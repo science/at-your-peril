@@ -215,6 +215,9 @@ type Order = {
 
 ## Build phases
 
+**Update (2026-12-03):** phases 0–3 (plus a minimal REPL) are now planned in detail as
+`milestone-1-a-ship-that-sails.md`, which supersedes them where the two differ.
+
 Each phase is a vertical slice built test-first. The first playable target is **one frigate
 against one enemy frigate in open sea with a steady wind**. The player orders "tack and close to
 grape range", the game advances to the next event, and a "foremast fouled" interrupt asks the

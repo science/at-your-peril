@@ -1,0 +1,121 @@
+# Sailing Models: Research Notes
+
+Researched 2026-12-03 for milestone 1 (`docs/design/milestone-1-a-ship-that-sails.md`).
+**Secondhand** marks figures reported by a forum poster or summarised rather than read in full.
+Verify those before tuning.
+
+## Conclusion
+
+No open-source velocity prediction program (VPP) models square rig. The best open model,
+Python-VPP, covers fore-and-aft yachts only. We therefore write our own small **coefficient-based
+3-DOF force model**:
+
+- sail drive and side-force coefficients as functions of apparent wind angle, one table per
+  sail type
+- hull resistance, and lateral resistance that produces leeway
+- first-order (Nomoto-style) yaw response to the rudder
+
+The coefficients are **calibrated so that steady-state "sea trials" in the simulation reproduce
+target polars** built from the historical figures below. We borrow formula structure where
+licences allow; the numbers are our own.
+
+## Sources
+
+### Python-VPP (Marin Lauber): MIT licence
+
+https://github.com/marinlauber/Python-VPP
+
+- A "3-DOF Velocity Prediction Program based on the ORC aero and hydro dynamic models".
+- Maximises boat speed at each true wind speed and angle over speed, heel, leeway, sail
+  flattening and reefing, subject to force and moment equilibrium (SLSQP solver).
+- Its sails are a main, jib and spinnaker; its appendages are a keel and rudder. **No square
+  sails and no yard bracing.**
+- Useful to us as a reference for how forces are broken down (apparent-wind triangle, hull
+  resistance components, leeway from lateral lift, heel equilibrium). The MIT licence allows
+  porting individual formulas with attribution. It cannot generate our polars directly.
+
+### Szymański & Specht, "Selected issues of optimising parameters on square riggers to maximise speed"
+
+*Journal of Navigation* 76(2–3), 2023, pp. 153–180, open access (CC BY 4.0).
+https://www.cambridge.org/core/journals/journal-of-navigation/article/selected-issues-of-optimising-parameters-on-square-riggers-to-maximise-speed/783FD78DE365F79DC6C5DA209CF6A971
+
+- The dead angle for a square-rigger is "at least 60°", against under 40° for a Bermuda rig.
+- Secondhand (summary), for the modern sail-training ship *Dar Młodzieży*: closest course "at
+  least 6 points plus the drift (about 75°)". Yard angle to the centreline no less than 3 points
+  (~34°). Minimum bracing to the apparent wind 2 points, optimum ~27°. Spread between the lowest
+  and highest yard 1–3 points. Nominal speed under sail ~12 kn (modern training ships) and
+  ~17 kn (clippers such as *Ariel*).
+- Secondhand: "as many sails as possible should be set", limited mainly by stability. Excess
+  heel adds drag. Running downwind, the after sails blanket the forward ones.
+- Equations used: dynamic pressure q = ½ρV²; aerodynamic force T = q·S·C; wind profile with
+  height using exponent 1/7.
+- *Use:* the yard-angle limit plus the minimum bracing angle explain the dead angle physically
+  (3 points + 2 points ≈ 56° apparent, more once leeway and true-wind geometry are added).
+  We model it that way rather than hard-coding a no-go zone.
+
+### Period frigate performance figures (secondhand)
+
+Quoted in the "A Painted Ocean" sailing-model thread (https://itch.io/t/601246/sailing-model-feedback-thread),
+attributed to an 1828–29 Russian Black Sea Fleet report on a 44-gun frigate:
+
+| Wind (Beaufort) | Close-hauled | Beam reach | Broad reach | Running | Heel |
+|---|---|---|---|---|---|
+| Force 5 | 7 kn | 9.5 kn | 11 kn | 8 kn | 11° |
+| Force 7 | 4 kn | — | — | — | 7° |
+
+- Tacking took ~2 min at force 5 and ~3 min at force 7. Wearing took ~2.5 min at force 5.
+- Sail carried: all plain sail at force 5 off the wind. At force 7: courses, double-reefed
+  topsails, topgallants and fore staysails.
+- Hull drag from the same thread: Froude's *Greyhound* towing trials give drag of roughly
+  88·V² lbf (V in knots) for that hull.
+- The thread's developer estimates it takes at least 330 s to lose 0.5 m/s after sails are
+  taken in. A heavy ship carries way for a long time.
+
+These figures are the **initial calibration targets** for a heavy frigate.
+
+### Polar processing: Dannenberg, Schüler & Schürmann (2022)
+
+"A Data Processing Framework for Polar Performance Diagrams", *Applied Sciences* 12(6), 3085.
+https://www.mdpi.com/2076-3417/12/6/3085 (Python package `hrosailing`).
+
+- *Use:* a polar is a table of speed by true wind angle and true wind speed. The best course to
+  windward (VMG) comes from the convex hull of a polar slice. The sailing master uses this to
+  choose tacking angles when ordered to "beat up to" a point.
+
+### Steering: the Nomoto model
+
+First-order yaw response, T·ṙ + r = K·δ (r = yaw rate, δ = rudder angle). It is standard for
+course-keeping and adequate at small rudder angles; a second-order model captures overshoot.
+K and T are normally identified from zig-zag trials. For a sailing ship we scale rudder
+effectiveness with speed squared (no steerage way at zero speed) and add the yaw moment from
+sail balance. References: Nomoto (1957); summary in https://arxiv.org/pdf/2611.30600.
+
+### Wind and sea: the Beaufort scale
+
+NOAA Weather Prediction Center table, forces 0–12, with wind in knots and probable wave height:
+https://www.wpc.ncep.noaa.gov/html/beaufortbody.html. Example: force 6 is 22–27 kn with 3–4 m
+waves. Wave heights are for open ocean once the sea is fully developed, so we add a build-up
+lag. Wind figures are 10-minute means at 10 m height.
+
+### Simple-physics references (low direct use)
+
+- https://sdat2.github.io/sailing-upwind: one-sail dinghy force balance with no leeway. A
+  textbook sanity check only.
+- https://github.com/nsmoly/SailingSim and https://kodendaal.github.io/basic_sailing_game:
+  game-grade apparent-wind models, with no leeway modelling.
+- "A Painted Ocean" (proprietary): models each sail as a wing with lift and drag coefficients
+  "tweaked until it seems reasonable", plus ray-based blanketing between sails. Confirms the
+  coefficient-per-sail approach works for a game.
+- Naval Action (Game-Labs) claims tacking, boxhauling and yard control. Its developers note that
+  "extreme realism very often is very tedious".
+- The ModDB developer diary on square-rig sailing returned 403 and was not read.
+
+## Still needed (to research while tuning)
+
+- Dimensions, displacement and sail areas for a representative RN frigate (36-gun 18-pounder
+  class). Sources: Lavery, *Nelson's Navy*; Gardiner, *The Heavy Frigate* and *Frigates of the
+  Napoleonic Wars*.
+- Leeway figures for square-riggers close-hauled. Working assumption 5–10°, consistent with
+  "6 points plus drift ≈ 75°".
+- Turning circle and rudder data, so that Nomoto K and T can be estimated.
+- Effect of coppering against a foul bottom on speed.

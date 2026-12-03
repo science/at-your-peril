@@ -23,7 +23,9 @@ All plans and references live in the repo. There is no outside context. Read in 
 2. `docs/design/game-concept.md`: the game design
 3. `docs/design/engine-plan.md`: engine architecture and build phases
 4. `docs/design/officer-agents.md`: officer and crew agents, the decision stack, fog of war
-5. `docs/references/`: methodology sources, Jev research, the naval glossary and sources
+5. `docs/design/milestone-1-a-ship-that-sails.md`: **the current implementation plan**
+6. `docs/references/`: methodology sources, Jev research, sailing-model research, the naval
+   glossary and sources
 
 Record new decisions in `docs/design/decisions.md` as they are made.
 

@@ -3,6 +3,18 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-03 (milestone 1)
+
+- **First deliverable: a single ship that sails** (no combat). Plan:
+  `milestone-1-a-ship-that-sails.md`.
+- **Sailing model:** a custom coefficient-based 3-DOF force model (surge, sway, yaw) calibrated
+  to target polars through simulated sea trials. Not a physics VPP, because no open-source VPP
+  handles square rig. Research: `docs/references/sailing-models.md`.
+- **"Water" is minimal** in milestone 1: sea state as a scalar, a uniform current, deep water.
+- **Time controller and text REPL are included in milestone 1,** so the deliverable can be
+  played.
+- **Fixed-step simulation:** time compression must not change outcomes.
+
 ## 2026-12-03 (later)
 
 - **Stack confirmed:** TypeScript.
