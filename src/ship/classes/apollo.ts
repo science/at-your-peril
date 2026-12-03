@@ -85,14 +85,15 @@ export const APOLLO: ShipClass = {
     lateralCoeff: 100_600,
     inducedDrag: 2.012,
     crossflowCoeff: 132_300,
-    clrX: 0.5,
+    clrX: 5, // centre of hull lift forward of midships: slight weather helm close-hauled in force 5
     addedMassSurge: 0.06,
     addedMassSway: 0.8,
     yawGyration: 12.5,
     foulFactor: 1.35,
     seawayCoeff: 267.6,
   },
-  rudder: { maxAngle: 35, rate: 4, coeff: 23_000, yawDamping: 2_100_000, yawDampingQuad: 100_000_000 },
+  // Rudder ~4 m² about 20 m abaft the centre: moment ≈ ½ρ·A·(dCL/dδ)·lever ≈ 70 kN·m per (m/s)² per rad.
+  rudder: { maxAngle: 35, rate: 4, coeff: 70_000, yawDamping: 6_300_000, yawDampingQuad: 300_000_000 },
   rig: {
     squareLimit: 34, // 3 points to the centreline
     foreAftLimit: 12,

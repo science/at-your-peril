@@ -15,6 +15,22 @@ settled questions.
   leeway target (1–2 points, period navigators' rule) keeps the fit off a stalled hull.
 - **Spar strengths come from Beaufort's 1806 man-of-war canvas rules:** each force's canvas can
   just be carried full and by. Lower masts and bowsprit carry a 15% margin.
+- **Helm balance and rudder (1.8):** the rudder's strength comes from its size and lever
+  (about 4 m², 20 m abaft the centre). Hull lift acts 5 m forward of midships and cross-flow
+  drag acts amidships, so she carries a little weather helm close-hauled and pays off when
+  drifting.
+- **The sea's yaw is an oscillation at the wave period applied to the heading,** not a random
+  turning force. A random force with any slow component turned a stopped ship right round.
+- **Crew is coded (1.8):**
+  - Helmsman: PID control on heading, shifting the helm under sternway, with a wander that
+    grows with the sea and shrinks with training.
+  - Sail handling: one queue per mast, shortening sail from the top down and making sail from
+    the deck up. Job times are estimates.
+  - Tack, wear and heave-to are state machines named by the period calls.
+  - Missed stays is not scripted. She misses when she stops turning, or loses her way short
+    of the wind, and recovers by paying off and wearing.
+  - The master beats to windward on lay lines from the polar, within a 1-mile lane.
+- **Known limitation:** hove to, she lies with the wind about abeam instead of 5–6 points off.
 - **Crew skill modifiers:** the master's skill sets sail efficiency (±6%), trim error, and a
   forward lead of the sail force (±2°, better lift-to-drag), which matters most close-hauled.
   Seamanship lets the yards brace sharper (±1.5°); training speeds handling (±40%). All are

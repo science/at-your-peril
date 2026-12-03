@@ -1,0 +1,89 @@
+/**
+ * The helmsman (quartermaster at the wheel): keeps the ship on a compass course, or keeps the
+ * wind at a set angle ("full and by"), or holds the helm at an angle when ordered.
+ * A PID controller on heading, with the rudder shifted when she gathers sternway, and a
+ * wandering error that grows with the sea and shrinks with training.
+ */
+import { norm180, toDeg } from "../core/angles.ts";
+import type { Rng } from "../core/rng.ts";
+import type { Env } from "../sailing/step.ts";
+import type { ShipState } from "../ship/types.ts";
+
+export type HelmOrder =
+  /** Steer a compass course (degrees true). */
+  | { kind: "course"; heading: number }
+  /** Keep the true wind at this signed angle: + = wind on the starboard side (starboard tack). */
+  | { kind: "wind"; twa: number }
+  /** Hold the helm at a rudder angle (+ turns to starboard going ahead). */
+  | { kind: "rudder"; angle: number }
+  /** Keep her turning at this rate (degrees/second, + to starboard): "put the helm up" to wear. */
+  | { kind: "turn"; rate: number };
+
+export interface HelmState {
+  order: HelmOrder;
+  /** Integral of heading error (degree-seconds). */
+  integral: number;
+  /** The helmsman's current error in judging the heading (degrees), an OU process. */
+  wander: number;
+}
+
+const KP = 3; // degrees of rudder per degree of heading error
+const KD = 40; // degrees of rudder per degree/second of yaw rate
+const KI = 0.03; // degrees of rudder per degree-second
+const INTEGRAL_LIMIT = 15; // degrees of rudder the integral term may contribute
+const INTEGRATE_WITHIN = 10; // only integrate when this close to the course (degrees)
+const WANDER_TAU = 20; // s
+const KP_TURN = 20; // degrees of rudder per degree/second of turn-rate error
+const KI_TURN = 4; // degrees of rudder per degree of accumulated turn-rate error
+
+export function createHelm(order: HelmOrder): HelmState {
+  return { order, integral: 0, wander: 0 };
+}
+
+/** Change the helm order. The integral is reset; the helmsman's wander carries on. */
+export function setHelmOrder(helm: HelmState, order: HelmOrder): void {
+  helm.order = order;
+  helm.integral = 0;
+}
+
+/** The heading an order calls for, given the wind (for a rudder order: the current heading). */
+export function desiredHeading(order: HelmOrder, env: Env, heading: number): number {
+  switch (order.kind) {
+    case "course": return order.heading;
+    case "wind": return env.wind.dir - order.twa;
+    case "rudder":
+    case "turn": return heading;
+  }
+}
+
+/** Standard deviation of the helmsman's wander (degrees). */
+export function wanderSd(waveHeight: number, training: number): number {
+  return (0.3 + 0.6 * waveHeight) * (1.5 - training);
+}
+
+/** Set `ship.rudderCmd` for this step. */
+export function steer(helm: HelmState, ship: ShipState, env: Env, dt: number, rng: Rng): void {
+  const sd = wanderSd(env.waveHeight, ship.crew.training);
+  const a = Math.exp(-dt / WANDER_TAU);
+  helm.wander = helm.wander * a + sd * Math.sqrt(1 - a * a) * rng.normal();
+
+  const order = helm.order;
+  if (order.kind === "rudder") {
+    ship.rudderCmd = order.angle;
+    return;
+  }
+  if (order.kind === "turn") {
+    const rateError = order.rate - toDeg(ship.r);
+    helm.integral = Math.max(-35 / KI_TURN, Math.min(35 / KI_TURN, helm.integral + rateError * dt));
+    const turnCmd = KP_TURN * rateError + KI_TURN * helm.integral;
+    ship.rudderCmd = ship.u < -0.1 ? -turnCmd : turnCmd;
+    return;
+  }
+  const error = norm180(desiredHeading(order, env, ship.heading) - ship.heading) + helm.wander;
+  if (Math.abs(error) < INTEGRATE_WITHIN) {
+    helm.integral = Math.max(-INTEGRAL_LIMIT / KI, Math.min(INTEGRAL_LIMIT / KI, helm.integral + error * dt));
+  }
+  const cmd = KP * error + KI * helm.integral - KD * toDeg(ship.r);
+  // Going astern the rudder works the other way: shift the helm.
+  ship.rudderCmd = ship.u < -0.1 ? -cmd : cmd;
+}

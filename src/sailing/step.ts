@@ -5,7 +5,7 @@
 import { norm360, toDeg, toRad } from "../core/angles.ts";
 import type { Rng } from "../core/rng.ts";
 import { G, RHO_AIR, toKnots } from "../core/units.ts";
-import { addedResistanceFactor, yawDisturbanceSd, type Current } from "../sea/effects.ts";
+import { addedResistanceFactor, seaYawSpectrum, type Current } from "../sea/effects.ts";
 import { effectiveSailArea } from "../ship/ship.ts";
 import type { SailKind, ShipClass, ShipState, TrimGroupId } from "../ship/types.ts";
 import { TRIM_GROUPS } from "../ship/types.ts";
@@ -42,7 +42,7 @@ const GROUP_KIND: Record<TrimGroupId, SailKind> = {
 const PARASITE_CD = 0.05;
 const FLOGGING_CD = 0.15;
 const HEEL_TAU = 4; // s
-const SEA_YAW_TAU = 6; // s
+const SEA_YAW_AMP_PERIODS = 4; // the sea's yaw amplitude changes over a few wave periods
 const STERN_RESISTANCE = 1.5;
 const BLANKETING = 1.0; // fraction of a sail's drive lost when fully in the lee of the sails abaft it
 const YAW_DAMPING_SPEED_FLOOR = 0.3; // m/s: the hull still resists turning at rest
@@ -140,9 +140,11 @@ export function stepShip(ship: ShipState, cls: ShipClass, env: Env, dt: number, 
   const flow2 = u * u + v * v;
   const beta = Math.atan2(v, Math.abs(u) + 1e-9);
   const yLift = -hull.lateralCoeff * flow2 * hullLiftShape(beta);
-  const yHull = yLift - hull.crossflowCoeff * v * Math.abs(v);
-  Y += yHull;
-  N += hull.clrX * yHull;
+  const yCross = -hull.crossflowCoeff * v * Math.abs(v);
+  Y += yLift + yCross;
+  // Lift acts well forward (toward whichever end leads); cross-flow drag acts amidships. So the
+  // centre of lateral resistance moves aft as leeway grows and a drifting ship pays off.
+  N += (u < 0 ? -hull.clrX : hull.clrX) * yLift;
   // That lift acts square to the flow, which meets the hull at the leeway angle: induced drag.
   X -= Math.sign(u) * hull.inducedDrag * Math.abs(yLift) * Math.sin(Math.min(Math.abs(beta), HULL_STALL));
 
@@ -151,9 +153,19 @@ export function stepShip(ship: ShipState, cls: ShipClass, env: Env, dt: number, 
   const iz = m * hull.yawGyration ** 2;
   N += rudder.coeff * u * Math.abs(u) * toRad(ship.rudder);
   N -= rudder.yawDamping * (Math.abs(u) + YAW_DAMPING_SPEED_FLOOR) * ship.r + rudder.yawDampingQuad * ship.r * Math.abs(ship.r);
-  const a = Math.exp(-dt / SEA_YAW_TAU);
-  ship.seaYaw = ship.seaYaw * a + yawDisturbanceSd(env.waveHeight) * Math.sqrt(1 - a * a) * rng.normal();
-  N += ship.seaYaw * iz;
+  // Sea: her head is knocked about in an oscillation near the wave period, with an amplitude
+  // that wanders slowly. Applied to the heading directly (a yaw rate added to her own), so it
+  // swings her head without leaving her turning: the helmsman sees it and answers it.
+  let seaYawRate = 0;
+  {
+    const { headingSd, period } = seaYawSpectrum(env.waveHeight);
+    const w = (2 * Math.PI) / period;
+    const meanAmp = Math.SQRT2 * toRad(headingSd) * w; // yaw-rate amplitude, rad/s
+    const a = Math.exp(-dt / (SEA_YAW_AMP_PERIODS * period));
+    ship.seaYawAmp = Math.max(0, meanAmp + (ship.seaYawAmp - meanAmp) * a + 0.5 * meanAmp * Math.sqrt(1 - a * a) * rng.normal());
+    ship.seaYawPhase = (ship.seaYawPhase + w * dt) % (2 * Math.PI);
+    seaYawRate = ship.seaYawAmp * Math.cos(ship.seaYawPhase);
+  }
 
   // Integrate (semi-implicit Euler).
   const mx = m * (1 + hull.addedMassSurge);
@@ -164,7 +176,7 @@ export function stepShip(ship: ShipState, cls: ShipClass, env: Env, dt: number, 
   ship.u += du * dt;
   ship.v += dv * dt;
   ship.r += dr * dt;
-  ship.heading = norm360(ship.heading + toDeg(ship.r) * dt);
+  ship.heading = norm360(ship.heading + toDeg(ship.r + seaYawRate) * dt);
   const gv = groundVelocity(ship, env.current);
   ship.x += gv.east * dt;
   ship.y += gv.north * dt;

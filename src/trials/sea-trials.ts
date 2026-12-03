@@ -52,7 +52,7 @@ export function measureSteady(cls: ShipClass, trial: SteadyTrial): SteadyResult 
     const tel = stepShip(ship, cls, env, DT, rng);
     ship.heading = 0;
     ship.r = 0;
-    ship.seaYaw = 0;
+    ship.seaYawAmp = 0;
     if (t >= avgFrom) {
       n++;
       speed += tel.speedKn;

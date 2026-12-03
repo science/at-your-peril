@@ -12,9 +12,14 @@ export function addedResistanceFactor(waveHeight: number, lwl: number, headSea =
   return 1 + headSea * coeff * rel * rel;
 }
 
-/** Standard deviation of the random yaw acceleration (rad/s²) the sea imparts. */
-export function yawDisturbanceSd(waveHeight: number): number {
-  return waveHeight <= 0 ? 0 : 0.0008 * waveHeight;
+/**
+ * How the sea knocks a ship's head about: an oscillation near the wave period, not a drift.
+ * `headingSd` is the yaw it causes on its own (degrees, standard deviation); `period` in seconds.
+ * Rough figures for a 40 m ship: about ±1° in a 2 m sea, a few degrees in a gale.
+ */
+export function seaYawSpectrum(waveHeight: number): { headingSd: number; period: number } {
+  if (waveHeight <= 0) return { headingSd: 0, period: 6 };
+  return { headingSd: 0.6 * waveHeight, period: Math.max(4, 4 * Math.sqrt(waveHeight)) };
 }
 
 /** A uniform surface current (m/s). */

@@ -1,0 +1,235 @@
+/**
+ * Manoeuvres as state machines that work the helm and the yards, phase by phase, with the
+ * period calls as phase names. Whether a tack succeeds is not scripted: it depends on whether
+ * the ship carries her way through the wind, which the sailing model decides.
+ *
+ * Tack: ready about → helm's a-lee (head sheets let fly) → mainsail haul (main and mizzen yards
+ *   swing; fore yards held, so they come aback and push the bow round) → let go and haul (fore
+ *   yards round, head sheets aft) → steady on the new tack.
+ *   If she stops turning short of the wind she has missed stays: back the head yards and
+ *   headsails, pay her off on the old tack, and wear instead.
+ * Wear: up helm (spanker brailed up, mizzen shivered) → gybe as the wind crosses the stern →
+ *   come to on the new tack.
+ * Heave to: haul up the courses, back the main topsail, spanker hauled flat, helm a-lee; the
+ *   head yards are trimmed to keep her quiet. Known limitation: she lies with the wind about
+ *   abeam (8–9 points off) rather than the 5–6 points of period practice; the low-speed yaw
+ *   balance needs work.
+ */
+import { norm180, toDeg } from "../core/angles.ts";
+import { apparentWind } from "../sailing/apparent.ts";
+import { handlingModifiers } from "../sailing/modifiers.ts";
+import type { Env } from "../sailing/step.ts";
+import type { ShipState, TrimMode, TrimGroupId } from "../ship/types.ts";
+import type { CrewEvent, ManoeuvreKind } from "./events.ts";
+import { setHelmOrder, type HelmState } from "./helmsman.ts";
+
+export interface ManoeuvreState {
+  kind: ManoeuvreKind;
+  phase: string;
+  /** +1: began with the wind on the starboard side; −1: on the larboard side. */
+  side: 1 | -1;
+  /** Signed true-wind angle to settle on at the end. */
+  targetTwa: number;
+  /** Seconds in the current phase. */
+  phaseT: number;
+  /** Seconds the ship has failed to turn toward the wind (missed-stays watch). */
+  stalledFor: number;
+  /** Her speed through the water when the manoeuvre began (m/s). */
+  startSpeed: number;
+  done: boolean;
+}
+
+const READY_ABOUT = 30; // s for an average crew to reach stations for stays
+const HELM_ALEE = 25; // degrees of rudder
+const MAINSAIL_HAUL_AT = 15; // apparent wind this close to the bow (degrees, still on the old side)
+const LET_GO_AT = 20; // apparent wind this far round on the new side
+const STALL_RATE = 0.1; // deg/s: turning toward the wind slower than this counts as stalled
+const STALL_GRACE = 20; // s into helm's a-lee before the watch starts
+const STALL_LIMIT = 12; // s stalled = missed stays
+const LOST_WAY = 0.15; // m/s (about ¼ knot): no way left on her
+const IN_IRONS_AWA = 5; // degrees: still this far short of the wind when her way is gone
+const WEAR_RATE = 2; // deg/s turn while wearing
+const SETTLED_TWA = 10; // degrees from the target
+const SETTLED_RATE = 0.5; // deg/s
+const SETTLED_SPEED_FRACTION = 0.4; // she has gathered way again: this fraction of her speed before
+const HEAVE_TO_HELM = 10; // degrees of rudder a-lee when hove to
+const HOVE_TO_SPEED = 1; // m/s
+const CLEW_UP_COURSES = 45; // s: clew garnets and buntlines manned and hauled
+const COURSES = ["fore-course", "main-course"];
+const HEAD_YARD_GAIN = 4; // degrees of fore brace per second, per m/s of way
+const SPANKER_FLAT = 12; // degrees: spanker sheeted hard in (the rig's limit clamps it)
+
+function trim(ship: ShipState, groups: TrimGroupId[], mode: TrimMode): void {
+  for (const g of groups) ship.trim[g].mode = mode;
+}
+
+const ALL: TrimGroupId[] = ["fore", "main", "mizzen", "head", "stay", "spanker"];
+
+function sideOf(ship: ShipState, env: Env): 1 | -1 {
+  return norm180(env.wind.dir - ship.heading) >= 0 ? 1 : -1;
+}
+
+function begin(kind: ManoeuvreKind, phase: string, ship: ShipState, env: Env, targetAbs: number): ManoeuvreState {
+  const side = sideOf(ship, env);
+  const targetTwa = kind === "heave-to" ? side * targetAbs : -side * targetAbs;
+  return { kind, phase, side, targetTwa, phaseT: 0, stalledFor: 0, startSpeed: Math.max(0, ship.u), done: false };
+}
+
+export function startTack(ship: ShipState, env: Env, closeHauledTwa: number): ManoeuvreState {
+  return begin("tack", "ready about", ship, env, closeHauledTwa);
+}
+
+export function startWear(ship: ShipState, env: Env, closeHauledTwa: number): ManoeuvreState {
+  return begin("wear", "up helm", ship, env, closeHauledTwa);
+}
+
+export function startHeaveTo(ship: ShipState, env: Env, closeHauledTwa: number): ManoeuvreState {
+  return begin("heave-to", "haul up the courses", ship, env, closeHauledTwa);
+}
+
+/** The opening phase is announced on the first step. */
+const OPENING: Record<ManoeuvreKind, string> = { tack: "ready about", wear: "up helm", "heave-to": "haul up the courses" };
+
+export function stepManoeuvre(m: ManoeuvreState, ship: ShipState, helm: HelmState, env: Env, dt: number): CrewEvent[] {
+  const events: CrewEvent[] = [];
+  if (m.done) return events;
+  const to = (phase: string) => {
+    m.phase = phase;
+    m.phaseT = 0;
+    events.push({ type: "ManoeuvrePhase", kind: m.kind, phase });
+    enter(m, ship, helm);
+  };
+  if (m.phaseT === 0 && m.phase === OPENING[m.kind]) {
+    events.push({ type: "ManoeuvrePhase", kind: m.kind, phase: m.phase });
+    enter(m, ship, helm);
+  }
+  m.phaseT += dt;
+
+  const awa = apparentWind(ship, env.wind, env.current).awa;
+  const twa = norm180(env.wind.dir - ship.heading);
+  const s = m.side;
+  const towardWind = toDeg(ship.r) * s; // + when turning into the wind
+  const settled = Math.abs(norm180(twa - m.targetTwa)) < SETTLED_TWA && Math.abs(toDeg(ship.r)) < SETTLED_RATE;
+
+  switch (m.phase) {
+    case "ready about":
+      if (m.phaseT >= READY_ABOUT / handlingModifiers(ship.crew).handling) to("helm's a-lee");
+      break;
+    case "helm's a-lee":
+    case "mainsail haul": {
+      if (m.phase === "helm's a-lee" && awa * s < MAINSAIL_HAUL_AT) to("mainsail haul");
+      else if (awa * s < -LET_GO_AT) to("let go and haul");
+      else if (awa * s > 0 && (m.phase === "mainsail haul" || m.phaseT > STALL_GRACE)) {
+        m.stalledFor = towardWind < STALL_RATE ? m.stalledFor + dt : 0;
+        // She has lost her way before the wind came ahead (in irons), or stopped turning.
+        const lostWay = ship.u < LOST_WAY && awa * s > IN_IRONS_AWA;
+        if (m.stalledFor >= STALL_LIMIT || lostWay) {
+          events.push({ type: "MissedStays" });
+          to("pay off");
+        }
+      }
+      break;
+    }
+    case "let go and haul":
+      if (settled && ship.u > Math.min(1, SETTLED_SPEED_FRACTION * m.startSpeed)) finish(m, events);
+      break;
+    case "pay off":
+      // Fallen off far enough on the old tack: wear round instead.
+      if (twa * s > Math.abs(m.targetTwa) + 10) {
+        m.kind = "wear";
+        to("up helm");
+      }
+      break;
+    case "up helm":
+      if (Math.abs(awa) > 160) to("gybe");
+      break;
+    case "gybe":
+      if (twa * s < 0 && Math.abs(twa) < 150) to("come to");
+      break;
+    case "come to":
+      if (settled) finish(m, events);
+      break;
+    case "haul up the courses":
+      if (m.phaseT >= CLEW_UP_COURSES / handlingModifiers(ship.crew).handling) {
+        for (const id of COURSES) if (ship.sails[id]) ship.sails[id]!.set = false;
+        to("back the main topsail");
+      }
+      break;
+    case "back the main topsail":
+      keepHerQuiet(ship, s, dt);
+      if (Math.abs(ship.u) < HOVE_TO_SPEED && m.phaseT > 20) {
+        m.phase = "hove to";
+        m.done = true;
+        events.push({ type: "ManoeuvreCompleted", kind: m.kind });
+      }
+      break;
+    case "hove to":
+      keepHerQuiet(ship, s, dt);
+      break;
+  }
+  return events;
+}
+
+/**
+ * Hove to: trim the head yards so she neither forereaches nor makes sternway. Forging ahead,
+ * brace the fore yards toward the wind (they shiver); going astern, fill them.
+ */
+function keepHerQuiet(ship: ShipState, side: 1 | -1, dt: number): void {
+  ship.trim.fore.mode = "hold";
+  ship.trim.fore.brace += side * HEAD_YARD_GAIN * ship.u * dt;
+}
+
+function finish(m: ManoeuvreState, events: CrewEvent[]): void {
+  m.done = true;
+  events.push({ type: "ManoeuvreCompleted", kind: m.kind });
+}
+
+/** What the crew does on entering a phase. */
+function enter(m: ManoeuvreState, ship: ShipState, helm: HelmState): void {
+  const s = m.side;
+  switch (m.phase) {
+    case "ready about":
+      break;
+    case "helm's a-lee":
+      setHelmOrder(helm, { kind: "rudder", angle: s * HELM_ALEE });
+      trim(ship, ["head"], "luff");
+      break;
+    case "mainsail haul":
+      trim(ship, ["main", "mizzen", "stay", "spanker"], "auto");
+      trim(ship, ["fore"], "hold");
+      break;
+    case "let go and haul":
+      trim(ship, ALL, "auto");
+      setHelmOrder(helm, { kind: "wind", twa: m.targetTwa });
+      break;
+    case "pay off":
+      trim(ship, ["fore", "head"], "aback");
+      trim(ship, ["main", "mizzen", "stay", "spanker"], "auto");
+      // Steer to put the wind well on the old side again (the helmsman shifts the helm if she
+      // goes astern).
+      setHelmOrder(helm, { kind: "wind", twa: s * (Math.abs(m.targetTwa) + 25) });
+      break;
+    case "up helm":
+      trim(ship, ALL, "auto");
+      trim(ship, ["spanker", "mizzen"], "luff");
+      setHelmOrder(helm, { kind: "turn", rate: -s * WEAR_RATE });
+      break;
+    case "gybe":
+      trim(ship, ALL, "auto");
+      break;
+    case "come to":
+      setHelmOrder(helm, { kind: "wind", twa: m.targetTwa });
+      break;
+    case "haul up the courses":
+      break;
+    case "back the main topsail":
+      trim(ship, ALL, "auto");
+      trim(ship, ["main"], "aback");
+      trim(ship, ["stay"], "luff");
+      // Spanker hauled flat aft to keep her head up.
+      ship.trim.spanker.mode = "hold";
+      ship.trim.spanker.brace = s * SPANKER_FLAT;
+      setHelmOrder(helm, { kind: "rudder", angle: s * HEAVE_TO_HELM });
+      break;
+  }
+}

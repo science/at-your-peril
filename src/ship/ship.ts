@@ -25,7 +25,8 @@ export function createShip(
     >,
     sectionsLost: Object.fromEntries(cls.sections.map((s) => [s.id, false])),
     fouling: 0,
-    seaYaw: 0,
+    seaYawPhase: 0,
+    seaYawAmp: 0,
     crew: { ...(opts.crew ?? AVERAGE_CREW) },
   };
   if (opts.preset) applyPreset(ship, cls, opts.preset);

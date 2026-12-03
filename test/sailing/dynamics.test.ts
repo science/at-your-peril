@@ -1,3 +1,4 @@
+import { norm180 } from "../../src/core/angles.ts";
 import { describe, expect, it } from "vitest";
 import { DT, env, frigate, knots, run, toKnots } from "./support.ts";
 import { applyPreset } from "../../src/ship/ship.ts";
@@ -136,5 +137,17 @@ describe("hull lift stalls at large leeway angles", () => {
       return toKnots(ship.u);
     };
     expect(Math.abs(finalSpeed(2) - finalSpeed(7))).toBeLessThan(0.5);
+  });
+});
+
+describe("yawing in a seaway", () => {
+  it("the sea knocks her head about a few degrees but does not turn her round", () => {
+    const ship = frigate("bare poles", 0, 0);
+    const headings: number[] = [];
+    run(ship, env(0, 0, 2), 900, { each: () => headings.push(norm180(ship.heading)) });
+    const mean = headings.reduce((a, b) => a + b, 0) / headings.length;
+    const sd = Math.sqrt(headings.reduce((a, b) => a + (b - mean) ** 2, 0) / headings.length);
+    expect(Math.max(...headings.map(Math.abs))).toBeLessThan(8);
+    expect(sd).toBeGreaterThan(0.3);
   });
 });

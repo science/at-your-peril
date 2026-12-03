@@ -158,5 +158,8 @@ export interface ShipState {
   fouling: number;
   crew: CrewSkill;
   /** Random yaw acceleration from the sea (rad/s²); a correlated process, kept in state for replay. */
-  seaYaw: number;
+  /** Phase (rad) of the sea's yaw forcing, an oscillation near the wave period. */
+  seaYawPhase: number;
+  /** Its current amplitude (yaw rate, rad/s), which wanders slowly. */
+  seaYawAmp: number;
 }
