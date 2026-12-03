@@ -79,6 +79,9 @@ export interface RigSpec {
   foreAftLimit: number;
   cnSquare: CnTable;
   cnForeAft: CnTable;
+  /** Windage of hull, spars and rigging: drag area (m², Cd included) and its height (m). */
+  windageArea: number;
+  windageHeight: number;
   /** Calibration multiplier on all sail forces. */
   efficiency: number;
   /** Bracing speed (deg/s) for square yards and fore-and-aft sheets, for a trained crew. */

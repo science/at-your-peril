@@ -79,11 +79,11 @@ export const APOLLO: ShipClass = {
     beam: feet(38 + 4 / 12),
     draught: 4.9, // estimate, mean loaded
     displacement: 1_350_000, // estimate, kg
-    gm: 1.6, // calibration (heel ~11° close-hauled, force 5)
-    resistanceCoeff: 1700, // from Froude's Greyhound (88·V² lbf, V in kn), scaled; calibration
-    waveCoeff: 40,
-    lateralCoeff: 300_000,
-    inducedDrag: 1.0,
+    gm: 1.067, // calibration (heel ~11° close-hauled, force 5)
+    resistanceCoeff: 2519, // calibration (Froude's Greyhound scaled gives ~1700 at low speed)
+    waveCoeff: 28.49,
+    lateralCoeff: 118_500,
+    inducedDrag: 1.537,
     crossflowCoeff: 104_000,
     clrX: 0.5,
     addedMassSurge: 0.06,
@@ -95,9 +95,11 @@ export const APOLLO: ShipClass = {
   rig: {
     squareLimit: 34, // 3 points to the centreline
     foreAftLimit: 12,
-    cnSquare: [[0, 0], [10, 0.55], [20, 0.95], [27, 1.1], [40, 1.15], [60, 1.15], [90, 1.2]],
+    cnSquare: [[0, 0], [10, 0.3], [20, 0.6], [30, 0.85], [45, 1.05], [60, 1.15], [90, 1.3]],
     cnForeAft: [[0, 0], [5, 0.5], [10, 0.9], [15, 1.1], [20, 1.2], [35, 1.2], [90, 1.25]],
-    efficiency: 1.0,
+    windageArea: 331.4,
+    windageHeight: 12,
+    efficiency: 1.293,
     braceRate: 3,
     sheetRate: 6,
   },

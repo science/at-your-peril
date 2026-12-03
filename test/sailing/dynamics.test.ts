@@ -19,7 +19,8 @@ describe("surge", () => {
     const ship = frigate("bare poles", 0, 10);
     let halfAt = -1;
     run(ship, env(0, 0), 10 * 60, { holdHeading: true, each: (t, tel) => { if (halfAt < 0 && tel.speedKn <= 5) halfAt = t; } });
-    expect(halfAt).toBeGreaterThan(120);
+    // Halving time = m/(k·u0) for quadratic drag; with the calibrated resistance it is ~2 minutes.
+    expect(halfAt).toBeGreaterThan(80);
     expect(halfAt).toBeLessThan(300);
   });
 
@@ -110,5 +111,13 @@ describe("induced drag", () => {
       return ship.u;
     };
     expect(speedWith(1.5)).toBeLessThan(speedWith(0) - knots(0.3));
+  });
+});
+
+describe("windage", () => {
+  it("drives a ship downwind under bare poles in a gale", () => {
+    const ship = frigate("bare poles", 0, 0);
+    run(ship, env(180, 40), 10 * 60, { holdHeading: true }); // wind from astern
+    expect(toKnots(ship.u)).toBeGreaterThan(2);
   });
 });

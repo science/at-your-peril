@@ -47,6 +47,7 @@ const FLOGGING_CD = 0.15;
 const HEEL_TAU = 4; // s
 const SEA_YAW_TAU = 6; // s
 const STERN_RESISTANCE = 1.5;
+const BLANKETING = 1.0; // fraction of a sail's drive lost when fully in the lee of the sails abaft it
 const YAW_DAMPING_SPEED_FLOOR = 0.3; // m/s: the hull still resists turning at rest
 
 export function stepShip(ship: ShipState, cls: ShipClass, env: Env, dt: number, rng: Rng): Telemetry {
@@ -104,6 +105,16 @@ export function stepShip(ship: ShipState, cls: ShipClass, env: Env, dt: number, 
     heelMoment += fy * (spec.ceZ + hull.draught / 2);
     sailForce[spec.id] = Math.hypot(fx, fy);
   }
+  // Windage of hull, spars and rigging: drag along the apparent wind.
+  {
+    const aw = apparentWind(ship, env.wind, env.current, Math.pow(rig.windageHeight / 10, 1 / 7));
+    if (aw.aws > 1e-9) {
+      const d = 0.5 * RHO_AIR * aw.aws * rig.windageArea;
+      X += d * aw.bodyX;
+      Y += d * aw.bodyY;
+      heelMoment += d * aw.bodyY * (rig.windageHeight + hull.draught / 2);
+    }
+  }
   const drive = X, side = Y;
 
   // Hull resistance (surge), lateral resistance (sway) and the moments they make.
@@ -119,12 +130,13 @@ export function stepShip(ship: ShipState, cls: ShipClass, env: Env, dt: number, 
     (1 + 1.5 * Math.sin(heelRad) ** 2) *
     (u < 0 ? STERN_RESISTANCE : 1);
   X -= Math.sign(u) * resistance;
-  const yHull = -hull.lateralCoeff * Math.abs(u) * v - hull.crossflowCoeff * v * Math.abs(v);
+  const yLift = -hull.lateralCoeff * Math.abs(u) * v; // the hull as a (very) low-aspect wing
+  const yHull = yLift - hull.crossflowCoeff * v * Math.abs(v);
   Y += yHull;
   N += hull.clrX * yHull;
-  // The hull's lateral lift acts square to the flow, which meets it at the leeway angle: induced drag.
+  // That lift acts square to the flow, which meets the hull at the leeway angle: induced drag.
   const leewayAngle = Math.atan2(Math.abs(v), Math.abs(u) + 1e-6);
-  X -= Math.sign(u) * hull.inducedDrag * Math.abs(yHull) * Math.sin(leewayAngle);
+  X -= Math.sign(u) * hull.inducedDrag * Math.abs(yLift) * Math.sin(leewayAngle);
 
   // Rudder, yaw damping, sea disturbance.
   const m = hull.displacement;
@@ -188,5 +200,5 @@ function blanketFactor(mast: (typeof MAST_ORDER)[number], awa: number, areaByMas
   const aft = MAST_ORDER.slice(idx + 1).reduce((s, m2) => s + areaByMast[m2]!, 0);
   const own = areaByMast[mast]!;
   if (aft + own <= 0) return 1;
-  return 1 - 0.6 * w * (aft / (aft + own));
+  return 1 - BLANKETING * w * (aft / (aft + own));
 }
