@@ -13,7 +13,8 @@ of you may fail as you will answer the contrary at your peril."*
 
 **Status:** milestone 1 (a ship that sails) is built: one Apollo-class frigate, a coded crew,
 orders, time compression with optional auto-pause, and a text REPL. A browser dev visualizer
-(the "god view", `docs/design/dev-visualizer.md`) shows the truth for UAT. There is no AI yet. The
+(the "god view", `docs/design/dev-visualizer.md`) shows the truth for UAT. There is no AI yet.
+The next milestone (two ships and the gun) is set out in `docs/design/roadmap.md`. The
 stack is TypeScript, Vitest, and later the Anthropic TypeScript SDK (LLM game master) and the
 TypeSafe SDK (Jev decision model).
 
@@ -25,12 +26,42 @@ All plans and references live in the repo. There is no outside context. Read in 
 2. `docs/design/game-concept.md`: the game design
 3. `docs/design/engine-plan.md`: engine architecture and build phases
 4. `docs/design/officer-agents.md`: officer and crew agents, the decision stack, fog of war
-5. `docs/design/milestone-1-a-ship-that-sails.md`: the milestone 1 plan (built; the next
-   milestone is not yet planned)
-6. `docs/references/`: methodology sources, Jev research, sailing-model research, the naval
+5. `docs/design/roadmap.md`: **what to build next and in what order** (milestones 2 to 6)
+6. `docs/design/milestone-1-a-ship-that-sails.md`: the milestone 1 plan (built), the model for
+   how a milestone plan is written
+7. `docs/design/dev-visualizer.md`: the god view (built) and how to use it for UAT
+8. `docs/references/`: methodology sources, Jev research, sailing-model research, the naval
    glossary and sources
 
 Record new decisions in `docs/design/decisions.md` as they are made.
+
+### Picking up the work (handoff, 2026-12-03)
+
+- **Done and pushed:** milestone 1 and the dev visualizer (V0 to V5). The suite is green.
+- **Next:** milestone 2, "two ships and the gun" (`docs/design/roadmap.md`). It is not planned
+  in detail yet. The first steps, in order:
+  1. Ask the user to settle the two open decisions in the roadmap: the enemy's class and nation,
+     and whether boarding is out of milestone 2 (recommended: out).
+  2. Write `docs/design/milestone-2-two-ships-and-the-gun.md` in the milestone 1 format and get
+     the user's go-ahead before building. That has been the pattern: plan in the repo, the user
+     approves, then build test-first.
+  3. Research gunnery and French frigate figures into `docs/references/`, with sources.
+  4. Build step 2.1 first and alone: `world.ship` → `world.ships[]`, gated on the unchanged
+     milestone 1 suite.
+- **How the user works:** they do UAT in the god view. Each new system should land with its
+  god-view layer and a REPL demo script. Push to `main` after each green phase, and keep the
+  test counts below and the decision log current.
+- **Credentials:** none are needed for milestone 2. The Jev spike and the game master will need
+  a TypeSafe key and an Anthropic key. Read them from environment variables; never commit them
+  or ask for them in chat.
+
+### Setting up a new machine
+
+- Node 22 or later, then `npm install` and `./scripts/test.sh` (expect it all green).
+- The god view: `npm run viz:build`, then `npm start -- --viz` and open http://localhost:5174.
+- The browser smoke test needs Playwright, which is deliberately not a project dependency:
+  `npm install --no-save playwright && npx playwright install chromium`, then
+  `./scripts/test.sh viz`.
 
 ### Originality
 

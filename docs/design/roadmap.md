@@ -1,0 +1,231 @@
+# Roadmap after Milestone 1
+
+Status: proposed (2026-12-03). Not yet agreed with the user item by item; the two decisions under
+"Decisions needed" block milestone 2. A shared copy with a drawn roadmap is a Claude Doc
+("At Your Peril: Roadmap after Milestone 1"); this file is the repo's copy and the one to keep
+current.
+
+## Where the game stands
+
+One ship sails convincingly, but there is nothing yet to decide against: no second ship, no
+guns, no officers who think, and no orders from the Admiralty. The next work should add the
+first opponent and the first real decision.
+
+Built so far (engine-plan phases 0 to 3, plus a text REPL and the god view):
+
+- **Sailing:** a 3-DOF Apollo-class frigate calibrated against period sea-trial figures; wind
+  with gusts and veers; sea state; rig stress and carrying away spars.
+- **Crew as code:** helmsman, sail handling by mast, tack, wear and heave-to manoeuvres, and a
+  sailing master who beats to a mark.
+- **Orders and time:** orders with stay the course or belay, the officer of the watch's reports,
+  ×1 to ×100 rates, auto-pause, and "next" to the next event.
+- **Tooling:** a seeded, deterministic world; 215 tests; the god view; command logs that replay
+  exactly; a prediction ghost.
+
+Gaps against the game concept, largest first:
+
+| Concept pillar | State now |
+|---|---|
+| Tactical layer: a second ship, gunnery, damage, boarding | Not started |
+| Fog of war: contacts seen in stages, possibly wrong | `perceive()` hides true position only; there is nothing else to perceive |
+| Officers and crew as agents (Jev, LLM) | Coded behaviour only; no `DecisionProvider` yet |
+| Game master: free-text orders, sitreps, adjudication | Not started |
+| Orders and accountability: commissions, sealed orders, court-martial | Not started |
+| Shipboard and strategic layers, career | Not started |
+| First-person deck view | Deferred by design |
+
+## How to order the work
+
+Give the player something worth deciding before teaching the officers to decide. AI is added
+only once there are situations for it to judge, and every AI decision gets a coded fallback
+first.
+
+1. **Every milestone ends playable.** Each one closes with a demo script played through the REPL
+   as an acceptance test, as milestone 1 did with `test/cli/demo.test.ts`.
+2. **World before minds.** The officers' judgement (Jev) and the game master (LLM) need
+   contacts, danger and orders to reason about, so the second ship and gunnery come first.
+3. **Coded first, AI second.** Each decision type ships as coded rules behind the
+   `DecisionProvider` interface, then gains a Jev or LLM provider. The game stays playable
+   offline and tests stay deterministic.
+4. **Retire the biggest unknown cheaply and early.** Jev's latency, rate limits and position bias
+   decide how far crew-as-agents can go. A short gated spike can run alongside milestone 2.
+5. **Tactical, then shipboard, then strategic**, as set in `game-concept.md`.
+6. **The god view grows with each feature.** Every new system lands with its layer and its UAT
+   check, because truth against belief is what fog of war has to be tested against.
+7. **Period figures are the calibration targets.** Gunnery ranges, rates of fire and damage get
+   sea-trial-style tests against sourced figures, as the sailing model did.
+
+## The sequence at a glance
+
+| # | Milestone | Scope | Demo (acceptance test) |
+|---|---|---|---|
+| 1 | A ship that sails (built) | One calibrated frigate, coded crew, orders, time compression, REPL, god view | Make sail, reach, beat to a mark, heave to |
+| 2 | **Two ships and the gun (next)** | Many ships, perception and contacts, orders against a target, gunnery, damage | Sight, identify, take the gauge, fight; the enemy strikes |
+| 3 | Officers who decide | Decision providers (coded, Jev), officer stats, the officer of the watch | A green officer of the watch opens the action worse |
+| 4 | The game master | Free-text orders, sitreps, adjudication of boarding and surrender, journal | The engagement played by talking; still plays with no API key |
+| 5 | A commission | Admiralty and sealed orders, a sea area, encounters, prizes, shipboard basics | One cruise, judged in an Admiralty letter |
+| 6 | The ship's company and the career | Named crew and groups, morale, career between commissions, promotions | Two commissions; the first decides the second |
+
+Two side threads must finish before the milestone they feed:
+
+- **Jev spike**, alongside milestone 2, before milestone 3: latency, rate limits, position bias;
+  go or no-go for crew-as-agents.
+- **Passage mode and saves**, alongside milestone 4, before milestone 5: coarse steps when no
+  contact is in sight, and versioned save files.
+
+## Milestone 2: two ships and the gun
+
+The engine plan's first playable target, engine-plan phase 4, with no AI: a frigate sights a
+stranger, identifies her, manoeuvres for the gauge and fights a gunnery action that ends when
+one side strikes, escapes or loses the light.
+
+**Demo script.** A sail is reported at about 8 miles. She is identified in stages as a French
+frigate. The captain orders "keep the weather gauge" and "close to half a cable on her lee
+quarter". Broadsides are exchanged. A "foremast wounded" interrupt asks the captain to stay the
+course or belay. With a fixed seed, the enemy strikes.
+
+Work breakdown, in build order:
+
+1. **Many ships in one world.** Move `world.ship`, `crew` and `tel` into `world.ships[]`, each
+   ship with its own crew and orders. The frame already carries `ships[]`. Gate: the milestone 1
+   suite passes unchanged against a one-ship list.
+2. **A second class and a second nation.** A French 18-pounder frigate, calibrated like the
+   Apollo but with its own sail plan, scantlings and gun deck. Flags and nationality go on the
+   ship. Gate: sea-trial tests for the new class.
+3. **Relative geometry.** Shared helpers for relative bearing in points, range in cables and
+   yards, aspect, closing rate and who holds the weather gauge. These feed the descriptors that
+   perception and, later, Jev need. Gate: unit tests.
+4. **Perception and contacts.** Detection by range, visibility, height of eye and lookout skill.
+   Identification in stages: a sail, ship-rigged, a frigate, colours (which can be false), her
+   condition. "Sail ho!" and similar reports become events that interrupt. `perceive()` gains a
+   contacts list. Gate: seeded tests for sighting ranges; the captain's view differs from the
+   truth.
+5. **Orders against a target.** Close to a range on a chosen quarter, keep or take the weather
+   gauge, run down to her, shadow, make off, beat to quarters. Standing orders: fire as she
+   bears; aim at hull or rig. The sailing master's executors steer relative to a moving target.
+   Gate: "close to half a cable on her lee quarter" completes in simulation.
+6. **Gunnery.** Broadside arcs, reload times set by crew training and casualties, shot types
+   (round, double, chain, grape), hit chance by range, sea state, heel and roll timing. Gate:
+   rates of fire and effective ranges against sourced period figures.
+7. **Damage.** Hull hits, casualties, dismounted guns, steering gear, and rig damage that feeds
+   the existing spar-section model, so a wounded mast can carry away under sail. Gate: damage
+   distributions under fixed seeds; a mast lost to shot raises the same events as one lost to
+   wind.
+8. **The enemy captain, coded.** A simple intent machine (engage, shadow, flee, strike) driving
+   the same order system the player uses. Striking depends on damage, casualties and odds. Gate:
+   the demo script plays end to end.
+9. **God view for combat.** Other ships, contacts as each side believes them, arcs of fire,
+   range rings, shot in flight and fall of shot. The frame already reserves `projectiles` and
+   `effects`. Gate: browser smoke test with two ships.
+
+Boarding is left out (recommended; to be confirmed). In milestone 4 it becomes a game-master
+adjudication with a coded table as the fallback.
+
+## Milestones 3 to 6
+
+### Milestone 3: officers who decide
+
+Engine-plan phases 5a and 6. The milestone 2 action is replayed with officers whose judgement
+and quality change how it goes.
+
+- **`DecisionProvider` interface** with coded, stub, recorded and Jev providers, and seeded
+  sampling of the answers. Coded stays the default; live Jev runs are gated behind `LIVE_JEV=1`.
+- **First decision specs:** the officer of the watch calling the captain (interrupts that happen
+  in the story, above a coded floor); the master's timing of a tack under fire; a gun crew's fire
+  discipline; a lookout's report; the choice of progress-report template.
+- **Officer profiles and stats:** seamanship, nerve and experience for the master, first
+  lieutenant, gunner and lookouts, used as modifiers by coded providers and as context for Jev.
+  Captain stats from `game-concept.md` start here.
+- **Demo:** the same seed with a seasoned and with a green officer of the watch; the green one
+  calls the captain later and the action opens worse.
+
+### Milestone 4: the game master
+
+Engine-plan phase 7, built with the Anthropic TypeScript SDK and the tool surface drafted in
+`engine-plan.md`.
+
+- **Free-text orders:** Jev parses first, the LLM handles the rest, and the officer asks in
+  character when an order is ambiguous ("Which quarter, sir?").
+- **Sitreps at each stop**, written from the captain's perceived state only.
+- **Adjudication** of what the simulators do not model: boarding, surrender and terms, parley.
+  The coded table from milestone 2 stays as the fallback.
+- **The decision journal** (JSONL) from the first call, so later promotions have evidence.
+- **Demo:** the engagement played entirely by talking; with no API key it still plays on
+  structured commands.
+
+### Milestone 5: a commission
+
+The first strategic slice: orders, a cruise and the accounting afterwards.
+
+- **Admiralty orders**, written and sealed, with conditions to open them at a latitude or a date.
+- **A sea area:** charts, dead reckoning against true position, landfall, passages of days
+  compressed with events.
+- **Encounters at sea** generated from the station and the season: merchantmen, privateers,
+  warships, neutrals and false colours.
+- **Prizes:** taking possession, prize crews, condemnation, prize money.
+- **Shipboard basics:** provisions and water, sickness, morale and discipline.
+- **Judgement against orders:** the letter of proceedings, a court of inquiry or a
+  court-martial, and the Admiralty's reply.
+- **Demo:** one cruise from a home port with sealed orders, ending in an Admiralty letter that
+  judges it.
+
+### Milestone 6: the ship's company and the career
+
+Engine-plan phases 8 and 9 plus the career layer.
+
+- **The full company:** about 20 to 40 named agents plus groups (gun crews, watches, marines); a
+  crew generated by the LLM at the start of a commission; morale under fire.
+- **Career between commissions:** seniority, interest, prize money and debt, promotion, and new
+  ships of other classes.
+- **Promotions LLM → Jev → code**, driven by the journal, with agreement tests between providers.
+- **Demo:** two commissions back to back, the first one's outcome deciding the second's ship and
+  orders.
+
+The first-person quarterdeck view stays after milestone 6; it needs stable engine interfaces.
+
+## Cross-cutting work
+
+| Thread | What to do | Needed by |
+|---|---|---|
+| Replays with AI in the loop | AI answers arrive asynchronously and vary between runs. Command logs must also store each provider answer, so a recorded provider can replay a game exactly. The simulation never waits on a provider; decisions resolve at decision points. | Milestone 3 |
+| Passage speed | One ship runs at about 18,000 steps a second (measured 2026-12-03, cloud container), about 3 game hours per wall second; a six-week cruise would take over 5 minutes per ship. Add a coarse passage mode used when no contact is within sighting range. | Milestone 5 |
+| Saves | The world is plain data (`cloneWorld` already deep-copies it). Add versioned save files and a migration test for each format change. | Milestone 5 |
+| Calibration and sources | Extend `docs/references/` with sourced figures for gunnery (ranges, rates of fire, penetration), the French frigate class and the form of Admiralty orders, each with a trials-style test. | Milestones 2 and 5 |
+| UAT tooling | Each feature lands with its god-view layer. Keep a scenario library of seeded fixtures. A bug report is a command log, which replays exactly. | Every milestone |
+
+The architecture test gains ranks for new folders as they appear (for example perception beside
+`sailing`, gunnery and damage beside `crew`). Presentation and the god view never draw from the
+RNG.
+
+## Decisions needed
+
+| Decision | Recommendation | Needed by |
+|---|---|---|
+| The enemy's class and nation | A French 18-pounder frigate of a documented class, chosen from sourced plans | Milestone 2 |
+| Boarding in milestone 2 | Leave out; adjudicate it in milestone 4 with a coded table as the fallback | Milestone 2 |
+| Access to Jev (a TypeSafe API key) | Start the gated spike alongside milestone 2. The key lives in an environment variable or secret store, never in chat or the repo | Milestone 3 |
+| Starting rank and ship for a career | Open in `game-concept.md` | Milestone 5 |
+| Whether judgement against orders is visible | Open in `game-concept.md`; revealed through letters and courts rather than a score | Milestone 5 |
+| Whether death or capture ends the game | Open in `game-concept.md` | Milestone 6 |
+
+## Risks
+
+- **The many-ships refactor touches every layer.** Do it first and alone, gated on the unchanged
+  milestone 1 suite.
+- **Gunnery figures are sparse and contradictory.** Record sources and ranges of values;
+  calibrate to the middle with tests on the bounds.
+- **Jev's limits are unknown.** The spike before milestone 3, and coded providers for every
+  decision.
+- **LLM cost per hour of play is unmeasured.** The decision journal and per-call effort settings
+  from the first game-master call; set a budget after measurement.
+- **Scope.** The concept spans a career; the risk is building systems without a fun loop.
+  Play-test milestone 2 for fun before committing to milestone 3.
+
+## Immediate next actions
+
+1. Settle the enemy's class and nation, and whether boarding is out of milestone 2.
+2. Write `docs/design/milestone-2-two-ships-and-the-gun.md` in the milestone 1 format:
+   components, models, work breakdown, demo script.
+3. Research and record gunnery and French frigate figures in `docs/references/`, with sources.
+4. Step 2.1: move to `world.ships[]`, gated on the unchanged milestone 1 suite.
+5. If the Jev spike should run alongside milestone 2, provide a TypeSafe API key.

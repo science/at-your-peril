@@ -3,6 +3,15 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-03 (roadmap after milestone 1)
+
+- **Proposed order: world before minds.** Milestone 2 adds the second ship, perception, gunnery
+  and damage with no AI; officers (Jev) come in milestone 3, the game master in milestone 4, a
+  commission in milestone 5, the ship's company and career in milestone 6. Plan:
+  `roadmap.md`. Not yet confirmed by the user beyond being written up.
+- **Open, blocking milestone 2:** the enemy's class and nation; whether boarding is left out
+  (recommended).
+
 ## 2026-12-03 (dev visualizer built)
 
 - **The god view is built (V0 to V5)**: `src/inspect` (frames, prediction), `src/cli/viz-server.ts`
