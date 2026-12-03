@@ -1,0 +1,123 @@
+/**
+ * The time controller: pause, fixed rates of time compression, and "next" (run until the order
+ * in force is done or something interrupts). The simulation always advances in fixed steps, so
+ * the rate only changes how much wall-clock time a step takes: history is the same at any rate.
+ *
+ * Auto-pause is an option. With it on, an event significant enough for the current rate stops
+ * the clock and waits for the captain (stay the course or belay). With it off, events are still
+ * reported but the clock runs on (orders completing still end a "next").
+ */
+import { DT, stepWorld, type GameEvent, type World } from "../orders/world.ts";
+
+export const RATES = [1, 5, 20, 100] as const;
+
+export interface Clock {
+  world: World;
+  /** Game seconds per wall-clock second. */
+  rate: number;
+  paused: boolean;
+  autoPause: boolean;
+  /** The event that paused the game, until the captain resumes. */
+  interrupt: GameEvent | null;
+  /** Game time owed from fractional steps (s). */
+  carry: number;
+  /** Called with every event as it happens (for presentation and logs). */
+  onEvent?: (e: GameEvent) => void;
+}
+
+export function createClock(world: World, opts: { rate?: number; autoPause?: boolean } = {}): Clock {
+  return { world, rate: opts.rate ?? 1, paused: false, autoPause: opts.autoPause ?? true, interrupt: null, carry: 0 };
+}
+
+export function pause(clock: Clock): void {
+  clock.paused = true;
+}
+
+/** Resume play (acknowledging any interrupt: stay the course). */
+export function resume(clock: Clock): void {
+  clock.paused = false;
+  clock.interrupt = null;
+}
+
+/** The significance an event needs to interrupt at this rate ("next" counts as fast). */
+export function interruptThreshold(rate: number): number {
+  return rate <= 5 ? 1 : 2;
+}
+
+export function interrupts(e: GameEvent, rate: number, autoPause: boolean): boolean {
+  return autoPause && (e.significance >= 3 || e.significance >= interruptThreshold(rate));
+}
+
+/** Advance by `wallSeconds` of real time at the current rate. Returns the events. */
+export function advance(clock: Clock, wallSeconds: number): GameEvent[] {
+  if (clock.paused) return [];
+  const owed = wallSeconds * clock.rate + clock.carry;
+  const steps = Math.floor(owed / DT + 1e-6);
+  clock.carry = Math.max(0, owed - steps * DT);
+  const events: GameEvent[] = [];
+  for (let i = 0; i < steps; i++) {
+    const stop = stepAndCheck(clock, clock.rate, events);
+    if (stop) {
+      clock.carry = 0;
+      break;
+    }
+  }
+  return events;
+}
+
+export type RunUntilReason = "completed" | "interrupt" | "limit";
+
+export interface RunUntilResult {
+  reason: RunUntilReason;
+  events: GameEvent[];
+  /** The interrupting or completing event. */
+  event?: GameEvent;
+}
+
+/**
+ * "Next": run at full speed until the order in force (or the sail order) is done, an event
+ * interrupts, or `maxSeconds` of game time pass.
+ */
+export function runUntil(
+  clock: Clock,
+  opts: { maxSeconds: number; stopOnCompletion?: boolean; until?: () => boolean },
+): RunUntilResult {
+  resume(clock);
+  const events: GameEvent[] = [];
+  const steps = Math.round(opts.maxSeconds / DT);
+  const stopOnCompletion = opts.stopOnCompletion ?? true;
+  for (let i = 0; i < steps; i++) {
+    const from = events.length;
+    const stop = stepAndCheck(clock, Infinity, events);
+    if (stop) return { reason: "interrupt", events, event: clock.interrupt! };
+    const done = events.slice(from).find((e) => e.type === "OrderCompleted");
+    if (done && stopOnCompletion) return { reason: "completed", events, event: done };
+    if (opts.until?.()) return { reason: "completed", events, event: done };
+  }
+  return { reason: "limit", events };
+}
+
+/** One step; true if an event interrupted (the clock is then paused). */
+function stepAndCheck(clock: Clock, rate: number, out: GameEvent[]): boolean {
+  const events = stepWorld(clock.world);
+  let stop = false;
+  for (const e of events) {
+    out.push(e);
+    clock.onEvent?.(e);
+    if (!stop && e.type !== "OrderCompleted" && interrupts(e, rate, clock.autoPause)) {
+      clock.interrupt = e;
+      clock.paused = true;
+      stop = true;
+    }
+  }
+  // In real time, an order completing is a decision point too.
+  if (!stop && rate !== Infinity && clock.autoPause) {
+    const done = events.find((e) => e.type === "OrderCompleted" && interrupts(e, rate, true));
+    if (done) {
+      clock.interrupt = done;
+      clock.paused = true;
+      stop = true;
+    }
+  }
+  return stop;
+}

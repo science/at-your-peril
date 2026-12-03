@@ -34,3 +34,16 @@ describe("bracing for best drive", () => {
     expect(bestBrace(rig, "fore-aft", -45)).toBeCloseTo(-b, 6);
   });
 });
+
+describe("trimming every group to the wind", () => {
+  it("sets each group's brace to its best for the apparent wind", async () => {
+    const { trimToWind, bestBrace, GROUP_KIND } = await import("../../src/sailing/trim.ts");
+    const { APOLLO } = await import("../../src/ship/classes/apollo.ts");
+    const { createShip } = await import("../../src/ship/ship.ts");
+    const ship = createShip(APOLLO, { name: "t", preset: "plain sail" });
+    trimToWind(ship, APOLLO, 70);
+    for (const g of ["fore", "head", "spanker"] as const) {
+      expect(ship.trim[g].brace).toBeCloseTo(bestBrace(APOLLO.rig, GROUP_KIND[g], 70), 6);
+    }
+  });
+});

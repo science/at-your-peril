@@ -30,6 +30,15 @@ settled questions.
   - Missed stays is not scripted. She misses when she stops turning, or loses her way short
     of the wind, and recovers by paying off and wearing.
   - The master beats to windward on lay lines from the polar, within a 1-mile lane.
+- **Orders and time (1.9):**
+  - A helm or manoeuvre order replaces the one in force; a sail order runs alongside it.
+    "Belay" cancels the order in force and steadies her on her present heading.
+  - Event significance runs from 0 (log only) to 3 (the captain must know now).
+  - With auto-pause on: at ×1–×5 significance 1 and up interrupts; at ×20, ×100 and "next",
+    significance 2 and up; significance 3 always. In real time an order completing pauses
+    too; "next" stops when an order completes.
+  - With auto-pause off, events are reported but the clock runs on.
+  - Scenarios start with the yards trimmed to the wind.
 - **Known limitation:** hove to, she lies with the wind about abeam instead of 5–6 points off.
 - **Crew skill modifiers:** the master's skill sets sail efficiency (±6%), trim error, and a
   forward lead of the sail force (±2°, better lift-to-drag), which matters most close-hauled.

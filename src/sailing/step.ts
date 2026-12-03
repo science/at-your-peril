@@ -12,7 +12,7 @@ import { TRIM_GROUPS } from "../ship/types.ts";
 import { apparentWind, groundVelocity } from "./apparent.ts";
 import { sectionStress } from "./rig-loads.ts";
 import { handlingModifiers } from "./modifiers.ts";
-import { abackBrace, bestBrace, clampBrace, cn, sailNormal } from "./trim.ts";
+import { abackBrace, bestBrace, clampBrace, cn, GROUP_KIND, sailNormal } from "./trim.ts";
 
 export interface Env {
   wind: { dir: number; speed: number };
@@ -36,9 +36,6 @@ export interface Telemetry {
   sectionStress: Record<string, number>;
 }
 
-const GROUP_KIND: Record<TrimGroupId, SailKind> = {
-  fore: "square", main: "square", mizzen: "square", head: "fore-aft", stay: "fore-aft", spanker: "fore-aft",
-};
 const PARASITE_CD = 0.05;
 const FLOGGING_CD = 0.15;
 const HEEL_TAU = 4; // s

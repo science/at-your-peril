@@ -8,7 +8,13 @@
  * Fore-and-aft sails: brace is signed, −90..90, + = sheeted to larboard; |brace| ≥ foreAftLimit.
  */
 import { norm180, toRad } from "../core/angles.ts";
-import type { CnTable, RigSpec, SailKind } from "../ship/types.ts";
+import type { CnTable, RigSpec, SailKind, ShipClass, ShipState, TrimGroupId } from "../ship/types.ts";
+import { TRIM_GROUPS } from "../ship/types.ts";
+
+/** Which kind of sail each trim group holds. */
+export const GROUP_KIND: Record<TrimGroupId, SailKind> = {
+  fore: "square", main: "square", mizzen: "square", head: "fore-aft", stay: "fore-aft", spanker: "fore-aft",
+};
 
 /** Normal-force coefficient for angle of attack α (deg): odd, mirrored about ±90°. */
 export function cn(table: CnTable, alpha: number): number {
@@ -80,4 +86,9 @@ export function bestBrace(rig: RigSpec, kind: SailKind, awa: number): number {
 export function abackBrace(rig: RigSpec, kind: SailKind, awa: number): number {
   const table = kind === "square" ? rig.cnSquare : rig.cnForeAft;
   return search(rig, kind, (b) => -driveFactor(table, b, awa));
+}
+
+/** Trim every group to its best brace for this apparent wind (scenario setup). */
+export function trimToWind(ship: ShipState, cls: ShipClass, awa: number): void {
+  for (const g of TRIM_GROUPS) ship.trim[g].brace = bestBrace(cls.rig, GROUP_KIND[g], awa);
 }
