@@ -32,4 +32,8 @@ export const FRIGATE_TARGETS: readonly Target[] = [
   { label: "F5 close-hauled heel", preset: "plain sail", windKn: F5, twa: 67.5, metric: "heelDeg", value: 11, tolerance: 3 },
   { label: "F5 close-hauled leeway (assumed)", preset: "plain sail", windKn: F5, twa: 67.5, metric: "leewayDeg", value: 6, tolerance: 2.5 },
   { label: "F7 close-hauled, courses, double-reefed topsails, topgallants", preset: "double-reefed topsails and topgallants", windKn: F7, twa: 67.5, metric: "speedKn", value: 4, tolerance: 0.8 },
+  // Period navigators' rule (secondhand, see sailing-models.md): about 1 point of leeway with
+  // topgallants handed, 2 points under close-reefed topsails. Without it, calibration reaches
+  // 4 kn by stalling the hull at over 20° leeway.
+  { label: "F7 close-hauled leeway (period rule, 1–2 points)", preset: "double-reefed topsails and topgallants", windKn: F7, twa: 67.5, metric: "leewayDeg", value: 14, tolerance: 6 },
 ];

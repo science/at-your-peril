@@ -121,3 +121,20 @@ describe("windage", () => {
     expect(toKnots(ship.u)).toBeGreaterThan(2);
   });
 });
+
+describe("hull lift stalls at large leeway angles", () => {
+  it("does not settle into a sideways drift close-hauled in a gale, whatever her starting speed", async () => {
+    const { Rng } = await import("../../src/core/rng.ts");
+    const { stepShip } = await import("../../src/sailing/step.ts");
+    const finalSpeed = (initKn: number) => {
+      const ship = frigate("double-reefed topsails", 0, initKn);
+      const rng = new Rng(1);
+      for (let t = 0; t < 900; t += DT) {
+        stepShip(ship, APOLLO, env(67.5, 37), DT, rng);
+        ship.heading = 0; ship.r = 0;
+      }
+      return toKnots(ship.u);
+    };
+    expect(Math.abs(finalSpeed(2) - finalSpeed(7))).toBeLessThan(0.5);
+  });
+});

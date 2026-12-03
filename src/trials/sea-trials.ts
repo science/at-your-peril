@@ -7,7 +7,7 @@ import { Rng } from "../core/rng.ts";
 import { knots, toKnots } from "../core/units.ts";
 import { stepShip } from "../sailing/step.ts";
 import { createShip } from "../ship/ship.ts";
-import type { ShipClass } from "../ship/types.ts";
+import type { CrewSkill, ShipClass } from "../ship/types.ts";
 import { probableWaveHeight } from "../weather/beaufort.ts";
 
 export interface SteadyTrial {
@@ -19,6 +19,7 @@ export interface SteadyTrial {
   waveHeight?: number;
   seconds?: number;
   initialKn?: number;
+  crew?: CrewSkill;
 }
 
 export interface SteadyResult {
@@ -28,13 +29,15 @@ export interface SteadyResult {
   heelDeg: number;
   awa: number;
   maxStress: number;
+  /** Peak stress ratio per spar section over the averaging window. */
+  sectionStress: Record<string, number>;
 }
 
 const DT = 0.5;
 
 /** Hold a heading (no yaw) with the yards trimmed for best drive, and average once steady. */
 export function measureSteady(cls: ShipClass, trial: SteadyTrial): SteadyResult {
-  const ship = createShip(cls, { name: "trial", preset: trial.preset, speed: knots(trial.initialKn ?? 6) });
+  const ship = createShip(cls, { name: "trial", preset: trial.preset, speed: knots(trial.initialKn ?? 6), ...(trial.crew ? { crew: trial.crew } : {}) });
   const env = {
     wind: { dir: trial.twa, speed: knots(trial.windKn) },
     waveHeight: trial.waveHeight ?? probableWaveHeight(trial.windKn),
@@ -44,6 +47,7 @@ export function measureSteady(cls: ShipClass, trial: SteadyTrial): SteadyResult 
   const seconds = trial.seconds ?? 900;
   const avgFrom = seconds - 120;
   let n = 0, speed = 0, lee = 0, heel = 0, awa = 0, stress = 0;
+  const sections: Record<string, number> = {};
   for (let t = 0; t < seconds; t += DT) {
     const tel = stepShip(ship, cls, env, DT, rng);
     ship.heading = 0;
@@ -55,18 +59,25 @@ export function measureSteady(cls: ShipClass, trial: SteadyTrial): SteadyResult 
       lee += tel.leewayDeg;
       heel += Math.abs(tel.heelDeg);
       awa += Math.abs(tel.awa);
-      stress = Math.max(stress, ...Object.values(tel.sectionStress));
+      for (const [id, s] of Object.entries(tel.sectionStress)) {
+        sections[id] = Math.max(sections[id] ?? 0, s);
+        stress = Math.max(stress, s);
+      }
     }
   }
-  return { twa: trial.twa, speedKn: speed / n, leewayDeg: lee / n, heelDeg: heel / n, awa: awa / n, maxStress: stress };
+  return { twa: trial.twa, speedKn: speed / n, leewayDeg: lee / n, heelDeg: heel / n, awa: awa / n, maxStress: stress, sectionStress: sections };
 }
 
 export function measurePolar(
   cls: ShipClass,
-  opts: { windKn: number; preset: string; twas: number[]; waveHeight?: number },
+  opts: { windKn: number; preset: string; twas: number[]; waveHeight?: number; crew?: CrewSkill },
 ): SteadyResult[] {
   return opts.twas.map((twa) =>
-    measureSteady(cls, { preset: opts.preset, twa, windKn: opts.windKn, ...(opts.waveHeight === undefined ? {} : { waveHeight: opts.waveHeight }) }),
+    measureSteady(cls, {
+      preset: opts.preset, twa, windKn: opts.windKn,
+      ...(opts.waveHeight === undefined ? {} : { waveHeight: opts.waveHeight }),
+      ...(opts.crew ? { crew: opts.crew } : {}),
+    }),
   );
 }
 

@@ -11,16 +11,13 @@ import type { SailKind, ShipClass, ShipState, TrimGroupId } from "../ship/types.
 import { TRIM_GROUPS } from "../ship/types.ts";
 import { apparentWind, groundVelocity } from "./apparent.ts";
 import { sectionStress } from "./rig-loads.ts";
+import { handlingModifiers } from "./modifiers.ts";
 import { abackBrace, bestBrace, clampBrace, cn, sailNormal } from "./trim.ts";
 
 export interface Env {
   wind: { dir: number; speed: number };
   waveHeight: number;
   current: Current;
-  /** Multiplier on bracing/sheeting speed from crew quality (default 1). */
-  handling?: number;
-  /** Degrees added to the best-drive brace by imperfect trim (default 0). */
-  trimError?: number;
 }
 
 export interface Telemetry {
@@ -51,7 +48,11 @@ const BLANKETING = 1.0; // fraction of a sail's drive lost when fully in the lee
 const YAW_DAMPING_SPEED_FLOOR = 0.3; // m/s: the hull still resists turning at rest
 
 export function stepShip(ship: ShipState, cls: ShipClass, env: Env, dt: number, rng: Rng): Telemetry {
-  const { hull, rudder, rig } = cls;
+  const { hull, rudder } = cls;
+  const mods = handlingModifiers(ship.crew);
+  const rig = mods.squareLimitDelta === 0 && mods.efficiency === 1
+    ? cls.rig
+    : { ...cls.rig, squareLimit: cls.rig.squareLimit + mods.squareLimitDelta, efficiency: cls.rig.efficiency * mods.efficiency };
 
   // Helm: the rudder follows the order at a finite rate.
   const cmd = Math.max(-rudder.maxAngle, Math.min(rudder.maxAngle, ship.rudderCmd));
@@ -60,12 +61,13 @@ export function stepShip(ship: ShipState, cls: ShipClass, env: Env, dt: number, 
 
   // Bracing and sheeting toward the trim each group's mode calls for.
   const ref = apparentWind(ship, env.wind, env.current);
-  const handling = env.handling ?? 1;
+  const handling = mods.handling;
+  const leadCos = Math.cos(toRad(mods.forceLead)), leadSin = Math.sin(toRad(mods.forceLead));
   for (const g of TRIM_GROUPS) {
     const kind = GROUP_KIND[g];
     const t = ship.trim[g];
     let target = t.brace;
-    if (t.mode === "auto") target = bestBrace(rig, kind, ref.awa) + Math.sign(ref.awa || 1) * (env.trimError ?? 0);
+    if (t.mode === "auto") target = bestBrace(rig, kind, ref.awa) + Math.sign(ref.awa || 1) * mods.trimError;
     else if (t.mode === "aback") target = abackBrace(rig, kind, ref.awa);
     target = clampBrace(rig, kind, target);
     const rate = (kind === "square" ? rig.braceRate : rig.sheetRate) * handling * dt;
@@ -96,8 +98,11 @@ export function stepShip(ship: ShipState, cls: ShipClass, env: Env, dt: number, 
       const n = sailNormal(trim.brace);
       const fn = q * area * cn(table, aw.awa - trim.brace) * rig.efficiency * blanket * cosHeel;
       const d = q * area * PARASITE_CD;
-      fx = fn * n.x + d * flowX;
-      fy = fn * n.y + d * flowY;
+      // Lean the normal force forward by the crew's lead angle (magnitude unchanged).
+      const nx = n.x * leadCos + Math.abs(n.y) * leadSin;
+      const ny = Math.sign(n.y) * (Math.abs(n.y) * leadCos - n.x * leadSin);
+      fx = fn * nx + d * flowX;
+      fy = fn * ny + d * flowY;
     }
     X += fx;
     Y += fy;
@@ -126,17 +131,20 @@ export function stepShip(ship: ShipState, cls: ShipClass, env: Env, dt: number, 
     hull.resistanceCoeff * u * u *
     (1 + hull.waveCoeff * Math.max(0, fn - 0.25) ** 2) *
     (1 + (hull.foulFactor - 1) * ship.fouling) *
-    addedResistanceFactor(env.waveHeight, hull.lwl, headSea) *
+    addedResistanceFactor(env.waveHeight, hull.lwl, headSea, hull.seawayCoeff) *
     (1 + 1.5 * Math.sin(heelRad) ** 2) *
     (u < 0 ? STERN_RESISTANCE : 1);
   X -= Math.sign(u) * resistance;
-  const yLift = -hull.lateralCoeff * Math.abs(u) * v; // the hull as a (very) low-aspect wing
+  // The hull as a (very) low-aspect wing: lift ≈ k·u·v at small leeway, falling away to nothing
+  // when the hull moves broadside (where cross-flow drag takes over).
+  const flow2 = u * u + v * v;
+  const beta = Math.atan2(v, Math.abs(u) + 1e-9);
+  const yLift = -hull.lateralCoeff * flow2 * hullLiftShape(beta);
   const yHull = yLift - hull.crossflowCoeff * v * Math.abs(v);
   Y += yHull;
   N += hull.clrX * yHull;
   // That lift acts square to the flow, which meets the hull at the leeway angle: induced drag.
-  const leewayAngle = Math.atan2(Math.abs(v), Math.abs(u) + 1e-6);
-  X -= Math.sign(u) * hull.inducedDrag * Math.abs(yLift) * Math.sin(leewayAngle);
+  X -= Math.sign(u) * hull.inducedDrag * Math.abs(yLift) * Math.sin(Math.min(Math.abs(beta), HULL_STALL));
 
   // Rudder, yaw damping, sea disturbance.
   const m = hull.displacement;
@@ -182,6 +190,18 @@ export function stepShip(ship: ShipState, cls: ShipClass, env: Env, dt: number, 
     side,
     sectionStress: sectionStress(cls, sailForce, ship.sectionsLost),
   };
+}
+
+const HULL_STALL = toRad(20); // leeway angle of peak hull lift
+const HULL_LIFT_ZERO = toRad(40); // no lift left at this angle (broadside)
+
+/** Hull lift vs leeway angle: sinβ·cosβ (≈ β) up to the stall, then falling to zero. */
+function hullLiftShape(beta: number): number {
+  const b = Math.abs(beta);
+  const f = b <= HULL_STALL
+    ? Math.sin(b) * Math.cos(b)
+    : Math.sin(HULL_STALL) * Math.cos(HULL_STALL) * Math.max(0, (HULL_LIFT_ZERO - b) / (HULL_LIFT_ZERO - HULL_STALL));
+  return Math.sign(beta) * f;
 }
 
 const MAST_ORDER = ["bowsprit", "fore", "main", "mizzen"] as const;

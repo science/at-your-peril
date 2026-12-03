@@ -3,6 +3,23 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-03 (milestone 1 build)
+
+- **Ship: the Apollo class** (36-gun, 18-pounder frigate, Rule 1798, 27 built). Timings and
+  performance are calibrated to period figures as closely as sources allow.
+- **Auto-pause is an option** of the time controller: significant events can pause the action.
+  It is needed for development and UAT at least, and may be optional in the real game.
+- **Calibration trials all start from a common 6 kn,** so the fit describes the ship sailing
+  with way on, not a stalled state.
+- **Seaway added resistance is a calibrated hull parameter** (`seawayCoeff`), and a force 7
+  leeway target (1–2 points, period navigators' rule) keeps the fit off a stalled hull.
+- **Spar strengths come from Beaufort's 1806 man-of-war canvas rules:** each force's canvas can
+  just be carried full and by. Lower masts and bowsprit carry a 15% margin.
+- **Crew skill modifiers:** the master's skill sets sail efficiency (±6%), trim error, and a
+  forward lead of the sail force (±2°, better lift-to-drag), which matters most close-hauled.
+  Seamanship lets the yards brace sharper (±1.5°); training speeds handling (±40%). All are
+  neutral at 0.5.
+
 ## 2026-12-03 (milestone 1)
 
 - **First deliverable: a single ship that sails** (no combat). Plan:

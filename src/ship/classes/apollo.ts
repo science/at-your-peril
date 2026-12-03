@@ -79,17 +79,18 @@ export const APOLLO: ShipClass = {
     beam: feet(38 + 4 / 12),
     draught: 4.9, // estimate, mean loaded
     displacement: 1_350_000, // estimate, kg
-    gm: 1.067, // calibration (heel ~11° close-hauled, force 5)
-    resistanceCoeff: 2519, // calibration (Froude's Greyhound scaled gives ~1700 at low speed)
-    waveCoeff: 28.49,
-    lateralCoeff: 118_500,
-    inducedDrag: 1.537,
-    crossflowCoeff: 104_000,
+    gm: 1.017, // calibration (heel ~11° close-hauled, force 5)
+    resistanceCoeff: 2673, // calibration (Froude's Greyhound scaled gives ~1700 at low speed)
+    waveCoeff: 50.93,
+    lateralCoeff: 100_600,
+    inducedDrag: 2.012,
+    crossflowCoeff: 132_300,
     clrX: 0.5,
     addedMassSurge: 0.06,
     addedMassSway: 0.8,
     yawGyration: 12.5,
     foulFactor: 1.35,
+    seawayCoeff: 267.6,
   },
   rudder: { maxAngle: 35, rate: 4, coeff: 23_000, yawDamping: 2_100_000, yawDampingQuad: 100_000_000 },
   rig: {
@@ -97,24 +98,28 @@ export const APOLLO: ShipClass = {
     foreAftLimit: 12,
     cnSquare: [[0, 0], [10, 0.3], [20, 0.6], [30, 0.85], [45, 1.05], [60, 1.15], [90, 1.3]],
     cnForeAft: [[0, 0], [5, 0.5], [10, 0.9], [15, 1.1], [20, 1.2], [35, 1.2], [90, 1.25]],
-    windageArea: 331.4,
+    windageArea: 103.5,
     windageHeight: 12,
-    efficiency: 1.293,
+    efficiency: 1.5,
     braceRate: 3,
     sheetRate: 6,
   },
+  // Strengths set so that Beaufort's 1806 man-of-war canvas for forces 5–9 can just be carried
+  // full and by at the top of each force (test/sailing/rig.test.ts). Lower masts and bowsprit
+  // carry a 15% margin so that overpressing takes spars aloft first. "Rated wind" is a strength
+  // scale (sail force at that apparent wind, see rig-loads.ts), not a literal wind limit.
   sections: [
-    { id: "fore-lower", mast: "fore", level: 0, ratedWindKn: 60 },
-    { id: "fore-top", mast: "fore", level: 1, ratedWindKn: 46 },
-    { id: "fore-topgallant", mast: "fore", level: 2, ratedWindKn: 36 },
-    { id: "main-lower", mast: "main", level: 0, ratedWindKn: 60 },
-    { id: "main-top", mast: "main", level: 1, ratedWindKn: 46 },
-    { id: "main-topgallant", mast: "main", level: 2, ratedWindKn: 36 },
-    { id: "mizzen-lower", mast: "mizzen", level: 0, ratedWindKn: 60 },
-    { id: "mizzen-top", mast: "mizzen", level: 1, ratedWindKn: 44 },
-    { id: "mizzen-topgallant", mast: "mizzen", level: 2, ratedWindKn: 34 },
-    { id: "bowsprit", mast: "bowsprit", level: 0, ratedWindKn: 55 },
-    { id: "jibboom", mast: "bowsprit", level: 1, ratedWindKn: 42 },
+    { id: "fore-lower", mast: "fore", level: 0, ratedWindKn: 33.3 },
+    { id: "fore-top", mast: "fore", level: 1, ratedWindKn: 25.2 },
+    { id: "fore-topgallant", mast: "fore", level: 2, ratedWindKn: 21.4 },
+    { id: "main-lower", mast: "main", level: 0, ratedWindKn: 30.3 },
+    { id: "main-top", mast: "main", level: 1, ratedWindKn: 23.3 },
+    { id: "main-topgallant", mast: "main", level: 2, ratedWindKn: 21.4 },
+    { id: "mizzen-lower", mast: "mizzen", level: 0, ratedWindKn: 27.5 },
+    { id: "mizzen-top", mast: "mizzen", level: 1, ratedWindKn: 25.6 },
+    { id: "mizzen-topgallant", mast: "mizzen", level: 2, ratedWindKn: 24.7 },
+    { id: "bowsprit", mast: "bowsprit", level: 0, ratedWindKn: 43.2 },
+    { id: "jibboom", mast: "bowsprit", level: 1, ratedWindKn: 33.4 },
   ],
   sails,
   presets: {
@@ -125,6 +130,7 @@ export const APOLLO: ShipClass = {
     "double-reefed topsails": [...courses(), ...topsails(2), ...headsails, { sail: "spanker", reef: 1 }],
     "double-reefed topsails and topgallants": [...courses(), ...topsails(2), ...topgallants, ...headsails, { sail: "spanker", reef: 1 }],
     "reefed topsails": [...courses(), ...topsails(1), ...headsails, { sail: "spanker" }],
+    "reefed topsails and topgallants": [...courses(), ...topsails(1), ...topgallants, ...headsails, { sail: "spanker" }],
     topsails: [...topsails(0), ...headsails, { sail: "spanker" }],
     "plain sail": [...courses(), ...topsails(0), ...topgallants, ...headsails, { sail: "spanker" }],
     "all plain sail": [

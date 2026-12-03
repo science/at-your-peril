@@ -69,7 +69,10 @@ attributed to an 1828–29 Russian Black Sea Fleet report on a 44-gun frigate:
 - Hull drag from the same thread: Froude's *Greyhound* towing trials give drag of roughly
   88·V² lbf (V in knots) for that hull.
 - The thread's developer estimates it takes at least 330 s to lose 0.5 m/s after sails are
-  taken in. A heavy ship carries way for a long time.
+  taken in. A heavy ship carries way for a long time. *Not adopted as a target:* with
+  quadratic resistance a ship coasting from 10 kn loses 0.5 m/s in well under a minute and
+  halves her speed in about 110 s (calibrated Apollo). The 330 s figure fits only at low speed.
+- Tests use 80–300 s for the halving time from 10 kn.
 
 These figures are the **initial calibration targets** for a heavy frigate.
 
@@ -97,6 +100,23 @@ https://www.wpc.ncep.noaa.gov/html/beaufortbody.html. Example: force 6 is 22–2
 waves. Wave heights are for open ocean once the sea is fully developed, so we add a build-up
 lag. Wind figures are 10-minute means at 10 m height.
 
+**Beaufort's 1806 definitions** for forces 5–9 name the canvas a well-conditioned man-of-war
+could just carry "in chase, full and by": 5 royals; 6 single-reefed topsails and topgallant
+sails; 7 double-reefed topsails, jib, etc.; 8 treble-reefed topsails; 9 close-reefed topsails
+and courses. (10: close-reefed main topsail and reefed foresail; 11: storm staysails; 12: no
+canvas.) Source: the historical column of the Beaufort scale as commonly reproduced, e.g.
+https://en.wikipedia.org/wiki/Beaufort_scale. *Use:* spar strengths are set so each force's
+canvas holds close-hauled at the top of that force and is overpressed at the top of the next
+(`test/sailing/rig.test.ts`).
+
+### Leeway allowance by sail carried (secondhand)
+
+A traditional navigator's rule, reported secondhand from Kenealy, *Boat Sailing in Fair
+Weather and Foul* (Project Gutenberg #55846; the text could not be fetched to verify, HTTP
+503): close-hauled, about 1 point of leeway with topgallant sails handed, about 2 points under
+close-reefed topsails, more as sail is reduced further. *Use:* the force 7 leeway target (14°
+± 6°, i.e. between 1 and 2 points). Verify against Hamilton Moore or Norie when possible.
+
 ### Simple-physics references (low direct use)
 
 - https://sdat2.github.io/sailing-upwind: one-sail dinghy force balance with no leeway. A
@@ -109,6 +129,23 @@ lag. Wind figures are 10-minute means at 10 m height.
 - Naval Action (Game-Labs) claims tacking, boxhauling and yard control. Its developers note that
   "extreme realism very often is very tedious".
 - The ModDB developer diary on square-rig sailing returned 403 and was not read.
+
+## Calibration results (Apollo class, milestone 1.7)
+
+- All targets within tolerance, every trial started from 6 kn (`CALIBRATION_START_KN`):
+  F5 close-hauled 6.9 kn, beam 9.5, broad 10.9, running 8.5; heel 11.5°; leeway 5.2°;
+  F7 close-hauled 4.5 kn at 18° leeway.
+- A seaway added-resistance coefficient (`hull.seawayCoeff`, ≈ 268) carries most of the speed
+  loss at force 7. Without it the ship made 8.5 kn there; with only the speed target, the fit
+  reached 4 kn by stalling the hull at 22° leeway, which the force 7 leeway target now rules out.
+- `rig.efficiency` sits at its upper bound (1.5), which suggests the estimated sail areas are
+  low.
+- Best course to windward at force 5: 5.5 points, making good 68°. Weatherly against the
+  "6 points plus drift ≈ 75°" figure, but inside the test bound (67.5°–85°).
+- Hull lift stalls at 20° leeway and is gone by 60°. Below some speed, close-hauled in a gale,
+  the hull cannot make enough lift without stalling; a ship that loses her way must bear away
+  to gather it. That matches the period practice of keeping a ship "full" before hauling her
+  wind.
 
 ## Still needed (to research while tuning)
 

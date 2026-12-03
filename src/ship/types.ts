@@ -57,6 +57,8 @@ export interface HullSpec {
   yawGyration: number;
   /** Resistance multiplier for an uncoppered, foul bottom (fully foul = this). */
   foulFactor: number;
+  /** Added resistance in a seaway: factor 1 + seawayCoeff·headSea·(H/lwl)². Includes pitching and slamming losses. */
+  seawayCoeff: number;
 }
 
 export interface RudderSpec {
@@ -124,6 +126,18 @@ export interface TrimState {
   mode: TrimMode;
 }
 
+/** The skill of the people handling the ship, 0 (lubberly) .. 1 (superb); 0.5 = average. */
+export interface CrewSkill {
+  /** The captain's seamanship. */
+  seamanship: number;
+  /** The sailing master's skill at trimming and working the ship. */
+  master: number;
+  /** How well drilled the ship's company is. */
+  training: number;
+}
+
+export const AVERAGE_CREW: CrewSkill = { seamanship: 0.5, master: 0.5, training: 0.5 };
+
 export interface ShipState {
   classId: string;
   name: string;
@@ -142,6 +156,7 @@ export interface ShipState {
   sectionsLost: Record<string, boolean>;
   /** 0 = clean copper, 1 = fully foul. */
   fouling: number;
+  crew: CrewSkill;
   /** Random yaw acceleration from the sea (rad/s²); a correlated process, kept in state for replay. */
   seaYaw: number;
 }

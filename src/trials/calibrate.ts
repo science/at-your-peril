@@ -16,7 +16,7 @@ interface Param {
   max: number;
 }
 
-const hullParam = (key: "resistanceCoeff" | "waveCoeff" | "lateralCoeff" | "inducedDrag" | "gm", min: number, max: number): Param => ({
+const hullParam = (key: "resistanceCoeff" | "waveCoeff" | "lateralCoeff" | "inducedDrag" | "gm" | "seawayCoeff" | "crossflowCoeff", min: number, max: number): Param => ({
   name: `hull.${key}`, min, max,
   get: (c) => c.hull[key],
   set: (c, v) => ({ ...c, hull: { ...c.hull, [key]: v } }),
@@ -30,7 +30,16 @@ export const PARAMS: Param[] = [
   hullParam("lateralCoeff", 10_000, 600_000),
   hullParam("inducedDrag", 0.05, 4),
   hullParam("gm", 1.0, 3),
+  hullParam("seawayCoeff", 20, 2000),
+  hullParam("crossflowCoeff", 20_000, 600_000),
 ];
+
+/**
+ * Every trial starts from the same speed, with way on. Close-hauled in a gale a ship that has
+ * lost her way can settle into a stalled state (hull lift stalled, sagging bodily to leeward);
+ * real ships bore away to gather way. Calibration must fit the sailing state, not that one.
+ */
+export const CALIBRATION_START_KN = 6;
 
 export interface Evaluation {
   score: number;
@@ -43,7 +52,7 @@ export function evaluate(cls: ShipClass, targets: readonly Target[] = FRIGATE_TA
     const key = `${target.preset}|${target.windKn}|${target.twa}`;
     let r = cache.get(key);
     if (!r) {
-      r = measureSteady(cls, { preset: target.preset, twa: target.twa, windKn: target.windKn, seconds: 600, initialKn: target.metric === "speedKn" ? target.value : 6 });
+      r = measureSteady(cls, { preset: target.preset, twa: target.twa, windKn: target.windKn, seconds: 900, initialKn: CALIBRATION_START_KN });
       cache.set(key, r);
     }
     return { target, measured: r[target.metric] };

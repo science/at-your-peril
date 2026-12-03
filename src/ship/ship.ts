@@ -1,10 +1,10 @@
 /** Ship instances: creation, sail plans, carrying away. */
 import type { SailSpec, SailState, ShipClass, ShipState, TrimGroupId } from "./types.ts";
-import { TRIM_GROUPS } from "./types.ts";
+import { AVERAGE_CREW, TRIM_GROUPS, type CrewSkill } from "./types.ts";
 
 export function createShip(
   cls: ShipClass,
-  opts: { name: string; x?: number; y?: number; heading?: number; preset?: string; speed?: number },
+  opts: { name: string; x?: number; y?: number; heading?: number; preset?: string; speed?: number; crew?: CrewSkill },
 ): ShipState {
   const ship: ShipState = {
     classId: cls.id,
@@ -26,6 +26,7 @@ export function createShip(
     sectionsLost: Object.fromEntries(cls.sections.map((s) => [s.id, false])),
     fouling: 0,
     seaYaw: 0,
+    crew: { ...(opts.crew ?? AVERAGE_CREW) },
   };
   if (opts.preset) applyPreset(ship, cls, opts.preset);
   return ship;
