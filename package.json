@@ -1,0 +1,22 @@
+{
+  "name": "at-your-peril",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Age-of-sail naval simulator: a captain's career in the Royal Navy, 1793-1815",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "start": "tsx src/cli/main.ts",
+    "trials": "tsx src/trials/report.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.7",
+    "tsx": "^4.23.15",
+    "typescript": "^5.9.3",
+    "vitest": "^3.2.7"
+  }
+}
