@@ -6,7 +6,8 @@ An age-of-sail naval simulator set in the Royal Navy of the Napoleonic Wars.
 > — closing formula of an Admiralty commission
 
 Status: milestone 1 (a ship that sails) and a browser dev visualizer are built. Next:
-milestone 2, two ships and the gun (`docs/design/roadmap.md`). Start with `CLAUDE.md` →
+milestone 1.5, sea trials: buoys, collisions and timed courses
+(`docs/design/milestone-1.5-sea-trials.md`). Start with `CLAUDE.md` →
 "Start here".
 
     npm install

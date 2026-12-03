@@ -4,6 +4,7 @@
  */
 import GUI from "lil-gui";
 import { Application } from "pixi.js";
+import { formatLat, formatLon, toLatLon } from "../../../src/core/geo.ts";
 import type { Frame, ShipFrame } from "../../../src/inspect/frame.ts";
 import { createCharts, clock } from "./charts.ts";
 import { rangeBearing, screenToWorld, shipDrawScale, worldToScreen, type Camera, type Pt } from "./geometry.ts";
@@ -20,7 +21,7 @@ const KN = 1852 / 3600;
 
 const store = createStore();
 const layers: Layers = {
-  wind: true, track: true, events: true, nav: true, deadAngle: true,
+  grid: true, wind: true, track: true, events: true, nav: true, deadAngle: true,
   hull: true, rig: true, sailForces: false, rudder: true, motion: true, forces: false, intent: true, ghost: false,
 };
 const view: View = { scaleMode: "auto", headingUp: false, follow: true, forceScale: "log", forceGain: 26, pxPerKnot: 9, rudderExaggeration: 2 };
@@ -139,7 +140,7 @@ function buildGui(): void {
   const gui = new GUI({ container: $("gui"), title: "Layers and view" });
   const L = gui.addFolder("Layers");
   const names: Record<keyof Layers, string> = {
-    wind: "wind grid", track: "track", events: "event flags", nav: "mark, lay lines, lane", deadAngle: "dead angle",
+    grid: "lat/long grid", wind: "wind grid", track: "track", events: "event flags", nav: "mark, lay lines, lane", deadAngle: "dead angle",
     hull: "hull and heel", rig: "yards and sails", sailForces: "force on each sail", rudder: "rudder", motion: "speed and wind vectors",
     forces: "forces by source", intent: "helm target, phase", ghost: "prediction (2 min)",
   };
@@ -337,8 +338,10 @@ function panels(frame: Frame): void {
   const helm = s.crew.helm;
   const helmText = helm.kind === "course" ? `course ${deg3(helm.heading)}` : helm.kind === "wind" ? `by the wind, twa ${signed(helm.twa)}°`
     : helm.kind === "rudder" ? `rudder held ${signed(helm.angle)}°` : `turning ${signed(helm.rate)}°/s`;
+  const at = frame.chart?.origin ? toLatLon(frame.chart.origin, s.pose) : null;
+  const latLon = at ? `${formatLat(at.lat, 2)} ${formatLon(at.lon, 2)}` : null;
   const hud = [
-    `${clock(frame.t)}   step ${frame.step}`,
+    `${clock(frame.t)}   step ${frame.step}${latLon ? `   ${latLon}` : ""}`,
     `${s.name}  ${deg3(s.pose.heading)} ${point(s.pose.heading)}   log ${s.motion.speedKn.toFixed(2)} kn   SOG ${s.motion.sogKn.toFixed(2)} kn  COG ${deg3(s.motion.cogDeg)}`,
     `leeway ${signed(s.motion.leewayDeg)}°   heel ${signed(s.pose.heel)}°   yaw ${signed(s.motion.r, 2)}°/s`,
     `rudder ${signed(s.rudder.angle)}° (ordered ${signed(s.rudder.cmd)}°)`,
@@ -356,7 +359,7 @@ function panels(frame: Frame): void {
     ["speed", `${s.motion.speedKn.toFixed(2)} kn`, `${c.speedKn} kn by the log`],
     ["leeway / heel", `${s.motion.leewayDeg.toFixed(1)}° / ${s.pose.heel.toFixed(1)}°`, `${c.leewayDeg}° / ${c.heelDeg}°`],
     ["wind", `${w.dir.toFixed(0)}° ${(w.speed / KN).toFixed(1)} kn`, `${c.wind.dirName} force ${c.wind.force}, ${c.wind.relative}`],
-    ["position", `${(s.pose.x / 1852).toFixed(2)} E, ${(s.pose.y / 1852).toFixed(2)} N mi`, "dead reckoning only"],
+    ["position", `${latLon ? `${latLon}<br>` : ""}${(s.pose.x / 1852).toFixed(2)} E, ${(s.pose.y / 1852).toFixed(2)} N mi from origin`, "dead reckoning only"],
     ["mark", mark ? mark.label : "—", c.mark ? `${c.mark.bearingName}, ${c.mark.distanceNm} mi` : "—"],
     ["sail", `${s.sails.filter((x) => x.set && !x.lost).length} set`, c.sails],
     ["point of sail", `twa ${signed(s.apparent.twa, 0)}°`, c.pointOfSail],

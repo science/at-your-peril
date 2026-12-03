@@ -3,6 +3,21 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-03 (lat/long grid; sea trials planned)
+
+- **The world has a place on the globe.** `world.origin` is the latitude and longitude of its
+  (0, 0), set per scenario; the default is 50°00′N 4°20′W, open water south of Plymouth.
+  `src/core/geo.ts` converts on a plane chart (1′ of latitude = 1852 m, longitude scaled by the
+  cosine of the origin's latitude). A Mercator chart replaces it when sea areas grow to hundreds
+  of miles (milestone 5).
+- **The god view draws a latitude and longitude grid** (requested by the user, so motion over
+  the ground can be seen with the camera following the ship). The frame gains `chart.origin`;
+  the frame version stays 1 because the field is only added.
+- **A sea-trials milestone is proposed ahead of the enemy ship** (user's direction): buoys, mark
+  boats, derelicts and a target ship under sail, tracked and colliding, with no enemy AI. The
+  buoy course comes first. Plan: `milestone-1.5-sea-trials.md`. Its open decisions are listed
+  there.
+
 ## 2026-12-03 (roadmap after milestone 1)
 
 - **Proposed order: world before minds.** Milestone 2 adds the second ship, perception, gunnery

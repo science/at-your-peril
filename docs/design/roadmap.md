@@ -1,5 +1,11 @@
 # Roadmap after Milestone 1
 
+**Revised 2026-12-03:** at the user's direction, a sea-trials milestone (1.5) now comes before
+milestone 2: buoys, derelicts and a target ship, tracked and colliding, with no enemy AI. It
+takes over milestone 2's steps 2.1 (many ships), 2.3 (relative geometry) and 2.6 (gunnery, at
+targets). Plan: `milestone-1.5-sea-trials.md`. The milestone 2 text below still lists those
+steps, and will be trimmed when milestone 2 is planned in detail.
+
 Status: proposed (2026-12-03). Not yet agreed with the user item by item; the two decisions under
 "Decisions needed" block milestone 2. A shared copy with a drawn roadmap is a Claude Doc
 ("At Your Peril: Roadmap after Milestone 1"); this file is the repo's copy and the one to keep
@@ -60,7 +66,8 @@ first.
 | # | Milestone | Scope | Demo (acceptance test) |
 |---|---|---|---|
 | 1 | A ship that sails (built) | One calibrated frigate, coded crew, orders, time compression, REPL, god view | Make sail, reach, beat to a mark, heave to |
-| 2 | **Two ships and the gun (next)** | Many ships, perception and contacts, orders against a target, gunnery, damage | Sight, identify, take the gauge, fight; the enemy strikes |
+| 1.5 | **Sea trials (next)** | Buoys, collisions, rounding marks against par; then derelicts, a target ship under sail, target practice | A timed windward–leeward course, a mark left on the wrong side and unwound |
+| 2 | Two ships and the gun | Many ships, perception and contacts, orders against a target, gunnery, damage | Sight, identify, take the gauge, fight; the enemy strikes |
 | 3 | Officers who decide | Decision providers (coded, Jev), officer stats, the officer of the watch | A green officer of the watch opens the action worse |
 | 4 | The game master | Free-text orders, sitreps, adjudication of boarding and surrender, journal | The engagement played by talking; still plays with no API key |
 | 5 | A commission | Admiralty and sealed orders, a sea area, encounters, prizes, shipboard basics | One cruise, judged in an Admiralty letter |
@@ -222,6 +229,9 @@ RNG.
   Play-test milestone 2 for fun before committing to milestone 3.
 
 ## Immediate next actions
+
+Superseded on 2026-12-03 by the sea-trials plan (`milestone-1.5-sea-trials.md`, "Decisions
+needed" and the work breakdown). The list below applies when milestone 2 is taken up.
 
 1. Settle the enemy's class and nation, and whether boarding is out of milestone 2.
 2. Write `docs/design/milestone-2-two-ships-and-the-gun.md` in the milestone 1 format:

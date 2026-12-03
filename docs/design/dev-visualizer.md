@@ -75,6 +75,8 @@ draws frames, like a radar repeater.
 
 - **World:** `t`, `seed`, true wind (direction, mean speed, gust, veer), sea (height, period,
   direction), current.
+- **Chart (added 2026-12-03):** `chart.origin`, the latitude and longitude of the world's
+  (0, 0). Recordings made before it was added lack it, and the page draws no grid for them.
 - **Ships:** a list from the start, even with one ship.
   - Identity and class dimensions: length, beam, mast positions, sail layout.
   - Pose and motion: true position, heading, `u`, `v`, `r`, heel, rudder angle and rudder
@@ -124,8 +126,9 @@ This is the only change to the simulation itself.
 
 ### The page (`tools/viz/`)
 
-A Vite app, outside `src/`, so the game never depends on it. It imports only the `Frame` types
-and the pure geometry module.
+A Vite app, outside `src/`, so the game never depends on it. It imports only the `Frame` types,
+its own pure geometry module, and pure helpers from `src/core` (`geo.ts`, for latitude and
+longitude), so the projection is defined once.
 
 - **Map (PixiJS):** world coordinates in metres, north-up by default, with a heading-up option.
   - The camera follows a ship or pans freely, with wheel zoom from about 50 m to 20 miles
@@ -157,6 +160,7 @@ cross-flow differ by orders of magnitude.
 
 | Layer | Shows |
 |---|---|
+| Lat/long grid (added 2026-12-03) | Parallels and meridians fixed to the earth, at the finest round spacing (0.01′ to 10°) that keeps them at least 140 px apart, labelled in degrees and minutes. With the camera following the ship, her motion over the ground shows against it. The HUD and the truth panel give her latitude and longitude. |
 | Hull | Plan outline from length and beam, bow marked; a heel indicator (shading to leeward and the angle) |
 | Rig | Masts at their stations. Square yards are lines across the mast at their brace angle. Fore-and-aft sails are lines from their stay or boom. Colours show set, reefed, furled and lost; the line style shows the trim mode (auto, hold, luff, aback). |
 | Rudder | Blade at the stern at its true angle, optionally exaggerated, with the command as a ghost |

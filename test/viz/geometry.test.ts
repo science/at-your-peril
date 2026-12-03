@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   bodyToWorld, worldToScreen, screenToWorld, shipToScreen, hullOutline, shipDrawScale, yardEnds, foreAftSail,
-  rudderBlade, compassToScreen, windBarbs, leewayArc, forceLength, scaleBar, deadAngle, layLines, laneEdges, rangeBearing, type Camera,
+  rudderBlade, compassToScreen, windBarbs, leewayArc, forceLength, scaleBar, deadAngle, layLines, laneEdges, rangeBearing, chartGrid, type Camera,
 } from "../../tools/viz/src/geometry.ts";
 
 const cam = (o: Partial<Camera> = {}): Camera => ({ cx: 0, cy: 0, scale: 1, rotation: 0, width: 800, height: 600, ...o });
@@ -147,5 +147,54 @@ describe("wind barbs and the leeway arc", () => {
     // Heading north, set 5 degrees to larboard by the wind on her starboard side.
     expect(leewayArc(0, 5, -0.44)).toEqual({ from: 0, to: expect.closeTo(-5, 0) });
     expect(leewayArc(90, 0.2, 0.0)).toBeNull(); // no way on her: no arc
+  });
+});
+
+describe("the latitude and longitude grid", () => {
+  const origin = { lat: 50, lon: -(4 + 20 / 60) };
+
+  it("chooses a round spacing that keeps the lines at least the asked distance apart", () => {
+    const c = cam({ scale: 0.1 }); // 1′ of latitude is 185 px
+    const g = chartGrid(c, origin, 100);
+    expect(g.stepMinutes).toBe(1);
+    const ys = g.parallels.map((l) => l.a.y).sort((a, b) => a - b);
+    expect(ys[1]! - ys[0]!).toBeCloseTo(185.2, 6);
+    // Longitude is narrower by cos 50°: one minute is 119 px, still over 100.
+    const xs = g.meridians.map((l) => l.a.x).sort((a, b) => a - b);
+    expect(xs[1]! - xs[0]!).toBeCloseTo(185.2 * Math.cos(50 * Math.PI / 180), 6);
+  });
+
+  it("widens the spacing as the view zooms out", () => {
+    expect(chartGrid(cam({ scale: 0.01 }), origin, 100).stepMinutes).toBe(10);
+    expect(chartGrid(cam({ scale: 5 }), origin, 100).stepMinutes).toBe(0.02);
+  });
+
+  it("north up: parallels run across the whole view at round latitudes, labelled N", () => {
+    const g = chartGrid(cam({ scale: 0.1 }), origin, 100);
+    const p = g.parallels.find((l) => Math.abs(l.value - 50) < 1e-9)!;
+    expect(p.label).toBe("50°00′N");
+    expect(p.a.y).toBeCloseTo(300, 6); // the origin's latitude passes through the view's centre
+    expect(Math.min(p.a.x, p.b.x)).toBeCloseTo(0, 6);
+    expect(Math.max(p.a.x, p.b.x)).toBeCloseTo(800, 6);
+    const m = g.meridians.find((l) => Math.abs(l.value - origin.lon) < 1e-9)!;
+    expect(m.label).toBe("4°20′W");
+    expect(m.a.x).toBeCloseTo(400, 6);
+  });
+
+  it("heading up: the lines turn with the view and stay inside it", () => {
+    const g = chartGrid(cam({ scale: 0.1, rotation: 30 }), origin, 100);
+    expect(g.parallels.length).toBeGreaterThan(1);
+    for (const l of [...g.parallels, ...g.meridians]) {
+      for (const q of [l.a, l.b]) {
+        expect(q.x).toBeGreaterThanOrEqual(-1e-6);
+        expect(q.x).toBeLessThanOrEqual(800 + 1e-6);
+        expect(q.y).toBeGreaterThanOrEqual(-1e-6);
+        expect(q.y).toBeLessThanOrEqual(600 + 1e-6);
+      }
+    }
+    const p = g.parallels.find((l) => Math.abs(l.value - 50) < 1e-9)!;
+    // East is 60° right of the screen's up, so the parallel slopes up to the right at 30°.
+    const slope = Math.atan2(p.b.y - p.a.y, p.b.x - p.a.x) * 180 / Math.PI;
+    expect(((slope + 270) % 180) - 90).toBeCloseTo(-30, 6);
   });
 });

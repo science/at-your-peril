@@ -7,5 +7,6 @@
 | `engine-plan.md` | Engine architecture (simulators + AI game master), time controller, build phases |
 | `officer-agents.md` | Officer and crew agents, the decision stack (code / Jev / LLM), fog of war, text presentation |
 | `roadmap.md` | What to build after milestone 1, in order: milestones 2 to 6, cross-cutting work, decisions needed |
+| `milestone-1.5-sea-trials.md` | Milestone 1.5 plan (proposed; S0 built): buoys, collisions, rounding marks, par; then derelicts, a target ship, target practice |
 | `milestone-1-a-ship-that-sails.md` | Milestone 1 plan (built): components, sailing model, work breakdown |
 | `dev-visualizer.md` | Dev visualizer (god view) for UAT (built): library choice, frame contract, layers, commands |

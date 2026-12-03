@@ -14,7 +14,8 @@ of you may fail as you will answer the contrary at your peril."*
 **Status:** milestone 1 (a ship that sails) is built: one Apollo-class frigate, a coded crew,
 orders, time compression with optional auto-pause, and a text REPL. A browser dev visualizer
 (the "god view", `docs/design/dev-visualizer.md`) shows the truth for UAT. There is no AI yet.
-The next milestone (two ships and the gun) is set out in `docs/design/roadmap.md`. The
+The next milestone is sea trials (buoys, collisions, timed courses; no enemy AI), planned in
+`docs/design/milestone-1.5-sea-trials.md`; after it, two ships and the gun (`roadmap.md`). The
 stack is TypeScript, Vitest, and later the Anthropic TypeScript SDK (LLM game master) and the
 TypeSafe SDK (Jev decision model).
 
@@ -27,19 +28,24 @@ All plans and references live in the repo. There is no outside context. Read in 
 3. `docs/design/engine-plan.md`: engine architecture and build phases
 4. `docs/design/officer-agents.md`: officer and crew agents, the decision stack, fog of war
 5. `docs/design/roadmap.md`: **what to build next and in what order** (milestones 2 to 6)
-6. `docs/design/milestone-1-a-ship-that-sails.md`: the milestone 1 plan (built), the model for
+6. `docs/design/milestone-1.5-sea-trials.md`: **the next milestone's plan** (sea trials)
+7. `docs/design/milestone-1-a-ship-that-sails.md`: the milestone 1 plan (built), the model for
    how a milestone plan is written
-7. `docs/design/dev-visualizer.md`: the god view (built) and how to use it for UAT
-8. `docs/references/`: methodology sources, Jev research, sailing-model research, the naval
+8. `docs/design/dev-visualizer.md`: the god view (built) and how to use it for UAT
+9. `docs/references/`: methodology sources, Jev research, sailing-model research, the naval
    glossary and sources
 
 Record new decisions in `docs/design/decisions.md` as they are made.
 
-### Picking up the work (handoff, 2026-12-03)
+### Picking up the work (handoff, 2026-12-03, revised)
 
-- **Done and pushed:** milestone 1 and the dev visualizer (V0 to V5). The suite is green.
-- **Next:** milestone 2, "two ships and the gun" (`docs/design/roadmap.md`). It is not planned
-  in detail yet. The first steps, in order:
+- **Done and pushed:** milestone 1, the dev visualizer (V0 to V5), and the latitude and
+  longitude grid (sea-trials step S0). The suite is green.
+- **Next:** milestone 1.5, sea trials (`docs/design/milestone-1.5-sea-trials.md`). It is
+  planned; ask the user to settle its "Decisions needed" and approve it, then build Part A
+  from step S1, test-first.
+- **After that:** milestone 2, "two ships and the gun" (`docs/design/roadmap.md`). These were
+  its first steps before sea trials were put ahead of it:
   1. Ask the user to settle the two open decisions in the roadmap: the enemy's class and nation,
      and whether boarding is out of milestone 2 (recommended: out).
   2. Write `docs/design/milestone-2-two-ships-and-the-gun.md` in the milestone 1 format and get
@@ -87,7 +93,7 @@ are fair game.
 
 | Rank | Folder | Contents |
 |---|---|---|
-| 0 | `core` | angles and compass points, units, the seeded RNG |
+| 0 | `core` | angles and compass points, units, the seeded RNG, latitude and longitude (`geo.ts`) |
 | 1 | `weather`, `sea`, `ship` | wind and gusts, Beaufort, sea state; sea effects; ship classes, state, presets |
 | 2 | `sailing` | the 3-DOF step: sail forces and trim, hull, rudder, apparent wind, rig loads, skill |
 | 3 | `crew` | helmsman, sail handling, manoeuvres (tack, wear, heave-to), the sailing master |
@@ -97,7 +103,7 @@ are fair game.
 | 7 | `cli` | the REPL session, scenarios, the terminal loop, command logs and replay, the visualizer's server |
 
 The visualizer page lives in `tools/viz` (Vite, PixiJS, uPlot, lil-gui), outside `src/`, so the
-game never depends on it. It imports only `Frame` types from `src`. Its pure modules
+game never depends on it. It imports only `Frame` types and pure `src/core` helpers from `src`. Its pure modules
 (`geometry.ts`, `store.ts`) are unit tested in `test/viz`.
 
 The simulation steps at a fixed 0.5 s. All chance goes through the world's single `Rng`.
@@ -184,9 +190,9 @@ These project-specific rules apply on top of the cycle above:
 `./scripts/test.sh unit|typecheck|trials|viz`. For a single file, `npx vitest run <path>`. Do not
 run test runners by hand when the script covers them.
 
-**Test counts** (keep these current when adding tests): 215 in 32 files, plus 7 browser tests
-skipped by default: architecture 4, cli 28, core 16, crew 24, inspect 8, orders 15, present 7,
-sailing 43, sea 3, ship 8, time 9, trials 12, viz 26, weather 12.
+**Test counts** (keep these current when adding tests): 227 in 33 files, plus 7 browser tests
+skipped by default: architecture 4, cli 28, core 22, crew 24, inspect 10, orders 15, present 7,
+sailing 43, sea 3, ship 8, time 9, trials 12, viz 30, weather 12.
 
 Tests that are slow, costly or that call external services must be **skipped by default** and
 gated behind an environment variable.

@@ -6,6 +6,7 @@
  * orders.ts.
  */
 import { norm180, POINT } from "../core/angles.ts";
+import type { LatLon } from "../core/geo.ts";
 import { Rng } from "../core/rng.ts";
 import { knots, toKnots } from "../core/units.ts";
 import { apparentWind } from "../sailing/apparent.ts";
@@ -26,8 +27,16 @@ export type { GameEvent, Order } from "./types.ts";
 
 export const DT = 0.5; // s, the fixed simulation step
 
+/**
+ * Where the world's (0, 0) lies when a scenario does not say: 50°00′N 4°20′W, open water in the
+ * Channel some 20 miles south of Plymouth Sound.
+ */
+export const DEFAULT_ORIGIN: LatLon = { lat: 50, lon: -(4 + 20 / 60) };
+
 export interface World {
   t: number;
+  /** The latitude and longitude of the world's (0, 0); positions are metres from here. */
+  origin: LatLon;
   cls: ShipClass;
   ship: ShipState;
   crew: CrewState;
@@ -68,6 +77,8 @@ export interface WorldSetup {
   waveHeight?: number;
   /** How close she lies; estimated from her polar if not given. */
   weatherliness: Weatherliness;
+  /** Where on the globe the world's (0, 0) lies; DEFAULT_ORIGIN if not given. */
+  origin?: LatLon;
 }
 
 /**
@@ -85,6 +96,7 @@ export function createWorld(setup: WorldSetup): World {
   trimToWind(ship, setup.cls, apparentWind(ship, currentWind(wind), NO_CURRENT).awa);
   return {
     t: 0,
+    origin: { ...(setup.origin ?? DEFAULT_ORIGIN) },
     cls: setup.cls,
     ship,
     crew: createCrew(setup.weatherliness, { kind: "course", heading: setup.heading }),

@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { snapshot, FRAME_VERSION } from "../../src/inspect/frame.ts";
 import { issueOrder } from "../../src/orders/orders.ts";
-import { stepWorld } from "../../src/orders/world.ts";
-import { frigateAtSea, sail } from "../orders/support.ts";
+import { createWorld, DEFAULT_ORIGIN, stepWorld } from "../../src/orders/world.ts";
+import { APOLLO } from "../../src/ship/classes/apollo.ts";
+import { F5_WEATHERLINESS, frigateAtSea, sail } from "../orders/support.ts";
 
 describe("the god-view frame", () => {
   it("is plain, versioned JSON", () => {
@@ -76,5 +77,21 @@ describe("the god-view frame", () => {
       return [w.ship.x, w.ship.y, w.ship.heading, w.rng.getState()];
     };
     expect(run(true)).toEqual(run(false));
+  });
+});
+
+describe("the chart", () => {
+  it("carries the world's geographic origin, so the page can draw latitude and longitude", () => {
+    const w = frigateAtSea({ heading: 300 });
+    expect(snapshot(w).chart.origin).toEqual(w.origin);
+    expect(w.origin).toEqual(DEFAULT_ORIGIN);
+  });
+
+  it("a world can be set anywhere on the globe", () => {
+    const w = createWorld({
+      cls: APOLLO, name: "Apollo", preset: "topsails", heading: 0, speedKn: 4, wind: { from: 90, kn: 12 }, seed: 1,
+      weatherliness: F5_WEATHERLINESS, origin: { lat: -34, lon: 18.5 },
+    });
+    expect(snapshot(w).chart.origin).toEqual({ lat: -34, lon: 18.5 });
   });
 });

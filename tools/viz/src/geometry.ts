@@ -7,6 +7,7 @@
  *   body:  metres from midships, x forward, y to starboard.
  *   screen: pixels, x right, y down.
  */
+import { formatLat, formatLon, fromLatLon, toLatLon, type LatLon } from "../../../src/core/geo.ts";
 
 export interface Pt { x: number; y: number }
 export type BodyPt = [number, number];
@@ -171,4 +172,73 @@ export function layLines(mark: Pt, windDir: number, madeGoodTwa: number, length:
 export function laneEdges(mark: Pt, windDir: number, lane: number, length: number): [[Pt, Pt], [Pt, Pt]] {
   const left = along(mark, windDir - 90, lane), right = along(mark, windDir + 90, lane);
   return [[left, along(left, windDir + 180, length)], [right, along(right, windDir + 180, length)]];
+}
+
+// ── The latitude and longitude grid ──────────────────────────────────────────────────────────
+
+/** Grid spacings, in minutes of arc: round numbers as on a chart. */
+const GRID_STEPS = [0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1, 2, 5, 10, 15, 30, 60, 120, 300, 600];
+
+export interface GridLine {
+  /** Latitude (a parallel) or longitude (a meridian), in degrees. */
+  value: number;
+  label: string;
+  /** The visible part of the line, in screen pixels. */
+  a: Pt;
+  b: Pt;
+}
+
+export interface ChartGrid { stepMinutes: number; parallels: GridLine[]; meridians: GridLine[] }
+
+/** Clip the segment a→b to the view (Liang–Barsky), or null if it misses it. */
+function clipToView(a: Pt, b: Pt, w: number, h: number): [Pt, Pt] | null {
+  const dx = b.x - a.x, dy = b.y - a.y;
+  let t0 = 0, t1 = 1;
+  for (const [p, q] of [[-dx, a.x], [dx, w - a.x], [-dy, a.y], [dy, h - a.y]] as const) {
+    if (p === 0) { if (q < 0) return null; continue; }
+    const r = q / p;
+    if (p < 0) { if (r > t1) return null; if (r > t0) t0 = r; } else { if (r < t0) return null; if (r < t1) t1 = r; }
+  }
+  return [{ x: a.x + t0 * dx, y: a.y + t0 * dy }, { x: a.x + t1 * dx, y: a.y + t1 * dy }];
+}
+
+/**
+ * The parallels and meridians in view, at the finest round spacing that keeps them at least
+ * `minPx` apart. The chart is a plane chart (see src/core/geo.ts), so they are straight lines.
+ */
+export function chartGrid(c: Camera, origin: LatLon, minPx: number): ChartGrid {
+  // Screen pixels per minute of arc, north-south and east-west, from the projection itself.
+  const oneMinute = fromLatLon(origin, { lat: origin.lat + 1 / 60, lon: origin.lon + 1 / 60 });
+  const pxPerMinute = Math.min(oneMinute.x, oneMinute.y) * c.scale;
+  const stepMinutes = GRID_STEPS.find((s) => s * pxPerMinute >= minPx) ?? GRID_STEPS.at(-1)!;
+  const decimals = stepMinutes < 0.1 ? 2 : stepMinutes < 1 ? 1 : 0;
+  // The world rectangle that covers the view, whatever its rotation, in metres and in degrees.
+  const corners = [{ x: 0, y: 0 }, { x: c.width, y: 0 }, { x: 0, y: c.height }, { x: c.width, y: c.height }].map((p) => screenToWorld(c, p));
+  const minX = Math.min(...corners.map((p) => p.x)), maxX = Math.max(...corners.map((p) => p.x));
+  const minY = Math.min(...corners.map((p) => p.y)), maxY = Math.max(...corners.map((p) => p.y));
+  const sw = toLatLon(origin, { x: minX, y: minY }), ne = toLatLon(origin, { x: maxX, y: maxY });
+
+  const lines = (from: number, to: number, ends: (deg: number) => [Pt, Pt], label: (deg: number) => string): GridLine[] => {
+    const out: GridLine[] = [];
+    const first = Math.ceil((from * 60) / stepMinutes), last = Math.floor((to * 60) / stepMinutes);
+    if (last - first > 500) return out;
+    for (let i = first; i <= last; i++) {
+      const value = (i * stepMinutes) / 60;
+      const [wa, wb] = ends(value);
+      const seg = clipToView(worldToScreen(c, wa), worldToScreen(c, wb), c.width, c.height);
+      if (seg) out.push({ value, label: label(value), a: seg[0], b: seg[1] });
+    }
+    return out;
+  };
+  return {
+    stepMinutes,
+    parallels: lines(sw.lat, ne.lat, (lat) => {
+      const y = fromLatLon(origin, { lat, lon: origin.lon }).y;
+      return [{ x: minX, y }, { x: maxX, y }];
+    }, (v) => formatLat(v, decimals)),
+    meridians: lines(sw.lon, ne.lon, (lon) => {
+      const x = fromLatLon(origin, { lat: origin.lat, lon }).x;
+      return [{ x, y: minY }, { x, y: maxY }];
+    }, (v) => formatLon(v, decimals)),
+  };
 }

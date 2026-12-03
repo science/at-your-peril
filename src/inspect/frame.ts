@@ -7,6 +7,7 @@
  * and only grows by adding fields.
  */
 import { toDeg } from "../core/angles.ts";
+import type { LatLon } from "../core/geo.ts";
 import { toKnots } from "../core/units.ts";
 import { desiredHeading, type HelmOrder } from "../crew/helmsman.ts";
 import type { Force, ForceSource } from "../sailing/step.ts";
@@ -36,6 +37,11 @@ export interface Frame {
   };
   sea: { waveHeight: number; period: number };
   current: { east: number; north: number };
+  /**
+   * Where the world's (0, 0) lies on the globe, for the latitude and longitude grid. Snapshots
+   * always carry it; recordings made before it was added (2026-12-03) do not.
+   */
+  chart: { origin: LatLon };
   ships: ShipFrame[];
   /** Events raised by the step this frame follows, with the officers' words (null if unremarked). */
   events: FrameEvent[];
@@ -112,6 +118,7 @@ export function snapshot(world: World, events: GameEvent[] = []): Frame {
     },
     sea: { waveHeight: world.sea.waveHeight, period: seaYawSpectrum(world.sea.waveHeight).period },
     current: { ...world.current },
+    chart: { origin: { ...world.origin } },
     ships: [shipFrame(world)],
     events: events.map((e) => ({ ...(JSON.parse(JSON.stringify(e)) as GameEvent), text: describeEvent(e, world) })),
     projectiles: [],

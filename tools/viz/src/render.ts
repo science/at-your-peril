@@ -5,13 +5,13 @@
 import { Container, Graphics, Text, type Application } from "pixi.js";
 import type { Frame, ShipFrame } from "../../../src/inspect/frame.ts";
 import {
-  compassToScreen, deadAngle, forceLength, foreAftSail, hullOutline, hullHalf, laneEdges, layLines, leewayArc, rangeBearing, rudderBlade,
+  chartGrid, compassToScreen, deadAngle, forceLength, foreAftSail, hullOutline, hullHalf, laneEdges, layLines, leewayArc, rangeBearing, rudderBlade,
   scaleBar, shipDrawScale, shipToScreen, windBarbs, worldToScreen, yardEnds, type Camera, type ForceScale, type Pt, type ScaleMode,
 } from "./geometry.ts";
 import type { PlacedEvent, TrackPoint } from "./store.ts";
 
 export interface Layers {
-  wind: boolean; track: boolean; events: boolean; nav: boolean; deadAngle: boolean;
+  grid: boolean; wind: boolean; track: boolean; events: boolean; nav: boolean; deadAngle: boolean;
   hull: boolean; rig: boolean; sailForces: boolean; rudder: boolean; motion: boolean; forces: boolean; intent: boolean; ghost: boolean;
 }
 
@@ -26,7 +26,7 @@ export interface View {
 }
 
 export const COLORS = {
-  sea: 0x0b2233, grid: 0x2a5370, hull: 0xb98b52, hullEdge: 0xf1d3a4, lee: 0x3b2410,
+  sea: 0x0b2233, grid: 0x2a5370, chart: 0x4f86a8, chartLabel: 0x8fb3c9, hull: 0xb98b52, hullEdge: 0xf1d3a4, lee: 0x3b2410,
   yard: { auto: 0xffffff, hold: 0x6ee7ff, luff: 0xffd166, aback: 0xff6b6b } as Record<string, number>,
   furled: 0x6f7f8a, reefed: 0x9ecbff, lost: 0xa33c3c,
   water: 0x46c7ff, ground: 0x7ae582, current: 0x38d9a9, apparent: 0xffa94d, trueWind: 0xe8f1f5,
@@ -126,6 +126,8 @@ export function draw(s: Scene, d: DrawInput): void {
   s.used = 0;
   const ship = frame.ships[0]!;
 
+  // Recordings made before the chart origin was added have no grid.
+  if (L.grid && frame.chart?.origin) drawChartGrid(s, c, frame.chart.origin);
   if (L.wind) windGrid(s.bg, c, frame.wind.dir, frame.wind.speed);
   if (L.track) drawTrack(s.world, c, d.track);
   if (L.nav && ship.nav.mark) drawNav(s, c, ship, frame.wind.dir);
@@ -161,6 +163,24 @@ export function draw(s: Scene, d: DrawInput): void {
     s.overlay.moveTo(a.x, a.y).lineTo(b.x, b.y).stroke({ width: 2, color: COLORS.ruler });
     s.overlay.circle(a.x, a.y, 3).fill(COLORS.ruler);
     label(s, rangeBearing(d.ruler.a, d.ruler.b).label, b.x + 8, b.y - 8, COLORS.ruler, 12);
+  }
+}
+
+/** Parallels and meridians, fixed to the earth: the ship's motion over the ground shows against them. */
+function drawChartGrid(s: Scene, c: Camera, origin: Frame["chart"]["origin"]): void {
+  const g = chartGrid(c, origin, 140);
+  for (const l of [...g.parallels, ...g.meridians]) s.bg.moveTo(l.a.x, l.a.y).lineTo(l.b.x, l.b.y);
+  s.bg.stroke({ width: 1, color: COLORS.chart, alpha: 0.55 });
+  // Latitudes at the right-hand edge, clear of the north arrow and the legend; longitudes on
+  // their meridians above the legend and scale bar, which sit along the foot of the view.
+  for (const l of g.parallels) {
+    const end = l.a.x > l.b.x ? l.a : l.b;
+    if (end.y < 64 || end.y > c.height - 110) continue;
+    label(s, l.label, end.x - l.label.length * 6 - 4, end.y - 15, COLORS.chartLabel, 10);
+  }
+  for (const l of g.meridians) {
+    const end = l.a.y > l.b.y ? l.a : l.b;
+    label(s, l.label, end.x + 4, end.y - 96, COLORS.chartLabel, 10);
   }
 }
 
