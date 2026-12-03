@@ -17,6 +17,7 @@ were deliberately left out.
 
 ## Period and naval references
 
+- `jev.md`: research notes on the Jev typed decision model (API, limits, pricing, weaknesses, sources)
 - `naval-glossary.md`: terms and conventions the game uses. Numbers there are working figures
   and need checking against sources before they are tuned in the simulation.
 

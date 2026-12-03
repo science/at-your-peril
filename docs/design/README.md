@@ -5,3 +5,4 @@
 | `decisions.md` | Decision log, newest first |
 | `game-concept.md` | Game design: scale, the captain's role, orders and accountability, stats, time, presentation |
 | `engine-plan.md` | Engine architecture (simulators + AI game master), time controller, build phases |
+| `officer-agents.md` | Officer and crew agents, the decision stack (code / Jev / LLM), fog of war, text presentation |

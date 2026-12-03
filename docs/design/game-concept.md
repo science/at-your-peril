@@ -85,12 +85,24 @@ A good one gets an extra quarter-point out of the ship.
 The simulation must have no dependency on presentation, so that the text UI and the later
 first-person renderer use the same engine. See `engine-plan.md`.
 
-### 7. Setting: historical, 1793–1815
+### 7. Fog of war is required
+
+The player knows only what lookouts and officers report and what can be seen from the
+quarterdeck. Sightings, identification and damage assessments arrive in stages, and can be
+late, incomplete or wrong (false colours, for example). See `officer-agents.md`.
+
+### 8. The ship's people are agents
+
+Officers and crew perceive, interpret and decide for themselves, using a fast typed decision
+model (Jev) with the LLM above it. Orders pass through people. Whether the captain is called
+when something happens is itself an officer's decision. See `officer-agents.md`.
+
+### 9. Setting: historical, 1793–1815
 
 The game uses real geography, ports, stations and wars. Ships, captains and incidents are
 invented in the period's style.
 
-### 8. The novels' texture as gameplay
+### 10. The novels' texture as gameplay
 
 Prize money and debt. The surgeon as naturalist and intelligence agent, as a source of side
 missions. Gunnery practice paying off over months. Weather that can kill. The social life of
@@ -109,8 +121,6 @@ mechanism: simulation, orders, time compression, interrupts and the game master.
 
 - Starting rank and ship class for a new career: commander in a sloop, or a junior post-captain
   in a small frigate?
-- How much the player sees of the enemy's state: only what the lookouts report (fog of war), or
-  more?
 - Whether death or capture ends the game or becomes a story branch (exchange, escape, parole).
 - How explicit the "judged against orders" system should be: a visible score, or only revealed
   at a court-martial or in Admiralty letters.

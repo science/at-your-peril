@@ -11,8 +11,8 @@ King's ship under Admiralty commission and orders.
 The name comes from the closing formula of an Admiralty commission: *"...hereof nor you nor any
 of you may fail as you will answer the contrary at your peril."*
 
-**Status:** design phase, with no code yet. The proposed stack is TypeScript, Vitest and the
-Anthropic TypeScript SDK; it is still pending confirmation. Update this file's Commands,
+**Status:** design phase, with no code yet. The stack is TypeScript (confirmed), Vitest, the
+Anthropic TypeScript SDK (LLM game master) and the TypeSafe SDK (Jev decision model). Update this file's Commands,
 Architecture and Testing sections once Phase 0 of the engine plan lands.
 
 ### Start here (new machine or new session)
@@ -22,7 +22,8 @@ All plans and references live in the repo. There is no outside context. Read in 
 1. `docs/design/decisions.md`: what has been decided and why (newest first)
 2. `docs/design/game-concept.md`: the game design
 3. `docs/design/engine-plan.md`: engine architecture and build phases
-4. `docs/references/`: where the methodology came from, the naval glossary and sources
+4. `docs/design/officer-agents.md`: officer and crew agents, the decision stack, fog of war
+5. `docs/references/`: methodology sources, Jev research, the naval glossary and sources
 
 Record new decisions in `docs/design/decisions.md` as they are made.
 
@@ -86,6 +87,11 @@ These project-specific rules apply on top of the cycle above:
   tested directly.
 - **Time is injected.** The simulation advances by an explicit tick or step. Nothing reads the
   wall clock directly.
+- **No live AI calls in unit tests.** Decisions go through a `DecisionProvider` interface. Unit
+  tests use stub or recorded providers. Live Jev and LLM tests are gated behind `LIVE_JEV=1` /
+  `LIVE_GM=1` and skipped by default.
+- **AI answers are sampled with the seeded RNG.** Do not take the top answer. Draw from the
+  returned probabilities so outcomes vary and remain reproducible.
 - **Fixtures for scenarios.** Canonical ship, weather and engagement setups live in shared test
   fixtures, not in copies inside each test.
 
