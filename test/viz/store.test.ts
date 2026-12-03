@@ -28,6 +28,24 @@ describe("the page's frame store", () => {
     expect(st.current()).toBe(live);
   });
 
+  it("steps a frame at a time back and forth while paused", () => {
+    const st = createStore();
+    const frames = recordTack(60);
+    st.addFrames(frames);
+    st.seek(frames[5]!.t);
+    st.step(1);
+    expect(st.current()).toBe(frames[6]);
+    st.step(-2);
+    expect(st.current()).toBe(frames[4]);
+    st.seek(frames.at(-1)!.t);
+    st.step(1);
+    expect(st.current()).toBe(frames.at(-1)); // stops at the end
+    st.goLive();
+    st.step(-1);
+    expect(st.following).toBe(false);
+    expect(st.current()).toBe(frames.at(-2));
+  });
+
   it("scrubs back to any moment, showing the frame at or before it", () => {
     const st = createStore();
     const frames = recordTack(60);

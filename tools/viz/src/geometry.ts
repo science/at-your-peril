@@ -105,6 +105,22 @@ export function rudderBlade(lwl: number, angle: number, length: number): { pivot
   return { pivot: [x, 0], tip: [x - length * Math.cos(angle * RAD), length * Math.sin(angle * RAD)] };
 }
 
+/** Barbs for a wind speed in knots, rounded to 5 kn, as on a weather chart: pennant 50, full 10, half 5. */
+export function windBarbs(knots: number): ("pennant" | "full" | "half")[] {
+  let n = Math.round(knots / 5) * 5;
+  const out: ("pennant" | "full" | "half")[] = [];
+  for (; n >= 50; n -= 50) out.push("pennant");
+  for (; n >= 10; n -= 10) out.push("full");
+  if (n >= 5) out.push("half");
+  return out;
+}
+
+/** The arc from her heading to her track through the water (deg), or null with no way on her. */
+export function leewayArc(heading: number, u: number, v: number): { from: number; to: number } | null {
+  if (Math.hypot(u, v) < 0.3) return null;
+  return { from: heading, to: heading + Math.atan2(v, u) / RAD };
+}
+
 export type ForceScale = "log" | "linear";
 
 /** Arrow length (px) for a force (N): logarithmic by default, since sail force and cross-flow differ by orders of magnitude. */

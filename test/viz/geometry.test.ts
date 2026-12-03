@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   bodyToWorld, worldToScreen, screenToWorld, shipToScreen, hullOutline, shipDrawScale, yardEnds, foreAftSail,
-  rudderBlade, compassToScreen, forceLength, scaleBar, deadAngle, layLines, laneEdges, rangeBearing, type Camera,
+  rudderBlade, compassToScreen, windBarbs, leewayArc, forceLength, scaleBar, deadAngle, layLines, laneEdges, rangeBearing, type Camera,
 } from "../../tools/viz/src/geometry.ts";
 
 const cam = (o: Partial<Camera> = {}): Camera => ({ cx: 0, cy: 0, scale: 1, rotation: 0, width: 800, height: 600, ...o });
@@ -131,5 +131,21 @@ describe("sailing geometry", () => {
     expect(left[0].x).toBeCloseTo(-1852);
     expect(right[0].x).toBeCloseTo(1852);
     expect(left[1].y).toBeCloseTo(-5000);
+  });
+});
+
+describe("wind barbs and the leeway arc", () => {
+  it("draws the wind's speed as barbs, rounded to 5 kn: a pennant 50, a full barb 10, a half 5", () => {
+    expect(windBarbs(2)).toEqual([]);
+    expect(windBarbs(5)).toEqual(["half"]);
+    expect(windBarbs(13)).toEqual(["full", "half"]);
+    expect(windBarbs(24)).toEqual(["full", "full", "half"]);
+    expect(windBarbs(65)).toEqual(["pennant", "full", "half"]);
+  });
+
+  it("the leeway arc runs from her heading to her track through the water", () => {
+    // Heading north, set 5 degrees to larboard by the wind on her starboard side.
+    expect(leewayArc(0, 5, -0.44)).toEqual({ from: 0, to: expect.closeTo(-5, 0) });
+    expect(leewayArc(90, 0.2, 0.0)).toBeNull(); // no way on her: no arc
   });
 });

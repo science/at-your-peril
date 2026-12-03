@@ -23,6 +23,7 @@ interface Page {
   waitForTimeout(ms: number): Promise<void>;
   evaluate<T>(fn: () => T): Promise<T>;
   textContent(sel: string): Promise<string | null>;
+  getAttribute(sel: string, name: string): Promise<string | null>;
   locator(sel: string): { count(): Promise<number> };
   fill(sel: string, text: string): Promise<void>;
   press(sel: string, key: string): Promise<void>;
@@ -116,6 +117,31 @@ describe.skipIf(!RUN)("the god-view page", () => {
     await page.click("#btn-live");
     await page.waitForTimeout(400);
     expect(await page.textContent("#mode")).toBe("live");
+    expect(errors).toEqual([]);
+  });
+
+  it("switches a layer from its checkbox, steps frame by frame, and jumps to an event", async () => {
+    const forces = () => viz(() => (window as unknown as { __viz: VizHandle }).__viz.layers.forces);
+    const before = await forces();
+    await page.click("#gui .lil-controller:has-text('forces by source') input");
+    expect(await forces()).toBe(!before);
+
+    await viz(() => (window as unknown as { __viz: VizHandle }).__viz.store.seek(120));
+    await page.click("#btn-fwd");
+    await page.waitForTimeout(300);
+    expect(await page.textContent("#clock")).toBe("08:02:02");
+    await page.click("#btn-back");
+    await page.click("#btn-back");
+    await page.waitForTimeout(300);
+    expect(await page.textContent("#clock")).toBe("08:01:58");
+
+    expect(await page.locator("#marks i").count()).toBeGreaterThan(0);
+    const title = await page.getAttribute("#marks i >> nth=0", "title");
+    expect(title).toMatch(/^08:\d\d:\d\d Full and by/);
+    await page.click("#marks i >> nth=0");
+    await page.waitForTimeout(300);
+    expect(await page.textContent("#clock")).toBe(title!.slice(0, 8));
+    await page.click("#btn-live");
     expect(errors).toEqual([]);
   });
 

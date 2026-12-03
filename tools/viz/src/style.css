@@ -35,7 +35,10 @@ main { display: grid; grid-template-columns: 1fr 360px; min-height: 0; }
 #cmd { display: flex; gap: 4px; } #cmd input { flex: 1; }
 footer { background: var(--panel); border-top: 1px solid var(--line); }
 #timeline { display: flex; gap: 6px; align-items: center; padding: 4px 8px; }
-#scrub { flex: 1; }
+#scrub-wrap { flex: 1; position: relative; padding-top: 8px; }
+#scrub { width: 100%; margin: 0; }
+#marks { position: absolute; left: 8px; right: 8px; top: 0; height: 8px; }
+#marks i { position: absolute; top: 0; width: 3px; height: 8px; margin-left: -1px; cursor: pointer; border-radius: 1px; }
 #clock { font: 12px ui-monospace, Menlo, Consolas, monospace; min-width: 80px; }
 #charts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; padding: 0 6px 6px; height: 190px; }
 #charts > div { min-width: 0; }

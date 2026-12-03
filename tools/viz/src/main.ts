@@ -167,6 +167,8 @@ function buildLegend(): void {
 
 function wireControls(app: Application): void {
   $("btn-live").onclick = () => { fileMode ? store.seek(store.span()?.to ?? 0) : store.goLive(); replay.playing = false; };
+  $("btn-back").onclick = () => { store.step(-1); replay.playing = false; };
+  $("btn-fwd").onclick = () => { store.step(1); replay.playing = false; };
   $("btn-play").onclick = () => {
     if (store.following) { const s = store.span(); store.seek(s ? Math.max(s.from, s.to - 300) : 0); }
     replay.playing = !replay.playing;
@@ -295,11 +297,34 @@ function timeline(frame: Frame): void {
   const scrub = $<HTMLInputElement>("scrub");
   if (span) { scrub.min = String(span.from); scrub.max = String(span.to); }
   scrub.value = String(frame.t);
+  marks(span);
   $("clock").textContent = clock(frame.t);
   const mode = $("mode");
   mode.textContent = store.following ? "live" : replay.playing ? `replay ×${replay.rate}` : "paused at";
   mode.className = store.following ? "pill ok" : "pill replay";
   $("btn-play").textContent = replay.playing ? "❚❚" : "▶";
+}
+
+const SIG = ["#6c8a9b", "#9fd3ff", "#ffd166", "#ff6b6b"];
+let marksKey = "";
+
+/** Event markers above the scrubber, coloured by significance; a click jumps to the moment. */
+function marks(span: { from: number; to: number } | null): void {
+  const evs = store.events().filter((e) => e.text);
+  const key = `${evs.length}:${span?.from}:${span?.to}`;
+  if (key === marksKey || !span) return;
+  marksKey = key;
+  const box = $("marks");
+  box.textContent = "";
+  const w = Math.max(1e-9, span.to - span.from);
+  for (const e of evs) {
+    const i = document.createElement("i");
+    i.style.left = `${((e.t - span.from) / w) * 100}%`;
+    i.style.background = SIG[Math.min(3, Math.max(0, e.significance ?? 1))]!;
+    i.title = `${clock(e.t)} ${e.text}`;
+    i.onclick = () => { store.seek(e.t); replay.playing = false; };
+    box.appendChild(i);
+  }
 }
 
 function panels(frame: Frame): void {

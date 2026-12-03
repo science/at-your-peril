@@ -21,6 +21,8 @@ export interface Store {
   reset(meta: Meta): void;
   seek(t: number): void;
   goLive(): void;
+  /** Pause and move a kept frame back (-1) or forward (+1), stopping at either end. */
+  step(dir: number): void;
   current(): Frame | null;
   span(): { from: number; to: number } | null;
   events(): PlacedEvent[];
@@ -69,6 +71,12 @@ export function createStore(): Store {
     },
     seek(t) { st.following = false; st.cursor = t; },
     goLive() { st.following = true; },
+    step(dir) {
+      const now = st.current();
+      if (!now || !st.history.length) return;
+      const i = Math.max(0, indexAt(st.history, now.t));
+      st.seek(st.history[Math.max(0, Math.min(st.history.length - 1, i + dir))]!.t);
+    },
     current() {
       if (st.following) {
         const last = st.history.at(-1) ?? null;

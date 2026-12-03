@@ -5,8 +5,8 @@
 import { Container, Graphics, Text, type Application } from "pixi.js";
 import type { Frame, ShipFrame } from "../../../src/inspect/frame.ts";
 import {
-  compassToScreen, deadAngle, forceLength, foreAftSail, hullOutline, hullHalf, laneEdges, layLines, rangeBearing, rudderBlade,
-  scaleBar, shipDrawScale, shipToScreen, worldToScreen, yardEnds, type Camera, type ForceScale, type Pt, type ScaleMode,
+  compassToScreen, deadAngle, forceLength, foreAftSail, hullOutline, hullHalf, laneEdges, layLines, leewayArc, rangeBearing, rudderBlade,
+  scaleBar, shipDrawScale, shipToScreen, windBarbs, worldToScreen, yardEnds, type Camera, type ForceScale, type Pt, type ScaleMode,
 } from "./geometry.ts";
 import type { PlacedEvent, TrackPoint } from "./store.ts";
 
@@ -29,7 +29,7 @@ export const COLORS = {
   sea: 0x0b2233, grid: 0x2a5370, hull: 0xb98b52, hullEdge: 0xf1d3a4, lee: 0x3b2410,
   yard: { auto: 0xffffff, hold: 0x6ee7ff, luff: 0xffd166, aback: 0xff6b6b } as Record<string, number>,
   furled: 0x6f7f8a, reefed: 0x9ecbff, lost: 0xa33c3c,
-  water: 0x46c7ff, ground: 0x7ae582, apparent: 0xffa94d, trueWind: 0xe8f1f5,
+  water: 0x46c7ff, ground: 0x7ae582, current: 0x38d9a9, apparent: 0xffa94d, trueWind: 0xe8f1f5,
   forces: { sails: 0xffffff, windage: 0xb0b0b0, resistance: 0xff6b6b, hullLift: 0x4dabf7, crossflow: 0x9775fa, inducedDrag: 0xf783ac, rudder: 0xffd43b, yawDamping: 0x868e96 } as Record<string, number>,
   target: 0xffd166, mark: 0xff922b, dead: 0xff6b6b, ghost: 0xc0eb75, ruler: 0xffd166,
 };
@@ -135,12 +135,23 @@ export function draw(s: Scene, d: DrawInput): void {
 
   const ds = shipDrawScale(c.scale, ship.dims.lwl, view.scaleMode);
   const P = (bx: number, by: number) => shipToScreen(c, ship.pose, ds, bx, by);
-  if (L.hull) drawHull(s.ship, ship, P);
+  if (L.hull) {
+    drawHull(s.ship, ship, P);
+    if (Math.abs(ship.pose.heel) >= 0.5) {
+      // Beside the quarter on the side she heels to, clear of the hull.
+      const q = P(-ship.dims.lwl * 0.3, 0), side = P(-ship.dims.lwl * 0.3, Math.sign(ship.pose.heel));
+      const ux = side.x - q.x, uy = side.y - q.y, ul = Math.hypot(ux, uy) || 1;
+      const off = (ship.dims.beam / 2) * ds + 16;
+      const text = `heel ${Math.abs(ship.pose.heel).toFixed(0)}°`;
+      const x = q.x + (ux / ul) * off, y = q.y + (uy / ul) * off;
+      label(s, text, ux < 0 ? x - text.length * 5.6 : x, y - 6, COLORS.hullEdge, 10);
+    }
+  }
   if (L.rig) drawRig(s.ship, ship, P);
   if (L.sailForces) drawSailForces(s.ship, c, ship, P, view);
   if (L.rudder) drawRudder(s.ship, ship, P, view.rudderExaggeration);
   if (L.intent) drawIntent(s, c, ship);
-  if (L.motion) drawMotion(s, c, frame, ship, view);
+  if (L.motion) drawMotion(s, c, frame, ship, view, (ship.dims.lwl / 2) * ds);
   if (L.forces) drawForces(s.overlay, c, ship, P, view);
 
   drawScaleBar(s, c, ds !== c.scale);
@@ -312,7 +323,7 @@ function drawIntent(s: Scene, c: Camera, ship: ShipFrame): void {
   if (words.length) label(s, words.join(" · "), p.x + 34, p.y + 22, COLORS.target, 12);
 }
 
-function drawMotion(s: Scene, c: Camera, frame: Frame, ship: ShipFrame, view: View): void {
+function drawMotion(s: Scene, c: Camera, frame: Frame, ship: ShipFrame, view: View, halfLengthPx: number): void {
   const p = worldToScreen(c, ship.pose);
   const kn = 1852 / 3600;
   arrow(s.overlay, p, bodyDir(c, ship.pose.heading, ship.motion.u, ship.motion.v), (Math.hypot(ship.motion.u, ship.motion.v) / kn) * view.pxPerKnot, COLORS.water, 2.5);
@@ -324,7 +335,46 @@ function drawMotion(s: Scene, c: Camera, frame: Frame, ship: ShipFrame, view: Vi
   arrow(s.overlay, { x: p.x - aDir.x * (aLen + 18), y: p.y - aDir.y * (aLen + 18) }, aDir, aLen, COLORS.apparent, 2);
   const tDir = compassToScreen(frame.wind.dir + 180, c.rotation);
   const tLen = (frame.wind.speed / kn) * view.pxPerKnot * 0.6;
-  arrow(s.overlay, { x: p.x - tDir.x * (tLen + 30), y: p.y - tDir.y * (tLen + 30) }, tDir, tLen, COLORS.trueWind, 1.5, 0.7);
+  const tail = { x: p.x - tDir.x * (tLen + 30), y: p.y - tDir.y * (tLen + 30) };
+  arrow(s.overlay, tail, tDir, tLen, COLORS.trueWind, 1.5, 0.7);
+  barbs(s.overlay, tail, tDir, frame.wind.speed / kn, COLORS.trueWind);
+  // Leeway: the arc from her head to her track through the water.
+  const arc = leewayArc(ship.pose.heading, ship.motion.u, ship.motion.v);
+  if (arc && Math.abs(arc.to - arc.from) >= 0.5) {
+    const r = Math.max(46, halfLengthPx + 16), n = 12, pts: number[] = [];
+    for (let i = 0; i <= n; i++) {
+      const d = compassToScreen(arc.from + ((arc.to - arc.from) * i) / n, c.rotation);
+      pts.push(p.x + d.x * r, p.y + d.y * r);
+    }
+    s.overlay.moveTo(pts[0]!, pts[1]!);
+    for (let i = 2; i < pts.length; i += 2) s.overlay.lineTo(pts[i]!, pts[i + 1]!);
+    s.overlay.stroke({ width: 1.5, color: COLORS.water, alpha: 0.9 });
+    label(s, `${Math.abs(arc.to - arc.from).toFixed(1)}°`, pts.at(-2)! + 4, pts.at(-1)! - 6, COLORS.water, 10);
+  }
+  // The current, from her position, at the same knots scale.
+  const set = Math.hypot(frame.current.east, frame.current.north);
+  if (set > 0.01) {
+    const bearing = (Math.atan2(frame.current.east, frame.current.north) * 180) / Math.PI;
+    arrow(s.overlay, p, compassToScreen(bearing, c.rotation), (set / kn) * view.pxPerKnot, COLORS.current, 2, 0.9);
+  }
+}
+
+/** Beaufort-style barbs at the upwind end of a wind arrow (`dir` is the way the wind blows). */
+function barbs(g: Graphics, tail: Pt, dir: Pt, knots: number, color: number): void {
+  const side = { x: -dir.y, y: dir.x };
+  let at = 0;
+  for (const b of windBarbs(knots)) {
+    const base = { x: tail.x + dir.x * at, y: tail.y + dir.y * at };
+    if (b === "pennant") {
+      const next = { x: base.x + dir.x * 6, y: base.y + dir.y * 6 };
+      g.poly([base.x, base.y, base.x + side.x * 11 - dir.x * 3, base.y + side.y * 11 - dir.y * 3, next.x, next.y]).fill({ color, alpha: 0.8 });
+      at += 8;
+    } else {
+      const len = b === "full" ? 11 : 6;
+      g.moveTo(base.x, base.y).lineTo(base.x + side.x * len - dir.x * 4, base.y + side.y * len - dir.y * 4).stroke({ width: 1.5, color, alpha: 0.8 });
+      at += 4;
+    }
+  }
 }
 
 function drawForces(g: Graphics, c: Camera, ship: ShipFrame, P: (bx: number, by: number) => Pt, view: View): void {
