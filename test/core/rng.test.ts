@@ -43,3 +43,14 @@ describe("seeded RNG", () => {
     expect(log[0]).toMatchObject({ label: "tack.missStays", p: 0.5, result });
   });
 });
+
+describe("cloning the RNG", () => {
+  it("a clone draws the same stream as the original, independently", () => {
+    const a = new Rng(42);
+    a.next();
+    const b = a.clone();
+    const fromA = [a.next(), a.normal(), a.range(1, 5)];
+    const fromB = [b.next(), b.normal(), b.range(1, 5)];
+    expect(fromB).toEqual(fromA);
+  });
+});

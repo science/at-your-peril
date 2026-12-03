@@ -9,8 +9,11 @@
  *                                                  step with events), history first on connect
  *   live    { frame }                              the latest state, up to liveHz per wall second
  *   log     { lines }                              the REPL's output
+ *   ghost   { t, points }                          the prediction: where she will be under the
+ *                                                  orders in force, while a page asks for it
  * From the page:
  *   command { line }                               run as if typed at the terminal
+ *   ghost   { seconds }                            run her ahead this far (0 stops it)
  */
 import { readFile } from "node:fs/promises";
 import { createServer, type Server } from "node:http";
@@ -18,10 +21,12 @@ import type { AddressInfo } from "node:net";
 import { extname, join, normalize, resolve, sep } from "node:path";
 import { WebSocketServer, type WebSocket } from "ws";
 import { FRAME_VERSION, snapshot, type Frame } from "../inspect/frame.ts";
+import { predict } from "../inspect/predict.ts";
 import { execute, type Session } from "./session.ts";
 
 export const KEEP_EVERY = 4; // steps: a kept frame every 2 s of game time
 const MAX_KEPT = 4 * 3600 / 2; // about four hours of game time
+const GHOST_EVERY_MS = 1000; // at most one prediction per wall second
 
 export interface VizServer {
   /** The page's address, and the WebSocket's. */
@@ -55,6 +60,7 @@ export async function startVizServer(session: Session, opts: VizOptions = {}): P
   const kept: Frame[] = [];
   let pending: Frame[] = [];
   let dirty = true;
+  let ghostSeconds = 0, ghostT = -1, ghostAt = 0;
 
   session.observers.push((world, events) => {
     dirty = true;
@@ -76,12 +82,17 @@ export async function startVizServer(session: Session, opts: VizOptions = {}): P
     send(ws, { type: "frames", frames: kept });
     send(ws, { type: "live", frame: snapshot(session.clock.world) });
     ws.on("message", (data) => {
-      let msg: { type?: string; line?: string };
+      let msg: { type?: string; line?: string; seconds?: number };
       try { msg = JSON.parse(String(data)) as typeof msg; } catch { return; }
       if (msg.type === "command" && typeof msg.line === "string") {
         const out = execute(session, msg.line);
         opts.onCommand?.(msg.line, out);
         broadcast({ type: "log", lines: [`> ${msg.line}`, ...out] });
+        flush();
+      } else if (msg.type === "ghost" && typeof msg.seconds === "number") {
+        ghostSeconds = Math.max(0, Math.min(600, msg.seconds));
+        ghostT = -1;
+        ghostAt = 0;
         flush();
       }
     });
@@ -90,6 +101,12 @@ export async function startVizServer(session: Session, opts: VizOptions = {}): P
   const flush = () => {
     if (pending.length) { broadcast({ type: "frames", frames: pending }); pending = []; }
     if (dirty) { broadcast({ type: "live", frame: snapshot(session.clock.world) }); dirty = false; }
+    const world = session.clock.world, now = Date.now();
+    if (ghostSeconds > 0 && world.t !== ghostT && now - ghostAt >= GHOST_EVERY_MS) {
+      ghostT = world.t;
+      ghostAt = now;
+      broadcast({ type: "ghost", t: world.t, points: predict(world, ghostSeconds) });
+    }
   };
   const timer = setInterval(flush, 1000 / (opts.liveHz ?? 20));
 

@@ -43,6 +43,13 @@ export class Rng {
     return r;
   }
 
+  /** An independent copy that will draw exactly the same stream (no draw log attached). */
+  clone(): Rng {
+    const r = Rng.fromState(this.getState());
+    r.spareNormal = this.spareNormal;
+    return r;
+  }
+
   getState(): RngState {
     return [this.a, this.b, this.c, this.d];
   }

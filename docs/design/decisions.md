@@ -3,6 +3,20 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-03 (dev visualizer built)
+
+- **The god view is built (V0 to V5)**: `src/inspect` (frames, prediction), `src/cli/viz-server.ts`
+  and `src/cli/record.ts`, and the page in `tools/viz`. Usage is in `dev-visualizer.md`.
+- **Frames are kept every 2 s of game time plus every step with an event**, not at 2 Hz. A frame
+  is about 6.5 KB; this keeps a four-hour session to tens of MB.
+- **The session keeps the whole command history**, so a command log is always complete from the
+  start of the game, whenever `record` is typed. Replay runs to each command's game time with
+  `runTo()`; a test checks that it reproduces every frame hash.
+- **The frame reports the rudder command within the stops.** The helmsman's raw demand can exceed
+  them; the step clamps it, so the clamped value is what the helm actually gives.
+- **The browser test is gated** (`VIZ_E2E=1`, run by `./scripts/test.sh viz`) because it needs a
+  built page and Chromium. Playwright is used from the pre-installed copy, not as a dependency.
+
 ## 2026-12-03 (dev visualizer plan)
 
 - **A top-down dev visualizer ("god view") is planned as a long-term UAT tool** for the truth

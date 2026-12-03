@@ -42,6 +42,7 @@ interface VizHandle {
   send(line: string): void;
   layers: Record<string, boolean>;
   cam: { scale: number };
+  ghost: { t: number }[] | null;
 }
 
 function loadPlaywright(): PW {
@@ -145,6 +146,17 @@ describe.skipIf(!RUN)("the god-view page", () => {
     await page.waitForTimeout(300);
     expect(await page.textContent("#clock")).toBe(title!.slice(0, 8));
     await page.click("#btn-live");
+    expect(errors).toEqual([]);
+  });
+
+  it("shows the prediction ghost two minutes ahead when its layer is switched on", async () => {
+    await page.click("#gui .lil-controller:has-text('prediction') input");
+    await page.waitForFunction(() => ((window as unknown as { __viz: VizHandle }).__viz.ghost?.length ?? 0) > 50, undefined, { timeout: 5000 });
+    const [end, now] = await viz(() => { const v = (window as unknown as { __viz: VizHandle }).__viz; return [v.ghost!.at(-1)!.t, v.store.current()!.t]; });
+    expect(end - now).toBeCloseTo(120, -1);
+    await shot("ghost");
+    await page.click("#gui .lil-controller:has-text('prediction') input");
+    expect(await viz(() => (window as unknown as { __viz: VizHandle }).__viz.ghost)).toBeNull();
     expect(errors).toEqual([]);
   });
 

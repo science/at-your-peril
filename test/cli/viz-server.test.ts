@@ -90,6 +90,23 @@ describe("the visualizer's live link", () => {
     page.ws.close();
   });
 
+  it("runs her ahead on request and sends the prediction ghost, refreshed as she sails", async () => {
+    const s = createSession(frigateAtSea({ heading: 90 }), { autoPause: false });
+    server = await startVizServer(s, { port: 0, liveHz: 50 });
+    const page = await connect(server.wsUrl);
+    await page.waitFor((m) => m.type === "hello");
+    page.ws.send(JSON.stringify({ type: "ghost", seconds: 60 }));
+    const first = await page.waitFor((m) => m.type === "ghost");
+    const pts = first.points as { t: number }[];
+    expect(first.t).toBe(0);
+    expect(pts.at(-1)!.t).toBe(60);
+    expect(s.clock.world.t).toBe(0); // the game itself has not moved
+    execute(s, "wait 1");
+    const next = await page.waitFor((m) => m.type === "ghost" && m.t === 60, 4000);
+    expect((next.points as { t: number }[]).at(-1)!.t).toBe(120);
+    page.ws.close();
+  });
+
   it("passes the terminal's lines on to the page", async () => {
     const s = createSession(frigateAtSea({ heading: 90 }));
     server = await startVizServer(s, { port: 0 });

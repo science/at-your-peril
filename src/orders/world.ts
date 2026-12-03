@@ -70,6 +70,15 @@ export interface WorldSetup {
   weatherliness: Weatherliness;
 }
 
+/**
+ * A deep, independent copy of the world, to run ahead (the visualizer's prediction ghost). The
+ * ship class is shared, since nothing changes it; the RNG continues the same stream.
+ */
+export function cloneWorld(world: World): World {
+  const { cls, rng, ...rest } = world;
+  return { ...structuredClone(rest), cls, rng: rng.clone() };
+}
+
 export function createWorld(setup: WorldSetup): World {
   const ship = createShip(setup.cls, { name: setup.name, preset: setup.preset, heading: setup.heading, speed: knots(setup.speedKn) });
   const wind = createWind({ dirFrom: setup.wind.from, speed: knots(setup.wind.kn) });

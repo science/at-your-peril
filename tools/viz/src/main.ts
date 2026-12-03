@@ -73,7 +73,7 @@ async function boot(): Promise<void> {
   });
   window.addEventListener("resize", () => charts.resize());
   (window as unknown as { __viz: unknown }).__viz = {
-    store, layers, view, cam, get renders() { return renders; }, get connected() { return ws?.readyState === WebSocket.OPEN; },
+    store, layers, view, cam, get ghost() { return ghost; }, get renders() { return renders; }, get connected() { return ws?.readyState === WebSocket.OPEN; },
     send: (line: string) => sendCommand(line),
     png: () => app.renderer.extract.base64(app.stage),
   };
@@ -97,7 +97,11 @@ function connect(): void {
   if (fileMode) return;
   const conn = $("conn");
   ws = new WebSocket(wsUrl());
-  ws.onopen = () => { conn.textContent = "connected"; conn.className = "pill ok"; };
+  ws.onopen = () => {
+    conn.textContent = "connected";
+    conn.className = "pill ok";
+    if (layers.ghost) requestGhost();
+  };
   ws.onclose = () => {
     conn.textContent = fileMode ? "recording" : "no game (retrying)";
     conn.className = fileMode ? "pill replay" : "pill bad";

@@ -12,7 +12,8 @@ The name comes from the closing formula of an Admiralty commission: *"...hereof 
 of you may fail as you will answer the contrary at your peril."*
 
 **Status:** milestone 1 (a ship that sails) is built: one Apollo-class frigate, a coded crew,
-orders, time compression with optional auto-pause, and a text REPL. There is no AI yet. The
+orders, time compression with optional auto-pause, and a text REPL. A browser dev visualizer
+(the "god view", `docs/design/dev-visualizer.md`) shows the truth for UAT. There is no AI yet. The
 stack is TypeScript, Vitest, and later the Anthropic TypeScript SDK (LLM game master) and the
 TypeSafe SDK (Jev decision model).
 
@@ -39,8 +40,11 @@ are fair game.
 
 ## Commands
 
-- `npm start [scenario] [--seed N] [--no-autopause] [--dev]`: the text prototype (default
-  scenario `demo`). Type `help` in the REPL for the orders.
+- `npm start [scenario] [--seed N] [--no-autopause] [--dev] [--viz [port]] [--replay file]`: the
+  text prototype (default scenario `demo`). Type `help` in the REPL for the orders.
+- `npm run viz:build`, then `npm start -- --viz`: watch the game in the god view at
+  `http://localhost:5174`. `record <file>` in the REPL writes a command log that `--replay`
+  re-runs exactly.
 - `./scripts/test.sh`: typecheck and all tests (see Running Tests).
 - `npm run trials`: sea-trials report for the Apollo class against the period targets.
 - `npx tsx src/trials/calibrate.ts [iterations]`: refit the hull coefficients (slow).
@@ -58,11 +62,16 @@ are fair game.
 | 3 | `crew` | helmsman, sail handling, manoeuvres (tack, wear, heave-to), the sailing master |
 | 4 | `orders`, `trials` | the world step, orders and events, the officer of the watch; sea trials and calibration |
 | 5 | `time` | the clock: rates, auto-pause, `runUntil` ("next") |
-| 6 | `present` | `perceive()` (the captain's view, no true position) and text |
-| 7 | `cli` | the REPL session, scenarios, the terminal loop |
+| 6 | `present`, `inspect` | `perceive()` (the captain's view, no true position) and text; the god-view `snapshot()` frame and the prediction ghost |
+| 7 | `cli` | the REPL session, scenarios, the terminal loop, command logs and replay, the visualizer's server |
+
+The visualizer page lives in `tools/viz` (Vite, PixiJS, uPlot, lil-gui), outside `src/`, so the
+game never depends on it. It imports only `Frame` types from `src`. Its pure modules
+(`geometry.ts`, `store.ts`) are unit tested in `test/viz`.
 
 The simulation steps at a fixed 0.5 s. All chance goes through the world's single `Rng`.
-Presentation reads the world only through `perceive()` and never draws from the RNG.
+Presentation reads the world only through `perceive()` and never draws from the RNG. The
+god view (`inspect`) reads the whole truth but likewise never draws from the RNG.
 
 ## Testing
 
@@ -72,6 +81,9 @@ Presentation reads the world only through `perceive()` and never draws from the 
   type it. It is the acceptance test.
 - `test/trials/` checks the calibrated Apollo against the period figures in
   `src/trials/targets.ts`.
+- `test/cli/record.test.ts` checks that replaying a command log reproduces every frame hash.
+- `test/viz/e2e.test.ts` drives the god-view page in Chromium against a real game. It is skipped
+  unless `VIZ_E2E=1`; `./scripts/test.sh viz` builds the page and runs it.
 
 ## Development Methodology: TDD Red/Green
 
@@ -138,12 +150,12 @@ These project-specific rules apply on top of the cycle above:
 ## Running Tests
 
 **Always use the unified test script:** `./scripts/test.sh` (typecheck plus all tests), or
-`./scripts/test.sh unit|typecheck|trials`. For a single file, `npx vitest run <path>`. Do not
+`./scripts/test.sh unit|typecheck|trials|viz`. For a single file, `npx vitest run <path>`. Do not
 run test runners by hand when the script covers them.
 
-**Test counts** (keep these current when adding tests): 162 in 25 files: architecture 4,
-cli 13, core 15, crew 24, orders 15, present 7, sailing 41, sea 3, ship 8, time 8, trials 12,
-weather 12.
+**Test counts** (keep these current when adding tests): 215 in 32 files, plus 7 browser tests
+skipped by default: architecture 4, cli 28, core 16, crew 24, inspect 8, orders 15, present 7,
+sailing 43, sea 3, ship 8, time 9, trials 12, viz 26, weather 12.
 
 Tests that are slow, costly or that call external services must be **skipped by default** and
 gated behind an environment variable.

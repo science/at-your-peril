@@ -1,6 +1,7 @@
 # Dev Visualizer ("God View")
 
-Status: proposed (2026-12-03). Not started.
+Status: built (2026-12-03), V0 to V5. How to use it is under Commands below. Where the build
+differs from this plan, the plan text has been corrected and the difference is noted.
 
 ## Purpose
 
@@ -100,8 +101,10 @@ This is the only change to the simulation itself.
 - Frames are sent on the wall clock, at up to 20 per second of the latest state, whatever the
   time rate. Every event goes too, with the frame of its step. At ×100 or during `next`, the
   page sees a sampled picture plus every event, and never slows the game.
-- The page keeps a ring buffer of frames at 2 Hz of game time (about 14 MB per game hour), so a
-  tester can scrub back over the last few hours of a live session.
+- The server keeps a frame every 2 s of game time plus every step with an event (as built: a
+  frame is about 6.5 KB, so 2 Hz would be about 47 MB per game hour; numbers go to 4 decimals on
+  the wire). It keeps about four hours and sends the history to a page when it connects, so a
+  tester can scrub back over a live session.
 - The page can send command lines to the same `execute()` the terminal uses. This is optional;
   the terminal stays the main input.
 
@@ -110,10 +113,14 @@ This is the only change to the simulation itself.
 - **Command log** (`record <file>` in the REPL): the scenario, seed, and every command with its
   game time and step. The simulation is deterministic, so this is a complete, tiny record.
   `npm start -- --replay <file> --viz` re-runs it.
-- **Frame file**: the frames at 2 Hz plus every event, written as JSON lines. It opens in the
+- **Frame file**: the kept frames (every 2 s plus every event), written as JSON lines by the
+  page's Save button. It opens in the
   page with no game process, for a quick look or for attaching to a report.
 - **Determinism check**: replaying a command log must reproduce the recorded frames exactly. A
   test compares hashes, which catches any hidden nondeterminism early.
+- As built, the session keeps every command from the start of the game, so `record` started
+  mid-game still writes a complete log. Replay steps to each command's game time with
+  `runTo()` and issues it; pausing never changes the world, so this is exact.
 
 ### The page (`tools/viz/`)
 
@@ -169,9 +176,9 @@ cross-flow differ by orders of magnitude.
 - Shot trajectories in plan view with height labels, fall of shot and splashes.
 - Arcs of fire and range rings per broadside, and musketry.
 - Damage markers, smoke, collision and boarding.
-- **Prediction ghost:** clone the world and run it ahead (for example 2 minutes) with the
-  current orders, to show where she will be. This is possible because the world is plain data
-  with a seeded RNG.
+- **Prediction ghost (built in V5):** clone the world (`cloneWorld`, with `Rng.clone()`) and
+  run it ahead 2 minutes with the current orders, to show where she will be. The server sends
+  it at most once a wall second while a page has the layer on.
 
 ## Build phases
 
@@ -188,12 +195,20 @@ Each phase follows red/green TDD and ends with a green `./scripts/test.sh`.
 
 V0 to V3 make it useful for UAT. V4 makes bugs reportable. V5 is a tuning aid and can wait.
 
-## Commands (planned)
+## Commands
 
-- `npm start -- --viz`: play in the terminal and watch in the browser at
-  `http://localhost:5174`.
-- `npm run viz`: the page on its own, to open a frame file or connect to a running game.
-- In the REPL: `record <file>` / `record off`, and `viz` (prints the link).
+- `npm run viz:build` once (and after changing `tools/viz`), then `npm start -- --viz [port]`:
+  play in the terminal and watch in the browser at `http://localhost:5174`. Orders can also be
+  typed in the page's order box.
+- `npm run viz`: the page from the Vite dev server (port 5173, proxying `/ws` to a game on
+  5174), for working on the page itself. It also opens frame files with no game.
+- In the REPL: `record <file>` / `record off` (the command log), and `viz` (prints the link).
+- `npm start -- --replay <file> [--viz]`: re-run a command log, then carry on from where it
+  ended.
+- On the page: Save writes the frame file, Open reads one, PNG exports the map. Drag pans,
+  the wheel zooms, a double-click follows the ship again, shift-drag measures range and bearing,
+  and clicking the ship opens the inspector.
+- `./scripts/test.sh viz` builds the page and runs the browser smoke test.
 
 ## Decisions taken in this plan
 
