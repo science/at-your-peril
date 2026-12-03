@@ -1,0 +1,140 @@
+/** Ship class (design data) and ship instance (state) types. SI units throughout. */
+
+export type MastId = "bowsprit" | "fore" | "main" | "mizzen";
+/** Sails trimmed together: square sails per mast share yards; fore-and-aft sails by group. */
+export type TrimGroupId = "fore" | "main" | "mizzen" | "head" | "stay" | "spanker";
+export type SailKind = "square" | "fore-aft";
+export const TRIM_GROUPS: readonly TrimGroupId[] = ["fore", "main", "mizzen", "head", "stay", "spanker"];
+
+/** A spar section that can carry away: lower mast, topmast, topgallant mast, bowsprit, jib-boom. */
+export interface SparSection {
+  id: string;
+  mast: MastId;
+  /** 0 = lowest; losing a section loses every higher section on the same mast. */
+  level: number;
+  /** Apparent wind (kn) at which full sail on this section and above reaches its strength. */
+  ratedWindKn: number;
+}
+
+export interface SailSpec {
+  id: string;
+  name: string;
+  mast: MastId;
+  section: string;
+  kind: SailKind;
+  trim: TrimGroupId;
+  /** Area in m² (unreefed). */
+  area: number;
+  /** Centre of effort: metres forward of midships, metres above the waterline. */
+  ceX: number;
+  ceZ: number;
+  /** Area multiplier by number of reefs taken in; index 0 = no reefs (1.0). */
+  reefFactors: readonly number[];
+}
+
+export interface HullSpec {
+  lwl: number;
+  beam: number;
+  draught: number;
+  displacement: number; // kg
+  gm: number; // metacentric height, m
+  /** Frictional/form resistance R = c·u² (N per (m/s)²) at low Froude number, clean copper. */
+  resistanceCoeff: number;
+  /** Wave-making: R multiplied by 1 + waveCoeff·max(0, Fn − 0.25)². */
+  waveCoeff: number;
+  /** Hull side force per (m/s)² per radian of leeway. */
+  lateralCoeff: number;
+  /** Cross-flow drag for pure sideways motion, N per (m/s)². */
+  crossflowCoeff: number;
+  /** Centre of lateral resistance, metres forward of midships. */
+  clrX: number;
+  /** Added mass as fractions of displacement. */
+  addedMassSurge: number;
+  addedMassSway: number;
+  /** Yaw radius of gyration (m), including added inertia. */
+  yawGyration: number;
+  /** Resistance multiplier for an uncoppered, foul bottom (fully foul = this). */
+  foulFactor: number;
+}
+
+export interface RudderSpec {
+  maxAngle: number; // deg
+  rate: number; // deg/s the helm can be put over
+  /** Yaw moment per (m/s)² per radian of rudder. */
+  coeff: number;
+  /** Linear yaw damping (N·m per (rad/s) per (m/s)) and quadratic yaw damping. */
+  yawDamping: number;
+  yawDampingQuad: number;
+}
+
+/** Normal-force coefficient table: [angle of attack deg, Cn], 0..90, mirrored beyond. */
+export type CnTable = readonly (readonly [number, number])[];
+
+export interface RigSpec {
+  /** Closest a square yard can be braced to the centreline (deg). */
+  squareLimit: number;
+  /** Closest a fore-and-aft sail can be sheeted (deg). */
+  foreAftLimit: number;
+  cnSquare: CnTable;
+  cnForeAft: CnTable;
+  /** Calibration multiplier on all sail forces. */
+  efficiency: number;
+  /** Bracing speed (deg/s) for square yards and fore-and-aft sheets, for a trained crew. */
+  braceRate: number;
+  sheetRate: number;
+}
+
+export interface PresetEntry {
+  sail: string;
+  reef?: number;
+}
+
+export interface ShipClass {
+  id: string;
+  name: string;
+  notes: string;
+  sources: readonly string[];
+  historical: Record<string, number | string>;
+  guns: number;
+  complement: number;
+  hull: HullSpec;
+  rudder: RudderSpec;
+  rig: RigSpec;
+  sections: readonly SparSection[];
+  sails: readonly SailSpec[];
+  presets: Readonly<Record<string, readonly PresetEntry[]>>;
+}
+
+export interface SailState {
+  set: boolean;
+  reef: number;
+  lost: boolean;
+}
+
+export type TrimMode = "auto" | "hold" | "luff" | "aback";
+
+export interface TrimState {
+  /** Chord angle from the centreline (deg), signed: + = sheeted to larboard (wind from starboard). */
+  brace: number;
+  mode: TrimMode;
+}
+
+export interface ShipState {
+  classId: string;
+  name: string;
+  /** Position (m) in the local frame: x east, y north. */
+  x: number;
+  y: number;
+  heading: number; // deg true
+  u: number; // surge, m/s through the water (+ ahead)
+  v: number; // sway, m/s (+ to starboard)
+  r: number; // yaw rate, rad/s (+ turning to starboard)
+  rudder: number; // deg actual (+ turns the ship to starboard)
+  rudderCmd: number; // deg ordered
+  heel: number; // deg (+ = heeled to starboard)
+  sails: Record<string, SailState>;
+  trim: Record<TrimGroupId, TrimState>;
+  sectionsLost: Record<string, boolean>;
+  /** 0 = clean copper, 1 = fully foul. */
+  fouling: number;
+}

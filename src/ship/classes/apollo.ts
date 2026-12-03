@@ -1,0 +1,133 @@
+/**
+ * Apollo class: 36-gun, 18-pounder fifth-rate frigate. Sir William Rule's 1798 design; 27 ships
+ * were built, making it the most numerous British frigate class of the period.
+ *
+ * Historical figures (HMS Apollo, 1799): gundeck 145 ft (44.2 m), keel 122 ft 4 in, beam 38 ft 4 in
+ * (11.68 m), depth in hold 13 ft 3 in, 943–956 tons burthen, complement 264.
+ *
+ * ESTIMATES (not from a primary source; refine from Gardiner, Lavery, Steel's spar tables):
+ * waterline length, draught, displacement, GM, sail areas and centres of effort, spar ratings.
+ * Hydrodynamic and rig coefficients are CALIBRATION values tuned by the sea-trials harness
+ * against the targets in docs/references/sailing-models.md; change them only via calibration.
+ */
+import { feet } from "../../core/units.ts";
+import type { SailSpec, ShipClass } from "../types.ts";
+
+const TOPSAIL_REEFS = [1, 0.85, 0.7, 0.55] as const; // three reef bands, then close-reefed
+const COURSE_REEFS = [1, 0.85] as const;
+const NO_REEFS = [1] as const;
+
+const sails: SailSpec[] = [
+  // Foremast (≈13 m forward of midships)
+  { id: "fore-course", name: "fore course", mast: "fore", section: "fore-lower", kind: "square", trim: "fore", area: 210, ceX: 13, ceZ: 12, reefFactors: COURSE_REEFS },
+  { id: "fore-topsail", name: "fore topsail", mast: "fore", section: "fore-top", kind: "square", trim: "fore", area: 245, ceX: 13, ceZ: 23, reefFactors: TOPSAIL_REEFS },
+  { id: "fore-topgallant", name: "fore topgallant", mast: "fore", section: "fore-topgallant", kind: "square", trim: "fore", area: 85, ceX: 13, ceZ: 32, reefFactors: NO_REEFS },
+  { id: "fore-royal", name: "fore royal", mast: "fore", section: "fore-topgallant", kind: "square", trim: "fore", area: 35, ceX: 13, ceZ: 38, reefFactors: NO_REEFS },
+  // Mainmast (≈1 m abaft midships)
+  { id: "main-course", name: "main course", mast: "main", section: "main-lower", kind: "square", trim: "main", area: 275, ceX: -1, ceZ: 12.5, reefFactors: COURSE_REEFS },
+  { id: "main-topsail", name: "main topsail", mast: "main", section: "main-top", kind: "square", trim: "main", area: 300, ceX: -1, ceZ: 24, reefFactors: TOPSAIL_REEFS },
+  { id: "main-topgallant", name: "main topgallant", mast: "main", section: "main-topgallant", kind: "square", trim: "main", area: 105, ceX: -1, ceZ: 34, reefFactors: NO_REEFS },
+  { id: "main-royal", name: "main royal", mast: "main", section: "main-topgallant", kind: "square", trim: "main", area: 45, ceX: -1, ceZ: 40, reefFactors: NO_REEFS },
+  // Mizzen (≈13 m abaft midships)
+  { id: "mizzen-topsail", name: "mizzen topsail", mast: "mizzen", section: "mizzen-top", kind: "square", trim: "mizzen", area: 125, ceX: -13, ceZ: 19, reefFactors: TOPSAIL_REEFS },
+  { id: "mizzen-topgallant", name: "mizzen topgallant", mast: "mizzen", section: "mizzen-topgallant", kind: "square", trim: "mizzen", area: 45, ceX: -13, ceZ: 27, reefFactors: NO_REEFS },
+  { id: "spanker", name: "spanker", mast: "mizzen", section: "mizzen-lower", kind: "fore-aft", trim: "spanker", area: 135, ceX: -18, ceZ: 10, reefFactors: [1, 0.75] },
+  // Headsails and staysails
+  { id: "jib", name: "jib", mast: "bowsprit", section: "jibboom", kind: "fore-aft", trim: "head", area: 115, ceX: 27, ceZ: 13, reefFactors: NO_REEFS },
+  { id: "fore-topmast-staysail", name: "fore topmast staysail", mast: "bowsprit", section: "bowsprit", kind: "fore-aft", trim: "head", area: 70, ceX: 20, ceZ: 12, reefFactors: NO_REEFS },
+  { id: "main-staysail", name: "main staysail", mast: "main", section: "main-lower", kind: "fore-aft", trim: "stay", area: 85, ceX: 6, ceZ: 13, reefFactors: NO_REEFS },
+  { id: "main-topmast-staysail", name: "main topmast staysail", mast: "main", section: "main-top", kind: "fore-aft", trim: "stay", area: 80, ceX: 5, ceZ: 22, reefFactors: NO_REEFS },
+  { id: "mizzen-staysail", name: "mizzen staysail", mast: "mizzen", section: "mizzen-lower", kind: "fore-aft", trim: "stay", area: 55, ceX: -7, ceZ: 12, reefFactors: NO_REEFS },
+];
+
+const topsails = (reef: number) => [
+  { sail: "fore-topsail", reef },
+  { sail: "main-topsail", reef },
+  { sail: "mizzen-topsail", reef },
+];
+const courses = (reef = 0) => [
+  { sail: "fore-course", reef },
+  { sail: "main-course", reef },
+];
+const topgallants = [{ sail: "fore-topgallant" }, { sail: "main-topgallant" }, { sail: "mizzen-topgallant" }];
+const headsails = [{ sail: "jib" }, { sail: "fore-topmast-staysail" }];
+
+export const APOLLO: ShipClass = {
+  id: "apollo",
+  name: "Apollo class (36-gun, 18-pounder frigate)",
+  notes: "Sir William Rule, 1798; 27 ships. Fifth rate.",
+  sources: [
+    "https://en.wikipedia.org/wiki/Apollo-class_frigate",
+    "https://en.wikipedia.org/wiki/HMS_Apollo_(1799)",
+    "docs/references/sailing-models.md (calibration targets)",
+  ],
+  historical: {
+    designer: "Sir William Rule",
+    designed: 1798,
+    shipsBuilt: 27,
+    gundeckFt: 145,
+    keel: "122 ft 4 in",
+    beam: "38 ft 4 in",
+    depthInHold: "13 ft 3 in",
+    burthen: "943–956 bm",
+    armament: "26 × 18-pdr (upper deck); 9-pdrs and 32-pdr carronades (quarterdeck, forecastle)",
+  },
+  guns: 36,
+  complement: 264,
+  hull: {
+    lwl: 41.5, // estimate (gundeck 44.2 m)
+    beam: feet(38 + 4 / 12),
+    draught: 4.9, // estimate, mean loaded
+    displacement: 1_350_000, // estimate, kg
+    gm: 1.6, // calibration (heel ~11° close-hauled, force 5)
+    resistanceCoeff: 1700, // from Froude's Greyhound (88·V² lbf, V in kn), scaled; calibration
+    waveCoeff: 40,
+    lateralCoeff: 300_000,
+    crossflowCoeff: 104_000,
+    clrX: 0.5,
+    addedMassSurge: 0.06,
+    addedMassSway: 0.8,
+    yawGyration: 12.5,
+    foulFactor: 1.35,
+  },
+  rudder: { maxAngle: 35, rate: 4, coeff: 23_000, yawDamping: 2_100_000, yawDampingQuad: 100_000_000 },
+  rig: {
+    squareLimit: 34, // 3 points to the centreline
+    foreAftLimit: 12,
+    cnSquare: [[0, 0], [10, 0.55], [20, 0.95], [27, 1.1], [40, 1.15], [60, 1.15], [90, 1.2]],
+    cnForeAft: [[0, 0], [5, 0.5], [10, 0.9], [15, 1.1], [20, 1.2], [35, 1.2], [90, 1.25]],
+    efficiency: 1.0,
+    braceRate: 3,
+    sheetRate: 6,
+  },
+  sections: [
+    { id: "fore-lower", mast: "fore", level: 0, ratedWindKn: 60 },
+    { id: "fore-top", mast: "fore", level: 1, ratedWindKn: 46 },
+    { id: "fore-topgallant", mast: "fore", level: 2, ratedWindKn: 36 },
+    { id: "main-lower", mast: "main", level: 0, ratedWindKn: 60 },
+    { id: "main-top", mast: "main", level: 1, ratedWindKn: 46 },
+    { id: "main-topgallant", mast: "main", level: 2, ratedWindKn: 36 },
+    { id: "mizzen-lower", mast: "mizzen", level: 0, ratedWindKn: 60 },
+    { id: "mizzen-top", mast: "mizzen", level: 1, ratedWindKn: 44 },
+    { id: "mizzen-topgallant", mast: "mizzen", level: 2, ratedWindKn: 34 },
+    { id: "bowsprit", mast: "bowsprit", level: 0, ratedWindKn: 55 },
+    { id: "jibboom", mast: "bowsprit", level: 1, ratedWindKn: 42 },
+  ],
+  sails,
+  presets: {
+    "bare poles": [],
+    "storm staysails": [{ sail: "main-staysail" }, { sail: "fore-topmast-staysail" }, { sail: "mizzen-staysail" }],
+    "close-reefed topsails": [...topsails(3), { sail: "fore-topmast-staysail" }],
+    "courses and close-reefed topsails": [...courses(1), ...topsails(3), { sail: "fore-topmast-staysail" }],
+    "double-reefed topsails": [...courses(), ...topsails(2), ...headsails, { sail: "spanker", reef: 1 }],
+    "double-reefed topsails and topgallants": [...courses(), ...topsails(2), ...topgallants, ...headsails, { sail: "spanker", reef: 1 }],
+    "reefed topsails": [...courses(), ...topsails(1), ...headsails, { sail: "spanker" }],
+    topsails: [...topsails(0), ...headsails, { sail: "spanker" }],
+    "plain sail": [...courses(), ...topsails(0), ...topgallants, ...headsails, { sail: "spanker" }],
+    "all plain sail": [
+      ...courses(), ...topsails(0), ...topgallants, { sail: "fore-royal" }, { sail: "main-royal" },
+      ...headsails, { sail: "spanker" }, { sail: "main-staysail" }, { sail: "main-topmast-staysail" },
+      { sail: "mizzen-staysail" },
+    ],
+  },
+};
