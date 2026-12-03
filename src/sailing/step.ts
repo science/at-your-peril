@@ -34,7 +34,15 @@ export interface Telemetry {
   drive: number; // N
   side: number; // N
   sectionStress: Record<string, number>;
+  /** Forces (N) and yaw moments (N·m) in body axes by source, and their total. */
+  forces: Record<ForceSource | "total", Force>;
+  /** Each set sail's force in body axes (N). */
+  sailForces: Record<string, { x: number; y: number }>;
 }
+
+/** Body axes: x forward, y to starboard; n is the yaw moment, + turning her to starboard. */
+export interface Force { x: number; y: number; n: number }
+export type ForceSource = "sails" | "windage" | "resistance" | "hullLift" | "crossflow" | "inducedDrag" | "rudder" | "yawDamping";
 
 const PARASITE_CD = 0.05;
 const FLOGGING_CD = 0.15;
@@ -75,6 +83,7 @@ export function stepShip(ship: ShipState, cls: ShipClass, env: Env, dt: number, 
 
   // Sail forces.
   const sailForce: Record<string, number> = {};
+  const sailForces: Record<string, { x: number; y: number }> = {};
   let X = 0, Y = 0, N = 0, heelMoment = 0;
   const cosHeel = Math.cos(toRad(ship.heel));
   const masts = setAreaByMast(ship, cls);
@@ -108,7 +117,10 @@ export function stepShip(ship: ShipState, cls: ShipClass, env: Env, dt: number, 
     N += spec.ceX * fy;
     heelMoment += fy * (spec.ceZ + hull.draught / 2);
     sailForce[spec.id] = Math.hypot(fx, fy);
+    sailForces[spec.id] = { x: fx, y: fy };
   }
+  const sails: Force = { x: X, y: Y, n: N };
+  const windage: Force = { x: 0, y: 0, n: 0 };
   // Windage of hull, spars and rigging: drag along the apparent wind.
   {
     const aw = apparentWind(ship, env.wind, env.current, Math.pow(rig.windageHeight / 10, 1 / 7));
@@ -116,6 +128,8 @@ export function stepShip(ship: ShipState, cls: ShipClass, env: Env, dt: number, 
       const d = 0.5 * RHO_AIR * aw.aws * rig.windageArea;
       X += d * aw.bodyX;
       Y += d * aw.bodyY;
+      windage.x = d * aw.bodyX;
+      windage.y = d * aw.bodyY;
       heelMoment += d * aw.bodyY * (rig.windageHeight + hull.draught / 2);
     }
   }
@@ -134,6 +148,7 @@ export function stepShip(ship: ShipState, cls: ShipClass, env: Env, dt: number, 
     (1 + 1.5 * Math.sin(heelRad) ** 2) *
     (u < 0 ? STERN_RESISTANCE : 1);
   X -= Math.sign(u) * resistance;
+  const resist: Force = { x: -Math.sign(u) * resistance, y: 0, n: 0 };
   // The hull as a (very) low-aspect wing: lift ≈ k·u·v at small leeway, falling away to nothing
   // when the hull moves broadside (where cross-flow drag takes over).
   const flow2 = u * u + v * v;
@@ -141,17 +156,21 @@ export function stepShip(ship: ShipState, cls: ShipClass, env: Env, dt: number, 
   const yLift = -hull.lateralCoeff * flow2 * hullLiftShape(beta);
   const yCross = -hull.crossflowCoeff * v * Math.abs(v);
   Y += yLift + yCross;
+  const crossflow: Force = { x: 0, y: yCross, n: 0 };
   // Lift acts well forward (toward whichever end leads); cross-flow drag acts amidships. So the
   // centre of lateral resistance moves aft as leeway grows and a drifting ship pays off.
   N += (u < 0 ? -hull.clrX : hull.clrX) * yLift;
+  const hullLift: Force = { x: 0, y: yLift, n: (u < 0 ? -hull.clrX : hull.clrX) * yLift };
   // That lift acts square to the flow, which meets the hull at the leeway angle: induced drag.
-  X -= Math.sign(u) * hull.inducedDrag * Math.abs(yLift) * Math.sin(Math.min(Math.abs(beta), HULL_STALL));
+  const induced: Force = { x: -Math.sign(u) * hull.inducedDrag * Math.abs(yLift) * Math.sin(Math.min(Math.abs(beta), HULL_STALL)), y: 0, n: 0 };
+  X += induced.x;
 
   // Rudder, yaw damping, sea disturbance.
   const m = hull.displacement;
   const iz = m * hull.yawGyration ** 2;
-  N += rudder.coeff * u * Math.abs(u) * toRad(ship.rudder);
-  N -= rudder.yawDamping * (Math.abs(u) + YAW_DAMPING_SPEED_FLOOR) * ship.r + rudder.yawDampingQuad * ship.r * Math.abs(ship.r);
+  const rudderForce: Force = { x: 0, y: 0, n: rudder.coeff * u * Math.abs(u) * toRad(ship.rudder) };
+  const damping: Force = { x: 0, y: 0, n: -(rudder.yawDamping * (Math.abs(u) + YAW_DAMPING_SPEED_FLOOR) * ship.r + rudder.yawDampingQuad * ship.r * Math.abs(ship.r)) };
+  N += rudderForce.n + damping.n;
   // Sea: her head is knocked about in an oscillation near the wave period, with an amplitude
   // that wanders slowly. Applied to the heading directly (a yaw rate added to her own), so it
   // swings her head without leaving her turning: the helmsman sees it and answers it.
@@ -200,6 +219,11 @@ export function stepShip(ship: ShipState, cls: ShipClass, env: Env, dt: number, 
     drive,
     side,
     sectionStress: sectionStress(cls, sailForce, ship.sectionsLost),
+    forces: {
+      sails, windage, resistance: resist, hullLift, crossflow, inducedDrag: induced,
+      rudder: rudderForce, yawDamping: damping, total: { x: X, y: Y, n: N },
+    },
+    sailForces,
   };
 }
 

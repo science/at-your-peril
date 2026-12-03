@@ -158,3 +158,33 @@ describe("yawing in a seaway", () => {
     expect(sd).toBeGreaterThan(0.3);
   });
 });
+
+describe("force breakdown (for the dev visualizer)", () => {
+  it("lists every force by source, and they add up to what moves her", () => {
+    const ship = frigate("plain sail", 300, 6);
+    ship.rudder = 5;
+    ship.rudderCmd = 5;
+    const e = env(0, 19);
+    run(ship, e, 60);
+    const u0 = ship.u, v0 = ship.v, r0 = ship.r;
+    const tel = run(ship, e, DT);
+    const f = tel.forces;
+    const sum = (k: "x" | "y" | "n") => Object.entries(f).filter(([s]) => s !== "total").reduce((a, [, c]) => a + c[k], 0);
+    for (const k of ["x", "y", "n"] as const) expect(sum(k)).toBeCloseTo(f.total[k], 3);
+    expect(f.sails.x + f.windage.x).toBeCloseTo(tel.drive, 3);
+    const hull = APOLLO.hull, m = hull.displacement;
+    const mx = m * (1 + hull.addedMassSurge), my = m * (1 + hull.addedMassSway);
+    expect((ship.u - u0) / DT * mx).toBeCloseTo(f.total.x + my * v0 * r0, 0);
+    expect((ship.v - v0) / DT * my).toBeCloseTo(f.total.y - mx * u0 * r0, 0);
+    expect(f.rudder.n).toBeGreaterThan(0); // + rudder turns her to starboard
+    expect(f.hullLift.y).not.toBe(0);
+  });
+
+  it("gives each sail's force vector, centre of effort and all", () => {
+    const ship = frigate("plain sail", 300, 6);
+    const tel = run(ship, env(0, 19), 30);
+    const main = tel.sailForces["main-topsail"]!;
+    expect(Math.hypot(main.x, main.y)).toBeGreaterThan(1000);
+    expect(tel.sailForces["main-royal"]).toBeUndefined(); // not set
+  });
+});
