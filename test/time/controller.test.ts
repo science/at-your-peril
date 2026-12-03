@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { knots } from "../../src/core/units.ts";
 import { scheduleWindChange } from "../../src/weather/wind.ts";
 import { issueOrder } from "../../src/orders/orders.ts";
-import { advance, createClock, interrupts, pause, resume, runUntil } from "../../src/time/controller.ts";
+import { advance, createClock, interrupts, pause, resume, runTo, runUntil } from "../../src/time/controller.ts";
 import { frigateAtSea } from "../orders/support.ts";
 
 describe("time controller", () => {
@@ -87,5 +87,20 @@ describe("hooks", () => {
     clock.onStep = () => n++;
     advance(clock, 5);
     expect(n).toBe(10);
+  });
+});
+
+describe("runTo (replay)", () => {
+  it("steps to an exact game time through every interrupt, calling the hooks", () => {
+    const w = frigateAtSea({ heading: 300, speedKn: 6 });
+    const clock = createClock(w, { rate: 1, autoPause: true });
+    issueOrder(w, { kind: "tack" }); // raises events that would pause a real-time game
+    let n = 0;
+    clock.onStep = () => n++;
+    runTo(clock, 120);
+    expect(w.t).toBe(120);
+    expect(n).toBe(240);
+    runTo(clock, 100); // never backwards
+    expect(w.t).toBe(120);
   });
 });

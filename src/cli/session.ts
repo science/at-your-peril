@@ -13,6 +13,7 @@ import { describeEvent, progressReport, shipsTime, statusLine } from "../present
 import { perceive, type CaptainView } from "../present/view.ts";
 import { RATES, advance, createClock, pause, resume, runUntil, type Clock } from "../time/controller.ts";
 import { scheduleWindChange } from "../weather/wind.ts";
+import { COMMAND_LOG_VERSION, type CommandLogHeader } from "./record.ts";
 
 const PROGRESS_EVERY = 15 * 60; // game seconds between progress reports while compressing
 
@@ -32,13 +33,19 @@ export interface Session {
   observers: ((world: World, events: GameEvent[]) => void)[];
   /** What is being played, for viewers and recordings. */
   meta: { scenario: string | null; seed: number | null };
+  /** Every command from the start of the game, with its game time (the command log). */
+  history: { t: number; line: string }[];
+  /** Auto-pause as the game began, for the command log's header. */
+  startAutoPause: boolean;
+  /** The file the command log is being written to, if any. */
+  record: string | null;
 }
 
 export function createSession(world: World, opts: { autoPause?: boolean; scenario?: string; seed?: number } = {}): Session {
   const clock = createClock(world, { rate: 1, autoPause: opts.autoPause ?? true });
   clock.paused = true; // the captain comes on deck; the game waits for the first order
   const s: Session = { clock, dev: false, quit: false, trace: null, pending: [], lastReport: null, lastReportT: 0, compressing: false, observers: [],
-    meta: { scenario: opts.scenario ?? null, seed: opts.seed ?? null } };
+    meta: { scenario: opts.scenario ?? null, seed: opts.seed ?? null }, history: [], startAutoPause: clock.autoPause, record: null };
   clock.onEvent = (e) => onEvent(s, e);
   clock.onStep = (w, events) => onStep(s, w, events);
   return s;
@@ -96,6 +103,7 @@ const HELP = `Orders:
 Time:
   pause | resume | x1 x5 x20 x100 (rate)   next [minutes]   wait <minutes>
   autopause on|off   status   help   quit
+  record <file> | record off   (the orders so far and from now on, to replay)
 Dev mode (dev on|off):
   rudder <deg>   set <sail>   furl <sail>   wind <dir> <kn> [minutes]   trace <file>|trace off`;
 
@@ -109,8 +117,16 @@ export function execute(s: Session, line: string): string[] {
 
   try {
     if (!cmd) return [];
+    if (cmd === "record") return record(s, rest[0] === "off" ? null : arg);
+    if (cmd === "quit" || cmd === "exit") {
+      s.quit = true;
+      if (s.trace) flushTrace(s.trace);
+      if (s.record) record(s, null);
+      return ["Very good, sir."];
+    }
+    s.history.push({ t: world.t, line: text });
+    if (s.record) appendFileSync(s.record, JSON.stringify({ t: world.t, line: text }) + "\n");
     if (cmd === "help" || cmd === "?") return [HELP];
-    if (cmd === "quit" || cmd === "exit") { s.quit = true; if (s.trace) flushTrace(s.trace); return ["Very good, sir."]; }
     if (cmd === "status" || cmd === "s") return status(s);
     if (cmd === "sails") return [Object.keys(world.cls.presets).join("; ")];
     if (cmd === "pause") { pause(s.clock); return ["Paused."]; }
@@ -143,6 +159,23 @@ export function execute(s: Session, line: string): string[] {
   } catch (err) {
     return [`I don't understand, sir: ${(err as Error).message}`];
   }
+}
+
+/** `record <file>`: write the command log so far and keep it up; `record off` ends it. */
+function record(s: Session, file: string | null): string[] {
+  if (!file) {
+    if (!s.record) return ["Not recording."];
+    appendFileSync(s.record, JSON.stringify({ type: "end", t: s.clock.world.t }) + "\n");
+    const was = s.record;
+    s.record = null;
+    return [`Recording to ${was} ended.`];
+  }
+  const header: CommandLogHeader = {
+    type: "commands", v: COMMAND_LOG_VERSION, scenario: s.meta.scenario ?? "demo", seed: s.meta.seed ?? 1, autoPause: s.startAutoPause,
+  };
+  writeFileSync(file, [header, ...s.history].map((r) => JSON.stringify(r)).join("\n") + "\n");
+  s.record = file;
+  return [`Recording orders to ${file} (${s.history.length} so far). Replay with npm start -- --replay ${file}`];
 }
 
 function status(s: Session): string[] {

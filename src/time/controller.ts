@@ -99,6 +99,17 @@ export function runUntil(
   return { reason: "limit", events };
 }
 
+/**
+ * Replay: step to game time `t` (never backwards), through any interrupts, calling the hooks as
+ * play would. Pausing never changes the world, so a command log replays by running to each
+ * command's time and issuing it.
+ */
+export function runTo(clock: Clock, t: number): GameEvent[] {
+  const events: GameEvent[] = [];
+  while (clock.world.t < t - 1e-9) stepAndCheck(clock, Infinity, events);
+  return events;
+}
+
 /** One step; true if an event interrupted (the clock is then paused). */
 function stepAndCheck(clock: Clock, rate: number, out: GameEvent[]): boolean {
   const events = stepWorld(clock.world);

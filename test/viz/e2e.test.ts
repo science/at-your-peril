@@ -2,7 +2,8 @@
  * Browser smoke test of the god-view page against a real game. Slow and needs Chromium and a
  * built page, so it is skipped unless VIZ_E2E=1. Run it with ./scripts/test.sh viz.
  */
-import { existsSync, mkdirSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { createRequire } from "node:module";
 import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
@@ -27,13 +28,15 @@ interface Page {
   locator(sel: string): { count(): Promise<number> };
   fill(sel: string, text: string): Promise<void>;
   press(sel: string, key: string): Promise<void>;
+  selectOption(sel: string, value: string): Promise<unknown>;
   click(sel: string): Promise<void>;
+  setInputFiles(sel: string, path: string): Promise<void>;
   screenshot(opts: { path: string }): Promise<unknown>;
 }
 interface Browser { newPage(opts: object): Promise<Page>; close(): Promise<void> }
 interface PW { chromium: { launch(opts: object): Promise<Browser> } }
 interface VizHandle {
-  store: { history: unknown[]; live: { t: number } | null; current(): { t: number } | null; seek(t: number): void; goLive(): void };
+  store: { history: unknown[]; toRecording(): string; live: { t: number } | null; current(): { t: number } | null; seek(t: number): void; goLive(): void };
   renders: number;
   connected: boolean;
   send(line: string): void;
@@ -149,6 +152,26 @@ describe.skipIf(!RUN)("the god-view page", () => {
     await viz(() => { const v = (window as unknown as { __viz: VizHandle }).__viz; for (const k of Object.keys(v.layers)) v.layers[k] = true; v.cam.scale = 7; });
     await page.waitForTimeout(500);
     await shot("all-layers");
+    expect(errors).toEqual([]);
+  });
+
+  it("saves the frames and opens them again with no game, to scrub and replay", async () => {
+    const text = await viz(() => (window as unknown as { __viz: VizHandle }).__viz.store.toRecording());
+    const file = join(mkdtempSync(join(tmpdir(), "ayp-viz-")), "frames.jsonl");
+    writeFileSync(file, text);
+    const kept = text.trim().split("\n").length - 1;
+    await page.setInputFiles("#file", file);
+    await page.waitForFunction(() => /frames\.jsonl/.test(document.querySelector("#meta")!.textContent ?? ""), undefined, { timeout: 5000 });
+    expect(await viz(() => (window as unknown as { __viz: VizHandle }).__viz.store.history.length)).toBe(kept);
+    await page.waitForTimeout(300); // panels refresh five times a second
+    expect(await page.textContent("#clock")).toMatch(/^08:00:0\d$/); // opens at the first kept frame
+    expect(await page.textContent("#conn")).toBe("recording");
+    await page.selectOption("#replay-rate", "100");
+    await page.click("#btn-play");
+    await page.waitForTimeout(1500);
+    const t = await viz(() => (window as unknown as { __viz: VizHandle }).__viz.store.current()!.t);
+    expect(t).toBeGreaterThan(60); // ×100 for 1.5 s
+    await shot("recording");
     expect(errors).toEqual([]);
   });
 });
