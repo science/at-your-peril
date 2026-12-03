@@ -1,3 +1,7 @@
 # Design Documents
 
-Design notes for At Your Peril. Each topic gets its own file as decisions firm up.
+| File | Contents |
+|---|---|
+| `decisions.md` | Decision log, newest first |
+| `game-concept.md` | Game design: scale, the captain's role, orders and accountability, stats, time, presentation |
+| `engine-plan.md` | Engine architecture (simulators + AI game master), time controller, build phases |

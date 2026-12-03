@@ -1,0 +1,34 @@
+# References
+
+Everything needed to pick this project up on a fresh machine, with no prior context.
+
+## Development methodology sources
+
+`CLAUDE.md`'s methodology was taken from two public repos in the `science` GitHub account
+(retrieved 2026-12-03):
+
+| Source | What was adopted |
+|---|---|
+| https://github.com/science/ai-translator (`CLAUDE.md`) | The full TDD red/green cycle, the "proving test" debugging loop, the example workflow style, keeping test counts current, gating live-API tests behind env vars |
+| https://github.com/science/HotTubController (`CLAUDE.md`) | The unified `./scripts/test.sh` rule, DRY guidance (check for an existing centralized service first), no deployment without an explicit request |
+
+Project-specific parts of those files (hardware safety, FTP, OpenAI model notes, cron rules)
+were deliberately left out.
+
+## Period and naval references
+
+- `naval-glossary.md`: terms and conventions the game uses. Numbers there are working figures
+  and need checking against sources before they are tuned in the simulation.
+
+Candidate sources to consult while tuning (not yet read for this project):
+
+- Brian Lavery, *Nelson's Navy: The Ships, Men and Organisation, 1793–1815*
+- N. A. M. Rodger, *The Command of the Ocean: A Naval History of Britain, 1649–1815*
+- Dean King, *A Sea of Words* (a lexicon written as a companion to O'Brian's novels)
+- *The Wooden World* (Rodger), on shipboard society
+- Darcy Lever, *The Young Sea Officer's Sheet Anchor* (1808), period seamanship
+
+## Inspiration (theme only; nothing to be copied)
+
+- Patrick O'Brian, the Aubrey–Maturin series (20 complete novels, starting with *Master and
+  Commander*, 1969).
