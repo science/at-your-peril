@@ -3,6 +3,20 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-03 (dev visualizer plan)
+
+- **A top-down dev visualizer ("god view") is planned as a long-term UAT tool** for the truth
+  behind the game: true positions, wind, yards, rudder, forces and crew intent. It will later
+  show other ships, shot and fog of war (truth against belief). Plan: `dev-visualizer.md`.
+- **The game process owns the simulation; the browser only draws.** A pure `snapshot(world)`
+  produces versioned JSON frames that are streamed over a WebSocket. The page never reads the
+  world directly.
+- **Libraries:** PixiJS for the map, uPlot for charts, lil-gui for toggles, Vite to build, ws
+  for the link. Rejected: Phaser (owns the game loop), Rerun (no JavaScript logging SDK) and
+  Foxglove/Lichtblick (robotics schemas, heavy).
+- **Recordings are command logs** (scenario, seed and timed commands), which replay exactly
+  because the simulation is deterministic, with frame files as a portable secondary format.
+
 ## 2026-12-03 (milestone 1 build)
 
 - **Ship: the Apollo class** (36-gun, 18-pounder frigate, Rule 1798, 27 built). Timings and
