@@ -1,0 +1,65 @@
+/**
+ * Angles and bearings. The single source for all angle conversions (see CLAUDE.md, DRY).
+ * Conventions: headings and bearings are degrees true, 0 = north, clockwise.
+ * Relative bearings are signed: + = starboard, - = larboard.
+ */
+
+export const POINT = 11.25; // degrees in one point of the 32-point compass
+export const DEG = Math.PI / 180;
+
+export const toRad = (deg: number): number => deg * DEG;
+export const toDeg = (rad: number): number => rad / DEG;
+
+/** Wrap to [0, 360). */
+export function norm360(deg: number): number {
+  const d = deg % 360;
+  return d < 0 ? d + 360 : d === 0 ? 0 : d; // avoid -0
+}
+
+/** Wrap to (-180, 180]. */
+export function norm180(deg: number): number {
+  const d = norm360(deg);
+  return d > 180 ? d - 360 : d;
+}
+
+/** Shortest signed turn from a to b, in (-180, 180]. */
+export const angleDiff = (a: number, b: number): number => norm180(b - a);
+
+export const degToPoints = (deg: number): number => deg / POINT;
+export const pointsToDeg = (points: number): number => points * POINT;
+
+const POINT_NAMES = [
+  "N", "N by E", "NNE", "NE by N", "NE", "NE by E", "ENE", "E by N",
+  "E", "E by S", "ESE", "SE by E", "SE", "SE by S", "SSE", "S by E",
+  "S", "S by W", "SSW", "SW by S", "SW", "SW by W", "WSW", "W by S",
+  "W", "W by N", "WNW", "NW by W", "NW", "NW by N", "NNW", "N by W",
+];
+
+/** Name of the nearest of the 32 compass points. */
+export function compassName(deg: number): string {
+  return POINT_NAMES[Math.round(norm360(deg) / POINT) % 32]!;
+}
+
+/** Bearing of `absBearing` relative to a ship heading `heading`; + = starboard. */
+export const relativeBearing = (heading: number, absBearing: number): number =>
+  norm180(absBearing - heading);
+
+const NUMBER_WORDS = ["", "a point", "two points", "three points"];
+
+/**
+ * Describe a relative bearing in sea language, to the nearest point:
+ * "right ahead", "two points on the starboard bow", "a point abaft the larboard beam", ...
+ */
+export function describeRelative(rel: number): string {
+  const pts = Math.round(Math.abs(norm180(rel)) / POINT); // 0..16
+  const side = norm180(rel) >= 0 ? "starboard" : "larboard";
+  if (pts === 0) return "right ahead";
+  if (pts === 16) return "right astern";
+  if (pts === 4) return `on the ${side} bow`;
+  if (pts === 8) return `on the ${side} beam`;
+  if (pts === 12) return `on the ${side} quarter`;
+  if (pts < 4) return `${NUMBER_WORDS[pts]} on the ${side} bow`;
+  if (pts < 8) return `${NUMBER_WORDS[8 - pts]} before the ${side} beam`;
+  if (pts < 12) return `${NUMBER_WORDS[pts - 8]} abaft the ${side} beam`;
+  return `${NUMBER_WORDS[16 - pts]} on the ${side} quarter`;
+}
