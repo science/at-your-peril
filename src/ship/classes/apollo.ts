@@ -83,6 +83,7 @@ export const APOLLO: ShipClass = {
     resistanceCoeff: 1700, // from Froude's Greyhound (88·V² lbf, V in kn), scaled; calibration
     waveCoeff: 40,
     lateralCoeff: 300_000,
+    inducedDrag: 1.0,
     crossflowCoeff: 104_000,
     clrX: 0.5,
     addedMassSurge: 0.06,

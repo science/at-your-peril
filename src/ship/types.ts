@@ -44,6 +44,8 @@ export interface HullSpec {
   waveCoeff: number;
   /** Hull side force per (m/s)² per radian of leeway. */
   lateralCoeff: number;
+  /** Induced drag: the hull's lateral force tilts back by the leeway angle (multiplier). */
+  inducedDrag: number;
   /** Cross-flow drag for pure sideways motion, N per (m/s)². */
   crossflowCoeff: number;
   /** Centre of lateral resistance, metres forward of midships. */
@@ -137,4 +139,6 @@ export interface ShipState {
   sectionsLost: Record<string, boolean>;
   /** 0 = clean copper, 1 = fully foul. */
   fouling: number;
+  /** Random yaw acceleration from the sea (rad/s²); a correlated process, kept in state for replay. */
+  seaYaw: number;
 }

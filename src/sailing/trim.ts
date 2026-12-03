@@ -1,0 +1,83 @@
+/**
+ * Sail trim. Each sail is modelled as a surface whose chord makes angle `brace` with the
+ * centreline; the wind produces a force normal to the chord, Cn(α), α = awa − brace.
+ *
+ * Square yards: brace is the yard line angle, 0..180 (90 = square; the yard can't come closer
+ * than `squareLimit` to the centreline on either side). Bracing from one tack to the other passes
+ * through square, as on a real ship.
+ * Fore-and-aft sails: brace is signed, −90..90, + = sheeted to larboard; |brace| ≥ foreAftLimit.
+ */
+import { norm180, toRad } from "../core/angles.ts";
+import type { CnTable, RigSpec, SailKind } from "../ship/types.ts";
+
+/** Normal-force coefficient for angle of attack α (deg): odd, mirrored about ±90°. */
+export function cn(table: CnTable, alpha: number): number {
+  const a = norm180(alpha);
+  let m = Math.abs(a);
+  if (m > 90) m = 180 - m;
+  let value = table[table.length - 1]![1];
+  for (let i = 1; i < table.length; i++) {
+    const [x0, y0] = table[i - 1]!;
+    const [x1, y1] = table[i]!;
+    if (m <= x1) {
+      value = y0 + ((m - x0) / (x1 - x0)) * (y1 - y0);
+      break;
+    }
+  }
+  return a < 0 ? -value : value;
+}
+
+/** Unit normal of a sail with the given brace, in body axes (x forward, y starboard). */
+export function sailNormal(brace: number): { x: number; y: number } {
+  const b = toRad(brace);
+  return { x: Math.sin(b), y: -Math.cos(b) };
+}
+
+/** Forward drive per unit (q·A) for a brace and apparent wind angle. */
+export function driveFactor(table: CnTable, brace: number, awa: number): number {
+  return cn(table, awa - brace) * sailNormal(brace).x;
+}
+
+export function braceRange(rig: RigSpec, kind: SailKind): [number, number][] {
+  return kind === "square"
+    ? [[rig.squareLimit, 180 - rig.squareLimit]]
+    : [[-90, -rig.foreAftLimit], [rig.foreAftLimit, 90]];
+}
+
+export const clampBrace = (rig: RigSpec, kind: SailKind, brace: number): number => {
+  const ranges = braceRange(rig, kind);
+  let best = brace, bestDist = Infinity;
+  for (const [lo, hi] of ranges) {
+    const c = Math.min(hi, Math.max(lo, brace));
+    if (Math.abs(c - brace) < bestDist) { best = c; bestDist = Math.abs(c - brace); }
+  }
+  return best;
+};
+
+function search(rig: RigSpec, kind: SailKind, score: (b: number) => number): number {
+  let best = 0, bestScore = -Infinity;
+  for (const [lo, hi] of braceRange(rig, kind)) {
+    for (let b = lo; b <= hi + 1e-9; b += 2) {
+      const s = score(b);
+      if (s > bestScore) { bestScore = s; best = b; }
+    }
+  }
+  const [lo, hi] = braceRange(rig, kind).find(([l, h]) => best >= l && best <= h)!;
+  for (let b = Math.max(lo, best - 2); b <= Math.min(hi, best + 2) + 1e-9; b += 0.25) {
+    const s = score(b);
+    if (s > bestScore) { bestScore = s; best = b; }
+  }
+  return best;
+}
+
+/** The brace that gives the most forward drive for an apparent wind angle. */
+export function bestBrace(rig: RigSpec, kind: SailKind, awa: number): number {
+  const table = kind === "square" ? rig.cnSquare : rig.cnForeAft;
+  return search(rig, kind, (b) => driveFactor(table, b, awa));
+}
+
+/** The brace that puts the sail most aback (most sternward force), e.g. to heave to. */
+export function abackBrace(rig: RigSpec, kind: SailKind, awa: number): number {
+  const table = kind === "square" ? rig.cnSquare : rig.cnForeAft;
+  return search(rig, kind, (b) => -driveFactor(table, b, awa));
+}

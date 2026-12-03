@@ -1,0 +1,192 @@
+/**
+ * One fixed step of the sailing model for one ship: a rigid body in the horizontal plane with
+ * three degrees of freedom (surge u, sway v, yaw r). See docs/design/milestone-1-a-ship-that-sails.md.
+ */
+import { norm360, toDeg, toRad } from "../core/angles.ts";
+import type { Rng } from "../core/rng.ts";
+import { G, RHO_AIR, toKnots } from "../core/units.ts";
+import { addedResistanceFactor, yawDisturbanceSd, type Current } from "../sea/effects.ts";
+import { effectiveSailArea } from "../ship/ship.ts";
+import type { SailKind, ShipClass, ShipState, TrimGroupId } from "../ship/types.ts";
+import { TRIM_GROUPS } from "../ship/types.ts";
+import { apparentWind, groundVelocity } from "./apparent.ts";
+import { sectionStress } from "./rig-loads.ts";
+import { abackBrace, bestBrace, clampBrace, cn, sailNormal } from "./trim.ts";
+
+export interface Env {
+  wind: { dir: number; speed: number };
+  waveHeight: number;
+  current: Current;
+  /** Multiplier on bracing/sheeting speed from crew quality (default 1). */
+  handling?: number;
+  /** Degrees added to the best-drive brace by imperfect trim (default 0). */
+  trimError?: number;
+}
+
+export interface Telemetry {
+  speedKn: number; // through the water, + ahead
+  sogKn: number;
+  cogDeg: number;
+  leewayDeg: number; // + = drifting to leeward
+  heelDeg: number;
+  awa: number;
+  aws: number;
+  twa: number;
+  tws: number;
+  yawRateDegS: number;
+  drive: number; // N
+  side: number; // N
+  sectionStress: Record<string, number>;
+}
+
+const GROUP_KIND: Record<TrimGroupId, SailKind> = {
+  fore: "square", main: "square", mizzen: "square", head: "fore-aft", stay: "fore-aft", spanker: "fore-aft",
+};
+const PARASITE_CD = 0.05;
+const FLOGGING_CD = 0.15;
+const HEEL_TAU = 4; // s
+const SEA_YAW_TAU = 6; // s
+const STERN_RESISTANCE = 1.5;
+const YAW_DAMPING_SPEED_FLOOR = 0.3; // m/s: the hull still resists turning at rest
+
+export function stepShip(ship: ShipState, cls: ShipClass, env: Env, dt: number, rng: Rng): Telemetry {
+  const { hull, rudder, rig } = cls;
+
+  // Helm: the rudder follows the order at a finite rate.
+  const cmd = Math.max(-rudder.maxAngle, Math.min(rudder.maxAngle, ship.rudderCmd));
+  const maxMove = rudder.rate * dt;
+  ship.rudder += Math.max(-maxMove, Math.min(maxMove, cmd - ship.rudder));
+
+  // Bracing and sheeting toward the trim each group's mode calls for.
+  const ref = apparentWind(ship, env.wind, env.current);
+  const handling = env.handling ?? 1;
+  for (const g of TRIM_GROUPS) {
+    const kind = GROUP_KIND[g];
+    const t = ship.trim[g];
+    let target = t.brace;
+    if (t.mode === "auto") target = bestBrace(rig, kind, ref.awa) + Math.sign(ref.awa || 1) * (env.trimError ?? 0);
+    else if (t.mode === "aback") target = abackBrace(rig, kind, ref.awa);
+    target = clampBrace(rig, kind, target);
+    const rate = (kind === "square" ? rig.braceRate : rig.sheetRate) * handling * dt;
+    t.brace += Math.max(-rate, Math.min(rate, target - t.brace));
+  }
+
+  // Sail forces.
+  const sailForce: Record<string, number> = {};
+  let X = 0, Y = 0, N = 0, heelMoment = 0;
+  const cosHeel = Math.cos(toRad(ship.heel));
+  const masts = setAreaByMast(ship, cls);
+  for (const spec of cls.sails) {
+    const area = effectiveSailArea(spec, ship.sails[spec.id]!);
+    if (area <= 0) continue;
+    const aw = apparentWind(ship, env.wind, env.current, Math.pow(Math.max(spec.ceZ, 1) / 10, 1 / 7));
+    const q = 0.5 * RHO_AIR * aw.aws * aw.aws;
+    const trim = ship.trim[spec.trim];
+    const table = spec.kind === "square" ? rig.cnSquare : rig.cnForeAft;
+    const blanket = blanketFactor(spec.mast, aw.awa, masts);
+    const flowX = aw.aws > 1e-9 ? aw.bodyX / aw.aws : 0;
+    const flowY = aw.aws > 1e-9 ? aw.bodyY / aw.aws : 0;
+    let fx: number, fy: number;
+    if (trim.mode === "luff") {
+      const d = q * area * FLOGGING_CD;
+      fx = d * flowX;
+      fy = d * flowY;
+    } else {
+      const n = sailNormal(trim.brace);
+      const fn = q * area * cn(table, aw.awa - trim.brace) * rig.efficiency * blanket * cosHeel;
+      const d = q * area * PARASITE_CD;
+      fx = fn * n.x + d * flowX;
+      fy = fn * n.y + d * flowY;
+    }
+    X += fx;
+    Y += fy;
+    N += spec.ceX * fy;
+    heelMoment += fy * (spec.ceZ + hull.draught / 2);
+    sailForce[spec.id] = Math.hypot(fx, fy);
+  }
+  const drive = X, side = Y;
+
+  // Hull resistance (surge), lateral resistance (sway) and the moments they make.
+  const u = ship.u, v = ship.v;
+  const fn = Math.abs(u) / Math.sqrt(G * hull.lwl);
+  const headSea = 0.3 + 0.7 * Math.max(0, Math.cos(toRad(ref.twa)));
+  const heelRad = toRad(ship.heel);
+  const resistance =
+    hull.resistanceCoeff * u * u *
+    (1 + hull.waveCoeff * Math.max(0, fn - 0.25) ** 2) *
+    (1 + (hull.foulFactor - 1) * ship.fouling) *
+    addedResistanceFactor(env.waveHeight, hull.lwl, headSea) *
+    (1 + 1.5 * Math.sin(heelRad) ** 2) *
+    (u < 0 ? STERN_RESISTANCE : 1);
+  X -= Math.sign(u) * resistance;
+  const yHull = -hull.lateralCoeff * Math.abs(u) * v - hull.crossflowCoeff * v * Math.abs(v);
+  Y += yHull;
+  N += hull.clrX * yHull;
+  // The hull's lateral lift acts square to the flow, which meets it at the leeway angle: induced drag.
+  const leewayAngle = Math.atan2(Math.abs(v), Math.abs(u) + 1e-6);
+  X -= Math.sign(u) * hull.inducedDrag * Math.abs(yHull) * Math.sin(leewayAngle);
+
+  // Rudder, yaw damping, sea disturbance.
+  const m = hull.displacement;
+  const iz = m * hull.yawGyration ** 2;
+  N += rudder.coeff * u * Math.abs(u) * toRad(ship.rudder);
+  N -= rudder.yawDamping * (Math.abs(u) + YAW_DAMPING_SPEED_FLOOR) * ship.r + rudder.yawDampingQuad * ship.r * Math.abs(ship.r);
+  const a = Math.exp(-dt / SEA_YAW_TAU);
+  ship.seaYaw = ship.seaYaw * a + yawDisturbanceSd(env.waveHeight) * Math.sqrt(1 - a * a) * rng.normal();
+  N += ship.seaYaw * iz;
+
+  // Integrate (semi-implicit Euler).
+  const mx = m * (1 + hull.addedMassSurge);
+  const my = m * (1 + hull.addedMassSway);
+  const du = (X + my * v * ship.r) / mx;
+  const dv = (Y - mx * u * ship.r) / my;
+  const dr = N / iz;
+  ship.u += du * dt;
+  ship.v += dv * dt;
+  ship.r += dr * dt;
+  ship.heading = norm360(ship.heading + toDeg(ship.r) * dt);
+  const gv = groundVelocity(ship, env.current);
+  ship.x += gv.east * dt;
+  ship.y += gv.north * dt;
+
+  // Heel: static balance of heeling and righting moments, with a short lag.
+  const ratio = heelMoment / (m * G * hull.gm);
+  const heelTarget = toDeg(Math.asin(Math.max(-1, Math.min(1, ratio))));
+  ship.heel += (heelTarget - ship.heel) * (1 - Math.exp(-dt / HEEL_TAU));
+
+  const leeSign = ref.twa >= 0 ? -1 : 1; // wind from starboard: leeward is larboard (−y)
+  return {
+    speedKn: toKnots(ship.u),
+    sogKn: toKnots(Math.hypot(gv.east, gv.north)),
+    cogDeg: norm360(toDeg(Math.atan2(gv.east, gv.north))),
+    leewayDeg: toDeg(Math.atan2(leeSign * ship.v, Math.max(Math.abs(ship.u), 0.05))),
+    heelDeg: ship.heel,
+    awa: ref.awa,
+    aws: ref.aws,
+    twa: ref.twa,
+    tws: ref.tws,
+    yawRateDegS: toDeg(ship.r),
+    drive,
+    side,
+    sectionStress: sectionStress(cls, sailForce, ship.sectionsLost),
+  };
+}
+
+const MAST_ORDER = ["bowsprit", "fore", "main", "mizzen"] as const;
+
+function setAreaByMast(ship: ShipState, cls: ShipClass): Record<string, number> {
+  const out: Record<string, number> = { bowsprit: 0, fore: 0, main: 0, mizzen: 0 };
+  for (const spec of cls.sails) out[spec.mast]! += effectiveSailArea(spec, ship.sails[spec.id]!);
+  return out;
+}
+
+/** Running before the wind, sails on the after masts take the wind from those forward of them. */
+function blanketFactor(mast: (typeof MAST_ORDER)[number], awa: number, areaByMast: Record<string, number>): number {
+  const w = Math.max(0, Math.min(1, (Math.abs(awa) - 140) / 30));
+  if (w === 0) return 1;
+  const idx = MAST_ORDER.indexOf(mast);
+  const aft = MAST_ORDER.slice(idx + 1).reduce((s, m2) => s + areaByMast[m2]!, 0);
+  const own = areaByMast[mast]!;
+  if (aft + own <= 0) return 1;
+  return 1 - 0.6 * w * (aft / (aft + own));
+}
