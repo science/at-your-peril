@@ -55,6 +55,27 @@ describe("orders", () => {
     expect(Object.values(w.ship.trim).every((g) => g.mode === "auto")).toBe(true);
   });
 
+  it("a new helm order after heaving to fills the backed topsail again", () => {
+    for (const spec of [{ kind: "steer", heading: 270 }, { kind: "full-and-by" }, { kind: "beat-to", bearing: 0, distanceNm: 3 }] as const) {
+      const w = frigateAtSea({ heading: 360 - 61.875, speedKn: 6 });
+      issueOrder(w, { kind: "heave-to" });
+      sail(w, 600, (t) => t.includes("OrderCompleted"));
+      expect(w.ship.trim.main.mode).toBe("aback");
+      issueOrder(w, spec);
+      expect(w.crew.manoeuvre).toBeNull();
+      expect(Object.values(w.ship.trim).every((g) => g.mode === "auto")).toBe(true);
+    }
+  });
+
+  it("bracing the yards round after heaving to is not reported as being taken aback", () => {
+    const w = frigateAtSea({ heading: 360 - 61.875, speedKn: 6, windKn: 13 });
+    issueOrder(w, { kind: "heave-to" });
+    sail(w, 600, (t) => t.includes("OrderCompleted"));
+    issueOrder(w, { kind: "steer", heading: 270 });
+    const events = sail(w, 300);
+    expect(events.filter((e) => e.type === "TakenAback")).toEqual([]);
+  });
+
   it("beat to: works up to windward and reports the mark reached", () => {
     const w = frigateAtSea({ heading: 360 - 61.875, speedKn: 6 });
     issueOrder(w, { kind: "beat-to", bearing: 0, distanceNm: 3 });
@@ -87,6 +108,36 @@ describe("events", () => {
     scheduleWindChange(w.wind, { at: 60, over: 60, toDir: 20 });
     const events = sail(w, 300);
     expect(events.some((e) => e.type === "WindShift")).toBe(true);
+  });
+
+  it("a sudden shift that heads her when steering a course takes her aback, and is reported at once", () => {
+    const w = frigateAtSea({ heading: 360 - 61.875, speedKn: 6, windKn: 13 });
+    issueOrder(w, { kind: "steer", heading: 360 - 61.875 });
+    sail(w, 300);
+    scheduleWindChange(w.wind, { at: w.t, over: 20, toDir: 360 - 75 });
+    const events = sail(w, 120);
+    const aback = events.find((e) => e.type === "TakenAback");
+    expect(aback?.significance).toBe(3);
+  });
+
+  it("reports a spar complaining once, not with every gust, and spars that complain together in one report", () => {
+    const w = frigateAtSea({ preset: "plain sail", windKn: 24, heading: 61.875, windFrom: 0, seed: 3 });
+    issueOrder(w, { kind: "full-and-by" });
+    const reports = sail(w, 900).filter((e) => e.type === "Overpressed");
+    const times = reports.map((e) => e.t);
+    expect(new Set(times).size).toBe(times.length);
+    const count: Record<string, number> = {};
+    for (const e of reports) for (const id of e.data!.sections as string[]) count[id] = (count[id] ?? 0) + 1;
+    expect(Object.keys(count).length).toBeGreaterThan(0);
+    expect(Math.max(...Object.values(count))).toBeLessThanOrEqual(2);
+  });
+
+  it("does not report the momentary strain of a tack in a fresh breeze as complaining", () => {
+    const w = frigateAtSea({ heading: 90, speedKn: 6 });
+    issueOrder(w, { kind: "beat-to", bearing: 0, distanceNm: 2 });
+    const events = sail(w, 3 * 3600, (t) => t.includes("OrderCompleted"));
+    expect(events.some((e) => e.type === "ManoeuvreCompleted")).toBe(true);
+    expect(events.filter((e) => e.type === "Overpressed")).toEqual([]);
   });
 
   it("an overpressed ship carries away a spar, sooner or later, and says so", () => {

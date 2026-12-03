@@ -69,6 +69,8 @@ export function stepShip(ship: ShipState, cls: ShipClass, env: Env, dt: number, 
     target = clampBrace(rig, kind, target);
     const rate = (kind === "square" ? rig.braceRate : rig.sheetRate) * handling * dt;
     t.brace += Math.max(-rate, Math.min(rate, target - t.brace));
+    // Square yards cannot pass their stops (fore-and-aft sheets cross the gap between tacks).
+    if (kind === "square") t.brace = clampBrace(rig, kind, t.brace);
   }
 
   // Sail forces.

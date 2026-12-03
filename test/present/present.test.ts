@@ -1,0 +1,69 @@
+import { describe, expect, it } from "vitest";
+import { issueOrder } from "../../src/orders/orders.ts";
+import { perceive } from "../../src/present/view.ts";
+import { describeEvent, progressReport, shipsTime, statusLine } from "../../src/present/text.ts";
+import { frigateAtSea, sail } from "../orders/support.ts";
+
+describe("the captain's view", () => {
+  it("is what the officers can tell him, in their terms", () => {
+    const w = frigateAtSea({ heading: 292.5, windFrom: 0, speedKn: 6 });
+    issueOrder(w, { kind: "steer", heading: 292.5 });
+    expect(perceive(w).order).toBe("steer WNW");
+    sail(w, 120);
+    const v = perceive(w);
+    expect(v.headingName).toBe("WNW");
+    expect(v.pointOfSail).toMatch(/on the starboard tack/);
+    expect(v.wind.force).toBe(5);
+    expect(v.wind.relative).toMatch(/starboard/);
+    expect(v.speedKn * 2).toBe(Math.round(v.speedKn * 2)); // the log reads to half a knot
+    expect(v.sails).toBe("plain sail");
+    expect(v.order).toBeNull(); // done: she is steady on her course
+  });
+
+  it("has no knowledge of the ship's true position (no fixes at sea without sights)", () => {
+    const v = perceive(frigateAtSea());
+    expect(v).not.toHaveProperty("x");
+    expect(v).not.toHaveProperty("y");
+  });
+});
+
+describe("text", () => {
+  it("prints a one-line status", () => {
+    const w = frigateAtSea({ heading: 90 });
+    sail(w, 10);
+    const line = statusLine(perceive(w));
+    expect(line).toMatch(/E( by [NS])? \(0[89]\d°\)/);
+    expect(line).toMatch(/kn/);
+    expect(line).toMatch(/force 5/);
+    expect(line).toMatch(/plain sail/);
+  });
+
+  it("gives the period calls and officers' reports for events", () => {
+    const w = frigateAtSea();
+    expect(describeEvent({ t: 0, type: "ManoeuvrePhase", significance: 0, data: { kind: "tack", phase: "helm's a-lee" } }, w)).toBe("“Helm's a-lee!”");
+    expect(describeEvent({ t: 0, type: "SparCarriedAway", significance: 3, data: { section: "fore-topgallant" } }, w))
+      .toMatch(/fore topgallant mast has carried away/i);
+    expect(describeEvent({ t: 0, type: "SailHandled", significance: 0, data: {} }, w)).toBeNull();
+  });
+
+  it("reports spars complaining together in one breath", () => {
+    const w = frigateAtSea();
+    const say = (sections: string[]) => describeEvent({ t: 0, type: "Overpressed", significance: 2, data: { sections } }, w);
+    expect(say(["main-topgallant"])).toMatch(/^The main topgallant mast is complaining/);
+    expect(say(["fore-topgallant", "main-topgallant", "mizzen-topgallant"])).toMatch(/^The fore, main and mizzen topgallant masts are complaining/);
+    expect(say(["jibboom", "main-top"])).toMatch(/^The jib-boom and main topmast are complaining/);
+  });
+
+  it("speaks of knots and sternway as a seaman would", () => {
+    const v = perceive(frigateAtSea());
+    expect(progressReport({ ...v, speedKn: 1 }, null)).toMatch(/: 1 knot,/);
+    expect(progressReport({ ...v, speedKn: -1.5 }, null)).toMatch(/: making sternway, 1.5 knots,/);
+    expect(progressReport({ ...v, speedKn: 0 }, null)).toMatch(/: no way on her,/);
+  });
+
+  it("keeps ship's time by the bells", () => {
+    expect(shipsTime(0)).toBe("08:00, eight bells in the morning watch");
+    expect(shipsTime(90 * 60)).toBe("09:30, three bells in the forenoon watch");
+    expect(shipsTime(9 * 3600 + 15 * 60)).toBe("17:15, two bells in the first dog watch");
+  });
+});

@@ -51,3 +51,14 @@ describe("relative bearings", () => {
     expect(describeRelative(180)).toBe("right astern");
   });
 });
+
+describe("parsing compass points", () => {
+  it("reads point names back to degrees, ignoring case", async () => {
+    const { parseCompass } = await import("../../src/core/angles.ts");
+    expect(parseCompass("N")).toBe(0);
+    expect(parseCompass("se by e")).toBe(123.75);
+    expect(parseCompass("NNE")).toBe(22.5);
+    expect(parseCompass("135")).toBe(135);
+    expect(parseCompass("nonsense")).toBeNull();
+  });
+});

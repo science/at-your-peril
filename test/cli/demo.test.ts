@@ -1,0 +1,107 @@
+/**
+ * The milestone 1 demo script, played through the REPL as a player would type it
+ * (docs/design/milestone-1-a-ship-that-sails.md, "Demo script").
+ */
+import { describe, expect, it } from "vitest";
+import { demo } from "../../src/cli/scenarios.ts";
+import { createSession, execute, type Session } from "../../src/cli/session.ts";
+import { estimateWeatherliness } from "../../src/orders/orders.ts";
+import { perceive } from "../../src/present/view.ts";
+import { APOLLO } from "../../src/ship/classes/apollo.ts";
+
+const SEED = 1;
+
+/** Type a command; returns what was printed. */
+const say = (s: Session, line: string, log: string[]) => {
+  const out = execute(s, line);
+  log.push(`> ${line}`, ...out);
+  return out;
+};
+
+/** Keep typing `cmd` until `done` or `limit` tries. */
+const until = (s: Session, cmd: string, done: () => boolean, log: string[], limit = 12) => {
+  for (let i = 0; i < limit && !done(); i++) say(s, cmd, log);
+};
+
+const indexOf = (log: string[], re: RegExp, from = 0) => log.findIndex((l, i) => i >= from && re.test(l));
+
+describe("the milestone 1 demo, played through the REPL", () => {
+  it("plays through end to end", () => {
+    const s = createSession(demo(SEED));
+    const world = s.clock.world;
+    const log: string[] = [];
+    const lost = () => Object.values(world.ship.sectionsLost).some(Boolean);
+
+    // 1. Hove to under topsails in force 4 from the north-east.
+    const start = perceive(world);
+    expect(start.sails).toBe("topsails");
+    expect(start.activity).toBe("hove to");
+    expect(start.wind).toMatchObject({ dirName: "NE", force: 4 });
+    expect(start.speedKn).toBeLessThanOrEqual(2);
+
+    // 2. Make plain sail and bear away onto a broad reach: speed builds over minutes.
+    say(s, "make sail plain sail", log);
+    say(s, "steer W", log);
+    say(s, "wait 1", log);
+    const afterAMinute = perceive(world).speedKn;
+    until(s, "next", () => !world.order && !world.sailOrder, log);
+    say(s, "wait 5", log);
+    const reaching = perceive(world);
+    expect(reaching.pointOfSail).toMatch(/sailing large/);
+    expect(reaching.sails).toBe("plain sail");
+    expect(reaching.speedKn).toBeGreaterThan(afterAMinute + 2);
+
+    // 3. Beat up to a mark five miles to windward: the master tacks, by the ship's polar.
+    say(s, "beat to NE 5", log);
+    expect(world.crew.weatherliness).toEqual(estimateWeatherliness(APOLLO, "plain sail", 13));
+    const beatFrom = log.length;
+    until(s, "next", () => !world.order, log);
+    const beat = log.slice(beatFrom);
+    expect(beat.some((l) => /fetched the mark/.test(l))).toBe(true);
+    expect(beat.filter((l) => /Let go and haul/.test(l)).length).toBeGreaterThanOrEqual(2);
+
+    // 4. The wind rises to force 7 and sail is not shortened: the officer warns, then a
+    //    topgallant mast carries away.
+    say(s, "dev on", log);
+    say(s, "full and by", log);
+    say(s, "next 5", log);
+    say(s, "wind NE 30 10", log);
+    say(s, "autopause off", log);
+    const galeFrom = log.length;
+    until(s, "wait 10", lost, log);
+    const warned = indexOf(log, /complaining/, galeFrom);
+    const carried = indexOf(log, /topgallant mast has carried away/, galeFrom);
+    expect(warned).toBeGreaterThan(-1);
+    expect(carried).toBeGreaterThan(warned);
+
+    // 5. Shorten sail and ride it out while the sea gets up; then the wind falls light, the
+    //    sea stays lumpy, and a tack misses stays: the master recovers by wearing.
+    say(s, "make sail double-reefed topsails", log);
+    say(s, "wait 180", log);
+    say(s, "wind NE 7 20", log);
+    say(s, "wait 30", log);
+    expect(world.sea.waveHeight).toBeGreaterThan(2);
+    say(s, "autopause on", log);
+    say(s, "make sail topsails", log);
+    say(s, "next 30", log);
+    say(s, "come about", log);
+    const tackFrom = log.length;
+    until(s, "next 30", () => !world.order, log);
+    const missed = indexOf(log, /missed stays|won't come round/, tackFrom);
+    const wore = indexOf(log, /Up helm/, missed);
+    const round = indexOf(log, /She's round, sir/, wore);
+    expect(missed, log.slice(tackFrom).join("\n")).toBeGreaterThan(-1);
+    expect(wore).toBeGreaterThan(missed);
+    expect(round).toBeGreaterThan(wore);
+  });
+
+  it("is the same every time for a seed", () => {
+    const play = () => {
+      const s = createSession(demo(SEED));
+      const log: string[] = [];
+      for (const l of ["make sail plain sail", "steer W", "next", "beat to NE 5", "next", "next"]) say(s, l, log);
+      return log;
+    };
+    expect(play()).toEqual(play());
+  });
+});

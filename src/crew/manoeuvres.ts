@@ -36,6 +36,12 @@ export interface ManoeuvreState {
   stalledFor: number;
   /** Her speed through the water when the manoeuvre began (m/s). */
   startSpeed: number;
+  /** Seconds she has lain steady on her new course without gathering more way. */
+  settledFor: number;
+  /** Her speed when that began (m/s). */
+  plateauU: number;
+  /** The opening call has been made. */
+  opened: boolean;
   done: boolean;
 }
 
@@ -51,6 +57,8 @@ const IN_IRONS_AWA = 5; // degrees: still this far short of the wind when her wa
 const WEAR_RATE = 2; // deg/s turn while wearing
 const SETTLED_TWA = 10; // degrees from the target
 const SETTLED_RATE = 0.5; // deg/s
+const SETTLED_HOLD = 60; // s steady on the new course and no longer gathering way: round
+const PLATEAU_GAIN = 0.05; // m/s: more than this and she is still gathering way
 const SETTLED_SPEED_FRACTION = 0.4; // she has gathered way again: this fraction of her speed before
 const HEAVE_TO_HELM = 10; // degrees of rudder a-lee when hove to
 const HOVE_TO_SPEED = 1; // m/s
@@ -72,7 +80,7 @@ function sideOf(ship: ShipState, env: Env): 1 | -1 {
 function begin(kind: ManoeuvreKind, phase: string, ship: ShipState, env: Env, targetAbs: number): ManoeuvreState {
   const side = sideOf(ship, env);
   const targetTwa = kind === "heave-to" ? side * targetAbs : -side * targetAbs;
-  return { kind, phase, side, targetTwa, phaseT: 0, stalledFor: 0, startSpeed: Math.max(0, ship.u), done: false };
+  return { kind, phase, side, targetTwa, phaseT: 0, stalledFor: 0, startSpeed: Math.max(0, ship.u), settledFor: 0, plateauU: 0, opened: false, done: false };
 }
 
 export function startTack(ship: ShipState, env: Env, closeHauledTwa: number): ManoeuvreState {
@@ -87,9 +95,6 @@ export function startHeaveTo(ship: ShipState, env: Env, closeHauledTwa: number):
   return begin("heave-to", "haul up the courses", ship, env, closeHauledTwa);
 }
 
-/** The opening phase is announced on the first step. */
-const OPENING: Record<ManoeuvreKind, string> = { tack: "ready about", wear: "up helm", "heave-to": "haul up the courses" };
-
 export function stepManoeuvre(m: ManoeuvreState, ship: ShipState, helm: HelmState, env: Env, dt: number): CrewEvent[] {
   const events: CrewEvent[] = [];
   if (m.done) return events;
@@ -99,7 +104,8 @@ export function stepManoeuvre(m: ManoeuvreState, ship: ShipState, helm: HelmStat
     events.push({ type: "ManoeuvrePhase", kind: m.kind, phase });
     enter(m, ship, helm);
   };
-  if (m.phaseT === 0 && m.phase === OPENING[m.kind]) {
+  if (!m.opened) {
+    m.opened = true;
     events.push({ type: "ManoeuvrePhase", kind: m.kind, phase: m.phase });
     enter(m, ship, helm);
   }
@@ -110,6 +116,12 @@ export function stepManoeuvre(m: ManoeuvreState, ship: ShipState, helm: HelmStat
   const s = m.side;
   const towardWind = toDeg(ship.r) * s; // + when turning into the wind
   const settled = Math.abs(norm180(twa - m.targetTwa)) < SETTLED_TWA && Math.abs(toDeg(ship.r)) < SETTLED_RATE;
+  // Light airs and a swell: she may never regain the way she had. Steady on her course and no
+  // longer gathering way, she is as round as she will be.
+  if (!settled || ship.u > m.plateauU + PLATEAU_GAIN) {
+    m.settledFor = 0;
+    m.plateauU = ship.u;
+  } else m.settledFor += dt;
 
   switch (m.phase) {
     case "ready about":
@@ -131,11 +143,13 @@ export function stepManoeuvre(m: ManoeuvreState, ship: ShipState, helm: HelmStat
       break;
     }
     case "let go and haul":
-      if (settled && ship.u > Math.min(1, SETTLED_SPEED_FRACTION * m.startSpeed)) finish(m, events);
+      if (settled && (ship.u > Math.min(1, SETTLED_SPEED_FRACTION * m.startSpeed) || m.settledFor >= SETTLED_HOLD)) finish(m, events);
       break;
     case "pay off":
+      // She has fallen round onto the new tack after all: trim for it as in a tack.
+      if (twa * s < -LET_GO_AT) to("let go and haul");
       // Fallen off far enough on the old tack: wear round instead.
-      if (twa * s > Math.abs(m.targetTwa) + 10) {
+      else if (twa * s > Math.abs(m.targetTwa) + 10) {
         m.kind = "wear";
         to("up helm");
       }
@@ -204,7 +218,8 @@ function enter(m: ManoeuvreState, ship: ShipState, helm: HelmState): void {
       break;
     case "pay off":
       trim(ship, ["fore", "head"], "aback");
-      trim(ship, ["main", "mizzen", "stay", "spanker"], "auto");
+      trim(ship, ["main", "stay"], "auto");
+      trim(ship, ["spanker", "mizzen"], "luff"); // spill the after sails so her head pays off
       // Steer to put the wind well on the old side again (the helmsman shifts the helm if she
       // goes astern).
       setHelmOrder(helm, { kind: "wind", twa: s * (Math.abs(m.targetTwa) + 25) });

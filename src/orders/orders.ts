@@ -27,6 +27,10 @@ export function issueOrder(world: World, spec: OrderSpec): Order {
   world.watch.steadyFor = 0;
   const close = crew.weatherliness.closeHauledTwa;
   const side = norm180(env.wind.dir - ship.heading) >= 0 ? 1 : -1;
+  // A helm order ends any manoeuvre (hove to included): the yards go back to normal trimming.
+  if (crew.manoeuvre && spec.kind !== "tack" && spec.kind !== "wear" && spec.kind !== "heave-to") {
+    for (const g of TRIM_GROUPS) ship.trim[g].mode = "auto";
+  }
   switch (spec.kind) {
     case "steer":
       orderHelm(crew, { kind: "course", heading: spec.heading });

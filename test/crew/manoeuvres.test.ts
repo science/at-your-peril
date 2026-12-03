@@ -32,13 +32,13 @@ describe("tacking", () => {
     expect(twaOf(s)).toBeGreaterThan(-CLOSE_HAULED - 12);
   });
 
-  it("takes longer in a near gale (about three minutes)", () => {
-    const f5 = tack(closeHauled({ preset: "plain sail", windKn: 19 })).elapsed;
+  it("comes round in a near gale within about five minutes, though she may hang in stays", () => {
     const s = closeHauled({ preset: "double-reefed topsails and topgallants", windKn: 30 });
     const { events, elapsed } = tack(s);
     expect(completed(events)).toBe(true);
-    expect(elapsed).toBeGreaterThan(f5);
+    expect(elapsed).toBeGreaterThan(90);
     expect(elapsed).toBeLessThan(330);
+    expect(twaOf(s)).toBeLessThan(0);
   });
 
   it("never misses stays in a fresh breeze and a moderate sea", () => {
@@ -48,19 +48,33 @@ describe("tacking", () => {
     }
   });
 
-  it("misses stays now and then in light air and a lumpy sea, and recovers by wearing", () => {
+  it("misses stays now and then in light air and a lumpy sea, and recovers by wearing or falling round", () => {
     let missed = 0;
     for (let seed = 1; seed <= 8; seed++) {
       const s = closeHauled({ preset: "all plain sail", windKn: 5, waveHeight: 3, seed });
       const { events } = tack(s, 1500);
       if (events.some((e) => e.type === "MissedStays")) {
         missed++;
-        expect(events.at(-1), `seed ${seed}`).toEqual({ type: "ManoeuvreCompleted", kind: "wear" });
+        const after = phases(events).slice(phases(events).indexOf("pay off"));
+        const wore = ["pay off", "up helm", "gybe", "come to"], fellRound = ["pay off", "let go and haul"];
+        expect([wore, fellRound], `seed ${seed}`).toContainEqual(after);
+        expect(events.at(-1), `seed ${seed}`).toEqual({ type: "ManoeuvreCompleted", kind: after.length === 4 ? "wear" : "tack" });
       }
       expect(completed(events), `seed ${seed}`).toBe(true);
       expect(twaOf(s), `seed ${seed}`).toBeLessThan(0); // on the new tack either way
     }
     expect(missed).toBeGreaterThanOrEqual(2);
+  });
+});
+
+describe("light airs and a heavy swell under small sail", () => {
+  it("always finishes the manoeuvre, tacking or wearing, though slowly", () => {
+    for (let seed = 1; seed <= 10; seed++) {
+      const s = closeHauled({ preset: "topsails", windKn: 5, waveHeight: 2.5, seed });
+      const { events } = tack(s, 2100); // 35 minutes
+      expect(completed(events), `seed ${seed}`).toBe(true);
+      expect(twaOf(s), `seed ${seed}`).toBeLessThan(0);
+    }
   });
 });
 

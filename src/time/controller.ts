@@ -23,6 +23,8 @@ export interface Clock {
   carry: number;
   /** Called with every event as it happens (for presentation and logs). */
   onEvent?: (e: GameEvent) => void;
+  /** Called after every step (for traces and progress reports). */
+  onStep?: (world: World) => void;
 }
 
 export function createClock(world: World, opts: { rate?: number; autoPause?: boolean } = {}): Clock {
@@ -100,6 +102,7 @@ export function runUntil(
 /** One step; true if an event interrupted (the clock is then paused). */
 function stepAndCheck(clock: Clock, rate: number, out: GameEvent[]): boolean {
   const events = stepWorld(clock.world);
+  clock.onStep?.(clock.world);
   let stop = false;
   for (const e of events) {
     out.push(e);

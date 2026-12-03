@@ -79,3 +79,13 @@ describe("time controller", () => {
     expect(next).toBe(realTime);
   });
 });
+
+describe("hooks", () => {
+  it("calls onStep after every step", () => {
+    const clock = createClock(frigateAtSea(), { rate: 1, autoPause: false });
+    let n = 0;
+    clock.onStep = () => n++;
+    advance(clock, 5);
+    expect(n).toBe(10);
+  });
+});

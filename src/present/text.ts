@@ -1,0 +1,136 @@
+/**
+ * Text presentation: the status line, ship's time by the bells, the period calls and the
+ * officers' reports for events, and progress reports while time is compressed.
+ * Template variants are chosen from the game time, never from the simulation's RNG, so the
+ * presentation cannot change what happens.
+ */
+import { compassName } from "../core/angles.ts";
+import { beaufortName } from "../weather/beaufort.ts";
+import type { GameEvent, World } from "../orders/world.ts";
+import { sectionName, type CaptainView } from "./view.ts";
+
+const START_HOUR = 8; // the game opens at eight bells in the morning watch
+const WATCHES: [number, number, string][] = [
+  [0, 4, "middle watch"], [4, 8, "morning watch"], [8, 12, "forenoon watch"], [12, 16, "afternoon watch"],
+  [16, 18, "first dog watch"], [18, 20, "last dog watch"], [20, 24, "first watch"],
+];
+const BELL_WORDS = ["", "one bell", "two bells", "three bells", "four bells", "five bells", "six bells", "seven bells", "eight bells"];
+
+/** "09:30, three bells in the forenoon watch". */
+export function shipsTime(t: number): string {
+  const minutes = Math.floor(t / 60) + START_HOUR * 60;
+  const h = Math.floor(minutes / 60) % 24, min = minutes % 60;
+  const clock = `${String(h).padStart(2, "0")}:${String(min).padStart(2, "0")}`;
+  const dayMin = h * 60 + min;
+  let i = WATCHES.findIndex(([a, b]) => dayMin >= a * 60 && dayMin < b * 60);
+  let bells = Math.floor((dayMin - WATCHES[i]![0] * 60) / 30);
+  if (bells === 0) {
+    i = (i + WATCHES.length - 1) % WATCHES.length; // the bell that ends the previous watch
+    const [a, b] = WATCHES[i]!;
+    bells = (b - a) * 2;
+  }
+  // The last dog watch strikes one, two, three, then eight.
+  if (WATCHES[i]![2] === "last dog watch" && bells === 4) bells = 8;
+  return `${clock}, ${BELL_WORDS[bells]} in the ${WATCHES[i]![2]}`;
+}
+
+export function statusLine(v: CaptainView): string {
+  const parts = [
+    shipsTime(v.t).split(",")[0]!,
+    `${v.headingName} (${String(v.heading).padStart(3, "0")}°)`,
+    `${v.speedKn.toFixed(1)} kn`,
+    `leeway ${v.leewayDeg}°`,
+    `wind ${v.wind.dirName} force ${v.wind.force}, ${v.wind.relative}`,
+    v.pointOfSail,
+    v.sails,
+    `heel ${v.heelDeg}°`,
+    `sea ${v.sea}`,
+  ];
+  if (v.damage.length) parts.push(`lost: ${v.damage.join(", ")}`);
+  return parts.join(" | ");
+}
+
+const CALLS: Record<string, string> = {
+  "ready about": "Ready about! Stations for stays!",
+  "helm's a-lee": "Helm's a-lee!",
+  "mainsail haul": "Mainsail haul!",
+  "let go and haul": "Let go and haul!",
+  "pay off": "Back the head yards! Let her pay off!",
+  "up helm": "Up helm! Brail up the spanker!",
+  "gybe": "Haul round the yards! Gybe the spanker!",
+  "come to": "Bring her to!",
+  "haul up the courses": "Clew up the courses!",
+  "back the main topsail": "Main topsail to the mast!",
+};
+
+const pick = (t: number, variants: string[]) => variants[Math.floor(t / 0.5) % variants.length]!;
+
+/** The call or report for an event, or null for events that go unremarked. */
+export function describeEvent(e: GameEvent, world: World): string | null {
+  const d = e.data ?? {};
+  switch (e.type) {
+    case "ManoeuvrePhase": {
+      const call = CALLS[String(d.phase)];
+      return call ? `“${call}”` : null;
+    }
+    case "MissedStays": return pick(e.t, ["She's missed stays, sir! Falling off on the old tack.", "She won't come round, sir. In irons!"]);
+    case "ManoeuvreCompleted":
+      return d.kind === "heave-to" ? "Hove to, sir." : null;
+    case "OrderCompleted": {
+      const kind = d.kind;
+      const v = world.ship;
+      if (kind === "steer") return `Steady as she goes, sir: ${compassName(v.heading)}.`;
+      if (kind === "tack" || kind === "wear") return `She's round, sir, on the ${tackOf(world)} tack.`;
+      if (kind === "full-and-by") return `Full and by, sir: ${compassName(v.heading)}.`;
+      if (kind === "beat-to") return "We've fetched the mark, sir.";
+      if (kind === "make-sail") return "Sail set as ordered, sir.";
+      return null;
+    }
+    case "SailPlanSet": return null; // reported through the order
+    case "WindShift": return `The wind's ${d.veered ? "veering" : "backing"}, sir: ${compassName(Number(d.to))} now.`;
+    case "WindRising": return pick(e.t, [
+      `Wind's freshening, sir: force ${d.force}, ${beaufortName(Number(d.force)).toLowerCase()}.`,
+      `It's coming on to blow, sir: force ${d.force}.`,
+    ]);
+    case "WindFalling": return `Wind's easing, sir: force ${d.force}, ${beaufortName(Number(d.force)).toLowerCase()}.`;
+    case "Overpressed": {
+      const ids = (d.sections as string[] | undefined) ?? [String(d.section)];
+      return `The ${listSections(ids)} ${ids.length > 1 ? "are" : "is"} complaining, sir. She's carrying a press of sail.`;
+    }
+    case "SparCarriedAway": return `The ${sectionName(String(d.section))} has carried away, sir!`;
+    case "TakenAback": return "She's taken aback, sir!";
+    case "MarkReached": return null; // reported through the order
+    default: return null;
+  }
+}
+
+/** "fore, main and mizzen topgallant masts"; "jib-boom and main topmast". */
+function listSections(ids: string[]): string {
+  const names = ids.map(sectionName);
+  for (const suffix of [" topgallant mast", " topmast"]) {
+    if (names.length > 1 && names.every((n) => n.endsWith(suffix))) {
+      return `${andList(names.map((n) => n.slice(0, -suffix.length)))}${suffix}s`;
+    }
+  }
+  return andList(names);
+}
+
+const andList = (xs: string[]) => xs.length <= 1 ? xs.join("") : `${xs.slice(0, -1).join(", ")} and ${xs.at(-1)}`;
+
+function tackOf(world: World): string {
+  const w = world.wind.meanDir + world.wind.veer;
+  const twa = ((w - world.ship.heading + 540) % 360) - 180;
+  return twa >= 0 ? "starboard" : "larboard";
+}
+
+/** A short report while time is compressed, comparing with the last report. */
+export function progressReport(v: CaptainView, prev: CaptainView | null): string {
+  const trend = !prev ? "" : v.speedKn > prev.speedKn + 0.5 ? ", gathering way" : v.speedKn < prev.speedKn - 0.5 ? ", losing way" : "";
+  const kn = Math.abs(v.speedKn);
+  const knots = `${kn % 1 === 0 ? kn.toFixed(0) : kn.toFixed(1)} ${kn === 1 ? "knot" : "knots"}`;
+  const speed = v.speedKn === 0 ? "no way on her" : v.speedKn < 0 ? `making sternway, ${knots}` : knots;
+  let s = `${shipsTime(v.t)}: ${speed}${trend}, ${v.pointOfSail}.`;
+  if (v.mark) s += ` The mark bears ${v.mark.bearingName}, ${v.mark.distanceNm} miles.`;
+  if (v.activity) s += ` (${v.activity})`;
+  return s;
+}

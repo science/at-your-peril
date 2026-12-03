@@ -1,0 +1,125 @@
+import { mkdtempSync, readFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { describe, expect, it } from "vitest";
+import { createSession, execute, tick } from "../../src/cli/session.ts";
+import { frigateAtSea } from "../orders/support.ts";
+
+const session = (opts?: { autoPause?: boolean }) => createSession(frigateAtSea({ heading: 90, speedKn: 6 }), opts);
+
+describe("the REPL session", () => {
+  it("waits paused for the captain's first order", () => {
+    const s = session();
+    expect(tick(s, 10)).toEqual([]);
+    expect(s.clock.world.t).toBe(0);
+  });
+
+  it("takes orders in a seaman's words, and acknowledges them", () => {
+    const s = session();
+    expect(execute(s, "steer SE by S")).toEqual(["Aye aye, sir."]);
+    expect(s.clock.world.order?.spec).toEqual({ kind: "steer", heading: 146.25 });
+    expect(execute(s, "make sail topsails")[0]).toMatch(/topsails/);
+    expect(s.clock.world.sailOrder?.spec).toEqual({ kind: "make-sail", preset: "topsails" });
+    execute(s, "full and by larboard");
+    expect(s.clock.world.order?.spec).toEqual({ kind: "full-and-by", tack: "larboard" });
+    execute(s, "beat to N by E 3");
+    expect(s.clock.world.order?.spec).toEqual({ kind: "beat-to", bearing: 11.25, distanceNm: 3 });
+    execute(s, "come about");
+    expect(s.clock.world.order?.spec.kind).toBe("tack");
+    expect(execute(s, "belay")[0]).toMatch(/Belay/);
+    expect(s.clock.world.order).toBeNull();
+  });
+
+  it("says so when it does not understand", () => {
+    const s = session();
+    expect(execute(s, "splice the mainbrace")[0]).toMatch(/don't understand/);
+    expect(execute(s, "steer nowhere")[0]).toMatch(/Steer what course/);
+    expect(execute(s, "make sail kites")[0]).toMatch(/No such sail plan/);
+    expect(execute(s, "help")[0]).toMatch(/steer <course>/);
+  });
+
+  it("an order or belay answers the call for orders: the clock runs again", () => {
+    const s = session();
+    execute(s, "steer S");
+    expect(s.clock.paused).toBe(false);
+    execute(s, "pause");
+    execute(s, "belay");
+    expect(s.clock.paused).toBe(false);
+    execute(s, "pause");
+    execute(s, "status");
+    execute(s, "help");
+    expect(s.clock.paused).toBe(true);
+  });
+
+  it("runs in real time at the chosen rate, and pauses", () => {
+    const s = session();
+    execute(s, "steer E");
+    execute(s, "x5");
+    tick(s, 2);
+    expect(s.clock.world.t).toBe(10);
+    execute(s, "pause");
+    tick(s, 2);
+    expect(s.clock.world.t).toBe(10);
+    expect(execute(s, "x7")[0]).toMatch(/Rates/);
+  });
+
+  it("stops for the captain when something needs him, and asks for orders", () => {
+    const s = session();
+    execute(s, "steer S");
+    execute(s, "resume");
+    const out = tick(s, 300); // coming round, then steady on the course: the order is done
+    expect(s.clock.paused).toBe(true);
+    expect(out.at(-1)).toMatch(/Your orders, sir\?/);
+    expect(out.some((l) => /Steady as she goes/.test(l))).toBe(true);
+  });
+
+  it("with auto-pause off, reports events and runs on", () => {
+    const s = session({ autoPause: false });
+    execute(s, "steer S");
+    execute(s, "resume");
+    const out = tick(s, 300);
+    expect(s.clock.paused).toBe(false);
+    expect(s.clock.world.t).toBe(300);
+    expect(out.some((l) => /Steady as she goes/.test(l))).toBe(true);
+  });
+
+  it("'next' runs on until the order is done, with progress reports on the way", () => {
+    const s = session();
+    execute(s, "beat to N 2");
+    const out = execute(s, "next");
+    expect(out.some((l) => /fetched the mark/.test(l))).toBe(true);
+    expect(out.some((l) => /The mark bears/.test(l))).toBe(true); // a progress report
+    expect(s.clock.paused).toBe(true);
+  });
+
+  it("keeps the dev commands behind dev mode", () => {
+    const s = session({ autoPause: false });
+    expect(execute(s, "wind N 30")[0]).toMatch(/don't understand/);
+    execute(s, "dev on");
+    expect(execute(s, "wind N 30 1")[0]).toMatch(/30 kn over 1 minutes/);
+    execute(s, "wait 5");
+    expect(Math.round(s.clock.world.wind.meanSpeed / (1852 / 3600))).toBe(30);
+    execute(s, "rudder 10");
+    expect(s.clock.world.crew.helm.order).toEqual({ kind: "rudder", angle: 10 });
+    execute(s, "furl fore-topgallant");
+    expect(s.clock.world.ship.sails["fore-topgallant"]!.set).toBe(false);
+  });
+
+  it("writes a CSV trace of the ship's state in dev mode", () => {
+    const s = session({ autoPause: false });
+    const file = join(mkdtempSync(join(tmpdir(), "ayp-")), "trace.csv");
+    execute(s, "dev on");
+    execute(s, `trace ${file}`);
+    execute(s, "wait 1");
+    execute(s, "trace off");
+    const lines = readFileSync(file, "utf8").trim().split("\n");
+    expect(lines[0]).toMatch(/^t,x,y,heading/);
+    expect(lines).toHaveLength(1 + 120);
+  });
+
+  it("quits", () => {
+    const s = session();
+    execute(s, "quit");
+    expect(s.quit).toBe(true);
+  });
+});

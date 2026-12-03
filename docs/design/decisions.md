@@ -39,6 +39,32 @@ settled questions.
     too; "next" stops when an order completes.
   - With auto-pause off, events are reported but the clock runs on.
   - Scenarios start with the yards trimmed to the wind.
+- **Presentation and REPL (1.10):**
+  - The player sees the ship only through `perceive()`: speed by the log to half a knot, no true
+    position. Ship's time is told by the last bell struck, from eight bells in the morning watch.
+  - Text variants are chosen from the game time, never from the simulation RNG, so presentation
+    cannot change history.
+  - In the REPL, giving an order (or belay) answers the call for orders and starts the clock;
+    the game opens paused. Dev mode adds direct rudder, sail and scripted-wind commands and a
+    CSV trace.
+- **Reports from the officer of the watch (1.10, found by playing the demo):**
+  - A spar is reported complaining once; it is reported again only after easing below 80% of
+    its rating for two minutes. Spars complaining at the same moment are one report.
+  - The momentary strain of a manoeuvre is not reported (spars can still carry away).
+  - Being taken aback is not reported while the crew is still bracing the yards round to a new
+    course after an order. A sudden shift that heads her is reported within seconds.
+- **Manoeuvre fixes (1.10):**
+  - A helm order that ends a manoeuvre (hove to included) hands the yards back to normal
+    trimming. Before this, the main topsail stayed backed after heaving to.
+  - Square yards stop at their limits even when held.
+  - Paying off after missing stays spills the spanker and mizzen. If she falls round onto the
+    new tack after all, she finishes as a tack; otherwise she wears.
+  - A tack or wear is finished when she is steady on her new course and no longer gathering
+    way, even if slower than before. In light airs and a swell she may never regain her old
+    speed, and the manoeuvre previously never ended.
+  - A tack in a near gale can hang in stays and still come round; the earlier test that a
+    force 7 tack takes longer than a force 5 one no longer holds and was replaced by a bound
+    (90–330 s).
 - **Known limitation:** hove to, she lies with the wind about abeam instead of 5–6 points off.
 - **Crew skill modifiers:** the master's skill sets sail efficiency (±6%), trim error, and a
   forward lead of the sail force (±2°, better lift-to-drag), which matters most close-hauled.

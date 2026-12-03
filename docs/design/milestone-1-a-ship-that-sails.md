@@ -1,6 +1,7 @@
 # Milestone 1: A Ship That Sails
 
-Status: proposed (2026-12-03). Supersedes phases 0–3 of `engine-plan.md` and takes part of
+Status: built (2026-12-03). The demo script plays through in `test/cli/demo.test.ts`; play it
+with `npm start`. Supersedes phases 0–3 of `engine-plan.md` and takes part of
 phase 5 (a minimal text REPL). Research: `docs/references/sailing-models.md`.
 
 ## Target

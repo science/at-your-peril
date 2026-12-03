@@ -11,9 +11,10 @@ King's ship under Admiralty commission and orders.
 The name comes from the closing formula of an Admiralty commission: *"...hereof nor you nor any
 of you may fail as you will answer the contrary at your peril."*
 
-**Status:** design phase, with no code yet. The stack is TypeScript (confirmed), Vitest, the
-Anthropic TypeScript SDK (LLM game master) and the TypeSafe SDK (Jev decision model). Update this file's Commands,
-Architecture and Testing sections once Phase 0 of the engine plan lands.
+**Status:** milestone 1 (a ship that sails) is built: one Apollo-class frigate, a coded crew,
+orders, time compression with optional auto-pause, and a text REPL. There is no AI yet. The
+stack is TypeScript, Vitest, and later the Anthropic TypeScript SDK (LLM game master) and the
+TypeSafe SDK (Jev decision model).
 
 ### Start here (new machine or new session)
 
@@ -23,7 +24,8 @@ All plans and references live in the repo. There is no outside context. Read in 
 2. `docs/design/game-concept.md`: the game design
 3. `docs/design/engine-plan.md`: engine architecture and build phases
 4. `docs/design/officer-agents.md`: officer and crew agents, the decision stack, fog of war
-5. `docs/design/milestone-1-a-ship-that-sails.md`: **the current implementation plan**
+5. `docs/design/milestone-1-a-ship-that-sails.md`: the milestone 1 plan (built; the next
+   milestone is not yet planned)
 6. `docs/references/`: methodology sources, Jev research, sailing-model research, the naval
    glossary and sources
 
@@ -34,6 +36,42 @@ Record new decisions in `docs/design/decisions.md` as they are made.
 The game is *themed on* the period and the novels' tone. It is not an adaptation. Do not use
 O'Brian's characters, ship names, plots or prose. Historical people, ships, places and events
 are fair game.
+
+## Commands
+
+- `npm start [scenario] [--seed N] [--no-autopause] [--dev]`: the text prototype (default
+  scenario `demo`). Type `help` in the REPL for the orders.
+- `./scripts/test.sh`: typecheck and all tests (see Running Tests).
+- `npm run trials`: sea-trials report for the Apollo class against the period targets.
+- `npx tsx src/trials/calibrate.ts [iterations]`: refit the hull coefficients (slow).
+
+## Architecture
+
+`src/` is layered. A module may import only from its own or lower layers, and
+`test/architecture.test.ts` enforces this (ranks in `test/support/layers.ts`):
+
+| Rank | Folder | Contents |
+|---|---|---|
+| 0 | `core` | angles and compass points, units, the seeded RNG |
+| 1 | `weather`, `sea`, `ship` | wind and gusts, Beaufort, sea state; sea effects; ship classes, state, presets |
+| 2 | `sailing` | the 3-DOF step: sail forces and trim, hull, rudder, apparent wind, rig loads, skill |
+| 3 | `crew` | helmsman, sail handling, manoeuvres (tack, wear, heave-to), the sailing master |
+| 4 | `orders`, `trials` | the world step, orders and events, the officer of the watch; sea trials and calibration |
+| 5 | `time` | the clock: rates, auto-pause, `runUntil` ("next") |
+| 6 | `present` | `perceive()` (the captain's view, no true position) and text |
+| 7 | `cli` | the REPL session, scenarios, the terminal loop |
+
+The simulation steps at a fixed 0.5 s. All chance goes through the world's single `Rng`.
+Presentation reads the world only through `perceive()` and never draws from the RNG.
+
+## Testing
+
+- Shared fixtures: `test/sailing/support.ts` (a bare ship), `test/crew/support.ts` (a frigate
+  settled close-hauled), `test/orders/support.ts` (a whole world at sea).
+- `test/cli/demo.test.ts` plays the milestone 1 demo script through the REPL as a player would
+  type it. It is the acceptance test.
+- `test/trials/` checks the calibrated Apollo against the period figures in
+  `src/trials/targets.ts`.
 
 ## Development Methodology: TDD Red/Green
 
@@ -99,10 +137,13 @@ These project-specific rules apply on top of the cycle above:
 
 ## Running Tests
 
-**Always use the unified test script** once it exists: `./scripts/test.sh` (all suites) or
-`./scripts/test.sh <suite>`. Do not run test runners by hand when the script covers them.
+**Always use the unified test script:** `./scripts/test.sh` (typecheck plus all tests), or
+`./scripts/test.sh unit|typecheck|trials`. For a single file, `npx vitest run <path>`. Do not
+run test runners by hand when the script covers them.
 
-**Test counts** (keep these current when adding tests): none yet.
+**Test counts** (keep these current when adding tests): 162 in 25 files: architecture 4,
+cli 13, core 15, crew 24, orders 15, present 7, sailing 41, sea 3, ship 8, time 8, trials 12,
+weather 12.
 
 Tests that are slow, costly or that call external services must be **skipped by default** and
 gated behind an environment variable.

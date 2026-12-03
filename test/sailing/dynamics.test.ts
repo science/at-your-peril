@@ -33,6 +33,13 @@ describe("surge", () => {
     expect(ship.u).toBeLessThan(-0.2);
     expect(tel.speedKn).toBeLessThan(0);
   });
+
+  it("square yards held past their stops come up against them", () => {
+    const ship = frigate("topsails", 0, 4);
+    ship.trim.fore = { brace: 250, mode: "hold" };
+    run(ship, env(45, 13), DT);
+    expect(ship.trim.fore.brace).toBeLessThanOrEqual(180 - APOLLO.rig.squareLimit);
+  });
 });
 
 describe("leeway and heel", () => {

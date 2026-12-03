@@ -10,7 +10,7 @@ import { Rng } from "../core/rng.ts";
 import { knots, toKnots } from "../core/units.ts";
 import { apparentWind } from "../sailing/apparent.ts";
 import { rigCheck } from "../sailing/rig-loads.ts";
-import { trimToWind } from "../sailing/trim.ts";
+import { bestBrace, trimToWind } from "../sailing/trim.ts";
 import { stepShip, type Env, type Telemetry } from "../sailing/step.ts";
 import { NO_CURRENT, type Current } from "../sea/effects.ts";
 import { createShip } from "../ship/ship.ts";
@@ -48,7 +48,10 @@ export interface World {
 interface Watch {
   windDir: number;
   windForce: number;
+  /** Sections reported overpressed, until eased for a while. */
   overpressed: Record<string, boolean>;
+  /** Seconds each reported section has been eased below the re-arm stress. */
+  easedFor: Record<string, number>;
   abackFor: number;
   steadyFor: number;
 }
@@ -86,7 +89,7 @@ export function createWorld(setup: WorldSetup): World {
     tel: null,
     watch: {
       windDir: setup.wind.from, windForce: beaufortForce(setup.wind.kn),
-      overpressed: {}, abackFor: 0, steadyFor: 0,
+      overpressed: {}, easedFor: {}, abackFor: 0, steadyFor: 0,
     },
   };
 }
@@ -137,20 +140,41 @@ function watchFor(world: World, tel: Telemetry): GameEvent[] {
     events.push({ t, type: force > w.windForce ? "WindRising" : "WindFalling", significance: 2, data: { from: w.windForce, force } });
     w.windForce = force;
   }
+  // In stays the strain aback is momentary and expected: nobody reports it (spars can still go).
+  const m = world.crew.manoeuvre;
+  const inStays = m !== null && !m.done;
+  const complaining: string[] = [];
   for (const [section, stress] of Object.entries(tel.sectionStress)) {
-    if (stress > 1 && !w.overpressed[section]) {
+    if (stress > 1 && !w.overpressed[section] && !inStays) {
       w.overpressed[section] = true;
-      events.push({ t, type: "Overpressed", significance: 2, data: { section, stress } });
-    } else if (stress < OVERPRESSED_REARM) w.overpressed[section] = false;
+      complaining.push(section);
+    }
+    w.easedFor[section] = stress < OVERPRESSED_REARM ? (w.easedFor[section] ?? 0) + DT : 0;
+    if (w.easedFor[section]! >= OVERPRESSED_REARM_AFTER) w.overpressed[section] = false;
+  }
+  if (complaining.length) {
+    complaining.sort((a, b) => tel.sectionStress[b]! - tel.sectionStress[a]!);
+    events.push({ t, type: "Overpressed", significance: 2, data: { sections: complaining, stress: tel.sectionStress[complaining[0]!] } });
   }
   const manoeuvring = world.crew.manoeuvre !== null;
-  w.abackFor = !manoeuvring && tel.drive < 0 ? w.abackFor + DT : 0;
+  w.abackFor = !manoeuvring && tel.drive < 0 && !bracingRound(world, tel.awa) ? w.abackFor + DT : 0;
   if (w.abackFor === TAKEN_ABACK_AFTER) events.push({ t, type: "TakenAback", significance: 3 });
   return events;
 }
 
+/** The crew is still bracing the yards round to a new wind: aback, but on purpose and briefly. */
+function bracingRound(world: World, awa: number): boolean {
+  return SQUARE_GROUPS.some((g) => {
+    const t = world.ship.trim[g];
+    return t.mode === "auto" && Math.abs(t.brace - bestBrace(world.cls.rig, "square", awa)) > BRACING_TOLERANCE;
+  });
+}
+
+const SQUARE_GROUPS = ["fore", "main", "mizzen"] as const;
+const BRACING_TOLERANCE = 15; // degrees of yard still to swing
 const TAKEN_ABACK_AFTER = 5; // s of negative drive outside a manoeuvre
 const OVERPRESSED_REARM = 0.8; // report a section overpressed again only after it eases this far
+const OVERPRESSED_REARM_AFTER = 120; // s eased before it can be reported again
 const STEADY_FOR = 20; // s on course before a course order counts as done
 
 function updateOrders(world: World, crewEvents: CrewEvent[], tel: Telemetry): GameEvent[] {
