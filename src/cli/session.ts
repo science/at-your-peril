@@ -28,14 +28,19 @@ export interface Session {
   lastReport: CaptainView | null;
   lastReportT: number;
   compressing: boolean;
+  /** Watchers called after every step with that step's events (the dev visualizer, recorders). */
+  observers: ((world: World, events: GameEvent[]) => void)[];
+  /** What is being played, for viewers and recordings. */
+  meta: { scenario: string | null; seed: number | null };
 }
 
-export function createSession(world: World, opts: { autoPause?: boolean } = {}): Session {
+export function createSession(world: World, opts: { autoPause?: boolean; scenario?: string; seed?: number } = {}): Session {
   const clock = createClock(world, { rate: 1, autoPause: opts.autoPause ?? true });
   clock.paused = true; // the captain comes on deck; the game waits for the first order
-  const s: Session = { clock, dev: false, quit: false, trace: null, pending: [], lastReport: null, lastReportT: 0, compressing: false };
+  const s: Session = { clock, dev: false, quit: false, trace: null, pending: [], lastReport: null, lastReportT: 0, compressing: false, observers: [],
+    meta: { scenario: opts.scenario ?? null, seed: opts.seed ?? null } };
   clock.onEvent = (e) => onEvent(s, e);
-  clock.onStep = (w) => onStep(s, w);
+  clock.onStep = (w, events) => onStep(s, w, events);
   return s;
 }
 
@@ -44,7 +49,8 @@ function onEvent(s: Session, e: GameEvent): void {
   if (text) s.pending.push(`[${shipsTime(e.t).slice(0, 5)}] ${text}`);
 }
 
-function onStep(s: Session, w: World): void {
+function onStep(s: Session, w: World, events: GameEvent[]): void {
+  for (const watch of s.observers) watch(w, events);
   if (s.trace) {
     const sh = w.ship, tel = w.tel!;
     s.trace.rows.push([w.t, sh.x, sh.y, sh.heading, sh.u, sh.v, sh.r, sh.rudder, sh.heel, tel.awa, tel.aws, tel.twa, tel.tws, tel.drive, tel.side]

@@ -1,0 +1,133 @@
+/**
+ * The dev visualizer's live link: a small HTTP server for the page and a WebSocket that streams
+ * god-view frames from the running session. Localhost only. The session stays the only copy of
+ * the simulation; the page only draws.
+ *
+ * Messages to the page:
+ *   hello   { v, scenario, seed }                 on connect
+ *   frames  { frames: Frame[] }                    kept frames (every KEEP_EVERY steps and every
+ *                                                  step with events), history first on connect
+ *   live    { frame }                              the latest state, up to liveHz per wall second
+ *   log     { lines }                              the REPL's output
+ * From the page:
+ *   command { line }                               run as if typed at the terminal
+ */
+import { readFile } from "node:fs/promises";
+import { createServer, type Server } from "node:http";
+import type { AddressInfo } from "node:net";
+import { extname, join, normalize, resolve, sep } from "node:path";
+import { WebSocketServer, type WebSocket } from "ws";
+import { FRAME_VERSION, snapshot, type Frame } from "../inspect/frame.ts";
+import { execute, type Session } from "./session.ts";
+
+export const KEEP_EVERY = 4; // steps: a kept frame every 2 s of game time
+const MAX_KEPT = 4 * 3600 / 2; // about four hours of game time
+
+export interface VizServer {
+  /** The page's address, and the WebSocket's. */
+  url: string;
+  wsUrl: string;
+  port: number;
+  /** Pass lines (the terminal's output) on to every page. */
+  log(lines: string[]): void;
+  close(): Promise<void>;
+}
+
+export interface VizOptions {
+  port?: number;
+  /** Built page to serve (tools/viz/dist). */
+  staticDir?: string;
+  liveHz?: number;
+  /** Told of every command a page sends, with the reply (so the terminal can show it). */
+  onCommand?: (line: string, out: string[]) => void;
+}
+
+const TYPES: Record<string, string> = {
+  ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css",
+  ".json": "application/json", ".svg": "image/svg+xml", ".png": "image/png", ".map": "application/json",
+};
+
+/** Numbers to 4 decimals on the wire: frames are about half the size, and nothing visible is lost. */
+const round = (_k: string, v: unknown) => (typeof v === "number" && !Number.isInteger(v) ? Math.round(v * 1e4) / 1e4 : v);
+const encode = (msg: object) => JSON.stringify(msg, round);
+
+export async function startVizServer(session: Session, opts: VizOptions = {}): Promise<VizServer> {
+  const kept: Frame[] = [];
+  let pending: Frame[] = [];
+  let dirty = true;
+
+  session.observers.push((world, events) => {
+    dirty = true;
+    const step = Math.round(world.t / 0.5);
+    if (step % KEEP_EVERY !== 0 && events.length === 0) return;
+    const f = snapshot(world, events);
+    kept.push(f);
+    if (kept.length > MAX_KEPT) kept.splice(0, kept.length - MAX_KEPT);
+    pending.push(f);
+  });
+
+  const http: Server = createServer((req, res) => void serve(req.url ?? "/", opts.staticDir, res));
+  const wss = new WebSocketServer({ server: http, path: "/ws" });
+  const send = (ws: WebSocket, msg: object) => { if (ws.readyState === ws.OPEN) ws.send(encode(msg)); };
+  const broadcast = (msg: object) => { const data = encode(msg); for (const ws of wss.clients) if (ws.readyState === ws.OPEN) ws.send(data); };
+
+  wss.on("connection", (ws) => {
+    send(ws, { type: "hello", v: FRAME_VERSION, scenario: session.meta.scenario, seed: session.meta.seed });
+    send(ws, { type: "frames", frames: kept });
+    send(ws, { type: "live", frame: snapshot(session.clock.world) });
+    ws.on("message", (data) => {
+      let msg: { type?: string; line?: string };
+      try { msg = JSON.parse(String(data)) as typeof msg; } catch { return; }
+      if (msg.type === "command" && typeof msg.line === "string") {
+        const out = execute(session, msg.line);
+        opts.onCommand?.(msg.line, out);
+        broadcast({ type: "log", lines: [`> ${msg.line}`, ...out] });
+        flush();
+      }
+    });
+  });
+
+  const flush = () => {
+    if (pending.length) { broadcast({ type: "frames", frames: pending }); pending = []; }
+    if (dirty) { broadcast({ type: "live", frame: snapshot(session.clock.world) }); dirty = false; }
+  };
+  const timer = setInterval(flush, 1000 / (opts.liveHz ?? 20));
+
+  await new Promise<void>((ok, fail) => {
+    http.once("error", fail);
+    http.listen(opts.port ?? 5174, "127.0.0.1", () => ok());
+  });
+  const port = (http.address() as AddressInfo).port;
+  return {
+    url: `http://localhost:${port}/`,
+    wsUrl: `ws://localhost:${port}/ws`,
+    port,
+    log: (lines) => { if (lines.length) broadcast({ type: "log", lines }); },
+    close: async () => {
+      clearInterval(timer);
+      for (const ws of wss.clients) ws.terminate();
+      await new Promise<void>((ok) => wss.close(() => ok()));
+      await new Promise<void>((ok) => http.close(() => ok()));
+    },
+  };
+}
+
+async function serve(url: string, dir: string | undefined, res: import("node:http").ServerResponse): Promise<void> {
+  if (!dir) {
+    res.writeHead(404, { "content-type": "text/plain" }).end("The page is not built: run npm run viz:build");
+    return;
+  }
+  const root = resolve(dir);
+  const path = decodeURIComponent(url.split("?")[0]!);
+  const file = normalize(join(root, path === "/" ? "index.html" : path));
+  if (file !== root && !file.startsWith(root + sep)) {
+    res.writeHead(403).end();
+    return;
+  }
+  try {
+    const body = await readFile(file);
+    res.writeHead(200, { "content-type": TYPES[extname(file)] ?? "application/octet-stream" }).end(body);
+  } catch {
+    res.writeHead(404).end();
+  }
+}

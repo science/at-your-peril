@@ -117,6 +117,17 @@ describe("the REPL session", () => {
     expect(lines).toHaveLength(1 + 120);
   });
 
+  it("lets observers watch every step, with that step's events", () => {
+    const s = session();
+    const seen: { t: number; events: string[] }[] = [];
+    s.observers.push((w, events) => seen.push({ t: w.t, events: events.map((e) => e.type) }));
+    execute(s, "come about");
+    execute(s, "wait 1");
+    expect(seen).toHaveLength(120);
+    expect(seen[0]!.t).toBe(0.5);
+    expect(seen.some((x) => x.events.includes("ManoeuvrePhase"))).toBe(true);
+  });
+
   it("quits", () => {
     const s = session();
     execute(s, "quit");
