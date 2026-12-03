@@ -1,0 +1,158 @@
+/**
+ * Pure geometry for the dev visualizer: frames of reference, the ship's outline and rig, vector
+ * scales, scale bars, and sailing geometry. No drawing here, so it can be unit tested.
+ *
+ * Conventions (as in the simulation):
+ *   world: metres, x east, y north; bearings are compass degrees, clockwise from north.
+ *   body:  metres from midships, x forward, y to starboard.
+ *   screen: pixels, x right, y down.
+ */
+
+export interface Pt { x: number; y: number }
+export type BodyPt = [number, number];
+export interface Pose { x: number; y: number; heading: number }
+
+/** The view: centred on (cx, cy), `scale` pixels per metre, screen-up pointing at `rotation`. */
+export interface Camera { cx: number; cy: number; scale: number; rotation: number; width: number; height: number }
+
+const RAD = Math.PI / 180;
+const norm360 = (d: number) => ((d % 360) + 360) % 360;
+
+export const YARD = 0.9144;
+export const CABLE = 185.2;
+export const MILE = 1852;
+
+export function bodyToWorld(pose: Pose, bx: number, by: number): Pt {
+  const h = pose.heading * RAD;
+  return { x: pose.x + bx * Math.sin(h) + by * Math.cos(h), y: pose.y + bx * Math.cos(h) - by * Math.sin(h) };
+}
+
+/** A world offset (east, north) in screen pixels (right, down), at `scale` px/m. */
+function offsetToScreen(rotation: number, e: number, n: number, scale: number): Pt {
+  const r = rotation * RAD;
+  const right = e * Math.cos(r) - n * Math.sin(r);
+  const up = e * Math.sin(r) + n * Math.cos(r);
+  return { x: right * scale, y: -up * scale };
+}
+
+export function worldToScreen(c: Camera, p: Pt): Pt {
+  const o = offsetToScreen(c.rotation, p.x - c.cx, p.y - c.cy, c.scale);
+  return { x: c.width / 2 + o.x, y: c.height / 2 + o.y };
+}
+
+export function screenToWorld(c: Camera, s: Pt): Pt {
+  const r = c.rotation * RAD;
+  const right = (s.x - c.width / 2) / c.scale, up = (c.height / 2 - s.y) / c.scale;
+  return { x: c.cx + right * Math.cos(r) + up * Math.sin(r), y: c.cy - right * Math.sin(r) + up * Math.cos(r) };
+}
+
+/** Unit screen direction of a compass bearing. */
+export function compassToScreen(bearing: number, rotation: number): Pt {
+  const a = (bearing - rotation) * RAD;
+  return { x: Math.sin(a), y: -Math.cos(a) };
+}
+
+export type ScaleMode = "auto" | "true" | "symbol";
+export const SYMBOL_PX = 48;
+
+/** Pixels per metre to draw the ship at: true scale, or a fixed-size symbol when she'd be a speck. */
+export function shipDrawScale(scale: number, lwl: number, mode: ScaleMode): number {
+  const symbol = SYMBOL_PX / lwl;
+  return mode === "true" ? scale : mode === "symbol" ? symbol : Math.max(scale, symbol);
+}
+
+/** A point in the ship's body axes on screen, drawn at `drawScale` round her true position. */
+export function shipToScreen(c: Camera, pose: Pose, drawScale: number, bx: number, by: number): Pt {
+  const centre = worldToScreen(c, pose);
+  const h = pose.heading * RAD;
+  const o = offsetToScreen(c.rotation, bx * Math.sin(h) + by * Math.cos(h), bx * Math.cos(h) - by * Math.sin(h), drawScale);
+  return { x: centre.x + o.x, y: centre.y + o.y };
+}
+
+/** Starboard side of the hull in plan, bow to transom, as (fraction of L from midships, fraction of half-beam). */
+const PLAN: [number, number][] = [
+  [0.5, 0], [0.46, 0.34], [0.4, 0.62], [0.3, 0.86], [0.16, 0.98], [0, 1],
+  [-0.18, 0.98], [-0.32, 0.92], [-0.42, 0.84], [-0.5, 0.74],
+];
+
+/** Plan outline of the hull: a rounded bow, full sides, a transom stern. Starboard side first. */
+export function hullOutline(lwl: number, beam: number): BodyPt[] {
+  const stbd = PLAN.map(([fx, fy]): BodyPt => [fx * lwl, (fy * beam) / 2]);
+  const port = stbd.slice(1).reverse().map(([x, y]): BodyPt => [x, -y]);
+  return [...stbd, ...port];
+}
+
+/** The half of the hull on one side of the centreline (side +1 starboard, -1 larboard), for shading the heel. */
+export function hullHalf(lwl: number, beam: number, side: 1 | -1): BodyPt[] {
+  return [...PLAN.map(([fx, fy]): BodyPt => [fx * lwl, (side * fy * beam) / 2]), [-lwl / 2, 0]];
+}
+
+/** A square yard: the line across the mast at the brace angle (90 = square). */
+export function yardEnds(mastX: number, brace: number, length: number): [BodyPt, BodyPt] {
+  const dx = (length / 2) * Math.cos(brace * RAD), dy = (length / 2) * Math.sin(brace * RAD);
+  return [[mastX - dx, -dy], [mastX + dx, dy]];
+}
+
+/** A fore-and-aft sail's foot, luff forward, sheeted to larboard for + brace. */
+export function foreAftSail(ceX: number, brace: number, length: number): { luff: BodyPt; clew: BodyPt } {
+  const dx = (length / 2) * Math.cos(brace * RAD), dy = (length / 2) * Math.sin(brace * RAD);
+  return { luff: [ceX + dx, dy], clew: [ceX - dx, -dy] };
+}
+
+/** The rudder blade: hung on the sternpost; + angle swings the trailing edge to starboard. */
+export function rudderBlade(lwl: number, angle: number, length: number): { pivot: BodyPt; tip: BodyPt } {
+  const x = -lwl / 2;
+  return { pivot: [x, 0], tip: [x - length * Math.cos(angle * RAD), length * Math.sin(angle * RAD)] };
+}
+
+export type ForceScale = "log" | "linear";
+
+/** Arrow length (px) for a force (N): logarithmic by default, since sail force and cross-flow differ by orders of magnitude. */
+export function forceLength(newtons: number, mode: ForceScale, gain: number): number {
+  const f = Math.abs(newtons);
+  return mode === "log" ? gain * Math.log10(1 + f / 1000) : (gain * f) / 10_000;
+}
+
+const BARS: [number, string][] = [
+  [10 * YARD, "10 yd"], [20 * YARD, "20 yd"], [50 * YARD, "50 yd"], [100 * YARD, "100 yd"], [200 * YARD, "200 yd"],
+  [CABLE, "1 cable"], [2 * CABLE, "2 cables"], [5 * CABLE, "5 cables"],
+  [MILE, "1 mi"], [2 * MILE, "2 mi"], [5 * MILE, "5 mi"], [10 * MILE, "10 mi"], [20 * MILE, "20 mi"], [50 * MILE, "50 mi"],
+];
+
+/** The longest round distance that fits in `maxPx`. */
+export function scaleBar(scale: number, maxPx: number): { metres: number; px: number; label: string } {
+  let best = BARS[0]!;
+  for (const b of BARS) if (b[0] * scale <= maxPx) best = b;
+  return { metres: best[0], px: best[0] * scale, label: best[1] };
+}
+
+export function formatDistance(m: number): string {
+  if (m < CABLE) return `${Math.round(m / YARD)} yd`;
+  if (m < MILE) return `${(m / CABLE).toFixed(1)} cables`;
+  return `${(m / MILE).toFixed(2)} mi`;
+}
+
+export function rangeBearing(a: Pt, b: Pt): { metres: number; bearing: number; label: string } {
+  const dx = b.x - a.x, dy = b.y - a.y;
+  const metres = Math.hypot(dx, dy);
+  const bearing = norm360(Math.atan2(dx, dy) / RAD);
+  return { metres, bearing, label: `${formatDistance(metres)}, bearing ${String(Math.round(bearing) % 360).padStart(3, "0")}°` };
+}
+
+/** The headings she cannot lie: within `closeHauledTwa` of the wind either side. */
+export function deadAngle(windDir: number, closeHauledTwa: number): { from: number; to: number } {
+  return { from: norm360(windDir - closeHauledTwa), to: norm360(windDir + closeHauledTwa) };
+}
+
+const along = (p: Pt, bearing: number, d: number): Pt => ({ x: p.x + d * Math.sin(bearing * RAD), y: p.y + d * Math.cos(bearing * RAD) });
+
+/** The far ends of the lay lines (starboard tack, larboard tack), running downwind from the mark. */
+export function layLines(mark: Pt, windDir: number, madeGoodTwa: number, length: number): [Pt, Pt] {
+  return [along(mark, windDir + 180 - madeGoodTwa, length), along(mark, windDir + 180 + madeGoodTwa, length)];
+}
+
+/** The edges of the master's lane: lines `lane` either side of the wind's line through the mark. */
+export function laneEdges(mark: Pt, windDir: number, lane: number, length: number): [[Pt, Pt], [Pt, Pt]] {
+  const left = along(mark, windDir - 90, lane), right = along(mark, windDir + 90, lane);
+  return [[left, along(left, windDir + 180, length)], [right, along(right, windDir + 180, length)]];
+}

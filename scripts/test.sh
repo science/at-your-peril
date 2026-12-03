@@ -4,6 +4,7 @@
 #   ./scripts/test.sh unit       unit tests only
 #   ./scripts/test.sh typecheck  TypeScript type check only
 #   ./scripts/test.sh trials     sea-trial / calibration tests only
+#   ./scripts/test.sh viz        build the god-view page and run its browser smoke test
 #   ./scripts/test.sh <pattern>  unit tests whose path matches <pattern>
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -17,6 +18,7 @@ mode="${1:-all}"
 case "$mode" in
   all)
     npx tsc --noEmit
+    npx tsc -p tools/viz
     npx vitest run
     ;;
   unit)
@@ -24,6 +26,11 @@ case "$mode" in
     ;;
   typecheck)
     npx tsc --noEmit
+    npx tsc -p tools/viz
+    ;;
+  viz)
+    npx vite build --config tools/viz/vite.config.ts --logLevel warn
+    VIZ_E2E=1 npx vitest run test/viz/e2e.test.ts
     ;;
   trials)
     npx vitest run test/trials

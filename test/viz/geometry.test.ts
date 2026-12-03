@@ -1,0 +1,135 @@
+import { describe, expect, it } from "vitest";
+import {
+  bodyToWorld, worldToScreen, screenToWorld, shipToScreen, hullOutline, shipDrawScale, yardEnds, foreAftSail,
+  rudderBlade, compassToScreen, forceLength, scaleBar, deadAngle, layLines, laneEdges, rangeBearing, type Camera,
+} from "../../tools/viz/src/geometry.ts";
+
+const cam = (o: Partial<Camera> = {}): Camera => ({ cx: 0, cy: 0, scale: 1, rotation: 0, width: 800, height: 600, ...o });
+const close = (a: { x: number; y: number }, b: { x: number; y: number }) => {
+  expect(a.x).toBeCloseTo(b.x, 6);
+  expect(a.y).toBeCloseTo(b.y, 6);
+};
+
+describe("frames of reference", () => {
+  it("body axes (x forward, y starboard) to the world (x east, y north)", () => {
+    close(bodyToWorld({ x: 0, y: 0, heading: 90 }, 10, 0), { x: 10, y: 0 }); // heading east, ahead is east
+    close(bodyToWorld({ x: 0, y: 0, heading: 90 }, 0, 10), { x: 0, y: -10 }); // her starboard side is south
+    close(bodyToWorld({ x: 5, y: 5, heading: 0 }, 10, 10), { x: 15, y: 15 });
+  });
+
+  it("the world to the screen, north up, and back", () => {
+    const c = cam({ cx: 100, cy: 100, scale: 2 });
+    close(worldToScreen(c, { x: 100, y: 100 }), { x: 400, y: 300 }); // the centre of the view
+    close(worldToScreen(c, { x: 110, y: 100 }), { x: 420, y: 300 }); // east is right
+    close(worldToScreen(c, { x: 100, y: 110 }), { x: 400, y: 280 }); // north is up
+    close(screenToWorld(c, worldToScreen(c, { x: 123, y: -45 })), { x: 123, y: -45 });
+  });
+
+  it("heading up: the screen's up is the camera's bearing", () => {
+    const c = cam({ rotation: 90 });
+    close(worldToScreen(c, { x: 10, y: 0 }), { x: 400, y: 290 }); // east is up
+    close(worldToScreen(c, { x: 0, y: 10 }), { x: 390, y: 300 }); // north is to the left
+    close(screenToWorld(c, worldToScreen(c, { x: 7, y: 3 })), { x: 7, y: 3 });
+  });
+
+  it("a compass bearing as a screen direction", () => {
+    close(compassToScreen(0, 0), { x: 0, y: -1 });
+    close(compassToScreen(90, 0), { x: 1, y: 0 });
+    close(compassToScreen(90, 90), { x: 0, y: -1 }); // heading up on an easterly course
+  });
+});
+
+describe("the ship drawn at its true scale or as a symbol", () => {
+  it("is drawn to scale when large enough, and as a fixed-size symbol when not", () => {
+    expect(shipDrawScale(2, 40, "auto")).toBe(2);
+    expect(shipDrawScale(0.01, 40, "auto")).toBeCloseTo(48 / 40); // a 48-pixel symbol
+    expect(shipDrawScale(0.01, 40, "true")).toBe(0.01);
+    expect(shipDrawScale(2, 40, "symbol")).toBeCloseTo(48 / 40);
+  });
+
+  it("places ship-relative points round her true position on screen", () => {
+    const c = cam();
+    const pose = { x: 0, y: 0, heading: 90 };
+    close(shipToScreen(c, pose, 2, 10, 0), { x: 420, y: 300 }); // her bow, east of her, on screen right
+  });
+
+  it("has a pointed bow forward and a transom aft", () => {
+    const pts = hullOutline(40, 12);
+    const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);
+    expect(Math.max(...xs)).toBe(20);
+    expect(Math.min(...xs)).toBe(-20);
+    expect(Math.max(...ys)).toBeCloseTo(6);
+    expect(pts.filter((p) => p[0] === 20)).toHaveLength(1);
+  });
+
+});
+
+describe("rig and rudder", () => {
+  it("square yards lie across the mast at their brace angle", () => {
+    const [a, b] = yardEnds(-1, 90, 20); // braced square
+    expect(a[0]).toBeCloseTo(-1);
+    expect(a[1]).toBeCloseTo(-10);
+    expect(b[0]).toBeCloseTo(-1);
+    expect(b[1]).toBeCloseTo(10);
+    const [c, d] = yardEnds(0, 30, 20); // braced sharp up
+    expect(Math.abs(c[1] - d[1])).toBeCloseTo(10); // 20·sin 30
+  });
+
+  it("fore-and-aft sails run aft from the luff, sheeted to the side the brace names", () => {
+    const { luff, clew } = foreAftSail(10, 20, 10); // + brace: sheeted to larboard
+    expect(luff[0]).toBeGreaterThan(clew[0]);
+    expect(clew[1]).toBeLessThan(0); // larboard is −y
+    expect(foreAftSail(10, -20, 10).clew[1]).toBeGreaterThan(0);
+  });
+
+  it("the rudder's trailing edge goes to starboard for + rudder (turning her to starboard)", () => {
+    const { pivot, tip } = rudderBlade(40, 10, 5);
+    expect(pivot).toEqual([-20, 0]);
+    expect(tip[0]).toBeLessThan(-20);
+    expect(tip[1]).toBeGreaterThan(0);
+  });
+});
+
+describe("vectors and scales", () => {
+  it("draws forces on a log scale by default, so small and large both show", () => {
+    expect(forceLength(0, "log", 30)).toBe(0);
+    const small = forceLength(1_000, "log", 30), big = forceLength(100_000, "log", 30);
+    expect(big / small).toBeLessThan(10);
+    expect(forceLength(100_000, "linear", 30) / forceLength(1_000, "linear", 30)).toBeCloseTo(100);
+  });
+
+  it("picks a round scale bar in yards, cables or miles", () => {
+    expect(scaleBar(1, 150)).toMatchObject({ label: "100 yd" });
+    expect(scaleBar(0.05, 150)).toMatchObject({ label: "1 mi" });
+    const b = scaleBar(0.5, 150);
+    expect(b.px).toBeLessThanOrEqual(150);
+    expect(b.px).toBeCloseTo(b.metres * 0.5);
+  });
+
+  it("measures range and bearing", () => {
+    const r = rangeBearing({ x: 0, y: 0 }, { x: 1852, y: 1852 });
+    expect(r.bearing).toBeCloseTo(45);
+    expect(r.metres).toBeCloseTo(1852 * Math.SQRT2);
+    expect(r.label).toMatch(/1\.41 mi/);
+  });
+});
+
+describe("sailing geometry", () => {
+  it("the dead angle: the headings she cannot lie, either side of the wind", () => {
+    expect(deadAngle(45, 60)).toEqual({ from: 345, to: 105 });
+  });
+
+  it("lay lines run down from the mark at her made-good angle off the wind", () => {
+    const [stbd, lbd] = layLines({ x: 0, y: 0 }, 0, 70, 1000); // wind from the north
+    expect(stbd.y).toBeLessThan(0); // downwind of the mark
+    expect(Math.abs(stbd.x)).toBeCloseTo(1000 * Math.sin(70 * Math.PI / 180));
+    expect(Math.sign(stbd.x)).toBe(-Math.sign(lbd.x));
+  });
+
+  it("the master's lane is a strip either side of the wind's line through the mark", () => {
+    const [left, right] = laneEdges({ x: 0, y: 0 }, 0, 1852, 5000);
+    expect(left[0].x).toBeCloseTo(-1852);
+    expect(right[0].x).toBeCloseTo(1852);
+    expect(left[1].y).toBeCloseTo(-5000);
+  });
+});

@@ -1,0 +1,128 @@
+/**
+ * Browser smoke test of the god-view page against a real game. Slow and needs Chromium and a
+ * built page, so it is skipped unless VIZ_E2E=1. Run it with ./scripts/test.sh viz.
+ */
+import { existsSync, mkdirSync } from "node:fs";
+import { createRequire } from "node:module";
+import { join } from "node:path";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { demo } from "../../src/cli/scenarios.ts";
+import { createSession, execute, tick, type Session } from "../../src/cli/session.ts";
+import { startVizServer, type VizServer } from "../../src/cli/viz-server.ts";
+
+const RUN = process.env.VIZ_E2E === "1";
+const PAGE = join(import.meta.dirname, "../../tools/viz/dist");
+const SHOTS = process.env.VIZ_SHOTS ?? "";
+
+/** The few Playwright calls used here (Playwright is pre-installed, not a project dependency). */
+interface Page {
+  on(ev: "pageerror", fn: (e: Error) => void): void;
+  on(ev: "console", fn: (m: { type(): string; text(): string }) => void): void;
+  goto(url: string): Promise<unknown>;
+  waitForFunction<A>(fn: (arg: A) => unknown, arg?: A, opts?: { timeout: number }): Promise<unknown>;
+  waitForTimeout(ms: number): Promise<void>;
+  evaluate<T>(fn: () => T): Promise<T>;
+  textContent(sel: string): Promise<string | null>;
+  locator(sel: string): { count(): Promise<number> };
+  fill(sel: string, text: string): Promise<void>;
+  press(sel: string, key: string): Promise<void>;
+  click(sel: string): Promise<void>;
+  screenshot(opts: { path: string }): Promise<unknown>;
+}
+interface Browser { newPage(opts: object): Promise<Page>; close(): Promise<void> }
+interface PW { chromium: { launch(opts: object): Promise<Browser> } }
+interface VizHandle {
+  store: { history: unknown[]; live: { t: number } | null; current(): { t: number } | null; seek(t: number): void; goLive(): void };
+  renders: number;
+  connected: boolean;
+  send(line: string): void;
+  layers: Record<string, boolean>;
+  cam: { scale: number };
+}
+
+function loadPlaywright(): PW {
+  const req = createRequire(import.meta.url);
+  for (const p of ["playwright", "/opt/node-tools/node_modules/playwright"]) {
+    try { return req(p) as PW; } catch { /* try the next */ }
+  }
+  throw new Error("Playwright not found");
+}
+
+describe.skipIf(!RUN)("the god-view page", () => {
+  let browser: Browser, page: Page, server: VizServer, session: Session;
+  const errors: string[] = [];
+
+  beforeAll(async () => {
+    if (!existsSync(join(PAGE, "index.html"))) throw new Error("build the page first: npm run viz:build");
+    session = createSession(demo(1), { scenario: "demo", seed: 1, autoPause: false });
+    server = await startVizServer(session, { port: 0, staticDir: PAGE, liveHz: 10 });
+    execute(session, "make sail plain sail");
+    execute(session, "full and by");
+    execute(session, "wait 10");
+    const { chromium } = loadPlaywright();
+    browser = await chromium.launch({ args: ["--use-gl=swiftshader", "--enable-unsafe-swiftshader"] });
+    page = await browser.newPage({ viewport: { width: 1400, height: 900 }, deviceScaleFactor: 1 });
+    page.on("pageerror", (e) => errors.push(String(e)));
+    page.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
+    await page.goto(server.url);
+    await page.waitForFunction(() => {
+      const v = (window as unknown as { __viz?: VizHandle }).__viz;
+      return !!v && v.connected && v.store.history.length > 100 && v.renders > 5;
+    }, undefined, { timeout: 30_000 });
+  }, 60_000);
+
+  afterAll(async () => {
+    await browser?.close();
+    await server?.close();
+  });
+
+  const viz = <T>(fn: () => T) => page.evaluate(fn);
+  const shot = async (name: string) => {
+    if (!SHOTS) return;
+    mkdirSync(SHOTS, { recursive: true });
+    await page.screenshot({ path: join(SHOTS, `${name}.png`) });
+  };
+
+  it("loads the history, draws, and has no errors", async () => {
+    const n = await viz(() => (window as unknown as { __viz: VizHandle }).__viz.store.history.length);
+    expect(n).toBeGreaterThan(250); // ten minutes kept every 2 s, plus events
+    await page.waitForTimeout(700);
+    expect(await page.textContent("#hud")).toMatch(/log \d+\.\d\d kn/);
+    expect(await page.textContent("#captain")).toMatch(/the captain is told/);
+    expect(await page.locator("#stress .bar").count()).toBeGreaterThan(5);
+    expect(await page.textContent("#log")).toMatch(/Sail set as ordered/);
+    await shot("live");
+    expect(errors).toEqual([]);
+  });
+
+  it("follows the game as it runs, and shows orders typed on the page", async () => {
+    await page.fill("#cmd-input", "steer W");
+    await page.press("#cmd-input", "Enter");
+    await page.waitForFunction(() => /steer W/.test(document.querySelector("#log")!.textContent ?? ""), undefined, { timeout: 5000 });
+    const t0 = await viz(() => (window as unknown as { __viz: VizHandle }).__viz.store.current()!.t);
+    for (let i = 0; i < 40; i++) tick(session, 1); // 20 steps at ×1
+    await page.waitForFunction((t) => (window as unknown as { __viz: VizHandle }).__viz.store.current()!.t >= t + 10, t0, { timeout: 5000 });
+    await page.waitForTimeout(400);
+    await shot("after-order");
+    expect(errors).toEqual([]);
+  });
+
+  it("scrubs back to an earlier moment and returns to live", async () => {
+    await viz(() => (window as unknown as { __viz: VizHandle }).__viz.store.seek(120));
+    await page.waitForTimeout(400);
+    expect(await page.textContent("#clock")).toBe("08:02:00");
+    expect(await page.textContent("#mode")).toMatch(/paused/);
+    await shot("scrubbed");
+    await page.click("#btn-live");
+    await page.waitForTimeout(400);
+    expect(await page.textContent("#mode")).toBe("live");
+    expect(errors).toEqual([]);
+  });
+
+  it("turns on every layer without errors", async () => {
+    await viz(() => { const v = (window as unknown as { __viz: VizHandle }).__viz; for (const k of Object.keys(v.layers)) v.layers[k] = true; v.cam.scale = 7; });
+    await page.waitForTimeout(500);
+    await shot("all-layers");
+    expect(errors).toEqual([]);
+  });
+});

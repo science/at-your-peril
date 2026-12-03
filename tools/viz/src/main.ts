@@ -1,0 +1,351 @@
+/**
+ * The god-view page: connects to a game started with --viz (or opens a recording), keeps the
+ * frames, and draws the selected one. See docs/design/dev-visualizer.md.
+ */
+import GUI from "lil-gui";
+import { Application } from "pixi.js";
+import type { Frame, ShipFrame } from "../../../src/inspect/frame.ts";
+import { createCharts, clock } from "./charts.ts";
+import { rangeBearing, screenToWorld, shipDrawScale, worldToScreen, type Camera, type Pt } from "./geometry.ts";
+import { COLORS, createScene, draw, type Layers, type View } from "./render.ts";
+import { createStore, type PlacedEvent } from "./store.ts";
+
+const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+const hex = (n: number) => `#${n.toString(16).padStart(6, "0")}`;
+const COMPASS = ["N", "NbE", "NNE", "NEbN", "NE", "NEbE", "ENE", "EbN", "E", "EbS", "ESE", "SEbE", "SE", "SEbS", "SSE", "SbE", "S", "SbW", "SSW", "SWbS", "SW", "SWbW", "WSW", "WbS", "W", "WbN", "WNW", "NWbW", "NW", "NWbN", "NNW", "NbW"];
+const point = (deg: number) => COMPASS[Math.round((((deg % 360) + 360) % 360) / 11.25) % 32]!;
+const deg3 = (d: number) => `${String(Math.round(((d % 360) + 360) % 360) % 360).padStart(3, "0")}°`;
+const signed = (d: number, p = 1) => `${d >= 0 ? "+" : ""}${d.toFixed(p)}`;
+const KN = 1852 / 3600;
+
+const store = createStore();
+const layers: Layers = {
+  wind: true, track: true, events: true, nav: true, deadAngle: true,
+  hull: true, rig: true, sailForces: false, rudder: true, motion: true, forces: false, intent: true, ghost: false,
+};
+const view: View = { scaleMode: "auto", headingUp: false, follow: true, forceScale: "log", forceGain: 26, pxPerKnot: 9, rudderExaggeration: 2 };
+const replay = { playing: false, rate: 5 };
+const cam = { cx: 0, cy: 0, scale: 1.4, rotation: 0 };
+let ghost: { x: number; y: number; heading: number }[] | null = null;
+let ruler: { a: Pt; b: Pt } | null = null;
+let selected: string | null = null;
+let ws: WebSocket | null = null;
+let fileMode = false;
+let renders = 0;
+
+async function boot(): Promise<void> {
+  const mapEl = $("map");
+  const app = new Application();
+  await app.init({ resizeTo: mapEl, antialias: true, background: COLORS.sea, autoDensity: true, resolution: window.devicePixelRatio || 1, preserveDrawingBuffer: true });
+  mapEl.prepend(app.canvas);
+  const scene = createScene(app);
+  const charts = createCharts($("charts"), (t) => { store.seek(t); replay.playing = false; });
+  buildGui();
+  buildLegend();
+  wireControls(app);
+  wireMap(app);
+  connect();
+
+  let last = performance.now(), lastPanels = 0, lastCharts = 0;
+  app.ticker.add(() => {
+    const now = performance.now();
+    const dt = (now - last) / 1000;
+    last = now;
+    if (replay.playing && !store.following) {
+      const span = store.span();
+      store.cursor += dt * replay.rate;
+      if (span && store.cursor >= span.to) { store.cursor = span.to; replay.playing = false; }
+    }
+    const frame = store.current();
+    if (!frame) return;
+    const ship = frame.ships[0]!;
+    const camera = cameraFor(app, ship);
+    draw(scene, {
+      frame, camera, layers, view,
+      track: store.track(),
+      events: store.events().filter((e) => e.t <= frame.t),
+      ghost: store.following ? ghost : null,
+      ruler,
+    });
+    renders++;
+    if (now - lastPanels > 200) { lastPanels = now; panels(frame); timeline(frame); }
+    if (now - lastCharts > 500) { lastCharts = now; charts.update(store.history, frame.t); }
+  });
+  window.addEventListener("resize", () => charts.resize());
+  (window as unknown as { __viz: unknown }).__viz = {
+    store, layers, view, cam, get renders() { return renders; }, get connected() { return ws?.readyState === WebSocket.OPEN; },
+    send: (line: string) => sendCommand(line),
+    png: () => app.renderer.extract.base64(app.stage),
+  };
+}
+
+function cameraFor(app: Application, ship: ShipFrame): Camera {
+  if (view.follow) { cam.cx = ship.pose.x; cam.cy = ship.pose.y; }
+  cam.rotation = view.headingUp ? ship.pose.heading : 0;
+  return { ...cam, width: app.screen.width, height: app.screen.height };
+}
+
+// ── The live link ────────────────────────────────────────────────────────────────────────────
+
+function wsUrl(): string {
+  const q = new URLSearchParams(location.search).get("ws");
+  if (q) return q;
+  return `${location.protocol === "https:" ? "wss" : "ws"}://${location.host}/ws`;
+}
+
+function connect(): void {
+  if (fileMode) return;
+  const conn = $("conn");
+  ws = new WebSocket(wsUrl());
+  ws.onopen = () => { conn.textContent = "connected"; conn.className = "pill ok"; };
+  ws.onclose = () => {
+    conn.textContent = fileMode ? "recording" : "no game (retrying)";
+    conn.className = fileMode ? "pill replay" : "pill bad";
+    if (!fileMode) setTimeout(connect, 2000);
+  };
+  ws.onmessage = (ev) => {
+    const msg = JSON.parse(String(ev.data)) as { type: string; [k: string]: unknown };
+    if (msg.type === "hello") {
+      store.reset({ scenario: (msg.scenario as string) ?? null, seed: (msg.seed as number) ?? null });
+      $("log").textContent = "";
+      $("meta").textContent = `${msg.scenario ?? "?"} · seed ${msg.seed ?? "?"}`;
+    } else if (msg.type === "frames") {
+      const frames = msg.frames as Frame[];
+      store.addFrames(frames);
+      for (const f of frames) for (const e of f.events) if (e.text) logLine(`[${clock(e.t).slice(0, 5)}] ${e.text}`, "ev", e.t);
+    } else if (msg.type === "live") store.setLive(msg.frame as Frame);
+    else if (msg.type === "log") for (const l of msg.lines as string[]) logLine(l, l.startsWith(">") ? "cmd" : "");
+    else if (msg.type === "ghost") ghost = msg.points as typeof ghost;
+  };
+}
+
+function sendCommand(line: string): void {
+  if (ws?.readyState === WebSocket.OPEN) ws.send(JSON.stringify({ type: "command", line }));
+  else logLine("(not connected to a game)", "");
+}
+
+function requestGhost(): void {
+  if (ws?.readyState === WebSocket.OPEN) ws.send(JSON.stringify({ type: "ghost", seconds: layers.ghost ? 120 : 0 }));
+  if (!layers.ghost) ghost = null;
+}
+
+// ── Controls ─────────────────────────────────────────────────────────────────────────────────
+
+function buildGui(): void {
+  const gui = new GUI({ container: $("gui"), title: "Layers and view" });
+  const L = gui.addFolder("Layers");
+  const names: Record<keyof Layers, string> = {
+    wind: "wind grid", track: "track", events: "event flags", nav: "mark, lay lines, lane", deadAngle: "dead angle",
+    hull: "hull and heel", rig: "yards and sails", sailForces: "force on each sail", rudder: "rudder", motion: "speed and wind vectors",
+    forces: "forces by source", intent: "helm target, phase", ghost: "prediction (2 min)",
+  };
+  for (const k of Object.keys(names) as (keyof Layers)[]) {
+    const c = L.add(layers, k).name(names[k]);
+    if (k === "ghost") c.onChange(requestGhost);
+  }
+  const V = gui.addFolder("View");
+  V.add(view, "scaleMode", ["auto", "true", "symbol"]).name("ship scale");
+  V.add(view, "headingUp").name("heading up");
+  V.add(view, "follow").name("follow ship").listen();
+  V.add(view, "forceScale", ["log", "linear"]).name("force scale");
+  V.add(view, "forceGain", 5, 80, 1).name("force arrows");
+  V.add(view, "pxPerKnot", 2, 30, 1).name("px per knot");
+  V.add(view, "rudderExaggeration", 1, 5, 0.5).name("rudder ×");
+  V.close();
+}
+
+function buildLegend(): void {
+  const items: [string, number][] = [
+    ["through water", COLORS.water], ["over ground", COLORS.ground], ["apparent wind", COLORS.apparent], ["true wind", COLORS.trueWind],
+    ["yards: trimmed", COLORS.yard.auto!], ["held", COLORS.yard.hold!], ["shivering", COLORS.yard.luff!], ["aback", COLORS.yard.aback!],
+    ["reefed", COLORS.reefed], ["furled", COLORS.furled], ["lost", COLORS.lost],
+    ["sails", COLORS.forces.sails!], ["hull lift", COLORS.forces.hullLift!], ["cross-flow", COLORS.forces.crossflow!],
+    ["resistance", COLORS.forces.resistance!], ["induced", COLORS.forces.inducedDrag!], ["rudder", COLORS.forces.rudder!],
+  ];
+  $("legend").innerHTML = items.map(([n, c], i) => `${i === 4 || i === 11 ? "<br>" : ""}<i style="background:${hex(c)}"></i>${n}`).join("");
+}
+
+function wireControls(app: Application): void {
+  $("btn-live").onclick = () => { fileMode ? store.seek(store.span()?.to ?? 0) : store.goLive(); replay.playing = false; };
+  $("btn-play").onclick = () => {
+    if (store.following) { const s = store.span(); store.seek(s ? Math.max(s.from, s.to - 300) : 0); }
+    replay.playing = !replay.playing;
+  };
+  $<HTMLSelectElement>("replay-rate").onchange = (e) => { replay.rate = Number((e.target as HTMLSelectElement).value); };
+  $<HTMLInputElement>("scrub").oninput = (e) => { store.seek(Number((e.target as HTMLInputElement).value)); replay.playing = false; };
+  $("btn-save").onclick = () => download(`god-view-${store.meta.scenario ?? "game"}-seed${store.meta.seed ?? 0}-${Math.round(store.span()?.to ?? 0)}s.jsonl`, store.toRecording(), "application/x-ndjson");
+  $("btn-open").onclick = () => $<HTMLInputElement>("file").click();
+  $<HTMLInputElement>("file").onchange = async (e) => {
+    const file = (e.target as HTMLInputElement).files?.[0];
+    if (!file) return;
+    fileMode = true;
+    ws?.close();
+    store.openRecording(await file.text());
+    $("log").textContent = "";
+    for (const ev of store.events()) if (ev.text) logLine(`[${clock(ev.t).slice(0, 5)}] ${ev.text}`, "ev", ev.t);
+    $("meta").textContent = `${file.name} · ${store.meta.scenario ?? "?"} · seed ${store.meta.seed ?? "?"}`;
+  };
+  $("btn-png").onclick = async () => {
+    const data = await app.renderer.extract.base64(app.stage);
+    const a = document.createElement("a");
+    a.href = data;
+    a.download = `god-view-${Math.round(store.current()?.t ?? 0)}s.png`;
+    a.click();
+  };
+  $<HTMLFormElement>("cmd").onsubmit = (e) => {
+    e.preventDefault();
+    const input = $<HTMLInputElement>("cmd-input");
+    if (input.value.trim()) sendCommand(input.value.trim());
+    input.value = "";
+  };
+}
+
+function download(name: string, text: string, type: string): void {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([text], { type }));
+  a.download = name;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+
+function wireMap(app: Application): void {
+  const canvas = app.canvas;
+  const camNow = (): Camera => ({ ...cam, width: app.screen.width, height: app.screen.height });
+  const at = (e: MouseEvent): Pt => { const r = canvas.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
+  let drag: { start: Pt; last: Pt; mode: "pan" | "ruler"; moved: boolean } | null = null;
+
+  canvas.addEventListener("wheel", (e) => {
+    e.preventDefault();
+    const p = at(e), c = camNow();
+    const before = screenToWorld(c, p);
+    cam.scale = Math.min(40, Math.max(0.002, cam.scale * Math.exp(-e.deltaY * 0.0015)));
+    if (!view.follow) {
+      const after = screenToWorld({ ...c, scale: cam.scale }, p);
+      cam.cx += before.x - after.x;
+      cam.cy += before.y - after.y;
+    }
+  }, { passive: false });
+  canvas.addEventListener("mousedown", (e) => { const p = at(e); drag = { start: p, last: p, mode: e.shiftKey ? "ruler" : "pan", moved: false }; });
+  window.addEventListener("mouseup", (e) => {
+    if (drag && !drag.moved && drag.mode === "pan") pick(at(e));
+    if (drag?.mode === "ruler" && !drag.moved) ruler = null;
+    drag = null;
+  });
+  canvas.addEventListener("mousemove", (e) => {
+    const p = at(e);
+    if (drag) {
+      if (Math.hypot(p.x - drag.start.x, p.y - drag.start.y) > 3) drag.moved = true;
+      if (drag.mode === "pan" && drag.moved) {
+        view.follow = false;
+        const c = camNow();
+        const a = screenToWorld(c, drag.last), b = screenToWorld(c, p);
+        cam.cx -= b.x - a.x;
+        cam.cy -= b.y - a.y;
+      } else if (drag.mode === "ruler" && drag.moved) ruler = { a: screenToWorld(camNow(), drag.start), b: screenToWorld(camNow(), p) };
+      drag.last = p;
+    }
+    tooltipAt(p, camNow());
+  });
+  canvas.addEventListener("dblclick", () => { view.follow = true; });
+
+  function pick(p: Pt): void {
+    const f = store.current();
+    if (!f) return;
+    const s = f.ships[0]!;
+    const sp = worldToScreen(camNow(), s.pose);
+    const r = (s.dims.lwl / 2) * shipDrawScale(cam.scale, s.dims.lwl, view.scaleMode) + 8;
+    selected = Math.hypot(sp.x - p.x, sp.y - p.y) < r ? s.id : null;
+    if (selected) (document.querySelector("#inspector")!.parentElement as HTMLDetailsElement).open = true;
+  }
+}
+
+function tooltipAt(p: Pt, c: Camera): void {
+  const tip = $("tooltip");
+  let best: PlacedEvent | null = null, bestD = 10;
+  const t = store.current()?.t ?? Infinity;
+  for (const e of store.events()) {
+    if (e.t > t || !e.text) continue;
+    const sp = worldToScreen(c, e);
+    const d = Math.hypot(sp.x - p.x, sp.y - 9 - p.y);
+    if (d < bestD) { bestD = d; best = e; }
+  }
+  if (!best) { tip.hidden = true; return; }
+  tip.hidden = false;
+  tip.textContent = `${clock(best.t)} ${best.text}`;
+  tip.style.left = `${p.x + 12}px`;
+  tip.style.top = `${p.y + 12}px`;
+}
+
+// ── Panels ───────────────────────────────────────────────────────────────────────────────────
+
+function logLine(text: string, cls: string, t?: number): void {
+  const log = $("log");
+  const div = document.createElement("div");
+  div.textContent = text;
+  if (cls) div.className = cls;
+  if (t !== undefined) div.onclick = () => { store.seek(t); replay.playing = false; };
+  const atBottom = log.scrollHeight - log.scrollTop - log.clientHeight < 30;
+  log.appendChild(div);
+  while (log.childElementCount > 2000) log.firstElementChild!.remove();
+  if (atBottom) log.scrollTop = log.scrollHeight;
+}
+
+function timeline(frame: Frame): void {
+  const span = store.span();
+  const scrub = $<HTMLInputElement>("scrub");
+  if (span) { scrub.min = String(span.from); scrub.max = String(span.to); }
+  scrub.value = String(frame.t);
+  $("clock").textContent = clock(frame.t);
+  const mode = $("mode");
+  mode.textContent = store.following ? "live" : replay.playing ? `replay ×${replay.rate}` : "paused at";
+  mode.className = store.following ? "pill ok" : "pill replay";
+  $("btn-play").textContent = replay.playing ? "❚❚" : "▶";
+}
+
+function panels(frame: Frame): void {
+  const s = frame.ships[0]!;
+  const w = frame.wind;
+  const helm = s.crew.helm;
+  const helmText = helm.kind === "course" ? `course ${deg3(helm.heading)}` : helm.kind === "wind" ? `by the wind, twa ${signed(helm.twa)}°`
+    : helm.kind === "rudder" ? `rudder held ${signed(helm.angle)}°` : `turning ${signed(helm.rate)}°/s`;
+  const hud = [
+    `${clock(frame.t)}   step ${frame.step}`,
+    `${s.name}  ${deg3(s.pose.heading)} ${point(s.pose.heading)}   log ${s.motion.speedKn.toFixed(2)} kn   SOG ${s.motion.sogKn.toFixed(2)} kn  COG ${deg3(s.motion.cogDeg)}`,
+    `leeway ${signed(s.motion.leewayDeg)}°   heel ${signed(s.pose.heel)}°   yaw ${signed(s.motion.r, 2)}°/s`,
+    `rudder ${signed(s.rudder.angle)}° (ordered ${signed(s.rudder.cmd)}°)`,
+    `wind ${point(w.dir)} ${deg3(w.dir)} ${(w.speed / KN).toFixed(1)} kn F${w.force}   apparent ${signed(s.apparent.awa, 0)}° ${(s.apparent.aws / KN).toFixed(1)} kn   sea ${frame.sea.waveHeight.toFixed(1)} m`,
+    `helm: ${helmText}${s.crew.targetHeading !== null ? `  → ${deg3(s.crew.targetHeading)}` : ""}`,
+    `${s.crew.order ?? "no order"}${s.crew.manoeuvre ? `  ·  ${s.crew.manoeuvre.kind}: ${s.crew.manoeuvre.phase}` : ""}`,
+  ];
+  $("hud").textContent = hud.join("\n");
+
+  const c = s.captain;
+  const mark = s.nav.mark ? rangeBearing(s.pose, s.nav.mark) : null;
+  const rows: [string, string, string][] = [
+    ["", "truth", "the captain is told"],
+    ["heading", `${s.pose.heading.toFixed(1)}°`, `${c.headingName} (${c.heading}°)`],
+    ["speed", `${s.motion.speedKn.toFixed(2)} kn`, `${c.speedKn} kn by the log`],
+    ["leeway / heel", `${s.motion.leewayDeg.toFixed(1)}° / ${s.pose.heel.toFixed(1)}°`, `${c.leewayDeg}° / ${c.heelDeg}°`],
+    ["wind", `${w.dir.toFixed(0)}° ${(w.speed / KN).toFixed(1)} kn`, `${c.wind.dirName} force ${c.wind.force}, ${c.wind.relative}`],
+    ["position", `${(s.pose.x / 1852).toFixed(2)} E, ${(s.pose.y / 1852).toFixed(2)} N mi`, "dead reckoning only"],
+    ["mark", mark ? mark.label : "—", c.mark ? `${c.mark.bearingName}, ${c.mark.distanceNm} mi` : "—"],
+    ["sail", `${s.sails.filter((x) => x.set && !x.lost).length} set`, c.sails],
+    ["point of sail", `twa ${signed(s.apparent.twa, 0)}°`, c.pointOfSail],
+  ];
+  $("captain").innerHTML = rows.map((r, i) => `<tr>${r.map((x) => (i === 0 ? `<td><b>${x}</b></td>` : `<td>${x}</td>`)).join("")}</tr>`).join("");
+
+  $("stress").innerHTML = s.sections.map((x) => {
+    const col = x.lost ? "#a33c3c" : x.stress > 1 ? "#ff6b6b" : x.stress > 0.8 ? "#ffa94d" : "#51cf66";
+    const pct = Math.min(100, (x.stress / 1.5) * 100);
+    return `<div class="bar${x.lost ? " lost" : ""}"><span>${x.id}</span><span class="track"><span class="fill" style="display:block;width:${pct}%;background:${col}"></span></span><span>${x.lost ? "lost" : x.stress.toFixed(2)}</span></div>`;
+  }).join("");
+
+  const work = s.crew.work.map((j) => `<div>${j.lane}: ${j.op} ${j.sail} ${Math.round(j.progress * 100)}%</div>`).join("") || "<div>no sail handling in hand</div>";
+  $("crew").innerHTML = `<div>order: ${s.crew.order ?? "none"}</div><div>sail order: ${s.crew.sailOrder ?? "none"}</div>`
+    + `<div>manoeuvre: ${s.crew.manoeuvre ? `${s.crew.manoeuvre.kind}, ${s.crew.manoeuvre.phase}` : "none"}</div>`
+    + `<div>close-hauled ${s.nav.closeHauledTwa.toFixed(1)}°, makes good ${s.nav.madeGoodTwa.toFixed(1)}°</div>${work}`;
+
+  if (selected) $("inspector").textContent = JSON.stringify(frame.ships.find((x) => x.id === selected) ?? null, (_k, v) => (typeof v === "number" ? Math.round(v * 1000) / 1000 : v), 1);
+}
+
+void boot();

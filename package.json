@@ -11,13 +11,19 @@
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "start": "tsx src/cli/main.ts",
-    "trials": "tsx src/trials/report.ts"
+    "trials": "tsx src/trials/report.ts",
+    "viz": "vite --config tools/viz/vite.config.ts",
+    "viz:build": "vite build --config tools/viz/vite.config.ts"
   },
   "devDependencies": {
     "@types/node": "^22.20.7",
     "@types/ws": "^8.18.2",
+    "lil-gui": "^0.21.0",
+    "pixi.js": "^8.23.0",
     "tsx": "^4.23.15",
     "typescript": "^5.9.3",
+    "uplot": "^1.6.32",
+    "vite": "^8.4.1",
     "vitest": "^3.2.7"
   },
   "dependencies": {

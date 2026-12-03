@@ -33,6 +33,13 @@ describe("the god-view frame", () => {
     expect(s.captain.speedKn * 2).toBe(Math.round(s.captain.speedKn * 2)); // the captain's view, for comparison
   });
 
+  it("reports the rudder ordered within its stops, as the helm can give it", () => {
+    const w = frigateAtSea({ heading: 300, speedKn: 6 });
+    w.ship.rudderCmd = -114.6; // the helmsman's raw demand in a hard turn
+    const s = snapshot(w).ships[0]!;
+    expect(s.rudder.cmd).toBe(-s.rudder.max);
+  });
+
   it("shows the crew's intent: order, manoeuvre phase, helm target, the mark", () => {
     const w = frigateAtSea({ heading: 300, speedKn: 6 });
     issueOrder(w, { kind: "beat-to", bearing: 0, distanceNm: 3 });
@@ -48,11 +55,13 @@ describe("the god-view frame", () => {
     expect(s.crew.manoeuvre).toMatchObject({ kind: "tack" });
   });
 
-  it("carries the events of the step it was taken after", () => {
+  it("carries the events of the step it was taken after, in the officers' words", () => {
     const w = frigateAtSea({ heading: 90 });
     issueOrder(w, { kind: "tack" });
     const events = stepWorld(w);
-    expect(snapshot(w, events).events).toEqual(events);
+    const f = snapshot(w, events);
+    expect(f.events).toHaveLength(events.length);
+    expect(f.events[0]).toMatchObject({ ...events[0], text: "“Ready about! Stations for stays!”" });
     expect(snapshot(w).events).toEqual([]);
   });
 

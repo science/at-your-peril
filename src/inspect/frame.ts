@@ -14,6 +14,7 @@ import { seaYawSpectrum } from "../sea/effects.ts";
 import type { MastId, SailKind, TrimGroupId, TrimMode } from "../ship/types.ts";
 import { beaufortForce } from "../weather/beaufort.ts";
 import { envOf, type GameEvent, type World } from "../orders/world.ts";
+import { describeEvent } from "../present/text.ts";
 import { describeOrder, perceive, type CaptainView } from "../present/view.ts";
 
 export const FRAME_VERSION = 1;
@@ -36,12 +37,14 @@ export interface Frame {
   sea: { waveHeight: number; period: number };
   current: { east: number; north: number };
   ships: ShipFrame[];
-  /** Events raised by the step this frame follows. */
-  events: GameEvent[];
+  /** Events raised by the step this frame follows, with the officers' words (null if unremarked). */
+  events: FrameEvent[];
   /** Reserved for gunnery: shot in flight, and effects such as splashes and smoke. */
   projectiles: unknown[];
   effects: unknown[];
 }
+
+export type FrameEvent = GameEvent & { text: string | null };
 
 export interface ShipFrame {
   id: string;
@@ -58,6 +61,7 @@ export interface ShipFrame {
     u: number; v: number; r: number;
     speedKn: number; sogKn: number; cogDeg: number; leewayDeg: number;
   };
+  /** Angle and the angle ordered (deg, + turns her to starboard), within the stops at ±max. */
   rudder: { angle: number; cmd: number; max: number };
   apparent: { awa: number; aws: number; twa: number; tws: number };
   trim: Record<TrimGroupId, { brace: number; mode: TrimMode }>;
@@ -109,7 +113,7 @@ export function snapshot(world: World, events: GameEvent[] = []): Frame {
     sea: { waveHeight: world.sea.waveHeight, period: seaYawSpectrum(world.sea.waveHeight).period },
     current: { ...world.current },
     ships: [shipFrame(world)],
-    events: events.map((e) => JSON.parse(JSON.stringify(e)) as GameEvent),
+    events: events.map((e) => ({ ...(JSON.parse(JSON.stringify(e)) as GameEvent), text: describeEvent(e, world) })),
     projectiles: [],
     effects: [],
   };
@@ -142,7 +146,7 @@ function shipFrame(world: World): ShipFrame {
       speedKn: tel?.speedKn ?? toKnots(ship.u), sogKn: tel?.sogKn ?? 0, cogDeg: tel?.cogDeg ?? ship.heading,
       leewayDeg: tel?.leewayDeg ?? 0,
     },
-    rudder: { angle: ship.rudder, cmd: ship.rudderCmd, max: cls.rudder.maxAngle },
+    rudder: { angle: ship.rudder, cmd: Math.max(-cls.rudder.maxAngle, Math.min(cls.rudder.maxAngle, ship.rudderCmd)), max: cls.rudder.maxAngle },
     apparent: { awa: tel?.awa ?? 0, aws: tel?.aws ?? 0, twa: tel?.twa ?? 0, tws: tel?.tws ?? 0 },
     trim: JSON.parse(JSON.stringify(ship.trim)) as ShipFrame["trim"],
     sails: cls.sails.map((s) => {
