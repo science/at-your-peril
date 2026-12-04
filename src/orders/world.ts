@@ -15,6 +15,8 @@ import { bestBrace, trimToWind } from "../sailing/trim.ts";
 import { stepShip, type Env, type Telemetry } from "../sailing/step.ts";
 import { NO_CURRENT, type Current } from "../sea/effects.ts";
 import { createShip } from "../ship/ship.ts";
+import type { SeaObject } from "../objects/objects.ts";
+import { createContactState, detectContacts, type ContactState } from "../contact/contact.ts";
 import type { ShipClass, ShipState } from "../ship/types.ts";
 import { beaufortForce, probableWaveHeight } from "../weather/beaufort.ts";
 import { createSea, stepSea, type SeaState } from "../weather/sea-state.ts";
@@ -37,6 +39,10 @@ export interface World {
   t: number;
   /** The latitude and longitude of the world's (0, 0); positions are metres from here. */
   origin: LatLon;
+  /** Buoys, mark boats and other things in the sea that are not ships. */
+  objects: SeaObject[];
+  /** What the ship's hull is touching now. */
+  contacts: ContactState;
   cls: ShipClass;
   ship: ShipState;
   crew: CrewState;
@@ -79,6 +85,7 @@ export interface WorldSetup {
   weatherliness: Weatherliness;
   /** Where on the globe the world's (0, 0) lies; DEFAULT_ORIGIN if not given. */
   origin?: LatLon;
+  objects?: SeaObject[];
 }
 
 /**
@@ -97,6 +104,8 @@ export function createWorld(setup: WorldSetup): World {
   return {
     t: 0,
     origin: { ...(setup.origin ?? DEFAULT_ORIGIN) },
+    objects: structuredClone(setup.objects ?? []),
+    contacts: createContactState(),
     cls: setup.cls,
     ship,
     crew: createCrew(setup.weatherliness, { kind: "course", heading: setup.heading }),
@@ -124,18 +133,30 @@ export function stepWorld(world: World): GameEvent[] {
   stepSea(world.sea, toKnots(world.wind.meanSpeed), DT);
   const env = envOf(world);
   const crewEvents = stepCrew(world.crew, world.ship, env, DT, world.rng);
+  const prev = { x: world.ship.x, y: world.ship.y, heading: world.ship.heading };
   const tel = stepShip(world.ship, world.cls, env, DT, world.rng);
   world.tel = tel;
   world.t += DT;
   const t = world.t;
 
   const events: GameEvent[] = crewEvents.map((e) => fromCrew(t, e));
+  if (world.objects.length) events.push(...contactEvents(world, prev));
   for (const lost of rigCheck(world.ship, world.cls, tel.sectionStress, DT, world.rng)) {
     events.push({ t, type: "SparCarriedAway", significance: 3, data: { section: lost.section, sections: lost.sections, sails: lost.sails } });
   }
   events.push(...watchFor(world, tel));
   events.push(...updateOrders(world, crewEvents, tel));
   return events;
+}
+
+function contactEvents(world: World, prev: { x: number; y: number; heading: number }): GameEvent[] {
+  const { ship, cls, t } = world;
+  const now = { x: ship.x, y: ship.y, heading: ship.heading };
+  const r = detectContacts(world.contacts, cls.hull, prev, now, DT, world.objects);
+  return [
+    ...r.started.map((c): GameEvent => ({ t, type: "ContactStarted", significance: 2, data: { object: c.object, part: c.part, side: c.side, speedKn: c.speedKn, x: c.at.x, y: c.at.y } })),
+    ...r.ended.map((id): GameEvent => ({ t, type: "ContactEnded", significance: 0, data: { object: id } })),
+  ];
 }
 
 const CREW_SIGNIFICANCE: Record<CrewEvent["type"], GameEvent["significance"]> = {

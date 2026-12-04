@@ -43,11 +43,25 @@ export interface Frame {
    */
   chart: { origin: LatLon };
   ships: ShipFrame[];
+  /** Buoys, mark boats and other things in the sea (added 2026-12-03; absent in older recordings). */
+  objects: ObjectFrame[];
   /** Events raised by the step this frame follows, with the officers' words (null if unremarked). */
   events: FrameEvent[];
   /** Reserved for gunnery: shot in flight, and effects such as splashes and smoke. */
   projectiles: unknown[];
   effects: unknown[];
+}
+
+export interface ObjectFrame {
+  id: string;
+  name: string;
+  kind: string;
+  pose: { x: number; y: number; heading: number };
+  /** A capsule: a segment of half-length `half` along the heading, swept by `radius` (m). */
+  footprint: { half: number; radius: number };
+  height: number;
+  /** Something is in contact with it now. */
+  touching: boolean;
 }
 
 export type FrameEvent = GameEvent & { text: string | null };
@@ -120,6 +134,10 @@ export function snapshot(world: World, events: GameEvent[] = []): Frame {
     current: { ...world.current },
     chart: { origin: { ...world.origin } },
     ships: [shipFrame(world)],
+    objects: world.objects.map((o) => ({
+      id: o.id, name: o.name, kind: o.kind, pose: { x: o.x, y: o.y, heading: o.heading },
+      footprint: { ...o.footprint }, height: o.height, touching: !!world.contacts.touching[o.id],
+    })),
     events: events.map((e) => ({ ...(JSON.parse(JSON.stringify(e)) as GameEvent), text: describeEvent(e, world) })),
     projectiles: [],
     effects: [],

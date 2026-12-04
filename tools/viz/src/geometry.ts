@@ -23,11 +23,6 @@ export const YARD = 0.9144;
 export const CABLE = 185.2;
 export const MILE = 1852;
 
-export function bodyToWorld(pose: Pose, bx: number, by: number): Pt {
-  const h = pose.heading * RAD;
-  return { x: pose.x + bx * Math.sin(h) + by * Math.cos(h), y: pose.y + bx * Math.cos(h) - by * Math.sin(h) };
-}
-
 /** A world offset (east, north) in screen pixels (right, down), at `scale` px/m. */
 function offsetToScreen(rotation: number, e: number, n: number, scale: number): Pt {
   const r = rotation * RAD;
@@ -70,23 +65,8 @@ export function shipToScreen(c: Camera, pose: Pose, drawScale: number, bx: numbe
   return { x: centre.x + o.x, y: centre.y + o.y };
 }
 
-/** Starboard side of the hull in plan, bow to transom, as (fraction of L from midships, fraction of half-beam). */
-const PLAN: [number, number][] = [
-  [0.5, 0], [0.46, 0.34], [0.4, 0.62], [0.3, 0.86], [0.16, 0.98], [0, 1],
-  [-0.18, 0.98], [-0.32, 0.92], [-0.42, 0.84], [-0.5, 0.74],
-];
-
-/** Plan outline of the hull: a rounded bow, full sides, a transom stern. Starboard side first. */
-export function hullOutline(lwl: number, beam: number): BodyPt[] {
-  const stbd = PLAN.map(([fx, fy]): BodyPt => [fx * lwl, (fy * beam) / 2]);
-  const port = stbd.slice(1).reverse().map(([x, y]): BodyPt => [x, -y]);
-  return [...stbd, ...port];
-}
-
-/** The half of the hull on one side of the centreline (side +1 starboard, -1 larboard), for shading the heel. */
-export function hullHalf(lwl: number, beam: number, side: 1 | -1): BodyPt[] {
-  return [...PLAN.map(([fx, fy]): BodyPt => [fx * lwl, (side * fy * beam) / 2]), [-lwl / 2, 0]];
-}
+// The hull's outline is defined once, in the ship model, because collisions use it too.
+export { bodyToWorld, hullOutline, hullHalf } from "../../../src/ship/outline.ts";
 
 /** A square yard: the line across the mast at the brace angle (90 = square). */
 export function yardEnds(mastX: number, brace: number, length: number): [BodyPt, BodyPt] {

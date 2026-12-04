@@ -1,0 +1,61 @@
+/**
+ * Things in the sea that are not ships: buoys and mark boats for sea trials, and the moored
+ * target raft for great-gun exercise. Each has a footprint for collisions: a capsule (a segment
+ * along its heading, of half-length `half`, swept by `radius`); a buoy is a circle (half = 0).
+ *
+ * Buoys of the period were wooden casks or cones moored by a chain to a sinker: a can buoy is
+ * flat-topped, a nun buoy a double cone. Dimensions are typical, not from a particular source.
+ */
+import type { Pt } from "../core/shapes.ts";
+
+export type ObjectKind = "can" | "nun" | "mark-boat" | "target-raft";
+
+export interface Footprint { half: number; radius: number }
+
+export interface SeaObject {
+  id: string;
+  name: string;
+  kind: ObjectKind;
+  /** Position (m, x east, y north) and heading (deg true, the capsule's long axis). */
+  x: number;
+  y: number;
+  heading: number;
+  footprint: Footprint;
+  /** Height above the water (m), for how far off it can be seen. */
+  height: number;
+  /** Moored objects keep their position. */
+  moored: boolean;
+  /** Other names the captain may use for it. */
+  aliases: string[];
+}
+
+export const OBJECT_KINDS: Record<ObjectKind, { footprint: Footprint; height: number; describe: string }> = {
+  can: { footprint: { half: 0, radius: 0.75 }, height: 1.2, describe: "a red can buoy" },
+  nun: { footprint: { half: 0, radius: 0.75 }, height: 1.5, describe: "a black nun buoy" },
+  "mark-boat": { footprint: { half: 2.5, radius: 1 }, height: 6, describe: "a moored boat with a flag" },
+  "target-raft": { footprint: { half: 1.5, radius: 1.5 }, height: 3, describe: "a raft of casks with a canvas screen" },
+};
+
+export function createObject(kind: ObjectKind, opts: { id: string; name: string; x: number; y: number; heading?: number; aliases?: string[] }): SeaObject {
+  const k = OBJECT_KINDS[kind];
+  return {
+    id: opts.id, name: opts.name, kind, x: opts.x, y: opts.y, heading: opts.heading ?? 0,
+    footprint: { ...k.footprint }, height: k.height, moored: true, aliases: opts.aliases ?? [],
+  };
+}
+
+/** The footprint's segment ends (equal for a circle). */
+export function footprintSegment(o: SeaObject): [Pt, Pt] {
+  const h = (o.heading * Math.PI) / 180;
+  const dx = o.footprint.half * Math.sin(h), dy = o.footprint.half * Math.cos(h);
+  return [{ x: o.x - dx, y: o.y - dy }, { x: o.x + dx, y: o.y + dy }];
+}
+
+/** "No. 1", "no 1", "number 1" and "1" all name buoy No. 1; "the mark boat" and "mark boat" alike. */
+const normal = (s: string) => s.toLowerCase().replace(/\b(the|buoy|number)\b/g, "").replace(/\bno\b\.?/g, "").replace(/[^a-z0-9]+/g, "");
+
+export function findObject<T extends { id: string; name: string; aliases?: string[] }>(objects: readonly T[], text: string): T | null {
+  const want = normal(text);
+  if (!want) return null;
+  return objects.find((o) => [o.id, o.name, ...(o.aliases ?? [])].some((n) => normal(n) === want)) ?? null;
+}

@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { snapshot, FRAME_VERSION } from "../../src/inspect/frame.ts";
 import { issueOrder } from "../../src/orders/orders.ts";
-import { createWorld, DEFAULT_ORIGIN, stepWorld } from "../../src/orders/world.ts";
+import { cloneWorld, createWorld, DEFAULT_ORIGIN, stepWorld } from "../../src/orders/world.ts";
+import { createObject } from "../../src/objects/objects.ts";
 import { APOLLO } from "../../src/ship/classes/apollo.ts";
 import { F5_WEATHERLINESS, frigateAtSea, sail } from "../orders/support.ts";
 
@@ -93,5 +94,18 @@ describe("the chart", () => {
       weatherliness: F5_WEATHERLINESS, origin: { lat: -34, lon: 18.5 },
     });
     expect(snapshot(w).chart.origin).toEqual({ lat: -34, lon: 18.5 });
+  });
+});
+
+describe("objects in the sea", () => {
+  it("the frame carries every object with its footprint, and cloning the world copies them", () => {
+    const w = frigateAtSea({ heading: 300 });
+    w.objects.push(createObject("can", { id: "1", name: "No. 1", x: 500, y: 200 }));
+    const o = snapshot(w).objects[0]!;
+    expect(o).toMatchObject({ id: "1", name: "No. 1", kind: "can", pose: { x: 500, y: 200, heading: 0 }, touching: false });
+    expect(o.footprint).toEqual(w.objects[0]!.footprint);
+    const copy = cloneWorld(w);
+    copy.objects[0]!.x = 0;
+    expect(w.objects[0]!.x).toBe(500);
   });
 });

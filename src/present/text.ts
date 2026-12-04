@@ -100,6 +100,18 @@ export function describeEvent(e: GameEvent, world: World): string | null {
     case "SparCarriedAway": return `The ${sectionName(String(d.section))} has carried away, sir!`;
     case "TakenAback": return "She's taken aback, sir!";
     case "MarkReached": return null; // reported through the order
+    case "ContactStarted": {
+      const name = world.objects.find((o) => o.id === d.object)?.name ?? "something";
+      const side = d.side ? String(d.side) : "";
+      switch (d.part) {
+        case "stem": return `We've run down ${name}, sir, fair on the stem!`;
+        case "bow": return `We've struck ${name} with the ${side} bow, sir.`;
+        case "side": return `${cap(name)} has scraped down our ${side} side, sir.`;
+        case "quarter": return `We've touched ${name} with the ${side} quarter, sir.`;
+        default: return `${cap(name)} is under our stern, sir! We've touched it.`;
+      }
+    }
+    case "ContactEnded": return null;
     default: return null;
   }
 }
@@ -114,6 +126,8 @@ function listSections(ids: string[]): string {
   }
   return andList(names);
 }
+
+const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 const andList = (xs: string[]) => xs.length <= 1 ? xs.join("") : `${xs.slice(0, -1).join(", ")} and ${xs.at(-1)}`;
 
