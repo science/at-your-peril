@@ -3,6 +3,26 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-04 (the first lieutenant and Jev: the corpus run)
+
+- **The user approved paid Jev runs as part of the test suite.** `./scripts/test.sh live` asks
+  Jev about the first lieutenant's corpus as well as re-recording the order parser. A full corpus
+  run costs a fraction of a cent.
+- **The corpus has four verdicts, not three:** he asks now; he has it in mind and is waiting out
+  his grace; he has already raised it and been told no; nothing to raise. The situation tells Jev
+  when this very matter was raised and answered. Scoring "waiting out his grace" as silence, and
+  not telling Jev of a refusal, made the first comparison (53%) meaningless.
+- **Result:** rules and Jev agree on 76% of 88 situations, and on at least 90% where the rules are
+  clear (a test holds that). Jev's mean "care" is about 0.77 where he asks or will ask, 0.23 where
+  there is nothing, and 0.6 after the captain has said no. Whether to raise a matter again after
+  a no is left to the user's labels; the rules stay silent until a new order or a new leg.
+- **Fixes the corpus found:** what he has raised is remembered by kind and object, so a no about
+  No. 1 no longer silences a warning about No. 2. Overstanding and the time allowed clear only
+  with a margin, so they no longer blink in and out at their thresholds.
+- **Research (`first-lieutenant-duties.md`):** the 1808 Regulations give the warning of dangers
+  on the course to the master by name. The user is asked (`docs/review/wording-and-roles.txt`)
+  whether the master should speak for those checks. Not changed yet.
+
 ## 2026-12-04 (auto-pause: normal and aggressive)
 
 - **The user asked for two settings.** Auto-pause stopped the clock whenever sail was set or a

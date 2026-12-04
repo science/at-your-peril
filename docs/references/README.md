@@ -20,6 +20,12 @@ were deliberately left out.
 - `jev.md`: research notes on the Jev typed decision model (API, limits, pricing, weaknesses, sources)
 - `sailing-models.md`: sailing-model research (VPPs, square-rig data, Nomoto steering, Beaufort) and calibration targets
 - `language-understanding.md`: options for understanding free-text orders (grammar, local models, Jev, Claude), precedents (Bridge Crew, C-BML, SayCan, HTN), sources
+- `first-lieutenant-duties.md`: who did what among the captain, first lieutenant, master and
+  officer of the watch in a frigate of about 1800, from the 1790 and 1808 Admiralty Regulations,
+  Falconer, Glascock and courts martial (researched 2026-12-04)
+- `period-language.md`: 174 verbatim excerpts of period shipboard speech (Marryat, Basil Hall,
+  Falconer, Dana, Leech, dispatches), grouped by speech act, with patterns and notes on the
+  game's lines (researched 2026-12-04)
 - `naval-glossary.md`: terms and conventions the game uses. Numbers there are working figures
   and need checking against sources before they are tuned in the simulation.
 

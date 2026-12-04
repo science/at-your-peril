@@ -468,8 +468,18 @@ panel.
   command system's recordings are.
 - **Labels:** set `"label": "raise"` or `"leave"` on any line of `situations.jsonl`.
   Regenerating keeps them.
-- **Not built yet:** the offline test that holds the coded rules to the labels and Jev's answers.
-  It needs the labels and the recorded answers first.
+- **Run with Jev (2026-12-04):** the corpus now has 88 situations and four verdicts (asks now;
+  waiting out his grace; already raised and told no; nothing to raise). Rules and Jev agree on
+  76%, and on at least 90% where the rules are clear; `test/cli/lieutenant-jev.test.ts` holds that
+  and checks every situation has a recorded answer. The disagreement left is whether to raise a
+  matter again after the captain's no. The run also found two bugs, fixed: a no about one buoy
+  silenced warnings about the next, and two findings blinked at their thresholds.
+- **The user's labels:** `npx tsx src/cli/lieutenant-corpus.ts review` writes
+  `docs/review/lieutenant-labels.txt`; `import` reads labels and notes back. The test then holds
+  the rules to the labels (80% or more).
+- **Period research** (`docs/references/first-lieutenant-duties.md`): the 1808 Regulations give
+  warnings of dangers on the course to the master. Whether to move those checks to the master's
+  voice is put to the user in `docs/review/wording-and-roles.txt`.
 
 ## Hooks for the crew RPG
 

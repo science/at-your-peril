@@ -62,10 +62,16 @@ Record new decisions in `docs/design/decisions.md` as they are made.
 - **Waiting on the user:** a paid live re-record (`./scripts/test.sh live`) to teach Jev and the
   model the standing order, and to correct the "all plain sail" description. Until then only the
   lexicon understands "make all sail she can carry" and its variants.
-- **Waiting on the user (first lieutenant):** approval of the paid L5 Jev run
-  (`LIVE_JEV=1 npx tsx src/cli/lieutenant-corpus.ts jev`), labels on a sample of
-  `situations.jsonl`, and the open questions listed in the 2026-12-04 session (wording, how often
-  the time-allowed warning repeats, the suite's growth to about 45 s).
+- **Done 2026-12-04 (second session):** normal and aggressive auto-pause; Jev on the first
+  lieutenant's corpus (`./scripts/test.sh live` includes it; the user approved paid Jev runs as
+  part of the suite) and the fixes it found; Jev and Claude taught "make all sail she can carry"
+  and re-recorded; research notes `docs/references/first-lieutenant-duties.md` and
+  `docs/references/period-language.md`.
+- **Waiting on the user:** two review files. `docs/review/lieutenant-labels.txt`: label the corpus
+  situations (`npx tsx src/cli/lieutenant-corpus.ts import` reads them back).
+  `docs/review/wording-and-roles.txt`: whether the master, not the first lieutenant, should warn
+  of dangers on the course (the 1808 Regulations make it his duty), whether the officer of the
+  watch should act, and the period rewording of the officers' lines. Apply the answers.
 - **Next:** sea trials Parts B, C and D, approved by the user: derelicts with mass and drift;
   a target ship under sail on a scripted route (`world.others`); then gunnery in full (firing,
   reload, trajectory, dismounting, the damage model) at a target raft and the target ship.
@@ -117,8 +123,10 @@ are fair game.
 - `./scripts/test.sh command`: the order parser against the commands fixture, offline from
   recorded answers. `./scripts/test.sh live` calls Jev and Claude and re-records them (costs
   money; reads keys from the gitignored `credentials/env.production`).
-- `npx tsx src/cli/lieutenant-corpus.ts generate|jev|report`: the first lieutenant's
-  calibration corpus (`jev` is paid and needs `LIVE_JEV=1` and the user's approval).
+- `npx tsx src/cli/lieutenant-corpus.ts generate|jev|report|review|import`: the first
+  lieutenant's calibration corpus. `jev` asks Jev (paid, very cheap, `LIVE_JEV=1`; approved as
+  part of the suite); `review` writes `docs/review/lieutenant-labels.txt`; `import` reads the
+  user's labels back.
 - `npm run trials`: sea-trials report for the Apollo class against the period targets.
 - `npx tsx src/trials/calibrate.ts [iterations]`: refit the hull coefficients (slow).
 
@@ -228,10 +236,10 @@ These project-specific rules apply on top of the cycle above:
 `./scripts/test.sh unit|typecheck|trials|viz`. For a single file, `npx vitest run <path>`. Do not
 run test runners by hand when the script covers them.
 
-**Test counts** (keep these current when adding tests): 1448 in 72 files, plus 11 browser tests
-skipped by default: architecture 4, cli 72, command 958, contact 6, core 51, crew 33, exercise 28,
-inspect 18, objects 3, orders 110, present 17, sailing 53, sea 3, ship 14, time 9, trials 18,
-viz 39, weather 12.
+**Test counts** (keep these current when adding tests): 1497 in 73 files, plus 11 browser tests
+and 1 live Jev test skipped by default: architecture 4, cli 82, command 989, contact 6, core 51,
+crew 33, exercise 28, inspect 18, objects 3, orders 113, present 17, sailing 53, sea 3, ship 14,
+time 14, trials 18, viz 39, weather 12.
 
 Tests that are slow, costly or that call external services must be **skipped by default** and
 gated behind an environment variable.
