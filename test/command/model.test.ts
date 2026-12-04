@@ -21,6 +21,7 @@ describe("the model's structured output as a reply", () => {
       toReply({ kind: "directive", clarify_about: null, words: "", orders: [{ ...blank, kind: "steer", ...o }] });
     expect(one({ course_kind: "absolute", degrees: 330 })).toMatchObject({ directive: { intent: { course: { kind: "absolute", deg: 330 } } } });
     expect(one({ kind: "make-sail", preset: "topsails" })).toMatchObject({ directive: { intent: { kind: "make-sail", preset: "topsails" } } });
+    expect(one({ kind: "carry-sail" })).toEqual({ kind: "directive", directive: { intent: { kind: "carry-sail" } } });
     expect(one({ kind: "round", mark: "2", side: "starboard" })).toMatchObject({ directive: { intent: { kind: "round", mark: "2", side: "starboard" } } });
     expect(one({ course_kind: "absolute", degrees: 112.5, distance_nm: 0.93 }))
       .toMatchObject({ directive: { intent: { course: { kind: "absolute", deg: 112.5 }, distanceNm: 0.93 } } });

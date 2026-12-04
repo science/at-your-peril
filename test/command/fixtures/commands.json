@@ -13,7 +13,8 @@
       "reefed topsails and topgallants",
       "topsails",
       "plain sail",
-      "all plain sail"
+      "all plain sail",
+      "all sail"
     ],
     "marks": [
       {
@@ -948,6 +949,57 @@
         "every stitch of plain sail she'll carry"
       ],
       "model": []
+    },
+    {
+      "id": "sail-all-sail",
+      "section": "sails",
+      "status": "active",
+      "canonical": "make sail all sail",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "make-sail",
+          "preset": "all sail"
+        }
+      },
+      "lexicon": [
+        "studding sails",
+        "set studding sails",
+        "set the studding sails",
+        "studding sails alow and aloft",
+        "make all sail studding sails alow and aloft"
+      ],
+      "jev": [
+        "get the stunsails on her, alow and aloft",
+        "rig out the studding sail booms and set everything"
+      ],
+      "model": []
+    },
+    {
+      "id": "carry-sail",
+      "section": "sails",
+      "status": "active",
+      "canonical": "make all sail she can carry",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "carry-sail"
+        }
+      },
+      "lexicon": [
+        "make all sail she can carry",
+        "make all the sail she will bear",
+        "carry all she will bear",
+        "crack on",
+        "pile on all she will bear"
+      ],
+      "jev": [
+        "give her all the canvas she can safely bear, and keep it so",
+        "let her have as much sail as she'll stand, Master, whatever the wind does"
+      ],
+      "model": [
+        "I want her driven as hard as is prudent; you judge the canvas and change it as the wind serves, Mr Grant"
+      ]
     },
     {
       "id": "sail-reefed-topsails",

@@ -15,7 +15,7 @@ export interface ModelInterpreter {
   interpret(line: string, ctx: ParseContext): Promise<Reply>;
 }
 
-const KINDS = ["steer", "full-and-by", "tack", "wear", "heave-to", "make-sail", "beat-to", "sail-course", "round", "make-for",
+const KINDS = ["steer", "full-and-by", "tack", "wear", "heave-to", "make-sail", "carry-sail", "beat-to", "sail-course", "round", "make-for",
   "bring-to", "belay"] as const satisfies readonly IntentKind[];
 const SIDE = z.enum(["larboard", "starboard"]).nullable();
 
@@ -59,6 +59,7 @@ The order kinds and their fields (set every field not used to null):
 - "full-and-by": sail close-hauled; tack "larboard" or "starboard" if a tack is named, else null.
 - "tack" (bow through the wind: come about, go about), "wear" (stern through the wind, also gybe or veer), "heave-to" (stop by backing sails; also lie to, bring her to).
 - "make-sail": preset, which must be exactly one of the sail plans listed in the situation.
+- "carry-sail": a standing order to carry as much sail as she safely can, the master choosing the sail and changing it as the wind changes ("make all sail she can carry", "crack on"). It names no sail plan.
 - "beat-to": work to windward to a point at bearing (degrees true) and distance_nm (nautical miles; a bare number is miles).
 - "sail-course": sail the rest of the marked trial course.
 - "round": round a mark; mark is its id from the situation; side "larboard" or "starboard" if the captain says which side to leave it, else null.

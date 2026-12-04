@@ -38,6 +38,12 @@ describe("the layered parse with a classifier", () => {
     expect(calls).toEqual([]);
   });
 
+  it("takes the standing order to carry all the sail she can, which names no sail plan", async () => {
+    const { c } = stub({ carry_sail: 0.9 });
+    const r = await interpret("let her have as much sail as she'll stand", ctx, { jev: c });
+    expect(r.reply).toEqual({ kind: "directive", directive: { intent: { kind: "carry-sail" } } });
+  });
+
   it("takes Jev's verb and reads the course in code", async () => {
     const { c, calls } = stub({ steer_course: 0.95 });
     const r = await interpret("steeer 330", ctx, { jev: c });

@@ -45,14 +45,14 @@ export type JevOutcome =
 
 export const VERB_KIND: Record<Verb, IntentKind> = {
   steer_course: "steer", alter_course: "steer", luff: "steer", bear_away: "steer", steady: "steer",
-  full_and_by: "full-and-by", tack: "tack", wear: "wear", heave_to: "heave-to", make_sail: "make-sail",
+  full_and_by: "full-and-by", tack: "tack", wear: "wear", heave_to: "heave-to", make_sail: "make-sail", carry_sail: "carry-sail",
   beat_to: "beat-to", sail_course: "sail-course", round_mark: "round", make_for: "make-for", bring_to: "bring-to",
   belay: "belay",
 };
 
 const SAY: Record<Verb, string> = {
   steer_course: "steer a course", alter_course: "alter course", luff: "luff", bear_away: "bear away", steady: "steady her",
-  full_and_by: "full and by", tack: "tack", wear: "wear", heave_to: "heave to", make_sail: "make sail",
+  full_and_by: "full and by", tack: "tack", wear: "wear", heave_to: "heave to", make_sail: "make sail", carry_sail: "carry all the sail she can",
   beat_to: "beat to windward", sail_course: "sail the course", round_mark: "round the mark", make_for: "make for the mark",
   bring_to: "bring to by the mark", belay: "belay",
 };
@@ -110,6 +110,7 @@ function values(verb: Verb, clause: string, a: JevAnswers, ctx: ParseContext): J
     case "wear": return ok({ kind: "wear" });
     case "heave_to": return ok({ kind: "heave-to" });
     case "sail_course": return ok({ kind: "sail-course" });
+    case "carry_sail": return ok({ kind: "carry-sail" });
     case "belay": return ok({ kind: "belay" });
     case "make_sail": {
       const sure = confident(a.preset);

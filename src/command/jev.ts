@@ -18,6 +18,7 @@ export const VERB_OPTIONS = {
   wear: "Wear ship: turn away from the wind until it is right astern, then on round onto the other tack, the stern passing through the wind; turning round before the wind: 'wear', 'wear ship', 'wear her round'.",
   heave_to: "Heave to: stop the ship where she lies, by backing a topsail against the wind: 'heave to', 'lie to', 'bring her to'.",
   make_sail: "Set, reduce, reef, furl or change the sail she carries, to a sail plan: 'make sail topsails', 'plain sail', 'reef topsails', 'bare poles'.",
+  carry_sail: "A standing order to carry as much sail as she safely can, the officers choosing the sail and changing it as the wind changes, rather than a named sail plan: 'make all sail she can carry', 'carry all she will bear', 'crack on'.",
   beat_to: "Work to windward to a place a stated distance away on a compass bearing: 'beat to north-east five miles'.",
   sail_course: "Sail the rest of the marked trial course, rounding all the remaining marks in order: 'sail the course', 'finish the course'.",
   round_mark: "Round a named buoy or mark, perhaps leaving it to a named side: 'round No. 1 to larboard', 'leave the wing mark to starboard'.",
@@ -51,7 +52,7 @@ const PRESET_NOTES: Record<string, string> = {
   topsails: "The topsails, jibs and spanker only.",
   "plain sail": "The ordinary working sail: courses, topsails, topgallants, jibs and spanker.",
   // Its wording is part of every recorded Jev request: change it only with a live re-record.
-  "all plain sail": "Every plain sail she has, royals and staysails included: as much as she can carry.",
+  "all plain sail": "Every plain sail she has, royals and staysails included, but no studding sails.",
   "all sail": "All plain sail and the studding sails besides, alow and aloft: everything she has, for running or a chase.",
 };
 
