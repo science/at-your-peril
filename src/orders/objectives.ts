@@ -126,19 +126,28 @@ export function bestMadeGoodKn(world: World, bearing: number): number | null {
   const off = Math.abs(norm180(bearing - windDir)); // the bearing's angle off the wind
   const preset = world.exercise?.parSail ?? "plain sail";
   const { closeHauledTwa, madeGoodTwa } = world.crew.weatherliness;
-  let best: number | null = null;
-  let beating = false;
+  // Her polar: the angle off the wind she makes good at each angle steered, and her speed there.
+  const polar: { made: number; speed: number }[] = [];
   for (const twa of TABLE_TWAS) {
     if (twa < closeHauledTwa - 1e-6) continue;
     const speed = tableSpeed(world.cls, preset, windKn, twa);
     if (speed === null) return null;
     // Leeway: close-hauled she makes good madeGoodTwa, not the angle steered; it fades to nothing by a broad reach.
     const leeway = Math.max(0, (madeGoodTwa - closeHauledTwa) * (1 - (twa - closeHauledTwa) / (112.5 - closeHauledTwa)));
-    const vmg = speed * Math.cos(((twa + leeway - off) * Math.PI) / 180);
-    if (best === null || vmg > best) { best = vmg; beating = twa < closeHauledTwa + 1e-6; }
+    polar.push({ made: twa + leeway, speed });
   }
-  if (best === null) return null;
-  if (beating) best *= BEAT_EFFICIENCY;
+  if (!polar.length) return null;
+  const toward = (a: number) => Math.max(...polar.map((p) => p.speed * Math.cos(((p.made - a) * Math.PI) / 180)));
+  const cos = (deg: number) => Math.cos((deg * Math.PI) / 180);
+  // The angle that makes most good dead downwind: past it, she gybes downwind as she tacks up.
+  const down = polar.reduce((b, p) => (-p.speed * cos(p.made) > -b.speed * cos(b.made) ? p : b)).made;
+  let best: number;
+  // Inside the cone to windward (or to leeward) she sails two boards, one on each tack, and makes
+  // good along the bearing the board's speed toward the wind's axis over the cosine of the bearing
+  // off that axis. Each formula meets the one outside the cone at its edge, so nothing jumps.
+  if (off < madeGoodTwa) best = (toward(madeGoodTwa) * cos(madeGoodTwa)) / cos(off) * beatEfficiency(off, madeGoodTwa);
+  else if (off > down && down < 180 - 1e-6) best = (toward(down) * cos(180 - down)) / cos(180 - off);
+  else best = toward(off);
   const b = (bearing * Math.PI) / 180;
   return best + toKnots(world.current.east * Math.sin(b) + world.current.north * Math.cos(b));
 }
@@ -149,6 +158,18 @@ export function bestMadeGoodKn(world: World, bearing: number): number | null {
  * trials (2026-12-03): about 0.6 of the steady figure.
  */
 const BEAT_EFFICIENCY = 0.62;
+/** The allowance fades from full this far (deg) to windward of the angle she makes good, to none at it: a mark just inside the lay line needs one short board. */
+const BEAT_FADE = 22.5;
+
+/**
+ * The tacking allowance for a bearing `off` degrees off the wind. It depends only on the bearing,
+ * never on which angle of the table sails best, so the estimate changes smoothly as the wind
+ * wanders (a jump of 60% at the table's rows was the bug, 2026-12-04).
+ */
+function beatEfficiency(off: number, madeGoodTwa: number): number {
+  const inside = (madeGoodTwa - off) / BEAT_FADE; // 0 at the lay line, 1 a fade to windward of it
+  return 1 - (1 - BEAT_EFFICIENCY) * Math.min(1, Math.max(0, inside));
+}
 
 /** Her speed (kn) under a plan at a true wind angle, interpolated in the table between forces and angles. */
 function tableSpeed(cls: ShipClass, preset: string, windKn: number, twa: number): number | null {

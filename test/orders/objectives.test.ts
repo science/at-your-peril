@@ -53,6 +53,18 @@ describe("speed made good", () => {
     expect(down).toBeGreaterThan(up);
   });
 
+  it("changes smoothly with the bearing: no jump as the best angle to sail passes from one row of the table to the next", () => {
+    // Regression: the allowance for tacking applied only when close-hauled was the best angle, so a
+    // bearing 13 degrees off the wind flipped between 1.8 and 2.9 knots as the wind wandered.
+    const w = frigateAtSea({ windFrom: 0, windKn: 13 });
+    let prev = bestMadeGoodKn(w, 0)!;
+    for (let b = 0.1; b <= 180; b += 0.1) {
+      const v = bestMadeGoodKn(w, b)!;
+      expect(Math.abs(v - prev), `at ${b.toFixed(1)} degrees off the wind: ${prev.toFixed(2)} to ${v.toFixed(2)} kn`).toBeLessThan(0.05);
+      prev = v;
+    }
+  });
+
   it("what she makes good toward a bearing: all her speed along her course, none across it", () => {
     const w = frigateAtSea({ heading: 90, windFrom: 0 });
     issueOrder(w, { kind: "steer", heading: 90 });
@@ -85,6 +97,26 @@ describe("the estimated finishing time", () => {
     const before = estimateFinish(w)!;
     sail(w, 600);
     expect(estimateFinish(w)! - before).toBeGreaterThan(500);
+  });
+
+  it("hove to, it grows steadily: it does not jump about as the wind wanders", () => {
+    // Regression: hove to below the weather mark, it jumped by 1,500 seconds and back within a second.
+    const w = createTrial("windward-leeward", 1, { par: false });
+    const p = w.exercise!.progress as { started: boolean; startT: number; leg: number };
+    p.started = true;
+    p.startT = 0;
+    p.leg = 1;
+    issueOrder(w, { kind: "make-sail", preset: "plain sail" });
+    issueOrder(w, { kind: "heave-to" });
+    sail(w, 120);
+    let prev = estimateFinish(w)!, worst = 0;
+    for (let i = 0; i < 2 * 2400; i++) {
+      sail(w, 0.5);
+      const est = estimateFinish(w)!;
+      worst = Math.max(worst, Math.abs(est - prev));
+      prev = est;
+    }
+    expect(worst).toBeLessThan(30);
   });
 
   it("there is nothing to estimate with no trial, or once she has finished", () => {
