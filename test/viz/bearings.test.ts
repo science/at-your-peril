@@ -1,0 +1,48 @@
+/** The god view's bearing marks: click a point for its bearing and range from the ship; q, then a click, for a bearing between points; c clears. */
+import { describe, expect, it } from "vitest";
+import { armLeg, bearingLabel, clearMarks, clickMark, createMarks, shipLabel } from "../../tools/viz/src/bearings.ts";
+
+describe("bearing marks", () => {
+  it("a click marks a point, measured from the ship", () => {
+    const m = createMarks();
+    clickMark(m, { x: 100, y: 100 });
+    clickMark(m, { x: -50, y: 0 });
+    expect(m.pins).toEqual([{ x: 100, y: 100 }, { x: -50, y: 0 }]);
+    expect(m.legs).toEqual([]);
+  });
+
+  it("q, then a click: a bearing from the last point to the new one, which can be chained", () => {
+    const m = createMarks();
+    clickMark(m, { x: 0, y: 0 });
+    armLeg(m);
+    expect(m.armed).toBe(true);
+    clickMark(m, { x: 0, y: 500 });
+    expect(m.legs).toEqual([{ a: { x: 0, y: 0 }, b: { x: 0, y: 500 } }]);
+    expect(m.armed).toBe(false);
+    expect(m.pins).toHaveLength(1); // the far end of a leg is not measured from the ship
+    armLeg(m);
+    clickMark(m, { x: 500, y: 500 });
+    expect(m.legs[1]).toEqual({ a: { x: 0, y: 500 }, b: { x: 500, y: 500 } });
+    clickMark(m, { x: 9, y: 9 }); // not armed: a new point from the ship
+    expect(m.pins).toHaveLength(2);
+  });
+
+  it("q with no point yet does nothing; c clears everything", () => {
+    const m = createMarks();
+    armLeg(m);
+    expect(m.armed).toBe(false);
+    clickMark(m, { x: 1, y: 1 });
+    armLeg(m);
+    clearMarks(m);
+    expect(m).toEqual(createMarks());
+  });
+
+  it("labels give the true bearing with its compass point, the range, and from the ship the angle off her head", () => {
+    expect(bearingLabel({ x: 0, y: 0 }, { x: 0, y: 1852 })).toBe("000° N, 1.00 mi");
+    expect(bearingLabel({ x: 0, y: 0 }, { x: 100, y: 0 })).toBe("090° E, 109 yd");
+    const ship = { x: 0, y: 0, heading: 45 };
+    expect(shipLabel(ship, { x: 1000, y: 0 })).toBe("090° E, 5.4 cables, 45° to starboard");
+    expect(shipLabel(ship, { x: -1000, y: 0 })).toBe("270° W, 5.4 cables, 135° to larboard");
+    expect(shipLabel(ship, { x: 1000, y: 1000 })).toBe("045° NE, 7.6 cables, dead ahead");
+  });
+});

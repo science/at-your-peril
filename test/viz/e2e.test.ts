@@ -32,6 +32,8 @@ interface Page {
   click(sel: string): Promise<void>;
   setInputFiles(sel: string, path: string): Promise<void>;
   screenshot(opts: { path: string }): Promise<unknown>;
+  mouse: { click(x: number, y: number): Promise<void> };
+  keyboard: { press(key: string): Promise<void> };
 }
 interface Browser { newPage(opts: object): Promise<Page>; close(): Promise<void> }
 interface PW { chromium: { launch(opts: object): Promise<Browser> } }
@@ -43,6 +45,7 @@ interface VizHandle {
   layers: Record<string, boolean>;
   cam: { scale: number };
   ghost: { t: number }[] | null;
+  bearings: { pins: unknown[]; legs: unknown[]; armed: boolean };
 }
 
 function loadPlaywright(): PW {
@@ -235,6 +238,27 @@ describe.skipIf(!RUN)("the god-view page in a sea trial", () => {
     expect(await page.evaluate(() => (window as unknown as { __viz: VizHandle }).__viz.cam.scale)).toBeCloseTo(scale, 1);
     await page.waitForTimeout(400);
     if (SHOTS) { mkdirSync(SHOTS, { recursive: true }); await page.screenshot({ path: join(SHOTS, "trial.png") }); }
+    expect(errors).toEqual([]);
+  });
+
+  it("measures bearings: a click from the ship, q and a click between points, c clears", async () => {
+    const marks = () => page.evaluate(() => { const b = (window as unknown as { __viz: VizHandle }).__viz.bearings; return { pins: b.pins.length, legs: b.legs.length, armed: b.armed }; });
+    await page.mouse.click(150, 520); // open water, well away from the ship in the middle of the map
+    expect(await marks()).toEqual({ pins: 1, legs: 0, armed: false });
+    await page.keyboard.press("q");
+    expect((await marks()).armed).toBe(true);
+    await page.mouse.click(300, 140);
+    expect(await marks()).toEqual({ pins: 1, legs: 1, armed: false });
+    await page.waitForTimeout(300);
+    if (SHOTS) await page.screenshot({ path: join(SHOTS, "bearings.png") });
+    // Typing an order with a c in it does not clear them.
+    await page.fill("#cmd-input", "c");
+    await page.press("#cmd-input", "c");
+    expect((await marks()).pins).toBe(1);
+    await page.fill("#cmd-input", "");
+    await page.mouse.click(150, 400); // back on the map
+    await page.keyboard.press("c");
+    expect(await marks()).toEqual({ pins: 0, legs: 0, armed: false });
     expect(errors).toEqual([]);
   });
 });

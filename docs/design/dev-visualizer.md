@@ -211,7 +211,14 @@ V0 to V3 make it useful for UAT. V4 makes bugs reportable. V5 is a tuning aid an
   ended.
 - On the page: Save writes the frame file, Open reads one, PNG exports the map. Drag pans,
   the wheel zooms, a double-click follows the ship again, shift-drag measures range and bearing,
-  and clicking the ship opens the inspector.
+  and clicking the ship opens the inspector. Fit zooms to show the ship and every buoy and boat
+  (done by itself when a trial opens).
+- Bearing marks, a testing aid (added 2026-12-03): click the water to mark a point; a dashed
+  line from the ship gives its true bearing, compass point, range and angle off her head, and
+  follows her as she moves. Press `q`, then click, for a fixed bearing and range from the last
+  point to the new one; `q` again chains on from there. Esc cancels a `q`, and `c` clears every
+  mark. The keys do nothing while typing in the order box. The captain's equivalent in the fog
+  of war (bearings by compass from the quarterdeck) is still to be designed.
 - `./scripts/test.sh viz` builds the page and runs the browser smoke test.
 
 ## Decisions taken in this plan

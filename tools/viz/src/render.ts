@@ -9,6 +9,7 @@ import {
   scaleBar, shipDrawScale, shipToScreen, windBarbs, worldToScreen, yardEnds, type Camera, type ForceScale, type Pt, type ScaleMode,
 } from "./geometry.ts";
 import type { PlacedEvent, TrackPoint } from "./store.ts";
+import { bearingLabel, shipLabel, type BearingMarks } from "./bearings.ts";
 
 export interface Layers {
   grid: boolean; wind: boolean; objects: boolean; course: boolean; track: boolean; events: boolean; nav: boolean; deadAngle: boolean;
@@ -31,7 +32,7 @@ export const COLORS = {
   furled: 0x6f7f8a, reefed: 0x9ecbff, lost: 0xa33c3c,
   water: 0x46c7ff, ground: 0x7ae582, current: 0x38d9a9, apparent: 0xffa94d, trueWind: 0xe8f1f5,
   forces: { sails: 0xffffff, windage: 0xb0b0b0, resistance: 0xff6b6b, hullLift: 0x4dabf7, crossflow: 0x9775fa, inducedDrag: 0xf783ac, rudder: 0xffd43b, yawDamping: 0x868e96 } as Record<string, number>,
-  target: 0xffd166, mark: 0xff922b, dead: 0xff6b6b, ghost: 0xc0eb75, ruler: 0xffd166,
+  target: 0xffd166, mark: 0xff922b, dead: 0xff6b6b, ghost: 0xc0eb75, ruler: 0xffd166, bearing: 0x66d9e8,
   can: 0xe03131, nun: 0x212529, boat: 0x8d6e4a, raft: 0xd9b26f, flag: 0xfab005, touch: 0xff3b3b,
   start: 0x51cf66, finish: 0xff8787, gate: 0xfcc419, rounding: 0xff922b, done: 0x5c7c8a, aim: 0xe599f7,
 };
@@ -119,6 +120,8 @@ export interface DrawInput {
   events: PlacedEvent[];
   ghost: { x: number; y: number; heading: number }[] | null;
   ruler: { a: Pt; b: Pt } | null;
+  /** Bearing marks (absent: none). */
+  bearings?: BearingMarks;
 }
 
 export function draw(s: Scene, d: DrawInput): void {
@@ -163,6 +166,7 @@ export function draw(s: Scene, d: DrawInput): void {
   if (L.motion) drawMotion(s, c, frame, ship, view, (ship.dims.lwl / 2) * ds);
   if (L.forces) drawForces(s.overlay, c, ship, P, view);
 
+  if (d.bearings) drawBearings(s, c, ship, d.bearings);
   drawScaleBar(s, c, ds !== c.scale);
   drawNorth(s, c);
   if (d.ruler) {
@@ -313,6 +317,29 @@ function drawCourse(s: Scene, c: Camera, ex: ExerciseFrame): void {
     const m = P(ex.station.at);
     g.circle(m.x, m.y, Math.max(6, ex.station.within * c.scale)).stroke({ width: 1.5, color: pr.finished ? COLORS.done : COLORS.rounding, alpha: 0.9 });
     label(s, `station: within ${Math.round(ex.station.within)} m, ${ex.station.hold} s`, m.x + 10, m.y - 22, COLORS.rounding, 11);
+  }
+}
+
+/** Bearing marks: live from the ship to each point clicked, and fixed between points (q). */
+function drawBearings(s: Scene, c: Camera, ship: ShipFrame, m: BearingMarks): void {
+  const g = s.overlay, col = COLORS.bearing, sp = worldToScreen(c, ship.pose);
+  for (const pin of m.pins) {
+    const p = worldToScreen(c, pin);
+    dashed(g, sp, p, col, 1.5, 0.9, 7, 5);
+    g.circle(p.x, p.y, 4).stroke({ width: 2, color: col });
+    label(s, shipLabel(ship.pose, pin), p.x + 8, p.y - 7, col, 12);
+  }
+  for (const l of m.legs) {
+    const a = worldToScreen(c, l.a), b = worldToScreen(c, l.b);
+    const d = Math.hypot(b.x - a.x, b.y - a.y);
+    if (d >= 1) arrow(g, a, { x: (b.x - a.x) / d, y: (b.y - a.y) / d }, d, col, 1.8, 0.95);
+    g.circle(a.x, a.y, 3).fill(col);
+    label(s, bearingLabel(l.a, l.b), (a.x + b.x) / 2 + 8, (a.y + b.y) / 2 - 7, col, 12);
+  }
+  if (m.armed && m.last) {
+    const p = worldToScreen(c, m.last);
+    g.circle(p.x, p.y, 8).stroke({ width: 1.5, color: col, alpha: 0.8 });
+    label(s, "q: click the far point (Esc cancels)", p.x + 12, p.y + 8, col, 11);
   }
 }
 

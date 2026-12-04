@@ -10,6 +10,7 @@ import { createCharts, clock } from "./charts.ts";
 import { fitScale, rangeBearing, screenToWorld, shipDrawScale, worldToScreen, type Camera, type Pt } from "./geometry.ts";
 import { COLORS, createScene, draw, type Layers, type View } from "./render.ts";
 import { createStore, type PlacedEvent } from "./store.ts";
+import { armLeg, clearMarks, clickMark, createMarks } from "./bearings.ts";
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const hex = (n: number) => `#${n.toString(16).padStart(6, "0")}`;
@@ -34,6 +35,8 @@ const replay = { playing: false, rate: 5 };
 const cam = { cx: 0, cy: 0, scale: 1.4, rotation: 0 };
 let ghost: { x: number; y: number; heading: number }[] | null = null;
 let ruler: { a: Pt; b: Pt } | null = null;
+/** Bearing marks: click the water; q then click for a bearing between points; c clears. */
+const bearings = createMarks();
 let selected: string | null = null;
 let ws: WebSocket | null = null;
 let fileMode = false;
@@ -75,6 +78,7 @@ async function boot(): Promise<void> {
       events: store.events().filter((e) => e.t <= frame.t),
       ghost: store.following ? ghost : null,
       ruler,
+      bearings,
     });
     renders++;
     if (now - lastPanels > 200) { lastPanels = now; panels(frame); timeline(frame); }
@@ -84,6 +88,7 @@ async function boot(): Promise<void> {
   (window as unknown as { __viz: unknown }).__viz = {
     store, layers, view, cam, get ghost() { return ghost; }, get renders() { return renders; }, get connected() { return ws?.readyState === WebSocket.OPEN; },
     send: (line: string) => sendCommand(line),
+    bearings,
     fit: () => { const f = store.current(); if (f) fitView(app, f); },
     png: () => app.renderer.extract.base64(app.stage),
   };
@@ -272,6 +277,16 @@ function wireMap(app: Application): void {
     tooltipAt(p, camNow());
   });
   canvas.addEventListener("dblclick", () => { view.follow = true; });
+  window.addEventListener("keydown", (e) => {
+    const t = e.target as HTMLElement | null;
+    if (t && (t.tagName === "INPUT" || t.tagName === "SELECT" || t.tagName === "TEXTAREA")) return; // typing an order
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.key === "q") armLeg(bearings);
+    else if (e.key === "c") clearMarks(bearings);
+    else if (e.key === "Escape") bearings.armed = false;
+    else return;
+    canvas.style.cursor = bearings.armed ? "crosshair" : "";
+  });
 
   function pick(p: Pt): void {
     const f = store.current();
@@ -279,8 +294,15 @@ function wireMap(app: Application): void {
     const s = f.ships[0]!;
     const sp = worldToScreen(camNow(), s.pose);
     const r = (s.dims.lwl / 2) * shipDrawScale(cam.scale, s.dims.lwl, view.scaleMode) + 8;
-    selected = Math.hypot(sp.x - p.x, sp.y - p.y) < r ? s.id : null;
-    if (selected) (document.querySelector("#inspector")!.parentElement as HTMLDetailsElement).open = true;
+    const onShip = Math.hypot(sp.x - p.x, sp.y - p.y) < r;
+    if (onShip && !bearings.armed) {
+      selected = s.id;
+      (document.querySelector("#inspector")!.parentElement as HTMLDetailsElement).open = true;
+      return;
+    }
+    // The water (or, with q, anywhere): a bearing mark.
+    clickMark(bearings, screenToWorld(camNow(), p));
+    canvas.style.cursor = "";
   }
 }
 
