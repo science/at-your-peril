@@ -1,21 +1,14 @@
 /**
  * The prediction ghost: run a copy of the world ahead under the orders in force, to show where
- * she will be. The world is plain data with a seeded RNG, so the copy runs exactly as the game
- * would if no new order were given. The real world is never touched.
+ * she will be. The copy continues the world's own random stream, so it runs exactly as the game
+ * would if no new order were given: the truth, gust for gust. The real world is never touched.
+ * (The officers' reckoning, orders/reckoning.ts, runs the same copy on its own stream instead.)
  */
-import { cloneWorld, stepWorld, type World } from "../orders/world.ts";
+import { runAhead, type TrackPoint } from "../orders/reckoning.ts";
+import type { World } from "../orders/world.ts";
 
-export interface GhostPoint { t: number; x: number; y: number; heading: number }
-
-const EVERY = 4; // steps: a point every 2 s of game time
+export type GhostPoint = TrackPoint;
 
 export function predict(world: World, seconds: number): GhostPoint[] {
-  const w = cloneWorld(world);
-  const out: GhostPoint[] = [];
-  const steps = Math.round(seconds / 0.5);
-  for (let i = 1; i <= steps; i++) {
-    stepWorld(w);
-    if (i % EVERY === 0 || i === steps) out.push({ t: w.t, x: w.ship.x, y: w.ship.y, heading: w.ship.heading });
-  }
-  return out;
+  return runAhead(world, seconds, { stream: "world" }).track;
 }

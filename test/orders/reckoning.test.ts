@@ -1,0 +1,101 @@
+/**
+ * The officers' reckoning (docs/design/first-lieutenant.md, "The reckoning"): a forecast run on a
+ * copy of the world with its own random stream, so the officer knows his ship and the mean wind but
+ * not the real gusts; and dead reckoning, a straight-line closest approach to each object.
+ */
+import { describe, expect, it } from "vitest";
+import { createObject } from "../../src/objects/objects.ts";
+import { issueOrder } from "../../src/orders/orders.ts";
+import { closestApproaches, reckon, runAhead } from "../../src/orders/reckoning.ts";
+import { frigateAtSea, sail } from "./support.ts";
+
+/** A buoy `ahead` metres along her heading and `abeam` to starboard of it. */
+function buoyOff(w: ReturnType<typeof frigateAtSea>, ahead: number, abeam = 0) {
+  const h = (w.ship.heading * Math.PI) / 180;
+  return createObject("can", {
+    id: "1", name: "No. 1",
+    x: w.ship.x + ahead * Math.sin(h) + abeam * Math.cos(h),
+    y: w.ship.y + ahead * Math.cos(h) - abeam * Math.sin(h),
+  });
+}
+
+describe("the officers' reckoning", () => {
+  it("never changes the world it forecasts", () => {
+    const w = frigateAtSea({ heading: 90 });
+    issueOrder(w, { kind: "steer", heading: 90 });
+    sail(w, 30);
+    const before = structuredClone({ ...w, cls: null, rng: null });
+    const rng = w.rng.getState();
+    reckon(w, 120);
+    expect(structuredClone({ ...w, cls: null, rng: null })).toEqual(before);
+    expect(w.rng.getState()).toEqual(rng);
+  });
+
+  it("is the same for the same world at the same moment: replays stay exact", () => {
+    const w = frigateAtSea({ heading: 90 });
+    sail(w, 30);
+    expect(reckon(w, 120)).toEqual(reckon(w, 120));
+  });
+
+  it("does not know the real gusts: it parts from the true future, which the ghost shows", () => {
+    const w = frigateAtSea({ heading: 90, windKn: 19 });
+    sail(w, 30);
+    const truth = runAhead(w, 300, { stream: "world" }).track.at(-1)!;
+    const his = reckon(w, 300).track.at(-1)!;
+    expect(his.t).toBe(truth.t);
+    expect(Math.hypot(his.x - truth.x, his.y - truth.y)).toBeGreaterThan(0.5);
+    // ...but not by much: he knows his ship and the mean wind.
+    expect(Math.hypot(his.x - truth.x, his.y - truth.y)).toBeLessThan(150);
+  });
+
+  it("raises no inquiries of its own: the officers are off in the copy", () => {
+    const w = frigateAtSea({ preset: "all sail", heading: 90, windKn: 13 }); // studding sails on a reach
+    const r = reckon(w, 600);
+    expect(r.events.some((e) => e.type === "Inquiry")).toBe(false);
+  });
+
+  it("finds how close she will pass each object, and when: a buoy dead ahead, very close aboard", () => {
+    const w = frigateAtSea({ heading: 180, speedKn: 8 }); // running: no leeway to set her off it
+    issueOrder(w, { kind: "steer", heading: 180 });
+    w.objects.push(buoyOff(w, 500));
+    const [c] = reckon(w, 180).closest;
+    expect(c!.object).toBe("1");
+    expect(c!.distance).toBeLessThan(15); // her yaw in his guessed gusts may carry her a few metres either side
+    expect(c!.t).toBeGreaterThan(105); // midships passes it: 500 m at about 4.4 m/s, after the first 20 s at 4.2
+    expect(c!.t).toBeLessThan(140);
+  });
+
+  it("collects what would happen: in the true future she touches that buoy, and when", () => {
+    const w = frigateAtSea({ heading: 180, speedKn: 8 });
+    issueOrder(w, { kind: "steer", heading: 180 });
+    w.objects.push(buoyOff(w, 500));
+    const r = runAhead(w, 180, { stream: "world" });
+    const touch = r.events.find((e) => e.type === "ContactStarted");
+    expect(touch?.data?.object).toBe("1");
+    expect(touch!.t).toBeGreaterThan(95); // 480 m (500 less half her length) at about 4.4 m/s
+    expect(touch!.t).toBeLessThan(125);
+  });
+});
+
+describe("dead reckoning", () => {
+  it("finds the closest approach to a buoy dead ahead, and the time to it", () => {
+    const w = frigateAtSea({ heading: 90, speedKn: 8 });
+    w.objects.push(buoyOff(w, 500));
+    const [a] = closestApproaches(w);
+    expect(a!.object).toBe("1");
+    expect(a!.distance).toBeLessThan(1);
+    expect(a!.inSeconds).toBeGreaterThan(110); // 500 m at about 4 m/s
+    expect(a!.inSeconds).toBeLessThan(130);
+    expect(a!.touches).toBe(true);
+  });
+
+  it("a buoy two cables on the bow passes clear; one already astern is no danger", () => {
+    const w = frigateAtSea({ heading: 90, speedKn: 8 });
+    w.objects.push(buoyOff(w, 500, 60));
+    const [a] = closestApproaches(w);
+    expect(a!.distance).toBeGreaterThan(55);
+    expect(a!.touches).toBe(false);
+    w.objects[0] = buoyOff(w, -300);
+    expect(closestApproaches(w)).toEqual([]);
+  });
+});
