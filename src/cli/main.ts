@@ -1,16 +1,19 @@
 /**
- * The text prototype: `npm start [scenario] [--seed N] [--autopause normal|aggressive|off] [--no-autopause] [--dev] [--viz [port]] [--replay file]`.
+ * The text prototype: `npm start [scenario] [--seed N] [--autopause normal|aggressive|off] [--no-autopause] [--dev] [--viz [port]] [--replay file] [--offline] [--no-journal]`.
  * A readline loop for orders, and a timer that advances real time while the game runs. With
  * --viz, the dev visualizer's page is served at http://localhost:<port>/ and watches the game.
  *
  * Orders are understood offline by the lexicon. With keys (the environment, or the gitignored
  * credentials/env.production), lines it cannot place go to Jev and then Claude, unless --offline.
+ * Every line typed goes in the parse journal, journal/<time>-<scenario>.jsonl (journal.ts), unless
+ * --no-journal; `npx tsx src/cli/journal.ts` reports on them.
  */
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { createInterface } from "node:readline";
 import { parseArgs } from "./args.ts";
 import { readCommandLog, replayCommands, type CommandLog } from "./record.ts";
+import { JOURNAL_DIR } from "./journal.ts";
 import { SCENARIOS } from "./scenarios.ts";
 import { ClaudeInterpreter } from "../command/model.ts";
 import { TypeSafeClassifier } from "../command/jev.ts";
@@ -38,7 +41,10 @@ async function main(argv: string[]): Promise<void> {
   }
 
   const { providers, tiers } = paidTiers(args.offline);
-  const session = createSession(scenario.create(args.seed), { autoPause: args.autoPause, scenario: args.scenario, seed: args.seed, ...(providers ? { providers } : {}) });
+  const journal = args.journal ? journalFile(args.scenario) : null;
+  const session = createSession(scenario.create(args.seed), {
+    autoPause: args.autoPause, scenario: args.scenario, seed: args.seed, ...(providers ? { providers } : {}), ...(journal ? { journal: { file: journal } } : {}),
+  });
   const rl = createInterface({ input: process.stdin, output: process.stdout, prompt: "captain> " });
   let viz: VizServer | null = null;
   let closed = false; // input ended (Ctrl-D, or the end of piped input): no more prompts
@@ -70,6 +76,7 @@ async function main(argv: string[]): Promise<void> {
   if (session.clock.world.exercise) console.log(["", ...execute(session, "orders"), ""].join("\n"));
   if (viz) console.log(`Dev visualizer: ${viz.url}`);
   console.log(tiers);
+  if (journal) console.log(`Journal: ${journal} (every line typed; npx tsx src/cli/journal.ts reports on them)`);
   if (log) {
     console.log(`Replaying ${log.entries.length} orders from ${args.replay} (seed ${args.seed})...`);
     print(replayCommands(session, log));
@@ -105,6 +112,14 @@ async function main(argv: string[]): Promise<void> {
     });
   });
   rl.prompt();
+}
+
+/** A new journal file for this game, under journal/ in the project (gitignored). */
+function journalFile(scenario: string): string {
+  const dir = join(import.meta.dirname, "..", "..", JOURNAL_DIR);
+  mkdirSync(dir, { recursive: true });
+  const stamp = new Date().toISOString().replace(/[:.]/g, "-").slice(0, 19);
+  return join(dir, `${stamp}-${scenario}.jsonl`);
 }
 
 /** The paid tiers of the order parser, for the keys the player has; and a line saying which. */

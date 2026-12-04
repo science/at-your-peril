@@ -1,6 +1,6 @@
 import { AUTO_PAUSE_MODES, type AutoPause } from "../time/controller.ts";
 
-/** `npm start [scenario] [--seed N] [--autopause normal|aggressive|off] [--no-autopause] [--dev] [--viz [port]] [--replay file] [--offline]` */
+/** `npm start [scenario] [--seed N] [--autopause normal|aggressive|off] [--no-autopause] [--dev] [--viz [port]] [--replay file] [--offline] [--no-journal]` */
 export interface Args {
   scenario: string;
   seed: number;
@@ -10,12 +10,14 @@ export interface Args {
   replay: string | null;
   /** Understand orders with the lexicon alone: no Jev or Claude calls, even with keys. */
   offline: boolean;
+  /** Write the parse journal (journal.ts) under journal/: every line typed and what was made of it. */
+  journal: boolean;
 }
 
 export const DEFAULT_VIZ_PORT = 5174;
 
 export function parseArgs(argv: string[]): Args {
-  const args: Args = { scenario: "demo", seed: 1, autoPause: "normal", dev: false, viz: null, replay: null, offline: false };
+  const args: Args = { scenario: "demo", seed: 1, autoPause: "normal", dev: false, viz: null, replay: null, offline: false, journal: true };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i]!;
     if (a === "--seed") args.seed = Number(argv[++i]);
@@ -26,6 +28,7 @@ export function parseArgs(argv: string[]): Args {
       args.autoPause = mode;
     } else if (a === "--dev") args.dev = true;
     else if (a === "--offline") args.offline = true;
+    else if (a === "--no-journal") args.journal = false;
     else if (a === "--replay") args.replay = argv[++i] ?? null;
     else if (a === "--viz") {
       const next = argv[i + 1];

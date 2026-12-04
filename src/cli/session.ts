@@ -14,6 +14,7 @@ import type { OrderSpec } from "../orders/types.ts";
 import { describeEvent, duration, FINDING_NAMES, inquiryQuestion, inquiryWords, progressReport, shipsTime, statusLine } from "../present/text.ts";
 import { answerInquiry, closeInquiry, REPLY_KINDS, speakFreely, type ReplyKind } from "../orders/officers.ts";
 import { interpretReply, isSpeakFreely, replyOffline } from "../command/replies.ts";
+import type { JournalRow } from "./journal.ts";
 import { trialOrders } from "../exercise/orders.ts";
 import { describeOrder, perceive, type CaptainView } from "../present/view.ts";
 import { contextFor } from "../command/context.ts";
@@ -61,14 +62,24 @@ export interface Session {
   inFlight: number;
   /** A bare "next" with no definite end to wait for was asked about: "yes" runs it, anything else drops it. */
   askedNext: boolean;
+  /** Where the parse journal goes (journal.ts), and the wall clock it is stamped with; null for none. */
+  journal: { file: string; now: () => number } | null;
+  /** What is being learnt about the line now being taken, for its journal row. */
+  note: Partial<JournalRow> | null;
 }
 
-export function createSession(world: World, opts: { autoPause?: AutoPause | boolean; scenario?: string; seed?: number; providers?: Providers } = {}): Session {
+/** Add to the journal row of the line being taken, if it is being journalled. */
+function note(s: Session, fields: Partial<JournalRow>): void {
+  if (s.note) Object.assign(s.note, fields);
+}
+
+export function createSession(world: World, opts: { autoPause?: AutoPause | boolean; scenario?: string; seed?: number; providers?: Providers; journal?: { file: string; now?: () => number } } = {}): Session {
   const clock = createClock(world, { rate: 1, autoPause: opts.autoPause ?? "normal" });
   clock.paused = true; // the captain comes on deck; the game waits for the first order
   const s: Session = { clock, dev: false, quit: false, trace: null, pending: [], lastReport: null, lastReportT: 0, compressing: false, observers: [],
     meta: { scenario: opts.scenario ?? null, seed: opts.seed ?? null }, history: [], startAutoPause: clock.autoPause, record: null,
-    providers: opts.providers ?? null, busy: false, line: Promise.resolve(), inFlight: 0, askedNext: false };
+    providers: opts.providers ?? null, busy: false, line: Promise.resolve(), inFlight: 0, askedNext: false,
+    journal: opts.journal ? { file: opts.journal.file, now: opts.journal.now ?? Date.now } : null, note: null };
   clock.onEvent = (e) => onEvent(s, e);
   clock.onStep = (w, events) => onStep(s, w, events);
   return s;
@@ -167,27 +178,70 @@ export function execute(s: Session, line: string, reply?: Reply, answer?: ReplyK
 export function submit(s: Session, line: string): Promise<string[]> {
   s.inFlight++;
   const done = s.line.then(async () => {
-    const first = run(s, line, undefined, true);
-    if (first !== ESCALATE) return first;
-    s.busy = true;
-    let reply: Reply;
+    const world = s.clock.world, t = world.t, q = world.officers.inquiry;
+    s.note = s.journal ? { ...(q ? { inquiry: { kind: q.kind, role: q.role, question: inquiryWords(q, world) } } : {}) } : null;
     try {
-      // A question is open: Jev reads the words as a reply to it first. An order of his own goes on to the order parser.
-      const q = s.clock.world.officers.inquiry;
-      if (q && s.providers!.jev?.classifyReply) {
-        const reading = await interpretReply(line, inquiryWords(q, s.clock.world), s.providers!);
-        if ((REPLY_KINDS as string[]).includes(reading.label)) return run(s, line, undefined, false, reading.label as ReplyKind) as string[];
-      }
-      reply = (await interpret(line, contextFor(s.clock.world), s.providers!)).reply;
-    } catch (err) {
-      reply = { kind: "no-order", message: `Beg pardon, sir? (The order could not be read: ${(err as Error).message})` };
+      const out = await understand(s, line);
+      writeJournal(s, line, t, out);
+      return out;
     } finally {
-      s.busy = false;
+      s.note = null;
     }
-    return run(s, line, reply, false) as string[];
   }).finally(() => { s.inFlight--; });
   s.line = done.catch(() => undefined);
   return done;
+}
+
+/** The body of submit: offline first, then the paid tiers. */
+async function understand(s: Session, line: string): Promise<string[]> {
+  const first = run(s, line, undefined, true);
+  if (first !== ESCALATE) return first;
+  s.busy = true;
+  let reply: Reply;
+  let unresolved = false, failed = false;
+  try {
+    // A question is open: Jev reads the words as a reply to it first. An order of his own goes on to the order parser.
+    const q = s.clock.world.officers.inquiry;
+    if (q && s.providers!.jev?.classifyReply) {
+      const reading = await interpretReply(line, inquiryWords(q, s.clock.world), s.providers!);
+      if (reading.jev) note(s, { reading: { label: reading.label, p: reading.jev.probabilities[reading.jev.choice] ?? 0 } });
+      if ((REPLY_KINDS as string[]).includes(reading.label)) {
+        note(s, { tier: reading.tier });
+        return run(s, line, undefined, false, reading.label as ReplyKind) as string[];
+      }
+    }
+    const it = await interpret(line, contextFor(s.clock.world), s.providers!);
+    reply = it.reply;
+    unresolved = it.unresolved;
+    note(s, {
+      tier: it.tier, reply: it.reply,
+      ...(it.escalated ? { escalated: it.escalated } : {}),
+      ...(it.jev?.length ? { jev: it.jev.map((j) => ({ clause: j.clause, verb: j.answers.verb.choice, p: j.answers.verb.probabilities[j.answers.verb.choice] ?? 0, outcome: j.outcome.status })) } : {}),
+    });
+  } catch (err) {
+    failed = true;
+    reply = { kind: "no-order", message: `Beg pardon, sir? (The order could not be read: ${(err as Error).message})` };
+  } finally {
+    s.busy = false;
+  }
+  const out = run(s, line, reply, false) as string[];
+  if (unresolved) note(s, { kind: "not-understood" });
+  if (failed) note(s, { kind: "error" });
+  return out;
+}
+
+/** One row of the parse journal for a line the captain typed (none for a blank line). */
+function writeJournal(s: Session, line: string, t: number, out: string[]): void {
+  if (!s.journal || !s.note || !line.trim()) return;
+  const n = s.note;
+  const row: JournalRow = {
+    v: 1, wall: new Date(s.journal.now()).toISOString(), t, scenario: s.meta.scenario, seed: s.meta.seed,
+    line: line.trim(), kind: n.kind ?? "command", tier: n.tier ?? null,
+    ...(n.inquiry ? { inquiry: n.inquiry } : {}), ...(n.answer ? { answer: n.answer } : {}), ...(n.reading ? { reading: n.reading } : {}),
+    ...(n.jev ? { jev: n.jev } : {}), ...(n.escalated ? { escalated: n.escalated } : {}), ...(n.reply ? { reply: n.reply } : {}),
+    out,
+  };
+  appendFileSync(s.journal.file, JSON.stringify(row) + "\n");
 }
 
 const ESCALATE = Symbol("escalate");
@@ -206,8 +260,9 @@ function run(s: Session, line: string, given: Reply | undefined, escalate: boole
     // A question about "next" is answered by the very next line, or dropped.
     const asked = s.askedNext;
     s.askedNext = false;
-    if (cmd === "record") return record(s, rest[0] === "off" ? null : arg);
+    if (cmd === "record") { note(s, { kind: "command" }); return record(s, rest[0] === "off" ? null : arg); }
     if ((cmd === "quit" || cmd === "exit") && alone) {
+      note(s, { kind: "command" });
       s.quit = true;
       if (s.trace) flushTrace(s.trace);
       if (s.record) record(s, null);
@@ -220,6 +275,7 @@ function run(s: Session, line: string, given: Reply | undefined, escalate: boole
       const entry: CommandEntry = answered ? { t: world.t, line: text, answer } : { t: world.t, line: text };
       s.history.push(entry);
       if (s.record) appendFileSync(s.record, JSON.stringify(entry) + "\n");
+      note(s, { kind: "answer", answer, ...(answered ? {} : { tier: "lexicon" as const }) });
       return answerOfficer(s, answer);
     }
     if (isSpeakFreely(text)) {
@@ -227,6 +283,7 @@ function run(s: Session, line: string, given: Reply | undefined, escalate: boole
       s.history.push(entry);
       if (s.record) appendFileSync(s.record, JSON.stringify(entry) + "\n");
       speakFreely(world);
+      note(s, { kind: "speak-freely", tier: "lexicon" });
       return ["Aye aye, sir."];
     }
     // An order is understood before it is logged: one the paid tiers must read is logged with their reply.
@@ -236,14 +293,19 @@ function run(s: Session, line: string, given: Reply | undefined, escalate: boole
     const entry: CommandEntry = given && understood === null && !command ? { t: world.t, line: text, reply: given } : { t: world.t, line: text };
     s.history.push(entry);
     if (s.record) appendFileSync(s.record, JSON.stringify(entry) + "\n");
-    if (command) return sessionCommand(s, cmd, rest, arg, asked)!;
+    if (command) { note(s, { kind: cmd === "belay" ? "belay" : "command" }); return sessionCommand(s, cmd, rest, arg, asked)!; }
 
     const reply = given ?? understood!.reply;
-    if (reply.kind === "clarify") return [reply.question];
-    if (reply.kind === "no-order") return [understood?.unresolved ? notUnderstood(s, text, understood.verbs) : reply.message];
+    if (understood) note(s, understood.unresolved ? { tier: null } : { tier: "lexicon", reply });
+    if (reply.kind === "clarify") { note(s, { kind: "clarify" }); return [reply.question]; }
+    if (reply.kind === "no-order") {
+      note(s, { kind: understood?.unresolved ? "not-understood" : "no-order" });
+      return [understood?.unresolved ? notUnderstood(s, text, understood.verbs) : reply.message];
+    }
     const compiled = compileDirective(world, reply.directive);
-    if ("error" in compiled) return [compiled.error];
-    if ("belay" in compiled) { closeInquiry(world); belay(world); resume(s.clock); return drain(s, ["Belay that. Steady as she goes."]); }
+    if ("error" in compiled) { note(s, { kind: "refused" }); return [compiled.error]; }
+    if ("belay" in compiled) { note(s, { kind: "belay" }); closeInquiry(world); belay(world); resume(s.clock); return drain(s, ["Belay that. Steady as she goes."]); }
+    note(s, { kind: "order" });
     const specs = compiled.specs;
     closeInquiry(world); // an order of his own answers any question put to him
     if (specs.some((x) => WINDWARD_ORDERS.includes(x.kind))) refreshWeatherliness(world);
@@ -252,6 +314,7 @@ function run(s: Session, line: string, given: Reply | undefined, escalate: boole
     const then = specs.slice(1).map((x) => describeOrder(x)).join(", then ");
     return drain(s, [acknowledge(specs[0]!) + (then ? ` Then ${then}.` : "")]);
   } catch (err) {
+    note(s, { kind: "error" });
     return [`I don't understand, sir: ${(err as Error).message}`];
   }
 }
