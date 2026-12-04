@@ -199,7 +199,7 @@ describe.skipIf(!RUN)("the god-view page in a sea trial", () => {
     execute(session, "make sail plain sail");
     execute(session, "sail the course");
     // Until No. 1 is rounded and she is on the run down to the gate.
-    for (let i = 0; i < 30 && session.clock.world.exercise!.progress.leg < 1; i++) execute(session, "wait 5");
+    for (let i = 0; i < 30 && (session.clock.world.exercise!.progress as { leg: number }).leg < 1; i++) execute(session, "wait 5");
     execute(session, "wait 5");
     const { chromium } = loadPlaywright();
     browser = await chromium.launch({ args: ["--use-gl=swiftshader", "--enable-unsafe-swiftshader"] });
@@ -226,8 +226,13 @@ describe.skipIf(!RUN)("the god-view page in a sea trial", () => {
     expect(trial).toMatch(/par: \d/);
     expect(await page.textContent("#hud")).toMatch(/Windward and leeward: next the gate/);
     expect(await page.textContent("#log")).toMatch(/No\. 1 rounded, sir/);
-    // Zoom out to see the whole course.
-    await page.evaluate(() => { const v = (window as unknown as { __viz: VizHandle }).__viz; v.cam.scale = 0.12; });
+    // The page zoomed out to the whole course by itself when the trial's first frame arrived.
+    const scale = await page.evaluate(() => (window as unknown as { __viz: VizHandle }).__viz.cam.scale);
+    expect(scale).toBeLessThan(0.3);
+    // Zoomed in, the Fit button brings the course back into view.
+    await page.evaluate(() => { (window as unknown as { __viz: VizHandle }).__viz.cam.scale = 3; });
+    await page.click("#btn-fit");
+    expect(await page.evaluate(() => (window as unknown as { __viz: VizHandle }).__viz.cam.scale)).toBeCloseTo(scale, 1);
     await page.waitForTimeout(400);
     if (SHOTS) { mkdirSync(SHOTS, { recursive: true }); await page.screenshot({ path: join(SHOTS, "trial.png") }); }
     expect(errors).toEqual([]);

@@ -239,3 +239,25 @@ export function roundingArc(mark: Pt, side: "larboard" | "starboard", ray: numbe
 export function objectRadiusPx(footprint: { half: number; radius: number }, scale: number): number {
   return Math.max(4, (footprint.half + footprint.radius) * scale);
 }
+
+/** The usual close view (px per m), and the closest a fit will zoom. */
+export const CLOSE_SCALE = 1.4;
+
+/**
+ * The scale (px per m) at which every point lies on screen round `center`, inside a margin. With
+ * the view turned (heading up) any direction may point up, so the shorter side governs all round.
+ */
+export function fitScale(center: Pt, points: Pt[], width: number, height: number, rotated = false, margin = 0.1): number {
+  let fit = CLOSE_SCALE;
+  for (const p of points) {
+    const dx = Math.abs(p.x - center.x), dy = Math.abs(p.y - center.y);
+    if (rotated) {
+      const r = Math.hypot(dx, dy);
+      if (r > 0) fit = Math.min(fit, (Math.min(width, height) / 2) * (1 - margin) / r);
+    } else {
+      if (dx > 0) fit = Math.min(fit, (width / 2) * (1 - margin) / dx);
+      if (dy > 0) fit = Math.min(fit, (height / 2) * (1 - margin) / dy);
+    }
+  }
+  return fit;
+}

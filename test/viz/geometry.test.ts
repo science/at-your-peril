@@ -219,3 +219,15 @@ describe("sea-trial marks", () => {
     expect(objectRadiusPx({ half: 2.5, radius: 1 }, 10)).toBe(35); // a boat: its whole length
   });
 });
+
+describe("fitting the view to a course", () => {
+  it("picks the scale that keeps every point on screen round the ship, with a margin", async () => {
+    const { fitScale } = await import("../../tools/viz/src/geometry.ts");
+    // A mark 3 km north of her in a 1000 × 600 px view: 300 px from the centre to the top edge, less 10%.
+    expect(fitScale({ x: 0, y: 0 }, [{ x: 0, y: 3000 }, { x: 200, y: 0 }], 1000, 600)).toBeCloseTo((300 * 0.9) / 3000, 6);
+    // Far to the east instead: the width governs.
+    expect(fitScale({ x: 0, y: 0 }, [{ x: 4000, y: 0 }], 1000, 600)).toBeCloseTo((500 * 0.9) / 4000, 6);
+    // Nothing far off: no closer than the usual close view.
+    expect(fitScale({ x: 0, y: 0 }, [{ x: 5, y: 5 }], 1000, 600)).toBe(1.4);
+  });
+});

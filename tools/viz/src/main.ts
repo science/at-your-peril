@@ -7,7 +7,7 @@ import { Application } from "pixi.js";
 import { formatLat, formatLon, toLatLon } from "../../../src/core/geo.ts";
 import type { Frame, ShipFrame } from "../../../src/inspect/frame.ts";
 import { createCharts, clock } from "./charts.ts";
-import { rangeBearing, screenToWorld, shipDrawScale, worldToScreen, type Camera, type Pt } from "./geometry.ts";
+import { fitScale, rangeBearing, screenToWorld, shipDrawScale, worldToScreen, type Camera, type Pt } from "./geometry.ts";
 import { COLORS, createScene, draw, type Layers, type View } from "./render.ts";
 import { createStore, type PlacedEvent } from "./store.ts";
 
@@ -38,6 +38,8 @@ let selected: string | null = null;
 let ws: WebSocket | null = null;
 let fileMode = false;
 let renders = 0;
+/** Fitted the view to the course once, when the first frame with objects arrived. */
+let fitted = false;
 
 async function boot(): Promise<void> {
   const mapEl = $("map");
@@ -65,6 +67,7 @@ async function boot(): Promise<void> {
     const frame = store.current();
     if (!frame) return;
     const ship = frame.ships[0]!;
+    if (!fitted && frame.objects?.length) { fitted = true; fitView(app, frame); }
     const camera = cameraFor(app, ship);
     draw(scene, {
       frame, camera, layers, view,
@@ -81,8 +84,16 @@ async function boot(): Promise<void> {
   (window as unknown as { __viz: unknown }).__viz = {
     store, layers, view, cam, get ghost() { return ghost; }, get renders() { return renders; }, get connected() { return ws?.readyState === WebSocket.OPEN; },
     send: (line: string) => sendCommand(line),
+    fit: () => { const f = store.current(); if (f) fitView(app, f); },
     png: () => app.renderer.extract.base64(app.stage),
   };
+}
+
+/** Zoom out (never in past the usual close view) so the ship and every buoy and boat are on screen. */
+function fitView(app: Application, frame: Frame): void {
+  const ship = frame.ships[0]!;
+  const center = view.follow ? ship.pose : { x: cam.cx, y: cam.cy };
+  cam.scale = fitScale(center, (frame.objects ?? []).map((o) => o.pose), app.screen.width, app.screen.height, view.headingUp);
 }
 
 function cameraFor(app: Application, ship: ShipFrame): Camera {
@@ -198,6 +209,7 @@ function wireControls(app: Application): void {
     for (const ev of store.events()) if (ev.text) logLine(`[${clock(ev.t).slice(0, 5)}] ${ev.text}`, "ev", ev.t);
     $("meta").textContent = `${file.name} · ${store.meta.scenario ?? "?"} · seed ${store.meta.seed ?? "?"}`;
   };
+  $("btn-fit").onclick = () => { const f = store.current(); if (f) fitView(app, f); };
   $("btn-png").onclick = async () => {
     const data = await app.renderer.extract.base64(app.stage);
     const a = document.createElement("a");
