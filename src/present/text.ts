@@ -6,7 +6,7 @@
  */
 import { distanceWords } from "../core/distance.ts";
 import { allowedWords } from "../exercise/orders.ts";
-import { compassName } from "../core/angles.ts";
+import { compassName, describeRelative, norm180 } from "../core/angles.ts";
 import { beaufortName } from "../weather/beaufort.ts";
 import type { GameEvent, World } from "../orders/world.ts";
 import { describeOrder, sectionName, type CaptainView } from "./view.ts";
@@ -114,6 +114,8 @@ export function describeEvent(e: GameEvent, world: World): string | null {
     case "TakenAback": return "She's taken aback, sir!";
     case "SailShifted": return `${ROLE_NAMES[d.role as OfficerRole]}: ${shiftWords(d, world)}`;
     case "Inquiry": return `${ROLE_NAMES[d.role as OfficerRole]}: ${inquiryWords(d as unknown as Inquiry, world)}`;
+    case "Remark": return `${ROLE_NAMES[d.role as OfficerRole]}: ${inquiryWords({ kind: d.kind as Inquiry["kind"], facts: d.facts as Record<string, string>, proposal: null }, world)}`;
+    case "CloseQuarters": return `${cap(objectName(world, d.object))} close aboard, ${bearingWords(world, d.object)}, sir! Her course will touch it.`;
     case "MarkReached": return null; // reported through the order
     case "ContactStarted": {
       const name = world.objects.find((o) => o.id === d.object)?.name ?? "something";
@@ -196,7 +198,30 @@ export function progressReport(v: CaptainView, prev: CaptainView | null): string
   return s;
 }
 
-const ROLE_NAMES: Record<OfficerRole, string> = { master: "Master", "officer-of-the-watch": "Officer of the watch" };
+const ROLE_NAMES: Record<OfficerRole, string> = { master: "Master", "officer-of-the-watch": "Officer of the watch", "first-lieutenant": "First lieutenant" };
+
+/** "right ahead", "two points on the starboard bow": where an object bears from her now. */
+function bearingWords(world: World, id: unknown): string {
+  const o = world.objects.find((x) => x.id === id);
+  if (!o) return "ahead";
+  return describeRelative(norm180((Math.atan2(o.x - world.ship.x, o.y - world.ship.y) * 180) / Math.PI - world.ship.heading));
+}
+
+/** The first lieutenant's question for a proposal: the sentence he ends with, and the question alone. */
+function lieutenantAsks(p: OrderSpec | null | undefined, f: Record<string, string>): [string, string] {
+  if (!p) return ["", ""];
+  switch (p.kind) {
+    case "round": return [`Shall I have the master take her round it, leaving it to ${p.side}?`, `Shall the master round ${p.name} to ${p.side}?`];
+    case "steer": return f.alter ? [`Shall I alter course ${f.alter}?`, `Shall I alter course ${f.alter}?`] : [`Shall I steer ${compassName(p.heading)}?`, `Shall I steer ${compassName(p.heading)}?`];
+    case "sail-course": return ["Shall the master sail the rest of the course?", "Shall the master sail the rest of the course?"];
+    case "make-for": return [`Shall the master make for ${p.name}?`, `Shall the master make for ${p.name}?`];
+    case "bring-to": return [`Shall I bring her to again by ${p.name}?`, `Shall I bring her to again by ${p.name}?`];
+    case "tack": return ["Shall we go about?", "Shall we go about?"];
+    case "heave-to": return ["Shall I heave her to?", "Shall I heave her to?"];
+    case "carry-sail": return ["Shall the master make all the sail she'll bear?", "Shall the master make all the sail she'll bear?"];
+    default: return [`Shall I ${describeOrder(p)}?`, `Shall I ${describeOrder(p)}?`];
+  }
+}
 
 /** "The wind's on the beam now, sir." */
 const WIND_NOW: Record<PointOfSail, string> = {
@@ -224,10 +249,26 @@ const studdingIn = (world: World, preset: string): boolean => {
 const studdingSetNow = (world: World): boolean =>
   world.cls.sails.some((x) => x.studding && world.ship.sails[x.id]!.set && !world.ship.sails[x.id]!.lost);
 
-/** What the officer says when he asks. */
-export function inquiryWords(q: Pick<Inquiry, "kind" | "facts">, world: World): string {
+/** What the officer says when he asks (or, with no proposal, only mentions it). */
+export function inquiryWords(q: Pick<Inquiry, "kind" | "facts"> & { proposal?: OrderSpec | null }, world: World): string {
   const f = q.facts, pos = f.pointOfSail as PointOfSail, proposed = f.proposed ?? "";
+  const [ask] = lieutenantAsks(q.proposal, f);
+  const end = (said: string) => (ask ? `${said} ${ask}` : said);
   switch (q.kind) {
+    case "standing-into-danger":
+      return end(`${cap(f.name ?? "something")} is ${bearingWords(world, f.object)}, sir, and closing. On this heading I make it we'll ${f.touch === "yes" ? "run it down" : "pass very close aboard it, perhaps touch"}.`);
+    case "wrong-side":
+      return end(`This course leaves ${f.name} to ${f.side === "larboard" ? "starboard" : "larboard"}, sir, and the course wants it to ${f.side}.`);
+    case "finish-early":
+      return end(`On this heading we'll cross the finish line with ${f.name} still to round, sir.`);
+    case "overstood":
+      return end(`I believe we've overstood ${f.name} a little, sir. She'd fetch it on the other tack now.`);
+    case "not-making-ground":
+      return end(`We're not closing ${f.name}, sir: ${f.how ?? "she's making no ground toward it"}.`);
+    case "time-at-risk":
+      return end(`The clock's running hard against us, sir. At this rate I make it we'll be outside the time allowed by ${minutesWords(Number(f.overBy))}.`);
+    case "losing-station":
+      return end(`She's drifting off her station, sir: she'll be more than ${f.within ?? "a cable"} from ${f.name} within ${minutesWords(Number(f.inSeconds))}.`);
     case "studding-forward-of-beam":
       return `${WIND_NOW[pos]} The studding sails are doing no good, and the booms won't stand it long. Shall I take them in and leave her under ${proposed}?`;
     case "headed":
@@ -242,8 +283,9 @@ export function inquiryWords(q: Pick<Inquiry, "kind" | "facts">, world: World): 
 }
 
 /** The question alone, for the call for orders: "Shall I take in the studding sails?" */
-export function inquiryQuestion(q: Pick<Inquiry, "kind" | "facts">, world: World): string {
+export function inquiryQuestion(q: Pick<Inquiry, "kind" | "facts" | "role"> & { proposal?: OrderSpec | null }, world: World): string {
   const proposed = q.facts.proposed ?? "";
+  if (q.role === "first-lieutenant") return lieutenantAsks(q.proposal, q.facts)[1];
   switch (q.kind) {
     case "studding-forward-of-beam": return "Shall I take in the studding sails?";
     case "headed": return "Shall I keep her full and by?";
@@ -251,6 +293,8 @@ export function inquiryQuestion(q: Pick<Inquiry, "kind" | "facts">, world: World
       return studdingIn(world, proposed) && !studdingSetNow(world) ? "Shall I set the studding sails?" : `Shall I make sail: ${proposed}?`;
     case "pressed-hard":
       return studdingSetNow(world) && !studdingIn(world, proposed) ? "Shall I take in the studding sails?" : `Shall I shorten sail to ${proposed}?`;
+    default:
+      return lieutenantAsks(q.proposal, q.facts)[1];
   }
 }
 

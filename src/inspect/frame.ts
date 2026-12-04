@@ -17,8 +17,8 @@ import type { MastId, SailKind, TrimGroupId, TrimMode } from "../ship/types.ts";
 import { beaufortForce } from "../weather/beaufort.ts";
 import { envOf, type GameEvent, type World } from "../orders/world.ts";
 import { describeEvent, inquiryQuestion } from "../present/text.ts";
-import { GRACE } from "../orders/officers.ts";
 import { objectives } from "../orders/objectives.ts";
+import { DANGER_CLEARANCE } from "../orders/lieutenant.ts";
 import { recommendSail } from "../orders/judgement.ts";
 import { presetSet } from "../ship/ship.ts";
 import { describeOrder, perceive, type CaptainView } from "../present/view.ts";
@@ -89,6 +89,12 @@ export interface OfficersFrame {
   plan: string | null;
   /** What the captain wants, as the first lieutenant keeps it in mind, and how each stands (added 2026-12-03). */
   objectives: { kind: string; source: string; state: "on-track" | "at-risk" | "failing" | "done"; detail: string }[];
+  /**
+   * The first lieutenant's reckoning: where he expects her to go (on his own guess at the gusts, so
+   * it parts from the true ghost), and where it puts her very close aboard something. Null when he
+   * has nothing to reckon against, or the master is conning her (added 2026-12-03).
+   */
+  reckoning: { at: number; seconds: number; track: { x: number; y: number }[]; danger: { object: string; name: string; x: number; y: number; t: number; distance: number } | null } | null;
 }
 
 export interface ObjectFrame {
@@ -230,15 +236,28 @@ function officersFrame(world: World): OfficersFrame {
   return {
     changedAt: o.changedAt,
     findings: o.findings.map((f) => ({
-      kind: f.kind, role: f.role, nature: f.nature, since: f.since, dueAt: f.dueAt, grace: GRACE[f.nature],
-      proposal: describeOrder(f.proposal),
+      kind: f.kind, role: f.role, nature: f.nature, since: f.since, dueAt: f.dueAt, grace: f.grace,
+      proposal: f.proposal ? describeOrder(f.proposal) : "nothing: he mentions it",
       state: o.inquiry?.kind === f.kind ? "asked" : o.raised.includes(f.kind) ? "declined" : "watching",
     })),
     inquiry: o.inquiry ? { kind: o.inquiry.kind, role: o.inquiry.role, question: inquiryQuestion(o.inquiry, world), at: o.inquiry.at } : null,
     judgement: { preset: j.preset, speedKn: j.speedKn, maxStress: j.maxStress, force: j.force, designKn: j.designKn, twa: j.twa },
     plan: presetSet(world.ship, world.cls),
     objectives: objectives(world),
+    reckoning: reckoningFrame(world),
   };
+}
+
+function reckoningFrame(world: World): OfficersFrame["reckoning"] {
+  const r = world.officers.lieutenant.reckoning;
+  if (!r) return null;
+  const close = r.closest.filter((c) => c.distance < DANGER_CLEARANCE && c.t > world.t).sort((a, b) => a.t - b.t)[0];
+  let danger: NonNullable<OfficersFrame["reckoning"]>["danger"] = null;
+  if (close) {
+    const p = r.track.reduce((best, q) => (Math.abs(q.t - close.t) < Math.abs(best.t - close.t) ? q : best));
+    danger = { object: close.object, name: world.objects.find((o) => o.id === close.object)?.name ?? close.object, x: p.x, y: p.y, t: close.t, distance: close.distance };
+  }
+  return { at: r.at, seconds: r.seconds, track: r.track.map((p) => ({ x: Math.round(p.x), y: Math.round(p.y) })), danger };
 }
 
 function shipFrame(world: World): ShipFrame {

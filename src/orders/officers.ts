@@ -21,15 +21,24 @@ import { makeSail } from "../crew/master.ts";
 import type { Telemetry } from "../sailing/step.ts";
 import type { OrderSpec, GameEvent } from "./types.ts";
 import { recommendSail, steeredTwa, type SailJudgement } from "./judgement.ts";
+import { createLieutenant, lieutenantChecks, type LieutenantState } from "./lieutenant.ts";
 import type { World } from "./world.ts";
 
-export type FindingKind = "studding-forward-of-beam" | "headed" | "could-carry-more" | "pressed-hard";
-export type Nature = "harm" | "strain" | "opportunity";
-export type OfficerRole = "master" | "officer-of-the-watch";
+export type FindingKind =
+  /** The master's: how she is sailing. */
+  | "studding-forward-of-beam" | "headed" | "could-carry-more" | "pressed-hard"
+  /** The first lieutenant's: whether this will get the captain what he wants (lieutenant.ts). */
+  | "standing-into-danger" | "wrong-side" | "finish-early" | "overstood" | "not-making-ground" | "time-at-risk" | "losing-station";
+/** Danger: a forecast contact. Objective: a threat to what the captain wants. */
+export type Nature = "danger" | "harm" | "objective" | "strain" | "opportunity";
+export type OfficerRole = "master" | "officer-of-the-watch" | "first-lieutenant";
 export type PointOfSail = "close-hauled" | "reaching" | "large" | "running";
 
-/** Seconds an officer gives the captain before he asks: the user's figures (2026-12-03). */
-export const GRACE: Record<Nature, number> = { harm: 120, strain: 60, opportunity: 300 };
+/**
+ * Seconds an officer gives the captain before he asks: the user's figures (2026-12-03). A check
+ * may set its own (the first lieutenant's checks time themselves from the forecast).
+ */
+export const GRACE: Record<Nature, number> = { danger: 180, harm: 120, objective: 120, strain: 60, opportunity: 300 };
 
 export interface Finding {
   kind: FindingKind;
@@ -39,10 +48,12 @@ export interface Finding {
   since: number;
   /** When he will ask, if nothing changes: the grace period from the later of `since` and the latest material change. */
   dueAt: number;
+  /** The grace period that clock runs for (s). */
+  grace: number;
   /** The facts behind his words (present/text.ts words them): the point of sail, the tack, the plan proposed. */
   facts: Record<string, string>;
-  /** The order he would propose. */
-  proposal: OrderSpec;
+  /** The order he would propose; null if he has none, and only mentions it (a `Remark`). */
+  proposal: OrderSpec | null;
 }
 
 export interface Officers {
@@ -68,6 +79,8 @@ export interface Officers {
   raised: FindingKind[];
   /** Under "all the sail she can carry": when the master last judged the sail (he judges again only after a material change). */
   carrying: { judgedAt: number } | null;
+  /** The first lieutenant's reckoning and memory (lieutenant.ts). */
+  lieutenant: LieutenantState;
 }
 
 /** A question put to the captain: the finding as it stood when he asked. */
@@ -81,7 +94,7 @@ export interface Inquiry {
 }
 
 /** When two come due together, the one that costs most if left goes first. */
-const PRIORITY: Record<Nature, number> = { harm: 0, strain: 1, opportunity: 2 };
+const PRIORITY: Record<Nature, number> = { danger: 0, harm: 1, objective: 2, strain: 3, opportunity: 4 };
 
 /** Two points of a change in the course steered is a new situation. */
 const COURSE_CHANGE = 2 * POINT - 1e-6;
@@ -102,6 +115,7 @@ export function createOfficers(world: World): Officers {
     enabled: true, changedAt: world.t, conditionsAt: world.t, captainSailAt: -Infinity,
     course, windDir: meanWindDir(world), pointOfSail: pointOfSailOf(Math.abs(steeredTwa(world)), world.crew.weatherliness.closeHauledTwa, null),
     awa: null, stress: null, findings: [], inquiry: null, raised: [], carrying: null,
+    lieutenant: createLieutenant(world),
   };
 }
 
@@ -164,11 +178,13 @@ export function stepOfficers(world: World, events: GameEvent[], tel: Telemetry, 
     if (shift) said.push({ t, type: "SailShifted", significance: 1, data: { role: "master", ...shift, pointOfSail: o.pointOfSail } });
   }
 
-  // Hove to, she is stopped on purpose: nothing about her sailing to notice.
-  const seen = m?.kind === "heave-to" ? [] : checks(world, twa);
-  o.findings = seen.map((f) => {
+  // Hove to, she is stopped on purpose: nothing about her sailing to notice. The first lieutenant
+  // still minds the objectives: the clock may be running.
+  const seen = [...(m?.kind === "heave-to" ? [] : checks(world, twa)), ...lieutenantChecks(world, events)];
+  o.findings = seen.map(({ due, grace: own, ...f }) => {
     const since = o.findings.find((x) => x.kind === f.kind)?.since ?? t;
-    return { ...f, since, dueAt: Math.max(since, o.changedAt) + GRACE[f.nature] };
+    const grace = own ?? GRACE[f.nature];
+    return { ...f, since, grace: due !== undefined ? Math.max(0, due - since) : grace, dueAt: due ?? Math.max(since, o.changedAt) + grace };
   });
   // A question whose cause has gone (the captain saw to it himself) is dropped unasked-for.
   if (o.inquiry && !o.findings.some((f) => f.kind === o.inquiry!.kind)) o.inquiry = null;
@@ -180,6 +196,8 @@ export function stepOfficers(world: World, events: GameEvent[], tel: Telemetry, 
   const f = due[0];
   if (!f) return said;
   o.raised.push(f.kind);
+  // Nothing to propose: he mentions it, and asks nothing.
+  if (!f.proposal) return [...said, { t, type: "Remark", significance: 1, data: { kind: f.kind, role: f.role, nature: f.nature, facts: f.facts } }];
   o.inquiry = { kind: f.kind, role: f.role, nature: f.nature, facts: f.facts, proposal: f.proposal, at: t };
   return [...said, { t, type: "Inquiry", significance: 2, data: { kind: f.kind, role: f.role, nature: f.nature, facts: f.facts, proposal: f.proposal } }];
 }
@@ -218,7 +236,11 @@ export function closeInquiry(world: World): void {
   world.officers.inquiry = null;
 }
 
-type Seen = Omit<Finding, "since" | "dueAt">;
+/**
+ * A finding as a check sees it, before the clock is put on it. `due` (an absolute time) or `grace`
+ * replace the usual grace period from the latest material change.
+ */
+export type Seen = Omit<Finding, "since" | "dueAt" | "grace"> & { due?: number; grace?: number };
 
 /** What the competent master sees now. */
 function checks(world: World, twa: number): Seen[] {

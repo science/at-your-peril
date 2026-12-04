@@ -170,6 +170,21 @@ describe("a sea trial in the frame", () => {
     expect(o.objectives[1]!.detail).toMatch(/^\d+:\d\d of \d+:\d\d$/); // minutes and seconds
   });
 
+  it("shows the first lieutenant's reckoning, and where it puts her very close aboard something", async () => {
+    const { createObject } = await import("../../src/objects/objects.ts");
+    const w = frigateAtSea({ preset: "all sail", heading: 180, windKn: 13, speedKn: 8 });
+    expect(snapshot(w).officers!.reckoning).toBeNull(); // nothing in the sea to reckon against
+    issueOrder(w, { kind: "steer", heading: 180 });
+    w.objects.push(createObject("can", { id: "7", name: "the Mewstone buoy", x: w.ship.x, y: w.ship.y - 900 }));
+    sail(w, 1);
+    const r = snapshot(w).officers!.reckoning!;
+    expect(r.at).toBe(0.5);
+    expect(r.track.length).toBeGreaterThan(100);
+    expect(r.danger).toMatchObject({ object: "7", name: "the Mewstone buoy" });
+    expect(r.danger!.distance).toBeLessThan(12);
+    expect(Math.abs(r.danger!.y - (w.ship.y - 900))).toBeLessThan(20);
+  });
+
   it("shows what the officers have noticed, each finding's grace clock and state, and the master's judgement of sail", () => {
     const w = frigateAtSea({ preset: "all sail", heading: 180, windKn: 13, speedKn: 7 });
     sail(w, 30);

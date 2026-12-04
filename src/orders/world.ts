@@ -28,6 +28,7 @@ import type { GameEvent, Order, OrderSpec } from "./types.ts";
 // orders.ts imports this module too; each uses the other only inside functions, so the cycle is safe.
 import { issueOrder } from "./orders.ts";
 import { createOfficers, stepOfficers, type Officers } from "./officers.ts";
+import { closestApproaches } from "./reckoning.ts";
 
 export type { GameEvent, Order } from "./types.ts";
 
@@ -81,6 +82,8 @@ interface Watch {
   steadyFor: number;
   /** Metres run through the water, by the log, since the helm order in force was given. */
   run: number;
+  /** Objects he has cried out about at close quarters, until she is clear of them. */
+  closeQuarters: Record<string, true>;
 }
 
 export interface WorldSetup {
@@ -133,7 +136,7 @@ export function createWorld(setup: WorldSetup): World {
     tel: null,
     watch: {
       windDir: setup.wind.from, windForce: beaufortForce(setup.wind.kn),
-      overpressed: {}, easedFor: {}, abackFor: 0, steadyFor: 0, run: 0,
+      overpressed: {}, easedFor: {}, abackFor: 0, steadyFor: 0, run: 0, closeQuarters: {},
     },
     officers: null as unknown as Officers,
   };
@@ -234,6 +237,24 @@ function watchFor(world: World, tel: Telemetry): GameEvent[] {
   const manoeuvring = world.crew.manoeuvre !== null;
   w.abackFor = !manoeuvring && tel.drive < 0 && !bracingRound(world, tel.awa) ? w.abackFor + DT : 0;
   if (w.abackFor === TAKEN_ABACK_AFTER) events.push({ t, type: "TakenAback", significance: 3 });
+  if (world.objects.length && Math.round(t / DT) % CLOSE_QUARTERS_EVERY === 0) events.push(...closeQuarters(world));
+  return events;
+}
+
+/**
+ * At close quarters the officer of the watch cries out, whatever anyone has said before: a buoy or
+ * boat her course will touch, under a minute off by dead reckoning. The safety floor no officer's
+ * character may remove (docs/design/first-lieutenant.md). Once for each object, until she is clear.
+ */
+function closeQuarters(world: World): GameEvent[] {
+  const w = world.watch, t = world.t, events: GameEvent[] = [];
+  const touching = closestApproaches(world, CLOSE_QUARTERS * 2).filter((a) => a.touches);
+  for (const a of touching) {
+    if (a.inSeconds > CLOSE_QUARTERS || w.closeQuarters[a.object]) continue;
+    w.closeQuarters[a.object] = true;
+    events.push({ t, type: "CloseQuarters", significance: 3, data: { object: a.object, inSeconds: a.inSeconds } });
+  }
+  for (const id of Object.keys(w.closeQuarters)) if (!touching.some((a) => a.object === id)) delete w.closeQuarters[id];
   return events;
 }
 
@@ -251,6 +272,8 @@ const TAKEN_ABACK_AFTER = 5; // s of negative drive outside a manoeuvre
 const OVERPRESSED_REARM = 0.8; // report a section overpressed again only after it eases this far
 const OVERPRESSED_REARM_AFTER = 120; // s eased before it can be reported again
 const STEADY_FOR = 20; // s on course before a course order counts as done
+const CLOSE_QUARTERS = 45; // s: her course touches something this soon (midships passing it)
+const CLOSE_QUARTERS_EVERY = 4; // steps: he looks every 2 s
 
 function updateOrders(world: World, crewEvents: CrewEvent[], tel: Telemetry): GameEvent[] {
   const events: GameEvent[] = [];

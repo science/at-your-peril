@@ -122,7 +122,8 @@ const interruptPrompt = (s: Session) => {
 };
 
 const YES_ANSWERS = ["yes", "y", "aye", "aye aye", "make it so", "very well", "very good", "do so", "do it", "carry on"];
-const NO_ANSWERS = ["no", "n", "leave them", "leave it", "leave her", "leave her be", "leave her as she is", "not now", "as you were", "resume"];
+const NO_ANSWERS = ["no", "n", "leave them", "leave it", "leave her", "leave her be", "leave her as she is", "not now", "as you were", "resume",
+  "i know", "i see it", "i have it", "i mean to", "i mean it", "i intend it"];
 
 /** An answer to an officer's question: "aye, sir", "no, leave them", "make it so". */
 function inquiryAnswer(text: string): "yes" | "no" | null {
@@ -237,7 +238,7 @@ function run(s: Session, line: string, given: Reply | undefined, escalate: boole
     if ("belay" in compiled) { closeInquiry(world); belay(world); resume(s.clock); return drain(s, ["Belay that. Steady as she goes."]); }
     const specs = compiled.specs;
     closeInquiry(world); // an order of his own answers any question put to him
-    if (specs.some((x) => ["beat-to", "full-and-by", "tack", "sail-course", "round", "make-for", "bring-to"].includes(x.kind))) refreshWeatherliness(world);
+    if (specs.some((x) => WINDWARD_ORDERS.includes(x.kind))) refreshWeatherliness(world);
     issueOrders(world, specs);
     resume(s.clock); // an order answers the call for orders
     const then = specs.slice(1).map((x) => describeOrder(x)).join(", then ");
@@ -247,13 +248,16 @@ function run(s: Session, line: string, given: Reply | undefined, escalate: boole
   }
 }
 
+/** Orders that need the master's figures for how close she lies under the sail set now. */
+const WINDWARD_ORDERS: string[] = ["beat-to", "full-and-by", "tack", "sail-course", "round", "make-for", "bring-to"];
+
 /** The captain answers an officer's question: yes issues the officer's proposal as the captain's order. */
 function answerOfficer(s: Session, yes: boolean): string[] {
   const world = s.clock.world;
   const spec = answerInquiry(world, yes);
   resume(s.clock);
   if (!spec) return drain(s, ["Aye aye, sir."]);
-  if (spec.kind === "full-and-by") refreshWeatherliness(world);
+  if (WINDWARD_ORDERS.includes(spec.kind)) refreshWeatherliness(world);
   issueOrders(world, [spec]);
   return drain(s, [acknowledge(spec)]);
 }

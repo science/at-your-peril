@@ -14,6 +14,8 @@ import { bearingLabel, shipLabel, type BearingMarks } from "./bearings.ts";
 export interface Layers {
   grid: boolean; wind: boolean; objects: boolean; course: boolean; track: boolean; events: boolean; nav: boolean; deadAngle: boolean;
   hull: boolean; rig: boolean; sailForces: boolean; rudder: boolean; motion: boolean; forces: boolean; intent: boolean; ghost: boolean;
+  /** The first lieutenant's reckoning (absent in older saved settings: drawn). */
+  reckoning?: boolean;
 }
 
 export interface View {
@@ -33,7 +35,7 @@ export const COLORS = {
   water: 0x46c7ff, ground: 0x7ae582, current: 0x38d9a9, apparent: 0xffa94d, trueWind: 0xe8f1f5,
   forces: { sails: 0xffffff, windage: 0xb0b0b0, resistance: 0xff6b6b, hullLift: 0x4dabf7, crossflow: 0x9775fa, inducedDrag: 0xf783ac, rudder: 0xffd43b, yawDamping: 0x868e96 } as Record<string, number>,
   target: 0xffd166, mark: 0xff922b, dead: 0xff6b6b, ghost: 0xc0eb75, ruler: 0xffd166, bearing: 0x66d9e8,
-  can: 0xe03131, nun: 0x212529, boat: 0x8d6e4a, raft: 0xd9b26f, flag: 0xfab005, touch: 0xff3b3b, inquiry: 0x4dabf7,
+  can: 0xe03131, nun: 0x212529, boat: 0x8d6e4a, raft: 0xd9b26f, flag: 0xfab005, touch: 0xff3b3b, inquiry: 0x4dabf7, reckoning: 0xb197fc,
   start: 0x51cf66, finish: 0xff8787, gate: 0xfcc419, rounding: 0xff922b, done: 0x5c7c8a, aim: 0xe599f7,
 };
 
@@ -143,6 +145,7 @@ export function draw(s: Scene, d: DrawInput): void {
   if (L.nav && ship.nav.mark) drawNav(s, c, ship, frame.wind.dir);
   if (L.deadAngle) drawDeadAngle(s.world, c, ship, frame.wind.dir);
   if (L.ghost && d.ghost?.length) drawGhost(s, c, ship, d.ghost, view);
+  if (L.reckoning !== false && frame.officers?.reckoning) drawReckoning(s, c, frame.officers.reckoning, frame.t);
   if (L.events) drawEvents(s.world, c, d.events);
 
   const ds = shipDrawScale(c.scale, ship.dims.lwl, view.scaleMode);
@@ -381,6 +384,21 @@ function drawGhost(s: Scene, c: Camera, ship: ShipFrame, ghost: { x: number; y: 
   s.world.poly(pts).stroke({ width: 1.2, color: COLORS.ghost, alpha: 0.9 });
   const q = worldToScreen(c, end);
   label(s, `in ${Math.round((ghost.length - 1) * 2)} s`, q.x + 10, q.y + 6, COLORS.ghost, 10);
+}
+
+/** The first lieutenant's reckoning: a dashed track (his guess at the gusts, not the truth), and a ring where it puts her very close aboard something. */
+function drawReckoning(s: Scene, c: Camera, r: NonNullable<NonNullable<Frame["officers"]>["reckoning"]>, t: number): void {
+  for (let i = 1; i < r.track.length; i += 2) {
+    const a = worldToScreen(c, r.track[i - 1]!), b = worldToScreen(c, r.track[i]!);
+    s.world.moveTo(a.x, a.y).lineTo(b.x, b.y);
+  }
+  s.world.stroke({ width: 1.2, color: COLORS.reckoning, alpha: 0.75 });
+  if (r.danger) {
+    const p = worldToScreen(c, r.danger);
+    s.world.circle(p.x, p.y, 9).stroke({ width: 2, color: COLORS.reckoning, alpha: 0.95 });
+    const secs = Math.max(0, Math.round(r.danger.t - t));
+    label(s, `1st lt: close aboard ${r.danger.name} in ${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, "0")}`, p.x + 12, p.y - 6, COLORS.reckoning, 10);
+  }
 }
 
 function drawHull(g: Graphics, ship: ShipFrame, P: (bx: number, by: number) => Pt): void {

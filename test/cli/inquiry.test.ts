@@ -6,6 +6,7 @@ import { readCommandLog, replayCommands } from "../../src/cli/record.ts";
 import { demo } from "../../src/cli/scenarios.ts";
 import { createSession, execute, type Session } from "../../src/cli/session.ts";
 import { frigateAtSea } from "../orders/support.ts";
+import { createObject } from "../../src/objects/objects.ts";
 
 /** Running before a moderate breeze from the north under all sail, studding sails out. */
 const running = () => createSession(frigateAtSea({ preset: "all sail", heading: 180, windKn: 13, speedKn: 7 }));
@@ -84,5 +85,19 @@ describe("the master's inquiry, in the game", () => {
     replayCommands(b, log);
     expect(inquiries).toContain(at);
     expect(b.clock.world.ship).toEqual(a.clock.world.ship);
+  });
+
+  it("the first lieutenant's question: a danger ahead; 'I know' is a no, and the officer of the watch still cries out", () => {
+    const s = createSession(frigateAtSea({ preset: "all sail", heading: 180, windKn: 13, speedKn: 8 }));
+    const w = s.clock.world;
+    w.objects.push(createObject("can", { id: "7", name: "the Mewstone buoy", x: w.ship.x, y: w.ship.y - 1600 }));
+    execute(s, "steer south");
+    const out = execute(s, "wait 15");
+    expect(out.find((l) => l.includes("First lieutenant:"))).toMatch(/The Mewstone buoy is right ahead, sir, and closing/);
+    expect(out.at(-1)).toMatch(/^⚑ Shall I alter course a point to (larboard|starboard)\? \(yes; no; or a new order\)$/);
+    expect(execute(s, "I know, sir")).toEqual(["Aye aye, sir."]);
+    const cry = execute(s, "wait 15");
+    expect(cry.some((l) => /The Mewstone buoy close aboard, right ahead, sir!/.test(l))).toBe(true);
+    expect(cry.at(-1)).toMatch(/^⚑ Your orders, sir\?/);
   });
 });
