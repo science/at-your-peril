@@ -97,7 +97,8 @@ export function lieutenantChecks(world: World, events: GameEvent[]): Seen[] {
   } else { l.reckoning = null; l.danger = null; }
   const over = overstood(world, next);
   if (over) out.push(over);
-  else { const slow = notMakingGround(world, l, next); if (slow) out.push(slow); }
+  // Standing on past the lay line is the reason she makes no ground: a captain who declined going about has answered both.
+  else if (!o.raised.includes("overstood")) { const slow = notMakingGround(world, l, next); if (slow) out.push(slow); }
   return out;
 }
 
@@ -136,18 +137,20 @@ function standingIntoDanger(world: World, l: LieutenantState): Seen | null {
 }
 
 /**
- * What he would propose: the next mark of the course rounded by the master on its proper side; the
- * master to sail the course, if it is a buoy of the next line or gate; otherwise the smallest
+ * What he would propose: a mark of the course still to come rounded by the master on its proper
+ * side; the master to sail the course, if it is a buoy of the next line or gate; otherwise the smallest
  * alteration (a point or two, away from it first) that his reckoning shows clearing it; failing that,
  * heave to.
  */
 function proposalFor(world: World, id: string, passAt: number): { proposal: OrderSpec; facts: Record<string, string> } {
   const next = nextWaypoint(world);
   const o = world.objects.find((x) => x.id === id)!;
-  if (next?.kind === "mark" && next.id === id) return { proposal: { kind: "round", mark: id, name: o.name, side: next.side! }, facts: { side: next.side! } };
   const ex = world.exercise;
   if (next && ex?.kind === "course") {
     const c = ex.course, p = ex.progress;
+    // A mark still to be rounded: rounded on its proper side, which also keeps her clear of it.
+    const leg = c.legs.slice(p.started ? p.leg : 0).find((l) => l.kind === "mark" && l.mark === id);
+    if (leg?.kind === "mark") return { proposal: { kind: "round", mark: id, name: o.name, side: leg.side }, facts: { side: leg.side } };
     const ends: string[] = next.kind === "line" ? (p.started ? c.finish : c.start) : next.kind === "gate" ? (c.legs[next.leg] as { ends: [string, string] }).ends : [];
     if (ends.includes(id)) return { proposal: { kind: "sail-course" }, facts: {} };
   }
@@ -223,16 +226,20 @@ const PASSING = 4 * 185.2;
 /**
  * Where his reckoning carries her abeam of the next mark, within PASSING of it: if the mark is then
  * on her wrong hand, she will pass it on the wrong side. (A pass that sails on never crosses the
- * rounding ray, so the course's own WrongSide event comes only if she turns back.)
+ * rounding ray, so the course's own WrongSide event comes only if she turns back.) A pass within
+ * twice the danger clearance is too close to call: his guessed gusts could put her either side.
  */
 function wrongHand(world: World, r: Forecast, next: Waypoint): { t: number } | null {
-  const pts = [{ t: world.t, x: world.ship.x, y: world.ship.y }, ...r.track];
+  // Only his forecast track: her present position is not on it (his gusts are a guess), and mixing the
+  // two over a step or two would give her a false heading.
+  const pts = r.track.filter((p) => p.t > world.t);
   let best = { d: Infinity, i: -1 };
-  for (let i = 1; i < pts.length; i++) {
+  for (let i = 0; i < pts.length; i++) {
     const d = Math.hypot(pts[i]!.x - next.x, pts[i]!.y - next.y);
     if (d < best.d) best = { d, i };
   }
-  if (best.i < 1 || best.i >= pts.length - 1 || best.d > PASSING) return null; // not abeam within his horizon
+  if (best.i < 1 || best.i >= pts.length - 1 || best.d > PASSING) return null; // not abeam ahead of her within his horizon
+  if (best.d < 2 * DANGER_CLEARANCE) return null; // too close to call the side: that is danger, not the wrong hand
   const a = pts[best.i - 1]!, b = pts[best.i + 1]!;
   const cross = (b.x - a.x) * (next.y - a.y) - (b.y - a.y) * (next.x - a.x); // > 0: the mark is to her left
   const hand = cross > 0 ? "larboard" : "starboard";

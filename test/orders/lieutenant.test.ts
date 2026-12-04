@@ -139,14 +139,24 @@ describe("the course", () => {
   it("the next mark on the wrong hand: he asks before she passes it, and proposes rounding it properly", () => {
     const w = createTrial("out-and-back", 1, { par: false });
     issueOrder(w, { kind: "make-sail", preset: "all plain sail" });
-    // A course for a point three cables to windward of No. 1, which is to be left to starboard.
+    // A course for a point three cables to leeward of No. 1, which is to be left to starboard: it would pass down her larboard side.
     const no1 = w.objects.find((o) => o.id === "1")!;
-    const aimAt = { x: no1.x + 555 * Math.sin(Math.PI / 4), y: no1.y + 555 * Math.cos(Math.PI / 4) };
+    const aimAt = { x: no1.x - 555 * Math.sin(Math.PI / 4), y: no1.y - 555 * Math.cos(Math.PI / 4) };
     issueOrder(w, { kind: "steer", heading: ((Math.atan2(aimAt.x - w.ship.x, aimAt.y - w.ship.y) * 180) / Math.PI + 360) % 360 });
     const { hit } = until(w, "Inquiry", 1200);
     expect(hit?.data).toMatchObject({ role: "first-lieutenant", kind: "wrong-side" });
     expect(w.officers.inquiry?.proposal).toEqual({ kind: "round", mark: "1", name: "No. 1", side: "starboard" });
     expect(describeEvent(hit!, w)).toMatch(/This course leaves No\. 1 to larboard, sir, and the course wants it to starboard\. Shall I have the master take her round it, leaving it to starboard\?$/);
+  });
+
+  it("passing a mark on its proper side, a cable off, raises nothing about the wrong side", () => {
+    // Regression: her direction was once taken between her true position and a point of his forecast
+    // track, which his guessed gusts set some metres apart: abeam of the mark it swung the wrong way.
+    const w = createTrial("out-and-back", 1, { par: false });
+    issueOrder(w, { kind: "make-sail", preset: "all plain sail" });
+    issueOrder(w, { kind: "steer", heading: 129 }); // passes No. 1 about a hundred metres to windward, leaving it to starboard
+    const ev = sail(w, 900);
+    expect(ofHis(ev).filter((k) => k === "wrong-side" || k === "standing-into-danger")).toEqual([]);
   });
 
   it("the finish line with the gate still to pass: he proposes the master sail the rest of the course", () => {
