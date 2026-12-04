@@ -260,7 +260,7 @@ export function inquiryWords(q: Pick<Inquiry, "kind" | "facts"> & { proposal?: O
     case "wrong-side":
       return end(`This course leaves ${f.name} to ${f.side === "larboard" ? "starboard" : "larboard"}, sir, and the course wants it to ${f.side}.`);
     case "finish-early":
-      return end(`On this heading we'll cross the finish line with ${f.name} still to round, sir.`);
+      return end(`On this heading we'll cross the finish line with ${f.name} still to ${f.what ?? "round"}, sir.`);
     case "overstood":
       return end(`I believe we've overstood ${f.name} a little, sir. She'd fetch it on the other tack now.`);
     case "not-making-ground":

@@ -21,7 +21,7 @@ import { makeSail } from "../crew/master.ts";
 import type { Telemetry } from "../sailing/step.ts";
 import type { OrderSpec, GameEvent } from "./types.ts";
 import { recommendSail, steeredTwa, type SailJudgement } from "./judgement.ts";
-import { createLieutenant, lieutenantChecks, type LieutenantState } from "./lieutenant.ts";
+import { createLieutenant, LIEUTENANT_KINDS, lieutenantChecks, type LieutenantState } from "./lieutenant.ts";
 import type { World } from "./world.ts";
 
 export type FindingKind =
@@ -162,8 +162,10 @@ export function stepOfficers(world: World, events: GameEvent[], tel: Telemetry, 
   if (newConditions) o.conditionsAt = t;
   if (newConditions || events.some((e) => e.type === "SailPlanSet")) {
     o.changedAt = t;
-    o.raised = [];
-    o.inquiry = null; // the question no longer fits the situation
+    // The master's questions no longer fit the situation. The first lieutenant's are about the
+    // objectives, which a wind shift or a sail set does not change: he keeps his own memory (lieutenant.ts).
+    o.raised = o.raised.filter((k) => LIEUTENANT_KINDS.includes(k));
+    if (o.inquiry?.role !== "first-lieutenant") o.inquiry = null;
   }
   // Nothing is raised while sail is being made or taken in, or in stays: the clock waits.
   const m = world.crew.manoeuvre;
@@ -181,10 +183,11 @@ export function stepOfficers(world: World, events: GameEvent[], tel: Telemetry, 
   // Hove to, she is stopped on purpose: nothing about her sailing to notice. The first lieutenant
   // still minds the objectives: the clock may be running.
   const seen = [...(m?.kind === "heave-to" ? [] : checks(world, twa)), ...lieutenantChecks(world, events)];
-  o.findings = seen.map(({ due, grace: own, ...f }) => {
+  o.findings = seen.map(({ due, notBefore, grace: own, ...f }) => {
     const since = o.findings.find((x) => x.kind === f.kind)?.since ?? t;
     const grace = own ?? GRACE[f.nature];
-    return { ...f, since, grace: due !== undefined ? Math.max(0, due - since) : grace, dueAt: due ?? Math.max(since, o.changedAt) + grace };
+    if (due !== undefined) return { ...f, since, grace: Math.max(0, due - since), dueAt: due };
+    return { ...f, since, grace, dueAt: Math.max(notBefore ?? -Infinity, Math.max(since, o.changedAt) + grace) };
   });
   // A question whose cause has gone (the captain saw to it himself) is dropped unasked-for.
   if (o.inquiry && !o.findings.some((f) => f.kind === o.inquiry!.kind)) o.inquiry = null;
@@ -237,10 +240,11 @@ export function closeInquiry(world: World): void {
 }
 
 /**
- * A finding as a check sees it, before the clock is put on it. `due` (an absolute time) or `grace`
- * replace the usual grace period from the latest material change.
+ * A finding as a check sees it, before the clock is put on it. `grace` replaces the usual grace
+ * period from the latest material change; `notBefore` holds it until then as well (a forecast
+ * failure still far off); `due` sets the time outright.
  */
-export type Seen = Omit<Finding, "since" | "dueAt" | "grace"> & { due?: number; grace?: number };
+export type Seen = Omit<Finding, "since" | "dueAt" | "grace"> & { due?: number; notBefore?: number; grace?: number };
 
 /** What the competent master sees now. */
 function checks(world: World, twa: number): Seen[] {

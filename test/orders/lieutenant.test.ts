@@ -115,3 +115,134 @@ describe("his reckoning", () => {
     expect(w.officers.lieutenant.reckoning!.at).toBeGreaterThan(first.at);
   });
 });
+
+/** A point given relative to the trials' wind (from the north-east): `up` metres to windward, `across` to the right looking upwind. */
+function windFrame(across: number, up: number) {
+  const u = (45 * Math.PI) / 180, a = (135 * Math.PI) / 180;
+  return { x: up * Math.sin(u) + across * Math.sin(a), y: up * Math.cos(u) + across * Math.cos(a) };
+}
+
+/** A course trial already started, on leg `leg`, the ship placed and stopped there. */
+function trialAt(name: string, leg: number, at: { across: number; up: number }, heading: number, speed = 3): World {
+  const w = createTrial(name);
+  const p = w.exercise!.progress as { started: boolean; startT: number; leg: number };
+  p.started = true;
+  p.startT = 0;
+  p.leg = leg;
+  Object.assign(w.ship, windFrame(at.across, at.up), { heading, u: speed, v: 0 });
+  return w;
+}
+
+const ofHis = (ev: GameEvent[]) => ev.filter((e) => e.type === "Inquiry" && e.data?.role === "first-lieutenant").map((e) => e.data!.kind);
+
+describe("the course", () => {
+  it("the next mark on the wrong hand: he asks before she passes it, and proposes rounding it properly", () => {
+    const w = createTrial("out-and-back", 1, { par: false });
+    issueOrder(w, { kind: "make-sail", preset: "all plain sail" });
+    // A course for a point three cables to windward of No. 1, which is to be left to starboard.
+    const no1 = w.objects.find((o) => o.id === "1")!;
+    const aimAt = { x: no1.x + 555 * Math.sin(Math.PI / 4), y: no1.y + 555 * Math.cos(Math.PI / 4) };
+    issueOrder(w, { kind: "steer", heading: ((Math.atan2(aimAt.x - w.ship.x, aimAt.y - w.ship.y) * 180) / Math.PI + 360) % 360 });
+    const { hit } = until(w, "Inquiry", 1200);
+    expect(hit?.data).toMatchObject({ role: "first-lieutenant", kind: "wrong-side" });
+    expect(w.officers.inquiry?.proposal).toEqual({ kind: "round", mark: "1", name: "No. 1", side: "starboard" });
+    expect(describeEvent(hit!, w)).toMatch(/This course leaves No\. 1 to larboard, sir, and the course wants it to starboard\. Shall I have the master take her round it, leaving it to starboard\?$/);
+  });
+
+  it("the finish line with the gate still to pass: he proposes the master sail the rest of the course", () => {
+    const w = createTrial("windward-leeward");
+    issueOrder(w, { kind: "make-sail", preset: "all plain sail" });
+    issueOrder(w, { kind: "steer", heading: w.ship.heading });
+    until(w, "StartCrossed", 600);
+    sail(w, 180);
+    // Back down across the middle of the line, before the gate.
+    const [a, b] = ["boat", "pin"].map((id) => w.objects.find((o) => o.id === id)!);
+    const mid = { x: (a!.x + b!.x) / 2, y: (a!.y + b!.y) / 2 };
+    issueOrder(w, { kind: "steer", heading: ((Math.atan2(mid.x - w.ship.x, mid.y - w.ship.y) * 180) / Math.PI + 360) % 360 });
+    const { hit } = until(w, "Inquiry", 600);
+    expect(hit?.data).toMatchObject({ role: "first-lieutenant", kind: "finish-early" });
+    expect(w.officers.inquiry?.proposal).toEqual({ kind: "sail-course" });
+    expect(describeEvent(hit!, w)).toMatch(/we'll cross the finish line with the gate still to pass, sir\. Shall the master sail the rest of the course\?$/);
+  });
+
+  it("overstanding the lay line: two minutes on, he suggests going about", () => {
+    // Below No. 1 and far to the left of it on the starboard tack: the other tack would fetch it with room to spare.
+    const w = trialAt("windward-leeward", 1, { across: -4000, up: 1852 }, 343);
+    issueOrder(w, { kind: "make-sail", preset: "all plain sail" });
+    issueOrder(w, { kind: "full-and-by", tack: "starboard" });
+    const t0 = w.t;
+    const { all, hit } = until(w, "Inquiry", 600);
+    expect(ofHis(all)).toEqual(["overstood"]);
+    expect(hit!.t - t0).toBeGreaterThanOrEqual(120);
+    expect(w.officers.inquiry?.proposal).toEqual({ kind: "tack" });
+    expect(describeEvent(hit!, w)).toMatch(/I believe we've overstood No\. 1 a little, sir\. She'd fetch it on the other tack now\. Shall we go about\?$/);
+  });
+
+  it("standing on toward the mark on a good board raises nothing", () => {
+    const w = trialAt("windward-leeward", 1, { across: -600, up: 1852 * 0.8 }, 343);
+    issueOrder(w, { kind: "make-sail", preset: "all plain sail" });
+    issueOrder(w, { kind: "full-and-by", tack: "starboard" });
+    const ev = sail(w, 300);
+    expect(ofHis(ev)).toEqual([]);
+  });
+
+  it("hove to with the clock running: after three minutes, he says she is making no ground", () => {
+    const w = trialAt("windward-leeward", 1, { across: 0, up: 700 }, 343);
+    issueOrder(w, { kind: "make-sail", preset: "plain sail" });
+    issueOrder(w, { kind: "heave-to" });
+    const { all, hit } = until(w, "Inquiry", 900);
+    expect(ofHis(all)).toEqual(["not-making-ground"]);
+    expect(w.officers.inquiry?.proposal).toEqual({ kind: "sail-course" });
+    expect(describeEvent(hit!, w)).toMatch(/We're not closing No\. 1, sir: she's hove to, and the clock running\. Shall the master sail the rest of the course\?$/);
+  });
+
+  it("drifting off her station by the mark boat: he asks to bring her to again", () => {
+    const w = createTrial("bring-to");
+    const boat = w.objects.find((o) => o.id === "boat")!;
+    // Hove to a cable and a half to leeward of the boat: she will drift out of her station.
+    Object.assign(w.ship, { x: boat.x - 150 * Math.sin(Math.PI / 4), y: boat.y - 150 * Math.cos(Math.PI / 4), u: 0.5, v: 0, heading: 343 });
+    issueOrder(w, { kind: "heave-to" });
+    const { all, hit } = until(w, "Inquiry", 900);
+    expect(all.some((e) => e.type === "StationTaken")).toBe(true);
+    expect(hit?.data).toMatchObject({ role: "first-lieutenant", kind: "losing-station" });
+    expect(w.officers.inquiry?.proposal).toEqual({ kind: "bring-to", target: "boat", name: "the mark boat" });
+  });
+});
+
+describe("the time allowed", () => {
+  it("the master sailing the course at his own pace: the first lieutenant has nothing to say", () => {
+    const w = createTrial("windward-leeward");
+    issueOrder(w, { kind: "make-sail", preset: "plain sail" });
+    issueOrder(w, { kind: "sail-course" });
+    const ev = sail(w, 3 * 3600, (types) => types.includes("Finished"));
+    expect(ev.some((e) => e.type === "Finished")).toBe(true);
+    expect(ev.filter((e) => e.data?.role === "first-lieutenant")).toEqual([]);
+  });
+
+  it("hove to for most of an hour: he warns once the estimate is past the time allowed, and not again soon after a no", () => {
+    const w = trialAt("windward-leeward", 1, { across: 0, up: 700 }, 343);
+    issueOrder(w, { kind: "make-sail", preset: "plain sail" });
+    issueOrder(w, { kind: "heave-to" });
+    // He says she is making no ground (and again after the wind shifts two points); the captain says no each time.
+    let hit: GameEvent | undefined;
+    for (let n = 0; n < 10 && hit?.data?.kind !== "time-at-risk"; n++) {
+      if (hit) answerInquiry(w, false);
+      hit = until(w, "Inquiry", 3 * 3600).hit;
+    }
+    expect(hit?.data).toMatchObject({ role: "first-lieutenant", kind: "time-at-risk" });
+    expect(w.officers.inquiry?.proposal).toEqual({ kind: "sail-course" });
+    expect(describeEvent(hit!, w)).toMatch(/The clock's running hard against us, sir\. At this rate I make it we'll be outside the time allowed by \w+ minutes?\. Shall the master sail the rest of the course\?$/);
+    answerInquiry(w, false);
+    expect(ofHis(sail(w, 540))).toEqual([]);
+  });
+
+  it("with the master conning and nothing to propose but more sail: he suggests all the sail she'll bear", () => {
+    const w = trialAt("windward-leeward", 1, { across: 0, up: 700 }, 343);
+    w.t = 8000; // the clock has run long: the time allowed is close
+    issueOrder(w, { kind: "make-sail", preset: "topsails" });
+    issueOrder(w, { kind: "sail-course" });
+    const { hit } = until(w, "Inquiry", 900);
+    expect(hit?.data).toMatchObject({ role: "first-lieutenant", kind: "time-at-risk" });
+    expect(w.officers.inquiry?.proposal).toEqual({ kind: "carry-sail" });
+  });
+});
