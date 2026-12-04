@@ -46,13 +46,13 @@ describe("the master's inquiry, in the game", () => {
     }
   });
 
-  it("no: he leaves her as she is, and does not ask again until something changes", () => {
+  it("no: he leaves her as she is, and does not ask again for ten minutes", () => {
     const s = running();
     untilAsked(s);
     expect(execute(s, "no, leave them")).toEqual(["Aye aye, sir."]);
     expect(s.clock.world.sailOrder).toBeNull();
-    const out = execute(s, "wait 15");
-    expect(out.some((l) => l.includes("Master:"))).toBe(false);
+    expect(execute(s, "wait 9").some((l) => l.includes("Master:"))).toBe(false);
+    expect(execute(s, "wait 2").some((l) => l.includes("Master:"))).toBe(true);
   });
 
   it("a new order instead closes the question", () => {
@@ -95,6 +95,9 @@ describe("the master's inquiry, in the game", () => {
     const out = execute(s, "wait 15");
     expect(out.find((l) => l.includes("First lieutenant:"))).toMatch(/The Mewstone buoy is right ahead, sir, and closing/);
     expect(out.at(-1)).toMatch(/^⚑ Shall I alter course a point to (larboard|starboard)\? \(yes; no; or a new order\)$/);
+    expect(execute(s, "I know, sir")).toEqual(["Aye aye, sir."]);
+    const again = execute(s, "wait 15"); // once more, two minutes from it
+    expect(again.find((l) => l.includes("First lieutenant:"))).toMatch(/The Mewstone buoy is right ahead/);
     expect(execute(s, "I know, sir")).toEqual(["Aye aye, sir."]);
     const cry = execute(s, "wait 15");
     expect(cry.some((l) => /The Mewstone buoy close aboard, right ahead, sir!/.test(l))).toBe(true);

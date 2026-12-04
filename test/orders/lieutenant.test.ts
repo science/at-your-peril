@@ -52,12 +52,17 @@ describe("standing into danger", () => {
     expect(after.some((e) => e.type === "CloseQuarters")).toBe(false);
   });
 
-  it("no: the officer of the watch cries out under a minute from it, at significance 3", () => {
+  it("no: he warns once more inside two minutes of it, then the officer of the watch cries out under a minute from it, at significance 3", () => {
     const w = runningAt(1600);
     until(w, "Inquiry");
     answerInquiry(w, false);
+    const again = until(w, "Inquiry");
+    const passAt = w.officers.lieutenant.reckoning!.closest[0]!.t;
+    expect(passAt - again.hit!.t).toBeLessThanOrEqual(120.5);
+    expect(passAt - again.hit!.t).toBeGreaterThan(110);
+    answerInquiry(w, false);
     const { all, hit } = until(w, "CloseQuarters");
-    expect(all.some((e) => e.type === "Inquiry")).toBe(false); // nobody asks again
+    expect(all.some((e) => e.type === "Inquiry")).toBe(false); // nobody asks a third time
     expect(hit?.significance).toBe(3);
     expect(hit?.data).toMatchObject({ object: "7" });
     expect(Number(hit!.data!.inSeconds)).toBeLessThan(50);
@@ -74,8 +79,8 @@ describe("standing into danger", () => {
       for (const e of ev) if (e.type === "Inquiry" && e.data?.kind === "standing-into-danger") warned.push(String((e.data.facts as Record<string, string>).object));
       if (w.officers.inquiry) answerInquiry(w, false);
     }
-    expect(warned.slice(0, 2)).toEqual(["1", "2"]); // and on down the line of buoys
-    expect(new Set(warned).size).toBe(warned.length); // never twice about the same one
+    expect([...new Set(warned)].slice(0, 2)).toEqual(["1", "2"]); // and on down the line of buoys
+    for (const id of new Set(warned)) expect(warned.filter((x) => x === id).length).toBeLessThanOrEqual(2); // once, and once more as it nears
   });
 
   it("the next mark of a trial: he proposes the master take her round it on its proper side", () => {
@@ -202,6 +207,19 @@ describe("the course", () => {
     expect(describeEvent(hit!, w)).toMatch(/I believe we've overstood No\. 1 a little, sir\. She'd fetch it on the other tack now\. Shall we go about\?$/);
   });
 
+  it("overstanding, told no: he speaks again only as she stands on a point further, and not before", () => {
+    const w = trialAt("windward-leeward", 1, { across: -900, up: 926 }, 343); // inside the lay line: she crosses it in ten minutes
+    issueOrder(w, { kind: "make-sail", preset: "all plain sail" });
+    issueOrder(w, { kind: "full-and-by", tack: "starboard" });
+    const said: { t: number; far: string }[] = [];
+    while (w.t < 4200) {
+      for (const e of sail(w, 0.5)) if (e.type === "Inquiry" && e.data?.kind === "overstood") said.push({ t: e.t, far: (e.data.facts as Record<string, string>).far! });
+      if (w.officers.inquiry) answerInquiry(w, false);
+    }
+    expect(said.map((x) => x.far)).toEqual(["0", "1", "2"]);
+    for (let i = 1; i < said.length; i++) expect(said[i]!.t - said[i - 1]!.t).toBeGreaterThan(120);
+  });
+
   it("standing on toward the mark on a good board raises nothing", () => {
     const w = trialAt("windward-leeward", 1, { across: -600, up: 1852 * 0.8 }, 343);
     issueOrder(w, { kind: "make-sail", preset: "all plain sail" });
@@ -277,7 +295,7 @@ describe("the time allowed", () => {
     });
   }
 
-  it("hove to for most of an hour: he warns once the estimate is past the time allowed, and not again soon after a no", () => {
+  it("hove to for most of an hour: he warns once the estimate is past the time allowed, and after a no only as it doubles", () => {
     const w = trialAt("windward-leeward", 1, { across: 0, up: 700 }, 343);
     issueOrder(w, { kind: "make-sail", preset: "plain sail" });
     issueOrder(w, { kind: "heave-to" });
@@ -291,7 +309,20 @@ describe("the time allowed", () => {
     expect(w.officers.inquiry?.proposal).toEqual({ kind: "sail-course" });
     expect(describeEvent(hit!, w)).toMatch(/The clock's running hard against us, sir\. At this rate I make it we'll be outside the time allowed by \w+ minutes?\. Shall the master sail the rest of the course\?$/);
     answerInquiry(w, false);
-    expect(ofHis(sail(w, 540))).toEqual([]);
+    // Told no, he warns again only as it grows worse: ten minutes over, twenty, forty and so on. His
+    // estimate jumps about while she is hove to, so a warning may skip a level, but never repeats one.
+    const band = (over: number) => (over < 600 ? 0 : Math.floor(Math.log2(over / 600)) + 1);
+    const said = [{ t: hit!.t, band: band(Number((hit!.data!.facts as Record<string, string>).overBy)) }];
+    for (let n = 0; n < 3; n++) {
+      const next = until(w, "Inquiry", 3 * 3600).hit;
+      if (next?.data?.kind === "time-at-risk") said.push({ t: next.t, band: band(Number((next.data.facts as Record<string, string>).overBy)) });
+      answerInquiry(w, false);
+    }
+    expect(said.length).toBeGreaterThanOrEqual(3);
+    for (let i = 1; i < said.length; i++) {
+      expect(said[i]!.band).toBeGreaterThan(said[i - 1]!.band);
+      expect(said[i]!.t - said[i - 1]!.t).toBeGreaterThanOrEqual(60);
+    }
   });
 
   it("with the master conning and nothing to propose but more sail: he suggests all the sail she'll bear", () => {

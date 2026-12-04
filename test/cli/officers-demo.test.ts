@@ -41,7 +41,7 @@ describe("the officers-who-notice demo", () => {
 
     // No: he lets it be. The wind veers a point, which the officer of the watch reports; not enough to ask again.
     expect(say("no")).toBe("Aye aye, sir.");
-    const after = say("wait 30");
+    const after = say("wait 14");
     expect(after).toMatch(/The wind's veering/);
     expect(master(after)).toEqual([]);
   });

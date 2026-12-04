@@ -29,7 +29,7 @@ describe("Jev's recorded judgement of the corpus", () => {
   });
 
   it("agrees with the coded rules where they are clear: he asks or soon will; or there is nothing to raise", () => {
-    const a = agreement(situations.filter((s) => s.coded !== "raised"), rec);
+    const a = agreement(situations, rec);
     expect(a.codedVsJev.agree / a.codedVsJev.n).toBeGreaterThanOrEqual(0.9);
     expect(a.byCoded.ask.care!).toBeGreaterThan(0.65);
     expect(a.byCoded.pending.care!).toBeGreaterThan(0.65);

@@ -20,6 +20,7 @@ import { describeEvent, inquiryQuestion } from "../present/text.ts";
 import { objectives } from "../orders/objectives.ts";
 import { DANGER_CLEARANCE } from "../orders/lieutenant.ts";
 import { recommendSail } from "../orders/judgement.ts";
+import { matterOf, reaskWait, type Raised } from "../orders/officers.ts";
 import { presetSet } from "../ship/ship.ts";
 import { describeOrder, perceive, type CaptainView } from "../present/view.ts";
 import type { Hand } from "../core/marks.ts";
@@ -80,6 +81,8 @@ export interface OfficersFrame {
     proposal: string;
     /** watching: the clock is running; asked: the question is open; declined: asked and answered, silent until something changes. */
     state: "watching" | "asked" | "declined";
+    /** Declined: when he may raise it again (game s), or null if only once it has grown worse. */
+    againAt: number | null;
   }[];
   /** The question put to the captain and not yet answered. */
   inquiry: { kind: string; role: string; question: string; at: number } | null;
@@ -230,6 +233,13 @@ export function snapshot(world: World, events: GameEvent[] = []): Frame {
   };
 }
 
+/** When a matter raised and not acted on may be raised again; null if only once it grows worse. */
+function againAt(r: Raised | undefined): number | null {
+  if (!r) return null;
+  const at = r.at + reaskWait(r);
+  return Number.isFinite(at) ? at : null;
+}
+
 function officersFrame(world: World): OfficersFrame {
   const o = world.officers;
   const j = recommendSail(world);
@@ -238,7 +248,8 @@ function officersFrame(world: World): OfficersFrame {
     findings: o.findings.map((f) => ({
       kind: f.kind, role: f.role, nature: f.nature, since: f.since, dueAt: f.dueAt, grace: f.grace,
       proposal: f.proposal ? describeOrder(f.proposal) : "nothing: he mentions it",
-      state: o.inquiry?.kind === f.kind ? "asked" : o.raised.includes(f.kind) ? "declined" : "watching",
+      state: o.inquiry?.kind === f.kind ? "asked" : o.memory[matterOf(f)] ? "declined" : "watching",
+      againAt: againAt(o.memory[matterOf(f)]),
     })),
     inquiry: o.inquiry ? { kind: o.inquiry.kind, role: o.inquiry.role, question: inquiryQuestion(o.inquiry, world), at: o.inquiry.at } : null,
     judgement: { preset: j.preset, speedKn: j.speedKn, maxStress: j.maxStress, force: j.force, designKn: j.designKn, twa: j.twa },

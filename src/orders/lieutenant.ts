@@ -32,13 +32,8 @@ export interface LieutenantState {
   danger: { object: string; proposal: OrderSpec; facts: Record<string, string> } | null;
   /** Speed made good toward the next waypoint, as a fraction of the best she could make, smoothed. */
   progress: number | null;
-  /** His estimate of the finish when he last warned of the time allowed, and whether that warning stands raised. */
-  timeWarned: number | null;
-  timeRaised: boolean;
   /** The leg she was on when he last looked (the next waypoint's), to see when she moves on. */
   leg: number | null;
-  /** The object each of his raised findings was about: a matter raised about one buoy is not raised about the next. */
-  raisedFor: Partial<Record<FindingKind, string>>;
   /** The captain's latest helm order and when he gave it, kept after it is carried out (for his account of the situation). */
   helm: { id: number; spec: OrderSpec; at: number } | null;
 }
@@ -59,9 +54,13 @@ const ON_TRACK = 50;
 export const DANGER_CLEARANCE = 12;
 /** He warns of danger this far ahead (s), after giving the captain this long since his last order to see it himself, and at once inside WARN_AT_ONCE. */
 const WARN_AHEAD = 180, SEE_FOR_HIMSELF = 20, WARN_AT_ONCE = 90;
+/** A danger this close in time (s) is a level worse: told no, he warns once more. Under a minute the officer of the watch cries out. */
+const DANGER_NEARER = 120;
+/** A forecast failure this close in time (s) is the last chance to prevent it: a level worse. */
+const LAST_CHANCE = 90;
 
 export function createLieutenant(world: World): LieutenantState {
-  return { reckoning: null, orderId: world.nextOrderId, orderAt: world.t, danger: null, progress: null, timeWarned: null, timeRaised: false, leg: null, raisedFor: {}, helm: null };
+  return { reckoning: null, orderId: world.nextOrderId, orderAt: world.t, danger: null, progress: null, leg: null, helm: null };
 }
 
 /** The master is conning her: a route round marks or a beat to windward is his. */
@@ -75,13 +74,13 @@ const OVERSTOOD_BY = POINT / 2, OVERSTOOD_NEAR = 2 * 185.2;
 const PROGRESS_ON = 0.25, PROGRESS_OFF = 0.4, PROGRESS_SMOOTHING = 20;
 /** Grace (s) for overstanding, for making no ground, and for the time allowed. */
 const OVERSTOOD_GRACE = 120, PROGRESS_GRACE = 180, TIME_GRACE = 300;
-/** He warns of the time allowed again only when his estimate has grown this much since (s). */
 /** How far the estimate must come back before a time-at-risk finding clears (s). */
 const TIME_SLACK = 120;
+/** Over the time allowed by this much (s), and each doubling of it, is a level worse: he may warn again. */
 const TIME_STEP = 600;
 
-/** His findings. Once raised, each stays raised until the captain gives a new order or she moves on to the next leg. */
-export const LIEUTENANT_KINDS: FindingKind[] = ["standing-into-danger", "wrong-side", "finish-early", "overstood", "not-making-ground", "time-at-risk", "losing-station"];
+/** The findings about the course and the objectives, made here (the rest are the master's judgement of sail). */
+export const COURSE_KINDS: FindingKind[] = ["standing-into-danger", "wrong-side", "finish-early", "overstood", "not-making-ground", "time-at-risk", "losing-station"];
 
 /** What the first lieutenant sees now. Keeps his reckoning up to date first. */
 export function lieutenantChecks(world: World, events: GameEvent[]): Seen[] {
@@ -90,11 +89,9 @@ export function lieutenantChecks(world: World, events: GameEvent[]): Seen[] {
   if (ordered) { l.orderId = world.nextOrderId; l.orderAt = world.t; }
   if (world.order && world.order.id !== l.helm?.id) l.helm = { id: world.order.id, spec: world.order.spec, at: world.order.issuedAt };
   const leg = nextWaypoint(world)?.leg ?? null;
-  if (ordered || leg !== l.leg) o.raised = o.raised.filter((k) => !LIEUTENANT_KINDS.includes(k));
   l.leg = leg;
-  rememberRaisedFor(world);
   const out: Seen[] = [];
-  const time = timeAtRisk(world, l);
+  const time = timeAtRisk(world);
   if (time) out.push(time);
   if (masterConning(world)) { l.reckoning = null; l.danger = null; l.progress = null; return out; }
   const next = nextWaypoint(world);
@@ -106,30 +103,8 @@ export function lieutenantChecks(world: World, events: GameEvent[]): Seen[] {
   const over = overstood(world, next);
   if (over) out.push(over);
   // Standing on past the lay line is the reason she makes no ground: a captain who declined going about has answered both.
-  else if (!o.raised.includes("overstood")) { const slow = notMakingGround(world, l, next); if (slow) out.push(slow); }
-  forgetRaisedAboutOthers(world, out);
+  else if (!Object.values(o.memory).some((r) => r.kind === "overstood")) { const slow = notMakingGround(world, l, next); if (slow) out.push(slow); }
   return out;
-}
-
-/** Note the object of each of his findings when it is first raised; forget the note once it is no longer raised. */
-function rememberRaisedFor(world: World): void {
-  const o = world.officers, l = o.lieutenant;
-  for (const k of Object.keys(l.raisedFor) as FindingKind[]) if (!o.raised.includes(k)) delete l.raisedFor[k];
-  for (const f of o.findings) {
-    if (!LIEUTENANT_KINDS.includes(f.kind) || !o.raised.includes(f.kind) || l.raisedFor[f.kind] !== undefined) continue;
-    if (f.facts.object !== undefined) l.raisedFor[f.kind] = f.facts.object;
-  }
-}
-
-/** A finding about another object than the one raised is a new matter: it may be raised in its turn. */
-function forgetRaisedAboutOthers(world: World, seen: Seen[]): void {
-  const o = world.officers, l = o.lieutenant;
-  for (const f of seen) {
-    const was = l.raisedFor[f.kind];
-    if (was === undefined || f.facts.object === undefined || f.facts.object === was) continue;
-    o.raised = o.raised.filter((k) => k !== f.kind);
-    delete l.raisedFor[f.kind];
-  }
 }
 
 /** Something in the sea she could reach within his horizon: otherwise there is nothing to reckon. */
@@ -160,7 +135,7 @@ function standingIntoDanger(world: World, l: LieutenantState): Seen | null {
   if (l.danger?.object !== o.id) l.danger = { object: o.id, ...proposalFor(world, o.id, close.t) };
   const due = Math.min(Math.max(close.t - WARN_AHEAD, l.orderAt + SEE_FOR_HIMSELF), close.t - WARN_AT_ONCE);
   return {
-    kind: "standing-into-danger", role: "first-lieutenant", nature: "danger", due,
+    kind: "standing-into-danger", role: "first-lieutenant", nature: "danger", due, level: close.t - now <= DANGER_NEARER ? 1 : 0,
     facts: { object: o.id, name: o.name, touch: close.distance < 3 ? "yes" : "no", ...l.danger.facts },
     proposal: l.danger.proposal,
   };
@@ -221,7 +196,7 @@ function forecastFailure(world: World, l: LieutenantState, next: Waypoint | null
     const wrong = ahead("WrongSide") ?? wrongHand(world, l.reckoning!, next);
     if (wrong) {
       return {
-        kind: "wrong-side", role: "first-lieutenant", nature: "objective", grace: FAILURE_GRACE, notBefore: wrong.t - FAILURE_AHEAD,
+        kind: "wrong-side", role: "first-lieutenant", nature: "objective", grace: FAILURE_GRACE, notBefore: wrong.t - FAILURE_AHEAD, level: lastChance(world, wrong.t),
         facts: { object: next.id, name: next.name, side: next.side! },
         proposal: { kind: "round", mark: next.id, name: next.name, side: next.side! },
       };
@@ -231,7 +206,7 @@ function forecastFailure(world: World, l: LieutenantState, next: Waypoint | null
     const early = ahead("FinishEarly");
     if (early) {
       return {
-        kind: "finish-early", role: "first-lieutenant", nature: "objective", grace: FAILURE_GRACE, notBefore: early.t - FAILURE_AHEAD,
+        kind: "finish-early", role: "first-lieutenant", nature: "objective", grace: FAILURE_GRACE, notBefore: early.t - FAILURE_AHEAD, level: lastChance(world, early.t),
         facts: { object: next.id, name: next.name, what: next.kind === "gate" ? "pass" : "round" },
         proposal: next.kind === "mark" ? { kind: "round", mark: next.id, name: next.name, side: next.side! } : { kind: "sail-course" },
       };
@@ -241,7 +216,7 @@ function forecastFailure(world: World, l: LieutenantState, next: Waypoint | null
     const lost = ahead("StationLost");
     if (lost) {
       return {
-        kind: "losing-station", role: "first-lieutenant", nature: "objective", grace: 30, notBefore: lost.t - FAILURE_AHEAD,
+        kind: "losing-station", role: "first-lieutenant", nature: "objective", grace: 30, notBefore: lost.t - FAILURE_AHEAD, level: lastChance(world, lost.t),
         facts: { object: next.id, name: next.name, inSeconds: String(Math.round(lost.t - world.t)), within: ex.station.within <= 190 ? "a cable" : `${Math.round(ex.station.within / 185.2)} cables` },
         proposal: { kind: "bring-to", target: next.id, name: next.name },
       };
@@ -249,6 +224,8 @@ function forecastFailure(world: World, l: LieutenantState, next: Waypoint | null
   }
   return null;
 }
+
+const lastChance = (world: World, at: number) => (at - world.t <= LAST_CHANCE ? 1 : 0);
 
 /** Passing abeam of a mark this close counts as passing it (m); farther off, she is not passing it at all. */
 const PASSING = 4 * 185.2;
@@ -296,9 +273,12 @@ function overstood(world: World, next: Waypoint | null): Seen | null {
   if (Math.abs(rel) > (was ? 120 : 100)) return null; // it is not to windward
   const beyond = Math.sign(twa) * rel - madeGoodTwa;
   if (beyond <= (was ? OVERSTOOD_BY / 2 : OVERSTOOD_BY)) return null;
+  const tack = twa > 0 ? "starboard" : "larboard";
+  // Each point and a half more she has stood on past the lay line is a level worse, and his words grow with it.
+  const level = beyond < 1.5 * POINT ? 0 : beyond < 3 * POINT ? 1 : 2;
   return {
-    kind: "overstood", role: "first-lieutenant", nature: "objective", grace: OVERSTOOD_GRACE,
-    facts: { object: next.id, name: next.name, tack: twa > 0 ? "starboard" : "larboard" },
+    kind: "overstood", role: "first-lieutenant", nature: "objective", grace: OVERSTOOD_GRACE, level, matter: `${next.id} ${tack}`,
+    facts: { object: next.id, name: next.name, tack, far: String(level) },
     proposal: { kind: "tack" },
   };
 }
@@ -328,28 +308,28 @@ function notMakingGround(world: World, l: LieutenantState, next: Waypoint | null
   };
 }
 
+/** 0 under TIME_STEP over; then 1, 2, 3 at one, two, four times it. */
+const timeLevel = (over: number) => (over < TIME_STEP ? 0 : Math.floor(Math.log2(over / TIME_STEP)) + 1);
+
 /**
  * His estimate of the finish is past the time allowed. Whoever is conning her: this is the
- * captain's objective, not anyone's steering. Once raised he does not raise it again until his
- * estimate has grown by TIME_STEP, however the course and wind change meanwhile.
+ * captain's objective, not anyone's steering. It is a level worse for each TIME_STEP more it is
+ * over, so once told no he warns again only when it has grown that much, however the course and
+ * wind change meanwhile.
  */
-function timeAtRisk(world: World, l: LieutenantState): Seen | null {
+function timeAtRisk(world: World): Seen | null {
   const ex = world.exercise;
   const running = ex && ex.limit !== null && !ex.expired && !ex.progress.finished && (ex.kind === "station" || ex.progress.started);
-  const raisedNow = world.officers.raised.includes("time-at-risk");
-  if (!running) { l.timeRaised = raisedNow; return null; }
+  if (!running) return null;
   const est = estimateFinish(world);
-  if (raisedNow && !l.timeRaised && est !== null) l.timeWarned = est;
-  l.timeRaised = raisedNow;
   // Once he has it in mind, it clears only when the estimate comes back by a margin: it wavers with every gust.
   const slack = world.officers.findings.some((f) => f.kind === "time-at-risk") ? TIME_SLACK : 0;
   if (est === null || est <= ex.limit! - slack) return null;
-  if (l.timeWarned !== null && est < l.timeWarned + TIME_STEP - slack) return null;
   const next = nextWaypoint(world);
   const proposal: OrderSpec | null = !masterConning(world) && next ? courseProposal(world, next)
     : world.sailOrder?.spec.kind !== "carry-sail" ? { kind: "carry-sail" } : null;
   return {
-    kind: "time-at-risk", role: "first-lieutenant", nature: "objective", grace: TIME_GRACE,
+    kind: "time-at-risk", role: "first-lieutenant", nature: "objective", grace: TIME_GRACE, level: timeLevel(est - ex.limit!),
     facts: { overBy: String(Math.round(est - ex.limit!)), knots: toKnots(Math.hypot(world.ship.u, world.ship.v)).toFixed(1) },
     proposal,
   };

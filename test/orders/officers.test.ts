@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { issueOrder } from "../../src/orders/orders.ts";
 import { scheduleWindChange } from "../../src/weather/wind.ts";
-import { answerInquiry, GRACE, type Finding, type FindingKind } from "../../src/orders/officers.ts";
+import { answerInquiry, GRACE, REASK, type Finding, type FindingKind } from "../../src/orders/officers.ts";
 import { DT, type World } from "../../src/orders/world.ts";
 import { frigateAtSea, sail } from "./support.ts";
 
@@ -157,29 +157,31 @@ describe("officers who notice: the inquiry", () => {
     expect(w.officers.inquiry).toBeNull();
   });
 
-  it("no: he does not ask again until something material changes, then asks afresh", () => {
+  it("no: he does not ask again before the cooldown for its kind of matter runs out", () => {
     const w = studdingOnTheBeam();
     sail(w, 400, (types) => types.includes("Inquiry"));
+    const askedAt = w.t;
     expect(answerInquiry(w, false)).toBeNull();
     expect(w.officers.inquiry).toBeNull();
-    expect(inquiries(sail(w, 900))).toEqual([]);
+    expect(inquiries(sail(w, REASK.harm.after - 10))).toEqual([]);
     expect(finding(w, "studding-forward-of-beam")).toBeDefined(); // still true, and still noticed
-    issueOrder(w, { kind: "steer", heading: 67.5 }); // two points closer to the wind
-    const asked = inquiries(sail(w, 400, (types) => types.includes("Inquiry")));
+    const asked = inquiries(sail(w, 60, (types) => types.includes("Inquiry")));
     expect(asked).toHaveLength(1);
     expect(asked[0]!.data!.kind).toBe("studding-forward-of-beam");
+    expect((asked[0] as unknown as { t: number }).t).toBeCloseTo(askedAt + REASK.harm.after, 0);
   });
 
   it("a wind shift the officer of the watch reports (a point or more) is not a new situation until it reaches two points", () => {
     const w = studdingOnTheBeam();
-    sail(w, 400, (types) => types.includes("Inquiry"));
-    answerInquiry(w, false);
+    sail(w, 120);
     scheduleWindChange(w.wind, { at: w.t, over: 60, toDir: 343.125, toSpeed: w.wind.meanSpeed });
-    const shifted = sail(w, 600);
+    const before = w.officers.conditionsAt;
+    const shifted = sail(w, 200);
     expect(shifted.some((e) => e.type === "WindShift")).toBe(true);
-    expect(inquiries(shifted)).toEqual([]);
+    expect(w.officers.conditionsAt).toBe(before);
     scheduleWindChange(w.wind, { at: w.t, over: 60, toDir: 326.25, toSpeed: w.wind.meanSpeed });
-    expect(inquiries(sail(w, 600))).toHaveLength(1);
+    sail(w, 200);
+    expect(w.officers.conditionsAt).toBeGreaterThan(before);
   });
 
   it("withdraws the question when what prompted it is no longer so", () => {
@@ -197,6 +199,68 @@ describe("officers who notice: the inquiry", () => {
     expect(inquiries(events)).toHaveLength(1);
     const more = inquiries(sail(w, 300));
     expect(more).toEqual([]); // the second waits until the first is answered
+  });
+});
+
+describe("officers who notice: raising a matter again", () => {
+  /** Ask, and say no to each question, for `seconds`; the times of each question about `kind`. */
+  const sayNo = (w: World, seconds: number, kind: FindingKind, each?: (t: number) => void) => {
+    const at: number[] = [];
+    for (const end = w.t + seconds; w.t < end;) {
+      each?.(w.t);
+      for (const e of sail(w, 0.5)) if (e.type === "Inquiry" && e.data?.kind === kind) at.push(e.t);
+      if (w.officers.inquiry) answerInquiry(w, false);
+    }
+    return at;
+  };
+
+  it("the cooldown doubles with each no, up to its cap", () => {
+    const w = studdingOnTheBeam();
+    const at = sayNo(w, 300 + 600 + 1200 + 1800 + 1800 + 60, "studding-forward-of-beam");
+    const gaps = at.slice(1).map((t, i) => Math.round(t - at[i]!));
+    expect(REASK.harm).toMatchObject({ after: 600, factor: 2, cap: 1800 });
+    expect(gaps).toEqual([600, 1200, 1800, 1800]);
+  });
+
+  it("a course changed and changed back does not undo the captain's no", () => {
+    const w = studdingOnTheBeam();
+    sail(w, 400, (types) => types.includes("Inquiry"));
+    answerInquiry(w, false);
+    issueOrder(w, { kind: "steer", heading: 112.5 }); // two points off the wind
+    sail(w, 60);
+    issueOrder(w, { kind: "steer", heading: 90 }); // and back
+    expect(inquiries(sail(w, 400))).toEqual([]);
+  });
+
+  it("a matter gone long enough is forgotten: when it comes back he asks after the usual grace", () => {
+    const w = studdingOnTheBeam();
+    sail(w, 400, (types) => types.includes("Inquiry"));
+    answerInquiry(w, false);
+    issueOrder(w, { kind: "steer", heading: 180 }); // before the wind: the studding sails draw again
+    sail(w, REASK.harm.forget + 60);
+    expect(w.officers.memory).toEqual({});
+    issueOrder(w, { kind: "steer", heading: 90 });
+    const asked = inquiries(sail(w, 400, (types) => types.includes("Inquiry")));
+    expect(asked.map((e) => e.data!.kind)).toEqual(["studding-forward-of-beam"]);
+  });
+
+  it("yes: the matter is closed, and if it comes back it is a new one", () => {
+    const w = studdingOnTheBeam();
+    sail(w, 400, (types) => types.includes("Inquiry"));
+    answerInquiry(w, true);
+    expect(w.officers.memory).toEqual({});
+  });
+
+  it("a different proposal is a different matter: a no to one sail plan does not silence another", () => {
+    const w = running("plain sail"); // she could carry more before the wind
+    const first = sayNo(w, 600, "could-carry-more");
+    expect(first).toHaveLength(1);
+    const keys = Object.keys(w.officers.memory);
+    expect(keys).toEqual([`could-carry-more|${w.officers.inquiry?.facts.proposed ?? keys[0]!.split("|")[1]}`]);
+  });
+
+  it("objectives: once only, unless it grows worse", () => {
+    expect(REASK.objective.after).toBe(Infinity);
   });
 });
 

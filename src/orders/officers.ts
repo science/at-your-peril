@@ -21,7 +21,7 @@ import { makeSail } from "../crew/master.ts";
 import type { Telemetry } from "../sailing/step.ts";
 import type { OrderSpec, GameEvent } from "./types.ts";
 import { recommendSail, steeredTwa, type SailJudgement } from "./judgement.ts";
-import { createLieutenant, LIEUTENANT_KINDS, lieutenantChecks, type LieutenantState } from "./lieutenant.ts";
+import { createLieutenant, COURSE_KINDS, lieutenantChecks, type LieutenantState } from "./lieutenant.ts";
 import type { World } from "./world.ts";
 
 export type FindingKind =
@@ -54,6 +54,74 @@ export interface Finding {
   facts: Record<string, string>;
   /** The order he would propose; null if he has none, and only mentions it (a `Remark`). */
   proposal: OrderSpec | null;
+  /** What it is about, within its kind (matterOf): a no about one buoy or one sail plan is not a no about another. */
+  matter?: string;
+  /** How bad it is, 0 upward: a matter that has grown worse since he raised it may be raised again at once. */
+  level?: number;
+}
+
+/**
+ * When an officer may raise a matter again that the captain has not acted on (decisions.md,
+ * 2026-12-04). The first time he waits `after` (s); each further time `factor` times as long, up
+ * to `cap`. `after: Infinity` is once only. A matter that has grown worse (a higher `level`) may be
+ * raised at once, whatever the wait. A matter gone for `forget` (s) is forgotten, and if it comes
+ * back it is new. Discipline sets these: an officer reports, recommends, then obeys, and he
+ * repeats himself only for the ship's safety.
+ */
+export interface Reask { after: number; factor: number; cap: number; forget: number }
+export const REASK: Record<Nature, Reask> = {
+  /** Danger to the ship: the reef ahead. */
+  danger: { after: 120, factor: 2, cap: 480, forget: 600 },
+  /** Harm to her sailing or her gear: studding sails forward of the beam, headed. */
+  harm: { after: 600, factor: 2, cap: 1800, forget: 600 },
+  /** The captain's own aims: the wrong hand, overstanding, the time allowed. */
+  objective: { after: Infinity, factor: 1, cap: Infinity, forget: 300 },
+  /** Strain on the spars. */
+  strain: { after: 300, factor: 2, cap: 1200, forget: 600 },
+  /** More sail she could carry. */
+  opportunity: { after: 900, factor: 2, cap: 3600, forget: 1800 },
+};
+
+/** Kinds remembered longer than their nature's `forget`: the time allowed is one matter for the whole trial, and his estimate of it wavers. */
+const FORGET_KIND: Partial<Record<FindingKind, number>> = { "time-at-risk": Infinity };
+
+/** A matter he has raised: how often, when last and how bad it was then, and since when it has been gone. */
+export interface Raised {
+  kind: FindingKind;
+  nature: Nature;
+  raises: number;
+  at: number;
+  level: number;
+  goneSince: number | null;
+}
+
+/** What a finding is about within its kind: its object, else the plan proposed, else the tack. */
+export const matterOf = (f: Pick<Finding, "kind" | "facts" | "matter">): string =>
+  `${f.kind}|${f.matter ?? f.facts.object ?? f.facts.proposed ?? f.facts.tack ?? ""}`;
+
+/** How long after he last raised it he may raise it again, if it has not grown worse (s). */
+export function reaskWait(r: Pick<Raised, "nature" | "raises">): number {
+  const p = REASK[r.nature];
+  return Math.min(p.cap, p.after * p.factor ** Math.max(0, r.raises - 1));
+}
+
+/** Never the same matter twice inside this (s), however fast it grows worse. */
+export const REASK_GAP = 60;
+
+/** He may raise this now: never raised, or grown worse, or the wait is over. */
+function mayRaise(o: Officers, f: Finding, t: number): boolean {
+  const r = o.memory[matterOf(f)];
+  return !r || t >= r.at + reaskWait(r) || ((f.level ?? 0) > r.level && t >= r.at + REASK_GAP);
+}
+
+/** The matters he has raised: still present ones are kept, ones gone for long enough forgotten. */
+function keepMemory(o: Officers, t: number): void {
+  const present = new Set(o.findings.map(matterOf));
+  for (const [key, r] of Object.entries(o.memory)) {
+    if (present.has(key)) { r.goneSince = null; continue; }
+    r.goneSince ??= t;
+    if (t - r.goneSince >= (FORGET_KIND[r.kind] ?? REASK[r.nature].forget)) delete o.memory[key];
+  }
 }
 
 export interface Officers {
@@ -75,8 +143,8 @@ export interface Officers {
   findings: Finding[];
   /** The question put to the captain and not yet answered: one at a time. */
   inquiry: Inquiry | null;
-  /** Kinds already raised since the latest material change, answered or not: he does not repeat himself. */
-  raised: FindingKind[];
+  /** The matters raised and not acted on, by matterOf: he does not repeat himself before REASK allows. */
+  memory: Record<string, Raised>;
   /** Under "all the sail she can carry": when the master last judged the sail (he judges again only after a material change). */
   carrying: { judgedAt: number } | null;
   /** The first lieutenant's reckoning and memory (lieutenant.ts). */
@@ -91,6 +159,8 @@ export interface Inquiry {
   facts: Record<string, string>;
   proposal: OrderSpec;
   at: number;
+  /** matterOf the finding. */
+  matter: string;
 }
 
 /** When two come due together, the one that costs most if left goes first. */
@@ -104,6 +174,8 @@ const SMOOTHING = 20;
 const STUDDING_ON = 95, STUDDING_OFF = 100;
 /** Pressed hard above this fraction of the busiest spar's rating; clear below PRESSED_OFF. */
 const PRESSED_ON = 0.85, PRESSED_OFF = 0.8;
+/** Near breaking: a level worse than pressed hard. */
+const PRESSED_WORSE = 0.95;
 /** Speed a larger plan must gain before he offers it (kn). */
 const MORE_SAIL_GAIN = 0.5;
 /** Under the standing order, seconds after a material change before he judges the sail afresh: she settles first. */
@@ -114,7 +186,7 @@ export function createOfficers(world: World): Officers {
   return {
     enabled: true, changedAt: world.t, conditionsAt: world.t, captainSailAt: -Infinity,
     course, windDir: meanWindDir(world), pointOfSail: pointOfSailOf(Math.abs(steeredTwa(world)), world.crew.weatherliness.closeHauledTwa, null),
-    awa: null, stress: null, findings: [], inquiry: null, raised: [], carrying: null,
+    awa: null, stress: null, findings: [], inquiry: null, memory: {}, carrying: null,
     lieutenant: createLieutenant(world),
   };
 }
@@ -162,10 +234,9 @@ export function stepOfficers(world: World, events: GameEvent[], tel: Telemetry, 
   if (newConditions) o.conditionsAt = t;
   if (newConditions || events.some((e) => e.type === "SailPlanSet")) {
     o.changedAt = t;
-    // The master's questions no longer fit the situation. The first lieutenant's are about the
-    // objectives, which a wind shift or a sail set does not change: he keeps his own memory (lieutenant.ts).
-    o.raised = o.raised.filter((k) => LIEUTENANT_KINDS.includes(k));
-    if (o.inquiry?.role !== "first-lieutenant") o.inquiry = null;
+    // A question about the sail no longer fits the situation. One about the course and the objectives
+    // does: a wind shift or a sail set does not change them.
+    if (o.inquiry && !COURSE_KINDS.includes(o.inquiry.kind)) o.inquiry = null;
   }
   // Nothing is raised while sail is being made or taken in, or in stays: the clock waits.
   const m = world.crew.manoeuvre;
@@ -189,19 +260,22 @@ export function stepOfficers(world: World, events: GameEvent[], tel: Telemetry, 
     if (due !== undefined) return { ...f, since, grace: Math.max(0, due - since), dueAt: due };
     return { ...f, since, grace, dueAt: Math.max(notBefore ?? -Infinity, Math.max(since, o.changedAt) + grace) };
   });
+  keepMemory(o, t);
   // A question whose cause has gone (the captain saw to it himself) is dropped unasked-for.
   if (o.inquiry && !o.findings.some((f) => f.kind === o.inquiry!.kind)) o.inquiry = null;
   if (o.inquiry) return said;
 
   const due = o.findings
-    .filter((f) => t >= f.dueAt && !o.raised.includes(f.kind))
+    .filter((f) => t >= f.dueAt && mayRaise(o, f, t))
     .sort((p, q) => PRIORITY[p.nature] - PRIORITY[q.nature]);
   const f = due[0];
   if (!f) return said;
-  o.raised.push(f.kind);
+  const matter = matterOf(f);
+  const before = o.memory[matter];
+  o.memory[matter] = { kind: f.kind, nature: f.nature, raises: (before?.raises ?? 0) + 1, at: t, level: f.level ?? 0, goneSince: null };
   // Nothing to propose: he mentions it, and asks nothing.
   if (!f.proposal) return [...said, { t, type: "Remark", significance: 1, data: { kind: f.kind, role: f.role, nature: f.nature, facts: f.facts } }];
-  o.inquiry = { kind: f.kind, role: f.role, nature: f.nature, facts: f.facts, proposal: f.proposal, at: t };
+  o.inquiry = { kind: f.kind, role: f.role, nature: f.nature, facts: f.facts, proposal: f.proposal, at: t, matter };
   return [...said, { t, type: "Inquiry", significance: 2, data: { kind: f.kind, role: f.role, nature: f.nature, facts: f.facts, proposal: f.proposal } }];
 }
 
@@ -225,16 +299,17 @@ function shiftSail(world: World): { from: string | null; to: string; smaller: bo
 
 /**
  * The captain answers the question put to him. Yes: the officer's proposal, for the caller to
- * issue as the captain's order. No: nothing, and the officer lets it be until something material
- * changes. Either way the question is closed.
+ * issue as the captain's order, and the matter is closed. No: nothing, and the officer lets it be
+ * until REASK allows. Either way the question is closed.
  */
 export function answerInquiry(world: World, yes: boolean): OrderSpec | null {
   const q = world.officers.inquiry;
   world.officers.inquiry = null;
+  if (yes && q) delete world.officers.memory[q.matter];
   return yes && q ? q.proposal : null;
 }
 
-/** The captain gave an order of his own instead: that closes any question (it stays raised). */
+/** The captain gave an order of his own instead: that closes any question (it stays raised, as if he had said no). */
 export function closeInquiry(world: World): void {
   world.officers.inquiry = null;
 }
@@ -284,7 +359,9 @@ function checks(world: World, twa: number): Seen[] {
     if (j && (straining || overRated)) {
       const rec = j.plans.find((p) => p.preset === j.preset)!;
       if (j.preset !== current && (!now || rec.area < now.area)) {
-        out.push({ kind: "pressed-hard", role: "master", nature: "strain", facts: { ...facts, proposed: j.preset, why: straining ? "straining" : "gusts" }, proposal: proposal(j.preset) });
+        // Straining now is worse than more than she will bear at the top of the force; near breaking, worse again.
+        const level = o.stress! > PRESSED_WORSE ? 2 : straining ? 1 : 0;
+        out.push({ kind: "pressed-hard", role: "master", nature: "strain", level, facts: { ...facts, proposed: j.preset, why: straining ? "straining" : "gusts" }, proposal: proposal(j.preset) });
       }
     }
   }

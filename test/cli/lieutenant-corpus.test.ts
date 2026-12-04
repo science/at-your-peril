@@ -9,7 +9,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { agreement, lieutenantRequest, readReview, readSituations, reviewText, runScenario, SCENARIOS, writeSituations, type CorpusScenario } from "../../src/cli/lieutenant-corpus.ts";
 import { hashOf, Recording } from "../../src/command/recorded.ts";
-import { LIEUTENANT_KINDS } from "../../src/orders/lieutenant.ts";
+import { COURSE_KINDS } from "../../src/orders/lieutenant.ts";
 
 const narrows = SCENARIOS.find((s) => s.id === "narrows-at-no1")!;
 const short: CorpusScenario = { ...narrows, seconds: 300 };
@@ -29,20 +29,17 @@ describe("the first lieutenant's corpus", () => {
     for (const x of s) for (const v of Object.values(x.state)) expect(v).not.toMatch(/\d/);
   });
 
-  it("after the captain says no, the situation says so, and the coded verdict is that he has had his say", () => {
-    const s = runScenario({ ...SCENARIOS.find((x) => x.id === "wl-overstand")!, seconds: 1300 });
+  it("after the captain says no, nothing more is sampled about that matter: whether he speaks again is the re-raise rule's, not Jev's", () => {
+    const s = runScenario({ ...SCENARIOS.find((x) => x.id === "wl-overstand")!, seconds: 2400 });
     const asked = s.find((x) => x.coded === "ask" && x.kind === "overstood")!;
     const after = s.filter((x) => x.t > asked.t && x.kind === "overstood");
-    expect(after.length).toBeGreaterThan(0);
-    for (const x of after) {
-      expect(x.coded).toBe("raised");
-      expect(x.state.captain).toMatch(/He brought this to the captain (a moment|a minute or two|a few minutes|about \w+ minutes) ago, and the captain said no\./);
-    }
+    for (const x of after) expect(x.coded).toBe("ask"); // only as it grows worse, by the rule
+    expect(s.map((x) => x.coded as string)).not.toContain("raised");
   });
 
   it("covers every kind of finding the first lieutenant has", () => {
     const kinds = new Set(SCENARIOS.flatMap((sc) => runScenario(sc).filter((x) => x.coded === "ask").map((x) => x.kind)));
-    for (const k of LIEUTENANT_KINDS) expect(kinds, k).toContain(k);
+    for (const k of COURSE_KINDS) expect(kinds, k).toContain(k);
   }, 120_000);
 
   it("keeps the user's labels when it is written again", () => {

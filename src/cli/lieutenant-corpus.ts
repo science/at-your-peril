@@ -19,8 +19,8 @@ import { dirname } from "node:path";
 import { hashOf, Recording } from "../command/recorded.ts";
 import { loadKeys } from "../command/keys.ts";
 import { createTrial } from "../exercise/trials.ts";
-import { LIEUTENANT_KINDS } from "../orders/lieutenant.ts";
-import { answerInquiry, type FindingKind } from "../orders/officers.ts";
+import { COURSE_KINDS } from "../orders/lieutenant.ts";
+import { answerInquiry, matterOf, type FindingKind } from "../orders/officers.ts";
 import { issueOrder } from "../orders/orders.ts";
 import type { OrderSpec } from "../orders/types.ts";
 import { stepWorld, type World } from "../orders/world.ts";
@@ -72,12 +72,13 @@ export const SCENARIOS: CorpusScenario[] = [
 ];
 
 /**
- * What the coded first lieutenant did at that moment: asked (or remarked); had it in mind and was
- * waiting out his grace before speaking; had already put it to the captain and been told no; or saw
- * nothing. The first two are "raise" (now or shortly), the last two "leave".
+ * What the coded officer did at that moment: asked (or remarked); had it in mind and was waiting
+ * out his grace before speaking; or saw nothing. The first two are "raise" (now or shortly), the
+ * last "leave". A matter already put to the captain is not sampled: whether he speaks of it again
+ * is the re-raise rule's (officers.ts, REASK), not a judgement for Jev.
  */
-export type Coded = "ask" | "pending" | "raised" | "leave";
-export const RAISES: Record<Coded, boolean> = { ask: true, pending: true, raised: false, leave: false };
+export type Coded = "ask" | "pending" | "leave";
+export const RAISES: Record<Coded, boolean> = { ask: true, pending: true, leave: false };
 
 export interface CorpusSituation {
   id: string;
@@ -103,7 +104,6 @@ export function runScenario(sc: CorpusScenario): CorpusSituation[] {
   sc.setup?.(w);
   const out: CorpusSituation[] = [];
   const declines: number[] = [];
-  const declinedAt = new Map<FindingKind, number>();
   const pending = [...sc.orders].sort((a, b) => a.at - b.at);
   let lastSample = -Infinity;
   let seen = new Set<string>();
@@ -113,25 +113,27 @@ export function runScenario(sc: CorpusScenario): CorpusSituation[] {
       issueOrder(w, typeof spec === "function" ? spec(w) : spec);
     }
     const events = stepWorld(w);
-    const asked = events.find((e) => (e.type === "Inquiry" || e.type === "Remark") && e.data?.role === "first-lieutenant");
-    const his = w.officers.findings.filter((f) => LIEUTENANT_KINDS.includes(f.kind));
-    const fresh = his.find((f) => !seen.has(f.kind));
+    const asked = events.find((e) => (e.type === "Inquiry" || e.type === "Remark") && COURSE_KINDS.includes(e.data?.kind as FindingKind));
+    const his = w.officers.findings.filter((f) => COURSE_KINDS.includes(f.kind));
+    // What he has already put to the captain is the re-raise rule's to decide.
+    const open = his.filter((f) => !w.officers.memory[matterOf(f)]);
+    const fresh = open.find((f) => !seen.has(f.kind));
     seen = new Set(his.map((f) => f.kind));
     const declined = declines.filter((t) => w.t - t < LATELY).length;
-    const verdict = (kind: FindingKind): Coded => (w.officers.raised.includes(kind) ? "raised" : "pending");
     const sample = (kind: FindingKind | "none", coded: Coded) => {
       const f = his.find((x) => x.kind === kind) ?? null;
-      const at = kind === "none" || coded === "ask" ? undefined : declinedAt.get(kind);
-      const raised = coded === "raised" ? { ago: at === undefined ? 0 : w.t - at, answer: at === undefined ? "unanswered" as const : "no" as const } : undefined;
-      out.push({ id: `${sc.id}@${w.t}`, scenario: sc.id, t: w.t, kind, coded, state: describeSituation(w, f, raised ? { declined, raised } : { declined }) });
+      out.push({ id: `${sc.id}@${w.t}`, scenario: sc.id, t: w.t, kind, coded, state: describeSituation(w, f, { declined }) });
       lastSample = w.t;
     };
     if (asked) sample(asked.data!.kind as FindingKind, "ask");
-    else if (fresh) sample(fresh.kind, verdict(fresh.kind));
-    else if (w.t - lastSample >= EVERY) sample(his[0]?.kind ?? "none", his.length ? verdict(his[0]!.kind) : "leave");
+    else if (fresh) sample(fresh.kind, "pending");
+    else if (w.t - lastSample >= EVERY) {
+      if (open.length) sample(open[0]!.kind, "pending");
+      else if (!his.length) sample("none", "leave");
+      else lastSample = w.t;
+    }
     // The captain says no to every question, so the run goes on as scripted.
     if (w.officers.inquiry) {
-      declinedAt.set(w.officers.inquiry.kind, w.t);
       answerInquiry(w, false);
       declines.push(w.t);
     }
@@ -199,7 +201,6 @@ export function writeSituations(situations: CorpusSituation[], file = SITUATIONS
 const CODED_WORDS: Record<Coded, string> = {
   ask: "ASKS the captain now",
   pending: "has it in mind, and WILL ASK when his grace runs out",
-  raised: "says NOTHING: he has already raised it and the captain said no",
   leave: "says NOTHING: he has nothing to raise",
 };
 const LABEL_LINE = "LABEL (raise, leave or skip):";
@@ -229,7 +230,6 @@ export function reviewText(situations: CorpusSituation[], jev: Recording): strin
     "    npx tsx src/cli/lieutenant-corpus.ts import",
     "",
     "In every run the captain answers no to every question, so the run keeps to its script.",
-    "\"Already raised\" means he asked about this very matter earlier and was told no.",
     "",
     `The first ${nDis} blocks are where the coded rules and Jev disagree; they matter most.`,
     "",
@@ -298,7 +298,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     const s = generate();
     writeSituations(s);
     const by = (c: Coded) => s.filter((x) => x.coded === c).length;
-    console.log(`wrote ${s.length} situations to ${SITUATIONS_FILE}: ${by("ask")} asked, ${by("pending")} waiting to ask, ${by("raised")} already raised, ${by("leave")} nothing seen`);
+    console.log(`wrote ${s.length} situations to ${SITUATIONS_FILE}: ${by("ask")} asked, ${by("pending")} waiting to ask, ${by("leave")} nothing seen`);
   } else if (cmd === "jev") {
     const r = await askJev(readSituations());
     console.log(`asked Jev about ${r.asked} situations; ${r.recorded} were recorded already`);
