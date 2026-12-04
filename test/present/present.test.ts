@@ -46,6 +46,14 @@ describe("text", () => {
     expect(describeEvent({ t: 0, type: "SailHandled", significance: 0, data: {} }, w)).toBeNull();
   });
 
+  it("reports a step of a sequence done and the order that follows it", () => {
+    const w = frigateAtSea({ heading: 90 });
+    const step = (data: Record<string, unknown>) => describeEvent({ t: 0, type: "OrderStepDone", significance: 0, data }, w);
+    expect(step({ kind: "wear", next: "steer", then: { kind: "steer", heading: 180 } })).toBe("She's round, sir, on the larboard tack. Now steer S.");
+    expect(step({ kind: "make-sail", next: "tack", then: { kind: "tack" } })).toBe("Sail set as ordered, sir. Now come about.");
+    expect(step({ kind: "round", next: "make-for", then: { kind: "make-for", target: "1", name: "No. 1" } })).toBe("Done, sir. Now make for No. 1.");
+  });
+
   it("reports spars complaining together in one breath", () => {
     const w = frigateAtSea();
     const say = (sections: string[]) => describeEvent({ t: 0, type: "Overpressed", significance: 2, data: { sections } }, w);

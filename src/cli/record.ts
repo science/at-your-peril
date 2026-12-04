@@ -4,9 +4,14 @@
  * by `record <file>` in the REPL, replayed by `npm start -- --replay <file>`.
  */
 import { runTo } from "../time/controller.ts";
+import type { Reply } from "../command/reply.ts";
 import { execute, tick, type Session } from "./session.ts";
 
-export const COMMAND_LOG_VERSION = 1;
+/**
+ * Version 2 adds the reply to an order a paid tier understood (Jev or the model), so replay
+ * applies it without calling the service. Version 1 logs (lines only) replay unchanged.
+ */
+export const COMMAND_LOG_VERSION = 2;
 
 export interface CommandLogHeader {
   type: "commands";
@@ -15,7 +20,7 @@ export interface CommandLogHeader {
   seed: number;
   autoPause: boolean;
 }
-export interface CommandEntry { t: number; line: string }
+export interface CommandEntry { t: number; line: string; reply?: Reply }
 export interface CommandLog { header: CommandLogHeader; entries: CommandEntry[]; end: number | null }
 
 export function readCommandLog(text: string): CommandLog {
@@ -26,7 +31,7 @@ export function readCommandLog(text: string): CommandLog {
   let end: number | null = null;
   for (const r of rows.slice(1)) {
     if (r.type === "end") end = r.t as number;
-    else entries.push({ t: r.t as number, line: r.line as string });
+    else entries.push(r.reply ? { t: r.t as number, line: r.line as string, reply: r.reply as Reply } : { t: r.t as number, line: r.line as string });
   }
   return { header, entries, end };
 }
@@ -36,7 +41,7 @@ export function replayCommands(s: Session, log: CommandLog): string[] {
   const out: string[] = [];
   for (const e of log.entries) {
     runTo(s.clock, e.t);
-    out.push(`> ${e.line}`, ...execute(s, e.line));
+    out.push(`> ${e.line}`, ...execute(s, e.line, e.reply));
   }
   if (log.end !== null) runTo(s.clock, log.end);
   out.push(...tick(s, 0));

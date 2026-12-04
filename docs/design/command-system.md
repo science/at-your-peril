@@ -1,7 +1,8 @@
 # The Command System: Orders in Plain Speech, Carried Out by People
 
-Status: proposed (2026-12-03). Nothing here is built. It waits for the user's go-ahead and the
-decisions at the end. Research behind it: `docs/references/language-understanding.md`.
+Status (2026-12-03): Part 1, understanding, is built and wired into the game (C0, C1, C2, C3,
+C5 and C7 below). Parts 2 and 3 are proposed. Research behind it:
+`docs/references/language-understanding.md`.
 
 This plan has three parts, matching the user's request:
 
@@ -589,13 +590,41 @@ whose distance, speed or time the reading would drop. Six fixture groups cover i
 Demo script for UAT: `npm start -- --viz`, then `steer ESE 9.3 cables`, `next` (again if a
 report stops her), and watch the order line count up the cables run.
 
+**In the game (C1 and C3, 2026-12-03).** The REPL and the god view's order box now go through
+the parser. How a line is handled:
+
+1. The session's own commands come first, matched as whole commands, so orders that begin
+   with the same word still reach the parser ("go about" is not `go`, "course 330" is not
+   `course`, "set a course" is not dev mode's `set`).
+2. The offline parser (`interpretOffline`, synchronous) reads the line from the captain's view
+   (`contextFor`: the class's sail plans and the marks in sight).
+3. If it cannot place the line and the player has keys, `submit` sends the line to Jev, then
+   Claude. Game time stands still from the moment a line is typed until it is done, and lines
+   are taken in the order typed. Without keys, or with `--offline`, the officer says what he
+   did not follow ("Steer what course, sir?").
+4. The Directive is compiled to `OrderSpec`s (`src/orders/compile.ts`). Relative courses are
+   off the course the helmsman is steering, and luffing or bearing away turns toward or away
+   from the wind on whichever side it is.
+5. A sequence ("wear, then steer south") is issued one order at a time (`issueOrders`,
+   `world.queue`): each step is reported ("She's round, sir, on the larboard tack. Now steer
+   S.") without pausing, and only the last order asks for orders. A new order or belay ends the
+   sequence; a sail order alone runs alongside it.
+
+Command logs are version 2: an order a paid tier understood is logged with its reply, and
+replay applies the reply without calling the service. Version 1 logs replay unchanged.
+
 **Next:**
 
-- C1: compile Directives to `OrderSpec` and switch `session.ts` over, after the sea-trials work
-  in `session.ts` settles.
+- C4, appraisal, starting with a course whose short turn lies through the wind. Found in UAT of
+  the integration: hove to heading N by W with the wind NE, "steer ESE" has the helmsman hold
+  full rudder trying to turn through the wind at 1.5 knots, where a seaman would wear. This
+  predates the parser (the old `steer ESE` did the same).
+- "And" versus "then": the Directive has only `then`, so "make sail topsails and steer 330"
+  sets the sail first and steers after. A sail order could run alongside the helm order.
+- Answers to the officer's questions ("bear away, or wear?" → "wear") are parsed as fresh
+  orders, which works for the questions asked so far; the design's "try the line as an answer
+  first" is still to build.
 - C6: the parse journal.
-- C3: command log version 2.
-- Then appraisal (C4).
 
 ## Work breakdown (test-first, in order)
 

@@ -22,7 +22,7 @@ import { extname, join, normalize, resolve, sep } from "node:path";
 import { WebSocketServer, type WebSocket } from "ws";
 import { FRAME_VERSION, snapshot, type Frame } from "../inspect/frame.ts";
 import { predict } from "../inspect/predict.ts";
-import { execute, type Session } from "./session.ts";
+import { submit, type Session } from "./session.ts";
 
 export const KEEP_EVERY = 4; // steps: a kept frame every 2 s of game time
 const MAX_KEPT = 4 * 3600 / 2; // about four hours of game time
@@ -85,10 +85,12 @@ export async function startVizServer(session: Session, opts: VizOptions = {}): P
       let msg: { type?: string; line?: string; seconds?: number };
       try { msg = JSON.parse(String(data)) as typeof msg; } catch { return; }
       if (msg.type === "command" && typeof msg.line === "string") {
-        const out = execute(session, msg.line);
-        opts.onCommand?.(msg.line, out);
-        broadcast({ type: "log", lines: [`> ${msg.line}`, ...out] });
-        flush();
+        const line = msg.line;
+        void submit(session, line).then((out) => {
+          opts.onCommand?.(line, out);
+          broadcast({ type: "log", lines: [`> ${line}`, ...out] });
+          flush();
+        });
       } else if (msg.type === "ghost" && typeof msg.seconds === "number") {
         ghostSeconds = Math.max(0, Math.min(600, msg.seconds));
         ghostT = -1;

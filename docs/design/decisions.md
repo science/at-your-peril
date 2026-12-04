@@ -3,6 +3,23 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-03 (the order parser wired into the game)
+
+- **The command system's parser replaces the REPL's own order parsing** (the user's go-ahead).
+  The milestone 1 demo and the sea-trial acceptance tests pass unchanged through it.
+- **Game time stops while an order is being understood** (decision 4 of the command-system
+  plan, taken as recommended): from the moment a line is typed until it is done. Outcomes do not
+  depend on network latency, and replays match.
+- **The paid tiers are on whenever keys are present**, read from the environment or the
+  gitignored `credentials/env.production`; `--offline` turns them off. The game says at start
+  which tiers are in use.
+- **A sequence is carried out step by step without pausing**; only the last order asks for
+  orders. A new helm order or belay ends a sequence; a sail order alone does not.
+- **Command logs store the paid tiers' replies** (version 2), so a replay is deterministic and
+  free. Lines the lexicon understands are stored as lines, since replay parses them the same.
+- **"Beat to No. 1" is "make for No. 1" only when a mark in sight is named**, so "beat to
+  quarters" is never read as a mark (a trap line in the fixture caught the first version).
+
 ## 2026-12-03 (a course for a distance, in cables or miles)
 
 - **"Steer ESE 9.3 cables" holds the course until the distance is run, then asks for orders**

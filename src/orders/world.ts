@@ -24,7 +24,9 @@ import { createSea, stepSea, type SeaState } from "../weather/sea-state.ts";
 import { createWind, currentWind, stepWind, type WindState } from "../weather/wind.ts";
 import type { CrewEvent } from "../crew/events.ts";
 import { createCrew, stepCrew, type CrewState, type Weatherliness } from "../crew/master.ts";
-import type { GameEvent, Order } from "./types.ts";
+import type { GameEvent, Order, OrderSpec } from "./types.ts";
+// orders.ts imports this module too; each uses the other only inside functions, so the cycle is safe.
+import { issueOrder } from "./orders.ts";
 
 export type { GameEvent, Order } from "./types.ts";
 
@@ -56,6 +58,8 @@ export interface World {
   /** The helm/manoeuvre order in force, and the sail order in force. */
   order: Order | null;
   sailOrder: Order | null;
+  /** The rest of a sequence of orders ("wear, then steer south"), issued when order `after` is done. */
+  queue: { after: number; specs: OrderSpec[] } | null;
   nextOrderId: number;
   /** Last telemetry, for presentation. */
   tel: Telemetry | null;
@@ -121,6 +125,7 @@ export function createWorld(setup: WorldSetup): World {
     rng: new Rng(setup.seed),
     order: null,
     sailOrder: null,
+    queue: null,
     nextOrderId: 1,
     tel: null,
     watch: {
@@ -243,11 +248,24 @@ const STEADY_FOR = 20; // s on course before a course order counts as done
 function updateOrders(world: World, crewEvents: CrewEvent[], tel: Telemetry): GameEvent[] {
   const events: GameEvent[] = [];
   const t = world.t;
+  let released = false;
   const complete = (o: Order) => {
     o.status = "completed";
     const data: Record<string, unknown> = { orderId: o.id, kind: o.spec.kind };
     if (o.spec.kind === "steer" && o.spec.distanceNm !== undefined) data.distanceNm = o.spec.distanceNm;
-    events.push({ t, type: "OrderCompleted", significance: 2, data });
+    // In a sequence, the next order follows at once: a step, not a call for orders.
+    if (world.queue?.after === o.id) {
+      released = true;
+      events.push({ t, type: "OrderStepDone", significance: 0, data: { ...data, next: world.queue.specs[0]!.kind, then: world.queue.specs[0] } });
+    } else events.push({ t, type: "OrderCompleted", significance: 2, data });
+  };
+  const next = () => {
+    if (!released || !world.queue) return events;
+    const [spec, ...rest] = world.queue.specs;
+    world.queue = null;
+    const order = issueOrder(world, spec!);
+    if (rest.length) world.queue = { after: order.id, specs: rest };
+    return events;
   };
   const sail = world.sailOrder;
   if (sail && crewEvents.some((e) => e.type === "SailPlanSet")) {
@@ -255,7 +273,7 @@ function updateOrders(world: World, crewEvents: CrewEvent[], tel: Telemetry): Ga
     world.sailOrder = null;
   }
   const o = world.order;
-  if (!o) return events;
+  if (!o) return next();
   const spec = o.spec;
   let done = false;
   switch (spec.kind) {
@@ -296,5 +314,5 @@ function updateOrders(world: World, crewEvents: CrewEvent[], tel: Telemetry): Ga
     complete(o);
     world.order = null;
   }
-  return events;
+  return next();
 }

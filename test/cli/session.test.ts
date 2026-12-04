@@ -2,7 +2,9 @@ import { mkdtempSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { createSession, execute, tick } from "../../src/cli/session.ts";
+import { createSession, execute, submit, tick } from "../../src/cli/session.ts";
+import type { ModelInterpreter } from "../../src/command/model.ts";
+import type { Reply } from "../../src/command/reply.ts";
 import { frigateAtSea } from "../orders/support.ts";
 
 const session = (opts?: { autoPause?: boolean }) => createSession(frigateAtSea({ heading: 90, speedKn: 6 }), opts);
@@ -118,6 +120,47 @@ describe("the REPL session", () => {
     expect(s.clock.world.order).toBeNull();
   });
 
+  it("understands orders in plain speech, not only the canonical words", () => {
+    const s = session();
+    expect(execute(s, "set a course ESE 9.3 cables")).toEqual(["Aye aye, sir: ESE for 9.3 cables."]);
+    expect(s.clock.world.order?.spec).toEqual({ kind: "steer", heading: 112.5, distanceNm: 0.93 });
+    execute(s, "Master, bring her round to three-thirty if you please");
+    expect(s.clock.world.order?.spec).toEqual({ kind: "steer", heading: 330 });
+    execute(s, "two points to starboard");
+    expect(s.clock.world.order?.spec).toEqual({ kind: "steer", heading: 352.5 });
+    execute(s, "course 090");
+    expect(s.clock.world.order?.spec).toEqual({ kind: "steer", heading: 90 });
+    execute(s, "pause");
+    execute(s, "go about");
+    expect(s.clock.world.order?.spec.kind).toBe("tack");
+    expect(execute(s, "belay that")[0]).toMatch(/Belay/);
+    expect(s.clock.world.order).toBeNull();
+  });
+
+  it("asks when an order lacks something, and does nothing until told", () => {
+    const s = session();
+    expect(execute(s, "steer")).toEqual(["What course, sir?"]);
+    expect(s.clock.world.order).toBeNull();
+    expect(s.clock.paused).toBe(true);
+  });
+
+  it("carries out a sequence from one order, reporting each step", () => {
+    const s = session();
+    expect(execute(s, "wear ship and then steer south")).toEqual(["Wear ship, aye aye, sir. Then steer S."]);
+    expect(s.clock.world.queue?.specs).toEqual([{ kind: "steer", heading: 180 }]);
+    const out: string[] = [];
+    for (let i = 0; i < 5 && (s.clock.world.order || s.clock.world.queue); i++) out.push(...execute(s, "next"));
+    expect(out.some((l) => /She's round, sir, .* Now steer S\./.test(l))).toBe(true);
+    expect(out.some((l) => /Steady as she goes, sir: S\./.test(l))).toBe(true);
+  });
+
+  it("in dev mode, an order that starts like a dev command is still an order", () => {
+    const s = session();
+    execute(s, "dev on");
+    expect(execute(s, "set a course ESE 9.3 cables")).toEqual(["Aye aye, sir: ESE for 9.3 cables."]);
+    expect(execute(s, "set fore-course")[0]).toMatch(/fore course set/);
+  });
+
   it("keeps the dev commands behind dev mode", () => {
     const s = session({ autoPause: false });
     expect(execute(s, "wind N 30")[0]).toMatch(/don't understand/);
@@ -158,6 +201,54 @@ describe("the REPL session", () => {
     const s = session();
     execute(s, "quit");
     expect(s.quit).toBe(true);
+  });
+});
+
+describe("orders the offline parser cannot place", () => {
+  const stub = (reply: Reply, gate?: Promise<void>): ModelInterpreter => ({
+    interpret: async () => { await gate; return reply; },
+  });
+
+  it("go to the model when a key is set; the game waits while it thinks", async () => {
+    let release!: () => void;
+    const gate = new Promise<void>((r) => { release = r; });
+    const s = createSession(frigateAtSea({ heading: 90, speedKn: 6 }), { providers: { model: stub({ kind: "directive", directive: { intent: { kind: "make-sail", preset: "topsails" }, then: { intent: { kind: "steer", course: { kind: "absolute", deg: 330 } } } } }, gate) } });
+    execute(s, "steer E");
+    const pending = submit(s, "make sail topsails and steer 330");
+    const t0 = s.clock.world.t;
+    tick(s, 5);
+    expect(s.clock.world.t).toBe(t0); // stopped while the order is being understood
+    release();
+    expect(await pending).toEqual(["Aye aye, sir: topsails. All hands to make sail. Then steer NW by N."]);
+    expect(s.history.at(-1)).toMatchObject({ t: t0, line: "make sail topsails and steer 330", reply: { kind: "directive" } });
+    tick(s, 5);
+    expect(s.clock.world.t).toBeGreaterThan(t0);
+  });
+
+  it("without a key, the officer says he does not understand", async () => {
+    const s = session();
+    expect(await submit(s, "make sail topsails and steer 330")).toEqual(["I don't understand, sir. (help lists the orders)"]);
+  });
+
+  it("lines the offline parser understands never call the model", async () => {
+    const s = createSession(frigateAtSea(), { providers: { model: { interpret: async () => { throw new Error("called"); } } } });
+    expect(await submit(s, "steer 330")).toEqual(["Aye aye, sir."]);
+    expect(await submit(s, "status")).toHaveLength(3);
+  });
+
+  it("lines are taken in the order typed, even while one is with the model", async () => {
+    const s = createSession(frigateAtSea(), { providers: { model: stub({ kind: "directive", directive: { intent: { kind: "tack" } } }) } });
+    const a = submit(s, "put her about smartly like a good fellow");
+    const b = submit(s, "steer 330");
+    expect(await a).toEqual(["Ready about, sir. Aye aye."]);
+    expect(await b).toEqual(["Aye aye, sir."]);
+    expect(s.history.map((h) => h.line)).toEqual(["put her about smartly like a good fellow", "steer 330"]);
+  });
+
+  it("a failed call is reported, and the game goes on", async () => {
+    const s = createSession(frigateAtSea(), { providers: { model: { interpret: async () => { throw new Error("network down"); } } } });
+    expect((await submit(s, "make sail topsails and steer 330"))[0]).toMatch(/Beg pardon, sir.*network down/);
+    expect(s.busy).toBe(false);
   });
 });
 

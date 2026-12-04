@@ -9,7 +9,8 @@ import { allowedWords } from "../exercise/orders.ts";
 import { compassName } from "../core/angles.ts";
 import { beaufortName } from "../weather/beaufort.ts";
 import type { GameEvent, World } from "../orders/world.ts";
-import { sectionName, type CaptainView } from "./view.ts";
+import { describeOrder, sectionName, type CaptainView } from "./view.ts";
+import type { OrderSpec } from "../orders/types.ts";
 
 const START_HOUR = 8; // the game opens at eight bells in the morning watch
 const WATCHES: [number, number, string][] = [
@@ -70,6 +71,20 @@ const CALLS: Record<string, string> = {
 const pick = (t: number, variants: string[]) => variants[Math.floor(t / 0.5) % variants.length]!;
 
 /** The call or report for an event, or null for events that go unremarked. */
+/** The officer's report of an order done (null where other reports cover it, as for a route). */
+function orderDone(e: GameEvent, world: World): string | null {
+  const d = e.data ?? {};
+  const kind = d.kind;
+  const v = world.ship;
+  if (kind === "steer" && d.distanceNm !== undefined) return `We've run our ${distanceWords(Number(d.distanceNm))}, sir. Steady on ${compassName(v.heading)}.`;
+  if (kind === "steer") return `Steady as she goes, sir: ${compassName(v.heading)}.`;
+  if (kind === "tack" || kind === "wear") return `She's round, sir, on the ${tackOf(world)} tack.`;
+  if (kind === "full-and-by") return `Full and by, sir: ${compassName(v.heading)}.`;
+  if (kind === "beat-to") return "We've fetched the mark, sir.";
+  if (kind === "make-sail") return "Sail set as ordered, sir.";
+  return null;
+}
+
 export function describeEvent(e: GameEvent, world: World): string | null {
   const d = e.data ?? {};
   switch (e.type) {
@@ -80,17 +95,8 @@ export function describeEvent(e: GameEvent, world: World): string | null {
     case "MissedStays": return pick(e.t, ["She's missed stays, sir! Falling off on the old tack.", "She won't come round, sir. In irons!"]);
     case "ManoeuvreCompleted":
       return d.kind === "heave-to" ? "Hove to, sir." : null;
-    case "OrderCompleted": {
-      const kind = d.kind;
-      const v = world.ship;
-      if (kind === "steer" && d.distanceNm !== undefined) return `We've run our ${distanceWords(Number(d.distanceNm))}, sir. Steady on ${compassName(v.heading)}.`;
-      if (kind === "steer") return `Steady as she goes, sir: ${compassName(v.heading)}.`;
-      if (kind === "tack" || kind === "wear") return `She's round, sir, on the ${tackOf(world)} tack.`;
-      if (kind === "full-and-by") return `Full and by, sir: ${compassName(v.heading)}.`;
-      if (kind === "beat-to") return "We've fetched the mark, sir.";
-      if (kind === "make-sail") return "Sail set as ordered, sir.";
-      return null;
-    }
+    case "OrderCompleted": return orderDone(e, world);
+    case "OrderStepDone": return `${orderDone(e, world) ?? "Done, sir."} Now ${describeOrder(d.then as OrderSpec)}.`;
     case "SailPlanSet": return null; // reported through the order
     case "WindShift": return `The wind's ${d.veered ? "veering" : "backing"}, sir: ${compassName(Number(d.to))} now.`;
     case "WindRising": return pick(e.t, [

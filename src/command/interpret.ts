@@ -7,7 +7,7 @@
  * Each tier is optional. With no providers, the lexicon alone answers, and anything it cannot
  * place is reported as unresolved rather than guessed.
  */
-import type { Directive, Intent } from "../orders/directive.ts";
+import type { Directive, Intent, IntentKind } from "../orders/directive.ts";
 import { splitClauses } from "./clauses.ts";
 import type { ParseContext } from "./context.ts";
 import { decide, type JevOutcome } from "./decide.ts";
@@ -31,6 +31,8 @@ export interface Interpretation {
   /** Jev's answers for each clause it was asked about, and why a line went up a tier. */
   jev?: { clause: string; answers: JevAnswers; outcome: JevOutcome }[];
   escalated?: string;
+  /** Offline and unresolved: the orders the lexicon recognised in a single clause it could not finish. */
+  verbs?: IntentKind[];
 }
 
 export interface Providers {
@@ -40,14 +42,53 @@ export interface Providers {
 
 const NOT_UNDERSTOOD = "I don't understand, sir.";
 
-export async function interpret(line: string, ctx: ParseContext, providers: Providers = {}): Promise<Interpretation> {
+type Outcome = ClauseParse | JevOutcome;
+
+/** The line's clauses settled into a reply, if they can be: all exact, or one question back. */
+function settle(outcomes: Outcome[], to: Directive["to"] | undefined): Reply | null {
+  if (outcomes.every((o) => o.status === "exact")) {
+    const directive = chain(outcomes.map((o) => (o as { intent: Intent }).intent));
+    if (to) directive.to = to;
+    return { kind: "directive", directive };
+  }
+  const asks = outcomes.filter((o) => o.status === "clarify");
+  const stuck = outcomes.some((o) => o.status === "partial" || o.status === "none" || o.status === "escalate");
+  if (!stuck && asks.length === 1) {
+    const a = asks[0] as Extract<JevOutcome, { status: "clarify" }>;
+    const reply: Reply = { kind: "clarify", question: a.question };
+    if (a.verb) reply.verb = a.verb;
+    if (a.options) reply.options = a.options;
+    return reply;
+  }
+  return null;
+}
+
+/**
+ * The offline tiers alone (normalise, clauses, lexicon), synchronously: what the game can
+ * understand with no keys and no network. Unresolved lines carry the orders the lexicon
+ * recognised in them (`verbs`), so the officer can say which part he did not follow.
+ */
+export function interpretOffline(line: string, ctx: ParseContext): Interpretation {
   const { text, to } = normalise(line);
   const clauses = splitClauses(text);
   const base = { text, clauses };
   if (clauses.length === 0) return { ...base, reply: { kind: "no-order", message: "Sir?" }, unresolved: false, tier: "lexicon" };
+  const lexical = clauses.map((c) => parseClause(c, ctx));
+  const reply = settle(lexical, to);
+  if (reply) return { ...base, reply, unresolved: false, tier: "lexicon" };
+  const verbs = lexical.length === 1 && lexical[0]!.status === "partial" ? lexical[0]!.verbs : undefined;
+  return { ...base, ...(verbs ? { verbs } : {}), reply: { kind: "no-order", message: NOT_UNDERSTOOD }, unresolved: true, tier: null };
+}
+
+export async function interpret(line: string, ctx: ParseContext, providers: Providers = {}): Promise<Interpretation> {
+  const offline = interpretOffline(line, ctx);
+  if (!offline.unresolved || (!providers.jev && !providers.model)) return offline;
+  const { text, clauses } = offline;
+  const { to } = normalise(line);
+  const base = { text, clauses };
 
   const lexical = clauses.map((c) => parseClause(c, ctx));
-  const outcomes: (ClauseParse | JevOutcome)[] = [...lexical];
+  const outcomes: Outcome[] = [...lexical];
   const jevLog: NonNullable<Interpretation["jev"]> = [];
   let tier: Tier = "lexicon";
   let escalated: string | undefined;
@@ -66,21 +107,8 @@ export async function interpret(line: string, ctx: ParseContext, providers: Prov
     }
   }
   const extra = { ...base, ...(jevLog.length ? { jev: jevLog } : {}), ...(escalated ? { escalated } : {}) };
-
-  if (outcomes.every((o) => o.status === "exact")) {
-    const directive = chain(outcomes.map((o) => (o as { intent: Intent }).intent));
-    if (to) directive.to = to;
-    return { ...extra, reply: { kind: "directive", directive }, unresolved: false, tier };
-  }
-  const asks = outcomes.filter((o) => o.status === "clarify");
-  const stuck = outcomes.some((o) => o.status === "partial" || o.status === "none" || o.status === "escalate");
-  if (!stuck && asks.length === 1) {
-    const a = asks[0] as Extract<JevOutcome, { status: "clarify" }>;
-    const reply: Reply = { kind: "clarify", question: a.question };
-    if (a.verb) reply.verb = a.verb;
-    if (a.options) reply.options = a.options;
-    return { ...extra, reply, unresolved: false, tier };
-  }
+  const settled = settle(outcomes, to);
+  if (settled) return { ...extra, reply: settled, unresolved: false, tier };
 
   // The model for whatever the layers below could not place.
   if (providers.model) {

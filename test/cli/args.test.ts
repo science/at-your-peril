@@ -3,17 +3,21 @@ import { parseArgs } from "../../src/cli/args.ts";
 
 describe("command-line arguments", () => {
   it("defaults to the demo, seed 1, auto-pause on, no viewer", () => {
-    expect(parseArgs([])).toEqual({ scenario: "demo", seed: 1, autoPause: true, dev: false, viz: null, replay: null });
+    expect(parseArgs([])).toEqual({ scenario: "demo", seed: 1, autoPause: true, dev: false, viz: null, replay: null, offline: false });
   });
 
   it("reads the scenario, seed and flags in any order", () => {
     expect(parseArgs(["--seed", "7", "demo", "--no-autopause", "--dev"]))
-      .toEqual({ scenario: "demo", seed: 7, autoPause: false, dev: true, viz: null, replay: null });
+      .toEqual({ scenario: "demo", seed: 7, autoPause: false, dev: true, viz: null, replay: null, offline: false });
   });
 
   it("starts the visualizer on the default port, or the one given", () => {
     expect(parseArgs(["--viz"]).viz).toEqual({ port: 5174 });
     expect(parseArgs(["--viz", "6000", "demo"])).toMatchObject({ viz: { port: 6000 }, scenario: "demo" });
+  });
+
+  it("--offline keeps the order parser to what it knows without keys or network", () => {
+    expect(parseArgs(["--offline"]).offline).toBe(true);
   });
 
   it("replays a recording", () => {

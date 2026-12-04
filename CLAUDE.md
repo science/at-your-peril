@@ -13,7 +13,9 @@ of you may fail as you will answer the contrary at your peril."*
 
 **Status:** milestone 1 (a ship that sails) is built: one Apollo-class frigate, a coded crew,
 orders, time compression with optional auto-pause, and a text REPL. A browser dev visualizer
-(the "god view", `docs/design/dev-visualizer.md`) shows the truth for UAT. There is no AI yet.
+(the "god view", `docs/design/dev-visualizer.md`) shows the truth for UAT. Orders are
+understood by the command system's layered parser (`docs/design/command-system.md`): an
+offline lexicon, then Jev and Claude when the player has keys.
 Milestone 1.5, sea trials (`docs/design/milestone-1.5-sea-trials.md`), is under way: Part A,
 buoy courses with collisions, judging, penalties and par, is built. Parts B (derelicts), C (a
 target ship under sail) and D (gunnery and damage) are next; after them, two ships and the gun
@@ -80,9 +82,11 @@ are fair game.
 
 ## Commands
 
-- `npm start [scenario] [--seed N] [--no-autopause] [--dev] [--viz [port]] [--replay file]`: the
-  text prototype (default scenario `demo`). Type `help` in the REPL for the orders. The sea
-  trials are scenarios too: `out-and-back`, `out-and-back-tide`, `windward-leeward`,
+- `npm start [scenario] [--seed N] [--no-autopause] [--dev] [--viz [port]] [--replay file] [--offline]`:
+  the text prototype (default scenario `demo`). Type `help` in the REPL for the orders; they
+  may be given in plain speech ("set a course ESE 9.3 cables", "wear, then steer south"). With
+  keys present, lines the lexicon cannot place go to Jev and Claude; `--offline` stops that. The
+  sea trials are scenarios too: `out-and-back`, `out-and-back-tide`, `windward-leeward`,
   `triangle`, `narrows`, `bring-to`.
 - `npm run viz:build`, then `npm start -- --viz`: watch the game in the god view at
   `http://localhost:5174`. `record <file>` in the REPL writes a command log that `--replay`
@@ -200,9 +204,9 @@ These project-specific rules apply on top of the cycle above:
 `./scripts/test.sh unit|typecheck|trials|viz`. For a single file, `npx vitest run <path>`. Do not
 run test runners by hand when the script covers them.
 
-**Test counts** (keep these current when adding tests): 1265 in 55 files, plus 9 browser tests
-skipped by default: architecture 4, cli 35, command 934, contact 6, core 51, crew 31, exercise 28,
-inspect 15, objects 3, orders 18, present 12, sailing 43, sea 3, ship 11, time 9, trials 12,
+**Test counts** (keep these current when adding tests): 1289 in 58 files, plus 9 browser tests
+skipped by default: architecture 4, cli 47, command 935, contact 6, core 51, crew 31, exercise 28,
+inspect 15, objects 3, orders 28, present 13, sailing 43, sea 3, ship 11, time 9, trials 12,
 viz 38, weather 12.
 
 Tests that are slow, costly or that call external services must be **skipped by default** and

@@ -70,6 +70,20 @@ export function issueOrder(world: World, spec: OrderSpec): Order {
   return order;
 }
 
+/**
+ * The captain's orders, in sequence: the first now, each of the rest when the one before is done
+ * (`world.queue`). A new order ends any sequence in hand, except a sail order alone, which runs
+ * alongside it as sail orders always do.
+ */
+export function issueOrders(world: World, specs: OrderSpec[]): Order {
+  const [first, ...rest] = specs;
+  if (!first) throw new Error("no orders");
+  if (rest.length || first.kind !== "make-sail") world.queue = null;
+  const order = issueOrder(world, first);
+  if (rest.length) world.queue = { after: order.id, specs: rest };
+  return order;
+}
+
 function objectAt(world: World, id: string): { x: number; y: number } {
   const o = world.objects.find((x) => x.id === id);
   if (!o) throw new Error(`there is no ${id} in sight`);
@@ -112,6 +126,7 @@ function routeLegs(world: World, spec: Extract<OrderSpec, { kind: "sail-course" 
 /** Belay the order in force: cancel it and steady her on her present heading. */
 export function belay(world: World): Order | null {
   const o = world.order;
+  world.queue = null;
   if (o) o.status = "belayed";
   world.order = null;
   for (const g of TRIM_GROUPS) world.ship.trim[g].mode = "auto";

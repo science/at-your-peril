@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { readCommandLog, replayCommands } from "../../src/cli/record.ts";
 import { demo } from "../../src/cli/scenarios.ts";
-import { createSession, execute, tick, type Session } from "../../src/cli/session.ts";
+import { createSession, execute, submit, tick, type Session } from "../../src/cli/session.ts";
 import { snapshot } from "../../src/inspect/frame.ts";
 
 const tmp = () => mkdtempSync(join(tmpdir(), "ayp-record-"));
@@ -77,5 +77,36 @@ describe("the command log", () => {
     expect(b.clock.world.t).toBe(a.clock.world.t);
     expect(again.length).toBeGreaterThan(50);
     expect(again).toEqual(seen);
+  });
+
+  it("an order a paid tier understood is logged with its reply, and replays with no service", async () => {
+    const file = join(tmp(), "game.jsonl");
+    const reply = { kind: "directive" as const, directive: { intent: { kind: "steer" as const, course: { kind: "absolute" as const, deg: 200 } } } };
+    const a = createSession(demo(1), { scenario: "demo", seed: 1, providers: { model: { interpret: async () => reply } } });
+    execute(a, `record ${file}`);
+    await submit(a, "make sail plain sail");
+    await submit(a, "run her off to the sou'-sou'-west-ish, would you");
+    await submit(a, "wait 2");
+    await submit(a, "quit");
+    const log = readCommandLog(readFileSync(file, "utf8"));
+    expect(log.header.v).toBe(2);
+    expect(log.entries[1]).toEqual({ t: 0, line: "run her off to the sou'-sou'-west-ish, would you", reply });
+    expect(log.entries[0]!.reply).toBeUndefined(); // the lexicon's own lines need no reply stored
+
+    const b = createSession(demo(1), { scenario: "demo", seed: 1 }); // no providers at all
+    replayCommands(b, log);
+    expect(b.clock.world.t).toBe(a.clock.world.t);
+    expect(b.clock.world.crew.helm.order).toEqual(a.clock.world.crew.helm.order);
+    expect(b.clock.world.ship.heading).toBe(a.clock.world.ship.heading);
+  });
+
+  it("version 1 logs, lines only, still replay", () => {
+    const log = readCommandLog([
+      JSON.stringify({ type: "commands", v: 1, scenario: "demo", seed: 1, autoPause: true }),
+      JSON.stringify({ t: 0, line: "steer W" }),
+    ].join("\n"));
+    const s = createSession(demo(1), { scenario: "demo", seed: 1 });
+    replayCommands(s, log);
+    expect(s.clock.world.order?.spec).toEqual({ kind: "steer", heading: 270 });
   });
 });

@@ -4,19 +4,22 @@
  */
 import { appendFileSync, writeFileSync } from "node:fs";
 import { compassName, parseCompass } from "../core/angles.ts";
-import { distanceWords, parseDistance } from "../core/distance.ts";
+import { distanceWords } from "../core/distance.ts";
 import { knots, toKnots } from "../core/units.ts";
 import { orderHelm } from "../crew/master.ts";
-import { belay, estimateWeatherliness, issueOrder } from "../orders/orders.ts";
+import { belay, estimateWeatherliness, issueOrders } from "../orders/orders.ts";
+import { compileDirective } from "../orders/compile.ts";
 import type { GameEvent, World } from "../orders/world.ts";
 import type { OrderSpec } from "../orders/types.ts";
 import { describeEvent, duration, progressReport, shipsTime, statusLine } from "../present/text.ts";
-import { findObject } from "../objects/objects.ts";
 import { trialOrders } from "../exercise/orders.ts";
-import { perceive, type CaptainView } from "../present/view.ts";
+import { describeOrder, perceive, type CaptainView } from "../present/view.ts";
+import { contextFor } from "../command/context.ts";
+import { interpret, interpretOffline, type Providers } from "../command/interpret.ts";
+import type { Reply } from "../command/reply.ts";
 import { RATES, advance, createClock, pause, resume, runUntil, type Clock } from "../time/controller.ts";
 import { scheduleWindChange } from "../weather/wind.ts";
-import { COMMAND_LOG_VERSION, type CommandLogHeader } from "./record.ts";
+import { COMMAND_LOG_VERSION, type CommandEntry, type CommandLogHeader } from "./record.ts";
 
 const PROGRESS_EVERY = 15 * 60; // game seconds between progress reports while compressing
 
@@ -36,19 +39,31 @@ export interface Session {
   observers: ((world: World, events: GameEvent[]) => void)[];
   /** What is being played, for viewers and recordings. */
   meta: { scenario: string | null; seed: number | null };
-  /** Every command from the start of the game, with its game time (the command log). */
-  history: { t: number; line: string }[];
+  /**
+   * Every command from the start of the game, with its game time (the command log). An order
+   * understood by a paid tier (Jev or the model) carries the reply, so a replay needs neither.
+   */
+  history: CommandEntry[];
   /** Auto-pause as the game began, for the command log's header. */
   startAutoPause: boolean;
   /** The file the command log is being written to, if any. */
   record: string | null;
+  /** The paid tiers of the order parser (Jev, the model), when the player has keys for them. */
+  providers: Providers | null;
+  /** An order is with a paid tier: game time stands still until it is understood. */
+  busy: boolean;
+  /** Lines submitted and not yet done, so they are taken in the order typed. */
+  line: Promise<unknown>;
+  /** How many submitted lines are not yet done: game time stands still until they are. */
+  inFlight: number;
 }
 
-export function createSession(world: World, opts: { autoPause?: boolean; scenario?: string; seed?: number } = {}): Session {
+export function createSession(world: World, opts: { autoPause?: boolean; scenario?: string; seed?: number; providers?: Providers } = {}): Session {
   const clock = createClock(world, { rate: 1, autoPause: opts.autoPause ?? true });
   clock.paused = true; // the captain comes on deck; the game waits for the first order
   const s: Session = { clock, dev: false, quit: false, trace: null, pending: [], lastReport: null, lastReportT: 0, compressing: false, observers: [],
-    meta: { scenario: opts.scenario ?? null, seed: opts.seed ?? null }, history: [], startAutoPause: clock.autoPause, record: null };
+    meta: { scenario: opts.scenario ?? null, seed: opts.seed ?? null }, history: [], startAutoPause: clock.autoPause, record: null,
+    providers: opts.providers ?? null, busy: false, line: Promise.resolve(), inFlight: 0 };
   clock.onEvent = (e) => onEvent(s, e);
   clock.onStep = (w, events) => onStep(s, w, events);
   return s;
@@ -88,6 +103,7 @@ function drain(s: Session, extra: string[] = []): string[] {
 
 /** Advance real time by `wallSeconds` (call from a timer). */
 export function tick(s: Session, wallSeconds: number): string[] {
+  if (s.inFlight > 0) return drain(s); // the captain's order is being understood: time stands still
   const wasPaused = s.clock.paused;
   advance(s.clock, wallSeconds);
   const extra = !wasPaused && s.clock.paused && s.clock.interrupt ? [interruptPrompt()] : [];
@@ -96,7 +112,7 @@ export function tick(s: Session, wallSeconds: number): string[] {
 
 const interruptPrompt = () => "⚑ Your orders, sir? (resume or next to stay the course; belay; or a new order)";
 
-const HELP = `Orders:
+const HELP = `Orders (in your own words too: "set a course ESE 9.3 cables", "wear, then steer south"):
   steer <course> [distance]    e.g. steer SW by W, steer 225, steer ESE 9.3 cables, steer 330 for 2 miles
   full and by [starboard|larboard]
   come about | tack            wear | wear ship            heave to
@@ -115,61 +131,129 @@ Time:
 Dev mode (dev on|off):
   rudder <deg>   set <sail>   furl <sail>   wind <dir> <kn> [minutes]   trace <file>|trace off`;
 
-/** Run one command line. */
-export function execute(s: Session, line: string): string[] {
+/**
+ * Run one command line, using only what the game understands offline (the lexicon). With a
+ * stored reply (from a command log), apply that instead of parsing the line.
+ */
+export function execute(s: Session, line: string, reply?: Reply): string[] {
+  return run(s, line, reply, false) as string[];
+}
+
+/**
+ * Run one command line as the captain types it: lines are taken in turn, and an order the
+ * offline parser cannot place goes to the paid tiers, if the player has keys, while game time
+ * stands still. The reply is kept in the command log, so a replay calls no service.
+ */
+export function submit(s: Session, line: string): Promise<string[]> {
+  s.inFlight++;
+  const done = s.line.then(async () => {
+    const first = run(s, line, undefined, true);
+    if (first !== ESCALATE) return first;
+    s.busy = true;
+    let reply: Reply;
+    try {
+      reply = (await interpret(line, contextFor(s.clock.world), s.providers!)).reply;
+    } catch (err) {
+      reply = { kind: "no-order", message: `Beg pardon, sir? (The order could not be read: ${(err as Error).message})` };
+    } finally {
+      s.busy = false;
+    }
+    return run(s, line, reply, false) as string[];
+  }).finally(() => { s.inFlight--; });
+  s.line = done.catch(() => undefined);
+  return done;
+}
+
+const ESCALATE = Symbol("escalate");
+
+function run(s: Session, line: string, given: Reply | undefined, escalate: boolean): string[] | typeof ESCALATE {
   const text = line.trim().replace(/\s+/g, " ");
   const lower = text.toLowerCase();
   const world = s.clock.world;
   const [cmd, ...rest] = lower.split(" ");
   const arg = text.slice(cmd ? cmd.length : 0).trim();
+  const alone = rest.length === 0;
 
   try {
     if (!cmd) return [];
     if (cmd === "record") return record(s, rest[0] === "off" ? null : arg);
-    if (cmd === "quit" || cmd === "exit") {
+    if ((cmd === "quit" || cmd === "exit") && alone) {
       s.quit = true;
       if (s.trace) flushTrace(s.trace);
       if (s.record) record(s, null);
       return ["Very good, sir."];
     }
-    s.history.push({ t: world.t, line: text });
-    if (s.record) appendFileSync(s.record, JSON.stringify({ t: world.t, line: text }) + "\n");
-    if (cmd === "help" || cmd === "?") return [HELP];
-    if (cmd === "status" || cmd === "s") return status(s);
-    if (cmd === "sails") return [Object.keys(world.cls.presets).join("; ")];
-    if (cmd === "marks") return marks(s);
-    if (cmd === "orders") return s.clock.world.exercise ? trialOrders(s.clock.world).flatMap((p, i) => (i ? ["", p] : [p])) : ["There are no written orders, sir."];
-    if (cmd === "course") return course(s);
-    if (cmd === "pause") { pause(s.clock); return ["Paused."]; }
-    if (cmd === "resume" || cmd === "go") { resume(s.clock); return [`Carry on (×${s.clock.rate}).`]; }
-    if (/^x\d+$/.test(cmd)) {
-      const rate = Number(cmd.slice(1));
-      if (!(RATES as readonly number[]).includes(rate)) return [`Rates: ${RATES.map((r) => `x${r}`).join(" ")}`];
-      s.clock.rate = rate;
-      resume(s.clock);
-      return [`Time ×${rate}.`];
-    }
-    if (cmd === "autopause") {
-      s.clock.autoPause = rest[0] !== "off";
-      return [`Auto-pause ${s.clock.autoPause ? "on" : "off"}.`];
-    }
-    if (cmd === "next") return compress(s, Number(rest[0] ?? 240) * 60, true);
-    if (cmd === "wait") return compress(s, Number(rest[0] ?? 10) * 60, false);
-    if (cmd === "belay") { belay(world); resume(s.clock); return drain(s, ["Belay that. Steady as she goes."]); }
-    if (cmd === "dev") { s.dev = rest[0] !== "off"; return [`Dev mode ${s.dev ? "on" : "off"}.`]; }
-    if (s.dev) {
-      const out = devCommand(s, cmd, rest, arg);
-      if (out) return out;
-    }
-    const spec = parseOrder(lower, arg, s);
-    if (typeof spec === "string") return [spec];
-    if (["beat-to", "full-and-by", "tack", "sail-course", "round", "make-for", "bring-to"].includes(spec.kind)) refreshWeatherliness(world);
-    issueOrder(world, spec);
+    // An order is understood before it is logged: one the paid tiers must read is logged with their reply.
+    const command = given === undefined && isCommand(s, cmd, rest, arg);
+    const understood = command || given ? null : interpretOffline(text, contextFor(world));
+    if (escalate && understood?.unresolved && s.providers) return ESCALATE;
+    const entry: CommandEntry = given && understood === null && !command ? { t: world.t, line: text, reply: given } : { t: world.t, line: text };
+    s.history.push(entry);
+    if (s.record) appendFileSync(s.record, JSON.stringify(entry) + "\n");
+    if (command) return sessionCommand(s, cmd, rest, arg)!;
+
+    const reply = given ?? understood!.reply;
+    if (reply.kind === "clarify") return [reply.question];
+    if (reply.kind === "no-order") return [understood?.unresolved ? notUnderstood(s, text, understood.verbs) : reply.message];
+    const compiled = compileDirective(world, reply.directive);
+    if ("error" in compiled) return [compiled.error];
+    if ("belay" in compiled) { belay(world); resume(s.clock); return drain(s, ["Belay that. Steady as she goes."]); }
+    const specs = compiled.specs;
+    if (specs.some((x) => ["beat-to", "full-and-by", "tack", "sail-course", "round", "make-for", "bring-to"].includes(x.kind))) refreshWeatherliness(world);
+    issueOrders(world, specs);
     resume(s.clock); // an order answers the call for orders
-    return drain(s, [acknowledge(spec)]);
+    const then = specs.slice(1).map((x) => describeOrder(x)).join(", then ");
+    return drain(s, [acknowledge(specs[0]!) + (then ? ` Then ${then}.` : "")]);
   } catch (err) {
     return [`I don't understand, sir: ${(err as Error).message}`];
   }
+}
+
+/** What the officer says to a line he could not place, naming the order he did recognise. */
+function notUnderstood(s: Session, text: string, verbs?: string[]): string {
+  const presets = Object.keys(s.clock.world.cls.presets);
+  if (verbs?.length === 1 && verbs[0] === "steer") return `Steer what course, sir? (${text.replace(/^\S+\s*/, "")})`;
+  if (verbs?.length === 1 && verbs[0] === "make-sail") return `No such sail plan, sir. Try: ${presets.join("; ")}`;
+  return "I don't understand, sir. (help lists the orders)";
+}
+
+/** The session's own commands (time, reports, dev mode), as opposed to orders to the ship. */
+function isCommand(s: Session, cmd: string, rest: string[], arg: string): boolean {
+  const alone = rest.length === 0;
+  const count = rest.length <= 1 && (alone || /^\d+(?:\.\d+)?$/.test(rest[0]!));
+  if (alone && ["help", "?", "status", "s", "sails", "marks", "orders", "course", "pause", "resume", "go", "belay"].includes(cmd)) return true;
+  if (/^x\d+$/.test(cmd) && alone) return true;
+  if ((cmd === "next" || cmd === "wait") && count) return true;
+  if ((cmd === "autopause" || cmd === "dev") && (alone || (rest.length === 1 && ["on", "off"].includes(rest[0]!)))) return true;
+  return s.dev && devHandles(s, cmd, arg);
+}
+
+function sessionCommand(s: Session, cmd: string, rest: string[], arg: string): string[] | null {
+  const world = s.clock.world;
+  if (cmd === "help" || cmd === "?") return [HELP];
+  if (cmd === "status" || cmd === "s") return status(s);
+  if (cmd === "sails") return [Object.keys(world.cls.presets).join("; ")];
+  if (cmd === "marks") return marks(s);
+  if (cmd === "orders") return world.exercise ? trialOrders(world).flatMap((p, i) => (i ? ["", p] : [p])) : ["There are no written orders, sir."];
+  if (cmd === "course") return course(s);
+  if (cmd === "pause") { pause(s.clock); return ["Paused."]; }
+  if (cmd === "resume" || cmd === "go") { resume(s.clock); return [`Carry on (×${s.clock.rate}).`]; }
+  if (/^x\d+$/.test(cmd)) {
+    const rate = Number(cmd.slice(1));
+    if (!(RATES as readonly number[]).includes(rate)) return [`Rates: ${RATES.map((r) => `x${r}`).join(" ")}`];
+    s.clock.rate = rate;
+    resume(s.clock);
+    return [`Time ×${rate}.`];
+  }
+  if (cmd === "autopause") {
+    s.clock.autoPause = rest[0] !== "off";
+    return [`Auto-pause ${s.clock.autoPause ? "on" : "off"}.`];
+  }
+  if (cmd === "next") return compress(s, Number(rest[0] ?? 240) * 60, true);
+  if (cmd === "wait") return compress(s, Number(rest[0] ?? 10) * 60, false);
+  if (cmd === "belay") { belay(world); resume(s.clock); return drain(s, ["Belay that. Steady as she goes."]); }
+  if (cmd === "dev") { s.dev = rest[0] !== "off"; return [`Dev mode ${s.dev ? "on" : "off"}.`]; }
+  return s.dev ? devCommand(s, cmd, rest, arg) : null;
 }
 
 /** `record <file>`: write the command log so far and keep it up; `record off` ends it. */
@@ -209,57 +293,6 @@ function compress(s: Session, maxSeconds: number, stopOnCompletion: boolean): st
   if (r.reason === "interrupt") tail.push(interruptPrompt());
   else pause(s.clock);
   return drain(s, tail);
-}
-
-function parseOrder(lower: string, arg: string, s: Session): OrderSpec | string {
-  const world = s.clock.world;
-  if (lower.startsWith("steer ")) {
-    // "steer ESE", or with a distance to run: "steer ESE 9.3 cables", "steer 330 for 2 miles".
-    const run = /^(.+?) (?:for )?((?:[\d.]+|half an?|an?|one) (?:cables?|miles?|nm))$/i.exec(arg);
-    const h = parseCompass(run ? run[1]! : arg);
-    const nm = run ? parseDistance(run[2]!) : null;
-    if (h === null) return `Steer what course, sir? (${arg})`;
-    if (run && nm === null) return `How far, sir? (${run[2]})`;
-    return nm === null ? { kind: "steer", heading: h } : { kind: "steer", heading: h, distanceNm: nm };
-  }
-  if (lower.startsWith("full and by")) {
-    const t = lower.includes("starboard") ? "starboard" : lower.includes("larboard") || lower.includes("port") ? "larboard" : undefined;
-    return t ? { kind: "full-and-by", tack: t } : { kind: "full-and-by" };
-  }
-  if (lower === "come about" || lower === "tack" || lower === "ready about") return { kind: "tack" };
-  if (lower === "wear" || lower === "wear ship") return { kind: "wear" };
-  if (lower === "heave to") return { kind: "heave-to" };
-  const sail = /^(make|shorten) sail (.+)$/.exec(lower);
-  if (sail) {
-    const preset = Object.keys(world.cls.presets).find((p) => p.toLowerCase() === sail[2]);
-    return preset ? { kind: "make-sail", preset } : `No such sail plan, sir. Try: ${Object.keys(world.cls.presets).join("; ")}`;
-  }
-  // "beat to NE 5" (miles), "beat to NE 5 cables", "beat to NE 2 miles".
-  const beat = /^beat to (.+?) ([\d.]+)( (?:cables?|miles?|nm))?$/.exec(lower);
-  if (beat && parseCompass(beat[1]!) !== null) {
-    const nm = beat[3] ? parseDistance(beat[2]! + beat[3]) : Number(beat[2]);
-    if (nm) return { kind: "beat-to", bearing: parseCompass(beat[1]!)!, distanceNm: nm };
-  }
-  // Sea trials: orders about buoys and boats.
-  if (/^sail (the )?course$/.test(lower)) return world.exercise ? { kind: "sail-course" } : "There's no course laid out, sir.";
-  const round = /^round (.+?)(?: to (larboard|port|starboard))?$/.exec(lower);
-  if (round) {
-    const o = findObject(world.objects, round[1]!);
-    if (!o) return `I see no ${round[1]} hereabouts, sir.`;
-    const side = round[2] === "starboard" ? "starboard" : round[2] ? "larboard" : undefined;
-    return side ? { kind: "round", mark: o.id, name: o.name, side } : { kind: "round", mark: o.id, name: o.name };
-  }
-  const makeFor = /^(?:make|steer|stand|beat) (?:for|to) (.+)$/.exec(lower);
-  if (makeFor) {
-    const o = findObject(world.objects, makeFor[1]!);
-    return o ? { kind: "make-for", target: o.id, name: o.name } : `I see no ${makeFor[1]} hereabouts, sir.`;
-  }
-  const bring = /^(?:bring to|heave to) (?:by|at|near|close to) (.+)$/.exec(lower);
-  if (bring) {
-    const o = findObject(world.objects, bring[1]!);
-    return o ? { kind: "bring-to", target: o.id, name: o.name } : `I see no ${bring[1]} hereabouts, sir.`;
-  }
-  return `I don't understand, sir. (help lists the orders)`;
 }
 
 /** `marks`: the buoys and boats in sight, nearest first. */
@@ -316,6 +349,14 @@ function refreshWeatherliness(world: World): void {
   world.crew.weatherliness = estimateWeatherliness(world.cls, sails, Math.max(6, Math.round(toKnots(world.wind.meanSpeed))));
 }
 
+const sailNamed = (world: World, arg: string) => world.cls.sails.find((x) => x.id === arg || x.name === arg.toLowerCase());
+
+/** Dev mode's commands; "set" and "furl" only for a sail she has, so "set a course" is an order. */
+function devHandles(s: Session, cmd: string, arg: string): boolean {
+  if (cmd === "set" || cmd === "furl") return !!sailNamed(s.clock.world, arg);
+  return ["rudder", "wind", "trace"].includes(cmd);
+}
+
 function devCommand(s: Session, cmd: string, rest: string[], arg: string): string[] | null {
   const world = s.clock.world;
   if (cmd === "rudder") {
@@ -324,7 +365,7 @@ function devCommand(s: Session, cmd: string, rest: string[], arg: string): strin
     return [`Rudder ${Number(rest[0])}°.`];
   }
   if (cmd === "set" || cmd === "furl") {
-    const sail = world.cls.sails.find((x) => x.id === arg || x.name === arg.toLowerCase());
+    const sail = sailNamed(world, arg);
     if (!sail) return [`No sail "${arg}". Sails: ${world.cls.sails.map((x) => x.id).join(", ")}`];
     world.ship.sails[sail.id]!.set = cmd === "set";
     return [`${sail.name} ${cmd === "set" ? "set" : "furled"}.`];

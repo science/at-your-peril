@@ -150,6 +150,15 @@ const FRAMES: Frame[] = [
     read: (rest, ctx) => target(rest, ctx, "Make for what, sir?", (t) => ({ kind: "make-for", target: t })),
   },
   {
+    // "beat to no 1": only when a mark in sight is named, never asked about ("beat to quarters").
+    verb: "make-for",
+    phrases: ["beat to"],
+    read: (rest, ctx) => {
+      const id = parseMark(rest, ctx);
+      return id ? { kind: "make-for", target: id } : null;
+    },
+  },
+  {
     verb: "bring-to",
     phrases: ["bring to by", "bring to close to", "bring to near", "heave to by", "heave to near", "heave to close to",
       "heave her to by", "heave her to near"],
@@ -170,7 +179,8 @@ function target(rest: string, ctx: ParseContext, ask: string, make: (id: string)
   if (rest === "") return { missing: ask };
   const id = parseMark(rest, ctx);
   if (id) return make(id);
-  return rest.split(" ").length <= 3 ? { missing: `I see no ${rest.replace(/^the /, "")} hereabouts, sir. Which mark?` } : null;
+  const named = rest.replace(/^the /, "").replace(/^(?:no|number) (\d+)$/, "No. $1");
+  return rest.split(" ").length <= 3 ? { missing: `I see no ${named} hereabouts, sir. Which mark?` } : null;
 }
 
 /** Phrases that name a sail plan by an action: "reef topsails" means the reefed topsails plan. */
