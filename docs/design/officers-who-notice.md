@@ -200,8 +200,10 @@ brailing up the spanker on a dead run, needs orders for single sails. That comes
   only a proposal attached.
 - **Forecasts** ("you'll not fetch No. 1 on this tack, sir") need the run-ahead of
   `command-system.md` C9.
-- **The first lieutenant,** when there are guns and people: watches, gun crews, the boats.
-  (The Royal Navy had a first lieutenant, not a "first officer".)
+- **The first lieutenant:** threats to the objectives, from his own forecast (standing into
+  danger, a mark on the wrong hand, the time allowed), and later his department: watches, gun
+  crews, the boats. Planned in `first-lieutenant.md`. (The Royal Navy had a first lieutenant, not
+  a "first officer".)
 
 ## Who speaks
 

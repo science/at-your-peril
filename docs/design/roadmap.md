@@ -215,7 +215,8 @@ grow.
   following is a career asset.
 - **Where it lands:**
   - Milestone 3: attributes as modifiers, and whether an officer notices and speaks up. The first
-    concrete case is the master's inquiries in `officers-who-notice.md`.
+    concrete case is the master's inquiries in `officers-who-notice.md`; the first lieutenant's
+    forecasts and objectives follow in `first-lieutenant.md`.
   - Milestone 5: treatment and discipline during a cruise.
   - Milestone 6: progression across commissions, and followers.
 - **Guard rails:** every attribute degrades the baseline through a modifier or a seeded roll,

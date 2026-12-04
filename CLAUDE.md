@@ -37,7 +37,9 @@ All plans and references live in the repo. There is no outside context. Read in 
    how a milestone plan is written
 8. `docs/design/dev-visualizer.md`: the god view (built) and how to use it for UAT
 9. `docs/design/officers-who-notice.md`: officers who notice stale sail and speak up (built)
-10. `docs/references/`: methodology sources, Jev research, sailing-model research, the naval
+10. `docs/design/first-lieutenant.md`: the first lieutenant notices threats to the objectives
+   (proposed, waiting for the user's decisions)
+11. `docs/references/`: methodology sources, Jev research, sailing-model research, the naval
    glossary and sources
 
 Record new decisions in `docs/design/decisions.md` as they are made.
@@ -52,6 +54,9 @@ Record new decisions in `docs/design/decisions.md` as they are made.
 - **Waiting on the user:** a paid live re-record (`./scripts/test.sh live`) to teach Jev and the
   model the standing order, and to correct the "all plain sail" description. Until then only the
   lexicon understands "make all sail she can carry" and its variants.
+- **Proposed, waiting on the user:** `first-lieutenant.md`, the first lieutenant's forecasts
+  and objectives (steps L0 to L6), with six decisions at its end. Its recommendation is to build
+  L0 to L4 before sea trials Parts B to D.
 - **Next:** sea trials Parts B, C and D, approved by the user: derelicts with mass and drift;
   a target ship under sail on a scripted route (`world.others`); then gunnery in full (firing,
   reload, trajectory, dismounting, the damage model) at a target raft and the target ship.

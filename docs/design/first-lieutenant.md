@@ -1,0 +1,436 @@
+# The First Lieutenant Notices: Objectives, Forecasts and Speaking Up
+
+Status: proposed (2026-12-03), waiting for the user's decisions at the end. Builds on
+`officers-who-notice.md` (built: findings, grace clocks, inquiries and answers), on the
+prediction ghost in `src/inspect/predict.ts`, and on `command-system.md` Part 3 and step C9
+(the master's reckoning).
+
+## The idea (the user's direction)
+
+The master notices how the ship is *sailing*: the sail set, the trim, a course inside the wind.
+The first lieutenant should notice something different: whether what the ship is doing will get
+the captain what he wants. The user's examples:
+
+- She is on a course that will strike a buoy. A trusting, respectful, competent first lieutenant
+  makes a gentle remark about it before it happens.
+- Longer-range, strategic problems are pointed out too, and they may stop a running clock.
+
+The game can already do the hard part. It can run a copy of the world ahead (the god view's
+ghost). It knows the captain's objectives: the trial's course, its time allowed, the orders in
+force. It knows the things nobody wants, such as a collision. So the first lieutenant, as an
+agent, can forecast, compare the forecast with the objectives, and speak when they part.
+
+The user also asked whether Jev could help, by being asked "should a competent first lieutenant
+care about this?". That has its own section below. The short answer is yes, but first as a tool
+for calibrating the coded rules, and only later inside the running game.
+
+## Who notices what
+
+The Royal Navy's first lieutenant was the captain's second in command. He ran the ship's
+internal organisation and her people: the watch, quarter and station bills, the state of the
+ship, the training of the gun crews, the boats. He was the officer most likely to look at the
+whole picture on the captain's behalf. Whether he also kept a watch in a frigate of 1800 varied.
+That, and the exact division of duties, are to be checked against Lavery's *Nelson's Navy* and
+Rodger's *The Wooden World* before the period wording is written. Two web searches on
+2026-12-03 found nothing reliable on it.
+
+So that the three officers do not trip over each other, each has his own question to answer:
+
+- **The master: is she sailing well?** Sail, trim, a course inside the wind. Built.
+- **The officer of the watch: what is happening now?** Wind shifts, strain, sails aback,
+  touching a mark. Built. He gains one new report: a cry at close quarters (below).
+- **The first lieutenant: will this get us what the captain wants?** He compares the forecast
+  with the objectives, and later he speaks for his own department, the people and the guns.
+
+### Collisions: the one place two officers speak
+
+A collision has a long-range side and a short-range side:
+
+- **The first lieutenant forecasts it,** minutes ahead, while there is time to alter course
+  calmly: "No. 2 is fine on the starboard bow, sir. On this heading I make it we'll pass very
+  close aboard her, perhaps touch. Shall I have the master take her round to larboard?"
+- **The officer of the watch cries out at close quarters,** under a minute from contact, whatever
+  anyone has said before: "Buoy close aboard on the starboard bow, sir!" This is significance 3,
+  so it stops the clock at every rate. It is the "hard floor of coded interrupts" from
+  `officer-agents.md`: a safety net that no officer's character can remove later.
+
+This follows the user's example and keeps the period's logic: the man on deck shouts about what
+is about to happen; the second in command thinks ahead.
+
+## What a first lieutenant should notice
+
+Each item names what he notices, how the code detects it, what he would propose, and how loudly
+he says it. "Ask" means an inquiry: significance 2, which stops the clock at every rate, with a
+yes-or-no question and a typed proposal, exactly as the master's inquiries work now. "Mention"
+means a remark at significance 1, like the officer of the watch's one-point wind shift. It stops
+the clock only at ×1 and ×5, and asks nothing.
+
+### Now: sea trials against fixed marks (can be built at once)
+
+1. **Standing into danger.** The forecast shows her hull touching a buoy, mark boat or other
+   object. Detection: a contact in his forecast run (see "The reckoning"), or a straight-line
+   closest approach inside her half-beam plus a margin. Proposal: if the object is the next mark
+   of the course, "round No. 2 to larboard" (the master's route, which keeps clear). Otherwise
+   the smallest alteration, one or two points to either side, that his forecast shows clearing
+   it. Level: ask.
+2. **The next mark on the wrong hand.** The forecast track passes the next mark on the wrong
+   side: the trial's own string rule (`core/marks.ts`), run on the forecast. Proposal: "round
+   No. 1 to larboard". Level: ask. Today `WrongSide` fires only after the fact.
+3. **The finish line, or a gate, with a mark not rounded.** The forecast crosses the finish with
+   a leg undone (`FinishEarly` in the forecast). Proposal: make for the missed mark. Level: ask.
+4. **Overstanding the lay line.** Beating to the next mark, she has stood on past the point
+   where the other tack would fetch it. Every minute more is ground lost. Detection: geometry,
+   from the master's own lay-line rule (`crew/master.ts`, the made-good angle from the ship's
+   polar), with a margin so that a board ended a little late is not remarked on. Proposal: tack,
+   or "make for No. 1" to hand the beat to the master. Level: ask.
+5. **Not making ground toward the objective.** With a trial under way, her speed made good
+   toward the next mark has been poor or negative for some minutes under the captain's own
+   orders. Examples: a course order left standing after the mark was passed; hove to with the
+   clock running; reaching away on the wrong leg. A proper board of a beat is excluded, since it
+   makes ground to windward even though it points away. Detection: speed made good toward the
+   mark, against the best the ship could make toward it (from the sail table: speed at each wind
+   angle, times the cosine of the angle to the mark). Proposal: make for the next mark. Level:
+   ask.
+6. **The time allowed at risk.** His estimate of the finishing time (time so far, plus
+   penalties, plus the rest of the course at the best speed made good on each leg) is beyond the
+   time allowed. Proposal: "sail the course" (the master's route), or "make all sail she can
+   carry" if she is under less sail than the trial allows. Level: ask, once per trial, and again
+   only if the estimate gets worse by a clear step (say ten minutes). This is the user's "longer
+   range strategic issue that interrupts a running clock".
+7. **Losing the station** (the bring-to trial). The forecast shows her drifting out of the
+   station circle within a few minutes. Proposal: bring to again by the mark boat. Level: ask.
+
+**What he leaves alone at the baseline.** While the master is conning her on a route order
+(`make for`, `round`, `sail the course`, `bring to`), the first lieutenant does not second-guess
+his pilotage, since a competent master sails every trial cleanly (that is how par is made).
+Checks 1 to 5 apply under the captain's own helm orders: `steer`, `full and by`, `tack`, `wear`
+and `heave to`. Check 6, the time allowed, applies under any order, since it is about the
+captain's objective and not about anyone's steering. A lesser master, in the crew RPG, can make
+mistakes the first lieutenant then catches.
+
+### Milestone 2: other ships and the guns
+
+- **Risk of collision with another ship:** closest approach and the time to it, from the
+  *perceived* contact (her estimated course and speed), not the truth. "She'll pass close under
+  our bows, sir."
+- **A chase that cannot be caught before dark,** or before she reaches a friendly port: the
+  speed difference from the contact estimate, against the hours of daylight left.
+- **Losing touch with a contact:** the forecast takes her out of sighting range.
+- **Giving up the weather gauge** to an enemy, or an order that puts the engaged side to leeward
+  in a breeze where the lower-deck ports would be awash.
+- **His own department:** guns loaded for hours in wet weather; the people at quarters for a long
+  time; the boats.
+
+### Milestone 5: Admiralty orders and a cruise
+
+- **A rendezvous at risk:** his estimate of the arrival time against the date in the orders.
+- **Leaving the cruising ground** the orders assign, or standing into neutral waters.
+- **An action the orders forbid,** or one they require: "Our orders are to avoid action until
+  the convoy is safe, sir."
+- **Sea room and a lee shore,** a falling glass, nightfall before a passage is made, the tide
+  about to turn against her. These need land, tides and weather in space and time.
+- **The people:** the watch on deck for too long, all hands called too often, dinner missed,
+  the sick list, water and provisions in days, grievances. These need the crew condition model of
+  milestone 3.
+
+## Objectives: what "the captain wants" is in code
+
+The checks above all compare a forecast with something. That something needs a single home,
+so that new objectives arrive as data and not as new special cases. Proposed:
+`src/orders/objectives.ts`, a pure function from the world to a list of objectives.
+
+Each objective has:
+
+- **a source:** the Admiralty (later), the trial's terms, the captain's orders in force, his
+  standing orders, or plain seamanship (the things nobody wants);
+- **a kind:** finish the course, round the next mark on its side, finish within the time allowed,
+  keep station, reach a point, avoid contact, and later keep the rendezvous, stay on the cruising
+  ground, keep the convoy;
+- **a measure of progress,** where one makes sense: distance to the next mark, the speed made good
+  toward it, the estimated finishing time;
+- **the forecast events that mean it fails:** `ContactStarted`, `WrongSide`, `FinishEarly`,
+  `TimeExpired`, `StationLost`, and later the milestone 2 events.
+
+Today the sources are the exercise in `world.exercise` (course, sail terms, time allowed, par)
+and the orders in force. Seamanship objectives are always present: no contact, no spar carried
+away. The captain's *stated purpose* ("I mean to pass close to No. 2 to save time") would be a
+further source, once the command system reads purposes (`command-system.md`, worked example).
+Until then, his answer "no" to an inquiry is the only way to say "I know, and I mean it".
+
+The god view shows the objectives with a state for each: on track, at risk, or failing.
+
+## The reckoning: the first lieutenant's forecast
+
+### He must not see the true future
+
+The god view's ghost (`predict.ts`) clones the world *with its random stream*. Because the
+whole simulation is deterministic, the ghost shows exactly what will happen, every gust
+included, if no new order is given. That is right for a development view of the truth. It would
+be wrong for an officer. He would always be right, he would know the timing of each gust, and
+there would be nothing for a better or worse officer to be better or worse at.
+
+So the officer's forecast, called **the reckoning** here, clones the world but gives the copy
+**its own random stream**, seeded from the game time (never drawn from the world's stream). The
+copy's gusts are plausible but not the real ones. The rest is as he would know it: his own ship
+exactly (position, heading, sail, orders), the marks he can see, the mean wind. When milestone 2
+brings other ships, they enter his reckoning from the captain's perceived contacts, not from the
+truth, as `command-system.md` Part 3 already requires.
+
+Two consequences, both wanted:
+
+- **His forecast can be wrong.** A buoy he expected to clear by 15 m may be touched after a
+  gust. The officer of the watch's close-quarters cry is the safety net for that.
+- **It is still exactly reproducible.** The seed comes from the game time, so a replayed command
+  log produces the same reckonings, the same remarks and the same moments. The world's own stream
+  is never touched, so forecasting cannot change history. A test pins both.
+
+The god view can then show the two side by side: the ghost (the truth) and his reckoning (what
+he believes). Where they part is what fog of war means for this officer. That is useful in UAT,
+and it is the measure for the crew RPG, where a lesser officer's reckoning is cruder: a shorter
+horizon, or only straight-line dead reckoning.
+
+### Two tiers, to keep the cost down
+
+Measured on this VM on 2026-12-03, a ten-minute forecast of a trial world takes about 127 ms
+(about 9,500 steps a second; the cloud container measured 18,000). Forecasts must be scheduled
+in game time, not wall time, or the game's history would depend on the time compression. At
+×100, a full forecast every 30 game seconds would use about 40% of a core. So the reckoning has
+two tiers:
+
+- **Dead reckoning, every few seconds of game time, almost free.** The ship's present course and
+  speed projected in a straight line, against each object's position: the closest approach and
+  the time to it. This is how a real officer judges a risk of collision: the bearing steady and
+  the range closing. It covers checks 1 and 4 under course orders, and the officer of the watch's
+  close-quarters cry.
+- **The run-ahead, about once a game minute, and at each material change.** A cloned world on
+  its own seed, officers switched off in the copy (no forecasts within forecasts), six minutes
+  ahead: about 76 ms. Its events and track feed checks 1 to 3 and 7, where the course will curve:
+  a tack in hand, a wear, a route. To save more, a run-ahead is skipped when she is still within
+  about 50 m of where the last one put her and nothing material has changed. That decision reads
+  only the world, so it stays deterministic.
+
+At ×100 that is about 13% of a core at worst. At ×20 it is under 3%. The time-allowed estimate
+(check 6) needs no run-ahead: it is arithmetic on the course's legs and the sail table.
+
+## When he speaks
+
+He reuses everything the master's inquiries already have: findings with a nature, grace clocks
+from the latest material change, one inquiry at a time, yes, no or a new order as the answer,
+and no repeating himself until something material changes. What differs is the timing, because
+his findings are about the future:
+
+- **Standing into danger:** he speaks when his reckoning puts contact within 3 minutes, provided
+  the captain's latest order is at least 20 seconds old, which gives the captain the chance to
+  see it himself. Under 90 seconds he does not wait at all. Under about 45 seconds the officer of
+  the watch cries out instead, at significance 3.
+- **Wrong hand, finishing early, losing the station:** when the forecast failure is within 5
+  minutes, and the finding has held for 1 minute since the latest material change.
+- **Overstanding, not making ground:** 2 minutes and 3 minutes respectively, from the later of
+  the material change and the finding first appearing. A deliberate board sometimes stands on
+  past the lay line, and a captain deserves the benefit of the doubt for a minute or two.
+- **The time allowed:** once the estimate has stood beyond the time allowed for 5 minutes.
+
+The priority between officers, when two are due together: danger first, then the master's harm,
+then the first lieutenant's objectives, then strain, then opportunity. `Officers.inquiry` is
+already a single slot shared by all roles, so this is a change to the sort order.
+
+### How he says it
+
+Gentle, respectful, with the facts in words rather than numbers, and with a proposal. Examples
+of the templates (the words are drafts for the user to correct):
+
+- "No. 2 is fine on the starboard bow, sir, and closing. On this heading I make it we'll pass
+  very close aboard her, perhaps touch. Shall I have the master take her round to larboard?"
+- "I believe we've overstood No. 1 a little, sir. She'd fetch it on the other tack now. Shall we
+  go about?"
+- "This course leaves No. 1 to starboard, sir, and the course wants it to larboard. Shall I have
+  her rounded properly?"
+- "The clock's running hard against us, sir. At the rate we're going I make it we'll be outside
+  the time allowed by a quarter of an hour. Shall the master sail the rest of the course?"
+
+The prompt names the question, as now: `⚑ Shall we go about? (yes; no; or a new order)`.
+"I know", "I mean to" and "very well, I see it" join the no-answers.
+
+## Where Jev fits: "should a competent first lieutenant care about this?"
+
+Jev answers closed questions about a described situation, with probabilities, in about 80 ms
+for a fraction of a cent (`docs/references/jev.md`). It cannot do arithmetic and should never see
+raw numbers. The coded reckoning does the arithmetic. The question "is this worth the captain's
+attention?" is a judgement over facts, and that is Jev's strength. There are three ways to use
+it, in the order I recommend.
+
+### 1. A calibration corpus, at design time (recommended first)
+
+This is how the command system was built: a fixture of cases, answered once by the paid tiers,
+recorded, and replayed offline.
+
+- **Generate situations** from seeded runs of every trial. Some come from scripted mistakes
+  (steering at a buoy, overstanding, heaving to with the clock running), some from random play
+  with the god view's orders, and some from moments with no finding at all, so that the corpus
+  also holds things a competent officer would leave alone.
+- **Write each as Jev would read it:** compact, qualitative, and only what the first lieutenant
+  knows. For example:
+
+      Role: first lieutenant of a frigate; a competent officer who trusts and respects his captain.
+      Situation: a sea trial, windward and leeward; fourteen minutes in; next mark No. 1, to be
+        left to larboard; well inside the time allowed so far.
+      Orders in force: the captain ordered full and by on the starboard tack three minutes ago.
+      What he has noticed: she has stood on past the lay line for No. 1. Tacking now would
+        fetch it; every minute more on this tack loses ground.
+      The captain: declined the master's advice once in the last quarter of an hour.
+
+- **Ask atomic questions:** a yes-or-no ("a competent first lieutenant would bring this to the
+  captain's attention now"), an urgency scale (leave it; mention it; ask now; urgent), and a
+  choice of how to put it, with the option order controlled for Jev's lean toward the first
+  option. Ask Claude the same questions for comparison.
+- **The user labels a sample** in the same file. Where the user, Jev and Claude disagree, that is
+  where the coded thresholds or the list of checks are wrong.
+- **The result tunes the coded rules:** the grace periods, the margins, the 3-minute warning,
+  which checks exist at all. A test then holds the coded baseline to the labelled answers, offline
+  and free, as the commands fixture holds the parser.
+
+Cost: a few hundred situations at about 1,500 tokens each is about two cents of Jev and a few
+dollars of Claude Opus. It is a paid live run, so it needs the user's approval before it runs.
+
+### 2. At run time, for character (milestone 3, with the crew RPG)
+
+Whether an officer speaks, how soon and how bluntly is the crew RPG's first lever. Here Jev
+decides, at a decision point, with the officer's traits and his history with the captain in the
+state, and his answer is sampled with the seeded RNG (rule 1 of the decision specs in
+`officer-agents.md`). The coded baseline stays as the fallback and as the reference every trait
+is measured against.
+
+This needs the cross-cutting thread "replays with AI in the loop" (`roadmap.md`): each provider
+answer is stored in the command log, so that a replay is exact without calling Jev again. It also
+needs a rule for time: the decision resolves at a fixed game-time delay after the finding comes
+due, and the clock waits for the answer if it is late, so history never depends on network
+latency.
+
+### 3. Not as the baseline's gate
+
+Making the competent baseline ask Jev before every remark would make it depend on a paid
+service, on keys and on network latency. Offline play and the free test suite would lose it. The
+coded checks, tuned by the corpus, are the baseline. Jev's place is in calibrating it and,
+later, in giving officers character.
+
+## The god view
+
+- **Objectives,** in the officers panel: each with its source and state (on track, at risk,
+  failing), and the estimated finishing time against the time allowed and par.
+- **His reckoning on the chart:** a second ghost track in its own colour beside the true ghost,
+  with a marker where it forecasts a contact or a wrong-side pass.
+- **His findings,** with their clocks and proposals, in the same list as the master's, labelled by
+  role.
+- **A flag** where each of his inquiries was raised, as the master's are now.
+
+## Where the code goes
+
+Following the layer rule (`test/architecture.test.ts`):
+
+- **`orders/reckoning.ts` (rank 4, new):** clone and run ahead on the officer's own seed;
+  dead reckoning against objects. This is `command-system.md` step C9's "run-ahead moved down a
+  layer". `inspect/predict.ts` (rank 6) keeps the true ghost, built on the same code with the
+  world's stream.
+- **`orders/objectives.ts` (rank 4, new):** objectives from the exercise and the orders in force.
+  It may read `exercise/` (rank 4) and the sail table in `trials/` (rank 4).
+- **`orders/officers.ts`:** grows a role. It is already 270 lines, so it splits into a folder:
+  the shared machinery (findings, clocks, inquiries, answers) and one module per officer.
+- **`orders/world.ts`:** the officer of the watch's close-quarters cry beside `watchFor`.
+- **`present/text.ts`:** "First lieutenant:" joins the role names, with his templates.
+- **`inspect/frame.ts`, `tools/viz`:** the objectives and the reckoning.
+- **`test/fixtures/` and a corpus script (step L5):** the situations and their recorded answers.
+
+## Work breakdown (test-first, in order)
+
+Each step lands green, with its god-view layer and a REPL demo script, and is pushed.
+
+- **L0, the reckoning.** `orders/reckoning.ts`. Tests: a reckoning never changes the world (the
+  same test as the ghost's); the same world at the same time gives the same reckoning; it differs
+  from the true future in its gusts; officers are off in the copy; dead reckoning finds the
+  closest approach to a buoy dead ahead and to one on the bow. God view: the reckoning track
+  beside the ghost.
+- **L1, objectives.** `orders/objectives.ts` and the time-allowed estimate. Tests: each trial
+  gives its objectives; the next mark advances as marks are rounded; the estimate at the start of
+  each trial is near par; hove to, it grows. God view: the objectives list.
+- **L2, danger.** The first lieutenant's standing-into-danger check, its proposal, and the officer
+  of the watch's close-quarters cry. Tests: steering straight at No. 1 in the out-and-back trial
+  brings his inquiry about 3 minutes out, and "yes" rounds the mark with no contact; "no" brings
+  the officer of the watch's cry under a minute out, at significance 3; under a route order he
+  says nothing. Demo below.
+- **L3, the course.** Wrong hand, finishing early, overstanding, not making ground, losing the
+  station. Tests: one scripted mistake for each, and the master's own par run of every trial
+  raising no finding at all (the guard against nagging).
+- **L4, the time allowed.** The once-per-trial inquiry and its repeat on a clear worsening.
+  Tests: heaving to for twenty minutes mid-trial raises it; a par-pace run never does.
+- **L5, the calibration corpus (paid; needs the user's approval).** The situation generator, the
+  qualitative writer, recorded Jev and Claude answers, the user's labels, and the offline test
+  that holds the coded baseline to them.
+- **L6, character (milestone 3).** Jev at run time with recorded answers in the command log,
+  together with the first officer traits.
+
+## Demo (draft, to be fixed when L2 and L3 are built)
+
+    npm start out-and-back
+    make sail plain sail
+    steer <the bearing of No. 1>   straight at the mark
+    wait 15                        about 3 minutes out:
+        First lieutenant: No. 1 is right ahead, sir, and closing. On this heading I make it
+        we'll run her down. Shall I have the master take her round to larboard?
+        ⚑ Shall the master round No. 1 to larboard? (yes; no; or a new order)
+    yes                            Aye aye, sir: round No. 1 to larboard.
+
+    npm start windward-leeward
+    make sail plain sail
+    full and by on the starboard tack
+    wait 30                        she stands on past the lay line; two minutes later:
+        First lieutenant: I believe we've overstood No. 1 a little, sir. She'd fetch it on the
+        other tack now. Shall we go about?
+    no                             Aye aye, sir.
+    heave to
+    wait 30                        hove to, the clock running; some minutes later:
+        First lieutenant: The clock's running hard against us, sir. At this rate we'll be outside
+        the time allowed. Shall the master sail the rest of the course?
+
+## Hooks for the crew RPG
+
+- **His reckoning's quality:** the horizon of the run-ahead, or dead reckoning only for a green
+  officer; a margin that is too wide or too narrow.
+- **Noticing:** a seeded roll per check against his seamanship and his attention (fatigue later).
+- **Speaking up:** nerve, candour, and how the captain took his last few remarks; the Jev decision
+  of step L6.
+- **Accountability:** every remark and answer in the decision journal, so a court martial can say
+  "the first lieutenant warned you that you would not make the rendezvous".
+
+## Decisions needed
+
+1. **Who warns of a collision.** Recommended: the first lieutenant forecasts it minutes ahead and
+   asks; the officer of the watch cries out under a minute from contact, at significance 3, as a
+   safety net no later trait can remove.
+2. **The officer forecasts on his own random stream,** so he knows his ship and the mean wind
+   but not the real gusts, and can be wrong. Recommended. The god view shows his reckoning beside
+   the true ghost.
+3. **Jev first as a calibration corpus, not in the running game.** Recommended. Run time Jev
+   comes with officer traits in milestone 3, on top of a coded baseline that works offline. The
+   corpus run (L5) costs a few dollars and runs only with your approval.
+4. **The timings:** a danger 3 minutes out (at once under 90 seconds); wrong hand and finishing
+   early 5 minutes out; overstanding after 2 minutes; not making ground after 3; the time allowed
+   once it has stood over for 5 minutes. Recommended as a start; the corpus (L5) would retune
+   them.
+5. **He leaves the master's pilotage alone** under route orders at the baseline, and checks only
+   the captain's own helm orders, except for the time allowed. Recommended.
+6. **The order of work:** L0 to L4 before sea trials Parts B to D, or after them. Recommended:
+   before. Parts B and C add derelicts and a second ship, and the reckoning and objectives are
+   what the officers will need to warn about both. Building them now, against fixed marks, is the
+   cheaper place to get them right.
+
+## Risks
+
+- **Nagging, again.** A first lieutenant who comments on every board of a beat is worse than none.
+  The guard is a test that the master's par run of every trial raises nothing, plus the corpus's
+  negative cases.
+- **The cost of forecasting at ×100.** Two tiers, a cadence in game time, and skipping when
+  nothing has changed. Measure in UAT. If it still stalls, shorten the horizon before reducing
+  the cadence.
+- **Forecast noise.** On his own seed, a near-miss can flip between "clears" and "touches" from
+  one reckoning to the next. Hold the finding with a margin either side (as the master's checks
+  do), and judge danger on the closest approach with a clearance, not on contact alone.

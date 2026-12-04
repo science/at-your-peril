@@ -3,6 +3,21 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-03 (the first lieutenant notices: plan proposed)
+
+- **The user's direction:** the first lieutenant should notice threats to the objectives, as the
+  master notices stale sail: a course that will strike a buoy (a gentle remark beforehand), and
+  longer-range strategic problems that may stop a running clock. The game's forecast and its
+  knowledge of the trial's terms and the orders in force make this possible. The user suggested
+  Jev for judging "should a competent first lieutenant care about this?".
+- **Plan written, not yet approved:** `first-lieutenant.md`. Its main proposals: objectives as one
+  pure function of the world; the officer's forecast on its own random stream, so he cannot see
+  the real gusts and can be wrong; a two-tier forecast (straight-line dead reckoning every few
+  seconds, a cloned run-ahead about once a game minute), because a ten-minute run-ahead measured
+  127 ms on the dev VM; the officer of the watch crying out under a minute from contact as a hard
+  safety floor; Jev first as a paid, recorded calibration corpus for the coded rules, and at run
+  time only with officer traits in milestone 3.
+
 ## 2026-12-03 (officers who notice: built, N0 to N4)
 
 - **The user approved the plan and all four recommendations:** grace periods of 2 minutes for

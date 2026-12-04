@@ -12,3 +12,4 @@
 | `command-system.md` | The command system (proposed): orders in plain speech (grammar, then the player's own LLM key), complex orders as plans across departments, officers who raise concerns |
 | `dev-visualizer.md` | Dev visualizer (god view) for UAT (built): library choice, frame contract, layers, commands |
 | `officers-who-notice.md` | Officers who notice (built, N0 to N5): the master asks to shift sail when the course or wind has changed and the captain has not; the master's judgement of sail; hooks for the crew RPG |
+| `first-lieutenant.md` | The first lieutenant notices (proposed): objectives, his own forecast (the reckoning), warnings of danger and of strategic problems such as the time allowed; where Jev fits |
