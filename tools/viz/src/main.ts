@@ -452,6 +452,10 @@ function officersPanel(frame: Frame): void {
   }
   if (!o.findings.length) rows.push("<div>nothing noticed</div>");
   if (o.inquiry) rows.push(`<div class="finding asked">asked at ${clock(o.inquiry.at)}: ${esc(o.inquiry.question)}</div>`);
+  if (o.objectives?.length) {
+    rows.push(`<div class="dim" style="margin-top:6px">objectives</div>`);
+    for (const x of o.objectives) rows.push(`<div class="objective ${x.state}">${x.kind.replace(/-/g, " ")} (${x.source}): ${x.state.replace("-", " ")}${x.detail ? `<span class="dim">, ${esc(x.detail)}</span>` : ""}</div>`);
+  }
   box.innerHTML = rows.join("");
 }
 

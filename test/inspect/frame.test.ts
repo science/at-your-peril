@@ -158,6 +158,18 @@ describe("a sea trial in the frame", () => {
     expect(snapshot(w).ships[0]!.nav.aim).toEqual(w.crew.route!.aim);
   });
 
+  it("shows the objectives the first lieutenant keeps in mind, with his estimate against the time allowed", async () => {
+    const { createTrial } = await import("../../src/exercise/trials.ts");
+    const w = createTrial("windward-leeward");
+    const o = snapshot(w).officers!;
+    expect(o.objectives.map((x) => [x.kind, x.source, x.state])).toEqual([
+      ["finish-course", "trial", "on-track"], ["within-time", "trial", "on-track"],
+      ["avoid-contact", "seamanship", "on-track"], ["keep-spars", "seamanship", "on-track"],
+    ]);
+    expect(o.objectives[0]!.detail).toBe("next: the start line");
+    expect(o.objectives[1]!.detail).toMatch(/^\d+:\d\d of \d+:\d\d$/); // minutes and seconds
+  });
+
   it("shows what the officers have noticed, each finding's grace clock and state, and the master's judgement of sail", () => {
     const w = frigateAtSea({ preset: "all sail", heading: 180, windKn: 13, speedKn: 7 });
     sail(w, 30);

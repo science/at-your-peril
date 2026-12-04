@@ -18,6 +18,7 @@ import { beaufortForce } from "../weather/beaufort.ts";
 import { envOf, type GameEvent, type World } from "../orders/world.ts";
 import { describeEvent, inquiryQuestion } from "../present/text.ts";
 import { GRACE } from "../orders/officers.ts";
+import { objectives } from "../orders/objectives.ts";
 import { recommendSail } from "../orders/judgement.ts";
 import { presetSet } from "../ship/ship.ts";
 import { describeOrder, perceive, type CaptainView } from "../present/view.ts";
@@ -86,6 +87,8 @@ export interface OfficersFrame {
   judgement: { preset: string; speedKn: number; maxStress: number; force: number; designKn: number; twa: number };
   /** The sail plan set now, by name, or null if it is not one of the presets. */
   plan: string | null;
+  /** What the captain wants, as the first lieutenant keeps it in mind, and how each stands (added 2026-12-03). */
+  objectives: { kind: string; source: string; state: "on-track" | "at-risk" | "failing" | "done"; detail: string }[];
 }
 
 export interface ObjectFrame {
@@ -234,6 +237,7 @@ function officersFrame(world: World): OfficersFrame {
     inquiry: o.inquiry ? { kind: o.inquiry.kind, role: o.inquiry.role, question: inquiryQuestion(o.inquiry, world), at: o.inquiry.at } : null,
     judgement: { preset: j.preset, speedKn: j.speedKn, maxStress: j.maxStress, force: j.force, designKn: j.designKn, twa: j.twa },
     plan: presetSet(world.ship, world.cls),
+    objectives: objectives(world),
   };
 }
 

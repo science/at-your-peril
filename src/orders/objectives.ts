@@ -1,0 +1,221 @@
+/**
+ * What the captain wants, as the first lieutenant keeps it in mind (docs/design/first-lieutenant.md,
+ * "Objectives"): a pure function of the world. Today the sources are the sea trial (its course or
+ * station, and its time allowed) and seamanship (the things nobody wants: touching anything,
+ * carrying away a spar). Admiralty orders, the captain's stated purpose and standing orders join
+ * later as further sources, without new special cases in the officers.
+ *
+ * Also here, the arithmetic the first lieutenant does in his head: the next waypoint, the speed she
+ * makes good toward it, the best she could make good (from the master's sail table), and from those
+ * an estimate of the finishing time.
+ */
+import { norm180, POINT } from "../core/angles.ts";
+import type { Hand } from "../core/marks.ts";
+import { KNOT, toKnots } from "../core/units.ts";
+import { waypoint } from "../exercise/course.ts";
+import type { Exercise } from "../exercise/exercise.ts";
+import type { ShipClass } from "../ship/types.ts";
+import { TABLE_TWAS, tabledPlan } from "../trials/sail-table.ts";
+import { BEAUFORT } from "../weather/beaufort.ts";
+import type { World } from "./world.ts";
+
+export type ObjectiveKind = "finish-course" | "keep-station" | "within-time" | "avoid-contact" | "keep-spars";
+export type ObjectiveSource = "admiralty" | "trial" | "captain" | "seamanship";
+export type ObjectiveState = "on-track" | "at-risk" | "failing" | "done";
+
+export interface Objective {
+  kind: ObjectiveKind;
+  source: ObjectiveSource;
+  state: ObjectiveState;
+  /** A few words for the god view. */
+  detail: string;
+}
+
+export interface Waypoint {
+  kind: "line" | "mark" | "gate" | "station";
+  /** The object (a mark, a gate's first buoy, a line's first end, the station). */
+  id: string;
+  name: string;
+  x: number;
+  y: number;
+  /** The side to leave a mark on. */
+  side?: Hand;
+  /** The course leg (−1 for the start line, the number of legs for the finish line). */
+  leg: number;
+}
+
+const fmt = (s: number) => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, "0")}`;
+
+/** Everything the captain wants now, the trial's first, then seamanship's. */
+export function objectives(world: World): Objective[] {
+  const out: Objective[] = [];
+  const ex = world.exercise;
+  if (ex) {
+    const p = ex.progress;
+    const next = nextWaypoint(world);
+    const kind: ObjectiveKind = ex.kind === "course" ? "finish-course" : "keep-station";
+    out.push({ kind, source: "trial", state: p.finished ? "done" : "on-track", detail: p.finished ? "finished" : next ? `next: ${next.name}` : "" });
+    if (ex.limit !== null) {
+      const est = estimateFinish(world);
+      const state: ObjectiveState = p.finished ? "done" : ex.expired ? "failing" : est !== null && est > ex.limit ? "at-risk" : "on-track";
+      out.push({ kind: "within-time", source: "trial", state, detail: `${est === null ? "?" : fmt(est)} of ${fmt(ex.limit)}` });
+    }
+  }
+  const touched = ex ? ex.progress.penalties > 0 : false;
+  out.push({ kind: "avoid-contact", source: "seamanship", state: touched ? "failing" : "on-track", detail: touched ? "a mark touched" : "" });
+  const lost = Object.values(world.ship.sectionsLost).some(Boolean);
+  out.push({ kind: "keep-spars", source: "seamanship", state: lost ? "failing" : "on-track", detail: lost ? "a spar carried away" : "" });
+  return out;
+}
+
+/** Where she is to go next in the trial, or null if there is no trial or it is done. */
+export function nextWaypoint(world: World): Waypoint | null {
+  const ex = world.exercise;
+  if (!ex || ex.progress.finished) return null;
+  if (ex.kind === "station") {
+    const o = world.objects.find((x) => x.id === ex.station.object)!;
+    return { kind: "station", id: o.id, name: o.name, x: o.x, y: o.y, leg: 0 };
+  }
+  const c = ex.course, p = ex.progress;
+  if (!p.started) return lineWaypoint(world, ex, -1);
+  if (p.leg >= c.legs.length) return lineWaypoint(world, ex, c.legs.length);
+  const leg = c.legs[p.leg]!;
+  const at = waypoint(c, world.objects, p.leg);
+  if (leg.kind === "mark") {
+    const o = world.objects.find((x) => x.id === leg.mark)!;
+    return { kind: "mark", id: o.id, name: o.name, x: at.x, y: at.y, side: leg.side, leg: p.leg };
+  }
+  return { kind: "gate", id: leg.ends[0], name: "the gate", x: at.x, y: at.y, leg: p.leg };
+}
+
+function lineWaypoint(world: World, ex: Exercise & { kind: "course" }, leg: number): Waypoint {
+  const c = ex.course;
+  const at = waypoint(c, world.objects, leg);
+  const start = leg < 0;
+  return { kind: "line", id: (start ? c.start : c.finish)[0], name: start ? "the start line" : "the finish line", x: at.x, y: at.y, leg };
+}
+
+const bearingTo = (from: { x: number; y: number }, to: { x: number; y: number }) => (Math.atan2(to.x - from.x, to.y - from.y) * 180) / Math.PI;
+
+/** Her velocity over the ground (m/s): surge along her heading, sway to starboard, and the current. */
+function groundVelocity(world: World): { vx: number; vy: number } {
+  const { ship, current } = world;
+  const h = (ship.heading * Math.PI) / 180;
+  return {
+    vx: ship.u * Math.sin(h) + ship.v * Math.cos(h) + current.east,
+    vy: ship.u * Math.cos(h) - ship.v * Math.sin(h) + current.north,
+  };
+}
+
+/** The speed she is making good toward a bearing now (kn; negative if she is opening the distance). */
+export function madeGoodKn(world: World, bearing: number): number {
+  const { vx, vy } = groundVelocity(world);
+  const b = (bearing * Math.PI) / 180;
+  return toKnots(vx * Math.sin(b) + vy * Math.cos(b));
+}
+
+/**
+ * The best speed she could make good toward a bearing in the present mean wind (kn), sailing the
+ * best angle to it under the trial's sail (plain sail out of a trial): beating if it lies to
+ * windward, tacking downwind if a broad reach is faster than a dead run. From the master's sail
+ * table, interpolated between forces and points of sail; null if the table does not cover her.
+ */
+export function bestMadeGoodKn(world: World, bearing: number): number | null {
+  const windKn = toKnots(world.wind.meanSpeed);
+  const windDir = world.wind.meanDir + world.wind.veer;
+  const off = Math.abs(norm180(bearing - windDir)); // the bearing's angle off the wind
+  const preset = world.exercise?.parSail ?? "plain sail";
+  const { closeHauledTwa, madeGoodTwa } = world.crew.weatherliness;
+  let best: number | null = null;
+  let beating = false;
+  for (const twa of TABLE_TWAS) {
+    if (twa < closeHauledTwa - 1e-6) continue;
+    const speed = tableSpeed(world.cls, preset, windKn, twa);
+    if (speed === null) return null;
+    // Leeway: close-hauled she makes good madeGoodTwa, not the angle steered; it fades to nothing by a broad reach.
+    const leeway = Math.max(0, (madeGoodTwa - closeHauledTwa) * (1 - (twa - closeHauledTwa) / (112.5 - closeHauledTwa)));
+    const vmg = speed * Math.cos(((twa + leeway - off) * Math.PI) / 180);
+    if (best === null || vmg > best) { best = vmg; beating = twa < closeHauledTwa + 1e-6; }
+  }
+  if (best === null) return null;
+  if (beating) best *= BEAT_EFFICIENCY;
+  const b = (bearing * Math.PI) / 180;
+  return best + toKnots(world.current.east * Math.sin(b) + world.current.north * Math.cos(b));
+}
+
+/**
+ * To windward she makes good less than her steady speed suggests: each tack loses way, and she
+ * tacks often to keep within a lane of the mark. Measured against the master's own beats in the
+ * trials (2026-12-03): about 0.6 of the steady figure.
+ */
+const BEAT_EFFICIENCY = 0.62;
+
+/** Her speed (kn) under a plan at a true wind angle, interpolated in the table between forces and angles. */
+function tableSpeed(cls: ShipClass, preset: string, windKn: number, twa: number): number | null {
+  const at = (force: number) => {
+    const i = Math.min(TABLE_TWAS.length - 2, Math.max(0, Math.floor((twa - TABLE_TWAS[0]!) / (POINT / 2))));
+    const a = tabledPlan(cls, preset, force, TABLE_TWAS[i]!), b = tabledPlan(cls, preset, force, TABLE_TWAS[i + 1]!);
+    if (!a || !b) return null;
+    const f = (twa - TABLE_TWAS[i]!) / (POINT / 2);
+    return a[0] + (b[0] - a[0]) * f;
+  };
+  const top = (force: number) => BEAUFORT[force]!.maxKn;
+  if (windKn <= top(1)) {
+    const s = at(1);
+    return s === null ? null : (s * windKn) / top(1);
+  }
+  let force = 2;
+  while (force < 11 && windKn > top(force)) force++;
+  const lo = at(force - 1), hi = at(force);
+  if (lo === null || hi === null) return null;
+  const f = Math.min(1, (windKn - top(force - 1)) / (top(force) - top(force - 1)));
+  return lo + (hi - lo) * f;
+}
+
+/**
+ * Seconds he allows for rounding a mark: a little for any mark (she is steered wide of it, and
+ * weaves through a slalom), and more for each degree she turns there, so a mark rounded to come
+ * back the way she went (a wear round, as in the out-and-back) costs nearly four minutes.
+ * Calibrated against the master's par runs (2026-12-03).
+ */
+const ROUNDING_BASE = 45, ROUNDING_PER_DEGREE = 1;
+
+/**
+ * The first lieutenant's estimate of the trial's total time (s, penalties included, as par is
+ * counted): the time so far, plus the rest of the course leg by leg at the best speed she could make
+ * good on each, plus a little for each mark rounded. Null with no trial, once finished, or if the
+ * sail table does not cover her.
+ */
+export function estimateFinish(world: World): number | null {
+  const ex = world.exercise;
+  if (!ex || ex.progress.finished) return null;
+  const p = ex.progress;
+  const elapsed = p.started ? world.t - p.startT! : 0;
+  let from = { x: world.ship.x, y: world.ship.y };
+  let rest = 0;
+  const go = (to: { x: number; y: number }) => {
+    const d = Math.hypot(to.x - from.x, to.y - from.y);
+    if (d > 1) {
+      const v = bestMadeGoodKn(world, bearingTo(from, to));
+      if (v === null || v <= 0.1) return false;
+      rest += d / (v * KNOT);
+    }
+    from = to;
+    return true;
+  };
+  if (ex.kind === "station") {
+    const o = world.objects.find((x) => x.id === ex.station.object)!;
+    return go(o) ? elapsed + rest + p.penalties : null;
+  }
+  const c = ex.course;
+  if (!ex.progress.started) from = waypoint(c, world.objects, -1); // the clock starts at the line
+  for (let i = ex.progress.started ? ex.progress.leg : 0; i <= c.legs.length; i++) {
+    const came = { ...from };
+    if (!go(waypoint(c, world.objects, i))) return null;
+    if (c.legs[i]?.kind === "mark") {
+      const turn = norm180(bearingTo(from, waypoint(c, world.objects, i + 1)) - bearingTo(came, from));
+      rest += ROUNDING_BASE + Math.abs(turn) * ROUNDING_PER_DEGREE;
+    }
+  }
+  return elapsed + rest + p.penalties;
+}

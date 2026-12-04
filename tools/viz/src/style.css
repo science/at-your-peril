@@ -55,3 +55,7 @@ footer { background: var(--panel); border-top: 1px solid var(--line); }
 #officers .finding.watching { border-color: #ffa94d; }
 #officers .finding.asked { border-color: #4dabf7; }
 #officers .finding.declined { border-color: #868e96; opacity: 0.7; }
+#officers .objective { padding-left: 6px; border-left: 3px solid #51cf66; }
+#officers .objective.at-risk { border-color: #ffa94d; }
+#officers .objective.failing { border-color: #ff6b6b; }
+#officers .objective.done { border-color: #868e96; opacity: 0.7; }
