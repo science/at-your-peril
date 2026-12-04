@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { issueOrder } from "../../src/orders/orders.ts";
+import { scheduleWindChange } from "../../src/weather/wind.ts";
 import { answerInquiry, GRACE, type Finding, type FindingKind } from "../../src/orders/officers.ts";
 import { DT, type World } from "../../src/orders/world.ts";
 import { frigateAtSea, sail } from "./support.ts";
@@ -167,6 +168,18 @@ describe("officers who notice: the inquiry", () => {
     const asked = inquiries(sail(w, 400, (types) => types.includes("Inquiry")));
     expect(asked).toHaveLength(1);
     expect(asked[0]!.data!.kind).toBe("studding-forward-of-beam");
+  });
+
+  it("a wind shift the officer of the watch reports (a point or more) is not a new situation until it reaches two points", () => {
+    const w = studdingOnTheBeam();
+    sail(w, 400, (types) => types.includes("Inquiry"));
+    answerInquiry(w, false);
+    scheduleWindChange(w.wind, { at: w.t, over: 60, toDir: 343.125, toSpeed: w.wind.meanSpeed });
+    const shifted = sail(w, 600);
+    expect(shifted.some((e) => e.type === "WindShift")).toBe(true);
+    expect(inquiries(shifted)).toEqual([]);
+    scheduleWindChange(w.wind, { at: w.t, over: 60, toDir: 326.25, toSpeed: w.wind.meanSpeed });
+    expect(inquiries(sail(w, 600))).toHaveLength(1);
   });
 
   it("withdraws the question when what prompted it is no longer so", () => {

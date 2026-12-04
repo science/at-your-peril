@@ -33,7 +33,7 @@ export const COLORS = {
   water: 0x46c7ff, ground: 0x7ae582, current: 0x38d9a9, apparent: 0xffa94d, trueWind: 0xe8f1f5,
   forces: { sails: 0xffffff, windage: 0xb0b0b0, resistance: 0xff6b6b, hullLift: 0x4dabf7, crossflow: 0x9775fa, inducedDrag: 0xf783ac, rudder: 0xffd43b, yawDamping: 0x868e96 } as Record<string, number>,
   target: 0xffd166, mark: 0xff922b, dead: 0xff6b6b, ghost: 0xc0eb75, ruler: 0xffd166, bearing: 0x66d9e8,
-  can: 0xe03131, nun: 0x212529, boat: 0x8d6e4a, raft: 0xd9b26f, flag: 0xfab005, touch: 0xff3b3b,
+  can: 0xe03131, nun: 0x212529, boat: 0x8d6e4a, raft: 0xd9b26f, flag: 0xfab005, touch: 0xff3b3b, inquiry: 0x4dabf7,
   start: 0x51cf66, finish: 0xff8787, gate: 0xfcc419, rounding: 0xff922b, done: 0x5c7c8a, aim: 0xe599f7,
 };
 
@@ -232,7 +232,7 @@ function drawEvents(g: Graphics, c: Camera, events: PlacedEvent[]): void {
     }
     if (e.significance < 1 && e.type !== "ManoeuvrePhase") continue;
     const p = worldToScreen(c, e);
-    const col = SIG_COLOR[e.significance] ?? 0xffffff;
+    const col = e.type === "Inquiry" ? COLORS.inquiry : SIG_COLOR[e.significance] ?? 0xffffff;
     g.moveTo(p.x, p.y).lineTo(p.x, p.y - 12).stroke({ width: 1.2, color: col });
     g.poly([p.x, p.y - 12, p.x + 7, p.y - 9, p.x, p.y - 6]).fill(col);
   }

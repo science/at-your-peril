@@ -48,3 +48,10 @@ footer { background: var(--panel); border-top: 1px solid var(--line); }
 #gui .lil-gui { --width: 100%; }
 #trial { font-size: 12px; } #trial div { margin: 1px 0; } #trial i { color: var(--accent); font-style: normal; }
 #orders { font: italic 12px/1.45 Georgia, "Times New Roman", serif; max-height: 260px; overflow-y: auto; } #orders p { margin: 4px 0; white-space: pre-line; }
+
+/* Officers panel: a finding's grace clock running, the question open, or declined. */
+#officers .dim { opacity: 0.65; font-size: 0.92em; }
+#officers .finding { margin-top: 4px; padding-left: 6px; border-left: 3px solid #868e96; }
+#officers .finding.watching { border-color: #ffa94d; }
+#officers .finding.asked { border-color: #4dabf7; }
+#officers .finding.declined { border-color: #868e96; opacity: 0.7; }

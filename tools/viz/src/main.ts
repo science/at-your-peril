@@ -427,7 +427,32 @@ function panels(frame: Frame): void {
     + `<div>manoeuvre: ${s.crew.manoeuvre ? `${s.crew.manoeuvre.kind}, ${s.crew.manoeuvre.phase}` : "none"}</div>`
     + `<div>close-hauled ${s.nav.closeHauledTwa.toFixed(1)}°, makes good ${s.nav.madeGoodTwa.toFixed(1)}°</div>${work}`;
 
+  officersPanel(frame);
+
   if (selected) $("inspector").textContent = JSON.stringify(frame.ships.find((x) => x.id === selected) ?? null, (_k, v) => (typeof v === "number" ? Math.round(v * 1000) / 1000 : v), 1);
+}
+
+/** What the officers have noticed: each finding's grace clock, its proposal and its state; the master's judgement of sail. */
+function officersPanel(frame: Frame): void {
+  const o = frame.officers;
+  const box = $("officers");
+  if (!o) { box.innerHTML = "<div>not in this recording</div>"; return; }
+  const esc = (x: string) => x.replace(/&/g, "&amp;").replace(/</g, "&lt;");
+  const j = o.judgement;
+  const rows = [
+    `<div>sail set: ${o.plan ?? "not a plan"}</div>`,
+    `<div>master would carry: <b>${esc(j.preset)}</b>${j.preset === o.plan ? " (as set)" : ""}</div>`,
+    `<div class="dim">for F${j.force} at its top, ${j.designKn} kn, twa ${j.twa.toFixed(1)}°: ${j.speedKn.toFixed(1)} kn, stress ${j.maxStress.toFixed(2)}</div>`,
+    `<div class="dim">clocks from ${clock(o.changedAt)}</div>`,
+  ];
+  for (const f of o.findings) {
+    const run = Math.max(0, Math.min(f.grace, frame.t - (f.dueAt - f.grace)));
+    const clockText = f.state === "watching" ? `${dur(run)} of ${dur(f.grace)}` : f.state;
+    rows.push(`<div class="finding ${f.state}">${f.role}: ${f.kind.replace(/-/g, " ")} (${f.nature}), ${clockText}<br><span class="dim">proposes ${esc(f.proposal)}</span></div>`);
+  }
+  if (!o.findings.length) rows.push("<div>nothing noticed</div>");
+  if (o.inquiry) rows.push(`<div class="finding asked">asked at ${clock(o.inquiry.at)}: ${esc(o.inquiry.question)}</div>`);
+  box.innerHTML = rows.join("");
 }
 
 let ordersShown = "";

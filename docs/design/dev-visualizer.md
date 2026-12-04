@@ -141,6 +141,11 @@ longitude), so the projection is defined once.
 - **Timeline:** play, pause, rate and single step in replay; event markers that jump to their
   moment; a "live" button to return to the head of the stream.
 - **Inspector:** click a ship (later a shot) to see its frame as a JSON tree.
+- **Officers (added 2026-12-03, `officers-who-notice.md`):** the sail plan set and the master's
+  judgement of sail beside it (the plan he would carry, for which force and point of sail, with
+  its speed and stress); each finding with who noticed it, its grace clock running ("0:51 of
+  2:00"), its proposal, and its state (watching, asked, declined); the question open, if any.
+  Inquiries get blue flags on the chart. The frame field is `officers`, absent in older recordings.
 - **Layers and scales (lil-gui):** every layer below can be switched on and off. Vector scales
   are adjustable.
 

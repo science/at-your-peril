@@ -36,7 +36,7 @@ All plans and references live in the repo. There is no outside context. Read in 
 7. `docs/design/milestone-1-a-ship-that-sails.md`: the milestone 1 plan (built), the model for
    how a milestone plan is written
 8. `docs/design/dev-visualizer.md`: the god view (built) and how to use it for UAT
-9. `docs/design/officers-who-notice.md`: officers who notice stale sail and speak up (proposed)
+9. `docs/design/officers-who-notice.md`: officers who notice stale sail and speak up (N0 to N4 built)
 10. `docs/references/`: methodology sources, Jev research, sailing-model research, the naval
    glossary and sources
 
@@ -45,7 +45,11 @@ Record new decisions in `docs/design/decisions.md` as they are made.
 ### Picking up the work (handoff, 2026-12-03, revised)
 
 - **Done and pushed:** milestone 1, the dev visualizer (V0 to V5), and sea trials Part A
-  (S0 to S9: six buoy trials, `npm start windward-leeward` and the like). The suite is green.
+  (S0 to S9: six buoy trials, `npm start windward-leeward` and the like), studding sails, and
+  officers who notice N0 to N4 (`officers-who-notice.md`: the master's judgement of sail from
+  a generated table, findings with grace clocks, inquiries the captain answers, the officers
+  panel). The suite is green.
+- **In hand:** officers who notice N5, "make all sail she can carry" as a standing order.
 - **Next:** sea trials Parts B, C and D, approved by the user: derelicts with mass and drift;
   a target ship under sail on a scripted route (`world.others`); then gunnery in full (firing,
   reload, trajectory, dismounting, the damage model) at a target raft and the target ship.
@@ -205,9 +209,9 @@ These project-specific rules apply on top of the cycle above:
 `./scripts/test.sh unit|typecheck|trials|viz`. For a single file, `npx vitest run <path>`. Do not
 run test runners by hand when the script covers them.
 
-**Test counts** (keep these current when adding tests): 1374 in 64 files, plus 9 browser tests
-skipped by default: architecture 4, cli 62, command 949, contact 6, core 51, crew 33, exercise 28,
-inspect 15, objects 3, orders 62, present 13, sailing 53, sea 3, ship 14, time 9, trials 18,
+**Test counts** (keep these current when adding tests): 1377 in 65 files, plus 10 browser tests
+skipped by default: architecture 4, cli 63, command 949, contact 6, core 51, crew 33, exercise 28,
+inspect 16, objects 3, orders 63, present 13, sailing 53, sea 3, ship 14, time 9, trials 18,
 viz 39, weather 12.
 
 Tests that are slow, costly or that call external services must be **skipped by default** and

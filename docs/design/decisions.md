@@ -3,6 +3,34 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-03 (officers who notice: built, N0 to N4)
+
+- **The user approved the plan and all four recommendations:** grace periods of 2 minutes for
+  harm, 1 for strain and 5 for opportunity; the master designs for the top of the present
+  Beaufort force; no discretion for the officer of the watch to act unasked in the first version
+  (it comes with N5, as a standing order the captain chooses); par times stay under plain sail.
+- **The master's judgement reads a table generated ahead of time** (`src/trials/sail-table.ts`,
+  `npx tsx src/trials/sail-table.ts`), not live trials. Measured live, each new force and point
+  of sail cost about half a second, which stalled the game and doubled the test suite's time
+  (31 s to 61 s). The table holds speed and stress for every plan at the top of forces 1 to 11,
+  from 4 points off the wind to dead before it, by half points. A fingerprint of the class makes
+  a stale table fall back to live trials, and a test compares sample cells with live trials, so
+  a change to the sailing model cannot leave it silently wrong.
+- **A wind shift is material at two points, like a course change,** not at the one point the
+  officer of the watch reports. Found in the demo: after the captain said no to the studding
+  sails, a one-point veer on a dead run had the master ask again five minutes later, though
+  nothing about the studding sails had changed. A change of Beaufort force is still material at
+  once.
+- **"Pressed hard" also fires when the plan set will not bear the top of the present force,**
+  not only when a spar is above 0.85 of its rating now. Under all sail on a broad reach at 24
+  knots (force 6) the strain was 0.77, yet the master would carry plain sail, because all sail
+  is overpressed at 27 knots. A competent master takes in studding sails as it freshens, before
+  a spar complains. This is the same rule as his judgement of sail.
+- **Nothing is noticed while she is hove to,** since she is stopped on purpose.
+- **The master's view of the point of sail is the course steered against the mean wind,** with
+  3° of hysteresis at each boundary, and the studding-sail and strain checks read the apparent
+  wind and stress smoothed over 20 seconds. Gusts never restart a clock (tested).
+
 ## 2026-12-03 (officers who notice; the crew RPG as long-term direction)
 
 - **A competent master notices when the sail set no longer suits, and asks** (the user's

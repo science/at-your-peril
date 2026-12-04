@@ -1,6 +1,8 @@
 # Officers Who Notice: the Master and the Officer of the Watch Speak Up
 
-Status: proposed (2026-12-03), awaiting the user's go-ahead. Builds on `command-system.md`
+Status: approved (2026-12-03); N0 to N4 built, N5 next. The user approved all four
+recommendations under "Decisions needed". Where the build refined the plan, the decision log
+(2026-12-03, officers who notice: built) says what and why. Builds on `command-system.md`
 Part 3 (concerns raised when an order is given) and on the officer of the watch's reports in
 `src/orders/world.ts` (`watchFor`).
 
@@ -82,7 +84,8 @@ change**:
 
 - the course steered changes by two points or more, or moves into another point of sail
   (close-hauled, reaching, large, running);
-- the officer of the watch reports a wind shift, or the wind rising or falling a force;
+- the mean wind shifts two points or more from where he last judged it, or rises or falls a
+  force (as built: a one-point shift, which the officer of the watch reports, is not enough);
 - a sail order completes.
 
 The finding must then hold without a break for its grace period. The proposed defaults:
@@ -180,8 +183,9 @@ brailing up the spanker on a dead run, needs orders for single sails. That comes
    plan set by a margin, say half a knot, for example after bearing away onto a run under plain
    sail, or when the wind falls a force with reefs in. Proposal: the recommendation.
 3. **Pressed hard** (strain, the master). The busiest spar holds above about 0.85 of its rating
-   for a minute: an earlier warning than the officer of the watch's `Overpressed` (above 1), and
-   with a fix attached. Proposal: the recommendation, which is smaller.
+   (smoothed over the gusts), or the plan set would be overpressed at the top of the present
+   force: an earlier warning than the officer of the watch's `Overpressed` (above 1), and with a
+   fix attached. Proposal: the recommendation, which is smaller.
 4. **Headed** (harm, the master). Under a steer order, a wind shift has put the course inside
    the closest she will lie: the sails shiver and she loses way. Proposal: full and by on the
    same tack. This is the watch-time partner of Part 3's dead-angle check.
@@ -230,27 +234,51 @@ The user does UAT in the god view, so this lands with its layer:
 - **Replays stay exact.** Findings come only from the world state and the clock. The captain's
   answers are lines in the command log like any other.
 
+## Demo (UAT)
+
+Built and played by `test/cli/officers-demo.test.ts`. In the REPL (`npm start`, or with
+`--viz` to watch the officers panel), from the demo scenario (hove to, wind north-east force 4):
+
+    make sail all sail
+    steer SW
+    next
+    next                  sail set: running under all sail, nothing to remark
+    steer SE              the wind abeam, studding sails still out
+    wait 15               two minutes on, the master asks:
+        Master: The wind's on the beam now, sir. The studding sails are doing no good, and the
+        booms won't stand it long. Shall I take them in and leave her under all plain sail?
+        ⚑ Shall I take in the studding sails? (yes; no; or a new order)
+    make it so            Aye aye, sir: all plain sail.
+    next
+    steer SW              a run, under plain sail
+    wait 15               five minutes on:
+        Master: She'd carry her studding sails, sir, with the wind aft: half a knot more, I make
+        it. Shall I set them?
+    no                    Aye aye, sir.
+    wait 30               the wind veers a point; the officer of the watch reports it; the
+                          master stays silent
+
 ## Work breakdown (test-first, in order)
 
 Each step lands green with its god-view layer, and with a REPL demo script.
 
-- **N0, the master's judgement.** `recommendSail` and its memo. Tests: in a moderate breeze he
+- **N0, the master's judgement (built).** `recommendSail` and its memo. Tests: in a moderate breeze he
   carries all sail running, and no studding sails on a beam reach or close-hauled; at the top of
   each force from 5 to 9 he carries no more than Beaufort's canvas rules allow; a trial's sail
   terms cap him.
-- **N1, findings and their clocks.** The findings list, material changes, grace periods, the
+- **N1, findings and their clocks (built).** The findings list, material changes, grace periods, the
   memory of declines, and the rules against nagging. No speech yet. Tests on a world fixture:
   the clock restarts on a course change of two points, holds through a gust, and does not run
   while a sail order is in hand. God view: the officers panel.
-- **N2, the inquiry and its answers.** The `Inquiry` event, the auto-pause, the prompt, and yes,
+- **N2, the inquiry and its answers (built).** The `Inquiry` event, the auto-pause, the prompt, and yes,
   no and a new order as answers. Tests: "yes" issues the proposal; "no" silences that kind until
   the next material change; a fresh order closes the inquiry; replaying a command log reproduces
   the inquiry at the same moment.
-- **N3, the first four checks.** Demo: `steer SW`, `make all sail`, `next`; then `steer SE`, and
+- **N3, the first four checks (built).** Demo: `steer SW`, `make all sail`, `next`; then `steer SE`, and
   two minutes later the master asks to take in the studding sails; `make it so`. Then `steer SW`
   under all plain sail, and five minutes later he offers the studding sails; `no`; he stays
   silent until the wind shifts.
-- **N4, the god view in full:** the recommendation shown beside the plan set, and the flags.
+- **N4, the god view in full (built):** the recommendation shown beside the plan set, and the flags.
 - **N5, "make all sail she can carry".** A standing sail order (it already sits in
   `world.sailOrder`'s place) under which the master keeps the recommendation set himself and
   reports it: "Taking in the studding sails, sir, now she's on a reach." While it is in force

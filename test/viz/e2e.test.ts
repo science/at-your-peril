@@ -170,6 +170,21 @@ describe.skipIf(!RUN)("the god-view page", () => {
     expect(errors).toEqual([]);
   });
 
+  it("shows the officers: the master's judgement of sail, and what he has noticed with its grace clock", async () => {
+    execute(session, "make sail all sail");
+    execute(session, "steer SW"); // the wind right aft: he would carry it all
+    execute(session, "wait 15");
+    execute(session, "steer SE"); // the wind abeam: the studding sails no longer draw
+    execute(session, "wait 2");
+    await viz(() => (window as unknown as { __viz: VizHandle }).__viz.store.goLive());
+    await page.waitForFunction(() => /studding forward of beam/.test(document.querySelector("#officers")!.textContent ?? ""), undefined, { timeout: 10_000 });
+    const text = await page.textContent("#officers");
+    expect(text).toMatch(/master would carry: all plain sail/);
+    expect(text).toMatch(/\d:\d\d of 2:00/);
+    await shot("officers");
+    expect(errors).toEqual([]);
+  });
+
   it("saves the frames and opens them again with no game, to scrub and replay", async () => {
     const text = await viz(() => (window as unknown as { __viz: VizHandle }).__viz.store.toRecording());
     const file = join(mkdtempSync(join(tmpdir(), "ayp-viz-")), "frames.jsonl");
@@ -268,4 +283,5 @@ describe.skipIf(!RUN)("the god-view page in a sea trial", () => {
     expect(await marks()).toEqual({ pins: 0, legs: 0, armed: false });
     expect(errors).toEqual([]);
   });
+
 });

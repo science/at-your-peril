@@ -157,4 +157,22 @@ describe("a sea trial in the frame", () => {
     sail(w, 5);
     expect(snapshot(w).ships[0]!.nav.aim).toEqual(w.crew.route!.aim);
   });
+
+  it("shows what the officers have noticed, each finding's grace clock and state, and the master's judgement of sail", () => {
+    const w = frigateAtSea({ preset: "all sail", heading: 180, windKn: 13, speedKn: 7 });
+    sail(w, 30);
+    issueOrder(w, { kind: "steer", heading: 90 });
+    sail(w, 90);
+    const o = snapshot(w).officers!;
+    expect(o.plan).toBe("all sail");
+    expect(o.judgement).toMatchObject({ preset: "all plain sail", force: 4, designKn: 16, twa: 90 });
+    expect(o.findings).toEqual([expect.objectContaining({
+      kind: "studding-forward-of-beam", role: "master", nature: "harm", grace: 120, state: "watching", proposal: "make sail: all plain sail",
+    })]);
+    expect(o.inquiry).toBeNull();
+    sail(w, 300, (types) => types.includes("Inquiry"));
+    const asked = snapshot(w).officers!;
+    expect(asked.findings[0]!.state).toBe("asked");
+    expect(asked.inquiry).toMatchObject({ role: "master", question: "Shall I take in the studding sails?" });
+  });
 });

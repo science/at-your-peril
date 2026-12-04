@@ -5,8 +5,9 @@
  *
  * A finding is something an officer would notice, from the ship as he knows her: his own ship
  * exactly, the mean wind (not each gust), and the orders in force. Its clock starts at the latest
- * material change (a new course or point of sail, a reported wind shift or change of force, a sail
- * order completed), or when the finding first appears if that is later. It must hold for its grace
+ * material change (the course or the wind's direction two points from where he last judged them,
+ * a new point of sail, a change of force, a sail order completed), or when the finding first
+ * appears if that is later. It must hold for its grace
  * period before he speaks.
  *
  * Every officer here is the competent baseline: he always notices what is real, never what is not,
@@ -51,8 +52,9 @@ export interface Officers {
   conditionsAt: number;
   /** When the captain last ordered a sail plan: under the same conditions it is his choice. */
   captainSailAt: number;
-  /** The course he last saw her steered on (deg true), and its point of sail. */
+  /** The course he last saw her steered on (deg true), and its point of sail; the mean wind's direction then. */
   course: number;
+  windDir: number;
   pointOfSail: PointOfSail;
   /** The apparent wind angle (deg, unsigned) and the busiest spar's stress, smoothed over the gusts. */
   awa: number | null;
@@ -92,7 +94,7 @@ export function createOfficers(world: World): Officers {
   const course = intendedCourse(world);
   return {
     enabled: true, changedAt: world.t, conditionsAt: world.t, captainSailAt: -Infinity,
-    course, pointOfSail: pointOfSailOf(Math.abs(steeredTwa(world)), world.crew.weatherliness.closeHauledTwa, null),
+    course, windDir: meanWindDir(world), pointOfSail: pointOfSailOf(Math.abs(steeredTwa(world)), world.crew.weatherliness.closeHauledTwa, null),
     awa: null, stress: null, findings: [], inquiry: null, raised: [],
   };
 }
@@ -112,7 +114,10 @@ function pointOfSailOf(absTwa: number, closeHauled: number, prev: PointOfSail | 
   return of(absTwa);
 }
 
-const WIND_REPORTS = ["WindShift", "WindRising", "WindFalling"];
+/** A change of force is material at once; a shift of the wind's direction, like a course change, at two points. */
+const FORCE_REPORTS = ["WindRising", "WindFalling"];
+
+const meanWindDir = (world: World) => norm360(world.wind.meanDir + world.wind.veer);
 
 /** One step of the officers' watch, after the world has stepped. Returns what they say: an `Inquiry`, or nothing. */
 export function stepOfficers(world: World, events: GameEvent[], tel: Telemetry, dt: number): GameEvent[] {
@@ -129,9 +134,11 @@ export function stepOfficers(world: World, events: GameEvent[], tel: Telemetry, 
   const course = intendedCourse(world);
   const twa = steeredTwa(world);
   const pos = pointOfSailOf(Math.abs(twa), close, o.pointOfSail);
+  const windDir = meanWindDir(world);
   const newCourse = Math.abs(norm180(course - o.course)) >= COURSE_CHANGE || pos !== o.pointOfSail;
-  if (newCourse) { o.course = course; o.pointOfSail = pos; }
-  const newConditions = newCourse || events.some((e) => WIND_REPORTS.includes(e.type));
+  const newWind = Math.abs(norm180(windDir - o.windDir)) >= COURSE_CHANGE || events.some((e) => FORCE_REPORTS.includes(e.type));
+  const newConditions = newCourse || newWind;
+  if (newConditions) { o.course = course; o.pointOfSail = pos; o.windDir = windDir; }
   if (newConditions) o.conditionsAt = t;
   if (newConditions || events.some((e) => e.type === "SailPlanSet")) {
     o.changedAt = t;

@@ -16,7 +16,10 @@ import { seaYawSpectrum } from "../sea/effects.ts";
 import type { MastId, SailKind, TrimGroupId, TrimMode } from "../ship/types.ts";
 import { beaufortForce } from "../weather/beaufort.ts";
 import { envOf, type GameEvent, type World } from "../orders/world.ts";
-import { describeEvent } from "../present/text.ts";
+import { describeEvent, inquiryQuestion } from "../present/text.ts";
+import { GRACE } from "../orders/officers.ts";
+import { recommendSail } from "../orders/judgement.ts";
+import { presetSet } from "../ship/ship.ts";
 import { describeOrder, perceive, type CaptainView } from "../present/view.ts";
 import type { Hand } from "../core/marks.ts";
 import type { Pt } from "../core/shapes.ts";
@@ -54,9 +57,35 @@ export interface Frame {
   exercise: ExerciseFrame | null;
   /** Events raised by the step this frame follows, with the officers' words (null if unremarked). */
   events: FrameEvent[];
+  /** What the officers have noticed, their clocks, and the master's judgement of sail (added 2026-12-03; absent in older recordings). */
+  officers?: OfficersFrame;
   /** Reserved for gunnery: shot in flight, and effects such as splashes and smoke. */
   projectiles: unknown[];
   effects: unknown[];
+}
+
+export interface OfficersFrame {
+  /** The latest material change: no clock starts before it. */
+  changedAt: number;
+  findings: {
+    kind: string;
+    role: string;
+    nature: string;
+    since: number;
+    /** When he will ask if nothing changes. */
+    dueAt: number;
+    grace: number;
+    /** The order he would propose, in words. */
+    proposal: string;
+    /** watching: the clock is running; asked: the question is open; declined: asked and answered, silent until something changes. */
+    state: "watching" | "asked" | "declined";
+  }[];
+  /** The question put to the captain and not yet answered. */
+  inquiry: { kind: string; role: string; question: string; at: number } | null;
+  /** The master's judgement for the present wind and course, beside the plan set. */
+  judgement: { preset: string; speedKn: number; maxStress: number; force: number; designKn: number; twa: number };
+  /** The sail plan set now, by name, or null if it is not one of the presets. */
+  plan: string | null;
 }
 
 export interface ObjectFrame {
@@ -185,9 +214,26 @@ export function snapshot(world: World, events: GameEvent[] = []): Frame {
       footprint: { ...o.footprint }, height: o.height, touching: !!world.contacts.touching[o.id],
     })),
     exercise: exerciseFrame(world),
+    officers: officersFrame(world),
     events: events.map((e) => ({ ...(JSON.parse(JSON.stringify(e)) as GameEvent), text: describeEvent(e, world) })),
     projectiles: [],
     effects: [],
+  };
+}
+
+function officersFrame(world: World): OfficersFrame {
+  const o = world.officers;
+  const j = recommendSail(world);
+  return {
+    changedAt: o.changedAt,
+    findings: o.findings.map((f) => ({
+      kind: f.kind, role: f.role, nature: f.nature, since: f.since, dueAt: f.dueAt, grace: GRACE[f.nature],
+      proposal: describeOrder(f.proposal),
+      state: o.inquiry?.kind === f.kind ? "asked" : o.raised.includes(f.kind) ? "declined" : "watching",
+    })),
+    inquiry: o.inquiry ? { kind: o.inquiry.kind, role: o.inquiry.role, question: inquiryQuestion(o.inquiry, world), at: o.inquiry.at } : null,
+    judgement: { preset: j.preset, speedKn: j.speedKn, maxStress: j.maxStress, force: j.force, designKn: j.designKn, twa: j.twa },
+    plan: presetSet(world.ship, world.cls),
   };
 }
 
