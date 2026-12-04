@@ -3,6 +3,38 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-03 (studding sails and the `all sail` plan)
+
+- **The Apollo class carries studding sails** (the user's question: did this class have them?
+  If so, add them). Steel's 1794 rigging tables list studding-sail halliards for every rate,
+  the 50–36 gun band included. There are five pairs: fore lower, fore and main topmast, fore
+  and main topgallant. There are none on the mizzen. Each `SailSpec` with `studding: true`
+  stands for a pair. The areas are estimates, as the class's other sail areas are.
+- **They draw only with the wind abaft the beam** (`studdingDraw`). Forward of 75° apparent,
+  nothing. Abeam and on the quarter, the weather side only. Running, both sides. A pair left
+  set when she hauls her wind does nothing. The game does not yet take them in for her.
+- **Blanketing in two layers.** Studding sails stand outboard of the yardarms. The plain sail
+  does not becalm them, and they do not becalm the plain sail. The main's studding sails, on
+  longer yards, take the wind from the fore's.
+- **They load the spars but add no strength.** `sectionStrengths` leaves them out, so every
+  spar rating and the Beaufort 1806 canvas tests are unchanged. Their force adds to the stress
+  on their section. When a section carries away, its studding sails go with it. Booms carrying
+  away on their own are not modelled.
+- **`all sail` is a new plan:** all plain sail and every studding sail. No other plan sets
+  them, so the calibration, the trials' par times and every existing figure are unchanged. The
+  crew sets them last on each mast, about 2½ minutes a pair for an average crew, and takes
+  them in in 1½.
+- **Orders:** "make all sail", "set studding sails", "studding sails alow and aloft", and
+  "stuns'ls"/"stunsails"/"studdingsails" (the normaliser expands the contractions).
+- **The commands fixture's context is left as it was.** Every recorded Jev and Claude answer is
+  keyed by the exact question, and the question includes the list of plans. Adding a plan there,
+  or rewording "all plain sail" ("as much as she can carry", which now overlaps with `all sail`),
+  means a paid live re-record. `test/command/sail-plans.test.ts` tests the new phrases against
+  the real ship instead. In the game, Jev is offered the new plan with its description.
+- God view: each studding-sail pair is drawn beyond the yardarms of its plain sail.
+- REPL demo: `steer SW` (in the demo, wind NE), `make all sail`, `wait 15`. She runs at about
+  6.8 kn, against about 6.0 under all plain sail.
+
 ## 2026-12-03 ("next" only runs unasked when there is a definite end; GitHub issue 1)
 
 - **A bare `next` runs unasked only when an order in hand ends at a definite point** (the

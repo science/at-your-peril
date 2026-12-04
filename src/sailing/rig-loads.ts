@@ -15,6 +15,7 @@ export function sectionStrengths(cls: ShipClass): Record<string, number> {
   for (const sec of cls.sections) {
     const area = cls.sails
       .filter((s) => {
+        if (s.studding) return false; // studding sails add load, not strength
         const on = cls.sections.find((x) => x.id === s.section)!;
         return on.mast === sec.mast && on.level >= sec.level;
       })

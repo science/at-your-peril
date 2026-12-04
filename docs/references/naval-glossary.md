@@ -38,6 +38,20 @@ Working notes. **Figures are approximate and unverified**: check them against th
 | Broad reach / wind on the quarter | ~12 points (135°) | Often the fastest point for square-riggers |
 | Running / before the wind | 16 points (180°) | |
 
+## Sail plans
+
+- **Plain sail:** the ordinary working canvas: courses, topsails, topgallants, jibs, spanker.
+- **All plain sail:** every plain sail, royals and staysails included. It does not include
+  studding sails.
+- **Studding sails ("stuns'ls"):** extra square sails set on booms run out beyond the yardarms,
+  for a light or moderate wind abaft the beam. A frigate sets lower studding sails from the fore
+  yard and topmast and topgallant studding sails on the fore and main; none on the mizzen. With
+  the wind abeam or on the quarter only the weather ones draw; running, both sides.
+- **All sail ("make all sail"; "studding sails alow and aloft"):** all plain sail and the studding
+  sails besides. In the game, the `all sail` plan.
+- **"All the sail she can carry / bear":** an order left to the officer's judgment, the canvas
+  the wind and the point of sail allow. Not yet a game order (see the decision log, 2026-12-03).
+
 ## Manoeuvres
 
 - **Tacking (going about):** turning the bow through the wind. Faster, but can fail ("missing

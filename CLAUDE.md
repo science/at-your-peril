@@ -204,10 +204,10 @@ These project-specific rules apply on top of the cycle above:
 `./scripts/test.sh unit|typecheck|trials|viz`. For a single file, `npx vitest run <path>`. Do not
 run test runners by hand when the script covers them.
 
-**Test counts** (keep these current when adding tests): 1302 in 58 files, plus 9 browser tests
-skipped by default: architecture 4, cli 56, command 935, contact 6, core 51, crew 31, exercise 28,
-inspect 15, objects 3, orders 32, present 13, sailing 43, sea 3, ship 11, time 9, trials 12,
-viz 38, weather 12.
+**Test counts** (keep these current when adding tests): 1332 in 60 files, plus 9 browser tests
+skipped by default: architecture 4, cli 56, command 949, contact 6, core 51, crew 33, exercise 28,
+inspect 15, objects 3, orders 32, present 13, sailing 53, sea 3, ship 14, time 9, trials 12,
+viz 39, weather 12.
 
 Tests that are slow, costly or that call external services must be **skipped by default** and
 gated behind an environment variable.

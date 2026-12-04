@@ -128,8 +128,10 @@ export interface ShipFrame {
   apparent: { awa: number; aws: number; twa: number; tws: number };
   trim: Record<TrimGroupId, { brace: number; mode: TrimMode }>;
   sails: {
-    id: string; name: string; mast: MastId; kind: SailKind; trim: TrimGroupId;
+    id: string; name: string; mast: MastId; section: string; kind: SailKind; trim: TrimGroupId;
     area: number; ceX: number; ceZ: number;
+    /** A studding-sail pair, set beyond the yardarms of the plain sail on its section. */
+    studding: boolean;
     set: boolean; reef: number; lost: boolean;
     /** Force in body axes (N), or null when not drawing. */
     force: { x: number; y: number } | null;
@@ -223,7 +225,8 @@ function shipFrame(world: World): ShipFrame {
       const st = ship.sails[s.id]!;
       const f = tel?.sailForces[s.id];
       return {
-        id: s.id, name: s.name, mast: s.mast, kind: s.kind, trim: s.trim, area: s.area, ceX: s.ceX, ceZ: s.ceZ,
+        id: s.id, name: s.name, mast: s.mast, section: s.section, kind: s.kind, trim: s.trim, area: s.area, ceX: s.ceX, ceZ: s.ceZ,
+        studding: !!s.studding,
         set: st.set, reef: st.reef, lost: st.lost, force: f ? { x: f.x, y: f.y } : null,
       };
     }),

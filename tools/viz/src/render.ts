@@ -6,7 +6,7 @@ import { Container, Graphics, Text, type Application } from "pixi.js";
 import type { ExerciseFrame, Frame, ObjectFrame, ShipFrame } from "../../../src/inspect/frame.ts";
 import {
   chartGrid, compassToScreen, objectRadiusPx, roundingArc, deadAngle, forceLength, foreAftSail, hullOutline, hullHalf, laneEdges, layLines, leewayArc, rangeBearing, rudderBlade,
-  scaleBar, shipDrawScale, shipToScreen, windBarbs, worldToScreen, yardEnds, type Camera, type ForceScale, type Pt, type ScaleMode,
+  scaleBar, shipDrawScale, shipToScreen, windBarbs, worldToScreen, yardEnds, studdingSailEnds, type Camera, type ForceScale, type Pt, type ScaleMode,
 } from "./geometry.ts";
 import type { PlacedEvent, TrackPoint } from "./store.ts";
 import { bearingLabel, shipLabel, type BearingMarks } from "./bearings.ts";
@@ -410,13 +410,25 @@ function sailColor(ship: ShipFrame, sail: ShipFrame["sails"][number]): { color: 
 }
 
 function drawRig(g: Graphics, ship: ShipFrame, P: (bx: number, by: number) => Pt): void {
-  const square = ship.sails.filter((x) => x.kind === "square").sort((a, b) => b.area - a.area);
+  const yardLength = (area: number) => Math.sqrt(area) * 1.15;
+  const square = ship.sails.filter((x) => x.kind === "square" && !x.studding).sort((a, b) => b.area - a.area);
   for (const sail of square) {
     const mast = ship.masts.find((m) => m.id === sail.mast)!;
-    const [a, b] = yardEnds(mast.x, ship.trim[sail.trim].brace, Math.sqrt(sail.area) * 1.15);
+    const [a, b] = yardEnds(mast.x, ship.trim[sail.trim].brace, yardLength(sail.area));
     const st = sailColor(ship, sail);
     const pa = P(a[0], a[1]), pb = P(b[0], b[1]);
     g.moveTo(pa.x, pa.y).lineTo(pb.x, pb.y).stroke(st);
+  }
+  // Studding sails, beyond the yardarms of the largest plain sail on their section; furled ones are not drawn.
+  for (const sail of ship.sails.filter((x) => x.studding && (x.set || x.lost))) {
+    const yard = square.find((x) => x.section === sail.section);
+    if (!yard) continue;
+    const mast = ship.masts.find((m) => m.id === sail.mast)!;
+    const st = sailColor(ship, sail);
+    for (const [a, b] of studdingSailEnds(mast.x, ship.trim[sail.trim].brace, yardLength(yard.area), Math.sqrt(sail.area / 2) * 0.9)) {
+      const pa = P(a[0], a[1]), pb = P(b[0], b[1]);
+      g.moveTo(pa.x, pa.y).lineTo(pb.x, pb.y).stroke({ ...st, width: st.width - 1 });
+    }
   }
   for (const sail of ship.sails.filter((x) => x.kind === "fore-aft")) {
     const { luff, clew } = foreAftSail(sail.ceX, ship.trim[sail.trim].brace, Math.sqrt(sail.area) * 1.1);

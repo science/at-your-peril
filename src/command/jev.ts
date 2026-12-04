@@ -50,7 +50,9 @@ const PRESET_NOTES: Record<string, string> = {
   "reefed topsails and topgallants": "Single-reefed topsails with the topgallants set too.",
   topsails: "The topsails, jibs and spanker only.",
   "plain sail": "The ordinary working sail: courses, topsails, topgallants, jibs and spanker.",
+  // Its wording is part of every recorded Jev request: change it only with a live re-record.
   "all plain sail": "Every plain sail she has, royals and staysails included: as much as she can carry.",
+  "all sail": "All plain sail and the studding sails besides, alow and aloft: everything she has, for running or a chase.",
 };
 
 export interface ChoiceAnswer<L extends string = string> {

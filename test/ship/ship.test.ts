@@ -67,3 +67,26 @@ describe("carrying away", () => {
     expect(ship.sails["fore-topsail"]!.set).toBe(false);
   });
 });
+
+describe("studding sails", () => {
+  // Steel (1794) rigs every rate with studding sails: lower studding sails from the fore yard,
+  // topmast and topgallant studding sails on the fore and main. None on the mizzen.
+  const studding = APOLLO.sails.filter((s) => s.studding);
+  it("the Apollo class carries them on the fore and main, never the mizzen", () => {
+    expect(studding.map((s) => s.id).sort()).toEqual([
+      "fore-lower-studding", "fore-topgallant-studding", "fore-topmast-studding",
+      "main-topgallant-studding", "main-topmast-studding",
+    ]);
+    expect(studding.every((s) => s.kind === "square" && s.mast !== "mizzen")).toBe(true);
+  });
+  it("all sail is all plain sail with every studding sail besides", () => {
+    const all = resolvePreset(APOLLO, "all sail"), plain = resolvePreset(APOLLO, "all plain sail");
+    for (const s of APOLLO.sails) expect(all[s.id]!.set, s.id).toBe(s.studding ? true : plain[s.id]!.set);
+  });
+  it("no other sail plan sets them", () => {
+    for (const name of presetNames(APOLLO).filter((p) => p !== "all sail")) {
+      const plan = resolvePreset(APOLLO, name);
+      expect(studding.some((s) => plan[s.id]!.set), name).toBe(false);
+    }
+  });
+});

@@ -74,6 +74,13 @@ export function yardEnds(mastX: number, brace: number, length: number): [BodyPt,
   return [[mastX - dx, -dy], [mastX + dx, dy]];
 }
 
+/** A pair of studding sails: from each yardarm of a yard `yardLength` long, `out` further along it. */
+export function studdingSailEnds(mastX: number, brace: number, yardLength: number, out: number): [[BodyPt, BodyPt], [BodyPt, BodyPt]] {
+  const [a, b] = yardEnds(mastX, brace, yardLength);
+  const [c, d] = yardEnds(mastX, brace, yardLength + 2 * out);
+  return [[c, a], [b, d]];
+}
+
 /** A fore-and-aft sail's foot, luff forward, sheeted to larboard for + brace. */
 export function foreAftSail(ceX: number, brace: number, length: number): { luff: BodyPt; clew: BodyPt } {
   const dx = (length / 2) * Math.cos(brace * RAD), dy = (length / 2) * Math.sin(brace * RAD);

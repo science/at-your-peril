@@ -109,6 +109,25 @@ https://en.wikipedia.org/wiki/Beaufort_scale. *Use:* spar strengths are set so e
 canvas holds close-hauled at the top of that force and is overpressed at the top of the next
 (`test/sailing/rig.test.ts`).
 
+### Studding sails: Steel (1794)
+
+David Steel, *The Elements and Practice of Rigging and Seamanship* (1794), tables of the
+standing and running rigging by rate (columns 110–74, 64, 50–36, 32–28, 24, 22–20 and 18–14
+guns). A scan of the tables: https://sobco.com/ship_model/steel-tables-1794.pdf. Studding-sail
+halliards (inner and outer) appear among the running rigging, so every rate down to sloops,
+the 36-gun band included, was rigged for studding sails. The OCR of the scan is too garbled to
+read the sizes or the sail dimensions; the sail areas in `apollo.ts` are therefore estimates.
+Lower studding sails were set from the fore yard only. The main yard had none, because its
+boom would foul the boats stowed in the waist. *Use:* the Apollo class's five studding-sail
+pairs and the `all sail` plan. Still to read: Steel's sailmaking tables, for the real
+dimensions, and Lees, *The Masting and Rigging of English Ships of War 1625–1860*.
+
+Modelled behaviour (`src/sailing/step.ts`, `studdingDraw`): none forward of 75° apparent, the
+weather side alone from 95° to 125°, both sides from 155°. Running, the main's studding sails
+becalm the fore's in part; the plain sail does not. With the estimated areas the gain at 13 kn
+true is about 0.6 kn running (6.0 → 6.6), 0.4 kn on the quarter, and nothing forward of the
+beam. At 19 kn it is about 0.9 kn running.
+
 ### Leeway allowance by sail carried (secondhand)
 
 A traditional navigator's rule, reported secondhand from Kenealy, *Boat Sailing in Fair

@@ -86,15 +86,18 @@ export function stepShip(ship: ShipState, cls: ShipClass, env: Env, dt: number, 
   const sailForces: Record<string, { x: number; y: number }> = {};
   let X = 0, Y = 0, N = 0, heelMoment = 0;
   const cosHeel = Math.cos(toRad(ship.heel));
-  const masts = setAreaByMast(ship, cls);
+  const masts = setAreaByMast(ship, cls, false);
+  const studdingMasts = setAreaByMast(ship, cls, true);
   for (const spec of cls.sails) {
-    const area = effectiveSailArea(spec, ship.sails[spec.id]!);
+    let area = effectiveSailArea(spec, ship.sails[spec.id]!);
     if (area <= 0) continue;
     const aw = apparentWind(ship, env.wind, env.current, Math.pow(Math.max(spec.ceZ, 1) / 10, 1 / 7));
+    if (spec.studding) area *= studdingDraw(aw.awa);
+    if (area <= 0) continue;
     const q = 0.5 * RHO_AIR * aw.aws * aw.aws;
     const trim = ship.trim[spec.trim];
     const table = spec.kind === "square" ? rig.cnSquare : rig.cnForeAft;
-    const blanket = blanketFactor(spec.mast, aw.awa, masts);
+    const blanket = blanketFactor(spec.mast, aw.awa, spec.studding ? studdingMasts : masts);
     const flowX = aw.aws > 1e-9 ? aw.bodyX / aw.aws : 0;
     const flowY = aw.aws > 1e-9 ? aw.bodyY / aw.aws : 0;
     let fx: number, fy: number;
@@ -239,11 +242,27 @@ function hullLiftShape(beta: number): number {
   return Math.sign(beta) * f;
 }
 
+/**
+ * The fraction of a studding-sail pair that draws at an apparent wind angle (deg, either sign).
+ * Forward of the beam they cannot be carried; with the wind abeam or on the quarter only the
+ * weather side draws, the lee one being becalmed by the plain sail; running, both draw.
+ */
+export function studdingDraw(awa: number): number {
+  const a = Math.abs(awa);
+  const ramp = (lo: number, hi: number) => Math.max(0, Math.min(1, (a - lo) / (hi - lo)));
+  return 0.5 * ramp(75, 95) + 0.5 * ramp(125, 155);
+}
+
 const MAST_ORDER = ["bowsprit", "fore", "main", "mizzen"] as const;
 
-function setAreaByMast(ship: ShipState, cls: ShipClass): Record<string, number> {
+/**
+ * Set area per mast, for blanketing, in two layers. Studding sails stand outboard of the
+ * yardarms: the plain sail neither takes their wind nor has its own taken by them, but the
+ * main's studding sails, on longer yards, reach out behind the fore's and take theirs.
+ */
+function setAreaByMast(ship: ShipState, cls: ShipClass, studding: boolean): Record<string, number> {
   const out: Record<string, number> = { bowsprit: 0, fore: 0, main: 0, mizzen: 0 };
-  for (const spec of cls.sails) out[spec.mast]! += effectiveSailArea(spec, ship.sails[spec.id]!);
+  for (const spec of cls.sails) if (!!spec.studding === studding) out[spec.mast]! += effectiveSailArea(spec, ship.sails[spec.id]!);
   return out;
 }
 

@@ -43,6 +43,7 @@ export function normalise(line: string): Normalised {
     .replace(/(\d)\.(\d)/g, "$1<dot>$2")
     .replace(/-/g, " ")
     .replace(/\bnor'\s*/g, "north ").replace(/\bsou'\s*/g, "south ")
+    .replace(/\bstu'?n'?s'?(?:ai)?ls\b|\bstuddingsails\b/g, "studding sails")
     .replace(/[^a-z0-9'¼½¾<> ]+/g, " ")
     .replace(/<dot>/g, ".")
     .replace(/(^|\s)'+|'+(?=\s|$)/g, "$1")

@@ -30,6 +30,12 @@ export interface SailSpec {
   ceZ: number;
   /** Area multiplier by number of reefs taken in; index 0 = no reefs (1.0). */
   reefFactors: readonly number[];
+  /**
+   * A studding sail: one entry stands for the pair, set outboard of the yard on either side. It
+   * shares its mast's yards and trim, draws only with the wind abaft the beam, and adds load to
+   * its section without adding to the section's rated strength.
+   */
+  studding?: boolean;
 }
 
 export interface HullSpec {

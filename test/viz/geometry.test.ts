@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  bodyToWorld, worldToScreen, screenToWorld, shipToScreen, hullOutline, shipDrawScale, yardEnds, foreAftSail,
+  bodyToWorld, worldToScreen, screenToWorld, shipToScreen, hullOutline, shipDrawScale, yardEnds, studdingSailEnds, foreAftSail,
   rudderBlade, compassToScreen, windBarbs, leewayArc, forceLength, scaleBar, deadAngle, layLines, laneEdges, rangeBearing, chartGrid, type Camera,
 } from "../../tools/viz/src/geometry.ts";
 
@@ -73,6 +73,14 @@ describe("rig and rudder", () => {
     expect(b[1]).toBeCloseTo(10);
     const [c, d] = yardEnds(0, 30, 20); // braced sharp up
     expect(Math.abs(c[1] - d[1])).toBeCloseTo(10); // 20·sin 30
+  });
+
+  it("studding sails stand out beyond both yardarms, along the yard", () => {
+    const [[a0, a1], [b0, b1]] = studdingSailEnds(-1, 90, 20, 8); // square yard 20 long, 8 out each side
+    expect(a0).toEqual([expect.closeTo(-1), expect.closeTo(-18)]);
+    expect(a1).toEqual([expect.closeTo(-1), expect.closeTo(-10)]);
+    expect(b0).toEqual([expect.closeTo(-1), expect.closeTo(10)]);
+    expect(b1).toEqual([expect.closeTo(-1), expect.closeTo(18)]);
   });
 
   it("fore-and-aft sails run aft from the luff, sheeted to the side the brace names", () => {

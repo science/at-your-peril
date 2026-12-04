@@ -82,3 +82,24 @@ describe("sail handling", () => {
     expect(actions.some((a) => a.sail === "fore-topgallant")).toBe(false);
   });
 });
+
+describe("studding sails", () => {
+  it("are set after the plain sail on their mast, and none go on the mizzen", () => {
+    const ship = frigate("all plain sail");
+    const actions = planSailChange(ship, APOLLO, "all sail", 13);
+    expect(actions.filter((a) => a.lane === "fore").map((a) => a.sail)).toEqual([
+      "fore-lower-studding", "fore-topmast-studding", "fore-topgallant-studding",
+    ]);
+    expect(actions.filter((a) => a.lane === "main").map((a) => a.sail)).toEqual(["main-topmast-studding", "main-topgallant-studding"]);
+    expect(actions.some((a) => a.lane === "mizzen")).toBe(false);
+  });
+  it("take a few minutes for each, booms and all, and come in faster than they go up", () => {
+    const ship = frigate("all plain sail");
+    const set = planSailChange(ship, APOLLO, "all sail", 13).find((a) => a.sail === "fore-topmast-studding")!;
+    expect(set.duration).toBeGreaterThanOrEqual(90);
+    expect(set.duration).toBeLessThanOrEqual(240);
+    const full = frigate("all sail");
+    const furl = planSailChange(full, APOLLO, "all plain sail", 13).find((a) => a.sail === "fore-topmast-studding")!;
+    expect(furl.duration).toBeLessThan(set.duration);
+  });
+});

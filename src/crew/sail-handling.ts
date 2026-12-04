@@ -31,7 +31,7 @@ export interface SailHandling {
   lanes: Record<string, SailAction[]>;
 }
 
-type Category = "course" | "topsail" | "topgallant" | "staysail" | "spanker";
+type Category = "course" | "topsail" | "topgallant" | "staysail" | "spanker" | "studding";
 
 /** Seconds for an average crew in moderate weather. */
 const BASE: Record<Category, { set: number; furl: number; reefBand: number; shakeBand: number }> = {
@@ -40,11 +40,14 @@ const BASE: Record<Category, { set: number; furl: number; reefBand: number; shak
   topgallant: { set: 90, furl: 150, reefBand: 0, shakeBand: 0 },
   staysail: { set: 45, furl: 60, reefBand: 0, shakeBand: 0 },
   spanker: { set: 60, furl: 90, reefBand: 120, shakeBand: 60 },
+  // A pair: booms rigged out along the yard, the sails sent up and hauled out; in again faster.
+  studding: { set: 150, furl: 90, reefBand: 0, shakeBand: 0 },
 };
 /** A furled sail stops drawing once clewed up, this far into the job. */
 const CLEW_UP_FRACTION = 0.25;
 
 function category(spec: SailSpec, cls: ShipClass): Category {
+  if (spec.studding) return "studding";
   if (spec.kind === "fore-aft") return spec.trim === "spanker" ? "spanker" : "staysail";
   const level = cls.sections.find((s) => s.id === spec.section)?.level ?? 0;
   return level === 0 ? "course" : level === 1 ? "topsail" : "topgallant";

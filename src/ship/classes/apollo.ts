@@ -38,6 +38,17 @@ const sails: SailSpec[] = [
   { id: "main-staysail", name: "main staysail", mast: "main", section: "main-lower", kind: "fore-aft", trim: "stay", area: 85, ceX: 6, ceZ: 13, reefFactors: NO_REEFS },
   { id: "main-topmast-staysail", name: "main topmast staysail", mast: "main", section: "main-top", kind: "fore-aft", trim: "stay", area: 80, ceX: 5, ceZ: 22, reefFactors: NO_REEFS },
   { id: "mizzen-staysail", name: "mizzen staysail", mast: "mizzen", section: "mizzen-lower", kind: "fore-aft", trim: "stay", area: 55, ceX: -7, ceZ: 12, reefFactors: NO_REEFS },
+  // Studding sails, each entry the pair (larboard and starboard). Steel (1794) rigs every rate
+  // with them: lower studding sails from the fore yard only (the main yard's would foul the
+  // boats on the booms), topmast and topgallant studding sails on fore and main, none on the
+  // mizzen. Listed after the plain sail so that the crew sets them last on each mast.
+  // ESTIMATES: a topmast studding sail about 0.35 of its topsail, a lower one about 0.35 of the
+  // fore course, a topgallant one about 0.3 of its topgallant, each side.
+  { id: "fore-lower-studding", name: "fore lower studding sails", mast: "fore", section: "fore-lower", kind: "square", trim: "fore", area: 150, ceX: 13, ceZ: 10, reefFactors: NO_REEFS, studding: true },
+  { id: "fore-topmast-studding", name: "fore topmast studding sails", mast: "fore", section: "fore-top", kind: "square", trim: "fore", area: 160, ceX: 13, ceZ: 23, reefFactors: NO_REEFS, studding: true },
+  { id: "fore-topgallant-studding", name: "fore topgallant studding sails", mast: "fore", section: "fore-topgallant", kind: "square", trim: "fore", area: 50, ceX: 13, ceZ: 32, reefFactors: NO_REEFS, studding: true },
+  { id: "main-topmast-studding", name: "main topmast studding sails", mast: "main", section: "main-top", kind: "square", trim: "main", area: 190, ceX: -1, ceZ: 24, reefFactors: NO_REEFS, studding: true },
+  { id: "main-topgallant-studding", name: "main topgallant studding sails", mast: "main", section: "main-topgallant", kind: "square", trim: "main", area: 60, ceX: -1, ceZ: 34, reefFactors: NO_REEFS, studding: true },
 ];
 
 const topsails = (reef: number) => [
@@ -51,6 +62,12 @@ const courses = (reef = 0) => [
 ];
 const topgallants = [{ sail: "fore-topgallant" }, { sail: "main-topgallant" }, { sail: "mizzen-topgallant" }];
 const headsails = [{ sail: "jib" }, { sail: "fore-topmast-staysail" }];
+const allPlainSail = [
+  ...courses(), ...topsails(0), ...topgallants, { sail: "fore-royal" }, { sail: "main-royal" },
+  ...headsails, { sail: "spanker" }, { sail: "main-staysail" }, { sail: "main-topmast-staysail" },
+  { sail: "mizzen-staysail" },
+];
+const studdingSails = sails.filter((s) => s.studding).map((s) => ({ sail: s.id }));
 
 export const APOLLO: ShipClass = {
   id: "apollo",
@@ -134,10 +151,8 @@ export const APOLLO: ShipClass = {
     "reefed topsails and topgallants": [...courses(), ...topsails(1), ...topgallants, ...headsails, { sail: "spanker" }],
     topsails: [...topsails(0), ...headsails, { sail: "spanker" }],
     "plain sail": [...courses(), ...topsails(0), ...topgallants, ...headsails, { sail: "spanker" }],
-    "all plain sail": [
-      ...courses(), ...topsails(0), ...topgallants, { sail: "fore-royal" }, { sail: "main-royal" },
-      ...headsails, { sail: "spanker" }, { sail: "main-staysail" }, { sail: "main-topmast-staysail" },
-      { sail: "mizzen-staysail" },
-    ],
+    "all plain sail": allPlainSail,
+    // "Make all sail": plain sail and studding sails alow and aloft, for a run or a chase.
+    "all sail": [...allPlainSail, ...studdingSails],
   },
 };

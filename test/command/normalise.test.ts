@@ -51,6 +51,10 @@ describe("normalise", () => {
     ["what's our heading?", "what's our heading", undefined],
     ["double-reefed topsails and t'gallants", "double reefed topsails and t'gallants", undefined],
     ["10° to port", "10 degrees to port", undefined],
+    ["Set stuns'ls", "set studding sails", undefined],
+    ["stunsails alow and aloft", "studding sails alow and aloft", undefined],
+    ["set the studdingsails", "set the studding sails", undefined],
+    ["stu'n'sails", "studding sails", undefined],
   ])("%s", (line, text, to) => {
     expect(normalise(line)).toEqual({ text, to });
   });

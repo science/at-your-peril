@@ -125,6 +125,8 @@ const FRAMES: Frame[] = [
     "reefed topsails": ["reef topsails", "reef the topsails", "take a reef in the topsails"],
     "close-reefed topsails": ["close reef the topsails", "close reef topsails"],
     "bare poles": ["take in all sail", "hand all sail"],
+    "all sail": ["studding sails", "set studding sails", "set the studding sails", "make sail studding sails",
+      "studding sails alow and aloft", "set studding sails alow and aloft", "make all sail studding sails alow and aloft"],
   }),
   { verb: "make-sail", phrases: ["set more sail", "make more sail"], read: (rest) => (rest === "" ? { missing: "How much sail, sir?" } : null) },
   {
