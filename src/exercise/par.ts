@@ -14,6 +14,7 @@ export function computePar(world: World): { time: number | null; touches: number
   if (!ex0) return { time: null, touches: 0 };
   const w = cloneWorld(world);
   const ex = w.exercise!;
+  w.officers.enabled = false; // the master sails it alone: nobody to notice for
   issueOrder(w, { kind: "make-sail", preset: ex.parSail });
   if (ex.kind === "course") issueOrder(w, { kind: "sail-course" });
   else issueOrder(w, { kind: "bring-to", target: ex.station.object, name: ex.station.object });

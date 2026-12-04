@@ -11,7 +11,8 @@ import { belay, estimateWeatherliness, issueOrders, objectiveInHand } from "../o
 import { compileDirective } from "../orders/compile.ts";
 import type { GameEvent, World } from "../orders/world.ts";
 import type { OrderSpec } from "../orders/types.ts";
-import { describeEvent, duration, progressReport, shipsTime, statusLine } from "../present/text.ts";
+import { describeEvent, duration, inquiryQuestion, progressReport, shipsTime, statusLine } from "../present/text.ts";
+import { answerInquiry, closeInquiry } from "../orders/officers.ts";
 import { trialOrders } from "../exercise/orders.ts";
 import { describeOrder, perceive, type CaptainView } from "../present/view.ts";
 import { contextFor } from "../command/context.ts";
@@ -114,8 +115,24 @@ export function tick(s: Session, wallSeconds: number): string[] {
 }
 
 /** The call for orders; "next" is offered only when there is an order with a definite end to see through. */
-const interruptPrompt = (s: Session) =>
-  `⚑ Your orders, sir? (resume${objectiveInHand(s.clock.world) ? " or next" : ""} to stay the course; belay; or a new order)`;
+const interruptPrompt = (s: Session) => {
+  const q = s.clock.world.officers.inquiry;
+  if (q) return `⚑ ${inquiryQuestion(q, s.clock.world)} (yes; no; or a new order)`;
+  return `⚑ Your orders, sir? (resume${objectiveInHand(s.clock.world) ? " or next" : ""} to stay the course; belay; or a new order)`;
+};
+
+const YES_ANSWERS = ["yes", "y", "aye", "aye aye", "make it so", "very well", "very good", "do so", "do it", "carry on"];
+const NO_ANSWERS = ["no", "n", "leave them", "leave it", "leave her", "leave her be", "leave her as she is", "not now", "as you were", "resume"];
+
+/** An answer to an officer's question: "aye, sir", "no, leave them", "make it so". */
+function inquiryAnswer(text: string): "yes" | "no" | null {
+  const parts = text.toLowerCase().replace(/[.!,;]/g, ",").split(",").map((x) => x.trim().replace(/\s+(?:sir|mister \w+|mr \w+)$/, "").replace(/^(?:sir|mister \w+|mr \w+)$/, "")).filter(Boolean);
+  if (!parts.length) return null;
+  const kind = (p: string) => (YES_ANSWERS.includes(p) ? "yes" : NO_ANSWERS.includes(p) ? "no" : null);
+  const kinds = parts.map(kind);
+  // "No, leave them": every part an answer, all of the same kind.
+  return kinds.every((k) => k === kinds[0]) ? kinds[0]! : null;
+}
 
 const HELP = `Orders (in your own words too: "set a course ESE 9.3 cables", "wear, then steer south"):
   steer <course> [distance]    e.g. steer SW by W, steer 225, steer ESE 9.3 cables, steer 330 for 2 miles
@@ -194,6 +211,14 @@ function run(s: Session, line: string, given: Reply | undefined, escalate: boole
       if (s.record) record(s, null);
       return ["Very good, sir."];
     }
+    // An officer's question is answered before the line is read as an order.
+    const answer = world.officers.inquiry && !(asked && alone && YES_NO.includes(cmd)) ? inquiryAnswer(text) : null;
+    if (answer) {
+      const entry: CommandEntry = { t: world.t, line: text };
+      s.history.push(entry);
+      if (s.record) appendFileSync(s.record, JSON.stringify(entry) + "\n");
+      return answerOfficer(s, answer === "yes");
+    }
     // An order is understood before it is logged: one the paid tiers must read is logged with their reply.
     const command = given === undefined && isCommand(s, cmd, rest, arg, asked);
     const understood = command || given ? null : interpretOffline(text, contextFor(world));
@@ -208,8 +233,9 @@ function run(s: Session, line: string, given: Reply | undefined, escalate: boole
     if (reply.kind === "no-order") return [understood?.unresolved ? notUnderstood(s, text, understood.verbs) : reply.message];
     const compiled = compileDirective(world, reply.directive);
     if ("error" in compiled) return [compiled.error];
-    if ("belay" in compiled) { belay(world); resume(s.clock); return drain(s, ["Belay that. Steady as she goes."]); }
+    if ("belay" in compiled) { closeInquiry(world); belay(world); resume(s.clock); return drain(s, ["Belay that. Steady as she goes."]); }
     const specs = compiled.specs;
+    closeInquiry(world); // an order of his own answers any question put to him
     if (specs.some((x) => ["beat-to", "full-and-by", "tack", "sail-course", "round", "make-for", "bring-to"].includes(x.kind))) refreshWeatherliness(world);
     issueOrders(world, specs);
     resume(s.clock); // an order answers the call for orders
@@ -218,6 +244,17 @@ function run(s: Session, line: string, given: Reply | undefined, escalate: boole
   } catch (err) {
     return [`I don't understand, sir: ${(err as Error).message}`];
   }
+}
+
+/** The captain answers an officer's question: yes issues the officer's proposal as the captain's order. */
+function answerOfficer(s: Session, yes: boolean): string[] {
+  const world = s.clock.world;
+  const spec = answerInquiry(world, yes);
+  resume(s.clock);
+  if (!spec) return drain(s, ["Aye aye, sir."]);
+  if (spec.kind === "full-and-by") refreshWeatherliness(world);
+  issueOrders(world, [spec]);
+  return drain(s, [acknowledge(spec)]);
 }
 
 /** What the officer says to a line he could not place, naming the order he did recognise. */
@@ -268,7 +305,7 @@ function sessionCommand(s: Session, cmd: string, rest: string[], arg: string, as
     return [nextQuestion(world)];
   }
   if (cmd === "wait") return compress(s, Number(rest[0] ?? 10) * 60, false);
-  if (cmd === "belay") { belay(world); resume(s.clock); return drain(s, ["Belay that. Steady as she goes."]); }
+  if (cmd === "belay") { closeInquiry(world); belay(world); resume(s.clock); return drain(s, ["Belay that. Steady as she goes."]); }
   if (cmd === "dev") { s.dev = rest[0] !== "off"; return [`Dev mode ${s.dev ? "on" : "off"}.`]; }
   return s.dev ? devCommand(s, cmd, rest, arg) : null;
 }

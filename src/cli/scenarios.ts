@@ -2,6 +2,7 @@
 import { APOLLO } from "../ship/classes/apollo.ts";
 import { createWorld, stepWorld, type World } from "../orders/world.ts";
 import { estimateWeatherliness, issueOrder } from "../orders/orders.ts";
+import { createOfficers } from "../orders/officers.ts";
 import { createTrial, TRIALS } from "../exercise/trials.ts";
 
 /**
@@ -18,6 +19,7 @@ export function demo(seed = 1): World {
   issueOrder(world, { kind: "heave-to" });
   for (let i = 0; i < 1200 && world.order; i++) stepWorld(world);
   world.t = 0;
+  world.officers = createOfficers(world); // their clocks start with the game
   return world;
 }
 

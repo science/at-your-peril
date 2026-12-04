@@ -24,6 +24,7 @@ export function issueOrder(world: World, spec: OrderSpec): Order {
   if (spec.kind === "make-sail") {
     if (world.sailOrder) world.sailOrder.status = "belayed";
     world.sailOrder = order;
+    world.officers.captainSailAt = world.t;
     makeSail(crew, ship, world.cls, spec.preset, toKnots(env.wind.speed));
     return order;
   }

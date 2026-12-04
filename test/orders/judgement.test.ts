@@ -71,9 +71,9 @@ describe("the master's judgement of sail", () => {
   });
 
   it("remembers each answer: the same wind band and point of sail is not measured again", () => {
-    const a = judgeSail(APOLLO, { windKn: 12, twa: 175 });
+    const a = judgeSail(APOLLO, { windKn: 12, twa: 180 });
     const t0 = performance.now();
-    const b = judgeSail(APOLLO, { windKn: 14, twa: 178 });
+    const b = judgeSail(APOLLO, { windKn: 14, twa: 178 }); // the same force, the same half point
     expect(performance.now() - t0).toBeLessThan(20);
     expect(b).toBe(a);
   });

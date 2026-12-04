@@ -27,6 +27,7 @@ import { createCrew, stepCrew, type CrewState, type Weatherliness } from "../cre
 import type { GameEvent, Order, OrderSpec } from "./types.ts";
 // orders.ts imports this module too; each uses the other only inside functions, so the cycle is safe.
 import { issueOrder } from "./orders.ts";
+import { createOfficers, stepOfficers, type Officers } from "./officers.ts";
 
 export type { GameEvent, Order } from "./types.ts";
 
@@ -64,6 +65,8 @@ export interface World {
   /** Last telemetry, for presentation. */
   tel: Telemetry | null;
   watch: Watch;
+  /** The officers who notice how she is sailing, and speak up (officers.ts). */
+  officers: Officers;
 }
 
 /** What the officer of the watch last reported, so changes can be noticed. */
@@ -110,7 +113,7 @@ export function createWorld(setup: WorldSetup): World {
   const ship = createShip(setup.cls, { name: setup.name, preset: setup.preset, heading: setup.heading, speed: knots(setup.speedKn) });
   const wind = createWind({ dirFrom: setup.wind.from, speed: knots(setup.wind.kn) });
   trimToWind(ship, setup.cls, apparentWind(ship, currentWind(wind), NO_CURRENT).awa);
-  return {
+  const world: World = {
     t: 0,
     origin: { ...(setup.origin ?? DEFAULT_ORIGIN) },
     objects: structuredClone(setup.objects ?? []),
@@ -132,7 +135,10 @@ export function createWorld(setup: WorldSetup): World {
       windDir: setup.wind.from, windForce: beaufortForce(setup.wind.kn),
       overpressed: {}, easedFor: {}, abackFor: 0, steadyFor: 0, run: 0,
     },
+    officers: null as unknown as Officers,
   };
+  world.officers = createOfficers(world);
+  return world;
 }
 
 export function envOf(world: World): Env {
@@ -162,6 +168,7 @@ export function stepWorld(world: World): GameEvent[] {
   }
   events.push(...watchFor(world, tel));
   events.push(...updateOrders(world, crewEvents, tel));
+  events.push(...stepOfficers(world, events, tel, DT));
   return events;
 }
 

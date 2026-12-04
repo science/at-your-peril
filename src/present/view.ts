@@ -6,7 +6,7 @@
 import { distanceWords } from "../core/distance.ts";
 import { compassName, describeRelative, norm180 } from "../core/angles.ts";
 import { toKnots, NAUTICAL_MILE } from "../core/units.ts";
-import { resolvePreset } from "../ship/ship.ts";
+import { presetSet } from "../ship/ship.ts";
 import { beaufortForce, beaufortName } from "../weather/beaufort.ts";
 import { seaDescription } from "../weather/sea-state.ts";
 import { envOf, type World } from "../orders/world.ts";
@@ -147,15 +147,8 @@ export function pointOfSail(twa: number, closeHauled: number): string {
 
 function sailsSet(world: World): string {
   const { ship, cls } = world;
-  for (const name of Object.keys(cls.presets)) {
-    const plan = resolvePreset(cls, name);
-    const match = cls.sails.every((s) => {
-      const now = ship.sails[s.id]!, want = plan[s.id]!;
-      const set = now.set && !now.lost;
-      return set === (want.set && !now.lost) && (!set || now.reef === want.reef);
-    });
-    if (match) return name;
-  }
+  const name = presetSet(ship, cls);
+  if (name) return name;
   const n = cls.sails.filter((s) => ship.sails[s.id]!.set && !ship.sails[s.id]!.lost).length;
   return `${n} sails set`;
 }

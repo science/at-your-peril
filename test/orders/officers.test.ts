@@ -1,0 +1,188 @@
+import { describe, expect, it } from "vitest";
+import { issueOrder } from "../../src/orders/orders.ts";
+import { answerInquiry, GRACE, type Finding, type FindingKind } from "../../src/orders/officers.ts";
+import { DT, type World } from "../../src/orders/world.ts";
+import { frigateAtSea, sail } from "./support.ts";
+
+const finding = (w: World, kind: FindingKind): Finding | undefined => w.officers.findings.find((f) => f.kind === kind);
+
+/** Running before a moderate breeze (force 4, from the north) under all sail, studding sails out. */
+const running = (preset = "all sail") => frigateAtSea({ preset, heading: 180, windKn: 13, speedKn: 7 });
+
+describe("officers who notice: findings and their clocks", () => {
+  it("notices nothing while the sail suits: running under all sail in a moderate breeze", () => {
+    const w = running();
+    sail(w, 120);
+    expect(w.officers.findings).toEqual([]);
+  });
+
+  it("the master notices studding sails left set with the wind brought on the beam, and waits two minutes from the course change", () => {
+    const w = running();
+    sail(w, 60);
+    issueOrder(w, { kind: "steer", heading: 90 });
+    const changed = w.t;
+    sail(w, 90);
+    const f = finding(w, "studding-forward-of-beam");
+    expect(f).toMatchObject({ role: "master", nature: "harm", proposal: { kind: "make-sail", preset: "all plain sail" } });
+    expect(GRACE.harm).toBe(120);
+    // Seen once she is round and the apparent wind has drawn forward (the gusts smoothed out).
+    expect(f!.since).toBeGreaterThan(changed);
+    expect(f!.dueAt).toBe(f!.since + GRACE.harm);
+  });
+
+  it("the clock restarts on a course change of two points, not on one", () => {
+    const w = running();
+    sail(w, 60);
+    issueOrder(w, { kind: "steer", heading: 90 });
+    sail(w, 90);
+    const due = finding(w, "studding-forward-of-beam")!.dueAt;
+    issueOrder(w, { kind: "steer", heading: 101.25 }); // a point: the same situation
+    sail(w, 5);
+    expect(finding(w, "studding-forward-of-beam")!.dueAt).toBe(due);
+    issueOrder(w, { kind: "steer", heading: 112.5 }); // two points from the course he last saw her on
+    const changed = w.t;
+    sail(w, 5);
+    expect(finding(w, "studding-forward-of-beam")!.dueAt).toBe(changed + DT + GRACE.harm); // seen at the next step
+  });
+
+  it("the clock holds through the gusts", () => {
+    const w = running();
+    sail(w, 60);
+    issueOrder(w, { kind: "steer", heading: 90 });
+    sail(w, 90);
+    const due = finding(w, "studding-forward-of-beam")!.dueAt;
+    let lo = Infinity, hi = -Infinity;
+    for (let i = 0; i < 240; i++) {
+      sail(w, 0.5);
+      lo = Math.min(lo, w.tel!.tws);
+      hi = Math.max(hi, w.tel!.tws);
+      expect(finding(w, "studding-forward-of-beam")?.dueAt).toBe(due);
+    }
+    expect(hi - lo).toBeGreaterThan(0.5); // m/s: the wind did gust
+  });
+
+  it("the master notices she is headed: a course inside the closest she will lie", () => {
+    const w = frigateAtSea({ heading: 90, windKn: 13 });
+    sail(w, 30);
+    issueOrder(w, { kind: "steer", heading: 30 }); // wind from the north: 30° off it, wind on the larboard bow
+    const changed = w.t;
+    sail(w, 30);
+    const f = finding(w, "headed");
+    expect(f).toMatchObject({ role: "master", nature: "harm", proposal: { kind: "full-and-by", tack: "larboard" } });
+    expect(f!.dueAt).toBe(changed + DT + GRACE.harm); // he sees the new order at the next step
+  });
+
+  it("no clock runs while a sail order is in hand; it starts when the sail is set", () => {
+    const w = frigateAtSea({ heading: 90, windKn: 13 });
+    sail(w, 30);
+    issueOrder(w, { kind: "steer", heading: 30 });
+    sail(w, 30);
+    issueOrder(w, { kind: "make-sail", preset: "topsails" });
+    let set: number | null = null;
+    for (let i = 0; i < 2400 && set === null; i++) {
+      const events = sail(w, 0.5);
+      if (events.some((e) => e.type === "SailPlanSet")) set = w.t;
+      else expect(finding(w, "headed")!.dueAt).toBeGreaterThanOrEqual(w.t + GRACE.harm);
+    }
+    expect(set).not.toBeNull();
+    sail(w, 1);
+    expect(finding(w, "headed")!.dueAt).toBeCloseTo(set! + GRACE.harm, 5);
+  });
+
+  it("the master notices she could carry more: bearing away onto a run under plain sail", () => {
+    const w = running("plain sail");
+    sail(w, 30);
+    const f = finding(w, "could-carry-more");
+    expect(f).toMatchObject({ role: "master", nature: "opportunity", proposal: { kind: "make-sail", preset: "all sail" } });
+    expect(GRACE.opportunity).toBe(300);
+  });
+
+  it("a sail plan the captain ordered under the same conditions is his choice, until the course or wind changes", () => {
+    const w = running("plain sail");
+    sail(w, 30);
+    issueOrder(w, { kind: "make-sail", preset: "all plain sail" });
+    sail(w, 600, (types) => types.includes("SailPlanSet"));
+    sail(w, 30);
+    expect(finding(w, "could-carry-more")).toBeUndefined();
+    issueOrder(w, { kind: "steer", heading: 202.5 }); // two points: a new situation
+    sail(w, 30);
+    expect(finding(w, "could-carry-more")).toBeDefined();
+  });
+
+  it("the master notices she is pressed hard: studding sails out on a broad reach in a strong breeze, more than she will bear at the top of it", () => {
+    const w = frigateAtSea({ preset: "all sail", heading: 135, windFrom: 0, windKn: 24, speedKn: 11 });
+    sail(w, 120);
+    const f = finding(w, "pressed-hard");
+    expect(f).toMatchObject({ role: "master", nature: "strain" });
+    expect(f!.proposal).toMatchObject({ kind: "make-sail" });
+    expect(f!.proposal).not.toMatchObject({ preset: "all sail" });
+    expect(GRACE.strain).toBe(60);
+  });
+
+  it("does nothing in a copy of the world sailed for par", () => {
+    const w = running();
+    w.officers.enabled = false;
+    issueOrder(w, { kind: "steer", heading: 90 });
+    sail(w, 120);
+    expect(w.officers.findings).toEqual([]);
+  });
+});
+
+const inquiries = (events: { type: string; data?: Record<string, unknown> }[]) => events.filter((e) => e.type === "Inquiry");
+
+/** Running under all sail, then brought to a beam reach: the master will ask about the studding sails. */
+function studdingOnTheBeam() {
+  const w = running();
+  sail(w, 60);
+  issueOrder(w, { kind: "steer", heading: 90 });
+  return w;
+}
+
+describe("officers who notice: the inquiry", () => {
+  it("the master asks once the grace period has run, and the clock stops for the captain", () => {
+    const w = studdingOnTheBeam();
+    sail(w, 90);
+    const due = finding(w, "studding-forward-of-beam")!.dueAt;
+    const events = sail(w, 300, (types) => types.includes("Inquiry"));
+    const [e] = inquiries(events);
+    expect(e).toMatchObject({ t: due, significance: 2, data: { kind: "studding-forward-of-beam", role: "master", proposal: { kind: "make-sail", preset: "all plain sail" } } });
+    expect(w.officers.inquiry).toMatchObject({ kind: "studding-forward-of-beam" });
+  });
+
+  it("yes: he is given his proposal to carry out, and the question is closed", () => {
+    const w = studdingOnTheBeam();
+    sail(w, 400, (types) => types.includes("Inquiry"));
+    expect(answerInquiry(w, true)).toEqual({ kind: "make-sail", preset: "all plain sail" });
+    expect(w.officers.inquiry).toBeNull();
+  });
+
+  it("no: he does not ask again until something material changes, then asks afresh", () => {
+    const w = studdingOnTheBeam();
+    sail(w, 400, (types) => types.includes("Inquiry"));
+    expect(answerInquiry(w, false)).toBeNull();
+    expect(w.officers.inquiry).toBeNull();
+    expect(inquiries(sail(w, 900))).toEqual([]);
+    expect(finding(w, "studding-forward-of-beam")).toBeDefined(); // still true, and still noticed
+    issueOrder(w, { kind: "steer", heading: 67.5 }); // two points closer to the wind
+    const asked = inquiries(sail(w, 400, (types) => types.includes("Inquiry")));
+    expect(asked).toHaveLength(1);
+    expect(asked[0]!.data!.kind).toBe("studding-forward-of-beam");
+  });
+
+  it("withdraws the question when what prompted it is no longer so", () => {
+    const w = studdingOnTheBeam();
+    sail(w, 400, (types) => types.includes("Inquiry"));
+    issueOrder(w, { kind: "steer", heading: 180 }); // back before the wind: the studding sails draw again
+    sail(w, 5);
+    expect(w.officers.inquiry).toBeNull();
+  });
+
+  it("asks one thing at a time", () => {
+    const w = frigateAtSea({ preset: "all sail", heading: 90, windKn: 13 });
+    issueOrder(w, { kind: "steer", heading: 30 }); // headed, and studding sails forward of the beam
+    const events = sail(w, 400, (types) => types.includes("Inquiry"));
+    expect(inquiries(events)).toHaveLength(1);
+    const more = inquiries(sail(w, 300));
+    expect(more).toEqual([]); // the second waits until the first is answered
+  });
+});

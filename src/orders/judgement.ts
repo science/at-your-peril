@@ -12,8 +12,9 @@
  * 3. Keep within a sea trial's sail terms ("you are to sail it under topsails").
  *
  * He knows his ship from her trials: speeds and strains come from steady runs (`measureSteady`)
- * with their own fixed seed, never the world's dice. Each answer is remembered by class, force,
- * point of sail and the plans allowed, because one judgement costs most of a second.
+ * with their own fixed seed, never the world's dice, worked out ahead of time for each force and
+ * point of sail (trials/sail-table.ts). Anything not in the table is measured live, which costs
+ * most of a second, and remembered by class, force, point of sail and the plans allowed.
  *
  * Not yet: a rig with spars carried away is judged as if whole; whole presets only, no single
  * sails.
@@ -22,14 +23,12 @@ import { norm180, POINT } from "../core/angles.ts";
 import { toKnots } from "../core/units.ts";
 import { createShip, presetNames, resolvePreset, setSailArea } from "../ship/ship.ts";
 import type { ShipClass } from "../ship/types.ts";
-import { measureSteady } from "../trials/sea-trials.ts";
+import { measurePlan, tabledPlan } from "../trials/sail-table.ts";
 import { BEAUFORT, beaufortForce } from "../weather/beaufort.ts";
 import type { World } from "./world.ts";
 
 /** A larger plan must gain more than this to be worth its strain and its handling. */
 export const SAME_SPEED_KN = 0.1;
-/** Seconds of steady sailing per plan measured: enough for her speed to settle. */
-const TRIAL_SECONDS = 300;
 
 export interface PlanResult {
   preset: string;
@@ -49,7 +48,7 @@ export interface SailJudgement {
   force: number;
   /** The wind he designs for: the top of the force (kn). */
   designKn: number;
-  /** The true wind angle judged (deg, unsigned): the point of sail, to the nearest point. */
+  /** The true wind angle judged (deg, unsigned): the point of sail, to the nearest half point. */
   twa: number;
   /** Every plan considered, smallest first. */
   plans: PlanResult[];
@@ -69,11 +68,14 @@ export function presetWithin(cls: ShipClass, preset: string, terms: string): boo
   return cls.sails.every((s) => !p[s.id]!.set || (t[s.id]!.set && p[s.id]!.reef >= t[s.id]!.reef));
 }
 
-/** The point of sail judged: the nearest point, or close-hauled for any course inside half a point of it. */
+const HALF_POINT = POINT / 2;
+const toHalfPoint = (deg: number) => Math.min(180, Math.round(deg / HALF_POINT) * HALF_POINT);
+
+/** The point of sail judged: the nearest half point, or close-hauled for any course inside half a point of it. */
 function pointOfSail(twa: number, closeHauledTwa: number | undefined): number {
   const a = Math.abs(norm180(twa));
-  if (closeHauledTwa !== undefined && a < closeHauledTwa + POINT / 2) return closeHauledTwa;
-  return Math.min(180, Math.round(a / POINT) * POINT);
+  if (closeHauledTwa !== undefined && a < closeHauledTwa + HALF_POINT) return toHalfPoint(closeHauledTwa);
+  return toHalfPoint(a);
 }
 
 const memo = new Map<string, SailJudgement>();
@@ -103,8 +105,8 @@ export function judgeSail(
 
   const plans = allowed
     .map((preset): PlanResult => {
-      const r = measureSteady(cls, { preset, twa, windKn: designKn, seconds: TRIAL_SECONDS });
-      return { preset, speedKn: r.speedKn, maxStress: r.maxStress, area: nominalArea(cls, preset) };
+      const [speedKn, maxStress] = tabledPlan(cls, preset, force, twa) ?? measurePlan(cls, preset, twa, designKn);
+      return { preset, speedKn, maxStress, area: nominalArea(cls, preset) };
     })
     .sort((a, b) => a.area - b.area);
   const rated = plans.filter((p) => p.maxStress <= 1);

@@ -11,6 +11,8 @@ import { beaufortName } from "../weather/beaufort.ts";
 import type { GameEvent, World } from "../orders/world.ts";
 import { describeOrder, sectionName, type CaptainView } from "./view.ts";
 import type { OrderSpec } from "../orders/types.ts";
+import type { Inquiry, OfficerRole, PointOfSail } from "../orders/officers.ts";
+import { resolvePreset } from "../ship/ship.ts";
 
 const START_HOUR = 8; // the game opens at eight bells in the morning watch
 const WATCHES: [number, number, string][] = [
@@ -110,6 +112,7 @@ export function describeEvent(e: GameEvent, world: World): string | null {
     }
     case "SparCarriedAway": return `The ${sectionName(String(d.section))} has carried away, sir!`;
     case "TakenAback": return "She's taken aback, sir!";
+    case "Inquiry": return `${ROLE_NAMES[d.role as OfficerRole]}: ${inquiryWords(d as unknown as Inquiry, world)}`;
     case "MarkReached": return null; // reported through the order
     case "ContactStarted": {
       const name = world.objects.find((o) => o.id === d.object)?.name ?? "something";
@@ -190,4 +193,62 @@ export function progressReport(v: CaptainView, prev: CaptainView | null): string
   if (v.mark) s += ` The mark bears ${v.mark.bearingName}, ${v.mark.distanceNm} miles.`;
   if (v.activity) s += ` (${v.activity})`;
   return s;
+}
+
+const ROLE_NAMES: Record<OfficerRole, string> = { master: "Master", "officer-of-the-watch": "Officer of the watch" };
+
+/** "The wind's on the beam now, sir." */
+const WIND_NOW: Record<PointOfSail, string> = {
+  "close-hauled": "She's close-hauled now, sir.",
+  reaching: "The wind's on the beam now, sir.",
+  large: "The wind's on the quarter now, sir.",
+  running: "The wind's right aft, sir.",
+};
+const WIND_WITH: Record<PointOfSail, string> = {
+  "close-hauled": "close-hauled as she is",
+  reaching: "with the wind on the beam",
+  large: "with the wind on the quarter",
+  running: "with the wind aft",
+};
+
+/** "half a knot", "a knot", "better than a knot". */
+function gainWords(kn: number): string {
+  return kn < 0.75 ? "half a knot" : kn < 1.25 ? "a knot" : "better than a knot";
+}
+
+const studdingIn = (world: World, preset: string): boolean => {
+  const plan = resolvePreset(world.cls, preset);
+  return world.cls.sails.some((x) => x.studding && plan[x.id]!.set);
+};
+const studdingSetNow = (world: World): boolean =>
+  world.cls.sails.some((x) => x.studding && world.ship.sails[x.id]!.set && !world.ship.sails[x.id]!.lost);
+
+/** What the officer says when he asks. */
+export function inquiryWords(q: Pick<Inquiry, "kind" | "facts">, world: World): string {
+  const f = q.facts, pos = f.pointOfSail as PointOfSail, proposed = f.proposed ?? "";
+  switch (q.kind) {
+    case "studding-forward-of-beam":
+      return `${WIND_NOW[pos]} The studding sails are doing no good, and the booms won't stand it long. Shall I take them in and leave her under ${proposed}?`;
+    case "headed":
+      return `She's headed, sir: the wind has come ahead of our course and the sails are lifting. Shall I keep her full and by on the ${f.tack} tack?`;
+    case "could-carry-more":
+      return studdingIn(world, proposed) && !studdingSetNow(world)
+        ? `She'd carry her studding sails, sir, ${WIND_WITH[pos]}: ${gainWords(Number(f.gainKn))} more, I make it. Shall I set them?`
+        : `She'll bear more sail than this, sir, ${WIND_WITH[pos]}: ${gainWords(Number(f.gainKn))} more under ${proposed}, I make it. Shall I make sail?`;
+    case "pressed-hard":
+      return `${f.why === "straining" ? "She's pressed hard, sir, and the spars are complaining." : "She's carrying more sail than she'll bear if it freshens, sir."} Shall I shorten sail to ${proposed}?`;
+  }
+}
+
+/** The question alone, for the call for orders: "Shall I take in the studding sails?" */
+export function inquiryQuestion(q: Pick<Inquiry, "kind" | "facts">, world: World): string {
+  const proposed = q.facts.proposed ?? "";
+  switch (q.kind) {
+    case "studding-forward-of-beam": return "Shall I take in the studding sails?";
+    case "headed": return "Shall I keep her full and by?";
+    case "could-carry-more":
+      return studdingIn(world, proposed) && !studdingSetNow(world) ? "Shall I set the studding sails?" : `Shall I make sail: ${proposed}?`;
+    case "pressed-hard":
+      return studdingSetNow(world) && !studdingIn(world, proposed) ? "Shall I take in the studding sails?" : `Shall I shorten sail to ${proposed}?`;
+  }
 }

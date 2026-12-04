@@ -44,6 +44,20 @@ export function resolvePreset(cls: ShipClass, preset: string): Record<string, { 
   return plan;
 }
 
+/** The sail plan she has set now, if it is one of the class's presets (lost sails aside); else null. */
+export function presetSet(ship: ShipState, cls: ShipClass): string | null {
+  for (const name of presetNames(cls)) {
+    const plan = resolvePreset(cls, name);
+    const match = cls.sails.every((s) => {
+      const now = ship.sails[s.id]!, want = plan[s.id]!;
+      const set = now.set && !now.lost;
+      return set === (want.set && !now.lost) && (!set || now.reef === want.reef);
+    });
+    if (match) return name;
+  }
+  return null;
+}
+
 /** Set a preset instantly (scenario setup; in play the crew does this over time). Lost sails stay lost. */
 export function applyPreset(ship: ShipState, cls: ShipClass, preset: string): void {
   const plan = resolvePreset(cls, preset);

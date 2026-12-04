@@ -344,7 +344,7 @@ describe("'next' only runs unasked when there is a definite end to wait for", ()
   });
 
   it("'next <minutes>' and 'wait' are bounded by the captain, so they never ask", () => {
-    const s = session();
+    const s = session({ autoPause: false }); // in the wind's eye, the master would speak up and stop the clock
     execute(s, "steer 351");
     execute(s, "next 3");
     expect(s.clock.world.t).toBeGreaterThan(0);
