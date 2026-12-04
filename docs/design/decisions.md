@@ -3,6 +3,46 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-04 (the estimate of the finish; the captain's reply; the parse journal)
+
+- **The estimate of the finish no longer jumps** (`bestMadeGoodKn` in `src/orders/objectives.ts`).
+  It had jumped by thousands of seconds while she was hove to, from two causes. First, the
+  tacking loss was tied to whichever row of the polar won, so a tiny change of wind could switch
+  rows and change the speed made good from 1.8 to 2.9 knots. Second, a mark just inside the lay
+  line was costed as one board, and one just outside as a beat. Now the estimate inside the
+  windward cone is two boards at the best angle, with the tacking loss fading in over 22.5° inside
+  the lay line, and the same two-board geometry downwind. Why it matters: later planners and
+  predictors (the master's reckoning, the enemy's intercept) will lean on the same figure.
+- **The captain's reply is read, not only yes or no** (`ReplyKind` in `src/orders/officers.ts`).
+  The user wanted noisy officers to be silenced. Five kinds:
+  - yes: the officer's proposal is issued as the captain's order;
+  - no: the re-raise rule as before;
+  - noted ("I know it, I mean to pass close"): the wait is four times as long, and only a
+    worsening of two levels lets him speak sooner;
+  - silence ("say no more of it"): never again about this matter while it lasts;
+  - silence of the kind ("don't trouble me with such things"): nothing of that kind about anything,
+    until the captain says "speak freely". `status` and the god view show what is silenced.
+- **None of them silences the officer of the watch's cry.** A collision about to happen is
+  called whatever the captain said. Silence is discipline, not blindness.
+- **Exact phrases offline, the captain's own words to Jev** (`src/command/replies.ts`). Jev is
+  given the officer's question and the captain's words, and chooses between the five kinds, "an
+  order of his own" and "unclear". Its top answer is taken at 0.6 or more, never sampled, as in
+  the order parser. An order goes on to the order parser; unclear falls through to it too. Jev's
+  reading is kept in the command log (version 3), so a replay needs no Jev.
+- **Safety rule for the reply:** a reply that is not a yes must never be read as a yes, because a
+  yes gives an order. The fixture (`test/command/fixtures/replies.json`, 23 free-worded replies)
+  checks that first. Live: 22 of 23 read right; the miss ("Let him have her, then") was read
+  unclear, not wrong.
+- **The parse journal is built** (`src/cli/journal.ts`, command-system.md step C6, first part).
+  `npm start` writes every line the captain types to `journal/<time>-<scenario>.jsonl`, which is
+  gitignored, with what it was taken for, the tier that read it, the question open, Jev's answers
+  and what was said back. `--no-journal` turns it off. It is on by default because the user wants
+  to see how UAT goes in the interpreter. The report lists what was not understood with what was
+  typed next, the questions asked back, the answers to officers, orders belayed within 30 s, and
+  lines Jev or the model read that the lexicon could learn. Promotion stays a person's decision.
+- **The corpus was regenerated** after the estimate fix: 78 situations; rules and Jev agree on
+  all 78. The review file lists 18 close calls.
+
 ## 2026-12-04 (raising a matter again; the master's voice; the period's words)
 
 - **Whether an officer speaks again after a no is a coded rule, not a Jev judgement.** The user

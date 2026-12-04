@@ -70,10 +70,18 @@ Record new decisions in `docs/design/decisions.md` as they are made.
   changes); the master speaks of dangers on the course; the officers' lines in the period's words
   the user chose (`docs/review/wording-and-roles.txt`, applied); the corpus regenerated (73
   situations, rules and Jev agree on all) and Jev re-asked.
-- **Waiting on the user:** `docs/review/lieutenant-labels.txt`, now only the 16 close calls,
+- **Done 2026-12-04 (third session):** the estimate of the finish made smooth (no more jumps
+  while hove to); the captain's reply read beyond yes and no (noted, silence about a matter,
+  silence about a kind until "speak freely"), exact phrases offline and Jev for his own words
+  (`src/command/replies.ts`, fixture `test/command/fixtures/replies.json`, in the live run); the
+  parse journal (`src/cli/journal.ts`): `npm start` writes every typed line to `journal/`, and
+  `npx tsx src/cli/journal.ts` reports what was not understood, questions asked back, answers to
+  officers, quick belays and candidates for the lexicon. Corpus regenerated: 78 situations, rules
+  and Jev agree on all.
+- **Waiting on the user:** `docs/review/lieutenant-labels.txt`, now only the 18 close calls,
   nearly all the first lieutenant's "we gain nothing on the mark". `npx tsx
-  src/cli/lieutenant-corpus.ts import` reads the labels back. Known weakness: the estimate of the
-  finish jumps by thousands of seconds while she is hove to (decisions.md).
+  src/cli/lieutenant-corpus.ts import` reads the labels back. Their UAT journals under
+  `journal/`: read them with the report after a session of play.
 - **Next:** sea trials Parts B, C and D, approved by the user: derelicts with mass and drift;
   a target ship under sail on a scripted route (`world.others`); then gunnery in full (firing,
   reload, trajectory, dismounting, the damage model) at a target raft and the target ship.
@@ -111,13 +119,16 @@ are fair game.
 
 ## Commands
 
-- `npm start [scenario] [--seed N] [--autopause normal|aggressive|off] [--no-autopause] [--dev] [--viz [port]] [--replay file] [--offline]`:
+- `npm start [scenario] [--seed N] [--autopause normal|aggressive|off] [--no-autopause] [--dev] [--viz [port]] [--replay file] [--offline] [--no-journal]`:
   the text prototype (default scenario `demo`). Normal auto-pause (the default) lets routine
   reports run on (sail set, a tack done); aggressive stops for everything. Type `help` in the REPL for the orders; they
   may be given in plain speech ("set a course ESE 9.3 cables", "wear, then steer south"). With
   keys present, lines the lexicon cannot place go to Jev and Claude; `--offline` stops that. The
   sea trials are scenarios too: `out-and-back`, `out-and-back-tide`, `windward-leeward`,
   `triangle`, `narrows`, `bring-to`.
+- `npx tsx src/cli/journal.ts [files...]`: the UAT report on the parse journals that `npm start`
+  writes to `journal/` (gitignored): lines not understood and what came next, questions asked
+  back, answers to the officers, orders belayed within 30 s, and lines the lexicon could learn.
 - `npm run viz:build`, then `npm start -- --viz`: watch the game in the god view at
   `http://localhost:5174`. `record <file>` in the REPL writes a command log that `--replay`
   re-runs exactly.
@@ -238,9 +249,9 @@ These project-specific rules apply on top of the cycle above:
 `./scripts/test.sh unit|typecheck|trials|viz`. For a single file, `npx vitest run <path>`. Do not
 run test runners by hand when the script covers them.
 
-**Test counts** (keep these current when adding tests): 1506 in 73 files, plus 11 browser tests
-and 1 live Jev test skipped by default: architecture 4, cli 83, command 989, contact 6, core 51,
-crew 33, exercise 28, inspect 18, objects 3, orders 120, present 18, sailing 53, sea 3, ship 14,
+**Test counts** (keep these current when adding tests): 1559 in 75 files, plus 11 browser tests
+and 1 live Jev test skipped by default: architecture 4, cli 95, command 1023, contact 6, core 51,
+crew 33, exercise 28, inspect 18, objects 3, orders 127, present 18, sailing 53, sea 3, ship 14,
 time 14, trials 18, viz 39, weather 12.
 
 Tests that are slow, costly or that call external services must be **skipped by default** and

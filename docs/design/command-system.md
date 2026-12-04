@@ -627,8 +627,12 @@ replay applies the reply without calling the service. Version 1 logs replay unch
   sets the sail first and steers after. A sail order could run alongside the helm order.
 - Answers to the officer's questions ("bear away, or wear?" → "wear") are parsed as fresh
   orders, which works for the questions asked so far; the design's "try the line as an answer
-  first" is still to build.
-- C6: the parse journal.
+  first" is still to build. Answers to the officers' inquiries are built: exact phrases offline,
+  Jev for the captain's own words (`src/command/replies.ts`, decisions.md 2026-12-04).
+- C6: the parse journal is built (`src/cli/journal.ts`): every typed line, its kind, tier, Jev's
+  answers and the reply, under `journal/`, and a report (`npx tsx src/cli/journal.ts`). Still to
+  build: labelling a parse by the captain's next action beyond "belayed within 30 s", and the
+  promotion script that writes candidate lexicon entries for review.
 
 ## Work breakdown (test-first, in order)
 

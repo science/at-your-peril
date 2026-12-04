@@ -8,6 +8,15 @@ recommendations below. What changed in the building is under "As built". Builds 
 prediction ghost in `src/inspect/predict.ts`, and on `command-system.md` Part 3 and step C9
 (the master's reckoning).
 
+## The captain's reply (2026-12-04)
+
+The captain may answer more than yes or no, in his usual words or his own (Jev reads those,
+given the officer's question): "I know it" (noted: the officer waits four times as long, and
+only a worsening of two levels lets him speak sooner), "say no more of it" (never again about
+this matter while it lasts), and "don't trouble me with such things" (nothing of that kind until
+"speak freely"). The officer of the watch's cry is never silenced. Details in decisions.md and
+`src/command/replies.ts`.
+
 ## After review (2026-12-04, the user's answers in `docs/review/wording-and-roles.txt`)
 
 - **The master speaks of dangers on the course.** The 1808 Regulations (Master, art. XXVI) make it

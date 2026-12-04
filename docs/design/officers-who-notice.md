@@ -304,6 +304,13 @@ Each step lands green with its god-view layer, and with a REPL demo script.
   not chop and change with the wind's wandering (tested over an hour). His report:
   "Master: Taking in the studding sails, sir, now we've the wind on the beam."
 
+## The captain's reply (added 2026-12-04)
+
+Besides yes and no, the captain can say he knows of it ("I know it"), tell the officer to say no
+more of this matter, or tell him not to report that kind of thing at all until "speak freely".
+`answerInquiry` takes a `ReplyKind`; the reading of his words is in `src/command/replies.ts`;
+`first-lieutenant.md` and decisions.md have the rules.
+
 ## Hooks for the crew RPG (roadmap, milestone 3 onward)
 
 Nothing below is built now; the design leaves a place for each.

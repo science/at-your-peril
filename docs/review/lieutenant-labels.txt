@@ -16,7 +16,7 @@ In every run the captain answers no to every question, so the run keeps to its s
 an officer speaks again of a matter already put to the captain is decided by a coded rule
 (cooldowns by kind of threat), not here.
 
-57 situations where the rules and Jev agree with confidence are left out; `review --all` lists every one.
+60 situations where the rules and Jev agree with confidence are left out; `review --all` lists every one.
 
 === 1. wl-master@2400.5 ===
 Run: wl-master (the master sailing the course), at 40 min 1 s
@@ -48,8 +48,8 @@ What he knows:
 LABEL (raise, leave or skip):
 NOTE:
 
-=== 3. wl-finish-early@516.5 ===
-Run: wl-finish-early (turning back across the finish line with the gate still to pass), at 8 min 37 s
+=== 3. wl-finish-early@515.5 ===
+Run: wl-finish-early (turning back across the finish line with the gate still to pass), at 8 min 36 s
 Finding: not-making-ground
 The game's first lieutenant: has it in mind, and WILL ASK when his grace runs out
 Jev: raise (care 0.52, urgent 0.39)
@@ -63,8 +63,8 @@ What he knows:
 LABEL (raise, leave or skip):
 NOTE:
 
-=== 4. wl-overstand@599 ===
-Run: wl-overstand (standing on the starboard tack past the lay line for the gate), at 9 min 59 s
+=== 4. wl-overstand@602.5 ===
+Run: wl-overstand (standing on the starboard tack past the lay line for the gate), at 10 min 3 s
 Finding: not-making-ground
 The game's first lieutenant: has it in mind, and WILL ASK when his grace runs out
 Jev: raise (care 0.54, urgent 0.38)
@@ -78,23 +78,8 @@ What he knows:
 LABEL (raise, leave or skip):
 NOTE:
 
-=== 5. wl-heave-to@599 ===
-Run: wl-heave-to (hove to with the clock running), at 9 min 59 s
-Finding: not-making-ground
-The game's first lieutenant: has it in mind, and WILL ASK when his grace runs out
-Jev: raise (care 0.54, urgent 0.38)
-Why it is here: Jev is unsure (care 0.54).
-What he knows:
-  Situation: A sea trial, windward and leeward; the clock started a few minutes ago; next: the gate. Well inside the time allowed so far.
-  Orders: The captain ordered full and by, starboard tack about ten minutes ago; it is carried out.
-  Ship: Close-hauled on the starboard tack, making about five knots, under all plain sail.
-  Noticed: We gain little on the gate, sir; she makes but little way toward it.
-  Captain: The captain has not had to answer any advice lately.
-LABEL (raise, leave or skip):
-NOTE:
-
-=== 6. out-wrong-side@679 ===
-Run: out-wrong-side (leaving No. 1 on the wrong hand in the out-and-back), at 11 min 19 s
+=== 5. out-wrong-side@683 ===
+Run: out-wrong-side (leaving No. 1 on the wrong hand in the out-and-back), at 11 min 23 s
 Finding: not-making-ground
 The game's first lieutenant: has it in mind, and WILL ASK when his grace runs out
 Jev: raise (care 0.55, urgent 0.43)
@@ -108,22 +93,22 @@ What he knows:
 LABEL (raise, leave or skip):
 NOTE:
 
-=== 7. wl-finish-early@780.5 ===
-Run: wl-finish-early (turning back across the finish line with the gate still to pass), at 13 min 1 s
+=== 6. wl-finish-early@910.5 ===
+Run: wl-finish-early (turning back across the finish line with the gate still to pass), at 15 min 11 s
 Finding: not-making-ground
-The game's first lieutenant: ASKS the captain now
+The game's first lieutenant: has it in mind, and WILL ASK when his grace runs out
 Jev: raise (care 0.55, urgent 0.48)
 Why it is here: Jev is unsure (care 0.55).
 What he knows:
-  Situation: A sea trial, windward and leeward; the clock started about five minutes ago; next: the gate. Well inside the time allowed so far.
-  Orders: The captain ordered steer SSE a few minutes ago.
-  Ship: Sailing large, larboard tack, making about three knots, under all plain sail.
+  Situation: A sea trial, windward and leeward; the clock started about ten minutes ago; next: the gate. Well inside the time allowed so far.
+  Orders: The captain ordered steer SSE about five minutes ago; it is carried out.
+  Ship: Sailing large, larboard tack, making about eight knots, under all plain sail.
   Noticed: We gain little on the gate, sir; she makes but little way toward it.
-  Captain: The captain has declined his officers' advice once lately.
+  Captain: The captain has declined his officers' advice twice lately.
 LABEL (raise, leave or skip):
 NOTE:
 
-=== 8. narrows-wrong-no2@575 ===
+=== 7. narrows-wrong-no2@574.5 ===
 Run: narrows-wrong-no2 (clear of No. 1 on its proper side, but leaving No. 2 on the wrong hand), at 9 min 35 s
 Finding: not-making-ground
 The game's first lieutenant: has it in mind, and WILL ASK when his grace runs out
@@ -138,8 +123,8 @@ What he knows:
 LABEL (raise, leave or skip):
 NOTE:
 
-=== 9. out-wrong-side@859 ===
-Run: out-wrong-side (leaving No. 1 on the wrong hand in the out-and-back), at 14 min 19 s
+=== 8. out-wrong-side@863 ===
+Run: out-wrong-side (leaving No. 1 on the wrong hand in the out-and-back), at 14 min 23 s
 Finding: not-making-ground
 The game's first lieutenant: ASKS the captain now
 Jev: raise (care 0.56, urgent 0.48)
@@ -153,7 +138,7 @@ What he knows:
 LABEL (raise, leave or skip):
 NOTE:
 
-=== 10. out-good-pass@915 ===
+=== 9. out-good-pass@915 ===
 Run: out-good-pass (passing No. 1 on its proper side and sailing on past it), at 15 min 15 s
 Finding: not-making-ground
 The game's first lieutenant: ASKS the captain now
@@ -168,7 +153,7 @@ What he knows:
 LABEL (raise, leave or skip):
 NOTE:
 
-=== 11. narrows-at-no1@571 ===
+=== 10. narrows-at-no1@571 ===
 Run: narrows-at-no1 (steering straight down the narrows at No. 1), at 9 min 31 s
 Finding: not-making-ground
 The game's first lieutenant: ASKS the captain now
@@ -183,7 +168,7 @@ What he knows:
 LABEL (raise, leave or skip):
 NOTE:
 
-=== 12. narrows-at-no1@391 ===
+=== 11. narrows-at-no1@391 ===
 Run: narrows-at-no1 (steering straight down the narrows at No. 1), at 6 min 31 s
 Finding: not-making-ground
 The game's first lieutenant: has it in mind, and WILL ASK when his grace runs out
@@ -194,6 +179,21 @@ What he knows:
   Orders: The captain ordered steer SE about five minutes ago; it is carried out.
   Ship: With the wind abeam, larboard tack, making about six knots, under topsails.
   Noticed: We gain little on No. one, sir; she makes but little way toward it.
+  Captain: The captain has declined his officers' advice twice lately.
+LABEL (raise, leave or skip):
+NOTE:
+
+=== 12. wl-finish-early@1090.5 ===
+Run: wl-finish-early (turning back across the finish line with the gate still to pass), at 18 min 11 s
+Finding: not-making-ground
+The game's first lieutenant: ASKS the captain now
+Jev: raise (care 0.64, urgent 0.61)
+Why it is here: Jev is unsure (care 0.64).
+What he knows:
+  Situation: A sea trial, windward and leeward; the clock started about ten minutes ago; next: the gate. Well inside the time allowed so far.
+  Orders: The captain ordered steer SSE about ten minutes ago; it is carried out.
+  Ship: Sailing large, larboard tack, making about nine knots, under all plain sail.
+  Noticed: We lose ground on the gate, sir; she opens the distance.
   Captain: The captain has declined his officers' advice twice lately.
 LABEL (raise, leave or skip):
 NOTE:
@@ -228,22 +228,7 @@ What he knows:
 LABEL (raise, leave or skip):
 NOTE:
 
-=== 15. wl-heave-to@4597 ===
-Run: wl-heave-to (hove to with the clock running), at 76 min 37 s
-Finding: time-at-risk
-The game's first lieutenant: ASKS the captain now
-Jev: raise (care 0.67, urgent 0.67)
-Why it is here: Jev is unsure (care 0.67).
-What he knows:
-  Situation: A sea trial, windward and leeward; the clock started about an hour ago; next: the gate. At this rate she will be outside the time allowed.
-  Orders: The captain ordered heave to about an hour ago; it is carried out.
-  Ship: Hove to, making about two knots.
-  Noticed: Time is against us, sir. At this rate I fear we shall be outside the time allowed by twenty minutes.
-  Captain: The captain has declined his officers' advice once lately.
-LABEL (raise, leave or skip):
-NOTE:
-
-=== 16. narrows-at-no1@376.5 ===
+=== 15. narrows-at-no1@376.5 ===
 Run: narrows-at-no1 (steering straight down the narrows at No. 1), at 6 min 17 s
 Finding: time-at-risk
 The game's first lieutenant: has it in mind, and WILL ASK when his grace runs out
@@ -255,5 +240,50 @@ What he knows:
   Ship: With the wind abeam, larboard tack, making about six knots, under topsails.
   Noticed: Time is against us, sir. At this rate I fear we shall be outside the time allowed by three minutes.
   Captain: The captain has declined his officers' advice twice lately.
+LABEL (raise, leave or skip):
+NOTE:
+
+=== 16. wl-heave-to@3658.5 ===
+Run: wl-heave-to (hove to with the clock running), at 60 min 59 s
+Finding: time-at-risk
+The game's first lieutenant: ASKS the captain now
+Jev: raise (care 0.68, urgent 0.70)
+Why it is here: Jev is unsure (care 0.68).
+What he knows:
+  Situation: A sea trial, windward and leeward; the clock started about an hour ago; next: the gate. At this rate she will be outside the time allowed.
+  Orders: The captain ordered heave to about three quarters of an hour ago; it is carried out.
+  Ship: Hove to, making about two knots.
+  Noticed: Time is against us, sir. At this rate I fear we shall be outside the time allowed by ten minutes.
+  Captain: The captain has declined his officers' advice once lately.
+LABEL (raise, leave or skip):
+NOTE:
+
+=== 17. wl-heave-to@3905.5 ===
+Run: wl-heave-to (hove to with the clock running), at 65 min 6 s
+Finding: time-at-risk
+The game's first lieutenant: ASKS the captain now
+Jev: raise (care 0.68, urgent 0.71)
+Why it is here: Jev is unsure (care 0.68).
+What he knows:
+  Situation: A sea trial, windward and leeward; the clock started about an hour ago; next: the gate. At this rate she will be outside the time allowed.
+  Orders: The captain ordered heave to about an hour ago; it is carried out.
+  Ship: Hove to, making about two knots.
+  Noticed: Time is against us, sir. At this rate I fear we shall be outside the time allowed by twenty minutes.
+  Captain: The captain has declined his officers' advice twice lately.
+LABEL (raise, leave or skip):
+NOTE:
+
+=== 18. wl-heave-to@4377 ===
+Run: wl-heave-to (hove to with the clock running), at 72 min 57 s
+Finding: time-at-risk
+The game's first lieutenant: ASKS the captain now
+Jev: raise (care 0.68, urgent 0.72)
+Why it is here: Jev is unsure (care 0.68).
+What he knows:
+  Situation: A sea trial, windward and leeward; the clock started about an hour ago; next: the gate. At this rate she will be outside the time allowed.
+  Orders: The captain ordered heave to about an hour ago; it is carried out.
+  Ship: Hove to, making about one knot.
+  Noticed: Time is against us, sir. At this rate I fear we shall be outside the time allowed by many minutes.
+  Captain: The captain has declined his officers' advice several times lately.
 LABEL (raise, leave or skip):
 NOTE:
