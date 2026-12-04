@@ -1,0 +1,58 @@
+[Player guide](README.md) › Reading the status line
+
+# Reading the status line
+
+In the game: `help status`.
+
+`status` (or `s`) gives her state in one line, then her orders, then the clock. For example:
+
+    08:00 | NNW (343°) | 4.0 kn | leeway 0° | wind NE force 4, two points before the starboard beam | close-hauled on the starboard tack | topsails | heel 0° | sea slight | next: the start line, NNW 7 cables
+    Orders: none
+    Paused, auto-pause normal.
+
+## The parts, in order
+
+- **08:00**: ship's time.
+- **NNW (343°)**: her heading by the compass, as a compass point and in degrees from north.
+- **4.0 kn**: her speed through the water, in knots. A knot is one nautical mile an hour; a
+  nautical mile is about 2,000 yards. In a fresh breeze (force 5) under plain sail, Apollo
+  makes about 7 knots close-hauled, 9½ with the wind abeam, and 11 on a broad reach under all
+  plain sail. These are the period's figures the model is calibrated to (`npm run trials`).
+- **leeway 0°**: how far she slides sideways off her heading, pushed by the wind. Close-hauled
+  it can be several degrees, more when she is slow. Her track over the water is her heading
+  plus the leeway.
+- **wind NE force 4, two points before the starboard beam**: the direction the wind blows
+  from; its strength on the Beaufort scale (force 4 is a moderate breeze, force 6 a strong
+  breeze, force 8 a gale); and where it comes from relative to her ("before the beam" means
+  ahead of square-on to her side).
+- **close-hauled on the starboard tack**: her point of sail (how the wind meets her: close-
+  hauled, with the wind abeam, broad reach, running before the wind) and her tack (the side
+  the wind comes over). See [Sea terms](glossary.md).
+- **topsails**: the sail plan set. Between plans, while the crew are making or taking in sail,
+  it counts the sails set instead ("14 sails set").
+- **heel 0°**: how far she leans over with the wind. About 11° is normal close-hauled under
+  plain sail in a fresh breeze.
+- **sea slight**: the state of the sea.
+- **next: the start line, NNW 7 cables**: in a sea trial, the next mark or line, its bearing
+  and range.
+
+The second line gives the orders in force, what the crew are doing (a tack or wear and its
+stage, or "setting the fore topgallant"), and the mark she is making for. The third gives the clock: paused, or the rate (x5), and the
+auto-pause setting. If you have silenced any kinds of report, a fourth line lists them (see
+[Officers and their questions](officers.md)).
+
+## Reports
+
+Reports appear as things happen, stamped with ship's time:
+
+    [08:04] She's under plain sail, sir.
+    [08:12] The wind's hauling forward, sir: NE by E now.
+
+An officer's report starts with his office: `Master: ...`. While time is jumping ahead with
+`next` or `wait`, a progress report comes every 15 game minutes, saying how far she has gone and
+what has changed.
+
+A line starting with ⚑ is a call for orders: the clock has stopped and waits for you (see
+[Time and pausing](time.md)).
+
+Next: [How your orders are understood](understanding.md).

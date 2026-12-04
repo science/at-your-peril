@@ -1,0 +1,69 @@
+[Player guide](README.md) › Time and pausing
+
+# Time and pausing
+
+In the game: `help time`.
+
+Sailing is slow. A beat to a mark a mile and a half upwind can take most of an hour. The game
+lets you move through that time quickly, and stops when something needs you.
+
+## The clock
+
+- `pause` stops the clock. `resume` (or `go`) restarts it. Any order also restarts it.
+- `x1`, `x5`, `x20`, `x100` set the rate: how many game seconds pass per real second. The
+  game starts paused, at x1.
+
+## Jumping ahead
+
+- `next` runs time on as fast as the computer allows until the order in hand is done: a course
+  of set length run, a tack or wear finished, a mark rounded, a trial's objective met. It also
+  stops for anything that needs you.
+  - If the order in hand has no definite end (a course with no distance, `full and by`, no
+    orders at all), `next` asks first, because she could run on for hours. Answer `yes` to run
+    on (four hours at most), or anything else to drop it.
+- `next 30` runs on for 30 game minutes at most, stopping early in the same way.
+- `wait 10` runs on 10 game minutes (10 if no number is given). It does not stop when the order
+  is done, so it is the way to watch her hold a course. Anything that needs you still stops it.
+
+While time is jumping, the officers give a short progress report every 15 game minutes.
+
+## Auto-pause: what stops the clock
+
+`autopause` with one of three settings:
+
+- `autopause normal` (the default): the clock stops for trouble, an officer's question, and an
+  objective met or at risk. Routine reports, such as a sail plan set or a tack done, are
+  printed and the clock runs on.
+- `autopause aggressive`: it also stops after every routine report: sail set, a tack done, a
+  mark rounded.
+- `autopause off`: nothing stops the clock but you. Officers' questions are still printed, and
+  you can answer them while she sails on.
+- `autopause` alone says which is set.
+
+The faster the clock, the more a report must matter to stop it: at x20 and above, and during
+`next` and `wait`, the least of them are printed and the clock runs on. Dangers always stop it
+(unless auto-pause is off).
+
+Start the game with a setting: `npm start -- --autopause aggressive`, or `--no-autopause`.
+
+## The call for orders
+
+When the clock stops for you, the game asks for orders, marked with a flag:
+
+    ⚑ Your orders, sir? (resume or next to stay the course; belay; or a new order)
+
+- `resume` carries on at the rate set; `next` jumps ahead. ("next" is offered only when the
+  order in hand has a definite end.)
+- `belay` cancels the order in hand.
+- Any new order replaces it.
+
+If an officer has asked a question, the flag shows his question instead. See
+[Officers and their questions](officers.md).
+
+## While an order is being read
+
+If an order goes to Jev or Claude to be understood (see
+[How your orders are understood](understanding.md)), game time stands still until it is read,
+usually a second or two. Lines typed meanwhile are taken in the order typed.
+
+Next: [Officers and their questions](officers.md).

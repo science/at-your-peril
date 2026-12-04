@@ -1,0 +1,127 @@
+/**
+ * The help system (src/cli/help.ts): in the game, `help` gives a quick reference and the topics,
+ * and `help <topic>` one topic; in the repo, the player guide (docs/player/). These tests keep
+ * the two honest: every example the help gives must work, every session command must be in it,
+ * every topic names a guide page that exists, every link in the guide resolves, and the guide's
+ * command reference is the in-game help itself, regenerated (`npx tsx src/cli/help.ts --write`).
+ */
+import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { dirname, join, resolve } from "node:path";
+import { describe, expect, it } from "vitest";
+import { commandReference, findTopic, HELP_TOPICS, helpIndex, REFERENCE_FILE } from "../../src/cli/help.ts";
+import { SCENARIOS } from "../../src/cli/scenarios.ts";
+import { createSession, execute, SESSION_COMMANDS } from "../../src/cli/session.ts";
+import { interpretOffline } from "../../src/command/interpret.ts";
+import { contextFor } from "../../src/command/context.ts";
+import { replyOffline } from "../../src/command/replies.ts";
+
+const ROOT = join(import.meta.dirname, "..", "..");
+const PLAYER = join(ROOT, "docs", "player");
+const trial = () => createSession(SCENARIOS["triangle"]!.create(1), { scenario: "triangle", seed: 1 });
+
+describe("help in the game", () => {
+  it("help gives a quick reference and lists every topic with how to ask for it", () => {
+    const out = execute(trial(), "help").join("\n");
+    expect(out).toBe(helpIndex());
+    expect(out).toMatch(/help <topic>/);
+    for (const t of HELP_TOPICS) expect(out).toContain(t.id);
+    expect(out).toMatch(/docs\/player\/README\.md/);
+  });
+
+  it("help <topic> gives the topic, found by its name, another name, or the start of one", () => {
+    const s = trial();
+    expect(execute(s, "help sails").join("\n")).toBe(findTopic("sails")!.body);
+    expect(findTopic("officers")).toBe(findTopic("answer"));
+    expect(findTopic("trials")).toBe(findTopic("buoys"));
+    expect(findTopic("tim")?.id).toBe("time");
+    expect(execute(s, "? orders").join("\n")).toBe(findTopic("orders")!.body);
+  });
+
+  it("help on something it does not know says so and lists the topics", () => {
+    const out = execute(trial(), "help kraken").join("\n");
+    expect(out).toMatch(/No help on "kraken"/);
+    for (const t of HELP_TOPICS) expect(out).toContain(t.id);
+  });
+
+  it("each topic fits a terminal: at most 45 lines of at most 100 characters, and names its guide page", () => {
+    for (const t of HELP_TOPICS) {
+      const lines = t.body.split("\n");
+      expect(lines.length, t.id).toBeLessThanOrEqual(45);
+      for (const l of lines) expect(l.length, `${t.id}: ${l}`).toBeLessThanOrEqual(100);
+      expect(t.body, t.id).toContain(`docs/player/${t.guide}`);
+    }
+    for (const l of helpIndex().split("\n")) expect(l.length, l).toBeLessThanOrEqual(100);
+  });
+});
+
+describe("the help's examples work", () => {
+  it("every example order is understood offline, in a sea trial with its marks", () => {
+    const world = trial().clock.world;
+    for (const t of HELP_TOPICS) for (const e of t.examples.orders ?? []) {
+      const it = interpretOffline(e, contextFor(world));
+      expect(it.unresolved, `${t.id}: "${e}"`).toBe(false);
+      expect(it.reply.kind, `${t.id}: "${e}"`).toBe("directive");
+    }
+  });
+
+  it("every example reply to an officer is read as the kind the help says", () => {
+    for (const t of HELP_TOPICS) for (const [said, kind] of t.examples.replies ?? []) expect(replyOffline(said), said).toBe(kind);
+  });
+
+  it("every example session command runs without 'I don't understand'", () => {
+    for (const t of HELP_TOPICS) for (const c of t.examples.commands ?? []) {
+      const s = trial();
+      if (t.id === "dev") execute(s, "dev on");
+      const out = execute(s, c).join("\n");
+      expect(out, `${t.id}: "${c}"`).not.toMatch(/I don't understand|No help on/);
+    }
+  });
+
+  it("every session command is documented in some topic", () => {
+    const all = HELP_TOPICS.map((t) => t.body).join("\n");
+    for (const c of SESSION_COMMANDS) expect(all, c).toMatch(new RegExp(`(^|[\\s|(])${c.replace(/[?]/g, "\\?")}($|[\\s|,)<\\[])`, "m"));
+  });
+});
+
+describe("the player guide", () => {
+  const pages = readdirSync(PLAYER).filter((f) => f.endsWith(".md"));
+
+  it("the main README links to the guide, and the guide's contents link every page", () => {
+    expect(readFileSync(join(ROOT, "README.md"), "utf8")).toContain("docs/player/README.md");
+    const contents = readFileSync(join(PLAYER, "README.md"), "utf8");
+    for (const p of pages.filter((p) => p !== "README.md")) expect(contents, p).toContain(`(${p})`);
+  });
+
+  it("every topic's guide page exists", () => {
+    for (const t of HELP_TOPICS) expect(existsSync(join(PLAYER, t.guide)), t.guide).toBe(true);
+  });
+
+  it("every relative link in the guide and the README resolves", () => {
+    const files = [join(ROOT, "README.md"), ...pages.map((p) => join(PLAYER, p))];
+    for (const f of files) {
+      for (const m of readFileSync(f, "utf8").matchAll(/\]\(([^)#\s]+)(#[^)]*)?\)/g)) {
+        const target = m[1]!;
+        if (/^[a-z]+:/.test(target)) continue; // http: and the like
+        expect(existsSync(resolve(dirname(f), target)), `${f}: ${target}`).toBe(true);
+      }
+    }
+  });
+
+  it("every page starts with a way back to the contents", () => {
+    for (const p of pages.filter((p) => p !== "README.md")) expect(readFileSync(join(PLAYER, p), "utf8").split("\n").slice(0, 4).join("\n"), p).toContain("(README.md)");
+  });
+
+  it("the sails page names every sail plan the ship has", () => {
+    const text = readFileSync(join(PLAYER, "sails.md"), "utf8");
+    for (const plan of Object.keys(trial().clock.world.cls.presets)) expect(text, plan).toContain(plan);
+  });
+
+  it("the trials page names every sea trial scenario", () => {
+    const text = readFileSync(join(PLAYER, "sea-trials.md"), "utf8");
+    for (const name of Object.keys(SCENARIOS).filter((n) => n !== "demo")) expect(text, name).toContain(`npm start ${name}`);
+  });
+
+  it("the command reference is the in-game help, regenerated", () => {
+    expect(readFileSync(join(ROOT, REFERENCE_FILE), "utf8")).toBe(commandReference());
+  });
+});

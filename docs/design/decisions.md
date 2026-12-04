@@ -3,6 +3,28 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-04 (the help system and the player guide)
+
+- **The user asked for a comprehensive, navigable help system, in the game and in the repo.**
+- **In the game, help is by topic** (`src/cli/help.ts`). `help` gives a short quick reference
+  and the list of twelve topics; `help <topic>` gives one, found by its name, another name
+  ("help answer" finds the officers) or the start of one. Each topic fits a terminal screen and
+  names its page in the guide. Why topics rather than one long page: the old single page had
+  grown past a screen, and the officers' answers and the trial rules need room to explain.
+- **In the repo, the player guide** (`docs/player/`): one page per topic, plus a glossary and the
+  command reference, linked from the main README. It is written for a player, not a developer:
+  what each order does and why, the rules as the player meets them, sea terms explained.
+- **One source, checked by tests.** The command reference page is generated from the in-game
+  help, so the two cannot drift. `test/cli/help.test.ts` runs every example in the help (orders
+  through the offline parser, replies through the reply reader, commands through the session),
+  checks that every session command is documented (`SESSION_COMMANDS`), that every guide link
+  resolves, and that the sails and trials pages name every plan and scenario.
+- **Checking each claim against the game settled three that are easy to get wrong** (all three
+  were wrong in the first draft), now stated as they are:
+  a course inside the wind is steered, not refused (she loses way; appraisal is step C4, still to
+  build); `wait` does stop for auto-pause, only not for the order completing; offline, negatives
+  and questions get "I don't understand" (they are never taken as orders).
+
 ## 2026-12-04 (the estimate of the finish; the captain's reply; the parse journal)
 
 - **The estimate of the finish no longer jumps** (`bestMadeGoodKn` in `src/orders/objectives.ts`).

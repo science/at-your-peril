@@ -1,0 +1,419 @@
+/**
+ * The in-game help: `help` gives a quick reference and the topics; `help <topic>` gives one. Each
+ * topic names its page in the player guide (docs/player/), which says the same things at more
+ * length. The guide's command reference (docs/player/commands.md) is generated from this file:
+ *
+ *   npx tsx src/cli/help.ts --write     rewrite docs/player/commands.md after changing a topic
+ *
+ * test/cli/help.test.ts checks that every example here works (orders through the offline parser,
+ * replies through the reply reader, commands through the session), that every session command is
+ * documented, and that the generated reference is current.
+ */
+import { writeFileSync } from "node:fs";
+import { join } from "node:path";
+import type { ReplyKind } from "../orders/officers.ts";
+
+export interface HelpTopic {
+  /** What to type after help. */
+  id: string;
+  title: string;
+  /** Other words that find it ("help answer" finds the officers). */
+  aliases: string[];
+  /** One line, for the list of topics. */
+  summary: string;
+  /** The guide page under docs/player/. */
+  guide: string;
+  /** The text shown in the game. */
+  body: string;
+  /** Examples the tests run: orders the offline parser must understand; replies with their kind; session commands. */
+  examples: { orders?: string[]; replies?: [string, ReplyKind][]; commands?: string[] };
+}
+
+const more = (guide: string) => `More: docs/player/${guide}`;
+
+export const HELP_TOPICS: HelpTopic[] = [
+  {
+    id: "start", title: "Getting started", aliases: ["basics", "begin", "intro", "game"],
+    summary: "what the game is, how a turn goes, the first few orders",
+    guide: "getting-started.md",
+    body: `GETTING STARTED
+
+You command HMS Apollo, a 36-gun frigate. You give orders in words; your officers and crew carry
+them out, report back, and speak up when something needs your attention.
+
+The game waits when it starts: the clock begins with your first order (or resume). After that,
+time runs at x1 (real time) unless you speed it up, and the game pauses itself when something
+needs you. The call for orders looks like:
+  ⚑ Your orders, sir? (resume or next to stay the course; belay; or a new order)
+
+A first voyage (npm start, the demo scenario):
+  status                      where she is, her heading, speed and the wind
+  make sail plain sail        set more sail
+  steer west                  a course to steer (compass points or degrees)
+  next                        run time on until the order in hand is done
+  full and by                 sail as close to the wind as she will go
+  tack                        go about, bringing the wind to the other side
+  quit | exit                 end the game
+  help | ?                    the help; help <topic> for one subject
+
+Scenarios: npm start demo (the default), or one of the sea trials (help trials).
+Useful flags: --seed N, --viz (watch in the browser: help viz), --offline (help speech).
+
+Topics: help orders, sails, time, officers, trials, status, speech, record, viz, dev, terms.
+${more("getting-started.md")}`,
+    examples: { orders: ["make sail plain sail", "steer west", "full and by", "tack"], commands: ["status", "next"] },
+  },
+  {
+    id: "orders", title: "Steering and manoeuvring", aliases: ["steer", "course", "helm", "tack", "wear", "manoeuvres", "steering"],
+    summary: "courses, turns, close-hauled, tacking, wearing, heaving to, belay",
+    guide: "orders.md",
+    body: `ORDERS: STEERING AND MANOEUVRING
+
+Courses (compass points, quarter points or degrees; "larboard" and "port" both work):
+  steer SW by W               steer 225               steer NW by N ¼ N
+  steer ESE 9.3 cables        steer 330 for 2 miles   (she steers it, then the officer reports)
+  two points to starboard     ten degrees to port     (a turn from her present heading)
+  luff a point | bear away two points               (toward the wind | away from it)
+  steady                      (hold the heading she has now)
+Close to the wind:
+  full and by [starboard|larboard]   as close to the wind as she will sail and keep her sails full
+  beat to NE 5                beat to windward, tacking as needed, 5 miles to the NE (or 5 cables)
+Manoeuvres:
+  tack | come about           turn through the wind (quick, but she can miss stays in light air)
+  wear | wear ship            turn away from the wind, stern through it (slower, always works)
+  heave to                    stop her, sails set against each other
+  belay                       cancel the order in hand: steady as she goes
+Two orders in one: "make sail topsails, then steer 330", "tack, then make for No. 1".
+
+She cannot sail closer than about six points (67°) to the wind. The helmsman steers the course
+you give even if it lies inside that, and she loses way with her sails shaking or aback: to work
+to windward, use full and by, or beat to.
+
+Plain speech works too: "set a course ESE 9.3 cables", "bring her two points to starboard",
+"put her about". See help speech for how your words are understood.
+${more("orders.md")}`,
+    examples: {
+      orders: ["steer SW by W", "steer 225", "steer NW by N ¼ N", "steer ESE 9.3 cables", "steer 330 for 2 miles", "two points to starboard",
+        "ten degrees to port", "luff a point", "bear away two points", "steady", "full and by starboard", "beat to NE 5", "tack", "come about",
+        "wear", "wear ship", "heave to", "belay", "make sail topsails, then steer 330", "tack, then make for No. 1", "set a course ESE 9.3 cables",
+        "bring her two points to starboard", "put her about"],
+    },
+  },
+  {
+    id: "sails", title: "Sails", aliases: ["sail", "canvas", "reef", "studding"],
+    summary: "sail plans, shortening and making sail, the standing order to carry all she can",
+    guide: "sails.md",
+    body: `SAILS
+
+Sail is set as a plan: a named set of sails, from bare poles up to all sail.
+  sails                       list the plans
+  make sail topsails          or just "topsails", "set plain sail", "reef topsails"
+  make sail all sail          everything, studding sails included ("set studding sails")
+  make all sail she can carry a standing order: the master sets the most she will bear, and
+                              shifts sail himself as the wind and her heading change
+
+The plans, smallest to largest: bare poles; storm staysails; close-reefed topsails; courses and
+close-reefed topsails; double-reefed topsails; double-reefed topsails and topgallants; reefed
+topsails; reefed topsails and topgallants; topsails; plain sail; all plain sail; all sail.
+
+More sail is more speed until it is more than she can bear: she heels, the spars are strained,
+and in a gust something can carry away. The master watches this and will ask to shorten sail.
+Studding sails only draw with the wind abaft the beam (behind her side); forward of the beam
+they do no good and strain the booms, and the master will say so.
+
+Making or taking in sail takes the crew minutes, not seconds.
+${more("sails.md")}`,
+    examples: { orders: ["make sail topsails", "topsails", "set plain sail", "reef topsails", "make sail all sail", "set studding sails", "make all sail she can carry"], commands: ["sails"] },
+  },
+  {
+    id: "time", title: "Time and pausing", aliases: ["clock", "pause", "next", "wait", "speed", "autopause", "rate"],
+    summary: "the clock, rates, next and wait, auto-pause",
+    guide: "time.md",
+    body: `TIME
+
+  pause | resume | go         stop or restart the clock (any order also restarts it)
+  x1 x5 x20 x100              the rate: game seconds per real second
+  next                        run on quickly until the order in hand is done (a course of set
+                              length run, a mark rounded, a tack finished). With no definite end
+                              (a course with no distance, full and by, no orders) it asks first.
+  next 30                     run on for 30 game minutes at most
+  wait 10                     run on 10 game minutes (default 10), without stopping when the
+                              order is done
+
+While time runs on, the officers report every 15 game minutes, and the game stops for anything
+that needs you. What stops it is the auto-pause setting:
+  autopause normal            trouble, an officer's question, an objective met or at risk
+                              (the default)
+  autopause aggressive        also every routine report: sail set, a tack done, a mark rounded
+  autopause off               nothing stops the clock but you
+  autopause                   say which is set
+
+When the game stops it calls for orders (⚑). Answer with resume or next to carry on, belay, or
+a new order. While Jev or Claude is reading an order (help speech) the clock stands still.
+${more("time.md")}`,
+    examples: { commands: ["pause", "resume", "go", "x5", "next 30", "wait 10", "autopause normal", "autopause aggressive", "autopause off", "autopause"] },
+  },
+  {
+    id: "officers", title: "Officers and their questions", aliases: ["officer", "answer", "answers", "reply", "master", "lieutenant", "silence", "questions", "inquiry"],
+    summary: "who speaks up and why, answering their questions, silencing them",
+    guide: "officers.md",
+    body: `OFFICERS
+
+  The master          sail (too much, too little, studding sails forward of the beam, headed),
+                      and dangers on the course: a buoy ahead, a mark on the wrong hand,
+                      finishing early, standing on too far, losing the station
+  The first lieutenant  your aims: ground made toward the mark, the time allowed
+  The officer of the watch  cries out when she is about to touch something
+
+An officer gives a matter a little time before he speaks (a gust is not a reason), then puts a
+question with a proposal, and the clock stops:
+  ⚑ Shall I take in the studding sails? (yes; no; or a new order)
+
+Your answer:
+  yes | aye | make it so      he carries out his proposal as your order
+  no | not now                he lets it be, and raises it again only after a while (longer
+                              each time you say no) or if it grows worse
+  I know it | I mean to       noted: he waits four times as long, and speaks sooner only if it
+                              grows much worse
+  say no more of it           never again about this matter while it lasts
+  don't trouble me with such things   nothing of this kind at all, until you say:
+  speak freely                lift every silence (status lists what is silenced)
+  any order                   an order of your own answers the question too
+
+The officer of the watch's cry is never silenced. With a Jev key, answer in your own words
+("I've seen the buoy, I mean to shave it close"): Jev reads it, given the question.
+${more("officers.md")}`,
+    examples: {
+      replies: [["yes", "yes"], ["aye", "yes"], ["make it so", "yes"], ["no", "no"], ["not now", "no"], ["I know it", "noted"], ["I mean to", "noted"],
+        ["say no more of it", "silence"], ["don't trouble me with such things", "silence-kind"]],
+      commands: ["speak freely"],
+    },
+  },
+  {
+    id: "trials", title: "Sea trials", aliases: ["trial", "buoys", "marks", "course", "round", "par", "penalty", "race"],
+    summary: "the buoy courses: written orders, marks, rounding, penalties, par",
+    guide: "sea-trials.md",
+    body: `SEA TRIALS
+
+Timed courses round buoys, with written orders from the Port Admiral:
+  npm start windward-leeward | out-and-back | out-and-back-tide | triangle | narrows | bring-to
+
+  orders                      read the written orders again
+  course                      the legs, your progress, splits and par
+  marks                       each buoy and boat in sight: bearing and range by eye
+
+Con her yourself with the usual orders, or let the master do it:
+  round No. 1 to larboard     he sails to the mark and round it, leaving it on that side
+  make for No. 2              he steers for it, beating up to it if it is to windward
+  bring to by the mark boat   he works up to it and heaves to within a cable
+  sail the course             he sails the rest of the course himself
+Marks go by name ("No. 1", "the mark boat", "the pin") or by role ("the weather mark").
+
+The rules:
+  - The clock starts as she crosses the start line and stops at the finish.
+  - Leave each mark on the side the orders say. Pass it on the wrong side and you must go back
+    round it ("unwinding"); the master will warn you before it happens.
+  - Touching a buoy or boat adds 15 minutes.
+  - Each trial has a time allowed. Finishing with a mark not rounded does not count.
+  - Par is the master's own time for the same trial, wind and seed. Beat it if you can.
+${more("sea-trials.md")}`,
+    examples: { orders: ["round No. 1 to larboard", "make for No. 2", "bring to by the mark boat", "sail the course", "round the weather mark to larboard"], commands: ["orders", "course", "marks"] },
+  },
+  {
+    id: "status", title: "Reading the status line", aliases: ["report", "reports", "line", "s"],
+    summary: "what each part of the status line and the reports means",
+    guide: "status.md",
+    body: `STATUS
+
+  status | s                  her state now. For example:
+
+08:00 | NNW (343°) | 4.0 kn | leeway 0° | wind NE force 4, two points before the starboard beam
+  | close-hauled on the starboard tack | topsails | heel 0° | sea slight | next: the start line
+
+  08:00                       ship's time
+  NNW (343°)                  her heading, by compass point and in degrees
+  4.0 kn                      speed through the water, in knots (nautical miles an hour)
+  leeway 0°                   how far she slides sideways off her heading, pushed by the wind
+  wind NE force 4, ...        where the wind blows from, its strength on the Beaufort scale
+                              (force 4 is a moderate breeze), and where it is relative to her
+  close-hauled on the ...     her point of sail and tack (help terms)
+  topsails                    the sail plan set
+  heel 0°                     how far she leans over
+  sea slight                  the state of the sea
+  next: ...                   in a trial, the next mark, its bearing and range
+
+Then her orders and what the crew are doing, and the clock: paused or the rate, and the
+auto-pause setting. Lines in [hh:mm] are reports as they happen; ⚑ is a call for orders.
+${more("status.md")}`,
+    examples: { commands: ["status", "s"] },
+  },
+  {
+    id: "speech", title: "How your orders are understood", aliases: ["understanding", "parser", "jev", "claude", "keys", "words", "offline", "language"],
+    summary: "plain speech, the three tiers, keys, 'I don't understand'",
+    guide: "understanding.md",
+    body: `HOW YOUR ORDERS ARE UNDERSTOOD
+
+Type orders the way a captain would say them. Three tiers read them, in turn:
+  1. The lexicon: the game's own list of words and phrasings. Free, instant, offline.
+     It knows the forms in help orders, sails and trials, and many more.
+  2. Jev, a classifier: for phrasings the lexicon cannot place. Needs a TypeSafe key.
+  3. Claude, a language model: for what Jev cannot place. Needs an Anthropic key.
+Keys are read from the environment or the gitignored credentials/env.production. Without keys,
+or with --offline, only the lexicon is used. The opening lines say which tiers are on.
+
+What you may hear back:
+  Aye aye, sir: ...           understood; the readback says what will be done
+  Steer what course, sir?     a question back: part of the order is missing
+  Which mark, sir?            the same, for a mark he cannot tell from your words
+  I don't understand, sir.    no tier could place it. Try the forms in help, or other words.
+Negatives and questions ("don't tack", "how's the wind?") are never taken as orders.
+
+Every line you type is written to a journal under journal/ (help record), so misreadings can be
+found and the lexicon taught new phrasings.
+${more("understanding.md")}`,
+    examples: {},
+  },
+  {
+    id: "record", title: "Recording, replay and the journal", aliases: ["replay", "journal", "log", "save"],
+    summary: "keep the orders to replay a game exactly; the journal of what you typed",
+    guide: "recording.md",
+    body: `RECORDING AND THE JOURNAL
+
+  record game.jsonl           write every order so far to the file, and each new one
+  record off                  stop
+  npm start -- --replay game.jsonl   play the orders back exactly, then carry on from there
+
+A replay is exact: the same seed, the same orders at the same game times, the same result.
+Orders Jev or Claude read are kept with their reading, so a replay needs no keys.
+
+The journal: npm start writes every line you type to journal/<time>-<scenario>.jsonl, with what
+the game took it for and what it said back (--no-journal turns this off). To read it:
+  npx tsx src/cli/journal.ts  lines not understood and what you typed next, questions asked
+                              back, answers to officers, orders belayed at once, and phrasings
+                              the lexicon could learn
+${more("recording.md")}`,
+    examples: { commands: ["record off"] },
+  },
+  {
+    id: "viz", title: "The god view", aliases: ["god", "godview", "visualizer", "browser", "map"],
+    summary: "watch the whole truth in the browser while you play",
+    guide: "god-view.md",
+    body: `THE GOD VIEW
+
+A browser view of everything that is true: the ship, her sails and rudder, the wind, her track,
+the buoys, the forces on her, what each officer sees and plans. It is a testing aid, so it
+shows what the captain could not know.
+
+  npm run viz:build           once, to build the page
+  npm start -- --viz          play in the terminal; watch at http://localhost:5174
+  viz                         in the game: print the link
+
+On the page: drag to pan, the wheel to zoom, double-click to follow the ship again; shift-drag
+measures range and bearing; click the ship to inspect her; click the water for a bearing line;
+layers on the right turn on and off. Orders can be typed in the page's order box too.
+${more("god-view.md")}`,
+    examples: {},
+  },
+  {
+    id: "dev", title: "Dev mode", aliases: ["debug", "developer", "rudder", "wind", "trace"],
+    summary: "direct control of rudder, sails and wind, for testing",
+    guide: "dev-mode.md",
+    body: `DEV MODE
+
+Direct control, bypassing the crew. For testing; not part of play.
+  dev on | dev off            (or start with --dev)
+  rudder 10                   rudder 10° to turn her to starboard (-10 to larboard); ends the course
+  set jib | furl fore-royal   set or furl one sail, by name or id
+  wind SW 15 [minutes]        the wind goes to SW at 15 knots, over that many minutes (5)
+  trace file.csv | trace off  write her motion every half second to a CSV file
+${more("dev-mode.md")}`,
+    examples: { commands: ["dev on", "rudder 10", "set jib", "furl fore-royal", "wind SW 15 5", "dev off"] },
+  },
+  {
+    id: "terms", title: "Sea terms", aliases: ["glossary", "terms", "larboard", "points", "tack", "cable", "beam"],
+    summary: "larboard, points, cables, close-hauled and other words of the sea",
+    guide: "glossary.md",
+    body: `SEA TERMS (a few; the guide has more)
+
+  larboard, starboard         left and right, facing forward ("port" is understood too)
+  bow, quarter, beam          ahead, behind, and square to her side
+  a point                     a compass point: 11¼°. Thirty-two make the circle.
+  a cable                     a tenth of a nautical mile, about 200 yards
+  knot                        a nautical mile an hour
+  windward, leeward           toward the wind, away from it
+  close-hauled, full and by   sailing as close to the wind as she can, about six points off it
+  reaching, with the wind abeam, broad reach, running   wider points of sail, the wind ever
+                              further aft, until it is right behind her
+  the tack (larboard, starboard)  the side the wind comes over
+  tack, come about            turn the bow through the wind
+  wear                        turn the stern through the wind
+  heave to                    stop by setting sails against each other
+  headed, lifted              the wind has shifted toward her bow, or away from it
+  studding sails              extra sails set outside the square sails, in light winds aft
+${more("glossary.md")}`,
+    examples: {},
+  },
+];
+
+/** The topic for "help <word>": its id, another of its names, or the start of either. */
+export function findTopic(query: string): HelpTopic | null {
+  const q = query.trim().toLowerCase();
+  if (!q) return null;
+  const names = (t: HelpTopic) => [t.id, ...t.aliases];
+  return HELP_TOPICS.find((t) => names(t).includes(q)) ?? HELP_TOPICS.find((t) => names(t).some((n) => n.startsWith(q))) ?? null;
+}
+
+const topicList = () => HELP_TOPICS.map((t) => `  ${t.id.padEnd(10)} ${t.summary}`).join("\n");
+
+/** What `help` shows: the orders used most, and the topics. */
+export function helpIndex(): string {
+  return `AT YOUR PERIL: HELP
+
+Most used (plain speech works too: "set a course ESE 9.3 cables", "wear, then steer south"):
+  steer <course> [distance]   full and by   tack   wear   heave to   belay
+  make sail <plan>            sails (list them)   make all sail she can carry
+  status | s                  next   wait <minutes>   pause | resume   x1 x5 x20 x100
+  yes | no | I know it        to an officer's question (help officers for more)
+  quit | exit
+
+Type help <topic> for any of these:
+${topicList()}
+
+The player guide: docs/player/README.md`;
+}
+
+/** What `help <word>` shows. */
+export function helpFor(query: string): string {
+  if (!query.trim()) return helpIndex();
+  const t = findTopic(query);
+  return t ? t.body : `No help on "${query.trim()}". Topics:\n${topicList()}`;
+}
+
+export const REFERENCE_FILE = "docs/player/commands.md";
+
+/** The guide's command reference: the in-game help, every topic, as it reads in the game. */
+export function commandReference(): string {
+  const parts = [
+    "[Player guide](README.md) › Command reference",
+    "",
+    "# Command reference",
+    "",
+    "This page is the in-game help, word for word: `help` in the game shows the first block, and",
+    "`help <topic>` each of the others. It is generated from `src/cli/help.ts`; do not edit it by",
+    "hand (`npx tsx src/cli/help.ts --write` rewrites it).",
+    "",
+    "## help",
+    "",
+    "```text",
+    helpIndex(),
+    "```",
+  ];
+  for (const t of HELP_TOPICS) parts.push("", `## help ${t.id}: ${t.title}`, "", `Also found by: ${t.aliases.join(", ")}. The guide's page: [${t.title}](${t.guide}).`, "", "```text", t.body, "```");
+  return parts.join("\n") + "\n";
+}
+
+if (import.meta.url === `file://${process.argv[1]}` && process.argv.includes("--write")) {
+  const file = join(import.meta.dirname, "..", "..", REFERENCE_FILE);
+  writeFileSync(file, commandReference());
+  console.log(`wrote ${REFERENCE_FILE}`);
+}

@@ -1,0 +1,96 @@
+[Player guide](README.md) › Officers and their questions
+
+# Officers and their questions
+
+In the game: `help officers`.
+
+A competent officer reports what he sees, recommends what he thinks should be done, and then
+obeys. The game's officers work the same way. They watch the ship, the wind and the course, and
+when something deserves your attention they put it to you as a question with a proposal. You
+decide.
+
+## Who speaks of what
+
+- **The master** (the sailing master, responsible for her navigation and sailing):
+  - her sail: too much for the wind ("She's over-pressed, sir"), less than she could carry,
+    studding sails set with the wind forward of the beam, and being headed (the wind shifting
+    toward her bow, so she should come off it);
+  - dangers on the course, in a sea trial: a buoy or boat she is standing toward, a mark she
+    will pass on the wrong hand, crossing the finish with a mark still to round, standing on
+    past the point where she could fetch the mark on the other tack, and losing her station
+    when she should be hove to by the mark boat.
+- **The first lieutenant** (the captain's second in command): your aims. Whether she is making
+  ground toward the mark, and whether she will finish inside the time allowed.
+- **The officer of the watch**: cries out when she is about to touch something ("The Mewstone
+  buoy close aboard, right ahead, sir! Her course will touch it.").
+
+## When they speak
+
+An officer does not speak at the first sign. He gives a matter a little time, so that a single
+gust or a moment's shift does not start him talking. A danger he raises a few minutes before
+it would happen. When the matter goes away (you alter course, the wind comes back), he forgets
+it.
+
+When he speaks, the clock stops (unless auto-pause is off) and he puts his question:
+
+    [08:31] Master: The wind's on the beam now, sir. The studding sails are doing no good, and
+    the booms won't stand it long. Shall I take them in and leave her under all plain sail?
+    ⚑ Shall I take in the studding sails? (yes; no; or a new order)
+
+A danger on the course reads like this:
+
+    [08:04] Master: The Mewstone buoy is right ahead, sir. As she lies, I fear we shall pass
+    very close aboard of it, and may touch it. Shall we alter course a point to starboard, sir?
+
+## Answering
+
+- **Yes** (`yes`, `aye`, `make it so`, `very well`): he carries out his proposal as your order.
+- **No** (`no`, `not now`, `leave her as she is`): he lets it be. He may raise it again after a
+  while, if it still holds. How long depends on what kind of matter it is, and the wait doubles
+  each time you say no (details below). He raises it sooner if it grows worse: the buoy is
+  nearer, she is further past the lay line.
+- **Noted** (`I know it`, `I see it`, `I mean to`): you know of it and mean to go on. He waits
+  four times as long as after a no, and speaks sooner only if it grows much worse.
+- **Silence about this matter** (`say no more of it`, `not another word`): he never raises this
+  matter again while it lasts. If it goes away and later comes back, it is a new matter.
+- **Silence about this kind of matter** (`don't trouble me with such things`): he raises
+  nothing of this kind, about anything, until you lift it. `status` lists what you have
+  silenced, and so does the god view's officers panel.
+- **Lift every silence**: `speak freely` (or `you may speak freely`).
+- **An order of your own** answers the question too: he takes it that you have decided.
+
+Answers can be combined: "No, I know it" counts as noted, and "No. Say no more." as silence.
+
+**The officer of the watch's cry is never silenced.** Whatever you have said to the master,
+the ship about to touch a buoy is called out.
+
+### In your own words
+
+If you have a Jev key (see [How your orders are understood](understanding.md)), you can answer
+however you like: "I've seen the buoy and I mean to shave it close", "Leave off about the
+studding sails, will you". Jev is given the officer's question and your words, and decides
+which of the answers above you meant, or that you gave an order instead. If it is not sure, it
+treats the words as an order to be read. It never takes a reply as a yes unless you said yes,
+because a yes gives an order.
+
+## How long he waits after a no
+
+Each kind of matter has its own wait, which doubles with each no, up to a limit:
+
+- **Danger** (a buoy ahead): 2 minutes, doubling to at most 8.
+- **Harm to her sailing** (studding sails forward of the beam, headed): 10 minutes, to at most 30.
+- **Strain on the spars** (over-pressed): 5 minutes, to at most 20.
+- **A chance missed** (she could carry more sail): 15 minutes, to at most 60.
+- **Your aims** (the wrong hand, standing on too far, the time allowed): once only, unless it
+  grows worse.
+
+He never raises the same matter twice within a minute. These are game minutes. His memory of
+what you said outlasts changes of course, so altering course and back does not start him again.
+
+## Seeing what they see
+
+The god view's officers panel shows each officer's findings as they form, with their state
+(watching, asked, declined, silenced) and when he may speak again. See
+[The god view](god-view.md).
+
+Next: [Sea trials](sea-trials.md).

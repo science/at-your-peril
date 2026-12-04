@@ -1,0 +1,41 @@
+# Player guide
+
+*At Your Peril* puts you in command of a Royal Navy frigate around 1800. You give orders in
+words, the way a captain would. Your officers and crew carry them out, report back, and speak
+up when something needs your attention.
+
+The game is at an early stage: one ship, sailing alone, and sea trials round buoys. Gunnery,
+other ships and the fog of war come in later milestones (`docs/design/roadmap.md`).
+
+Everything here is also in the game. Type `help` for a quick reference and the list of topics,
+and `help <topic>` (for example `help officers`) for one subject. Each topic names its page here.
+
+## Contents
+
+1. [Getting started](getting-started.md): installing, starting a game, a first voyage.
+2. [Steering and manoeuvring](orders.md): courses, turns, close-hauled, tacking, wearing,
+   heaving to.
+3. [Sails](sails.md): sail plans, making and shortening sail, the standing order to carry all
+   she can.
+4. [Time and pausing](time.md): the clock, rates, `next` and `wait`, auto-pause.
+5. [Officers and their questions](officers.md): who speaks up and why, answering them, and
+   silencing them.
+6. [Sea trials](sea-trials.md): the timed buoy courses, their rules, penalties and par.
+7. [Reading the status line](status.md): what each part of the status line and the reports
+   means.
+8. [How your orders are understood](understanding.md): plain speech, the lexicon, Jev and
+   Claude, and what "I don't understand" means.
+9. [Recording, replay and the journal](recording.md): replaying a game exactly, and the journal
+   of everything you typed.
+10. [The god view](god-view.md): watching the whole truth in the browser while you play.
+11. [Dev mode](dev-mode.md): direct control of rudder, sails and wind, for testing.
+12. [Sea terms](glossary.md): larboard, points, cables, close-hauled and the rest.
+13. [Command reference](commands.md): the in-game help, every topic, word for word.
+
+## The shortest possible start
+
+    npm install
+    npm start              # the demo: a frigate hove to in a moderate breeze
+    captain> help
+
+Then try `make sail plain sail`, `steer west`, `next`, `status`.

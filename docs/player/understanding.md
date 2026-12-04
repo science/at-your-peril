@@ -1,0 +1,62 @@
+[Player guide](README.md) › How your orders are understood
+
+# How your orders are understood
+
+In the game: `help speech`.
+
+You can type orders the way a captain would say them, not only in the short forms the help
+shows. "Master, set a course nor'nor'west", "bring her two points to starboard", "come about,
+then make for the weather mark" are all orders the game understands.
+
+## Three tiers
+
+Each line is read by up to three tiers, one after another. A tier hands the line on only if it
+cannot place it.
+
+1. **The lexicon**: the game's own list of words, phrasings and order patterns. It is free,
+   instant and works offline. It knows compass points spelled every period way, distances in
+   cables and miles, the sail plans, the marks by name and role, and many phrasings of each
+   order. Most lines never go further.
+2. **Jev**: a classifier, a service that answers fixed questions about a line (which order is
+   this, is it a question, is it a negative) with a probability for each answer. It handles
+   phrasings the lexicon does not know, cheaply and in a second or so. It needs a TypeSafe key.
+3. **Claude**: a language model, for lines Jev cannot place with confidence. It needs an
+   Anthropic key.
+
+Keys are read from the environment, or from the file `credentials/env.production`, which is
+never committed. Without keys, or with `--offline`, only the lexicon is used. The lines printed
+when the game starts say which tiers are on.
+
+While a line is with Jev or Claude, game time stands still.
+
+## What you may hear back
+
+- **"Aye aye, sir: ..."**: understood. The readback repeats what will be done, so you can tell
+  whether he understood you correctly. If he did not, say `belay` and give the order again.
+- **"Steer what course, sir?"**, **"Which mark, sir?"**: part of the order is missing or could
+  mean more than one thing. Give the order again, whole.
+- **"No such sail plan, sir. Try: ..."**: a sail order he could not match to a plan.
+- **"I don't understand, sir."**: no tier could place the line. Try the forms in `help`, or
+  other words. Offline, this is the answer to anything the lexicon does not know.
+- An order the ship cannot carry out (a mark that is not in sight, say) is refused with the
+  reason.
+
+Negatives and questions ("don't tack", "what's our heading?") are never taken as orders. A line
+with a doubtful meaning is asked about rather than guessed: a wrong order at sea is worse than a
+question.
+
+## Answers to the officers
+
+When an officer has asked a question, your next line is read first as an answer to it (yes, no,
+I know it, say no more of it, and so on), and only then as an order. With a Jev key, answers in
+your own words are read by Jev, given the officer's question. See
+[Officers and their questions](officers.md).
+
+## The journal
+
+Every line you type is written to a journal file under `journal/`, with which tier read it and
+what the game made of it. It is how lines that were misread or not understood get found, and
+how the lexicon learns new phrasings: a person reviews each one before it is added. See
+[Recording, replay and the journal](recording.md).
+
+Next: [Recording, replay and the journal](recording.md).

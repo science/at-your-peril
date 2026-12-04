@@ -1,0 +1,73 @@
+[Player guide](README.md) › Steering and manoeuvring
+
+# Steering and manoeuvring
+
+In the game: `help orders`.
+
+A sailing ship cannot go wherever she is pointed. The wind decides what she can do, and most
+orders are about using it. If the words below are new, [Sea terms](glossary.md) explains them.
+
+## Courses
+
+A course is given by compass point or in degrees. Degrees count clockwise from north: 090 is
+east, 180 south, 270 west.
+
+- `steer SW by W`, `steer 225`, `steer NW by N ¼ N`: a heading to hold. The points of the
+  compass are 11¼° apart, and quarter and half points are understood.
+- `steer ESE 9.3 cables`, `steer 330 for 2 miles`: a course for a set distance. When she has
+  run it, the officer reports, and `next` stops there. A cable is a tenth of a nautical mile.
+- `two points to starboard`, `ten degrees to port`, `a point to larboard`: a turn from the
+  heading she has now. "Port" and "larboard" both mean left.
+- `luff a point`: turn toward the wind. `bear away two points`: turn away from it.
+- `steady`: hold the heading she has now.
+
+Spelled-out forms work too: "north-north-west", "nor'nor'west", "three three zero",
+"course 330", "make your course west".
+
+## Sailing close to the wind
+
+Apollo cannot sail closer than about six points (67°) to the wind. Inside that angle her sails
+lose their drive.
+
+- `full and by`: sail as close to the wind as she will go while keeping her sails full. Add
+  `starboard` or `larboard` for the tack you want; otherwise she keeps the tack she is on.
+  "Close-hauled" and "haul your wind" mean the same.
+- `beat to NE 5`: get to a point 5 miles to the north-east, which is upwind, by sailing
+  close-hauled and tacking as needed. `beat to NE 5 cables` for a shorter distance. The master
+  chooses when to tack.
+
+The helmsman steers the course you give even if it lies inside the wind. She then loses way,
+with her sails shaking or pressed back against the masts. To work to windward, use `full and by`
+or `beat to`. (An officer who appraises such orders before they are carried out is planned, not
+built.)
+
+## Manoeuvres
+
+- `tack` (or `come about`, `go about`, `put her about`): turn the bow through the wind, so the
+  wind comes over the other side. It is quick and loses little ground. In light air, or if she
+  is going slowly, she may fail to get round ("she's missed stays") and fall back onto her old
+  tack. Then try again with more speed, or wear.
+- `wear` (or `wear ship`): turn the other way, the stern through the wind. It takes longer and
+  loses ground to leeward, but it always works.
+- `heave to`: stop her by bracing some sails to drive and others to push back. She lies almost
+  still, drifting slowly. Any course or `full and by` gets her going again.
+- `belay` (or `belay that`, `cancel that`): cancel the order in hand. She holds the heading she
+  has. It also answers any open question from an officer.
+
+## Two orders in one
+
+Join orders with "then": `make sail topsails, then steer 330` or `tack, then make for No. 1`.
+The second starts when the first is done. "And" is not yet understood as "at the same time".
+
+## Orders the master carries out
+
+In the sea trials there are orders that hand the conning to the sailing master: `round`,
+`make for`, `bring to by` and `sail the course`. See [Sea trials](sea-trials.md).
+
+## When an order is not understood
+
+If part of an order is missing, the officer asks ("Steer what course, sir?"). If nothing in it
+can be placed, he says "I don't understand, sir." See
+[How your orders are understood](understanding.md).
+
+Next: [Sails](sails.md).

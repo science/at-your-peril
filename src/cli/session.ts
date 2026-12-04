@@ -15,6 +15,7 @@ import { describeEvent, duration, FINDING_NAMES, inquiryQuestion, inquiryWords, 
 import { answerInquiry, closeInquiry, REPLY_KINDS, speakFreely, type ReplyKind } from "../orders/officers.ts";
 import { interpretReply, isSpeakFreely, replyOffline } from "../command/replies.ts";
 import type { JournalRow } from "./journal.ts";
+import { helpFor } from "./help.ts";
 import { trialOrders } from "../exercise/orders.ts";
 import { describeOrder, perceive, type CaptainView } from "../present/view.ts";
 import { contextFor } from "../command/context.ts";
@@ -134,33 +135,12 @@ const interruptPrompt = (s: Session) => {
 };
 
 
-const HELP = `Orders (in your own words too: "set a course ESE 9.3 cables", "wear, then steer south"):
-  steer <course> [distance]    e.g. steer SW by W, steer 225, steer ESE 9.3 cables, steer 330 for 2 miles
-  full and by [starboard|larboard]
-  come about | tack            wear | wear ship            heave to
-  make sail <plan>             sails (list the sail plans)
-  make all sail she can carry  (a standing order: the master shifts sail himself as the wind serves)
-  beat to <bearing> <distance> e.g. beat to NE 5 (miles), beat to NE 5 cables
-  belay
-Sea trials:
-  orders                       read the trial's written orders again
-  marks                        the buoys and boats in sight     course   the trial and progress
-  round <mark> [to larboard|starboard]    make for <mark>    bring to by <mark>
-  sail the course              (the master sails the rest of it; par is his time)
-Answering an officer's question (or in your own words, with a key for Jev):
-  yes | no                     I know it (noted: he waits longer)
-  say no more of it            (nothing more about this matter)
-  don't trouble me with such things   (nothing of this kind until: speak freely)
-Time:
-  pause | resume | x1 x5 x20 x100 (rate)   next [minutes]   wait <minutes>
-                               next runs until the order in hand is done; with no definite end
-                               (a course with no distance, full and by, no orders) it asks first
-  autopause normal|aggressive|off   (normal: stops for trouble, questions and objectives;
-                               aggressive: also for sail set, a tack done, a mark rounded)
-  status   help   quit
-  record <file> | record off   (the orders so far and from now on, to replay)
-Dev mode (dev on|off):
-  rudder <deg>   set <sail>   furl <sail>   wind <dir> <kn> [minutes]   trace <file>|trace off`;
+/**
+ * The session's own command words (time, reports, the log), as opposed to orders to the ship.
+ * The help documents every one (test/cli/help.test.ts); rates (x5) and dev mode's are apart.
+ */
+export const SESSION_COMMANDS = ["help", "?", "status", "s", "sails", "marks", "orders", "course", "pause", "resume", "go", "belay",
+  "next", "wait", "autopause", "record", "dev", "quit", "exit"];
 
 /**
  * Run one command line, using only what the game understands offline (the lexicon). With a
@@ -354,7 +334,8 @@ function isCommand(s: Session, cmd: string, rest: string[], arg: string, asked: 
   const alone = rest.length === 0;
   if (asked && alone && YES_NO.includes(cmd)) return true;
   const count = rest.length <= 1 && (alone || /^\d+(?:\.\d+)?$/.test(rest[0]!));
-  if (alone && ["help", "?", "status", "s", "sails", "marks", "orders", "course", "pause", "resume", "go", "belay"].includes(cmd)) return true;
+  if (cmd === "help" || cmd === "?") return true;
+  if (alone && ["status", "s", "sails", "marks", "orders", "course", "pause", "resume", "go", "belay"].includes(cmd)) return true;
   if (/^x\d+$/.test(cmd) && alone) return true;
   if ((cmd === "next" || cmd === "wait") && count) return true;
   if (cmd === "dev" && (alone || (rest.length === 1 && ["on", "off"].includes(rest[0]!)))) return true;
@@ -365,7 +346,7 @@ function isCommand(s: Session, cmd: string, rest: string[], arg: string, asked: 
 function sessionCommand(s: Session, cmd: string, rest: string[], arg: string, asked: boolean): string[] | null {
   const world = s.clock.world;
   if (asked && YES_NO.includes(cmd)) return cmd.startsWith("y") ? compress(s, NEXT_LIMIT, true) : ["Very good, sir."];
-  if (cmd === "help" || cmd === "?") return [HELP];
+  if (cmd === "help" || cmd === "?") return [helpFor(arg)];
   if (cmd === "status" || cmd === "s") return status(s);
   if (cmd === "sails") return [Object.keys(world.cls.presets).join("; ")];
   if (cmd === "marks") return marks(s);

@@ -1,0 +1,86 @@
+[Player guide](README.md) › The god view
+
+# The god view
+
+In the game: `help viz`.
+
+The god view is a page in your browser that shows everything true about the game while you
+play in the terminal: the ship, her sails and rudder, the wind, her track, the buoys, the
+forces on her, and what each officer sees and plans. It is a testing aid. It shows what the
+captain could not know, so it is not how the game is meant to be played. For design detail,
+see `docs/design/dev-visualizer.md`.
+
+## Starting it
+
+    npm run viz:build          # once, and after the page's code changes
+    npm start -- --viz         # or: npm start -- triangle --viz
+
+Then open http://localhost:5174. In the game, `viz` prints the link again. A different port:
+`npm start -- --viz 5200`.
+
+## Moving around
+
+- Drag to pan; the mouse wheel zooms.
+- Double-click to follow the ship again after panning away.
+- **Fit** zooms to show the ship and every buoy and boat. It happens by itself when a trial
+  opens.
+- Shift-drag measures range and bearing between two points.
+- Click the ship to open the inspector: her full state, number by number.
+
+## Bearing marks
+
+Click the water to mark a point. A dashed line from the ship gives its true bearing, compass
+point, range, and angle off her head, and follows her as she moves.
+
+- Press `q`, then click, for a fixed bearing and range from the last point to the new one.
+  `q` again chains on from there.
+- `x` deletes the last leg and lets you lay it again.
+- Esc cancels a `q`; `c` clears every mark.
+
+The keys do nothing while you are typing in the order box.
+
+## Layers
+
+The layer controls turn each kind of drawing on and off:
+
+- the latitude and longitude grid;
+- the hull, rig (each yard at its brace angle, coloured set, reefed, furled or lost) and rudder;
+- the wind, true and apparent;
+- her motion: velocity, course over the ground, leeway, current;
+- the forces on sails, hull and rudder;
+- the sailing geometry: the angle she cannot sail inside, and her close-hauled lines;
+- the crew's intent: the helmsman's target heading and the stage of a tack or wear;
+- navigation: the mark, the master's route, the lay lines;
+- her track, with a tick every game minute, coloured by speed;
+- events, flagged on the track, in the officers' words;
+- the strain on each spar, green, amber or red;
+- the captain's view: what the log and compass say, against the truth;
+- the prediction ghost: where she will be in two minutes if nothing changes;
+- the master's reckoning: his own forecast of her track, made on guessed gusts, and where he
+  expects her to pass close to a buoy.
+
+## Panels
+
+- **The HUD** (top left): time, position, heading, speed through the water and over the ground,
+  leeway, heel, rudder (as ordered and as it is), the wind true and apparent, the helmsman's
+  order, and in a trial the next mark, the time, penalties and par.
+- **Officers**: the objectives at the top (each with its state: on track, at risk, failing, and
+  the estimated finish against the time allowed), then each officer's findings as they form,
+  with their state (watching, asked, declined, silenced) and when he may speak again. Kinds of
+  report you have silenced are listed.
+- **Trial**: the current leg, time, splits, penalties, and the time against par.
+- **Strip charts**: speed (by log and over the ground, with the wind for scale); heading,
+  with the helmsman's target and the wind direction; rudder, heel and leeway; and the drive and
+  side forces with the spars' strain.
+- **The timeline** (bottom): step back and forward a frame, play, or scrub through everything
+  watched so far; **Live** goes back to the present.
+
+## Orders, saving and replay
+
+- Orders can be typed in the page's order box as well as in the terminal.
+- **Save** writes a frame file of what you have watched; **Open** reads one; **PNG** saves the
+  map as an image.
+- `npm start -- --replay game.jsonl --viz` replays a recorded game into the page. See
+  [Recording, replay and the journal](recording.md).
+
+Next: [Dev mode](dev-mode.md).

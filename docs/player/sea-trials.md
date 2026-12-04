@@ -1,0 +1,77 @@
+[Player guide](README.md) › Sea trials
+
+# Sea trials
+
+In the game: `help trials`.
+
+A newly commissioned ship was tried under sail before she joined the fleet, so that her
+qualities were known and her people exercised. The sea trials are timed courses round buoys
+laid off Plymouth, with written orders from the Port Admiral.
+
+## The trials
+
+Each starts with Apollo under topsails, three cables short of the start line.
+
+- `npm start windward-leeward`: between the start buoys, through a gate, round No. 1 to
+  larboard (a beat upwind), back through the gate and between the finish buoys.
+- `npm start out-and-back`: reach out to No. 1, a mile across the wind; round it to
+  starboard, wearing round; reach back across the line.
+- `npm start out-and-back-tide`: the same with a 1½-knot tidal stream setting against the
+  wind, so she must be steered up-tide of the course she makes good over the ground.
+- `npm start triangle`: a weather mark, a wing mark and a leeward mark, all to larboard: a
+  beat, two reaches and a wear at the wing mark.
+- `npm start narrows`: four buoys three cables apart across the wind, passed alternately
+  (No. 1 to larboard, No. 2 to starboard, and so on), then the finish line.
+- `npm start bring-to`: work up to the mark boat, a mile to windward, heave to within a cable
+  of her, and hold that station for three minutes.
+
+## Finding your way
+
+- `orders`: the written orders again: the course, the time allowed and the penalty.
+- `course`: the legs, which are done, the splits so far, and par.
+- `marks`: each buoy and boat in sight, nearest first, with its compass bearing, its bearing
+  relative to her head ("two points on the starboard bow") and its range by eye in cables.
+- `status`: the last part of the status line names the next mark, its bearing and range.
+
+You see the marks as an officer on deck would: by bearing and estimated range. There is no map
+in the game itself. (The [god view](god-view.md) shows one, as a testing aid.)
+
+## Conning her round
+
+You can sail the course yourself with the ordinary orders (see
+[Steering and manoeuvring](orders.md)), or hand any part of it to the master:
+
+- `round No. 1 to larboard`: he sails to the mark and round it, leaving it on that side, with a
+  safe clearance, then turns onto the next leg, tacking or wearing as the wind serves.
+- `make for No. 2`: he steers straight for it, or beats up to it if it lies to windward.
+- `bring to by the mark boat`: he works up to it and heaves to close by.
+- `sail the course`: he sails the rest of the course himself.
+
+Marks can be named ("No. 1", "the mark boat", "the pin", "number one") or described by their
+role ("the weather mark", "the wing mark", "the leeward mark"). If the words could mean more than
+one mark, he asks which.
+
+## The rules
+
+- **The clock** starts when she crosses the start line and stops when she crosses the finish.
+  The time at each mark (the split) is recorded.
+- **Rounding.** Each mark must be left on the side the orders say. The test is the one used in
+  yacht racing: imagine a string tied to her stern, following her track; drawn tight, it must
+  pass each mark on the required side. So if she passes a mark on the wrong side, she must go
+  back round it the other way, which sailors call unwinding. The master warns you before it
+  happens ("As she lies, sir, we shall leave No. 1 to starboard, and our orders are to leave it
+  to larboard.").
+- **Gates and lines** count when she passes between their two buoys in the right direction.
+- **Touching** a buoy or boat adds 15 minutes to her time. The officer of the watch cries out
+  just before.
+- **The time allowed** is in the orders, penalties included. The first lieutenant warns you if
+  you are likely to go over it.
+- **Finishing with a mark not rounded** does not count. She is told which mark she missed.
+- **Par** is the master's own time for the same trial, with the same wind and the same seed. It
+  is worked out when the trial loads, by letting him sail a copy of the world. Beat it, and you
+  have conned her better than he would.
+
+When she finishes, the result is given in the officers' words, with the time, the penalties,
+and the time against par.
+
+Next: [Reading the status line](status.md).

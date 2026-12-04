@@ -42,7 +42,9 @@ All plans and references live in the repo. There is no outside context. Read in 
 10. `docs/design/first-lieutenant.md`: officers notice threats to the course and the objectives
    (built; the master speaks of dangers on the course, the first lieutenant of the captain's
    aims; a coded rule decides when a matter is raised again)
-11. `docs/references/`: methodology sources, Jev research, sailing-model research, the naval
+11. `docs/player/`: the player guide (how to play, every command and rule as the player meets
+   them), linked from the main README; the in-game help says the same in `src/cli/help.ts`
+12. `docs/references/`: methodology sources, Jev research, sailing-model research, the naval
    glossary and sources
 
 Record new decisions in `docs/design/decisions.md` as they are made.
@@ -77,7 +79,9 @@ Record new decisions in `docs/design/decisions.md` as they are made.
   parse journal (`src/cli/journal.ts`): `npm start` writes every typed line to `journal/`, and
   `npx tsx src/cli/journal.ts` reports what was not understood, questions asked back, answers to
   officers, quick belays and candidates for the lexicon. Corpus regenerated: 78 situations, rules
-  and Jev agree on all.
+  and Jev agree on all. Then the help system: `help` and `help <topic>` in the game
+  (`src/cli/help.ts`, twelve topics) and the player guide in `docs/player/`, linked from the
+  README.
 - **Waiting on the user:** `docs/review/lieutenant-labels.txt`, now only the 18 close calls,
   nearly all the first lieutenant's "we gain nothing on the mark". `npx tsx
   src/cli/lieutenant-corpus.ts import` reads the labels back. Their UAT journals under
@@ -96,6 +100,12 @@ Record new decisions in `docs/design/decisions.md` as they are made.
   3. Research gunnery and French frigate figures into `docs/references/`, with sources.
   4. Build step 2.1 first and alone: `world.ship` → `world.ships[]`, gated on the unchanged
      milestone 1 suite.
+- **Help and the player guide:** every player-facing change (a new order, command, rule,
+  officer behaviour or option) updates its topic in `src/cli/help.ts` and its page in
+  `docs/player/`, then `npx tsx src/cli/help.ts --write` regenerates
+  `docs/player/commands.md`. `test/cli/help.test.ts` fails if the help's examples stop working,
+  a session command is undocumented, a guide link breaks, or the reference is stale. It cannot
+  tell whether the prose is still true, so read the page you are changing.
 - **How the user works:** they do UAT in the god view. Each new system should land with its
   god-view layer and a REPL demo script. Push to `main` after each green phase, and keep the
   test counts below and the decision log current.
@@ -132,6 +142,7 @@ are fair game.
 - `npm run viz:build`, then `npm start -- --viz`: watch the game in the god view at
   `http://localhost:5174`. `record <file>` in the REPL writes a command log that `--replay`
   re-runs exactly.
+- `npx tsx src/cli/help.ts --write`: regenerate `docs/player/commands.md` from the in-game help.
 - `./scripts/test.sh`: typecheck and all tests (see Running Tests).
 - `./scripts/test.sh command`: the order parser against the commands fixture, offline from
   recorded answers. `./scripts/test.sh live` calls Jev and Claude and re-records them (costs
@@ -249,8 +260,8 @@ These project-specific rules apply on top of the cycle above:
 `./scripts/test.sh unit|typecheck|trials|viz`. For a single file, `npx vitest run <path>`. Do not
 run test runners by hand when the script covers them.
 
-**Test counts** (keep these current when adding tests): 1559 in 75 files, plus 11 browser tests
-and 1 live Jev test skipped by default: architecture 4, cli 95, command 1023, contact 6, core 51,
+**Test counts** (keep these current when adding tests): 1574 in 76 files, plus 11 browser tests
+and 1 live Jev test skipped by default: architecture 4, cli 110, command 1023, contact 6, core 51,
 crew 33, exercise 28, inspect 18, objects 3, orders 127, present 18, sailing 53, sea 3, ship 14,
 time 14, trials 18, viz 39, weather 12.
 
