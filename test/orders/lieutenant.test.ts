@@ -1,12 +1,14 @@
 /**
- * The first lieutenant notices threats to the objectives (docs/design/first-lieutenant.md): from
- * his own reckoning he sees danger minutes ahead and asks; the officer of the watch cries out at
+ * Officers notice threats to the course and the objectives (docs/design/first-lieutenant.md): from
+ * the reckoning the master sees danger minutes ahead and asks (the 1808 Regulations make warning of
+ * dangers on the course his duty), and the first lieutenant minds the captain's aims; the officer of the watch cries out at
  * close quarters whatever anyone has said.
  */
 import { describe, expect, it } from "vitest";
 import { createTrial, TRIALS } from "../../src/exercise/trials.ts";
 import { createObject } from "../../src/objects/objects.ts";
-import { answerInquiry } from "../../src/orders/officers.ts";
+import { answerInquiry, type FindingKind } from "../../src/orders/officers.ts";
+import { COURSE_KINDS } from "../../src/orders/lieutenant.ts";
 import { issueOrder, issueOrders } from "../../src/orders/orders.ts";
 import { stepWorld, type GameEvent, type World } from "../../src/orders/world.ts";
 import { describeEvent } from "../../src/present/text.ts";
@@ -20,26 +22,26 @@ function runningAt(m: number): World {
   return w;
 }
 
-/** Sail until the event comes (an `Inquiry` from the first lieutenant only). */
+/** Sail until the event comes (an `Inquiry` about the course and the objectives only, not the sail). */
 const until = (w: World, type: string, seconds = 900) => {
-  const his = (e: GameEvent) => e.type === type && (type !== "Inquiry" || e.data?.role === "first-lieutenant");
+  const his = (e: GameEvent) => e.type === type && (type !== "Inquiry" || COURSE_KINDS.includes(e.data?.kind as FindingKind));
   const ev: GameEvent[] = [];
   for (const end = w.t + seconds; w.t < end && !ev.some(his);) ev.push(...sail(w, 0.5));
   return { all: ev, hit: ev.find(his) };
 };
 
 describe("standing into danger", () => {
-  it("a buoy dead ahead on the captain's course: the first lieutenant asks about three minutes out", () => {
+  it("a buoy dead ahead on the captain's course: the master asks about three minutes out", () => {
     const w = runningAt(1600); // about seven minutes off
     const { hit } = until(w, "Inquiry");
-    expect(hit?.data).toMatchObject({ role: "first-lieutenant", kind: "standing-into-danger" });
+    expect(hit?.data).toMatchObject({ role: "master", kind: "standing-into-danger" });
     const passAt = w.officers.lieutenant.reckoning!.closest[0]!.t; // as he reckons it
     expect(passAt - hit!.t).toBeGreaterThan(170);
     expect(passAt - hit!.t).toBeLessThanOrEqual(181);
     expect(hit!.significance).toBe(2);
     const words = describeEvent(hit!, w)!;
-    expect(words).toMatch(/^First lieutenant: The Mewstone buoy is right ahead, sir, and closing\./);
-    expect(words).toMatch(/Shall I alter course a point to (larboard|starboard)\?$/);
+    expect(words).toMatch(/^Master: The Mewstone buoy is right ahead, sir\. As she lies, I fear we shall (run on board of it|pass very close aboard of it, and may touch it)\./);
+    expect(words).toMatch(/Shall we alter course a point to (larboard|starboard), sir\?$/);
     expect(w.officers.inquiry?.proposal).toMatchObject({ kind: "steer" });
   });
 
@@ -83,7 +85,7 @@ describe("standing into danger", () => {
     for (const id of new Set(warned)) expect(warned.filter((x) => x === id).length).toBeLessThanOrEqual(2); // once, and once more as it nears
   });
 
-  it("the next mark of a trial: he proposes the master take her round it on its proper side", () => {
+  it("the next mark of a trial: the master proposes taking her round it on its proper side", () => {
     const w = createTrial("out-and-back", 1, { par: false });
     issueOrder(w, { kind: "make-sail", preset: "all plain sail" }); // what the master would carry: he stays quiet
     // The captain cons her straight at No. 1, allowing for her leeway, twice as she closes it.
@@ -99,9 +101,9 @@ describe("standing into danger", () => {
     sail(w, 180);
     aim();
     const { hit } = until(w, "Inquiry", 900);
-    expect(hit?.data).toMatchObject({ role: "first-lieutenant", kind: "standing-into-danger" });
+    expect(hit?.data).toMatchObject({ role: "master", kind: "standing-into-danger" });
     expect(w.officers.inquiry?.proposal).toEqual({ kind: "round", mark: "1", name: "No. 1", side: "starboard" });
-    expect(describeEvent(hit!, w)).toMatch(/Shall I have the master take her round it, leaving it to starboard\?$/);
+    expect(describeEvent(hit!, w)).toMatch(/Shall we take her round it, leaving it to starboard, sir\?$/);
   });
 
   it("while the master is conning her round the course, he leaves the pilotage to him", () => {
@@ -110,7 +112,7 @@ describe("standing into danger", () => {
     issueOrder(w, { kind: "sail-course" });
     const ev = sail(w, 1800, (types) => types.includes("Finished"));
     expect(ev.some((e) => e.type === "Finished")).toBe(true);
-    expect(ev.filter((e) => (e.type === "Inquiry" && e.data?.role === "first-lieutenant") || e.type === "CloseQuarters")).toEqual([]);
+    expect(ev.filter((e) => (e.type === "Inquiry" && COURSE_KINDS.includes(e.data?.kind as FindingKind)) || e.type === "CloseQuarters")).toEqual([]);
   });
 });
 
@@ -152,7 +154,7 @@ function trialAt(name: string, leg: number, at: { across: number; up: number }, 
   return w;
 }
 
-const ofHis = (ev: GameEvent[]) => ev.filter((e) => e.type === "Inquiry" && e.data?.role === "first-lieutenant").map((e) => e.data!.kind);
+const ofHis = (ev: GameEvent[]) => ev.filter((e) => e.type === "Inquiry" && COURSE_KINDS.includes(e.data?.kind as FindingKind)).map((e) => e.data!.kind);
 
 describe("the course", () => {
   it("the next mark on the wrong hand: he asks before she passes it, and proposes rounding it properly", () => {
@@ -163,9 +165,9 @@ describe("the course", () => {
     const aimAt = { x: no1.x - 555 * Math.sin(Math.PI / 4), y: no1.y - 555 * Math.cos(Math.PI / 4) };
     issueOrder(w, { kind: "steer", heading: ((Math.atan2(aimAt.x - w.ship.x, aimAt.y - w.ship.y) * 180) / Math.PI + 360) % 360 });
     const { hit } = until(w, "Inquiry", 1200);
-    expect(hit?.data).toMatchObject({ role: "first-lieutenant", kind: "wrong-side" });
+    expect(hit?.data).toMatchObject({ role: "master", kind: "wrong-side" });
     expect(w.officers.inquiry?.proposal).toEqual({ kind: "round", mark: "1", name: "No. 1", side: "starboard" });
-    expect(describeEvent(hit!, w)).toMatch(/This course leaves No\. 1 to larboard, sir, and the course wants it to starboard\. Shall I have the master take her round it, leaving it to starboard\?$/);
+    expect(describeEvent(hit!, w)).toMatch(/As she lies, sir, we shall leave No\. 1 to larboard, and our orders are to leave it to starboard\. Shall we take her round it, leaving it to starboard, sir\?$/);
   });
 
   it("passing a mark on its proper side, a cable off, raises nothing about the wrong side", () => {
@@ -189,9 +191,9 @@ describe("the course", () => {
     const mid = { x: (a!.x + b!.x) / 2, y: (a!.y + b!.y) / 2 };
     issueOrder(w, { kind: "steer", heading: ((Math.atan2(mid.x - w.ship.x, mid.y - w.ship.y) * 180) / Math.PI + 360) % 360 });
     const { hit } = until(w, "Inquiry", 600);
-    expect(hit?.data).toMatchObject({ role: "first-lieutenant", kind: "finish-early" });
+    expect(hit?.data).toMatchObject({ role: "master", kind: "finish-early" });
     expect(w.officers.inquiry?.proposal).toEqual({ kind: "sail-course" });
-    expect(describeEvent(hit!, w)).toMatch(/we'll cross the finish line with the gate still to pass, sir\. Shall the master sail the rest of the course\?$/);
+    expect(describeEvent(hit!, w)).toMatch(/As she lies, sir, we shall cross the finish line with the gate still to pass\. Shall we sail the rest of the course, sir\?$/);
   });
 
   it("overstanding the lay line: two minutes on, he suggests going about", () => {
@@ -204,7 +206,7 @@ describe("the course", () => {
     expect(ofHis(all)).toEqual(["overstood"]);
     expect(hit!.t - t0).toBeGreaterThanOrEqual(120);
     expect(w.officers.inquiry?.proposal).toEqual({ kind: "tack" });
-    expect(describeEvent(hit!, w)).toMatch(/I believe we've overstood No\. 1 a little, sir\. She'd fetch it on the other tack now\. Shall we go about\?$/);
+    expect(describeEvent(hit!, w)).toMatch(/I believe we have stood on a little too far, sir\. She would fetch No\. 1 on the other tack now\. Shall we go about, sir\?$/);
   });
 
   it("overstanding, told no: he speaks again only as she stands on a point further, and not before", () => {
@@ -235,7 +237,7 @@ describe("the course", () => {
     const { all, hit } = until(w, "Inquiry", 900);
     expect(ofHis(all)).toEqual(["not-making-ground"]);
     expect(w.officers.inquiry?.proposal).toEqual({ kind: "sail-course" });
-    expect(describeEvent(hit!, w)).toMatch(/We're not closing No\. 1, sir: she's hove to, and the clock running\. Shall the master sail the rest of the course\?$/);
+    expect(describeEvent(hit!, w)).toMatch(/We gain nothing on No\. 1, sir: she's hove to, and the clock running\. Shall the master sail the rest of the course, sir\?$/);
   });
 
   it("drifting off her station by the mark boat: he asks to bring her to again", () => {
@@ -246,7 +248,7 @@ describe("the course", () => {
     issueOrder(w, { kind: "heave-to" });
     const { all, hit } = until(w, "Inquiry", 900);
     expect(all.some((e) => e.type === "StationTaken")).toBe(true);
-    expect(hit?.data).toMatchObject({ role: "first-lieutenant", kind: "losing-station" });
+    expect(hit?.data).toMatchObject({ role: "master", kind: "losing-station" });
     expect(w.officers.inquiry?.proposal).toEqual({ kind: "bring-to", target: "boat", name: "the mark boat" });
   });
 });
@@ -291,7 +293,7 @@ describe("the time allowed", () => {
       issueOrder(w, trial === "bring-to" ? { kind: "bring-to", target: "boat", name: "the mark boat" } : { kind: "sail-course" });
       const ev = sail(w, 3 * 3600, (types) => types.includes("Finished"));
       expect(ev.some((e) => e.type === "Finished")).toBe(true);
-      expect(ev.filter((e) => e.data?.role === "first-lieutenant")).toEqual([]);
+      expect(ev.filter((e) => COURSE_KINDS.includes(e.data?.kind as FindingKind))).toEqual([]);
     });
   }
 
@@ -307,7 +309,7 @@ describe("the time allowed", () => {
     }
     expect(hit?.data).toMatchObject({ role: "first-lieutenant", kind: "time-at-risk" });
     expect(w.officers.inquiry?.proposal).toEqual({ kind: "sail-course" });
-    expect(describeEvent(hit!, w)).toMatch(/The clock's running hard against us, sir\. At this rate I make it we'll be outside the time allowed by \w+ minutes?\. Shall the master sail the rest of the course\?$/);
+    expect(describeEvent(hit!, w)).toMatch(/Time is against us, sir\. At this rate I fear we shall be outside the time allowed by \w+ minutes?\. Shall the master sail the rest of the course, sir\?$/);
     answerInquiry(w, false);
     // Told no, he warns again only as it grows worse: ten minutes over, twenty, forty and so on. His
     // estimate jumps about while she is hove to, so a warning may skip a level, but never repeats one.

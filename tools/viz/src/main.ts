@@ -163,7 +163,7 @@ function buildGui(): void {
   const names: Record<keyof Layers, string> = {
     grid: "lat/long grid", wind: "wind and current grid", objects: "buoys and boats", course: "course, rounding arrows", track: "track", events: "event flags", nav: "mark, lay lines, lane", deadAngle: "dead angle",
     hull: "hull and heel", rig: "yards and sails", sailForces: "force on each sail", rudder: "rudder", motion: "speed and wind vectors",
-    forces: "forces by source", intent: "helm target, phase", ghost: "prediction (2 min)", reckoning: "1st lieutenant's reckoning",
+    forces: "forces by source", intent: "helm target, phase", ghost: "prediction (2 min)", reckoning: "master's reckoning",
   };
   for (const k of Object.keys(names) as (keyof Layers)[]) {
     const c = L.add(layers, k).name(names[k]);
@@ -187,7 +187,7 @@ function buildLegend(): void {
     ["reefed", COLORS.reefed], ["furled", COLORS.furled], ["lost", COLORS.lost],
     ["sails", COLORS.forces.sails!], ["hull lift", COLORS.forces.hullLift!], ["cross-flow", COLORS.forces.crossflow!],
     ["resistance", COLORS.forces.resistance!], ["induced", COLORS.forces.inducedDrag!], ["rudder", COLORS.forces.rudder!],
-    ["start", COLORS.start], ["finish", COLORS.finish], ["gate", COLORS.gate], ["next mark", COLORS.rounding], ["done", COLORS.done], ["master's aim", COLORS.aim], ["current", COLORS.current], ["1st lt's reckoning", COLORS.reckoning],
+    ["start", COLORS.start], ["finish", COLORS.finish], ["gate", COLORS.gate], ["next mark", COLORS.rounding], ["done", COLORS.done], ["master's aim", COLORS.aim], ["current", COLORS.current], ["master's reckoning", COLORS.reckoning],
   ];
   $("legend").innerHTML = items.map(([n, c], i) => `${i === 4 || i === 11 || i === 17 ? "<br>" : ""}<i style="background:${hex(c)}"></i>${n}`).join("");
 }
@@ -447,7 +447,9 @@ function officersPanel(frame: Frame): void {
   ];
   for (const f of o.findings) {
     const run = Math.max(0, Math.min(f.grace, frame.t - (f.dueAt - f.grace)));
-    const clockText = f.state === "watching" ? `${dur(run)} of ${dur(f.grace)}` : f.state;
+    // Declined: when he may raise it again, or only if it grows worse.
+    const again = f.state !== "declined" ? "" : f.againAt === null || f.againAt === undefined ? ", again only if worse" : f.againAt > frame.t ? `, again in ${dur(f.againAt - frame.t)}` : ", may raise it again";
+    const clockText = f.state === "watching" ? `${dur(run)} of ${dur(f.grace)}` : `${f.state}${again}`;
     rows.push(`<div class="finding ${f.state}">${f.role}: ${f.kind.replace(/-/g, " ")} (${f.nature}), ${clockText}<br><span class="dim">proposes ${esc(f.proposal)}</span></div>`);
   }
   if (!o.findings.length) rows.push("<div>nothing noticed</div>");

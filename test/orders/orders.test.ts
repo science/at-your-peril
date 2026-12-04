@@ -139,7 +139,10 @@ describe("events", () => {
     issueOrder(w, { kind: "steer", heading: 90 });
     scheduleWindChange(w.wind, { at: 60, over: 60, toDir: 20 });
     const events = sail(w, 300);
-    expect(events.some((e) => e.type === "WindShift")).toBe(true);
+    const shift = events.find((e) => e.type === "WindShift");
+    expect(shift).toBeDefined();
+    // Heading east with the wind from the north, a wind from north-north-east has come nearer her bow: it hauls forward.
+    expect(shift!.data).toMatchObject({ forward: true });
   });
 
   it("a sudden shift that heads her when steering a course takes her aback, and is reported at once", () => {

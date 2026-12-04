@@ -14,7 +14,7 @@ import { bearingLabel, shipLabel, type BearingMarks } from "./bearings.ts";
 export interface Layers {
   grid: boolean; wind: boolean; objects: boolean; course: boolean; track: boolean; events: boolean; nav: boolean; deadAngle: boolean;
   hull: boolean; rig: boolean; sailForces: boolean; rudder: boolean; motion: boolean; forces: boolean; intent: boolean; ghost: boolean;
-  /** The first lieutenant's reckoning (absent in older saved settings: drawn). */
+  /** The master's reckoning (absent in older saved settings: drawn). */
   reckoning?: boolean;
 }
 
@@ -386,7 +386,7 @@ function drawGhost(s: Scene, c: Camera, ship: ShipFrame, ghost: { x: number; y: 
   label(s, `in ${Math.round((ghost.length - 1) * 2)} s`, q.x + 10, q.y + 6, COLORS.ghost, 10);
 }
 
-/** The first lieutenant's reckoning: a dashed track (his guess at the gusts, not the truth), and a ring where it puts her very close aboard something. */
+/** The master's reckoning: a dashed track (his guess at the gusts, not the truth), and a ring where it puts her very close aboard something. */
 function drawReckoning(s: Scene, c: Camera, r: NonNullable<NonNullable<Frame["officers"]>["reckoning"]>, t: number): void {
   for (let i = 1; i < r.track.length; i += 2) {
     const a = worldToScreen(c, r.track[i - 1]!), b = worldToScreen(c, r.track[i]!);
@@ -397,7 +397,7 @@ function drawReckoning(s: Scene, c: Camera, r: NonNullable<NonNullable<Frame["of
     const p = worldToScreen(c, r.danger);
     s.world.circle(p.x, p.y, 9).stroke({ width: 2, color: COLORS.reckoning, alpha: 0.95 });
     const secs = Math.max(0, Math.round(r.danger.t - t));
-    label(s, `1st lt: close aboard ${r.danger.name} in ${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, "0")}`, p.x + 12, p.y - 6, COLORS.reckoning, 10);
+    label(s, `master: close aboard ${r.danger.name} in ${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, "0")}`, p.x + 12, p.y - 6, COLORS.reckoning, 10);
   }
 }
 

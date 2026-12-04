@@ -72,7 +72,7 @@ describe("the REPL session", () => {
     const out = tick(s, 300); // coming round, then steady on the course: the order is done
     expect(s.clock.paused).toBe(true);
     expect(out.at(-1)).toMatch(/Your orders, sir\?/);
-    expect(out.some((l) => /Steady as she goes/.test(l))).toBe(true);
+    expect(out.some((l) => /Steady, sir/.test(l))).toBe(true);
   });
 
   it("with auto-pause off, reports events and runs on", () => {
@@ -82,7 +82,7 @@ describe("the REPL session", () => {
     const out = tick(s, 300);
     expect(s.clock.paused).toBe(false);
     expect(s.clock.world.t).toBe(300);
-    expect(out.some((l) => /Steady as she goes/.test(l))).toBe(true);
+    expect(out.some((l) => /Steady, sir/.test(l))).toBe(true);
   });
 
   it("auto-pause normal, aggressive or off: chosen in the REPL, shown in the status", () => {
@@ -104,7 +104,7 @@ describe("the REPL session", () => {
     execute(s, "x5");
     const out: string[] = [];
     for (let i = 0; i < 60; i++) out.push(...tick(s, 1));
-    expect(out.join("\n")).toMatch(/Sail set as ordered/);
+    expect(out.join("\n")).toMatch(/She's under /);
     expect(out.join("\n")).toMatch(/She's round, sir/);
     expect(out.join("\n")).not.toMatch(/⚑/);
     expect(s.clock.paused).toBe(false);
@@ -139,7 +139,7 @@ describe("the REPL session", () => {
     const out: string[] = [];
     // Other reports (strain aloft) may stop her on the way: "next" again until the order is done.
     for (let i = 0; i < 5 && s.clock.world.order; i++) out.push(...execute(s, "next"));
-    expect(out.some((l) => /Steady as she goes/.test(l))).toBe(false); // steady on the course is not the end of it
+    expect(out.some((l) => /Steady, sir/.test(l))).toBe(false); // steady on the course is not the end of it
     expect(out.some((l) => /We've run our 9\.3 cables, sir/.test(l))).toBe(true);
     expect(s.clock.paused).toBe(true);
     expect(s.clock.world.order).toBeNull();
@@ -177,7 +177,7 @@ describe("the REPL session", () => {
     // "next" sees the wear through; the open course after it is run on only when the captain says yes.
     for (let i = 0; i < 10 && (s.clock.world.order || s.clock.world.queue); i++) out.push(...execute(s, s.askedNext ? "yes" : "next"));
     expect(out.some((l) => /She's round, sir, .* Now steer S\./.test(l))).toBe(true);
-    expect(out.some((l) => /Steady as she goes, sir: S\./.test(l))).toBe(true);
+    expect(out.some((l) => /Steady, sir: S\./.test(l))).toBe(true);
   });
 
   it("in dev mode, an order that starts like a dev command is still an order", () => {

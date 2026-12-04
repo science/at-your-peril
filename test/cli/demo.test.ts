@@ -74,7 +74,7 @@ describe("the milestone 1 demo, played through the REPL", () => {
     say(s, "autopause off", log);
     const galeFrom = log.length;
     until(s, "wait 10", lost, log);
-    const warned = indexOf(log, /complaining/, galeFrom);
+    const warned = indexOf(log, /I'm afraid of the/, galeFrom);
     const carried = indexOf(log, /topgallant mast has carried away/, galeFrom);
     expect(warned).toBeGreaterThan(-1);
     expect(carried).toBeGreaterThan(warned);

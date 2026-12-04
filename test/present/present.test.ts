@@ -40,7 +40,7 @@ describe("text", () => {
 
   it("gives the period calls and officers' reports for events", () => {
     const w = frigateAtSea();
-    expect(describeEvent({ t: 0, type: "ManoeuvrePhase", significance: 0, data: { kind: "tack", phase: "helm's a-lee" } }, w)).toBe("“Helm's a-lee!”");
+    expect(describeEvent({ t: 0, type: "ManoeuvrePhase", significance: 0, data: { kind: "tack", phase: "helm's a-lee" } }, w)).toBe("“Helm's a-lee! Off tacks and sheets!”");
     expect(describeEvent({ t: 0, type: "SparCarriedAway", significance: 3, data: { section: "fore-topgallant" } }, w))
       .toMatch(/fore topgallant mast has carried away/i);
     expect(describeEvent({ t: 0, type: "SailHandled", significance: 0, data: {} }, w)).toBeNull();
@@ -50,16 +50,32 @@ describe("text", () => {
     const w = frigateAtSea({ heading: 90 });
     const step = (data: Record<string, unknown>) => describeEvent({ t: 0, type: "OrderStepDone", significance: 0, data }, w);
     expect(step({ kind: "wear", next: "steer", then: { kind: "steer", heading: 180 } })).toBe("She's round, sir, on the larboard tack. Now steer S.");
-    expect(step({ kind: "make-sail", next: "tack", then: { kind: "tack" } })).toBe("Sail set as ordered, sir. Now come about.");
+    expect(step({ kind: "make-sail", next: "tack", then: { kind: "tack" } })).toBe("She's under plain sail, sir. Now come about.");
     expect(step({ kind: "round", next: "make-for", then: { kind: "make-for", target: "1", name: "No. 1" } })).toBe("Done, sir. Now make for No. 1.");
   });
 
-  it("reports spars complaining together in one breath", () => {
+  it("reports spars over-pressed together in one breath", () => {
     const w = frigateAtSea();
     const say = (sections: string[]) => describeEvent({ t: 0, type: "Overpressed", significance: 2, data: { sections } }, w);
-    expect(say(["main-topgallant"])).toMatch(/^The main topgallant mast is complaining/);
-    expect(say(["fore-topgallant", "main-topgallant", "mizzen-topgallant"])).toMatch(/^The fore, main and mizzen topgallant masts are complaining/);
-    expect(say(["jibboom", "main-top"])).toMatch(/^The jib-boom and main topmast are complaining/);
+    expect(say(["main-topgallant"])).toBe("I'm afraid of the main topgallant mast, sir. She's over-pressed.");
+    expect(say(["fore-topgallant", "main-topgallant", "mizzen-topgallant"])).toMatch(/^I'm afraid of the fore, main and mizzen topgallant masts, sir/);
+    expect(say(["jibboom", "main-top"])).toMatch(/^I'm afraid of the jib-boom and main topmast, sir/);
+  });
+
+  it("speaks in the period's words (docs/references/period-language.md)", () => {
+    const w = frigateAtSea({ heading: 225 });
+    const say = (type: string, data: Record<string, unknown> = {}) => describeEvent({ t: 0, type, significance: 2, data }, w);
+    expect(say("OrderCompleted", { kind: "steer" })).toBe("Steady, sir: SW.");
+    expect(say("MissedStays")).toBe("She's missed stays, sir! She's falling off on her former tack.");
+    expect(say("WindShift", { to: 258.75, forward: true })).toBe("The wind's hauling forward, sir: W by S now.");
+    expect(say("WindShift", { to: 315, forward: false })).toBe("The wind's come aft, sir: NW now.");
+    expect(say("StartCrossed")).toBe("We're across the line, sir, and I've noted the time.");
+    const call = (phase: string) => say("ManoeuvrePhase", { phase });
+    expect(call("ready about")).toBe("“Hands about ship!”");
+    expect(call("helm's a-lee")).toBe("“Helm's a-lee! Off tacks and sheets!”");
+    expect(call("up helm")).toBe("“Hands wear ship! Up helm!”");
+    expect(call("gybe")).toBe("“Square the after yards!”");
+    expect(call("back the main topsail")).toBe("“Back the main topsail!”");
   });
 
   it("speaks of knots and sternway as a seaman would", () => {

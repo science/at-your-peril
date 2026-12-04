@@ -98,7 +98,7 @@ describe.skipIf(!RUN)("the god-view page", () => {
     expect(await page.textContent("#hud")).toMatch(/log \d+\.\d\d kn/);
     expect(await page.textContent("#captain")).toMatch(/the captain is told/);
     expect(await page.locator("#stress .bar").count()).toBeGreaterThan(5);
-    expect(await page.textContent("#log")).toMatch(/Sail set as ordered/);
+    expect(await page.textContent("#log")).toMatch(/She's under /);
     await shot("live");
     expect(errors).toEqual([]);
   });

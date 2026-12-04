@@ -32,7 +32,7 @@ describe("sea trials, played through the REPL", () => {
     say(s, "make sail plain sail", log);
     say(s, "sail the course", log);
     until(s, "next 10", () => ex.progress.leg >= 1, log);
-    expect(has(log, /over the line/)).toBe(true);
+    expect(has(log, /across the line/)).toBe(true);
     expect(has(log, /Through the gate/)).toBe(true);
     say(s, "make for no. 1", log);
     until(s, "next 10", () => !w.order, log);

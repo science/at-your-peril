@@ -4,6 +4,7 @@
  * he knows, and qualitative. No figures at all: Jev is not a calculator, and officers do not think in
  * decimals (docs/references/jev.md). Each field is one short sentence or two.
  */
+import { ROLE_OF } from "../orders/lieutenant.ts";
 import { toKnots } from "../core/units.ts";
 import { estimateFinish, nextWaypoint } from "../orders/objectives.ts";
 import type { Finding } from "../orders/officers.ts";
@@ -81,7 +82,9 @@ export function describeSituation(world: World, finding: Pick<Finding, "kind" | 
   const lately = opts.declined === 0 ? "The captain has not had to answer any advice lately."
     : `The captain has declined his officers' advice ${opts.declined === 1 ? "once" : opts.declined === 2 ? "twice" : "several times"} lately.`;
   const captain = lately;
-  const role = "First lieutenant of a frigate; a competent officer who trusts and respects his captain.";
+  // The officer whose matter it is (ROLE_OF): the master for the ship's track, the first lieutenant for the captain's aims.
+  const who = finding && ROLE_OF[finding.kind] === "master" ? "Master" : "First lieutenant";
+  const role = `${who} of a frigate; a competent officer who trusts and respects his captain.`;
   const all = { role, situation, orders, ship, noticed, captain };
   return Object.fromEntries(Object.entries(all).map(([k, v]) => [k, noFigures(v)])) as unknown as Situation;
 }

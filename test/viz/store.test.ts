@@ -72,7 +72,7 @@ describe("the page's frame store", () => {
     st.addFrames(recordTack(120));
     const ev = st.events();
     expect(ev.length).toBeGreaterThan(2);
-    expect(ev[0]).toMatchObject({ type: "ManoeuvrePhase", text: "“Ready about! Stations for stays!”" });
+    expect(ev[0]).toMatchObject({ type: "ManoeuvrePhase", text: "“Hands about ship!”" });
     expect(typeof ev[0]!.x).toBe("number");
   });
 

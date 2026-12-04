@@ -9,7 +9,7 @@ import { issueOrder } from "../../src/orders/orders.ts";
 import { aboutWords, describeSituation } from "../../src/present/situation.ts";
 import { sail } from "../orders/support.ts";
 
-describe("the first lieutenant's situation, in words", () => {
+describe("the officer's situation, in words", () => {
   it("a trial under way, the captain's order, what he has noticed, and how the captain has taken advice", () => {
     const w = createTrial("windward-leeward");
     issueOrder(w, { kind: "make-sail", preset: "all plain sail" });
@@ -17,11 +17,11 @@ describe("the first lieutenant's situation, in words", () => {
     sail(w, 900, (types) => types.includes("Inquiry"));
     const f = w.officers.findings.find((x) => x.kind === "overstood")!;
     const s = describeSituation(w, f, { declined: 1 });
-    expect(s.role).toMatch(/^First lieutenant of a frigate; a competent officer who trusts and respects his captain\.$/);
+    expect(s.role).toMatch(/^Master of a frigate; a competent officer who trusts and respects his captain\.$/); // overstanding is the master's to speak of
     expect(s.situation).toMatch(/^A sea trial, windward and leeward; the clock started (a few|about \w+) minutes ago; next: the gate\. Well inside the time allowed so far\.$/);
     expect(s.orders).toMatch(/^The captain ordered full and by, starboard tack (about a quarter of an hour|about \w+ minutes) ago; it is carried out\.$/);
     expect(s.ship).toMatch(/^Close-hauled on the starboard tack, making about \w+ knots, under all plain sail\.$/);
-    expect(s.noticed).toBe("I believe we've overstood the gate a little, sir. She'd fetch it on the other tack now.");
+    expect(s.noticed).toMatch(/^(I believe we have stood on a little too far|We have stood on too far|We have stood on a great deal too far), sir\. She would (fetch the gate on the other tack now|have fetched the gate on the other tack long since)\.$/);
     expect(s.captain).toBe("The captain has declined his officers' advice once lately.");
   });
 

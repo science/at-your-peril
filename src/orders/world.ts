@@ -210,7 +210,7 @@ function watchFor(world: World, tel: Telemetry): GameEvent[] {
   const windDir = world.wind.meanDir + world.wind.veer; // ignoring gusts' flicker
   const shift = norm180(windDir - w.windDir);
   if (Math.abs(shift) >= POINT) {
-    events.push({ t, type: "WindShift", significance: Math.abs(shift) >= 2 * POINT ? 2 : 1, data: { from: w.windDir, to: windDir, veered: shift > 0 } });
+    events.push({ t, type: "WindShift", significance: Math.abs(shift) >= 2 * POINT ? 2 : 1, data: { from: w.windDir, to: windDir, veered: shift > 0, forward: Math.abs(norm180(windDir - world.ship.heading)) < Math.abs(norm180(w.windDir - world.ship.heading)) } });
     w.windDir = windDir;
   }
   const force = beaufortForce(toKnots(world.wind.meanSpeed));

@@ -12,7 +12,8 @@ import type { GameEvent, World } from "../orders/world.ts";
 import { describeOrder, sectionName, type CaptainView } from "./view.ts";
 import type { OrderSpec } from "../orders/types.ts";
 import type { Inquiry, OfficerRole, PointOfSail } from "../orders/officers.ts";
-import { resolvePreset } from "../ship/ship.ts";
+import { presetSet, resolvePreset } from "../ship/ship.ts";
+import { ROLE_OF } from "../orders/lieutenant.ts";
 
 const START_HOUR = 8; // the game opens at eight bells in the morning watch
 const WATCHES: [number, number, string][] = [
@@ -57,17 +58,18 @@ export function statusLine(v: CaptainView): string {
   return parts.join(" | ");
 }
 
+/** The words of command for each phase of a manoeuvre (period-language.md, note 12; the user's choices, 2026-12-04). */
 const CALLS: Record<string, string> = {
-  "ready about": "Ready about! Stations for stays!",
-  "helm's a-lee": "Helm's a-lee!",
+  "ready about": "Hands about ship!",
+  "helm's a-lee": "Helm's a-lee! Off tacks and sheets!",
   "mainsail haul": "Mainsail haul!",
   "let go and haul": "Let go and haul!",
   "pay off": "Back the head yards! Let her pay off!",
-  "up helm": "Up helm! Brail up the spanker!",
-  "gybe": "Haul round the yards! Gybe the spanker!",
+  "up helm": "Hands wear ship! Up helm!",
+  "gybe": "Square the after yards!",
   "come to": "Bring her to!",
   "haul up the courses": "Clew up the courses!",
-  "back the main topsail": "Main topsail to the mast!",
+  "back the main topsail": "Back the main topsail!",
 };
 
 const pick = (t: number, variants: string[]) => variants[Math.floor(t / 0.5) % variants.length]!;
@@ -79,11 +81,11 @@ function orderDone(e: GameEvent, world: World): string | null {
   const kind = d.kind;
   const v = world.ship;
   if (kind === "steer" && d.distanceNm !== undefined) return `We've run our ${distanceWords(Number(d.distanceNm))}, sir. Steady on ${compassName(v.heading)}.`;
-  if (kind === "steer") return `Steady as she goes, sir: ${compassName(v.heading)}.`;
+  if (kind === "steer") return `Steady, sir: ${compassName(v.heading)}.`;
   if (kind === "tack" || kind === "wear") return `She's round, sir, on the ${tackOf(world)} tack.`;
   if (kind === "full-and-by") return `Full and by, sir: ${compassName(v.heading)}.`;
   if (kind === "beat-to") return "We've fetched the mark, sir.";
-  if (kind === "make-sail") return "Sail set as ordered, sir.";
+  if (kind === "make-sail") { const plan = presetSet(world.ship, world.cls); return plan ? `She's under ${plan}, sir.` : "Sail set as ordered, sir."; }
   return null;
 }
 
@@ -94,13 +96,14 @@ export function describeEvent(e: GameEvent, world: World): string | null {
       const call = CALLS[String(d.phase)];
       return call ? `“${call}”` : null;
     }
-    case "MissedStays": return pick(e.t, ["She's missed stays, sir! Falling off on the old tack.", "She won't come round, sir. In irons!"]);
+    case "MissedStays": return pick(e.t, ["She's missed stays, sir! She's falling off on her former tack.", "She won't come round, sir. In irons!"]);
     case "ManoeuvreCompleted":
       return d.kind === "heave-to" ? "Hove to, sir." : null;
     case "OrderCompleted": return orderDone(e, world);
     case "OrderStepDone": return `${orderDone(e, world) ?? "Done, sir."} Now ${describeOrder(d.then as OrderSpec)}.`;
     case "SailPlanSet": return null; // reported through the order
-    case "WindShift": return `The wind's ${d.veered ? "veering" : "backing"}, sir: ${compassName(Number(d.to))} now.`;
+    // Said as the seaman feels it, relative to her (Falconer's "veer" is the wind drawing aft), not clockwise or anticlockwise.
+    case "WindShift": return `The wind's ${d.forward ? "hauling forward" : "come aft"}, sir: ${compassName(Number(d.to))} now.`;
     case "WindRising": return pick(e.t, [
       `Wind's freshening, sir: force ${d.force}, ${beaufortName(Number(d.force)).toLowerCase()}.`,
       `It's coming on to blow, sir: force ${d.force}.`,
@@ -108,7 +111,7 @@ export function describeEvent(e: GameEvent, world: World): string | null {
     case "WindFalling": return `Wind's easing, sir: force ${d.force}, ${beaufortName(Number(d.force)).toLowerCase()}.`;
     case "Overpressed": {
       const ids = (d.sections as string[] | undefined) ?? [String(d.section)];
-      return `The ${listSections(ids)} ${ids.length > 1 ? "are" : "is"} complaining, sir. She's carrying a press of sail.`;
+      return `I'm afraid of the ${listSections(ids)}, sir. She's over-pressed.`;
     }
     case "SparCarriedAway": return `The ${sectionName(String(d.section))} has carried away, sir!`;
     case "TakenAback": return "She's taken aback, sir!";
@@ -129,7 +132,7 @@ export function describeEvent(e: GameEvent, world: World): string | null {
       }
     }
     case "ContactEnded": return null;
-    case "StartCrossed": return "We're over the line, sir. The clock is running.";
+    case "StartCrossed": return "We're across the line, sir, and I've noted the time.";
     case "MarkRounded": return `${objectName(world, d.mark)} rounded, sir: ${duration(Number(d.elapsed))}.`;
     case "GatePassed": return `Through the gate, sir: ${duration(Number(d.elapsed))}.`;
     case "WrongSide": return `We've gone the wrong side of ${objectName(world, d.mark)}, sir! It's to be left to ${d.side}. We must go back round it.`;
@@ -207,21 +210,47 @@ function bearingWords(world: World, id: unknown): string {
   return describeRelative(norm180((Math.atan2(o.x - world.ship.x, o.y - world.ship.y) * 180) / Math.PI - world.ship.heading));
 }
 
-/** The first lieutenant's question for a proposal: the sentence he ends with, and the question alone. */
-function lieutenantAsks(p: OrderSpec | null | undefined, f: Record<string, string>): [string, string] {
+/**
+ * The question an officer ends with for a proposal: the sentence he speaks, and the question alone
+ * for the call for orders. A movement of the ship is "Shall we...?" (period-language.md, note 1); the
+ * first lieutenant proposing that the master con her names him.
+ */
+function asks(p: OrderSpec | null | undefined, f: Record<string, string>, role: OfficerRole): [string, string] {
   if (!p) return ["", ""];
+  const q = (body: string, short = body): [string, string] => [`${body}, sir?`, `${short}?`];
+  const master = role === "first-lieutenant" ? "Shall the master" : null;
   switch (p.kind) {
-    case "round": return [`Shall I have the master take her round it, leaving it to ${p.side}?`, `Shall the master round ${p.name} to ${p.side}?`];
-    case "steer": return f.alter ? [`Shall I alter course ${f.alter}?`, `Shall I alter course ${f.alter}?`] : [`Shall I steer ${compassName(p.heading)}?`, `Shall I steer ${compassName(p.heading)}?`];
-    case "sail-course": return ["Shall the master sail the rest of the course?", "Shall the master sail the rest of the course?"];
-    case "make-for": return [`Shall the master make for ${p.name}?`, `Shall the master make for ${p.name}?`];
-    case "bring-to": return [`Shall I bring her to again by ${p.name}?`, `Shall I bring her to again by ${p.name}?`];
-    case "tack": return ["Shall we go about?", "Shall we go about?"];
-    case "heave-to": return ["Shall I heave her to?", "Shall I heave her to?"];
-    case "carry-sail": return ["Shall the master make all the sail she'll bear?", "Shall the master make all the sail she'll bear?"];
-    default: return [`Shall I ${describeOrder(p)}?`, `Shall I ${describeOrder(p)}?`];
+    case "round": return master ? q(`${master} take her round ${p.name}, leaving it to ${p.side}`, `${master} round ${p.name} to ${p.side}`) : q(`Shall we take her round it, leaving it to ${p.side}`, `Shall we round ${p.name} to ${p.side}`);
+    case "steer": return f.alter ? q(`Shall we alter course ${f.alter}`) : q(`Shall we steer ${compassName(p.heading)}`);
+    case "sail-course": return q(`${master ?? "Shall we"} sail the rest of the course`);
+    case "make-for": return q(`${master ?? "Shall we"} make for ${p.name}`);
+    case "bring-to": return q(`Shall we bring her to again by ${p.name}`);
+    case "tack": return q("Shall we go about");
+    case "heave-to": return q("Shall we heave to");
+    case "carry-sail": return q("Shall the master make all the sail she'll bear");
+    default: return q(`Shall we ${describeOrder(p)}`);
   }
 }
+
+/** Who speaks of a finding: the course and objectives by ROLE_OF, the sail by the master. */
+const roleOf = (kind: string): OfficerRole => ROLE_OF[kind] ?? "master";
+
+/** "We gain nothing on No. 3, sir: she's hove to, and the clock running." */
+function groundWords(name: string, how: string | undefined): string {
+  switch (how) {
+    case "hove-to": return `We gain nothing on ${name}, sir: she's hove to, and the clock running.`;
+    case "opening": return `We lose ground on ${name}, sir; she opens the distance.`;
+    case "little": return `We gain little on ${name}, sir; she makes but little way toward it.`;
+    default: return `We gain nothing on ${name}, sir; she makes no way toward it.`;
+  }
+}
+
+/** Overstanding, in words that grow with how far she has stood on past the lay line. */
+const STOOD_ON = [
+  (name: string) => `I believe we have stood on a little too far, sir. She would fetch ${name} on the other tack now.`,
+  (name: string) => `We have stood on too far, sir. She would fetch ${name} on the other tack now.`,
+  (name: string) => `We have stood on a great deal too far, sir. She would have fetched ${name} on the other tack long since.`,
+];
 
 /** "The wind's on the beam now, sir." */
 const WIND_NOW: Record<PointOfSail, string> = {
@@ -252,49 +281,49 @@ const studdingSetNow = (world: World): boolean =>
 /** What the officer says when he asks (or, with no proposal, only mentions it). */
 export function inquiryWords(q: Pick<Inquiry, "kind" | "facts"> & { proposal?: OrderSpec | null }, world: World): string {
   const f = q.facts, pos = f.pointOfSail as PointOfSail, proposed = f.proposed ?? "";
-  const [ask] = lieutenantAsks(q.proposal, f);
+  const [ask] = asks(q.proposal, f, roleOf(q.kind));
   const end = (said: string) => (ask ? `${said} ${ask}` : said);
   switch (q.kind) {
     case "standing-into-danger":
-      return end(`${cap(f.name ?? "something")} is ${bearingWords(world, f.object)}, sir, and closing. On this heading I make it we'll ${f.touch === "yes" ? "run it down" : "pass very close aboard it, perhaps touch"}.`);
+      return end(`${cap(f.name ?? "something")} is ${bearingWords(world, f.object)}, sir. As she lies, I fear we shall ${f.touch === "yes" ? "run on board of it" : "pass very close aboard of it, and may touch it"}.`);
     case "wrong-side":
-      return end(`This course leaves ${f.name} to ${f.side === "larboard" ? "starboard" : "larboard"}, sir, and the course wants it to ${f.side}.`);
+      return end(`As she lies, sir, we shall leave ${f.name} to ${f.side === "larboard" ? "starboard" : "larboard"}, and our orders are to leave it to ${f.side}.`);
     case "finish-early":
-      return end(`On this heading we'll cross the finish line with ${f.name} still to ${f.what ?? "round"}, sir.`);
+      return end(`As she lies, sir, we shall cross the finish line with ${f.name} still to ${f.what ?? "round"}.`);
     case "overstood":
-      return end(`I believe we've overstood ${f.name} a little, sir. She'd fetch it on the other tack now.`);
+      return end(STOOD_ON[Math.min(2, Number(f.far ?? 0))]!(f.name ?? "the mark"));
     case "not-making-ground":
-      return end(`We're not closing ${f.name}, sir: ${f.how ?? "she's making no ground toward it"}.`);
+      return end(groundWords(f.name ?? "the mark", f.how));
     case "time-at-risk":
-      return end(`The clock's running hard against us, sir. At this rate I make it we'll be outside the time allowed by ${minutesWords(Number(f.overBy))}.`);
+      return end(`Time is against us, sir. At this rate I fear we shall be outside the time allowed by ${minutesWords(Number(f.overBy))}.`);
     case "losing-station":
       return end(`She's drifting off her station, sir: she'll be more than ${f.within ?? "a cable"} from ${f.name} within ${minutesWords(Number(f.inSeconds))}.`);
     case "studding-forward-of-beam":
       return `${WIND_NOW[pos]} The studding sails are doing no good, and the booms won't stand it long. Shall I take them in and leave her under ${proposed}?`;
     case "headed":
-      return `She's headed, sir: the wind has come ahead of our course and the sails are lifting. Shall I keep her full and by on the ${f.tack} tack?`;
+      return `The wind has headed us, sir, and the weather leeches are lifting. Shall we keep her full and by on the ${f.tack} tack, sir?`;
     case "could-carry-more":
       return studdingIn(world, proposed) && !studdingSetNow(world)
         ? `She'd carry her studding sails, sir, ${WIND_WITH[pos]}: ${gainWords(Number(f.gainKn))} more, I make it. Shall I set them?`
         : `She'll bear more sail than this, sir, ${WIND_WITH[pos]}: ${gainWords(Number(f.gainKn))} more under ${proposed}, I make it. Shall I make sail?`;
     case "pressed-hard":
-      return `${f.why === "straining" ? "She's pressed hard, sir, and the spars are complaining." : "She's carrying more sail than she'll bear if it freshens, sir."} Shall I shorten sail to ${proposed}?`;
+      return `${f.why === "straining" ? "She's over-pressed, sir, and I'm afraid of the spars." : "She's carrying more sail than she'll bear if it freshens, sir."} Shall I shorten sail to ${proposed}?`;
   }
 }
 
 /** The question alone, for the call for orders: "Shall I take in the studding sails?" */
 export function inquiryQuestion(q: Pick<Inquiry, "kind" | "facts" | "role"> & { proposal?: OrderSpec | null }, world: World): string {
   const proposed = q.facts.proposed ?? "";
-  if (q.role === "first-lieutenant") return lieutenantAsks(q.proposal, q.facts)[1];
+  if (ROLE_OF[q.kind]) return asks(q.proposal, q.facts, q.role)[1];
   switch (q.kind) {
     case "studding-forward-of-beam": return "Shall I take in the studding sails?";
-    case "headed": return "Shall I keep her full and by?";
+    case "headed": return "Shall we keep her full and by?";
     case "could-carry-more":
       return studdingIn(world, proposed) && !studdingSetNow(world) ? "Shall I set the studding sails?" : `Shall I make sail: ${proposed}?`;
     case "pressed-hard":
       return studdingSetNow(world) && !studdingIn(world, proposed) ? "Shall I take in the studding sails?" : `Shall I shorten sail to ${proposed}?`;
     default:
-      return lieutenantAsks(q.proposal, q.facts)[1];
+      return asks(q.proposal, q.facts, q.role)[1];
   }
 }
 

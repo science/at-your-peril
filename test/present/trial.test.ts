@@ -42,7 +42,7 @@ describe("the officers' words for a trial", () => {
   const say = (type: string, data: Record<string, unknown> = {}) => describeEvent({ t: 600, type, significance: 2, data } as GameEvent, w);
 
   it("reports the start, each mark, the gate and the finish against par", () => {
-    expect(say("StartCrossed")).toMatch(/over the line/i);
+    expect(say("StartCrossed")).toMatch(/across the line/i);
     expect(say("MarkRounded", { mark: "1", elapsed: 18 * 60 + 30 })).toBe("No. 1 rounded, sir: 18 minutes 30 seconds.");
     expect(say("GatePassed", { elapsed: 31 * 60 + 5 })).toMatch(/gate.*31 minutes 5 seconds/);
     expect(say("Finished", { elapsed: 78 * 60, penalties: 900, total: 93 * 60, withinLimit: true })).toBe(

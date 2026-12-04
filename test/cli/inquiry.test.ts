@@ -93,11 +93,11 @@ describe("the master's inquiry, in the game", () => {
     w.objects.push(createObject("can", { id: "7", name: "the Mewstone buoy", x: w.ship.x, y: w.ship.y - 1600 }));
     execute(s, "steer south");
     const out = execute(s, "wait 15");
-    expect(out.find((l) => l.includes("First lieutenant:"))).toMatch(/The Mewstone buoy is right ahead, sir, and closing/);
-    expect(out.at(-1)).toMatch(/^⚑ Shall I alter course a point to (larboard|starboard)\? \(yes; no; or a new order\)$/);
+    expect(out.find((l) => l.includes("Master:"))).toMatch(/The Mewstone buoy is right ahead, sir\. As she lies, I fear/);
+    expect(out.at(-1)).toMatch(/^⚑ Shall we alter course a point to (larboard|starboard)\? \(yes; no; or a new order\)$/);
     expect(execute(s, "I know, sir")).toEqual(["Aye aye, sir."]);
     const again = execute(s, "wait 15"); // once more, two minutes from it
-    expect(again.find((l) => l.includes("First lieutenant:"))).toMatch(/The Mewstone buoy is right ahead/);
+    expect(again.find((l) => l.includes("Master:"))).toMatch(/The Mewstone buoy is right ahead/);
     expect(execute(s, "I know, sir")).toEqual(["Aye aye, sir."]);
     const cry = execute(s, "wait 15");
     expect(cry.some((l) => /The Mewstone buoy close aboard, right ahead, sir!/.test(l))).toBe(true);
