@@ -1,9 +1,52 @@
 # The First Lieutenant Notices: Objectives, Forecasts and Speaking Up
 
-Status: proposed (2026-12-03), waiting for the user's decisions at the end. Builds on
+Status: L0 to L4 built (2026-12-04), with the god-view layers and a REPL demo. L5 is built
+offline (the situation writer, the corpus generator, the report); its paid Jev run waits for the
+user's approval. L6 waits for milestone 3. The user approved the plan and accepted all six
+recommendations below. What changed in the building is under "As built". Builds on
 `officers-who-notice.md` (built: findings, grace clocks, inquiries and answers), on the
 prediction ghost in `src/inspect/predict.ts`, and on `command-system.md` Part 3 and step C9
 (the master's reckoning).
+
+## As built (2026-12-04)
+
+The plan held. These are the places where playing it showed something better:
+
+- **Danger is judged on the closest approach, not on a forecast touch.** His reckoning runs on
+  its own guessed gusts, so a pass that touches in the true future can clear by a few metres in
+  his. He calls danger when his track comes within 12 m of an object's edge
+  (`DANGER_CLEARANCE`). The officer of the watch's cry still needs the dead-reckoned course to
+  touch.
+- **Dead reckoning serves only the officer of the watch's cry.** The first lieutenant uses the
+  cloned run-ahead alone. It is made on a new order or a material change (a new sail plan, a
+  manoeuvre finished, a contact, a change in the wind's force), then once a game minute. While
+  she sails within 50 m of what he reckoned, he keeps the old reckoning for up to three minutes.
+  With nothing in the sea within reach of six minutes' sailing, he makes none at all.
+- **The wrong hand is read from the geometry of his forecast,** not only from the course's own
+  WrongSide event. A ship that passes a mark and sails on never crosses the rounding ray, so the
+  event never fires. He finds where his track passes nearest the mark (within 4 cables), and
+  which hand the mark is on there. Two bugs were found by playing it. Mixing her true position
+  with his forecast track swung her direction the wrong way abeam of the mark. A pass closer than
+  24 m is too close to call either side, and is left to the danger check.
+- **A mark still to be rounded is answered by rounding it.** When danger comes from a mark of the
+  course, he proposes the master take her round it on its proper side, not an alteration of a
+  point that might leave it on the wrong hand.
+- **He keeps his own memory of what he has raised.** A material change (a wind shift) clears the
+  master's raised findings, because the right sail depends on the wind. It does not clear the
+  first lieutenant's: an overstood mark is still overstood after a shift of a point. His clear on
+  a new order or when she moves on to the next leg.
+- **Overstanding answers "not making ground" for that board.** A captain who said no to going
+  about has heard that she is sailing away from the mark; he is not told it again in other words.
+- **The estimate of the finish** reads the master's sail table and was calibrated against the
+  master's own runs: a beat at 62% of the speed the table gives close-hauled, and 45 seconds plus
+  a second per degree turned for each rounding.
+- **With nothing to propose, he remarks.** The time allowed under the master's conning, with all
+  the sail she can carry already in force, gets a Remark event (significance 1), not a question.
+- **The code layout:** `orders/lieutenant.ts` beside `orders/officers.ts`, rather than splitting
+  `officers.ts` into a folder; the two are about 300 lines each.
+- **Cost:** with the captain conning in a trial, the game runs at about 1,500 game seconds per
+  wall second on the dev VM (×100 needs 100), against 5,000 with the officers off. The slowest
+  single step, when a reckoning is made, takes about 90 ms.
 
 ## The idea (the user's direction)
 
@@ -318,7 +361,8 @@ later, in giving officers character.
 - **Objectives,** in the officers panel: each with its source and state (on track, at risk,
   failing), and the estimated finishing time against the time allowed and par.
 - **His reckoning on the chart:** a second ghost track in its own colour beside the true ghost,
-  with a marker where it forecasts a contact or a wrong-side pass.
+  with a marker where it forecasts a contact or a wrong-side pass. (Built: the track, and a ring
+  where it passes close aboard. A marker for a wrong-side pass is not built.)
 - **His findings,** with their clocks and proposals, in the same list as the master's, labelled by
   role.
 - **A flag** where each of his inquiries was raised, as the master's are now.
@@ -368,28 +412,64 @@ Each step lands green, with its god-view layer and a REPL demo script, and is pu
 - **L6, character (milestone 3).** Jev at run time with recorded answers in the command log,
   together with the first officer traits.
 
-## Demo (draft, to be fixed when L2 and L3 are built)
+## Demo (as built; `test/cli/lieutenant-demo.test.ts` plays it)
 
-    npm start out-and-back
-    make sail plain sail
-    steer <the bearing of No. 1>   straight at the mark
-    wait 15                        about 3 minutes out:
+    npm start narrows
+    steer 132                      straight down the line of buoys, at No. 1
+    wait 15                        about three minutes out:
         First lieutenant: No. 1 is right ahead, sir, and closing. On this heading I make it
-        we'll run her down. Shall I have the master take her round to larboard?
+        we'll run it down. Shall I have the master take her round it, leaving it to larboard?
         ⚑ Shall the master round No. 1 to larboard? (yes; no; or a new order)
-    yes                            Aye aye, sir: round No. 1 to larboard.
+    no                             Aye aye, sir.
+    wait 15                        under a minute out, the officer of the watch:
+        No. 1 close aboard, right ahead, sir! Her course will touch it.
+        ⚑ Your orders, sir?
+    round no. 1                    the master takes her round, and nothing is touched
+
+    (Or "yes" at the first question: the master rounds No. 1 clear.)
 
     npm start windward-leeward
-    make sail plain sail
+    make sail all plain sail
     full and by on the starboard tack
-    wait 30                        she stands on past the lay line; two minutes later:
-        First lieutenant: I believe we've overstood No. 1 a little, sir. She'd fetch it on the
-        other tack now. Shall we go about?
+    wait 15                        she stands on past the lay line for the gate:
+        First lieutenant: I believe we've overstood the gate a little, sir. She'd fetch it on
+        the other tack now. Shall we go about?
     no                             Aye aye, sir.
+    wait 10                        nothing more from him on that board
     heave to
-    wait 30                        hove to, the clock running; some minutes later:
-        First lieutenant: The clock's running hard against us, sir. At this rate we'll be outside
-        the time allowed. Shall the master sail the rest of the course?
+    wait 15                        hove to, the clock running:
+        First lieutenant: We're not closing the gate, sir: she's hove to, and the clock
+        running. Shall the master sail the rest of the course?
+    yes                            Sail the course, aye aye, sir.
+
+The god view shows his reckoning as a dashed violet track ahead of the ship, with a ring and a
+label where it passes close aboard something, and his objectives at the top of the officers
+panel.
+
+## The calibration corpus (L5, offline part built)
+
+    npx tsx src/cli/lieutenant-corpus.ts generate    free: writes test/fixtures/lieutenant/situations.jsonl
+    LIVE_JEV=1 npx tsx src/cli/lieutenant-corpus.ts jev    paid: asks Jev about what is not recorded
+    npx tsx src/cli/lieutenant-corpus.ts report      compares the coded rules, Jev and your labels
+
+- **The situations:** eight scripted runs (`SCENARIOS`): mistakes (steering at a buoy, the wrong
+  hand, overstanding, hove to with the clock running) and good sailing (a proper pass, the master
+  sailing two courses). Each run samples the moment he asks, the moment a finding first enters
+  his mind, and every two minutes between. The captain answers no to every question, so the run
+  stays on its script. The first generation has 171 situations: 9 where he asked, 82 where he had
+  something in mind and was waiting, and 80 where he saw nothing.
+- **The words Jev reads** (`src/present/situation.ts`): six short fields (his role, the trial and
+  its clock, the orders, how she sails, what he has noticed, how the captain has taken advice
+  lately). There are no figures at all: times are "a few minutes" or "about a quarter of an
+  hour", and buoy numbers are spelled out.
+- **The questions:** two yes-or-no questions, "would a competent first lieutenant bring this to
+  the captain's attention now?" and "does this need the captain's attention at once?". Answers
+  are filed in `test/fixtures/lieutenant/jev.json` under a hash of the exact request, as the
+  command system's recordings are.
+- **Labels:** set `"label": "raise"` or `"leave"` on any line of `situations.jsonl`.
+  Regenerating keeps them.
+- **Not built yet:** the offline test that holds the coded rules to the labels and Jev's answers.
+  It needs the labels and the recorded answers first.
 
 ## Hooks for the crew RPG
 
@@ -401,7 +481,7 @@ Each step lands green, with its god-view layer and a REPL demo script, and is pu
 - **Accountability:** every remark and answer in the decision journal, so a court martial can say
   "the first lieutenant warned you that you would not make the rendezvous".
 
-## Decisions needed
+## Decisions (all six recommendations approved by the user, 2026-12-04)
 
 1. **Who warns of a collision.** Recommended: the first lieutenant forecasts it minutes ahead and
    asks; the officer of the watch cries out under a minute from contact, at significance 3, as a

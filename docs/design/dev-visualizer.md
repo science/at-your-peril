@@ -188,6 +188,14 @@ cross-flow differ by orders of magnitude.
 - **Prediction ghost (built in V5):** clone the world (`cloneWorld`, with `Rng.clone()`) and
   run it ahead 2 minutes with the current orders, to show where she will be. The server sends
   it at most once a wall second while a page has the layer on.
+- **The first lieutenant's reckoning (built 2026-12-04, `first-lieutenant.md`):** his own
+  forecast, made on his guessed gusts, as a dashed violet track, with a ring and a label
+  ("1st lt: close aboard No. 1 in 2:40") where it passes inside his danger clearance. The layer
+  is "1st lieutenant's reckoning". Set beside the prediction ghost, it shows where his forecast
+  and the truth part.
+- **Objectives (built 2026-12-04):** at the top of the officers panel, each with its source
+  (trial, seamanship) and state (on track, at risk, failing), the next waypoint, and the
+  estimated time against the time allowed.
 
 ## Build phases
 

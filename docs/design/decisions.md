@@ -3,6 +3,32 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-04 (the first lieutenant notices: L0 to L4 built, L5 offline)
+
+- **The user approved the plan** and its six recommendations: the first lieutenant warns of
+  danger minutes ahead and the officer of the watch cries out under a minute from contact; the
+  officer forecasts on his own random stream; Jev first as a calibration corpus; the proposed
+  timings; he leaves the master's pilotage alone; L0 to L4 before sea trials Parts B to D.
+- **Danger is judged on the closest approach with a 12 m clearance,** not on a touch in his
+  forecast. On his own guessed gusts, a pass that touches in truth missed by 9.5 m in his
+  reckoning.
+- **Dead reckoning is used only for the officer of the watch's cry.** The first lieutenant's
+  checks all read the cloned run-ahead, made on a change and then once a game minute, and kept up
+  to three minutes while she sails as he reckoned. No reckoning is made with nothing in reach.
+- **The wrong hand is judged from the geometry of his forecast track** (which side the mark is
+  on where she passes nearest it), because a ship that passes a mark and sails on never crosses
+  the rounding ray and the course's own WrongSide event never fires. A pass inside 24 m is left
+  to the danger check.
+- **A mark still to be rounded is answered by rounding it** on its proper side, not by an
+  alteration of a point, which could leave it on the wrong hand.
+- **His raised findings survive a wind shift.** They clear on a new order or a change of leg. A
+  material change still clears the master's, since the right sail depends on the wind.
+- **Overstanding suppresses "not making ground"** once raised: the captain has already answered
+  it for that board.
+- **The finishing estimate** reads the master's sail table, calibrated against the master's own
+  runs (a beat at 62% of the close-hauled table speed; 45 s plus 1 s per degree for a rounding).
+- **The corpus run (L5) is built but not run.** It costs money and waits for the user's approval.
+
 ## 2026-12-03 (the first lieutenant notices: plan proposed)
 
 - **The user's direction:** the first lieutenant should notice threats to the objectives, as the

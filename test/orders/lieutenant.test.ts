@@ -4,7 +4,7 @@
  * close quarters whatever anyone has said.
  */
 import { describe, expect, it } from "vitest";
-import { createTrial } from "../../src/exercise/trials.ts";
+import { createTrial, TRIALS } from "../../src/exercise/trials.ts";
 import { createObject } from "../../src/objects/objects.ts";
 import { answerInquiry } from "../../src/orders/officers.ts";
 import { issueOrder, issueOrders } from "../../src/orders/orders.ts";
@@ -220,14 +220,17 @@ describe("the course", () => {
 });
 
 describe("the time allowed", () => {
-  it("the master sailing the course at his own pace: the first lieutenant has nothing to say", () => {
-    const w = createTrial("windward-leeward");
-    issueOrder(w, { kind: "make-sail", preset: "plain sail" });
-    issueOrder(w, { kind: "sail-course" });
-    const ev = sail(w, 3 * 3600, (types) => types.includes("Finished"));
-    expect(ev.some((e) => e.type === "Finished")).toBe(true);
-    expect(ev.filter((e) => e.data?.role === "first-lieutenant")).toEqual([]);
-  });
+  // The guard against nagging: the master's own run of every trial, from the start to the finish.
+  for (const trial of Object.keys(TRIALS)) {
+    it(`the master sailing the course at his own pace: the first lieutenant has nothing to say (${trial})`, () => {
+      const w = createTrial(trial);
+      issueOrder(w, { kind: "make-sail", preset: "plain sail" });
+      issueOrder(w, trial === "bring-to" ? { kind: "bring-to", target: "boat", name: "the mark boat" } : { kind: "sail-course" });
+      const ev = sail(w, 3 * 3600, (types) => types.includes("Finished"));
+      expect(ev.some((e) => e.type === "Finished")).toBe(true);
+      expect(ev.filter((e) => e.data?.role === "first-lieutenant")).toEqual([]);
+    });
+  }
 
   it("hove to for most of an hour: he warns once the estimate is past the time allowed, and not again soon after a no", () => {
     const w = trialAt("windward-leeward", 1, { across: 0, up: 700 }, 343);

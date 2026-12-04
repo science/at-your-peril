@@ -17,7 +17,9 @@ orders, time compression with optional auto-pause, and a text REPL. A browser de
 understood by the command system's layered parser (`docs/design/command-system.md`): an
 offline lexicon, then Jev and Claude when the player has keys.
 Milestone 1.5, sea trials (`docs/design/milestone-1.5-sea-trials.md`), is under way: Part A,
-buoy courses with collisions, judging, penalties and par, is built. Parts B (derelicts), C (a
+buoy courses with collisions, judging, penalties and par, is built, and so are officers who
+notice: the master's judgement of sail, and the first lieutenant's forecast of danger and of
+threats to the trial's objectives. Parts B (derelicts), C (a
 target ship under sail) and D (gunnery and damage) are next; after them, two ships and the gun
 (`roadmap.md`). The
 stack is TypeScript, Vitest, and later the Anthropic TypeScript SDK (LLM game master) and the
@@ -38,25 +40,32 @@ All plans and references live in the repo. There is no outside context. Read in 
 8. `docs/design/dev-visualizer.md`: the god view (built) and how to use it for UAT
 9. `docs/design/officers-who-notice.md`: officers who notice stale sail and speak up (built)
 10. `docs/design/first-lieutenant.md`: the first lieutenant notices threats to the objectives
-   (proposed, waiting for the user's decisions)
+   (L0 to L4 built; L5's paid Jev run waiting for the user)
 11. `docs/references/`: methodology sources, Jev research, sailing-model research, the naval
    glossary and sources
 
 Record new decisions in `docs/design/decisions.md` as they are made.
 
-### Picking up the work (handoff, 2026-12-03, revised)
+### Picking up the work (handoff, 2026-12-04)
 
 - **Done and pushed:** milestone 1, the dev visualizer (V0 to V5), and sea trials Part A
   (S0 to S9: six buoy trials, `npm start windward-leeward` and the like), studding sails, and
   officers who notice N0 to N5 (`officers-who-notice.md`: the master's judgement of sail from
   a generated table, findings with grace clocks, inquiries the captain answers, the officers
-  panel, and "make all sail she can carry" as a standing order). The suite is green.
+  panel, and "make all sail she can carry" as a standing order). The first lieutenant, L0 to L4
+  (`first-lieutenant.md`): his own reckoning on guessed gusts, the trial's objectives and an
+  estimated finish, danger warnings minutes ahead and the officer of the watch's cry, the wrong
+  hand, finishing early, overstanding, making no ground, losing the station, and the time
+  allowed; the god view's reckoning layer and objectives; the demo in
+  `test/cli/lieutenant-demo.test.ts`. L5 offline: `src/cli/lieutenant-corpus.ts` and 171
+  situations in `test/fixtures/lieutenant/`. The suite is green.
 - **Waiting on the user:** a paid live re-record (`./scripts/test.sh live`) to teach Jev and the
   model the standing order, and to correct the "all plain sail" description. Until then only the
   lexicon understands "make all sail she can carry" and its variants.
-- **Proposed, waiting on the user:** `first-lieutenant.md`, the first lieutenant's forecasts
-  and objectives (steps L0 to L6), with six decisions at its end. Its recommendation is to build
-  L0 to L4 before sea trials Parts B to D.
+- **Waiting on the user (first lieutenant):** approval of the paid L5 Jev run
+  (`LIVE_JEV=1 npx tsx src/cli/lieutenant-corpus.ts jev`), labels on a sample of
+  `situations.jsonl`, and the open questions listed in the 2026-12-04 session (wording, how often
+  the time-allowed warning repeats, the suite's growth to about 45 s).
 - **Next:** sea trials Parts B, C and D, approved by the user: derelicts with mass and drift;
   a target ship under sail on a scripted route (`world.others`); then gunnery in full (firing,
   reload, trajectory, dismounting, the damage model) at a target raft and the target ship.
@@ -107,6 +116,8 @@ are fair game.
 - `./scripts/test.sh command`: the order parser against the commands fixture, offline from
   recorded answers. `./scripts/test.sh live` calls Jev and Claude and re-records them (costs
   money; reads keys from the gitignored `credentials/env.production`).
+- `npx tsx src/cli/lieutenant-corpus.ts generate|jev|report`: the first lieutenant's
+  calibration corpus (`jev` is paid and needs `LIVE_JEV=1` and the user's approval).
 - `npm run trials`: sea-trials report for the Apollo class against the period targets.
 - `npx tsx src/trials/calibrate.ts [iterations]`: refit the hull coefficients (slow).
 
@@ -121,7 +132,7 @@ are fair game.
 | 1 | `weather`, `sea`, `ship`, `objects` | wind and gusts, Beaufort, sea state; sea effects; ship classes, state, presets, hull outline; buoys and mark boats |
 | 2 | `sailing`, `contact` | the 3-DOF step: sail forces and trim, hull, rudder, apparent wind, rig loads, skill; hull-against-object contact |
 | 3 | `crew` | helmsman, sail handling, manoeuvres (tack, wear, heave-to), the sailing master and his pilotage (`pilot.ts`: routes round marks and across lines) |
-| 4 | `orders`, `trials`, `exercise` | the world step, orders and events, the officer of the watch; calibration against period figures; the sea-trials mini-game (courses, judging, penalties, par, the trial library) |
+| 4 | `orders`, `trials`, `exercise` | the world step, orders and events, the officer of the watch, the officers who notice (`officers.ts`, the first lieutenant in `lieutenant.ts`), his reckoning (`reckoning.ts`) and the objectives (`objectives.ts`); calibration against period figures; the sea-trials mini-game (courses, judging, penalties, par, the trial library) |
 | 5 | `time` | the clock: rates, auto-pause, `runUntil` ("next") |
 | 6 | `present`, `inspect` | `perceive()` (the captain's view, no true position) and text; the god-view `snapshot()` frame and the prediction ghost |
 | 7 | `cli` | the REPL session, scenarios, the terminal loop, command logs and replay, the visualizer's server |
@@ -216,9 +227,9 @@ These project-specific rules apply on top of the cycle above:
 `./scripts/test.sh unit|typecheck|trials|viz`. For a single file, `npx vitest run <path>`. Do not
 run test runners by hand when the script covers them.
 
-**Test counts** (keep these current when adding tests): 1391 in 65 files, plus 10 browser tests
-skipped by default: architecture 4, cli 64, command 958, contact 6, core 51, crew 33, exercise 28,
-inspect 16, objects 3, orders 67, present 13, sailing 53, sea 3, ship 14, time 9, trials 18,
+**Test counts** (keep these current when adding tests): 1448 in 72 files, plus 11 browser tests
+skipped by default: architecture 4, cli 72, command 958, contact 6, core 51, crew 33, exercise 28,
+inspect 18, objects 3, orders 110, present 17, sailing 53, sea 3, ship 14, time 9, trials 18,
 viz 39, weather 12.
 
 Tests that are slow, costly or that call external services must be **skipped by default** and
