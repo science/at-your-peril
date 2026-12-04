@@ -1,0 +1,56 @@
+/** The captain's view of a sea trial: the marks in sight, the next mark, and the officers' words. */
+import { describe, expect, it } from "vitest";
+import { createTrial } from "../../src/exercise/trials.ts";
+import { perceive } from "../../src/present/view.ts";
+import { describeEvent, statusLine } from "../../src/present/text.ts";
+import type { GameEvent } from "../../src/orders/world.ts";
+
+const trial = () => {
+  const w = createTrial("windward-leeward", 1, { par: false });
+  w.exercise!.par = 80 * 60 + 30;
+  return w;
+};
+
+describe("the captain's view of a trial", () => {
+  it("lists the marks in sight by bearing and range by eye, never their true positions", () => {
+    const v = perceive(trial());
+    const no1 = v.marks.find((m) => m.name === "No. 1")!;
+    expect(no1.bearingName).toMatch(/^[NESW]/);
+    expect(no1.relative).toMatch(/bow|beam|quarter|ahead|astern/);
+    expect(no1.rangeCables).toBeGreaterThan(10);
+    expect(no1).not.toHaveProperty("x");
+    expect(v.marks.map((m) => m.name)).toContain("the mark boat");
+  });
+
+  it("knows the trial, the next thing to sail for, and the par", () => {
+    const v = perceive(trial());
+    expect(v.trial).toMatchObject({ title: "Windward and leeward", next: { what: "start" }, elapsed: null, penalties: 0, par: 80 * 60 + 30 });
+  });
+
+  it("the status line names what to sail for next", () => {
+    expect(statusLine(perceive(trial()))).toMatch(/next: the start line/);
+    const w = trial();
+    w.exercise!.progress.started = true;
+    w.exercise!.progress.startT = 0;
+    expect(statusLine(perceive(w))).toMatch(/next: No\. 1 to larboard, \w/);
+  });
+});
+
+describe("the officers' words for a trial", () => {
+  const w = trial();
+  const say = (type: string, data: Record<string, unknown> = {}) => describeEvent({ t: 600, type, significance: 2, data } as GameEvent, w);
+
+  it("reports the start, each mark, the gate and the finish against par", () => {
+    expect(say("StartCrossed")).toMatch(/over the line/i);
+    expect(say("MarkRounded", { mark: "1", elapsed: 18 * 60 + 30 })).toBe("No. 1 rounded, sir: 18 minutes 30 seconds.");
+    expect(say("GatePassed", { elapsed: 31 * 60 + 5 })).toMatch(/gate.*31 minutes 5 seconds/);
+    expect(say("Finished", { elapsed: 78 * 60, penalties: 120, total: 80 * 60 })).toBe(
+      "Finished, sir! 78 minutes, and 2 minutes for touching marks: 80 minutes. Par is 80 minutes 30 seconds: 30 seconds inside it.");
+  });
+
+  it("warns of a mark left on the wrong side, and of a finish crossed too soon", () => {
+    expect(say("WrongSide", { mark: "1", side: "larboard" })).toMatch(/wrong side.*No\. 1.*larboard/);
+    expect(say("FinishEarly", { next: "1" })).toMatch(/No\. 1 is still to round/);
+    expect(say("PenaltyTaken", { object: "pin", seconds: 120 })).toMatch(/Two minutes.*the pin buoy/);
+  });
+});

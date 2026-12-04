@@ -10,6 +10,9 @@ import { beaufortForce, beaufortName } from "../weather/beaufort.ts";
 import { seaDescription } from "../weather/sea-state.ts";
 import { envOf, type World } from "../orders/world.ts";
 import type { OrderSpec } from "../orders/types.ts";
+import { OBJECT_KINDS } from "../objects/objects.ts";
+import { nextTarget } from "../exercise/exercise.ts";
+import type { Hand } from "../core/marks.ts";
 
 export interface CaptainView {
   t: number;
@@ -28,7 +31,42 @@ export interface CaptainView {
   activity: string | null;
   mark: { bearingName: string; distanceNm: number } | null;
   damage: string[];
+  /** Buoys and boats in sight: bearing, and range by eye. */
+  marks: SightedMark[];
+  /** The sea trial in hand, if any. */
+  trial: TrialView | null;
 }
+
+export interface SightedMark {
+  id: string;
+  name: string;
+  describe: string;
+  bearing: number;
+  bearingName: string;
+  /** "two points on the starboard bow". */
+  relative: string;
+  /** By eye: to the nearest half cable inside five cables, the nearest cable beyond. */
+  rangeCables: number;
+}
+
+export interface TrialView {
+  title: string;
+  next: { name: string; side: Hand | null; what: "start" | "mark" | "gate" | "finish" | "station"; bearingName: string; rangeCables: number } | null;
+  /** Seconds since the start (null before it). */
+  elapsed: number | null;
+  penalties: number;
+  finished: boolean;
+  total: number | null;
+  par: number | null;
+}
+
+/** How far off a buoy or boat can be made out in clear weather (m), by its height. */
+const sightRange = (height: number) => (height >= 5 ? 4 : 2.5) * NAUTICAL_MILE;
+const CABLE_M = NAUTICAL_MILE / 10;
+const byEye = (m: number) => {
+  const c = m / CABLE_M;
+  return c < 5 ? Math.round(c * 2) / 2 : Math.round(c);
+};
 
 export function perceive(world: World): CaptainView {
   const { ship, crew } = world;
@@ -56,6 +94,40 @@ export function perceive(world: World): CaptainView {
       distanceNm: Math.round(Math.hypot(task.mark.x - ship.x, task.mark.y - ship.y) / NAUTICAL_MILE * 10) / 10,
     } : null,
     damage: Object.entries(ship.sectionsLost).filter(([, lost]) => lost).map(([id]) => sectionName(id)),
+    marks: sightedMarks(world),
+    trial: trialView(world),
+  };
+}
+
+function sightedMarks(world: World): SightedMark[] {
+  const { ship } = world;
+  return world.objects
+    .map((o) => ({ o, d: Math.hypot(o.x - ship.x, o.y - ship.y), b: (Math.atan2(o.x - ship.x, o.y - ship.y) * 180) / Math.PI }))
+    .filter(({ o, d }) => d <= sightRange(o.height))
+    .sort((a, b) => a.d - b.d)
+    .map(({ o, d, b }) => ({
+      id: o.id, name: o.name, describe: OBJECT_KINDS[o.kind].describe,
+      bearing: Math.round((b + 360) % 360), bearingName: compassName(b), relative: describeRelative(norm180(b - ship.heading)), rangeCables: byEye(d),
+    }));
+}
+
+function trialView(world: World): TrialView | null {
+  const ex = world.exercise;
+  if (!ex) return null;
+  const p = ex.progress;
+  const n = nextTarget(ex);
+  let next: TrialView["next"] = null;
+  if (n) {
+    const o = world.objects.find((x) => x.id === n.object);
+    const name = n.what === "start" ? "the start line" : n.what === "finish" ? "the finish line" : n.what === "gate" ? "the gate" : o?.name ?? n.object;
+    const d = o ? Math.hypot(o.x - world.ship.x, o.y - world.ship.y) : 0;
+    const b = o ? (Math.atan2(o.x - world.ship.x, o.y - world.ship.y) * 180) / Math.PI : 0;
+    next = { name, side: n.side, what: n.what, bearingName: compassName(b), rangeCables: byEye(d) };
+  }
+  const startT = p.started ? p.startT : null;
+  return {
+    title: ex.title, next, elapsed: startT === null ? null : (p.finishT ?? world.t) - startT, penalties: p.penalties,
+    finished: p.finished, total: p.finished && startT !== null ? p.finishT! - startT + p.penalties : null, par: ex.par,
   };
 }
 
@@ -94,6 +166,10 @@ export function describeOrder(spec: OrderSpec): string {
     case "heave-to": return "heave to";
     case "make-sail": return `make sail: ${spec.preset}`;
     case "beat-to": return `beat to ${compassName(spec.bearing)}, ${spec.distanceNm} miles`;
+    case "sail-course": return "sail the course";
+    case "round": return `round ${spec.name}${spec.side ? ` to ${spec.side}` : ""}`;
+    case "make-for": return `make for ${spec.name}`;
+    case "bring-to": return `bring to by ${spec.name}`;
   }
 }
 

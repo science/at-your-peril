@@ -8,6 +8,11 @@ import { NAUTICAL_MILE, toKnots } from "../core/units.ts";
 import type { ShipClass } from "../ship/types.ts";
 import { bestUpwind, measurePolar } from "../trials/sea-trials.ts";
 import { beatTo, makeSail, orderHelm, orderManoeuvre, type Weatherliness } from "../crew/master.ts";
+import { followRoute, type RouteLeg } from "../crew/pilot.ts";
+import { roundingRay } from "../core/marks.ts";
+import { legRay } from "../exercise/course.ts";
+import { routeFor, stationLeg } from "../exercise/exercise.ts";
+import { CABLE } from "../core/units.ts";
 import { TRIM_GROUPS } from "../ship/types.ts";
 import { envOf, type World } from "./world.ts";
 import type { Order, OrderSpec } from "./types.ts";
@@ -46,6 +51,13 @@ export function issueOrder(world: World, spec: OrderSpec): Order {
       crew.task = null;
       orderManoeuvre(crew, ship, env, spec.kind);
       break;
+    case "sail-course":
+    case "round":
+    case "make-for":
+    case "bring-to":
+      crew.manoeuvre = null;
+      followRoute(crew, routeLegs(world, spec));
+      break;
     case "beat-to": {
       const d = spec.distanceNm * NAUTICAL_MILE;
       const b = toRad(spec.bearing);
@@ -55,6 +67,43 @@ export function issueOrder(world: World, spec: OrderSpec): Order {
     }
   }
   return order;
+}
+
+function objectAt(world: World, id: string): { x: number; y: number } {
+  const o = world.objects.find((x) => x.id === id);
+  if (!o) throw new Error(`there is no ${id} in sight`);
+  return { x: o.x, y: o.y };
+}
+
+/** The master's route for a sea-trials order. */
+function routeLegs(world: World, spec: Extract<OrderSpec, { kind: "sail-course" | "round" | "make-for" | "bring-to" }>): RouteLeg[] {
+  const ex = world.exercise;
+  const windDir = envOf(world).wind.dir;
+  switch (spec.kind) {
+    case "sail-course":
+      if (!ex) throw new Error("there is no course laid out");
+      return routeFor(ex, world.objects, windDir);
+    case "make-for":
+      return [{ kind: "reach", point: objectAt(world, spec.target), arrival: CABLE }];
+    case "bring-to": {
+      const station = ex?.kind === "station" && ex.station.object === spec.target
+        ? ex.station : { object: spec.target, within: CABLE, hold: 0, maxSpeed: 1, upwind: 90 };
+      return [stationLeg(station, world.objects, windDir)];
+    }
+    case "round": {
+      const mark = objectAt(world, spec.mark);
+      const i = ex?.kind === "course" ? ex.course.legs.findIndex((l) => l.kind === "mark" && l.mark === spec.mark) : -1;
+      const leg = i >= 0 && ex?.kind === "course" ? ex.course.legs[i] : undefined;
+      const courseLeg = leg?.kind === "mark" ? leg : undefined;
+      const side = spec.side ?? courseLeg?.side ?? "larboard";
+      const clearance = ex?.kind === "course" ? ex.course.clearance : 150;
+      // A course mark rounds by the course; any other buoy is passed, from where she is to beyond it.
+      const ray = courseLeg && ex?.kind === "course" && side === courseLeg.side
+        ? legRay(ex.course, world.objects, i)
+        : roundingRay(mark, world.ship, { x: 2 * mark.x - world.ship.x, y: 2 * mark.y - world.ship.y }, side);
+      return [{ kind: "round", mark, side, ray, clearance }];
+    }
+  }
 }
 
 /** Belay the order in force: cancel it and steady her on her present heading. */

@@ -134,3 +134,35 @@ describe("the REPL session", () => {
     expect(s.quit).toBe(true);
   });
 });
+
+describe("the REPL in a sea trial", () => {
+  const trialSession = async () => {
+    const { createTrial } = await import("../../src/exercise/trials.ts");
+    return createSession(createTrial("windward-leeward", 1, { par: false }));
+  };
+
+  it("lists the marks and the course", async () => {
+    const s = await trialSession();
+    expect(execute(s, "marks").join("\n")).toMatch(/No\. 1 .*cables/);
+    const course = execute(s, "course").join("\n");
+    expect(course).toMatch(/Windward and leeward/);
+    expect(course).toMatch(/No\. 1, to larboard/);
+  });
+
+  it("takes orders about the marks", async () => {
+    const s = await trialSession();
+    expect(execute(s, "round no. 1")).toEqual(["Round No. 1. Aye aye, sir."]);
+    expect(s.clock.world.order?.spec).toMatchObject({ kind: "round", mark: "1" });
+    execute(s, "round 1 to starboard");
+    expect(s.clock.world.order?.spec).toMatchObject({ kind: "round", mark: "1", side: "starboard" });
+    expect(execute(s, "make for the mark boat")).toEqual(["Make for the mark boat, aye aye, sir."]);
+    expect(execute(s, "beat to no 1")[0]).toMatch(/Make for No\. 1/);
+    expect(execute(s, "sail the course")).toEqual(["Sail the course, aye aye, sir."]);
+    expect(execute(s, "bring to by the mark boat")[0]).toMatch(/Bring to by the mark boat/);
+    expect(execute(s, "round no. 9")[0]).toMatch(/no\. 9/i);
+  });
+
+  it("outside a trial there is no course to sail", () => {
+    expect(execute(session(), "sail the course")[0]).toMatch(/no course/i);
+  });
+});

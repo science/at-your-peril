@@ -1,4 +1,5 @@
 /** The captain's orders as the simulation executes them. */
+import type { Hand } from "../core/marks.ts";
 
 export type OrderSpec =
   /** Steer a compass course (degrees true). */
@@ -11,7 +12,15 @@ export type OrderSpec =
   /** Set a sail plan (runs alongside the helm order). */
   | { kind: "make-sail"; preset: string }
   /** Work up to a point this far away on this bearing from where she is now. */
-  | { kind: "beat-to"; bearing: number; distanceNm: number };
+  | { kind: "beat-to"; bearing: number; distanceNm: number }
+  /** Sea trials: the master sails what is left of the course. */
+  | { kind: "sail-course" }
+  /** Round a buoy (by id), leaving it to the side given, or the side the course asks. */
+  | { kind: "round"; mark: string; name: string; side?: Hand }
+  /** Make for an object (by id): beating up to it if it lies to windward. */
+  | { kind: "make-for"; target: string; name: string }
+  /** Work up to an object and heave to close to windward of it. */
+  | { kind: "bring-to"; target: string; name: string };
 
 export type OrderStatus = "active" | "completed" | "belayed";
 

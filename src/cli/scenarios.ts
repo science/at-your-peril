@@ -2,6 +2,7 @@
 import { APOLLO } from "../ship/classes/apollo.ts";
 import { createWorld, stepWorld, type World } from "../orders/world.ts";
 import { estimateWeatherliness, issueOrder } from "../orders/orders.ts";
+import { createTrial, TRIALS } from "../exercise/trials.ts";
 
 /**
  * The milestone 1 demo: HMS Apollo hove to under topsails in a moderate breeze (force 4) from
@@ -25,4 +26,9 @@ export const SCENARIOS: Record<string, { describe: string; create: (seed?: numbe
     describe: "HMS Apollo, 36, hove to under topsails. Wind north-east, a moderate breeze.",
     create: demo,
   },
+  // Sea trials (src/exercise/trials.ts): off Plymouth, wind north-east force 4.
+  ...Object.fromEntries(Object.entries(TRIALS).map(([name, t]) => [name, {
+    describe: `Sea trials: ${t.title}. ${t.describe}\nHMS Apollo under topsails, three cables short of the start. Type course and marks; par is the master's time.`,
+    create: (seed?: number) => createTrial(name, seed ?? 1),
+  }])),
 };

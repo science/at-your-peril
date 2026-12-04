@@ -9,7 +9,8 @@ import { orderHelm } from "../crew/master.ts";
 import { belay, estimateWeatherliness, issueOrder } from "../orders/orders.ts";
 import type { GameEvent, World } from "../orders/world.ts";
 import type { OrderSpec } from "../orders/types.ts";
-import { describeEvent, progressReport, shipsTime, statusLine } from "../present/text.ts";
+import { describeEvent, duration, progressReport, shipsTime, statusLine } from "../present/text.ts";
+import { findObject } from "../objects/objects.ts";
 import { perceive, type CaptainView } from "../present/view.ts";
 import { RATES, advance, createClock, pause, resume, runUntil, type Clock } from "../time/controller.ts";
 import { scheduleWindChange } from "../weather/wind.ts";
@@ -100,6 +101,10 @@ const HELP = `Orders:
   make sail <plan>             sails (list the sail plans)
   beat to <bearing> <miles>    e.g. beat to NE 5
   belay
+Sea trials:
+  marks                        the buoys and boats in sight     course   the trial and progress
+  round <mark> [to larboard|starboard]    make for <mark>    bring to by <mark>
+  sail the course              (the master sails the rest of it; par is his time)
 Time:
   pause | resume | x1 x5 x20 x100 (rate)   next [minutes]   wait <minutes>
   autopause on|off   status   help   quit
@@ -129,6 +134,8 @@ export function execute(s: Session, line: string): string[] {
     if (cmd === "help" || cmd === "?") return [HELP];
     if (cmd === "status" || cmd === "s") return status(s);
     if (cmd === "sails") return [Object.keys(world.cls.presets).join("; ")];
+    if (cmd === "marks") return marks(s);
+    if (cmd === "course") return course(s);
     if (cmd === "pause") { pause(s.clock); return ["Paused."]; }
     if (cmd === "resume" || cmd === "go") { resume(s.clock); return [`Carry on (×${s.clock.rate}).`]; }
     if (/^x\d+$/.test(cmd)) {
@@ -152,7 +159,7 @@ export function execute(s: Session, line: string): string[] {
     }
     const spec = parseOrder(lower, arg, s);
     if (typeof spec === "string") return [spec];
-    if (spec.kind === "beat-to" || spec.kind === "full-and-by" || spec.kind === "tack") refreshWeatherliness(world);
+    if (["beat-to", "full-and-by", "tack", "sail-course", "round", "make-for", "bring-to"].includes(spec.kind)) refreshWeatherliness(world);
     issueOrder(world, spec);
     resume(s.clock); // an order answers the call for orders
     return drain(s, [acknowledge(spec)]);
@@ -219,11 +226,58 @@ function parseOrder(lower: string, arg: string, s: Session): OrderSpec | string 
     return preset ? { kind: "make-sail", preset } : `No such sail plan, sir. Try: ${Object.keys(world.cls.presets).join("; ")}`;
   }
   const beat = /^beat to (.+) ([\d.]+)$/.exec(lower);
-  if (beat) {
-    const b = parseCompass(beat[1]!);
-    return b === null ? `Beat to what bearing, sir?` : { kind: "beat-to", bearing: b, distanceNm: Number(beat[2]) };
+  if (beat && parseCompass(beat[1]!) !== null) return { kind: "beat-to", bearing: parseCompass(beat[1]!)!, distanceNm: Number(beat[2]) };
+  // Sea trials: orders about buoys and boats.
+  if (/^sail (the )?course$/.test(lower)) return world.exercise ? { kind: "sail-course" } : "There's no course laid out, sir.";
+  const round = /^round (.+?)(?: to (larboard|port|starboard))?$/.exec(lower);
+  if (round) {
+    const o = findObject(world.objects, round[1]!);
+    if (!o) return `I see no ${round[1]} hereabouts, sir.`;
+    const side = round[2] === "starboard" ? "starboard" : round[2] ? "larboard" : undefined;
+    return side ? { kind: "round", mark: o.id, name: o.name, side } : { kind: "round", mark: o.id, name: o.name };
+  }
+  const makeFor = /^(?:make|steer|stand|beat) (?:for|to) (.+)$/.exec(lower);
+  if (makeFor) {
+    const o = findObject(world.objects, makeFor[1]!);
+    return o ? { kind: "make-for", target: o.id, name: o.name } : `I see no ${makeFor[1]} hereabouts, sir.`;
+  }
+  const bring = /^(?:bring to|heave to) (?:by|at|near|close to) (.+)$/.exec(lower);
+  if (bring) {
+    const o = findObject(world.objects, bring[1]!);
+    return o ? { kind: "bring-to", target: o.id, name: o.name } : `I see no ${bring[1]} hereabouts, sir.`;
   }
   return `I don't understand, sir. (help lists the orders)`;
+}
+
+/** `marks`: the buoys and boats in sight, nearest first. */
+function marks(s: Session): string[] {
+  const v = perceive(s.clock.world);
+  if (!v.marks.length) return ["Nothing in sight, sir."];
+  return v.marks.map((m) => `${m.name} (${m.describe}): ${m.bearingName}, ${m.relative}, ${m.rangeCables} cables`);
+}
+
+/** `course`: the trial, its legs and how far she has got. */
+function course(s: Session): string[] {
+  const w = s.clock.world, ex = w.exercise;
+  if (!ex) return ["There's no course laid out, sir."];
+  const name = (id: string) => w.objects.find((o) => o.id === id)?.name ?? id;
+  const v = perceive(w).trial!;
+  const out = [`${ex.title}.`];
+  if (ex.kind === "course") {
+    const p = ex.progress;
+    out.push(`  start: between ${name(ex.course.start[0])} and ${name(ex.course.start[1])}${p.started ? " (crossed)" : ""}`);
+    ex.course.legs.forEach((l, i) => {
+      const what = l.kind === "mark" ? `${name(l.mark)}, to ${l.side}` : `the gate between ${name(l.ends[0])} and ${name(l.ends[1])}`;
+      const split = p.splits.find((x) => x.leg === i);
+      out.push(`  ${i + 1}. ${what}${split ? ` (${duration(split.elapsed)})` : i === p.leg && p.started ? " (next)" : ""}`);
+    });
+    out.push(`  finish: between ${name(ex.course.finish[0])} and ${name(ex.course.finish[1])}${p.finished ? " (finished)" : ""}`);
+  } else {
+    out.push(`  heave to within ${Math.round(ex.station.within / 185.2 * 10) / 10} cables of ${name(ex.station.object)} and hold her there ${duration(ex.station.hold)}`);
+  }
+  if (v.elapsed !== null) out.push(`  time: ${duration(v.elapsed)}${v.penalties ? `, ${duration(v.penalties)} in penalties` : ""}`);
+  out.push(`  par: ${v.par !== null ? duration(v.par) : "not worked out"}`);
+  return out;
 }
 
 function acknowledge(spec: OrderSpec): string {
@@ -235,6 +289,10 @@ function acknowledge(spec: OrderSpec): string {
     case "heave-to": return "Heave to, aye aye, sir.";
     case "make-sail": return `Aye aye, sir: ${spec.preset}. All hands to make sail.`;
     case "beat-to": return `Aye aye, sir. We'll work up to it.`;
+    case "sail-course": return "Sail the course, aye aye, sir.";
+    case "round": return `Round ${spec.name}${spec.side ? `, leaving it to ${spec.side}` : ""}. Aye aye, sir.`;
+    case "make-for": return `Make for ${spec.name}, aye aye, sir.`;
+    case "bring-to": return `Bring to by ${spec.name}, aye aye, sir.`;
   }
 }
 

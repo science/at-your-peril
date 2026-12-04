@@ -8,4 +8,6 @@ export type CrewEvent =
   | { type: "ManoeuvrePhase"; kind: ManoeuvreKind; phase: string }
   | { type: "ManoeuvreCompleted"; kind: ManoeuvreKind }
   | { type: "MissedStays" }
-  | { type: "MarkReached" };
+  | { type: "MarkReached" }
+  | { type: "RouteLegDone"; index: number }
+  | { type: "RouteDone" };

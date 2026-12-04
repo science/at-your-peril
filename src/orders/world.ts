@@ -17,6 +17,7 @@ import { NO_CURRENT, type Current } from "../sea/effects.ts";
 import { createShip } from "../ship/ship.ts";
 import type { SeaObject } from "../objects/objects.ts";
 import { createContactState, detectContacts, type ContactState } from "../contact/contact.ts";
+import { stepExercise, type Exercise, type ExerciseEvent } from "../exercise/exercise.ts";
 import type { ShipClass, ShipState } from "../ship/types.ts";
 import { beaufortForce, probableWaveHeight } from "../weather/beaufort.ts";
 import { createSea, stepSea, type SeaState } from "../weather/sea-state.ts";
@@ -43,6 +44,8 @@ export interface World {
   objects: SeaObject[];
   /** What the ship's hull is touching now. */
   contacts: ContactState;
+  /** The sea trial being sailed, if any. */
+  exercise: Exercise | null;
   cls: ShipClass;
   ship: ShipState;
   crew: CrewState;
@@ -106,6 +109,7 @@ export function createWorld(setup: WorldSetup): World {
     origin: { ...(setup.origin ?? DEFAULT_ORIGIN) },
     objects: structuredClone(setup.objects ?? []),
     contacts: createContactState(),
+    exercise: null,
     cls: setup.cls,
     ship,
     crew: createCrew(setup.weatherliness, { kind: "course", heading: setup.heading }),
@@ -141,6 +145,11 @@ export function stepWorld(world: World): GameEvent[] {
 
   const events: GameEvent[] = crewEvents.map((e) => fromCrew(t, e));
   if (world.objects.length) events.push(...contactEvents(world, prev));
+  if (world.exercise) {
+    const touched = events.filter((e) => e.type === "ContactStarted").map((e) => String(e.data!.object));
+    const now = { x: world.ship.x, y: world.ship.y };
+    for (const e of stepExercise(world.exercise, world.objects, prev, now, world.ship.u, DT, t, touched)) events.push(fromExercise(e));
+  }
   for (const lost of rigCheck(world.ship, world.cls, tel.sectionStress, DT, world.rng)) {
     events.push({ t, type: "SparCarriedAway", significance: 3, data: { section: lost.section, sections: lost.sections, sails: lost.sails } });
   }
@@ -159,8 +168,18 @@ function contactEvents(world: World, prev: { x: number; y: number; heading: numb
   ];
 }
 
+const EXERCISE_SIGNIFICANCE: Record<ExerciseEvent["type"], GameEvent["significance"]> = {
+  StartCrossed: 1, MarkRounded: 2, GatePassed: 2, WrongSide: 3, FinishEarly: 2, Finished: 3,
+  PenaltyTaken: 1, StationTaken: 1, StationLost: 2,
+};
+
+function fromExercise(e: ExerciseEvent): GameEvent {
+  const { type, t, ...data } = e;
+  return { t, type, significance: EXERCISE_SIGNIFICANCE[type], data };
+}
+
 const CREW_SIGNIFICANCE: Record<CrewEvent["type"], GameEvent["significance"]> = {
-  SailHandled: 0, SailPlanSet: 1, ManoeuvrePhase: 0, ManoeuvreCompleted: 1, MissedStays: 2, MarkReached: 1,
+  SailHandled: 0, SailPlanSet: 1, ManoeuvrePhase: 0, ManoeuvreCompleted: 1, MissedStays: 2, MarkReached: 1, RouteLegDone: 0, RouteDone: 1,
 };
 
 function fromCrew(t: number, e: CrewEvent): GameEvent {
@@ -243,6 +262,12 @@ function updateOrders(world: World, crewEvents: CrewEvent[], tel: Telemetry): Ga
       break;
     case "beat-to":
       done = crewEvents.some((e) => e.type === "MarkReached");
+      break;
+    case "sail-course":
+    case "round":
+    case "make-for":
+    case "bring-to":
+      done = crewEvents.some((e) => e.type === "RouteDone");
       break;
     case "steer":
     case "full-and-by": {

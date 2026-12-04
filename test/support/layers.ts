@@ -13,6 +13,7 @@ export const LAYER_RANK: Record<string, number> = {
   crew: 3,
   orders: 4,
   trials: 4,
+  exercise: 4,
   time: 5,
   present: 6,
   inspect: 6,

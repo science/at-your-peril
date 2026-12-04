@@ -9,4 +9,5 @@
 | `roadmap.md` | What to build after milestone 1, in order: milestones 2 to 6, cross-cutting work, decisions needed |
 | `milestone-1.5-sea-trials.md` | Milestone 1.5 plan (proposed; S0 built): buoys, collisions, rounding marks, par; then derelicts, a target ship, target practice |
 | `milestone-1-a-ship-that-sails.md` | Milestone 1 plan (built): components, sailing model, work breakdown |
+| `command-system.md` | The command system (proposed): orders in plain speech (grammar, then the player's own LLM key), complex orders as plans across departments, officers who raise concerns |
 | `dev-visualizer.md` | Dev visualizer (god view) for UAT (built): library choice, frame contract, layers, commands |

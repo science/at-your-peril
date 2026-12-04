@@ -1,0 +1,172 @@
+/**
+ * The sea-trials library: a newly commissioned frigate working up off Plymouth (the default
+ * origin, 50°00′N 4°20′W) round buoys laid by the dockyard's master attendant. Each trial is a
+ * seeded scenario. Courses are laid out relative to the wind (up = to windward, across = to the
+ * right looking upwind), then turned to the wind's true direction.
+ *
+ * Every trial opens with the ship under topsails at 4 knots, three cables short of the start,
+ * and the clock paused for the captain's first order.
+ */
+import { norm360 } from "../core/angles.ts";
+import { knots } from "../core/units.ts";
+import type { Current } from "../sea/effects.ts";
+import { createObject, type ObjectKind, type SeaObject } from "../objects/objects.ts";
+import { APOLLO } from "../ship/classes/apollo.ts";
+import { estimateWeatherliness } from "../orders/orders.ts";
+import { createWorld, type World } from "../orders/world.ts";
+import type { Course } from "./course.ts";
+import { courseExercise, stationExercise, type Exercise } from "./exercise.ts";
+import { computePar } from "./par.ts";
+
+const WIND_FROM = 45; // north-east
+const WIND_KN = 13; // force 4, a moderate breeze
+const CABLE = 185.2, MILE = 1852;
+
+/** A point given relative to the wind: `up` metres to windward, `across` to the right looking upwind. */
+function windFrame(across: number, up: number): { x: number; y: number } {
+  const u = (WIND_FROM * Math.PI) / 180, a = ((WIND_FROM + 90) * Math.PI) / 180;
+  return { x: up * Math.sin(u) + across * Math.sin(a), y: up * Math.cos(u) + across * Math.cos(a) };
+}
+
+const buoy = (kind: ObjectKind, id: string, name: string, across: number, up: number, aliases: string[] = []): SeaObject =>
+  createObject(kind, { id, name, ...windFrame(across, up), heading: WIND_FROM, aliases });
+
+/** Headings: a beam reach on the larboard tack (wind on her left), and close-hauled on the starboard tack. */
+const REACH = norm360(WIND_FROM + 90);
+const BEAT = norm360(WIND_FROM - 62);
+
+interface Layout {
+  objects: SeaObject[];
+  exercise: Exercise;
+  start: { across: number; up: number; heading: number };
+  current?: Current;
+}
+
+function world(layout: Layout, seed: number): World {
+  const w = createWorld({
+    cls: APOLLO, name: "Apollo", preset: "topsails", heading: layout.start.heading, speedKn: 4,
+    wind: { from: WIND_FROM, kn: WIND_KN }, seed,
+    weatherliness: estimateWeatherliness(APOLLO, "plain sail", WIND_KN),
+    objects: layout.objects,
+  });
+  const p = windFrame(layout.start.across, layout.start.up);
+  w.ship.x = p.x;
+  w.ship.y = p.y;
+  if (layout.current) w.current = { ...layout.current };
+  w.exercise = layout.exercise;
+  return w;
+}
+
+/** Start (and finish) line ends: the mark boat and a can buoy, `half` either side, square to `along`. */
+const lineAcross = (ids: [string, string], at: number, half: number) => [
+  buoy("mark-boat", ids[0], "the mark boat", at, half, ["boat"]),
+  buoy("can", ids[1], "the pin buoy", at, -half, ["pin"]),
+];
+
+function outAndBack(trial: string, title: string, current?: Current): Layout {
+  const course: Course = { start: ["boat", "pin"], legs: [{ kind: "mark", mark: "1", side: "starboard" }], finish: ["boat", "pin"], clearance: 150 };
+  return {
+    objects: [...lineAcross(["boat", "pin"], 0, 200), buoy("can", "1", "No. 1", MILE, 0)],
+    exercise: courseExercise(trial, title, course),
+    start: { across: -3 * CABLE, up: 0, heading: REACH },
+    ...(current ? { current } : {}),
+  };
+}
+
+const START_LINE = [
+  buoy("mark-boat", "boat", "the mark boat", -150, 0, ["boat"]),
+  buoy("can", "pin", "the pin buoy", 150, 0, ["pin"]),
+];
+/** Close-hauled on the starboard tack, laid to cross the middle of the start line. */
+const BEAT_START = { across: 900, up: -2.5 * CABLE, heading: BEAT };
+
+export interface TrialSpec { title: string; describe: string; layout: () => Layout }
+
+export const TRIALS: Record<string, TrialSpec> = {
+  "out-and-back": {
+    title: "Out and back",
+    describe: "Reach out to No. 1, a mile across the wind; round it to starboard, wearing round; reach back across the line.",
+    layout: () => outAndBack("out-and-back", "Out and back"),
+  },
+  "out-and-back-tide": {
+    title: "Out and back, with the tide",
+    describe: "Out and back with a 1½-knot stream setting to windward, against the wind: she must be steered up-tide of the course she makes good.",
+    layout: () => {
+      const set = WIND_FROM, kn = knots(1.5);
+      return outAndBack("out-and-back-tide", "Out and back, with the tide", {
+        east: kn * Math.sin((set * Math.PI) / 180), north: kn * Math.cos((set * Math.PI) / 180),
+      });
+    },
+  },
+  "windward-leeward": {
+    title: "Windward and leeward",
+    describe: "Cross the line, beat up to No. 1 a mile and a half to windward, round it to larboard, run down through the gate and back across the line.",
+    layout: () => ({
+      objects: [
+        ...START_LINE.map((o) => ({ ...o })),
+        buoy("can", "1", "No. 1", 0, 1.5 * MILE, ["weather mark"]),
+        buoy("nun", "g1", "the left gate buoy", -60, 600),
+        buoy("nun", "g2", "the right gate buoy", 60, 600, ["gate"]),
+      ],
+      exercise: courseExercise("windward-leeward", "Windward and leeward", {
+        start: ["boat", "pin"], legs: [{ kind: "mark", mark: "1", side: "larboard" }, { kind: "gate", ends: ["g1", "g2"] }],
+        finish: ["boat", "pin"], clearance: 150,
+      }),
+      start: BEAT_START,
+    }),
+  },
+  triangle: {
+    title: "The triangle",
+    describe: "A weather mark, a wing mark and a leeward mark, all to larboard: a beat, two reaches and a wear at the wing.",
+    layout: () => ({
+      objects: [
+        ...START_LINE.map((o) => ({ ...o })),
+        buoy("can", "1", "No. 1", 0, 1.5 * MILE, ["weather mark"]),
+        buoy("nun", "2", "No. 2", -1600, 0.75 * MILE, ["wing mark"]),
+        buoy("can", "3", "No. 3", 0, 600, ["leeward mark"]),
+      ],
+      exercise: courseExercise("triangle", "The triangle", {
+        start: ["boat", "pin"],
+        legs: [{ kind: "mark", mark: "1", side: "larboard" }, { kind: "mark", mark: "2", side: "larboard" }, { kind: "mark", mark: "3", side: "larboard" }],
+        finish: ["boat", "pin"], clearance: 150,
+      }),
+      start: BEAT_START,
+    }),
+  },
+  narrows: {
+    title: "The narrows",
+    describe: "Four buoys three cables apart across the wind, passed alternately (No. 1 to larboard, No. 2 to starboard...), then the finish line.",
+    layout: () => ({
+      objects: [
+        ...lineAcross(["boat", "pin"], 0, 200),
+        ...[1, 2, 3, 4].map((k) => buoy(k % 2 ? "can" : "nun", String(k), `No. ${k}`, 3 * CABLE * k, 0)),
+        buoy("mark-boat", "boat2", "the far mark boat", 15 * CABLE, 200, ["far boat"]),
+        buoy("can", "pin2", "the far pin buoy", 15 * CABLE, -200, ["far pin"]),
+      ],
+      exercise: courseExercise("narrows", "The narrows", {
+        start: ["boat", "pin"],
+        legs: [1, 2, 3, 4].map((k) => ({ kind: "mark" as const, mark: String(k), side: k % 2 ? "larboard" as const : "starboard" as const })),
+        finish: ["boat2", "pin2"], clearance: 90,
+      }, "topsails"),
+      start: { across: -3 * CABLE, up: 0, heading: REACH },
+    }),
+  },
+  "bring-to": {
+    title: "Bring to by the mark boat",
+    describe: "Work up to the mark boat, a mile to windward, heave to within a cable of her and hold your station three minutes.",
+    layout: () => ({
+      objects: [buoy("mark-boat", "boat", "the mark boat", 0, 0, ["boat"])],
+      exercise: stationExercise("bring-to", "Bring to by the mark boat", { object: "boat", within: CABLE, hold: 180, maxSpeed: 1, upwind: 90 }),
+      start: { across: 2 * CABLE, up: -MILE, heading: BEAT },
+    }),
+  },
+};
+
+/** A trial's world, with its par worked out unless `par: false`. */
+export function createTrial(name: string, seed = 1, opts: { par?: boolean } = {}): World {
+  const spec = TRIALS[name];
+  if (!spec) throw new Error(`no trial "${name}"`);
+  const w = world(spec.layout(), seed);
+  if (opts.par !== false) w.exercise!.par = computePar(w).time;
+  return w;
+}

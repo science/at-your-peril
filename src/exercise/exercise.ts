@@ -1,0 +1,139 @@
+/**
+ * A sea trial in progress: a course to sail (src/exercise/course.ts) or a station to keep, the
+ * penalties for touching marks, and the par (the master's own time). The world steps it after
+ * the ship; it works from her track and contacts, so it judges the player and the master alike.
+ */
+import type { Hand } from "../core/marks.ts";
+import { sideOf, type Pt } from "../core/shapes.ts";
+import type { RouteLeg } from "../crew/pilot.ts";
+import type { SeaObject } from "../objects/objects.ts";
+import { createProgress, legRay, stepCourse, waypoint, type Course, type CourseEvent, type CourseProgress } from "./course.ts";
+
+export const PENALTY_PER_TOUCH = 120; // s
+
+/** Keep station by an object: within `within` (m), with less than `maxSpeed` (m/s) through the water, for `hold` seconds. */
+export interface Station { object: string; within: number; hold: number; maxSpeed: number; upwind: number }
+
+export interface StationProgress {
+  started: true;
+  startT: number;
+  /** Seconds she has kept station without a break. */
+  heldFor: number;
+  finished: boolean;
+  finishT: number | null;
+  penalties: number;
+}
+
+interface ExerciseBase {
+  trial: string;
+  title: string;
+  /** The master's time for the trial (s, penalties included), when it has been worked out. */
+  par: number | null;
+  /** The sail plan the master sails it under. */
+  parSail: string;
+}
+export type Exercise =
+  | ExerciseBase & { kind: "course"; course: Course; progress: CourseProgress }
+  | ExerciseBase & { kind: "station"; station: Station; progress: StationProgress };
+
+export type ExerciseEvent = CourseEvent | ({ t: number } & (
+  | { type: "PenaltyTaken"; object: string; seconds: number }
+  | { type: "StationTaken" }
+  | { type: "StationLost" }
+));
+
+export function courseExercise(trial: string, title: string, course: Course, parSail = "plain sail"): Exercise {
+  return { trial, title, par: null, parSail, kind: "course", course, progress: createProgress() };
+}
+
+export function stationExercise(trial: string, title: string, station: Station, parSail = "plain sail"): Exercise {
+  return { trial, title, par: null, parSail, kind: "station", station, progress: { started: true, startT: 0, heldFor: 0, finished: false, finishT: null, penalties: 0 } };
+}
+
+/** The objects a trial is about: touching any of them costs a penalty. */
+export function exerciseObjects(ex: Exercise): string[] {
+  if (ex.kind === "station") return [ex.station.object];
+  const c = ex.course;
+  return [...c.start, ...c.finish, ...c.legs.flatMap((l) => (l.kind === "mark" ? [l.mark] : l.ends))];
+}
+
+/** One step: her track from p0 to p1, her speed through the water, and the objects she began touching. */
+export function stepExercise(ex: Exercise, objects: readonly SeaObject[], p0: Pt, p1: Pt, speed: number, dt: number, t: number, touched: string[]): ExerciseEvent[] {
+  const events: ExerciseEvent[] = [];
+  const p = ex.progress;
+  if (p.started && !p.finished) {
+    const marks = exerciseObjects(ex);
+    for (const id of touched) {
+      if (!marks.includes(id)) continue;
+      p.penalties += PENALTY_PER_TOUCH;
+      events.push({ t, type: "PenaltyTaken", object: id, seconds: PENALTY_PER_TOUCH });
+    }
+  }
+  if (ex.kind === "course") return [...events, ...stepCourse(ex.course, objects, ex.progress, p0, p1, t)];
+
+  const s = ex.station, sp = ex.progress;
+  if (sp.finished) return events;
+  const o = objects.find((x) => x.id === s.object)!;
+  const keeping = Math.hypot(p1.x - o.x, p1.y - o.y) <= s.within && Math.abs(speed) < s.maxSpeed;
+  if (keeping) {
+    if (sp.heldFor === 0) events.push({ t, type: "StationTaken" });
+    sp.heldFor += dt;
+    if (sp.heldFor >= s.hold) {
+      sp.finished = true;
+      sp.finishT = t;
+      const elapsed = t - s.hold - sp.startT; // the time it took her to take up her station
+      events.push({ t, type: "Finished", elapsed, penalties: sp.penalties, total: elapsed + sp.penalties });
+    }
+  } else if (sp.heldFor > 0) {
+    sp.heldFor = 0;
+    events.push({ t, type: "StationLost" });
+  }
+  return events;
+}
+
+const mid = (a: Pt, b: Pt): Pt => ({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 });
+const pos = (objects: readonly SeaObject[], id: string): Pt => {
+  const o = objects.find((x) => x.id === id)!;
+  return { x: o.x, y: o.y };
+};
+
+/** The master's route for what is left of a course: the start line if not yet crossed, each leg, the finish. */
+export function routeFor(ex: Exercise, objects: readonly SeaObject[], windDir: number): RouteLeg[] {
+  if (ex.kind === "station") return [stationLeg(ex.station, objects, windDir)];
+  const c = ex.course, p = ex.progress;
+  const legs: RouteLeg[] = [];
+  /** Cross the line between `ends` to the side away from `from` (or, with toward, to its side). */
+  const line = (ends: [string, string], from: Pt, toward = false): RouteLeg => {
+    const a = pos(objects, ends[0]), b = pos(objects, ends[1]);
+    const s = sideOf(a, b, from) || 1;
+    return { kind: "line", a, b, toward: (toward ? s : -s) as -1 | 1 };
+  };
+  if (!p.started) legs.push(line(c.start, waypoint(c, objects, 0), true));
+  for (let i = p.leg; i < c.legs.length; i++) {
+    const leg = c.legs[i]!;
+    if (leg.kind === "mark") legs.push({ kind: "round", mark: pos(objects, leg.mark), side: leg.side, ray: legRay(c, objects, i), clearance: c.clearance });
+    else legs.push(line(leg.ends, waypoint(c, objects, i - 1)));
+  }
+  legs.push(line(c.finish, waypoint(c, objects, c.legs.length - 1)));
+  return legs;
+}
+
+/** Heave to a little to windward of the station, so she drifts down onto it. */
+export function stationLeg(s: Station, objects: readonly SeaObject[], windDir: number): RouteLeg {
+  const o = pos(objects, s.object);
+  const r = (windDir * Math.PI) / 180;
+  return { kind: "heave-to", point: { x: o.x + s.upwind * Math.sin(r), y: o.y + s.upwind * Math.cos(r) }, within: s.within * 0.9 };
+}
+
+/** The next thing to sail for, for reports: a mark and its side, a gate, or the finish. */
+export function nextTarget(ex: Exercise): { object: string; side: Hand | null; what: "start" | "mark" | "gate" | "finish" | "station" } | null {
+  if (ex.progress.finished) return null;
+  if (ex.kind === "station") return { object: ex.station.object, side: null, what: "station" };
+  const c = ex.course, p = ex.progress;
+  if (!p.started) return { object: c.start[0], side: null, what: "start" };
+  const leg = c.legs[p.leg];
+  if (!leg) return { object: c.finish[0], side: null, what: "finish" };
+  return leg.kind === "mark" ? { object: leg.mark, side: leg.side, what: "mark" } : { object: leg.ends[0], side: null, what: "gate" };
+}
+
+export { mid as midpoint };

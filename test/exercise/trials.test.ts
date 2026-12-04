@@ -1,0 +1,107 @@
+/**
+ * The sea-trials library: each trial is a seeded scenario with buoys, a course (or a station to
+ * keep) and a par, the master's own time. The par runs double as the test that the coded master
+ * can sail every trial cleanly.
+ */
+import { describe, expect, it } from "vitest";
+import { computePar } from "../../src/exercise/par.ts";
+import { createTrial, TRIALS } from "../../src/exercise/trials.ts";
+import { issueOrder } from "../../src/orders/orders.ts";
+import { stepWorld, type GameEvent } from "../../src/orders/world.ts";
+
+const names = Object.keys(TRIALS);
+
+describe("the sea-trials library", () => {
+  it("has the five trials and the tidal variant", () => {
+    expect(names).toEqual(["out-and-back", "out-and-back-tide", "windward-leeward", "triangle", "narrows", "bring-to"]);
+  });
+
+  it("every trial sets out buoys and names only buoys that are there", () => {
+    for (const name of names) {
+      const w = createTrial(name, 1, { par: false });
+      expect(w.objects.length, name).toBeGreaterThan(0);
+      expect(w.exercise?.trial).toBe(name);
+      const ids = new Set(w.objects.map((o) => o.id));
+      const ex = w.exercise!;
+      const named = ex.kind === "course"
+        ? [...ex.course.start, ...ex.course.finish, ...ex.course.legs.flatMap((l) => (l.kind === "mark" ? [l.mark] : l.ends))]
+        : [ex.station.object];
+      for (const id of named) expect(ids.has(id), `${name}: ${id}`).toBe(true);
+    }
+  });
+
+  it("the tidal variant has a stream running; the others are slack water", () => {
+    expect(Math.hypot(createTrial("out-and-back-tide", 1, { par: false }).current.east, createTrial("out-and-back-tide", 1, { par: false }).current.north)).toBeGreaterThan(0.5);
+    expect(createTrial("out-and-back", 1, { par: false }).current).toEqual({ east: 0, north: 0 });
+  });
+
+  for (const name of names) {
+    it(`par: the master sails "${name}" cleanly, touching nothing`, () => {
+      const w = createTrial(name, 1, { par: false });
+      const par = computePar(w);
+      expect(par.time, name).not.toBeNull();
+      expect(par.touches, name).toBe(0);
+      expect(par.time!, name).toBeGreaterThan(3 * 60);
+      expect(par.time!, name).toBeLessThan(2.5 * 3600);
+    });
+  }
+
+  it("par is the same for the same seed, and computing it does not change the player's world", () => {
+    const a = createTrial("out-and-back", 3, { par: false });
+    const before = JSON.stringify({ ship: a.ship, t: a.t, rng: a.rng.getState() });
+    const p1 = computePar(a).time, p2 = computePar(createTrial("out-and-back", 3, { par: false })).time;
+    expect(p1).toBe(p2);
+    expect(JSON.stringify({ ship: a.ship, t: a.t, rng: a.rng.getState() })).toBe(before);
+  });
+});
+
+describe("judging a trial in the world", () => {
+  /** Let the master sail it, collecting events. */
+  function sailIt(name: string, minutes: number, tamper?: (w: ReturnType<typeof createTrial>, ev: GameEvent[]) => void) {
+    const w = createTrial(name, 1, { par: false });
+    issueOrder(w, { kind: "make-sail", preset: "plain sail" });
+    issueOrder(w, { kind: "sail-course" });
+    const events: GameEvent[] = [];
+    for (let i = 0; i < minutes * 120 && !w.exercise!.progress.finished; i++) {
+      const ev = stepWorld(w);
+      events.push(...ev);
+      tamper?.(w, ev);
+    }
+    return { w, events };
+  }
+
+  it("the clock starts at the line; marks and the finish are reported with the time", () => {
+    const { w, events } = sailIt("windward-leeward", 150);
+    const types = events.map((e) => e.type).filter((t) => ["StartCrossed", "MarkRounded", "GatePassed", "Finished"].includes(t));
+    expect(types).toEqual(["StartCrossed", "MarkRounded", "GatePassed", "Finished"]);
+    const fin = events.find((e) => e.type === "Finished")!;
+    expect(fin.significance).toBe(3);
+    expect(fin.data!.elapsed).toBeCloseTo(w.exercise!.progress.finishT! - w.exercise!.progress.startT!, 6);
+  });
+
+  it("touching a mark after the start adds two minutes", () => {
+    let moved = false;
+    const { w, events } = sailIt("out-and-back", 5, (world, ev) => {
+      if (!moved && ev.some((e) => e.type === "StartCrossed")) {
+        moved = true;
+        const buoy = world.objects.find((o) => o.id === "1")!;
+        // Lay No. 1 right under her bows.
+        buoy.x = world.ship.x + 25 * Math.sin((world.ship.heading * Math.PI) / 180);
+        buoy.y = world.ship.y + 25 * Math.cos((world.ship.heading * Math.PI) / 180);
+      }
+    });
+    expect(events.some((e) => e.type === "ContactStarted")).toBe(true);
+    expect(events.find((e) => e.type === "PenaltyTaken")?.data).toMatchObject({ object: "1", seconds: 120 });
+    expect(w.exercise!.progress.penalties).toBe(120);
+  });
+
+  it("bring-to: heave to within a cable of the mark boat and hold station three minutes", () => {
+    const w = createTrial("bring-to", 1, { par: false });
+    issueOrder(w, { kind: "make-sail", preset: "plain sail" });
+    issueOrder(w, { kind: "bring-to", target: "boat", name: "the mark boat" });
+    const events: GameEvent[] = [];
+    for (let i = 0; i < 60 * 120 && !w.exercise!.progress.finished; i++) events.push(...stepWorld(w));
+    expect(events.some((e) => e.type === "StationTaken")).toBe(true);
+    expect(events.find((e) => e.type === "Finished")).toBeDefined();
+  });
+});

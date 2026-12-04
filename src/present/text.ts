@@ -47,6 +47,8 @@ export function statusLine(v: CaptainView): string {
     `sea ${v.sea}`,
   ];
   if (v.damage.length) parts.push(`lost: ${v.damage.join(", ")}`);
+  const n = v.trial?.next;
+  if (n) parts.push(`next: ${n.name}${n.side ? ` to ${n.side}` : ""}, ${n.bearingName} ${n.rangeCables} cables`);
   return parts.join(" | ");
 }
 
@@ -112,6 +114,26 @@ export function describeEvent(e: GameEvent, world: World): string | null {
       }
     }
     case "ContactEnded": return null;
+    case "StartCrossed": return "We're over the line, sir. The clock is running.";
+    case "MarkRounded": return `${objectName(world, d.mark)} rounded, sir: ${duration(Number(d.elapsed))}.`;
+    case "GatePassed": return `Through the gate, sir: ${duration(Number(d.elapsed))}.`;
+    case "WrongSide": return `We've gone the wrong side of ${objectName(world, d.mark)}, sir! It's to be left to ${d.side}. We must go back round it.`;
+    case "FinishEarly": return `That's the line, sir, but ${objectName(world, d.next)} is still to round.`;
+    case "PenaltyTaken": return `Two minutes added for touching ${objectName(world, d.object)}, sir.`;
+    case "StationTaken": return "Hove to by our station, sir. Holding her here.";
+    case "StationLost": return "She's drifted off her station, sir.";
+    case "Finished": {
+      const elapsed = Number(d.elapsed), pen = Number(d.penalties), total = Number(d.total);
+      let s = `Finished, sir! ${duration(elapsed)}`;
+      if (pen > 0) s += `, and ${duration(pen)} for touching marks: ${duration(total)}`;
+      s += ".";
+      const par = world.exercise?.par;
+      if (par) {
+        const diff = total - par;
+        s += ` Par is ${duration(par)}: ${Math.abs(diff) < 1 ? "level with it" : `${duration(Math.abs(diff))} ${diff < 0 ? "inside" : "outside"} it`}.`;
+      }
+      return s;
+    }
     default: return null;
   }
 }
@@ -125,6 +147,17 @@ function listSections(ids: string[]): string {
     }
   }
   return andList(names);
+}
+
+const objectName = (world: World, id: unknown) => world.objects.find((o) => o.id === id)?.name ?? String(id);
+
+/** "18 minutes 30 seconds", "2 minutes", "45 seconds". */
+export function duration(seconds: number): string {
+  const s = Math.round(seconds);
+  const m = Math.floor(s / 60), r = s % 60;
+  const mins = m ? `${m} ${m === 1 ? "minute" : "minutes"}` : "";
+  const secs = r ? `${r} ${r === 1 ? "second" : "seconds"}` : "";
+  return [mins, secs].filter(Boolean).join(" ") || "0 seconds";
 }
 
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
