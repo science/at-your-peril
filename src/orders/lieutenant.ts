@@ -37,6 +37,8 @@ export interface LieutenantState {
   timeRaised: boolean;
   /** The leg she was on when he last looked (the next waypoint's), to see when she moves on. */
   leg: number | null;
+  /** The captain's latest helm order and when he gave it, kept after it is carried out (for his account of the situation). */
+  helm: { id: number; spec: OrderSpec; at: number } | null;
 }
 
 /**
@@ -57,7 +59,7 @@ export const DANGER_CLEARANCE = 12;
 const WARN_AHEAD = 180, SEE_FOR_HIMSELF = 20, WARN_AT_ONCE = 90;
 
 export function createLieutenant(world: World): LieutenantState {
-  return { reckoning: null, orderId: world.nextOrderId, orderAt: world.t, danger: null, progress: null, timeWarned: null, timeRaised: false, leg: null };
+  return { reckoning: null, orderId: world.nextOrderId, orderAt: world.t, danger: null, progress: null, timeWarned: null, timeRaised: false, leg: null, helm: null };
 }
 
 /** The master is conning her: a route round marks or a beat to windward is his. */
@@ -82,6 +84,7 @@ export function lieutenantChecks(world: World, events: GameEvent[]): Seen[] {
   const l = world.officers.lieutenant, o = world.officers;
   const ordered = world.nextOrderId !== l.orderId;
   if (ordered) { l.orderId = world.nextOrderId; l.orderAt = world.t; }
+  if (world.order && world.order.id !== l.helm?.id) l.helm = { id: world.order.id, spec: world.order.spec, at: world.order.issuedAt };
   const leg = nextWaypoint(world)?.leg ?? null;
   if (ordered || leg !== l.leg) o.raised = o.raised.filter((k) => !LIEUTENANT_KINDS.includes(k));
   l.leg = leg;
