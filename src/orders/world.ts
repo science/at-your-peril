@@ -170,7 +170,7 @@ function contactEvents(world: World, prev: { x: number; y: number; heading: numb
 
 const EXERCISE_SIGNIFICANCE: Record<ExerciseEvent["type"], GameEvent["significance"]> = {
   StartCrossed: 1, MarkRounded: 2, GatePassed: 2, WrongSide: 3, FinishEarly: 2, Finished: 3,
-  PenaltyTaken: 1, StationTaken: 1, StationLost: 2,
+  PenaltyTaken: 1, StationTaken: 1, StationLost: 2, TimeExpired: 3,
 };
 
 function fromExercise(e: ExerciseEvent): GameEvent {

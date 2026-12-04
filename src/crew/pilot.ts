@@ -44,7 +44,8 @@ export interface RouteTask {
 const LEAD = 60; // degrees round the clearance circle ahead of her
 const LINE_MARGIN = 0.2; // aim through the middle 60% of a line
 const LINE_END_CLEAR = 50; // m: and never nearer an end than this
-const LINE_BEYOND = 185; // m: aim this far past a line
+const LINE_BEYOND = 185; // m: aim this far short of a line, when coming back to it
+const LINE_CARRY = 60; // m: aim this far on past a line, along her approach
 const CLOSE_ABOARD = 3; // clearances from a mark: inside this, beat round it by the way round
 const TACK_MARGIN = 0.3; // how much better the other tack must be before he tacks round a mark
 const LINE_LANE = 250; // m: the narrowest lane when working up to a line
@@ -137,9 +138,16 @@ function aimFor(leg: RouteLeg, pos: Pt): Pt {
       const dx = leg.b.x - leg.a.x, dy = leg.b.y - leg.a.y, len = Math.hypot(dx, dy);
       const m = Math.min(0.5, Math.max(LINE_MARGIN, LINE_END_CLEAR / len)); // a narrow gate: near its middle
       const f = Math.max(m, Math.min(1 - m, ((pos.x - leg.a.x) * dx + (pos.y - leg.a.y) * dy) / (len * len)));
-      const way = sideOf(leg.a, leg.b, pos) === leg.toward ? -leg.toward : leg.toward;
-      const nx = (-dy / len) * way, ny = (dx / len) * way;
-      return { x: leg.a.x + f * dx + nx * LINE_BEYOND, y: leg.a.y + f * dy + ny * LINE_BEYOND };
+      const p = { x: leg.a.x + f * dx, y: leg.a.y + f * dy };
+      if (sideOf(leg.a, leg.b, pos) === leg.toward) {
+        // Beyond the line without having crossed it between its ends: back to a cable short of it.
+        const nx = (-dy / len) * -leg.toward, ny = (dx / len) * -leg.toward;
+        return { x: p.x + nx * LINE_BEYOND, y: p.y + ny * LINE_BEYOND };
+      }
+      // Through that point and a little on, along her line of approach: if she can lay it she
+      // steers straight through; if not, she beats up to it.
+      const d = Math.hypot(p.x - pos.x, p.y - pos.y) || 1;
+      return { x: p.x + ((p.x - pos.x) / d) * LINE_CARRY, y: p.y + ((p.y - pos.y) / d) * LINE_CARRY };
     }
     case "reach":
     case "heave-to": return leg.point;

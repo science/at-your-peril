@@ -202,7 +202,7 @@ describe.skipIf(!RUN)("the god-view page in a sea trial", () => {
     execute(session, "make sail plain sail");
     execute(session, "sail the course");
     // Until No. 1 is rounded and she is on the run down to the gate.
-    for (let i = 0; i < 30 && (session.clock.world.exercise!.progress as { leg: number }).leg < 1; i++) execute(session, "wait 5");
+    for (let i = 0; i < 30 && (session.clock.world.exercise!.progress as { leg: number }).leg < 2; i++) execute(session, "wait 5");
     execute(session, "wait 5");
     const { chromium } = loadPlaywright();
     browser = await chromium.launch({ args: ["--use-gl=swiftshader", "--enable-unsafe-swiftshader"] });
@@ -225,7 +225,9 @@ describe.skipIf(!RUN)("the god-view page in a sea trial", () => {
     await page.waitForTimeout(500);
     const trial = (await page.textContent("#trial")) ?? "";
     expect(trial).toMatch(/Windward and leeward/);
-    expect(trial).toMatch(/1\. mark 1, leave to larboard: \d+:\d\d:\d\d|1\. mark 1, leave to larboard: \d+:\d\d/);
+    expect(trial).toMatch(/1\. the gate: \d+:\d\d/);
+    expect(trial).toMatch(/2\. mark 1, leave to larboard: \d+:\d\d/);
+    expect(trial).toMatch(/allowed: 2:30:00/);
     expect(trial).toMatch(/par: \d/);
     expect(await page.textContent("#orders")).toMatch(/at your peril\./);
     expect(await page.textContent("#hud")).toMatch(/Windward and leeward: next the gate/);

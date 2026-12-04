@@ -73,13 +73,13 @@ describe("judging a trial in the world", () => {
   it("the clock starts at the line; marks and the finish are reported with the time", () => {
     const { w, events } = sailIt("windward-leeward", 150);
     const types = events.map((e) => e.type).filter((t) => ["StartCrossed", "MarkRounded", "GatePassed", "Finished"].includes(t));
-    expect(types).toEqual(["StartCrossed", "MarkRounded", "GatePassed", "Finished"]);
+    expect(types).toEqual(["StartCrossed", "GatePassed", "MarkRounded", "GatePassed", "Finished"]);
     const fin = events.find((e) => e.type === "Finished")!;
     expect(fin.significance).toBe(3);
     expect(fin.data!.elapsed).toBeCloseTo(w.exercise!.progress.finishT! - w.exercise!.progress.startT!, 6);
   });
 
-  it("touching a mark after the start adds two minutes", () => {
+  it("touching a mark after the start adds fifteen minutes", () => {
     let moved = false;
     const { w, events } = sailIt("out-and-back", 5, (world, ev) => {
       if (!moved && ev.some((e) => e.type === "StartCrossed")) {
@@ -91,8 +91,8 @@ describe("judging a trial in the world", () => {
       }
     });
     expect(events.some((e) => e.type === "ContactStarted")).toBe(true);
-    expect(events.find((e) => e.type === "PenaltyTaken")?.data).toMatchObject({ object: "1", seconds: 120 });
-    expect(w.exercise!.progress.penalties).toBe(120);
+    expect(events.find((e) => e.type === "PenaltyTaken")?.data).toMatchObject({ object: "1", seconds: 900 });
+    expect(w.exercise!.progress.penalties).toBe(900);
   });
 
   it("bring-to: heave to within a cable of the mark boat and hold station three minutes", () => {
@@ -103,5 +103,43 @@ describe("judging a trial in the world", () => {
     for (let i = 0; i < 60 * 120 && !w.exercise!.progress.finished; i++) events.push(...stepWorld(w));
     expect(events.some((e) => e.type === "StationTaken")).toBe(true);
     expect(events.find((e) => e.type === "Finished")).toBeDefined();
+  });
+
+  it("left alone, or with only more sail made, she crosses the start line well inside its ends", () => {
+    for (const name of ["windward-leeward", "triangle", "out-and-back", "narrows"]) {
+      for (const plain of [false, true]) {
+        const w = createTrial(name, 1, { par: false });
+        if (plain) issueOrder(w, { kind: "make-sail", preset: "plain sail" });
+        const events: GameEvent[] = [];
+        for (let i = 0; i < 15 * 120 && !w.exercise!.progress.started; i++) events.push(...stepWorld(w));
+        expect(w.exercise!.progress.started, `${name}${plain ? " with plain sail" : ""}`).toBe(true);
+        const ex = w.exercise!;
+        if (ex.kind !== "course") continue;
+        // Where she crossed: well inside both ends (a cable-wide margin of 50 m at either end).
+        const [a, b] = ex.course.start.map((id) => w.objects.find((o) => o.id === id)!);
+        const len = Math.hypot(b!.x - a!.x, b!.y - a!.y);
+        const f = ((w.ship.x - a!.x) * (b!.x - a!.x) + (w.ship.y - a!.y) * (b!.y - a!.y)) / (len * len);
+        expect(f * len, `${name}${plain ? " with plain sail" : ""}`).toBeGreaterThan(50);
+        expect((1 - f) * len, `${name}${plain ? " with plain sail" : ""}`).toBeGreaterThan(50);
+        expect(events.filter((e) => e.type === "ContactStarted")).toEqual([]);
+      }
+    }
+  });
+
+  it("allows half as long again as the master's time, to the next half hour", () => {
+    const w = createTrial("windward-leeward", 1);
+    const par = w.exercise!.par!;
+    expect(w.exercise!.limit).toBe(Math.ceil((par * 1.5) / 1800) * 1800);
+    expect(createTrial("windward-leeward", 1, { par: false }).exercise!.limit).toBeNull();
+  });
+
+  it("warns once when the time allowed runs out, and a finish after it is outside the time", () => {
+    const { events } = sailIt("out-and-back", 60, (world, ev) => {
+      if (ev.some((e) => e.type === "StartCrossed")) world.exercise!.limit = 120;
+    });
+    const expired = events.filter((e) => e.type === "TimeExpired");
+    expect(expired).toHaveLength(1);
+    expect(expired[0]!.significance).toBe(3);
+    expect(events.find((e) => e.type === "Finished")!.data).toMatchObject({ withinLimit: false });
   });
 });

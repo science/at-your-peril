@@ -74,11 +74,14 @@ function outAndBack(trial: string, title: string, current?: Current): Layout {
 }
 
 const START_LINE = [
-  buoy("mark-boat", "boat", "the mark boat", -150, 0, ["boat"]),
-  buoy("can", "pin", "the pin buoy", 150, 0, ["pin"]),
+  buoy("mark-boat", "boat", "the mark boat", -200, 0, ["boat"]),
+  buoy("can", "pin", "the pin buoy", 200, 0, ["pin"]),
 ];
-/** Close-hauled on the starboard tack, laid to cross the middle of the start line. */
-const BEAT_START = { across: 900, up: -2.5 * CABLE, heading: BEAT };
+/**
+ * Close-hauled on the starboard tack, placed so that her track (not her heading: she makes some
+ * 6° of leeway) crosses the middle of the start line if she is left alone.
+ */
+const BEAT_START = { across: 1025, up: -2.5 * CABLE, heading: BEAT };
 
 export interface TrialSpec { title: string; describe: string; layout: () => Layout }
 
@@ -86,16 +89,17 @@ export interface TrialSpec { title: string; describe: string; layout: () => Layo
 export const TRIALS: Record<string, TrialSpec> = {
   "windward-leeward": {
     title: "Windward and leeward",
-    describe: "Cross the line, beat up to No. 1 a mile and a half to windward, round it to larboard, run down through the gate and back across the line.",
+    describe: "Between the start buoys, through the gate, round No. 1 to larboard, back through the gate and between the finish buoys.",
     layout: () => ({
       objects: [
         ...START_LINE.map((o) => ({ ...o })),
         buoy("can", "1", "No. 1", 0, 1.5 * MILE, ["weather mark"]),
-        buoy("nun", "g1", "the left gate buoy", -60, 600),
-        buoy("nun", "g2", "the right gate buoy", 60, 600, ["gate"]),
+        buoy("nun", "g1", "the left gate buoy", -120, 600),
+        buoy("nun", "g2", "the right gate buoy", 120, 600, ["gate"]),
       ],
       exercise: courseExercise("windward-leeward", "Windward and leeward", {
-        start: ["boat", "pin"], legs: [{ kind: "mark", mark: "1", side: "larboard" }, { kind: "gate", ends: ["g1", "g2"] }],
+        start: ["boat", "pin"],
+        legs: [{ kind: "gate", ends: ["g1", "g2"] }, { kind: "mark", mark: "1", side: "larboard" }, { kind: "gate", ends: ["g1", "g2"] }],
         finish: ["boat", "pin"], clearance: 150,
       }),
       start: BEAT_START,
@@ -168,6 +172,11 @@ export function createTrial(name: string, seed = 1, opts: { par?: boolean } = {}
   const spec = TRIALS[name];
   if (!spec) throw new Error(`no trial "${name}"`);
   const w = world(spec.layout(), seed);
-  if (opts.par !== false) w.exercise!.par = computePar(w).time;
+  if (opts.par !== false) {
+    const par = computePar(w).time;
+    w.exercise!.par = par;
+    // Half as long again as the master takes, rounded up to the next half hour.
+    w.exercise!.limit = par === null ? null : Math.ceil((par * 1.5) / 1800) * 1800;
+  }
   return w;
 }

@@ -4,6 +4,7 @@
  * Template variants are chosen from the game time, never from the simulation's RNG, so the
  * presentation cannot change what happens.
  */
+import { allowedWords } from "../exercise/orders.ts";
 import { compassName } from "../core/angles.ts";
 import { beaufortName } from "../weather/beaufort.ts";
 import type { GameEvent, World } from "../orders/world.ts";
@@ -119,20 +120,18 @@ export function describeEvent(e: GameEvent, world: World): string | null {
     case "GatePassed": return `Through the gate, sir: ${duration(Number(d.elapsed))}.`;
     case "WrongSide": return `We've gone the wrong side of ${objectName(world, d.mark)}, sir! It's to be left to ${d.side}. We must go back round it.`;
     case "FinishEarly": return `That's the line, sir, but ${objectName(world, d.next)} is still to round.`;
-    case "PenaltyTaken": return `Two minutes added for touching ${objectName(world, d.object)}, sir.`;
+    case "PenaltyTaken": return `${cap(minutesWords(Number(d.seconds)))} added for touching ${objectName(world, d.object)}, sir.`;
+    case "TimeExpired": return `The time allowed is run out, sir: ${allowedWords(Number(d.limit ?? world.exercise?.limit))}.`;
     case "StationTaken": return "Hove to by our station, sir. Holding her here.";
     case "StationLost": return "She's drifted off her station, sir.";
     case "Finished": {
       const elapsed = Number(d.elapsed), pen = Number(d.penalties), total = Number(d.total);
-      let s = `Finished, sir! ${duration(elapsed)}`;
-      if (pen > 0) s += `, and ${duration(pen)} for touching marks: ${duration(total)}`;
-      s += ".";
-      const par = world.exercise?.par;
-      if (par) {
-        const diff = total - par;
-        s += ` Par is ${duration(par)}: ${Math.abs(diff) < 1 ? "level with it" : `${duration(Math.abs(diff))} ${diff < 0 ? "inside" : "outside"} it`}.`;
-      }
-      return s;
+      const time = `${duration(elapsed)}${pen > 0 ? `, and ${duration(pen)} for touching marks: ${duration(total)}` : ""}`;
+      const limit = world.exercise?.limit ?? null;
+      if (limit === null) return `Finished, sir! ${time}.`;
+      return d.withinLimit === false
+        ? `Finished, sir: ${time}, outside the ${allowedWords(limit)} allowed.`
+        : `Finished, sir! ${time}, inside the ${allowedWords(limit)} allowed.`;
     }
     default: return null;
   }
@@ -151,14 +150,17 @@ function listSections(ids: string[]): string {
 
 const objectName = (world: World, id: unknown) => world.objects.find((o) => o.id === id)?.name ?? String(id);
 
-/** "18 minutes 30 seconds", "2 minutes", "45 seconds". */
+/** "1 hour 18 minutes", "18 minutes 30 seconds", "45 seconds". */
 export function duration(seconds: number): string {
   const s = Math.round(seconds);
-  const m = Math.floor(s / 60), r = s % 60;
-  const mins = m ? `${m} ${m === 1 ? "minute" : "minutes"}` : "";
-  const secs = r ? `${r} ${r === 1 ? "second" : "seconds"}` : "";
-  return [mins, secs].filter(Boolean).join(" ") || "0 seconds";
+  const h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, r = s % 60;
+  const unit = (n: number, one: string) => (n ? `${n} ${one}${n === 1 ? "" : "s"}` : "");
+  return [unit(h, "hour"), unit(m, "minute"), unit(r, "second")].filter(Boolean).join(" ") || "0 seconds";
 }
+
+const NUMBER_WORDS = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen", "twenty"];
+/** "fifteen minutes". */
+const minutesWords = (seconds: number) => { const m = Math.round(seconds / 60); return `${NUMBER_WORDS[m] ?? m} ${m === 1 ? "minute" : "minutes"}`; };
 
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 

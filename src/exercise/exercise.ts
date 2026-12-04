@@ -9,7 +9,7 @@ import type { RouteLeg } from "../crew/pilot.ts";
 import type { SeaObject } from "../objects/objects.ts";
 import { createProgress, legRay, stepCourse, waypoint, type Course, type CourseEvent, type CourseProgress } from "./course.ts";
 
-export const PENALTY_PER_TOUCH = 120; // s
+export const PENALTY_PER_TOUCH = 15 * 60; // s
 
 /** Keep station by an object: within `within` (m), with less than `maxSpeed` (m/s) through the water, for `hold` seconds. */
 export interface Station { object: string; within: number; hold: number; maxSpeed: number; upwind: number }
@@ -31,6 +31,10 @@ interface ExerciseBase {
   par: number | null;
   /** The sail plan the master sails it under. */
   parSail: string;
+  /** The time allowed (s, penalties included), or null for none. */
+  limit: number | null;
+  /** The time allowed has run out (reported once). */
+  expired: boolean;
 }
 export type Exercise =
   | ExerciseBase & { kind: "course"; course: Course; progress: CourseProgress }
@@ -38,16 +42,17 @@ export type Exercise =
 
 export type ExerciseEvent = CourseEvent | ({ t: number } & (
   | { type: "PenaltyTaken"; object: string; seconds: number }
+  | { type: "TimeExpired"; limit: number }
   | { type: "StationTaken" }
   | { type: "StationLost" }
 ));
 
 export function courseExercise(trial: string, title: string, course: Course, parSail = "plain sail"): Exercise {
-  return { trial, title, par: null, parSail, kind: "course", course, progress: createProgress() };
+  return { trial, title, par: null, parSail, limit: null, expired: false, kind: "course", course, progress: createProgress() };
 }
 
 export function stationExercise(trial: string, title: string, station: Station, parSail = "plain sail"): Exercise {
-  return { trial, title, par: null, parSail, kind: "station", station, progress: { started: true, startT: 0, heldFor: 0, finished: false, finishT: null, penalties: 0 } };
+  return { trial, title, par: null, parSail, limit: null, expired: false, kind: "station", station, progress: { started: true, startT: 0, heldFor: 0, finished: false, finishT: null, penalties: 0 } };
 }
 
 /** The objects a trial is about: touching any of them costs a penalty. */
@@ -59,6 +64,18 @@ export function exerciseObjects(ex: Exercise): string[] {
 
 /** One step: her track from p0 to p1, her speed through the water, and the objects she began touching. */
 export function stepExercise(ex: Exercise, objects: readonly SeaObject[], p0: Pt, p1: Pt, speed: number, dt: number, t: number, touched: string[]): ExerciseEvent[] {
+  const events = judge(ex, objects, p0, p1, speed, dt, t, touched);
+  const p = ex.progress;
+  // The time allowed, penalties included: a warning once when it runs out; a finish is marked inside or outside it.
+  for (const e of events) if (e.type === "Finished") e.withinLimit = ex.limit === null || e.total <= ex.limit;
+  if (ex.limit !== null && p.started && !p.finished && !ex.expired && t - p.startT! + p.penalties > ex.limit) {
+    ex.expired = true;
+    events.push({ t, type: "TimeExpired", limit: ex.limit });
+  }
+  return events;
+}
+
+function judge(ex: Exercise, objects: readonly SeaObject[], p0: Pt, p1: Pt, speed: number, dt: number, t: number, touched: string[]): ExerciseEvent[] {
   const events: ExerciseEvent[] = [];
   const p = ex.progress;
   if (p.started && !p.finished) {

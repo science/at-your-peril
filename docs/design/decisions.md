@@ -27,6 +27,27 @@ settled questions.
 - **The model's words may not state facts or promise actions.** All state comes from the
   simulation.
 
+## 2026-12-03 (trial orders state the task; windward-leeward reworked)
+
+- **Orders state the task, never how to sail it** (user's direction). They list what is to
+  be done in order (between the start buoys, through the gate, round No. 1 keeping it on the
+  larboard hand, back through the gate, between the finish buoys), the time allowed and the
+  penalty, and nothing about beating, tacking or what lies to windward. The master's par time
+  is no longer in the orders; the god view still shows it.
+- **Touching a buoy or boat costs 15 minutes** (user's direction; it was 2).
+- **Each trial has a time allowed**: half as long again as the master's time, rounded up to the
+  next half hour (2½ hours for windward and leeward). The officers report when it runs out, and
+  a finish is reported inside or outside it.
+- **Windward and leeward now goes through the gate both ways**: start, gate, No. 1, gate,
+  finish (user's direction). The start line is widened to 400 m and the gate to 240 m, so a
+  frigate can work up through it.
+- **Trial starts allow for leeway.** The ship was placed with her heading, not her track, on
+  the middle of the start line, so left alone she made some 6° of leeway down onto the mark
+  boat. She is now placed so her track crosses the middle; a test checks every trial's start.
+- **The master aims through a line, not beyond it.** He steers for the nearest point in the
+  middle of a line, carried 60 m on along his approach, so he takes a line straight through
+  when he can lay it instead of beating to a point a cable past it.
+
 ## 2026-12-03 (trial orders)
 
 - **Each trial opens with written orders to the captain** (user's direction): from the Port

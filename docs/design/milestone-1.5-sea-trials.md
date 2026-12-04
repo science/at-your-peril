@@ -302,7 +302,8 @@ coastlines, and saved best times.
 
 ## Decisions needed
 
-Settled 2026-12-03: all six as proposed (the user said to build it with god mode as the play
+Settled 2026-12-03: all six as proposed, except that the penalty became 15 minutes and each
+trial gained a time allowed (see `decisions.md`) (the user said to build it with god mode as the play
 surface for now, and to keep the levels replayable in a later first-person captain's mode).
 
 1. **Placing the milestone.** Proposed: sea trials as milestone 1.5, ahead of the enemy ship,

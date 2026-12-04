@@ -41,7 +41,7 @@ export type CourseEvent = { t: number } & (
   | { type: "MarkRounded"; mark: string; leg: number; elapsed: number }
   | { type: "WrongSide"; mark: string; side: Hand }
   | { type: "GatePassed"; ends: [string, string]; leg: number; elapsed: number }
-  | { type: "Finished"; elapsed: number; penalties: number; total: number }
+  | { type: "Finished"; elapsed: number; penalties: number; total: number; /** Set by the trial: finished inside the time allowed. */ withinLimit?: boolean }
   | { type: "FinishEarly"; next: string }
 );
 

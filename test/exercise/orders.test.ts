@@ -1,11 +1,11 @@
-/** The captain's written orders for each sea trial, generated from the trial itself. */
+/** The captain's written orders for each sea trial: the task, generated from the trial itself; how to sail it is his affair. */
 import { describe, expect, it } from "vitest";
 import { createTrial, TRIALS } from "../../src/exercise/trials.ts";
 import { trialOrders } from "../../src/exercise/orders.ts";
 
-const text = (name: string, par: number | null = 85 * 60 + 20) => {
+const text = (name: string, limit: number | null = 9000) => {
   const w = createTrial(name, 1, { par: false });
-  w.exercise!.par = par;
+  w.exercise!.limit = limit;
   return trialOrders(w).join("\n");
 };
 
@@ -22,39 +22,43 @@ describe("the orders for a sea trial", () => {
     expect(t).toMatch(/hereof nor you nor any of you may fail, as you will answer the contrary at your peril\.$/i);
   });
 
-  it("set out the course from the trial's own buoys: where each lies, which hand to leave it on, the gate and the line", () => {
+  it("set out the task in order from the trial's own buoys: the start, the gate, No. 1 and the hand to keep it on, back through the gate, the finish", () => {
     const t = text("windward-leeward");
-    expect(t).toMatch(/between the mark boat and the pin buoy/);
-    expect(t).toMatch(/No\. 1, a red can buoy, .*a mile and a half to windward, bearing NE/);
-    expect(t).toMatch(/leaving it on your larboard hand/);
-    expect(t).toMatch(/between the left gate buoy and the right gate buoy/);
-    expect(t).toMatch(/cross the line again/);
-    expect(t).toMatch(/two minutes shall be added/i);
-    expect(t).toMatch(/performed it in 1 hour 25 minutes/);
+    const at = (re: RegExp) => t.search(re);
+    expect(at(/sail between the mark boat and the pin buoy/)).toBeGreaterThan(0);
+    expect(at(/through the gate, between the left gate buoy and the right gate buoy/)).toBeGreaterThan(at(/sail between the mark boat/));
+    expect(at(/round No\. 1, a red can buoy a mile and a half NE of the start, keeping it on your larboard hand/)).toBeGreaterThan(at(/through the gate/));
+    expect(at(/return through the gate/)).toBeGreaterThan(at(/round No\. 1/));
+    expect(at(/finish between the mark boat and the pin buoy/)).toBeGreaterThan(at(/return through the gate/));
   });
 
-  it("speak of the wind's direction for a reach, the stream when one runs, and the sail plan when it is not plain sail", () => {
-    expect(text("out-and-back")).toMatch(/No\. 1, a red can buoy, .*a mile, bearing SE.*starboard hand/s);
+  it("give the time allowed and the penalty for a touch", () => {
+    const t = text("windward-leeward");
+    expect(t).toMatch(/in under 2½ hours from crossing the start/);
+    expect(t).toMatch(/touching any buoy or boat adds 15 minutes to your time/i);
+    expect(text("triangle", null)).not.toMatch(/in under/);
+  });
+
+  it("say what is to be done, never how: no sailing directions, and no master's time to copy", () => {
+    for (const name of Object.keys(TRIALS)) {
+      const t = text(name);
+      expect(t, name).not.toMatch(/to windward|to leeward|beat|tack|close-hauled|reach|run down|across the wind|performed it/i);
+    }
+  });
+
+  it("other trials: the hand for a mark rounded, a buoy merely passed, the stream, a sail plan, a far finish", () => {
+    expect(text("out-and-back")).toMatch(/round No\. 1, a red can buoy a mile SE of the start, keeping it on your starboard hand/);
     expect(text("out-and-back")).not.toMatch(/stream/);
     expect(text("out-and-back-tide")).toMatch(/stream running .*1½ knots/);
     expect(text("narrows")).toMatch(/under topsails/);
-    expect(text("narrows")).toMatch(/between the far mark boat and the far pin buoy/);
-  });
-
-  it("a mark the course turns round is to be rounded; one it runs past, passed", () => {
-    expect(text("narrows")).toMatch(/to pass No\. 1, a red can buoy, .*leaving it on your larboard hand/);
+    expect(text("narrows")).toMatch(/pass No\. 1, a red can buoy three cables SE of the start, keeping it on your larboard hand/);
     expect(text("narrows")).not.toMatch(/round No\./);
-    expect(text("windward-leeward")).toMatch(/to round No\. 1/);
+    expect(text("narrows")).toMatch(/finish between the far mark boat and the far pin buoy/);
   });
 
-  it("for bringing to: the boat, the distance and the time to hold her there", () => {
+  it("for bringing to: the boat, where she lies, how close and for how long", () => {
     const t = text("bring-to");
-    expect(t).toMatch(/the mark boat, .*a mile to windward/);
-    expect(t).toMatch(/within a cable of her/);
-    expect(t).toMatch(/three minutes/);
-  });
-
-  it("say nothing of a time when there is no par", () => {
-    expect(text("triangle", null)).not.toMatch(/performed it/);
+    expect(t).toMatch(/the mark boat, a moored boat with a flag, a mile NE by N of you/);
+    expect(t).toMatch(/bring to within a cable of her and hold her there three minutes/);
   });
 });

@@ -97,6 +97,8 @@ export interface ExerciseFrame {
     held: number | null;
   };
   par: number | null;
+  /** The time allowed (s, penalties included), or null. */
+  limit: number | null;
   /** What to sail for next, in words ("No. 1 to larboard"), or null when finished. */
   next: string | null;
   /** The captain's written orders for the trial, by paragraph. */
@@ -259,7 +261,7 @@ function exerciseFrame(world: World): ExerciseFrame | null {
   };
   const next = perceive(world).trial?.next;
   const base = {
-    trial: ex.trial, title: ex.title, par: ex.par, orders: trialOrders(world),
+    trial: ex.trial, title: ex.title, par: ex.par, limit: ex.limit, orders: trialOrders(world),
     next: next ? `${next.name}${next.side ? ` to ${next.side}` : ""}` : null,
   };
   const p = ex.progress;

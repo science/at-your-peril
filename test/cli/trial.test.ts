@@ -25,25 +25,27 @@ describe("sea trials, played through the REPL", () => {
     const log: string[] = [];
 
     // 1. The course and the marks, before the clock starts.
-    expect(say(s, "course", log).join("\n")).toMatch(/No\. 1, to larboard[\s\S]*par: \d+ minutes/);
+    expect(say(s, "course", log).join("\n")).toMatch(/No\. 1, to larboard[\s\S]*par: \d/);
     expect(say(s, "marks", log).join("\n")).toMatch(/No\. 1 \(a red can buoy\)/);
 
-    // 2. Plain sail, and the master takes her over the line and up to No. 1.
+    // 2. Plain sail; the master takes her over the line and up through the gate; then up to No. 1.
     say(s, "make sail plain sail", log);
-    say(s, "make for no. 1", log);
-    until(s, "next 10", () => ex.progress.started, log);
+    say(s, "sail the course", log);
+    until(s, "next 10", () => ex.progress.leg >= 1, log);
     expect(has(log, /over the line/)).toBe(true);
+    expect(has(log, /Through the gate/)).toBe(true);
+    say(s, "make for no. 1", log);
     until(s, "next 10", () => !w.order, log);
     expect(Math.hypot(w.ship.x - w.objects.find((o) => o.id === "1")!.x, w.ship.y - w.objects.find((o) => o.id === "1")!.y)).toBeLessThan(400);
 
-    // 3. A blunder: round it to starboard, twice over, and she has gone round it the wrong way.
-    say(s, "round no. 1 to starboard", log);
-    until(s, "next 10", () => !w.order, log);
+    // 3. A blunder: keep going round it to starboard (clockwise) until she has passed it the wrong way.
     const blunder = log.length;
-    say(s, "round no. 1 to starboard", log);
-    until(s, "next 10", () => !w.order, log);
+    for (let i = 0; i < 4 && !has(log, /wrong side of No\. 1/, blunder); i++) {
+      say(s, "round no. 1 to starboard", log);
+      until(s, "next 10", () => !w.order, log);
+    }
     expect(has(log, /wrong side of No\. 1/, blunder)).toBe(true);
-    expect(ex.progress.leg).toBe(0);
+    expect(ex.progress.leg).toBe(1);
     expect(ex.progress.net).toBe(-1);
 
     // 4. The master unwinds it, rounds it properly, and sails the rest of the course.
@@ -52,8 +54,8 @@ describe("sea trials, played through the REPL", () => {
     until(s, "next 20", () => ex.progress.finished, log);
     expect(has(log, /No\. 1 rounded, sir/, mend)).toBe(true);
     expect(has(log, /Through the gate/, mend)).toBe(true);
-    expect(has(log, /\] Finished, sir! .*Par is .*(inside|outside|level)/, mend)).toBe(true);
-    expect(ex.progress.splits.map((x) => x.leg)).toEqual([0, 1]);
+    expect(has(log, /\] Finished, sir. .*(inside|outside) the 2½ hours allowed/, mend)).toBe(true);
+    expect(ex.progress.splits.map((x) => x.leg)).toEqual([0, 1, 2]);
     expect(ex.progress.penalties).toBe(0); // the master touched nothing
     expect(say(s, "course", log).join("\n")).toMatch(/finish: .*\(finished\)/);
   });

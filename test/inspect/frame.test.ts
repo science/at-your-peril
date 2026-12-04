@@ -120,11 +120,12 @@ describe("a sea trial in the frame", () => {
     expect(ex).toMatchObject({ trial: "windward-leeward", title: "Windward and leeward", kind: "course", par: 4830, clearance: 150 });
     expect(ex.start).toEqual([at("boat"), at("pin")]);
     expect(ex.finish).toEqual([at("boat"), at("pin")]);
-    expect(ex.legs[0]).toMatchObject({ kind: "mark", id: "1", at: at("1"), side: "larboard" });
-    expect(ex.legs[1]).toEqual({ kind: "gate", ends: [at("g1"), at("g2")] });
+    expect(ex.legs[0]).toEqual({ kind: "gate", ends: [at("g1"), at("g2")] });
+    expect(ex.legs[1]).toMatchObject({ kind: "mark", id: "1", at: at("1"), side: "larboard" });
+    expect(ex.legs[2]).toEqual({ kind: "gate", ends: [at("g1"), at("g2")] });
     // The course drawn as a path: start line, each leg, finish line.
-    expect(ex.path).toHaveLength(4);
-    expect(ex.path[1]).toEqual(at("1"));
+    expect(ex.path).toHaveLength(5);
+    expect(ex.path[2]).toEqual(at("1"));
     expect(ex.progress).toMatchObject({ started: false, leg: 0, elapsed: null, penalties: 0, finished: false, total: null });
     expect(ex.next).toBe("the start line");
     expect(ex.orders[0]).toBe("By the Port Admiral at Plymouth.");

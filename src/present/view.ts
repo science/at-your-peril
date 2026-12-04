@@ -58,6 +58,8 @@ export interface TrialView {
   finished: boolean;
   total: number | null;
   par: number | null;
+  /** The time allowed (s), or null. */
+  limit: number | null;
 }
 
 /** How far off a buoy or boat can be made out in clear weather (m), by its height. */
@@ -127,7 +129,7 @@ function trialView(world: World): TrialView | null {
   const startT = p.started ? p.startT : null;
   return {
     title: ex.title, next, elapsed: startT === null ? null : (p.finishT ?? world.t) - startT, penalties: p.penalties,
-    finished: p.finished, total: p.finished && startT !== null ? p.finishT! - startT + p.penalties : null, par: ex.par,
+    finished: p.finished, total: p.finished && startT !== null ? p.finishT! - startT + p.penalties : null, par: ex.par, limit: ex.limit,
   };
 }
 
