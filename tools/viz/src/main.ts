@@ -187,7 +187,7 @@ function buildLegend(): void {
     ["reefed", COLORS.reefed], ["furled", COLORS.furled], ["lost", COLORS.lost],
     ["sails", COLORS.forces.sails!], ["hull lift", COLORS.forces.hullLift!], ["cross-flow", COLORS.forces.crossflow!],
     ["resistance", COLORS.forces.resistance!], ["induced", COLORS.forces.inducedDrag!], ["rudder", COLORS.forces.rudder!],
-    ["start", COLORS.start], ["finish", COLORS.finish], ["gate", COLORS.gate], ["next mark", COLORS.rounding], ["done", COLORS.done], ["master's aim", COLORS.aim], ["current", COLORS.current],
+    ["start", COLORS.start], ["finish", COLORS.finish], ["gate", COLORS.gate], ["next mark", COLORS.rounding], ["done", COLORS.done], ["master's aim", COLORS.aim], ["current", COLORS.current], ["1st lt's reckoning", COLORS.reckoning],
   ];
   $("legend").innerHTML = items.map(([n, c], i) => `${i === 4 || i === 11 || i === 17 ? "<br>" : ""}<i style="background:${hex(c)}"></i>${n}`).join("");
 }

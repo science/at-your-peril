@@ -207,12 +207,12 @@ describe.skipIf(!RUN)("the god-view page", () => {
 });
 
 describe.skipIf(!RUN)("the god-view page in a sea trial", () => {
-  let browser: Browser, page: Page, server: VizServer;
+  let browser: Browser, page: Page, server: VizServer, session: ReturnType<typeof createSession>;
   const errors: string[] = [];
 
   beforeAll(async () => {
     const { createTrial } = await import("../../src/exercise/trials.ts");
-    const session = createSession(createTrial("windward-leeward", 1), { scenario: "windward-leeward", seed: 1, autoPause: false });
+    session = createSession(createTrial("windward-leeward", 1), { scenario: "windward-leeward", seed: 1, autoPause: false });
     server = await startVizServer(session, { port: 0, staticDir: PAGE, liveHz: 10 });
     execute(session, "make sail plain sail");
     execute(session, "sail the course");
@@ -284,4 +284,20 @@ describe.skipIf(!RUN)("the god-view page in a sea trial", () => {
     expect(errors).toEqual([]);
   });
 
+  it("lists the first lieutenant's objectives, and draws his reckoning once the captain cons her himself", async () => {
+    execute(session, `steer ${Math.round(session.clock.world.ship.heading)}`);
+    execute(session, "wait 1");
+    await page.evaluate(() => (window as unknown as { __viz: VizHandle }).__viz.store.goLive());
+    await page.waitForFunction(() => /objectives/.test(document.querySelector("#officers")!.textContent ?? ""), undefined, { timeout: 10_000 });
+    const text = (await page.textContent("#officers")) ?? "";
+    expect(text).toMatch(/finish course \(trial\): on track, next: the gate/);
+    expect(text).toMatch(/within time \(trial\): (on track|at risk), \d+:\d\d of 150:00/);
+    await page.waitForFunction(() => {
+      const f = (window as unknown as { __viz: VizHandle }).__viz.store.current() as unknown as { officers?: { reckoning?: { track: unknown[] } | null } };
+      return (f.officers?.reckoning?.track.length ?? 0) > 100;
+    }, undefined, { timeout: 10_000 });
+    await page.waitForTimeout(300);
+    if (SHOTS) { mkdirSync(SHOTS, { recursive: true }); await page.screenshot({ path: join(SHOTS, "reckoning.png") }); }
+    expect(errors).toEqual([]);
+  });
 });
