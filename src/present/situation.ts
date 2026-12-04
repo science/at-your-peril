@@ -45,8 +45,11 @@ function noFigures(s: string): string {
 
 const ago = (world: World, t: number) => `${aboutWords(world.t - t)} ago`;
 
-/** What the first lieutenant knows, for Jev: the finding he has in mind (or none), and how the captain has taken advice lately. */
-export function describeSituation(world: World, finding: Pick<Finding, "kind" | "facts"> | null, opts: { declined: number }): Situation {
+/**
+ * What the first lieutenant knows, for Jev: the finding he has in mind (or none), how the captain has
+ * taken advice lately, and whether this very matter has already been put to him (`raised`, seconds ago).
+ */
+export function describeSituation(world: World, finding: Pick<Finding, "kind" | "facts"> | null, opts: { declined: number; raised?: { ago: number; answer: "no" | "unanswered" } }): Situation {
   const ex = world.exercise;
   let situation = "At sea; no trial or other objective in hand.";
   if (ex) {
@@ -74,8 +77,10 @@ export function describeSituation(world: World, finding: Pick<Finding, "kind" | 
   const plan = presetSet(world.ship, world.cls);
   const ship = `${how}, making ${kn < 1 ? "almost no way" : `about ${WORDS[kn] ?? "many"} ${kn === 1 ? "knot" : "knots"}`}${plan ? `, under ${plan}` : ""}.`;
   const noticed = finding ? inquiryWords({ kind: finding.kind, facts: finding.facts, proposal: null }, world) : "Nothing out of the way.";
-  const captain = opts.declined === 0 ? "The captain has not had to answer any advice lately."
+  const lately = opts.declined === 0 ? "The captain has not had to answer any advice lately."
     : `The captain has declined his officers' advice ${opts.declined === 1 ? "once" : opts.declined === 2 ? "twice" : "several times"} lately.`;
+  const r = opts.raised;
+  const captain = r ? `He brought this to the captain ${aboutWords(r.ago)} ago, and the captain ${r.answer === "no" ? "said no" : "has not yet answered"}. ${lately}` : lately;
   const role = "First lieutenant of a frigate; a competent officer who trusts and respects his captain.";
   const all = { role, situation, orders, ship, noticed, captain };
   return Object.fromEntries(Object.entries(all).map(([k, v]) => [k, noFigures(v)])) as unknown as Situation;

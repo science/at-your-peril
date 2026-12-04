@@ -37,6 +37,8 @@ export interface LieutenantState {
   timeRaised: boolean;
   /** The leg she was on when he last looked (the next waypoint's), to see when she moves on. */
   leg: number | null;
+  /** The object each of his raised findings was about: a matter raised about one buoy is not raised about the next. */
+  raisedFor: Partial<Record<FindingKind, string>>;
   /** The captain's latest helm order and when he gave it, kept after it is carried out (for his account of the situation). */
   helm: { id: number; spec: OrderSpec; at: number } | null;
 }
@@ -59,7 +61,7 @@ export const DANGER_CLEARANCE = 12;
 const WARN_AHEAD = 180, SEE_FOR_HIMSELF = 20, WARN_AT_ONCE = 90;
 
 export function createLieutenant(world: World): LieutenantState {
-  return { reckoning: null, orderId: world.nextOrderId, orderAt: world.t, danger: null, progress: null, timeWarned: null, timeRaised: false, leg: null, helm: null };
+  return { reckoning: null, orderId: world.nextOrderId, orderAt: world.t, danger: null, progress: null, timeWarned: null, timeRaised: false, leg: null, raisedFor: {}, helm: null };
 }
 
 /** The master is conning her: a route round marks or a beat to windward is his. */
@@ -74,6 +76,8 @@ const PROGRESS_ON = 0.25, PROGRESS_OFF = 0.4, PROGRESS_SMOOTHING = 20;
 /** Grace (s) for overstanding, for making no ground, and for the time allowed. */
 const OVERSTOOD_GRACE = 120, PROGRESS_GRACE = 180, TIME_GRACE = 300;
 /** He warns of the time allowed again only when his estimate has grown this much since (s). */
+/** How far the estimate must come back before a time-at-risk finding clears (s). */
+const TIME_SLACK = 120;
 const TIME_STEP = 600;
 
 /** His findings. Once raised, each stays raised until the captain gives a new order or she moves on to the next leg. */
@@ -88,6 +92,7 @@ export function lieutenantChecks(world: World, events: GameEvent[]): Seen[] {
   const leg = nextWaypoint(world)?.leg ?? null;
   if (ordered || leg !== l.leg) o.raised = o.raised.filter((k) => !LIEUTENANT_KINDS.includes(k));
   l.leg = leg;
+  rememberRaisedFor(world);
   const out: Seen[] = [];
   const time = timeAtRisk(world, l);
   if (time) out.push(time);
@@ -102,7 +107,29 @@ export function lieutenantChecks(world: World, events: GameEvent[]): Seen[] {
   if (over) out.push(over);
   // Standing on past the lay line is the reason she makes no ground: a captain who declined going about has answered both.
   else if (!o.raised.includes("overstood")) { const slow = notMakingGround(world, l, next); if (slow) out.push(slow); }
+  forgetRaisedAboutOthers(world, out);
   return out;
+}
+
+/** Note the object of each of his findings when it is first raised; forget the note once it is no longer raised. */
+function rememberRaisedFor(world: World): void {
+  const o = world.officers, l = o.lieutenant;
+  for (const k of Object.keys(l.raisedFor) as FindingKind[]) if (!o.raised.includes(k)) delete l.raisedFor[k];
+  for (const f of o.findings) {
+    if (!LIEUTENANT_KINDS.includes(f.kind) || !o.raised.includes(f.kind) || l.raisedFor[f.kind] !== undefined) continue;
+    if (f.facts.object !== undefined) l.raisedFor[f.kind] = f.facts.object;
+  }
+}
+
+/** A finding about another object than the one raised is a new matter: it may be raised in its turn. */
+function forgetRaisedAboutOthers(world: World, seen: Seen[]): void {
+  const o = world.officers, l = o.lieutenant;
+  for (const f of seen) {
+    const was = l.raisedFor[f.kind];
+    if (was === undefined || f.facts.object === undefined || f.facts.object === was) continue;
+    o.raised = o.raised.filter((k) => k !== f.kind);
+    delete l.raisedFor[f.kind];
+  }
 }
 
 /** Something in the sea she could reach within his horizon: otherwise there is nothing to reckon. */
@@ -262,10 +289,11 @@ function overstood(world: World, next: Waypoint | null): Seen | null {
   const { closeHauledTwa, madeGoodTwa } = world.crew.weatherliness;
   const windDir = windDirOf(world);
   const twa = norm180(windDir - world.ship.heading);
-  if (Math.abs(twa) > closeHauledTwa + POINT / 2) return null; // not beating
-  const rel = norm180(bearingFrom(world, next) - windDir);
-  if (Math.abs(rel) > 100) return null; // it is not to windward
+  // Once he has it in mind, each test clears only with a margin, so a gust that lets her fall off a little does not.
   const was = world.officers.findings.some((f) => f.kind === "overstood");
+  if (Math.abs(twa) > closeHauledTwa + (was ? POINT : POINT / 2)) return null; // not beating
+  const rel = norm180(bearingFrom(world, next) - windDir);
+  if (Math.abs(rel) > (was ? 120 : 100)) return null; // it is not to windward
   const beyond = Math.sign(twa) * rel - madeGoodTwa;
   if (beyond <= (was ? OVERSTOOD_BY / 2 : OVERSTOOD_BY)) return null;
   return {
@@ -313,8 +341,10 @@ function timeAtRisk(world: World, l: LieutenantState): Seen | null {
   const est = estimateFinish(world);
   if (raisedNow && !l.timeRaised && est !== null) l.timeWarned = est;
   l.timeRaised = raisedNow;
-  if (est === null || est <= ex.limit!) return null;
-  if (l.timeWarned !== null && est < l.timeWarned + TIME_STEP) return null;
+  // Once he has it in mind, it clears only when the estimate comes back by a margin: it wavers with every gust.
+  const slack = world.officers.findings.some((f) => f.kind === "time-at-risk") ? TIME_SLACK : 0;
+  if (est === null || est <= ex.limit! - slack) return null;
+  if (l.timeWarned !== null && est < l.timeWarned + TIME_STEP - slack) return null;
   const next = nextWaypoint(world);
   const proposal: OrderSpec | null = !masterConning(world) && next ? courseProposal(world, next)
     : world.sailOrder?.spec.kind !== "carry-sail" ? { kind: "carry-sail" } : null;

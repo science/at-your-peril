@@ -8,7 +8,7 @@ import { createTrial, TRIALS } from "../../src/exercise/trials.ts";
 import { createObject } from "../../src/objects/objects.ts";
 import { answerInquiry } from "../../src/orders/officers.ts";
 import { issueOrder, issueOrders } from "../../src/orders/orders.ts";
-import type { GameEvent, World } from "../../src/orders/world.ts";
+import { stepWorld, type GameEvent, type World } from "../../src/orders/world.ts";
 import { describeEvent } from "../../src/present/text.ts";
 import { frigateAtSea, sail } from "./support.ts";
 
@@ -62,6 +62,20 @@ describe("standing into danger", () => {
     expect(hit?.data).toMatchObject({ object: "7" });
     expect(Number(hit!.data!.inSeconds)).toBeLessThan(50);
     expect(describeEvent(hit!, w)).toMatch(/^The Mewstone buoy close aboard, right ahead, sir!/);
+  });
+
+  it("told no about one buoy, he still warns of the next one she stands into", () => {
+    // Regression: what he had raised was remembered by kind alone, so a no about No. 1 silenced him about No. 2.
+    const w = createTrial("narrows");
+    issueOrder(w, { kind: "steer", heading: 132 });
+    const warned: string[] = [];
+    while (w.t < 700) {
+      const ev = stepWorld(w);
+      for (const e of ev) if (e.type === "Inquiry" && e.data?.kind === "standing-into-danger") warned.push(String((e.data.facts as Record<string, string>).object));
+      if (w.officers.inquiry) answerInquiry(w, false);
+    }
+    expect(warned.slice(0, 2)).toEqual(["1", "2"]); // and on down the line of buoys
+    expect(new Set(warned).size).toBe(warned.length); // never twice about the same one
   });
 
   it("the next mark of a trial: he proposes the master take her round it on its proper side", () => {
@@ -216,6 +230,37 @@ describe("the course", () => {
     expect(all.some((e) => e.type === "StationTaken")).toBe(true);
     expect(hit?.data).toMatchObject({ role: "first-lieutenant", kind: "losing-station" });
     expect(w.officers.inquiry?.proposal).toEqual({ kind: "bring-to", target: "boat", name: "the mark boat" });
+  });
+});
+
+describe("his findings hold steady", () => {
+  // Regression: a finding at its threshold blinked in and out of the list every second or two (the
+  // calibration corpus sampled it a dozen times in a minute). Each check now clears only with a margin.
+  const appearances = (w: World, kind: string, seconds: number, at?: { t: number; spec: Parameters<typeof issueOrder>[1] }) => {
+    let was = false, n = 0;
+    while (w.t < seconds) {
+      if (at && w.t >= at.t) { issueOrder(w, at.spec); at = undefined; }
+      stepWorld(w);
+      if (w.officers.inquiry) answerInquiry(w, false);
+      const is = w.officers.findings.some((f) => f.kind === kind);
+      if (is && !was) n++;
+      was = is;
+    }
+    return n;
+  };
+
+  it("overstanding: once he has it in mind, gusts that let her fall off a little do not clear it", () => {
+    const w = createTrial("windward-leeward");
+    issueOrder(w, { kind: "make-sail", preset: "all plain sail" });
+    issueOrder(w, { kind: "full-and-by", tack: "starboard" });
+    expect(appearances(w, "overstood", 1800)).toBeLessThanOrEqual(2);
+  });
+
+  it("the time allowed: an estimate wavering about the limit does not clear it", () => {
+    const w = createTrial("windward-leeward");
+    issueOrder(w, { kind: "make-sail", preset: "all plain sail" });
+    issueOrder(w, { kind: "full-and-by", tack: "starboard" });
+    expect(appearances(w, "time-at-risk", 4800, { t: 600, spec: { kind: "heave-to" } })).toBeLessThanOrEqual(3);
   });
 });
 

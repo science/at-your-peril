@@ -9,7 +9,10 @@
  *   LIVE_JEV=1 npx tsx src/cli/lieutenant-corpus.ts jev   ask Jev what is not yet recorded (costs money: user approval)
  *   npx tsx src/cli/lieutenant-corpus.ts report     agreement between the coded rules, Jev and the labels
  *
- * Labels: set "label" to "raise" or "leave" on any line of situations.jsonl; regenerating keeps them.
+ *   npx tsx src/cli/lieutenant-corpus.ts review     write docs/review/lieutenant-labels.txt for the user to fill in
+ *   npx tsx src/cli/lieutenant-corpus.ts import     read the labels and notes from it into situations.jsonl
+ *
+ * Labels ("raise" or "leave") and notes are kept on situations.jsonl; regenerating keeps them.
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
@@ -26,16 +29,24 @@ import { describeSituation, type Situation } from "../present/situation.ts";
 export const CORPUS_DIR = "test/fixtures/lieutenant";
 export const SITUATIONS_FILE = `${CORPUS_DIR}/situations.jsonl`;
 export const JEV_FILE = `${CORPUS_DIR}/jev.json`;
+export const REVIEW_FILE = "docs/review/lieutenant-labels.txt";
 
-/** A seeded run: the trial, and the captain's orders at given moments (s). */
+/** A seeded run: the trial, anything set up before it, and the captain's orders at given moments (s), worked out then if need be. */
 export interface CorpusScenario {
   id: string;
   describe: string;
   trial: string;
   seed: number;
-  orders: { at: number; spec: OrderSpec }[];
+  setup?: (w: World) => void;
+  orders: { at: number; spec: OrderSpec | ((w: World) => OrderSpec) }[];
   seconds: number;
 }
+
+const bearingTo = (w: World, p: { x: number; y: number }) => ((Math.atan2(p.x - w.ship.x, p.y - w.ship.y) * 180) / Math.PI + 360) % 360;
+const midLine = (w: World, ids: [string, string]) => {
+  const [a, b] = ids.map((id) => w.objects.find((o) => o.id === id)!);
+  return { x: (a!.x + b!.x) / 2, y: (a!.y + b!.y) / 2 };
+};
 
 const sail = (preset: string): OrderSpec => ({ kind: "make-sail", preset });
 
@@ -49,10 +60,24 @@ export const SCENARIOS: CorpusScenario[] = [
   { id: "wl-heave-to", describe: "hove to with the clock running", trial: "windward-leeward", seed: 1, orders: [{ at: 0, spec: sail("all plain sail") }, { at: 0, spec: { kind: "full-and-by", tack: "starboard" } }, { at: 600, spec: { kind: "heave-to" } }], seconds: 4800 },
   { id: "wl-master", describe: "the master sailing the course", trial: "windward-leeward", seed: 1, orders: [{ at: 0, spec: sail("plain sail") }, { at: 0, spec: { kind: "sail-course" } }], seconds: 3000 },
   { id: "triangle-master", describe: "the master sailing the triangle", trial: "triangle", seed: 2, orders: [{ at: 0, spec: sail("plain sail") }, { at: 0, spec: { kind: "sail-course" } }], seconds: 3000 },
+  { id: "wl-finish-early", describe: "turning back across the finish line with the gate still to pass", trial: "windward-leeward", seed: 1,
+    orders: [{ at: 0, spec: sail("all plain sail") }, { at: 0, spec: (w) => ({ kind: "steer", heading: Math.round(w.ship.heading) }) }, { at: 600, spec: (w) => ({ kind: "steer", heading: Math.round(bearingTo(w, midLine(w, ["boat", "pin"]))) }) }],
+    seconds: 1200 },
+  { id: "bring-to-drift", describe: "hove to to leeward of the mark boat, drifting out of the station", trial: "bring-to", seed: 1,
+    setup: (w) => {
+      const boat = w.objects.find((o) => o.id === "boat")!;
+      Object.assign(w.ship, { x: boat.x - 150 * Math.sin(Math.PI / 4), y: boat.y - 150 * Math.cos(Math.PI / 4), u: 0.5, v: 0, heading: 343 });
+    },
+    orders: [{ at: 0, spec: { kind: "heave-to" } }], seconds: 1200 },
 ];
 
-/** What the coded first lieutenant did at that moment: asked (or remarked), had it in mind (his clock running), or saw nothing. */
-export type Coded = "ask" | "watch" | "leave";
+/**
+ * What the coded first lieutenant did at that moment: asked (or remarked); had it in mind and was
+ * waiting out his grace before speaking; had already put it to the captain and been told no; or saw
+ * nothing. The first two are "raise" (now or shortly), the last two "leave".
+ */
+export type Coded = "ask" | "pending" | "raised" | "leave";
+export const RAISES: Record<Coded, boolean> = { ask: true, pending: true, raised: false, leave: false };
 
 export interface CorpusSituation {
   id: string;
@@ -63,39 +88,50 @@ export interface CorpusSituation {
   state: Situation;
   /** The user's judgement: would a competent first lieutenant raise this now? */
   label?: "raise" | "leave";
+  /** The user's note on it, from the review document. */
+  note?: string;
 }
 
 /** Seconds between samples with nothing new happening. */
-const EVERY = 120;
+const EVERY = 300;
 /** A decline counts as "lately" for this long (s). */
 const LATELY = 900;
 
 /** Sail a scenario, sampling the moments a finding appears, he asks, and every EVERY seconds between. */
 export function runScenario(sc: CorpusScenario): CorpusSituation[] {
   const w: World = createTrial(sc.trial, sc.seed);
+  sc.setup?.(w);
   const out: CorpusSituation[] = [];
   const declines: number[] = [];
+  const declinedAt = new Map<FindingKind, number>();
   const pending = [...sc.orders].sort((a, b) => a.at - b.at);
   let lastSample = -Infinity;
   let seen = new Set<string>();
   while (w.t < sc.seconds) {
-    while (pending.length && pending[0]!.at <= w.t) issueOrder(w, pending.shift()!.spec);
+    while (pending.length && pending[0]!.at <= w.t) {
+      const spec = pending.shift()!.spec;
+      issueOrder(w, typeof spec === "function" ? spec(w) : spec);
+    }
     const events = stepWorld(w);
     const asked = events.find((e) => (e.type === "Inquiry" || e.type === "Remark") && e.data?.role === "first-lieutenant");
     const his = w.officers.findings.filter((f) => LIEUTENANT_KINDS.includes(f.kind));
     const fresh = his.find((f) => !seen.has(f.kind));
     seen = new Set(his.map((f) => f.kind));
     const declined = declines.filter((t) => w.t - t < LATELY).length;
+    const verdict = (kind: FindingKind): Coded => (w.officers.raised.includes(kind) ? "raised" : "pending");
     const sample = (kind: FindingKind | "none", coded: Coded) => {
       const f = his.find((x) => x.kind === kind) ?? null;
-      out.push({ id: `${sc.id}@${w.t}`, scenario: sc.id, t: w.t, kind, coded, state: describeSituation(w, f, { declined }) });
+      const at = kind === "none" || coded === "ask" ? undefined : declinedAt.get(kind);
+      const raised = coded === "raised" ? { ago: at === undefined ? 0 : w.t - at, answer: at === undefined ? "unanswered" as const : "no" as const } : undefined;
+      out.push({ id: `${sc.id}@${w.t}`, scenario: sc.id, t: w.t, kind, coded, state: describeSituation(w, f, raised ? { declined, raised } : { declined }) });
       lastSample = w.t;
     };
     if (asked) sample(asked.data!.kind as FindingKind, "ask");
-    else if (fresh) sample(fresh.kind, "watch");
-    else if (w.t - lastSample >= EVERY) sample(his[0]?.kind ?? "none", his.length ? "watch" : "leave");
+    else if (fresh) sample(fresh.kind, verdict(fresh.kind));
+    else if (w.t - lastSample >= EVERY) sample(his[0]?.kind ?? "none", his.length ? verdict(his[0]!.kind) : "leave");
     // The captain says no to every question, so the run goes on as scripted.
     if (w.officers.inquiry) {
+      declinedAt.set(w.officers.inquiry.kind, w.t);
       answerInquiry(w, false);
       declines.push(w.t);
     }
@@ -124,14 +160,20 @@ export interface LieutenantAnswer { care: number; urgent: number }
 export function agreement(situations: CorpusSituation[], jev: Recording, threshold = 0.5) {
   const rows = situations.map((s) => {
     const a = jev.get<LieutenantAnswer>(hashOf(lieutenantRequest(s)));
-    return { id: s.id, kind: s.kind, coded: s.coded === "ask" ? "raise" : "leave", label: s.label ?? null, jev: a ? (a.care >= threshold ? "raise" : "leave") : null, care: a?.care ?? null };
+    return { id: s.id, kind: s.kind, verdict: s.coded, coded: RAISES[s.coded] ? "raise" : "leave", label: s.label ?? null, jev: a ? (a.care >= threshold ? "raise" : "leave") : null, care: a?.care ?? null, urgent: a?.urgent ?? null };
   });
+  const byCoded = Object.fromEntries((Object.keys(RAISES) as Coded[]).map((c) => {
+    const answered = rows.filter((r) => r.verdict === c && r.care !== null);
+    const mean = (k: "care" | "urgent") => (answered.length ? Math.round((100 * answered.reduce((sum, r) => sum + r[k]!, 0)) / answered.length) / 100 : null);
+    return [c, { n: answered.length, care: mean("care"), urgent: mean("urgent") }];
+  })) as Record<Coded, { n: number; care: number | null; urgent: number | null }>;
   const rate = (pairs: [string | null, string | null][]) => {
     const both = pairs.filter(([a, b]) => a !== null && b !== null);
     return { n: both.length, agree: both.filter(([a, b]) => a === b).length };
   };
   return {
     rows,
+    byCoded,
     codedVsLabel: rate(rows.map((r) => [r.coded, r.label])),
     codedVsJev: rate(rows.map((r) => [r.coded, r.jev])),
     jevVsLabel: rate(rows.map((r) => [r.jev, r.label])),
@@ -143,19 +185,101 @@ export function readSituations(file = SITUATIONS_FILE): CorpusSituation[] {
   return readFileSync(file, "utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l) as CorpusSituation);
 }
 
-/** Write the corpus, keeping any labels the user has set on situations that are still there. */
+/** Write the corpus, keeping any labels and notes the user has set on situations that are still there. */
 export function writeSituations(situations: CorpusSituation[], file = SITUATIONS_FILE): void {
-  const labels = new Map(readSituations(file).filter((s) => s.label).map((s) => [s.id, s.label!]));
+  const kept = new Map(readSituations(file).filter((s) => s.label || s.note).map((s) => [s.id, { label: s.label, note: s.note }]));
   mkdirSync(dirname(file), { recursive: true });
-  writeFileSync(file, situations.map((s) => JSON.stringify(labels.has(s.id) ? { ...s, label: labels.get(s.id) } : s)).join("\n") + "\n");
+  const merged = situations.map((s) => {
+    const k = kept.get(s.id);
+    return k ? { ...s, ...(k.label ? { label: k.label } : {}), ...(k.note ? { note: k.note } : {}) } : s;
+  });
+  writeFileSync(file, merged.map((s) => JSON.stringify(s)).join("\n") + "\n");
 }
 
-async function askJev(situations: CorpusSituation[]): Promise<void> {
+const CODED_WORDS: Record<Coded, string> = {
+  ask: "ASKS the captain now",
+  pending: "has it in mind, and WILL ASK when his grace runs out",
+  raised: "says NOTHING: he has already raised it and the captain said no",
+  leave: "says NOTHING: he has nothing to raise",
+};
+const LABEL_LINE = "LABEL (raise, leave or skip):";
+
+/**
+ * The review document: every situation as the first lieutenant knew it, what the game's rules had
+ * him do, and Jev's judgement, with a line for the user's label and note. Disagreements come first.
+ */
+export function reviewText(situations: CorpusSituation[], jev: Recording): string {
+  const answer = (s: CorpusSituation) => jev.get<LieutenantAnswer>(hashOf(lieutenantRequest(s)));
+  const disagrees = (s: CorpusSituation) => { const a = answer(s); return a !== undefined && (a.care >= 0.5) !== RAISES[s.coded]; };
+  const ordered = [...situations.filter(disagrees), ...situations.filter((s) => !disagrees(s))];
+  const nDis = situations.filter(disagrees).length;
+  const scenario = new Map(SCENARIOS.map((sc) => [sc.id, sc.describe]));
+  const head = [
+    "THE FIRST LIEUTENANT: SITUATIONS TO LABEL",
+    "",
+    "Each block is one moment from a scripted run of a sea trial: what the first lieutenant knew",
+    "(the words Jev was given, with no figures), what the game's coded rules had him do, and",
+    "Jev's answer to \"would a competent first lieutenant, who trusts and respects his captain,",
+    "bring this to the captain's attention now?\" (care), and \"does it need his attention at",
+    "once?\" (urgent), each from 0 to 1. Jev's verdict is raise when care is 0.5 or more.",
+    "",
+    "Please fill in the LABEL line with raise (he should speak now or very soon), leave (he",
+    "should hold his tongue), or skip; and add anything you like after NOTE: (it may run on over",
+    "several lines, up to a blank line). Blocks left empty are ignored. Then run:",
+    "    npx tsx src/cli/lieutenant-corpus.ts import",
+    "",
+    "In every run the captain answers no to every question, so the run keeps to its script.",
+    "\"Already raised\" means he asked about this very matter earlier and was told no.",
+    "",
+    `The first ${nDis} blocks are where the coded rules and Jev disagree; they matter most.`,
+    "",
+  ];
+  const blocks = ordered.map((s, i) => {
+    const a = answer(s);
+    const st = s.state;
+    return [
+      `=== ${i + 1}. ${s.id} ===`,
+      `Run: ${s.scenario} (${scenario.get(s.scenario) ?? ""}), at ${Math.floor(s.t / 60)} min ${Math.round(s.t % 60)} s`,
+      `Finding: ${s.kind === "none" ? "none" : s.kind}`,
+      `The game's first lieutenant: ${CODED_WORDS[s.coded]}`,
+      `Jev: ${a ? `${a.care >= 0.5 ? "raise" : "leave"} (care ${a.care.toFixed(2)}, urgent ${a.urgent.toFixed(2)})` : "not asked"}`,
+      "What he knows:",
+      `  Situation: ${st.situation}`,
+      `  Orders: ${st.orders}`,
+      `  Ship: ${st.ship}`,
+      `  Noticed: ${st.noticed}`,
+      `  Captain: ${st.captain}`,
+      `${LABEL_LINE}${s.label ? ` ${s.label}` : ""}`,
+      `NOTE:${s.note ? ` ${s.note}` : ""}`,
+      "",
+    ].join("\n");
+  });
+  return [...head, ...blocks].join("\n");
+}
+
+/** The labels and notes the user wrote in the review document, by situation id (blocks left empty are absent). */
+export function readReview(text: string): Map<string, { label?: "raise" | "leave"; note?: string }> {
+  const out = new Map<string, { label?: "raise" | "leave"; note?: string }>();
+  for (const block of text.split(/^=== \d+\. /m).slice(1)) {
+    const id = block.slice(0, block.indexOf(" ===")).trim();
+    const label = block.match(/^LABEL \(raise, leave or skip\):[ \t]*(\S*)/m)?.[1]?.toLowerCase();
+    const noteAt = block.search(/^NOTE:/m);
+    const note = noteAt < 0 ? "" : block.slice(noteAt + 5).split(/\n[ \t]*\n/)[0]!.split("\n").map((l) => l.trim()).filter(Boolean).join(" ");
+    const entry: { label?: "raise" | "leave"; note?: string } = {};
+    if (label === "raise" || label === "leave") entry.label = label;
+    if (note) entry.note = note;
+    if (entry.label || entry.note) out.set(id, entry);
+  }
+  return out;
+}
+
+/** Ask Jev about each situation not yet recorded, and record its answers. Paid: LIVE_JEV=1 and the user's approval. */
+export async function askJev(situations: CorpusSituation[], file = JEV_FILE): Promise<{ asked: number; recorded: number }> {
   if (process.env.LIVE_JEV !== "1") throw new Error("Asking Jev costs money: run with LIVE_JEV=1, and only with the user's approval.");
   if (!loadKeys().typesafe) throw new Error("No TypeSafe key: set TYPESAFE_API_KEY or put it in credentials/env.production.");
   const { TypeSafeClient } = (await import("@typesafe-ai/sdk")) as unknown as { TypeSafeClient: new (o: object) => { systemOne(r: unknown): Promise<{ answers: Record<string, { noul: number }> }> } };
   const client = new TypeSafeClient({ defaultModel: "jev-1.14.0" });
-  const rec = new Recording(JEV_FILE);
+  const rec = new Recording(file);
   let asked = 0;
   for (const s of situations) {
     const req = lieutenantRequest(s), key = hashOf(req);
@@ -164,8 +288,8 @@ async function askJev(situations: CorpusSituation[]): Promise<void> {
     rec.put(key, s.id, { care: answers.care!.noul, urgent: answers.urgent!.noul } satisfies LieutenantAnswer);
     asked++;
   }
-  rec.save();
-  console.log(`asked Jev about ${asked} situations; ${situations.length - asked} were recorded already`);
+  rec.save({ prune: true }); // the whole corpus was asked for: answers to situations no longer in it are dropped
+  return { asked, recorded: situations.length - asked };
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
@@ -174,17 +298,34 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     const s = generate();
     writeSituations(s);
     const by = (c: Coded) => s.filter((x) => x.coded === c).length;
-    console.log(`wrote ${s.length} situations to ${SITUATIONS_FILE}: ${by("ask")} asked, ${by("watch")} watching, ${by("leave")} nothing seen`);
+    console.log(`wrote ${s.length} situations to ${SITUATIONS_FILE}: ${by("ask")} asked, ${by("pending")} waiting to ask, ${by("raised")} already raised, ${by("leave")} nothing seen`);
   } else if (cmd === "jev") {
-    await askJev(readSituations());
+    const r = await askJev(readSituations());
+    console.log(`asked Jev about ${r.asked} situations; ${r.recorded} were recorded already`);
   } else if (cmd === "report") {
     const a = agreement(readSituations(), new Recording(JEV_FILE));
     const pct = (r: { n: number; agree: number }) => (r.n ? `${r.agree} of ${r.n} (${Math.round((100 * r.agree) / r.n)}%)` : "none to compare");
     console.log(`coded rules vs the user's labels: ${pct(a.codedVsLabel)}`);
     console.log(`coded rules vs Jev:               ${pct(a.codedVsJev)}`);
     console.log(`Jev vs the user's labels:         ${pct(a.jevVsLabel)}`);
+    for (const [c, m] of Object.entries(a.byCoded)) console.log(`  coded ${c.padEnd(8)} n ${String(m.n).padStart(3)}: Jev's mean care ${m.care}, urgent ${m.urgent}`);
     for (const r of a.rows.filter((x) => x.jev !== null && x.jev !== x.coded)) console.log(`  disagree: ${r.id} (${r.kind}): coded ${r.coded}, Jev ${r.jev} (${r.care?.toFixed(2)})`);
+  } else if (cmd === "review") {
+    mkdirSync(dirname(REVIEW_FILE), { recursive: true });
+    writeFileSync(REVIEW_FILE, reviewText(readSituations(), new Recording(JEV_FILE)));
+    console.log(`wrote ${REVIEW_FILE}`);
+  } else if (cmd === "import") {
+    const read = readReview(readFileSync(REVIEW_FILE, "utf8"));
+    const s = readSituations().map((x) => {
+      const r = read.get(x.id);
+      if (!r) return x;
+      const { label: _l, note: _n, ...rest } = x;
+      return { ...rest, ...(r.label ? { label: r.label } : {}), ...(r.note ? { note: r.note } : {}) };
+    });
+    mkdirSync(dirname(SITUATIONS_FILE), { recursive: true });
+    writeFileSync(SITUATIONS_FILE, s.map((x) => JSON.stringify(x)).join("\n") + "\n");
+    console.log(`read ${read.size} labelled or annotated situations from ${REVIEW_FILE}`);
   } else {
-    console.log("usage: npx tsx src/cli/lieutenant-corpus.ts generate | jev | report");
+    console.log("usage: npx tsx src/cli/lieutenant-corpus.ts generate | jev | report | review | import");
   }
 }

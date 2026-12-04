@@ -49,7 +49,8 @@ export class Recording {
    * live run over the whole fixture, answers that were not asked for are dropped as stale.
    */
   save(opts: { prune?: boolean } = {}): void {
-    if (!this.#dirty) return;
+    const stale = opts.prune && Object.keys(this.entries).some((k) => !this.#used.has(k));
+    if (!this.#dirty && !stale) return;
     mkdirSync(dirname(this.file), { recursive: true });
     const kept = Object.entries(this.entries).filter(([k]) => !opts.prune || this.#used.has(k));
     const sorted = Object.fromEntries(kept.sort(([a], [b]) => a.localeCompare(b)));

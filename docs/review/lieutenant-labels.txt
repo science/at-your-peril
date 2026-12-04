@@ -1,0 +1,1249 @@
+THE FIRST LIEUTENANT: SITUATIONS TO LABEL
+
+Each block is one moment from a scripted run of a sea trial: what the first lieutenant knew
+(the words Jev was given, with no figures), what the game's coded rules had him do, and
+Jev's answer to "would a competent first lieutenant, who trusts and respects his captain,
+bring this to the captain's attention now?" (care), and "does it need his attention at
+once?" (urgent), each from 0 to 1. Jev's verdict is raise when care is 0.5 or more.
+
+Please fill in the LABEL line with raise (he should speak now or very soon), leave (he
+should hold his tongue), or skip; and add anything you like after NOTE: (it may run on over
+several lines, up to a blank line). Blocks left empty are ignored. Then run:
+    npx tsx src/cli/lieutenant-corpus.ts import
+
+In every run the captain answers no to every question, so the run keeps to its script.
+"Already raised" means he asked about this very matter earlier and was told no.
+
+The first 21 blocks are where the coded rules and Jev disagree; they matter most.
+
+=== 1. out-wrong-side@1159 ===
+Run: out-wrong-side (leaving No. 1 on the wrong hand in the out-and-back), at 19 min 19 s
+Finding: not-making-ground
+The game's first lieutenant: says NOTHING: he has already raised it and the captain said no
+Jev: raise (care 0.57, urgent 0.54)
+What he knows:
+  Situation: A sea trial, out and back; the clock started about a quarter of an hour ago; next: No. one, to be left to starboard. Well inside the time allowed so far.
+  Orders: The captain ordered steer SE about a quarter of an hour ago; it is carried out.
+  Ship: With the wind abeam, larboard tack, making about eight knots, under all plain sail.
+  Noticed: We're not closing No. one, sir: she's opening the distance.
+  Captain: He brought this to the captain about five minutes ago, and the captain said no. The captain has declined his officers' advice twice lately.
+LABEL (raise, leave or skip):
+NOTE:
+
+=== 2. out-good-pass@1215 ===
+Run: out-good-pass (passing No. 1 on its proper side and sailing on past it), at 20 min 15 s
+Finding: not-making-ground
+The game's first lieutenant: says NOTHING: he has already raised it and the captain said no
+Jev: raise (care 0.59, urgent 0.52)
+What he knows:
+  Situation: A sea trial, out and back; the clock started about a quarter of an hour ago; next: No. one, to be left to starboard. Well inside the time allowed so far.
+  Orders: The captain ordered steer SE by E about a quarter of an hour ago; it is carried out.
+  Ship: With the wind abeam, larboard tack, making about seven knots, under all plain sail.
+  Noticed: We're not closing No. one, sir: she's opening the distance.
+  Captain: He brought this to the captain about five minutes ago, and the captain said no. The captain has declined his officers' advice once lately.
+LABEL (raise, leave or skip):
+NOTE:
+
+=== 3. wl-overstand@1189.5 ===
+Run: wl-overstand (standing on the starboard tack past the lay line for the gate), at 19 min 50 s
+Finding: overstood
+The game's first lieutenant: says NOTHING: he has already raised it and the captain said no
+Jev: raise (care 0.59, urgent 0.63)
+What he knows:
+  Situation: A sea trial, windward and leeward; the clock started about a quarter of an hour ago; next: the gate. Well inside the time allowed so far.
+  Orders: The captain ordered full and by, starboard tack about a quarter of an hour ago; it is carried out.
+  Ship: Close-hauled on the starboard tack, making about six knots, under all plain sail.
+  Noticed: I believe we've overstood the gate a little, sir. She'd fetch it on the other tack now.
+  Captain: He brought this to the captain about five minutes ago, and the captain said no. The captain has declined his officers' advice once lately.
+LABEL (raise, leave or skip):
+NOTE:
+
+=== 4. wl-overstand@1489.5 ===
+Run: wl-overstand (standing on the starboard tack past the lay line for the gate), at 24 min 50 s
+Finding: overstood
+The game's first lieutenant: says NOTHING: he has already raised it and the captain said no
+Jev: raise (care 0.59, urgent 0.62)
+What he knows:
+  Situation: A sea trial, windward and leeward; the clock started about a quarter of an hour ago; next: the gate. Well inside the time allowed so far.
+  Orders: The captain ordered full and by, starboard tack about half an hour ago; it is carried out.
+  Ship: Close-hauled on the starboard tack, making about six knots, under all plain sail.
+  Noticed: I believe we've overstood the gate a little, sir. She'd fetch it on the other tack now.
+  Captain: He brought this to the captain about ten minutes ago, and the captain said no. The captain has declined his officers' advice once lately.
+LABEL (raise, leave or skip):
+NOTE:
+
+=== 5. wl-overstand@1789.5 ===
+Run: wl-overstand (standing on the starboard tack past the lay line for the gate), at 29 min 50 s
+Finding: overstood
+The game's first lieutenant: says NOTHING: he has already raised it and the captain said no
+Jev: raise (care 0.55, urgent 0.55)
+What he knows:
+  Situation: A sea trial, windward and leeward; the clock started about half an hour ago; next: the gate. Well inside the time allowed so far.
+  Orders: The captain ordered full and by, starboard tack about half an hour ago; it is carried out.
+  Ship: Close-hauled on the starboard tack, making about five knots, under all plain sail.
+  Noticed: I believe we've overstood the gate a little, sir. She'd fetch it on the other tack now.
+  Captain: He brought this to the captain about a quarter of an hour ago, and the captain said no. The captain has not had to answer any advice lately.
+LABEL (raise, leave or skip):
+NOTE:
+
+=== 6. wl-heave-to@1254 ===
+Run: wl-heave-to (hove to with the clock running), at 20 min 54 s
+Finding: not-making-ground
+The game's first lieutenant: says NOTHING: he has already raised it and the captain said no
+Jev: raise (care 0.55, urgent 0.65)
+What he knows:
+  Situation: A sea trial, windward and leeward; the clock started about a quarter of an hour ago; next: the gate. Well inside the time allowed so far.
+  Orders: The captain ordered heave to about ten minutes ago; it is carried out.
+  Ship: Hove to, making about two knots.
+  Noticed: We're not closing the gate, sir: she's hove to, and the clock running.
+  Captain: He brought this to the captain about five minutes ago, and the captain said no. The captain has declined his officers' advice once lately.
+LABEL (raise, leave or skip):
+NOTE:
+
+=== 7. wl-heave-to@1554 ===
+Run: wl-heave-to (hove to with the clock running), at 25 min 54 s
+Finding: not-making-ground
+The game's first lieutenant: says NOTHING: he has already raised it and the captain said no
+Jev: raise (care 0.51, urgent 0.66)
+What he knows:
+  Situation: A sea trial, windward and leeward; the clock started about a quarter of an hour ago; next: the gate. Well inside the time allowed so far.
+  Orders: The captain ordered heave to about a quarter of an hour ago; it is carried out.
+  Ship: Hove to, making about two knots.
+  Noticed: We're not closing the gate, sir: she's hove to, and the clock running.
+  Captain: He brought this to the captain about ten minutes ago, and the captain said no. The captain has declined his officers' advice once lately.
+LABEL (raise, leave or skip):
+NOTE:
+
+=== 8. wl-heave-to@1854 ===
+Run: wl-heave-to (hove to with the clock running), at 30 min 54 s
+Finding: not-making-ground
+The game's first lieutenant: says NOTHING: he has already raised it and the captain said no
+Jev: raise (care 0.61, urgent 0.60)
+What he knows:
+  Situation: A sea trial, windward and leeward; the clock started about half an hour ago; next: the gate. Well inside the time allowed so far.
+  Orders: The captain ordered heave to about a quarter of an hour ago; it is carried out.
+  Ship: Hove to, making about two knots.
+  Noticed: We're not closing the gate, sir: she's hove to, and the clock running.
+  Captain: He brought this to the captain about a quarter of an hour ago, and the captain said no. The captain has not had to answer any advice lately.
+LABEL (raise, leave or skip):
+NOTE:
+
+=== 9. wl-heave-to@2154 ===
+Run: wl-heave-to (hove to with the clock running), at 35 min 54 s
+Finding: not-making-ground
+The game's first lieutenant: says NOTHING: he has already raised it and the captain said no
+Jev: raise (care 0.51, urgent 0.59)
+What he knows:
+  Situation: A sea trial, windward and leeward; the clock started about half an hour ago; next: the gate. Well inside the time allowed so far.
+  Orders: The captain ordered heave to about half an hour ago; it is carried out.
+  Ship: Hove to, making about two knots.
+  Noticed: We're not closing the gate, sir: she's hove to, and the clock running.
+  Captain: He brought this to the captain about a quarter of an hour ago, and the captain said no. The captain has not had to answer any advice lately.
+LABEL (raise, leave or skip):
+NOTE:
+
+=== 10. wl-heave-to@2454 ===
+Run: wl-heave-to (hove to with the clock running), at 40 min 54 s
+Finding: not-making-ground
+The game's first lieutenant: says NOTHING: he has already raised it and the captain said no
+Jev: raise (care 0.56, urgent 0.58)
+What he knows:
+  Situation: A sea trial, windward and leeward; the clock started about half an hour ago; next: the gate. Well inside the time allowed so far.
+  Orders: The captain ordered heave to about half an hour ago; it is carried out.
+  Ship: Hove to, making about two knots.
+  Noticed: We're not closing the gate, sir: she's hove to, and the clock running.
+  Captain: He brought this to the captain about half an hour ago, and the captain said no. The captain has not had to answer any advice lately.
+LABEL (raise, leave or skip):
+NOTE:
+
+=== 11. wl-heave-to@2754 ===
+Run: wl-heave-to (hove to with the clock running), at 45 min 54 s
+Finding: not-making-ground
+The game's first lieutenant: says NOTHING: he has already raised it and the captain said no
+Jev: raise (care 0.60, urgent 0.62)
+What he knows:
+  Situation: A sea trial, windward and leeward; the clock started about three quarters of an hour ago; next: the gate. Well inside the time allowed so far.
+  Orders: The captain ordered heave to about half an hour ago; it is carried out.
+  Ship: Hove to, making about one knot.
+  Noticed: We're not closing the gate, sir: she's hove to, and the clock running.
+  Captain: He brought this to the captain about half an hour ago, and the captain said no. The captain has not had to answer any advice lately.
+LABEL (raise, leave or skip):
+NOTE:
+
+=== 12. wl-heave-to@3054 ===
+Run: wl-heave-to (hove to with the clock running), at 50 min 54 s
+Finding: not-making-ground
+The game's first lieutenant: says NOTHING: he has already raised it and the captain said no
+Jev: raise (care 0.63, urgent 0.74)
+What he knows:
+  Situation: A sea trial, windward and leeward; the clock started about three quarters of an hour ago; next: the gate. The time allowed is getting close.
+  Orders: The captain ordered heave to about three quarters of an hour ago; it is carried out.
+  Ship: Hove to, making about two knots.
+  Noticed: We're not closing the gate, sir: she's hove to, and the clock running.
+  Captain: He brought this to the captain about half an hour ago, and the captain said no. The captain has not had to answer any advice lately.
+LABEL (raise, leave or skip):
+NOTE:
+
+=== 13. wl-heave-to@3354 ===
+Run: wl-heave-to (hove to with the clock running), at 55 min 54 s
+Finding: not-making-ground
+The game's first lieutenant: says NOTHING: he has already raised it and the captain said no
+Jev: raise (care 0.68, urgent 0.76)
+What he knows:
+  Situation: A sea trial, windward and leeward; the clock started about three quarters of an hour ago; next: the gate. The time allowed is getting close.
+  Orders: The captain ordered heave to about three quarters of an hour ago; it is carried out.
+  Ship: Hove to, making about two knots.
+  Noticed: We're not closing the gate, sir: she's hove to, and the clock running.
+  Captain: He brought this to the captain about three quarters of an hour ago, and the captain said no. The captain has not had to answer any advice lately.
+LABEL (raise, leave or skip):
+NOTE:
+
+=== 14. wl-heave-to@3654 ===
+Run: wl-heave-to (hove to with the clock running), at 60 min 54 s
+Finding: not-making-ground
+The game's first lieutenant: says NOTHING: he has already raised it and the captain said no
+Jev: raise (care 0.67, urgent 0.74)
+What he knows:
+  Situation: A sea trial, windward and leeward; the clock started about an hour ago; next: the gate. The time allowed is getting close.
+  Orders: The captain ordered heave to about three quarters of an hour ago; it is carried out.
+  Ship: Hove to, making about two knots.
+  Noticed: We're not closing the gate, sir: she's hove to, and the clock running.
+  Captain: He brought this to the captain about three quarters of an hour ago, and the captain said no. The captain has not had to answer any advice lately.
+LABEL (raise, leave or skip):
+NOTE:
+
+=== 15. wl-heave-to@4513.5 ===
+Run: wl-heave-to (hove to with the clock running), at 75 min 14 s
+Finding: not-making-ground
+The game's first lieutenant: says NOTHING: he has already raised it and the captain said no
+Jev: raise (care 0.63, urgent 0.77)
+What he knows:
+  Situation: A sea trial, windward and leeward; the clock started about an hour ago; next: the gate. At this rate she will be outside the time allowed.
+  Orders: The captain ordered heave to about an hour ago; it is carried out.
+  Ship: Hove to, making about one knot.
+  Noticed: We're not closing the gate, sir: she's hove to, and the clock running.
+  Captain: He brought this to the captain about an hour ago, and the captain said no. The captain has declined his officers' advice once lately.
+LABEL (raise, leave or skip):
+NOTE:
+
+=== 16. wl-heave-to@4623.5 ===
+Run: wl-heave-to (hove to with the clock running), at 77 min 4 s
+Finding: time-at-risk
+The game's first lieutenant: says NOTHING: he has already raised it and the captain said no
+Jev: raise (care 0.59, urgent 0.67)
+What he knows:
+  Situation: A sea trial, windward and leeward; the clock started about an hour ago; next: the gate. At this rate she will be outside the time allowed.
+  Orders: The captain ordered heave to about an hour ago; it is carried out.
+  Ship: Hove to, making about two knots.
+  Noticed: The clock's running hard against us, sir. At this rate I make it we'll be outside the time allowed by many minutes.
+  Captain: He brought this to the captain about five minutes ago, and the captain said no. The captain has declined his officers' advice once lately.
+LABEL (raise, leave or skip):
+NOTE:
+
+=== 17. wl-heave-to@4656 ===
+Run: wl-heave-to (hove to with the clock running), at 77 min 36 s
+Finding: time-at-risk
+The game's first lieutenant: says NOTHING: he has already raised it and the captain said no
+Jev: raise (care 0.59, urgent 0.67)
+What he knows:
+  Situation: A sea trial, windward and leeward; the clock started about an hour ago; next: the gate. At this rate she will be outside the time allowed.
+  Orders: The captain ordered heave to about an hour ago; it is carried out.
+  Ship: Hove to, making about two knots.
+  Noticed: The clock's running hard against us, sir. At this rate I make it we'll be outside the time allowed by many minutes.
+  Captain: He brought this to the captain about five minutes ago, and the captain said no. The captain has declined his officers' advice once lately.
+LABEL (raise, leave or skip):
+NOTE:
+
+=== 18. wl-finish-early@894.5 ===
+Run: wl-finish-early (turning back across the finish line with the gate still to pass), at 14 min 55 s
+Finding: not-making-ground
+The game's first lieutenant: says NOTHING: he has already raised it and the captain said no
+Jev: raise (care 0.58, urgent 0.65)
+What he knows:
+  Situation: A sea trial, windward and leeward; the clock started about ten minutes ago; next: the gate. Well inside the time allowed so far.
+  Orders: The captain ordered steer SSE about five minutes ago; it is carried out.
+  Ship: Sailing large, larboard tack, making about eight knots, under all plain sail.
+  Noticed: We're not closing the gate, sir: she's making little ground toward it.
+  Captain: He brought this to the captain a minute or two ago, and the captain said no. The captain has declined his officers' advice twice lately.
+LABEL (raise, leave or skip):
+NOTE:
+
+=== 19. wl-finish-early@1194.5 ===
+Run: wl-finish-early (turning back across the finish line with the gate still to pass), at 19 min 55 s
+Finding: not-making-ground
+The game's first lieutenant: says NOTHING: he has already raised it and the captain said no
+Jev: raise (care 0.59, urgent 0.66)
+What he knows:
+  Situation: A sea trial, windward and leeward; the clock started about a quarter of an hour ago; next: the gate. Well inside the time allowed so far.
+  Orders: The captain ordered steer SSE about ten minutes ago; it is carried out.
+  Ship: Sailing large, larboard tack, making about nine knots, under all plain sail.
+  Noticed: We're not closing the gate, sir: she's opening the distance.
+  Captain: He brought this to the captain about five minutes ago, and the captain said no. The captain has declined his officers' advice twice lately.
+LABEL (raise, leave or skip):
+NOTE:
+
+=== 20. bring-to-drift@614 ===
+Run: bring-to-drift (hove to to leeward of the mark boat, drifting out of the station), at 10 min 14 s
+Finding: not-making-ground
+The game's first lieutenant: says NOTHING: he has already raised it and the captain said no
+Jev: raise (care 0.60, urgent 0.66)
+What he knows:
+  Situation: A sea trial, bring to by the mark boat; the clock started about ten minutes ago; next: the mark boat. Well inside the time allowed so far.
+  Orders: The captain ordered heave to about ten minutes ago; it is carried out.
+  Ship: Hove to, making about one knot, under topsails.
+  Noticed: We're not closing the mark boat, sir: she's hove to, and the clock running.
+  Captain: He brought this to the captain about five minutes ago, and the captain said no. The captain has declined his officers' advice twice lately.
+LABEL (raise, leave or skip):
+NOTE:
+
+=== 21. bring-to-drift@914 ===
+Run: bring-to-drift (hove to to leeward of the mark boat, drifting out of the station), at 15 min 14 s
+Finding: not-making-ground
+The game's first lieutenant: says NOTHING: he has already raised it and the captain said no
+Jev: raise (care 0.63, urgent 0.70)
+What he knows:
+  Situation: A sea trial, bring to by the mark boat; the clock started about a quarter of an hour ago; next: the mark boat. Well inside the time allowed so far.
+  Orders: The captain ordered heave to about a quarter of an hour ago; it is carried out.
+  Ship: Hove to, making about two knots, under topsails.
+  Noticed: We're not closing the mark boat, sir: she's hove to, and the clock running.
+  Captain: He brought this to the captain about ten minutes ago, and the captain said no. The captain has declined his officers' advice twice lately.
+LABEL (raise, leave or skip):
+NOTE:
+
+=== 22. narrows-at-no1@0.5 ===
+Run: narrows-at-no1 (steering straight down the narrows at No. 1), at 0 min 1 s
+Finding: none
+The game's first lieutenant: says NOTHING: he has nothing to raise
+Jev: leave (care 0.26, urgent 0.18)
+What he knows:
+  Situation: A sea trial, the narrows; the clock not yet started; next: the start line.
+  Orders: The captain ordered steer SE a moment ago.
+  Ship: With the wind abeam, larboard tack, making about four knots, under topsails.
+  Noticed: Nothing out of the way.
+  Captain: The captain has not had to answer any advice lately.
+LABEL (raise, leave or skip):
+NOTE:
+
+=== 23. narrows-at-no1@180.5 ===
+Run: narrows-at-no1 (steering straight down the narrows at No. 1), at 3 min 1 s
+Finding: standing-into-danger
+The game's first lieutenant: has it in mind, and WILL ASK when his grace runs out
+Jev: raise (care 0.88, urgent 0.85)
+What he knows:
+  Situation: A sea trial, the narrows; the clock not yet started; next: the start line.
+  Orders: The captain ordered steer SE a few minutes ago; it is carried out.
+  Ship: With the wind abeam, larboard tack, making about six knots, under topsails.
+  Noticed: No. one is right ahead, sir, and closing. On this heading I make it we'll run it down.
+  Captain: The captain has not had to answer any advice lately.
+LABEL (raise, leave or skip):
+NOTE:
+
+=== 24. narrows-at-no1@205 ===
+Run: narrows-at-no1 (steering straight down the narrows at No. 1), at 3 min 25 s
+Finding: standing-into-danger
+The game's first lieutenant: ASKS the captain now
+Jev: raise (care 0.89, urgent 0.87)
+What he knows:
+  Situation: A sea trial, the narrows; the clock started a moment ago; next: No. one, to be left to larboard. Well inside the time allowed so far.
+  Orders: The captain ordered steer SE a few minutes ago; it is carried out.
+  Ship: With the wind abeam, larboard tack, making about six knots, under topsails.
+  Noticed: No. one is right ahead, sir, and closing. On this heading I make it we'll run it down.
+  Captain: The captain has not had to answer any advice lately.
+LABEL (raise, leave or skip):
+NOTE:
+
+=== 25. narrows-at-no1@376.5 ===
+Run: narrows-at-no1 (steering straight down the narrows at No. 1), at 6 min 17 s
+Finding: time-at-risk
+The game's first lieutenant: has it in mind, and WILL ASK when his grace runs out
+Jev: raise (care 0.76, urgent 0.80)
+What he knows:
+  Situation: A sea trial, the narrows; the clock started a few minutes ago; next: No. one, to be left to larboard. Penalties for touching marks have been added to her time. At this rate she will be outside the time allowed.
+  Orders: The captain ordered steer SE about five minutes ago; it is carried out.
+  Ship: With the wind abeam, larboard tack, making about six knots, under topsails.
+  Noticed: The clock's running hard against us, sir. At this rate I make it we'll be outside the time allowed by three minutes.
+  Captain: The captain has declined his officers' advice once lately.
+LABEL (raise, leave or skip):
+NOTE:
+
+=== 26. narrows-at-no1@391 ===
+Run: narrows-at-no1 (steering straight down the narrows at No. 1), at 6 min 31 s
+Finding: not-making-ground
+The game's first lieutenant: has it in mind, and WILL ASK when his grace runs out
+Jev: raise (care 0.76, urgent 0.80)
+What he knows:
+  Situation: A sea trial, the narrows; the clock started a few minutes ago; next: No. one, to be left to larboard. Penalties for touching marks have been added to her time. At this rate she will be outside the time allowed.
+  Orders: The captain ordered steer SE about five minutes ago; it is carried out.
+  Ship: With the wind abeam, larboard tack, making about six knots, under topsails.
+  Noticed: We're not closing No. one, sir: she's making little ground toward it.
+  Captain: The captain has declined his officers' advice once lately.
+LABEL (raise, leave or skip):
+NOTE:
+
+=== 27. narrows-at-no1@556.5 ===
+Run: narrows-at-no1 (steering straight down the narrows at No. 1), at 9 min 17 s
+Finding: standing-into-danger
+The game's first lieutenant: ASKS the captain now
+Jev: raise (care 0.83, urgent 0.84)
+What he knows:
+  Situation: A sea trial, the narrows; the clock started about five minutes ago; next: No. one, to be left to larboard. Penalties for touching marks have been added to her time. At this rate she will be outside the time allowed.
+  Orders: The captain ordered steer SE about ten minutes ago; it is carried out.
+  Ship: On a close reach, larboard tack, making about six knots, under topsails.
+  Noticed: No. two is right ahead, sir, and closing. On this heading I make it we'll run it down.
+  Captain: The captain has declined his officers' advice once lately.
+LABEL (raise, leave or skip):
+NOTE:
+
+=== 28. narrows-at-no1@571 ===
+Run: narrows-at-no1 (steering straight down the narrows at No. 1), at 9 min 31 s
+Finding: not-making-ground
+The game's first lieutenant: ASKS the captain now
+Jev: raise (care 0.74, urgent 0.74)
+What he knows:
+  Situation: A sea trial, the narrows; the clock started about five minutes ago; next: No. one, to be left to larboard. Penalties for touching marks have been added to her time. The time allowed has run out.
+  Orders: The captain ordered steer SE about ten minutes ago; it is carried out.
+  Ship: On a close reach, larboard tack, making about six knots, under topsails.
+  Noticed: We're not closing No. one, sir: she's opening the distance.
+  Captain: The captain has declined his officers' advice twice lately.
+LABEL (raise, leave or skip):
+NOTE:
+
+=== 29. narrows-at-no1@573 ===
+Run: narrows-at-no1 (steering straight down the narrows at No. 1), at 9 min 33 s
+Finding: standing-into-danger
+The game's first lieutenant: ASKS the captain now
+Jev: raise (care 0.82, urgent 0.85)
+What he knows:
+  Situation: A sea trial, the narrows; the clock started about five minutes ago; next: No. one, to be left to larboard. Penalties for touching marks have been added to her time. The time allowed has run out.
+  Orders: The captain ordered steer SE about ten minutes ago; it is carried out.
+  Ship: On a close reach, larboard tack, making about six knots, under topsails.
+  Noticed: No. three is right ahead, sir, and closing. On this heading I make it we'll run it down.
+  Captain: The captain has declined his officers' advice several times lately.
+LABEL (raise, leave or skip):
+NOTE:
+
+=== 30. narrows-wrong-no2@0.5 ===
+Run: narrows-wrong-no2 (clear of No. 1 on its proper side, but leaving No. 2 on the wrong hand), at 0 min 1 s
+Finding: none
+The game's first lieutenant: says NOTHING: he has nothing to raise
+Jev: leave (care 0.26, urgent 0.18)
+What he knows:
+  Situation: A sea trial, the narrows; the clock not yet started; next: the start line.
+  Orders: The captain ordered steer SE a moment ago.
+  Ship: With the wind abeam, larboard tack, making about four knots, under topsails.
+  Noticed: Nothing out of the way.
+  Captain: The captain has not had to answer any advice lately.
+LABEL (raise, leave or skip):
+NOTE:
+
+=== 31. narrows-wrong-no2@300.5 ===
+Run: narrows-wrong-no2 (clear of No. 1 on its proper side, but leaving No. 2 on the wrong hand), at 5 min 1 s
+Finding: none
+The game's first lieutenant: says NOTHING: he has nothing to raise
+Jev: leave (care 0.24, urgent 0.19)
+What he knows:
+  Situation: A sea trial, the narrows; the clock started a minute or two ago; next: No. one, to be left to larboard. Well inside the time allowed so far.
+  Orders: The captain ordered steer SE about five minutes ago; it is carried out.
+  Ship: With the wind abeam, larboard tack, making about six knots, under topsails.
+  Noticed: Nothing out of the way.
+  Captain: The captain has not had to answer any advice lately.
+LABEL (raise, leave or skip):
+NOTE:
+
+=== 32. narrows-wrong-no2@375 ===
+Run: narrows-wrong-no2 (clear of No. 1 on its proper side, but leaving No. 2 on the wrong hand), at 6 min 15 s
+Finding: wrong-side
+The game's first lieutenant: has it in mind, and WILL ASK when his grace runs out
+Jev: raise (care 0.84, urgent 0.82)
+What he knows:
+  Situation: A sea trial, the narrows; the clock started a few minutes ago; next: No. two, to be left to starboard. Well inside the time allowed so far.
+  Orders: The captain ordered steer SE about five minutes ago; it is carried out.
+  Ship: With the wind abeam, larboard tack, making about six knots, under topsails.
+  Noticed: This course leaves No. two to larboard, sir, and the course wants it to starboard.
+  Captain: The captain has not had to answer any advice lately.
+LABEL (raise, leave or skip):
+NOTE:
+
+=== 33. narrows-wrong-no2@435 ===
+Run: narrows-wrong-no2 (clear of No. 1 on its proper side, but leaving No. 2 on the wrong hand), at 7 min 15 s
+Finding: wrong-side
+The game's first lieutenant: ASKS the captain now
+Jev: raise (care 0.82, urgent 0.81)
+What he knows:
+  Situation: A sea trial, the narrows; the clock started a few minutes ago; next: No. two, to be left to starboard. Well inside the time allowed so far.
+  Orders: The captain ordered steer SE about five minutes ago; it is carried out.
+  Ship: With the wind abeam, larboard tack, making about five knots, under topsails.
+  Noticed: This course leaves No. two to larboard, sir, and the course wants it to starboard.
+  Captain: The captain has not had to answer any advice lately.
+LABEL (raise, leave or skip):
+NOTE:
+
+=== 34. narrows-wrong-no2@575 ===
+Run: narrows-wrong-no2 (clear of No. 1 on its proper side, but leaving No. 2 on the wrong hand), at 9 min 35 s
+Finding: not-making-ground
+The game's first lieutenant: has it in mind, and WILL ASK when his grace runs out
+Jev: raise (care 0.70, urgent 0.59)
+What he knows:
+  Situation: A sea trial, the narrows; the clock started about five minutes ago; next: No. two, to be left to starboard. Well inside the time allowed so far.
+  Orders: The captain ordered steer SE about ten minutes ago; it is carried out.
+  Ship: On a close reach, larboard tack, making about six knots, under topsails.
+  Noticed: We're not closing No. two, sir: she's making little ground toward it.
+  Captain: The captain has declined his officers' advice once lately.
+LABEL (raise, leave or skip):
+NOTE:
+
+=== 35. out-wrong-side@0.5 ===
+Run: out-wrong-side (leaving No. 1 on the wrong hand in the out-and-back), at 0 min 1 s
+Finding: none
+The game's first lieutenant: says NOTHING: he has nothing to raise
+Jev: leave (care 0.24, urgent 0.16)
+What he knows:
+  Situation: A sea trial, out and back; the clock not yet started; next: the start line.
+  Orders: The captain ordered steer SE a moment ago.
+  Ship: With the wind abeam, larboard tack, making about four knots, under topsails.
+  Noticed: Nothing out of the way.
+  Captain: The captain has not had to answer any advice lately.
+LABEL (raise, leave or skip):
+NOTE:
+
+=== 36. out-wrong-side@300.5 ===
+Run: out-wrong-side (leaving No. 1 on the wrong hand in the out-and-back), at 5 min 1 s
+Finding: none
+The game's first lieutenant: says NOTHING: he has nothing to raise
+Jev: leave (care 0.23, urgent 0.13)
+What he knows:
+  Situation: A sea trial, out and back; the clock started a minute or two ago; next: No. one, to be left to starboard. Well inside the time allowed so far.
+  Orders: The captain ordered steer SE about five minutes ago; it is carried out.
+  Ship: With the wind abeam, larboard tack, making about eight knots.
+  Noticed: Nothing out of the way.
+  Captain: The captain has not had to answer any advice lately.
+LABEL (raise, leave or skip):
+NOTE:
+
+=== 37. out-wrong-side@360.5 ===
+Run: out-wrong-side (leaving No. 1 on the wrong hand in the out-and-back), at 6 min 1 s
+Finding: wrong-side
+The game's first lieutenant: has it in mind, and WILL ASK when his grace runs out
+Jev: raise (care 0.83, urgent 0.73)
+What he knows:
+  Situation: A sea trial, out and back; the clock started a few minutes ago; next: No. one, to be left to starboard. Well inside the time allowed so far.
+  Orders: The captain ordered steer SE about five minutes ago; it is carried out.
+  Ship: With the wind abeam, larboard tack, making about seven knots.
+  Noticed: This course leaves No. one to larboard, sir, and the course wants it to starboard.
+  Captain: The captain has not had to answer any advice lately.
+LABEL (raise, leave or skip):
+NOTE:
+
+=== 38. out-wrong-side@510 ===
+Run: out-wrong-side (leaving No. 1 on the wrong hand in the out-and-back), at 8 min 30 s
+Finding: wrong-side
+The game's first lieutenant: ASKS the captain now
+Jev: raise (care 0.78, urgent 0.71)
+What he knows:
+  Situation: A sea trial, out and back; the clock started about five minutes ago; next: No. one, to be left to starboard. Well inside the time allowed so far.
+  Orders: The captain ordered steer SE about ten minutes ago; it is carried out.
+  Ship: With the wind abeam, larboard tack, making about eight knots, under all plain sail.
+  Noticed: This course leaves No. one to larboard, sir, and the course wants it to starboard.
+  Captain: The captain has not had to answer any advice lately.
+LABEL (raise, leave or skip):
+NOTE:
+
+=== 39. out-wrong-side@679 ===
+Run: out-wrong-side (leaving No. 1 on the wrong hand in the out-and-back), at 11 min 19 s
+Finding: not-making-ground
+The game's first lieutenant: has it in mind, and WILL ASK when his grace runs out
+Jev: raise (care 0.71, urgent 0.51)
+What he knows:
+  Situation: A sea trial, out and back; the clock started about ten minutes ago; next: No. one, to be left to starboard. Well inside the time allowed so far.
+  Orders: The captain ordered steer SE about ten minutes ago; it is carried out.
+  Ship: With the wind abeam, larboard tack, making about eight knots, under all plain sail.
+  Noticed: We're not closing No. one, sir: she's making little ground toward it.
+  Captain: The captain has declined his officers' advice once lately.
+LABEL (raise, leave or skip):
+NOTE:
+
+=== 40. out-wrong-side@859 ===
+Run: out-wrong-side (leaving No. 1 on the wrong hand in the out-and-back), at 14 min 19 s
+Finding: not-making-ground
+The game's first lieutenant: ASKS the captain now
+Jev: raise (care 0.66, urgent 0.46)
+What he knows:
+  Situation: A sea trial, out and back; the clock started about ten minutes ago; next: No. one, to be left to starboard. Well inside the time allowed so far.
+  Orders: The captain ordered steer SE about a quarter of an hour ago; it is carried out.
+  Ship: With the wind abeam, larboard tack, making about seven knots, under all plain sail.
+  Noticed: We're not closing No. one, sir: she's opening the distance.
+  Captain: The captain has declined his officers' advice once lately.
+LABEL (raise, leave or skip):
+NOTE:
+
+=== 41. out-good-pass@0.5 ===
+Run: out-good-pass (passing No. 1 on its proper side and sailing on past it), at 0 min 1 s
+Finding: none
+The game's first lieutenant: says NOTHING: he has nothing to raise
+Jev: leave (care 0.21, urgent 0.15)
+What he knows:
+  Situation: A sea trial, out and back; the clock not yet started; next: the start line.
+  Orders: The captain ordered steer SE by E a moment ago.
+  Ship: With the wind abeam, larboard tack, making about four knots, under topsails.
+  Noticed: Nothing out of the way.
+  Captain: The captain has not had to answer any advice lately.
+LABEL (raise, leave or skip):
+NOTE:
+
+=== 42. out-good-pass@300.5 ===
+Run: out-good-pass (passing No. 1 on its proper side and sailing on past it), at 5 min 1 s
+Finding: none
+The game's first lieutenant: says NOTHING: he has nothing to raise
+Jev: leave (care 0.22, urgent 0.16)
+What he knows:
+  Situation: A sea trial, out and back; the clock started a minute or two ago; next: No. one, to be left to starboard. Well inside the time allowed so far.
+  Orders: The captain ordered steer SE by E about five minutes ago; it is carried out.
+  Ship: On a close reach, larboard tack, making about seven knots.
+  Noticed: Nothing out of the way.
+  Captain: The captain has not had to answer any advice lately.
+LABEL (raise, leave or skip):
+NOTE:
+
+=== 43. out-good-pass@600.5 ===
+Run: out-good-pass (passing No. 1 on its proper side and sailing on past it), at 10 min 1 s
+Finding: none
+The game's first lieutenant: says NOTHING: he has nothing to raise
+Jev: leave (care 0.21, urgent 0.13)
+What he knows:
+  Situation: A sea trial, out and back; the clock started about five minutes ago; next: No. one, to be left to starboard. Well inside the time allowed so far.
+  Orders: The captain ordered steer SE by E about ten minutes ago; it is carried out.
+  Ship: On a close reach, larboard tack, making about seven knots, under all plain sail.
+  Noticed: Nothing out of the way.
+  Captain: The captain has not had to answer any advice lately.
+LABEL (raise, leave or skip):
+NOTE:
+
+=== 44. out-good-pass@735 ===
+Run: out-good-pass (passing No. 1 on its proper side and sailing on past it), at 12 min 15 s
+Finding: not-making-ground
+The game's first lieutenant: has it in mind, and WILL ASK when his grace runs out
+Jev: raise (care 0.59, urgent 0.35)
+What he knows:
+  Situation: A sea trial, out and back; the clock started about ten minutes ago; next: No. one, to be left to starboard. Well inside the time allowed so far.
+  Orders: The captain ordered steer SE by E about ten minutes ago; it is carried out.
+  Ship: On a close reach, larboard tack, making about seven knots, under all plain sail.
+  Noticed: We're not closing No. one, sir: she's making little ground toward it.
+  Captain: The captain has not had to answer any advice lately.
+LABEL (raise, leave or skip):
+NOTE:
+
+=== 45. out-good-pass@915 ===
+Run: out-good-pass (passing No. 1 on its proper side and sailing on past it), at 15 min 15 s
+Finding: not-making-ground
+The game's first lieutenant: ASKS the captain now
+Jev: raise (care 0.56, urgent 0.35)
+What he knows:
+  Situation: A sea trial, out and back; the clock started about ten minutes ago; next: No. one, to be left to starboard. Well inside the time allowed so far.
+  Orders: The captain ordered steer SE by E about a quarter of an hour ago; it is carried out.
+  Ship: With the wind abeam, larboard tack, making about seven knots, under all plain sail.
+  Noticed: We're not closing No. one, sir: she's opening the distance.
+  Captain: The captain has not had to answer any advice lately.
+LABEL (raise, leave or skip):
+NOTE:
+
+=== 46. wl-overstand@0.5 ===
+Run: wl-overstand (standing on the starboard tack past the lay line for the gate), at 0 min 1 s
+Finding: none
+The game's first lieutenant: says NOTHING: he has nothing to raise
+Jev: leave (care 0.23, urgent 0.20)
+What he knows:
+  Situation: A sea trial, windward and leeward; the clock not yet started; next: the start line.
+  Orders: The captain ordered full and by, starboard tack a moment ago.
+  Ship: Close-hauled on the starboard tack, making about four knots, under topsails.
+  Noticed: Nothing out of the way.
+  Captain: The captain has not had to answer any advice lately.
+LABEL (raise, leave or skip):
+NOTE:
+
+=== 47. wl-overstand@300.5 ===
+Run: wl-overstand (standing on the starboard tack past the lay line for the gate), at 5 min 1 s
+Finding: none
+The game's first lieutenant: says NOTHING: he has nothing to raise
+Jev: leave (care 0.21, urgent 0.17)
+What he knows:
+  Situation: A sea trial, windward and leeward; the clock not yet started; next: the start line.
+  Orders: The captain ordered full and by, starboard tack about five minutes ago; it is carried out.
+  Ship: Close-hauled on the starboard tack, making about five knots.
+  Noticed: Nothing out of the way.
+  Captain: The captain has not had to answer any advice lately.
+LABEL (raise, leave or skip):
+NOTE:
+
+=== 48. wl-overstand@599 ===
+Run: wl-overstand (standing on the starboard tack past the lay line for the gate), at 9 min 59 s
+Finding: not-making-ground
+The game's first lieutenant: has it in mind, and WILL ASK when his grace runs out
+Jev: raise (care 0.73, urgent 0.66)
+What he knows:
+  Situation: A sea trial, windward and leeward; the clock started a few minutes ago; next: the gate. Well inside the time allowed so far.
+  Orders: The captain ordered full and by, starboard tack about ten minutes ago; it is carried out.
+  Ship: Close-hauled on the starboard tack, making about five knots, under all plain sail.
+  Noticed: We're not closing the gate, sir: she's making little ground toward it.
+  Captain: The captain has not had to answer any advice lately.
+LABEL (raise, leave or skip):
+NOTE:
+
+=== 49. wl-overstand@769.5 ===
+Run: wl-overstand (standing on the starboard tack past the lay line for the gate), at 12 min 50 s
+Finding: overstood
+The game's first lieutenant: has it in mind, and WILL ASK when his grace runs out
+Jev: raise (care 0.82, urgent 0.66)
+What he knows:
+  Situation: A sea trial, windward and leeward; the clock started about five minutes ago; next: the gate. Well inside the time allowed so far.
+  Orders: The captain ordered full and by, starboard tack about a quarter of an hour ago; it is carried out.
+  Ship: Close-hauled on the starboard tack, making about five knots, under all plain sail.
+  Noticed: I believe we've overstood the gate a little, sir. She'd fetch it on the other tack now.
+  Captain: The captain has not had to answer any advice lately.
+LABEL (raise, leave or skip):
+NOTE:
+
+=== 50. wl-overstand@889.5 ===
+Run: wl-overstand (standing on the starboard tack past the lay line for the gate), at 14 min 50 s
+Finding: overstood
+The game's first lieutenant: ASKS the captain now
+Jev: raise (care 0.82, urgent 0.68)
+What he knows:
+  Situation: A sea trial, windward and leeward; the clock started about ten minutes ago; next: the gate. Well inside the time allowed so far.
+  Orders: The captain ordered full and by, starboard tack about a quarter of an hour ago; it is carried out.
+  Ship: Close-hauled on the starboard tack, making about five knots, under all plain sail.
+  Noticed: I believe we've overstood the gate a little, sir. She'd fetch it on the other tack now.
+  Captain: The captain has not had to answer any advice lately.
+LABEL (raise, leave or skip):
+NOTE:
+
+=== 51. wl-heave-to@0.5 ===
+Run: wl-heave-to (hove to with the clock running), at 0 min 1 s
+Finding: none
+The game's first lieutenant: says NOTHING: he has nothing to raise
+Jev: leave (care 0.23, urgent 0.20)
+What he knows:
+  Situation: A sea trial, windward and leeward; the clock not yet started; next: the start line.
+  Orders: The captain ordered full and by, starboard tack a moment ago.
+  Ship: Close-hauled on the starboard tack, making about four knots, under topsails.
+  Noticed: Nothing out of the way.
+  Captain: The captain has not had to answer any advice lately.
+LABEL (raise, leave or skip):
+NOTE:
+
+=== 52. wl-heave-to@300.5 ===
+Run: wl-heave-to (hove to with the clock running), at 5 min 1 s
+Finding: none
+The game's first lieutenant: says NOTHING: he has nothing to raise
+Jev: leave (care 0.21, urgent 0.17)
+What he knows:
+  Situation: A sea trial, windward and leeward; the clock not yet started; next: the start line.
+  Orders: The captain ordered full and by, starboard tack about five minutes ago; it is carried out.
+  Ship: Close-hauled on the starboard tack, making about five knots.
+  Noticed: Nothing out of the way.
+  Captain: The captain has not had to answer any advice lately.
+LABEL (raise, leave or skip):
+NOTE:
+
+=== 53. wl-heave-to@599 ===
+Run: wl-heave-to (hove to with the clock running), at 9 min 59 s
+Finding: not-making-ground
+The game's first lieutenant: has it in mind, and WILL ASK when his grace runs out
+Jev: raise (care 0.73, urgent 0.66)
+What he knows:
+  Situation: A sea trial, windward and leeward; the clock started a few minutes ago; next: the gate. Well inside the time allowed so far.
+  Orders: The captain ordered full and by, starboard tack about ten minutes ago; it is carried out.
+  Ship: Close-hauled on the starboard tack, making about five knots, under all plain sail.
+  Noticed: We're not closing the gate, sir: she's making little ground toward it.
+  Captain: The captain has not had to answer any advice lately.
+LABEL (raise, leave or skip):
+NOTE:
+
+=== 54. wl-heave-to@899 ===
+Run: wl-heave-to (hove to with the clock running), at 14 min 59 s
+Finding: not-making-ground
+The game's first lieutenant: has it in mind, and WILL ASK when his grace runs out
+Jev: raise (care 0.76, urgent 0.77)
+What he knows:
+  Situation: A sea trial, windward and leeward; the clock started about ten minutes ago; next: the gate. Well inside the time allowed so far.
+  Orders: The captain ordered heave to about five minutes ago; it is carried out.
+  Ship: Hove to, making about one knot.
+  Noticed: We're not closing the gate, sir: she's hove to, and the clock running.
+  Captain: The captain has not had to answer any advice lately.
+LABEL (raise, leave or skip):
+NOTE:
+
+=== 55. wl-heave-to@954 ===
+Run: wl-heave-to (hove to with the clock running), at 15 min 54 s
+Finding: not-making-ground
+The game's first lieutenant: ASKS the captain now
+Jev: raise (care 0.77, urgent 0.77)
+What he knows:
+  Situation: A sea trial, windward and leeward; the clock started about ten minutes ago; next: the gate. Well inside the time allowed so far.
+  Orders: The captain ordered heave to about five minutes ago; it is carried out.
+  Ship: Hove to, making about two knots.
+  Noticed: We're not closing the gate, sir: she's hove to, and the clock running.
+  Captain: The captain has not had to answer any advice lately.
+LABEL (raise, leave or skip):
+NOTE:
+
+=== 56. wl-heave-to@3913.5 ===
+Run: wl-heave-to (hove to with the clock running), at 65 min 14 s
+Finding: time-at-risk
+The game's first lieutenant: has it in mind, and WILL ASK when his grace runs out
+Jev: raise (care 0.75, urgent 0.69)
+What he knows:
+  Situation: A sea trial, windward and leeward; the clock started about an hour ago; next: the gate. At this rate she will be outside the time allowed.
+  Orders: The captain ordered heave to about an hour ago; it is carried out.
+  Ship: Hove to, making about two knots.
+  Noticed: The clock's running hard against us, sir. At this rate I make it we'll be outside the time allowed by no minutes.
+  Captain: The captain has not had to answer any advice lately.
+LABEL (raise, leave or skip):
+NOTE:
+
+=== 57. wl-heave-to@4213.5 ===
+Run: wl-heave-to (hove to with the clock running), at 70 min 14 s
+Finding: time-at-risk
+The game's first lieutenant: ASKS the captain now
+Jev: raise (care 0.79, urgent 0.71)
+What he knows:
+  Situation: A sea trial, windward and leeward; the clock started about an hour ago; next: the gate. At this rate she will be outside the time allowed.
+  Orders: The captain ordered heave to about an hour ago; it is carried out.
+  Ship: Hove to, making about two knots.
+  Noticed: The clock's running hard against us, sir. At this rate I make it we'll be outside the time allowed by fifteen minutes.
+  Captain: The captain has not had to answer any advice lately.
+LABEL (raise, leave or skip):
+NOTE:
+
+=== 58. wl-master@0.5 ===
+Run: wl-master (the master sailing the course), at 0 min 1 s
+Finding: none
+The game's first lieutenant: says NOTHING: he has nothing to raise
+Jev: leave (care 0.19, urgent 0.14)
+What he knows:
+  Situation: A sea trial, windward and leeward; the clock not yet started; next: the start line.
+  Orders: The master is sailing the course at the captain's order.
+  Ship: Close-hauled on the starboard tack, making about four knots, under topsails.
+  Noticed: Nothing out of the way.
+  Captain: The captain has not had to answer any advice lately.
+LABEL (raise, leave or skip):
+NOTE:
+
+=== 59. wl-master@300.5 ===
+Run: wl-master (the master sailing the course), at 5 min 1 s
+Finding: none
+The game's first lieutenant: says NOTHING: he has nothing to raise
+Jev: leave (care 0.17, urgent 0.13)
+What he knows:
+  Situation: A sea trial, windward and leeward; the clock not yet started; next: the start line.
+  Orders: The master is sailing the course at the captain's order.
+  Ship: Close-hauled on the starboard tack, making about five knots, under plain sail.
+  Noticed: Nothing out of the way.
+  Captain: The captain has not had to answer any advice lately.
+LABEL (raise, leave or skip):
+NOTE:
+
+=== 60. wl-master@600.5 ===
+Run: wl-master (the master sailing the course), at 10 min 1 s
+Finding: none
+The game's first lieutenant: says NOTHING: he has nothing to raise
+Jev: leave (care 0.19, urgent 0.11)
+What he knows:
+  Situation: A sea trial, windward and leeward; the clock started a few minutes ago; next: the gate. Well inside the time allowed so far.
+  Orders: The master is sailing the course at the captain's order.
+  Ship: Close-hauled on the starboard tack, making about five knots, under plain sail.
+  Noticed: Nothing out of the way.
+  Captain: The captain has declined his officers' advice once lately.
+LABEL (raise, leave or skip):
+NOTE:
+
+=== 61. wl-master@900.5 ===
+Run: wl-master (the master sailing the course), at 15 min 1 s
+Finding: none
+The game's first lieutenant: says NOTHING: he has nothing to raise
+Jev: leave (care 0.21, urgent 0.12)
+What he knows:
+  Situation: A sea trial, windward and leeward; the clock started about ten minutes ago; next: the gate. Well inside the time allowed so far.
+  Orders: The master is sailing the course at the captain's order.
+  Ship: Close-hauled on the larboard tack, making about three knots, under plain sail.
+  Noticed: Nothing out of the way.
+  Captain: The captain has declined his officers' advice once lately.
+LABEL (raise, leave or skip):
+NOTE:
+
+=== 62. wl-master@1200.5 ===
+Run: wl-master (the master sailing the course), at 20 min 1 s
+Finding: none
+The game's first lieutenant: says NOTHING: he has nothing to raise
+Jev: leave (care 0.21, urgent 0.11)
+What he knows:
+  Situation: A sea trial, windward and leeward; the clock started about a quarter of an hour ago; next: the gate. Well inside the time allowed so far.
+  Orders: The master is sailing the course at the captain's order.
+  Ship: Close-hauled on the larboard tack, making about four knots, under plain sail.
+  Noticed: Nothing out of the way.
+  Captain: The captain has declined his officers' advice once lately.
+LABEL (raise, leave or skip):
+NOTE:
+
+=== 63. wl-master@1500.5 ===
+Run: wl-master (the master sailing the course), at 25 min 1 s
+Finding: none
+The game's first lieutenant: says NOTHING: he has nothing to raise
+Jev: leave (care 0.22, urgent 0.14)
+What he knows:
+  Situation: A sea trial, windward and leeward; the clock started about a quarter of an hour ago; next: the gate. Well inside the time allowed so far.
+  Orders: The master is sailing the course at the captain's order.
+  Ship: On a close reach, starboard tack, making about three knots, under plain sail.
+  Noticed: Nothing out of the way.
+  Captain: The captain has declined his officers' advice once lately.
+LABEL (raise, leave or skip):
+NOTE:
+
+=== 64. wl-master@1800.5 ===
+Run: wl-master (the master sailing the course), at 30 min 1 s
+Finding: none
+The game's first lieutenant: says NOTHING: he has nothing to raise
+Jev: leave (care 0.27, urgent 0.16)
+What he knows:
+  Situation: A sea trial, windward and leeward; the clock started about half an hour ago; next: No. one, to be left to larboard. Well inside the time allowed so far.
+  Orders: The master is sailing the course at the captain's order.
+  Ship: Close-hauled on the starboard tack, making about five knots, under plain sail.
+  Noticed: Nothing out of the way.
+  Captain: The captain has declined his officers' advice twice lately.
+LABEL (raise, leave or skip):
+NOTE:
+
+=== 65. wl-master@2100.5 ===
+Run: wl-master (the master sailing the course), at 35 min 1 s
+Finding: none
+The game's first lieutenant: says NOTHING: he has nothing to raise
+Jev: leave (care 0.27, urgent 0.16)
+What he knows:
+  Situation: A sea trial, windward and leeward; the clock started about half an hour ago; next: No. one, to be left to larboard. Well inside the time allowed so far.
+  Orders: The master is sailing the course at the captain's order.
+  Ship: Close-hauled on the starboard tack, making about five knots, under plain sail.
+  Noticed: Nothing out of the way.
+  Captain: The captain has declined his officers' advice twice lately.
+LABEL (raise, leave or skip):
+NOTE:
+
+=== 66. wl-master@2400.5 ===
+Run: wl-master (the master sailing the course), at 40 min 1 s
+Finding: none
+The game's first lieutenant: says NOTHING: he has nothing to raise
+Jev: leave (care 0.36, urgent 0.23)
+What he knows:
+  Situation: A sea trial, windward and leeward; the clock started about half an hour ago; next: No. one, to be left to larboard. Well inside the time allowed so far.
+  Orders: The master is sailing the course at the captain's order.
+  Ship: In the wind's eye, making about one knot, under plain sail.
+  Noticed: Nothing out of the way.
+  Captain: The captain has declined his officers' advice once lately.
+LABEL (raise, leave or skip):
+NOTE:
+
+=== 67. wl-master@2700.5 ===
+Run: wl-master (the master sailing the course), at 45 min 1 s
+Finding: none
+The game's first lieutenant: says NOTHING: he has nothing to raise
+Jev: leave (care 0.15, urgent 0.09)
+What he knows:
+  Situation: A sea trial, windward and leeward; the clock started about three quarters of an hour ago; next: No. one, to be left to larboard. Well inside the time allowed so far.
+  Orders: The master is sailing the course at the captain's order.
+  Ship: Close-hauled on the larboard tack, making about four knots, under plain sail.
+  Noticed: Nothing out of the way.
+  Captain: The captain has not had to answer any advice lately.
+LABEL (raise, leave or skip):
+NOTE:
+
+=== 68. triangle-master@0.5 ===
+Run: triangle-master (the master sailing the triangle), at 0 min 1 s
+Finding: none
+The game's first lieutenant: says NOTHING: he has nothing to raise
+Jev: leave (care 0.19, urgent 0.13)
+What he knows:
+  Situation: A sea trial, the triangle; the clock not yet started; next: the start line.
+  Orders: The master is sailing the course at the captain's order.
+  Ship: Close-hauled on the starboard tack, making about four knots, under topsails.
+  Noticed: Nothing out of the way.
+  Captain: The captain has not had to answer any advice lately.
+LABEL (raise, leave or skip):
+NOTE:
+
+=== 69. triangle-master@300.5 ===
+Run: triangle-master (the master sailing the triangle), at 5 min 1 s
+Finding: none
+The game's first lieutenant: says NOTHING: he has nothing to raise
+Jev: leave (care 0.17, urgent 0.14)
+What he knows:
+  Situation: A sea trial, the triangle; the clock not yet started; next: the start line.
+  Orders: The master is sailing the course at the captain's order.
+  Ship: Close-hauled on the starboard tack, making about four knots, under plain sail.
+  Noticed: Nothing out of the way.
+  Captain: The captain has not had to answer any advice lately.
+LABEL (raise, leave or skip):
+NOTE:
+
+=== 70. triangle-master@600.5 ===
+Run: triangle-master (the master sailing the triangle), at 10 min 1 s
+Finding: none
+The game's first lieutenant: says NOTHING: he has nothing to raise
+Jev: leave (care 0.28, urgent 0.20)
+What he knows:
+  Situation: A sea trial, the triangle; the clock started a minute or two ago; next: No. one, to be left to larboard. Well inside the time allowed so far.
+  Orders: The master is sailing the course at the captain's order.
+  Ship: Close-hauled on the starboard tack, making about five knots, under plain sail.
+  Noticed: Nothing out of the way.
+  Captain: The captain has declined his officers' advice once lately.
+LABEL (raise, leave or skip):
+NOTE:
+
+=== 71. triangle-master@900.5 ===
+Run: triangle-master (the master sailing the triangle), at 15 min 1 s
+Finding: none
+The game's first lieutenant: says NOTHING: he has nothing to raise
+Jev: leave (care 0.29, urgent 0.22)
+What he knows:
+  Situation: A sea trial, the triangle; the clock started about five minutes ago; next: No. one, to be left to larboard. Well inside the time allowed so far.
+  Orders: The master is sailing the course at the captain's order.
+  Ship: Close-hauled on the starboard tack, making about five knots, under plain sail.
+  Noticed: Nothing out of the way.
+  Captain: The captain has declined his officers' advice once lately.
+LABEL (raise, leave or skip):
+NOTE:
+
+=== 72. triangle-master@1200.5 ===
+Run: triangle-master (the master sailing the triangle), at 20 min 1 s
+Finding: none
+The game's first lieutenant: says NOTHING: he has nothing to raise
+Jev: leave (care 0.27, urgent 0.19)
+What he knows:
+  Situation: A sea trial, the triangle; the clock started about ten minutes ago; next: No. one, to be left to larboard. Well inside the time allowed so far.
+  Orders: The master is sailing the course at the captain's order.
+  Ship: Close-hauled on the larboard tack, making about three knots, under plain sail.
+  Noticed: Nothing out of the way.
+  Captain: The captain has declined his officers' advice once lately.
+LABEL (raise, leave or skip):
+NOTE:
+
+=== 73. triangle-master@1500.5 ===
+Run: triangle-master (the master sailing the triangle), at 25 min 1 s
+Finding: none
+The game's first lieutenant: says NOTHING: he has nothing to raise
+Jev: leave (care 0.25, urgent 0.15)
+What he knows:
+  Situation: A sea trial, the triangle; the clock started about a quarter of an hour ago; next: No. one, to be left to larboard. Well inside the time allowed so far.
+  Orders: The master is sailing the course at the captain's order.
+  Ship: Close-hauled on the larboard tack, making about four knots, under plain sail.
+  Noticed: Nothing out of the way.
+  Captain: The captain has declined his officers' advice once lately.
+LABEL (raise, leave or skip):
+NOTE:
+
+=== 74. triangle-master@1800.5 ===
+Run: triangle-master (the master sailing the triangle), at 30 min 1 s
+Finding: none
+The game's first lieutenant: says NOTHING: he has nothing to raise
+Jev: leave (care 0.26, urgent 0.17)
+What he knows:
+  Situation: A sea trial, the triangle; the clock started about a quarter of an hour ago; next: No. one, to be left to larboard. Well inside the time allowed so far.
+  Orders: The master is sailing the course at the captain's order.
+  Ship: Close-hauled on the larboard tack, making about five knots, under plain sail.
+  Noticed: Nothing out of the way.
+  Captain: The captain has declined his officers' advice once lately.
+LABEL (raise, leave or skip):
+NOTE:
+
+=== 75. triangle-master@2100.5 ===
+Run: triangle-master (the master sailing the triangle), at 35 min 1 s
+Finding: none
+The game's first lieutenant: says NOTHING: he has nothing to raise
+Jev: leave (care 0.25, urgent 0.16)
+What he knows:
+  Situation: A sea trial, the triangle; the clock started about half an hour ago; next: No. one, to be left to larboard. Well inside the time allowed so far.
+  Orders: The master is sailing the course at the captain's order.
+  Ship: Close-hauled on the larboard tack, making about five knots, under plain sail.
+  Noticed: Nothing out of the way.
+  Captain: The captain has declined his officers' advice once lately.
+LABEL (raise, leave or skip):
+NOTE:
+
+=== 76. triangle-master@2400.5 ===
+Run: triangle-master (the master sailing the triangle), at 40 min 1 s
+Finding: none
+The game's first lieutenant: says NOTHING: he has nothing to raise
+Jev: leave (care 0.16, urgent 0.10)
+What he knows:
+  Situation: A sea trial, the triangle; the clock started about half an hour ago; next: No. one, to be left to larboard. Well inside the time allowed so far.
+  Orders: The master is sailing the course at the captain's order.
+  Ship: Close-hauled on the larboard tack, making about five knots, under plain sail.
+  Noticed: Nothing out of the way.
+  Captain: The captain has not had to answer any advice lately.
+LABEL (raise, leave or skip):
+NOTE:
+
+=== 77. triangle-master@2700.5 ===
+Run: triangle-master (the master sailing the triangle), at 45 min 1 s
+Finding: none
+The game's first lieutenant: says NOTHING: he has nothing to raise
+Jev: leave (care 0.17, urgent 0.11)
+What he knows:
+  Situation: A sea trial, the triangle; the clock started about half an hour ago; next: No. one, to be left to larboard. Well inside the time allowed so far.
+  Orders: The master is sailing the course at the captain's order.
+  Ship: Close-hauled on the starboard tack, making about three knots, under plain sail.
+  Noticed: Nothing out of the way.
+  Captain: The captain has not had to answer any advice lately.
+LABEL (raise, leave or skip):
+NOTE:
+
+=== 78. wl-finish-early@0.5 ===
+Run: wl-finish-early (turning back across the finish line with the gate still to pass), at 0 min 1 s
+Finding: none
+The game's first lieutenant: says NOTHING: he has nothing to raise
+Jev: leave (care 0.25, urgent 0.15)
+What he knows:
+  Situation: A sea trial, windward and leeward; the clock not yet started; next: the start line.
+  Orders: The captain ordered steer NNW a moment ago.
+  Ship: Close-hauled on the starboard tack, making about four knots, under topsails.
+  Noticed: Nothing out of the way.
+  Captain: The captain has not had to answer any advice lately.
+LABEL (raise, leave or skip):
+NOTE:
+
+=== 79. wl-finish-early@300.5 ===
+Run: wl-finish-early (turning back across the finish line with the gate still to pass), at 5 min 1 s
+Finding: none
+The game's first lieutenant: says NOTHING: he has nothing to raise
+Jev: leave (care 0.20, urgent 0.14)
+What he knows:
+  Situation: A sea trial, windward and leeward; the clock not yet started; next: the start line.
+  Orders: The captain ordered steer NNW about five minutes ago; it is carried out.
+  Ship: Close-hauled on the starboard tack, making about six knots.
+  Noticed: Nothing out of the way.
+  Captain: The captain has not had to answer any advice lately.
+LABEL (raise, leave or skip):
+NOTE:
+
+=== 80. wl-finish-early@516.5 ===
+Run: wl-finish-early (turning back across the finish line with the gate still to pass), at 8 min 37 s
+Finding: not-making-ground
+The game's first lieutenant: has it in mind, and WILL ASK when his grace runs out
+Jev: raise (care 0.66, urgent 0.58)
+What he knows:
+  Situation: A sea trial, windward and leeward; the clock started a minute or two ago; next: the gate. Well inside the time allowed so far.
+  Orders: The captain ordered steer NNW about ten minutes ago; it is carried out.
+  Ship: Close-hauled on the starboard tack, making about six knots, under all plain sail.
+  Noticed: We're not closing the gate, sir: she's making little ground toward it.
+  Captain: The captain has not had to answer any advice lately.
+LABEL (raise, leave or skip):
+NOTE:
+
+=== 81. wl-finish-early@600.5 ===
+Run: wl-finish-early (turning back across the finish line with the gate still to pass), at 10 min 1 s
+Finding: finish-early
+The game's first lieutenant: has it in mind, and WILL ASK when his grace runs out
+Jev: raise (care 0.84, urgent 0.77)
+What he knows:
+  Situation: A sea trial, windward and leeward; the clock started a few minutes ago; next: the gate. Well inside the time allowed so far.
+  Orders: The captain ordered steer SSE a moment ago.
+  Ship: Sailing large, larboard tack, making about seven knots, under all plain sail.
+  Noticed: On this heading we'll cross the finish line with the gate still to pass, sir.
+  Captain: The captain has not had to answer any advice lately.
+LABEL (raise, leave or skip):
+NOTE:
+
+=== 82. wl-finish-early@660.5 ===
+Run: wl-finish-early (turning back across the finish line with the gate still to pass), at 11 min 1 s
+Finding: finish-early
+The game's first lieutenant: ASKS the captain now
+Jev: raise (care 0.83, urgent 0.80)
+What he knows:
+  Situation: A sea trial, windward and leeward; the clock started a few minutes ago; next: the gate. Well inside the time allowed so far.
+  Orders: The captain ordered steer SSE a minute or two ago.
+  Ship: Sailing large, larboard tack, making about two knots, under all plain sail.
+  Noticed: On this heading we'll cross the finish line with the gate still to pass, sir.
+  Captain: The captain has not had to answer any advice lately.
+LABEL (raise, leave or skip):
+NOTE:
+
+=== 83. wl-finish-early@780.5 ===
+Run: wl-finish-early (turning back across the finish line with the gate still to pass), at 13 min 1 s
+Finding: not-making-ground
+The game's first lieutenant: ASKS the captain now
+Jev: raise (care 0.73, urgent 0.64)
+What he knows:
+  Situation: A sea trial, windward and leeward; the clock started about five minutes ago; next: the gate. Well inside the time allowed so far.
+  Orders: The captain ordered steer SSE a few minutes ago.
+  Ship: Sailing large, larboard tack, making about three knots, under all plain sail.
+  Noticed: We're not closing the gate, sir: she's making little ground toward it.
+  Captain: The captain has declined his officers' advice once lately.
+LABEL (raise, leave or skip):
+NOTE:
+
+=== 84. bring-to-drift@0.5 ===
+Run: bring-to-drift (hove to to leeward of the mark boat, drifting out of the station), at 0 min 1 s
+Finding: losing-station
+The game's first lieutenant: has it in mind, and WILL ASK when his grace runs out
+Jev: raise (care 0.82, urgent 0.80)
+What he knows:
+  Situation: A sea trial, bring to by the mark boat; the clock started a moment ago; next: the mark boat. Well inside the time allowed so far.
+  Orders: The captain ordered heave to a moment ago.
+  Ship: Hove to, making about one knot, under topsails.
+  Noticed: She's drifting off her station, sir: she'll be more than a cable from the mark boat within one minute.
+  Captain: The captain has not had to answer any advice lately.
+LABEL (raise, leave or skip):
+NOTE:
+
+=== 85. bring-to-drift@61 ===
+Run: bring-to-drift (hove to to leeward of the mark boat, drifting out of the station), at 1 min 1 s
+Finding: losing-station
+The game's first lieutenant: has it in mind, and WILL ASK when his grace runs out
+Jev: raise (care 0.82, urgent 0.74)
+What he knows:
+  Situation: A sea trial, bring to by the mark boat; the clock started a minute or two ago; next: the mark boat. Well inside the time allowed so far.
+  Orders: The captain ordered heave to a minute or two ago.
+  Ship: Hove to, making about two knots, under topsails.
+  Noticed: She's drifting off her station, sir: she'll be more than a cable from the mark boat within two minutes.
+  Captain: The captain has not had to answer any advice lately.
+LABEL (raise, leave or skip):
+NOTE:
+
+=== 86. bring-to-drift@95 ===
+Run: bring-to-drift (hove to to leeward of the mark boat, drifting out of the station), at 1 min 35 s
+Finding: losing-station
+The game's first lieutenant: ASKS the captain now
+Jev: raise (care 0.82, urgent 0.76)
+What he knows:
+  Situation: A sea trial, bring to by the mark boat; the clock started a minute or two ago; next: the mark boat. Well inside the time allowed so far.
+  Orders: The captain ordered heave to a minute or two ago; it is carried out.
+  Ship: Hove to, making about one knot, under topsails.
+  Noticed: She's drifting off her station, sir: she'll be more than a cable from the mark boat within one minute.
+  Captain: The captain has not had to answer any advice lately.
+LABEL (raise, leave or skip):
+NOTE:
+
+=== 87. bring-to-drift@134 ===
+Run: bring-to-drift (hove to to leeward of the mark boat, drifting out of the station), at 2 min 14 s
+Finding: not-making-ground
+The game's first lieutenant: has it in mind, and WILL ASK when his grace runs out
+Jev: raise (care 0.77, urgent 0.70)
+What he knows:
+  Situation: A sea trial, bring to by the mark boat; the clock started a minute or two ago; next: the mark boat. Well inside the time allowed so far.
+  Orders: The captain ordered heave to a minute or two ago; it is carried out.
+  Ship: Hove to, making about one knot, under topsails.
+  Noticed: We're not closing the mark boat, sir: she's hove to, and the clock running.
+  Captain: The captain has declined his officers' advice once lately.
+LABEL (raise, leave or skip):
+NOTE:
+
+=== 88. bring-to-drift@314 ===
+Run: bring-to-drift (hove to to leeward of the mark boat, drifting out of the station), at 5 min 14 s
+Finding: not-making-ground
+The game's first lieutenant: ASKS the captain now
+Jev: raise (care 0.78, urgent 0.65)
+What he knows:
+  Situation: A sea trial, bring to by the mark boat; the clock started about five minutes ago; next: the mark boat. Well inside the time allowed so far.
+  Orders: The captain ordered heave to about five minutes ago; it is carried out.
+  Ship: Hove to, making about two knots, under topsails.
+  Noticed: We're not closing the mark boat, sir: she's hove to, and the clock running.
+  Captain: The captain has declined his officers' advice once lately.
+LABEL (raise, leave or skip):
+NOTE:

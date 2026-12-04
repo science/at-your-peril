@@ -1,0 +1,576 @@
+{
+ "03c61e0afce63976": {
+  "input": "wl-overstand@360.5",
+  "answer": {
+   "care": 0.21,
+   "urgent": 0.17
+  }
+ },
+ "05623197fd4c8179": {
+  "input": "wl-heave-to@899",
+  "answer": {
+   "care": 0.76,
+   "urgent": 0.77
+  }
+ },
+ "05c0a0e9d6abe73d": {
+  "input": "narrows-wrong-no2@435",
+  "answer": {
+   "care": 0.82,
+   "urgent": 0.81
+  }
+ },
+ "086aa6bc56a73b08": {
+  "input": "narrows-at-no1@556.5",
+  "answer": {
+   "care": 0.83,
+   "urgent": 0.84
+  }
+ },
+ "0964d8e525148a08": {
+  "input": "triangle-master@2400.5",
+  "answer": {
+   "care": 0.16,
+   "urgent": 0.1
+  }
+ },
+ "0b23be2e30ab9bc7": {
+  "input": "wl-finish-early@1194.5",
+  "answer": {
+   "care": 0.59,
+   "urgent": 0.66
+  }
+ },
+ "0c8eb9be0bd77211": {
+  "input": "wl-heave-to@4514.5",
+  "answer": {
+   "care": 0.63,
+   "urgent": 0.77
+  }
+ },
+ "196bf0e5a07c01eb": {
+  "input": "wl-overstand@769.5",
+  "answer": {
+   "care": 0.82,
+   "urgent": 0.66
+  }
+ },
+ "21cfcff95499bbb1": {
+  "input": "out-good-pass@915",
+  "answer": {
+   "care": 0.56,
+   "urgent": 0.35
+  }
+ },
+ "2385594fbe2156e2": {
+  "input": "out-wrong-side@360.5",
+  "answer": {
+   "care": 0.83,
+   "urgent": 0.73
+  }
+ },
+ "26bad832b0ebf63c": {
+  "input": "narrows-at-no1@571",
+  "answer": {
+   "care": 0.74,
+   "urgent": 0.74
+  }
+ },
+ "2731aee9ebbf09d1": {
+  "input": "wl-overstand@599",
+  "answer": {
+   "care": 0.73,
+   "urgent": 0.66
+  }
+ },
+ "28ecaf84abd07cb0": {
+  "input": "out-wrong-side@1159",
+  "answer": {
+   "care": 0.57,
+   "urgent": 0.54
+  }
+ },
+ "2a5a5c603a4dbb9f": {
+  "input": "out-wrong-side@799",
+  "answer": {
+   "care": 0.66,
+   "urgent": 0.46
+  }
+ },
+ "2d6fb7d097b8d02d": {
+  "input": "out-good-pass@1215",
+  "answer": {
+   "care": 0.59,
+   "urgent": 0.52
+  }
+ },
+ "3525c92f1972dfe5": {
+  "input": "wl-heave-to@4213.5",
+  "answer": {
+   "care": 0.79,
+   "urgent": 0.71
+  }
+ },
+ "356fc80470492911": {
+  "input": "narrows-at-no1@180.5",
+  "answer": {
+   "care": 0.88,
+   "urgent": 0.85
+  }
+ },
+ "39e8ec4455cb9cfb": {
+  "input": "wl-heave-to@954",
+  "answer": {
+   "care": 0.77,
+   "urgent": 0.77
+  }
+ },
+ "3fcb8a12878b5d59": {
+  "input": "out-wrong-side@480.5",
+  "answer": {
+   "care": 0.78,
+   "urgent": 0.71
+  }
+ },
+ "43414d6a039c2870": {
+  "input": "wl-master@2760.5",
+  "answer": {
+   "care": 0.15,
+   "urgent": 0.09
+  }
+ },
+ "4a22a2b4571a4a1b": {
+  "input": "wl-heave-to@3654",
+  "answer": {
+   "care": 0.67,
+   "urgent": 0.74
+  }
+ },
+ "5106edb449c32f30": {
+  "input": "wl-heave-to@2154",
+  "answer": {
+   "care": 0.51,
+   "urgent": 0.59
+  }
+ },
+ "55410bbbcb948096": {
+  "input": "wl-heave-to@1254",
+  "answer": {
+   "care": 0.55,
+   "urgent": 0.65
+  }
+ },
+ "556fd335ab615ccf": {
+  "input": "wl-master@1500.5",
+  "answer": {
+   "care": 0.22,
+   "urgent": 0.14
+  }
+ },
+ "582ea8dfff4ec3b3": {
+  "input": "narrows-at-no1@573",
+  "answer": {
+   "care": 0.82,
+   "urgent": 0.85
+  }
+ },
+ "5b3be2f91223723e": {
+  "input": "out-good-pass@360.5",
+  "answer": {
+   "care": 0.22,
+   "urgent": 0.16
+  }
+ },
+ "5c88aba142cf5e9e": {
+  "input": "narrows-wrong-no2@300.5",
+  "answer": {
+   "care": 0.24,
+   "urgent": 0.19
+  }
+ },
+ "5c92477afd5536c4": {
+  "input": "bring-to-drift@0.5",
+  "answer": {
+   "care": 0.82,
+   "urgent": 0.8
+  }
+ },
+ "6405c8016d40f95f": {
+  "input": "wl-master@0.5",
+  "answer": {
+   "care": 0.19,
+   "urgent": 0.14
+  }
+ },
+ "64c0604b7c1349f6": {
+  "input": "wl-finish-early@660.5",
+  "answer": {
+   "care": 0.83,
+   "urgent": 0.8
+  }
+ },
+ "67dc54183cc76863": {
+  "input": "wl-heave-to@3354",
+  "answer": {
+   "care": 0.68,
+   "urgent": 0.76
+  }
+ },
+ "680b94ed77c5a436": {
+  "input": "wl-master@600.5",
+  "answer": {
+   "care": 0.19,
+   "urgent": 0.11
+  }
+ },
+ "68e1a2344623000d": {
+  "input": "narrows-at-no1@391",
+  "answer": {
+   "care": 0.76,
+   "urgent": 0.8
+  }
+ },
+ "6dd31cbd364cb039": {
+  "input": "out-wrong-side@0.5",
+  "answer": {
+   "care": 0.24,
+   "urgent": 0.16
+  }
+ },
+ "705caddb2b97d366": {
+  "input": "wl-heave-to@4623.5",
+  "answer": {
+   "care": 0.59,
+   "urgent": 0.67
+  }
+ },
+ "70ca7c118801a6fb": {
+  "input": "wl-master@960.5",
+  "answer": {
+   "care": 0.21,
+   "urgent": 0.12
+  }
+ },
+ "75395b8643dcbfcb": {
+  "input": "narrows-at-no1@376.5",
+  "answer": {
+   "care": 0.76,
+   "urgent": 0.8
+  }
+ },
+ "7715f847d8ed35a5": {
+  "input": "wl-master@360.5",
+  "answer": {
+   "care": 0.17,
+   "urgent": 0.13
+  }
+ },
+ "78c3593b0e03f8fe": {
+  "input": "wl-finish-early@516.5",
+  "answer": {
+   "care": 0.66,
+   "urgent": 0.58
+  }
+ },
+ "7b28f785c622f44f": {
+  "input": "bring-to-drift@614",
+  "answer": {
+   "care": 0.6,
+   "urgent": 0.66
+  }
+ },
+ "7e250de98606d269": {
+  "input": "bring-to-drift@61",
+  "answer": {
+   "care": 0.82,
+   "urgent": 0.74
+  }
+ },
+ "82639c1aff4a6d8c": {
+  "input": "out-good-pass@735",
+  "answer": {
+   "care": 0.59,
+   "urgent": 0.35
+  }
+ },
+ "852b8bc62effca61": {
+  "input": "bring-to-drift@914",
+  "answer": {
+   "care": 0.63,
+   "urgent": 0.7
+  }
+ },
+ "8b0f34008d2cf8ec": {
+  "input": "wl-heave-to@1854",
+  "answer": {
+   "care": 0.61,
+   "urgent": 0.6
+  }
+ },
+ "8f553c3e62fd20d9": {
+  "input": "triangle-master@360.5",
+  "answer": {
+   "care": 0.17,
+   "urgent": 0.14
+  }
+ },
+ "9333ae41f5bab318": {
+  "input": "wl-finish-early@0.5",
+  "answer": {
+   "care": 0.25,
+   "urgent": 0.15
+  }
+ },
+ "94d2fbbb65a1272e": {
+  "input": "wl-finish-early@894.5",
+  "answer": {
+   "care": 0.58,
+   "urgent": 0.65
+  }
+ },
+ "96385cfe71483ff4": {
+  "input": "wl-heave-to@2754",
+  "answer": {
+   "care": 0.6,
+   "urgent": 0.62
+  }
+ },
+ "98d8b73feb3d2c7c": {
+  "input": "narrows-wrong-no2@575",
+  "answer": {
+   "care": 0.7,
+   "urgent": 0.59
+  }
+ },
+ "9b61e679d072fb23": {
+  "input": "wl-master@1800.5",
+  "answer": {
+   "care": 0.27,
+   "urgent": 0.16
+  }
+ },
+ "a25e5685d2414c25": {
+  "input": "out-good-pass@0.5",
+  "answer": {
+   "care": 0.21,
+   "urgent": 0.15
+  }
+ },
+ "a781ff3ede2503e4": {
+  "input": "wl-finish-early@300.5",
+  "answer": {
+   "care": 0.2,
+   "urgent": 0.14
+  }
+ },
+ "a8c25dae6c46e545": {
+  "input": "bring-to-drift@95",
+  "answer": {
+   "care": 0.82,
+   "urgent": 0.76
+  }
+ },
+ "a9bc5b80705a355f": {
+  "input": "wl-finish-early@600.5",
+  "answer": {
+   "care": 0.84,
+   "urgent": 0.77
+  }
+ },
+ "aa663990ada931f4": {
+  "input": "wl-heave-to@3054",
+  "answer": {
+   "care": 0.63,
+   "urgent": 0.74
+  }
+ },
+ "ab3e28e30ea83ef2": {
+  "input": "triangle-master@0.5",
+  "answer": {
+   "care": 0.19,
+   "urgent": 0.13
+  }
+ },
+ "abbac4553a69762a": {
+  "input": "triangle-master@2700.5",
+  "answer": {
+   "care": 0.17,
+   "urgent": 0.11
+  }
+ },
+ "adc9719bd6ae6462": {
+  "input": "narrows-at-no1@205",
+  "answer": {
+   "care": 0.89,
+   "urgent": 0.87
+  }
+ },
+ "af41098a0bc19a8f": {
+  "input": "triangle-master@840.5",
+  "answer": {
+   "care": 0.29,
+   "urgent": 0.22
+  }
+ },
+ "b8c7a175255a7680": {
+  "input": "wl-finish-early@780.5",
+  "answer": {
+   "care": 0.73,
+   "urgent": 0.64
+  }
+ },
+ "bb4731ae88a0e1e9": {
+  "input": "triangle-master@1920.5",
+  "answer": {
+   "care": 0.25,
+   "urgent": 0.16
+  }
+ },
+ "be3ff5455e9f41c4": {
+  "input": "wl-overstand@1789.5",
+  "answer": {
+   "care": 0.55,
+   "urgent": 0.55
+  }
+ },
+ "c44e222b18faf7b0": {
+  "input": "wl-overstand@1187",
+  "answer": {
+   "care": 0.59,
+   "urgent": 0.63
+  }
+ },
+ "cf20e5c4ea7084d3": {
+  "input": "triangle-master@1200.5",
+  "answer": {
+   "care": 0.27,
+   "urgent": 0.19
+  }
+ },
+ "d000405a66a9a2f2": {
+  "input": "wl-heave-to@2454",
+  "answer": {
+   "care": 0.56,
+   "urgent": 0.58
+  }
+ },
+ "d0414dcdc88df701": {
+  "input": "wl-overstand@1489.5",
+  "answer": {
+   "care": 0.59,
+   "urgent": 0.62
+  }
+ },
+ "d3efcf1cf352d91d": {
+  "input": "narrows-wrong-no2@375",
+  "answer": {
+   "care": 0.84,
+   "urgent": 0.82
+  }
+ },
+ "d69bb5618a8bb513": {
+  "input": "bring-to-drift@314",
+  "answer": {
+   "care": 0.78,
+   "urgent": 0.65
+  }
+ },
+ "d9c490da47cae3ff": {
+  "input": "wl-overstand@889.5",
+  "answer": {
+   "care": 0.82,
+   "urgent": 0.68
+  }
+ },
+ "da3bbf126e94aa2d": {
+  "input": "bring-to-drift@134",
+  "answer": {
+   "care": 0.77,
+   "urgent": 0.7
+  }
+ },
+ "e2983846463d42d6": {
+  "input": "wl-master@2400.5",
+  "answer": {
+   "care": 0.36,
+   "urgent": 0.23
+  }
+ },
+ "e415e54d1184c314": {
+  "input": "triangle-master@1680.5",
+  "answer": {
+   "care": 0.26,
+   "urgent": 0.17
+  }
+ },
+ "e617a17222259a5f": {
+  "input": "narrows-at-no1@0.5",
+  "answer": {
+   "care": 0.26,
+   "urgent": 0.18
+  }
+ },
+ "e961f8296d20662b": {
+  "input": "out-good-pass@600.5",
+  "answer": {
+   "care": 0.21,
+   "urgent": 0.13
+  }
+ },
+ "ed5caa9d0814360a": {
+  "input": "wl-heave-to@3913.5",
+  "answer": {
+   "care": 0.75,
+   "urgent": 0.69
+  }
+ },
+ "edb1ca8fe1e1a686": {
+  "input": "wl-heave-to@1554",
+  "answer": {
+   "care": 0.51,
+   "urgent": 0.66
+  }
+ },
+ "f7c1f9bed4763586": {
+  "input": "wl-overstand@0.5",
+  "answer": {
+   "care": 0.23,
+   "urgent": 0.2
+  }
+ },
+ "f7cfa8535e2f5e0c": {
+  "input": "triangle-master@1440.5",
+  "answer": {
+   "care": 0.25,
+   "urgent": 0.15
+  }
+ },
+ "fa28c3c2fc0fb3b3": {
+  "input": "out-wrong-side@300.5",
+  "answer": {
+   "care": 0.23,
+   "urgent": 0.13
+  }
+ },
+ "fb38ce2161fe9581": {
+  "input": "triangle-master@600.5",
+  "answer": {
+   "care": 0.28,
+   "urgent": 0.2
+  }
+ },
+ "fccc60673557380b": {
+  "input": "wl-master@1200.5",
+  "answer": {
+   "care": 0.21,
+   "urgent": 0.11
+  }
+ },
+ "fcecf9ec7c28bb65": {
+  "input": "out-wrong-side@679",
+  "answer": {
+   "care": 0.71,
+   "urgent": 0.51
+  }
+ }
+}
