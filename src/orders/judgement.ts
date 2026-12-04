@@ -1,0 +1,147 @@
+/**
+ * The master's judgement of sail: what a competent sailing master would carry for the present
+ * wind and point of sail. Used by the officers who notice (docs/design/officers-who-notice.md):
+ * to see that the sail set no longer suits, and to propose what should be set instead.
+ *
+ * The rule:
+ * 1. Design for the top of the present Beaufort force. Beaufort's 1806 scale defined each force by
+ *    the canvas a man-of-war could just carry, and the spar ratings come from those rules
+ *    (test/sailing/rig.test.ts), so this leaves room for the gusts within the force.
+ * 2. Of the plans that keep every spar within its rating at that wind, on this point of sail, take
+ *    the fastest. If a larger plan is no faster (within SAME_SPEED_KN), take the smaller.
+ * 3. Keep within a sea trial's sail terms ("you are to sail it under topsails").
+ *
+ * He knows his ship from her trials: speeds and strains come from steady runs (`measureSteady`)
+ * with their own fixed seed, never the world's dice. Each answer is remembered by class, force,
+ * point of sail and the plans allowed, because one judgement costs most of a second.
+ *
+ * Not yet: a rig with spars carried away is judged as if whole; whole presets only, no single
+ * sails.
+ */
+import { norm180, POINT } from "../core/angles.ts";
+import { toKnots } from "../core/units.ts";
+import { createShip, presetNames, resolvePreset, setSailArea } from "../ship/ship.ts";
+import type { ShipClass } from "../ship/types.ts";
+import { measureSteady } from "../trials/sea-trials.ts";
+import { BEAUFORT, beaufortForce } from "../weather/beaufort.ts";
+import type { World } from "./world.ts";
+
+/** A larger plan must gain more than this to be worth its strain and its handling. */
+export const SAME_SPEED_KN = 0.1;
+/** Seconds of steady sailing per plan measured: enough for her speed to settle. */
+const TRIAL_SECONDS = 300;
+
+export interface PlanResult {
+  preset: string;
+  /** Speed through the water at the design wind (kn). */
+  speedKn: number;
+  /** The busiest spar's stress as a fraction of its rating, at the design wind. */
+  maxStress: number;
+  /** Nominal canvas (m²), studding sails included: what "larger" means. */
+  area: number;
+}
+
+export interface SailJudgement {
+  /** The plan he would carry. */
+  preset: string;
+  speedKn: number;
+  maxStress: number;
+  force: number;
+  /** The wind he designs for: the top of the force (kn). */
+  designKn: number;
+  /** The true wind angle judged (deg, unsigned): the point of sail, to the nearest point. */
+  twa: number;
+  /** Every plan considered, smallest first. */
+  plans: PlanResult[];
+}
+
+/** The top of the present Beaufort force (kn). */
+export function designWindKn(windKn: number): number {
+  return BEAUFORT[beaufortForce(windKn)]!.maxKn;
+}
+
+/**
+ * Whether plan `preset` is within plan `terms`: every sail it sets is set in `terms`, reefed at
+ * least as deep.
+ */
+export function presetWithin(cls: ShipClass, preset: string, terms: string): boolean {
+  const p = resolvePreset(cls, preset), t = resolvePreset(cls, terms);
+  return cls.sails.every((s) => !p[s.id]!.set || (t[s.id]!.set && p[s.id]!.reef >= t[s.id]!.reef));
+}
+
+/** The point of sail judged: the nearest point, or close-hauled for any course inside half a point of it. */
+function pointOfSail(twa: number, closeHauledTwa: number | undefined): number {
+  const a = Math.abs(norm180(twa));
+  if (closeHauledTwa !== undefined && a < closeHauledTwa + POINT / 2) return closeHauledTwa;
+  return Math.min(180, Math.round(a / POINT) * POINT);
+}
+
+const memo = new Map<string, SailJudgement>();
+const areas = new Map<string, number>();
+
+function nominalArea(cls: ShipClass, preset: string): number {
+  const key = `${cls.id}|${preset}`;
+  let a = areas.get(key);
+  if (a === undefined) {
+    a = setSailArea(createShip(cls, { name: "judge", preset }), cls);
+    areas.set(key, a);
+  }
+  return a;
+}
+
+export function judgeSail(
+  cls: ShipClass,
+  opts: { windKn: number; twa: number; closeHauledTwa?: number; allowed?: string[] },
+): SailJudgement {
+  const force = beaufortForce(opts.windKn);
+  const designKn = designWindKn(opts.windKn);
+  const twa = pointOfSail(opts.twa, opts.closeHauledTwa);
+  const allowed = opts.allowed ?? presetNames(cls);
+  const key = `${cls.id}|${force}|${twa}|${allowed.join(",")}`;
+  const known = memo.get(key);
+  if (known) return known;
+
+  const plans = allowed
+    .map((preset): PlanResult => {
+      const r = measureSteady(cls, { preset, twa, windKn: designKn, seconds: TRIAL_SECONDS });
+      return { preset, speedKn: r.speedKn, maxStress: r.maxStress, area: nominalArea(cls, preset) };
+    })
+    .sort((a, b) => a.area - b.area);
+  const rated = plans.filter((p) => p.maxStress <= 1);
+  let chosen: PlanResult;
+  if (rated.length) {
+    const best = Math.max(...rated.map((p) => p.speedKn));
+    chosen = rated.find((p) => p.speedKn >= best - SAME_SPEED_KN)!;
+  } else {
+    chosen = plans.reduce((a, b) => (b.maxStress < a.maxStress ? b : a));
+  }
+  const j: SailJudgement = { preset: chosen.preset, speedKn: chosen.speedKn, maxStress: chosen.maxStress, force, designKn, twa, plans };
+  memo.set(key, j);
+  return j;
+}
+
+/** A sea trial's sail terms, if it names a sail plan: the master keeps within it. */
+export function sailTerms(world: World): string | null {
+  const ex = world.exercise;
+  return ex && ex.parSail !== "plain sail" ? ex.parSail : null;
+}
+
+/** The course being steered, as a true wind angle (+ = wind on the starboard side), from the mean wind. */
+export function steeredTwa(world: World): number {
+  const helm = world.crew.helm.order;
+  if (helm.kind === "wind") return helm.twa;
+  const heading = helm.kind === "course" ? helm.heading : world.ship.heading;
+  return norm180(world.wind.meanDir + world.wind.veer - heading);
+}
+
+/** What the master would carry now, from the mean wind (not each gust) and the course steered. */
+export function recommendSail(world: World): SailJudgement {
+  const terms = sailTerms(world);
+  const allowed = terms ? presetNames(world.cls).filter((p) => presetWithin(world.cls, p, terms)) : undefined;
+  return judgeSail(world.cls, {
+    windKn: toKnots(world.wind.meanSpeed),
+    twa: steeredTwa(world),
+    closeHauledTwa: world.crew.weatherliness.closeHauledTwa,
+    ...(allowed ? { allowed } : {}),
+  });
+}
