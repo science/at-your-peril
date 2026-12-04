@@ -31,6 +31,9 @@ function play(s: Session): void {
   execute(s, "beat to NE 2");
   execute(s, "next");
   execute(s, "next");
+  execute(s, "steer 351");
+  execute(s, "next"); // no end to wait for: the officer asks, and the answer is logged too
+  execute(s, "yes");
 }
 
 describe("the command log", () => {

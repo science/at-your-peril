@@ -123,6 +123,41 @@ function routeLegs(world: World, spec: Extract<OrderSpec, { kind: "sail-course" 
   }
 }
 
+/**
+ * Whether an order ends at a definite point the captain can wait for ("next"): a manoeuvre done,
+ * a sail plan set, a distance run, a mark fetched, a route sailed. A course with no distance and
+ * full and by have no end: once she is steady on them she holds on until told otherwise, and close
+ * to the wind she may never settle at all. Every order kind must be classed here.
+ */
+export function endsDefinitely(spec: OrderSpec): boolean {
+  switch (spec.kind) {
+    case "tack":
+    case "wear":
+    case "heave-to":
+    case "make-sail":
+    case "beat-to":
+    case "sail-course":
+    case "round":
+    case "make-for":
+    case "bring-to":
+      return true;
+    case "steer":
+      return spec.distanceNm !== undefined;
+    case "full-and-by":
+      return false;
+  }
+}
+
+/**
+ * The order whose end "next" can wait for: the helm or manoeuvre order in force if it ends
+ * definitely, else the sail order in hand; null if neither. A sequence counts only by the step in
+ * force, since a later step never comes if an open course before it never ends.
+ */
+export function objectiveInHand(world: World): Order | null {
+  if (world.order && endsDefinitely(world.order.spec)) return world.order;
+  return world.sailOrder;
+}
+
 /** Belay the order in force: cancel it and steady her on her present heading. */
 export function belay(world: World): Order | null {
   const o = world.order;

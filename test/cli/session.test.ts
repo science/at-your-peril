@@ -149,7 +149,8 @@ describe("the REPL session", () => {
     expect(execute(s, "wear ship and then steer south")).toEqual(["Wear ship, aye aye, sir. Then steer S."]);
     expect(s.clock.world.queue?.specs).toEqual([{ kind: "steer", heading: 180 }]);
     const out: string[] = [];
-    for (let i = 0; i < 5 && (s.clock.world.order || s.clock.world.queue); i++) out.push(...execute(s, "next"));
+    // "next" sees the wear through; the open course after it is run on only when the captain says yes.
+    for (let i = 0; i < 10 && (s.clock.world.order || s.clock.world.queue); i++) out.push(...execute(s, s.askedNext ? "yes" : "next"));
     expect(out.some((l) => /She's round, sir, .* Now steer S\./.test(l))).toBe(true);
     expect(out.some((l) => /Steady as she goes, sir: S\./.test(l))).toBe(true);
   });
@@ -289,5 +290,101 @@ describe("the REPL in a sea trial", () => {
 
   it("outside a trial there is no course to sail", () => {
     expect(execute(session(), "sail the course")[0]).toMatch(/no course/i);
+  });
+});
+
+describe("'next' only runs unasked when there is a definite end to wait for", () => {
+  const yes = /no end to wait for.*yes/is;
+
+  it("a course with no distance has no end: 'next' asks first, and time stands still", () => {
+    const s = session();
+    execute(s, "steer 351");
+    const out = execute(s, "next");
+    expect(out.join("\n")).toMatch(yes);
+    expect(out.join("\n")).toMatch(/steer N by W/);
+    expect(s.clock.world.t).toBe(0);
+  });
+
+  it("'yes' runs on as 'next' would, stopping as it always does", () => {
+    const s = session();
+    execute(s, "steer 351");
+    execute(s, "next");
+    const out = execute(s, "yes");
+    expect(s.clock.world.t).toBeGreaterThan(0);
+    expect(s.clock.world.t).toBeLessThanOrEqual(240 * 60);
+    expect(s.clock.paused).toBe(true);
+    expect(out.some((l) => /\| N/.test(l))).toBe(true); // the status line
+  });
+
+  it("typing 'next' again is not an answer: it asks again", () => {
+    const s = session();
+    execute(s, "full and by");
+    execute(s, "next");
+    expect(execute(s, "next").join("\n")).toMatch(yes);
+    expect(s.clock.world.t).toBe(0);
+  });
+
+  it("'no', or any other command, lets the question drop", () => {
+    const s = session();
+    execute(s, "steer 351");
+    execute(s, "next");
+    expect(execute(s, "no")).toEqual(["Very good, sir."]);
+    execute(s, "yes");
+    expect(s.clock.world.t).toBe(0);
+    execute(s, "next");
+    execute(s, "status");
+    execute(s, "yes");
+    expect(s.clock.world.t).toBe(0);
+  });
+
+  it("with no order at all, 'next' asks too", () => {
+    const s = session();
+    expect(execute(s, "next").join("\n")).toMatch(/no orders in hand.*yes/is);
+    expect(s.clock.world.t).toBe(0);
+  });
+
+  it("'next <minutes>' and 'wait' are bounded by the captain, so they never ask", () => {
+    const s = session();
+    execute(s, "steer 351");
+    execute(s, "next 3");
+    expect(s.clock.world.t).toBeGreaterThan(0);
+    expect(s.clock.world.t).toBeLessThanOrEqual(180);
+    const t = s.clock.world.t;
+    execute(s, "wait 2");
+    expect(s.clock.world.t).toBe(t + 120);
+  });
+
+  it("a sail order in hand is something definite to wait for", () => {
+    const s = session();
+    execute(s, "steer 351");
+    execute(s, "make sail topsails");
+    expect(execute(s, "next").join("\n")).not.toMatch(yes);
+    expect(s.clock.world.t).toBeGreaterThan(0);
+  });
+
+  it("a sequence runs to the end of its definite steps and stops where an open course begins", () => {
+    const s = session();
+    execute(s, "wear ship and then steer south");
+    const out: string[] = [];
+    for (let i = 0; i < 5 && s.clock.world.order?.spec.kind === "wear"; i++) out.push(...execute(s, "next"));
+    expect(out.some((l) => /She's round, sir, .* Now steer S\./.test(l))).toBe(true);
+    expect(s.clock.world.order?.spec).toEqual({ kind: "steer", heading: 180 });
+    expect(s.clock.paused).toBe(true);
+    expect(execute(s, "next").join("\n")).toMatch(yes);
+  });
+
+  it("the call for orders offers 'next' only when there is something to see through", () => {
+    const s = session();
+    execute(s, "steer S");
+    execute(s, "resume");
+    const done = tick(s, 300); // the course order is done: nothing left in hand
+    expect(done.at(-1)).toMatch(/Your orders, sir\?/);
+    expect(done.at(-1)).not.toMatch(/next/);
+    execute(s, "beat to N 2");
+    execute(s, "make sail topsails");
+    let out: string[] = [];
+    for (let i = 0; i < 60 && !s.clock.interrupt; i++) out = tick(s, 10);
+    expect(s.clock.world.order?.spec.kind).toBe("beat-to");
+    expect(out.at(-1)).toMatch(/Your orders, sir\?.*next/);
   });
 });

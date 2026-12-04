@@ -5,7 +5,7 @@ import { APOLLO } from "../../src/ship/classes/apollo.ts";
 import { resolvePreset } from "../../src/ship/ship.ts";
 import { scheduleWindChange } from "../../src/weather/wind.ts";
 import { knots } from "../../src/core/units.ts";
-import { belay, estimateWeatherliness, issueOrder } from "../../src/orders/orders.ts";
+import { belay, endsDefinitely, estimateWeatherliness, issueOrder, issueOrders, objectiveInHand } from "../../src/orders/orders.ts";
 import { frigateAtSea, sail } from "./support.ts";
 import type { GameEvent } from "../../src/orders/types.ts";
 
@@ -190,5 +190,45 @@ describe("events", () => {
       return JSON.stringify({ ship: w.ship, events });
     };
     expect(run()).toBe(run());
+  });
+});
+
+describe("which orders have a definite end (what 'next' can wait for)", () => {
+  it("manoeuvres, sail plans, distances, marks and routes end at a definite point", () => {
+    for (const spec of [
+      { kind: "tack" }, { kind: "wear" }, { kind: "heave-to" },
+      { kind: "make-sail", preset: "topsails" },
+      { kind: "steer", heading: 351, distanceNm: 2 },
+      { kind: "beat-to", bearing: 45, distanceNm: 5 },
+      { kind: "sail-course" },
+      { kind: "round", mark: "b1", name: "No. 1" },
+      { kind: "make-for", target: "b1", name: "No. 1" },
+      { kind: "bring-to", target: "b1", name: "No. 1" },
+    ] as const) expect(endsDefinitely(spec), spec.kind).toBe(true);
+  });
+
+  it("a course with no distance, and full and by, hold on until told otherwise", () => {
+    expect(endsDefinitely({ kind: "steer", heading: 351 })).toBe(false);
+    expect(endsDefinitely({ kind: "full-and-by" })).toBe(false);
+    expect(endsDefinitely({ kind: "full-and-by", tack: "starboard" })).toBe(false);
+  });
+
+  it("the world has an objective in hand while a definite order, or a sail order, is in force", () => {
+    const w = frigateAtSea({ heading: 90 });
+    expect(objectiveInHand(w)).toBeNull(); // no orders at all
+    issueOrder(w, { kind: "steer", heading: 351 });
+    expect(objectiveInHand(w)).toBeNull();
+    const sails = issueOrder(w, { kind: "make-sail", preset: "topsails" });
+    expect(objectiveInHand(w)).toBe(sails); // the sail plan will be set: something to wait for
+    const tack = issueOrder(w, { kind: "tack" });
+    expect(objectiveInHand(w)).toBe(tack); // the helm order comes first
+  });
+
+  it("a sequence is judged by the step in force: an open course first may never end", () => {
+    const w = frigateAtSea({ heading: 90 });
+    issueOrders(w, [{ kind: "steer", heading: 180 }, { kind: "tack" }]);
+    expect(objectiveInHand(w)).toBeNull();
+    issueOrders(w, [{ kind: "wear" }, { kind: "steer", heading: 180 }]);
+    expect(objectiveInHand(w)?.spec.kind).toBe("wear");
   });
 });

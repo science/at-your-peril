@@ -67,7 +67,8 @@ describe("the visualizer's live link", () => {
     const page = await connect(server.wsUrl);
     await page.waitFor((m) => m.type === "hello");
     execute(s, "steer S");
-    execute(s, "next");
+    execute(s, "next"); // a course with no distance has no end: the officer asks first
+    execute(s, "yes");
     await page.waitFor((m) => m.type === "frames" && (m.frames as Frame[]).some((f) => f.events.some((e) => e.type === "OrderCompleted")));
     const all = frames(page.msgs);
     const t = all.map((f) => f.t);

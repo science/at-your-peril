@@ -167,7 +167,8 @@ dimensions to be taken from Gardiner and Lavery (see the reference notes).
 - **Orders:** `steer <course>`, `full and by`, `come about`, `wear`, `heave to`, `make sail
   <preset>`, `beat to <bearing> <distance>`, `belay`.
 - **Time:** `pause`, `x1`, `x5`, `x20`, `x100`, `next` (run until the current order completes or
-  something interrupts). Coded significance rules decide what interrupts.
+  something interrupts). Coded significance rules decide what interrupts. (Since 2026-12-03 a
+  bare `next` asks first when no order in hand has a definite end: see `decisions.md`.)
 - **Events:** `ManoeuvreCompleted`, `MissedStays`, `Aback`, `Overpressed`, `SparCarriedAway`,
   `WindShift`, `WindRising`, `CourseSteady`, `MarkReached`.
 - **Status line:** time, heading (points and degrees), speed in knots, leeway, wind (force and

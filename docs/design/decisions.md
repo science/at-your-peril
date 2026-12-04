@@ -3,6 +3,32 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-03 ("next" only runs unasked when there is a definite end; GitHub issue 1)
+
+- **A bare `next` runs unasked only when an order in hand ends at a definite point** (the
+  user's direction, issue 1 "The command next is deadly"). Before, `next` with nothing to wait
+  for ran to its four-hour limit: after a plain course was steady, after belay, or when left hove
+  to. Near the wind a plain course may never settle, so even the first `next` could run away.
+- **Which orders end definitely** (`endsDefinitely` in `src/orders/orders.ts`, a switch that
+  must class every order kind):
+  - Definite: tack, wear, heave to (the manoeuvre done), make sail (the plan set), beat to (the
+    mark fetched), a course for a distance (the distance run), sail the course, round, make
+    for, bring to (the route sailed).
+  - Open: a course with no distance, and full and by. Once steady she holds on until told
+    otherwise. No order at all is open too.
+- **`objectiveInHand(world)`** is the helm order in force if it ends definitely, else the sail
+  order in hand. A sequence counts only by the step in force: a step after an open course never
+  comes if that course never settles.
+- **With no objective in hand, `next` asks**: the officer says there is no end to wait for and
+  offers four hours at most. Only `yes` (or `y`) on the very next line runs it. `no`, another
+  `next`, or any other line drops the question, so typing `next` twice from habit is safe.
+- **`next <minutes>` and `wait <minutes>` never ask**: the captain has bounded them himself.
+- **`next` also stops when its objective is gone**, so "wear, then steer S" stops when she is
+  round and the open course begins, not when (or if) the course settles.
+- **The call for orders offers `next` only when there is something to see through.**
+- REPL demo: `steer 351`, `next` (the question), `yes`; then `wear ship and then steer south`,
+  `next` (stops when she is round).
+
 ## 2026-12-03 (the order parser wired into the game)
 
 - **The command system's parser replaces the REPL's own order parsing** (the user's go-ahead).

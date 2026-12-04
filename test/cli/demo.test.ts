@@ -44,7 +44,12 @@ describe("the milestone 1 demo, played through the REPL", () => {
     say(s, "steer W", log);
     say(s, "wait 1", log);
     const afterAMinute = perceive(world).speedKn;
-    until(s, "next", () => !world.order && !world.sailOrder, log);
+    until(s, "next", () => !world.sailOrder, log); // "next" waits for the sail plan to be set
+    // Steady on W and the sail set, there are no orders in hand: "next" asks rather than run on for hours.
+    expect(world.order).toBeNull();
+    const t0 = world.t;
+    expect(say(s, "next", log).join("\n")).toMatch(/no orders in hand/);
+    expect(world.t).toBe(t0);
     say(s, "wait 5", log);
     const reaching = perceive(world);
     expect(reaching.pointOfSail).toMatch(/sailing large/);

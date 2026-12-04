@@ -7,7 +7,7 @@ import { compassName, parseCompass } from "../core/angles.ts";
 import { distanceWords } from "../core/distance.ts";
 import { knots, toKnots } from "../core/units.ts";
 import { orderHelm } from "../crew/master.ts";
-import { belay, estimateWeatherliness, issueOrders } from "../orders/orders.ts";
+import { belay, estimateWeatherliness, issueOrders, objectiveInHand } from "../orders/orders.ts";
 import { compileDirective } from "../orders/compile.ts";
 import type { GameEvent, World } from "../orders/world.ts";
 import type { OrderSpec } from "../orders/types.ts";
@@ -22,6 +22,7 @@ import { scheduleWindChange } from "../weather/wind.ts";
 import { COMMAND_LOG_VERSION, type CommandEntry, type CommandLogHeader } from "./record.ts";
 
 const PROGRESS_EVERY = 15 * 60; // game seconds between progress reports while compressing
+const NEXT_LIMIT = 240 * 60; // game seconds a bare "next" may run
 
 interface Trace { file: string; rows: string[] }
 
@@ -56,6 +57,8 @@ export interface Session {
   line: Promise<unknown>;
   /** How many submitted lines are not yet done: game time stands still until they are. */
   inFlight: number;
+  /** A bare "next" with no definite end to wait for was asked about: "yes" runs it, anything else drops it. */
+  askedNext: boolean;
 }
 
 export function createSession(world: World, opts: { autoPause?: boolean; scenario?: string; seed?: number; providers?: Providers } = {}): Session {
@@ -63,7 +66,7 @@ export function createSession(world: World, opts: { autoPause?: boolean; scenari
   clock.paused = true; // the captain comes on deck; the game waits for the first order
   const s: Session = { clock, dev: false, quit: false, trace: null, pending: [], lastReport: null, lastReportT: 0, compressing: false, observers: [],
     meta: { scenario: opts.scenario ?? null, seed: opts.seed ?? null }, history: [], startAutoPause: clock.autoPause, record: null,
-    providers: opts.providers ?? null, busy: false, line: Promise.resolve(), inFlight: 0 };
+    providers: opts.providers ?? null, busy: false, line: Promise.resolve(), inFlight: 0, askedNext: false };
   clock.onEvent = (e) => onEvent(s, e);
   clock.onStep = (w, events) => onStep(s, w, events);
   return s;
@@ -106,11 +109,13 @@ export function tick(s: Session, wallSeconds: number): string[] {
   if (s.inFlight > 0) return drain(s); // the captain's order is being understood: time stands still
   const wasPaused = s.clock.paused;
   advance(s.clock, wallSeconds);
-  const extra = !wasPaused && s.clock.paused && s.clock.interrupt ? [interruptPrompt()] : [];
+  const extra = !wasPaused && s.clock.paused && s.clock.interrupt ? [interruptPrompt(s)] : [];
   return drain(s, extra);
 }
 
-const interruptPrompt = () => "⚑ Your orders, sir? (resume or next to stay the course; belay; or a new order)";
+/** The call for orders; "next" is offered only when there is an order with a definite end to see through. */
+const interruptPrompt = (s: Session) =>
+  `⚑ Your orders, sir? (resume${objectiveInHand(s.clock.world) ? " or next" : ""} to stay the course; belay; or a new order)`;
 
 const HELP = `Orders (in your own words too: "set a course ESE 9.3 cables", "wear, then steer south"):
   steer <course> [distance]    e.g. steer SW by W, steer 225, steer ESE 9.3 cables, steer 330 for 2 miles
@@ -126,6 +131,8 @@ Sea trials:
   sail the course              (the master sails the rest of it; par is his time)
 Time:
   pause | resume | x1 x5 x20 x100 (rate)   next [minutes]   wait <minutes>
+                               next runs until the order in hand is done; with no definite end
+                               (a course with no distance, full and by, no orders) it asks first
   autopause on|off   status   help   quit
   record <file> | record off   (the orders so far and from now on, to replay)
 Dev mode (dev on|off):
@@ -165,6 +172,7 @@ export function submit(s: Session, line: string): Promise<string[]> {
 }
 
 const ESCALATE = Symbol("escalate");
+const YES_NO = ["yes", "y", "no", "n"];
 
 function run(s: Session, line: string, given: Reply | undefined, escalate: boolean): string[] | typeof ESCALATE {
   const text = line.trim().replace(/\s+/g, " ");
@@ -176,6 +184,9 @@ function run(s: Session, line: string, given: Reply | undefined, escalate: boole
 
   try {
     if (!cmd) return [];
+    // A question about "next" is answered by the very next line, or dropped.
+    const asked = s.askedNext;
+    s.askedNext = false;
     if (cmd === "record") return record(s, rest[0] === "off" ? null : arg);
     if ((cmd === "quit" || cmd === "exit") && alone) {
       s.quit = true;
@@ -184,13 +195,13 @@ function run(s: Session, line: string, given: Reply | undefined, escalate: boole
       return ["Very good, sir."];
     }
     // An order is understood before it is logged: one the paid tiers must read is logged with their reply.
-    const command = given === undefined && isCommand(s, cmd, rest, arg);
+    const command = given === undefined && isCommand(s, cmd, rest, arg, asked);
     const understood = command || given ? null : interpretOffline(text, contextFor(world));
     if (escalate && understood?.unresolved && s.providers) return ESCALATE;
     const entry: CommandEntry = given && understood === null && !command ? { t: world.t, line: text, reply: given } : { t: world.t, line: text };
     s.history.push(entry);
     if (s.record) appendFileSync(s.record, JSON.stringify(entry) + "\n");
-    if (command) return sessionCommand(s, cmd, rest, arg)!;
+    if (command) return sessionCommand(s, cmd, rest, arg, asked)!;
 
     const reply = given ?? understood!.reply;
     if (reply.kind === "clarify") return [reply.question];
@@ -218,8 +229,9 @@ function notUnderstood(s: Session, text: string, verbs?: string[]): string {
 }
 
 /** The session's own commands (time, reports, dev mode), as opposed to orders to the ship. */
-function isCommand(s: Session, cmd: string, rest: string[], arg: string): boolean {
+function isCommand(s: Session, cmd: string, rest: string[], arg: string, asked: boolean): boolean {
   const alone = rest.length === 0;
+  if (asked && alone && YES_NO.includes(cmd)) return true;
   const count = rest.length <= 1 && (alone || /^\d+(?:\.\d+)?$/.test(rest[0]!));
   if (alone && ["help", "?", "status", "s", "sails", "marks", "orders", "course", "pause", "resume", "go", "belay"].includes(cmd)) return true;
   if (/^x\d+$/.test(cmd) && alone) return true;
@@ -228,8 +240,9 @@ function isCommand(s: Session, cmd: string, rest: string[], arg: string): boolea
   return s.dev && devHandles(s, cmd, arg);
 }
 
-function sessionCommand(s: Session, cmd: string, rest: string[], arg: string): string[] | null {
+function sessionCommand(s: Session, cmd: string, rest: string[], arg: string, asked: boolean): string[] | null {
   const world = s.clock.world;
+  if (asked && YES_NO.includes(cmd)) return cmd.startsWith("y") ? compress(s, NEXT_LIMIT, true) : ["Very good, sir."];
   if (cmd === "help" || cmd === "?") return [HELP];
   if (cmd === "status" || cmd === "s") return status(s);
   if (cmd === "sails") return [Object.keys(world.cls.presets).join("; ")];
@@ -249,7 +262,11 @@ function sessionCommand(s: Session, cmd: string, rest: string[], arg: string): s
     s.clock.autoPause = rest[0] !== "off";
     return [`Auto-pause ${s.clock.autoPause ? "on" : "off"}.`];
   }
-  if (cmd === "next") return compress(s, Number(rest[0] ?? 240) * 60, true);
+  if (cmd === "next") {
+    if (rest[0] !== undefined || objectiveInHand(world)) return compress(s, rest[0] !== undefined ? Number(rest[0]) * 60 : NEXT_LIMIT, true);
+    s.askedNext = true;
+    return [nextQuestion(world)];
+  }
   if (cmd === "wait") return compress(s, Number(rest[0] ?? 10) * 60, false);
   if (cmd === "belay") { belay(world); resume(s.clock); return drain(s, ["Belay that. Steady as she goes."]); }
   if (cmd === "dev") { s.dev = rest[0] !== "off"; return [`Dev mode ${s.dev ? "on" : "off"}.`]; }
@@ -282,15 +299,31 @@ function status(s: Session): string[] {
   return lines;
 }
 
-/** Run time compressed: "next" stops when an order completes; both stop on interrupts. */
+/**
+ * A bare "next" with no definite end in sight: say so, and ask before running on. Run on, she
+ * would stand on until something turned up, for hours of game time.
+ */
+function nextQuestion(world: World): string {
+  const o = world.order;
+  const why = o ? `There's no end to wait for, sir: "${describeOrder(o.spec)}" holds till told otherwise.`
+    : "There are no orders in hand to see through, sir: she'll carry on as she is.";
+  return `${why} Run on until something turns up, four hours at most? (yes; or give a time: next 30, wait 30)`;
+}
+
+/**
+ * Run time compressed: "next" stops when an order completes, and when the order with a definite
+ * end it was waiting for is done (a sequence reaching an open course); both stop on interrupts.
+ */
 function compress(s: Session, maxSeconds: number, stopOnCompletion: boolean): string[] {
   s.compressing = true;
   s.lastReport = perceive(s.clock.world);
   s.lastReportT = s.clock.world.t;
-  const r = runUntil(s.clock, { maxSeconds, stopOnCompletion });
+  const world = s.clock.world;
+  const until = stopOnCompletion && objectiveInHand(world) ? () => !objectiveInHand(world) : undefined;
+  const r = runUntil(s.clock, until ? { maxSeconds, stopOnCompletion, until } : { maxSeconds, stopOnCompletion });
   s.compressing = false;
   const tail = [statusLine(perceive(s.clock.world))];
-  if (r.reason === "interrupt") tail.push(interruptPrompt());
+  if (r.reason === "interrupt") tail.push(interruptPrompt(s));
   else pause(s.clock);
   return drain(s, tail);
 }
