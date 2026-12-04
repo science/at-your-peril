@@ -1,0 +1,111 @@
+/**
+ * Step 1 of the layered parse: turn what the captain typed into plain lower-case words.
+ * Addresses ("Master,", "Mr Hale") and politeness ("if you please") are removed, compass
+ * contractions spelled out (nor'west → north west), and number words turned into digits.
+ */
+import type { Role } from "../orders/directive.ts";
+
+export interface Normalised {
+  text: string;
+  to?: Role;
+}
+
+const ROLES: Record<string, Role> = {
+  master: "master",
+  helmsman: "helmsman",
+  quartermaster: "helmsman",
+  "officer of the watch": "officer-of-the-watch",
+};
+
+/** "Master," at the start, or ", Mr Hale" at the end. Other names map to no particular role. */
+const ADDRESS = "(master|helmsman|quartermaster|officer of the watch|mr\\.? [a-z]+|mister [a-z]+)";
+const LEADING = new RegExp(`^${ADDRESS}\\s*,\\s*`, "i");
+const TRAILING = new RegExp(`\\s*,\\s*${ADDRESS}\\s*[.!]*$`, "i");
+
+const POLITE = /\b(if you please|please|thank you|thankee|sir)\b/g;
+const OPENERS = /^(very well|now then|right then|well then|right)\b/;
+
+export function normalise(line: string): Normalised {
+  let s = line.trim();
+  let to: Role | undefined;
+  for (const re of [LEADING, TRAILING]) {
+    const m = re.exec(s);
+    if (m) {
+      to ??= ROLES[m[1]!.toLowerCase()];
+      s = s.replace(re, "");
+    }
+  }
+  s = s.toLowerCase()
+    .replace(/°/g, " degrees ")
+    .replace(/\b1\/4\b/g, "¼").replace(/\b1\/2\b/g, "½").replace(/\b3\/4\b/g, "¾")
+    .replace(/\bno\.\s*(\d)/g, "no $1")
+    .replace(/\b(?:[nsew]\.){1,3}/g, (m) => m.replace(/\./g, ""))
+    .replace(/(\d)\.(\d)/g, "$1<dot>$2")
+    .replace(/-/g, " ")
+    .replace(/\bnor'\s*/g, "north ").replace(/\bsou'\s*/g, "south ")
+    .replace(/[^a-z0-9'¼½¾<> ]+/g, " ")
+    .replace(/<dot>/g, ".")
+    .replace(/(^|\s)'+|'+(?=\s|$)/g, "$1")
+    .replace(POLITE, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+    .replace(OPENERS, "")
+    .trim();
+  return { text: numberWords(s), to };
+}
+
+const UNITS: Record<string, number> = {
+  zero: 0, oh: 0, nought: 0, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9,
+};
+const TEENS: Record<string, number> = {
+  ten: 10, eleven: 11, twelve: 12, thirteen: 13, fourteen: 14, fifteen: 15, sixteen: 16, seventeen: 17,
+  eighteen: 18, nineteen: 19,
+};
+const TENS: Record<string, number> = {
+  twenty: 20, thirty: 30, forty: 40, fifty: 50, sixty: 60, seventy: 70, eighty: 80, ninety: 90,
+};
+const isNumberWord = (w: string) => w in UNITS || w in TEENS || w in TENS || w === "hundred";
+
+/** Turn runs of number words into digits: "three three zero" → 330, "two and a half" → 2.5. */
+export function numberWords(text: string): string {
+  const words = text.split(" ");
+  const out: string[] = [];
+  for (let i = 0; i < words.length;) {
+    if (!isNumberWord(words[i]!) || (words[i] === "oh" && !isNumberWord(words[i + 1] ?? ""))) {
+      out.push(words[i++]!);
+      continue;
+    }
+    const run: string[] = [];
+    while (i < words.length) {
+      const w = words[i]!;
+      if (isNumberWord(w)) { run.push(w); i++; continue; }
+      // "three hundred and thirty"; "two and a half"
+      if (w === "and" && isNumberWord(words[i + 1] ?? "") && run.includes("hundred")) { i++; continue; }
+      if (w === "and" && words[i + 1] === "a" && words[i + 2] === "half") { run.push("half"); i += 3; continue; }
+      break;
+    }
+    out.push(runValue(run));
+  }
+  return out.join(" ");
+}
+
+function runValue(run: string[]): string {
+  const half = run[run.length - 1] === "half";
+  const ws = half ? run.slice(0, -1) : run;
+  if (ws.length >= 2 && ws.every((w) => w in UNITS)) return ws.map((w) => UNITS[w]).join("");
+  // "three thirty", "two forty five": a digit then a two-figure number, as courses are said.
+  if (ws.length >= 2 && ws[0]! in UNITS && UNITS[ws[0]!]! > 0 && !ws.includes("hundred") && (ws[1]! in TENS || ws[1]! in TEENS)) {
+    return String(UNITS[ws[0]!]! * 100 + plain(ws.slice(1)));
+  }
+  return String(plain(ws) + (half ? 0.5 : 0));
+}
+
+function plain(ws: string[]): number {
+  let total = 0, cur = 0;
+  for (const w of ws) {
+    if (w === "hundred") { cur = (cur || 1) * 100; continue; }
+    cur += UNITS[w] ?? TEENS[w] ?? TENS[w] ?? 0;
+  }
+  total += cur;
+  return total;
+}

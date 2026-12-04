@@ -35,6 +35,14 @@ describe("the god-view frame", () => {
     expect(s.captain.speedKn * 2).toBe(Math.round(s.captain.speedKn * 2)); // the captain's view, for comparison
   });
 
+  it("shows a course order's distance and how much of it the log has run", () => {
+    const w = frigateAtSea({ heading: 90 });
+    issueOrder(w, { kind: "steer", heading: 112.5, distanceNm: 0.93 });
+    expect(snapshot(w).ships[0]!.crew.order).toBe("steer ESE for 9.3 cables (0 run)");
+    sail(w, 120);
+    expect(snapshot(w).ships[0]!.crew.order).toMatch(/^steer ESE for 9\.3 cables \([1-9]\.\d cables run\)$/);
+  });
+
   it("reports the rudder ordered within its stops, as the helm can give it", () => {
     const w = frigateAtSea({ heading: 300, speedKn: 6 });
     w.ship.rudderCmd = -114.6; // the helmsman's raw demand in a hard turn

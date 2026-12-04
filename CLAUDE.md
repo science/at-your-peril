@@ -88,6 +88,9 @@ are fair game.
   `http://localhost:5174`. `record <file>` in the REPL writes a command log that `--replay`
   re-runs exactly.
 - `./scripts/test.sh`: typecheck and all tests (see Running Tests).
+- `./scripts/test.sh command`: the order parser against the commands fixture, offline from
+  recorded answers. `./scripts/test.sh live` calls Jev and Claude and re-records them (costs
+  money; reads keys from the gitignored `credentials/env.production`).
 - `npm run trials`: sea-trials report for the Apollo class against the period targets.
 - `npx tsx src/trials/calibrate.ts [iterations]`: refit the hull coefficients (slow).
 
@@ -106,6 +109,7 @@ are fair game.
 | 5 | `time` | the clock: rates, auto-pause, `runUntil` ("next") |
 | 6 | `present`, `inspect` | `perceive()` (the captain's view, no true position) and text; the god-view `snapshot()` frame and the prediction ghost |
 | 7 | `cli` | the REPL session, scenarios, the terminal loop, command logs and replay, the visualizer's server |
+| 7 | `command` | understanding free-text orders: normaliser, lexicon, Jev classifier, language model, recorded answers (`docs/design/command-system.md`) |
 
 The visualizer page lives in `tools/viz` (Vite, PixiJS, uPlot, lil-gui), outside `src/`, so the
 game never depends on it. It imports only `Frame` types and pure `src/core` helpers from `src`. Its pure modules
@@ -196,10 +200,10 @@ These project-specific rules apply on top of the cycle above:
 `./scripts/test.sh unit|typecheck|trials|viz`. For a single file, `npx vitest run <path>`. Do not
 run test runners by hand when the script covers them.
 
-**Test counts** (keep these current when adding tests): 290 in 43 files, plus 8 browser tests
-skipped by default: architecture 4, cli 32, contact 6, core 32, crew 31, exercise 18, inspect 14,
-objects 3, orders 15, present 12, sailing 43, sea 3, ship 11, time 9, trials 12, viz 33,
-weather 12.
+**Test counts** (keep these current when adding tests): 1265 in 55 files, plus 9 browser tests
+skipped by default: architecture 4, cli 35, command 934, contact 6, core 51, crew 31, exercise 28,
+inspect 15, objects 3, orders 18, present 12, sailing 43, sea 3, ship 11, time 9, trials 12,
+viz 38, weather 12.
 
 Tests that are slow, costly or that call external services must be **skipped by default** and
 gated behind an environment variable.

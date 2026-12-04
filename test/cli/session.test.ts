@@ -92,6 +92,32 @@ describe("the REPL session", () => {
     expect(s.clock.paused).toBe(true);
   });
 
+  it("takes a course for a distance, in cables or miles", () => {
+    const s = session();
+    expect(execute(s, "steer ESE 9.3 cables")).toEqual(["Aye aye, sir: ESE for 9.3 cables."]);
+    expect(s.clock.world.order?.spec).toEqual({ kind: "steer", heading: 112.5, distanceNm: 0.93 });
+    execute(s, "steer 330 for 2 miles");
+    expect(s.clock.world.order?.spec).toEqual({ kind: "steer", heading: 330, distanceNm: 2 });
+    execute(s, "steer N a mile");
+    expect(s.clock.world.order?.spec).toEqual({ kind: "steer", heading: 0, distanceNm: 1 });
+    execute(s, "beat to NE 5 cables");
+    expect(s.clock.world.order?.spec).toEqual({ kind: "beat-to", bearing: 45, distanceNm: 0.5 });
+    execute(s, "beat to NE 2 miles");
+    expect(s.clock.world.order?.spec).toEqual({ kind: "beat-to", bearing: 45, distanceNm: 2 });
+  });
+
+  it("'next' runs the distance, then the master reports it run and asks for orders", () => {
+    const s = session();
+    execute(s, "steer ESE 9.3 cables");
+    const out: string[] = [];
+    // Other reports (strain aloft) may stop her on the way: "next" again until the order is done.
+    for (let i = 0; i < 5 && s.clock.world.order; i++) out.push(...execute(s, "next"));
+    expect(out.some((l) => /Steady as she goes/.test(l))).toBe(false); // steady on the course is not the end of it
+    expect(out.some((l) => /We've run our 9\.3 cables, sir/.test(l))).toBe(true);
+    expect(s.clock.paused).toBe(true);
+    expect(s.clock.world.order).toBeNull();
+  });
+
   it("keeps the dev commands behind dev mode", () => {
     const s = session({ autoPause: false });
     expect(execute(s, "wind N 30")[0]).toMatch(/don't understand/);

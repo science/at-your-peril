@@ -1,0 +1,37 @@
+/**
+ * What understanding returns for a line the captain says. See docs/design/command-system.md,
+ * "The Directive".
+ */
+import type { Directive, Intent, IntentKind } from "../orders/directive.ts";
+import type { ParseContext } from "./context.ts";
+
+export type Reply =
+  | { kind: "directive"; directive: Directive }
+  /** Understood in part: the officer needs one more fact. `verb` is the order he understood. */
+  | { kind: "clarify"; verb?: IntentKind; question: string; options?: IntentKind[] }
+  /** Not an order the ship can carry out: a question, a remark, a negated order, or unknown words. */
+  | { kind: "no-order"; message: string };
+
+const SIDES = new Set(["larboard", "starboard"]);
+
+function validIntent(i: Intent, ctx: ParseContext): boolean {
+  const mark = (id: string) => ctx.marks.some((m) => m.id === id);
+  switch (i.kind) {
+    case "steer":
+      return ["absolute", "relative", "wind"].includes(i.course.kind) && Number.isFinite(i.course.deg)
+        && (i.course.kind !== "absolute" || (i.course.deg >= 0 && i.course.deg < 360))
+        && (i.distanceNm === undefined || i.distanceNm > 0);
+    case "full-and-by": return i.tack === undefined || SIDES.has(i.tack);
+    case "make-sail": return ctx.presets.includes(i.preset);
+    case "beat-to": return i.bearing >= 0 && i.bearing < 360 && i.distanceNm > 0;
+    case "round": return mark(i.mark) && (i.side === undefined || SIDES.has(i.side));
+    case "make-for":
+    case "bring-to": return mark(i.target);
+    case "tack": case "wear": case "heave-to": case "sail-course": case "belay": return true;
+  }
+}
+
+/** Is this a directive the engine could act on in this context? */
+export function isValidDirective(d: Omit<Directive, "to">, ctx: ParseContext): boolean {
+  return validIntent(d.intent, ctx) && (d.then === undefined || isValidDirective(d.then, ctx));
+}

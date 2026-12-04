@@ -5,6 +5,9 @@
 #   ./scripts/test.sh typecheck  TypeScript type check only
 #   ./scripts/test.sh trials     sea-trial / calibration tests only
 #   ./scripts/test.sh viz        build the god-view page and run its browser smoke test
+#   ./scripts/test.sh command    the order parser against the commands fixture (offline, recorded)
+#   ./scripts/test.sh live       the same with live Jev and Claude calls, re-recording their
+#                                answers (costs money; needs keys in credentials/env.production)
 #   ./scripts/test.sh <pattern>  unit tests whose path matches <pattern>
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -34,6 +37,12 @@ case "$mode" in
     ;;
   trials)
     npx vitest run test/trials
+    ;;
+  command)
+    npx vitest run test/command
+    ;;
+  live)
+    LIVE_JEV=1 LIVE_GM=1 npx vitest run test/command
     ;;
   *)
     npx vitest run "$mode"

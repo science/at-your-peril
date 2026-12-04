@@ -3,6 +3,20 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-03 (a course for a distance, in cables or miles)
+
+- **"Steer ESE 9.3 cables" holds the course until the distance is run, then asks for orders**
+  (the user's direction: the same as `beat-to`). The order completes with significance 2, so
+  auto-pause stops for the captain, and the helm keeps her on the course meanwhile.
+- **The distance is run by the log**, through the water, not over the ground: it is what the
+  officer of the watch can measure, and it keeps true position out of the captain's view. In a
+  tide she is set off her track, as a real ship would be.
+- **A cable is a tenth of a nautical mile** (the naval glossary). Distances under a mile are
+  spoken in cables, a mile and over in miles (`src/core/distance.ts`).
+- **No measure may be dropped.** After Jev, code hunts for values; a distance, speed or time in
+  the words that the order does not use ("steer 330 at 4 knots") now sends the line to the model,
+  which asks about it.
+
 ## 2026-12-03 (the order parser, Part 1 of the command system)
 
 - **Orders are understood in layers** (the user's design): first a deterministic normaliser

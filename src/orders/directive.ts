@@ -1,0 +1,47 @@
+/**
+ * The Directive: an order as the game understands it, whatever words the captain used.
+ * Every interpreter (the lexicon, Jev, the language model) produces one of these, and the
+ * engine compiles it into the `OrderSpec`s the crew executes. See docs/design/command-system.md.
+ *
+ * Only things the captain perceives can be referred to: marks are named by their object id.
+ */
+import type { Hand } from "../core/marks.ts";
+
+/** Who the order is addressed to. Defaulted by the order when the captain names no one. */
+export type Role = "master" | "first-lieutenant" | "officer-of-the-watch" | "helmsman";
+
+/**
+ * A course to steer.
+ * - absolute: degrees true.
+ * - relative: degrees off the present heading, + = to starboard ("two points to starboard").
+ * - wind: degrees off the present heading relative to the wind, + = towards it ("luff a point"),
+ *   - = away from it ("keep her away two points"). Resolved against the wind when compiled.
+ */
+export type Course =
+  | { kind: "absolute"; deg: number }
+  | { kind: "relative"; deg: number }
+  | { kind: "wind"; deg: number };
+
+export type Intent =
+  /** With a distance, hold the course until the log shows it run, then ask for orders. */
+  | { kind: "steer"; course: Course; distanceNm?: number }
+  | { kind: "full-and-by"; tack?: Hand }
+  | { kind: "tack" }
+  | { kind: "wear" }
+  | { kind: "heave-to" }
+  | { kind: "make-sail"; preset: string }
+  | { kind: "beat-to"; bearing: number; distanceNm: number }
+  | { kind: "sail-course" }
+  | { kind: "round"; mark: string; side?: Hand }
+  | { kind: "make-for"; target: string }
+  | { kind: "bring-to"; target: string }
+  | { kind: "belay" };
+
+export type IntentKind = Intent["kind"];
+
+export interface Directive {
+  to?: Role;
+  intent: Intent;
+  /** The next order in a sequence: "tack, then make for No. 1". */
+  then?: Directive;
+}

@@ -23,7 +23,8 @@ tested and replaced on its own.
       ▼
  ┌────────────────────┐   "steer 330", "Master, nor'west by north a quarter north",
  │ 1. UNDERSTANDING   │   "Lay us alongside that frigate, as I intend to board her"
- │ grammar, then LLM  │
+ │ layered: lexicon,  │   normalise → split clauses → classify the verb (lexicon,
+ │ Jev, then LLM      │   then Jev) → code reads the values → LLM only if stuck
  └─────────┬──────────┘
            │  Directive (typed: who, what, target, when, why)
            ▼
@@ -54,11 +55,12 @@ What this buys:
 - **Determinism and replay survive.** The command log records the `Directive` that came out of
   understanding, not just the typed line. Replay uses the recorded `Directive` and never calls a
   model, so it reproduces the game exactly, as it does today.
-- **The game stays playable with no key.** Every `Directive` can also be reached through the
-  offline grammar, using a canonical phrasing. This keeps milestone 4's promise ("still plays
-  with no API key").
-- **Tests stay offline.** Stages 2 and 3 are plain code. Stage 1 has an offline grammar and a
-  recorded provider for the model.
+- **Known phrasings need no key.** Every `Directive` can also be reached through the offline
+  lexicon, using a canonical phrasing, so the commonest orders cost nothing and work without a
+  network. Free-text play does need keys: the player brings an Anthropic key and a TypeSafe key
+  (user's decision, 2026-12-03; see "Who holds the Jev key").
+- **Tests stay offline.** Stages 2 and 3 are plain code. Stage 1 has an offline lexicon and
+  recorded providers for Jev and the model.
 
 ## Part 1: Understanding
 
@@ -122,71 +124,142 @@ practice, and it is the player's check that the game understood.
 - Note that "north-north-west" is 337.5°, not 330°. The readback is where a slip like that
   becomes visible.
 
-### Two interpreters, one Directive (recommended)
+### A layered parse (recommended; revised 2026-12-03 at the user's direction)
 
-**The grammar (offline, always on).** A normaliser and a lexicon-driven parser in plain
-TypeScript, with no new dependency.
+The order is not interpreted as a whole sentence. It is broken into small decisions, and each
+decision is made by the cheapest thing that can make it reliably.
 
-- The normaliser lowers case and removes addresses ("Master,", "Mr Hale,"), politeness ("if
-  you please", "sir") and filler ("let's", "I want you to"). It turns number words into digits
-  ("three-three-oh", "three-thirty", "three hundred and thirty").
-- The lexicon holds synonyms for each order verb. For steering: "steer", "course", "lay her",
-  "bring her to", "come to", "make it", "keep her", "head". It holds compass forms (degrees,
-  "NNW", "north-north-west", "nor'nor'west", "north by west", quarter points); relative helm
-  orders ("luff", "bear up", "bear away", "keep her away two points", "a point to starboard",
-  "steady as she goes"); sides (larboard, starboard, port, windward, leeward); the names of
-  marks and contacts the captain can see; sail-plan names and changes.
-- A typo match (edit distance) catches "starbord".
-- It returns a Directive with a confidence: **exact** (the whole line parsed), **partial** (an
-  order verb and some slots, but leftover words) or **none**.
+- **Closed choices go to a classifier:** which order verb, which side, which purpose, which
+  mark, which contact, which sail plan. Each is a pick from a list. The lists of marks and
+  contacts are built fresh from what the captain can see.
+- **Open values are read by code:** a course, a number of points, a distance. Once the verb is
+  known this is easy, because the code knows what kind of value to look for. If the verb is
+  "steer", the job is only "find a compass course in the rest of the line".
 
-**The language model (needs the player's own Anthropic key).** Called only when the grammar is
-not exact, or when the line has words the grammar cannot place.
+The steps:
 
-- One request per order. The cached prefix holds the Directive schema, the order vocabulary
-  with examples, a short period glossary and rules ("Only refer to marks and contacts listed in
-  the situation; ask if more than one fits"). After the cache breakpoint comes the captain's
-  perceived situation (from `perceive()`, so fog of war holds), any open question, the last few
-  exchanges and the line itself.
-- The reply is one of the five reply kinds, as structured output validated against the same Zod
-  schema the grammar's output passes. The engine checks it again: an unknown mark or contact id
-  becomes a clarify ("Which mark, sir?").
-- Model: the engine plan's default, `claude-opus-5-5` at low effort. Whether a cheaper model
-  (Claude Haiku 5.5) is accurate enough is measured on the order corpus (below), and switching
-  is the user's call. Roughly, an order costs about a cent on Opus 5.5 and a few hundredths of
-  a cent on Haiku 5.5 (estimates in the research note).
-- Server-side refusal fallbacks are enabled, as the engine plan already specifies.
+1. **Normalise (code).** Lower case. Remove addresses ("Master,", "Mr Hale,"), politeness ("if
+   you please", "thank you", "sir") and filler ("let's", "I want you to"). Turn number words
+   into digits ("three-three-oh", "three-thirty", "three hundred and thirty").
+2. **Split into clauses (code).** Split on "then", "and then", "when", "as", "so that", and
+   commas between commands. "Lay us alongside her, as I intend to board" becomes an order
+   clause and a purpose clause. A classifier question, "this contains more than one order"
+   (a Noul), catches splits the code missed.
+3. **Identify each clause's role and verb (classifier).** Role: an order, a condition or a
+   purpose. Verb: a Choice among the order verbs, each option described with worked example
+   phrasings ("steer a course: 'head NNE', 'course 330', 'lay her nor'west'"), as Jev's docs
+   recommend. A "none of these fit" Noul goes with it. Providers, tried in order:
+   - the **lexicon** (code): an exact match on a known phrasing. Free and instant.
+   - **Jev:** all the questions for a clause go in one request, since Jev evaluates them in
+     parallel at little added latency. About 100 ms.
+   - later, if wanted, a **local embedding classifier** (offline) in the same slot.
+4. **Extract the slots (code, one extractor per verb).** `steer` looks for a compass course;
+   a relative steer looks for a number of points and a side; `sail` for a plan name or a change;
+   `round` for a mark and a side. Verbs such as `tack`, `wear` and `heave-to` have no slots.
+   Closed-set slots try a lexicon match first and fall back to a Jev Choice built from the
+   current options. Open values are code only.
+5. **Validate and read back (code).** The Directive is checked against the schema and the
+   captain's perceived situation, then read back.
+6. **Escalate when unsure.**
+   - The verb is a close call: the officer asks, using the top two answers. "Beg pardon, sir:
+     tack, or wear?"
+   - "None of these fit" is high, or the slots cannot be found: the line goes to the language
+     model if the player has an Anthropic key (below). Without one, the officer says he does not
+     understand and offers the nearest canonical phrasings.
+
+**Take the top answer here; do not sample.** Rule 1 of the decision specs in
+`officer-agents.md` says to sample Jev's answers with the seeded RNG, so officers vary. Parsing
+the captain's meaning is the exception: the top answer is used when Jev is confident, and the
+officer asks when it is not. A dull officer who sometimes mishears could be added later as a
+deliberate feature.
+
+Worked through: "Master, head to course NNE, thank you."
+
+- Normalise: "head to course nne".
+- Split: one clause.
+- Verb: no exact lexicon match; Jev gives `steer` at 0.94.
+- Slots: the steer extractor finds "nne", which is 22.5°.
+- Readback: "Nor'nor'east, sir. Two-two and a half."
+
+**The language model (the player's own Anthropic key)** is the top tier, for what the layers
+below cannot place.
+
+- It is called only when step 6 escalates. It returns one of the five reply kinds, as structured
+  output validated against the same Zod schema as the layered parser's output.
+- The cached prefix holds the Directive schema, the order vocabulary with examples, a short
+  period glossary and rules ("Only refer to marks and contacts listed in the situation; ask if
+  more than one fits"). After the cache breakpoint come the captain's perceived situation (from
+  `perceive()`, so fog of war holds), any open question, the last few exchanges and the line.
+- The engine checks the reply again: an unknown mark or contact id becomes a clarify ("Which
+  mark, sir?").
+- Model: the engine plan's default, `claude-opus-5-5` at low effort. Whether Claude Haiku 5.5
+  is accurate enough is measured on the order corpus, and switching is the user's call. Roughly,
+  an escalated order costs about a cent on Opus 5.5 and a few hundredths of a cent on Haiku 5.5
+  (estimates in the research note). Server-side refusal fallbacks are enabled, as the engine plan
+  specifies.
 - Credentials come from the environment: `ant auth login` on a development machine, or
   `ANTHROPIC_API_KEY`. They are never committed and never asked for in chat. A later browser
-  build would take the player's key in a settings field, keep it in the browser, and call the
-  API directly (the SDK's `dangerouslyAllowBrowser` option). That is acceptable only because
-  the key belongs to the player.
+  build would take the player's key in a settings field and call the API directly (the SDK's
+  `dangerouslyAllowBrowser` option), which is acceptable only because the key is the player's.
 
 **The order of resolution:**
 
 1. If an officer has asked a question, try the line as an answer first (yes, no, an option
-   number or name, "carry on"). This is coded.
-2. Grammar. If it is exact, use it. No model call.
-3. Model, if a key is set. Use its reply.
-4. No key: if the grammar was partial, the officer asks about the missing part. Otherwise,
-   "I don't understand, sir", with the nearest canonical phrasings.
+   number or name, "carry on"). Code.
+2. The layered parse (steps 1 to 5 above): lexicon first, Jev when the lexicon has no match.
+3. The language model, when the layered parse escalates and a key is set.
+4. Otherwise the officer asks about the missing part, or says he does not understand.
 
-### Why not Jev, a local model or RAG for this
+### Learning the lexicon from the classifier
 
-- **Jev** can classify the kind of order, but it cannot extract values ("330", "No. 2") or
-  compose sequences, so the grammar would still do the slot filling. It also needs a second
-  vendor key. Jev is planned for the officers' judgements in milestone 3 (Part 3 below), where
-  it fits well.
-- **A local embedding classifier** (Transformers.js, about 20–30 MB) widens the phrasings
-  recognised for the order kind, but does not help with compound orders. Add it only if the
-  grammar's miss rate on the corpus is high.
+Telemetry from play turns Jev's answers into deterministic lexicon entries. This is the promotion
+path from `engine-plan.md` (language model → Jev → code), applied to parsing.
+
+- **Every parse is journalled** (JSONL, local): the normalised text, the clauses, which provider
+  answered each step, Jev's probabilities, the slots, the readback, and what the captain did
+  next.
+- **The captain's next action is the label.** Carrying on after the readback marks the parse
+  right. An immediate belay, a "no, I said…", or a rephrase within a few seconds marks it wrong.
+- **A promotion script mines the journal.** Phrasings that Jev classified the same way, with
+  high confidence, and that were accepted repeatedly become candidate lexicon entries. A person
+  reviews each one. An accepted entry goes into the lexicon and into the corpus as a test line.
+  From then on the lexicon answers that phrasing without a Jev call.
+- Over time Jev calls fall and the lexicon covers the common phrasings. Jev stays for the long
+  tail, and the language model for what Jev cannot place.
+- **Promotions are never automatic.** A lexicon entry answers before Jev is asked, so a wrong
+  entry would stay wrong silently. Review plus a corpus test guards against that.
+- **Telemetry from players needs their consent.** The developer's own play writes a local file.
+  Anything collected from players, rather than from the developer, is opt-in.
+
+### Who holds the Jev key
+
+**Decided (user, 2026-12-03): the player brings all keys.** At Your Peril is an open-source
+simulator, not a product for sale, so requiring an Anthropic key and a TypeSafe key to play is
+acceptable. For development, testing and the user's own UAT, both keys live in
+`credentials/env.production`, which is gitignored and never committed. The loader reads its
+`CLAUDE_API` and `TYPESAFE_API` entries and never prints them.
+
+The options that were considered, for the record:
+
+- **The player brings a TypeSafe key.** Chosen.
+- **The game carries the cost through a small proxy.** At about $0.00006 per call, a thousand
+  orders cost about 6 cents. Rejected: it means running a server, with rate limits and abuse
+  protection, for an open-source project.
+- **No Jev.** The lexicon, perhaps with a local embedding classifier, fills step 3 offline. Kept
+  as the fallback when a key is missing or the service is down: the lexicon still answers known
+  phrasings.
+
+### Other options considered
+
 - **A local small language model** (node-llama-cpp with schema-constrained output) is the only
-  free path to open phrasing. It costs a 1–3 GB download and seconds per order, and its schema
-  support is weakest on unions, which is the shape of our Directive. It is a candidate for a
-  later "offline free-text" mode, not the first build.
+  free path to open phrasing of whole sentences. It costs a 1–3 GB download and seconds per
+  order, and its schema support is weakest on unions, which is the shape of our Directive. A
+  candidate for a later "offline free-text" mode, not the first build.
 - **RAG** (looking up relevant examples and putting only those in the prompt) solves a problem we
-  don't have. The whole vocabulary and glossary fit in one cached prompt.
-
+  don't have at the language-model tier: the whole vocabulary and glossary fit in one cached
+  prompt. The layered parse already does the useful part of the idea, by giving each classifier
+  question only the options and examples relevant to it.
+  
 ### Time while an order is being understood
 
 A model call takes a second or more. The proposed rule is that **game time stops while an order
@@ -195,25 +268,62 @@ outcomes the same whether the model answered in 0.5 s or 5 s, which determinism 
 it is fair to a player at ×100. The alternative, time running on during interpretation, is
 more realistic at ×1 but makes outcomes depend on network latency.
 
-### The order corpus (written first)
+### Building Part 1 test-first: the commands fixture
 
-A fixture file of a few hundred captain's lines, each labelled with the expected reply. It is
-the specification for Part 1, the unit-test input for the grammar, and the evaluation set for
-the model.
+Part 1 is built against one fixture file, `test/command/fixtures/commands.json`. It holds the
+orders the game understands, many ways of saying each one, and what each one must mean. Every
+line's meaning is known in advance, so each layer of the parser can be proved line by line.
 
-- Sections: conning (steering), sails, manoeuvres, marks and routes, queries, answers,
-  compound orders, ambiguous orders (expected: clarify), infeasible orders (expected: a
-  concern, used in Part 3), and future orders the vocabulary does not have yet (expected:
-  unknown, with the right suggestion).
-- Each line is tagged with the interpreter expected to handle it: grammar, or model only.
-- An example section, all expecting `{ intent: steer, course: 330° }`:
-  "steer 330"; "course 330"; "course three-three-oh"; "bring her round to three-thirty"; "make
-  your course three hundred and thirty"; "Master, lay her on 330 if you please"; "come to
-  330"; "steer nor'west by north a quarter north"; "NW by N ¼ N".
-  And `337.5°`: "steer NNW"; "Master, set a course north-north-west"; "nor'nor'west, Mr
-  Hale".
-- The model is scored on the corpus by a gated script (`LIVE_GM=1`). Its answers are saved and
-  become the recorded provider's fixtures.
+**The sequence (user's direction, 2026-12-03):**
+
+1. **T1, canonical orders.** One group per order and slot shape: "steer 330", "steer NNW",
+   "two points to starboard", "full and by on the larboard tack", "tack", "make sail topsails",
+   "round No. 1 to larboard", and so on. Each group records the expected reply as data (the
+   `Directive`, or "clarify", or "no order"). Canonical phrasings are the existing REPL syntax,
+   so the expected meanings are not in doubt.
+2. **T2, equivalent phrasings.** For each group, many other ways a captain might say the same
+   thing, written during development with a language model's help and reviewed: plain speech,
+   period speech, addresses and politeness, number words, abbreviations, typos. Also trap lines
+   that look alike but mean something else ("attack her" is not "tack"; "don't tack" is not an
+   order to tack), and ambiguous lines whose right answer is a question.
+3. **T3, train and held-out lines.** Each line is tagged with the lowest tier that must handle it:
+   - `lexicon`: the offline parser must get it exactly right. These are the "training" lines
+     the lexicon is written against.
+   - `jev`: deliberately held out from the lexicon. The offline parser must never get it wrong:
+     it either gets it right by generalising or escalates. With Jev in the loop it must be
+     right. These lines test the user's claim that the layered parse handles phrasings nobody
+     wrote rules for.
+   - `model`: needs the language model (compound or unusual phrasing). Every tier below must
+     escalate rather than answer wrongly.
+4. **T4, one group at a time, red then green.** Each group carries a status. A `todo` group is
+   listed as a pending test. Turning a group `active` makes its lines real tests, which fail
+   (red); the parser is extended until they pass (green). The fixture file thus records how far
+   the parser has come.
+5. **T5, the paid tiers.** Live runs against Jev (`LIVE_JEV=1`) and Claude (`LIVE_GM=1`) score
+   the `jev` and `model` lines, measure latency and confidence, and save every answer to
+   `test/command/recordings/`. Offline runs replay the saved answers, so the whole pipeline,
+   providers included, is tested on every ordinary run for free. A changed question or prompt
+   misses its recording; the test says so and asks for a live run.
+6. **T6, rules for when to run what** (proposed; to be confirmed once the parser is stable):
+   - Every run (`./scripts/test.sh`): the offline parser on the whole fixture, and the pipeline
+     against the recorded answers. Free and fast.
+   - Live runs (`./scripts/test.sh live`): when anything under `src/command/`, the Directive
+     types, the fixture or the recordings' question wording changes; before a release; and on
+     request. Not when only unrelated systems change (hull damage, gunnery, the god view).
+   - A script can decide from `git diff` whether a live run is due, so the rule is mechanical.
+
+The corpus is also the evaluation set for the threshold settings (how confident Jev must be
+before its answer is taken) and for the language model choice. Lines from the telemetry journal
+that pass review are added to it, so it grows from play.
+
+During this development phase the user has authorised live runs freely, to build the system.
+Credentials for them live in `credentials/env.production` (gitignored; never committed).
+
+An example group, all expecting `{ steer, absolute 330° }`: "steer 330"; "course 330"; "course
+three-three-oh"; "bring her round to three-thirty"; "make your course three hundred and thirty";
+"Master, lay her on 330 if you please"; "come to 330"; "steer nor'west by north a quarter north"
+(329°, close but not equal, so this belongs in its own group); "NW by N ¼ N" likewise. And
+`337.5°`: "steer NNW"; "Master, set a course north-north-west"; "nor'nor'west, Mr Hale".
 
 ## Part 2: Complex orders carried out by officers and crew
 
@@ -406,27 +516,101 @@ Following the layer rule in `CLAUDE.md` (a module imports only from its own or l
   Plan; doctrine data and methods; plan execution and resources; the appraisal checks and
   concerns. All pure, all deterministic.
 - **`time/` or `orders/` (rank 4–5):** the shared run-ahead forecast, moved down from `inspect`.
-- **`command/` (new, rank 7, beside `cli`):** the normaliser, lexicon and grammar; the
-  interpreter interface with grammar, model, stub and recorded implementations; the order
-  corpus loader; the officers' wording (templates and the model writer). It reads the world only
-  through `perceive()`.
+- **`command/` (new, rank 7, beside `cli`):** the normaliser, the clause splitter, the lexicon,
+  the slot extractors; the classifier interface with lexicon, Jev, stub and recorded
+  implementations; the model interpreter with its recorded implementation; the parse journal and
+  the promotion script; the order corpus loader; the officers' wording (templates and the model
+  writer). It reads the world only through `perceive()`. The Jev client follows the
+  `DecisionProvider` interface in `officer-agents.md`, so milestone 3 reuses it.
 - **`cli/` (rank 7):** the session calls `command/` instead of its own `parseOrder`. Because the
   model call is asynchronous, `execute` gains an asynchronous path. Command logs store
-  `{ t, line, reply, source }` (the parsed reply and whether the grammar or the model produced
+  `{ t, line, reply, source }` (the parsed reply and which tiers produced
   it), and replay applies the stored reply.
 - **`tools/viz`:** the plan layer and concerns.
+
+## Progress (2026-12-03)
+
+Built in `src/command/`, not yet wired into the REPL:
+
+- **C0, the fixture:** `test/command/fixtures/commands.json`, 56 groups, all active. Its lines
+  divide into 291 `lexicon` lines (the offline parser must get them right), 92 `jev` lines
+  (held out, needing the classifier) and 7 `model` lines (needing the language model).
+- **C2, the offline parser:** `normalise.ts`, `clauses.ts`, `compass.ts`, `slots.ts` and
+  `lexicon.ts`. All 272 lexicon lines are right. Of the held-out lines, 15 are right and the
+  rest are left unresolved; none is wrong. A trap test ("don't tack") was checked by breaking
+  the parser on purpose.
+- **C5, Jev:** `jev.ts` (the questions and the TypeSafe client) and `decide.ts` (thresholds,
+  values read in code, questions back). One request per clause asks seven things at once:
+  - which of 16 orders it is;
+  - three yes/no questions: is it a question, is it negated, is it about something other than
+    sailing;
+  - whether it holds several orders;
+  - which mark it names;
+  - which sail plan it calls for.
+
+  A single "does none of these fit?" question was tried first. It was too noisy: 0.43 on a
+  clear order. The three narrower questions separate far better. Negation is also checked in
+  code, by looking for words such as "don't" and "not", because Jev's own sense of it scores
+  plain orders such as "hold her right there" as high as 0.75. Thresholds are tuned per
+  question on the recorded answers.
+- **C7, the model:** `model.ts`, Claude `claude-opus-5-5` at low effort, structured output in a
+  flat schema, refusals turned into "Beg pardon, sir?". Its replies may not state facts or
+  promise actions. A first version made up the weather ("a fresh breeze"), which the game must
+  never do.
+- **Recorded answers:** `recorded.ts` stores each paid answer under a hash of the exact request,
+  so a changed question misses its recording rather than replaying a stale answer. The
+  recordings are in `test/command/recordings/`. `./scripts/test.sh command` replays them
+  offline. `./scripts/test.sh live` calls the services and re-records.
+- **Keys:** `keys.ts` reads `credentials/env.production` into `ANTHROPIC_API_KEY` and
+  `TYPESAFE_API_KEY`.
+
+**Scores on the fixture** (jev-1.14.0 and claude-opus-5-5, 2026-12-03):
+
+- Lexicon lines: 291 of 291 right.
+- Jev lines: 89 of 92 right. The other 3 were questions back offering the right order, which is
+  a safe miss: "bear away, or luff?", "reefed topsails, or close-reefed topsails?", "make for
+  the mark, or bring to by the mark?". None was wrong.
+- Escalated lines: 18 reached the model, all handled correctly. They were 10 traps
+  (questions, negations, gunnery, greetings), 2 compound orders, 4 hard phrasings, and 2
+  measures no order can hold (a speed, a time), which the model asks about.
+
+The test enforces safety: no line may be wrong. The scorecard it prints measures accuracy.
+
+**Latency:** Jev takes about 80 ms per clause. The model takes about 2 s per line. Its system
+prompt is about 1,000 tokens.
+
+**A course for a distance** (added the same day). In the REPL now: "steer ESE 9.3 cables",
+"steer 330 for 2 miles", "beat to NE 5 cables". The master holds the course until the log shows
+the distance run, then reports "We've run our 9.3 cables, sir" and the game pauses for orders.
+The god view shows the order with the distance run so far. The parser reads the same orders in
+free text ("set a course ESE 9.3 cables", "run two miles on 330"), and a guard sends up any line
+whose distance, speed or time the reading would drop. Six fixture groups cover it.
+
+Demo script for UAT: `npm start -- --viz`, then `steer ESE 9.3 cables`, `next` (again if a
+report stops her), and watch the order line count up the cables run.
+
+**Next:**
+
+- C1: compile Directives to `OrderSpec` and switch `session.ts` over, after the sea-trials work
+  in `session.ts` settles.
+- C6: the parse journal.
+- C3: command log version 2.
+- Then appraisal (C4).
 
 ## Work breakdown (test-first, in order)
 
 Each step lands green, with its god-view layer where it has one and a REPL demo script.
 
-- **C0, the order corpus.** The fixture file and its loader. No behaviour change.
+- **C0, the commands fixture.** Steps T1 to T3 above: canonical orders, equivalent phrasings,
+  train and held-out tags; the loader and its schema check. No behaviour change.
 - **C1, the Directive.** Types, the schema, and compiling simple intents to today's `OrderSpec`.
   The current `parseOrder` is rewritten to produce Directives. Gate: the milestone 1 suite,
   including the demo acceptance test, passes unchanged.
-- **C2, the grammar.** Normaliser, lexicon, compass forms with quarter points, relative helm
-  orders, sides, sail changes, readback in points and degrees. Gate: every grammar-tagged line
-  of the corpus.
+- **C2, the layered parser, offline.** Normaliser, clause splitter, lexicon verb
+  identification, one slot extractor per verb (compass forms with quarter points, relative helm
+  orders, sides, sail changes, marks), readback in points and degrees, and the officer's
+  question when the verb is a close call (tested with a stub classifier). Built group by group
+  (step T4). Gate: every `lexicon` line right, and no `jev` or `model` line answered wrongly.
 - **C3, the log records the reply.** Command-log format version 2 stores the parsed reply;
   replay applies it. Gate: the record test reproduces every frame hash, and version 1 logs still
   replay.
@@ -434,50 +618,67 @@ Each step lands green, with its god-view layer where it has one and a REPL demo 
   may miss stays. Concerns with severities, templates, questions with typed options, answers,
   auto-pause through significance. Gate: the corpus's infeasible section, and a demo script in
   which the master objects to a course in the dead angle and the captain takes his alternative.
-- **C5, the model interpreter (needs a key for live runs).** The interpreter interface, the
-  Anthropic implementation, the recorded provider, the gated evaluation script that scores the
-  corpus and saves its answers. Gate: offline tests with the recorded provider; a live score on
-  the corpus, reported to the user for the model decision.
-- **C6, plans with sailing tasks.** Sequences, triggers, resources, plan state in `status`, the
+- **C5, Jev as the verb and slot classifier (needs a TypeSafe key for live runs).** This is
+  the roadmap's Jev spike, done on a small, useful task. The classifier interface, the Jev
+  implementation (one request per clause, all questions in parallel), the recorded provider, and
+  the gated script that scores the corpus and measures latency and the first-option bias. Gate:
+  every `jev` line right in a live run (step T5); offline tests with the recorded answers; a
+  report to the user.
+- **C6, the parse journal and promotion.** Journal every parse with the captain's next action as
+  its label; a script that proposes lexicon entries for review. Gate: a seeded journal fixture
+  produces the expected candidates.
+- **C7, the model interpreter (needs an Anthropic key for live runs).** The escalation tier,
+  its recorded provider, and a gated score on the lines Jev escalates. Gate: offline tests with
+  the recorded provider; a live score, reported to the user for the model decision.
+- **C8, plans with sailing tasks.** Sequences, triggers, resources, plan state in `status`, the
   god-view plan layer. Gate: "beat up to No. 1, round her to larboard, then bear away for the
   gate" runs from one order. This needs sea-trials step S6 (orders that take a mark).
-- **C7, the master's reckoning.** Run-ahead moved down a layer; forecast-based concerns against
+- **C9, the master's reckoning.** Run-ahead moved down a layer; forecast-based concerns against
   marks ("you'll not fetch No. 1 on this tack, sir"). Later against contacts.
-- **C8 onward, with milestone 2 and later:** the boarding doctrine and its departments as
+- **C10 onward, with milestone 2 and later:** the boarding doctrine and its departments as
   gunnery, a target ship and boarding arrive; officers' noticing and speaking up with
   milestone 3.
 
-C0 to C5 depend on nothing in sea trials, and could run alongside it. C6 waits for sea-trials
+C0 to C7 depend on nothing in sea trials, and could run alongside it. C8 waits for sea-trials
 S6.
 
 ## Decisions needed
 
-1. **The free-text path is the player's own Anthropic key, with the offline grammar always
-   available.** Recommended. A local model and Jev are not used for parsing in the first build.
-2. **The interpreter's model.** Recommended: start on `claude-opus-5-5` at low effort, as the
+1. **The layered parse:** normalise, split clauses, classify each verb (lexicon, then Jev),
+   read the values in code, and escalate to the language model only when stuck. Proposed by the
+   user; recommended. Telemetry promotes Jev's answers into the lexicon, with review.
+2. **Who holds the Jev key.** Decided: the player brings both keys (see "Who holds the Jev
+   key").
+3. **The escalation tier's model.** Recommended: start on `claude-opus-5-5` at low effort, as the
    engine plan specifies for the game master, then measure Claude Haiku 5.5 on the corpus. The
    switch, if any, is the user's choice once the scores and costs are in.
-3. **Game time stops while an order is being interpreted.** Recommended, for determinism.
-4. **Courses in degrees are accepted, and read back in points and degrees.** Recommended.
-5. **What each severity does** (note, caution, objection, impossible), as described in Part 3.
+4. **Game time stops while an order is being interpreted.** Recommended, for determinism.
+5. **Courses in degrees are accepted, and read back in points and degrees.** Recommended.
+6. **What each severity does** (note, caution, objection, impossible), as described in Part 3.
    Confirm, especially whether "impossible" refuses outright or offers to try anyway.
-6. **Whether a stated purpose authorises the next step** (for example, does "as I intend to
+7. **Whether a stated purpose authorises the next step** (for example, does "as I intend to
    board her" mean the first lieutenant sends the boarders away when grappled, or waits for the
    captain?). Proposed: it waits, unless the captain says "board her when you're alongside".
-7. **Where this sits in the roadmap.** The roadmap puts free-text orders in milestone 4. This
-   plan brings the Directive, the grammar and appraisal (C0 to C4) forward to run alongside sea
-   trials, and leaves the model interpreter (C5) free to land whenever a key is available.
-8. **Coordination with the sea-trials work.** C1 to C4 change `src/orders/types.ts`,
+8. **Where this sits in the roadmap.** The roadmap puts free-text orders in milestone 4. This
+   plan brings the Directive, the layered parser and appraisal (C0 to C4) forward to run
+   alongside sea trials. C5 doubles as the roadmap's Jev spike, which was due alongside
+   milestone 2 anyway.
+9. **Coordination with the sea-trials work.** C1 to C4 change `src/orders/types.ts`,
    `src/orders/orders.ts` and `src/cli/session.ts`, which sea-trials step S6 also changes. Two
    sessions editing the same files and running git in the same repo at once risks conflicts.
-   Proposed: build C0 (the corpus, a new file) and the grammar in `src/command/` now, since they
+   Proposed: build C0 (the corpus, a new file) and the offline parser in `src/command/` now, since they
    touch no shared file, and do C1's switch-over of `session.ts` after S6 lands.
 
 ## Risks
 
-- **The grammar's coverage.** Players will phrase things nobody thought of. *Mitigation:* the
-  corpus grows from play; with a key, every grammar miss that the model handles is logged as a
-  candidate lexicon entry (the promotion path from `engine-plan.md`, LLM → code).
+- **The lexicon's coverage.** Players will phrase things nobody thought of. *Mitigation:* Jev
+  classifies the verb for unfamiliar phrasings, and the journal promotes its confirmed answers
+  into the lexicon (the promotion path from `engine-plan.md`, LLM → Jev → code).
+- **Wrong promotions.** A lexicon entry answers before Jev is asked, so a bad one stays wrong.
+  *Mitigation:* every promotion is reviewed by a person and added to the corpus as a test.
+- **Jev's availability to players.** Early access, a second vendor, unpublished rate limits.
+  *Mitigation:* the classifier interface; the lexicon and the language model both work without
+  it.
 - **Model latency at high time compression.** *Mitigation:* game time stops while interpreting.
 - **The model referring to things the captain cannot see.** *Mitigation:* it is given only the
   perceived situation, and the engine rejects unknown references.

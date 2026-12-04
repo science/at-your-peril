@@ -1,0 +1,1509 @@
+{
+  "version": 1,
+  "about": "The commands fixture (docs/design/command-system.md, 'Building Part 1 test-first'). Each group: a canonical order, its expected reply, and phrasings by the lowest tier that must handle them. 'lexicon' lines train the offline parser; 'jev' lines are held out from it (it must never answer them wrongly; Jev must answer them right); 'model' lines need the language model. Status 'todo' groups are pending tests; 'active' groups are real tests.",
+  "context": {
+    "presets": [
+      "bare poles",
+      "storm staysails",
+      "close-reefed topsails",
+      "courses and close-reefed topsails",
+      "double-reefed topsails",
+      "double-reefed topsails and topgallants",
+      "reefed topsails",
+      "reefed topsails and topgallants",
+      "topsails",
+      "plain sail",
+      "all plain sail"
+    ],
+    "marks": [
+      {
+        "id": "boat",
+        "name": "the mark boat",
+        "aliases": [
+          "boat"
+        ]
+      },
+      {
+        "id": "pin",
+        "name": "the pin buoy",
+        "aliases": [
+          "pin"
+        ]
+      },
+      {
+        "id": "1",
+        "name": "No. 1",
+        "aliases": [
+          "weather mark"
+        ]
+      },
+      {
+        "id": "2",
+        "name": "No. 2",
+        "aliases": [
+          "wing mark"
+        ]
+      },
+      {
+        "id": "3",
+        "name": "No. 3",
+        "aliases": [
+          "leeward mark"
+        ]
+      }
+    ]
+  },
+  "groups": [
+    {
+      "id": "steer-330",
+      "section": "conning",
+      "status": "active",
+      "canonical": "steer 330",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "steer",
+          "course": {
+            "kind": "absolute",
+            "deg": 330
+          }
+        }
+      },
+      "lexicon": [
+        "steer 330",
+        "course 330",
+        "steer three three zero",
+        "course three-three-oh",
+        "make your course 330",
+        "come to 330",
+        "bring her round to 330",
+        "Master, lay her on 330 if you please",
+        "steer 330 degrees",
+        "steer 330°",
+        "set a course of 330",
+        "Helmsman, steer 330",
+        "make it 330",
+        "course three hundred and thirty",
+        "head 330",
+        "steer three-thirty",
+        "bring her round to three-thirty",
+        "make your course three hundred and thirty"
+      ],
+      "jev": [
+        "put her on three-three-zero",
+        "I want her heading three thirty",
+        "take her round onto 330",
+        "swing her round to 330, Mr Hale",
+        "point her at three three zero",
+        "new heading 330 if you please",
+        "steeer 330",
+        "settle her on 330"
+      ],
+      "model": []
+    },
+    {
+      "id": "steer-nnw",
+      "section": "conning",
+      "status": "active",
+      "canonical": "steer NNW",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "steer",
+          "course": {
+            "kind": "absolute",
+            "deg": 337.5
+          }
+        }
+      },
+      "lexicon": [
+        "steer NNW",
+        "steer north-north-west",
+        "steer north north west",
+        "course nor'nor'west",
+        "Master, set a course north-north-west",
+        "nor'nor'west, Mr Hale",
+        "make it NNW",
+        "lay her nor' nor' west",
+        "steer N.N.W.",
+        "come to north-north-west"
+      ],
+      "jev": [
+        "bring her head round to nor'nor'west",
+        "I'd like her on north-north-west",
+        "point her north north west, if you please",
+        "put her head nor'nor'west"
+      ],
+      "model": []
+    },
+    {
+      "id": "steer-quarter-point",
+      "section": "conning",
+      "status": "active",
+      "canonical": "steer NW by N ¼ N",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "steer",
+          "course": {
+            "kind": "absolute",
+            "deg": 329.0625
+          }
+        }
+      },
+      "lexicon": [
+        "steer NW by N ¼ N",
+        "steer nor'west by north a quarter north",
+        "steer north-west by north, a quarter north",
+        "course NW by N 1/4 N",
+        "make it nor'west by north quarter north"
+      ],
+      "jev": [
+        "lay her on north west by north and a quarter north",
+        "bring her to nor'west-by-north, quarter north"
+      ],
+      "model": []
+    },
+    {
+      "id": "steer-nne",
+      "section": "conning",
+      "status": "active",
+      "canonical": "steer NNE",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "steer",
+          "course": {
+            "kind": "absolute",
+            "deg": 22.5
+          }
+        }
+      },
+      "lexicon": [
+        "steer NNE",
+        "head to course NNE",
+        "Master, head to course NNE, thank you",
+        "course nor'nor'east",
+        "steer north north east",
+        "come to NNE"
+      ],
+      "jev": [
+        "take her nor'nor'east",
+        "put us on north north-east",
+        "I'll have her on nor'-nor'-east"
+      ],
+      "model": []
+    },
+    {
+      "id": "steer-sw-by-w",
+      "section": "conning",
+      "status": "active",
+      "canonical": "steer SW by W",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "steer",
+          "course": {
+            "kind": "absolute",
+            "deg": 236.25
+          }
+        }
+      },
+      "lexicon": [
+        "steer SW by W",
+        "steer south-west by west",
+        "course sou'west by west",
+        "steer S.W. by W.",
+        "make it southwest by west"
+      ],
+      "jev": [
+        "bring her round to sou'west-by-west",
+        "let her go off to south west by west"
+      ],
+      "model": []
+    },
+    {
+      "id": "steer-e-by-s-half-s",
+      "section": "conning",
+      "status": "active",
+      "canonical": "steer E by S ½ S",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "steer",
+          "course": {
+            "kind": "absolute",
+            "deg": 106.875
+          }
+        }
+      },
+      "lexicon": [
+        "steer E by S ½ S",
+        "steer east by south half south",
+        "course east by south, a half south",
+        "E by S 1/2 S"
+      ],
+      "jev": [
+        "lay her east-by-south and a half south"
+      ],
+      "model": []
+    },
+    {
+      "id": "steer-south",
+      "section": "conning",
+      "status": "active",
+      "canonical": "steer S",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "steer",
+          "course": {
+            "kind": "absolute",
+            "deg": 180
+          }
+        }
+      },
+      "lexicon": [
+        "steer south",
+        "steer due south",
+        "course 180",
+        "steer one eight zero",
+        "steer S",
+        "make your course south"
+      ],
+      "jev": [
+        "take her due south",
+        "head south, Mr Hale",
+        "point her bows due south"
+      ],
+      "model": []
+    },
+    {
+      "id": "steer-045",
+      "section": "conning",
+      "status": "active",
+      "canonical": "steer 045",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "steer",
+          "course": {
+            "kind": "absolute",
+            "deg": 45
+          }
+        }
+      },
+      "lexicon": [
+        "steer 045",
+        "steer 45",
+        "steer zero four five",
+        "course oh-four-five",
+        "steer NE",
+        "steer north-east",
+        "course nor'east"
+      ],
+      "jev": [
+        "bring her to nor'east",
+        "Quartermaster, forty-five degrees"
+      ],
+      "model": []
+    },
+    {
+      "id": "steer-wsw",
+      "section": "conning",
+      "status": "active",
+      "canonical": "steer WSW",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "steer",
+          "course": {
+            "kind": "absolute",
+            "deg": 247.5
+          }
+        }
+      },
+      "lexicon": [
+        "steer WSW",
+        "steer west-south-west",
+        "course west-sou'west"
+      ],
+      "jev": [
+        "bring her round to west sou'west"
+      ],
+      "model": []
+    },
+    {
+      "id": "turn-two-points-starboard",
+      "section": "conning",
+      "status": "active",
+      "canonical": "two points to starboard",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "steer",
+          "course": {
+            "kind": "relative",
+            "deg": 22.5
+          }
+        }
+      },
+      "lexicon": [
+        "two points to starboard",
+        "bring her two points to starboard",
+        "alter course two points to starboard",
+        "starboard two points",
+        "come two points to starboard",
+        "two points starboard"
+      ],
+      "jev": [
+        "ease her round a couple of points to starboard",
+        "give me two points to starboard",
+        "swing her two points to starboard"
+      ],
+      "model": []
+    },
+    {
+      "id": "turn-a-point-larboard",
+      "section": "conning",
+      "status": "active",
+      "canonical": "a point to larboard",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "steer",
+          "course": {
+            "kind": "relative",
+            "deg": -11.25
+          }
+        }
+      },
+      "lexicon": [
+        "a point to larboard",
+        "one point to larboard",
+        "bring her a point to larboard",
+        "alter course a point to port",
+        "come a point to larboard",
+        "larboard a point"
+      ],
+      "jev": [
+        "nudge her a point to port",
+        "shift her one point to larboard"
+      ],
+      "model": []
+    },
+    {
+      "id": "turn-ten-degrees-port",
+      "section": "conning",
+      "status": "active",
+      "canonical": "ten degrees to port",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "steer",
+          "course": {
+            "kind": "relative",
+            "deg": -10
+          }
+        }
+      },
+      "lexicon": [
+        "ten degrees to port",
+        "come ten degrees to larboard",
+        "alter course 10 degrees to port",
+        "10° to port"
+      ],
+      "jev": [
+        "bring her ten degrees left"
+      ],
+      "model": []
+    },
+    {
+      "id": "turn-twenty-degrees-starboard",
+      "section": "conning",
+      "status": "active",
+      "canonical": "twenty degrees to starboard",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "steer",
+          "course": {
+            "kind": "relative",
+            "deg": 20
+          }
+        }
+      },
+      "lexicon": [
+        "20 degrees to starboard",
+        "alter course twenty degrees to starboard",
+        "come twenty degrees to starboard"
+      ],
+      "jev": [
+        "come right twenty degrees"
+      ],
+      "model": []
+    },
+    {
+      "id": "luff-a-point",
+      "section": "conning",
+      "status": "active",
+      "canonical": "luff a point",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "steer",
+          "course": {
+            "kind": "wind",
+            "deg": 11.25
+          }
+        }
+      },
+      "lexicon": [
+        "luff a point",
+        "luff her a point",
+        "luff",
+        "bring her up a point",
+        "come up a point",
+        "keep her up a point",
+        "a point closer to the wind"
+      ],
+      "jev": [
+        "edge her up a point",
+        "steer a point higher"
+      ],
+      "model": []
+    },
+    {
+      "id": "bear-away-two-points",
+      "section": "conning",
+      "status": "active",
+      "canonical": "keep her away two points",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "steer",
+          "course": {
+            "kind": "wind",
+            "deg": -22.5
+          }
+        }
+      },
+      "lexicon": [
+        "keep her away two points",
+        "bear away two points",
+        "bear off two points",
+        "two points off the wind",
+        "keep away two points",
+        "put her two points further off the wind"
+      ],
+      "jev": [
+        "ease her off two points",
+        "let her fall off two points"
+      ],
+      "model": []
+    },
+    {
+      "id": "bear-away",
+      "section": "conning",
+      "status": "active",
+      "canonical": "bear away",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "steer",
+          "course": {
+            "kind": "wind",
+            "deg": -11.25
+          }
+        }
+      },
+      "lexicon": [
+        "bear away",
+        "keep her away",
+        "bear off"
+      ],
+      "jev": [
+        "let her fall off a little"
+      ],
+      "model": []
+    },
+    {
+      "id": "steady",
+      "section": "conning",
+      "status": "active",
+      "canonical": "steady",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "steer",
+          "course": {
+            "kind": "relative",
+            "deg": 0
+          }
+        }
+      },
+      "lexicon": [
+        "steady",
+        "steady as she goes",
+        "steady so",
+        "keep her so",
+        "hold her steady",
+        "steady her",
+        "hold your course",
+        "as she goes",
+        "very well, steady as you go",
+        "meet her and steady"
+      ],
+      "jev": [
+        "hold her right there",
+        "keep her just as she is"
+      ],
+      "model": []
+    },
+    {
+      "id": "steer-ese-9.3-cables",
+      "section": "conning",
+      "status": "active",
+      "canonical": "steer ESE 9.3 cables",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "steer",
+          "course": {
+            "kind": "absolute",
+            "deg": 112.5
+          },
+          "distanceNm": 0.93
+        }
+      },
+      "lexicon": [
+        "set a course ESE 9.3 cables",
+        "steer ESE 9.3 cables",
+        "steer ESE for 9.3 cables",
+        "course east-south-east 9.3 cables",
+        "make your course ESE for 9.3 cables",
+        "Master, set a course east south east for 9.3 cables, if you please"
+      ],
+      "jev": [
+        "run 9.3 cables east south east",
+        "hold her on east-south-east for 9.3 cables",
+        "give me 9.3 cables on ESE"
+      ],
+      "model": []
+    },
+    {
+      "id": "steer-330-2-miles",
+      "section": "conning",
+      "status": "active",
+      "canonical": "steer 330 2 miles",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "steer",
+          "course": {
+            "kind": "absolute",
+            "deg": 330
+          },
+          "distanceNm": 2
+        }
+      },
+      "lexicon": [
+        "steer 330 2 miles",
+        "steer 330 for 2 miles",
+        "course 330 for two miles",
+        "steer three three zero for two miles",
+        "come to 330 for 2 miles"
+      ],
+      "jev": [
+        "run two miles on 330"
+      ],
+      "model": [
+        "hold her on 330 for a couple of miles"
+      ]
+    },
+    {
+      "id": "steer-n-a-mile",
+      "section": "conning",
+      "status": "active",
+      "canonical": "steer N a mile",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "steer",
+          "course": {
+            "kind": "absolute",
+            "deg": 0
+          },
+          "distanceNm": 1
+        }
+      },
+      "lexicon": [
+        "steer north a mile",
+        "steer N for a mile",
+        "course north for one mile"
+      ],
+      "jev": [
+        "run a mile due north"
+      ],
+      "model": []
+    },
+    {
+      "id": "steer-sw-half-cable",
+      "section": "conning",
+      "status": "active",
+      "canonical": "steer SW half a cable",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "steer",
+          "course": {
+            "kind": "absolute",
+            "deg": 225
+          },
+          "distanceNm": 0.05
+        }
+      },
+      "lexicon": [
+        "steer SW half a cable",
+        "steer south-west for half a cable"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "beat-ne-5-cables",
+      "section": "manoeuvres",
+      "status": "active",
+      "canonical": "beat to NE 5 cables",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "beat-to",
+          "bearing": 45,
+          "distanceNm": 0.5
+        }
+      },
+      "lexicon": [
+        "beat to NE 5 cables",
+        "beat to north-east five cables",
+        "beat up five cables to the north-east"
+      ],
+      "jev": [
+        "work her up five cables to the nor'east"
+      ],
+      "model": []
+    },
+    {
+      "id": "steer-unsupported-measure",
+      "section": "clarify",
+      "status": "active",
+      "canonical": "steer 330 at 4 knots",
+      "expect": {
+        "kind": "clarify"
+      },
+      "lexicon": [],
+      "jev": [],
+      "model": [
+        "steer 330 at 4 knots",
+        "steer ESE for twenty minutes"
+      ]
+    },
+    {
+      "id": "full-and-by",
+      "section": "manoeuvres",
+      "status": "active",
+      "canonical": "full and by",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "full-and-by"
+        }
+      },
+      "lexicon": [
+        "full and by",
+        "full and by, Master",
+        "keep her full and by",
+        "close-hauled",
+        "bring her close-hauled",
+        "haul your wind",
+        "on a wind",
+        "by the wind",
+        "as close to the wind as she'll lie"
+      ],
+      "jev": [
+        "sail her as near the wind as she'll go",
+        "get her up close-hauled",
+        "haul her to the wind"
+      ],
+      "model": []
+    },
+    {
+      "id": "full-and-by-larboard",
+      "section": "manoeuvres",
+      "status": "active",
+      "canonical": "full and by larboard",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "full-and-by",
+          "tack": "larboard"
+        }
+      },
+      "lexicon": [
+        "full and by larboard",
+        "full and by on the larboard tack",
+        "close-hauled on the larboard tack",
+        "full and by, port tack",
+        "haul your wind on the larboard tack"
+      ],
+      "jev": [
+        "larboard tack, close-hauled",
+        "get her on the wind, larboard tack"
+      ],
+      "model": []
+    },
+    {
+      "id": "full-and-by-starboard",
+      "section": "manoeuvres",
+      "status": "active",
+      "canonical": "full and by starboard",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "full-and-by",
+          "tack": "starboard"
+        }
+      },
+      "lexicon": [
+        "full and by starboard",
+        "full and by on the starboard tack",
+        "close-hauled on the starboard tack",
+        "starboard tack, full and by"
+      ],
+      "jev": [
+        "on the wind, starboard tack, as close as she'll lie"
+      ],
+      "model": []
+    },
+    {
+      "id": "tack",
+      "section": "manoeuvres",
+      "status": "active",
+      "canonical": "tack",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "tack"
+        }
+      },
+      "lexicon": [
+        "tack",
+        "come about",
+        "ready about",
+        "go about",
+        "put her about",
+        "tack ship",
+        "bring her about",
+        "we'll tack",
+        "ready about, Mr Hale",
+        "stations for stays",
+        "about ship",
+        "tack her"
+      ],
+      "jev": [
+        "bring her through the wind",
+        "take her about onto the other tack",
+        "put the ship about, if you please",
+        "let's go about"
+      ],
+      "model": []
+    },
+    {
+      "id": "wear",
+      "section": "manoeuvres",
+      "status": "active",
+      "canonical": "wear",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "wear"
+        }
+      },
+      "lexicon": [
+        "wear",
+        "wear ship",
+        "wear her",
+        "wear her round",
+        "stand by to wear ship",
+        "wear onto the other tack"
+      ],
+      "jev": [
+        "bring her round before the wind",
+        "gybe her",
+        "veer ship",
+        "turn her stern through the wind"
+      ],
+      "model": []
+    },
+    {
+      "id": "heave-to",
+      "section": "manoeuvres",
+      "status": "active",
+      "canonical": "heave to",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "heave-to"
+        }
+      },
+      "lexicon": [
+        "heave to",
+        "heave her to",
+        "heave-to",
+        "lie to",
+        "lay to",
+        "bring her to",
+        "stop her, heave to"
+      ],
+      "jev": [
+        "back the main topsail",
+        "take the way off her",
+        "bring her to a stand"
+      ],
+      "model": []
+    },
+    {
+      "id": "sail-topsails",
+      "section": "sails",
+      "status": "active",
+      "canonical": "make sail topsails",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "make-sail",
+          "preset": "topsails"
+        }
+      },
+      "lexicon": [
+        "make sail topsails",
+        "topsails",
+        "set topsails",
+        "under topsails",
+        "shorten sail to topsails",
+        "reduce to topsails",
+        "take her down to topsails"
+      ],
+      "jev": [
+        "strip her to her topsails",
+        "give her just the topsails",
+        "I want her under topsails only"
+      ],
+      "model": []
+    },
+    {
+      "id": "sail-plain",
+      "section": "sails",
+      "status": "active",
+      "canonical": "make sail plain sail",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "make-sail",
+          "preset": "plain sail"
+        }
+      },
+      "lexicon": [
+        "make sail plain sail",
+        "plain sail",
+        "make plain sail",
+        "set plain sail",
+        "make sail, plain sail",
+        "plain sail, Mr Hale"
+      ],
+      "jev": [
+        "get the plain sail on her",
+        "put her under plain sail"
+      ],
+      "model": []
+    },
+    {
+      "id": "sail-all-plain",
+      "section": "sails",
+      "status": "active",
+      "canonical": "make sail all plain sail",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "make-sail",
+          "preset": "all plain sail"
+        }
+      },
+      "lexicon": [
+        "make all plain sail",
+        "all plain sail",
+        "set all plain sail",
+        "make sail all plain sail"
+      ],
+      "jev": [
+        "every stitch of plain sail she'll carry"
+      ],
+      "model": []
+    },
+    {
+      "id": "sail-reefed-topsails",
+      "section": "sails",
+      "status": "active",
+      "canonical": "make sail reefed topsails",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "make-sail",
+          "preset": "reefed topsails"
+        }
+      },
+      "lexicon": [
+        "reefed topsails",
+        "reef topsails",
+        "take a reef in the topsails",
+        "single-reefed topsails",
+        "make sail reefed topsails"
+      ],
+      "jev": [
+        "tuck a reef in the topsails",
+        "one reef in the topsails"
+      ],
+      "model": []
+    },
+    {
+      "id": "sail-close-reefed",
+      "section": "sails",
+      "status": "active",
+      "canonical": "make sail close-reefed topsails",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "make-sail",
+          "preset": "close-reefed topsails"
+        }
+      },
+      "lexicon": [
+        "close-reefed topsails",
+        "close reef the topsails",
+        "make sail close-reefed topsails",
+        "shorten to close-reefed topsails"
+      ],
+      "jev": [
+        "reef the topsails right down"
+      ],
+      "model": []
+    },
+    {
+      "id": "sail-double-reefed-topgallants",
+      "section": "sails",
+      "status": "active",
+      "canonical": "make sail double-reefed topsails and topgallants",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "make-sail",
+          "preset": "double-reefed topsails and topgallants"
+        }
+      },
+      "lexicon": [
+        "double-reefed topsails and topgallants",
+        "make sail double-reefed topsails and topgallants",
+        "double-reefed topsails and t'gallants"
+      ],
+      "jev": [],
+      "model": [
+        "double reef the topsails but keep the topgallants on her"
+      ]
+    },
+    {
+      "id": "sail-storm-staysails",
+      "section": "sails",
+      "status": "active",
+      "canonical": "make sail storm staysails",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "make-sail",
+          "preset": "storm staysails"
+        }
+      },
+      "lexicon": [
+        "storm staysails",
+        "set the storm staysails",
+        "under storm staysails"
+      ],
+      "jev": [
+        "down to her storm canvas"
+      ],
+      "model": []
+    },
+    {
+      "id": "sail-bare-poles",
+      "section": "sails",
+      "status": "active",
+      "canonical": "make sail bare poles",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "make-sail",
+          "preset": "bare poles"
+        }
+      },
+      "lexicon": [
+        "bare poles",
+        "strip her to bare poles",
+        "under bare poles",
+        "take in all sail",
+        "hand all sail"
+      ],
+      "jev": [
+        "furl everything",
+        "get all the canvas off her"
+      ],
+      "model": []
+    },
+    {
+      "id": "sail-courses-close-reefed",
+      "section": "sails",
+      "status": "active",
+      "canonical": "make sail courses and close-reefed topsails",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "make-sail",
+          "preset": "courses and close-reefed topsails"
+        }
+      },
+      "lexicon": [
+        "courses and close-reefed topsails",
+        "make sail courses and close-reefed topsails"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "beat-ne-5",
+      "section": "manoeuvres",
+      "status": "active",
+      "canonical": "beat to NE 5",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "beat-to",
+          "bearing": 45,
+          "distanceNm": 5
+        }
+      },
+      "lexicon": [
+        "beat to NE 5",
+        "beat to north-east five miles",
+        "beat up five miles to the north-east",
+        "beat to nor'east 5 miles"
+      ],
+      "jev": [
+        "work her up to a point five miles to the nor'east"
+      ],
+      "model": []
+    },
+    {
+      "id": "beat-s-2.5",
+      "section": "manoeuvres",
+      "status": "active",
+      "canonical": "beat to S 2.5",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "beat-to",
+          "bearing": 180,
+          "distanceNm": 2.5
+        }
+      },
+      "lexicon": [
+        "beat to S 2.5",
+        "beat two and a half miles to the south",
+        "beat to south 2.5 miles"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "sail-the-course",
+      "section": "marks",
+      "status": "active",
+      "canonical": "sail the course",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "sail-course"
+        }
+      },
+      "lexicon": [
+        "sail the course",
+        "sail course",
+        "carry on round the course",
+        "take her round the course",
+        "sail the rest of the course",
+        "finish the course"
+      ],
+      "jev": [
+        "go round the rest of the marks",
+        "complete the course, Master"
+      ],
+      "model": []
+    },
+    {
+      "id": "round-1-larboard",
+      "section": "marks",
+      "status": "active",
+      "canonical": "round No. 1 to larboard",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "round",
+          "mark": "1",
+          "side": "larboard"
+        }
+      },
+      "lexicon": [
+        "round No. 1 to larboard",
+        "round number one to larboard",
+        "round No. 1 to port",
+        "round the weather mark to larboard",
+        "leave No. 1 to larboard",
+        "round buoy number 1 to larboard",
+        "round No.1 to larboard",
+        "leave the weather mark to port"
+      ],
+      "jev": [
+        "take No. 1 on our larboard hand",
+        "keep the weather mark on the larboard side as we round it",
+        "go round number one leaving it to port"
+      ],
+      "model": []
+    },
+    {
+      "id": "round-2-starboard",
+      "section": "marks",
+      "status": "active",
+      "canonical": "round No. 2 to starboard",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "round",
+          "mark": "2",
+          "side": "starboard"
+        }
+      },
+      "lexicon": [
+        "round No. 2 to starboard",
+        "round the wing mark to starboard",
+        "leave No. 2 to starboard",
+        "round 2 to starboard"
+      ],
+      "jev": [
+        "pass round the wing mark keeping it to starboard"
+      ],
+      "model": []
+    },
+    {
+      "id": "round-3",
+      "section": "marks",
+      "status": "active",
+      "canonical": "round No. 3",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "round",
+          "mark": "3"
+        }
+      },
+      "lexicon": [
+        "round No. 3",
+        "round the leeward mark",
+        "round number three",
+        "round buoy 3"
+      ],
+      "jev": [
+        "go round the leeward mark",
+        "take us round No. 3"
+      ],
+      "model": []
+    },
+    {
+      "id": "make-for-1",
+      "section": "marks",
+      "status": "active",
+      "canonical": "make for No. 1",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "make-for",
+          "target": "1"
+        }
+      },
+      "lexicon": [
+        "make for No. 1",
+        "make for the weather mark",
+        "steer for No. 1",
+        "stand for No. 1",
+        "head for No. 1",
+        "lay a course for No. 1",
+        "make for number one",
+        "stand towards the weather mark",
+        "beat up to No. 1"
+      ],
+      "jev": [
+        "take us to the weather mark",
+        "get us up to No. 1",
+        "shape a course for number one"
+      ],
+      "model": []
+    },
+    {
+      "id": "make-for-boat",
+      "section": "marks",
+      "status": "active",
+      "canonical": "make for the mark boat",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "make-for",
+          "target": "boat"
+        }
+      },
+      "lexicon": [
+        "make for the mark boat",
+        "make for the boat",
+        "steer for the mark boat",
+        "head for the boat"
+      ],
+      "jev": [
+        "run down to the mark boat"
+      ],
+      "model": []
+    },
+    {
+      "id": "make-for-pin",
+      "section": "marks",
+      "status": "active",
+      "canonical": "make for the pin buoy",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "make-for",
+          "target": "pin"
+        }
+      },
+      "lexicon": [
+        "make for the pin",
+        "head for the pin buoy",
+        "make for the pin buoy"
+      ],
+      "jev": [
+        "make our way over to the pin"
+      ],
+      "model": []
+    },
+    {
+      "id": "bring-to-boat",
+      "section": "marks",
+      "status": "active",
+      "canonical": "bring to by the mark boat",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "bring-to",
+          "target": "boat"
+        }
+      },
+      "lexicon": [
+        "bring to by the mark boat",
+        "heave to by the mark boat",
+        "heave to near the boat",
+        "bring to close to the mark boat",
+        "heave her to by the mark boat"
+      ],
+      "jev": [
+        "stop by the mark boat"
+      ],
+      "model": [
+        "come up to the mark boat and heave to there"
+      ]
+    },
+    {
+      "id": "belay",
+      "section": "orders",
+      "status": "active",
+      "canonical": "belay",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "belay"
+        }
+      },
+      "lexicon": [
+        "belay",
+        "belay that",
+        "belay that order",
+        "cancel that",
+        "cancel that order",
+        "as you were",
+        "belay the last order"
+      ],
+      "jev": [
+        "forget that last order",
+        "scratch that"
+      ],
+      "model": []
+    },
+    {
+      "id": "then-tack-make-for-1",
+      "section": "compound",
+      "status": "active",
+      "canonical": "tack, then make for No. 1",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "tack"
+        },
+        "then": {
+          "intent": {
+            "kind": "make-for",
+            "target": "1"
+          }
+        }
+      },
+      "lexicon": [
+        "tack, then make for No. 1",
+        "come about and then make for No. 1",
+        "tack then make for the weather mark"
+      ],
+      "jev": [],
+      "model": [
+        "go about, and once she's round head for No. 1"
+      ]
+    },
+    {
+      "id": "then-topsails-steer-330",
+      "section": "compound",
+      "status": "active",
+      "canonical": "make sail topsails, then steer 330",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "make-sail",
+          "preset": "topsails"
+        },
+        "then": {
+          "intent": {
+            "kind": "steer",
+            "course": {
+              "kind": "absolute",
+              "deg": 330
+            }
+          }
+        }
+      },
+      "lexicon": [
+        "topsails, then steer 330",
+        "make sail topsails, then steer 330"
+      ],
+      "jev": [],
+      "model": [
+        "get her down to topsails and then put her on three-three-zero"
+      ]
+    },
+    {
+      "id": "clarify-steer",
+      "section": "clarify",
+      "status": "active",
+      "canonical": "steer",
+      "expect": {
+        "kind": "clarify",
+        "verb": "steer"
+      },
+      "lexicon": [
+        "steer",
+        "alter course"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "clarify-round-which",
+      "section": "clarify",
+      "status": "active",
+      "canonical": "round the buoy",
+      "expect": {
+        "kind": "clarify",
+        "verb": "round"
+      },
+      "lexicon": [
+        "round the buoy",
+        "round the mark"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "clarify-make-sail-what",
+      "section": "clarify",
+      "status": "active",
+      "canonical": "make sail",
+      "expect": {
+        "kind": "clarify",
+        "verb": "make-sail"
+      },
+      "lexicon": [
+        "make sail",
+        "set more sail"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "clarify-mark-not-seen",
+      "section": "clarify",
+      "status": "active",
+      "canonical": "make for No. 7",
+      "expect": {
+        "kind": "clarify",
+        "verb": "make-for"
+      },
+      "lexicon": [
+        "make for No. 7",
+        "head for the lighthouse"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "no-order",
+      "section": "traps",
+      "status": "active",
+      "canonical": "attack her",
+      "expect": {
+        "kind": "no-order"
+      },
+      "lexicon": [
+        "attack her",
+        "don't tack",
+        "do not wear yet",
+        "what's our heading?",
+        "how's the wind?",
+        "beat to quarters",
+        "splice the mainbrace",
+        "fire as she bears",
+        "pipe the hands to dinner",
+        "good morning, Mr Hale",
+        "very well"
+      ],
+      "jev": [],
+      "model": []
+    }
+  ]
+}

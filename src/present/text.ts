@@ -4,6 +4,7 @@
  * Template variants are chosen from the game time, never from the simulation's RNG, so the
  * presentation cannot change what happens.
  */
+import { distanceWords } from "../core/distance.ts";
 import { allowedWords } from "../exercise/orders.ts";
 import { compassName } from "../core/angles.ts";
 import { beaufortName } from "../weather/beaufort.ts";
@@ -82,6 +83,7 @@ export function describeEvent(e: GameEvent, world: World): string | null {
     case "OrderCompleted": {
       const kind = d.kind;
       const v = world.ship;
+      if (kind === "steer" && d.distanceNm !== undefined) return `We've run our ${distanceWords(Number(d.distanceNm))}, sir. Steady on ${compassName(v.heading)}.`;
       if (kind === "steer") return `Steady as she goes, sir: ${compassName(v.heading)}.`;
       if (kind === "tack" || kind === "wear") return `She's round, sir, on the ${tackOf(world)} tack.`;
       if (kind === "full-and-by") return `Full and by, sir: ${compassName(v.heading)}.`;

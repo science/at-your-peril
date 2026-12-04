@@ -30,6 +30,7 @@ export function issueOrder(world: World, spec: OrderSpec): Order {
   if (world.order) world.order.status = "belayed";
   world.order = order;
   world.watch.steadyFor = 0;
+  world.watch.run = 0;
   const close = crew.weatherliness.closeHauledTwa;
   const side = norm180(env.wind.dir - ship.heading) >= 0 ? 1 : -1;
   // A helm order ends any manoeuvre (hove to included): the yards go back to normal trimming.

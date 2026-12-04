@@ -21,6 +21,38 @@ describe("orders", () => {
     expect(Math.abs(norm180(w.ship.heading - 135))).toBeLessThan(4);
   });
 
+  it("steer for a distance: holds the course until the log shows the distance run, then asks for orders", () => {
+    const w = frigateAtSea({ heading: 90 });
+    const order = issueOrder(w, { kind: "steer", heading: 112.5, distanceNm: 0.93 });
+    sail(w, 120);
+    expect(order.status).toBe("active"); // steady on the course long since, but not done
+    const events = sail(w, 1800, (t) => t.includes("OrderCompleted"));
+    const done = completedOrders(events)[0];
+    expect(done?.data).toMatchObject({ kind: "steer", distanceNm: 0.93 });
+    expect(done?.significance).toBe(2); // wakes the captain, as beat-to does
+    expect(w.watch.run).toBeGreaterThanOrEqual(0.93 * NAUTICAL_MILE);
+    expect(w.watch.run).toBeLessThan(0.93 * NAUTICAL_MILE + 10);
+    expect(w.crew.helm.order).toEqual({ kind: "course", heading: 112.5 }); // she holds her course
+  });
+
+  it("steer for a distance: counts the distance through the water, by the log", () => {
+    const w = frigateAtSea({ heading: 90 });
+    w.current = { east: 0, north: knots(2) }; // a tide setting her north
+    issueOrder(w, { kind: "steer", heading: 90, distanceNm: 0.5 });
+    const x0 = w.ship.x;
+    sail(w, 1800, (t) => t.includes("OrderCompleted"));
+    expect(Math.abs(w.ship.x - x0 - 0.5 * NAUTICAL_MILE)).toBeLessThan(60); // made good east by the log
+  });
+
+  it("a new order starts the log afresh", () => {
+    const w = frigateAtSea({ heading: 90 });
+    issueOrder(w, { kind: "steer", heading: 90, distanceNm: 5 });
+    sail(w, 300);
+    expect(w.watch.run).toBeGreaterThan(500);
+    issueOrder(w, { kind: "steer", heading: 90, distanceNm: 5 });
+    expect(w.watch.run).toBe(0);
+  });
+
   it("make sail: the crew sets the plan while the ship keeps her course", () => {
     const w = frigateAtSea({ heading: 90 });
     issueOrder(w, { kind: "steer", heading: 90 });

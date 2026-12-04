@@ -8,7 +8,8 @@
  */
 import { toDeg } from "../core/angles.ts";
 import type { LatLon } from "../core/geo.ts";
-import { toKnots } from "../core/units.ts";
+import { NAUTICAL_MILE, toKnots } from "../core/units.ts";
+import { distanceWords } from "../core/distance.ts";
 import { desiredHeading, type HelmOrder } from "../crew/helmsman.ts";
 import type { Force, ForceSource } from "../sailing/step.ts";
 import { seaYawSpectrum } from "../sea/effects.ts";
@@ -232,7 +233,7 @@ function shipFrame(world: World): ShipFrame {
     })),
     forces: JSON.parse(JSON.stringify(forces)) as ShipFrame["forces"],
     crew: {
-      order: world.order ? describeOrder(world.order.spec) : null,
+      order: world.order ? describeOrder(world.order.spec) + runSoFar(world) : null,
       sailOrder: world.sailOrder ? describeOrder(world.sailOrder.spec) : null,
       manoeuvre: crew.manoeuvre ? { kind: crew.manoeuvre.kind, phase: crew.manoeuvre.phase } : null,
       helm: { ...helm },
@@ -291,4 +292,12 @@ function exerciseFrame(world: World): ExerciseFrame | null {
       splits: ex.progress.splits.map((x) => ({ ...x })), held: null,
     },
   };
+}
+
+/** For a course order with a distance: how far the log has run so far, for UAT in the god view. */
+function runSoFar(world: World): string {
+  const spec = world.order?.spec;
+  if (spec?.kind !== "steer" || spec.distanceNm === undefined) return "";
+  const run = world.watch.run / NAUTICAL_MILE;
+  return run === 0 ? " (0 run)" : ` (${distanceWords(run < 1 ? Math.round(run * 100) / 100 : run)} run)`;
 }

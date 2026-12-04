@@ -1,0 +1,240 @@
+/**
+ * The lexicon: the offline tier of the layered parse (steps 3 and 4 without a classifier).
+ *
+ * Each frame is an order: the verb phrases that name it, and a strict reader for the rest of the
+ * clause. A clause is understood exactly only when one reading accounts for every word in it.
+ * Leftover words ("don't", "attack", "quarters") mean the clause is not exact, and it goes to the
+ * tiers above rather than being guessed at. This is what keeps the lexicon from being wrong.
+ */
+import type { Intent, IntentKind } from "../orders/directive.ts";
+import { parseCourse } from "./compass.ts";
+import { findDistance, parseDistance } from "../core/distance.ts";
+import type { ParseContext } from "./context.ts";
+import { parseAmount, parseMark, parsePreset, parseRelative, parseSide } from "./slots.ts";
+import { POINT } from "../core/angles.ts";
+
+export type ClauseParse =
+  | { status: "exact"; intent: Intent }
+  | { status: "clarify"; verb: IntentKind; question: string }
+  | { status: "partial"; verbs: IntentKind[] }
+  | { status: "none" };
+
+/** A slot reader's verdict on the rest of the clause: an intent, a missing value, or no fit. */
+type SlotResult = Intent | { missing: string } | null;
+
+interface Frame {
+  verb: IntentKind;
+  /** Verb phrases; "" means the clause may be the slot alone ("nnw", "topsails"). */
+  phrases: string[];
+  read: (rest: string, ctx: ParseContext) => SlotResult;
+}
+
+/** Words that add nothing to an order once its verb is known. */
+const FILLERS = new Set(["her", "us", "now", "smartly", "we'll", "let's", "lets", "put"]);
+
+const clean = (s: string) => s.split(" ").filter((w) => w && !FILLERS.has(w)).join(" ");
+
+const nothing = (intent: Intent) => (rest: string): SlotResult => (rest === "" ? intent : null);
+
+const course = (missing: string) => (rest: string): SlotResult => {
+  if (rest === "") return { missing };
+  const deg = parseCourse(rest);
+  if (deg !== null) return { kind: "steer", course: { kind: "absolute", deg } };
+  // A course and the distance to run on it: "ese 9.3 cables", "330 for 2 miles".
+  const run = findDistance(rest);
+  if (!run || run.index + run.text.length !== rest.length) return null;
+  const head = rest.slice(0, run.index).trim().replace(/ for$/, "");
+  const on = parseCourse(head);
+  return on === null ? null : { kind: "steer", course: { kind: "absolute", deg: on }, distanceNm: run.nm };
+};
+
+const windTurn = (sign: 1 | -1) => (rest: string): SlotResult => {
+  if (rest === "") return { kind: "steer", course: { kind: "wind", deg: sign * POINT } };
+  const deg = parseAmount(rest);
+  return deg === null ? null : { kind: "steer", course: { kind: "wind", deg: sign * deg } };
+};
+
+const relative = (rest: string): SlotResult => {
+  if (rest === "") return { missing: "What course, sir?" };
+  const deg = parseRelative(rest);
+  return deg === null ? null : { kind: "steer", course: { kind: "relative", deg } };
+};
+
+const FRAMES: Frame[] = [
+  {
+    verb: "steer",
+    phrases: ["", "steer", "course", "make your course", "set a course of", "set a course", "come to", "bring her round to",
+      "bring her to", "lay her on", "lay her", "head to course", "head", "make it"],
+    read: course("What course, sir?"),
+  },
+  { verb: "steer", phrases: ["", "bring her", "alter course", "come", "bring"], read: relative },
+  {
+    verb: "steer",
+    phrases: ["luff her", "luff", "luff up", "bring her up", "come up", "keep her up", "closer to the wind"],
+    read: windTurn(1),
+  },
+  {
+    verb: "steer",
+    phrases: ["keep her away", "keep away", "bear away", "bear off", "further off the wind", "off the wind"],
+    read: windTurn(-1),
+  },
+  {
+    verb: "steer",
+    phrases: ["steady as she goes", "steady as you go", "steady so", "steady her", "steady", "keep her so",
+      "hold her steady", "hold your course", "as she goes", "meet her and steady"],
+    read: nothing({ kind: "steer", course: { kind: "relative", deg: 0 } }),
+  },
+  {
+    verb: "full-and-by",
+    phrases: ["full and by", "keep her full and by", "close hauled", "bring her close hauled", "haul your wind", "on a wind",
+      "by the wind", "as close to the wind as she'll lie"],
+    read: (rest) => {
+      if (rest === "") return { kind: "full-and-by" };
+      const tack = parseTack(rest);
+      return tack ? { kind: "full-and-by", tack } : null;
+    },
+  },
+  {
+    verb: "tack",
+    phrases: ["tack", "tack ship", "tack her", "come about", "ready about", "go about", "put her about", "bring her about",
+      "about ship", "stations for stays"],
+    read: nothing({ kind: "tack" }),
+  },
+  {
+    verb: "wear",
+    phrases: ["wear", "wear ship", "wear her", "wear her round", "stand by to wear ship", "wear onto the other tack"],
+    read: nothing({ kind: "wear" }),
+  },
+  {
+    verb: "heave-to",
+    phrases: ["heave to", "heave her to", "lie to", "lay to", "bring her to", "stop her heave to"],
+    read: nothing({ kind: "heave-to" }),
+  },
+  { verb: "beat-to", phrases: ["beat to", "beat up", "beat"], read: (rest) => beat(rest) },
+  {
+    verb: "make-sail",
+    phrases: ["", "make sail", "make", "set", "under", "shorten sail to", "shorten to", "reduce to", "take her down to",
+      "strip her to", "down to"],
+    read: (rest, ctx) => {
+      if (rest === "") return { missing: "What sail shall I make, sir?" };
+      const preset = parsePreset(rest, ctx);
+      return preset ? { kind: "make-sail", preset } : null;
+    },
+  },
+  ...fixedSail({
+    "reefed topsails": ["reef topsails", "reef the topsails", "take a reef in the topsails"],
+    "close-reefed topsails": ["close reef the topsails", "close reef topsails"],
+    "bare poles": ["take in all sail", "hand all sail"],
+  }),
+  { verb: "make-sail", phrases: ["set more sail", "make more sail"], read: (rest) => (rest === "" ? { missing: "How much sail, sir?" } : null) },
+  {
+    verb: "sail-course",
+    phrases: ["sail the course", "sail course", "carry on round the course", "take her round the course", "sail the rest of the course",
+      "finish the course"],
+    read: nothing({ kind: "sail-course" }),
+  },
+  {
+    verb: "round",
+    phrases: ["round", "leave"],
+    read: (rest, ctx) => {
+      const m = /^(.*?)(?: to (larboard|port|starboard))?$/.exec(rest)!;
+      return target(m[1]!, ctx, "Which mark, sir?", (mark) => {
+        const side = m[2] ? parseSide(m[2]) : null;
+        return side ? { kind: "round", mark, side } : { kind: "round", mark };
+      });
+    },
+  },
+  {
+    verb: "make-for",
+    phrases: ["make for", "steer for", "stand for", "head for", "lay a course for", "stand towards", "make towards", "beat up to"],
+    read: (rest, ctx) => target(rest, ctx, "Make for what, sir?", (t) => ({ kind: "make-for", target: t })),
+  },
+  {
+    verb: "bring-to",
+    phrases: ["bring to by", "bring to close to", "bring to near", "heave to by", "heave to near", "heave to close to",
+      "heave her to by", "heave her to near"],
+    read: (rest, ctx) => target(rest, ctx, "Bring to by what, sir?", (t) => ({ kind: "bring-to", target: t })),
+  },
+  {
+    verb: "belay",
+    phrases: ["belay", "belay that", "belay that order", "belay the last order", "cancel that", "cancel that order", "as you were"],
+    read: nothing({ kind: "belay" }),
+  },
+];
+
+/**
+ * A mark named by the rest of the clause. One that is not in sight, or a name that fits none
+ * ("the buoy"), is a question back when the rest is short enough to be meant as a name.
+ */
+function target(rest: string, ctx: ParseContext, ask: string, make: (id: string) => Intent): SlotResult {
+  if (rest === "") return { missing: ask };
+  const id = parseMark(rest, ctx);
+  if (id) return make(id);
+  return rest.split(" ").length <= 3 ? { missing: `I see no ${rest.replace(/^the /, "")} hereabouts, sir. Which mark?` } : null;
+}
+
+/** Phrases that name a sail plan by an action: "reef topsails" means the reefed topsails plan. */
+function fixedSail(plans: Record<string, string[]>): Frame[] {
+  return Object.entries(plans).map(([preset, phrases]) => ({
+    verb: "make-sail" as const,
+    phrases,
+    read: (rest: string, ctx: ParseContext) => (rest === "" && ctx.presets.includes(preset) ? { kind: "make-sail" as const, preset } : null),
+  }));
+}
+
+/** "on the larboard tack", "port tack", "starboard". */
+function parseTack(text: string) {
+  return parseSide(text.replace(/^on (the )?/, "").replace(/ tack$/, ""));
+}
+
+/** A bearing and a distance in either order: "ne 5", "5 miles to the north east". */
+function beat(rest: string): SlotResult {
+  if (rest === "") return { missing: "Beat to where, sir?" };
+  // "ne 5" (miles), "ne 5 cables", "to the north east 5 miles", "5 cables to the north east".
+  const UNIT = "(?:cables?|miles?)";
+  const m = new RegExp(`^(?:(?:to )?(?:the )?(.+?) (\\d+(?:\\.\\d+)?(?: ${UNIT})?)|(\\d+(?:\\.\\d+)? ${UNIT}) (?:to )?(?:the )?(.+))$`).exec(rest);
+  if (!m) return null;
+  const bearing = parseCourse(m[1] ?? m[4]!);
+  const amount = m[2] ?? m[3]!;
+  const distanceNm = /^[\d.]+$/.test(amount) ? Number(amount) : parseDistance(amount) ?? 0;
+  return bearing === null || !(distanceNm > 0) ? null : { kind: "beat-to", bearing, distanceNm };
+}
+
+const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+/** Parse one normalised clause with the lexicon alone. */
+export function parseClause(text: string, ctx: ParseContext): ClauseParse {
+  const successes = new Map<string, Intent>();
+  const clarify: { verb: IntentKind; question: string }[] = [];
+  const matched = new Set<IntentKind>();
+  for (const f of FRAMES) {
+    for (const phrase of f.phrases) {
+      let rest: string, atStart: boolean;
+      if (phrase === "") {
+        rest = text;
+        atStart = false;
+      } else {
+        const m = new RegExp(`(?:^|\\s)${escape(phrase)}(?=\\s|$)`).exec(text);
+        if (!m) continue;
+        matched.add(f.verb);
+        atStart = m.index === 0;
+        rest = (text.slice(0, m.index) + " " + text.slice(m.index + m[0].length)).trim();
+      }
+      const r = f.read(clean(rest), ctx);
+      if (r === null) continue;
+      if ("missing" in r) {
+        if (atStart) clarify.push({ verb: f.verb, question: r.missing });
+        continue;
+      }
+      successes.set(JSON.stringify(r), r);
+    }
+  }
+  if (successes.size === 1) return { status: "exact", intent: [...successes.values()][0]! };
+  if (successes.size > 1) return { status: "partial", verbs: [...matched] };
+  const verbs = new Set(clarify.map((c) => c.verb));
+  if (verbs.size === 1) return { status: "clarify", ...clarify[0]! };
+  return matched.size ? { status: "partial", verbs: [...matched] } : { status: "none" };
+}
+
+// Used by frames added as groups are activated.
+export { parseMark, parsePreset, parseSide };

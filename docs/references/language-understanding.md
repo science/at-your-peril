@@ -64,11 +64,16 @@ involve several departments ("Lay us alongside that frigate, as I intend to boar
   in about 100 ms.
 - **Fit for parsing [INF]:** good at "which of these order kinds is this" and "which side",
   with a "none of these fit" escape. Poor at extracting free values: it "is not a calculator"
-  and does not generate text, so it cannot pull "337.5" or a mark's name out of a sentence. A
-  grammar would still fill the slots.
+  and does not generate text, so it cannot pull "337.5" or a mark's name out of a sentence.
+- **Used as one layer, it fits well [INF, the user's proposal, 2026-12-03]:** let Jev answer
+  only the closed choices (the verb, the side, the purpose, which of the visible marks), and let
+  code read the open values once the verb is known. Knowing the verb makes the value easy to
+  find: for "steer", look for a compass course. All of a clause's questions go in one request.
+  Telemetry of Jev's confirmed answers can then be promoted into a deterministic lexicon. This
+  is the design adopted in `docs/design/command-system.md`.
 - **The key problem [INF]:** a second vendor key on top of an Anthropic key is a hard ask of a
-  player who brings their own key. Jev is a better fit for the officers' *judgements* (does the
-  master speak up?) in milestone 3 than for parsing.
+  player who brings their own key. At about $0.00006 per call, a game-run proxy is an
+  alternative to asking players for one.
 
 ### 5. Claude through the Anthropic API (needs the player's own key)
 

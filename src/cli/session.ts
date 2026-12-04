@@ -3,7 +3,8 @@
  * `execute` runs one command line; `tick` advances real time. Both return lines to print.
  */
 import { appendFileSync, writeFileSync } from "node:fs";
-import { parseCompass } from "../core/angles.ts";
+import { compassName, parseCompass } from "../core/angles.ts";
+import { distanceWords, parseDistance } from "../core/distance.ts";
 import { knots, toKnots } from "../core/units.ts";
 import { orderHelm } from "../crew/master.ts";
 import { belay, estimateWeatherliness, issueOrder } from "../orders/orders.ts";
@@ -96,11 +97,11 @@ export function tick(s: Session, wallSeconds: number): string[] {
 const interruptPrompt = () => "⚑ Your orders, sir? (resume or next to stay the course; belay; or a new order)";
 
 const HELP = `Orders:
-  steer <course>               e.g. steer SW by W, steer 225
+  steer <course> [distance]    e.g. steer SW by W, steer 225, steer ESE 9.3 cables, steer 330 for 2 miles
   full and by [starboard|larboard]
   come about | tack            wear | wear ship            heave to
   make sail <plan>             sails (list the sail plans)
-  beat to <bearing> <miles>    e.g. beat to NE 5
+  beat to <bearing> <distance> e.g. beat to NE 5 (miles), beat to NE 5 cables
   belay
 Sea trials:
   orders                       read the trial's written orders again
@@ -213,8 +214,13 @@ function compress(s: Session, maxSeconds: number, stopOnCompletion: boolean): st
 function parseOrder(lower: string, arg: string, s: Session): OrderSpec | string {
   const world = s.clock.world;
   if (lower.startsWith("steer ")) {
-    const h = parseCompass(arg);
-    return h === null ? `Steer what course, sir? (${arg})` : { kind: "steer", heading: h };
+    // "steer ESE", or with a distance to run: "steer ESE 9.3 cables", "steer 330 for 2 miles".
+    const run = /^(.+?) (?:for )?((?:[\d.]+|half an?|an?|one) (?:cables?|miles?|nm))$/i.exec(arg);
+    const h = parseCompass(run ? run[1]! : arg);
+    const nm = run ? parseDistance(run[2]!) : null;
+    if (h === null) return `Steer what course, sir? (${arg})`;
+    if (run && nm === null) return `How far, sir? (${run[2]})`;
+    return nm === null ? { kind: "steer", heading: h } : { kind: "steer", heading: h, distanceNm: nm };
   }
   if (lower.startsWith("full and by")) {
     const t = lower.includes("starboard") ? "starboard" : lower.includes("larboard") || lower.includes("port") ? "larboard" : undefined;
@@ -228,8 +234,12 @@ function parseOrder(lower: string, arg: string, s: Session): OrderSpec | string 
     const preset = Object.keys(world.cls.presets).find((p) => p.toLowerCase() === sail[2]);
     return preset ? { kind: "make-sail", preset } : `No such sail plan, sir. Try: ${Object.keys(world.cls.presets).join("; ")}`;
   }
-  const beat = /^beat to (.+) ([\d.]+)$/.exec(lower);
-  if (beat && parseCompass(beat[1]!) !== null) return { kind: "beat-to", bearing: parseCompass(beat[1]!)!, distanceNm: Number(beat[2]) };
+  // "beat to NE 5" (miles), "beat to NE 5 cables", "beat to NE 2 miles".
+  const beat = /^beat to (.+?) ([\d.]+)( (?:cables?|miles?|nm))?$/.exec(lower);
+  if (beat && parseCompass(beat[1]!) !== null) {
+    const nm = beat[3] ? parseDistance(beat[2]! + beat[3]) : Number(beat[2]);
+    if (nm) return { kind: "beat-to", bearing: parseCompass(beat[1]!)!, distanceNm: nm };
+  }
   // Sea trials: orders about buoys and boats.
   if (/^sail (the )?course$/.test(lower)) return world.exercise ? { kind: "sail-course" } : "There's no course laid out, sir.";
   const round = /^round (.+?)(?: to (larboard|port|starboard))?$/.exec(lower);
@@ -285,7 +295,7 @@ function course(s: Session): string[] {
 
 function acknowledge(spec: OrderSpec): string {
   switch (spec.kind) {
-    case "steer": return "Aye aye, sir.";
+    case "steer": return spec.distanceNm === undefined ? "Aye aye, sir." : `Aye aye, sir: ${compassName(spec.heading)} for ${distanceWords(spec.distanceNm)}.`;
     case "full-and-by": return "Full and by, sir.";
     case "tack": return "Ready about, sir. Aye aye.";
     case "wear": return "Wear ship, aye aye, sir.";

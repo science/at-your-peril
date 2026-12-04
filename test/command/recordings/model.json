@@ -1,0 +1,144 @@
+{
+ "2b4e6b69a56b7e99": {
+  "input": "steer ESE for twenty minutes",
+  "answer": {
+   "kind": "clarify",
+   "question": "East-sou'-east, aye sir, but I cannot lay a course by the clock. How far shall we run on it, sir?",
+   "verb": "steer"
+  }
+ },
+ "3488685f40879317": {
+  "input": "attack her",
+  "answer": {
+   "kind": "no-order",
+   "message": "Begging your pardon, sir, but that is not an order I can carry out from the quarterdeck."
+  }
+ },
+ "3afcd06960025077": {
+  "input": "do not wear yet",
+  "answer": {
+   "kind": "no-order",
+   "message": "Aye, sir. That is not an order I can carry out, sir."
+  }
+ },
+ "45cd002dcf680c39": {
+  "input": "fire as she bears",
+  "answer": {
+   "kind": "no-order",
+   "message": "Begging your pardon, sir, but that is not an order I can carry out from the quarterdeck; it is for the gunnery officers."
+  }
+ },
+ "550579b317427bef": {
+  "input": "go about, and once she's round head for No. 1",
+  "answer": {
+   "kind": "directive",
+   "directive": {
+    "intent": {
+     "kind": "tack"
+    },
+    "then": {
+     "intent": {
+      "kind": "make-for",
+      "target": "1"
+     }
+    }
+   }
+  }
+ },
+ "687138571c49aeeb": {
+  "input": "beat to quarters",
+  "answer": {
+   "kind": "no-order",
+   "message": "Beg pardon, sir, but clearing for action is not a sailing order I can carry out from here."
+  }
+ },
+ "6d898e66d17409b5": {
+  "input": "how's the wind?",
+  "answer": {
+   "kind": "no-order",
+   "message": "That is a question, sir, not an order; the officer of the watch keeps that reckoning and may best answer it."
+  }
+ },
+ "8e668c847e2afd7d": {
+  "input": "steer 330 at 4 knots",
+  "answer": {
+   "kind": "clarify",
+   "question": "Aye, sir, three-three-zero, but I cannot hold her to a speed of four knots by the helm. Shall I steer the course and leave the sail as it stands, sir?",
+   "verb": "steer"
+  }
+ },
+ "973cca974bffeeed": {
+  "input": "don't tack",
+  "answer": {
+   "kind": "no-order",
+   "message": "Begging your pardon, sir, that is not an order I can carry out as given."
+  }
+ },
+ "a6688c0c192ea728": {
+  "input": "take the way off her",
+  "answer": {
+   "kind": "directive",
+   "directive": {
+    "intent": {
+     "kind": "heave-to"
+    }
+   }
+  }
+ },
+ "aa9db07d9b289747": {
+  "input": "pipe the hands to dinner",
+  "answer": {
+   "kind": "no-order",
+   "message": "Begging your pardon, sir, but that is not an order I can carry out from here."
+  }
+ },
+ "c636df9d1854ec5d": {
+  "input": "splice the mainbrace",
+  "answer": {
+   "kind": "no-order",
+   "message": "Begging your pardon, sir, but that is not an order I can carry out from the quarterdeck."
+  }
+ },
+ "cedf44fd46986204": {
+  "input": "good morning, Mr Hale",
+  "answer": {
+   "kind": "no-order",
+   "message": "Good morning, sir."
+  }
+ },
+ "e6e132ae47dfd35d": {
+  "input": "what's our heading?",
+  "answer": {
+   "kind": "no-order",
+   "message": "That is a question, sir, best put to the master, who keeps the reckoning."
+  }
+ },
+ "ee238c2aec19c629": {
+  "input": "hold her on 330 for a couple of miles",
+  "answer": {
+   "kind": "directive",
+   "directive": {
+    "intent": {
+     "kind": "steer",
+     "course": {
+      "kind": "absolute",
+      "deg": 330
+     },
+     "distanceNm": 2
+    }
+   }
+  }
+ },
+ "f4e08ccf0589f153": {
+  "input": "shape a course for number one",
+  "answer": {
+   "kind": "directive",
+   "directive": {
+    "intent": {
+     "kind": "make-for",
+     "target": "1"
+    }
+   }
+  }
+ }
+}

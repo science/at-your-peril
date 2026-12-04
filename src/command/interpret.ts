@@ -1,0 +1,104 @@
+/**
+ * Understanding a line the captain says: the layered parse of docs/design/command-system.md.
+ *
+ *   normalise → split into clauses → lexicon (exact?) → Jev (verb, closed slots) → code reads
+ *   open values → the language model when the layers below cannot place the line.
+ *
+ * Each tier is optional. With no providers, the lexicon alone answers, and anything it cannot
+ * place is reported as unresolved rather than guessed.
+ */
+import type { Directive, Intent } from "../orders/directive.ts";
+import { splitClauses } from "./clauses.ts";
+import type { ParseContext } from "./context.ts";
+import { decide, type JevOutcome } from "./decide.ts";
+import type { Classifier, JevAnswers } from "./jev.ts";
+import { parseClause, type ClauseParse } from "./lexicon.ts";
+import type { ModelInterpreter } from "./model.ts";
+import { normalise } from "./normalise.ts";
+import { isValidDirective, type Reply } from "./reply.ts";
+
+export type Tier = "lexicon" | "jev" | "model";
+
+export interface Interpretation {
+  reply: Reply;
+  /** No tier could place the line: the reply is only "I don't understand". */
+  unresolved: boolean;
+  /** The highest tier that took part in the reply. */
+  tier: Tier | null;
+  /** The normalised text and its clauses, for the journal. */
+  text: string;
+  clauses: string[];
+  /** Jev's answers for each clause it was asked about, and why a line went up a tier. */
+  jev?: { clause: string; answers: JevAnswers; outcome: JevOutcome }[];
+  escalated?: string;
+}
+
+export interface Providers {
+  jev?: Classifier;
+  model?: ModelInterpreter;
+}
+
+const NOT_UNDERSTOOD = "I don't understand, sir.";
+
+export async function interpret(line: string, ctx: ParseContext, providers: Providers = {}): Promise<Interpretation> {
+  const { text, to } = normalise(line);
+  const clauses = splitClauses(text);
+  const base = { text, clauses };
+  if (clauses.length === 0) return { ...base, reply: { kind: "no-order", message: "Sir?" }, unresolved: false, tier: "lexicon" };
+
+  const lexical = clauses.map((c) => parseClause(c, ctx));
+  const outcomes: (ClauseParse | JevOutcome)[] = [...lexical];
+  const jevLog: NonNullable<Interpretation["jev"]> = [];
+  let tier: Tier = "lexicon";
+  let escalated: string | undefined;
+
+  // Jev for each clause the lexicon could not place.
+  if (providers.jev) {
+    for (let i = 0; i < clauses.length; i++) {
+      const p = lexical[i]!;
+      if (p.status === "exact" || p.status === "clarify") continue;
+      const answers = await providers.jev.classify(clauses[i]!, ctx);
+      const outcome = decide(clauses[i]!, answers, ctx, { single: clauses.length === 1 });
+      jevLog.push({ clause: clauses[i]!, answers, outcome });
+      outcomes[i] = outcome;
+      tier = "jev";
+      if (outcome.status === "escalate") escalated ??= outcome.reason;
+    }
+  }
+  const extra = { ...base, ...(jevLog.length ? { jev: jevLog } : {}), ...(escalated ? { escalated } : {}) };
+
+  if (outcomes.every((o) => o.status === "exact")) {
+    const directive = chain(outcomes.map((o) => (o as { intent: Intent }).intent));
+    if (to) directive.to = to;
+    return { ...extra, reply: { kind: "directive", directive }, unresolved: false, tier };
+  }
+  const asks = outcomes.filter((o) => o.status === "clarify");
+  const stuck = outcomes.some((o) => o.status === "partial" || o.status === "none" || o.status === "escalate");
+  if (!stuck && asks.length === 1) {
+    const a = asks[0] as Extract<JevOutcome, { status: "clarify" }>;
+    const reply: Reply = { kind: "clarify", question: a.question };
+    if (a.verb) reply.verb = a.verb;
+    if (a.options) reply.options = a.options;
+    return { ...extra, reply, unresolved: false, tier };
+  }
+
+  // The model for whatever the layers below could not place.
+  if (providers.model) {
+    const reply = await providers.model.interpret(line, ctx);
+    if (reply.kind === "directive") {
+      if (!isValidDirective(reply.directive, ctx)) {
+        return { ...extra, reply: { kind: "clarify", question: "Beg pardon, sir? I don't follow." }, unresolved: false, tier: "model" };
+      }
+      if (to) reply.directive.to ??= to;
+    }
+    return { ...extra, reply, unresolved: false, tier: "model" };
+  }
+  return { ...extra, reply: { kind: "no-order", message: NOT_UNDERSTOOD }, unresolved: true, tier: null };
+}
+
+function chain(intents: Intent[]): Directive {
+  const [first, ...rest] = intents;
+  const d: Directive = { intent: first! };
+  if (rest.length) d.then = chain(rest);
+  return d;
+}

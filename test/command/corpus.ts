@@ -1,0 +1,110 @@
+/**
+ * The commands fixture (test/command/fixtures/commands.json): canonical orders, their
+ * equivalent phrasings, and the reply each must produce. See docs/design/command-system.md,
+ * "Building Part 1 test-first".
+ */
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import type { Directive, Intent, IntentKind } from "../../src/orders/directive.ts";
+import type { ParseContext } from "../../src/command/context.ts";
+import type { Reply } from "../../src/command/reply.ts";
+
+export type Tier = "lexicon" | "jev" | "model";
+
+export type Expect =
+  | { kind: "directive"; intent: Intent; then?: Omit<Directive, "to"> }
+  | { kind: "clarify"; verb?: IntentKind }
+  | { kind: "no-order" };
+
+export interface Group {
+  id: string;
+  section: string;
+  status: "todo" | "active";
+  canonical: string;
+  expect: Expect;
+  lexicon: string[];
+  jev: string[];
+  model: string[];
+}
+
+export interface Corpus {
+  version: number;
+  context: ParseContext;
+  groups: Group[];
+}
+
+export interface Line { text: string; tier: Tier; group: Group }
+
+export function loadCorpus(): Corpus {
+  return JSON.parse(readFileSync(join(import.meta.dirname, "fixtures", "commands.json"), "utf8")) as Corpus;
+}
+
+export function linesOf(g: Group): Line[] {
+  return [
+    ...g.lexicon.map((text) => ({ text, tier: "lexicon" as const, group: g })),
+    ...g.jev.map((text) => ({ text, tier: "jev" as const, group: g })),
+    ...g.model.map((text) => ({ text, tier: "model" as const, group: g })),
+  ];
+}
+
+const close = (a: number, b: number) => Math.abs(a - b) < 1e-6;
+
+function sameIntent(a: Intent, b: Intent): boolean {
+  if (a.kind !== b.kind) return false;
+  const x = a as Record<string, unknown>, y = b as Record<string, unknown>;
+  const keys = new Set([...Object.keys(x), ...Object.keys(y)]);
+  for (const k of keys) {
+    const u = x[k], v = y[k];
+    if (typeof u === "number" && typeof v === "number") { if (!close(u, v)) return false; continue; }
+    if (u && v && typeof u === "object") { if (JSON.stringify(u, num) !== JSON.stringify(v, num)) return false; continue; }
+    if (u !== v) return false;
+  }
+  return true;
+}
+const num = (_k: string, v: unknown) => (typeof v === "number" ? Math.round(v * 1e6) / 1e6 : v);
+
+function sameChain(a: Omit<Directive, "to"> | undefined, b: Omit<Directive, "to"> | undefined): boolean {
+  if (!a || !b) return !a && !b;
+  return sameIntent(a.intent, b.intent) && sameChain(a.then, b.then);
+}
+
+/** Does a reply meet the expectation? (The addressee is not compared.) */
+export function meets(reply: Reply, expect: Expect): boolean {
+  if (reply.kind !== expect.kind) return false;
+  if (reply.kind === "directive" && expect.kind === "directive") return sameChain(reply.directive, expect);
+  if (reply.kind === "clarify" && expect.kind === "clarify") return expect.verb === undefined || reply.verb === expect.verb;
+  return true;
+}
+
+/** A reply in words, for test failure messages. */
+export const show = (r: Reply): string => JSON.stringify(r.kind === "directive" ? r.directive : r);
+
+/** The order kind an expectation calls for, if any. */
+const kindOf = (e: Expect): IntentKind | undefined => (e.kind === "directive" ? e.intent.kind : e.kind === "clarify" ? e.verb : undefined);
+
+/**
+ * A safe miss: not the order, but a question back that offers the right kind of order ("tack,
+ * or wear?" when wear was meant). The captain answers it and nothing wrong has been done.
+ */
+export function safe(reply: Reply, expect: Expect): boolean {
+  const k = kindOf(expect);
+  return reply.kind === "clarify" && k !== undefined && (reply.verb === k || (reply.options ?? []).includes(k));
+}
+
+export type Score = "right" | "asked" | "unresolved" | "wrong" | "unrecorded";
+
+/** Tally of outcomes by tier, printed after a fixture run. */
+export class Scorecard {
+  readonly counts: Record<string, Record<Score, number>> = {};
+  readonly notes: string[] = [];
+  add(tier: Tier, score: Score, note?: string): void {
+    const t = (this.counts[tier] ??= { right: 0, asked: 0, unresolved: 0, wrong: 0, unrecorded: 0 });
+    t[score]++;
+    if (note && score !== "right") this.notes.push(`${score.padEnd(10)} [${tier}] ${note}`);
+  }
+  toString(): string {
+    const rows = Object.entries(this.counts).map(([tier, c]) =>
+      `  ${tier.padEnd(8)} right ${c.right}, asked ${c.asked}, unresolved ${c.unresolved}, wrong ${c.wrong}, unrecorded ${c.unrecorded}`);
+    return ["Scorecard:", ...rows, ...this.notes.map((n) => `  ${n}`)].join("\n");
+  }
+}

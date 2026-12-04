@@ -1,0 +1,91 @@
+/**
+ * Recorded answers from the paid tiers, so tests and replays never need a live call.
+ *
+ * Each answer is filed under a hash of the exact request (the clause and every question's
+ * wording, or the line, context and prompt), so a changed question misses its recording rather
+ * than replaying a stale answer. With a live provider attached, calls go live and are recorded.
+ */
+import { createHash } from "node:crypto";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { dirname } from "node:path";
+import type { ParseContext } from "./context.ts";
+import { jevRequest, type Classifier, type JevAnswers } from "./jev.ts";
+import { modelRequestKey, type ModelInterpreter } from "./model.ts";
+import type { Reply } from "./reply.ts";
+
+export class NotRecorded extends Error {
+  constructor(what: string) {
+    super(`No recorded answer for ${what}. Run with LIVE_JEV=1 / LIVE_GM=1 to record one.`);
+  }
+}
+
+export const hashOf = (value: unknown) => createHash("sha256").update(JSON.stringify(value)).digest("hex").slice(0, 16);
+
+interface Entry { input: string; answer: unknown }
+
+/** A JSON file of answers keyed by request hash. */
+export class Recording {
+  readonly entries: Record<string, Entry>;
+  #dirty = false;
+  readonly #used = new Set<string>();
+
+  constructor(readonly file: string) {
+    this.entries = existsSync(file) ? (JSON.parse(readFileSync(file, "utf8")) as Record<string, Entry>) : {};
+  }
+
+  get<T>(key: string): T | undefined {
+    this.#used.add(key);
+    return this.entries[key]?.answer as T | undefined;
+  }
+
+  put(key: string, input: string, answer: unknown): void {
+    this.entries[key] = { input, answer };
+    this.#used.add(key);
+    this.#dirty = true;
+  }
+
+  /**
+   * Write the file (sorted, so diffs stay small) if anything was recorded. With prune, after a
+   * live run over the whole fixture, answers that were not asked for are dropped as stale.
+   */
+  save(opts: { prune?: boolean } = {}): void {
+    if (!this.#dirty) return;
+    mkdirSync(dirname(this.file), { recursive: true });
+    const kept = Object.entries(this.entries).filter(([k]) => !opts.prune || this.#used.has(k));
+    const sorted = Object.fromEntries(kept.sort(([a], [b]) => a.localeCompare(b)));
+    writeFileSync(this.file, JSON.stringify(sorted, null, 1) + "\n");
+    this.#dirty = false;
+  }
+}
+
+export class RecordedClassifier implements Classifier {
+  constructor(readonly recording: Recording, readonly live?: Classifier) {}
+
+  async classify(clause: string, ctx: ParseContext): Promise<JevAnswers> {
+    const key = hashOf(jevRequest(clause, ctx));
+    if (this.live) {
+      const answer = await this.live.classify(clause, ctx);
+      this.recording.put(key, clause, answer);
+      return answer;
+    }
+    const answer = this.recording.get<JevAnswers>(key);
+    if (!answer) throw new NotRecorded(`Jev on "${clause}"`);
+    return answer;
+  }
+}
+
+export class RecordedModel implements ModelInterpreter {
+  constructor(readonly recording: Recording, readonly live?: ModelInterpreter) {}
+
+  async interpret(line: string, ctx: ParseContext): Promise<Reply> {
+    const key = hashOf(modelRequestKey(line, ctx));
+    if (this.live) {
+      const answer = await this.live.interpret(line, ctx);
+      this.recording.put(key, line, answer);
+      return answer;
+    }
+    const answer = this.recording.get<Reply>(key);
+    if (!answer) throw new NotRecorded(`the model on "${line}"`);
+    return structuredClone(answer);
+  }
+}

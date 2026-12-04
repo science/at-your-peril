@@ -7,3 +7,7 @@ coverage/
 .DS_Store
 *.log
 traces/
+
+# API keys for local play and live tests (never commit)
+credentials/
+env.production

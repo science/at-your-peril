@@ -1,0 +1,149 @@
+/**
+ * The language model: the top tier of the layered parse, for lines the lexicon and Jev cannot
+ * place (compound orders, unusual phrasing). It only translates words into a Reply. It never
+ * decides what is possible; the engine validates whatever it returns.
+ *
+ * The output schema is flat (one object per order with nullable fields) rather than a union, so
+ * it stays within what structured outputs accept and is easy to validate.
+ */
+import { z } from "zod";
+import type { Intent, IntentKind } from "../orders/directive.ts";
+import type { ParseContext } from "./context.ts";
+import type { Reply } from "./reply.ts";
+
+export interface ModelInterpreter {
+  interpret(line: string, ctx: ParseContext): Promise<Reply>;
+}
+
+const KINDS = ["steer", "full-and-by", "tack", "wear", "heave-to", "make-sail", "beat-to", "sail-course", "round", "make-for",
+  "bring-to", "belay"] as const satisfies readonly IntentKind[];
+const SIDE = z.enum(["larboard", "starboard"]).nullable();
+
+const OrderSchema = z.object({
+  kind: z.enum(KINDS),
+  course_kind: z.enum(["absolute", "relative", "wind"]).nullable(),
+  degrees: z.number().nullable(),
+  tack: SIDE,
+  preset: z.string().nullable(),
+  bearing: z.number().nullable(),
+  distance_nm: z.number().nullable(),
+  mark: z.string().nullable(),
+  side: SIDE,
+});
+
+export const ModelOutputSchema = z.object({
+  kind: z.enum(["directive", "clarify", "no-order"]),
+  orders: z.array(OrderSchema),
+  clarify_about: z.enum(KINDS).nullable(),
+  words: z.string(),
+});
+
+export type ModelOutput = z.infer<typeof ModelOutputSchema>;
+
+export const MODEL = "claude-opus-5-5";
+
+export const SYSTEM_PROMPT = `You interpret orders given by the captain of a Royal Navy sailing frigate, about 1800, to his officers. You translate the captain's words into structured orders. You never judge whether an order is wise or possible; the ship's officers do that.
+
+Return one of:
+- kind "directive": the captain gave one or more orders. Put them in "orders" in the sequence they are to be carried out ("tack, then make for No. 1" is two orders).
+- kind "clarify": the captain gave an order but left out something the officers need (which mark, what course, what sail), or it could mean two different orders. Set "clarify_about" to the order kind, and put the officer's short question in "words".
+- kind "no-order": the words are not one of the orders below: a question, a greeting or remark, an order NOT to do something, or an order of a kind not listed (gunnery, the crew, signals, meals).
+Always put the officer's short reply, in period voice, in "words". The officer knows nothing you are not told here: never state a fact about the ship, the wind, the sea, the enemy or the crew, and never say that anything will be done for a "no-order". For a "no-order", say only that it is not an order the officer can carry out, or for a question, that the captain should ask it of the officer who keeps that reckoning; for a greeting, return it.
+
+The order kinds and their fields (set every field not used to null):
+- "steer": course_kind and degrees, and distance_nm if the captain gives a distance to run on the course ("steer ESE for 9.3 cables"), else null. A cable is a tenth of a nautical mile, so 9.3 cables is 0.93.
+  - course_kind "absolute": degrees true (0 = north, 90 = east). Compass points are 11.25 degrees each: NNE 22.5, NE 45, NW by N 326.25; "a quarter north" adds or subtracts 2.8125 towards north, "half" 5.625.
+  - course_kind "relative": a turn from the present heading, + to starboard (right), - to larboard (port, left). "Two points to starboard" is +22.5.
+  - course_kind "wind": a turn relative to the wind, + towards the wind (luff, bring her up), - away from it (bear away, keep her away). One point unless an amount is given.
+  - "Steady", "keep her so": relative 0.
+- "full-and-by": sail close-hauled; tack "larboard" or "starboard" if a tack is named, else null.
+- "tack" (bow through the wind: come about, go about), "wear" (stern through the wind, also gybe or veer), "heave-to" (stop by backing sails; also lie to, bring her to).
+- "make-sail": preset, which must be exactly one of the sail plans listed in the situation.
+- "beat-to": work to windward to a point at bearing (degrees true) and distance_nm (nautical miles; a bare number is miles).
+- "sail-course": sail the rest of the marked trial course.
+- "round": round a mark; mark is its id from the situation; side "larboard" or "starboard" if the captain says which side to leave it, else null.
+- "make-for": sail to a mark; mark is its id.
+- "bring-to": sail to a mark and heave to close by it; mark is its id.
+- "belay": cancel the last order.
+
+Only name marks and sail plans listed in the situation. If the captain names a mark that is not listed, or one that fits several, return "clarify".
+Never drop part of an order. If the captain gives something these orders cannot hold, such as a speed ("at 4 knots"), or a time ("for twenty minutes"), return "clarify" and ask about it.`;
+
+/** The situation the captain can see, for the user turn. */
+function situation(ctx: ParseContext): string {
+  const marks = ctx.marks.map((m) => `- id "${m.id}": ${[m.name, ...m.aliases].join(", also called ")}`).join("\n") || "- none in sight";
+  return `Sail plans: ${ctx.presets.map((p) => `"${p}"`).join(", ")}\nMarks in sight:\n${marks}`;
+}
+
+/** What identifies a request, for recorded answers: a changed prompt misses its recording. */
+export function modelRequestKey(line: string, ctx: ParseContext) {
+  return { model: MODEL, system: SYSTEM_PROMPT, situation: situation(ctx), line };
+}
+
+type Order = ModelOutput["orders"][number];
+
+/** One order from the model as an Intent, or the kind of order whose values are missing. */
+function toIntent(o: Order): Intent | { missing: IntentKind } {
+  const need = <T>(v: T | null): v is T => v !== null;
+  switch (o.kind) {
+    case "steer":
+      if (!need(o.course_kind) || !need(o.degrees)) return { missing: "steer" };
+      return need(o.distance_nm)
+        ? { kind: "steer", course: { kind: o.course_kind, deg: o.degrees }, distanceNm: o.distance_nm }
+        : { kind: "steer", course: { kind: o.course_kind, deg: o.degrees } };
+    case "full-and-by": return o.tack ? { kind: "full-and-by", tack: o.tack } : { kind: "full-and-by" };
+    case "make-sail": return need(o.preset) ? { kind: "make-sail", preset: o.preset } : { missing: "make-sail" };
+    case "beat-to":
+      return need(o.bearing) && need(o.distance_nm) ? { kind: "beat-to", bearing: o.bearing, distanceNm: o.distance_nm } : { missing: "beat-to" };
+    case "round":
+      if (!need(o.mark)) return { missing: "round" };
+      return o.side ? { kind: "round", mark: o.mark, side: o.side } : { kind: "round", mark: o.mark };
+    case "make-for": return need(o.mark) ? { kind: "make-for", target: o.mark } : { missing: "make-for" };
+    case "bring-to": return need(o.mark) ? { kind: "bring-to", target: o.mark } : { missing: "bring-to" };
+    default: return { kind: o.kind };
+  }
+}
+
+/** The model's output as a Reply. */
+export function toReply(out: ModelOutput): Reply {
+  if (out.kind === "no-order") return { kind: "no-order", message: out.words };
+  if (out.kind === "clarify" || out.orders.length === 0) {
+    const r: Reply = { kind: "clarify", question: out.words || "Beg pardon, sir?" };
+    if (out.clarify_about) r.verb = out.clarify_about;
+    return r;
+  }
+  const intents = out.orders.map(toIntent);
+  const missing = intents.find((i): i is { missing: IntentKind } => "missing" in i);
+  if (missing) return { kind: "clarify", verb: missing.missing, question: out.words || "Beg pardon, sir?" };
+  const [first, ...rest] = intents as Intent[];
+  let directive = { intent: first! } as Extract<Reply, { kind: "directive" }>["directive"];
+  const head = directive;
+  for (const i of rest) { directive.then = { intent: i }; directive = directive.then; }
+  return { kind: "directive", directive: head };
+}
+
+/** Claude through the Anthropic SDK. Reads ANTHROPIC_API_KEY unless a key is given. */
+export class ClaudeInterpreter implements ModelInterpreter {
+  #client: Promise<{ beta: { messages: { parse: (p: unknown) => Promise<{ parsed_output: unknown; stop_reason: string }> } } }>;
+  #format: Promise<unknown>;
+
+  constructor(opts: { apiKey?: string } = {}) {
+    this.#client = import("@anthropic-ai/sdk").then(({ default: Anthropic }) => new Anthropic({ apiKey: opts.apiKey }) as never);
+    this.#format = import("@anthropic-ai/sdk/helpers/beta/zod").then(({ betaZodOutputFormat }) => betaZodOutputFormat(ModelOutputSchema));
+  }
+
+  async interpret(line: string, ctx: ParseContext): Promise<Reply> {
+    const client = await this.#client;
+    const res = await client.beta.messages.parse({
+      model: MODEL,
+      max_tokens: 4000,
+      betas: ["server-side-fallback-2026-07-01"],
+      fallbacks: "default",
+      output_config: { effort: "low", format: await this.#format },
+      system: [{ type: "text", text: SYSTEM_PROMPT, cache_control: { type: "ephemeral" } }],
+      messages: [{ role: "user", content: `${situation(ctx)}\n\nThe captain says: "${line}"` }],
+    });
+    if (res.stop_reason === "refusal" || !res.parsed_output) return { kind: "clarify", question: "Beg pardon, sir? I didn't catch that." };
+    return toReply(ModelOutputSchema.parse(res.parsed_output));
+  }
+}

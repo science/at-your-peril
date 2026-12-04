@@ -8,7 +8,7 @@
 import { norm180, POINT } from "../core/angles.ts";
 import type { LatLon } from "../core/geo.ts";
 import { Rng } from "../core/rng.ts";
-import { knots, toKnots } from "../core/units.ts";
+import { KNOT, NAUTICAL_MILE, knots, toKnots } from "../core/units.ts";
 import { apparentWind } from "../sailing/apparent.ts";
 import { rigCheck } from "../sailing/rig-loads.ts";
 import { bestBrace, trimToWind } from "../sailing/trim.ts";
@@ -72,6 +72,8 @@ interface Watch {
   easedFor: Record<string, number>;
   abackFor: number;
   steadyFor: number;
+  /** Metres run through the water, by the log, since the helm order in force was given. */
+  run: number;
 }
 
 export interface WorldSetup {
@@ -123,7 +125,7 @@ export function createWorld(setup: WorldSetup): World {
     tel: null,
     watch: {
       windDir: setup.wind.from, windForce: beaufortForce(setup.wind.kn),
-      overpressed: {}, easedFor: {}, abackFor: 0, steadyFor: 0,
+      overpressed: {}, easedFor: {}, abackFor: 0, steadyFor: 0, run: 0,
     },
   };
 }
@@ -243,7 +245,9 @@ function updateOrders(world: World, crewEvents: CrewEvent[], tel: Telemetry): Ga
   const t = world.t;
   const complete = (o: Order) => {
     o.status = "completed";
-    events.push({ t, type: "OrderCompleted", significance: 2, data: { orderId: o.id, kind: o.spec.kind } });
+    const data: Record<string, unknown> = { orderId: o.id, kind: o.spec.kind };
+    if (o.spec.kind === "steer" && o.spec.distanceNm !== undefined) data.distanceNm = o.spec.distanceNm;
+    events.push({ t, type: "OrderCompleted", significance: 2, data });
   };
   const sail = world.sailOrder;
   if (sail && crewEvents.some((e) => e.type === "SailPlanSet")) {
@@ -270,6 +274,12 @@ function updateOrders(world: World, crewEvents: CrewEvent[], tel: Telemetry): Ga
       done = crewEvents.some((e) => e.type === "RouteDone");
       break;
     case "steer":
+      if (spec.distanceNm !== undefined) {
+        world.watch.run += Math.max(0, tel.speedKn) * KNOT * DT;
+        done = world.watch.run >= spec.distanceNm * NAUTICAL_MILE;
+        break;
+      }
+    // falls through: a plain course order is done once she is steady on it
     case "full-and-by": {
       const helm = world.crew.helm.order;
       const error = helm.kind === "course" ? norm180(helm.heading - world.ship.heading)

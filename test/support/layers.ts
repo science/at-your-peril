@@ -18,6 +18,7 @@ export const LAYER_RANK: Record<string, number> = {
   present: 6,
   inspect: 6,
   cli: 7,
+  command: 7,
 };
 
 const IMPORT_RE = /^\s*(?:import|export)\b[^"']*from\s+["'](\.{1,2}\/[^"']+)["']/;
