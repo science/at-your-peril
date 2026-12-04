@@ -449,6 +449,10 @@ What each severity does:
 This uses the interrupt the game already has ("⚑ Your orders, sir?", stay the course or belay)
 and the existing significance levels, so auto-pause needs no new rule.
 
+Concerns raised over time, when the situation changes after an order was given (a new course,
+a wind shift), are planned separately in `officers-who-notice.md`. They reuse the `Concern`
+type with a severity of `inquiry`.
+
 ### First checks, using what exists now
 
 - **Dead angle:** a course inside close-hauled. The master's weatherliness figures already come

@@ -190,6 +190,38 @@ Engine-plan phases 8 and 9 plus the career layer.
 
 The first-person quarterdeck view stays after milestone 6; it needs stable engine interfaces.
 
+## Long-term direction: a crew RPG (the user's direction, 2026-12-03)
+
+The game is in part a role-playing game, with a twist. The player does not level up his own
+character. The captain develops his officers and crew, and how he treats them decides how they
+grow.
+
+- **Now: a competent baseline.** Every officer is perfectly competent, unafraid of the captain
+  and respectful, so his performance is 100%. This is the reference that later attributes are
+  measured against, and it stays testable on its own.
+- **Attributes that affect specific parts of the job.** For the master: noticing, the timing of
+  his advice, the quality of his judgement of sail, his candour. For the officer of the watch:
+  when he calls the captain. For the gunner, the boatswain and the lieutenants, their own
+  departments. The existing hooks are `CrewSkill` (seamanship, master, training, which already
+  modify sail handling and trim) and the agent profiles in `officer-agents.md`.
+- **Status that changes over time,** through treatment and experience:
+  - Treatment: how the captain answers advice, praise and blame, punishment, fairness, leave,
+    prize money, and recommendations for promotion.
+  - Experience: actions fought, gales weathered, time at sea together.
+  - Effects either way: skill, confidence and loyalty grow, or the officer turns sullen and
+    silent. Men may run.
+- **Across commissions:** good officers and men follow their captain to his next ship, as
+  "followers" did in the period. Protégés are promoted, midshipman to lieutenant. A captain's
+  following is a career asset.
+- **Where it lands:**
+  - Milestone 3: attributes as modifiers, and whether an officer notices and speaks up. The first
+    concrete case is the master's inquiries in `officers-who-notice.md`.
+  - Milestone 5: treatment and discipline during a cruise.
+  - Milestone 6: progression across commissions, and followers.
+- **Guard rails:** every attribute degrades the baseline through a modifier or a seeded roll,
+  never through a separate code path. Tests pin the baseline, and each attribute's effect is
+  tested against it.
+
 ## Cross-cutting work
 
 | Thread | What to do | Needed by |

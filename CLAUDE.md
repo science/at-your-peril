@@ -36,7 +36,8 @@ All plans and references live in the repo. There is no outside context. Read in 
 7. `docs/design/milestone-1-a-ship-that-sails.md`: the milestone 1 plan (built), the model for
    how a milestone plan is written
 8. `docs/design/dev-visualizer.md`: the god view (built) and how to use it for UAT
-9. `docs/references/`: methodology sources, Jev research, sailing-model research, the naval
+9. `docs/design/officers-who-notice.md`: officers who notice stale sail and speak up (proposed)
+10. `docs/references/`: methodology sources, Jev research, sailing-model research, the naval
    glossary and sources
 
 Record new decisions in `docs/design/decisions.md` as they are made.

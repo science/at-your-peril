@@ -3,6 +3,20 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-03 (officers who notice; the crew RPG as long-term direction)
+
+- **A competent master notices when the sail set no longer suits, and asks** (the user's
+  direction). After a course or wind change, he waits for the captain to order the change. If
+  the captain does not, he raises it as an inquiry with a proposal: "Shall I take in the studding
+  sails, sir?" The plan is `officers-who-notice.md`, awaiting the user's go-ahead.
+- **For now every officer is perfectly competent, unafraid and respectful,** so his performance
+  is 100% (the user's direction). This baseline is the reference that later attributes degrade
+  from.
+- **Long-term: a crew RPG.** The player develops his officers and crew rather than his own
+  character. Their attributes affect parts of their jobs, and their status changes with
+  treatment and experience. Added to `roadmap.md` as the long-term direction, landing across
+  milestones 3, 5 and 6.
+
 ## 2026-12-03 (studding sails and the `all sail` plan)
 
 - **The Apollo class carries studding sails** (the user's question: did this class have them?
