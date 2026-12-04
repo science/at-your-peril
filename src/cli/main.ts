@@ -57,6 +57,7 @@ async function main(argv: string[]): Promise<void> {
 
   console.log("At Your Peril: a ship that sails.\n");
   console.log(scenario.describe);
+  if (session.clock.world.exercise) console.log(["", ...execute(session, "orders"), ""].join("\n"));
   if (viz) console.log(`Dev visualizer: ${viz.url}`);
   if (log) {
     console.log(`Replaying ${log.entries.length} orders from ${args.replay} (seed ${args.seed})...`);

@@ -127,6 +127,8 @@ describe("a sea trial in the frame", () => {
     expect(ex.path[1]).toEqual(at("1"));
     expect(ex.progress).toMatchObject({ started: false, leg: 0, elapsed: null, penalties: 0, finished: false, total: null });
     expect(ex.next).toBe("the start line");
+    expect(ex.orders[0]).toBe("By the Port Admiral at Plymouth.");
+    expect(ex.orders.at(-1)).toMatch(/at your peril\.$/);
     expect(JSON.parse(JSON.stringify(ex))).toEqual(ex);
   });
 

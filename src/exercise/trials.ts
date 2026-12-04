@@ -82,22 +82,8 @@ const BEAT_START = { across: 900, up: -2.5 * CABLE, heading: BEAT };
 
 export interface TrialSpec { title: string; describe: string; layout: () => Layout }
 
+/** In the order they are sailed: the first trial is windward and leeward (the user's choice). */
 export const TRIALS: Record<string, TrialSpec> = {
-  "out-and-back": {
-    title: "Out and back",
-    describe: "Reach out to No. 1, a mile across the wind; round it to starboard, wearing round; reach back across the line.",
-    layout: () => outAndBack("out-and-back", "Out and back"),
-  },
-  "out-and-back-tide": {
-    title: "Out and back, with the tide",
-    describe: "Out and back with a 1½-knot stream setting to windward, against the wind: she must be steered up-tide of the course she makes good.",
-    layout: () => {
-      const set = WIND_FROM, kn = knots(1.5);
-      return outAndBack("out-and-back-tide", "Out and back, with the tide", {
-        east: kn * Math.sin((set * Math.PI) / 180), north: kn * Math.cos((set * Math.PI) / 180),
-      });
-    },
-  },
   "windward-leeward": {
     title: "Windward and leeward",
     describe: "Cross the line, beat up to No. 1 a mile and a half to windward, round it to larboard, run down through the gate and back across the line.",
@@ -114,6 +100,21 @@ export const TRIALS: Record<string, TrialSpec> = {
       }),
       start: BEAT_START,
     }),
+  },
+  "out-and-back": {
+    title: "Out and back",
+    describe: "Reach out to No. 1, a mile across the wind; round it to starboard, wearing round; reach back across the line.",
+    layout: () => outAndBack("out-and-back", "Out and back"),
+  },
+  "out-and-back-tide": {
+    title: "Out and back, with the tide",
+    describe: "Out and back with a 1½-knot stream setting to windward, against the wind: she must be steered up-tide of the course she makes good.",
+    layout: () => {
+      const set = WIND_FROM, kn = knots(1.5);
+      return outAndBack("out-and-back-tide", "Out and back, with the tide", {
+        east: kn * Math.sin((set * Math.PI) / 180), north: kn * Math.cos((set * Math.PI) / 180),
+      });
+    },
   },
   triangle: {
     title: "The triangle",

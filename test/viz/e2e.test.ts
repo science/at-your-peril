@@ -227,6 +227,7 @@ describe.skipIf(!RUN)("the god-view page in a sea trial", () => {
     expect(trial).toMatch(/Windward and leeward/);
     expect(trial).toMatch(/1\. mark 1, leave to larboard: \d+:\d\d:\d\d|1\. mark 1, leave to larboard: \d+:\d\d/);
     expect(trial).toMatch(/par: \d/);
+    expect(await page.textContent("#orders")).toMatch(/at your peril\./);
     expect(await page.textContent("#hud")).toMatch(/Windward and leeward: next the gate/);
     expect(await page.textContent("#log")).toMatch(/No\. 1 rounded, sir/);
     // The page zoomed out to the whole course by itself when the trial's first frame arrived.

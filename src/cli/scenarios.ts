@@ -28,7 +28,7 @@ export const SCENARIOS: Record<string, { describe: string; create: (seed?: numbe
   },
   // Sea trials (src/exercise/trials.ts): off Plymouth, wind north-east force 4.
   ...Object.fromEntries(Object.entries(TRIALS).map(([name, t]) => [name, {
-    describe: `Sea trials: ${t.title}. ${t.describe}\nHMS Apollo under topsails, three cables short of the start. Type course and marks; par is the master's time.`,
+    describe: `Sea trials: ${t.title}. ${t.describe}\nHMS Apollo under topsails, three cables short of the start. Your orders follow; type orders to read them again, course for the legs, marks for bearings.`,
     create: (seed?: number) => createTrial(name, seed ?? 1),
   }])),
 };

@@ -13,7 +13,7 @@ const names = Object.keys(TRIALS);
 
 describe("the sea-trials library", () => {
   it("has the five trials and the tidal variant", () => {
-    expect(names).toEqual(["out-and-back", "out-and-back-tide", "windward-leeward", "triangle", "narrows", "bring-to"]);
+    expect(names).toEqual(["windward-leeward", "out-and-back", "out-and-back-tide", "triangle", "narrows", "bring-to"]);
   });
 
   it("every trial sets out buoys and names only buoys that are there", () => {

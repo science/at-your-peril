@@ -20,6 +20,7 @@ import { describeOrder, perceive, type CaptainView } from "../present/view.ts";
 import type { Hand } from "../core/marks.ts";
 import type { Pt } from "../core/shapes.ts";
 import { legRay, waypoint } from "../exercise/course.ts";
+import { trialOrders } from "../exercise/orders.ts";
 
 export const FRAME_VERSION = 1;
 
@@ -98,6 +99,8 @@ export interface ExerciseFrame {
   par: number | null;
   /** What to sail for next, in words ("No. 1 to larboard"), or null when finished. */
   next: string | null;
+  /** The captain's written orders for the trial, by paragraph. */
+  orders: string[];
 }
 
 export type FrameEvent = GameEvent & { text: string | null };
@@ -256,7 +259,7 @@ function exerciseFrame(world: World): ExerciseFrame | null {
   };
   const next = perceive(world).trial?.next;
   const base = {
-    trial: ex.trial, title: ex.title, par: ex.par,
+    trial: ex.trial, title: ex.title, par: ex.par, orders: trialOrders(world),
     next: next ? `${next.name}${next.side ? ` to ${next.side}` : ""}` : null,
   };
   const p = ex.progress;

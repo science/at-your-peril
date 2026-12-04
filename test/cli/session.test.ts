@@ -162,6 +162,14 @@ describe("the REPL in a sea trial", () => {
     expect(execute(s, "round no. 9")[0]).toMatch(/no\. 9/i);
   });
 
+  it("reads the captain his orders for the trial", async () => {
+    const s = await trialSession();
+    const o = execute(s, "orders").join("\n");
+    expect(o).toMatch(/^By the Port Admiral at Plymouth/);
+    expect(o).toMatch(/at your peril\.$/);
+    expect(execute(session(), "orders")[0]).toMatch(/no written orders/i);
+  });
+
   it("outside a trial there is no course to sail", () => {
     expect(execute(session(), "sail the course")[0]).toMatch(/no course/i);
   });

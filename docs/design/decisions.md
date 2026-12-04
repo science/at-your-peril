@@ -3,6 +3,42 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-03 (the order parser, Part 1 of the command system)
+
+- **Orders are understood in layers** (the user's design): first a deterministic normaliser
+  and lexicon; then Jev, which picks the order from a closed list; then code, which reads the
+  values (course, points, mark); and the language model only when those layers cannot place the
+  line. Built in `src/command/` at rank 7, beside `cli`. The Directive types are in
+  `src/orders/directive.ts`.
+- **Never confidently wrong.** A clause is exact only if one reading uses every word. A
+  close call becomes the officer's question ("tack, or wear?"). The fixture test fails on any
+  wrong answer and allows a safe question back.
+- **The player brings both keys** (Anthropic and TypeSafe). The game is an open-source
+  simulator, not a product. Development keys are in the gitignored `credentials/env.production`.
+- **Paid answers are recorded** under a hash of the exact request, and tests replay them
+  offline. Live runs (`./scripts/test.sh live`) are for changes to the parser, the fixture or
+  the question wording. Rules for when else to run them are still to be set.
+- **Jev's "is this an order at all?" check is three yes/no questions** (a question, a
+  negation, or not about sailing), each with its own threshold. Negation is also caught by
+  words in code. One mixed question was too noisy.
+- **Parsing takes Jev's top answer and does not sample it.** The captain's meaning is not a
+  matter of chance. This is an exception to the rule that AI answers are drawn with the seeded
+  random number generator.
+- **The model's words may not state facts or promise actions.** All state comes from the
+  simulation.
+
+## 2026-12-03 (trial orders)
+
+- **Each trial opens with written orders to the captain** (user's direction): from the Port
+  Admiral at Plymouth, ending "Hereof nor you nor any of you may fail, as you will answer the
+  contrary at your peril." They are generated from the trial's own buoys, course, stream, sail
+  plan and par (`src/exercise/orders.ts`), so they always match the level, and they give only
+  bearings and distances, as a first-person captain's mode will need. Shown when the scenario
+  starts, by the REPL's `orders` command, and in the god view's Orders panel (frame field
+  `exercise.orders`).
+- **Windward and leeward is the first trial** (user's choice). The others follow in the order:
+  out and back, out and back with the tide, the triangle, the narrows, bring to.
+
 ## 2026-12-03 (sea trials Part A built)
 
 - **Build all of sea trials, Parts A to D, gunnery included, but no firing at derelicts**

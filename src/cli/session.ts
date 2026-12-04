@@ -11,6 +11,7 @@ import type { GameEvent, World } from "../orders/world.ts";
 import type { OrderSpec } from "../orders/types.ts";
 import { describeEvent, duration, progressReport, shipsTime, statusLine } from "../present/text.ts";
 import { findObject } from "../objects/objects.ts";
+import { trialOrders } from "../exercise/orders.ts";
 import { perceive, type CaptainView } from "../present/view.ts";
 import { RATES, advance, createClock, pause, resume, runUntil, type Clock } from "../time/controller.ts";
 import { scheduleWindChange } from "../weather/wind.ts";
@@ -102,6 +103,7 @@ const HELP = `Orders:
   beat to <bearing> <miles>    e.g. beat to NE 5
   belay
 Sea trials:
+  orders                       read the trial's written orders again
   marks                        the buoys and boats in sight     course   the trial and progress
   round <mark> [to larboard|starboard]    make for <mark>    bring to by <mark>
   sail the course              (the master sails the rest of it; par is his time)
@@ -135,6 +137,7 @@ export function execute(s: Session, line: string): string[] {
     if (cmd === "status" || cmd === "s") return status(s);
     if (cmd === "sails") return [Object.keys(world.cls.presets).join("; ")];
     if (cmd === "marks") return marks(s);
+    if (cmd === "orders") return s.clock.world.exercise ? trialOrders(s.clock.world).flatMap((p, i) => (i ? ["", p] : [p])) : ["There are no written orders, sir."];
     if (cmd === "course") return course(s);
     if (cmd === "pause") { pause(s.clock); return ["Paused."]; }
     if (cmd === "resume" || cmd === "go") { resume(s.clock); return [`Carry on (×${s.clock.rate}).`]; }

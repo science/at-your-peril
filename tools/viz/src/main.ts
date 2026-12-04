@@ -429,10 +429,18 @@ function panels(frame: Frame): void {
   if (selected) $("inspector").textContent = JSON.stringify(frame.ships.find((x) => x.id === selected) ?? null, (_k, v) => (typeof v === "number" ? Math.round(v * 1000) / 1000 : v), 1);
 }
 
-/** The trial in hand: the legs, the time on each, penalties and par. */
+let ordersShown = "";
+
+/** The trial in hand: its written orders, the legs, the time on each, penalties and par. */
 function trialPanel(frame: Frame): void {
   const box = $("trial"), ex = frame.exercise;
   (box.parentElement as HTMLElement).hidden = !ex;
+  const orders = $("orders"), text = ex?.orders?.join("\n") ?? "";
+  (orders.parentElement as HTMLElement).hidden = !text;
+  if (text !== ordersShown) {
+    ordersShown = text;
+    orders.innerHTML = (ex?.orders ?? []).map((p) => `<p>${p.replace(/&/g, "&amp;").replace(/</g, "&lt;")}</p>`).join("");
+  }
   if (!ex) return;
   const p = ex.progress, t = (s: number) => dur(s);
   const rows: string[] = [`<div><b>${ex.title}</b></div>`];
