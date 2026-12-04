@@ -10,7 +10,7 @@ import { createCharts, clock } from "./charts.ts";
 import { fitScale, rangeBearing, screenToWorld, shipDrawScale, worldToScreen, type Camera, type Pt } from "./geometry.ts";
 import { COLORS, createScene, draw, type Layers, type View } from "./render.ts";
 import { createStore, type PlacedEvent } from "./store.ts";
-import { armLeg, clearMarks, clickMark, createMarks } from "./bearings.ts";
+import { armLeg, clearMarks, clickMark, createMarks, undoLeg } from "./bearings.ts";
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const hex = (n: number) => `#${n.toString(16).padStart(6, "0")}`;
@@ -35,7 +35,7 @@ const replay = { playing: false, rate: 5 };
 const cam = { cx: 0, cy: 0, scale: 1.4, rotation: 0 };
 let ghost: { x: number; y: number; heading: number }[] | null = null;
 let ruler: { a: Pt; b: Pt } | null = null;
-/** Bearing marks: click the water; q then click for a bearing between points; c clears. */
+/** Bearing marks: click the water; q then click for a bearing between points; x takes the last back; c clears. */
 const bearings = createMarks();
 let selected: string | null = null;
 let ws: WebSocket | null = null;
@@ -282,6 +282,7 @@ function wireMap(app: Application): void {
     if (t && (t.tagName === "INPUT" || t.tagName === "SELECT" || t.tagName === "TEXTAREA")) return; // typing an order
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     if (e.key === "q") armLeg(bearings);
+    else if (e.key === "x") undoLeg(bearings);
     else if (e.key === "c") clearMarks(bearings);
     else if (e.key === "Escape") bearings.armed = false;
     else return;

@@ -1,7 +1,8 @@
 /**
  * Bearing marks for the god view, a testing aid: click the water for the bearing and range from
  * the ship (kept live as she moves); press q and click again for the bearing from the last point
- * to the new one (chainable); press c to clear them all. Pure state, drawn by render.ts.
+ * to the new one (chainable); press x to take back the last such leg, with q armed again at its
+ * start so the next click replaces it; press c to clear them all. Pure state, drawn by render.ts.
  */
 import { compassName, norm180 } from "../../../src/core/angles.ts";
 import { formatDistance, rangeBearing, type Pt } from "./geometry.ts";
@@ -29,6 +30,14 @@ export function clickMark(m: BearingMarks, p: Pt): void {
 /** q: the next click is the far end of a bearing from the last point (no point yet: nothing). */
 export function armLeg(m: BearingMarks): void {
   m.armed = m.last !== null;
+}
+
+/** x: delete the last leg and arm q from its start, so the next click lays it again (no legs: nothing). */
+export function undoLeg(m: BearingMarks): void {
+  const leg = m.legs.pop();
+  if (!leg) return;
+  m.last = leg.a;
+  m.armed = true;
 }
 
 export function clearMarks(m: BearingMarks): void {

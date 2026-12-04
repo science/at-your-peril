@@ -244,13 +244,17 @@ describe.skipIf(!RUN)("the god-view page in a sea trial", () => {
     expect(errors).toEqual([]);
   });
 
-  it("measures bearings: a click from the ship, q and a click between points, c clears", async () => {
+  it("measures bearings: a click from the ship, q and a click between points, x takes it back, c clears", async () => {
     const marks = () => page.evaluate(() => { const b = (window as unknown as { __viz: VizHandle }).__viz.bearings; return { pins: b.pins.length, legs: b.legs.length, armed: b.armed }; });
     await page.mouse.click(150, 520); // open water, well away from the ship in the middle of the map
     expect(await marks()).toEqual({ pins: 1, legs: 0, armed: false });
     await page.keyboard.press("q");
     expect((await marks()).armed).toBe(true);
     await page.mouse.click(300, 140);
+    expect(await marks()).toEqual({ pins: 1, legs: 1, armed: false });
+    await page.keyboard.press("x"); // take the leg back; q is armed again from its start
+    expect(await marks()).toEqual({ pins: 1, legs: 0, armed: true });
+    await page.mouse.click(320, 160);
     expect(await marks()).toEqual({ pins: 1, legs: 1, armed: false });
     await page.waitForTimeout(300);
     if (SHOTS) await page.screenshot({ path: join(SHOTS, "bearings.png") });

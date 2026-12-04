@@ -216,8 +216,9 @@ V0 to V3 make it useful for UAT. V4 makes bugs reportable. V5 is a tuning aid an
 - Bearing marks, a testing aid (added 2026-12-03): click the water to mark a point; a dashed
   line from the ship gives its true bearing, compass point, range and angle off her head, and
   follows her as she moves. Press `q`, then click, for a fixed bearing and range from the last
-  point to the new one; `q` again chains on from there. Esc cancels a `q`, and `c` clears every
-  mark. The keys do nothing while typing in the order box. The captain's equivalent in the fog
+  point to the new one; `q` again chains on from there. `x` deletes the last of those legs and
+  arms `q` again at its start, so the next click lays it afresh (pressed again, it walks back down
+  the chain). Esc cancels a `q`, and `c` clears every mark. The keys do nothing while typing in the order box. The captain's equivalent in the fog
   of war (bearings by compass from the quarterdeck) is still to be designed.
 - `./scripts/test.sh viz` builds the page and runs the browser smoke test.
 

@@ -1,6 +1,6 @@
-/** The god view's bearing marks: click a point for its bearing and range from the ship; q, then a click, for a bearing between points; c clears. */
+/** The god view's bearing marks: click a point for its bearing and range from the ship; q, then a click, for a bearing between points; x takes back the last of those; c clears. */
 import { describe, expect, it } from "vitest";
-import { armLeg, bearingLabel, clearMarks, clickMark, createMarks, shipLabel } from "../../tools/viz/src/bearings.ts";
+import { armLeg, bearingLabel, clearMarks, clickMark, createMarks, shipLabel, undoLeg } from "../../tools/viz/src/bearings.ts";
 
 describe("bearing marks", () => {
   it("a click marks a point, measured from the ship", () => {
@@ -35,6 +35,30 @@ describe("bearing marks", () => {
     armLeg(m);
     clearMarks(m);
     expect(m).toEqual(createMarks());
+  });
+
+  it("x deletes the last leg and arms q again from its start, so the next click replaces it", () => {
+    const m = createMarks();
+    clickMark(m, { x: 0, y: 0 });
+    armLeg(m);
+    clickMark(m, { x: 0, y: 500 });
+    armLeg(m);
+    clickMark(m, { x: 500, y: 500 });
+    undoLeg(m);
+    expect(m.legs).toEqual([{ a: { x: 0, y: 0 }, b: { x: 0, y: 500 } }]);
+    expect(m.last).toEqual({ x: 0, y: 500 });
+    expect(m.armed).toBe(true);
+    clickMark(m, { x: -500, y: 500 });
+    expect(m.legs[1]).toEqual({ a: { x: 0, y: 500 }, b: { x: -500, y: 500 } });
+    undoLeg(m);
+    undoLeg(m); // back down the chain
+    expect(m.legs).toEqual([]);
+    expect(m.last).toEqual({ x: 0, y: 0 });
+    expect(m.armed).toBe(true);
+    expect(m.pins).toEqual([{ x: 0, y: 0 }]); // the points measured from the ship stay
+    undoLeg(m); // no legs left: nothing changes
+    expect(m.pins).toEqual([{ x: 0, y: 0 }]);
+    expect(m.armed).toBe(true);
   });
 
   it("labels give the true bearing with its compass point, the range, and from the ship the angle off her head", () => {
