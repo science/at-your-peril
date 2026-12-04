@@ -4,8 +4,12 @@ Two research notes came back on 2026-12-04:
   docs/references/first-lieutenant-duties.md   who did what on a frigate's quarterdeck, c. 1800
   docs/references/period-language.md           174 verbatim excerpts of period shipboard speech
 
-Nothing below has been changed in the game yet. Write your answer after each "YOUR CALL:" line
-(yes, no, or anything else), and I will apply them. Item numbers in brackets point to the
+STATUS (2026-12-04): your answers below are applied and pushed. A: the master speaks. B: alert
+only. C: "Shall we". D1 to D13: as you chose (D2 kept as it was; D11 with "Hands about ship!" and
+"Off tacks and sheets!" joined to "Helm's a-lee!"). D14: helm orders stay modern; the period's
+tiller sense is noted in docs/design/roadmap.md as an "ultra realism" option.
+
+Write your answer after each "YOUR CALL:" line (yes, no, or anything else). Item numbers in brackets point to the
 "Notes for the game's lines" section of period-language.md, which gives the evidence.
 
 
@@ -28,7 +32,7 @@ Options:
   2. The first lieutenant keeps them all, but relays the master: "The master makes it, sir,
      that we shall leave No. 2 to starboard."
   3. Leave it as built.
-YOUR CALL:
+YOUR CALL: 1. master should speak. Let's try to keep accurate to the period.
 
 
 === B. Should the officer of the watch act, not only cry out? ===
@@ -36,7 +40,7 @@ YOUR CALL:
 The Regulations (Lieutenant, article XIII; also 1790) let the officer of the watch alter course
 without orders to avoid immediate danger. Today he only cries out, under a minute from contact.
 He could put the helm over himself and report it: "Buoy right ahead, sir! Hard a-starboard!"
-YOUR CALL:
+YOUR CALL: Alert only. The captain is on deck and therefore, I believe, the officer in charge. I believe article XIII applies when the captain is not present?
 
 
 === C. "Shall I" or "Shall we"? ===
@@ -46,7 +50,7 @@ first lieutenant, who could give the master an order. The language note finds th
 period example an officer proposing a movement of the ship says "Shall we...?" ("shall we wear
 round, sir?", "Shall we haul our wind, sir?"), keeping "Shall I...?" for what he does himself.
 Proposal: "Shall we bear up and leave it to larboard, sir?", "Shall we heave to, sir?"   [1]
-YOUR CALL:
+YOUR CALL: Shall we (period accurate preference)
 
 
 === D. Line by line (the language note's proposals) ===
@@ -55,81 +59,81 @@ D1. Standing into danger                                                        
     now:  No. 1 is right ahead, sir, and closing. On this heading I make it we'll run it down.
     new:  No. 1 is right ahead, sir. As she lies, I fear we shall run on board of it.
     ("heading" as a noun, "I make it" and "closing" are not attested.)
-YOUR CALL:
+YOUR CALL: new
 
 D2. The officer of the watch's cry                                                         [3]
     now:  No. 1 close aboard, right ahead, sir! Her course will touch it.
     new:  No. 1 right ahead, sir, close aboard!
-YOUR CALL:
+YOUR CALL: now
 
 D3. A course order done                                                                    [4]
     now:  Steady as she goes, sir: south-west.
     new:  Steady, sir: south-west.
-YOUR CALL:
+YOUR CALL: new
 
 D4. Strain on the spars                                                                    [5]
     now:  The fore topgallant mast is complaining, sir.
     new:  I'm afraid of the fore-topgallant mast, sir. / She's over-pressed, sir.
-YOUR CALL:
+YOUR CALL: new
 
 D5. Headed                                                                                 [6]
     now:  She's headed, sir: the wind has come ahead of our course and the sails are lifting.
     new:  The wind has headed us, sir. She's broken off two points, and the weather leeches are
           lifting.
-YOUR CALL:
+YOUR CALL: new 
 
 D6. Overstanding                                                                           [7]
     now:  I believe we've overstood No. 2 a little, sir. She'd fetch it on the other tack now.
     new:  I believe we have stood on too far, sir. She would fetch No. 2 on the other tack now.
     ("overstood" is a modern racing term. Also, the corpus shows "a little" said when she has
     stood on for miles: the words should grow with the distance.)
-YOUR CALL:
+YOUR CALL: new
 
 D7. The clock                                                                              [8]
     now:  We're over the line, sir. The clock is running. / The clock's running hard against us.
     new:  We're across the line, sir, and I've noted the time. / Time is against us, sir.
-YOUR CALL:
+YOUR CALL: new
 
 D8. Making no ground                                                                       [9]
     now:  We're not closing No. 3, sir: she's making no ground toward it.
     new:  We gain nothing on No. 3, sir; she makes no way toward it.
-YOUR CALL:
+YOUR CALL: new
 
 D9. Sail set                                                                               [10]
     now:  Sail set as ordered, sir.
     new:  She's under all plain sail, sir.  (naming what she is under)
-YOUR CALL:
+YOUR CALL: new
 
 D10. The wrong hand                                                                        [11]
     now:  This course leaves No. 2 to starboard, sir, and the course wants it to larboard.
     new:  As she lies, sir, we shall leave No. 2 to starboard, and our orders are to leave it
           to larboard.
-YOUR CALL:
+YOUR CALL: new
 
 D11. The manoeuvre calls                                                                   [12]
     "Stations for stays" is not attested: use "Ready about!" or "Hands about ship!".
     Wearing: "Hands wear ship! Up helm!", then "Square the after yards!" ("gybe" is a
     fore-and-aft term). Heaving to: "Back the main topsail!". Optionally add "Off tacks and
     sheets!" between "Helm's a-lee!" and "Mainsail haul!".
-YOUR CALL:
+YOUR CALL: Remove stations for stays, and then "Hands about ship" (instead of ready about). Wearing and heaving to look good. "Off tacks and sheets" is a good term to use at that moment of the tack.
 
 D12. Missed stays                                                                          [13]
     now:  She's missed stays, sir! Falling off on the old tack.
     new:  She's missed stays, sir! She's falling off on her former tack.
-YOUR CALL:
+YOUR CALL: new
 
 D13. Veering and backing                                                                   [15]
     In Falconer (1769) "veer" means the wind coming more aft, relative to the ship, not
     clockwise. Report the effect and the new direction: "The wind's hauling forward, sir: west
     by south now." / "The wind's come aft, sir: north-west now."
-YOUR CALL:
+YOUR CALL: Yes on both hauling forward and wind's come aft as ways to say which direction the wind is shifting. It makes sense: indicate change relative to the point of sail not to the direction of wind via compass or clockwise shifting. The important data is: Is the wind moving towards the head or aft of the ship as the adjustment follows directly that from that info.
 
 D14. Helm orders typed by the player                                                       [3]
     Period helm orders use "port", never "larboard", and in the tiller sense: "starboard the
     helm" turns her head to larboard. The order parser has no helm orders at all today; it
     takes "port" only as a direction ("alter course two points to port" turns her left).
     Should it learn "hard a-starboard", "port the helm", "up helm" in the period (tiller) sense?
-YOUR CALL:
+YOUR CALL: I'm a little confused here. On ship with a wheel, the commands still refer to the tiller direction? So starboard the helm means put the rudder in the direction of port and turn the board to port (b/c the tiller would be pointed to starboard)? Even though the wheel and rudder (and ship!) would be turned to port? Is that period accurate? That might be a bridge too far for period accuracy in terms of confusing a player without lots of training.
 
 
 === E. Anything else ===

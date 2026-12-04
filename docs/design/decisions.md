@@ -3,6 +3,45 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-04 (raising a matter again; the master's voice; the period's words)
+
+- **Whether an officer speaks again after a no is a coded rule, not a Jev judgement.** The user
+  saw that every disagreement between the rules and Jev in the labels file was this one question.
+  It is a matter of discipline (report, recommend, obey), so the game states it and tests it.
+- **The rule (`REASK` in `src/orders/officers.ts`):** a matter is a kind of finding plus what it
+  is about (the buoy, the mark and tack, the sail plan proposed). After a no, or an order of the
+  captain's own instead, the officer waits by the nature of the threat, doubling with each further
+  no, up to a cap: danger 2 minutes (cap 8), harm 10 (30), strain 5 (20), opportunity 15 (60),
+  objectives once only. A matter a level worse may be raised again at once, but never twice inside
+  a minute. The memory outlives course changes and orders (so changing course and back does not
+  undo a no) and forgets a matter gone for a while (the time allowed never, within a trial). A yes
+  closes the matter.
+- **Why levels as well as cooldowns:** the user's examples. Being in range of the enemy's guns is
+  a risk the captain chose and should not be repeated on a timer; a reef ahead should be repeated as
+  it nears. A category alone cannot separate those, so each check reports how bad the matter is now.
+- **Jev does not classify threats.** Each finding comes from code that already knows its nature.
+  Jev's place is free text: later, perhaps, reading the captain's reply ("I know it, I mean to pass
+  close" as a long cooldown; "don't speak of it again" as silence).
+- **The master speaks of dangers on the course** (the user's call A): standing into danger, the
+  wrong hand, finishing early, overstanding, losing the station, per the 1808 Regulations (Master,
+  art. XXVI). The first lieutenant keeps ground made and the time allowed. The reckoning is labelled
+  the master's in the god view. The code's names stay `lieutenant.ts` and `LieutenantState`.
+- **The officer of the watch only cries out** (call B): with the captain on deck and conning, the
+  captain has the deck. Article XIII would apply if a later milestone lets the captain go below.
+- **"Shall we...?" for a movement of the ship** (call C), and the line rewrites the user chose
+  (D1 to D13): period wording everywhere, except where clarity is at stake. The officer of the
+  watch's cry keeps its present words. Wind shifts are reported relative to her ("hauling forward",
+  "come aft"), because that is what the sail trimmer needs. "Off tacks and sheets!" joins
+  "Helm's a-lee!" in one call, because the manoeuvre has no phase between it and "Mainsail haul!".
+- **Helm orders stay modern** (D14). Period helm orders were in the tiller's sense ("starboard the
+  helm" turned her to port). That is noted in the roadmap as an "ultra realism" option.
+- **The corpus no longer samples matters already raised.** Regenerated: 73 situations; rules and
+  Jev agree on all 73. The review file now lists only the 16 close calls (Jev's care 0.3 to 0.7),
+  nearly all the first lieutenant's "we gain nothing on the mark".
+- **Found on the way:** the estimate of the finish jumps by thousands of seconds within minutes
+  while she is hove to. The time allowed is therefore never forgotten mid-trial, and its tests
+  check levels, not exact figures. The estimate itself is not yet fixed.
+
 ## 2026-12-04 (the first lieutenant and Jev: the corpus run)
 
 - **The user approved paid Jev runs as part of the test suite.** `./scripts/test.sh live` asks

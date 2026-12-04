@@ -147,7 +147,7 @@ export function generate(scenarios = SCENARIOS): CorpusSituation[] {
 
 /** The questions put to Jev for each situation: atomic yes-or-no questions (docs/references/jev.md). */
 export const LIEUTENANT_QUESTIONS = {
-  care: { type: "noul", instructions: "A competent first lieutenant, who trusts and respects his captain, would bring this to the captain's attention now." },
+  care: { type: "noul", instructions: "A competent officer in his place, who trusts and respects his captain, would bring this to the captain's attention now." },
   urgent: { type: "noul", instructions: "This needs the captain's attention at once: waiting even a minute or two could cost something that matters." },
 } as const;
 
@@ -205,44 +205,68 @@ const CODED_WORDS: Record<Coded, string> = {
 };
 const LABEL_LINE = "LABEL (raise, leave or skip):";
 
+/** Jev's care in this range is a close call: worth the user's judgement. */
+export const UNSURE: [number, number] = [0.3, 0.7];
+
 /**
- * The review document: every situation as the first lieutenant knew it, what the game's rules had
- * him do, and Jev's judgement, with a line for the user's label and note. Disagreements come first.
+ * The review document: the situations worth the user's time (all of them with `all`), each as the
+ * officer knew it, what the game's rules had him do, and Jev's judgement, with a line for the user's
+ * label and note. Worth his time: Jev and the rules at odds, Jev unsure (care within UNSURE), or Jev
+ * not asked. Disagreements come first, then the close calls by kind of finding.
  */
-export function reviewText(situations: CorpusSituation[], jev: Recording): string {
+export function reviewText(situations: CorpusSituation[], jev: Recording, opts: { all?: boolean } = {}): string {
   const answer = (s: CorpusSituation) => jev.get<LieutenantAnswer>(hashOf(lieutenantRequest(s)));
-  const disagrees = (s: CorpusSituation) => { const a = answer(s); return a !== undefined && (a.care >= 0.5) !== RAISES[s.coded]; };
-  const ordered = [...situations.filter(disagrees), ...situations.filter((s) => !disagrees(s))];
-  const nDis = situations.filter(disagrees).length;
+  const why = (s: CorpusSituation): string | null => {
+    const a = answer(s);
+    if (!a) return "Jev was not asked about it.";
+    if ((a.care >= 0.5) !== RAISES[s.coded]) return `The rules and Jev disagree (care ${a.care.toFixed(2)}).`;
+    if (a.care >= UNSURE[0] && a.care <= UNSURE[1]) return `Jev is unsure (care ${a.care.toFixed(2)}).`;
+    return null;
+  };
+  const rank = (s: CorpusSituation) => (why(s)?.startsWith("The rules") ? 0 : why(s)?.startsWith("Jev is") ? 1 : why(s) ? 2 : 3);
+  const listed = (opts.all ? situations : situations.filter((s) => why(s) !== null))
+    .map((s, i) => ({ s, i }))
+    .sort((p, q) => opts.all ? Math.min(rank(p.s), 1) - Math.min(rank(q.s), 1) || p.i - q.i
+      : rank(p.s) - rank(q.s) || (rank(p.s) === 1 ? p.s.kind.localeCompare(q.s.kind) || (answer(p.s)!.care - answer(q.s)!.care) : 0) || p.i - q.i)
+    .map((x) => x.s);
+  const left = situations.length - listed.length;
   const scenario = new Map(SCENARIOS.map((sc) => [sc.id, sc.describe]));
   const head = [
-    "THE FIRST LIEUTENANT: SITUATIONS TO LABEL",
+    "THE OFFICERS' JUDGEMENT: SITUATIONS TO LABEL",
     "",
-    "Each block is one moment from a scripted run of a sea trial: what the first lieutenant knew",
-    "(the words Jev was given, with no figures), what the game's coded rules had him do, and",
-    "Jev's answer to \"would a competent first lieutenant, who trusts and respects his captain,",
-    "bring this to the captain's attention now?\" (care), and \"does it need his attention at",
-    "once?\" (urgent), each from 0 to 1. Jev's verdict is raise when care is 0.5 or more.",
+    "Each block is one moment from a scripted run of a sea trial: what the officer knew (the words",
+    "Jev was given, with no figures), what the game's coded rules had him do, and Jev's answer to",
+    "\"would a competent officer in his place, who trusts and respects his captain, bring this to",
+    "the captain's attention now?\" (care), and \"does it need his attention at once?\" (urgent),",
+    "each from 0 to 1. Jev's verdict is raise when care is 0.5 or more. The master speaks of dangers",
+    "on the course; the first lieutenant of the captain's aims (ground made, the time allowed).",
     "",
     "Please fill in the LABEL line with raise (he should speak now or very soon), leave (he",
     "should hold his tongue), or skip; and add anything you like after NOTE: (it may run on over",
     "several lines, up to a blank line). Blocks left empty are ignored. Then run:",
     "    npx tsx src/cli/lieutenant-corpus.ts import",
     "",
-    "In every run the captain answers no to every question, so the run keeps to its script.",
+    "In every run the captain answers no to every question, so the run keeps to its script. Whether",
+    "an officer speaks again of a matter already put to the captain is decided by a coded rule",
+    "(cooldowns by kind of threat), not here.",
     "",
-    `The first ${nDis} blocks are where the coded rules and Jev disagree; they matter most.`,
+    left > 0
+      ? `${left} situation${left === 1 ? " where the rules and Jev agree with confidence is" : "s where the rules and Jev agree with confidence are"} left out; \`review --all\` lists every one.`
+      : "Every situation is listed.",
     "",
   ];
-  const blocks = ordered.map((s, i) => {
+  const blocks = listed.map((s, i) => {
     const a = answer(s);
     const st = s.state;
+    const who = st.role.startsWith("Master") ? "master" : "first lieutenant";
+    const reason = why(s);
     return [
       `=== ${i + 1}. ${s.id} ===`,
       `Run: ${s.scenario} (${scenario.get(s.scenario) ?? ""}), at ${Math.floor(s.t / 60)} min ${Math.round(s.t % 60)} s`,
       `Finding: ${s.kind === "none" ? "none" : s.kind}`,
-      `The game's first lieutenant: ${CODED_WORDS[s.coded]}`,
+      `The game's ${who}: ${CODED_WORDS[s.coded]}`,
       `Jev: ${a ? `${a.care >= 0.5 ? "raise" : "leave"} (care ${a.care.toFixed(2)}, urgent ${a.urgent.toFixed(2)})` : "not asked"}`,
+      ...(reason ? [`Why it is here: ${reason}`] : []),
       "What he knows:",
       `  Situation: ${st.situation}`,
       `  Orders: ${st.orders}`,
@@ -312,7 +336,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     for (const r of a.rows.filter((x) => x.jev !== null && x.jev !== x.coded)) console.log(`  disagree: ${r.id} (${r.kind}): coded ${r.coded}, Jev ${r.jev} (${r.care?.toFixed(2)})`);
   } else if (cmd === "review") {
     mkdirSync(dirname(REVIEW_FILE), { recursive: true });
-    writeFileSync(REVIEW_FILE, reviewText(readSituations(), new Recording(JEV_FILE)));
+    writeFileSync(REVIEW_FILE, reviewText(readSituations(), new Recording(JEV_FILE), { all: process.argv.includes("--all") }));
     console.log(`wrote ${REVIEW_FILE}`);
   } else if (cmd === "import") {
     const read = readReview(readFileSync(REVIEW_FILE, "utf8"));
@@ -326,6 +350,6 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     writeFileSync(SITUATIONS_FILE, s.map((x) => JSON.stringify(x)).join("\n") + "\n");
     console.log(`read ${read.size} labelled or annotated situations from ${REVIEW_FILE}`);
   } else {
-    console.log("usage: npx tsx src/cli/lieutenant-corpus.ts generate | jev | report | review | import");
+    console.log("usage: npx tsx src/cli/lieutenant-corpus.ts generate | jev | report | review [--all] | import");
   }
 }

@@ -233,6 +233,16 @@ grow.
 | Calibration and sources | Extend `docs/references/` with sourced figures for gunnery (ranges, rates of fire, penetration), the French frigate class and the form of Admiralty orders, each with a trials-style test. | Milestones 2 and 5 |
 | UAT tooling | Each feature lands with its god-view layer. Keep a scenario library of seeded fixtures. A bug report is a command log, which replays exactly. | Every milestone |
 
+Options for later (not scheduled):
+
+- **An "ultra realism" setting (the user, 2026-12-04).** Period helm orders were given in the
+  tiller's sense, even on ships steered by a wheel, until the 1930s: "starboard the helm" put the
+  tiller to starboard, the rudder to port, and turned her head to port. That would confuse a
+  modern player, so the game's controls stay in the modern sense ("alter course two points to
+  port" turns her to port), and its officers avoid sided helm orders. A setting could switch the
+  player's typed helm orders ("hard a-starboard", "port the helm", "up helm") to the period sense.
+  The order parser has no helm orders yet. See `docs/references/period-language.md`, note 3.
+
 The architecture test gains ranks for new folders as they appear (for example perception beside
 `sailing`, gunnery and damage beside `crew`). Presentation and the god view never draw from the
 RNG.

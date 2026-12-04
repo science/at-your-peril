@@ -1,12 +1,48 @@
 # The First Lieutenant Notices: Objectives, Forecasts and Speaking Up
 
-Status: L0 to L4 built (2026-12-04), with the god-view layers and a REPL demo. L5 is built
-offline (the situation writer, the corpus generator, the report); its paid Jev run waits for the
-user's approval. L6 waits for milestone 3. The user approved the plan and accepted all six
+Status: L0 to L5 built (2026-12-04), with the god-view layers and a REPL demo. L6 waits for
+milestone 3. After the user's review the same day, the master speaks of dangers on the course
+(see "After review"), and every officer raises a matter again only by a coded rule. The user approved the plan and accepted all six
 recommendations below. What changed in the building is under "As built". Builds on
 `officers-who-notice.md` (built: findings, grace clocks, inquiries and answers), on the
 prediction ghost in `src/inspect/predict.ts`, and on `command-system.md` Part 3 and step C9
 (the master's reckoning).
+
+## After review (2026-12-04, the user's answers in `docs/review/wording-and-roles.txt`)
+
+- **The master speaks of dangers on the course.** The 1808 Regulations (Master, art. XXVI) make it
+  his duty to "represent to the Captain every possible danger" on the course. He now voices
+  standing into danger, the wrong hand, finishing early, overstanding and losing the station. The
+  first lieutenant keeps making no ground and the time allowed: the captain's purpose, not the
+  ship's track. Only the speaker changed (`ROLE_OF` in `orders/lieutenant.ts`); the checks did
+  not. The reckoning is now labelled the master's in the god view, since he kept the ship's
+  reckoning in the period. The code's names (`lieutenant.ts`, `LieutenantState`) are unchanged.
+- **The officer of the watch only cries out.** Article XIII lets him alter course to avoid danger
+  without orders, but with the captain on deck and giving the helm orders, the captain has the
+  deck.
+- **Raising a matter again is a coded rule, not a judgement for Jev** (`REASK` in
+  `orders/officers.ts`). A matter is a kind of finding plus what it is about: the buoy, the mark
+  and the tack, or the sail plan proposed. After a no (or an order of the captain's own instead),
+  the officer waits before raising it again. The wait depends on the nature of the threat, doubles
+  with each further no, and stops at a cap:
+  - danger to the ship: 2 minutes, doubling, at most 8;
+  - harm to her sailing or gear (studding sails forward of the beam, headed): 10 minutes, at most 30;
+  - strain on the spars: 5 minutes, at most 20;
+  - more sail she could carry: 15 minutes, at most an hour;
+  - the captain's objectives: once only.
+
+  A matter grown a level worse may be raised again at once, though never twice inside a minute.
+  The levels: danger inside 2 minutes of contact; the last 90 seconds before a wrong-hand pass,
+  an early finish or a lost station; each point and a half further past the lay line; the time
+  allowed exceeded by 10, 20, 40 minutes and so on; spars straining, then near breaking. The
+  memory outlives course changes and new orders, so changing course and back does not undo a no.
+  A matter gone for a while is forgotten (5 to 30 minutes by nature; the time allowed never, in
+  a trial), and if it comes back it is new. A yes closes it at once. Martial threats (milestone
+  2) should be once only, escalating only past what the orders contemplate: being in range of
+  guns the captain was ordered to engage never escalates.
+- **Speech in the period's words** (`docs/references/period-language.md`), chosen line by line by
+  the user. A proposal of a ship movement is "Shall we...?"; the first lieutenant proposing that
+  the master con her names him ("Shall the master sail the rest of the course, sir?").
 
 ## As built (2026-12-04)
 
@@ -31,10 +67,8 @@ The plan held. These are the places where playing it showed something better:
 - **A mark still to be rounded is answered by rounding it.** When danger comes from a mark of the
   course, he proposes the master take her round it on its proper side, not an alteration of a
   point that might leave it on the wrong hand.
-- **He keeps his own memory of what he has raised.** A material change (a wind shift) clears the
-  master's raised findings, because the right sail depends on the wind. It does not clear the
-  first lieutenant's: an overstood mark is still overstood after a shift of a point. His clear on
-  a new order or when she moves on to the next leg.
+- **He kept his own memory of what he had raised,** cleared by a new order or the next leg.
+  Superseded after review by the shared per-matter memory and the re-raise rule above.
 - **Overstanding answers "not making ground" for that board.** A captain who said no to going
   about has heard that she is sailing away from the mark; he is not told it again in other words.
 - **The estimate of the finish** reads the master's sail table and was calibrated against the
@@ -259,8 +293,8 @@ At ×100 that is about 13% of a core at worst. At ×20 it is under 3%. The time-
 
 He reuses everything the master's inquiries already have: findings with a nature, grace clocks
 from the latest material change, one inquiry at a time, yes, no or a new order as the answer,
-and no repeating himself until something material changes. What differs is the timing, because
-his findings are about the future:
+and no repeating himself except as the re-raise rule allows ("After review"). What differs is
+the timing, because his findings are about the future:
 
 - **Standing into danger:** he speaks when his reckoning puts contact within 3 minutes, provided
   the captain's latest order is at least 20 seconds old, which gives the captain the chance to
@@ -279,17 +313,19 @@ already a single slot shared by all roles, so this is a change to the sort order
 
 ### How he says it
 
-Gentle, respectful, with the facts in words rather than numbers, and with a proposal. Examples
-of the templates (the words are drafts for the user to correct):
+Gentle, respectful, with the facts in words rather than numbers, and with a proposal. The words
+as built, after the user's review:
 
-- "No. 2 is fine on the starboard bow, sir, and closing. On this heading I make it we'll pass
-  very close aboard her, perhaps touch. Shall I have the master take her round to larboard?"
-- "I believe we've overstood No. 1 a little, sir. She'd fetch it on the other tack now. Shall we
-  go about?"
-- "This course leaves No. 1 to starboard, sir, and the course wants it to larboard. Shall I have
-  her rounded properly?"
-- "The clock's running hard against us, sir. At the rate we're going I make it we'll be outside
-  the time allowed by a quarter of an hour. Shall the master sail the rest of the course?"
+- Master: "No. 2 is two points on the starboard bow, sir. As she lies, I fear we shall pass very
+  close aboard of it, and may touch it. Shall we take her round it, leaving it to larboard, sir?"
+- Master: "I believe we have stood on a little too far, sir. She would fetch No. 1 on the other
+  tack now. Shall we go about, sir?" Then, as she stands on: "We have stood on too far", and "We
+  have stood on a great deal too far, sir. She would have fetched No. 1 on the other tack long since."
+- Master: "As she lies, sir, we shall leave No. 1 to starboard, and our orders are to leave it to
+  larboard. Shall we take her round it, leaving it to larboard, sir?"
+- First lieutenant: "Time is against us, sir. At this rate I fear we shall be outside the time
+  allowed by a quarter of an hour. Shall the master sail the rest of the course, sir?"
+- First lieutenant: "We gain nothing on No. 3, sir: she's hove to, and the clock running."
 
 The prompt names the question, as now: `⚑ Shall we go about? (yes; no; or a new order)`.
 "I know", "I mean to" and "very well, I see it" join the no-answers.
@@ -417,9 +453,11 @@ Each step lands green, with its god-view layer and a REPL demo script, and is pu
     npm start narrows
     steer 132                      straight down the line of buoys, at No. 1
     wait 15                        about three minutes out:
-        First lieutenant: No. 1 is right ahead, sir, and closing. On this heading I make it
-        we'll run it down. Shall I have the master take her round it, leaving it to larboard?
-        ⚑ Shall the master round No. 1 to larboard? (yes; no; or a new order)
+        Master: No. 1 is right ahead, sir. As she lies, I fear we shall run on board of it.
+        Shall we take her round it, leaving it to larboard, sir?
+        ⚑ Shall we round No. 1 to larboard? (yes; no; or a new order)
+    no                             Aye aye, sir.
+    wait 15                        two minutes out, a level worse, he warns once more
     no                             Aye aye, sir.
     wait 15                        under a minute out, the officer of the watch:
         No. 1 close aboard, right ahead, sir! Her course will touch it.
@@ -432,14 +470,14 @@ Each step lands green, with its god-view layer and a REPL demo script, and is pu
     make sail all plain sail
     full and by on the starboard tack
     wait 15                        she stands on past the lay line for the gate:
-        First lieutenant: I believe we've overstood the gate a little, sir. She'd fetch it on
-        the other tack now. Shall we go about?
+        Master: We have stood on too far, sir. She would fetch the gate on the other tack now.
+        Shall we go about, sir?
     no                             Aye aye, sir.
-    wait 10                        nothing more from him on that board
+    wait 10                        only if she stands on a good deal further does he speak again
     heave to
     wait 15                        hove to, the clock running:
-        First lieutenant: We're not closing the gate, sir: she's hove to, and the clock
-        running. Shall the master sail the rest of the course?
+        First lieutenant: We gain nothing on the gate, sir: she's hove to, and the clock
+        running. Shall the master sail the rest of the course, sir?
     yes                            Sail the course, aye aye, sir.
 
 The god view shows his reckoning as a dashed violet track ahead of the ship, with a ring and a
@@ -474,12 +512,20 @@ panel.
   and checks every situation has a recorded answer. The disagreement left is whether to raise a
   matter again after the captain's no. The run also found two bugs, fixed: a no about one buoy
   silenced warnings about the next, and two findings blinked at their thresholds.
+- **After review (2026-12-04):** matters already put to the captain are no longer sampled: the
+  re-raise rule decides those. The question asks about "a competent officer in his place", since
+  the master now speaks of the course. The regenerated corpus has 73 situations (21 asks, 18
+  waiting, 34 nothing seen). Rules and Jev agree on all 73. Jev's mean care is 0.76 where he asks,
+  0.70 where he is waiting, and 0.20 where there is nothing. The close calls (care 0.51 to 0.57)
+  are nearly all the first lieutenant's "no ground made".
 - **The user's labels:** `npx tsx src/cli/lieutenant-corpus.ts review` writes
-  `docs/review/lieutenant-labels.txt`; `import` reads labels and notes back. The test then holds
-  the rules to the labels (80% or more).
+  `docs/review/lieutenant-labels.txt` with only the situations worth the user's time: Jev unsure
+  (care 0.3 to 0.7), Jev and the rules at odds, or Jev not asked (16 of 73). `review --all` lists
+  every one. `import` reads labels and notes back. The test then holds the rules to the labels
+  (80% or more).
 - **Period research** (`docs/references/first-lieutenant-duties.md`): the 1808 Regulations give
-  warnings of dangers on the course to the master. Whether to move those checks to the master's
-  voice is put to the user in `docs/review/wording-and-roles.txt`.
+  warnings of dangers on the course to the master. The user chose to move those checks to the
+  master's voice ("After review").
 
 ## Hooks for the crew RPG
 

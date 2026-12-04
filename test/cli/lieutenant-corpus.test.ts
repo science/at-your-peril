@@ -73,7 +73,7 @@ describe("the review document", () => {
     const s = runScenario(short).slice(0, 3);
     const rec = new Recording(join(dir, "jev.json"));
     rec.put(hashOf(lieutenantRequest(s[1]!)), s[1]!.id, { care: 0.81, urgent: 0.4 });
-    const text = reviewText(s, rec);
+    const text = reviewText(s, rec, { all: true });
     expect(text).toMatch(new RegExp(`=== 2\\. ${s[1]!.id.replace(".", "\\.")} ===`));
     expect(text).toMatch(/Jev: raise \(care 0\.81, urgent 0\.40\)/);
     expect(text).toMatch(/Jev: not asked/);
@@ -87,5 +87,22 @@ describe("the review document", () => {
     expect(read.get(s[0]!.id)).toEqual({ label: "leave" });
     expect(read.get(s[1]!.id)).toEqual({ label: "raise", note: "a frigate's first lieutenant would speak at once here." });
     expect(read.has(s[2]!.id)).toBe(false);
+  });
+
+  it("by default lists only the situations worth the user's time: Jev unsure, Jev and the rules at odds, or Jev not asked", () => {
+    const dir = mkdtempSync(join(tmpdir(), "ayp-review-"));
+    const s = runScenario(short);
+    const asked = s.find((x) => x.coded === "ask")!, q = s.find((x) => x.coded === "leave")!;
+    const quiet = [q, { ...q, id: `odds-${q.id}`, state: { ...q.state, captain: "The captain has declined his officers' advice once lately." } }];
+    const rec = new Recording(join(dir, "jev.json"));
+    rec.put(hashOf(lieutenantRequest(asked)), asked.id, { care: 0.55, urgent: 0.4 }); // unsure
+    rec.put(hashOf(lieutenantRequest(quiet[0]!)), quiet[0]!.id, { care: 0.1, urgent: 0.1 }); // sure, and agrees
+    rec.put(hashOf(lieutenantRequest(quiet[1]!)), quiet[1]!.id, { care: 0.8, urgent: 0.2 }); // sure, and at odds
+    const text = reviewText([asked, quiet[0]!, quiet[1]!], rec);
+    expect(text).toContain(`=== 1. ${quiet[1]!.id} ===`); // at odds: first
+    expect(text).toContain(`=== 2. ${asked.id} ===`);
+    expect(text).toMatch(/Why it is here: Jev is unsure \(care 0\.55\)\./);
+    expect(text).not.toContain(`. ${quiet[0]!.id} ===`);
+    expect(text).toMatch(/1 situation where the rules and Jev agree with confidence is left out/);
   });
 });

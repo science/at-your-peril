@@ -144,7 +144,8 @@ longitude), so the projection is defined once.
 - **Officers (added 2026-12-03, `officers-who-notice.md`):** the sail plan set and the master's
   judgement of sail beside it (the plan he would carry, for which force and point of sail, with
   its speed and stress); each finding with who noticed it, its grace clock running ("0:51 of
-  2:00"), its proposal, and its state (watching, asked, declined); the question open, if any.
+  2:00"), its proposal, and its state (watching, asked, declined); a declined matter says when he
+  may raise it again ("again in 7:30", or "again only if worse"); the question open, if any.
   Inquiries get blue flags on the chart. The frame field is `officers`, absent in older recordings.
 - **Layers and scales (lil-gui):** every layer below can be switched on and off. Vector scales
   are adjustable.
@@ -188,10 +189,10 @@ cross-flow differ by orders of magnitude.
 - **Prediction ghost (built in V5):** clone the world (`cloneWorld`, with `Rng.clone()`) and
   run it ahead 2 minutes with the current orders, to show where she will be. The server sends
   it at most once a wall second while a page has the layer on.
-- **The first lieutenant's reckoning (built 2026-12-04, `first-lieutenant.md`):** his own
-  forecast, made on his guessed gusts, as a dashed violet track, with a ring and a label
-  ("1st lt: close aboard No. 1 in 2:40") where it passes inside his danger clearance. The layer
-  is "1st lieutenant's reckoning". Set beside the prediction ghost, it shows where his forecast
+- **The master's reckoning (built 2026-12-04 as the first lieutenant's, `first-lieutenant.md`):**
+  the forecast, made on guessed gusts, as a dashed violet track, with a ring and a label
+  ("master: close aboard No. 1 in 2:40") where it passes inside the danger clearance. The layer
+  is "master's reckoning": after review the master speaks of dangers on the course. Set beside the prediction ghost, it shows where his forecast
   and the truth part.
 - **Objectives (built 2026-12-04):** at the top of the officers panel, each with its source
   (trial, seamanship) and state (on track, at risk, failing), the next waypoint, and the

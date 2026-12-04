@@ -1,7 +1,8 @@
 # Officers Who Notice: the Master and the Officer of the Watch Speak Up
 
-Status: approved and built (2026-12-03), N0 to N5. The paid re-record that would teach Jev
-the standing order is still to do. The user approved all four
+Status: approved and built (2026-12-03), N0 to N5. Jev and Claude have since been taught the
+standing order (2026-12-04). Since 2026-12-04 a matter is raised again only by the re-raise rule
+(`first-lieutenant.md`, "After review"), which replaced "once between material changes" below. The user approved all four
 recommendations under "Decisions needed". Where the build refined the plan, the decision log
 (2026-12-03, officers who notice: built) says what and why. Builds on `command-system.md`
 Part 3 (concerns raised when an order is given) and on the officer of the watch's reports in
@@ -49,7 +50,9 @@ user's direction). That means:
 - **His judgement of sail is the best the model allows:** the master's choice below.
 - **He always speaks up** once the grace period has passed, in a respectful form: a question
   with a proposal, never a lecture.
-- **He takes no for an answer,** and does not ask again until something material changes.
+- **He takes no for an answer,** and asks again only as the re-raise rule allows: after a cooldown
+  for its kind of threat that doubles with each no, or sooner if it has grown worse. (Until
+  2026-12-04: not until something material changed.)
 
 This is the 100% reference. Later, each officer's attributes will lower it in specific places:
 noticing late or not at all, a longer or shorter grace, a worse proposal, not daring to speak.
@@ -137,7 +140,10 @@ said.
 
 A respectful officer does not repeat himself. The rules:
 
-- each kind is raised at most once between material changes;
+- each matter (a kind of finding plus what it is about, such as the sail plan proposed) is raised
+  again only by the re-raise rule (`REASK` in `officers.ts`): 10 minutes after a no for harm to
+  her sailing, 5 for strain, 15 for more sail she could carry, each doubling with a further no.
+  A course change and back no longer undoes a no;
 - a sail plan the captain ordered under the same conditions is the captain's choice. Order-time
   appraisal (Part 3) may say so once, when the order is given; noticing then leaves it alone
   until something changes;
