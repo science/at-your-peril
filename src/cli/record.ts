@@ -5,13 +5,15 @@
  */
 import { runTo, type AutoPause } from "../time/controller.ts";
 import type { Reply } from "../command/reply.ts";
+import type { ReplyKind } from "../orders/officers.ts";
 import { execute, tick, type Session } from "./session.ts";
 
 /**
  * Version 2 adds the reply to an order a paid tier understood (Jev or the model), so replay
- * applies it without calling the service. Version 1 logs (lines only) replay unchanged.
+ * applies it without calling the service. Version 3 adds the captain's answer to an officer's
+ * question when Jev read it from his own words. Older logs replay unchanged.
  */
-export const COMMAND_LOG_VERSION = 2;
+export const COMMAND_LOG_VERSION = 3;
 
 export interface CommandLogHeader {
   type: "commands";
@@ -21,7 +23,7 @@ export interface CommandLogHeader {
   /** Older logs hold true or false: auto-pause as it then was (now "aggressive") or off. */
   autoPause: AutoPause;
 }
-export interface CommandEntry { t: number; line: string; reply?: Reply }
+export interface CommandEntry { t: number; line: string; reply?: Reply; answer?: ReplyKind }
 export interface CommandLog { header: CommandLogHeader; entries: CommandEntry[]; end: number | null }
 
 export function readCommandLog(text: string): CommandLog {
@@ -34,7 +36,12 @@ export function readCommandLog(text: string): CommandLog {
   let end: number | null = null;
   for (const r of rows.slice(1)) {
     if (r.type === "end") end = r.t as number;
-    else entries.push(r.reply ? { t: r.t as number, line: r.line as string, reply: r.reply as Reply } : { t: r.t as number, line: r.line as string });
+    else {
+      const e: CommandEntry = { t: r.t as number, line: r.line as string };
+      if (r.reply) e.reply = r.reply as Reply;
+      if (r.answer) e.answer = r.answer as ReplyKind;
+      entries.push(e);
+    }
   }
   return { header, entries, end };
 }
@@ -44,7 +51,7 @@ export function replayCommands(s: Session, log: CommandLog): string[] {
   const out: string[] = [];
   for (const e of log.entries) {
     runTo(s.clock, e.t);
-    out.push(`> ${e.line}`, ...execute(s, e.line, e.reply));
+    out.push(`> ${e.line}`, ...execute(s, e.line, e.reply, e.answer));
   }
   if (log.end !== null) runTo(s.clock, log.end);
   out.push(...tick(s, 0));

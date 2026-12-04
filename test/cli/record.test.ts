@@ -92,7 +92,7 @@ describe("the command log", () => {
     await submit(a, "wait 2");
     await submit(a, "quit");
     const log = readCommandLog(readFileSync(file, "utf8"));
-    expect(log.header.v).toBe(2);
+    expect(log.header.v).toBe(3);
     expect(log.entries[1]).toEqual({ t: 0, line: "run her off to the sou'-sou'-west-ish, would you", reply });
     expect(log.entries[0]!.reply).toBeUndefined(); // the lexicon's own lines need no reply stored
 

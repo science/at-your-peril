@@ -7,6 +7,20 @@ import { demo } from "../../src/cli/scenarios.ts";
 import { createSession, execute, type Session } from "../../src/cli/session.ts";
 import { frigateAtSea } from "../orders/support.ts";
 import { createObject } from "../../src/objects/objects.ts";
+import { submit } from "../../src/cli/session.ts";
+import { REPLY_LABELS, type ReplyLabel } from "../../src/command/replies.ts";
+import type { Classifier } from "../../src/command/jev.ts";
+
+/** Jev, stubbed: every reply read as `label`, and every call counted. */
+function replyJev(label: ReplyLabel) {
+  const calls: string[] = [];
+  const probabilities = Object.fromEntries(REPLY_LABELS.map((l) => [l, l === label ? 0.9 : 0.01])) as Record<ReplyLabel, number>;
+  const jev: Classifier = {
+    async classify() { throw new Error("not an order"); },
+    async classifyReply(_asked, said) { calls.push(said); return { choice: label, probabilities }; },
+  };
+  return { jev, calls };
+}
 
 /** Running before a moderate breeze from the north under all sail, studding sails out. */
 const running = () => createSession(frigateAtSea({ preset: "all sail", heading: 180, windKn: 13, speedKn: 7 }));
@@ -95,12 +109,59 @@ describe("the master's inquiry, in the game", () => {
     const out = execute(s, "wait 15");
     expect(out.find((l) => l.includes("Master:"))).toMatch(/The Mewstone buoy is right ahead, sir\. As she lies, I fear/);
     expect(out.at(-1)).toMatch(/^⚑ Shall we alter course a point to (larboard|starboard)\? \(yes; no; or a new order\)$/);
-    expect(execute(s, "I know, sir")).toEqual(["Aye aye, sir."]);
-    const again = execute(s, "wait 15"); // once more, two minutes from it
-    expect(again.find((l) => l.includes("Master:"))).toMatch(/The Mewstone buoy is right ahead/);
-    expect(execute(s, "I know, sir")).toEqual(["Aye aye, sir."]);
+    // "I know" is noted: he does not warn again as it nears.
+    expect(execute(s, "I know, sir")).toEqual(["Very good, sir."]);
     const cry = execute(s, "wait 15");
+    expect(cry.some((l) => l.includes("Master:"))).toBe(false);
     expect(cry.some((l) => /The Mewstone buoy close aboard, right ahead, sir!/.test(l))).toBe(true);
     expect(cry.at(-1)).toMatch(/^⚑ Your orders, sir\?/);
+  });
+});
+
+describe("the captain's reply, in the game", () => {
+  it("'say no more': he answers that he will, and does not raise it again", () => {
+    const s = running();
+    untilAsked(s);
+    expect(execute(s, "Say no more of it")).toEqual(["Aye aye, sir. I'll say no more of it."]);
+    expect(execute(s, "wait 60").some((l) => l.includes("Master:"))).toBe(false);
+  });
+
+  it("'don't trouble me with such things': none of that kind until 'speak freely'; status says who is silenced", () => {
+    const s = running();
+    untilAsked(s);
+    expect(execute(s, "Don't trouble me with such things")).toEqual(["Aye aye, sir. I'll not trouble you with such things again."]);
+    expect(execute(s, "status").join("\n")).toMatch(/Silenced: studding sails forward of the beam/);
+    expect(execute(s, "You may speak freely")).toEqual(["Aye aye, sir."]);
+    expect(execute(s, "status").join("\n")).not.toMatch(/Silenced/);
+  });
+
+  it("his own words go to Jev, with the question; the reading is kept in the command log and replayed without Jev", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "ayp-reply-"));
+    const file = join(dir, "log.jsonl");
+    const { jev, calls } = replyJev("silence");
+    const a = createSession(demo(1), { scenario: "demo", seed: 1, providers: { jev } });
+    execute(a, `record ${file}`);
+    execute(a, "make sail all sail");
+    execute(a, "next");
+    execute(a, "steer east");
+    const asked = execute(a, "wait 15");
+    expect(asked.some((l) => l.includes("Master:"))).toBe(true);
+    expect(await submit(a, "Leave off about the studding sails, will you")).toEqual(["Aye aye, sir. I'll say no more of it."]);
+    expect(calls).toEqual(["Leave off about the studding sails, will you"]);
+    execute(a, "record off");
+    const log = readCommandLog(readFileSync(file, "utf8"));
+    expect(log.entries.at(-1)).toMatchObject({ line: "Leave off about the studding sails, will you", answer: "silence" });
+    const b = createSession(demo(1), { scenario: "demo", seed: 1 }); // no Jev at all
+    replayCommands(b, log);
+    expect(b.clock.world.ship).toEqual(a.clock.world.ship);
+    expect(Object.values(b.clock.world.officers.memory).some((r) => r.silenced)).toBe(true);
+  });
+
+  it("an order in his own words while a question is open still goes to the order parser", async () => {
+    const { jev } = replyJev("order");
+    const s = createSession(frigateAtSea({ preset: "all sail", heading: 180, windKn: 13, speedKn: 7 }), { providers: { jev } });
+    untilAsked(s);
+    expect(await submit(s, "heave to")).toEqual(expect.arrayContaining(["Heave to, aye aye, sir."]));
+    expect(s.clock.world.officers.inquiry).toBeNull();
   });
 });

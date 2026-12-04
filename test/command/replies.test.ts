@@ -1,0 +1,86 @@
+/**
+ * The captain's reply to an officer's question (src/command/replies.ts): exact phrases offline,
+ * then Jev for his own words, with the question as context. Parsing takes Jev's top answer when it
+ * is confident, as the order parser does; the captain's meaning is not a matter of chance.
+ */
+import { describe, expect, it } from "vitest";
+import { decideReply, interpretReply, REPLY_LABELS, replyOffline, replyRequest, isSpeakFreely, type ReplyLabel } from "../../src/command/replies.ts";
+import type { Classifier } from "../../src/command/jev.ts";
+
+const ASKED = "Shall we take her round it, leaving it to larboard, sir?";
+
+/** A classifier that answers every reply with fixed probabilities, and counts its calls. */
+function stub(p: Partial<Record<ReplyLabel, number>>) {
+  const calls: string[] = [];
+  const probabilities = Object.fromEntries(REPLY_LABELS.map((l) => [l, p[l] ?? 0])) as Record<ReplyLabel, number>;
+  const choice = Object.entries(probabilities).sort((a, b) => b[1] - a[1])[0]![0] as ReplyLabel;
+  const c: Classifier = {
+    async classify() { throw new Error("not an order"); },
+    async classifyReply(_asked, said) { calls.push(said); return { choice, probabilities }; },
+  };
+  return { c, calls };
+}
+
+describe("the captain's reply, offline", () => {
+  it("reads yes, no, noted and the two silences from their usual words, with or without a sir", () => {
+    expect(replyOffline("Aye, sir.")).toBe("yes");
+    expect(replyOffline("make it so")).toBe("yes");
+    expect(replyOffline("no, leave her as she is")).toBe("no");
+    expect(replyOffline("I know it, Mr Hale")).toBe("noted");
+    expect(replyOffline("I see it. I mean to.")).toBe("noted");
+    expect(replyOffline("Say no more of it")).toBe("silence");
+    expect(replyOffline("Don't trouble me with such things")).toBe("silence-kind");
+  });
+
+  it("a no with more to it is the stronger: 'no, I know it' is noted; 'no, say no more' is silence", () => {
+    expect(replyOffline("No, I know it")).toBe("noted");
+    expect(replyOffline("No. Say no more.")).toBe("silence");
+  });
+
+  it("is not a reply when the words are something else, or yes and no together", () => {
+    expect(replyOffline("steer south")).toBeNull();
+    expect(replyOffline("yes, no")).toBeNull();
+    expect(replyOffline("I've seen the buoy and I mean to shave it close")).toBeNull();
+  });
+
+  it("knows when the captain lifts a silence", () => {
+    expect(isSpeakFreely("You may speak freely, gentlemen")).toBe(true);
+    expect(isSpeakFreely("speak freely")).toBe(true);
+    expect(isSpeakFreely("no")).toBe(false);
+  });
+});
+
+describe("the captain's reply, with Jev", () => {
+  it("asks one question, naming the officer's question and the captain's words", () => {
+    const r = replyRequest(ASKED, "I've seen it");
+    expect(r.state).toEqual({ officer_asked: ASKED, captain_replies: "I've seen it" });
+    expect(r.questions.reply.type).toBe("choice");
+    expect(Object.keys(r.questions.reply.criteria)).toEqual([...REPLY_LABELS]);
+  });
+
+  it("takes Jev's answer when it is confident, and calls it unclear when not", () => {
+    const answer = (p: Partial<Record<ReplyLabel, number>>) => {
+      const probabilities = Object.fromEntries(REPLY_LABELS.map((l) => [l, p[l] ?? 0])) as Record<ReplyLabel, number>;
+      return { choice: Object.entries(probabilities).sort((a, b) => b[1] - a[1])[0]![0] as ReplyLabel, probabilities };
+    };
+    expect(decideReply(answer({ noted: 0.8, no: 0.2 }))).toBe("noted");
+    expect(decideReply(answer({ noted: 0.5, no: 0.5 }))).toBe("unclear");
+    expect(decideReply(answer({ order: 0.9 }))).toBe("order");
+  });
+
+  it("does not ask Jev when the words are exact", async () => {
+    const { c, calls } = stub({ yes: 1 });
+    expect(await interpretReply("aye aye", ASKED, { jev: c })).toEqual({ label: "yes", tier: "lexicon" });
+    expect(calls).toEqual([]);
+  });
+
+  it("asks Jev about the captain's own words", async () => {
+    const { c, calls } = stub({ noted: 0.85 });
+    expect(await interpretReply("I've seen the buoy and I mean to shave it close", ASKED, { jev: c })).toMatchObject({ label: "noted", tier: "jev" });
+    expect(calls).toEqual(["I've seen the buoy and I mean to shave it close"]);
+  });
+
+  it("with no Jev, words it cannot place are unclear", async () => {
+    expect(await interpretReply("I've seen the buoy", ASKED, {})).toEqual({ label: "unclear", tier: null });
+  });
+});

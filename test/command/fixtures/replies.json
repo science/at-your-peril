@@ -1,0 +1,34 @@
+{
+  "note": "The captain's replies to his officers' questions, in his own words (none of the exact phrases in src/command/replies.ts). Each names the question it answers. The live run (LIVE_JEV=1) asks Jev and records the answers in test/command/recordings/replies.json.",
+  "questions": {
+    "danger": "No. 1 is right ahead, sir. As she lies, I fear we shall run on board of it. Shall we take her round it, leaving it to larboard, sir?",
+    "studding": "The wind's on the beam now, sir. The studding sails are doing no good, and the booms won't stand it long. Shall I take them in and leave her under all plain sail?",
+    "overstood": "We have stood on too far, sir. She would fetch No. 1 on the other tack now. Shall we go about, sir?",
+    "time": "Time is against us, sir. At this rate I fear we shall be outside the time allowed by ten minutes. Shall the master sail the rest of the course, sir?"
+  },
+  "lines": [
+    { "q": "danger", "said": "Yes, take her round", "expect": "yes" },
+    { "q": "studding", "said": "Get them in at once", "expect": "yes" },
+    { "q": "overstood", "said": "Quite right, put her about", "expect": "yes" },
+    { "q": "time", "said": "Let him have her, then", "expect": "yes" },
+    { "q": "studding", "said": "Leave them be for now", "expect": "no" },
+    { "q": "overstood", "said": "No, we'll hold this tack a while longer", "expect": "no" },
+    { "q": "time", "said": "We shall see, not just now", "expect": "no" },
+    { "q": "danger", "said": "I've seen the buoy and I mean to shave it close", "expect": "noted" },
+    { "q": "danger", "said": "Thank you, I have the buoy in my eye", "expect": "noted" },
+    { "q": "overstood", "said": "I'm well aware of it, I want to be up to windward of the fleet", "expect": "noted" },
+    { "q": "studding", "said": "I know they're drawing badly, I'll keep them a while", "expect": "noted" },
+    { "q": "time", "said": "I know the time, thank you", "expect": "noted" },
+    { "q": "danger", "said": "I don't want to hear another word about that buoy", "expect": "silence" },
+    { "q": "studding", "said": "Leave off about the studding sails, will you", "expect": "silence" },
+    { "q": "time", "said": "Enough about the time, Mr Hale, no more of it", "expect": "silence" },
+    { "q": "studding", "said": "Stop pestering me about the sails, from now on keep it to yourself", "expect": "silence-kind" },
+    { "q": "time", "said": "I want no more reports about the clock, ever", "expect": "silence-kind" },
+    { "q": "overstood", "said": "Don't bother me with the lay lines again, I'll judge them myself", "expect": "silence-kind" },
+    { "q": "danger", "said": "Steer south-east", "expect": "order" },
+    { "q": "overstood", "said": "Heave to", "expect": "order" },
+    { "q": "studding", "said": "Make sail topsails", "expect": "order" },
+    { "q": "time", "said": "What is the time allowed?", "expect": "unclear" },
+    { "q": "danger", "said": "Fine weather today", "expect": "unclear" }
+  ]
+}

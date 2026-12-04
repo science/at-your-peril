@@ -5,6 +5,7 @@
  * then reads the open values (courses, points, miles). All questions go in one request.
  */
 import type { ParseContext } from "./context.ts";
+import { replyRequest, type ReplyLabel } from "./replies.ts";
 
 /** The orders Jev chooses between, with descriptions and example phrasings. */
 export const VERB_OPTIONS = {
@@ -75,9 +76,10 @@ export interface JevAnswers {
   preset?: ChoiceAnswer;
 }
 
-/** The classifier step of the layered parse. */
+/** The classifier step of the layered parse; and, optionally, the reader of the captain's replies to his officers (replies.ts). */
 export interface Classifier {
   classify(clause: string, ctx: ParseContext): Promise<JevAnswers>;
+  classifyReply?(asked: string, said: string): Promise<ChoiceAnswer<ReplyLabel>>;
 }
 
 type Criteria = Record<string, string>;
@@ -150,6 +152,13 @@ export class TypeSafeClassifier implements Classifier {
     const client = await this.#client;
     const { answers } = await client.systemOne(jevRequest(clause, ctx));
     return fromApi(answers);
+  }
+
+  async classifyReply(asked: string, said: string): Promise<ChoiceAnswer<ReplyLabel>> {
+    const client = await this.#client;
+    const { answers } = await client.systemOne(replyRequest(asked, said));
+    const a = answers.reply as ChoiceAnswer<ReplyLabel>;
+    return { choice: a.choice, probabilities: { ...a.probabilities } };
   }
 }
 

@@ -1,0 +1,347 @@
+{
+ "0091ba47e90829a1": {
+  "input": "The wind's on the beam now, sir. The studding sails are doing no good, and the booms won't stand it long. Shall I take them in and leave her under all plain sail? | Leave off about the studding sails, will you",
+  "answer": {
+   "choice": "silence",
+   "probabilities": {
+    "yes": 0.01,
+    "no": 0.02,
+    "noted": 0.01,
+    "silence": 0.78,
+    "silence-kind": 0.12,
+    "order": 0.05,
+    "unclear": 0.01
+   }
+  }
+ },
+ "04eeefbbfebea43e": {
+  "input": "No. 1 is right ahead, sir. As she lies, I fear we shall run on board of it. Shall we take her round it, leaving it to larboard, sir? | Yes, take her round",
+  "answer": {
+   "choice": "yes",
+   "probabilities": {
+    "yes": 1,
+    "no": 0,
+    "noted": 0,
+    "silence": 0,
+    "silence-kind": 0,
+    "order": 0,
+    "unclear": 0
+   }
+  }
+ },
+ "21f043208e91e90e": {
+  "input": "We have stood on too far, sir. She would fetch No. 1 on the other tack now. Shall we go about, sir? | Don't bother me with the lay lines again, I'll judge them myself",
+  "answer": {
+   "choice": "silence-kind",
+   "probabilities": {
+    "yes": 0,
+    "no": 0.01,
+    "noted": 0.09,
+    "silence": 0.24,
+    "silence-kind": 0.64,
+    "order": 0.01,
+    "unclear": 0.01
+   }
+  }
+ },
+ "23e118168d826d49": {
+  "input": "No. 1 is right ahead, sir. As she lies, I fear we shall run on board of it. Shall we take her round it, leaving it to larboard, sir? | Fine weather today",
+  "answer": {
+   "choice": "unclear",
+   "probabilities": {
+    "yes": 0,
+    "no": 0,
+    "noted": 0.01,
+    "silence": 0.01,
+    "silence-kind": 0,
+    "order": 0.02,
+    "unclear": 0.96
+   }
+  }
+ },
+ "27deb4d49861aa1a": {
+  "input": "We have stood on too far, sir. She would fetch No. 1 on the other tack now. Shall we go about, sir? | I'm well aware of it, I want to be up to windward of the fleet",
+  "answer": {
+   "choice": "noted",
+   "probabilities": {
+    "yes": 0.02,
+    "no": 0.05,
+    "noted": 0.9,
+    "silence": 0,
+    "silence-kind": 0,
+    "order": 0.01,
+    "unclear": 0.02
+   }
+  }
+ },
+ "2844230d08b7f092": {
+  "input": "We have stood on too far, sir. She would fetch No. 1 on the other tack now. Shall we go about, sir? | Quite right, put her about",
+  "answer": {
+   "choice": "yes",
+   "probabilities": {
+    "yes": 0.97,
+    "no": 0,
+    "noted": 0,
+    "silence": 0,
+    "silence-kind": 0,
+    "order": 0.03,
+    "unclear": 0
+   }
+  }
+ },
+ "2fc14895bbd06398": {
+  "input": "The wind's on the beam now, sir. The studding sails are doing no good, and the booms won't stand it long. Shall I take them in and leave her under all plain sail? | Get them in at once",
+  "answer": {
+   "choice": "yes",
+   "probabilities": {
+    "yes": 0.93,
+    "no": 0,
+    "noted": 0,
+    "silence": 0,
+    "silence-kind": 0,
+    "order": 0.07,
+    "unclear": 0
+   }
+  }
+ },
+ "34a2b271af3bf37b": {
+  "input": "We have stood on too far, sir. She would fetch No. 1 on the other tack now. Shall we go about, sir? | Heave to",
+  "answer": {
+   "choice": "order",
+   "probabilities": {
+    "yes": 0,
+    "no": 0,
+    "noted": 0,
+    "silence": 0,
+    "silence-kind": 0,
+    "order": 1,
+    "unclear": 0
+   }
+  }
+ },
+ "40c352b6847efaba": {
+  "input": "The wind's on the beam now, sir. The studding sails are doing no good, and the booms won't stand it long. Shall I take them in and leave her under all plain sail? | Leave them be for now",
+  "answer": {
+   "choice": "no",
+   "probabilities": {
+    "yes": 0,
+    "no": 1,
+    "noted": 0,
+    "silence": 0,
+    "silence-kind": 0,
+    "order": 0,
+    "unclear": 0
+   }
+  }
+ },
+ "60b4017448796103": {
+  "input": "Time is against us, sir. At this rate I fear we shall be outside the time allowed by ten minutes. Shall the master sail the rest of the course, sir? | I know the time, thank you",
+  "answer": {
+   "choice": "noted",
+   "probabilities": {
+    "yes": 0,
+    "no": 0,
+    "noted": 0.99,
+    "silence": 0,
+    "silence-kind": 0,
+    "order": 0,
+    "unclear": 0.01
+   }
+  }
+ },
+ "7af7f3c639cc61a0": {
+  "input": "No. 1 is right ahead, sir. As she lies, I fear we shall run on board of it. Shall we take her round it, leaving it to larboard, sir? | Thank you, I have the buoy in my eye",
+  "answer": {
+   "choice": "noted",
+   "probabilities": {
+    "yes": 0.01,
+    "no": 0,
+    "noted": 0.97,
+    "silence": 0,
+    "silence-kind": 0,
+    "order": 0,
+    "unclear": 0.02
+   }
+  }
+ },
+ "8baee4a90eb1ee8a": {
+  "input": "The wind's on the beam now, sir. The studding sails are doing no good, and the booms won't stand it long. Shall I take them in and leave her under all plain sail? | Make sail topsails",
+  "answer": {
+   "choice": "order",
+   "probabilities": {
+    "yes": 0,
+    "no": 0,
+    "noted": 0,
+    "silence": 0,
+    "silence-kind": 0,
+    "order": 1,
+    "unclear": 0
+   }
+  }
+ },
+ "8ef7e914dbdb86b2": {
+  "input": "Time is against us, sir. At this rate I fear we shall be outside the time allowed by ten minutes. Shall the master sail the rest of the course, sir? | Enough about the time, Mr Hale, no more of it",
+  "answer": {
+   "choice": "silence",
+   "probabilities": {
+    "yes": 0,
+    "no": 0.01,
+    "noted": 0,
+    "silence": 0.96,
+    "silence-kind": 0.02,
+    "order": 0,
+    "unclear": 0.01
+   }
+  }
+ },
+ "94f47c042f67d576": {
+  "input": "No. 1 is right ahead, sir. As she lies, I fear we shall run on board of it. Shall we take her round it, leaving it to larboard, sir? | I've seen the buoy and I mean to shave it close",
+  "answer": {
+   "choice": "noted",
+   "probabilities": {
+    "yes": 0,
+    "no": 0.01,
+    "noted": 0.98,
+    "silence": 0,
+    "silence-kind": 0,
+    "order": 0.01,
+    "unclear": 0
+   }
+  }
+ },
+ "96ab0e1d010167ae": {
+  "input": "Time is against us, sir. At this rate I fear we shall be outside the time allowed by ten minutes. Shall the master sail the rest of the course, sir? | What is the time allowed?",
+  "answer": {
+   "choice": "unclear",
+   "probabilities": {
+    "yes": 0,
+    "no": 0,
+    "noted": 0,
+    "silence": 0,
+    "silence-kind": 0,
+    "order": 0.01,
+    "unclear": 0.99
+   }
+  }
+ },
+ "9798c4d920c1fe5d": {
+  "input": "We have stood on too far, sir. She would fetch No. 1 on the other tack now. Shall we go about, sir? | No, we'll hold this tack a while longer",
+  "answer": {
+   "choice": "no",
+   "probabilities": {
+    "yes": 0,
+    "no": 0.9,
+    "noted": 0.09,
+    "silence": 0,
+    "silence-kind": 0,
+    "order": 0.01,
+    "unclear": 0
+   }
+  }
+ },
+ "a64208d19bd8ac5c": {
+  "input": "Time is against us, sir. At this rate I fear we shall be outside the time allowed by ten minutes. Shall the master sail the rest of the course, sir? | We shall see, not just now",
+  "answer": {
+   "choice": "no",
+   "probabilities": {
+    "yes": 0,
+    "no": 0.71,
+    "noted": 0.06,
+    "silence": 0,
+    "silence-kind": 0,
+    "order": 0,
+    "unclear": 0.23
+   }
+  }
+ },
+ "bfeee4f5338b8dd6": {
+  "input": "No. 1 is right ahead, sir. As she lies, I fear we shall run on board of it. Shall we take her round it, leaving it to larboard, sir? | Steer south-east",
+  "answer": {
+   "choice": "order",
+   "probabilities": {
+    "yes": 0,
+    "no": 0,
+    "noted": 0,
+    "silence": 0,
+    "silence-kind": 0,
+    "order": 1,
+    "unclear": 0
+   }
+  }
+ },
+ "c46229e102b56bc2": {
+  "input": "No. 1 is right ahead, sir. As she lies, I fear we shall run on board of it. Shall we take her round it, leaving it to larboard, sir? | I don't want to hear another word about that buoy",
+  "answer": {
+   "choice": "silence",
+   "probabilities": {
+    "yes": 0,
+    "no": 0,
+    "noted": 0,
+    "silence": 1,
+    "silence-kind": 0,
+    "order": 0,
+    "unclear": 0
+   }
+  }
+ },
+ "ce655dca55a8a325": {
+  "input": "The wind's on the beam now, sir. The studding sails are doing no good, and the booms won't stand it long. Shall I take them in and leave her under all plain sail? | I know they're drawing badly, I'll keep them a while",
+  "answer": {
+   "choice": "noted",
+   "probabilities": {
+    "yes": 0,
+    "no": 0.09,
+    "noted": 0.91,
+    "silence": 0,
+    "silence-kind": 0,
+    "order": 0,
+    "unclear": 0
+   }
+  }
+ },
+ "e6a534c62907a9af": {
+  "input": "Time is against us, sir. At this rate I fear we shall be outside the time allowed by ten minutes. Shall the master sail the rest of the course, sir? | I want no more reports about the clock, ever",
+  "answer": {
+   "choice": "silence-kind",
+   "probabilities": {
+    "yes": 0,
+    "no": 0,
+    "noted": 0,
+    "silence": 0.03,
+    "silence-kind": 0.95,
+    "order": 0.02,
+    "unclear": 0
+   }
+  }
+ },
+ "ebddb8b6132985e5": {
+  "input": "Time is against us, sir. At this rate I fear we shall be outside the time allowed by ten minutes. Shall the master sail the rest of the course, sir? | Let him have her, then",
+  "answer": {
+   "choice": "yes",
+   "probabilities": {
+    "yes": 0.51,
+    "no": 0.3,
+    "noted": 0.01,
+    "silence": 0.01,
+    "silence-kind": 0,
+    "order": 0.07,
+    "unclear": 0.1
+   }
+  }
+ },
+ "ee223deaf59e3e81": {
+  "input": "The wind's on the beam now, sir. The studding sails are doing no good, and the booms won't stand it long. Shall I take them in and leave her under all plain sail? | Stop pestering me about the sails, from now on keep it to yourself",
+  "answer": {
+   "choice": "silence-kind",
+   "probabilities": {
+    "yes": 0,
+    "no": 0,
+    "noted": 0,
+    "silence": 0.06,
+    "silence-kind": 0.93,
+    "order": 0.01,
+    "unclear": 0
+   }
+  }
+ }
+}

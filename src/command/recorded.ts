@@ -9,7 +9,8 @@ import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
 import type { ParseContext } from "./context.ts";
-import { jevRequest, type Classifier, type JevAnswers } from "./jev.ts";
+import { jevRequest, type ChoiceAnswer, type Classifier, type JevAnswers } from "./jev.ts";
+import { replyRequest, type ReplyLabel } from "./replies.ts";
 import { modelRequestKey, type ModelInterpreter } from "./model.ts";
 import type { Reply } from "./reply.ts";
 
@@ -71,6 +72,18 @@ export class RecordedClassifier implements Classifier {
     }
     const answer = this.recording.get<JevAnswers>(key);
     if (!answer) throw new NotRecorded(`Jev on "${clause}"`);
+    return answer;
+  }
+
+  async classifyReply(asked: string, said: string): Promise<ChoiceAnswer<ReplyLabel>> {
+    const key = hashOf(replyRequest(asked, said));
+    if (this.live?.classifyReply) {
+      const answer = await this.live.classifyReply(asked, said);
+      this.recording.put(key, `${asked} | ${said}`, answer);
+      return answer;
+    }
+    const answer = this.recording.get<ChoiceAnswer<ReplyLabel>>(key);
+    if (!answer) throw new NotRecorded(`Jev on the reply "${said}"`);
     return answer;
   }
 }

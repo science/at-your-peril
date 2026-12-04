@@ -11,8 +11,9 @@ import { belay, estimateWeatherliness, issueOrders, objectiveInHand } from "../o
 import { compileDirective } from "../orders/compile.ts";
 import type { GameEvent, World } from "../orders/world.ts";
 import type { OrderSpec } from "../orders/types.ts";
-import { describeEvent, duration, inquiryQuestion, progressReport, shipsTime, statusLine } from "../present/text.ts";
-import { answerInquiry, closeInquiry } from "../orders/officers.ts";
+import { describeEvent, duration, FINDING_NAMES, inquiryQuestion, inquiryWords, progressReport, shipsTime, statusLine } from "../present/text.ts";
+import { answerInquiry, closeInquiry, REPLY_KINDS, speakFreely, type ReplyKind } from "../orders/officers.ts";
+import { interpretReply, isSpeakFreely, replyOffline } from "../command/replies.ts";
 import { trialOrders } from "../exercise/orders.ts";
 import { describeOrder, perceive, type CaptainView } from "../present/view.ts";
 import { contextFor } from "../command/context.ts";
@@ -121,19 +122,6 @@ const interruptPrompt = (s: Session) => {
   return `⚑ Your orders, sir? (resume${objectiveInHand(s.clock.world) ? " or next" : ""} to stay the course; belay; or a new order)`;
 };
 
-const YES_ANSWERS = ["yes", "y", "aye", "aye aye", "make it so", "very well", "very good", "do so", "do it", "carry on"];
-const NO_ANSWERS = ["no", "n", "leave them", "leave it", "leave her", "leave her be", "leave her as she is", "not now", "as you were", "resume",
-  "i know", "i see it", "i have it", "i mean to", "i mean it", "i intend it"];
-
-/** An answer to an officer's question: "aye, sir", "no, leave them", "make it so". */
-function inquiryAnswer(text: string): "yes" | "no" | null {
-  const parts = text.toLowerCase().replace(/[.!,;]/g, ",").split(",").map((x) => x.trim().replace(/\s+(?:sir|mister \w+|mr \w+)$/, "").replace(/^(?:sir|mister \w+|mr \w+)$/, "")).filter(Boolean);
-  if (!parts.length) return null;
-  const kind = (p: string) => (YES_ANSWERS.includes(p) ? "yes" : NO_ANSWERS.includes(p) ? "no" : null);
-  const kinds = parts.map(kind);
-  // "No, leave them": every part an answer, all of the same kind.
-  return kinds.every((k) => k === kinds[0]) ? kinds[0]! : null;
-}
 
 const HELP = `Orders (in your own words too: "set a course ESE 9.3 cables", "wear, then steer south"):
   steer <course> [distance]    e.g. steer SW by W, steer 225, steer ESE 9.3 cables, steer 330 for 2 miles
@@ -148,6 +136,10 @@ Sea trials:
   marks                        the buoys and boats in sight     course   the trial and progress
   round <mark> [to larboard|starboard]    make for <mark>    bring to by <mark>
   sail the course              (the master sails the rest of it; par is his time)
+Answering an officer's question (or in your own words, with a key for Jev):
+  yes | no                     I know it (noted: he waits longer)
+  say no more of it            (nothing more about this matter)
+  don't trouble me with such things   (nothing of this kind until: speak freely)
 Time:
   pause | resume | x1 x5 x20 x100 (rate)   next [minutes]   wait <minutes>
                                next runs until the order in hand is done; with no definite end
@@ -163,8 +155,8 @@ Dev mode (dev on|off):
  * Run one command line, using only what the game understands offline (the lexicon). With a
  * stored reply (from a command log), apply that instead of parsing the line.
  */
-export function execute(s: Session, line: string, reply?: Reply): string[] {
-  return run(s, line, reply, false) as string[];
+export function execute(s: Session, line: string, reply?: Reply, answer?: ReplyKind): string[] {
+  return run(s, line, reply, false, answer) as string[];
 }
 
 /**
@@ -180,6 +172,12 @@ export function submit(s: Session, line: string): Promise<string[]> {
     s.busy = true;
     let reply: Reply;
     try {
+      // A question is open: Jev reads the words as a reply to it first. An order of his own goes on to the order parser.
+      const q = s.clock.world.officers.inquiry;
+      if (q && s.providers!.jev?.classifyReply) {
+        const reading = await interpretReply(line, inquiryWords(q, s.clock.world), s.providers!);
+        if ((REPLY_KINDS as string[]).includes(reading.label)) return run(s, line, undefined, false, reading.label as ReplyKind) as string[];
+      }
       reply = (await interpret(line, contextFor(s.clock.world), s.providers!)).reply;
     } catch (err) {
       reply = { kind: "no-order", message: `Beg pardon, sir? (The order could not be read: ${(err as Error).message})` };
@@ -195,7 +193,7 @@ export function submit(s: Session, line: string): Promise<string[]> {
 const ESCALATE = Symbol("escalate");
 const YES_NO = ["yes", "y", "no", "n"];
 
-function run(s: Session, line: string, given: Reply | undefined, escalate: boolean): string[] | typeof ESCALATE {
+function run(s: Session, line: string, given: Reply | undefined, escalate: boolean, answered?: ReplyKind): string[] | typeof ESCALATE {
   const text = line.trim().replace(/\s+/g, " ");
   const lower = text.toLowerCase();
   const world = s.clock.world;
@@ -215,13 +213,21 @@ function run(s: Session, line: string, given: Reply | undefined, escalate: boole
       if (s.record) record(s, null);
       return ["Very good, sir."];
     }
-    // An officer's question is answered before the line is read as an order.
-    const answer = world.officers.inquiry && !(asked && alone && YES_NO.includes(cmd)) ? inquiryAnswer(text) : null;
-    if (answer) {
+    // An officer's question is answered before the line is read as an order. A reply Jev read
+    // (or the command log kept) is logged with it, so a replay needs no Jev.
+    const answer = answered ?? (world.officers.inquiry && !(asked && alone && YES_NO.includes(cmd)) ? replyOffline(text) : null);
+    if (answer && world.officers.inquiry) {
+      const entry: CommandEntry = answered ? { t: world.t, line: text, answer } : { t: world.t, line: text };
+      s.history.push(entry);
+      if (s.record) appendFileSync(s.record, JSON.stringify(entry) + "\n");
+      return answerOfficer(s, answer);
+    }
+    if (isSpeakFreely(text)) {
       const entry: CommandEntry = { t: world.t, line: text };
       s.history.push(entry);
       if (s.record) appendFileSync(s.record, JSON.stringify(entry) + "\n");
-      return answerOfficer(s, answer === "yes");
+      speakFreely(world);
+      return ["Aye aye, sir."];
     }
     // An order is understood before it is logged: one the paid tiers must read is logged with their reply.
     const command = given === undefined && isCommand(s, cmd, rest, arg, asked);
@@ -253,12 +259,20 @@ function run(s: Session, line: string, given: Reply | undefined, escalate: boole
 /** Orders that need the master's figures for how close she lies under the sail set now. */
 const WINDWARD_ORDERS: string[] = ["beat-to", "full-and-by", "tack", "sail-course", "round", "make-for", "bring-to"];
 
+/** What the officer says to each answer that is not a yes. */
+const ANSWERED: Record<Exclude<ReplyKind, "yes">, string> = {
+  no: "Aye aye, sir.",
+  noted: "Very good, sir.",
+  silence: "Aye aye, sir. I'll say no more of it.",
+  "silence-kind": "Aye aye, sir. I'll not trouble you with such things again.",
+};
+
 /** The captain answers an officer's question: yes issues the officer's proposal as the captain's order. */
-function answerOfficer(s: Session, yes: boolean): string[] {
+function answerOfficer(s: Session, answer: ReplyKind): string[] {
   const world = s.clock.world;
-  const spec = answerInquiry(world, yes);
+  const spec = answerInquiry(world, answer);
   resume(s.clock);
-  if (!spec) return drain(s, ["Aye aye, sir."]);
+  if (!spec) return drain(s, [ANSWERED[answer === "yes" ? "no" : answer]]);
   if (WINDWARD_ORDERS.includes(spec.kind)) refreshWeatherliness(world);
   issueOrders(world, [spec]);
   return drain(s, [acknowledge(spec)]);
@@ -348,6 +362,8 @@ function status(s: Session): string[] {
   const orders = [v.order, v.sailOrder].filter(Boolean).join("; ");
   lines.push(`Orders: ${orders || "none"}${v.activity ? ` | crew: ${v.activity}` : ""}${v.mark ? ` | mark ${v.mark.bearingName}, ${v.mark.distanceNm} mi` : ""}`);
   lines.push(`${s.clock.paused ? "Paused" : `Time ×${s.clock.rate}`}, auto-pause ${s.clock.autoPause}.`);
+  const silenced = s.clock.world.officers.silenced;
+  if (silenced.length) lines.push(`Silenced: ${silenced.map((k) => FINDING_NAMES[k]).join(", ")} (speak freely to lift)`);
   return lines;
 }
 

@@ -11,7 +11,7 @@ import { beaufortName } from "../weather/beaufort.ts";
 import type { GameEvent, World } from "../orders/world.ts";
 import { describeOrder, sectionName, type CaptainView } from "./view.ts";
 import type { OrderSpec } from "../orders/types.ts";
-import type { Inquiry, OfficerRole, PointOfSail } from "../orders/officers.ts";
+import type { FindingKind, Inquiry, OfficerRole, PointOfSail } from "../orders/officers.ts";
 import { presetSet, resolvePreset } from "../ship/ship.ts";
 import { ROLE_OF } from "../orders/lieutenant.ts";
 
@@ -200,6 +200,14 @@ export function progressReport(v: CaptainView, prev: CaptainView | null): string
   if (v.activity) s += ` (${v.activity})`;
   return s;
 }
+
+/** A kind of finding in words, for the status line and the like. */
+export const FINDING_NAMES: Record<FindingKind, string> = {
+  "studding-forward-of-beam": "studding sails forward of the beam", headed: "headed", "could-carry-more": "more sail she could carry",
+  "pressed-hard": "pressed hard", "standing-into-danger": "standing into danger", "wrong-side": "a mark on the wrong hand",
+  "finish-early": "finishing early", overstood: "standing on too far", "not-making-ground": "ground made",
+  "time-at-risk": "the time allowed", "losing-station": "losing the station",
+};
 
 const ROLE_NAMES: Record<OfficerRole, string> = { master: "Master", "officer-of-the-watch": "Officer of the watch", "first-lieutenant": "First lieutenant" };
 
