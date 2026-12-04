@@ -14,8 +14,10 @@ of you may fail as you will answer the contrary at your peril."*
 **Status:** milestone 1 (a ship that sails) is built: one Apollo-class frigate, a coded crew,
 orders, time compression with optional auto-pause, and a text REPL. A browser dev visualizer
 (the "god view", `docs/design/dev-visualizer.md`) shows the truth for UAT. There is no AI yet.
-The next milestone is sea trials (buoys, collisions, timed courses; no enemy AI), planned in
-`docs/design/milestone-1.5-sea-trials.md`; after it, two ships and the gun (`roadmap.md`). The
+Milestone 1.5, sea trials (`docs/design/milestone-1.5-sea-trials.md`), is under way: Part A,
+buoy courses with collisions, judging, penalties and par, is built. Parts B (derelicts), C (a
+target ship under sail) and D (gunnery and damage) are next; after them, two ships and the gun
+(`roadmap.md`). The
 stack is TypeScript, Vitest, and later the Anthropic TypeScript SDK (LLM game master) and the
 TypeSafe SDK (Jev decision model).
 
@@ -39,11 +41,12 @@ Record new decisions in `docs/design/decisions.md` as they are made.
 
 ### Picking up the work (handoff, 2026-12-03, revised)
 
-- **Done and pushed:** milestone 1, the dev visualizer (V0 to V5), and the latitude and
-  longitude grid (sea-trials step S0). The suite is green.
-- **Next:** milestone 1.5, sea trials (`docs/design/milestone-1.5-sea-trials.md`). It is
-  planned; ask the user to settle its "Decisions needed" and approve it, then build Part A
-  from step S1, test-first.
+- **Done and pushed:** milestone 1, the dev visualizer (V0 to V5), and sea trials Part A
+  (S0 to S9: six buoy trials, `npm start windward-leeward` and the like). The suite is green.
+- **Next:** sea trials Parts B, C and D, approved by the user: derelicts with mass and drift;
+  a target ship under sail on a scripted route (`world.others`); then gunnery in full (firing,
+  reload, trajectory, dismounting, the damage model) at a target raft and the target ship.
+  No firing at derelicts.
 - **After that:** milestone 2, "two ships and the gun" (`docs/design/roadmap.md`). These were
   its first steps before sea trials were put ahead of it:
   1. Ask the user to settle the two open decisions in the roadmap: the enemy's class and nation,
@@ -78,7 +81,9 @@ are fair game.
 ## Commands
 
 - `npm start [scenario] [--seed N] [--no-autopause] [--dev] [--viz [port]] [--replay file]`: the
-  text prototype (default scenario `demo`). Type `help` in the REPL for the orders.
+  text prototype (default scenario `demo`). Type `help` in the REPL for the orders. The sea
+  trials are scenarios too: `out-and-back`, `out-and-back-tide`, `windward-leeward`,
+  `triangle`, `narrows`, `bring-to`.
 - `npm run viz:build`, then `npm start -- --viz`: watch the game in the god view at
   `http://localhost:5174`. `record <file>` in the REPL writes a command log that `--replay`
   re-runs exactly.
@@ -93,11 +98,11 @@ are fair game.
 
 | Rank | Folder | Contents |
 |---|---|---|
-| 0 | `core` | angles and compass points, units, the seeded RNG, latitude and longitude (`geo.ts`) |
-| 1 | `weather`, `sea`, `ship` | wind and gusts, Beaufort, sea state; sea effects; ship classes, state, presets |
-| 2 | `sailing` | the 3-DOF step: sail forces and trim, hull, rudder, apparent wind, rig loads, skill |
-| 3 | `crew` | helmsman, sail handling, manoeuvres (tack, wear, heave-to), the sailing master |
-| 4 | `orders`, `trials` | the world step, orders and events, the officer of the watch; sea trials and calibration |
+| 0 | `core` | angles and compass points, units, the seeded RNG, latitude and longitude (`geo.ts`), plane shapes, mark rounding and line crossing (`marks.ts`) |
+| 1 | `weather`, `sea`, `ship`, `objects` | wind and gusts, Beaufort, sea state; sea effects; ship classes, state, presets, hull outline; buoys and mark boats |
+| 2 | `sailing`, `contact` | the 3-DOF step: sail forces and trim, hull, rudder, apparent wind, rig loads, skill; hull-against-object contact |
+| 3 | `crew` | helmsman, sail handling, manoeuvres (tack, wear, heave-to), the sailing master and his pilotage (`pilot.ts`: routes round marks and across lines) |
+| 4 | `orders`, `trials`, `exercise` | the world step, orders and events, the officer of the watch; calibration against period figures; the sea-trials mini-game (courses, judging, penalties, par, the trial library) |
 | 5 | `time` | the clock: rates, auto-pause, `runUntil` ("next") |
 | 6 | `present`, `inspect` | `perceive()` (the captain's view, no true position) and text; the god-view `snapshot()` frame and the prediction ghost |
 | 7 | `cli` | the REPL session, scenarios, the terminal loop, command logs and replay, the visualizer's server |
@@ -115,7 +120,8 @@ god view (`inspect`) reads the whole truth but likewise never draws from the RNG
 - Shared fixtures: `test/sailing/support.ts` (a bare ship), `test/crew/support.ts` (a frigate
   settled close-hauled), `test/orders/support.ts` (a whole world at sea).
 - `test/cli/demo.test.ts` plays the milestone 1 demo script through the REPL as a player would
-  type it. It is the acceptance test.
+  type it. It is the acceptance test. `test/cli/trial.test.ts` does the same for a sea trial,
+  including a mark passed the wrong way round and unwound.
 - `test/trials/` checks the calibrated Apollo against the period figures in
   `src/trials/targets.ts`.
 - `test/cli/record.test.ts` checks that replaying a command log reproduces every frame hash.
@@ -190,9 +196,10 @@ These project-specific rules apply on top of the cycle above:
 `./scripts/test.sh unit|typecheck|trials|viz`. For a single file, `npx vitest run <path>`. Do not
 run test runners by hand when the script covers them.
 
-**Test counts** (keep these current when adding tests): 227 in 33 files, plus 7 browser tests
-skipped by default: architecture 4, cli 28, core 22, crew 24, inspect 10, orders 15, present 7,
-sailing 43, sea 3, ship 8, time 9, trials 12, viz 30, weather 12.
+**Test counts** (keep these current when adding tests): 289 in 43 files, plus 8 browser tests
+skipped by default: architecture 4, cli 32, contact 6, core 32, crew 31, exercise 18, inspect 14,
+objects 3, orders 15, present 12, sailing 43, sea 3, ship 11, time 9, trials 12, viz 32,
+weather 12.
 
 Tests that are slow, costly or that call external services must be **skipped by default** and
 gated behind an environment variable.

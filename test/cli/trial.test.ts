@@ -1,0 +1,60 @@
+/**
+ * The sea-trials acceptance test: "windward and leeward" played through the REPL as a player
+ * would type it, with a blunder at the weather mark (passing it the wrong way round) and the
+ * master unwinding it (docs/design/milestone-1.5-sea-trials.md, "Demo script").
+ */
+import { describe, expect, it } from "vitest";
+import { SCENARIOS } from "../../src/cli/scenarios.ts";
+import { createSession, execute, type Session } from "../../src/cli/session.ts";
+
+const say = (s: Session, line: string, log: string[]) => {
+  const out = execute(s, line);
+  log.push(`> ${line}`, ...out);
+  return out;
+};
+const until = (s: Session, cmd: string, done: () => boolean, log: string[], limit = 40) => {
+  for (let i = 0; i < limit && !done(); i++) say(s, cmd, log);
+};
+const has = (log: string[], re: RegExp, from = 0) => log.slice(from).some((l) => re.test(l));
+
+describe("sea trials, played through the REPL", () => {
+  it("windward and leeward: start, a wrong-side pass at No. 1 unwound, the gate, the finish against par", () => {
+    const s = createSession(SCENARIOS["windward-leeward"]!.create(1));
+    const w = s.clock.world, ex = w.exercise!;
+    if (ex.kind !== "course") throw new Error("a course trial");
+    const log: string[] = [];
+
+    // 1. The course and the marks, before the clock starts.
+    expect(say(s, "course", log).join("\n")).toMatch(/No\. 1, to larboard[\s\S]*par: \d+ minutes/);
+    expect(say(s, "marks", log).join("\n")).toMatch(/No\. 1 \(a red can buoy\)/);
+
+    // 2. Plain sail, and the master takes her over the line and up to No. 1.
+    say(s, "make sail plain sail", log);
+    say(s, "make for no. 1", log);
+    until(s, "next 10", () => ex.progress.started, log);
+    expect(has(log, /over the line/)).toBe(true);
+    until(s, "next 10", () => !w.order, log);
+    expect(Math.hypot(w.ship.x - w.objects.find((o) => o.id === "1")!.x, w.ship.y - w.objects.find((o) => o.id === "1")!.y)).toBeLessThan(400);
+
+    // 3. A blunder: round it to starboard, twice over, and she has gone round it the wrong way.
+    say(s, "round no. 1 to starboard", log);
+    until(s, "next 10", () => !w.order, log);
+    const blunder = log.length;
+    say(s, "round no. 1 to starboard", log);
+    until(s, "next 10", () => !w.order, log);
+    expect(has(log, /wrong side of No\. 1/, blunder)).toBe(true);
+    expect(ex.progress.leg).toBe(0);
+    expect(ex.progress.net).toBe(-1);
+
+    // 4. The master unwinds it, rounds it properly, and sails the rest of the course.
+    const mend = log.length;
+    say(s, "sail the course", log);
+    until(s, "next 20", () => ex.progress.finished, log);
+    expect(has(log, /No\. 1 rounded, sir/, mend)).toBe(true);
+    expect(has(log, /Through the gate/, mend)).toBe(true);
+    expect(has(log, /\] Finished, sir! .*Par is .*(inside|outside|level)/, mend)).toBe(true);
+    expect(ex.progress.splits.map((x) => x.leg)).toEqual([0, 1]);
+    expect(ex.progress.penalties).toBe(0); // the master touched nothing
+    expect(say(s, "course", log).join("\n")).toMatch(/finish: .*\(finished\)/);
+  });
+});

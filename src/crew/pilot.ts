@@ -21,7 +21,7 @@ import type { CrewState } from "./master.ts";
 
 export type RouteLeg =
   /** Round a mark on a side, circling it at `clearance`; `ray` is its rounding ray (deg true). */
-  | { kind: "round"; mark: Pt; side: Hand; ray: number; clearance: number }
+  | { kind: "round"; mark: Pt; side: Hand; ray: number; clearance: number; /** Crossings of the ray already counted (−1 after a wrong-side pass): he must unwind them first. */ net?: number }
   /** Cross the line a–b to the side `toward` (+1 left of a→b, −1 right). */
   | { kind: "line"; a: Pt; b: Pt; toward: -1 | 1 }
   | { kind: "reach"; point: Pt; arrival: number }
@@ -43,15 +43,19 @@ export interface RouteTask {
 
 const LEAD = 60; // degrees round the clearance circle ahead of her
 const LINE_MARGIN = 0.2; // aim through the middle 60% of a line
+const LINE_END_CLEAR = 50; // m: and never nearer an end than this
 const LINE_BEYOND = 185; // m: aim this far past a line
+const CLOSE_ABOARD = 3; // clearances from a mark: inside this, beat round it by the way round
+const TACK_MARGIN = 0.3; // how much better the other tack must be before he tacks round a mark
 const LINE_LANE = 250; // m: the narrowest lane when working up to a line
 const DEFAULT_LANE = 1852 * 0.6;
 
 export function followRoute(crew: CrewState, legs: RouteLeg[], opts: { lane?: number } = {}): void {
   crew.task = null;
-  crew.route = { legs, index: 0, net: 0, prev: null, aim: null, lane: opts.lane ?? DEFAULT_LANE };
+  crew.route = { legs, index: 0, net: startNet(legs[0]), prev: null, aim: null, lane: opts.lane ?? DEFAULT_LANE };
 }
 
+const startNet = (leg: RouteLeg | undefined) => (leg?.kind === "round" ? leg.net ?? 0 : 0);
 const bearingTo = (from: Pt, to: Pt) => norm360(toDeg(Math.atan2(to.x - from.x, to.y - from.y)));
 const along = (p: Pt, bearing: number, d: number): Pt => ({ x: p.x + d * Math.sin((bearing * Math.PI) / 180), y: p.y + d * Math.cos((bearing * Math.PI) / 180) });
 
@@ -80,7 +84,7 @@ export function stepRoute(crew: CrewState, task: RouteTask, ship: ShipState, env
   if (done || !leg) {
     events.push({ type: "RouteLegDone", index: task.index });
     task.index++;
-    task.net = 0;
+    task.net = startNet(task.legs[task.index]);
     if (task.index >= task.legs.length) {
       crew.route = null;
       if (!crew.manoeuvre) keep(crew, { kind: "course", heading: ship.heading });
@@ -91,10 +95,33 @@ export function stepRoute(crew: CrewState, task: RouteTask, ship: ShipState, env
   if (!steer || crew.manoeuvre) return events;
   const now = task.legs[task.index]!;
   task.aim = aimFor(now, pos);
+  if (now.kind === "round" && beatRound(crew, ship, env, now, pos)) return events;
   // Working up to a line, keep within its ends rather than standing off across the wind.
   const lane = now.kind === "line" ? Math.max(LINE_LANE, Math.hypot(now.b.x - now.a.x, now.b.y - now.a.y) / 2) : task.lane;
   navigateTo(crew, ship, env, task.aim, lane);
   return events;
+}
+
+/**
+ * Close aboard a mark with the way round it lying in the dead angle, the lay lines and lane of
+ * an open beat no longer serve: she might stand on into the mark or round it the wrong way.
+ * Instead he wants to go round the mark the ordered way (along the tangent of a circle about
+ * it), and of the two tacks takes the one that best carries her that way. A tack costs a
+ * frigate minutes and a cable or more, so he tacks only when the other tack is clearly better.
+ * Returns false when this does not apply.
+ */
+function beatRound(crew: CrewState, ship: ShipState, env: Env, leg: Extract<RouteLeg, { kind: "round" }>, pos: Pt): boolean {
+  const d = Math.hypot(pos.x - leg.mark.x, pos.y - leg.mark.y);
+  if (d > CLOSE_ABOARD * leg.clearance) return false;
+  const { closeHauledTwa, madeGoodTwa } = crew.weatherliness;
+  const way = leg.side === "larboard" ? -1 : 1; // anticlockwise (bearings from the mark falling) or clockwise
+  const want = bearingTo(leg.mark, pos) + way * 90;
+  if (Math.abs(norm180(env.wind.dir - want)) >= madeGoodTwa) return false;
+  const tack = norm180(env.wind.dir - ship.heading) >= 0 ? 1 : -1; // +1: the wind on her starboard side
+  const goodness = (t: number) => Math.cos(((env.wind.dir - t * closeHauledTwa - want) * Math.PI) / 180);
+  if (goodness(-tack) > goodness(tack) + TACK_MARGIN) crew.manoeuvre = startTack(ship, env, closeHauledTwa);
+  else keep(crew, { kind: "wind", twa: tack * closeHauledTwa });
+  return true;
 }
 
 function aimFor(leg: RouteLeg, pos: Pt): Pt {
@@ -108,7 +135,8 @@ function aimFor(leg: RouteLeg, pos: Pt): Pt {
       // to a point a cable beyond it. Already beyond it without having crossed between the
       // ends: back to a cable short of it first, to come at it again.
       const dx = leg.b.x - leg.a.x, dy = leg.b.y - leg.a.y, len = Math.hypot(dx, dy);
-      const f = Math.max(LINE_MARGIN, Math.min(1 - LINE_MARGIN, ((pos.x - leg.a.x) * dx + (pos.y - leg.a.y) * dy) / (len * len)));
+      const m = Math.min(0.5, Math.max(LINE_MARGIN, LINE_END_CLEAR / len)); // a narrow gate: near its middle
+      const f = Math.max(m, Math.min(1 - m, ((pos.x - leg.a.x) * dx + (pos.y - leg.a.y) * dy) / (len * len)));
       const way = sideOf(leg.a, leg.b, pos) === leg.toward ? -leg.toward : leg.toward;
       const nx = (-dy / len) * way, ny = (dx / len) * way;
       return { x: leg.a.x + f * dx + nx * LINE_BEYOND, y: leg.a.y + f * dy + ny * LINE_BEYOND };

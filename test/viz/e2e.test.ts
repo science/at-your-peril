@@ -187,3 +187,49 @@ describe.skipIf(!RUN)("the god-view page", () => {
     expect(errors).toEqual([]);
   });
 });
+
+describe.skipIf(!RUN)("the god-view page in a sea trial", () => {
+  let browser: Browser, page: Page, server: VizServer;
+  const errors: string[] = [];
+
+  beforeAll(async () => {
+    const { createTrial } = await import("../../src/exercise/trials.ts");
+    const session = createSession(createTrial("windward-leeward", 1), { scenario: "windward-leeward", seed: 1, autoPause: false });
+    server = await startVizServer(session, { port: 0, staticDir: PAGE, liveHz: 10 });
+    execute(session, "make sail plain sail");
+    execute(session, "sail the course");
+    // Until No. 1 is rounded and she is on the run down to the gate.
+    for (let i = 0; i < 30 && session.clock.world.exercise!.progress.leg < 1; i++) execute(session, "wait 5");
+    execute(session, "wait 5");
+    const { chromium } = loadPlaywright();
+    browser = await chromium.launch({ args: ["--use-gl=swiftshader", "--enable-unsafe-swiftshader"] });
+    page = await browser.newPage({ viewport: { width: 1400, height: 900 }, deviceScaleFactor: 1 });
+    page.on("pageerror", (e) => errors.push(String(e)));
+    page.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
+    await page.goto(server.url);
+    await page.waitForFunction(() => {
+      const v = (window as unknown as { __viz?: VizHandle }).__viz;
+      return !!v && v.connected && v.store.history.length > 100 && v.renders > 5;
+    }, undefined, { timeout: 30_000 });
+  }, 120_000);
+
+  afterAll(async () => {
+    await browser?.close();
+    await server?.close();
+  });
+
+  it("draws the buoys and the course, and shows the trial's progress against par", async () => {
+    await page.waitForTimeout(500);
+    const trial = (await page.textContent("#trial")) ?? "";
+    expect(trial).toMatch(/Windward and leeward/);
+    expect(trial).toMatch(/1\. mark 1, leave to larboard: \d+:\d\d:\d\d|1\. mark 1, leave to larboard: \d+:\d\d/);
+    expect(trial).toMatch(/par: \d/);
+    expect(await page.textContent("#hud")).toMatch(/Windward and leeward: next the gate/);
+    expect(await page.textContent("#log")).toMatch(/No\. 1 rounded, sir/);
+    // Zoom out to see the whole course.
+    await page.evaluate(() => { const v = (window as unknown as { __viz: VizHandle }).__viz; v.cam.scale = 0.12; });
+    await page.waitForTimeout(400);
+    if (SHOTS) { mkdirSync(SHOTS, { recursive: true }); await page.screenshot({ path: join(SHOTS, "trial.png") }); }
+    expect(errors).toEqual([]);
+  });
+});

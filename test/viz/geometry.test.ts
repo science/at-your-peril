@@ -198,3 +198,24 @@ describe("the latitude and longitude grid", () => {
     expect(((slope + 270) % 180) - 90).toBeCloseTo(-30, 6);
   });
 });
+
+describe("sea-trial marks", () => {
+  it("a rounding arrow goes the way she must go round: anticlockwise when left to larboard", async () => {
+    const { roundingArc } = await import("../../tools/viz/src/geometry.ts");
+    const brg = (p: { x: number; y: number }) => ((Math.atan2(p.x, p.y) * 180) / Math.PI + 360) % 360;
+    const lar = roundingArc({ x: 0, y: 0 }, "larboard", 90, 100);
+    expect(brg(lar[0]!)).toBeCloseTo(150, 5);
+    expect(brg(lar.at(-1)!)).toBeCloseTo(30, 5);
+    expect(Math.hypot(lar[3]!.x, lar[3]!.y)).toBeCloseTo(100, 6);
+    const stb = roundingArc({ x: 0, y: 0 }, "starboard", 90, 100);
+    expect(brg(stb[0]!)).toBeCloseTo(30, 5);
+    expect(brg(stb.at(-1)!)).toBeCloseTo(150, 5);
+  });
+
+  it("a buoy is drawn at its true size when the view is close, and never smaller than a few pixels", async () => {
+    const { objectRadiusPx } = await import("../../tools/viz/src/geometry.ts");
+    expect(objectRadiusPx({ half: 0, radius: 0.75 }, 0.5)).toBe(4);
+    expect(objectRadiusPx({ half: 0, radius: 0.75 }, 20)).toBe(15);
+    expect(objectRadiusPx({ half: 2.5, radius: 1 }, 10)).toBe(35); // a boat: its whole length
+  });
+});

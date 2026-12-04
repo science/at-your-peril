@@ -3,15 +3,15 @@
  * geometry module, then drawn into one Graphics per layer group, cleared and redrawn each frame.
  */
 import { Container, Graphics, Text, type Application } from "pixi.js";
-import type { Frame, ShipFrame } from "../../../src/inspect/frame.ts";
+import type { ExerciseFrame, Frame, ObjectFrame, ShipFrame } from "../../../src/inspect/frame.ts";
 import {
-  chartGrid, compassToScreen, deadAngle, forceLength, foreAftSail, hullOutline, hullHalf, laneEdges, layLines, leewayArc, rangeBearing, rudderBlade,
+  chartGrid, compassToScreen, objectRadiusPx, roundingArc, deadAngle, forceLength, foreAftSail, hullOutline, hullHalf, laneEdges, layLines, leewayArc, rangeBearing, rudderBlade,
   scaleBar, shipDrawScale, shipToScreen, windBarbs, worldToScreen, yardEnds, type Camera, type ForceScale, type Pt, type ScaleMode,
 } from "./geometry.ts";
 import type { PlacedEvent, TrackPoint } from "./store.ts";
 
 export interface Layers {
-  grid: boolean; wind: boolean; track: boolean; events: boolean; nav: boolean; deadAngle: boolean;
+  grid: boolean; wind: boolean; objects: boolean; course: boolean; track: boolean; events: boolean; nav: boolean; deadAngle: boolean;
   hull: boolean; rig: boolean; sailForces: boolean; rudder: boolean; motion: boolean; forces: boolean; intent: boolean; ghost: boolean;
 }
 
@@ -32,6 +32,8 @@ export const COLORS = {
   water: 0x46c7ff, ground: 0x7ae582, current: 0x38d9a9, apparent: 0xffa94d, trueWind: 0xe8f1f5,
   forces: { sails: 0xffffff, windage: 0xb0b0b0, resistance: 0xff6b6b, hullLift: 0x4dabf7, crossflow: 0x9775fa, inducedDrag: 0xf783ac, rudder: 0xffd43b, yawDamping: 0x868e96 } as Record<string, number>,
   target: 0xffd166, mark: 0xff922b, dead: 0xff6b6b, ghost: 0xc0eb75, ruler: 0xffd166,
+  can: 0xe03131, nun: 0x212529, boat: 0x8d6e4a, raft: 0xd9b26f, flag: 0xfab005, touch: 0xff3b3b,
+  start: 0x51cf66, finish: 0xff8787, gate: 0xfcc419, rounding: 0xff922b, done: 0x5c7c8a, aim: 0xe599f7,
 };
 
 const SIG_COLOR = [0x6c8a9b, 0x9fd3ff, 0xffd166, 0xff6b6b];
@@ -129,6 +131,11 @@ export function draw(s: Scene, d: DrawInput): void {
   // Recordings made before the chart origin was added have no grid.
   if (L.grid && frame.chart?.origin) drawChartGrid(s, c, frame.chart.origin);
   if (L.wind) windGrid(s.bg, c, frame.wind.dir, frame.wind.speed);
+  if (L.wind && frame.current && Math.hypot(frame.current.east, frame.current.north) > 0.05) currentGrid(s.bg, c, frame.current);
+  // Recordings made before trials were added have no exercise or objects.
+  if (L.course && frame.exercise) drawCourse(s, c, frame.exercise);
+  if (L.nav && ship.nav.aim) drawAim(s, c, ship.nav.aim);
+  if (L.objects && frame.objects?.length) for (const o of frame.objects) drawObject(s, c, o);
   if (L.track) drawTrack(s.world, c, d.track);
   if (L.nav && ship.nav.mark) drawNav(s, c, ship, frame.wind.dir);
   if (L.deadAngle) drawDeadAngle(s.world, c, ship, frame.wind.dir);
@@ -214,6 +221,11 @@ function drawTrack(g: Graphics, c: Camera, track: TrackPoint[]): void {
 
 function drawEvents(g: Graphics, c: Camera, events: PlacedEvent[]): void {
   for (const e of events) {
+    // Where the hull touched: a cross at the point of contact.
+    if (e.type === "ContactStarted" && typeof e.data?.x === "number") {
+      const p = worldToScreen(c, { x: e.data.x, y: Number(e.data.y) });
+      g.moveTo(p.x - 5, p.y - 5).lineTo(p.x + 5, p.y + 5).moveTo(p.x + 5, p.y - 5).lineTo(p.x - 5, p.y + 5).stroke({ width: 2, color: COLORS.touch });
+    }
     if (e.significance < 1 && e.type !== "ManoeuvrePhase") continue;
     const p = worldToScreen(c, e);
     const col = SIG_COLOR[e.significance] ?? 0xffffff;
@@ -231,6 +243,85 @@ function drawNav(s: Scene, c: Camera, ship: ShipFrame, windDir: number): void {
   s.world.circle(mp.x, mp.y, Math.max(5, m.arrival * c.scale)).stroke({ width: 1.5, color: COLORS.mark });
   s.world.circle(mp.x, mp.y, 3).fill(COLORS.mark);
   label(s, "mark", mp.x + 8, mp.y - 6, COLORS.mark);
+}
+
+/** The ebb or flood: small teal arrows down the stream, between the wind arrows. */
+function currentGrid(g: Graphics, c: Camera, cur: { east: number; north: number }): void {
+  const step = 110, kn = Math.hypot(cur.east, cur.north) / (1852 / 3600);
+  const set = (Math.atan2(cur.east, cur.north) * 180) / Math.PI;
+  const dir = compassToScreen(set, c.rotation), len = 8 + Math.min(24, kn * 8);
+  for (let x = step; x < c.width; x += step) {
+    for (let y = step; y < c.height; y += step) arrow(g, { x: x - (dir.x * len) / 2, y: y - (dir.y * len) / 2 }, dir, len, COLORS.current, 1.5, 0.6);
+  }
+}
+
+/** A buoy or boat: its true footprint when the view is close, a symbol of its kind when not. */
+function drawObject(s: Scene, c: Camera, o: ObjectFrame): void {
+  const p = worldToScreen(c, o.pose), g = s.world;
+  const r = objectRadiusPx(o.footprint, c.scale);
+  if (o.kind === "can") g.rect(p.x - r * 0.8, p.y - r * 0.8, r * 1.6, r * 1.6).fill(COLORS.can).stroke({ width: 1, color: 0xffffff, alpha: 0.7 });
+  else if (o.kind === "nun") g.poly([p.x, p.y - r * 1.1, p.x + r, p.y + r * 0.8, p.x - r, p.y + r * 0.8]).fill(COLORS.nun).stroke({ width: 1.2, color: 0xffffff, alpha: 0.85 });
+  else if (o.kind === "target-raft") g.rect(p.x - r * 0.75, p.y - r * 0.75, r * 1.5, r * 1.5).fill(COLORS.raft).stroke({ width: 1, color: 0xffffff, alpha: 0.6 });
+  else {
+    // A boat lying head to wind on her mooring, with a flag.
+    const along = compassToScreen(o.pose.heading, c.rotation), w = Math.max(2.5, o.footprint.radius * c.scale);
+    const a = { x: p.x + along.x * r, y: p.y + along.y * r }, b = { x: p.x - along.x * r, y: p.y - along.y * r };
+    g.moveTo(a.x, a.y).lineTo(b.x, b.y).stroke({ width: 2 * w, color: COLORS.boat, cap: "round" });
+    g.moveTo(p.x, p.y).lineTo(p.x, p.y - 14).stroke({ width: 1.2, color: 0xffffff });
+    g.poly([p.x, p.y - 14, p.x + 9, p.y - 11, p.x, p.y - 8]).fill(COLORS.flag);
+  }
+  if (o.touching) g.circle(p.x, p.y, r + 6).stroke({ width: 2, color: COLORS.touch });
+  label(s, o.name, p.x + r + 5, p.y + 2, 0xc9d6de, 10);
+}
+
+/** The course: start and finish lines, gates, rounding arrows round each mark, and the path between. */
+function drawCourse(s: Scene, c: Camera, ex: ExerciseFrame): void {
+  const g = s.world, P = (p: { x: number; y: number }) => worldToScreen(c, p);
+  const pr = ex.progress;
+  // The path from the start through each leg to the finish; legs done are dimmed.
+  for (let i = 0; i + 1 < ex.path.length; i++) {
+    const done = pr.started && i < pr.leg, now = pr.started ? i === pr.leg : i === 0;
+    dashed(g, P(ex.path[i]!), P(ex.path[i + 1]!), done ? COLORS.done : COLORS.rounding, now ? 1.6 : 1, now ? 0.9 : 0.45, 10, 8);
+  }
+  const line = (ends: [{ x: number; y: number }, { x: number; y: number }], color: number, text: string) => {
+    const a = P(ends[0]), b = P(ends[1]);
+    g.moveTo(a.x, a.y).lineTo(b.x, b.y).stroke({ width: 2, color, alpha: 0.9 });
+    label(s, text, (a.x + b.x) / 2 + 6, (a.y + b.y) / 2 + 6, color, 11);
+  };
+  if (ex.start && ex.finish) {
+    const same = ex.start.every((p, i) => p.x === ex.finish![i]!.x && p.y === ex.finish![i]!.y);
+    if (same) line(ex.start, pr.started ? COLORS.finish : COLORS.start, pr.started ? "finish" : "start / finish");
+    else { line(ex.start, pr.started ? COLORS.done : COLORS.start, "start"); line(ex.finish, COLORS.finish, "finish"); }
+  }
+  ex.legs.forEach((l, i) => {
+    const done = pr.started && i < pr.leg, now = !pr.finished && i === pr.leg;
+    const color = done ? COLORS.done : now ? COLORS.rounding : COLORS.gate;
+    if (l.kind === "gate") { line(l.ends, done ? COLORS.done : COLORS.gate, `gate${done ? " ✓" : ""}`); return; }
+    const arc = roundingArc(l.at, l.side, l.ray, Math.max(ex.clearance, 18 / c.scale)).map(P);
+    arc.forEach((q, k) => (k === 0 ? g.moveTo(q.x, q.y) : g.lineTo(q.x, q.y)));
+    g.stroke({ width: now ? 2.2 : 1.4, color, alpha: now ? 1 : 0.7 });
+    const end = arc.at(-1)!, before = arc.at(-2)!;
+    const d = Math.hypot(end.x - before.x, end.y - before.y) || 1;
+    arrow(g, before, { x: (end.x - before.x) / d, y: (end.y - before.y) / d }, Math.min(12, d + 8), color, now ? 2.2 : 1.4, now ? 1 : 0.7);
+    // The rounding ray: crossing it the right way round counts the mark rounded.
+    const m = P(l.at), rd = compassToScreen(l.ray, c.rotation);
+    const far = Math.max(ex.clearance * 2.5 * c.scale, 40);
+    dashed(g, m, { x: m.x + rd.x * far, y: m.y + rd.y * far }, color, 1, 0.5, 3, 4);
+    label(s, `${i + 1}: leave to ${l.side}${done ? " ✓" : ""}`, m.x + 10, m.y - 18, color, 11);
+  });
+  if (ex.station) {
+    const m = P(ex.station.at);
+    g.circle(m.x, m.y, Math.max(6, ex.station.within * c.scale)).stroke({ width: 1.5, color: pr.finished ? COLORS.done : COLORS.rounding, alpha: 0.9 });
+    label(s, `station: within ${Math.round(ex.station.within)} m, ${ex.station.hold} s`, m.x + 10, m.y - 22, COLORS.rounding, 11);
+  }
+}
+
+/** Where the master is steering for on a route. */
+function drawAim(s: Scene, c: Camera, aim: { x: number; y: number }): void {
+  const p = worldToScreen(c, aim);
+  s.world.circle(p.x, p.y, 5).stroke({ width: 1.5, color: COLORS.aim });
+  s.world.moveTo(p.x - 9, p.y).lineTo(p.x + 9, p.y).moveTo(p.x, p.y - 9).lineTo(p.x, p.y + 9).stroke({ width: 1, color: COLORS.aim });
+  label(s, "aim", p.x + 8, p.y + 4, COLORS.aim, 10);
 }
 
 function drawDeadAngle(g: Graphics, c: Camera, ship: ShipFrame, windDir: number): void {

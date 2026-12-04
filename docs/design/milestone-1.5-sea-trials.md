@@ -1,8 +1,16 @@
 # Milestone 1.5: Sea Trials
 
-Status: proposed (2026-12-03). Step S0, the latitude and longitude grid, is built. The rest
-waits for the user's go-ahead and the decisions at the end. This milestone comes before the
-enemy ship in `roadmap.md` (milestone 2), and takes over some of milestone 2's early steps.
+Status: **Part A built** (2026-12-03), steps S0 to S9. The user approved the milestone and
+asked for all of Parts A to D, with gunnery in full but no firing at derelicts; the decisions at
+the end were taken as recommended (see `decisions.md`). Parts B to D are next. This milestone
+comes before the enemy ship in `roadmap.md` (milestone 2), and takes over some of milestone 2's
+early steps.
+
+**Playing it.** `npm start windward-leeward` (or `out-and-back`, `out-and-back-tide`,
+`triangle`, `narrows`, `bring-to`), then `course`, `marks`, and orders such as `make for no. 1`,
+`round no. 1`, `sail the course` or `bring to by the mark boat`. With `--viz` the god view
+draws the buoys, the course with its rounding arrows, the master's aim point and a trial panel
+with splits and par.
 
 **A note on the name.** `src/trials/` and `npm run trials` already exist. They are the
 calibration harness that measures the Apollo against period figures. To keep the two apart,
@@ -222,30 +230,30 @@ layer for anything new, and a push.
 - **S0, chart grid (built):** `core/geo.ts`, `world.origin`, `chart.origin` in the frame, and
   the god-view grid layer. Tests: conversions and formatting; the frame carries the origin;
   grid spacing, line positions and clipping, north-up and heading-up.
-- **S1, shared geometry:** `core/shapes.ts`, and the hull outline moved into `ship/outline.ts`.
+- **S1, shared geometry (built):** `core/shapes.ts`, and the hull outline moved into `ship/outline.ts`.
   Tests: segment crossing and its direction; point-to-polygon distance; circle–polygon overlap;
   the visualizer's geometry tests still pass against the moved outline.
-- **S2, sea objects:** `objects/` with buoys and mark boats; `world.objects`; `objects[]` in the
+- **S2, sea objects (built):** `objects/` with buoys and mark boats; `world.objects`; `objects[]` in the
   frame; the god-view marks layer. Tests: the snapshot carries objects; `cloneWorld` copies them;
   the existing "snapshots never change what happens" test still passes.
-- **S3, collisions:** `contact/`, the contact events, and the officer's words. Tests: head-on,
+- **S3, collisions (built):** `contact/`, the contact events, and the officer's words. Tests: head-on,
   glancing, a miss by a metre that does not count, no tunnelling at 15 knots, one event per
   contact, and the hull part and side reported.
-- **S4, course and rounding:** `exercise/course.ts`, line and gate crossing, and the rounding
+- **S4, course and rounding (built):** `exercise/course.ts`, line and gate crossing, and the rounding
   tracker with unwinding. Tests: synthetic tracks for each case, then one sailed course.
-- **S5, the master's tasks:** make for a mark and round a mark, in `crew/pilot.ts`. Tests: the
+- **S5, the master's tasks (built):** make for a mark and round a mark, in `crew/pilot.ts`. Tests: the
   master sails every trial with no contact, inside a time window; the times become the par
   values.
-- **S6, orders and perception:** `make for`, `round` and `beat to` taking a mark, the marks in
+- **S6, orders and perception (built):** `make for`, `round` and `beat to` taking a mark, the marks in
   `perceive()`, the next mark in the status line, and a `course` command. Tests: the present
   tests; `perceive()` exposes no true positions.
-- **S7, trials and scoring:** `exercise/trial.ts`, the five scenarios, timing, penalties, par
+- **S7, trials and scoring (built):** `exercise/trial.ts`, the five scenarios, timing, penalties, par
   and the result text. Tests: each trial's par run completes; a result is reproduced exactly by
   its seed and command log.
-- **S8, god view for trials:** the course and contact layers and the trial panel, plus the
+- **S8, god view for trials (built):** the course and contact layers and the trial panel, plus the
   optional water reference. Tests: unit tests for the arrow and line geometry; the browser test
   runs a trial scenario.
-- **S9, acceptance:** `test/cli/trial.test.ts` plays the demo script through the REPL as a
+- **S9, acceptance (built):** `test/cli/trial.test.ts` plays the demo script through the REPL as a
   player would type it, including the wrong-side run.
 
 ## Parts B to D, in outline
@@ -293,6 +301,9 @@ weather, damage to the player's ship, boarding, tides that vary in space and tim
 coastlines, and saved best times.
 
 ## Decisions needed
+
+Settled 2026-12-03: all six as proposed (the user said to build it with god mode as the play
+surface for now, and to keep the levels replayable in a later first-person captain's mode).
 
 1. **Placing the milestone.** Proposed: sea trials as milestone 1.5, ahead of the enemy ship,
    with the code in `src/exercise/` so it is not confused with the calibration harness in

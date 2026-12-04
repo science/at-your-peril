@@ -222,3 +222,20 @@ export function chartGrid(c: Camera, origin: LatLon, minPx: number): ChartGrid {
     }, (v) => formatLon(v, decimals)),
   };
 }
+
+/**
+ * A rounding arrow round a mark (world coordinates), centred on its rounding ray and running
+ * the way she must go round: anticlockwise (bearings falling) when the mark is left to larboard.
+ */
+export function roundingArc(mark: Pt, side: "larboard" | "starboard", ray: number, radius: number, span = 120, n = 13): Pt[] {
+  const sign = side === "larboard" ? -1 : 1;
+  return Array.from({ length: n }, (_, i) => {
+    const b = ((ray - (sign * span) / 2 + (sign * span * i) / (n - 1)) * Math.PI) / 180;
+    return { x: mark.x + radius * Math.sin(b), y: mark.y + radius * Math.cos(b) };
+  });
+}
+
+/** An object's drawn half-size (px): its true extent at this scale, but never under 4 px. */
+export function objectRadiusPx(footprint: { half: number; radius: number }, scale: number): number {
+  return Math.max(4, (footprint.half + footprint.radius) * scale);
+}

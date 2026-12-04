@@ -101,7 +101,9 @@ function routeLegs(world: World, spec: Extract<OrderSpec, { kind: "sail-course" 
       const ray = courseLeg && ex?.kind === "course" && side === courseLeg.side
         ? legRay(ex.course, world.objects, i)
         : roundingRay(mark, world.ship, { x: 2 * mark.x - world.ship.x, y: 2 * mark.y - world.ship.y }, side);
-      return [{ kind: "round", mark, side, ray, clearance }];
+      // Rounding the course's next mark, he counts any wrong-way crossings still to be unwound.
+      const net = courseLeg && ex?.kind === "course" && side === courseLeg.side && i === ex.progress.leg ? ex.progress.net : 0;
+      return [{ kind: "round", mark, side, ray, clearance, net }];
     }
   }
 }

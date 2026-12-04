@@ -3,6 +3,28 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-03 (sea trials Part A built)
+
+- **Build all of sea trials, Parts A to D, gunnery included, but no firing at derelicts**
+  (user's direction). Sailing is tested first, in the god view, which is the play surface for
+  now. Levels are data (`src/exercise/trials.ts`) and judged from the world, never from the
+  view, so they can be replayed later in a first-person captain's mode.
+- **The plan's open decisions are taken as recommended:** two minutes per touch, the clock
+  starts at the start line, the master may be ordered round marks and par is his time, the
+  setting is off Plymouth.
+- **Rounding is judged by a ray from the mark** through the middle of the arc she must sweep
+  (the "string rule" made checkable step by step). Crossing it the right way counts +1, the
+  wrong way −1, and the mark is rounded at +1, so a wrong-side pass must be unwound.
+- **The master's pilotage lives in `src/crew/pilot.ts`** as routes of legs (round, line,
+  reach, heave-to). Close aboard a mark with the way round it in the dead angle he chooses his
+  tack by the direction he must circle, not by lay lines, and tacks only when the other tack is
+  clearly better, because a tack costs a frigate minutes and a cable. He takes a line through
+  its middle, never nearer an end than 50 m.
+- **Par is computed by sailing a clone of the world** with the master under the trial's sail
+  plan. The clone has its own copy of the random stream, so the player's game is untouched,
+  but gusts can differ slightly between the par run and the player's.
+- **The frame gains `exercise` and `nav.aim`** (version stays 1; fields are only added).
+
 ## 2026-12-03 (lat/long grid; sea trials planned)
 
 - **The world has a place on the globe.** `world.origin` is the latitude and longitude of its

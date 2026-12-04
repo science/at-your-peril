@@ -18,10 +18,15 @@ const point = (deg: number) => COMPASS[Math.round((((deg % 360) + 360) % 360) / 
 const deg3 = (d: number) => `${String(Math.round(((d % 360) + 360) % 360) % 360).padStart(3, "0")}°`;
 const signed = (d: number, p = 1) => `${d >= 0 ? "+" : ""}${d.toFixed(p)}`;
 const KN = 1852 / 3600;
+/** A duration as m:ss, or h:mm:ss past the hour. */
+const dur = (t: number) => {
+  const s = Math.round(t), h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, sec = String(s % 60).padStart(2, "0");
+  return h ? `${h}:${String(m).padStart(2, "0")}:${sec}` : `${m}:${sec}`;
+};
 
 const store = createStore();
 const layers: Layers = {
-  grid: true, wind: true, track: true, events: true, nav: true, deadAngle: true,
+  grid: true, wind: true, objects: true, course: true, track: true, events: true, nav: true, deadAngle: true,
   hull: true, rig: true, sailForces: false, rudder: true, motion: true, forces: false, intent: true, ghost: false,
 };
 const view: View = { scaleMode: "auto", headingUp: false, follow: true, forceScale: "log", forceGain: 26, pxPerKnot: 9, rudderExaggeration: 2 };
@@ -140,7 +145,7 @@ function buildGui(): void {
   const gui = new GUI({ container: $("gui"), title: "Layers and view" });
   const L = gui.addFolder("Layers");
   const names: Record<keyof Layers, string> = {
-    grid: "lat/long grid", wind: "wind grid", track: "track", events: "event flags", nav: "mark, lay lines, lane", deadAngle: "dead angle",
+    grid: "lat/long grid", wind: "wind and current grid", objects: "buoys and boats", course: "course, rounding arrows", track: "track", events: "event flags", nav: "mark, lay lines, lane", deadAngle: "dead angle",
     hull: "hull and heel", rig: "yards and sails", sailForces: "force on each sail", rudder: "rudder", motion: "speed and wind vectors",
     forces: "forces by source", intent: "helm target, phase", ghost: "prediction (2 min)",
   };
@@ -166,8 +171,9 @@ function buildLegend(): void {
     ["reefed", COLORS.reefed], ["furled", COLORS.furled], ["lost", COLORS.lost],
     ["sails", COLORS.forces.sails!], ["hull lift", COLORS.forces.hullLift!], ["cross-flow", COLORS.forces.crossflow!],
     ["resistance", COLORS.forces.resistance!], ["induced", COLORS.forces.inducedDrag!], ["rudder", COLORS.forces.rudder!],
+    ["start", COLORS.start], ["finish", COLORS.finish], ["gate", COLORS.gate], ["next mark", COLORS.rounding], ["done", COLORS.done], ["master's aim", COLORS.aim], ["current", COLORS.current],
   ];
-  $("legend").innerHTML = items.map(([n, c], i) => `${i === 4 || i === 11 ? "<br>" : ""}<i style="background:${hex(c)}"></i>${n}`).join("");
+  $("legend").innerHTML = items.map(([n, c], i) => `${i === 4 || i === 11 || i === 17 ? "<br>" : ""}<i style="background:${hex(c)}"></i>${n}`).join("");
 }
 
 function wireControls(app: Application): void {
@@ -349,7 +355,16 @@ function panels(frame: Frame): void {
     `helm: ${helmText}${s.crew.targetHeading !== null ? `  → ${deg3(s.crew.targetHeading)}` : ""}`,
     `${s.crew.order ?? "no order"}${s.crew.manoeuvre ? `  ·  ${s.crew.manoeuvre.kind}: ${s.crew.manoeuvre.phase}` : ""}`,
   ];
+  const cur = frame.current ? Math.hypot(frame.current.east, frame.current.north) : 0;
+  if (cur > 0.05) hud.push(`current ${(cur / KN).toFixed(1)} kn setting ${deg3((Math.atan2(frame.current.east, frame.current.north) * 180) / Math.PI)}`);
+  const ex = frame.exercise;
+  if (ex) {
+    const p = ex.progress;
+    hud.push(`${ex.title}: ${p.finished ? `finished ${dur(p.total ?? 0)}` : `next ${ex.next ?? "—"}`}`
+      + `${p.elapsed !== null && !p.finished ? `  ·  ${dur(p.elapsed)}` : ""}${p.penalties ? `  +${dur(p.penalties)}` : ""}${ex.par ? `  ·  par ${dur(ex.par)}` : ""}`);
+  }
   $("hud").textContent = hud.join("\n");
+  trialPanel(frame);
 
   const c = s.captain;
   const mark = s.nav.mark ? rangeBearing(s.pose, s.nav.mark) : null;
@@ -378,6 +393,31 @@ function panels(frame: Frame): void {
     + `<div>close-hauled ${s.nav.closeHauledTwa.toFixed(1)}°, makes good ${s.nav.madeGoodTwa.toFixed(1)}°</div>${work}`;
 
   if (selected) $("inspector").textContent = JSON.stringify(frame.ships.find((x) => x.id === selected) ?? null, (_k, v) => (typeof v === "number" ? Math.round(v * 1000) / 1000 : v), 1);
+}
+
+/** The trial in hand: the legs, the time on each, penalties and par. */
+function trialPanel(frame: Frame): void {
+  const box = $("trial"), ex = frame.exercise;
+  (box.parentElement as HTMLElement).hidden = !ex;
+  if (!ex) return;
+  const p = ex.progress, t = (s: number) => dur(s);
+  const rows: string[] = [`<div><b>${ex.title}</b></div>`];
+  if (ex.kind === "course") {
+    rows.push(`<div>start: ${p.started ? "crossed" : "<i>next</i>"}</div>`);
+    ex.legs.forEach((l, i) => {
+      const split = p.splits.find((x) => x.leg === i);
+      const what = l.kind === "mark" ? `mark ${l.id}, leave to ${l.side}` : "the gate";
+      rows.push(`<div>${i + 1}. ${what}: ${split ? t(split.elapsed) : p.started && p.leg === i ? "<i>next</i>" : "—"}</div>`);
+    });
+    rows.push(`<div>finish: ${p.finished ? t(p.elapsed ?? 0) : p.started && p.leg >= ex.legs.length ? "<i>next</i>" : "—"}</div>`);
+  } else if (ex.station) {
+    rows.push(`<div>station: within ${Math.round(ex.station.within)} m, under ${ex.station.maxSpeed} m/s, for ${ex.station.hold} s</div>`);
+    rows.push(`<div>held: ${Math.round(p.held ?? 0)} s</div>`);
+  }
+  rows.push(`<div>time: ${p.elapsed !== null ? t(p.elapsed) : "not started"}${p.penalties ? `, penalties ${t(p.penalties)}` : ""}</div>`);
+  if (p.finished && p.total !== null) rows.push(`<div><b>total ${t(p.total)}</b></div>`);
+  rows.push(`<div>par: ${ex.par !== null ? t(ex.par) : "not worked out"}${p.total !== null && ex.par ? ` (${p.total <= ex.par ? "inside by" : "outside by"} ${t(Math.abs(p.total - ex.par))})` : ""}</div>`);
+  box.innerHTML = rows.join("");
 }
 
 void boot();

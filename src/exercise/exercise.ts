@@ -111,7 +111,9 @@ export function routeFor(ex: Exercise, objects: readonly SeaObject[], windDir: n
   if (!p.started) legs.push(line(c.start, waypoint(c, objects, 0), true));
   for (let i = p.leg; i < c.legs.length; i++) {
     const leg = c.legs[i]!;
-    if (leg.kind === "mark") legs.push({ kind: "round", mark: pos(objects, leg.mark), side: leg.side, ray: legRay(c, objects, i), clearance: c.clearance });
+    if (leg.kind === "mark") {
+      legs.push({ kind: "round", mark: pos(objects, leg.mark), side: leg.side, ray: legRay(c, objects, i), clearance: c.clearance, net: i === p.leg ? p.net : 0 });
+    }
     else legs.push(line(leg.ends, waypoint(c, objects, i - 1)));
   }
   legs.push(line(c.finish, waypoint(c, objects, c.legs.length - 1)));

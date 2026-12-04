@@ -46,3 +46,4 @@ footer { background: var(--panel); border-top: 1px solid var(--line); }
 .uplot .u-title { font-size: 12px; font-weight: normal; color: var(--text); }
 .uplot .u-legend { font-size: 10.5px; }
 #gui .lil-gui { --width: 100%; }
+#trial { font-size: 12px; } #trial div { margin: 1px 0; } #trial i { color: var(--accent); font-style: normal; }

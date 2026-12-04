@@ -17,6 +17,9 @@ import { beaufortForce } from "../weather/beaufort.ts";
 import { envOf, type GameEvent, type World } from "../orders/world.ts";
 import { describeEvent } from "../present/text.ts";
 import { describeOrder, perceive, type CaptainView } from "../present/view.ts";
+import type { Hand } from "../core/marks.ts";
+import type { Pt } from "../core/shapes.ts";
+import { legRay, waypoint } from "../exercise/course.ts";
 
 export const FRAME_VERSION = 1;
 
@@ -45,6 +48,8 @@ export interface Frame {
   ships: ShipFrame[];
   /** Buoys, mark boats and other things in the sea (added 2026-12-03; absent in older recordings). */
   objects: ObjectFrame[];
+  /** The sea trial being sailed, resolved to positions (added 2026-12-03; null outside a trial, absent in older recordings). */
+  exercise: ExerciseFrame | null;
   /** Events raised by the step this frame follows, with the officers' words (null if unremarked). */
   events: FrameEvent[];
   /** Reserved for gunnery: shot in flight, and effects such as splashes and smoke. */
@@ -62,6 +67,37 @@ export interface ObjectFrame {
   height: number;
   /** Something is in contact with it now. */
   touching: boolean;
+}
+
+export interface ExerciseFrame {
+  trial: string;
+  title: string;
+  kind: "course" | "station";
+  /** Start and finish lines' ends; null for a station. */
+  start: [Pt, Pt] | null;
+  finish: [Pt, Pt] | null;
+  /** Each leg: a mark with the side it is left to and the bearing of its rounding ray, or a gate. */
+  legs: ({ kind: "mark"; id: string; at: Pt; side: Hand; ray: number } | { kind: "gate"; ends: [Pt, Pt] })[];
+  /** The course as a path: the start line's middle, each leg's mark or gate middle, the finish line's middle. */
+  path: Pt[];
+  /** How far off the master rounds a mark (m). */
+  clearance: number;
+  station: { at: Pt; within: number; hold: number; maxSpeed: number } | null;
+  progress: {
+    started: boolean;
+    /** The leg in hand (index into legs; legs.length once all are done). */
+    leg: number;
+    elapsed: number | null;
+    penalties: number;
+    finished: boolean;
+    total: number | null;
+    splits: { leg: number; elapsed: number }[];
+    /** Station keeping: seconds held so far. */
+    held: number | null;
+  };
+  par: number | null;
+  /** What to sail for next, in words ("No. 1 to larboard"), or null when finished. */
+  next: string | null;
 }
 
 export type FrameEvent = GameEvent & { text: string | null };
@@ -108,6 +144,8 @@ export interface ShipFrame {
     closeHauledTwa: number;
     madeGoodTwa: number;
     mark: { x: number; y: number; arrival: number; lane: number } | null;
+    /** The point the master is steering for on a route (round a mark, cross a line), or null. */
+    aim: Pt | null;
   };
   /** What the captain is told, for comparison with the truth. */
   captain: CaptainView;
@@ -138,6 +176,7 @@ export function snapshot(world: World, events: GameEvent[] = []): Frame {
       id: o.id, name: o.name, kind: o.kind, pose: { x: o.x, y: o.y, heading: o.heading },
       footprint: { ...o.footprint }, height: o.height, touching: !!world.contacts.touching[o.id],
     })),
+    exercise: exerciseFrame(world),
     events: events.map((e) => ({ ...(JSON.parse(JSON.stringify(e)) as GameEvent), text: describeEvent(e, world) })),
     projectiles: [],
     effects: [],
@@ -202,7 +241,49 @@ function shipFrame(world: World): ShipFrame {
       closeHauledTwa: crew.weatherliness.closeHauledTwa,
       madeGoodTwa: crew.weatherliness.madeGoodTwa,
       mark: crew.task ? { ...crew.task.mark, arrival: crew.task.arrival, lane: crew.task.lane } : null,
+      aim: crew.route?.aim ? { ...crew.route.aim } : null,
     },
     captain: perceive(world),
+  };
+}
+
+function exerciseFrame(world: World): ExerciseFrame | null {
+  const ex = world.exercise;
+  if (!ex) return null;
+  const at = (id: string): Pt => {
+    const o = world.objects.find((x) => x.id === id);
+    return o ? { x: o.x, y: o.y } : { x: 0, y: 0 };
+  };
+  const next = perceive(world).trial?.next;
+  const base = {
+    trial: ex.trial, title: ex.title, par: ex.par,
+    next: next ? `${next.name}${next.side ? ` to ${next.side}` : ""}` : null,
+  };
+  const p = ex.progress;
+  const startT = p.started ? p.startT : null;
+  const elapsed = startT === null ? null : (p.finishT ?? world.t) - startT;
+  const total = p.finished && startT !== null ? p.finishT! - startT + p.penalties : null;
+  if (ex.kind === "station") {
+    return {
+      ...base, kind: "station", start: null, finish: null, legs: [], path: [], clearance: 0,
+      station: { at: at(ex.station.object), within: ex.station.within, hold: ex.station.hold, maxSpeed: ex.station.maxSpeed },
+      progress: { started: p.started, leg: 0, elapsed, penalties: p.penalties, finished: p.finished, total, splits: [], held: ex.progress.heldFor },
+    };
+  }
+  const c = ex.course;
+  return {
+    ...base, kind: "course",
+    start: [at(c.start[0]), at(c.start[1])],
+    finish: [at(c.finish[0]), at(c.finish[1])],
+    legs: c.legs.map((l, i) => l.kind === "mark"
+      ? { kind: "mark" as const, id: l.mark, at: at(l.mark), side: l.side, ray: legRay(c, world.objects, i) }
+      : { kind: "gate" as const, ends: [at(l.ends[0]), at(l.ends[1])] as [Pt, Pt] }),
+    path: Array.from({ length: c.legs.length + 2 }, (_, k) => waypoint(c, world.objects, k - 1)),
+    clearance: c.clearance,
+    station: null,
+    progress: {
+      started: p.started, leg: ex.progress.leg, elapsed, penalties: p.penalties, finished: p.finished, total,
+      splits: ex.progress.splits.map((x) => ({ ...x })), held: null,
+    },
   };
 }

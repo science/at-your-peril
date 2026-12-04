@@ -109,3 +109,41 @@ describe("objects in the sea", () => {
     expect(w.objects[0]!.x).toBe(500);
   });
 });
+
+describe("a sea trial in the frame", () => {
+  it("carries the course resolved to positions, the progress and the par", async () => {
+    const { createTrial } = await import("../../src/exercise/trials.ts");
+    const w = createTrial("windward-leeward", 1, { par: false });
+    w.exercise!.par = 4830;
+    const ex = snapshot(w).exercise!;
+    const at = (id: string) => { const o = w.objects.find((x) => x.id === id)!; return { x: o.x, y: o.y }; };
+    expect(ex).toMatchObject({ trial: "windward-leeward", title: "Windward and leeward", kind: "course", par: 4830, clearance: 150 });
+    expect(ex.start).toEqual([at("boat"), at("pin")]);
+    expect(ex.finish).toEqual([at("boat"), at("pin")]);
+    expect(ex.legs[0]).toMatchObject({ kind: "mark", id: "1", at: at("1"), side: "larboard" });
+    expect(ex.legs[1]).toEqual({ kind: "gate", ends: [at("g1"), at("g2")] });
+    // The course drawn as a path: start line, each leg, finish line.
+    expect(ex.path).toHaveLength(4);
+    expect(ex.path[1]).toEqual(at("1"));
+    expect(ex.progress).toMatchObject({ started: false, leg: 0, elapsed: null, penalties: 0, finished: false, total: null });
+    expect(ex.next).toBe("the start line");
+    expect(JSON.parse(JSON.stringify(ex))).toEqual(ex);
+  });
+
+  it("a station-keeping trial carries the station; no trial, no exercise", async () => {
+    const { createTrial } = await import("../../src/exercise/trials.ts");
+    const ex = snapshot(createTrial("bring-to", 1, { par: false })).exercise!;
+    expect(ex.kind).toBe("station");
+    expect(ex.station).toMatchObject({ within: 185.2, hold: 180 });
+    expect(snapshot(frigateAtSea()).exercise).toBeNull();
+  });
+
+  it("shows where the master is steering for on a route", async () => {
+    const { createTrial } = await import("../../src/exercise/trials.ts");
+    const w = createTrial("windward-leeward", 1, { par: false });
+    expect(snapshot(w).ships[0]!.nav.aim).toBeNull();
+    issueOrder(w, { kind: "sail-course" });
+    sail(w, 5);
+    expect(snapshot(w).ships[0]!.nav.aim).toEqual(w.crew.route!.aim);
+  });
+});
