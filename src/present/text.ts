@@ -112,6 +112,7 @@ export function describeEvent(e: GameEvent, world: World): string | null {
     }
     case "SparCarriedAway": return `The ${sectionName(String(d.section))} has carried away, sir!`;
     case "TakenAback": return "She's taken aback, sir!";
+    case "SailShifted": return `${ROLE_NAMES[d.role as OfficerRole]}: ${shiftWords(d, world)}`;
     case "Inquiry": return `${ROLE_NAMES[d.role as OfficerRole]}: ${inquiryWords(d as unknown as Inquiry, world)}`;
     case "MarkReached": return null; // reported through the order
     case "ContactStarted": {
@@ -251,4 +252,13 @@ export function inquiryQuestion(q: Pick<Inquiry, "kind" | "facts">, world: World
     case "pressed-hard":
       return studdingSetNow(world) && !studdingIn(world, proposed) ? "Shall I take in the studding sails?" : `Shall I shorten sail to ${proposed}?`;
   }
+}
+
+/** The master reports a shift of sail made under the standing order. */
+function shiftWords(d: Record<string, unknown>, world: World): string {
+  const from = d.from as string | null, to = String(d.to), pos = d.pointOfSail as PointOfSail;
+  const had = from !== null && studdingIn(world, from), will = studdingIn(world, to);
+  if (had && !will) return `Taking in the studding sails, sir, ${WIND_WITH[pos].replace(/^with/, "now we've")}. She'll go as well under ${to}.`;
+  if (will && !had) return `Setting the studding sails, sir, ${WIND_WITH[pos]}.`;
+  return d.smaller ? `Shortening sail to ${to}, sir. She'll not bear more ${WIND_WITH[pos]}.` : `Making sail, sir: ${to}, ${WIND_WITH[pos]}.`;
 }

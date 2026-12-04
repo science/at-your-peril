@@ -15,17 +15,19 @@ import { routeFor, stationLeg } from "../exercise/exercise.ts";
 import { CABLE } from "../core/units.ts";
 import { TRIM_GROUPS } from "../ship/types.ts";
 import { envOf, type World } from "./world.ts";
+import { startCarrying } from "./officers.ts";
 import type { Order, OrderSpec } from "./types.ts";
 
 export function issueOrder(world: World, spec: OrderSpec): Order {
   const order: Order = { id: world.nextOrderId++, spec, issuedAt: world.t, status: "active" };
   const { crew, ship } = world;
   const env = envOf(world);
-  if (spec.kind === "make-sail") {
+  if (spec.kind === "make-sail" || spec.kind === "carry-sail") {
     if (world.sailOrder) world.sailOrder.status = "belayed";
     world.sailOrder = order;
     world.officers.captainSailAt = world.t;
-    makeSail(crew, ship, world.cls, spec.preset, toKnots(env.wind.speed));
+    if (spec.kind === "make-sail") makeSail(crew, ship, world.cls, spec.preset, toKnots(env.wind.speed));
+    else startCarrying(world); // the master sets what he judges best, now and as things change
     return order;
   }
   if (world.order) world.order.status = "belayed";
@@ -79,7 +81,7 @@ export function issueOrder(world: World, spec: OrderSpec): Order {
 export function issueOrders(world: World, specs: OrderSpec[]): Order {
   const [first, ...rest] = specs;
   if (!first) throw new Error("no orders");
-  if (rest.length || first.kind !== "make-sail") world.queue = null;
+  if (rest.length || (first.kind !== "make-sail" && first.kind !== "carry-sail")) world.queue = null;
   const order = issueOrder(world, first);
   if (rest.length) world.queue = { after: order.id, specs: rest };
   return order;
@@ -145,6 +147,7 @@ export function endsDefinitely(spec: OrderSpec): boolean {
     case "steer":
       return spec.distanceNm !== undefined;
     case "full-and-by":
+    case "carry-sail": // a standing order: it holds until another sail order replaces it
       return false;
   }
 }
@@ -156,7 +159,7 @@ export function endsDefinitely(spec: OrderSpec): boolean {
  */
 export function objectiveInHand(world: World): Order | null {
   if (world.order && endsDefinitely(world.order.spec)) return world.order;
-  return world.sailOrder;
+  return world.sailOrder && endsDefinitely(world.sailOrder.spec) ? world.sailOrder : null;
 }
 
 /** Belay the order in force: cancel it and steady her on her present heading. */

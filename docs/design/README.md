@@ -11,4 +11,4 @@
 | `milestone-1-a-ship-that-sails.md` | Milestone 1 plan (built): components, sailing model, work breakdown |
 | `command-system.md` | The command system (proposed): orders in plain speech (grammar, then the player's own LLM key), complex orders as plans across departments, officers who raise concerns |
 | `dev-visualizer.md` | Dev visualizer (god view) for UAT (built): library choice, frame contract, layers, commands |
-| `officers-who-notice.md` | Officers who notice (N0 to N4 built, N5 next): the master asks to shift sail when the course or wind has changed and the captain has not; the master's judgement of sail; hooks for the crew RPG |
+| `officers-who-notice.md` | Officers who notice (built, N0 to N5): the master asks to shift sail when the course or wind has changed and the captain has not; the master's judgement of sail; hooks for the crew RPG |

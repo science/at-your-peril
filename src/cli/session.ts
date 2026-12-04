@@ -139,6 +139,7 @@ const HELP = `Orders (in your own words too: "set a course ESE 9.3 cables", "wea
   full and by [starboard|larboard]
   come about | tack            wear | wear ship            heave to
   make sail <plan>             sails (list the sail plans)
+  make all sail she can carry  (a standing order: the master shifts sail himself as the wind serves)
   beat to <bearing> <distance> e.g. beat to NE 5 (miles), beat to NE 5 cables
   belay
 Sea trials:
@@ -404,6 +405,7 @@ function acknowledge(spec: OrderSpec): string {
     case "wear": return "Wear ship, aye aye, sir.";
     case "heave-to": return "Heave to, aye aye, sir.";
     case "make-sail": return `Aye aye, sir: ${spec.preset}. All hands to make sail.`;
+    case "carry-sail": return "Aye aye, sir. I'll carry all the sail she'll bear, and shift it as the wind serves.";
     case "beat-to": return `Aye aye, sir. We'll work up to it.`;
     case "sail-course": return "Sail the course, aye aye, sir.";
     case "round": return `Round ${spec.name}${spec.side ? `, leaving it to ${spec.side}` : ""}. Aye aye, sir.`;

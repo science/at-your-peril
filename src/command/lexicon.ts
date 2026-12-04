@@ -128,6 +128,14 @@ const FRAMES: Frame[] = [
     "all sail": ["studding sails", "set studding sails", "set the studding sails", "make sail studding sails",
       "studding sails alow and aloft", "set studding sails alow and aloft", "make all sail studding sails alow and aloft"],
   }),
+  {
+    verb: "carry-sail",
+    phrases: ["make all sail she can carry", "make all the sail she can carry", "make all sail she can handle",
+      "make all the sail she can handle", "make all sail she will bear", "make all the sail she will bear",
+      "make all sail she will carry", "carry all she will bear", "carry all the sail she will bear", "carry all she can",
+      "carry all sail she can", "carry all the sail she can", "crack on", "crack on sail", "pile on all she will bear"],
+    read: nothing({ kind: "carry-sail" }),
+  },
   { verb: "make-sail", phrases: ["set more sail", "make more sail"], read: (rest) => (rest === "" ? { missing: "How much sail, sir?" } : null) },
   {
     verb: "sail-course",

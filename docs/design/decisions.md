@@ -27,6 +27,13 @@ settled questions.
   is overpressed at 27 knots. A competent master takes in studding sails as it freshens, before
   a spar complains. This is the same rule as his judgement of sail.
 - **Nothing is noticed while she is hove to,** since she is stopped on purpose.
+- **"Make all sail she can carry" is a new kind of order (`carry-sail`), not a sail plan,**
+  understood by the lexicon only for now. Adding it to Jev's verbs or the sail-plan list would
+  change every recorded Jev request and silently skip those tests until a paid re-record, which
+  needs the user's approval. Under it the master judges the sail when the order is given and 30
+  seconds after each material change, and raises no sail-plan inquiries, since he acts instead.
+  He still asks when she is headed, because that is a course, not sail. It never completes, so
+  `next` does not wait on it.
 - **The master's view of the point of sail is the course steered against the mean wind,** with
   3° of hysteresis at each boundary, and the studding-sail and strain checks read the apparent
   wind and stress smoothed over 20 seconds. Gusts never restart a clock (tested).

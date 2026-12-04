@@ -199,3 +199,45 @@ describe("officers who notice: the inquiry", () => {
     expect(more).toEqual([]); // the second waits until the first is answered
   });
 });
+
+const shifts = (events: { type: string; data?: Record<string, unknown> }[]) => events.filter((e) => e.type === "SailShifted");
+
+describe("officers who notice: all the sail she can carry, a standing order", () => {
+  it("the master sets the sail he judges best at once, and the order stands after it is set", () => {
+    const w = running("topsails");
+    const order = issueOrder(w, { kind: "carry-sail" });
+    expect(w.crew.sails.target).toBe("all sail");
+    sail(w, 1200, (types) => types.includes("SailPlanSet"));
+    sail(w, 1);
+    expect(w.sailOrder).toBe(order);
+    expect(order.status).toBe("active");
+  });
+
+  it("he shifts sail himself when the course changes, reports it, and asks nothing", () => {
+    const w = running("all sail");
+    issueOrder(w, { kind: "carry-sail" });
+    sail(w, 60);
+    issueOrder(w, { kind: "steer", heading: 90 });
+    const events = sail(w, 600);
+    const [s] = shifts(events);
+    expect(s).toMatchObject({ significance: 1, data: { role: "master", from: "all sail", to: "all plain sail" } });
+    expect(inquiries(events)).toEqual([]);
+    expect(w.officers.findings.filter((f) => f.kind !== "headed")).toEqual([]);
+  });
+
+  it("does not chop and change: on a steady course he shifts sail once, whatever the gusts and the wind's wandering", () => {
+    const w = frigateAtSea({ preset: "topsails", heading: 135, windKn: 13 });
+    issueOrder(w, { kind: "carry-sail" });
+    issueOrder(w, { kind: "steer", heading: 135 });
+    const events = sail(w, 3600);
+    expect(shifts(events).length).toBeLessThanOrEqual(1);
+  });
+
+  it("a sail plan the captain orders ends it", () => {
+    const w = running("all sail");
+    issueOrder(w, { kind: "carry-sail" });
+    issueOrder(w, { kind: "make-sail", preset: "plain sail" });
+    issueOrder(w, { kind: "steer", heading: 90 });
+    expect(shifts(sail(w, 600))).toEqual([]);
+  });
+});

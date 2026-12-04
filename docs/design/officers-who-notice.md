@@ -1,6 +1,7 @@
 # Officers Who Notice: the Master and the Officer of the Watch Speak Up
 
-Status: approved (2026-12-03); N0 to N4 built, N5 next. The user approved all four
+Status: approved and built (2026-12-03), N0 to N5. The paid re-record that would teach Jev
+the standing order is still to do. The user approved all four
 recommendations under "Decisions needed". Where the build refined the plan, the decision log
 (2026-12-03, officers who notice: built) says what and why. Builds on `command-system.md`
 Part 3 (concerns raised when an order is given) and on the officer of the watch's reports in
@@ -279,13 +280,21 @@ Each step lands green with its god-view layer, and with a REPL demo script.
   under all plain sail, and five minutes later he offers the studding sails; `no`; he stays
   silent until the wind shifts.
 - **N4, the god view in full (built):** the recommendation shown beside the plan set, and the flags.
-- **N5, "make all sail she can carry".** A standing sail order (it already sits in
+- **N5, "make all sail she can carry" (built, offline phrases only).** A standing sail order (it already sits in
   `world.sailOrder`'s place) under which the master keeps the recommendation set himself and
   reports it: "Taking in the studding sails, sir, now she's on a reach." While it is in force
   he does not ask about the sail plan. Phrases: "make all sail she can carry", "carry all she
   will bear", "crack on". Offering it to Jev changes Jev's question, so it needs a paid live
   re-record (`./scripts/test.sh live`). That re-record can also correct "all plain sail"'s
   description, which overlaps with `all sail` (decision log, 2026-12-03).
+  As built: a new order kind, `carry-sail`, which the lexicon understands ("make all sail she can
+  carry", "master, make all sail she can handle", "carry all she will bear", "crack on" and
+  variants). Jev's and the model's option lists are unchanged, so no recorded request changed and
+  no re-record was needed to build it. Until the re-record, a phrasing the lexicon does not know
+  goes to Jev, which will most likely pick "all plain sail". The master judges the sail when the
+  order is given and again 30 seconds after each material change, never in between, so he does
+  not chop and change with the wind's wandering (tested over an hour). His report:
+  "Master: Taking in the studding sails, sir, now we've the wind on the beam."
 
 ## Hooks for the crew RPG (roadmap, milestone 3 onward)
 

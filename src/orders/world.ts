@@ -275,7 +275,8 @@ function updateOrders(world: World, crewEvents: CrewEvent[], tel: Telemetry): Ga
     return events;
   };
   const sail = world.sailOrder;
-  if (sail && crewEvents.some((e) => e.type === "SailPlanSet")) {
+  // A standing order ("all she can carry") is never done: the master goes on shifting sail under it.
+  if (sail && sail.spec.kind === "make-sail" && crewEvents.some((e) => e.type === "SailPlanSet")) {
     complete(sail);
     world.sailOrder = null;
   }
@@ -315,6 +316,7 @@ function updateOrders(world: World, crewEvents: CrewEvent[], tel: Telemetry): Ga
       break;
     }
     case "make-sail":
+    case "carry-sail":
       break;
   }
   if (done) {

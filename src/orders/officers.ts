@@ -16,6 +16,8 @@
  */
 import { norm180, norm360, POINT } from "../core/angles.ts";
 import { presetSet } from "../ship/ship.ts";
+import { toKnots } from "../core/units.ts";
+import { makeSail } from "../crew/master.ts";
 import type { Telemetry } from "../sailing/step.ts";
 import type { OrderSpec, GameEvent } from "./types.ts";
 import { recommendSail, steeredTwa, type SailJudgement } from "./judgement.ts";
@@ -64,6 +66,8 @@ export interface Officers {
   inquiry: Inquiry | null;
   /** Kinds already raised since the latest material change, answered or not: he does not repeat himself. */
   raised: FindingKind[];
+  /** Under "all the sail she can carry": when the master last judged the sail (he judges again only after a material change). */
+  carrying: { judgedAt: number } | null;
 }
 
 /** A question put to the captain: the finding as it stood when he asked. */
@@ -89,13 +93,15 @@ const STUDDING_ON = 95, STUDDING_OFF = 100;
 const PRESSED_ON = 0.85, PRESSED_OFF = 0.8;
 /** Speed a larger plan must gain before he offers it (kn). */
 const MORE_SAIL_GAIN = 0.5;
+/** Under the standing order, seconds after a material change before he judges the sail afresh: she settles first. */
+const SETTLE = 30;
 
 export function createOfficers(world: World): Officers {
   const course = intendedCourse(world);
   return {
     enabled: true, changedAt: world.t, conditionsAt: world.t, captainSailAt: -Infinity,
     course, windDir: meanWindDir(world), pointOfSail: pointOfSailOf(Math.abs(steeredTwa(world)), world.crew.weatherliness.closeHauledTwa, null),
-    awa: null, stress: null, findings: [], inquiry: null, raised: [],
+    awa: null, stress: null, findings: [], inquiry: null, raised: [], carrying: null,
   };
 }
 
@@ -149,6 +155,15 @@ export function stepOfficers(world: World, events: GameEvent[], tel: Telemetry, 
   const m = world.crew.manoeuvre;
   if (world.crew.sails.target !== null || (m !== null && !m.done)) o.changedAt = t;
 
+  const said: GameEvent[] = [];
+  // Under "all the sail she can carry" the master shifts sail himself, once something material has changed.
+  const busy = world.crew.sails.target !== null || (m !== null && !m.done);
+  if (carryingSail(world) && o.carrying && !busy && m?.kind !== "heave-to" && o.conditionsAt > o.carrying.judgedAt && t >= o.changedAt + SETTLE) {
+    o.carrying.judgedAt = t;
+    const shift = shiftSail(world);
+    if (shift) said.push({ t, type: "SailShifted", significance: 1, data: { role: "master", ...shift, pointOfSail: o.pointOfSail } });
+  }
+
   // Hove to, she is stopped on purpose: nothing about her sailing to notice.
   const seen = m?.kind === "heave-to" ? [] : checks(world, twa);
   o.findings = seen.map((f) => {
@@ -157,16 +172,34 @@ export function stepOfficers(world: World, events: GameEvent[], tel: Telemetry, 
   });
   // A question whose cause has gone (the captain saw to it himself) is dropped unasked-for.
   if (o.inquiry && !o.findings.some((f) => f.kind === o.inquiry!.kind)) o.inquiry = null;
-  if (o.inquiry) return [];
+  if (o.inquiry) return said;
 
   const due = o.findings
     .filter((f) => t >= f.dueAt && !o.raised.includes(f.kind))
     .sort((p, q) => PRIORITY[p.nature] - PRIORITY[q.nature]);
   const f = due[0];
-  if (!f) return [];
+  if (!f) return said;
   o.raised.push(f.kind);
   o.inquiry = { kind: f.kind, role: f.role, nature: f.nature, facts: f.facts, proposal: f.proposal, at: t };
-  return [{ t, type: "Inquiry", significance: 2, data: { kind: f.kind, role: f.role, nature: f.nature, facts: f.facts, proposal: f.proposal } }];
+  return [...said, { t, type: "Inquiry", significance: 2, data: { kind: f.kind, role: f.role, nature: f.nature, facts: f.facts, proposal: f.proposal } }];
+}
+
+const carryingSail = (world: World) => world.sailOrder?.spec.kind === "carry-sail";
+
+/** The captain orders all the sail she can carry: the master sets what he judges best now. */
+export function startCarrying(world: World): void {
+  world.officers.carrying = { judgedAt: world.t };
+  shiftSail(world);
+}
+
+/** Set the master's judgement of sail, if it is not set already. Returns the change, or null. */
+function shiftSail(world: World): { from: string | null; to: string; smaller: boolean } | null {
+  const j = recommendSail(world);
+  const from = presetSet(world.ship, world.cls);
+  if (from === j.preset) return null;
+  const area = (p: string | null) => (p === null ? Infinity : j.plans.find((x) => x.preset === p)?.area ?? Infinity);
+  makeSail(world.crew, world.ship, world.cls, j.preset, toKnots(world.wind.meanSpeed));
+  return { from, to: j.preset, smaller: area(j.preset) < area(from) };
 }
 
 /**
@@ -202,8 +235,9 @@ function checks(world: World, twa: number): Seen[] {
     if (inside) out.push({ kind: "headed", role: "master", nature: "harm", facts, proposal: { kind: "full-and-by", tack } });
   }
 
-  // The sail plan: the captain's own, under the same conditions, is his choice.
-  if (o.captainSailAt > o.conditionsAt) return out;
+  // The sail plan: under "all she can carry" the master sees to it himself; the captain's own plan,
+  // under the same conditions, is his choice.
+  if (carryingSail(world) || o.captainSailAt > o.conditionsAt) return out;
   let judged: SailJudgement | null = null;
   const judge = () => (judged ??= recommendSail(world));
   const current = presetSet(ship, cls);

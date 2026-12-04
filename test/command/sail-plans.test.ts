@@ -24,3 +24,16 @@ describe("all sail, studding sails included", () => {
     expect(r.reply).toEqual({ kind: "directive", directive: { intent: { kind: "make-sail", preset: "all plain sail" } } });
   });
 });
+
+describe("make all sail she can carry: a standing order, the master's judgement", () => {
+  for (const line of [
+    "make all sail she can carry", "make all the sail she can carry", "make all sail she can handle",
+    "master, make all sail she can handle", "Mr. Master, make all the sail she will bear", "carry all she will bear",
+    "carry all the sail she will bear", "crack on", "crack on, master",
+  ]) {
+    it(line, async () => {
+      const r = await interpret(line, ctx);
+      expect(r.reply).toMatchObject({ kind: "directive", directive: { intent: { kind: "carry-sail" } } });
+    });
+  }
+});

@@ -27,7 +27,7 @@ function validIntent(i: Intent, ctx: ParseContext): boolean {
     case "round": return mark(i.mark) && (i.side === undefined || SIDES.has(i.side));
     case "make-for":
     case "bring-to": return mark(i.target);
-    case "tack": case "wear": case "heave-to": case "sail-course": case "belay": return true;
+    case "tack": case "wear": case "heave-to": case "sail-course": case "carry-sail": case "belay": return true;
   }
 }
 

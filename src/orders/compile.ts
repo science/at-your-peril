@@ -35,6 +35,7 @@ function compileIntent(world: World, i: Intent): OrderSpec | string {
     case "full-and-by": return i.tack ? { kind: "full-and-by", tack: i.tack } : { kind: "full-and-by" };
     case "tack": case "wear": case "heave-to": return { kind: i.kind };
     case "make-sail": return { kind: "make-sail", preset: i.preset };
+    case "carry-sail": return { kind: "carry-sail" };
     case "beat-to": return { kind: "beat-to", bearing: i.bearing, distanceNm: i.distanceNm };
     case "sail-course": return world.exercise ? { kind: "sail-course" } : "There's no course laid out, sir.";
     case "round": {

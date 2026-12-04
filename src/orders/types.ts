@@ -14,6 +14,12 @@ export type OrderSpec =
   | { kind: "heave-to" }
   /** Set a sail plan (runs alongside the helm order). */
   | { kind: "make-sail"; preset: string }
+  /**
+   * A standing sail order: "make all sail she can carry". The master keeps set the plan he judges
+   * best (orders/judgement.ts), shifting sail himself as the course and wind change, and reports
+   * what he does. It runs alongside the helm order and never completes.
+   */
+  | { kind: "carry-sail" }
   /** Work up to a point this far away on this bearing from where she is now. */
   | { kind: "beat-to"; bearing: number; distanceNm: number }
   /** Sea trials: the master sails what is left of the course. */

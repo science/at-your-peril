@@ -30,6 +30,8 @@ export type Intent =
   | { kind: "wear" }
   | { kind: "heave-to" }
   | { kind: "make-sail"; preset: string }
+  /** "Make all sail she can carry": a standing order; the master keeps the sail he judges best set. */
+  | { kind: "carry-sail" }
   | { kind: "beat-to"; bearing: number; distanceNm: number }
   | { kind: "sail-course" }
   | { kind: "round"; mark: string; side?: Hand }
