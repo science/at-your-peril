@@ -93,16 +93,32 @@ export interface Raised {
   at: number;
   level: number;
   goneSince: number | null;
+  /** The captain said he knows of it and means it: a longer wait, and only a greater worsening counts. */
+  noted?: boolean;
+  /** The captain said to say no more of it: never again while it lasts. */
+  silenced?: boolean;
 }
+
+/**
+ * The captain's answer to a question (command/replies.ts reads it from his words): yes; no;
+ * noted ("I know it, I mean to pass close"); silence about this matter ("say no more of it");
+ * silence about every matter of its kind ("don't trouble me with such things"), until he says
+ * the officers may speak freely. None of them silences the officer of the watch's cry.
+ */
+export type ReplyKind = "yes" | "no" | "noted" | "silence" | "silence-kind";
+export const REPLY_KINDS: ReplyKind[] = ["yes", "no", "noted", "silence", "silence-kind"];
+/** After "noted": the wait is this many times as long, and the matter must grow this many levels worse. */
+const NOTED_WAIT = 4, NOTED_LEVELS = 2;
 
 /** What a finding is about within its kind: its object, else the plan proposed, else the tack. */
 export const matterOf = (f: Pick<Finding, "kind" | "facts" | "matter">): string =>
   `${f.kind}|${f.matter ?? f.facts.object ?? f.facts.proposed ?? f.facts.tack ?? ""}`;
 
-/** How long after he last raised it he may raise it again, if it has not grown worse (s). */
-export function reaskWait(r: Pick<Raised, "nature" | "raises">): number {
+/** How long after he last raised it he may raise it again, if it has not grown worse (s). Infinity: not by time. */
+export function reaskWait(r: Pick<Raised, "nature" | "raises" | "noted" | "silenced">): number {
+  if (r.silenced) return Infinity;
   const p = REASK[r.nature];
-  return Math.min(p.cap, p.after * p.factor ** Math.max(0, r.raises - 1));
+  return Math.min(p.cap, p.after * p.factor ** Math.max(0, r.raises - 1)) * (r.noted ? NOTED_WAIT : 1);
 }
 
 /** Never the same matter twice inside this (s), however fast it grows worse. */
@@ -110,8 +126,12 @@ export const REASK_GAP = 60;
 
 /** He may raise this now: never raised, or grown worse, or the wait is over. */
 function mayRaise(o: Officers, f: Finding, t: number): boolean {
+  if (o.silenced.includes(f.kind)) return false;
   const r = o.memory[matterOf(f)];
-  return !r || t >= r.at + reaskWait(r) || ((f.level ?? 0) > r.level && t >= r.at + REASK_GAP);
+  if (!r) return true;
+  if (r.silenced) return false;
+  const worse = (f.level ?? 0) >= r.level + (r.noted ? NOTED_LEVELS : 1);
+  return t >= r.at + reaskWait(r) || (worse && t >= r.at + REASK_GAP);
 }
 
 /** The matters he has raised: still present ones are kept, ones gone for long enough forgotten. */
@@ -145,6 +165,8 @@ export interface Officers {
   inquiry: Inquiry | null;
   /** The matters raised and not acted on, by matterOf: he does not repeat himself before REASK allows. */
   memory: Record<string, Raised>;
+  /** Kinds of finding the captain will hear no more of, until he says the officers may speak freely. */
+  silenced: FindingKind[];
   /** Under "all the sail she can carry": when the master last judged the sail (he judges again only after a material change). */
   carrying: { judgedAt: number } | null;
   /** The first lieutenant's reckoning and memory (lieutenant.ts). */
@@ -186,7 +208,7 @@ export function createOfficers(world: World): Officers {
   return {
     enabled: true, changedAt: world.t, conditionsAt: world.t, captainSailAt: -Infinity,
     course, windDir: meanWindDir(world), pointOfSail: pointOfSailOf(Math.abs(steeredTwa(world)), world.crew.weatherliness.closeHauledTwa, null),
-    awa: null, stress: null, findings: [], inquiry: null, memory: {}, carrying: null,
+    awa: null, stress: null, findings: [], inquiry: null, memory: {}, silenced: [], carrying: null,
     lieutenant: createLieutenant(world),
   };
 }
@@ -298,15 +320,29 @@ function shiftSail(world: World): { from: string | null; to: string; smaller: bo
 }
 
 /**
- * The captain answers the question put to him. Yes: the officer's proposal, for the caller to
- * issue as the captain's order, and the matter is closed. No: nothing, and the officer lets it be
- * until REASK allows. Either way the question is closed.
+ * The captain answers the question put to him (true is yes, false no). Yes: the officer's
+ * proposal, for the caller to issue as the captain's order, and the matter is closed. Otherwise
+ * nothing, and the officer lets it be as the reply allows (ReplyKind, REASK). Either way the
+ * question is closed.
  */
-export function answerInquiry(world: World, yes: boolean): OrderSpec | null {
-  const q = world.officers.inquiry;
-  world.officers.inquiry = null;
-  if (yes && q) delete world.officers.memory[q.matter];
-  return yes && q ? q.proposal : null;
+export function answerInquiry(world: World, reply: boolean | ReplyKind): OrderSpec | null {
+  const o = world.officers, q = o.inquiry;
+  const kind: ReplyKind = reply === true ? "yes" : reply === false ? "no" : reply;
+  o.inquiry = null;
+  if (!q) return null;
+  if (kind === "yes") { delete o.memory[q.matter]; return q.proposal; }
+  const r = o.memory[q.matter];
+  if (r && kind === "noted") r.noted = true;
+  if (r && kind === "silence") r.silenced = true;
+  if (kind === "silence-kind" && !o.silenced.includes(q.kind)) o.silenced.push(q.kind);
+  return null;
+}
+
+/** The captain tells his officers they may speak freely again: every silenced kind is lifted. */
+export function speakFreely(world: World): FindingKind[] {
+  const lifted = world.officers.silenced;
+  world.officers.silenced = [];
+  return lifted;
 }
 
 /** The captain gave an order of his own instead: that closes any question (it stays raised, as if he had said no). */

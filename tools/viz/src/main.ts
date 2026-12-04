@@ -444,6 +444,7 @@ function officersPanel(frame: Frame): void {
     `<div>master would carry: <b>${esc(j.preset)}</b>${j.preset === o.plan ? " (as set)" : ""}</div>`,
     `<div class="dim">for F${j.force} at its top, ${j.designKn} kn, twa ${j.twa.toFixed(1)}°: ${j.speedKn.toFixed(1)} kn, stress ${j.maxStress.toFixed(2)}</div>`,
     `<div class="dim">clocks from ${clock(o.changedAt)}</div>`,
+    ...(o.silenced?.length ? [`<div>silenced by the captain: ${o.silenced.map((k) => k.replace(/-/g, " ")).join(", ")}</div>`] : []),
   ];
   for (const f of o.findings) {
     const run = Math.max(0, Math.min(f.grace, frame.t - (f.dueAt - f.grace)));

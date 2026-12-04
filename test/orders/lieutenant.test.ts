@@ -71,6 +71,24 @@ describe("standing into danger", () => {
     expect(describeEvent(hit!, w)).toMatch(/^The Mewstone buoy close aboard, right ahead, sir!/);
   });
 
+  it("'I know it, I mean to pass close': he does not warn again; the officer of the watch still cries out", () => {
+    const w = runningAt(1600);
+    until(w, "Inquiry");
+    answerInquiry(w, "noted");
+    const { all, hit } = until(w, "CloseQuarters");
+    expect(all.some((e) => e.type === "Inquiry")).toBe(false); // a level worse is not enough after "I know it"
+    expect(hit?.significance).toBe(3);
+  });
+
+  it("'say no more': silence about it, but the officer of the watch still cries out", () => {
+    const w = runningAt(1600);
+    until(w, "Inquiry");
+    answerInquiry(w, "silence");
+    const { all, hit } = until(w, "CloseQuarters");
+    expect(all.some((e) => e.type === "Inquiry")).toBe(false);
+    expect(hit?.significance).toBe(3);
+  });
+
   it("told no about one buoy, he still warns of the next one she stands into", () => {
     // Regression: what he had raised was remembered by kind alone, so a no about No. 1 silenced him about No. 2.
     const w = createTrial("narrows");

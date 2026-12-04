@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { issueOrder } from "../../src/orders/orders.ts";
 import { scheduleWindChange } from "../../src/weather/wind.ts";
-import { answerInquiry, GRACE, REASK, type Finding, type FindingKind } from "../../src/orders/officers.ts";
+import { answerInquiry, GRACE, REASK, speakFreely, type Finding, type FindingKind } from "../../src/orders/officers.ts";
 import { DT, type World } from "../../src/orders/world.ts";
 import { frigateAtSea, sail } from "./support.ts";
 
@@ -261,6 +261,43 @@ describe("officers who notice: raising a matter again", () => {
 
   it("objectives: once only, unless it grows worse", () => {
     expect(REASK.objective.after).toBe(Infinity);
+  });
+});
+
+describe("officers who notice: the captain's reply", () => {
+  const askedAbout = () => {
+    const w = studdingOnTheBeam();
+    sail(w, 400, (types) => types.includes("Inquiry"));
+    return w;
+  };
+
+  it("noted ('I know it, I mean to'): he waits four times as long before he raises it again", () => {
+    const w = askedAbout();
+    const at = w.t;
+    expect(answerInquiry(w, "noted")).toBeNull();
+    expect(inquiries(sail(w, 4 * REASK.harm.after - 10))).toEqual([]);
+    const again = inquiries(sail(w, 60, (types) => types.includes("Inquiry")));
+    expect((again[0] as unknown as { t: number }).t).toBeCloseTo(at + 4 * REASK.harm.after, 0);
+  });
+
+  it("silence ('say no more of it'): never again about this matter while it lasts", () => {
+    const w = askedAbout();
+    answerInquiry(w, "silence");
+    expect(inquiries(sail(w, 3 * 3600))).toEqual([]);
+    expect(finding(w, "studding-forward-of-beam")).toBeDefined(); // still seen
+  });
+
+  it("silence of the kind ('don't trouble me with such things'): none of that kind, about anything, until he is told to speak freely", () => {
+    const w = askedAbout();
+    answerInquiry(w, "silence-kind");
+    expect(w.officers.silenced).toEqual(["studding-forward-of-beam"]);
+    issueOrder(w, { kind: "steer", heading: 180 });
+    sail(w, REASK.harm.forget + 60); // the matter forgotten
+    issueOrder(w, { kind: "steer", heading: 90 });
+    expect(inquiries(sail(w, 900))).toEqual([]);
+    speakFreely(w);
+    expect(w.officers.silenced).toEqual([]);
+    expect(inquiries(sail(w, 900, (types) => types.includes("Inquiry"))).map((e) => e.data!.kind)).toEqual(["studding-forward-of-beam"]);
   });
 });
 

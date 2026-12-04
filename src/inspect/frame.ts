@@ -69,6 +69,8 @@ export interface Frame {
 export interface OfficersFrame {
   /** The latest material change: no clock starts before it. */
   changedAt: number;
+  /** Kinds of finding the captain has silenced ("don't trouble me with such things"); absent in older recordings. */
+  silenced?: string[];
   findings: {
     kind: string;
     role: string;
@@ -80,7 +82,8 @@ export interface OfficersFrame {
     /** The order he would propose, in words. */
     proposal: string;
     /** watching: the clock is running; asked: the question is open; declined: asked and answered, silent until something changes. */
-    state: "watching" | "asked" | "declined";
+    /** silenced: the captain will hear no more of it (this matter, or its whole kind). */
+    state: "watching" | "asked" | "declined" | "silenced";
     /** Declined: when he may raise it again (game s), or null if only once it has grown worse. */
     againAt: number | null;
   }[];
@@ -245,10 +248,11 @@ function officersFrame(world: World): OfficersFrame {
   const j = recommendSail(world);
   return {
     changedAt: o.changedAt,
+    silenced: [...o.silenced],
     findings: o.findings.map((f) => ({
       kind: f.kind, role: f.role, nature: f.nature, since: f.since, dueAt: f.dueAt, grace: f.grace,
       proposal: f.proposal ? describeOrder(f.proposal) : "nothing: he mentions it",
-      state: o.inquiry?.kind === f.kind ? "asked" : o.memory[matterOf(f)] ? "declined" : "watching",
+      state: o.inquiry?.kind === f.kind ? "asked" : o.silenced.includes(f.kind) || o.memory[matterOf(f)]?.silenced ? "silenced" : o.memory[matterOf(f)] ? "declined" : "watching",
       againAt: againAt(o.memory[matterOf(f)]),
     })),
     inquiry: o.inquiry ? { kind: o.inquiry.kind, role: o.inquiry.role, question: inquiryQuestion(o.inquiry, world), at: o.inquiry.at } : null,
