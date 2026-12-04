@@ -118,6 +118,11 @@ type Order = {
 - **Significance levels** decide which events interrupt at each compression level. A wind shift
   of a point might interrupt at ×2 but not during a passage at ×100. A sail on the horizon
   always interrupts.
+- **Auto-pause settings (2026-12-04):** normal (the default) stops for trouble, officers'
+  questions and objectives reached, but not for reports that things went as ordered: sail set, a
+  tack, wear or course order done, a mark rounded under the master's pilotage (`isRoutine` in
+  `src/orders/world.ts`). Aggressive stops for those too, as auto-pause always did. Off never
+  stops. `autopause normal|aggressive|off` in the REPL, `--autopause` on the command line.
 
 ## 4. Game master (GM)
 

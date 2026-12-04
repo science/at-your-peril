@@ -7,7 +7,7 @@ import type { ModelInterpreter } from "../../src/command/model.ts";
 import type { Reply } from "../../src/command/reply.ts";
 import { frigateAtSea } from "../orders/support.ts";
 
-const session = (opts?: { autoPause?: boolean }) => createSession(frigateAtSea({ heading: 90, speedKn: 6 }), opts);
+const session = (opts?: { autoPause?: boolean | "normal" | "aggressive" | "off" }) => createSession(frigateAtSea({ heading: 90, speedKn: 6 }), opts);
 
 describe("the REPL session", () => {
   it("waits paused for the captain's first order", () => {
@@ -65,8 +65,8 @@ describe("the REPL session", () => {
     expect(execute(s, "x7")[0]).toMatch(/Rates/);
   });
 
-  it("stops for the captain when something needs him, and asks for orders", () => {
-    const s = session();
+  it("aggressive auto-pause: an order done is a call for orders", () => {
+    const s = session({ autoPause: "aggressive" });
     execute(s, "steer S");
     execute(s, "resume");
     const out = tick(s, 300); // coming round, then steady on the course: the order is done
@@ -83,6 +83,31 @@ describe("the REPL session", () => {
     expect(s.clock.paused).toBe(false);
     expect(s.clock.world.t).toBe(300);
     expect(out.some((l) => /Steady as she goes/.test(l))).toBe(true);
+  });
+
+  it("auto-pause normal, aggressive or off: chosen in the REPL, shown in the status", () => {
+    const s = session();
+    expect(s.clock.autoPause).toBe("normal");
+    expect(execute(s, "autopause aggressive")).toEqual(["Auto-pause aggressive: the clock stops after every report, sail set and tacks done included."]);
+    expect(s.clock.autoPause).toBe("aggressive");
+    expect(execute(s, "status").at(-1)).toMatch(/auto-pause aggressive\.$/);
+    expect(execute(s, "autopause off")).toEqual(["Auto-pause off."]);
+    expect(execute(s, "autopause on")).toEqual(["Auto-pause normal: the clock stops for trouble, questions and objectives, not for sail set or a tack done."]);
+    expect(s.clock.autoPause).toBe("normal");
+    expect(execute(s, "autopause")).toEqual(["Auto-pause is normal (autopause normal, aggressive or off)."]);
+  });
+
+  it("normal auto-pause: sail set and a tack done in real time leave the clock running", () => {
+    const s = createSession(frigateAtSea({ heading: 360 - 61.875, speedKn: 6 }));
+    execute(s, "make sail reefed topsails and topgallants");
+    execute(s, "come about");
+    execute(s, "x5");
+    const out: string[] = [];
+    for (let i = 0; i < 60; i++) out.push(...tick(s, 1));
+    expect(out.join("\n")).toMatch(/Sail set as ordered/);
+    expect(out.join("\n")).toMatch(/She's round, sir/);
+    expect(out.join("\n")).not.toMatch(/⚑/);
+    expect(s.clock.paused).toBe(false);
   });
 
   it("'next' runs on until the order is done, with progress reports on the way", () => {
@@ -374,7 +399,7 @@ describe("'next' only runs unasked when there is a definite end to wait for", ()
   });
 
   it("the call for orders offers 'next' only when there is something to see through", () => {
-    const s = session();
+    const s = session({ autoPause: "aggressive" });
     execute(s, "steer S");
     execute(s, "resume");
     const done = tick(s, 300); // the course order is done: nothing left in hand

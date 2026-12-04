@@ -103,8 +103,9 @@ are fair game.
 
 ## Commands
 
-- `npm start [scenario] [--seed N] [--no-autopause] [--dev] [--viz [port]] [--replay file] [--offline]`:
-  the text prototype (default scenario `demo`). Type `help` in the REPL for the orders; they
+- `npm start [scenario] [--seed N] [--autopause normal|aggressive|off] [--no-autopause] [--dev] [--viz [port]] [--replay file] [--offline]`:
+  the text prototype (default scenario `demo`). Normal auto-pause (the default) lets routine
+  reports run on (sail set, a tack done); aggressive stops for everything. Type `help` in the REPL for the orders; they
   may be given in plain speech ("set a course ESE 9.3 cables", "wear, then steer south"). With
   keys present, lines the lexicon cannot place go to Jev and Claude; `--offline` stops that. The
   sea trials are scenarios too: `out-and-back`, `out-and-back-tide`, `windward-leeward`,
@@ -133,7 +134,7 @@ are fair game.
 | 2 | `sailing`, `contact` | the 3-DOF step: sail forces and trim, hull, rudder, apparent wind, rig loads, skill; hull-against-object contact |
 | 3 | `crew` | helmsman, sail handling, manoeuvres (tack, wear, heave-to), the sailing master and his pilotage (`pilot.ts`: routes round marks and across lines) |
 | 4 | `orders`, `trials`, `exercise` | the world step, orders and events, the officer of the watch, the officers who notice (`officers.ts`, the first lieutenant in `lieutenant.ts`), his reckoning (`reckoning.ts`) and the objectives (`objectives.ts`); calibration against period figures; the sea-trials mini-game (courses, judging, penalties, par, the trial library) |
-| 5 | `time` | the clock: rates, auto-pause, `runUntil` ("next") |
+| 5 | `time` | the clock: rates, auto-pause (normal, aggressive, off), `runUntil` ("next") |
 | 6 | `present`, `inspect` | `perceive()` (the captain's view, no true position) and text; the god-view `snapshot()` frame and the prediction ghost |
 | 7 | `cli` | the REPL session, scenarios, the terminal loop, command logs and replay, the visualizer's server |
 | 7 | `command` | understanding free-text orders: normaliser, lexicon, Jev classifier, language model, recorded answers (`docs/design/command-system.md`) |

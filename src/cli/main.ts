@@ -1,5 +1,5 @@
 /**
- * The text prototype: `npm start [scenario] [--seed N] [--no-autopause] [--dev] [--viz [port]] [--replay file]`.
+ * The text prototype: `npm start [scenario] [--seed N] [--autopause normal|aggressive|off] [--no-autopause] [--dev] [--viz [port]] [--replay file]`.
  * A readline loop for orders, and a timer that advances real time while the game runs. With
  * --viz, the dev visualizer's page is served at http://localhost:<port>/ and watches the game.
  *

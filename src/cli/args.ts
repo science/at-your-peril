@@ -1,8 +1,10 @@
-/** `npm start [scenario] [--seed N] [--no-autopause] [--dev] [--viz [port]] [--replay file] [--offline]` */
+import { AUTO_PAUSE_MODES, type AutoPause } from "../time/controller.ts";
+
+/** `npm start [scenario] [--seed N] [--autopause normal|aggressive|off] [--no-autopause] [--dev] [--viz [port]] [--replay file] [--offline]` */
 export interface Args {
   scenario: string;
   seed: number;
-  autoPause: boolean;
+  autoPause: AutoPause;
   dev: boolean;
   viz: { port: number } | null;
   replay: string | null;
@@ -13,12 +15,16 @@ export interface Args {
 export const DEFAULT_VIZ_PORT = 5174;
 
 export function parseArgs(argv: string[]): Args {
-  const args: Args = { scenario: "demo", seed: 1, autoPause: true, dev: false, viz: null, replay: null, offline: false };
+  const args: Args = { scenario: "demo", seed: 1, autoPause: "normal", dev: false, viz: null, replay: null, offline: false };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i]!;
     if (a === "--seed") args.seed = Number(argv[++i]);
-    else if (a === "--no-autopause") args.autoPause = false;
-    else if (a === "--dev") args.dev = true;
+    else if (a === "--no-autopause") args.autoPause = "off";
+    else if (a === "--autopause") {
+      const mode = argv[++i] as AutoPause;
+      if (!AUTO_PAUSE_MODES.includes(mode)) throw new Error("--autopause takes normal, aggressive or off");
+      args.autoPause = mode;
+    } else if (a === "--dev") args.dev = true;
     else if (a === "--offline") args.offline = true;
     else if (a === "--replay") args.replay = argv[++i] ?? null;
     else if (a === "--viz") {

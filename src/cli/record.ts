@@ -3,7 +3,7 @@
  * deterministic, so replaying the commands at their times reproduces the game exactly. Written
  * by `record <file>` in the REPL, replayed by `npm start -- --replay <file>`.
  */
-import { runTo } from "../time/controller.ts";
+import { runTo, type AutoPause } from "../time/controller.ts";
 import type { Reply } from "../command/reply.ts";
 import { execute, tick, type Session } from "./session.ts";
 
@@ -18,7 +18,8 @@ export interface CommandLogHeader {
   v: number;
   scenario: string;
   seed: number;
-  autoPause: boolean;
+  /** Older logs hold true or false: auto-pause as it then was (now "aggressive") or off. */
+  autoPause: AutoPause;
 }
 export interface CommandEntry { t: number; line: string; reply?: Reply }
 export interface CommandLog { header: CommandLogHeader; entries: CommandEntry[]; end: number | null }
@@ -27,6 +28,8 @@ export function readCommandLog(text: string): CommandLog {
   const rows = text.split("\n").filter((l) => l.trim()).map((l) => JSON.parse(l) as Record<string, unknown>);
   const header = rows[0] as unknown as CommandLogHeader | undefined;
   if (header?.type !== "commands") throw new Error("Not a command log (record <file> writes one)");
+  const ap = header.autoPause as AutoPause | boolean;
+  if (typeof ap === "boolean") header.autoPause = ap ? "aggressive" : "off";
   const entries: CommandEntry[] = [];
   let end: number | null = null;
   for (const r of rows.slice(1)) {

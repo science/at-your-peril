@@ -18,7 +18,7 @@ import { describeOrder, perceive, type CaptainView } from "../present/view.ts";
 import { contextFor } from "../command/context.ts";
 import { interpret, interpretOffline, type Providers } from "../command/interpret.ts";
 import type { Reply } from "../command/reply.ts";
-import { RATES, advance, createClock, pause, resume, runUntil, type Clock } from "../time/controller.ts";
+import { AUTO_PAUSE_MODES, RATES, advance, createClock, pause, resume, runUntil, type AutoPause, type Clock } from "../time/controller.ts";
 import { scheduleWindChange } from "../weather/wind.ts";
 import { COMMAND_LOG_VERSION, type CommandEntry, type CommandLogHeader } from "./record.ts";
 
@@ -47,7 +47,7 @@ export interface Session {
    */
   history: CommandEntry[];
   /** Auto-pause as the game began, for the command log's header. */
-  startAutoPause: boolean;
+  startAutoPause: AutoPause;
   /** The file the command log is being written to, if any. */
   record: string | null;
   /** The paid tiers of the order parser (Jev, the model), when the player has keys for them. */
@@ -62,8 +62,8 @@ export interface Session {
   askedNext: boolean;
 }
 
-export function createSession(world: World, opts: { autoPause?: boolean; scenario?: string; seed?: number; providers?: Providers } = {}): Session {
-  const clock = createClock(world, { rate: 1, autoPause: opts.autoPause ?? true });
+export function createSession(world: World, opts: { autoPause?: AutoPause | boolean; scenario?: string; seed?: number; providers?: Providers } = {}): Session {
+  const clock = createClock(world, { rate: 1, autoPause: opts.autoPause ?? "normal" });
   clock.paused = true; // the captain comes on deck; the game waits for the first order
   const s: Session = { clock, dev: false, quit: false, trace: null, pending: [], lastReport: null, lastReportT: 0, compressing: false, observers: [],
     meta: { scenario: opts.scenario ?? null, seed: opts.seed ?? null }, history: [], startAutoPause: clock.autoPause, record: null,
@@ -152,7 +152,9 @@ Time:
   pause | resume | x1 x5 x20 x100 (rate)   next [minutes]   wait <minutes>
                                next runs until the order in hand is done; with no definite end
                                (a course with no distance, full and by, no orders) it asks first
-  autopause on|off   status   help   quit
+  autopause normal|aggressive|off   (normal: stops for trouble, questions and objectives;
+                               aggressive: also for sail set, a tack done, a mark rounded)
+  status   help   quit
   record <file> | record off   (the orders so far and from now on, to replay)
 Dev mode (dev on|off):
   rudder <deg>   set <sail>   furl <sail>   wind <dir> <kn> [minutes]   trace <file>|trace off`;
@@ -278,7 +280,8 @@ function isCommand(s: Session, cmd: string, rest: string[], arg: string, asked: 
   if (alone && ["help", "?", "status", "s", "sails", "marks", "orders", "course", "pause", "resume", "go", "belay"].includes(cmd)) return true;
   if (/^x\d+$/.test(cmd) && alone) return true;
   if ((cmd === "next" || cmd === "wait") && count) return true;
-  if ((cmd === "autopause" || cmd === "dev") && (alone || (rest.length === 1 && ["on", "off"].includes(rest[0]!)))) return true;
+  if (cmd === "dev" && (alone || (rest.length === 1 && ["on", "off"].includes(rest[0]!)))) return true;
+  if (cmd === "autopause" && (alone || (rest.length === 1 && ["on", "off", ...AUTO_PAUSE_MODES].includes(rest[0]!)))) return true;
   return s.dev && devHandles(s, cmd, arg);
 }
 
@@ -301,8 +304,9 @@ function sessionCommand(s: Session, cmd: string, rest: string[], arg: string, as
     return [`Time ×${rate}.`];
   }
   if (cmd === "autopause") {
-    s.clock.autoPause = rest[0] !== "off";
-    return [`Auto-pause ${s.clock.autoPause ? "on" : "off"}.`];
+    if (rest[0] === undefined) return [`Auto-pause is ${s.clock.autoPause} (autopause normal, aggressive or off).`];
+    s.clock.autoPause = rest[0] === "on" ? "normal" : (rest[0] as AutoPause);
+    return [AUTO_PAUSE_WORDS[s.clock.autoPause]];
   }
   if (cmd === "next") {
     if (rest[0] !== undefined || objectiveInHand(world)) return compress(s, rest[0] !== undefined ? Number(rest[0]) * 60 : NEXT_LIMIT, true);
@@ -332,12 +336,18 @@ function record(s: Session, file: string | null): string[] {
   return [`Recording orders to ${file} (${s.history.length} so far). Replay with npm start -- --replay ${file}`];
 }
 
+const AUTO_PAUSE_WORDS: Record<AutoPause, string> = {
+  normal: "Auto-pause normal: the clock stops for trouble, questions and objectives, not for sail set or a tack done.",
+  aggressive: "Auto-pause aggressive: the clock stops after every report, sail set and tacks done included.",
+  off: "Auto-pause off.",
+};
+
 function status(s: Session): string[] {
   const v = perceive(s.clock.world);
   const lines = [statusLine(v)];
   const orders = [v.order, v.sailOrder].filter(Boolean).join("; ");
   lines.push(`Orders: ${orders || "none"}${v.activity ? ` | crew: ${v.activity}` : ""}${v.mark ? ` | mark ${v.mark.bearingName}, ${v.mark.distanceNm} mi` : ""}`);
-  lines.push(`${s.clock.paused ? "Paused" : `Time ×${s.clock.rate}`}, auto-pause ${s.clock.autoPause ? "on" : "off"}.`);
+  lines.push(`${s.clock.paused ? "Paused" : `Time ×${s.clock.rate}`}, auto-pause ${s.clock.autoPause}.`);
   return lines;
 }
 

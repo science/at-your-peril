@@ -58,7 +58,7 @@ describe("the command log", () => {
     execute(s, "wait 2");
     execute(s, "record off");
     const log = readCommandLog(readFileSync(file, "utf8"));
-    expect(log.header).toMatchObject({ type: "commands", scenario: "demo", seed: 1, autoPause: false });
+    expect(log.header).toMatchObject({ type: "commands", scenario: "demo", seed: 1, autoPause: "off" });
     expect(log.entries.map((e) => e.line)).toEqual(["make sail plain sail", "wait 1", "steer W", "wait 2"]);
     expect(log.entries[2]!.t).toBe(60);
     expect(log.end).toBe(180);
@@ -101,6 +101,13 @@ describe("the command log", () => {
     expect(b.clock.world.t).toBe(a.clock.world.t);
     expect(b.clock.world.crew.helm.order).toEqual(a.clock.world.crew.helm.order);
     expect(b.clock.world.ship.heading).toBe(a.clock.world.ship.heading);
+  });
+
+  it("older logs' auto-pause on means the aggressive setting they were played with", () => {
+    const head = (autoPause: unknown) => readCommandLog(JSON.stringify({ type: "commands", v: 2, scenario: "demo", seed: 1, autoPause })).header.autoPause;
+    expect(head(true)).toBe("aggressive");
+    expect(head(false)).toBe("off");
+    expect(head("normal")).toBe("normal");
   });
 
   it("version 1 logs, lines only, still replay", () => {

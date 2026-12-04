@@ -3,12 +3,12 @@ import { parseArgs } from "../../src/cli/args.ts";
 
 describe("command-line arguments", () => {
   it("defaults to the demo, seed 1, auto-pause on, no viewer", () => {
-    expect(parseArgs([])).toEqual({ scenario: "demo", seed: 1, autoPause: true, dev: false, viz: null, replay: null, offline: false });
+    expect(parseArgs([])).toEqual({ scenario: "demo", seed: 1, autoPause: "normal", dev: false, viz: null, replay: null, offline: false });
   });
 
   it("reads the scenario, seed and flags in any order", () => {
     expect(parseArgs(["--seed", "7", "demo", "--no-autopause", "--dev"]))
-      .toEqual({ scenario: "demo", seed: 7, autoPause: false, dev: true, viz: null, replay: null, offline: false });
+      .toEqual({ scenario: "demo", seed: 7, autoPause: "off", dev: true, viz: null, replay: null, offline: false });
   });
 
   it("starts the visualizer on the default port, or the one given", () => {
@@ -22,5 +22,10 @@ describe("command-line arguments", () => {
 
   it("replays a recording", () => {
     expect(parseArgs(["--replay", "bug.jsonl", "--viz"])).toMatchObject({ replay: "bug.jsonl", viz: { port: 5174 } });
+  });
+  it("--autopause chooses the setting", () => {
+    expect(parseArgs(["--autopause", "aggressive"]).autoPause).toBe("aggressive");
+    expect(parseArgs(["--autopause", "off"]).autoPause).toBe("off");
+    expect(() => parseArgs(["--autopause", "sometimes"])).toThrow(/normal, aggressive or off/);
   });
 });

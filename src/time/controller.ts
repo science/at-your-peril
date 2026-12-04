@@ -3,11 +3,18 @@
  * in force is done or something interrupts). The simulation always advances in fixed steps, so
  * the rate only changes how much wall-clock time a step takes: history is the same at any rate.
  *
- * Auto-pause is an option. With it on, an event significant enough for the current rate stops
- * the clock and waits for the captain (stay the course or belay). With it off, events are still
- * reported but the clock runs on (orders completing still end a "next").
+ * Auto-pause has three settings. Normal: an event significant enough for the current rate stops
+ * the clock and waits for the captain (stay the course or belay), except reports that things went
+ * as ordered (sail set, a tack done: `isRoutine`). Aggressive: those stop it too. Off: events are
+ * still reported but the clock runs on (orders completing still end a "next").
  */
-import { DT, stepWorld, type GameEvent, type World } from "../orders/world.ts";
+import { DT, isRoutine, stepWorld, type GameEvent, type World } from "../orders/world.ts";
+
+export type AutoPause = "off" | "normal" | "aggressive";
+export const AUTO_PAUSE_MODES: readonly AutoPause[] = ["normal", "aggressive", "off"];
+
+/** true and false, from older callers and command logs, mean normal and off. */
+export const autoPauseMode = (v: AutoPause | boolean | undefined): AutoPause => (v === undefined || v === true ? "normal" : v === false ? "off" : v);
 
 export const RATES = [1, 5, 20, 100] as const;
 
@@ -16,7 +23,7 @@ export interface Clock {
   /** Game seconds per wall-clock second. */
   rate: number;
   paused: boolean;
-  autoPause: boolean;
+  autoPause: AutoPause;
   /** The event that paused the game, until the captain resumes. */
   interrupt: GameEvent | null;
   /** Game time owed from fractional steps (s). */
@@ -27,8 +34,8 @@ export interface Clock {
   onStep?: (world: World, events: GameEvent[]) => void;
 }
 
-export function createClock(world: World, opts: { rate?: number; autoPause?: boolean } = {}): Clock {
-  return { world, rate: opts.rate ?? 1, paused: false, autoPause: opts.autoPause ?? true, interrupt: null, carry: 0 };
+export function createClock(world: World, opts: { rate?: number; autoPause?: AutoPause | boolean } = {}): Clock {
+  return { world, rate: opts.rate ?? 1, paused: false, autoPause: autoPauseMode(opts.autoPause), interrupt: null, carry: 0 };
 }
 
 export function pause(clock: Clock): void {
@@ -46,8 +53,12 @@ export function interruptThreshold(rate: number): number {
   return rate <= 5 ? 1 : 2;
 }
 
-export function interrupts(e: GameEvent, rate: number, autoPause: boolean): boolean {
-  return autoPause && (e.significance >= 3 || e.significance >= interruptThreshold(rate));
+export function interrupts(e: GameEvent, rate: number, autoPause: AutoPause | boolean): boolean {
+  const mode = autoPauseMode(autoPause);
+  if (mode === "off") return false;
+  if (e.significance >= 3) return true;
+  if (mode === "normal" && isRoutine(e)) return false;
+  return e.significance >= interruptThreshold(rate);
 }
 
 /** Advance by `wallSeconds` of real time at the current rate. Returns the events. */
@@ -125,8 +136,8 @@ function stepAndCheck(clock: Clock, rate: number, out: GameEvent[]): boolean {
     }
   }
   // In real time, an order completing is a decision point too.
-  if (!stop && rate !== Infinity && clock.autoPause) {
-    const done = events.find((e) => e.type === "OrderCompleted" && interrupts(e, rate, true));
+  if (!stop && rate !== Infinity && clock.autoPause !== "off") {
+    const done = events.find((e) => e.type === "OrderCompleted" && interrupts(e, rate, clock.autoPause));
     if (done) {
       clock.interrupt = done;
       clock.paused = true;

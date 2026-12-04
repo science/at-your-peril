@@ -62,6 +62,59 @@ describe("time controller", () => {
     expect(interrupts(dismasted, 1, false)).toBe(false);
   });
 
+  describe("auto-pause: normal and aggressive", () => {
+  const ev = (type: string, significance: 0 | 1 | 2 | 3, data?: Record<string, unknown>) => ({ t: 0, type, significance, data });
+
+  it("normal lets routine successes pass at every rate: sail set, a tack or wear done, a mark rounded", () => {
+    for (const rate of [1, 5, 20, 100]) {
+      expect(interrupts(ev("SailPlanSet", 1), rate, "normal")).toBe(false);
+      expect(interrupts(ev("ManoeuvreCompleted", 1), rate, "normal")).toBe(false);
+      expect(interrupts(ev("MarkRounded", 2), rate, "normal")).toBe(false);
+      for (const kind of ["make-sail", "tack", "wear", "heave-to", "full-and-by", "steer"]) {
+        expect(interrupts(ev("OrderCompleted", 2, { kind }), rate, "normal"), kind).toBe(false);
+      }
+    }
+  });
+
+  it("normal still stops for what needs the captain: trouble, an officer's question, an objective reached", () => {
+    expect(interrupts(ev("MissedStays", 2), 100, "normal")).toBe(true);
+    expect(interrupts(ev("Inquiry", 2), 100, "normal")).toBe(true);
+    expect(interrupts(ev("WindShift", 1), 1, "normal")).toBe(true);
+    expect(interrupts(ev("SparCarriedAway", 3), 100, "normal")).toBe(true);
+    expect(interrupts(ev("Finished", 3), 100, "normal")).toBe(true);
+    for (const kind of ["round", "make-for", "bring-to", "beat-to", "sail-course"]) {
+      expect(interrupts(ev("OrderCompleted", 2, { kind }), 20, "normal"), kind).toBe(true);
+    }
+    expect(interrupts(ev("OrderCompleted", 2, { kind: "steer", distanceNm: 3 }), 20, "normal")).toBe(true);
+  });
+
+  it("aggressive stops after everything worth a line, as auto-pause always did", () => {
+    expect(interrupts(ev("SailPlanSet", 1), 1, "aggressive")).toBe(true);
+    expect(interrupts(ev("OrderCompleted", 2, { kind: "tack" }), 100, "aggressive")).toBe(true);
+    expect(interrupts(ev("SailPlanSet", 1), 100, "aggressive")).toBe(false); // small matters still pass a long passage at ×100
+    expect(interrupts(ev("SparCarriedAway", 3), 100, "off")).toBe(false);
+  });
+
+  it("in real-time play, a tack that goes well does not stop the clock under normal auto-pause", () => {
+    const play = (mode: "normal" | "aggressive") => {
+      const clock = createClock(frigateAtSea({ heading: 360 - 61.875, speedKn: 6 }), { rate: 5, autoPause: mode });
+      issueOrder(clock.world, { kind: "tack" });
+      for (let i = 0; i < 60 && !clock.paused; i++) advance(clock, 1);
+      return clock;
+    };
+    expect(play("aggressive").interrupt?.type).toMatch(/ManoeuvreCompleted|OrderCompleted/);
+    const normal = play("normal");
+    expect(normal.paused).toBe(false);
+    expect(normal.world.order).toBe(null); // the tack is done
+  });
+
+  it("true and false still mean normal and off", () => {
+    expect(createClock(frigateAtSea(), { autoPause: true }).autoPause).toBe("normal");
+    expect(createClock(frigateAtSea(), { autoPause: false }).autoPause).toBe("off");
+    expect(createClock(frigateAtSea()).autoPause).toBe("normal");
+  });
+});
+
   it("time compression does not change what happens: same seed, same history at any rate", () => {
     const history = (play: (clock: ReturnType<typeof createClock>) => void) => {
       const clock = createClock(frigateAtSea({ seed: 4 }), { rate: 1, autoPause: false });

@@ -3,6 +3,22 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-04 (auto-pause: normal and aggressive)
+
+- **The user asked for two settings.** Auto-pause stopped the clock whenever sail was set or a
+  tack or wear finished, even when nothing had gone wrong. That is poor play.
+- **Normal (the default)** stops for trouble (missed stays, a contact, the wind rising, strain),
+  officers' questions and remarks, and objectives reached (a mark the captain ordered rounded, a
+  distance run, the station, the finish). It lets through reports that things went as ordered:
+  sail set, a manoeuvre done, a mark rounded or a gate passed under the master's pilotage, the
+  start crossed, the station taken, the master shifting sail, and the completion of orders that
+  end in a state she simply keeps (make sail, tack, wear, heave to, full and by, a course with no
+  distance). A course order counts as routine: once steady, she holds it.
+- **Aggressive** is auto-pause as it was. **Off** is unchanged.
+- **Command logs** now record the setting's name. Older logs' `true` replays as aggressive, the
+  behaviour they were recorded with, because a "wait" that stops early changes when the next
+  command was typed.
+
 ## 2026-12-04 (the first lieutenant notices: L0 to L4 built, L5 offline)
 
 - **The user approved the plan** and its six recommendations: the first lieutenant warns of
