@@ -1,5 +1,12 @@
 # Roadmap after Milestone 1
 
+**Revised 2026-12-04:** sea trials become one training level, "working up"
+(`working-up.md`): every task on one board, progress saved between sessions, grades, the Port
+Admiral's letters and, at the end, the Admiralty's letter that sends her to the Channel Fleet.
+The derelict becomes a hulk to grapple, and the target ship becomes the frigate's own cutter,
+sent ahead to lead her with flag signals. That brings `world.ships[]` (step 2.1), boats and a
+first signal system into milestone 1.5.
+
 **Revised 2026-12-03:** at the user's direction, a sea-trials milestone (1.5) now comes before
 milestone 2: buoys, derelicts and a target ship, tracked and colliding, with no enemy AI. It
 takes over milestone 2's steps 2.1 (many ships), 2.3 (relative geometry) and 2.6 (gunnery, at
@@ -125,6 +132,9 @@ Work breakdown, in build order:
    range rings, shot in flight and fall of shot. The frame already reserves `projectiles` and
    `effects`. Gate: browser smoke test with two ships.
 
+Clearing for action puts the boats in tow astern or casts them adrift (period practice: boats
+on the booms were a splinter hazard). This reuses the boat lifecycle built in working up.
+
 Boarding is left out (recommended; to be confirmed). In milestone 4 it becomes a game-master
 adjudication with a coded table as the fallback.
 
@@ -229,7 +239,8 @@ grow.
 |---|---|---|
 | Replays with AI in the loop | AI answers arrive asynchronously and vary between runs. Command logs must also store each provider answer, so a recorded provider can replay a game exactly. The simulation never waits on a provider; decisions resolve at decision points. | Milestone 3 |
 | Passage speed | One ship runs at about 18,000 steps a second (measured 2026-12-03, cloud container), about 3 game hours per wall second; a six-week cruise would take over 5 minutes per ship. Add a coarse passage mode used when no contact is within sighting range. | Milestone 5 |
-| Saves | The world is plain data (`cloneWorld` already deep-copies it). Add versioned save files and a migration test for each format change. | Milestone 5 |
+| Saves | Progress saves (tasks done, grades, letters) come first, in working up (`working-up.md`), with a migration test for each format change. Whole-world saves follow: the world is plain data (`cloneWorld` already deep-copies it). | Progress: milestone 1.5; worlds: milestone 5 |
+| Signals in poor visibility | Working up builds signals in clear weather: hoists, a masthead lookout, a signal midshipman, legibility by range, flag size and the angle of the flag. Later: fog, rain, haze, gunsmoke and darkness (night signals by lantern and gun); flags edge-on or blanketed by sails; ambiguous or misread hoists and the "repeat" signal; the signal midshipman's skill as a crew-RPG attribute. Needs a weather and visibility model. | Milestone 2 (perception) and after |
 | Calibration and sources | Extend `docs/references/` with sourced figures for gunnery (ranges, rates of fire, penetration), the French frigate class and the form of Admiralty orders, each with a trials-style test. | Milestones 2 and 5 |
 | UAT tooling | Each feature lands with its god-view layer. Keep a scenario library of seeded fixtures. A bug report is a command log, which replays exactly. | Every milestone |
 

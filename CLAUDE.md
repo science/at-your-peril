@@ -19,9 +19,10 @@ offline lexicon, then Jev and Claude when the player has keys.
 Milestone 1.5, sea trials (`docs/design/milestone-1.5-sea-trials.md`), is under way: Part A,
 buoy courses with collisions, judging, penalties and par, is built, and so are officers who
 notice: the master's judgement of sail and his warnings of danger on the course, and the first
-lieutenant's watch on the trial's objectives. Parts B (derelicts), C (a
-target ship under sail) and D (gunnery and damage) are next; after them, two ships and the gun
-(`roadmap.md`). The
+lieutenant's watch on the trial's objectives. Next is working up (`docs/design/working-up.md`):
+all the trials as stations on one board, saved progress, grades and the Port Admiral's letters,
+then a hulk to grapple and the ship's cutter sent ahead with flag signals; then gunnery (Part
+D); after that, two ships and the gun (`roadmap.md`). The
 stack is TypeScript, Vitest, and later the Anthropic TypeScript SDK (LLM game master) and the
 TypeSafe SDK (Jev decision model).
 
@@ -34,7 +35,9 @@ All plans and references live in the repo. There is no outside context. Read in 
 3. `docs/design/engine-plan.md`: engine architecture and build phases
 4. `docs/design/officer-agents.md`: officer and crew agents, the decision stack, fog of war
 5. `docs/design/roadmap.md`: **what to build next and in what order** (milestones 2 to 6)
-6. `docs/design/milestone-1.5-sea-trials.md`: **the next milestone's plan** (sea trials)
+6. `docs/design/working-up.md`: **what is being built now**: the training board, saved
+   progress, letters, the hulk and the boat ahead, with its work breakdown (W, B, C, G steps).
+   `docs/design/milestone-1.5-sea-trials.md` is the sea trials plan it reorganises (Part A built)
 7. `docs/design/milestone-1-a-ship-that-sails.md`: the milestone 1 plan (built), the model for
    how a milestone plan is written
 8. `docs/design/dev-visualizer.md`: the god view (built) and how to use it for UAT
@@ -86,10 +89,11 @@ Record new decisions in `docs/design/decisions.md` as they are made.
   nearly all the first lieutenant's "we gain nothing on the mark". `npx tsx
   src/cli/lieutenant-corpus.ts import` reads the labels back. Their UAT journals under
   `journal/`: read them with the report after a session of play.
-- **Next:** sea trials Parts B, C and D, approved by the user: derelicts with mass and drift;
-  a target ship under sail on a scripted route (`world.others`); then gunnery in full (firing,
-  reload, trajectory, dismounting, the damage model) at a target raft and the target ship.
-  No firing at derelicts.
+- **Next:** working up (`docs/design/working-up.md`, approved 2026-12-04), in its order: W1
+  results and grades, W2 the board, W3 saves, W4 the day's end and the letters; then B1 to B5
+  the hulk; C1 to C5 the boat (C1 is `world.ships[]`, alone and gated on the unchanged suite);
+  G2 to G5 signals. Then gunnery in full (Part D: firing, reload, trajectory, dismounting, the
+  damage model) at a target raft, added to the board. No firing at derelicts.
 - **After that:** milestone 2, "two ships and the gun" (`docs/design/roadmap.md`). These were
   its first steps before sea trials were put ahead of it:
   1. Ask the user to settle the two open decisions in the roadmap: the enemy's class and nation,

@@ -1,5 +1,12 @@
 # Milestone 1.5: Sea Trials
 
+**Reorganised 2026-12-04 by `working-up.md`:** the trials become stations on one training board
+("working up") with saved progress, grades and the Port Admiral's letters. Part B becomes laying
+her alongside a drifting hulk and grappling it. Part C becomes hoisting out the ship's own
+cutter, following her flag signals and hoisting her in, which brings `world.ships[]`, boats and
+signals. Part D is unchanged and joins the board as a station. Where this file and
+`working-up.md` differ, `working-up.md` holds.
+
 Status: **Part A built** (2026-12-03), steps S0 to S9. The user approved the milestone and
 asked for all of Parts A to D, with gunnery in full but no firing at derelicts; the decisions at
 the end were taken as recommended (see `decisions.md`). Parts B to D are next. This milestone
@@ -260,6 +267,8 @@ layer for anything new, and a push.
 
 ### Part B: derelicts
 
+Superseded by `working-up.md`, model 5 (the hulk: lay her alongside and grapple).
+
 - A dismasted hulk as an object with mass, hull windage and water drag. A simple drift model
   is enough: a hulk lies roughly beam-on to the wind and drifts at a few per cent of the wind
   speed, plus the current. This needs a short research note with sources in
@@ -271,6 +280,9 @@ layer for anything new, and a push.
   later if boats and towing are added.
 
 ### Part C: a target ship under sail
+
+Superseded by `working-up.md`, model 6 (the boat ahead: the ship's own cutter, sent ahead to lead
+her with flag signals, then hoisted in).
 
 - **More than one ship in the world:** `world.ship` becomes `world.ships[]`, each ship with her
   own crew and orders. This is roadmap step 2.1. It is done alone, and the milestone 1 suite

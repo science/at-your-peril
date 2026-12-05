@@ -3,6 +3,44 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-04 (working up: one board, saved progress, the hulk, the boat ahead)
+
+Plan: `working-up.md`. Sea trials Parts B and C are reshaped by it.
+
+- **All the training tasks go on one board** (user's choice): one sea off Plymouth, with each
+  trial as a station 2 to 3 miles from the next, laid from the day's wind. The player sails from
+  station to station and chooses the order. A course task starts when she crosses its start
+  line; any task can also be begun by order, and abandoned. Why one sea and not a menu: sailing
+  between the stations, and choosing which to take next, is part of handling the ship.
+- **A task is accomplished if finished inside the time allowed with no mark missed** (user's
+  choice). It is also graded from her time against par and the penalties: highly creditable (at
+  or inside par, no touches), creditable (within 15% of par), satisfactory (inside the time
+  allowed). The best grade and time are saved, and a passed task can be sailed again.
+- **Progress is saved between sessions**, in `saves/<name>.json` (gitignored), read once at the
+  start so the world stays deterministic. A replay never writes to it. Whole-world saves stay in
+  milestone 5.
+- **The captain ends the day; the Port Admiral writes** (user's choice). The first lieutenant
+  notices when every task is done and proposes standing in for the anchorage (the user's
+  addition: a strategic duty of noticing, which tells the player he may end the day). When every
+  required task has passed, the Admiralty's letter sends her to the Channel Fleet, and the
+  training is complete.
+- **The derelict becomes a hulk to lay alongside and grapple** (user's direction). Gentle
+  contact is how boarding works, so only a hard blow is a fault.
+- **The vessel to follow is the frigate's own cutter** (user's direction, after asking whether
+  ships carried boats and released them in combat). Frigates carried five or six boats on the
+  booms; sending a boat ahead to lead a ship through unknown water was period practice; before an
+  action boats were towed astern or cast adrift because they were a splinter hazard. The task is
+  hoist her out, send her ahead, follow her flag signals in her wake, recall her and hoist her in.
+  The cutter is the best sailer of a ship's boats. "Cutter" never means a separate vessel in the
+  game.
+- **Signals: the captain orders the response, or gives the standing order "follow her
+  motions"** (user's choice), which the officer of the watch carries out more slowly, at a cost in
+  grade. A masthead lookout sees a hoist and a signal midshipman reads it. Clear weather only for
+  now; signals in fog, smoke, rain and darkness are on the roadmap (user's request).
+- **Taken as recommended:** the tidal trial stays off the board (the current is uniform over the
+  sea); the wind changes each day; the first lieutenant speaks for the boarding party; the
+  single-trial scenarios stay as practice that saves nothing; a dev-only `--station` option.
+
 ## 2026-12-04 (the help system and the player guide)
 
 - **The user asked for a comprehensive, navigable help system, in the game and in the repo.**
