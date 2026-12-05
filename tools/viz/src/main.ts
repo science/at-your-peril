@@ -28,7 +28,7 @@ const dur = (t: number) => {
 const store = createStore();
 const layers: Layers = {
   grid: true, wind: true, objects: true, course: true, track: true, events: true, nav: true, deadAngle: true,
-  hull: true, rig: true, sailForces: false, rudder: true, motion: true, forces: false, intent: true, ghost: false, reckoning: true,
+  hull: true, rig: true, sailForces: false, rudder: true, motion: true, forces: false, intent: true, ghost: false, reckoning: true, board: true,
 };
 const view: View = { scaleMode: "auto", headingUp: false, follow: true, forceScale: "log", forceGain: 26, pxPerKnot: 9, rudderExaggeration: 2 };
 const replay = { playing: false, rate: 5 };
@@ -163,7 +163,7 @@ function buildGui(): void {
   const names: Record<keyof Layers, string> = {
     grid: "lat/long grid", wind: "wind and current grid", objects: "buoys and boats", course: "course, rounding arrows", track: "track", events: "event flags", nav: "mark, lay lines, lane", deadAngle: "dead angle",
     hull: "hull and heel", rig: "yards and sails", sailForces: "force on each sail", rudder: "rudder", motion: "speed and wind vectors",
-    forces: "forces by source", intent: "helm target, phase", ghost: "prediction (2 min)", reckoning: "master's reckoning",
+    forces: "forces by source", intent: "helm target, phase", ghost: "prediction (2 min)", reckoning: "master's reckoning", board: "working-up stations",
   };
   for (const k of Object.keys(names) as (keyof Layers)[]) {
     const c = L.add(layers, k).name(names[k]);
@@ -465,14 +465,32 @@ function officersPanel(frame: Frame): void {
 let ordersShown = "";
 
 /** The trial in hand: its written orders, the legs, the time on each, penalties and par. */
+/** Working up: each exercise, how it stands today, and today's results. */
+function boardPanel(frame: Frame): void {
+  const box = $("board"), b = frame.board; // absent in recordings before 2026-12-04
+  (box.parentElement as HTMLElement).hidden = !b;
+  if (!b) return;
+  const rows = [`<div><b>Day ${b.day}</b>, wind ${point(b.wind)}</div>`];
+  for (const st of b.stations) {
+    const mark = st.state === "done today" ? "✓" : st.state === "in hand" ? "▶" : "·";
+    const best = b.results.filter((r) => r.trial === st.id && r.accomplished).sort((x, y) => (x.total ?? 0) - (y.total ?? 0))[0];
+    rows.push(`<div>${mark} ${st.title}${st.grade ? `: ${st.grade}${best ? ` (${dur(best.total ?? 0)})` : ""}` : ""}${st.limit ? ` · allowed ${dur(st.limit)}` : ""}${st.par ? ` · par ${dur(st.par)}` : ""}</div>`);
+  }
+  for (const r of b.results) if (!r.accomplished) rows.push(`<div class="dim">${r.title}: not accomplished, ${r.reason}</div>`);
+  if (b.passage.length) rows.push(`<div class="dim">touched on passage: ${b.passage.join(", ")}</div>`);
+  box.innerHTML = rows.join("");
+}
+
 function trialPanel(frame: Frame): void {
   const box = $("trial"), ex = frame.exercise;
   (box.parentElement as HTMLElement).hidden = !ex;
-  const orders = $("orders"), text = ex?.orders?.join("\n") ?? "";
+  boardPanel(frame);
+  const paras = ex?.orders?.length && !(frame.board && ex.result) ? ex.orders : frame.board?.orders ?? ex?.orders ?? [];
+  const orders = $("orders"), text = paras.join("\n");
   (orders.parentElement as HTMLElement).hidden = !text;
   if (text !== ordersShown) {
     ordersShown = text;
-    orders.innerHTML = (ex?.orders ?? []).map((p) => `<p>${p.replace(/&/g, "&amp;").replace(/</g, "&lt;")}</p>`).join("");
+    orders.innerHTML = paras.map((p) => `<p>${p.replace(/&/g, "&amp;").replace(/</g, "&lt;")}</p>`).join("");
   }
   if (!ex) return;
   const p = ex.progress, t = (s: number) => dur(s);

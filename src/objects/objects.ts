@@ -53,6 +53,8 @@ export function footprintSegment(o: SeaObject): [Pt, Pt] {
 
 /** "No. 1", "no 1", "number 1" and "1" all name buoy No. 1; "the mark boat" and "mark boat" alike. */
 const normal = (s: string) => s.toLowerCase().replace(/\b(the|buoy|number)\b/g, "").replace(/\bno\b\.?/g, "").replace(/[^a-z0-9]+/g, "");
+/** The form names are compared in: two names with the same key name the same thing. */
+export const nameKey = normal;
 
 export function findObject<T extends { id: string; name: string; aliases?: string[] }>(objects: readonly T[], text: string): T | null {
   const want = normal(text);

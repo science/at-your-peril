@@ -75,3 +75,13 @@ export function unfinishedResult(ex: Exercise, why: "abandoned" | "day ended"): 
     ...(missed ? { missed } : {}),
   };
 }
+
+/** The best accomplished result among these: the better grade, then the shorter time; null if none. */
+export function bestResult(results: readonly TaskResult[]): TaskResult | null {
+  let best: TaskResult | null = null;
+  for (const r of results) {
+    if (!r.accomplished) continue;
+    if (!best || (r.grade !== best.grade ? betterGrade(r.grade, best.grade) === r.grade : r.total! < best.total!)) best = r;
+  }
+  return best;
+}

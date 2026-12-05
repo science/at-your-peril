@@ -1,6 +1,6 @@
 import { AUTO_PAUSE_MODES, type AutoPause } from "../time/controller.ts";
 
-/** `npm start [scenario] [--seed N] [--autopause normal|aggressive|off] [--no-autopause] [--dev] [--viz [port]] [--replay file] [--offline] [--no-journal]` */
+/** `npm start [scenario] [--seed N] [--autopause normal|aggressive|off] [--no-autopause] [--dev] [--viz [port]] [--replay file] [--offline] [--no-journal] [--station exercise]` */
 export interface Args {
   scenario: string;
   seed: number;
@@ -12,12 +12,14 @@ export interface Args {
   offline: boolean;
   /** Write the parse journal (journal.ts) under journal/: every line typed and what was made of it. */
   journal: boolean;
+  /** Working up: start her at this exercise's start instead of the rendezvous (for UAT). */
+  station: string | null;
 }
 
 export const DEFAULT_VIZ_PORT = 5174;
 
 export function parseArgs(argv: string[]): Args {
-  const args: Args = { scenario: "demo", seed: 1, autoPause: "normal", dev: false, viz: null, replay: null, offline: false, journal: true };
+  const args: Args = { scenario: "demo", seed: 1, autoPause: "normal", dev: false, viz: null, replay: null, offline: false, journal: true, station: null };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i]!;
     if (a === "--seed") args.seed = Number(argv[++i]);
@@ -30,6 +32,7 @@ export function parseArgs(argv: string[]): Args {
     else if (a === "--offline") args.offline = true;
     else if (a === "--no-journal") args.journal = false;
     else if (a === "--replay") args.replay = argv[++i] ?? null;
+    else if (a === "--station") args.station = argv[++i] ?? null;
     else if (a === "--viz") {
       const next = argv[i + 1];
       args.viz = { port: next !== undefined && /^\d+$/.test(next) ? Number(argv[++i]) : DEFAULT_VIZ_PORT };

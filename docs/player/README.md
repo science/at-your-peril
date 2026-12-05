@@ -4,7 +4,8 @@
 words, the way a captain would. Your officers and crew carry them out, report back, and speak
 up when something needs your attention.
 
-The game is at an early stage: one ship, sailing alone, and sea trials round buoys. Gunnery,
+The game is at an early stage: one ship, sailing alone, and sea trials round buoys, singly or
+all on one sea (working up). Gunnery,
 other ships and the fog of war come in later milestones (`docs/design/roadmap.md`).
 
 Everything here is also in the game. Type `help` for a quick reference and the list of topics,
@@ -21,16 +22,17 @@ and `help <topic>` (for example `help officers`) for one subject. Each topic nam
 5. [Officers and their questions](officers.md): who speaks up and why, answering them, and
    silencing them.
 6. [Sea trials](sea-trials.md): the timed buoy courses, their rules, penalties and par.
-7. [Reading the status line](status.md): what each part of the status line and the reports
+7. [Working up](working-up.md): every trial on one sea, sailed in the order you choose.
+8. [Reading the status line](status.md): what each part of the status line and the reports
    means.
-8. [How your orders are understood](understanding.md): plain speech, the lexicon, Jev and
+9. [How your orders are understood](understanding.md): plain speech, the lexicon, Jev and
    Claude, and what "I don't understand" means.
-9. [Recording, replay and the journal](recording.md): replaying a game exactly, and the journal
+10. [Recording, replay and the journal](recording.md): replaying a game exactly, and the journal
    of everything you typed.
-10. [The god view](god-view.md): watching the whole truth in the browser while you play.
-11. [Dev mode](dev-mode.md): direct control of rudder, sails and wind, for testing.
-12. [Sea terms](glossary.md): larboard, points, cables, close-hauled and the rest.
-13. [Command reference](commands.md): the in-game help, every topic, word for word.
+11. [The god view](god-view.md): watching the whole truth in the browser while you play.
+12. [Dev mode](dev-mode.md): direct control of rudder, sails and wind, for testing.
+13. [Sea terms](glossary.md): larboard, points, cables, close-hauled and the rest.
+14. [Command reference](commands.md): the in-game help, every topic, word for word.
 
 ## The shortest possible start
 

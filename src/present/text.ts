@@ -5,7 +5,9 @@
  * presentation cannot change what happens.
  */
 import { distanceWords } from "../core/distance.ts";
-import { allowedWords } from "../exercise/orders.ts";
+import { allowedWords, distanceWords as metresInWords } from "../exercise/orders.ts";
+import { stationOf, trialInHand } from "../exercise/board.ts";
+import { exerciseObjects } from "../exercise/exercise.ts";
 import { compassName, describeRelative, norm180 } from "../core/angles.ts";
 import { beaufortName } from "../weather/beaufort.ts";
 import type { GameEvent, World } from "../orders/world.ts";
@@ -121,7 +123,7 @@ export function describeEvent(e: GameEvent, world: World): string | null {
     case "CloseQuarters": return `${cap(objectName(world, d.object))} close aboard, ${bearingWords(world, d.object)}, sir! Her course will touch it.`;
     case "MarkReached": return null; // reported through the order
     case "ContactStarted": {
-      const name = world.objects.find((o) => o.id === d.object)?.name ?? "something";
+      const name = world.objects.some((o) => o.id === d.object) ? objectName(world, d.object) : "something";
       const side = d.side ? String(d.side) : "";
       switch (d.part) {
         case "stem": return `We've run down ${name}, sir, fair on the stem!`;
@@ -132,7 +134,11 @@ export function describeEvent(e: GameEvent, world: World): string | null {
       }
     }
     case "ContactEnded": return null;
-    case "StartCrossed": return "We're across the line, sir, and I've noted the time.";
+    case "StartCrossed": {
+      const ex = world.exercise;
+      if (ex?.kind !== "station" || ex.station.startWithin === undefined) return "We're across the line, sir, and I've noted the time.";
+      return `We're within ${metresInWords(ex.station.startWithin)} of ${objectName(world, ex.station.object)}, sir, and I've noted the time.`;
+    }
     case "MarkRounded": return `${objectName(world, d.mark)} rounded, sir: ${duration(Number(d.elapsed))}.`;
     case "GatePassed": return `Through the gate, sir: ${duration(Number(d.elapsed))}.`;
     case "WrongSide": return `We've gone the wrong side of ${objectName(world, d.mark)}, sir! It's to be left to ${d.side}. We must go back round it.`;
@@ -166,7 +172,15 @@ function listSections(ids: string[]): string {
   return andList(names);
 }
 
-const objectName = (world: World, id: unknown) => world.objects.find((o) => o.id === id)?.name ?? String(id);
+/** An object's name; on the working-up board, one outside the trial in hand is named by its station. */
+function objectName(world: World, id: unknown): string {
+  const o = world.objects.find((x) => x.id === id);
+  if (!o) return String(id);
+  const sid = stationOf(o.id), ex = trialInHand(world);
+  if (!world.board || !sid || (ex && exerciseObjects(ex).includes(o.id))) return o.name;
+  const short = world.board.stations.find((st) => st.id === sid)?.short ?? sid;
+  return `${o.name} at the ${short} station`;
+}
 
 /** "1 hour 18 minutes", "18 minutes 30 seconds", "45 seconds". */
 export function duration(seconds: number): string {

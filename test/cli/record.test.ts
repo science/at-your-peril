@@ -4,6 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { readCommandLog, replayCommands } from "../../src/cli/record.ts";
+import { createBoard } from "../../src/exercise/board.ts";
 import { demo } from "../../src/cli/scenarios.ts";
 import { createSession, execute, submit, tick, type Session } from "../../src/cli/session.ts";
 import { snapshot } from "../../src/inspect/frame.ts";
@@ -62,6 +63,13 @@ describe("the command log", () => {
     expect(log.entries.map((e) => e.line)).toEqual(["make sail plain sail", "wait 1", "steer W", "wait 2"]);
     expect(log.entries[2]!.t).toBe(60);
     expect(log.end).toBe(180);
+  });
+
+  it("a game started at a station on the working-up board says so in the header", () => {
+    const file = join(tmp(), "board.jsonl");
+    const s = createSession(createBoard(1, { par: false }), { scenario: "working-up", seed: 1, station: "narrows" });
+    execute(s, `record ${file}`);
+    expect(readCommandLog(readFileSync(file, "utf8")).header).toMatchObject({ scenario: "working-up", station: "narrows" });
   });
 
   it("replaying a command log reproduces the game exactly", () => {

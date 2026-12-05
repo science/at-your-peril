@@ -1,0 +1,244 @@
+/**
+ * The working-up board (docs/design/working-up.md): every sea trial laid as a station on one sea,
+ * with a rendezvous where each day starts. Each trial's layout (src/exercise/trials.ts, drawn for
+ * a north-east wind) is turned to the day's wind about its own start and set at its station, so
+ * the stations keep their places relative to the wind and a weather mark is always to windward.
+ *
+ * Object ids are namespaced by station ("narrows/1"); names are kept ("No. 1"), and each object
+ * also answers to its station's name ("narrows No. 1"). A course trial begins when she crosses
+ * its start line with no trial in hand, or when the captain orders it begun; a station trial
+ * (bring to) begins by order. The day's results and any touches on passage are kept here.
+ */
+import { Rng } from "../core/rng.ts";
+import { norm360 } from "../core/angles.ts";
+import type { Pt } from "../core/shapes.ts";
+import { createObject, findObject, type SeaObject } from "../objects/objects.ts";
+import { APOLLO } from "../ship/classes/apollo.ts";
+import { belay, estimateWeatherliness } from "../orders/orders.ts";
+import { orderHelm } from "../crew/master.ts";
+import { createWorld, type World } from "../orders/world.ts";
+import { crossesStart } from "./course.ts";
+import { exerciseObjects, type Exercise } from "./exercise.ts";
+import { computePar } from "./par.ts";
+import { unfinishedResult, type TaskResult } from "./result.ts";
+import { allowedFor, startPose, TRIALS, WIND_FROM, WIND_KN } from "./trials.ts";
+
+const CABLE = 185.2;
+
+/**
+ * Where each station lies from the rendezvous, in the day's wind frame (m: `up` to windward,
+ * `across` to the right looking upwind), in the order of the Port Admiral's orders. They lie across
+ * and down the wind, so the passage out to each is a reach or a run, and are spaced so no station's
+ * buoys come within half a mile of another's course, whatever the wind. Bring to, which begins with
+ * a beat of its own, lies a little to windward.
+ */
+export const BOARD_STATIONS: readonly { trial: string; short: string; across: number; up: number }[] = [
+  { trial: "windward-leeward", short: "windward and leeward", across: -4000, up: -1000 },
+  { trial: "out-and-back", short: "out and back", across: 2500, up: -1000 },
+  { trial: "triangle", short: "triangle", across: -4000, up: -7500 },
+  { trial: "narrows", short: "narrows", across: 2500, up: -6000 },
+  { trial: "bring-to", short: "bring to", across: 0, up: 3000 },
+];
+
+export interface BoardStation {
+  /** The trial's name in TRIALS. */
+  id: string;
+  title: string;
+  /** How the captain may name it: "narrows", "windward and leeward". */
+  short: string;
+  /** The trial as laid on the board, with its par and time allowed: copied fresh each time it is begun. */
+  exercise: Exercise;
+  /** Where a trial's start puts her: as a single trial starts, three cables short of the line. */
+  start: { x: number; y: number; heading: number };
+}
+
+export interface Board {
+  seed: number;
+  /** The day of working up, from 1. */
+  day: number;
+  /** The day's wind, the direction it blows from (deg true). */
+  wind: number;
+  rendezvous: Pt;
+  stations: BoardStation[];
+  /** Today's results, in the order they were finished or given up. */
+  results: TaskResult[];
+  /** Buoys and boats touched while not sailing their trial. */
+  passage: { object: string; t: number }[];
+}
+
+/** The day's wind: north-east on the first day, as in the single trials; after that, by the seed. */
+export function dayWind(seed: number, day: number): number {
+  if (day <= 1) return WIND_FROM;
+  return (Math.floor(new Rng(seed * 1000 + day).next() * 72) % 72) * 5;
+}
+
+/** A point given in a wind frame: `up` to windward of `wind`, `across` to the right looking upwind. */
+function inWind(wind: number, across: number, up: number): Pt {
+  const u = (wind * Math.PI) / 180, a = ((wind + 90) * Math.PI) / 180;
+  return { x: up * Math.sin(u) + across * Math.sin(a), y: up * Math.cos(u) + across * Math.cos(a) };
+}
+
+/** Turn a point drawn for the north-east wind to `wind` (clockwise by the difference), then shift it. */
+function place(p: Pt, wind: number, at: Pt): Pt {
+  const d = ((wind - WIND_FROM) * Math.PI) / 180, c = Math.cos(d), s = Math.sin(d);
+  return { x: at.x + p.x * c + p.y * s, y: at.y - p.x * s + p.y * c };
+}
+
+const bare = (name: string) => name.replace(/^the /, "");
+const lowerFirst = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
+
+/** The station a board object belongs to, from its id ("narrows/1" → "narrows"); null for the rendezvous. */
+export function stationOf(id: string): string | null {
+  const i = id.indexOf("/");
+  return i < 0 ? null : id.slice(0, i);
+}
+
+function namespaced(ex: Exercise, sid: string): Exercise {
+  const e = structuredClone(ex);
+  const ns = (id: string) => `${sid}/${id}`;
+  if (e.kind === "station") e.station.object = ns(e.station.object);
+  else {
+    const c = e.course;
+    c.start = [ns(c.start[0]), ns(c.start[1])];
+    c.finish = [ns(c.finish[0]), ns(c.finish[1])];
+    c.legs = c.legs.map((l) => (l.kind === "mark" ? { ...l, mark: ns(l.mark) } : { kind: "gate", ends: [ns(l.ends[0]), ns(l.ends[1])] }));
+  }
+  return e;
+}
+
+/** A world in the day's wind with the board's objects, the ship placed as given. */
+function boardWorld(seed: number, wind: number, objects: SeaObject[], pose: { x: number; y: number; heading: number }): World {
+  const w = createWorld({
+    cls: APOLLO, name: "Apollo", preset: "topsails", heading: pose.heading, speedKn: 4,
+    wind: { from: wind, kn: WIND_KN }, seed,
+    weatherliness: estimateWeatherliness(APOLLO, "plain sail", WIND_KN),
+    objects,
+  });
+  w.ship.x = pose.x;
+  w.ship.y = pose.y;
+  return w;
+}
+
+/**
+ * The working-up ground for a day: every station laid from the day's wind, the ship under
+ * topsails two cables to leeward of the rendezvous, no trial begun. Each station's par is worked
+ * out from its own start unless `par: false`.
+ */
+export function createBoard(seed = 1, opts: { day?: number; wind?: number; par?: boolean } = {}): World {
+  const day = opts.day ?? 1;
+  const wind = opts.wind ?? dayWind(seed, day);
+  const objects: SeaObject[] = [createObject("mark-boat", { id: "rendezvous", name: "the rendezvous boat", x: 0, y: 0, heading: wind, aliases: ["rendezvous", "the rendezvous"] })];
+  const stations: BoardStation[] = BOARD_STATIONS.map((st) => {
+    const spec = TRIALS[st.trial]!;
+    const layout = spec.layout();
+    const at = inWind(wind, st.across, st.up);
+    for (const o of layout.objects) {
+      const p = place(o, wind, at);
+      objects.push({
+        ...o, ...p, id: `${st.trial}/${o.id}`, heading: norm360(o.heading + wind - WIND_FROM),
+        aliases: [...o.aliases, ...[o.name, ...o.aliases].map((n) => `${st.short} ${bare(n)}`)],
+      });
+    }
+    const s0 = startPose(layout);
+    const start = { ...place(s0, wind, at), heading: norm360(s0.heading + wind - WIND_FROM) };
+    const exercise = namespaced(layout.exercise, st.trial);
+    if (exercise.kind === "station") {
+      // Begun from anywhere, its clock starts as she comes as near as the single trial starts her.
+      const o = objects.find((x) => x.id === exercise.station.object)!;
+      exercise.station.startWithin = Math.hypot(start.x - o.x, start.y - o.y);
+    }
+    return { id: st.trial, title: spec.title, short: st.short, exercise, start };
+  });
+  const start = inWind(wind, 0, -2 * CABLE);
+  const w = boardWorld(seed, wind, objects, { ...start, heading: norm360(wind + 90) });
+  w.board = { seed, day, wind, rendezvous: { x: 0, y: 0 }, stations, results: [], passage: [] };
+  if (opts.par !== false) {
+    for (const s of stations) {
+      const pw = boardWorld(seed, wind, objects, s.start);
+      pw.exercise = structuredClone(s.exercise);
+      const par = computePar(pw).time;
+      s.exercise.par = par;
+      s.exercise.limit = allowedFor(par);
+    }
+  }
+  return w;
+}
+
+/** Put her at a station's start, steering its start course, as a single trial starts (for UAT and tests). */
+export function placeAtStation(world: World, id: string): void {
+  const s = world.board?.stations.find((x) => x.id === id);
+  if (!s) throw new Error(`no station "${id}"`);
+  world.ship.x = s.start.x;
+  world.ship.y = s.start.y;
+  world.ship.heading = s.start.heading;
+  orderHelm(world.crew, { kind: "course", heading: s.start.heading });
+}
+
+/** The trial in hand: begun and not yet finished or given up. */
+export function trialInHand(world: World): Exercise | null {
+  const ex = world.exercise;
+  return ex && !ex.result ? ex : null;
+}
+
+/** A station by the captain's name for it: "the narrows", "windward and leeward", "bring to". */
+export function findStation(board: Board, text: string): BoardStation | null {
+  const hit = findObject(board.stations.map((s) => ({ id: s.id, name: s.title, aliases: [s.short, s.id] })), text.trim());
+  return hit ? board.stations.find((s) => s.id === hit.id)! : null;
+}
+
+/**
+ * Begin a station's trial: its course is laid out for her (the clock starts at the line), or, for
+ * a station trial, its clock starts now. Returns null, or why it cannot be begun.
+ */
+export function beginStation(world: World, id: string): string | null {
+  const s = world.board?.stations.find((x) => x.id === id);
+  if (!s) return "There's no such exercise in our orders, sir.";
+  const cur = trialInHand(world);
+  if (cur && cur.progress.started && cur.trial !== id) return `We're in the middle of ${lowerFirst(cur.title)}, sir. Shall we give it up first?`;
+  if (cur && cur.progress.started) return `We're sailing ${lowerFirst(cur.title)} now, sir.`;
+  world.exercise = structuredClone(s.exercise);
+  if (world.exercise.kind === "station") Object.assign(world.exercise.progress, { started: false, startT: null });
+  return null;
+}
+
+/**
+ * Give up the trial in hand: it is recorded as not accomplished, and its course is cleared. A trial
+ * laid out but not yet started is simply cleared. Returns the result, or null if nothing was begun.
+ */
+export function abandonTrial(world: World, why: "abandoned" | "day ended" = "abandoned"): TaskResult | null {
+  const ex = trialInHand(world);
+  if (!ex) return null;
+  const trialOrder = world.order && ["sail-course", "round", "bring-to"].includes(world.order.spec.kind);
+  if (trialOrder) belay(world);
+  world.exercise = null;
+  if (!ex.progress.started) return null;
+  const r = unfinishedResult(ex, why);
+  ex.result = r;
+  world.board?.results.push(structuredClone(r));
+  return r;
+}
+
+/**
+ * One step on the board, before the trial is judged: a start line crossed with no trial in hand
+ * begins that trial, and a touch of a buoy outside the trial in hand is noted as on passage.
+ */
+export function stepBoard(world: World, p0: Pt, p1: Pt, touched: string[]): void {
+  const b = world.board;
+  if (!b) return;
+  const inHand = trialInHand(world);
+  const marks = inHand ? exerciseObjects(inHand) : [];
+  for (const id of touched) if (stationOf(id) && !marks.includes(id)) b.passage.push({ object: id, t: world.t });
+  if (inHand) return;
+  for (const s of b.stations) {
+    if (s.exercise.kind === "course" && crossesStart(s.exercise.course, world.objects, p0, p1)) {
+      world.exercise = structuredClone(s.exercise);
+      return;
+    }
+  }
+}
+
+/** After the trial is judged: a finish goes into the day's results. */
+export function noteFinish(world: World): void {
+  const r = world.exercise?.result;
+  if (world.board && r) world.board.results.push(structuredClone(r));
+}

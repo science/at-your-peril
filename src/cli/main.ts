@@ -15,6 +15,7 @@ import { parseArgs } from "./args.ts";
 import { readCommandLog, replayCommands, type CommandLog } from "./record.ts";
 import { JOURNAL_DIR } from "./journal.ts";
 import { SCENARIOS } from "./scenarios.ts";
+import { findStation, placeAtStation } from "../exercise/board.ts";
 import { ClaudeInterpreter } from "../command/model.ts";
 import { TypeSafeClassifier } from "../command/jev.ts";
 import { loadKeys } from "../command/keys.ts";
@@ -33,6 +34,7 @@ async function main(argv: string[]): Promise<void> {
     args.scenario = log.header.scenario;
     args.seed = log.header.seed;
     args.autoPause = log.header.autoPause;
+    args.station = log.header.station ?? null;
   }
   const scenario = SCENARIOS[args.scenario];
   if (!scenario) {
@@ -42,8 +44,19 @@ async function main(argv: string[]): Promise<void> {
 
   const { providers, tiers } = paidTiers(args.offline);
   const journal = args.journal ? journalFile(args.scenario) : null;
-  const session = createSession(scenario.create(args.seed), {
-    autoPause: args.autoPause, scenario: args.scenario, seed: args.seed, ...(providers ? { providers } : {}), ...(journal ? { journal: { file: journal } } : {}),
+  const world = scenario.create(args.seed);
+  if (args.station) {
+    const st = world.board ? findStation(world.board, args.station) : null;
+    if (!st) {
+      console.error(`--station needs an exercise on the working-up board (npm start working-up -- --station narrows).${world.board ? ` Exercises: ${world.board.stations.map((x) => x.id).join(", ")}` : ""}`);
+      process.exit(1);
+    }
+    placeAtStation(world, st.id);
+    args.station = st.id;
+  }
+  const session = createSession(world, {
+    autoPause: args.autoPause, scenario: args.scenario, seed: args.seed, ...(args.station ? { station: args.station } : {}),
+    ...(providers ? { providers } : {}), ...(journal ? { journal: { file: journal } } : {}),
   });
   const rl = createInterface({ input: process.stdin, output: process.stdout, prompt: "captain> " });
   let viz: VizServer | null = null;
@@ -73,7 +86,7 @@ async function main(argv: string[]): Promise<void> {
 
   console.log("At Your Peril: a ship that sails.\n");
   console.log(scenario.describe);
-  if (session.clock.world.exercise) console.log(["", ...execute(session, "orders"), ""].join("\n"));
+  if (session.clock.world.exercise || session.clock.world.board) console.log(["", ...execute(session, "orders"), ""].join("\n"));
   if (viz) console.log(`Dev visualizer: ${viz.url}`);
   console.log(tiers);
   if (journal) console.log(`Journal: ${journal} (every line typed; npx tsx src/cli/journal.ts reports on them)`);

@@ -150,6 +150,23 @@ describe("a sea trial in the frame", () => {
     expect(snapshot(w).exercise!.result).toEqual(result);
   });
 
+  it("on the working-up board, carries the stations, where they lie and how each stands, and the orders", async () => {
+    const { createBoard, beginStation } = await import("../../src/exercise/board.ts");
+    const w = createBoard(1, { par: false });
+    let b = snapshot(w).board!;
+    expect(b).toMatchObject({ day: 1, wind: 45, rendezvous: { x: 0, y: 0 } });
+    expect(b.stations.map((s) => s.id)).toEqual(["windward-leeward", "out-and-back", "triangle", "narrows", "bring-to"]);
+    expect(b.stations.every((s) => s.state === "remaining" && s.grade === null)).toBe(true);
+    expect(b.orders[0]).toBe("By the Port Admiral at Plymouth.");
+    beginStation(w, "narrows");
+    b = snapshot(w).board!;
+    expect(b.stations.find((s) => s.id === "narrows")!.state).toBe("in hand");
+    w.board!.results.push({ trial: "triangle", title: "The triangle", accomplished: true, grade: "creditable", reason: null, elapsed: 4000, penalties: 0, total: 4000, touches: 0, par: 3800, limit: 6000, splits: [] });
+    expect(snapshot(w).board!.stations.find((s) => s.id === "triangle")).toMatchObject({ state: "done today", grade: "creditable" });
+    expect(JSON.parse(JSON.stringify(b))).toEqual(b);
+    expect(snapshot(frigateAtSea()).board).toBeNull();
+  });
+
   it("a station-keeping trial carries the station; no trial, no exercise", async () => {
     const { createTrial } = await import("../../src/exercise/trials.ts");
     const ex = snapshot(createTrial("bring-to", 1, { par: false })).exercise!;

@@ -298,7 +298,7 @@ function overstood(world: World, next: Waypoint | null): Seen | null {
 /** The clock running and she makes little or no ground toward where she is to go next. */
 function notMakingGround(world: World, l: LieutenantState, next: Waypoint | null): Seen | null {
   const ex = world.exercise;
-  const running = ex && !ex.progress.finished && (ex.kind === "station" || ex.progress.started);
+  const running = ex && !ex.progress.finished && ex.progress.started;
   if (!next || !running) { l.progress = null; return null; }
   if (ex.kind === "station") {
     const s = ex.station, o = world.objects.find((x) => x.id === s.object)!;
@@ -331,7 +331,7 @@ const timeLevel = (over: number) => (over < TIME_STEP ? 0 : Math.floor(Math.log2
  */
 function timeAtRisk(world: World): Seen | null {
   const ex = world.exercise;
-  const running = ex && ex.limit !== null && !ex.expired && !ex.progress.finished && (ex.kind === "station" || ex.progress.started);
+  const running = ex && ex.limit !== null && !ex.expired && !ex.progress.finished && ex.progress.started;
   if (!running) return null;
   const est = estimateFinish(world);
   // Once he has it in mind, it clears only when the estimate comes back by a margin: it wavers with every gust.

@@ -4,6 +4,8 @@
  */
 import type { World } from "../orders/world.ts";
 import { perceive } from "../present/view.ts";
+import { exerciseObjects } from "../exercise/exercise.ts";
+import { nameKey } from "../objects/objects.ts";
 
 export interface MarkRef {
   id: string;
@@ -16,11 +18,25 @@ export interface ParseContext {
   marks: MarkRef[];
 }
 
-/** The context for the captain's orders now: from what he can see, never the truth. */
+/**
+ * The context for the captain's orders now: from what he can see, never the truth. The marks of
+ * the trial in hand come first, then the rest nearest first. A name two marks share ("the mark
+ * boat" on the working-up board) goes to the first; the others keep only the names that are
+ * theirs alone ("narrows mark boat"), so every name in the context means one mark.
+ */
 export function contextFor(world: World): ParseContext {
   const aliases = (id: string) => world.objects.find((o) => o.id === id)?.aliases ?? [];
-  return {
-    presets: Object.keys(world.cls.presets),
-    marks: perceive(world).marks.map((m) => ({ id: m.id, name: m.name, aliases: [...aliases(m.id)] })),
-  };
+  const ex = world.exercise;
+  const inHand = new Set(ex && !ex.result ? exerciseObjects(ex) : []);
+  const seen = perceive(world).marks;
+  const ordered = [...seen.filter((m) => inHand.has(m.id)), ...seen.filter((m) => !inHand.has(m.id))];
+  const claimed = new Set<string>();
+  const marks = ordered.map((m) => {
+    const names = [m.name, ...aliases(m.id)];
+    const own = names.filter((n) => !claimed.has(nameKey(n)));
+    for (const n of names) claimed.add(nameKey(n));
+    const [name, ...rest] = own.length ? own : names;
+    return { id: m.id, name: name!, aliases: rest };
+  });
+  return { presets: Object.keys(world.cls.presets), marks };
 }

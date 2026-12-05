@@ -18,6 +18,7 @@ import { createShip } from "../ship/ship.ts";
 import type { SeaObject } from "../objects/objects.ts";
 import { createContactState, detectContacts, type ContactState } from "../contact/contact.ts";
 import { stepExercise, type Exercise, type ExerciseEvent } from "../exercise/exercise.ts";
+import { noteFinish, stepBoard, type Board } from "../exercise/board.ts";
 import type { ShipClass, ShipState } from "../ship/types.ts";
 import { beaufortForce, probableWaveHeight } from "../weather/beaufort.ts";
 import { createSea, stepSea, type SeaState } from "../weather/sea-state.ts";
@@ -50,6 +51,8 @@ export interface World {
   contacts: ContactState;
   /** The sea trial being sailed, if any. */
   exercise: Exercise | null;
+  /** Working up: every trial as a station on one sea, and the day's results (exercise/board.ts). */
+  board?: Board;
   cls: ShipClass;
   ship: ShipState;
   crew: CrewState;
@@ -161,10 +164,13 @@ export function stepWorld(world: World): GameEvent[] {
 
   const events: GameEvent[] = crewEvents.map((e) => fromCrew(t, e));
   if (world.objects.length) events.push(...contactEvents(world, prev));
+  const touched = events.filter((e) => e.type === "ContactStarted").map((e) => String(e.data!.object));
+  const now = { x: world.ship.x, y: world.ship.y };
+  if (world.board) stepBoard(world, prev, now, touched); // may begin a trial whose start line she crosses now
   if (world.exercise) {
-    const touched = events.filter((e) => e.type === "ContactStarted").map((e) => String(e.data!.object));
-    const now = { x: world.ship.x, y: world.ship.y };
-    for (const e of stepExercise(world.exercise, world.objects, prev, now, world.ship.u, DT, t, touched)) events.push(fromExercise(e));
+    const judged = stepExercise(world.exercise, world.objects, prev, now, world.ship.u, DT, t, touched);
+    for (const e of judged) events.push(fromExercise(e));
+    if (judged.some((e) => e.type === "Finished")) noteFinish(world);
   }
   for (const lost of rigCheck(world.ship, world.cls, tel.sectionStress, DT, world.rng)) {
     events.push({ t, type: "SparCarriedAway", significance: 3, data: { section: lost.section, sections: lost.sections, sails: lost.sails } });

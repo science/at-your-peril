@@ -22,6 +22,8 @@ export interface CommandLogHeader {
   seed: number;
   /** Older logs hold true or false: auto-pause as it then was (now "aggressive") or off. */
   autoPause: AutoPause;
+  /** Working up: the exercise whose start she began at (--station), if not the rendezvous. */
+  station?: string;
 }
 export interface CommandEntry { t: number; line: string; reply?: Reply; answer?: ReplyKind }
 export interface CommandLog { header: CommandLogHeader; entries: CommandEntry[]; end: number | null }

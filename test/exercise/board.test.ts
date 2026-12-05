@@ -1,0 +1,176 @@
+/**
+ * The working-up board (docs/design/working-up.md): every trial as a station on one sea, laid
+ * from the day's wind; a trial begins when she crosses its start line or when ordered, and can be
+ * abandoned; each day's results are kept.
+ */
+import { describe, expect, it } from "vitest";
+import { abandonTrial, beginStation, placeAtStation, createBoard, dayWind, findStation, stationOf, BOARD_STATIONS } from "../../src/exercise/board.ts";
+import { waypoint } from "../../src/exercise/course.ts";
+import { stepWorld, type GameEvent, type World } from "../../src/orders/world.ts";
+import { issueOrder } from "../../src/orders/orders.ts";
+import { contextFor } from "../../src/command/context.ts";
+import { findMark, parseMark } from "../../src/command/slots.ts";
+import { norm180 } from "../../src/core/angles.ts";
+import type { Pt } from "../../src/core/shapes.ts";
+
+const board = (opts: { wind?: number } = {}) => createBoard(1, { par: false, ...opts });
+const obj = (w: World, id: string) => w.objects.find((o) => o.id === id)!;
+const bearing = (a: Pt, b: Pt) => (Math.atan2(b.x - a.x, b.y - a.y) * 180) / Math.PI;
+
+/** Distance from p to the segment ab. */
+function toSegment(p: Pt, a: Pt, b: Pt): number {
+  const dx = b.x - a.x, dy = b.y - a.y, len2 = dx * dx + dy * dy;
+  const f = len2 === 0 ? 0 : Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / len2));
+  return Math.hypot(p.x - a.x - f * dx, p.y - a.y - f * dy);
+}
+
+describe("the working-up board", () => {
+  it("lays out every trial but the tidal one as a station, with the ship at the rendezvous and no trial begun", () => {
+    const w = board();
+    expect(w.board!.stations.map((s) => s.id)).toEqual(["windward-leeward", "out-and-back", "triangle", "narrows", "bring-to"]);
+    expect(BOARD_STATIONS.map((s) => s.trial)).not.toContain("out-and-back-tide");
+    expect(w.exercise).toBeNull();
+    const r = obj(w, "rendezvous");
+    expect(Math.hypot(w.ship.x - r.x, w.ship.y - r.y)).toBeLessThan(600);
+    // Every other object belongs to a station, by its id.
+    for (const o of w.objects) if (o.id !== "rendezvous") expect(w.board!.stations.map((s) => s.id)).toContain(stationOf(o.id));
+  });
+
+  it("the first day's wind is the trials' north-east; later days differ, and each is fixed by the seed", () => {
+    expect(dayWind(1, 1)).toBe(45);
+    expect(dayWind(1, 2)).toBe(dayWind(1, 2));
+    const winds = new Set([2, 3, 4, 5, 6].map((d) => dayWind(1, d)));
+    expect(winds.size).toBeGreaterThan(2);
+    expect(createBoard(1, { par: false, day: 2 }).board!.wind).toBe(dayWind(1, 2));
+  });
+
+  it("lays each course from the day's wind: the weather mark is always to windward of the start", () => {
+    for (const wind of [45, 160, 270]) {
+      const w = board({ wind });
+      expect(w.wind.meanDir).toBe(wind);
+      const wl = w.board!.stations.find((s) => s.id === "windward-leeward")!.exercise;
+      if (wl.kind !== "course") throw new Error("a course");
+      const line = waypoint(wl.course, w.objects, -1);
+      expect(Math.abs(norm180(bearing(line, obj(w, "windward-leeward/1")) - wind))).toBeLessThan(1);
+    }
+  });
+
+  it("no station's buoys lie near another station's course, whatever the wind", () => {
+    for (const wind of [0, 45, 90, 135, 180, 225, 270, 315]) {
+      const w = board({ wind });
+      for (const s of w.board!.stations) {
+        const ex = s.exercise;
+        const path = ex.kind === "course"
+          ? Array.from({ length: ex.course.legs.length + 2 }, (_, k) => waypoint(ex.course, w.objects, k - 1))
+          : [s.start, obj(w, ex.station.object)];
+        path.unshift(s.start);
+        for (const o of w.objects) {
+          if (stationOf(o.id) === s.id) continue;
+          const d = Math.min(...path.slice(1).map((p, i) => toSegment(o, path[i]!, p)));
+          expect(d, `${o.id} near the ${s.id} course, wind ${wind}`).toBeGreaterThan(4 * 185.2);
+        }
+      }
+    }
+  });
+
+  it("crossing a station's start line begins that trial, and the clock starts", () => {
+    const w = board();
+    placeAtStation(w, "windward-leeward");
+    const events: GameEvent[] = [];
+    for (let i = 0; i < 2400 && !events.some((e) => e.type === "StartCrossed"); i++) events.push(...stepWorld(w));
+    expect(events.some((e) => e.type === "StartCrossed")).toBe(true);
+    expect(w.exercise!.trial).toBe("windward-leeward");
+    expect(w.exercise!.progress.started).toBe(true);
+  });
+
+  it("a trial can be begun by order, and only one at a time; abandoning it records it not accomplished", () => {
+    const w = board();
+    expect(beginStation(w, "narrows")).toBeNull();
+    expect(w.exercise!.trial).toBe("narrows");
+    expect(w.exercise!.progress.started).toBe(false); // the clock still starts at the line
+    w.exercise!.progress.started = true;
+    w.exercise!.progress.startT = 0;
+    expect(beginStation(w, "triangle")).toMatch(/narrows/i);
+    expect(abandonTrial(w)).toMatchObject({ trial: "narrows", accomplished: false, reason: "abandoned" });
+    expect(w.exercise).toBeNull();
+    expect(w.board!.results.map((r) => r.reason)).toEqual(["abandoned"]);
+    expect(abandonTrial(w)).toBeNull();
+  });
+
+  it("a station trial (bring to) begun by order starts its clock as she comes as near as its start puts her", () => {
+    const w = board();
+    beginStation(w, "bring-to");
+    const ex = w.exercise!;
+    if (ex.kind !== "station") throw new Error("a station trial");
+    expect(ex.progress.started).toBe(false);
+    const boat = obj(w, "bring-to/boat"), st = w.board!.stations.find((s) => s.id === "bring-to")!;
+    expect(ex.station.startWithin).toBeCloseTo(Math.hypot(st.start.x - boat.x, st.start.y - boat.y), 0);
+    issueOrder(w, { kind: "make-sail", preset: "plain sail" });
+    issueOrder(w, { kind: "bring-to", target: "bring-to/boat", name: "the mark boat" });
+    const events: GameEvent[] = [];
+    for (let i = 0; i < 120 * 60 && !ex.progress.started; i++) events.push(...stepWorld(w));
+    expect(events.some((e) => e.type === "StartCrossed")).toBe(true);
+    expect(Math.hypot(w.ship.x - boat.x, w.ship.y - boat.y)).toBeLessThanOrEqual(ex.station.startWithin!);
+    expect(ex.progress.startT).toBe(w.t);
+  });
+
+  it("finds a station by its name", () => {
+    const b = board().board!;
+    expect(findStation(b, "the narrows")!.id).toBe("narrows");
+    expect(findStation(b, "windward and leeward")!.id).toBe("windward-leeward");
+    expect(findStation(b, "bring to")!.id).toBe("bring-to");
+    expect(findStation(b, "triangle")!.id).toBe("triangle");
+    expect(findStation(b, "the moon")).toBeNull();
+  });
+
+  it("a finished trial's result goes into the day's results", () => {
+    const w = board();
+    placeAtStation(w, "out-and-back");
+    beginStation(w, "out-and-back");
+    issueOrder(w, { kind: "make-sail", preset: "plain sail" });
+    issueOrder(w, { kind: "sail-course" });
+    for (let i = 0; i < 120 * 90 && !w.exercise!.result; i++) stepWorld(w);
+    expect(w.board!.results).toHaveLength(1);
+    expect(w.board!.results[0]).toMatchObject({ trial: "out-and-back", accomplished: true });
+  });
+
+  it("touching another station's buoy on passage is noted for the day, with no penalty", () => {
+    const w = board();
+    const b = obj(w, "narrows/1");
+    w.ship.heading = 90;
+    w.ship.x = b.x - 40;
+    w.ship.y = b.y;
+    const events: GameEvent[] = [];
+    for (let i = 0; i < 60; i++) events.push(...stepWorld(w));
+    expect(events.some((e) => e.type === "ContactStarted")).toBe(true);
+    expect(events.some((e) => e.type === "PenaltyTaken")).toBe(false);
+    expect(w.board!.passage.map((p) => p.object)).toContain("narrows/1");
+  });
+
+  it("with several mark boats in sight, the trial in hand's has the plain name; the others answer to their station's", () => {
+    const w = board();
+    const o = obj(w, "narrows/boat");
+    w.ship.x = o.x - 300;
+    w.ship.y = o.y - 300;
+    // Before a trial is begun, the nearest answers.
+    expect(parseMark("the mark boat", contextFor(w))).toBe("narrows/boat");
+    beginStation(w, "out-and-back");
+    const ctx = contextFor(w);
+    expect(ctx.marks.filter((m) => /\/boat$/.test(m.id)).length).toBeGreaterThan(1);
+    expect(parseMark("the mark boat", ctx)).toBe("out-and-back/boat");
+    expect(parseMark("narrows mark boat", ctx)).toBe("narrows/boat");
+    expect(parseMark("narrows boat", ctx)).toBe("narrows/boat");
+    // The names are unique, so a mark named inside a longer line is found too.
+    expect(findMark("make for the mark boat", ctx)).toBe("out-and-back/boat");
+  });
+});
+
+describe("par on the board", () => {
+  it("each station's par is the master's time from its start, and the time allowed follows from it", () => {
+    const w = createBoard(1);
+    for (const s of w.board!.stations) {
+      expect(s.exercise.par, s.id).not.toBeNull();
+      expect(s.exercise.limit).toBe(Math.ceil((s.exercise.par! * 1.5) / 1800) * 1800);
+    }
+  }, 60_000);
+});

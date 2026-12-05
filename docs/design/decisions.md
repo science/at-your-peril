@@ -3,6 +3,28 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-04 (working up W1 and W2 built: results, grades, the board)
+
+- **A trial's result** (`src/exercise/result.ts`): accomplished inside the time allowed and
+  graded, or not accomplished with the reason (outside the time, a mark missed, abandoned, the day
+  ended). A finish crossed with a mark still to round stays a warning until she gives up the trial.
+  The master's finish report now sets her time against his own.
+- **The board** (`src/exercise/board.ts`, `npm start working-up`): each trial's layout is turned to
+  the day's wind and set at its station; ids are namespaced (`narrows/1`). The stations lie across
+  and down the wind from a rendezvous boat, because the first layout, with stations to windward,
+  cost two hours of beating to reach. The rendezvous replaces the planned "anchorage off Cawsand
+  Bay": the board turns with the wind and no coast is modelled.
+- **Marks with the same name**: the trial in hand's marks keep the plain names, the others answer
+  to their station's ("narrows No. 1"), and the officers name them so ("No. 1 at the narrows
+  station"). `contextFor` gives every name to one mark only, so a plain name is never ambiguous.
+- **`begin`, `abandon` and `board` are session commands**, not orders in the lexicon, for now.
+  They are logged like any line, so replays reproduce them.
+- **Bring to on the board starts its clock as she comes within a mile of the boat** (as near as
+  its single trial starts her), not when begun, so a start from the rendezvous is not penalised
+  against par.
+- **`--station <exercise>`** starts the board at that exercise's start for UAT; the command log's
+  header records it.
+
 ## 2026-12-04 (working up: one board, saved progress, the hulk, the boat ahead)
 
 Plan: `working-up.md`. Sea trials Parts B and C are reshaped by it.

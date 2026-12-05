@@ -25,6 +25,7 @@ Type help <topic> for any of these:
   time       the clock, rates, next and wait, auto-pause
   officers   who speaks up and why, answering their questions, silencing them
   trials     the buoy courses: written orders, marks, rounding, penalties, par
+  working-up every trial on one sea, in the order you choose: begin, give up, the day's results
   status     what each part of the status line and the reports means
   speech     plain speech, the three tiers, keys, 'I don't understand'
   record     keep the orders to replay a game exactly; the journal of what you typed
@@ -220,6 +221,37 @@ The rules:
     (at or inside par, no touches), creditable (within 15% of par), or satisfactory.
     The course command gives the result once she has finished.
 More: docs/player/sea-trials.md
+```
+
+## help working-up: Working up
+
+Also found by: board, begin, abandon, stations, exercises, work. The guide's page: [Working up](working-up.md).
+
+```text
+WORKING UP
+
+Every sea trial laid out as a station on one sea, to be sailed in the order you choose:
+  npm start working-up
+
+  board                       each exercise: where it lies, the time allowed, how it went today
+  begin the narrows           lay out an exercise: its clock starts as she crosses its start line
+                              (bring to: its clock starts as she comes within a mile of the boat)
+  abandon                     give up the exercise in hand; it is recorded as not accomplished
+  orders                      the Port Admiral's orders: the exercise in hand, or the whole board
+  course                      the legs of the exercise in hand
+
+How it works:
+  - The exercises lie across and down the wind from the rendezvous, two to four miles apart,
+    laid from the day's wind, so a weather mark is always to windward. Day one's wind is NE.
+  - Crossing an exercise's start line with none in hand begins it: you need not say begin.
+  - Sail there yourself, or begin it and say "sail the course": the master takes her there,
+    over the start line and round.
+  - The marks of the exercise in hand keep their plain names ("No. 1", "the mark boat").
+    Another exercise's marks answer to its name: "narrows No. 1", "triangle mark boat".
+  - Touching another exercise's buoy on passage costs no time, but it is noted.
+  - Results and grades are as in help trials; board shows the best of the day for each.
+  - For testing: npm start working-up -- --station narrows starts her at that start line.
+More: docs/player/working-up.md
 ```
 
 ## help status: Reading the status line

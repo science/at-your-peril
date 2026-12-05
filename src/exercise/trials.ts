@@ -18,8 +18,8 @@ import type { Course } from "./course.ts";
 import { courseExercise, stationExercise, type Exercise } from "./exercise.ts";
 import { computePar } from "./par.ts";
 
-const WIND_FROM = 45; // north-east
-const WIND_KN = 13; // force 4, a moderate breeze
+export const WIND_FROM = 45; // north-east
+export const WIND_KN = 13; // force 4, a moderate breeze
 const CABLE = 185.2, MILE = 1852;
 
 /** A point given relative to the wind: `up` metres to windward, `across` to the right looking upwind. */
@@ -35,7 +35,7 @@ const buoy = (kind: ObjectKind, id: string, name: string, across: number, up: nu
 const REACH = norm360(WIND_FROM + 90);
 const BEAT = norm360(WIND_FROM - 62);
 
-interface Layout {
+export interface Layout {
   objects: SeaObject[];
   exercise: Exercise;
   start: { across: number; up: number; heading: number };
@@ -49,7 +49,7 @@ function world(layout: Layout, seed: number): World {
     weatherliness: estimateWeatherliness(APOLLO, "plain sail", WIND_KN),
     objects: layout.objects,
   });
-  const p = windFrame(layout.start.across, layout.start.up);
+  const p = startPose(layout);
   w.ship.x = p.x;
   w.ship.y = p.y;
   if (layout.current) w.current = { ...layout.current };
@@ -167,6 +167,16 @@ export const TRIALS: Record<string, TrialSpec> = {
   },
 };
 
+/** The time allowed: half as long again as the master takes, rounded up to the next half hour. */
+export function allowedFor(par: number | null): number | null {
+  return par === null ? null : Math.ceil((par * 1.5) / 1800) * 1800;
+}
+
+/** Where a trial's start puts her, in its own frame (wind north-east): position and heading. */
+export function startPose(layout: Layout): { x: number; y: number; heading: number } {
+  return { ...windFrame(layout.start.across, layout.start.up), heading: layout.start.heading };
+}
+
 /** A trial's world, with its par worked out unless `par: false`. */
 export function createTrial(name: string, seed = 1, opts: { par?: boolean } = {}): World {
   const spec = TRIALS[name];
@@ -175,8 +185,7 @@ export function createTrial(name: string, seed = 1, opts: { par?: boolean } = {}
   if (opts.par !== false) {
     const par = computePar(w).time;
     w.exercise!.par = par;
-    // Half as long again as the master takes, rounded up to the next half hour.
-    w.exercise!.limit = par === null ? null : Math.ceil((par * 1.5) / 1800) * 1800;
+    w.exercise!.limit = allowedFor(par);
   }
   return w;
 }

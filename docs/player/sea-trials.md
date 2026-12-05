@@ -25,6 +25,9 @@ Each starts with Apollo under topsails, three cables short of the start line.
 - `npm start bring-to`: work up to the mark boat, a mile to windward, heave to within a cable
   of her, and hold that station for three minutes.
 
+To sail them all on one sea, in the order you choose, with the day's results kept, see
+[Working up](working-up.md): `npm start working-up`.
+
 ## Finding your way
 
 - `orders`: the written orders again: the course, the time allowed and the penalty.
@@ -87,4 +90,4 @@ An accomplished trial is graded by her time, penalties included, against par:
 A trial finished outside the time allowed is not accomplished. `course` shows the result once she
 has finished.
 
-Next: [Reading the status line](status.md).
+Next: [Working up](working-up.md).

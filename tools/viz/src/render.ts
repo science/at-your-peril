@@ -16,6 +16,8 @@ export interface Layers {
   hull: boolean; rig: boolean; sailForces: boolean; rudder: boolean; motion: boolean; forces: boolean; intent: boolean; ghost: boolean;
   /** The master's reckoning (absent in older saved settings: drawn). */
   reckoning?: boolean;
+  /** Working up: each station's place and how it stands (absent in older saved settings: drawn). */
+  board?: boolean;
 }
 
 export interface View {
@@ -29,6 +31,7 @@ export interface View {
 }
 
 export const COLORS = {
+  boardRemaining: 0x9fb8c8, boardInHand: 0xffd166, boardDone: 0x7ae582,
   sea: 0x0b2233, grid: 0x2a5370, chart: 0x4f86a8, chartLabel: 0x8fb3c9, hull: 0xb98b52, hullEdge: 0xf1d3a4, lee: 0x3b2410,
   yard: { auto: 0xffffff, hold: 0x6ee7ff, luff: 0xffd166, aback: 0xff6b6b } as Record<string, number>,
   furled: 0x6f7f8a, reefed: 0x9ecbff, lost: 0xa33c3c,
@@ -138,6 +141,7 @@ export function draw(s: Scene, d: DrawInput): void {
   if (L.wind) windGrid(s.bg, c, frame.wind.dir, frame.wind.speed);
   if (L.wind && frame.current && Math.hypot(frame.current.east, frame.current.north) > 0.05) currentGrid(s.bg, c, frame.current);
   // Recordings made before trials were added have no exercise or objects.
+  if (L.board !== false && frame.board) drawBoard(s, c, frame.board);
   if (L.course && frame.exercise) drawCourse(s, c, frame.exercise);
   if (L.nav && ship.nav.aim) drawAim(s, c, ship.nav.aim);
   if (L.objects && frame.objects?.length) for (const o of frame.objects) drawObject(s, c, o);
@@ -279,6 +283,21 @@ function drawObject(s: Scene, c: Camera, o: ObjectFrame): void {
   }
   if (o.touching) g.circle(p.x, p.y, r + 6).stroke({ width: 2, color: COLORS.touch });
   label(s, o.name, p.x + r + 5, p.y + 2, 0xc9d6de, 10);
+}
+
+/** Working up: a ring and a label at each station (green when done today, amber in hand), and the rendezvous. */
+function drawBoard(s: Scene, c: Camera, b: NonNullable<Frame["board"]>): void {
+  const g = s.bg;
+  for (const st of b.stations) {
+    const p = worldToScreen(c, st.at);
+    const color = st.state === "done today" ? COLORS.boardDone : st.state === "in hand" ? COLORS.boardInHand : COLORS.boardRemaining;
+    g.circle(p.x, p.y, 22).stroke({ width: 1.5, color, alpha: 0.8 });
+    const mark = st.state === "done today" ? ` ✓ ${st.grade}` : st.state === "in hand" ? " (in hand)" : "";
+    label(s, `${st.title}${mark}`, p.x + 26, p.y - 24, color, 12);
+  }
+  const r = worldToScreen(c, b.rendezvous);
+  g.circle(r.x, r.y, 16).stroke({ width: 1.5, color: COLORS.boardRemaining, alpha: 0.6 });
+  label(s, `rendezvous · day ${b.day}`, r.x + 20, r.y - 20, COLORS.boardRemaining, 11);
 }
 
 /** The course: start and finish lines, gates, rounding arrows round each mark, and the path between. */

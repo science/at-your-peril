@@ -57,7 +57,7 @@ export function describeSituation(world: World, finding: Pick<Finding, "kind" | 
   if (ex) {
     const p = ex.progress;
     const next = nextWaypoint(world);
-    const started = ex.kind === "station" || p.started;
+    const started = p.started;
     const clock = started ? `the clock started ${aboutWords(world.t - (p.startT ?? 0))} ago` : "the clock not yet started";
     let time = "";
     if (ex.limit !== null && started) {

@@ -9,7 +9,7 @@ import type { Pt } from "../core/shapes.ts";
 import { OBJECT_KINDS } from "../objects/objects.ts";
 import type { World } from "../orders/world.ts";
 import { waypoint } from "./course.ts";
-import { PENALTY_PER_TOUCH } from "./exercise.ts";
+import { PENALTY_PER_TOUCH, type Exercise } from "./exercise.ts";
 import { TRIALS } from "./trials.ts";
 
 const MILE = 1852, CABLE = 185.2;
@@ -17,7 +17,7 @@ const NUMBERS = ["no", "a", "two", "three", "four", "five", "six", "seven", "eig
 const ORDINALS = ["first", "second", "third", "fourth", "fifth", "sixth", "seventh", "eighth", "ninth", "tenth"];
 
 /** "three cables", "a mile and a half", "two miles". */
-function distanceWords(m: number): string {
+export function distanceWords(m: number): string {
   if (m >= 0.9 * MILE) {
     const halves = Math.round((m / MILE) * 2), whole = Math.floor(halves / 2), half = halves % 2 === 1;
     const miles = whole === 1 ? "a mile" : `${NUMBERS[whole] ?? whole} miles`;
@@ -38,7 +38,7 @@ function timeWords(s: number): string {
 /** "1½". */
 const halfWords = (x: number) => { const h = Math.round(x * 2); return `${Math.floor(h / 2) || ""}${h % 2 ? "½" : ""}` || "0"; };
 
-const bearingFrom = (a: Pt, b: Pt) => (Math.atan2(b.x - a.x, b.y - a.y) * 180) / Math.PI;
+export const bearingFrom = (a: Pt, b: Pt) => (Math.atan2(b.x - a.x, b.y - a.y) * 180) / Math.PI;
 
 /** Where a point lies, plainly: "a mile and a half NE of the start". */
 function where(from: Pt, to: Pt, fromWhat: string): string {
@@ -53,8 +53,7 @@ export function allowedWords(s: number): string {
   return `${whole}${half ? "½" : ""} ${whole === 1 && !half ? "hour" : "hours"}`;
 }
 
-export function trialOrders(world: World): string[] {
-  const ex = world.exercise;
+export function trialOrders(world: World, ex = world.exercise): string[] {
   if (!ex) return [];
   const spec = TRIALS[ex.trial];
   const number = Object.keys(TRIALS).indexOf(ex.trial);
@@ -107,6 +106,40 @@ export function trialOrders(world: World): string[] {
   const stream = Math.hypot(world.current.east, world.current.north);
   if (stream > 0.05) terms.push(`You will find the stream running ${halfWords(stream / (MILE / 3600))} knots toward the ${compassName(bearingFrom({ x: 0, y: 0 }, { x: world.current.east, y: world.current.north }))}.`);
   if (terms.length) out.push(terms.join(" "));
+  out.push("Hereof nor you nor any of you may fail, as you will answer the contrary at your peril.");
+  return out;
+}
+
+/** Where a station lies: the middle of its start line, or the object it is kept by. */
+export function stationPoint(world: World, ex: Exercise): Pt {
+  const at = (id: string) => world.objects.find((o) => o.id === id)!;
+  if (ex.kind === "station") return at(ex.station.object);
+  const [a, b] = [at(ex.course.start[0]), at(ex.course.start[1])];
+  return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+}
+
+/**
+ * The Port Admiral's orders for working up: every exercise on the board, where its start lies
+ * from the rendezvous, what is to be done and the time allowed, to be done in such order as the
+ * captain thinks fit. Exercises already performed to his satisfaction are marked so.
+ */
+export function boardOrders(world: World, done: readonly string[] = []): string[] {
+  const b = world.board;
+  if (!b) return [];
+  const ship = `His Majesty's Ship ${world.ship.name}`;
+  const out = [
+    "By the Port Admiral at Plymouth.",
+    `To the Captain of ${ship}.`,
+    `Whereas ${ship}, lately commissioned, is to be exercised under sail off this port before she joins the Channel Fleet, that her qualities may be known and her people exercised; and whereas the Master Attendant has laid buoys for the purpose:`,
+  ];
+  const lines = b.stations.map((s, i) => {
+    const spec = TRIALS[s.id];
+    const allowed = s.exercise.limit !== null ? ` Time allowed, ${allowedWords(s.exercise.limit)}.` : "";
+    const performed = done.includes(s.id) ? " (Performed to my satisfaction.)" : "";
+    return `  ${i + 1}. ${s.title}, its start ${where(b.rendezvous, stationPoint(world, s.exercise), "the rendezvous")}: ${spec?.describe ?? ""}${allowed}${performed}`;
+  });
+  out.push(["You are hereby required and directed to perform the following exercises, in such order as you think fit:", ...lines].join("\n"));
+  out.push(`Touching any buoy or boat in the course of an exercise adds ${PENALTY_PER_TOUCH / 60} minutes to your time. When you have done, or at the close of the day, you are to return to the rendezvous and report to me.`);
   out.push("Hereof nor you nor any of you may fail, as you will answer the contrary at your peril.");
   return out;
 }

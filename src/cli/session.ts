@@ -16,7 +16,10 @@ import { answerInquiry, closeInquiry, REPLY_KINDS, speakFreely, type ReplyKind }
 import { interpretReply, isSpeakFreely, replyOffline } from "../command/replies.ts";
 import type { JournalRow } from "./journal.ts";
 import { helpFor } from "./help.ts";
-import { trialOrders } from "../exercise/orders.ts";
+import { allowedWords, bearingFrom, boardOrders, distanceWords as distanceInWords, stationPoint, trialOrders } from "../exercise/orders.ts";
+import { abandonTrial, beginStation, findStation, trialInHand } from "../exercise/board.ts";
+import { bestResult, type NotDone } from "../exercise/result.ts";
+import { beaufortForce } from "../weather/beaufort.ts";
 import { describeOrder, perceive, type CaptainView } from "../present/view.ts";
 import { contextFor } from "../command/context.ts";
 import { interpret, interpretOffline, type Providers } from "../command/interpret.ts";
@@ -43,7 +46,7 @@ export interface Session {
   /** Watchers called after every step with that step's events (the dev visualizer, recorders). */
   observers: ((world: World, events: GameEvent[]) => void)[];
   /** What is being played, for viewers and recordings. */
-  meta: { scenario: string | null; seed: number | null };
+  meta: { scenario: string | null; seed: number | null; station: string | null };
   /**
    * Every command from the start of the game, with its game time (the command log). An order
    * understood by a paid tier (Jev or the model) carries the reply, so a replay needs neither.
@@ -74,11 +77,11 @@ function note(s: Session, fields: Partial<JournalRow>): void {
   if (s.note) Object.assign(s.note, fields);
 }
 
-export function createSession(world: World, opts: { autoPause?: AutoPause | boolean; scenario?: string; seed?: number; providers?: Providers; journal?: { file: string; now?: () => number } } = {}): Session {
+export function createSession(world: World, opts: { autoPause?: AutoPause | boolean; scenario?: string; seed?: number; station?: string; providers?: Providers; journal?: { file: string; now?: () => number } } = {}): Session {
   const clock = createClock(world, { rate: 1, autoPause: opts.autoPause ?? "normal" });
   clock.paused = true; // the captain comes on deck; the game waits for the first order
   const s: Session = { clock, dev: false, quit: false, trace: null, pending: [], lastReport: null, lastReportT: 0, compressing: false, observers: [],
-    meta: { scenario: opts.scenario ?? null, seed: opts.seed ?? null }, history: [], startAutoPause: clock.autoPause, record: null,
+    meta: { scenario: opts.scenario ?? null, seed: opts.seed ?? null, station: opts.station ?? null }, history: [], startAutoPause: clock.autoPause, record: null,
     providers: opts.providers ?? null, busy: false, line: Promise.resolve(), inFlight: 0, askedNext: false,
     journal: opts.journal ? { file: opts.journal.file, now: opts.journal.now ?? Date.now } : null, note: null };
   clock.onEvent = (e) => onEvent(s, e);
@@ -139,7 +142,7 @@ const interruptPrompt = (s: Session) => {
  * The session's own command words (time, reports, the log), as opposed to orders to the ship.
  * The help documents every one (test/cli/help.test.ts); rates (x5) and dev mode's are apart.
  */
-export const SESSION_COMMANDS = ["help", "?", "status", "s", "sails", "marks", "orders", "course", "pause", "resume", "go", "belay",
+export const SESSION_COMMANDS = ["help", "?", "status", "s", "sails", "marks", "orders", "course", "board", "begin", "abandon", "pause", "resume", "go", "belay",
   "next", "wait", "autopause", "record", "dev", "quit", "exit"];
 
 /**
@@ -336,6 +339,7 @@ function isCommand(s: Session, cmd: string, rest: string[], arg: string, asked: 
   const count = rest.length <= 1 && (alone || /^\d+(?:\.\d+)?$/.test(rest[0]!));
   if (cmd === "help" || cmd === "?") return true;
   if (alone && ["status", "s", "sails", "marks", "orders", "course", "pause", "resume", "go", "belay"].includes(cmd)) return true;
+  if ((alone && (cmd === "board" || cmd === "abandon")) || (cmd === "begin" && !alone)) return true;
   if (/^x\d+$/.test(cmd) && alone) return true;
   if ((cmd === "next" || cmd === "wait") && count) return true;
   if (cmd === "dev" && (alone || (rest.length === 1 && ["on", "off"].includes(rest[0]!)))) return true;
@@ -350,8 +354,20 @@ function sessionCommand(s: Session, cmd: string, rest: string[], arg: string, as
   if (cmd === "status" || cmd === "s") return status(s);
   if (cmd === "sails") return [Object.keys(world.cls.presets).join("; ")];
   if (cmd === "marks") return marks(s);
-  if (cmd === "orders") return world.exercise ? trialOrders(world).flatMap((p, i) => (i ? ["", p] : [p])) : ["There are no written orders, sir."];
+  if (cmd === "orders") {
+    const text = world.exercise && (!world.board || trialInHand(world)) ? trialOrders(world) : boardOrders(world);
+    return text.length ? text.flatMap((p, i) => (i ? ["", p] : [p])) : ["There are no written orders, sir."];
+  }
   if (cmd === "course") return course(s);
+  if ((cmd === "board" || cmd === "begin" || cmd === "abandon") && !world.board) return ["There's no working-up board in these orders, sir. (npm start working-up)"];
+  if (cmd === "board") return boardList(s);
+  if (cmd === "begin") return begin(s, arg);
+  if (cmd === "abandon") {
+    const ex = trialInHand(world);
+    if (!ex) return ["We have no exercise in hand, sir."];
+    abandonTrial(world);
+    return [`Very good, sir. We give up ${lowerFirst(ex.title)}.`];
+  }
   if (cmd === "pause") { pause(s.clock); return ["Paused."]; }
   if (cmd === "resume" || cmd === "go") { resume(s.clock); return [`Carry on (×${s.clock.rate}).`]; }
   if (/^x\d+$/.test(cmd)) {
@@ -388,6 +404,7 @@ function record(s: Session, file: string | null): string[] {
   }
   const header: CommandLogHeader = {
     type: "commands", v: COMMAND_LOG_VERSION, scenario: s.meta.scenario ?? "demo", seed: s.meta.seed ?? 1, autoPause: s.startAutoPause,
+    ...(s.meta.station ? { station: s.meta.station } : {}),
   };
   writeFileSync(file, [header, ...s.history].map((r) => JSON.stringify(r)).join("\n") + "\n");
   s.record = file;
@@ -446,6 +463,42 @@ function marks(s: Session): string[] {
   if (!v.marks.length) return ["Nothing in sight, sir."];
   return v.marks.map((m) => `${m.name} (${m.describe}): ${m.bearingName}, ${m.relative}, ${m.rangeCables} cables`);
 }
+
+const lowerFirst = (t: string) => t.charAt(0).toLowerCase() + t.slice(1);
+
+/** `begin <exercise>`: lay out one of the board's trials. */
+function begin(s: Session, name: string): string[] {
+  const world = s.clock.world;
+  const st = findStation(world.board!, name);
+  if (!st) return ["There's no such exercise in our orders, sir. Type board for the list."];
+  const refused = beginStation(world, st.id);
+  if (refused) return [refused];
+  const ex = st.exercise;
+  const when = ex.kind === "station"
+    ? `as she comes within ${distanceInWords(ex.station.startWithin ?? 0)} of ${world.objects.find((o) => o.id === ex.station.object)?.name ?? "the mark"}`
+    : "as she crosses the start line";
+  return [`Very good, sir: ${lowerFirst(st.title)}. The clock starts ${when}.`];
+}
+
+/** `board`: every exercise on the working-up board, where it lies, and how it has gone today. */
+function boardList(s: Session): string[] {
+  const world = s.clock.world, b = world.board!;
+  const out = [`Working up, day ${b.day}. Wind ${compassName(b.wind)}, force ${beaufortForce(toKnots(world.wind.meanSpeed))}.`];
+  const inHand = trialInHand(world);
+  for (const st of b.stations) {
+    const today = b.results.filter((r) => r.trial === st.id);
+    const best = bestResult(today);
+    const p = stationPoint(world, st.exercise);
+    const where = `${distanceInWords(Math.hypot(p.x - world.ship.x, p.y - world.ship.y))} ${compassName(bearingFrom(world.ship, p))}`;
+    const allowed = st.exercise.limit !== null ? `, allowed ${allowedWords(st.exercise.limit)}` : "";
+    const last = today.at(-1);
+    const how = best ? `, today: ${best.grade} (${duration(best.total!)})` : last ? `, today: ${NOT_DONE[last.reason!]}` : "";
+    out.push(`  [${best ? "x" : " "}] ${st.title}: ${where}${allowed}${how}${inHand?.trial === st.id ? " (in hand)" : ""}`);
+  }
+  return out;
+}
+
+const NOT_DONE: Record<NotDone, string> = { "outside the time": "outside the time allowed", "mark missed": "a mark missed", abandoned: "given up", "day ended": "unfinished at the close of the day" };
 
 /** `course`: the trial, its legs and how far she has got. */
 function course(s: Session): string[] {

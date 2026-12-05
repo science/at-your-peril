@@ -26,8 +26,9 @@ import { describeOrder, perceive, type CaptainView } from "../present/view.ts";
 import type { Hand } from "../core/marks.ts";
 import type { Pt } from "../core/shapes.ts";
 import { legRay, waypoint } from "../exercise/course.ts";
-import { trialOrders } from "../exercise/orders.ts";
-import type { TaskResult } from "../exercise/result.ts";
+import { boardOrders, stationPoint, trialOrders } from "../exercise/orders.ts";
+import { bestResult, type Grade, type TaskResult } from "../exercise/result.ts";
+import { trialInHand } from "../exercise/board.ts";
 
 export const FRAME_VERSION = 1;
 
@@ -62,6 +63,8 @@ export interface Frame {
   events: FrameEvent[];
   /** What the officers have noticed, their clocks, and the master's judgement of sail (added 2026-12-03; absent in older recordings). */
   officers?: OfficersFrame;
+  /** Working up: the stations, how each stands, and the Port Admiral's orders; null off the board (added 2026-12-04). */
+  board?: BoardFrame | null;
   /** Reserved for gunnery: shot in flight, and effects such as splashes and smoke. */
   projectiles: unknown[];
   effects: unknown[];
@@ -114,6 +117,29 @@ export interface ObjectFrame {
   height: number;
   /** Something is in contact with it now. */
   touching: boolean;
+}
+
+export interface BoardFrame {
+  day: number;
+  /** The day's wind, the direction it blows from (deg true). */
+  wind: number;
+  rendezvous: Pt;
+  stations: {
+    id: string;
+    title: string;
+    /** The middle of its start line, or the object it is kept by. */
+    at: Pt;
+    state: "remaining" | "in hand" | "done today";
+    /** The best grade today, if accomplished. */
+    grade: Grade | null;
+    par: number | null;
+    limit: number | null;
+  }[];
+  /** Today's results, in order. */
+  results: TaskResult[];
+  /** Buoys and boats touched on passage, by id. */
+  passage: string[];
+  orders: string[];
 }
 
 export interface ExerciseFrame {
@@ -232,6 +258,7 @@ export function snapshot(world: World, events: GameEvent[] = []): Frame {
       footprint: { ...o.footprint }, height: o.height, touching: !!world.contacts.touching[o.id],
     })),
     exercise: exerciseFrame(world),
+    board: boardFrame(world),
     officers: officersFrame(world),
     events: events.map((e) => ({ ...(JSON.parse(JSON.stringify(e)) as GameEvent), text: describeEvent(e, world) })),
     projectiles: [],
@@ -340,6 +367,27 @@ function shipFrame(world: World): ShipFrame {
       aim: crew.route?.aim ? { ...crew.route.aim } : null,
     },
     captain: perceive(world),
+  };
+}
+
+function boardFrame(world: World): BoardFrame | null {
+  const b = world.board;
+  if (!b) return null;
+  const inHand = trialInHand(world);
+  return {
+    day: b.day, wind: b.wind, rendezvous: { ...b.rendezvous },
+    stations: b.stations.map((s) => {
+      const best = bestResult(b.results.filter((r) => r.trial === s.id));
+      const p = stationPoint(world, s.exercise);
+      return {
+        id: s.id, title: s.title, at: { x: p.x, y: p.y },
+        state: inHand?.trial === s.id ? "in hand" as const : best ? "done today" as const : "remaining" as const,
+        grade: best?.grade ?? null, par: s.exercise.par, limit: s.exercise.limit,
+      };
+    }),
+    results: structuredClone(b.results),
+    passage: b.passage.map((p) => p.object),
+    orders: boardOrders(world),
   };
 }
 

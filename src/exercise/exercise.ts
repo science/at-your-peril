@@ -12,12 +12,16 @@ import { finishedResult, PENALTY_PER_TOUCH, type TaskResult } from "./result.ts"
 
 export { PENALTY_PER_TOUCH };
 
-/** Keep station by an object: within `within` (m), with less than `maxSpeed` (m/s) through the water, for `hold` seconds. */
-export interface Station { object: string; within: number; hold: number; maxSpeed: number; upwind: number }
+/**
+ * Keep station by an object: within `within` (m), with less than `maxSpeed` (m/s) through the
+ * water, for `hold` seconds. With `startWithin`, the clock starts only when she first comes that
+ * near the object (on the working-up board, where she may begin it from anywhere).
+ */
+export interface Station { object: string; within: number; hold: number; maxSpeed: number; upwind: number; startWithin?: number }
 
 export interface StationProgress {
-  started: true;
-  startT: number;
+  started: boolean;
+  startT: number | null;
   /** Seconds she has kept station without a break. */
   heldFor: number;
   finished: boolean;
@@ -98,14 +102,21 @@ function judge(ex: Exercise, objects: readonly SeaObject[], p0: Pt, p1: Pt, spee
   const s = ex.station, sp = ex.progress;
   if (sp.finished) return events;
   const o = objects.find((x) => x.id === s.object)!;
-  const keeping = Math.hypot(p1.x - o.x, p1.y - o.y) <= s.within && Math.abs(speed) < s.maxSpeed;
+  const off = Math.hypot(p1.x - o.x, p1.y - o.y);
+  if (!sp.started) {
+    if (s.startWithin === undefined || off > s.startWithin) return events;
+    sp.started = true;
+    sp.startT = t;
+    events.push({ t, type: "StartCrossed" });
+  }
+  const keeping = off <= s.within && Math.abs(speed) < s.maxSpeed;
   if (keeping) {
     if (sp.heldFor === 0) events.push({ t, type: "StationTaken" });
     sp.heldFor += dt;
     if (sp.heldFor >= s.hold) {
       sp.finished = true;
       sp.finishT = t;
-      const elapsed = t - s.hold - sp.startT; // the time it took her to take up her station
+      const elapsed = t - s.hold - sp.startT!; // the time it took her to take up her station
       events.push({ t, type: "Finished", elapsed, penalties: sp.penalties, total: elapsed + sp.penalties });
     }
   } else if (sp.heldFor > 0) {

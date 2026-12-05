@@ -301,3 +301,42 @@ describe.skipIf(!RUN)("the god-view page in a sea trial", () => {
     expect(errors).toEqual([]);
   });
 });
+
+describe.skipIf(!RUN)("the god-view page on the working-up board", () => {
+  let browser: Browser, page: Page, server: VizServer, session: ReturnType<typeof createSession>;
+  const errors: string[] = [];
+
+  beforeAll(async () => {
+    const { createBoard } = await import("../../src/exercise/board.ts");
+    session = createSession(createBoard(1, { par: false }), { scenario: "working-up", seed: 1, autoPause: false });
+    server = await startVizServer(session, { port: 0, staticDir: PAGE, liveHz: 10 });
+    execute(session, "begin out and back");
+    execute(session, "wait 1");
+    const { chromium } = loadPlaywright();
+    browser = await chromium.launch({ args: ["--use-gl=swiftshader", "--enable-unsafe-swiftshader"] });
+    page = await browser.newPage({ viewport: { width: 1400, height: 900 }, deviceScaleFactor: 1 });
+    page.on("pageerror", (e) => errors.push(String(e)));
+    page.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
+    await page.goto(server.url);
+    await page.waitForFunction(() => {
+      const v = (window as unknown as { __viz?: VizHandle }).__viz;
+      return !!v && v.connected && v.store.history.length > 10 && v.renders > 5;
+    }, undefined, { timeout: 30_000 });
+  }, 120_000);
+
+  afterAll(async () => {
+    await browser?.close();
+    await server?.close();
+  });
+
+  it("shows every exercise in the Working up panel, the one in hand marked, and the orders for it", async () => {
+    await page.waitForTimeout(500);
+    const board = (await page.textContent("#board")) ?? "";
+    expect(board).toMatch(/Day 1/);
+    for (const t of ["Windward and leeward", "Out and back", "The triangle", "The narrows", "Bring to by the mark boat"]) expect(board).toContain(t);
+    expect(board).toMatch(/▶ Out and back/);
+    expect((await page.textContent("#orders")) ?? "").toMatch(/Out and back/);
+    if (SHOTS) { mkdirSync(SHOTS, { recursive: true }); await page.screenshot({ path: join(SHOTS, "board.png") }); }
+    expect(errors).toEqual([]);
+  });
+});

@@ -2,7 +2,7 @@
 
 Status: **approved** (2026-12-04). The user settled the board, the pass rule, the ending and the
 signals in conversation, then reshaped the second new task into the ship's own boat sent ahead.
-W1 (results and grades) is built; W2 onward is next. This plan reorganises sea trials (`milestone-1.5-sea-trials.md`): Part A's
+W1 (results and grades) and W2 (the board) are built; W3 (saves) is next. This plan reorganises sea trials (`milestone-1.5-sea-trials.md`): Part A's
 trials become stations on one board, Part B becomes the hulk, and Part C becomes the boat ahead.
 Part D (gunnery) joins the board later, unchanged.
 
@@ -52,8 +52,8 @@ The user wants the training to be one bigger level:
 ## Demo script (the acceptance test)
 
 1. `npm start working-up` with a fresh save. The Port Admiral's orders list the exercises:
-   five buoy trials at first, then the hulk and the boat ahead as they are built. She lies at
-   the anchorage off Cawsand Bay.
+   five buoy trials at first, then the hulk and the boat ahead as they are built. She lies under
+   topsails by the rendezvous.
 2. `board` lists them, each with its bearing and distance and none ticked.
 3. She sails to the windward and leeward station, crosses the start line (the trial begins on
    its own), sails it, and finishes inside the time allowed. The master remarks on her time
@@ -100,11 +100,16 @@ lower ones, and `test/architecture.test.ts` enforces this.
 
 ### 1. The working-up ground (the board)
 
-- **Layout.** An anchorage (the start and the end of each day, off Cawsand Bay) plus one station
-  per task. Each station is the existing trial layout, shifted by an offset. The offset is given
-  in the wind frame (`windFrame` in `exercise/trials.ts`), so the weather mark is always to
-  windward whatever the day's wind. Stations sit 2 to 3 miles apart, so one station's buoys
-  never get in the way of another station's course.
+- **Layout.** A rendezvous (a mark boat where each day starts and ends) plus one station per
+  task. Each station is the existing trial layout, turned to the day's wind about its own origin
+  and shifted by an offset given in the wind frame (`BOARD_STATIONS` in `exercise/board.ts`), so
+  the weather mark is always to windward whatever the day's wind. As built, the stations lie
+  across and down the wind from the rendezvous, so the passage out to each is a reach or a run
+  (stations laid to windward cost two hours of beating to reach, in the first layout tried); bring
+  to, which begins with a beat of its own, lies a little to windward. A test checks that no
+  station's buoys come within four cables of another station's course, for eight winds.
+  The rendezvous replaced "an anchorage off Cawsand Bay": the board lies in open water, with no
+  coastline modelled, and turns with the wind, so it cannot be tied to the shore.
 - **Ids are namespaced.** Each trial today uses the ids `1`, `boat` and `pin`. On one board they
   become `narrows/1` and so on, with names like "the narrows' No. 1". When the captain names a
   mark, the active task's marks are tried first, so "round No. 1" still means the obvious buoy.
@@ -114,9 +119,12 @@ lower ones, and `test/architecture.test.ts` enforces this.
 - **Starting and stopping a task.**
   - A course task begins when she crosses its start line the right way with no task active.
     This matches today's rule that the clock starts at the start line.
-  - Any task can also be armed by order: "we'll try the narrows" or "begin the narrows".
-  - Station tasks (bring to, the hulk, the boat ahead) start on that order, or when she comes
-    within a set distance.
+  - Any task can also be armed with the session command `begin the narrows`. Plain speech ("we'll
+    try the narrows") can join the lexicon later; for now `begin`, `abandon` and `board` are
+    session commands, which the command log records, so replays reproduce them.
+  - A station task (bring to) begun from anywhere starts its clock when she comes within the
+    distance its single trial starts her at (a mile of the mark boat), so her time is fair
+    against par.
   - "Abandon the trial" ends the active task as not accomplished. Abandoning never removes
     anything already saved.
 - **Par for each station** is worked out when the board loads. For each station the world is
@@ -371,7 +379,7 @@ in `CLAUDE.md` are kept current.
    decision log.
 2. **W1, results (built).** `TaskResult`, grades, did not finish and abandoned, and the master's
    remarks on finishing. Tests: each reason a task fails, the grade boundaries, the remarks.
-3. **W2, the board.** Stations from the wind frame, namespaced ids, `world.board`, the
+3. **W2, the board (built).** Stations from the wind frame, namespaced ids, `world.board`, the
    `working-up` scenario, starting by crossing a line or by order, abandoning, par for each
    station, touches on passage, `board`, and the god view's board layer and panel. Tests:
    - each station's par run completes on the board;
