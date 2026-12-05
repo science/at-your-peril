@@ -81,6 +81,8 @@ her about" work too. See [How your orders are understood](understanding.md).
 - `--replay file`: play back a recorded game, then carry on. See
   [Recording, replay and the journal](recording.md).
 - `--no-journal`: do not write the journal of what you typed.
+- `--save name` and `--no-save`: which save working up keeps its progress in (default
+  `captain`), or none. See [Working up](working-up.md#saved-progress).
 - `--dev`: start in dev mode. See [Dev mode](dev-mode.md).
 
 Options go after `--`, so that npm passes them to the game instead of reading them itself:

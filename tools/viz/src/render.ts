@@ -290,9 +290,10 @@ function drawBoard(s: Scene, c: Camera, b: NonNullable<Frame["board"]>): void {
   const g = s.bg;
   for (const st of b.stations) {
     const p = worldToScreen(c, st.at);
-    const color = st.state === "done today" ? COLORS.boardDone : st.state === "in hand" ? COLORS.boardInHand : COLORS.boardRemaining;
-    g.circle(p.x, p.y, 22).stroke({ width: 1.5, color, alpha: 0.8 });
-    const mark = st.state === "done today" ? ` ✓ ${st.grade}` : st.state === "in hand" ? " (in hand)" : "";
+    const done = st.state === "done today" || st.state === "done";
+    const color = done ? COLORS.boardDone : st.state === "in hand" ? COLORS.boardInHand : COLORS.boardRemaining;
+    g.circle(p.x, p.y, 22).stroke({ width: 1.5, color, alpha: st.state === "done" ? 0.5 : 0.8 });
+    const mark = done ? ` ✓ ${st.grade}${st.state === "done" ? " (before)" : ""}` : st.state === "in hand" ? " (in hand)" : "";
     label(s, `${st.title}${mark}`, p.x + 26, p.y - 24, color, 12);
   }
   const r = worldToScreen(c, b.rendezvous);

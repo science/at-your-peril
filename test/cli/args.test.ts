@@ -3,12 +3,12 @@ import { parseArgs } from "../../src/cli/args.ts";
 
 describe("command-line arguments", () => {
   it("defaults to the demo, seed 1, auto-pause on, no viewer", () => {
-    expect(parseArgs([])).toEqual({ scenario: "demo", seed: 1, autoPause: "normal", dev: false, viz: null, replay: null, offline: false, journal: true, station: null });
+    expect(parseArgs([])).toEqual({ scenario: "demo", seed: 1, autoPause: "normal", dev: false, viz: null, replay: null, offline: false, journal: true, station: null, save: "captain" });
   });
 
   it("reads the scenario, seed and flags in any order", () => {
     expect(parseArgs(["--seed", "7", "demo", "--no-autopause", "--dev"]))
-      .toEqual({ scenario: "demo", seed: 7, autoPause: "off", dev: true, viz: null, replay: null, offline: false, journal: true, station: null });
+      .toEqual({ scenario: "demo", seed: 7, autoPause: "off", dev: true, viz: null, replay: null, offline: false, journal: true, station: null, save: "captain" });
   });
 
   it("starts the visualizer on the default port, or the one given", () => {
@@ -22,6 +22,11 @@ describe("command-line arguments", () => {
 
   it("--offline keeps the order parser to what it knows without keys or network", () => {
     expect(parseArgs(["--offline"]).offline).toBe(true);
+  });
+
+  it("--save names the save working up keeps (default captain); --no-save keeps none", () => {
+    expect(parseArgs(["working-up", "--save", "trial-run"]).save).toBe("trial-run");
+    expect(parseArgs(["working-up", "--no-save"]).save).toBeNull();
   });
 
   it("--station starts the working-up board at an exercise's start (for UAT)", () => {

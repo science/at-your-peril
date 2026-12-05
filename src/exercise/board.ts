@@ -21,6 +21,7 @@ import { crossesStart } from "./course.ts";
 import { exerciseObjects, type Exercise } from "./exercise.ts";
 import { computePar } from "./par.ts";
 import { unfinishedResult, type TaskResult } from "./result.ts";
+import { newProgress, progressAfter, type Progress } from "./progress.ts";
 import { allowedFor, startPose, TRIALS, WIND_FROM, WIND_KN } from "./trials.ts";
 
 const CABLE = 185.2;
@@ -64,6 +65,8 @@ export interface Board {
   results: TaskResult[];
   /** Buoys and boats touched while not sailing their trial. */
   passage: { object: string; t: number }[];
+  /** The saved progress as the day began: what was accomplished before, and the best of each. */
+  progress: Progress;
 }
 
 /** The day's wind: north-east on the first day, as in the single trials; after that, by the seed. */
@@ -121,11 +124,12 @@ function boardWorld(seed: number, wind: number, objects: SeaObject[], pose: { x:
 
 /**
  * The working-up ground for a day: every station laid from the day's wind, the ship under
- * topsails two cables to leeward of the rendezvous, no trial begun. Each station's par is worked
- * out from its own start unless `par: false`.
+ * topsails two cables to leeward of the rendezvous, no trial begun. The day follows the last one
+ * in the saved progress. Each station's par is worked out from its own start unless `par: false`.
  */
-export function createBoard(seed = 1, opts: { day?: number; wind?: number; par?: boolean } = {}): World {
-  const day = opts.day ?? 1;
+export function createBoard(seed = 1, opts: { day?: number; wind?: number; par?: boolean; progress?: Progress } = {}): World {
+  const progress = structuredClone(opts.progress ?? newProgress("Apollo"));
+  const day = opts.day ?? progress.day + 1;
   const wind = opts.wind ?? dayWind(seed, day);
   const objects: SeaObject[] = [createObject("mark-boat", { id: "rendezvous", name: "the rendezvous boat", x: 0, y: 0, heading: wind, aliases: ["rendezvous", "the rendezvous"] })];
   const stations: BoardStation[] = BOARD_STATIONS.map((st) => {
@@ -151,7 +155,7 @@ export function createBoard(seed = 1, opts: { day?: number; wind?: number; par?:
   });
   const start = inWind(wind, 0, -2 * CABLE);
   const w = boardWorld(seed, wind, objects, { ...start, heading: norm360(wind + 90) });
-  w.board = { seed, day, wind, rendezvous: { x: 0, y: 0 }, stations, results: [], passage: [] };
+  w.board = { seed, day, wind, rendezvous: { x: 0, y: 0 }, stations, results: [], passage: [], progress };
   if (opts.par !== false) {
     for (const s of stations) {
       const pw = boardWorld(seed, wind, objects, s.start);
@@ -241,4 +245,11 @@ export function stepBoard(world: World, p0: Pt, p1: Pt, touched: string[]): void
 export function noteFinish(world: World): void {
   const r = world.exercise?.result;
   if (world.board && r) world.board.results.push(structuredClone(r));
+}
+
+/** The progress to save now: the day's start, with every result so far folded in. */
+export function progressNow(world: World): Progress {
+  const b = world.board;
+  if (!b) throw new Error("not on the working-up board");
+  return progressAfter(b.progress, b.day, b.wind, b.results);
 }

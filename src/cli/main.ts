@@ -1,5 +1,5 @@
 /**
- * The text prototype: `npm start [scenario] [--seed N] [--autopause normal|aggressive|off] [--no-autopause] [--dev] [--viz [port]] [--replay file] [--offline] [--no-journal]`.
+ * The text prototype: `npm start [scenario] [--seed N] [--autopause normal|aggressive|off] [--no-autopause] [--dev] [--viz [port]] [--replay file] [--offline] [--no-journal] [--station exercise] [--save name] [--no-save]`.
  * A readline loop for orders, and a timer that advances real time while the game runs. With
  * --viz, the dev visualizer's page is served at http://localhost:<port>/ and watches the game.
  *
@@ -14,6 +14,7 @@ import { createInterface } from "node:readline";
 import { parseArgs } from "./args.ts";
 import { readCommandLog, replayCommands, type CommandLog } from "./record.ts";
 import { JOURNAL_DIR } from "./journal.ts";
+import { keepProgress, progressSource } from "./saves.ts";
 import { SCENARIOS } from "./scenarios.ts";
 import { findStation, placeAtStation } from "../exercise/board.ts";
 import { ClaudeInterpreter } from "../command/model.ts";
@@ -44,7 +45,14 @@ async function main(argv: string[]): Promise<void> {
 
   const { providers, tiers } = paidTiers(args.offline);
   const journal = args.journal ? journalFile(args.scenario) : null;
-  const world = scenario.create(args.seed);
+  let source: ReturnType<typeof progressSource>;
+  try {
+    source = progressSource(args.scenario, args.save, log);
+  } catch (err) {
+    console.error(`${(err as Error).message}\nMove the file aside, or start with --save <another name> or --no-save.`);
+    process.exit(1);
+  }
+  const world = scenario.create(args.seed, source.progress ? { progress: source.progress } : {});
   if (args.station) {
     const st = world.board ? findStation(world.board, args.station) : null;
     if (!st) {
@@ -58,6 +66,7 @@ async function main(argv: string[]): Promise<void> {
     autoPause: args.autoPause, scenario: args.scenario, seed: args.seed, ...(args.station ? { station: args.station } : {}),
     ...(providers ? { providers } : {}), ...(journal ? { journal: { file: journal } } : {}),
   });
+  if (source.store) keepProgress(session, source.store);
   const rl = createInterface({ input: process.stdin, output: process.stdout, prompt: "captain> " });
   let viz: VizServer | null = null;
   let closed = false; // input ended (Ctrl-D, or the end of piped input): no more prompts
@@ -90,6 +99,8 @@ async function main(argv: string[]): Promise<void> {
   if (viz) console.log(`Dev visualizer: ${viz.url}`);
   console.log(tiers);
   if (journal) console.log(`Journal: ${journal} (every line typed; npx tsx src/cli/journal.ts reports on them)`);
+  if (source.store) console.log(`Progress: ${source.store.where} (saved after each exercise; --no-save keeps none)`);
+  else if (log && world.board) console.log("Progress: from the recording; a replay saves nothing.");
   if (log) {
     console.log(`Replaying ${log.entries.length} orders from ${args.replay} (seed ${args.seed})...`);
     print(replayCommands(session, log));

@@ -19,6 +19,7 @@ import { helpFor } from "./help.ts";
 import { allowedWords, bearingFrom, boardOrders, distanceWords as distanceInWords, stationPoint, trialOrders } from "../exercise/orders.ts";
 import { abandonTrial, beginStation, findStation, trialInHand } from "../exercise/board.ts";
 import { bestResult, type NotDone } from "../exercise/result.ts";
+import { accomplishedTasks } from "../exercise/progress.ts";
 import { beaufortForce } from "../weather/beaufort.ts";
 import { describeOrder, perceive, type CaptainView } from "../present/view.ts";
 import { contextFor } from "../command/context.ts";
@@ -355,7 +356,7 @@ function sessionCommand(s: Session, cmd: string, rest: string[], arg: string, as
   if (cmd === "sails") return [Object.keys(world.cls.presets).join("; ")];
   if (cmd === "marks") return marks(s);
   if (cmd === "orders") {
-    const text = world.exercise && (!world.board || trialInHand(world)) ? trialOrders(world) : boardOrders(world);
+    const text = world.exercise && (!world.board || trialInHand(world)) ? trialOrders(world) : boardOrders(world, world.board ? accomplishedTasks(world.board.progress) : []);
     return text.length ? text.flatMap((p, i) => (i ? ["", p] : [p])) : ["There are no written orders, sir."];
   }
   if (cmd === "course") return course(s);
@@ -405,6 +406,7 @@ function record(s: Session, file: string | null): string[] {
   const header: CommandLogHeader = {
     type: "commands", v: COMMAND_LOG_VERSION, scenario: s.meta.scenario ?? "demo", seed: s.meta.seed ?? 1, autoPause: s.startAutoPause,
     ...(s.meta.station ? { station: s.meta.station } : {}),
+    ...(s.clock.world.board ? { progress: s.clock.world.board.progress } : {}),
   };
   writeFileSync(file, [header, ...s.history].map((r) => JSON.stringify(r)).join("\n") + "\n");
   s.record = file;
@@ -493,7 +495,9 @@ function boardList(s: Session): string[] {
     const allowed = st.exercise.limit !== null ? `, allowed ${allowedWords(st.exercise.limit)}` : "";
     const last = today.at(-1);
     const how = best ? `, today: ${best.grade} (${duration(best.total!)})` : last ? `, today: ${NOT_DONE[last.reason!]}` : "";
-    out.push(`  [${best ? "x" : " "}] ${st.title}: ${where}${allowed}${how}${inHand?.trial === st.id ? " (in hand)" : ""}`);
+    const rec = b.progress.tasks[st.id];
+    const before = rec?.accomplished ? `, best: ${rec.grade} (${duration(rec.total!)}, day ${rec.day})` : "";
+    out.push(`  [${best || rec?.accomplished ? "x" : " "}] ${st.title}: ${where}${allowed}${before}${how}${inHand?.trial === st.id ? " (in hand)" : ""}`);
   }
   return out;
 }

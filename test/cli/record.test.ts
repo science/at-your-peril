@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { readCommandLog, replayCommands } from "../../src/cli/record.ts";
-import { createBoard } from "../../src/exercise/board.ts";
+import { createBoard, placeAtStation } from "../../src/exercise/board.ts";
 import { demo } from "../../src/cli/scenarios.ts";
 import { createSession, execute, submit, tick, type Session } from "../../src/cli/session.ts";
 import { snapshot } from "../../src/inspect/frame.ts";
@@ -87,6 +87,41 @@ describe("the command log", () => {
     replayCommands(b, log);
     expect(b.clock.world.t).toBe(a.clock.world.t);
     expect(again.length).toBeGreaterThan(50);
+    expect(again).toEqual(seen);
+  });
+
+  it("a working-up day replays exactly from the progress in its header, and the save is left alone", async () => {
+    const { newProgress, progressAfter } = await import("../../src/exercise/progress.ts");
+    const { memoryStore, keepProgress, progressSource } = await import("../../src/cli/saves.ts");
+    const start = progressAfter(newProgress("Apollo"), 1, 45, [
+      { trial: "narrows", title: "The narrows", accomplished: true, grade: "creditable", reason: null, elapsed: 3000, penalties: 0, total: 3000, touches: 0, par: 2800, limit: 5400, splits: [] },
+    ]);
+    const file = join(tmp(), "day.jsonl");
+    const wa = createBoard(1, { par: false, progress: start });
+    placeAtStation(wa, "out-and-back"); // just short of its start line, so it is under way before it is given up
+    const a = createSession(wa, { scenario: "working-up", seed: 1, station: "out-and-back" });
+    const store = memoryStore(start);
+    keepProgress(a, store);
+    const seen = watch(a);
+    execute(a, `record ${file}`);
+    execute(a, "make sail plain sail");
+    execute(a, "sail the course");
+    execute(a, "wait 10");
+    expect(a.clock.world.exercise?.progress.started).toBe(true);
+    execute(a, "abandon");
+    execute(a, "wait 2");
+    execute(a, "quit");
+    expect(store.saved).toHaveLength(1);
+    const log = readCommandLog(readFileSync(file, "utf8"));
+
+    const source = progressSource(log.header.scenario, "captain", log, tmp());
+    expect(source.store).toBeNull();
+    const wb = createBoard(log.header.seed, { par: false, progress: source.progress! });
+    placeAtStation(wb, log.header.station!);
+    const b = createSession(wb, { scenario: "working-up", seed: 1, autoPause: log.header.autoPause });
+    const again = watch(b);
+    replayCommands(b, log);
+    expect(b.clock.world.board!.day).toBe(2);
     expect(again).toEqual(seen);
   });
 

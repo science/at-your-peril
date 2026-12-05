@@ -30,6 +30,9 @@ on from there. Add `--viz` to watch the replay in the god view.
 Orders that Jev or Claude read are stored with their reading, and so are answers to officers
 that Jev read, so a replay needs no keys and costs nothing.
 
+A working-up recording also keeps the progress its day began with, so the replay sails the same
+day; a replay never writes your save.
+
 A replay is the best way to report a problem: record the game, and the file reproduces exactly
 what you saw.
 

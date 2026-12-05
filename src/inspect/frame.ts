@@ -29,6 +29,7 @@ import { legRay, waypoint } from "../exercise/course.ts";
 import { boardOrders, stationPoint, trialOrders } from "../exercise/orders.ts";
 import { bestResult, type Grade, type TaskResult } from "../exercise/result.ts";
 import { trialInHand } from "../exercise/board.ts";
+import { accomplishedTasks } from "../exercise/progress.ts";
 
 export const FRAME_VERSION = 1;
 
@@ -129,8 +130,9 @@ export interface BoardFrame {
     title: string;
     /** The middle of its start line, or the object it is kept by. */
     at: Pt;
-    state: "remaining" | "in hand" | "done today";
-    /** The best grade today, if accomplished. */
+    /** done: accomplished on an earlier day (and not bettered today). */
+    state: "remaining" | "in hand" | "done today" | "done";
+    /** The best grade, today's if accomplished today, else the saved best. */
     grade: Grade | null;
     par: number | null;
     limit: number | null;
@@ -379,15 +381,17 @@ function boardFrame(world: World): BoardFrame | null {
     stations: b.stations.map((s) => {
       const best = bestResult(b.results.filter((r) => r.trial === s.id));
       const p = stationPoint(world, s.exercise);
+      const before = b.progress.tasks[s.id];
+      const done = before?.accomplished ? before : null;
       return {
         id: s.id, title: s.title, at: { x: p.x, y: p.y },
-        state: inHand?.trial === s.id ? "in hand" as const : best ? "done today" as const : "remaining" as const,
-        grade: best?.grade ?? null, par: s.exercise.par, limit: s.exercise.limit,
+        state: inHand?.trial === s.id ? "in hand" as const : best ? "done today" as const : done ? "done" as const : "remaining" as const,
+        grade: best?.grade ?? done?.grade ?? null, par: s.exercise.par, limit: s.exercise.limit,
       };
     }),
     results: structuredClone(b.results),
     passage: b.passage.map((p) => p.object),
-    orders: boardOrders(world),
+    orders: boardOrders(world, accomplishedTasks(b.progress)),
   };
 }
 

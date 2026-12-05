@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { createSession, execute } from "../../src/cli/session.ts";
 import { SCENARIOS } from "../../src/cli/scenarios.ts";
 import { createBoard } from "../../src/exercise/board.ts";
+import { newProgress, progressAfter } from "../../src/exercise/progress.ts";
 import { describeEvent } from "../../src/present/text.ts";
 import type { GameEvent } from "../../src/orders/world.ts";
 
@@ -36,6 +37,18 @@ describe("the working-up board in the REPL", () => {
   it("begin a station trial: its clock starts as she comes within a mile or so of the boat", () => {
     const s = session();
     expect(execute(s, "begin bring to")).toEqual(["Very good, sir: bring to by the mark boat. The clock starts as she comes within a mile of the mark boat."]);
+  });
+
+  it("board and the orders mark what was accomplished on an earlier day, with its best", () => {
+    const progress = progressAfter(newProgress("Apollo"), 1, 45, [
+      { trial: "narrows", title: "The narrows", accomplished: true, grade: "creditable", reason: null, elapsed: 3000, penalties: 0, total: 3000, touches: 0, par: 2800, limit: 5400, splits: [] },
+    ]);
+    const s = createSession(createBoard(1, { par: false, progress }));
+    const out = execute(s, "board").join("\n");
+    expect(out).toMatch(/^Working up, day 2\./);
+    expect(out).toMatch(/\[x\] The narrows: .*, best: creditable \(50 minutes, day 1\)/);
+    expect(out).toMatch(/\[ \] The triangle: /);
+    expect(execute(s, "orders").join("\n")).toMatch(/4\. The narrows, .*\(Performed to my satisfaction\.\)/);
   });
 
   it("begin something not in the orders", () => {

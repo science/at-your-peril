@@ -165,6 +165,11 @@ describe("a sea trial in the frame", () => {
     expect(snapshot(w).board!.stations.find((s) => s.id === "triangle")).toMatchObject({ state: "done today", grade: "creditable" });
     expect(JSON.parse(JSON.stringify(b))).toEqual(b);
     expect(snapshot(frigateAtSea()).board).toBeNull();
+    // Accomplished on an earlier day.
+    const { newProgress, progressAfter } = await import("../../src/exercise/progress.ts");
+    const progress = progressAfter(newProgress("Apollo"), 1, 45, [{ ...w.board!.results[0]!, trial: "narrows", title: "The narrows" }]);
+    const later = createBoard(1, { par: false, progress });
+    expect(snapshot(later).board!.stations.find((s) => s.id === "narrows")).toMatchObject({ state: "done", grade: "creditable" });
   });
 
   it("a station-keeping trial carries the station; no trial, no exercise", async () => {

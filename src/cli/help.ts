@@ -231,7 +231,7 @@ ${more("sea-trials.md")}`,
 Every sea trial laid out as a station on one sea, to be sailed in the order you choose:
   npm start working-up
 
-  board                       each exercise: where it lies, the time allowed, how it went today
+  board                       each exercise: where it lies, the time allowed, its best, and today
   begin the narrows           lay out an exercise: its clock starts as she crosses its start line
                               (bring to: its clock starts as she comes within a mile of the boat)
   abandon                     give up the exercise in hand; it is recorded as not accomplished
@@ -247,7 +247,11 @@ How it works:
   - The marks of the exercise in hand keep their plain names ("No. 1", "the mark boat").
     Another exercise's marks answer to its name: "narrows No. 1", "triangle mark boat".
   - Touching another exercise's buoy on passage costs no time, but it is noted.
-  - Results and grades are as in help trials; board shows the best of the day for each.
+  - Results and grades are as in help trials. [x] marks an exercise accomplished, today or on an
+    earlier day, with its best grade and time.
+  - Progress is saved after each exercise, in saves/captain.json. An exercise accomplished is
+    not asked for again. Each game is a new day with a new wind. --save <name> keeps another
+    captain's progress; --no-save keeps none. A replay starts from the recorded day, saves nothing.
   - For testing: npm start working-up -- --station narrows starts her at that start line.
 ${more("working-up.md")}`,
     examples: { orders: ["sail the course"], commands: ["board", "begin the narrows", "abandon"] },

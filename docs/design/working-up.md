@@ -2,7 +2,7 @@
 
 Status: **approved** (2026-12-04). The user settled the board, the pass rule, the ending and the
 signals in conversation, then reshaped the second new task into the ship's own boat sent ahead.
-W1 (results and grades) and W2 (the board) are built; W3 (saves) is next. This plan reorganises sea trials (`milestone-1.5-sea-trials.md`): Part A's
+W1 (results and grades), W2 (the board) and W3 (saves) are built; W4 (the day's end) is next. This plan reorganises sea trials (`milestone-1.5-sea-trials.md`): Part A's
 trials become stations on one board, Part B becomes the hulk, and Part C becomes the boat ahead.
 Part D (gunnery) joins the board later, unchanged.
 
@@ -164,9 +164,15 @@ lower ones, and `test/architecture.test.ts` enforces this.
   - the letters received;
   - the day count;
   - whether the training is complete.
-- `mergeDay(progress, results)` folds one day's results in. Upgrading an old save to a new
-  version is a migration function, with a test for each format change. This brings the
-  roadmap's saves thread forward, for progress only.
+- `progressAfter(start, day, wind, results)` (planned as `mergeDay`) folds a day's results into
+  the progress the day began with. It is always worked out afresh from the day's start and every
+  result so far, so saving after each result gives the same file as saving once at the end. The
+  ship's name is kept; the captain's name is the save's name. Upgrading an old save to a new
+  version is `migrateProgress`, with a test for each format change. This brings the roadmap's
+  saves thread forward, for progress only.
+- **When it is saved (as built).** After every result: accomplished, given up or out of time.
+  Quitting therefore never loses an exercise. A game in which nothing was saved does not count
+  as a day, so the next game sails the same day again.
 - **Storage.** `cli/saves.ts` reads and writes `saves/<name>.json` in the repo, gitignored like
   `journal/`, behind a small `ProgressStore` interface so tests use an in-memory store. `~/dev`
   is shared between the host and the VM, so both see the same save. New options: `--save <name>`
@@ -174,7 +180,8 @@ lower ones, and `test/architecture.test.ts` enforces this.
 - **Determinism.** The save is read once, when the session starts. It decides which tasks show
   as done, and the world never reads the file again. The command log's header records the
   progress the game started from, so `--replay` reproduces the game exactly. A replay never
-  writes to the save.
+  writes to the save. Only the `working-up` scenario reads or writes a save; the single trials
+  stay practice runs.
 - **Showing what is done and what remains.**
   - `board` in the REPL lists every task with a tick, its best grade and best time, and its
     bearing and distance from the ship.
@@ -386,7 +393,7 @@ in `CLAUDE.md` are kept current.
    - no station's buoys lie within two cables of another station's course;
    - crossing a start line starts the right task;
    - with several "No. 1"s in sight, the active task's mark is chosen.
-4. **W3, saves.** Progress, the save file and its interface, the options, the replay header,
+4. **W3, saves (built).** Progress, the save file and its interface, the options, the replay header,
    and the migration test. Tests: merging days (the best grade kept, attempts counted); a reload
    marks the right tasks done; a replay reproduces every frame hash and writes nothing.
 5. **W4, the day's end.** The anchorage orders, the first lieutenant's notice and his

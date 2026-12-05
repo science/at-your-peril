@@ -472,7 +472,7 @@ function boardPanel(frame: Frame): void {
   if (!b) return;
   const rows = [`<div><b>Day ${b.day}</b>, wind ${point(b.wind)}</div>`];
   for (const st of b.stations) {
-    const mark = st.state === "done today" ? "✓" : st.state === "in hand" ? "▶" : "·";
+    const mark = st.state === "done today" || st.state === "done" ? "✓" : st.state === "in hand" ? "▶" : "·";
     const best = b.results.filter((r) => r.trial === st.id && r.accomplished).sort((x, y) => (x.total ?? 0) - (y.total ?? 0))[0];
     rows.push(`<div>${mark} ${st.title}${st.grade ? `: ${st.grade}${best ? ` (${dur(best.total ?? 0)})` : ""}` : ""}${st.limit ? ` · allowed ${dur(st.limit)}` : ""}${st.par ? ` · par ${dur(st.par)}` : ""}</div>`);
   }

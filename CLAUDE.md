@@ -92,7 +92,9 @@ Record new decisions in `docs/design/decisions.md` as they are made.
 - **Next:** working up (`docs/design/working-up.md`, approved 2026-12-04), in its order: W1
   results and grades (built: `src/exercise/result.ts`, the master's remarks against par), W2 the
   board (built: `src/exercise/board.ts`, `npm start working-up`, `board`, `begin`, `abandon`,
-  `--station`, the god view's board layer and Working up panel), W3 saves, W4 the day's end and the letters; then B1 to B5
+  `--station`, the god view's board layer and Working up panel), W3 saves (built:
+  `src/exercise/progress.ts`, `src/cli/saves.ts`, `saves/<name>.json`, `--save`, `--no-save`,
+  the progress in the command log's header), W4 the day's end and the letters; then B1 to B5
   the hulk; C1 to C5 the boat (C1 is `world.ships[]`, alone and gated on the unchanged suite);
   G2 to G5 signals. Then gunnery in full (Part D: firing, reload, trajectory, dismounting, the
   damage model) at a target raft, added to the board. No firing at derelicts.
@@ -135,9 +137,10 @@ are fair game.
 
 ## Commands
 
-- `npm start [scenario] [--seed N] [--autopause normal|aggressive|off] [--no-autopause] [--dev] [--viz [port]] [--replay file] [--offline] [--no-journal] [--station exercise]`:
+- `npm start [scenario] [--seed N] [--autopause normal|aggressive|off] [--no-autopause] [--dev] [--viz [port]] [--replay file] [--offline] [--no-journal] [--station exercise] [--save name] [--no-save]`:
   the text prototype (default scenario `demo`). `working-up` is every trial on one board;
-  `--station <exercise>` starts it at that exercise's start (UAT). Normal auto-pause (the default) lets routine
+  `--station <exercise>` starts it at that exercise's start (UAT). Working up saves progress to
+  `saves/<name>.json` (gitignored; `--save name`, default `captain`; `--no-save` keeps none). Normal auto-pause (the default) lets routine
   reports run on (sail set, a tack done); aggressive stops for everything. Type `help` in the REPL for the orders; they
   may be given in plain speech ("set a course ESE 9.3 cables", "wear, then steer south"). With
   keys present, lines the lexicon cannot place go to Jev and Claude; `--offline` stops that. The
@@ -267,9 +270,9 @@ These project-specific rules apply on top of the cycle above:
 `./scripts/test.sh unit|typecheck|trials|viz`. For a single file, `npx vitest run <path>`. Do not
 run test runners by hand when the script covers them.
 
-**Test counts** (keep these current when adding tests): 1608 in 79 files, plus 12 browser tests
-and 1 live Jev test skipped by default: architecture 4, cli 119, command 1023, contact 6, core 51,
-crew 33, exercise 50, inspect 20, objects 3, orders 127, present 19, sailing 53, sea 3, ship 14,
+**Test counts** (keep these current when adding tests): 1626 in 81 files, plus 12 browser tests
+and 1 live Jev test skipped by default: architecture 4, cli 131, command 1023, contact 6, core 51,
+crew 33, exercise 56, inspect 20, objects 3, orders 127, present 19, sailing 53, sea 3, ship 14,
 time 14, trials 18, viz 39, weather 12.
 
 Tests that are slow, costly or that call external services must be **skipped by default** and

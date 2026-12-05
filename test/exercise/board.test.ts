@@ -6,6 +6,7 @@
 import { describe, expect, it } from "vitest";
 import { abandonTrial, beginStation, placeAtStation, createBoard, dayWind, findStation, stationOf, BOARD_STATIONS } from "../../src/exercise/board.ts";
 import { waypoint } from "../../src/exercise/course.ts";
+import { newProgress, progressAfter } from "../../src/exercise/progress.ts";
 import { stepWorld, type GameEvent, type World } from "../../src/orders/world.ts";
 import { issueOrder } from "../../src/orders/orders.ts";
 import { contextFor } from "../../src/command/context.ts";
@@ -162,6 +163,19 @@ describe("the working-up board", () => {
     expect(parseMark("narrows boat", ctx)).toBe("narrows/boat");
     // The names are unique, so a mark named inside a longer line is found too.
     expect(findMark("make for the mark boat", ctx)).toBe("out-and-back/boat");
+  });
+});
+
+describe("the board and saved progress", () => {
+  it("a new day follows the last one saved, in that day's wind, and knows what was done before", () => {
+    const progress = progressAfter(newProgress("Apollo"), 2, 90, [
+      { trial: "narrows", title: "The narrows", accomplished: true, grade: "creditable", reason: null, elapsed: 3000, penalties: 0, total: 3000, touches: 0, par: 2800, limit: 5400, splits: [] },
+    ]);
+    const w = createBoard(1, { par: false, progress });
+    expect(w.board!.day).toBe(3);
+    expect(w.board!.wind).toBe(dayWind(1, 3));
+    expect(w.board!.progress).toEqual(progress);
+    expect(createBoard(1, { par: false }).board!.progress).toEqual(newProgress("Apollo"));
   });
 });
 

@@ -11,6 +11,9 @@ traces/
 # The parse journal from play (src/cli/journal.ts): local, for UAT
 journal/
 
+# Working-up progress (src/cli/saves.ts): each player's own
+saves/
+
 # API keys for local play and live tests (never commit)
 credentials/
 env.production

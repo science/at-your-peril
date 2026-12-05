@@ -4,6 +4,7 @@
  * by `record <file>` in the REPL, replayed by `npm start -- --replay <file>`.
  */
 import { runTo, type AutoPause } from "../time/controller.ts";
+import type { Progress } from "../exercise/progress.ts";
 import type { Reply } from "../command/reply.ts";
 import type { ReplyKind } from "../orders/officers.ts";
 import { execute, tick, type Session } from "./session.ts";
@@ -24,6 +25,8 @@ export interface CommandLogHeader {
   autoPause: AutoPause;
   /** Working up: the exercise whose start she began at (--station), if not the rendezvous. */
   station?: string;
+  /** Working up: the saved progress the day began from, so a replay sails the same day. */
+  progress?: Progress;
 }
 export interface CommandEntry { t: number; line: string; reply?: Reply; answer?: ReplyKind }
 export interface CommandLog { header: CommandLogHeader; entries: CommandEntry[]; end: number | null }

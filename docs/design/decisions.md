@@ -3,6 +3,19 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-04 (working up W3 built: saved progress)
+
+- **Progress is saved after every result**, not only at the day's end, so quitting never loses an
+  exercise. The day's progress is recomputed from the progress the day began with plus all the
+  day's results, so saving often and saving once give the same file.
+- **A game with nothing saved is not a day.** The next game sails the same day, in the same wind.
+- **The best result is kept**: a better grade, or the same grade in less time. A worse later run
+  never replaces it, and an accomplishment is never lost.
+- **Only `working-up` reads or writes a save.** The single trials remain practice runs.
+- **A replay reads the progress from the command log's header and never writes the save.**
+- **A file that is not a save stops the game** with its path and the way out (`--save <other>` or
+  `--no-save`), rather than being overwritten.
+
 ## 2026-12-04 (working up W1 and W2 built: results, grades, the board)
 
 - **A trial's result** (`src/exercise/result.ts`): accomplished inside the time allowed and

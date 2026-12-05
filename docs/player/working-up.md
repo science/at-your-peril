@@ -66,7 +66,27 @@ being sailed there, but it is noted.
 Each exercise is judged as in [Sea trials](sea-trials.md#the-result-and-the-grade):
 accomplished if finished inside the time allowed with every mark rounded, and graded highly
 creditable, creditable or satisfactory against par. Par is the master's own time from that
-station's start, in the day's wind. `board` shows the best result of the day for each exercise.
+station's start, in the day's wind. `board` shows the best result of the day for each exercise,
+and the best ever for one accomplished on an earlier day.
+
+## Saved progress
+
+Your progress is saved in `saves/captain.json` as soon as each exercise is accomplished, given
+up or run out of time, so quitting never loses one. It keeps, for each exercise, whether it has
+been accomplished, its best grade and time and the day and wind they were sailed in, and how
+often it has been tried.
+
+- An exercise accomplished on an earlier day has a tick on the `board`, with its best, and the
+  Port Admiral's orders mark it "Performed to my satisfaction". It is not asked for again, but
+  you may sail it again to better its grade. The better result is kept; a worse one never
+  replaces it.
+- Each game is the next day, with a new wind drawn for that day. A game in which nothing was
+  saved does not count as a day.
+- `npm start working-up -- --save harry` keeps a separate save, `saves/harry.json`, for another
+  captain or a trial run. `--no-save` keeps nothing and starts from day one.
+- A recording keeps the progress its day began with, so `--replay` sails the same day again. A
+  replay never writes the save.
+- The `saves/` folder is not committed to the repository.
 
 ## For testing
 
