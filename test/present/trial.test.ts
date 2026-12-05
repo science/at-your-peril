@@ -46,9 +46,18 @@ describe("the officers' words for a trial", () => {
     expect(say("MarkRounded", { mark: "1", elapsed: 18 * 60 + 30 })).toBe("No. 1 rounded, sir: 18 minutes 30 seconds.");
     expect(say("GatePassed", { elapsed: 31 * 60 + 5 })).toMatch(/gate.*31 minutes 5 seconds/);
     expect(say("Finished", { elapsed: 78 * 60, penalties: 900, total: 93 * 60, withinLimit: true })).toBe(
-      "Finished, sir! 1 hour 18 minutes, and 15 minutes for touching marks: 1 hour 33 minutes, inside the 2½ hours allowed.");
+      "Finished, sir! 1 hour 18 minutes, and 15 minutes for touching marks: 1 hour 33 minutes, inside the 2½ hours allowed. That's thirteen minutes over my own time.");
     expect(say("Finished", { elapsed: 160 * 60, penalties: 0, total: 160 * 60, withinLimit: false })).toBe(
-      "Finished, sir: 2 hours 40 minutes, outside the 2½ hours allowed.");
+      "Finished, sir: 2 hours 40 minutes, outside the 2½ hours allowed. That's 1 hour 20 minutes over my own time.");
+  });
+
+  it("the master's remarks set her time against his own", () => {
+    expect(say("Finished", { elapsed: 77 * 60, penalties: 0, total: 77 * 60, withinLimit: true })).toMatch(/That's four minutes inside my own time\.$/);
+    expect(say("Finished", { elapsed: 80 * 60 + 40, penalties: 0, total: 80 * 60 + 40, withinLimit: true })).toMatch(/That's my own time, to the minute\.$/);
+    const unworked = trial();
+    unworked.exercise!.par = null;
+    unworked.exercise!.limit = null;
+    expect(describeEvent({ t: 600, type: "Finished", significance: 3, data: { elapsed: 600, penalties: 0, total: 600 } } as GameEvent, unworked)).toBe("Finished, sir! 10 minutes.");
   });
 
   it("warns of a mark left on the wrong side, and of a finish crossed too soon", () => {

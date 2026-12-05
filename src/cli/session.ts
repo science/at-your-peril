@@ -468,6 +468,8 @@ function course(s: Session): string[] {
   }
   if (v.elapsed !== null) out.push(`  time: ${duration(v.elapsed)}${v.penalties ? `, ${duration(v.penalties)} in penalties` : ""}`);
   out.push(`  par: ${v.par !== null ? duration(v.par) : "not worked out"}`);
+  const r = ex.result;
+  if (r) out.push(`  result: ${r.accomplished ? `accomplished, ${r.grade}` : `not accomplished, ${r.reason}`}`);
   return out;
 }
 

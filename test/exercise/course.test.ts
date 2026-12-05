@@ -66,6 +66,10 @@ describe("sailing a course", () => {
     expect(types(ev)).toEqual(["StartCrossed", "FinishEarly"]);
     expect(ev[1]).toMatchObject({ next: "1" });
     expect(p.finished).toBe(false);
+    expect(p.missed).toBe("1");
+    sailTrack(p, [[0, -50], [0, 50], [150, 900], [150, 1000], [100, 1100], [0, 1150], [-100, 1100], [-150, 1000]], 100);
+    expect(p.leg).toBe(1);
+    expect(p.missed).toBeUndefined();
   });
 
   it("passing outside the gate, or through it the wrong way, does not count", () => {

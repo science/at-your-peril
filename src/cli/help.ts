@@ -199,7 +199,7 @@ Timed courses round buoys, with written orders from the Port Admiral:
   npm start windward-leeward | out-and-back | out-and-back-tide | triangle | narrows | bring-to
 
   orders                      read the written orders again
-  course                      the legs, your progress, splits and par
+  course                      the legs, your progress, splits, par and the result
   marks                       each buoy and boat in sight: bearing and range by eye
 
 Con her yourself with the usual orders, or let the master do it:
@@ -216,6 +216,9 @@ The rules:
   - Touching a buoy or boat adds 15 minutes.
   - Each trial has a time allowed. Finishing with a mark not rounded does not count.
   - Par is the master's own time for the same trial, wind and seed. Beat it if you can.
+  - Finished inside the time allowed, a trial is accomplished, and graded: highly creditable
+    (at or inside par, no touches), creditable (within 15% of par), or satisfactory.
+    The course command gives the result once she has finished.
 ${more("sea-trials.md")}`,
     examples: { orders: ["round No. 1 to larboard", "make for No. 2", "bring to by the mark boat", "sail the course", "round the weather mark to larboard"], commands: ["orders", "course", "marks"] },
   },

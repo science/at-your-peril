@@ -144,11 +144,12 @@ export function describeEvent(e: GameEvent, world: World): string | null {
     case "Finished": {
       const elapsed = Number(d.elapsed), pen = Number(d.penalties), total = Number(d.total);
       const time = `${duration(elapsed)}${pen > 0 ? `, and ${duration(pen)} for touching marks: ${duration(total)}` : ""}`;
-      const limit = world.exercise?.limit ?? null;
-      if (limit === null) return `Finished, sir! ${time}.`;
+      const limit = world.exercise?.limit ?? null, par = world.exercise?.par ?? null;
+      const remark = par === null ? "" : ` ${againstPar(total, par)}`;
+      if (limit === null) return `Finished, sir! ${time}.${remark}`;
       return d.withinLimit === false
-        ? `Finished, sir: ${time}, outside the ${allowedWords(limit)} allowed.`
-        : `Finished, sir! ${time}, inside the ${allowedWords(limit)} allowed.`;
+        ? `Finished, sir: ${time}, outside the ${allowedWords(limit)} allowed.${remark}`
+        : `Finished, sir! ${time}, inside the ${allowedWords(limit)} allowed.${remark}`;
     }
     default: return null;
   }
@@ -180,6 +181,14 @@ const NUMBER_WORDS = ["no", "one", "two", "three", "four", "five", "six", "seven
 const minutesWords = (seconds: number) => { const m = Math.round(seconds / 60); return `${NUMBER_WORDS[m] ?? m} ${m === 1 ? "minute" : "minutes"}`; };
 
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+
+/** The master sets her time against his own: "That's four minutes inside my own time." */
+function againstPar(total: number, par: number): string {
+  const m = Math.round(Math.abs(total - par) / 60);
+  if (m === 0) return "That's my own time, to the minute.";
+  const by = m >= 60 ? duration(m * 60) : minutesWords(m * 60);
+  return `That's ${by} ${total < par ? "inside" : "over"} my own time.`;
+}
 
 const andList = (xs: string[]) => xs.length <= 1 ? xs.join("") : `${xs.slice(0, -1).join(", ")} and ${xs.at(-1)}`;
 

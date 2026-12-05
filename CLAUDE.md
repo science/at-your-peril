@@ -90,7 +90,8 @@ Record new decisions in `docs/design/decisions.md` as they are made.
   src/cli/lieutenant-corpus.ts import` reads the labels back. Their UAT journals under
   `journal/`: read them with the report after a session of play.
 - **Next:** working up (`docs/design/working-up.md`, approved 2026-12-04), in its order: W1
-  results and grades, W2 the board, W3 saves, W4 the day's end and the letters; then B1 to B5
+  results and grades (built: `src/exercise/result.ts`, the master's remarks against par), W2 the
+  board, W3 saves, W4 the day's end and the letters; then B1 to B5
   the hulk; C1 to C5 the boat (C1 is `world.ships[]`, alone and gated on the unchanged suite);
   G2 to G5 signals. Then gunnery in full (Part D: firing, reload, trajectory, dismounting, the
   damage model) at a target raft, added to the board. No firing at derelicts.
@@ -264,9 +265,9 @@ These project-specific rules apply on top of the cycle above:
 `./scripts/test.sh unit|typecheck|trials|viz`. For a single file, `npx vitest run <path>`. Do not
 run test runners by hand when the script covers them.
 
-**Test counts** (keep these current when adding tests): 1574 in 76 files, plus 11 browser tests
+**Test counts** (keep these current when adding tests): 1586 in 77 files, plus 11 browser tests
 and 1 live Jev test skipped by default: architecture 4, cli 110, command 1023, contact 6, core 51,
-crew 33, exercise 28, inspect 18, objects 3, orders 127, present 18, sailing 53, sea 3, ship 14,
+crew 33, exercise 38, inspect 19, objects 3, orders 127, present 19, sailing 53, sea 3, ship 14,
 time 14, trials 18, viz 39, weather 12.
 
 Tests that are slow, costly or that call external services must be **skipped by default** and

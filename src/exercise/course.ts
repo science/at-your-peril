@@ -34,6 +34,8 @@ export interface CourseProgress {
   finishT: number | null;
   /** Seconds added for touching marks. */
   penalties: number;
+  /** The mark that was still to round when she last crossed the finish too soon. */
+  missed?: string;
 }
 
 export type CourseEvent = { t: number } & (
@@ -99,6 +101,7 @@ export function stepCourse(course: Course, objects: readonly SeaObject[], p: Cou
       events.push({ t, type: "MarkRounded", mark: leg.mark, leg: p.leg, elapsed });
       p.splits.push({ leg: p.leg, elapsed });
       p.leg++;
+      delete p.missed;
       p.net = 0;
     }
   } else if (leg?.kind === "gate") {
@@ -107,6 +110,7 @@ export function stepCourse(course: Course, objects: readonly SeaObject[], p: Cou
       events.push({ t, type: "GatePassed", ends: leg.ends, leg: p.leg, elapsed });
       p.splits.push({ leg: p.leg, elapsed });
       p.leg++;
+      delete p.missed;
     }
   }
   const [f0, f1] = [at(objects, course.finish[0]), at(objects, course.finish[1])];
@@ -117,7 +121,8 @@ export function stepCourse(course: Course, objects: readonly SeaObject[], p: Cou
       events.push({ t, type: "Finished", elapsed, penalties: p.penalties, total: elapsed + p.penalties });
     } else {
       const next = course.legs[p.leg]!;
-      events.push({ t, type: "FinishEarly", next: next.kind === "mark" ? next.mark : next.ends[0] });
+      p.missed = next.kind === "mark" ? next.mark : next.ends[0];
+      events.push({ t, type: "FinishEarly", next: p.missed });
     }
   }
   return events;

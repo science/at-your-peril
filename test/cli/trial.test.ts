@@ -58,5 +58,7 @@ describe("sea trials, played through the REPL", () => {
     expect(ex.progress.splits.map((x) => x.leg)).toEqual([0, 1, 2]);
     expect(ex.progress.penalties).toBe(0); // the master touched nothing
     expect(say(s, "course", log).join("\n")).toMatch(/finish: .*\(finished\)/);
+    // The unwinding cost time, so the course command gives the result and its grade.
+    expect(say(s, "course", log).join("\n")).toMatch(/result: (accomplished, (satisfactory|creditable|highly creditable)|not accomplished, outside the time)/);
   });
 });

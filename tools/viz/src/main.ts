@@ -493,6 +493,8 @@ function trialPanel(frame: Frame): void {
   if (p.finished && p.total !== null) rows.push(`<div><b>total ${t(p.total)}</b></div>`);
   if (ex.limit !== null && ex.limit !== undefined) rows.push(`<div>allowed: ${t(ex.limit)}${p.elapsed !== null && !p.finished ? `, ${t(Math.max(0, ex.limit - p.elapsed - p.penalties))} left` : ""}</div>`);
   rows.push(`<div>par: ${ex.par !== null ? t(ex.par) : "not worked out"}${p.total !== null && ex.par ? ` (${p.total <= ex.par ? "inside by" : "outside by"} ${t(Math.abs(p.total - ex.par))})` : ""}</div>`);
+  const r = ex.result; // absent in recordings before 2026-12-04
+  if (r) rows.push(`<div><b>${r.accomplished ? `accomplished: ${r.grade}` : `not accomplished: ${r.reason}`}</b></div>`);
   box.innerHTML = rows.join("");
 }
 

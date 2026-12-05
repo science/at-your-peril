@@ -27,6 +27,7 @@ import type { Hand } from "../core/marks.ts";
 import type { Pt } from "../core/shapes.ts";
 import { legRay, waypoint } from "../exercise/course.ts";
 import { trialOrders } from "../exercise/orders.ts";
+import type { TaskResult } from "../exercise/result.ts";
 
 export const FRAME_VERSION = 1;
 
@@ -148,6 +149,8 @@ export interface ExerciseFrame {
   next: string | null;
   /** The captain's written orders for the trial, by paragraph. */
   orders: string[];
+  /** How it went, once finished or given up: accomplished or not, why not, and the grade (added 2026-12-04). */
+  result: TaskResult | null;
 }
 
 export type FrameEvent = GameEvent & { text: string | null };
@@ -350,6 +353,7 @@ function exerciseFrame(world: World): ExerciseFrame | null {
   const next = perceive(world).trial?.next;
   const base = {
     trial: ex.trial, title: ex.title, par: ex.par, limit: ex.limit, orders: trialOrders(world),
+    result: ex.result ? structuredClone(ex.result) : null,
     next: next ? `${next.name}${next.side ? ` to ${next.side}` : ""}` : null,
   };
   const p = ex.progress;

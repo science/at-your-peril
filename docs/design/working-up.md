@@ -2,7 +2,7 @@
 
 Status: **approved** (2026-12-04). The user settled the board, the pass rule, the ending and the
 signals in conversation, then reshaped the second new task into the ship's own boat sent ahead.
-Nothing is built yet. This plan reorganises sea trials (`milestone-1.5-sea-trials.md`): Part A's
+W1 (results and grades) is built; W2 onward is next. This plan reorganises sea trials (`milestone-1.5-sea-trials.md`): Part A's
 trials become stations on one board, Part B becomes the hulk, and Part C becomes the boat ahead.
 Part D (gunnery) joins the board later, unchanged.
 
@@ -369,8 +369,8 @@ in `CLAUDE.md` are kept current.
 
 1. **W0, this plan.** This document, and updates to the sea trials plan, the roadmap and the
    decision log.
-2. **W1, results.** `TaskResult`, grades, did not finish and abandoned, and the master's remarks
-   on finishing. Tests: each reason a task fails, the grade boundaries, the remarks.
+2. **W1, results (built).** `TaskResult`, grades, did not finish and abandoned, and the master's
+   remarks on finishing. Tests: each reason a task fails, the grade boundaries, the remarks.
 3. **W2, the board.** Stations from the wind frame, namespaced ids, `world.board`, the
    `working-up` scenario, starting by crossing a line or by order, abandoning, par for each
    station, touches on passage, `board`, and the god view's board layer and panel. Tests:

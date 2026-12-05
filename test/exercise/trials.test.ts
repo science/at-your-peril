@@ -79,6 +79,16 @@ describe("judging a trial in the world", () => {
     expect(fin.data!.elapsed).toBeCloseTo(w.exercise!.progress.finishT! - w.exercise!.progress.startT!, 6);
   });
 
+  it("a finished trial carries its result: accomplished inside the time, and graded against par", () => {
+    const { w } = sailIt("out-and-back", 90, (world, ev) => {
+      if (ev.some((e) => e.type === "StartCrossed")) { world.exercise!.par = 3600; world.exercise!.limit = 5400; }
+    });
+    const r = w.exercise!.result!;
+    expect(r).toMatchObject({ trial: "out-and-back", accomplished: true, reason: null, touches: 0, par: 3600, limit: 5400 });
+    expect(r.total).toBe(r.elapsed);
+    expect(r.grade).toBe(r.total! <= 3600 ? "highly creditable" : r.total! <= 3600 * 1.15 ? "creditable" : "satisfactory");
+  });
+
   it("touching a mark after the start adds fifteen minutes", () => {
     let moved = false;
     const { w, events } = sailIt("out-and-back", 5, (world, ev) => {

@@ -28,7 +28,8 @@ Each starts with Apollo under topsails, three cables short of the start line.
 ## Finding your way
 
 - `orders`: the written orders again: the course, the time allowed and the penalty.
-- `course`: the legs, which are done, the splits so far, and par.
+- `course`: the legs, which are done, the splits so far, par, and the result once she has
+  finished.
 - `marks`: each buoy and boat in sight, nearest first, with its compass bearing, its bearing
   relative to her head ("two points on the starboard bow") and its range by eye in cables.
 - `status`: the last part of the status line names the next mark, its bearing and range.
@@ -71,7 +72,19 @@ one mark, he asks which.
   is worked out when the trial loads, by letting him sail a copy of the world. Beat it, and you
   have conned her better than he would.
 
-When she finishes, the result is given in the officers' words, with the time, the penalties,
-and the time against par.
+When she finishes, the master gives the result: the time, the penalties, whether she was inside
+the time allowed, and her time against his own ("That's four minutes inside my own time.").
+
+## The result and the grade
+
+A trial is **accomplished** when she finishes inside the time allowed with every mark rounded.
+An accomplished trial is graded by her time, penalties included, against par:
+
+- **highly creditable:** at or inside par, with no touches;
+- **creditable:** within 15% of par;
+- **satisfactory:** anything else inside the time allowed.
+
+A trial finished outside the time allowed is not accomplished. `course` shows the result once she
+has finished.
 
 Next: [Reading the status line](status.md).

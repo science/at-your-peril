@@ -136,9 +136,18 @@ describe("a sea trial in the frame", () => {
     expect(ex.path[2]).toEqual(at("1"));
     expect(ex.progress).toMatchObject({ started: false, leg: 0, elapsed: null, penalties: 0, finished: false, total: null });
     expect(ex.next).toBe("the start line");
+    expect(ex.result).toBeNull();
     expect(ex.orders[0]).toBe("By the Port Admiral at Plymouth.");
     expect(ex.orders.at(-1)).toMatch(/at your peril\.$/);
     expect(JSON.parse(JSON.stringify(ex))).toEqual(ex);
+  });
+
+  it("carries the result once she has finished", async () => {
+    const { createTrial } = await import("../../src/exercise/trials.ts");
+    const w = createTrial("out-and-back", 1, { par: false });
+    const result = { trial: "out-and-back", title: "Out and back", accomplished: true, grade: "creditable" as const, reason: null, elapsed: 3000, penalties: 0, total: 3000, touches: 0, par: 2800, limit: 5400, splits: [] };
+    w.exercise!.result = result;
+    expect(snapshot(w).exercise!.result).toEqual(result);
   });
 
   it("a station-keeping trial carries the station; no trial, no exercise", async () => {

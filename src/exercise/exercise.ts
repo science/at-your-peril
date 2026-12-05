@@ -8,8 +8,9 @@ import { sideOf, type Pt } from "../core/shapes.ts";
 import type { RouteLeg } from "../crew/pilot.ts";
 import type { SeaObject } from "../objects/objects.ts";
 import { createProgress, legRay, stepCourse, waypoint, type Course, type CourseEvent, type CourseProgress } from "./course.ts";
+import { finishedResult, PENALTY_PER_TOUCH, type TaskResult } from "./result.ts";
 
-export const PENALTY_PER_TOUCH = 15 * 60; // s
+export { PENALTY_PER_TOUCH };
 
 /** Keep station by an object: within `within` (m), with less than `maxSpeed` (m/s) through the water, for `hold` seconds. */
 export interface Station { object: string; within: number; hold: number; maxSpeed: number; upwind: number }
@@ -35,6 +36,8 @@ interface ExerciseBase {
   limit: number | null;
   /** The time allowed has run out (reported once). */
   expired: boolean;
+  /** How it went, once she has finished (or given it up). */
+  result: TaskResult | null;
 }
 export type Exercise =
   | ExerciseBase & { kind: "course"; course: Course; progress: CourseProgress }
@@ -48,11 +51,11 @@ export type ExerciseEvent = CourseEvent | ({ t: number } & (
 ));
 
 export function courseExercise(trial: string, title: string, course: Course, parSail = "plain sail"): Exercise {
-  return { trial, title, par: null, parSail, limit: null, expired: false, kind: "course", course, progress: createProgress() };
+  return { trial, title, par: null, parSail, limit: null, expired: false, result: null, kind: "course", course, progress: createProgress() };
 }
 
 export function stationExercise(trial: string, title: string, station: Station, parSail = "plain sail"): Exercise {
-  return { trial, title, par: null, parSail, limit: null, expired: false, kind: "station", station, progress: { started: true, startT: 0, heldFor: 0, finished: false, finishT: null, penalties: 0 } };
+  return { trial, title, par: null, parSail, limit: null, expired: false, result: null, kind: "station", station, progress: { started: true, startT: 0, heldFor: 0, finished: false, finishT: null, penalties: 0 } };
 }
 
 /** The objects a trial is about: touching any of them costs a penalty. */
@@ -67,7 +70,11 @@ export function stepExercise(ex: Exercise, objects: readonly SeaObject[], p0: Pt
   const events = judge(ex, objects, p0, p1, speed, dt, t, touched);
   const p = ex.progress;
   // The time allowed, penalties included: a warning once when it runs out; a finish is marked inside or outside it.
-  for (const e of events) if (e.type === "Finished") e.withinLimit = ex.limit === null || e.total <= ex.limit;
+  for (const e of events) {
+    if (e.type !== "Finished") continue;
+    e.withinLimit = ex.limit === null || e.total <= ex.limit;
+    ex.result = finishedResult(ex);
+  }
   if (ex.limit !== null && p.started && !p.finished && !ex.expired && t - p.startT! + p.penalties > ex.limit) {
     ex.expired = true;
     events.push({ t, type: "TimeExpired", limit: ex.limit });
