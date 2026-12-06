@@ -86,11 +86,32 @@ export function planSailChange(ship: ShipState, cls: ShipClass, preset: string, 
   return [...reduce, ...increase].map((x) => x.a);
 }
 
-/** Order a new sail plan. Replaces any jobs not yet done. */
+/**
+ * Order a new sail plan. Work already under way is kept where the new plan still wants it: a
+ * job on the same sail doing the same thing keeps its time, and a sail clewed up for a furl
+ * is still stowed if the new plan wants it in. Such a job goes to the head of its lane, since
+ * the men are already at it. Any other job not yet done is dropped, and its sail left as it is.
+ */
 export function orderSailPlan(h: SailHandling, ship: ShipState, cls: ShipClass, preset: string, windKn: number): void {
+  const started = Object.values(h.lanes).flatMap((q) => q.filter((a) => a.elapsed > 0));
+  const plan = resolvePreset(cls, preset);
+  const jobs = planSailChange(ship, cls, preset, windKn);
+  const kept: SailAction[] = [];
+  for (const old of started) {
+    const same = jobs.find((a) => a.sail === old.sail && a.op === old.op);
+    if (same) {
+      same.elapsed = Math.min(old.elapsed, same.duration);
+      same.clewedUp = old.clewedUp;
+      kept.push(same);
+    } else if (old.op === "furl" && old.clewedUp && !plan[old.sail]!.set) {
+      // Clewed up already, so the new plan sees it as in: finish stowing it.
+      old.reef = plan[old.sail]!.reef;
+      kept.push(old);
+    }
+  }
   h.target = preset;
   h.lanes = {};
-  for (const a of planSailChange(ship, cls, preset, windKn)) (h.lanes[a.lane] ??= []).push(a);
+  for (const a of [...kept, ...jobs.filter((j) => !kept.includes(j))]) (h.lanes[a.lane] ??= []).push(a);
 }
 
 /** Leave these sails as they are: drop any jobs on them from the plan in hand. */

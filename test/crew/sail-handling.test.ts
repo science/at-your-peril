@@ -75,6 +75,69 @@ describe("sail handling", () => {
     expect(h.lanes.fore![0]!.sail).toBe("fore-topgallant"); // still being stowed
   });
 
+  describe("a new order keeps the work already done (working-the-sails.md, R1)", () => {
+    const step = (h: ReturnType<typeof createSailHandling>, ship: ShipState, seconds: number) => {
+      for (let t = 0; t < seconds; t += DT) stepSailHandling(h, ship, DT);
+    };
+
+    it("a job the new plan still needs keeps its time: the UAT sequence, 18 s and 50 s apart", () => {
+      const ship = frigate("all plain sail");
+      const h = createSailHandling();
+      orderSailPlan(h, ship, APOLLO, "topsails", 14);
+      step(h, ship, 18);
+      const royal = h.lanes.fore![0]!;
+      expect(royal.sail).toBe("fore-royal");
+      orderSailPlan(h, ship, APOLLO, "double-reefed topsails", 14);
+      expect(h.lanes.fore![0]!.sail).toBe("fore-royal");
+      expect(h.lanes.fore![0]!.elapsed).toBeCloseTo(18, 5);
+      step(h, ship, 50);
+      const before = Object.fromEntries(Object.entries(h.lanes).map(([lane, q]) => [lane, { sail: q[0]?.sail, op: q[0]?.op, elapsed: q[0]?.elapsed ?? 0 }]));
+      orderSailPlan(h, ship, APOLLO, "storm staysails", 14);
+      for (const [lane, was] of Object.entries(before)) {
+        const head = h.lanes[lane]?.[0];
+        if (head && was.elapsed > 0 && head.sail === was.sail && head.op === was.op) expect(head.elapsed).toBeCloseTo(was.elapsed, 5);
+      }
+      // The fore royal was clewed up in the first order's time and is still being stowed.
+      expect(h.lanes.fore![0]!.sail).toBe("fore-royal");
+      expect(h.lanes.fore![0]!.elapsed).toBeCloseTo(68, 5);
+    });
+
+    it("the same order given twice takes no longer than once", () => {
+      const once = frigate("plain sail");
+      const t1 = handle(once, "topsails", 19).t;
+      const twice = frigate("plain sail");
+      const h = createSailHandling();
+      orderSailPlan(h, twice, APOLLO, "topsails", 19);
+      step(h, twice, 60);
+      orderSailPlan(h, twice, APOLLO, "topsails", 19);
+      let t = 60;
+      for (; t < 3600 && !sailPlanDone(h); t += DT) stepSailHandling(h, twice, DT);
+      expect(t).toBeCloseTo(t1, 0);
+      expect(matches(twice, "topsails")).toBe(true);
+    });
+
+    it("a sail clewed up for a furl is still furled when the new plan also wants it in", () => {
+      const ship = frigate("plain sail");
+      const h = createSailHandling();
+      orderSailPlan(h, ship, APOLLO, "topsails", 19);
+      step(h, ship, 60);
+      expect(ship.sails["fore-topgallant"]!.set).toBe(false); // clewed up, not yet stowed
+      orderSailPlan(h, ship, APOLLO, "storm staysails", 19);
+      expect(h.lanes.fore![0]).toMatchObject({ sail: "fore-topgallant", op: "furl" });
+      expect(h.lanes.fore![0]!.elapsed).toBeCloseTo(60, 5);
+    });
+
+    it("a job the new plan does not need is dropped, and the sail is left as it is", () => {
+      const ship = frigate("plain sail");
+      const h = createSailHandling();
+      orderSailPlan(h, ship, APOLLO, "topsails", 19);
+      step(h, ship, 10); // the topgallants are being clewed up, still drawing
+      orderSailPlan(h, ship, APOLLO, "plain sail", 19);
+      expect(sailPlanDone(h)).toBe(true);
+      expect(matches(ship, "plain sail")).toBe(true);
+    });
+  });
+
   it("does not try to set a sail that has been carried away", () => {
     const ship = frigate("double-reefed topsails");
     ship.sails["fore-topgallant"]!.lost = true;
