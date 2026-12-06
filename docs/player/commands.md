@@ -185,9 +185,10 @@ Also found by: officer, answer, answers, reply, master, lieutenant, silence, que
 ```text
 OFFICERS
 
-  The master          sail (too much, too little, studding sails forward of the beam, headed),
-                      and dangers on the course: a buoy ahead, a mark on the wrong hand,
-                      finishing early, standing on too far, losing the station
+  The master          sail (too much, too little, studding sails forward of the beam, headed,
+                      canvas flogging in a wind that will split it), and dangers on the
+                      course: a buoy ahead, a mark on the wrong hand, finishing early,
+                      standing on too far, losing the station
   The first lieutenant  your aims: ground made toward the mark, the time allowed
   The officer of the watch  cries out when she is about to touch something
 

@@ -1,6 +1,6 @@
 # Working the Sails: Spill, Clew Up, Furl, and Canvas That Splits
 
-Status: **approved** (2026-12-05), with the user's answers to its decisions below. **Building: R1 to R5 built.** Research: `docs/references/sail-handling.md`, with
+Status: **approved** (2026-12-05), with the user's answers to its decisions below. **Building: R1 to R6 built.** Research: `docs/references/sail-handling.md`, with
 the period texts kept in `docs/references/sources/`. Steps are numbered R1 to R7. The hoy
 (`the-hoy.md`, being built) adds "shiver" and "fill"; this plan builds on those orders and
 does not change them.
@@ -409,6 +409,9 @@ pushed, because both change `world.ts`, the god view and the sail orders.
    - Tests: the finding fires after its grace period when a sail's hazard is above zero, or
      will be at the top of the force; yes furls; no silences by the re-raise rule; it does not
      fire for canvas drawing normally.
+   - As built (decision log 2026-12-05): two finding kinds, `shaking-canvas` and
+     `flogging-in-gear` (`canvasChecks` in `src/orders/officers.ts`), a minute's grace, and a new
+     order `fill` for the yes; the god view's officers panel shows them with their clocks.
 7. **R7, the drill scenario, the demo and the record.**
    - The `sail-drill` scenario; `test/cli/sail-drill.test.ts` plays the demo script above;
      the sail table checked current (`test/trials/sail-table.test.ts`); the decision log,

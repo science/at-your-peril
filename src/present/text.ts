@@ -253,6 +253,7 @@ export const FINDING_NAMES: Record<FindingKind, string> = {
   "finish-early": "finishing early", overstood: "standing on too far", "not-making-ground": "ground made",
   "time-at-risk": "the time allowed", "losing-station": "losing the station",
   "board-done": "every exercise performed", "next-station": "the next station",
+  "shaking-canvas": "canvas shaking itself to pieces", "flogging-in-gear": "canvas flogging in its gear",
 };
 
 const ROLE_NAMES: Record<OfficerRole, string> = { master: "Master", "officer-of-the-watch": "Officer of the watch", "first-lieutenant": "First lieutenant" };
@@ -364,6 +365,14 @@ export function inquiryWords(q: Pick<Inquiry, "kind" | "facts"> & { proposal?: O
       return studdingIn(world, proposed) && !studdingSetNow(world)
         ? `She'd carry her studding sails, sir, ${WIND_WITH[pos]}: ${gainWords(Number(f.gainKn))} more, I make it. Shall I set them?`
         : `She'll bear more sail than this, sir, ${WIND_WITH[pos]}: ${gainWords(Number(f.gainKn))} more under ${proposed}, I make it. Shall I make sail?`;
+    case "shaking-canvas":
+      return f.plural === "yes"
+        ? `${cap(f.sails!)} are shaking themselves to pieces, sir. Shall I fill them?`
+        : `${cap(f.sails!)} is shaking itself to pieces, sir. Shall I fill it?`;
+    case "flogging-in-gear":
+      return f.plural === "yes"
+        ? `${cap(f.sails!)} are flogging in their gear, sir. They'll split if they're not handed. Shall I furl them?`
+        : `${cap(f.sails!)} is flogging in its gear, sir. It'll split if it's not handed. Shall I furl it?`;
     case "pressed-hard":
       return `${f.why === "straining" ? "She's over-pressed, sir, and I'm afraid of the spars." : "She's carrying more sail than she'll bear if it freshens, sir."} Shall I shorten sail to ${proposed}?`;
   }
@@ -376,6 +385,8 @@ export function inquiryQuestion(q: Pick<Inquiry, "kind" | "facts" | "role"> & { 
   switch (q.kind) {
     case "studding-forward-of-beam": return "Shall I take in the studding sails?";
     case "headed": return "Shall we keep her full and by?";
+    case "shaking-canvas": return `Shall I fill ${q.facts.sails}?`;
+    case "flogging-in-gear": return `Shall I furl ${q.facts.sails}?`;
     case "could-carry-more":
       return studdingIn(world, proposed) && !studdingSetNow(world) ? "Shall I set the studding sails?" : `Shall I make sail: ${proposed}?`;
     case "pressed-hard":

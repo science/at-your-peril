@@ -61,6 +61,21 @@ export function sailsNamed(cls: ShipClass, words: string): NamedSails | null {
   return spec ? { ids: [spec.id], name: `the ${spec.name}`, plural: !!spec.studding } : null;
 }
 
+/**
+ * How an officer names these sails: a kind on every mast that carries it ("the topgallants"), one
+ * sail ("the main topsail"), or each in turn ("the fore topgallant and the main topgallant").
+ */
+export function nameOfSails(cls: ShipClass, ids: string[]): { name: string; plural: boolean } {
+  const want = [...ids].sort().join(",");
+  for (const g of GROUPS) {
+    const has = cls.sails.filter((x) => g.pick(x, cls)).map((x) => x.id).sort().join(",");
+    if (has === want && ids.length > 1) return { name: g.name, plural: true };
+  }
+  const names = ids.map((id) => `the ${cls.sails.find((x) => x.id === id)?.name ?? id}`);
+  if (names.length === 1) return { name: names[0]!, plural: false };
+  return { name: `${names.slice(0, -1).join(", ")} and ${names.at(-1)}`, plural: true };
+}
+
 /** Whether canonical sail words name a kind on every mast ("topgallants"), not a single sail. */
 export function isSailGroup(canonical: string): boolean {
   return GROUPS.some((g) => g.words[0] === canonical);

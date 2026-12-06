@@ -20,13 +20,16 @@ import { toKnots } from "../core/units.ts";
 import { makeSail } from "../crew/master.ts";
 import type { Telemetry } from "../sailing/step.ts";
 import type { OrderSpec, GameEvent } from "./types.ts";
-import { recommendSail, steeredTwa, type SailJudgement } from "./judgement.ts";
+import { designWindKn, recommendSail, steeredTwa, type SailJudgement } from "./judgement.ts";
+import { nameOfSails } from "../ship/groups.ts";
 import { BOARD_KINDS, createLieutenant, COURSE_KINDS, lieutenantChecks, type LieutenantState } from "./lieutenant.ts";
 import type { World } from "./world.ts";
 
 export type FindingKind =
   /** The master's: how she is sailing. */
   | "studding-forward-of-beam" | "headed" | "could-carry-more" | "pressed-hard"
+  /** The master's: canvas flogging in a wind that will split it (working-the-sails.md, R6). */
+  | "shaking-canvas" | "flogging-in-gear"
   /** The first lieutenant's: whether this will get the captain what he wants (lieutenant.ts). */
   | "standing-into-danger" | "wrong-side" | "finish-early" | "overstood" | "not-making-ground" | "time-at-risk" | "losing-station"
   /** The first lieutenant's, on the working-up board: every exercise performed, and the next station (lieutenant.ts). */
@@ -202,6 +205,10 @@ const PRESSED_ON = 0.85, PRESSED_OFF = 0.8;
 const PRESSED_WORSE = 0.95;
 /** Speed a larger plan must gain before he offers it (kn). */
 const MORE_SAIL_GAIN = 0.5;
+/** Flogging canvas: the master speaks a minute after he sees it, the danger being quick (working-the-sails.md, R6). */
+const FLOGGING_GRACE = 60;
+/** Flogging canvas at risk above this ratio of wind to its limit at the top of the force; clear below FLOGGING_OFF. */
+const FLOGGING_ON = 1, FLOGGING_OFF = 0.97;
 /** Under the standing order, seconds after a material change before he judges the sail afresh: she settles first. */
 const SETTLE = 30;
 
@@ -277,7 +284,7 @@ export function stepOfficers(world: World, events: GameEvent[], tel: Telemetry, 
 
   // Hove to, she is stopped on purpose: nothing about her sailing to notice. The first lieutenant
   // still minds the objectives: the clock may be running.
-  const seen = [...(m?.kind === "heave-to" ? [] : checks(world, twa)), ...lieutenantChecks(world, events)];
+  const seen = [...(m?.kind === "heave-to" ? [] : checks(world, twa)), ...canvasChecks(world, tel), ...lieutenantChecks(world, events)];
   o.findings = seen.map(({ due, notBefore, grace: own, ...f }) => {
     const since = o.findings.find((x) => x.kind === f.kind)?.since ?? t;
     const grace = own ?? GRACE[f.nature];
@@ -358,6 +365,37 @@ export function closeInquiry(world: World): void {
  * failure still far off); `due` sets the time outright.
  */
 export type Seen = Omit<Finding, "since" | "dueAt" | "grace"> & { due?: number; notBefore?: number; grace?: number };
+
+/**
+ * Canvas shivering or hanging in its gear that will split in this wind: now, or at the top of the
+ * force, judged from the mean wind as he judges the sail. Canvas let fly, or spilled while it is
+ * clewed up, he leaves to the crew, who are at it already. A shivered sail he would fill, unless a
+ * manoeuvre has the yards; canvas in its gear he would furl.
+ */
+function canvasChecks(world: World, tel: Telemetry): Seen[] {
+  const o = world.officers, { cls } = world;
+  const was = (k: FindingKind) => o.findings.some((f) => f.kind === k);
+  const nowKn = toKnots(world.wind.meanSpeed + world.wind.gust), meanKn = toKnots(world.wind.meanSpeed);
+  if (nowKn < 1) return [];
+  const atTop = designWindKn(meanKn) / nowKn, atMean = meanKn / nowKn;
+  const risky = (how: "shivering" | "gear", kind: FindingKind) => cls.sails.filter((spec) => {
+    const c = tel.canvas[spec.id];
+    return c?.flogging === how && (c.rate > 0 || c.ratio * atTop > (was(kind) ? FLOGGING_OFF : FLOGGING_ON));
+  });
+  const out: Seen[] = [];
+  const raise = (kind: FindingKind, sails: typeof cls.sails, proposal: Extract<OrderSpec, { kind: "fill" | "handle-sail" }>) => {
+    const ids = sails.map((x) => x.id);
+    // Worse when it is at risk in the mean wind now, not only in the gusts at the top of the force.
+    const level = sails.some((x) => tel.canvas[x.id]!.ratio * atMean > 1) ? 1 : 0;
+    const { name, plural } = nameOfSails(cls, ids);
+    out.push({ kind, role: "master", nature: "harm", grace: FLOGGING_GRACE, level, matter: ids.join(","), facts: { sails: name, plural: plural ? "yes" : "no" }, proposal: { ...proposal, name } });
+  };
+  const shaking = world.crew.manoeuvre ? [] : risky("shivering", "shaking-canvas");
+  if (shaking.length) raise("shaking-canvas", shaking, { kind: "fill", groups: [...new Set(shaking.map((x) => x.trim))], name: "" });
+  const gear = risky("gear", "flogging-in-gear");
+  if (gear.length) raise("flogging-in-gear", gear, { kind: "handle-sail", work: "furl", sails: gear.map((x) => x.id), name: "" });
+  return out;
+}
 
 /** What the competent master sees now. */
 function checks(world: World, twa: number): Seen[] {

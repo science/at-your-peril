@@ -15,6 +15,11 @@ decide.
   - her sail: too much for the wind ("She's over-pressed, sir"), less than she could carry,
     studding sails set with the wind forward of the beam, and being headed (the wind shifting
     toward her bow, so she should come off it);
+  - canvas flogging in a wind that will split it, now or at the top of the present force: a sail
+    left shivering ("The main topsail is shaking itself to pieces, sir. Shall I fill it?"), or
+    hanging in its gear ("The topgallants are flogging in their gear, sir. They'll split if
+    they're not handed. Shall I furl them?"). He speaks a minute after he sees it, because the
+    danger is quick. Canvas let fly he leaves to the hands, who clew it up at once;
   - dangers on the course, in a sea trial: a buoy or boat she is standing toward, a mark she
     will pass on the wrong hand, crossing the finish with a mark still to round, standing on
     past the point where she could fetch the mark on the other tack, and losing her station
@@ -78,7 +83,9 @@ because a yes gives an order.
 Each kind of matter has its own wait, which doubles with each no, up to a limit:
 
 - **Danger** (a buoy ahead): 2 minutes, doubling to at most 8.
-- **Harm to her sailing** (studding sails forward of the beam, headed): 10 minutes, to at most 30.
+- **Harm to her sailing** (studding sails forward of the beam, headed, flogging canvas): 10
+  minutes, to at most 30. Flogging canvas he raises again at once if the mean wind itself, not
+  only its gusts, comes to be enough to split it.
 - **Strain on the spars** (over-pressed): 5 minutes, to at most 20.
 - **A chance missed** (she could carry more sail): 15 minutes, to at most 60.
 - **Your aims** (the wrong hand, standing on too far, the time allowed): once only, unless it

@@ -187,6 +187,7 @@ export function describeOrder(spec: OrderSpec): string {
     case "make-sail": return `make sail: ${spec.preset}`;
     case "carry-sail": return "carry all the sail she will bear";
     case "handle-sail": return sailWorkWords(spec.work, spec.name).order;
+    case "fill": return `fill ${spec.name}`;
     case "beat-to": return `beat to ${compassName(spec.bearing)}, ${distanceWords(spec.distanceNm)}`;
     case "sail-course": return "sail the course";
     case "round": return `round ${spec.name}${spec.side ? ` to ${spec.side}` : ""}`;

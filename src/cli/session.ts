@@ -607,6 +607,7 @@ function acknowledge(spec: OrderSpec, world: World, canvas: number): string {
       const words = sailWorkWords(spec.work, spec.name).order;
       return `${words.charAt(0).toUpperCase()}${words.slice(1)}, aye aye, sir.${spec.work === "let-fly" ? " Let go the sheets!" : ""}`;
     }
+    case "fill": return `Fill ${spec.name}, aye aye, sir.`;
     case "beat-to": return `Aye aye, sir. We'll work up to it.`;
     case "sail-course": return "Sail the course, aye aye, sir.";
     case "round": return `Round ${spec.name}${spec.side ? `, leaving it to ${spec.side}` : ""}. Aye aye, sir.`;

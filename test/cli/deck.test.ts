@@ -95,6 +95,16 @@ describe("orders for named sails, as typed (working-the-sails.md, R5)", () => {
   });
 });
 
+describe("the master warns of canvas shaking itself to pieces (working-the-sails.md, R6)", () => {
+  it("asks a minute after the topsail is shivered in force 7; yes fills it", () => {
+    const s = createSession(frigateAtSea({ heading: 90, windKn: 29, speedKn: 5, preset: "close-reefed topsails" }));
+    say(s, "shiver the main topsail");
+    expect(say(s, "wait 3")).toMatch(/Master: The main topsail is shaking itself to pieces, sir\. Shall I fill it\?/);
+    expect(say(s, "yes")).toMatch(/^Fill the main topsail, aye aye, sir\./);
+    expect(s.clock.world.ship.trim.main.mode).toBe("auto");
+  });
+});
+
 describe("grapple, boarders away, cast off", () => {
   it("off the hoy, there is nothing to grapple; nothing fast to cast off; no boarders to send", () => {
     const s = game();

@@ -123,8 +123,10 @@ Record new decisions in `docs/design/decisions.md` as they are made.
   "clew up the topgallants", "haul up the courses", "furl the royals", "set the courses", "let fly
   the topgallant sheets", "reef the fore topsail" (the order `handle-sail`, a sail target built
   from the plan in hand); "spill the sails" and "fill the sails" (deck orders); "spill the sails
-  and set topsails" reads as the plan; Jev's `handle_sail` verb, re-recorded live. Next R6: the
-  master warns of flogging canvas; then R7, the `sail-drill` scenario and its demo.
+  and set topsails" reads as the plan; Jev's `handle_sail` verb, re-recorded live. R6 built: the
+  master warns of canvas shivering or in its gear in a wind that will split it, now or at the top
+  of the force (`shaking-canvas`, `flogging-in-gear`; yes fills, through the new order `fill`, or
+  furls). Next R7: the `sail-drill` scenario and its demo.
 - **Also waiting on the user:** `docs/review/lieutenant-labels.txt`, now only the 15 close calls,
   nearly all the first lieutenant's "we gain nothing on the mark". `npx tsx
   src/cli/lieutenant-corpus.ts import` reads the labels back. Their UAT journals under
@@ -312,9 +314,9 @@ These project-specific rules apply on top of the cycle above:
 `./scripts/test.sh unit|typecheck|trials|viz`. For a single file, `npx vitest run <path>`. Do not
 run test runners by hand when the script covers them.
 
-**Test counts** (keep these current when adding tests): 2052 in 105 files, plus 14 browser tests and
-1 live Jev test skipped by default: architecture 4, cli 169, command 1217, contact 13, core 51, crew
-55, exercise 99, inspect 23, objects 11, orders 190, present 23, sailing 72, sea 3, ship 32, time 14,
+**Test counts** (keep these current when adding tests): 2062 in 106 files, plus 14 browser tests and
+1 live Jev test skipped by default: architecture 4, cli 170, command 1217, contact 13, core 51, crew
+55, exercise 99, inspect 23, objects 11, orders 199, present 23, sailing 72, sea 3, ship 32, time 14,
 trials 19, viz 45, weather 12.
 
 Tests that are slow, costly or that call external services must be **skipped by default** and

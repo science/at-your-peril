@@ -1,6 +1,7 @@
 /** The captain's orders as the simulation executes them. */
 import type { Hand } from "../core/marks.ts";
 import type { SailWork } from "../ship/groups.ts";
+import type { TrimGroupId } from "../ship/types.ts";
 
 export type OrderSpec =
   /**
@@ -27,6 +28,11 @@ export type OrderSpec =
    * officer says them ("the courses").
    */
   | { kind: "handle-sail"; work: SailWork; sails: string[]; name: string }
+  /**
+   * Fill sails shivered, spilled or aback: their yards trimmed to draw again, at once (the master's
+   * proposal for canvas shaking itself to pieces). `name` is how the officer says them.
+   */
+  | { kind: "fill"; groups: TrimGroupId[]; name: string }
   /** Work up to a point this far away on this bearing from where she is now. */
   | { kind: "beat-to"; bearing: number; distanceNm: number }
   /** Sea trials: the master sails what is left of the course. */

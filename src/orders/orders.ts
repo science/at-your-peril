@@ -27,6 +27,12 @@ export function issueOrder(world: World, spec: OrderSpec): Order {
   const order: Order = { id: world.nextOrderId++, spec, issuedAt: world.t, status: "active" };
   const { crew, ship } = world;
   const env = envOf(world);
+  if (spec.kind === "fill") {
+    // Done as soon as said: the yards are trimmed to draw, whatever else is in hand.
+    for (const g of spec.groups) if (ship.trim[g].mode === "luff" || ship.trim[g].mode === "aback") ship.trim[g].mode = "auto";
+    order.status = "completed";
+    return order;
+  }
   if (spec.kind === "handle-sail") {
     // Named sails are worked as ordered, hove to or not; the rest go on as they were going.
     if (world.sailOrder) world.sailOrder.status = "belayed";
@@ -188,7 +194,7 @@ export function stepsTogether(specs: OrderSpec[]): 1 | 2 {
 
 /** Whether the order is a sail order, which runs alongside the helm or manoeuvre order in force. */
 export function isSailOrder(spec: OrderSpec): boolean {
-  return spec.kind === "make-sail" || spec.kind === "carry-sail" || spec.kind === "handle-sail";
+  return spec.kind === "make-sail" || spec.kind === "carry-sail" || spec.kind === "handle-sail" || spec.kind === "fill";
 }
 
 function objectAt(world: World, id: string): { x: number; y: number } {
@@ -242,6 +248,7 @@ export function endsDefinitely(spec: OrderSpec): boolean {
     case "heave-to":
     case "make-sail":
     case "handle-sail":
+    case "fill": // done as soon as given
     case "beat-to":
     case "sail-course":
     case "round":

@@ -189,6 +189,10 @@ Canvas splits in two ways:
 
   Flogging canvas above its limit also jerks at its spar and strains it.
 
+  The master watches for this. A minute after he sees canvas shivering or in its gear in a wind
+  that will split it (now, or at the top of the present force), he asks to fill it or furl it.
+  See [Officers](officers.md).
+
 `sails` lists the plans, then any canvas in its gear, let fly or split:
 
 ```

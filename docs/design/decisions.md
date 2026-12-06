@@ -55,6 +55,29 @@ line counted as rounding it.
   the mark itself, as in the narrows, where the buoys lie in a row, is not a free pass and is
   left out.
 
+## 2026-12-05 (working the sails R6: the master warns of flogging canvas)
+
+Built as `working-the-sails.md` section 6 planned, with these choices:
+
+- **Two kinds of finding, not one:** `shaking-canvas` (a sail shivered, spilled by "spill the
+  sails", or otherwise luffed) and `flogging-in-gear`. They propose different orders, and a
+  captain who silences one kind ("don't trouble me with such things") has not silenced the other.
+  Both are the master's, of the nature harm, so the re-raise rule for harm governs them.
+- **At risk means above its limit now, or at the top of the present force.** The ratio of wind to
+  limit is scaled from the wind of the moment to the top of the Beaufort force (`designWindKn`),
+  so a gust does not set him talking and a lull does not quiet him. It clears 3 % below the line.
+  Measured on the Apollo: the topgallants in their gear reach their limit at about 31 knots of
+  mean wind, so he says nothing in force 6 (top 27) and asks in force 7 (top 33); a shivering
+  topsail reaches its limit at about 30.
+- **A minute's grace** (`FLOGGING_GRACE`), shorter than harm's usual two minutes, because the danger
+  is quick. **Level 1** when the mean wind itself is above the limit, so a matter he raised for
+  the gusts at the top of the force is raised again at once if the wind rises to it.
+- **Filling is a new order, `fill`,** done the moment it is given (the yards trimmed to draw), so
+  that a yes can carry it out as the captain's order like any other proposal. It is not refused
+  in a manoeuvre, but he does not propose it while a manoeuvre (or heaving to) has the yards.
+- **Canvas let fly or spilled for a clew-up is left to the crew,** who are at it already; his clock
+  waits while sail is being worked in any case.
+
 ## 2026-12-05 (working the sails R5: orders for named sails, and spill the sails)
 
 Built as `working-the-sails.md` section 5 planned, with these choices:
