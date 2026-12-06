@@ -5,8 +5,9 @@
 import { Rng } from "../../src/core/rng.ts";
 import { knots } from "../../src/core/units.ts";
 import { APOLLO } from "../../src/ship/classes/apollo.ts";
+import { CUTTER } from "../../src/ship/classes/cutter.ts";
 import { createShip } from "../../src/ship/ship.ts";
-import type { ShipState } from "../../src/ship/types.ts";
+import type { ShipClass, ShipState } from "../../src/ship/types.ts";
 import { stepShip, type Env, type Telemetry } from "../../src/sailing/step.ts";
 import { createWind, currentWind, stepWind, type WindState } from "../../src/weather/wind.ts";
 import { probableWaveHeight } from "../../src/weather/beaufort.ts";
@@ -18,7 +19,12 @@ export const DT = 0.5;
 /** Apollo's best course to windward in force 5 (from the polar, see npm run trials). */
 export const CLOSE_HAULED = 61.875;
 
+/** The cutter's close-hauled course: five and a half points off the wind (ships-boats.md). */
+export const BOAT_CLOSE_HAULED = 62;
+
 export interface Scenario {
+  /** Her class; left out, the Apollo. */
+  cls?: ShipClass;
   ship: ShipState;
   helm: HelmState;
   wind: WindState;
@@ -44,6 +50,23 @@ export function closeHauled(opts: { preset: string; windKn: number; waveHeight?:
   return s;
 }
 
+/**
+ * A cutter close-hauled on the starboard tack (wind from 062°, heading north) under a sail plan,
+ * settled for a minute under her coxswain. Steady wind unless `gusts`.
+ */
+export function boatCloseHauled(opts: { preset?: string; windKn: number; waveHeight?: number; seed?: number; gusts?: boolean; training?: number }): Scenario {
+  const ship = createShip(CUTTER, { name: "Cutter", preset: opts.preset ?? "both lugs", heading: 0, speed: knots(3) });
+  if (opts.training !== undefined) ship.crew = { ...ship.crew, training: opts.training };
+  const wind = createWind({ dirFrom: BOAT_CLOSE_HAULED, speed: knots(opts.windKn) },
+    opts.gusts ? undefined : { gustFraction: 0, gustTau: 25, veerSd: 0, veerTau: 900 });
+  const s: Scenario = {
+    cls: CUTTER, ship, wind, helm: createHelm({ kind: "wind", twa: BOAT_CLOSE_HAULED }),
+    waveHeight: opts.waveHeight ?? probableWaveHeight(opts.windKn), rng: new Rng(opts.seed ?? 1), t: 0,
+  };
+  runScenario(s, 60);
+  return s;
+}
+
 export function envOf(s: Scenario): Env {
   return { wind: currentWind(s.wind), waveHeight: s.waveHeight, current: { east: 0, north: 0 } };
 }
@@ -61,7 +84,7 @@ export function runScenario(
     const e = envOf(s);
     if (opts.manoeuvre) events.push(...stepManoeuvre(opts.manoeuvre, s.ship, s.helm, e, DT));
     steer(s.helm, s.ship, e, DT, s.rng);
-    tel = stepShip(s.ship, APOLLO, e, DT, s.rng);
+    tel = stepShip(s.ship, s.cls ?? APOLLO, e, DT, s.rng);
     if (opts.until?.(events)) { s.t += DT; break; }
   }
   return { events, tel, elapsed: s.t - start };

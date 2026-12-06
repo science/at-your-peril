@@ -12,6 +12,10 @@
  * gear: the hoist alone. Reefing: clew down, tie in the reef aloft, hoist again; the sail
  * draws nothing while the topmen are on the yard.
  *
+ * A boat's lug has no one aloft: the yard is lowered into the boat, the sail stowed or its reef
+ * points tied there, and the yard hoisted again. Every step is a deck step, so both lugs are
+ * worked at once.
+ *
  * Times are estimates for an average ship's company in moderate weather, scaled by training
  * and slowed in strong winds (docs/references/sail-handling.md, sections 2 and 3).
  */
@@ -32,7 +36,12 @@ export interface SailStep {
   spill?: number;
   /** For a clew-up begun by letting fly: the sheets are let go, and it flogs let fly until clewed up. */
   letFly?: boolean;
+  /** Where the step is done, when not where its kind is done aboard a ship: a lug's are all on deck. */
+  where?: Where;
 }
+
+/** Where a step is done: on deck, or aloft by the topmen of its mast. */
+export const stepWhere = (step: SailStep): Where => step.where ?? STEP_WHERE[step.kind];
 
 export interface SailAction {
   sail: string;
@@ -71,7 +80,7 @@ export interface SailHandling {
 /** Seconds to haul up a course, the spill included: clew garnets and buntlines manned and hauled. */
 export const COURSE_CLEW_UP = 45;
 
-type Category = "course" | "topsail" | "topgallant" | "staysail" | "spanker" | "studding";
+type Category = "course" | "topsail" | "topgallant" | "staysail" | "spanker" | "studding" | "lug";
 
 /** Seconds for an average crew in moderate weather, by step. */
 const BASE: Record<Category, { clew: number; hoist: number; loose: number; furl: number; reefBand: number; shakeBand: number }> = {
@@ -83,11 +92,18 @@ const BASE: Record<Category, { clew: number; hoist: number; loose: number; furl:
   // A pair: booms rigged out along the yard and the sails sent up aloft, hauled out on deck;
   // hauled in on deck, the booms rigged in aloft.
   studding: { clew: 30, hoist: 60, loose: 90, furl: 60, reefBand: 0, shakeBand: 0 },
+  // A boat's lug (estimates; no period source times it). Clew: the halyard let go and the yard
+  // gathered into the boat. Furl: the sail rolled to its yard and stowed along the thwarts.
+  // Loose: the gaskets off and the traveller hooked. A reef: the points tied along the foot.
+  lug: { clew: 8, hoist: 12, loose: 12, furl: 25, reefBand: 40, shakeBand: 20 },
 };
+/** A lug stops drawing this soon after its halyard is let go (s). */
+const LUG_SPILL = 3;
 /** The first seconds of a clew-up: halyards let go, sheets started, weather brace rounded in. */
 export const SPILL = 15;
 
 function category(spec: SailSpec, cls: ShipClass): Category {
+  if (spec.lug) return "lug";
   if (spec.studding) return "studding";
   if (spec.kind === "fore-aft") return spec.trim === "spanker" ? "spanker" : "staysail";
   const level = cls.sections.find((s) => s.id === spec.section)?.level ?? 0;
@@ -159,14 +175,18 @@ export function planSailWork(ship: ShipState, cls: ShipClass, plan: SailTarget, 
     const want = plan[spec.id]!;
     if (now.lost) continue;
     const b = BASE[category(spec, cls)];
+    // A lug's steps are all done in the boat.
+    const inBoat = spec.lug ? { where: "deck" as const } : {};
     const st = (kind: StepKind, seconds: number): SailStep =>
-      kind === "clew" ? { kind, duration: seconds * scale, spill: Math.min(SPILL, seconds) * scale } : { kind, duration: seconds * scale };
+      kind === "clew"
+        ? { kind, duration: seconds * scale, spill: Math.min(spec.lug ? LUG_SPILL : SPILL, seconds) * scale, ...inBoat }
+        : { kind, duration: seconds * scale, ...inBoat };
     const set = now.stage === "set" || now.stage === "flying";
     if (want.stage === "gear" && !now.split) {
       // Clewed up and left hanging in its gear: from set or flogging only, a furled sail stays furled.
       if (!set) continue;
       const clew = want.letFly && now.stage === "set"
-        ? { kind: "clew" as const, duration: b.clew * scale, spill: Math.min(LET_FLY, b.clew) * scale, letFly: true }
+        ? { kind: "clew" as const, duration: b.clew * scale, spill: Math.min(LET_FLY, b.clew) * scale, letFly: true, ...inBoat }
         : st("clew", b.clew);
       reduce.push({ a: action(spec, want.letFly ? "let-fly" : "clew", now.reef, [clew]), z: spec.ceZ });
       continue;
@@ -245,7 +265,7 @@ function working(h: SailHandling): SailAction[] {
     for (const a of queue) {
       const step = a.steps[a.step];
       if (!step) continue;
-      if (STEP_WHERE[step.kind] === "deck") out.push(a);
+      if (stepWhere(step) === "deck") out.push(a);
       else if (!aloftTaken) { out.push(a); aloftTaken = true; }
     }
   }
@@ -256,7 +276,7 @@ function working(h: SailHandling): SailAction[] {
 export function workInHand(h: SailHandling): WorkInHand[] {
   return working(h).map((a) => {
     const step = a.steps[a.step]!;
-    return { lane: a.lane, sail: a.sail, op: a.op, kind: step.kind, where: STEP_WHERE[step.kind], progress: step.duration > 0 ? Math.min(1, a.stepElapsed / step.duration) : 1 };
+    return { lane: a.lane, sail: a.sail, op: a.op, kind: step.kind, where: stepWhere(step), progress: step.duration > 0 ? Math.min(1, a.stepElapsed / step.duration) : 1 };
   });
 }
 
