@@ -611,8 +611,10 @@ the parser. How a line is handled:
    from the wind on whichever side it is.
 5. A sequence ("wear, then steer south") is issued one order at a time (`issueOrders`,
    `world.queue`): each step is reported ("She's round, sir, on the larboard tack. Now steer
-   S.") without pausing, and only the last order asks for orders. A new order or belay ends the
-   sequence; a sail order alone runs alongside it.
+   S.") without pausing, and only the last order asks for orders. A sail order step is issued
+   together with the step after it ("make sail topsails and steer 330": both at once). A new
+   order or belay ends the sequence; a sail order alone runs alongside it, unless it replaces the
+   sail order the sequence waits on.
 
 Command logs are version 2: an order a paid tier understood is logged with its reply, and
 replay applies the reply without calling the service. Version 1 logs replay unchanged.
@@ -623,8 +625,9 @@ replay applies the reply without calling the service. Version 1 logs replay unch
   the integration: hove to heading N by W with the wind NE, "steer ESE" has the helmsman hold
   full rudder trying to turn through the wind at 1.5 knots, where a seaman would wear. This
   predates the parser (the old `steer ESE` did the same).
-- "And" versus "then": the Directive has only `then`, so "make sail topsails and steer 330"
-  sets the sail first and steers after. A sail order could run alongside the helm order.
+- "And" versus "then": the Directive has only `then`. A sail order and the order after it now go
+  together (decisions.md 2026-12-05), which covers the common case. "Tack and make for No. 1"
+  is still read as a sequence, which is what it means at sea anyway.
 - Answers to the officer's questions ("bear away, or wear?" → "wear") are parsed as fresh
   orders, which works for the questions asked so far; the design's "try the line as an answer
   first" is still to build. Answers to the officers' inquiries are built: exact phrases offline,

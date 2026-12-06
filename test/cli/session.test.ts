@@ -6,7 +6,7 @@ import { createSession, execute, submit, tick } from "../../src/cli/session.ts";
 import type { ModelInterpreter } from "../../src/command/model.ts";
 import type { Reply } from "../../src/command/reply.ts";
 import { frigateAtSea } from "../orders/support.ts";
-import { demo } from "../../src/cli/scenarios.ts";
+import { demo, SCENARIOS } from "../../src/cli/scenarios.ts";
 
 const session = (opts?: { autoPause?: boolean | "normal" | "aggressive" | "off" }) => createSession(frigateAtSea({ heading: 90, speedKn: 6 }), opts);
 
@@ -47,7 +47,7 @@ describe("the REPL session", () => {
     const s = createSession(demo(1)); // hove to under topsails, wind NE: on her starboard side
     expect(execute(s, "reef topsails")).toEqual(["Aye aye, sir: reefed topsails. All hands to shorten sail; the courses stay hauled up while she lies to."]);
     expect(s.clock.world.crew.manoeuvre?.phase).toBe("hove to");
-    expect(execute(s, "make all plain sail, then steer W")).toEqual(["Aye aye, sir: all plain sail. All hands to make sail. Fill away: full and by, starboard tack. Then steer W."]);
+    expect(execute(s, "make all plain sail, then steer W")).toEqual(["Aye aye, sir: all plain sail. All hands to make sail. Fill away, and steer W."]);
     expect(s.clock.world.crew.manoeuvre).toBeNull();
     const t = createSession(demo(1));
     expect(execute(t, "make all the sail she can carry")).toEqual(["Aye aye, sir. I'll carry all the sail she'll bear, and shift it as the wind serves. Fill away: full and by, starboard tack."]);
@@ -276,10 +276,25 @@ describe("orders the offline parser cannot place", () => {
     tick(s, 5);
     expect(s.clock.world.t).toBe(t0); // stopped while the order is being understood
     release();
-    expect(await pending).toEqual(["Aye aye, sir: topsails. All hands to shorten sail. Then steer NW by N."]); // plain sail before
+    expect(await pending).toEqual(["Aye aye, sir: topsails. All hands to shorten sail, and steer NW by N."]); // plain sail before
     expect(s.history.at(-1)).toMatchObject({ t: t0, line: "make sail topsails and steer 330", reply: { kind: "directive" } });
     tick(s, 5);
     expect(s.clock.world.t).toBeGreaterThan(t0);
+  });
+
+  it("a sail order and a course in one line: both are given at once, and a later sail order keeps the course (UAT 2026-12-05)", async () => {
+    // The journal's line and the model's recorded reply: "set all plain sail and set course east".
+    const directive = { intent: { kind: "make-sail", preset: "all plain sail" }, then: { intent: { kind: "steer", course: { kind: "absolute", deg: 90 } } } } as const;
+    const world = SCENARIOS["working-up"]!.create(1);
+    const s = createSession(world, { providers: { model: stub({ kind: "directive", directive }) } });
+    expect(await submit(s, "set all plain sail and set course east")).toEqual(["Aye aye, sir: all plain sail. All hands to make sail, and steer E."]);
+    expect(world.crew.helm.order).toEqual({ kind: "course", heading: 90 });
+    tick(s, 9.5);
+    execute(s, "make all sail she can carry"); // Jev read the captain's own words as this order
+    tick(s, 300);
+    // East was within six points of that wind (NE): she is taken aback, but the course stands.
+    expect(world.crew.helm.order).toEqual({ kind: "course", heading: 90 });
+    expect(world.sailOrder?.spec.kind).toBe("carry-sail");
   });
 
   it("without a key, the officer says he does not understand", async () => {

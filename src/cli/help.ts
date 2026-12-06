@@ -85,7 +85,8 @@ Manoeuvres:
   wear | wear ship            turn away from the wind, stern through it (slower, always works)
   heave to                    stop her, sails set against each other; making sail fills her again
   belay                       cancel the order in hand: steady as she goes
-Two orders in one: "make sail topsails, then steer 330", "tack, then make for No. 1".
+Two orders in one: "tack, then make for No. 1" (the second when the first is done). A sail order
+and the order after it are given together: "make sail topsails, then steer 330" does both at once.
 
 She cannot sail closer than about six points (67°) to the wind. The helmsman steers the course
 you give even if it lies inside that, and she loses way with her sails shaking or aback: to work

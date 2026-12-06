@@ -3,6 +3,34 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-05 (a sail order runs alongside the order after it)
+
+Found in UAT: "set all plain sail and set course east" was read back right ("... Then steer E")
+but she never steered east. Two causes:
+
+- **A sequence could be left waiting forever.** The queued steps wait for the order before them
+  to be done (`world.queue.after`). Here that was the sail order. A second sail order nine
+  seconds later ("set all the sail she will bear") belayed the first, so the order the sequence
+  waited on could never finish, and "steer E" was dropped without a word.
+- **Even without the second order, the course waited for the sail**: about 290 s of game time
+  while all plain sail was set. The Directive has only `then`, so "and" was read as "then".
+
+Decided:
+
+- **A sail order in a sequence is issued together with the order after it** (`issueSteps`,
+  `stepsTogether` in `src/orders/orders.ts`), unless that is another sail order. The rest of the
+  sequence waits on the helm or manoeuvre order, never on the sail. This replaces "a sail order in
+  the sequence waits its turn too". It gives the captain nothing new: a sail order typed on its own
+  line already runs alongside the helm order. It only stops a compound line from holding the course
+  back. The officer reads the pair back as one: "All hands to make sail, and steer E."
+- **A sail order that replaces the one a sequence waits on ends that sequence** (only a sail order
+  followed by another sail order can leave a sequence waiting on a sail order now).
+- **Compound orders stay.** The failure was one rule in the queue, not the idea; "wear, then steer
+  south" and the master's plans in C8 depend on sequences.
+- Not changed: a course within six points of the wind is still steered as given and she is taken
+  aback (C4, appraisal, is still to build). In the UAT session the wind was NE, so east lay inside
+  that limit.
+
 ## 2026-12-05 (working the sails R3: deck and aloft)
 
 Built as `working-the-sails.md` section 2 planned, with these choices:

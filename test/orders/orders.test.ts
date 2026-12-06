@@ -244,11 +244,12 @@ describe("orders", () => {
       expect(w.order?.spec).toEqual({ kind: "steer", heading });
     });
 
-    it("making sail, then another order, when hove to: the sail order fills her and the next follows it", () => {
+    it("making sail and another order when hove to: the sail order fills her and the other is given with it", () => {
       const { w } = hoveTo();
       issueOrders(w, [{ kind: "make-sail", preset: "all plain sail" }, { kind: "steer", heading: 270 }]);
       expect(w.crew.manoeuvre).toBeNull();
-      expect(w.queue?.specs).toEqual([{ kind: "steer", heading: 270 }]);
+      expect(w.order?.spec).toEqual({ kind: "steer", heading: 270 });
+      expect(w.queue).toBeNull();
     });
   });
 

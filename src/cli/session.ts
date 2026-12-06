@@ -8,7 +8,7 @@ import { compassName, parseCompass } from "../core/angles.ts";
 import { distanceWords } from "../core/distance.ts";
 import { knots, toKnots } from "../core/units.ts";
 import { orderHelm } from "../crew/master.ts";
-import { belay, estimateWeatherliness, issueOrders, objectiveInHand } from "../orders/orders.ts";
+import { belay, estimateWeatherliness, isSailOrder, issueOrders, objectiveInHand, stepsTogether } from "../orders/orders.ts";
 import { compileDirective } from "../orders/compile.ts";
 import type { GameEvent, World } from "../orders/world.ts";
 import type { OrderSpec } from "../orders/types.ts";
@@ -312,7 +312,7 @@ function run(s: Session, line: string, given: Reply | undefined, escalate: boole
     if (specs.some((x) => WINDWARD_ORDERS.includes(x.kind))) refreshWeatherliness(world);
     const said = issueAndAcknowledge(world, specs);
     resume(s.clock); // an order answers the call for orders
-    const then = specs.slice(1).map((x) => describeOrder(x)).join(", then ");
+    const then = specs.slice(stepsTogether(specs)).map((x) => describeOrder(x)).join(", then ");
     return drain(s, [said + (then ? ` Then ${then}.` : "")]);
   } catch (err) {
     note(s, { kind: "error" });
@@ -565,14 +565,23 @@ function canvasInHand(world: World): number {
  * fills her (the helm order she fills on is named) or is worked as she lies, the courses kept
  * hauled up.
  */
+/**
+ * Issues the orders and acknowledges the first, with the order given alongside it when that is a
+ * sail order ("all plain sail ..., and steer E"). The rest of a sequence is read back by the caller.
+ */
 function issueAndAcknowledge(world: World, specs: OrderSpec[]): string {
   const first = specs[0]!;
+  const alongside = stepsTogether(specs) === 2 ? describeOrder(specs[1]!) : null;
   const canvas = canvasInHand(world);
   const lying = world.crew.manoeuvre?.kind === "heave-to";
   issueOrders(world, specs);
-  const said = acknowledge(first, world, canvas);
-  if (!lying || (first.kind !== "make-sail" && first.kind !== "carry-sail")) return said;
+  const acknowledged = acknowledge(first, world, canvas);
+  const said = !alongside ? acknowledged
+    : first.kind === "make-sail" ? acknowledged.replace(/\.$/, `, and ${alongside}.`)
+    : `${acknowledged} And ${alongside}.`;
+  if (!lying || !isSailOrder(first)) return said;
   if (!world.crew.manoeuvre) {
+    if (alongside) return `${acknowledged} Fill away, and ${alongside}.`;
     const helm = world.order?.spec;
     return `${said} Fill away: ${helm?.kind === "full-and-by" ? describeOrder(helm) : "steady as she goes"}.`;
   }

@@ -117,11 +117,6 @@ function fillAway(world: World, m: ManoeuvreState): void {
     : { kind: "full-and-by", tack: side });
 }
 
-/**
- * The captain's orders, in sequence: the first now, each of the rest when the one before is done
- * (`world.queue`). A new order ends any sequence in hand, except a sail order alone, which runs
- * alongside it as sail orders always do.
- */
 /** A vessel as the master sees her to lay her aboard: where she is, her heading and speed, half her beam. */
 export function targetOf(o: SeaObject): AlongsideTask["target"] {
   return { x: o.x, y: o.y, heading: o.heading, speed: o.motion?.state === "under way" ? o.motion.speed : 0, halfBeam: o.footprint.radius };
@@ -137,13 +132,46 @@ export function sideToLay(o: SeaObject, windFrom: number): Hand {
   return norm180(windFrom - course) > 0 ? "larboard" : "starboard"; // the wind on her starboard side: her lee is larboard
 }
 
+/**
+ * The captain's orders, in sequence: the first now, each of the rest when the one before is done
+ * (`world.queue`). A sail order runs alongside the order after it, as sail orders always do: "make
+ * all plain sail and steer east" sets the sail and puts the helm over at once (see `issueSteps`).
+ * A new order ends any sequence in hand, except a sail order alone, which runs alongside it; but
+ * a sail order that replaces the one a sequence waits on ends that sequence too, since the order
+ * it waited on will never be done.
+ */
 export function issueOrders(world: World, specs: OrderSpec[]): Order {
   const [first, ...rest] = specs;
   if (!first) throw new Error("no orders");
-  if (rest.length || (first.kind !== "make-sail" && first.kind !== "carry-sail")) world.queue = null;
-  const order = issueOrder(world, first);
+  const waitsOnSail = world.sailOrder !== null && world.queue?.after === world.sailOrder.id;
+  if (rest.length || !isSailOrder(first) || waitsOnSail) world.queue = null;
+  return issueSteps(world, specs);
+}
+
+/**
+ * Issue the next step of a sequence, and queue the rest after it. A step that is a sail order
+ * brings the order after it along (unless that is another sail order), so the rest waits on that
+ * order, never on the sail: making sail takes minutes, and the captain who says "and steer east"
+ * does not mean "once the sail is set". Returns the last order issued.
+ */
+export function issueSteps(world: World, specs: OrderSpec[]): Order {
+  const together = stepsTogether(specs);
+  let order: Order | undefined;
+  for (const spec of specs.slice(0, together)) order = issueOrder(world, spec);
+  if (!order) throw new Error("no orders");
+  const rest = specs.slice(together);
   if (rest.length) world.queue = { after: order.id, specs: rest };
   return order;
+}
+
+/** How many orders at the head of a sequence are issued together: a sail order brings the next with it. */
+export function stepsTogether(specs: OrderSpec[]): 1 | 2 {
+  return specs.length > 1 && isSailOrder(specs[0]!) && !isSailOrder(specs[1]!) ? 2 : 1;
+}
+
+/** Whether the order is a sail order, which runs alongside the helm or manoeuvre order in force. */
+export function isSailOrder(spec: OrderSpec): boolean {
+  return spec.kind === "make-sail" || spec.kind === "carry-sail";
 }
 
 function objectAt(world: World, id: string): { x: number; y: number } {

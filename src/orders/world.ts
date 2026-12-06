@@ -30,7 +30,7 @@ import type { CrewEvent } from "../crew/events.ts";
 import { createCrew, stepCrew, type CrewState, type Weatherliness } from "../crew/master.ts";
 import type { GameEvent, Order, OrderSpec } from "./types.ts";
 // orders.ts imports this module too; each uses the other only inside functions, so the cycle is safe.
-import { issueOrder } from "./orders.ts";
+import { issueSteps } from "./orders.ts";
 import { createOfficers, stepOfficers, type Officers } from "./officers.ts";
 import { closestApproaches } from "./reckoning.ts";
 
@@ -361,10 +361,9 @@ function updateOrders(world: World, crewEvents: CrewEvent[], tel: Telemetry): Ga
   };
   const next = () => {
     if (!released || !world.queue) return events;
-    const [spec, ...rest] = world.queue.specs;
+    const specs = world.queue.specs;
     world.queue = null;
-    const order = issueOrder(world, spec!);
-    if (rest.length) world.queue = { after: order.id, specs: rest };
+    issueSteps(world, specs);
     return events;
   };
   const sail = world.sailOrder;
