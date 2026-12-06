@@ -1,6 +1,20 @@
 /** Shared world fixtures for orders and time tests. */
 import { APOLLO } from "../../src/ship/classes/apollo.ts";
 import { createWorld, stepWorld, type GameEvent, type World } from "../../src/orders/world.ts";
+import { KNOT } from "../../src/core/units.ts";
+import { createObject, type SeaObject } from "../../src/objects/objects.ts";
+import { underWay } from "../../src/objects/motion.ts";
+
+/**
+ * A dockyard hoy under way near the frigate (keeping station, K2): `x`, `y` metres from where the
+ * frigate starts, on `course` at `kn` knots.
+ */
+export function hoyUnderWay(world: World, opts: { x: number; y: number; course: number; kn: number; id?: string }): SeaObject {
+  const o = createObject("hoy", { id: opts.id ?? "hoy", name: "the hoy", x: opts.x, y: opts.y, heading: opts.course, aliases: ["hoy"] });
+  underWay(o, opts.course, opts.kn * KNOT);
+  world.objects.push(o);
+  return o;
+}
 
 /** Apollo's weatherliness in force 5 under plain sail (npm run trials), to skip the polar. */
 export const F5_WEATHERLINESS = { closeHauledTwa: 61.875, madeGoodTwa: 68 };

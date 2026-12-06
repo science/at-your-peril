@@ -1,0 +1,41 @@
+/**
+ * The vessels the master may keep station on, close or separate from
+ * (docs/design/keeping-station.md, section "Targets"): a sea object with a motion of her own (the
+ * dockyard hoy) or another ship in `world.ships` (the cutter, later a ship of the line), seen the
+ * same way. A buoy, a mark boat or a raft is no vessel; nor is our own ship.
+ *
+ * This is the truth. The master works from his own estimate of her (`src/crew/estimate.ts`),
+ * which he builds from sightings of where she is.
+ */
+import { groundVelocity } from "../sailing/apparent.ts";
+import { velocityOf } from "../objects/motion.ts";
+import { ours, type World } from "./world.ts";
+
+export interface TrackedVessel {
+  id: string;
+  name: string;
+  /** Where she is (m) and her heading (deg true). */
+  x: number;
+  y: number;
+  heading: number;
+  /** Her way over the ground, the current included (m/s east and north). */
+  east: number;
+  north: number;
+  /** Half her beam (m). */
+  halfBeam: number;
+}
+
+/** The vessel with this id, as she is now, or null if there is none or it is no vessel. */
+export function trackedVessel(world: World, id: string): TrackedVessel | null {
+  const o = world.objects.find((x) => x.id === id);
+  if (o) {
+    if (!o.motion) return null;
+    const v = velocityOf(o);
+    const carried = o.motion.state === "moored" || o.motion.state === "lashed" ? { east: 0, north: 0 } : world.current;
+    return { id, name: o.name, x: o.x, y: o.y, heading: o.heading, east: v.east + carried.east, north: v.north + carried.north, halfBeam: o.footprint.radius };
+  }
+  const s = world.ships.find((x) => x.id === id);
+  if (!s || s === ours(world)) return null;
+  const g = groundVelocity(s.ship, world.current);
+  return { id, name: s.ship.name, x: s.ship.x, y: s.ship.y, heading: s.ship.heading, east: g.east, north: g.north, halfBeam: s.cls.hull.beam / 2 };
+}
