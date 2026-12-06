@@ -164,7 +164,14 @@ Record new decisions in `docs/design/decisions.md` as they are made.
   at its end; they added that the signal midshipman tells the captain when the cutter's flags
   cannot be read, and why (G3). The golden-hash check is committed (`scripts/golden.ts`,
   `./scripts/test.sh golden save` before a change that must not alter the game, `golden check`
-  after). C5c waits for keeping station's engine.
+  after). C5c waits for keeping station's engine. C3a built: drags never reverse a light hull's
+  motion within a step (`toRest` in `step.ts`). C3c built: the 25 ft cutter
+  (`src/ship/classes/cutter.ts`, two standing lugs, calibrated to `CUTTER_TARGETS`; fixtures
+  `cutter()` in `test/sailing/support.ts` and `boatCloseHauled()` in `test/crew/support.ts`).
+  C3b in hand: a lug is worked from the boat (`SailSpec.lug`, all deck steps); tacking and
+  wearing her next. **Open for the user** (decisions.md, 2026-12-06): the frigate's jib and
+  spanker are hauled across the centreline as the wind draws aft; fixed for the cutter only
+  (`rig.leeSheets`), because fixing the frigate moves her figures.
 - **Next:** working up (`docs/design/working-up.md`, approved 2026-12-04), in its order: W1
   results and grades (built: `src/exercise/result.ts`, the master's remarks against par), W2 the
   board (built: `src/exercise/board.ts`, `npm start working-up`, `board`, `begin`, `abandon`,
@@ -245,8 +252,10 @@ are fair game.
   calibration corpus. `jev` asks Jev (paid, very cheap, `LIVE_JEV=1`; approved as part of the
   suite); `review` writes `docs/review/lieutenant-labels.txt` with the close calls only (`--all`
   for every situation); `import` reads the user's labels back.
-- `npm run trials`: sea-trials report for the Apollo class against the period targets.
-- `npx tsx src/trials/calibrate.ts [iterations]`: refit the hull coefficients (slow).
+- `npm run trials [-- cutter]`: sea-trials report for the Apollo class (or the cutter) against
+  its targets, with a polar.
+- `npx tsx src/trials/calibrate.ts [apollo|cutter] [iterations]`: refit a class's hull and rig
+  coefficients (slow: about 8 minutes for the cutter).
 
 ## Architecture
 
@@ -355,10 +364,10 @@ These project-specific rules apply on top of the cycle above:
 `./scripts/test.sh unit|typecheck|trials|viz`. For a single file, `npx vitest run <path>`. Do not
 run test runners by hand when the script covers them.
 
-**Test counts** (keep these current when adding tests): 2370 in 122 files, plus 15 browser tests and
+**Test counts** (keep these current when adding tests): 2410 in 125 files, plus 15 browser tests and
 1 live Jev test skipped by default: architecture 4, cli 177, command 1401, contact 13, core 60, crew
-79, exercise 99, inspect 25, objects 11, orders 263, present 23, sailing 80, scripts 7, sea 6, ship 32,
-time 14, trials 19, viz 45, weather 12.
+85, exercise 99, inspect 25, objects 11, orders 263, present 23, sailing 86, scripts 7, sea 6, ship 41,
+time 14, trials 38, viz 45, weather 12.
 
 Tests that are slow, costly or that call external services must be **skipped by default** and
 gated behind an environment variable.
