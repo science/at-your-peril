@@ -3,6 +3,29 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-06 (quarters: noticing in action, Q1 and Q2)
+
+`docs/design/quarters.md`, approved by the user on 2026-12-05 after the master and the officer of
+the watch kept interrupting a captain steering for the hoy. Built so far:
+
+- **Q1, the forecasts move the vessels.** The master's forecast measures its track against where
+  each object will be at the same moment in the copy of the world it sails, not where it is now.
+  The officer of the watch's dead reckoning uses the ship's velocity relative to a vessel under
+  way, and a vessel lashed alongside is never closing. Where the forecast track would touch, the
+  time given is the first touch. Buoys give the same answers as before. Other ships are still
+  not in the master's forecast (C5a, below).
+- **Q2, quarters.** "Beat to quarters" or "clear for action" sends her to quarters at once;
+  clearing for action takes ten minutes (`CLEAR_FOR_ACTION`, fixed until the ship's company
+  comes), named when the order is given and reported when done as a routine report. "Beat the
+  retreat" or "secure from quarters" stands her down, refused with the boarders across. They are
+  deck orders and an `OrderSpec` (`quarters`, done at once like `fill`), so the first
+  lieutenant's prompts (Q4) can propose them; no lexicon or Jev re-recording.
+- **Boarders away needs her cleared for action,** my choice where the user did not say: the
+  boarders are armed and mustered as she clears, and without it the ten minutes would change
+  nothing. Grappling needs no quarters. The master's par run beats to quarters as it starts.
+  Par is unchanged for the hoy at seeds 1, 2 and 3 (1355.5 s, 1082 s, 1876 s): the clearing is
+  done before he can send boarders.
+
 ## 2026-12-06 (C5a: ships touching ships, and the cry at close quarters)
 
 Part of C5 in the approved `working-up.md` (model 6: "collisions between vessels"; "the officer

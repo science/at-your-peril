@@ -19,6 +19,7 @@ import { NO_CURRENT } from "../sea/effects.ts";
 import { bodyToWorld, hullPolygon, worldToBody } from "../ship/outline.ts";
 import type { GameEvent, World } from "./world.ts";
 import { ours } from "./world.ts";
+import { atQuarters, clearedForAction } from "./quarters.ts";
 
 /** Limits for grappling (tunable; the research's figures, widened a little for hand throws). */
 export const GRAPPLE = {
@@ -82,9 +83,13 @@ export function grapple(world: World): DeckAnswer {
   return { ok: true };
 }
 
-/** "Boarders away": only when she is fast. */
+/** "Boarders away": only when she is fast, and cleared for action (the boarders are armed and mustered as she clears). */
 export function boardersAway(world: World): DeckAnswer {
   const g = world.grapple;
+  if (g?.phase === "fast") {
+    if (!atQuarters(world)) return { ok: false, why: "not at quarters" };
+    if (!clearedForAction(world)) return { ok: false, why: "clearing" };
+  }
   if (!g || (g.phase !== "fast" && g.phase !== "hauling")) return { ok: false, why: g?.phase === "boarding" ? "boarding" : g?.phase === "taken" ? "taken" : "not fast" };
   if (g.phase === "hauling") return { ok: false, why: "not fast" };
   g.phase = "boarding";

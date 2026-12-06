@@ -251,7 +251,7 @@ ${more("sea-trials.md")}`,
     examples: { orders: ["round No. 1 to larboard", "make for No. 2", "bring to by the mark boat", "sail the course", "round the weather mark to larboard"], commands: ["orders", "course", "marks"] },
   },
   {
-    id: "boarding", title: "Boarding the hoy", aliases: ["hoy", "grapple", "grapnels", "boarders", "cast"],
+    id: "boarding", title: "Boarding the hoy", aliases: ["hoy", "grapple", "grapnels", "boarders", "cast", "quarters", "beat", "clear", "secure", "retreat"],
     summary: "chase the hoy, lay her aboard at her speed, grapple and board her",
     guide: "boarding.md",
     body: `BOARDING THE HOY
@@ -262,12 +262,16 @@ As you cross the line she slips her buoy, makes sail, and after two or three min
 at four knots, 80 to 150 degrees off the wind, keeping that angle as the wind shifts. Catch her,
 range up alongside at her speed, grapple and board her. In working up she is the second part.
 
+  beat to quarters            the drum beats (or clear for action): every man to his station at
+                              once, and the ship cleared for action in ten minutes
+  beat the retreat            stand down from quarters (or secure from quarters)
   lay her aboard              the master chases her, comes up on her quarter and lays the ship
                               alongside at her speed: "Alongside, sir". "starboard side to" names
                               our side; else he takes her lee side. He holds her there till fast
   grapple her                 throw the grapnels ("throw the grapnels"): only alongside, rail to
                               rail 8 m or less, within a knot of her speed, heads within 30°
-  boarders away               when she is fast ("away boarders"): a minute later she is taken
+  boarders away               when she is fast ("away boarders"), and cleared for action: the
+                              boarders are mustered as she clears. A minute later she is taken
   cast off                    let go the grapnels; not while the boarders are aboard her
   shiver the main topsail     spill a sail's wind to slow her (see help sails)
   spill the sails             spill every sail at once, kept set; "fill the sails" again
@@ -283,7 +287,7 @@ How it goes:
     and a half a firm knock; beyond that a hard blow, which adds 15 minutes as a buoy does.
   - Finished when the boarders report her taken; the time runs from the start line.
 ${more("boarding.md")}`,
-    examples: { orders: ["lay her aboard", "lay her alongside, starboard side to"], commands: ["grapple her", "boarders away", "cast off", "back the mizzen topsail"] },
+    examples: { orders: ["lay her aboard", "lay her alongside, starboard side to"], commands: ["beat to quarters", "grapple her", "boarders away", "cast off", "back the mizzen topsail", "beat the retreat"] },
   },
   {
     id: "working-up", title: "Working up", aliases: ["board", "begin", "abandon", "stations", "exercises", "work"],

@@ -12,7 +12,7 @@ import { exerciseObjects } from "../exercise/exercise.ts";
 import { compassName, describeRelative } from "../core/angles.ts";
 import { beaufortName } from "../weather/beaufort.ts";
 import type { GameEvent, World } from "../orders/world.ts";
-import { describeOrder, sectionName, type CaptainView } from "./view.ts";
+import { describeOrder, minutesWords, sectionName, type CaptainView } from "./view.ts";
 import type { OrderSpec } from "../orders/types.ts";
 import type { FindingKind, Inquiry, OfficerRole, PointOfSail } from "../orders/officers.ts";
 import { isSet, presetSet, resolvePreset } from "../ship/ship.ts";
@@ -155,6 +155,7 @@ export function describeEvent(e: GameEvent, world: World): string | null {
     case "StartCrossed": return "We're across the line, sir, and I've noted the time.";
     case "GrapnelThrown": return d.held ? `A grapnel holds ${d.forward ? "forward" : "aft"}, sir.` : `Missed ${d.forward ? "forward" : "aft"}, sir. Haul in and throw again.`;
     case "Fast": return "Fast, sir, fore and aft. She's lashed alongside.";
+    case "ClearedForAction": return "Cleared for action, sir.";
     case "GrapnelsParted": return `The grapnel ${Number(d.held) > 1 ? "lines have" : "line has"} parted, sir! She's away from us.`;
     case "Boarded": return `Boarders aboard her, sir. ${capital(String(d.name ?? objectName(world, d.object)))} is ours.`;
     case "Struck": return d.how === "hard" ? `We've struck ${objectName(world, d.object)} hard, sir!`
@@ -215,9 +216,6 @@ export function duration(seconds: number): string {
   return [unit(h, "hour"), unit(m, "minute"), unit(r, "second")].filter(Boolean).join(" ") || "0 seconds";
 }
 
-const NUMBER_WORDS = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen", "twenty"];
-/** "fifteen minutes". */
-const minutesWords = (seconds: number) => { const m = Math.round(seconds / 60); return `${NUMBER_WORDS[m] ?? m} ${m === 1 ? "minute" : "minutes"}`; };
 
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 

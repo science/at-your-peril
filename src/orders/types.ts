@@ -44,7 +44,9 @@ export type OrderSpec =
   /** Work up to an object and heave to close to windward of it. */
   | { kind: "bring-to"; target: string; name: string }
   /** Lay her aboard a vessel under way (by id): chase her and come alongside at her speed, on the side given or her lee side. */
-  | { kind: "lay-aboard"; target: string; name: string; side?: Hand };
+  | { kind: "lay-aboard"; target: string; name: string; side?: Hand }
+  /** Beat to quarters, or beat the retreat (orders/quarters.ts): done at once, alongside the orders in force. */
+  | { kind: "quarters"; beat: "to" | "retreat" };
 
 export type OrderStatus = "active" | "completed" | "belayed";
 

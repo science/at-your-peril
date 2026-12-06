@@ -231,6 +231,17 @@ describe("a sea trial in the frame", () => {
     expect(o.objectives[1]!.detail).toMatch(/^\d+:\d\d of \d+:\d\d$/); // minutes and seconds
   });
 
+  it("shows whether she is at quarters, and when she is cleared for action (quarters.md)", async () => {
+    const { beatToQuarters } = await import("../../src/orders/quarters.ts");
+    const w = frigateAtSea();
+    expect(snapshot(w).officers!.quarters).toBeNull();
+    sail(w, 5);
+    beatToQuarters(w);
+    expect(snapshot(w).officers!.quarters).toEqual({ since: 5, readyAt: 605, cleared: false });
+    sail(w, 600);
+    expect(snapshot(w).officers!.quarters!.cleared).toBe(true);
+  });
+
   it("shows the first lieutenant's reckoning, and where it puts her very close aboard something", async () => {
     const { createObject } = await import("../../src/objects/objects.ts");
     const w = frigateAtSea({ preset: "all sail", heading: 180, windKn: 13, speedKn: 8 });

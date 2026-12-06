@@ -24,6 +24,20 @@ Your task is the one Steel's *Seamanship* (1794) describes for laying a ship abo
 come up in her wake, range up on her quarter, and close her side to side. Then grapple and board
 her.
 
+## Quarters
+
+- `beat to quarters` (or `clear for action`): the drum beats and every man goes to his station
+  at once. Clearing the ship for action takes ten minutes, and the first lieutenant says so: "She'll
+  be cleared for action in ten minutes." He reports "Cleared for action, sir" when it is done.
+  `status` says how long is left.
+- The boarders are armed and mustered as she clears, so `boarders away` waits for it. Before the
+  drum: "We're not at quarters, sir: the boarders aren't called." While clearing: "We're not
+  cleared for action yet, sir: four minutes more." Grappling needs no quarters.
+- Beat to quarters early: the run in to the start line takes about four minutes, the chase
+  longer, and the master's own run (par) beats to quarters at the start.
+- `beat the retreat` (or `secure from quarters`) stands her down. It is refused while the
+  boarders are across.
+
 ## Matching her speed
 
 Under topsails in force 4, Apollo makes five to six knots on a reach: enough to catch the hoy,
@@ -87,7 +101,7 @@ never pass through each other.
   alongside and goes where the frigate goes.
 - Before she is fast, if the gap opens past 12 metres or the speeds part by more than a knot,
   the lines that hold are torn away, and you must grapple again.
-- `boarders away` when she is fast. A minute later: "Boarders aboard her, sir. The hoy is ours."
+- `boarders away` when she is fast and cleared for action. A minute later: "Boarders aboard her, sir. The hoy is ours."
   The exercise is finished, timed from the start line.
 - `cast off` lets her go. It is refused while the boarders are aboard her.
 

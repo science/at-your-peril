@@ -27,7 +27,9 @@ describe("boarding the hoy, played through the REPL", () => {
     // 1. The orders: the hoy, her buoy and the start line; par from the master's own run.
     expect(say(s, "course", log).join("\n")).toMatch(/hoy[\s\S]*par: \d/);
 
-    // 2. Topsails, over the start line: she slips and stands away.
+    // 2. Beat to quarters: she will be cleared for action in ten minutes, in time for the boarders.
+    expect(say(s, "beat to quarters", log).join("\n")).toMatch(/Beat to quarters, aye aye, sir! She'll be cleared for action in ten minutes\./);
+    // Topsails, over the start line: she slips and stands away.
     say(s, "make sail topsails", log);
     say(s, "sail the course", log);
     until(s, "next 5", () => ex.progress.started, log);
@@ -46,6 +48,7 @@ describe("boarding the hoy, played through the REPL", () => {
     expect(say(s, "grapple her", log).join("\n")).toMatch(/Grapnels away, sir!/);
     until(s, "next 1", () => ex.progress.fast, log);
     expect(ex.progress.fast).toBe(true);
+    expect(has(log, /Cleared for action, sir/)).toBe(true);
     expect(say(s, "boarders away", log).join("\n")).toMatch(/Away boarders, aye aye, sir!/);
     until(s, "next 1", () => ex.progress.finished, log);
     expect(ex.progress.taken).toBe(true);

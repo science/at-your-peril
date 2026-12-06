@@ -9,6 +9,7 @@ import { createTrial } from "../../src/exercise/trials.ts";
 import { underWay } from "../../src/objects/motion.ts";
 import { alongsideOf, boardersAway, castOff, grapple } from "../../src/orders/grapnels.ts";
 import { issueOrder } from "../../src/orders/orders.ts";
+import { beatToQuarters } from "../../src/orders/quarters.ts";
 import { stepWorld, type GameEvent, type World, ours } from "../../src/orders/world.ts";
 import { worldToBody } from "../../src/ship/outline.ts";
 
@@ -104,6 +105,8 @@ describe("grapple her", () => {
 describe("boarders away, and cast off", () => {
   function fast() {
     const g = lyingAlongside();
+    beatToQuarters(g.w);
+    g.w.quarters!.readyAt = g.w.t; // cleared for action: the boarders are mustered
     grapple(g.w);
     run(g.w, 300, (e) => e.type === "Fast");
     return g;

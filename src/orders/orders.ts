@@ -21,6 +21,7 @@ import { CABLE } from "../core/units.ts";
 import { TRIM_GROUPS } from "../ship/types.ts";
 import { envOf, isOurs, ours, type Vessel, type World } from "./world.ts";
 import { startCarrying } from "./officers.ts";
+import { beatRetreat, beatToQuarters } from "./quarters.ts";
 import type { Order, OrderSpec } from "./types.ts";
 
 /**
@@ -35,6 +36,13 @@ export function issueOrder(world: World, spec: OrderSpec, v: Vessel = ours(world
   if (spec.kind === "fill") {
     // Done as soon as said: the yards are trimmed to draw, whatever else is in hand.
     for (const g of spec.groups) if (ship.trim[g].mode === "luff" || ship.trim[g].mode === "aback") ship.trim[g].mode = "auto";
+    order.status = "completed";
+    return order;
+  }
+  if (spec.kind === "quarters") {
+    // The drum beats, at once: the helm and sail orders go on as they were.
+    if (spec.beat === "to") beatToQuarters(world);
+    else beatRetreat(world);
     order.status = "completed";
     return order;
   }
@@ -256,6 +264,7 @@ export function endsDefinitely(spec: OrderSpec): boolean {
     case "make-sail":
     case "handle-sail":
     case "fill": // done as soon as given
+    case "quarters":
     case "beat-to":
     case "sail-course":
     case "round":

@@ -468,6 +468,8 @@ function officersPanel(frame: Frame): void {
     `<div>master would carry: <b>${esc(j.preset)}</b>${j.preset === o.plan ? " (as set)" : ""}</div>`,
     `<div class="dim">for F${j.force} at its top, ${j.designKn} kn, twa ${j.twa.toFixed(1)}°: ${j.speedKn.toFixed(1)} kn, stress ${j.maxStress.toFixed(2)}</div>`,
     `<div class="dim">clocks from ${clock(o.changedAt)}</div>`,
+    // At quarters (absent in recordings before 2026-12-06).
+    ...(o.quarters ? [`<div><b>at quarters</b>, ${o.quarters.cleared ? "cleared for action" : `clearing for action: ${dur(o.quarters.readyAt - frame.t)} more`}</div>`] : []),
     ...(o.silenced?.length ? [`<div>silenced by the captain: ${o.silenced.map((k) => k.replace(/-/g, " ")).join(", ")}</div>`] : []),
   ];
   for (const f of o.findings) {

@@ -5,6 +5,7 @@
  */
 import { boardersAway, grapple } from "../orders/grapnels.ts";
 import { issueOrder } from "../orders/orders.ts";
+import { atQuarters, beatToQuarters } from "../orders/quarters.ts";
 import { cloneWorld, stepWorld, type World, ours } from "../orders/world.ts";
 import { PENALTY_PER_TOUCH } from "./exercise.ts";
 
@@ -18,7 +19,10 @@ export function computePar(world: World): { time: number | null; touches: number
   w.officers.enabled = false; // the master sails it alone: nobody to notice for
   issueOrder(w, { kind: "make-sail", preset: ex.parSail });
   if (ex.kind === "course") issueOrder(w, { kind: "sail-course" });
-  else if (ex.kind === "board") issueOrder(w, { kind: "sail-course" }); // to the start line; then boardingOrders
+  else if (ex.kind === "board") {
+    issueOrder(w, { kind: "sail-course" }); // to the start line; then boardingOrders
+    boardingOrders(w); // the drum beats at the start
+  }
   else issueOrder(w, { kind: "bring-to", target: ex.station.object, name: ex.station.object });
   let finished: number | null = null;
   for (const end = w.t + LIMIT; w.t < end; ) {
@@ -31,11 +35,13 @@ export function computePar(world: World): { time: number | null; touches: number
 
 /**
  * The captain's part in boarding the hoy, as the master's run plays it (called after each step):
- * once she is across the start line, lay her aboard; when he reports her alongside, grapple; if
- * the lines part, grapple again; when she is fast, boarders away.
+ * beat to quarters at once (docs/design/quarters.md); once she is across the start line, lay her
+ * aboard; when he reports her alongside, grapple; if the lines part, grapple again; when she is
+ * fast, boarders away, as soon as she is cleared for action.
  */
 export function boardingOrders(w: World): void {
   const ex = w.exercise;
+  if (ex?.kind === "board" && !ex.progress.taken && !atQuarters(w)) beatToQuarters(w);
   if (ex?.kind !== "board" || !ex.progress.started || ex.progress.taken) return;
   const inHand = ours(w).crew.task;
   const task = inHand?.kind === "alongside" ? inHand : null;

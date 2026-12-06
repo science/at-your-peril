@@ -25,7 +25,8 @@ import { accomplishedTasks, type Letter, type Progress } from "../exercise/progr
 import { beaufortForce } from "../weather/beaufort.ts";
 import { planSailArea, presetArea, resolvePreset, setSailArea } from "../ship/ship.ts";
 import { COURSES } from "../crew/manoeuvres.ts";
-import { canvasOut, describeOrder, perceive, type CaptainView } from "../present/view.ts";
+import { canvasOut, describeOrder, minutesWords, perceive, type CaptainView } from "../present/view.ts";
+import { CLEAR_FOR_ACTION } from "../orders/quarters.ts";
 import { contextFor } from "../command/context.ts";
 import { interpret, interpretOffline, type Providers } from "../command/interpret.ts";
 import type { Reply } from "../command/reply.ts";
@@ -161,7 +162,7 @@ const interruptPrompt = (s: Session) => {
  * The session's own command words (time, reports, the log), as opposed to orders to the ship.
  * The help documents every one (test/cli/help.test.ts); rates (x5) and dev mode's are apart.
  */
-export const SESSION_COMMANDS = ["help", "?", "status", "s", "sails", "marks", "orders", "course", "board", "begin", "abandon", "letters", "shiver", "spill", "fill", "back", "grapple", "boarders", "cast", "pause", "resume", "go", "belay",
+export const SESSION_COMMANDS = ["help", "?", "status", "s", "sails", "marks", "orders", "course", "board", "begin", "abandon", "letters", "shiver", "spill", "fill", "back", "grapple", "boarders", "cast", "beat", "clear", "secure", "pause", "resume", "go", "belay",
   "next", "wait", "autopause", "record", "dev", "quit", "exit"];
 
 /**
@@ -450,6 +451,7 @@ function status(s: Session): string[] {
   const lines = [statusLine(v)];
   const orders = [v.order, v.sailOrder].filter(Boolean).join("; ");
   lines.push(`Orders: ${orders || "none"}${v.activity ? ` | crew: ${v.activity}` : ""}${v.mark ? ` | mark ${v.mark.bearingName}, ${v.mark.distanceNm} mi` : ""}`);
+  if (v.quarters) lines.push(`${v.quarters}.`);
   lines.push(`${s.clock.paused ? "Paused" : `Time ×${s.clock.rate}`}, auto-pause ${s.clock.autoPause}.`);
   const silenced = s.clock.world.officers.silenced;
   if (silenced.length) lines.push(`Silenced: ${silenced.map((k) => FINDING_NAMES[k]).join(", ")} (speak freely to lift)`);
@@ -615,6 +617,7 @@ function acknowledge(spec: OrderSpec, world: World, canvas: number): string {
     case "make-for": return `Make for ${spec.name}, aye aye, sir.`;
     case "bring-to": return `Bring to by ${spec.name}, aye aye, sir.`;
     case "lay-aboard": return `Lay ${spec.name} aboard, aye aye, sir. ${spec.side ? `I'll bring us up on her ${spec.side} side.` : "I'll take whichever side of her serves best."}`;
+    case "quarters": return spec.beat === "to" ? `Beat to quarters, aye aye, sir! She'll be cleared for action in ${minutesWords(CLEAR_FOR_ACTION)}.` : "Beat the retreat, aye aye, sir.";
   }
 }
 

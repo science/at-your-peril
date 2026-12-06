@@ -249,7 +249,7 @@ More: docs/player/sea-trials.md
 
 ## help boarding: Boarding the hoy
 
-Also found by: hoy, grapple, grapnels, boarders, cast. The guide's page: [Boarding the hoy](boarding.md).
+Also found by: hoy, grapple, grapnels, boarders, cast, quarters, beat, clear, secure, retreat. The guide's page: [Boarding the hoy](boarding.md).
 
 ```text
 BOARDING THE HOY
@@ -260,12 +260,16 @@ As you cross the line she slips her buoy, makes sail, and after two or three min
 at four knots, 80 to 150 degrees off the wind, keeping that angle as the wind shifts. Catch her,
 range up alongside at her speed, grapple and board her. In working up she is the second part.
 
+  beat to quarters            the drum beats (or clear for action): every man to his station at
+                              once, and the ship cleared for action in ten minutes
+  beat the retreat            stand down from quarters (or secure from quarters)
   lay her aboard              the master chases her, comes up on her quarter and lays the ship
                               alongside at her speed: "Alongside, sir". "starboard side to" names
                               our side; else he takes her lee side. He holds her there till fast
   grapple her                 throw the grapnels ("throw the grapnels"): only alongside, rail to
                               rail 8 m or less, within a knot of her speed, heads within 30°
-  boarders away               when she is fast ("away boarders"): a minute later she is taken
+  boarders away               when she is fast ("away boarders"), and cleared for action: the
+                              boarders are mustered as she clears. A minute later she is taken
   cast off                    let go the grapnels; not while the boarders are aboard her
   shiver the main topsail     spill a sail's wind to slow her (see help sails)
   spill the sails             spill every sail at once, kept set; "fill the sails" again

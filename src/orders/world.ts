@@ -8,6 +8,7 @@
  */
 import { slip, stepMotion } from "../objects/motion.ts";
 import { holdLashed, stepGrapple, type GrappleState } from "./grapnels.ts";
+import { stepQuarters, type Quarters } from "./quarters.ts";
 import { sideToLay, targetOf } from "./orders.ts";
 import { norm180, norm360, POINT } from "../core/angles.ts";
 import type { LatLon } from "../core/geo.ts";
@@ -60,6 +61,8 @@ export interface World {
   board?: Board;
   /** Grappling and boarding a vessel alongside (orders/grapnels.ts). */
   grapple?: GrappleState | null;
+  /** At quarters: since the drum beat, and when she is cleared for action (orders/quarters.ts). */
+  quarters?: Quarters | null;
   /** Every ship in the world, ours first (`ours(world)`): each with her own crew and orders. */
   ships: Vessel[];
   wind: WindState;
@@ -273,6 +276,7 @@ export function stepWorld(world: World): GameEvent[] {
     v.ship.y = b.y;
   }
   events.push(...stepGrapple(world));
+  events.push(...stepQuarters(world));
   const now = { x: me.ship.x, y: me.ship.y };
   // may begin a trial whose start line she crosses now, or end the day at the rendezvous
   if (world.board && stepBoard(world, prev, now, touched)) {
@@ -446,7 +450,7 @@ const SQUARE_GROUPS = ["fore", "main", "mizzen"] as const;
  * under the master's pilotage, the start crossed, the station taken. Normal auto-pause lets these
  * pass; aggressive auto-pause stops for them as for anything else.
  */
-const ROUTINE_EVENTS = new Set(["SailPlanSet", "ManoeuvreCompleted", "MarkRounded", "GatePassed", "StartCrossed", "StationTaken", "SailShifted"]);
+const ROUTINE_EVENTS = new Set(["SailPlanSet", "ManoeuvreCompleted", "MarkRounded", "GatePassed", "StartCrossed", "StationTaken", "SailShifted", "ClearedForAction"]);
 /**
  * Orders that end in a settled state the ship simply keeps: sail set, a course steadied on, a tack
  * or wear done, hove to. Orders with an objective (a mark, a distance, the course) end in a decision,

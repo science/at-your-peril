@@ -23,6 +23,7 @@ import { objectives } from "../orders/objectives.ts";
 import { DANGER_CLEARANCE } from "../orders/lieutenant.ts";
 import { recommendSail } from "../orders/judgement.ts";
 import { matterOf, reaskWait, type Raised } from "../orders/officers.ts";
+import { clearedForAction } from "../orders/quarters.ts";
 import { isSet, presetSet } from "../ship/ship.ts";
 import { describeOrder, perceive, type CaptainView } from "../present/view.ts";
 import type { Hand } from "../core/marks.ts";
@@ -108,6 +109,8 @@ export interface OfficersFrame {
    * has nothing to reckon against, or the master is conning her (added 2026-12-03).
    */
   reckoning: { at: number; seconds: number; track: { x: number; y: number }[]; danger: { object: string; name: string; x: number; y: number; t: number; distance: number } | null } | null;
+  /** At quarters: when the drum beat, when she is cleared for action, and whether she is; null when not (added 2026-12-06, docs/design/quarters.md). */
+  quarters?: { since: number; readyAt: number; cleared: boolean } | null;
 }
 
 export interface ObjectFrame {
@@ -314,6 +317,7 @@ function officersFrame(world: World): OfficersFrame {
     plan: presetSet(ours(world).ship, ours(world).cls),
     objectives: objectives(world),
     reckoning: reckoningFrame(world),
+    quarters: world.quarters ? { since: world.quarters.since, readyAt: world.quarters.readyAt, cleared: clearedForAction(world) } : null,
   };
 }
 

@@ -17,6 +17,7 @@ import { nextTarget } from "../exercise/exercise.ts";
 import type { Hand } from "../core/marks.ts";
 import { workInHand, type StepKind } from "../crew/sail-handling.ts";
 import { bearingTo, rangeTo } from "../core/relative.ts";
+import { atQuarters, clearedForAction, clearingLeft } from "../orders/quarters.ts";
 
 export interface CaptainView {
   t: number;
@@ -39,6 +40,8 @@ export interface CaptainView {
   marks: SightedMark[];
   /** The sea trial in hand, if any. */
   trial: TrialView | null;
+  /** "At quarters, clearing for action: six minutes more", or "At quarters, cleared for action"; null when not at quarters. */
+  quarters: string | null;
 }
 
 export interface SightedMark {
@@ -102,7 +105,18 @@ export function perceive(world: World): CaptainView {
     damage: Object.entries(ship.sectionsLost).filter(([, lost]) => lost).map(([id]) => sectionName(id)),
     marks: sightedMarks(world),
     trial: trialView(world),
+    quarters: quartersWords(world),
   };
+}
+
+const NUMBER_WORDS = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen", "twenty"];
+/** "fifteen minutes". */
+export const minutesWords = (seconds: number) => { const m = Math.round(seconds / 60); return `${NUMBER_WORDS[m] ?? m} ${m === 1 ? "minute" : "minutes"}`; };
+
+function quartersWords(world: World): string | null {
+  if (!atQuarters(world)) return null;
+  if (clearedForAction(world)) return "At quarters, cleared for action";
+  return `At quarters, clearing for action: ${minutesWords(Math.max(1, Math.ceil(clearingLeft(world) / 60)) * 60)} more`;
 }
 
 function sightedMarks(world: World): SightedMark[] {
@@ -195,6 +209,7 @@ export function describeOrder(spec: OrderSpec): string {
     case "make-for": return `make for ${spec.name}`;
     case "bring-to": return `bring to by ${spec.name}`;
     case "lay-aboard": return `lay ${spec.name} aboard${spec.side ? `, on her ${spec.side} side` : ""}`;
+    case "quarters": return spec.beat === "to" ? "beat to quarters" : "beat the retreat";
   }
 }
 

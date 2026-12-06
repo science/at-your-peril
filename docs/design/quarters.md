@@ -1,7 +1,7 @@
 # Quarters: noticing in action
 
 **Status:** approved 2026-12-05 (the user's decisions below). Being built on the branch
-`quarters`: Q1 built.
+`quarters`: Q1 and Q2 built.
 
 ## The problem
 
