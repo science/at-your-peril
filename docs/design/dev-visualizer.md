@@ -232,7 +232,10 @@ V0 to V3 make it useful for UAT. V4 makes bugs reportable. V5 is a tuning aid an
   follows her as she moves. Press `q`, then click, for a fixed bearing and range from the last
   point to the new one; `q` again chains on from there. `x` deletes the last of those legs and
   arms `q` again at its start, so the next click lays it afresh (pressed again, it walks back down
-  the chain). Esc cancels a `q`, and `c` clears every mark. The keys do nothing while typing in the order box. The captain's equivalent in the fog
+  the chain). Esc cancels a `q`, and `c` clears every mark. Every point has a small circle; with
+  the pointer over it the circle turns red, and a click deletes the point (added 2026-12-05). The
+  lines that end at it go too, except that a point in the middle of a chain is joined across, so
+  the legs either side become one leg. While `q` is armed, a click always lays a leg instead. The keys do nothing while typing in the order box. The captain's equivalent in the fog
   of war (bearings by compass from the quarterdeck) is still to be designed.
 - `./scripts/test.sh viz` builds the page and runs the browser smoke test.
 

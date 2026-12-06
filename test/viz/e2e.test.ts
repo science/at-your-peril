@@ -32,7 +32,7 @@ interface Page {
   click(sel: string): Promise<void>;
   setInputFiles(sel: string, path: string): Promise<void>;
   screenshot(opts: { path: string }): Promise<unknown>;
-  mouse: { click(x: number, y: number): Promise<void> };
+  mouse: { click(x: number, y: number): Promise<void>; move(x: number, y: number): Promise<void> };
   keyboard: { press(key: string): Promise<void> };
 }
 interface Browser { newPage(opts: object): Promise<Page>; close(): Promise<void> }
