@@ -134,7 +134,25 @@ A sail can be furled (stowed on its yard), set, or in its gear (clewed up but no
 she heaves to, the courses are spilled, then hauled up into their gear and left there while she
 lies to.
 
-A sail can also split: torn by the wind, it draws no more and cannot be set again that day.
+A sail can also split: torn by the wind, it draws no more and cannot be set again that day. The
+officer of the watch reports it at once ("The main topsail has split, sir!"), the game stops, and
+the Port Admiral's letter notes it. The next sail order furls what is left of it.
+
+Canvas splits in two ways:
+
+- **Pressed too hard.** Drawing canvas is rated with its spar. Carry more sail than the wind
+  allows and, in a gust, a sail is likely to split before its spar carries away. That often
+  saves the spar.
+- **Flogging.** Canvas that is out but not drawing shakes, and in a strong wind it can shake
+  itself to pieces. The light sails (royals, topgallants, staysails and the jib) are the first to
+  go. As a guide, at the height of the sail:
+  - let fly, its sheets let go: light canvas is safe to about 22 knots of wind, the topsails,
+    courses and spanker to about 28;
+  - shivering, or spilled while it is being clewed up: about 5 knots more;
+  - hanging in its gear, clewed up: about 15 knots more. Canvas clewed up in a squall at force 5
+    or 6 is safe as long as you like; left hanging into a gale, it blows loose in time.
+
+  Flogging canvas above its limit also jerks at its spar and strains it.
 
 `sails` lists the plans, then any canvas in its gear, let fly or split:
 

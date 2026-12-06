@@ -210,8 +210,12 @@ export function sailPlanDone(h: SailHandling): boolean {
 export function stepSailHandling(h: SailHandling, ship: ShipState, dt: number): CrewEvent[] {
   if (h.target === null) return [];
   const events: CrewEvent[] = [];
+  // A sail carried away needs no more work; a split one is never set again, only furled.
   for (const queue of Object.values(h.lanes)) {
-    for (let i = queue.length - 1; i >= 0; i--) if (ship.sails[queue[i]!.sail]!.lost) queue.splice(i, 1);
+    for (let i = queue.length - 1; i >= 0; i--) {
+      const a = queue[i]!, s = ship.sails[a.sail]!;
+      if (s.lost || (s.split && a.op !== "furl")) queue.splice(i, 1);
+    }
   }
   for (const a of working(h)) {
     const s = ship.sails[a.sail]!;
@@ -221,7 +225,7 @@ export function stepSailHandling(h: SailHandling, ship: ShipState, dt: number): 
     if (step.kind === "clew" && s.stage === "set" && a.stepElapsed >= (step.spill ?? 0)) s.stage = "flying"; // spilled
     if (a.stepElapsed < step.duration) continue;
     // The step is done.
-    if (step.kind === "clew" || step.kind === "loose") s.stage = "gear";
+    if (step.kind === "clew" || step.kind === "loose") { s.stage = "gear"; s.letFly = false; }
     if (step.kind === "reef" || step.kind === "shake") s.reef = a.reef;
     if (step.kind === "hoist") s.stage = "set";
     if (step.kind === "furl") s.stage = "furled";

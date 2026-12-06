@@ -19,6 +19,39 @@ line counted as rounding it.
   the mark itself, as in the narrows, where the buoys lie in a row, is not a free pass and is
   left out.
 
+## 2026-12-05 (working the sails R4: canvas that splits)
+
+Built as `working-the-sails.md` section 4 planned (`src/sailing/canvas.ts`), with these choices:
+
+- **Flogging limits are measured against the apparent wind at the sail's own height,** the wind
+  the step already computes for its force. Light canvas (royals, topgallants, staysails, the jib,
+  studding sails) is safe let fly to 22 knots, heavy canvas (topsails, courses, and the spanker)
+  to 28; shivering adds 5 knots, in its gear 15. The hazard above the limit is the spars' curve
+  (`carryAwayRate`): about ten minutes of grace at 10 % over, a minute at 30 % over.
+- **A sail let fly by order carries a `letFly` flag** until it is clewed up, so it flogs at the
+  let-fly limit. A sail spilled for a clew-up flogs at the shivering limit, lowered for a poor
+  crew (by up to a fifth at training 0) and never raised for a good one.
+- **Drawing canvas rolls on its own spar section's stress,** with no hazard within the rating
+  and three times the spar's hazard above it. The plan's "rises a little sooner" is read as
+  "steeper", not as an onset below the rating, so the master's sail table (which keeps every
+  spar within its rating at the top of the force) keeps the canvas whole too, and nothing in it
+  changed. A sail is rated against its section, not its own area: a sail alone on a section rated
+  for several would otherwise split long before its spar was at risk. At the top of force 6
+  under all plain sail, the canvas goes first in about three runs out of four.
+- **Flogging above the limit loads the spar** with a third of the force the sail would draw full
+  (at the rating's Cn of 1.2), rising from nothing at the limit to the whole third at 20 % over.
+- **Canvas is rolled before the spars in each step,** under `sail.split.<id>`, and only for a
+  sail at risk, so a world that never puts canvas at risk draws exactly as before: every replay
+  and seeded test is unchanged.
+- **A split sail keeps its stage** (it draws nothing; the step gives it the drag of its rags)
+  until a sail order furls it. A job to set, reef or shake out a split sail is dropped; a furl
+  goes on. The crew does not furl it unbidden.
+- **The milestone 1 demo** (`test/cli/demo.test.ts`) left plain sail set into force 7 to have a
+  topgallant mast carry away. Now the topgallant sails split first. The demo's captain shortens
+  sail at the first damage (it waited in ten-minute steps before, and lost the fore topsail and
+  the jib too, after which she could not pay off to wear in light air), and the test accepts a
+  split sail or a spar carried away.
+
 ## 2026-12-05 (a sail order runs alongside the order after it)
 
 Found in UAT: "set all plain sail and set course east" was read back right ("... Then steer E")

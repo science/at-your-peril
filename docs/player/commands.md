@@ -133,7 +133,10 @@ close-reefed topsails; double-reefed topsails; double-reefed topsails and topgal
 topsails; reefed topsails and topgallants; topsails; plain sail; all plain sail; all sail.
 
 More sail is more speed until it is more than she can bear: she heels, the spars are strained,
-and in a gust something can carry away. The master watches this and will ask to shorten sail.
+and in a gust a sail can split or a spar carry away (the canvas usually goes first). The master
+watches this and will ask to shorten sail. Canvas that flogs (shivering, let fly, or hanging in
+its gear) can split too in a strong wind, the light sails aloft first. A split sail draws no
+more, is not set again that day, and the Port Admiral will hear of it.
 Studding sails only draw with the wind abaft the beam (behind her side); forward of the beam
 they do no good and strain the booms, and the master will say so.
 

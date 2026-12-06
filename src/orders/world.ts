@@ -14,6 +14,7 @@ import { Rng } from "../core/rng.ts";
 import { KNOT, NAUTICAL_MILE, knots, toKnots } from "../core/units.ts";
 import { apparentWind } from "../sailing/apparent.ts";
 import { rigCheck } from "../sailing/rig-loads.ts";
+import { canvasCheck } from "../sailing/canvas.ts";
 import { bestBrace, trimToWind } from "../sailing/trim.ts";
 import { stepShip, type Env, type Telemetry } from "../sailing/step.ts";
 import { NO_CURRENT, type Current } from "../sea/effects.ts";
@@ -203,6 +204,10 @@ export function stepWorld(world: World): GameEvent[] {
     for (const e of judged) events.push(fromExercise(e));
     if (world.exercise.kind === "board" && judged.some((e) => e.type === "StartCrossed")) events.push(slipQuarry(world, world.exercise.boarding));
     if (judged.some((e) => e.type === "Finished")) noteFinish(world);
+  }
+  // Canvas before spars: a sail that splits eases its spar from the next step.
+  for (const sail of canvasCheck(world.ship, tel.canvas, DT, world.rng)) {
+    events.push({ t, type: "SailSplit", significance: 3, data: { sail } });
   }
   for (const lost of rigCheck(world.ship, world.cls, tel.sectionStress, DT, world.rng)) {
     events.push({ t, type: "SparCarriedAway", significance: 3, data: { section: lost.section, sections: lost.sections, sails: lost.sails } });

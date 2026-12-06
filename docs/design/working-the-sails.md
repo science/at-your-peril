@@ -1,6 +1,6 @@
 # Working the Sails: Spill, Clew Up, Furl, and Canvas That Splits
 
-Status: **approved** (2026-12-05), with the user's answers to its decisions below. **Building: R1 to R3 built.** Research: `docs/references/sail-handling.md`, with
+Status: **approved** (2026-12-05), with the user's answers to its decisions below. **Building: R1 to R4 built.** Research: `docs/references/sail-handling.md`, with
 the period texts kept in `docs/references/sources/`. Steps are numbered R1 to R7. The hoy
 (`the-hoy.md`, being built) adds "shiver" and "fill"; this plan builds on those orders and
 does not change them.
@@ -388,6 +388,10 @@ pushed, because both change `world.ts`, the god view and the sail orders.
      above its limit adds to its spar's stress; rolls use their own labels and replay exactly; a split pauses the game, is reported, and appears in the
      letter.
    - The god view's canvas meter.
+   - As built (`src/sailing/canvas.ts`, decision log 2026-12-05): flogging limits against the
+     apparent wind at the sail's height; drawing canvas rolls on its section's stress at three
+     times the spar's hazard; flogging load ramps in over 20 % above the limit; the `letFly`
+     flag marks a sail let fly by order; the god view's Canvas panel lists each sail's ratio.
 5. **R5, the orders.**
    - Tests: each new order in the lexicon with fixture groups; groups and single sails resolve;
      "spill the sails" spills every set sail within 20 s and keeps it set, close-hauled and

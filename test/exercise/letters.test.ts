@@ -67,6 +67,14 @@ describe("the Port Admiral's letter", () => {
     expect(t).toMatch(/fore topgallant mast carried away/);
   });
 
+  it("notes sails split in the course of the day", () => {
+    const w = demoDay();
+    w.ship.sails["main-topgallant"]!.split = true;
+    w.ship.sails["fore-topsail"]!.split = true;
+    const t = text(portAdmiralLetter(w).paragraphs);
+    expect(t).toMatch(/I note with concern the fore topsail and the main topgallant split/);
+  });
+
   it("reports her ready for sea when nothing is left wanting, counting earlier days", () => {
     const w = board(allBut("triangle"));
     w.board!.results.push(result("triangle", { title: "The triangle", grade: "highly creditable" }));

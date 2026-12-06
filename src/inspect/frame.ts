@@ -13,6 +13,7 @@ import { distanceWords } from "../core/distance.ts";
 import { desiredHeading, type HelmOrder } from "../crew/helmsman.ts";
 import { workInHand } from "../crew/sail-handling.ts";
 import type { Force, ForceSource } from "../sailing/step.ts";
+import type { Flogging } from "../sailing/canvas.ts";
 import { seaYawSpectrum } from "../sea/effects.ts";
 import type { MastId, SailKind, SailStage, TrimGroupId, TrimMode } from "../ship/types.ts";
 import { beaufortForce } from "../weather/beaufort.ts";
@@ -222,6 +223,11 @@ export interface ShipFrame {
     set: boolean; reef: number; lost: boolean;
     /** Where it stands (furled, in its gear, set, let fly) and whether it is split (added 2026-12-05; absent in older recordings). */
     stage?: SailStage; split?: boolean;
+    /**
+     * How near its canvas is to splitting (added 2026-12-05, R4; absent in older recordings): how it
+     * is flogging, if it is, and its ratio to its limit (1 = at it). Null when furled, gone or split.
+     */
+    canvas?: { flogging: Flogging | null; ratio: number; letFly: boolean } | null;
     /** Force in body axes (N), or null when not drawing. */
     force: { x: number; y: number } | null;
   }[];
@@ -360,6 +366,7 @@ function shipFrame(world: World): ShipFrame {
         id: s.id, name: s.name, mast: s.mast, section: s.section, kind: s.kind, trim: s.trim, area: s.area, ceX: s.ceX, ceZ: s.ceZ,
         studding: !!s.studding,
         set: isSet(st), stage: st.stage, split: st.split, reef: st.reef, lost: st.lost, force: f ? { x: f.x, y: f.y } : null,
+        canvas: tel?.canvas[s.id] ? { flogging: tel.canvas[s.id]!.flogging, ratio: tel.canvas[s.id]!.ratio, letFly: !!st.letFly } : null,
       };
     }),
     sections: cls.sections.map((sec) => ({

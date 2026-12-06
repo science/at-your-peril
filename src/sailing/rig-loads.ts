@@ -4,7 +4,7 @@ import type { Rng } from "../core/rng.ts";
 import { carryAway } from "../ship/ship.ts";
 import type { ShipClass, ShipState } from "../ship/types.ts";
 
-const CN_RATING = 1.2; // Cn assumed when rating a spar: full sail, wind square on the cloth
+export const CN_RATING = 1.2; // Cn assumed when rating a spar: full sail, wind square on the cloth
 const strengthCache = new WeakMap<ShipClass, Record<string, number>>();
 
 /** Load (N) at which each section is at its limit: full sail on it and above at its rated wind. */

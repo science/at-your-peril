@@ -114,7 +114,10 @@ Record new decisions in `docs/design/decisions.md` as they are made.
   courses in their gear; `sails` lists canvas out; the god view colours sails by stage. R3 built:
   each sail job is deck and aloft steps (`workInHand()`); every taking-in begins with a 15 s
   spill; deck jobs all go at once, the topmen one sail per mast; `status` names the work; par
-  re-measured (decisions.md). Next R4: canvas that splits, and flogging loads the spar.
+  re-measured (decisions.md). R4 built: canvas that splits (`src/sailing/canvas.ts`): flogging
+  canvas above its limit, drawing canvas past its spar's rating (usually before the spar), a
+  `SailSplit` event that stops the game and goes in the letter, the god view's Canvas panel.
+  Next R5: the orders (clew up, furl, set, spill, let fly, reef one sail).
 - **Also waiting on the user:** `docs/review/lieutenant-labels.txt`, now only the 15 close calls,
   nearly all the first lieutenant's "we gain nothing on the mark". `npx tsx
   src/cli/lieutenant-corpus.ts import` reads the labels back. Their UAT journals under

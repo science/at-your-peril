@@ -136,6 +136,8 @@ export interface SailState {
   lost: boolean;
   /** Torn: it draws no more, and is not set again. */
   split: boolean;
+  /** Let fly by order (its sheets let go), not spilled for a clew-up: flogging at the higher risk. */
+  letFly?: boolean;
 }
 
 export type TrimMode = "auto" | "hold" | "luff" | "aback";

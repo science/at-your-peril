@@ -9,7 +9,7 @@ import {
   scaleBar, shipDrawScale, shipToScreen, windBarbs, worldToScreen, yardEnds, studdingSailEnds, type Camera, type ForceScale, type Pt, type ScaleMode,
 } from "./geometry.ts";
 import type { PlacedEvent, TrackPoint } from "./store.ts";
-import { bearingLabel, shipLabel, type BearingMarks } from "./bearings.ts";
+import { bearingLabel, markPoints, shipLabel, type BearingMarks } from "./bearings.ts";
 
 export interface Layers {
   grid: boolean; wind: boolean; objects: boolean; course: boolean; track: boolean; events: boolean; nav: boolean; deadAngle: boolean;
@@ -358,21 +358,25 @@ function drawCourse(s: Scene, c: Camera, ex: ExerciseFrame): void {
   }
 }
 
-/** Bearing marks: live from the ship to each point clicked, and fixed between points (q). */
+/** Bearing marks: live from the ship to each point clicked, and fixed between points (q); a circle on every point. */
 function drawBearings(s: Scene, c: Camera, ship: ShipFrame, m: BearingMarks): void {
   const g = s.overlay, col = COLORS.bearing, sp = worldToScreen(c, ship.pose);
   for (const pin of m.pins) {
     const p = worldToScreen(c, pin);
     dashed(g, sp, p, col, 1.5, 0.9, 7, 5);
-    g.circle(p.x, p.y, 4).stroke({ width: 2, color: col });
     label(s, shipLabel(ship.pose, pin), p.x + 8, p.y - 7, col, 12);
   }
   for (const l of m.legs) {
     const a = worldToScreen(c, l.a), b = worldToScreen(c, l.b);
     const d = Math.hypot(b.x - a.x, b.y - a.y);
     if (d >= 1) arrow(g, a, { x: (b.x - a.x) / d, y: (b.y - a.y) / d }, d, col, 1.8, 0.95);
-    g.circle(a.x, a.y, 3).fill(col);
     label(s, bearingLabel(l.a, l.b), (a.x + b.x) / 2 + 8, (a.y + b.y) / 2 - 7, col, 12);
+  }
+  // Every point's circle: a click on it deletes the point (red under the pointer).
+  for (const pt of markPoints(m)) {
+    const p = worldToScreen(c, pt), hot = m.hover !== null && m.hover.x === pt.x && m.hover.y === pt.y;
+    g.circle(p.x, p.y, hot ? 6 : 4).stroke({ width: 2, color: hot ? COLORS.dead : col });
+    if (hot) label(s, "click to delete", p.x + 8, p.y + 8, COLORS.dead, 11);
   }
   if (m.armed && m.last) {
     const p = worldToScreen(c, m.last);

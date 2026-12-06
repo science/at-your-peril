@@ -124,6 +124,7 @@ export function describeEvent(e: GameEvent, world: World): string | null {
       return `I'm afraid of the ${listSections(ids)}, sir. She's over-pressed.`;
     }
     case "SparCarriedAway": return `The ${sectionName(String(d.section))} has carried away, sir!`;
+    case "SailSplit": return `The ${world.cls.sails.find((x) => x.id === d.sail)?.name ?? "sail"} has split, sir!`;
     case "TakenAback": return "She's taken aback, sir!";
     case "SailShifted": return `${ROLE_NAMES[d.role as OfficerRole]}: ${shiftWords(d, world)}`;
     case "Inquiry": return `${ROLE_NAMES[d.role as OfficerRole]}: ${inquiryWords(d as unknown as Inquiry, world)}`;

@@ -259,7 +259,7 @@ describe.skipIf(!RUN)("the god-view page in a sea trial", () => {
     expect(errors).toEqual([]);
   });
 
-  it("measures bearings: a click from the ship, q and a click between points, x takes it back, c clears", async () => {
+  it("measures bearings: a click from the ship, q and a click between points, x takes it back, a click on a point deletes it, c clears", async () => {
     const marks = () => page.evaluate(() => { const b = (window as unknown as { __viz: VizHandle }).__viz.bearings; return { pins: b.pins.length, legs: b.legs.length, armed: b.armed }; });
     await page.mouse.click(150, 520); // open water, well away from the ship in the middle of the map
     expect(await marks()).toEqual({ pins: 1, legs: 0, armed: false });
@@ -273,6 +273,11 @@ describe.skipIf(!RUN)("the god-view page in a sea trial", () => {
     expect(await marks()).toEqual({ pins: 1, legs: 1, armed: false });
     await page.waitForTimeout(300);
     if (SHOTS) await page.screenshot({ path: join(SHOTS, "bearings.png") });
+    // A click on a point's circle deletes it: the far end of the leg, and the leg with it.
+    await page.mouse.move(321, 161);
+    expect(await page.evaluate(() => document.querySelector("canvas")!.style.cursor)).toBe("pointer");
+    await page.mouse.click(321, 161);
+    expect(await marks()).toEqual({ pins: 1, legs: 0, armed: false });
     // Typing an order with a c in it does not clear them.
     await page.fill("#cmd-input", "c");
     await page.press("#cmd-input", "c");

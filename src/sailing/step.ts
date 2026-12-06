@@ -6,11 +6,12 @@ import { norm360, toDeg, toRad } from "../core/angles.ts";
 import type { Rng } from "../core/rng.ts";
 import { G, RHO_AIR, toKnots } from "../core/units.ts";
 import { addedResistanceFactor, seaYawSpectrum, type Current } from "../sea/effects.ts";
-import { effectiveSailArea } from "../ship/ship.ts";
+import { effectiveSailArea, planSailArea } from "../ship/ship.ts";
 import type { SailKind, SailSpec, SailState, ShipClass, ShipState, TrimGroupId } from "../ship/types.ts";
 import { TRIM_GROUPS } from "../ship/types.ts";
 import { apparentWind, groundVelocity } from "./apparent.ts";
-import { sectionStress } from "./rig-loads.ts";
+import { CN_RATING, sectionStress } from "./rig-loads.ts";
+import { FLOGGING_LOAD, floggingLimit, floggingLoadShare, floggingOf, floggingRate, pressureRate, type CanvasStrain } from "./canvas.ts";
 import { handlingModifiers } from "./modifiers.ts";
 import { abackBrace, bestBrace, clampBrace, cn, GROUP_KIND, sailNormal } from "./trim.ts";
 
@@ -38,6 +39,8 @@ export interface Telemetry {
   forces: Record<ForceSource | "total", Force>;
   /** Each set sail's force in body axes (N). */
   sailForces: Record<string, { x: number; y: number }>;
+  /** Each sail out of its furl, whole: how near its canvas is to splitting (sailing/canvas.ts). */
+  canvas: Record<string, CanvasStrain>;
 }
 
 /** Body axes: x forward, y to starboard; n is the yaw moment, + turning her to starboard. */
@@ -97,6 +100,7 @@ export function stepShip(ship: ShipState, cls: ShipClass, env: Env, dt: number, 
   // Sail forces.
   const sailForce: Record<string, number> = {};
   const sailForces: Record<string, { x: number; y: number }> = {};
+  const canvas: Record<string, CanvasStrain> = {};
   let X = 0, Y = 0, N = 0, heelMoment = 0;
   const cosHeel = Math.cos(toRad(ship.heel));
   const masts = setAreaByMast(ship, cls, false);
@@ -139,6 +143,14 @@ export function stepShip(ship: ShipState, cls: ShipClass, env: Env, dt: number, 
     heelMoment += fy * (spec.ceZ + hull.draught / 2);
     sailForce[spec.id] = Math.hypot(fx, fy);
     sailForces[spec.id] = { x: fx, y: fy };
+    // Canvas flogging: near its limit it may split, and above it, it jerks at its spar.
+    const how = floggingOf(st, trim.mode);
+    if (how) {
+      const ratio = toKnots(aw.aws) / floggingLimit(spec, cls, how, ship.crew);
+      canvas[spec.id] = { flogging: how, ratio, rate: floggingRate(ratio) };
+      const full = q * planSailArea(spec, { set: true, reef: st.reef }) * CN_RATING * rig.efficiency;
+      sailForce[spec.id] = sailForce[spec.id]! + FLOGGING_LOAD * full * floggingLoadShare(ratio);
+    }
   }
   const sails: Force = { x: X, y: Y, n: N };
   const windage: Force = { x: 0, y: 0, n: 0 };
@@ -225,6 +237,15 @@ export function stepShip(ship: ShipState, cls: ShipClass, env: Env, dt: number, 
   const heelTarget = toDeg(Math.asin(Math.max(-1, Math.min(1, ratio))));
   ship.heel += (heelTarget - ship.heel) * (1 - Math.exp(-dt / HEEL_TAU));
 
+  // Drawing canvas: rated at its spar section, it splits when the section is overpressed.
+  const stress = sectionStress(cls, sailForce, ship.sectionsLost);
+  for (const spec of cls.sails) {
+    const st = ship.sails[spec.id]!;
+    if (canvas[spec.id] || st.lost || st.split || st.stage === "furled") continue;
+    const ratio = stress[spec.section] ?? 0;
+    canvas[spec.id] = { flogging: null, ratio, rate: pressureRate(ratio) };
+  }
+
   const leeSign = ref.twa >= 0 ? -1 : 1; // wind from starboard: leeward is larboard (−y)
   return {
     speedKn: toKnots(ship.u),
@@ -239,12 +260,13 @@ export function stepShip(ship: ShipState, cls: ShipClass, env: Env, dt: number, 
     yawRateDegS: toDeg(ship.r),
     drive,
     side,
-    sectionStress: sectionStress(cls, sailForce, ship.sectionsLost),
+    sectionStress: stress,
     forces: {
       sails, windage, resistance: resist, hullLift, crossflow, inducedDrag: induced,
       rudder: rudderForce, yawDamping: damping, total: { x: X, y: Y, n: N },
     },
     sailForces,
+    canvas,
   };
 }
 

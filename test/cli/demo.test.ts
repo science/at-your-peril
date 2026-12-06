@@ -30,7 +30,8 @@ describe("the milestone 1 demo, played through the REPL", () => {
     const s = createSession(demo(SEED));
     const world = s.clock.world;
     const log: string[] = [];
-    const lost = () => Object.values(world.ship.sectionsLost).some(Boolean);
+    // The rig gives way: a sail splits or a spar carries away (the canvas usually goes first: R4).
+    const lost = () => Object.values(world.ship.sectionsLost).some(Boolean) || Object.values(world.ship.sails).some((x) => x.split);
 
     // 1. Hove to under topsails in force 4 from the north-east.
     const start = perceive(world);
@@ -66,23 +67,23 @@ describe("the milestone 1 demo, played through the REPL", () => {
     expect(beat.some((l) => /fetched the mark/.test(l))).toBe(true);
     expect(beat.filter((l) => /Let go and haul/.test(l)).length).toBeGreaterThanOrEqual(2);
 
-    // 4. The wind rises to force 7 and sail is not shortened: the officer warns, then a
-    //    topgallant mast carries away.
+    // 4. The wind rises to force 7 and sail is not shortened: the officer warns, then the
+    //    canvas aloft splits (or a topgallant mast carries away).
     say(s, "dev on", log);
     say(s, "full and by", log);
     say(s, "next 5", log);
     say(s, "wind NE 30 10", log);
     say(s, "autopause off", log);
     const galeFrom = log.length;
-    until(s, "wait 10", lost, log);
+    until(s, "wait 1", lost, log, 120);
     const warned = indexOf(log, /I'm afraid of the/, galeFrom);
-    const carried = indexOf(log, /topgallant mast has carried away/, galeFrom);
     expect(warned).toBeGreaterThan(-1);
-    expect(carried).toBeGreaterThan(warned);
 
     // 5. Shorten sail and ride it out while the sea gets up; then the wind falls light, the
     //    sea stays lumpy, and a tack misses stays: the master recovers by wearing.
     say(s, "make sail double-reefed topsails", log);
+    const carried = indexOf(log, / has split, sir|topgallant mast has carried away/, galeFrom);
+    expect(carried).toBeGreaterThan(warned);
     say(s, "wait 180", log);
     say(s, "wind NE 7 20", log);
     say(s, "wait 30", log);

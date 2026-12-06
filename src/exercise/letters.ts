@@ -64,7 +64,7 @@ function ofResult(world: World, b: Board, r: TaskResult): string {
   }
 }
 
-/** What happened between the exercises: buoys touched on passage, and spars carried away. */
+/** What happened between the exercises: buoys touched on passage, spars carried away, and sails split. */
 function incidents(world: World, b: Board): string[] {
   const out: string[] = [];
   const touched = [...new Set(b.passage.map((p) => p.object))].map((id) => {
@@ -75,6 +75,8 @@ function incidents(world: World, b: Board): string[] {
   if (touched.length) out.push(`I observe that ${andList(touched)} ${touched.length === 1 ? "was" : "were"} touched on passage between the exercises.`);
   const lost = Object.entries(world.ship.sectionsLost).filter(([, l]) => l).map(([id]) => `the ${sectionName(id)}`);
   if (lost.length) out.push(`I note with concern ${andList(lost)} carried away in the course of the day, which you will make good without delay.`);
+  const split = world.cls.sails.filter((s) => world.ship.sails[s.id]!.split).map((s) => `the ${s.name}`);
+  if (split.length) out.push(`I note with concern ${andList(split)} split in the course of the day, and trust your people will be more careful of the King's canvas.`);
   return out;
 }
 

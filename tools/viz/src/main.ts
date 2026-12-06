@@ -10,7 +10,7 @@ import { createCharts, clock } from "./charts.ts";
 import { fitScale, rangeBearing, screenToWorld, shipDrawScale, worldToScreen, type Camera, type Pt } from "./geometry.ts";
 import { COLORS, createScene, draw, type Layers, type View } from "./render.ts";
 import { createStore, type PlacedEvent } from "./store.ts";
-import { armLeg, clearMarks, clickMark, createMarks, undoLeg } from "./bearings.ts";
+import { armLeg, clearMarks, clickMark, createMarks, deleteMark, markAt, undoLeg } from "./bearings.ts";
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const hex = (n: number) => `#${n.toString(16).padStart(6, "0")}`;
@@ -35,7 +35,7 @@ const replay = { playing: false, rate: 5 };
 const cam = { cx: 0, cy: 0, scale: 1.4, rotation: 0 };
 let ghost: { x: number; y: number; heading: number }[] | null = null;
 let ruler: { a: Pt; b: Pt } | null = null;
-/** Bearing marks: click the water; q then click for a bearing between points; x takes the last back; c clears. */
+/** Bearing marks: click the water; q then click for a bearing between points; x takes the last back; c clears; click a point to delete it. */
 const bearings = createMarks();
 let selected: string | null = null;
 let ws: WebSocket | null = null;
@@ -238,6 +238,9 @@ function download(name: string, text: string, type: string): void {
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
 
+/** How near, in pixels, a click must come to a bearing mark's point to delete it. */
+const MARK_HIT_PX = 8;
+
 function wireMap(app: Application): void {
   const canvas = app.canvas;
   const camNow = (): Camera => ({ ...cam, width: app.screen.width, height: app.screen.height });
@@ -274,6 +277,8 @@ function wireMap(app: Application): void {
       } else if (drag.mode === "ruler" && drag.moved) ruler = { a: screenToWorld(camNow(), drag.start), b: screenToWorld(camNow(), p) };
       drag.last = p;
     }
+    bearings.hover = drag?.moved || bearings.armed ? null : markAt(bearings, p, (w) => worldToScreen(camNow(), w), MARK_HIT_PX);
+    canvas.style.cursor = bearings.armed ? "crosshair" : bearings.hover ? "pointer" : "";
     tooltipAt(p, camNow());
   });
   canvas.addEventListener("dblclick", () => { view.follow = true; });
@@ -286,6 +291,7 @@ function wireMap(app: Application): void {
     else if (e.key === "c") clearMarks(bearings);
     else if (e.key === "Escape") bearings.armed = false;
     else return;
+    if (bearings.armed) bearings.hover = null; // a click now lays a leg, not a deletion
     canvas.style.cursor = bearings.armed ? "crosshair" : "";
   });
 
@@ -295,6 +301,13 @@ function wireMap(app: Application): void {
     const s = f.ships[0]!;
     const sp = worldToScreen(camNow(), s.pose);
     const r = (s.dims.lwl / 2) * shipDrawScale(cam.scale, s.dims.lwl, view.scaleMode) + 8;
+    // A point's circle (not while q is armed, when every click lays a leg): delete the point.
+    const hit = bearings.armed ? null : markAt(bearings, p, (w) => worldToScreen(camNow(), w), MARK_HIT_PX);
+    if (hit) {
+      deleteMark(bearings, hit);
+      canvas.style.cursor = "";
+      return;
+    }
     const onShip = Math.hypot(sp.x - p.x, sp.y - p.y) < r;
     if (onShip && !bearings.armed) {
       selected = s.id;
@@ -421,6 +434,15 @@ function panels(frame: Frame): void {
     const pct = Math.min(100, (x.stress / 1.5) * 100);
     return `<div class="bar${x.lost ? " lost" : ""}"><span>${x.id}</span><span class="track"><span class="fill" style="display:block;width:${pct}%;background:${col}"></span></span><span>${x.lost ? "lost" : x.stress.toFixed(2)}</span></div>`;
   }).join("");
+
+  // Canvas: each sail out of its furl, by how near it is to splitting (1 = at its limit), worst first.
+  const out = s.sails.filter((x) => x.canvas || x.split).sort((a, b) => (b.canvas?.ratio ?? 9) - (a.canvas?.ratio ?? 9));
+  $("canvas").innerHTML = out.map((x) => {
+    if (!x.canvas) return `<div class="bar lost"><span>${x.id}</span><span class="track"></span><span>split</span></div>`;
+    const r = x.canvas.ratio, col = r > 1 ? "#ff6b6b" : r > 0.85 ? "#ffa94d" : "#51cf66";
+    const how = x.canvas.flogging === "let-fly" ? "let fly" : x.canvas.flogging ?? "drawing";
+    return `<div class="bar"><span>${x.id}</span><span class="track"><span class="fill" style="display:block;width:${Math.min(100, (r / 1.5) * 100)}%;background:${col}"></span></span><span>${r.toFixed(2)} ${how}</span></div>`;
+  }).join("") || "<div>all canvas furled</div>";
 
   const job = (j: (typeof s.crew.work)[number]) => `<div>${j.lane}: ${j.kind} ${j.sail} (${j.op}) ${Math.round(j.progress * 100)}%</div>`;
   const deck = s.crew.work.filter((j) => j.where === "deck"), aloft = s.crew.work.filter((j) => j.where === "aloft");

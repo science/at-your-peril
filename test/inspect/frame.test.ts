@@ -30,6 +30,21 @@ describe("the god-view frame", () => {
     expect(aloft.find((j) => j.lane === "fore")).toMatchObject({ sail: "fore-topgallant", kind: "furl" });
   });
 
+  it("shows how near each sail's canvas is to splitting, and how it flogs (working-the-sails.md, R4)", () => {
+    const w = frigateAtSea({ preset: "plain sail", windKn: 30 });
+    const tg = w.ship.sails["fore-topgallant"]!;
+    tg.stage = "flying";
+    tg.letFly = true;
+    sail(w, 0.5);
+    const sails = snapshot(w).ships[0]!.sails;
+    const fly = sails.find((x) => x.id === "fore-topgallant")!.canvas!;
+    expect(fly.flogging).toBe("let-fly");
+    expect(fly.letFly).toBe(true);
+    expect(fly.ratio).toBeGreaterThan(1);
+    expect(sails.find((x) => x.id === "main-topsail")!.canvas!.flogging).toBeNull();
+    expect(sails.find((x) => x.id === "main-royal")!.canvas).toBeNull(); // furled
+  });
+
   it("holds the truth the captain cannot see: position, forces, every yard and the rudder", () => {
     const w = frigateAtSea({ heading: 300, speedKn: 6 });
     sail(w, 30);
