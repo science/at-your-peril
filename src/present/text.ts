@@ -9,7 +9,7 @@ import { distanceWords } from "../core/distance.ts";
 import { allowedWords } from "../exercise/orders.ts";
 import { stationOf, trialInHand } from "../exercise/board.ts";
 import { exerciseObjects } from "../exercise/exercise.ts";
-import { compassName, describeRelative, norm180 } from "../core/angles.ts";
+import { compassName, describeRelative } from "../core/angles.ts";
 import { beaufortName } from "../weather/beaufort.ts";
 import type { GameEvent, World } from "../orders/world.ts";
 import { describeOrder, sectionName, type CaptainView } from "./view.ts";
@@ -18,6 +18,7 @@ import type { FindingKind, Inquiry, OfficerRole, PointOfSail } from "../orders/o
 import { isSet, presetSet, resolvePreset } from "../ship/ship.ts";
 import { ROLE_OF } from "../orders/lieutenant.ts";
 import { ours } from "../orders/world.ts";
+import { relativeBearing } from "../core/relative.ts";
 
 const START_HOUR = 8; // the game opens at eight bells in the morning watch
 const WATCHES: [number, number, string][] = [
@@ -264,7 +265,7 @@ const ROLE_NAMES: Record<OfficerRole, string> = { master: "Master", "officer-of-
 function bearingWords(world: World, id: unknown): string {
   const o = world.objects.find((x) => x.id === id);
   if (!o) return "ahead";
-  return describeRelative(norm180((Math.atan2(o.x - ours(world).ship.x, o.y - ours(world).ship.y) * 180) / Math.PI - ours(world).ship.heading));
+  return describeRelative(relativeBearing(ours(world).ship, o));
 }
 
 /**

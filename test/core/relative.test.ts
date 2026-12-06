@@ -1,0 +1,85 @@
+/**
+ * Relative geometry between two vessels (docs/design/working-up.md C5, roadmap step 2.3): range
+ * and bearing, the bearing on her bow, her aspect, the closing rate, the closest approach, and
+ * which of two lies to windward.
+ */
+import { describe, expect, it } from "vitest";
+import { aspect, bearingTo, closestApproach, closingRate, rangeTo, relativeBearing, windwardOf } from "../../src/core/relative.ts";
+
+const close = (a: number, b: number, eps = 1e-9) => expect(Math.abs(a - b)).toBeLessThan(eps);
+
+describe("range and bearing", () => {
+  it("gives the true bearing from one point to another, 0 to 360, x east and y north", () => {
+    close(bearingTo({ x: 0, y: 0 }, { x: 0, y: 100 }), 0);
+    close(bearingTo({ x: 0, y: 0 }, { x: 100, y: 0 }), 90);
+    close(bearingTo({ x: 0, y: 0 }, { x: 0, y: -100 }), 180);
+    close(bearingTo({ x: 0, y: 0 }, { x: -100, y: 0 }), 270);
+    close(bearingTo({ x: 10, y: 10 }, { x: 20, y: 20 }), 45);
+  });
+
+  it("gives the range in metres", () => {
+    close(rangeTo({ x: 0, y: 0 }, { x: 300, y: 400 }), 500);
+  });
+
+  it("gives the bearing on her bow: + to starboard, - to larboard, ±180 right astern", () => {
+    const ship = { x: 0, y: 0, heading: 90 };
+    close(relativeBearing(ship, { x: 100, y: 0 }), 0); // right ahead
+    close(relativeBearing(ship, { x: 0, y: -100 }), 90); // on the starboard beam
+    close(relativeBearing(ship, { x: 0, y: 100 }), -90); // on the larboard beam
+    close(Math.abs(relativeBearing(ship, { x: -100, y: 0 })), 180);
+  });
+});
+
+describe("aspect", () => {
+  it("is where the observer lies on her bow: 0 she heads straight for him, 180 she shows him her stern", () => {
+    const observer = { x: 0, y: 0 };
+    close(aspect({ x: 0, y: 1000, heading: 180 }, observer), 0); // north of him, heading south: bows on
+    close(Math.abs(aspect({ x: 0, y: 1000, heading: 0 }, observer)), 180); // heading away
+    close(aspect({ x: 0, y: 1000, heading: 270 }, observer), -90); // heading west: he is on her larboard beam
+    close(aspect({ x: 0, y: 1000, heading: 90 }, observer), 90); // heading east: on her starboard beam
+  });
+});
+
+describe("closing and the closest approach", () => {
+  it("gives the closing rate: + closing, - opening, in m/s", () => {
+    const a = { x: 0, y: 0, east: 0, north: 2 };
+    close(closingRate(a, { x: 0, y: 1000, east: 0, north: -3 }), 5);
+    close(closingRate(a, { x: 0, y: 1000, east: 0, north: 5 }), -3);
+    close(closingRate(a, { x: 1000, y: 0, east: 0, north: 2 }), 0); // abreast at the same speed
+  });
+
+  it("finds when and how close two vessels pass on their present courses and speeds", () => {
+    // A heads north at 2 m/s from the origin; B heads west at 2 m/s from 1000 m east, 600 m north.
+    const a = { x: 0, y: 0, east: 0, north: 2 };
+    const b = { x: 1000, y: 600, east: -2, north: 0 };
+    const cpa = closestApproach(a, b);
+    // Relative position (1000, 600) moving at (-2, -2): closest at t = 3200 / 8 = 400 s, at (200, -200).
+    close(cpa.t, 400, 1e-6);
+    close(cpa.distance, Math.hypot(200, 200), 1e-6);
+  });
+
+  it("puts the closest approach now when they are already opening, or when neither moves relative to the other", () => {
+    const a = { x: 0, y: 0, east: 0, north: 0 };
+    expect(closestApproach(a, { x: 0, y: 500, east: 0, north: 1 })).toEqual({ t: 0, distance: 500 });
+    expect(closestApproach(a, { x: 300, y: 400, east: 0, north: 0 })).toEqual({ t: 0, distance: 500 });
+  });
+
+  it("looks no further ahead than the horizon given", () => {
+    const a = { x: 0, y: 0, east: 0, north: 1 };
+    const b = { x: 0, y: 1000, east: 0, north: 0 };
+    const cpa = closestApproach(a, b, 300);
+    close(cpa.t, 300);
+    close(cpa.distance, 700);
+  });
+});
+
+describe("the weather gauge", () => {
+  it("measures how far the first lies to windward of the second, along the wind", () => {
+    // Wind from the north: the one farther north is to windward.
+    close(windwardOf({ x: 0, y: 500 }, { x: 0, y: 0 }, 0), 500);
+    close(windwardOf({ x: 0, y: 0 }, { x: 0, y: 500 }, 0), -500);
+    // Wind from the west: abreast north and south, neither holds it.
+    close(windwardOf({ x: 0, y: 500 }, { x: 0, y: 0 }, 270), 0);
+    close(windwardOf({ x: -200, y: 0 }, { x: 0, y: 0 }, 270), 200);
+  });
+});

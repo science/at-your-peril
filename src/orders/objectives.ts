@@ -21,6 +21,7 @@ import { TABLE_TWAS, tabledPlan } from "../trials/sail-table.ts";
 import { BEAUFORT } from "../weather/beaufort.ts";
 import type { World } from "./world.ts";
 import { ours } from "./world.ts";
+import { bearingTo } from "../core/relative.ts";
 
 export type ObjectiveKind = "exercise" | "finish-course" | "keep-station" | "within-time" | "avoid-contact" | "keep-spars";
 export type ObjectiveSource = "admiralty" | "trial" | "captain" | "seamanship";
@@ -108,7 +109,6 @@ function lineWaypoint(world: World, ex: Exercise & { kind: "course" }, leg: numb
   return { kind: "line", id: (start ? c.start : c.finish)[0], name: start ? "the start line" : "the finish line", x: at.x, y: at.y, leg };
 }
 
-const bearingTo = (from: { x: number; y: number }, to: { x: number; y: number }) => (Math.atan2(to.x - from.x, to.y - from.y) * 180) / Math.PI;
 
 /** Her velocity over the ground (m/s): surge along her heading, sway to starboard, and the current. */
 function groundVelocity(world: World): { vx: number; vy: number } {

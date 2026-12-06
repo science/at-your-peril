@@ -13,6 +13,7 @@ import { PENALTY_PER_TOUCH, type Exercise } from "./exercise.ts";
 import { PARTS } from "./parts.ts";
 import { TRIALS } from "./trials.ts";
 import { ours } from "../orders/world.ts";
+import { bearingTo } from "../core/relative.ts";
 
 const MILE = 1852, CABLE = 185.2;
 const NUMBERS = ["no", "a", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"];
@@ -40,7 +41,7 @@ export function timeWords(s: number): string {
 /** "1½". */
 const halfWords = (x: number) => { const h = Math.round(x * 2); return `${Math.floor(h / 2) || ""}${h % 2 ? "½" : ""}` || "0"; };
 
-export const bearingFrom = (a: Pt, b: Pt) => (Math.atan2(b.x - a.x, b.y - a.y) * 180) / Math.PI;
+export const bearingFrom = (a: Pt, b: Pt) => bearingTo(a, b);
 
 /** Where a point lies, plainly: "a mile and a half NE of the start". */
 function where(from: Pt, to: Pt, fromWhat: string): string {

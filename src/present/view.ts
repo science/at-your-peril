@@ -16,6 +16,7 @@ import { OBJECT_KINDS } from "../objects/objects.ts";
 import { nextTarget } from "../exercise/exercise.ts";
 import type { Hand } from "../core/marks.ts";
 import { workInHand, type StepKind } from "../crew/sail-handling.ts";
+import { bearingTo, rangeTo } from "../core/relative.ts";
 
 export interface CaptainView {
   t: number;
@@ -95,7 +96,7 @@ export function perceive(world: World): CaptainView {
     sailOrder: ours(world).sailOrder ? describeOrder(ours(world).sailOrder!.spec) : null,
     activity: activity(world),
     mark: task ? {
-      bearingName: compassName(Math.atan2(task.mark.x - ship.x, task.mark.y - ship.y) * 180 / Math.PI),
+      bearingName: compassName(bearingTo(ship, task.mark)),
       distanceNm: Math.round(Math.hypot(task.mark.x - ship.x, task.mark.y - ship.y) / NAUTICAL_MILE * 10) / 10,
     } : null,
     damage: Object.entries(ship.sectionsLost).filter(([, lost]) => lost).map(([id]) => sectionName(id)),
@@ -107,7 +108,7 @@ export function perceive(world: World): CaptainView {
 function sightedMarks(world: World): SightedMark[] {
   const { ship } = ours(world);
   return world.objects
-    .map((o) => ({ o, d: Math.hypot(o.x - ship.x, o.y - ship.y), b: (Math.atan2(o.x - ship.x, o.y - ship.y) * 180) / Math.PI }))
+    .map((o) => ({ o, d: rangeTo(ship, o), b: bearingTo(ship, o) }))
     .filter(({ o, d }) => d <= sightRange(o.height))
     .sort((a, b) => a.d - b.d)
     .map(({ o, d, b }) => ({
@@ -126,7 +127,7 @@ function trialView(world: World): TrialView | null {
     const o = world.objects.find((x) => x.id === n.object);
     const name = n.what === "start" ? "the start line" : n.what === "finish" ? "the finish line" : n.what === "gate" ? "the gate" : o?.name ?? n.object;
     const d = o ? Math.hypot(o.x - ours(world).ship.x, o.y - ours(world).ship.y) : 0;
-    const b = o ? (Math.atan2(o.x - ours(world).ship.x, o.y - ours(world).ship.y) * 180) / Math.PI : 0;
+    const b = o ? bearingTo(ours(world).ship, o) : 0;
     next = { name, side: n.side, what: n.what, bearingName: compassName(b), rangeCables: byEye(d) };
   }
   const startT = p.started ? p.startT : null;

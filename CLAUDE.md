@@ -220,7 +220,7 @@ are fair game.
 
 | Rank | Folder | Contents |
 |---|---|---|
-| 0 | `core` | angles and compass points, units, the seeded RNG, latitude and longitude (`geo.ts`), plane shapes, mark rounding and line crossing (`marks.ts`) |
+| 0 | `core` | angles and compass points, units, the seeded RNG, latitude and longitude (`geo.ts`), plane shapes, mark rounding and line crossing (`marks.ts`), relative geometry (`relative.ts`: bearing, range, aspect, closing rate, closest approach, the weather gauge) |
 | 1 | `weather`, `sea`, `ship`, `objects` | wind and gusts, Beaufort, sea state; sea effects; ship classes, state, presets, hull outline; buoys and mark boats |
 | 2 | `sailing`, `contact` | the 3-DOF step: sail forces and trim, hull, rudder, apparent wind, rig loads, skill; hull-against-object contact |
 | 3 | `crew` | helmsman, sail handling, manoeuvres (tack, wear, heave-to), the sailing master and his pilotage (`pilot.ts`: routes round marks and across lines) |
@@ -320,8 +320,8 @@ These project-specific rules apply on top of the cycle above:
 `./scripts/test.sh unit|typecheck|trials|viz`. For a single file, `npx vitest run <path>`. Do not
 run test runners by hand when the script covers them.
 
-**Test counts** (keep these current when adding tests): 2075 in 108 files, plus 14 browser tests and
-1 live Jev test skipped by default: architecture 4, cli 172, command 1217, contact 13, core 51, crew
+**Test counts** (keep these current when adding tests): 2084 in 109 files, plus 14 browser tests and
+1 live Jev test skipped by default: architecture 4, cli 172, command 1217, contact 13, core 60, crew
 55, exercise 99, inspect 23, objects 11, orders 210, present 23, sailing 72, sea 3, ship 32, time 14,
 trials 19, viz 45, weather 12.
 

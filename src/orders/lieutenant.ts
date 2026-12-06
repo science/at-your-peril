@@ -24,6 +24,7 @@ import { reckon, type Forecast } from "./reckoning.ts";
 import { cloneWorld, type World, ours } from "./world.ts";
 import { trialInHand } from "../exercise/board.ts";
 import { bearingFrom as bearingBetween, distanceWords, stationPoint } from "../exercise/orders.ts";
+import { bearingTo, relativeBearing } from "../core/relative.ts";
 
 export interface LieutenantState {
   /** His latest reckoning, or null if there is nothing to forecast against. */
@@ -214,7 +215,7 @@ function proposalFor(world: World, id: string, passAt: number): { proposal: Orde
   const helm = ours(world).crew.helm.order;
   const windDir = world.wind.meanDir + world.wind.veer;
   const base = helm.kind === "course" ? helm.heading : helm.kind === "wind" ? norm360(windDir - helm.twa) : ours(world).ship.heading;
-  const rel = norm180((Math.atan2(o.x - ours(world).ship.x, o.y - ours(world).ship.y) * 180) / Math.PI - ours(world).ship.heading);
+  const rel = relativeBearing(ours(world).ship, o);
   const away = rel >= 0 ? -1 : 1; // alter away from it first
   for (const points of [away, -away, 2 * away, -2 * away]) {
     const heading = norm360(base + points * POINT);
@@ -231,7 +232,7 @@ function proposalFor(world: World, id: string, passAt: number): { proposal: Orde
   return { proposal: { kind: "heave-to" }, facts: {} };
 }
 
-const bearingFrom = (world: World, p: { x: number; y: number }) => norm360((Math.atan2(p.x - ours(world).ship.x, p.y - ours(world).ship.y) * 180) / Math.PI);
+const bearingFrom = (world: World, p: { x: number; y: number }) => bearingTo(ours(world).ship, p);
 const windDirOf = (world: World) => world.wind.meanDir + world.wind.veer;
 
 /** The order that sees to the course from here: the master to sail it, or to bring her to by the station. */

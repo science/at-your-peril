@@ -1,0 +1,66 @@
+/**
+ * Relative geometry between vessels and things at sea (docs/design/working-up.md C5, roadmap
+ * step 2.3): range and bearing, the bearing on a ship's bow, her aspect, the closing rate, the
+ * closest approach on present courses and speeds, and which of two lies to windward.
+ *
+ * Positions are metres in the world's frame, x east and y north; headings and bearings are
+ * degrees true; velocities are metres per second east and north, over the ground.
+ */
+import { norm180, norm360, toDeg } from "./angles.ts";
+
+export interface Pt { x: number; y: number }
+export interface Pose extends Pt { heading: number }
+/** A position and a velocity over the ground (m/s east and north). */
+export interface Moving extends Pt { east: number; north: number }
+
+/** The true bearing (0 to 360) from one point to another. */
+export function bearingTo(from: Pt, to: Pt): number {
+  return norm360(toDeg(Math.atan2(to.x - from.x, to.y - from.y)));
+}
+
+/** The range (m) from one point to another. */
+export function rangeTo(from: Pt, to: Pt): number {
+  return Math.hypot(to.x - from.x, to.y - from.y);
+}
+
+/** The bearing of a point on a ship's bow: 0 right ahead, + to starboard, - to larboard, ±180 right astern. */
+export function relativeBearing(ship: Pose, to: Pt): number {
+  return norm180(bearingTo(ship, to) - ship.heading);
+}
+
+/**
+ * A vessel's aspect to an observer: where he lies on her bow. 0 she heads straight for him, 180
+ * she shows him her stern; + he is on her starboard side.
+ */
+export function aspect(vessel: Pose, observer: Pt): number {
+  return relativeBearing(vessel, observer);
+}
+
+/** How fast the range between two is closing (m/s): + closing, - opening. */
+export function closingRate(a: Moving, b: Moving): number {
+  const dx = b.x - a.x, dy = b.y - a.y, r = Math.hypot(dx, dy);
+  if (r === 0) return 0;
+  return -((b.east - a.east) * dx + (b.north - a.north) * dy) / r;
+}
+
+/**
+ * When (s from now) and how close (m) two pass on their present courses and speeds, looking no
+ * further ahead than `horizon` seconds. If they are opening already, or neither moves relative to
+ * the other, the closest is now.
+ */
+export function closestApproach(a: Moving, b: Moving, horizon = Infinity): { t: number; distance: number } {
+  const dx = b.x - a.x, dy = b.y - a.y;
+  const vx = b.east - a.east, vy = b.north - a.north;
+  const v2 = vx * vx + vy * vy;
+  const t = v2 === 0 ? 0 : Math.min(horizon, Math.max(0, -(dx * vx + dy * vy) / v2));
+  return { t, distance: Math.hypot(dx + vx * t, dy + vy * t) };
+}
+
+/**
+ * How far (m) the first lies to windward of the second, measured along the wind: + she holds the
+ * weather gauge of him, - he holds it of her. The wind is given as the direction it blows from.
+ */
+export function windwardOf(a: Pt, b: Pt, windFrom: number): number {
+  const w = (windFrom * Math.PI) / 180;
+  return (a.x - b.x) * Math.sin(w) + (a.y - b.y) * Math.cos(w);
+}

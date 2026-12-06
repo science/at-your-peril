@@ -9,7 +9,7 @@
  * wrong side. The mark is rounded when she crosses its rounding ray the right way round
  * (src/core/marks.ts), the same test the sea-trials judge uses.
  */
-import { norm180, norm360, toDeg } from "../core/angles.ts";
+import { norm180 } from "../core/angles.ts";
 import { lineCrossing, rayCrossing, type Hand } from "../core/marks.ts";
 import { sideOf, type Pt } from "../core/shapes.ts";
 import type { Env } from "../sailing/step.ts";
@@ -18,6 +18,7 @@ import type { CrewEvent } from "./events.ts";
 import { setHelmOrder, type HelmOrder } from "./helmsman.ts";
 import { heaveToCarry, startHeaveTo, startTack } from "./manoeuvres.ts";
 import type { CrewState } from "./master.ts";
+import { bearingTo } from "../core/relative.ts";
 
 export type RouteLeg =
   /** Round a mark on a side, circling it at `clearance`; `ray` is its rounding ray (deg true). */
@@ -57,7 +58,6 @@ export function followRoute(crew: CrewState, legs: RouteLeg[], opts: { lane?: nu
 }
 
 const startNet = (leg: RouteLeg | undefined) => (leg?.kind === "round" ? leg.net ?? 0 : 0);
-const bearingTo = (from: Pt, to: Pt) => norm360(toDeg(Math.atan2(to.x - from.x, to.y - from.y)));
 const along = (p: Pt, bearing: number, d: number): Pt => ({ x: p.x + d * Math.sin((bearing * Math.PI) / 180), y: p.y + d * Math.cos((bearing * Math.PI) / 180) });
 
 /**

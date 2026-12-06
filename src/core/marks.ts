@@ -12,11 +12,11 @@
  */
 import { norm360 } from "./angles.ts";
 import { segmentCrossing, sideOf, type Pt } from "./shapes.ts";
+import { bearingTo as bearing } from "./relative.ts";
 
 export type Hand = "larboard" | "starboard";
 
 const RAD = Math.PI / 180;
-const bearing = (from: Pt, to: Pt) => norm360(Math.atan2(to.x - from.x, to.y - from.y) / RAD);
 const RAY_LENGTH = 100_000; // m: far beyond any course
 
 /** The bearing (deg true) of the rounding ray from `mark`. */
