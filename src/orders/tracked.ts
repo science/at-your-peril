@@ -9,6 +9,7 @@
  */
 import { groundVelocity } from "../sailing/apparent.ts";
 import { velocityOf } from "../objects/motion.ts";
+import { isSet } from "../ship/ship.ts";
 import { ours, type World } from "./world.ts";
 
 export interface TrackedVessel {
@@ -23,6 +24,8 @@ export interface TrackedVessel {
   north: number;
   /** Half her beam (m). */
   halfBeam: number;
+  /** A ship with no canvas set: she has lowered her sails and lies to, which anyone can see. */
+  lyingTo?: boolean;
 }
 
 /** The vessel with this id, as she is now, or null if there is none or it is no vessel. */
@@ -37,5 +40,8 @@ export function trackedVessel(world: World, id: string): TrackedVessel | null {
   const s = world.ships.find((x) => x.id === id);
   if (!s || s === ours(world)) return null;
   const g = groundVelocity(s.ship, world.current);
-  return { id, name: s.ship.name, x: s.ship.x, y: s.ship.y, heading: s.ship.heading, east: g.east, north: g.north, halfBeam: s.cls.hull.beam / 2 };
+  // A boat is spoken of by what she is ("the cutter"); a ship by her name.
+  const name = s.cls.boat ? `the ${s.ship.name}` : s.ship.name;
+  const bare = !Object.values(s.ship.sails).some((x) => isSet(x));
+  return { id, name, x: s.ship.x, y: s.ship.y, heading: s.ship.heading, east: g.east, north: g.north, halfBeam: s.cls.hull.beam / 2, ...(bare ? { lyingTo: true } : {}) };
 }

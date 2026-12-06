@@ -314,6 +314,10 @@ a reef in or out, each in its own time.
                               you turn where she turned. Also ahead, on her bow, beam or quarter,
                               starboard, larboard, lee or weather side: "on her lee beam, half a
                               cable off". No distance named: a cable
+  follow her motions          astern in her wake, but the officer of the watch has the helm,
+                              thirty seconds late at each of her turns; the master holds her
+                              speed. "follow her motions, two cables astern"; no distance named:
+                              the master's if he keeps station astern of her, else as she is now
   close on the hoy at a knot until a cable off
                               he closes along the line of bearing at the rate, then holds the
                               station there: "Closed to a cable of the hoy, sir". No rate: the
@@ -331,12 +335,13 @@ How it goes:
     ends them all. Matching her speed leaves your helm orders alone.
   - He never sets more sail than he judges she can carry, nor shivers canvas in a wind that would
     split it. "The hoy has the heels of us, sir" or "We'll overrun the hoy, sir" if he cannot.
-  - On station by a vessel lying still, he heaves to by her.
+  - On station by a vessel lying still, he heaves to by her; and at once if the vessel you follow
+    lowers her sails ahead of you. Given while hove to, an order he cons gets her under way.
   - While he keeps station the master says nothing of the sail she carries, and the vessel is
     expected close: the officers do not warn of her, but the cry for touching stands.
 ${more("station-keeping.md")}`,
     examples: {
-      orders: ["match speed with the hoy", "keep station two cables astern of the hoy", "keep station on her lee beam, half a cable off",
+      orders: ["match speed with the hoy", "keep station two cables astern of the hoy", "follow her motions", "keep station on her lee beam, half a cable off",
         "close on the hoy at a knot until a cable off", "chase the hoy", "separate from the hoy at 1 knot until 3 cables off", "draw off from her"],
     },
   },
@@ -357,11 +362,14 @@ can hoist her out and in, send her away under her own officer, and recall her.
   hoist in the cutter         (or in cutter, get the cutter in), when she lies alongside: hook
                               on, sway up, sway in, lower into the chocks. Four and a quarter
                               minutes: "The cutter's stowed, sir"
-  away the cutter             (or send the cutter away, away the cutter, lead us). Her midshipman
-                              makes sail on the boat rope, casts off ("The cutter's away, sir")
-                              and sails the course he was given: four reaches of three to five
-                              cables, on your tack. You are not told it. At its end he lowers his
-                              sails: "The cutter has lowered her sails, sir: she lies to"
+  away the cutter             (or send the cutter away). Her midshipman makes sail, casts off
+                              ("The cutter's away, sir") and sails a course you are not told:
+                              four reaches of three to five cables, on your tack. At its end:
+                              "The cutter has lowered her sails, sir: she lies to", on her oars
+  keep station two cables astern of the cutter
+                              the master follows in her wake and heaves to astern of her when
+                              she lowers her sails. "follow her motions": the officer of the
+                              watch has the helm instead, a little late (help station)
   recall the cutter           (or call the cutter back). She comes back to your lee side, round
                               your stern if she is to windward, and slows by letting fly her
                               sheets. Close under your lee a line is hove to her and she is hauled
@@ -379,15 +387,14 @@ lowered and unhooked, and as she is hooked on again.
 
 How it goes:
   - The work takes 1.3 times as long in force 4, 1.7 in force 5, 2.5 in force 6. In force 7 it
-    is refused.
-  - A well-drilled crew is quicker, a poor one slower.
+    is refused. A well-drilled crew is quicker, a poor one slower.
   - One boat is in the tackles at a time, and the evolution runs to its end once begun.
   - With a boat in the tackles, alongside or coming back, the master does not propose more sail.
   - Lie to for her when you recall her. With more than two knots of way on you she will not come
     alongside: "The cutter's standing by under our lee, sir". She comes in when it falls.
   - She reefs as the wind rises: a reef in the main lug in force 5, two reefs in force 6.
 ${more("boats.md")}`,
-    examples: { commands: ["hoist out the cutter", "away the cutter", "recall the cutter", "hoist in the cutter", "status"] },
+    examples: { commands: ["hoist out the cutter", "away the cutter", "recall the cutter", "hoist in the cutter", "status", "marks"] },
   },
   {
     id: "working-up", title: "Working up", aliases: ["board", "begin", "abandon", "stations", "exercises", "work"],

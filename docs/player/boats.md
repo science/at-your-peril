@@ -63,13 +63,41 @@ You are not told the course: finding it out is the exercise, and her signals for
 with the next step of the game.
 
 At the end of the course he lowers his sails and you are told: "The cutter has lowered her
-sails, sir: she lies to."
+sails, sir: she lies to." Her crew hold her with the oars, so she makes no way ahead or astern
+and only drifts slowly to leeward, as your ship does when hove to.
+
+Once she has cast off she is a vessel in sight: `marks` lists her ("the cutter (our own cutter,
+under sail)") with her bearing and range, and you can name her in an order.
 
 She carries both lugs up to force 4, takes a reef in the main lug in force 5, two reefs in both
 in force 6, and comes down to the double-reefed fore lug alone above that.
 
 `status` says what she is about: "The cutter is away, standing on her course", "The cutter is
 away, lying to", or "The cutter is returning".
+
+## Following her
+
+- `keep station two cables astern of the cutter`: the master cons the ship in her wake.
+- `follow her motions`: the officer of the watch has the helm instead, a little late.
+
+Both are orders for keeping station, and [Keeping station](station-keeping.md) describes them in
+full. In short:
+
+- Given while you lie hove to, either one fills the sails and gets the ship under way.
+- The master takes about a minute to judge her ("I make the cutter four and a half knots, sir,
+  steering E by S"), then works the sails to her speed and reports "On station, sir: two cables
+  astern of the cutter." A frigate under topsails in a moderate breeze keeps a cutter's pace.
+- A station astern is on her track. When she turns, the ship carries on to the place where she
+  turned and turns there. With the master conning, the ship stays within about fifty metres of
+  her wake round every turn.
+- With `follow her motions` the officer of the watch puts the helm over about thirty seconds late
+  at each turn, so the ship stands on past the turning point and comes back into her wake.
+- When she lowers her sails at the end of her course, the master heaves to at once: "The cutter
+  lies to, sir: I'll heave to here, astern of her." From two cables astern the ship stops about
+  half a cable short of her. Then recall her.
+
+You can also steer the ship yourself and give `match speed with the cutter`, which leaves the
+helm with you and has the master hold her distance.
 
 ## Recall the cutter
 

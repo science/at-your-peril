@@ -20,7 +20,7 @@ const env: Env = { wind: { dir: 0, speed: knots(14) }, waveHeight: 0, current: {
 const rad = (d: number) => (d * Math.PI) / 180;
 const LIMITS = { ceiling: "all plain sail", floor: "close-reefed topsails", windKn: 14, topKn: 15.4 };
 
-interface Her { x: number; y: number; heading: number; kn: number }
+interface Her { x: number; y: number; heading: number; kn: number; lyingTo?: boolean }
 interface Run { ship: ShipState; crew: CrewState; her: Her; events: { t: number; e: CrewEvent }[]; t: number; ranges: number[]; track: { x: number; y: number }[] }
 
 /** The frigate heading east under topsails at `x`, `y` from the start (her own place), `her` on her course; then `order`. */
@@ -32,7 +32,7 @@ function setup(her: Her, order: StationOrder | null, us = { x: 0, y: 0, heading:
   if (order) keepStation(crew, order, target(r), LIMITS);
   return r;
 }
-const target = (r: Run) => ({ id: "hoy", x: r.her.x, y: r.her.y, heading: r.her.heading, east: Math.sin(rad(r.her.heading)) * r.her.kn * KNOT, north: Math.cos(rad(r.her.heading)) * r.her.kn * KNOT, halfBeam: 3 });
+const target = (r: Run) => ({ id: "hoy", x: r.her.x, y: r.her.y, heading: r.her.heading, east: Math.sin(rad(r.her.heading)) * r.her.kn * KNOT, north: Math.cos(rad(r.her.heading)) * r.her.kn * KNOT, halfBeam: 3, ...(r.her.lyingTo ? { lyingTo: true } : {}) });
 const rng = new Rng(1);
 /** Run `seconds`; `turn(t)` may change her course. */
 function run(r: Run, seconds: number, turn?: (t: number, her: Her) => void) {
@@ -101,6 +101,45 @@ describe("keep station on her, the master conning", () => {
     expect(turnedAt).not.toBeNull();
     const p = turnedAt!;
     expect(Math.min(...r.track.map((q) => Math.hypot(q.x - p.x, q.y - p.y)))).toBeLessThan(60);
+  });
+
+  it("the officer of the watch following her motions is late with the helm: he runs on past her turning point, then regains her wake", () => {
+    /** How far the frigate strays from her path (two legs through the turning point) once she has turned. */
+    const strays = (late?: number) => {
+      const r = setup({ x: 400, y: 0, heading: 90, kn: 4 }, { mode: "station", vessel: "hoy", at: { astern: CABLE }, ...(late ? { late } : {}) });
+      let turn = null as { x: number; y: number; t: number } | null;
+      run(r, 2100, (t, her) => { if (t >= 900 && her.heading === 90) { her.heading = 140; turn = { x: her.x, y: her.y, t }; } });
+      const p = turn!, leg = { x: Math.sin(rad(140)), y: Math.cos(rad(140)) };
+      const off = (q: { x: number; y: number }) => {
+        const along = (q.x - p.x) * leg.x + (q.y - p.y) * leg.y;
+        return q.x <= p.x ? Math.abs(q.y - p.y) : along <= 0 ? Math.hypot(q.x - p.x, q.y - p.y) : Math.abs((q.x - p.x) * leg.y - (q.y - p.y) * leg.x);
+      };
+      const after = r.track.slice(Math.round(p.t / DT));
+      // How far east of the turning point she stands on along the old course before she has turned 10 degrees.
+      return { most: Math.max(...after.map(off)), last: off(r.track[r.track.length - 1]!), f: fromHer(r) };
+    };
+    const master = strays(), watch = strays(30);
+    expect(watch.most).toBeGreaterThan(master.most + 20); // 30 s at four knots is 60 m past the turn
+    expect(watch.most).toBeLessThan(140);
+    expect(watch.last).toBeLessThan(45); // back in her wake
+    expect(Math.abs(watch.f.ahead + CABLE)).toBeLessThan(45);
+  });
+
+  it("she lowers her sails ahead of us: he sees it, heaves to at once and says so, and the frigate stops short of her", () => {
+    const r = setup({ x: 400, y: 0, heading: 90, kn: 4 }, { mode: "station", vessel: "hoy", at: { astern: 2 * CABLE } });
+    run(r, 900);
+    expect(said(r, "OnStation")).toHaveLength(1);
+    expect(r.crew.manoeuvre).toBeNull();
+    r.her.kn = 0;
+    r.her.lyingTo = true;
+    run(r, 5);
+    expect(r.crew.manoeuvre?.kind).toBe("heave-to");
+    const on = said(r, "OnStation");
+    expect(on).toHaveLength(2);
+    expect(on[1]!.e).toMatchObject({ type: "OnStation", lying: true });
+    run(r, 600);
+    expect(Math.min(...r.ranges.slice(-1200))).toBeGreaterThan(60);
+    expect(said(r, "OnStation")).toHaveLength(2); // said once
   });
 
   it("from the wrong side, he passes under her stern, never across her bows or through her", () => {

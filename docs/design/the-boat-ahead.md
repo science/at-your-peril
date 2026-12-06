@@ -256,7 +256,10 @@ brings its god-view layer, its help topic and its player-guide page.
    alongside is in `decisions.md`). His course in the reaching band, sailed by the pilot code; he
    comes alongside when recalled. (Signals are stubbed until G2: he turns on schedule.)
 8. **C5c, the master keeps station astern,** and "follow her motions" for the officer of the
-   watch. His run is par.
+   watch (built 2026-12-06 on keeping station's engine: `test/orders/boat-station.test.ts`, demo
+   `test/cli/follow-cutter-demo.test.ts`; the cutter is in the captain's view once away, the
+   master heaves to when she lowers her sails, and she lies to on her oars). His run is par
+   (measured in G5, with the judging).
 9. **G2, hoists and the signal book.** Every vessel's flags; the cutter's officer makes his
    signals; the frigate's recall.
 10. **G3, the lookout and the midshipman.** Noticing, reading with the reason for each failure,

@@ -35,6 +35,24 @@ describe("match her speed", () => {
   }
 });
 
+describe("follow her motions: the officer of the watch keeps her wake", () => {
+  const cases: [string, Record<string, unknown>][] = [
+    ["follow her motions", { mode: "station", follow: true }],
+    ["follow the hoy's motions", { mode: "station", follow: true }],
+    ["follow the motions of the hoy", { mode: "station", follow: true }],
+    ["follow the hoy's motions, two cables astern", { mode: "station", follow: true, position: { part: "astern", range: cables(2) } }],
+    ["follow her motions a cable astern of her", { mode: "station", follow: true, position: { part: "astern", range: cables(1) } }],
+  ];
+  for (const [line, intent] of cases) it(`"${line}"`, () => expect(parse(line)).toEqual(exact(intent)));
+
+  it("without the word it is not read here: \"follow the hoy two cables astern\" is the master's station, for Jev to place", () => {
+    expect(parse("follow the hoy two cables astern").status).not.toBe("exact");
+  });
+  it("a station anywhere but astern is no following of her motions", () => {
+    expect(parse("follow her motions on her lee beam").status).not.toBe("exact");
+  });
+});
+
 describe("keep station on her", () => {
   const cases: [string, Record<string, unknown>][] = [
     ["keep station on the hoy", { mode: "station" }],

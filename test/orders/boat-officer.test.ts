@@ -211,6 +211,26 @@ describe("away the cutter", () => {
   });
 });
 
+describe("lying to at the end of her course", () => {
+  it("her crew hold her with the oars: no way ahead or astern, only her drift to leeward", () => {
+    for (const windKn of [8.5, 14]) {
+      const w = manned(lyingTo({ windKn }));
+      awayBoat(w);
+      sail(w, 2 * 3600, (t) => t.includes("BoatLyingTo"));
+      sail(w, 60); // her way comes off
+      const boat = boatVessel(w)!, from = { x: boat.ship.x, y: boat.ship.y };
+      let most = 0;
+      for (let i = 0; i < 600; i++) { stepWorld(w); most = Math.max(most, Math.abs(toKnots(boat.ship.u))); }
+      expect(most, `${windKn} kn`).toBeLessThan(0.3);
+      // Five minutes on she has gone down the wind (from the north), not along her keel.
+      const east = boat.ship.x - from.x, north = boat.ship.y - from.y;
+      expect(north, `${windKn} kn`).toBeLessThan(0);
+      expect(Math.abs(east), `${windKn} kn`).toBeLessThan(40);
+      expect(Math.hypot(east, north), `${windKn} kn`).toBeLessThan(150); // under a knot
+    }
+  });
+});
+
 describe("the way in to the ship's side", () => {
   const HALF_BEAMS = 5.8 + 0.925;
   /** How far off the wind a track lies, the wind coming from `shipTwa` off the ship's head on her weather side. */

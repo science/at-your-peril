@@ -1,8 +1,44 @@
 import { describe, expect, it } from "vitest";
+import { awayBoat, recallBoat } from "../../src/orders/boat-officer.ts";
+import { hoistOut } from "../../src/orders/boats.ts";
 import { issueOrder } from "../../src/orders/orders.ts";
 import { perceive } from "../../src/present/view.ts";
 import { describeEvent, progressReport, shipsTime, statusLine } from "../../src/present/text.ts";
 import { frigateAtSea, sail } from "../orders/support.ts";
+
+describe("other ships in the captain's view", () => {
+  /** A frigate lying to under bare poles with her cutter hoisted out and manned alongside. */
+  const withCutter = () => {
+    const w = frigateAtSea({ preset: "bare poles", speedKn: 0, windKn: 8.5, heading: 90 });
+    hoistOut(w);
+    sail(w, 2400, (t) => t.includes("BoatHoistedOut"));
+    return w;
+  };
+
+  it("our boat away is in sight like any mark: named, with her bearing and her range by eye", () => {
+    const w = withCutter();
+    expect(perceive(w).marks).toEqual([]); // on her boat rope she is alongside, not a sail in sight
+    awayBoat(w);
+    sail(w, 60, (t) => t.includes("BoatAway"));
+    sail(w, 120);
+    const marks = perceive(w).marks;
+    expect(marks).toHaveLength(1);
+    expect(marks[0]).toMatchObject({ id: "first-cutter", name: "the cutter", describe: "our own cutter, under sail" });
+    expect(marks[0]!.rangeCables).toBeGreaterThan(0.4);
+    expect(marks[0]!.bearingName).toMatch(/^[NSEW]/);
+    recallBoat(w);
+    sail(w, 1800, (t) => t.includes("BoatAlongside"));
+    expect(perceive(w).marks).toEqual([]);
+  });
+
+  it("lying to with her sails lowered she is said to be so", () => {
+    const w = withCutter();
+    awayBoat(w);
+    sail(w, 2 * 3600, (t) => t.includes("BoatLyingTo"));
+    sail(w, 30);
+    expect(perceive(w).marks[0]).toMatchObject({ id: "first-cutter", describe: "our own cutter, her sails lowered" });
+  });
+});
 
 describe("the captain's view", () => {
   it("is what the officers can tell him, in their terms", () => {

@@ -186,9 +186,14 @@ Record new decisions in `docs/design/decisions.md` as they are made.
   sail on the boat rope, casts off, sails four reaches laid from her dice, lies to) and "recall
   the cutter" (she comes to the lee side by a gate chosen from how the ship lies to the wind,
   `alongsideMarks`, slowing by `wayFor`; within 25 m a line is hove to her and she is hauled in,
-  `BoatRope.to`, `boatInPlace`; she stands by if the ship has way on); `ShipFrame.officer` and the god view's course and gate. Next: C5c, "keep station
-  astern of the cutter" on keeping station's engine and "follow her motions"; then the signals,
-  G2 to G5. **Open for the user** (decisions.md, 2026-12-06): the frigate's jib and
+  `BoatRope.to`, `boatInPlace`; she stands by if the ship has way on); `ShipFrame.officer` and the god view's course and gate. C5c built: following
+  the cutter on keeping station's engine. Other ships are in the captain's view (`sightedMarks`),
+  so "the cutter" can be named; "keep station two cables astern of the cutter" fills from hove
+  to; the master heaves to when she lowers her sails (`TrackedVessel.lyingTo`); lying to, her
+  crew hold her with the oars; "follow her motions" gives the helm to the officer of the watch,
+  30 s late (`StationOrder.late`, `follow` on the order). Demo
+  `test/cli/follow-cutter-demo.test.ts`. Next: the signals, G2 to G5 (G4 teaches Jev and Claude
+  "follow her motions"; G5 measures par). **Open for the user** (decisions.md, 2026-12-06): the frigate's jib and
   spanker are hauled across the centreline as the wind draws aft; fixed for the cutter only
   (`rig.leeSheets`), because fixing the frigate moves her figures.
 - **Next:** working up (`docs/design/working-up.md`, approved 2026-12-04), in its order: W1
@@ -383,9 +388,9 @@ These project-specific rules apply on top of the cycle above:
 `./scripts/test.sh unit|typecheck|trials|viz`. For a single file, `npx vitest run <path>`. Do not
 run test runners by hand when the script covers them.
 
-**Test counts** (keep these current when adding tests): 2524 in 129 files, plus 20 browser tests and
-1 live Jev test skipped by default: architecture 4, cli 184, command 1416, contact 13, core 60, crew
-122, exercise 99, inspect 32, objects 11, orders 307, present 23, sailing 86, scripts 7, sea 6, ship 41,
+**Test counts** (keep these current when adding tests): 2554 in 131 files, plus 20 browser tests and
+1 live Jev test skipped by default: architecture 4, cli 185, command 1430, contact 13, core 60, crew
+124, exercise 99, inspect 33, objects 11, orders 317, present 25, sailing 86, scripts 7, sea 6, ship 41,
 time 14, trials 39, viz 48, weather 12.
 
 Tests that are slow, costly or that call external services must be **skipped by default** and

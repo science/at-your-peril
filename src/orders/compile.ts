@@ -15,7 +15,7 @@ import { trackedVessel, type TrackedVessel } from "./tracked.ts";
 import type { StationAt } from "../crew/station.ts";
 import type { StationPart, StationPosition } from "./directive.ts";
 import { CABLE } from "../core/units.ts";
-import { bearingTo } from "../core/relative.ts";
+import { bearingTo, rangeTo } from "../core/relative.ts";
 
 export type Compiled = { specs: OrderSpec[] } | { belay: true } | { error: string };
 
@@ -33,7 +33,7 @@ export function compileDirective(world: World, d: Directive): Compiled {
 const BELAY_IN_SEQUENCE = "Belay what, sir? Give me the orders without it.";
 
 function compileIntent(world: World, i: Intent): OrderSpec | string {
-  const named = (id: string) => world.objects.find((o) => o.id === id)?.name ?? null;
+  const named = (id: string) => world.objects.find((o) => o.id === id)?.name ?? trackedVessel(world, id)?.name ?? null;
   const unseen = (id: string) => `I see no ${id} hereabouts, sir.`;
   switch (i.kind) {
     case "steer": {
@@ -72,6 +72,13 @@ function compileIntent(world: World, i: Intent): OrderSpec | string {
         return name ? `${capital(name)} is no vessel to keep station on, sir.` : unseen(i.target);
       }
       const spec: OrderSpec = { kind: "keep-station", target: i.target, name: v.name, mode: i.mode };
+      if (i.follow) {
+        // In her wake, at the distance named; else the master's, if he keeps station astern of her; else where we are now.
+        const kept = ours(world).crew.station;
+        const now = Math.round(rangeTo(ours(world).ship, v) / (CABLE / 4)) * (CABLE / 4);
+        const astern = i.position?.range ?? (kept?.vessel === i.target && kept.at && "astern" in kept.at ? kept.at.astern : Math.max(CABLE, now));
+        return { ...spec, at: { astern }, follow: true };
+      }
       if (i.position) spec.at = stationAt(world, v, i.position);
       if (i.rateKn !== undefined) spec.rateKn = i.rateKn;
       if (i.until !== undefined) spec.until = i.until;

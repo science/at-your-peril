@@ -161,6 +161,9 @@ export function issueOrder(world: World, spec: OrderSpec, v: Vessel = ours(world
  * station, closing or separating is the master's conning: it replaces the helm order, and takes
  * the sail out of any standing sail order's hands, for he holds her speed himself.
  */
+/** Following a vessel's motions, the officer of the watch is this late with the helm (s). */
+export const WATCH_LATE = 30;
+
 function keepStationOrder(world: World, v: Vessel, order: Order, spec: Extract<OrderSpec, { kind: "keep-station" }>): Order {
   const { crew, ship } = v;
   const target = trackedVessel(world, spec.target);
@@ -173,6 +176,8 @@ function keepStationOrder(world: World, v: Vessel, order: Order, spec: Extract<O
     if (v.order) v.order.status = "belayed";
     v.order = order;
     v.queue = null;
+    // Conning her ends any manoeuvre, hove to included: the yards go back to normal trimming, and she fills.
+    if (crew.manoeuvre) for (const g of TRIM_GROUPS) ship.trim[g].mode = "auto";
     crew.manoeuvre = null;
   }
   if (v.sailOrder) v.sailOrder.status = "belayed";
@@ -180,6 +185,7 @@ function keepStationOrder(world: World, v: Vessel, order: Order, spec: Extract<O
   if (crew.task?.kind === "alongside") crew.task = null;
   const s: StationOrder = { mode: spec.mode, vessel: spec.target };
   if (spec.at) s.at = spec.at;
+  if (spec.follow) s.late = WATCH_LATE;
   if (spec.rateKn !== undefined) s.rateKn = spec.rateKn;
   if (spec.until !== undefined) s.until = spec.until;
   keepStation(crew, s, target, stationLimits(world, v), before);

@@ -1,0 +1,75 @@
+/**
+ * Following the cutter, played through the REPL as a player would type it
+ * (docs/design/the-boat-ahead.md, C5b and C5c): hoist her out, send her away, keep station two
+ * cables astern of her, hand the helm to the officer of the watch with "follow her motions", lie to
+ * astern of her when she lowers her sails, recall her and hoist her in. Her signals come with G2.
+ */
+import { describe, expect, it } from "vitest";
+import { createSession, execute, type Session } from "../../src/cli/session.ts";
+import { CABLE } from "../../src/core/units.ts";
+import { boatVessel } from "../../src/orders/boats.ts";
+import { ours } from "../../src/orders/world.ts";
+import { frigateAtSea } from "../orders/support.ts";
+
+const say = (s: Session, line: string, log: string[]) => {
+  const out = execute(s, line);
+  log.push(`> ${line}`, ...out);
+  return out.join("\n");
+};
+const until = (s: Session, cmd: string, done: () => boolean, log: string[], limit = 60) => {
+  for (let i = 0; i < limit && !done(); i++) say(s, cmd, log);
+};
+const has = (log: string[], re: RegExp, from = 0) => log.slice(from).some((l) => re.test(l));
+
+describe("following the cutter, played through the REPL", () => {
+  it("hoist her out, send her away, follow her round her course, lie to by her, recall her and hoist her in", () => {
+    const s = createSession(frigateAtSea({ preset: "topsails", speedKn: 3, windKn: 12, heading: 60, seed: 1 }));
+    const w = s.clock.world;
+    const range = () => Math.hypot(boatVessel(w)!.ship.x - ours(w).ship.x, boatVessel(w)!.ship.y - ours(w).ship.y);
+    const log: string[] = [];
+
+    // 1. Heave to, hoist her out, and send her away.
+    say(s, "heave to", log);
+    until(s, "wait 1", () => has(log, /Hove to, sir\./), log, 10);
+    expect(say(s, "hoist out the cutter", log)).toMatch(/^Hoist out the cutter, aye aye, sir\./);
+    until(s, "wait 1", () => has(log, /The cutter's in the water, sir/), log, 20);
+    until(s, "wait 1", () => /lies alongside under our lee, manned/.test(say(s, "status", log)), log, 5);
+    expect(say(s, "away the cutter, lead us", log)).toMatch(/^Away the cutter, aye aye, sir\./);
+    until(s, "wait 1", () => has(log, /The cutter's away, sir\./), log, 5);
+
+    // 2. The master keeps station astern of her: he fills, judges her speed, and reports on station.
+    let from = log.length;
+    expect(say(s, "keep station two cables astern of the cutter", log)).toBe("Keep station 2 cables astern of the cutter, aye aye, sir.");
+    expect(ours(w).crew.manoeuvre).toBeNull();
+    until(s, "wait 1", () => has(log, /On station, sir: two cables astern of the cutter\./, from), log, 20);
+    expect(has(log, /I make the cutter .* knots, sir, steering /, from)).toBe(true);
+    expect(say(s, "status", log)).toMatch(/keep station 2 cables astern of the cutter/);
+    expect(range()).toBeGreaterThan(1.5 * CABLE);
+    expect(range()).toBeLessThan(2.7 * CABLE);
+
+    // 3. "Follow her motions": the officer of the watch has the helm, at the master's distance.
+    from = log.length;
+    expect(say(s, "follow her motions", log)).toBe("Follow the cutter's motions, 2 cables astern of her, aye aye, sir.");
+    expect(ours(w).crew.station).toMatchObject({ late: 30, at: { astern: 2 * CABLE } });
+    expect(say(s, "status", log)).toMatch(/follow the cutter's motions, 2 cables astern of her/);
+
+    // 4. At the end of her course she lowers her sails; we heave to astern of her.
+    until(s, "wait 1", () => has(log, /The cutter has lowered her sails, sir: she lies to\./, from), log, 40);
+    until(s, "wait 1", () => has(log, /Hove to, sir\./, from), log, 10);
+    expect(has(log, /The cutter lies to, sir: I'll heave to here, astern of her\./, from)).toBe(true);
+    expect(range()).toBeGreaterThan(40);
+    expect(has(log, /run down|struck|fouled/i)).toBe(false);
+
+    // 5. Recall her; she comes alongside and is hoisted in.
+    from = log.length;
+    expect(say(s, "recall the cutter", log)).toBe("Recall the cutter, aye aye, sir.");
+    until(s, "wait 1", () => has(log, /The cutter's alongside, sir, on her boat rope\./, from), log, 30);
+    expect(has(log, /The cutter's alongside, sir, on her boat rope\./, from)).toBe(true);
+    expect(say(s, "hoist in the cutter", log)).toMatch(/^Hoist in the cutter, aye aye, sir\./);
+    until(s, "wait 1", () => has(log, /The cutter's stowed, sir\./, from), log, 10);
+    expect(has(log, /The cutter's stowed, sir\./, from)).toBe(true);
+    expect(boatVessel(w)).toBeNull();
+    expect(ours(w).crew.station).toBeNull();
+    expect(say(s, "status", log)).not.toMatch(/cutter/);
+  });
+});

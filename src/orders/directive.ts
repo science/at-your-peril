@@ -64,7 +64,9 @@ export type Intent =
    * Distances in metres; `rateKn` none: as best he can. `position` is the station as named ("on her
    * lee beam"), resolved against the wind and where we lie when compiled.
    */
-  | { kind: "keep-station"; target: string; mode: StationMode; position?: StationPosition; rateKn?: number; until?: number }
+  | { kind: "keep-station"; target: string; mode: StationMode; position?: StationPosition; rateKn?: number; until?: number;
+      /** "Follow her motions": a station astern in her wake, the helm the officer of the watch's. */
+      follow?: true }
   | { kind: "belay" };
 
 export type IntentKind = Intent["kind"];

@@ -371,6 +371,21 @@ describe("the boats in the frame (the-boat-ahead.md, C4b)", () => {
     expect(Math.hypot(o.marks!.place.x - me.pose.x, o.marks!.place.y - me.pose.y)).toBeCloseTo(5.8 + 0.925 + 0.8, 1);
   });
 
+  it("following her motions, the station in the frame says the officer of the watch has the helm, and how late he is", () => {
+    const w = lyingTo();
+    hoistOut(w);
+    sail(w, 500);
+    awayBoat(w);
+    sail(w, 200);
+    issueOrder(w, { kind: "keep-station", target: "first-cutter", name: "the cutter", mode: "station", at: { astern: 370.4 } });
+    sail(w, 5);
+    expect(snapshot(w).ships[0]!.station).toMatchObject({ vessel: "first-cutter", name: "the cutter", mode: "station" });
+    expect(snapshot(w).ships[0]!.station!.lateS).toBeUndefined();
+    issueOrder(w, { kind: "keep-station", target: "first-cutter", name: "the cutter", mode: "station", at: { astern: 370.4 }, follow: true });
+    sail(w, 5);
+    expect(snapshot(w).ships[0]!.station).toMatchObject({ vessel: "first-cutter", mode: "station", lateS: 30 });
+  });
+
   it("with the ship's line and being hauled in she is marked hauling, and alongside only in her place", () => {
     const w = lyingTo();
     hoistOut(w);

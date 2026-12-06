@@ -265,6 +265,13 @@ const FRAMES: Frame[] = [
     read: stationOrder("station"),
   },
   {
+    // "Follow her motions": only with the word, so that "follow the hoy two cables astern" stays the master's station.
+    verb: "keep-station",
+    phrases: ["follow the motions of", "follow motions of"],
+    read: followMotions(false),
+  },
+  { verb: "keep-station", phrases: ["follow"], read: followMotions(true) },
+  {
     verb: "keep-station",
     phrases: ["close", "close on", "close with", "close up on", "close up with", "close up to", "close up", "close in on",
       "close the distance to", "close the distance with", "close the distance on", "close the distance", "close the range to",
@@ -347,6 +354,25 @@ function stationOrder(mode: StationMode) {
     if (w.position) intent.position = w.position;
     if (w.rateKn !== undefined) intent.rateKn = w.rateKn;
     if (w.until !== undefined) intent.until = w.until;
+    return intent;
+  };
+}
+
+/**
+ * "Follow her motions", "follow the motions of the cutter", with a distance astern or none. After a bare
+ * "follow" the words must hold "motions": without it this is not read.
+ */
+function followMotions(needsWord: boolean) {
+  return (rest: string, ctx: ParseContext): SlotResult => {
+    const w = readStationWords(rest, ctx);
+    const unread = w.rest.filter((x) => !STATION_FILL.has(x) && x !== "motions");
+    if ((needsWord && !w.rest.includes("motions")) || unread.length) return null;
+    if (w.vessel && !ctx.vessels?.includes(w.vessel)) return null;
+    if (w.rateKn !== undefined || w.until !== undefined || (w.position && (w.position.part !== "astern" || w.position.side))) return null;
+    const target = w.vessel ?? herVessel(ctx);
+    if (!target) return { missing: whichVessel(ctx) };
+    const intent: Intent = { kind: "keep-station", target, mode: "station", follow: true };
+    if (w.position) intent.position = w.position;
     return intent;
   };
 }

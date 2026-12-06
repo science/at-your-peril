@@ -18,6 +18,6 @@ export type CrewEvent =
   /** Keeping station (crew/station.ts): he has her course and speed, his first figure. */
   | { type: "VesselJudged"; speedKn: number; course: number }
   /** On the station ordered (closed or opened to the distance), at her speed: range (m) from her. */
-  | { type: "OnStation"; mode: "match" | "station" | "close" | "separate"; range: number }
+  | { type: "OnStation"; mode: "match" | "station" | "close" | "separate"; range: number; lying?: boolean }
   | { type: "RouteLegDone"; index: number }
   | { type: "RouteDone" };

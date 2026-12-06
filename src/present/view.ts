@@ -8,6 +8,7 @@ import { distanceWords } from "../core/distance.ts";
 import { compassName, describeRelative, norm180 } from "../core/angles.ts";
 import { CABLE, toKnots, NAUTICAL_MILE } from "../core/units.ts";
 import type { StationAt } from "../crew/station.ts";
+import { trackedVessel } from "../orders/tracked.ts";
 import { isSet, presetSet, sectionName } from "../ship/ship.ts";
 import { beaufortForce, beaufortName } from "../weather/beaufort.ts";
 import { seaDescription } from "../weather/sea-state.ts";
@@ -128,14 +129,28 @@ function quartersWords(world: World): string | null {
   return `At quarters, clearing for action: ${minutesWords(Math.max(1, Math.ceil(clearingLeft(world) / 60)) * 60)} more`;
 }
 
+/** A boat's masthead and a ship's, above the water (m), for how far off they are seen. */
+const BOAT_HEIGHT = 6, SHIP_HEIGHT = 40;
+
+/**
+ * What is in sight, nearest first: the buoys and moored craft, and every other ship (our own boat away
+ * from us; on her boat rope she is alongside, and no sail in sight).
+ */
 function sightedMarks(world: World): SightedMark[] {
-  const { ship } = ours(world);
-  return world.objects
+  const me = ours(world), { ship } = me;
+  const things = world.objects.map((o) => ({ id: o.id, name: o.name, describe: OBJECT_KINDS[o.kind].describe, height: o.height, x: o.x, y: o.y }));
+  for (const v of world.ships.slice(1)) {
+    if (me.boatRope?.vessel === v.id) continue;
+    const seen = trackedVessel(world, v.id)!;
+    const describe = v.cls.boat ? `our own ${v.ship.name}, ${seen.lyingTo ? "her sails lowered" : "under sail"}` : seen.lyingTo ? "a ship lying to" : "a ship under sail";
+    things.push({ id: v.id, name: seen.name, describe, height: v.cls.boat ? BOAT_HEIGHT : SHIP_HEIGHT, x: v.ship.x, y: v.ship.y });
+  }
+  return things
     .map((o) => ({ o, d: rangeTo(ship, o), b: bearingTo(ship, o) }))
     .filter(({ o, d }) => d <= sightRange(o.height))
     .sort((a, b) => a.d - b.d)
     .map(({ o, d, b }) => ({
-      id: o.id, name: o.name, describe: OBJECT_KINDS[o.kind].describe,
+      id: o.id, name: o.name, describe: o.describe,
       bearing: Math.round((b + 360) % 360), bearingName: compassName(b), relative: describeRelative(norm180(b - ship.heading)), rangeCables: byEye(d),
     }));
 }
@@ -259,7 +274,9 @@ export function stationOrderWords(spec: Extract<OrderSpec, { kind: "keep-station
     case "match": return `match ${possessive(spec.name)} speed`;
     case "close": return `close ${spec.name}${knotsAt(spec.rateKn)} to ${cablesWords(spec.until ?? CABLE)}`;
     case "separate": return `open from ${spec.name}${knotsAt(spec.rateKn)}${spec.until === undefined ? "" : ` to ${cablesWords(spec.until)}`}`;
-    case "station": return `keep station ${stationWords(spec.at, spec.name)}`;
+    case "station":
+      if (spec.follow) return `follow ${possessive(spec.name)} motions, ${cablesWords(spec.at && "astern" in spec.at ? spec.at.astern : CABLE)} astern of her`;
+      return `keep station ${stationWords(spec.at, spec.name)}`;
   }
 }
 

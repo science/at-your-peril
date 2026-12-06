@@ -504,7 +504,7 @@ function officersPanel(frame: Frame): void {
   if (st) {
     const reckoned = st.estimate ? `makes her ${st.estimate.speedKn.toFixed(1)} kn, ${Math.round(st.estimate.course)}°` : "judging her";
     const spill = st.spill.rung > 0 ? `spill ${st.spill.rung} of ${st.spill.of}` : "all drawing";
-    rows.push(`<div class="finding">master: ${st.mode} on ${esc(st.name)}${st.onStation ? ", on station" : ""}<br><span class="dim">${reckoned}; wants ${st.wantKn.toFixed(1)} kn; ${spill}${st.spill.pending ? ", changing" : ""}${st.cannot ? `; ${st.cannot === "heels" ? "she has the heels of us" : "we overrun her"}` : ""}</span></div>`);
+    rows.push(`<div class="finding">${st.lateS ? `officer of the watch (${st.lateS} s late), following` : `master: ${st.mode} on`} ${esc(st.name)}${st.onStation ? ", on station" : ""}<br><span class="dim">${reckoned}; wants ${st.wantKn.toFixed(1)} kn; ${spill}${st.spill.pending ? ", changing" : ""}${st.cannot ? `; ${st.cannot === "heels" ? "she has the heels of us" : "we overrun her"}` : ""}</span></div>`);
   }
   if (o.inquiry) rows.push(`<div class="finding asked">asked at ${clock(o.inquiry.at)}: ${esc(o.inquiry.question)}</div>`);
   if (o.objectives?.length) {

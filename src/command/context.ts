@@ -33,7 +33,8 @@ export interface ParseContext {
  * theirs alone ("narrows mark boat"), so every name in the context means one mark.
  */
 export function contextFor(world: World): ParseContext {
-  const aliases = (id: string) => world.objects.find((o) => o.id === id)?.aliases ?? [];
+  // A sea object's other names; another ship answers to her bare name too ("the cutter", "cutter").
+  const aliases = (id: string) => world.objects.find((o) => o.id === id)?.aliases ?? world.ships.slice(1).filter((v) => v.id === id).map((v) => v.ship.name);
   const ex = world.exercise;
   const inHand = new Set(ex && !ex.result ? exerciseObjects(ex) : []);
   const seen = perceive(world).marks;

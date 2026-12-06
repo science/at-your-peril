@@ -15,6 +15,7 @@ import { createBoats, type BoatsState } from "../crew/boats.ts";
 import { HARD_KN } from "../exercise/exercise.ts";
 import { sideToLay, stopStation, targetOf } from "./orders.ts";
 import { trackedVessel } from "./tracked.ts";
+import { endStation } from "../crew/station.ts";
 import { stationLimits } from "./judgement.ts";
 import { norm180, norm360, POINT } from "../core/angles.ts";
 import type { LatLon } from "../core/geo.ts";
@@ -272,7 +273,16 @@ export function removeVessel(world: World, id: string): void {
   delete world.watch.closeQuarters[id];
   const me = ours(world);
   if (me.boatRope?.vessel === id) me.boatRope = null;
-  if (me.crew.station?.vessel === id) me.crew.station = null;
+  const st = me.crew.station;
+  if (st?.vessel === id) {
+    const o = st.conned ? me.order : me.sailOrder;
+    endStation(me.crew, me.ship);
+    if (o?.spec.kind === "keep-station" && o.status === "active") {
+      o.status = "completed";
+      if (st.conned) me.order = null;
+      else me.sailOrder = null;
+    }
+  }
   if (me.crew.task?.kind === "alongside" && me.crew.task.vessel === id) me.crew.task = null;
 }
 

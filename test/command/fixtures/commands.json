@@ -1851,6 +1851,28 @@
       ]
     },
     {
+      "id": "station-follow",
+      "section": "station",
+      "status": "active",
+      "canonical": "follow her motions",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "keep-station",
+          "target": "hoy",
+          "mode": "station",
+          "follow": true
+        }
+      },
+      "lexicon": [
+        "follow her motions",
+        "follow the hoy's motions",
+        "follow the motions of the hoy"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
       "id": "station-lee-beam",
       "section": "station",
       "status": "active",

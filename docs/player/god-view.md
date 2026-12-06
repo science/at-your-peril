@@ -73,7 +73,9 @@ The layer controls turn each kind of drawing on and off:
 - **Trial**: the current leg, time, splits, penalties, and the time against par.
 - **Boats**: shown when a boat is not on the booms: the stage of the hoisting and the time it
   has left, or that she is afloat alongside on her boat rope, away (and which leg of her course
-  she is on), returning, hauling alongside on the ship's line, or stove. With the "mark, lay lines, lane" layer on, the map shows what
+  she is on), returning, hauling alongside on the ship's line, or stove. While the ship follows her, the officers
+  panel names who has the helm: the master keeping station, or the officer of the watch
+  following her motions and how many seconds late he is. With the "mark, lay lines, lane" layer on, the map shows what
   her officer intends and the captain is not told: the legs of her course still to sail and its
   numbered turning points, and when she is recalled, the gate she makes for and her run in from
   it to her place under your lee. See [The ship's boats](boats.md).

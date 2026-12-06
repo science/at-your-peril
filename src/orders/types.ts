@@ -54,7 +54,9 @@ export type OrderSpec =
    * or "separate" from her at `rateKn` (none: as best he can) to `until` metres. Standing: it holds
    * until another order ends it.
    */
-  | { kind: "keep-station"; target: string; name: string; mode: StationMode; at?: StationAt; rateKn?: number; until?: number }
+  | { kind: "keep-station"; target: string; name: string; mode: StationMode; at?: StationAt; rateKn?: number; until?: number;
+      /** "Follow her motions": the officer of the watch cons her in the vessel's wake, a little late with the helm. */
+      follow?: true }
   /** Beat to quarters, or beat the retreat (orders/quarters.ts): done at once, alongside the orders in force. */
   | { kind: "quarters"; beat: "to" | "retreat" };
 

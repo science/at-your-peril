@@ -39,10 +39,16 @@ export interface StationOrder {
   /** Closing or separating: the rate (kn; none given, the best he can, easing near the end) and the distance to stop at (m). */
   rateKn?: number;
   until?: number;
+  /**
+   * A station astern conned by the officer of the watch, who follows her motions: he is this late (s) with
+   * the helm. He steers for where the station would be had it gone on as it went that long ago, so on a
+   * straight course he is where the master would be, and at her turning point he stands on past it.
+   */
+  late?: number;
 }
 
 /** The vessel as she is (the world refreshes it each step; he sees her only by his sightings). */
-export interface StationTarget { id: string; x: number; y: number; heading: number; east: number; north: number; halfBeam: number }
+export interface StationTarget { id: string; x: number; y: number; heading: number; east: number; north: number; halfBeam: number; lyingTo?: boolean }
 
 export interface StationTask extends StationOrder {
   target: StationTarget;
@@ -58,11 +64,15 @@ export interface StationTask extends StationOrder {
   range?: number;
   /** Her track, as he has put her: for a station astern on it. */
   track: { x: number; y: number; t: number }[];
+  /** For a late hand: where the station astern was and how it moved, moment by moment, as far back as he is late. */
+  wake?: { t: number; x: number; y: number; east: number; north: number }[];
   judged: boolean;
   reported: boolean;
   t: number;
   /** On station by a vessel lying still: he will heave to there (the crew starts it, crew/master.ts). */
   lieTo?: boolean;
+  /** She has lowered her sails and lies to: he has seen it (and will say once more where we lie by her). */
+  lying?: boolean;
   /** For the god view: the station point he steers for (null when matching her speed) and the speed through the water he wants (m/s). */
   view: { point: { x: number; y: number } | null; want: number };
 }
@@ -162,6 +172,14 @@ export function stepStation(crew: CrewState, task: StationTask, ship: ShipState,
     point = p.point;
     const sp = est.speed!;
     base = { x: p.dir.x * sp, y: p.dir.y * sp };
+    if (task.late) {
+      const wake = (task.wake ??= []);
+      wake.push({ t: task.t, x: point.x, y: point.y, east: base.x, north: base.y });
+      while (wake.length > 1 && wake[1]!.t <= task.t - task.late) wake.shift();
+      const then = wake[0]!, since = task.t - then.t;
+      point = { x: then.x + then.east * since, y: then.y + then.north * since };
+      base = { x: then.east, y: then.north };
+    }
   } else {
     const at = task.at && "bearing" in task.at ? task.at : { bearing: 180, range: CABLE };
     distance = at.range;
@@ -186,9 +204,17 @@ export function stepStation(crew: CrewState, task: StationTask, ship: ShipState,
     const c = (want.x - v.x) * towardHer.x + (want.y - v.y) * towardHer.y;
     if (c > cap) { want.x -= (c - cap) * towardHer.x; want.y -= (c - cap) * towardHer.y; }
   }
+  // She has lowered her sails: he sees it at once, long before his sightings show her way gone. Whatever she
+  // still drifts, she is a vessel lying still to him, and where we lie by her is to be said afresh.
+  const lying = !!task.target.lyingTo;
+  if (lying !== !!task.lying) {
+    task.lying = lying;
+    if (lying) task.reported = false;
+  }
   // A vessel lying still: no course of hers to keep way along; he steers for the station.
-  const still = Math.hypot(base.x, base.y) <= 0.3 * KNOT && est.speed! <= 0.3 * KNOT;
+  const still = lying || (Math.hypot(base.x, base.y) <= 0.3 * KNOT && est.speed! <= 0.3 * KNOT);
   if (still) {
+    if (lying) { want.x = corr.x; want.y = corr.y; }
     const heading = norm360(toDeg(Math.atan2(want.x, want.y)));
     steerCourse(crew, heading, env);
     const off = Math.abs(norm180(heading - ship.heading));
@@ -197,9 +223,11 @@ export function stepStation(crew: CrewState, task: StationTask, ship: ShipState,
     task.view = { point: { ...point }, want: u };
     events.push(...keepSpeed(task.keeper, crew, ship, cls, env, u, dt, task.limits).filter((x) => !(x.type === "SpeedBeyond" && x.why === "overrun")));
     // There, he heaves to and lies by her: a ship cannot lie still under sail any other way.
-    const on = onStation(task, Math.hypot(point.x - ship.x, point.y - ship.y), distance, range, Math.abs(ship.u), true);
+    // Following a vessel that lowers her sails ahead of us, he heaves to at once, whatever way is on: it is
+    // the quickest way to stop her, and the vessel lies in our path.
+    const on = onStation(task, Math.hypot(point.x - ship.x, point.y - ship.y), distance, range, lying ? 0 : Math.abs(ship.u), true);
     if (on.length) task.lieTo = true;
-    return [...events, ...on];
+    return [...events, ...on.map((x) => (lying && x.type === "OnStation" ? { ...x, lying: true } : x))];
   }
   // Never turn round to drop back: some way along her course, and no more than MOST_OFF off it.
   const bm = Math.hypot(base.x, base.y), bu = bm > 0.3 * KNOT ? { x: base.x / bm, y: base.y / bm } : f;

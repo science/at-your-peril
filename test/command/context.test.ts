@@ -4,6 +4,9 @@ import { contextFor } from "../../src/command/context.ts";
 import { createTrial } from "../../src/exercise/trials.ts";
 import { ours } from "../../src/orders/world.ts";
 import { issueOrder } from "../../src/orders/orders.ts";
+import { awayBoat } from "../../src/orders/boat-officer.ts";
+import { hoistOut } from "../../src/orders/boats.ts";
+import { frigateAtSea, sail } from "../orders/support.ts";
 
 describe("the parse context", () => {
   it("lists the class's sail plans and the marks in sight, with the names the captain may use", () => {
@@ -25,6 +28,18 @@ describe("vessels in the parse context", () => {
     expect(ctx.kept).toBeUndefined();
     issueOrder(w, { kind: "keep-station", target: "hoy", name: "the hoy", mode: "match" });
     expect(contextFor(w).kept).toBe("hoy");
+  });
+
+  it("our cutter away is a vessel he may name, as \"the cutter\" or \"cutter\"", () => {
+    const w = frigateAtSea({ preset: "bare poles", speedKn: 0, windKn: 8.5, heading: 90 });
+    hoistOut(w);
+    sail(w, 2400, (t) => t.includes("BoatHoistedOut"));
+    expect(contextFor(w).vessels).toBeUndefined(); // alongside
+    awayBoat(w);
+    sail(w, 60, (t) => t.includes("BoatAway"));
+    const ctx = contextFor(w);
+    expect(ctx.marks).toEqual([{ id: "first-cutter", name: "the cutter", aliases: ["cutter"] }]);
+    expect(ctx.vessels).toEqual(["first-cutter"]);
   });
 
   it("a buoy trial has no vessels", () => {

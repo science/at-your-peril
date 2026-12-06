@@ -312,6 +312,8 @@ export interface StationFrame {
   spill: { rung: number; of: number; pending: boolean };
   cannot: "heels" | "overrun" | null;
   onStation: boolean;
+  /** "Follow her motions" (added 2026-12-06): the officer of the watch cons her, this late with the helm (s). */
+  lateS?: number;
 }
 
 const MAST_ORDER: MastId[] = ["bowsprit", "fore", "main", "mizzen"];
@@ -503,6 +505,7 @@ function stationFrame(world: World, st: StationTask | null): StationFrame | null
     spill: { rung: st.keeper.rung, of: st.keeper.ladder.length, pending: st.keeper.pending !== null },
     cannot: st.keeper.cannot,
     onStation: st.reported,
+    ...(st.late ? { lateS: st.late } : {}),
   };
 }
 

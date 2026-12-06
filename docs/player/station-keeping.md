@@ -27,7 +27,7 @@ When the vessel is not plain, the master names the vessels he can see, so you ca
 
 The same goes for laying a vessel aboard.
 
-## The four orders
+## The orders
 
 - **Match her speed.** `match speed with the hoy`, `match her speed`, `keep pace with the hoy`,
   `keep company with her`, `set sails to match speed with the hoy`.
@@ -42,6 +42,17 @@ The same goes for laying a vessel aboard.
   quarter. The side can be starboard, larboard, lee or weather; lee and weather are taken from the
   wind when you give the order. No side named, the side you are on. No distance named, a cable.
   From the wrong side of her he passes under her stern, never across her bows.
+- **Follow her motions.** `follow her motions`, `follow the cutter's motions`, `follow the motions
+  of the cutter`, `follow her motions, two cables astern`.
+  A station astern in her wake again, but the helm goes to the officer of the watch and only the
+  speed stays with the master. The officer of the watch is about thirty seconds late with the
+  helm. On a steady course that makes no difference. When she turns, he stands on past her
+  turning point (at four knots, some sixty metres) before he puts the helm over, and then works
+  back into her wake. The master, given `keep station astern`, turns where she turned.
+  The distance astern is the one you name. If you name none it is the master's distance, when he
+  is already keeping station astern of her, and otherwise the distance she is at when you give
+  the order, to the nearest quarter cable and no less than a cable.
+  The words must include "motions": "follow the hoy two cables astern" is the master's station.
 - **Close on her.** `close on the hoy at a knot until a cable off`, `close her to half musket
   shot`, `chase the hoy`, `give chase`, `close up on her to 200 yards`.
   He closes along the line of bearing at the rate you give, then holds the station he has reached
@@ -85,13 +96,22 @@ Rates are in knots: "at a knot", "at half a knot", "at 1.5 knots".
   sir, even with every sail spilled."
 - **By a vessel lying still** (the hoy once taken, say), he cannot lie still with her under sail.
   When he reaches the station he says so and heaves to.
+- **If the vessel he follows lowers her sails ahead of him,** he sees it at once and heaves to
+  where he is: "The cutter lies to, sir: I'll heave to here, astern of her." Heaving to is the
+  quickest way to stop a ship, and from five knots she still carries her way for more than a
+  cable, so a station two cables astern leaves her about half a cable short of the vessel. The
+  order stands while she lies there.
+- **From hove to.** An order he cons (a station, close, separate, follow her motions) given while
+  you lie hove to trims the yards again and gets her under way. Matching her speed does not: that
+  leaves the helm, and the heaving to, with you.
 
 ## What ends it
 
 Each order stands until another ends it. A helm order (a course, a turn, tack, wear) ends the
 ones he cons and leaves the helm to you; he fills every sail he spilled. Any sail order ends them
 all. Matching her speed leaves your helm orders alone. "Lay her aboard" and "heave to" end a
-station too. If she is lashed alongside or lost from sight, his work is done.
+station too. If she is lashed alongside or lost from sight, his work is done; so it is when your
+own boat, kept station on, is hoisted in.
 
 While he keeps station the master does not speak of the sail she carries, and the vessel is
 expected to be close: the officers do not warn of her, but the officer of the watch still cries

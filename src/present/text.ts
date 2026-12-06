@@ -149,6 +149,7 @@ export function describeEvent(e: GameEvent, world: World): string | null {
       const until = d.until === undefined ? st?.until : Number(d.until);
       if (d.mode === "close") return `Closed to ${cablesWords(until ?? CABLE, true)} of ${name}, sir.`;
       if (d.mode === "separate") return `${capital(cablesWords(until ?? Number(d.range), true))} off ${name}, sir.`;
+      if (d.lying) return `${capital(name)} lies to, sir: I'll heave to here, astern of her.`;
       if (d.mode === "station") return `On station, sir: ${stationWords((d.at as StationAt | undefined) ?? st?.at, name, true)}.`;
       return null;
     }

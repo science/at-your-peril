@@ -6,7 +6,7 @@
  *   he casts off, sheers off to leeward until he is clear of the side, and then sails his
  *   course: a few legs, each a reach, laid from the dice as he casts off. The captain is not
  *   told the course.
- * - At the end of it he lowers his sails and lies to.
+ * - At the end of it he lowers his sails and lies to, his crew holding her with the oars.
  * - "Recall the cutter." He leaves whatever he is doing and comes back. He makes first for a
  *   gate to leeward of the ship (round her stern, well clear of it, if he is to windward of
  *   her). The gate lies off her quarter or off her bow, whichever lets him run in on a reach:
@@ -35,7 +35,7 @@ import { TRIM_GROUPS } from "../ship/types.ts";
 import { ALONGSIDE_GAP, boatName, boatVessel, FIRST_CUTTER } from "./boats.ts";
 import type { GameEvent } from "./types.ts";
 // world.ts imports this module too; each uses the other only inside functions, so the cycle is safe.
-import { ours, rngOf, type Vessel, type World } from "./world.ts";
+import { DT, ours, rngOf, type Vessel, type World } from "./world.ts";
 
 export type BoatDuty = "making-sail" | "leading" | "lying-to" | "returning";
 
@@ -85,6 +85,9 @@ const LANE = 150;
 /** Casting off, he sheers this far off the ship's heading, to leeward (deg), until he is this far from her (m). */
 const SHEER = 35;
 const CLEAR = 60;
+
+/** Lying to on her oars, her way along her keel dies away with this time constant (s). */
+const OARS_HOLD = 3;
 
 /** The cutter's sail by the wind (ships-boats.md, sail limits): the mean wind (kn) at which he takes each step down. */
 const PLANS = ["both lugs", "reefed main lug", "double-reefed lugs", "double-reefed fore lug"];
@@ -277,6 +280,10 @@ export function commandBoat(world: World, boat: Vessel, env: Env): Said[] {
       said.push({ type: "BoatLyingTo", significance: 2, data: named(world, boat.id) });
     } else o.leg = boat.crew.route.index;
   }
+  // Lying to, her crew hold her with the oars: what way the wind gives her along her keel is taken off, and
+  // she only drifts to leeward. (Under bare poles alone she drives astern at a knot, down her own wake and
+  // onto a ship following her.) Boats are not yet rowed anywhere: this is all the oars do.
+  if (o.duty === "lying-to") boat.ship.u *= Math.exp(-DT / OARS_HOLD);
   if (o.duty === "returning") said.push(...comeAlongside(world, boat, o, env));
   return said;
 }

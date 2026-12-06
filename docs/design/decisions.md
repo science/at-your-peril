@@ -173,6 +173,51 @@ the watch kept interrupting a captain steering for the hoy. Built so far:
   warns of the hoy's buoy but not of the hoy, the hard-blow warning, the boarders, the retreat);
   help and the player guide (`officers.md` "In action", `boarding.md` "Quarters", `status.md`).
 
+## 2026-12-06 (C5c: following the cutter)
+
+Keeping station's engine (`src/crew/station.ts`) already kept a station astern on a vessel's
+track. C5c makes the cutter a vessel it works on, and adds "follow her motions".
+`test/orders/boat-station.test.ts`, demo `test/cli/follow-cutter-demo.test.ts`.
+
+- **Other ships are in the captain's view.** `perceive().marks` listed sea objects only, so the
+  cutter could not be named in an order ("I see no vessel hereabouts, sir"). Every ship but ours
+  is now listed with the marks (`sightedMarks`), except a boat on her boat rope, who is alongside
+  and no sail in sight. The parse context gives her the names "the cutter" and "cutter".
+  `trackedVessel` names a boat with the article ("I make the cutter four and a half knots").
+- **An order the master cons, given while hove to, fills the sails.** `keepStationOrder` ended
+  the heave-to but left the yards braced for it, so the frigate lay where she was with a station
+  to keep. It now puts the trim back to normal, as a helm order does. This changes keeping
+  station on the hoy too, in the one case of the order given while hove to.
+- **A vessel that lowers her sails is seen to lie to** (`TrackedVessel.lyingTo`: a ship with no
+  canvas set). The master's estimate of her speed comes from a minute of sightings, so on that
+  alone he ran on at five knots for a minute after the cutter stopped two cables ahead, and
+  passed within twenty metres of her. Now he treats her as lying still the moment her sails
+  come down, heaves to at once whatever way is on, and says so. Measured: from five knots and
+  two cables astern the frigate is hove to in about 100 s and lies half a cable to a cable from
+  the cutter.
+- **Lying to, the cutter's crew hold her with the oars.** Under bare poles alone the model's
+  cutter makes a knot of sternway (the wind 70 degrees on her bow), straight back down her own
+  wake, and struck the frigate hove to astern of her five minutes later. A boat's officer would
+  not let that happen, and a boat lying to waits on her oars. While her officer's duty is
+  `lying-to`, her way along her keel is taken off (time constant 3 s); she still drifts to
+  leeward as the wind takes her, about as fast as the frigate hove to, so the two keep their
+  distance. This is the oars' only use: boats are still not rowed anywhere.
+- **"Follow her motions"** is a station astern on her track with `follow: true` on the order
+  (`StationOrder.late`, 30 s: `WATCH_LATE`). The officer of the watch steers for where the station
+  would be if it had gone on as it was going thirty seconds ago. On a straight course that is the
+  station itself; at her turning point he stands on past it for thirty seconds (60 m at four
+  knots) and then works back. The master keeps the speed in both cases. The plan said only "a
+  reaction delay that costs grade"; the cost is the distance out of her wake, which G5 judges.
+- **Its distance** when none is named: the master's, if he is keeping station astern of her;
+  otherwise where she is now, to the quarter cable, no less than a cable.
+- **Its words, offline,** must hold "motions" ("follow her motions", "follow the motions of the
+  cutter"). "Follow the hoy two cables astern" was already in the commands fixture as the
+  master's station, read by Jev, and stays so. Jev and Claude are taught the new order in G4.
+- **A vessel leaving the world ends the station on her properly** (`removeVessel`): the order is
+  completed and every sail the master spilled is filled. It used to drop the task and leave the
+  order standing.
+- **Par** (the master's own run of the exercise) waits for G5, with the judging.
+
 ## 2026-12-06 (C5b: the boat's officer)
 
 `src/orders/boat-officer.ts`, `test/orders/boat-officer.test.ts`, deck orders "away the cutter"
