@@ -179,6 +179,21 @@ close-reefed topsails, more as sail is reduced further. *Use:* the force 7 leewa
   to gather it. That matches the period practice of keeping a ship "full" before hauling her
   wind.
 
+
+## Calibration results (25 ft cutter, 2026-12-06)
+
+- All twelve targets within tolerance, every trial started from 3 knots. Force 4, both lugs:
+  close-hauled (62° off the wind) 4.2 knots with 11° of leeway and 8° of heel; beam reach 5.2;
+  broad reach 5.3. Force 5 with a reef in the main: 4.3, 5.5 and 5.7. Force 3: 2.8 close-hauled,
+  4.0 on a beam reach. Force 5 in smooth water under both lugs: 6.3, her hull speed.
+- Best course to windward in force 4: heading 56° off the wind, making good 69°.
+- Fitted: `rig.efficiency` 1.8 (upper bound), `rig.windageArea` 4.4, `resistanceCoeff` 30 (lower
+  bound), `waveCoeff` 108, `lateralCoeff` 783, `inducedDrag` 0.05 (lower bound),
+  `seawayCoeff` 21, `crossflowCoeff` 555. Set by hand: GM 0.8, the lug's sail curve and its
+  sheeting limit of 22°, the rudder and yaw figures.
+- The targets are the estimates of `ships-boats.md` section 6; no period source gives a
+  cutter's measured speeds.
+
 ## Still needed (to research while tuning)
 
 - Dimensions, displacement and sail areas for a representative RN frigate (36-gun 18-pounder

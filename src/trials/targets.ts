@@ -18,6 +18,8 @@ export interface Target {
   metric: Metric;
   value: number;
   tolerance: number;
+  /** Wave height (m) for this trial; left out, the Beaufort table's probable height for the wind. */
+  waveHeight?: number;
 }
 
 const F5 = 19; // knots, mid force 5
@@ -36,4 +38,45 @@ export const FRIGATE_TARGETS: readonly Target[] = [
   // topgallants handed, 2 points under close-reefed topsails. Without it, calibration reaches
   // 4 kn by stalling the hull at over 20° leeway.
   { label: "F7 close-hauled leeway (period rule, 1–2 points)", preset: "double-reefed topsails and topgallants", windKn: F7, twa: 67.5, metric: "leewayDeg", value: 14, tolerance: 6 },
+];
+
+const F3 = 8.5; // knots, mid force 3
+const F4 = 13.5; // knots, mid force 4
+/** Five and a half points: the closest a lug-rigged boat heads to the true wind. */
+const BOAT_CLOSE_HAULED = 62;
+/** Wave height (m) in sheltered water: a ripple, whatever the wind. */
+const SMOOTH_WATER = 0.2;
+
+/**
+ * Calibration targets for the 25 ft cutter with ten men aboard, from section 6 of
+ * docs/references/ships-boats.md. Every figure is an estimate reasoned there (hull speed,
+ * Bligh's launch, modern lug-rigged replicas, Falconer on pointing): no period source gives a
+ * cutter's measured speeds. Speeds are through the water, in the Beaufort table's probable sea.
+ *
+ * Not used: the note's speeds running before the wind (3.75 knots in force 3, 4.75 in force 4).
+ * A lug boat ran with her sails goose-winged, one each side, which the model does not do: the
+ * main lug blankets the fore lug. The boat's courses in working up are laid on reaches
+ * (the-boat-ahead.md), so running can wait.
+ *
+ * The fit (2026-12-06) meets every target. It leaves `rig.efficiency` at its upper bound, 1.8,
+ * as the frigate's sits at hers: the model takes the wind at the height of the sails by a
+ * one-seventh power law, which at 2 m leaves 79% of the wind and 63% of its pressure, likely too
+ * little over open water, and the sail areas are estimates.
+ */
+export const CUTTER_TARGETS: readonly Target[] = [
+  { label: "F3 close-hauled (5½ points), both lugs", preset: "both lugs", windKn: F3, twa: BOAT_CLOSE_HAULED, metric: "speedKn", value: 3.25, tolerance: 0.75 },
+  { label: "F3 beam reach, both lugs", preset: "both lugs", windKn: F3, twa: 90, metric: "speedKn", value: 4.25, tolerance: 0.75 },
+  { label: "F4 close-hauled, both lugs", preset: "both lugs", windKn: F4, twa: BOAT_CLOSE_HAULED, metric: "speedKn", value: 4.0, tolerance: 0.75 },
+  { label: "F4 beam reach, both lugs", preset: "both lugs", windKn: F4, twa: 90, metric: "speedKn", value: 5.25, tolerance: 0.75 },
+  { label: "F4 broad reach, both lugs", preset: "both lugs", windKn: F4, twa: 135, metric: "speedKn", value: 5.25, tolerance: 0.75 },
+  { label: "F5 close-hauled, a reef in the main", preset: "reefed main lug", windKn: F5, twa: BOAT_CLOSE_HAULED, metric: "speedKn", value: 4.25, tolerance: 0.75 },
+  { label: "F5 beam reach, a reef in the main", preset: "reefed main lug", windKn: F5, twa: 90, metric: "speedKn", value: 5.75, tolerance: 0.75 },
+  { label: "F5 broad reach, a reef in the main", preset: "reefed main lug", windKn: F5, twa: 135, metric: "speedKn", value: 6.0, tolerance: 0.75 },
+  { label: "F4 close-hauled leeway (about a point)", preset: "both lugs", windKn: F4, twa: BOAT_CLOSE_HAULED, metric: "leewayDeg", value: 11, tolerance: 4 },
+  { label: "F5 close-hauled leeway (about a point and a half)", preset: "reefed main lug", windKn: F5, twa: BOAT_CLOSE_HAULED, metric: "leewayDeg", value: 17, tolerance: 5 },
+  { label: "F4 close-hauled heel", preset: "both lugs", windKn: F4, twa: BOAT_CLOSE_HAULED, metric: "heelDeg", value: 10, tolerance: 3 },
+  // Every speed above is measured in the open sea's waves for its wind, where the sea's
+  // resistance hides the hull's own wave-making. Pressed in smooth water she must still stop at
+  // her hull speed, 6.4 knots (1.34 × the square root of 22.5 ft on the waterline).
+  { label: "F5 broad reach in smooth water, both lugs: hull speed", preset: "both lugs", windKn: F5, twa: 135, metric: "speedKn", value: 6.2, tolerance: 0.4, waveHeight: SMOOTH_WATER },
 ];

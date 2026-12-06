@@ -147,6 +147,81 @@ the watch kept interrupting a captain steering for the hoy. Built so far:
   warns of the hoy's buoy but not of the hoy, the hard-blow warning, the boarders, the retreat);
   help and the player guide (`officers.md` "In action", `boarding.md` "Quarters", `status.md`).
 
+## 2026-12-06 (C3c: the cutter class and her calibration)
+
+`src/ship/classes/cutter.ts`, `CUTTER_TARGETS` in `src/trials/targets.ts`,
+`test/trials/cutter-calibration.test.ts`. `npx tsx src/trials/calibrate.ts cutter` refits her;
+`npm run trials -- cutter` prints her report and polar.
+
+- **She meets all twelve targets** (score 0.9, where 1 per target would still be inside every
+  tolerance). In force 4 under both lugs: 4.2 knots close-hauled, 5.2 on a beam reach, 5.3 on a
+  broad reach, with 11° of leeway and 8° of heel close-hauled. Her best course to windward is
+  heading about five points off the wind and making good 69°, the frigate's 68° or a little
+  worse. In smooth water she stops at 6.3 knots, her hull speed.
+- **Her sail curve and sheeting limit are a lug's, set by hand, not fitted.** With the
+  frigate's fore-and-aft curve (a jib's or a spanker's, which draws from 5° of wind on it) she
+  made 3.3 knots heading four points off the wind. A lug lifts when the wind is finer than
+  about a point on it and cannot be sheeted closer than two points to the centreline
+  (`cnForeAft`, `foreAftLimit` 22°). My estimate; no source gives a lug's curve.
+- **Her seaway coefficient is fitted (21), not tied to the rule.** I first tied it to the
+  frigate's by `scaledSeawayCoeff`. That fixes the added resistance in newtons whatever the fit
+  does, and in the 2 m sea of force 5 it left her a knot short of every target. The frigate's
+  figure was fitted where waves are a tenth of her length; in force 5 they are nearly a third of
+  the cutter's, and a boat rides over such a sea more than she butts through it. So one target
+  was added in smooth water (hull speed, to pin her wave-making), and with targets in four
+  different seas the fit can tell the sea's resistance from the hull's. The rule remains the
+  first figure for a new class.
+- **Not fitted, estimated:** GM 0.8 m, the research's figure (the fit wanted 0.75, its bound,
+  for one degree more heel). The rudder and yaw figures, from the rudder's size and a turning
+  circle of about three lengths. Her radius of gyration is set at 3.25 m, more than the true
+  2 m, so that her turn settles in half a second, which the step can follow (see C3a).
+- **`rig.efficiency` is at its upper bound, 1.8,** as the frigate's is at hers (1.5), and
+  `resistanceCoeff` at its lower, 30, which is about what skin friction alone gives. The model
+  takes the wind at sail height by a one-seventh power law: at 2 m that leaves 63% of the wind's
+  pressure, probably too little over open water. The fit makes it up in the sails.
+- **Running dead before the wind** she makes 4.8 knots in force 4 under the main lug alone: the
+  fore lug is blanketed, since the model does not goose-wing (one sail each side). The
+  research's running targets are left out for that reason. A sail is carried by the lee until
+  the wind is 15° round the stern, then gybed (`BY_THE_LEE` in `src/sailing/trim.ts`); without
+  that her lugs gybed at every step with the wind right aft.
+- **The calibration script takes a class** (`CALIBRATIONS` in `src/trials/calibrate.ts`: her
+  targets, the figures fitted with their bounds, the speed each trial starts from), and a target
+  may name its own wave height.
+
+## 2026-12-06 (the frigate's fore-and-aft sails are hauled across as the wind draws aft: found, not yet fixed)
+
+**Open, for the user.** Found while calibrating the cutter (C3c).
+
+- **The defect.** `bestBrace` (`src/sailing/trim.ts`) picks the trim of best drive. For a
+  fore-and-aft sail, square off to larboard (+90°) and square off to starboard (−90°) are the
+  same position and draw the same, so drive cannot choose, and the search takes whichever it
+  meets first. With the apparent wind between about 108° and 123° off the bow it answers −90°
+  (the weather side); either side of that band it answers the lee side. Each time the apparent
+  wind enters or leaves the band, the sheet is hauled the long way across the centreline, at
+  6° a second, and the sail is aback on the way.
+- **What it does to the frigate.** Her jib, fore topmast staysail and spanker swing across and
+  lie aback for about half a minute, twice, as the wind draws aft through the band, and twice
+  more as it comes forward. Measured under plain sail in 19 knots: the jib's drive goes from
+  about +6,000 N to −1,600 N and back, and she loses about a quarter of a knot for that time.
+- **What it did to the cutter.** Her whole rig is fore-and-aft, and her broad reach sits in the
+  band: her lugs hunted from side to side without end, and she made 3.6 knots where the
+  research expects 5¼.
+- **The fix, applied to the cutter only.** A rig with `leeSheets` has its fore-and-aft sails
+  looked for on the lee side only. The cutter's rig has it. The frigate's does not: her golden
+  hashes are unchanged.
+- **Why not the frigate now.** I tried it. Every golden hash changes, as it must. She gains
+  about half a knot with the wind on the quarter; the tide trial finishes a second sooner; the
+  hoy script ends 40 seconds later. In the suite it broke the master's generated sail table
+  (`test/trials/sail-table.test.ts`), par on the board, two tests of the quarters demo tuned to
+  the old speeds, and one session test, and the first lieutenant's corpus would have to be
+  generated again and Jev asked again (paid). The keeping-station session is tuning against the
+  same engine at this moment. That is a change to the frigate's figures, so it is the user's to
+  decide, and best done in one step once keeping station has landed.
+- **To apply it to the frigate:** set `leeSheets: true` in `src/ship/classes/apollo.ts` (or
+  drop the flag and make it the rule), regenerate the sail table
+  (`npx tsx src/trials/sail-table.ts`), regenerate the corpus and ask Jev, and re-measure the
+  pars the tests pin.
+
 ## 2026-12-06 (C3a: light hulls stay stable)
 
 - **A drag never reverses the motion it opposes within one step** (`toRest` in

@@ -1,12 +1,14 @@
 /**
  * Calibrate a ship class's hull and rig coefficients so that steady sea trials match the targets.
- * Nelder–Mead over log-parameters. Run with:  npx tsx src/trials/calibrate.ts
- * Then copy the printed values into the class file (e.g. src/ship/classes/apollo.ts).
+ * Nelder–Mead over log-parameters. Run with:  npx tsx src/trials/calibrate.ts [class] [iterations]
+ * (the class is `apollo` unless named: `cutter`). Then copy the printed values into the class
+ * file (e.g. src/ship/classes/apollo.ts).
  */
 import type { ShipClass } from "../ship/types.ts";
 import { APOLLO } from "../ship/classes/apollo.ts";
+import { CUTTER } from "../ship/classes/cutter.ts";
 import { measureSteady, type SteadyResult } from "./sea-trials.ts";
-import { FRIGATE_TARGETS, type Target } from "./targets.ts";
+import { CUTTER_TARGETS, FRIGATE_TARGETS, type Target } from "./targets.ts";
 
 interface Param {
   name: string;
@@ -46,13 +48,16 @@ export interface Evaluation {
   rows: { target: Target; measured: number }[];
 }
 
-export function evaluate(cls: ShipClass, targets: readonly Target[] = FRIGATE_TARGETS): Evaluation {
+export function evaluate(cls: ShipClass, targets: readonly Target[] = FRIGATE_TARGETS, startKn = CALIBRATION_START_KN): Evaluation {
   const cache = new Map<string, SteadyResult>();
   const rows = targets.map((target) => {
-    const key = `${target.preset}|${target.windKn}|${target.twa}`;
+    const key = `${target.preset}|${target.windKn}|${target.twa}|${target.waveHeight ?? ""}`;
     let r = cache.get(key);
     if (!r) {
-      r = measureSteady(cls, { preset: target.preset, twa: target.twa, windKn: target.windKn, seconds: 900, initialKn: CALIBRATION_START_KN });
+      r = measureSteady(cls, {
+        preset: target.preset, twa: target.twa, windKn: target.windKn, seconds: 900, initialKn: startKn,
+        ...(target.waveHeight === undefined ? {} : { waveHeight: target.waveHeight }),
+      });
       cache.set(key, r);
     }
     return { target, measured: r[target.metric] };
@@ -61,12 +66,43 @@ export function evaluate(cls: ShipClass, targets: readonly Target[] = FRIGATE_TA
   return { score, rows };
 }
 
-function applyVector(base: ShipClass, x: number[]): ShipClass {
-  return PARAMS.reduce((c, p, i) => p.set(c, Math.min(p.max, Math.max(p.min, Math.exp(x[i]!)))), base);
+/** What calibrating one class needs: her targets, the figures fitted with their bounds, and the speed each trial starts from. */
+export interface CalibrationSpec {
+  cls: ShipClass;
+  targets: readonly Target[];
+  params: Param[];
+  startKn: number;
 }
 
-export function calibrate(base: ShipClass, iterations = 250, log = (s: string) => console.log(s)): ShipClass {
-  const f = (x: number[]) => evaluate(applyVector(base, x)).score;
+/**
+ * The cutter's fitted figures. Her seaway coefficient starts from the frigate's by the scaling
+ * rule (sea/effects.ts) and is then fitted like the rest: her targets are measured in smooth
+ * water and in the seas of forces 3, 4 and 5, which tells the sea's resistance from the hull's.
+ */
+export const CUTTER_PARAMS: Param[] = [
+  { name: "rig.efficiency", min: 0.3, max: 1.8, get: (c) => c.rig.efficiency, set: (c, v) => ({ ...c, rig: { ...c.rig, efficiency: v } }) },
+  { name: "rig.windageArea", min: 0.5, max: 8, get: (c) => c.rig.windageArea, set: (c, v) => ({ ...c, rig: { ...c.rig, windageArea: v } }) },
+  hullParam("resistanceCoeff", 30, 400),
+  hullParam("waveCoeff", 1, 3000),
+  hullParam("lateralCoeff", 250, 30_000),
+  hullParam("inducedDrag", 0.05, 4),
+  hullParam("gm", 0.75, 0.95),
+  hullParam("seawayCoeff", 3, 150),
+  hullParam("crossflowCoeff", 500, 40_000),
+];
+
+export const CALIBRATIONS: Record<string, CalibrationSpec> = {
+  apollo: { cls: APOLLO, targets: FRIGATE_TARGETS, params: PARAMS, startKn: CALIBRATION_START_KN },
+  cutter: { cls: CUTTER, targets: CUTTER_TARGETS, params: CUTTER_PARAMS, startKn: 3 },
+};
+
+function applyVector(spec: CalibrationSpec, base: ShipClass, x: number[]): ShipClass {
+  return spec.params.reduce((c, p, i) => p.set(c, Math.min(p.max, Math.max(p.min, Math.exp(x[i]!)))), base);
+}
+
+export function calibrate(base: ShipClass, iterations = 250, log = (s: string) => console.log(s), spec: CalibrationSpec = CALIBRATIONS.apollo!): ShipClass {
+  const PARAMS = spec.params;
+  const f = (x: number[]) => evaluate(applyVector(spec, base, x), spec.targets, spec.startKn).score;
   const n = PARAMS.length;
   const x0 = PARAMS.map((p) => Math.log(p.get(base)));
   let simplex = [x0, ...PARAMS.map((_, i) => x0.map((v, j) => (j === i ? v + 0.3 : v)))];
@@ -96,18 +132,20 @@ export function calibrate(base: ShipClass, iterations = 250, log = (s: string) =
     }
   }
   const bestIdx = values.indexOf(Math.min(...values));
-  return applyVector(base, simplex[bestIdx]!);
+  return applyVector(spec, base, simplex[bestIdx]!);
 }
 
-export function report(cls: ShipClass): string {
-  const ev = evaluate(cls);
+export function report(cls: ShipClass, spec: CalibrationSpec = CALIBRATIONS[cls.id] ?? CALIBRATIONS.apollo!): string {
+  const ev = evaluate(cls, spec.targets, spec.startKn);
   const lines = ev.rows.map(({ target, measured }) =>
     `${target.label.padEnd(64)} target ${target.value.toFixed(1).padStart(5)} ± ${target.tolerance}  measured ${measured.toFixed(2).padStart(6)}  ${Math.abs(measured - target.value) <= target.tolerance ? "ok" : "MISS"}`);
-  return [...lines, `score ${ev.score.toFixed(3)}`, ...PARAMS.map((p) => `${p.name} = ${+p.get(cls).toPrecision(4)}`)].join("\n");
+  return [...lines, `score ${ev.score.toFixed(3)}`, ...spec.params.map((p) => `${p.name} = ${+p.get(cls).toPrecision(4)}`)].join("\n");
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
-  console.log("Before:\n" + report(APOLLO));
-  const tuned = calibrate(APOLLO, Number(process.argv[2] ?? 250));
-  console.log("\nAfter:\n" + report(tuned));
+  const args = process.argv.slice(2);
+  const spec = CALIBRATIONS[args[0] ?? ""] ? CALIBRATIONS[args.shift()!]! : CALIBRATIONS.apollo!;
+  console.log(`${spec.cls.name}\nBefore:\n` + report(spec.cls, spec));
+  const tuned = calibrate(spec.cls, Number(args[0] ?? 250), undefined, spec);
+  console.log("\nAfter:\n" + report(tuned, spec));
 }

@@ -237,7 +237,8 @@ brings its god-view layer, its help topic and its player-guide page.
    a force 6 sea stays finite.
 2. **C3b, a boat's rig worked as a boat's.** Lug sails as deck jobs; tacking and wearing a
    fore-and-aft boat. Tests on a bare cutter (`test/sailing/support.ts` gains one).
-3. **C3c, the cutter class and its calibration.** `src/ship/classes/cutter.ts`, targets from
+3. **C3c, the cutter class and its calibration** (built 2026-12-06, before C3b; she meets
+   every target, and her figures are in `decisions.md`). `src/ship/classes/cutter.ts`, targets from
    `ships-boats.md`, a calibration run, and `test/trials/cutter.test.ts`.
 4. **C4a, the boats aboard.** The inventory, the hoisting evolutions with their stages, times
    and limits, the boat stove. Tests: each stage's time by crew and force; refused in force 7;

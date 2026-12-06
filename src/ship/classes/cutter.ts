@@ -1,0 +1,107 @@
+/**
+ * The 25 ft cutter: a frigate's first cutter, a clinker-built ship's boat under two lug sails.
+ * She is the boat sent ahead in working up (docs/design/the-boat-ahead.md), and the first vessel
+ * in the model that is not a square-rigged ship.
+ *
+ * Historical figures (Steel's 1805 table of boats, folio LVII): length 25 ft, breadth moulded
+ * 6 ft 10 in, depth amidships 2 ft 8 in. Spars by Steel's 1794 proportions for "launches and
+ * cutters with lug-sails". A lug is a four-sided sail laced to a yard that hangs on the mast a
+ * third of the way along it. These are standing lugs: the tack is made fast at the foot of the
+ * mast, so the sail stays on one side of it through every tack (the user's decision, 2026-12-06).
+ *
+ * ESTIMATES, reasoned in docs/references/ships-boats.md (sections 2, 3 and 6): waterline length
+ * and beam, draught, displacement with ten men aboard, GM, sail areas and centres of effort.
+ * No period source gives a cutter's measured speeds; the calibration targets are reasoned too.
+ * Hydrodynamic and rig coefficients are CALIBRATION values fitted by the sea-trials harness
+ * (`npx tsx src/trials/calibrate.ts cutter`) to CUTTER_TARGETS; change them only by calibration.
+ * The sail curve and the sheeting limit are a lug's, not fitted: see the rig below.
+ */
+import type { SailSpec, ShipClass } from "../types.ts";
+
+/** Steel's lug: two reefs parallel with the foot, to about 70 and 45 percent of the sail. */
+const LUG_REEFS = [1, 0.7, 0.45] as const;
+
+// The fore lug is trimmed with the head group and the main lug with the spanker group: the two
+// fore-and-aft groups at the ends of the ship, so each lug has its own sheet.
+const sails: SailSpec[] = [
+  { id: "fore-lug", name: "fore lug", mast: "fore", section: "fore-mast", kind: "fore-aft", trim: "head", area: 10, ceX: 2.0, ceZ: 2.0, reefFactors: LUG_REEFS, lug: true },
+  { id: "main-lug", name: "main lug", mast: "main", section: "main-mast", kind: "fore-aft", trim: "spanker", area: 12.5, ceX: -0.5, ceZ: 2.2, reefFactors: LUG_REEFS, lug: true },
+];
+
+export const CUTTER: ShipClass = {
+  id: "cutter",
+  name: "25 ft cutter (a frigate's first cutter, two lug sails)",
+  notes: "A ship's boat: clinker built, eight oars, two standing lugs. Ten men: a midshipman, a coxswain and eight hands.",
+  sources: [
+    "docs/references/ships-boats.md (Steel 1794 and 1805; Boyd 1860; Luce 1868; the estimates and their reasoning)",
+    "docs/design/the-boat-ahead.md",
+  ],
+  historical: {
+    lengthFt: 25,
+    breadth: "6 ft 10 in",
+    depthAmidships: "2 ft 8 in",
+    mainMast: "18 ft 9 in",
+    foreMast: "16 ft 8 in",
+    oars: 8,
+  },
+  guns: 0,
+  complement: 10,
+  hull: {
+    lwl: 6.9, // estimate (a tenth less than her length, for the rake of stem and transom)
+    beam: 1.85, // estimate, on the waterline (2.08 m moulded at the gunwale)
+    draught: 0.45, // estimate, to the bottom of the keel, loaded
+    displacement: 1600, // estimate, kg: boat 650, gear 100, ten men 750, stores 100
+    gm: 0.8, // estimate (ships-boats.md: 0.8 to 0.9 m with the crew sitting low)
+    resistanceCoeff: 30, // calibration, at its lower bound (skin friction on about 8.5 m² of wetted surface gives 25 to 40)
+    waveCoeff: 108.1, // calibration: the wall at her hull speed, 6.4 knots, in smooth water
+    lateralCoeff: 782.7, // calibration (a hull this shallow has little grip: theory gives 330 or more)
+    inducedDrag: 0.05,
+    crossflowCoeff: 555,
+    clrX: 0.85, // centre of hull lift forward of midships, a little ahead of the sails' centre
+    addedMassSurge: 0.06,
+    addedMassSway: 0.8,
+    // Larger than her true radius of gyration (about 2 m): a 7 m boat's turn settles in a fifth
+    // of a second, which the half-second step cannot follow. With this figure it settles in
+    // half a second at hull speed; her steady rate of turn is unchanged (test/ship/cutter.test.ts).
+    yawGyration: 3.25,
+    foulFactor: 1.35,
+    seawayCoeff: 21.24, // calibration, from a first figure by scaledSeawayCoeff: a twelfth of the frigate's 268
+  },
+  // Rudder about 0.25 m² some 3.2 m abaft the centre: ½ρ·A·(dCL/dδ)·lever ≈ 700 N·m per (m/s)²
+  // per radian. Damping set so that with the helm hard over she turns in about three lengths.
+  rudder: { maxAngle: 35, rate: 15, coeff: 700, yawDamping: 9200, yawDampingQuad: 20_000 },
+  rig: {
+    squareLimit: 34, // she has no square sails; the figure is unused
+    // A lug is a looser sail than a jib or a spanker: it cannot be sheeted closer than about two
+    // points to the centreline, and it lifts and shakes when the wind is finer than a point on
+    // it. These two figures set how high she points: with the frigate's fore-and-aft curve she
+    // made 3 knots heading four points off the wind, which no lug boat does.
+    foreAftLimit: 22,
+    cnSquare: [[0, 0], [10, 0.3], [20, 0.6], [30, 0.85], [45, 1.05], [60, 1.15], [90, 1.3]],
+    cnForeAft: [[0, 0], [12, 0.05], [19, 0.6], [26, 1.0], [33, 1.15], [40, 1.2], [90, 1.25]],
+    windageArea: 4.381,
+    windageHeight: 1,
+    efficiency: 1.8, // calibration, at its upper bound: see the note on CUTTER_TARGETS
+    braceRate: 3,
+    sheetRate: 10,
+    leeSheets: true,
+  },
+  // An open boat is in danger from about 20° of heel, long before a mast would go: the ratings
+  // are set high so that her limit is her stability, which the boat's officer must respect.
+  sections: [
+    { id: "fore-mast", mast: "fore", level: 0, ratedWindKn: 32 },
+    { id: "main-mast", mast: "main", level: 0, ratedWindKn: 32 },
+  ],
+  sails,
+  presets: {
+    "bare poles": [],
+    "double-reefed main lug": [{ sail: "main-lug", reef: 2 }],
+    "double-reefed lugs": [{ sail: "fore-lug", reef: 2 }, { sail: "main-lug", reef: 2 }],
+    "reefed lugs": [{ sail: "fore-lug", reef: 1 }, { sail: "main-lug", reef: 1 }],
+    "reefed main lug": [{ sail: "fore-lug" }, { sail: "main-lug", reef: 1 }],
+    "both lugs": [{ sail: "fore-lug" }, { sail: "main-lug" }],
+  },
+  // ships-boats.md: full sail to force 4; a reef in the main at force 5; two reefs and the fore
+  // lug lowered in force 6, beyond which a boat is not sent away.
+  sailLadder: ["both lugs", "reefed main lug", "reefed lugs", "double-reefed lugs", "double-reefed main lug", "bare poles"],
+};

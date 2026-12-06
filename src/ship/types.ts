@@ -36,6 +36,11 @@ export interface SailSpec {
    * its section without adding to the section's rated strength.
    */
   studding?: boolean;
+  /**
+   * A boat's lug sail: lowered, stowed, reefed and hoisted by hands sitting in the boat. Nothing
+   * is done aloft, so every step of working it is a deck step (crew/sail-handling.ts).
+   */
+  lug?: boolean;
 }
 
 export interface HullSpec {
@@ -95,6 +100,11 @@ export interface RigSpec {
   /** Bracing speed (deg/s) for square yards and fore-and-aft sheets, for a trained crew. */
   braceRate: number;
   sheetRate: number;
+  /**
+   * Fore-and-aft sails are trimmed to leeward only (sailing/trim.ts, `bestBrace`). Without it a
+   * sail squared right off may be hauled across to the weather side, where it draws the same.
+   */
+  leeSheets?: boolean;
 }
 
 export interface PresetEntry {

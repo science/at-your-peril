@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { APOLLO } from "../../src/ship/classes/apollo.ts";
+import { CUTTER } from "../../src/ship/classes/cutter.ts";
 import { bestBrace, cn } from "../../src/sailing/trim.ts";
 
 const rig = APOLLO.rig;
@@ -32,6 +33,79 @@ describe("bracing for best drive", () => {
     expect(b).toBeGreaterThanOrEqual(rig.foreAftLimit);
     expect(b).toBeLessThan(rig.squareLimit);
     expect(bestBrace(rig, "fore-aft", -45)).toBeCloseTo(-b, 6);
+  });
+});
+
+describe("a rig whose fore-and-aft sails are trimmed to leeward only, as the cutter's is", () => {
+  // The frigate's fore-and-aft sail curve, where the two sides tie over the widest band of winds.
+  const boat = { ...APOLLO.rig, leeSheets: true };
+  it("keeps a fore-and-aft sail to leeward on every point of sailing", () => {
+    // Square off to larboard (+90) and square off to starboard (−90) are one position, and draw
+    // alike. Chosen by drive alone, the sheet is hauled across the centreline and back as the
+    // wind draws past eleven points on the quarter.
+    for (let awa = 20; awa <= 178; awa += 1) {
+      expect(bestBrace(boat, "fore-aft", awa), `wind ${awa}° on the starboard side`).toBeGreaterThan(0);
+      expect(bestBrace(boat, "fore-aft", -awa), `wind ${awa}° on the larboard side`).toBeLessThan(0);
+    }
+  });
+  it("eases the sheet steadily as the wind draws aft, with no leap", () => {
+    for (let awa = 21; awa <= 178; awa += 1) {
+      const eased = bestBrace(boat, "fore-aft", awa) - bestBrace(boat, "fore-aft", awa - 1);
+      expect(Math.abs(eased), `between ${awa - 1}° and ${awa}°`).toBeLessThanOrEqual(3);
+    }
+  });
+  it("trims as any rig does while the wind is before the beam", () => {
+    for (const awa of [30, 45, 60, 75, 90]) expect(bestBrace(boat, "fore-aft", awa)).toBe(bestBrace({ ...boat, leeSheets: false }, "fore-aft", awa));
+  });
+  it("dead before the wind keeps the sail on the side it is on, until the wind is well round", () => {
+    // Right aft, the wind's side changes with every yaw. Chosen by that alone she would gybe
+    // at every step. A sail is carried by the lee for a point or so before it is gybed.
+    expect(bestBrace(boat, "fore-aft", 180, 80)).toBeGreaterThan(0);
+    expect(bestBrace(boat, "fore-aft", -175, 80)).toBeGreaterThan(0);
+    expect(bestBrace(boat, "fore-aft", 175, -80)).toBeLessThan(0);
+    // Well round, she gybes.
+    expect(bestBrace(boat, "fore-aft", -150, 80)).toBeLessThan(0);
+    expect(bestBrace(boat, "fore-aft", 150, -80)).toBeGreaterThan(0);
+  });
+  it("running dead before the wind her main lug draws steadily, and she makes her speed", async () => {
+    const { stepShip } = await import("../../src/sailing/step.ts");
+    const { createShip } = await import("../../src/ship/ship.ts");
+    const { Rng } = await import("../../src/core/rng.ts");
+    const { knots, toKnots } = await import("../../src/core/units.ts");
+    const ship = createShip(CUTTER, { name: "t", preset: "both lugs", speed: knots(3) });
+    const rng = new Rng(1);
+    const env = { wind: { dir: 180, speed: knots(13.5) }, waveHeight: 1, current: { east: 0, north: 0 } };
+    let gybes = 0, side = 0;
+    for (let t = 0; t < 300; t += 0.5) {
+      stepShip(ship, CUTTER, env, 0.5, rng);
+      ship.heading = 0; ship.r = 0; ship.seaYawAmp = 0;
+      if (t < 60) continue; // settling from the start
+      const now = Math.sign(ship.trim.spanker.brace);
+      if (side !== 0 && now !== side) gybes++;
+      side = now;
+    }
+    expect(gybes).toBe(0);
+    expect(toKnots(ship.u)).toBeGreaterThan(3);
+  });
+  it("on a broad reach her lugs draw steadily: the sheets do not hunt", async () => {
+    const { stepShip } = await import("../../src/sailing/step.ts");
+    const { createShip } = await import("../../src/ship/ship.ts");
+    const { Rng } = await import("../../src/core/rng.ts");
+    const { knots } = await import("../../src/core/units.ts");
+    const ship = createShip(CUTTER, { name: "t", preset: "both lugs", speed: knots(3) });
+    const rng = new Rng(1);
+    const env = { wind: { dir: 135, speed: knots(13.5) }, waveHeight: 1, current: { east: 0, north: 0 } };
+    let lo = Infinity, hi = -Infinity;
+    for (let t = 0; t < 300; t += 0.5) {
+      const tel = stepShip(ship, CUTTER, env, 0.5, rng);
+      ship.heading = 0; ship.r = 0; ship.seaYawAmp = 0;
+      if (t < 60) continue; // settling from the start
+      lo = Math.min(lo, ship.trim.head.brace); hi = Math.max(hi, ship.trim.head.brace);
+      expect(tel.sailForces["fore-lug"]!.x, `fore lug at ${t} s`).toBeGreaterThan(0);
+      expect(tel.sailForces["main-lug"]!.x, `main lug at ${t} s`).toBeGreaterThan(0);
+    }
+    expect(hi - lo).toBeLessThan(5);
+    expect(lo).toBeGreaterThan(60); // well eased, to leeward
   });
 });
 

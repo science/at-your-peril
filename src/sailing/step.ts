@@ -91,7 +91,7 @@ export function stepShip(ship: ShipState, cls: ShipClass, env: Env, dt: number, 
     const kind = GROUP_KIND[g];
     const t = ship.trim[g];
     let target = t.brace;
-    if (t.mode === "auto") target = bestBrace(rig, kind, ref.awa) + Math.sign(ref.awa || 1) * mods.trimError;
+    if (t.mode === "auto") target = bestBrace(rig, kind, ref.awa, t.brace) + Math.sign(ref.awa || 1) * mods.trimError;
     else if (t.mode === "aback") target = abackBrace(rig, kind, ref.awa);
     // Shivering: the yard braced to the wind until the sail lifts (keeping-station.md, K1).
     else if (t.mode === "luff") target = liftBrace(rig, kind, ref.awa, t.brace);

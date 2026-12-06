@@ -60,15 +60,15 @@ export const clampBrace = (rig: RigSpec, kind: SailKind, brace: number): number 
   return best;
 };
 
-function search(rig: RigSpec, kind: SailKind, score: (b: number) => number): number {
+function search(rig: RigSpec, kind: SailKind, score: (b: number) => number, ranges = braceRange(rig, kind)): number {
   let best = 0, bestScore = -Infinity;
-  for (const [lo, hi] of braceRange(rig, kind)) {
+  for (const [lo, hi] of ranges) {
     for (let b = lo; b <= hi + 1e-9; b += 2) {
       const s = score(b);
       if (s > bestScore) { bestScore = s; best = b; }
     }
   }
-  const [lo, hi] = braceRange(rig, kind).find(([l, h]) => best >= l && best <= h)!;
+  const [lo, hi] = ranges.find(([l, h]) => best >= l && best <= h)!;
   for (let b = Math.max(lo, best - 2); b <= Math.min(hi, best + 2) + 1e-9; b += 0.25) {
     const s = score(b);
     if (s > bestScore) { bestScore = s; best = b; }
@@ -76,10 +76,36 @@ function search(rig: RigSpec, kind: SailKind, score: (b: number) => number): num
   return best;
 }
 
-/** The brace that gives the most forward drive for an apparent wind angle. */
-export function bestBrace(rig: RigSpec, kind: SailKind, awa: number): number {
+/**
+ * The brace that gives the most forward drive for an apparent wind angle.
+ *
+ * For a fore-and-aft sail, square off on one side and square off on the other are one position
+ * and draw alike, so drive alone cannot choose between them. The choice then turns on which is
+ * found first, and the sheet is hauled across the centreline, the sail aback on the way, as the
+ * wind draws past eleven points on the quarter. A rig with `leeSheets` is looked for on the lee
+ * side only (and `from`, the sail's brace now, keeps it from gybing at every yaw when the wind
+ * is dead aft). The cutter has it, being all fore-and-aft: without it her lugs hunted from side to
+ * side on a broad reach. The frigate does not yet (decisions.md, 2026-12-06): it would move her
+ * figures, and that is the user's to decide.
+ */
+export function bestBrace(rig: RigSpec, kind: SailKind, awa: number, from?: number): number {
   const table = kind === "square" ? rig.cnSquare : rig.cnForeAft;
-  return search(rig, kind, (b) => driveFactor(table, b, awa));
+  const ranges = kind === "fore-aft" && rig.leeSheets ? leeRange(rig, awa, from) : braceRange(rig, kind);
+  return search(rig, kind, (b) => driveFactor(table, b, awa), ranges);
+}
+
+/** A fore-and-aft sail is carried by the lee until the wind is this far round the stern (degrees off the bow). */
+const BY_THE_LEE = 165;
+
+/**
+ * Where a fore-and-aft sail can be sheeted to leeward: + (to larboard) with the wind on the
+ * starboard side. Nearly dead aft, the wind's side changes with every yaw, so the sail stays on
+ * the side it is on (`from`, its brace now) until the wind is well round: then she gybes.
+ */
+function leeRange(rig: RigSpec, awa: number, from?: number): [number, number][] {
+  const a = norm180(awa);
+  const toLarboard = from !== undefined && from !== 0 && Math.abs(a) > BY_THE_LEE ? from > 0 : a >= 0;
+  return toLarboard ? [[rig.foreAftLimit, 90]] : [[-90, -rig.foreAftLimit]];
 }
 
 /** The brace that puts the sail most aback (most sternward force), e.g. to heave to. */

@@ -1,6 +1,7 @@
 import { Rng } from "../../src/core/rng.ts";
 import { knots, toKnots } from "../../src/core/units.ts";
 import { APOLLO } from "../../src/ship/classes/apollo.ts";
+import { CUTTER } from "../../src/ship/classes/cutter.ts";
 import { createShip } from "../../src/ship/ship.ts";
 import type { ShipClass, ShipState } from "../../src/ship/types.ts";
 import { stepShip, type Env, type Telemetry } from "../../src/sailing/step.ts";
@@ -29,5 +30,9 @@ export function run(
 
 export const frigate = (preset: string, heading = 0, speedKn = 0): ShipState =>
   createShip(APOLLO, { name: "Test", heading, preset, speed: knots(speedKn) });
+
+/** A 25 ft cutter under a sail plan ("both lugs", "bare poles"), for tests of a boat. */
+export const cutter = (preset: string, heading = 0, speedKn = 0): ShipState =>
+  createShip(CUTTER, { name: "Cutter", heading, preset, speed: knots(speedKn) });
 
 export { toKnots, knots };
