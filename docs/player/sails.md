@@ -128,6 +128,41 @@ the four minutes or so the reef takes, and is hoisted again after.
 While the hands are at it, `status` says what they are doing, after the orders: `crew: clewing
 up the fore course, the main course; furling the fore topgallant`.
 
+## Working sails by name
+
+A sail plan changes every sail at once. You can also give orders for particular sails and leave
+the rest as they are, or as the change already in hand will leave them. Name one sail ("the fore
+topsail", "the main topgallant", "the mainsail" for the main course, "the foresail" for the fore
+course, "the driver" for the spanker), or a kind of sail on every mast: the royals, topgallants,
+topsails, courses, headsails (the jib), staysails, the spanker, or everything (every sail except
+the studding sails).
+
+- `clew up the topgallants`: the sails are gathered up to their yards by their clews and left in
+  their gear, not furled. A course is "hauled up", a staysail or the jib "hauled down", the
+  spanker "brailed up"; all of these read. The sail stops drawing within 15 seconds and is
+  clewed up within a minute, with no one going aloft. It can be set again within a minute.
+- `furl the royals` (or `hand`, `stow`): clewed up if need be, then the topmen go aloft and stow
+  the sail on its yard. Safe in any wind, but setting it again means loosing it aloft first.
+- `set the courses` (or `sheet home the courses`): drawing again, from its gear within a minute,
+  from furled after it has been loosed. A sail that is split stays split. `set the topsails`
+  without anything else is still the plan "topsails"; say `sheet home the topsails` to set only
+  them.
+- `let fly the topgallant sheets` (or `let go the topsail halyards`): the sheets are let go and
+  the sail spills its wind within 5 seconds, the fastest way to take the drive off. It then flogs
+  until it is clewed up. In a strong wind that is the likeliest way to split a sail.
+- `reef the fore topsail` (or `take a reef in the main topsail`): one reef in one sail, the
+  others left drawing. `reef the topsails` still reefs all three as the plan "reefed topsails",
+  and `take another reef` is still one more reef in every topsail.
+
+The officer acknowledges in the words for the sail ("Haul up the courses, aye aye, sir.") and
+reports when the work is done ("Courses hauled up, sir."). An order with nothing to do is
+refused: "The royals are furled already, sir.", "The courses are not set, sir.", "The fore
+topgallant is split, sir." A sail order for named sails replaces any sail plan or standing sail order
+before it; its sails are worked from the sail plan as it stood or was coming to.
+
+Why choose? Furled is safe and slow to set. In its gear, a sail is ready at once, but in a gale it
+flogs (see below). Let fly is fastest of all and hardest on the canvas.
+
 ## Furled, in its gear, or split
 
 A sail can be furled (stowed on its yard), set, or in its gear (clewed up but not stowed). When
@@ -170,7 +205,14 @@ way to match another vessel's speed when ranging up alongside her.
 
 - `shiver the main topsail`: also the fore and mizzen topsails, and the spanker. A topsail is
   shivered with its mast's other square sails, because they are braced together.
-- `fill the main topsail` draws again; `fill the sails` fills every sail shivered.
+- `fill the main topsail` draws again; `fill the sails` fills every sail shivered or spilled.
+- `spill the sails` (or `spill everything`): every sail spills its wind at once and stays set,
+  ready to draw again with `fill the sails`. It stops her quickly when you have not yet decided
+  what sail to carry. Before the wind, braced yards cannot spill the square sails, so those are
+  clewed up into their gear instead; `fill the sails` sets them again.
+
+"Spill the sails and set topsails" (or "spill everything but the topsails") is simply the plan
+topsails: every sail taken in begins by being spilled.
 
 As a guide, in force 4 on a reach under topsails she makes about 6 knots. With the main topsail
 shivered, about 5; with all three topsails shivered, about 4; with the spanker shivered as well,

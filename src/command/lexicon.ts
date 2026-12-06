@@ -13,6 +13,7 @@ import type { ParseContext } from "./context.ts";
 import { parseAmount, parseMark, parsePreset, parseRelative, parseSide } from "./slots.ts";
 import { POINT } from "../core/angles.ts";
 import type { SailChange } from "../ship/plans.ts";
+import { canonicalSails, isSailGroup, type SailWork } from "../ship/groups.ts";
 
 export type ClauseParse =
   | { status: "exact"; intent: Intent }
@@ -163,6 +164,22 @@ const FRAMES: Frame[] = [
     phrases: ["shake out a reef", "shake a reef out", "let out a reef", "let a reef out", "shake out another reef"],
     read: step("unreef", /^(?:(?:in|of|from) the topsails)?$/),
   },
+  { verb: "handle-sail", phrases: ["clew up", "haul up", "brail up", "brail in", "haul down"], read: sailWork("clew-up") },
+  { verb: "handle-sail", phrases: ["furl", "hand", "stow", "take in"], read: sailWork("furl") },
+  { verb: "handle-sail", phrases: ["set"], read: sailWork("set", true) },
+  { verb: "handle-sail", phrases: ["sheet home", "loose and set", "sheet home and hoist"], read: sailWork("set") },
+  { verb: "handle-sail", phrases: ["let fly", "let go"], read: sailWork("let-fly") },
+  { verb: "handle-sail", phrases: ["reef", "take a reef in", "put a reef in"], read: sailWork("reef") },
+  {
+    // Every taking-in begins with a spill, so "spill the sails and set topsails" is the plan alone.
+    verb: "make-sail",
+    phrases: ["spill the sails and set", "spill the sails and make sail", "spill everything and set", "spill everything but",
+      "spill all but", "spill everything except", "spill the sails but", "spill all the sails but"],
+    read: (rest, ctx) => {
+      const preset = parsePreset(rest.replace(/ only$/, ""), ctx);
+      return preset ? { kind: "make-sail", preset } : null;
+    },
+  },
   {
     verb: "sail-course",
     phrases: ["sail the course", "sail course", "carry on round the course", "take her round the course", "sail the rest of the course",
@@ -232,6 +249,27 @@ const FRAMES: Frame[] = [
     read: nothing({ kind: "belay" }),
   },
 ];
+
+/**
+ * Work on the sails the rest of the clause names. "Set" and "reef" give way to the plans they
+ * already named ("set topsails" is the plan; "reef the topsails" reefs all three, as before), and
+ * the studding sails are set as the plan "all sail". "Let fly the topgallant sheets" names the
+ * topgallants by their sheets.
+ */
+function sailWork(work: SailWork, plansFirst = false) {
+  return (rest: string, ctx: ParseContext): SlotResult => {
+    if (rest === "") return plansFirst ? null : { missing: "Which sails, sir?" };
+    const words = work === "let-fly" ? rest.replace(/ (?:sheets|halyards|sheet|halyard)$/, "") : rest;
+    const sails = canonicalSails(words) ?? (work === "let-fly" ? canonicalSails(`${words}s`) : null);
+    if (!sails) return null;
+    if (plansFirst && (parsePreset(rest, ctx) || sails === "studding sails")) return null;
+    // Every sail furled is the plan bare poles; every sail set is no one plan, so it is not guessed at.
+    if (sails === "everything" && work === "furl") return ctx.presets.includes("bare poles") ? { kind: "make-sail", preset: "bare poles" } : null;
+    if (sails === "everything" && work === "set") return null;
+    if (work === "reef" && isSailGroup(sails)) return null;
+    return { kind: "handle-sail", work, sails };
+  };
+}
 
 /** A step of sail from what she carries, with only the words `rest` allows after it. */
 function step(by: SailChange, rest: RegExp) {

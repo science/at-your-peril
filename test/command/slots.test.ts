@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  findAmount, findDistance, findMark, findPreset, findSide, parseAmount, parseMark, parsePreset, parseRelative,
+  findAmount, findDistance, findMark, findPreset, findSailWork, findSide, parseAmount, parseMark, parsePreset, parseRelative,
 } from "../../src/command/slots.ts";
 import { loadCorpus } from "./corpus.ts";
 
@@ -69,4 +69,18 @@ describe("distances", () => {
   it.each([["5 miles to the north east", 5], ["beat to ne 5", 5], ["2.5 miles", 2.5], ["a mile", 1], ["5 cables to the ne", 0.5], ["ne 5 cables", 0.5]])(
     "%s → %s", (text, nm) => expect(findDistance(text)).toBe(nm),
   );
+});
+
+describe("work on named sails, found in a longer line", () => {
+  it.each([
+    ["get the t'gallants clewed up", { work: "clew-up", sails: "topgallants" }],
+    ["douse the topgallant sails", { work: "furl", sails: "topgallants" }],
+    ["let go the fore topsail sheets", { work: "let-fly", sails: "fore topsail" }],
+    ["sheet home the courses again", { work: "set", sails: "courses" }],
+    ["haul down the jib smartly", { work: "clew-up", sails: "jib" }],
+  ])("%s", (text, want) => expect(findSailWork(text)).toEqual(want));
+  it("needs both the work and the sails", () => {
+    expect(findSailWork("the topgallants")).toBeNull();
+    expect(findSailWork("clew up")).toBeNull();
+  });
 });

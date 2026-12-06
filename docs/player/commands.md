@@ -115,42 +115,36 @@ Sail is set as a plan: a named set of sails, from bare poles up to all sail.
   sails                       list the plans, and any canvas in its gear, let fly or split
   make sail topsails          or just "topsails", "set plain sail", "reef topsails"
   make sail all sail          everything, studding sails included ("set studding sails")
-  shorten sail                one step less sail ("take in sail", "reduce sail")
-  make more sail              one step more ("set more sail")
-  take another reef           one more reef in the topsails ("take in a reef")
-  shake out a reef            one reef fewer
+  shorten sail                one step less sail ("take in sail"); make more sail: one more
+  take another reef           one more reef in the topsails; shake out a reef: one fewer
   make all sail she can carry a standing order: the master sets the most she will bear, and
-                              shifts sail himself as the wind and her heading change
-                              (also "set all the sail she'll bear", "crack on")
-
-A step goes from the plan she has, or the one the hands are making, and the officer names the
-plan it comes to. Shortening sail steps down: all sail; all plain sail; plain sail; reefed
+                              shifts sail himself as the wind and her heading change ("crack on")
+A step goes from the plan she has or is making: all sail; all plain sail; plain sail; reefed
 topsails and topgallants; reefed topsails; double-reefed topsails; courses and close-reefed
-topsails; close-reefed topsails; storm staysails; bare poles. Making more steps back up.
+topsails; close-reefed topsails; storm staysails; bare poles (and topsails, and double-reefed
+topsails and topgallants, off the ladder).
 
-The plans, smallest to largest: bare poles; storm staysails; close-reefed topsails; courses and
-close-reefed topsails; double-reefed topsails; double-reefed topsails and topgallants; reefed
-topsails; reefed topsails and topgallants; topsails; plain sail; all plain sail; all sail.
+Or work sails by name: one ("the fore topsail", "the mainsail") or a kind on every mast (royals,
+topgallants, topsails, courses, headsails, staysails, everything). The rest stay as they are.
+  clew up the topgallants     into their gear, not furled ("haul up the courses", "brail up the
+                              spanker", "haul down the jib"): set again in a minute
+  furl the royals             clewed up and stowed aloft ("hand the royals")
+  set the courses             from their gear in a minute, or loosed first ("sheet home")
+  let fly the topgallant sheets   drive off in 5 seconds, then clewed up: hardest on the canvas
+  reef the fore topsail       one sail, the others drawing ("take a reef in the main topsail")
 
-More sail is more speed until it is more than she can bear: she heels, the spars are strained,
-and in a gust a sail can split or a spar carry away (the canvas usually goes first). The master
-watches this and will ask to shorten sail. Canvas that flogs (shivering, let fly, or hanging in
-its gear) can split too in a strong wind, the light sails aloft first. A split sail draws no
-more, is not set again that day, and the Port Admiral will hear of it.
-Studding sails only draw with the wind abaft the beam (behind her side); forward of the beam
-they do no good and strain the booms, and the master will say so.
+Taking sail in, a sail stops drawing within 15 seconds (spilled) and is clewed up within a
+minute; furling aloft takes minutes more. A sail in its gear is ready at once but, like any canvas
+that flogs (shivering, let fly), may split in a strong wind. Overpressed, a sail usually splits
+before its spar carries away. A split sail is lost for the day. Studding sails draw only with the
+wind abaft the beam. The master watches the strain and will ask to shorten sail.
 
-Making or taking in sail takes the crew minutes, not seconds. But a sail being taken in stops
-drawing within about 15 seconds, when it is spilled; it is clewed up within a minute, and furled
-aloft over the next few. A sail set from its gear draws within a minute; one set from furled must
-first be loosed aloft, about two minutes for a topsail. A reef takes the topsail's drive while
-the topmen tie it in.
-
-To slow her without taking sail in, shiver a sail: its yards are braced to the wind and it
-spills what it would draw. This is how she matches another vessel's speed alongside.
-  shiver the main topsail     the fore, main and mizzen topsails (with their mast's other square
-                              sails), and the spanker
-  fill the main topsail       draw again; "fill the sails" fills every one shivered
+To slow her without taking sail in, spill the wind: the yards braced to it, the sheets eased.
+  shiver the main topsail     a topsail (with its mast's square sails), or the spanker
+  spill the sails             every sail at once, kept set ("spill everything"); before the wind the
+                              square sails are clewed up instead
+  fill the main topsail       draw again; "fill the sails" fills every one shivered or spilled
+"Spill the sails and set topsails" is the plan topsails: every taking-in begins with a spill.
 More: docs/player/sails.md
 ```
 
@@ -273,6 +267,7 @@ range up alongside at her speed, grapple and board her. In working up she is the
   boarders away               when she is fast ("away boarders"): a minute later she is taken
   cast off                    let go the grapnels; not while the boarders are aboard her
   shiver the main topsail     spill a sail's wind to slow her (see help sails)
+  spill the sails             spill every sail at once, kept set; "fill the sails" again
   back the mizzen topsail     brace it aback to hold her back; "fill the mizzen topsail" again
 
 How it goes:

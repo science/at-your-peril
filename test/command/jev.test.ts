@@ -166,3 +166,17 @@ describe("the layered parse with a classifier", () => {
     expect(r.reply).toMatchObject({ kind: "clarify", verb: "steer" });
   });
 });
+
+describe("work on named sails, after Jev", () => {
+  it("takes the work and the sails from the words when Jev is sure of the verb", async () => {
+    const { c } = stub({ handle_sail: 0.9 });
+    const r = await interpret("get the t'gallants clewed up smartly now", ctx, { jev: c });
+    expect(r.reply).toEqual({ kind: "directive", directive: { intent: { kind: "handle-sail", work: "clew-up", sails: "topgallants" } } });
+  });
+
+  it("asks which sails when the words name none", async () => {
+    const { c } = stub({ handle_sail: 0.9 });
+    const r = await interpret("douse them quick", ctx, { jev: c });
+    expect(r.reply).toMatchObject({ kind: "clarify", verb: "handle-sail" });
+  });
+});

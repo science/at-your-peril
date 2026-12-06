@@ -77,6 +77,8 @@ export interface World {
   watch: Watch;
   /** The officers who notice how she is sailing, and speak up (officers.ts). */
   officers: Officers;
+  /** Square sails clewed up by "spill the sails" on a run, for "fill the sails" to set again (deck.ts). */
+  spilled?: string[];
 }
 
 /** What the officer of the watch last reported, so changes can be noticed. */
@@ -333,7 +335,7 @@ const ROUTINE_EVENTS = new Set(["SailPlanSet", "ManoeuvreCompleted", "MarkRounde
  * or wear done, hove to. Orders with an objective (a mark, a distance, the course) end in a decision,
  * so their completion is never routine.
  */
-const ROUTINE_ORDERS = new Set(["make-sail", "tack", "wear", "heave-to", "full-and-by", "steer"]);
+const ROUTINE_ORDERS = new Set(["make-sail", "handle-sail", "tack", "wear", "heave-to", "full-and-by", "steer"]);
 
 /** Whether an event only reports that things went as ordered (for normal auto-pause). */
 export function isRoutine(e: GameEvent): boolean {
@@ -358,6 +360,7 @@ function updateOrders(world: World, crewEvents: CrewEvent[], tel: Telemetry): Ga
     o.status = "completed";
     const data: Record<string, unknown> = { orderId: o.id, kind: o.spec.kind };
     if (o.spec.kind === "steer" && o.spec.distanceNm !== undefined) data.distanceNm = o.spec.distanceNm;
+    if (o.spec.kind === "handle-sail") { data.work = o.spec.work; data.name = o.spec.name; data.sails = o.spec.sails; }
     // In a sequence, the next order follows at once: a step, not a call for orders.
     if (world.queue?.after === o.id) {
       released = true;
@@ -373,7 +376,7 @@ function updateOrders(world: World, crewEvents: CrewEvent[], tel: Telemetry): Ga
   };
   const sail = world.sailOrder;
   // A standing order ("all she can carry") is never done: the master goes on shifting sail under it.
-  if (sail && sail.spec.kind === "make-sail" && crewEvents.some((e) => e.type === "SailPlanSet")) {
+  if (sail && (sail.spec.kind === "make-sail" || sail.spec.kind === "handle-sail") && crewEvents.some((e) => e.type === "SailPlanSet")) {
     complete(sail);
     world.sailOrder = null;
   }
@@ -417,6 +420,7 @@ function updateOrders(world: World, crewEvents: CrewEvent[], tel: Telemetry): Ga
     }
     case "make-sail":
     case "carry-sail":
+    case "handle-sail":
       break;
   }
   if (done) {

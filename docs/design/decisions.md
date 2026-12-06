@@ -55,6 +55,34 @@ line counted as rounding it.
   the mark itself, as in the narrows, where the buoys lie in a row, is not a free pass and is
   left out.
 
+## 2026-12-05 (working the sails R5: orders for named sails, and spill the sails)
+
+Built as `working-the-sails.md` section 5 planned, with these choices:
+
+- **Named sails resolve in `src/ship/groups.ts`,** one table for the parser and the order layer:
+  kinds on every mast (royals, topgallants, topsails, courses, headsails, staysails, studding
+  sails, everything, which leaves out the studding sails) and single sails, with the period's
+  other names (mainsail and foresail for the courses, driver for the spanker). The parser keeps a
+  class-free canonical name ("topgallants", "main course"); the order compiles it to the ids the
+  class carries and the work applies to.
+- **The order is a sail target, sail by sail.** `orderSailWork` takes a plan of aims (set, gear,
+  furled; reefs; let fly) built from the plan in hand with only the named sails changed, so
+  "clew up the topgallants" while plain sail is still being made leaves the rest of that change
+  running. It replaces any sail plan or standing sail order before it, as a plan order does.
+- **The old readings win where they overlap.** "Set topsails" is still the plan topsails, "set
+  studding sails" still all sail, "reef the topsails" still reefed topsails, "furl everything"
+  bare poles. "Sheet home the topsails" sets only them. A reef of a kind is the plan, because
+  reefing one sail at a time is the only new thing.
+- **"Spill the sails" is a deck order,** like shiver: every set sail luffed at once and kept set,
+  or before the wind (where braced yards cannot spill a square sail) the square sails clewed into
+  their gear and remembered, so "fill the sails" sets them again. "Spill the sails and set
+  topsails" and "spill everything but the topsails" read as the plan topsails.
+- **Jev gains a verb, `handle_sail`; the work and the sails are found in the words.** Jev also
+  hears plans in many sail orders, so the words settle it: a single sail named is work on it, a
+  plan named (or a reef of a kind) is the plan, and a tie between the two verbs is settled the
+  same way. Re-recorded live: Jev 99 right and 5 asked of 104 (93 and 3 of 96 before), the model 9
+  of 9, the lexicon 337 of 337, nothing wrong.
+
 ## 2026-12-05 (working the sails R4: canvas that splits)
 
 Built as `working-the-sails.md` section 4 planned (`src/sailing/canvas.ts`), with these choices:

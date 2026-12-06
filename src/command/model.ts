@@ -10,12 +10,13 @@ import { z } from "zod";
 import type { Intent, IntentKind } from "../orders/directive.ts";
 import type { ParseContext } from "./context.ts";
 import type { Reply } from "./reply.ts";
+import { canonicalSails } from "../ship/groups.ts";
 
 export interface ModelInterpreter {
   interpret(line: string, ctx: ParseContext): Promise<Reply>;
 }
 
-const KINDS = ["steer", "full-and-by", "tack", "wear", "heave-to", "make-sail", "carry-sail", "beat-to", "sail-course", "round", "make-for",
+const KINDS = ["steer", "full-and-by", "tack", "wear", "heave-to", "make-sail", "handle-sail", "carry-sail", "beat-to", "sail-course", "round", "make-for",
   "bring-to", "belay"] as const satisfies readonly IntentKind[];
 const SIDE = z.enum(["larboard", "starboard"]).nullable();
 
@@ -25,6 +26,8 @@ const OrderSchema = z.object({
   degrees: z.number().nullable(),
   tack: SIDE,
   preset: z.string().nullable(),
+  sail_work: z.enum(["clew-up", "furl", "set", "let-fly", "reef"]).nullable(),
+  sails: z.string().nullable(),
   bearing: z.number().nullable(),
   distance_nm: z.number().nullable(),
   mark: z.string().nullable(),
@@ -59,6 +62,7 @@ The order kinds and their fields (set every field not used to null):
 - "full-and-by": sail close-hauled; tack "larboard" or "starboard" if a tack is named, else null.
 - "tack" (bow through the wind: come about, go about), "wear" (stern through the wind, also gybe or veer), "heave-to" (stop by backing sails; also lie to, bring her to).
 - "make-sail": preset, which must be exactly one of the sail plans listed in the situation.
+- "handle-sail": work on particular sails, named singly or by kind, leaving the others as they are (not a whole sail plan). sail_work: "clew-up" (clew up, haul up, brail up, haul down: gathered up into its gear, not furled), "furl" (furl, hand, stow), "set" (set, sheet home), "let-fly" (let fly or let go its sheets or halyards), or "reef" (take a reef in one sail). sails: one of "royals", "topgallants", "topsails", "courses", "headsails", "staysails", "spanker", "jib", "everything", or a single sail such as "fore topsail", "main topgallant", "main course" (the mainsail), "fore course" (the foresail), "main staysail".
 - "carry-sail": a standing order to carry as much sail as she safely can, the master choosing the sail and changing it as the wind changes ("make all sail she can carry", "crack on"). It names no sail plan.
 - "beat-to": work to windward to a point at bearing (degrees true) and distance_nm (nautical miles; a bare number is miles).
 - "sail-course": sail the rest of the marked trial course.
@@ -94,6 +98,10 @@ function toIntent(o: Order): Intent | { missing: IntentKind } {
         : { kind: "steer", course: { kind: o.course_kind, deg: o.degrees } };
     case "full-and-by": return o.tack ? { kind: "full-and-by", tack: o.tack } : { kind: "full-and-by" };
     case "make-sail": return need(o.preset) ? { kind: "make-sail", preset: o.preset } : { missing: "make-sail" };
+    case "handle-sail": {
+      const sails = need(o.sails) ? canonicalSails(o.sails) : null;
+      return need(o.sail_work) && sails ? { kind: "handle-sail", work: o.sail_work, sails } : { missing: "handle-sail" };
+    }
     case "beat-to":
       return need(o.bearing) && need(o.distance_nm) ? { kind: "beat-to", bearing: o.bearing, distanceNm: o.distance_nm } : { missing: "beat-to" };
     case "round":

@@ -3,6 +3,7 @@
  * presentation sees the world, so fog of war slots in here when there are other ships.
  * No true position: at sea without sights there is only dead reckoning.
  */
+import { sailWorkWords } from "../ship/groups.ts";
 import { distanceWords } from "../core/distance.ts";
 import { compassName, describeRelative, norm180 } from "../core/angles.ts";
 import { toKnots, NAUTICAL_MILE } from "../core/units.ts";
@@ -185,6 +186,7 @@ export function describeOrder(spec: OrderSpec): string {
     case "heave-to": return "heave to";
     case "make-sail": return `make sail: ${spec.preset}`;
     case "carry-sail": return "carry all the sail she will bear";
+    case "handle-sail": return sailWorkWords(spec.work, spec.name).order;
     case "beat-to": return `beat to ${compassName(spec.bearing)}, ${distanceWords(spec.distanceNm)}`;
     case "sail-course": return "sail the course";
     case "round": return `round ${spec.name}${spec.side ? ` to ${spec.side}` : ""}`;

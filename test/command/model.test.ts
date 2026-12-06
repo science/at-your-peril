@@ -3,7 +3,7 @@ import { modelRequestKey, toReply, type ModelOutput } from "../../src/command/mo
 import { loadCorpus } from "./corpus.ts";
 
 const ctx = loadCorpus().context;
-const blank = { course_kind: null, degrees: null, tack: null, preset: null, bearing: null, distance_nm: null, mark: null, side: null };
+const blank = { course_kind: null, degrees: null, tack: null, preset: null, sail_work: null, sails: null, bearing: null, distance_nm: null, mark: null, side: null };
 
 describe("the model's structured output as a reply", () => {
   it("chains a sequence of orders", () => {
@@ -25,6 +25,9 @@ describe("the model's structured output as a reply", () => {
     expect(one({ kind: "round", mark: "2", side: "starboard" })).toMatchObject({ directive: { intent: { kind: "round", mark: "2", side: "starboard" } } });
     expect(one({ course_kind: "absolute", degrees: 112.5, distance_nm: 0.93 }))
       .toMatchObject({ directive: { intent: { course: { kind: "absolute", deg: 112.5 }, distanceNm: 0.93 } } });
+    expect(one({ kind: "handle-sail", sail_work: "clew-up", sails: "the top-gallants" }))
+      .toEqual({ kind: "directive", directive: { intent: { kind: "handle-sail", work: "clew-up", sails: "topgallants" } } });
+    expect(one({ kind: "handle-sail", sail_work: "set", sails: "the guns" })).toMatchObject({ kind: "clarify", verb: "handle-sail" });
     expect(one({ kind: "beat-to", bearing: 45, distance_nm: 5 })).toMatchObject({ directive: { intent: { kind: "beat-to", bearing: 45, distanceNm: 5 } } });
   });
 

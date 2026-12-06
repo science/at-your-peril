@@ -4,6 +4,7 @@
  * for the value anywhere in a longer line (after Jev has named the verb), and gives up if it
  * finds none or two different ones.
  */
+import { canonicalSails, type SailWork } from "../ship/groups.ts";
 import { POINT } from "../core/angles.ts";
 import { findDistance as findRun } from "../core/distance.ts";
 import type { Hand } from "../core/marks.ts";
@@ -58,6 +59,35 @@ const SAIL_STEPS: [SailChange, RegExp][] = [
 ];
 
 /** The one step of sail the words ask for, if they ask for exactly one. */
+/** What is to be done to sails, by the verb in the words: clew up, furl, set, let fly, reef. */
+const SAIL_WORK_WORDS: [SailWork, RegExp][] = [
+  ["let-fly", /\blet (?:fly|go)\b/],
+  ["clew-up", /\b(?:clew|haul|brail)(?:ed|ing)? (?:up|down|in)\b/],
+  ["furl", /\b(?:furl|hand|stow|douse|take in)(?:ed|ing)?\b/],
+  ["reef", /\breef\b/],
+  ["set", /\b(?:set|sheet home|loose)\b/],
+];
+
+/**
+ * Work on sails named anywhere in the words: the work by its verb, and the sails by the longest
+ * run of words that names them ("the topgallant sails" before "sails"). Null if either is missing.
+ */
+export function findSailWork(text: string): { work: SailWork; sails: string } | null {
+  const t = plain(text);
+  const work = SAIL_WORK_WORDS.find(([, re]) => re.test(t))?.[0];
+  if (!work) return null;
+  const words = t.replace(/\b(?:sheets?|halyards?)\b/g, "").split(" ").filter(Boolean);
+  let best: string | null = null, bestLen = 0;
+  for (let i = 0; i < words.length; i++) {
+    for (let n = Math.min(4, words.length - i); n > bestLen - 1 && n > 0; n--) {
+      const run = words.slice(i, i + n).join(" ");
+      const found = canonicalSails(run) ?? (work === "let-fly" ? canonicalSails(`${run}s`) : null);
+      if (found && n > bestLen) { best = found; bestLen = n; }
+    }
+  }
+  return best ? { work, sails: best } : null;
+}
+
 export function findSailStep(text: string): SailChange | null {
   const found = SAIL_STEPS.filter(([, re]) => re.test(text)).map(([by]) => by);
   return found.length === 1 ? found[0]! : null;

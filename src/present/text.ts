@@ -4,6 +4,7 @@
  * Template variants are chosen from the game time, never from the simulation's RNG, so the
  * presentation cannot change what happens.
  */
+import { sailWorkWords, type SailWork } from "../ship/groups.ts";
 import { distanceWords } from "../core/distance.ts";
 import { allowedWords } from "../exercise/orders.ts";
 import { stationOf, trialInHand } from "../exercise/board.ts";
@@ -92,6 +93,11 @@ function orderDone(e: GameEvent, world: World): string | null {
     const task = world.crew.task?.kind === "alongside" ? world.crew.task : null;
     const ours = task ? (task.side === "larboard" ? "starboard" : "larboard") : null;
     return `Alongside, sir${ours ? `, ${ours} side to` : ""}. She's at our speed: ready for the grapnels.`;
+  }
+  if (kind === "handle-sail") {
+    // "Courses hauled up, sir", as the boatswain reports it.
+    const name = String(d.name), bare = name.replace(/^the /, "");
+    return `${bare.charAt(0).toUpperCase()}${bare.slice(1)} ${sailWorkWords(d.work as SailWork, name).done}, sir.`;
   }
   if (kind === "make-sail") { const plan = presetSet(world.ship, world.cls); return plan ? `She's under ${plan}, sir.` : "Sail set as ordered, sir."; }
   return null;

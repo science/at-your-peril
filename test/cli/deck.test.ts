@@ -44,6 +44,57 @@ describe("shiver and fill", () => {
   });
 });
 
+describe("spill the sails (working-the-sails.md, R5)", () => {
+  it("spills every set sail at once and keeps it set: she loses way; filled, she draws again", () => {
+    const s = createSession(frigateAtSea({ heading: 45, windKn: 13, preset: "plain sail", windFrom: 0 }));
+    const w = s.clock.world;
+    expect(say(s, "spill the sails")).toBe("Spill the sails, aye aye, sir. Let go the sheets and round in the weather braces!");
+    expect(Object.values(w.ship.trim).every((t) => t.mode === "luff")).toBe(true);
+    expect(w.ship.sails["fore-topsail"]!.stage).toBe("set");
+    expect(say(s, "fill the sails")).toMatch(/^Fill the sails, aye aye, sir\./);
+    expect(Object.values(w.ship.trim).every((t) => t.mode === "auto")).toBe(true);
+    expect(say(s, "spill everything")).toMatch(/^Spill the sails, aye aye/);
+    expect(say(s, "shiver everything")).toMatch(/already/);
+  });
+
+  it("running, the yards cannot spill the wind: the square sails are clewed up into their gear, and filling sets them again", () => {
+    const s = createSession(frigateAtSea({ heading: 180, windKn: 13, preset: "plain sail", windFrom: 0, speedKn: 6 }));
+    const w = s.clock.world;
+    expect(say(s, "spill the sails")).toMatch(/clew up the square sails/i);
+    execute(s, "wait 2");
+    expect(w.ship.sails["fore-topsail"]!.stage).toBe("gear");
+    expect(w.ship.trim.spanker.mode).toBe("luff");
+    say(s, "fill the sails");
+    execute(s, "wait 2");
+    expect(w.ship.sails["fore-topsail"]!.stage).toBe("set");
+    expect(w.ship.trim.spanker.mode).toBe("auto");
+  });
+
+  it("is refused while the yards are wanted for a manoeuvre", () => {
+    const s = createSession(frigateAtSea({ heading: 90, windKn: 13, preset: "topsails" }));
+    say(s, "heave to");
+    expect(say(s, "spill the sails")).toMatch(/^Not now, sir/);
+  });
+});
+
+describe("orders for named sails, as typed (working-the-sails.md, R5)", () => {
+  it("are acknowledged in the period's words, and reported done", () => {
+    const s = createSession(frigateAtSea({ heading: 90, windKn: 13, preset: "plain sail" }));
+    expect(say(s, "haul up the courses")).toMatch(/^Haul up the courses, aye aye, sir\./);
+    expect(say(s, "next")).toMatch(/Courses hauled up, sir\./);
+    expect(say(s, "set the courses")).toMatch(/^Set the courses, aye aye, sir\./);
+    expect(say(s, "clew up the topgallants")).toMatch(/^Clew up the topgallants, aye aye, sir\./);
+    expect(say(s, "let fly the jib sheet")).toMatch(/^Let fly the jib, aye aye, sir\. Let go the sheets!/);
+    expect(say(s, "reef the fore topsail")).toMatch(/^Take a reef in the fore topsail, aye aye, sir\./);
+  });
+
+  it("are refused in the officer's words when there is nothing to do", () => {
+    const s = createSession(frigateAtSea({ heading: 90, windKn: 13, preset: "topsails" }));
+    expect(say(s, "furl the royals")).toBe("The royals are furled already, sir.");
+    expect(say(s, "haul up the courses")).toBe("The courses are not set, sir.");
+  });
+});
+
 describe("grapple, boarders away, cast off", () => {
   it("off the hoy, there is nothing to grapple; nothing fast to cast off; no boarders to send", () => {
     const s = game();

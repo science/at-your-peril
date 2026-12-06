@@ -2,6 +2,7 @@
  * The REPL's command interpreter, kept free of terminal I/O so it can be driven by tests.
  * `execute` runs one command line; `tick` advances real time. Both return lines to print.
  */
+import { sailWorkWords } from "../ship/groups.ts";
 import { deckOrder, isDeckOrder } from "./deck.ts";
 import { appendFileSync, writeFileSync } from "node:fs";
 import { compassName, parseCompass } from "../core/angles.ts";
@@ -22,7 +23,7 @@ import { abandonTrial, allPartsDone, beginStation, createBoard, endDay, findStat
 import { bestResult, type NotDone } from "../exercise/result.ts";
 import { accomplishedTasks, type Letter, type Progress } from "../exercise/progress.ts";
 import { beaufortForce } from "../weather/beaufort.ts";
-import { presetArea, resolvePreset, setSailArea } from "../ship/ship.ts";
+import { planSailArea, presetArea, resolvePreset, setSailArea } from "../ship/ship.ts";
 import { COURSES } from "../crew/manoeuvres.ts";
 import { canvasOut, describeOrder, perceive, type CaptainView } from "../present/view.ts";
 import { contextFor } from "../command/context.ts";
@@ -159,7 +160,7 @@ const interruptPrompt = (s: Session) => {
  * The session's own command words (time, reports, the log), as opposed to orders to the ship.
  * The help documents every one (test/cli/help.test.ts); rates (x5) and dev mode's are apart.
  */
-export const SESSION_COMMANDS = ["help", "?", "status", "s", "sails", "marks", "orders", "course", "board", "begin", "abandon", "letters", "shiver", "fill", "back", "grapple", "boarders", "cast", "pause", "resume", "go", "belay",
+export const SESSION_COMMANDS = ["help", "?", "status", "s", "sails", "marks", "orders", "course", "board", "begin", "abandon", "letters", "shiver", "spill", "fill", "back", "grapple", "boarders", "cast", "pause", "resume", "go", "belay",
   "next", "wait", "autopause", "record", "dev", "quit", "exit"];
 
 /**
@@ -556,8 +557,10 @@ function course(s: Session): string[] {
 
 /** The canvas she carries, or is making if a change of sail is in hand (m²). */
 function canvasInHand(world: World): number {
-  const target = world.crew.sails.target;
-  return target ? presetArea(world.cls, target) : setSailArea(world.ship, world.cls);
+  const { target, plan } = world.crew.sails;
+  if (target) return presetArea(world.cls, target);
+  if (plan) return world.cls.sails.reduce((sum, spec) => sum + planSailArea(spec, { set: plan[spec.id]!.stage === "set", reef: plan[spec.id]!.reef }), 0);
+  return setSailArea(world.ship, world.cls);
 }
 
 /**
@@ -600,6 +603,10 @@ function acknowledge(spec: OrderSpec, world: World, canvas: number): string {
     case "heave-to": return "Heave to, aye aye, sir.";
     case "make-sail": return `Aye aye, sir: ${spec.preset}. All hands to ${presetArea(world.cls, spec.preset) < canvas ? "shorten" : "make"} sail.`;
     case "carry-sail": return "Aye aye, sir. I'll carry all the sail she'll bear, and shift it as the wind serves.";
+    case "handle-sail": {
+      const words = sailWorkWords(spec.work, spec.name).order;
+      return `${words.charAt(0).toUpperCase()}${words.slice(1)}, aye aye, sir.${spec.work === "let-fly" ? " Let go the sheets!" : ""}`;
+    }
     case "beat-to": return `Aye aye, sir. We'll work up to it.`;
     case "sail-course": return "Sail the course, aye aye, sir.";
     case "round": return `Round ${spec.name}${spec.side ? `, leaving it to ${spec.side}` : ""}. Aye aye, sir.`;

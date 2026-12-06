@@ -30,6 +30,8 @@ export interface SailStep {
   duration: number;
   /** For a clew-up: seconds until the sail is spilled and draws no more. */
   spill?: number;
+  /** For a clew-up begun by letting fly: the sheets are let go, and it flogs let fly until clewed up. */
+  letFly?: boolean;
 }
 
 export interface SailAction {
@@ -48,8 +50,21 @@ export interface SailAction {
   elapsed: number;
 }
 
+/** Where a sail is to end: set (with its reefs), in its gear, or furled; and whether to let it fly on the way. */
+export interface SailAim {
+  stage: "set" | "gear" | "furled";
+  reef: number;
+  letFly?: boolean;
+}
+
+/** Sail by sail, where the sails are to end. */
+export type SailTarget = Record<string, SailAim>;
+
 export interface SailHandling {
+  /** The named plan the hands are making, if the order named one. */
   target: string | null;
+  /** Where every sail is to end, while work is in hand; null when there is none. */
+  plan: SailTarget | null;
   lanes: Record<string, SailAction[]>;
 }
 
@@ -94,13 +109,35 @@ export function clewUpTime(spec: SailSpec, cls: ShipClass, crew: CrewSkill, wind
   return BASE[category(spec, cls)].clew * scaleFor(crew, windKn);
 }
 
+/** Seconds to let a sail fly: its sheets and halyards let go at once. */
+export const LET_FLY = 5;
+
 /** Seconds to spill a sail, for this crew and wind. */
 export function spillTime(crew: CrewSkill, windKn: number): number {
   return SPILL * scaleFor(crew, windKn);
 }
 
 export function createSailHandling(): SailHandling {
-  return { target: null, lanes: {} };
+  return { target: null, plan: null, lanes: {} };
+}
+
+/** A preset as a target: its sails set with their reefs, the rest furled. */
+export function presetTarget(cls: ShipClass, preset: string): SailTarget {
+  const plan = resolvePreset(cls, preset);
+  return Object.fromEntries(Object.entries(plan).map(([id, p]) => [id, { stage: p.set ? "set" : "furled", reef: p.reef }]));
+}
+
+/**
+ * Where the sails are going: the plan in hand if there is one, else each sail as it stands. A
+ * sail let fly, or spilled, with no work on it is going into its gear (the crew clews it up).
+ */
+export function sailsInHand(h: SailHandling, ship: ShipState, cls: ShipClass): SailTarget {
+  if (h.plan) return structuredClone(h.plan);
+  return Object.fromEntries(cls.sails.map((spec) => {
+    const s = ship.sails[spec.id]!;
+    const stage = s.stage === "flying" ? "gear" : s.stage;
+    return [spec.id, { stage, reef: s.reef }];
+  }));
 }
 
 function action(spec: SailSpec, op: SailOp, reef: number, steps: SailStep[]): SailAction {
@@ -109,7 +146,11 @@ function action(spec: SailSpec, op: SailOp, reef: number, steps: SailStep[]): Sa
 
 /** The jobs needed to go from the present sails to a preset, in working order per lane. */
 export function planSailChange(ship: ShipState, cls: ShipClass, preset: string, windKn: number): SailAction[] {
-  const plan = resolvePreset(cls, preset);
+  return planSailWork(ship, cls, presetTarget(cls, preset), windKn);
+}
+
+/** The jobs needed to go from the present sails to a target, in working order per lane. */
+export function planSailWork(ship: ShipState, cls: ShipClass, plan: SailTarget, windKn: number): SailAction[] {
   const scale = scaleFor(ship.crew, windKn);
   const reduce: { a: SailAction; z: number }[] = [];
   const increase: { a: SailAction; z: number }[] = [];
@@ -120,7 +161,17 @@ export function planSailChange(ship: ShipState, cls: ShipClass, preset: string, 
     const b = BASE[category(spec, cls)];
     const st = (kind: StepKind, seconds: number): SailStep =>
       kind === "clew" ? { kind, duration: seconds * scale, spill: Math.min(SPILL, seconds) * scale } : { kind, duration: seconds * scale };
-    const wanted = want.set && !now.split; // a split sail is never set again: its rags are furled
+    const set = now.stage === "set" || now.stage === "flying";
+    if (want.stage === "gear" && !now.split) {
+      // Clewed up and left hanging in its gear: from set or flogging only, a furled sail stays furled.
+      if (!set) continue;
+      const clew = want.letFly && now.stage === "set"
+        ? { kind: "clew" as const, duration: b.clew * scale, spill: Math.min(LET_FLY, b.clew) * scale, letFly: true }
+        : st("clew", b.clew);
+      reduce.push({ a: action(spec, want.letFly ? "let-fly" : "clew", now.reef, [clew]), z: spec.ceZ });
+      continue;
+    }
+    const wanted = want.stage === "set" && !now.split; // a split sail is never set again: its rags are furled
     if (!wanted) {
       if (now.stage === "furled") { now.reef = want.reef; continue; } // tie or shake reefs in a furled sail: no time at sea
       const steps = now.stage === "gear" ? [st("furl", b.furl)] : [st("clew", b.clew), st("furl", b.furl)];
@@ -149,11 +200,21 @@ export function planSailChange(ship: ShipState, cls: ShipClass, preset: string, 
  * again from there.
  */
 export function orderSailPlan(h: SailHandling, ship: ShipState, cls: ShipClass, preset: string, windKn: number): void {
+  orderSailWork(h, ship, cls, presetTarget(cls, preset), windKn, preset);
+}
+
+/**
+ * Order the sails to a target, sail by sail (a named plan, or some sails changed from the sails
+ * in hand). Work under way is kept as `orderSailPlan` keeps it; a job whose first step is the
+ * one the men are at keeps that step's time, even if the job ends differently (a clew-up begun
+ * for a furl, now to leave the sail in its gear).
+ */
+export function orderSailWork(h: SailHandling, ship: ShipState, cls: ShipClass, plan: SailTarget, windKn: number, preset: string | null = null): void {
   const started = Object.values(h.lanes).flatMap((q) => q.filter((a) => a.elapsed > 0));
-  const jobs = planSailChange(ship, cls, preset, windKn);
+  const jobs = planSailWork(ship, cls, plan, windKn);
   const kept: SailAction[] = [];
   for (const old of started) {
-    const same = jobs.find((a) => a.sail === old.sail && a.op === old.op);
+    const same = jobs.find((a) => a.sail === old.sail);
     const doing = old.steps[old.step];
     if (!same || !doing || same.steps[0]?.kind !== doing.kind) continue;
     same.stepElapsed = Math.min(old.stepElapsed, same.steps[0]!.duration);
@@ -161,6 +222,7 @@ export function orderSailPlan(h: SailHandling, ship: ShipState, cls: ShipClass, 
     kept.push(same);
   }
   h.target = preset;
+  h.plan = structuredClone(plan);
   h.lanes = {};
   for (const a of [...kept, ...jobs.filter((j) => !kept.includes(j))]) (h.lanes[a.lane] ??= []).push(a);
 }
@@ -208,7 +270,7 @@ export function sailPlanDone(h: SailHandling): boolean {
 }
 
 export function stepSailHandling(h: SailHandling, ship: ShipState, dt: number): CrewEvent[] {
-  if (h.target === null) return [];
+  if (h.plan === null) return [];
   const events: CrewEvent[] = [];
   // A sail carried away needs no more work; a split one is never set again, only furled.
   for (const queue of Object.values(h.lanes)) {
@@ -222,7 +284,10 @@ export function stepSailHandling(h: SailHandling, ship: ShipState, dt: number): 
     const step = a.steps[a.step]!;
     a.stepElapsed += dt;
     a.elapsed += dt;
-    if (step.kind === "clew" && s.stage === "set" && a.stepElapsed >= (step.spill ?? 0)) s.stage = "flying"; // spilled
+    if (step.kind === "clew" && s.stage === "set" && a.stepElapsed >= (step.spill ?? 0)) { // spilled, or let fly
+      s.stage = "flying";
+      if (step.letFly) s.letFly = true;
+    }
     if (a.stepElapsed < step.duration) continue;
     // The step is done.
     if (step.kind === "clew" || step.kind === "loose") { s.stage = "gear"; s.letFly = false; }
@@ -241,6 +306,7 @@ export function stepSailHandling(h: SailHandling, ship: ShipState, dt: number): 
   if (sailPlanDone(h)) {
     events.push({ type: "SailPlanSet", preset: h.target });
     h.target = null;
+    h.plan = null;
   }
   return events;
 }

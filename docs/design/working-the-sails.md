@@ -1,6 +1,6 @@
 # Working the Sails: Spill, Clew Up, Furl, and Canvas That Splits
 
-Status: **approved** (2026-12-05), with the user's answers to its decisions below. **Building: R1 to R4 built.** Research: `docs/references/sail-handling.md`, with
+Status: **approved** (2026-12-05), with the user's answers to its decisions below. **Building: R1 to R5 built.** Research: `docs/references/sail-handling.md`, with
 the period texts kept in `docs/references/sources/`. Steps are numbered R1 to R7. The hoy
 (`the-hoy.md`, being built) adds "shiver" and "fill"; this plan builds on those orders and
 does not change them.
@@ -401,6 +401,10 @@ pushed, because both change `world.ts`, the god view and the sail orders.
      refusals ("the fore topgallant is split, sir"). Jev and the model re-recorded for the new
      verbs (`./scripts/test.sh live`).
    - Help topic, player guide, `commands.md` regenerated.
+   - As built (decision log 2026-12-05): `src/ship/groups.ts` names the sails; the order
+     `handle-sail` builds a sail target from the plan in hand; "spill" and "fill the sails" are
+     deck orders (`src/orders/deck.ts`); Jev's `handle_sail` verb, with the words deciding
+     between a plan and named sails.
 6. **R6, the master warns of flogging canvas.**
    - Tests: the finding fires after its grace period when a sail's hazard is above zero, or
      will be at the top of the force; yes furls; no silences by the re-raise rule; it does not

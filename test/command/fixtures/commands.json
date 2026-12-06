@@ -1218,6 +1218,169 @@
       "model": []
     },
     {
+      "id": "clew-up-topgallants",
+      "section": "sails",
+      "status": "active",
+      "canonical": "clew up the topgallants",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "handle-sail",
+          "work": "clew-up",
+          "sails": "topgallants"
+        }
+      },
+      "lexicon": [
+        "clew up the topgallants",
+        "clew up topgallants",
+        "clew up the top-gallants",
+        "clew up the topgallant sails"
+      ],
+      "jev": [
+        "get the topgallants clewed up",
+        "topgallants to be clewed up, not furled"
+      ],
+      "model": []
+    },
+    {
+      "id": "haul-up-courses",
+      "section": "sails",
+      "status": "active",
+      "canonical": "haul up the courses",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "handle-sail",
+          "work": "clew-up",
+          "sails": "courses"
+        }
+      },
+      "lexicon": [
+        "haul up the courses",
+        "clew up the courses",
+        "haul up the lower sails"
+      ],
+      "jev": [
+        "get the courses hauled up"
+      ],
+      "model": []
+    },
+    {
+      "id": "furl-royals",
+      "section": "sails",
+      "status": "active",
+      "canonical": "furl the royals",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "handle-sail",
+          "work": "furl",
+          "sails": "royals"
+        }
+      },
+      "lexicon": [
+        "furl the royals",
+        "hand the royals",
+        "stow the royals"
+      ],
+      "jev": [
+        "get the royals furled",
+        "send the topmen aloft to furl the royals"
+      ],
+      "model": []
+    },
+    {
+      "id": "set-courses",
+      "section": "sails",
+      "status": "active",
+      "canonical": "set the courses",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "handle-sail",
+          "work": "set",
+          "sails": "courses"
+        }
+      },
+      "lexicon": [
+        "set the courses",
+        "sheet home the courses",
+        "set courses"
+      ],
+      "jev": [
+        "let's have the courses drawing again"
+      ],
+      "model": []
+    },
+    {
+      "id": "let-fly-topgallants",
+      "section": "sails",
+      "status": "active",
+      "canonical": "let fly the topgallant sheets",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "handle-sail",
+          "work": "let-fly",
+          "sails": "topgallants"
+        }
+      },
+      "lexicon": [
+        "let fly the topgallant sheets",
+        "let fly the topgallants",
+        "let go the topgallant sheets"
+      ],
+      "jev": [
+        "topgallant sheets, let fly!"
+      ],
+      "model": []
+    },
+    {
+      "id": "reef-fore-topsail",
+      "section": "sails",
+      "status": "active",
+      "canonical": "reef the fore topsail",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "handle-sail",
+          "work": "reef",
+          "sails": "fore topsail"
+        }
+      },
+      "lexicon": [
+        "reef the fore topsail",
+        "take a reef in the fore topsail",
+        "put a reef in the fore topsail"
+      ],
+      "jev": [
+        "a reef in the fore topsail, if you please"
+      ],
+      "model": []
+    },
+    {
+      "id": "spill-set-topsails",
+      "section": "sails",
+      "status": "active",
+      "canonical": "spill the sails and set topsails",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "make-sail",
+          "preset": "topsails"
+        }
+      },
+      "lexicon": [
+        "spill the sails and set topsails",
+        "spill everything but the topsails",
+        "spill the sails and set topsails only"
+      ],
+      "jev": [],
+      "model": [
+        "spill everything and leave only the topsails drawing"
+      ]
+    },
+    {
       "id": "beat-ne-5",
       "section": "manoeuvres",
       "status": "active",

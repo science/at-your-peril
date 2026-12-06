@@ -13,7 +13,7 @@ import { bestUpwind, measurePolar } from "../trials/sea-trials.ts";
 import { beatTo, makeSail, orderHelm, orderManoeuvre, type Weatherliness } from "../crew/master.ts";
 import { followRoute, type RouteLeg } from "../crew/pilot.ts";
 import { COURSES, makingSail, type ManoeuvreState } from "../crew/manoeuvres.ts";
-import { leaveSails } from "../crew/sail-handling.ts";
+import { leaveSails, orderSailWork, sailsInHand } from "../crew/sail-handling.ts";
 import { roundingRay } from "../core/marks.ts";
 import { legRay } from "../exercise/course.ts";
 import { routeFor, stationLeg } from "../exercise/exercise.ts";
@@ -27,6 +27,23 @@ export function issueOrder(world: World, spec: OrderSpec): Order {
   const order: Order = { id: world.nextOrderId++, spec, issuedAt: world.t, status: "active" };
   const { crew, ship } = world;
   const env = envOf(world);
+  if (spec.kind === "handle-sail") {
+    // Named sails are worked as ordered, hove to or not; the rest go on as they were going.
+    if (world.sailOrder) world.sailOrder.status = "belayed";
+    world.sailOrder = order;
+    world.officers.captainSailAt = world.t;
+    const target = sailsInHand(crew.sails, ship, world.cls);
+    for (const id of spec.sails) {
+      const now = target[id]!;
+      target[id] = spec.work === "set" ? { stage: "set", reef: now.reef }
+        : spec.work === "furl" ? { stage: "furled", reef: now.reef }
+        : spec.work === "reef" ? { stage: "set", reef: Math.max(now.reef, ship.sails[id]!.reef) + 1 }
+        : spec.work === "let-fly" ? { stage: "gear", reef: now.reef, letFly: true }
+        : { stage: "gear", reef: now.reef };
+    }
+    orderSailWork(crew.sails, ship, world.cls, target, toKnots(env.wind.speed));
+    return order;
+  }
   if (spec.kind === "make-sail" || spec.kind === "carry-sail") {
     // Heaving to or hove to, making sail means getting under way; shortening is done as she lies.
     const lying = crew.manoeuvre?.kind === "heave-to" ? crew.manoeuvre : null;
@@ -171,7 +188,7 @@ export function stepsTogether(specs: OrderSpec[]): 1 | 2 {
 
 /** Whether the order is a sail order, which runs alongside the helm or manoeuvre order in force. */
 export function isSailOrder(spec: OrderSpec): boolean {
-  return spec.kind === "make-sail" || spec.kind === "carry-sail";
+  return spec.kind === "make-sail" || spec.kind === "carry-sail" || spec.kind === "handle-sail";
 }
 
 function objectAt(world: World, id: string): { x: number; y: number } {
@@ -224,6 +241,7 @@ export function endsDefinitely(spec: OrderSpec): boolean {
     case "wear":
     case "heave-to":
     case "make-sail":
+    case "handle-sail":
     case "beat-to":
     case "sail-course":
     case "round":

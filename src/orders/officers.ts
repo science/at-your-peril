@@ -264,11 +264,11 @@ export function stepOfficers(world: World, events: GameEvent[], tel: Telemetry, 
   }
   // Nothing is raised while sail is being made or taken in, or in stays: the clock waits.
   const m = world.crew.manoeuvre;
-  if (world.crew.sails.target !== null || (m !== null && !m.done)) o.changedAt = t;
+  if (world.crew.sails.plan !== null || (m !== null && !m.done)) o.changedAt = t;
 
   const said: GameEvent[] = [];
   // Under "all the sail she can carry" the master shifts sail himself, once something material has changed.
-  const busy = world.crew.sails.target !== null || (m !== null && !m.done);
+  const busy = world.crew.sails.plan !== null || (m !== null && !m.done);
   if (carryingSail(world) && o.carrying && !busy && m?.kind !== "heave-to" && o.conditionsAt > o.carrying.judgedAt && t >= o.changedAt + SETTLE) {
     o.carrying.judgedAt = t;
     const shift = shiftSail(world);

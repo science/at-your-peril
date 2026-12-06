@@ -1,10 +1,12 @@
 /** What the crew reports as it works: the raw material for the orders layer's events. */
-export type SailOp = "set" | "furl" | "reef" | "shake";
+/** What a sail job does: set or furl it, reef or shake out, clew it up into its gear, or let it fly (and clew it up). */
+export type SailOp = "set" | "furl" | "reef" | "shake" | "clew" | "let-fly";
 export type ManoeuvreKind = "tack" | "wear" | "heave-to";
 
 export type CrewEvent =
   | { type: "SailHandled"; sail: string; op: SailOp }
-  | { type: "SailPlanSet"; preset: string }
+  /** The sails are as ordered: the plan named, or null for sails ordered by name. */
+  | { type: "SailPlanSet"; preset: string | null }
   | { type: "ManoeuvrePhase"; kind: ManoeuvreKind; phase: string }
   | { type: "ManoeuvreCompleted"; kind: ManoeuvreKind }
   | { type: "MissedStays" }

@@ -2,6 +2,7 @@
  * What understanding returns for a line the captain says. See docs/design/command-system.md,
  * "The Directive".
  */
+import { canonicalSails, SAIL_WORK } from "../ship/groups.ts";
 import type { Directive, Intent, IntentKind } from "../orders/directive.ts";
 import type { ParseContext } from "./context.ts";
 
@@ -24,6 +25,7 @@ function validIntent(i: Intent, ctx: ParseContext): boolean {
     case "full-and-by": return i.tack === undefined || SIDES.has(i.tack);
     case "make-sail": return ctx.presets.includes(i.preset);
     case "shift-sail": return ["less", "more", "reef", "unreef"].includes(i.by);
+    case "handle-sail": return SAIL_WORK.includes(i.work) && canonicalSails(i.sails) === i.sails;
     case "beat-to": return i.bearing >= 0 && i.bearing < 360 && i.distanceNm > 0;
     case "round": return mark(i.mark) && (i.side === undefined || SIDES.has(i.side));
     case "make-for":

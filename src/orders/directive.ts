@@ -7,6 +7,7 @@
  */
 import type { Hand } from "../core/marks.ts";
 import type { SailChange } from "../ship/plans.ts";
+import type { SailWork } from "../ship/groups.ts";
 
 /** Who the order is addressed to. Defaulted by the order when the captain names no one. */
 export type Role = "master" | "first-lieutenant" | "officer-of-the-watch" | "helmsman";
@@ -39,6 +40,12 @@ export type Intent =
    * the plan she is making or has set, as a relative course is against her heading.
    */
   | { kind: "shift-sail"; by: SailChange }
+  /**
+   * Work on named sails, not a whole plan: "clew up the topgallants", "furl the courses", "set the
+   * courses", "let fly the topgallant sheets", "reef the fore topsail". `sails` is the canonical
+   * name of a kind or a single sail (ship/groups.ts), resolved against her sails when compiled.
+   */
+  | { kind: "handle-sail"; work: SailWork; sails: string }
   | { kind: "beat-to"; bearing: number; distanceNm: number }
   | { kind: "sail-course" }
   | { kind: "round"; mark: string; side?: Hand }

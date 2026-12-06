@@ -12,7 +12,8 @@ import { findCourse } from "./compass.ts";
 import { findDistance as findRun } from "../core/distance.ts";
 import type { ParseContext } from "./context.ts";
 import { markOfLabel, type JevAnswers, type Verb } from "./jev.ts";
-import { findAmount, findDistance, findMark, findPreset, findRelative, findSailStep, findSide } from "./slots.ts";
+import { isSailGroup } from "../ship/groups.ts";
+import { findAmount, findDistance, findMark, findPreset, findRelative, findSailStep, findSailWork, findSide } from "./slots.ts";
 
 /**
  * Thresholds, tuned on the commands fixture's recorded answers (jev-1.14.0, 2026-12-03). Each
@@ -45,14 +46,14 @@ export type JevOutcome =
 
 export const VERB_KIND: Record<Verb, IntentKind> = {
   steer_course: "steer", alter_course: "steer", luff: "steer", bear_away: "steer", steady: "steer",
-  full_and_by: "full-and-by", tack: "tack", wear: "wear", heave_to: "heave-to", make_sail: "make-sail", carry_sail: "carry-sail",
+  full_and_by: "full-and-by", tack: "tack", wear: "wear", heave_to: "heave-to", make_sail: "make-sail", handle_sail: "handle-sail", carry_sail: "carry-sail",
   beat_to: "beat-to", sail_course: "sail-course", round_mark: "round", make_for: "make-for", bring_to: "bring-to",
   belay: "belay",
 };
 
 const SAY: Record<Verb, string> = {
   steer_course: "steer a course", alter_course: "alter course", luff: "luff", bear_away: "bear away", steady: "steady her",
-  full_and_by: "full and by", tack: "tack", wear: "wear", heave_to: "heave to", make_sail: "make sail", carry_sail: "carry all the sail she can",
+  full_and_by: "full and by", tack: "tack", wear: "wear", heave_to: "heave to", make_sail: "make sail", handle_sail: "work the sails named", carry_sail: "carry all the sail she can",
   beat_to: "beat to windward", sail_course: "sail the course", round_mark: "round the mark", make_for: "make for the mark",
   bring_to: "bring to by the mark", belay: "belay",
 };
@@ -67,6 +68,14 @@ export function decide(clause: string, a: JevAnswers, ctx: ParseContext, opts: {
   const ranked = (Object.entries(a.verb.probabilities) as [Verb, number][]).sort((x, y) => y[1] - x[1]);
   const [top, second] = ranked;
   if (top![1] >= T.accept) return unusedMeasure(clause, values(top![0], clause, a, ctx));
+  // Torn between a plan and work on named sails: the words settle it. A single sail named is work
+  // on it; a plan named (by the words, or by Jev with confidence) is the plan.
+  if (second && top![1] + second[1] >= T.pair && new Set([top![0], second[0]]).has("make_sail") && new Set([top![0], second[0]]).has("handle_sail")) {
+    const w = findSailWork(clause);
+    if (w && !isSailGroup(w.sails)) return unusedMeasure(clause, values("handle_sail", clause, a, ctx));
+    const plan = confident(a.preset);
+    if ((plan && ctx.presets.includes(plan)) || findPreset(clause, ctx)) return unusedMeasure(clause, values("make_sail", clause, a, ctx));
+  }
   if (second && top![1] + second[1] >= T.pair) {
     const question = `Beg pardon, sir: ${SAY[top![0]]}, or ${SAY[second[0]]}?`;
     const [k1, k2] = [VERB_KIND[top![0]], VERB_KIND[second[0]]];
@@ -125,6 +134,26 @@ function values(verb: Verb, clause: string, a: JevAnswers, ctx: ParseContext): J
       if (named && (top2.includes(named) || !a.preset)) return ok({ kind: "make-sail", preset: named });
       if (top2.length === 2) return ask(`Beg pardon, sir: ${top2[0]}, or ${top2[1]}?`);
       return ask("What sail shall I make, sir?");
+    }
+    case "handle_sail": {
+      // Words that name a whole plan are a plan, whatever the verb ("tuck a reef in the topsails",
+      // "set everything" with the studding sails): Jev is sure of the plan, or a reef is asked of a kind.
+      const plan = confident(a.preset);
+      const w = findSailWork(clause);
+      // A single sail named ("a reef in the fore topsail") is work on that sail, whatever plan Jev hears.
+      const single = w !== null && !isSailGroup(w.sails);
+      if (!single && ((plan && ctx.presets.includes(plan)) || (w?.work === "reef" && isSailGroup(w.sails)))) return values("make_sail", clause, a, ctx);
+      if (!w) {
+        // No work on sails in the words ("back the main topsail"): ask between Jev's first two orders if the second is in the running.
+        const [, second] = (Object.entries(a.verb.probabilities) as [Verb, number][]).sort((x, y) => y[1] - x[1]);
+        if (second && second[1] >= 0.2 && second[0] !== "handle_sail") {
+          return { status: "clarify", options: ["handle-sail", VERB_KIND[second[0]]], question: `Beg pardon, sir: ${SAY.handle_sail}, or ${SAY[second[0]]}?` };
+        }
+        return ask("Which sails, sir, and what shall I do with them?");
+      }
+      // Every sail furled is the plan bare poles, as the lexicon reads it.
+      if (w.sails === "everything" && w.work === "furl" && ctx.presets.includes("bare poles")) return ok({ kind: "make-sail", preset: "bare poles" });
+      return ok({ kind: "handle-sail", work: w.work, sails: w.sails });
     }
     case "beat_to": {
       const bearing = findCourse(clause), distanceNm = findDistance(clause);

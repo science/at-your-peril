@@ -4,9 +4,10 @@
  * alongside the order in force, and are session commands, read before the order parser, so the
  * command log replays them as typed.
  */
-import { back, SHIVER_GROUPS, shiver, type ShiverGroup } from "../orders/deck.ts";
+import { back, fillAll, SHIVER_GROUPS, shiver, spill, type ShiverGroup } from "../orders/deck.ts";
 import { boardersAway, castOff, grapple, type DeckAnswer } from "../orders/grapnels.ts";
 import type { World } from "../orders/world.ts";
+import { TRIM_GROUPS } from "../ship/types.ts";
 
 const SAIL_NAME: Record<ShiverGroup, string> = { fore: "the fore topsail", main: "the main topsail", mizzen: "the mizzen topsail", spanker: "the spanker" };
 const MANOEUVRE_WORDS: Record<string, string> = { tack: "going about", wear: "wearing", "heave-to": "heaving to" };
@@ -18,8 +19,12 @@ const GRAPPLE_WORDS = ["grapple", "grapple her", "grapple hoy", "throw grapnels"
 const BOARD_WORDS = ["boarders away", "away boarders", "boarders", "send boarders", "send away boarders"];
 const CAST_OFF_WORDS = ["cast off", "cast her off", "let go grapnels", "cast off grapnels", "let her go"];
 
+/** "Spill the sails", and the other ways of saying it (the rest of the words after the verb). */
+const EVERY_SAIL = ["sails", "everything", "all", "all sails", "all the sails", "every sail", "her"];
+
 type DeckOrder =
   | { kind: "sail"; verb: "shiver" | "fill" | "back"; groups: ShiverGroup[] | "all" }
+  | { kind: "spill" }
   | { kind: "grapple" } | { kind: "boarders" } | { kind: "cast-off" };
 
 /** "shiver the main topsail" → shiver, main; "fill the sails" → fill, all; "grapple her" → grapple. Null if it is not a deck order. */
@@ -29,8 +34,9 @@ function read(line: string): DeckOrder | null {
   if (BOARD_WORDS.includes(said)) return { kind: "boarders" };
   if (CAST_OFF_WORDS.includes(said)) return { kind: "cast-off" };
   const [verb, ...rest] = words;
+  if ((verb === "spill" || verb === "shiver") && (EVERY_SAIL.includes(rest.join(" ")) || (verb === "spill" && !rest.length))) return { kind: "spill" };
   if (verb !== "shiver" && verb !== "fill" && verb !== "back") return null;
-  if (verb === "fill" && rest.join(" ") === "sails") return { kind: "sail", verb, groups: "all" };
+  if (verb === "fill" && EVERY_SAIL.includes(rest.join(" "))) return { kind: "sail", verb, groups: "all" };
   const group = SHIVER_GROUPS.find((g) => rest[0] === g);
   if (!group || (verb === "back" && group === "spanker")) return null;
   if (!["", "topsail", "top-sail", "yards", "sail"].includes(rest.slice(1).join(" "))) return null;
@@ -72,10 +78,19 @@ export function deckOrder(world: World, line: string): string[] | null {
   if (order.kind === "cast-off") return answer(castOff(world), "Cast off, aye aye, sir. Let go the grapnels.", CAST_OFF_SAYS);
   const busy = world.crew.manoeuvre;
   if (busy) return [`Not now, sir: the yards are braced for ${MANOEUVRE_WORDS[busy.kind] ?? "the manoeuvre"}.`];
+  if (order.kind === "spill") {
+    const r = spill(world);
+    if (!r.ok) return [r.why === "nothing" ? "There's no sail set to spill, sir." : "The sails are spilled already, sir."];
+    const running = r.clewed?.length ? " She's before the wind: the yards won't spill it, so clew up the square sails!" : "";
+    return [`Spill the sails, aye aye, sir. Let go the sheets and round in the weather braces!${running}`];
+  }
   if (order.groups === "all") {
     const shivered = SHIVER_GROUPS.filter((g) => world.ship.trim[g].mode === "luff" || world.ship.trim[g].mode === "aback");
-    if (!shivered.length) return ["Every sail is drawing, sir."];
-    for (const g of shivered) shiver(world, g, false);
+    const r = fillAll(world);
+    if (!r.ok) return ["Every sail is drawing, sir."];
+    if (r.groups!.length === TRIM_GROUPS.length || (r.groups!.some((g) => !SHIVER_GROUPS.includes(g as ShiverGroup)) || r.set!.length)) {
+      return [`Fill the sails, aye aye, sir.${r.set!.length ? " Sheet home and hoist away!" : ""}`];
+    }
     return [`Fill ${list(shivered.map((g) => SAIL_NAME[g]))}, aye aye, sir.`];
   }
   const g = order.groups[0]!, name = SAIL_NAME[g];

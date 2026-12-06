@@ -9,6 +9,7 @@ import type { Course, Directive, Intent } from "./directive.ts";
 import type { OrderSpec } from "./types.ts";
 import { nextPlan, type Refusal, type SailMap } from "../ship/plans.ts";
 import { isSet, presetSet, resolvePreset } from "../ship/ship.ts";
+import { sailsNamed, type SailWork } from "../ship/groups.ts";
 import { envOf, type World } from "./world.ts";
 
 export type Compiled = { specs: OrderSpec[] } | { belay: true } | { error: string };
@@ -42,6 +43,7 @@ function compileIntent(world: World, i: Intent): OrderSpec | string {
       const next = nextPlan(world.cls, sailsNow(world), i.by);
       return "preset" in next ? { kind: "make-sail", preset: next.preset } : NO_STEP[next.none];
     }
+    case "handle-sail": return compileSailWork(world, i.work, i.sails);
     case "beat-to": return { kind: "beat-to", bearing: i.bearing, distanceNm: i.distanceNm };
     case "sail-course": return world.exercise ? { kind: "sail-course" } : "There's no course laid out, sir.";
     case "round": {
@@ -72,13 +74,63 @@ const NO_STEP: Record<Refusal, string> = {
   "no-reef": "There's no reef in the topsails to shake out, sir.",
 };
 
+const capital = (x: string) => x.charAt(0).toUpperCase() + x.slice(1);
+
+/**
+ * Work on named sails: the ids the work applies to, or the officer's reason there is none. A
+ * split sail is never set or reefed; work already done is not done again.
+ */
+function compileSailWork(world: World, work: SailWork, words: string): OrderSpec | string {
+  const { cls, ship } = world;
+  const named = sailsNamed(cls, words);
+  if (!named) return `We carry no ${words}, sir.`;
+  const Name = capital(named.name), are = named.plural ? "are" : "is";
+  const sails = named.ids.filter((id) => !ship.sails[id]!.lost);
+  if (!sails.length) return `${Name} ${named.plural ? "are" : "is"} carried away, sir.`;
+  const whole = sails.filter((id) => !ship.sails[id]!.split);
+  const stage = (id: string) => ship.sails[id]!.stage;
+  let doing: string[];
+  switch (work) {
+    case "set":
+      if (!whole.length) return `${Name} ${are} split, sir.`;
+      doing = whole.filter((id) => stage(id) !== "set");
+      if (!doing.length) return `${Name} ${are} set already, sir.`;
+      break;
+    case "clew-up":
+      doing = sails.filter((id) => stage(id) === "set" || stage(id) === "flying");
+      if (!doing.length) return stage(sails[0]!) === "gear" ? `${Name} ${are} in ${named.plural ? "their" : "its"} gear already, sir.` : `${Name} ${are} not set, sir.`;
+      break;
+    case "furl":
+      doing = sails.filter((id) => stage(id) !== "furled");
+      if (!doing.length) return `${Name} ${are} furled already, sir.`;
+      break;
+    case "let-fly":
+      doing = whole.filter((id) => stage(id) === "set");
+      if (!doing.length) return `${Name} ${are} not set, sir.`;
+      break;
+    case "reef": {
+      if (named.ids.length > 1) return `Which sail shall I reef, sir? One at a time, or "take another reef" for the topsails.`;
+      const id = sails[0]!, spec = cls.sails.find((x) => x.id === id)!;
+      if (spec.reefFactors.length < 2) return `${Name} takes no reef, sir.`;
+      if (ship.sails[id]!.split) return `${Name} is split, sir.`;
+      if (stage(id) !== "set") return `${Name} is not set, sir.`;
+      if (ship.sails[id]!.reef >= spec.reefFactors.length - 1) return `${Name} is close-reefed already, sir.`;
+      doing = [id];
+      break;
+    }
+  }
+  return { kind: "handle-sail", work, sails: doing, name: named.name };
+}
+
 /**
  * The sail a relative sail order steps from: the plan the hands are making if a change is in
  * hand, else the plan she has set (lost sails aside), else the sails as they stand.
  */
 function sailsNow(world: World): SailMap {
   const { cls, ship } = world;
-  const plan = world.crew.sails.target ?? presetSet(ship, cls);
+  const h = world.crew.sails;
+  if (h.plan && h.target === null) return Object.fromEntries(Object.entries(h.plan).map(([id, a]) => [id, { set: a.stage === "set", reef: a.reef }]));
+  const plan = h.target ?? presetSet(ship, cls);
   if (plan) return resolvePreset(cls, plan);
   return Object.fromEntries(cls.sails.map((s) => {
     const now = ship.sails[s.id]!;
