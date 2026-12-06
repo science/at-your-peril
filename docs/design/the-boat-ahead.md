@@ -211,8 +211,9 @@ brings its god-view layer, its help topic and its player-guide page.
    stove with way on (fixed seed).
 5. **C4b, the boat afloat.** `addVessel` at the lee side, removal when hoisted in, `status` and
    the god view drawing every vessel.
-6. **C5a, ships touching ships.** Contact and the impulse between our hull and a vessel's; the
-   officer of the watch's cry for vessels.
+6. **C5a, ships touching ships** (built 2026-12-06, ahead of approval because it is in the
+   approved `working-up.md`): contact between our hull and another ship's, the lighter pushed
+   clear, and the officer of the watch's cry for ships, reckoned on both ships' way.
 7. **C5b, the boat's officer.** His course in the reaching band, sailed by the pilot code; he
    comes alongside when recalled. (Signals are stubbed until G2: he turns on schedule.)
 8. **C5c, the master keeps station astern,** and "follow her motions" for the officer of the

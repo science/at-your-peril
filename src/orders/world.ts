@@ -21,7 +21,7 @@ import { stepShip, type Env, type Telemetry } from "../sailing/step.ts";
 import { NO_CURRENT, type Current } from "../sea/effects.ts";
 import { createShip } from "../ship/ship.ts";
 import type { SeaObject } from "../objects/objects.ts";
-import { createContactState, detectContacts, separate, type ContactState } from "../contact/contact.ts";
+import { createContactState, detectContacts, separate, type Body, type ContactState } from "../contact/contact.ts";
 import { stepExercise, type Boarding, type Exercise, type ExerciseEvent } from "../exercise/exercise.ts";
 import { noteFinish, stepBoard, type Board } from "../exercise/board.ts";
 import { TRIM_GROUPS, type ShipClass, type ShipState } from "../ship/types.ts";
@@ -259,11 +259,19 @@ export function stepWorld(world: World): GameEvent[] {
   holdLashed(world);
 
   const events: GameEvent[] = crewEvents.map((e) => fromCrew(t, e));
-  if (world.objects.length) events.push(...contactEvents(world, prev));
+  if (world.objects.length || others.length) events.push(...contactEvents(world, prev));
   const started = events.filter((e) => e.type === "ContactStarted");
   const touched = started.map((e) => String(e.data!.object));
   // A vessel pressed by the hull gives way: she is pushed clear, never through.
   for (const o of world.objects) if (o.motion && o.motion.state !== "lashed" && world.contacts.touching[o.id]) separate(me.cls.hull, me.ship, o);
+  // So does a ship no heavier than ours.
+  for (const { v } of others) {
+    if (!world.contacts.touching[v.id] || v.cls.hull.displacement > me.cls.hull.displacement) continue;
+    const b = bodyOf(v);
+    separate(me.cls.hull, me.ship, b);
+    v.ship.x = b.x;
+    v.ship.y = b.y;
+  }
   events.push(...stepGrapple(world));
   const now = { x: me.ship.x, y: me.ship.y };
   // may begin a trial whose start line she crosses now, or end the day at the rendezvous
@@ -317,6 +325,16 @@ function followQuarry(world: World, v: Vessel, env: Env): void {
   }
 }
 
+/** Another ship as the contact test sees her: a capsule along her centre line as wide as her beam, moving with her way. */
+export function bodyOf(v: Vessel): Body {
+  const { hull } = v.cls, { ship } = v;
+  return {
+    id: v.id, x: ship.x, y: ship.y, heading: ship.heading, moored: false,
+    footprint: { half: Math.max(0, (hull.lwl - hull.beam) / 2), radius: hull.beam / 2 },
+    motion: { state: "under way", course: ship.heading, speed: ship.u, target: ship.u },
+  };
+}
+
 /** The ship has crossed the start: the quarry slips her buoy and stands away on her course. */
 function slipQuarry(world: World, b: Boarding): GameEvent {
   const o = world.objects.find((x) => x.id === b.vessel)!;
@@ -328,7 +346,8 @@ function slipQuarry(world: World, b: Boarding): GameEvent {
 function contactEvents(world: World, prev: { x: number; y: number; heading: number }): GameEvent[] {
   const { ship, cls } = ours(world), t = world.t;
   const now = { x: ship.x, y: ship.y, heading: ship.heading };
-  const r = detectContacts(world.contacts, cls.hull, prev, now, DT, world.objects);
+  const bodies = world.ships.length > 1 ? [...world.objects, ...world.ships.slice(1).map(bodyOf)] : world.objects;
+  const r = detectContacts(world.contacts, cls.hull, prev, now, DT, bodies);
   return [
     ...r.started.map((c): GameEvent => ({ t, type: "ContactStarted", significance: 2, data: { object: c.object, part: c.part, side: c.side, speedKn: c.speedKn, closingKn: c.closingKn, x: c.at.x, y: c.at.y } })),
     ...r.ended.map((id): GameEvent => ({ t, type: "ContactEnded", significance: 0, data: { object: id } })),
@@ -389,7 +408,7 @@ function watchFor(world: World, tel: Telemetry): GameEvent[] {
   const onPurpose = Object.values(ours(world).ship.trim).some((tr) => tr.mode !== "auto");
   w.abackFor = !manoeuvring && !onPurpose && tel.drawingDrive < 0 && !bracingRound(world, tel.awa) ? w.abackFor + DT : 0;
   if (w.abackFor === TAKEN_ABACK_AFTER) events.push({ t, type: "TakenAback", significance: 3 });
-  if (world.objects.length && Math.round(t / DT) % CLOSE_QUARTERS_EVERY === 0) events.push(...closeQuarters(world));
+  if ((world.objects.length || world.ships.length > 1) && Math.round(t / DT) % CLOSE_QUARTERS_EVERY === 0) events.push(...closeQuarters(world));
   return events;
 }
 

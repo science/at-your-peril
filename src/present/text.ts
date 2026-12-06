@@ -200,7 +200,7 @@ function listSections(ids: string[]): string {
 /** An object's name; on the working-up board, one outside the trial in hand is named by its station. */
 function objectName(world: World, id: unknown): string {
   const o = world.objects.find((x) => x.id === id);
-  if (!o) return String(id);
+  if (!o) return world.ships.find((v) => v.id === id)?.ship.name ?? String(id);
   const sid = stationOf(o.id), ex = trialInHand(world);
   if (!world.board || !sid || (ex && exerciseObjects(ex).includes(o.id))) return o.name;
   const short = world.board.stations.find((st) => st.id === sid)?.short ?? sid;

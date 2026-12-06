@@ -3,6 +3,26 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-06 (C5a: ships touching ships, and the cry at close quarters)
+
+Part of C5 in the approved `working-up.md` (model 6: "collisions between vessels"; "the officer
+of the watch's cry covers it, as it covers every collision"), built ahead of the rest of the boat
+because it depends only on C1. Decided:
+
+- **Another ship is a body like the hoy:** a capsule along her centre line, as long as her
+  waterline and as wide as her beam, moving with her way. Our hull is tested against it in the
+  same swept contact check as buoys and the hoy, so a blow is graded by the closing speed.
+- **The lighter ship is pushed clear,** as the hoy is: a ship no heavier than ours is moved out
+  until she lies against our side. A heavier ship pushing ours is left for when one exists.
+- **The dead reckoning allows for both ships' way.** The officer of the watch's closest approach
+  for another ship uses the two ships' velocities over the ground (`closestApproach` in
+  `src/core/relative.ts`), so a ship crossing ahead to pass clear is no danger, and one bearing
+  down on a ship with no way on is. Buoys and the hoy are reckoned exactly as before.
+- **The officers' reports name her** by her ship's name ("Consort close aboard ...").
+- **Not yet:** the first lieutenant's and the master's forecast dangers (which run the world
+  ahead and measure the track against fixed objects) do not yet include other ships, and other
+  ships do not touch each other or the buoys.
+
 ## 2026-12-05 (C1: many ships in one world)
 
 `world.ship`, `world.cls`, `world.crew`, the orders in force and the telemetry moved into

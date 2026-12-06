@@ -17,6 +17,8 @@ import { Rng } from "../core/rng.ts";
 import { nearestOnSegment } from "../core/shapes.ts";
 import { footprintSegment, type SeaObject } from "../objects/objects.ts";
 import { cloneWorld, DT, stepWorld, type GameEvent, type World, ours } from "./world.ts";
+import { closestApproach } from "../core/relative.ts";
+import type { ShipState } from "../ship/types.ts";
 
 export interface TrackPoint { t: number; x: number; y: number; heading: number }
 
@@ -103,16 +105,33 @@ export interface Approach {
 /** A little more than her half-beam: a pass this close is a touch, for an officer judging by eye. */
 const TOUCH_MARGIN = 2; // m
 
-/** Dead reckoning: every object she is closing, by her course and speed over the ground, nearest in time first. */
+/** A ship's velocity over the ground (m/s east and north): surge along her heading, sway to starboard, and the current. */
+function overGround(ship: ShipState, current: { east: number; north: number }): { east: number; north: number } {
+  const h = (ship.heading * Math.PI) / 180;
+  return {
+    east: ship.u * Math.sin(h) + ship.v * Math.cos(h) + current.east,
+    north: ship.u * Math.cos(h) - ship.v * Math.sin(h) + current.north,
+  };
+}
+
+/**
+ * Dead reckoning: every object she is closing, by her course and speed over the ground, and every
+ * other ship closing her, by both their courses and speeds; nearest in time first.
+ */
 export function closestApproaches(world: World, horizon = 600): Approach[] {
   const { ship, cls } = ours(world), { current } = world;
-  const h = (ship.heading * Math.PI) / 180;
-  // Surge along her heading, sway to starboard, and the current: her velocity over the ground.
-  const vx = ship.u * Math.sin(h) + ship.v * Math.cos(h) + current.east;
-  const vy = ship.u * Math.cos(h) - ship.v * Math.sin(h) + current.north;
+  const g = overGround(ship, current), vx = g.east, vy = g.north;
   const speed2 = vx * vx + vy * vy;
-  if (speed2 < 0.01) return [];
   const out: Approach[] = [];
+  // Other ships move too: what counts is how the two close, whether or not she has way on herself.
+  for (const v of world.ships.slice(1)) {
+    const other = overGround(v.ship, current);
+    const cpa = closestApproach({ x: ship.x, y: ship.y, east: vx, north: vy }, { x: v.ship.x, y: v.ship.y, east: other.east, north: other.north });
+    if (cpa.t <= 0 || cpa.t > horizon) continue;
+    const distance = Math.max(0, cpa.distance - v.cls.hull.lwl / 2);
+    out.push({ object: v.id, distance, inSeconds: cpa.t, touches: distance < cls.hull.beam / 2 + TOUCH_MARGIN });
+  }
+  if (speed2 < 0.01) return out.sort((p, q) => p.inSeconds - q.inSeconds);
   for (const o of world.objects) {
     const dx = o.x - ship.x, dy = o.y - ship.y;
     const tcpa = (dx * vx + dy * vy) / speed2;

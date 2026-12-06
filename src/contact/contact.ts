@@ -7,12 +7,17 @@
  * A moored buoy or boat has no effect on a frigate's motion; contacts are only recorded. A vessel
  * under way (the hoy, docs/design/the-hoy.md) is measured against relative to her own motion, and
  * gives way before the frigate, which is about ten times her mass: she is pushed clear (`separate`).
+ * Another ship is measured against as a body of the same kind: a capsule along her centre line, as
+ * wide as her beam, moving with her way.
  */
 import { KNOT } from "../core/units.ts";
 import { capsuleToPolygon, nearestOnPolygon, nearestOnSegment, type Pt } from "../core/shapes.ts";
 import { footprintSegment, type SeaObject } from "../objects/objects.ts";
 import { velocityOf } from "../objects/motion.ts";
 import { bodyToWorld, hullPolygon, hullRegion, worldToBody, type HullPart, type Pose } from "../ship/outline.ts";
+
+/** What the hull is tested against: a thing in the sea, or another ship seen as one. */
+export type Body = Pick<SeaObject, "id" | "x" | "y" | "heading" | "footprint" | "motion" | "moored">;
 
 export interface ContactState {
   /** Objects in contact now, by id. */
@@ -46,7 +51,7 @@ function lerpPose(a: Pose, b: Pose, f: number): Pose {
  * Updates `state`.
  */
 export function detectContacts(
-  state: ContactState, hull: { lwl: number; beam: number }, prev: Pose, now: Pose, dt: number, objects: readonly SeaObject[],
+  state: ContactState, hull: { lwl: number; beam: number }, prev: Pose, now: Pose, dt: number, objects: readonly Body[],
 ): { started: Contact[]; ended: string[] } {
   // The furthest any point of the hull moves this step.
   const ends = [[hull.lwl / 2, 0], [-hull.lwl / 2, hull.beam / 2], [-hull.lwl / 2, -hull.beam / 2]] as const;
@@ -84,7 +89,7 @@ export function detectContacts(
   return { started, ended };
 }
 
-function contactAt(hull: { lwl: number; beam: number }, prev: Pose, now: Pose, dt: number, pose: Pose, o: SeaObject, a: Pt, b: Pt): Contact {
+function contactAt(hull: { lwl: number; beam: number }, prev: Pose, now: Pose, dt: number, pose: Pose, o: Body, a: Pt, b: Pt): Contact {
   const poly = hullPolygon(hull.lwl, hull.beam, pose);
   const centre = nearestOnSegment(nearestOnPolygon({ x: o.x, y: o.y }, poly), a, b);
   const at = nearestOnPolygon(centre, poly);
@@ -106,7 +111,7 @@ function contactAt(hull: { lwl: number; beam: number }, prev: Pose, now: Pose, d
  * is one contact however long she is pressed). The frigate is about ten times her mass,
  * so she takes the whole of the push. Moored things are never moved.
  */
-export function separate(hull: { lwl: number; beam: number }, pose: Pose, o: SeaObject): void {
+export function separate(hull: { lwl: number; beam: number }, pose: Pose, o: Body): void {
   if (!o.motion || o.moored) return;
   const poly = hullPolygon(hull.lwl, hull.beam, pose);
   for (let i = 0; i < 20; i++) {

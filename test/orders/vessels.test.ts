@@ -8,6 +8,9 @@ import { APOLLO } from "../../src/ship/classes/apollo.ts";
 import { snapshot } from "../../src/inspect/frame.ts";
 import { issueOrder } from "../../src/orders/orders.ts";
 import { addVessel, cloneWorld, ours, stepWorld, type World } from "../../src/orders/world.ts";
+import { describeEvent } from "../../src/present/text.ts";
+import { hullPolygon } from "../../src/ship/outline.ts";
+import { capsuleToPolygon } from "../../src/core/shapes.ts";
 import { F5_WEATHERLINESS, frigateAtSea, sail } from "./support.ts";
 
 /** A second frigate, a mile north of ours, heading east under plain sail. */
@@ -90,5 +93,65 @@ describe("many ships in one world", () => {
     const f = snapshot(w);
     expect(f.ships.map((s) => s.id)).toEqual(["apollo", "consort"]);
     expect(f.ships[1]!.pose.y).toBe(1852);
+  });
+});
+
+/**
+ * A second frigate lying stopped across our course `ahead` metres off, heading north, her
+ * crew's helm held so she stays where she is put.
+ */
+const lyingAcross = (w: World, ahead: number) => addVessel(w, {
+  id: "consort", cls: APOLLO, name: "Consort", preset: "bare poles", heading: 0, speedKn: 0,
+  x: ours(w).ship.x + ahead, y: ours(w).ship.y, weatherliness: F5_WEATHERLINESS,
+});
+
+describe("ships touching ships", () => {
+  it("cries out at close quarters when our course will touch another ship, naming her", () => {
+    const w = frigateAtSea({ heading: 90, speedKn: 6 });
+    lyingAcross(w, 260);
+    const events = sail(w, 120, (t) => t.includes("CloseQuarters"));
+    const cry = events.find((e) => e.type === "CloseQuarters");
+    expect(cry?.data!.object).toBe("consort");
+    expect(describeEvent(cry!, w)).toMatch(/^Consort close aboard/);
+  });
+
+  it("does not cry out for a ship she will pass well clear of", () => {
+    const w = frigateAtSea({ heading: 90, speedKn: 6 });
+    addVessel(w, { id: "consort", cls: APOLLO, name: "Consort", preset: "bare poles", heading: 0, speedKn: 0, x: 260, y: 300, weatherliness: F5_WEATHERLINESS });
+    const events = sail(w, 120);
+    expect(events.some((e) => e.type === "CloseQuarters")).toBe(false);
+  });
+
+  it("allows for the other ship's own way: one crossing ahead to pass clear is no danger", () => {
+    // She is just north of our course line, running south before the wind across our bow: well
+    // clear of it, and going away, by the time we arrive. Taken as lying still, she would be in our way.
+    const w = frigateAtSea({ heading: 90, speedKn: 6 });
+    addVessel(w, { id: "consort", cls: APOLLO, name: "Consort", preset: "plain sail", heading: 180, speedKn: 9, x: 400, y: 20, weatherliness: F5_WEATHERLINESS });
+    const events = sail(w, 90);
+    expect(events.some((e) => e.type === "CloseQuarters")).toBe(false);
+  });
+
+  it("records running into another ship as a contact, graded by the closing speed", () => {
+    const w = frigateAtSea({ heading: 90, speedKn: 6 });
+    lyingAcross(w, 200);
+    const events = sail(w, 120, (t) => t.includes("ContactStarted"));
+    const hit = events.find((e) => e.type === "ContactStarted");
+    expect(hit?.data!.object).toBe("consort");
+    expect(["stem", "bow"]).toContain(hit?.data!.part);
+    expect(Number(hit!.data!.closingKn)).toBeGreaterThan(2);
+  });
+
+  it("pushes the other ship clear, never through: the hulls never overlap", () => {
+    const w = frigateAtSea({ heading: 90, speedKn: 6 });
+    const v = lyingAcross(w, 200);
+    const hull = APOLLO.hull;
+    for (let i = 0; i < 240; i++) {
+      stepWorld(w);
+      const me = hullPolygon(hull.lwl, hull.beam, ours(w).ship);
+      // her hull as a capsule along her centre line, as the contact test sees her
+      const h = (v.ship.heading * Math.PI) / 180, half = (hull.lwl - hull.beam) / 2;
+      const a = { x: v.ship.x - half * Math.sin(h), y: v.ship.y - half * Math.cos(h) }, b = { x: v.ship.x + half * Math.sin(h), y: v.ship.y + half * Math.cos(h) };
+      expect(capsuleToPolygon(a, b, me)).toBeGreaterThan(hull.beam / 2 - 0.1);
+    }
   });
 });

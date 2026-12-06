@@ -69,7 +69,7 @@ export function createObject(kind: ObjectKind, opts: { id: string; name: string;
 }
 
 /** The footprint's segment ends (equal for a circle). */
-export function footprintSegment(o: SeaObject): [Pt, Pt] {
+export function footprintSegment(o: Pick<SeaObject, "x" | "y" | "heading" | "footprint">): [Pt, Pt] {
   const h = (o.heading * Math.PI) / 180;
   const dx = o.footprint.half * Math.sin(h), dy = o.footprint.half * Math.cos(h);
   return [{ x: o.x - dx, y: o.y - dy }, { x: o.x + dx, y: o.y + dy }];

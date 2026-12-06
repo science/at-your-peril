@@ -43,7 +43,7 @@ export function letGo(o: SeaObject): void {
 }
 
 /** Her velocity over the ground without the current (m/s, east and north). */
-export function velocityOf(o: SeaObject): { east: number; north: number } {
+export function velocityOf(o: Pick<SeaObject, "heading" | "motion">): { east: number; north: number } {
   const m = o.motion;
   if (!m || m.state !== "under way") return { east: 0, north: 0 };
   const h = (o.heading * Math.PI) / 180;
