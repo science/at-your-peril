@@ -46,6 +46,7 @@ export const CUTTER: ShipClass = {
   },
   guns: 0,
   complement: 10,
+  boat: true,
   hull: {
     lwl: 6.9, // estimate (a tenth less than her length, for the rake of stem and transom)
     beam: 1.85, // estimate, on the waterline (2.08 m moulded at the gunwale)
@@ -60,16 +61,17 @@ export const CUTTER: ShipClass = {
     clrX: 0.85, // centre of hull lift forward of midships, a little ahead of the sails' centre
     addedMassSurge: 0.06,
     addedMassSway: 0.8,
-    // Larger than her true radius of gyration (about 2 m): a 7 m boat's turn settles in a fifth
-    // of a second, which the half-second step cannot follow. With this figure it settles in
-    // half a second at hull speed; her steady rate of turn is unchanged (test/ship/cutter.test.ts).
-    yawGyration: 3.25,
+    // About her true radius of gyration. With the yaw damping below, her turn settles in 0.6 s
+    // at hull speed, which the half-second step can follow (test/ship/cutter.test.ts).
+    yawGyration: 2.0,
     foulFactor: 1.35,
     seawayCoeff: 21.24, // calibration, from a first figure by scaledSeawayCoeff: a twelfth of the frigate's 268
   },
   // Rudder about 0.25 m² some 3.2 m abaft the centre: ½ρ·A·(dCL/dδ)·lever ≈ 700 N·m per (m/s)²
-  // per radian. Damping set so that with the helm hard over she turns in about three lengths.
-  rudder: { maxAngle: 35, rate: 15, coeff: 700, yawDamping: 9200, yawDampingQuad: 20_000 },
+  // per radian. Damping set so that with the helm hard over at 4 knots she turns at about 10°
+  // a second, a circle some three lengths across. With three times this damping (the first
+  // figure) she turned at 4° a second and lost her way before she was head to wind.
+  rudder: { maxAngle: 35, rate: 15, coeff: 700, yawDamping: 3000, yawDampingQuad: 20_000 },
   rig: {
     squareLimit: 34, // she has no square sails; the figure is unused
     // A lug is a looser sail than a jib or a spanker: it cannot be sheeted closer than about two
@@ -95,13 +97,16 @@ export const CUTTER: ShipClass = {
   sails,
   presets: {
     "bare poles": [],
-    "double-reefed main lug": [{ sail: "main-lug", reef: 2 }],
+    "double-reefed fore lug": [{ sail: "fore-lug", reef: 2 }],
     "double-reefed lugs": [{ sail: "fore-lug", reef: 2 }, { sail: "main-lug", reef: 2 }],
     "reefed lugs": [{ sail: "fore-lug", reef: 1 }, { sail: "main-lug", reef: 1 }],
     "reefed main lug": [{ sail: "fore-lug" }, { sail: "main-lug", reef: 1 }],
     "both lugs": [{ sail: "fore-lug" }, { sail: "main-lug" }],
   },
-  // ships-boats.md: full sail to force 4; a reef in the main at force 5; two reefs and the fore
-  // lug lowered in force 6, beyond which a boat is not sent away.
-  sailLadder: ["both lugs", "reefed main lug", "reefed lugs", "double-reefed lugs", "double-reefed main lug", "bare poles"],
+  // ships-boats.md: full sail to force 4; a reef in the main at force 5; two reefs in force 6,
+  // beyond which a boat is not sent away. The last rung is the fore lug alone, not the main:
+  // under the main lug alone all her sail is abaft her centre of lateral resistance, and she
+  // will not bear away, lies in irons after missing stays, and makes 1.5 knots close-hauled.
+  // Under the fore lug alone she cannot work to windward, but she reaches, runs and wears.
+  sailLadder: ["both lugs", "reefed main lug", "reefed lugs", "double-reefed lugs", "double-reefed fore lug", "bare poles"],
 };

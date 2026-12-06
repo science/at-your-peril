@@ -10,6 +10,15 @@
  *   headsails, pay her off on the old tack, and wear instead.
  * Wear: up helm (spanker brailed up, mizzen shivered) → gybe as the wind crosses the stern →
  *   come to on the new tack.
+ * A boat (a class marked `boat`: fore-and-aft sails, no yards) is tacked and worn more simply:
+ * Tack: ready about → helm's a-lee (the fore sheet held, so the fore lug comes aback as she
+ *   passes the wind and pushes her bow round; the main lug follows the wind across) → let draw
+ *   (the fore sheet let go and hauled aft on the new side) → steady on the new tack.
+ * Wear: up helm (both lugs kept drawing, their sheets eased as she bears away) → gybe → come
+ *   to. The same phases as a ship's, and several times as fast.
+ * She misses stays only when her swing toward the wind stops: with no way left she may still be
+ * turning, and once her bow is through the wind the backed fore lug takes her round, often on a
+ * short stern-board. Having missed, she pays off and wears, as a ship does.
  * Heave to: haul up the courses, back the main topsail, spanker hauled flat; full and by while
  *   her way comes off, then helm a-lee. Hove to, the head yards are trimmed to hold her about
  *   close-hauled (5–6 points off) and the main yards to hold her still (keepHerQuiet).
@@ -44,6 +53,10 @@ export interface ManoeuvreState {
   /** The opening call has been made. */
   opened: boolean;
   done: boolean;
+  /** She is a boat: tacked and worn as a boat is. Left out for a ship. */
+  boat?: boolean;
+  /** A boat's tack: the furthest the wind has drawn round her bow since the helm went a-lee (degrees). */
+  furthest?: number;
 }
 
 const READY_ABOUT = 30; // s for an average crew to reach stations for stays
@@ -61,6 +74,15 @@ const SETTLED_RATE = 0.5; // deg/s
 const SETTLED_HOLD = 60; // s steady on the new course and no longer gathering way: round
 const PLATEAU_GAIN = 0.05; // m/s: more than this and she is still gathering way
 const SETTLED_SPEED_FRACTION = 0.4; // she has gathered way again: this fraction of her speed before
+// A boat's figures: her hands are at their stations, she turns in her own length, and with
+// under two tons of her she carries her way through the wind for only a few seconds.
+const BOAT_READY_ABOUT = 5; // s
+const BOAT_HELM_ALEE = 30; // degrees of rudder
+const BOAT_LET_DRAW_AT = 25; // apparent wind this far round on the new side: let the fore lug draw
+const BOAT_STALL_GAIN = 1; // degrees: the wind this much further round her bow is a gain
+const BOAT_STALL_LIMIT = 10; // s with no gain = missed stays
+const BOAT_WEAR_RATE = 8; // deg/s turn while wearing
+const BOAT_SETTLED_HOLD = 15; // s steady on the new course and gathering no more way: round
 const HEAVE_TO_HELM = 10; // degrees of rudder a-lee when hove to
 const HOVE_TO_SPEED = 1; // m/s
 const CLEW_UP_COURSES = COURSE_CLEW_UP; // s: the deck job sail handling uses, spill included
@@ -83,18 +105,23 @@ function sideOf(ship: ShipState, env: Env): 1 | -1 {
   return norm180(env.wind.dir - ship.heading) >= 0 ? 1 : -1;
 }
 
-function begin(kind: ManoeuvreKind, phase: string, ship: ShipState, env: Env, targetAbs: number): ManoeuvreState {
+function begin(kind: ManoeuvreKind, phase: string, ship: ShipState, env: Env, targetAbs: number, boat = false): ManoeuvreState {
   const side = sideOf(ship, env);
   const targetTwa = kind === "heave-to" ? side * targetAbs : -side * targetAbs;
-  return { kind, phase, side, targetTwa, phaseT: 0, stalledFor: 0, startSpeed: Math.max(0, ship.u), settledFor: 0, plateauU: 0, opened: false, done: false };
+  return {
+    kind, phase, side, targetTwa, phaseT: 0, stalledFor: 0, startSpeed: Math.max(0, ship.u), settledFor: 0, plateauU: 0, opened: false, done: false,
+    ...(boat ? { boat: true } : {}),
+  };
 }
 
-export function startTack(ship: ShipState, env: Env, closeHauledTwa: number): ManoeuvreState {
-  return begin("tack", "ready about", ship, env, closeHauledTwa);
+/** Begin a tack. `boat`: she is a boat (her class's `boat`), tacked as a boat is. */
+export function startTack(ship: ShipState, env: Env, closeHauledTwa: number, boat = false): ManoeuvreState {
+  return begin("tack", "ready about", ship, env, closeHauledTwa, boat);
 }
 
-export function startWear(ship: ShipState, env: Env, closeHauledTwa: number): ManoeuvreState {
-  return begin("wear", "up helm", ship, env, closeHauledTwa);
+/** Begin wearing. `boat`: she is a boat, worn as a boat is. */
+export function startWear(ship: ShipState, env: Env, closeHauledTwa: number, boat = false): ManoeuvreState {
+  return begin("wear", "up helm", ship, env, closeHauledTwa, boat);
 }
 
 const BACKED_CARRY = 35; // s: at her speed when the main topsail is backed, the way she still carries
@@ -141,12 +168,35 @@ export function stepManoeuvre(m: ManoeuvreState, ship: ShipState, helm: HelmStat
     m.plateauU = ship.u;
   } else m.settledFor += dt;
 
+  const boat = m.boat === true;
+  /** The phase that ends a tack: her sails trimmed for the new tack. */
+  const filling = boat ? "let draw" : "let go and haul";
   switch (m.phase) {
     case "ready about":
-      if (m.phaseT >= READY_ABOUT / handlingModifiers(ship.crew).handling) to("helm's a-lee");
+      if (m.phaseT >= (boat ? BOAT_READY_ABOUT : READY_ABOUT) / handlingModifiers(ship.crew).handling) to("helm's a-lee");
       break;
     case "helm's a-lee":
     case "mainsail haul": {
+      if (boat) {
+        if (awa * s < -BOAT_LET_DRAW_AT) to(filling);
+        else {
+          // She has missed stays when she stops gaining on the wind: the wind no further round
+          // her bow than it has already been, for some seconds. Her way does not count. A boat
+          // with none left may still be swinging, and once her bow is through the wind the
+          // backed fore lug takes her round. Nor does her rate of turn at any one moment: lying
+          // in irons she yaws to and fro and gains nothing.
+          const round = -awa * s; // grows as the wind draws ahead and across her bow
+          if (m.furthest === undefined || round > m.furthest + BOAT_STALL_GAIN) {
+            m.furthest = round;
+            m.stalledFor = 0;
+          } else m.stalledFor += dt;
+          if (m.stalledFor >= BOAT_STALL_LIMIT) {
+            events.push({ type: "MissedStays" });
+            to("pay off");
+          }
+        }
+        break;
+      }
       if (m.phase === "helm's a-lee" && awa * s < MAINSAIL_HAUL_AT) to("mainsail haul");
       else if (awa * s < -LET_GO_AT) to("let go and haul");
       else if (awa * s > 0 && (m.phase === "mainsail haul" || m.phaseT > STALL_GRACE)) {
@@ -161,11 +211,12 @@ export function stepManoeuvre(m: ManoeuvreState, ship: ShipState, helm: HelmStat
       break;
     }
     case "let go and haul":
-      if (settled && (ship.u > Math.min(1, SETTLED_SPEED_FRACTION * m.startSpeed) || m.settledFor >= SETTLED_HOLD)) finish(m, events);
+    case "let draw":
+      if (settled && (ship.u > Math.min(1, SETTLED_SPEED_FRACTION * m.startSpeed) || m.settledFor >= (boat ? BOAT_SETTLED_HOLD : SETTLED_HOLD))) finish(m, events);
       break;
     case "pay off":
       // She has fallen round onto the new tack after all: trim for it as in a tack.
-      if (twa * s < -LET_GO_AT) to("let go and haul");
+      if (twa * s < -LET_GO_AT) to(filling);
       // Fallen off far enough on the old tack: wear round instead.
       else if (twa * s > Math.abs(m.targetTwa) + 10) {
         m.kind = "wear";
@@ -262,6 +313,13 @@ function enter(m: ManoeuvreState, ship: ShipState, helm: HelmState): void {
     case "ready about":
       break;
     case "helm's a-lee":
+      if (m.boat) {
+        // The fore sheet is held: as she passes the wind the fore lug comes aback and pushes
+        // her bow round. The main lug is left to follow the wind across.
+        setHelmOrder(helm, { kind: "rudder", angle: s * BOAT_HELM_ALEE });
+        trim(ship, ["head"], "hold");
+        break;
+      }
       setHelmOrder(helm, { kind: "rudder", angle: s * HELM_ALEE });
       trim(ship, ["head"], "luff");
       break;
@@ -270,6 +328,7 @@ function enter(m: ManoeuvreState, ship: ShipState, helm: HelmState): void {
       trim(ship, ["fore"], "hold");
       break;
     case "let go and haul":
+    case "let draw":
       trim(ship, ALL, "auto");
       setHelmOrder(helm, { kind: "wind", twa: m.targetTwa });
       break;
@@ -283,8 +342,10 @@ function enter(m: ManoeuvreState, ship: ShipState, helm: HelmState): void {
       break;
     case "up helm":
       trim(ship, ALL, "auto");
-      trim(ship, ["spanker", "mizzen"], "luff");
-      setHelmOrder(helm, { kind: "turn", rate: -s * WEAR_RATE });
+      // A ship spills her after sails so that her head pays off. A boat's rudder turns her
+      // without that, and her main lug goes on driving her through the turn.
+      if (!m.boat) trim(ship, ["spanker", "mizzen"], "luff");
+      setHelmOrder(helm, { kind: "turn", rate: -s * (m.boat ? BOAT_WEAR_RATE : WEAR_RATE) });
       break;
     case "gybe":
       trim(ship, ALL, "auto");

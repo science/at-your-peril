@@ -355,7 +355,10 @@ worse than the frigate's.
   4.5–5.
 - **Force 5 (17–21 knots), one reef in the main:** close-hauled 4–4.5 with heavy leeway; beam
   reach 5.5–6; broad reach 5.5–6.5; running 5–6.
-- **Force 6 and above:** two reefs, the fore lug lowered, wet and dangerous. Boyd: "If it comes
+- **Force 6 and above:** two reefs in both lugs, or the double-reefed fore lug alone, wet and
+  dangerous. (An earlier estimate here had the fore lug lowered and the main kept. The model
+  shows why not: under the main lug alone all her sail is abaft her centre of lateral
+  resistance, and she will not bear away. See `decisions.md`, 2026-12-06, C3b.) Boyd: "If it comes
   on to blow when you are detached, you will most probably be signalled to remain where you are
   till it moderates" (p. 375).
 
@@ -637,8 +640,9 @@ The cutter (C3):
   - force 4: close-hauled 4.0, beam reach 5.25, broad reach 5.25, running 4.75;
   - force 5, one reef: close-hauled 4.25, beam reach 5.75, broad reach 6.0.
   All estimates, with about ±0.75 knot tolerance. Upper bound 6.4 knots (hull speed).
-- **Sail limits:** full sail to force 4; one reef force 5; two reefs and the fore lug lowered
-  force 6; the boat should not be sent away above force 5. Estimate.
+- **Sail limits:** full sail to force 4; one reef force 5; two reefs in force 6, in both lugs
+  or in the fore lug alone with the main lowered; the boat should not be sent away above
+  force 5. Estimate.
 - **Under oars:** 4 knots for a short spell, 2.5 to 3 knots sustained. Estimate.
 - **Tacking (dipping both lugs):** 20 s smart, 35 s average, 60 s or more poor, with a chance of
   missing stays for a poor crew. Estimate.

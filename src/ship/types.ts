@@ -120,6 +120,11 @@ export interface ShipClass {
   historical: Record<string, number | string>;
   guns: number;
   complement: number;
+  /**
+   * An open boat under fore-and-aft sail, not a ship: her hands sit at their stations already,
+   * and she has no yards to brace. She is tacked and worn as a boat is (crew/manoeuvres.ts).
+   */
+  boat?: boolean;
   hull: HullSpec;
   rudder: RudderSpec;
   rig: RigSpec;

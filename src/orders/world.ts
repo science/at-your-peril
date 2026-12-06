@@ -200,7 +200,7 @@ function createVessel(id: string, cls: ShipClass, ship: ShipState, weatherliness
   trimToWind(ship, cls, apparentWind(ship, currentWind(wind), NO_CURRENT).awa);
   return {
     id, cls, ship,
-    crew: createCrew(weatherliness, { kind: "course", heading }),
+    crew: createCrew(weatherliness, { kind: "course", heading }, { boat: cls.boat }),
     order: null, sailOrder: null, queue: null, steadyFor: 0, run: 0, tel: null, events: [],
   };
 }

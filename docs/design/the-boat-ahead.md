@@ -235,7 +235,8 @@ brings its god-view layer, its help topic and its player-guide page.
    and the rule for a class's `seawayCoeff` (scaled from the Apollo's by ρgH²B²/L) written into
    the calibration notes. Tests: the Apollo's trials and golden replays unchanged; a 7 m hull in
    a force 6 sea stays finite.
-2. **C3b, a boat's rig worked as a boat's.** Lug sails as deck jobs; tacking and wearing a
+2. **C3b, a boat's rig worked as a boat's** (built 2026-12-06; times and the storm plan are in
+   `decisions.md`). Lug sails as deck jobs; tacking and wearing a
    fore-and-aft boat. Tests on a bare cutter (`test/sailing/support.ts` gains one).
 3. **C3c, the cutter class and its calibration** (built 2026-12-06, before C3b; she meets
    every target, and her figures are in `decisions.md`). `src/ship/classes/cutter.ts`, targets from

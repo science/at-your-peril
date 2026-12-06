@@ -47,10 +47,15 @@ export interface CrewState {
   /** Keeping station on a vessel, matching her speed, closing or separating (crew/station.ts). */
   station: StationTask | null;
   weatherliness: Weatherliness;
+  /** A boat's crew (her class's `boat`): they tack and wear her as a boat. Left out for a ship. */
+  boat?: boolean;
 }
 
-export function createCrew(weatherliness: Weatherliness, order: HelmOrder): CrewState {
-  return { helm: createHelm(order), sails: createSailHandling(), manoeuvre: null, task: null, route: null, station: null, weatherliness };
+export function createCrew(weatherliness: Weatherliness, order: HelmOrder, opts: { boat?: boolean } = {}): CrewState {
+  return {
+    helm: createHelm(order), sails: createSailHandling(), manoeuvre: null, task: null, route: null, station: null, weatherliness,
+    ...(opts.boat ? { boat: true } : {}),
+  };
 }
 
 /** Steer as ordered (cancels any manoeuvre or task). */
@@ -67,8 +72,8 @@ export function makeSail(crew: CrewState, ship: ShipState, cls: ShipClass, prese
 
 export function orderManoeuvre(crew: CrewState, ship: ShipState, env: Env, kind: ManoeuvreKind): void {
   const close = crew.weatherliness.closeHauledTwa;
-  crew.manoeuvre = kind === "tack" ? startTack(ship, env, close)
-    : kind === "wear" ? startWear(ship, env, close)
+  crew.manoeuvre = kind === "tack" ? startTack(ship, env, close, crew.boat)
+    : kind === "wear" ? startWear(ship, env, close, crew.boat)
     : startHeaveTo(ship, env, close);
 }
 

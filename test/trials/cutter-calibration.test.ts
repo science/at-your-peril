@@ -45,8 +45,8 @@ describe("the cutter's calibration against the research's figures (ships-boats.m
     expect(reach.speedKn).toBeLessThan(6);
   });
 
-  it("stays in hand under two reefs in the main alone in force 6", () => {
-    const r = measureSteady(CUTTER, { preset: "double-reefed main lug", twa: 100, windKn: 24.5 });
+  it("stays in hand on a reach under the double-reefed fore lug alone in force 6", () => {
+    const r = measureSteady(CUTTER, { preset: "double-reefed fore lug", twa: 100, windKn: 24.5 });
     expect(Number.isFinite(r.speedKn)).toBe(true);
     expect(r.speedKn).toBeGreaterThan(1);
     expect(r.speedKn).toBeLessThan(HULL_SPEED_KN);

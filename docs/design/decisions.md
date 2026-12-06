@@ -147,6 +147,50 @@ the watch kept interrupting a captain steering for the hoy. Built so far:
   warns of the hoy's buoy but not of the hoy, the hard-blow warning, the boarders, the retreat);
   help and the player guide (`officers.md` "In action", `boarding.md` "Quarters", `status.md`).
 
+## 2026-12-06 (C3b: a boat's rig worked as a boat's)
+
+`src/crew/sail-handling.ts` (lugs), `src/crew/manoeuvres.ts` (a boat's tack and wear),
+`test/crew/boat-sails.test.ts`, `test/crew/boat-manoeuvres.test.ts`.
+
+- **A lug is worked from the boat.** A sail marked `lug` has every step of its work done on
+  deck, so both lugs are worked at once and nobody waits for topmen. Times are my estimates: sail
+  made from bare poles in about half a minute, a reef in about a minute, the sail down and
+  drawing nothing three seconds after the halyard is let go.
+- **A boat is tacked and worn by her own rules** (a class marked `boat`; the crew carries the
+  mark, so the master and the pilot tack her without knowing her class). Tacking: five seconds
+  to be ready, the helm put down 30°, the fore sheet held so that the fore lug comes aback as
+  she passes the wind and pushes her bow round, then "let draw". Wearing: both lugs kept
+  drawing, at 8° a second. The frigate's manoeuvres are untouched (golden hashes unchanged).
+- **How long it takes her** (average crew, the open sea that goes with each wind). Tacking
+  under both lugs: about 25 s in force 4, 35 to 45 s in force 3, a minute or more in a light
+  air. In force 5 with a reef, 30 to 40 s, getting round on a short stern-board of a knot or
+  more. In force 6 under double-reefed lugs she misses stays every time and wears round, 75 to
+  85 s in all. Wearing takes 50 to 60 s in any of these. She loses nearly all her way in every
+  tack, as the research says a boat does.
+- **When a boat has missed stays.** A ship is judged by her way and her rate of turn. A boat
+  is judged by progress alone: the wind no further round her bow than it has already been, for
+  ten seconds. With no way left she may still be swinging, and lying in irons she yaws to and
+  fro without gaining; neither of the ship's tests reads those two cases rightly.
+- **Her yaw figures were wrong in C3c and are corrected.** The first yaw damping gave a rate
+  of turn of 4° a second with the helm hard over, a circle nine lengths across, not the three
+  I wrote. She stopped before she was head to wind and missed stays in force 4. Damping is now
+  a third of that (3000), which gives 10° a second at 4 knots and a circle of about three
+  lengths, and her radius of gyration is her true one, about 2 m: with the lighter damping the
+  half-second step follows her turn without the inflated figure. The fitted figures are not
+  affected, because the calibration holds her heading.
+- **The storm plan is the double-reefed fore lug alone, not the main** (the last rung of
+  `sailLadder`; `ships-boats.md` corrected). I had estimated "two reefs and the fore lug
+  lowered". Under the main lug alone all her sail is abaft her centre of lateral resistance:
+  she makes 1.5 knots close-hauled in force 4, will not bear away against her own sail, and
+  after missing stays lies in irons for good. Under the fore lug alone she cannot work to
+  windward (she will not stay, and wears when ordered to tack), but she reaches at 4.5 knots
+  in force 6, runs, and wears in a minute. A boat sent away is recalled before force 6 in any
+  case. No period source settles which sail a cutter kept; this is the model's finding and my
+  estimate.
+- **Not done:** an oar to bring her round. The research has a boat that misses stays "needing
+  an oar to bring her round". She wears instead, which costs her ground to leeward. Oars come
+  with C4b if they come at all.
+
 ## 2026-12-06 (C3c: the cutter class and her calibration)
 
 `src/ship/classes/cutter.ts`, `CUTTER_TARGETS` in `src/trials/targets.ts`,
@@ -173,7 +217,7 @@ the watch kept interrupting a captain steering for the hoy. Built so far:
   first figure for a new class.
 - **Not fitted, estimated:** GM 0.8 m, the research's figure (the fit wanted 0.75, its bound,
   for one degree more heel). The rudder and yaw figures, from the rudder's size and a turning
-  circle of about three lengths. Her radius of gyration is set at 3.25 m, more than the true
+  circle of about three lengths. (Both corrected in C3b, above.) Her radius of gyration is set at 3.25 m, more than the true
   2 m, so that her turn settles in half a second, which the step can follow (see C3a).
 - **`rig.efficiency` is at its upper bound, 1.8,** as the frigate's is at hers (1.5), and
   `resistanceCoeff` at its lower, 30, which is about what skin friction alone gives. The model

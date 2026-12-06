@@ -132,7 +132,7 @@ function beatRound(crew: CrewState, ship: ShipState, env: Env, leg: Extract<Rout
   if (Math.abs(norm180(env.wind.dir - want)) >= madeGoodTwa) return false;
   const tack = norm180(env.wind.dir - ship.heading) >= 0 ? 1 : -1; // +1: the wind on her starboard side
   const goodness = (t: number) => Math.cos(((env.wind.dir - t * closeHauledTwa - want) * Math.PI) / 180);
-  if (goodness(-tack) > goodness(tack) + TACK_MARGIN) crew.manoeuvre = startTack(ship, env, closeHauledTwa);
+  if (goodness(-tack) > goodness(tack) + TACK_MARGIN) crew.manoeuvre = startTack(ship, env, closeHauledTwa, crew.boat);
   else keep(crew, { kind: "wind", twa: tack * closeHauledTwa });
   return true;
 }
@@ -179,7 +179,7 @@ export function navigateTo(crew: CrewState, ship: ShipState, env: Env, target: P
     if (Math.sign(markTwa) !== side) {
       const turn = norm180(bearing - ship.heading), toWind = norm180(env.wind.dir - ship.heading);
       if (Math.sign(toWind) === Math.sign(turn) && Math.abs(toWind) < Math.abs(turn)) {
-        crew.manoeuvre = startTack(ship, env, crew.weatherliness.closeHauledTwa);
+        crew.manoeuvre = startTack(ship, env, crew.weatherliness.closeHauledTwa, crew.boat);
         return;
       }
     }
@@ -208,7 +208,7 @@ export function windward(crew: CrewState, ship: ShipState, env: Env, target: Pt,
   const standingAway = markTwa * side < 0;
   const outOfLane = standingAway && dist * Math.sin((Math.abs(markTwa) * Math.PI) / 180) > lane;
   if (fetchOn === -side || outOfLane) {
-    crew.manoeuvre = startTack(ship, env, closeHauledTwa);
+    crew.manoeuvre = startTack(ship, env, closeHauledTwa, crew.boat);
     return;
   }
   keep(crew, { kind: "wind", twa: side * closeHauledTwa });
