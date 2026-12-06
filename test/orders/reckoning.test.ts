@@ -5,6 +5,7 @@
  */
 import { describe, expect, it } from "vitest";
 import { createObject } from "../../src/objects/objects.ts";
+import { underWay } from "../../src/objects/motion.ts";
 import { issueOrder } from "../../src/orders/orders.ts";
 import { closestApproaches, reckon, runAhead } from "../../src/orders/reckoning.ts";
 import { frigateAtSea, sail } from "./support.ts";
@@ -18,6 +19,14 @@ function buoyOff(w: ReturnType<typeof frigateAtSea>, ahead: number, abeam = 0) {
     x: ours(w).ship.x + ahead * Math.sin(h) + abeam * Math.cos(h),
     y: ours(w).ship.y + ahead * Math.cos(h) - abeam * Math.sin(h),
   });
+}
+
+/** The hoy `ahead` metres along her heading and `abeam` to starboard of it, under way on `course` at `speed` (m/s). */
+function hoyOff(w: ReturnType<typeof frigateAtSea>, ahead: number, abeam: number, course: number, speed: number) {
+  const b = buoyOff(w, ahead, abeam);
+  const o = createObject("hoy", { id: "hoy", name: "the hoy", x: b.x, y: b.y, heading: course });
+  underWay(o, course, speed);
+  return o;
 }
 
 describe("the officers' reckoning", () => {
@@ -76,6 +85,25 @@ describe("the officers' reckoning", () => {
     expect(touch!.t).toBeGreaterThan(95); // 480 m (500 less half her length) at about 4.4 m/s
     expect(touch!.t).toBeLessThan(125);
   });
+
+  it("measures a vessel under way where she will be, not where she is: steering at a hoy crossing ahead passes astern of her", () => {
+    const w = frigateAtSea({ heading: 180, speedKn: 8 });
+    issueOrder(w, { kind: "steer", heading: 180 });
+    w.objects.push(hoyOff(w, 500, 0, 90, 2)); // crossing from starboard to port at about four knots
+    const c = reckon(w, 180).closest.find((x) => x.object === "hoy")!;
+    expect(c.distance).toBeGreaterThan(150); // she is a long way east of her old berth by the time the ship gets there
+  });
+
+  it("finds a stern chase that will touch her, and when, as she draws ahead", () => {
+    const w = frigateAtSea({ heading: 180, speedKn: 8 });
+    issueOrder(w, { kind: "steer", heading: 180 });
+    w.objects.push(hoyOff(w, 300, 0, 180, 1)); // two knots, dead ahead on the same course
+    const c = reckon(w, 180).closest.find((x) => x.object === "hoy")!;
+    expect(c.distance).toBe(0);
+    // The time is the first touch. Overtaking at about 3 m/s, the 290 m to the hoy's reach closes in 90 to 110 s; were she anchored, in about 66 s.
+    expect(c.t - w.t).toBeGreaterThan(76);
+    expect(c.t - w.t).toBeLessThan(115);
+  });
 });
 
 describe("dead reckoning", () => {
@@ -98,5 +126,20 @@ describe("dead reckoning", () => {
     expect(a!.touches).toBe(false);
     w.objects[0] = buoyOff(w, -300);
     expect(closestApproaches(w)).toEqual([]);
+  });
+
+  it("projects a vessel under way along her own course: a hoy crossing ahead is no danger", () => {
+    const w = frigateAtSea({ heading: 90, speedKn: 8 });
+    w.objects.push(hoyOff(w, 500, 0, 0, 2));
+    const a = closestApproaches(w).find((x) => x.object === "hoy");
+    expect(a?.touches ?? false).toBe(false);
+  });
+
+  it("finds her overtaking a hoy ahead on the same course, by how fast they close", () => {
+    const w = frigateAtSea({ heading: 90, speedKn: 8 });
+    w.objects.push(hoyOff(w, 300, 0, 90, 2));
+    const a = closestApproaches(w).find((x) => x.object === "hoy")!;
+    expect(a.touches).toBe(true);
+    expect(a.inSeconds).toBeGreaterThan(130); // 300 m at a closing speed of about 2 m/s; about 75 s were she anchored
   });
 });
