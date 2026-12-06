@@ -83,6 +83,21 @@ const START_LINE = [
  */
 const BEAT_START = { across: 1025, up: -2.5 * CABLE, heading: BEAT };
 
+/**
+ * The triangle's start line: the pin where it lies on the square line, the mark boat swung 30°
+ * to leeward of it. A frigate lies some 66° off the wind, so a line square to the wind is crossed
+ * toward the weather mark only between close-hauled and a beam reach, at a slant of 25° at best.
+ * This line faces her starboard-tack approach: open from close-hauled (55° to the line) to a beam
+ * reach. On the larboard tack she cannot cross it the right way, so she starts on the starboard.
+ */
+const SKEW = (30 * Math.PI) / 180;
+const TRIANGLE_LINE = [
+  buoy("mark-boat", "boat", "the mark boat", 200 - 400 * Math.cos(SKEW), -400 * Math.sin(SKEW), ["boat"]),
+  buoy("can", "pin", "the pin buoy", 200, 0, ["pin"]),
+];
+/** As BEAT_START, moved with the line's middle so that, left alone, she crosses it there. */
+const TRIANGLE_START = { across: 1052, up: -565, heading: BEAT };
+
 export interface TrialSpec { title: string; describe: string; layout: () => Layout }
 
 /** In the order they are sailed: the first trial is windward and leeward (the user's choice). */
@@ -122,10 +137,10 @@ export const TRIALS: Record<string, TrialSpec> = {
   },
   triangle: {
     title: "The triangle",
-    describe: "A weather mark, a wing mark and a leeward mark, all to larboard: a beat, two reaches and a wear at the wing.",
+    describe: "Between the start buoys on the starboard tack; a weather mark, a wing mark and a leeward mark, all to larboard: a beat, two reaches and a wear at the wing.",
     layout: () => ({
       objects: [
-        ...START_LINE.map((o) => ({ ...o })),
+        ...TRIANGLE_LINE.map((o) => ({ ...o })),
         buoy("can", "1", "No. 1", 0, 1.5 * MILE, ["weather mark"]),
         buoy("nun", "2", "No. 2", -1600, 0.75 * MILE, ["wing mark"]),
         buoy("can", "3", "No. 3", 0, 600, ["leeward mark"]),
@@ -135,7 +150,7 @@ export const TRIALS: Record<string, TrialSpec> = {
         legs: [{ kind: "mark", mark: "1", side: "larboard" }, { kind: "mark", mark: "2", side: "larboard" }, { kind: "mark", mark: "3", side: "larboard" }],
         finish: ["boat", "pin"], clearance: 150,
       }),
-      start: BEAT_START,
+      start: TRIANGLE_START,
     }),
   },
   narrows: {

@@ -3,6 +3,28 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-05 (the triangle's start line faces the starboard tack)
+
+UAT in working up: the user found the triangle's start line needlessly hard to cross, and
+proposed moving the mark boat further south. Measured, they were right. The line was 400 m
+long and square to the wind, as in windward and leeward. A frigate lies about 66° off the wind,
+and a beam reach runs parallel to a square line. So she could cross it toward the weather mark
+only on the 25° of headings between close-hauled and a beam reach. At best, close-hauled, she
+crossed at 24° to the line, through a lane 165 m wide measured square to her track. The tests
+never had to thread it: the trial places her exactly on a track through the middle.
+
+- **The mark boat swings 30° to leeward about the pin,** which stays where it was. The line now
+  meets her close-hauled starboard-tack track at 55°, and the lane is 325 m. It is open from
+  close-hauled to a beam reach.
+- **The start is on the starboard tack.** A larboard-tack ship cannot cross the skewed line
+  toward No. 1. In working up she comes down from the rendezvous to windward and on the pin's
+  side, so she bears up onto the starboard tack anyway. The trial's description and the player
+  guide say so.
+- **The finish uses the same line.** It is crossed running down from No. 3, and a ship off the
+  wind can steer any course, so the skew does not trouble it. The master sails it cleanly.
+- **Windward and leeward keeps its square line** for now: the user asked about the triangle
+  only, and it is the same fix if wanted.
+
 ## 2026-12-05 (working the sails: spill, clew up, furl, and canvas that splits)
 
 UAT: close-hauled in force 4, the user ordered "topsails", "double-reefed topsails" and "storm

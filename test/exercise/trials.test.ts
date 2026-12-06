@@ -156,6 +156,25 @@ describe("judging a trial in the world", () => {
     expect(events.find((e) => e.type === "Finished")).toBeDefined();
   });
 
+  it("the triangle's start line lies open to the starboard tack from close-hauled to a beam reach", () => {
+    // A line square to the wind can be crossed toward the weather mark only on the 25-odd degrees
+    // between close-hauled and a beam reach, and then at a slant of a few degrees. The mark boat
+    // lies to leeward of the pin instead, so the line faces her starboard-tack approach.
+    for (const heading of [343, 330, 315]) {
+      const w = createTrial("triangle", 1, { par: false });
+      const [a, b] = ["boat", "pin"].map((id) => w.objects.find((o) => o.id === id)!);
+      const mid = { x: (a!.x + b!.x) / 2, y: (a!.y + b!.y) / 2 }, h = (heading * Math.PI) / 180, back = 3 * 185.2;
+      w.ship.x = mid.x - back * Math.sin(h);
+      w.ship.y = mid.y - back * Math.cos(h);
+      w.ship.heading = heading;
+      issueOrder(w, { kind: "steer", heading });
+      const events: GameEvent[] = [];
+      for (let i = 0; i < 8 * 120 && !w.exercise!.progress.started; i++) events.push(...stepWorld(w));
+      expect(w.exercise!.progress.started, `heading ${heading}`).toBe(true);
+      expect(events.filter((e) => e.type === "ContactStarted"), `heading ${heading}`).toEqual([]);
+    }
+  });
+
   it("left alone, or with only more sail made, she crosses the start line well inside its ends", () => {
     for (const name of ["windward-leeward", "triangle", "out-and-back", "narrows", "bring-to"]) {
       for (const plain of [false, true]) {
