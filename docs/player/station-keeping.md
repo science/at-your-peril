@@ -1,0 +1,93 @@
+[Player guide](README.md) › Keeping station
+
+# Keeping station
+
+In the game: `help station` (or `help match`, `help chase`).
+
+A captain under way often wants one thing of another vessel: keep pace with her, keep a place on
+her, close on her, or open the distance from her. He says so in words, and the master works the
+sails to do it. The captain does not have to trim the canvas himself, rung by rung.
+
+Try it on the hoy (`npm start hoy`; see [Boarding the hoy](boarding.md)).
+
+## Naming the vessel
+
+Name her ("the hoy"), or say "her". "Her" means the vessel being boarded if there is one, else
+the vessel the master is already keeping station on, else the only vessel in sight. If none of
+those fits, he asks "Which vessel, sir?". A buoy or a mark boat is no vessel to keep station on:
+the order is not taken.
+
+## The four orders
+
+- **Match her speed.** `match speed with the hoy`, `match her speed`, `keep pace with the hoy`,
+  `keep company with her`, `set sails to match speed with the hoy`.
+  This is a sail order: the helm stays yours. The master keeps her where she is fore and aft,
+  measured along your own heading. A vessel abeam stays abeam; one astern stays as far astern.
+  Steer toward her and you close on a steady bearing, which brings you alongside.
+- **Keep station on her.** `keep station two cables astern of the hoy`, `keep station on her lee
+  beam, half a cable off`, `take station on the hoy's weather quarter`, `keep station a cable on
+  her starboard bow`.
+  The master cons: he steers and works the sails. A station astern is on her track, so when she
+  turns you turn where she turned. The others are fixed on her: ahead, on her bow, abeam, on her
+  quarter. The side can be starboard, larboard, lee or weather; lee and weather are taken from the
+  wind when you give the order. No side named, the side you are on. No distance named, a cable.
+  From the wrong side of her he passes under her stern, never across her bows.
+- **Close on her.** `close on the hoy at a knot until a cable off`, `close her to half musket
+  shot`, `chase the hoy`, `give chase`, `close up on her to 200 yards`.
+  He closes along the line of bearing at the rate you give, then holds the station he has reached
+  and says so: "Closed to a cable of the hoy, sir." No rate given, he goes as fast as the sail he
+  judges safe allows, easing to half a knot over the last three cables. No distance given, he
+  stops at a cable. "Make for the hoy" while she is under way means the same: steering for where
+  she is now would never fetch her.
+- **Separate from her.** `separate from the hoy at 1 knot until 3 cables off`, `open the distance
+  from the hoy`, `draw off from her`, `haul off from the hoy to 3 cables`, `stand off from the hoy`.
+  The reverse of closing: "Three cables off the hoy, sir." No distance given, he goes on opening
+  it until you give another order.
+
+## Distances
+
+Cables (a tenth of a sea mile, about 185 m), yards and miles, or the period's words:
+
+- half pistol shot: 20 m
+- pistol shot: 40 m
+- half musket shot: 90 m
+- hail (within hail): 150 m
+- musket shot: 180 m
+- point blank: 275 m
+- gunshot: 750 m
+
+Rates are in knots: "at a knot", "at half a knot", "at 1.5 knots".
+
+## How the master does it
+
+- **He judges her first.** He takes her bearing and range by eye every few seconds and, after
+  about 45 seconds, tells you what he makes of her: "I make the hoy four knots, sir, steering W."
+  Until then he holds the sail as it is. His figure lags when she turns or changes speed. If she
+  is barely moving he says "The hoy is making next to no way, sir."
+- **Small changes are quick, large ones take time.** To lose a little way he shivers the mizzen
+  topsail, then backs it, then shivers the main topsail, the spanker and the fore topsail, in that
+  order. Each yard takes about ten seconds to brace round, and the ship a minute or two to answer.
+  When spilling is not enough, or he has spilled everything and is still too fast, he takes in or
+  shakes out a reef, or changes the sail plan, at the hands' own pace.
+- **He keeps within what is safe.** He never sets more sail than he judges she can carry, and
+  never shivers canvas in a wind that would split it. If he cannot keep up: "The hoy has the heels
+  of us, sir, under all the sail she'll bear." If he cannot slow enough: "We'll overrun the hoy,
+  sir, even with every sail spilled."
+- **By a vessel lying still** (the hoy once taken, say), he cannot lie still with her under sail.
+  When he reaches the station he says so and heaves to.
+
+## What ends it
+
+Each order stands until another ends it. A helm order (a course, a turn, tack, wear) ends the
+ones he cons and leaves the helm to you; he fills every sail he spilled. Any sail order ends them
+all. Matching her speed leaves your helm orders alone. "Lay her aboard" and "heave to" end a
+station too. If she is lashed alongside or lost from sight, his work is done.
+
+While he keeps station the master does not speak of the sail she carries, and the vessel is
+expected to be close: the officers do not warn of her, but the officer of the watch still cries
+out if the hulls are about to touch.
+
+`status` shows the order, for example "Orders: keep station on the hoy's larboard beam, half a
+cable off". In the god view the station is drawn as a ring with a line from the ship, and the
+master's reckoning of the vessel as a ring and arrow beside her true place
+([The god view](god-view.md)).

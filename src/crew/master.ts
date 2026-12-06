@@ -9,6 +9,7 @@
  */
 import { stepAlongside, type AlongsideTask } from "./alongside.ts";
 import { stepStation, type StationTask } from "./station.ts";
+import { release } from "./speed-keeper.ts";
 import type { Rng } from "../core/rng.ts";
 import { NAUTICAL_MILE, CABLE } from "../core/units.ts";
 import type { Env } from "../sailing/step.ts";
@@ -86,7 +87,15 @@ export function stepCrew(crew: CrewState, ship: ShipState, env: Env, dt: number,
   if (crew.route) events.push(...stepRoute(crew, crew.route, ship, env, !crew.manoeuvre));
   else if (crew.task?.kind === "beat" && !crew.manoeuvre) events.push(...stepBeat(crew, crew.task, ship, env));
   else if (crew.task?.kind === "alongside" && !crew.manoeuvre) events.push(...stepAlongside(crew, crew.task, ship, env, dt));
-  if (crew.station && cls && !crew.manoeuvre) events.push(...stepStation(crew, crew.station, ship, cls, env, dt));
+  if (crew.station && cls && !crew.manoeuvre) {
+    events.push(...stepStation(crew, crew.station, ship, cls, env, dt));
+    // On station by a vessel lying still: every spilled sail filled, then heave to by her.
+    if (crew.station.lieTo) {
+      crew.station.lieTo = false;
+      release(ship, crew.station.keeper);
+      orderManoeuvre(crew, ship, env, "heave-to");
+    }
+  }
   steer(crew.helm, ship, env, dt, rng);
   return events;
 }

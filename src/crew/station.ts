@@ -61,6 +61,8 @@ export interface StationTask extends StationOrder {
   judged: boolean;
   reported: boolean;
   t: number;
+  /** On station by a vessel lying still: he will heave to there (the crew starts it, crew/master.ts). */
+  lieTo?: boolean;
   /** For the god view: the station point he steers for (null when matching her speed) and the speed through the water he wants (m/s). */
   view: { point: { x: number; y: number } | null; want: number };
 }
@@ -74,6 +76,7 @@ const MOST_OFF = 60; // deg: the most he turns off her course to reach the stati
 const BEST_KN = 4, EASE_KN = 0.5, EASE_OVER = 3 * CABLE; // closing with no rate: up to 4 knots, easing to half a knot at the end
 const CROSS_ASTERN = 60; // m: passing from one side of her to the other, he goes this far under her stern
 const TRACK_EVERY = 10; // s between points of her track
+const LIE_TO_KN = 2; // the most way on her when she heaves to by a vessel lying still
 
 /**
  * Keep station on a vessel. `before`, the station he kept until now: on the same vessel, he keeps
@@ -140,11 +143,13 @@ export function stepStation(crew: CrewState, task: StationTask, ship: ShipState,
     }
     const until = task.until ?? (task.mode === "close" ? CABLE : Infinity);
     const sign = task.mode === "close" ? -1 : 1;
-    const left = Math.abs(task.range! - until);
     // No rate given: the best he can, easing to half a knot over the last cables.
     const rateKn = task.rateKn ?? EASE_KN + (BEST_KN - EASE_KN) * Math.min(1, Math.abs(range - until) / EASE_OVER);
     let step = rateKn * KNOT * dt;
-    if (Math.abs(task.range! - range) > LEAD) step = 0; // the frigate has fallen behind her station: wait for her
+    // The frigate further along than her station (already closer, or already further off): it comes to her, no further than the end.
+    if (sign * (range - task.range!) > 0) task.range = sign < 0 ? Math.max(range, until) : Math.min(range, until);
+    else if (Math.abs(task.range! - range) > LEAD) step = 0; // fallen behind her station: wait for her
+    const left = Math.abs(task.range! - until);
     const moving = left > 1e-6 && step > 0;
     task.range = moving ? task.range! + sign * Math.min(step, left) : task.range!;
     distance = task.range!;
@@ -181,6 +186,21 @@ export function stepStation(crew: CrewState, task: StationTask, ship: ShipState,
     const c = (want.x - v.x) * towardHer.x + (want.y - v.y) * towardHer.y;
     if (c > cap) { want.x -= (c - cap) * towardHer.x; want.y -= (c - cap) * towardHer.y; }
   }
+  // A vessel lying still: no course of hers to keep way along; he steers for the station.
+  const still = Math.hypot(base.x, base.y) <= 0.3 * KNOT && est.speed! <= 0.3 * KNOT;
+  if (still) {
+    const heading = norm360(toDeg(Math.atan2(want.x, want.y)));
+    steerCourse(crew, heading, env);
+    const off = Math.abs(norm180(heading - ship.heading));
+    // Turning toward it, he keeps steerage way; on it, as slow as the sail allows.
+    const u = off > 45 ? MIN_WAY_KN * KNOT : Math.max(0, (want.x * h.x + want.y * h.y) - (env.current.east * h.x + env.current.north * h.y));
+    task.view = { point: { ...point }, want: u };
+    events.push(...keepSpeed(task.keeper, crew, ship, cls, env, u, dt, task.limits).filter((x) => !(x.type === "SpeedBeyond" && x.why === "overrun")));
+    // There, he heaves to and lies by her: a ship cannot lie still under sail any other way.
+    const on = onStation(task, Math.hypot(point.x - ship.x, point.y - ship.y), distance, range, Math.abs(ship.u), true);
+    if (on.length) task.lieTo = true;
+    return [...events, ...on];
+  }
   // Never turn round to drop back: some way along her course, and no more than MOST_OFF off it.
   const bm = Math.hypot(base.x, base.y), bu = bm > 0.3 * KNOT ? { x: base.x / bm, y: base.y / bm } : f;
   const bn = { x: bu.y, y: -bu.x };
@@ -200,14 +220,26 @@ export function stepStation(crew: CrewState, task: StationTask, ship: ShipState,
     if (x.type === "SpeedBeyond" && x.why === "heels" && task.rateKn === undefined && task.mode === "close") continue; // closing as best he can: no remark
     events.push(x);
   }
-  // On station: within a quarter of the distance (at least 25 m), at her speed.
-  const settled = task.mode === "close" || task.mode === "separate" ? Math.abs(task.range! - (task.until ?? (task.mode === "close" ? CABLE : Infinity))) < 1 : true;
   const rel = Math.hypot(ship.u * h.x - v.x + env.current.east, ship.u * h.y - v.y + env.current.north);
-  if (!task.reported && settled && Math.hypot(e.x, e.y) < Math.max(25, distance / 4) && rel < 0.5 * KNOT) {
-    task.reported = true;
-    events.push({ type: "OnStation", mode: task.mode, range: Math.round(range) });
-  }
-  return events;
+  return [...events, ...onStation(task, Math.hypot(e.x, e.y), distance, range, rel, false)];
+}
+
+/**
+ * On station, said once: within a quarter of the distance (at least 25 m) of the station, at her
+ * speed (`rel`, m/s, against her). Closing or separating, only once the station has reached its
+ * end. By a vessel lying still the frigate cannot lie still with her: there, the range alone, once
+ * she is slow enough to heave to without carrying her way far past it.
+ */
+function onStation(task: StationTask, off: number, distance: number, range: number, rel: number, still: boolean): CrewEvent[] {
+  if (task.reported) return [];
+  const until = task.until ?? (task.mode === "close" ? CABLE : Infinity);
+  const ends = task.mode === "close" || task.mode === "separate";
+  if (ends && Math.abs(task.range! - until) >= 1) return [];
+  const tolerance = Math.max(25, distance / 4);
+  const there = still ? (ends ? Math.abs(range - until) < tolerance : off < tolerance) && rel < LIE_TO_KN * KNOT : off < tolerance && rel < 0.5 * KNOT;
+  if (!there) return [];
+  task.reported = true;
+  return [{ type: "OnStation", mode: task.mode, range: Math.round(range) }];
 }
 
 /** The point `distance` astern of her along her track (newest first), and the track's direction there. */

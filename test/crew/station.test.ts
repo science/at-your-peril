@@ -142,4 +142,17 @@ describe("close on her, and separate from her", () => {
     expect(Math.abs(r.ranges[r.ranges.length - 1]! - 3 * CABLE)).toBeLessThan(40);
     expect(said(r, "OnStation").length).toBe(1);
   });
+
+  it("separate from a vessel lying still, already running away from her: the station comes out to her, he turns back to it, says so and heaves to by her", () => {
+    // Cast off from the taken hoy and running west at five knots, a cable off already.
+    const r = setup({ x: 0, y: 0, heading: 200, kn: 0 }, { mode: "separate", vessel: "hoy", rateKn: 1, until: 3 * CABLE }, { x: -CABLE, y: 0, heading: 270 });
+    run(r, 1800);
+    const on = said(r, "OnStation");
+    expect(on.length).toBe(1);
+    const at = r.ranges[Math.round(on[0]!.t / DT)]!;
+    expect(Math.abs(at - 3 * CABLE)).toBeLessThan(0.75 * CABLE);
+    expect(r.crew.manoeuvre?.kind).toBe("heave-to");
+    // Hove to, she drifts, but never down onto her.
+    expect(Math.min(...r.ranges.slice(Math.round(on[0]!.t / DT)))).toBeGreaterThan(1.5 * CABLE);
+  });
 });

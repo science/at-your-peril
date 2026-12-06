@@ -131,14 +131,20 @@ Record new decisions in `docs/design/decisions.md` as they are made.
   it fixed a false "taken aback" while sail comes in, raised the in-gear limit to 17 knots over
   let fly, and let the master warn of flogging canvas while the hands are busy. Working the sails
   is done; replacing a split sail is postponed (`roadmap.md`).
-- **Keeping station (2026-12-06, being built):** `docs/design/keeping-station.md`, K0 to K8,
+- **Done 2026-12-06 (keeping station, K0 to K8):** `docs/design/keeping-station.md`, K0 to K8,
   research `docs/references/station-keeping.md`. Match a vessel's speed, keep station on her,
   close on her or separate from her at a rate and to a distance. K1 built: shivering a square
   sail takes the time to brace its yard to the wind (`liftBrace`); the hoy's par rose (decisions).
   K2 built: `trackedVessel()` (`src/orders/tracked.ts`) and the master's estimate of her
   (`src/crew/estimate.ts`). K3 built: the speed keeper (`src/crew/speed-keeper.ts`). K4 built:
   the station task (`src/crew/station.ts`, `crew.station`); laying aboard uses the keeper.
-  K5 built: the order `keep-station` (orders, compile, reports, `meantVessels`).
+  K5 built: the order `keep-station` (orders, compile, reports, `meantVessels`). K6 built: the
+  words, offline (`readStationWords` in `src/command/slots.ts`, lexicon frames) and Jev's
+  `keep_station` and `lay_aboard`, Claude's kinds, re-recorded live. K7 built: `ShipFrame.station`
+  and the viz layer. K8 built: `test/cli/station-demo.test.ts`, help topic `station`,
+  `docs/player/station-keeping.md`. Waiting on the user: the four defaults at the end of
+  `keeping-station.md` (close with no rate or distance, separate with no distance, conned vs
+  match, make for a vessel = close).
 - **Done 2026-12-06 (quarters, Q1 to Q5):** `docs/design/quarters.md`, after the user found
   the officers interrupting a chase of the hoy by hand. The forecasts measure a vessel under way
   where she will be (`reckoning.ts`). "Beat to quarters" / "clear for action" and "beat the
@@ -349,9 +355,9 @@ These project-specific rules apply on top of the cycle above:
 `./scripts/test.sh unit|typecheck|trials|viz`. For a single file, `npx vitest run <path>`. Do not
 run test runners by hand when the script covers them.
 
-**Test counts** (keep these current when adding tests): 2178 in 120 files, plus 14 browser tests and
-1 live Jev test skipped by default: architecture 4, cli 176, command 1217, contact 13, core 60, crew
-78, exercise 99, inspect 24, objects 11, orders 258, present 23, sailing 80, scripts 7, sea 6, ship 32,
+**Test counts** (keep these current when adding tests): 2370 in 122 files, plus 15 browser tests and
+1 live Jev test skipped by default: architecture 4, cli 177, command 1401, contact 13, core 60, crew
+79, exercise 99, inspect 25, objects 11, orders 263, present 23, sailing 80, scripts 7, sea 6, ship 32,
 time 14, trials 19, viz 45, weather 12.
 
 Tests that are slow, costly or that call external services must be **skipped by default** and

@@ -23,17 +23,19 @@ and `help <topic>` (for example `help officers`) for one subject. Each topic nam
    silencing them.
 6. [Sea trials](sea-trials.md): the timed buoy courses, their rules, penalties and par.
 7. [Boarding the hoy](boarding.md): chase her, lay her aboard at her speed, grapple and board.
-8. [Working up](working-up.md): every trial on one sea, sailed in the order you choose.
-9. [Reading the status line](status.md): what each part of the status line and the reports
+8. [Keeping station](station-keeping.md): match a vessel's speed, keep station on her, close on
+   her or open the distance, at a rate and to a distance.
+9. [Working up](working-up.md): every trial on one sea, sailed in the order you choose.
+10. [Reading the status line](status.md): what each part of the status line and the reports
    means.
-10. [How your orders are understood](understanding.md): plain speech, the lexicon, Jev and
+11. [How your orders are understood](understanding.md): plain speech, the lexicon, Jev and
    Claude, and what "I don't understand" means.
-11. [Recording, replay and the journal](recording.md): replaying a game exactly, and the journal
+12. [Recording, replay and the journal](recording.md): replaying a game exactly, and the journal
    of everything you typed.
-12. [The god view](god-view.md): watching the whole truth in the browser while you play.
-13. [Dev mode](dev-mode.md): direct control of rudder, sails and wind, for testing.
-14. [Sea terms](glossary.md): larboard, points, cables, close-hauled and the rest.
-15. [Command reference](commands.md): the in-game help, every topic, word for word.
+13. [The god view](god-view.md): watching the whole truth in the browser while you play.
+14. [Dev mode](dev-mode.md): direct control of rudder, sails and wind, for testing.
+15. [Sea terms](glossary.md): larboard, points, cables, close-hauled and the rest.
+16. [Command reference](commands.md): the in-game help, every topic, word for word.
 
 ## The shortest possible start
 

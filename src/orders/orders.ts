@@ -37,6 +37,12 @@ export function issueOrder(world: World, spec: OrderSpec, v: Vessel = ours(world
   const { crew, ship, cls } = v;
   const mine = isOurs(world, v);
   const env = envOf(world);
+  if (spec.kind === "keep-station") return keepStationOrder(world, v, order, spec);
+  // Any sail order ends a station (filling or shivering a sail by hand too): the sail is the captain's again. A helm
+  // order ends one the master cons; laying aboard and heaving to end any, for they work the sails themselves. The
+  // drum beating to quarters or the retreat leaves it be.
+  const endsStation = spec.kind !== "quarters" && (isSailOrder(spec) || crew.station?.conned || spec.kind === "lay-aboard" || spec.kind === "heave-to");
+  if (crew.station && endsStation) stopStation(world, v);
   if (spec.kind === "fill") {
     // Done as soon as said: the yards are trimmed to draw, whatever else is in hand.
     for (const g of spec.groups) if (ship.trim[g].mode === "luff" || ship.trim[g].mode === "aback") ship.trim[g].mode = "auto";
@@ -49,9 +55,6 @@ export function issueOrder(world: World, spec: OrderSpec, v: Vessel = ours(world
     order.status = "completed";
     return order;
   }
-  if (spec.kind === "keep-station") return keepStationOrder(world, v, order, spec);
-  // Any sail order ends a station: the sail is the captain's again. A helm order ends one the master cons.
-  if (crew.station && (isSailOrder(spec) || crew.station.conned)) stopStation(world, v);
   if (spec.kind === "quarters") {
     // The drum beats, at once: the helm and sail orders go on as they were.
     if (spec.beat === "to") beatToQuarters(world);

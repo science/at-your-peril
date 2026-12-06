@@ -35,6 +35,25 @@ describe("match her speed: a sail order, the helm left to the captain", () => {
     expect(o.status).toBe("active"); // a standing order
   });
 
+  it("shivering or filling a sail by hand ends it: the sail is the captain's again", () => {
+    const w = at(0, -150);
+    issueOrder(w, keep("match"));
+    sail(w, 120);
+    issueOrder(w, { kind: "shiver", groups: ["main"], name: "the main topsail" } as OrderSpec);
+    expect(ours(w).crew.station).toBeNull();
+  });
+
+  it("laying her aboard, or heaving to, ends it: those work the sails themselves", () => {
+    for (const spec of [{ kind: "lay-aboard", target: "hoy", name: "the hoy" }, { kind: "heave-to" }] as OrderSpec[]) {
+      const w = at(0, -150);
+      issueOrder(w, keep("match"));
+      sail(w, 120);
+      issueOrder(w, spec);
+      expect(ours(w).crew.station, spec.kind).toBeNull();
+      expect(ours(w).sailOrder, spec.kind).toBeNull();
+    }
+  });
+
   it("a helm order leaves it be; a sail order ends it, and fills what he spilled", () => {
     const w = at(0, -150);
     issueOrder(w, keep("match"));
@@ -80,6 +99,14 @@ describe("keep station, close, separate: the master cons", () => {
     expect(Object.values(ours(w).ship.trim).every((t) => t.mode === "auto")).toBe(true);
   });
 
+  it("beating to quarters, or the retreat, leaves the station be", () => {
+    const w = at(4 * CABLE, 0);
+    const o = issueOrder(w, keep("close", { until: CABLE }));
+    issueOrder(w, { kind: "quarters", beat: "to" });
+    expect(ours(w).crew.station).not.toBeNull();
+    expect(ours(w).order).toBe(o);
+  });
+
   it("it takes the sail out of a standing sail order's hands: the master holds the speed", () => {
     const w = at(4 * CABLE, 0);
     const carry = issueOrder(w, { kind: "carry-sail" });
@@ -122,7 +149,7 @@ describe("what the officers say, and what status shows", () => {
     const e = (type: string, data: Record<string, unknown>) => describeEvent({ t: 0, type, significance: 1, data: { vessel: "hoy", ...data } }, w);
     expect(e("OnStation", { mode: "station", range: 185 })).toBe("On station, sir: a cable on the hoy's larboard quarter.");
     expect(e("OnStation", { mode: "separate", range: 555 })).toBe("Three cables off the hoy, sir.");
-    expect(e("VesselJudged", { speedKn: 0.25, course: 350 })).toBe("The hoy is barely making way yet, sir.");
+    expect(e("VesselJudged", { speedKn: 0.25, course: 350 })).toBe("The hoy is making next to no way, sir.");
     expect(e("VesselJudged", { speedKn: 3.5, course: 90 })).toMatch(/^I make the hoy three and a half knots, sir, steering /);
     expect(e("SpeedBeyond", { why: "heels" })).toBe("The hoy has the heels of us, sir, under all the sail she'll bear.");
     expect(e("SpeedBeyond", { why: "overrun" })).toBe("We'll overrun the hoy, sir, even with every sail spilled.");

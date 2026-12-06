@@ -140,8 +140,8 @@ export function describeEvent(e: GameEvent, world: World): string | null {
     case "SailPlanSet": return null; // reported through the order
     case "VesselJudged": {
       const name = vesselName(world, d.vessel);
-      // Under three quarters of a knot her course is not to be had from her bearings.
-      if (Number(d.speedKn) < 0.75) return `${capital(name)} is barely making way yet, sir.`;
+      // Under three quarters of a knot (lying to, or just under way) her course is not to be had from her bearings.
+      if (Number(d.speedKn) < 0.75) return `${capital(name)} is making next to no way, sir.`;
       return `I make ${name} ${knotsWords(Number(d.speedKn))}, sir, steering ${compassName(Number(d.course))}.`;
     }
     case "OnStation": {

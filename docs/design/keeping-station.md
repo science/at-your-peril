@@ -1,7 +1,8 @@
 # Keeping Station: Match Her Speed, Close Her, Separate From Her
 
-Status: **approved 2026-12-06, being built** (K0 to K8). The user asked for it after playing the
-hoy; the decisions below are theirs. It takes over the master's station keeping planned as C5c in
+Status: **built 2026-12-06** (K0 to K8; as built in `decisions.md`). The defaults the plan
+recommends, below the user's decisions, are built as recommended and await the user's word. The
+user asked for it after playing the hoy; the decisions below are theirs. It takes over the master's station keeping planned as C5c in
 `the-boat-ahead.md`: C5c now wires the cutter in as a vessel to keep station on. Research:
 `docs/references/station-keeping.md`, `docs/references/boarding-under-way.md` (section 3).
 
@@ -37,7 +38,8 @@ line of battle, the cutter ahead and the hoy all need the same thing as an order
 Defaults the plan recommends (the user may amend them):
 
 - **Close on her with no rate:** as fast as the sail the master judges safe allows, easing to half
-  a knot over the last cable. **With no distance:** stop at one cable.
+  a knot over the last cable (as built: up to four knots, easing over the last three cables, so
+  that a frigate carrying her way does not overshoot). **With no distance:** stop at one cable.
 - **Separate with no distance:** go on until another order.
 - **Close, separate and stations are conned by the master,** so a helm order from the captain
   belays them, as it does "lay her aboard". **Match speed** is a sail order: the captain steers.

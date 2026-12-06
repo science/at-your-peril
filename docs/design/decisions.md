@@ -40,6 +40,35 @@ settled questions.
   aboard now holds her speed with the same keeper, with the hands standing ready at the braces
   (3 s, judged every 20 s); it never changes the sail plan. The hoy's par is now 1653, 1189 and
   957 s at seeds 1, 2 and 3.
+- **K6, the words** (built). Offline, the lexicon reads match, keep station, close and separate in
+  many phrasings ("set sails to match speed with the hoy", "take up station two cables astern of
+  her", "close her to half musket shot", "give chase", "haul off from the hoy to 3 cables"), with
+  rates, distances (cables, yards, miles and the period's shot words: half pistol shot 20 m,
+  pistol shot 40, half musket shot 90, hail 150, musket shot 180, point blank 275, gunshot 750)
+  and "until ... off". A station named on her ("her lee beam") is laid when compiled, by the wind
+  and where we lie. "Her" is the quarry, else the vessel kept station on, else the only vessel in
+  sight; the lexicon takes a station order only on a vessel, so "run down to the mark boat" is
+  not misread. Jev has two new verbs, `keep_station` and `lay_aboard` ("lay alonside the hoy"
+  was read as bring-to before); code reads the kind of station from the words, a vessel made for
+  is closed on, and a vessel named settles make_for against keep_station. Claude has the kinds
+  `keep-station` and `lay-aboard`; it returns distances in the captain's words, read by the
+  lexicon's own reader, so both tiers agree to the metre. The fixture context gained the hoy (so
+  every recording was re-made); ten new groups; live: lexicon 375 right, Jev 118 right and 4
+  asked, model 13 right, none wrong. "Attack her" stays no order. Also "set course for", "increase
+  sail".
+- **K7, the god view** (built). `ShipFrame.station`: the point the master steers for, his
+  reckoning of her (to compare with her truth), the speed he wants and his spill. The viz draws
+  them (layer "station kept") and the officers panel says what he is about.
+- **K8, the demo and the help** (built). `test/cli/station-demo.test.ts` plays the hoy: chase to
+  two cables, her lee beam at half a cable, match her speed while the captain steers, close at
+  half a knot to a quarter cable, lay her aboard and take her, cast off and open to three cables
+  at a knot. Playing it found three faults, fixed: a station already passed by the frigate now
+  comes out to her instead of waiting for her; by a vessel lying still (the hoy taken) the master
+  steers straight for the station, says so when he is there and slow, and heaves to by her, for a
+  ship cannot lie still under sail; and beating to quarters no longer ends a station, while
+  laying aboard, heaving to, and shivering or filling a sail by hand do. A new station on the
+  same vessel keeps his reckoning of her. Help topic `station`, `docs/player/station-keeping.md`.
+  The hoy's par is unchanged.
 - **K5, the order** (built). `keep-station` in `OrderSpec` and the directive. Matching is a
   sail order (the helm stays the captain's); the others replace the helm order and belay any
   standing sail order, for he holds her speed with the sail himself. Any sail order ends a

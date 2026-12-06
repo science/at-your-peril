@@ -295,6 +295,50 @@ ${more("boarding.md")}`,
     examples: { orders: ["lay her aboard", "lay her alongside, starboard side to"], commands: ["beat to quarters", "grapple her", "boarders away", "cast off", "back the mizzen topsail", "beat the retreat"] },
   },
   {
+    id: "station", title: "Keeping station", aliases: ["match", "pace", "chase", "separate", "keep", "company", "distance"],
+    summary: "match a vessel's speed, keep station on her, close on her or open from her",
+    guide: "station-keeping.md",
+    body: `KEEPING STATION
+
+Name the vessel (the hoy), or say "her": the vessel being boarded, else the one kept station on,
+else the only vessel in sight. The master judges her course and speed by eye over a minute or so
+("I make the hoy four knots, sir, steering W"), then works the sails to hold the speed wanted:
+shivering topsails first, the mizzen topsail aback, then a reef in or out, each in its own time.
+
+  match speed with the hoy    a sail order: he keeps her where she is, fore and aft, and the
+                              helm stays yours. Steer toward her and you close on one bearing
+  keep station two cables astern of the hoy
+                              he cons: steers and works the sails. Astern is on her track, so
+                              you turn where she turned. Also ahead, on her bow, beam or quarter,
+                              starboard, larboard, lee or weather side: "on her lee beam, half a
+                              cable off". No distance named: a cable
+  close on the hoy at a knot until a cable off
+                              he closes along the line of bearing at the rate, then holds the
+                              station there: "Closed to a cable of the hoy, sir". No rate: the
+                              best he can, easing to half a knot over the last cables. No
+                              distance: a cable. "chase the hoy", "make for the hoy" are the same
+  separate from the hoy at 1 knot until 3 cables off
+                              the reverse: "open the distance", "draw off", "haul off". No
+                              distance: he goes on opening it until you order otherwise
+
+Distances: cables, yards, miles, half pistol shot (20 m), pistol shot (40 m), half musket shot
+(90 m), musket shot (180 m), hail (150 m), point blank (275 m), gunshot (750 m).
+
+How it goes:
+  - Each order stands until another ends it. A helm order ends the ones he cons; any sail order
+    ends them all. Matching her speed leaves your helm orders alone.
+  - He never sets more sail than he judges she can carry, nor shivers canvas in a wind that would
+    split it. "The hoy has the heels of us, sir" or "We'll overrun the hoy, sir" if he cannot.
+  - On station by a vessel lying still, he heaves to by her.
+  - While he keeps station the master says nothing of the sail she carries, and the vessel is
+    expected close: the officers do not warn of her, but the cry for touching stands.
+${more("station-keeping.md")}`,
+    examples: {
+      orders: ["match speed with the hoy", "keep station two cables astern of the hoy", "keep station on her lee beam, half a cable off",
+        "close on the hoy at a knot until a cable off", "chase the hoy", "separate from the hoy at 1 knot until 3 cables off", "draw off from her"],
+    },
+  },
+  {
     id: "working-up", title: "Working up", aliases: ["board", "begin", "abandon", "stations", "exercises", "work"],
     summary: "every trial on one sea, in the order you choose: begin, give up, the day's results",
     guide: "working-up.md",
