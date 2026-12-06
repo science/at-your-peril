@@ -70,12 +70,12 @@ describe("hoisting a boat out", () => {
     expect(HOIST_OUT.map((s) => s.stage)).toEqual(run.stages.map((s) => s.stage));
   });
 
-  it("reports each stage as it begins, and at the end that she is away", () => {
+  it("reports each stage as it begins, and at the end that she is manned", () => {
     const boats = createBoats(APOLLO);
     startHoistOut(boats, "first-cutter", FORCE_KN[3]);
     const { events } = work(boats);
     expect(events.filter((e) => e.type === "BoatStage").map((e) => e.type === "BoatStage" && e.stage)).toEqual(HOIST_OUT.map((s) => s.stage));
-    expect(events.at(-1)).toEqual({ type: "BoatAway", boat: "first-cutter" });
+    expect(events.at(-1)).toEqual({ type: "BoatManned", boat: "first-cutter" });
     expect(boats.boats["first-cutter"]!.stage).toBe("afloat");
     expect(boats.work).toBeNull();
   });

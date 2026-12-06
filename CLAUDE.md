@@ -177,8 +177,11 @@ Record new decisions in `docs/design/decisions.md` as they are made.
   `startWear` take it; fixtures in `test/crew/boat-manoeuvres.test.ts`). Her storm plan is the
   double-reefed fore lug alone. C4a built: the boats aboard (`ShipClass.boats`) and the
   evolutions of hoisting one out and in, with the boat stove (`src/crew/boats.ts`, not yet in
-  the world). Next: C4b, the boat afloat as a vessel, the orders, and the god view drawing
-  every vessel. **Open for the user** (decisions.md, 2026-12-06): the frigate's jib and
+  the world). C4b built but for the god view: "hoist out the cutter" and "hoist in the cutter"
+  (`src/orders/boats.ts`, deck orders in `src/cli/deck.ts`); she becomes a vessel under the lee
+  on her boat rope (`Vessel.boatRope`) and leaves the world when swayed up (`removeVessel`);
+  help topic `boats`, `docs/player/boats.md`. Next: the god view draws every vessel, then C5b,
+  the boat's officer ("away the cutter"). **Open for the user** (decisions.md, 2026-12-06): the frigate's jib and
   spanker are hauled across the centreline as the wind draws aft; fixed for the cutter only
   (`rig.leeSheets`), because fixing the frigate moves her figures.
 - **Next:** working up (`docs/design/working-up.md`, approved 2026-12-04), in its order: W1
@@ -373,9 +376,9 @@ These project-specific rules apply on top of the cycle above:
 `./scripts/test.sh unit|typecheck|trials|viz`. For a single file, `npx vitest run <path>`. Do not
 run test runners by hand when the script covers them.
 
-**Test counts** (keep these current when adding tests): 2463 in 127 files, plus 15 browser tests and
-1 live Jev test skipped by default: architecture 4, cli 177, command 1416, contact 13, core 60, crew
-122, exercise 99, inspect 25, objects 11, orders 263, present 23, sailing 86, scripts 7, sea 6, ship 41,
+**Test counts** (keep these current when adding tests): 2486 in 128 files, plus 15 browser tests and
+1 live Jev test skipped by default: architecture 4, cli 182, command 1416, contact 13, core 60, crew
+122, exercise 99, inspect 25, objects 11, orders 281, present 23, sailing 86, scripts 7, sea 6, ship 41,
 time 14, trials 39, viz 45, weather 12.
 
 Tests that are slow, costly or that call external services must be **skipped by default** and

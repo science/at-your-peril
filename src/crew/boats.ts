@@ -101,8 +101,8 @@ export type BoatEvent =
   | { type: "BoatStage"; boat: string; kind: BoatWorkKind; stage: string }
   /** Hoisting out: she is in the water and unhooked. */
   | { type: "BoatInWater"; boat: string }
-  /** Hoisting out is done: she is manned, her masts stepped, and she shoves off. */
-  | { type: "BoatAway"; boat: string }
+  /** Hoisting out is done: she is manned and her masts stepped, lying alongside on her boat rope. */
+  | { type: "BoatManned"; boat: string }
   /** Hoisting in: she is hooked on and leaves the water. */
   | { type: "BoatOutOfWater"; boat: string }
   /** Hoisting in is done: she is in her chocks and griped down. */
@@ -222,6 +222,6 @@ export function stepBoats(boats: BoatsState, now: { windKn: number; wayKn: numbe
   }
   boat.stage = w.kind === "hoist-out" ? "afloat" : "stowed";
   boats.work = null;
-  events.push({ type: w.kind === "hoist-out" ? "BoatAway" : "BoatStowed", boat: w.boat });
+  events.push({ type: w.kind === "hoist-out" ? "BoatManned" : "BoatStowed", boat: w.boat });
   return events;
 }

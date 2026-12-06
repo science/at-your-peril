@@ -9,6 +9,8 @@
 import { slip, stepMotion } from "../objects/motion.ts";
 import { holdLashed, stepGrapple, type GrappleState } from "./grapnels.ts";
 import { engaged, stepQuarters, type Quarters } from "./quarters.ts";
+import { holdBoat, stepBoatWork, type BoatRope } from "./boats.ts";
+import { createBoats, type BoatsState } from "../crew/boats.ts";
 import { HARD_KN } from "../exercise/exercise.ts";
 import { sideToLay, stopStation, targetOf } from "./orders.ts";
 import { trackedVessel } from "./tracked.ts";
@@ -101,6 +103,10 @@ export interface Vessel {
   tel: Telemetry | null;
   /** Square sails clewed up by "spill the sails" on a run, for "fill the sails" to set again (deck.ts). */
   spilled?: string[];
+  /** The boats she carries, and the hoisting in hand (crew/boats.ts). A boat has none. */
+  boats: BoatsState;
+  /** A boat of hers held alongside by her boat rope (orders/boats.ts). */
+  boatRope?: BoatRope | null;
   /** Her own chance, so that a ship coming or going changes nothing else; ours has none and uses the world's. */
   rng?: Rng;
   /** What happened aboard her in the last step (ours: the world step returns it instead). */
@@ -124,6 +130,8 @@ export function meantVessels(world: World): Set<string> {
   const station = ours(world).crew.station;
   if (station) out.add(station.vessel);
   if (world.grapple) out.add(world.grapple.target);
+  const rope = ours(world).boatRope;
+  if (rope) out.add(rope.vessel);
   const e = engaged(world);
   if (e) out.add(e);
   return out;
@@ -202,6 +210,7 @@ function createVessel(id: string, cls: ShipClass, ship: ShipState, weatherliness
     id, cls, ship,
     crew: createCrew(weatherliness, { kind: "course", heading }, { boat: cls.boat }),
     order: null, sailOrder: null, queue: null, steadyFor: 0, run: 0, tel: null, events: [],
+    boats: createBoats(cls),
   };
 }
 
@@ -246,6 +255,23 @@ export function addVessel(world: World, setup: VesselSetup): Vessel {
   return v;
 }
 
+/**
+ * Take a ship out of the world (never ours): a boat hoisted in, or lost. Whatever of ours was
+ * about her is dropped with her: the contact, the watch's cry, the boat rope, a station kept on
+ * her or a laying aboard.
+ */
+export function removeVessel(world: World, id: string): void {
+  const i = world.ships.findIndex((v, n) => n > 0 && v.id === id);
+  if (i < 0) return;
+  world.ships.splice(i, 1);
+  delete world.contacts.touching[id];
+  delete world.watch.closeQuarters[id];
+  const me = ours(world);
+  if (me.boatRope?.vessel === id) me.boatRope = null;
+  if (me.crew.station?.vessel === id) me.crew.station = null;
+  if (me.crew.task?.kind === "alongside" && me.crew.task.vessel === id) me.crew.task = null;
+}
+
 /** A seed from an RNG's state and a name, drawing nothing from it (FNV-1a over both). */
 function seedFor(rng: Rng, name: string): number {
   let h = 0x811c9dc5;
@@ -282,6 +308,7 @@ export function stepWorld(world: World): GameEvent[] {
   const t = world.t;
   for (const o of world.objects) if (o.motion) stepMotion(o, DT, world.current, world.wind.meanDir);
   holdLashed(world);
+  holdBoat(world);
 
   const events: GameEvent[] = crewEvents.map((e) => stationNamed(me, fromCrew(t, e)));
   if (world.objects.length || others.length) events.push(...contactEvents(world, prev));
@@ -299,6 +326,7 @@ export function stepWorld(world: World): GameEvent[] {
   }
   events.push(...stepGrapple(world));
   events.push(...stepQuarters(world));
+  events.push(...stepBoatWork(world));
   const now = { x: me.ship.x, y: me.ship.y };
   // may begin a trial whose start line she crosses now, or end the day at the rendezvous
   if (world.board && stepBoard(world, prev, now, touched)) {

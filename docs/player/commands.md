@@ -27,6 +27,7 @@ Type help <topic> for any of these:
   trials     the buoy courses: written orders, marks, rounding, penalties, par
   boarding   chase the hoy, lay her aboard at her speed, grapple and board her
   station    match a vessel's speed, keep station on her, close on her or open from her
+  boats      hoist the cutter out and in; heave to first, or she may be stove
   working-up every trial on one sea, in the order you choose: begin, give up, the day's results
   status     what each part of the status line and the reports means
   speech     plain speech, the three tiers, keys, 'I don't understand'
@@ -335,6 +336,43 @@ How it goes:
   - While he keeps station the master says nothing of the sail she carries, and the vessel is
     expected close: the officers do not warn of her, but the cry for touching stands.
 More: docs/player/station-keeping.md
+```
+
+## help boats: The ship's boats
+
+Also found by: boat, cutter, hoist, hoisting, stove. The guide's page: [The ship's boats](boats.md).
+
+```text
+THE SHIP'S BOATS
+
+Apollo carries six boats on her booms, amidships. Only the first cutter is in use so far: you
+can hoist her out and in. Sending her away under her own officer comes next.
+
+  hoist out the cutter        (or out cutter, get the cutter out, lower the cutter). Six stages:
+                              clear away, hook on, sway up, sway out, lower, man the boat. Eight
+                              minutes for an average crew in a light breeze, and then "The
+                              cutter's in the water, sir, manned and lying alongside under our
+                              lee". She lies on her boat rope and goes where the ship goes
+  hoist in the cutter         (or in cutter, get the cutter in), when she lies alongside: hook
+                              on, sway up, sway in, lower into the chocks. Four and a quarter
+                              minutes: "The cutter's stowed, sir"
+  status                      names the stage and the minutes left
+
+Heave to first. The danger is the boat in the water alongside with a tackle on her: as she is
+lowered and unhooked, and as she is hooked on again.
+  - Under a knot of way, in force 4 or less: no danger.
+  - More way: she may be stove (her planking broken in) against the side. Some chance from one
+    knot, rising fast above two, nearly certain at four.
+  - Force 5: the sea alone may stove her, one time in ten; force 6, one in three.
+  - The first lieutenant says so as he acknowledges the order. A stove boat is lost for the day.
+
+How it goes:
+  - The work takes 1.3 times as long in force 4, 1.7 in force 5, 2.5 in force 6. In force 7 it
+    is refused.
+  - A well-drilled crew is quicker, a poor one slower.
+  - One boat is in the tackles at a time, and the evolution runs to its end once begun.
+  - With a boat in the tackles or alongside, the master does not propose more sail.
+More: docs/player/boats.md
 ```
 
 ## help working-up: Working up

@@ -452,6 +452,7 @@ function status(s: Session): string[] {
   const orders = [v.order, v.sailOrder].filter(Boolean).join("; ");
   lines.push(`Orders: ${orders || "none"}${v.activity ? ` | crew: ${v.activity}` : ""}${v.mark ? ` | mark ${v.mark.bearingName}, ${v.mark.distanceNm} mi` : ""}`);
   if (v.quarters) lines.push(`${v.quarters}.`);
+  if (v.boats) lines.push(`${v.boats}.`);
   lines.push(`${s.clock.paused ? "Paused" : `Time ×${s.clock.rate}`}, auto-pause ${s.clock.autoPause}.`);
   const silenced = s.clock.world.officers.silenced;
   if (silenced.length) lines.push(`Silenced: ${silenced.map((k) => FINDING_NAMES[k]).join(", ")} (speak freely to lift)`);

@@ -173,6 +173,41 @@ the watch kept interrupting a captain steering for the hoy. Built so far:
   warns of the hoy's buoy but not of the hoy, the hard-blow warning, the boarders, the retreat);
   help and the player guide (`officers.md` "In action", `boarding.md` "Quarters", `status.md`).
 
+## 2026-12-06 (C4b: the boat afloat)
+
+`src/orders/boats.ts`, `test/orders/boats.test.ts`, the deck orders in `src/cli/deck.ts`, help
+topic `boats`, `docs/player/boats.md`.
+
+- **Every ship has her boats** (`Vessel.boats`), and the evolution runs in the world step on
+  the world's dice. "Hoist out the cutter" and "hoist in the cutter" are deck orders, read
+  before the order parser like "beat to quarters". Lexicon entries for Jev and Claude wait for
+  G4.
+- **She becomes a vessel when she takes the water** (`addVessel`, at the end of "lower"), under
+  the lee abreast the main mast, 0.8 m clear of the side, under bare poles. She leaves the world
+  as she is swayed up (`removeVessel`, new), or when she is stove hoisting in.
+- **The boat rope.** The plan had the boat afloat and free the moment she was hoisted out. But
+  nothing commands her until her officer exists (C5b), and a boat left to herself beside a ship
+  lying to would be drifted down on. So she lies on her boat rope (`Vessel.boatRope`), which
+  the period used for exactly this: held in place in the ship's body axes after every step, as
+  the lashed hoy is. "Hoist in the cutter" needs her on the boat rope. C5b's "away the cutter"
+  will cast it off, and her officer will pick it up again when recalled.
+- **Reports.** The stages are events of significance 0, for the log; `status` names the stage
+  and the minutes left. "The cutter's in the water, sir, manned and lying alongside under our
+  lee" and "The cutter's stowed, sir" are significance 2, so `next` stops at them. The boat
+  stove is significance 3.
+- **The first lieutenant warns as he acknowledges the order** when there is any chance she will
+  be stove: "We've five knots of way on, sir: she may be stove against the side as she takes
+  the water." It is a warning with the acknowledgement, not a question; the order stands.
+- **While a boat is in the tackles or on her boat rope** she is in `meantVessels` (no officer
+  warns of her for being close) and no "opportunity" finding is raised (the master does not
+  propose more sail to a ship stopped on purpose). The second came from playing it: under bare
+  poles he interrupted the hoisting at five minutes.
+- **`status` shows the boats only when one is not on the booms** (`CaptainView.boats`, absent
+  otherwise), so every existing game's captain's view, and the golden hashes, are unchanged.
+- **Not done:** nothing stops the captain tacking or making sail with a boat in the tackles.
+  The yards are in use as cranes then, and a real ship could not. The boat stove covers the
+  worst of it (way on as she takes the water).
+
 ## 2026-12-06 (C4a: the boats aboard, and hoisting one out and in)
 
 `src/crew/boats.ts`, `test/crew/boats.test.ts`, `ShipClass.boats`. The evolution only; the boat

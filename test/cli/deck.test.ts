@@ -159,3 +159,50 @@ describe("quarters (quarters.md)", () => {
     expect(say(s, "boarders away")).toBe("We're not cleared for action yet, sir: four minutes more.");
   });
 });
+
+describe("the boats (the-boat-ahead.md)", () => {
+  /** Lying nearly stopped under bare poles in a light breeze. */
+  const lyingTo = () => createSession(frigateAtSea({ heading: 90, windKn: 8.5, speedKn: 0, preset: "bare poles" }));
+
+  it("hoists out the cutter: the time it will take, the stage in the status, and the report when she is manned", () => {
+    const s = lyingTo();
+    expect(say(s, "hoist out the cutter")).toBe("Hoist out the cutter, aye aye, sir. She'll be in the water and manned in eight minutes.");
+    expect(say(s, "status")).toMatch(/Hoisting out the cutter: clearing away, eight minutes more\./);
+    expect(say(s, "Hoist out the cutter.")).toBe("The hands are at the tackles already, sir.");
+    expect(say(s, "wait 9")).toMatch(/The cutter's in the water, sir, manned and lying alongside under our lee\./);
+    expect(say(s, "status")).toMatch(/The cutter lies alongside under our lee, manned\./);
+    expect(say(s, "hoist out the cutter")).toBe("The cutter's in the water already, sir.");
+  });
+
+  it("hoists her in again", () => {
+    const s = lyingTo();
+    expect(say(s, "hoist in the cutter")).toBe("The cutter's on the booms, sir.");
+    say(s, "out cutter");
+    say(s, "wait 9");
+    expect(say(s, "hoist in the cutter")).toBe("Hoist in the cutter, aye aye, sir. She'll be on the booms in four minutes.");
+    expect(say(s, "wait 5")).toMatch(/The cutter's stowed, sir\./);
+    expect(say(s, "status")).not.toMatch(/cutter/);
+  });
+
+  it("warns as the order is given that with way on she may be stove", () => {
+    const s = game(); // under topsails
+    ours(s.clock.world).ship.u = 2.6; // five knots
+    expect(say(s, "hoist out the cutter")).toBe(
+      "Hoist out the cutter, aye aye, sir. She'll be in the water and manned in eleven minutes. We've five knots of way on, sir: she may be stove against the side as she takes the water.");
+  });
+
+  it("will not hoist a boat out in force 7, nor one that is not in use", () => {
+    const s = createSession(frigateAtSea({ heading: 90, windKn: 30, preset: "close-reefed topsails" }));
+    expect(say(s, "hoist out the cutter")).toBe("It's blowing too hard to hoist a boat, sir: I'd not answer for her.");
+    expect(say(lyingTo(), "hoist out the launch")).toBe("Only the cutter is in use, sir.");
+  });
+
+  it("knows the order by other words", () => {
+    for (const line of ["hoist out the cutter", "hoist the cutter out", "out cutter", "hoist out the first cutter", "get the cutter out", "lower the cutter"]) {
+      expect(say(lyingTo(), line), line).toMatch(/^Hoist out the cutter, aye aye, sir\./);
+    }
+    for (const line of ["hoist in the cutter", "hoist the cutter in", "in cutter", "get the cutter in", "hoist in the first cutter"]) {
+      expect(say(lyingTo(), line), line).toBe("The cutter's on the booms, sir.");
+    }
+  });
+});

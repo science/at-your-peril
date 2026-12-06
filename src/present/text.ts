@@ -117,7 +117,7 @@ function vesselName(world: World, id: unknown): string {
 }
 
 /** A speed as said aloud, to the quarter knot: "four knots", "three and a half knots". */
-function knotsWords(kn: number): string {
+export function knotsWords(kn: number): string {
   const whole = Math.floor(kn), part = Math.round((kn - whole) * 4);
   const n = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"][whole] ?? String(whole);
   const frac = ["", " and a quarter", " and a half", " and three quarters"][part] ?? "";
@@ -191,6 +191,14 @@ export function describeEvent(e: GameEvent, world: World): string | null {
     case "GrapnelThrown": return d.held ? `A grapnel holds ${d.forward ? "forward" : "aft"}, sir.` : `Missed ${d.forward ? "forward" : "aft"}, sir. Haul in and throw again.`;
     case "Fast": return "Fast, sir, fore and aft. She's lashed alongside.";
     case "ClearedForAction": return "Cleared for action, sir.";
+    case "BoatStage": case "BoatInWater": case "BoatOutOfWater": return null; // for the log; `status` names the stage
+    case "BoatHoistedOut": return `The ${d.name}'s in the water, sir, manned and lying alongside under our lee.`;
+    case "BoatStowed": return `The ${d.name}'s stowed, sir.`;
+    case "BoatStove": {
+      const when = d.kind === "hoist-in" ? "as we hooked on" : "as she took the water";
+      return d.cause === "sea" ? `The ${d.name}'s stove, sir! The sea threw her against the side ${when}.`
+        : `The ${d.name}'s stove, sir! She was dashed against the side ${when}: we have too much way on.`;
+    }
     case "GrapnelsParted": return `The grapnel ${Number(d.held) > 1 ? "lines have" : "line has"} parted, sir! She's away from us.`;
     case "Boarded": return `Boarders aboard her, sir. ${capital(String(d.name ?? objectName(world, d.object)))} is ours.`;
     case "Struck": return d.how === "hard" ? `We've struck ${objectName(world, d.object)} hard, sir!`

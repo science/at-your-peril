@@ -1,7 +1,8 @@
 /**
  * Orders on deck, as the captain types them (docs/design/the-hoy.md): "shiver the main topsail",
  * "back the mizzen topsail", "fill the sails"; "grapple her", "boarders away", "cast off"; "beat to
- * quarters" and "beat the retreat" (docs/design/quarters.md). They run
+ * quarters" and "beat the retreat" (docs/design/quarters.md); "hoist out the cutter" and "hoist in
+ * the cutter" (docs/design/the-boat-ahead.md). They run
  * alongside the order in force, and are session commands, read before the order parser, so the
  * command log replays them as typed.
  */
@@ -9,6 +10,10 @@ import { back, fillAll, SHIVER_GROUPS, shiver, spill, type ShiverGroup } from ".
 import { boardersAway, castOff, grapple, type DeckAnswer } from "../orders/grapnels.ts";
 import type { World } from "../orders/world.ts";
 import { beatRetreat, beatToQuarters, clearedForAction, clearingLeft, type QuartersAnswer } from "../orders/quarters.ts";
+import { boatName, hoistIn, hoistOut, type HoistAnswer } from "../orders/boats.ts";
+import { stoveChance } from "../crew/boats.ts";
+import { toKnots } from "../core/units.ts";
+import { knotsWords } from "../present/text.ts";
 import { minutesWords } from "../present/view.ts";
 import { TRIM_GROUPS } from "../ship/types.ts";
 import { ours } from "../orders/world.ts";
@@ -26,6 +31,21 @@ const CAST_OFF_WORDS = ["cast off", "cast her off", "let go grapnels", "cast off
 const QUARTERS_WORDS = ["beat to quarters", "clear for action", "clear ship for action", "beat to quarters and clear for action", "clear for action and beat to quarters", "all hands to quarters", "to quarters"];
 const RETREAT_WORDS = ["beat retreat", "secure from quarters", "stand down from quarters", "beat retreat and secure from quarters"];
 
+/** The boats by the names the captain may use, to their ids in the ship's class. */
+const BOAT_WORDS: Record<string, string> = {
+  cutter: "first-cutter", "first cutter": "first-cutter", "second cutter": "second-cutter",
+  launch: "launch", barge: "barge", pinnace: "pinnace", "jolly boat": "jolly-boat", jolly: "jolly-boat",
+};
+/** The ways of ordering a boat out or in, with `*` where her name goes. */
+const HOIST_OUT_FRAMES = ["hoist out *", "hoist * out", "out *", "get * out", "get out *", "lower *", "lower away *", "hoist * over side"];
+const HOIST_IN_FRAMES = ["hoist in *", "hoist * in", "in *", "get * in", "get in *", "hoist * aboard", "hoist * inboard", "recover *"];
+
+/** "hoist the cutter out" (its words, without "the") → the cutter's id, if the line fits one of the frames. */
+function boatIn(said: string, frames: string[]): string | null {
+  for (const [name, id] of Object.entries(BOAT_WORDS)) if (frames.some((f) => f.replace("*", name) === said)) return id;
+  return null;
+}
+
 /** "Spill the sails", and the other ways of saying it (the rest of the words after the verb). */
 const EVERY_SAIL = ["sails", "everything", "all", "all sails", "all the sails", "every sail", "her"];
 
@@ -33,7 +53,8 @@ type DeckOrder =
   | { kind: "sail"; verb: "shiver" | "fill" | "back"; groups: ShiverGroup[] | "all" }
   | { kind: "spill" }
   | { kind: "grapple" } | { kind: "boarders" } | { kind: "cast-off" }
-  | { kind: "quarters"; beat: "to" | "retreat" };
+  | { kind: "quarters"; beat: "to" | "retreat" }
+  | { kind: "hoist"; way: "out" | "in"; boat: string };
 
 /** "shiver the main topsail" → shiver, main; "fill the sails" → fill, all; "grapple her" → grapple. Null if it is not a deck order. */
 function read(line: string): DeckOrder | null {
@@ -43,6 +64,9 @@ function read(line: string): DeckOrder | null {
   if (CAST_OFF_WORDS.includes(said)) return { kind: "cast-off" };
   if (QUARTERS_WORDS.includes(said)) return { kind: "quarters", beat: "to" };
   if (RETREAT_WORDS.includes(said)) return { kind: "quarters", beat: "retreat" };
+  const out = boatIn(said, HOIST_OUT_FRAMES), inboard = out ? null : boatIn(said, HOIST_IN_FRAMES);
+  if (out) return { kind: "hoist", way: "out", boat: out };
+  if (inboard) return { kind: "hoist", way: "in", boat: inboard };
   const [verb, ...rest] = words;
   if ((verb === "spill" || verb === "shiver") && (EVERY_SAIL.includes(rest.join(" ")) || (verb === "spill" && !rest.length))) return { kind: "spill" };
   if (verb !== "shiver" && verb !== "fill" && verb !== "back") return null;
@@ -89,6 +113,31 @@ function quartersAnswer(world: World, r: QuartersAnswer): string[] {
   return [r.why === "boarders across" ? "The boarders are still across, sir." : "We're not at quarters, sir."];
 }
 
+/** The answer to "hoist out the cutter" or "hoist in the cutter": the time it will take and the danger, or why not. */
+function hoistAnswer(world: World, way: "out" | "in", id: string): string[] {
+  const me = ours(world), name = boatName(me.cls, id);
+  const r: HoistAnswer = way === "out" ? hoistOut(world, id) : hoistIn(world, id);
+  if (!r.ok) {
+    switch (r.why) {
+      case "no such boat": return [`We carry no ${name}, sir.`];
+      case "not in use": return ["Only the cutter is in use, sir."];
+      case "stove": return [`The ${name}'s stove, sir: she'll not swim again today.`];
+      case "in hand": return ["The hands are at the tackles already, sir."];
+      case "not stowed": return [`The ${name}'s in the water already, sir.`];
+      case "not afloat": return [`The ${name}'s on the booms, sir.`];
+      case "not alongside": return [`The ${name}'s not alongside, sir.`];
+      case "blowing too hard": return ["It's blowing too hard to hoist a boat, sir: I'd not answer for her."];
+    }
+  }
+  const aye = way === "out" ? `Hoist out the ${name}, aye aye, sir. She'll be in the water and manned in ${minutesWords(r.seconds)}.`
+    : `Hoist in the ${name}, aye aye, sir. She'll be on the booms in ${minutesWords(r.seconds)}.`;
+  const wayKn = Math.abs(toKnots(me.ship.u)), windKn = toKnots(world.wind.meanSpeed);
+  if (stoveChance(windKn, wayKn) <= 0) return [aye];
+  const when = way === "out" ? "as she takes the water" : "as we hook on";
+  const danger = stoveChance(windKn, 0) < stoveChance(windKn, wayKn) ? `We've ${knotsWords(wayKn)} of way on` : "There's a sea running";
+  return [`${aye} ${danger}, sir: she may be stove against the side ${when}.`];
+}
+
 /** Carry out a deck order and answer it, or null if the line is not one. */
 export function deckOrder(world: World, line: string): string[] | null {
   const order = read(line);
@@ -101,6 +150,7 @@ export function deckOrder(world: World, line: string): string[] | null {
   }
   if (order.kind === "quarters") return quartersAnswer(world, order.beat === "to" ? beatToQuarters(world) : beatRetreat(world));
   if (order.kind === "cast-off") return answer(castOff(world), "Cast off, aye aye, sir. Let go the grapnels.", CAST_OFF_SAYS);
+  if (order.kind === "hoist") return hoistAnswer(world, order.way, order.boat);
   const busy = ours(world).crew.manoeuvre;
   if (busy) return [`Not now, sir: the yards are braced for ${MANOEUVRE_WORDS[busy.kind] ?? "the manoeuvre"}.`];
   if (order.kind === "spill") {

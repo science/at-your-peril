@@ -19,6 +19,7 @@ import type { Hand } from "../core/marks.ts";
 import { workInHand, type StepKind } from "../crew/sail-handling.ts";
 import { bearingTo, rangeTo } from "../core/relative.ts";
 import { atQuarters, clearedForAction, clearingLeft } from "../orders/quarters.ts";
+import { boatsReport } from "../orders/boats.ts";
 
 export interface CaptainView {
   t: number;
@@ -43,6 +44,11 @@ export interface CaptainView {
   trial: TrialView | null;
   /** "At quarters, clearing for action: six minutes more", or "At quarters, cleared for action"; null when not at quarters. */
   quarters: string | null;
+  /**
+   * The boats, when not all are stowed: "Hoisting out the cutter: swaying out, four minutes more",
+   * "The cutter lies alongside under our lee, manned". Absent when all are on the booms.
+   */
+  boats?: string;
 }
 
 export interface SightedMark {
@@ -82,6 +88,7 @@ export function perceive(world: World): CaptainView {
   const { ship, crew } = ours(world);
   const env = envOf(world);
   const tel = ours(world).tel;
+  const boats = boatsReport(world, minutesWords);
   const twa = norm180(env.wind.dir - ship.heading);
   const force = beaufortForce(toKnots(world.wind.meanSpeed));
   const task = crew.task?.kind === "beat" ? crew.task : null;
@@ -107,6 +114,7 @@ export function perceive(world: World): CaptainView {
     marks: sightedMarks(world),
     trial: trialView(world),
     quarters: quartersWords(world),
+    ...(boats ? { boats } : {}),
   };
 }
 
