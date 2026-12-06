@@ -4,7 +4,7 @@ import { issueOrder } from "../../src/orders/orders.ts";
 import { cloneWorld, createWorld, DEFAULT_ORIGIN, stepWorld, ours } from "../../src/orders/world.ts";
 import { createObject } from "../../src/objects/objects.ts";
 import { APOLLO } from "../../src/ship/classes/apollo.ts";
-import { F5_WEATHERLINESS, frigateAtSea, sail } from "../orders/support.ts";
+import { F5_WEATHERLINESS, frigateAtSea, hoyUnderWay, sail } from "../orders/support.ts";
 
 describe("the god-view frame", () => {
   it("is plain, versioned JSON", () => {
@@ -16,6 +16,22 @@ describe("the god-view frame", () => {
     expect(JSON.parse(JSON.stringify(f))).toEqual(f);
     expect(f.t).toBe(30);
     expect(f.ships).toHaveLength(1);
+  });
+
+  it("shows the station kept: the point he steers for, his reckoning of her against the truth, the speed he wants and his spill (keeping-station.md, K7)", () => {
+    const w = frigateAtSea({ preset: "topsails", windKn: 14, speedKn: 5 });
+    hoyUnderWay(w, { x: 4 * 185.2, y: 0, course: 90, kn: 4 });
+    expect(snapshot(w).ships[0]!.station).toBeNull();
+    issueOrder(w, { kind: "keep-station", target: "hoy", name: "the hoy", mode: "station", at: { bearing: -90, range: 92.6 } });
+    sail(w, 300);
+    const st = snapshot(w).ships[0]!.station!;
+    expect(st).toMatchObject({ vessel: "hoy", name: "the hoy", mode: "station" });
+    expect(st.point).not.toBeNull();
+    expect(st.estimate!.speedKn).toBeCloseTo(4, 0);
+    expect(st.wantKn).toBeGreaterThan(0);
+    expect(st.spill.of).toBeGreaterThan(0);
+    expect(st.spill.rung).toBeGreaterThanOrEqual(0);
+    expect(JSON.parse(JSON.stringify(st))).toEqual(st);
   });
 
   it("lists the sail work in hand: every deck job, and each mast's topmen aloft (working-the-sails.md, R3)", () => {

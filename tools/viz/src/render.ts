@@ -18,6 +18,8 @@ export interface Layers {
   reckoning?: boolean;
   /** Working up: each station's place and how it stands (absent in older saved settings: drawn). */
   board?: boolean;
+  /** Keeping station: the point the master steers for and his reckoning of her (absent in older saved settings: drawn). */
+  station?: boolean;
 }
 
 export interface View {
@@ -39,7 +41,7 @@ export const COLORS = {
   forces: { sails: 0xffffff, windage: 0xb0b0b0, resistance: 0xff6b6b, hullLift: 0x4dabf7, crossflow: 0x9775fa, inducedDrag: 0xf783ac, rudder: 0xffd43b, yawDamping: 0x868e96 } as Record<string, number>,
   target: 0xffd166, mark: 0xff922b, dead: 0xff6b6b, ghost: 0xc0eb75, ruler: 0xffd166, bearing: 0x66d9e8,
   can: 0xe03131, nun: 0x212529, boat: 0x8d6e4a, raft: 0xd9b26f, hoy: 0xe8a33d, flag: 0xfab005, touch: 0xff3b3b, inquiry: 0x4dabf7, reckoning: 0xb197fc,
-  start: 0x51cf66, finish: 0xff8787, gate: 0xfcc419, rounding: 0xff922b, done: 0x5c7c8a, aim: 0xe599f7,
+  start: 0x51cf66, finish: 0xff8787, gate: 0xfcc419, rounding: 0xff922b, done: 0x5c7c8a, aim: 0xe599f7, station: 0x63e6be,
 };
 
 const SIG_COLOR = [0x6c8a9b, 0x9fd3ff, 0xffd166, 0xff6b6b];
@@ -150,6 +152,7 @@ export function draw(s: Scene, d: DrawInput): void {
   if (L.deadAngle) drawDeadAngle(s.world, c, ship, frame.wind.dir);
   if (L.ghost && d.ghost?.length) drawGhost(s, c, ship, d.ghost, view);
   if (L.reckoning !== false && frame.officers?.reckoning) drawReckoning(s, c, frame.officers.reckoning, frame.t);
+  if (L.station !== false && ship.station) drawStation(s, c, ship, ship.station, view);
   if (L.events) drawEvents(s.world, c, d.events);
 
   const ds = shipDrawScale(c.scale, ship.dims.lwl, view.scaleMode);
@@ -423,6 +426,27 @@ function drawGhost(s: Scene, c: Camera, ship: ShipFrame, ghost: { x: number; y: 
   s.world.poly(pts).stroke({ width: 1.2, color: COLORS.ghost, alpha: 0.9 });
   const q = worldToScreen(c, end);
   label(s, `in ${Math.round((ghost.length - 1) * 2)} s`, q.x + 10, q.y + 6, COLORS.ghost, 10);
+}
+
+/**
+ * Keeping station: a dashed line from her to the point the master steers for, marked with a ring;
+ * and his reckoning of the vessel, a ring where he puts her and an arrow for the way he gives her,
+ * to compare with her true place and the true way drawn on her.
+ */
+function drawStation(s: Scene, c: Camera, ship: ShipFrame, st: NonNullable<ShipFrame["station"]>, view: View): void {
+  const col = COLORS.station;
+  if (st.point) {
+    const p = worldToScreen(c, st.point);
+    dashed(s.world, worldToScreen(c, ship.pose), p, col, 1.2, 0.8);
+    s.world.circle(p.x, p.y, 6).stroke({ width: 2, color: col, alpha: st.onStation ? 1 : 0.7 });
+    label(s, `station${st.onStation ? " (on)" : ""}`, p.x + 9, p.y + 4, col, 10);
+  }
+  if (st.estimate) {
+    const e = worldToScreen(c, st.estimate);
+    s.world.circle(e.x, e.y, 10).stroke({ width: 1.2, color: col, alpha: 0.6 });
+    arrow(s.world, e, compassToScreen(st.estimate.course, c.rotation), st.estimate.speedKn * view.pxPerKnot, col, 1.5, 0.7);
+    label(s, `master: ${st.name} ${st.estimate.speedKn.toFixed(1)} kn`, e.x + 12, e.y - 26, col, 10);
+  }
 }
 
 /** The master's reckoning: a dashed track (his guess at the gusts, not the truth), and a ring where it puts her very close aboard something. */

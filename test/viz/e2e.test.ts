@@ -399,4 +399,15 @@ describe.skipIf(!RUN)("the god-view page in the hoy trial", () => {
     if (SHOTS) { mkdirSync(SHOTS, { recursive: true }); await page.screenshot({ path: join(SHOTS, "hoy.png") }); }
     expect(errors).toEqual([]);
   });
+
+  it("closing on her, shows the master's station and his reckoning of her in the officers panel", async () => {
+    execute(session, "close on the hoy until 2 cables off");
+    execute(session, "wait 3");
+    await page.waitForFunction(() => /master: close on the hoy/.test(document.querySelector("#officers")?.textContent ?? ""), undefined, { timeout: 15_000 });
+    const officers = (await page.textContent("#officers")) ?? "";
+    expect(officers).toMatch(/makes her \d+\.\d kn/);
+    expect(officers).toMatch(/wants \d+\.\d kn/);
+    if (SHOTS) await page.screenshot({ path: join(SHOTS, "station.png") });
+    expect(errors).toEqual([]);
+  });
 });

@@ -28,6 +28,8 @@ import { isSet, presetSet } from "../ship/ship.ts";
 import { describeOrder, perceive, type CaptainView } from "../present/view.ts";
 import type { Hand } from "../core/marks.ts";
 import type { Pt } from "../core/shapes.ts";
+import type { StationMode, StationTask } from "../crew/station.ts";
+import { trackedVessel } from "../orders/tracked.ts";
 import { legRay, waypoint } from "../exercise/course.ts";
 import { boardOrders, stationPoint, trialOrders } from "../exercise/orders.ts";
 import { bestResult, type Grade, type TaskResult } from "../exercise/result.ts";
@@ -256,6 +258,25 @@ export interface ShipFrame {
   };
   /** What the captain is told, for comparison with the truth: ours only, null for any other ship. */
   captain: CaptainView | null;
+  /**
+   * The station the master keeps on a vessel, or null (added 2026-12-06; absent in older recordings):
+   * the point he steers for (null when matching her speed), his reckoning of her now (his sightings
+   * fitted: compare it with her true place and way in `objects`), the speed through the water he
+   * wants, and his spill ladder: the rung he is on, of how many, and whether a change is in hand.
+   */
+  station?: StationFrame | null;
+}
+
+export interface StationFrame {
+  vessel: string;
+  name: string;
+  mode: StationMode;
+  point: { x: number; y: number } | null;
+  estimate: { x: number; y: number; east: number; north: number; speedKn: number; course: number } | null;
+  wantKn: number;
+  spill: { rung: number; of: number; pending: boolean };
+  cannot: "heels" | "overrun" | null;
+  onStation: boolean;
 }
 
 const MAST_ORDER: MastId[] = ["bowsprit", "fore", "main", "mizzen"];
@@ -394,6 +415,26 @@ function shipFrame(world: World, v: Vessel): ShipFrame {
       aim: crew.route?.aim ? { ...crew.route.aim } : null,
     },
     captain: isOurs(world, v) ? perceive(world) : null,
+    station: stationFrame(world, crew.station),
+  };
+}
+
+function stationFrame(world: World, st: StationTask | null): StationFrame | null {
+  if (!st) return null;
+  const e = st.est, last = e.sightings[e.sightings.length - 1];
+  const estimate = e.ready && last
+    ? { x: e.x! + e.east! * (st.t - last.t), y: e.y! + e.north! * (st.t - last.t), east: e.east!, north: e.north!, speedKn: toKnots(e.speed!), course: e.course! }
+    : null;
+  return {
+    vessel: st.vessel,
+    name: trackedVessel(world, st.vessel)?.name ?? st.vessel,
+    mode: st.mode,
+    point: st.view.point ? { ...st.view.point } : null,
+    estimate,
+    wantKn: toKnots(st.view.want),
+    spill: { rung: st.keeper.rung, of: st.keeper.ladder.length, pending: st.keeper.pending !== null },
+    cannot: st.keeper.cannot,
+    onStation: st.reported,
   };
 }
 

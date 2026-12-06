@@ -61,6 +61,8 @@ export interface StationTask extends StationOrder {
   judged: boolean;
   reported: boolean;
   t: number;
+  /** For the god view: the station point he steers for (null when matching her speed) and the speed through the water he wants (m/s). */
+  view: { point: { x: number; y: number } | null; want: number };
 }
 
 /** Moving the station toward her, the most it runs ahead of the frigate (m). */
@@ -80,7 +82,7 @@ const TRACK_EVERY = 10; // s between points of her track
 export function keepStation(crew: CrewState, order: StationOrder, target: StationTarget, limits: KeepLimits, before: StationTask | null = null): StationTask {
   const conned = order.mode !== "match";
   if (conned) { crew.task = null; crew.route = null; }
-  const task: StationTask = { ...order, target, limits, est: createEstimate(), keeper: createKeeper(), conned, track: [], judged: false, reported: false, t: 0 };
+  const task: StationTask = { ...order, target, limits, est: createEstimate(), keeper: createKeeper(), conned, track: [], judged: false, reported: false, t: 0, view: { point: null, want: 0 } };
   if (before?.vessel === order.vessel) Object.assign(task, { est: before.est, track: before.track, judged: before.judged, t: before.t });
   crew.station = task;
   return task;
@@ -123,6 +125,7 @@ export function stepStation(crew: CrewState, task: StationTask, ship: ShipState,
     task.ahead ??= ahead;
     const corr = clamp((ahead - task.ahead) * K_MATCH, MAX_MATCH_KN * KNOT);
     const want = v.x * h.x + v.y * h.y + corr - (env.current.east * h.x + env.current.north * h.y);
+    task.view = { point: null, want: Math.max(0, want) };
     events.push(...keepSpeed(task.keeper, crew, ship, cls, env, Math.max(0, want), dt, task.limits));
     return events;
   }
@@ -192,6 +195,7 @@ export function stepStation(crew: CrewState, task: StationTask, ship: ShipState,
   const off = Math.abs(norm180(heading - ship.heading));
   const through = off > 45 ? speed : go.x * h.x + go.y * h.y;
   const u = through - (env.current.east * h.x + env.current.north * h.y);
+  task.view = { point: { ...point }, want: Math.max(0, u) };
   for (const x of keepSpeed(task.keeper, crew, ship, cls, env, Math.max(0, u), dt, task.limits)) {
     if (x.type === "SpeedBeyond" && x.why === "heels" && task.rateKn === undefined && task.mode === "close") continue; // closing as best he can: no remark
     events.push(x);

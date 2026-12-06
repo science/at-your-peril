@@ -28,7 +28,7 @@ const dur = (t: number) => {
 const store = createStore();
 const layers: Layers = {
   grid: true, wind: true, objects: true, course: true, track: true, events: true, nav: true, deadAngle: true,
-  hull: true, rig: true, sailForces: false, rudder: true, motion: true, forces: false, intent: true, ghost: false, reckoning: true, board: true,
+  hull: true, rig: true, sailForces: false, rudder: true, motion: true, forces: false, intent: true, ghost: false, reckoning: true, board: true, station: true,
 };
 const view: View = { scaleMode: "auto", headingUp: false, follow: true, forceScale: "log", forceGain: 26, pxPerKnot: 9, rudderExaggeration: 2 };
 const replay = { playing: false, rate: 5 };
@@ -163,7 +163,7 @@ function buildGui(): void {
   const names: Record<keyof Layers, string> = {
     grid: "lat/long grid", wind: "wind and current grid", objects: "buoys and boats", course: "course, rounding arrows", track: "track", events: "event flags", nav: "mark, lay lines, lane", deadAngle: "dead angle",
     hull: "hull and heel", rig: "yards and sails", sailForces: "force on each sail", rudder: "rudder", motion: "speed and wind vectors",
-    forces: "forces by source", intent: "helm target, phase", ghost: "prediction (2 min)", reckoning: "master's reckoning", board: "working-up stations",
+    forces: "forces by source", intent: "helm target, phase", ghost: "prediction (2 min)", reckoning: "master's reckoning", board: "working-up stations", station: "station kept",
   };
   for (const k of Object.keys(names) as (keyof Layers)[]) {
     const c = L.add(layers, k).name(names[k]);
@@ -187,7 +187,7 @@ function buildLegend(): void {
     ["reefed", COLORS.reefed], ["in its gear", COLORS.gear], ["let fly", COLORS.flying], ["furled", COLORS.furled], ["split", COLORS.split], ["lost", COLORS.lost],
     ["sails", COLORS.forces.sails!], ["hull lift", COLORS.forces.hullLift!], ["cross-flow", COLORS.forces.crossflow!],
     ["resistance", COLORS.forces.resistance!], ["induced", COLORS.forces.inducedDrag!], ["rudder", COLORS.forces.rudder!],
-    ["start", COLORS.start], ["finish", COLORS.finish], ["gate", COLORS.gate], ["next mark", COLORS.rounding], ["done", COLORS.done], ["master's aim", COLORS.aim], ["current", COLORS.current], ["master's reckoning", COLORS.reckoning],
+    ["start", COLORS.start], ["finish", COLORS.finish], ["gate", COLORS.gate], ["next mark", COLORS.rounding], ["done", COLORS.done], ["master's aim", COLORS.aim], ["current", COLORS.current], ["master's reckoning", COLORS.reckoning], ["station kept", COLORS.station],
   ];
   $("legend").innerHTML = items.map(([n, c], i) => `${i === 4 || i === 11 || i === 17 ? "<br>" : ""}<i style="background:${hex(c)}"></i>${n}`).join("");
 }
@@ -480,6 +480,13 @@ function officersPanel(frame: Frame): void {
     rows.push(`<div class="finding ${f.state}">${f.role}: ${f.kind.replace(/-/g, " ")} (${f.nature}), ${clockText}<br><span class="dim">proposes ${esc(f.proposal)}</span></div>`);
   }
   if (!o.findings.length) rows.push("<div>nothing noticed</div>");
+  // Keeping station (absent in recordings before 2026-12-06).
+  const st = frame.ships[0]?.station;
+  if (st) {
+    const reckoned = st.estimate ? `makes her ${st.estimate.speedKn.toFixed(1)} kn, ${Math.round(st.estimate.course)}°` : "judging her";
+    const spill = st.spill.rung > 0 ? `spill ${st.spill.rung} of ${st.spill.of}` : "all drawing";
+    rows.push(`<div class="finding">master: ${st.mode} on ${esc(st.name)}${st.onStation ? ", on station" : ""}<br><span class="dim">${reckoned}; wants ${st.wantKn.toFixed(1)} kn; ${spill}${st.spill.pending ? ", changing" : ""}${st.cannot ? `; ${st.cannot === "heels" ? "she has the heels of us" : "we overrun her"}` : ""}</span></div>`);
+  }
   if (o.inquiry) rows.push(`<div class="finding asked">asked at ${clock(o.inquiry.at)}: ${esc(o.inquiry.question)}</div>`);
   if (o.objectives?.length) {
     rows.push(`<div class="dim" style="margin-top:6px">objectives</div>`);
