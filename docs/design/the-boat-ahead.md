@@ -1,0 +1,242 @@
+# The Boat Ahead: Hoist Out the Cutter, Follow Her Signals, Hoist Her In
+
+Status: **draft for the user's approval** (written 2026-12-06). It details steps C3 to C5 and
+G2 to G5 of `working-up.md` (model 6, "The boat ahead"); where the two differ, this file holds
+once approved. C1 (many ships in one world) is built. C2, the research, is done:
+`docs/references/ships-boats.md` (the boats, the cutter, hoisting out and in) and
+`docs/references/signals.md` (signal books, flags, legibility, timings). The questions this plan
+cannot settle alone are listed at the end and in `docs/review/morning-2026-12-06.md`.
+
+## What the research changed
+
+Model 6 was written before the research. These points change it:
+
+- **The course is laid on reaches, in force 3 or 4.** Both notes arrive here separately.
+  Close-hauled, the cutter makes about 4 knots in force 4, too slow for a frigate to follow
+  under any sensible sail. Running before the wind, her flags stream straight toward a frigate
+  in her wake, so they are seen edge-on and cannot be read. On a reach, 70° to 140° off the true
+  wind, she makes about 5¼ knots and her flags are seen from the side. Every leg of her course
+  keeps within that band, and the station is given a force 3 or 4 wind, the plan's fallback
+  ("if she is too slow, give this station a lighter wind").
+- **Hoisting out from the booms takes about 8 minutes** for an average crew, in six stages, and
+  hoisting in about 4½ once she is alongside. ("The booms" are the spars stowed amidships, on
+  which the boats were carried.) Davits at the quarter would take under 2 minutes; this plan
+  keeps the booms, as model 6 did (decision 2 below).
+- **No "at the dip".** Half-hoisting the answering pendant for "seen, not understood" is a
+  convention from about 1900. In 1790 to 1815 a ship hoisted her answer once she had read the
+  signal, and a signal not answered was repeated a few minutes later. The plan's G3 used the dip;
+  this plan drops it (decision 5).
+- **The preparative and the executive.** A signal went up with a preparative flag ("prepare");
+  hauling the preparative down, with the signal left flying, meant "do it now". The cutter works
+  her alterations this way: the signal and the preparative, a wait for the frigate's answer, then
+  the preparative down at the moment she puts her helm over.
+- **The recall is the cutter's pendant over a weft.** A weft is a flag tied in a knot at its head
+  so it cannot spread. The period recalled a boat with a weft; model 6's "number and recall flag"
+  is from the 1860s (decision 6).
+- **"Follow her motions" is period-correct.** The 1796 signal book lets ships follow the
+  admiral's example without any signal. It stays as the standing order that hands the following
+  to the officer of the watch.
+
+## Demo script (the acceptance test, `test/cli/boat-ahead-demo.test.ts`)
+
+1. `npm start working-up -- --station boat`. The frigate lies hove to under topsails by a mark
+   boat; wind force 3 to 4. The Port Admiral's orders tell the captain to hoist out his cutter,
+   follow her through a course her officer has been given, and hoist her in again.
+2. "Hoist out the cutter." The boatswain's mates pipe; the first lieutenant reports each stage
+   only if asked (`status` names the stage): clear away, hook on, sway up, sway out, lower. About
+   8 minutes later: "The cutter's in the water, sir." Her crew step her masts and make sail.
+3. "Away the cutter, lead us." The cutter bears away on her first leg. "Make sail, and keep
+   station two cables astern of her": the master sets topsails and spills the mizzen topsail as
+   needed to hold her pace.
+4. The masthead lookout: "Deck there! The cutter's showing a flag!" Some seconds later the
+   signal midshipman: "Cutter's signal, sir: alter course in succession, two points to
+   starboard." He has hoisted our answer. The preparative comes down: "She's turning, sir."
+   The captain orders "starboard two points" as the frigate reaches the boat's turning point, or
+   says "follow her motions" and leaves it to the officer of the watch, a little late.
+5. After four legs: "Cutter's signal, sir: course completed." The captain: "Recall the cutter;
+   heave to." The cutter comes up under our lee, hooks on, and is hoisted in: "The cutter's
+   stowed, sir." The exercise is finished; the master remarks on the time and the station kept.
+6. Free play: run down the cutter and it is the gravest fault, with the officer of the watch's cry
+   before it; turn at the same moment as her instead of where she turned and it is marked; hoist
+   her out with way on and she may be stove.
+
+## The models
+
+### 1. The cutter as a vessel class (C3)
+
+From `ships-boats.md`: 25 ft long and 6 ft 10 in broad (Steel's 1805 table), two lug sails, fore
+and main, about 22 m² in all, about 1.6 tonnes with ten men aboard. A lug is a four-sided sail
+hung from a yard about a third of the way along it. Model figures, estimates to be calibrated:
+waterline length 6.9 m, beam 1.85 m, draught 0.45 m, metacentric height (her stability) about
+0.8 m, fore lug 10 m², main lug 12.5 m², two reefs.
+
+A spike (2026-12-06, not committed) put such a class through the existing sea-trials harness
+without changing the engine. What it found decides the C3 work:
+
+- **The model sails her.** The class validates. The lugs map onto the existing fore-and-aft sail
+  model: the fore lug on the `fore` mast in trim group `head`, the main lug on the `main` mast in
+  group `spanker`. She points about 62° off the wind with 11° of leeway, as the research says.
+- **She is too slow before calibration.** About 3.8 knots on a beam reach in force 4 in smooth
+  water, against the research's 5¼. The calibration harness (`src/trials/calibrate.ts`) refits
+  her coefficients against targets from the research, as it did for the Apollo.
+- **The sea's added resistance breaks for a small hull.** The model adds resistance in a seaway
+  by a factor 1 + c·(H/L)², where H is the wave height and L the hull's length. A force 4 sea
+  sized for the frigate makes that factor about 17 for a 7 m boat, and the step returns NaN in
+  force 5. It needs a form that scales with size (for example, H measured against a wave length
+  that depends on the wind, not on the hull). The Apollo's trials must not change: her figures
+  are the gate.
+- **The step size is fine.** Splitting the half-second step into five made no difference, so
+  the boat needs no sub-steps.
+- **Before the wind she barely moves** (under a knot dead downwind). Lug boats ran with the sails
+  goose-winged (one each side). Since the course is laid on reaches, this can wait; it is noted.
+
+What C3 changes in the engine, each behind the Apollo's unchanged trials:
+
+- the size-aware seaway term;
+- sail handling for a boat: there is no going aloft, so each lug is a deck job (lower the yard,
+  reef, hoist), with times for a boat's crew;
+- tacking and wearing a fore-and-aft boat: the helm over and the sails sheeted across, with none
+  of the frigate's yard-bracing stages (standing lugs need no dipping round the mast, decision 3);
+- the class itself, `src/ship/classes/cutter.ts`, with targets in `src/trials/targets.ts` and a
+  trials test like the Apollo's.
+
+### 2. The boats aboard, and hoisting them out and in (C4)
+
+- **An inventory of boats on the ship**, from the establishment in `ships-boats.md`: for the
+  Apollo, a launch, a barge, a pinnace, two cutters and a jolly boat. Only the first cutter is
+  used in this exercise. Each boat is `stowed`, `hoisting out`, `afloat` or `hoisting in`. A
+  stowed boat is part of the ship and adds nothing to the world.
+- **Hoisting out is an evolution**, a timed crew task in `src/crew/` beside tack and wear. Its six
+  stages, with the research's times for an average crew: clear away (180 s), hook on (40 s), sway
+  up (40 s), sway out (60 s), lower and unhook (45 s), man the boat and make sail (120 s). A smart
+  crew takes about two thirds of the time, a poor one twice. Times stretch by 1.3 in force 4, 1.7
+  in force 5 and 2.5 in force 6; it is refused in force 7.
+- **She must be hove to or nearly stopped:** under a knot of way while hooking on and unhooking.
+  With more way, or from force 5, there is a chance (on the world's seeded RNG) that the boat is
+  stove against the side: reported, and the boat is lost for the day.
+- **Afloat, the boat becomes a vessel** (`addVessel`, C1) on the ship's lee side, and her stage
+  goes from `hoisting out` to `afloat`. Hoisting in reverses it: she comes under the lee, masts
+  down, hooks on forward first, and is removed from `world.ships` when she is swayed in. Hoisting
+  in takes about 4½ minutes once she is alongside and hooked on.
+- **The god view draws every vessel.** C1 put every ship in the frame; C4 draws them (the hull
+  outline at her scale, her sails, and her name), because this is when a second vessel first
+  appears.
+
+### 3. The boat's officer (C5)
+
+A coded commander for the cutter: a midshipman with her crew. No AI.
+
+- **His course** is a list of legs from the Port Admiral's orders, each a bearing and a distance,
+  drawn per day from the seed within the reaching band (70° to 140° off the wind). The captain
+  is not told it. The god view shows it.
+- **He sails it** with the same pilot code as the master (`followRoute`), legs to waypoints.
+- **Before each alteration he makes the signal** (G2): hoist it with the preparative about a
+  cable before the turn, wait up to a minute for the frigate's answer, then haul the preparative
+  down as he puts the helm over. If no answer comes he turns anyway, and the answer that comes
+  late costs grade (decision 7).
+- **He watches for the recall** (G3, the same legibility model from his side), answers it, and
+  comes alongside the frigate's lee to be hoisted in.
+
+### 4. The master keeps station astern (C5)
+
+A new task for the master, in `src/crew/`, beside laying her aboard: "keep station two cables
+astern of her". He aims at a point astern of the cutter on her track, and controls speed by the
+sail plan and by spilling sails, reusing the ladder of spilled sails in `src/crew/alongside.ts`.
+When the cutter turns, the point astern runs on to her turning point first, so the frigate turns
+where the cutter turned ("in succession"), not when. His run of the whole exercise is par.
+
+"Follow her motions" hands the same work to the officer of the watch, with a reaction delay that
+costs grade.
+
+### 5. Ships touching ships (C5)
+
+The hull-against-object contact (`src/contact/contact.ts`) is extended to vessels: our hull
+against the cutter's, as the hoy's contact works (`the-hoy.md`, model 2): the lighter hull is
+pushed clear along the contact normal, and the blow is graded by the closing speed (gentle to
+half a knot, firm to a knot and a half, hard beyond). The frigate is some 800 times the cutter's
+mass, so the cutter takes nearly all of the push. The officer of the watch's cry at close quarters (`closeQuarters` in
+`src/orders/world.ts`) covers vessels, using the closest approach from `src/core/relative.ts`.
+Running down our own boat is the gravest fault of the exercise.
+
+### 6. Signals (G2 to G5)
+
+- **Hoists on every vessel:** the flags, where they fly (a masthead, the peak, a yardarm, or a
+  boat's staff), when they went up and when they came down. A small signal book in the period's
+  form, from `signals.md` section 7: numeral flags 0 to 9, a substitute, the preparative, the
+  answering pendant, a question pendant, an annul flag, the cutter's pendant and the weft; about
+  sixteen entries ("alter course in succession, N points to starboard", "course completed",
+  "come alongside to be hoisted in", the recall, and the like), marked as the game's own.
+- **Seeing and reading,** with the note's figures: a flag is noticed when its height fills 2
+  minutes of arc and read at 8; the glass gives a useful gain of 8 on a moving deck. For a boat's
+  2 × 3 ft flags that is noticed at about 5 cables by eye and read at about a mile with the glass.
+  A flag seen within 20° of edge-on cannot be read; beyond that the reading range falls off with
+  the angle. Reading takes 10 to 30 s, plus 10 to 20 s to look it up. Clear weather only, as the
+  plan says; haze and smoke come later on the same structure.
+- **Two new speakers,** the masthead lookout and the signal midshipman, as model 6 planned. The
+  midshipman answers on his own authority, then reports.
+- **Orders,** in the lexicon only: "hoist out the cutter", "away the cutter, lead us", "keep
+  station astern of her", "answer it", "repeat", "follow her motions", "recall the cutter",
+  "hoist in the cutter". Jev's verbs and the model prompt are left alone, as model 6 decided.
+- **The god view:** each vessel's hoist at her mast, the line of sight from our quarterdeck to it,
+  and the true signal beside the midshipman's reading.
+
+### 7. The exercise and its judging
+
+As model 6, with the research's numbers: the total time from "hoist out the cutter" to the cutter
+stowed; time on station (1.5 to 2.5 cables astern, within the station's width of her wake,
+decision 4); turning where she turned; how quickly each signal was answered; the hoisting times;
+and running down our own boat as the gravest fault. The station joins the second part of working
+up, beside the hoy.
+
+## Work breakdown (test-first, in order)
+
+Each step follows the red/green cycle, ends with a green `./scripts/test.sh` and a push, and
+brings its god-view layer, its help topic and its player-guide page.
+
+1. **C3a, the sea and small hulls.** The size-aware seaway term. Tests: the Apollo's trials
+   unchanged (`test/trials/`); a 7 m hull in a force 5 sea stays finite and slows by a sensible
+   factor.
+2. **C3b, a boat's rig worked as a boat's.** Lug sails as deck jobs; tacking and wearing a
+   fore-and-aft boat. Tests on a bare cutter (`test/sailing/support.ts` gains one).
+3. **C3c, the cutter class and its calibration.** `src/ship/classes/cutter.ts`, targets from
+   `ships-boats.md`, a calibration run, and `test/trials/cutter.test.ts`.
+4. **C4a, the boats aboard.** The inventory, the hoisting evolutions with their stages, times
+   and limits, the boat stove. Tests: each stage's time by crew and force; refused in force 7;
+   stove with way on (fixed seed).
+5. **C4b, the boat afloat.** `addVessel` at the lee side, removal when hoisted in, `status` and
+   the god view drawing every vessel.
+6. **C5a, ships touching ships.** Contact and the impulse between our hull and a vessel's; the
+   officer of the watch's cry for vessels.
+7. **C5b, the boat's officer.** His course in the reaching band, sailed by the pilot code; he
+   comes alongside when recalled. (Signals are stubbed until G2: he turns on schedule.)
+8. **C5c, the master keeps station astern,** and "follow her motions" for the officer of the
+   watch. His run is par.
+9. **G2, hoists and the signal book.** Every vessel's flags; the cutter's officer makes his
+   signals; the frigate's recall.
+10. **G3, the lookout and the midshipman.** Noticing, reading, the answer, the edge-on flag,
+    the late reading.
+11. **G4, the orders.** Lexicon entries and help topics.
+12. **G5, the station on the board.** Judging, the station in part 2, the god view's flags and
+    lines of sight, and the demo test above.
+
+## Decisions for the user
+
+Recommended answers are given; the numbers match `docs/review/morning-2026-12-06.md`.
+
+1. **Approve this plan,** or amend it, before C3 begins.
+2. **Booms, not davits,** for hoisting out (morning item 5). Recommended: booms.
+3. **Standing lugs, not dipping lugs** (morning item 6). Recommended: standing.
+4. **The station astern against legible flags** (morning item 4). Recommended: legs on reaches,
+   and some hard-to-read signals as part of the exercise.
+5. **Drop "at the dip"** for the period's answer (morning item 7). Recommended: drop it.
+6. **The recall as the cutter's pendant over a weft** (morning item 8). Recommended: yes.
+7. **The boat waits up to a minute for the answer** before turning (morning item 9).
+   Recommended: yes.
+8. **The 1799 numeral flags** as the signals note gives them (morning item 10). Recommended: yes.
+
+## Out of scope
+
+Boats under oars, towing boats astern, sounding with the lead, more than one boat afloat at
+once, signals in haze, rain, smoke or darkness (the structure allows them later), the frigate's
+signals beyond the recall, the other boats of the establishment, and a cutter running before the
+wind goose-winged.
