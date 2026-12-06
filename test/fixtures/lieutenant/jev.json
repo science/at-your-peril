@@ -48,6 +48,13 @@
    "urgent": 0.08
   }
  },
+ "16a893dd25884630": {
+  "input": "bring-to-drift@95",
+  "answer": {
+   "care": 0.83,
+   "urgent": 0.72
+  }
+ },
  "1749b77cb97074fc": {
   "input": "wl-master@2400.5",
   "answer": {
@@ -62,11 +69,25 @@
    "urgent": 0.48
   }
  },
+ "1bff98f76e02eb67": {
+  "input": "bring-to-drift@377.5",
+  "answer": {
+   "care": 0.67,
+   "urgent": 0.69
+  }
+ },
  "2105cc4ffcab8013": {
   "input": "narrows-at-no1@205",
   "answer": {
    "care": 0.9,
    "urgent": 0.88
+  }
+ },
+ "2aa3cc6010c94f27": {
+  "input": "bring-to-drift@55",
+  "answer": {
+   "care": 0.85,
+   "urgent": 0.8
   }
  },
  "2d28d35f810411cc": {
@@ -139,13 +160,6 @@
    "urgent": 0.69
   }
  },
- "453e38039289f9b1": {
-  "input": "bring-to-drift@55",
-  "answer": {
-   "care": 0.86,
-   "urgent": 0.8
-  }
- },
  "46045159df611790": {
   "input": "wl-master@1800.5",
   "answer": {
@@ -158,20 +172,6 @@
   "answer": {
    "care": 0.25,
    "urgent": 0.2
-  }
- },
- "5641bad7efdbfe99": {
-  "input": "bring-to-drift@95",
-  "answer": {
-   "care": 0.86,
-   "urgent": 0.76
-  }
- },
- "59d5d05f24b3e435": {
-  "input": "bring-to-drift@0.5",
-  "answer": {
-   "care": 0.85,
-   "urgent": 0.82
   }
  },
  "669e381dae0a65e4": {
@@ -300,6 +300,13 @@
    "urgent": 0.14
   }
  },
+ "a01a3df22c8e0ecb": {
+  "input": "bring-to-drift@197.5",
+  "answer": {
+   "care": 0.68,
+   "urgent": 0.67
+  }
+ },
  "a602247ebfbb30ee": {
   "input": "wl-heave-to@602.5",
   "answer": {
@@ -363,13 +370,6 @@
    "urgent": 0.11
   }
  },
- "c4f3b70fcd18059d": {
-  "input": "bring-to-drift@134",
-  "answer": {
-   "care": 0.69,
-   "urgent": 0.66
-  }
- },
  "c6b6c2dd86c2d86b": {
   "input": "wl-finish-early@660.5",
   "answer": {
@@ -377,11 +377,11 @@
    "urgent": 0.71
   }
  },
- "c9a680b6b8834e85": {
-  "input": "bring-to-drift@313",
+ "cc2e5660e66ff440": {
+  "input": "bring-to-drift@155",
   "answer": {
-   "care": 0.69,
-   "urgent": 0.68
+   "care": 0.85,
+   "urgent": 0.8
   }
  },
  "cd5f87277cc07584": {
@@ -438,6 +438,13 @@
   "answer": {
    "care": 0.55,
    "urgent": 0.48
+  }
+ },
+ "dffeff154ab1f342": {
+  "input": "bring-to-drift@0.5",
+  "answer": {
+   "care": 0.85,
+   "urgent": 0.8
   }
  },
  "e0dacef8cfa08777": {

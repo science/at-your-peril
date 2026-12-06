@@ -217,7 +217,7 @@ Timed courses round buoys, with written orders from the Port Admiral:
 Con her yourself with the usual orders, or let the master do it:
   round No. 1 to larboard     he sails to the mark and round it, leaving it on that side
   make for No. 2              he steers for it, beating up to it if it is to windward
-  bring to by the mark boat   he works up to it and heaves to within a cable
+  bring to by the mark boat   he works up to it and heaves to close by
   sail the course             he sails the rest of the course himself
 Marks go by name ("No. 1", "the mark boat", "the pin") or by role ("the weather mark").
 

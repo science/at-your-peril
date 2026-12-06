@@ -142,15 +142,19 @@ const pos = (objects: readonly SeaObject[], id: string): Pt => {
 
 /** The master's route for what is left of a course: the start line if not yet crossed, each leg, the finish. */
 export function routeFor(ex: Exercise, objects: readonly SeaObject[], windDir: number): RouteLeg[] {
-  if (ex.kind === "station") return [stationLeg(ex.station, objects, windDir)];
-  const c = ex.course, p = ex.progress;
-  const legs: RouteLeg[] = [];
   /** Cross the line between `ends` to the side away from `from` (or, with toward, to its side). */
   const line = (ends: [string, string], from: Pt, toward = false): RouteLeg => {
     const a = pos(objects, ends[0]), b = pos(objects, ends[1]);
     const s = sideOf(a, b, from) || 1;
     return { kind: "line", a, b, toward: (toward ? s : -s) as -1 | 1 };
   };
+  if (ex.kind === "station") {
+    const st = ex.station;
+    const start = st.start && !ex.progress.started ? [line(st.start, pos(objects, st.object), true)] : [];
+    return [...start, stationLeg(st, objects, windDir)];
+  }
+  const c = ex.course, p = ex.progress;
+  const legs: RouteLeg[] = [];
   if (!p.started) legs.push(line(c.start, waypoint(c, objects, 0), true));
   for (let i = p.leg; i < c.legs.length; i++) {
     const leg = c.legs[i]!;
@@ -167,7 +171,7 @@ export function routeFor(ex: Exercise, objects: readonly SeaObject[], windDir: n
 export function stationLeg(s: Station, objects: readonly SeaObject[], windDir: number): RouteLeg {
   const o = pos(objects, s.object);
   const r = (windDir * Math.PI) / 180;
-  return { kind: "heave-to", point: { x: o.x + s.upwind * Math.sin(r), y: o.y + s.upwind * Math.cos(r) }, within: s.within * 0.9 };
+  return { kind: "heave-to", point: { x: o.x + s.upwind * Math.sin(r), y: o.y + s.upwind * Math.cos(r) }, within: s.within / 3 };
 }
 
 /** The next thing to sail for, for reports: a mark and its side, a gate, or the finish. */

@@ -23,7 +23,7 @@ Each starts with Apollo under topsails, three cables short of the start line.
 - `npm start narrows`: four buoys three cables apart across the wind, passed alternately
   (No. 1 to larboard, No. 2 to starboard, and so on), then the finish line.
 - `npm start bring-to`: cross the start line between the larboard and starboard start buoys,
-  work up to the mark boat seven cables to windward of it, heave to within a cable of her, and
+  work up to the mark boat seven cables to windward of it, heave to within two cables of her, and
   hold that station for three minutes.
 
 To sail them all on one sea, in the order you choose, with the day's results kept, see

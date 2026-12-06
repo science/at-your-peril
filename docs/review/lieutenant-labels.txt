@@ -16,7 +16,7 @@ In every run the captain answers no to every question, so the run keeps to its s
 an officer speaks again of a matter already put to the captain is decided by a coded rule
 (cooldowns by kind of threat), not here.
 
-60 situations where the rules and Jev agree with confidence are left out; `review --all` lists every one.
+61 situations where the rules and Jev agree with confidence are left out; `review --all` lists every one.
 
 === 1. wl-master@2400.5 ===
 Run: wl-master (the master sailing the course), at 40 min 1 s
@@ -198,33 +198,33 @@ What he knows:
 LABEL (raise, leave or skip):
 NOTE:
 
-=== 13. bring-to-drift@133 ===
-Run: bring-to-drift (hove to to leeward of the mark boat, drifting out of the station), at 2 min 13 s
-Finding: not-making-ground
-The game's first lieutenant: has it in mind, and WILL ASK when his grace runs out
-Jev: raise (care 0.69, urgent 0.66)
-Why it is here: Jev is unsure (care 0.69).
-What he knows:
-  Situation: A sea trial, bring to by the mark boat; the clock started a minute or two ago; next: the mark boat. Well inside the time allowed so far.
-  Orders: The captain ordered heave to a minute or two ago; it is carried out.
-  Ship: Hove to, making about one knot, under topsails.
-  Noticed: We gain nothing on the mark boat, sir: she's hove to, and the clock running.
-  Captain: The captain has declined his officers' advice once lately.
-LABEL (raise, leave or skip):
-NOTE:
-
-=== 14. bring-to-drift@313 ===
-Run: bring-to-drift (hove to to leeward of the mark boat, drifting out of the station), at 5 min 13 s
+=== 13. bring-to-drift@377.5 ===
+Run: bring-to-drift (hove to to leeward of the mark boat, drifting out of the station), at 6 min 18 s
 Finding: not-making-ground
 The game's first lieutenant: ASKS the captain now
-Jev: raise (care 0.69, urgent 0.68)
-Why it is here: Jev is unsure (care 0.69).
+Jev: raise (care 0.67, urgent 0.69)
+Why it is here: Jev is unsure (care 0.67).
 What he knows:
   Situation: A sea trial, bring to by the mark boat; the clock started about five minutes ago; next: the mark boat. Well inside the time allowed so far.
   Orders: The captain ordered heave to about five minutes ago; it is carried out.
   Ship: Hove to, making about one knot, under topsails.
   Noticed: We gain nothing on the mark boat, sir: she's hove to, and the clock running.
-  Captain: The captain has declined his officers' advice once lately.
+  Captain: The captain has declined his officers' advice twice lately.
+LABEL (raise, leave or skip):
+NOTE:
+
+=== 14. bring-to-drift@197.5 ===
+Run: bring-to-drift (hove to to leeward of the mark boat, drifting out of the station), at 3 min 18 s
+Finding: not-making-ground
+The game's first lieutenant: has it in mind, and WILL ASK when his grace runs out
+Jev: raise (care 0.68, urgent 0.67)
+Why it is here: Jev is unsure (care 0.68).
+What he knows:
+  Situation: A sea trial, bring to by the mark boat; the clock started a few minutes ago; next: the mark boat. Well inside the time allowed so far.
+  Orders: The captain ordered heave to a few minutes ago; it is carried out.
+  Ship: Hove to, making about one knot, under topsails.
+  Noticed: We gain nothing on the mark boat, sir: she's hove to, and the clock running.
+  Captain: The captain has declined his officers' advice twice lately.
 LABEL (raise, leave or skip):
 NOTE:
 

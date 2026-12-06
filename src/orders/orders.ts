@@ -135,11 +135,10 @@ function routeLegs(world: World, spec: Extract<OrderSpec, { kind: "sail-course" 
       return routeFor(ex, world.objects, windDir);
     case "make-for":
       return [{ kind: "reach", point: objectAt(world, spec.target), arrival: CABLE }];
-    case "bring-to": {
-      const station = ex?.kind === "station" && ex.station.object === spec.target
-        ? ex.station : { object: spec.target, within: CABLE, hold: 0, maxSpeed: 1, upwind: 90 };
-      return [stationLeg(station, world.objects, windDir)];
-    }
+    case "bring-to":
+      // The trial's own station: across the start line first, if she has not crossed it yet.
+      if (ex?.kind === "station" && ex.station.object === spec.target) return routeFor(ex, world.objects, windDir);
+      return [stationLeg({ object: spec.target, within: CABLE, hold: 0, maxSpeed: 1, upwind: 90 }, world.objects, windDir)];
     case "round": {
       const mark = objectAt(world, spec.mark);
       const i = ex?.kind === "course" ? ex.course.legs.findIndex((l) => l.kind === "mark" && l.mark === spec.mark) : -1;

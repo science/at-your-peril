@@ -3,6 +3,36 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-05 (bring to: a station of two cables, and a master who allows for her way)
+
+UAT: bringing to by the mark boat was much harder than it looked. A replay of the journal showed
+the drift is fair: hove to, she makes about a knot to leeward (1 to 1.4 knots over the ground),
+which is right for a ship hove to; heaving to stops her way ahead, not the wind's push to
+leeward. But from plain sail she carries 150 to 200 m while the courses are clewed up and the
+main topsail backed, nearly the whole of a one-cable station, and three minutes' drift takes
+another 90 m. The user heaved to 136 m to leeward of the boat and held 154 of the 180 seconds.
+The master did no better: across seeds 1 to 5 he never took his station on seed 2 (a backing
+wind had him start heaving to from to leeward of the boat) and drifted onto the boat on seed 5.
+
+Decided (the user):
+
+- **The station is two cables about the mark boat**, held three minutes as before. The drift
+  stays as it is.
+- **No new hints for the captain.** Heaving to to windward and drifting down through the station
+  is for the player to learn; the orders say only what is to be done.
+- **The master allows for the way she carries.** He heaves to when the spot he wants lies on her
+  track no further ahead than she will run on: her speed times the time to clew up the courses
+  (by the crew's handling) and 35 s more once the main topsail is backed (`heaveToCarry`). His
+  spot is 250 m to windward of the boat, so she drifts down through the station clear of it.
+- **His route for a station crosses the start line first**, as his course routes do. Before, he
+  steered straight for the boat, and on seed 8 a wind shift carried her past the end of the line.
+- Tests: the master takes his station on seeds 1 to 8 with no touch, at least 50 m from the boat
+  once hove to. Under topsails, on seed 5 his beat still passes through the moored boat on the way
+  up: the pilot has no avoidance of objects. Par is sailed under plain sail, where it does not
+  happen. Left as a known limitation.
+- The officers' corpus was regenerated (76 situations, the drift case moved to the leeward edge of
+  the wider station); Jev and the rules agree on all 76.
+
 ## 2026-12-05 (hove to, making sail fills her)
 
 UAT: hove to, the user ordered "set all plain sail" to get under way. The crew set the courses

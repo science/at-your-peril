@@ -158,7 +158,7 @@ export const TRIALS: Record<string, TrialSpec> = {
   },
   "bring-to": {
     title: "Bring to by the mark boat",
-    describe: "Cross the start line, work up to the mark boat seven cables to windward of it, heave to within a cable of her and hold your station three minutes.",
+    describe: "Cross the start line, work up to the mark boat seven cables to windward of it, heave to within two cables of her and hold your station three minutes.",
     layout: () => ({
       objects: [
         buoy("mark-boat", "boat", "the mark boat", 0, 0, ["boat"]),
@@ -166,7 +166,7 @@ export const TRIALS: Record<string, TrialSpec> = {
         buoy("can", "start-l", "the larboard start buoy", -4 * CABLE, -7 * CABLE, ["larboard start"]),
         buoy("can", "start-r", "the starboard start buoy", 4 * CABLE, -7 * CABLE, ["starboard start"]),
       ],
-      exercise: stationExercise("bring-to", "Bring to by the mark boat", { object: "boat", within: CABLE, hold: 180, maxSpeed: 1, upwind: 90, start: ["start-l", "start-r"] }),
+      exercise: stationExercise("bring-to", "Bring to by the mark boat", { object: "boat", within: 2 * CABLE, hold: 180, maxSpeed: 1, upwind: 250, start: ["start-l", "start-r"] }),
       start: { across: 6.5 * CABLE, up: -MILE, heading: BEAT },
     }),
   },

@@ -66,7 +66,7 @@ export const SCENARIOS: CorpusScenario[] = [
   { id: "bring-to-drift", describe: "hove to to leeward of the mark boat, drifting out of the station", trial: "bring-to", seed: 1,
     setup: (w) => {
       const boat = w.objects.find((o) => o.id === "boat")!;
-      Object.assign(w.ship, { x: boat.x - 150 * Math.sin(Math.PI / 4), y: boat.y - 150 * Math.cos(Math.PI / 4), u: 0.5, v: 0, heading: 343 });
+      Object.assign(w.ship, { x: boat.x - 320 * Math.sin(Math.PI / 4), y: boat.y - 320 * Math.cos(Math.PI / 4), u: 0.5, v: 0, heading: 343 });
       Object.assign(w.exercise!.progress, { started: true, startT: 0 }); // put past the start line, the clock running
     },
     orders: [{ at: 0, spec: { kind: "heave-to" } }], seconds: 1200 },

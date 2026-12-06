@@ -16,7 +16,7 @@ import type { Env } from "../sailing/step.ts";
 import type { ShipState } from "../ship/types.ts";
 import type { CrewEvent } from "./events.ts";
 import { setHelmOrder, type HelmOrder } from "./helmsman.ts";
-import { startHeaveTo, startTack } from "./manoeuvres.ts";
+import { heaveToCarry, startHeaveTo, startTack } from "./manoeuvres.ts";
 import type { CrewState } from "./master.ts";
 
 export type RouteLeg =
@@ -25,7 +25,7 @@ export type RouteLeg =
   /** Cross the line a–b to the side `toward` (+1 left of a→b, −1 right). */
   | { kind: "line"; a: Pt; b: Pt; toward: -1 | 1 }
   | { kind: "reach"; point: Pt; arrival: number }
-  /** Make for the point and heave to once within `within` of it. */
+  /** Make for the point and heave to so that she stops there: on her track, at most `within` to either side of it. */
   | { kind: "heave-to"; point: Pt; within: number };
 
 export interface RouteTask {
@@ -77,7 +77,7 @@ export function stepRoute(crew: CrewState, task: RouteTask, ship: ShipState, env
       done = task.net >= 1;
     } else if (leg.kind === "line") done = lineCrossing(leg.a, leg.b, prev, pos) === leg.toward;
     else if (leg.kind === "reach") done = Math.hypot(pos.x - leg.point.x, pos.y - leg.point.y) < leg.arrival;
-    else if (Math.hypot(pos.x - leg.point.x, pos.y - leg.point.y) < leg.within && steer) {
+    else if (steer && stopsAt(ship, leg)) {
       crew.manoeuvre = startHeaveTo(ship, env, crew.weatherliness.closeHauledTwa);
       done = true;
     }
@@ -101,6 +101,18 @@ export function stepRoute(crew: CrewState, task: RouteTask, ship: ShipState, env
   const lane = now.kind === "line" ? Math.max(LINE_LANE, Math.hypot(now.b.x - now.a.x, now.b.y - now.a.y) / 2) : task.lane;
   navigateTo(crew, ship, env, task.aim, lane);
   return events;
+}
+
+/**
+ * Heave to now, and she stops at the point: it lies on her track (within `within` either side)
+ * no further ahead than the way she will carry. Heaving to when she reaches it would carry her a
+ * cable or more past.
+ */
+function stopsAt(ship: ShipState, leg: Extract<RouteLeg, { kind: "heave-to" }>): boolean {
+  const h = (ship.heading * Math.PI) / 180;
+  const dx = leg.point.x - ship.x, dy = leg.point.y - ship.y;
+  const ahead = dx * Math.sin(h) + dy * Math.cos(h), abeam = dx * Math.cos(h) - dy * Math.sin(h);
+  return Math.abs(abeam) <= leg.within && ahead <= heaveToCarry(ship) && ahead >= -leg.within;
 }
 
 /**

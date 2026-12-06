@@ -117,7 +117,35 @@ describe("judging a trial in the world", () => {
     expect(Math.hypot((a!.x + b!.x) / 2 - boat.x, (a!.y + b!.y) / 2 - boat.y) / 185.2).toBeCloseTo(7, 1);
   });
 
-  it("bring-to: heave to within a cable of the mark boat and hold station three minutes", () => {
+  it("bring-to: the station is two cables about the mark boat, held three minutes", () => {
+    const ex = createTrial("bring-to", 1, { par: false }).exercise!;
+    if (ex.kind !== "station") throw new Error("a station trial");
+    expect(ex.station.within / 185.2).toBeCloseTo(2, 5);
+    expect(ex.station.hold).toBe(180);
+  });
+
+  // UAT 2026-12-05: on seed 2 a backing wind had him heave to from to leeward of the boat, and he
+  // never took his station; on seed 5 he drifted down onto the boat. He must allow for the way she
+  // carries while the courses are clewed up and the main topsail backed.
+  it("bring-to: the master takes his station on every seed, clear of the boat", () => {
+    for (let seed = 1; seed <= 8; seed++) {
+      const w = createTrial("bring-to", seed, { par: false });
+      issueOrder(w, { kind: "make-sail", preset: "plain sail" });
+      issueOrder(w, { kind: "bring-to", target: "boat", name: "the mark boat" });
+      const boat = w.objects.find((o) => o.id === "boat")!;
+      const events: GameEvent[] = [];
+      let closest = Infinity; // once hove to: drifting down, she keeps clear of the boat
+      for (let i = 0; i < 2 * 3600 * 2 && !w.exercise!.progress.finished; i++) {
+        events.push(...stepWorld(w));
+        if (w.crew.manoeuvre?.kind === "heave-to") closest = Math.min(closest, Math.hypot(w.ship.x - boat.x, w.ship.y - boat.y));
+      }
+      expect(w.exercise!.progress.finished, `seed ${seed}`).toBe(true);
+      expect(events.filter((e) => e.type === "ContactStarted"), `seed ${seed}`).toEqual([]);
+      expect(closest, `seed ${seed}: closest to the boat hove to (m)`).toBeGreaterThan(50);
+    }
+  });
+
+  it("bring-to: heave to by the mark boat and hold station three minutes", () => {
     const w = createTrial("bring-to", 1, { par: false });
     issueOrder(w, { kind: "make-sail", preset: "plain sail" });
     issueOrder(w, { kind: "bring-to", target: "boat", name: "the mark boat" });

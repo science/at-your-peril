@@ -96,6 +96,17 @@ export function startWear(ship: ShipState, env: Env, closeHauledTwa: number): Ma
   return begin("wear", "up helm", ship, env, closeHauledTwa);
 }
 
+const BACKED_CARRY = 35; // s: at her speed when the main topsail is backed, the way she still carries
+
+/**
+ * How far ahead she will lie when hove to, given now: she runs on at her speed while the courses
+ * are clewed up, and her way comes off slowly once the main topsail is backed. The master heaves
+ * to this far short of where he wants her to stop.
+ */
+export function heaveToCarry(ship: ShipState): number {
+  return Math.max(0, ship.u) * (CLEW_UP_COURSES / handlingModifiers(ship.crew).handling + BACKED_CARRY);
+}
+
 export function startHeaveTo(ship: ShipState, env: Env, closeHauledTwa: number): ManoeuvreState {
   return begin("heave-to", "haul up the courses", ship, env, closeHauledTwa);
 }

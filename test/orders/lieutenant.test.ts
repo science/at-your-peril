@@ -261,8 +261,8 @@ describe("the course", () => {
   it("drifting off her station by the mark boat: he asks to bring her to again", () => {
     const w = createTrial("bring-to");
     const boat = w.objects.find((o) => o.id === "boat")!;
-    // Hove to a cable and a half to leeward of the boat: she will drift out of her station.
-    Object.assign(w.ship, { x: boat.x - 150 * Math.sin(Math.PI / 4), y: boat.y - 150 * Math.cos(Math.PI / 4), u: 0.5, v: 0, heading: 343 });
+    // Hove to near the leeward edge of her station, two cables about the boat: she will drift out of it.
+    Object.assign(w.ship, { x: boat.x - 320 * Math.sin(Math.PI / 4), y: boat.y - 320 * Math.cos(Math.PI / 4), u: 0.5, v: 0, heading: 343 });
     Object.assign(w.exercise!.progress, { started: true, startT: 0 }); // put past the start line, the clock running
     issueOrder(w, { kind: "heave-to" });
     const { all, hit } = until(w, "Inquiry", 900);
