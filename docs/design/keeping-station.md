@@ -11,8 +11,8 @@ Playing the hoy (`journal/2026-12-06T07-10-19-hoy.jsonl`), the user steered by h
 minutes of game time on sail: "set topsails", "take sails in", "belay", "reduce sail" three times,
 "set close reefed topsails", "set topsails" again. Two orders that named the hoy went astray:
 "set course to the hoy" ended in "I see no mark hereabouts", and "lay alonside the hoy" (a typo)
-was read as "bring to". The captain had no order for what he wanted: keep pace with that vessel,
-close her slowly, or open the distance. So he worked the canvas himself, like a topman.
+was read as "bring to". The captain had no order for what was wanted: keep pace with that vessel,
+close her slowly, or open the distance. So the canvas was worked by hand, like a topman's work.
 
 The master already matches a vessel's speed, but only while laying her aboard
 (`src/crew/alongside.ts`: a ladder of shivered topsails, one more each time she is too fast). A

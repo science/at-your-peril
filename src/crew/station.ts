@@ -1,0 +1,222 @@
+/**
+ * Keeping station on a vessel (docs/design/keeping-station.md, sections 1 and 2): the master
+ * matches her speed while the captain steers, or he cons the ship to a station on her, closing on
+ * her or separating from her at a rate.
+ *
+ * - **Match:** he holds her distance ahead or astern of us, measured along our own heading, at what
+ *   it was when he was told. Her speed along our heading, plus a correction for the drift. The
+ *   helm stays the captain's.
+ * - **Station:** a point fixed in her frame (so far on her bow, so far off), or a distance astern
+ *   on her track, so the frigate turns where she turned. He steers for the ground velocity that
+ *   brings us there: hers, plus the point's own motion, plus a correction toward it.
+ * - **Close and separate:** a station on the line from her to us, sliding in or out along it at
+ *   the rate given until the distance given, and kept there.
+ *
+ * He works only from his sightings of her (`estimate.ts`): until he has her speed (about a minute)
+ * he leaves the helm and the sail as they are. Her speed is held by the speed keeper.
+ */
+import { norm180, norm360, toDeg } from "../core/angles.ts";
+import { CABLE, KNOT, toKnots } from "../core/units.ts";
+import type { Env } from "../sailing/step.ts";
+import type { ShipClass, ShipState } from "../ship/types.ts";
+import { steerCourse } from "./alongside.ts";
+import { createEstimate, observe, type VesselEstimate } from "./estimate.ts";
+import type { CrewEvent } from "./events.ts";
+import type { CrewState } from "./master.ts";
+import { createKeeper, keepSpeed, release, type KeepLimits, type SpeedKeeper } from "./speed-keeper.ts";
+
+export type StationMode = "match" | "station" | "close" | "separate";
+/**
+ * Where the station lies: `astern` metres on her track; or on `bearing` from her bow (degrees, +
+ * to her starboard: 90 her starboard beam, 135 her starboard quarter) `range` metres off.
+ */
+export type StationAt = { astern: number } | { bearing: number; range: number };
+
+export interface StationOrder {
+  mode: StationMode;
+  vessel: string;
+  at?: StationAt;
+  /** Closing or separating: the rate (kn; none given, the best he can, easing near the end) and the distance to stop at (m). */
+  rateKn?: number;
+  until?: number;
+}
+
+/** The vessel as she is (the world refreshes it each step; he sees her only by his sightings). */
+export interface StationTarget { id: string; x: number; y: number; heading: number; east: number; north: number; halfBeam: number }
+
+export interface StationTask extends StationOrder {
+  target: StationTarget;
+  limits: KeepLimits;
+  est: VesselEstimate;
+  keeper: SpeedKeeper;
+  /** Conned by the master (all but matching her speed). */
+  conned: boolean;
+  /** Matching: her distance ahead of us along our heading to hold (m), fixed once he has her figure. */
+  ahead?: number;
+  /** Closing or separating: the line from her to us in her frame (unit, ahead and to starboard), and the station's distance along it now (m). */
+  line?: { ahead: number; starboard: number };
+  range?: number;
+  /** Her track, as he has put her: for a station astern on it. */
+  track: { x: number; y: number; t: number }[];
+  judged: boolean;
+  reported: boolean;
+  t: number;
+}
+
+/** Moving the station toward her, the most it runs ahead of the frigate (m). */
+const LEAD = CABLE;
+const K_MATCH = 1 / 60, MAX_MATCH_KN = 1; // per s; the most he adds or takes off for the drift
+const K_CONN = 1 / 90, MAX_CONN_KN = 2;
+const MIN_WAY_KN = 1; // along her course, the least way he keeps when dropping back
+const MOST_OFF = 60; // deg: the most he turns off her course to reach the station
+const BEST_KN = 4, EASE_KN = 0.5, EASE_OVER = 3 * CABLE; // closing with no rate: up to 4 knots, easing to half a knot at the end
+const CROSS_ASTERN = 60; // m: passing from one side of her to the other, he goes this far under her stern
+const TRACK_EVERY = 10; // s between points of her track
+
+export function keepStation(crew: CrewState, order: StationOrder, target: StationTarget, limits: KeepLimits): StationTask {
+  const conned = order.mode !== "match";
+  if (conned) { crew.task = null; crew.route = null; }
+  const task: StationTask = { ...order, target, limits, est: createEstimate(), keeper: createKeeper(), conned, track: [], judged: false, reported: false, t: 0 };
+  crew.station = task;
+  return task;
+}
+
+/** His work is done or ended: every sail he spilled is filled. */
+export function endStation(crew: CrewState, ship: ShipState): void {
+  if (crew.station) release(ship, crew.station.keeper);
+  crew.station = null;
+}
+
+/** One step of keeping station. */
+export function stepStation(crew: CrewState, task: StationTask, ship: ShipState, cls: ShipClass, env: Env, dt: number): CrewEvent[] {
+  task.t += dt;
+  observe(task.est, task.t, ship, task.target);
+  const est = task.est;
+  if (!est.ready) return [];
+  const events: CrewEvent[] = [];
+  if (!task.judged) {
+    task.judged = true;
+    events.push({ type: "VesselJudged", speedKn: Math.round(toKnots(est.speed!) * 4) / 4, course: Math.round(est.course!) });
+  }
+  // Where he reckons she is now, her way, and her frame (her course; her heading if she lies still).
+  const last = est.sightings[est.sightings.length - 1]!;
+  const her = { x: est.x! + est.east! * (task.t - last.t), y: est.y! + est.north! * (task.t - last.t) };
+  const v = { x: est.east!, y: est.north! };
+  const course = est.speed! > 0.5 * KNOT ? est.course! : task.target.heading;
+  const C = (course * Math.PI) / 180, f = { x: Math.sin(C), y: Math.cos(C) }, s = { x: Math.cos(C), y: -Math.sin(C) };
+  const offset = { ahead: (ship.x - her.x) * f.x + (ship.y - her.y) * f.y, starboard: (ship.x - her.x) * s.x + (ship.y - her.y) * s.y };
+  const range = Math.hypot(offset.ahead, offset.starboard);
+  if (task.t - (task.track[task.track.length - 1]?.t ?? -Infinity) >= TRACK_EVERY) {
+    task.track.push({ ...her, t: task.t });
+    if (task.track.length > 400) task.track.shift();
+  }
+  const H = (ship.heading * Math.PI) / 180, h = { x: Math.sin(H), y: Math.cos(H) };
+
+  if (!task.conned) {
+    // Matching: her distance ahead of us along our heading, held.
+    const ahead = (her.x - ship.x) * h.x + (her.y - ship.y) * h.y;
+    task.ahead ??= ahead;
+    const corr = clamp((ahead - task.ahead) * K_MATCH, MAX_MATCH_KN * KNOT);
+    const want = v.x * h.x + v.y * h.y + corr - (env.current.east * h.x + env.current.north * h.y);
+    events.push(...keepSpeed(task.keeper, crew, ship, cls, env, Math.max(0, want), dt, task.limits));
+    return events;
+  }
+
+  // The station point (in the world) and its own velocity over the ground.
+  let point: { x: number; y: number }, base = { ...v };
+  let distance = 0; // the station's distance from her, for the tolerance
+  if (task.mode === "close" || task.mode === "separate") {
+    if (!task.line) {
+      task.line = range > 1 ? { ahead: offset.ahead / range, starboard: offset.starboard / range } : { ahead: -1, starboard: 0 };
+      task.range = range;
+    }
+    const until = task.until ?? (task.mode === "close" ? CABLE : Infinity);
+    const sign = task.mode === "close" ? -1 : 1;
+    const left = Math.abs(task.range! - until);
+    // No rate given: the best he can, easing to half a knot over the last cables.
+    const rateKn = task.rateKn ?? EASE_KN + (BEST_KN - EASE_KN) * Math.min(1, Math.abs(range - until) / EASE_OVER);
+    let step = rateKn * KNOT * dt;
+    if (Math.abs(task.range! - range) > LEAD) step = 0; // the frigate has fallen behind her station: wait for her
+    const moving = left > 1e-6 && step > 0;
+    task.range = moving ? task.range! + sign * Math.min(step, left) : task.range!;
+    distance = task.range!;
+    const l = task.line;
+    point = { x: her.x + (f.x * l.ahead + s.x * l.starboard) * task.range!, y: her.y + (f.y * l.ahead + s.y * l.starboard) * task.range! };
+    if (moving) { const w = sign * rateKn * KNOT; base = { x: v.x + (f.x * l.ahead + s.x * l.starboard) * w, y: v.y + (f.y * l.ahead + s.y * l.starboard) * w }; }
+  } else if (task.at && "astern" in task.at) {
+    distance = task.at.astern;
+    const p = astern(task.track, her, f, task.at.astern);
+    point = p.point;
+    const sp = est.speed!;
+    base = { x: p.dir.x * sp, y: p.dir.y * sp };
+  } else {
+    const at = task.at && "bearing" in task.at ? task.at : { bearing: 180, range: CABLE };
+    distance = at.range;
+    const b = (at.bearing * Math.PI) / 180;
+    const ahead = Math.cos(b) * at.range, starboard = Math.sin(b) * at.range;
+    point = { x: her.x + f.x * ahead + s.x * starboard, y: her.y + f.y * ahead + s.y * starboard };
+    // From the other side of her, he goes under her stern first.
+    const clear = task.target.halfBeam + 30;
+    if (Math.sign(offset.starboard) !== Math.sign(starboard) && offset.ahead > -CROSS_ASTERN + 10 && Math.abs(starboard) > clear) {
+      point = { x: her.x - f.x * CROSS_ASTERN + s.x * Math.sign(offset.starboard || 1) * clear * 0.5, y: her.y - f.y * CROSS_ASTERN + s.y * Math.sign(offset.starboard || 1) * clear * 0.5 };
+    }
+  }
+  const e = { x: point.x - ship.x, y: point.y - ship.y };
+  const corr = { x: e.x * K_CONN, y: e.y * K_CONN }, cm = Math.hypot(corr.x, corr.y), cap = MAX_CONN_KN * KNOT;
+  if (cm > cap) { corr.x *= cap / cm; corr.y *= cap / cm; }
+  const want = { x: base.x + corr.x, y: base.y + corr.y };
+  if (task.mode === "close" && task.line) {
+    // Closing: never faster toward her than the rate, eased by how far the frigate herself is from the end.
+    const until = task.until ?? CABLE, l = task.line;
+    const towardHer = { x: -(f.x * l.ahead + s.x * l.starboard), y: -(f.y * l.ahead + s.y * l.starboard) };
+    const cap = Math.min(task.rateKn ?? BEST_KN, EASE_KN + (BEST_KN - EASE_KN) * Math.min(1, Math.max(0, range - until) / EASE_OVER)) * KNOT;
+    const c = (want.x - v.x) * towardHer.x + (want.y - v.y) * towardHer.y;
+    if (c > cap) { want.x -= (c - cap) * towardHer.x; want.y -= (c - cap) * towardHer.y; }
+  }
+  // Never turn round to drop back: some way along her course, and no more than MOST_OFF off it.
+  const bm = Math.hypot(base.x, base.y), bu = bm > 0.3 * KNOT ? { x: base.x / bm, y: base.y / bm } : f;
+  const bn = { x: bu.y, y: -bu.x };
+  let along = want.x * bu.x + want.y * bu.y, across = want.x * bn.x + want.y * bn.y;
+  along = Math.max(along, MIN_WAY_KN * KNOT);
+  const most = Math.tan((MOST_OFF * Math.PI) / 180) * along;
+  across = Math.max(-most, Math.min(most, across));
+  const go = { x: bu.x * along + bn.x * across, y: bu.y * along + bn.y * across };
+  const heading = norm360(toDeg(Math.atan2(go.x, go.y)));
+  steerCourse(crew, heading, env);
+  const speed = Math.hypot(go.x, go.y);
+  const off = Math.abs(norm180(heading - ship.heading));
+  const through = off > 45 ? speed : go.x * h.x + go.y * h.y;
+  const u = through - (env.current.east * h.x + env.current.north * h.y);
+  for (const x of keepSpeed(task.keeper, crew, ship, cls, env, Math.max(0, u), dt, task.limits)) {
+    if (x.type === "SpeedBeyond" && x.why === "heels" && task.rateKn === undefined && task.mode === "close") continue; // closing as best he can: no remark
+    events.push(x);
+  }
+  // On station: within a quarter of the distance (at least 25 m), at her speed.
+  const settled = task.mode === "close" || task.mode === "separate" ? Math.abs(task.range! - (task.until ?? (task.mode === "close" ? CABLE : Infinity))) < 1 : true;
+  const rel = Math.hypot(ship.u * h.x - v.x + env.current.east, ship.u * h.y - v.y + env.current.north);
+  if (!task.reported && settled && Math.hypot(e.x, e.y) < Math.max(25, distance / 4) && rel < 0.5 * KNOT) {
+    task.reported = true;
+    events.push({ type: "OnStation", mode: task.mode, range: Math.round(range) });
+  }
+  return events;
+}
+
+/** The point `distance` astern of her along her track (newest first), and the track's direction there. */
+function astern(track: { x: number; y: number }[], her: { x: number; y: number }, f: { x: number; y: number }, distance: number) {
+  let left = distance, from = her;
+  for (let i = track.length - 1; i >= 0; i--) {
+    const p = track[i]!, d = Math.hypot(from.x - p.x, from.y - p.y);
+    if (d >= left && d > 1e-6) {
+      const u = { x: (from.x - p.x) / d, y: (from.y - p.y) / d };
+      return { point: { x: from.x - u.x * left, y: from.y - u.y * left }, dir: u };
+    }
+    left -= d;
+    from = p;
+  }
+  // The track is too short: straight astern of where it begins, along her course.
+  return { point: { x: from.x - f.x * left, y: from.y - f.y * left }, dir: f };
+}
+
+function clamp(v: number, most: number): number {
+  return Math.max(-most, Math.min(most, v));
+}

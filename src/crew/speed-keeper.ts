@@ -64,6 +64,9 @@ export interface KeepLimits {
 
 export interface SpeedKeeper {
   ladder: readonly SpillStep[];
+  /** Seconds to man the braces, and to wait after a change before judging it (HANDS_TO_BRACES, SETTLE unless stationed ready). */
+  hands: number;
+  settle: number;
   /** Rungs in force (0: every sail drawing). */
   rung: number;
   /** A change given but not yet at the braces. */
@@ -83,8 +86,11 @@ export interface SpeedKeeper {
   t: number;
 }
 
-export function createKeeper(ladder: readonly SpillStep[] = STATION_LADDER): SpeedKeeper {
-  return { ladder, rung: 0, pending: null, changedAt: -SETTLE, pinnedSince: null, cannot: null, rightSince: null, seen: {}, lastU: null, accel: 0, t: 0 };
+/** Ranging up alongside, the hands stand by the braces and the master watches her closely. */
+export const READY = { hands: 3, settle: 20 };
+
+export function createKeeper(ladder: readonly SpillStep[] = STATION_LADDER, timing: { hands: number; settle: number } = { hands: HANDS_TO_BRACES, settle: SETTLE }): SpeedKeeper {
+  return { ladder, ...timing, rung: 0, pending: null, changedAt: -timing.settle, pinnedSince: null, cannot: null, rightSince: null, seen: {}, lastU: null, accel: 0, t: 0 };
 }
 
 /** Where her speed is going (m/s): what he judges her by. */
@@ -92,8 +98,11 @@ export function headingFor(k: SpeedKeeper, u: number): number {
   return u + ANSWER * k.accel;
 }
 
-/** One step: hold her speed through the water at `want` (m/s). */
-export function keepSpeed(k: SpeedKeeper, crew: CrewState, ship: ShipState, cls: ShipClass, env: Env, want: number, dt: number, limits: KeepLimits): CrewEvent[] {
+/**
+ * One step: hold her speed through the water at `want` (m/s). Without `limits` (and the class) he
+ * only spills and fills, never changing the sail plan: laying her aboard, the sail is the captain's.
+ */
+export function keepSpeed(k: SpeedKeeper, crew: CrewState, ship: ShipState, cls: ShipClass | null, env: Env, want: number, dt: number, limits: KeepLimits | null): CrewEvent[] {
   k.t += dt;
   if (k.lastU !== null) k.accel += ((ship.u - k.lastU) / dt - k.accel) * Math.min(1, dt / ACCEL_TAU);
   k.lastU = ship.u;
@@ -101,9 +110,9 @@ export function keepSpeed(k: SpeedKeeper, crew: CrewState, ship: ShipState, cls:
     setRung(ship, k, k.pending.rung);
     k.pending = null;
   }
-  if (k.pending || k.t - k.changedAt < SETTLE) return [];
+  if (k.pending || k.t - k.changedAt < k.settle) return [];
   const going = headingFor(k, ship.u), errKn = toKnots(going - want);
-  const most = safeRungs(k, ship, cls, limits);
+  const most = cls && limits ? safeRungs(k, ship, cls, limits) : k.ladder.length;
   if (k.rung > most) { give(k, most); return []; } // the wind has risen: fill what may not shiver
   if (Math.abs(errKn) <= SLACK_KN) {
     k.pinnedSince = null;
@@ -125,7 +134,7 @@ export function keepSpeed(k: SpeedKeeper, crew: CrewState, ship: ShipState, cls:
   }
   // The fine ladder is at its end: after a while, the sail plan.
   k.pinnedSince ??= k.t;
-  if (k.t - k.pinnedSince < PINNED || crew.sails.plan) return [];
+  if (!cls || !limits || k.t - k.pinnedSince < PINNED || crew.sails.plan) return [];
   const change = errKn > 0 ? "less" : "more";
   const next = nextPlan(cls, sailMap(ship), change);
   const ladder = cls.sailLadder;
@@ -147,7 +156,7 @@ export function keepSpeed(k: SpeedKeeper, crew: CrewState, ship: ShipState, cls:
 
 /** He gives the word for `rung`: it reaches the braces once they are manned. */
 function give(k: SpeedKeeper, rung: number): void {
-  k.pending = { rung, at: k.t + HANDS_TO_BRACES };
+  k.pending = { rung, at: k.t + k.hands };
 }
 
 /** Put `n` rungs in force: those sails spilled or aback, the rest drawing. */

@@ -8,6 +8,7 @@
  * the mark can be fetched on the present tack, steer for it.
  */
 import { stepAlongside, type AlongsideTask } from "./alongside.ts";
+import { stepStation, type StationTask } from "./station.ts";
 import type { Rng } from "../core/rng.ts";
 import { NAUTICAL_MILE, CABLE } from "../core/units.ts";
 import type { Env } from "../sailing/step.ts";
@@ -42,11 +43,13 @@ export interface CrewState {
   task: BeatTask | AlongsideTask | null;
   /** A route of legs being followed (sea trials: marks, lines, gates). */
   route: RouteTask | null;
+  /** Keeping station on a vessel, matching her speed, closing or separating (crew/station.ts). */
+  station: StationTask | null;
   weatherliness: Weatherliness;
 }
 
 export function createCrew(weatherliness: Weatherliness, order: HelmOrder): CrewState {
-  return { helm: createHelm(order), sails: createSailHandling(), manoeuvre: null, task: null, route: null, weatherliness };
+  return { helm: createHelm(order), sails: createSailHandling(), manoeuvre: null, task: null, route: null, station: null, weatherliness };
 }
 
 /** Steer as ordered (cancels any manoeuvre or task). */
@@ -74,7 +77,7 @@ export function beatTo(crew: CrewState, mark: { x: number; y: number }, opts: { 
 }
 
 /** One step of the crew's work, before the ship is stepped. */
-export function stepCrew(crew: CrewState, ship: ShipState, env: Env, dt: number, rng: Rng): CrewEvent[] {
+export function stepCrew(crew: CrewState, ship: ShipState, env: Env, dt: number, rng: Rng, cls?: ShipClass): CrewEvent[] {
   const events: CrewEvent[] = stepSailHandling(crew.sails, ship, dt);
   if (crew.manoeuvre) {
     events.push(...stepManoeuvre(crew.manoeuvre, ship, crew.helm, env, dt));
@@ -83,6 +86,7 @@ export function stepCrew(crew: CrewState, ship: ShipState, env: Env, dt: number,
   if (crew.route) events.push(...stepRoute(crew, crew.route, ship, env, !crew.manoeuvre));
   else if (crew.task?.kind === "beat" && !crew.manoeuvre) events.push(...stepBeat(crew, crew.task, ship, env));
   else if (crew.task?.kind === "alongside" && !crew.manoeuvre) events.push(...stepAlongside(crew, crew.task, ship, env, dt));
+  if (crew.station && cls && !crew.manoeuvre) events.push(...stepStation(crew, crew.station, ship, cls, env, dt));
   steer(crew.helm, ship, env, dt, rng);
   return events;
 }

@@ -1,0 +1,145 @@
+/**
+ * The station task (docs/design/keeping-station.md, K4): match her speed with the captain at the
+ * helm; or, conned by the master, keep station on her, close on her or separate from her. Here
+ * the vessel is moved by the test, as the world moves the hoy; the master sees her only by his
+ * sightings.
+ */
+import { describe, expect, it } from "vitest";
+import { Rng } from "../../src/core/rng.ts";
+import { CABLE, KNOT, knots, toKnots } from "../../src/core/units.ts";
+import type { CrewEvent } from "../../src/crew/events.ts";
+import { createCrew, stepCrew, type CrewState } from "../../src/crew/master.ts";
+import { keepStation, type StationOrder } from "../../src/crew/station.ts";
+import { stepShip, type Env } from "../../src/sailing/step.ts";
+import { APOLLO } from "../../src/ship/classes/apollo.ts";
+import { createShip } from "../../src/ship/ship.ts";
+import type { ShipState } from "../../src/ship/types.ts";
+
+const DT = 0.5;
+const env: Env = { wind: { dir: 0, speed: knots(14) }, waveHeight: 0, current: { east: 0, north: 0 } };
+const rad = (d: number) => (d * Math.PI) / 180;
+const LIMITS = { ceiling: "all plain sail", floor: "close-reefed topsails", windKn: 14, topKn: 15.4 };
+
+interface Her { x: number; y: number; heading: number; kn: number }
+interface Run { ship: ShipState; crew: CrewState; her: Her; events: { t: number; e: CrewEvent }[]; t: number; ranges: number[]; track: { x: number; y: number }[] }
+
+/** The frigate heading east under topsails at `x`, `y` from the start (her own place), `her` on her course; then `order`. */
+function setup(her: Her, order: StationOrder | null, us = { x: 0, y: 0, heading: 90 }): Run {
+  const ship = createShip(APOLLO, { name: "Test", preset: "topsails", heading: us.heading, speed: knots(5) });
+  ship.x = us.x; ship.y = us.y;
+  const crew = createCrew({ closeHauledTwa: 62, madeGoodTwa: 68 }, { kind: "course", heading: us.heading });
+  const r: Run = { ship, crew, her: { ...her }, events: [], t: 0, ranges: [], track: [] };
+  if (order) keepStation(crew, order, target(r), LIMITS);
+  return r;
+}
+const target = (r: Run) => ({ id: "hoy", x: r.her.x, y: r.her.y, heading: r.her.heading, east: Math.sin(rad(r.her.heading)) * r.her.kn * KNOT, north: Math.cos(rad(r.her.heading)) * r.her.kn * KNOT, halfBeam: 3 });
+const rng = new Rng(1);
+/** Run `seconds`; `turn(t)` may change her course. */
+function run(r: Run, seconds: number, turn?: (t: number, her: Her) => void) {
+  for (let s = 0; s < seconds; s += DT) {
+    turn?.(r.t, r.her);
+    r.her.x += Math.sin(rad(r.her.heading)) * r.her.kn * KNOT * DT;
+    r.her.y += Math.cos(rad(r.her.heading)) * r.her.kn * KNOT * DT;
+    if (r.crew.station) { r.crew.station.target = target(r); r.crew.station.limits = LIMITS; }
+    for (const e of stepCrew(r.crew, r.ship, env, DT, rng, APOLLO)) r.events.push({ t: r.t, e });
+    stepShip(r.ship, APOLLO, env, DT, rng);
+    r.t += DT;
+    r.ranges.push(Math.hypot(r.her.x - r.ship.x, r.her.y - r.ship.y));
+    r.track.push({ x: r.ship.x, y: r.ship.y });
+  }
+}
+/** Where we lie from her: metres ahead of her and to her starboard. */
+function fromHer(r: Run) {
+  const h = rad(r.her.heading), dx = r.ship.x - r.her.x, dy = r.ship.y - r.her.y;
+  return { ahead: dx * Math.sin(h) + dy * Math.cos(h), starboard: dx * Math.cos(h) - dy * Math.sin(h) };
+}
+const said = (r: Run, type: string) => r.events.filter((x) => x.e.type === type);
+const relKn = (r: Run) => toKnots(Math.hypot(Math.sin(rad(r.ship.heading)) * r.ship.u - Math.sin(rad(r.her.heading)) * r.her.kn * KNOT, Math.cos(rad(r.ship.heading)) * r.ship.u - Math.cos(rad(r.her.heading)) * r.her.kn * KNOT));
+
+describe("match her speed, the captain at the helm", () => {
+  it("abeam of her on the same course, she stays abeam", () => {
+    const r = setup({ x: 0, y: -150, heading: 90, kn: 4 }, { mode: "match", vessel: "hoy" });
+    run(r, 900);
+    expect(Math.abs(fromHer(r).ahead)).toBeLessThan(40);
+    expect(r.crew.helm.order).toMatchObject({ kind: "course", heading: 90 }); // he never touched the helm
+  });
+
+  it("two cables astern of her, the distance holds", () => {
+    const r = setup({ x: 2 * CABLE, y: 0, heading: 90, kn: 4 }, { mode: "match", vessel: "hoy" });
+    run(r, 900);
+    expect(Math.abs(fromHer(r).ahead + 2 * CABLE)).toBeLessThan(40);
+  });
+
+  it("he tells the captain her speed once he has it, and only once", () => {
+    const r = setup({ x: 0, y: -150, heading: 90, kn: 4 }, { mode: "match", vessel: "hoy" });
+    run(r, 300);
+    const e = said(r, "VesselJudged");
+    expect(e.length).toBe(1);
+    expect(e[0]!.t).toBeLessThan(90);
+    expect((e[0]!.e as { speedKn: number }).speedKn).toBeCloseTo(4, 0);
+  });
+});
+
+describe("keep station on her, the master conning", () => {
+  it("on her lee beam, half a cable off: there within a quarter of the distance, at her speed, reported once", () => {
+    const r = setup({ x: 600, y: 300, heading: 90, kn: 4 }, { mode: "station", vessel: "hoy", at: { bearing: 90, range: CABLE / 2 } }, { x: 0, y: 0, heading: 90 });
+    run(r, 1500);
+    const f = fromHer(r);
+    expect(Math.abs(f.ahead)).toBeLessThan(25);
+    expect(Math.abs(f.starboard - CABLE / 2)).toBeLessThan(25);
+    expect(relKn(r)).toBeLessThan(0.5);
+    expect(said(r, "OnStation").length).toBe(1);
+  });
+
+  it("a cable astern on her track: when she turns, the frigate turns where she turned", () => {
+    const r = setup({ x: 400, y: 0, heading: 90, kn: 4 }, { mode: "station", vessel: "hoy", at: { astern: CABLE } });
+    let turnedAt = null as { x: number; y: number } | null;
+    run(r, 2100, (t, her) => { if (t >= 900 && her.heading === 90) { her.heading = 140; turnedAt = { x: her.x, y: her.y }; } });
+    const f = fromHer(r);
+    expect(Math.abs(f.ahead + CABLE)).toBeLessThan(45);
+    expect(Math.abs(f.starboard)).toBeLessThan(45);
+    expect(turnedAt).not.toBeNull();
+    const p = turnedAt!;
+    expect(Math.min(...r.track.map((q) => Math.hypot(q.x - p.x, q.y - p.y)))).toBeLessThan(60);
+  });
+
+  it("from the wrong side, he passes under her stern, never across her bows or through her", () => {
+    const r = setup({ x: 300, y: -60, heading: 90, kn: 4 }, { mode: "station", vessel: "hoy", at: { bearing: 90, range: CABLE / 2 } }, { x: 0, y: 0, heading: 90 });
+    run(r, 1800);
+    expect(Math.min(...r.ranges)).toBeGreaterThan(30);
+    const f = fromHer(r);
+    expect(Math.abs(f.starboard - CABLE / 2)).toBeLessThan(30);
+  });
+});
+
+describe("close on her, and separate from her", () => {
+  it("close at a knot from four cables until a cable: the range falls at about a knot, then holds", () => {
+    const r = setup({ x: 4 * CABLE, y: 0, heading: 90, kn: 4 }, { mode: "close", vessel: "hoy", rateKn: 1, until: CABLE });
+    run(r, 2400);
+    // Through the middle of the approach, a knot's closing, give or take.
+    const i0 = r.ranges.findIndex((d) => d < 3.5 * CABLE), i1 = r.ranges.findIndex((d) => d < 2 * CABLE);
+    expect(i0).toBeGreaterThan(0);
+    expect(i1).toBeGreaterThan(i0);
+    const kn = toKnots((r.ranges[i0]! - r.ranges[i1]!) / ((i1 - i0) * DT));
+    expect(kn).toBeGreaterThan(0.7);
+    expect(kn).toBeLessThan(1.4);
+    expect(Math.abs(r.ranges[r.ranges.length - 1]! - CABLE)).toBeLessThan(35);
+    expect(said(r, "OnStation").length).toBe(1);
+  });
+
+  it("close with no rate given: quicker far off, easing over the last cable, and stopping at a cable", () => {
+    const r = setup({ x: 8 * CABLE, y: 0, heading: 90, kn: 4 }, { mode: "close", vessel: "hoy" });
+    run(r, 2400);
+    const i0 = r.ranges.findIndex((d) => d < 7 * CABLE), i1 = r.ranges.findIndex((d) => d < 5 * CABLE);
+    expect(toKnots((r.ranges[i0]! - r.ranges[i1]!) / ((i1 - i0) * DT))).toBeGreaterThan(1.5);
+    expect(Math.abs(r.ranges[r.ranges.length - 1]! - CABLE)).toBeLessThan(35);
+    expect(Math.min(...r.ranges)).toBeGreaterThan(CABLE - 40);
+  });
+
+  it("separate at a knot from a cable abeam until three cables off", () => {
+    const r = setup({ x: 0, y: -CABLE, heading: 90, kn: 4 }, { mode: "separate", vessel: "hoy", rateKn: 1, until: 3 * CABLE });
+    run(r, 2400);
+    expect(Math.abs(r.ranges[r.ranges.length - 1]! - 3 * CABLE)).toBeLessThan(40);
+    expect(said(r, "OnStation").length).toBe(1);
+  });
+});

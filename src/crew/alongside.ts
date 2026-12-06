@@ -17,11 +17,12 @@ import type { Hand } from "../core/marks.ts";
 import type { Env } from "../sailing/step.ts";
 import { groundVelocity } from "../sailing/apparent.ts";
 import { NO_CURRENT } from "../sea/effects.ts";
-import type { ShipState, TrimGroupId } from "../ship/types.ts";
+import type { ShipState } from "../ship/types.ts";
 import type { CrewEvent } from "./events.ts";
 import { setHelmOrder } from "./helmsman.ts";
 import type { CrewState } from "./master.ts";
 import { navigateTo } from "./pilot.ts";
+import { createKeeper, keepSpeed, READY, release, type SpeedKeeper, type SpillStep } from "./speed-keeper.ts";
 
 export interface AlongsideTask {
   kind: "alongside";
@@ -31,9 +32,8 @@ export interface AlongsideTask {
   target: { x: number; y: number; heading: number; speed: number; halfBeam: number };
   /** Which of her sides the frigate lies on. */
   side: Hand;
-  /** How many of the spill steps are in force (0: every sail drawing), and when that last changed (s since the task began). */
-  spill: number;
-  changed: number;
+  /** His speed keeper: the sails he spills to hold her speed (crew/speed-keeper.ts). */
+  keeper: SpeedKeeper;
   /** Seconds since the task began. */
   t: number;
   /** Reported alongside (once). */
@@ -42,7 +42,7 @@ export interface AlongsideTask {
   ownHalfBeam: number;
 }
 
-type Spill = readonly { group: TrimGroupId; mode: "luff" | "aback" }[];
+type Spill = readonly SpillStep[];
 /**
  * The sails he spills, in order, to slow her. On her lee side: the main topsail first, then the
  * mizzen, so the sails still drawing are forward and the frigate tends to fall off, away from her.
@@ -57,7 +57,6 @@ const SPILL_WEATHER: Spill = [
   { group: "fore", mode: "luff" }, { group: "main", mode: "luff" }, { group: "spanker", mode: "luff" },
   { group: "mizzen", mode: "luff" }, { group: "mizzen", mode: "aback" },
 ];
-const SPILL_GROUPS: readonly TrimGroupId[] = ["fore", "main", "mizzen", "spanker"];
 const GAP = 2; // m: rail to rail he aims for
 const ABAFT = 3; // m: the frigate's middle this far abaft hers ("exactly a-breast or a little abaft", Steel p. 340)
 const ABREAST = 6; // m: within this of his place fore and aft, he closes her side
@@ -65,14 +64,11 @@ const STAND_OFF = 15;
 const CROSS_ASTERN = 60; // m: crossing her wake from the wrong side, he makes for a point this far astern of her // m: the most he keeps off her side while coming up from astern
 const QUARTER_ASTERN = 80, QUARTER_OUT = 40; // m: the point on her quarter he chases for
 const FAR = 400; // m: beyond this he chases her; inside, he ranges up
-const SETTLE = 25; // s: he waits this long for the ship to answer a change of sail before the next
-const SLACK = 0.15;
-const STEP_KN = 0.6; // knots: about what one more sail spilled takes off her speed // knots: speed close enough to the speed he wants
 const CLOSE_GAP = 4, CLOSE_AT = 10, CLOSE_KN = 0.5; // alongside: within 4 m rail to rail, 10 m of abreast, half a knot
 
 export function layAboard(crew: CrewState, vessel: string, target: AlongsideTask["target"], side: Hand, ownHalfBeam: number): void {
   crew.route = null;
-  crew.task = { kind: "alongside", vessel, target, side, spill: 0, changed: -SETTLE, t: 0, reported: false, ownHalfBeam };
+  crew.task = { kind: "alongside", vessel, target, side, keeper: createKeeper(SPILL_LEE, READY), t: 0, reported: false, ownHalfBeam };
 }
 
 /** One step of laying her aboard. */
@@ -106,7 +102,7 @@ export function stepAlongside(crew: CrewState, task: AlongsideTask, ship: ShipSt
   if (dist > FAR) {
     // The chase: every sail drawing, steering for her quarter on the side he means to lay her (astern of her and out
     // to that side), as it will be when the frigate gets there, so that he comes up from astern and never across her wake.
-    setSpill(ship, task, 0, SPILL_LEE);
+    if (task.keeper.rung || task.keeper.pending) release(ship, task.keeper);
     const quarter = { x: place.x + r.x * s * QUARTER_OUT - f.x * QUARTER_ASTERN, y: place.y + r.y * s * QUARTER_OUT - f.y * QUARTER_ASTERN };
     const closing = Math.max(0.5, Math.hypot(gv.east, gv.north) - h.speed * 0.5);
     const lead = Math.min(900, Math.hypot(quarter.x - ship.x, quarter.y - ship.y) / closing) * h.speed;
@@ -124,15 +120,10 @@ export function stepAlongside(crew: CrewState, task: AlongsideTask, ship: ShipSt
   steerCourse(crew, norm360(h.heading + edge), env);
   // Speed: hers, and more while she is astern of her place, less while ahead of it.
   const wantKn = h.speed / KNOT + Math.max(-1.5, Math.min(inWake ? 0 : 1.5, along / 40));
-  const errKn = vAlong / KNOT - wantKn;
   const weather = norm180(env.wind.dir - h.heading) > 0 ? "starboard" : "larboard"; // her weather side
-  const order = task.side === weather ? SPILL_WEATHER : SPILL_LEE;
-  if (task.t - task.changed >= SETTLE) {
-    // A sail for each half knot or so: more than one at once when she is well off the speed he wants.
-    const steps = Math.max(1, Math.round(Math.abs(errKn) / STEP_KN));
-    if (errKn > SLACK && task.spill < order.length) setSpill(ship, task, Math.min(order.length, task.spill + steps), order);
-    else if (errKn < -SLACK && task.spill > 0) setSpill(ship, task, Math.max(0, task.spill - steps), order);
-  }
+  task.keeper.ladder = task.side === weather ? SPILL_WEATHER : SPILL_LEE;
+  // What he wants made good along her course, as speed through the water (the frigate's own drift across it aside).
+  keepSpeed(task.keeper, crew, ship, null, env, Math.max(0, wantKn * KNOT + (ship.u - vAlong)), dt, null);
   const close = Math.abs(along) < CLOSE_AT && Math.abs(lat) < CLOSE_GAP && Math.abs(vAlong / KNOT - h.speed / KNOT) < CLOSE_KN;
   if (close && !task.reported) {
     task.reported = true;
@@ -141,17 +132,8 @@ export function stepAlongside(crew: CrewState, task: AlongsideTask, ship: ShipSt
   return [];
 }
 
-/** Put the spill steps in force: the first `n` sails spilled, the rest drawing. */
-function setSpill(ship: ShipState, task: AlongsideTask, n: number, order: Spill): void {
-  if (n === task.spill && task.changed > -SETTLE) return;
-  task.spill = n;
-  task.changed = task.t;
-  for (const g of SPILL_GROUPS) ship.trim[g].mode = "auto";
-  for (const x of order.slice(0, n)) ship.trim[x.group].mode = x.mode;
-}
-
 /** Steer a course, changing the helm order's heading in place so the helmsman's correction carries on. */
-function steerCourse(crew: CrewState, heading: number, env: Env): void {
+export function steerCourse(crew: CrewState, heading: number, env: Env): void {
   // Never into the dead angle: no closer to the wind than close-hauled.
   const twa = norm180(env.wind.dir - heading), close = crew.weatherliness.closeHauledTwa;
   const safe = Math.abs(twa) < close ? norm360(env.wind.dir - Math.sign(twa || 1) * close) : heading;

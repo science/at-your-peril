@@ -261,14 +261,14 @@ export function stepWorld(world: World): GameEvent[] {
   const env = envOf(world);
   const me = ours(world);
   followQuarry(world, me, env);
-  const crewEvents = stepCrew(me.crew, me.ship, env, DT, world.rng);
+  const crewEvents = stepCrew(me.crew, me.ship, env, DT, world.rng, me.cls);
   const prev = { x: me.ship.x, y: me.ship.y, heading: me.ship.heading };
   const tel = stepShip(me.ship, me.cls, env, DT, world.rng);
   me.tel = tel;
   // The other ships sail in the same wind, each on her own chance, over the same step.
   const others = world.ships.slice(1).map((v) => {
     followQuarry(world, v, env);
-    const crew = stepCrew(v.crew, v.ship, env, DT, rngOf(world, v));
+    const crew = stepCrew(v.crew, v.ship, env, DT, rngOf(world, v), v.cls);
     v.tel = stepShip(v.ship, v.cls, env, DT, rngOf(world, v));
     return { v, crew, tel: v.tel };
   });
@@ -385,7 +385,7 @@ function fromExercise(e: ExerciseEvent): GameEvent {
 }
 
 const CREW_SIGNIFICANCE: Record<CrewEvent["type"], GameEvent["significance"]> = {
-  SailHandled: 0, SailPlanSet: 1, ManoeuvrePhase: 0, ManoeuvreCompleted: 1, MissedStays: 2, MarkReached: 1, Alongside: 2, SpeedBeyond: 2, RouteLegDone: 0, RouteDone: 1,
+  SailHandled: 0, SailPlanSet: 1, ManoeuvrePhase: 0, ManoeuvreCompleted: 1, MissedStays: 2, MarkReached: 1, Alongside: 2, SpeedBeyond: 2, VesselJudged: 1, OnStation: 1, RouteLegDone: 0, RouteDone: 1,
 };
 
 function fromCrew(t: number, e: CrewEvent): GameEvent {

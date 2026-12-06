@@ -15,9 +15,34 @@ settled questions.
   `alongside.ts` was tuned for sails that spill at once, and K4 replaces it with the speed
   keeper and measures again. The sail drill's shivered topsail is now tried in 28 knots (it
   split by chance before the master's minute was up at 30).
+- **K2, the vessel and the master's estimate** (built). `trackedVessel()` sees the hoy and
+  another ship alike. The master's figure for her course and speed is a straight track fitted
+  through 90 s of sightings: bearings to half a degree and ranges by her masthead's angle to a
+  hundredth of themselves (the research: Glascock's quadrant), not the captain's half-cable
+  ranges by eye, which are far too coarse to judge a speed over a minute. A figure after 45 s.
+- **K3, the speed keeper** (built, `src/crew/speed-keeper.ts`). Its fine ladder is the mizzen
+  topsail shivered, then aback, then the main topsail, the spanker and the fore topsail:
+  measured settled on a beam reach under topsails in force 4, 6.6 knots drawing, 6.3, 5.4, about
+  4.7, about 3.3, 1.7 with all of them. He judges where her speed is going (her speed plus 90 s
+  times its rate of change), so he waits 30 s after a change, not the two minutes she takes to
+  settle, and does not overshoot. The braces are manned 10 s after he gives the word (the
+  research gives 15 to 45 s from order to a topsail shivered: the manning plus the bracing).
+  Rungs are coarse, so he remembers what each gave her and stays on the nearer instead of
+  swinging between two. After 150 s at an end of the ladder he shortens or makes sail a step,
+  never past the ceiling given him; a rung that would shiver canvas past its limit at the top of
+  the force is not used.
+- **K4, the station** (built, `src/crew/station.ts`). Match, station (on her bow or quarter,
+  or astern on her track), close and separate, as the design says. Choices: he never turns more
+  than 60 degrees off her course to drop back, and keeps a knot of way along it; from her other
+  side he goes 60 m under her stern; closing with no rate is up to 4 knots, easing to half a
+  knot over the last three cables, and the closing speed is capped by that on the frigate's own
+  distance as well as the station's (without the cap she overshot a cable by 70 m). Laying her
+  aboard now holds her speed with the same keeper, with the hands standing ready at the braces
+  (3 s, judged every 20 s); it never changes the sail plan. The hoy's par is now 1653, 1189 and
+  957 s at seeds 1, 2 and 3.
 
 `docs/design/keeping-station.md`, asked for by the user after playing the hoy with the canvas in
-his own hands. The user's decisions:
+the captain's hands. The user's decisions:
 
 - **"Match speed with the hoy" keeps her bearing,** not only her speed: the master takes out the
   drift ahead or astern, so a vessel abeam stays abeam. The captain keeps the helm.

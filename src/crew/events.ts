@@ -15,5 +15,9 @@ export type CrewEvent =
   | { type: "Alongside"; side: "larboard" | "starboard" }
   /** Keeping a speed (crew/speed-keeper.ts): she cannot make it ("heels": she is faster than all she can carry) or lose it ("overrun"). */
   | { type: "SpeedBeyond"; why: "heels" | "overrun" }
+  /** Keeping station (crew/station.ts): he has her course and speed, his first figure. */
+  | { type: "VesselJudged"; speedKn: number; course: number }
+  /** On the station ordered (closed or opened to the distance), at her speed: range (m) from her. */
+  | { type: "OnStation"; mode: "match" | "station" | "close" | "separate"; range: number }
   | { type: "RouteLegDone"; index: number }
   | { type: "RouteDone" };
