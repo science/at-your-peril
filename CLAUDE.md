@@ -159,6 +159,16 @@ Record new decisions in `docs/design/decisions.md` as they are made.
   matter is raised once unless worse, and more sail she could carry not at all. The first
   lieutenant asks to beat to quarters and to beat the retreat (`QUARTERS_KINDS`). Demo
   `test/cli/quarters-demo.test.ts`.
+- **Done 2026-12-06 (the level menu, the user's proposal):** `docs/design/level-menu.md`.
+  `npm run game` (or `npm start` with no level) shows every level, numbered, with trials marked
+  `[x]` once accomplished (best grade and time) and working up once the Admiralty has written;
+  `npm run game <level>` starts one at once; quit in a level brings the menu back. The levels and
+  the menu's words are `src/cli/levels.ts` (`LEVELS` from `SCENARIOS`, which gained `title` and
+  `kind`); a level is started by `startLevel` in `src/cli/game.ts`; trials played alone are
+  recorded in `saves/<name>.levels.json` (`levelStore`, `keepLevelRecord`, `readMenu` in
+  `saves.ts`). A trial accomplished on the board counts in the menu; a trial played alone never
+  changes the board (the user's decision). The viz server follows each level (`use(session)`).
+  Acceptance test `test/cli/game.test.ts`.
 - **Also waiting on the user:** `docs/review/lieutenant-labels.txt`, now only the 15 close calls,
   nearly all the first lieutenant's "we gain nothing on the mark". `npx tsx
   src/cli/lieutenant-corpus.ts import` reads the labels back. Their UAT journals under
@@ -268,8 +278,11 @@ are fair game.
 
 ## Commands
 
-- `npm start [scenario] [--seed N] [--autopause normal|aggressive|off] [--no-autopause] [--dev] [--viz [port]] [--replay file] [--offline] [--no-journal] [--station exercise] [--save name] [--no-save]`:
-  the text prototype (default scenario `demo`). `working-up` is every trial on one board;
+- `npm run game [level] [--seed N] [--autopause normal|aggressive|off] [--no-autopause] [--dev] [--viz [port]] [--replay file] [--offline] [--no-journal] [--station exercise] [--save name] [--no-save]`:
+  the text prototype (`npm start` takes the same). With no level named, the level menu
+  (`docs/design/level-menu.md`, `src/cli/levels.ts`): every level, completed ones marked; quit in a
+  level returns to it, quit at it ends. The trials played alone are recorded in
+  `saves/<name>.levels.json`. `working-up` is every trial on one board;
   `--station <exercise>` starts it at that exercise's start (UAT). Working up saves progress to
   `saves/<name>.json` (gitignored; `--save name`, default `captain`; `--no-save` keeps none). Normal auto-pause (the default) lets routine
   reports run on (sail set, a tack done); aggressive stops for everything. Type `help` in the REPL for the orders; they
@@ -317,7 +330,7 @@ are fair game.
 | 4 | `orders`, `trials`, `exercise` | the world step, orders and events, the officer of the watch, the officers who notice (`officers.ts`, the first lieutenant in `lieutenant.ts`), his reckoning (`reckoning.ts`) and the objectives (`objectives.ts`); calibration against period figures; the sea-trials mini-game (courses, judging, penalties, par, the trial library) |
 | 5 | `time` | the clock: rates, auto-pause (normal, aggressive, off), `runUntil` ("next") |
 | 6 | `present`, `inspect` | `perceive()` (the captain's view, no true position) and text; the god-view `snapshot()` frame and the prediction ghost |
-| 7 | `cli` | the REPL session, scenarios, the terminal loop, command logs and replay, the visualizer's server |
+| 7 | `cli` | the REPL session, scenarios, the level menu and starting a level (`levels.ts`, `game.ts`), the terminal loop, command logs and replay, the visualizer's server |
 | 7 | `command` | understanding free-text orders: normaliser, lexicon, Jev classifier, language model, recorded answers (`docs/design/command-system.md`) |
 
 The visualizer page lives in `tools/viz` (Vite, PixiJS, uPlot, lil-gui), outside `src/`, so the
@@ -410,8 +423,8 @@ These project-specific rules apply on top of the cycle above:
 `./scripts/test.sh unit|typecheck|trials|viz`. For a single file, `npx vitest run <path>`. Do not
 run test runners by hand when the script covers them.
 
-**Test counts** (keep these current when adding tests): 2607 in 135 files, plus 20 browser tests and
-1 live Jev test skipped by default: architecture 4, cli 186, command 1430, contact 13, core 60, crew
+**Test counts** (keep these current when adding tests): 2627 in 137 files, plus 20 browser tests and
+1 live Jev test skipped by default: architecture 4, cli 206, command 1430, contact 13, core 60, crew
 124, exercise 99, inspect 35, objects 11, orders 362, present 25, sailing 86, scripts 7, sea 6, ship 41,
 time 14, trials 39, viz 53, weather 12.
 

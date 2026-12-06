@@ -125,7 +125,7 @@ describe("the player guide", () => {
   });
 
   it("getting started and the sails page name the sail drill", () => {
-    for (const page of ["getting-started.md", "sails.md"]) expect(readFileSync(join(PLAYER, page), "utf8"), page).toContain("npm start sail-drill");
+    for (const page of ["getting-started.md", "sails.md"]) expect(readFileSync(join(PLAYER, page), "utf8"), page).toMatch(/npm (start|run game) sail-drill/);
   });
 
   it("the command reference is the in-game help, regenerated", () => {

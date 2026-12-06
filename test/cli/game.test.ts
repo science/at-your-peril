@@ -1,0 +1,85 @@
+/**
+ * The level menu, played (docs/design/level-menu.md): choose a trial from the menu, sail it, quit,
+ * and find it marked in the menu; working up and the other levels started the same way.
+ */
+import { existsSync, mkdtempSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { describe, expect, it } from "vitest";
+import { startLevel, type LevelOptions } from "../../src/cli/game.ts";
+import { chooseLevel } from "../../src/cli/levels.ts";
+import { readMenu } from "../../src/cli/saves.ts";
+import { execute, type Session } from "../../src/cli/session.ts";
+
+const tmp = () => mkdtempSync(join(tmpdir(), "ayp-game-"));
+const opts = (dir: string, more: Partial<LevelOptions> = {}): LevelOptions => ({ seed: 1, autoPause: "normal", station: null, save: "captain", dir, par: false, ...more });
+const started = (r: ReturnType<typeof startLevel>) => {
+  if ("error" in r) throw new Error(r.error);
+  return r;
+};
+const say = (s: Session, line: string) => execute(s, line).join("\n");
+const breathe = () => new Promise((r) => setImmediate(r));
+
+describe("starting a level", () => {
+  it("a level that does not exist, or a station that is not on the board, is an error to show, not an exit", () => {
+    const dir = tmp();
+    expect(startLevel("narows", opts(dir))).toEqual({ error: expect.stringMatching(/No level "narows"/) });
+    expect(startLevel("working-up", opts(dir, { station: "nowhere" }))).toEqual({ error: expect.stringMatching(/--station needs an exercise[\s\S]*narrows/) });
+  });
+
+  it("a save that cannot be read is an error that says what to do", () => {
+    const dir = tmp();
+    writeFileSync(join(dir, "captain.json"), "nonsense");
+    expect(startLevel("working-up", opts(dir))).toEqual({ error: expect.stringMatching(/captain\.json[\s\S]*--no-save/) });
+  });
+
+  it("opens with the scenario's description, the orders for a trial, and where the progress goes", () => {
+    const dir = tmp();
+    const trial = started(startLevel("narrows", opts(dir))).lines.join("\n");
+    expect(trial).toMatch(/Sea trials: The narrows/);
+    expect(trial).toMatch(/Progress: .*captain\.levels\.json/);
+    const wu = started(startLevel("working-up", opts(dir))).lines.join("\n");
+    expect(wu).toMatch(/Progress: .*captain\.json/);
+    const demo = started(startLevel("demo", opts(dir))).lines.join("\n");
+    expect(demo).toMatch(/hove to under topsails/);
+    expect(demo).not.toMatch(/Progress:/);
+  });
+
+  it("--station lays the board at that exercise", () => {
+    const { session } = started(startLevel("working-up", opts(tmp(), { station: "hoy" })));
+    expect(session.meta.station).toBe("hoy");
+    expect(session.clock.world.board!.stations.map((s) => s.id)).toContain("hoy");
+  });
+});
+
+describe("the level menu, played", () => {
+  it("choose the out and back from the menu, sail it, quit: the menu marks it done", async () => {
+    const dir = tmp();
+    expect(readMenu("captain", dir).lines.join("\n")).toMatch(/\[ \] Out and back\n/);
+    const choice = chooseLevel("out and back");
+    if (!("level" in choice)) throw new Error("a level");
+    const { session: s } = started(startLevel(choice.level.name, opts(dir)));
+
+    say(s, "make sail plain sail");
+    say(s, "sail the course");
+    for (let i = 0; i < 40 && !s.clock.world.exercise!.result; i++) {
+      if (s.clock.world.officers.inquiry) say(s, "no");
+      say(s, "next 20");
+      await breathe();
+    }
+    expect(s.clock.world.exercise!.result).toMatchObject({ accomplished: true });
+    expect(say(s, "quit")).toMatch(/Very good, sir/);
+    expect(s.quit).toBe(true);
+
+    expect(readMenu("captain", dir).lines.join("\n")).toMatch(/\[x\] Out and back: satisfactory \(\d/);
+  });
+
+  it("--no-save writes nothing", () => {
+    const dir = tmp();
+    const { session: s, lines } = started(startLevel("narrows", opts(dir, { save: null })));
+    expect(lines.join("\n")).not.toMatch(/Progress:/);
+    s.clock.world.exercise!.result = { trial: "narrows", title: "The narrows", accomplished: true, grade: "satisfactory", reason: null, elapsed: 1, penalties: 0, total: 1, touches: 0, par: null, limit: null, splits: [] };
+    say(s, "wait 1");
+    expect(existsSync(join(dir, "captain.levels.json"))).toBe(false);
+  });
+});

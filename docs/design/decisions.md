@@ -3,6 +3,32 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-06 (the level menu)
+
+- **The user's proposal:** launch the game into a menu of levels, with a record of which have
+  been completed, and a command that starts a named level at once. No level is locked behind
+  another, for now. Plan: `docs/design/level-menu.md`.
+- **The user's decisions** (2026-12-06), each the option recommended to them:
+  - A trial accomplished on the working-up board counts as completed in the menu. A trial
+    played on its own never changes the board, which stays a campaign of its own.
+  - `npm start` with no level shows the menu, the same as `npm run game`. `npm start <level>`
+    still starts that level at once.
+  - When a level ends, the menu comes back. `quit` at the menu, or Ctrl-D anywhere, ends the
+    program.
+- **Completed** means: a sea trial accomplished at least once, at any grade (the menu shows
+  the best grade and time, by the same ordering as the working-up save: better grade, then
+  shorter time); working up when the Admiralty has written; free sailing never.
+- **Where the record is kept:** `saves/<name>.levels.json`, beside the working-up save
+  `saves/<name>.json`, both following `--save`. A separate file rather than a new version of the
+  working-up save, because that save is the board's own state, passed into the world, and the
+  levels played alone have nothing to do with the board. The record is read again before each
+  write, so two games under one save do not undo each other's results. A replay records nothing.
+- **`--station` with no level** implies working up, the only level with stations. The replay and
+  `--station` apply to the level named on the command line only, not to later ones chosen from
+  the menu.
+- **The god view** is started once and follows each level (`VizServer.use`), so the page can stay
+  open across the menu.
+
 ## 2026-12-06 (G4: the captain's own signals, "answer it" and "repeat")
 
 - **Lexicon only, as the approved plan says.** The orders are deck orders read offline

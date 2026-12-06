@@ -3,7 +3,8 @@ import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { fileStore, keepProgress, memoryStore, progressSource } from "../../src/cli/saves.ts";
+import { fileStore, keepLevelRecord, keepProgress, levelStore, memoryLevelStore, memoryStore, progressSource, readMenu } from "../../src/cli/saves.ts";
+import { newLevelRecord, recordResult } from "../../src/cli/levels.ts";
 import { createSession, execute } from "../../src/cli/session.ts";
 import { readCommandLog, type CommandLog } from "../../src/cli/record.ts";
 import { SCENARIOS } from "../../src/cli/scenarios.ts";
@@ -98,5 +99,60 @@ describe("where a session's progress comes from", () => {
     const dir = tmp();
     const log = { header: { version: 1, scenario: "working-up", seed: 1, autoPause: "normal", progress: saved }, entries: [] } as unknown as CommandLog;
     expect(progressSource("working-up", "captain", log, dir)).toEqual({ progress: saved, store: null });
+  });
+});
+
+describe("the record of levels (docs/design/level-menu.md)", () => {
+  it("is kept beside the working-up save, as <name>.levels.json, and loads as a new record when there is none", () => {
+    const dir = tmp();
+    const store = levelStore("captain", dir);
+    expect(store.where).toBe(join(dir, "captain.levels.json"));
+    expect(store.load()).toEqual(newLevelRecord());
+    const rec = recordResult(newLevelRecord(), result("narrows"));
+    store.save(rec);
+    expect(levelStore("captain", dir).load()).toEqual(rec);
+  });
+
+  it("refuses a file that is not a record of levels, and a name that is not plain", () => {
+    const dir = tmp();
+    writeFileSync(join(dir, "odd.levels.json"), "[1]");
+    expect(() => levelStore("odd", dir).load()).toThrow(/odd\.levels\.json.*not a record of levels/);
+    expect(() => levelStore("../escape", dir)).toThrow(/letters, digits/);
+  });
+
+  it("a trial played on its own is recorded when it has a result, once for each result", () => {
+    const s = createSession(SCENARIOS["narrows"]!.create(1, { par: false }), { scenario: "narrows" });
+    const store = memoryLevelStore();
+    keepLevelRecord(s, "narrows", store);
+    execute(s, "wait 1");
+    expect(store.saved).toHaveLength(0);
+    s.clock.world.exercise!.result = result("narrows");
+    execute(s, "wait 1");
+    execute(s, "wait 1");
+    expect(store.saved).toHaveLength(1);
+    expect(store.saved[0]!.levels.narrows).toMatchObject({ accomplished: true, attempts: 1 });
+  });
+
+  it("free sailing and working up are not recorded here (working up keeps its own save)", () => {
+    const store = memoryLevelStore();
+    const s = createSession(createBoard(1, { par: false }), { scenario: "working-up" });
+    keepLevelRecord(s, "working-up", store);
+    s.clock.world.board!.results.push(result("narrows"));
+    execute(s, "wait 1");
+    expect(store.saved).toHaveLength(0);
+  });
+
+  it("the menu reads both files; a file it cannot read is named and counts as empty", () => {
+    const dir = tmp();
+    levelStore("captain", dir).save(recordResult(newLevelRecord(), result("narrows")));
+    fileStore("captain", dir).save(progressAfter(newProgress("Apollo"), 1, 45, [result("triangle")]));
+    const menu = readMenu("captain", dir);
+    expect(menu.lines.join("\n")).toMatch(/\[x\] The triangle[\s\S]*\[x\] The narrows/);
+    expect(menu.problems).toEqual([]);
+    writeFileSync(join(dir, "captain.json"), "nonsense");
+    const broken = readMenu("captain", dir);
+    expect(broken.problems.join("\n")).toMatch(/captain\.json/);
+    expect(broken.lines.join("\n")).toMatch(/\[x\] The narrows/);
+    expect(readMenu(null, dir).lines.join("\n")).toMatch(/\[ \] The narrows/); // --no-save: nothing read
   });
 });

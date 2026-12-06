@@ -10,6 +10,8 @@ import { migrateProgress, type Progress } from "../exercise/progress.ts";
 import { progressNow } from "../exercise/board.ts";
 import type { Session } from "./session.ts";
 import type { CommandLog } from "./record.ts";
+import { menuLines, migrateLevelRecord, newLevelRecord, recordResult, type LevelRecord } from "./levels.ts";
+import { SCENARIOS } from "./scenarios.ts";
 
 export const SAVES_DIR = join(import.meta.dirname, "..", "..", "saves");
 
@@ -20,25 +22,88 @@ export interface ProgressStore {
   save(p: Progress): void;
 }
 
-/** The save called `name` (letters, digits, - and _), in `dir`. */
-export function fileStore(name: string, dir = SAVES_DIR): ProgressStore {
+/** A JSON file under `dir` for the save called `name`: read through `migrate`, null when it does not exist. */
+function jsonFile<T>(name: string, suffix: string, dir: string, migrate: (raw: unknown) => T): { where: string; load(): T | null; save(v: T): void } {
   if (!/^[A-Za-z0-9_-]+$/.test(name)) throw new Error(`A save's name takes letters, digits, - and _ only: "${name}"`);
-  const where = join(dir, `${name}.json`);
+  const where = join(dir, `${name}${suffix}`);
   return {
     where,
     load() {
       if (!existsSync(where)) return null;
       try {
-        return migrateProgress(JSON.parse(readFileSync(where, "utf8")));
+        return migrate(JSON.parse(readFileSync(where, "utf8")));
       } catch (err) {
         throw new Error(`${where}: ${(err as Error).message}`);
       }
     },
-    save(p) {
+    save(v) {
       mkdirSync(dirname(where), { recursive: true });
-      writeFileSync(where, JSON.stringify(p, null, 2) + "\n");
+      writeFileSync(where, JSON.stringify(v, null, 2) + "\n");
     },
   };
+}
+
+/** The save called `name` (letters, digits, - and _), in `dir`. */
+export function fileStore(name: string, dir = SAVES_DIR): ProgressStore {
+  return jsonFile(name, ".json", dir, migrateProgress);
+}
+
+/** Where the record of trials played on their own is kept (docs/design/level-menu.md). */
+export interface LevelStore {
+  where: string;
+  /** The record; a new one when nothing has been saved yet. */
+  load(): LevelRecord;
+  save(r: LevelRecord): void;
+}
+
+/**
+ * The record of levels for the save called `name`: `<name>.levels.json` beside the working-up
+ * save `<name>.json`. A save's own name has no dot, so the two can never be confused.
+ */
+export function levelStore(name: string, dir = SAVES_DIR): LevelStore {
+  const f = jsonFile(name, ".levels.json", dir, migrateLevelRecord);
+  return { where: f.where, load: () => f.load() ?? newLevelRecord(), save: f.save };
+}
+
+/** A record of levels in memory, for tests: every save is kept in `saved`. */
+export function memoryLevelStore(initial: LevelRecord = newLevelRecord()): LevelStore & { saved: LevelRecord[] } {
+  const saved: LevelRecord[] = [];
+  return {
+    where: "(memory)", saved,
+    load: () => structuredClone(saved.at(-1) ?? initial),
+    save: (r) => { saved.push(structuredClone(r)); },
+  };
+}
+
+/**
+ * Record each result of a trial played on its own, as it comes. Working up keeps its own save
+ * (keepProgress), and free sailing has nothing to record, so neither is watched. The record is
+ * read again before each write, so two games under one save never undo each other's results.
+ */
+export function keepLevelRecord(s: Session, scenario: string, store: LevelStore): void {
+  if (SCENARIOS[scenario]?.kind !== "trial") return;
+  let seen = s.clock.world.exercise?.result ?? null;
+  s.observers.push((w) => {
+    const r = w.exercise?.result ?? null;
+    if (!r || r === seen) return;
+    seen = r;
+    store.save(recordResult(store.load(), r));
+  });
+}
+
+/**
+ * The level menu's lines for the save called `save` (null for --no-save: nothing read), from the
+ * record of levels and the working-up save. A file that cannot be read counts as empty, and is
+ * named in `problems` so the player can see why.
+ */
+export function readMenu(save: string | null, dir = SAVES_DIR): { lines: string[]; problems: string[] } {
+  const problems: string[] = [];
+  let record = newLevelRecord(), progress: Progress | null = null;
+  if (save !== null) {
+    try { record = levelStore(save, dir).load(); } catch (err) { problems.push((err as Error).message); }
+    try { progress = fileStore(save, dir).load(); } catch (err) { problems.push((err as Error).message); }
+  }
+  return { lines: menuLines(record, progress), problems };
 }
 
 /** A store in memory, for tests: every save is kept in `saved`. */

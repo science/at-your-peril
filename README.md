@@ -20,6 +20,6 @@ game, start with `CLAUDE.md` → "Start here".
 
     npm install
     ./scripts/test.sh                 # typecheck and all tests
-    npm start                         # the game; type help
-    npm start windward-leeward        # a sea trial (see the guide for all six)
+    npm run game                      # the level menu; in a level, type help
+    npm run game windward-leeward     # a level at once (see the guide for them all)
     npm run viz:build && npm start -- --viz   # watch it at http://localhost:5174

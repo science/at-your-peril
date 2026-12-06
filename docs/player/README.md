@@ -44,7 +44,8 @@ and `help <topic>` (for example `help officers`) for one subject. Each topic nam
 ## The shortest possible start
 
     npm install
-    npm start              # the demo: a frigate hove to in a moderate breeze
+    npm run game           # the level menu: type 1 for the demo, a frigate hove to
+                           # (npm run game narrows starts a level at once)
     captain> help
 
 Then try `make sail plain sail`, `steer west`, `next`, `status`.

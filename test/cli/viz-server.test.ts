@@ -170,3 +170,30 @@ describe("the visualizer at the close of a day of working up", () => {
     page.ws.close();
   });
 });
+
+describe("the visualizer across the level menu (docs/design/level-menu.md)", () => {
+  it("follows the next level's session: the page is greeted with the new scenario, and its orders go to the new game", async () => {
+    const first = createSession(frigateAtSea({ heading: 90 }), { scenario: "demo", seed: 1 });
+    server = await startVizServer(first, { port: 0, liveHz: 20 });
+    execute(first, "wait 1");
+    const page = await connect(server.wsUrl);
+    await page.waitFor((m) => m.type === "hello");
+    execute(first, "quit");
+
+    // At the menu: the game is over, so an order from the page is told where to choose.
+    page.ws.send(JSON.stringify({ type: "command", line: "steer SW" }));
+    const told = await page.waitFor((m) => m.type === "log");
+    expect((told.lines as string[]).join("\n")).toMatch(/choose a level in the terminal/i);
+
+    const n = page.msgs.length;
+    const next = createSession(frigateAtSea({ heading: 0 }), { scenario: "narrows", seed: 2 });
+    server.use(next);
+    const hello = await page.waitFor((m) => page.msgs.indexOf(m) >= n && m.type === "hello");
+    expect(hello).toMatchObject({ scenario: "narrows", seed: 2 });
+    page.ws.send(JSON.stringify({ type: "command", line: "steer SW" }));
+    await page.waitFor((m) => page.msgs.indexOf(m) >= n && m.type === "log" && (m.lines as string[])[0] === "> steer SW");
+    expect(ours(next.clock.world).order?.spec).toEqual({ kind: "steer", heading: 225 });
+    expect(first.observers).toHaveLength(0); // the old game is no longer watched
+    page.ws.close();
+  });
+});

@@ -48,21 +48,43 @@ export function sailDrill(seed = 1): World {
 /** What a scenario may start from: working up reads the saved progress (and tests may skip par). */
 export interface ScenarioOptions { progress?: Progress; par?: boolean; part?: number }
 
-export const SCENARIOS: Record<string, { describe: string; create: (seed?: number, opts?: ScenarioOptions) => World }> = {
+/**
+ * What kind of level a scenario is, for the level menu (cli/levels.ts): free sailing has no
+ * objective; a trial is completed when accomplished; working up when the Admiralty has written.
+ */
+export type ScenarioKind = "sailing" | "trial" | "working-up";
+
+export interface Scenario {
+  /** Its name in the level menu. */
+  title: string;
+  kind: ScenarioKind;
+  describe: string;
+  create: (seed?: number, opts?: ScenarioOptions) => World;
+}
+
+export const SCENARIOS: Record<string, Scenario> = {
   demo: {
+    title: "The demo: hove to under topsails",
+    kind: "sailing",
     describe: "HMS Apollo, 36, hove to under topsails. Wind north-east, a moderate breeze.",
     create: demo,
   },
   "sail-drill": {
+    title: "The sail drill: a breeze rising to a near gale",
+    kind: "sailing",
     describe: "The sail drill: HMS Apollo full and by under all plain sail, wind north, a moderate breeze rising to a near gale within the hour.\nSpill and fill the sails, clew up, set and furl them by name, let fly, and see what the canvas will bear. Type help sails for the orders.",
     create: sailDrill,
   },
   "working-up": {
+    title: "Working up: every exercise on one board",
+    kind: "working-up",
     describe: "Working up: every sea trial laid out as a station on one sea off Plymouth, to be sailed in the order you choose.\nHMS Apollo under topsails by the rendezvous. Your orders follow; type board for the exercises and where they lie, begin <exercise> to take one, abandon to give it up.",
     create: (seed?: number, opts: ScenarioOptions = {}) => createBoard(seed ?? 1, opts),
   },
   // Sea trials (src/exercise/trials.ts): off Plymouth, wind north-east force 4.
-  ...Object.fromEntries(Object.entries(TRIALS).map(([name, t]) => [name, {
+  ...Object.fromEntries(Object.entries(TRIALS).map(([name, t]): [string, Scenario] => [name, {
+    title: t.title,
+    kind: "trial",
     describe: `Sea trials: ${t.title}. ${t.describe}\nHMS Apollo under topsails, three cables short of the start. Your orders follow; type orders to read them again, course for the legs, marks for bearings.`,
     create: (seed?: number, opts: ScenarioOptions = {}) => createTrial(name, seed ?? 1, opts.par === false ? { par: false } : {}),
   }])),

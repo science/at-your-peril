@@ -4,7 +4,8 @@
  * the simulation; the page only draws.
  *
  * Messages to the page:
- *   hello   { v, scenario, seed }                 on connect
+ *   hello   { v, scenario, seed }                 on connect, on a new day, and when the server
+ *                                                  moves on to the next level (use)
  *   frames  { frames: Frame[] }                    kept frames (every KEEP_EVERY steps and every
  *                                                  step with events), history first on connect
  *   live    { frame }                              the latest state, up to liveHz per wall second
@@ -35,6 +36,8 @@ export interface VizServer {
   port: number;
   /** Pass lines (the terminal's output) on to every page. */
   log(lines: string[]): void;
+  /** Watch another game from now on (the next level chosen from the menu): the page is greeted afresh. */
+  use(session: Session): void;
   close(): Promise<void>;
 }
 
@@ -56,7 +59,9 @@ const TYPES: Record<string, string> = {
 const round = (_k: string, v: unknown) => (typeof v === "number" && !Number.isInteger(v) ? Math.round(v * 1e4) / 1e4 : v);
 const encode = (msg: object) => JSON.stringify(msg, round);
 
-export async function startVizServer(session: Session, opts: VizOptions = {}): Promise<VizServer> {
+export async function startVizServer(first: Session, opts: VizOptions = {}): Promise<VizServer> {
+  // The game being watched: `use` moves the server on to the next level's session (the level menu).
+  let session = first;
   const kept: Frame[] = [];
   let pending: Frame[] = [];
   let dirty = true;
@@ -66,7 +71,7 @@ export async function startVizServer(session: Session, opts: VizOptions = {}): P
   let shown = session.clock.world, greet = false;
   const newWorld = (world: typeof shown) => { shown = world; kept.length = 0; pending = []; greet = true; dirty = true; };
 
-  session.observers.push((world, events) => {
+  const watch = (world: typeof shown, events: Parameters<Session["observers"][number]>[1]) => {
     if (world !== shown) newWorld(world);
     dirty = true;
     const step = Math.round(world.t / 0.5);
@@ -75,7 +80,8 @@ export async function startVizServer(session: Session, opts: VizOptions = {}): P
     kept.push(f);
     if (kept.length > MAX_KEPT) kept.splice(0, kept.length - MAX_KEPT);
     pending.push(f);
-  });
+  };
+  session.observers.push(watch);
 
   const http: Server = createServer((req, res) => void serve(req.url ?? "/", opts.staticDir, res));
   const wss = new WebSocketServer({ server: http, path: "/ws" });
@@ -91,6 +97,10 @@ export async function startVizServer(session: Session, opts: VizOptions = {}): P
       try { msg = JSON.parse(String(data)) as typeof msg; } catch { return; }
       if (msg.type === "command" && typeof msg.line === "string") {
         const line = msg.line;
+        if (session.quit) {
+          broadcast({ type: "log", lines: [`> ${line}`, "That game is over: choose a level in the terminal."] });
+          return;
+        }
         void submit(session, line).then((out) => {
           opts.onCommand?.(line, out);
           broadcast({ type: "log", lines: [`> ${line}`, ...out] });
@@ -134,6 +144,14 @@ export async function startVizServer(session: Session, opts: VizOptions = {}): P
     wsUrl: `ws://localhost:${port}/ws`,
     port,
     log: (lines) => { if (lines.length) broadcast({ type: "log", lines }); },
+    use: (next) => {
+      if (next === session) return;
+      session.observers = session.observers.filter((w) => w !== watch);
+      session = next;
+      session.observers.push(watch);
+      ghostT = -1;
+      newWorld(session.clock.world);
+    },
     close: async () => {
       clearInterval(timer);
       for (const ws of wss.clients) ws.terminate();

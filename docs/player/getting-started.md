@@ -9,10 +9,11 @@ In the game: `help start`.
 You need Node 22 or later. In the project folder:
 
     npm install
-    npm start
+    npm run game
 
-That starts the default scenario, `demo`. The game is a text prompt, `captain>`, where you type
-orders. Type `quit` (or `exit`, or Ctrl-D) to end.
+That shows the level menu (see [Levels](#levels) below). Type `1` for the demo. The game is a
+text prompt, `captain>`, where you type orders. Type `quit` (or `exit`) to end the level and go
+back to the menu, and `quit` again at the menu to end the program. Ctrl-D ends it at once.
 
 ## What the game is
 
@@ -63,13 +64,54 @@ under topsails, the wind north-east, a moderate breeze. Try this:
 You do not have to use these exact words. "Set plain sail", "make your course west" and "put
 her about" work too. See [How your orders are understood](understanding.md).
 
-## Scenarios
+## Levels
 
-- `npm start` or `npm start demo`: the open sea, no course, no time limit.
-- The sea trials: timed courses round buoys, with written orders. For example
-  `npm start windward-leeward`. See [Sea trials](sea-trials.md) for all six.
-- `npm start sail-drill`: under all plain sail in a moderate breeze that rises to a near gale
-  within the hour, to try every way of working the sails. See [Sails](sails.md#the-sail-drill).
+`npm run game` (or `npm start` with no level named) shows the level menu:
+
+    Free sailing
+       1. The demo: hove to under topsails
+       2. The sail drill: a breeze rising to a near gale
+    Sea trials
+       3. [ ] Windward and leeward
+       ...
+       7. [x] The narrows: highly creditable (45 minutes 12 seconds)
+       ...
+    Working up
+      10. [ ] Working up: every exercise on one board (1 of 6 exercises performed, 2 days sailed)
+
+    Choose a level: a number or a name (narrows), or quit.
+    level>
+
+Type a level's number, its name (`narrows`, `sail-drill`) or its title (`the narrows`). When the
+level ends, the menu comes back with the marks brought up to date. No level is locked behind
+another.
+
+`npm run game narrows` (or `npm start narrows`) starts a level at once, without the menu. When
+you quit it, the menu comes up.
+
+What the marks mean:
+
+- **A sea trial** is marked `[x]` once it has been accomplished: finished inside the time
+  allowed with every mark rounded, at any grade. The menu shows the best grade and time. A trial
+  accomplished on the working-up board counts too. Playing a trial on its own never changes the
+  working-up board.
+- **Working up** is marked `[x]` when the Admiralty has written, that is, when every exercise of
+  every part has been performed. Until then the menu shows how far it has gone.
+- **Free sailing** has no objective, so it is never marked.
+
+The record of trials played on their own is kept in `saves/captain.levels.json`, beside the
+working-up save `saves/captain.json`. `--save name` chooses another pair of files, and
+`--no-save` keeps none.
+
+The levels:
+
+- `demo`: the open sea, no course, no time limit.
+- `sail-drill` (`npm run game sail-drill`): under all plain sail in a moderate breeze that
+  rises to a near gale within the hour, to try every way of working the sails. See [Sails](sails.md#the-sail-drill).
+- The sea trials: timed courses round buoys, with written orders, such as `windward-leeward`.
+  See [Sea trials](sea-trials.md) for them all.
+- `working-up`: every trial as a station on one sea, sailed over several days, with the Port
+  Admiral's letters. See [Working up](working-up.md).
 
 ## Options
 
@@ -83,11 +125,12 @@ her about" work too. See [How your orders are understood](understanding.md).
 - `--replay file`: play back a recorded game, then carry on. See
   [Recording, replay and the journal](recording.md).
 - `--no-journal`: do not write the journal of what you typed.
-- `--save name` and `--no-save`: which save working up keeps its progress in (default
-  `captain`), or none. See [Working up](working-up.md#saved-progress).
+- `--save name` and `--no-save`: which save keeps your progress, for working up and the level
+  menu (default `captain`), or none. See [Working up](working-up.md#saved-progress).
 - `--dev`: start in dev mode. See [Dev mode](dev-mode.md).
 
 Options go after `--`, so that npm passes them to the game instead of reading them itself:
-`npm start -- --viz`, or with a scenario, `npm start -- triangle --viz`.
+`npm run game -- --viz`, or with a level, `npm run game -- triangle --viz`. With `--viz` the page
+follows each level you choose from the menu, so it can stay open.
 
 Next: [Steering and manoeuvring](orders.md).

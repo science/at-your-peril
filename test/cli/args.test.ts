@@ -2,8 +2,8 @@ import { describe, expect, it } from "vitest";
 import { parseArgs } from "../../src/cli/args.ts";
 
 describe("command-line arguments", () => {
-  it("defaults to the demo, seed 1, auto-pause on, no viewer", () => {
-    expect(parseArgs([])).toEqual({ scenario: "demo", seed: 1, autoPause: "normal", dev: false, viz: null, replay: null, offline: false, journal: true, station: null, save: "captain" });
+  it("with no level named, none (the level menu), seed 1, auto-pause on, no viewer", () => {
+    expect(parseArgs([])).toEqual({ scenario: null, seed: 1, autoPause: "normal", dev: false, viz: null, replay: null, offline: false, journal: true, station: null, save: "captain" });
   });
 
   it("reads the scenario, seed and flags in any order", () => {

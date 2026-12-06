@@ -55,17 +55,19 @@ time runs at x1 (real time) unless you speed it up, and the game pauses itself w
 needs you. The call for orders looks like:
   ⚑ Your orders, sir? (resume or next to stay the course; belay; or a new order)
 
-A first voyage (npm start, the demo scenario):
+A first voyage (npm run game, then 1 for the demo):
   status                      where she is, her heading, speed and the wind
   make sail plain sail        set more sail
   steer west                  a course to steer (compass points or degrees)
   next                        run time on until the order in hand is done
   full and by                 sail as close to the wind as she will go
   tack                        go about, bringing the wind to the other side
-  quit | exit                 end the game
+  quit | exit                 end the level and go back to the level menu
   help | ?                    the help; help <topic> for one subject
 
-Scenarios: npm start demo (the default), or one of the sea trials (help trials).
+Levels: npm run game shows the menu of levels, with those completed marked [x]; type a number
+or a name. npm run game <level> starts one at once: demo, sail-drill, working-up or a sea trial
+(help trials). npm start takes the same. quit at the menu, or Ctrl-D, ends the program.
 Useful flags: --seed N, --viz (watch in the browser: help viz), --offline (help speech).
 
 Topics: help orders, sails, time, officers, trials, status, speech, record, viz, dev, terms.
@@ -229,6 +231,8 @@ SEA TRIALS
 
 Timed courses round buoys, with written orders from the Port Admiral:
   npm start windward-leeward | out-and-back | out-and-back-tide | triangle | narrows | bring-to
+or choose one from the level menu (npm run game). Once a trial is accomplished, here or on the
+working-up board, the menu marks it [x] with its best grade and time.
 
   orders                      read the written orders again
   course                      the legs, your progress, splits, par and the result

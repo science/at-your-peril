@@ -124,7 +124,8 @@ secured?"
 
 - `tomorrow` (or `yes`, `another day`): the next day begins in the same game, with a new wind and
   the board laid again, and the ship back by the rendezvous.
-- `save and quit` (or `no`, `secure`): the game ends. Progress is already saved.
+- `save and quit` (or `no`, `secure`): the level ends and the level menu comes back. Progress is already
+  saved.
 - Until you choose, `board`, `letters`, `orders`, `status` and `help` still answer, but orders
   and time are refused ("The day is done, sir").
 
@@ -147,6 +148,10 @@ often it has been tried.
   not count as a day.
 - `npm start working-up -- --save harry` keeps a separate save, `saves/harry.json`, for another
   captain or a trial run. `--no-save` keeps nothing and starts from day one.
+- The level menu (`npm run game`) reads the same save: working up is marked `[x]` there once the
+  Admiralty has written, and each trial accomplished on the board is marked too
+  ([Levels](getting-started.md#levels)). Trials played on their own are kept apart, in
+  `saves/captain.levels.json`, and never change the board.
 - A recording keeps the progress its game began with, so `--replay` sails the same days again,
   the close of each day and `tomorrow` included. A replay never writes the save.
 - The `saves/` folder is not committed to the repository.

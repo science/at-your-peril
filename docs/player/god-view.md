@@ -18,6 +18,11 @@ see `docs/design/dev-visualizer.md`.
 Then open http://localhost:5174. In the game, `viz` prints the link again. A different port:
 `npm start -- --viz 5200`.
 
+The page follows each level you choose from the level menu: when one ends and you choose
+another, the page is greeted with the new level and its history starts afresh, so it can stay
+open. An order typed in the page while the menu is up is answered with a reminder to choose a
+level in the terminal.
+
 ## Moving around
 
 - Drag to pan; the mouse wheel zooms.

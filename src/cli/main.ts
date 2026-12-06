@@ -1,7 +1,10 @@
 /**
- * The text prototype: `npm start [scenario] [--seed N] [--autopause normal|aggressive|off] [--no-autopause] [--dev] [--viz [port]] [--replay file] [--offline] [--no-journal] [--station exercise] [--save name] [--no-save]`.
- * A readline loop for orders, and a timer that advances real time while the game runs. With
- * --viz, the dev visualizer's page is served at http://localhost:<port>/ and watches the game.
+ * The text prototype: `npm run game [level] [--seed N] [--autopause normal|aggressive|off] [--no-autopause] [--dev] [--viz [port]] [--replay file] [--offline] [--no-journal] [--station exercise] [--save name] [--no-save]`
+ * (`npm start` takes the same). With no level named, the level menu (docs/design/level-menu.md):
+ * every level, with those completed marked; when a level ends the menu comes back, and quit at the
+ * menu (or Ctrl-D anywhere) ends the program. A readline loop for orders, and a timer that advances
+ * real time while a level runs. With --viz, the dev visualizer's page is served at
+ * http://localhost:<port>/ and follows each level in turn.
  *
  * Orders are understood offline by the lexicon. With keys (the environment, or the gitignored
  * credentials/env.production), lines it cannot place go to Jev and then Claude, unless --offline.
@@ -14,18 +17,19 @@ import { createInterface } from "node:readline";
 import { parseArgs } from "./args.ts";
 import { readCommandLog, replayCommands, type CommandLog } from "./record.ts";
 import { JOURNAL_DIR } from "./journal.ts";
-import { keepProgress, progressSource } from "./saves.ts";
-import { SCENARIOS } from "./scenarios.ts";
-import { findStation, partOfStation, placeAtStation } from "../exercise/board.ts";
+import { readMenu } from "./saves.ts";
+import { chooseLevel } from "./levels.ts";
+import { startLevel } from "./game.ts";
 import { ClaudeInterpreter } from "../command/model.ts";
 import { TypeSafeClassifier } from "../command/jev.ts";
 import { loadKeys } from "../command/keys.ts";
 import type { Providers } from "../command/interpret.ts";
-import { createSession, execute, submit, tick } from "./session.ts";
+import { execute, submit, tick, type Session } from "./session.ts";
 import { startVizServer, type VizServer } from "./viz-server.ts";
 
 const TICK_MS = 200;
 const PAGE_DIR = join(import.meta.dirname, "..", "..", "tools", "viz", "dist");
+const MENU_PROMPT = "level> ", GAME_PROMPT = "captain> ";
 
 async function main(argv: string[]): Promise<void> {
   const args = parseArgs(argv);
@@ -37,43 +41,21 @@ async function main(argv: string[]): Promise<void> {
     args.autoPause = log.header.autoPause;
     args.station = log.header.station ?? null;
   }
-  const scenario = SCENARIOS[args.scenario];
-  if (!scenario) {
-    console.error(`No scenario "${args.scenario}". Scenarios: ${Object.keys(SCENARIOS).join(", ")}`);
-    process.exit(1);
-  }
+  if (args.station && !args.scenario) args.scenario = "working-up"; // only working up has stations
 
   const { providers, tiers } = paidTiers(args.offline);
-  const journal = args.journal ? journalFile(args.scenario) : null;
-  let source: ReturnType<typeof progressSource>;
-  try {
-    source = progressSource(args.scenario, args.save, log);
-  } catch (err) {
-    console.error(`${(err as Error).message}\nMove the file aside, or start with --save <another name> or --no-save.`);
-    process.exit(1);
-  }
-  // --station: the board laid with the part of working up that holds it (the hoy is in the second).
-  const part = args.station ? partOfStation(args.station) : null;
-  const world = scenario.create(args.seed, { ...(source.progress ? { progress: source.progress } : {}), ...(part ? { part } : {}) });
-  if (args.station) {
-    const st = world.board ? findStation(world.board, args.station) : null;
-    if (!st) {
-      console.error(`--station needs an exercise on the working-up board (npm start working-up -- --station narrows).${world.board ? ` Exercises: ${world.board.stations.map((x) => x.id).join(", ")}` : ""}`);
-      process.exit(1);
-    }
-    placeAtStation(world, st.id);
-    args.station = st.id;
-  }
-  const session = createSession(world, {
-    autoPause: args.autoPause, scenario: args.scenario, seed: args.seed, ...(args.station ? { station: args.station } : {}),
-    ...(providers ? { providers } : {}), ...(journal ? { journal: { file: journal } } : {}),
-  });
-  if (source.store) keepProgress(session, source.store);
-  const rl = createInterface({ input: process.stdin, output: process.stdout, prompt: "captain> " });
+  const rl = createInterface({ input: process.stdin, output: process.stdout, prompt: MENU_PROMPT });
   let viz: VizServer | null = null;
   let closed = false; // input ended (Ctrl-D, or the end of piped input): no more prompts
-  const prompt = (preserve?: boolean) => { if (!closed) rl.prompt(preserve); };
+  // The level being played, and the timer that runs its clock; null at the menu.
+  let level: { session: Session; timer: ReturnType<typeof setInterval> } | null = null;
+  // The replay and --station belong to the level named on the command line, not to later ones.
+  let firstLevel = true;
+  // Every line is taken in turn, after the one before it is done, so a line typed after "quit"
+  // goes to the menu and not to the game that is ending.
+  let queue: Promise<unknown> = Promise.resolve();
 
+  const prompt = (preserve?: boolean) => { if (!closed) rl.prompt(preserve); };
   const print = (lines: string[]) => {
     if (!lines.length) return;
     if (process.stdout.isTTY) process.stdout.write("\r\x1b[K"); // clear the prompt line first
@@ -82,62 +64,101 @@ async function main(argv: string[]): Promise<void> {
     prompt(true);
   };
 
-  if (args.viz) {
-    if (!existsSync(join(PAGE_DIR, "index.html"))) console.log("(The visualizer page is not built yet: npm run viz:build)");
-    viz = await startVizServer(session, {
-      port: args.viz.port,
-      staticDir: PAGE_DIR,
-      onCommand: (line, out) => {
-        if (process.stdout.isTTY) process.stdout.write("\r\x1b[K");
-        for (const l of [`> ${line} (from the visualizer)`, ...out]) console.log(l);
-        prompt(true);
-      },
-    });
-  }
+  const showMenu = (before: string[] = []) => {
+    rl.setPrompt(MENU_PROMPT);
+    const { lines, problems } = readMenu(args.save);
+    print([...before, ...problems.map((p) => `(Could not read ${p})`), ...lines]);
+  };
 
-  console.log("At Your Peril: a ship that sails.\n");
-  console.log(scenario.describe);
-  if (session.clock.world.exercise || session.clock.world.board) console.log(["", ...execute(session, "orders"), ""].join("\n"));
-  if (viz) console.log(`Dev visualizer: ${viz.url}`);
-  console.log(tiers);
-  if (journal) console.log(`Journal: ${journal} (every line typed; npx tsx src/cli/journal.ts reports on them)`);
-  if (source.store) console.log(`Progress: ${source.store.where} (saved after each exercise; --no-save keeps none)`);
-  else if (log && world.board) console.log("Progress: from the recording; a replay saves nothing.");
-  if (log) {
-    console.log(`Replaying ${log.entries.length} orders from ${args.replay} (seed ${args.seed})...`);
-    print(replayCommands(session, log));
-    execute(session, "pause");
-    print([...execute(session, "status"), "", "Replay done. The game waits here: carry on with any order (or resume)."]);
-  } else print([...execute(session, "status"), "", "Type help for the orders. The clock starts with your first order (or resume)."]);
-  if (args.dev) print(execute(session, "dev on"));
+  /** Start the level `name`; false (with the reason printed) if it cannot be. */
+  const begin = async (name: string): Promise<boolean> => {
+    const replay = firstLevel ? log : null, station = firstLevel ? args.station : null;
+    firstLevel = false;
+    const journal = args.journal ? journalFile(name) : null;
+    const started = startLevel(name, { seed: args.seed, autoPause: args.autoPause, station, save: args.save, replay, providers, journal });
+    if ("error" in started) {
+      print([started.error, ""]);
+      return false;
+    }
+    const { session } = started;
+    if (args.viz && !viz) {
+      if (!existsSync(join(PAGE_DIR, "index.html"))) console.log("(The visualizer page is not built yet: npm run viz:build)");
+      viz = await startVizServer(session, {
+        port: args.viz.port,
+        staticDir: PAGE_DIR,
+        onCommand: (line, out) => {
+          if (process.stdout.isTTY) process.stdout.write("\r\x1b[K");
+          for (const l of [`> ${line} (from the visualizer)`, ...out]) console.log(l);
+          prompt(true);
+        },
+      });
+    } else viz?.use(session);
 
-  const timer = setInterval(() => print(tick(session, TICK_MS / 1000)), TICK_MS);
+    console.log(["", ...started.lines].join("\n"));
+    if (viz) console.log(`Dev visualizer: ${viz.url}`);
+    if (journal) console.log(`Journal: ${journal} (every line typed; npx tsx src/cli/journal.ts reports on them)`);
+    rl.setPrompt(GAME_PROMPT);
+    if (replay) {
+      console.log(`Replaying ${replay.entries.length} orders from ${args.replay} (seed ${args.seed})...`);
+      print(replayCommands(session, replay));
+      execute(session, "pause");
+      print([...execute(session, "status"), "", "Replay done. The game waits here: carry on with any order (or resume)."]);
+    } else print([...execute(session, "status"), "", "Type help for the orders, quit to go back to the levels. The clock starts with your first order (or resume)."]);
+    if (args.dev) print(execute(session, "dev on"));
+    level = { session, timer: setInterval(() => print(tick(session, TICK_MS / 1000)), TICK_MS) };
+    return true;
+  };
 
-  rl.on("line", (line) => {
+  /** One line typed: a choice at the menu, or a line for the game. */
+  const take = async (line: string): Promise<void> => {
     if (line.trim() === "viz") {
       print([viz ? `Dev visualizer: ${viz.url}` : "The visualizer is off (start with --viz)."]);
       return;
     }
-    viz?.log([`> ${line}`]);
-    void submit(session, line).then((out) => {
-      if (session.quit) {
-        for (const l of out) console.log(l);
-        if (!closed) rl.close();
-      } else if (out.length) print(out);
+    if (!level) {
+      const choice = chooseLevel(line);
+      if ("quit" in choice) rl.close();
+      else if ("level" in choice) { if (!(await begin(choice.level.name))) showMenu(); }
+      else if (choice.error) print([choice.error]);
       else prompt();
-    });
-  });
+      return;
+    }
+    const { session, timer } = level;
+    viz?.log([`> ${line}`]);
+    const out = await submit(session, line);
+    if (session.quit) {
+      clearInterval(timer);
+      level = null;
+      for (const l of out) console.log(l);
+      showMenu([""]);
+    } else if (out.length) print(out);
+    else prompt();
+  };
+
+  rl.on("line", (line) => { queue = queue.then(() => take(line)); });
   rl.on("close", () => {
     closed = true;
     // Finish the lines already typed (one may be with Jev or Claude) before quitting.
-    void session.line.then(async () => {
-      clearInterval(timer);
-      if (!session.quit) execute(session, "quit");
+    void queue.then(async () => {
+      if (level) {
+        clearInterval(level.timer);
+        if (!level.session.quit) execute(level.session, "quit");
+      }
       await (viz?.close() ?? Promise.resolve());
       process.exit(0);
     });
   });
-  rl.prompt();
+
+  console.log("At Your Peril: a ship that sails.");
+  console.log(tiers);
+  if (args.scenario) {
+    const name = args.scenario;
+    queue = queue.then(async () => {
+      if (await begin(name)) return;
+      if (log) process.exit(1); // a recording that cannot be replayed: nothing to choose instead
+      showMenu();
+    });
+  } else showMenu([""]);
 }
 
 /** A new journal file for this game, under journal/ in the project (gitignored). */

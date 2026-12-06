@@ -1,0 +1,79 @@
+/**
+ * Starting a level (docs/design/level-menu.md): the world for a scenario, from its name and the
+ * options, with the session that plays it and the stores that keep its progress. Kept out of
+ * main.ts so it can be tested, and so a level can be started again from the menu: a problem is
+ * returned as a message to show, never an exit.
+ */
+import type { AutoPause } from "../time/controller.ts";
+import type { Providers } from "../command/interpret.ts";
+import type { CommandLog } from "./record.ts";
+import { findStation, partOfStation, placeAtStation } from "../exercise/board.ts";
+import { SCENARIOS } from "./scenarios.ts";
+import { keepLevelRecord, keepProgress, levelStore, progressSource, SAVES_DIR } from "./saves.ts";
+import { createSession, execute, type Session } from "./session.ts";
+
+export interface LevelOptions {
+  seed: number;
+  autoPause: AutoPause;
+  /** Working up: start at this exercise's start (--station). */
+  station: string | null;
+  /** The save that keeps the progress; null keeps none (--no-save). */
+  save: string | null;
+  /** A recording being replayed: its header's progress is used, and nothing is saved. */
+  replay?: CommandLog | null;
+  providers?: Providers | null;
+  /** The parse journal's file for this game, if any. */
+  journal?: string | null;
+  /** Where the saves are kept (tests use a folder of their own). */
+  dir?: string;
+  /** Tests may skip working out par. */
+  par?: boolean;
+}
+
+/** The level `name` started: its session and the lines that open it; or why it could not be. */
+export function startLevel(name: string, o: LevelOptions): { session: Session; lines: string[] } | { error: string } {
+  const scenario = SCENARIOS[name];
+  if (!scenario) return { error: `No level "${name}". Levels: ${Object.keys(SCENARIOS).join(", ")}` };
+  const dir = o.dir ?? SAVES_DIR;
+  const replay = o.replay ?? null;
+  let source: ReturnType<typeof progressSource>;
+  let levels: ReturnType<typeof levelStore> | null = null;
+  try {
+    source = progressSource(name, o.save, replay, dir);
+    if (scenario.kind === "trial" && o.save !== null && !replay) {
+      levels = levelStore(o.save, dir);
+      levels.load(); // a record that cannot be read is found now, not at the first result
+    }
+  } catch (err) {
+    return { error: `${(err as Error).message}\nMove the file aside, or start with --save <another name> or --no-save.` };
+  }
+
+  // --station: the board laid with the part of working up that holds it (the hoy is in the second).
+  const part = o.station ? partOfStation(o.station) : null;
+  const world = scenario.create(o.seed, {
+    ...(source.progress ? { progress: source.progress } : {}), ...(part ? { part } : {}), ...(o.par === false ? { par: false } : {}),
+  });
+  let station: string | null = null;
+  if (o.station) {
+    const st = world.board ? findStation(world.board, o.station) : null;
+    if (!st) {
+      return { error: `--station needs an exercise on the working-up board (npm start working-up -- --station narrows).${world.board ? ` Exercises: ${world.board.stations.map((x) => x.id).join(", ")}` : ""}` };
+    }
+    placeAtStation(world, st.id);
+    station = st.id;
+  }
+
+  const session = createSession(world, {
+    autoPause: o.autoPause, scenario: name, seed: o.seed, ...(station ? { station } : {}),
+    ...(o.providers ? { providers: o.providers } : {}), ...(o.journal ? { journal: { file: o.journal } } : {}),
+  });
+  if (source.store) keepProgress(session, source.store);
+  if (levels) keepLevelRecord(session, name, levels);
+
+  const lines = [scenario.describe];
+  if (world.exercise || world.board) lines.push("", ...execute(session, "orders"), "");
+  if (source.store) lines.push(`Progress: ${source.store.where} (saved after each exercise; --no-save keeps none)`);
+  else if (levels) lines.push(`Progress: ${levels.where} (the menu marks the trial done once accomplished; --no-save keeps none)`);
+  else if (replay && world.board) lines.push("Progress: from the recording; a replay saves nothing.");
+  return { session, lines };
+}

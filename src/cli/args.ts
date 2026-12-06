@@ -1,8 +1,9 @@
 import { AUTO_PAUSE_MODES, type AutoPause } from "../time/controller.ts";
 
-/** `npm start [scenario] [--seed N] [--autopause normal|aggressive|off] [--no-autopause] [--dev] [--viz [port]] [--replay file] [--offline] [--no-journal] [--station exercise] [--save name] [--no-save]` */
+/** `npm run game [level] [--seed N] [--autopause normal|aggressive|off] [--no-autopause] [--dev] [--viz [port]] [--replay file] [--offline] [--no-journal] [--station exercise] [--save name] [--no-save]` (npm start takes the same). With no level, the level menu. */
 export interface Args {
-  scenario: string;
+  /** The level to start at once; null shows the level menu (docs/design/level-menu.md). */
+  scenario: string | null;
   seed: number;
   autoPause: AutoPause;
   dev: boolean;
@@ -21,7 +22,7 @@ export interface Args {
 export const DEFAULT_VIZ_PORT = 5174;
 
 export function parseArgs(argv: string[]): Args {
-  const args: Args = { scenario: "demo", seed: 1, autoPause: "normal", dev: false, viz: null, replay: null, offline: false, journal: true, station: null, save: "captain" };
+  const args: Args = { scenario: null, seed: 1, autoPause: "normal", dev: false, viz: null, replay: null, offline: false, journal: true, station: null, save: "captain" };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i]!;
     if (a === "--seed") args.seed = Number(argv[++i]);

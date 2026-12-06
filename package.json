@@ -11,6 +11,7 @@
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "start": "tsx src/cli/main.ts",
+    "game": "tsx src/cli/main.ts",
     "trials": "tsx src/trials/report.ts",
     "viz": "vite --config tools/viz/vite.config.ts",
     "viz:build": "vite build --config tools/viz/vite.config.ts"

@@ -10,7 +10,10 @@ laid off Plymouth, with written orders from the Port Admiral.
 
 ## The trials
 
-Each starts with Apollo under topsails, three cables short of the start line.
+Each starts with Apollo under topsails, three cables short of the start line. Choose one from the
+level menu (`npm run game`), or name it to start it at once, as below. Once a trial is
+accomplished, on its own or on the working-up board, the menu marks it `[x]` with its best grade
+and time ([Levels](getting-started.md#levels)).
 
 - `npm start windward-leeward`: between the start buoys, through a gate, round No. 1 to
   larboard (a beat upwind), back through the gate and between the finish buoys.
