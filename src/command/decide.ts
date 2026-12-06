@@ -13,7 +13,8 @@ import { findDistance as findRun } from "../core/distance.ts";
 import type { ParseContext } from "./context.ts";
 import { markOfLabel, type JevAnswers, type Verb } from "./jev.ts";
 import { isSailGroup } from "../ship/groups.ts";
-import { findAmount, findDistance, findMark, findPreset, findRelative, findSailStep, findSailWork, findSide } from "./slots.ts";
+import { findAmount, findDistance, findMark, findPreset, findRelative, findSailStep, findSailWork, findSide, readStationWords, type StationWords } from "./slots.ts";
+import type { StationMode } from "../crew/station.ts";
 
 /**
  * Thresholds, tuned on the commands fixture's recorded answers (jev-1.14.0, 2026-12-03). Each
@@ -48,14 +49,14 @@ export const VERB_KIND: Record<Verb, IntentKind> = {
   steer_course: "steer", alter_course: "steer", luff: "steer", bear_away: "steer", steady: "steer",
   full_and_by: "full-and-by", tack: "tack", wear: "wear", heave_to: "heave-to", make_sail: "make-sail", handle_sail: "handle-sail", carry_sail: "carry-sail",
   beat_to: "beat-to", sail_course: "sail-course", round_mark: "round", make_for: "make-for", bring_to: "bring-to",
-  belay: "belay",
+  keep_station: "keep-station", lay_aboard: "lay-aboard", belay: "belay",
 };
 
 const SAY: Record<Verb, string> = {
   steer_course: "steer a course", alter_course: "alter course", luff: "luff", bear_away: "bear away", steady: "steady her",
   full_and_by: "full and by", tack: "tack", wear: "wear", heave_to: "heave to", make_sail: "make sail", handle_sail: "work the sails named", carry_sail: "carry all the sail she can",
   beat_to: "beat to windward", sail_course: "sail the course", round_mark: "round the mark", make_for: "make for the mark",
-  bring_to: "bring to by the mark", belay: "belay",
+  bring_to: "bring to by the mark", keep_station: "keep station on her", lay_aboard: "lay her aboard", belay: "belay",
 };
 
 export function decide(clause: string, a: JevAnswers, ctx: ParseContext, opts: { single: boolean }): JevOutcome {
@@ -67,14 +68,20 @@ export function decide(clause: string, a: JevAnswers, ctx: ParseContext, opts: {
   if (opts.single && a.multi >= T.multi) return { status: "escalate", reason: `several orders (${a.multi.toFixed(2)})` };
   const ranked = (Object.entries(a.verb.probabilities) as [Verb, number][]).sort((x, y) => y[1] - x[1]);
   const [top, second] = ranked;
-  if (top![1] >= T.accept) return unusedMeasure(clause, values(top![0], clause, a, ctx));
+  if (top![1] >= T.accept) return unusedMeasure(clause, values(top![0], clause, a, ctx), ctx);
+  // Torn between making for a vessel and keeping station on her: a vessel named is closed on.
+  const pair = second ? new Set([top![0], second[0]]) : null;
+  if (second && top![1] + second[1] >= T.pair && pair!.has("make_for") && pair!.has("keep_station")) {
+    const id = findMark(clause, ctx) ?? markOfLabel(confident(a.mark) ?? "");
+    if (id && ctx.vessels?.includes(id)) return unusedMeasure(clause, values("keep_station", clause, a, ctx, "close"), ctx);
+  }
   // Torn between a plan and work on named sails: the words settle it. A single sail named is work
   // on it; a plan named (by the words, or by Jev with confidence) is the plan.
   if (second && top![1] + second[1] >= T.pair && new Set([top![0], second[0]]).has("make_sail") && new Set([top![0], second[0]]).has("handle_sail")) {
     const w = findSailWork(clause);
-    if (w && !isSailGroup(w.sails)) return unusedMeasure(clause, values("handle_sail", clause, a, ctx));
+    if (w && !isSailGroup(w.sails)) return unusedMeasure(clause, values("handle_sail", clause, a, ctx), ctx);
     const plan = confident(a.preset);
-    if ((plan && ctx.presets.includes(plan)) || findPreset(clause, ctx)) return unusedMeasure(clause, values("make_sail", clause, a, ctx));
+    if ((plan && ctx.presets.includes(plan)) || findPreset(clause, ctx)) return unusedMeasure(clause, values("make_sail", clause, a, ctx), ctx);
   }
   if (second && top![1] + second[1] >= T.pair) {
     const question = `Beg pardon, sir: ${SAY[top![0]]}, or ${SAY[second[0]]}?`;
@@ -94,8 +101,24 @@ function confident(c: JevAnswers["mark"]): string | null {
   return c.choice !== "none" && p >= THRESHOLDS.slot ? c.choice : null;
 }
 
-/** Read the order's values from the clause, now that the verb is known. */
-function values(verb: Verb, clause: string, a: JevAnswers, ctx: ParseContext): JevOutcome {
+/**
+ * Which kind of station the words ask for, by their verbs: open the distance, close on her, a
+ * station named, or her speed matched. None found: null, and the officer asks.
+ */
+function stationMode(clause: string, w: StationWords): StationMode | null {
+  if (w.position) return "station";
+  if (/\b(?:separate|open|draw (?:off|away|ahead)|haul off|stand off|drop back|fall back|sheer off|back off|pull away|get away|widen|sea room|increase the (?:distance|range|gap))\b/.test(clause)) return "separate";
+  if (/\b(?:close|chase|pursue|run (?:\w+ )?down|overhaul|come up|catch|gain on|bear down|go after|get after|creep up|within)\b/.test(clause) || w.until !== undefined) return "close";
+  if (/\bstation\b/.test(clause)) return "station";
+  if (/\b(?:match|pace|company|level|speed|keep up)\b/.test(clause)) return "match";
+  return null;
+}
+
+/** "Her", no vessel named: the quarry, then the vessel kept station on, then the only vessel in sight. */
+const herVessel = (ctx: ParseContext) => ctx.quarry ?? ctx.kept ?? (ctx.vessels?.length === 1 ? ctx.vessels[0] : undefined);
+
+/** Read the order's values from the clause, now that the verb is known. `mode`: the kind of station if the words give none. */
+function values(verb: Verb, clause: string, a: JevAnswers, ctx: ParseContext, mode?: StationMode): JevOutcome {
   const ok = (intent: Intent): JevOutcome => ({ status: "exact", intent });
   const ask = (question: string): JevOutcome => ({ status: "clarify", verb: VERB_KIND[verb], question });
   const mark = () => findMark(clause, ctx) ?? markOfLabel(confident(a.mark) ?? "");
@@ -166,7 +189,31 @@ function values(verb: Verb, clause: string, a: JevAnswers, ctx: ParseContext): J
     }
     case "make_for": {
       const id = mark();
+      // Making for a vessel is closing on her: steering for where she is now would never fetch her.
+      if (id && ctx.vessels?.includes(id)) return values("keep_station", clause, a, ctx, "close");
       return id ? ok({ kind: "make-for", target: id }) : ask("Make for what, sir?");
+    }
+    case "keep_station": {
+      const w = readStationWords(clause, ctx);
+      const target = mark() ?? w.vessel ?? herVessel(ctx);
+      if (!target) return ask("Which vessel, sir?");
+      const m = stationMode(clause, w) ?? mode;
+      if (!m) return ask("Beg pardon, sir: match her speed, keep station on her, close her, or open from her?");
+      const intent: Intent = { kind: "keep-station", target, mode: m };
+      if (m === "station" && w.position) intent.position = w.position;
+      if (m === "close" || m === "separate") {
+        if (w.rateKn !== undefined) intent.rateKn = w.rateKn;
+        if (w.until !== undefined) intent.until = w.until;
+      }
+      return ok(intent);
+    }
+    case "lay_aboard": {
+      const target = mark() ?? herVessel(ctx);
+      if (!target) return ask("Lay what aboard, sir?");
+      // "Starboard side to" is our side against her: she lies on our starboard, we on her larboard.
+      const to = /\b(larboard|port|starboard) side to\b/.exec(clause);
+      const ours = to ? findSide(to[1]!) : null;
+      return ok(ours ? { kind: "lay-aboard", target, side: ours === "larboard" ? "starboard" : "larboard" } : { kind: "lay-aboard", target });
     }
     case "bring_to": {
       const id = mark();
@@ -189,8 +236,14 @@ const MEASURE = /\b(?:cables?|miles?|nm|fathoms?|yards?|leagues?|knots?|seconds?
  * use every word; after Jev, code hunts for values and could pass over one ("steer 330 at 4
  * knots" read as "steer 330"). A measure the order does not hold sends the clause up instead.
  */
-function unusedMeasure(clause: string, outcome: JevOutcome): JevOutcome {
+function unusedMeasure(clause: string, outcome: JevOutcome, ctx: ParseContext): JevOutcome {
   if (outcome.status === "escalate") return outcome;
+  // A station order holds a rate and distances: what its reading leaves is what is unused.
+  if (outcome.status === "exact" && outcome.intent.kind === "keep-station") {
+    const left = readStationWords(clause, ctx).rest.join(" ");
+    const unused = [...left.matchAll(MEASURE)].map((m) => m[0]);
+    return unused.length ? { status: "escalate", reason: `unused: ${unused.join(", ")}` } : outcome;
+  }
   // A question back holds no values, so any measure in the words is unused by it.
   const i = outcome.status === "exact" ? outcome.intent : null;
   const run = i && "distanceNm" in i && i.distanceNm !== undefined ? findRun(clause) : null;

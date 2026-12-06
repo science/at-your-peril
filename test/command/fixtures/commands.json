@@ -51,7 +51,17 @@
         "aliases": [
           "leeward mark"
         ]
+      },
+      {
+        "id": "hoy",
+        "name": "the hoy",
+        "aliases": [
+          "hoy"
+        ]
       }
+    ],
+    "vessels": [
+      "hoy"
     ]
   },
   "groups": [
@@ -1174,7 +1184,9 @@
       },
       "lexicon": [
         "make more sail",
-        "set more sail"
+        "set more sail",
+        "increase sails",
+        "increase sail"
       ],
       "jev": [],
       "model": []
@@ -1774,6 +1786,269 @@
       "lexicon": [
         "make for No. 7",
         "head for the lighthouse"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "match-speed",
+      "section": "station",
+      "status": "active",
+      "canonical": "match speed with the hoy",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "keep-station",
+          "target": "hoy",
+          "mode": "match"
+        }
+      },
+      "lexicon": [
+        "match speed with the hoy",
+        "match the hoy's speed",
+        "match her speed",
+        "keep pace with the hoy",
+        "set sails to match speed with the hoy",
+        "keep company with the hoy"
+      ],
+      "jev": [
+        "pace the hoy",
+        "hold our speed level with the hoy's",
+        "trim our speed to the hoy's"
+      ],
+      "model": [
+        "ease her so she runs level with the hoy and no faster"
+      ]
+    },
+    {
+      "id": "station-astern",
+      "section": "station",
+      "status": "active",
+      "canonical": "keep station two cables astern of the hoy",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "keep-station",
+          "target": "hoy",
+          "mode": "station",
+          "position": {
+            "part": "astern",
+            "range": 370.4
+          }
+        }
+      },
+      "lexicon": [
+        "keep station two cables astern of the hoy",
+        "take station 2 cables astern of the hoy",
+        "take up station two cables astern of her"
+      ],
+      "jev": [
+        "follow the hoy two cables astern",
+        "fall in two cables astern of the hoy"
+      ],
+      "model": [
+        "tuck in behind the hoy, a couple of cables back"
+      ]
+    },
+    {
+      "id": "station-lee-beam",
+      "section": "station",
+      "status": "active",
+      "canonical": "keep station on her lee beam, half a cable off",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "keep-station",
+          "target": "hoy",
+          "mode": "station",
+          "position": {
+            "part": "beam",
+            "side": "lee",
+            "range": 92.6
+          }
+        }
+      },
+      "lexicon": [
+        "keep station on her lee beam, half a cable off",
+        "keep station on the hoy's lee beam half a cable off"
+      ],
+      "jev": [
+        "sit on the hoy's lee beam at half a cable"
+      ],
+      "model": []
+    },
+    {
+      "id": "close-rate-until",
+      "section": "station",
+      "status": "active",
+      "canonical": "close on the hoy at 1 knot until 1 cable distant",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "keep-station",
+          "target": "hoy",
+          "mode": "close",
+          "rateKn": 1,
+          "until": 185.2
+        }
+      },
+      "lexicon": [
+        "close on the hoy at 1 knot until 1 cable distant",
+        "close on the hoy at one knot until we are a cable off",
+        "close the hoy at a knot to a cable"
+      ],
+      "jev": [
+        "gain on the hoy at a knot till we're a cable off",
+        "come up on the hoy at one knot until a cable away"
+      ],
+      "model": [
+        "creep up on the hoy, a knot quicker than she goes, and stop gaining a cable short of her"
+      ]
+    },
+    {
+      "id": "close",
+      "section": "station",
+      "status": "active",
+      "canonical": "chase the hoy",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "keep-station",
+          "target": "hoy",
+          "mode": "close"
+        }
+      },
+      "lexicon": [
+        "chase the hoy",
+        "give chase",
+        "close the hoy",
+        "close with the hoy",
+        "give chase to the hoy"
+      ],
+      "jev": [
+        "go after the hoy",
+        "pursue the hoy",
+        "catch up with the hoy"
+      ],
+      "model": []
+    },
+    {
+      "id": "close-until",
+      "section": "station",
+      "status": "active",
+      "canonical": "close her to half musket shot",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "keep-station",
+          "target": "hoy",
+          "mode": "close",
+          "until": 90
+        }
+      },
+      "lexicon": [
+        "close her to half musket shot",
+        "close the hoy to half musket shot"
+      ],
+      "jev": [
+        "get within half musket shot of the hoy"
+      ],
+      "model": []
+    },
+    {
+      "id": "separate-rate-until",
+      "section": "station",
+      "status": "active",
+      "canonical": "separate from the hoy at 1 knot until 3 cables off",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "keep-station",
+          "target": "hoy",
+          "mode": "separate",
+          "rateKn": 1,
+          "until": 555.6
+        }
+      },
+      "lexicon": [
+        "separate from the hoy at 1 knot until 3 cables off",
+        "haul off from the hoy at a knot to 3 cables",
+        "draw off from the hoy at one knot until we are three cables off"
+      ],
+      "jev": [
+        "back off from the hoy at a knot until we're three cables away",
+        "pull away from the hoy at one knot till 3 cables off"
+      ],
+      "model": [
+        "let the hoy draw ahead of us, a knot or so, till there's three cables between us"
+      ]
+    },
+    {
+      "id": "separate",
+      "section": "station",
+      "status": "active",
+      "canonical": "open the distance from the hoy",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "keep-station",
+          "target": "hoy",
+          "mode": "separate"
+        }
+      },
+      "lexicon": [
+        "open the distance from the hoy",
+        "draw off from the hoy",
+        "stand off from the hoy",
+        "separate from the hoy"
+      ],
+      "jev": [
+        "widen the gap to the hoy",
+        "get some sea room between us and the hoy"
+      ],
+      "model": []
+    },
+    {
+      "id": "lay-aboard-hoy",
+      "section": "station",
+      "status": "active",
+      "canonical": "lay the hoy aboard",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "lay-aboard",
+          "target": "hoy"
+        }
+      },
+      "lexicon": [
+        "lay the hoy aboard",
+        "lay aboard the hoy",
+        "go alongside the hoy",
+        "lay her alongside"
+      ],
+      "jev": [
+        "lay alonside the hoy",
+        "put us alongside the hoy"
+      ],
+      "model": []
+    },
+    {
+      "id": "make-for-hoy",
+      "section": "station",
+      "status": "active",
+      "canonical": "make for the hoy",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "make-for",
+          "target": "hoy"
+        }
+      },
+      "lexicon": [
+        "make for the hoy",
+        "set course to the hoy",
+        "set course for the hoy",
+        "head for the hoy"
       ],
       "jev": [],
       "model": []

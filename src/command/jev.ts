@@ -26,6 +26,8 @@ export const VERB_OPTIONS = {
   round_mark: "Round a named buoy or mark, perhaps leaving it to a named side: 'round No. 1 to larboard', 'leave the wing mark to starboard'.",
   make_for: "Sail to a named buoy, mark or boat: 'make for No. 1', 'head for the mark boat', 'stand towards the weather mark'.",
   bring_to: "Sail to a named buoy, mark or boat and stop there, hove to close by it: 'bring to by the mark boat', 'heave to near No. 2'.",
+  keep_station: "Keep the ship placed against another vessel under way, by her speed: match her speed or keep pace with her; keep station on her, astern, abeam, on her quarter or bow; close on her or chase her, perhaps at a rate and until a distance off; or open the distance and draw off from her: 'match speed with the hoy', 'keep station two cables astern of her', 'close on the hoy at a knot until a cable off', 'chase the hoy', 'separate from her until three cables off'.",
+  lay_aboard: "Bring the ship right alongside another vessel, side against side, to grapple and board her: 'lay her aboard', 'lay alongside the hoy', 'range up alongside her'.",
   belay: "Cancel or take back the order just given: 'belay that', 'cancel that order', 'as you were'.",
 } as const;
 
@@ -106,9 +108,9 @@ export function jevQuestions(ctx: ParseContext): JevQuestions {
   if (ctx.marks.length) {
     q.mark = {
       type: "choice",
-      instructions: "Which buoy, mark or boat do the captain's words name?",
+      instructions: "Which buoy, mark, boat or vessel do the captain's words name?",
       criteria: Object.fromEntries([
-        ["none", "No buoy, mark or boat is named."],
+        ["none", "No buoy, mark, boat or vessel is named."],
         ...ctx.marks.map((m) => [markLabel(m.id), [m.name, ...m.aliases].join("; also called ")]),
       ]),
     };

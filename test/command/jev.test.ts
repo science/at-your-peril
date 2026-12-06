@@ -25,7 +25,7 @@ describe("the Jev questions", () => {
     expect(Object.keys(q.verb.criteria)).toEqual([...VERBS]);
     for (const k of ["question", "negated", "offTopic"] as const) expect(q[k].type).toBe("noul");
     expect(q.multi.type).toBe("noul");
-    expect(Object.keys(q.mark!.criteria)).toEqual(["none", "mark:boat", "mark:pin", "mark:1", "mark:2", "mark:3"]);
+    expect(Object.keys(q.mark!.criteria)).toEqual(["none", "mark:boat", "mark:pin", "mark:1", "mark:2", "mark:3", "mark:hoy"]);
     expect(Object.keys(q.preset!.criteria)).toEqual(["none", ...ctx.presets]);
   });
 });
@@ -178,5 +178,42 @@ describe("work on named sails, after Jev", () => {
     const { c } = stub({ handle_sail: 0.9 });
     const r = await interpret("douse them quick", ctx, { jev: c });
     expect(r.reply).toMatchObject({ kind: "clarify", verb: "handle-sail" });
+  });
+});
+
+describe("keeping station and laying aboard, after Jev", () => {
+  const directive = (intent: Record<string, unknown>) => ({ kind: "directive", directive: { intent } });
+
+  it("reads the kind of station, the rate and the distance from the words", async () => {
+    const jev = stub({ keep_station: 0.9 }).c;
+    expect((await interpret("gain on the hoy at a knot till we're a cable off", ctx, { jev })).reply)
+      .toEqual(directive({ kind: "keep-station", target: "hoy", mode: "close", rateKn: 1, until: 185.2 }));
+    expect((await interpret("pull away from the hoy at one knot till 3 cables off", ctx, { jev })).reply)
+      .toEqual(directive({ kind: "keep-station", target: "hoy", mode: "separate", rateKn: 1, until: 555.6 }));
+    expect((await interpret("follow the hoy two cables astern", ctx, { jev })).reply)
+      .toEqual(directive({ kind: "keep-station", target: "hoy", mode: "station", position: { part: "astern", range: 370.4 } }));
+    expect((await interpret("pace the hoy", ctx, { jev })).reply).toEqual(directive({ kind: "keep-station", target: "hoy", mode: "match" }));
+  });
+
+  it("asks which it is when the words do not say", async () => {
+    const r = await interpret("do the business with the hoy", ctx, { jev: stub({ keep_station: 0.9 }).c });
+    expect(r.reply).toMatchObject({ kind: "clarify", verb: "keep-station" });
+  });
+
+  it("making for a vessel is closing on her", async () => {
+    const r = await interpret("run over towards the hoy", ctx, { jev: stub({ make_for: 0.9 }).c });
+    expect(r.reply).toEqual(directive({ kind: "keep-station", target: "hoy", mode: "close" }));
+  });
+
+  it("torn between making for her and keeping station, a vessel named settles it", async () => {
+    const r = await interpret("get after the hoy", ctx, { jev: stub({ make_for: 0.5, keep_station: 0.4 }).c });
+    expect(r.reply).toEqual(directive({ kind: "keep-station", target: "hoy", mode: "close" }));
+  });
+
+  it("lays her aboard, our side to her as said", async () => {
+    const jev = stub({ lay_aboard: 0.9 }).c;
+    expect((await interpret("lay alonside the hoy", ctx, { jev })).reply).toEqual(directive({ kind: "lay-aboard", target: "hoy" }));
+    expect((await interpret("put us alongside the hoy starboard side to", ctx, { jev })).reply)
+      .toEqual(directive({ kind: "lay-aboard", target: "hoy", side: "larboard" }));
   });
 });

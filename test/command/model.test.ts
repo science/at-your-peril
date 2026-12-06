@@ -3,7 +3,8 @@ import { modelRequestKey, toReply, type ModelOutput } from "../../src/command/mo
 import { loadCorpus } from "./corpus.ts";
 
 const ctx = loadCorpus().context;
-const blank = { course_kind: null, degrees: null, tack: null, preset: null, sail_work: null, sails: null, bearing: null, distance_nm: null, mark: null, side: null };
+const blank = { course_kind: null, degrees: null, tack: null, preset: null, sail_work: null, sails: null, bearing: null, distance_nm: null, mark: null, side: null,
+  station_mode: null, rate_kn: null, until_words: null, station_part: null, station_side: null, station_range_words: null };
 
 describe("the model's structured output as a reply", () => {
   it("chains a sequence of orders", () => {
@@ -29,6 +30,26 @@ describe("the model's structured output as a reply", () => {
       .toEqual({ kind: "directive", directive: { intent: { kind: "handle-sail", work: "clew-up", sails: "topgallants" } } });
     expect(one({ kind: "handle-sail", sail_work: "set", sails: "the guns" })).toMatchObject({ kind: "clarify", verb: "handle-sail" });
     expect(one({ kind: "beat-to", bearing: 45, distance_nm: 5 })).toMatchObject({ directive: { intent: { kind: "beat-to", bearing: 45, distanceNm: 5 } } });
+  });
+
+  it("reads station orders, their distances given in the captain's words, and laying aboard", () => {
+    const one = (o: Partial<ModelOutput["orders"][number]>) =>
+      toReply({ kind: "directive", clarify_about: null, words: "", orders: [{ ...blank, ...o } as ModelOutput["orders"][number]] });
+    const station = { station_mode: null, rate_kn: null, until_words: null, station_part: null, station_side: null, station_range_words: null };
+    expect(one({ ...station, kind: "keep-station", mark: "hoy", station_mode: "close", rate_kn: 1, until_words: "a cable" }))
+      .toEqual({ kind: "directive", directive: { intent: { kind: "keep-station", target: "hoy", mode: "close", rateKn: 1, until: 185.2 } } });
+    expect(one({ ...station, kind: "keep-station", mark: "hoy", station_mode: "station", station_part: "astern", station_range_words: "a couple of cables" }))
+      .toEqual({ kind: "directive", directive: { intent: { kind: "keep-station", target: "hoy", mode: "station", position: { part: "astern", range: 370.4 } } } });
+    expect(one({ ...station, kind: "keep-station", mark: "hoy", station_mode: "station", station_part: "beam", station_side: "lee", station_range_words: "half musket shot" }))
+      .toEqual({ kind: "directive", directive: { intent: { kind: "keep-station", target: "hoy", mode: "station", position: { part: "beam", side: "lee", range: 90 } } } });
+    expect(one({ ...station, kind: "keep-station", mark: "hoy", station_mode: "separate", until_words: "out of sight" })).toMatchObject({ kind: "clarify", verb: "keep-station" });
+    expect(one({ ...station, kind: "keep-station", mark: "hoy" })).toMatchObject({ kind: "clarify", verb: "keep-station" });
+    expect(one({ ...station, kind: "lay-aboard", mark: "hoy", side: "larboard" }))
+      .toEqual({ kind: "directive", directive: { intent: { kind: "lay-aboard", target: "hoy", side: "larboard" } } });
+  });
+
+  it("tells the model which marks are vessels, and who 'her' is", () => {
+    expect(modelRequestKey("match her speed", ctx).situation).toContain('Vessels in sight: "hoy". "Her", with no vessel named, means "hoy".');
   });
 
   it("turns a missing value into a question rather than an order", () => {

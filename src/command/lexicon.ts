@@ -232,7 +232,8 @@ const FRAMES: Frame[] = [
       const side = ours ? (ours === "larboard" ? "starboard" : "larboard") : null;
       const name = m[1]!.replace(/^(?:of|to) /, "");
       const make = (target: string): Intent => (side ? { kind: "lay-aboard", target, side } : { kind: "lay-aboard", target });
-      if (name === "") return ctx.quarry ? make(ctx.quarry) : { missing: "Lay what aboard, sir?" };
+      const her = ctx.quarry ?? ctx.kept ?? (ctx.vessels?.length === 1 ? ctx.vessels[0] : undefined);
+      if (name === "") return her ? make(her) : { missing: "Lay what aboard, sir?" };
       return target(name, ctx, "Lay what aboard, sir?", make);
     },
   },

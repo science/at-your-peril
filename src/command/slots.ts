@@ -205,7 +205,7 @@ const SHOT: [string, number][] = [
   ["half (?:a )?pistol shot", 20], ["(?:a )?pistol shot", 40], ["half (?:a )?musket shot", 90], ["(?:a )?musket shot", 180],
   ["hail", 150], ["point blank(?: range)?", 275], ["long (?:gun ?shot|range)", 1200], ["(?:a )?(?:gun ?shot|cannon shot)", 750],
 ];
-const AMOUNT_WORDS = "\\d+(?:\\.\\d+)?|half an?|a quarter of an?|a quarter|quarter of an?|an?";
+const AMOUNT_WORDS = "\\d+(?:\\.\\d+)?|a couple of|half an?|a quarter of an?|a quarter|quarter of an?|an?";
 const UNIT_M: Record<string, number> = { cable: 185.2, mile: 1852, yard: 0.9144, fathom: 1.8288 };
 /** A distance, as a regular-expression source with no capturing groups. */
 const DIST = `(?:(?:${AMOUNT_WORDS}) (?:cables?|miles?|yards?|fathoms?)|${SHOT.map(([w]) => w).join("|")})`;
@@ -213,6 +213,7 @@ const DIST = `(?:(?:${AMOUNT_WORDS}) (?:cables?|miles?|yards?|fathoms?)|${SHOT.m
 function amountWord(w: string): number {
   if (/^\d/.test(w)) return Number(w);
   if (w.startsWith("half")) return 0.5;
+  if (w === "a couple of") return 2;
   if (w.includes("quarter")) return 0.25;
   return 1;
 }
