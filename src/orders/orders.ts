@@ -162,6 +162,7 @@ function keepStationOrder(world: World, v: Vessel, order: Order, spec: Extract<O
   const { crew, ship } = v;
   const target = trackedVessel(world, spec.target);
   if (!target) throw new Error(`${spec.target} is no vessel to keep station on`);
+  const before = crew.station;
   if (crew.station) stopStation(world, v);
   if (spec.mode === "match") {
     if (v.order?.spec.kind === "keep-station") { v.order.status = "belayed"; v.order = null; orderHelm(crew, { kind: "course", heading: Math.round(ship.heading) }); }
@@ -178,7 +179,7 @@ function keepStationOrder(world: World, v: Vessel, order: Order, spec: Extract<O
   if (spec.at) s.at = spec.at;
   if (spec.rateKn !== undefined) s.rateKn = spec.rateKn;
   if (spec.until !== undefined) s.until = spec.until;
-  keepStation(crew, s, target, stationLimits(world, v));
+  keepStation(crew, s, target, stationLimits(world, v), before);
   return order;
 }
 

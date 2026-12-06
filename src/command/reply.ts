@@ -34,7 +34,9 @@ function validIntent(i: Intent, ctx: ParseContext): boolean {
     case "keep-station":
       return mark(i.target) && ["match", "station", "close", "separate"].includes(i.mode)
         && (i.rateKn === undefined || i.rateKn > 0) && (i.until === undefined || i.until > 0)
-        && (i.at === undefined || ("astern" in i.at ? i.at.astern > 0 : i.at.range > 0 && Math.abs(i.at.bearing) <= 180));
+        && (i.position === undefined || (["astern", "ahead", "bow", "beam", "quarter"].includes(i.position.part)
+          && (i.position.side === undefined || ["larboard", "starboard", "lee", "weather"].includes(i.position.side))
+          && (i.position.range === undefined || i.position.range > 0)));
     case "tack": case "wear": case "heave-to": case "sail-course": case "carry-sail": case "belay": return true;
   }
 }

@@ -1,0 +1,109 @@
+/**
+ * Keeping station (docs/design/keeping-station.md, K6), read offline: match her speed, keep station
+ * on her, close on her, separate from her, with rates, distances and "until". Its own context, with
+ * the hoy in sight, as for laying aboard: the commands fixture's context is the one the recorded
+ * answers are filed under.
+ */
+import { describe, expect, it } from "vitest";
+import type { ParseContext } from "../../src/command/context.ts";
+import { parseClause } from "../../src/command/lexicon.ts";
+import { normalise } from "../../src/command/normalise.ts";
+import { findStationDistance } from "../../src/command/slots.ts";
+
+const CTX: ParseContext = {
+  presets: ["topsails", "plain sail", "close-reefed topsails"],
+  marks: [{ id: "hoy", name: "the hoy", aliases: ["hoy"] }, { id: "buoy", name: "the hoy's buoy", aliases: ["mooring buoy"] }],
+  vessels: ["hoy"],
+};
+const parse = (line: string, ctx: ParseContext = CTX) => parseClause(normalise(line).text, ctx);
+const exact = (intent: Record<string, unknown>) => ({ status: "exact", intent: { kind: "keep-station", target: "hoy", ...intent } });
+const cables = (n: number) => Math.round(n * 185.2 * 10) / 10;
+
+describe("distances as the period gave them, in metres", () => {
+  const cases: [string, number][] = [
+    ["a cable", 185.2], ["2 cables", 370.4], ["half a cable", 92.6], ["a quarter of a cable", 46.3], ["a quarter cable", 46.3],
+    ["200 yards", 182.9], ["half a mile", 926], ["pistol shot", 40], ["half pistol shot", 20], ["musket shot", 180],
+    ["half musket shot", 90], ["hail", 150], ["point blank", 275], ["gunshot", 750],
+  ];
+  for (const [text, m] of cases) it(`"${text}" is ${m} m`, () => expect(findStationDistance(text)?.m).toBe(m));
+});
+
+describe("match her speed", () => {
+  for (const line of ["match speed with the hoy", "match the hoy's speed", "match her speed", "match speed",
+    "set sails to match speed with the hoy", "keep pace with the hoy", "keep company with her", "match the hoy"]) {
+    it(`"${line}"`, () => expect(parse(line)).toEqual(exact({ mode: "match" })));
+  }
+});
+
+describe("keep station on her", () => {
+  const cases: [string, Record<string, unknown>][] = [
+    ["keep station on the hoy", { mode: "station" }],
+    ["keep station on her", { mode: "station" }],
+    ["keep station two cables astern of the hoy", { mode: "station", position: { part: "astern", range: cables(2) } }],
+    ["take station astern of the hoy", { mode: "station", position: { part: "astern" } }],
+    ["take up station a cable astern of her", { mode: "station", position: { part: "astern", range: cables(1) } }],
+    ["keep station on her lee beam, half a cable off", { mode: "station", position: { part: "beam", side: "lee", range: cables(0.5) } }],
+    ["keep station on the hoy's weather quarter", { mode: "station", position: { part: "quarter", side: "weather" } }],
+    ["keep station a cable on her starboard bow", { mode: "station", position: { part: "bow", side: "starboard", range: cables(1) } }],
+    ["keep station abeam of the hoy", { mode: "station", position: { part: "beam" } }],
+    ["keep station on her port beam at pistol shot", { mode: "station", position: { part: "beam", side: "larboard", range: 40 } }],
+  ];
+  for (const [line, intent] of cases) it(`"${line}"`, () => expect(parse(line)).toEqual(exact(intent)));
+});
+
+describe("close on her", () => {
+  const cases: [string, Record<string, unknown>][] = [
+    ["close on the hoy at 1 knot until 1 cable distant", { mode: "close", rateKn: 1, until: cables(1) }],
+    ["close on the hoy at one knot until we are a cable off", { mode: "close", rateKn: 1, until: cables(1) }],
+    ["close the hoy", { mode: "close" }],
+    ["close with the hoy", { mode: "close" }],
+    ["close her to half musket shot", { mode: "close", until: 90 }],
+    ["chase the hoy", { mode: "close" }],
+    ["give chase", { mode: "close" }],
+    ["close up on her to 200 yards", { mode: "close", until: 182.9 }],
+    ["close on the hoy at half a knot until a quarter cable off", { mode: "close", rateKn: 0.5, until: cables(0.25) }],
+    ["close to within hail of the hoy", { mode: "close", until: 150 }],
+    ["close the distance to the hoy at 2 knots", { mode: "close", rateKn: 2 }],
+    ["run down on the hoy", { mode: "close" }],
+  ];
+  for (const [line, intent] of cases) it(`"${line}"`, () => expect(parse(line)).toEqual(exact(intent)));
+});
+
+describe("separate from her", () => {
+  const cases: [string, Record<string, unknown>][] = [
+    ["separate from the hoy at 1 knot until 3 cables off", { mode: "separate", rateKn: 1, until: cables(3) }],
+    ["separate from the hoy until we are 3 cables off", { mode: "separate", until: cables(3) }],
+    ["open the distance from the hoy", { mode: "separate" }],
+    ["draw off from her", { mode: "separate" }],
+    ["haul off from the hoy to 3 cables", { mode: "separate", until: cables(3) }],
+    ["stand off from the hoy at 2 knots", { mode: "separate", rateKn: 2 }],
+    ["drop back from her", { mode: "separate" }],
+    ["open the range to a mile", { mode: "separate", until: 1852 }],
+  ];
+  for (const [line, intent] of cases) it(`"${line}"`, () => expect(parse(line)).toEqual(exact(intent)));
+});
+
+describe("which vessel", () => {
+  it("\"her\" is the quarry first, then the vessel kept station on, then the only vessel in sight", () => {
+    const two: ParseContext = { ...CTX, marks: [...CTX.marks, { id: "cutter", name: "the cutter", aliases: ["cutter"] }], vessels: ["hoy", "cutter"] };
+    expect(parse("match her speed", two)).toMatchObject({ status: "clarify", verb: "keep-station" });
+    expect(parse("match her speed", { ...two, kept: "cutter" })).toEqual({ status: "exact", intent: { kind: "keep-station", target: "cutter", mode: "match" } });
+    expect(parse("match her speed", { ...two, kept: "cutter", quarry: "hoy" })).toEqual(exact({ mode: "match" }));
+  });
+
+  it("words the order cannot hold are not guessed at", () => {
+    expect(parse("close on the hoy and fire")).not.toMatchObject({ status: "exact" });
+    expect(parse("keep station on the hoy at 2 knots").status).not.toBe("exact"); // a station holds no rate
+    expect(parse("match the hoy until a cable off").status).not.toBe("exact");
+  });
+
+  it("other orders keep their meaning", () => {
+    expect(parse("close hauled")).toEqual({ status: "exact", intent: { kind: "full-and-by" } });
+    expect(parse("close reef the topsails")).toEqual({ status: "exact", intent: { kind: "make-sail", preset: "close-reefed topsails" } });
+    expect(parse("make for the hoy")).toEqual({ status: "exact", intent: { kind: "make-for", target: "hoy" } });
+    expect(parse("set course for the hoy")).toEqual({ status: "exact", intent: { kind: "make-for", target: "hoy" } });
+    expect(parse("set course to the hoy")).toEqual({ status: "exact", intent: { kind: "make-for", target: "hoy" } });
+    expect(parse("increase sail")).toEqual({ status: "exact", intent: { kind: "shift-sail", by: "more" } });
+    expect(parse("increase sails")).toEqual({ status: "exact", intent: { kind: "shift-sail", by: "more" } });
+  });
+});

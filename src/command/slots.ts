@@ -11,6 +11,7 @@ import type { Hand } from "../core/marks.ts";
 import type { SailChange } from "../ship/plans.ts";
 import { findObject } from "../objects/objects.ts";
 import type { ParseContext } from "./context.ts";
+import type { StationPart, StationPosition } from "../orders/directive.ts";
 import { normalise } from "./normalise.ts";
 
 // ---- amounts of a turn ("two points", "ten degrees") ----
@@ -189,4 +190,96 @@ export function findDistance(text: string): number | null {
   if (run) return run.nm;
   const trailing = /(?:^|\s)(\d+(?:\.\d+)?)$/.exec(text);
   return trailing ? Number(trailing[1]) : null;
+}
+
+// ---- keeping station: distances, rates, "until", stations ----
+
+/** Metres to a tenth: what the station orders hold. */
+const tenth = (m: number) => Math.round(m * 10) / 10;
+
+/**
+ * The period's distance words, in metres (docs/references/station-keeping.md): half pistol shot,
+ * pistol shot, half musket shot, musket shot, within hail, point-blank and gunshot of a great gun.
+ */
+const SHOT: [string, number][] = [
+  ["half (?:a )?pistol shot", 20], ["(?:a )?pistol shot", 40], ["half (?:a )?musket shot", 90], ["(?:a )?musket shot", 180],
+  ["hail", 150], ["point blank(?: range)?", 275], ["long (?:gun ?shot|range)", 1200], ["(?:a )?(?:gun ?shot|cannon shot)", 750],
+];
+const AMOUNT_WORDS = "\\d+(?:\\.\\d+)?|half an?|a quarter of an?|a quarter|quarter of an?|an?";
+const UNIT_M: Record<string, number> = { cable: 185.2, mile: 1852, yard: 0.9144, fathom: 1.8288 };
+/** A distance, as a regular-expression source with no capturing groups. */
+const DIST = `(?:(?:${AMOUNT_WORDS}) (?:cables?|miles?|yards?|fathoms?)|${SHOT.map(([w]) => w).join("|")})`;
+
+function amountWord(w: string): number {
+  if (/^\d/.test(w)) return Number(w);
+  if (w.startsWith("half")) return 0.5;
+  if (w.includes("quarter")) return 0.25;
+  return 1;
+}
+
+/** The first distance named in the text, in metres, with the words it took and where they start. */
+export function findStationDistance(text: string): { m: number; text: string; index: number } | null {
+  const m = new RegExp(`(?:^|(?<= ))(?:(${AMOUNT_WORDS}) (cable|mile|yard|fathom)s?|(${SHOT.map(([w]) => `(?:${w})`).join("|")}))(?= |$)`).exec(text);
+  if (!m) return null;
+  if (m[1]) return { m: tenth(amountWord(m[1]) * UNIT_M[m[2]!]!), text: m[0], index: m.index };
+  const shot = SHOT.find(([w]) => new RegExp(`^(?:${w})$`).test(m[3]!))!;
+  return { m: shot[1], text: m[0], index: m.index };
+}
+
+/** "at a knot", "at half a knot", "at 1.5 knots", "at a rate of 2 knots". */
+const RATE = new RegExp(`(?:^| )at (?:a rate of |a speed of )?(${AMOUNT_WORDS}) knots?(?= |$)`);
+/** "until we are a cable off", "to 3 cables", "to within hail of", "until 1 cable distant". */
+const UNTIL = new RegExp(`(?:^| )(?:until|till|til|to within|within|to|down to|out to) (?:we are |we're |we re |she is |she's |it is |we have (?:closed|opened) to |we've (?:closed|opened) to )?(${DIST})(?: (?:off|distant|away|apart|of|from|clear))?(?= |$)`);
+
+
+const POSITIONS: RegExp[] = [
+  new RegExp(`(?:^| )(?:(${DIST}) )?(astern|ahead)(?: of)?(?= |$)`),
+  new RegExp(`(?:^| )(?:(${DIST}) )?(?:on|off|upon) (?:the )?(?:(lee|weather|starboard|larboard|port) )?(beam|quarter|bow)(?: (?:at )?(${DIST})(?: off)?)?(?= |$)`),
+  new RegExp(`(?:^| )(?:(${DIST}) )?(abeam)(?: of)?(?: (?:at )?(${DIST})(?: off)?)?(?= |$)`),
+];
+
+/** What a station order's words hold, once its verb is taken away: the vessel, a rate, a distance, a station. */
+export interface StationWords {
+  vessel?: string;
+  rateKn?: number;
+  until?: number;
+  position?: StationPosition;
+  /** The words no reading took. */
+  rest: string[];
+}
+
+const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+/** Read the words of a station order: each value is taken out of the text, and what is left is returned. */
+export function readStationWords(text: string, ctx: ParseContext): StationWords {
+  let t = ` ${text} `;
+  const out: StationWords = { rest: [] };
+  const take = (re: RegExp): RegExpExecArray | null => {
+    const m = re.exec(t);
+    if (m) t = `${t.slice(0, m.index)} ${t.slice(m.index + m[0].length)}`.replace(/ +/g, " ");
+    return m;
+  };
+  // The vessel, by her longest name first, possessive or not: "the hoy's lee beam".
+  const names = ctx.marks.flatMap((m) => mentions(m).map((n) => ({ id: m.id, n }))).sort((a, b) => b.n.length - a.n.length);
+  for (const { id, n } of names) {
+    if (take(new RegExp(` (?:the )?${escapeRe(n)}(?:'s)?(?= )`))) { out.vessel = id; break; }
+  }
+  const rate = take(RATE);
+  if (rate) out.rateKn = amountWord(rate[1]!);
+  const until = take(UNTIL);
+  if (until) out.until = findStationDistance(until[1]!)!.m;
+  for (const re of POSITIONS) {
+    const m = take(re);
+    if (!m) continue;
+    const [lead, a, b, c] = re === POSITIONS[1] ? [m[1], m[2], m[3], m[4]] : [m[1], undefined, m[2], m[3]];
+    const part = (b === "abeam" ? "beam" : b) as StationPart;
+    const pos: StationPosition = { part };
+    if (a) pos.side = a === "port" ? "larboard" : (a as StationPosition["side"]);
+    const range = lead ?? c;
+    if (range) pos.range = findStationDistance(range)!.m;
+    out.position = pos;
+    break;
+  }
+  out.rest = t.split(" ").filter(Boolean);
+  return out;
 }

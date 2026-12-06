@@ -73,10 +73,15 @@ const BEST_KN = 4, EASE_KN = 0.5, EASE_OVER = 3 * CABLE; // closing with no rate
 const CROSS_ASTERN = 60; // m: passing from one side of her to the other, he goes this far under her stern
 const TRACK_EVERY = 10; // s between points of her track
 
-export function keepStation(crew: CrewState, order: StationOrder, target: StationTarget, limits: KeepLimits): StationTask {
+/**
+ * Keep station on a vessel. `before`, the station he kept until now: on the same vessel, he keeps
+ * his reckoning of her (his sightings, her track, the figure he gave) and does not start afresh.
+ */
+export function keepStation(crew: CrewState, order: StationOrder, target: StationTarget, limits: KeepLimits, before: StationTask | null = null): StationTask {
   const conned = order.mode !== "match";
   if (conned) { crew.task = null; crew.route = null; }
   const task: StationTask = { ...order, target, limits, est: createEstimate(), keeper: createKeeper(), conned, track: [], judged: false, reported: false, t: 0 };
+  if (before?.vessel === order.vessel) Object.assign(task, { est: before.est, track: before.track, judged: before.judged, t: before.t });
   crew.station = task;
   return task;
 }

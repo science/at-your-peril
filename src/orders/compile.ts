@@ -11,7 +11,11 @@ import { nextPlan, type Refusal, type SailMap } from "../ship/plans.ts";
 import { isSet, presetSet, resolvePreset } from "../ship/ship.ts";
 import { sailsNamed, type SailWork } from "../ship/groups.ts";
 import { envOf, type World, ours } from "./world.ts";
-import { trackedVessel } from "./tracked.ts";
+import { trackedVessel, type TrackedVessel } from "./tracked.ts";
+import type { StationAt } from "../crew/station.ts";
+import type { StationPart, StationPosition } from "./directive.ts";
+import { CABLE } from "../core/units.ts";
+import { bearingTo } from "../core/relative.ts";
 
 export type Compiled = { specs: OrderSpec[] } | { belay: true } | { error: string };
 
@@ -68,7 +72,7 @@ function compileIntent(world: World, i: Intent): OrderSpec | string {
         return name ? `${capital(name)} is no vessel to keep station on, sir.` : unseen(i.target);
       }
       const spec: OrderSpec = { kind: "keep-station", target: i.target, name: v.name, mode: i.mode };
-      if (i.at) spec.at = i.at;
+      if (i.position) spec.at = stationAt(world, v, i.position);
       if (i.rateKn !== undefined) spec.rateKn = i.rateKn;
       if (i.until !== undefined) spec.until = i.until;
       return spec;
@@ -81,6 +85,26 @@ function compileIntent(world: World, i: Intent): OrderSpec | string {
     }
     case "belay": return BELAY_IN_SEQUENCE;
   }
+}
+
+/** Bearings off her head of the stations by name. */
+const PART_BEARING: Record<StationPart, number> = { ahead: 0, bow: 45, beam: 90, quarter: 135, astern: 180 };
+
+/**
+ * A station as named, as the master keeps it: astern is on her track; any other is a bearing off her
+ * head and a range. Her lee or weather side is by the wind now; no side named, the side we are on.
+ */
+function stationAt(world: World, v: TrackedVessel, p: StationPosition): StationAt {
+  const range = p.range ?? CABLE;
+  if (p.part === "astern") return { astern: range };
+  const b = PART_BEARING[p.part];
+  if (b === 0) return { bearing: 0, range };
+  const windOnHerStarboard = norm180(world.wind.meanDir + world.wind.veer - v.heading) > 0;
+  const us = ours(world).ship;
+  const weOnHerStarboard = norm180(bearingTo(v, us) - v.heading) > 0;
+  const starboard = p.side === "starboard" || (p.side === "weather" && windOnHerStarboard) || (p.side === "lee" && !windOnHerStarboard)
+    || (p.side === undefined && weOnHerStarboard);
+  return { bearing: starboard ? b : -b, range };
 }
 
 const NO_STEP: Record<Refusal, string> = {

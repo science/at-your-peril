@@ -10,7 +10,8 @@ import type { Intent, IntentKind } from "../orders/directive.ts";
 import { parseCourse } from "./compass.ts";
 import { findDistance, parseDistance } from "../core/distance.ts";
 import type { ParseContext } from "./context.ts";
-import { parseAmount, parseMark, parsePreset, parseRelative, parseSide } from "./slots.ts";
+import { parseAmount, parseMark, parsePreset, parseRelative, parseSide, readStationWords } from "./slots.ts";
+import type { StationMode } from "../crew/station.ts";
 import { POINT } from "../core/angles.ts";
 import type { SailChange } from "../ship/plans.ts";
 import { canonicalSails, isSailGroup, type SailWork } from "../ship/groups.ts";
@@ -146,12 +147,13 @@ const FRAMES: Frame[] = [
   },
   {
     verb: "shift-sail",
-    phrases: ["shorten sail", "take in sail", "take in some sail", "reduce sail", "take some sail off", "take sail off"],
+    phrases: ["shorten sail", "take in sail", "take in some sail", "reduce sail", "reduce sails", "decrease sail", "take some sail off",
+      "take sail off"],
     read: step("less", /^(?:(?:again|further|a little|a bit|a touch) ?)?(?:to (?:slow|slow down|ease))?$/),
   },
   {
     verb: "shift-sail",
-    phrases: ["make more sail", "set more sail", "more sail"],
+    phrases: ["make more sail", "set more sail", "more sail", "increase sail", "increase sails", "add sail", "add more sail"],
     read: step("more", /^(?:again|a little|a bit|a touch)?$/),
   },
   {
@@ -200,7 +202,8 @@ const FRAMES: Frame[] = [
   {
     verb: "make-for",
     phrases: ["make for", "steer for", "stand for", "head for", "lay a course for", "stand towards", "make towards", "beat up to",
-      "return to", "go back to", "stand in for", "stand in to"],
+      "return to", "go back to", "stand in for", "stand in to", "set course for", "set course to", "set a course for", "set a course to",
+      "steer towards", "head towards"],
     read: (rest, ctx) => target(rest, ctx, "Make for what, sir?", (t) => ({ kind: "make-for", target: t })),
   },
   {
@@ -244,6 +247,35 @@ const FRAMES: Frame[] = [
     },
   },
   {
+    verb: "keep-station",
+    phrases: ["match speed with", "match speed to", "match our speed to", "match our speed with", "match the speed of", "match",
+      "keep pace with", "keep company with", "set sails to match speed with", "set sail to match speed with", "set sails to match",
+      "trim sails to match speed with", "trim to match speed with", "hold our place on", "keep our place on"],
+    read: stationOrder("match"),
+  },
+  {
+    verb: "keep-station",
+    phrases: ["keep station", "take station", "take up station", "take up a station", "take a station", "hold station",
+      "keep your station", "keep our station", "station ourselves", "form on"],
+    read: stationOrder("station"),
+  },
+  {
+    verb: "keep-station",
+    phrases: ["close", "close on", "close with", "close up on", "close up with", "close up to", "close up", "close in on",
+      "close the distance to", "close the distance with", "close the distance on", "close the distance", "close the range to",
+      "close the range with", "close the range", "chase", "give chase to", "give chase", "run down on", "run down", "come up with",
+      "overhaul", "bear down on", "bear down upon", "edge down on", "close to"],
+    read: stationOrder("close"),
+  },
+  {
+    verb: "keep-station",
+    phrases: ["separate from", "separate", "open the distance from", "open the distance to", "open the distance", "open the range from",
+      "open the range to", "open the range", "open from", "draw off from", "draw off", "haul off from", "haul off", "stand off from",
+      "stand off", "drop back from", "drop back", "fall back from", "fall back", "sheer off from", "sheer off",
+      "increase the distance from", "increase the range from"],
+    read: stationOrder("separate"),
+  },
+  {
     verb: "belay",
     phrases: ["belay", "belay that", "belay that order", "belay the last order", "cancel that", "cancel that order", "as you were"],
     read: nothing({ kind: "belay" }),
@@ -268,6 +300,32 @@ function sailWork(work: SailWork, plansFirst = false) {
     if (sails === "everything" && work === "set") return null;
     if (work === "reef" && isSailGroup(sails)) return null;
     return { kind: "handle-sail", work, sails };
+  };
+}
+
+/** Words a station order may hold that carry no value: "match speed with the hoy", "keep station on her". */
+const STATION_FILL = new Set(["with", "on", "upon", "from", "of", "the", "to", "after", "our", "us", "her"]);
+
+/**
+ * A station order of one kind: the vessel ("her" when none is named: the quarry, then the vessel kept
+ * station on, then the only vessel in sight), and only the values the kind holds. Matching her speed
+ * holds none; a station, where it lies; closing and separating, a rate and a distance.
+ */
+function stationOrder(mode: StationMode) {
+  return (rest: string, ctx: ParseContext): SlotResult => {
+    const w = readStationWords(rest, ctx);
+    if (w.rest.some((x) => !STATION_FILL.has(x) && !(mode === "match" && x === "speed"))) return null;
+    // A buoy or mark boat is no vessel to keep station on: "run down to the mark boat" is not read here.
+    if (w.vessel && !ctx.vessels?.includes(w.vessel)) return null;
+    if (mode !== "station" && w.position) return null;
+    if ((mode === "match" || mode === "station") && (w.rateKn !== undefined || w.until !== undefined)) return null;
+    const target = w.vessel ?? ctx.quarry ?? ctx.kept ?? (ctx.vessels?.length === 1 ? ctx.vessels[0] : undefined);
+    if (!target) return { missing: "Which vessel, sir?" };
+    const intent: Intent = { kind: "keep-station", target, mode };
+    if (w.position) intent.position = w.position;
+    if (w.rateKn !== undefined) intent.rateKn = w.rateKn;
+    if (w.until !== undefined) intent.until = w.until;
+    return intent;
   };
 }
 

@@ -138,7 +138,12 @@ export function describeEvent(e: GameEvent, world: World): string | null {
     case "OrderCompleted": return orderDone(e, world);
     case "OrderStepDone": return `${orderDone(e, world) ?? "Done, sir."} Now ${describeOrder(d.then as OrderSpec)}.`;
     case "SailPlanSet": return null; // reported through the order
-    case "VesselJudged": return `I make ${vesselName(world, d.vessel)} ${knotsWords(Number(d.speedKn))}, sir, steering ${compassName(Number(d.course))}.`;
+    case "VesselJudged": {
+      const name = vesselName(world, d.vessel);
+      // Under three quarters of a knot her course is not to be had from her bearings.
+      if (Number(d.speedKn) < 0.75) return `${capital(name)} is barely making way yet, sir.`;
+      return `I make ${name} ${knotsWords(Number(d.speedKn))}, sir, steering ${compassName(Number(d.course))}.`;
+    }
     case "OnStation": {
       const name = vesselName(world, d.vessel), st = ours(world).crew.station;
       const until = d.until === undefined ? st?.until : Number(d.until);

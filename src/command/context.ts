@@ -7,6 +7,7 @@ import { perceive } from "../present/view.ts";
 import { exerciseObjects } from "../exercise/exercise.ts";
 import { nameKey } from "../objects/objects.ts";
 import { ours } from "../orders/world.ts";
+import { trackedVessel } from "../orders/tracked.ts";
 
 export interface MarkRef {
   id: string;
@@ -19,6 +20,10 @@ export interface ParseContext {
   marks: MarkRef[];
   /** The vessel to be laid aboard, when a boarding is in hand: "lay her aboard" means her. */
   quarry?: string;
+  /** The marks in sight that are vessels (a hoy, a cutter): the ones a station can be kept on. */
+  vessels?: string[];
+  /** The vessel the master keeps station on, if he does: after the quarry, "her" means her. */
+  kept?: string;
 }
 
 /**
@@ -48,5 +53,11 @@ export function contextFor(world: World): ParseContext {
     if (names.length) marks.push({ id: rv.id, name: names[0]!, aliases: names.slice(1) });
   }
   const quarry = ex?.kind === "board" && !ex.result && !ex.progress.taken && marks.some((m) => m.id === ex.boarding.vessel) ? ex.boarding.vessel : undefined;
-  return quarry ? { presets: Object.keys(ours(world).cls.presets), marks, quarry } : { presets: Object.keys(ours(world).cls.presets), marks };
+  const ctx: ParseContext = { presets: Object.keys(ours(world).cls.presets), marks };
+  if (quarry) ctx.quarry = quarry;
+  const vessels = marks.filter((m) => trackedVessel(world, m.id)).map((m) => m.id);
+  if (vessels.length) ctx.vessels = vessels;
+  const kept = ours(world).crew.station?.vessel;
+  if (kept && marks.some((m) => m.id === kept)) ctx.kept = kept;
+  return ctx;
 }

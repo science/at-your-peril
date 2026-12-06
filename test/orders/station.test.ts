@@ -60,6 +60,16 @@ describe("keep station, close, separate: the master cons", () => {
     expect(o.status).toBe("active");
   });
 
+  it("a new station on the same vessel keeps his reckoning of her: he does not judge her afresh", () => {
+    const w = at(4 * CABLE, 0);
+    issueOrder(w, keep("close", { until: 2 * CABLE }));
+    const first = sail(w, 120);
+    expect(first.filter((e) => e.type === "VesselJudged")).toHaveLength(1);
+    issueOrder(w, keep("station", { at: { bearing: -90, range: CABLE / 2 } }));
+    expect(ours(w).crew.station!.est.ready).toBe(true);
+    expect(sail(w, 120).filter((e) => e.type === "VesselJudged")).toHaveLength(0);
+  });
+
   it("a helm order ends it: the helm is the captain's again, and the sails he spilled are filled", () => {
     const w = at(4 * CABLE, 0);
     issueOrder(w, keep("close", { rateKn: 1, until: CABLE }));
@@ -112,6 +122,8 @@ describe("what the officers say, and what status shows", () => {
     const e = (type: string, data: Record<string, unknown>) => describeEvent({ t: 0, type, significance: 1, data: { vessel: "hoy", ...data } }, w);
     expect(e("OnStation", { mode: "station", range: 185 })).toBe("On station, sir: a cable on the hoy's larboard quarter.");
     expect(e("OnStation", { mode: "separate", range: 555 })).toBe("Three cables off the hoy, sir.");
+    expect(e("VesselJudged", { speedKn: 0.25, course: 350 })).toBe("The hoy is barely making way yet, sir.");
+    expect(e("VesselJudged", { speedKn: 3.5, course: 90 })).toMatch(/^I make the hoy three and a half knots, sir, steering /);
     expect(e("SpeedBeyond", { why: "heels" })).toBe("The hoy has the heels of us, sir, under all the sail she'll bear.");
     expect(e("SpeedBeyond", { why: "overrun" })).toBe("We'll overrun the hoy, sir, even with every sail spilled.");
   });
@@ -120,6 +132,20 @@ describe("what the officers say, and what status shows", () => {
     const w = frigateAtSea();
     w.objects.push(createObject("can", { id: "no1", name: "No. 1", x: 300, y: 0 }));
     expect(compileDirective(w, { intent: { kind: "keep-station", target: "no1", mode: "match" } })).toEqual({ error: "No. 1 is no vessel to keep station on, sir." });
+  });
+
+  it("a station named on her is laid by the wind and where we lie: her lee beam, her weather quarter, her bow", () => {
+    // The wind from the north and the hoy steering east: her weather side is larboard, her lee starboard.
+    const w = at(4 * CABLE, 100);
+    const station = (position: Record<string, unknown>) => {
+      const r = compileDirective(w, { intent: { kind: "keep-station", target: "hoy", mode: "station", position } as never });
+      return "specs" in r ? (r.specs[0] as Extract<OrderSpec, { kind: "keep-station" }>).at : r;
+    };
+    expect(station({ part: "beam", side: "lee", range: 92.6 })).toEqual({ bearing: 90, range: 92.6 });
+    expect(station({ part: "quarter", side: "weather" })).toEqual({ bearing: -135, range: CABLE });
+    expect(station({ part: "astern", range: 370.4 })).toEqual({ astern: 370.4 });
+    expect(station({ part: "bow" })).toEqual({ bearing: 45, range: CABLE }); // we lie south of her, on her starboard side: her starboard bow
+    expect(station({ part: "beam", side: "starboard" })).toEqual({ bearing: 90, range: CABLE });
   });
 
   it("making for a vessel under way is closing on her", () => {
