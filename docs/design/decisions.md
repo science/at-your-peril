@@ -3,6 +3,22 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-05 (the triangle's leeward mark is left to starboard)
+
+UAT in working up: the user saw that No. 3, the triangle's leeward mark, asked nothing of the
+ship. It was to be left to larboard, and it lies to larboard of the straight run from No. 2 to
+the finish. The string rule (`src/core/marks.ts`) judges a mark by a ray from it, and that ray
+pointed toward the side the straight run already passed, so sailing directly from No. 2 to the
+line counted as rounding it.
+
+- **No. 3 is left to starboard.** She now passes to windward of it on the reach from No. 2 and
+  bears away round it onto a run for the line. The buoys have not moved. Par is re-measured:
+  5443 s to 5668 s.
+- **A test now guards every course:** no mark may be rounded by the straight line between the
+  waypoints either side of it (`test/exercise/trials.test.ts`). A straight line that runs into
+  the mark itself, as in the narrows, where the buoys lie in a row, is not a free pass and is
+  left out.
+
 ## 2026-12-05 (a sail order runs alongside the order after it)
 
 Found in UAT: "set all plain sail and set course east" was read back right ("... Then steer E")

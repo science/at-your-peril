@@ -4,6 +4,9 @@
  * can sail every trial cleanly.
  */
 import { describe, expect, it } from "vitest";
+import { rayCrossing } from "../../src/core/marks.ts";
+import { pointToSegment } from "../../src/core/shapes.ts";
+import { legRay, waypoint } from "../../src/exercise/course.ts";
 import { computePar } from "../../src/exercise/par.ts";
 import { createTrial, TRIALS } from "../../src/exercise/trials.ts";
 import { issueOrder } from "../../src/orders/orders.ts";
@@ -154,6 +157,24 @@ describe("judging a trial in the world", () => {
     for (let i = 0; i < 60 * 120 && !w.exercise!.progress.finished; i++) events.push(...stepWorld(w));
     expect(events.some((e) => e.type === "StationTaken")).toBe(true);
     expect(events.find((e) => e.type === "Finished")).toBeDefined();
+  });
+
+  it("no mark is rounded by sailing straight from the waypoint before it to the one after", () => {
+    // The string rule judges a mark by a ray from it. If the straight line between its
+    // neighbours already crosses that ray the right way, the mark asks nothing of her. A line
+    // that runs into the mark (the narrows' buoys lie in a row) is no free pass: she must go round.
+    for (const name of names) {
+      const w = createTrial(name, 1, { par: false });
+      const ex = w.exercise!;
+      if (ex.kind !== "course") continue;
+      ex.course.legs.forEach((leg, i) => {
+        if (leg.kind !== "mark") return;
+        const mark = w.objects.find((o) => o.id === leg.mark)!;
+        const prev = waypoint(ex.course, w.objects, i - 1), next = waypoint(ex.course, w.objects, i + 1);
+        if (pointToSegment(mark, prev, next) < ex.course.clearance) return;
+        expect(rayCrossing(mark, legRay(ex.course, w.objects, i), leg.side, prev, next), `${name} No. ${leg.mark}`).not.toBe(1);
+      });
+    }
   });
 
   it("the triangle's start line lies open to the starboard tack from close-hauled to a beam reach", () => {

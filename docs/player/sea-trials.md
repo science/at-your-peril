@@ -18,8 +18,10 @@ Each starts with Apollo under topsails, three cables short of the start line.
   starboard, wearing round; reach back across the line.
 - `npm start out-and-back-tide`: the same with a 1½-knot tidal stream setting against the
   wind, so she must be steered up-tide of the course she makes good over the ground.
-- `npm start triangle`: a weather mark, a wing mark and a leeward mark, all to larboard: a
-  beat, two reaches and a wear at the wing mark. The mark boat lies to leeward of the pin
+- `npm start triangle`: round the weather mark and the wing mark to larboard and the leeward
+  mark, No. 3, to starboard, then run down to the finish: a beat, two reaches and a wear at the
+  wing mark. No. 3 lies to larboard of the straight run from No. 2 to the finish, so she must
+  pass to windward of it before bearing away for the line. The mark boat lies to leeward of the pin
   buoy, so the start line faces a ship on the starboard tack. Cross it on the starboard tack
   (the wind on her right side), anywhere from close-hauled to a beam reach. On the larboard
   tack you cannot cross it toward No. 1.

@@ -137,17 +137,18 @@ export const TRIALS: Record<string, TrialSpec> = {
   },
   triangle: {
     title: "The triangle",
-    describe: "Between the start buoys on the starboard tack; a weather mark, a wing mark and a leeward mark, all to larboard: a beat, two reaches and a wear at the wing.",
+    describe: "Between the start buoys on the starboard tack; round the weather mark and the wing mark to larboard and the leeward mark to starboard, then run down to the finish: a beat, two reaches and a wear at the wing.",
     layout: () => ({
       objects: [
         ...TRIANGLE_LINE.map((o) => ({ ...o })),
         buoy("can", "1", "No. 1", 0, 1.5 * MILE, ["weather mark"]),
         buoy("nun", "2", "No. 2", -1600, 0.75 * MILE, ["wing mark"]),
+        // To starboard: the straight run from No. 2 to the finish passes it on her larboard hand.
         buoy("can", "3", "No. 3", 0, 600, ["leeward mark"]),
       ],
       exercise: courseExercise("triangle", "The triangle", {
         start: ["boat", "pin"],
-        legs: [{ kind: "mark", mark: "1", side: "larboard" }, { kind: "mark", mark: "2", side: "larboard" }, { kind: "mark", mark: "3", side: "larboard" }],
+        legs: [{ kind: "mark", mark: "1", side: "larboard" }, { kind: "mark", mark: "2", side: "larboard" }, { kind: "mark", mark: "3", side: "starboard" }],
         finish: ["boat", "pin"], clearance: 150,
       }),
       start: TRIANGLE_START,
