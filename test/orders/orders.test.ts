@@ -92,11 +92,80 @@ describe("orders", () => {
       const w = frigateAtSea({ heading: 360 - 61.875, speedKn: 6 });
       issueOrder(w, { kind: "heave-to" });
       sail(w, 600, (t) => t.includes("OrderCompleted"));
-      expect(w.ship.trim.main.mode).toBe("aback");
+      expect(w.tel!.sailForces["main-topsail"]!.x).toBeLessThan(0); // the main topsail aback
       issueOrder(w, spec);
       expect(w.crew.manoeuvre).toBeNull();
       expect(Object.values(w.ship.trim).every((g) => g.mode === "auto")).toBe(true);
     }
+  });
+
+  describe("hove to", () => {
+    // How she lies once hove to: the true wind angle and her speed through the water, sampled
+    // every ten seconds for ten minutes after she is round.
+    const lie = (w: ReturnType<typeof frigateAtSea>) => {
+      issueOrder(w, { kind: "heave-to" });
+      sail(w, 900, (t) => t.includes("OrderCompleted"));
+      const twa: number[] = [], u: number[] = [];
+      for (let i = 0; i < 60; i++) {
+        sail(w, 10);
+        twa.push(Math.abs(norm180(w.wind.meanDir - w.ship.heading)));
+        u.push(w.ship.u);
+      }
+      return { twa, u };
+    };
+    // Regression (UAT 2026-12-05): hove to, she paid off until the wind was on her quarter. The
+    // fore yards were braced on past shivering until the fore topsail was aback, and that pushed
+    // her head off the wind.
+    for (const [name, opts] of [
+      ["from close-hauled under plain sail, force 4", { heading: 360 - 61.875, speedKn: 6, windKn: 13 }],
+      ["from a beam reach under all plain sail, force 4", { heading: 270, speedKn: 7, windKn: 13, preset: "all plain sail" }],
+      ["from close-hauled under topsails, force 5", { heading: 360 - 61.875, speedKn: 5, windKn: 19, preset: "topsails" }],
+    ] as const) {
+      it(`lies five to seven points off the wind and stays there, with hardly any way on: ${name}`, () => {
+        const { twa, u } = lie(frigateAtSea(opts));
+        const all = twa.map((x) => x.toFixed(0)).join(" ");
+        // Never near irons (under 3½ points), never paid off abaft the beam ...
+        expect(Math.min(...twa), all).toBeGreaterThan(40);
+        expect(Math.max(...twa), all).toBeLessThan(80);
+        // ... and in the last five minutes, settled within a point and a half of her mark.
+        const last = twa.slice(30);
+        expect(Math.max(...last) - Math.min(...last), all).toBeLessThan(15);
+        expect(Math.max(...u.slice(30).map(Math.abs)), u.map((x) => x.toFixed(2)).join(" ")).toBeLessThan(0.5);
+      });
+    }
+
+    it("her fore yards are trimmed between full and shivering, never braced round aback", () => {
+      const w = frigateAtSea({ heading: 270, speedKn: 7, windKn: 13, preset: "all plain sail" });
+      issueOrder(w, { kind: "heave-to" });
+      for (let i = 0; i < 120; i++) {
+        sail(w, 10);
+        expect(w.tel!.sailForces["fore-topsail"]?.x ?? 0, `t ${w.t}`).toBeGreaterThan(-500);
+      }
+    });
+
+    it("heave to given again while she is heaving to carries on, not starting over", () => {
+      const w = frigateAtSea({ heading: 360 - 61.875, speedKn: 6, windKn: 13 });
+      issueOrder(w, { kind: "heave-to" });
+      sail(w, 30);
+      const m = w.crew.manoeuvre!;
+      const phaseT = m.phaseT;
+      issueOrder(w, { kind: "heave-to" });
+      expect(w.crew.manoeuvre).toBe(m);
+      expect(w.crew.manoeuvre!.phaseT).toBe(phaseT);
+      const events = sail(w, 900, (t) => t.includes("OrderCompleted"));
+      expect(events.some((e) => e.type === "OrderCompleted")).toBe(true);
+    });
+
+    it("heave to given when she is already hove to is done at once, and she stays as she lies", () => {
+      const w = frigateAtSea({ heading: 360 - 61.875, speedKn: 6, windKn: 13 });
+      issueOrder(w, { kind: "heave-to" });
+      sail(w, 900, (t) => t.includes("OrderCompleted"));
+      const m = w.crew.manoeuvre!;
+      expect(m.done).toBe(true);
+      const order = issueOrder(w, { kind: "heave-to" });
+      expect(order.status).toBe("completed");
+      expect(w.crew.manoeuvre).toBe(m);
+    });
   });
 
   it("bracing the yards round after heaving to is not reported as being taken aback", () => {

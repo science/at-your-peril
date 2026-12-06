@@ -3,6 +3,37 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-05 (hove to, she lies quiet)
+
+UAT: hove to by the mark boat, she paid off until the wind was on her quarter, and drove to
+leeward. A replay of the journal found three faults:
+
+- **Once hove to, nobody tended the yards.** `stepManoeuvre` returned at once for a finished
+  manoeuvre, so the "hove to" phase's trimming never ran, and the head yards stayed wherever
+  they were when she lost her way.
+- **The head yards were braced without a stop.** They were braced in proportion to her speed,
+  with nothing to stop them. Approaching at 3.5 knots they went through shivering to fully aback
+  in a few seconds. With both topsails aback, the fore topsail's push on the bow paid her off.
+- **Saying `heave to` again started the manoeuvre over**, throwing away the courses already
+  clewed up.
+
+Now:
+
+- **The head yards are trimmed to her heading.** When she comes up past close-hauled they fill;
+  when she falls off they shiver. They are never braced past shivering.
+- **The main yards are trimmed to her speed.** They go further aback when she forereaches, and
+  ease toward shivering when she gathers sternway.
+- **The helmsman keeps her full and by while her way comes off.** The helm goes a-lee only below
+  a knot, and only then is she counted hove to.
+- **Hove to, she lies five to six points off the wind, with almost no way on, drifting about a
+  knot to leeward.** This closes the old known limitation (abeam instead of 5–6 points).
+  Tests: three starting cases, and the fore topsail never aback.
+- **Hove to, she is not "standing on".** The master's overstood finding does not apply then, so
+  the first lieutenant's "we gain nothing" can be raised.
+- **`heave to` given while heaving to carries on; given when hove to, it is done at once.**
+- The officers' corpus was regenerated (75 situations), and Jev was asked about the 5 new ones.
+  The coded rules and Jev agree on all 75.
+
 ## 2026-12-05 (every exercise has a start line)
 
 - **Bring to by the mark boat now starts at a start line**, two can buoys eight cables apart
@@ -596,6 +627,7 @@ Plan: `working-up.md`. Sea trials Parts B and C are reshaped by it.
     force 7 tack takes longer than a force 5 one no longer holds and was replaced by a bound
     (90–330 s).
 - **Known limitation:** hove to, she lies with the wind about abeam instead of 5–6 points off.
+  (Fixed 2026-12-05: see that day's entry.)
 - **Crew skill modifiers:** the master's skill sets sail efficiency (±6%), trim error, and a
   forward lead of the sail force (±2°, better lift-to-drag), which matters most close-hauled.
   Seamanship lets the yards brace sharper (±1.5°); training speeds handling (±40%). All are

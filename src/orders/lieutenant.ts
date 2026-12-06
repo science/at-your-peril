@@ -112,10 +112,12 @@ export function lieutenantChecks(world: World, events: GameEvent[]): Seen[] {
     if (needsReckoning(world, l, ordered, events)) l.reckoning = reckon(world, RECKON_HORIZON);
     for (const check of [standingIntoDanger(world, l), forecastFailure(world, l, next)]) if (check) out.push(check);
   } else { l.reckoning = null; l.danger = null; }
-  const over = overstood(world, next);
+  // Hove to, she is not standing on at all: being hove to is the reason she makes no ground.
+  const hoveTo = world.crew.manoeuvre?.kind === "heave-to";
+  const over = hoveTo ? null : overstood(world, next);
   if (over) out.push(over);
   // Standing on past the lay line is the reason she makes no ground: a captain who declined going about has answered both.
-  else if (!Object.values(o.memory).some((r) => r.kind === "overstood")) { const slow = notMakingGround(world, l, next); if (slow) out.push(slow); }
+  else if (hoveTo || !Object.values(o.memory).some((r) => r.kind === "overstood")) { const slow = notMakingGround(world, l, next); if (slow) out.push(slow); }
   return out;
 }
 

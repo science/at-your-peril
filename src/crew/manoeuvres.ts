@@ -10,10 +10,9 @@
  *   headsails, pay her off on the old tack, and wear instead.
  * Wear: up helm (spanker brailed up, mizzen shivered) → gybe as the wind crosses the stern →
  *   come to on the new tack.
- * Heave to: haul up the courses, back the main topsail, spanker hauled flat, helm a-lee; the
- *   head yards are trimmed to keep her quiet. Known limitation: she lies with the wind about
- *   abeam (8–9 points off) rather than the 5–6 points of period practice; the low-speed yaw
- *   balance needs work.
+ * Heave to: haul up the courses, back the main topsail, spanker hauled flat; full and by while
+ *   her way comes off, then helm a-lee. Hove to, the head yards are trimmed to hold her about
+ *   close-hauled (5–6 points off) and the main yards to hold her still (keepHerQuiet).
  */
 import { norm180, toDeg } from "../core/angles.ts";
 import { apparentWind } from "../sailing/apparent.ts";
@@ -64,7 +63,11 @@ const HEAVE_TO_HELM = 10; // degrees of rudder a-lee when hove to
 const HOVE_TO_SPEED = 1; // m/s
 const CLEW_UP_COURSES = 45; // s: clew garnets and buntlines manned and hauled
 const COURSES = ["fore-course", "main-course"];
-const HEAD_YARD_GAIN = 4; // degrees of fore brace per second, per m/s of way
+const HEAD_YARD_GAIN = 1.5; // degrees of fore brace per second, per degree she lies off her mark
+const HEAD_YARD_DAMP = 12; // degrees of fore brace per second, per deg/s she is turning
+const HEAD_YARD_FULL = 40; // degrees: the fullest the head yards are trimmed hove to, from shivering
+const MAIN_YARD_GAIN = 6; // degrees of main brace per second, per m/s of way ahead or astern
+const MAIN_YARD_ABACK = 70; // degrees: the furthest the main yards are braced aback, from shivering
 const SPANKER_FLAT = 12; // degrees: spanker sheeted hard in (the rig's limit clamps it)
 
 function trim(ship: ShipState, groups: TrimGroupId[], mode: TrimMode): void {
@@ -97,7 +100,8 @@ export function startHeaveTo(ship: ShipState, env: Env, closeHauledTwa: number):
 
 export function stepManoeuvre(m: ManoeuvreState, ship: ShipState, helm: HelmState, env: Env, dt: number): CrewEvent[] {
   const events: CrewEvent[] = [];
-  if (m.done) return events;
+  // Done, a manoeuvre is over; but hove to, the crew go on tending the head yards until she fills.
+  if (m.done && m.phase !== "hove to") return events;
   const to = (phase: string) => {
     m.phase = phase;
     m.phaseT = 0;
@@ -170,7 +174,8 @@ export function stepManoeuvre(m: ManoeuvreState, ship: ShipState, helm: HelmStat
       }
       break;
     case "back the main topsail":
-      keepHerQuiet(ship, s, dt);
+      if (ship.u < HOVE_TO_SPEED && helm.order.kind !== "rudder") setHelmOrder(helm, { kind: "rudder", angle: s * HEAVE_TO_HELM });
+      keepHerQuiet(ship, m, twa, awa, dt);
       if (Math.abs(ship.u) < HOVE_TO_SPEED && m.phaseT > 20) {
         m.phase = "hove to";
         m.done = true;
@@ -178,19 +183,35 @@ export function stepManoeuvre(m: ManoeuvreState, ship: ShipState, helm: HelmStat
       }
       break;
     case "hove to":
-      keepHerQuiet(ship, s, dt);
+      keepHerQuiet(ship, m, twa, awa, dt);
       break;
   }
   return events;
 }
 
 /**
- * Hove to: trim the head yards so she neither forereaches nor makes sternway. Forging ahead,
- * brace the fore yards toward the wind (they shiver); going astern, fill them.
+ * Hove to: the main topsail aback holds her nearly still, and the head yards keep her lying as
+ * close to the wind as she would sail. She comes up too far: fill the fore topsail, and its push
+ * on the bow pays her head off. She falls off: shiver it, and the spanker brings her head up.
+ * The yards stay between shivering and full: braced on past shivering the fore topsail comes
+ * aback, and with the main topsail aback too that pays her off until the wind is on her quarter.
  */
-function keepHerQuiet(ship: ShipState, side: 1 | -1, dt: number): void {
+function keepHerQuiet(ship: ShipState, m: ManoeuvreState, twa: number, awa: number, dt: number): void {
+  const s = m.side;
+  const off = s * twa - Math.abs(m.targetTwa); // + when she lies further off the wind than her mark
+  const fallingOff = -toDeg(ship.r) * s; // deg/s, + when her head is going away from the wind
+  // The yard line along the apparent wind (no angle of attack): on the 0..180 scale, the wind's
+  // own angle on the starboard side, and that angle plus 180 on the larboard side.
+  const shiver = s > 0 ? awa : awa + 180;
+  const [lo, hi] = s > 0 ? [shiver - HEAD_YARD_FULL, shiver] : [shiver, shiver + HEAD_YARD_FULL];
   ship.trim.fore.mode = "hold";
-  ship.trim.fore.brace += side * HEAD_YARD_GAIN * ship.u * dt;
+  const rate = s * (HEAD_YARD_GAIN * off + HEAD_YARD_DAMP * fallingOff);
+  ship.trim.fore.brace = Math.min(hi, Math.max(lo, ship.trim.fore.brace + rate * dt));
+  // The main yards hold her still: forging ahead, brace them further aback; gathering sternway,
+  // ease them toward shivering. (The rig's stops clamp them as the yards are braced.)
+  const [mlo, mhi] = s > 0 ? [shiver, shiver + MAIN_YARD_ABACK] : [shiver - MAIN_YARD_ABACK, shiver];
+  ship.trim.main.mode = "hold";
+  ship.trim.main.brace = Math.min(mhi, Math.max(mlo, ship.trim.main.brace + s * MAIN_YARD_GAIN * ship.u * dt));
 }
 
 function finish(m: ManoeuvreState, events: CrewEvent[]): void {
@@ -244,7 +265,8 @@ function enter(m: ManoeuvreState, ship: ShipState, helm: HelmState): void {
       // Spanker hauled flat aft to keep her head up.
       ship.trim.spanker.mode = "hold";
       ship.trim.spanker.brace = s * SPANKER_FLAT;
-      setHelmOrder(helm, { kind: "rudder", angle: s * HEAVE_TO_HELM });
+      // Full and by while her way comes off; the helm goes a-lee once she has almost none (below).
+      setHelmOrder(helm, { kind: "wind", twa: m.targetTwa });
       break;
   }
 }

@@ -49,8 +49,13 @@ built.)
   tack. Then try again with more speed, or wear.
 - `wear` (or `wear ship`): turn the other way, the stern through the wind. It takes longer and
   loses ground to leeward, but it always works.
-- `heave to`: stop her by bracing some sails to drive and others to push back. She lies almost
-  still, drifting slowly. Any course or `full and by` gets her going again.
+- `heave to`: stop her by bracing some sails to drive and others to push back. The crew clew up
+  the courses first (most of a minute), then back the main topsail, and she luffs to close-hauled
+  as her way comes off. Hove to, she lies five to six points off the wind with almost no way on,
+  drifting about a knot to leeward; the crew trim the head yards to keep her there. It takes two
+  minutes or so from the order, so give it in good time: under all sail she runs on a good
+  distance first. Saying `heave to` again while she heaves to changes nothing. Any course or
+  `full and by` gets her going again.
 - `belay` (or `belay that`, `cancel that`): cancel the order in hand. She holds the heading she
   has. It also answers any open question from an officer.
 

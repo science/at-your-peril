@@ -198,8 +198,8 @@ What he knows:
 LABEL (raise, leave or skip):
 NOTE:
 
-=== 13. bring-to-drift@134 ===
-Run: bring-to-drift (hove to to leeward of the mark boat, drifting out of the station), at 2 min 14 s
+=== 13. bring-to-drift@133 ===
+Run: bring-to-drift (hove to to leeward of the mark boat, drifting out of the station), at 2 min 13 s
 Finding: not-making-ground
 The game's first lieutenant: has it in mind, and WILL ASK when his grace runs out
 Jev: raise (care 0.69, urgent 0.66)
@@ -213,16 +213,16 @@ What he knows:
 LABEL (raise, leave or skip):
 NOTE:
 
-=== 14. bring-to-drift@314 ===
-Run: bring-to-drift (hove to to leeward of the mark boat, drifting out of the station), at 5 min 14 s
+=== 14. bring-to-drift@313 ===
+Run: bring-to-drift (hove to to leeward of the mark boat, drifting out of the station), at 5 min 13 s
 Finding: not-making-ground
 The game's first lieutenant: ASKS the captain now
-Jev: raise (care 0.69, urgent 0.64)
+Jev: raise (care 0.69, urgent 0.68)
 Why it is here: Jev is unsure (care 0.69).
 What he knows:
   Situation: A sea trial, bring to by the mark boat; the clock started about five minutes ago; next: the mark boat. Well inside the time allowed so far.
   Orders: The captain ordered heave to about five minutes ago; it is carried out.
-  Ship: Hove to, making about two knots, under topsails.
+  Ship: Hove to, making about one knot, under topsails.
   Noticed: We gain nothing on the mark boat, sir: she's hove to, and the clock running.
   Captain: The captain has declined his officers' advice once lately.
 LABEL (raise, leave or skip):
@@ -240,50 +240,5 @@ What he knows:
   Ship: With the wind abeam, larboard tack, making about six knots, under topsails.
   Noticed: Time is against us, sir. At this rate I fear we shall be outside the time allowed by three minutes.
   Captain: The captain has declined his officers' advice twice lately.
-LABEL (raise, leave or skip):
-NOTE:
-
-=== 16. wl-heave-to@3658.5 ===
-Run: wl-heave-to (hove to with the clock running), at 60 min 59 s
-Finding: time-at-risk
-The game's first lieutenant: ASKS the captain now
-Jev: raise (care 0.68, urgent 0.70)
-Why it is here: Jev is unsure (care 0.68).
-What he knows:
-  Situation: A sea trial, windward and leeward; the clock started about an hour ago; next: the gate. At this rate she will be outside the time allowed.
-  Orders: The captain ordered heave to about three quarters of an hour ago; it is carried out.
-  Ship: Hove to, making about two knots.
-  Noticed: Time is against us, sir. At this rate I fear we shall be outside the time allowed by ten minutes.
-  Captain: The captain has declined his officers' advice once lately.
-LABEL (raise, leave or skip):
-NOTE:
-
-=== 17. wl-heave-to@3905.5 ===
-Run: wl-heave-to (hove to with the clock running), at 65 min 6 s
-Finding: time-at-risk
-The game's first lieutenant: ASKS the captain now
-Jev: raise (care 0.68, urgent 0.71)
-Why it is here: Jev is unsure (care 0.68).
-What he knows:
-  Situation: A sea trial, windward and leeward; the clock started about an hour ago; next: the gate. At this rate she will be outside the time allowed.
-  Orders: The captain ordered heave to about an hour ago; it is carried out.
-  Ship: Hove to, making about two knots.
-  Noticed: Time is against us, sir. At this rate I fear we shall be outside the time allowed by twenty minutes.
-  Captain: The captain has declined his officers' advice twice lately.
-LABEL (raise, leave or skip):
-NOTE:
-
-=== 18. wl-heave-to@4377 ===
-Run: wl-heave-to (hove to with the clock running), at 72 min 57 s
-Finding: time-at-risk
-The game's first lieutenant: ASKS the captain now
-Jev: raise (care 0.68, urgent 0.72)
-Why it is here: Jev is unsure (care 0.68).
-What he knows:
-  Situation: A sea trial, windward and leeward; the clock started about an hour ago; next: the gate. At this rate she will be outside the time allowed.
-  Orders: The captain ordered heave to about an hour ago; it is carried out.
-  Ship: Hove to, making about one knot.
-  Noticed: Time is against us, sir. At this rate I fear we shall be outside the time allowed by many minutes.
-  Captain: The captain has declined his officers' advice several times lately.
 LABEL (raise, leave or skip):
 NOTE:
