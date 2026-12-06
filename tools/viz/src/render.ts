@@ -7,6 +7,7 @@ import type { ExerciseFrame, Frame, ObjectFrame, ShipFrame } from "../../../src/
 import {
   chartGrid, compassToScreen, objectRadiusPx, roundingArc, deadAngle, forceLength, foreAftSail, hullOutline, hullHalf, laneEdges, layLines, leewayArc, rangeBearing, rudderBlade,
   scaleBar, shipDrawScale, shipToScreen, windBarbs, worldToScreen, yardEnds, studdingSailEnds, type Camera, type ForceScale, type Pt, type ScaleMode,
+  vesselDrawScale, alongsidePose,
 } from "./geometry.ts";
 import type { PlacedEvent, TrackPoint } from "./store.ts";
 import { bearingLabel, markPoints, shipLabel, type BearingMarks } from "./bearings.ts";
@@ -175,6 +176,20 @@ export function draw(s: Scene, d: DrawInput): void {
   if (L.intent) drawIntent(s, c, ship);
   if (L.motion) drawMotion(s, c, frame, ship, view, (ship.dims.lwl / 2) * ds);
   if (L.forces) drawForces(s.overlay, c, ship, P, view);
+
+  // Every other vessel (a boat hoisted out): her hull and rig at our ship's scale, and her name.
+  for (const other of frame.ships.slice(1)) {
+    const alongside = ship.boats?.some((b) => b.id === other.id && b.alongside) ?? false;
+    const dso = vesselDrawScale(ds, other.dims.lwl);
+    const pose = alongside ? { ...other.pose, ...alongsidePose(ship.pose, other.pose, ds / c.scale) } : other.pose;
+    const Q = (bx: number, by: number) => shipToScreen(c, pose, dso, bx, by);
+    if (L.hull) drawHull(s.ship, other, Q);
+    if (L.rig) drawRig(s.ship, other, Q);
+    // Her name on the side away from our ship, so that it is not written across our hull.
+    const at = worldToScreen(c, pose), from = worldToScreen(c, ship.pose);
+    const off = (other.dims.lwl / 2) * dso + 6, left = at.x < from.x;
+    label(s, other.name, left ? at.x - off - other.name.length * 5.5 : at.x + off, at.y - 6, COLORS.hullEdge, 10);
+  }
 
   if (d.bearings) drawBearings(s, c, ship, d.bearings);
   drawScaleBar(s, c, ds !== c.scale);
@@ -478,7 +493,7 @@ function drawHull(g: Graphics, ship: ShipFrame, P: (bx: number, by: number) => P
   const bow = P(ship.dims.lwl / 2, 0), stern = P(-ship.dims.lwl / 2, 0);
   g.moveTo(bow.x, bow.y).lineTo(stern.x, stern.y).stroke({ width: 0.8, color: COLORS.hullEdge, alpha: 0.4 });
   const sprit = ship.sections.find((x) => x.id === "bowsprit"), boom = ship.sections.find((x) => x.id === "jibboom");
-  const reach = sprit?.lost ? 0 : boom?.lost ? 9 : 16;
+  const reach = !sprit || sprit.lost ? 0 : boom?.lost ? 9 : 16; // a boat has none
   if (reach) { const tip = P(ship.dims.lwl / 2 + reach, 0); g.moveTo(bow.x, bow.y).lineTo(tip.x, tip.y).stroke({ width: 2, color: COLORS.hullEdge }); }
 }
 

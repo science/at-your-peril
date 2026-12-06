@@ -45,6 +45,8 @@ The layer controls turn each kind of drawing on and off:
 
 - the latitude and longitude grid;
 - the hull, rig (each yard at its brace angle, coloured set, reefed, furled or lost) and rudder;
+  every other vessel (the cutter, once she is in the water) is drawn the same way, at your
+  ship's scale and never shorter than 14 pixels, with her name beside her;
 - the wind, true and apparent;
 - her motion: velocity, course over the ground, leeway, current;
 - the forces on sails, hull and rudder;
@@ -69,6 +71,9 @@ The layer controls turn each kind of drawing on and off:
   with their state (watching, asked, declined, silenced) and when he may speak again. Kinds of
   report you have silenced are listed.
 - **Trial**: the current leg, time, splits, penalties, and the time against par.
+- **Boats**: shown when a boat is not on the booms: the stage of the hoisting and the time it
+  has left, or that she is afloat alongside on her boat rope, or stove. See
+  [The ship's boats](boats.md).
 - **Strip charts**: speed (by log and over the ground, with the wind for scale); heading,
   with the helmsman's target and the wind direction; rudder, heel and leeway; and the drive and
   side forces with the spars' strain.

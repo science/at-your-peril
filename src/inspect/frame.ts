@@ -24,6 +24,8 @@ import { DANGER_CLEARANCE } from "../orders/lieutenant.ts";
 import { recommendSail } from "../orders/judgement.ts";
 import { matterOf, reaskWait, type Raised } from "../orders/officers.ts";
 import { atQuarters, clearedForAction } from "../orders/quarters.ts";
+import { boatName } from "../orders/boats.ts";
+import { boatWorkInHand, type BoatStage, type BoatWorkKind } from "../crew/boats.ts";
 import { isSet, presetSet } from "../ship/ship.ts";
 import { describeOrder, perceive, type CaptainView } from "../present/view.ts";
 import type { Hand } from "../core/marks.ts";
@@ -201,14 +203,28 @@ export interface ExerciseFrame {
 
 export type FrameEvent = GameEvent & { text: string | null };
 
+/** A boat of the ship's that is not on the booms: in the tackles, afloat, or stove. */
+export interface BoatFrame {
+  id: string;
+  /** As she is called on deck: "cutter". */
+  name: string;
+  stage: BoatStage;
+  /** Afloat and lying alongside on her boat rope. Afloat, she is also a vessel in `ships` under the same id. */
+  alongside?: true;
+  /** The hoisting in hand: its stage and the seconds it has still to run as things are. */
+  work?: { kind: BoatWorkKind; stage: string; left: number };
+}
+
 export interface ShipFrame {
   id: string;
   name: string;
   classId: string;
   className: string;
   dims: { lwl: number; beam: number; clrX: number };
-  /** Masts by station (m forward of midships). */
+  /** The masts she has, by station (m forward of midships). */
   masts: { id: MastId; x: number }[];
+  /** Her boats that are not on the booms (added 2026-12-06, the-boat-ahead.md; absent when all are stowed, and in older recordings). */
+  boats?: BoatFrame[];
   /** True position (m, x east, y north), heading (deg true), heel (deg, + to starboard). */
   pose: { x: number; y: number; heading: number; heel: number };
   motion: {
@@ -355,15 +371,34 @@ function reckoningFrame(world: World): OfficersFrame["reckoning"] {
   return { at: r.at, seconds: r.seconds, track: r.track.map((p) => ({ x: Math.round(p.x), y: Math.round(p.y) })), danger };
 }
 
+/**
+ * Where a mast stands (m forward of midships), for the drawing. A square-rigged mast is at its
+ * yards' centre. A mast with only fore-and-aft sail on it (a boat's lug) stands ahead of the
+ * sail's centre of effort, by about a quarter of the sail's breadth.
+ */
+function mastStation(cls: Vessel["cls"], id: MastId): number {
+  if (id === "bowsprit") return cls.hull.lwl / 2;
+  const square = cls.sails.find((s) => s.mast === id && s.kind === "square");
+  if (square) return square.ceX;
+  return Math.max(...cls.sails.filter((s) => s.mast === id).map((s) => s.ceX + 0.25 * Math.sqrt(s.area)));
+}
+
+function boatFrames(v: Vessel): BoatFrame[] {
+  const work = boatWorkInHand(v.boats);
+  return Object.entries(v.boats.boats).filter(([, b]) => b.stage !== "stowed").map(([id, b]): BoatFrame => ({
+    id, name: boatName(v.cls, id), stage: b.stage,
+    ...(v.boatRope?.vessel === id ? { alongside: true as const } : {}),
+    ...(work?.boat === id ? { work: { kind: work.kind, stage: work.stage, left: work.left } } : {}),
+  }));
+}
+
 function shipFrame(world: World, v: Vessel): ShipFrame {
   const { ship, cls, crew, tel, order, sailOrder } = v;
   const env = envOf(world);
   const helm = crew.helm.order;
   const target = helm.kind === "course" || helm.kind === "wind" ? desiredHeading(helm, env, ship.heading) : null;
-  const masts = MAST_ORDER.map((id) => ({
-    id,
-    x: id === "bowsprit" ? cls.hull.lwl / 2 : cls.sails.find((s) => s.mast === id && s.kind === "square")?.ceX ?? 0,
-  }));
+  const masts = MAST_ORDER.filter((id) => cls.sails.some((s) => s.mast === id)).map((id) => ({ id, x: mastStation(cls, id) }));
+  const boats = boatFrames(v);
   const zero = { x: 0, y: 0, n: 0 };
   const forces = tel?.forces ?? {
     sails: zero, windage: zero, resistance: zero, hullLift: zero, crossflow: zero,
@@ -376,6 +411,7 @@ function shipFrame(world: World, v: Vessel): ShipFrame {
     className: cls.name,
     dims: { lwl: cls.hull.lwl, beam: cls.hull.beam, clrX: cls.hull.clrX },
     masts,
+    ...(boats.length ? { boats } : {}),
     pose: { x: ship.x, y: ship.y, heading: ship.heading, heel: ship.heel },
     motion: {
       u: ship.u, v: ship.v, r: toDeg(ship.r),

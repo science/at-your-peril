@@ -411,3 +411,65 @@ describe.skipIf(!RUN)("the god-view page in the hoy trial", () => {
     expect(errors).toEqual([]);
   });
 });
+
+describe.skipIf(!RUN)("the god-view page with a boat hoisted out (the-boat-ahead.md, C4b)", () => {
+  let browser: Browser, page: Page, server: VizServer, session: Session;
+  const errors: string[] = [];
+
+  beforeAll(async () => {
+    session = createSession(demo(1), { scenario: "demo", seed: 1, autoPause: false });
+    server = await startVizServer(session, { port: 0, staticDir: PAGE, liveHz: 10 });
+    execute(session, "wait 1");
+    const { chromium } = loadPlaywright();
+    browser = await chromium.launch({ args: ["--use-gl=swiftshader", "--enable-unsafe-swiftshader"] });
+    page = await browser.newPage({ viewport: { width: 1400, height: 900 }, deviceScaleFactor: 1 });
+    page.on("pageerror", (e) => errors.push(String(e)));
+    page.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
+    await page.goto(server.url);
+    await page.waitForFunction(() => {
+      const v = (window as unknown as { __viz?: VizHandle }).__viz;
+      return !!v && v.connected && v.store.history.length > 10 && v.renders > 5;
+    }, undefined, { timeout: 30_000 });
+  }, 120_000);
+
+  afterAll(async () => {
+    await browser?.close();
+    await server?.close();
+  });
+
+  const boatsPanel = () => page.evaluate(() => {
+    const el = document.querySelector("#boats")!;
+    return { hidden: (el.parentElement as HTMLElement).hidden, text: el.textContent ?? "" };
+  });
+  const viz = <T>(fn: () => T) => page.evaluate(fn);
+
+  it("hides the Boats panel while every boat is on the booms", async () => {
+    expect((await boatsPanel()).hidden).toBe(true);
+  });
+
+  it("names the stage of the hoisting and the time left", async () => {
+    execute(session, "hoist out the cutter");
+    execute(session, "wait 1");
+    await page.waitForFunction(() => /hoisting out: clear away, \d+:\d\d left/.test(document.querySelector("#boats")?.textContent ?? ""), undefined, { timeout: 15_000 });
+    expect((await boatsPanel()).hidden).toBe(false);
+    expect(errors).toEqual([]);
+  });
+
+  it("draws her alongside once she is in the water, a second vessel in the frame", async () => {
+    for (let i = 0; i < 20 && session.clock.world.ships.length < 2; i++) execute(session, "wait 1");
+    execute(session, "wait 3"); // manned
+    await page.waitForFunction(() => /afloat, alongside on her boat rope/.test(document.querySelector("#boats")?.textContent ?? ""), undefined, { timeout: 15_000 });
+    const ships = await page.evaluate(() => ((window as unknown as { __viz: { store: { live: { ships: { id: string }[] } } } }).__viz.store.live.ships.map((x) => x.id)));
+    expect(ships).toEqual(["apollo", "first-cutter"]);
+    if (SHOTS) { mkdirSync(SHOTS, { recursive: true }); await page.screenshot({ path: join(SHOTS, "boat-alongside.png") }); }
+    expect(errors).toEqual([]);
+  });
+
+  it("draws her at true scale too, close in", async () => {
+    const before = await viz(() => (window as unknown as { __viz: VizHandle }).__viz.renders);
+    await viz(() => { (window as unknown as { __viz: VizHandle }).__viz.cam.scale = 9; });
+    await page.waitForFunction((n) => (window as unknown as { __viz: VizHandle }).__viz.renders > n + 2, before, { timeout: 15_000 });
+    if (SHOTS) await page.screenshot({ path: join(SHOTS, "boat-alongside-close.png") });
+    expect(errors).toEqual([]);
+  });
+});

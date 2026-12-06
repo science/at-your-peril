@@ -96,7 +96,7 @@ export function perceive(world: World): CaptainView {
     t: world.t,
     heading: Math.round(ship.heading) % 360,
     headingName: compassName(ship.heading),
-    speedKn: Math.round(toKnots(ship.u) * 2) / 2,
+    speedKn: Math.round(toKnots(ship.u) * 2) / 2 || 0, // never negative zero, with a trace of sternway
     leewayDeg: Math.round(Math.abs(tel?.leewayDeg ?? 0)),
     heelDeg: Math.round(Math.abs(ship.heel)),
     wind: { dirName: compassName(env.wind.dir), force, forceName: beaufortName(force), relative: describeRelative(twa) },

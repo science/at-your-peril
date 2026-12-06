@@ -5,6 +5,7 @@ import { cloneWorld, createWorld, DEFAULT_ORIGIN, stepWorld, ours } from "../../
 import { createObject } from "../../src/objects/objects.ts";
 import { APOLLO } from "../../src/ship/classes/apollo.ts";
 import { F5_WEATHERLINESS, frigateAtSea, hoyUnderWay, sail } from "../orders/support.ts";
+import { hoistOut } from "../../src/orders/boats.ts";
 
 describe("the god-view frame", () => {
   it("is plain, versioned JSON", () => {
@@ -289,5 +290,49 @@ describe("a sea trial in the frame", () => {
     const asked = snapshot(w).officers!;
     expect(asked.findings[0]!.state).toBe("asked");
     expect(asked.inquiry).toMatchObject({ role: "master", question: "Shall I take in the studding sails?" });
+  });
+});
+
+describe("the boats in the frame (the-boat-ahead.md, C4b)", () => {
+  const lyingTo = () => frigateAtSea({ preset: "bare poles", speedKn: 0, windKn: 8.5 });
+
+  it("says nothing of them while all are on the booms, so older frames are as they were", () => {
+    const f = snapshot(lyingTo());
+    expect(f.ships[0]!.boats).toBeUndefined();
+    expect("boats" in f.ships[0]!).toBe(false);
+  });
+
+  it("shows the boat in the tackles: the evolution, its stage and the seconds left", () => {
+    const w = lyingTo();
+    hoistOut(w);
+    sail(w, 200);
+    expect(snapshot(w).ships[0]!.boats).toEqual([{ id: "first-cutter", name: "cutter", stage: "hoisting out", work: { kind: "hoist-out", stage: "hook on", left: 285 } }]);
+    expect(snapshot(w).ships).toHaveLength(1);
+  });
+
+  it("afloat, she is a second vessel in the frame, marked as lying alongside", () => {
+    const w = lyingTo();
+    hoistOut(w);
+    sail(w, 500);
+    const f = snapshot(w);
+    expect(f.ships[0]!.boats).toEqual([{ id: "first-cutter", name: "cutter", stage: "afloat", alongside: true }]);
+    expect(f.ships.map((x) => x.id)).toEqual(["apollo", "first-cutter"]);
+    const boat = f.ships[1]!;
+    expect(boat).toMatchObject({ name: "cutter", classId: "cutter", dims: { lwl: 6.9, beam: 1.85 } });
+    expect(JSON.parse(JSON.stringify(f))).toEqual(f);
+  });
+
+  it("gives a vessel only the masts she has: the cutter two, each ahead of its lug, and no bowsprit", () => {
+    const w = lyingTo();
+    hoistOut(w);
+    sail(w, 500);
+    const [frigate, boat] = snapshot(w).ships;
+    expect(frigate!.masts.map((m) => m.id)).toEqual(["bowsprit", "fore", "main", "mizzen"]);
+    expect(boat!.masts.map((m) => m.id)).toEqual(["fore", "main"]);
+    const lug = (id: string) => boat!.sails.find((x) => x.id === id)!;
+    expect(boat!.masts[0]!.x).toBeGreaterThan(lug("fore-lug").ceX);
+    expect(boat!.masts[0]!.x).toBeLessThan(boat!.dims.lwl / 2);
+    expect(boat!.masts[1]!.x).toBeGreaterThan(lug("main-lug").ceX);
+    expect(boat!.masts[1]!.x).toBeLessThan(boat!.masts[0]!.x);
   });
 });

@@ -244,8 +244,9 @@ brings its god-view layer, its help topic and its player-guide page.
 4. **C4a, the boats aboard** (built 2026-12-06: `src/crew/boats.ts`). The inventory, the hoisting evolutions with their stages, times
    and limits, the boat stove. Tests: each stage's time by crew and force; refused in force 7;
    stove with way on (fixed seed).
-5. **C4b, the boat afloat** (the engine, the orders and the help built 2026-12-06:
-   `src/orders/boats.ts`; she lies on a boat rope until C5b sends her away; the god view next). `addVessel` at the lee side, removal when hoisted in, `status` and
+5. **C4b, the boat afloat** (built 2026-12-06: `src/orders/boats.ts`, the orders and the help;
+   she lies on a boat rope until C5b sends her away; the god view draws every vessel and has a
+   Boats panel). `addVessel` at the lee side, removal when hoisted in, `status` and
    the god view drawing every vessel.
 6. **C5a, ships touching ships** (built 2026-12-06, ahead of approval because it is in the
    approved `working-up.md`): contact between our hull and another ship's, the lighter pushed

@@ -451,6 +451,16 @@ function panels(frame: Frame): void {
     + `<div>manoeuvre: ${s.crew.manoeuvre ? `${s.crew.manoeuvre.kind}, ${s.crew.manoeuvre.phase}` : "none"}</div>`
     + `<div>close-hauled ${s.nav.closeHauledTwa.toFixed(1)}°, makes good ${s.nav.madeGoodTwa.toFixed(1)}°</div>${work}`;
 
+  // Boats: each one not on the booms. Hidden while all are stowed.
+  const boats = $("boats");
+  boats.innerHTML = (s.boats ?? []).map((b) => {
+    const mins = (sec: number) => `${Math.floor(sec / 60)}:${String(Math.floor(sec % 60)).padStart(2, "0")}`;
+    const how = b.work ? `${b.work.kind === "hoist-out" ? "hoisting out" : "hoisting in"}: ${b.work.stage}, ${mins(b.work.left)} left`
+      : b.stage === "afloat" ? (b.alongside ? "afloat, alongside on her boat rope" : "afloat, away") : b.stage;
+    return `<div><b>${b.name}</b> ${how}</div>`;
+  }).join("");
+  (boats.parentElement as HTMLElement).hidden = !s.boats?.length;
+
   officersPanel(frame);
 
   if (selected) $("inspector").textContent = JSON.stringify(frame.ships.find((x) => x.id === selected) ?? null, (_k, v) => (typeof v === "number" ? Math.round(v * 1000) / 1000 : v), 1);

@@ -239,3 +239,26 @@ describe("fitting the view to a course", () => {
     expect(fitScale({ x: 0, y: 0 }, [{ x: 5, y: 5 }], 1000, 600)).toBe(1.4);
   });
 });
+
+describe("other vessels beside ours (the-boat-ahead.md, C4b)", () => {
+  it("are drawn at our ship's scale, so a boat keeps her proportion to the frigate", async () => {
+    const { vesselDrawScale } = await import("../../tools/viz/src/geometry.ts");
+    expect(vesselDrawScale(4, 6.9)).toBe(4); // close in: 28 px of cutter, true to the frigate
+  });
+
+  it("but never smaller than a mark the eye can find", async () => {
+    const { vesselDrawScale, MIN_VESSEL_PX } = await import("../../tools/viz/src/geometry.ts");
+    expect(vesselDrawScale(1.16, 6.9) * 6.9).toBeCloseTo(MIN_VESSEL_PX, 6); // the frigate a 48 px symbol: the cutter would be 8 px
+    expect(vesselDrawScale(0.2, 41.5) * 41.5).toBeCloseTo(MIN_VESSEL_PX, 6);
+  });
+
+  it("a boat alongside is placed beside the hull as it is drawn: her offset from our ship grows with the ship's exaggeration", async () => {
+    const { alongsidePose } = await import("../../tools/viz/src/geometry.ts");
+    const ours = { x: 100, y: 200, heading: 90 }, boat = { x: 100, y: 192.4, heading: 90 };
+    expect(alongsidePose(ours, boat, 1)).toEqual(boat); // drawn to scale: where she is
+    const drawn = alongsidePose(ours, boat, 5);
+    expect(drawn.x).toBeCloseTo(100, 9);
+    expect(drawn.y).toBeCloseTo(200 - 7.6 * 5, 9);
+    expect(drawn.heading).toBe(90);
+  });
+});

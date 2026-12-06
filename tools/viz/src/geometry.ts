@@ -57,6 +57,26 @@ export function shipDrawScale(scale: number, lwl: number, mode: ScaleMode): numb
   return mode === "true" ? scale : mode === "symbol" ? symbol : Math.max(scale, symbol);
 }
 
+/** The shortest another vessel is ever drawn (px), so that a boat can be found beside a frigate drawn as a symbol. */
+export const MIN_VESSEL_PX = 14;
+
+/**
+ * Pixels per metre to draw another vessel at: our ship's own draw scale, so a boat keeps her
+ * proportion to the frigate, but never shorter than MIN_VESSEL_PX.
+ */
+export function vesselDrawScale(oursDrawScale: number, lwl: number): number {
+  return Math.max(oursDrawScale, MIN_VESSEL_PX / lwl);
+}
+
+/**
+ * Where to draw a vessel lying alongside our ship. Our hull is drawn `exaggeration` times its
+ * true size about its centre when zoomed out; a boat alongside is moved out from that centre by
+ * the same factor, so she is drawn beside the hull and not inside it.
+ */
+export function alongsidePose(ours: Pose, other: Pose, exaggeration: number): Pose {
+  return { x: ours.x + (other.x - ours.x) * exaggeration, y: ours.y + (other.y - ours.y) * exaggeration, heading: other.heading };
+}
+
 /** A point in the ship's body axes on screen, drawn at `drawScale` round her true position. */
 export function shipToScreen(c: Camera, pose: Pose, drawScale: number, bx: number, by: number): Pt {
   const centre = worldToScreen(c, pose);

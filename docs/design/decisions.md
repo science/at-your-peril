@@ -173,6 +173,28 @@ the watch kept interrupting a captain steering for the hoy. Built so far:
   warns of the hoy's buoy but not of the hoy, the hard-blow warning, the boarders, the retreat);
   help and the player guide (`officers.md` "In action", `boarding.md` "Quarters", `status.md`).
 
+## 2026-12-06 (C4b: the god view draws every vessel)
+
+`src/inspect/frame.ts`, `tools/viz/src/render.ts`, `geometry.ts`, `main.ts`.
+
+- **The frame already carried every vessel; the page drew only the first.** It now draws each
+  other vessel's hull and rig with the same code as ours, and her name on the side away from our
+  ship. HUD, forces, track, rudder and the rest remain our ship's alone.
+- **Scale.** Another vessel is drawn at our ship's draw scale, so a boat keeps her proportion
+  to the frigate, but never shorter than 14 px (`vesselDrawScale`). Zoomed out, our hull is a
+  48 px symbol, many times its true size; a vessel on the boat rope is moved out from our centre
+  by the same factor (`alongsidePose`), or she would be drawn inside our hull. Only a boat
+  marked alongside is moved: a vessel away is drawn where she is.
+- **`ShipFrame.boats`** lists the boats not on the booms (stage, the hoisting in hand and its
+  seconds left, `alongside`). The key is absent while all are stowed, so existing frames and
+  the golden hashes are unchanged. The page's Boats panel is hidden then.
+- **`ShipFrame.masts` holds only the masts a class has.** It used to list bowsprit, fore, main
+  and mizzen for every class, each at its square sail's centre, which put all a cutter's masts
+  at midships. A mast with only fore-and-aft sail now stands a quarter of the sail's breadth
+  ahead of its centre of effort. The Apollo's frame is the same as before.
+- **The captain's speed is never negative zero** (`perceive`). With a trace of sternway it
+  rounded to -0, which JSON turns to 0, so a frame was not equal to its own round trip.
+
 ## 2026-12-06 (C4b: the boat afloat)
 
 `src/orders/boats.ts`, `test/orders/boats.test.ts`, the deck orders in `src/cli/deck.ts`, help
