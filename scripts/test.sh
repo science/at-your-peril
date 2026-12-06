@@ -9,6 +9,11 @@
 #   ./scripts/test.sh live       the same with live Jev and Claude calls, re-recording their
 #                                answers, and Jev on the first lieutenant's corpus (costs money;
 #                                needs keys in credentials/env.production)
+#   ./scripts/test.sh golden [save|check] [scenario...] [-v]
+#                                play every scenario through fixed orders and print one hash
+#                                each; `save` keeps them as the baseline, `check` fails if any
+#                                differs from it (scripts/golden.ts: for changes that must not
+#                                alter the game)
 #   ./scripts/test.sh <pattern>  unit tests whose path matches <pattern>
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -41,6 +46,9 @@ case "$mode" in
     ;;
   command)
     npx vitest run test/command
+    ;;
+  golden)
+    npx tsx scripts/golden.ts "${@:2}"
     ;;
   live)
     LIVE_JEV=1 LIVE_GM=1 npx vitest run test/command test/cli/lieutenant-jev.test.ts
