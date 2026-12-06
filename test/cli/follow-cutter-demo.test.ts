@@ -2,7 +2,8 @@
  * Following the cutter, played through the REPL as a player would type it
  * (docs/design/the-boat-ahead.md, C5b and C5c): hoist her out, send her away, keep station two
  * cables astern of her, hand the helm to the officer of the watch with "follow her motions", lie to
- * astern of her when she lowers her sails, recall her and hoist her in. Her signals come with G2.
+ * astern of her when she lowers her sails, recall her and hoist her in. Her signals are tested in
+ * test/orders/boat-signals.test.ts (G2); nobody aboard answers them yet, so she stands on at each turn.
  */
 import { describe, expect, it } from "vitest";
 import { createSession, execute, type Session } from "../../src/cli/session.ts";
@@ -62,7 +63,7 @@ describe("following the cutter, played through the REPL", () => {
 
     // 5. Recall her; she comes alongside and is hoisted in.
     from = log.length;
-    expect(say(s, "recall the cutter", log)).toBe("Recall the cutter, aye aye, sir.");
+    expect(say(s, "recall the cutter", log)).toBe("Recall the cutter, aye aye, sir. Her pendant over the weft, at the main.");
     until(s, "wait 1", () => has(log, /The cutter's alongside, sir, on her boat rope\./, from), log, 30);
     expect(has(log, /The cutter's alongside, sir, on her boat rope\./, from)).toBe(true);
     expect(say(s, "hoist in the cutter", log)).toMatch(/^Hoist in the cutter, aye aye, sir\./);

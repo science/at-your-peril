@@ -95,7 +95,7 @@ describe("keep station two cables astern of the cutter", () => {
     expect(legThen).toBeLessThan(3); // on station with turns still to come
     expect(Math.max(...b.off)).toBeLessThan(75); // never far out of her wake, the turns included
     expect(Math.min(...b.ranges)).toBeGreaterThan(1.5 * CABLE);
-    expect(Math.max(...b.ranges)).toBeLessThan(2.7 * CABLE);
+    expect(Math.max(...b.ranges)).toBeLessThan(3 * CABLE);
     expect(of([...a.events, ...b.events], "ContactStarted")).toEqual([]);
     expect(of([...a.events, ...b.events], "CloseQuarters")).toEqual([]);
   });
@@ -117,7 +117,7 @@ describe("keep station two cables astern of the cutter", () => {
     expect(order.status).toBe("active");
     // Recalled, she comes alongside the ship lying to; hoisted in, the master's station is at an end.
     expect(recallBoat(w)).toEqual({ ok: true });
-    const back = sail(w, 1800, (t) => t.includes("BoatAlongside"));
+    const back = sail(w, 1900, (t) => t.includes("BoatAlongside"));
     expect(boatInPlace(w)).toBe(FIRST_CUTTER);
     for (const e of of(back, "ContactStarted")) expect(Number(e.data!.closingKn ?? 0)).toBeLessThan(1);
     expect(ours(w).crew.manoeuvre?.kind).toBe("heave-to");

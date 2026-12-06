@@ -26,6 +26,9 @@ import { matterOf, reaskWait, type Raised } from "../orders/officers.ts";
 import { atQuarters, clearedForAction } from "../orders/quarters.ts";
 import { boatName } from "../orders/boats.ts";
 import { returnMarks, type BoatDuty } from "../orders/boat-officer.ts";
+import {
+  answerTo, FLAGS, hoistOf, hoistsOf, signalFor, signalWords, type FlagId, type Hoist, type HoistKind, type HoistPlace,
+} from "../orders/signals.ts";
 import { boatWorkInHand, type BoatStage, type BoatWorkKind } from "../crew/boats.ts";
 import { isSet, presetSet } from "../ship/ship.ts";
 import { describeOrder, perceive, type CaptainView } from "../present/view.ts";
@@ -232,6 +235,26 @@ export interface BoatOfficerFrame {
   marks?: { place: Pt; gate: Pt; runIn: boolean };
 }
 
+/** One flag of a hoist, with how it is drawn (the page has no signal book of its own). */
+export interface FlagFrame { id: FlagId; name: string; colors: string[]; pattern: string; pendant?: true }
+
+/** A hoist a vessel has on her halyards: going up, or flying (added 2026-12-06, the-boat-ahead.md, G2). */
+export interface HoistFrame {
+  serial: number;
+  kind: HoistKind;
+  place: HoistPlace;
+  /** The preparative flies above it: a warning, not yet to be carried out. */
+  preparative: boolean;
+  /** Its flags from the top down, the preparative first while it flies. */
+  flags: FlagFrame[];
+  /** What it says, from the signal book. */
+  meaning: string;
+  /** The hands are still bending it on: seconds until it is close up. Absent once it flies. */
+  bendingOn?: number;
+  /** An answering pendant flies for it. */
+  answered?: true;
+}
+
 export interface ShipFrame {
   id: string;
   name: string;
@@ -244,6 +267,8 @@ export interface ShipFrame {
   boats?: BoatFrame[];
   /** A boat away from her ship: her officer (added 2026-12-06, the-boat-ahead.md; absent for a ship). */
   officer?: BoatOfficerFrame;
+  /** Her signal hoists, going up or flying (added 2026-12-06; absent when she has none). */
+  hoists?: HoistFrame[];
   /** True position (m, x east, y north), heading (deg true), heel (deg, + to starboard). */
   pose: { x: number; y: number; heading: number; heel: number };
   motion: {
@@ -425,13 +450,41 @@ function officerFrame(world: World, v: Vessel): BoatOfficerFrame | null {
   return { duty: o.duty, plan: o.plan, course: o.course.map((p) => ({ x: p.x, y: p.y })), leg: o.leg, ...(marks ? { marks } : {}) };
 }
 
+const flagFrame = (id: FlagId): FlagFrame => {
+  const d = FLAGS[id];
+  return { id, name: d.name, colors: [...d.colors], pattern: d.pattern, ...(d.pendant ? { pendant: true as const } : {}) };
+};
+
+function hoistMeaning(world: World, h: Hoist): string {
+  if (h.kind === "signal") {
+    const s = signalFor(h.number!);
+    return `${h.number}: ${s ? signalWords(s) : "not in the book"}`;
+  }
+  if (h.kind === "recall") return "recall: the cutter to return";
+  if (h.kind === "interrogative") return "signal not understood";
+  const to = h.answers && hoistOf(world, h.answers);
+  if (to?.kind === "recall") return "answering the recall";
+  const whose = to && trackedVessel(world, to.vessel)?.name;
+  return whose ? `answering ${whose}'s signal` : "answering";
+}
+
+function hoistFrames(world: World, v: Vessel): HoistFrame[] {
+  return hoistsOf(v).filter((h) => h.down === undefined || h.down > world.t).map((h): HoistFrame => ({
+    serial: h.serial, kind: h.kind, place: h.place, preparative: h.preparative,
+    flags: [...(h.preparative ? ["preparative" as const] : []), ...h.flags].map(flagFrame),
+    meaning: hoistMeaning(world, h),
+    ...(h.up > world.t ? { bendingOn: h.up - world.t } : {}),
+    ...(h.kind !== "answer" && h.up <= world.t && answerTo(world, h) ? { answered: true as const } : {}),
+  }));
+}
+
 function shipFrame(world: World, v: Vessel): ShipFrame {
   const { ship, cls, crew, tel, order, sailOrder } = v;
   const env = envOf(world);
   const helm = crew.helm.order;
   const target = helm.kind === "course" || helm.kind === "wind" ? desiredHeading(helm, env, ship.heading) : null;
   const masts = MAST_ORDER.filter((id) => cls.sails.some((s) => s.mast === id)).map((id) => ({ id, x: mastStation(cls, id) }));
-  const boats = boatFrames(world, v), officer = officerFrame(world, v);
+  const boats = boatFrames(world, v), officer = officerFrame(world, v), hoists = hoistFrames(world, v);
   const zero = { x: 0, y: 0, n: 0 };
   const forces = tel?.forces ?? {
     sails: zero, windage: zero, resistance: zero, hullLift: zero, crossflow: zero,
@@ -446,6 +499,7 @@ function shipFrame(world: World, v: Vessel): ShipFrame {
     masts,
     ...(boats.length ? { boats } : {}),
     ...(officer ? { officer } : {}),
+    ...(hoists.length ? { hoists } : {}),
     pose: { x: ship.x, y: ship.y, heading: ship.heading, heel: ship.heel },
     motion: {
       u: ship.u, v: ship.v, r: toDeg(ship.r),

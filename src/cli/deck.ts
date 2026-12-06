@@ -165,8 +165,9 @@ function boatAnswer(world: World, what: "away" | "recall", id: string): string[]
     }
   }
   const r = recallBoat(world, id);
-  if (r.ok) return [makingSail ? `The ${name}'s to lie alongside, aye aye, sir.` : `Recall the ${name}, aye aye, sir.`];
+  if (r.ok) return [makingSail ? `The ${name}'s to lie alongside, aye aye, sir.` : `Recall the ${name}, aye aye, sir. Her pendant over the weft, at the main.`];
   if (r.why === "returning") return ["She's on her way back to us already, sir."];
+  if (r.why === "hoisted") return ["The recall's flying, sir: she has not answered it yet."];
   if (boatAlongside(world) !== id) return [`The ${name}'s not away, sir.`];
   return [boatInPlace(world) === id ? `The ${name}'s alongside, sir.` : `The ${name} has our line, sir: they're hauling her alongside.`];
 }

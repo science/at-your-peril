@@ -7,6 +7,7 @@ import { APOLLO } from "../../src/ship/classes/apollo.ts";
 import { F5_WEATHERLINESS, frigateAtSea, hoyUnderWay, sail } from "../orders/support.ts";
 import { hoistOut } from "../../src/orders/boats.ts";
 import { awayBoat, recallBoat } from "../../src/orders/boat-officer.ts";
+import { answerSignal } from "../../src/orders/signals.ts";
 
 describe("the god-view frame", () => {
   it("is plain, versioned JSON", () => {
@@ -362,13 +363,50 @@ describe("the boats in the frame (the-boat-ahead.md, C4b)", () => {
     awayBoat(w);
     sail(w, 200);
     recallBoat(w);
-    sail(w, 5);
+    sail(w, 45); // the recall goes up, and she sees it
     const f = snapshot(w);
     const o = f.ships[1]!.officer!, me = f.ships[0]!;
     expect(o.duty).toBe("returning");
     expect(o.marks!.runIn).toBe(false);
     expect(Math.hypot(o.marks!.gate.x - o.marks!.place.x, o.marks!.gate.y - o.marks!.place.y)).toBeCloseTo(120, 3);
     expect(Math.hypot(o.marks!.place.x - me.pose.x, o.marks!.place.y - me.pose.y)).toBeCloseTo(5.8 + 0.925 + 0.8, 1);
+  });
+
+  it("carries each vessel's hoists (G2): bending on, flying with the preparative above, answered, the recall, and nothing once hauled down", () => {
+    const w = lyingTo();
+    hoistOut(w);
+    sail(w, 500);
+    expect(snapshot(w).ships[0]!.hoists).toBeUndefined();
+    awayBoat(w);
+    const cutter = () => snapshot(w).ships[1]!, ship = () => snapshot(w).ships[0]!;
+    for (let i = 0; i < 4000 && !cutter().hoists; i++) stepWorld(w);
+    const bending = cutter().hoists!;
+    expect(bending).toHaveLength(1);
+    expect(bending[0]).toMatchObject({ serial: 1, kind: "signal", place: "masthead", preparative: true });
+    expect(bending[0]!.bendingOn).toBeGreaterThanOrEqual(29);
+    expect(bending[0]!.bendingOn).toBeLessThanOrEqual(60);
+    expect(bending[0]!.meaning).toMatch(/^\d\d: alter course in succession, \w+ points to (starboard|larboard)$/);
+    expect(bending[0]!.flags[0]).toEqual({ id: "preparative", name: "the preparative", colors: ["blue", "white"], pattern: "horizontal-stripes" });
+    expect(bending[0]!.flags).toHaveLength(3);
+    sail(w, 61);
+    expect(cutter().hoists![0]!.bendingOn).toBeUndefined();
+    expect(cutter().hoists![0]!.answered).toBeUndefined();
+    // The ship answers: her pendant at the mizzen, and the cutter's signal is marked answered once it flies.
+    answerSignal(w);
+    expect(ship().hoists).toEqual([expect.objectContaining({ kind: "answer", place: "mizzen-topgallant", meaning: "answering the cutter's signal" })]);
+    expect(ship().hoists![0]!.flags).toEqual([{ id: "answering", name: "the answering pendant", colors: ["red", "white"], pattern: "vertical-halves", pendant: true }]);
+    sail(w, 21);
+    expect(cutter().hoists![0]!.answered).toBe(true);
+    // The recall: the cutter's pendant over the weft, at the main.
+    recallBoat(w);
+    const recall = ship().hoists!.find((h) => h.kind === "recall")!;
+    expect(recall).toMatchObject({ place: "main-topgallant", meaning: "recall: the cutter to return" });
+    expect(recall.flags.map((f) => f.id)).toEqual(["cutter-pendant", "weft"]);
+    // Hauled down, they leave the frame, and the key with them.
+    sail(w, 150);
+    expect(ship().hoists).toBeUndefined();
+    expect(cutter().hoists).toBeUndefined();
+    expect(JSON.parse(JSON.stringify(snapshot(w)))).toEqual(snapshot(w));
   });
 
   it("following her motions, the station in the frame says the officer of the watch has the helm, and how late he is", () => {

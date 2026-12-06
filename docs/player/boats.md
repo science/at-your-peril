@@ -11,7 +11,8 @@ a jolly boat. Only the first cutter is in use so far: a 25 ft clinker-built boat
 and two lug sails, and a crew of ten.
 
 You can hoist the cutter out, send her away under her own officer, recall her, and hoist her in
-again. Following her signals comes next.
+again. She signals each turn of her course with flags; reading and answering them aboard the
+ship comes next.
 
 ## Hoisting out
 
@@ -58,9 +59,43 @@ sails the course he was given.
 The course is four legs, each three to five cables long (a cable is a tenth of a nautical mile).
 Every leg is a reach, with the wind between 70 and 140 degrees off her bow, because that is
 where a lug-rigged boat sails best. All four are on the tack your ship was on when she cast off,
-so she goes away ahead of you and to leeward. Each turn is at least two points (22½ degrees).
-You are not told the course: finding it out is the exercise, and her signals for each turn come
-with the next step of the game.
+so she goes away ahead of you and to leeward. Each turn is a whole number of points, from two
+to eight (a point is 11¼ degrees), so that the signal book has a signal for it. You are not told
+the course: finding it out from her signals is the exercise.
+
+A leg is a course and a distance, not a mark she must fetch. If the wind shifts ahead of her on
+a leg she sails as close to it as she can on the tack she is on, and does not tack. She counts
+the leg as run when she has made its length along it.
+
+### Her signals
+
+About a cable short of each turn the midshipman makes a signal at her masthead. It takes his
+hands 30 to 60 seconds to bend the flags on and send them up. A signal is a number of two flags
+from the signal book, and above it flies the preparative flag, which means "this is a warning:
+do not act yet."
+
+- **21 to 28**: alter course in succession, one to eight points to starboard. "In succession"
+  means each vessel turns where the one ahead of her turned, not all at the same moment.
+- **31 to 38**: the same to larboard (the left side).
+- **70**: my course is completed. He makes it before the last point, and lowers his sails there.
+
+When a number repeats a digit, the second flag is the substitute, a plain white flag that means
+"the same as the flag above". So 22 flies as numeral 2 over the substitute.
+
+A ship that has read a signal hoists the answering pendant, and keeps it up until the signal
+comes down. At the turning point the midshipman looks for it:
+
+- **Answered**, he hauls the preparative down and puts his helm over at once. Hauling the
+  preparative down is the executive: the moment the signal is to be carried out.
+- **Not answered**, he stands on as he heads for up to a minute, then turns anyway. Where he
+  turns becomes the turning point, and the rest of his course moves with it.
+
+The signal itself comes down half a minute after the turn. The last one, 70, flies until it is
+answered.
+
+Nobody aboard your ship reads or answers her signals yet: the signal midshipman comes with the
+next step of the game. Until then she waits her minute at every turn. The god view shows her
+flags and what they say (see [The god view](god-view.md)).
 
 At the end of the course he lowers his sails and you are told: "The cutter has lowered her
 sails, sir: she lies to." Her crew hold her with the oars, so she makes no way ahead or astern
@@ -73,7 +108,8 @@ She carries both lugs up to force 4, takes a reef in the main lug in force 5, tw
 in force 6, and comes down to the double-reefed fore lug alone above that.
 
 `status` says what she is about: "The cutter is away, standing on her course", "The cutter is
-away, lying to", or "The cutter is returning".
+away, lying to", or "The cutter is returning". While your recall is up and she has not yet
+turned back, it adds "; the recall is flying".
 
 ## Following her
 
@@ -103,7 +139,21 @@ helm with you and has the master hold her distance.
 
 - `recall the cutter` (or `call the cutter back`).
 
-She leaves her course, or makes sail again if she was lying to, and comes back to you. A boat
+The recall is a signal like any other. Your signalmen hoist the cutter's own pendant (a long
+tapering flag that stands for her) over a weft (a flag tied in the middle so that it hangs in a
+knot) at the main topgallant masthead, and you hear "Recall the cutter, aye aye, sir. Her
+pendant over the weft, at the main." Bending it on and sending it up takes 20 to 40 seconds.
+
+The cutter goes on as she was until the recall flies and her midshipman sees it. He can make
+out a ship's flags by eye at up to about 1.7 nautical miles; further off than that she does not
+see it and stands on. When he sees it he hoists the answering pendant, hauls down any signal of
+his own, and turns back. Your recall comes down when his answer is seen. If you give the order
+again before then you are told "The recall's flying, sir: she has not answered it yet."
+
+A cutter still on her boat rope making sail is within hail, so she is told by voice: her sails
+come down again and no flags are used.
+
+Recalled, she leaves her course, or makes sail again if she was lying to, and comes back to you. A boat
 comes alongside on the lee side, the side sheltered from the wind, and she cannot sail closer
 than about 62 degrees to the wind, so how she comes in depends on how your ship lies:
 

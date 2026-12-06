@@ -188,7 +188,9 @@ export function boatsReport(world: World, minutes: (seconds: number) => string):
     const duty = boatVessel(world, id)?.officer?.duty;
     if (me.boatRope?.vessel === id && me.boatRope.to) return `The ${name} has our line, and is hauling alongside`;
     if (me.boatRope?.vessel === id) return `The ${name} lies alongside under our lee, ${duty === "making-sail" ? "making sail" : "manned"}`;
-    return duty === "returning" ? `The ${name} is returning` : duty === "lying-to" ? `The ${name} is away, lying to` : `The ${name} is away, standing on her course`;
+    if (duty === "returning") return `The ${name} is returning`;
+    const recall = (me.hoists ?? []).some((h) => h.kind === "recall" && h.down === undefined) ? "; the recall is flying" : "";
+    return `${duty === "lying-to" ? `The ${name} is away, lying to` : `The ${name} is away, standing on her course`}${recall}`;
   }
   return null;
 }

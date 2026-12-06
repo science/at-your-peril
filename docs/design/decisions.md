@@ -3,6 +3,52 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-06 (G2: hoists, the signal book, and the recall as a signal)
+
+- **The book** (`src/orders/signals.ts`, from `docs/references/signals.md` sections 7 and 8):
+  21 to 28 alter course in succession one to eight points to starboard, 31 to 38 to larboard, 40
+  stand on, 45 danger, 50 shorten sail, 51 make more sail, 60 heaving to, 70 my course is
+  completed, 90 come alongside. Only the alter-course signals, 70 and the recall are made so
+  far. Flags are the 1799 numerals with a substitute for a repeated digit.
+- **A hoist** belongs to a vessel (`Vessel.hoists`, absent until she makes one, so older worlds
+  and the golden hashes are unchanged). It is ordered, then flies from `up` after a bend-on time
+  drawn from that vessel's own dice (ship 20 to 40 s, boat 30 to 60 s, a pendant 10 to 20 s),
+  may be executed (the preparative hauled down), and is hauled down. A ship's signals fly at the
+  main topgallant masthead and her answering pendant at the mizzen; a boat has one masthead.
+- **The course is laid in whole points.** Every turn is two to eight points, so each has a
+  signal. This changed `layCourse`'s draws, so the cutter's courses differ from C5b's.
+- **A leg is a course and a distance.** The officer no longer sails his course with the pilot's
+  `followRoute`. When the wind headed him on a leg the pilot tacked to fetch the waypoint, and
+  the tack brought the cutter back across the frigate following two cables astern: the probe
+  showed a collision at 3 knots. Now he steers for the point if she can lie it, else as near the
+  wind as she lies on the tack she is on, and the leg is run when he has made its length along
+  it. He never tacks on his course.
+- **His routine at a turn:** a cable short of the point (by distance left to run on the leg) he
+  makes the signal with the preparative. At the point he executes and turns if an answering
+  pendant flies for it and the ship is within sight; if not he stands on up to 60 s (counted
+  from the later of reaching the point and the signal being close up), then turns anyway. The
+  remaining points of the course shift by his overshoot. The signal comes down 30 s after the
+  executive; 70 flies until answered.
+- **The answer exists but nobody gives it yet.** `answerSignal(world)` hoists our answering
+  pendant for the newest unanswered signal, and `stepSignals` hauls an answering pendant down
+  when the hoist it answers comes down. G3's midshipman and G4's "answer it" will call it. Until
+  then the cutter stands on her minute at every turn. This is a known intermediate state.
+- **The recall is a signal.** "Recall the cutter" hoists her pendant over the weft; she obeys
+  when it flies and the ship is within the range at which a ship's flag (1.8 m) can be noticed
+  by eye at 2 minutes of arc, about 1.7 nautical miles. She answers with her pendant, hauls down
+  her own signal and returns; our recall comes down once her answer is close up and within the
+  glass's range (gain 8). A cutter still making sail on her boat rope is hailed instead. So a
+  recall now costs 20 to 40 s before she turns, and the order repeated meanwhile is answered
+  "The recall's flying, sir: she has not answered it yet." Her seeing it is range only for now:
+  the lookout's delay and the flag edge-on are G3's legibility model, from both sides.
+- **The god view:** `ShipFrame.hoists` (flags with their designs, the meaning, bending on,
+  answered), a Signals panel, and the "signal flags" layer drawing each hoist above its vessel.
+  `flagParts` in `tools/viz/src/geometry.ts` is the pure drawing of a flag, unit tested.
+- **Found on the way:** the page's own typecheck is `npx tsc -p tools/viz` (run by
+  `./scripts/test.sh typecheck`, not by a bare `npx tsc --noEmit`), and the server sends a live
+  frame only when time has passed, so an order given while paused shows on the page at the next
+  step.
+
 ## 2026-12-06 (which vessel: the master names those in sight)
 
 - **The user's decision:** when the vessel an order means is not plain, the master names the

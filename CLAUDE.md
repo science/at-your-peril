@@ -192,8 +192,17 @@ Record new decisions in `docs/design/decisions.md` as they are made.
   to; the master heaves to when she lowers her sails (`TrackedVessel.lyingTo`); lying to, her
   crew hold her with the oars; "follow her motions" gives the helm to the officer of the watch,
   30 s late (`StationOrder.late`, `follow` on the order). Demo
-  `test/cli/follow-cutter-demo.test.ts`. Next: the signals, G2 to G5 (G4 teaches Jev and Claude
-  "follow her motions"; G5 measures par). **Open for the user** (decisions.md, 2026-12-06): the frigate's jib and
+  `test/cli/follow-cutter-demo.test.ts`. G2 built: the signal book and hoists
+  (`src/orders/signals.ts`, `Vessel.hoists`: numbered signals in the 1799 numerals, the
+  preparative, the answering pendant, bend-on times from each vessel's dice); the cutter's course
+  is laid in whole points and sailed leg by leg without tacking (no longer `followRoute`); a
+  cable short of each turn her officer signals it, turns at the point if answered, else stands
+  on a minute; 70 before he lies to; "recall the cutter" hoists her pendant over the weft, and
+  she returns when she sees it and has answered; `answerSignal(world)` exists but nobody aboard
+  calls it until G3; `ShipFrame.hoists`, the god view's Signals panel and "signal flags" layer
+  (`flagParts`). Next: G3 (the lookout and the signal midshipman, who also tells the captain
+  when the cutter's flags cannot be read and why), G4 (the orders "answer it" and "repeat";
+  teaches Jev and Claude "follow her motions"), G5 (the station on the board, judging, par). **Open for the user** (decisions.md, 2026-12-06): the frigate's jib and
   spanker are hauled across the centreline as the wind draws aft; fixed for the cutter only
   (`rig.leeSheets`), because fixing the frigate moves her figures.
 - **Next:** working up (`docs/design/working-up.md`, approved 2026-12-04), in its order: W1
@@ -388,10 +397,10 @@ These project-specific rules apply on top of the cycle above:
 `./scripts/test.sh unit|typecheck|trials|viz`. For a single file, `npx vitest run <path>`. Do not
 run test runners by hand when the script covers them.
 
-**Test counts** (keep these current when adding tests): 2554 in 131 files, plus 20 browser tests and
+**Test counts** (keep these current when adding tests): 2581 in 133 files, plus 20 browser tests and
 1 live Jev test skipped by default: architecture 4, cli 185, command 1430, contact 13, core 60, crew
-124, exercise 99, inspect 33, objects 11, orders 317, present 25, sailing 86, scripts 7, sea 6, ship 41,
-time 14, trials 39, viz 48, weather 12.
+124, exercise 99, inspect 34, objects 11, orders 338, present 25, sailing 86, scripts 7, sea 6, ship 41,
+time 14, trials 39, viz 53, weather 12.
 
 Tests that are slow, costly or that call external services must be **skipped by default** and
 gated behind an environment variable.

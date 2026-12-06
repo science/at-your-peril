@@ -5,6 +5,7 @@
 import { Container, Graphics, Text, type Application } from "pixi.js";
 import type { ExerciseFrame, Frame, ObjectFrame, ShipFrame } from "../../../src/inspect/frame.ts";
 import {
+  flagParts,
   chartGrid, compassToScreen, objectRadiusPx, roundingArc, deadAngle, forceLength, foreAftSail, hullOutline, hullHalf, laneEdges, layLines, leewayArc, rangeBearing, rudderBlade,
   scaleBar, shipDrawScale, shipToScreen, windBarbs, worldToScreen, yardEnds, studdingSailEnds, type Camera, type ForceScale, type Pt, type ScaleMode,
   vesselDrawScale, alongsidePose,
@@ -21,6 +22,8 @@ export interface Layers {
   board?: boolean;
   /** Keeping station: the point the master steers for and his reckoning of her (absent in older saved settings: drawn). */
   station?: boolean;
+  /** Signal hoists: each vessel's flags beside her (absent in older saved settings: drawn). */
+  signals?: boolean;
 }
 
 export interface View {
@@ -190,7 +193,9 @@ export function draw(s: Scene, d: DrawInput): void {
     const off = (other.dims.lwl / 2) * dso + 6, left = at.x < from.x;
     label(s, other.name, left ? at.x - off - other.name.length * 5.5 : at.x + off, at.y - 6, COLORS.hullEdge, 10);
     if (L.nav && other.officer) drawBoatOfficer(s, c, other, other.officer);
+    if (L.signals !== false && other.hoists) drawHoists(s, worldToScreen(c, pose), (other.dims.lwl / 2) * dso, other.hoists);
   }
+  if (L.signals !== false && ship.hoists) drawHoists(s, worldToScreen(c, ship.pose), (ship.dims.lwl / 2) * ds, ship.hoists);
 
   if (d.bearings) drawBearings(s, c, ship, d.bearings);
   drawScaleBar(s, c, ds !== c.scale);
@@ -473,6 +478,35 @@ function drawBoatOfficer(s: Scene, c: Camera, boat: ShipFrame, o: NonNullable<Sh
     g.circle(place.x, place.y, 3).stroke({ width: 1.5, color: col });
     label(s, o.marks.runIn ? "running in" : "gate", gate.x + 8, gate.y - 5, col, 10);
   }
+}
+
+/** The colours of the signal flags. */
+const FLAG_COLORS: Record<string, number> = { red: 0xd62828, white: 0xf4f4f0, blue: 0x2a5caa, yellow: 0xf2c14e, black: 0x15181c };
+const FLAG_W = 13, FLAG_H = 9;
+
+/**
+ * A vessel's hoists, above her on the screen whichever way she heads: one column a hoist, its flags from
+ * the top down, a tag beneath (the number, "ans" for the answering pendant, "recall"). A hoist the hands
+ * are still bending on is drawn faint; one that has been answered has a tick by its tag.
+ */
+function drawHoists(s: Scene, at: Pt, clear: number, hoists: NonNullable<ShipFrame["hoists"]>): void {
+  const g = s.overlay;
+  hoists.forEach((h, i) => {
+    const alpha = h.bendingOn !== undefined ? 0.35 : 1;
+    const x = at.x + 4 + i * (2 * FLAG_W + 8), foot = at.y - clear - 22;
+    const top = foot - h.flags.length * (FLAG_H + 2);
+    g.moveTo(x, foot + 2).lineTo(x, top - 2).stroke({ width: 1, color: COLORS.hullEdge, alpha: 0.7 });
+    h.flags.forEach((f, k) => {
+      const y = top + k * (FLAG_H + 2);
+      for (const part of flagParts(f, FLAG_W, FLAG_H)) {
+        g.poly(part.poly.map((v, j) => (j % 2 === 0 ? x + v : y + v))).fill({ color: FLAG_COLORS[part.color] ?? 0xffffff, alpha });
+      }
+      g.poly(flagParts({ colors: ["white"], pattern: "plain", pendant: f.pendant }, FLAG_W, FLAG_H)[0]!.poly.map((v, j) => (j % 2 === 0 ? x + v : y + v)))
+        .stroke({ width: 0.6, color: 0x0b1620, alpha: alpha * 0.8 });
+    });
+    const tag = h.kind === "signal" ? h.meaning.split(":")[0]! : h.kind === "answer" ? "ans" : h.kind === "recall" ? "recall" : "?";
+    label(s, `${tag}${h.answered ? " \u2713" : ""}`, x, foot + 3, COLORS.hullEdge, 10);
+  });
 }
 
 function drawStation(s: Scene, c: Camera, ship: ShipFrame, st: NonNullable<ShipFrame["station"]>, view: View): void {

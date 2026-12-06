@@ -140,7 +140,9 @@ A coded commander for the cutter: a midshipman with her crew. No AI.
 - **His course** is a list of legs from the Port Admiral's orders, each a bearing and a distance,
   drawn per day from the seed within the reaching band (70° to 140° off the wind). The captain
   is not told it. The god view shows it.
-- **He sails it** with the same pilot code as the master (`followRoute`), legs to waypoints.
+- **He sails it** leg by leg, each a course and a distance (G2: no longer `followRoute`, which
+  would tack to fetch a waypoint the wind had put out of reach, back across the bows of the ship
+  following him).
 - **Before each alteration he makes the signal** (G2): hoist it with the preparative about a
   cable before the turn, wait up to a minute for the frigate's answer, then haul the preparative
   down as he puts the helm over. If no answer comes he turns anyway, and the answer that comes
@@ -260,8 +262,11 @@ brings its god-view layer, its help topic and its player-guide page.
    `test/cli/follow-cutter-demo.test.ts`; the cutter is in the captain's view once away, the
    master heaves to when she lowers her sails, and she lies to on her oars). His run is par
    (measured in G5, with the judging).
-9. **G2, hoists and the signal book.** Every vessel's flags; the cutter's officer makes his
-   signals; the frigate's recall.
+9. **G2, hoists and the signal book** (built 2026-12-06: `src/orders/signals.ts`,
+   `test/orders/signals.test.ts`, `test/orders/boat-signals.test.ts`). Every vessel's flags; the
+   cutter's officer makes his signals; the frigate's recall is a hoist the boat must see and
+   answer. The ship can answer (`answerSignal`), but nobody aboard does until G3 and G4, so the
+   cutter stands on her minute at every turn. As built, see `decisions.md`.
 10. **G3, the lookout and the midshipman.** Noticing, reading with the reason for each failure,
     the answer, the late reading, and the midshipman's two matters for the captain: a hoist he
     cannot read, and lying where he would not be able to read one.

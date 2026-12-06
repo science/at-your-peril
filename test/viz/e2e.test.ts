@@ -474,7 +474,18 @@ describe.skipIf(!RUN)("the god-view page with a boat hoisted out (the-boat-ahead
     execute(session, "wait 2");
     await page.waitForFunction(() => /away, leading \(leg 1 of 4, both lugs\)/.test(document.querySelector("#boats")?.textContent ?? ""), undefined, { timeout: 15_000 });
     await shot("boat-away");
+    // Her signal for the first turn: in the Signals panel (hidden until there is a hoist), and drawn by her.
+    const signalsHidden = () => page.evaluate(() => (document.querySelector("#signals")!.parentElement as HTMLElement).hidden);
+    expect(await signalsHidden()).toBe(true);
+    const w = session.clock.world;
+    for (let i = 0; i < 15 && !w.ships[1]?.hoists?.some((h) => h.kind === "signal" && h.up <= w.t && h.down === undefined); i++) execute(session, "wait 1");
+    await page.waitForFunction(() => /cutter at her masthead: \d\d: alter course in succession, \w+ points to \w+?(the preparative, )?numeral \d, [a-z0-9 ]+; flying, (preparative up|executed)/.test(document.querySelector("#signals")?.textContent ?? ""), undefined, { timeout: 15_000 });
+    expect(await signalsHidden()).toBe(false);
+    await shot("cutter-signal");
     execute(session, "recall the cutter");
+    execute(session, "wait 0.2"); // twelve seconds: the hands are still bending it on (a frame goes out only when time has passed)
+    await page.waitForFunction(() => /ship at the main: recall: the cutter to returnthe cutter's pendant, the weft; bending on, \d+ s/.test(document.querySelector("#signals")?.textContent ?? ""), undefined, { timeout: 15_000 });
+    await shot("recall-bending-on");
     execute(session, "wait 1");
     await page.waitForFunction(() => /away, returning \((making for the gate|running in to her place), both lugs\)/.test(document.querySelector("#boats")?.textContent ?? ""), undefined, { timeout: 15_000 });
     await shot("boat-returning");

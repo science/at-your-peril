@@ -79,6 +79,14 @@ The layer controls turn each kind of drawing on and off:
   her officer intends and the captain is not told: the legs of her course still to sail and its
   numbered turning points, and when she is recalled, the gate she makes for and her run in from
   it to her place under your lee. See [The ship's boats](boats.md).
+- **Signals**: shown when any vessel has a hoist on her halyards. Each line names whose it is,
+  where it flies (the cutter's masthead; the ship's main topgallant masthead for a signal, her
+  mizzen for the answering pendant), what it says from the signal book, its flags from the top
+  down, and how it stands: the hands still bending it on and the seconds left, flying with the
+  preparative up, flying and executed, and whether it has been answered. With the "signal flags"
+  layer on, the map draws each hoist above its vessel as a column of flags with a tag beneath
+  (the number, "ans" for the answering pendant, "recall"); a hoist not yet up is drawn faint,
+  and one that has been answered has a tick.
 - **Strip charts**: speed (by log and over the ground, with the wind for scale); heading,
   with the helmsman's target and the wind direction; rudder, heel and leeway; and the drive and
   side forces with the spars' strain.

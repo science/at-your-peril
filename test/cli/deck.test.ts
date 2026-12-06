@@ -191,7 +191,10 @@ describe("the boats (the-boat-ahead.md)", () => {
     expect(say(s, "send the cutter away")).toBe("The cutter's away already, sir.");
     expect(say(s, "hoist in the cutter")).toBe("The cutter's not alongside, sir.");
     say(s, "wait 2");
-    expect(say(s, "recall the cutter")).toBe("Recall the cutter, aye aye, sir.");
+    expect(say(s, "recall the cutter")).toBe("Recall the cutter, aye aye, sir. Her pendant over the weft, at the main.");
+    expect(say(s, "Call the cutter back.")).toBe("The recall's flying, sir: she has not answered it yet.");
+    expect(say(s, "status")).toMatch(/The cutter is away, standing on her course; the recall is flying\./);
+    say(s, "wait 1");
     expect(say(s, "Call the cutter back.")).toBe("She's on her way back to us already, sir.");
     expect(say(s, "status")).toMatch(/The cutter is returning\./);
     let heard = "";

@@ -17,6 +17,8 @@ const hex = (n: number) => `#${n.toString(16).padStart(6, "0")}`;
 const COMPASS = ["N", "NbE", "NNE", "NEbN", "NE", "NEbE", "ENE", "EbN", "E", "EbS", "ESE", "SEbE", "SE", "SEbS", "SSE", "SbE", "S", "SbW", "SSW", "SWbS", "SW", "SWbW", "WSW", "WbS", "W", "WbN", "WNW", "NWbW", "NW", "NWbN", "NNW", "NbW"];
 const point = (deg: number) => COMPASS[Math.round((((deg % 360) + 360) % 360) / 11.25) % 32]!;
 const deg3 = (d: number) => `${String(Math.round(((d % 360) + 360) % 360) % 360).padStart(3, "0")}°`;
+/** Text made safe to put in a panel's HTML. */
+const esc = (x: string) => x.replace(/&/g, "&amp;").replace(/</g, "&lt;");
 const signed = (d: number, p = 1) => `${d >= 0 ? "+" : ""}${d.toFixed(p)}`;
 const KN = 1852 / 3600;
 /** A duration as m:ss, or h:mm:ss past the hour. */
@@ -28,7 +30,7 @@ const dur = (t: number) => {
 const store = createStore();
 const layers: Layers = {
   grid: true, wind: true, objects: true, course: true, track: true, events: true, nav: true, deadAngle: true,
-  hull: true, rig: true, sailForces: false, rudder: true, motion: true, forces: false, intent: true, ghost: false, reckoning: true, board: true, station: true,
+  hull: true, rig: true, sailForces: false, rudder: true, motion: true, forces: false, intent: true, ghost: false, reckoning: true, board: true, station: true, signals: true,
 };
 const view: View = { scaleMode: "auto", headingUp: false, follow: true, forceScale: "log", forceGain: 26, pxPerKnot: 9, rudderExaggeration: 2 };
 const replay = { playing: false, rate: 5 };
@@ -163,7 +165,7 @@ function buildGui(): void {
   const names: Record<keyof Layers, string> = {
     grid: "lat/long grid", wind: "wind and current grid", objects: "buoys and boats", course: "course, rounding arrows", track: "track", events: "event flags", nav: "mark, lay lines, lane", deadAngle: "dead angle",
     hull: "hull and heel", rig: "yards and sails", sailForces: "force on each sail", rudder: "rudder", motion: "speed and wind vectors",
-    forces: "forces by source", intent: "helm target, phase", ghost: "prediction (2 min)", reckoning: "master's reckoning", board: "working-up stations", station: "station kept",
+    forces: "forces by source", intent: "helm target, phase", ghost: "prediction (2 min)", reckoning: "master's reckoning", board: "working-up stations", station: "station kept", signals: "signal flags",
   };
   for (const k of Object.keys(names) as (keyof Layers)[]) {
     const c = L.add(layers, k).name(names[k]);
@@ -470,6 +472,15 @@ function panels(frame: Frame): void {
   }).join("");
   (boats.parentElement as HTMLElement).hidden = !s.boats?.length;
 
+  // Signals: every hoist going up or flying, whose it is, where, and what it says. Hidden when there are none.
+  const signals = $("signals");
+  const places: Record<string, string> = { masthead: "at her masthead", "main-topgallant": "at the main", "mizzen-topgallant": "at the mizzen" };
+  signals.innerHTML = frame.ships.flatMap((x, i) => (x.hoists ?? []).map((h) => {
+    const state = h.bendingOn !== undefined ? `bending on, ${Math.ceil(h.bendingOn)} s` : h.kind === "signal" ? (h.preparative ? "flying, preparative up" : "flying, executed") : "flying";
+    return `<div class="finding"><b>${esc(i === 0 ? "ship" : x.name)}</b> ${places[h.place] ?? h.place}: ${esc(h.meaning)}<br><span class="dim">${esc(h.flags.map((f) => f.name).join(", "))}; ${state}${h.answered ? "; answered" : ""}</span></div>`;
+  })).join("");
+  (signals.parentElement as HTMLElement).hidden = !frame.ships.some((x) => x.hoists?.length);
+
   officersPanel(frame);
 
   if (selected) $("inspector").textContent = JSON.stringify(frame.ships.find((x) => x.id === selected) ?? null, (_k, v) => (typeof v === "number" ? Math.round(v * 1000) / 1000 : v), 1);
@@ -480,7 +491,6 @@ function officersPanel(frame: Frame): void {
   const o = frame.officers;
   const box = $("officers");
   if (!o) { box.innerHTML = "<div>not in this recording</div>"; return; }
-  const esc = (x: string) => x.replace(/&/g, "&amp;").replace(/</g, "&lt;");
   const j = o.judgement;
   const rows = [
     `<div>sail set: ${o.plan ?? "not a plan"}</div>`,

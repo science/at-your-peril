@@ -16,6 +16,7 @@ import { HARD_KN } from "../exercise/exercise.ts";
 import { sideToLay, stopStation, targetOf } from "./orders.ts";
 import { trackedVessel } from "./tracked.ts";
 import { endStation } from "../crew/station.ts";
+import { stepSignals, type Hoist } from "./signals.ts";
 import { stationLimits } from "./judgement.ts";
 import { norm180, norm360, POINT } from "../core/angles.ts";
 import type { LatLon } from "../core/geo.ts";
@@ -111,6 +112,8 @@ export interface Vessel {
   boatRope?: BoatRope | null;
   /** A boat away from her ship: the officer who commands her (orders/boat-officer.ts). */
   officer?: BoatOfficer | null;
+  /** Every flag hoist she has made, oldest first (signals.ts); absent until she makes one. */
+  hoists?: Hoist[];
   /** Her own chance, so that a ship coming or going changes nothing else; ours has none and uses the world's. */
   rng?: Rng;
   /** What happened aboard her in the last step (ours: the world step returns it instead). */
@@ -325,6 +328,7 @@ export function stepWorld(world: World): GameEvent[] {
   for (const o of world.objects) if (o.motion) stepMotion(o, DT, world.current, world.wind.meanDir);
   holdLashed(world);
   hailed.push(...holdBoat(world));
+  stepSignals(world);
 
   const events: GameEvent[] = crewEvents.map((e) => stationNamed(me, fromCrew(t, e)));
   if (world.objects.length || others.length) events.push(...contactEvents(world, prev));

@@ -6,8 +6,12 @@
  *   he casts off, sheers off to leeward until he is clear of the side, and then sails his
  *   course: a few legs, each a reach, laid from the dice as he casts off. The captain is not
  *   told the course.
+ *   A cable short of each turn he makes the signal for it with the preparative above it; at the
+ *   turning point he hauls the preparative down and puts his helm over. If the ship has not
+ *   answered he stands on up to a minute first, and the rest of his course moves with him.
  * - At the end of it he lowers his sails and lies to, his crew holding her with the oars.
- * - "Recall the cutter." He leaves whatever he is doing and comes back. He makes first for a
+ * - "Recall the cutter." The ship hoists the recall. When he sees it he answers it, leaves
+ *   whatever he is doing and comes back. He makes first for a
  *   gate to leeward of the ship (round her stern, well clear of it, if he is to windward of
  *   her). The gate lies off her quarter or off her bow, whichever lets him run in on a reach:
  *   beside a ship hove to it is ahead of her, and he comes in on the other tack. From the gate
@@ -33,6 +37,9 @@ import { bodyToWorld, worldToBody } from "../ship/outline.ts";
 import { isSet } from "../ship/ship.ts";
 import { TRIM_GROUPS } from "../ship/types.ts";
 import { ALONGSIDE_GAP, boatName, boatVessel, FIRST_CUTTER } from "./boats.ts";
+import {
+  answerTo, executeHoist, haulDown, hoistsFlying, hoistsOf, inSight, makeHoist, MOST_POINTS, numberFor, signalFor, type Hoist, type Signal,
+} from "./signals.ts";
 import type { GameEvent } from "./types.ts";
 // world.ts imports this module too; each uses the other only inside functions, so the cycle is safe.
 import { DT, ours, rngOf, type Vessel, type World } from "./world.ts";
@@ -60,6 +67,16 @@ export interface BoatOfficer {
   wayIn?: WayIn;
   /** A course given him (a test's); else it is laid from the boat's dice as he casts off. */
   given?: Pt[];
+  /** Where his course begins: where he lay when he cast off (m). */
+  from?: Pt;
+  /** The signal he has made for the point he makes for: its serial among the boat's hoists. */
+  signal?: number;
+  /** He has reached the point and stands on, his signal not yet answered: since when (s). */
+  reached?: number;
+  /** The course he stands on while he waits (deg true). */
+  standOn?: number;
+  /** His answering pendant for the ship's recall (a serial). */
+  answer?: number;
   /** What he has to report at the next step. */
   say: Said[];
 }
@@ -68,7 +85,7 @@ export interface BoatOfficer {
 export type Said = Omit<GameEvent, "t">;
 
 export type AwayAnswer = { ok: true } | { ok: false; why: "not afloat" | "in hand" | "stove" | "away" | "hauling in" };
-export type RecallAnswer = { ok: true } | { ok: false; why: "not away" | "returning" };
+export type RecallAnswer = { ok: true } | { ok: false; why: "not away" | "returning" | "hoisted" };
 
 /** The reaching band: how far off the wind every leg lies (deg). ships-boats.md: she is at her best on a reach. */
 const BAND: [number, number] = [70, 140];
@@ -81,6 +98,15 @@ const MIN_TURN = 22.5;
 const ARRIVAL = 20;
 /** Beating up to a point, how far he stands either side of the wind's line through it (m). */
 const LANE = 150;
+
+/** A point of the compass (deg). */
+const POINT = 11.25;
+/** He makes the signal for a turn when the turning point is this near (m): about a cable. */
+const SIGNAL_AHEAD = CABLE;
+/** At the turning point with his signal unanswered he stands on this long (s), then turns anyway. */
+const WAIT_FOR_ANSWER = 60;
+/** A signal carried out comes down this long after its preparative (s). */
+const SIGNAL_DOWN_AFTER = 30;
 
 /** Casting off, he sheers this far off the ship's heading, to leeward (deg), until he is this far from her (m). */
 const SHEER = 35;
@@ -157,21 +183,37 @@ const STAND_BY = 50;
 
 /**
  * A course for the boat from where she lies: LEGS reaches, all with the wind on the side given
- * (+1 starboard, as norm180(wind − heading) has it), each BAND off the wind and LEG_CABLES long,
- * each turn at least MIN_TURN. The turning points, in order.
+ * (+1 starboard, as norm180(wind − heading) has it), each BAND off the wind and LEG_CABLES long.
+ * Each turn is a whole number of points, MIN_TURN at least, so that the signal book has a signal
+ * for it. The turning points, in order.
  */
 export function layCourse(rng: Rng, from: Pt, windFrom: number, side: 1 | -1): Pt[] {
   const out: Pt[] = [];
-  let at = from, last: number | null = null;
+  let at = from, twa = rng.range(BAND[0], BAND[1]);
   for (let i = 0; i < LEGS; i++) {
-    let twa = rng.range(BAND[0], BAND[1]);
-    while (last !== null && Math.abs(twa - last) < MIN_TURN) twa = rng.range(BAND[0], BAND[1]);
-    last = twa;
+    if (i > 0) {
+      const turns: number[] = [];
+      for (let k = Math.round(MIN_TURN / POINT); k <= MOST_POINTS; k++) {
+        for (const sign of [1, -1]) if (twa + sign * k * POINT >= BAND[0] && twa + sign * k * POINT <= BAND[1]) turns.push(sign * k);
+      }
+      twa += turns[Math.min(turns.length - 1, Math.floor(rng.range(0, turns.length)))]! * POINT;
+    }
     const heading = ((windFrom - side * twa) * Math.PI) / 180, length = rng.range(LEG_CABLES[0], LEG_CABLES[1]) * CABLE;
     at = { x: at.x + length * Math.sin(heading), y: at.y + length * Math.cos(heading) };
     out.push(at);
   }
   return out;
+}
+
+/**
+ * The signal for the point `k` of a course begun at `from`: the alteration there in whole points and its
+ * hand, or "my course is completed" at the last.
+ */
+export function signalAt(course: Pt[], from: Pt, k: number): Signal {
+  if (k >= course.length - 1) return { kind: "course-completed" };
+  const before = bearingTo(k > 0 ? course[k - 1]! : from, course[k]!), after = bearingTo(course[k]!, course[k + 1]!);
+  const turn = norm180(after - before);
+  return { kind: "alter-course", hand: turn >= 0 ? "starboard" : "larboard", points: Math.max(1, Math.min(MOST_POINTS, Math.round(Math.abs(turn) / POINT))) };
 }
 
 /** The most way a boat coming alongside allows herself (m/s over the ship's) with this far still to go (m). */
@@ -186,6 +228,75 @@ export function planFor(windKn: number, now?: string): string {
   while (have > n && windKn <= REEF_AT[have - 1]! - SHAKE_OUT_UNDER) have--;
   if (have > n) n = have;
   return PLANS[n]!;
+}
+
+/**
+ * He steers for the point of his course he is at. A leg is a course and a distance, not a mark to be fetched
+ * at any cost: if the wind has headed him he sails as near it as she will lie, on the tack he is on, and
+ * never tacks, for a boat that tacks on her course comes back across the bows of the ship following her.
+ */
+function steerLeg(boat: Vessel, o: BoatOfficer, env: Env): void {
+  const to = bearingTo(boat.ship, o.course[o.leg]!);
+  const off = norm180(env.wind.dir - to), close = boat.crew.weatherliness.closeHauledTwa;
+  const side = norm180(env.wind.dir - boat.ship.heading) >= 0 ? 1 : -1;
+  boat.crew.route = null;
+  if (boat.crew.manoeuvre) return;
+  if (Math.abs(off) < close || Math.sign(off) !== side) keep(boat.crew, { kind: "wind", twa: side * close });
+  else keep(boat.crew, { kind: "course", heading: to });
+}
+
+/**
+ * How far he has still to run on his leg (m): the leg's length less what he has made along it, or his distance
+ * from the point if that is less. Headed, he may pass well to leeward of the point: the leg is run all the same.
+ */
+function legLeft(boat: Vessel, o: BoatOfficer): number {
+  const k = o.leg, point = o.course[k]!, from = k > 0 ? o.course[k - 1]! : o.from ?? point;
+  const dx = point.x - from.x, dy = point.y - from.y, length = Math.hypot(dx, dy);
+  const off = Math.hypot(boat.ship.x - point.x, boat.ship.y - point.y);
+  if (length <= 0) return off;
+  return Math.min(off, length - ((boat.ship.x - from.x) * dx + (boat.ship.y - from.y) * dy) / length);
+}
+
+/**
+ * Leading: a cable short of each point he makes the signal for it, with the preparative. At the point he
+ * hauls the preparative down and turns, if the ship has answered; if not he stands on up to a minute, then
+ * turns anyway, and the rest of his course moves with him. At the last point he lowers his sails.
+ */
+function lead(world: World, boat: Vessel, o: BoatOfficer, env: Env, said: Said[]): void {
+  const me = ours(world), k = o.leg, point = o.course[k]!;
+  const signal = o.signal === undefined ? null : hoistsOf(boat).find((h) => h.serial === o.signal) ?? null;
+  const left = legLeft(boat, o);
+  if (!signal && left < SIGNAL_AHEAD) {
+    o.signal = makeHoist(world, boat, { kind: "signal", number: numberFor(signalAt(o.course, o.from ?? point, k)), preparative: true }).serial;
+  }
+  if (o.reached === undefined) {
+    if (left >= ARRIVAL) { steerLeg(boat, o, env); return; }
+    o.reached = world.t; // at the point: he stands on as he heads until he may turn
+    o.standOn = Math.round(boat.ship.heading);
+  }
+  const up = !!signal && signal.up <= world.t;
+  const answered = up && !!answerTo(world, signal!) && inSight(me, boat);
+  if (signal && !answered && !(up && world.t - Math.max(o.reached, signal.up) >= WAIT_FOR_ANSWER)) {
+    const close = boat.crew.weatherliness.closeHauledTwa, off = norm180(env.wind.dir - o.standOn!);
+    if (Math.abs(off) < close) keep(boat.crew, { kind: "wind", twa: Math.sign(off || 1) * close });
+    else keep(boat.crew, { kind: "course", heading: o.standOn! });
+    return;
+  }
+  // The executive: the preparative comes down as the helm goes over. Where he turns is the turning point.
+  if (signal) executeHoist(world, signal);
+  const dx = boat.ship.x - point.x, dy = boat.ship.y - point.y;
+  for (let j = k; j < o.course.length; j++) o.course[j] = { x: o.course[j]!.x + dx, y: o.course[j]!.y + dy };
+  o.leg = k + 1;
+  delete o.signal;
+  delete o.reached;
+  delete o.standOn;
+  if (o.leg < o.course.length) steerLeg(boat, o, env);
+  else {
+    o.duty = "lying-to";
+    o.since = world.t;
+    setSail(world, boat, "bare poles");
+    said.push({ type: "BoatLyingTo", significance: 2, data: named(world, boat.id) });
+  }
 }
 
 /** The officer of the boat while he has her away, or is taking her away or bringing her back; else null. */
@@ -213,7 +324,10 @@ export function awayBoat(world: World, id: string = FIRST_CUTTER, course?: Pt[])
   return { ok: true };
 }
 
-/** "Recall the cutter": she leaves her course, or makes sail again where she lies, and comes back. */
+/**
+ * "Recall the cutter". On her boat rope she is hailed: her sails come down and she lies as she lay. Away,
+ * the recall is hoisted (the cutter's pendant over the weft), and she obeys it when her officer sees it.
+ */
 export function recallBoat(world: World, id: string = FIRST_CUTTER): RecallAnswer {
   const boat = boatVessel(world, id), o = boat?.officer;
   if (!boat || !o) return { ok: false, why: "not away" };
@@ -223,6 +337,17 @@ export function recallBoat(world: World, id: string = FIRST_CUTTER): RecallAnswe
     setSail(world, boat, "bare poles");
     return { ok: true };
   }
+  if (hoistsOf(ours(world)).some((h) => h.kind === "recall" && h.down === undefined)) return { ok: false, why: "hoisted" };
+  makeHoist(world, ours(world), { kind: "recall" });
+  return { ok: true };
+}
+
+/** He has seen the recall: his answering pendant goes up, his own signal comes down, and he comes back. */
+function obeyRecall(world: World, boat: Vessel, o: BoatOfficer, recall: Hoist): void {
+  o.answer = makeHoist(world, boat, { kind: "answer", answers: recall }).serial;
+  for (const h of hoistsOf(boat)) if (h.kind === "signal") haulDown(world, h);
+  delete o.signal;
+  delete o.reached;
   if (o.duty === "lying-to") setSail(world, boat, o.plan);
   o.duty = "returning";
   o.since = world.t;
@@ -231,7 +356,6 @@ export function recallBoat(world: World, id: string = FIRST_CUTTER): RecallAnswe
   o.runIn = false;
   delete o.wayIn;
   boat.crew.route = null;
-  return { ok: true };
 }
 
 /** Whether a boat away from the ship is meant to be close to her just now: shoving off, or coming back. */
@@ -261,24 +385,26 @@ export function commandBoat(world: World, boat: Vessel, env: Env): Said[] {
       o.duty = "leading";
       o.since = world.t;
       o.sheer = me.ship.heading + lee * SHEER;
-      o.course = o.given ?? layCourse(rngOf(world, boat), { x: boat.ship.x, y: boat.ship.y }, world.wind.meanDir, lee > 0 ? -1 : 1);
+      o.from = { x: boat.ship.x, y: boat.ship.y };
+      o.course = o.given ?? layCourse(rngOf(world, boat), o.from, world.wind.meanDir, lee > 0 ? -1 : 1);
       said.push({ type: "BoatAway", significance: 1, data: named(world, boat.id) });
     }
   }
   if (o.duty === "leading") {
     if (!o.clear) {
       if (Math.hypot(boat.ship.x - me.ship.x, boat.ship.y - me.ship.y) < CLEAR) keep(boat.crew, { kind: "course", heading: o.sheer });
-      else {
-        o.clear = true;
-        followRoute(boat.crew, o.course.map((point) => ({ kind: "reach" as const, point, arrival: ARRIVAL })), { lane: LANE });
-      }
-    } else if (!boat.crew.route) {
-      o.duty = "lying-to";
-      o.since = world.t;
-      o.leg = o.course.length;
-      setSail(world, boat, "bare poles");
-      said.push({ type: "BoatLyingTo", significance: 2, data: named(world, boat.id) });
-    } else o.leg = boat.crew.route.index;
+      else o.clear = true;
+    } else lead(world, boat, o, env, said);
+  }
+  // A signal carried out comes down a little after its preparative. ("My course is completed" flies until answered.)
+  for (const h of hoistsOf(boat)) {
+    if (h.kind !== "signal" || h.down !== undefined || h.executed === undefined || world.t - h.executed < SIGNAL_DOWN_AFTER) continue;
+    if (signalFor(h.number!)?.kind !== "course-completed" || answerTo(world, h)) haulDown(world, h);
+  }
+  // The recall: seen as soon as it flies, if the ship is near enough for her flags to be made out by eye.
+  if (o.duty === "leading" || o.duty === "lying-to") {
+    const recall = hoistsFlying(me, world.t).find((h) => h.kind === "recall");
+    if (recall && inSight(me, boat)) obeyRecall(world, boat, o, recall);
   }
   // Lying to, her crew hold her with the oars: what way the wind gives her along her keel is taken off, and
   // she only drifts to leeward. (Under bare poles alone she drives astern at a knot, down her own wake and

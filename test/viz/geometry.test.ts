@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  flagParts,
   bodyToWorld, worldToScreen, screenToWorld, shipToScreen, hullOutline, shipDrawScale, yardEnds, studdingSailEnds, foreAftSail,
   rudderBlade, compassToScreen, windBarbs, leewayArc, forceLength, scaleBar, deadAngle, layLines, laneEdges, rangeBearing, chartGrid, type Camera,
 } from "../../tools/viz/src/geometry.ts";
@@ -260,5 +261,68 @@ describe("other vessels beside ours (the-boat-ahead.md, C4b)", () => {
     expect(drawn.x).toBeCloseTo(100, 9);
     expect(drawn.y).toBeCloseTo(200 - 7.6 * 5, 9);
     expect(drawn.heading).toBe(90);
+  });
+});
+
+describe("signal flags (the-boat-ahead.md, G2)", () => {
+  const area = (poly: number[]) => {
+    let a = 0;
+    for (let i = 0; i < poly.length; i += 2) {
+      const j = (i + 2) % poly.length;
+      a += poly[i]! * poly[j + 1]! - poly[j]! * poly[i + 1]!;
+    }
+    return Math.abs(a) / 2;
+  };
+
+  it("a plain flag is one rectangle of its colour, the hoist at x = 0 and the head at y = 0", () => {
+    expect(flagParts({ colors: ["red"], pattern: "plain" }, 12, 9)).toEqual([{ color: "red", poly: [0, 0, 12, 0, 12, 9, 0, 9] }]);
+  });
+
+  it("halves, quarters and stripes share the flag between their colours", () => {
+    const halves = flagParts({ colors: ["yellow", "blue"], pattern: "vertical-halves" }, 12, 9);
+    expect(halves.map((p) => [p.color, area(p.poly)])).toEqual([["yellow", 54], ["blue", 54]]);
+    const quarters = flagParts({ colors: ["red", "white"], pattern: "quartered" }, 12, 9);
+    expect(quarters.map((p) => p.color)).toEqual(["red", "white", "white", "red"]);
+    expect(quarters.reduce((a, p) => a + area(p.poly), 0)).toBeCloseTo(108, 9);
+    const stripes = flagParts({ colors: ["blue", "white", "red"], pattern: "horizontal-stripes" }, 12, 9);
+    expect(stripes.map((p) => [p.color, area(p.poly)])).toEqual([["blue", 36], ["white", 36], ["red", 36]]);
+    expect(stripes[1]!.poly).toEqual([0, 3, 12, 3, 12, 6, 0, 6]);
+  });
+
+  it("a device (cross, stripe, border, centre, saltire, diagonal) is laid over a whole field of the first colour", () => {
+    for (const pattern of ["cross", "vertical-stripe", "centre", "saltire", "diagonal"]) {
+      const parts = flagParts({ colors: ["white", "blue"], pattern }, 12, 9);
+      expect(parts[0], pattern).toEqual({ color: "white", poly: [0, 0, 12, 0, 12, 9, 0, 9] });
+      expect(parts.length, pattern).toBeGreaterThan(1);
+      for (const p of parts.slice(1)) {
+        expect(p.color, pattern).toBe("blue");
+        for (let i = 0; i < p.poly.length; i += 2) {
+          expect(p.poly[i]!).toBeGreaterThanOrEqual(0);
+          expect(p.poly[i]!).toBeLessThanOrEqual(12);
+          expect(p.poly[i + 1]!).toBeGreaterThanOrEqual(0);
+          expect(p.poly[i + 1]!).toBeLessThanOrEqual(9);
+        }
+      }
+    }
+    // A border is the second colour all round the first.
+    const border = flagParts({ colors: ["yellow", "black"], pattern: "border" }, 12, 9);
+    expect(border.map((p) => p.color)).toEqual(["black", "yellow"]);
+    expect(area(border[1]!.poly)).toBeLessThan(area(border[0]!.poly));
+  });
+
+  it("a pendant is twice as long as a flag and tapers to a point at the fly; of two colours, the first is at the hoist", () => {
+    const one = flagParts({ colors: ["red"], pattern: "plain", pendant: true }, 12, 9);
+    expect(one).toEqual([{ color: "red", poly: [0, 0, 24, 4.5, 0, 9] }]);
+    const two = flagParts({ colors: ["red", "white"], pattern: "vertical-halves", pendant: true }, 12, 9);
+    expect(two.map((p) => p.color)).toEqual(["red", "white"]);
+    expect(two[0]!.poly).toEqual([0, 0, 12, 2.25, 12, 6.75, 0, 9]);
+    expect(two[1]!.poly).toEqual([12, 2.25, 24, 4.5, 12, 6.75]);
+  });
+
+  it("a weft is a flag stopped in the middle: two triangles that meet at its centre", () => {
+    expect(flagParts({ colors: ["red", "white", "blue"], pattern: "stopped" }, 12, 9)).toEqual([
+      { color: "red", poly: [0, 0, 6, 4.5, 0, 9] },
+      { color: "red", poly: [12, 0, 6, 4.5, 12, 9] },
+    ]);
   });
 });

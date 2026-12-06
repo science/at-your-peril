@@ -364,17 +364,17 @@ can hoist her out and in, send her away under her own officer, and recall her.
                               minutes: "The cutter's stowed, sir"
   away the cutter             (or send the cutter away). Her midshipman makes sail, casts off
                               ("The cutter's away, sir") and sails a course you are not told:
-                              four reaches of three to five cables, on your tack. At its end:
-                              "The cutter has lowered her sails, sir: she lies to", on her oars
+                              four reaches of three to five cables, with a signal at her
+                              masthead a cable short of each turn. At its end she lies to
   keep station two cables astern of the cutter
                               the master follows in her wake and heaves to astern of her when
                               she lowers her sails. "follow her motions": the officer of the
                               watch has the helm instead, a little late (help station)
-  recall the cutter           (or call the cutter back). She comes back to your lee side, round
-                              your stern if she is to windward, and slows by letting fly her
-                              sheets. Close under your lee a line is hove to her and she is hauled
-                              in: "The cutter's alongside, sir, on her boat rope". Then you can
-                              hoist her in
+  recall the cutter           (or call the cutter back). The recall is hoisted at the main: her
+                              pendant over a weft, up in 20 to 40 seconds. When she sees it she
+                              answers and comes back to your lee side. Close under your lee a
+                              line is hove to her and she is hauled in: "The cutter's alongside,
+                              sir, on her boat rope". Then you can hoist her in
   status                      names the stage and the minutes left, or what the cutter is about
 
 Heave to first. The danger is the boat in the water alongside with a tackle on her: as she is
