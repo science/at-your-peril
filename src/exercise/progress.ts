@@ -52,9 +52,16 @@ function beats(r: TaskResult, rec: TaskRecord): boolean {
   return r.total! < rec.total!;
 }
 
-/** The progress at the end of `day` (in a wind from `wind`), from that at its start and the day's results. */
-export function progressAfter(start: Progress, day: number, wind: number, results: readonly TaskResult[]): Progress {
+/**
+ * The progress at the end of `day` (in a wind from `wind`), from that at its start, the day's
+ * results and the letters written at its close. The Admiralty's letter marks working up complete,
+ * and nothing after unmarks it. A day with no results and no letters leaves the progress as it was.
+ */
+export function progressAfter(start: Progress, day: number, wind: number, results: readonly TaskResult[], letters: readonly Letter[] = []): Progress {
   const p = structuredClone(start);
+  if (!results.length && !letters.length) return p;
+  p.letters.push(...structuredClone(letters));
+  if (letters.some((l) => l.from === "the Admiralty")) p.complete = true;
   p.day = Math.max(p.day, day);
   for (const r of results) {
     const rec = p.tasks[r.trial] ??= { accomplished: false, grade: null, total: null, wind: null, day: null, attempts: 0, lastDay: day };

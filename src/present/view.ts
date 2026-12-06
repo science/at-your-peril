@@ -6,7 +6,7 @@
 import { distanceWords } from "../core/distance.ts";
 import { compassName, describeRelative, norm180 } from "../core/angles.ts";
 import { toKnots, NAUTICAL_MILE } from "../core/units.ts";
-import { presetSet } from "../ship/ship.ts";
+import { presetSet, sectionName } from "../ship/ship.ts";
 import { beaufortForce, beaufortName } from "../weather/beaufort.ts";
 import { seaDescription } from "../weather/sea-state.ts";
 import { envOf, type World } from "../orders/world.ts";
@@ -184,14 +184,4 @@ function activity(world: World): string | null {
   return parts.length ? parts.join("; ") : null;
 }
 
-const MAST_NAMES: Record<string, string> = { fore: "fore", main: "main", mizzen: "mizzen" };
-
-/** "fore-topgallant" → "fore topgallant mast", "main-lower" → "mainmast". */
-export function sectionName(id: string): string {
-  if (id === "bowsprit" || id === "jibboom") return id === "jibboom" ? "jib-boom" : "bowsprit";
-  const [mast, level] = id.split("-") as [string, string];
-  const m = MAST_NAMES[mast] ?? mast;
-  if (level === "lower") return mast === "mizzen" ? "mizzen mast" : `${m}mast`;
-  if (level === "top") return `${m} topmast`;
-  return `${m} topgallant mast`;
-}
+export { sectionName } from "../ship/ship.ts";

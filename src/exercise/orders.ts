@@ -28,7 +28,7 @@ export function distanceWords(m: number): string {
 }
 
 /** "1 hour 25 minutes", "20 minutes". */
-function timeWords(s: number): string {
+export function timeWords(s: number): string {
   const m = Math.round(s / 60), h = Math.floor(m / 60), r = m % 60;
   const hours = h ? `${h} ${h === 1 ? "hour" : "hours"}` : "";
   const mins = r || !h ? `${r} ${r === 1 ? "minute" : "minutes"}` : "";

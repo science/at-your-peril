@@ -101,3 +101,15 @@ export function carryAway(ship: ShipState, cls: ShipClass, sectionId: string): s
   }
   return lost;
 }
+
+const MAST_NAMES: Record<string, string> = { fore: "fore", main: "main", mizzen: "mizzen" };
+
+/** "fore-topgallant" → "fore topgallant mast", "main-lower" → "mainmast". */
+export function sectionName(id: string): string {
+  if (id === "bowsprit" || id === "jibboom") return id === "jibboom" ? "jib-boom" : "bowsprit";
+  const [mast, level] = id.split("-") as [string, string];
+  const m = MAST_NAMES[mast] ?? mast;
+  if (level === "lower") return mast === "mizzen" ? "mizzen mast" : `${m}mast`;
+  if (level === "top") return `${m} topmast`;
+  return `${m} topgallant mast`;
+}

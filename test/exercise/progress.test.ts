@@ -39,6 +39,18 @@ describe("progress", () => {
     expect(base).toEqual(newProgress("Apollo")); // the start of the day is untouched
   });
 
+  it("the day's letters are kept, and the Admiralty's marks working up complete for good", () => {
+    const pa = { day: 1, from: "the Port Admiral" as const, paragraphs: ["Sir,"] };
+    const ad = { day: 1, from: "the Admiralty" as const, paragraphs: ["Sir,"] };
+    const day1 = progressAfter(newProgress("Apollo"), 1, 45, [result("narrows")], [pa]);
+    expect(day1.letters).toEqual([pa]);
+    expect(day1.complete).toBe(false);
+    const day2 = progressAfter(day1, 2, 90, [result("triangle")], [{ ...pa, day: 2 }, { ...ad, day: 2 }]);
+    expect(day2.letters.map((l) => [l.day, l.from])).toEqual([[1, "the Port Admiral"], [2, "the Port Admiral"], [2, "the Admiralty"]]);
+    expect(day2.complete).toBe(true);
+    expect(progressAfter(day2, 3, 45, [failed("narrows")], [{ ...pa, day: 3 }]).complete).toBe(true);
+  });
+
   it("reads a save of this version, and refuses what is not a save or is from a newer game", () => {
     const p = progressAfter(newProgress("Apollo"), 1, 45, [result("narrows")]);
     expect(migrateProgress(JSON.parse(JSON.stringify(p)))).toEqual(p);

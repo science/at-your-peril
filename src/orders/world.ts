@@ -166,7 +166,10 @@ export function stepWorld(world: World): GameEvent[] {
   if (world.objects.length) events.push(...contactEvents(world, prev));
   const touched = events.filter((e) => e.type === "ContactStarted").map((e) => String(e.data!.object));
   const now = { x: world.ship.x, y: world.ship.y };
-  if (world.board) stepBoard(world, prev, now, touched); // may begin a trial whose start line she crosses now
+  // may begin a trial whose start line she crosses now, or end the day at the rendezvous
+  if (world.board && stepBoard(world, prev, now, touched)) {
+    events.push({ t, type: "DayEnded", significance: 3, data: { how: world.board.ended!.how, letters: world.board.letters.length } });
+  }
   if (world.exercise) {
     const judged = stepExercise(world.exercise, world.objects, prev, now, world.ship.u, DT, t, touched);
     for (const e of judged) events.push(fromExercise(e));

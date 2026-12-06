@@ -4,7 +4,7 @@
  * abandoned; each day's results are kept.
  */
 import { describe, expect, it } from "vitest";
-import { abandonTrial, beginStation, placeAtStation, createBoard, dayWind, findStation, stationOf, BOARD_STATIONS } from "../../src/exercise/board.ts";
+import { abandonTrial, beginStation, endDay, placeAtStation, createBoard, dayWind, findStation, progressNow, stationOf, BOARD_STATIONS } from "../../src/exercise/board.ts";
 import { waypoint } from "../../src/exercise/course.ts";
 import { newProgress, progressAfter } from "../../src/exercise/progress.ts";
 import { stepWorld, type GameEvent, type World } from "../../src/orders/world.ts";
@@ -15,6 +15,7 @@ import { norm180 } from "../../src/core/angles.ts";
 import type { Pt } from "../../src/core/shapes.ts";
 
 const board = (opts: { wind?: number } = {}) => createBoard(1, { par: false, ...opts });
+const abandoned = (trial: string) => ({ trial, title: trial, accomplished: false, grade: null, reason: "abandoned" as const, elapsed: null, penalties: 0, total: null, touches: 0, par: null, limit: null, splits: [] });
 const obj = (w: World, id: string) => w.objects.find((o) => o.id === id)!;
 const bearing = (a: Pt, b: Pt) => (Math.atan2(b.x - a.x, b.y - a.y) * 180) / Math.PI;
 
@@ -185,6 +186,70 @@ describe("the board and saved progress", () => {
     expect(w.board!.wind).toBe(dayWind(1, 3));
     expect(w.board!.progress).toEqual(progress);
     expect(createBoard(1, { par: false }).board!.progress).toEqual(newProgress("Apollo"));
+  });
+});
+
+describe("the close of the day", () => {
+  const begun = (w: World, id: string) => {
+    beginStation(w, id);
+    w.exercise!.progress.started = true;
+    w.exercise!.progress.startT = 0;
+  };
+
+  it("ending the day cuts short the exercise in hand, and the Port Admiral writes", () => {
+    const w = board();
+    begun(w, "narrows");
+    endDay(w, "dismissed");
+    expect(w.board!.ended).toEqual({ t: w.t, how: "dismissed" });
+    expect(w.exercise).toBeNull();
+    expect(w.board!.results.map((r) => [r.trial, r.reason])).toEqual([["narrows", "day ended"]]);
+    expect(w.board!.letters.map((l) => l.from)).toEqual(["the Port Admiral"]);
+    const p = progressNow(w);
+    expect(p.letters).toHaveLength(1);
+    expect(p.tasks["narrows"]).toMatchObject({ accomplished: false, attempts: 1 });
+    endDay(w, "dismissed"); // a second time changes nothing
+    expect(w.board!.letters).toHaveLength(1);
+  });
+
+  it("a day with nothing attempted writes no letter and does not count as a day", () => {
+    const w = board();
+    endDay(w, "dismissed");
+    expect(w.board!.letters).toEqual([]);
+    expect(progressNow(w)).toEqual(w.board!.progress);
+    expect(createBoard(1, { par: false, progress: progressNow(w) }).board!.day).toBe(1);
+  });
+
+  it("arriving at the rendezvous under orders to make for it ends the day", () => {
+    const w = board();
+    w.board!.results.push(abandoned("triangle"));
+    issueOrder(w, { kind: "make-for", target: "rendezvous", name: "the rendezvous boat" });
+    const events: GameEvent[] = [];
+    for (let i = 0; i < 2400 && !events.some((e) => e.type === "DayEnded"); i++) events.push(...stepWorld(w));
+    const ended = events.find((e) => e.type === "DayEnded")!;
+    expect(ended).toMatchObject({ significance: 3, data: { how: "arrived", letters: 1 } });
+    expect(w.board!.ended?.how).toBe("arrived");
+    const boat = obj(w, "rendezvous");
+    expect(Math.hypot(w.ship.x - boat.x, w.ship.y - boat.y)).toBeLessThanOrEqual(185.2 + 1);
+  });
+
+  it("passing close by the rendezvous without that order does not end the day", () => {
+    const w = board();
+    const boat = obj(w, "rendezvous");
+    w.ship.x = boat.x - 100;
+    w.ship.y = boat.y + 60;
+    w.ship.heading = 90;
+    const events: GameEvent[] = [];
+    for (let i = 0; i < 120; i++) events.push(...stepWorld(w));
+    expect(events.some((e) => e.type === "DayEnded")).toBe(false);
+    expect(w.board!.ended).toBeNull();
+  });
+
+  it("once the day has ended, crossing a start line begins nothing", () => {
+    const w = board();
+    endDay(w, "dismissed");
+    placeAtStation(w, "bring-to");
+    for (let i = 0; i < 2400; i++) stepWorld(w);
+    expect(w.exercise).toBeNull();
   });
 });
 

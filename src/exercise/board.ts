@@ -20,7 +20,8 @@ import { createWorld, type World } from "../orders/world.ts";
 import { crossesExerciseStart, exerciseObjects, type Exercise } from "./exercise.ts";
 import { computePar } from "./par.ts";
 import { unfinishedResult, type TaskResult } from "./result.ts";
-import { newProgress, progressAfter, type Progress } from "./progress.ts";
+import { newProgress, progressAfter, type Letter, type Progress } from "./progress.ts";
+import { dayLetters } from "./letters.ts";
 import { allowedFor, startPose, TRIALS, WIND_FROM, WIND_KN } from "./trials.ts";
 
 const CABLE = 185.2;
@@ -32,12 +33,12 @@ const CABLE = 185.2;
  * buoys come within half a mile of another's course, whatever the wind. Bring to, which begins with
  * a beat of its own, lies a little to windward.
  */
-export const BOARD_STATIONS: readonly { trial: string; short: string; across: number; up: number }[] = [
-  { trial: "windward-leeward", short: "windward and leeward", across: -4000, up: -1000 },
-  { trial: "out-and-back", short: "out and back", across: 2500, up: -1000 },
-  { trial: "triangle", short: "triangle", across: -4000, up: -7500 },
-  { trial: "narrows", short: "narrows", across: 2500, up: -6000 },
-  { trial: "bring-to", short: "bring to", across: 0, up: 3000 },
+export const BOARD_STATIONS: readonly { trial: string; short: string; called: string; across: number; up: number }[] = [
+  { trial: "windward-leeward", short: "windward and leeward", called: "the windward and leeward", across: -4000, up: -1000 },
+  { trial: "out-and-back", short: "out and back", called: "the out and back", across: 2500, up: -1000 },
+  { trial: "triangle", short: "triangle", called: "the triangle", across: -4000, up: -7500 },
+  { trial: "narrows", short: "narrows", called: "the narrows", across: 2500, up: -6000 },
+  { trial: "bring-to", short: "bring to", called: "bringing to by the mark boat", across: 0, up: 3000 },
 ];
 
 export interface BoardStation {
@@ -46,6 +47,8 @@ export interface BoardStation {
   title: string;
   /** How the captain may name it: "narrows", "windward and leeward". */
   short: string;
+  /** How a letter names it: "the narrows", "bringing to by the mark boat". */
+  called: string;
   /** The trial as laid on the board, with its par and time allowed: copied fresh each time it is begun. */
   exercise: Exercise;
   /** Where a trial's start puts her: as a single trial starts, three cables short of the line. */
@@ -66,7 +69,13 @@ export interface Board {
   passage: { object: string; t: number }[];
   /** The saved progress as the day began: what was accomplished before, and the best of each. */
   progress: Progress;
+  /** When and how the day ended: she arrived at the rendezvous under orders, or the captain dismissed it. */
+  ended: { t: number; how: DayEnd } | null;
+  /** The letters written at the close of the day (none if nothing was attempted). */
+  letters: Letter[];
 }
+
+export type DayEnd = "arrived" | "dismissed";
 
 /** The day's wind: north-east on the first day, as in the single trials; after that, by the seed. */
 export function dayWind(seed: number, day: number): number {
@@ -133,7 +142,7 @@ export function createBoard(seed = 1, opts: { day?: number; wind?: number; par?:
   const progress = structuredClone(opts.progress ?? newProgress("Apollo"));
   const day = opts.day ?? progress.day + 1;
   const wind = opts.wind ?? dayWind(seed, day);
-  const objects: SeaObject[] = [createObject("mark-boat", { id: "rendezvous", name: "the rendezvous boat", x: 0, y: 0, heading: wind, aliases: ["rendezvous", "the rendezvous"] })];
+  const objects: SeaObject[] = [createObject("mark-boat", { id: "rendezvous", name: "the rendezvous boat", x: 0, y: 0, heading: wind, aliases: ["rendezvous", "the rendezvous", "the anchorage"] })];
   const stations: BoardStation[] = BOARD_STATIONS.map((st) => {
     const spec = TRIALS[st.trial]!;
     const layout = spec.layout();
@@ -148,11 +157,11 @@ export function createBoard(seed = 1, opts: { day?: number; wind?: number; par?:
     const s0 = startPose(layout);
     const start = { ...place(s0, wind, at), heading: norm360(s0.heading + wind - WIND_FROM) };
     const exercise = namespaced(layout.exercise, st.trial);
-    return { id: st.trial, title: spec.title, short: st.short, exercise, start };
+    return { id: st.trial, title: spec.title, short: st.short, called: st.called, exercise, start };
   });
   const start = inWind(wind, 0, -2 * CABLE);
   const w = boardWorld(seed, wind, objects, { ...start, heading: norm360(wind + 90) });
-  w.board = { seed, day, wind, rendezvous: { x: 0, y: 0 }, stations, results: [], passage: [], progress };
+  w.board = { seed, day, wind, rendezvous: { x: 0, y: 0 }, stations, results: [], passage: [], progress, ended: null, letters: [] };
   if (opts.par !== false) {
     for (const s of stations) {
       const pw = boardWorld(seed, wind, objects, s.start);
@@ -218,23 +227,46 @@ export function abandonTrial(world: World, why: "abandoned" | "day ended" = "aba
   return r;
 }
 
+/** How near the rendezvous boat she must come, under orders to make for it, for the day to end: a make-for's arrival. */
+const ARRIVED = CABLE;
+
 /**
- * One step on the board, before the trial is judged: a start line crossed with no trial in hand
- * begins that trial, and a touch of a buoy outside the trial in hand is noted as on passage.
+ * One step on the board, before the trial is judged: arriving at the rendezvous under orders to
+ * make for it ends the day; a start line crossed with no trial in hand begins that trial; and a
+ * touch of a buoy outside the trial in hand is noted as on passage. Once the day has ended nothing
+ * more happens on the board. Returns true on the step the day ends.
  */
-export function stepBoard(world: World, p0: Pt, p1: Pt, touched: string[]): void {
+export function stepBoard(world: World, p0: Pt, p1: Pt, touched: string[]): boolean {
   const b = world.board;
-  if (!b) return;
+  if (!b || b.ended) return false;
+  const o = world.order?.spec;
+  if (o?.kind === "make-for" && o.target === "rendezvous" && Math.hypot(p1.x - b.rendezvous.x, p1.y - b.rendezvous.y) <= ARRIVED) {
+    endDay(world, "arrived");
+    return true;
+  }
   const inHand = trialInHand(world);
   const marks = inHand ? exerciseObjects(inHand) : [];
   for (const id of touched) if (stationOf(id) && !marks.includes(id)) b.passage.push({ object: id, t: world.t });
-  if (inHand) return;
+  if (inHand) return false;
   for (const s of b.stations) {
     if (crossesExerciseStart(s.exercise, world.objects, p0, p1)) {
       world.exercise = structuredClone(s.exercise);
-      return;
+      return false;
     }
   }
+  return false;
+}
+
+/**
+ * End the day: an exercise in hand is cut short (not accomplished), and the day's letters are
+ * written. Ending it again changes nothing.
+ */
+export function endDay(world: World, how: DayEnd): void {
+  const b = world.board;
+  if (!b || b.ended) return;
+  abandonTrial(world, "day ended");
+  b.ended = { t: world.t, how };
+  b.letters = dayLetters(world);
 }
 
 /** After the trial is judged: a finish goes into the day's results. */
@@ -247,5 +279,5 @@ export function noteFinish(world: World): void {
 export function progressNow(world: World): Progress {
   const b = world.board;
   if (!b) throw new Error("not on the working-up board");
-  return progressAfter(b.progress, b.day, b.wind, b.results);
+  return progressAfter(b.progress, b.day, b.wind, b.results, b.letters);
 }

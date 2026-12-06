@@ -1,0 +1,137 @@
+/**
+ * The letters at the close of a day of working up (docs/design/working-up.md, model 4), generated
+ * from the day's results and the saved progress, as exercise/orders.ts generates the orders.
+ *
+ * The Port Admiral writes after any day on which an exercise was attempted: how each went against
+ * the time allowed, what happened on passage, and what still wants doing before he can report her
+ * ready. When every exercise has been performed to his satisfaction, the Secretary of the
+ * Admiralty writes too, directing her to join the Channel Fleet. The prose is coded and works
+ * offline; the game master can rewrite it later from the same facts.
+ */
+import type { World } from "../orders/world.ts";
+import { sectionName } from "../ship/ship.ts";
+import type { Board, BoardStation } from "./board.ts";
+import { allowedWords, timeWords } from "./orders.ts";
+import { progressAfter, type Letter, type Progress } from "./progress.ts";
+import type { TaskResult } from "./result.ts";
+
+const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+
+/** "a, b and c". */
+function andList(xs: readonly string[]): string {
+  return xs.length <= 1 ? xs.join("") : `${xs.slice(0, -1).join(", ")} and ${xs[xs.length - 1]}`;
+}
+
+function boardOf(world: World): Board {
+  if (!world.board) throw new Error("not on the working-up board");
+  return world.board;
+}
+
+/** The progress as it will stand at the close of today, before any letter. */
+function progressToday(b: Board): Progress {
+  return progressAfter(b.progress, b.day, b.wind, b.results);
+}
+
+const called = (b: Board, trial: string) => b.stations.find((s) => s.id === trial)?.called ?? trial;
+
+/** ", with a buoy touched", ", with two buoys touched". */
+function touchWords(n: number): string {
+  if (!n) return "";
+  return n === 1 ? "a buoy touched" : `${["", "", "two", "three", "four", "five"][n] ?? n} buoys touched`;
+}
+
+/** What the Port Admiral says of one attempt. */
+function ofResult(world: World, b: Board, r: TaskResult): string {
+  const name = called(b, r.trial);
+  const allowed = r.limit !== null ? `the ${allowedWords(r.limit)} allowed` : null;
+  const touched = touchWords(r.touches);
+  if (r.accomplished) {
+    const opinion = r.grade === "satisfactory" ? "which is satisfactory" : `which I consider ${r.grade}`;
+    return `${cap(name)} was performed in ${timeWords(r.total!)}${touched ? `, with ${touched}` : ""}${allowed ? `, inside ${allowed}` : ""}, ${opinion}.`;
+  }
+  switch (r.reason) {
+    case "outside the time":
+      return `${cap(name)} took ${timeWords(r.total!)}${touched ? `, the time for ${touched} included` : ""}, which is outside ${allowed ?? "the time allowed"}.`;
+    case "mark missed": {
+      const mark = world.objects.find((o) => o.id === r.missed)?.name ?? "a mark";
+      return `In ${name}, ${mark} was not passed as directed, and the exercise cannot be allowed.`;
+    }
+    case "abandoned":
+      return `${cap(name)} was begun and given up.`;
+    default:
+      return `${cap(name)} was not completed before the close of the day.`;
+  }
+}
+
+/** What happened between the exercises: buoys touched on passage, and spars carried away. */
+function incidents(world: World, b: Board): string[] {
+  const out: string[] = [];
+  const touched = [...new Set(b.passage.map((p) => p.object))].map((id) => {
+    const o = world.objects.find((x) => x.id === id);
+    const st = b.stations.find((s) => id.startsWith(`${s.id}/`));
+    return o && st ? `${o.name} at the ${st.short} station` : id;
+  });
+  if (touched.length) out.push(`I observe that ${andList(touched)} ${touched.length === 1 ? "was" : "were"} touched on passage between the exercises.`);
+  const lost = Object.entries(world.ship.sectionsLost).filter(([, l]) => l).map(([id]) => `the ${sectionName(id)}`);
+  if (lost.length) out.push(`I note with concern ${andList(lost)} carried away in the course of the day, which you will make good without delay.`);
+  return out;
+}
+
+/** The exercises not yet performed to his satisfaction, counting today, in the order of his orders. */
+function wanting(b: Board, p: Progress): BoardStation[] {
+  return b.stations.filter((s) => !p.tasks[s.id]?.accomplished);
+}
+
+/** The Port Admiral's letter on the day: each exercise attempted, the incidents, what still wants doing. */
+export function portAdmiralLetter(world: World): Letter {
+  const b = boardOf(world);
+  const ship = `His Majesty's Ship ${world.ship.name}`;
+  const left = wanting(b, progressToday(b));
+  const paragraphs = [
+    `Port Admiral's Office, Plymouth. The ${dayWords(b.day)} day of working up.`,
+    "Sir,",
+    `I have received your report of the exercises performed by ${ship} this day, and acquaint you with my opinion of them.`,
+    b.results.map((r) => ofResult(world, b, r)).join(" "),
+    ...incidents(world, b),
+    left.length
+      ? `You will exercise your ship's company further at ${andList(left.map((s) => s.called))} before I can report her ready for sea.`
+      : `I am now able to report to their Lordships that ${ship} is in all respects ready for sea.`,
+    "I am, Sir, your very humble servant,\nthe Port Admiral.",
+  ];
+  return { day: b.day, from: "the Port Admiral", paragraphs };
+}
+
+/** The Secretary of the Admiralty's letter: she is to join the Channel Fleet off Ushant. */
+export function admiraltyLetter(world: World): Letter {
+  const b = boardOf(world);
+  const ship = `His Majesty's Ship ${world.ship.name}`;
+  return {
+    day: b.day, from: "the Admiralty",
+    paragraphs: [
+      "Admiralty Office.",
+      "Sir,",
+      `My Lords Commissioners of the Admiralty, having received the Port Admiral's report that ${ship} under your command is in all respects ready for sea, I am commanded by their Lordships to signify their direction to you to proceed without loss of time off Ushant, and there put yourself under the orders of the Commander-in-Chief of the Channel Fleet for your further proceedings.`,
+      "I am, Sir, your very humble servant,\nthe Secretary of the Admiralty.",
+    ],
+  };
+}
+
+/**
+ * The letters at the close of the day: none if no exercise was attempted (the day does not count);
+ * the Port Admiral's; and the Admiralty's too when nothing is left wanting and working up was not
+ * already complete.
+ */
+export function dayLetters(world: World): Letter[] {
+  const b = boardOf(world);
+  if (!b.results.length) return [];
+  const out = [portAdmiralLetter(world)];
+  if (!b.progress.complete && !wanting(b, progressToday(b)).length) out.push(admiraltyLetter(world));
+  return out;
+}
+
+const DAY_WORDS = ["", "first", "second", "third", "fourth", "fifth", "sixth", "seventh", "eighth", "ninth", "tenth", "eleventh", "twelfth"];
+function dayWords(n: number): string {
+  if (DAY_WORDS[n]) return DAY_WORDS[n]!;
+  const suffix = n % 100 >= 11 && n % 100 <= 13 ? "th" : ["th", "st", "nd", "rd"][n % 10] ?? "th";
+  return `${n}${suffix}`;
+}
