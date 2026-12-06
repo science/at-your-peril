@@ -121,6 +121,7 @@ Sail is set as a plan: a named set of sails, from bare poles up to all sail.
   shake out a reef            one reef fewer
   make all sail she can carry a standing order: the master sets the most she will bear, and
                               shifts sail himself as the wind and her heading change
+                              (also "set all the sail she'll bear", "crack on")
 
 A step goes from the plan she has, or the one the hands are making, and the officer names the
 plan it comes to. Shortening sail steps down: all sail; all plain sail; plain sail; reefed

@@ -81,7 +81,8 @@ goes, and how soon a sail stops drawing.
 
 ## The standing order: carry all she can
 
-`make all sail she can carry` (or "crack on", "carry all she will bear") is a standing order to
+`make all sail she can carry` (or "set all the sail she'll bear", "carry all she will bear",
+"crack on") is a standing order to
 the master. He sets the most sail she will bear for the wind and her point of sail, and keeps
 shifting it himself as the wind changes or she alters course. He reports each change. It lasts
 until you order a sail plan yourself.

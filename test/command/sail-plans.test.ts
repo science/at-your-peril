@@ -30,6 +30,10 @@ describe("make all sail she can carry: a standing order, the master's judgement"
     "make all sail she can carry", "make all the sail she can carry", "make all sail she can handle",
     "master, make all sail she can handle", "Mr. Master, make all the sail she will bear", "carry all she will bear",
     "carry all the sail she will bear", "crack on", "crack on, master",
+    // UAT 2026-12-05: the captain's own words, which went to Jev
+    "set all the sail she will bear", "set all sail she will bear", "set all the sail she'll bear",
+    "set all the sail she can carry", "set all sail she can carry", "set all the sail she can bear",
+    "make all the sail she'll bear", "carry all she'll bear",
   ]) {
     it(line, async () => {
       const r = await interpret(line, ctx);
