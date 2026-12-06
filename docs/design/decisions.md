@@ -3,6 +3,34 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-05 (hove to, making sail fills her)
+
+UAT: hove to, the user ordered "set all plain sail" to get under way. The crew set the courses
+and the rest, but the main topsail stayed aback and the helm a-lee, so she lay hove to under
+all plain sail until "full and by". A sail order ran alongside the heave-to and never ended it.
+
+Decided:
+
+- **Hove to (or heaving to), an order that makes sail gets her under way.** The yards go back
+  to normal trimming and she stands on full and by on the tack she lies on. If she is still
+  hauling up the courses, the helm has not been put over yet, so she holds her heading instead.
+  The officer says "Fill away" and names the helm order. A sequence after the heave to is
+  dropped; a sequence given with the sail order follows it as usual.
+- **Making sail and shortening are told apart with the courses left out**, since heaving to
+  hauls them up. A plan that sets a sail she isn't carrying, or shakes out a reef, is making
+  sail. So is a plan whose only change is to set the courses again. A plan that only takes in
+  sail or reefs is shortening.
+- **Shortening sail keeps her hove to, and the courses stay hauled up**, even when the named
+  plan has them ("reef topsails" names "reefed topsails", which carries the courses). Heaving
+  to in order to reef is the classic reason to heave to; filling her on "reef topsails" would
+  be the same fault the other way round. The officer says "All hands to shorten sail; the
+  courses stay hauled up while she lies to."
+- **"Make all the sail she can carry" always fills her.** It is an order about sailing her.
+- **Known limitation, not changed:** from a standstill close-hauled, full and by gathers way
+  slowly (about 5 knots after ten minutes in force 4), and she points up to 47–51° while slow.
+  This was true of "full and by" from hove to before this change. A seaman would keep her a
+  good full, a little off the wind, until she had way on.
+
 ## 2026-12-05 (the first-person captain's view: designed, parked until after milestone 6)
 
 The user ran a design interview on the final presentation: a first-person view from the deck.

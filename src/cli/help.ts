@@ -83,7 +83,7 @@ Close to the wind:
 Manoeuvres:
   tack | come about           turn through the wind (quick, but she can miss stays in light air)
   wear | wear ship            turn away from the wind, stern through it (slower, always works)
-  heave to                    stop her, sails set against each other
+  heave to                    stop her, sails set against each other; making sail fills her again
   belay                       cancel the order in hand: steady as she goes
 Two orders in one: "make sail topsails, then steer 330", "tack, then make for No. 1".
 

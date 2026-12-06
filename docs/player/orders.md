@@ -58,7 +58,11 @@ built.)
   drifting about a knot to leeward; the crew trim the head yards to keep her there. It takes two
   minutes or so from the order, so give it in good time: under all sail she runs on a good
   distance first. Saying `heave to` again while she heaves to changes nothing. Any course or
-  `full and by` gets her going again.
+  `full and by` gets her going again, and so does making sail: an order that sets sail she
+  isn't carrying ("make all plain sail", "plain sail", "make all the sail she can carry") fills
+  the main topsail, and she stands on full and by on the tack she lies on. Shortening sail
+  does not: "reef topsails" or "close-reefed topsails" is done as she lies, with the courses
+  kept hauled up, as a ship heaves to in a rising wind in order to reef.
 - `belay` (or `belay that`, `cancel that`): cancel the order in hand. She holds the heading she
   has. It also answers any open question from an officer.
 

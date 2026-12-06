@@ -18,7 +18,8 @@ import { norm180, toDeg } from "../core/angles.ts";
 import { apparentWind } from "../sailing/apparent.ts";
 import { handlingModifiers } from "../sailing/modifiers.ts";
 import type { Env } from "../sailing/step.ts";
-import type { ShipState, TrimMode, TrimGroupId } from "../ship/types.ts";
+import { resolvePreset } from "../ship/ship.ts";
+import type { ShipClass, ShipState, TrimMode, TrimGroupId } from "../ship/types.ts";
 import type { CrewEvent, ManoeuvreKind } from "./events.ts";
 import { setHelmOrder, type HelmState } from "./helmsman.ts";
 
@@ -62,7 +63,8 @@ const SETTLED_SPEED_FRACTION = 0.4; // she has gathered way again: this fraction
 const HEAVE_TO_HELM = 10; // degrees of rudder a-lee when hove to
 const HOVE_TO_SPEED = 1; // m/s
 const CLEW_UP_COURSES = 45; // s: clew garnets and buntlines manned and hauled
-const COURSES = ["fore-course", "main-course"];
+/** The sails hauled up to heave to. */
+export const COURSES = ["fore-course", "main-course"];
 const HEAD_YARD_GAIN = 1.5; // degrees of fore brace per second, per degree she lies off her mark
 const HEAD_YARD_DAMP = 12; // degrees of fore brace per second, per deg/s she is turning
 const HEAD_YARD_FULL = 40; // degrees: the fullest the head yards are trimmed hove to, from shivering
@@ -212,6 +214,24 @@ function keepHerQuiet(ship: ShipState, m: ManoeuvreState, twa: number, awa: numb
   const [mlo, mhi] = s > 0 ? [shiver, shiver + MAIN_YARD_ABACK] : [shiver - MAIN_YARD_ABACK, shiver];
   ship.trim.main.mode = "hold";
   ship.trim.main.brace = Math.min(mhi, Math.max(mlo, ship.trim.main.brace + s * MAIN_YARD_GAIN * ship.u * dt));
+}
+
+/**
+ * Hove to, whether a sail plan means getting under way. Leaving the courses aside (heaving to
+ * hauls them up), a plan that sets a sail she does not carry or shakes out a reef is making sail,
+ * and so is one whose only change is to set the courses again. A plan that only takes in sail or
+ * reefs is the work done hove to, as when she heaves to to reef topsails.
+ */
+export function makingSail(ship: ShipState, cls: ShipClass, preset: string): boolean {
+  const plan = resolvePreset(cls, preset);
+  let adds = false, takesIn = false;
+  for (const spec of cls.sails) {
+    const now = ship.sails[spec.id]!, want = plan[spec.id]!;
+    if (now.lost || COURSES.includes(spec.id)) continue;
+    if (want.set && (!now.set || want.reef < now.reef)) adds = true;
+    if (now.set && (!want.set || want.reef > now.reef)) takesIn = true;
+  }
+  return adds || (!takesIn && COURSES.some((id) => plan[id]?.set));
 }
 
 function finish(m: ManoeuvreState, events: CrewEvent[]): void {

@@ -166,6 +166,74 @@ describe("orders", () => {
       expect(order.status).toBe("completed");
       expect(w.crew.manoeuvre).toBe(m);
     });
+
+    // UAT 2026-12-05: "set all plain sail" when hove to set the courses, but the main topsail
+    // stayed aback and the helm a-lee until "full and by". Making sail means getting under way.
+    const hoveTo = () => {
+      const w = frigateAtSea({ heading: 360 - 61.875, speedKn: 6, windKn: 13 }); // wind on her starboard side
+      const heaveTo = issueOrder(w, { kind: "heave-to" });
+      sail(w, 900, (t) => t.includes("OrderCompleted"));
+      expect(w.crew.manoeuvre?.phase).toBe("hove to");
+      return { w, heaveTo };
+    };
+
+    it("making sail that sets the courses fills her, and she stands on full and by on the tack she lay on", () => {
+      const { w, heaveTo } = hoveTo();
+      issueOrder(w, { kind: "make-sail", preset: "all plain sail" });
+      expect(w.crew.manoeuvre).toBeNull();
+      expect(heaveTo.status).toBe("completed"); // hove to, the order was done; she lies to on no order
+      expect(w.order?.spec).toEqual({ kind: "full-and-by", tack: "starboard" });
+      expect(Object.values(w.ship.trim).every((g) => g.mode === "auto")).toBe(true);
+      sail(w, 600); // from a standstill, close-hauled in force 4, she gathers way slowly
+      expect(w.ship.sails["main-course"]!.set).toBe(true);
+      expect(w.ship.u).toBeGreaterThan(2);
+      expect(w.tel!.sailForces["main-topsail"]!.x).toBeGreaterThan(0); // drawing, not aback
+    });
+
+    it("making sail that sets any sail she does not carry hove to fills her", () => {
+      const w = frigateAtSea({ heading: 360 - 61.875, speedKn: 5, windKn: 13, preset: "topsails" });
+      issueOrder(w, { kind: "heave-to" });
+      sail(w, 900, (t) => t.includes("OrderCompleted"));
+      issueOrder(w, { kind: "make-sail", preset: "plain sail" });
+      expect(w.crew.manoeuvre).toBeNull();
+    });
+
+    it("the standing order to carry all she will bear fills her", () => {
+      const { w } = hoveTo();
+      issueOrder(w, { kind: "carry-sail" });
+      expect(w.crew.manoeuvre).toBeNull();
+      expect(w.order?.spec.kind).toBe("full-and-by");
+    });
+
+    it("shortening sail keeps her hove to, as when she heaves to to reef", () => {
+      const { w, heaveTo } = hoveTo();
+      const m = w.crew.manoeuvre;
+      issueOrder(w, { kind: "make-sail", preset: "reefed topsails" });
+      expect(w.crew.manoeuvre).toBe(m);
+      expect(heaveTo.status).toBe("completed");
+      expect(w.order).toBeNull();
+      sail(w, 300);
+      expect(w.crew.manoeuvre?.phase).toBe("hove to");
+      expect(Math.abs(w.ship.u)).toBeLessThan(1);
+    });
+
+    it("making sail before the courses are clewed up stops heaving to, and she holds her heading", () => {
+      const w = frigateAtSea({ heading: 270, speedKn: 7, windKn: 13 });
+      issueOrder(w, { kind: "heave-to" });
+      sail(w, 10);
+      expect(w.crew.manoeuvre?.phase).toBe("haul up the courses");
+      const heading = Math.round(w.ship.heading);
+      issueOrder(w, { kind: "make-sail", preset: "all plain sail" });
+      expect(w.crew.manoeuvre).toBeNull();
+      expect(w.order?.spec).toEqual({ kind: "steer", heading });
+    });
+
+    it("making sail, then another order, when hove to: the sail order fills her and the next follows it", () => {
+      const { w } = hoveTo();
+      issueOrders(w, [{ kind: "make-sail", preset: "all plain sail" }, { kind: "steer", heading: 270 }]);
+      expect(w.crew.manoeuvre).toBeNull();
+      expect(w.queue?.specs).toEqual([{ kind: "steer", heading: 270 }]);
+    });
   });
 
   it("bracing the yards round after heaving to is not reported as being taken aback", () => {

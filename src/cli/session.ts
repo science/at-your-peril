@@ -21,7 +21,8 @@ import { abandonTrial, beginStation, findStation, trialInHand } from "../exercis
 import { bestResult, type NotDone } from "../exercise/result.ts";
 import { accomplishedTasks } from "../exercise/progress.ts";
 import { beaufortForce } from "../weather/beaufort.ts";
-import { presetArea, setSailArea } from "../ship/ship.ts";
+import { presetArea, resolvePreset, setSailArea } from "../ship/ship.ts";
+import { COURSES } from "../crew/manoeuvres.ts";
 import { describeOrder, perceive, type CaptainView } from "../present/view.ts";
 import { contextFor } from "../command/context.ts";
 import { interpret, interpretOffline, type Providers } from "../command/interpret.ts";
@@ -294,11 +295,10 @@ function run(s: Session, line: string, given: Reply | undefined, escalate: boole
     const specs = compiled.specs;
     closeInquiry(world); // an order of his own answers any question put to him
     if (specs.some((x) => WINDWARD_ORDERS.includes(x.kind))) refreshWeatherliness(world);
-    const canvas = canvasInHand(world);
-    issueOrders(world, specs);
+    const said = issueAndAcknowledge(world, specs);
     resume(s.clock); // an order answers the call for orders
     const then = specs.slice(1).map((x) => describeOrder(x)).join(", then ");
-    return drain(s, [acknowledge(specs[0]!, world, canvas) + (then ? ` Then ${then}.` : "")]);
+    return drain(s, [said + (then ? ` Then ${then}.` : "")]);
   } catch (err) {
     note(s, { kind: "error" });
     return [`I don't understand, sir: ${(err as Error).message}`];
@@ -323,9 +323,7 @@ function answerOfficer(s: Session, answer: ReplyKind): string[] {
   resume(s.clock);
   if (!spec) return drain(s, [ANSWERED[answer === "yes" ? "no" : answer]]);
   if (WINDWARD_ORDERS.includes(spec.kind)) refreshWeatherliness(world);
-  const canvas = canvasInHand(world);
-  issueOrders(world, [spec]);
-  return drain(s, [acknowledge(spec, world, canvas)]);
+  return drain(s, [issueAndAcknowledge(world, [spec])]);
 }
 
 /** What the officer says to a line he could not place, naming the order he did recognise. */
@@ -533,6 +531,27 @@ function course(s: Session): string[] {
 function canvasInHand(world: World): number {
   const target = world.crew.sails.target;
   return target ? presetArea(world.cls, target) : setSailArea(world.ship, world.cls);
+}
+
+/**
+ * Issue the captain's orders and say what is done. Heaving to or hove to, a sail order either
+ * fills her (the helm order she fills on is named) or is worked as she lies, the courses kept
+ * hauled up.
+ */
+function issueAndAcknowledge(world: World, specs: OrderSpec[]): string {
+  const first = specs[0]!;
+  const canvas = canvasInHand(world);
+  const lying = world.crew.manoeuvre?.kind === "heave-to";
+  issueOrders(world, specs);
+  const said = acknowledge(first, world, canvas);
+  if (!lying || (first.kind !== "make-sail" && first.kind !== "carry-sail")) return said;
+  if (!world.crew.manoeuvre) {
+    const helm = world.order?.spec;
+    return `${said} Fill away: ${helm?.kind === "full-and-by" ? describeOrder(helm) : "steady as she goes"}.`;
+  }
+  // Kept hove to, the order took sail in; a plan with the courses in it would read as more canvas.
+  if (first.kind !== "make-sail" || !COURSES.some((id) => resolvePreset(world.cls, first.preset)[id]?.set)) return said;
+  return `Aye aye, sir: ${first.preset}. All hands to shorten sail; the courses stay hauled up while she lies to.`;
 }
 
 /** `canvas`: what she carried, or was making, before the order: a plan with less is shortening sail. */

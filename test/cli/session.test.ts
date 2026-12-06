@@ -6,6 +6,7 @@ import { createSession, execute, submit, tick } from "../../src/cli/session.ts";
 import type { ModelInterpreter } from "../../src/command/model.ts";
 import type { Reply } from "../../src/command/reply.ts";
 import { frigateAtSea } from "../orders/support.ts";
+import { demo } from "../../src/cli/scenarios.ts";
 
 const session = (opts?: { autoPause?: boolean | "normal" | "aggressive" | "off" }) => createSession(frigateAtSea({ heading: 90, speedKn: 6 }), opts);
 
@@ -40,6 +41,16 @@ describe("the REPL session", () => {
     expect(execute(s, "shake out a reef")).toEqual(["Aye aye, sir: plain sail. All hands to make sail."]);
     const bare = createSession(frigateAtSea({ preset: "bare poles" }));
     expect(execute(bare, "shorten sail")).toEqual(["She has no sail left to shorten, sir."]);
+  });
+
+  it("hove to, making sail fills her, and shortening sail is done as she lies", () => {
+    const s = createSession(demo(1)); // hove to under topsails, wind NE: on her starboard side
+    expect(execute(s, "reef topsails")).toEqual(["Aye aye, sir: reefed topsails. All hands to shorten sail; the courses stay hauled up while she lies to."]);
+    expect(s.clock.world.crew.manoeuvre?.phase).toBe("hove to");
+    expect(execute(s, "make all plain sail, then steer W")).toEqual(["Aye aye, sir: all plain sail. All hands to make sail. Fill away: full and by, starboard tack. Then steer W."]);
+    expect(s.clock.world.crew.manoeuvre).toBeNull();
+    const t = createSession(demo(1));
+    expect(execute(t, "make all the sail she can carry")).toEqual(["Aye aye, sir. I'll carry all the sail she'll bear, and shift it as the wind serves. Fill away: full and by, starboard tack."]);
   });
 
   it("says so when it does not understand", () => {

@@ -9,6 +9,8 @@ import type { ShipClass } from "../ship/types.ts";
 import { bestUpwind, measurePolar } from "../trials/sea-trials.ts";
 import { beatTo, makeSail, orderHelm, orderManoeuvre, type Weatherliness } from "../crew/master.ts";
 import { followRoute, type RouteLeg } from "../crew/pilot.ts";
+import { COURSES, makingSail, type ManoeuvreState } from "../crew/manoeuvres.ts";
+import { leaveSails } from "../crew/sail-handling.ts";
 import { roundingRay } from "../core/marks.ts";
 import { legRay } from "../exercise/course.ts";
 import { routeFor, stationLeg } from "../exercise/exercise.ts";
@@ -23,11 +25,16 @@ export function issueOrder(world: World, spec: OrderSpec): Order {
   const { crew, ship } = world;
   const env = envOf(world);
   if (spec.kind === "make-sail" || spec.kind === "carry-sail") {
+    // Heaving to or hove to, making sail means getting under way; shortening is done as she lies.
+    const lying = crew.manoeuvre?.kind === "heave-to" ? crew.manoeuvre : null;
+    const fill = lying && (spec.kind === "carry-sail" || makingSail(ship, world.cls, spec.preset));
     if (world.sailOrder) world.sailOrder.status = "belayed";
     world.sailOrder = order;
     world.officers.captainSailAt = world.t;
     if (spec.kind === "make-sail") makeSail(crew, ship, world.cls, spec.preset, toKnots(env.wind.speed));
     else startCarrying(world); // the master sets what he judges best, now and as things change
+    if (fill) fillAway(world, lying);
+    else if (lying) leaveSails(crew.sails, COURSES); // the courses stay hauled up while she lies to
     return order;
   }
   // Heave to again while she is heaving to, or hove to: she carries on as she is, not starting over.
@@ -82,6 +89,20 @@ export function issueOrder(world: World, spec: OrderSpec): Order {
     }
   }
   return order;
+}
+
+/**
+ * Fill away: the yards are trimmed to sail again and she stands on, full and by on the tack she
+ * lies on. Still hauling up the courses, the helm has not been put over yet: she holds her heading.
+ * Any sequence after the heave to is overtaken.
+ */
+function fillAway(world: World, m: ManoeuvreState): void {
+  world.queue = null;
+  const heading = world.ship.heading;
+  const side = norm180(envOf(world).wind.dir - heading) >= 0 ? "starboard" : "larboard";
+  issueOrder(world, m.phase === "haul up the courses"
+    ? { kind: "steer", heading: Math.round(heading) }
+    : { kind: "full-and-by", tack: side });
 }
 
 /**

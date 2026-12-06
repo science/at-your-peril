@@ -93,6 +93,11 @@ export function orderSailPlan(h: SailHandling, ship: ShipState, cls: ShipClass, 
   for (const a of planSailChange(ship, cls, preset, windKn)) (h.lanes[a.lane] ??= []).push(a);
 }
 
+/** Leave these sails as they are: drop any jobs on them from the plan in hand. */
+export function leaveSails(h: SailHandling, ids: string[]): void {
+  for (const lane of Object.keys(h.lanes)) h.lanes[lane] = h.lanes[lane]!.filter((a) => !ids.includes(a.sail));
+}
+
 export function sailPlanDone(h: SailHandling): boolean {
   return Object.values(h.lanes).every((q) => q.length === 0);
 }

@@ -141,9 +141,9 @@ describe("the captain's reply, in the game", () => {
     const { jev, calls } = replyJev("silence");
     const a = createSession(demo(1), { scenario: "demo", seed: 1, providers: { jev } });
     execute(a, `record ${file}`);
-    execute(a, "make sail all sail");
-    execute(a, "next");
-    execute(a, "steer east");
+    execute(a, "make sail all sail"); // hove to, making sail fills her: full and by on the starboard tack
+    execute(a, "next"); // she is steady full and by
+    execute(a, "next"); // all sail set, close-hauled: the studding sails do her no good
     const asked = execute(a, "wait 15");
     expect(asked.some((l) => l.includes("Master:"))).toBe(true);
     expect(await submit(a, "Leave off about the studding sails, will you")).toEqual(["Aye aye, sir. I'll say no more of it."]);
