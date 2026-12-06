@@ -17,6 +17,7 @@ import { sideToLay, stopStation, targetOf } from "./orders.ts";
 import { trackedVessel } from "./tracked.ts";
 import { endStation } from "../crew/station.ts";
 import { stepSignals, type Hoist } from "./signals.ts";
+import { stepMidshipman } from "./midshipman.ts";
 import { stationLimits } from "./judgement.ts";
 import { norm180, norm360, POINT } from "../core/angles.ts";
 import type { LatLon } from "../core/geo.ts";
@@ -329,6 +330,7 @@ export function stepWorld(world: World): GameEvent[] {
   holdLashed(world);
   hailed.push(...holdBoat(world));
   stepSignals(world);
+  const signalled = stepMidshipman(world);
 
   const events: GameEvent[] = crewEvents.map((e) => stationNamed(me, fromCrew(t, e)));
   if (world.objects.length || others.length) events.push(...contactEvents(world, prev));
@@ -348,6 +350,7 @@ export function stepWorld(world: World): GameEvent[] {
   events.push(...stepQuarters(world));
   events.push(...stepBoatWork(world));
   for (const e of hailed) events.push({ t, ...e });
+  events.push(...signalled);
   const now = { x: me.ship.x, y: me.ship.y };
   // may begin a trial whose start line she crosses now, or end the day at the rendezvous
   if (world.board && stepBoard(world, prev, now, touched)) {

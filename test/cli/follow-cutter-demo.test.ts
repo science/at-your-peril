@@ -2,8 +2,8 @@
  * Following the cutter, played through the REPL as a player would type it
  * (docs/design/the-boat-ahead.md, C5b and C5c): hoist her out, send her away, keep station two
  * cables astern of her, hand the helm to the officer of the watch with "follow her motions", lie to
- * astern of her when she lowers her sails, recall her and hoist her in. Her signals are tested in
- * test/orders/boat-signals.test.ts (G2); nobody aboard answers them yet, so she stands on at each turn.
+ * astern of her when she lowers her sails, recall her and hoist her in. On the way the lookout hails
+ * each of her signals and the signal midshipman reads, answers and reports it (G2 and G3).
  */
 import { describe, expect, it } from "vitest";
 import { createSession, execute, type Session } from "../../src/cli/session.ts";
@@ -44,6 +44,10 @@ describe("following the cutter, played through the REPL", () => {
     expect(ours(w).crew.manoeuvre).toBeNull();
     until(s, "wait 1", () => has(log, /On station, sir: two cables astern of the cutter\./, from), log, 20);
     expect(has(log, /I make the cutter .* knots, sir, steering /, from)).toBe(true);
+    // Her signal for the first turn was seen, read and answered on the way, and its executive reported.
+    expect(has(log, /Lookout: Deck there! The cutter's made a signal\./, from)).toBe(true);
+    expect(has(log, /Signal midshipman: Signal from the cutter, sir: number \d\d, alter course in succession, \w+ points to (starboard|larboard)\. I have answered it\./, from)).toBe(true);
+    expect(has(log, /Signal midshipman: The cutter's preparative is down, sir: she alters course\./, from)).toBe(true);
     expect(say(s, "status", log)).toMatch(/keep station 2 cables astern of the cutter/);
     expect(range()).toBeGreaterThan(1.5 * CABLE);
     expect(range()).toBeLessThan(2.7 * CABLE);
@@ -56,6 +60,8 @@ describe("following the cutter, played through the REPL", () => {
 
     // 4. At the end of her course she lowers her sails; we heave to astern of her.
     until(s, "wait 1", () => has(log, /The cutter has lowered her sails, sir: she lies to\./, from), log, 40);
+    expect(has(log, /Signal midshipman: Signal from the cutter, sir: number 70, my course is completed: prepare to hoist me in\. I have answered it\./, from)).toBe(true);
+    expect(has(log, /cannot make it out|could not read it/)).toBe(false); // in her wake on a reach her flags show well
     until(s, "wait 1", () => has(log, /Hove to, sir\./, from), log, 10);
     expect(has(log, /The cutter lies to, sir: I'll heave to here, astern of her\./, from)).toBe(true);
     expect(range()).toBeGreaterThan(40);
@@ -65,6 +71,7 @@ describe("following the cutter, played through the REPL", () => {
     from = log.length;
     expect(say(s, "recall the cutter", log)).toBe("Recall the cutter, aye aye, sir. Her pendant over the weft, at the main.");
     until(s, "wait 1", () => has(log, /The cutter's alongside, sir, on her boat rope\./, from), log, 30);
+    expect(has(log, /Signal midshipman: The cutter answers our recall, sir\./, from)).toBe(true);
     expect(has(log, /The cutter's alongside, sir, on her boat rope\./, from)).toBe(true);
     expect(say(s, "hoist in the cutter", log)).toMatch(/^Hoist in the cutter, aye aye, sir\./);
     until(s, "wait 1", () => has(log, /The cutter's stowed, sir\./, from), log, 10);

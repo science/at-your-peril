@@ -197,6 +197,16 @@ export function describeEvent(e: GameEvent, world: World): string | null {
     case "BoatStowed": return `The ${d.name}'s stowed, sir.`;
     case "BoatAway": return `The ${d.name}'s away, sir.`;
     case "BoatLyingTo": return `The ${d.name} has lowered her sails, sir: she lies to.`;
+    case "SignalSeen": return `${ROLE_NAMES.lookout}: Deck there! ${cap(String(d.name))}'s made a signal.`;
+    case "SignalRead":
+      return d.late
+        ? `${ROLE_NAMES["signal-midshipman"]}: I have ${d.name}'s signal now, sir: number ${d.number}, ${d.words}. Answered, though late.`
+        : `${ROLE_NAMES["signal-midshipman"]}: Signal from ${d.name}, sir: number ${d.number}, ${d.words}. I have answered it.`;
+    case "RecallAnswered": return `${ROLE_NAMES["signal-midshipman"]}: ${cap(String(d.name))} answers our recall, sir.`;
+    case "SignalExecuted":
+      return d.read
+        ? `${ROLE_NAMES["signal-midshipman"]}: ${cap(String(d.name))}'s preparative is down, sir: she alters course.`
+        : `${ROLE_NAMES["signal-midshipman"]}: ${cap(String(d.name))} has hauled down her preparative, sir: she carries out a signal I never made out.`;
     case "BoatAlongside": return `The ${d.name}'s alongside, sir, on her boat rope.`;
     case "BoatStandingOff": return `The ${d.name}'s standing by under our lee, sir: she'll not come alongside while we have this way on.`;
     case "BoatStove": {
@@ -304,9 +314,41 @@ export const FINDING_NAMES: Record<FindingKind, string> = {
   "board-done": "every exercise performed", "next-station": "the next station",
   "shaking-canvas": "canvas shaking itself to pieces", "flogging-in-gear": "canvas flogging in its gear",
   "coming-up-hard": "coming up on her too fast", "to-quarters": "beating to quarters", "stand-down": "beating the retreat",
+  "signal-unread": "a signal he cannot read", "signals-blind": "lying where her signals cannot be read",
+  "recall-unanswered": "the recall unanswered",
 };
 
-const ROLE_NAMES: Record<OfficerRole, string> = { master: "Master", "officer-of-the-watch": "Officer of the watch", "first-lieutenant": "First lieutenant" };
+const ROLE_NAMES: Record<OfficerRole, string> = {
+  master: "Master", "officer-of-the-watch": "Officer of the watch", "first-lieutenant": "First lieutenant",
+  "signal-midshipman": "Signal midshipman", lookout: "Lookout",
+};
+
+/** Why a hoist cannot be read, in the midshipman's words (midshipman.ts: the facts of his matters). */
+function unreadWords(f: Record<string, string>): string {
+  if (f.ours) { // our own flags, to her eye
+    if (f.why === "edge-on") return f.toward === "no" ? "our flags blow straight away from her" : "our flags blow straight toward her";
+    if (f.why === "too-far") return "she is too far off to read it";
+  }
+  switch (f.why) {
+    case "edge-on": return f.toward === "no" ? "her flags blow straight away from us" : "her flags blow straight toward us";
+    case "too-far": return "she is too far off for my glass";
+    case "thick-weather": return "the weather is too thick";
+    case "smoke": return "the smoke hides her";
+    case "dark": return "it is too dark";
+    default: return "I cannot tell why";
+  }
+}
+
+/** The remedy he proposes for it, as a question; empty if he has none. */
+function remedyWords(f: Record<string, string>): [string, string] {
+  switch (f.remedy) {
+    case "close": return [" Shall we close her, sir?", "Shall we close her?"];
+    case "astern": return [" Shall we take station astern of her, sir?", "Shall we take station astern of her?"];
+    case "windward": return [" Shall we haul out to windward of her wake, sir?", "Shall we haul out to windward of her wake?"];
+    case "leeward": return [" Shall we bear away to leeward of her wake, sir?", "Shall we bear away to leeward of her wake?"];
+    default: return ["", ""];
+  }
+}
 
 /** "right ahead", "two points on the starboard bow": where an object bears from her now. */
 function bearingWords(world: World, id: unknown): string {
@@ -425,6 +467,12 @@ export function inquiryWords(q: Pick<Inquiry, "kind" | "facts"> & { proposal?: O
       return f.plural === "yes"
         ? `${cap(f.sails!)} are flogging in their gear, sir. They'll split if they're not handed. Shall I furl them?`
         : `${cap(f.sails!)} is flogging in its gear, sir. It'll split if it's not handed. Shall I furl it?`;
+    case "signal-unread":
+      return `${cap(f.name ?? "she")} has made a signal, sir, but I cannot make it out: ${unreadWords(f)}.${q.proposal ? remedyWords(f)[0] : ""}`;
+    case "recall-unanswered":
+      return `${cap(f.name ?? "she")} has not answered our recall, sir: ${unreadWords(f)}.`;
+    case "signals-blind":
+      return `Should ${f.name ?? "she"} signal now, sir, I could not read it: ${unreadWords(f)}.${q.proposal ? remedyWords(f)[0] : ""}`;
     case "to-quarters":
       return end(`We shall be closing ${f.name ?? "her"}, sir.`);
     case "stand-down":
@@ -442,6 +490,7 @@ export function inquiryQuestion(q: Pick<Inquiry, "kind" | "facts" | "role"> & { 
   if (ROLE_OF[q.kind]) return asks(q.proposal, q.facts, q.role)[1];
   switch (q.kind) {
     case "studding-forward-of-beam": return "Shall I take in the studding sails?";
+    case "signal-unread": case "signals-blind": return remedyWords(q.facts)[1];
     case "headed": return "Shall we keep her full and by?";
     case "shaking-canvas": return `Shall I fill ${q.facts.sails}?`;
     case "flogging-in-gear": return `Shall I furl ${q.facts.sails}?`;

@@ -38,7 +38,8 @@ import { isSet } from "../ship/ship.ts";
 import { TRIM_GROUPS } from "../ship/types.ts";
 import { ALONGSIDE_GAP, boatName, boatVessel, FIRST_CUTTER } from "./boats.ts";
 import {
-  answerTo, executeHoist, haulDown, hoistsFlying, hoistsOf, inSight, makeHoist, MOST_POINTS, numberFor, signalFor, type Hoist, type Signal,
+  answerTo, executeHoist, GLASS, haulDown, hoistsFlying, hoistsOf, inSight, legible, makeHoist, MOST_POINTS, NOTICE_TIME, numberFor, READ_TIME,
+  signalFor, type Hoist, type Signal,
 } from "./signals.ts";
 import type { GameEvent } from "./types.ts";
 // world.ts imports this module too; each uses the other only inside functions, so the cycle is safe.
@@ -77,6 +78,8 @@ export interface BoatOfficer {
   standOn?: number;
   /** His answering pendant for the ship's recall (a serial). */
   answer?: number;
+  /** The ship's recall as he has seen it flying: its serial, and when he will have had his look at it with the glass (s). */
+  recall?: { serial: number; lookAt: number };
   /** What he has to report at the next step. */
   say: Said[];
 }
@@ -338,7 +341,7 @@ export function recallBoat(world: World, id: string = FIRST_CUTTER): RecallAnswe
     return { ok: true };
   }
   if (hoistsOf(ours(world)).some((h) => h.kind === "recall" && h.down === undefined)) return { ok: false, why: "hoisted" };
-  makeHoist(world, ours(world), { kind: "recall" });
+  makeHoist(world, ours(world), { kind: "recall", dice: boat });
   return { ok: true };
 }
 
@@ -348,6 +351,7 @@ function obeyRecall(world: World, boat: Vessel, o: BoatOfficer, recall: Hoist): 
   for (const h of hoistsOf(boat)) if (h.kind === "signal") haulDown(world, h);
   delete o.signal;
   delete o.reached;
+  delete o.recall;
   if (o.duty === "lying-to") setSail(world, boat, o.plan);
   o.duty = "returning";
   o.since = world.t;
@@ -401,10 +405,15 @@ export function commandBoat(world: World, boat: Vessel, env: Env): Said[] {
     if (h.kind !== "signal" || h.down !== undefined || h.executed === undefined || world.t - h.executed < SIGNAL_DOWN_AFTER) continue;
     if (signalFor(h.number!)?.kind !== "course-completed" || answerTo(world, h)) haulDown(world, h);
   }
-  // The recall: seen as soon as it flies, if the ship is near enough for her flags to be made out by eye.
+  // The recall. He sees a hoist at the ship's masthead some seconds after it flies, if she is near enough for
+  // her flags to be noticed by eye; then he puts his glass on it, and obeys it once he can read it from where he is.
   if (o.duty === "leading" || o.duty === "lying-to") {
     const recall = hoistsFlying(me, world.t).find((h) => h.kind === "recall");
-    if (recall && inSight(me, boat)) obeyRecall(world, boat, o, recall);
+    if (!recall) delete o.recall;
+    else if (o.recall?.serial !== recall.serial) {
+      const dice = rngOf(world, boat);
+      if (inSight(me, boat)) o.recall = { serial: recall.serial, lookAt: world.t + Math.round(dice.range(NOTICE_TIME[0], NOTICE_TIME[1])) + Math.round(dice.range(READ_TIME[0], READ_TIME[1])) };
+    } else if (world.t >= o.recall.lookAt && legible(world, me, boat, GLASS).ok) obeyRecall(world, boat, o, recall);
   }
   // Lying to, her crew hold her with the oars: what way the wind gives her along her keel is taken off, and
   // she only drifts to leeward. (Under bare poles alone she drives astern at a knot, down her own wake and

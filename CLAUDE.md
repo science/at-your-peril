@@ -200,8 +200,16 @@ Record new decisions in `docs/design/decisions.md` as they are made.
   on a minute; 70 before he lies to; "recall the cutter" hoists her pendant over the weft, and
   she returns when she sees it and has answered; `answerSignal(world)` exists but nobody aboard
   calls it until G3; `ShipFrame.hoists`, the god view's Signals panel and "signal flags" layer
-  (`flagParts`). Next: G3 (the lookout and the signal midshipman, who also tells the captain
-  when the cutter's flags cannot be read and why), G4 (the orders "answer it" and "repeat";
+  (`flagParts`). G3 built: the lookout and the signal midshipman (`src/orders/midshipman.ts`,
+  `world.officers.midshipman`): a hoist is hailed, read with the glass, answered and reported
+  (`SignalSeen`, `SignalRead`, `SignalExecuted`, `RecallAnswered`); `legible()` in `signals.ts`
+  says whether a hoist can be read and why not (`edge-on` within 20 degrees of the line the flag
+  streams along, `too-far`); when he cannot read her flags he tells the captain why and proposes
+  a station (`signal-unread`, `signals-blind`, `recall-unanswered`, through `signalChecks` and
+  the officers' re-raise rule); the cutter reads the recall by the same model from her side;
+  signalling chance comes from the boat's dice; `ShipFrame.sight` and `HoistFrame.state`, the
+  line of sight on the map; help topic `signals`, `docs/player/signals.md`; demo
+  `test/cli/signals-demo.test.ts`. Next: G4 (the orders "answer it" and "repeat" in the lexicon;
   teaches Jev and Claude "follow her motions"), G5 (the station on the board, judging, par). **Open for the user** (decisions.md, 2026-12-06): the frigate's jib and
   spanker are hauled across the centreline as the wind draws aft; fixed for the cutter only
   (`rig.leeSheets`), because fixing the frigate moves her figures.
@@ -397,9 +405,9 @@ These project-specific rules apply on top of the cycle above:
 `./scripts/test.sh unit|typecheck|trials|viz`. For a single file, `npx vitest run <path>`. Do not
 run test runners by hand when the script covers them.
 
-**Test counts** (keep these current when adding tests): 2581 in 133 files, plus 20 browser tests and
-1 live Jev test skipped by default: architecture 4, cli 185, command 1430, contact 13, core 60, crew
-124, exercise 99, inspect 34, objects 11, orders 338, present 25, sailing 86, scripts 7, sea 6, ship 41,
+**Test counts** (keep these current when adding tests): 2602 in 135 files, plus 20 browser tests and
+1 live Jev test skipped by default: architecture 4, cli 186, command 1430, contact 13, core 60, crew
+124, exercise 99, inspect 35, objects 11, orders 357, present 25, sailing 86, scripts 7, sea 6, ship 41,
 time 14, trials 39, viz 53, weather 12.
 
 Tests that are slow, costly or that call external services must be **skipped by default** and

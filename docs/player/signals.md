@@ -1,0 +1,151 @@
+[Player guide](README.md) › Signals
+
+# Signals
+
+In the game: `help signals`.
+
+A boat away from the ship cannot be hailed. She speaks to the ship with flags, and the ship
+answers with flags. This page covers what the cutter signals, who aboard your ship deals with
+it, what they tell you, and what happens when her flags cannot be read.
+
+So far the signals belong to one exercise: the cutter sent away to lead the ship round a course
+(see [The ship's boats](boats.md)).
+
+## The flags
+
+A **hoist** is a set of flags run up together on one halyard (the line that hauls them up). It
+takes the hands time to bend the flags on (toggle them to the halyard) and send them up: 30 to
+60 seconds in the cutter, 20 to 40 in the ship, 10 to 20 for a single pendant.
+
+- **Numeral flags**, 0 to 9. A signal is a number of two flags, read from the top down, and
+  the signal book says what each number means.
+- **The substitute**, a plain white flag meaning "the same as the flag above". 22 flies as
+  numeral 2 over the substitute, because a ship carries only one of each numeral.
+- **The preparative**, flown above a signal. It means "this is a warning: do not act yet".
+  Hauling the preparative down, with the signal left flying, is the **executive**: the moment
+  the signal is to be carried out.
+- **The answering pendant** (a pendant is a long tapering flag). A vessel that has read a
+  signal hoists it, and keeps it up until the signal comes down.
+- **The cutter's pendant over a weft.** Her own pendant stands for her; a weft is a flag tied
+  in the middle so that it hangs in a knot. Together they are the recall: "cutter, return".
+
+## What the cutter signals
+
+About a cable (a tenth of a nautical mile) short of each turn of her course she makes a signal
+at her masthead, with the preparative above it:
+
+- **21 to 28**: alter course in succession, one to eight points to starboard. A point is 11¼
+  degrees. "In succession" means each vessel turns where the one ahead of her turned, not at the
+  same moment.
+- **31 to 38**: the same to larboard (the left side).
+- **70**: my course is completed. She makes it before her last point, and lowers her sails there.
+
+At the turning point her midshipman looks for your answering pendant. If it flies he hauls the
+preparative down and turns at once. If it does not he stands on for up to a minute, then turns
+anyway, and the rest of his course moves with him.
+
+## Who deals with them aboard your ship
+
+- **The masthead lookout** sees that a hoist is flying. He does not read it. He hails the deck
+  5 to 20 seconds after it flies: "Deck there! The cutter's made a signal." With a glass kept
+  on her he will see a boat's hoist out to about four and a half miles.
+- **The signal midshipman** puts his glass on it and reads it, which takes him 10 to 30 seconds
+  more. He hoists the answering pendant on his own authority and then reports to you: "Signal
+  from the cutter, sir: number 33, alter course in succession, three points to larboard. I have
+  answered it." The game stops for this report under normal auto-pause, because you may want to
+  act on it.
+- When the preparative comes down he tells you: "The cutter's preparative is down, sir: she
+  alters course." This report does not stop the game.
+
+If the master is keeping station astern of her, or the officer of the watch is following her
+motions, the ship turns where she turned without a word from you. If you are conning the ship
+yourself, the signal tells you which way she will turn and how far, and the executive tells you
+when.
+
+## How far, and at what angle, a flag can be read
+
+The cutter's flags are small: two feet by three. The figures the game uses:
+
+- A flag is **noticed** when its height fills 2 minutes of arc at the eye, and **read** when it
+  fills 8. A glass on a moving deck gives a useful gain of 8.
+- So a boat's flag is noticed by eye at about 5 cables, and read with the glass at about 1.1
+  nautical miles, when it is seen broadside on.
+- A flag streams down the **apparent wind** of its own vessel: the wind as she feels it, which
+  is the true wind combined with her own motion. Seen from a point on that line, dead to
+  windward or dead to leeward of her as she feels the wind, the flag is end-on to you and shows
+  as a flapping strip.
+- **Within 20 degrees of end-on a flag cannot be read at any distance.** Beyond that, the range
+  at which it can be read is the full range times the sine of the angle: at 30 degrees, half of
+  it.
+
+On a reach (the wind on her beam) the cutter's flags stream out to leeward of her, and a ship
+in her wake sees them at 60 degrees or more: easy to read. The awkward places are abreast of
+her and to windward or leeward, which is where you find yourself if you cut a corner, fall well
+behind at a turn, or stay hove to while she sails away.
+
+## When her flags cannot be read
+
+The signal midshipman tells you, and tells you why. He says a thing once and follows the same
+rules as the other officers (see [Officers and their questions](officers.md)): you can answer
+yes or no, tell him you know, or tell him to say no more of it.
+
+**A signal he cannot make out.** The lookout has hailed a hoist, the midshipman has had his
+look, and he cannot read it:
+
+- "The cutter has made a signal, sir, but I cannot make it out: her flags blow straight toward
+  us." You lie down the wind she feels. If you lie up it, he says "straight away from us".
+- "...she is too far off for my glass."
+
+No answering pendant goes up for a signal he has not read, so she will stand on her minute at
+the turn. He keeps trying while the hoist flies. If the angle or the range comes right in time
+he reads it then and says so: "I have the cutter's signal now, sir: number 33, alter course in
+succession, three points to larboard. Answered, though late." If she hauls down her preparative
+first you hear: "The cutter has hauled down her preparative, sir: she carries out a signal I
+never made out."
+
+**A place where he could not read one.** With nothing of hers flying, if the ship has lain for a
+minute where a hoist could not be read, he warns you before it matters: "Should the cutter
+signal now, sir, I could not read it: her flags blow straight toward us."
+
+**The remedy he proposes.** With either report he asks what he would do about it, when there is
+something to do:
+
+- "Shall we take station astern of her, sir?" if from two cables astern her flags would show.
+- "Shall we haul out to windward of her wake, sir?" (or "bear away to leeward of her wake") if
+  they would not: a station three points off her wake on that side.
+- "Shall we close her, sir?" when she is too far off: a station two cables astern of her.
+
+**Yes** gives the order to the master, who takes that station through the keeping-station
+orders (see [Keeping station](station-keeping.md)). If the master is already under orders for
+such a station and has simply not reached it, the midshipman has nothing to propose and only
+tells you.
+
+Neither report is a fault by itself. Both stop the game under normal auto-pause, as any
+officer's question does.
+
+## The recall
+
+`recall the cutter` hoists her pendant over the weft at your main topgallant masthead. Her
+midshipman reads your flags by the same rules, from his side:
+
+- He sees the hoist 5 to 20 seconds after it flies, if he is within about 1.7 nautical miles
+  (the distance at which a ship's six-foot flag is noticed by eye).
+- He has read it 10 to 30 seconds after that, if your flags are not end-on to him. A ship lying
+  to feels the true wind, so her flags are end-on to a boat dead to leeward or dead to windward
+  of her.
+- Then he hoists his answering pendant and turns back, and you hear "The cutter answers our
+  recall, sir."
+
+If the recall has flown a minute and a half and she cannot read it from where she is, the
+signal midshipman tells you why: "The cutter has not answered our recall, sir: our flags blow
+straight toward her", or "...she is too far off to read it." He has no remedy to propose. She
+is moving, so the angle usually changes of itself; if she is too far, go after her.
+
+## In the god view
+
+The Signals panel lists every hoist with its flags, its meaning, whether the hands are still
+bending it on, and what your people have made of it (not yet seen, seen, read, read late, not
+made out). It also says how the cutter's flags show to your glass at this moment: the angle,
+the range, and the range they could be read at. On the map, a dashed line from your ship to the
+cutter is green where a hoist could be read and red where it could not, with the reason. See
+[The god view](god-view.md).

@@ -267,9 +267,13 @@ brings its god-view layer, its help topic and its player-guide page.
    cutter's officer makes his signals; the frigate's recall is a hoist the boat must see and
    answer. The ship can answer (`answerSignal`), but nobody aboard does until G3 and G4, so the
    cutter stands on her minute at every turn. As built, see `decisions.md`.
-10. **G3, the lookout and the midshipman.** Noticing, reading with the reason for each failure,
-    the answer, the late reading, and the midshipman's two matters for the captain: a hoist he
-    cannot read, and lying where he would not be able to read one.
+10. **G3, the lookout and the midshipman** (built 2026-12-06: `src/orders/midshipman.ts`,
+    `legible` in `signals.ts`, `test/orders/midshipman.test.ts`, demo
+    `test/cli/signals-demo.test.ts`, help topic `signals`, `docs/player/signals.md`). Noticing,
+    reading with the reason for each failure, the answer, the late reading, and the midshipman's
+    matters for the captain: a hoist he cannot read, lying where he would not be able to read
+    one, and (added) our recall unanswered because she cannot read it. The god view's line of
+    sight came with it. As built, see `decisions.md`.
 11. **G4, the orders.** Lexicon entries and help topics.
 12. **G5, the station on the board.** Judging, the station in part 2, the god view's flags and
     lines of sight, and the demo test above.

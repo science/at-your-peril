@@ -3,6 +3,58 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-06 (G3: the lookout, the signal midshipman, and flags that cannot be read)
+
+- **The user's requirement** (2026-12-06): someone aboard tells the captain when the cutter's
+  flags cannot be read, and why, whether she lies end-on to them or for fog or any other cause.
+  Built as the signal midshipman's matters, raised through the officers who notice.
+- **The reading model** (`legible` in `src/orders/signals.ts`, from `signals.md` section 5): a
+  flag is read when its hoist fills 8 minutes of arc, the glass gives a gain of 8, and the flag
+  streams down its own vessel's apparent wind. Within 20 degrees of edge-on it cannot be read
+  at any distance; beyond that the range is the full range times the sine of the angle. Every
+  failure carries its reason: `edge-on` or `too-far` now; `thick-weather`, `smoke` and `dark`
+  are named in the type and have words already, for the day the weather has visibility.
+- **The routine** (`src/orders/midshipman.ts`): the lookout hails a hoist 5 to 20 s after it
+  flies (within the glass's notice range, about 4.5 miles for a boat's flag); the midshipman
+  has had his look 10 to 30 s later. Readable, he hoists the answering pendant on his own
+  authority and reports the signal (`SignalRead`, which stops the game under normal
+  auto-pause). Not readable, he keeps trying while it flies, and a signal read after a failed
+  look is reported as late. The executive is reported when the preparative comes down
+  (`SignalExecuted`, which does not stop the game). The routine runs whether or not the officers
+  are enabled, so a copy of the world sailed for par answers her signals too.
+- **His matters for the captain** (`signalChecks`, called by `stepOfficers`), all of nature
+  `objective`, so each is said once and not repeated by time:
+  - `signal-unread`: a hoist he has looked at and cannot read. One matter per hoist.
+  - `signals-blind`: the ship has lain 60 s where a hoist could not be read, with nothing of the
+    cutter's flying and the cutter still leading. The spell ends with 5 degrees and a tenth of
+    the range in hand, so it does not flicker at the edge. Not raised once the recall is hoisted.
+  - `recall-unanswered`: our recall has flown 90 s and the cutter cannot read it from where she
+    is (the same model from her side). A remark only: there is nothing to propose.
+- **The remedy** is a keeping-station order he proposes as a question. Too far: a station two
+  cables astern of her ("Shall we close her, sir?"). Edge-on: the first of astern, three points
+  on her weather quarter, three points on her lee quarter from which her flags would show at 30
+  degrees or better ("Shall we take station astern of her", "haul out to windward of her wake",
+  "bear away to leeward of her wake"). If the master is already ordered to that station he
+  proposes nothing and only says why he cannot read. The plan's wording had only "haul out to
+  windward"; astern comes first because on a reach her flags show best from her wake.
+- **The recall from her side.** The cutter's officer notices our hoist by eye within 1.7 miles,
+  5 to 20 s after it flies, and has read it 10 to 30 s later if our flags are not edge-on to
+  him. So a recall now takes 35 to 90 s from the order to her turning back (G2: 20 to 40 s). The
+  midshipman reports her answer (`RecallAnswered`).
+- **Whose dice.** Every draw of chance in signalling between the ship and a boat (the lookout's
+  delay, the reading time, the bend-on time of our answering pendant and of the recall) comes
+  from the boat's own dice (`makeHoist`'s `dice`). The test that sending the cutter away leaves
+  our ship, the wind and the world's dice exactly as they were still holds.
+- **One question at a time still applies.** An open question from any officer keeps the
+  midshipman's next matter waiting until it is answered, as for the others.
+- **The god view:** `HoistFrame.state` (unseen, seen, read, late, unread), `ShipFrame.sight` for
+  a boat away (angle, range, the range readable at that angle, the reason, seconds blind), the
+  line of sight drawn green or red on the map, and both in the Signals panel. G5's "lines of
+  sight" are therefore already built.
+- **Demo:** `test/cli/signals-demo.test.ts`. The captain stays hove to while the cutter sails
+  away; her first signal is read and answered; she passes out of the glass's reach; the
+  midshipman says so and asks to close her; yes gives the master his station.
+
 ## 2026-12-06 (G2: hoists, the signal book, and the recall as a signal)
 
 - **The book** (`src/orders/signals.ts`, from `docs/references/signals.md` sections 7 and 8):

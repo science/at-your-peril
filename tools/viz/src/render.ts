@@ -193,6 +193,7 @@ export function draw(s: Scene, d: DrawInput): void {
     const off = (other.dims.lwl / 2) * dso + 6, left = at.x < from.x;
     label(s, other.name, left ? at.x - off - other.name.length * 5.5 : at.x + off, at.y - 6, COLORS.hullEdge, 10);
     if (L.nav && other.officer) drawBoatOfficer(s, c, other, other.officer);
+    if (L.signals !== false && other.sight) drawSight(s, worldToScreen(c, ship.pose), worldToScreen(c, pose), other.sight);
     if (L.signals !== false && other.hoists) drawHoists(s, worldToScreen(c, pose), (other.dims.lwl / 2) * dso, other.hoists);
   }
   if (L.signals !== false && ship.hoists) drawHoists(s, worldToScreen(c, ship.pose), (ship.dims.lwl / 2) * ds, ship.hoists);
@@ -480,6 +481,19 @@ function drawBoatOfficer(s: Scene, c: Camera, boat: ShipFrame, o: NonNullable<Sh
   }
 }
 
+/**
+ * The line of sight from our quarterdeck to a boat's flags: green where the signal midshipman could read
+ * a hoist with his glass, red where he could not, with the reason; and the angle her flags make with it.
+ */
+function drawSight(s: Scene, from: Pt, to: Pt, sight: NonNullable<ShipFrame["sight"]>): void {
+  const ok = !sight.why, col = ok ? 0x51cf66 : 0xff6b6b;
+  dashed(s.world, from, to, col, 1, ok ? 0.45 : 0.85, 4, 5);
+  const mid = { x: (from.x + to.x) / 2, y: (from.y + to.y) / 2 };
+  const why = sight.why === "edge-on" ? "edge-on" : sight.why === "too-far" ? "too far" : sight.why ?? "";
+  const blind = sight.blindFor !== undefined ? `, blind ${Math.round(sight.blindFor)} s` : "";
+  label(s, ok ? `flags ${Math.round(sight.angle)}\u00b0` : `${why} (${Math.round(sight.angle)}\u00b0)${blind}`, mid.x + 6, mid.y - 6, col, 10);
+}
+
 /** The colours of the signal flags. */
 const FLAG_COLORS: Record<string, number> = { red: 0xd62828, white: 0xf4f4f0, blue: 0x2a5caa, yellow: 0xf2c14e, black: 0x15181c };
 const FLAG_W = 13, FLAG_H = 9;
@@ -487,7 +501,8 @@ const FLAG_W = 13, FLAG_H = 9;
 /**
  * A vessel's hoists, above her on the screen whichever way she heads: one column a hoist, its flags from
  * the top down, a tag beneath (the number, "ans" for the answering pendant, "recall"). A hoist the hands
- * are still bending on is drawn faint; one that has been answered has a tick by its tag.
+ * are still bending on is drawn faint; one that has been answered has a tick by its tag; one the signal
+ * midshipman has looked at and cannot read says so in red.
  */
 function drawHoists(s: Scene, at: Pt, clear: number, hoists: NonNullable<ShipFrame["hoists"]>): void {
   const g = s.overlay;
@@ -505,7 +520,8 @@ function drawHoists(s: Scene, at: Pt, clear: number, hoists: NonNullable<ShipFra
         .stroke({ width: 0.6, color: 0x0b1620, alpha: alpha * 0.8 });
     });
     const tag = h.kind === "signal" ? h.meaning.split(":")[0]! : h.kind === "answer" ? "ans" : h.kind === "recall" ? "recall" : "?";
-    label(s, `${tag}${h.answered ? " \u2713" : ""}`, x, foot + 3, COLORS.hullEdge, 10);
+    const unread = h.state === "unread";
+    label(s, `${tag}${h.answered ? " \u2713" : ""}${unread ? " unread" : ""}`, x, foot + 3, unread ? 0xff6b6b : COLORS.hullEdge, 10);
   });
 }
 

@@ -363,7 +363,7 @@ describe("the boats in the frame (the-boat-ahead.md, C4b)", () => {
     awayBoat(w);
     sail(w, 200);
     recallBoat(w);
-    sail(w, 45); // the recall goes up, and she sees it
+    sail(w, 95); // the recall goes up (20 to 40 s), and her officer sees and reads it (15 to 50 s)
     const f = snapshot(w);
     const o = f.ships[1]!.officer!, me = f.ships[0]!;
     expect(o.duty).toBe("returning");
@@ -406,6 +406,40 @@ describe("the boats in the frame (the-boat-ahead.md, C4b)", () => {
     sail(w, 150);
     expect(ship().hoists).toBeUndefined();
     expect(cutter().hoists).toBeUndefined();
+    expect(JSON.parse(JSON.stringify(snapshot(w)))).toEqual(snapshot(w));
+  });
+
+  it("says how a boat's flags show to our glass, and what the ship's people have made of each hoist (G3)", () => {
+    const w = lyingTo();
+    hoistOut(w);
+    sail(w, 500);
+    expect(snapshot(w).ships[1]!.sight).toBeUndefined(); // on her boat rope she is within hail
+    awayBoat(w);
+    sail(w, 60, (t) => t.includes("BoatAway"));
+    sail(w, 30);
+    const cutter = () => snapshot(w).ships[1]!;
+    expect(snapshot(w).ships[0]!.sight).toBeUndefined();
+    const near = cutter().sight!;
+    expect(near.why).toBeUndefined();
+    expect(near.angle).toBeGreaterThan(20);
+    expect(near.range).toBeCloseTo(Math.hypot(cutter().pose.x - snapshot(w).ships[0]!.pose.x, cutter().pose.y - snapshot(w).ships[0]!.pose.y), 6);
+    expect(near.limit).toBeGreaterThan(near.range);
+    expect(near.blindFor).toBeUndefined();
+    // Each hoist of hers: unseen while the hands bend it on and until the lookout hails it, then seen, then read.
+    const states: string[] = [];
+    for (let i = 0; i < 4000 && states[states.length - 1] !== "read"; i++) {
+      stepWorld(w);
+      const h = cutter().hoists?.[0];
+      if (h && h.state !== states[states.length - 1]) states.push(h.state!);
+    }
+    expect(states).toEqual(["unseen", "seen", "read"]);
+    expect(snapshot(w).ships[0]!.hoists![0]!.state).toBeUndefined(); // our own answering pendant
+    // Too far off for the glass: the reason, and how long she has lain blind once nothing of the cutter's flies.
+    for (let i = 0; i < 400 && cutter().hoists; i++) stepWorld(w);
+    w.ships[0]!.ship.y += 3 * 1852;
+    sail(w, 10);
+    expect(cutter().sight).toMatchObject({ why: "too-far" });
+    expect(cutter().sight!.blindFor).toBeCloseTo(9.5, 0);
     expect(JSON.parse(JSON.stringify(snapshot(w)))).toEqual(snapshot(w));
   });
 

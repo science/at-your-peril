@@ -24,6 +24,7 @@ import type { OrderSpec, GameEvent } from "./types.ts";
 import { designWindKn, recommendSail, steeredTwa, type SailJudgement } from "./judgement.ts";
 import { nameOfSails } from "../ship/groups.ts";
 import { BOARD_KINDS, createLieutenant, COURSE_KINDS, lieutenantChecks, QUARTERS_KINDS, type LieutenantState } from "./lieutenant.ts";
+import { createMidshipman, signalChecks, type MidshipmanState } from "./midshipman.ts";
 import type { World } from "./world.ts";
 import { ours } from "./world.ts";
 import { atQuarters } from "./quarters.ts";
@@ -40,10 +41,12 @@ export type FindingKind =
   /** The master's, at quarters: the ship will run aboard of the vessel engaged hard (quarters.md). */
   | "coming-up-hard"
   /** The first lieutenant's: beat to quarters for the action in hand, or beat the retreat with none (quarters.md). */
-  | "to-quarters" | "stand-down";
+  | "to-quarters" | "stand-down"
+  /** The signal midshipman's: a hoist he cannot read, and lying where he could not read one (midshipman.ts). */
+  | "signal-unread" | "signals-blind" | "recall-unanswered";
 /** Danger: a forecast contact. Objective: a threat to what the captain wants. */
 export type Nature = "danger" | "harm" | "objective" | "strain" | "opportunity";
-export type OfficerRole = "master" | "officer-of-the-watch" | "first-lieutenant";
+export type OfficerRole = "master" | "officer-of-the-watch" | "first-lieutenant" | "signal-midshipman" | "lookout";
 export type PointOfSail = "close-hauled" | "reaching" | "large" | "running";
 
 /**
@@ -185,6 +188,8 @@ export interface Officers {
   carrying: { judgedAt: number } | null;
   /** The first lieutenant's reckoning and memory (lieutenant.ts). */
   lieutenant: LieutenantState;
+  /** The lookout's and the signal midshipman's dealings with other vessels' hoists (midshipman.ts). */
+  midshipman: MidshipmanState;
 }
 
 /** A question put to the captain: the finding as it stood when he asked. */
@@ -198,6 +203,9 @@ export interface Inquiry {
   /** matterOf the finding. */
   matter: string;
 }
+
+/** The signal midshipman's matters: a change of sail or course does not answer them. */
+export const SIGNAL_KINDS: FindingKind[] = ["signal-unread", "signals-blind", "recall-unanswered"];
 
 /** When two come due together, the one that costs most if left goes first. */
 const PRIORITY: Record<Nature, number> = { danger: 0, harm: 1, objective: 2, strain: 3, opportunity: 4 };
@@ -230,6 +238,7 @@ export function createOfficers(world: World): Officers {
     course, windDir: meanWindDir(world), pointOfSail: pointOfSailOf(Math.abs(steeredTwa(world)), ours(world).crew.weatherliness.closeHauledTwa, null),
     awa: null, stress: null, findings: [], inquiry: null, memory: {}, silenced: [], carrying: null,
     lieutenant: createLieutenant(world),
+    midshipman: createMidshipman(),
   };
 }
 
@@ -279,7 +288,7 @@ export function stepOfficers(world: World, events: GameEvent[], tel: Telemetry, 
     // A question about the sail no longer fits the situation. One about the course and the objectives
     // does: a wind shift or a sail set does not change them.
     // Nor does it make flogging canvas safe: that question closes when the canvas is.
-    if (o.inquiry && !COURSE_KINDS.includes(o.inquiry.kind) && !BOARD_KINDS.includes(o.inquiry.kind) && !QUARTERS_KINDS.includes(o.inquiry.kind) && !CANVAS_KINDS.includes(o.inquiry.kind)) o.inquiry = null;
+    if (o.inquiry && !COURSE_KINDS.includes(o.inquiry.kind) && !BOARD_KINDS.includes(o.inquiry.kind) && !QUARTERS_KINDS.includes(o.inquiry.kind) && !CANVAS_KINDS.includes(o.inquiry.kind) && !SIGNAL_KINDS.includes(o.inquiry.kind)) o.inquiry = null;
   }
   // Nothing is raised while sail is being made or taken in, or in stays: the clock waits.
   const m = ours(world).crew.manoeuvre;
@@ -300,7 +309,7 @@ export function stepOfficers(world: World, events: GameEvent[], tel: Telemetry, 
   // Nor with a boat in the tackles, lying alongside on her boat rope, or recalled and coming back: she is stopped on purpose.
   const inAction = atQuarters(world);
   const boatsOut = !!ours(world).boats.work || !!ours(world).boatRope || world.ships.slice(1).some((v) => v.officer?.duty === "returning");
-  const seen = [...(m?.kind === "heave-to" ? [] : checks(world, twa)), ...canvasChecks(world, tel), ...lieutenantChecks(world, events)]
+  const seen = [...(m?.kind === "heave-to" ? [] : checks(world, twa)), ...canvasChecks(world, tel), ...lieutenantChecks(world, events), ...signalChecks(world)]
     .filter((f) => !((inAction || boatsOut) && f.nature === "opportunity"));
   o.findings = seen.map(({ due, notBefore, grace: own, ...f }) => {
     const since = o.findings.find((x) => x.kind === f.kind)?.since ?? t;

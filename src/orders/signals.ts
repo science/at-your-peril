@@ -8,10 +8,16 @@
  * - **A hoist** is flags at one place in a vessel. It takes the hands some seconds to bend the
  *   flags on and send them up; until then nothing flies. Every vessel keeps her own hoists.
  *
- * Who sees a hoist, and who can read it, is the lookout's and the signal midshipman's affair
- * (G3). Here is only how far off a flag can be noticed at all.
+ * - **Seeing and reading.** A flag is noticed when its hoist fills 2 minutes of arc at the eye and
+ *   read at 8; a glass multiplies both ranges. It streams down its vessel's apparent wind, and seen
+ *   within 20 degrees of edge-on it cannot be read at all (`legible`, which gives the reason).
+ *
+ * Who looks, and when, is the lookout's and the signal midshipman's affair (midshipman.ts).
  */
+import { norm180 } from "../core/angles.ts";
 import type { Hand } from "../core/marks.ts";
+import { apparentWind } from "../sailing/apparent.ts";
+import { currentWind } from "../weather/wind.ts";
 import { rngOf, type Vessel, type World } from "./world.ts";
 
 export type FlagId =
@@ -159,6 +165,57 @@ export function noticeRange(height: number, gain = 1): number {
   return (gain * height) / Math.tan((NOTICE_ARC / 60) * (Math.PI / 180));
 }
 
+/**
+ * A lookout sees a new hoist this long after it flies (s), and the officer with the glass has read it this
+ * long after that (signals.md, section 8). In the ship they are the masthead lookout and the signal
+ * midshipman; in a boat, her officer.
+ */
+export const NOTICE_TIME: [number, number] = [5, 20];
+export const READ_TIME: [number, number] = [10, 30];
+
+/** A flag is read when its hoist fills this angle at the eye (minutes of arc). */
+const READ_ARC = 8;
+/** Seen within this of edge-on (deg), a flag cannot be read at any distance. */
+export const EDGE_ON = 20;
+
+/** How far off a flag of this height (m) is read broadside on in clear weather (m): by eye, or with a glass of this gain. */
+export function readRange(height: number, gain = 1): number {
+  return (gain * height) / Math.tan((READ_ARC / 60) * (Math.PI / 180));
+}
+
+/**
+ * Why a hoist cannot be read. Only the first two can happen yet: the weather has no visibility. The others
+ * are named so that the day it has, the report already has its words.
+ */
+export type Unreadable = "edge-on" | "too-far" | "thick-weather" | "smoke" | "dark";
+
+/** How a hoist of `maker`'s stands to `viewer`'s eye: the angle of her flags to the line of sight (deg, 0 edge-on), the range and the range it could be read at (m). */
+export type Legibility = { ok: boolean; why?: Unreadable; angle: number; range: number; limit: number };
+
+/**
+ * The angle (deg, 0 to 90) between the line of sight from `viewer` to `maker` and the line her flags
+ * stream along. A flag streams down her apparent wind, so from dead to windward or leeward of her (as
+ * she feels the wind) it is edge-on, 0; from abeam of that wind it is broadside on, 90.
+ */
+export function flagAngle(world: World, maker: Vessel, viewer: Vessel): number {
+  const wind = currentWind(world.wind);
+  const a = apparentWind(maker.ship, wind, world.current);
+  const streams = maker.ship.heading + a.awa + 180; // the way the flag points (deg true)
+  const sight = (Math.atan2(viewer.ship.x - maker.ship.x, viewer.ship.y - maker.ship.y) * 180) / Math.PI;
+  const off = Math.abs(norm180(sight - streams));
+  return off > 90 ? 180 - off : off;
+}
+
+/** Whether `viewer` can read a hoist of `maker`'s now, by eye or with a glass of this gain; and if not, why not. */
+export function legible(world: World, maker: Vessel, viewer: Vessel, gain = 1): Legibility {
+  const angle = flagAngle(world, maker, viewer);
+  const range = Math.hypot(maker.ship.x - viewer.ship.x, maker.ship.y - viewer.ship.y);
+  const limit = readRange(flagHeight(maker), gain) * Math.sin((angle * Math.PI) / 180);
+  if (angle < EDGE_ON) return { ok: false, why: "edge-on", angle, range, limit: 0 };
+  if (range > limit) return { ok: false, why: "too-far", angle, range, limit };
+  return { ok: true, angle, range, limit };
+}
+
 /** The height of this vessel's signal flags (m). */
 export function flagHeight(v: Vessel): number {
   return v.cls.boat ? FLAG_HEIGHT.boat : FLAG_HEIGHT.ship;
@@ -174,8 +231,12 @@ export function hoistsFlying(v: Vessel, t: number): Hoist[] {
   return hoistsOf(v).filter((h) => h.up <= t && (h.down === undefined || h.down > t));
 }
 
-/** The hands bend on a hoist and send it up; it flies from `up`. The time is the vessel's own chance. */
-export function makeHoist(world: World, v: Vessel, what: { kind: HoistKind; number?: number; preparative?: boolean; answers?: Hoist }): Hoist {
+/**
+ * The hands bend on a hoist and send it up; it flies from `up`. The time is the vessel's own chance, or
+ * `dice`'s: what our ship hoists on a boat's account (her recall, the answer to her signal) is drawn from the
+ * boat's dice, so that sending a boat away leaves the ship's own chance, and the weather's, as it was.
+ */
+export function makeHoist(world: World, v: Vessel, what: { kind: HoistKind; number?: number; preparative?: boolean; answers?: Hoist; dice?: Vessel }): Hoist {
   const flags: FlagId[] = what.kind === "answer" ? ["answering"]
     : what.kind === "recall" ? ["cutter-pendant", "weft"]
     : what.kind === "interrogative" ? ["interrogative"]
@@ -186,7 +247,7 @@ export function makeHoist(world: World, v: Vessel, what: { kind: HoistKind; numb
   const list = (v.hoists ??= []);
   const h: Hoist = {
     serial: list.length + 1, vessel: v.id, kind: what.kind, flags, place, preparative: !!what.preparative,
-    ordered: world.t, up: world.t + Math.round(rngOf(world, v).range(least, most)),
+    ordered: world.t, up: world.t + Math.round(rngOf(world, what.dice ?? v).range(least, most)),
     ...(what.number !== undefined ? { number: what.number } : {}),
     ...(what.answers ? { answers: { vessel: what.answers.vessel, serial: what.answers.serial } } : {}),
   };
@@ -225,15 +286,17 @@ export function answerTo(world: World, h: Hoist): Hoist | null {
   return null;
 }
 
+/** Whether our ship has sent an answer up for this hoist (flying, going up, or since hauled down). */
+export function answered(world: World, h: Hoist): boolean {
+  return hoistsOf(world.ships[0]!).some((a) => a.kind === "answer" && a.answers?.vessel === h.vessel && a.answers.serial === h.serial);
+}
+
 /** The newest signal another vessel has made (flying or going up) that ours has sent no answer up for. */
 export function signalToAnswer(world: World): Hoist | null {
-  const me = world.ships[0]!;
-  const mine = hoistsOf(me);
   let newest: Hoist | null = null;
   for (const v of world.ships.slice(1)) {
     for (const h of hoistsOf(v)) {
-      if (h.kind !== "signal" || h.down !== undefined || h.up > world.t) continue;
-      if (mine.some((a) => a.kind === "answer" && a.answers?.vessel === h.vessel && a.answers.serial === h.serial)) continue;
+      if (h.kind !== "signal" || h.down !== undefined || h.up > world.t || answered(world, h)) continue;
       if (!newest || h.up > newest.up) newest = h;
     }
   }
@@ -243,7 +306,8 @@ export function signalToAnswer(world: World): Hoist | null {
 /** Our ship answers the signal flying: the answering pendant goes up. Null if there is none unanswered. */
 export function answerSignal(world: World): Hoist | null {
   const h = signalToAnswer(world);
-  return h ? makeHoist(world, world.ships[0]!, { kind: "answer", answers: h }) : null;
+  const maker = h && world.ships.find((v) => v.id === h.vessel);
+  return h && maker ? makeHoist(world, world.ships[0]!, { kind: "answer", answers: h, dice: maker }) : null;
 }
 
 /**

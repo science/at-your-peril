@@ -474,12 +474,12 @@ describe.skipIf(!RUN)("the god-view page with a boat hoisted out (the-boat-ahead
     execute(session, "wait 2");
     await page.waitForFunction(() => /away, leading \(leg 1 of 4, both lugs\)/.test(document.querySelector("#boats")?.textContent ?? ""), undefined, { timeout: 15_000 });
     await shot("boat-away");
-    // Her signal for the first turn: in the Signals panel (hidden until there is a hoist), and drawn by her.
+    // Away, the Signals panel says how her flags show to the ship's glass; then her signal for the first turn is in it.
     const signalsHidden = () => page.evaluate(() => (document.querySelector("#signals")!.parentElement as HTMLElement).hidden);
-    expect(await signalsHidden()).toBe(true);
+    await page.waitForFunction(() => /cutter's flags to our glass: (readable: \d+° to the eye, [\d.]+ cables off, good to [\d.]+|edge-on|too far)/.test(document.querySelector("#signals")?.textContent ?? ""), undefined, { timeout: 15_000 });
     const w = session.clock.world;
     for (let i = 0; i < 15 && !w.ships[1]?.hoists?.some((h) => h.kind === "signal" && h.up <= w.t && h.down === undefined); i++) execute(session, "wait 1");
-    await page.waitForFunction(() => /cutter at her masthead: \d\d: alter course in succession, \w+ points to \w+?(the preparative, )?numeral \d, [a-z0-9 ]+; flying, (preparative up|executed)/.test(document.querySelector("#signals")?.textContent ?? ""), undefined, { timeout: 15_000 });
+    await page.waitForFunction(() => /cutter at her masthead: \d\d: alter course in succession, \w+ points to \w+?(the preparative, )?numeral \d, [a-z0-9 ]+; flying, (preparative up|executed)(; answered)?; (read|read late|not made out|seen, the midshipman's glass on it|not yet seen aboard)/.test(document.querySelector("#signals")?.textContent ?? ""), undefined, { timeout: 15_000 });
     expect(await signalsHidden()).toBe(false);
     await shot("cutter-signal");
     execute(session, "recall the cutter");

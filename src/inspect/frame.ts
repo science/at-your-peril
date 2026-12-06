@@ -27,8 +27,9 @@ import { atQuarters, clearedForAction } from "../orders/quarters.ts";
 import { boatName } from "../orders/boats.ts";
 import { returnMarks, type BoatDuty } from "../orders/boat-officer.ts";
 import {
-  answerTo, FLAGS, hoistOf, hoistsOf, signalFor, signalWords, type FlagId, type Hoist, type HoistKind, type HoistPlace,
+  answerTo, FLAGS, GLASS, hoistOf, hoistsOf, legible, signalFor, signalWords, type FlagId, type Hoist, type HoistKind, type HoistPlace, type Unreadable,
 } from "../orders/signals.ts";
+import { sightOf } from "../orders/midshipman.ts";
 import { boatWorkInHand, type BoatStage, type BoatWorkKind } from "../crew/boats.ts";
 import { isSet, presetSet } from "../ship/ship.ts";
 import { describeOrder, perceive, type CaptainView } from "../present/view.ts";
@@ -253,7 +254,21 @@ export interface HoistFrame {
   bendingOn?: number;
   /** An answering pendant flies for it. */
   answered?: true;
+  /**
+   * Another vessel's signal, as our ship's people have it (added 2026-12-06, G3): not yet hailed by the lookout,
+   * seen (the midshipman has his glass on it), read, read late (after a look that failed), or looked at and not
+   * made out. Absent for our own hoists and for answering pendants.
+   */
+  state?: "unseen" | "seen" | "read" | "late" | "unread";
 }
+
+/**
+ * How a boat's flags show to our ship's glass now (added 2026-12-06, G3): the angle between the line of sight
+ * and the line her flags stream along (deg, 0 edge-on), the range, and the range at which they could be read at
+ * that angle (m; 0 when edge-on). `why` when they could not be read; `blindFor` the seconds our ship has lain
+ * so with nothing of hers flying (the midshipman warns the captain at 60).
+ */
+export interface SightFrame { angle: number; range: number; limit: number; why?: Unreadable; blindFor?: number }
 
 export interface ShipFrame {
   id: string;
@@ -269,6 +284,8 @@ export interface ShipFrame {
   officer?: BoatOfficerFrame;
   /** Her signal hoists, going up or flying (added 2026-12-06; absent when she has none). */
   hoists?: HoistFrame[];
+  /** A boat away under her officer: how her flags show to our ship's glass (added 2026-12-06, G3; absent for our ship). */
+  sight?: SightFrame;
   /** True position (m, x east, y north), heading (deg true), heel (deg, + to starboard). */
   pose: { x: number; y: number; heading: number; heel: number };
   motion: {
@@ -475,7 +492,18 @@ function hoistFrames(world: World, v: Vessel): HoistFrame[] {
     meaning: hoistMeaning(world, h),
     ...(h.up > world.t ? { bendingOn: h.up - world.t } : {}),
     ...(h.kind !== "answer" && h.up <= world.t && answerTo(world, h) ? { answered: true as const } : {}),
+    ...(h.kind === "signal" && v !== ours(world) ? { state: sightOf(world, v, h).state } : {}),
   }));
+}
+
+function sightFrame(world: World, v: Vessel): SightFrame | null {
+  if (v === ours(world) || !v.officer || v.officer.duty === "making-sail") return null;
+  const l = legible(world, v, ours(world), GLASS), blind = world.officers.midshipman.blind;
+  return {
+    angle: l.angle, range: l.range, limit: l.limit,
+    ...(l.why ? { why: l.why } : {}),
+    ...(blind?.vessel === v.id ? { blindFor: world.t - blind.since } : {}),
+  };
 }
 
 function shipFrame(world: World, v: Vessel): ShipFrame {
@@ -484,7 +512,7 @@ function shipFrame(world: World, v: Vessel): ShipFrame {
   const helm = crew.helm.order;
   const target = helm.kind === "course" || helm.kind === "wind" ? desiredHeading(helm, env, ship.heading) : null;
   const masts = MAST_ORDER.filter((id) => cls.sails.some((s) => s.mast === id)).map((id) => ({ id, x: mastStation(cls, id) }));
-  const boats = boatFrames(world, v), officer = officerFrame(world, v), hoists = hoistFrames(world, v);
+  const boats = boatFrames(world, v), officer = officerFrame(world, v), hoists = hoistFrames(world, v), sight = sightFrame(world, v);
   const zero = { x: 0, y: 0, n: 0 };
   const forces = tel?.forces ?? {
     sails: zero, windage: zero, resistance: zero, hullLift: zero, crossflow: zero,
@@ -500,6 +528,7 @@ function shipFrame(world: World, v: Vessel): ShipFrame {
     ...(boats.length ? { boats } : {}),
     ...(officer ? { officer } : {}),
     ...(hoists.length ? { hoists } : {}),
+    ...(sight ? { sight } : {}),
     pose: { x: ship.x, y: ship.y, heading: ship.heading, heel: ship.heel },
     motion: {
       u: ship.u, v: ship.v, r: toDeg(ship.r),

@@ -309,7 +309,7 @@ describe("recall the cutter", () => {
     const w = away();
     expect(range(w)).toBeGreaterThan(200);
     expect(recallBoat(w)).toEqual({ ok: true });
-    sail(w, 45); // the recall goes up, and she sees it
+    sail(w, 95); // the recall goes up (20 to 40 s), and her officer sees and reads it (15 to 50 s)
     expect(recallBoat(w)).toEqual({ ok: false, why: "returning" });
     expect(officerOf(w)!.duty).toBe("returning");
     expect(boatsReport(w, () => "")).toBe("The cutter is returning");
@@ -321,7 +321,7 @@ describe("recall the cutter", () => {
     expect(boatAlongside(w)).toBe(FIRST_CUTTER);
     expect(officerOf(w)).toBeNull();
     expect(worldToBody(ours(w).ship, boatVessel(w)!.ship).y).toBeGreaterThan(0); // under the lee
-    expect(w.t).toBeLessThan(485 + 30 + 180 + 45 + 15 * 60); // she had stood three minutes to leeward, and must beat back
+    expect(w.t).toBeLessThan(485 + 30 + 180 + 95 + 15 * 60); // she had stood three minutes to leeward, and must beat back
     sail(w, 60);
     expect(Object.values(boatVessel(w)!.ship.sails).some((s) => isSet(s))).toBe(false); // her sails come down
     expect(hoistIn(w).ok).toBe(true);

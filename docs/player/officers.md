@@ -28,6 +28,12 @@ decide.
   ground toward the mark, and whether she will finish inside the time allowed. With a vessel to
   board and the ship not at quarters, whether to beat to quarters; at quarters with nothing left
   to engage, whether to beat the retreat (see [In action](#in-action-at-quarters)).
+- **The signal midshipman**: the cutter's flag signals. He reads and answers them himself and
+  reports each one. When he cannot read her flags he says so and why ("her flags blow straight
+  toward us", "she is too far off for my glass"), and asks whether to take a station from which
+  he could. He warns you in the same way when the ship has lain a minute where a hoist could
+  not be read. See [Signals](signals.md).
+- **The masthead lookout**: hails the deck when another vessel makes a signal. He asks nothing.
 - **The officer of the watch**: cries out when she is about to touch something ("The Mewstone
   buoy close aboard, right ahead, sir! Her course will touch it.").
 

@@ -1,0 +1,237 @@
+/**
+ * The masthead lookout and the signal midshipman (docs/design/the-boat-ahead.md, G3;
+ * docs/references/signals.md, sections 4 to 6).
+ *
+ * - **The lookout** hails a hoist a few seconds after it flies: he sees that there are flags, not
+ *   what they say.
+ * - **The signal midshipman** then puts his glass on it. After his reading time he has it, if it
+ *   can be read from where the ship lies (`legible`): he hoists the answering pendant on his own
+ *   authority and reports the signal to the captain. If it cannot be read he goes on trying while
+ *   it flies, and a signal read after a failed look is reported as late.
+ * - **When he cannot read her flags he tells the captain, and why** (the user's requirement,
+ *   2026-12-06). These are matters raised through the officers who notice (`signalChecks`, called
+ *   by officers.ts), so the rule for raising a thing again applies to them:
+ *   `signal-unread`, a hoist he has looked at and cannot make out; and `signals-blind`, the ship
+ *   having lain a minute where a hoist could not be read, before any is made. Each carries the
+ *   reason and, where there is one, a remedy he proposes as a question. A third,
+ *   `recall-unanswered`, is the same from her side: our recall has flown a minute and a half and
+ *   she cannot read it from where she is.
+ *
+ * The routine of looking, reading and answering runs whether or not there is a captain to speak
+ * to (a copy of the world sailed for par has none): only the matters for the captain need him.
+ *
+ * Its chance (how soon the lookout sees a hoist, how long the reading takes) is drawn from the
+ * signalling vessel's dice, not the world's: a boat sent away must leave the ship's own chance
+ * and the weather's exactly as they would have been (test/orders/boat-officer.test.ts).
+ */
+import { norm180 } from "../core/angles.ts";
+import { CABLE } from "../core/units.ts";
+import { apparentWind } from "../sailing/apparent.ts";
+import type { Seen } from "./officers.ts";
+import {
+  answered, answerTo, EDGE_ON, flagAngle, GLASS, hoistsOf, inSight, legible, makeHoist, NOTICE_TIME, READ_TIME, signalFor, signalWords,
+  type Hoist, type Legibility, type Unreadable,
+} from "./signals.ts";
+import { trackedVessel } from "./tracked.ts";
+import type { OrderSpec } from "./types.ts";
+import { envOf, ours, rngOf, type GameEvent, type Vessel, type World } from "./world.ts";
+
+/** One hoist of another vessel's, as the ship's people have had to do with it. */
+export interface Sighting {
+  vessel: string;
+  serial: number;
+  /** When the lookout will see it (it was flying and near enough from a little before). */
+  noticeAt: number;
+  /** When he hailed it, and when the midshipman will have had his look. */
+  noticedAt?: number;
+  lookAt?: number;
+  /** Read, and whether only after a look that failed. */
+  readAt?: number;
+  late?: boolean;
+  /** He has looked and cannot read it: why, as things stand now. */
+  failed?: Unreadable;
+  /** Its executive has been reported. */
+  executedSaid?: boolean;
+  /** It has come down: nothing more to do with it. */
+  done?: boolean;
+}
+
+export interface MidshipmanState {
+  sightings: Sighting[];
+  /** The ship lies where a hoist from this vessel could not be read, nothing of hers flying: since when, and why. */
+  blind: { vessel: string; since: number; why: Unreadable } | null;
+}
+
+export function createMidshipman(): MidshipmanState {
+  return { sightings: [], blind: null };
+}
+
+const NOTICE = NOTICE_TIME, READ = READ_TIME;
+/** Our recall unanswered this long after it flew (s), he tells the captain so. */
+export const RECALL_UNANSWERED = 90;
+/** He warns of a blind place when the ship has lain in it this long (s). */
+export const BLIND_AFTER = 60;
+/** A blind place is left when a hoist could be read with this much in hand: degrees clear of edge-on, and the share of the reading range. */
+const CLEAR_ANGLE = EDGE_ON + 5, CLEAR_RANGE = 0.9;
+/** A station he proposes must show him her flags at this angle or better (deg). */
+const REMEDY_ANGLE = 30;
+/** The station he proposes when none is in force (m), and how far off her wake a quarter station lies (deg): three points. */
+const REMEDY_RANGE = 2 * CABLE, QUARTER = 33.75;
+
+const nameOf = (world: World, id: string): string => trackedVessel(world, id)?.name ?? id;
+const sightingOf = (m: MidshipmanState, h: Hoist) => m.sightings.find((s) => s.vessel === h.vessel && s.serial === h.serial);
+
+/** The lookout and the midshipman, each step, after every vessel has moved. What they report. */
+export function stepMidshipman(world: World): GameEvent[] {
+  const me = ours(world), m = world.officers.midshipman, t = world.t;
+  const said: GameEvent[] = [];
+  const speak = (type: string, significance: GameEvent["significance"], data: Record<string, unknown>) => said.push({ t, type, significance, data });
+
+  for (const s of m.sightings) if (!s.done && !world.ships.some((v) => v.id === s.vessel)) s.done = true; // she has been hoisted in
+
+  for (const v of world.ships.slice(1)) {
+    for (const h of hoistsOf(v)) {
+      if (h.kind !== "signal") continue;
+      const flying = h.up <= t && h.down === undefined;
+      let s = sightingOf(m, h);
+      if (!s) {
+        if (!flying || !inSight(v, me, GLASS)) continue;
+        s = { vessel: v.id, serial: h.serial, noticeAt: t + Math.round(rngOf(world, v).range(NOTICE[0], NOTICE[1])) };
+        m.sightings.push(s);
+      }
+      if (s.done) continue;
+      if (!flying) { s.done = true; continue; }
+      if (s.noticedAt === undefined) {
+        if (t < s.noticeAt) continue;
+        s.noticedAt = t;
+        s.lookAt = t + Math.round(rngOf(world, v).range(READ[0], READ[1]));
+        speak("SignalSeen", 1, { role: "lookout", vessel: v.id, name: nameOf(world, v.id) });
+      }
+      if (s.readAt === undefined && t >= s.lookAt!) {
+        const l = legible(world, v, me, GLASS);
+        if (l.ok) {
+          s.readAt = t;
+          s.late = s.failed !== undefined;
+          delete s.failed;
+          if (!answered(world, h)) makeHoist(world, me, { kind: "answer", answers: h, dice: v }); // unless the captain had it answered already
+          const signal = signalFor(h.number!);
+          speak("SignalRead", 2, {
+            role: "signal-midshipman", vessel: v.id, name: nameOf(world, v.id), number: h.number, late: s.late,
+            words: signal ? signalWords(signal) : "not in the book",
+          });
+        } else s.failed = l.why!;
+      }
+      // The executive: the preparative down. (Her course completed, it is her sails coming down, reported as that.)
+      if (h.executed !== undefined && !s.executedSaid) {
+        s.executedSaid = true;
+        if (signalFor(h.number!)?.kind === "alter-course") {
+          speak("SignalExecuted", 1, { role: "signal-midshipman", vessel: v.id, name: nameOf(world, v.id), read: s.readAt !== undefined });
+        }
+      }
+    }
+  }
+
+  // Our recall answered: it came down this step, her answering pendant made out with the glass (signals.ts).
+  for (const r of hoistsOf(me)) {
+    if (r.kind !== "recall" || r.down !== t) continue;
+    const a = answerTo(world, r);
+    if (a) speak("RecallAnswered", 1, { role: "signal-midshipman", vessel: a.vessel, name: nameOf(world, a.vessel) });
+  }
+
+  // A blind place: a boat leading us, nothing of hers flying, and the ship where a hoist could not be read.
+  // Once she is recalled her course is over, and what she might signal on it no longer matters.
+  const leader = world.ships.slice(1).find((v) => v.officer?.duty === "leading" && v.officer.clear);
+  const flying = leader ? hoistsOf(leader).some((h) => h.kind === "signal" && h.up <= t && h.down === undefined) : false;
+  const recalled = hoistsOf(me).some((h) => h.kind === "recall" && h.down === undefined);
+  if (!leader || flying || recalled) m.blind = null;
+  else {
+    const l = legible(world, leader, me, GLASS);
+    if (!l.ok) {
+      if (m.blind?.vessel === leader.id) m.blind.why = l.why!;
+      else m.blind = { vessel: leader.id, since: t, why: l.why! };
+    } else if (m.blind && l.angle >= CLEAR_ANGLE && l.range <= CLEAR_RANGE * l.limit) m.blind = null;
+    else if (m.blind?.vessel !== leader.id) m.blind = null;
+  }
+  return said;
+}
+
+/** Whether her flags, edge-on to us, blow toward us (we lie down her apparent wind) or away. */
+function blowsToward(world: World, maker: Vessel, viewer: Vessel): boolean {
+  const env = envOf(world);
+  const streams = maker.ship.heading + apparentWind(maker.ship, env.wind, env.current).awa + 180;
+  const sight = (Math.atan2(viewer.ship.x - maker.ship.x, viewer.ship.y - maker.ship.y) * 180) / Math.PI;
+  return Math.abs(norm180(sight - streams)) < 90;
+}
+
+/**
+ * What he would do about it: a station on her from which her flags could be read, as an order, and its
+ * name for his question. Too far, he would close her; edge-on, he would lie astern of her if that shows
+ * her flags, else out on her weather quarter, else her lee. Null: nothing to propose (the master is
+ * making for such a station already, or none would serve).
+ */
+function remedy(world: World, v: Vessel, why: Unreadable): { proposal: OrderSpec; remedy: string } | null {
+  const me = ours(world), st = me.crew.station, name = nameOf(world, v.id);
+  const on = st?.vessel === v.id && st.mode === "station" ? st.at : undefined;
+  const range = on ? ("astern" in on ? on.astern : on.range) : REMEDY_RANGE;
+  const station = (at: { astern: number } | { bearing: number; range: number }): OrderSpec => ({ kind: "keep-station", target: v.id, name, mode: "station", at });
+  if (why === "too-far") return on ? null : { proposal: station({ astern: range }), remedy: "close" };
+  if (why !== "edge-on") return null;
+  const weather = norm180(envOf(world).wind.dir - v.ship.heading) >= 0 ? 1 : -1; // + the wind on her starboard side
+  const tries: { bearing: number; remedy: string }[] = [
+    { bearing: 180, remedy: "astern" },
+    { bearing: 180 - weather * QUARTER, remedy: "windward" },
+    { bearing: 180 + weather * QUARTER, remedy: "leeward" },
+  ];
+  for (const c of tries) {
+    const a = ((v.ship.heading + c.bearing) * Math.PI) / 180;
+    const there = { ship: { x: v.ship.x + range * Math.sin(a), y: v.ship.y + range * Math.cos(a) } } as Vessel;
+    if (flagAngle(world, v, there) < REMEDY_ANGLE) continue;
+    const at = c.remedy === "astern" ? { astern: range } : { bearing: norm180(c.bearing), range };
+    // The master is ordered there already: the ship is not yet in her station, and there is nothing more to order.
+    if (on && JSON.stringify(on) === JSON.stringify(at)) return null;
+    return { proposal: station(at), remedy: c.remedy };
+  }
+  return null;
+}
+
+/** The facts behind his words: whose flags, why they cannot be read, and what he would do. */
+function matter(world: World, v: Vessel, why: Unreadable): { facts: Record<string, string>; proposal: OrderSpec | null } {
+  const r = remedy(world, v, why);
+  const facts: Record<string, string> = { name: nameOf(world, v.id), why, remedy: r?.remedy ?? "" };
+  if (why === "edge-on") facts.toward = blowsToward(world, v, ours(world)) ? "yes" : "no";
+  return { facts, proposal: r?.proposal ?? null };
+}
+
+/** The midshipman's matters for the captain, as the officers who notice see them (officers.ts puts the clocks on). */
+export function signalChecks(world: World): Seen[] {
+  const m = world.officers.midshipman, out: Seen[] = [];
+  for (const s of m.sightings) {
+    if (s.done || s.readAt !== undefined || s.failed === undefined) continue;
+    const v = world.ships.find((x) => x.id === s.vessel);
+    if (!v) continue;
+    out.push({ kind: "signal-unread", role: "signal-midshipman", nature: "objective", matter: `${s.vessel}#${s.serial}`, due: world.t, ...matter(world, v, s.failed) });
+  }
+  const b = m.blind, v = b && world.ships.find((x) => x.id === b.vessel);
+  if (b && v) out.push({ kind: "signals-blind", role: "signal-midshipman", nature: "objective", matter: `${b.vessel}|${b.why}`, due: b.since + BLIND_AFTER, ...matter(world, v, b.why) });
+  // Our recall, still flying (it comes down when she answers): if she cannot read it from where she is, he says so, and why.
+  const me = ours(world);
+  for (const r of hoistsOf(me)) {
+    if (r.kind !== "recall" || r.down !== undefined || r.up > world.t) continue;
+    for (const boat of world.ships.slice(1)) {
+      if (!boat.officer || boat.officer.duty === "returning") continue;
+      const why: Unreadable | null = !inSight(me, boat) ? "too-far" : legible(world, me, boat, GLASS).why ?? null;
+      if (!why) continue; // she can read it: her answer is only a matter of seconds
+      const facts: Record<string, string> = { name: nameOf(world, boat.id), why, ours: "yes" };
+      if (why === "edge-on") facts.toward = blowsToward(world, me, boat) ? "yes" : "no";
+      out.push({ kind: "recall-unanswered", role: "signal-midshipman", nature: "objective", matter: `${boat.id}#${r.serial}`, due: r.up + RECALL_UNANSWERED, facts, proposal: null });
+    }
+  }
+  return out;
+}
+
+/** How a hoist of another vessel's stands to our ship's glass, and what the midshipman has made of it (the god view). */
+export function sightOf(world: World, v: Vessel, h: Hoist): { sight: Legibility; state: "unseen" | "seen" | "read" | "late" | "unread" } {
+  const s = sightingOf(world.officers.midshipman, h);
+  const state = !s || s.noticedAt === undefined ? "unseen" : s.readAt !== undefined ? (s.late ? "late" : "read") : s.failed ? "unread" : "seen";
+  return { sight: legible(world, v, ours(world), GLASS), state };
+}

@@ -86,7 +86,16 @@ The layer controls turn each kind of drawing on and off:
   preparative up, flying and executed, and whether it has been answered. With the "signal flags"
   layer on, the map draws each hoist above its vessel as a column of flags with a tag beneath
   (the number, "ans" for the answering pendant, "recall"); a hoist not yet up is drawn faint,
-  and one that has been answered has a tick.
+  and one that has been answered has a tick. For each of the cutter's signals the panel also
+  says what your people have made of it: not yet seen aboard, seen (the midshipman's glass is on
+  it), read, read late, or not made out. A further line says how her flags show to your glass
+  at this moment, whether or not anything is flying: the angle between the line of sight and the
+  line her flags stream along, the range, and the range at which they could be read at that
+  angle; or that they are edge-on or too far, and for how many seconds the ship has lain blind
+  (the midshipman warns the captain at 60). On the map the same thing is a dashed line from your
+  ship to the cutter: green where a hoist could be read, red where it could not, labelled with
+  the angle and the reason. A hoist he has looked at and cannot read is tagged "unread" in red.
+  See [Signals](signals.md).
 - **Strip charts**: speed (by log and over the ground, with the wind for scale); heading,
   with the helmsman's target and the wind direction; rudder, heel and leeway; and the drive and
   side forces with the spars' strain.

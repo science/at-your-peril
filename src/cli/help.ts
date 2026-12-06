@@ -365,7 +365,7 @@ can hoist her out and in, send her away under her own officer, and recall her.
   away the cutter             (or send the cutter away). Her midshipman makes sail, casts off
                               ("The cutter's away, sir") and sails a course you are not told:
                               four reaches of three to five cables, with a signal at her
-                              masthead a cable short of each turn. At its end she lies to
+                              masthead a cable short of each turn (help signals). Then she lies to
   keep station two cables astern of the cutter
                               the master follows in her wake and heaves to astern of her when
                               she lowers her sails. "follow her motions": the officer of the
@@ -395,6 +395,48 @@ How it goes:
   - She reefs as the wind rises: a reef in the main lug in force 5, two reefs in force 6.
 ${more("boats.md")}`,
     examples: { commands: ["hoist out the cutter", "away the cutter", "recall the cutter", "hoist in the cutter", "status", "marks"] },
+  },
+  {
+    id: "signals", title: "Signals", aliases: ["signal", "flags", "flag", "lookout", "midshipman", "pendant", "preparative", "answering"],
+    summary: "the cutter's flag signals, who reads them, and what happens when they cannot be read",
+    guide: "signals.md",
+    body: `SIGNALS
+
+A boat away from the ship speaks to her with flags. The masthead lookout sees that a hoist
+(flags run up together) is flying; the signal midshipman reads it with his glass.
+
+The cutter signals a cable short of each turn of her course, at her masthead:
+  21 to 28                    alter course in succession, 1 to 8 points to starboard
+  31 to 38                    the same to larboard
+  70                          my course is completed (she lowers her sails at her last point)
+The preparative flag flies above the number as a warning. When she hauls it down, she turns.
+
+What you hear:
+  Lookout: Deck there! The cutter's made a signal.
+                              5 to 20 seconds after it flies
+  Signal midshipman: Signal from the cutter, sir: number 33, alter course in succession,
+  three points to larboard. I have answered it.
+                              10 to 30 seconds later. He hoists the answering pendant himself.
+                              Answered, she turns at her point; if not, she stands on a minute
+  Signal midshipman: The cutter's preparative is down, sir: she alters course.
+
+When he cannot read her flags he tells you, and why:
+  - "her flags blow straight toward us" (or "away from us"). A flag streams down the wind its
+    own vessel feels. Seen within 20 degrees of end-on it cannot be read at any distance.
+  - "she is too far off for my glass": beyond about a mile broadside on, less at an angle.
+  - He asks what to do: "Shall we take station astern of her, sir?", "Shall we haul out to
+    windward of her wake, sir?" or "Shall we close her, sir?". Yes gives the master the order.
+  - If the flags come readable while they fly he reads them then: "Answered, though late."
+  - With nothing flying, a minute where he could not read a hoist brings a warning: "Should
+    the cutter signal now, sir, I could not read it".
+
+The recall (recall the cutter) is your signal to her: her pendant over a weft, at the main.
+  - Her officer sees it 5 to 20 seconds after it flies, within about 1.7 miles, and has read it
+    10 to 30 seconds later unless your flags are end-on to him. Then he answers and turns back:
+    "The cutter answers our recall, sir."
+  - Unanswered after a minute and a half, the midshipman tells you why she cannot read it.
+${more("signals.md")}`,
+    examples: { commands: ["away the cutter", "recall the cutter", "status"], replies: [["yes", "yes"], ["no", "no"]] },
   },
   {
     id: "working-up", title: "Working up", aliases: ["board", "begin", "abandon", "stations", "exercises", "work"],

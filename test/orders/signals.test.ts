@@ -6,11 +6,20 @@
 import { describe, expect, it } from "vitest";
 import { CABLE, NAUTICAL_MILE } from "../../src/core/units.ts";
 import {
-  FLAGS, flagsFor, haulDown, hoistsFlying, makeHoist, noticeRange, numberFor, numberOf, signalFor, signalWords, type Signal,
+  FLAGS, flagAngle, flagsFor, GLASS, haulDown, hoistsFlying, legible, makeHoist, noticeRange, numberFor, numberOf, readRange, signalFor, signalWords,
+  type Signal,
 } from "../../src/orders/signals.ts";
 import { hoistOut } from "../../src/orders/boats.ts";
 import { ours, type World } from "../../src/orders/world.ts";
 import { frigateAtSea, sail } from "./support.ts";
+
+/** A frigate lying to under bare poles heading east in a northerly, her cutter manned alongside. */
+const withCutter = (): World => {
+  const w = frigateAtSea({ preset: "bare poles", speedKn: 0, windKn: 8.5, heading: 90 });
+  hoistOut(w);
+  sail(w, 2400, (t) => t.includes("BoatHoistedOut"));
+  return w;
+};
 
 describe("the signal book", () => {
   it("numbers every signal the cutter makes, and reads each number back", () => {
@@ -74,12 +83,6 @@ describe("how far off a flag is noticed", () => {
 
 describe("hoists", () => {
   /** A frigate lying to with her cutter in the water alongside. */
-  const withCutter = (): World => {
-    const w = frigateAtSea({ preset: "bare poles", speedKn: 0, windKn: 8.5, heading: 90 });
-    hoistOut(w);
-    sail(w, 2400, (t) => t.includes("BoatHoistedOut"));
-    return w;
-  };
 
   it("a signal takes the hands 20 to 40 s to bend on and send up in the frigate, 30 to 60 s in the boat; then it flies", () => {
     for (const seed of [1, 2, 3]) {
@@ -127,5 +130,80 @@ describe("hoists", () => {
     const w = withCutter(), before = w.rng.getState();
     makeHoist(w, w.ships[1]!, { kind: "signal", number: 22 });
     expect(w.rng.getState()).toEqual(before);
+  });
+});
+
+describe("reading a flag (signals.md, section 5; the-boat-ahead.md, G3)", () => {
+  /** A cutter lying stopped in a north wind (her flags stream due south), and our ship put where the test wants her. */
+  function stopped(): { w: World; at: (bearing: number, metres: number) => void } {
+    const w = withCutter();
+    const boat = w.ships[1]!;
+    boat.ship.u = 0; boat.ship.v = 0;
+    w.wind.meanDir = 0; w.wind.veer = 0; w.wind.gust = 0;
+    const at = (bearing: number, metres: number) => {
+      ours(w).ship.x = boat.ship.x + metres * Math.sin((bearing * Math.PI) / 180);
+      ours(w).ship.y = boat.ship.y + metres * Math.cos((bearing * Math.PI) / 180);
+    };
+    return { w, at };
+  }
+
+  it("is read when its hoist fills 8 minutes of arc: a boat's at 1.4 cables by eye and 1.1 miles with the glass, a ship's at 4 cables and 3.3 miles", () => {
+    expect(readRange(0.6) / CABLE).toBeCloseTo(1.39, 1);
+    expect(readRange(0.6, GLASS) / NAUTICAL_MILE).toBeCloseTo(1.11, 1);
+    expect(readRange(1.8) / CABLE).toBeCloseTo(4.18, 1);
+    expect(readRange(1.8, GLASS) / NAUTICAL_MILE).toBeCloseTo(3.34, 1);
+  });
+
+  it("streams along her apparent wind: the angle to the eye is 0 from dead to windward or leeward of her, 90 from abeam of the wind", () => {
+    const { w, at } = stopped();
+    const boat = w.ships[1]!;
+    at(180, 300); expect(flagAngle(w, boat, ours(w))).toBeCloseTo(0, 1);
+    at(0, 300); expect(flagAngle(w, boat, ours(w))).toBeCloseTo(0, 1);
+    at(90, 300); expect(flagAngle(w, boat, ours(w))).toBeCloseTo(90, 1);
+    at(270, 300); expect(flagAngle(w, boat, ours(w))).toBeCloseTo(90, 1);
+    at(135, 300); expect(flagAngle(w, boat, ours(w))).toBeCloseTo(45, 1);
+    at(200, 300); expect(flagAngle(w, boat, ours(w))).toBeCloseTo(20, 1);
+  });
+
+  it("her own way bends the flag: reaching east at 5 knots in an 8.5 knot northerly, it streams well abaft her beam", () => {
+    const { w, at } = stopped();
+    const boat = w.ships[1]!;
+    w.wind.meanSpeed = 8.5 * 0.5144;
+    boat.ship.heading = 90; boat.ship.u = 5 * 0.5144;
+    // The air goes south at 8.5 and, relative to her, west at 5: the flag streams toward S 30 W (210).
+    at(210, 300); expect(flagAngle(w, boat, ours(w))).toBeLessThan(2);
+    at(270, 300); expect(flagAngle(w, boat, ours(w))).toBeCloseTo(59.5, 0); // from dead astern of her: easy to read
+  });
+
+  it("cannot be read within 20 degrees of edge-on at any distance, and says so", () => {
+    const { w, at } = stopped();
+    const boat = w.ships[1]!;
+    at(180, 0.5 * CABLE);
+    expect(legible(w, boat, ours(w), GLASS)).toMatchObject({ ok: false, why: "edge-on" });
+    at(199, 2 * CABLE);
+    expect(legible(w, boat, ours(w), GLASS)).toMatchObject({ ok: false, why: "edge-on" });
+    at(201, 2 * CABLE);
+    expect(legible(w, boat, ours(w), GLASS)).toMatchObject({ ok: true });
+  });
+
+  it("beyond that its reading range is the full range times the sine of the angle; further off it is too far", () => {
+    const { w, at } = stopped();
+    const boat = w.ships[1]!;
+    const full = readRange(0.6, GLASS);
+    at(90, full - 5);
+    expect(legible(w, boat, ours(w), GLASS)).toMatchObject({ ok: true });
+    at(90, full + 5);
+    expect(legible(w, boat, ours(w), GLASS)).toMatchObject({ ok: false, why: "too-far" });
+    at(150, full / 2 - 5); // 30 degrees off the line of the flag: half the range
+    const near = legible(w, boat, ours(w), GLASS);
+    expect(near.ok).toBe(true);
+    expect(near.angle).toBeCloseTo(30, 1);
+    expect(near.limit).toBeCloseTo(full / 2, 0);
+    expect(near.range).toBeCloseTo(full / 2 - 5, 1);
+    at(150, full / 2 + 5);
+    expect(legible(w, boat, ours(w), GLASS)).toMatchObject({ ok: false, why: "too-far" });
+    // By eye a boat's flag is read only close to.
+    at(90, 2 * CABLE);
+    expect(legible(w, boat, ours(w))).toMatchObject({ ok: false, why: "too-far" });
   });
 });

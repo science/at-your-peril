@@ -477,9 +477,17 @@ function panels(frame: Frame): void {
   const places: Record<string, string> = { masthead: "at her masthead", "main-topgallant": "at the main", "mizzen-topgallant": "at the mizzen" };
   signals.innerHTML = frame.ships.flatMap((x, i) => (x.hoists ?? []).map((h) => {
     const state = h.bendingOn !== undefined ? `bending on, ${Math.ceil(h.bendingOn)} s` : h.kind === "signal" ? (h.preparative ? "flying, preparative up" : "flying, executed") : "flying";
-    return `<div class="finding"><b>${esc(i === 0 ? "ship" : x.name)}</b> ${places[h.place] ?? h.place}: ${esc(h.meaning)}<br><span class="dim">${esc(h.flags.map((f) => f.name).join(", "))}; ${state}${h.answered ? "; answered" : ""}</span></div>`;
-  })).join("");
-  (signals.parentElement as HTMLElement).hidden = !frame.ships.some((x) => x.hoists?.length);
+    const glass: Record<string, string> = { unseen: "not yet seen aboard", seen: "seen, the midshipman's glass on it", read: "read", late: "read late", unread: "not made out" };
+    return `<div class="finding"><b>${esc(i === 0 ? "ship" : x.name)}</b> ${places[h.place] ?? h.place}: ${esc(h.meaning)}<br><span class="dim">${esc(h.flags.map((f) => f.name).join(", "))}; ${state}${h.answered ? "; answered" : ""}${h.state ? `; ${glass[h.state]}` : ""}</span></div>`;
+  })).join("") + frame.ships.filter((x) => x.sight).map((x) => {
+    // How her flags show to our glass now: the truth the midshipman's reading depends on.
+    const g = x.sight!, cab = (m: number) => (m / 185.2).toFixed(1);
+    const how = g.why === "edge-on" ? `edge-on (${Math.round(g.angle)}°): cannot be read at any distance`
+      : g.why === "too-far" ? `too far: ${cab(g.range)} cables, readable to ${cab(g.limit)} at ${Math.round(g.angle)}°`
+      : g.why ? g.why : `readable: ${Math.round(g.angle)}° to the eye, ${cab(g.range)} cables off, good to ${cab(g.limit)}`;
+    return `<div class="finding"><b>${esc(x.name)}</b>'s flags to our glass: ${how}${g.blindFor !== undefined ? `<br><span class="dim">blind ${Math.round(g.blindFor)} s (he warns at 60)</span>` : ""}</div>`;
+  }).join("");
+  (signals.parentElement as HTMLElement).hidden = !frame.ships.some((x) => x.hoists?.length || x.sight);
 
   officersPanel(frame);
 

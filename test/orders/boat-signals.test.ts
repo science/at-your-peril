@@ -9,7 +9,9 @@ import { Rng } from "../../src/core/rng.ts";
 import { CABLE, NAUTICAL_MILE } from "../../src/core/units.ts";
 import { awayBoat, layCourse, officerOf, recallBoat, signalAt } from "../../src/orders/boat-officer.ts";
 import { boatInPlace, boatsReport, boatVessel, FIRST_CUTTER, hoistOut } from "../../src/orders/boats.ts";
-import { answerSignal, hoistsFlying, hoistsOf, numberFor, signalFor, signalToAnswer, type Hoist } from "../../src/orders/signals.ts";
+import { answerSignal, GLASS, hoistsFlying, hoistsOf, legible, numberFor, signalFor, signalToAnswer, type Hoist } from "../../src/orders/signals.ts";
+import { describeEvent } from "../../src/present/text.ts";
+import { answerInquiry } from "../../src/orders/officers.ts";
 import { ours, stepWorld, type GameEvent, type World } from "../../src/orders/world.ts";
 import { frigateAtSea, sail } from "./support.ts";
 
@@ -30,6 +32,9 @@ function away(seed = 1, course?: Pt[]): World {
   return w;
 }
 const boat = (w: World) => boatVessel(w)!;
+/** Our ship put six miles off, beyond where a glass picks out a boat's flag: nobody reads her signals, and nobody answers. */
+const outOfSight = (w: World) => { ours(w).ship.x -= 6 * NAUTICAL_MILE; };
+const backInSight = (w: World) => { ours(w).ship.x += 6 * NAUTICAL_MILE; };
 const until = (w: World, done: () => boolean, most = 3600): GameEvent[] => {
   const events: GameEvent[] = [], end = w.t + most;
   while (!done() && w.t < end) events.push(...stepWorld(w));
@@ -67,6 +72,7 @@ describe("the course, laid so that the book has a signal for every turn", () => 
 describe("the cutter's signals as she leads", () => {
   it("a cable short of the turn he makes its signal with the preparative above; unanswered, he stands on a minute past the point, then hauls the preparative down and turns", () => {
     const w = away();
+    outOfSight(w);
     const o = officerOf(w)!;
     expect(hoistsOf(boat(w))).toEqual([]);
     until(w, () => hoistsOf(boat(w)).length === 1);
@@ -135,6 +141,7 @@ describe("the cutter's signals as she leads", () => {
 
   it("she signals every turn of her course, and at the last point that it is completed; that signal flies until it is answered", () => {
     const w = away();
+    outOfSight(w);
     const o = officerOf(w)!;
     const events = until(w, () => o.duty === "lying-to", 2 * 3600);
     expect(events.filter((e) => e.type === "BoatLyingTo")).toHaveLength(1);
@@ -147,6 +154,7 @@ describe("the cutter's signals as she leads", () => {
     expect(w.t - last.executed!).toBeLessThanOrEqual(0.5); // the executive is the lowering of his sails
     sail(w, 180);
     expect(last.down).toBeUndefined();
+    backInSight(w);
     answerSignal(w);
     sail(w, 30);
     expect(last.down).toBeDefined();
@@ -159,6 +167,8 @@ describe("the cutter's signals as she leads", () => {
     const leg = (bearing: number, m: number, from: Pt) => ({ x: from.x + m * Math.sin((bearing * Math.PI) / 180), y: from.y + m * Math.cos((bearing * Math.PI) / 180) });
     const p1 = leg(146, 300, start), p2 = leg(34, 500, p1), p3 = leg(110, 400, p2);
     awayBoat(w, FIRST_CUTTER, [p1, p2, p3]);
+    sail(w, 60, (t) => t.includes("BoatAway")); // she is on her boat rope until she casts off
+    outOfSight(w);
     const o = officerOf(w)!;
     until(w, () => o.leg === 1, 1200);
     const from = { ...o.course[0]! }, to = { ...o.course[1]! };
@@ -176,6 +186,15 @@ describe("the cutter's signals as she leads", () => {
 
 describe("the recall", () => {
   const recallOf = (w: World): Hoist | undefined => hoistsOf(ours(w)).find((h) => h.kind === "recall");
+  /** Sail on, the captain answering no to whatever he is asked (an open question would keep an officer's next remark waiting). */
+  const sailSayingNo = (w: World, seconds: number, stop: () => boolean = () => false): GameEvent[] => {
+    const events: GameEvent[] = [];
+    for (const end = w.t + seconds; w.t < end && !stop();) {
+      events.push(...stepWorld(w));
+      if (w.officers.inquiry) answerInquiry(w, false);
+    }
+    return events;
+  };
 
   it("is hoisted, and she goes on as she was until it flies; then she answers it and comes back", () => {
     const w = away();
@@ -186,17 +205,23 @@ describe("the recall", () => {
     expect(officerOf(w)!.duty).toBe("leading");
     expect(recallBoat(w)).toEqual({ ok: false, why: "hoisted" });
     expect(boatsReport(w, () => "")).toBe("The cutter is away, standing on her course; the recall is flying");
-    until(w, () => w.t >= r.up - 1, 60);
+    until(w, () => w.t >= r.up, 60);
     expect(officerOf(w)!.duty).toBe("leading");
-    sail(w, 2);
-    expect(officerOf(w)!.duty).toBe("returning");
+    // Her officer sees it 5 to 20 s after it flies, and has read it 10 to 30 s after that.
+    until(w, () => officerOf(w)!.duty === "returning", 120);
+    expect(w.t - r.up).toBeGreaterThanOrEqual(15);
+    expect(w.t - r.up).toBeLessThanOrEqual(50.5);
     expect(recallBoat(w)).toEqual({ ok: false, why: "returning" });
     const a = hoistsOf(boat(w)).find((h) => h.kind === "answer")!;
     expect(a).toMatchObject({ place: "masthead", answers: { vessel: ours(w).id, serial: r.serial } });
     expect(a.up - a.ordered).toBeLessThanOrEqual(20);
-    // The recall comes down once her answer is close up; her answer comes down after it.
-    until(w, () => r.down !== undefined, 30);
+    // The recall comes down once her answer is close up, and the midshipman reports it; her answer comes down after it.
+    const seen = until(w, () => r.down !== undefined, 30);
     expect(r.down!).toBeGreaterThanOrEqual(a.up);
+    const reports = seen.filter((e) => e.type === "RecallAnswered");
+    expect(reports).toHaveLength(1);
+    expect(reports[0]!.significance).toBe(1);
+    expect(describeEvent(reports[0]!, w)).toBe("Signal midshipman: The cutter answers our recall, sir.");
     sail(w, 1);
     expect(a.down).toBeDefined();
     sail(w, 1800, (t) => t.includes("BoatAlongside"));
@@ -208,22 +233,47 @@ describe("the recall", () => {
     until(w, () => hoistsFlying(boat(w), w.t).length === 1);
     const h = hoistsOf(boat(w))[0]!;
     recallBoat(w);
-    until(w, () => officerOf(w)!.duty === "returning", 60);
+    until(w, () => officerOf(w)!.duty === "returning", 120);
     expect(w.t - h.down!).toBeLessThanOrEqual(0.5);
     expect(officerOf(w)!.signal).toBeUndefined();
   });
 
-  it("further off than a ship's flags can be made out by eye (about 1.7 miles), she does not see it", () => {
+  it("further off than a ship's flags can be made out by eye (about 1.7 miles), she does not see it; the midshipman says she has not answered, and why", () => {
     const w = away();
+    w.officers.captainSailAt = 1e9; // bare poles are the captain's choice: the master has nothing to say of the sail
     sail(w, 60);
-    boat(w).ship.y -= 2 * NAUTICAL_MILE; // far to leeward
+    boat(w).ship.x += 2 * NAUTICAL_MILE; // far off on the ship's beam, where her flags show broadside
     recallBoat(w);
-    sail(w, 300);
+    const r = recallOf(w)!;
+    const said = sailSayingNo(w, 300);
     expect(officerOf(w)!.duty).toBe("leading");
-    expect(recallOf(w)!.down).toBeUndefined();
-    boat(w).ship.y += 2 * NAUTICAL_MILE - 6 * CABLE;
-    sail(w, 2);
+    expect(r.down).toBeUndefined();
+    const remarks = said.filter((e) => e.type === "Remark" && e.data!.kind === "recall-unanswered");
+    expect(remarks).toHaveLength(1);
+    expect(remarks[0]!.t - r.up).toBeGreaterThanOrEqual(90);
+    expect(remarks[0]!.t - r.up).toBeLessThan(92);
+    expect(describeEvent(remarks[0]!, w)).toBe("Signal midshipman: The cutter has not answered our recall, sir: she is too far off to read it.");
+    boat(w).ship.x -= 2 * NAUTICAL_MILE - 6 * CABLE;
+    sail(w, 55);
     expect(officerOf(w)!.duty).toBe("returning");
+  });
+
+  it("dead to leeward of the ship our flags are edge-on to her: she stands on, the midshipman says why, and she obeys once she has sailed out of the line", () => {
+    const w = away();
+    w.officers.captainSailAt = 1e9;
+    sail(w, 60);
+    boat(w).ship.x = ours(w).ship.x;
+    boat(w).ship.y = ours(w).ship.y - 8 * CABLE; // the wind is north, and the ship lies to: her flags stream south, straight at the boat
+    expect(legible(w, ours(w), boat(w), GLASS)).toMatchObject({ ok: false, why: "edge-on" });
+    recallBoat(w);
+    const r = recallOf(w)!;
+    const said = sailSayingNo(w, 600, () => officerOf(w)!.duty === "returning");
+    expect(officerOf(w)!.duty).toBe("returning");
+    expect(w.t - r.up).toBeGreaterThan(100); // she had to sail out of the line first
+    expect(legible(w, ours(w), boat(w), GLASS).ok).toBe(true);
+    const remarks = said.filter((e) => e.type === "Remark" && e.data!.kind === "recall-unanswered");
+    expect(remarks).toHaveLength(1);
+    expect(describeEvent(remarks[0]!, w)).toBe("Signal midshipman: The cutter has not answered our recall, sir: our flags blow straight toward her.");
   });
 
   it("lying to at the end of her course she sees it too, makes sail and comes back", () => {

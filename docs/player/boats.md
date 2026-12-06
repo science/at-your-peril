@@ -11,8 +11,8 @@ a jolly boat. Only the first cutter is in use so far: a 25 ft clinker-built boat
 and two lug sails, and a crew of ten.
 
 You can hoist the cutter out, send her away under her own officer, recall her, and hoist her in
-again. She signals each turn of her course with flags; reading and answering them aboard the
-ship comes next.
+again. She signals each turn of her course with flags, and your lookout and signal midshipman
+see, read and answer them: see [Signals](signals.md).
 
 ## Hoisting out
 
@@ -93,9 +93,9 @@ comes down. At the turning point the midshipman looks for it:
 The signal itself comes down half a minute after the turn. The last one, 70, flies until it is
 answered.
 
-Nobody aboard your ship reads or answers her signals yet: the signal midshipman comes with the
-next step of the game. Until then she waits her minute at every turn. The god view shows her
-flags and what they say (see [The god view](god-view.md)).
+Aboard your ship the masthead lookout hails each hoist and the signal midshipman reads it,
+answers it and reports it to you. When he cannot read her flags he tells you why and proposes
+what to do. All of that is on the [Signals](signals.md) page.
 
 At the end of the course he lowers his sails and you are told: "The cutter has lowered her
 sails, sir: she lies to." Her crew hold her with the oars, so she makes no way ahead or astern
@@ -144,11 +144,15 @@ tapering flag that stands for her) over a weft (a flag tied in the middle so tha
 knot) at the main topgallant masthead, and you hear "Recall the cutter, aye aye, sir. Her
 pendant over the weft, at the main." Bending it on and sending it up takes 20 to 40 seconds.
 
-The cutter goes on as she was until the recall flies and her midshipman sees it. He can make
-out a ship's flags by eye at up to about 1.7 nautical miles; further off than that she does not
-see it and stands on. When he sees it he hoists the answering pendant, hauls down any signal of
-his own, and turns back. Your recall comes down when his answer is seen. If you give the order
-again before then you are told "The recall's flying, sir: she has not answered it yet."
+The cutter goes on as she was until the recall flies and her midshipman has seen and read it.
+He notices a hoist at your masthead 5 to 20 seconds after it flies, if he is within about 1.7
+nautical miles, and has read it with his glass 10 to 30 seconds after that, unless your flags
+are end-on to him (see [Signals](signals.md)). Then he hoists the answering pendant, hauls down
+any signal of his own, and turns back. Your recall comes down when his answer is seen, and you
+hear "The cutter answers our recall, sir." So she turns back between 35 and 90 seconds after
+your order. If you give the order again before then you are told "The recall's flying, sir: she
+has not answered it yet." If a minute and a half passes and she cannot read it from where she
+is, the signal midshipman tells you why.
 
 A cutter still on her boat rope making sail is within hail, so she is told by voice: her sails
 come down again and no flags are used.
