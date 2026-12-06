@@ -144,6 +144,9 @@ A coded commander for the cutter: a midshipman with her crew. No AI.
 
 ### 4. The master keeps station astern (C5)
 
+(2026-12-06: the station keeping itself is now built by `keeping-station.md`, for any vessel;
+C5c wires the cutter in as the vessel kept station on and adds "follow her motions".)
+
 A new task for the master, in `src/crew/`, beside laying her aboard: "keep station two cables
 astern of her". He aims at a point astern of the cutter on her track, and controls speed by the
 sail plan and by spilling sails, reusing the ladder of spilled sails in `src/crew/alongside.ts`.

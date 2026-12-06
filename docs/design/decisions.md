@@ -3,6 +3,24 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-06 (keeping station: approved, K0 to K8)
+
+`docs/design/keeping-station.md`, asked for by the user after playing the hoy with the canvas in
+his own hands. The user's decisions:
+
+- **"Match speed with the hoy" keeps her bearing,** not only her speed: the master takes out the
+  drift ahead or astern, so a vessel abeam stays abeam. The captain keeps the helm.
+- **Stations, closing and separating are one engine.** "Keep station two cables astern of her",
+  "close on the hoy at 1 knot until we are 1 cable distant" (close, then match speed), "separate
+  from the hoy at 1 knot until we are 3 cables off". The interpreters are taught many phrasings.
+- **Shivering and filling take the time to brace the yards round.** The hoy's par is re-measured.
+
+The plan's own recommendations, open to the user's amendment: closing with no rate is the best
+safe speed easing to half a knot over the last cable, and with no distance stops at a cable;
+separating with no distance goes on; close, separate and stations are conned by the master (a
+helm order belays them), match speed is a sail order; "make for" and "chase" a vessel under way
+mean close on her. C5c of `the-boat-ahead.md` uses this engine instead of building its own.
+
 ## 2026-12-06 (quarters: noticing in action, Q1 to Q5)
 
 `docs/design/quarters.md`, approved by the user on 2026-12-05 after the master and the officer of
