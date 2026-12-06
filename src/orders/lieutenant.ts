@@ -176,8 +176,8 @@ function needsReckoning(world: World, l: LieutenantState, ordered: boolean, even
 function standingIntoDanger(world: World, l: LieutenantState): Seen | null {
   const r = l.reckoning!;
   const now = world.t;
-  // The vessel she is laying aboard, or lies grappled to, is meant to be close.
-  const meant = world.crew.task?.kind === "alongside" ? world.crew.task.vessel : world.grapple && world.grapple.phase !== "taken" ? world.grapple.target : null;
+  // The vessel she is laying aboard, or grappled to (taken or not, until she is cast off), is meant to be close.
+  const meant = world.crew.task?.kind === "alongside" ? world.crew.task.vessel : world.grapple?.target ?? null;
   const close = r.closest.filter((c) => c.distance < DANGER_CLEARANCE && c.t > now && c.object !== meant).sort((a, b) => a.t - b.t)[0];
   if (!close) { l.danger = null; return null; }
   const o = world.objects.find((x) => x.id === close.object)!;

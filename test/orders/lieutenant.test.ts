@@ -327,6 +327,17 @@ describe("the time allowed", () => {
     });
   }
 
+  it("the hoy taken and still lashed alongside: the master does not warn that she may touch her", () => {
+    const w = createTrial("hoy");
+    issueOrder(w, { kind: "make-sail", preset: "plain sail" });
+    issueOrder(w, { kind: "sail-course" });
+    expect(boardHer(w).some((e) => e.type === "Finished")).toBe(true);
+    expect(w.grapple?.phase).toBe("taken");
+    const after: GameEvent[] = [];
+    for (const end = w.t + 600; w.t < end;) after.push(...stepWorld(w));
+    expect(after.filter((e) => e.type === "Inquiry" && e.data?.kind === "standing-into-danger" && (e.data?.facts as { object?: string } | undefined)?.object === "hoy")).toEqual([]);
+  });
+
   it("hove to for most of an hour: he warns once the estimate is past the time allowed, and after a no only as it doubles", () => {
     const w = trialAt("windward-leeward", 1, { across: 0, up: 700 }, 343);
     issueOrder(w, { kind: "make-sail", preset: "plain sail" });

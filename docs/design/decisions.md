@@ -22,7 +22,7 @@ Built as `working-the-sails.md` section 2 planned, with these choices:
   out-and-back with the tide 1189 to 1178, triangle 5434 to 5443, narrows and the hoy
   unchanged, bring-to 2069 to 2071.
 - **The master does not warn of danger from the vessel he is laying aboard or lies grappled
-  to.** The new sail timings made the officers reckon again while she lay lashed to the hoy,
+  to,** taken or not, until she is cast off. The new sail timings made the officers reckon again while she lay lashed to the hoy,
   and the master warned that she might touch it. The danger check now leaves that vessel out
   (`src/orders/lieutenant.ts`).
 
