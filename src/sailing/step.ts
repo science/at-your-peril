@@ -181,13 +181,17 @@ export function stepShip(ship: ShipState, cls: ShipClass, env: Env, dt: number, 
   const fn = Math.abs(u) / Math.sqrt(G * hull.lwl);
   const headSea = 0.3 + 0.7 * Math.max(0, Math.cos(toRad(ref.twa)));
   const heelRad = toRad(ship.heel);
-  const resistance =
+  const m = hull.displacement;
+  const mx = m * (1 + hull.addedMassSurge);
+  const my = m * (1 + hull.addedMassSway);
+  const resistance = toRest(
     hull.resistanceCoeff * u * u *
     (1 + hull.waveCoeff * Math.max(0, fn - 0.25) ** 2) *
     (1 + (hull.foulFactor - 1) * ship.fouling) *
     addedResistanceFactor(env.waveHeight, hull.lwl, headSea, hull.seawayCoeff) *
     (1 + 1.5 * Math.sin(heelRad) ** 2) *
-    (u < 0 ? STERN_RESISTANCE : 1);
+    (u < 0 ? STERN_RESISTANCE : 1),
+    mx, u, dt);
   X -= Math.sign(u) * resistance;
   const resist: Force = { x: -Math.sign(u) * resistance, y: 0, n: 0 };
   // The hull as a (very) low-aspect wing: lift ≈ k·u·v at small leeway, falling away to nothing
@@ -195,7 +199,7 @@ export function stepShip(ship: ShipState, cls: ShipClass, env: Env, dt: number, 
   const flow2 = u * u + v * v;
   const beta = Math.atan2(v, Math.abs(u) + 1e-9);
   const yLift = -hull.lateralCoeff * flow2 * hullLiftShape(beta);
-  const yCross = -hull.crossflowCoeff * v * Math.abs(v);
+  const yCross = -Math.sign(v) * toRest(hull.crossflowCoeff * v * v, my, v, dt);
   Y += yLift + yCross;
   const crossflow: Force = { x: 0, y: yCross, n: 0 };
   // Lift acts well forward (toward whichever end leads); cross-flow drag acts amidships. So the
@@ -207,10 +211,13 @@ export function stepShip(ship: ShipState, cls: ShipClass, env: Env, dt: number, 
   X += induced.x;
 
   // Rudder, yaw damping, sea disturbance.
-  const m = hull.displacement;
   const iz = m * hull.yawGyration ** 2;
   const rudderForce: Force = { x: 0, y: 0, n: rudder.coeff * u * Math.abs(u) * toRad(ship.rudder) };
-  const damping: Force = { x: 0, y: 0, n: -(rudder.yawDamping * (Math.abs(u) + YAW_DAMPING_SPEED_FLOOR) * ship.r + rudder.yawDampingQuad * ship.r * Math.abs(ship.r)) };
+  const turn = Math.abs(ship.r);
+  const damping: Force = {
+    x: 0, y: 0,
+    n: -Math.sign(ship.r) * toRest(rudder.yawDamping * (Math.abs(u) + YAW_DAMPING_SPEED_FLOOR) * turn + rudder.yawDampingQuad * turn * turn, iz, ship.r, dt),
+  };
   N += rudderForce.n + damping.n;
   // Sea: her head is knocked about in an oscillation near the wave period, with an amplitude
   // that wanders slowly. Applied to the heading directly (a yaw rate added to her own), so it
@@ -227,8 +234,6 @@ export function stepShip(ship: ShipState, cls: ShipClass, env: Env, dt: number, 
   }
 
   // Integrate (semi-implicit Euler).
-  const mx = m * (1 + hull.addedMassSurge);
-  const my = m * (1 + hull.addedMassSway);
   const du = (X + my * v * ship.r) / mx;
   const dv = (Y - mx * u * ship.r) / my;
   const dr = N / iz;
@@ -277,6 +282,18 @@ export function stepShip(ship: ShipState, cls: ShipClass, env: Env, dt: number, 
     sailForces,
     canvas,
   };
+}
+
+/**
+ * A drag held to the most that brings the motion it opposes to rest in one step: a force (N)
+ * against a way through the water (m/s) with the mass moved, or a moment (N·m) against a rate of
+ * turn (rad/s) with the moment of inertia. The step is explicit, so a drag that grows with the
+ * square of the speed could otherwise throw a light hull astern within one step, and then grow
+ * without limit. The frigate never comes near the limit: her games replay to the same hashes
+ * with and without it (`./scripts/test.sh golden`).
+ */
+function toRest(drag: number, mass: number, speed: number, dt: number): number {
+  return Math.min(drag, (mass * Math.abs(speed)) / dt);
 }
 
 const HULL_STALL = toRad(20); // leeway angle of peak hull lift

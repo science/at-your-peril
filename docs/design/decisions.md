@@ -118,6 +118,24 @@ the watch kept interrupting a captain steering for the hoy. Built so far:
   warns of the hoy's buoy but not of the hoy, the hard-blow warning, the boarders, the retreat);
   help and the player guide (`officers.md` "In action", `boarding.md` "Quarters", `status.md`).
 
+## 2026-12-06 (C3a: light hulls stay stable)
+
+- **A drag never reverses the motion it opposes within one step** (`toRest` in
+  `src/sailing/step.ts`). The plan asked for this of surge resistance. I applied the same limit
+  to cross-flow drag (sideways) and to yaw damping (turning), because a boat-sized test hull
+  showed both overshoot in the same way: a 7 m boat's yaw settles in under half a second, less
+  than one step. The limit makes the step safe, not exact: if the cutter's calibration (C3c)
+  shows her turning wrongly because of it, the remedy is to integrate the damping implicitly,
+  which would change the Apollo's figures in the last decimal places and so needs its own
+  decision.
+- **The Apollo is unchanged:** the golden check gives the same ten hashes before and after.
+- **A new class's seaway coefficient starts from `scaledSeawayCoeff`** (`src/sea/effects.ts`):
+  the Apollo's, times the ratio of B²·L / resistanceCoeff. It assumes the two hulls are compared
+  at the same speed, which is what gave the plan's figure of about 27 for the cutter. The rule
+  is written up in `docs/references/sailing-models.md`.
+- The test hull in `test/sailing/light-hull.test.ts` is the frigate scaled to a boat but
+  keeping the frigate's seaway coefficient: the case that returned NaN in the spike.
+
 ## 2026-12-06 (the boat ahead: approved; the golden check)
 
 `docs/design/the-boat-ahead.md` (C3 to C5, G2 to G5) was approved by the user with every

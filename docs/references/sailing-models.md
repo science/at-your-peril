@@ -157,6 +157,19 @@ close-reefed topsails, more as sail is reduced further. *Use:* the force 7 leewa
 - A seaway added-resistance coefficient (`hull.seawayCoeff`, ≈ 268) carries most of the speed
   loss at force 7. Without it the ship made 8.5 kn there; with only the speed target, the fit
   reached 4 kn by stalling the hull at 22° leeway, which the force 7 leeway target now rules out.
+- **The seaway coefficient belongs to the hull it was fitted to.** Added resistance in waves
+  goes as ρ·g·H²·B²/L (H the wave height, B the beam, L the waterline length). The model writes
+  it as a share of still-water resistance, `seawayCoeff`·(H/L)²·`resistanceCoeff`·u². For two
+  hulls to agree at one speed, the coefficient must go as B²·L / `resistanceCoeff`. A new class
+  takes its first figure from `scaledSeawayCoeff(hull, APOLLO.hull)` in `src/sea/effects.ts`,
+  and calibration may then refine it. The frigate's 268 becomes about 27 for a 25 ft cutter;
+  used untouched it gives the boat some twenty times her resistance in a force 5 sea.
+- **Drags never reverse what they oppose within one step** (`toRest` in `src/sailing/step.ts`).
+  The step is explicit: each force is worked out from the speeds at the start of the half second.
+  A drag that grows with the square of the speed can then exceed what stops a light hull in one
+  step, throw her astern, and grow without limit (the NaN a first cutter returned). Surge
+  resistance, cross-flow drag and yaw damping are each held to what brings their motion to rest.
+  The Apollo never reaches the limit; her golden hashes are the same with and without it.
 - `rig.efficiency` sits at its upper bound (1.5), which suggests the estimated sail areas are
   low.
 - Best course to windward at force 5: 5.5 points, making good 68°. Weatherly against the

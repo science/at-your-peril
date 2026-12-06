@@ -230,7 +230,8 @@ up, beside the hoy.
 Each step follows the red/green cycle, ends with a green `./scripts/test.sh` and a push, and
 brings its god-view layer, its help topic and its player-guide page.
 
-1. **C3a, light hulls stay stable.** The guard against resistance reversing her way in one step,
+1. **C3a, light hulls stay stable** (built 2026-12-06; cross-flow drag and yaw damping are
+   guarded as well as surge resistance, and the rule is `scaledSeawayCoeff`). The guard against resistance reversing her way in one step,
    and the rule for a class's `seawayCoeff` (scaled from the Apollo's by ρgH²B²/L) written into
    the calibration notes. Tests: the Apollo's trials and golden replays unchanged; a 7 m hull in
    a force 6 sea stays finite.
