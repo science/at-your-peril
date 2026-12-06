@@ -61,3 +61,26 @@ export function contextFor(world: World): ParseContext {
   if (kept && marks.some((m) => m.id === kept)) ctx.kept = kept;
   return ctx;
 }
+
+/** "Her", no vessel named: the quarry, then the vessel kept station on, then the only vessel in sight. */
+export function herVessel(ctx: ParseContext): string | undefined {
+  return ctx.quarry ?? ctx.kept ?? (ctx.vessels?.length === 1 ? ctx.vessels[0] : undefined);
+}
+
+/**
+ * The master's question when the vessel meant is not plain ("her" with several in sight, or a name
+ * none in sight answers to): he names the vessels he can see, so the captain can name one.
+ */
+export function whichVessel(ctx: ParseContext, sir = true): string {
+  const names = (ctx.vessels ?? []).map((id) => ctx.marks.find((m) => m.id === id)?.name ?? id);
+  const s = sir ? ", sir" : "";
+  if (names.length === 0) return `I see no vessel hereabouts${s}.`;
+  if (names.length === 1) return `Which vessel${s}? I see only ${names[0]}.`;
+  return `Which vessel${s}, ${names.slice(0, -1).join(", ")} or ${names[names.length - 1]}?`;
+}
+
+/**
+ * Kinds of vessel the captain might name ("go after the ketch"): in words read only after Jev, one
+ * of these with no vessel in sight answering to it is a vessel not seen, and he asks which.
+ */
+export const VESSEL_KINDS = /\b(?:ketch|brig|brigantine|schooner|sloop|cutter|lugger|hoy|yawl|snow|barque|bark|xebec|felucca|polacre|corvette|frigate|privateer|merchantman|indiaman|galliot|galley|pinnace|smack|prize|chasse marée)\b/;

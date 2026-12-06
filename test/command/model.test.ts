@@ -50,6 +50,10 @@ describe("the model's structured output as a reply", () => {
 
   it("tells the model which marks are vessels, and who 'her' is", () => {
     expect(modelRequestKey("match her speed", ctx).situation).toContain('Vessels in sight: "hoy". "Her", with no vessel named, means "hoy".');
+    const two = { ...ctx, vessels: ["hoy", "boat"] };
+    expect(modelRequestKey("match her speed", two).situation).toContain('Vessels in sight: "hoy", "boat". "Her" alone names no one of them.');
+    expect(modelRequestKey("match her speed", { ...ctx, vessels: undefined }).situation).toContain("Vessels in sight: none.");
+    expect(modelRequestKey("close on her", ctx).system).toContain('"Which vessel, sir, the hoy or the cutter?"');
   });
 
   it("turns a missing value into a question rather than an order", () => {

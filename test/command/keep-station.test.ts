@@ -91,6 +91,51 @@ describe("which vessel", () => {
     expect(parse("match her speed", { ...two, kept: "cutter", quarry: "hoy" })).toEqual(exact({ mode: "match" }));
   });
 
+  describe("when the vessel is not plain, the master names those in sight", () => {
+    const two: ParseContext = { ...CTX, marks: [...CTX.marks, { id: "cutter", name: "the cutter", aliases: ["cutter"] }], vessels: ["hoy", "cutter"] };
+    const three: ParseContext = { ...two, marks: [...two.marks, { id: "ketch", name: "the ketch", aliases: ["ketch"] }], vessels: ["hoy", "cutter", "ketch"] };
+    const asked = (line: string, ctx: ParseContext, verb = "keep-station") => {
+      const r = parse(line, ctx);
+      expect(r, line).toMatchObject({ status: "clarify", verb });
+      return (r as { question: string }).question;
+    };
+
+    it("\"her\", two vessels in sight: \"Which vessel, sir, the hoy or the cutter?\"", () => {
+      expect(asked("close on her", two)).toBe("Which vessel, sir, the hoy or the cutter?");
+      expect(asked("match her speed", two)).toBe("Which vessel, sir, the hoy or the cutter?");
+      expect(asked("keep station on her lee beam", two)).toBe("Which vessel, sir, the hoy or the cutter?");
+      expect(asked("lay her aboard", two, "lay-aboard")).toBe("Which vessel, sir, the hoy or the cutter?");
+    });
+
+    it("three in sight: all three named", () => {
+      expect(asked("chase her", three)).toBe("Which vessel, sir, the hoy, the cutter or the ketch?");
+    });
+
+    it("a vessel named that is not in sight: the same question", () => {
+      expect(asked("close on the ketch", two)).toBe("Which vessel, sir, the hoy or the cutter?");
+      expect(asked("separate from the brig at 1 knot", two)).toBe("Which vessel, sir, the hoy or the cutter?");
+      expect(asked("lay the ketch aboard", two, "lay-aboard")).toBe("Which vessel, sir, the hoy or the cutter?");
+      expect(asked("lay aboard the ketch", two, "lay-aboard")).toBe("Which vessel, sir, the hoy or the cutter?");
+    });
+
+    it("one in sight: \"her\" is she; a name not in sight is asked about, naming her", () => {
+      expect(parse("close on her")).toEqual(exact({ mode: "close" }));
+      expect(asked("close on the ketch", CTX)).toBe("Which vessel, sir? I see only the hoy.");
+    });
+
+    it("none in sight: he says so", () => {
+      const none: ParseContext = { presets: CTX.presets, marks: [{ id: "1", name: "No. 1", aliases: [] }] };
+      expect(asked("close on her", none)).toBe("I see no vessel hereabouts, sir.");
+      expect(asked("close on the ketch", none)).toBe("I see no vessel hereabouts, sir.");
+    });
+
+    it("words that are not a vessel's name are not taken for one", () => {
+      expect(parse("close hauled").status).toBe("exact");
+      expect(parse("close the range").status).toBe("exact"); // "her", the only vessel
+      expect(parse("close her up to the wind")).not.toMatchObject({ status: "clarify", verb: "keep-station" });
+    });
+  });
+
   it("words the order cannot hold are not guessed at", () => {
     expect(parse("close on the hoy and fire")).not.toMatchObject({ status: "exact" });
     expect(parse("keep station on the hoy at 2 knots").status).not.toBe("exact"); // a station holds no rate

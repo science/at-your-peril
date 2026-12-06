@@ -2054,6 +2054,25 @@
       "model": []
     },
     {
+      "id": "which-vessel",
+      "section": "station",
+      "status": "active",
+      "canonical": "close on the ketch",
+      "expect": {
+        "kind": "clarify",
+        "verb": "keep-station"
+      },
+      "lexicon": [
+        "close on the ketch",
+        "match speed with the brig",
+        "keep station astern of the schooner"
+      ],
+      "jev": [],
+      "model": [
+        "shadow that lugger off the bow, a cable or so astern of her"
+      ]
+    },
+    {
       "id": "no-order",
       "section": "traps",
       "status": "active",

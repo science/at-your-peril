@@ -145,6 +145,10 @@ Record new decisions in `docs/design/decisions.md` as they are made.
   `docs/player/station-keeping.md`. Waiting on the user: the four defaults at the end of
   `keeping-station.md` (close with no rate or distance, separate with no distance, conned vs
   match, make for a vessel = close).
+- **Done 2026-12-06 (which vessel):** when the vessel meant is not plain ("her" with several in
+  sight, or a vessel named that none in sight answers to), the master names those in sight:
+  "Which vessel, sir, the hoy or the cutter?" (`whichVessel` in `src/command/context.ts`; offline,
+  Jev and Claude).
 - **Done 2026-12-06 (quarters, Q1 to Q5):** `docs/design/quarters.md`, after the user found
   the officers interrupting a chase of the hoy by hand. The forecasts measure a vessel under way
   where she will be (`reckoning.ts`). "Beat to quarters" / "clear for action" and "beat the
@@ -369,8 +373,8 @@ These project-specific rules apply on top of the cycle above:
 `./scripts/test.sh unit|typecheck|trials|viz`. For a single file, `npx vitest run <path>`. Do not
 run test runners by hand when the script covers them.
 
-**Test counts** (keep these current when adding tests): 2448 in 127 files, plus 15 browser tests and
-1 live Jev test skipped by default: architecture 4, cli 177, command 1401, contact 13, core 60, crew
+**Test counts** (keep these current when adding tests): 2463 in 127 files, plus 15 browser tests and
+1 live Jev test skipped by default: architecture 4, cli 177, command 1416, contact 13, core 60, crew
 122, exercise 99, inspect 25, objects 11, orders 263, present 23, sailing 86, scripts 7, sea 6, ship 41,
 time 14, trials 39, viz 45, weather 12.
 

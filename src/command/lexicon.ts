@@ -9,7 +9,7 @@
 import type { Intent, IntentKind } from "../orders/directive.ts";
 import { parseCourse } from "./compass.ts";
 import { findDistance, parseDistance } from "../core/distance.ts";
-import type { ParseContext } from "./context.ts";
+import { herVessel, whichVessel, type ParseContext } from "./context.ts";
 import { parseAmount, parseMark, parsePreset, parseRelative, parseSide, readStationWords } from "./slots.ts";
 import type { StationMode } from "../crew/station.ts";
 import { POINT } from "../core/angles.ts";
@@ -232,9 +232,11 @@ const FRAMES: Frame[] = [
       const side = ours ? (ours === "larboard" ? "starboard" : "larboard") : null;
       const name = m[1]!.replace(/^(?:of|to) /, "");
       const make = (target: string): Intent => (side ? { kind: "lay-aboard", target, side } : { kind: "lay-aboard", target });
-      const her = ctx.quarry ?? ctx.kept ?? (ctx.vessels?.length === 1 ? ctx.vessels[0] : undefined);
-      if (name === "") return her ? make(her) : { missing: "Lay what aboard, sir?" };
-      return target(name, ctx, "Lay what aboard, sir?", make);
+      const her = herVessel(ctx);
+      if (name === "") return her ? make(her) : { missing: whichVessel(ctx) };
+      const id = parseMark(name, ctx);
+      if (id) return make(id);
+      return looksLikeName(name.split(" ")) ? { missing: whichVessel(ctx) } : null;
     },
   },
   {
@@ -244,7 +246,9 @@ const FRAMES: Frame[] = [
     read: (rest, ctx) => {
       const m = /^(.+) (?:aboard|alongside)$/.exec(rest);
       const id = m ? parseMark(m[1]!, ctx) : null;
-      return id ? { kind: "lay-aboard", target: id } : null;
+      if (id) return { kind: "lay-aboard", target: id };
+      // A vessel named that is not in sight: which, then, of those that are.
+      return m && looksLikeName(m[1]!.split(" ")) ? { missing: whichVessel(ctx) } : null;
     },
   },
   {
@@ -304,6 +308,20 @@ function sailWork(work: SailWork, plansFirst = false) {
   };
 }
 
+/**
+ * Words that could be a vessel's name, a type or a proper name ("ketch", "the brig", "la gloire"):
+ * one or two words, none of them the sea's or the order's own words. Anything else left over in an
+ * order is not taken for a name, and goes to the tiers above.
+ */
+const NOT_A_NAME = new Set(["up", "down", "in", "out", "off", "away", "on", "to", "wind", "hauled", "reef", "reefed", "sail", "sails",
+  "topsail", "topsails", "course", "courses", "range", "distance", "gap", "beam", "quarter", "bow", "astern", "ahead", "abeam",
+  "lee", "weather", "starboard", "larboard", "port", "side", "tack", "about", "her", "she", "it", "them", "us", "and", "then",
+  "fire", "guns", "gunports", "ports", "hatches", "quarters", "action", "speed", "knot", "knots", "cable", "cables", "yards"]);
+function looksLikeName(words: string[]): boolean {
+  const named = words.filter((x) => x !== "the" && x !== "a");
+  return named.length >= 1 && named.length <= 2 && named.every((x) => /^[a-z]+$/.test(x) && !NOT_A_NAME.has(x));
+}
+
 /** Words a station order may hold that carry no value: "match speed with the hoy", "keep station on her". */
 const STATION_FILL = new Set(["with", "on", "upon", "from", "of", "the", "to", "after", "our", "us", "her"]);
 
@@ -315,13 +333,16 @@ const STATION_FILL = new Set(["with", "on", "upon", "from", "of", "the", "to", "
 function stationOrder(mode: StationMode) {
   return (rest: string, ctx: ParseContext): SlotResult => {
     const w = readStationWords(rest, ctx);
-    if (w.rest.some((x) => !STATION_FILL.has(x) && !(mode === "match" && x === "speed"))) return null;
+    const unread = w.rest.filter((x) => !STATION_FILL.has(x) && !(mode === "match" && x === "speed"));
+    // Words left that could only be a vessel's name ("the ketch"), none in sight answering to it: which, then.
+    if (unread.length && !w.vessel && looksLikeName(unread)) return { missing: whichVessel(ctx) };
+    if (unread.length) return null;
     // A buoy or mark boat is no vessel to keep station on: "run down to the mark boat" is not read here.
     if (w.vessel && !ctx.vessels?.includes(w.vessel)) return null;
     if (mode !== "station" && w.position) return null;
     if ((mode === "match" || mode === "station") && (w.rateKn !== undefined || w.until !== undefined)) return null;
-    const target = w.vessel ?? ctx.quarry ?? ctx.kept ?? (ctx.vessels?.length === 1 ? ctx.vessels[0] : undefined);
-    if (!target) return { missing: "Which vessel, sir?" };
+    const target = w.vessel ?? herVessel(ctx);
+    if (!target) return { missing: whichVessel(ctx) };
     const intent: Intent = { kind: "keep-station", target, mode };
     if (w.position) intent.position = w.position;
     if (w.rateKn !== undefined) intent.rateKn = w.rateKn;

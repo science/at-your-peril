@@ -10,7 +10,7 @@ import { POINT } from "../core/angles.ts";
 import type { Intent, IntentKind } from "../orders/directive.ts";
 import { findCourse } from "./compass.ts";
 import { findDistance as findRun } from "../core/distance.ts";
-import type { ParseContext } from "./context.ts";
+import { herVessel, VESSEL_KINDS, whichVessel, type ParseContext } from "./context.ts";
 import { markOfLabel, type JevAnswers, type Verb } from "./jev.ts";
 import { isSailGroup } from "../ship/groups.ts";
 import { findAmount, findDistance, findMark, findPreset, findRelative, findSailStep, findSailWork, findSide, readStationWords, type StationWords } from "./slots.ts";
@@ -114,8 +114,21 @@ function stationMode(clause: string, w: StationWords): StationMode | null {
   return null;
 }
 
-/** "Her", no vessel named: the quarry, then the vessel kept station on, then the only vessel in sight. */
-const herVessel = (ctx: ParseContext) => ctx.quarry ?? ctx.kept ?? (ctx.vessels?.length === 1 ? ctx.vessels[0] : undefined);
+/**
+ * The vessel a station order or a boarding means: a vessel in sight that is named; else, if the
+ * words name a kind of vessel none in sight answers to, or a mark that is no vessel, a question
+ * naming those in sight; else "her" (herVessel), or that question if "her" is not plain.
+ */
+function vesselMeant(clause: string, ctx: ParseContext, named: string | null): { id: string } | { ask: string } {
+  if (named && ctx.vessels?.includes(named)) return { id: named };
+  if (named) {
+    const name = ctx.marks.find((m) => m.id === named)?.name ?? named;
+    return { ask: `${name.charAt(0).toUpperCase()}${name.slice(1)} is no vessel, sir. ${whichVessel(ctx, false)}` };
+  }
+  if (VESSEL_KINDS.test(clause)) return { ask: whichVessel(ctx) };
+  const her = herVessel(ctx);
+  return her ? { id: her } : { ask: whichVessel(ctx) };
+}
 
 /** Read the order's values from the clause, now that the verb is known. `mode`: the kind of station if the words give none. */
 function values(verb: Verb, clause: string, a: JevAnswers, ctx: ParseContext, mode?: StationMode): JevOutcome {
@@ -195,8 +208,9 @@ function values(verb: Verb, clause: string, a: JevAnswers, ctx: ParseContext, mo
     }
     case "keep_station": {
       const w = readStationWords(clause, ctx);
-      const target = mark() ?? w.vessel ?? herVessel(ctx);
-      if (!target) return ask("Which vessel, sir?");
+      const meant = vesselMeant(clause, ctx, mark() ?? w.vessel ?? null);
+      if ("ask" in meant) return ask(meant.ask);
+      const target = meant.id;
       const m = stationMode(clause, w) ?? mode;
       if (!m) return ask("Beg pardon, sir: match her speed, keep station on her, close her, or open from her?");
       const intent: Intent = { kind: "keep-station", target, mode: m };
@@ -208,8 +222,9 @@ function values(verb: Verb, clause: string, a: JevAnswers, ctx: ParseContext, mo
       return ok(intent);
     }
     case "lay_aboard": {
-      const target = mark() ?? herVessel(ctx);
-      if (!target) return ask("Lay what aboard, sir?");
+      const meant = vesselMeant(clause, ctx, mark());
+      if ("ask" in meant) return ask(meant.ask);
+      const target = meant.id;
       // "Starboard side to" is our side against her: she lies on our starboard, we on her larboard.
       const to = /\b(larboard|port|starboard) side to\b/.exec(clause);
       const ours = to ? findSide(to[1]!) : null;

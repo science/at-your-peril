@@ -8,7 +8,7 @@
  */
 import { z } from "zod";
 import type { Intent, IntentKind } from "../orders/directive.ts";
-import type { ParseContext } from "./context.ts";
+import { herVessel, type ParseContext } from "./context.ts";
 import type { Reply } from "./reply.ts";
 import { canonicalSails } from "../ship/groups.ts";
 import { findStationDistance } from "./slots.ts";
@@ -86,16 +86,16 @@ The order kinds and their fields (set every field not used to null):
 - "belay": cancel the last order.
 
 Only name marks and sail plans listed in the situation. If the captain names a mark that is not listed, or one that fits several, return "clarify".
-"Her", with no vessel named, means the vessel the situation says.
+"Her", with no vessel named, means the vessel the situation says. If the situation says no vessel for "her", or the vessel named is not listed as a vessel in sight, return "clarify" with clarify_about the order kind, and in "words" ask which vessel, naming every vessel in sight by its name: "Which vessel, sir, the hoy or the cutter?", or with one in sight "Which vessel, sir? I see only the hoy."
 Never drop part of an order. If the captain gives something these orders cannot hold, such as a speed for any order but "keep-station" ("steer east at 4 knots"), or a time ("for twenty minutes"), return "clarify" and ask about it.`;
 
 /** The situation the captain can see, for the user turn. */
 function situation(ctx: ParseContext): string {
   const marks = ctx.marks.map((m) => `- id "${m.id}": ${[m.name, ...m.aliases].join(", also called ")}`).join("\n") || "- none in sight";
-  const her = ctx.quarry ?? ctx.kept ?? (ctx.vessels?.length === 1 ? ctx.vessels[0] : undefined);
+  const her = herVessel(ctx);
   const vessels = ctx.vessels?.length
-    ? `\nVessels in sight: ${ctx.vessels.map((v) => `"${v}"`).join(", ")}.${her ? ` "Her", with no vessel named, means "${her}".` : ""}`
-    : "";
+    ? `\nVessels in sight: ${ctx.vessels.map((v) => `"${v}"`).join(", ")}.${her ? ` "Her", with no vessel named, means "${her}".` : ' "Her" alone names no one of them.'}`
+    : "\nVessels in sight: none.";
   return `Sail plans: ${ctx.presets.map((p) => `"${p}"`).join(", ")}\nMarks in sight:\n${marks}${vessels}`;
 }
 

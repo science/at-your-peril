@@ -13,9 +13,19 @@ Try it on the hoy (`npm start hoy`; see [Boarding the hoy](boarding.md)).
 ## Naming the vessel
 
 Name her ("the hoy"), or say "her". "Her" means the vessel being boarded if there is one, else
-the vessel the master is already keeping station on, else the only vessel in sight. If none of
-those fits, he asks "Which vessel, sir?". A buoy or a mark boat is no vessel to keep station on:
-the order is not taken.
+the vessel the master is already keeping station on, else the only vessel in sight. With one
+vessel in sight, "close on her" needs nothing more.
+
+When the vessel is not plain, the master names the vessels he can see, so you can name one:
+
+- "Her" with more than one in sight, and none being boarded or kept station on: "Which vessel,
+  sir, the hoy or the cutter?"
+- A vessel he cannot see ("close on the ketch"): the same question. With only one in sight, "Which
+  vessel, sir? I see only the hoy." With none, "I see no vessel hereabouts, sir."
+- A buoy or a mark boat is no vessel to keep station on. Read by Jev or Claude, he says so and
+  asks which vessel; offline, the order is not taken.
+
+The same goes for laying a vessel aboard.
 
 ## The four orders
 

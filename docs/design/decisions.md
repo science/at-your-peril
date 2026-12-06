@@ -3,6 +3,32 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-06 (which vessel: the master names those in sight)
+
+- **The user's decision:** when the vessel an order means is not plain, the master names the
+  vessels in sight. "Close on her" with the hoy and the cutter in sight: "Which vessel, sir, the
+  hoy or the cutter?" "Close on the ketch" with no ketch in sight: the same question. With only
+  one vessel in sight, "close on her" means her and needs no question.
+- **As built.** `whichVessel(ctx)` in `src/command/context.ts` makes the question: two or more
+  named ("the hoy, the cutter or the ketch"), one ("Which vessel, sir? I see only the hoy."),
+  none ("I see no vessel hereabouts, sir."). It is asked for station orders and for laying
+  aboard, in every tier:
+  - **Offline:** "her" not plain, or words left that can only be a vessel's name (one or two
+    words, none of them the sea's or the order's own words, so "close hauled" and "close her up
+    to the wind" are not taken for names). A buoy named is still not taken, so "run down to the
+    mark boat" goes on to Jev as a make-for.
+  - **Jev:** in free words code cannot tell a name from other words, so it asks when the words
+    name a kind of vessel (ketch, brig, schooner, sloop, lugger and the like, `VESSEL_KINDS`) and
+    none in sight is named; a buoy named gets "The pin buoy is no vessel, sir. Which vessel? I see
+    only the hoy."
+  - **Claude:** the prompt says the same, and the situation says when "her" names no one vessel,
+    or that none is in sight.
+- New fixture group `which-vessel` (expects the question); Claude re-recorded, and Jev's live mode
+  re-asked every line: lexicon 378 right; Jev 116 right, 6 asked (none about station orders),
+  none wrong; model 14 right, none wrong.
+- Not built (a possible next step): answering the question with the name alone ("the cutter")
+  to complete the order. Today the captain gives the order again with the vessel named.
+
 ## 2026-12-06 (keeping station: approved, K0 to K8)
 
 - **K1, bracing in time** (built). Shivering a square sail is now a brace target, its yard

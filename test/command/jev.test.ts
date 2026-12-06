@@ -210,6 +210,21 @@ describe("keeping station and laying aboard, after Jev", () => {
     expect(r.reply).toEqual(directive({ kind: "keep-station", target: "hoy", mode: "close" }));
   });
 
+  it("the vessel not plain: he names those in sight", async () => {
+    const two = { ...ctx, marks: [...ctx.marks, { id: "cutter", name: "the cutter", aliases: ["cutter"] }], vessels: ["hoy", "cutter"] };
+    const question = async (line: string, verb: Verb, c = ctx) => {
+      const r = (await interpret(line, c, { jev: stub({ [verb]: 0.9 }).c })).reply;
+      expect(r, line).toMatchObject({ kind: "clarify" });
+      return (r as { question: string }).question;
+    };
+    expect(await question("go after her", "keep_station", two)).toBe("Which vessel, sir, the hoy or the cutter?");
+    expect(await question("go after the ketch", "keep_station")).toBe("Which vessel, sir? I see only the hoy.");
+    expect(await question("put us alongside the brig", "lay_aboard", two)).toBe("Which vessel, sir, the hoy or the cutter?");
+    expect(await question("tag along behind the pin buoy", "keep_station")).toBe("The pin buoy is no vessel, sir. Which vessel? I see only the hoy.");
+    expect((await interpret("go after her", ctx, { jev: stub({ keep_station: 0.9 }).c })).reply)
+      .toEqual(directive({ kind: "keep-station", target: "hoy", mode: "close" }));
+  });
+
   it("lays her aboard, our side to her as said", async () => {
     const jev = stub({ lay_aboard: 0.9 }).c;
     expect((await interpret("lay alonside the hoy", ctx, { jev })).reply).toEqual(directive({ kind: "lay-aboard", target: "hoy" }));

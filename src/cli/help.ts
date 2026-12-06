@@ -301,9 +301,11 @@ ${more("boarding.md")}`,
     body: `KEEPING STATION
 
 Name the vessel (the hoy), or say "her": the vessel being boarded, else the one kept station on,
-else the only vessel in sight. The master judges her course and speed by eye over a minute or so
-("I make the hoy four knots, sir, steering W"), then works the sails to hold the speed wanted:
-shivering topsails first, the mizzen topsail aback, then a reef in or out, each in its own time.
+else the only vessel in sight. If "her" could be more than one, or you name a vessel he cannot
+see, he names those in sight: "Which vessel, sir, the hoy or the cutter?" The master judges her
+course and speed by eye over a minute or so ("I make the hoy four knots, sir, steering W"), then
+works the sails to hold the speed wanted: shivering topsails first, the mizzen topsail aback, then
+a reef in or out, each in its own time.
 
   match speed with the hoy    a sail order: he keeps her where she is, fore and aft, and the
                               helm stays yours. Steer toward her and you close on one bearing

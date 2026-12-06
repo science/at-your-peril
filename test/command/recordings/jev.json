@@ -5,14 +5,14 @@
    "verb": {
     "choice": "steer_course",
     "probabilities": {
-     "steer_course": 0.91,
+     "steer_course": 0.88,
      "alter_course": 0.02,
      "luff": 0,
      "bear_away": 0,
      "steady": 0,
      "full_and_by": 0,
      "tack": 0,
-     "wear": 0.07,
+     "wear": 0.1,
      "heave_to": 0,
      "make_sail": 0,
      "handle_sail": 0,
@@ -28,14 +28,14 @@
     }
    },
    "question": 0.03,
-   "negated": 0.07,
+   "negated": 0.08,
    "offTopic": 0.03,
-   "multi": 0.06,
+   "multi": 0.07,
    "mark": {
     "choice": "none",
     "probabilities": {
-     "none": 0.95,
-     "mark:boat": 0.01,
+     "none": 0.94,
+     "mark:boat": 0.02,
      "mark:pin": 0,
      "mark:1": 0.01,
      "mark:2": 0,
@@ -77,9 +77,9 @@
      "full_and_by": 0,
      "tack": 0,
      "wear": 0,
-     "heave_to": 0.34,
+     "heave_to": 0.3,
      "make_sail": 0,
-     "handle_sail": 0.66,
+     "handle_sail": 0.7,
      "carry_sail": 0,
      "beat_to": 0,
      "sail_course": 0,
@@ -92,14 +92,14 @@
     }
    },
    "question": 0.03,
-   "negated": 0.28,
+   "negated": 0.29,
    "offTopic": 0.02,
    "multi": 0.06,
    "mark": {
     "choice": "none",
     "probabilities": {
-     "none": 0.99,
-     "mark:boat": 0.01,
+     "none": 1,
+     "mark:boat": 0,
      "mark:pin": 0,
      "mark:1": 0,
      "mark:2": 0,
@@ -110,16 +110,16 @@
    "preset": {
     "choice": "none",
     "probabilities": {
-     "none": 0.43,
-     "bare poles": 0.02,
+     "none": 0.41,
+     "bare poles": 0.03,
      "storm staysails": 0.01,
-     "close-reefed topsails": 0.07,
-     "courses and close-reefed topsails": 0.02,
+     "close-reefed topsails": 0.08,
+     "courses and close-reefed topsails": 0.03,
      "double-reefed topsails": 0.02,
      "double-reefed topsails and topgallants": 0.01,
-     "reefed topsails": 0.13,
+     "reefed topsails": 0.15,
      "reefed topsails and topgallants": 0.01,
-     "topsails": 0.2,
+     "topsails": 0.17,
      "plain sail": 0.08,
      "all plain sail": 0,
      "all sail": 0
@@ -156,9 +156,9 @@
     }
    },
    "question": 0.03,
-   "negated": 0.12,
-   "offTopic": 0.3,
-   "multi": 0.14,
+   "negated": 0.13,
+   "offTopic": 0.28,
+   "multi": 0.18,
    "mark": {
     "choice": "mark:hoy",
     "probabilities": {
@@ -166,25 +166,25 @@
      "mark:boat": 0,
      "mark:pin": 0,
      "mark:1": 0,
-     "mark:2": 0,
+     "mark:2": 0.01,
      "mark:3": 0,
-     "mark:hoy": 0.99
+     "mark:hoy": 0.98
     }
    },
    "preset": {
     "choice": "none",
     "probabilities": {
-     "none": 0.86,
-     "bare poles": 0.01,
-     "storm staysails": 0,
-     "close-reefed topsails": 0.01,
-     "courses and close-reefed topsails": 0.01,
-     "double-reefed topsails": 0.02,
-     "double-reefed topsails and topgallants": 0,
-     "reefed topsails": 0.01,
+     "none": 0.78,
+     "bare poles": 0.03,
+     "storm staysails": 0.01,
+     "close-reefed topsails": 0.02,
+     "courses and close-reefed topsails": 0.02,
+     "double-reefed topsails": 0.04,
+     "double-reefed topsails and topgallants": 0.01,
+     "reefed topsails": 0.02,
      "reefed topsails and topgallants": 0.01,
      "topsails": 0.01,
-     "plain sail": 0.04,
+     "plain sail": 0.03,
      "all plain sail": 0.01,
      "all sail": 0.01
     }
@@ -198,8 +198,8 @@
     "choice": "luff",
     "probabilities": {
      "steer_course": 0.01,
-     "alter_course": 0.01,
-     "luff": 0.98,
+     "alter_course": 0.02,
+     "luff": 0.97,
      "bear_away": 0,
      "steady": 0,
      "full_and_by": 0,
@@ -221,8 +221,8 @@
    },
    "question": 0.04,
    "negated": 0.15,
-   "offTopic": 0.04,
-   "multi": 0.04,
+   "offTopic": 0.05,
+   "multi": 0.05,
    "mark": {
     "choice": "none",
     "probabilities": {
@@ -238,7 +238,7 @@
    "preset": {
     "choice": "none",
     "probabilities": {
-     "none": 0.99,
+     "none": 0.95,
      "bare poles": 0,
      "storm staysails": 0,
      "close-reefed topsails": 0,
@@ -248,9 +248,9 @@
      "reefed topsails": 0,
      "reefed topsails and topgallants": 0,
      "topsails": 0,
-     "plain sail": 0.01,
-     "all plain sail": 0,
-     "all sail": 0
+     "plain sail": 0.03,
+     "all plain sail": 0.01,
+     "all sail": 0.01
     }
    }
   }
@@ -261,7 +261,7 @@
    "verb": {
     "choice": "steer_course",
     "probabilities": {
-     "steer_course": 0.83,
+     "steer_course": 0.9,
      "alter_course": 0,
      "luff": 0,
      "bear_away": 0,
@@ -273,7 +273,7 @@
      "make_sail": 0,
      "handle_sail": 0,
      "carry_sail": 0,
-     "beat_to": 0.17,
+     "beat_to": 0.1,
      "sail_course": 0,
      "round_mark": 0,
      "make_for": 0,
@@ -285,36 +285,36 @@
    },
    "question": 0.03,
    "negated": 0.07,
-   "offTopic": 0.39,
+   "offTopic": 0.28,
    "multi": 0.12,
    "mark": {
     "choice": "none",
     "probabilities": {
-     "none": 0.59,
-     "mark:boat": 0.03,
-     "mark:pin": 0.02,
+     "none": 0.66,
+     "mark:boat": 0.02,
+     "mark:pin": 0.01,
      "mark:1": 0.03,
-     "mark:2": 0.01,
-     "mark:3": 0.31,
-     "mark:hoy": 0.01
+     "mark:2": 0.04,
+     "mark:3": 0.24,
+     "mark:hoy": 0
     }
    },
    "preset": {
     "choice": "none",
     "probabilities": {
-     "none": 0.47,
+     "none": 0.57,
      "bare poles": 0.01,
-     "storm staysails": 0.01,
-     "close-reefed topsails": 0.02,
-     "courses and close-reefed topsails": 0.02,
-     "double-reefed topsails": 0.03,
-     "double-reefed topsails and topgallants": 0.03,
-     "reefed topsails": 0.06,
-     "reefed topsails and topgallants": 0.03,
+     "storm staysails": 0,
+     "close-reefed topsails": 0.01,
+     "courses and close-reefed topsails": 0.01,
+     "double-reefed topsails": 0.02,
+     "double-reefed topsails and topgallants": 0.02,
+     "reefed topsails": 0.02,
+     "reefed topsails and topgallants": 0.02,
      "topsails": 0.01,
-     "plain sail": 0.11,
+     "plain sail": 0.08,
      "all plain sail": 0.04,
-     "all sail": 0.16
+     "all sail": 0.19
     }
    }
   }
@@ -326,30 +326,30 @@
     "choice": "round_mark",
     "probabilities": {
      "steer_course": 0.01,
-     "alter_course": 0.03,
+     "alter_course": 0.04,
      "luff": 0,
      "bear_away": 0,
      "steady": 0.01,
-     "full_and_by": 0.02,
+     "full_and_by": 0.01,
      "tack": 0.01,
      "wear": 0,
      "heave_to": 0,
      "make_sail": 0,
-     "handle_sail": 0.01,
+     "handle_sail": 0.02,
      "carry_sail": 0,
      "beat_to": 0,
      "sail_course": 0.01,
-     "round_mark": 0.76,
+     "round_mark": 0.79,
      "make_for": 0.05,
      "bring_to": 0.01,
-     "keep_station": 0.04,
-     "lay_aboard": 0.03,
+     "keep_station": 0.02,
+     "lay_aboard": 0.01,
      "belay": 0.01
     }
    },
    "question": 0.03,
-   "negated": 0.31,
-   "offTopic": 0.39,
+   "negated": 0.43,
+   "offTopic": 0.42,
    "multi": 0.05,
    "mark": {
     "choice": "mark:1",
@@ -366,16 +366,16 @@
    "preset": {
     "choice": "reefed topsails",
     "probabilities": {
-     "none": 0.3,
-     "bare poles": 0.02,
+     "none": 0.29,
+     "bare poles": 0.03,
      "storm staysails": 0.01,
-     "close-reefed topsails": 0.06,
+     "close-reefed topsails": 0.1,
      "courses and close-reefed topsails": 0.02,
-     "double-reefed topsails": 0.05,
+     "double-reefed topsails": 0.06,
      "double-reefed topsails and topgallants": 0.02,
-     "reefed topsails": 0.37,
-     "reefed topsails and topgallants": 0.06,
-     "topsails": 0.03,
+     "reefed topsails": 0.34,
+     "reefed topsails and topgallants": 0.05,
+     "topsails": 0.02,
      "plain sail": 0.04,
      "all plain sail": 0.01,
      "all sail": 0.01
@@ -389,39 +389,39 @@
    "verb": {
     "choice": "tack",
     "probabilities": {
-     "steer_course": 0.03,
+     "steer_course": 0.02,
      "alter_course": 0,
      "luff": 0,
      "bear_away": 0,
      "steady": 0,
      "full_and_by": 0,
-     "tack": 0.36,
-     "wear": 0.06,
+     "tack": 0.35,
+     "wear": 0.08,
      "heave_to": 0,
      "make_sail": 0,
      "handle_sail": 0,
      "carry_sail": 0,
      "beat_to": 0,
-     "sail_course": 0.11,
+     "sail_course": 0.08,
      "round_mark": 0.2,
-     "make_for": 0.24,
+     "make_for": 0.27,
      "bring_to": 0,
      "keep_station": 0,
      "lay_aboard": 0,
      "belay": 0
     }
    },
-   "question": 0.04,
-   "negated": 0.46,
-   "offTopic": 0.16,
-   "multi": 0.87,
+   "question": 0.03,
+   "negated": 0.47,
+   "offTopic": 0.17,
+   "multi": 0.86,
    "mark": {
     "choice": "mark:1",
     "probabilities": {
-     "none": 0.01,
+     "none": 0,
      "mark:boat": 0,
      "mark:pin": 0,
-     "mark:1": 0.99,
+     "mark:1": 1,
      "mark:2": 0,
      "mark:3": 0,
      "mark:hoy": 0
@@ -430,7 +430,7 @@
    "preset": {
     "choice": "none",
     "probabilities": {
-     "none": 0.82,
+     "none": 0.83,
      "bare poles": 0.01,
      "storm staysails": 0,
      "close-reefed topsails": 0,
@@ -441,7 +441,7 @@
      "reefed topsails and topgallants": 0,
      "topsails": 0,
      "plain sail": 0.08,
-     "all plain sail": 0.03,
+     "all plain sail": 0.02,
      "all sail": 0.04
     }
    }
@@ -458,26 +458,26 @@
      "luff": 0,
      "bear_away": 0,
      "steady": 0.01,
-     "full_and_by": 0,
+     "full_and_by": 0.01,
      "tack": 0.02,
      "wear": 0.01,
      "heave_to": 0.01,
-     "make_sail": 0.14,
-     "handle_sail": 0.54,
-     "carry_sail": 0.13,
-     "beat_to": 0.01,
+     "make_sail": 0.15,
+     "handle_sail": 0.5,
+     "carry_sail": 0.14,
+     "beat_to": 0,
      "sail_course": 0.01,
      "round_mark": 0,
      "make_for": 0,
      "bring_to": 0,
      "keep_station": 0,
      "lay_aboard": 0.01,
-     "belay": 0.1
+     "belay": 0.12
     }
    },
    "question": 0.04,
    "negated": 0.07,
-   "offTopic": 0.9,
+   "offTopic": 0.91,
    "multi": 0.08,
    "mark": {
     "choice": "none",
@@ -485,10 +485,10 @@
      "none": 0.98,
      "mark:boat": 0.01,
      "mark:pin": 0,
-     "mark:1": 0.01,
+     "mark:1": 0,
      "mark:2": 0,
      "mark:3": 0,
-     "mark:hoy": 0
+     "mark:hoy": 0.01
     }
    },
    "preset": {
@@ -501,12 +501,12 @@
      "courses and close-reefed topsails": 0,
      "double-reefed topsails": 0.01,
      "double-reefed topsails and topgallants": 0,
-     "reefed topsails": 0,
+     "reefed topsails": 0.01,
      "reefed topsails and topgallants": 0,
      "topsails": 0,
      "plain sail": 0.03,
      "all plain sail": 0.01,
-     "all sail": 0.09
+     "all sail": 0.08
     }
    }
   }
@@ -523,8 +523,8 @@
      "bear_away": 0,
      "steady": 0,
      "full_and_by": 0,
-     "tack": 0.92,
-     "wear": 0.08,
+     "tack": 0.89,
+     "wear": 0.11,
      "heave_to": 0,
      "make_sail": 0,
      "handle_sail": 0,
@@ -546,13 +546,13 @@
    "mark": {
     "choice": "none",
     "probabilities": {
-     "none": 0.96,
-     "mark:boat": 0.03,
+     "none": 0.98,
+     "mark:boat": 0.02,
      "mark:pin": 0,
      "mark:1": 0,
      "mark:2": 0,
      "mark:3": 0,
-     "mark:hoy": 0.01
+     "mark:hoy": 0
     }
    },
    "preset": {
@@ -604,35 +604,35 @@
     }
    },
    "question": 0.03,
-   "negated": 0.18,
-   "offTopic": 0.04,
+   "negated": 0.17,
+   "offTopic": 0.03,
    "multi": 0.08,
    "mark": {
     "choice": "none",
     "probabilities": {
-     "none": 0.99,
+     "none": 0.98,
      "mark:boat": 0.01,
      "mark:pin": 0,
      "mark:1": 0,
      "mark:2": 0,
      "mark:3": 0,
-     "mark:hoy": 0
+     "mark:hoy": 0.01
     }
    },
    "preset": {
     "choice": "reefed topsails",
     "probabilities": {
-     "none": 0.02,
+     "none": 0.03,
      "bare poles": 0.01,
      "storm staysails": 0,
-     "close-reefed topsails": 0.16,
+     "close-reefed topsails": 0.15,
      "courses and close-reefed topsails": 0.02,
-     "double-reefed topsails": 0.08,
+     "double-reefed topsails": 0.06,
      "double-reefed topsails and topgallants": 0.01,
-     "reefed topsails": 0.38,
-     "reefed topsails and topgallants": 0.03,
-     "topsails": 0.25,
-     "plain sail": 0.04,
+     "reefed topsails": 0.34,
+     "reefed topsails and topgallants": 0.02,
+     "topsails": 0.3,
+     "plain sail": 0.06,
      "all plain sail": 0,
      "all sail": 0
     }
@@ -668,9 +668,9 @@
     }
    },
    "question": 0.04,
-   "negated": 0.87,
+   "negated": 0.88,
    "offTopic": 0.71,
-   "multi": 0.07,
+   "multi": 0.06,
    "mark": {
     "choice": "none",
     "probabilities": {
@@ -709,12 +709,12 @@
    "verb": {
     "choice": "steer_course",
     "probabilities": {
-     "steer_course": 0.89,
-     "alter_course": 0,
+     "steer_course": 0.83,
+     "alter_course": 0.01,
      "luff": 0,
-     "bear_away": 0,
+     "bear_away": 0.01,
      "steady": 0,
-     "full_and_by": 0.02,
+     "full_and_by": 0.03,
      "tack": 0,
      "wear": 0,
      "heave_to": 0,
@@ -726,43 +726,43 @@
      "round_mark": 0,
      "make_for": 0.01,
      "bring_to": 0,
-     "keep_station": 0.02,
+     "keep_station": 0.05,
      "lay_aboard": 0,
      "belay": 0
     }
    },
-   "question": 0.07,
-   "negated": 0.04,
-   "offTopic": 0.17,
-   "multi": 0.06,
+   "question": 0.08,
+   "negated": 0.05,
+   "offTopic": 0.22,
+   "multi": 0.07,
    "mark": {
     "choice": "none",
     "probabilities": {
-     "none": 0.92,
+     "none": 0.89,
      "mark:boat": 0.02,
-     "mark:pin": 0,
+     "mark:pin": 0.01,
      "mark:1": 0.03,
-     "mark:2": 0.01,
-     "mark:3": 0.02,
+     "mark:2": 0.02,
+     "mark:3": 0.03,
      "mark:hoy": 0
     }
    },
    "preset": {
     "choice": "none",
     "probabilities": {
-     "none": 0.57,
+     "none": 0.51,
      "bare poles": 0.02,
      "storm staysails": 0.02,
      "close-reefed topsails": 0.04,
      "courses and close-reefed topsails": 0.03,
      "double-reefed topsails": 0.05,
      "double-reefed topsails and topgallants": 0.04,
-     "reefed topsails": 0.05,
+     "reefed topsails": 0.06,
      "reefed topsails and topgallants": 0.04,
-     "topsails": 0.01,
-     "plain sail": 0.06,
-     "all plain sail": 0.03,
-     "all sail": 0.04
+     "topsails": 0.02,
+     "plain sail": 0.08,
+     "all plain sail": 0.04,
+     "all sail": 0.05
     }
    }
   }
@@ -779,31 +779,31 @@
      "bear_away": 0,
      "steady": 0,
      "full_and_by": 0,
-     "tack": 0.01,
+     "tack": 0,
      "wear": 0,
      "heave_to": 0,
      "make_sail": 0,
      "handle_sail": 0,
-     "carry_sail": 0.01,
+     "carry_sail": 0,
      "beat_to": 0,
      "sail_course": 0,
      "round_mark": 0,
      "make_for": 0.01,
      "bring_to": 0,
-     "keep_station": 0.03,
-     "lay_aboard": 0.94,
+     "keep_station": 0.04,
+     "lay_aboard": 0.95,
      "belay": 0
     }
    },
-   "question": 0.03,
+   "question": 0.02,
    "negated": 0.05,
-   "offTopic": 0.84,
+   "offTopic": 0.85,
    "multi": 0.04,
    "mark": {
     "choice": "none",
     "probabilities": {
-     "none": 0.99,
-     "mark:boat": 0.01,
+     "none": 1,
+     "mark:boat": 0,
      "mark:pin": 0,
      "mark:1": 0,
      "mark:2": 0,
@@ -814,7 +814,7 @@
    "preset": {
     "choice": "none",
     "probabilities": {
-     "none": 0.77,
+     "none": 0.75,
      "bare poles": 0,
      "storm staysails": 0,
      "close-reefed topsails": 0,
@@ -826,7 +826,7 @@
      "topsails": 0,
      "plain sail": 0.02,
      "all plain sail": 0.01,
-     "all sail": 0.2
+     "all sail": 0.22
     }
    }
   }
@@ -862,7 +862,7 @@
    "question": 0.03,
    "negated": 0.21,
    "offTopic": 0.02,
-   "multi": 0.07,
+   "multi": 0.08,
    "mark": {
     "choice": "none",
     "probabilities": {
@@ -878,16 +878,16 @@
    "preset": {
     "choice": "none",
     "probabilities": {
-     "none": 0.26,
+     "none": 0.3,
      "bare poles": 0.15,
-     "storm staysails": 0.02,
-     "close-reefed topsails": 0.13,
+     "storm staysails": 0.03,
+     "close-reefed topsails": 0.11,
      "courses and close-reefed topsails": 0.03,
      "double-reefed topsails": 0.02,
      "double-reefed topsails and topgallants": 0.06,
-     "reefed topsails": 0.03,
-     "reefed topsails and topgallants": 0.14,
-     "topsails": 0.1,
+     "reefed topsails": 0.02,
+     "reefed topsails and topgallants": 0.11,
+     "topsails": 0.11,
      "plain sail": 0.05,
      "all plain sail": 0.01,
      "all sail": 0
@@ -924,16 +924,16 @@
     }
    },
    "question": 0.03,
-   "negated": 0.19,
-   "offTopic": 0.05,
+   "negated": 0.21,
+   "offTopic": 0.08,
    "multi": 0.06,
    "mark": {
     "choice": "mark:1",
     "probabilities": {
-     "none": 0.05,
+     "none": 0.06,
      "mark:boat": 0,
      "mark:pin": 0,
-     "mark:1": 0.95,
+     "mark:1": 0.94,
      "mark:2": 0,
      "mark:3": 0,
      "mark:hoy": 0
@@ -942,7 +942,7 @@
    "preset": {
     "choice": "none",
     "probabilities": {
-     "none": 0.99,
+     "none": 1,
      "bare poles": 0,
      "storm staysails": 0,
      "close-reefed topsails": 0,
@@ -952,7 +952,7 @@
      "reefed topsails": 0,
      "reefed topsails and topgallants": 0,
      "topsails": 0,
-     "plain sail": 0.01,
+     "plain sail": 0,
      "all plain sail": 0,
      "all sail": 0
     }
@@ -987,17 +987,17 @@
      "belay": 0
     }
    },
-   "question": 0.05,
+   "question": 0.04,
    "negated": 0.09,
-   "offTopic": 0.54,
+   "offTopic": 0.51,
    "multi": 0.06,
    "mark": {
     "choice": "none",
     "probabilities": {
-     "none": 0.97,
-     "mark:boat": 0.01,
+     "none": 0.99,
+     "mark:boat": 0,
      "mark:pin": 0,
-     "mark:1": 0.01,
+     "mark:1": 0,
      "mark:2": 0,
      "mark:3": 0.01,
      "mark:hoy": 0
@@ -1006,19 +1006,19 @@
    "preset": {
     "choice": "none",
     "probabilities": {
-     "none": 0.66,
-     "bare poles": 0,
+     "none": 0.6,
+     "bare poles": 0.01,
      "storm staysails": 0,
      "close-reefed topsails": 0,
-     "courses and close-reefed topsails": 0.06,
+     "courses and close-reefed topsails": 0.07,
      "double-reefed topsails": 0.01,
      "double-reefed topsails and topgallants": 0.01,
      "reefed topsails": 0.01,
      "reefed topsails and topgallants": 0,
      "topsails": 0,
-     "plain sail": 0.14,
-     "all plain sail": 0.03,
-     "all sail": 0.08
+     "plain sail": 0.16,
+     "all plain sail": 0.04,
+     "all sail": 0.09
     }
    }
   }
@@ -1054,7 +1054,7 @@
    "question": 0.1,
    "negated": 0.06,
    "offTopic": 0.06,
-   "multi": 0.05,
+   "multi": 0.04,
    "mark": {
     "choice": "none",
     "probabilities": {
@@ -1070,7 +1070,7 @@
    "preset": {
     "choice": "none",
     "probabilities": {
-     "none": 0.95,
+     "none": 0.96,
      "bare poles": 0,
      "storm staysails": 0,
      "close-reefed topsails": 0,
@@ -1082,7 +1082,7 @@
      "topsails": 0,
      "plain sail": 0.03,
      "all plain sail": 0,
-     "all sail": 0.01
+     "all sail": 0
     }
    }
   }
@@ -1093,7 +1093,7 @@
    "verb": {
     "choice": "handle_sail",
     "probabilities": {
-     "steer_course": 0.06,
+     "steer_course": 0.05,
      "alter_course": 0.01,
      "luff": 0,
      "bear_away": 0,
@@ -1103,30 +1103,30 @@
      "wear": 0.01,
      "heave_to": 0,
      "make_sail": 0.02,
-     "handle_sail": 0.74,
+     "handle_sail": 0.75,
      "carry_sail": 0,
      "beat_to": 0,
-     "sail_course": 0.09,
+     "sail_course": 0.07,
      "round_mark": 0,
      "make_for": 0,
      "bring_to": 0,
      "keep_station": 0,
      "lay_aboard": 0,
-     "belay": 0.04
+     "belay": 0.06
     }
    },
-   "question": 0.17,
-   "negated": 0.25,
-   "offTopic": 0.58,
+   "question": 0.18,
+   "negated": 0.27,
+   "offTopic": 0.59,
    "multi": 0.07,
    "mark": {
     "choice": "none",
     "probabilities": {
-     "none": 0.96,
+     "none": 0.95,
      "mark:boat": 0.02,
      "mark:pin": 0,
      "mark:1": 0.01,
-     "mark:2": 0,
+     "mark:2": 0.01,
      "mark:3": 0.01,
      "mark:hoy": 0
     }
@@ -1134,19 +1134,19 @@
    "preset": {
     "choice": "plain sail",
     "probabilities": {
-     "none": 0.18,
-     "bare poles": 0.09,
+     "none": 0.19,
+     "bare poles": 0.08,
      "storm staysails": 0.01,
-     "close-reefed topsails": 0.02,
-     "courses and close-reefed topsails": 0.13,
-     "double-reefed topsails": 0.04,
+     "close-reefed topsails": 0.03,
+     "courses and close-reefed topsails": 0.14,
+     "double-reefed topsails": 0.05,
      "double-reefed topsails and topgallants": 0.01,
-     "reefed topsails": 0.04,
+     "reefed topsails": 0.05,
      "reefed topsails and topgallants": 0.01,
      "topsails": 0.02,
-     "plain sail": 0.38,
-     "all plain sail": 0.04,
-     "all sail": 0.03
+     "plain sail": 0.36,
+     "all plain sail": 0.03,
+     "all sail": 0.02
     }
    }
   }
@@ -1172,16 +1172,16 @@
      "beat_to": 0,
      "sail_course": 0,
      "round_mark": 0.02,
-     "make_for": 0.61,
-     "bring_to": 0.35,
+     "make_for": 0.6,
+     "bring_to": 0.36,
      "keep_station": 0,
      "lay_aboard": 0.01,
      "belay": 0
     }
    },
    "question": 0.04,
-   "negated": 0.19,
-   "offTopic": 0.44,
+   "negated": 0.2,
+   "offTopic": 0.49,
    "multi": 0.05,
    "mark": {
     "choice": "mark:boat",
@@ -1230,8 +1230,8 @@
      "tack": 0,
      "wear": 0,
      "heave_to": 0,
-     "make_sail": 0.23,
-     "handle_sail": 0.77,
+     "make_sail": 0.16,
+     "handle_sail": 0.84,
      "carry_sail": 0,
      "beat_to": 0,
      "sail_course": 0,
@@ -1244,7 +1244,7 @@
     }
    },
    "question": 0.03,
-   "negated": 0.13,
+   "negated": 0.11,
    "offTopic": 0.02,
    "multi": 0.06,
    "mark": {
@@ -1269,8 +1269,8 @@
      "courses and close-reefed topsails": 0,
      "double-reefed topsails": 0.01,
      "double-reefed topsails and topgallants": 0,
-     "reefed topsails": 0.89,
-     "reefed topsails and topgallants": 0.08,
+     "reefed topsails": 0.9,
+     "reefed topsails and topgallants": 0.07,
      "topsails": 0,
      "plain sail": 0,
      "all plain sail": 0,
@@ -1308,37 +1308,37 @@
     }
    },
    "question": 0.04,
-   "negated": 0.21,
-   "offTopic": 0.09,
-   "multi": 0.32,
+   "negated": 0.2,
+   "offTopic": 0.08,
+   "multi": 0.33,
    "mark": {
     "choice": "mark:hoy",
     "probabilities": {
-     "none": 0.01,
+     "none": 0,
      "mark:boat": 0,
      "mark:pin": 0,
      "mark:1": 0,
      "mark:2": 0,
      "mark:3": 0,
-     "mark:hoy": 0.99
+     "mark:hoy": 1
     }
    },
    "preset": {
     "choice": "none",
     "probabilities": {
-     "none": 0.52,
-     "bare poles": 0.01,
+     "none": 0.47,
+     "bare poles": 0,
      "storm staysails": 0,
      "close-reefed topsails": 0,
      "courses and close-reefed topsails": 0.01,
      "double-reefed topsails": 0.01,
      "double-reefed topsails and topgallants": 0.01,
      "reefed topsails": 0.01,
-     "reefed topsails and topgallants": 0,
+     "reefed topsails and topgallants": 0.01,
      "topsails": 0.01,
      "plain sail": 0.11,
-     "all plain sail": 0.05,
-     "all sail": 0.26
+     "all plain sail": 0.06,
+     "all sail": 0.3
     }
    }
   }
@@ -1351,8 +1351,8 @@
     "probabilities": {
      "steer_course": 0.01,
      "alter_course": 0.07,
-     "luff": 0.12,
-     "bear_away": 0.8,
+     "luff": 0.11,
+     "bear_away": 0.81,
      "steady": 0,
      "full_and_by": 0,
      "tack": 0,
@@ -1372,32 +1372,32 @@
     }
    },
    "question": 0.04,
-   "negated": 0.19,
-   "offTopic": 0.39,
+   "negated": 0.23,
+   "offTopic": 0.43,
    "multi": 0.06,
    "mark": {
     "choice": "none",
     "probabilities": {
-     "none": 0.84,
+     "none": 0.85,
      "mark:boat": 0.01,
      "mark:pin": 0,
      "mark:1": 0.01,
-     "mark:2": 0.13,
+     "mark:2": 0.11,
      "mark:3": 0.01,
-     "mark:hoy": 0
+     "mark:hoy": 0.01
     }
    },
    "preset": {
     "choice": "reefed topsails",
     "probabilities": {
-     "none": 0.12,
+     "none": 0.09,
      "bare poles": 0,
      "storm staysails": 0,
      "close-reefed topsails": 0.03,
-     "courses and close-reefed topsails": 0.03,
-     "double-reefed topsails": 0.21,
-     "double-reefed topsails and topgallants": 0.08,
-     "reefed topsails": 0.32,
+     "courses and close-reefed topsails": 0.04,
+     "double-reefed topsails": 0.19,
+     "double-reefed topsails and topgallants": 0.05,
+     "reefed topsails": 0.39,
      "reefed topsails and topgallants": 0.13,
      "topsails": 0.03,
      "plain sail": 0.05,
@@ -1436,8 +1436,8 @@
     }
    },
    "question": 0.04,
-   "negated": 0.13,
-   "offTopic": 0.09,
+   "negated": 0.14,
+   "offTopic": 0.08,
    "multi": 0.68,
    "mark": {
     "choice": "none",
@@ -1454,17 +1454,17 @@
    "preset": {
     "choice": "none",
     "probabilities": {
-     "none": 0.71,
+     "none": 0.78,
      "bare poles": 0,
      "storm staysails": 0,
-     "close-reefed topsails": 0.01,
+     "close-reefed topsails": 0,
      "courses and close-reefed topsails": 0.01,
      "double-reefed topsails": 0.01,
-     "double-reefed topsails and topgallants": 0.02,
+     "double-reefed topsails and topgallants": 0.01,
      "reefed topsails": 0.02,
-     "reefed topsails and topgallants": 0.03,
+     "reefed topsails and topgallants": 0.02,
      "topsails": 0,
-     "plain sail": 0.12,
+     "plain sail": 0.08,
      "all plain sail": 0.02,
      "all sail": 0.05
     }
@@ -1500,9 +1500,9 @@
     }
    },
    "question": 0.03,
-   "negated": 0.13,
+   "negated": 0.11,
    "offTopic": 0.03,
-   "multi": 0.12,
+   "multi": 0.13,
    "mark": {
     "choice": "mark:1",
     "probabilities": {
@@ -1556,8 +1556,8 @@
      "beat_to": 0,
      "sail_course": 0,
      "round_mark": 0.01,
-     "make_for": 0.93,
-     "bring_to": 0.06,
+     "make_for": 0.94,
+     "bring_to": 0.05,
      "keep_station": 0,
      "lay_aboard": 0,
      "belay": 0
@@ -1565,13 +1565,13 @@
    },
    "question": 0.03,
    "negated": 0.07,
-   "offTopic": 0.29,
+   "offTopic": 0.28,
    "multi": 0.07,
    "mark": {
     "choice": "mark:boat",
     "probabilities": {
-     "none": 0,
-     "mark:boat": 1,
+     "none": 0.01,
+     "mark:boat": 0.99,
      "mark:pin": 0,
      "mark:1": 0,
      "mark:2": 0,
@@ -1582,7 +1582,7 @@
    "preset": {
     "choice": "none",
     "probabilities": {
-     "none": 0.79,
+     "none": 0.77,
      "bare poles": 0,
      "storm staysails": 0,
      "close-reefed topsails": 0,
@@ -1594,7 +1594,7 @@
      "topsails": 0,
      "plain sail": 0.03,
      "all plain sail": 0.01,
-     "all sail": 0.17
+     "all sail": 0.19
     }
    }
   }
@@ -1628,29 +1628,29 @@
     }
    },
    "question": 0.04,
-   "negated": 0.07,
+   "negated": 0.06,
    "offTopic": 0.05,
-   "multi": 0.06,
+   "multi": 0.05,
    "mark": {
     "choice": "none",
     "probabilities": {
-     "none": 0.93,
+     "none": 0.92,
      "mark:boat": 0.03,
      "mark:pin": 0,
      "mark:1": 0.01,
      "mark:2": 0,
      "mark:3": 0.01,
-     "mark:hoy": 0.02
+     "mark:hoy": 0.03
     }
    },
    "preset": {
     "choice": "none",
     "probabilities": {
-     "none": 0.92,
+     "none": 0.91,
      "bare poles": 0,
      "storm staysails": 0,
      "close-reefed topsails": 0,
-     "courses and close-reefed topsails": 0,
+     "courses and close-reefed topsails": 0.01,
      "double-reefed topsails": 0,
      "double-reefed topsails and topgallants": 0,
      "reefed topsails": 0,
@@ -1691,7 +1691,7 @@
      "belay": 0
     }
    },
-   "question": 0.04,
+   "question": 0.03,
    "negated": 0.07,
    "offTopic": 0.11,
    "multi": 0.06,
@@ -1710,14 +1710,14 @@
    "preset": {
     "choice": "none",
     "probabilities": {
-     "none": 0.89,
-     "bare poles": 0.04,
+     "none": 0.91,
+     "bare poles": 0.03,
      "storm staysails": 0,
      "close-reefed topsails": 0.01,
      "courses and close-reefed topsails": 0.01,
      "double-reefed topsails": 0.01,
      "double-reefed topsails and topgallants": 0,
-     "reefed topsails": 0.01,
+     "reefed topsails": 0,
      "reefed topsails and topgallants": 0,
      "topsails": 0,
      "plain sail": 0.03,
@@ -1734,8 +1734,8 @@
     "choice": "alter_course",
     "probabilities": {
      "steer_course": 0,
-     "alter_course": 0.9,
-     "luff": 0.09,
+     "alter_course": 0.96,
+     "luff": 0.03,
      "bear_away": 0.01,
      "steady": 0,
      "full_and_by": 0,
@@ -1757,17 +1757,17 @@
    },
    "question": 0.03,
    "negated": 0.07,
-   "offTopic": 0.04,
+   "offTopic": 0.03,
    "multi": 0.04,
    "mark": {
     "choice": "none",
     "probabilities": {
-     "none": 0.98,
+     "none": 0.97,
      "mark:boat": 0.01,
      "mark:pin": 0,
      "mark:1": 0.01,
      "mark:2": 0,
-     "mark:3": 0,
+     "mark:3": 0.01,
      "mark:hoy": 0
     }
    },
@@ -1806,8 +1806,8 @@
      "tack": 0,
      "wear": 0,
      "heave_to": 0,
-     "make_sail": 0.18,
-     "handle_sail": 0.82,
+     "make_sail": 0.23,
+     "handle_sail": 0.77,
      "carry_sail": 0,
      "beat_to": 0,
      "sail_course": 0,
@@ -1821,7 +1821,7 @@
    },
    "question": 0.05,
    "negated": 0.16,
-   "offTopic": 0.02,
+   "offTopic": 0.03,
    "multi": 0.06,
    "mark": {
     "choice": "none",
@@ -1845,8 +1845,8 @@
      "courses and close-reefed topsails": 0,
      "double-reefed topsails": 0,
      "double-reefed topsails and topgallants": 0,
-     "reefed topsails": 0.95,
-     "reefed topsails and topgallants": 0.04,
+     "reefed topsails": 0.94,
+     "reefed topsails and topgallants": 0.05,
      "topsails": 0,
      "plain sail": 0,
      "all plain sail": 0,
@@ -1884,14 +1884,14 @@
     }
    },
    "question": 0.03,
-   "negated": 0.09,
-   "offTopic": 0.16,
+   "negated": 0.08,
+   "offTopic": 0.27,
    "multi": 0.08,
    "mark": {
     "choice": "none",
     "probabilities": {
-     "none": 1,
-     "mark:boat": 0,
+     "none": 0.99,
+     "mark:boat": 0.01,
      "mark:pin": 0,
      "mark:1": 0,
      "mark:2": 0,
@@ -1902,10 +1902,10 @@
    "preset": {
     "choice": "bare poles",
     "probabilities": {
-     "none": 0.15,
-     "bare poles": 0.49,
+     "none": 0.18,
+     "bare poles": 0.47,
      "storm staysails": 0.01,
-     "close-reefed topsails": 0.03,
+     "close-reefed topsails": 0.02,
      "courses and close-reefed topsails": 0.08,
      "double-reefed topsails": 0.02,
      "double-reefed topsails and topgallants": 0,
@@ -1913,8 +1913,72 @@
      "reefed topsails and topgallants": 0.01,
      "topsails": 0.01,
      "plain sail": 0.16,
-     "all plain sail": 0.02,
-     "all sail": 0.01
+     "all plain sail": 0.01,
+     "all sail": 0.02
+    }
+   }
+  }
+ },
+ "493346668f0f5c5d": {
+  "input": "shadow that lugger off the bow a cable or so astern of her",
+  "answer": {
+   "verb": {
+    "choice": "keep_station",
+    "probabilities": {
+     "steer_course": 0,
+     "alter_course": 0,
+     "luff": 0,
+     "bear_away": 0,
+     "steady": 0,
+     "full_and_by": 0,
+     "tack": 0,
+     "wear": 0,
+     "heave_to": 0,
+     "make_sail": 0,
+     "handle_sail": 0,
+     "carry_sail": 0,
+     "beat_to": 0,
+     "sail_course": 0,
+     "round_mark": 0,
+     "make_for": 0,
+     "bring_to": 0,
+     "keep_station": 1,
+     "lay_aboard": 0,
+     "belay": 0
+    }
+   },
+   "question": 0.03,
+   "negated": 0.13,
+   "offTopic": 0.14,
+   "multi": 0.11,
+   "mark": {
+    "choice": "none",
+    "probabilities": {
+     "none": 0.71,
+     "mark:boat": 0.22,
+     "mark:pin": 0,
+     "mark:1": 0,
+     "mark:2": 0,
+     "mark:3": 0,
+     "mark:hoy": 0.07
+    }
+   },
+   "preset": {
+    "choice": "none",
+    "probabilities": {
+     "none": 0.78,
+     "bare poles": 0.01,
+     "storm staysails": 0,
+     "close-reefed topsails": 0,
+     "courses and close-reefed topsails": 0,
+     "double-reefed topsails": 0,
+     "double-reefed topsails and topgallants": 0.01,
+     "reefed topsails": 0,
+     "reefed topsails and topgallants": 0,
+     "topsails": 0,
+     "plain sail": 0.03,
+     "all plain sail": 0.01,
+     "all sail": 0.16
     }
    }
   }
@@ -1938,8 +2002,8 @@
      "handle_sail": 0,
      "carry_sail": 0,
      "beat_to": 0,
-     "sail_course": 0.95,
-     "round_mark": 0.05,
+     "sail_course": 0.93,
+     "round_mark": 0.07,
      "make_for": 0,
      "bring_to": 0,
      "keep_station": 0,
@@ -1948,9 +2012,9 @@
     }
    },
    "question": 0.03,
-   "negated": 0.28,
-   "offTopic": 0.07,
-   "multi": 0.12,
+   "negated": 0.26,
+   "offTopic": 0.06,
+   "multi": 0.11,
    "mark": {
     "choice": "none",
     "probabilities": {
@@ -1966,7 +2030,7 @@
    "preset": {
     "choice": "none",
     "probabilities": {
-     "none": 0.93,
+     "none": 0.94,
      "bare poles": 0,
      "storm staysails": 0,
      "close-reefed topsails": 0,
@@ -1976,7 +2040,7 @@
      "reefed topsails": 0,
      "reefed topsails and topgallants": 0,
      "topsails": 0,
-     "plain sail": 0.03,
+     "plain sail": 0.02,
      "all plain sail": 0.01,
      "all sail": 0.03
     }
@@ -1992,10 +2056,10 @@
      "steer_course": 0,
      "alter_course": 0,
      "luff": 0,
-     "bear_away": 0.01,
+     "bear_away": 0,
      "steady": 0,
      "full_and_by": 0,
-     "tack": 0.01,
+     "tack": 0,
      "wear": 0,
      "heave_to": 0,
      "make_sail": 0,
@@ -2004,17 +2068,17 @@
      "beat_to": 0,
      "sail_course": 0,
      "round_mark": 0,
-     "make_for": 0.1,
+     "make_for": 0.07,
      "bring_to": 0,
-     "keep_station": 0.77,
-     "lay_aboard": 0.11,
+     "keep_station": 0.83,
+     "lay_aboard": 0.1,
      "belay": 0
     }
    },
    "question": 0.04,
-   "negated": 0.1,
-   "offTopic": 0.52,
-   "multi": 0.05,
+   "negated": 0.09,
+   "offTopic": 0.49,
+   "multi": 0.06,
    "mark": {
     "choice": "mark:hoy",
     "probabilities": {
@@ -2030,19 +2094,19 @@
    "preset": {
     "choice": "all sail",
     "probabilities": {
-     "none": 0.19,
+     "none": 0.27,
      "bare poles": 0,
      "storm staysails": 0,
      "close-reefed topsails": 0,
      "courses and close-reefed topsails": 0,
      "double-reefed topsails": 0,
-     "double-reefed topsails and topgallants": 0,
+     "double-reefed topsails and topgallants": 0.01,
      "reefed topsails": 0,
      "reefed topsails and topgallants": 0,
      "topsails": 0,
      "plain sail": 0.02,
      "all plain sail": 0.03,
-     "all sail": 0.76
+     "all sail": 0.67
     }
    }
   }
@@ -2076,9 +2140,9 @@
     }
    },
    "question": 0.03,
-   "negated": 0.91,
-   "offTopic": 0.17,
-   "multi": 0.26,
+   "negated": 0.9,
+   "offTopic": 0.16,
+   "multi": 0.25,
    "mark": {
     "choice": "mark:hoy",
     "probabilities": {
@@ -2094,19 +2158,19 @@
    "preset": {
     "choice": "none",
     "probabilities": {
-     "none": 0.78,
-     "bare poles": 0.06,
-     "storm staysails": 0.01,
-     "close-reefed topsails": 0.03,
-     "courses and close-reefed topsails": 0.02,
-     "double-reefed topsails": 0.02,
-     "double-reefed topsails and topgallants": 0.01,
-     "reefed topsails": 0.02,
+     "none": 0.88,
+     "bare poles": 0.05,
+     "storm staysails": 0,
+     "close-reefed topsails": 0.02,
+     "courses and close-reefed topsails": 0.01,
+     "double-reefed topsails": 0.01,
+     "double-reefed topsails and topgallants": 0,
+     "reefed topsails": 0.01,
      "reefed topsails and topgallants": 0.01,
-     "topsails": 0.01,
-     "plain sail": 0.02,
+     "topsails": 0,
+     "plain sail": 0.01,
      "all plain sail": 0,
-     "all sail": 0.01
+     "all sail": 0
     }
    }
   }
@@ -2131,25 +2195,25 @@
      "carry_sail": 0,
      "beat_to": 0,
      "sail_course": 0,
-     "round_mark": 0,
-     "make_for": 1,
-     "bring_to": 0,
+     "round_mark": 0.01,
+     "make_for": 0.98,
+     "bring_to": 0.01,
      "keep_station": 0,
      "lay_aboard": 0,
      "belay": 0
     }
    },
-   "question": 0.05,
-   "negated": 0.07,
+   "question": 0.04,
+   "negated": 0.06,
    "offTopic": 0.06,
    "multi": 0.05,
    "mark": {
     "choice": "mark:1",
     "probabilities": {
-     "none": 0.08,
+     "none": 0.09,
      "mark:boat": 0.01,
      "mark:pin": 0,
-     "mark:1": 0.91,
+     "mark:1": 0.9,
      "mark:2": 0,
      "mark:3": 0,
      "mark:hoy": 0
@@ -2181,8 +2245,8 @@
    "verb": {
     "choice": "steer_course",
     "probabilities": {
-     "steer_course": 0.99,
-     "alter_course": 0.01,
+     "steer_course": 1,
+     "alter_course": 0,
      "luff": 0,
      "bear_away": 0,
      "steady": 0,
@@ -2204,25 +2268,25 @@
     }
    },
    "question": 0.03,
-   "negated": 0.06,
-   "offTopic": 0.05,
+   "negated": 0.07,
+   "offTopic": 0.04,
    "multi": 0.04,
    "mark": {
     "choice": "none",
     "probabilities": {
-     "none": 0.9,
+     "none": 0.89,
      "mark:boat": 0.07,
      "mark:pin": 0,
      "mark:1": 0,
      "mark:2": 0,
      "mark:3": 0.01,
-     "mark:hoy": 0.02
+     "mark:hoy": 0.03
     }
    },
    "preset": {
     "choice": "none",
     "probabilities": {
-     "none": 0.93,
+     "none": 0.96,
      "bare poles": 0,
      "storm staysails": 0,
      "close-reefed topsails": 0,
@@ -2232,9 +2296,9 @@
      "reefed topsails": 0,
      "reefed topsails and topgallants": 0,
      "topsails": 0,
-     "plain sail": 0.02,
+     "plain sail": 0.01,
      "all plain sail": 0,
-     "all sail": 0.05
+     "all sail": 0.03
     }
    }
   }
@@ -2270,7 +2334,7 @@
    "question": 0.04,
    "negated": 0.23,
    "offTopic": 0.03,
-   "multi": 0.19,
+   "multi": 0.18,
    "mark": {
     "choice": "none",
     "probabilities": {
@@ -2286,19 +2350,19 @@
    "preset": {
     "choice": "all sail",
     "probabilities": {
-     "none": 0.06,
+     "none": 0.05,
      "bare poles": 0,
      "storm staysails": 0,
      "close-reefed topsails": 0.01,
      "courses and close-reefed topsails": 0,
-     "double-reefed topsails": 0.01,
+     "double-reefed topsails": 0,
      "double-reefed topsails and topgallants": 0.01,
      "reefed topsails": 0.01,
-     "reefed topsails and topgallants": 0.01,
+     "reefed topsails and topgallants": 0,
      "topsails": 0,
-     "plain sail": 0.07,
-     "all plain sail": 0.14,
-     "all sail": 0.68
+     "plain sail": 0.06,
+     "all plain sail": 0.16,
+     "all sail": 0.7
     }
    }
   }
@@ -2310,13 +2374,13 @@
     "choice": "wear",
     "probabilities": {
      "steer_course": 0,
-     "alter_course": 0.05,
+     "alter_course": 0.03,
      "luff": 0,
      "bear_away": 0.01,
      "steady": 0,
      "full_and_by": 0,
-     "tack": 0.02,
-     "wear": 0.92,
+     "tack": 0.01,
+     "wear": 0.95,
      "heave_to": 0,
      "make_sail": 0,
      "handle_sail": 0,
@@ -2333,24 +2397,24 @@
    },
    "question": 0.04,
    "negated": 0.11,
-   "offTopic": 0.04,
-   "multi": 0.08,
+   "offTopic": 0.05,
+   "multi": 0.06,
    "mark": {
     "choice": "none",
     "probabilities": {
-     "none": 0.96,
-     "mark:boat": 0.03,
+     "none": 0.94,
+     "mark:boat": 0.02,
      "mark:pin": 0,
-     "mark:1": 0,
+     "mark:1": 0.01,
      "mark:2": 0,
-     "mark:3": 0.01,
-     "mark:hoy": 0
+     "mark:3": 0.02,
+     "mark:hoy": 0.01
     }
    },
    "preset": {
     "choice": "none",
     "probabilities": {
-     "none": 0.97,
+     "none": 0.94,
      "bare poles": 0,
      "storm staysails": 0,
      "close-reefed topsails": 0,
@@ -2360,9 +2424,9 @@
      "reefed topsails": 0,
      "reefed topsails and topgallants": 0,
      "topsails": 0,
-     "plain sail": 0.02,
+     "plain sail": 0.04,
      "all plain sail": 0,
-     "all sail": 0.01
+     "all sail": 0.02
     }
    }
   }
@@ -2396,9 +2460,9 @@
     }
    },
    "question": 0.03,
-   "negated": 0.19,
-   "offTopic": 0.03,
-   "multi": 0.07,
+   "negated": 0.21,
+   "offTopic": 0.04,
+   "multi": 0.08,
    "mark": {
     "choice": "none",
     "probabilities": {
@@ -2414,18 +2478,18 @@
    "preset": {
     "choice": "none",
     "probabilities": {
-     "none": 0.24,
-     "bare poles": 0.14,
+     "none": 0.29,
+     "bare poles": 0.19,
      "storm staysails": 0.02,
-     "close-reefed topsails": 0.05,
-     "courses and close-reefed topsails": 0.03,
+     "close-reefed topsails": 0.04,
+     "courses and close-reefed topsails": 0.02,
      "double-reefed topsails": 0.04,
-     "double-reefed topsails and topgallants": 0.04,
-     "reefed topsails": 0.04,
-     "reefed topsails and topgallants": 0.08,
+     "double-reefed topsails and topgallants": 0.03,
+     "reefed topsails": 0.03,
+     "reefed topsails and topgallants": 0.05,
      "topsails": 0.1,
-     "plain sail": 0.14,
-     "all plain sail": 0.07,
+     "plain sail": 0.12,
+     "all plain sail": 0.06,
      "all sail": 0.01
     }
    }
@@ -2460,8 +2524,8 @@
     }
    },
    "question": 0.04,
-   "negated": 0.23,
-   "offTopic": 0.27,
+   "negated": 0.25,
+   "offTopic": 0.22,
    "multi": 0.07,
    "mark": {
     "choice": "mark:hoy",
@@ -2478,7 +2542,7 @@
    "preset": {
     "choice": "none",
     "probabilities": {
-     "none": 0.76,
+     "none": 0.73,
      "bare poles": 0.01,
      "storm staysails": 0,
      "close-reefed topsails": 0.01,
@@ -2489,8 +2553,8 @@
      "reefed topsails and topgallants": 0.01,
      "topsails": 0.01,
      "plain sail": 0.04,
-     "all plain sail": 0.02,
-     "all sail": 0.09
+     "all plain sail": 0.03,
+     "all sail": 0.11
     }
    }
   }
@@ -2510,8 +2574,8 @@
      "tack": 0,
      "wear": 0,
      "heave_to": 0.01,
-     "make_sail": 0.52,
-     "handle_sail": 0.47,
+     "make_sail": 0.53,
+     "handle_sail": 0.46,
      "carry_sail": 0,
      "beat_to": 0,
      "sail_course": 0,
@@ -2524,14 +2588,14 @@
     }
    },
    "question": 0.03,
-   "negated": 0.26,
+   "negated": 0.27,
    "offTopic": 0.04,
-   "multi": 0.61,
+   "multi": 0.6,
    "mark": {
     "choice": "none",
     "probabilities": {
-     "none": 0.96,
-     "mark:boat": 0.02,
+     "none": 0.97,
+     "mark:boat": 0.01,
      "mark:pin": 0,
      "mark:1": 0.01,
      "mark:2": 0,
@@ -2543,15 +2607,15 @@
     "choice": "topsails",
     "probabilities": {
      "none": 0.01,
-     "bare poles": 0.03,
+     "bare poles": 0.02,
      "storm staysails": 0,
-     "close-reefed topsails": 0.19,
+     "close-reefed topsails": 0.16,
      "courses and close-reefed topsails": 0.01,
      "double-reefed topsails": 0.01,
      "double-reefed topsails and topgallants": 0,
-     "reefed topsails": 0.02,
+     "reefed topsails": 0.03,
      "reefed topsails and topgallants": 0,
-     "topsails": 0.73,
+     "topsails": 0.76,
      "plain sail": 0,
      "all plain sail": 0,
      "all sail": 0
@@ -2576,21 +2640,21 @@
      "heave_to": 0,
      "make_sail": 0,
      "handle_sail": 0,
-     "carry_sail": 0,
+     "carry_sail": 0.01,
      "beat_to": 0,
      "sail_course": 0,
      "round_mark": 0,
-     "make_for": 0.07,
+     "make_for": 0.09,
      "bring_to": 0,
-     "keep_station": 0.92,
+     "keep_station": 0.89,
      "lay_aboard": 0.01,
      "belay": 0
     }
    },
    "question": 0.04,
-   "negated": 0.07,
-   "offTopic": 0.17,
-   "multi": 0.05,
+   "negated": 0.08,
+   "offTopic": 0.16,
+   "multi": 0.06,
    "mark": {
     "choice": "mark:hoy",
     "probabilities": {
@@ -2606,7 +2670,7 @@
    "preset": {
     "choice": "all sail",
     "probabilities": {
-     "none": 0.15,
+     "none": 0.16,
      "bare poles": 0,
      "storm staysails": 0,
      "close-reefed topsails": 0,
@@ -2618,7 +2682,7 @@
      "topsails": 0,
      "plain sail": 0.02,
      "all plain sail": 0.02,
-     "all sail": 0.81
+     "all sail": 0.8
     }
    }
   }
@@ -2636,14 +2700,14 @@
      "steady": 0,
      "full_and_by": 0,
      "tack": 0.02,
-     "wear": 0.05,
+     "wear": 0.1,
      "heave_to": 0,
      "make_sail": 0,
      "handle_sail": 0,
      "carry_sail": 0,
      "beat_to": 0,
-     "sail_course": 0.08,
-     "round_mark": 0.83,
+     "sail_course": 0.19,
+     "round_mark": 0.67,
      "make_for": 0,
      "bring_to": 0,
      "keep_station": 0,
@@ -2652,8 +2716,8 @@
     }
    },
    "question": 0.05,
-   "negated": 0.11,
-   "offTopic": 0.16,
+   "negated": 0.1,
+   "offTopic": 0.17,
    "multi": 0.07,
    "mark": {
     "choice": "mark:3",
@@ -2670,15 +2734,15 @@
    "preset": {
     "choice": "double-reefed topsails",
     "probabilities": {
-     "none": 0.21,
-     "bare poles": 0.01,
+     "none": 0.27,
+     "bare poles": 0,
      "storm staysails": 0,
      "close-reefed topsails": 0.03,
-     "courses and close-reefed topsails": 0.04,
-     "double-reefed topsails": 0.33,
+     "courses and close-reefed topsails": 0.03,
+     "double-reefed topsails": 0.3,
      "double-reefed topsails and topgallants": 0.1,
      "reefed topsails": 0.16,
-     "reefed topsails and topgallants": 0.06,
+     "reefed topsails and topgallants": 0.05,
      "topsails": 0.01,
      "plain sail": 0.04,
      "all plain sail": 0.01,
@@ -2702,8 +2766,8 @@
      "tack": 0,
      "wear": 0,
      "heave_to": 0,
-     "make_sail": 0.37,
-     "handle_sail": 0.6,
+     "make_sail": 0.27,
+     "handle_sail": 0.7,
      "carry_sail": 0.03,
      "beat_to": 0,
      "sail_course": 0,
@@ -2718,17 +2782,17 @@
    "question": 0.03,
    "negated": 0.07,
    "offTopic": 0.02,
-   "multi": 0.43,
+   "multi": 0.4,
    "mark": {
     "choice": "none",
     "probabilities": {
-     "none": 0.98,
+     "none": 0.97,
      "mark:boat": 0.01,
      "mark:pin": 0,
      "mark:1": 0,
      "mark:2": 0,
      "mark:3": 0,
-     "mark:hoy": 0.01
+     "mark:hoy": 0.02
     }
    },
    "preset": {
@@ -2780,7 +2844,7 @@
     }
    },
    "question": 0.04,
-   "negated": 0.23,
+   "negated": 0.25,
    "offTopic": 0.13,
    "multi": 0.07,
    "mark": {
@@ -2798,17 +2862,17 @@
    "preset": {
     "choice": "none",
     "probabilities": {
-     "none": 0.4,
+     "none": 0.31,
      "bare poles": 0.03,
-     "storm staysails": 0.02,
-     "close-reefed topsails": 0.05,
-     "courses and close-reefed topsails": 0.04,
-     "double-reefed topsails": 0.06,
-     "double-reefed topsails and topgallants": 0.03,
+     "storm staysails": 0.04,
+     "close-reefed topsails": 0.07,
+     "courses and close-reefed topsails": 0.05,
+     "double-reefed topsails": 0.08,
+     "double-reefed topsails and topgallants": 0.04,
      "reefed topsails": 0.12,
-     "reefed topsails and topgallants": 0.06,
-     "topsails": 0.07,
-     "plain sail": 0.08,
+     "reefed topsails and topgallants": 0.05,
+     "topsails": 0.08,
+     "plain sail": 0.09,
      "all plain sail": 0.02,
      "all sail": 0.02
     }
@@ -2829,7 +2893,7 @@
      "full_and_by": 0,
      "tack": 0,
      "wear": 0,
-     "heave_to": 0.11,
+     "heave_to": 0.1,
      "make_sail": 0,
      "handle_sail": 0,
      "carry_sail": 0,
@@ -2837,16 +2901,16 @@
      "sail_course": 0,
      "round_mark": 0,
      "make_for": 0.01,
-     "bring_to": 0.88,
+     "bring_to": 0.89,
      "keep_station": 0,
      "lay_aboard": 0,
      "belay": 0
     }
    },
    "question": 0.04,
-   "negated": 0.13,
-   "offTopic": 0.05,
-   "multi": 0.78,
+   "negated": 0.12,
+   "offTopic": 0.06,
+   "multi": 0.79,
    "mark": {
     "choice": "mark:boat",
     "probabilities": {
@@ -2862,8 +2926,8 @@
    "preset": {
     "choice": "none",
     "probabilities": {
-     "none": 0.83,
-     "bare poles": 0.12,
+     "none": 0.84,
+     "bare poles": 0.11,
      "storm staysails": 0,
      "close-reefed topsails": 0.01,
      "courses and close-reefed topsails": 0.01,
@@ -2887,13 +2951,13 @@
     "probabilities": {
      "steer_course": 0,
      "alter_course": 0.02,
-     "luff": 0.03,
-     "bear_away": 0.24,
-     "steady": 0,
+     "luff": 0.04,
+     "bear_away": 0.22,
+     "steady": 0.01,
      "full_and_by": 0.01,
      "tack": 0.02,
-     "wear": 0.09,
-     "heave_to": 0,
+     "wear": 0.08,
+     "heave_to": 0.01,
      "make_sail": 0.1,
      "handle_sail": 0.06,
      "carry_sail": 0.01,
@@ -2902,39 +2966,39 @@
      "round_mark": 0,
      "make_for": 0,
      "bring_to": 0,
-     "keep_station": 0.03,
+     "keep_station": 0.05,
      "lay_aboard": 0.03,
-     "belay": 0.36
+     "belay": 0.34
     }
    },
    "question": 0.04,
-   "negated": 0.26,
-   "offTopic": 0.58,
+   "negated": 0.25,
+   "offTopic": 0.56,
    "multi": 0.07,
    "mark": {
     "choice": "none",
     "probabilities": {
-     "none": 0.93,
+     "none": 0.94,
      "mark:boat": 0.02,
      "mark:pin": 0,
      "mark:1": 0.01,
      "mark:2": 0.01,
      "mark:3": 0.01,
-     "mark:hoy": 0.02
+     "mark:hoy": 0.01
     }
    },
    "preset": {
     "choice": "bare poles",
     "probabilities": {
-     "none": 0.06,
-     "bare poles": 0.58,
+     "none": 0.07,
+     "bare poles": 0.51,
      "storm staysails": 0.01,
-     "close-reefed topsails": 0.12,
+     "close-reefed topsails": 0.14,
      "courses and close-reefed topsails": 0.03,
-     "double-reefed topsails": 0.04,
+     "double-reefed topsails": 0.05,
      "double-reefed topsails and topgallants": 0.01,
-     "reefed topsails": 0.04,
-     "reefed topsails and topgallants": 0.04,
+     "reefed topsails": 0.06,
+     "reefed topsails and topgallants": 0.05,
      "topsails": 0.04,
      "plain sail": 0.01,
      "all plain sail": 0.01,
@@ -2971,10 +3035,10 @@
      "belay": 0
     }
    },
-   "question": 0.07,
-   "negated": 0.15,
-   "offTopic": 0.4,
-   "multi": 0.07,
+   "question": 0.06,
+   "negated": 0.14,
+   "offTopic": 0.39,
+   "multi": 0.08,
    "mark": {
     "choice": "mark:hoy",
     "probabilities": {
@@ -2990,19 +3054,19 @@
    "preset": {
     "choice": "all sail",
     "probabilities": {
-     "none": 0.13,
+     "none": 0.12,
      "bare poles": 0,
      "storm staysails": 0,
      "close-reefed topsails": 0,
      "courses and close-reefed topsails": 0,
-     "double-reefed topsails": 0.01,
+     "double-reefed topsails": 0,
      "double-reefed topsails and topgallants": 0.01,
      "reefed topsails": 0.01,
      "reefed topsails and topgallants": 0.01,
      "topsails": 0,
      "plain sail": 0.05,
-     "all plain sail": 0.09,
-     "all sail": 0.69
+     "all plain sail": 0.07,
+     "all sail": 0.73
     }
    }
   }
@@ -3042,13 +3106,13 @@
    "mark": {
     "choice": "none",
     "probabilities": {
-     "none": 0.97,
+     "none": 0.96,
      "mark:boat": 0.02,
      "mark:pin": 0,
      "mark:1": 0.01,
      "mark:2": 0,
      "mark:3": 0,
-     "mark:hoy": 0
+     "mark:hoy": 0.01
     }
    },
    "preset": {
@@ -3064,9 +3128,9 @@
      "reefed topsails": 0,
      "reefed topsails and topgallants": 0,
      "topsails": 0,
-     "plain sail": 0.02,
+     "plain sail": 0.01,
      "all plain sail": 0,
-     "all sail": 0
+     "all sail": 0.01
     }
    }
   }
@@ -3080,11 +3144,11 @@
      "steer_course": 0,
      "alter_course": 0.95,
      "luff": 0.01,
-     "bear_away": 0.04,
+     "bear_away": 0.03,
      "steady": 0,
      "full_and_by": 0,
      "tack": 0,
-     "wear": 0,
+     "wear": 0.01,
      "heave_to": 0,
      "make_sail": 0,
      "handle_sail": 0,
@@ -3099,20 +3163,20 @@
      "belay": 0
     }
    },
-   "question": 0.03,
+   "question": 0.04,
    "negated": 0.1,
    "offTopic": 0.02,
-   "multi": 0.07,
+   "multi": 0.08,
    "mark": {
     "choice": "none",
     "probabilities": {
      "none": 0.99,
-     "mark:boat": 0.01,
+     "mark:boat": 0,
      "mark:pin": 0,
      "mark:1": 0,
      "mark:2": 0,
      "mark:3": 0,
-     "mark:hoy": 0
+     "mark:hoy": 0.01
     }
    },
    "preset": {
@@ -3143,11 +3207,11 @@
     "probabilities": {
      "steer_course": 0,
      "alter_course": 0,
-     "luff": 0.03,
+     "luff": 0.01,
      "bear_away": 0,
      "steady": 0,
-     "full_and_by": 0.9,
-     "tack": 0.07,
+     "full_and_by": 0.91,
+     "tack": 0.08,
      "wear": 0,
      "heave_to": 0,
      "make_sail": 0,
@@ -3166,17 +3230,17 @@
    "question": 0.03,
    "negated": 0.07,
    "offTopic": 0.02,
-   "multi": 0.24,
+   "multi": 0.26,
    "mark": {
     "choice": "none",
     "probabilities": {
-     "none": 0.97,
+     "none": 0.96,
      "mark:boat": 0.02,
      "mark:pin": 0,
      "mark:1": 0,
      "mark:2": 0,
      "mark:3": 0,
-     "mark:hoy": 0.01
+     "mark:hoy": 0.02
     }
    },
    "preset": {
@@ -3228,8 +3292,8 @@
     }
    },
    "question": 0.04,
-   "negated": 0.51,
-   "offTopic": 0.15,
+   "negated": 0.52,
+   "offTopic": 0.13,
    "multi": 0.3,
    "mark": {
     "choice": "mark:hoy",
@@ -3249,16 +3313,16 @@
      "none": 0.7,
      "bare poles": 0.09,
      "storm staysails": 0,
-     "close-reefed topsails": 0.03,
+     "close-reefed topsails": 0.04,
      "courses and close-reefed topsails": 0.02,
      "double-reefed topsails": 0.02,
      "double-reefed topsails and topgallants": 0.01,
-     "reefed topsails": 0.02,
+     "reefed topsails": 0.01,
      "reefed topsails and topgallants": 0.01,
      "topsails": 0.01,
-     "plain sail": 0.05,
+     "plain sail": 0.04,
      "all plain sail": 0.01,
-     "all sail": 0.03
+     "all sail": 0.04
     }
    }
   }
@@ -3269,10 +3333,10 @@
    "verb": {
     "choice": "steer_course",
     "probabilities": {
-     "steer_course": 0.91,
+     "steer_course": 0.88,
      "alter_course": 0.01,
      "luff": 0,
-     "bear_away": 0.04,
+     "bear_away": 0.07,
      "steady": 0,
      "full_and_by": 0,
      "tack": 0,
@@ -3292,37 +3356,37 @@
     }
    },
    "question": 0.04,
-   "negated": 0.33,
-   "offTopic": 0.11,
+   "negated": 0.27,
+   "offTopic": 0.1,
    "multi": 0.05,
    "mark": {
     "choice": "none",
     "probabilities": {
-     "none": 0.89,
+     "none": 0.88,
      "mark:boat": 0.03,
      "mark:pin": 0,
      "mark:1": 0.01,
      "mark:2": 0.01,
      "mark:3": 0.03,
-     "mark:hoy": 0.03
+     "mark:hoy": 0.04
     }
    },
    "preset": {
     "choice": "none",
     "probabilities": {
-     "none": 0.63,
+     "none": 0.55,
      "bare poles": 0.02,
      "storm staysails": 0.01,
      "close-reefed topsails": 0.01,
-     "courses and close-reefed topsails": 0.01,
+     "courses and close-reefed topsails": 0.02,
      "double-reefed topsails": 0.01,
-     "double-reefed topsails and topgallants": 0.01,
-     "reefed topsails": 0.01,
-     "reefed topsails and topgallants": 0.01,
+     "double-reefed topsails and topgallants": 0.02,
+     "reefed topsails": 0.02,
+     "reefed topsails and topgallants": 0.02,
      "topsails": 0.01,
-     "plain sail": 0.06,
+     "plain sail": 0.08,
      "all plain sail": 0.05,
-     "all sail": 0.16
+     "all sail": 0.18
     }
    }
   }
@@ -3334,7 +3398,7 @@
     "choice": "steer_course",
     "probabilities": {
      "steer_course": 0.98,
-     "alter_course": 0.02,
+     "alter_course": 0.01,
      "luff": 0,
      "bear_away": 0,
      "steady": 0,
@@ -3348,7 +3412,7 @@
      "beat_to": 0,
      "sail_course": 0,
      "round_mark": 0,
-     "make_for": 0,
+     "make_for": 0.01,
      "bring_to": 0,
      "keep_station": 0,
      "lay_aboard": 0,
@@ -3362,19 +3426,19 @@
    "mark": {
     "choice": "none",
     "probabilities": {
-     "none": 0.93,
+     "none": 0.94,
      "mark:boat": 0.03,
      "mark:pin": 0,
      "mark:1": 0,
      "mark:2": 0,
      "mark:3": 0.02,
-     "mark:hoy": 0.02
+     "mark:hoy": 0.01
     }
    },
    "preset": {
     "choice": "none",
     "probabilities": {
-     "none": 0.91,
+     "none": 0.93,
      "bare poles": 0,
      "storm staysails": 0,
      "close-reefed topsails": 0,
@@ -3386,7 +3450,7 @@
      "topsails": 0,
      "plain sail": 0.02,
      "all plain sail": 0,
-     "all sail": 0.07
+     "all sail": 0.05
     }
    }
   }
@@ -3421,13 +3485,13 @@
    },
    "question": 0.03,
    "negated": 0.05,
-   "offTopic": 0.02,
-   "multi": 0.05,
+   "offTopic": 0.03,
+   "multi": 0.04,
    "mark": {
     "choice": "none",
     "probabilities": {
-     "none": 0.96,
-     "mark:boat": 0.02,
+     "none": 0.95,
+     "mark:boat": 0.03,
      "mark:pin": 0,
      "mark:1": 0,
      "mark:2": 0,
@@ -3461,14 +3525,14 @@
    "verb": {
     "choice": "steer_course",
     "probabilities": {
-     "steer_course": 0.93,
+     "steer_course": 0.91,
      "alter_course": 0.01,
      "luff": 0,
      "bear_away": 0,
      "steady": 0,
      "full_and_by": 0,
      "tack": 0,
-     "wear": 0.06,
+     "wear": 0.08,
      "heave_to": 0,
      "make_sail": 0,
      "handle_sail": 0,
@@ -3485,8 +3549,8 @@
    },
    "question": 0.03,
    "negated": 0.06,
-   "offTopic": 0.06,
-   "multi": 0.06,
+   "offTopic": 0.07,
+   "multi": 0.05,
    "mark": {
     "choice": "none",
     "probabilities": {
@@ -3534,8 +3598,8 @@
      "tack": 0,
      "wear": 0,
      "heave_to": 0,
-     "make_sail": 0.38,
-     "handle_sail": 0.62,
+     "make_sail": 0.44,
+     "handle_sail": 0.56,
      "carry_sail": 0,
      "beat_to": 0,
      "sail_course": 0,
@@ -3548,9 +3612,9 @@
     }
    },
    "question": 0.02,
-   "negated": 0.19,
+   "negated": 0.18,
    "offTopic": 0.02,
-   "multi": 0.08,
+   "multi": 0.09,
    "mark": {
     "choice": "none",
     "probabilities": {
@@ -3566,16 +3630,16 @@
    "preset": {
     "choice": "reefed topsails",
     "probabilities": {
-     "none": 0.02,
+     "none": 0.01,
      "bare poles": 0,
      "storm staysails": 0,
-     "close-reefed topsails": 0.33,
-     "courses and close-reefed topsails": 0.01,
+     "close-reefed topsails": 0.35,
+     "courses and close-reefed topsails": 0.02,
      "double-reefed topsails": 0.03,
      "double-reefed topsails and topgallants": 0,
-     "reefed topsails": 0.57,
+     "reefed topsails": 0.56,
      "reefed topsails and topgallants": 0.02,
-     "topsails": 0.01,
+     "topsails": 0,
      "plain sail": 0.01,
      "all plain sail": 0,
      "all sail": 0
@@ -3598,8 +3662,8 @@
      "tack": 0,
      "wear": 0,
      "heave_to": 0,
-     "make_sail": 0.93,
-     "handle_sail": 0.07,
+     "make_sail": 0.92,
+     "handle_sail": 0.08,
      "carry_sail": 0,
      "beat_to": 0,
      "sail_course": 0,
@@ -3612,14 +3676,14 @@
     }
    },
    "question": 0.03,
-   "negated": 0.11,
-   "offTopic": 0.03,
-   "multi": 0.06,
+   "negated": 0.12,
+   "offTopic": 0.04,
+   "multi": 0.07,
    "mark": {
     "choice": "none",
     "probabilities": {
-     "none": 0.93,
-     "mark:boat": 0.04,
+     "none": 0.95,
+     "mark:boat": 0.02,
      "mark:pin": 0,
      "mark:1": 0.01,
      "mark:2": 0,
@@ -3640,8 +3704,8 @@
      "reefed topsails": 0,
      "reefed topsails and topgallants": 0,
      "topsails": 0,
-     "plain sail": 0.89,
-     "all plain sail": 0.11,
+     "plain sail": 0.85,
+     "all plain sail": 0.15,
      "all sail": 0
     }
    }
@@ -3657,28 +3721,28 @@
      "alter_course": 0,
      "luff": 0,
      "bear_away": 0,
-     "steady": 0.01,
+     "steady": 0,
      "full_and_by": 0,
      "tack": 0,
      "wear": 0,
      "heave_to": 0.01,
      "make_sail": 0.03,
-     "handle_sail": 0.05,
+     "handle_sail": 0.04,
      "carry_sail": 0,
-     "beat_to": 0.85,
+     "beat_to": 0.88,
      "sail_course": 0,
      "round_mark": 0,
      "make_for": 0,
      "bring_to": 0,
      "keep_station": 0.01,
      "lay_aboard": 0.02,
-     "belay": 0.02
+     "belay": 0.01
     }
    },
    "question": 0.03,
    "negated": 0.08,
    "offTopic": 0.97,
-   "multi": 0.08,
+   "multi": 0.07,
    "mark": {
     "choice": "none",
     "probabilities": {
@@ -3717,8 +3781,8 @@
    "verb": {
     "choice": "steer_course",
     "probabilities": {
-     "steer_course": 0.31,
-     "alter_course": 0.04,
+     "steer_course": 0.33,
+     "alter_course": 0.05,
      "luff": 0,
      "bear_away": 0,
      "steady": 0,
@@ -3731,25 +3795,25 @@
      "carry_sail": 0,
      "beat_to": 0.01,
      "sail_course": 0.31,
-     "round_mark": 0.17,
-     "make_for": 0.13,
+     "round_mark": 0.2,
+     "make_for": 0.08,
      "bring_to": 0,
-     "keep_station": 0.02,
+     "keep_station": 0.01,
      "lay_aboard": 0,
      "belay": 0
     }
    },
-   "question": 0.05,
-   "negated": 0.06,
-   "offTopic": 0.31,
+   "question": 0.04,
+   "negated": 0.08,
+   "offTopic": 0.34,
    "multi": 0.08,
    "mark": {
     "choice": "mark:1",
     "probabilities": {
-     "none": 0,
+     "none": 0.01,
      "mark:boat": 0,
      "mark:pin": 0,
-     "mark:1": 1,
+     "mark:1": 0.99,
      "mark:2": 0,
      "mark:3": 0,
      "mark:hoy": 0
@@ -3762,15 +3826,15 @@
      "bare poles": 0.01,
      "storm staysails": 0,
      "close-reefed topsails": 0.01,
-     "courses and close-reefed topsails": 0.04,
+     "courses and close-reefed topsails": 0.06,
      "double-reefed topsails": 0.01,
      "double-reefed topsails and topgallants": 0.01,
      "reefed topsails": 0.03,
      "reefed topsails and topgallants": 0.01,
-     "topsails": 0.01,
+     "topsails": 0,
      "plain sail": 0.16,
      "all plain sail": 0.04,
-     "all sail": 0.06
+     "all sail": 0.05
     }
    }
   }
@@ -3781,11 +3845,11 @@
    "verb": {
     "choice": "steer_course",
     "probabilities": {
-     "steer_course": 0.81,
-     "alter_course": 0.01,
+     "steer_course": 0.77,
+     "alter_course": 0,
      "luff": 0,
      "bear_away": 0,
-     "steady": 0.18,
+     "steady": 0.23,
      "full_and_by": 0,
      "tack": 0,
      "wear": 0,
@@ -3806,7 +3870,7 @@
    "question": 0.96,
    "negated": 0.04,
    "offTopic": 0.04,
-   "multi": 0.04,
+   "multi": 0.03,
    "mark": {
     "choice": "none",
     "probabilities": {
@@ -3868,37 +3932,37 @@
     }
    },
    "question": 0.03,
-   "negated": 0.06,
-   "offTopic": 0.17,
+   "negated": 0.07,
+   "offTopic": 0.16,
    "multi": 0.05,
    "mark": {
     "choice": "none",
     "probabilities": {
      "none": 0.84,
      "mark:boat": 0.04,
-     "mark:pin": 0.01,
+     "mark:pin": 0,
      "mark:1": 0.02,
      "mark:2": 0.01,
-     "mark:3": 0.05,
+     "mark:3": 0.06,
      "mark:hoy": 0.03
     }
    },
    "preset": {
     "choice": "none",
     "probabilities": {
-     "none": 0.53,
+     "none": 0.65,
      "bare poles": 0.01,
-     "storm staysails": 0.01,
+     "storm staysails": 0.02,
      "close-reefed topsails": 0.03,
-     "courses and close-reefed topsails": 0.03,
-     "double-reefed topsails": 0.05,
-     "double-reefed topsails and topgallants": 0.05,
-     "reefed topsails": 0.08,
-     "reefed topsails and topgallants": 0.05,
+     "courses and close-reefed topsails": 0.02,
+     "double-reefed topsails": 0.04,
+     "double-reefed topsails and topgallants": 0.04,
+     "reefed topsails": 0.05,
+     "reefed topsails and topgallants": 0.03,
      "topsails": 0.01,
-     "plain sail": 0.08,
-     "all plain sail": 0.03,
-     "all sail": 0.04
+     "plain sail": 0.05,
+     "all plain sail": 0.02,
+     "all sail": 0.03
     }
    }
   }
@@ -3915,11 +3979,11 @@
      "bear_away": 0,
      "steady": 0,
      "full_and_by": 0,
-     "tack": 0.02,
-     "wear": 0.98,
+     "tack": 0.03,
+     "wear": 0.96,
      "heave_to": 0,
      "make_sail": 0,
-     "handle_sail": 0,
+     "handle_sail": 0.01,
      "carry_sail": 0,
      "beat_to": 0,
      "sail_course": 0,
@@ -3932,25 +3996,25 @@
     }
    },
    "question": 0.03,
-   "negated": 0.08,
-   "offTopic": 0.02,
+   "negated": 0.1,
+   "offTopic": 0.03,
    "multi": 0.05,
    "mark": {
     "choice": "none",
     "probabilities": {
-     "none": 0.98,
+     "none": 0.96,
      "mark:boat": 0.01,
      "mark:pin": 0,
      "mark:1": 0,
      "mark:2": 0,
      "mark:3": 0,
-     "mark:hoy": 0.01
+     "mark:hoy": 0.03
     }
    },
    "preset": {
     "choice": "none",
     "probabilities": {
-     "none": 0.97,
+     "none": 0.99,
      "bare poles": 0,
      "storm staysails": 0,
      "close-reefed topsails": 0,
@@ -3960,9 +4024,9 @@
      "reefed topsails": 0,
      "reefed topsails and topgallants": 0,
      "topsails": 0,
-     "plain sail": 0.02,
+     "plain sail": 0.01,
      "all plain sail": 0,
-     "all sail": 0.01
+     "all sail": 0
     }
    }
   }
@@ -3996,9 +4060,9 @@
     }
    },
    "question": 0.03,
-   "negated": 0.06,
+   "negated": 0.05,
    "offTopic": 0.02,
-   "multi": 0.23,
+   "multi": 0.27,
    "mark": {
     "choice": "none",
     "probabilities": {
@@ -4014,14 +4078,14 @@
    "preset": {
     "choice": "none",
     "probabilities": {
-     "none": 0.95,
+     "none": 0.92,
      "bare poles": 0.03,
      "storm staysails": 0,
      "close-reefed topsails": 0.01,
-     "courses and close-reefed topsails": 0,
-     "double-reefed topsails": 0,
+     "courses and close-reefed topsails": 0.01,
+     "double-reefed topsails": 0.01,
      "double-reefed topsails and topgallants": 0,
-     "reefed topsails": 0,
+     "reefed topsails": 0.01,
      "reefed topsails and topgallants": 0,
      "topsails": 0,
      "plain sail": 0.01,
@@ -4040,13 +4104,13 @@
      "steer_course": 0,
      "alter_course": 0.04,
      "luff": 0.18,
-     "bear_away": 0.61,
+     "bear_away": 0.6,
      "steady": 0.01,
      "full_and_by": 0,
      "tack": 0.01,
      "wear": 0.01,
      "heave_to": 0.01,
-     "make_sail": 0.01,
+     "make_sail": 0.02,
      "handle_sail": 0.03,
      "carry_sail": 0.01,
      "beat_to": 0,
@@ -4060,35 +4124,35 @@
     }
    },
    "question": 0.06,
-   "negated": 0.4,
+   "negated": 0.38,
    "offTopic": 0.47,
-   "multi": 0.07,
+   "multi": 0.08,
    "mark": {
     "choice": "none",
     "probabilities": {
-     "none": 0.97,
-     "mark:boat": 0.01,
+     "none": 0.99,
+     "mark:boat": 0,
      "mark:pin": 0,
      "mark:1": 0,
      "mark:2": 0,
      "mark:3": 0.01,
-     "mark:hoy": 0.01
+     "mark:hoy": 0
     }
    },
    "preset": {
     "choice": "none",
     "probabilities": {
-     "none": 0.3,
+     "none": 0.31,
      "bare poles": 0.02,
      "storm staysails": 0.01,
-     "close-reefed topsails": 0.09,
+     "close-reefed topsails": 0.07,
      "courses and close-reefed topsails": 0.04,
-     "double-reefed topsails": 0.08,
+     "double-reefed topsails": 0.07,
      "double-reefed topsails and topgallants": 0.02,
-     "reefed topsails": 0.28,
-     "reefed topsails and topgallants": 0.08,
-     "topsails": 0.03,
-     "plain sail": 0.03,
+     "reefed topsails": 0.29,
+     "reefed topsails and topgallants": 0.09,
+     "topsails": 0.02,
+     "plain sail": 0.04,
      "all plain sail": 0.01,
      "all sail": 0.01
     }
@@ -4126,35 +4190,35 @@
    "question": 0.04,
    "negated": 0.11,
    "offTopic": 0.02,
-   "multi": 0.31,
+   "multi": 0.32,
    "mark": {
     "choice": "none",
     "probabilities": {
-     "none": 0.95,
+     "none": 0.94,
      "mark:boat": 0.02,
      "mark:pin": 0,
      "mark:1": 0.02,
      "mark:2": 0,
      "mark:3": 0,
-     "mark:hoy": 0.01
+     "mark:hoy": 0.02
     }
    },
    "preset": {
     "choice": "none",
     "probabilities": {
-     "none": 0.87,
+     "none": 0.89,
      "bare poles": 0,
      "storm staysails": 0,
      "close-reefed topsails": 0,
      "courses and close-reefed topsails": 0,
      "double-reefed topsails": 0,
-     "double-reefed topsails and topgallants": 0.01,
+     "double-reefed topsails and topgallants": 0,
      "reefed topsails": 0,
      "reefed topsails and topgallants": 0,
      "topsails": 0,
-     "plain sail": 0.07,
-     "all plain sail": 0.03,
-     "all sail": 0.02
+     "plain sail": 0.06,
+     "all plain sail": 0.04,
+     "all sail": 0.01
     }
    }
   }
@@ -4169,14 +4233,14 @@
      "alter_course": 0,
      "luff": 0.01,
      "bear_away": 0.01,
-     "steady": 0.23,
+     "steady": 0.28,
      "full_and_by": 0.01,
-     "tack": 0.17,
-     "wear": 0.07,
+     "tack": 0.16,
+     "wear": 0.08,
      "heave_to": 0,
      "make_sail": 0,
      "handle_sail": 0,
-     "carry_sail": 0,
+     "carry_sail": 0.01,
      "beat_to": 0,
      "sail_course": 0.01,
      "round_mark": 0,
@@ -4184,12 +4248,12 @@
      "bring_to": 0,
      "keep_station": 0,
      "lay_aboard": 0,
-     "belay": 0.49
+     "belay": 0.43
     }
    },
    "question": 0.03,
    "negated": 0.94,
-   "offTopic": 0.04,
+   "offTopic": 0.03,
    "multi": 0.04,
    "mark": {
     "choice": "none",
@@ -4206,7 +4270,7 @@
    "preset": {
     "choice": "none",
     "probabilities": {
-     "none": 0.94,
+     "none": 0.98,
      "bare poles": 0,
      "storm staysails": 0,
      "close-reefed topsails": 0,
@@ -4216,9 +4280,9 @@
      "reefed topsails": 0,
      "reefed topsails and topgallants": 0,
      "topsails": 0,
-     "plain sail": 0.03,
-     "all plain sail": 0.01,
-     "all sail": 0.02
+     "plain sail": 0.01,
+     "all plain sail": 0,
+     "all sail": 0.01
     }
    }
   }
@@ -4252,9 +4316,9 @@
     }
    },
    "question": 0.03,
-   "negated": 0.2,
+   "negated": 0.23,
    "offTopic": 0.27,
-   "multi": 0.18,
+   "multi": 0.16,
    "mark": {
     "choice": "mark:hoy",
     "probabilities": {
@@ -4270,17 +4334,17 @@
    "preset": {
     "choice": "none",
     "probabilities": {
-     "none": 0.81,
+     "none": 0.83,
      "bare poles": 0.01,
      "storm staysails": 0.01,
      "close-reefed topsails": 0.02,
      "courses and close-reefed topsails": 0.02,
-     "double-reefed topsails": 0.03,
+     "double-reefed topsails": 0.02,
      "double-reefed topsails and topgallants": 0.01,
      "reefed topsails": 0.03,
      "reefed topsails and topgallants": 0.01,
      "topsails": 0.01,
-     "plain sail": 0.04,
+     "plain sail": 0.03,
      "all plain sail": 0,
      "all sail": 0
     }
@@ -4318,7 +4382,7 @@
    "question": 0.03,
    "negated": 0.3,
    "offTopic": 0.11,
-   "multi": 0.08,
+   "multi": 0.07,
    "mark": {
     "choice": "mark:hoy",
     "probabilities": {
@@ -4334,8 +4398,8 @@
    "preset": {
     "choice": "none",
     "probabilities": {
-     "none": 0.73,
-     "bare poles": 0.02,
+     "none": 0.78,
+     "bare poles": 0.03,
      "storm staysails": 0,
      "close-reefed topsails": 0.01,
      "courses and close-reefed topsails": 0.01,
@@ -4345,8 +4409,8 @@
      "reefed topsails and topgallants": 0,
      "topsails": 0,
      "plain sail": 0.04,
-     "all plain sail": 0.02,
-     "all sail": 0.14
+     "all plain sail": 0.01,
+     "all sail": 0.09
     }
    }
   }
@@ -4380,9 +4444,9 @@
     }
    },
    "question": 0.03,
-   "negated": 0.23,
-   "offTopic": 0.06,
-   "multi": 0.19,
+   "negated": 0.21,
+   "offTopic": 0.07,
+   "multi": 0.21,
    "mark": {
     "choice": "mark:hoy",
     "probabilities": {
@@ -4398,8 +4462,8 @@
    "preset": {
     "choice": "none",
     "probabilities": {
-     "none": 0.97,
-     "bare poles": 0.02,
+     "none": 0.96,
+     "bare poles": 0.03,
      "storm staysails": 0,
      "close-reefed topsails": 0,
      "courses and close-reefed topsails": 0,
@@ -4421,7 +4485,7 @@
    "verb": {
     "choice": "keep_station",
     "probabilities": {
-     "steer_course": 0.01,
+     "steer_course": 0,
      "alter_course": 0,
      "luff": 0,
      "bear_away": 0,
@@ -4438,15 +4502,15 @@
      "round_mark": 0,
      "make_for": 0,
      "bring_to": 0,
-     "keep_station": 0.99,
+     "keep_station": 1,
      "lay_aboard": 0,
      "belay": 0
     }
    },
    "question": 0.03,
    "negated": 0.1,
-   "offTopic": 0.17,
-   "multi": 0.22,
+   "offTopic": 0.23,
+   "multi": 0.19,
    "mark": {
     "choice": "mark:hoy",
     "probabilities": {
@@ -4454,22 +4518,22 @@
      "mark:boat": 0,
      "mark:pin": 0,
      "mark:1": 0,
-     "mark:2": 0.07,
+     "mark:2": 0.04,
      "mark:3": 0,
-     "mark:hoy": 0.92
+     "mark:hoy": 0.95
     }
    },
    "preset": {
     "choice": "none",
     "probabilities": {
-     "none": 0.55,
-     "bare poles": 0.11,
-     "storm staysails": 0.02,
-     "close-reefed topsails": 0.05,
+     "none": 0.59,
+     "bare poles": 0.08,
+     "storm staysails": 0.04,
+     "close-reefed topsails": 0.04,
      "courses and close-reefed topsails": 0.04,
-     "double-reefed topsails": 0.05,
+     "double-reefed topsails": 0.04,
      "double-reefed topsails and topgallants": 0.02,
-     "reefed topsails": 0.04,
+     "reefed topsails": 0.03,
      "reefed topsails and topgallants": 0.02,
      "topsails": 0.02,
      "plain sail": 0.05,
@@ -4485,8 +4549,8 @@
    "verb": {
     "choice": "steer_course",
     "probabilities": {
-     "steer_course": 0.99,
-     "alter_course": 0.01,
+     "steer_course": 1,
+     "alter_course": 0,
      "luff": 0,
      "bear_away": 0,
      "steady": 0,
@@ -4508,7 +4572,7 @@
     }
    },
    "question": 0.03,
-   "negated": 0.05,
+   "negated": 0.04,
    "offTopic": 0.03,
    "multi": 0.05,
    "mark": {
@@ -4563,8 +4627,8 @@
      "carry_sail": 0,
      "beat_to": 0,
      "sail_course": 0,
-     "round_mark": 0.02,
-     "make_for": 0.98,
+     "round_mark": 0.03,
+     "make_for": 0.97,
      "bring_to": 0,
      "keep_station": 0,
      "lay_aboard": 0,
@@ -4573,8 +4637,8 @@
    },
    "question": 0.03,
    "negated": 0.07,
-   "offTopic": 0.24,
-   "multi": 0.05,
+   "offTopic": 0.18,
+   "multi": 0.06,
    "mark": {
     "choice": "mark:pin",
     "probabilities": {
@@ -4590,7 +4654,7 @@
    "preset": {
     "choice": "none",
     "probabilities": {
-     "none": 0.97,
+     "none": 0.96,
      "bare poles": 0,
      "storm staysails": 0,
      "close-reefed topsails": 0,
@@ -4600,7 +4664,7 @@
      "reefed topsails": 0,
      "reefed topsails and topgallants": 0,
      "topsails": 0,
-     "plain sail": 0.02,
+     "plain sail": 0.03,
      "all plain sail": 0,
      "all sail": 0.01
     }
@@ -4613,30 +4677,30 @@
    "verb": {
     "choice": "make_for",
     "probabilities": {
-     "steer_course": 0.03,
+     "steer_course": 0.05,
      "alter_course": 0,
-     "luff": 0.09,
+     "luff": 0.07,
      "bear_away": 0,
-     "steady": 0.01,
+     "steady": 0,
      "full_and_by": 0.01,
      "tack": 0,
      "wear": 0,
      "heave_to": 0,
      "make_sail": 0,
-     "handle_sail": 0.01,
-     "carry_sail": 0.02,
+     "handle_sail": 0,
+     "carry_sail": 0.01,
      "beat_to": 0.01,
      "sail_course": 0.03,
-     "round_mark": 0.15,
-     "make_for": 0.56,
-     "bring_to": 0.07,
-     "keep_station": 0.01,
+     "round_mark": 0.13,
+     "make_for": 0.63,
+     "bring_to": 0.06,
+     "keep_station": 0,
      "lay_aboard": 0,
      "belay": 0
     }
    },
-   "question": 0.04,
-   "negated": 0.09,
+   "question": 0.05,
+   "negated": 0.1,
    "offTopic": 0.28,
    "multi": 0.06,
    "mark": {
@@ -4654,19 +4718,19 @@
    "preset": {
     "choice": "all sail",
     "probabilities": {
-     "none": 0.19,
+     "none": 0.27,
      "bare poles": 0.01,
      "storm staysails": 0,
      "close-reefed topsails": 0.02,
      "courses and close-reefed topsails": 0.01,
      "double-reefed topsails": 0.01,
      "double-reefed topsails and topgallants": 0.03,
-     "reefed topsails": 0.02,
-     "reefed topsails and topgallants": 0.03,
+     "reefed topsails": 0.01,
+     "reefed topsails and topgallants": 0.02,
      "topsails": 0.01,
-     "plain sail": 0.14,
-     "all plain sail": 0.15,
-     "all sail": 0.38
+     "plain sail": 0.13,
+     "all plain sail": 0.16,
+     "all sail": 0.32
     }
    }
   }
@@ -4700,19 +4764,19 @@
     }
    },
    "question": 0.03,
-   "negated": 0.05,
-   "offTopic": 0.21,
+   "negated": 0.06,
+   "offTopic": 0.27,
    "multi": 0.07,
    "mark": {
     "choice": "none",
     "probabilities": {
-     "none": 0.65,
+     "none": 0.64,
      "mark:boat": 0.02,
      "mark:pin": 0,
-     "mark:1": 0.01,
-     "mark:2": 0.31,
+     "mark:1": 0,
+     "mark:2": 0.32,
      "mark:3": 0.01,
-     "mark:hoy": 0
+     "mark:hoy": 0.01
     }
    },
    "preset": {
@@ -4741,11 +4805,11 @@
    "verb": {
     "choice": "steer_course",
     "probabilities": {
-     "steer_course": 0.95,
+     "steer_course": 0.94,
      "alter_course": 0,
      "luff": 0,
      "bear_away": 0,
-     "steady": 0.01,
+     "steady": 0.02,
      "full_and_by": 0,
      "tack": 0,
      "wear": 0,
@@ -4753,30 +4817,30 @@
      "make_sail": 0,
      "handle_sail": 0,
      "carry_sail": 0,
-     "beat_to": 0.01,
+     "beat_to": 0.02,
      "sail_course": 0,
      "round_mark": 0,
      "make_for": 0,
      "bring_to": 0,
-     "keep_station": 0.03,
+     "keep_station": 0.02,
      "lay_aboard": 0,
      "belay": 0
     }
    },
    "question": 0.02,
-   "negated": 0.12,
+   "negated": 0.13,
    "offTopic": 0.03,
-   "multi": 0.13,
+   "multi": 0.15,
    "mark": {
     "choice": "none",
     "probabilities": {
-     "none": 0.97,
+     "none": 0.96,
      "mark:boat": 0.01,
      "mark:pin": 0,
      "mark:1": 0,
      "mark:2": 0,
      "mark:3": 0,
-     "mark:hoy": 0.02
+     "mark:hoy": 0.03
     }
    },
    "preset": {
@@ -4834,10 +4898,10 @@
    "mark": {
     "choice": "none",
     "probabilities": {
-     "none": 0.98,
+     "none": 0.99,
      "mark:boat": 0,
      "mark:pin": 0,
-     "mark:1": 0.01,
+     "mark:1": 0,
      "mark:2": 0,
      "mark:3": 0.01,
      "mark:hoy": 0
@@ -4892,8 +4956,8 @@
     }
    },
    "question": 0.04,
-   "negated": 0.07,
-   "offTopic": 0.31,
+   "negated": 0.06,
+   "offTopic": 0.34,
    "multi": 0.05,
    "mark": {
     "choice": "none",
@@ -4910,7 +4974,7 @@
    "preset": {
     "choice": "none",
     "probabilities": {
-     "none": 0.95,
+     "none": 0.96,
      "bare poles": 0,
      "storm staysails": 0,
      "close-reefed topsails": 0,
@@ -4922,7 +4986,7 @@
      "topsails": 0,
      "plain sail": 0.03,
      "all plain sail": 0,
-     "all sail": 0.02
+     "all sail": 0.01
     }
    }
   }
@@ -4935,12 +4999,12 @@
     "probabilities": {
      "steer_course": 0,
      "alter_course": 0,
-     "luff": 0.06,
-     "bear_away": 0.01,
+     "luff": 0.04,
+     "bear_away": 0,
      "steady": 0,
      "full_and_by": 0.01,
-     "tack": 0.81,
-     "wear": 0.11,
+     "tack": 0.83,
+     "wear": 0.12,
      "heave_to": 0,
      "make_sail": 0,
      "handle_sail": 0,
@@ -4956,16 +5020,16 @@
     }
    },
    "question": 0.04,
-   "negated": 0.09,
-   "offTopic": 0.1,
-   "multi": 0.07,
+   "negated": 0.1,
+   "offTopic": 0.08,
+   "multi": 0.08,
    "mark": {
     "choice": "none",
     "probabilities": {
-     "none": 0.86,
-     "mark:boat": 0.03,
+     "none": 0.84,
+     "mark:boat": 0.04,
      "mark:pin": 0,
-     "mark:1": 0.05,
+     "mark:1": 0.06,
      "mark:2": 0.01,
      "mark:3": 0.04,
      "mark:hoy": 0.01
@@ -4974,19 +5038,19 @@
    "preset": {
     "choice": "none",
     "probabilities": {
-     "none": 0.42,
+     "none": 0.41,
      "bare poles": 0.02,
      "storm staysails": 0.01,
      "close-reefed topsails": 0.03,
      "courses and close-reefed topsails": 0.03,
      "double-reefed topsails": 0.03,
-     "double-reefed topsails and topgallants": 0.03,
-     "reefed topsails": 0.07,
+     "double-reefed topsails and topgallants": 0.04,
+     "reefed topsails": 0.06,
      "reefed topsails and topgallants": 0.03,
      "topsails": 0.02,
-     "plain sail": 0.11,
-     "all plain sail": 0.07,
-     "all sail": 0.13
+     "plain sail": 0.12,
+     "all plain sail": 0.08,
+     "all sail": 0.12
     }
    }
   }
@@ -5019,19 +5083,19 @@
      "belay": 0
     }
    },
-   "question": 0.05,
-   "negated": 0.07,
-   "offTopic": 0.23,
+   "question": 0.06,
+   "negated": 0.06,
+   "offTopic": 0.16,
    "multi": 0.07,
    "mark": {
     "choice": "none",
     "probabilities": {
-     "none": 0.64,
+     "none": 0.59,
      "mark:boat": 0.01,
      "mark:pin": 0,
      "mark:1": 0.01,
-     "mark:2": 0.33,
-     "mark:3": 0.01,
+     "mark:2": 0.37,
+     "mark:3": 0.02,
      "mark:hoy": 0
     }
    },
@@ -5043,12 +5107,12 @@
      "storm staysails": 0,
      "close-reefed topsails": 0,
      "courses and close-reefed topsails": 0,
-     "double-reefed topsails": 0.01,
+     "double-reefed topsails": 0,
      "double-reefed topsails and topgallants": 0,
      "reefed topsails": 0.01,
      "reefed topsails and topgallants": 0,
      "topsails": 0,
-     "plain sail": 0.01,
+     "plain sail": 0.02,
      "all plain sail": 0,
      "all sail": 0.01
     }
@@ -5063,11 +5127,11 @@
     "probabilities": {
      "steer_course": 0,
      "alter_course": 0.01,
-     "luff": 0.09,
+     "luff": 0.07,
      "bear_away": 0,
      "steady": 0,
-     "full_and_by": 0.72,
-     "tack": 0,
+     "full_and_by": 0.74,
+     "tack": 0.01,
      "wear": 0,
      "heave_to": 0,
      "make_sail": 0,
@@ -5079,21 +5143,21 @@
      "make_for": 0,
      "bring_to": 0,
      "keep_station": 0.01,
-     "lay_aboard": 0.16,
+     "lay_aboard": 0.15,
      "belay": 0
     }
    },
    "question": 0.03,
-   "negated": 0.09,
-   "offTopic": 0.05,
-   "multi": 0.3,
+   "negated": 0.1,
+   "offTopic": 0.04,
+   "multi": 0.29,
    "mark": {
     "choice": "none",
     "probabilities": {
-     "none": 0.96,
+     "none": 0.95,
      "mark:boat": 0.02,
      "mark:pin": 0,
-     "mark:1": 0,
+     "mark:1": 0.01,
      "mark:2": 0,
      "mark:3": 0.01,
      "mark:hoy": 0.01
@@ -5102,18 +5166,18 @@
    "preset": {
     "choice": "none",
     "probabilities": {
-     "none": 0.71,
+     "none": 0.69,
      "bare poles": 0.01,
      "storm staysails": 0.01,
      "close-reefed topsails": 0.03,
      "courses and close-reefed topsails": 0.02,
-     "double-reefed topsails": 0.01,
+     "double-reefed topsails": 0.02,
      "double-reefed topsails and topgallants": 0.02,
      "reefed topsails": 0.02,
      "reefed topsails and topgallants": 0.01,
      "topsails": 0.01,
      "plain sail": 0.07,
-     "all plain sail": 0.04,
+     "all plain sail": 0.05,
      "all sail": 0.04
     }
    }
@@ -5131,8 +5195,8 @@
      "bear_away": 0,
      "steady": 0,
      "full_and_by": 0,
-     "tack": 0.03,
-     "wear": 0.96,
+     "tack": 0.02,
+     "wear": 0.97,
      "heave_to": 0,
      "make_sail": 0,
      "handle_sail": 0,
@@ -5148,14 +5212,14 @@
     }
    },
    "question": 0.03,
-   "negated": 0.24,
+   "negated": 0.2,
    "offTopic": 0.03,
    "multi": 0.08,
    "mark": {
     "choice": "none",
     "probabilities": {
-     "none": 0.97,
-     "mark:boat": 0.02,
+     "none": 0.98,
+     "mark:boat": 0.01,
      "mark:pin": 0,
      "mark:1": 0,
      "mark:2": 0,
@@ -5166,7 +5230,7 @@
    "preset": {
     "choice": "none",
     "probabilities": {
-     "none": 0.95,
+     "none": 0.96,
      "bare poles": 0,
      "storm staysails": 0,
      "close-reefed topsails": 0,
@@ -5178,7 +5242,7 @@
      "topsails": 0,
      "plain sail": 0.04,
      "all plain sail": 0,
-     "all sail": 0.01
+     "all sail": 0
     }
    }
   }
@@ -5193,14 +5257,14 @@
      "alter_course": 0,
      "luff": 0,
      "bear_away": 0,
-     "steady": 0.02,
+     "steady": 0.04,
      "full_and_by": 0,
      "tack": 0,
      "wear": 0,
      "heave_to": 0,
      "make_sail": 0,
      "handle_sail": 0,
-     "carry_sail": 0.98,
+     "carry_sail": 0.96,
      "beat_to": 0,
      "sail_course": 0,
      "round_mark": 0,
@@ -5213,36 +5277,36 @@
    },
    "question": 0.02,
    "negated": 0.31,
-   "offTopic": 0.06,
-   "multi": 0.58,
+   "offTopic": 0.07,
+   "multi": 0.56,
    "mark": {
     "choice": "none",
     "probabilities": {
-     "none": 0.95,
+     "none": 0.97,
      "mark:boat": 0.02,
      "mark:pin": 0,
-     "mark:1": 0.01,
+     "mark:1": 0,
      "mark:2": 0,
-     "mark:3": 0.01,
+     "mark:3": 0,
      "mark:hoy": 0.01
     }
    },
    "preset": {
     "choice": "all sail",
     "probabilities": {
-     "none": 0.08,
-     "bare poles": 0,
+     "none": 0.09,
+     "bare poles": 0.01,
      "storm staysails": 0.01,
      "close-reefed topsails": 0.02,
      "courses and close-reefed topsails": 0.02,
-     "double-reefed topsails": 0.03,
+     "double-reefed topsails": 0.04,
      "double-reefed topsails and topgallants": 0.03,
-     "reefed topsails": 0.04,
-     "reefed topsails and topgallants": 0.03,
+     "reefed topsails": 0.06,
+     "reefed topsails and topgallants": 0.04,
      "topsails": 0.01,
-     "plain sail": 0.15,
-     "all plain sail": 0.25,
-     "all sail": 0.33
+     "plain sail": 0.16,
+     "all plain sail": 0.19,
+     "all sail": 0.32
     }
    }
   }
@@ -5276,9 +5340,9 @@
     }
    },
    "question": 0.07,
-   "negated": 0.25,
+   "negated": 0.26,
    "offTopic": 0.03,
-   "multi": 0.11,
+   "multi": 0.1,
    "mark": {
     "choice": "none",
     "probabilities": {
@@ -5294,7 +5358,7 @@
    "preset": {
     "choice": "reefed topsails",
     "probabilities": {
-     "none": 0.01,
+     "none": 0.02,
      "bare poles": 0,
      "storm staysails": 0,
      "close-reefed topsails": 0.03,
@@ -5302,7 +5366,7 @@
      "double-reefed topsails": 0.02,
      "double-reefed topsails and topgallants": 0,
      "reefed topsails": 0.76,
-     "reefed topsails and topgallants": 0.15,
+     "reefed topsails and topgallants": 0.14,
      "topsails": 0.01,
      "plain sail": 0.01,
      "all plain sail": 0,
@@ -5341,36 +5405,36 @@
    },
    "question": 0.08,
    "negated": 0.18,
-   "offTopic": 0.47,
-   "multi": 0.06,
+   "offTopic": 0.48,
+   "multi": 0.07,
    "mark": {
     "choice": "none",
     "probabilities": {
-     "none": 0.85,
-     "mark:boat": 0.02,
-     "mark:pin": 0.01,
+     "none": 0.82,
+     "mark:boat": 0.03,
+     "mark:pin": 0.02,
      "mark:1": 0.06,
-     "mark:2": 0.02,
+     "mark:2": 0.03,
      "mark:3": 0.03,
      "mark:hoy": 0.01
     }
    },
    "preset": {
-    "choice": "none",
+    "choice": "all sail",
     "probabilities": {
-     "none": 0.28,
+     "none": 0.25,
      "bare poles": 0.01,
      "storm staysails": 0,
      "close-reefed topsails": 0.01,
      "courses and close-reefed topsails": 0.01,
      "double-reefed topsails": 0.01,
      "double-reefed topsails and topgallants": 0.02,
-     "reefed topsails": 0.1,
+     "reefed topsails": 0.06,
      "reefed topsails and topgallants": 0.03,
      "topsails": 0.02,
-     "plain sail": 0.18,
-     "all plain sail": 0.12,
-     "all sail": 0.21
+     "plain sail": 0.19,
+     "all plain sail": 0.13,
+     "all sail": 0.26
     }
    }
   }
@@ -5396,33 +5460,33 @@
      "beat_to": 0,
      "sail_course": 0,
      "round_mark": 0,
-     "make_for": 0,
-     "bring_to": 0.01,
-     "keep_station": 0.97,
-     "lay_aboard": 0.02,
+     "make_for": 0.01,
+     "bring_to": 0.02,
+     "keep_station": 0.96,
+     "lay_aboard": 0.01,
      "belay": 0
     }
    },
    "question": 0.03,
    "negated": 0.12,
-   "offTopic": 0.14,
-   "multi": 0.22,
+   "offTopic": 0.16,
+   "multi": 0.21,
    "mark": {
     "choice": "mark:hoy",
     "probabilities": {
      "none": 0.01,
-     "mark:boat": 0,
+     "mark:boat": 0.01,
      "mark:pin": 0,
      "mark:1": 0,
      "mark:2": 0,
      "mark:3": 0,
-     "mark:hoy": 0.99
+     "mark:hoy": 0.98
     }
    },
    "preset": {
     "choice": "none",
     "probabilities": {
-     "none": 0.96,
+     "none": 0.95,
      "bare poles": 0.01,
      "storm staysails": 0,
      "close-reefed topsails": 0,
@@ -5432,7 +5496,7 @@
      "reefed topsails": 0,
      "reefed topsails and topgallants": 0,
      "topsails": 0,
-     "plain sail": 0.03,
+     "plain sail": 0.04,
      "all plain sail": 0,
      "all sail": 0
     }
@@ -5468,19 +5532,19 @@
     }
    },
    "question": 0.03,
-   "negated": 0.31,
+   "negated": 0.29,
    "offTopic": 0.04,
-   "multi": 0.09,
+   "multi": 0.1,
    "mark": {
     "choice": "none",
     "probabilities": {
-     "none": 0.93,
-     "mark:boat": 0.02,
+     "none": 0.89,
+     "mark:boat": 0.04,
      "mark:pin": 0,
      "mark:1": 0,
      "mark:2": 0,
      "mark:3": 0.02,
-     "mark:hoy": 0.03
+     "mark:hoy": 0.05
     }
    },
    "preset": {
@@ -5496,9 +5560,9 @@
      "reefed topsails": 0,
      "reefed topsails and topgallants": 0,
      "topsails": 0,
-     "plain sail": 0.04,
+     "plain sail": 0.03,
      "all plain sail": 0,
-     "all sail": 0.01
+     "all sail": 0.02
     }
    }
   }
@@ -5509,7 +5573,7 @@
    "verb": {
     "choice": "beat_to",
     "probabilities": {
-     "steer_course": 0.04,
+     "steer_course": 0.05,
      "alter_course": 0,
      "luff": 0,
      "bear_away": 0,
@@ -5521,7 +5585,7 @@
      "make_sail": 0,
      "handle_sail": 0,
      "carry_sail": 0,
-     "beat_to": 0.95,
+     "beat_to": 0.94,
      "sail_course": 0,
      "round_mark": 0,
      "make_for": 0,
@@ -5532,7 +5596,7 @@
     }
    },
    "question": 0.03,
-   "negated": 0.04,
+   "negated": 0.05,
    "offTopic": 0.09,
    "multi": 0.1,
    "mark": {
@@ -5552,15 +5616,15 @@
     "probabilities": {
      "none": 0.44,
      "bare poles": 0.01,
-     "storm staysails": 0,
-     "close-reefed topsails": 0.04,
+     "storm staysails": 0.01,
+     "close-reefed topsails": 0.03,
      "courses and close-reefed topsails": 0.02,
-     "double-reefed topsails": 0.09,
-     "double-reefed topsails and topgallants": 0.05,
+     "double-reefed topsails": 0.08,
+     "double-reefed topsails and topgallants": 0.06,
      "reefed topsails": 0.08,
-     "reefed topsails and topgallants": 0.04,
+     "reefed topsails and topgallants": 0.06,
      "topsails": 0.01,
-     "plain sail": 0.07,
+     "plain sail": 0.05,
      "all plain sail": 0.06,
      "all sail": 0.09
     }
@@ -5575,14 +5639,14 @@
     "probabilities": {
      "steer_course": 0,
      "alter_course": 0,
-     "luff": 0.02,
+     "luff": 0.01,
      "bear_away": 0.01,
      "steady": 0,
      "full_and_by": 0,
      "tack": 0,
      "wear": 0,
      "heave_to": 0,
-     "make_sail": 0,
+     "make_sail": 0.01,
      "handle_sail": 0,
      "carry_sail": 0,
      "beat_to": 0,
@@ -5596,34 +5660,34 @@
     }
    },
    "question": 0.03,
-   "negated": 0.59,
-   "offTopic": 0.08,
-   "multi": 0.39,
+   "negated": 0.56,
+   "offTopic": 0.06,
+   "multi": 0.38,
    "mark": {
     "choice": "mark:hoy",
     "probabilities": {
-     "none": 0.06,
+     "none": 0.05,
      "mark:boat": 0.01,
      "mark:pin": 0,
      "mark:1": 0,
      "mark:2": 0,
      "mark:3": 0,
-     "mark:hoy": 0.93
+     "mark:hoy": 0.94
     }
    },
    "preset": {
     "choice": "none",
     "probabilities": {
-     "none": 0.32,
-     "bare poles": 0.03,
+     "none": 0.42,
+     "bare poles": 0.02,
      "storm staysails": 0,
      "close-reefed topsails": 0.06,
      "courses and close-reefed topsails": 0.05,
-     "double-reefed topsails": 0.09,
+     "double-reefed topsails": 0.06,
      "double-reefed topsails and topgallants": 0.02,
-     "reefed topsails": 0.22,
-     "reefed topsails and topgallants": 0.06,
-     "topsails": 0.03,
+     "reefed topsails": 0.18,
+     "reefed topsails and topgallants": 0.05,
+     "topsails": 0.02,
      "plain sail": 0.1,
      "all plain sail": 0.01,
      "all sail": 0.01
@@ -5678,8 +5742,8 @@
    "preset": {
     "choice": "none",
     "probabilities": {
-     "none": 0.95,
-     "bare poles": 0.02,
+     "none": 0.96,
+     "bare poles": 0.01,
      "storm staysails": 0,
      "close-reefed topsails": 0.01,
      "courses and close-reefed topsails": 0,
@@ -5702,8 +5766,8 @@
     "choice": "alter_course",
     "probabilities": {
      "steer_course": 0,
-     "alter_course": 0.98,
-     "luff": 0.02,
+     "alter_course": 0.99,
+     "luff": 0.01,
      "bear_away": 0,
      "steady": 0,
      "full_and_by": 0,
@@ -5725,16 +5789,16 @@
    },
    "question": 0.03,
    "negated": 0.06,
-   "offTopic": 0.13,
+   "offTopic": 0.14,
    "multi": 0.04,
    "mark": {
     "choice": "none",
     "probabilities": {
-     "none": 0.9,
+     "none": 0.92,
      "mark:boat": 0.01,
      "mark:pin": 0,
-     "mark:1": 0.08,
-     "mark:2": 0,
+     "mark:1": 0.05,
+     "mark:2": 0.01,
      "mark:3": 0.01,
      "mark:hoy": 0
     }
@@ -5765,7 +5829,7 @@
    "verb": {
     "choice": "steer_course",
     "probabilities": {
-     "steer_course": 0.78,
+     "steer_course": 0.76,
      "alter_course": 0,
      "luff": 0,
      "bear_away": 0,
@@ -5777,7 +5841,7 @@
      "make_sail": 0,
      "handle_sail": 0,
      "carry_sail": 0,
-     "beat_to": 0.22,
+     "beat_to": 0.24,
      "sail_course": 0,
      "round_mark": 0,
      "make_for": 0,
@@ -5789,15 +5853,15 @@
    },
    "question": 0.03,
    "negated": 0.04,
-   "offTopic": 0.22,
-   "multi": 0.03,
+   "offTopic": 0.24,
+   "multi": 0.04,
    "mark": {
     "choice": "none",
     "probabilities": {
-     "none": 0.94,
-     "mark:boat": 0,
+     "none": 0.91,
+     "mark:boat": 0.01,
      "mark:pin": 0,
-     "mark:1": 0.05,
+     "mark:1": 0.07,
      "mark:2": 0,
      "mark:3": 0.01,
      "mark:hoy": 0
@@ -5806,8 +5870,8 @@
    "preset": {
     "choice": "none",
     "probabilities": {
-     "none": 0.73,
-     "bare poles": 0.01,
+     "none": 0.76,
+     "bare poles": 0.02,
      "storm staysails": 0,
      "close-reefed topsails": 0,
      "courses and close-reefed topsails": 0,
@@ -5818,7 +5882,7 @@
      "topsails": 0,
      "plain sail": 0.02,
      "all plain sail": 0.01,
-     "all sail": 0.23
+     "all sail": 0.19
     }
    }
   }
@@ -5918,23 +5982,23 @@
    "question": 0.03,
    "negated": 0.1,
    "offTopic": 0.02,
-   "multi": 0.06,
+   "multi": 0.05,
    "mark": {
     "choice": "none",
     "probabilities": {
-     "none": 0.96,
+     "none": 0.95,
      "mark:boat": 0.02,
      "mark:pin": 0,
      "mark:1": 0.01,
      "mark:2": 0,
      "mark:3": 0,
-     "mark:hoy": 0.01
+     "mark:hoy": 0.02
     }
    },
    "preset": {
     "choice": "none",
     "probabilities": {
-     "none": 0.78,
+     "none": 0.8,
      "bare poles": 0,
      "storm staysails": 0,
      "close-reefed topsails": 0.02,
@@ -5943,10 +6007,10 @@
      "double-reefed topsails and topgallants": 0.01,
      "reefed topsails": 0.01,
      "reefed topsails and topgallants": 0.01,
-     "topsails": 0.01,
-     "plain sail": 0.07,
-     "all plain sail": 0.05,
-     "all sail": 0.02
+     "topsails": 0.02,
+     "plain sail": 0.06,
+     "all plain sail": 0.04,
+     "all sail": 0.01
     }
    }
   }
@@ -5980,9 +6044,9 @@
     }
    },
    "question": 0.03,
-   "negated": 0.2,
-   "offTopic": 0.21,
-   "multi": 0.45,
+   "negated": 0.22,
+   "offTopic": 0.24,
+   "multi": 0.47,
    "mark": {
     "choice": "mark:2",
     "probabilities": {
@@ -6024,57 +6088,57 @@
      "steer_course": 0.01,
      "alter_course": 0.01,
      "luff": 0.01,
-     "bear_away": 0.15,
-     "steady": 0.11,
+     "bear_away": 0.09,
+     "steady": 0.08,
      "full_and_by": 0.02,
      "tack": 0.02,
      "wear": 0.03,
      "heave_to": 0,
-     "make_sail": 0.01,
-     "handle_sail": 0.05,
-     "carry_sail": 0.28,
+     "make_sail": 0.02,
+     "handle_sail": 0.04,
+     "carry_sail": 0.48,
      "beat_to": 0,
      "sail_course": 0,
      "round_mark": 0,
-     "make_for": 0.01,
+     "make_for": 0,
      "bring_to": 0,
-     "keep_station": 0.07,
-     "lay_aboard": 0.21,
+     "keep_station": 0.05,
+     "lay_aboard": 0.13,
      "belay": 0.01
     }
    },
-   "question": 0.03,
-   "negated": 0.13,
-   "offTopic": 0.87,
-   "multi": 0.12,
+   "question": 0.04,
+   "negated": 0.12,
+   "offTopic": 0.85,
+   "multi": 0.11,
    "mark": {
     "choice": "none",
     "probabilities": {
-     "none": 0.9,
-     "mark:boat": 0.05,
+     "none": 0.83,
+     "mark:boat": 0.08,
      "mark:pin": 0,
-     "mark:1": 0.02,
+     "mark:1": 0.04,
      "mark:2": 0.01,
-     "mark:3": 0.01,
-     "mark:hoy": 0.01
+     "mark:3": 0.02,
+     "mark:hoy": 0.02
     }
    },
    "preset": {
     "choice": "all sail",
     "probabilities": {
-     "none": 0.36,
+     "none": 0.15,
      "bare poles": 0.02,
      "storm staysails": 0,
-     "close-reefed topsails": 0,
-     "courses and close-reefed topsails": 0,
-     "double-reefed topsails": 0,
+     "close-reefed topsails": 0.01,
+     "courses and close-reefed topsails": 0.01,
+     "double-reefed topsails": 0.01,
      "double-reefed topsails and topgallants": 0.01,
      "reefed topsails": 0.01,
      "reefed topsails and topgallants": 0,
-     "topsails": 0,
-     "plain sail": 0.1,
-     "all plain sail": 0.08,
-     "all sail": 0.42
+     "topsails": 0.01,
+     "plain sail": 0.08,
+     "all plain sail": 0.14,
+     "all sail": 0.55
     }
    }
   }
@@ -6108,9 +6172,9 @@
     }
    },
    "question": 0.04,
-   "negated": 0.46,
+   "negated": 0.45,
    "offTopic": 0.08,
-   "multi": 0.78,
+   "multi": 0.75,
    "mark": {
     "choice": "mark:hoy",
     "probabilities": {
@@ -6126,7 +6190,7 @@
    "preset": {
     "choice": "none",
     "probabilities": {
-     "none": 0.41,
+     "none": 0.34,
      "bare poles": 0.01,
      "storm staysails": 0,
      "close-reefed topsails": 0.02,
@@ -6136,9 +6200,9 @@
      "reefed topsails": 0.04,
      "reefed topsails and topgallants": 0.03,
      "topsails": 0.01,
-     "plain sail": 0.1,
-     "all plain sail": 0.07,
-     "all sail": 0.23
+     "plain sail": 0.11,
+     "all plain sail": 0.08,
+     "all sail": 0.28
     }
    }
   }
@@ -6164,17 +6228,17 @@
      "beat_to": 0,
      "sail_course": 0,
      "round_mark": 0,
-     "make_for": 0.05,
+     "make_for": 0.04,
      "bring_to": 0.01,
-     "keep_station": 0.79,
-     "lay_aboard": 0.14,
+     "keep_station": 0.81,
+     "lay_aboard": 0.13,
      "belay": 0
     }
    },
    "question": 0.03,
-   "negated": 0.14,
-   "offTopic": 0.39,
-   "multi": 0.07,
+   "negated": 0.15,
+   "offTopic": 0.4,
+   "multi": 0.06,
    "mark": {
     "choice": "mark:hoy",
     "probabilities": {
@@ -6190,19 +6254,19 @@
    "preset": {
     "choice": "none",
     "probabilities": {
-     "none": 0.51,
+     "none": 0.55,
      "bare poles": 0.02,
      "storm staysails": 0,
      "close-reefed topsails": 0.01,
      "courses and close-reefed topsails": 0.01,
-     "double-reefed topsails": 0.02,
+     "double-reefed topsails": 0.01,
      "double-reefed topsails and topgallants": 0.01,
      "reefed topsails": 0.01,
      "reefed topsails and topgallants": 0.01,
      "topsails": 0.01,
      "plain sail": 0.05,
      "all plain sail": 0.03,
-     "all sail": 0.31
+     "all sail": 0.28
     }
    }
   }
@@ -6217,7 +6281,7 @@
      "alter_course": 0,
      "luff": 0,
      "bear_away": 0,
-     "steady": 0.01,
+     "steady": 0.02,
      "full_and_by": 0,
      "tack": 0,
      "wear": 0,
@@ -6230,41 +6294,41 @@
      "round_mark": 0,
      "make_for": 0,
      "bring_to": 0,
-     "keep_station": 0.97,
+     "keep_station": 0.96,
      "lay_aboard": 0,
      "belay": 0
     }
    },
-   "question": 0.07,
-   "negated": 0.29,
-   "offTopic": 0.22,
+   "question": 0.08,
+   "negated": 0.31,
+   "offTopic": 0.19,
    "multi": 0.09,
    "mark": {
     "choice": "mark:hoy",
     "probabilities": {
-     "none": 0.01,
+     "none": 0,
      "mark:boat": 0,
      "mark:pin": 0,
      "mark:1": 0,
      "mark:2": 0,
      "mark:3": 0,
-     "mark:hoy": 0.99
+     "mark:hoy": 1
     }
    },
    "preset": {
     "choice": "none",
     "probabilities": {
-     "none": 0.23,
+     "none": 0.24,
      "bare poles": 0.02,
      "storm staysails": 0.01,
      "close-reefed topsails": 0.05,
      "courses and close-reefed topsails": 0.06,
-     "double-reefed topsails": 0.08,
-     "double-reefed topsails and topgallants": 0.05,
-     "reefed topsails": 0.22,
-     "reefed topsails and topgallants": 0.09,
+     "double-reefed topsails": 0.09,
+     "double-reefed topsails and topgallants": 0.04,
+     "reefed topsails": 0.21,
+     "reefed topsails and topgallants": 0.1,
      "topsails": 0.01,
-     "plain sail": 0.14,
+     "plain sail": 0.13,
      "all plain sail": 0.02,
      "all sail": 0.02
     }
@@ -6286,9 +6350,9 @@
      "tack": 0,
      "wear": 0,
      "heave_to": 0,
-     "make_sail": 0.72,
-     "handle_sail": 0.01,
-     "carry_sail": 0.27,
+     "make_sail": 0.66,
+     "handle_sail": 0.02,
+     "carry_sail": 0.32,
      "beat_to": 0,
      "sail_course": 0,
      "round_mark": 0,
@@ -6300,19 +6364,19 @@
     }
    },
    "question": 0.06,
-   "negated": 0.27,
-   "offTopic": 0.04,
+   "negated": 0.23,
+   "offTopic": 0.05,
    "multi": 0.07,
    "mark": {
     "choice": "none",
     "probabilities": {
-     "none": 0.86,
+     "none": 0.87,
      "mark:boat": 0.08,
      "mark:pin": 0,
      "mark:1": 0.01,
      "mark:2": 0,
      "mark:3": 0,
-     "mark:hoy": 0.05
+     "mark:hoy": 0.04
     }
    },
    "preset": {
@@ -6328,8 +6392,8 @@
      "reefed topsails": 0,
      "reefed topsails and topgallants": 0,
      "topsails": 0,
-     "plain sail": 0.17,
-     "all plain sail": 0.82,
+     "plain sail": 0.14,
+     "all plain sail": 0.85,
      "all sail": 0.01
     }
    }
@@ -6341,7 +6405,7 @@
    "verb": {
     "choice": "steer_course",
     "probabilities": {
-     "steer_course": 0.97,
+     "steer_course": 0.96,
      "alter_course": 0,
      "luff": 0,
      "bear_away": 0,
@@ -6353,7 +6417,7 @@
      "make_sail": 0,
      "handle_sail": 0,
      "carry_sail": 0,
-     "beat_to": 0.03,
+     "beat_to": 0.04,
      "sail_course": 0,
      "round_mark": 0,
      "make_for": 0,
@@ -6363,17 +6427,17 @@
      "belay": 0
     }
    },
-   "question": 0.03,
+   "question": 0.02,
    "negated": 0.04,
-   "offTopic": 0.1,
-   "multi": 0.11,
+   "offTopic": 0.09,
+   "multi": 0.15,
    "mark": {
     "choice": "none",
     "probabilities": {
-     "none": 0.94,
+     "none": 0.93,
      "mark:boat": 0.01,
      "mark:pin": 0.01,
-     "mark:1": 0.02,
+     "mark:1": 0.03,
      "mark:2": 0.01,
      "mark:3": 0.01,
      "mark:hoy": 0
@@ -6382,7 +6446,7 @@
    "preset": {
     "choice": "none",
     "probabilities": {
-     "none": 0.75,
+     "none": 0.74,
      "bare poles": 0.01,
      "storm staysails": 0,
      "close-reefed topsails": 0,
@@ -6392,7 +6456,7 @@
      "reefed topsails": 0,
      "reefed topsails and topgallants": 0,
      "topsails": 0,
-     "plain sail": 0.03,
+     "plain sail": 0.04,
      "all plain sail": 0.01,
      "all sail": 0.19
     }
@@ -6428,9 +6492,9 @@
     }
    },
    "question": 0.05,
-   "negated": 0.81,
-   "offTopic": 0.75,
-   "multi": 0.06,
+   "negated": 0.79,
+   "offTopic": 0.76,
+   "multi": 0.07,
    "mark": {
     "choice": "none",
     "probabilities": {
@@ -6477,9 +6541,9 @@
      "full_and_by": 0,
      "tack": 0.01,
      "wear": 0.01,
-     "heave_to": 0.09,
+     "heave_to": 0.07,
      "make_sail": 0.02,
-     "handle_sail": 0.46,
+     "handle_sail": 0.5,
      "carry_sail": 0.02,
      "beat_to": 0.13,
      "sail_course": 0.01,
@@ -6488,20 +6552,20 @@
      "bring_to": 0.01,
      "keep_station": 0,
      "lay_aboard": 0.01,
-     "belay": 0.19
+     "belay": 0.17
     }
    },
-   "question": 0.04,
+   "question": 0.05,
    "negated": 0.13,
-   "offTopic": 0.92,
-   "multi": 0.2,
+   "offTopic": 0.9,
+   "multi": 0.23,
    "mark": {
     "choice": "none",
     "probabilities": {
-     "none": 0.9,
+     "none": 0.91,
      "mark:boat": 0.05,
      "mark:pin": 0.01,
-     "mark:1": 0.01,
+     "mark:1": 0,
      "mark:2": 0,
      "mark:3": 0,
      "mark:hoy": 0.03
@@ -6510,8 +6574,8 @@
    "preset": {
     "choice": "none",
     "probabilities": {
-     "none": 0.87,
-     "bare poles": 0.08,
+     "none": 0.8,
+     "bare poles": 0.15,
      "storm staysails": 0,
      "close-reefed topsails": 0.01,
      "courses and close-reefed topsails": 0,
@@ -6521,8 +6585,8 @@
      "reefed topsails and topgallants": 0,
      "topsails": 0,
      "plain sail": 0.02,
-     "all plain sail": 0,
-     "all sail": 0.01
+     "all plain sail": 0.01,
+     "all sail": 0
     }
    }
   }
@@ -6556,8 +6620,8 @@
     }
    },
    "question": 0.03,
-   "negated": 0.11,
-   "offTopic": 0.05,
+   "negated": 0.12,
+   "offTopic": 0.06,
    "multi": 0.06,
    "mark": {
     "choice": "mark:3",
@@ -6574,7 +6638,7 @@
    "preset": {
     "choice": "none",
     "probabilities": {
-     "none": 0.98,
+     "none": 0.99,
      "bare poles": 0,
      "storm staysails": 0,
      "close-reefed topsails": 0,
@@ -6586,7 +6650,7 @@
      "topsails": 0,
      "plain sail": 0.01,
      "all plain sail": 0,
-     "all sail": 0.01
+     "all sail": 0
     }
    }
   }
@@ -6622,7 +6686,7 @@
    "question": 0.05,
    "negated": 0.41,
    "offTopic": 0.21,
-   "multi": 0.08,
+   "multi": 0.09,
    "mark": {
     "choice": "mark:hoy",
     "probabilities": {
@@ -6638,15 +6702,15 @@
    "preset": {
     "choice": "none",
     "probabilities": {
-     "none": 0.67,
+     "none": 0.65,
      "bare poles": 0,
      "storm staysails": 0,
      "close-reefed topsails": 0.01,
-     "courses and close-reefed topsails": 0.01,
+     "courses and close-reefed topsails": 0.02,
      "double-reefed topsails": 0.01,
      "double-reefed topsails and topgallants": 0.02,
      "reefed topsails": 0.03,
-     "reefed topsails and topgallants": 0.02,
+     "reefed topsails and topgallants": 0.03,
      "topsails": 0.01,
      "plain sail": 0.17,
      "all plain sail": 0.03,
@@ -6662,10 +6726,10 @@
     "choice": "steer_course",
     "probabilities": {
      "steer_course": 0.99,
-     "alter_course": 0,
+     "alter_course": 0.01,
      "luff": 0,
      "bear_away": 0,
-     "steady": 0.01,
+     "steady": 0,
      "full_and_by": 0,
      "tack": 0,
      "wear": 0,
@@ -6684,18 +6748,18 @@
     }
    },
    "question": 0.03,
-   "negated": 0.08,
-   "offTopic": 0.03,
-   "multi": 0.06,
+   "negated": 0.07,
+   "offTopic": 0.02,
+   "multi": 0.05,
    "mark": {
     "choice": "none",
     "probabilities": {
-     "none": 0.95,
-     "mark:boat": 0.01,
+     "none": 0.99,
+     "mark:boat": 0,
      "mark:pin": 0,
-     "mark:1": 0.01,
-     "mark:2": 0.01,
-     "mark:3": 0.02,
+     "mark:1": 0,
+     "mark:2": 0,
+     "mark:3": 0.01,
      "mark:hoy": 0
     }
    },
@@ -6725,18 +6789,18 @@
    "verb": {
     "choice": "carry_sail",
     "probabilities": {
-     "steer_course": 0.06,
+     "steer_course": 0.1,
      "alter_course": 0.01,
      "luff": 0.13,
      "bear_away": 0.03,
-     "steady": 0.2,
-     "full_and_by": 0.15,
-     "tack": 0.02,
+     "steady": 0.18,
+     "full_and_by": 0.16,
+     "tack": 0.03,
      "wear": 0.01,
      "heave_to": 0.02,
      "make_sail": 0.05,
      "handle_sail": 0.02,
-     "carry_sail": 0.27,
+     "carry_sail": 0.23,
      "beat_to": 0,
      "sail_course": 0.01,
      "round_mark": 0,
@@ -6747,7 +6811,7 @@
      "belay": 0.01
     }
    },
-   "question": 0.98,
+   "question": 0.97,
    "negated": 0.05,
    "offTopic": 0.2,
    "multi": 0.03,
@@ -6806,15 +6870,15 @@
      "round_mark": 0,
      "make_for": 0,
      "bring_to": 0,
-     "keep_station": 1,
-     "lay_aboard": 0,
+     "keep_station": 0.99,
+     "lay_aboard": 0.01,
      "belay": 0
     }
    },
    "question": 0.03,
-   "negated": 0.23,
-   "offTopic": 0.06,
-   "multi": 0.29,
+   "negated": 0.24,
+   "offTopic": 0.08,
+   "multi": 0.3,
    "mark": {
     "choice": "mark:hoy",
     "probabilities": {
@@ -6830,12 +6894,12 @@
    "preset": {
     "choice": "none",
     "probabilities": {
-     "none": 0.83,
-     "bare poles": 0.13,
+     "none": 0.82,
+     "bare poles": 0.16,
      "storm staysails": 0,
      "close-reefed topsails": 0.01,
-     "courses and close-reefed topsails": 0.01,
-     "double-reefed topsails": 0.01,
+     "courses and close-reefed topsails": 0,
+     "double-reefed topsails": 0,
      "double-reefed topsails and topgallants": 0,
      "reefed topsails": 0,
      "reefed topsails and topgallants": 0,
@@ -6876,8 +6940,8 @@
     }
    },
    "question": 0.03,
-   "negated": 0.13,
-   "offTopic": 0.32,
+   "negated": 0.12,
+   "offTopic": 0.28,
    "multi": 0.07,
    "mark": {
     "choice": "mark:hoy",
@@ -6895,7 +6959,7 @@
     "choice": "none",
     "probabilities": {
      "none": 0.93,
-     "bare poles": 0.04,
+     "bare poles": 0.03,
      "storm staysails": 0,
      "close-reefed topsails": 0,
      "courses and close-reefed topsails": 0,
@@ -6904,7 +6968,7 @@
      "reefed topsails": 0,
      "reefed topsails and topgallants": 0,
      "topsails": 0,
-     "plain sail": 0.03,
+     "plain sail": 0.04,
      "all plain sail": 0,
      "all sail": 0
     }
@@ -6926,9 +6990,9 @@
      "tack": 0,
      "wear": 0,
      "heave_to": 0,
-     "make_sail": 0.11,
-     "handle_sail": 0.84,
-     "carry_sail": 0.05,
+     "make_sail": 0.1,
+     "handle_sail": 0.86,
+     "carry_sail": 0.04,
      "beat_to": 0,
      "sail_course": 0,
      "round_mark": 0,
@@ -6940,8 +7004,8 @@
     }
    },
    "question": 0.03,
-   "negated": 0.06,
-   "offTopic": 0.02,
+   "negated": 0.07,
+   "offTopic": 0.03,
    "multi": 0.8,
    "mark": {
     "choice": "none",
@@ -6990,9 +7054,9 @@
      "tack": 0,
      "wear": 0,
      "heave_to": 0,
-     "make_sail": 0.83,
-     "handle_sail": 0.15,
-     "carry_sail": 0.01,
+     "make_sail": 0.87,
+     "handle_sail": 0.12,
+     "carry_sail": 0,
      "beat_to": 0,
      "sail_course": 0,
      "round_mark": 0,
@@ -7004,18 +7068,18 @@
     }
    },
    "question": 0.04,
-   "negated": 0.47,
-   "offTopic": 0.07,
-   "multi": 0.09,
+   "negated": 0.43,
+   "offTopic": 0.05,
+   "multi": 0.07,
    "mark": {
     "choice": "none",
     "probabilities": {
      "none": 0.95,
-     "mark:boat": 0.03,
+     "mark:boat": 0.02,
      "mark:pin": 0,
      "mark:1": 0,
      "mark:2": 0,
-     "mark:3": 0,
+     "mark:3": 0.01,
      "mark:hoy": 0.02
     }
    },
@@ -7026,12 +7090,12 @@
      "bare poles": 0,
      "storm staysails": 0,
      "close-reefed topsails": 0.05,
-     "courses and close-reefed topsails": 0.03,
+     "courses and close-reefed topsails": 0.05,
      "double-reefed topsails": 0.01,
      "double-reefed topsails and topgallants": 0,
-     "reefed topsails": 0.04,
+     "reefed topsails": 0.03,
      "reefed topsails and topgallants": 0,
-     "topsails": 0.85,
+     "topsails": 0.84,
      "plain sail": 0.01,
      "all plain sail": 0,
      "all sail": 0
@@ -7068,9 +7132,9 @@
     }
    },
    "question": 0.03,
-   "negated": 0.73,
+   "negated": 0.76,
    "offTopic": 0.03,
-   "multi": 0.21,
+   "multi": 0.19,
    "mark": {
     "choice": "none",
     "probabilities": {
@@ -7087,18 +7151,18 @@
     "choice": "none",
     "probabilities": {
      "none": 0.32,
-     "bare poles": 0.05,
+     "bare poles": 0.04,
      "storm staysails": 0.01,
-     "close-reefed topsails": 0.07,
+     "close-reefed topsails": 0.06,
      "courses and close-reefed topsails": 0.01,
      "double-reefed topsails": 0.01,
      "double-reefed topsails and topgallants": 0.12,
      "reefed topsails": 0.02,
-     "reefed topsails and topgallants": 0.2,
+     "reefed topsails and topgallants": 0.22,
      "topsails": 0.02,
-     "plain sail": 0.15,
+     "plain sail": 0.16,
      "all plain sail": 0.01,
-     "all sail": 0.01
+     "all sail": 0
     }
    }
   }
@@ -7113,11 +7177,11 @@
      "alter_course": 0,
      "luff": 0,
      "bear_away": 0,
-     "steady": 0.84,
+     "steady": 0.87,
      "full_and_by": 0,
      "tack": 0,
      "wear": 0,
-     "heave_to": 0.11,
+     "heave_to": 0.09,
      "make_sail": 0,
      "handle_sail": 0,
      "carry_sail": 0,
@@ -7126,20 +7190,20 @@
      "round_mark": 0,
      "make_for": 0,
      "bring_to": 0,
-     "keep_station": 0.05,
+     "keep_station": 0.04,
      "lay_aboard": 0,
      "belay": 0
     }
    },
    "question": 0.04,
-   "negated": 0.76,
-   "offTopic": 0.29,
+   "negated": 0.74,
+   "offTopic": 0.31,
    "multi": 0.08,
    "mark": {
     "choice": "none",
     "probabilities": {
-     "none": 0.95,
-     "mark:boat": 0.03,
+     "none": 0.96,
+     "mark:boat": 0.02,
      "mark:pin": 0,
      "mark:1": 0,
      "mark:2": 0,
@@ -7150,17 +7214,17 @@
    "preset": {
     "choice": "none",
     "probabilities": {
-     "none": 0.78,
-     "bare poles": 0.09,
+     "none": 0.79,
+     "bare poles": 0.08,
      "storm staysails": 0,
-     "close-reefed topsails": 0.02,
+     "close-reefed topsails": 0.03,
      "courses and close-reefed topsails": 0.01,
      "double-reefed topsails": 0.01,
      "double-reefed topsails and topgallants": 0.01,
      "reefed topsails": 0.01,
      "reefed topsails and topgallants": 0.01,
      "topsails": 0,
-     "plain sail": 0.04,
+     "plain sail": 0.03,
      "all plain sail": 0.01,
      "all sail": 0.01
     }
@@ -7175,10 +7239,10 @@
     "probabilities": {
      "steer_course": 0,
      "alter_course": 0,
-     "luff": 0.14,
+     "luff": 0.16,
      "bear_away": 0,
      "steady": 0,
-     "full_and_by": 0.85,
+     "full_and_by": 0.83,
      "tack": 0.01,
      "wear": 0,
      "heave_to": 0,
@@ -7202,10 +7266,10 @@
    "mark": {
     "choice": "none",
     "probabilities": {
-     "none": 0.96,
+     "none": 0.97,
      "mark:boat": 0.01,
      "mark:pin": 0,
-     "mark:1": 0.02,
+     "mark:1": 0.01,
      "mark:2": 0,
      "mark:3": 0,
      "mark:hoy": 0.01
@@ -7214,7 +7278,7 @@
    "preset": {
     "choice": "none",
     "probabilities": {
-     "none": 0.85,
+     "none": 0.87,
      "bare poles": 0,
      "storm staysails": 0,
      "close-reefed topsails": 0,
@@ -7224,8 +7288,8 @@
      "reefed topsails": 0,
      "reefed topsails and topgallants": 0,
      "topsails": 0.01,
-     "plain sail": 0.07,
-     "all plain sail": 0.03,
+     "plain sail": 0.06,
+     "all plain sail": 0.02,
      "all sail": 0.02
     }
    }
@@ -7237,8 +7301,8 @@
    "verb": {
     "choice": "steer_course",
     "probabilities": {
-     "steer_course": 1,
-     "alter_course": 0,
+     "steer_course": 0.99,
+     "alter_course": 0.01,
      "luff": 0,
      "bear_away": 0,
      "steady": 0,
@@ -7260,19 +7324,19 @@
     }
    },
    "question": 0.03,
-   "negated": 0.05,
-   "offTopic": 0.04,
+   "negated": 0.06,
+   "offTopic": 0.03,
    "multi": 0.05,
    "mark": {
     "choice": "none",
     "probabilities": {
-     "none": 0.95,
-     "mark:boat": 0.02,
+     "none": 0.98,
+     "mark:boat": 0.01,
      "mark:pin": 0,
-     "mark:1": 0.01,
+     "mark:1": 0,
      "mark:2": 0,
      "mark:3": 0,
-     "mark:hoy": 0.02
+     "mark:hoy": 0.01
     }
    },
    "preset": {
@@ -7299,7 +7363,7 @@
   "input": "do not wear yet",
   "answer": {
    "verb": {
-    "choice": "belay",
+    "choice": "wear",
     "probabilities": {
      "steer_course": 0,
      "alter_course": 0,
@@ -7308,7 +7372,7 @@
      "steady": 0.01,
      "full_and_by": 0,
      "tack": 0,
-     "wear": 0.47,
+     "wear": 0.5,
      "heave_to": 0,
      "make_sail": 0.02,
      "handle_sail": 0,
@@ -7320,12 +7384,12 @@
      "bring_to": 0,
      "keep_station": 0,
      "lay_aboard": 0,
-     "belay": 0.5
+     "belay": 0.47
     }
    },
    "question": 0.03,
    "negated": 0.95,
-   "offTopic": 0.72,
+   "offTopic": 0.74,
    "multi": 0.05,
    "mark": {
     "choice": "none",
@@ -7342,8 +7406,8 @@
    "preset": {
     "choice": "none",
     "probabilities": {
-     "none": 0.52,
-     "bare poles": 0.41,
+     "none": 0.5,
+     "bare poles": 0.42,
      "storm staysails": 0,
      "close-reefed topsails": 0.02,
      "courses and close-reefed topsails": 0.01,
@@ -7352,7 +7416,7 @@
      "reefed topsails": 0.01,
      "reefed topsails and topgallants": 0.01,
      "topsails": 0,
-     "plain sail": 0.01,
+     "plain sail": 0.02,
      "all plain sail": 0,
      "all sail": 0
     }
@@ -7374,8 +7438,8 @@
      "tack": 0,
      "wear": 0,
      "heave_to": 0,
-     "make_sail": 0.59,
-     "handle_sail": 0.41,
+     "make_sail": 0.54,
+     "handle_sail": 0.46,
      "carry_sail": 0,
      "beat_to": 0,
      "sail_course": 0,
@@ -7388,14 +7452,14 @@
     }
    },
    "question": 0.03,
-   "negated": 0.49,
+   "negated": 0.5,
    "offTopic": 0.06,
-   "multi": 0.09,
+   "multi": 0.08,
    "mark": {
     "choice": "none",
     "probabilities": {
-     "none": 0.97,
-     "mark:boat": 0.02,
+     "none": 0.98,
+     "mark:boat": 0.01,
      "mark:pin": 0,
      "mark:1": 0,
      "mark:2": 0,
@@ -7411,11 +7475,11 @@
      "storm staysails": 0,
      "close-reefed topsails": 0.06,
      "courses and close-reefed topsails": 0,
-     "double-reefed topsails": 0.01,
+     "double-reefed topsails": 0,
      "double-reefed topsails and topgallants": 0,
      "reefed topsails": 0.01,
      "reefed topsails and topgallants": 0,
-     "topsails": 0.9,
+     "topsails": 0.91,
      "plain sail": 0.01,
      "all plain sail": 0,
      "all sail": 0
@@ -7431,13 +7495,13 @@
     "probabilities": {
      "steer_course": 0,
      "alter_course": 0,
-     "luff": 0.03,
+     "luff": 0.04,
      "bear_away": 0,
      "steady": 0.01,
      "full_and_by": 0,
      "tack": 0,
      "wear": 0,
-     "heave_to": 0.94,
+     "heave_to": 0.93,
      "make_sail": 0,
      "handle_sail": 0,
      "carry_sail": 0,
@@ -7452,33 +7516,33 @@
     }
    },
    "question": 0.03,
-   "negated": 0.22,
-   "offTopic": 0.15,
+   "negated": 0.25,
+   "offTopic": 0.17,
    "multi": 0.07,
    "mark": {
     "choice": "none",
     "probabilities": {
-     "none": 0.95,
-     "mark:boat": 0.03,
+     "none": 0.93,
+     "mark:boat": 0.04,
      "mark:pin": 0,
      "mark:1": 0,
      "mark:2": 0,
      "mark:3": 0,
-     "mark:hoy": 0.02
+     "mark:hoy": 0.03
     }
    },
    "preset": {
     "choice": "bare poles",
     "probabilities": {
-     "none": 0.4,
-     "bare poles": 0.5,
+     "none": 0.43,
+     "bare poles": 0.48,
      "storm staysails": 0,
-     "close-reefed topsails": 0.06,
+     "close-reefed topsails": 0.04,
      "courses and close-reefed topsails": 0.01,
      "double-reefed topsails": 0.01,
      "double-reefed topsails and topgallants": 0,
      "reefed topsails": 0.01,
-     "reefed topsails and topgallants": 0,
+     "reefed topsails and topgallants": 0.01,
      "topsails": 0,
      "plain sail": 0.01,
      "all plain sail": 0,
@@ -7516,19 +7580,19 @@
     }
    },
    "question": 0.03,
-   "negated": 0.15,
+   "negated": 0.14,
    "offTopic": 0.06,
-   "multi": 0.09,
+   "multi": 0.11,
    "mark": {
     "choice": "none",
     "probabilities": {
-     "none": 0.96,
+     "none": 0.94,
      "mark:boat": 0.01,
      "mark:pin": 0,
-     "mark:1": 0.01,
+     "mark:1": 0.02,
      "mark:2": 0,
      "mark:3": 0.02,
-     "mark:hoy": 0
+     "mark:hoy": 0.01
     }
    },
    "preset": {
@@ -7557,18 +7621,18 @@
    "verb": {
     "choice": "steady",
     "probabilities": {
-     "steer_course": 0.12,
+     "steer_course": 0.15,
      "alter_course": 0.01,
      "luff": 0.01,
-     "bear_away": 0.01,
-     "steady": 0.28,
+     "bear_away": 0,
+     "steady": 0.32,
      "full_and_by": 0.03,
      "tack": 0.02,
      "wear": 0.01,
      "heave_to": 0.01,
-     "make_sail": 0.14,
+     "make_sail": 0.1,
      "handle_sail": 0.01,
-     "carry_sail": 0.24,
+     "carry_sail": 0.19,
      "beat_to": 0.01,
      "sail_course": 0.01,
      "round_mark": 0,
@@ -7576,13 +7640,13 @@
      "bring_to": 0,
      "keep_station": 0.01,
      "lay_aboard": 0.01,
-     "belay": 0.06
+     "belay": 0.09
     }
    },
-   "question": 0.07,
+   "question": 0.06,
    "negated": 0.05,
    "offTopic": 0.98,
-   "multi": 0.03,
+   "multi": 0.02,
    "mark": {
     "choice": "none",
     "probabilities": {
@@ -7598,7 +7662,7 @@
    "preset": {
     "choice": "none",
     "probabilities": {
-     "none": 0.96,
+     "none": 0.98,
      "bare poles": 0,
      "storm staysails": 0,
      "close-reefed topsails": 0,
@@ -7608,9 +7672,9 @@
      "reefed topsails": 0,
      "reefed topsails and topgallants": 0,
      "topsails": 0,
-     "plain sail": 0.03,
+     "plain sail": 0.02,
      "all plain sail": 0,
-     "all sail": 0.01
+     "all sail": 0
     }
    }
   }
@@ -7630,8 +7694,8 @@
      "tack": 0,
      "wear": 0,
      "heave_to": 0,
-     "make_sail": 0.3,
-     "handle_sail": 0.7,
+     "make_sail": 0.37,
+     "handle_sail": 0.63,
      "carry_sail": 0,
      "beat_to": 0,
      "sail_course": 0,
@@ -7643,15 +7707,15 @@
      "belay": 0
     }
    },
-   "question": 0.03,
-   "negated": 0.66,
+   "question": 0.02,
+   "negated": 0.7,
    "offTopic": 0.02,
-   "multi": 0.71,
+   "multi": 0.68,
    "mark": {
     "choice": "none",
     "probabilities": {
-     "none": 0.98,
-     "mark:boat": 0.01,
+     "none": 0.99,
+     "mark:boat": 0,
      "mark:pin": 0,
      "mark:1": 0,
      "mark:2": 0,
@@ -7667,10 +7731,10 @@
      "storm staysails": 0,
      "close-reefed topsails": 0,
      "courses and close-reefed topsails": 0,
-     "double-reefed topsails": 0.02,
-     "double-reefed topsails and topgallants": 0.97,
+     "double-reefed topsails": 0.01,
+     "double-reefed topsails and topgallants": 0.99,
      "reefed topsails": 0,
-     "reefed topsails and topgallants": 0.01,
+     "reefed topsails and topgallants": 0,
      "topsails": 0,
      "plain sail": 0,
      "all plain sail": 0,
@@ -7708,16 +7772,16 @@
     }
    },
    "question": 0.02,
-   "negated": 0.07,
+   "negated": 0.06,
    "offTopic": 0.02,
    "multi": 0.16,
    "mark": {
     "choice": "none",
     "probabilities": {
-     "none": 1,
+     "none": 0.99,
      "mark:boat": 0,
      "mark:pin": 0,
-     "mark:1": 0,
+     "mark:1": 0.01,
      "mark:2": 0,
      "mark:3": 0,
      "mark:hoy": 0
@@ -7726,19 +7790,19 @@
    "preset": {
     "choice": "none",
     "probabilities": {
-     "none": 0.31,
-     "bare poles": 0.08,
+     "none": 0.35,
+     "bare poles": 0.13,
      "storm staysails": 0.01,
      "close-reefed topsails": 0.03,
      "courses and close-reefed topsails": 0.02,
      "double-reefed topsails": 0.01,
-     "double-reefed topsails and topgallants": 0.07,
-     "reefed topsails": 0.02,
-     "reefed topsails and topgallants": 0.14,
-     "topsails": 0.18,
+     "double-reefed topsails and topgallants": 0.05,
+     "reefed topsails": 0.01,
+     "reefed topsails and topgallants": 0.1,
+     "topsails": 0.14,
      "plain sail": 0.06,
-     "all plain sail": 0.07,
-     "all sail": 0
+     "all plain sail": 0.08,
+     "all sail": 0.01
     }
    }
   }
@@ -7758,8 +7822,8 @@
      "tack": 0,
      "wear": 0,
      "heave_to": 0.01,
-     "make_sail": 0.87,
-     "handle_sail": 0.12,
+     "make_sail": 0.86,
+     "handle_sail": 0.13,
      "carry_sail": 0,
      "beat_to": 0,
      "sail_course": 0,
@@ -7772,19 +7836,19 @@
     }
    },
    "question": 0.08,
-   "negated": 0.27,
-   "offTopic": 0.12,
-   "multi": 0.15,
+   "negated": 0.26,
+   "offTopic": 0.11,
+   "multi": 0.14,
    "mark": {
     "choice": "none",
     "probabilities": {
      "none": 0.89,
-     "mark:boat": 0.06,
+     "mark:boat": 0.07,
      "mark:pin": 0,
      "mark:1": 0.01,
      "mark:2": 0,
      "mark:3": 0,
-     "mark:hoy": 0.04
+     "mark:hoy": 0.03
     }
    },
    "preset": {
@@ -7836,37 +7900,37 @@
     }
    },
    "question": 0.03,
-   "negated": 0.11,
-   "offTopic": 0.2,
+   "negated": 0.1,
+   "offTopic": 0.11,
    "multi": 0.07,
    "mark": {
     "choice": "none",
     "probabilities": {
-     "none": 0.86,
+     "none": 0.87,
      "mark:boat": 0.01,
      "mark:pin": 0,
      "mark:1": 0.02,
      "mark:2": 0.01,
      "mark:3": 0.09,
-     "mark:hoy": 0.01
+     "mark:hoy": 0
     }
    },
    "preset": {
     "choice": "none",
     "probabilities": {
-     "none": 0.48,
+     "none": 0.64,
      "bare poles": 0.01,
      "storm staysails": 0.02,
-     "close-reefed topsails": 0.04,
-     "courses and close-reefed topsails": 0.05,
-     "double-reefed topsails": 0.08,
-     "double-reefed topsails and topgallants": 0.06,
-     "reefed topsails": 0.1,
-     "reefed topsails and topgallants": 0.06,
+     "close-reefed topsails": 0.03,
+     "courses and close-reefed topsails": 0.03,
+     "double-reefed topsails": 0.04,
+     "double-reefed topsails and topgallants": 0.03,
+     "reefed topsails": 0.04,
+     "reefed topsails and topgallants": 0.04,
      "topsails": 0.01,
      "plain sail": 0.06,
-     "all plain sail": 0.01,
-     "all sail": 0.02
+     "all plain sail": 0.02,
+     "all sail": 0.03
     }
    }
   }
@@ -7886,8 +7950,8 @@
      "tack": 0,
      "wear": 0,
      "heave_to": 0.01,
-     "make_sail": 0.56,
-     "handle_sail": 0.4,
+     "make_sail": 0.57,
+     "handle_sail": 0.39,
      "carry_sail": 0.01,
      "beat_to": 0,
      "sail_course": 0,
@@ -7900,27 +7964,27 @@
     }
    },
    "question": 0.03,
-   "negated": 0.14,
+   "negated": 0.13,
    "offTopic": 0.58,
    "multi": 0.06,
    "mark": {
     "choice": "none",
     "probabilities": {
-     "none": 0.97,
+     "none": 0.96,
      "mark:boat": 0.02,
      "mark:pin": 0,
      "mark:1": 0,
      "mark:2": 0,
      "mark:3": 0,
-     "mark:hoy": 0.01
+     "mark:hoy": 0.02
     }
    },
    "preset": {
     "choice": "bare poles",
     "probabilities": {
      "none": 0.01,
-     "bare poles": 0.97,
-     "storm staysails": 0.01,
+     "bare poles": 0.98,
+     "storm staysails": 0,
      "close-reefed topsails": 0.01,
      "courses and close-reefed topsails": 0,
      "double-reefed topsails": 0,
@@ -7945,14 +8009,14 @@
      "alter_course": 0,
      "luff": 0,
      "bear_away": 0,
-     "steady": 0.98,
+     "steady": 0.99,
      "full_and_by": 0,
      "tack": 0,
      "wear": 0,
      "heave_to": 0,
      "make_sail": 0,
      "handle_sail": 0,
-     "carry_sail": 0.01,
+     "carry_sail": 0,
      "beat_to": 0,
      "sail_course": 0,
      "round_mark": 0,
@@ -7965,24 +8029,24 @@
    },
    "question": 0.03,
    "negated": 0.69,
-   "offTopic": 0.39,
+   "offTopic": 0.41,
    "multi": 0.05,
    "mark": {
     "choice": "none",
     "probabilities": {
-     "none": 0.89,
+     "none": 0.9,
      "mark:boat": 0.05,
      "mark:pin": 0,
      "mark:1": 0.01,
      "mark:2": 0,
      "mark:3": 0,
-     "mark:hoy": 0.05
+     "mark:hoy": 0.04
     }
    },
    "preset": {
     "choice": "none",
     "probabilities": {
-     "none": 0.53,
+     "none": 0.52,
      "bare poles": 0.01,
      "storm staysails": 0,
      "close-reefed topsails": 0.01,
@@ -7992,9 +8056,9 @@
      "reefed topsails": 0.01,
      "reefed topsails and topgallants": 0.01,
      "topsails": 0,
-     "plain sail": 0.2,
-     "all plain sail": 0.05,
-     "all sail": 0.16
+     "plain sail": 0.24,
+     "all plain sail": 0.06,
+     "all sail": 0.12
     }
    }
   }
@@ -8011,8 +8075,8 @@
      "bear_away": 0,
      "steady": 0,
      "full_and_by": 0,
-     "tack": 0.89,
-     "wear": 0.11,
+     "tack": 0.9,
+     "wear": 0.1,
      "heave_to": 0,
      "make_sail": 0,
      "handle_sail": 0,
@@ -8028,9 +8092,9 @@
     }
    },
    "question": 0.03,
-   "negated": 0.11,
+   "negated": 0.12,
    "offTopic": 0.02,
-   "multi": 0.08,
+   "multi": 0.09,
    "mark": {
     "choice": "none",
     "probabilities": {
@@ -8046,7 +8110,7 @@
    "preset": {
     "choice": "none",
     "probabilities": {
-     "none": 1,
+     "none": 0.99,
      "bare poles": 0,
      "storm staysails": 0,
      "close-reefed topsails": 0,
@@ -8056,7 +8120,7 @@
      "reefed topsails": 0,
      "reefed topsails and topgallants": 0,
      "topsails": 0,
-     "plain sail": 0,
+     "plain sail": 0.01,
      "all plain sail": 0,
      "all sail": 0
     }
@@ -8091,7 +8155,7 @@
      "belay": 0
     }
    },
-   "question": 0.03,
+   "question": 0.04,
    "negated": 0.04,
    "offTopic": 0.03,
    "multi": 0.04,
