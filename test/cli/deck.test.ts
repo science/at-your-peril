@@ -178,6 +178,8 @@ describe("the boats (the-boat-ahead.md)", () => {
     const s = lyingTo();
     expect(say(s, "away the cutter")).toBe("The cutter's on the booms, sir.");
     expect(say(s, "recall the cutter")).toBe("The cutter's not away, sir.");
+    expect(say(s, "repeat")).toBe("There's no boat away to ask, sir.");
+    expect(say(s, "answer it")).toBe("There's no signal flying to answer, sir.");
     say(s, "hoist out the cutter");
     expect(say(s, "away the cutter")).toBe("The hands are at the tackles, sir.");
     say(s, "wait 9");
@@ -191,6 +193,11 @@ describe("the boats (the-boat-ahead.md)", () => {
     expect(say(s, "send the cutter away")).toBe("The cutter's away already, sir.");
     expect(say(s, "hoist in the cutter")).toBe("The cutter's not alongside, sir.");
     say(s, "wait 2");
+    // The captain's own signals (G4): nothing of hers is flying yet, and she has made no signal to repeat.
+    expect(say(s, "answer it")).toBe("There's no signal flying to answer, sir.");
+    expect(say(s, "Answer her signal.")).toBe("There's no signal flying to answer, sir.");
+    expect(say(s, "repeat")).toBe("She has made no signal, sir.");
+    expect(say(s, "ask her to repeat it")).toBe("She has made no signal, sir.");
     expect(say(s, "recall the cutter")).toBe("Recall the cutter, aye aye, sir. Her pendant over the weft, at the main.");
     expect(say(s, "Call the cutter back.")).toBe("The recall's flying, sir: she has not answered it yet.");
     expect(say(s, "status")).toMatch(/The cutter is away, standing on her course; the recall is flying\./);

@@ -201,7 +201,9 @@ export function describeEvent(e: GameEvent, world: World): string | null {
     case "SignalRead":
       return d.late
         ? `${ROLE_NAMES["signal-midshipman"]}: I have ${d.name}'s signal now, sir: number ${d.number}, ${d.words}. Answered, though late.`
-        : `${ROLE_NAMES["signal-midshipman"]}: Signal from ${d.name}, sir: number ${d.number}, ${d.words}. I have answered it.`;
+        : d.repeat
+          ? `${ROLE_NAMES["signal-midshipman"]}: ${cap(String(d.name))} repeats her signal, sir: number ${d.number}, ${d.words}. I have answered it.`
+          : `${ROLE_NAMES["signal-midshipman"]}: Signal from ${d.name}, sir: number ${d.number}, ${d.words}. I have answered it.`;
     case "RecallAnswered": return `${ROLE_NAMES["signal-midshipman"]}: ${cap(String(d.name))} answers our recall, sir.`;
     case "SignalExecuted":
       return d.read

@@ -12,6 +12,7 @@ import type { World } from "../orders/world.ts";
 import { beatRetreat, beatToQuarters, clearedForAction, clearingLeft, type QuartersAnswer } from "../orders/quarters.ts";
 import { boatAlongside, boatInPlace, boatName, hoistIn, hoistOut, type HoistAnswer } from "../orders/boats.ts";
 import { awayBoat, officerOf, recallBoat } from "../orders/boat-officer.ts";
+import { answerOrder, askRepeat } from "../orders/signals.ts";
 import { stoveChance } from "../crew/boats.ts";
 import { toKnots } from "../core/units.ts";
 import { knotsWords } from "../present/text.ts";
@@ -43,6 +44,11 @@ const HOIST_IN_FRAMES = ["hoist in *", "hoist * in", "in *", "get * in", "get in
 
 /** Sending a boat away under her own officer, and calling her back. */
 const AWAY_FRAMES = ["away *", "* away", "away * lead us", "away * and lead us", "* lead us", "send * away", "send away *", "send * ahead", "send * on ahead", "cast off *"];
+// The captain's own signals to a boat away (the-boat-ahead.md, G4).
+const ANSWER_WORDS = ["answer it", "answer her", "answer her signal", "answer signal", "answer that signal", "answer cutter", "answer cutter's signal", "answer cutters signal",
+  "make answering pendant", "hoist answering pendant", "answering pendant"];
+const REPEAT_WORDS = ["repeat", "repeat it", "repeat signal", "ask her to repeat", "ask her to repeat it", "ask cutter to repeat", "ask cutter to repeat it", "make her repeat it",
+  "have her repeat it", "ask for signal again", "ask her for signal again", "signal not understood", "make interrogative", "hoist interrogative"];
 const RECALL_FRAMES = ["recall *", "call * back", "call back *", "bring * back", "bring back *", "* return", "* come back", "* come alongside"];
 
 /** "hoist the cutter out" (its words, without "the") → the cutter's id, if the line fits one of the frames. */
@@ -60,7 +66,8 @@ type DeckOrder =
   | { kind: "grapple" } | { kind: "boarders" } | { kind: "cast-off" }
   | { kind: "quarters"; beat: "to" | "retreat" }
   | { kind: "hoist"; way: "out" | "in"; boat: string }
-  | { kind: "boat"; what: "away" | "recall"; boat: string };
+  | { kind: "boat"; what: "away" | "recall"; boat: string }
+  | { kind: "signal"; what: "answer" | "repeat" };
 
 /** "shiver the main topsail" → shiver, main; "fill the sails" → fill, all; "grapple her" → grapple. Null if it is not a deck order. */
 function read(line: string): DeckOrder | null {
@@ -70,6 +77,8 @@ function read(line: string): DeckOrder | null {
   if (CAST_OFF_WORDS.includes(said)) return { kind: "cast-off" };
   if (QUARTERS_WORDS.includes(said)) return { kind: "quarters", beat: "to" };
   if (RETREAT_WORDS.includes(said)) return { kind: "quarters", beat: "retreat" };
+  if (ANSWER_WORDS.includes(said)) return { kind: "signal", what: "answer" };
+  if (REPEAT_WORDS.includes(said)) return { kind: "signal", what: "repeat" };
   const out = boatIn(said, HOIST_OUT_FRAMES), inboard = out ? null : boatIn(said, HOIST_IN_FRAMES);
   if (out) return { kind: "hoist", way: "out", boat: out };
   if (inboard) return { kind: "hoist", way: "in", boat: inboard };
@@ -111,6 +120,15 @@ const BOARD_SAYS: Record<string, string> = {
 const CAST_OFF_SAYS: Record<string, string> = {
   "nothing fast": "We've no lines on her, sir.",
   "boarders across": "The boarders are still aboard her, sir.",
+};
+const ANSWER_SAYS: Record<string, string> = {
+  none: "There's no signal flying to answer, sir.",
+  answered: "It is answered already, sir.",
+};
+const REPEAT_SAYS: Record<string, string> = {
+  "not away": "There's no boat away to ask, sir.",
+  "no signal": "She has made no signal, sir.",
+  flying: "The interrogative's flying already, sir.",
 };
 const answer = (r: DeckAnswer, yes: string, no: Record<string, string>) => [r.ok ? yes : no[r.why] ?? "Not now, sir."];
 
@@ -186,6 +204,10 @@ export function deckOrder(world: World, line: string): string[] | null {
   if (order.kind === "cast-off") return answer(castOff(world), "Cast off, aye aye, sir. Let go the grapnels.", CAST_OFF_SAYS);
   if (order.kind === "hoist") return hoistAnswer(world, order.way, order.boat);
   if (order.kind === "boat") return boatAnswer(world, order.what, order.boat);
+  if (order.kind === "signal") {
+    if (order.what === "answer") return answer(answerOrder(world), "Answer it, aye aye, sir: the answering pendant, at the mizzen.", ANSWER_SAYS);
+    return answer(askRepeat(world), "Ask her to repeat it, aye aye, sir: the interrogative, at the mizzen.", REPEAT_SAYS);
+  }
   const busy = ours(world).crew.manoeuvre;
   if (busy) return [`Not now, sir: the yards are braced for ${MANOEUVRE_WORDS[busy.kind] ?? "the manoeuvre"}.`];
   if (order.kind === "spill") {

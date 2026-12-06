@@ -116,7 +116,7 @@ export function stepMidshipman(world: World): GameEvent[] {
           if (!answered(world, h)) makeHoist(world, me, { kind: "answer", answers: h, dice: v }); // unless the captain had it answered already
           const signal = signalFor(h.number!);
           speak("SignalRead", 2, {
-            role: "signal-midshipman", vessel: v.id, name: nameOf(world, v.id), number: h.number, late: s.late,
+            role: "signal-midshipman", vessel: v.id, name: nameOf(world, v.id), number: h.number, late: s.late, repeat: !!h.repeat,
             words: signal ? signalWords(signal) : "not in the book",
           });
         } else s.failed = l.why!;

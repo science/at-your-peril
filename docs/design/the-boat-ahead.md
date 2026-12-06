@@ -274,7 +274,10 @@ brings its god-view layer, its help topic and its player-guide page.
     matters for the captain: a hoist he cannot read, lying where he would not be able to read
     one, and (added) our recall unanswered because she cannot read it. The god view's line of
     sight came with it. As built, see `decisions.md`.
-11. **G4, the orders.** Lexicon entries and help topics.
+11. **G4, the orders** (built 2026-12-06: "answer it" and "repeat" as deck orders in
+    `src/cli/deck.ts`, `answerOrder` and `askRepeat` in `signals.ts`, the cutter's repeat in
+    `boat-officer.ts`; the other orders of the list were built with their steps). Lexicon only:
+    Jev and Claude are not changed.
 12. **G5, the station on the board.** Judging, the station in part 2, the god view's flags and
     lines of sight, and the demo test above.
 

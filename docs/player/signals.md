@@ -8,6 +8,9 @@ A boat away from the ship cannot be hailed. She speaks to the ship with flags, a
 answers with flags. This page covers what the cutter signals, who aboard your ship deals with
 it, what they tell you, and what happens when her flags cannot be read.
 
+The orders are `answer it`, `repeat` and `recall the cutter`. Everything else on this page is
+what your people do and say without being told.
+
 So far the signals belong to one exercise: the cutter sent away to lead the ship round a course
 (see [The ship's boats](boats.md)).
 
@@ -122,6 +125,32 @@ tells you.
 
 Neither report is a fault by itself. Both stop the game under normal auto-pause, as any
 officer's question does.
+
+## Your own signals to her
+
+Two orders make a signal from your ship to the cutter. Both fly at the mizzen topgallant
+masthead and take the hands 10 to 20 seconds to send up.
+
+- `answer it` (or `answer her signal`, `hoist the answering pendant`). The answering pendant
+  goes up for the signal she has flying, whether or not the midshipman has read it. Use it when
+  he cannot read her flags and you would rather she turned at her point than stood on a minute:
+  you will not know what the signal said, but you will see which way she goes. If nothing of
+  hers is flying you are told "There's no signal flying to answer, sir", and if the midshipman
+  has answered it, "It is answered already, sir."
+- `repeat` (or `ask her to repeat it`, `signal not understood`). The interrogative pendant goes
+  up, which means "your signal is not understood: make it again". Her midshipman sees it 5 to
+  20 seconds after it flies and has read it 10 to 30 seconds later, by the same rules as the
+  recall. What he does then depends on where he is:
+  - With a signal flying and not yet carried out, he hauls it down and makes it again, with the
+    preparative. His minute's wait for your answer begins again from when the new hoist flies.
+    This buys you time to get where her flags can be read. He does it once for each turn; asked
+    a second time he stands on and turns.
+  - After he has turned, he makes his last signal again without the preparative, to tell you
+    what it was. It flies for a minute, or comes down ten seconds after you answer it. The
+    midshipman reports it as "The cutter repeats her signal, sir: number 33, ...".
+
+  Your interrogative comes down when her repeat flies, or after two minutes if she makes none.
+  If she has made no signal yet you are told "She has made no signal, sir."
 
 ## The recall
 

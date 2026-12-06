@@ -80,6 +80,10 @@ export interface BoatOfficer {
   answer?: number;
   /** The ship's recall as he has seen it flying: its serial, and when he will have had his look at it with the glass (s). */
   recall?: { serial: number; lookAt: number };
+  /** The ship's interrogative likewise, and whether he has done with it. */
+  asked?: { serial: number; lookAt: number; done?: boolean };
+  /** The leg whose signal he has made again at the ship's asking: once for each turn. */
+  repeatedLeg?: number;
   /** What he has to report at the next step. */
   say: Said[];
 }
@@ -110,6 +114,8 @@ const SIGNAL_AHEAD = CABLE;
 const WAIT_FOR_ANSWER = 60;
 /** A signal carried out comes down this long after its preparative (s). */
 const SIGNAL_DOWN_AFTER = 30;
+/** A signal made again after the turn flies this long (s), or this long once it is answered. */
+const REPEAT_UP = 60, REPEAT_ANSWERED = 10;
 
 /** Casting off, he sheers this far off the ship's heading, to leeward (deg), until he is this far from her (m). */
 const SHEER = 35;
@@ -345,6 +351,23 @@ export function recallBoat(world: World, id: string = FIRST_CUTTER): RecallAnswe
   return { ok: true };
 }
 
+/**
+ * The ship has asked for his signal again. One not yet carried out he hauls down and makes afresh, with
+ * the preparative, and his wait for the answer begins again from when it flies: once for each turn, or a
+ * ship could hold him on his course for ever. With none in hand he makes his last signal again, without
+ * the preparative, to say what it was.
+ */
+function repeatSignal(world: World, boat: Vessel, o: BoatOfficer): void {
+  const made = hoistsOf(boat).filter((h) => h.kind === "signal"), last = made[made.length - 1];
+  if (!last) return;
+  if (o.signal === last.serial && last.executed === undefined && last.down === undefined) {
+    if (o.repeatedLeg === o.leg) return;
+    o.repeatedLeg = o.leg;
+    haulDown(world, last);
+    o.signal = makeHoist(world, boat, { kind: "signal", number: last.number!, preparative: true, repeat: true }).serial;
+  } else if (last.down !== undefined) makeHoist(world, boat, { kind: "signal", number: last.number!, repeat: true });
+}
+
 /** He has seen the recall: his answering pendant goes up, his own signal comes down, and he comes back. */
 function obeyRecall(world: World, boat: Vessel, o: BoatOfficer, recall: Hoist): void {
   o.answer = makeHoist(world, boat, { kind: "answer", answers: recall }).serial;
@@ -414,6 +437,23 @@ export function commandBoat(world: World, boat: Vessel, env: Env): Said[] {
       const dice = rngOf(world, boat);
       if (inSight(me, boat)) o.recall = { serial: recall.serial, lookAt: world.t + Math.round(dice.range(NOTICE_TIME[0], NOTICE_TIME[1])) + Math.round(dice.range(READ_TIME[0], READ_TIME[1])) };
     } else if (world.t >= o.recall.lookAt && legible(world, me, boat, GLASS).ok) obeyRecall(world, boat, o, recall);
+  }
+  // "Repeat": the ship's interrogative, seen and read as the recall is. He makes his signal again.
+  if (o.duty === "leading" || o.duty === "lying-to") {
+    const ask = hoistsFlying(me, world.t).find((h) => h.kind === "interrogative");
+    if (!ask) delete o.asked;
+    else if (o.asked?.serial !== ask.serial) {
+      const dice = rngOf(world, boat);
+      if (inSight(me, boat)) o.asked = { serial: ask.serial, lookAt: world.t + Math.round(dice.range(NOTICE_TIME[0], NOTICE_TIME[1])) + Math.round(dice.range(READ_TIME[0], READ_TIME[1])) };
+    } else if (!o.asked.done && world.t >= o.asked.lookAt && legible(world, me, boat, GLASS).ok) {
+      o.asked.done = true;
+      repeatSignal(world, boat, o);
+    }
+  }
+  // A signal made again after his turn (no preparative) comes down when it is answered, or after a minute.
+  for (const h of hoistsOf(boat)) {
+    if (!h.repeat || h.kind !== "signal" || h.down !== undefined || h.preparative || h.executed !== undefined || h.up > world.t) continue;
+    if (world.t - h.up >= REPEAT_UP || (answerTo(world, h) && world.t - h.up >= REPEAT_ANSWERED)) haulDown(world, h);
   }
   // Lying to, her crew hold her with the oars: what way the wind gives her along her keel is taken off, and
   // she only drifts to leeward. (Under bare poles alone she drives astern at a knot, down her own wake and

@@ -3,6 +3,31 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-06 (G4: the captain's own signals, "answer it" and "repeat")
+
+- **Lexicon only, as the approved plan says.** The orders are deck orders read offline
+  (`src/cli/deck.ts`: `ANSWER_WORDS`, `REPEAT_WORDS`). Jev's verbs and Claude's prompt are not
+  changed, because changing them forces a paid re-record of every recorded answer
+  (`working-up.md`, model 6). An earlier handoff note of mine said G4 would teach Jev and Claude
+  "follow her motions"; that contradicted the plan and is withdrawn. "Follow her motions" is read
+  offline by the lexicon (C5c). Teaching it to Jev and Claude remains possible later, at the cost
+  of a live run, if the user wants free wordings of it understood.
+- **"Answer it"** (`answerOrder`): the answering pendant goes up for the newest signal flying
+  that we have sent no answer for, read or not. The midshipman does not send a second pendant
+  up when he then reads it. Use: he cannot read her flags, and the captain would rather she
+  turned at her point than stood on a minute.
+- **"Repeat"** (`askRepeat`, and `repeatSignal` in `boat-officer.ts`): our ship hoists the
+  interrogative pendant. The cutter's officer sees and reads it as he does the recall (5 to 20 s
+  to notice, 10 to 30 s to read, within 1.7 miles by eye, not edge-on to him). A signal not yet
+  carried out he hauls down and makes again with the preparative, and his minute's wait begins
+  again from when the new hoist flies. He does this once for each turn, so that a ship cannot
+  hold him on his course for ever. After his turn he makes his last signal again without the
+  preparative (it flies a minute, or ten seconds after it is answered). Our interrogative comes
+  down when her repeat flies, or after two minutes. `Hoist.repeat` marks a signal made again,
+  and the midshipman reports it as a repeat.
+- "Alter course in succession as signalled", listed in `working-up.md`, is not built: keeping
+  station astern of her and "follow her motions" already turn the ship where she turned.
+
 ## 2026-12-06 (G3: the lookout, the signal midshipman, and flags that cannot be read)
 
 - **The user's requirement** (2026-12-06): someone aboard tells the captain when the cutter's

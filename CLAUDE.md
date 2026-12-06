@@ -209,8 +209,13 @@ Record new decisions in `docs/design/decisions.md` as they are made.
   the officers' re-raise rule); the cutter reads the recall by the same model from her side;
   signalling chance comes from the boat's dice; `ShipFrame.sight` and `HoistFrame.state`, the
   line of sight on the map; help topic `signals`, `docs/player/signals.md`; demo
-  `test/cli/signals-demo.test.ts`. Next: G4 (the orders "answer it" and "repeat" in the lexicon;
-  teaches Jev and Claude "follow her motions"), G5 (the station on the board, judging, par). **Open for the user** (decisions.md, 2026-12-06): the frigate's jib and
+  `test/cli/signals-demo.test.ts`. G4 built: "answer it" (`answerOrder`) and "repeat"
+  (`askRepeat`: the interrogative pendant; the cutter makes her signal again, once for each
+  turn), deck orders in `src/cli/deck.ts`, read offline only. Jev and Claude are not taught any
+  of the boat's orders, as the approved plan says (a change to them needs a paid re-record);
+  "follow her motions" is read by the lexicon. Next: G5 (the station on the working-up board,
+  part 2 beside the hoy; judging; par as the master's own run; the acceptance demo
+  `test/cli/boat-ahead-demo.test.ts`). **Open for the user** (decisions.md, 2026-12-06): the frigate's jib and
   spanker are hauled across the centreline as the wind draws aft; fixed for the cutter only
   (`rig.leeSheets`), because fixing the frigate moves her figures.
 - **Next:** working up (`docs/design/working-up.md`, approved 2026-12-04), in its order: W1
@@ -405,9 +410,9 @@ These project-specific rules apply on top of the cycle above:
 `./scripts/test.sh unit|typecheck|trials|viz`. For a single file, `npx vitest run <path>`. Do not
 run test runners by hand when the script covers them.
 
-**Test counts** (keep these current when adding tests): 2602 in 135 files, plus 20 browser tests and
+**Test counts** (keep these current when adding tests): 2607 in 135 files, plus 20 browser tests and
 1 live Jev test skipped by default: architecture 4, cli 186, command 1430, contact 13, core 60, crew
-124, exercise 99, inspect 35, objects 11, orders 357, present 25, sailing 86, scripts 7, sea 6, ship 41,
+124, exercise 99, inspect 35, objects 11, orders 362, present 25, sailing 86, scripts 7, sea 6, ship 41,
 time 14, trials 39, viz 53, weather 12.
 
 Tests that are slow, costly or that call external services must be **skipped by default** and

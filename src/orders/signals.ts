@@ -148,6 +148,8 @@ export interface Hoist {
   down?: number;
   /** An answering pendant: the hoist it answers. It comes down when that hoist does. */
   answers?: { vessel: string; serial: number };
+  /** A signal made again because the other vessel asked for it with the interrogative. */
+  repeat?: true;
 }
 
 /** Seconds to bend on and send up: a signal in a ship and in a boat, and a pendant alone (signals.md, section 8). */
@@ -236,7 +238,7 @@ export function hoistsFlying(v: Vessel, t: number): Hoist[] {
  * `dice`'s: what our ship hoists on a boat's account (her recall, the answer to her signal) is drawn from the
  * boat's dice, so that sending a boat away leaves the ship's own chance, and the weather's, as it was.
  */
-export function makeHoist(world: World, v: Vessel, what: { kind: HoistKind; number?: number; preparative?: boolean; answers?: Hoist; dice?: Vessel }): Hoist {
+export function makeHoist(world: World, v: Vessel, what: { kind: HoistKind; number?: number; preparative?: boolean; answers?: Hoist; dice?: Vessel; repeat?: boolean }): Hoist {
   const flags: FlagId[] = what.kind === "answer" ? ["answering"]
     : what.kind === "recall" ? ["cutter-pendant", "weft"]
     : what.kind === "interrogative" ? ["interrogative"]
@@ -250,6 +252,7 @@ export function makeHoist(world: World, v: Vessel, what: { kind: HoistKind; numb
     ordered: world.t, up: world.t + Math.round(rngOf(world, what.dice ?? v).range(least, most)),
     ...(what.number !== undefined ? { number: what.number } : {}),
     ...(what.answers ? { answers: { vessel: what.answers.vessel, serial: what.answers.serial } } : {}),
+    ...(what.repeat ? { repeat: true as const } : {}),
   };
   list.push(h);
   return h;
@@ -310,9 +313,38 @@ export function answerSignal(world: World): Hoist | null {
   return h && maker ? makeHoist(world, world.ships[0]!, { kind: "answer", answers: h, dice: maker }) : null;
 }
 
+/** Our interrogative is given up this long after it flew (s), if nothing has been made again. */
+const INTERROGATIVE_UP = 120;
+
+export type AnswerOrder = { ok: true } | { ok: false; why: "none" | "answered" };
+
+/** "Answer it": the captain has the answering pendant hoisted for the signal flying, read or not. */
+export function answerOrder(world: World): AnswerOrder {
+  if (answerSignal(world)) return { ok: true };
+  const flying = world.ships.slice(1).some((v) => hoistsFlying(v, world.t).some((h) => h.kind === "signal"));
+  return { ok: false, why: flying ? "answered" : "none" };
+}
+
+export type RepeatOrder = { ok: true } | { ok: false; why: "not away" | "no signal" | "flying" };
+
 /**
- * The signalmen's routine, each step: an answering pendant comes down when the hoist it answers does; and our
- * recall comes down once the boat's answer to it is close up and can be made out with the glass.
+ * "Repeat": the captain asks the boat away to make her signal again. Our ship hoists the interrogative
+ * pendant. What she does about it is her officer's affair (boat-officer.ts), once he has seen and read it.
+ */
+export function askRepeat(world: World): RepeatOrder {
+  const me = world.ships[0]!;
+  const boat = world.ships.slice(1).find((v) => v.officer && v.officer.duty !== "making-sail" && v.officer.duty !== "returning");
+  if (!boat) return { ok: false, why: "not away" };
+  if (!hoistsOf(boat).some((h) => h.kind === "signal")) return { ok: false, why: "no signal" };
+  if (hoistsOf(me).some((h) => h.kind === "interrogative" && h.down === undefined)) return { ok: false, why: "flying" };
+  makeHoist(world, me, { kind: "interrogative", dice: boat });
+  return { ok: true };
+}
+
+/**
+ * The signalmen's routine, each step: an answering pendant comes down when the hoist it answers does; our
+ * recall comes down once the boat's answer to it is close up and can be made out with the glass; and our
+ * interrogative comes down when she has made her signal again.
  */
 export function stepSignals(world: World): void {
   const me = world.ships[0]!;
@@ -322,6 +354,12 @@ export function stepSignals(world: World): void {
       const to = hoistOf(world, a.answers);
       if (!to || (to.down !== undefined && to.down <= world.t)) haulDown(world, a);
     }
+  }
+  // Our interrogative comes down when a signal has been made again for it, or when it has flown long enough unheeded.
+  for (const q of hoistsOf(me)) {
+    if (q.kind !== "interrogative" || q.down !== undefined || q.up > world.t) continue;
+    const again = world.ships.slice(1).some((v) => hoistsOf(v).some((h) => h.repeat && h.ordered >= q.up && h.up <= world.t));
+    if (again || world.t - q.up >= INTERROGATIVE_UP) haulDown(world, q);
   }
   for (const r of hoistsOf(me)) {
     if (r.kind !== "recall" || r.down !== undefined || r.up > world.t) continue;

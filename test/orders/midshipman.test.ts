@@ -10,7 +10,7 @@ import { awayBoat, officerOf } from "../../src/orders/boat-officer.ts";
 import { boatVessel, hoistOut } from "../../src/orders/boats.ts";
 import { answerInquiry } from "../../src/orders/officers.ts";
 import { issueOrder } from "../../src/orders/orders.ts";
-import { GLASS, hoistsOf, legible, signalFor } from "../../src/orders/signals.ts";
+import { answerOrder, askRepeat, GLASS, hoistsFlying, hoistsOf, legible, signalFor } from "../../src/orders/signals.ts";
 import { envOf, ours, stepWorld, type GameEvent, type World } from "../../src/orders/world.ts";
 import { describeEvent } from "../../src/present/text.ts";
 import { frigateAtSea, sail } from "./support.ts";
@@ -243,5 +243,96 @@ describe("lying where her signals could not be read", () => {
     expect(of(all, "Inquiry")).toEqual([]);
     const after = run(w, inLine(2 * CABLE, false), forSeconds(w, 180));
     expect(of(after, "Inquiry").filter((e) => e.data!.kind === "signals-blind")).toEqual([]);
+  });
+});
+
+describe("the captain's own signals: answer it, and repeat (G4)", () => {
+  it("answer it: the pendant goes up for a signal the midshipman cannot read, and she turns at her point", () => {
+    const w = away();
+    expect(answerOrder(w)).toEqual({ ok: false, why: "none" });
+    untilSheSignals(w);
+    const blind = inLine(2 * CABLE, true);
+    run(w, blind, () => hoistsFlying(boat(w), w.t).length === 1);
+    const h = hoistsOf(boat(w))[0]!;
+    expect(answerOrder(w)).toEqual({ ok: true });
+    expect(hoistsOf(ours(w))).toEqual([expect.objectContaining({ kind: "answer", place: "mizzen-topgallant", answers: { vessel: boat(w).id, serial: h.serial } })]);
+    expect(answerOrder(w)).toEqual({ ok: false, why: "answered" });
+    const o = officerOf(w)!;
+    run(w, blind, () => o.reached !== undefined);
+    const reached = w.t;
+    run(w, blind, () => h.executed !== undefined, 20);
+    expect(h.executed! - reached).toBeLessThan(21); // no minute's standing on: only until our pendant is close up
+    expect(hoistsOf(ours(w))).toHaveLength(1); // the midshipman sends no second pendant up
+  });
+
+  it("repeat: the interrogative goes up; seeing it she hauls her signal down and makes it again, and her minute begins again", () => {
+    const w = away();
+    expect(askRepeat(w)).toEqual({ ok: false, why: "no signal" });
+    untilSheSignals(w);
+    const blind = inLine(2 * CABLE, true);
+    run(w, blind, () => hoistsFlying(boat(w), w.t).length === 1);
+    const first = hoistsOf(boat(w))[0]!;
+    expect(askRepeat(w)).toEqual({ ok: true });
+    const ask = hoistsOf(ours(w))[0]!;
+    expect(ask).toMatchObject({ kind: "interrogative", flags: ["interrogative"], place: "mizzen-topgallant" });
+    expect(ask.up - w.t).toBeGreaterThanOrEqual(10);
+    expect(ask.up - w.t).toBeLessThanOrEqual(20);
+    expect(askRepeat(w)).toEqual({ ok: false, why: "flying" });
+    // She sees it 5 to 20 s after it flies and has read it 10 to 30 s later: her signal comes down and goes up again.
+    run(w, blind, () => hoistsOf(boat(w)).length === 2, 120);
+    expect(w.t - ask.up).toBeGreaterThanOrEqual(15);
+    expect(w.t - ask.up).toBeLessThanOrEqual(50.5);
+    const again = hoistsOf(boat(w))[1]!;
+    expect(w.t - first.down!).toBeLessThanOrEqual(0.5);
+    expect(again).toMatchObject({ kind: "signal", number: first.number, preparative: true, repeat: true });
+    expect(officerOf(w)!.signal).toBe(again.serial);
+    // Our interrogative comes down when her repeat flies.
+    run(w, blind, () => again.up <= w.t, 61);
+    sail(w, 1);
+    expect(ask.down).toBeDefined();
+    // Still unread and unanswered, she stands on a minute from when the repeat flew, then turns.
+    run(w, inLine(2 * CABLE, true), () => again.executed !== undefined, 120);
+    expect(again.executed! - again.up).toBeGreaterThanOrEqual(60);
+    expect(again.executed! - again.up).toBeLessThan(62);
+    expect(officerOf(w)!.leg).toBe(1);
+  });
+
+  it("she repeats a signal once for each turn: asked again, she stands on and turns", () => {
+    const w = away();
+    untilSheSignals(w);
+    const blind = inLine(2 * CABLE, true);
+    run(w, blind, () => hoistsFlying(boat(w), w.t).length === 1);
+    askRepeat(w);
+    run(w, blind, () => hoistsOf(boat(w)).length === 2 && hoistsOf(boat(w))[1]!.up <= w.t, 180);
+    sail(w, 2); // our interrogative comes down
+    expect(askRepeat(w)).toEqual({ ok: true });
+    run(w, blind, () => officerOf(w)!.leg === 1, 180);
+    expect(hoistsOf(boat(w)).filter((h) => h.kind === "signal")).toHaveLength(2);
+  });
+
+  it("repeat after she has turned: she makes her last signal again without the preparative, and the midshipman reads it as a repeat", () => {
+    const w = away();
+    const astern = off(180, 2 * CABLE);
+    run(w, astern, () => officerOf(w)!.leg === 1);
+    run(w, astern, () => hoistsOf(boat(w))[0]!.down !== undefined, 60);
+    const first = hoistsOf(boat(w))[0]!;
+    expect(askRepeat(w)).toEqual({ ok: true });
+    const all = run(w, astern, (ev) => ev.some((e) => e.type === "SignalRead"), 240);
+    const again = hoistsOf(boat(w))[1]!;
+    expect(again).toMatchObject({ number: first.number, preparative: false, repeat: true });
+    expect(again.executed).toBeUndefined();
+    const report = of(all, "SignalRead")[0]!;
+    expect(report.data).toMatchObject({ number: first.number, repeat: true, late: false });
+    expect(words(report, w)).toMatch(/^Signal midshipman: The cutter repeats her signal, sir: number \d\d, alter course in succession, \w+ points to (starboard|larboard)\. I have answered it\.$/);
+    // Answered, it comes down; nothing is said of an executive, for she has turned already.
+    const after = run(w, astern, () => again.down !== undefined, 60);
+    expect(of([...all, ...after], "SignalExecuted")).toEqual([]);
+    expect(officerOf(w)!.leg).toBe(1);
+  });
+
+  it("with no boat away there is nobody to ask", () => {
+    const w = frigateAtSea({ preset: "bare poles", speedKn: 0, windKn: 8.5, heading: 90 });
+    expect(askRepeat(w)).toEqual({ ok: false, why: "not away" });
+    expect(answerOrder(w)).toEqual({ ok: false, why: "none" });
   });
 });

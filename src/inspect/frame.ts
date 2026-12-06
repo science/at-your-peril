@@ -478,7 +478,7 @@ function hoistMeaning(world: World, h: Hoist): string {
     return `${h.number}: ${s ? signalWords(s) : "not in the book"}`;
   }
   if (h.kind === "recall") return "recall: the cutter to return";
-  if (h.kind === "interrogative") return "signal not understood";
+  if (h.kind === "interrogative") return "your signal is not understood: make it again";
   const to = h.answers && hoistOf(world, h.answers);
   if (to?.kind === "recall") return "answering the recall";
   const whose = to && trackedVessel(world, to.vessel)?.name;

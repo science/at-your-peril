@@ -430,13 +430,18 @@ When he cannot read her flags he tells you, and why:
   - With nothing flying, a minute where he could not read a hoist brings a warning: "Should
     the cutter signal now, sir, I could not read it".
 
+Your own signals to her:
+  answer it                   hoist the answering pendant yourself, for a signal he cannot read
+  repeat                      (or ask her to repeat it): the interrogative pendant. She makes
+                              her signal again, once for each turn, and waits a minute more
+
 The recall (recall the cutter) is your signal to her: her pendant over a weft, at the main.
   - Her officer sees it 5 to 20 seconds after it flies, within about 1.7 miles, and has read it
     10 to 30 seconds later unless your flags are end-on to him. Then he answers and turns back:
     "The cutter answers our recall, sir."
   - Unanswered after a minute and a half, the midshipman tells you why she cannot read it.
 ${more("signals.md")}`,
-    examples: { commands: ["away the cutter", "recall the cutter", "status"], replies: [["yes", "yes"], ["no", "no"]] },
+    examples: { commands: ["away the cutter", "answer it", "repeat", "recall the cutter", "status"], replies: [["yes", "yes"], ["no", "no"]] },
   },
   {
     id: "working-up", title: "Working up", aliases: ["board", "begin", "abandon", "stations", "exercises", "work"],
