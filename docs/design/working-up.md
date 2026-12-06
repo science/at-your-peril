@@ -2,7 +2,8 @@
 
 Status: **approved** (2026-12-04). The user settled the board, the pass rule, the ending and the
 signals in conversation, then reshaped the second new task into the ship's own boat sent ahead.
-W1 (results and grades), W2 (the board) and W3 (saves) are built; W4 (the day's end) is next. This plan reorganises sea trials (`milestone-1.5-sea-trials.md`): Part A's
+W1 (results and grades), W2 (the board), W3 (saves) and W4 (the day's end) are built. The hulk
+is next, planned in detail in `the-hulk.md` (awaiting approval). This plan reorganises sea trials (`milestone-1.5-sea-trials.md`): Part A's
 trials become stations on one board, Part B becomes the hulk, and Part C becomes the boat ahead.
 Part D (gunnery) joins the board later, unchanged.
 
@@ -192,20 +193,30 @@ lower ones, and `test/architecture.test.ts` enforces this.
 
 ### 4. Ending the day, the first lieutenant's notice, and the letters
 
+Built (W4, 2026-12-05). The anchorage became the rendezvous boat, where the day starts (model 1).
+
 - **Ending the day.**
-  - "Make for the anchorage" or "stand in for Plymouth": the master sails her back, and
-    arriving at the anchorage ends the day.
-  - "That will do for today": the first lieutenant confirms, the passage back is skipped, and
-    the day ends at once.
+  - "Make for the rendezvous" (also "stand in for the anchorage", "return to the rendezvous"):
+    the master sails her back, and arriving within a cable of the rendezvous boat under that
+    order ends the day. The rendezvous can be named out of sight, because its place is in the
+    orders. Passing close by it without the order ends nothing.
+  - "That will do for today" (or "end the day"): the first lieutenant confirms, the passage back
+    is skipped, and the day ends at once.
   - A task still running when the day ends is not accomplished.
+  - A day with nothing attempted writes no letter and does not count (the user, 2026-12-05).
+- **After the letters** the game asks whether to stand out again tomorrow or see her secured
+  (the user, 2026-12-05). "Tomorrow" lays the board again in the next day's wind, in the same
+  game; "save and quit" ends it. Until then only reports and the letters answer. Once working up
+  is complete there are no further orders yet, and "tomorrow" is a day's practice.
 - **The first lieutenant's strategic notice.** A new finding with the nature `objective`,
   spoken by the first lieutenant.
-  - When every task has been accomplished, today or before: "That is every exercise the Port
-    Admiral set us, sir. Shall we stand in for the anchorage?" His proposal is the order to make
-    for the anchorage. It follows the usual rule for raising a matter again (`REASK`) and the
+  - When today's results complete the list (and working up was not already complete): "That is
+    every exercise the Port Admiral set us, sir. Shall we stand in for the rendezvous, sir?" His
+    proposal is the order to make for the rendezvous. It follows the usual rule for raising a matter again (`REASK`) and the
     usual replies (yes, no, noted, silence).
-  - When a task finishes and others remain, he names the nearest: "The hulk lies three miles to
-    the nor'east, sir, if we mean to try her next."
+  - When a task finishes and others remain, he names the nearest, leaving out the one just
+    sailed: "The narrows station lies a mile and a half SW of us, sir, if we mean to try it
+    next." Both are rules, not judgement calls, so they stay out of the calibration corpus.
   - The board's tasks become `admiralty` objectives in `objectives()` (the source exists but is
     unused today), so the god view's objectives list shows them.
 - **The Port Admiral's letter**, at the end of each day. It covers:
@@ -395,10 +406,11 @@ in `CLAUDE.md` are kept current.
 4. **W3, saves (built).** Progress, the save file and its interface, the options, the replay header,
    and the migration test. Tests: merging days (the best grade kept, attempts counted); a reload
    marks the right tasks done; a replay reproduces every frame hash and writes nothing.
-5. **W4, the day's end.** The anchorage orders, the first lieutenant's notice and his
+5. **W4, the day's end (built).** The rendezvous orders, the first lieutenant's notice and his
    suggestion of the next station, both letters, `letters`, and the `admiralty` objectives. The
    acceptance test `test/cli/working-up.test.ts` plays the demo script above.
-6. **B1 to B5, the hulk.**
+6. **B1 to B5, the hulk.** B1 is done (`docs/references/hulk-drift-and-boarding.md`); B2 to B5
+   are planned in detail in `the-hulk.md`, which holds where it differs from model 5.
    - B1: the research note on drift, laying alongside and grappling;
    - B2: moving objects and drift;
    - B3: collisions between two bodies with mass;

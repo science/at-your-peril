@@ -250,6 +250,8 @@ Every sea trial laid out as a station on one sea, to be sailed in the order you 
   abandon                     give up the exercise in hand; it is recorded as not accomplished
   orders                      the Port Admiral's orders: the exercise in hand, or the whole board
   course                      the legs of the exercise in hand
+  letters                     the latest day's letters (letters all: every one received)
+  that will do for today      end the day where she is (or say: end the day)
 
 How it works:
   - The exercises lie across and down the wind from the rendezvous, two to four miles apart,
@@ -264,9 +266,14 @@ How it works:
   - Touching another exercise's buoy on passage costs no time, but it is noted.
   - Results and grades are as in help trials. [x] marks an exercise accomplished, today or on an
     earlier day, with its best grade and time.
-  - Progress is saved after each exercise, in saves/captain.json. An exercise accomplished is
-    not asked for again. Each game is a new day with a new wind. --save <name> keeps another
-    captain's progress; --no-save keeps none. A replay starts from the recorded day, saves nothing.
+  - The day ends on "that will do for today", or when she reaches the rendezvous under orders:
+    "make for the rendezvous" (or "stand in for the anchorage"), even from out of sight.
+  - The Port Admiral then writes on each exercise attempted and what still wants doing. With
+    every exercise performed, the Admiralty writes too. Nothing attempted: no letter, no day.
+  - Then: tomorrow (the next day, a new wind) or save and quit. Until then orders wait.
+  - Progress is saved after each exercise and at the day's end, in saves/captain.json. An
+    exercise accomplished is not asked for again. Each game begins a new day. --save <name> keeps
+    another captain's progress; --no-save keeps none. A replay saves nothing.
   - For testing: npm start working-up -- --station narrows starts her at that start line.
 More: docs/player/working-up.md
 ```

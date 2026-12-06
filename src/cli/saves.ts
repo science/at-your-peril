@@ -52,18 +52,21 @@ export function memoryStore(initial: Progress | null = null): ProgressStore & { 
 }
 
 /**
- * Save the board's progress whenever the day's results change. A day with nothing saved does not
- * count, so the next session sails the same day again.
+ * Save the board's progress whenever the day's results change, and at the close of the day (the
+ * letters). A day with nothing saved does not count, so the next session sails the same day again.
+ * The session may sail on to a new day, with a new world: the count starts again from it.
  */
 export function keepProgress(s: Session, store: ProgressStore): void {
-  const board = s.clock.world.board;
-  if (!board) return;
-  let seen = board.results.length;
-  s.observers.push((world) => {
-    const b = world.board;
-    if (!b || b.results.length === seen) return;
+  if (!s.clock.world.board) return;
+  let world = s.clock.world, seen = world.board!.results.length;
+  s.saveProgress = () => store.save(progressNow(s.clock.world));
+  s.observers.push((w) => {
+    const b = w.board;
+    if (!b) return;
+    if (w !== world) { world = w; seen = 0; } // a new day: its board began with no results
+    if (b.results.length === seen) return;
     seen = b.results.length;
-    store.save(progressNow(world));
+    store.save(progressNow(w));
   });
 }
 

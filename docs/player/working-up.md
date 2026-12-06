@@ -19,7 +19,8 @@ cables to leeward of the rendezvous boat.
 The five buoy trials from [Sea trials](sea-trials.md): windward and leeward, out and back, the
 triangle, the narrows, and bring to by the mark boat. The trial with a tidal stream is not on
 the board, because a stream would run over the whole sea at once. Laying a ship alongside a
-hulk and following the ship's own cutter will join the board later.
+hulk and following the ship's own cutter will join the board later. Every exercise on the board
+is required before the Port Admiral reports her ready for sea.
 
 Each exercise is laid from the day's wind, so a weather mark is always to windward and every
 exercise sails the same whatever the wind. The stations lie across and down the wind from the
@@ -39,6 +40,8 @@ first day's wind is north-east, force 4, as in the single trials.
 - `orders`: the Port Admiral's orders: those for the exercise in hand, or for the whole board
   when none is in hand.
 - `course`: the legs of the exercise in hand, the splits, par and the result.
+- `letters`: the letters of the latest day; `letters all` for every one received.
+- `that will do for today` (or `end the day`): end the day where she is. See below.
 
 ## How an exercise begins
 
@@ -71,10 +74,49 @@ creditable, creditable or satisfactory against par. Par is the master's own time
 station's start, in the day's wind. `board` shows the best result of the day for each exercise,
 and the best ever for one accomplished on an earlier day.
 
+## Ending the day and the letters
+
+The day ends in one of two ways:
+
+- **Make for the rendezvous.** "Make for the rendezvous", "stand in for the anchorage" or "return
+  to the rendezvous": the master sails her back, and the day ends when she arrives within a
+  cable of the rendezvous boat. Its place is in the Port Admiral's orders, so you can name it
+  from anywhere, even out of sight. Passing close by it without that order ends nothing.
+- **"That will do for today."** The first lieutenant acknowledges, and the day ends at once,
+  where she is. An exercise in hand goes down as not accomplished, and he says so.
+
+At the close of the day the Port Admiral writes. His letter covers each exercise attempted,
+with its grade or why it was not accomplished, buoys touched on passage, any spar carried away,
+and every exercise still wanting. On a day when nothing was attempted there is no letter, and
+the day does not count: the next one is the same day again, in the same wind.
+
+When every exercise has been performed to his satisfaction, he reports her ready for sea, and a
+second letter comes from the Secretary of the Admiralty, directing her to join the Channel Fleet
+off Ushant. Working up is then complete. The fleet itself is not built yet.
+
+The first lieutenant helps along the way:
+
+- After each exercise, if others remain, he names the nearest still wanting: "The narrows
+  station lies a mile and a half SW of us, sir, if we mean to try it next."
+- When today's work completes the Port Admiral's list, he says so and proposes standing in for
+  the rendezvous. "Yes" gives the order.
+
+After the letters the game asks: "Shall we stand out again tomorrow, sir, or shall I see her
+secured?"
+
+- `tomorrow` (or `yes`, `another day`): the next day begins in the same game, with a new wind and
+  the board laid again, and the ship back by the rendezvous.
+- `save and quit` (or `no`, `secure`): the game ends. Progress is already saved.
+- Until you choose, `board`, `letters`, `orders`, `status` and `help` still answer, but orders
+  and time are refused ("The day is done, sir").
+
+The god view's Orders panel shows the day's letters once the day has ended.
+
 ## Saved progress
 
 Your progress is saved in `saves/captain.json` as soon as each exercise is accomplished, given
-up or run out of time, so quitting never loses one. It keeps, for each exercise, whether it has
+up or run out of time, and again with the letters at the close of the day, so quitting never
+loses one. It keeps, for each exercise, whether it has
 been accomplished, its best grade and time and the day and wind they were sailed in, and how
 often it has been tried.
 
@@ -82,12 +124,13 @@ often it has been tried.
   Port Admiral's orders mark it "Performed to my satisfaction". It is not asked for again, but
   you may sail it again to better its grade. The better result is kept; a worse one never
   replaces it.
-- Each game is the next day, with a new wind drawn for that day. A game in which nothing was
-  saved does not count as a day.
+- Each game starts on the next day, with a new wind drawn for that day, and `tomorrow` at the
+  close of a day sails on to the next in the same game. A day in which nothing was saved does
+  not count as a day.
 - `npm start working-up -- --save harry` keeps a separate save, `saves/harry.json`, for another
   captain or a trial run. `--no-save` keeps nothing and starts from day one.
-- A recording keeps the progress its day began with, so `--replay` sails the same day again. A
-  replay never writes the save.
+- A recording keeps the progress its game began with, so `--replay` sails the same days again,
+  the close of each day and `tomorrow` included. A replay never writes the save.
 - The `saves/` folder is not committed to the repository.
 
 ## For testing

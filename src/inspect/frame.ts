@@ -142,6 +142,9 @@ export interface BoardFrame {
   /** Buoys and boats touched on passage, by id. */
   passage: string[];
   orders: string[];
+  /** Added 2026-12-05 (W4): whether the day has ended, and the letters written at its close. */
+  ended?: boolean;
+  letters?: { day: number; from: string; paragraphs: string[] }[];
 }
 
 export interface ExerciseFrame {
@@ -392,6 +395,8 @@ function boardFrame(world: World): BoardFrame | null {
     results: structuredClone(b.results),
     passage: b.passage.map((p) => p.object),
     orders: boardOrders(world, accomplishedTasks(b.progress)),
+    ended: b.ended !== null,
+    letters: structuredClone(b.letters),
   };
 }
 

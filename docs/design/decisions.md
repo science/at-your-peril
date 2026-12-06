@@ -3,6 +3,40 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-05 (working up W4: the day's end, the letters, and another day in the same game)
+
+W4 of `working-up.md` is built. The user settled three questions:
+
+- **After the day's letter, the game asks** whether to stand out again tomorrow or see her
+  secured. "Tomorrow" begins the next day in the same game: the board laid again in that day's
+  wind, from the progress saved at the close of this one. "Save and quit" ends the game. Once the
+  Admiralty has written there are no further orders yet (milestone 2 is not built), so the
+  question offers another day's practice.
+- **A day with nothing attempted** writes no letter and does not count: the next day is the same
+  day again. This keeps the W3 rule that a game with nothing saved is not a day.
+- **The hulk gets its research and a full plan before any code** (`the-hulk.md`, B1 in
+  `docs/references/hulk-drift-and-boarding.md`), for approval.
+
+Decided in building it:
+
+- **The anchorage is the rendezvous boat.** "Make for the rendezvous" (also "stand in for the
+  anchorage", "return to the rendezvous") ends the day on arrival within a cable. Only that
+  order does: she starts each day two cables from the boat. The rendezvous can be named out of
+  sight, because its place is in the orders. It joins the parse context only, not `perceive()`,
+  so the captain's view gains no true position.
+- **"That will do for today"** is a session command, so the command log replays it. A bare "that
+  will do" stays a reply of silence to an officer.
+- **The first lieutenant's board findings are rules, kept out of the calibration corpus**
+  (`BOARD_KINDS`, apart from `COURSE_KINDS`). "Every exercise performed" fires only when today's
+  results complete the list and the save was not already complete, so a practice day after the
+  Admiralty's letter brings no nagging. "The next station" leaves out the one just sailed.
+- **While the day's-end question is open,** reports and the letters answer, but orders and time
+  are refused. The world itself is not frozen: replay's `runTo` steps the world to each
+  command's time, so a world that refused to step would hang it. The session refuses to restart
+  the clock instead.
+- **The command log's header holds the progress the game began with,** not the day's, so a
+  recording begun on a later day still replays from the first.
+
 ## 2026-12-05 (bring to: a station of two cables, and a master who allows for her way)
 
 UAT: bringing to by the mark boat was much harder than it looked. A replay of the journal showed

@@ -17,9 +17,9 @@ import { interpretReply, isSpeakFreely, replyOffline } from "../command/replies.
 import type { JournalRow } from "./journal.ts";
 import { helpFor } from "./help.ts";
 import { allowedWords, bearingFrom, boardOrders, distanceWords as distanceInWords, stationPoint, trialOrders } from "../exercise/orders.ts";
-import { abandonTrial, beginStation, findStation, trialInHand } from "../exercise/board.ts";
+import { abandonTrial, beginStation, createBoard, endDay, findStation, progressNow, trialInHand } from "../exercise/board.ts";
 import { bestResult, type NotDone } from "../exercise/result.ts";
-import { accomplishedTasks } from "../exercise/progress.ts";
+import { accomplishedTasks, type Letter, type Progress } from "../exercise/progress.ts";
 import { beaufortForce } from "../weather/beaufort.ts";
 import { presetArea, resolvePreset, setSailArea } from "../ship/ship.ts";
 import { COURSES } from "../crew/manoeuvres.ts";
@@ -73,6 +73,12 @@ export interface Session {
   journal: { file: string; now: () => number } | null;
   /** What is being learnt about the line now being taken, for its journal row. */
   note: Partial<JournalRow> | null;
+  /** Working up: the progress the game began with, for the command log's header (a game may sail several days). */
+  startProgress: Progress | null;
+  /** Working up: the day has ended, and the question about tomorrow is open. */
+  dayEnded: boolean;
+  /** Working up: save the progress now (cli/saves.ts sets it when there is a save to keep). */
+  saveProgress: (() => void) | null;
 }
 
 /** Add to the journal row of the line being taken, if it is being journalled. */
@@ -86,15 +92,22 @@ export function createSession(world: World, opts: { autoPause?: AutoPause | bool
   const s: Session = { clock, dev: false, quit: false, trace: null, pending: [], lastReport: null, lastReportT: 0, compressing: false, observers: [],
     meta: { scenario: opts.scenario ?? null, seed: opts.seed ?? null, station: opts.station ?? null }, history: [], startAutoPause: clock.autoPause, record: null,
     providers: opts.providers ?? null, busy: false, line: Promise.resolve(), inFlight: 0, askedNext: false,
-    journal: opts.journal ? { file: opts.journal.file, now: opts.journal.now ?? Date.now } : null, note: null };
+    journal: opts.journal ? { file: opts.journal.file, now: opts.journal.now ?? Date.now } : null, note: null,
+    startProgress: world.board ? structuredClone(world.board.progress) : null, dayEnded: false, saveProgress: null };
+  attach(s, clock);
+  return s;
+}
+
+/** The session hears the clock's events and steps. */
+function attach(s: Session, clock: Clock): void {
   clock.onEvent = (e) => onEvent(s, e);
   clock.onStep = (w, events) => onStep(s, w, events);
-  return s;
 }
 
 function onEvent(s: Session, e: GameEvent): void {
   const text = describeEvent(e, s.clock.world);
   if (text) s.pending.push(`[${shipsTime(e.t).slice(0, 5)}] ${text}`);
+  if (e.type === "DayEnded") s.pending.push(`[${shipsTime(e.t).slice(0, 5)}] Master: The rendezvous, sir. We're come to the end of the day.`, ...closeOfDay(s));
 }
 
 function onStep(s: Session, w: World, events: GameEvent[]): void {
@@ -129,7 +142,7 @@ export function tick(s: Session, wallSeconds: number): string[] {
   if (s.inFlight > 0) return drain(s); // the captain's order is being understood: time stands still
   const wasPaused = s.clock.paused;
   advance(s.clock, wallSeconds);
-  const extra = !wasPaused && s.clock.paused && s.clock.interrupt ? [interruptPrompt(s)] : [];
+  const extra = !wasPaused && s.clock.paused && s.clock.interrupt && !s.dayEnded ? [interruptPrompt(s)] : [];
   return drain(s, extra);
 }
 
@@ -145,7 +158,7 @@ const interruptPrompt = (s: Session) => {
  * The session's own command words (time, reports, the log), as opposed to orders to the ship.
  * The help documents every one (test/cli/help.test.ts); rates (x5) and dev mode's are apart.
  */
-export const SESSION_COMMANDS = ["help", "?", "status", "s", "sails", "marks", "orders", "course", "board", "begin", "abandon", "pause", "resume", "go", "belay",
+export const SESSION_COMMANDS = ["help", "?", "status", "s", "sails", "marks", "orders", "course", "board", "begin", "abandon", "letters", "pause", "resume", "go", "belay",
   "next", "wait", "autopause", "record", "dev", "quit", "exit"];
 
 /**
@@ -254,6 +267,7 @@ function run(s: Session, line: string, given: Reply | undefined, escalate: boole
       if (s.record) record(s, null);
       return ["Very good, sir."];
     }
+    if (s.dayEnded) return afterTheDay(s, text, cmd, rest, arg);
     // An officer's question is answered before the line is read as an order. A reply Jev read
     // (or the command log kept) is logged with it, so a replay needs no Jev.
     const answer = answered ?? (world.officers.inquiry && !(asked && alone && YES_NO.includes(cmd)) ? replyOffline(text) : null);
@@ -342,6 +356,8 @@ function isCommand(s: Session, cmd: string, rest: string[], arg: string, asked: 
   if (cmd === "help" || cmd === "?") return true;
   if (alone && ["status", "s", "sails", "marks", "orders", "course", "pause", "resume", "go", "belay"].includes(cmd)) return true;
   if ((alone && (cmd === "board" || cmd === "abandon")) || (cmd === "begin" && !alone)) return true;
+  if (cmd === "letters" && (alone || (rest.length === 1 && rest[0] === "all"))) return true;
+  if (endsTheDay(cmd, rest)) return true;
   if (/^x\d+$/.test(cmd) && alone) return true;
   if ((cmd === "next" || cmd === "wait") && count) return true;
   if (cmd === "dev" && (alone || (rest.length === 1 && ["on", "off"].includes(rest[0]!)))) return true;
@@ -361,7 +377,10 @@ function sessionCommand(s: Session, cmd: string, rest: string[], arg: string, as
     return text.length ? text.flatMap((p, i) => (i ? ["", p] : [p])) : ["There are no written orders, sir."];
   }
   if (cmd === "course") return course(s);
-  if ((cmd === "board" || cmd === "begin" || cmd === "abandon") && !world.board) return ["There's no working-up board in these orders, sir. (npm start working-up)"];
+  const day = endsTheDay(cmd, rest);
+  if ((cmd === "board" || cmd === "begin" || cmd === "abandon" || cmd === "letters" || day) && !world.board) return ["There's no working-up board in these orders, sir. (npm start working-up)"];
+  if (day) return endTheDay(s);
+  if (cmd === "letters") return letters(s, rest[0] === "all");
   if (cmd === "board") return boardList(s);
   if (cmd === "begin") return begin(s, arg);
   if (cmd === "abandon") {
@@ -407,7 +426,7 @@ function record(s: Session, file: string | null): string[] {
   const header: CommandLogHeader = {
     type: "commands", v: COMMAND_LOG_VERSION, scenario: s.meta.scenario ?? "demo", seed: s.meta.seed ?? 1, autoPause: s.startAutoPause,
     ...(s.meta.station ? { station: s.meta.station } : {}),
-    ...(s.clock.world.board ? { progress: s.clock.world.board.progress } : {}),
+    ...(s.startProgress ? { progress: s.startProgress } : {}),
   };
   writeFileSync(file, [header, ...s.history].map((r) => JSON.stringify(r)).join("\n") + "\n");
   s.record = file;
@@ -454,8 +473,9 @@ function compress(s: Session, maxSeconds: number, stopOnCompletion: boolean): st
   const until = stopOnCompletion && objectiveInHand(world) ? () => !objectiveInHand(world) : undefined;
   const r = runUntil(s.clock, until ? { maxSeconds, stopOnCompletion, until } : { maxSeconds, stopOnCompletion });
   s.compressing = false;
-  const tail = [statusLine(perceive(s.clock.world))];
-  if (r.reason === "interrupt") tail.push(interruptPrompt(s));
+  // At the close of the day the question about tomorrow is the last word.
+  const tail = s.dayEnded ? [] : [statusLine(perceive(s.clock.world))];
+  if (r.reason === "interrupt") { if (!s.dayEnded) tail.push(interruptPrompt(s)); }
   else pause(s.clock);
   return drain(s, tail);
 }
@@ -571,6 +591,113 @@ function acknowledge(spec: OrderSpec, world: World, canvas: number): string {
     case "bring-to": return `Bring to by ${spec.name}, aye aye, sir.`;
   }
 }
+
+/** "That will do for today", and the like: the captain ends the day of working up. */
+const DAY_END_WORDS = ["that will do for today", "that'll do for today", "that will do for the day", "end the day"];
+function endsTheDay(cmd: string, rest: string[]): boolean {
+  return DAY_END_WORDS.includes([cmd, ...rest].join(" ").replace(/[.!]+$/, ""));
+}
+
+/** The captain ends the day: an exercise in hand is cut short, the letters are read, and the game asks about tomorrow. */
+function endTheDay(s: Session): string[] {
+  const world = s.clock.world;
+  const ex = trialInHand(world);
+  const warn = ex?.progress.started ? ` ${ex.title} will go down as not accomplished, sir.` : "";
+  closeInquiry(world);
+  endDay(world, "dismissed");
+  pause(s.clock);
+  return drain(s, [`First lieutenant: Very good, sir.${warn} I'll tell the master we're done for the day.`, ...closeOfDay(s)]);
+}
+
+/** At the close of the day: saved, the letters (or that there is nothing to report), and the question about tomorrow. */
+function closeOfDay(s: Session): string[] {
+  const b = s.clock.world.board!;
+  s.dayEnded = true;
+  closeInquiry(s.clock.world);
+  if (b.results.length) s.saveProgress?.();
+  const out: string[] = [];
+  if (!b.letters.length) out.push("Nothing was performed today, sir: there is nothing to report to the Port Admiral.");
+  for (const l of b.letters) out.push("", ...letterLines(l));
+  out.push("", dayEndQuestion(s));
+  return out;
+}
+
+function dayEndQuestion(s: Session): string {
+  const b = s.clock.world.board!;
+  const complete = b.progress.complete || b.letters.some((l) => l.from === "the Admiralty");
+  return complete
+    ? "We have no further orders yet, sir. Another day's exercise, or shall I see her secured? (tomorrow; or save and quit)"
+    : "Shall we stand out again tomorrow, sir, or shall I see her secured? (tomorrow; or save and quit)";
+}
+
+/** A letter as read out: who it is from, then its paragraphs. */
+function letterLines(l: Letter): string[] {
+  return [`A letter from ${l.from} (day ${l.day}):`, ...l.paragraphs.flatMap((p) => ["", ...p.split("\n").map((x) => `  ${x}`)])];
+}
+
+/** `letters`: the latest day's letters, or with `all` every one received. */
+function letters(s: Session, all: boolean): string[] {
+  const b = s.clock.world.board!;
+  const ls = [...b.progress.letters, ...b.letters];
+  if (!ls.length) return ["No letters yet, sir."];
+  const last = Math.max(...ls.map((l) => l.day));
+  return (all ? ls : ls.filter((l) => l.day === last)).flatMap((l, i) => [...(i ? [""] : []), ...letterLines(l)]);
+}
+
+const TOMORROW_WORDS = ["tomorrow", "yes", "y", "aye", "next day", "another day", "stand out again", "stand out tomorrow"];
+const SECURE_WORDS = ["no", "n", "secure", "secure her", "see her secured", "save and quit", "save and exit"];
+/** What may still be asked once the day has ended: reports and the written word, not orders or time. */
+const AFTER_THE_DAY = ["help", "?", "board", "letters", "orders", "status", "s", "marks", "course", "sails"];
+
+/** A line after the day has ended: tomorrow, secure her and leave, a report, or "the day is done". */
+function afterTheDay(s: Session, text: string, cmd: string, rest: string[], arg: string): string[] {
+  const world = s.clock.world;
+  const entry: CommandEntry = { t: world.t, line: text };
+  s.history.push(entry);
+  if (s.record) appendFileSync(s.record, JSON.stringify(entry) + "\n");
+  note(s, { kind: "command" });
+  const words = text.toLowerCase().replace(/[.!?]+$/, "");
+  if (TOMORROW_WORDS.includes(words)) return newDay(s);
+  if (SECURE_WORDS.includes(words)) {
+    s.quit = true;
+    if (s.trace) flushTrace(s.trace);
+    if (s.record) record(s, null);
+    return ["Very good, sir. I'll see her secured."];
+  }
+  const alone = rest.length === 0;
+  if (AFTER_THE_DAY.includes(cmd) && (alone || cmd === "help" || cmd === "?" || (cmd === "letters" && rest[0] === "all"))) {
+    return sessionCommand(s, cmd, rest, arg, false)!;
+  }
+  return [`The day is done, sir. ${dayEndQuestion(s)}`];
+}
+
+/**
+ * The next day of working up, in the same game: the board laid again in the new day's wind from
+ * the progress saved at the close of this one (an empty day is sailed again), the ship back by the
+ * rendezvous, and the Port Admiral's orders read. A replay does the same from the same line.
+ */
+function newDay(s: Session): string[] {
+  const old = s.clock.world, b = old.board!;
+  const par = b.stations.some((x) => x.exercise.par !== null);
+  const world = createBoard(b.seed, { progress: progressNow(old), par });
+  const clock = createClock(world, { rate: s.clock.rate, autoPause: s.clock.autoPause });
+  clock.paused = true;
+  attach(s, clock);
+  s.clock = clock;
+  s.dayEnded = false;
+  s.askedNext = false;
+  s.lastReport = null;
+  s.lastReportT = 0;
+  const nb = world.board!;
+  const orders = boardOrders(world, accomplishedTasks(nb.progress));
+  return [
+    `Very good, sir. The ${ordinal(nb.day)} day of working up: the wind is from the ${compassName(nb.wind)}, and she lies under topsails by the rendezvous.`,
+    "", ...orders.flatMap((p, i) => (i ? ["", p] : [p])), "", ...status(s),
+  ];
+}
+
+const ORDINALS = ["", "first", "second", "third", "fourth", "fifth", "sixth", "seventh", "eighth", "ninth", "tenth"];
+const ordinal = (n: number) => ORDINALS[n] ?? `${n}th`;
 
 /** The master's figures for how close she lies, for the sail she has set and the wind. */
 function refreshWeatherliness(world: World): void {

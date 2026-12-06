@@ -485,7 +485,9 @@ function trialPanel(frame: Frame): void {
   const box = $("trial"), ex = frame.exercise;
   (box.parentElement as HTMLElement).hidden = !ex;
   boardPanel(frame);
-  const paras = ex?.orders?.length && !(frame.board && ex.result) ? ex.orders : frame.board?.orders ?? ex?.orders ?? [];
+  // At the close of the day the Orders panel shows the day's letters instead.
+  const letters = frame.board?.ended && frame.board.letters?.length ? frame.board.letters.flatMap((l) => [`A letter from ${l.from} (day ${l.day}):`, ...l.paragraphs]) : null;
+  const paras = letters ?? (ex?.orders?.length && !(frame.board && ex.result) ? ex.orders : frame.board?.orders ?? ex?.orders ?? []);
   const orders = $("orders"), text = paras.join("\n");
   (orders.parentElement as HTMLElement).hidden = !text;
   if (text !== ordersShown) {

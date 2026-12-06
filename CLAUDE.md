@@ -88,7 +88,16 @@ Record new decisions in `docs/design/decisions.md` as they are made.
 - **Done 2026-12-05:** relative orders (`src/ship/plans.ts`, the class's `sailLadder`): "shorten
   sail", "make more sail", "take another reef", "shake out a reef", resolved to a plan when
   compiled; turns in bare degrees ("port 15", "fall off the wind 10") read offline.
-- **Waiting on the user:** `docs/review/lieutenant-labels.txt`, now only the 15 close calls,
+- **Done 2026-12-05 (W4):** the day's end in working up. "That will do for today", or arriving at
+  the rendezvous under orders (it can be named out of sight; "stand in for the anchorage"), ends
+  the day; the Port Admiral's letter, and the Admiralty's when every exercise is done
+  (`src/exercise/letters.ts`), saved with the progress; `letters`; the first lieutenant's "every
+  exercise performed" and "the next station" (`BOARD_KINDS`, rules outside the corpus); the
+  board's exercises as `admiralty` objectives; then "tomorrow" (the next day in the same game)
+  or "save and quit". Acceptance test `test/cli/working-up.test.ts`.
+- **Waiting on the user:** approval of the hulk plan, `docs/design/the-hulk.md` (B1's research:
+  `docs/references/hulk-drift-and-boarding.md`). B2 waits on it.
+- **Also waiting on the user:** `docs/review/lieutenant-labels.txt`, now only the 15 close calls,
   nearly all the first lieutenant's "we gain nothing on the mark". `npx tsx
   src/cli/lieutenant-corpus.ts import` reads the labels back. Their UAT journals under
   `journal/`: read them with the report after a session of play.
@@ -97,8 +106,9 @@ Record new decisions in `docs/design/decisions.md` as they are made.
   board (built: `src/exercise/board.ts`, `npm start working-up`, `board`, `begin`, `abandon`,
   `--station`, the god view's board layer and Working up panel), W3 saves (built:
   `src/exercise/progress.ts`, `src/cli/saves.ts`, `saves/<name>.json`, `--save`, `--no-save`,
-  the progress in the command log's header), W4 the day's end and the letters; then B1 to B5
-  the hulk; C1 to C5 the boat (C1 is `world.ships[]`, alone and gated on the unchanged suite);
+  the progress in the command log's header), W4 the day's end and the letters (built:
+  `src/exercise/letters.ts`, `endDay`, `letters`, `tomorrow`); then B2 to B5 the hulk, as planned
+  in `docs/design/the-hulk.md` once the user approves it; C1 to C5 the boat (C1 is `world.ships[]`, alone and gated on the unchanged suite);
   G2 to G5 signals. Then gunnery in full (Part D: firing, reload, trajectory, dismounting, the
   damage model) at a target raft, added to the board. No firing at derelicts.
 - **After that:** milestone 2, "two ships and the gun" (`docs/design/roadmap.md`). These were
@@ -198,7 +208,8 @@ god view (`inspect`) reads the whole truth but likewise never draws from the RNG
   settled close-hauled), `test/orders/support.ts` (a whole world at sea).
 - `test/cli/demo.test.ts` plays the milestone 1 demo script through the REPL as a player would
   type it. It is the acceptance test. `test/cli/trial.test.ts` does the same for a sea trial,
-  including a mark passed the wrong way round and unwound.
+  including a mark passed the wrong way round and unwound. `test/cli/working-up.test.ts` plays
+  working up's demo script: two days in one game, the letters, and the Admiralty's at the end.
 - `test/trials/` checks the calibrated Apollo against the period figures in
   `src/trials/targets.ts`.
 - `test/cli/record.test.ts` checks that replaying a command log reproduces every frame hash.
@@ -273,9 +284,9 @@ These project-specific rules apply on top of the cycle above:
 `./scripts/test.sh unit|typecheck|trials|viz`. For a single file, `npx vitest run <path>`. Do not
 run test runners by hand when the script covers them.
 
-**Test counts** (keep these current when adding tests): 1742 in 85 files, plus 12 browser tests and
-1 live Jev test skipped by default: architecture 4, cli 134, command 1083, contact 6, core 51, crew
-33, exercise 74, inspect 20, objects 3, orders 150, present 19, sailing 53, sea 3, ship 25, time 14,
+**Test counts** (keep these current when adding tests): 1759 in 88 files, plus 12 browser tests and
+1 live Jev test skipped by default: architecture 4, cli 149, command 1083, contact 6, core 51, crew
+33, exercise 75, inspect 21, objects 3, orders 150, present 19, sailing 53, sea 3, ship 25, time 14,
 trials 19, viz 39, weather 12.
 
 Tests that are slow, costly or that call external services must be **skipped by default** and
