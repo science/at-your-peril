@@ -8,7 +8,7 @@
  * 10 % over, a minute at 30 % over). Light canvas (royals, topgallants, staysails, the jib,
  * studding sails) is safe let fly to about 22 knots, heavy canvas (topsails, courses, the spanker)
  * to about 28. Shivering, the sheets home, it shakes less: 5 knots more. In its gear the clewlines
- * and buntlines hold the folds: 15 knots more. A spilled sail being clewed up flogs at a
+ * and buntlines hold the folds: 17 knots more, so canvas in its gear holds through force 6 even going to windward. A spilled sail being clewed up flogs at a
  * shivering sail's risk, more for a poor crew, who do not clew up the weather clew first.
  *
  * Canvas that draws splits from pressure, rated at its spar section: none within the section's
@@ -34,7 +34,7 @@ export interface CanvasStrain {
 
 const LET_FLY_LIMIT_KN = { light: 22, heavy: 28 } as const;
 const SHIVERING_MARGIN_KN = 5;
-const GEAR_MARGIN_KN = 15;
+const GEAR_MARGIN_KN = 17;
 /** Overpressed, drawing canvas splits this many times as readily as its spar carries away. */
 const CANVAS_PRESSURE = 3;
 /** Flogging above its limit loads the spar with this share of the force the sail draws full… */

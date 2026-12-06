@@ -68,6 +68,8 @@ her about" work too. See [How your orders are understood](understanding.md).
 - `npm start` or `npm start demo`: the open sea, no course, no time limit.
 - The sea trials: timed courses round buoys, with written orders. For example
   `npm start windward-leeward`. See [Sea trials](sea-trials.md) for all six.
+- `npm start sail-drill`: under all plain sail in a moderate breeze that rises to a near gale
+  within the hour, to try every way of working the sails. See [Sails](sails.md#the-sail-drill).
 
 ## Options
 

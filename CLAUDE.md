@@ -109,7 +109,7 @@ Record new decisions in `docs/design/decisions.md` as they are made.
   the user's "day 2 of the shake-down", is the hoy, with gunnery and more to join it. Each day's
   board holds the first part with anything wanting; the Admiralty writes when every part is done.
   `npm start working-up -- --station hoy` lays part 2. Research: `docs/references/boarding-in-action.md`.
-- **Building 2026-12-05 (working the sails, approved):** `docs/design/working-the-sails.md`, R1
+- **Done 2026-12-05 (working the sails, R1 to R7):** `docs/design/working-the-sails.md`, R1
   to R7, research `docs/references/sail-handling.md`, full period texts in
   `docs/references/sources/`. R1 built: a new sail order keeps the work in hand. R2 built: a
   sail's `stage` (furled, gear, set, flying) and `split` replace `set` (`isSet()` in
@@ -127,7 +127,10 @@ Record new decisions in `docs/design/decisions.md` as they are made.
   and set topsails" reads as the plan; Jev's `handle_sail` verb, re-recorded live. R6 built: the
   master warns of canvas shivering or in its gear in a wind that will split it, now or at the top
   of the force (`shaking-canvas`, `flogging-in-gear`; yes fills, through the new order `fill`, or
-  furls). Next R7: the `sail-drill` scenario and its demo.
+  furls). R7 built: `npm start sail-drill` and its demo `test/cli/sail-drill.test.ts`; playing
+  it fixed a false "taken aback" while sail comes in, raised the in-gear limit to 17 knots over
+  let fly, and let the master warn of flogging canvas while the hands are busy. Working the sails
+  is done; replacing a split sail is postponed (`roadmap.md`).
 - **Also waiting on the user:** `docs/review/lieutenant-labels.txt`, now only the 15 close calls,
   nearly all the first lieutenant's "we gain nothing on the mark". `npx tsx
   src/cli/lieutenant-corpus.ts import` reads the labels back. Their UAT journals under
@@ -189,7 +192,8 @@ are fair game.
   may be given in plain speech ("set a course ESE 9.3 cables", "wear, then steer south"). With
   keys present, lines the lexicon cannot place go to Jev and Claude; `--offline` stops that. The
   sea trials are scenarios too (`working-up` holds them all on one sea): `out-and-back`, `out-and-back-tide`, `windward-leeward`,
-  `triangle`, `narrows`, `bring-to`.
+  `triangle`, `narrows`, `bring-to`. `sail-drill` is all plain sail in a wind rising from force 4
+  to force 7 within the hour, to try every way of working the sails.
 - `npx tsx src/cli/journal.ts [files...]`: the UAT report on the parse journals that `npm start`
   writes to `journal/` (gitignored): lines not understood and what came next, questions asked
   back, answers to the officers, orders belayed within 30 s, and lines the lexicon could learn.
@@ -315,9 +319,9 @@ These project-specific rules apply on top of the cycle above:
 `./scripts/test.sh unit|typecheck|trials|viz`. For a single file, `npx vitest run <path>`. Do not
 run test runners by hand when the script covers them.
 
-**Test counts** (keep these current when adding tests): 2062 in 106 files, plus 14 browser tests and
-1 live Jev test skipped by default: architecture 4, cli 170, command 1217, contact 13, core 51, crew
-55, exercise 99, inspect 23, objects 11, orders 199, present 23, sailing 72, sea 3, ship 32, time 14,
+**Test counts** (keep these current when adding tests): 2068 in 107 files, plus 14 browser tests and
+1 live Jev test skipped by default: architecture 4, cli 172, command 1217, contact 13, core 51, crew
+55, exercise 99, inspect 23, objects 11, orders 203, present 23, sailing 72, sea 3, ship 32, time 14,
 trials 19, viz 45, weather 12.
 
 Tests that are slow, costly or that call external services must be **skipped by default** and

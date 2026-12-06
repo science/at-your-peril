@@ -184,8 +184,9 @@ Canvas splits in two ways:
   - let fly, its sheets let go: light canvas is safe to about 22 knots of wind, the topsails,
     courses and spanker to about 28;
   - shivering, or spilled while it is being clewed up: about 5 knots more;
-  - hanging in its gear, clewed up: about 15 knots more. Canvas clewed up in a squall at force 5
-    or 6 is safe as long as you like; left hanging into a gale, it blows loose in time.
+  - hanging in its gear, clewed up: about 17 knots more. Canvas clewed up in a squall at force 5
+    or 6 is safe as long as you like, even going to windward; left hanging into a gale, it blows
+    loose in time.
 
   Flogging canvas above its limit also jerks at its spar and strains it.
 
@@ -222,5 +223,22 @@ As a guide, in force 4 on a reach under topsails she makes about 6 knots. With t
 shivered, about 5; with all three topsails shivered, about 4; with the spanker shivered as well,
 about 3½. Shivering is refused while she is going about or hove to, because the yards are
 braced for that.
+
+## The sail drill
+
+`npm start sail-drill` puts her full and by under all plain sail in a moderate breeze (force 4)
+from the north. It holds for ten minutes, then rises steadily to a near gale (force 7) over the
+next fifty, so each way of working the sails can be tried in the wind it is meant for:
+
+1. In force 4, `spill the sails` and watch her lose way with nothing taken in; `fill the sails`
+   and she gathers way again. `clew up the courses`, then `set the courses`: hauled up and
+   sheeted home again in a minute each, nobody aloft.
+2. `storm staysails`, and halfway through the furling, `plain sail`: what is still in its gear is
+   sheeted home at once, and what is furled is loosed first. Nothing done is done twice.
+3. As it freshens, shorten sail. In force 6, `clew up the topgallants`: in their gear they are
+   safe in this wind. In force 7 they are not, and the master will ask to furl them.
+4. In force 7, `let fly the topgallant sheets`, as for a squall: the drive is off in seconds, and
+   the canvas may not survive.
+5. `shiver the main topsail` in force 7, and when the master asks to fill it, say `no`.
 
 Next: [Time and pausing](time.md).

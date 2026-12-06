@@ -237,6 +237,9 @@ Beaufort's 1806 version of the same scale.
   let-fly limit.
 - Canvas properly clewed up lasts tens of minutes in a gale, so its limit is about 15 knots
   above the let-fly limit. That is about 37 knots for light canvas and 43 knots for heavy.
+  (Tuned to 17 knots in the game, 2026-12-05: the limits are of apparent wind at the sail's
+  height, and a ship going to windward in the top of force 6 brings her topgallant yards to about
+  36 knots. Clewed-up canvas is held safe through force 6, as the sources imply.)
 - Set canvas of the right reef for the wind splits mainly in squalls on top of a gale. The logs
   show canvas going more often than spars, so set canvas fails at about the same load as its
   spar section, a little sooner.

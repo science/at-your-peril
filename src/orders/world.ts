@@ -290,7 +290,7 @@ function watchFor(world: World, tel: Telemetry): GameEvent[] {
   const manoeuvring = world.crew.manoeuvre !== null;
   // A sail set aback or shivering on purpose (by the captain, or the master laying her aboard) is no surprise.
   const onPurpose = Object.values(world.ship.trim).some((tr) => tr.mode !== "auto");
-  w.abackFor = !manoeuvring && !onPurpose && tel.drive < 0 && !bracingRound(world, tel.awa) ? w.abackFor + DT : 0;
+  w.abackFor = !manoeuvring && !onPurpose && tel.drawingDrive < 0 && !bracingRound(world, tel.awa) ? w.abackFor + DT : 0;
   if (w.abackFor === TAKEN_ABACK_AFTER) events.push({ t, type: "TakenAback", significance: 3 });
   if (world.objects.length && Math.round(t / DT) % CLOSE_QUARTERS_EVERY === 0) events.push(...closeQuarters(world));
   return events;

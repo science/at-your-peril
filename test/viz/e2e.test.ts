@@ -144,7 +144,8 @@ describe.skipIf(!RUN)("the god-view page", () => {
 
     expect(await page.locator("#marks i").count()).toBeGreaterThan(0);
     const title = await page.getAttribute("#marks i >> nth=0", "title");
-    expect(title).toMatch(/^08:\d\d:\d\d Full and by/);
+    // The first report: the sail set, or full and by (they come together, the sail a moment first).
+    expect(title).toMatch(/^08:\d\d:\d\d (Full and by|She's under plain sail)/);
     await page.click("#marks i >> nth=0");
     await page.waitForTimeout(300);
     expect(await page.textContent("#clock")).toBe(title!.slice(0, 8));

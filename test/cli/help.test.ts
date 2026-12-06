@@ -120,7 +120,11 @@ describe("the player guide", () => {
 
   it("the trials page names every sea trial scenario", () => {
     const text = readFileSync(join(PLAYER, "sea-trials.md"), "utf8");
-    for (const name of Object.keys(SCENARIOS).filter((n) => n !== "demo")) expect(text, name).toContain(`npm start ${name}`);
+    for (const name of Object.keys(SCENARIOS).filter((n) => n !== "demo" && n !== "sail-drill")) expect(text, name).toContain(`npm start ${name}`);
+  });
+
+  it("getting started and the sails page name the sail drill", () => {
+    for (const page of ["getting-started.md", "sails.md"]) expect(readFileSync(join(PLAYER, page), "utf8"), page).toContain("npm start sail-drill");
   });
 
   it("the command reference is the in-game help, regenerated", () => {

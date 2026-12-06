@@ -86,6 +86,36 @@ line counted as rounding it.
   the mark itself, as in the narrows, where the buoys lie in a row, is not a free pass and is
   left out.
 
+## 2026-12-05 (working the sails R7: the sail drill, and what playing it found)
+
+Built as `working-the-sails.md` section 7 planned: the `sail-drill` scenario (all plain sail,
+full and by, force 4 holding ten minutes and rising to force 7 over fifty) and
+`test/cli/sail-drill.test.ts`, which plays the demo script with each force set by hand. Playing
+it found four things, fixed here:
+
+- **Canvas coming in was reported as "taken aback".** Canvas spilled or in its gear gives drag
+  only, so with most sail coming in the net drive went below zero and the officer of the watch
+  cried out. He now judges by the drive of the canvas drawing alone (`drawingDrive` in the
+  telemetry).
+- **Canvas in its gear was not safe through force 6 going to windward,** as the R4 guide
+  promised and the demo needs. The limits are of apparent wind at the sail's height, and close-
+  hauled at seven knots in the top of force 6 the topgallant yards see about 36 knots, on the old
+  in-gear limit of 37. The in-gear margin is now 17 knots, not 15 (light canvas 39, heavy 45). The
+  master warns of the topgallants in their gear in force 7, as before.
+- **The master did not warn of flogging canvas while the hands were at other work,** because
+  every officer's clock waits while sail is being worked, and reefing takes minutes. Flogging
+  canvas now runs its own clock from when he saw it. He leaves alone canvas the hands are about to
+  take in or set: only what is meant to stay shivering or in its gear is raised. A sail order
+  finishing no longer drops his question about canvas, which closes when the canvas is safe.
+- **The demo script's order changed.** Shivering the main topsail shivers the main topgallant
+  with it (a mast's square sails are braced together), and that lighter canvas would split
+  first, so the squall (let fly the topgallants, then furl them) comes before the shivered
+  topsail, and she is under close-reefed topsails (no courses: the main course would shiver too).
+  Force 6 is tried at 23 knots and the topsail shivered at 30.
+
+The god-view browser tests that failed before this work were one failure and its cascade: the
+first event mark is now the sail set, a moment before "Full and by"; the test takes either.
+
 ## 2026-12-05 (working the sails R6: the master warns of flogging canvas)
 
 Built as `working-the-sails.md` section 6 planned, with these choices:

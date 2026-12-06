@@ -55,12 +55,12 @@ const mean = (xs: number[]) => xs.reduce((a, b) => a + b, 0) / xs.length;
 const SEEDS = Array.from({ length: 24 }, (_, i) => i + 1);
 
 describe("the limits of canvas", () => {
-  it("light canvas flogs safely to about 22 knots let fly, heavy to about 28; shivering 5 more, in its gear 15 more", () => {
+  it("light canvas flogs safely to about 22 knots let fly, heavy to about 28; shivering 5 more, in its gear 17 more", () => {
     const tg = SPEC("fore-topgallant"), ts = SPEC("main-topsail");
     expect(floggingLimit(tg, APOLLO, "let-fly", AVERAGE_CREW)).toBeCloseTo(22, 6);
     expect(floggingLimit(ts, APOLLO, "let-fly", AVERAGE_CREW)).toBeCloseTo(28, 6);
     expect(floggingLimit(tg, APOLLO, "shivering", AVERAGE_CREW)).toBeCloseTo(27, 6);
-    expect(floggingLimit(ts, APOLLO, "gear", AVERAGE_CREW)).toBeCloseTo(43, 6);
+    expect(floggingLimit(ts, APOLLO, "gear", AVERAGE_CREW)).toBeCloseTo(45, 6);
     // Staysails and the jib are light canvas; the courses and the spanker heavy.
     expect(floggingLimit(SPEC("jib"), APOLLO, "let-fly", AVERAGE_CREW)).toBeCloseTo(22, 6);
     expect(floggingLimit(SPEC("main-course"), APOLLO, "let-fly", AVERAGE_CREW)).toBeCloseTo(28, 6);
@@ -97,7 +97,7 @@ describe("canvas that flogs", () => {
   });
 
   it("in its gear into a gale it lasts tens of minutes, and then blows loose", () => {
-    const t = mean(SEEDS.slice(0, 8).map((s) => secondsToSplit("fore-topgallant", "gear", 35, s, 7200)));
+    const t = mean(SEEDS.slice(0, 8).map((s) => secondsToSplit("fore-topgallant", "gear", 37, s, 7200)));
     expect(t).toBeGreaterThan(300);
     expect(t).toBeLessThan(7200);
   });

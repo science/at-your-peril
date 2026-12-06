@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { describeEvent } from "../../src/present/text.ts";
 import { makeSail } from "../../src/crew/master.ts";
 import { frigateAtSea, sail } from "./support.ts";
+import { issueOrder } from "../../src/orders/orders.ts";
 
 /** A sail that splits at sea (docs/design/working-the-sails.md, R4): reported at once, and the game stops. */
 describe("a sail split at sea", () => {
@@ -28,5 +29,15 @@ describe("a sail split at sea", () => {
     makeSail(world.crew, world.ship, world.cls, "topsails", 14);
     sail(world, 900);
     expect(world.ship.sails["fore-topgallant"]!.stage).toBe("furled");
+  });
+});
+
+describe("canvas coming in is not canvas aback", () => {
+  it("shortening sail close-hauled to storm staysails: the drag of the canvas being taken in is not reported as taken aback", () => {
+    const w = frigateAtSea({ preset: "all plain sail", heading: 62, windKn: 13, speedKn: 5.5 });
+    issueOrder(w, { kind: "full-and-by" });
+    sail(w, 60);
+    issueOrder(w, { kind: "make-sail", preset: "storm staysails" });
+    expect(sail(w, 300).map((e) => e.type)).not.toContain("TakenAback");
   });
 });

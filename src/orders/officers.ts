@@ -18,6 +18,7 @@ import { norm180, norm360, POINT } from "../core/angles.ts";
 import { isSet, presetSet } from "../ship/ship.ts";
 import { toKnots } from "../core/units.ts";
 import { makeSail } from "../crew/master.ts";
+import { sailsInHand } from "../crew/sail-handling.ts";
 import type { Telemetry } from "../sailing/step.ts";
 import type { OrderSpec, GameEvent } from "./types.ts";
 import { designWindKn, recommendSail, steeredTwa, type SailJudgement } from "./judgement.ts";
@@ -205,6 +206,8 @@ const PRESSED_ON = 0.85, PRESSED_OFF = 0.8;
 const PRESSED_WORSE = 0.95;
 /** Speed a larger plan must gain before he offers it (kn). */
 const MORE_SAIL_GAIN = 0.5;
+/** The master's findings about flogging canvas. */
+const CANVAS_KINDS: FindingKind[] = ["shaking-canvas", "flogging-in-gear"];
 /** Flogging canvas: the master speaks a minute after he sees it, the danger being quick (working-the-sails.md, R6). */
 const FLOGGING_GRACE = 60;
 /** Flogging canvas at risk above this ratio of wind to its limit at the top of the force; clear below FLOGGING_OFF. */
@@ -267,7 +270,8 @@ export function stepOfficers(world: World, events: GameEvent[], tel: Telemetry, 
     o.changedAt = t;
     // A question about the sail no longer fits the situation. One about the course and the objectives
     // does: a wind shift or a sail set does not change them.
-    if (o.inquiry && !COURSE_KINDS.includes(o.inquiry.kind) && !BOARD_KINDS.includes(o.inquiry.kind)) o.inquiry = null;
+    // Nor does it make flogging canvas safe: that question closes when the canvas is.
+    if (o.inquiry && !COURSE_KINDS.includes(o.inquiry.kind) && !BOARD_KINDS.includes(o.inquiry.kind) && !CANVAS_KINDS.includes(o.inquiry.kind)) o.inquiry = null;
   }
   // Nothing is raised while sail is being made or taken in, or in stays: the clock waits.
   const m = world.crew.manoeuvre;
@@ -378,9 +382,12 @@ function canvasChecks(world: World, tel: Telemetry): Seen[] {
   const nowKn = toKnots(world.wind.meanSpeed + world.wind.gust), meanKn = toKnots(world.wind.meanSpeed);
   if (nowKn < 1) return [];
   const atTop = designWindKn(meanKn) / nowKn, atMean = meanKn / nowKn;
+  // Canvas the hands are about to take in or set he leaves to them: only what is meant to stay as it is.
+  const meant = sailsInHand(world.crew.sails, world.ship, cls);
+  const stays = { shivering: "set", gear: "gear" } as const;
   const risky = (how: "shivering" | "gear", kind: FindingKind) => cls.sails.filter((spec) => {
     const c = tel.canvas[spec.id];
-    return c?.flogging === how && (c.rate > 0 || c.ratio * atTop > (was(kind) ? FLOGGING_OFF : FLOGGING_ON));
+    return c?.flogging === how && meant[spec.id]!.stage === stays[how] && (c.rate > 0 || c.ratio * atTop > (was(kind) ? FLOGGING_OFF : FLOGGING_ON));
   });
   const out: Seen[] = [];
   const raise = (kind: FindingKind, sails: typeof cls.sails, proposal: Extract<OrderSpec, { kind: "fill" | "handle-sail" }>) => {
@@ -388,7 +395,10 @@ function canvasChecks(world: World, tel: Telemetry): Seen[] {
     // Worse when it is at risk in the mean wind now, not only in the gusts at the top of the force.
     const level = sails.some((x) => tel.canvas[x.id]!.ratio * atMean > 1) ? 1 : 0;
     const { name, plural } = nameOfSails(cls, ids);
-    out.push({ kind, role: "master", nature: "harm", grace: FLOGGING_GRACE, level, matter: ids.join(","), facts: { sails: name, plural: plural ? "yes" : "no" }, proposal: { ...proposal, name } });
+    // His clock runs from when he saw it, not from the latest change: the hands at other work, or a
+    // new sail order, do not make flogging canvas any safer.
+    const since = o.findings.find((f) => f.kind === kind)?.since ?? world.t;
+    out.push({ kind, role: "master", nature: "harm", due: since + FLOGGING_GRACE, level, matter: ids.join(","), facts: { sails: name, plural: plural ? "yes" : "no" }, proposal: { ...proposal, name } });
   };
   const shaking = world.crew.manoeuvre ? [] : risky("shivering", "shaking-canvas");
   if (shaking.length) raise("shaking-canvas", shaking, { kind: "fill", groups: [...new Set(shaking.map((x) => x.trim))], name: "" });

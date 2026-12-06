@@ -6,6 +6,8 @@ import { createOfficers } from "../orders/officers.ts";
 import { createTrial, TRIALS } from "../exercise/trials.ts";
 import { createBoard } from "../exercise/board.ts";
 import type { Progress } from "../exercise/progress.ts";
+import { scheduleWindChange } from "../weather/wind.ts";
+import { knots } from "../core/units.ts";
 
 /**
  * The milestone 1 demo: HMS Apollo hove to under topsails in a moderate breeze (force 4) from
@@ -25,6 +27,24 @@ export function demo(seed = 1): World {
   return world;
 }
 
+/**
+ * The sail drill (docs/design/working-the-sails.md, R7): HMS Apollo full and by under all plain
+ * sail in a moderate breeze (force 4) from the north, which holds for ten minutes and then rises
+ * steadily to a near gale (force 7) over the next fifty, so every way of working the sails can be
+ * tried in the winds it is meant for. The acceptance test clears the rise and sets each force.
+ */
+export function sailDrill(seed = 1): World {
+  const windKn = 13;
+  const world = createWorld({
+    cls: APOLLO, name: "Apollo", preset: "all plain sail", heading: 62, speedKn: 5.5,
+    wind: { from: 0, kn: windKn }, seed,
+    weatherliness: estimateWeatherliness(APOLLO, "plain sail", windKn),
+  });
+  issueOrder(world, { kind: "full-and-by" });
+  scheduleWindChange(world.wind, { at: 600, over: 3000, toSpeed: knots(31) });
+  return world;
+}
+
 /** What a scenario may start from: working up reads the saved progress (and tests may skip par). */
 export interface ScenarioOptions { progress?: Progress; par?: boolean; part?: number }
 
@@ -32,6 +52,10 @@ export const SCENARIOS: Record<string, { describe: string; create: (seed?: numbe
   demo: {
     describe: "HMS Apollo, 36, hove to under topsails. Wind north-east, a moderate breeze.",
     create: demo,
+  },
+  "sail-drill": {
+    describe: "The sail drill: HMS Apollo full and by under all plain sail, wind north, a moderate breeze rising to a near gale within the hour.\nSpill and fill the sails, clew up, set and furl them by name, let fly, and see what the canvas will bear. Type help sails for the orders.",
+    create: sailDrill,
   },
   "working-up": {
     describe: "Working up: every sea trial laid out as a station on one sea off Plymouth, to be sailed in the order you choose.\nHMS Apollo under topsails by the rendezvous. Your orders follow; type board for the exercises and where they lie, begin <exercise> to take one, abandon to give it up.",

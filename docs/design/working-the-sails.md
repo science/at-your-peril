@@ -1,6 +1,6 @@
 # Working the Sails: Spill, Clew Up, Furl, and Canvas That Splits
 
-Status: **approved** (2026-12-05), with the user's answers to its decisions below. **Building: R1 to R6 built.** Research: `docs/references/sail-handling.md`, with
+Status: **approved** (2026-12-05), with the user's answers to its decisions below. **Built: R1 to R7** (2026-12-05). Research: `docs/references/sail-handling.md`, with
 the period texts kept in `docs/references/sources/`. Steps are numbered R1 to R7. The hoy
 (`the-hoy.md`, being built) adds "shiver" and "fill"; this plan builds on those orders and
 does not change them.
@@ -416,6 +416,11 @@ pushed, because both change `world.ts`, the god view and the sail orders.
    - The `sail-drill` scenario; `test/cli/sail-drill.test.ts` plays the demo script above;
      the sail table checked current (`test/trials/sail-table.test.ts`); the decision log,
      `CLAUDE.md` (handoff and test counts) and the references index brought up to date.
+   - As built (decision log 2026-12-05): the demo script plays with the squall (step 8) before
+     the shivered topsail (step 7), under close-reefed topsails, because the main topgallant
+     shivers with its topsail and would split first; force 6 at 23 knots, the shiver at 30.
+     Playing it fixed a false "taken aback", raised the in-gear limit by 2 knots, and let the
+     master warn of flogging canvas while the hands are at other work.
 
 ## Decisions (the user, 2026-12-05)
 

@@ -33,6 +33,8 @@ export interface Telemetry {
   tws: number;
   yawRateDegS: number;
   drive: number; // N
+  /** Drive (N) of the canvas drawing, leaving out canvas shivering, flogging or coming in: below zero, she is aback. */
+  drawingDrive: number;
   side: number; // N
   sectionStress: Record<string, number>;
   /** Forces (N) and yaw moments (N·m) in body axes by source, and their total. */
@@ -101,7 +103,7 @@ export function stepShip(ship: ShipState, cls: ShipClass, env: Env, dt: number, 
   const sailForce: Record<string, number> = {};
   const sailForces: Record<string, { x: number; y: number }> = {};
   const canvas: Record<string, CanvasStrain> = {};
-  let X = 0, Y = 0, N = 0, heelMoment = 0;
+  let X = 0, Y = 0, N = 0, heelMoment = 0, drawingDrive = 0;
   const cosHeel = Math.cos(toRad(ship.heel));
   const masts = setAreaByMast(ship, cls, false);
   const studdingMasts = setAreaByMast(ship, cls, true);
@@ -139,6 +141,7 @@ export function stepShip(ship: ShipState, cls: ShipClass, env: Env, dt: number, 
     }
     X += fx;
     Y += fy;
+    if (loose <= 0 && trim.mode !== "luff") drawingDrive += fx;
     N += spec.ceX * fy;
     heelMoment += fy * (spec.ceZ + hull.draught / 2);
     sailForce[spec.id] = Math.hypot(fx, fy);
@@ -259,6 +262,7 @@ export function stepShip(ship: ShipState, cls: ShipClass, env: Env, dt: number, 
     tws: ref.tws,
     yawRateDegS: toDeg(ship.r),
     drive,
+    drawingDrive,
     side,
     sectionStress: stress,
     forces: {

@@ -71,8 +71,9 @@ describe("canvas shivering in a wind that will split it", () => {
 });
 
 describe("canvas flogging in its gear", () => {
-  it("in force 6 the topgallants hang safely in their gear, and the master says nothing", () => {
+  it("in force 6 the topgallants hang safely in their gear, and the master says nothing, even going to windward", () => {
     const w = inTheirGear(25);
+    issueOrder(w, { kind: "full-and-by" });
     const events = sail(w, 240);
     for (const k of FLOGGING) expect(asked(events, k)).toBeUndefined();
   });
@@ -96,6 +97,25 @@ describe("canvas flogging in its gear", () => {
   });
 });
 
+describe("while the hands are at other work", () => {
+  it("he still warns of canvas flogging in its gear: the danger does not wait on the topmen", () => {
+    const w = inTheirGear(31);
+    issueOrder(w, { kind: "handle-sail", work: "reef", sails: ["fore-topsail"], name: "the fore topsail" });
+    const e = asked(sail(w, 120, (t) => t.includes("Inquiry")), "flogging-in-gear");
+    expect(e?.data).toMatchObject({ proposal: { kind: "handle-sail", work: "furl" } });
+    expect(w.crew.sails.plan).not.toBeNull(); // the reef still in hand when he spoke
+  });
+
+  it("he does not ask to furl canvas the hands are about to furl", () => {
+    const w = frigateAtSea({ preset: "double-reefed topsails and topgallants", windKn: 14, speedKn: 5 });
+    sail(w, 30);
+    blow(w, 31);
+    issueOrder(w, { kind: "make-sail", preset: "close-reefed topsails" });
+    const events = sail(w, 240);
+    expect(asked(events, "flogging-in-gear")).toBeUndefined();
+  });
+});
+
 describe("canvas he does not warn of", () => {
   it("canvas drawing as it should, in a fresh breeze", () => {
     const w = frigateAtSea({ preset: "plain sail", windKn: 13 });
@@ -108,5 +128,19 @@ describe("canvas he does not warn of", () => {
     issueOrder(w, { kind: "handle-sail", work: "let-fly", sails: TOPGALLANTS, name: "the topgallants" });
     const events = sail(w, 40);
     expect(asked(events, "shaking-canvas")).toBeUndefined();
+  });
+});
+
+describe("his question stands while the canvas flogs", () => {
+  it("a sail order finishing does not drop it", () => {
+    const w = inTheirGear(29); // at risk at the top of force 7, not yet in the mean wind
+    issueOrder(w, { kind: "handle-sail", work: "reef", sails: ["fore-topsail"], name: "the fore topsail" });
+    sail(w, 120, (t) => t.includes("Inquiry"));
+    const asked = w.officers.inquiry;
+    expect(asked?.kind).toBe("flogging-in-gear");
+    const events = sail(w, 900, (t) => t.includes("SailPlanSet"));
+    expect(events.map((e) => e.type)).toContain("SailPlanSet");
+    for (const id of TOPGALLANTS) expect(w.ship.sails[id]!.split).toBeFalsy(); // the matter unchanged
+    expect(w.officers.inquiry).toBe(asked); // the same question, still open: not dropped and asked again
   });
 });
