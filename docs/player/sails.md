@@ -76,7 +76,8 @@ Under the standing order to carry all she can, a step is taken from what the mas
 and it ends the standing order.
 
 Making or taking in sail takes the crew a few minutes. The officer reports when it is done:
-`[08:04] She's under plain sail, sir.`
+`[08:04] She's under plain sail, sir.` See [Deck and aloft](#deck-and-aloft) for how the work
+goes, and how soon a sail stops drawing.
 
 ## The standing order: carry all she can
 
@@ -102,11 +103,34 @@ yards, for light and moderate winds from astern. They draw only with the wind ab
 that is, coming from behind her side. With the wind forward of the beam they do no good and
 strain the booms, and the master will propose taking them in.
 
+## Deck and aloft
+
+The work on a sail is done in two places, by different men at the same time.
+
+- **On deck,** each sail's own hands let go its halyards and sheets and haul it up under its yard
+  (clewing up), or sheet it home and hoist it again. Every deck job in an order goes on at once.
+- **Aloft,** the topmen of each mast loose a furled sail before it can be set, furl a sail that
+  has been clewed up, and tie in or shake out reefs. They do one sail at a time on each mast:
+  from the top down when shortening sail, from the deck up when making it.
+
+So a sail being taken in stops drawing within about 15 seconds, when it is spilled (its halyard
+let go, its sheets started). It flogs until it is clewed up, within a minute, and then hangs in
+folds "in its gear" until the topmen furl it. From all plain sail to storm staysails, every sail
+stops drawing within 20 seconds, but stowing them all takes an average crew about ten minutes.
+A well-drilled crew is quicker at all of it, and a gale slows everyone.
+
+Making sail runs the other way. A sail in its gear is sheeted home and hoisted, and draws within
+a minute. A furled sail must first be loosed aloft, so a topsail set from furled draws after
+about two minutes. A reef is tied in with the sail clewed down, so the topsail gives no drive for
+the four minutes or so the reef takes, and is hoisted again after.
+
+While the hands are at it, `status` says what they are doing, after the orders: `crew: clewing
+up the fore course, the main course; furling the fore topgallant`.
+
 ## Furled, in its gear, or split
 
-A sail taken in is first clewed up: hands on deck haul it up under its yard, where it hangs in
-folds "in its gear" and draws nothing. Then the topmen go aloft and furl it, stowing it on the
-yard. When she heaves to, the courses are hauled up into their gear and left there while she
+A sail can be furled (stowed on its yard), set, or in its gear (clewed up but not stowed). When
+she heaves to, the courses are spilled, then hauled up into their gear and left there while she
 lies to.
 
 A sail can also split: torn by the wind, it draws no more and cannot be set again that day.

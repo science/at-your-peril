@@ -1,6 +1,6 @@
 # Working the Sails: Spill, Clew Up, Furl, and Canvas That Splits
 
-Status: **approved** (2026-12-05), with the user's answers to its decisions below. **Building.** Research: `docs/references/sail-handling.md`, with
+Status: **approved** (2026-12-05), with the user's answers to its decisions below. **Building: R1 to R3 built.** Research: `docs/references/sail-handling.md`, with
 the period texts kept in `docs/references/sources/`. Steps are numbered R1 to R7. The hoy
 (`the-hoy.md`, being built) adds "shiver" and "fill"; this plan builds on those orders and
 does not change them.
@@ -373,6 +373,13 @@ pushed, because both change `world.ts`, the god view and the sail orders.
      The bring-to demo, the sea trials and working up stay green; their par times are
      re-measured and the decision log records any change.
    - The work panel shows the deck jobs and the aloft lanes.
+   - As built: a job is a list of steps (`clew`, `hoist` on deck; `loose`, `furl`, `reef`,
+     `shake` aloft) in `src/crew/sail-handling.ts`. Aloft figures: furl a course or topsail
+     180 s, a topgallant or royal 110 s (royals share the topgallant section, so one figure),
+     a staysail 40 s, the spanker 60 s; loose a course 90 s, a topsail 70 s, a topgallant 60 s,
+     a staysail 25 s, the spanker 30 s. A reef or shake-out on a sail not set is done while it is
+     loosed. A spilled sail is `flying` until it is clewed up. `heaveToCarry` is unchanged: par
+     moved by at most 18 s in any trial (bring-to +2 s).
 4. **R4, canvas that splits.**
    - Tests: no split in force 4 in any stage; a topgallant let fly in force 7 splits within
      about a minute with a fixed seed, a shivering one later, and one in its gear much later

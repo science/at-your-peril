@@ -18,6 +18,18 @@ describe("the god-view frame", () => {
     expect(f.ships).toHaveLength(1);
   });
 
+  it("lists the sail work in hand: every deck job, and each mast's topmen aloft (working-the-sails.md, R3)", () => {
+    const w = frigateAtSea({ heading: 300, speedKn: 6, preset: "plain sail" });
+    issueOrder(w, { kind: "make-sail", preset: "storm staysails" });
+    sail(w, 5);
+    const work = snapshot(w).ships[0]!.crew.work;
+    expect(work.filter((j) => j.where === "deck").map((j) => j.sail)).toContain("fore-course");
+    expect(work.find((j) => j.sail === "fore-topgallant")).toMatchObject({ lane: "fore", op: "furl", kind: "clew", where: "deck" });
+    sail(w, 60);
+    const aloft = snapshot(w).ships[0]!.crew.work.filter((j) => j.where === "aloft");
+    expect(aloft.find((j) => j.lane === "fore")).toMatchObject({ sail: "fore-topgallant", kind: "furl" });
+  });
+
   it("holds the truth the captain cannot see: position, forces, every yard and the rudder", () => {
     const w = frigateAtSea({ heading: 300, speedKn: 6 });
     sail(w, 30);

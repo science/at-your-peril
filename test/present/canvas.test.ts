@@ -28,3 +28,17 @@ describe("canvas out but not set", () => {
     expect(canvasOut(w)).toEqual(["Split: fore topgallant."]);
   });
 });
+
+describe("the work in hand, as the officer of the watch reports it", () => {
+  it("names what the hands are at on deck and aloft (working-the-sails.md, R3)", async () => {
+    const { issueOrder } = await import("../../src/orders/orders.ts");
+    const { perceive } = await import("../../src/present/view.ts");
+    const { sail } = await import("../orders/support.ts");
+    const w = frigateAtSea({ preset: "plain sail" });
+    issueOrder(w, { kind: "make-sail", preset: "topsails" });
+    sail(w, 5);
+    expect(perceive(w).activity).toBe("clewing up the fore course, the fore topgallant, the main course, the main topgallant, the mizzen topgallant");
+    sail(w, 60);
+    expect(perceive(w).activity).toMatch(/^furling the fore topgallant, the main topgallant/);
+  });
+});

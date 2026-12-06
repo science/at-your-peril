@@ -422,7 +422,9 @@ function panels(frame: Frame): void {
     return `<div class="bar${x.lost ? " lost" : ""}"><span>${x.id}</span><span class="track"><span class="fill" style="display:block;width:${pct}%;background:${col}"></span></span><span>${x.lost ? "lost" : x.stress.toFixed(2)}</span></div>`;
   }).join("");
 
-  const work = s.crew.work.map((j) => `<div>${j.lane}: ${j.op} ${j.sail} ${Math.round(j.progress * 100)}%</div>`).join("") || "<div>no sail handling in hand</div>";
+  const job = (j: (typeof s.crew.work)[number]) => `<div>${j.lane}: ${j.kind} ${j.sail} (${j.op}) ${Math.round(j.progress * 100)}%</div>`;
+  const deck = s.crew.work.filter((j) => j.where === "deck"), aloft = s.crew.work.filter((j) => j.where === "aloft");
+  const work = [deck.length ? `<div><b>deck</b></div>${deck.map(job).join("")}` : "", aloft.length ? `<div><b>aloft</b></div>${aloft.map(job).join("")}` : ""].join("") || "<div>no sail handling in hand</div>";
   $("crew").innerHTML = `<div>order: ${s.crew.order ?? "none"}</div><div>sail order: ${s.crew.sailOrder ?? "none"}</div>`
     + `<div>manoeuvre: ${s.crew.manoeuvre ? `${s.crew.manoeuvre.kind}, ${s.crew.manoeuvre.phase}` : "none"}</div>`
     + `<div>close-hauled ${s.nav.closeHauledTwa.toFixed(1)}°, makes good ${s.nav.madeGoodTwa.toFixed(1)}°</div>${work}`;

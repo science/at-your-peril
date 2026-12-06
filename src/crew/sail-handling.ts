@@ -1,18 +1,36 @@
 /**
- * Sail handling: an order to change the sail plan becomes jobs aloft, one queue per mast
- * (each mast has its own topmen, the forecastle men work the headsails), worked in parallel.
- * Shortening sail goes from the top down; making sail from the deck up.
+ * Sail handling: an order to change the sail plan becomes a job for each sail, and each job is a
+ * few steps, done on deck or aloft (docs/design/working-the-sails.md, section 2).
  *
- * Job times are estimates for an average ship's company in moderate weather, scaled by
- * training and slowed in strong winds. A crack crew in drill did far better; period accounts
- * of reefing topsails range from a couple of minutes (drilled, in harbour) to a quarter of an
- * hour (at sea in a gale). To be refined from period drill records.
+ * - Deck steps (clew up, which begins with the spill; sheet home and hoist) are manned by each
+ *   sail's own hands, so every deck step in hand goes on at once.
+ * - Aloft steps (loose, furl, tie in or shake out a reef) are done by the topmen, one lane per
+ *   mast, one sail at a time: shortening sail from the top down, making sail from the deck up.
+ *
+ * Taking in: clew up (spilled in its first 15 s, in its gear at the end), then furl aloft.
+ * Setting from furled: loose aloft (it hangs in its gear), then sheet home and hoist. From its
+ * gear: the hoist alone. Reefing: clew down, tie in the reef aloft, hoist again; the sail
+ * draws nothing while the topmen are on the yard.
+ *
+ * Times are estimates for an average ship's company in moderate weather, scaled by training
+ * and slowed in strong winds (docs/references/sail-handling.md, sections 2 and 3).
  */
 import { beaufortForce } from "../weather/beaufort.ts";
 import { handlingModifiers } from "../sailing/modifiers.ts";
 import { resolvePreset } from "../ship/ship.ts";
-import type { SailSpec, ShipClass, ShipState } from "../ship/types.ts";
+import type { CrewSkill, SailSpec, ShipClass, ShipState } from "../ship/types.ts";
 import type { CrewEvent, SailOp } from "./events.ts";
+
+export type StepKind = "clew" | "hoist" | "loose" | "furl" | "reef" | "shake";
+export type Where = "deck" | "aloft";
+export const STEP_WHERE: Record<StepKind, Where> = { clew: "deck", hoist: "deck", loose: "aloft", furl: "aloft", reef: "aloft", shake: "aloft" };
+
+export interface SailStep {
+  kind: StepKind;
+  duration: number;
+  /** For a clew-up: seconds until the sail is spilled and draws no more. */
+  spill?: number;
+}
 
 export interface SailAction {
   sail: string;
@@ -20,10 +38,14 @@ export interface SailAction {
   op: SailOp;
   /** Reef to leave the sail at when done. */
   reef: number;
+  steps: SailStep[];
+  /** The step in hand. */
+  step: number;
+  /** Seconds into the step in hand. */
+  stepElapsed: number;
+  /** Seconds for the whole job, and seconds of it done. */
   duration: number;
   elapsed: number;
-  /** For a furl: whether the sail has been clewed up (stopped drawing) yet. */
-  clewedUp: boolean;
 }
 
 export interface SailHandling {
@@ -31,20 +53,24 @@ export interface SailHandling {
   lanes: Record<string, SailAction[]>;
 }
 
+/** Seconds to haul up a course, the spill included: clew garnets and buntlines manned and hauled. */
+export const COURSE_CLEW_UP = 45;
+
 type Category = "course" | "topsail" | "topgallant" | "staysail" | "spanker" | "studding";
 
-/** Seconds for an average crew in moderate weather. */
-const BASE: Record<Category, { set: number; furl: number; reefBand: number; shakeBand: number }> = {
-  course: { set: 180, furl: 240, reefBand: 300, shakeBand: 150 },
-  topsail: { set: 150, furl: 240, reefBand: 240, shakeBand: 120 },
-  topgallant: { set: 90, furl: 150, reefBand: 0, shakeBand: 0 },
-  staysail: { set: 45, furl: 60, reefBand: 0, shakeBand: 0 },
-  spanker: { set: 60, furl: 90, reefBand: 120, shakeBand: 60 },
-  // A pair: booms rigged out along the yard, the sails sent up and hauled out; in again faster.
-  studding: { set: 150, furl: 90, reefBand: 0, shakeBand: 0 },
+/** Seconds for an average crew in moderate weather, by step. */
+const BASE: Record<Category, { clew: number; hoist: number; loose: number; furl: number; reefBand: number; shakeBand: number }> = {
+  course: { clew: COURSE_CLEW_UP, hoist: 45, loose: 90, furl: 180, reefBand: 300, shakeBand: 150 },
+  topsail: { clew: 60, hoist: 60, loose: 70, furl: 180, reefBand: 240, shakeBand: 120 },
+  topgallant: { clew: 30, hoist: 30, loose: 60, furl: 110, reefBand: 0, shakeBand: 0 },
+  staysail: { clew: 20, hoist: 20, loose: 25, furl: 40, reefBand: 0, shakeBand: 0 },
+  spanker: { clew: 30, hoist: 30, loose: 30, furl: 60, reefBand: 120, shakeBand: 60 },
+  // A pair: booms rigged out along the yard and the sails sent up aloft, hauled out on deck;
+  // hauled in on deck, the booms rigged in aloft.
+  studding: { clew: 30, hoist: 60, loose: 90, furl: 60, reefBand: 0, shakeBand: 0 },
 };
-/** A furled sail stops drawing once clewed up, this far into the job. */
-const CLEW_UP_FRACTION = 0.25;
+/** The first seconds of a clew-up: halyards let go, sheets started, weather brace rounded in. */
+export const SPILL = 15;
 
 function category(spec: SailSpec, cls: ShipClass): Category {
   if (spec.studding) return "studding";
@@ -53,19 +79,38 @@ function category(spec: SailSpec, cls: ShipClass): Category {
   return level === 0 ? "course" : level === 1 ? "topsail" : "topgallant";
 }
 
-/** How much longer work aloft takes in strong winds. */
+/** How much longer the work takes in strong winds. */
 function weatherFactor(windKn: number): number {
   return 1 + 0.15 * Math.max(0, beaufortForce(windKn) - 5);
+}
+
+/** Seconds to scale a figure by: the wind slows it, training speeds it. */
+function scaleFor(crew: CrewSkill, windKn: number): number {
+  return weatherFactor(windKn) / handlingModifiers(crew).handling;
+}
+
+/** Seconds to clew up a sail, the spill included, for this crew and wind. */
+export function clewUpTime(spec: SailSpec, cls: ShipClass, crew: CrewSkill, windKn: number): number {
+  return BASE[category(spec, cls)].clew * scaleFor(crew, windKn);
+}
+
+/** Seconds to spill a sail, for this crew and wind. */
+export function spillTime(crew: CrewSkill, windKn: number): number {
+  return SPILL * scaleFor(crew, windKn);
 }
 
 export function createSailHandling(): SailHandling {
   return { target: null, lanes: {} };
 }
 
+function action(spec: SailSpec, op: SailOp, reef: number, steps: SailStep[]): SailAction {
+  return { sail: spec.id, lane: spec.mast, op, reef, steps, step: 0, stepElapsed: 0, duration: steps.reduce((t, x) => t + x.duration, 0), elapsed: 0 };
+}
+
 /** The jobs needed to go from the present sails to a preset, in working order per lane. */
 export function planSailChange(ship: ShipState, cls: ShipClass, preset: string, windKn: number): SailAction[] {
   const plan = resolvePreset(cls, preset);
-  const scale = weatherFactor(windKn) / handlingModifiers(ship.crew).handling;
+  const scale = scaleFor(ship.crew, windKn);
   const reduce: { a: SailAction; z: number }[] = [];
   const increase: { a: SailAction; z: number }[] = [];
   for (const spec of cls.sails) {
@@ -73,20 +118,23 @@ export function planSailChange(ship: ShipState, cls: ShipClass, preset: string, 
     const want = plan[spec.id]!;
     if (now.lost) continue;
     const b = BASE[category(spec, cls)];
-    const job = (op: SailOp, seconds: number, reef: number): SailAction =>
-      ({ sail: spec.id, lane: spec.mast, op, reef, duration: seconds * scale, elapsed: 0, clewedUp: false });
+    const st = (kind: StepKind, seconds: number): SailStep =>
+      kind === "clew" ? { kind, duration: seconds * scale, spill: Math.min(SPILL, seconds) * scale } : { kind, duration: seconds * scale };
     const wanted = want.set && !now.split; // a split sail is never set again: its rags are furled
     if (!wanted) {
       if (now.stage === "furled") { now.reef = want.reef; continue; } // tie or shake reefs in a furled sail: no time at sea
-      const furl = job("furl", b.furl, want.reef);
-      if (now.stage === "gear") { // already clewed up: only the stowing is left
-        furl.clewedUp = true;
-        furl.elapsed = furl.duration * CLEW_UP_FRACTION;
-      }
-      reduce.push({ a: furl, z: spec.ceZ });
-    } else if (now.stage !== "set") increase.push({ a: job("set", b.set + b.reefBand * want.reef, want.reef), z: spec.ceZ });
-    else if (want.reef > now.reef) reduce.push({ a: job("reef", b.reefBand * (want.reef - now.reef), want.reef), z: spec.ceZ });
-    else if (want.reef < now.reef) increase.push({ a: job("shake", b.shakeBand * (now.reef - want.reef), want.reef), z: spec.ceZ });
+      const steps = now.stage === "gear" ? [st("furl", b.furl)] : [st("clew", b.clew), st("furl", b.furl)];
+      reduce.push({ a: action(spec, "furl", want.reef, steps), z: spec.ceZ });
+    } else if (now.stage !== "set") {
+      // Reefs are tied in or shaken out while she is loosed, before she is hoisted.
+      const reefing = want.reef > now.reef ? b.reefBand * (want.reef - now.reef) : b.shakeBand * (now.reef - want.reef);
+      const steps = now.stage === "furled" ? [st("loose", b.loose + reefing)] : reefing > 0 ? [st(want.reef > now.reef ? "reef" : "shake", reefing)] : [];
+      increase.push({ a: action(spec, "set", want.reef, [...steps, st("hoist", b.hoist)]), z: spec.ceZ });
+    } else if (want.reef > now.reef) {
+      reduce.push({ a: action(spec, "reef", want.reef, [st("clew", b.clew), st("reef", b.reefBand * (want.reef - now.reef)), st("hoist", b.hoist)]), z: spec.ceZ });
+    } else if (want.reef < now.reef) {
+      increase.push({ a: action(spec, "shake", want.reef, [st("clew", b.clew), st("shake", b.shakeBand * (now.reef - want.reef)), st("hoist", b.hoist)]), z: spec.ceZ });
+    }
   }
   reduce.sort((p, q) => q.z - p.z);
   increase.sort((p, q) => p.z - q.z);
@@ -95,10 +143,10 @@ export function planSailChange(ship: ShipState, cls: ShipClass, preset: string, 
 
 /**
  * Order a new sail plan. Work already under way is kept where the new plan still wants it: a
- * job on the same sail doing the same thing keeps its time (a sail clewed up for a furl is in
- * its gear, so a plan that wants it in still has the furl to finish). Such a job goes to the
- * head of its lane, since the men are already at it. Any other job not yet done is dropped,
- * and its sail left as it is.
+ * job on the same sail doing the same thing, whose new first step is the step the men are at,
+ * keeps that step's time. Such a job goes to the head of its lane. Any other job is dropped,
+ * and its sail left as it is: a sail spilled for a clew-up no longer wanted is sheeted home
+ * again from there.
  */
 export function orderSailPlan(h: SailHandling, ship: ShipState, cls: ShipClass, preset: string, windKn: number): void {
   const started = Object.values(h.lanes).flatMap((q) => q.filter((a) => a.elapsed > 0));
@@ -106,14 +154,48 @@ export function orderSailPlan(h: SailHandling, ship: ShipState, cls: ShipClass, 
   const kept: SailAction[] = [];
   for (const old of started) {
     const same = jobs.find((a) => a.sail === old.sail && a.op === old.op);
-    if (!same) continue;
-    same.elapsed = Math.max(same.elapsed, Math.min(old.elapsed, same.duration));
-    same.clewedUp ||= old.clewedUp;
+    const doing = old.steps[old.step];
+    if (!same || !doing || same.steps[0]?.kind !== doing.kind) continue;
+    same.stepElapsed = Math.min(old.stepElapsed, same.steps[0]!.duration);
+    same.elapsed = same.stepElapsed;
     kept.push(same);
   }
   h.target = preset;
   h.lanes = {};
   for (const a of [...kept, ...jobs.filter((j) => !kept.includes(j))]) (h.lanes[a.lane] ??= []).push(a);
+}
+
+export interface WorkInHand {
+  lane: string;
+  sail: string;
+  op: SailOp;
+  kind: StepKind;
+  where: Where;
+  /** Of the step in hand, 0 to 1. */
+  progress: number;
+}
+
+/** The jobs being worked now: every deck step in hand, and the head aloft step of each lane. */
+function working(h: SailHandling): SailAction[] {
+  const out: SailAction[] = [];
+  for (const queue of Object.values(h.lanes)) {
+    let aloftTaken = false;
+    for (const a of queue) {
+      const step = a.steps[a.step];
+      if (!step) continue;
+      if (STEP_WHERE[step.kind] === "deck") out.push(a);
+      else if (!aloftTaken) { out.push(a); aloftTaken = true; }
+    }
+  }
+  return out;
+}
+
+/** What the hands are at, for the officers and the god view. */
+export function workInHand(h: SailHandling): WorkInHand[] {
+  return working(h).map((a) => {
+    const step = a.steps[a.step]!;
+    return { lane: a.lane, sail: a.sail, op: a.op, kind: step.kind, where: STEP_WHERE[step.kind], progress: step.duration > 0 ? Math.min(1, a.stepElapsed / step.duration) : 1 };
+  });
 }
 
 /** Leave these sails as they are: drop any jobs on them from the plan in hand. */
@@ -129,20 +211,26 @@ export function stepSailHandling(h: SailHandling, ship: ShipState, dt: number): 
   if (h.target === null) return [];
   const events: CrewEvent[] = [];
   for (const queue of Object.values(h.lanes)) {
-    const a = queue[0];
-    if (!a) continue;
+    for (let i = queue.length - 1; i >= 0; i--) if (ship.sails[queue[i]!.sail]!.lost) queue.splice(i, 1);
+  }
+  for (const a of working(h)) {
     const s = ship.sails[a.sail]!;
-    if (s.lost) { queue.shift(); continue; }
+    const step = a.steps[a.step]!;
+    a.stepElapsed += dt;
     a.elapsed += dt;
-    if (a.op === "furl" && !a.clewedUp && a.elapsed >= a.duration * CLEW_UP_FRACTION) {
-      a.clewedUp = true;
-      s.stage = "gear";
-    }
-    if (a.elapsed >= a.duration) {
-      if (a.op === "set") s.stage = "set";
-      if (a.op === "furl") s.stage = "furled";
+    if (step.kind === "clew" && s.stage === "set" && a.stepElapsed >= (step.spill ?? 0)) s.stage = "flying"; // spilled
+    if (a.stepElapsed < step.duration) continue;
+    // The step is done.
+    if (step.kind === "clew" || step.kind === "loose") s.stage = "gear";
+    if (step.kind === "reef" || step.kind === "shake") s.reef = a.reef;
+    if (step.kind === "hoist") s.stage = "set";
+    if (step.kind === "furl") s.stage = "furled";
+    a.step += 1;
+    a.stepElapsed = 0;
+    if (a.step >= a.steps.length) {
       s.reef = a.reef;
-      queue.shift();
+      const q = h.lanes[a.lane]!;
+      q.splice(q.indexOf(a), 1);
       events.push({ type: "SailHandled", sail: a.sail, op: a.op });
     }
   }

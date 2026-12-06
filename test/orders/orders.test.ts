@@ -182,6 +182,17 @@ describe("orders", () => {
       for (const id of ["fore-course", "main-course"]) expect(w.ship.sails[id]!.stage).toBe("gear");
     });
 
+    it("heaving to, the courses are spilled in the first 15 s and hauled up by 45 s (working-the-sails.md, R3)", () => {
+      const w = frigateAtSea({ heading: 360 - 61.875, speedKn: 5, windKn: 13, preset: "plain sail" });
+      issueOrder(w, { kind: "heave-to" });
+      const stageAt: Record<number, string> = {};
+      for (let t = 0.5; t <= 50; t += 0.5) { sail(w, 0.5); stageAt[t] = w.ship.sails["main-course"]!.stage; }
+      expect(stageAt[10]).toBe("set");
+      expect(stageAt[20]).toBe("flying");
+      expect(stageAt[40]).toBe("flying");
+      expect(stageAt[50]).toBe("gear");
+    });
+
     it("making sail that sets the courses fills her, and she stands on full and by on the tack she lay on", () => {
       const { w, heaveTo } = hoveTo();
       issueOrder(w, { kind: "make-sail", preset: "all plain sail" });

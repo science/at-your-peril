@@ -111,8 +111,10 @@ Record new decisions in `docs/design/decisions.md` as they are made.
   `docs/references/sources/`. R1 built: a new sail order keeps the work in hand. R2 built: a
   sail's `stage` (furled, gear, set, flying) and `split` replace `set` (`isSet()` in
   `src/ship/ship.ts`); canvas in its gear, let fly or split gives drag only; heaving to leaves the
-  courses in their gear; `sails` lists canvas out; the god view colours sails by stage. Next R3:
-  deck and aloft work, every taking-in beginning with a 15 s spill.
+  courses in their gear; `sails` lists canvas out; the god view colours sails by stage. R3 built:
+  each sail job is deck and aloft steps (`workInHand()`); every taking-in begins with a 15 s
+  spill; deck jobs all go at once, the topmen one sail per mast; `status` names the work; par
+  re-measured (decisions.md). Next R4: canvas that splits, and flogging loads the spar.
 - **Also waiting on the user:** `docs/review/lieutenant-labels.txt`, now only the 15 close calls,
   nearly all the first lieutenant's "we gain nothing on the mark". `npx tsx
   src/cli/lieutenant-corpus.ts import` reads the labels back. Their UAT journals under
@@ -300,9 +302,9 @@ These project-specific rules apply on top of the cycle above:
 `./scripts/test.sh unit|typecheck|trials|viz`. For a single file, `npx vitest run <path>`. Do not
 run test runners by hand when the script covers them.
 
-**Test counts** (keep these current when adding tests): 1866 in 99 files, plus 14 browser tests and
+**Test counts** (keep these current when adding tests): 1875 in 99 files, plus 14 browser tests and
 1 live Jev test skipped by default: architecture 4, cli 162, command 1095, contact 13, core 51, crew
-41, exercise 97, inspect 21, objects 11, orders 175, present 22, sailing 62, sea 3, ship 25, time 14,
+47, exercise 97, inspect 22, objects 11, orders 176, present 23, sailing 62, sea 3, ship 25, time 14,
 trials 19, viz 39, weather 12.
 
 Tests that are slow, costly or that call external services must be **skipped by default** and

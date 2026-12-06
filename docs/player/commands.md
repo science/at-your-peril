@@ -135,7 +135,11 @@ and in a gust something can carry away. The master watches this and will ask to 
 Studding sails only draw with the wind abaft the beam (behind her side); forward of the beam
 they do no good and strain the booms, and the master will say so.
 
-Making or taking in sail takes the crew minutes, not seconds.
+Making or taking in sail takes the crew minutes, not seconds. But a sail being taken in stops
+drawing within about 15 seconds, when it is spilled; it is clewed up within a minute, and furled
+aloft over the next few. A sail set from its gear draws within a minute; one set from furled must
+first be loosed aloft, about two minutes for a topsail. A reef takes the topsail's drive while
+the topmen tie it in.
 
 To slow her without taking sail in, shiver a sail: its yards are braced to the wind and it
 spills what it would draw. This is how she matches another vessel's speed alongside.

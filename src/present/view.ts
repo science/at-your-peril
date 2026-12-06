@@ -14,6 +14,7 @@ import type { OrderSpec } from "../orders/types.ts";
 import { OBJECT_KINDS } from "../objects/objects.ts";
 import { nextTarget } from "../exercise/exercise.ts";
 import type { Hand } from "../core/marks.ts";
+import { workInHand, type StepKind } from "../crew/sail-handling.ts";
 
 export interface CaptainView {
   t: number;
@@ -197,14 +198,27 @@ function activity(world: World): string | null {
   const m = world.crew.manoeuvre;
   const parts: string[] = [];
   if (m) parts.push(m.phase === "hove to" ? "hove to" : `${m.kind === "heave-to" ? "heaving to" : m.kind === "tack" ? "tacking" : "wearing"}: ${m.phase}`);
-  for (const queue of Object.values(world.crew.sails.lanes)) {
-    const a = queue[0];
-    if (!a) continue;
-    const name = world.cls.sails.find((s) => s.id === a.sail)?.name ?? a.sail;
-    const verb = { set: "setting", furl: "furling", reef: "reefing", shake: "shaking out the reefs in" }[a.op];
-    parts.push(`${verb} the ${name}`);
+  // What the hands are at, by what they are doing: "clewing up the fore course, the main course".
+  const doing = new Map<string, string[]>();
+  const order = (id: string) => world.cls.sails.findIndex((s) => s.id === id);
+  for (const w of workInHand(world.crew.sails).sort((p, q) => order(p.sail) - order(q.sail))) {
+    const spec = world.cls.sails.find((s) => s.id === w.sail);
+    const verb = workVerb(w.kind, spec?.kind === "square" ? "square" : spec?.trim === "spanker" ? "spanker" : "staysail");
+    doing.set(verb, [...(doing.get(verb) ?? []), `the ${spec?.name ?? w.sail}`]);
   }
+  for (const [verb, names] of doing) parts.push(`${verb} ${names.join(", ")}`);
   return parts.length ? parts.join("; ") : null;
+}
+
+function workVerb(kind: StepKind, sail: "square" | "spanker" | "staysail"): string {
+  switch (kind) {
+    case "clew": return sail === "square" ? "clewing up" : sail === "spanker" ? "brailing up" : "hauling down";
+    case "hoist": return sail === "square" ? "sheeting home" : "hoisting";
+    case "loose": return "loosing";
+    case "furl": return "furling";
+    case "reef": return "reefing";
+    case "shake": return "shaking out the reefs in";
+  }
 }
 
 export { sectionName } from "../ship/ship.ts";

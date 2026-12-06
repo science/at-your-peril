@@ -45,6 +45,7 @@ describe("the milestone 1 demo, played through the REPL", () => {
     say(s, "wait 1", log);
     const afterAMinute = perceive(world).speedKn;
     until(s, "next", () => !world.sailOrder, log); // "next" waits for the sail plan to be set
+    until(s, "wait 1", () => !world.order, log); // and she settles on W
     // Steady on W and the sail set, there are no orders in hand: "next" asks rather than run on for hours.
     expect(world.order).toBeNull();
     const t0 = world.t;

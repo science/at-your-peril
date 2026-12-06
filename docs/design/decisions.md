@@ -3,6 +3,29 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-05 (working the sails R3: deck and aloft)
+
+Built as `working-the-sails.md` section 2 planned, with these choices:
+
+- **A spilled sail counts as let fly** (stage `flying`) from the end of its 15 s spill until it
+  is clewed up. Its drag is a shivering sail's. R4 will give it a shivering sail's risk of
+  splitting, not the higher risk of a sail let fly by order: a sail with a clew-up in hand is
+  "spilled", one let fly with no job on it is "let fly".
+- **Deck jobs are not limited by hands.** Every sail's deck step in an order goes on at once
+  (all hands). A watch working alone is for later.
+- **Making sail is not reordered to set storm canvas first.** The topmen still furl from the top
+  down before loosing anything, so storm staysails are set at the end of the change, as before.
+  The spill takes the drive off the other sails in 15 s, which was the problem the user met.
+- **The master's heave-to allowance (`heaveToCarry`) is unchanged.** The courses now spill
+  after 15 s, but she keeps her way under the topsails until the main topsail is backed. Every
+  trial's par was re-measured: windward-leeward 5147 to 5165 s, out-and-back 1304 to 1298,
+  out-and-back with the tide 1189 to 1178, triangle 5434 to 5443, narrows and the hoy
+  unchanged, bring-to 2069 to 2071.
+- **The master does not warn of danger from the vessel he is laying aboard or lies grappled
+  to.** The new sail timings made the officers reckon again while she lay lashed to the hoy,
+  and the master warned that she might touch it. The danger check now leaves that vessel out
+  (`src/orders/lieutenant.ts`).
+
 ## 2026-12-05 (the triangle's start line faces the starboard tack)
 
 UAT in working up: the user found the triangle's start line needlessly hard to cross, and

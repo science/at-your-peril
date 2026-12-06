@@ -22,6 +22,7 @@ import { isSet, resolvePreset } from "../ship/ship.ts";
 import type { ShipClass, ShipState, TrimMode, TrimGroupId } from "../ship/types.ts";
 import type { CrewEvent, ManoeuvreKind } from "./events.ts";
 import { setHelmOrder, type HelmState } from "./helmsman.ts";
+import { COURSE_CLEW_UP, SPILL } from "./sail-handling.ts";
 
 export interface ManoeuvreState {
   kind: ManoeuvreKind;
@@ -62,7 +63,7 @@ const PLATEAU_GAIN = 0.05; // m/s: more than this and she is still gathering way
 const SETTLED_SPEED_FRACTION = 0.4; // she has gathered way again: this fraction of her speed before
 const HEAVE_TO_HELM = 10; // degrees of rudder a-lee when hove to
 const HOVE_TO_SPEED = 1; // m/s
-const CLEW_UP_COURSES = 45; // s: clew garnets and buntlines manned and hauled
+const CLEW_UP_COURSES = COURSE_CLEW_UP; // s: the deck job sail handling uses, spill included
 /** The sails hauled up to heave to. */
 export const COURSES = ["fore-course", "main-course"];
 const HEAD_YARD_GAIN = 1.5; // degrees of fore brace per second, per degree she lies off her mark
@@ -181,8 +182,11 @@ export function stepManoeuvre(m: ManoeuvreState, ship: ShipState, helm: HelmStat
       if (settled) finish(m, events);
       break;
     case "haul up the courses":
+      if (m.phaseT >= SPILL / handlingModifiers(ship.crew).handling) {
+        for (const id of COURSES) if (ship.sails[id]?.stage === "set") ship.sails[id]!.stage = "flying"; // spilled
+      }
       if (m.phaseT >= CLEW_UP_COURSES / handlingModifiers(ship.crew).handling) {
-        for (const id of COURSES) if (ship.sails[id]?.stage === "set") ship.sails[id]!.stage = "gear"; // hauled up, not stowed
+        for (const id of COURSES) if (ship.sails[id]?.stage === "flying") ship.sails[id]!.stage = "gear"; // hauled up, not stowed
         to("back the main topsail");
       }
       break;

@@ -11,6 +11,7 @@ import type { LatLon } from "../core/geo.ts";
 import { NAUTICAL_MILE, toKnots } from "../core/units.ts";
 import { distanceWords } from "../core/distance.ts";
 import { desiredHeading, type HelmOrder } from "../crew/helmsman.ts";
+import { workInHand } from "../crew/sail-handling.ts";
 import type { Force, ForceSource } from "../sailing/step.ts";
 import { seaYawSpectrum } from "../sea/effects.ts";
 import type { MastId, SailKind, SailStage, TrimGroupId, TrimMode } from "../ship/types.ts";
@@ -234,7 +235,8 @@ export interface ShipFrame {
     /** The heading the helmsman is steering for, or null when he holds the rudder or a turn. */
     targetHeading: number | null;
     /** The job in hand on each mast. */
-    work: { lane: string; sail: string; op: string; progress: number }[];
+    /** Sail work in hand: every deck job, and the topmen's job aloft on each mast; progress of the step. */
+    work: { lane: string; sail: string; op: string; kind: string; where: "deck" | "aloft"; progress: number }[];
   };
   nav: {
     closeHauledTwa: number;
@@ -371,10 +373,7 @@ function shipFrame(world: World): ShipFrame {
       manoeuvre: crew.manoeuvre ? { kind: crew.manoeuvre.kind, phase: crew.manoeuvre.phase } : null,
       helm: { ...helm },
       targetHeading: target,
-      work: Object.entries(crew.sails.lanes).flatMap(([lane, q]) => {
-        const a = q[0];
-        return a ? [{ lane, sail: a.sail, op: a.op, progress: a.duration > 0 ? Math.min(1, a.elapsed / a.duration) : 1 }] : [];
-      }),
+      work: workInHand(crew.sails),
     },
     nav: {
       closeHauledTwa: crew.weatherliness.closeHauledTwa,

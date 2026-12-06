@@ -133,7 +133,8 @@ describe("the REPL session", () => {
     execute(s, "come about");
     execute(s, "x5");
     const out: string[] = [];
-    for (let i = 0; i < 60; i++) out.push(...tick(s, 1));
+    // The reef: clewed down, a band tied in, hoisted again (working-the-sails.md, R3): about six minutes.
+    for (let i = 0; i < 90; i++) out.push(...tick(s, 1));
     expect(out.join("\n")).toMatch(/She's under /);
     expect(out.join("\n")).toMatch(/She's round, sir/);
     expect(out.join("\n")).not.toMatch(/⚑/);
