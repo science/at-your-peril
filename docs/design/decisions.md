@@ -3,7 +3,7 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
-## 2026-12-06 (quarters: noticing in action, Q1 to Q3)
+## 2026-12-06 (quarters: noticing in action, Q1 to Q4)
 
 `docs/design/quarters.md`, approved by the user on 2026-12-05 after the master and the officer of
 the watch kept interrupting a captain steering for the hoy. Built so far:
@@ -41,6 +41,14 @@ the watch kept interrupting a captain steering for the hoy. Built so far:
   - Danger from anything else keeps its usual re-ask rule.
   - The god view's danger ring now leaves out every vessel meant to be close, out of quarters
     too, as the master's own check always did.
+- **Q4, the first lieutenant's prompts** (`QUARTERS_KINDS`, rules outside the corpus, kept open
+  across changes of course and sail like the course's own questions). `to-quarters`: a boarding
+  in hand and the ship not at quarters, a minute on, "We shall be closing the hoy, sir. Shall I
+  beat to quarters, sir?", once per exercise. `stand-down`: at quarters with nothing engaged and
+  no boarders across, after two minutes, "The hoy is ours, sir" or "There's nothing to engage,
+  sir", then "Shall I beat the retreat, sir?", once per spell at quarters. Yes issues the
+  `quarters` order. As with every question, while it is unanswered no other is put; any order
+  of the captain's own answers it as a no, and beating to quarters by deck order ends it.
 
 ## 2026-12-06 (C5a: ships touching ships, and the cry at close quarters)
 

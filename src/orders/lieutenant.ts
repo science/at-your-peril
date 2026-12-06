@@ -88,6 +88,8 @@ const TIME_STEP = 600;
 export const COURSE_KINDS: FindingKind[] = ["standing-into-danger", "wrong-side", "finish-early", "overstood", "not-making-ground", "time-at-risk", "losing-station"];
 /** His findings on the working-up board, between exercises (boardChecks): rules, not judgement, so outside the corpus. */
 export const BOARD_KINDS: FindingKind[] = ["board-done", "next-station"];
+/** His findings about quarters, and the master's warning at quarters (quarters.md): rules, outside the corpus. */
+export const QUARTERS_KINDS: FindingKind[] = ["to-quarters", "stand-down", "coming-up-hard"];
 
 /**
  * Who speaks of each. The 1808 Regulations (Master, art. XXVI) make it the master's duty to
@@ -99,7 +101,7 @@ export const ROLE_OF: Record<string, OfficerRole> = {
   "standing-into-danger": "master", "wrong-side": "master", "finish-early": "master", overstood: "master", "losing-station": "master",
   "not-making-ground": "first-lieutenant", "time-at-risk": "first-lieutenant",
   "board-done": "first-lieutenant", "next-station": "first-lieutenant",
-  "coming-up-hard": "master",
+  "coming-up-hard": "master", "to-quarters": "first-lieutenant", "stand-down": "first-lieutenant",
 };
 
 /** What the first lieutenant sees now. Keeps his reckoning up to date first. */
@@ -114,7 +116,7 @@ export function lieutenantChecks(world: World, events: GameEvent[]): Seen[] {
   const out: Seen[] = [];
   const time = timeAtRisk(world);
   if (time) out.push(time);
-  out.push(...boardChecks(world));
+  out.push(...boardChecks(world), ...quartersChecks(world));
   if (masterConning(world)) { l.reckoning = null; l.danger = null; l.progress = null; return out; }
   const next = nextWaypoint(world);
   // His reckoning, when there is something in the sea she could reach within it.
@@ -194,6 +196,26 @@ function standingIntoDanger(world: World, l: LieutenantState): Seen | null {
     proposal: l.danger.proposal,
   };
 }
+
+/**
+ * Quarters (quarters.md): with a boarding in hand and the ship not at quarters, he asks a minute on
+ * whether to beat to quarters; at quarters, with nothing engaged and no boarders across, whether to
+ * beat the retreat. Each is asked once (its nature is the captain's objective), and a new spell at
+ * quarters is a new matter.
+ */
+function quartersChecks(world: World): Seen[] {
+  const role = ROLE_OF["to-quarters"]!;
+  const ex = trialInHand(world);
+  if (!world.quarters) {
+    if (ex?.kind !== "board" || ex.progress.taken) return [];
+    const o = world.objects.find((x) => x.id === ex.boarding.vessel);
+    return [{ kind: "to-quarters", role, nature: "objective", grace: TO_QUARTERS_GRACE, facts: { object: ex.boarding.vessel, name: o?.name ?? ex.boarding.vessel }, matter: ex.trial, proposal: { kind: "quarters", beat: "to" } }];
+  }
+  if (engaged(world) || world.grapple?.phase === "boarding") return [];
+  const quarry = world.exercise?.kind === "board" && world.exercise.progress.taken ? world.objects.find((x) => x.id === (world.exercise as { boarding: { vessel: string } }).boarding.vessel) : null;
+  return [{ kind: "stand-down", role, nature: "objective", facts: quarry ? { taken: quarry.name } : {}, matter: String(world.quarters.since), proposal: { kind: "quarters", beat: "retreat" } }];
+}
+const TO_QUARTERS_GRACE = 60; // s
 
 /**
  * At quarters, the forecast runs her aboard of the vessel engaged hard: a blow the exercise would

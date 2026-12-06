@@ -23,7 +23,7 @@ import type { Telemetry } from "../sailing/step.ts";
 import type { OrderSpec, GameEvent } from "./types.ts";
 import { designWindKn, recommendSail, steeredTwa, type SailJudgement } from "./judgement.ts";
 import { nameOfSails } from "../ship/groups.ts";
-import { BOARD_KINDS, createLieutenant, COURSE_KINDS, lieutenantChecks, type LieutenantState } from "./lieutenant.ts";
+import { BOARD_KINDS, createLieutenant, COURSE_KINDS, lieutenantChecks, QUARTERS_KINDS, type LieutenantState } from "./lieutenant.ts";
 import type { World } from "./world.ts";
 import { ours } from "./world.ts";
 import { atQuarters } from "./quarters.ts";
@@ -38,7 +38,9 @@ export type FindingKind =
   /** The first lieutenant's, on the working-up board: every exercise performed, and the next station (lieutenant.ts). */
   | "board-done" | "next-station"
   /** The master's, at quarters: the ship will run aboard of the vessel engaged hard (quarters.md). */
-  | "coming-up-hard";
+  | "coming-up-hard"
+  /** The first lieutenant's: beat to quarters for the action in hand, or beat the retreat with none (quarters.md). */
+  | "to-quarters" | "stand-down";
 /** Danger: a forecast contact. Objective: a threat to what the captain wants. */
 export type Nature = "danger" | "harm" | "objective" | "strain" | "opportunity";
 export type OfficerRole = "master" | "officer-of-the-watch" | "first-lieutenant";
@@ -277,7 +279,7 @@ export function stepOfficers(world: World, events: GameEvent[], tel: Telemetry, 
     // A question about the sail no longer fits the situation. One about the course and the objectives
     // does: a wind shift or a sail set does not change them.
     // Nor does it make flogging canvas safe: that question closes when the canvas is.
-    if (o.inquiry && !COURSE_KINDS.includes(o.inquiry.kind) && !BOARD_KINDS.includes(o.inquiry.kind) && !CANVAS_KINDS.includes(o.inquiry.kind)) o.inquiry = null;
+    if (o.inquiry && !COURSE_KINDS.includes(o.inquiry.kind) && !BOARD_KINDS.includes(o.inquiry.kind) && !QUARTERS_KINDS.includes(o.inquiry.kind) && !CANVAS_KINDS.includes(o.inquiry.kind)) o.inquiry = null;
   }
   // Nothing is raised while sail is being made or taken in, or in stays: the clock waits.
   const m = ours(world).crew.manoeuvre;

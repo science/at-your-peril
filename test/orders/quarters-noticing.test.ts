@@ -10,7 +10,7 @@ import { createObject } from "../../src/objects/objects.ts";
 import { underWay } from "../../src/objects/motion.ts";
 import { createTrial } from "../../src/exercise/trials.ts";
 import { issueOrder } from "../../src/orders/orders.ts";
-import { reaskWait } from "../../src/orders/officers.ts";
+import { closeInquiry, reaskWait } from "../../src/orders/officers.ts";
 import { beatToQuarters } from "../../src/orders/quarters.ts";
 import { meantVessels, ours, type GameEvent, type World } from "../../src/orders/world.ts";
 import { frigateAtSea, sail } from "./support.ts";
@@ -30,6 +30,7 @@ function steeringFor(opts: { ahead: number; closing: number; quarters: boolean }
   const h = ours(w).ship.heading;
   issueOrder(w, { kind: "steer", heading: h });
   sail(w, 120);
+  closeInquiry(w); // whatever he asked meanwhile ("Shall I beat to quarters?") has been answered
   if (opts.quarters) beatToQuarters(w);
   const hoy = w.objects.find((o) => o.kind === "hoy")!;
   const r = (ours(w).ship.heading * Math.PI) / 180;
@@ -128,5 +129,59 @@ describe("what is said and shown", () => {
     const at = steeringFor({ ahead: 100, closing: 0.4, quarters: true });
     sail(at, 1);
     expect(snapshot(at).officers!.reckoning!.danger).toBeNull();
+  });
+});
+
+describe("the first lieutenant's prompts (Q4)", () => {
+  const asked = (events: GameEvent[], kind: string) => events.filter((e) => e.type === "Inquiry" && e.data!.kind === kind);
+
+  it("with a boarding in hand and the ship not at quarters, he asks a minute on whether to beat to quarters; once", async () => {
+    const { answerInquiry } = await import("../../src/orders/officers.ts");
+    const { inquiryWords } = await import("../../src/present/text.ts");
+    const w = createTrial("hoy", 1, { par: false });
+    const seen = sail(w, 90);
+    const [q] = asked(seen, "to-quarters");
+    expect(q!.data!.role).toBe("first-lieutenant");
+    expect(q!.t).toBeGreaterThanOrEqual(60);
+    expect(q!.data!.proposal).toEqual({ kind: "quarters", beat: "to" });
+    expect(inquiryWords({ kind: "to-quarters", facts: q!.data!.facts as Record<string, string>, proposal: { kind: "quarters", beat: "to" } }, w))
+      .toBe("We shall be closing the hoy, sir. Shall I beat to quarters, sir?");
+    answerInquiry(w, "no");
+    expect(asked(sail(w, 900), "to-quarters")).toHaveLength(0);
+  });
+
+  it("at quarters, with the hoy in hand, he asks neither", () => {
+    const w = createTrial("hoy", 1, { par: false });
+    beatToQuarters(w);
+    const seen = sail(w, 300);
+    expect(asked(seen, "to-quarters")).toHaveLength(0);
+    expect(asked(seen, "stand-down")).toHaveLength(0);
+  });
+
+  it("the hoy taken and the boarders back, he asks whether to beat the retreat", async () => {
+    const { inquiryWords } = await import("../../src/present/text.ts");
+    const w = createTrial("hoy", 1, { par: false });
+    beatToQuarters(w);
+    const ex = w.exercise!;
+    if (ex.kind !== "board") throw new Error("a boarding");
+    ex.progress.taken = true;
+    w.grapple = { target: "hoy", phase: "boarding", thrown: 2, fore: 1, aft: 1, next: Infinity, lashed: null };
+    expect(asked(sail(w, 200), "stand-down")).toHaveLength(0); // not while the boarders are across
+    w.grapple.phase = "taken";
+    const [q] = asked(sail(w, 200), "stand-down");
+    expect(q!.data!.proposal).toEqual({ kind: "quarters", beat: "retreat" });
+    expect(inquiryWords({ kind: "stand-down", facts: q!.data!.facts as Record<string, string>, proposal: { kind: "quarters", beat: "retreat" } }, w))
+      .toBe("The hoy is ours, sir. Shall I beat the retreat, sir?");
+  });
+
+  it("at quarters with nothing to engage, he asks the same, in other words", async () => {
+    const { inquiryWords } = await import("../../src/present/text.ts");
+    const w = frigateAtSea();
+    issueOrder(w, { kind: "steer", heading: 90 });
+    beatToQuarters(w);
+    const [q] = asked(sail(w, 200), "stand-down");
+    expect(q!.t).toBeGreaterThanOrEqual(120);
+    expect(inquiryWords({ kind: "stand-down", facts: q!.data!.facts as Record<string, string>, proposal: { kind: "quarters", beat: "retreat" } }, w))
+      .toBe("There's nothing to engage, sir. Shall I beat the retreat, sir?");
   });
 });
