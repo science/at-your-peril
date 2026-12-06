@@ -3,8 +3,8 @@
 Status: **parked until after milestone 6** (design interview with the user, 2026-12-05). This is
 the plan to take up in earnest then. It is not yet a full design: it records what the user
 settled, the positions it rests on, the requirements it puts on earlier work, and a first work
-breakdown. Before building, expand it into a milestone plan in the format of `working-up.md` and
-get the user's go-ahead.
+breakdown (the captain's chart has its own design, `captains-chart.md`). Before building,
+expand it into a milestone plan in the format of `working-up.md` and get the user's go-ahead.
 
 ## Why
 
@@ -64,7 +64,9 @@ It is what he is told and what he sees, and the view must make that plain.
    - A shaded region ahead of it showing where she may be now. The region widens with time and
      with how unsure her course and speed were. A better observer makes it widen more slowly.
    - When she is sighted again, the region snaps back to a sharp outline.
-9. **Fast time.**
+9. **Fast time.** *Superseded 2026-12-05 by `captains-chart.md`:* there is no automatic switch
+   to the chart. The chart is paper that shows only what has been plotted, any rate may run
+   there, and the player chooses where to spend fast time. The original text follows.
    - Up to ×5, the deck view keeps running.
    - Above ×5, and for `next`, the screen moves to the captain's chart. The chart is drawn from
      his beliefs: the reckoning, his track, and the reported contacts with their regions.
@@ -171,7 +173,8 @@ attach after milestone 6 without rework.
 - **R4. The captain's station is world state, set by an order and recorded in the command log.**
   When he is away, the officer of the watch has the deck. `first-lieutenant.md` already notes
   that Article XIII would apply if the captain leaves the deck. Applies to milestone 3, or
-  whenever a station first matters.
+  whenever a station first matters. The captain's chart needs it too: going below to the chart
+  is a station (`captains-chart.md`, CR3).
 - **R5. Each contact has a belief record:** when and where she was last seen, by whom, and her
   estimated course and speed with their σ. Applies to step 2.4.
 - **R6. The first-person frame is separate from the god view's `Frame` and holds no truth the
@@ -208,7 +211,7 @@ counts in `CLAUDE.md` kept current.
 - **P5. The period HUD,** with the source, age and precision of every reading.
 - **P6. Ghosts and their regions.**
 - **P7. The assist overlay and its presets.**
-- **P8. The chart view, and the switch to it for fast time.**
+- **P8. The captain's chart:** steps CH1 to CH8 of `captains-chart.md`.
 - **P9. Pointing to give orders, and the order wheel.**
 - **P10. Sound:** the sails shivering, the rigging under strain, the wake rising with speed, and
   voices placed where the speakers stand.
@@ -225,7 +228,7 @@ The minimum playable version is P1 to P6 plus P8, with typed orders.
 4. From the crosstrees the buoy is in sight again, and its region snaps back to a sharp outline.
 5. The captain points at the buoy and says "make for that". The order is relayed down to the deck
    and the ship answers.
-6. At ×20 the screen moves to the chart. When the clock stops, it returns to the deck.
+6. "Go below." The chart shows what he had at his last brief on deck (`captains-chart.md`).
 
 ## Out of scope
 
@@ -241,5 +244,6 @@ The minimum playable version is P1 to P6 plus P8, with typed orders.
 - Art direction: procedural low-poly, or painterly?
 - Text-to-speech for the officers' voices?
 - Performance targets: frame rate, and the lowest hardware to support.
-- Could the captain's chart be built earlier, in 2D, from the same first-person frame? That would
-  answer sea-trials decision #5 ("a proper captain's chart or deck view later").
+- ~~Could the captain's chart be built earlier, in 2D?~~ Answered 2026-12-05: it is designed in
+  `captains-chart.md` and built with this view, after milestone 6. That also answers sea-trials
+  decision #5 ("a proper captain's chart or deck view later").

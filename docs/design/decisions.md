@@ -3,6 +3,35 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-05 (the captain's chart: designed, built after milestone 6)
+
+The user asked whether the point-of-view plan defined the captain's chart, the fog-of-war
+counterpart of the god view. It did only in one line (`first-person-view.md` item 9 and step
+P8). The design is now `captains-chart.md`. The user's concern shaped it: a chart that is always
+live lets the player sit at it all the time, and the game turns into a top-down simulator, which
+is not how a captain worked. Decided:
+
+- **The chart is paper, not a screen.** It shows only what has been plotted, each mark with its
+  time and source, fading with age. Nothing on it moves by itself, not even the ship.
+- **Any time rate is allowed at the chart.** Stale data is the balance. This supersedes item 9 of
+  `first-person-view.md` (the automatic switch to the chart above ×5); the player chooses where
+  to spend fast time.
+- **The chart refreshes from the ship's pooled knowledge after a dwell on deck,** 5 minutes by
+  default: the reports of the lookouts, the officer of the watch and the master, as beliefs, not
+  truth. Going below sooner adds only the heading and the log. The user's reasoning: reports
+  from every source count as reaching the captain, which is the point of how these ships were
+  organised, so the captain need not see a thing himself for it to be plotted.
+- **While he is below,** the master plots a dead-reckoned position each glass, reports the
+  officer of the watch thinks worth a midshipman's run are plotted as reported, the officer of
+  the watch has the deck, and orders go up with a delay.
+- **Period instruments with modern assists:** parallel rules, dividers, pencil, cross bearings
+  and the station pointer; readouts, a projected position, regions of uncertainty and the master
+  laying off a course as assists in the existing presets.
+- **Plan now, build later,** with the first-person view after milestone 6 (steps CH1 to CH8).
+  Requirements CR1 to CR5 apply earlier: the ship's pooled knowledge (milestone 2 step 2.4), the
+  captain's station (milestone 3), the master's reckoning of her position and charted positions
+  kept apart from true ones (milestone 5).
+
 ## 2026-12-05 (the triangle's leeward mark is left to starboard)
 
 UAT in working up: the user saw that No. 3, the triangle's leeward mark, asked nothing of the

@@ -176,7 +176,8 @@ The first strategic slice: orders, a cruise and the accounting afterwards.
 
 - **Admiralty orders**, written and sealed, with conditions to open them at a latitude or a date.
 - **A sea area:** charts, dead reckoning against true position, landfall, passages of days
-  compressed with events.
+  compressed with events. The master's reckoning of her position and charted positions kept
+  apart from true ones are requirements CR1 and CR5 of `captains-chart.md`.
 - **Encounters at sea** generated from the station and the season: merchantmen, privateers,
   warships, neutrals and false colours.
 - **Prizes:** taking possession, prize crews, condemnation, prize money.
@@ -207,6 +208,13 @@ he can, and reads a period-first HUD of what he has been told, with ghosts for w
 sight. Take it up in earnest after milestone 6, starting with its step P0. Its requirements R1 to
 R10 apply earlier: to milestone 2's detection (step 2.4) and smoke (step 2.9), to working up's
 lookout and signal midshipman (G2, G3), and to milestone 3's attributes.
+
+The captain's chart is built with it: `captains-chart.md` (2026-12-05), steps CH1 to CH8. The
+chart is paper, not a live map. It shows only what has been plotted, each mark with its age, and
+it is refreshed after a dwell on deck, by the master's reckoning each glass, and by reports sent
+below. Its requirements CR1 to CR5 apply earlier: the ship's pooled knowledge to step 2.4, the
+captain's station to milestone 3, and the master's reckoning of her position and charted
+positions kept apart from true ones to milestone 5.
 
 ## Long-term direction: a crew RPG (the user's direction, 2026-12-03)
 
