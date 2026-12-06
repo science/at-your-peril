@@ -199,6 +199,21 @@ Engine-plan phases 8 and 9 plus the career layer.
 - **Demo:** two commissions back to back, the first one's outcome deciding the second's ship and
   orders.
 
+### After milestone 6: the ship's company in full
+
+Planned in `ships-company.md` (design discussion with the user, 2026-12-05), steps K0 to K8. The
+crew RPG in full: groups from the watch, quarter and station bill, each with skills that some
+model reads; one rapport and one confidence for every person and group, computed from a ledger of
+the captain's treatment; growth by drill, experience and teaching; skill and rapport well above
+par, so losses sting (an admiral takes the first lieutenant) and can be recovered; **named
+hands**, sailors who distinguish themselves, bring their group a trait, are placed by the captain,
+are a little harder to kill, and are deeply missed; and scenes: the cutting out planned in a
+council of war and resolved in beats, and scenes ashore and aboard with named NPCs. The player
+sees none of it as numbers, only through what his people tell him. Its requirements KR1 to KR7
+apply earlier: skills per group and a record of who did the work to working up and milestone 3,
+casualties drawn by rating to milestone 2's damage model, the treatment ledger to milestone 3,
+the scene contract to milestone 4, and groups that lose men to prize crews to milestone 5.
+
 ### After milestone 6: the first-person captain's view
 
 The first-person quarterdeck view stays after milestone 6; it needs stable engine interfaces.
@@ -246,9 +261,11 @@ grow.
     forecasts and objectives follow in `first-lieutenant.md`.
   - Milestone 5: treatment and discipline during a cruise.
   - Milestone 6: progression across commissions, and followers.
-- **Guard rails:** every attribute degrades the baseline through a modifier or a seeded roll,
-  never through a separate code path. Tests pin the baseline, and each attribute's effect is
-  tested against it.
+- **Guard rails (revised 2026-12-05):** every attribute moves performance through a modifier or
+  a seeded roll, never through a separate code path. The baseline is par, a properly worked-up
+  ship; attributes may go well below or well above it (`ships-company.md`). Tests pin par, and
+  each attribute's effect is tested on both sides of it.
+- **The full design:** `ships-company.md`, built after milestone 6.
 
 ## Cross-cutting work
 

@@ -3,6 +3,37 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-05 (the ship's company: designed, built after milestone 6)
+
+The user asked for the RPG side of the game to be written up: skills for named people and for
+groups, rapport with the captain, the mechanisms that develop both, working up as where it starts,
+and scenes such as cutting out and going ashore with named NPCs. The design is
+`ships-company.md`. Decided:
+
+- **Rapport is one number per person and per group, plus a separate confidence** (belief in
+  themselves and the ship). Not separate values for trust, fear and resentment. A treatment
+  ledger keeps each event and its kind, so reports can say why the people are sullen.
+- **No numbers in the game.** The captain learns skill and mood from the first lieutenant, the
+  coxswain, the surgeon and the muster book, each filtered by the reporter's own rapport. The god
+  view shows the truth.
+- **Cutting out:** the plan is made of parts answering risks found by intelligence; officers voice
+  the flaws they see only as far as their rapport lets them; the attempt is resolved out of sight
+  in seeded beats, then reported in writing. The captain may go himself, leaving the ship to the
+  first lieutenant, and then plays the beats.
+- **Skill and rapport can go well above par** (the user: "more than modestly"). That makes losses
+  sting, such as an admiral taking an officer or men, and opens threads to get them back. The
+  roadmap's guard rail that attributes only degrade the baseline is revised: modifiers act either
+  way around a pinned par. The chart's open question is answered: rapport above par shortens the
+  brief.
+- **Named hands** (the user, the same day): a sailor who distinguishes himself becomes known to
+  the captain by name. He brings his group a trait (skill, spirit, teaching or rapport), the
+  captain places him through the station bill, he is a little harder to kill than an able seaman
+  (a landsman is the likeliest to fall), and his loss weighs heavily in the ledger. His deed must
+  reach the captain, so a feared captain notices fewer of his good men.
+- **Built after milestone 6,** like the first-person view and the chart. Requirements KR1 to KR7
+  apply earlier (skills per group, who did the work, the ledger, casualties by rating, modifiers
+  around par, groups that lose men, a scene contract).
+
 ## 2026-12-05 (the captain's chart: designed, built after milestone 6)
 
 The user asked whether the point-of-view plan defined the captain's chart, the fog-of-war

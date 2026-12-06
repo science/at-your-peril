@@ -35,8 +35,9 @@ All plans and references live in the repo. There is no outside context. Read in 
 3. `docs/design/engine-plan.md`: engine architecture and build phases
 4. `docs/design/officer-agents.md`: officer and crew agents, the decision stack, fog of war
 5. `docs/design/roadmap.md`: **what to build next and in what order** (milestones 2 to 6)
-   and, after milestone 6, the first-person view (`first-person-view.md`) and the captain's
-   chart (`captains-chart.md`), whose requirements on the engine apply earlier
+   and, after milestone 6, the first-person view (`first-person-view.md`), the captain's
+   chart (`captains-chart.md`) and the ship's company in full (`ships-company.md`: skills,
+   rapport, named hands, cutting out and scenes), whose requirements on the engine apply earlier
 6. `docs/design/working-up.md`: **what is being built now**: the training board, saved
    progress, letters, the hulk and the boat ahead, with its work breakdown (W, B, C, G steps).
    `docs/design/milestone-1.5-sea-trials.md` is the sea trials plan it reorganises (Part A built)

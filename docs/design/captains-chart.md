@@ -315,8 +315,9 @@ kept current.
   roses carry both, and should orders be given in magnetic?
 - How wrong may period charts be in milestone 5?
 - The dwell's length at the baseline (5 minutes proposed), and how far low rapport stretches it.
-- Can rapport earned above the baseline shorten the brief, or does it only restore it? The crew
-  RPG's guard rails say attributes degrade the baseline, which argues for "only restores".
+- ~~Can rapport earned above the baseline shorten the brief?~~ Yes (the user, 2026-12-05):
+  rapport can go well above par (`ships-company.md`, section 5), and above par the brief is
+  shorter than five minutes.
 - Rapport down the chain: a lookout's willingness to hail the officer of the watch, not only the
   officers' willingness to tell the captain.
 - Can the captain ask one officer directly for his report ("Mr. Master, our position?") to hurry
