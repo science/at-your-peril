@@ -26,6 +26,7 @@ import { nameOfSails } from "../ship/groups.ts";
 import { BOARD_KINDS, createLieutenant, COURSE_KINDS, lieutenantChecks, type LieutenantState } from "./lieutenant.ts";
 import type { World } from "./world.ts";
 import { ours } from "./world.ts";
+import { atQuarters } from "./quarters.ts";
 
 export type FindingKind =
   /** The master's: how she is sailing. */
@@ -35,7 +36,9 @@ export type FindingKind =
   /** The first lieutenant's: whether this will get the captain what he wants (lieutenant.ts). */
   | "standing-into-danger" | "wrong-side" | "finish-early" | "overstood" | "not-making-ground" | "time-at-risk" | "losing-station"
   /** The first lieutenant's, on the working-up board: every exercise performed, and the next station (lieutenant.ts). */
-  | "board-done" | "next-station";
+  | "board-done" | "next-station"
+  /** The master's, at quarters: the ship will run aboard of the vessel engaged hard (quarters.md). */
+  | "coming-up-hard";
 /** Danger: a forecast contact. Objective: a threat to what the captain wants. */
 export type Nature = "danger" | "harm" | "objective" | "strain" | "opportunity";
 export type OfficerRole = "master" | "officer-of-the-watch" | "first-lieutenant";
@@ -122,8 +125,10 @@ export const matterOf = (f: Pick<Finding, "kind" | "facts" | "matter">): string 
   `${f.kind}|${f.matter ?? f.facts.object ?? f.facts.proposed ?? f.facts.tack ?? ""}`;
 
 /** How long after he last raised it he may raise it again, if it has not grown worse (s). Infinity: not by time. */
-export function reaskWait(r: Pick<Raised, "nature" | "raises" | "noted" | "silenced">): number {
+export function reaskWait(r: Pick<Raised, "nature" | "raises" | "noted" | "silenced">, inAction = false): number {
   if (r.silenced) return Infinity;
+  // At quarters he says a thing once, unless it grows worse; only danger to the ship is said again (quarters.md).
+  if (inAction && r.nature !== "danger") return Infinity;
   const p = REASK[r.nature];
   return Math.min(p.cap, p.after * p.factor ** Math.max(0, r.raises - 1)) * (r.noted ? NOTED_WAIT : 1);
 }
@@ -132,13 +137,13 @@ export function reaskWait(r: Pick<Raised, "nature" | "raises" | "noted" | "silen
 export const REASK_GAP = 60;
 
 /** He may raise this now: never raised, or grown worse, or the wait is over. */
-function mayRaise(o: Officers, f: Finding, t: number): boolean {
+function mayRaise(o: Officers, f: Finding, t: number, inAction: boolean): boolean {
   if (o.silenced.includes(f.kind)) return false;
   const r = o.memory[matterOf(f)];
   if (!r) return true;
   if (r.silenced) return false;
   const worse = (f.level ?? 0) >= r.level + (r.noted ? NOTED_LEVELS : 1);
-  return t >= r.at + reaskWait(r) || (worse && t >= r.at + REASK_GAP);
+  return t >= r.at + reaskWait(r, inAction) || (worse && t >= r.at + REASK_GAP);
 }
 
 /** The matters he has raised: still present ones are kept, ones gone for long enough forgotten. */
@@ -289,7 +294,10 @@ export function stepOfficers(world: World, events: GameEvent[], tel: Telemetry, 
 
   // Hove to, she is stopped on purpose: nothing about her sailing to notice. The first lieutenant
   // still minds the objectives: the clock may be running.
-  const seen = [...(m?.kind === "heave-to" ? [] : checks(world, twa)), ...canvasChecks(world, tel), ...lieutenantChecks(world, events)];
+  // At quarters the captain's fighting sail is his own choice: more sail she could carry is not raised.
+  const inAction = atQuarters(world);
+  const seen = [...(m?.kind === "heave-to" ? [] : checks(world, twa)), ...canvasChecks(world, tel), ...lieutenantChecks(world, events)]
+    .filter((f) => !(inAction && f.nature === "opportunity"));
   o.findings = seen.map(({ due, notBefore, grace: own, ...f }) => {
     const since = o.findings.find((x) => x.kind === f.kind)?.since ?? t;
     const grace = own ?? GRACE[f.nature];
@@ -302,7 +310,7 @@ export function stepOfficers(world: World, events: GameEvent[], tel: Telemetry, 
   if (o.inquiry) return said;
 
   const due = o.findings
-    .filter((f) => t >= f.dueAt && mayRaise(o, f, t))
+    .filter((f) => t >= f.dueAt && mayRaise(o, f, t, inAction))
     .sort((p, q) => PRIORITY[p.nature] - PRIORITY[q.nature]);
   const f = due[0];
   if (!f) return said;

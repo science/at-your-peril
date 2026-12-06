@@ -17,13 +17,13 @@ import type { Flogging } from "../sailing/canvas.ts";
 import { seaYawSpectrum } from "../sea/effects.ts";
 import type { MastId, SailKind, SailStage, TrimGroupId, TrimMode } from "../ship/types.ts";
 import { beaufortForce } from "../weather/beaufort.ts";
-import { envOf, isOurs, ours, type GameEvent, type Vessel, type World } from "../orders/world.ts";
+import { envOf, isOurs, meantVessels, ours, type GameEvent, type Vessel, type World } from "../orders/world.ts";
 import { describeEvent, inquiryQuestion } from "../present/text.ts";
 import { objectives } from "../orders/objectives.ts";
 import { DANGER_CLEARANCE } from "../orders/lieutenant.ts";
 import { recommendSail } from "../orders/judgement.ts";
 import { matterOf, reaskWait, type Raised } from "../orders/officers.ts";
-import { clearedForAction } from "../orders/quarters.ts";
+import { atQuarters, clearedForAction } from "../orders/quarters.ts";
 import { isSet, presetSet } from "../ship/ship.ts";
 import { describeOrder, perceive, type CaptainView } from "../present/view.ts";
 import type { Hand } from "../core/marks.ts";
@@ -294,9 +294,9 @@ export function snapshot(world: World, events: GameEvent[] = []): Frame {
 }
 
 /** When a matter raised and not acted on may be raised again; null if only once it grows worse. */
-function againAt(r: Raised | undefined): number | null {
+function againAt(r: Raised | undefined, inAction: boolean): number | null {
   if (!r) return null;
-  const at = r.at + reaskWait(r);
+  const at = r.at + reaskWait(r, inAction);
   return Number.isFinite(at) ? at : null;
 }
 
@@ -310,7 +310,7 @@ function officersFrame(world: World): OfficersFrame {
       kind: f.kind, role: f.role, nature: f.nature, since: f.since, dueAt: f.dueAt, grace: f.grace,
       proposal: f.proposal ? describeOrder(f.proposal) : "nothing: he mentions it",
       state: o.inquiry?.kind === f.kind ? "asked" : o.silenced.includes(f.kind) || o.memory[matterOf(f)]?.silenced ? "silenced" : o.memory[matterOf(f)] ? "declined" : "watching",
-      againAt: againAt(o.memory[matterOf(f)]),
+      againAt: againAt(o.memory[matterOf(f)], atQuarters(world)),
     })),
     inquiry: o.inquiry ? { kind: o.inquiry.kind, role: o.inquiry.role, question: inquiryQuestion(o.inquiry, world), at: o.inquiry.at } : null,
     judgement: { preset: j.preset, speedKn: j.speedKn, maxStress: j.maxStress, force: j.force, designKn: j.designKn, twa: j.twa },
@@ -324,7 +324,8 @@ function officersFrame(world: World): OfficersFrame {
 function reckoningFrame(world: World): OfficersFrame["reckoning"] {
   const r = world.officers.lieutenant.reckoning;
   if (!r) return null;
-  const close = r.closest.filter((c) => c.distance < DANGER_CLEARANCE && c.t > world.t).sort((a, b) => a.t - b.t)[0];
+  const meant = meantVessels(world); // laid aboard, grappled, or engaged at quarters: meant to be close
+  const close = r.closest.filter((c) => c.distance < DANGER_CLEARANCE && c.t > world.t && !meant.has(c.object)).sort((a, b) => a.t - b.t)[0];
   let danger: NonNullable<OfficersFrame["reckoning"]>["danger"] = null;
   if (close) {
     const p = r.track.reduce((best, q) => (Math.abs(q.t - close.t) < Math.abs(best.t - close.t) ? q : best));

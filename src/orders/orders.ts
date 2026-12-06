@@ -22,6 +22,7 @@ import { TRIM_GROUPS } from "../ship/types.ts";
 import { envOf, isOurs, ours, type Vessel, type World } from "./world.ts";
 import { startCarrying } from "./officers.ts";
 import { beatRetreat, beatToQuarters } from "./quarters.ts";
+import { shiver } from "./deck.ts";
 import type { Order, OrderSpec } from "./types.ts";
 
 /**
@@ -36,6 +37,12 @@ export function issueOrder(world: World, spec: OrderSpec, v: Vessel = ours(world
   if (spec.kind === "fill") {
     // Done as soon as said: the yards are trimmed to draw, whatever else is in hand.
     for (const g of spec.groups) if (ship.trim[g].mode === "luff" || ship.trim[g].mode === "aback") ship.trim[g].mode = "auto";
+    order.status = "completed";
+    return order;
+  }
+  if (spec.kind === "shiver") {
+    // Done as soon as said, like filling them.
+    for (const g of spec.groups) shiver(world, g, true);
     order.status = "completed";
     return order;
   }
@@ -208,7 +215,7 @@ export function stepsTogether(specs: OrderSpec[]): 1 | 2 {
 
 /** Whether the order is a sail order, which runs alongside the helm or manoeuvre order in force. */
 export function isSailOrder(spec: OrderSpec): boolean {
-  return spec.kind === "make-sail" || spec.kind === "carry-sail" || spec.kind === "handle-sail" || spec.kind === "fill";
+  return spec.kind === "make-sail" || spec.kind === "carry-sail" || spec.kind === "handle-sail" || spec.kind === "fill" || spec.kind === "shiver";
 }
 
 function objectAt(world: World, id: string): { x: number; y: number } {
@@ -265,6 +272,7 @@ export function endsDefinitely(spec: OrderSpec): boolean {
     case "handle-sail":
     case "fill": // done as soon as given
     case "quarters":
+    case "shiver":
     case "beat-to":
     case "sail-course":
     case "round":

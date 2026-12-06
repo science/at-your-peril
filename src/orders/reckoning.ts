@@ -19,6 +19,7 @@ import { nearestOnSegment } from "../core/shapes.ts";
 import { footprintSegment, type SeaObject } from "../objects/objects.ts";
 import { cloneWorld, DT, stepWorld, type GameEvent, type World, ours } from "./world.ts";
 import { closestApproach } from "../core/relative.ts";
+import { KNOT } from "../core/units.ts";
 import type { ShipState } from "../ship/types.ts";
 import { velocityOf } from "../objects/motion.ts";
 
@@ -123,6 +124,19 @@ function reckoningSeed(world: World): number {
   return h >>> 0;
 }
 
+/**
+ * How fast the ship closes the object straight toward it (knots) when she comes within `r` of it,
+ * moving at (rx, ry) relative to it from (dx, dy) short of it: the rate the gap falls as they meet.
+ */
+function closingAtTouch(rel: { dx: number; dy: number; rx: number; ry: number }, r: number): number {
+  const { dx, dy, rx, ry } = rel;
+  const a = rx * rx + ry * ry, b = -2 * (dx * rx + dy * ry), c = dx * dx + dy * dy - r * r;
+  const t = c <= 0 ? 0 : Math.max(0, (-b - Math.sqrt(Math.max(0, b * b - 4 * a * c))) / (2 * a));
+  // The ship seen from the object at that moment, and the rate she closes it.
+  const px = -dx + rx * t, py = -dy + ry * t, d = Math.hypot(px, py) || 1;
+  return Math.max(0, -(px * rx + py * ry) / d) / KNOT;
+}
+
 export interface Approach {
   object: string;
   /** How close her track (midships) passes the object's footprint (m), and in how long (s). */
@@ -130,6 +144,8 @@ export interface Approach {
   inSeconds: number;
   /** Whether her hull would touch it on this course: the track passes inside her half-beam. */
   touches: boolean;
+  /** If she touches: how fast the two close as they meet, straight toward each other (knots). */
+  closingKn?: number;
 }
 
 /** A little more than her half-beam: a pass this close is a touch, for an officer judging by eye. */
@@ -158,7 +174,9 @@ export function closestApproaches(world: World, horizon = 600): Approach[] {
     const cpa = closestApproach({ x: ship.x, y: ship.y, east: vx, north: vy }, { x: v.ship.x, y: v.ship.y, east: other.east, north: other.north });
     if (cpa.t <= 0 || cpa.t > horizon) continue;
     const distance = Math.max(0, cpa.distance - v.cls.hull.lwl / 2);
-    out.push({ object: v.id, distance, inSeconds: cpa.t, touches: distance < cls.hull.beam / 2 + TOUCH_MARGIN });
+    const touches = distance < cls.hull.beam / 2 + TOUCH_MARGIN;
+    const rel = { dx: v.ship.x - ship.x, dy: v.ship.y - ship.y, rx: vx - other.east, ry: vy - other.north };
+    out.push({ object: v.id, distance, inSeconds: cpa.t, touches, ...(touches ? { closingKn: closingAtTouch(rel, v.cls.hull.lwl / 2 + cls.hull.beam / 2 + TOUCH_MARGIN) } : {}) });
   }
   for (const o of world.objects) {
     // A vessel lashed alongside moves with her; one under way has her own course and speed, and the same current.
@@ -172,7 +190,8 @@ export function closestApproaches(world: World, horizon = 600): Approach[] {
     if (tcpa <= 0 || tcpa > horizon) continue;
     const miss = Math.hypot(dx - rx * tcpa, dy - ry * tcpa);
     const distance = Math.max(0, miss - reachOf(o));
-    out.push({ object: o.id, distance, inSeconds: tcpa, touches: distance < cls.hull.beam / 2 + TOUCH_MARGIN });
+    const touches = distance < cls.hull.beam / 2 + TOUCH_MARGIN;
+    out.push({ object: o.id, distance, inSeconds: tcpa, touches, ...(touches ? { closingKn: closingAtTouch({ dx, dy, rx, ry }, reachOf(o) + cls.hull.beam / 2 + TOUCH_MARGIN) } : {}) });
   }
   return out.sort((p, q) => p.inSeconds - q.inSeconds);
 }

@@ -255,6 +255,7 @@ export const FINDING_NAMES: Record<FindingKind, string> = {
   "time-at-risk": "the time allowed", "losing-station": "losing the station",
   "board-done": "every exercise performed", "next-station": "the next station",
   "shaking-canvas": "canvas shaking itself to pieces", "flogging-in-gear": "canvas flogging in its gear",
+  "coming-up-hard": "coming up on her too fast",
 };
 
 const ROLE_NAMES: Record<OfficerRole, string> = { master: "Master", "officer-of-the-watch": "Officer of the watch", "first-lieutenant": "First lieutenant" };
@@ -283,6 +284,7 @@ function asks(p: OrderSpec | null | undefined, f: Record<string, string>, role: 
     case "bring-to": return q(`Shall we bring her to again by ${p.name}`);
     case "tack": return q("Shall we go about");
     case "heave-to": return q("Shall we heave to");
+    case "shiver": return q(`Shall I shiver ${p.name}`);
     case "carry-sail": return q("Shall the master make all the sail she'll bear");
     default: return q(`Shall we ${describeOrder(p)}`);
   }
@@ -374,6 +376,8 @@ export function inquiryWords(q: Pick<Inquiry, "kind" | "facts"> & { proposal?: O
       return f.plural === "yes"
         ? `${cap(f.sails!)} are flogging in their gear, sir. They'll split if they're not handed. Shall I furl them?`
         : `${cap(f.sails!)} is flogging in its gear, sir. It'll split if it's not handed. Shall I furl it?`;
+    case "coming-up-hard":
+      return end(`We're coming up on ${f.name ?? "her"} too fast, sir. As she goes, we shall run aboard of her hard.`);
     case "pressed-hard":
       return `${f.why === "straining" ? "She's over-pressed, sir, and I'm afraid of the spars." : "She's carrying more sail than she'll bear if it freshens, sir."} Shall I shorten sail to ${proposed}?`;
   }

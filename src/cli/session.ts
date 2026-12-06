@@ -617,6 +617,7 @@ function acknowledge(spec: OrderSpec, world: World, canvas: number): string {
     case "make-for": return `Make for ${spec.name}, aye aye, sir.`;
     case "bring-to": return `Bring to by ${spec.name}, aye aye, sir.`;
     case "lay-aboard": return `Lay ${spec.name} aboard, aye aye, sir. ${spec.side ? `I'll bring us up on her ${spec.side} side.` : "I'll take whichever side of her serves best."}`;
+    case "shiver": return `Shiver ${spec.name}, aye aye, sir.`;
     case "quarters": return spec.beat === "to" ? `Beat to quarters, aye aye, sir! She'll be cleared for action in ${minutesWords(CLEAR_FOR_ACTION)}.` : "Beat the retreat, aye aye, sir.";
   }
 }

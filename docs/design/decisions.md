@@ -3,7 +3,7 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
-## 2026-12-06 (quarters: noticing in action, Q1 and Q2)
+## 2026-12-06 (quarters: noticing in action, Q1 to Q3)
 
 `docs/design/quarters.md`, approved by the user on 2026-12-05 after the master and the officer of
 the watch kept interrupting a captain steering for the hoy. Built so far:
@@ -25,6 +25,22 @@ the watch kept interrupting a captain steering for the hoy. Built so far:
   nothing. Grappling needs no quarters. The master's par run beats to quarters as it starts.
   Par is unchanged for the hoy at seeds 1, 2 and 3 (1355.5 s, 1082 s, 1876 s): the clearing is
   done before he can send boarders.
+- **Q3, noticing at quarters.** One helper, `meantVessels(world)` in `src/orders/world.ts`,
+  names the vessels meant to be close: the one the master lays her aboard, the one grappled, and
+  at quarters the vessel engaged (`engaged(world)`: the boarding's quarry until taken). The
+  master's danger check, the officer of the watch's cry and the god view's danger ring all ask
+  it. At quarters:
+  - The only warning about the vessel engaged is a hard blow. The master reads it from his own
+    forecast's `Struck` events (the exercise's judgement, over 1.5 knots): the new finding
+    `coming-up-hard`, danger by nature, proposing "shiver the main topsail" (a new `OrderSpec`,
+    `shiver`, done at once) or the next topsail still drawing, failing that heave to. The officer
+    of the watch cries for her only when dead reckoning gives a closing speed over 1.5 knots as
+    they meet (`closingKn` on an approach).
+  - Every matter but danger is raised once unless it grows worse (`reaskWait(r, inAction)`), and
+    more sail she could carry is not raised at all.
+  - Danger from anything else keeps its usual re-ask rule.
+  - The god view's danger ring now leaves out every vessel meant to be close, out of quarters
+    too, as the master's own check always did.
 
 ## 2026-12-06 (C5a: ships touching ships, and the cry at close quarters)
 

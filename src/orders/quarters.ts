@@ -35,6 +35,16 @@ export function clearingLeft(world: World): number {
   return world.quarters ? Math.max(0, world.quarters.readyAt - world.t) : 0;
 }
 
+/**
+ * The vessel she is engaging, at quarters: for now the quarry of the boarding in hand, until she
+ * is taken. In milestone 2, the enemy. Null when not at quarters.
+ */
+export function engaged(world: World): string | null {
+  if (!world.quarters) return null;
+  const ex = world.exercise;
+  return ex?.kind === "board" && !ex.progress.taken ? ex.boarding.vessel : null;
+}
+
 /** "Beat to quarters": at once, and how long until she is cleared for action. */
 export function beatToQuarters(world: World): QuartersAnswer {
   if (world.quarters) return { ok: false, why: "at quarters" };

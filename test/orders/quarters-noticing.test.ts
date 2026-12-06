@@ -1,0 +1,132 @@
+/**
+ * Noticing at quarters (docs/design/quarters.md, Q3). At quarters the vessel engaged is meant to be
+ * close: the master does not warn of standing into danger about her, and the officer of the watch
+ * does not cry out for her, unless the ship will run aboard of her hard. Every other matter is
+ * raised once unless it grows worse, more sail she could carry is not raised, and danger from
+ * anything else is warned of as before.
+ */
+import { describe, expect, it } from "vitest";
+import { createObject } from "../../src/objects/objects.ts";
+import { underWay } from "../../src/objects/motion.ts";
+import { createTrial } from "../../src/exercise/trials.ts";
+import { issueOrder } from "../../src/orders/orders.ts";
+import { reaskWait } from "../../src/orders/officers.ts";
+import { beatToQuarters } from "../../src/orders/quarters.ts";
+import { meantVessels, ours, type GameEvent, type World } from "../../src/orders/world.ts";
+import { frigateAtSea, sail } from "./support.ts";
+
+/**
+ * The hoy trial begun, the ship far out from the buoys and steady on her course, the hoy `ahead`
+ * metres dead ahead on the same course, `closing` m/s slower than the ship: the captain steering
+ * for her himself.
+ */
+function steeringFor(opts: { ahead: number; closing: number; quarters: boolean }): World {
+  const w = createTrial("hoy", 1, { par: false });
+  const ex = w.exercise!;
+  if (ex.kind !== "board") throw new Error("a boarding");
+  ex.progress.started = true;
+  ex.progress.startT = 0;
+  ours(w).ship.x += 20000; // well clear of her buoy and the start line
+  const h = ours(w).ship.heading;
+  issueOrder(w, { kind: "steer", heading: h });
+  sail(w, 120);
+  if (opts.quarters) beatToQuarters(w);
+  const hoy = w.objects.find((o) => o.kind === "hoy")!;
+  const r = (ours(w).ship.heading * Math.PI) / 180;
+  hoy.x = ours(w).ship.x + opts.ahead * Math.sin(r);
+  hoy.y = ours(w).ship.y + opts.ahead * Math.cos(r);
+  underWay(hoy, ours(w).ship.heading, ours(w).ship.u - opts.closing);
+  return w;
+}
+
+const about = (events: GameEvent[], kind: string, object = "hoy") =>
+  events.filter((e) => e.type === "Inquiry" && e.data!.kind === kind && (e.data!.facts as Record<string, string>).object === object);
+const cries = (events: GameEvent[], object = "hoy") => events.filter((e) => e.type === "CloseQuarters" && e.data!.object === object);
+
+describe("the vessels meant to be close", () => {
+  it("at quarters, the quarry of the boarding in hand; not before", () => {
+    const w = steeringFor({ ahead: 300, closing: 0.5, quarters: false });
+    expect(meantVessels(w).has("hoy")).toBe(false);
+    beatToQuarters(w);
+    expect(meantVessels(w).has("hoy")).toBe(true);
+  });
+});
+
+describe("steering for the hoy by hand", () => {
+  it("out of quarters, the master warns that she stands into danger of the hoy", () => {
+    const w = steeringFor({ ahead: 100, closing: 0.4, quarters: false });
+    expect(about(sail(w, 120), "standing-into-danger")).toHaveLength(1);
+  });
+
+  it("at quarters, he says nothing of it: she is meant to be close", () => {
+    const w = steeringFor({ ahead: 100, closing: 0.4, quarters: true });
+    const seen = sail(w, 200);
+    expect(about(seen, "standing-into-danger")).toHaveLength(0);
+    expect(about(seen, "coming-up-hard")).toHaveLength(0); // a firm knock at most
+    expect(cries(seen)).toHaveLength(0);
+  });
+
+  it("at quarters, running up on her stern too fast: the master warns of a hard blow, and the officer of the watch cries out", () => {
+    const w = steeringFor({ ahead: 200, closing: 2.5, quarters: true });
+    const seen = sail(w, 60);
+    const [q] = about(seen, "coming-up-hard");
+    expect(q).toBeDefined();
+    expect(q!.data!.role).toBe("master");
+    expect(q!.data!.proposal).toEqual({ kind: "shiver", groups: ["main"], name: "the main topsail" });
+    expect(cries(seen)).toHaveLength(1);
+  });
+});
+
+describe("other dangers at quarters", () => {
+  it("a buoy dead ahead is warned of as ever", () => {
+    const w = frigateAtSea({ heading: 180, speedKn: 8 });
+    issueOrder(w, { kind: "steer", heading: 180 });
+    beatToQuarters(w);
+    w.objects.push(createObject("can", { id: "7", name: "No. 7", x: ours(w).ship.x, y: ours(w).ship.y - 600 }));
+    const seen = sail(w, 120);
+    expect(about(seen, "standing-into-danger", "7")).toHaveLength(1);
+  });
+});
+
+describe("raising matters again at quarters", () => {
+  it("is once only, unless it grows worse; danger keeps its usual wait", () => {
+    expect(reaskWait({ nature: "harm", raises: 1 }, true)).toBe(Infinity);
+    expect(reaskWait({ nature: "strain", raises: 1 }, true)).toBe(Infinity);
+    expect(reaskWait({ nature: "danger", raises: 1 }, true)).toBe(120);
+    expect(reaskWait({ nature: "harm", raises: 1 })).toBe(600);
+  });
+
+  it("more sail she could carry is not raised at all", () => {
+    const quiet = (quarters: boolean) => {
+      const w = frigateAtSea({ preset: "topsails", heading: 90, windKn: 13 });
+      issueOrder(w, { kind: "steer", heading: 90 });
+      if (quarters) beatToQuarters(w);
+      return sail(w, 900).filter((e) => e.type === "Inquiry" && e.data!.kind === "could-carry-more");
+    };
+    expect(quiet(false).length).toBeGreaterThan(0);
+    expect(quiet(true)).toHaveLength(0);
+  });
+});
+
+describe("what is said and shown", () => {
+  it("the master's words, and the order he proposes", async () => {
+    const { inquiryWords } = await import("../../src/present/text.ts");
+    const w = steeringFor({ ahead: 200, closing: 2.5, quarters: true });
+    expect(inquiryWords({ kind: "coming-up-hard", facts: { object: "hoy", name: "the hoy", speedKn: "4.9" }, proposal: { kind: "shiver", groups: ["main"], name: "the main topsail" } }, w))
+      .toBe("We're coming up on the hoy too fast, sir. As she goes, we shall run aboard of her hard. Shall I shiver the main topsail, sir?");
+    const steer = ours(w).order;
+    issueOrder(w, { kind: "shiver", groups: ["main"], name: "the main topsail" });
+    expect(ours(w).ship.trim.main.mode).toBe("luff");
+    expect(ours(w).order).toBe(steer);
+  });
+
+  it("the god view draws no danger on the quarry at quarters", async () => {
+    const { snapshot } = await import("../../src/inspect/frame.ts");
+    const out = steeringFor({ ahead: 100, closing: 0.4, quarters: false });
+    sail(out, 1);
+    expect(snapshot(out).officers!.reckoning!.danger?.object).toBe("hoy");
+    const at = steeringFor({ ahead: 100, closing: 0.4, quarters: true });
+    sail(at, 1);
+    expect(snapshot(at).officers!.reckoning!.danger).toBeNull();
+  });
+});

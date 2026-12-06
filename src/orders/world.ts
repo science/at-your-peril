@@ -8,7 +8,8 @@
  */
 import { slip, stepMotion } from "../objects/motion.ts";
 import { holdLashed, stepGrapple, type GrappleState } from "./grapnels.ts";
-import { stepQuarters, type Quarters } from "./quarters.ts";
+import { engaged, stepQuarters, type Quarters } from "./quarters.ts";
+import { HARD_KN } from "../exercise/exercise.ts";
 import { sideToLay, targetOf } from "./orders.ts";
 import { norm180, norm360, POINT } from "../core/angles.ts";
 import type { LatLon } from "../core/geo.ts";
@@ -35,7 +36,7 @@ import type { GameEvent, Order, OrderSpec } from "./types.ts";
 // orders.ts imports this module too; each uses the other only inside functions, so the cycle is safe.
 import { issueSteps } from "./orders.ts";
 import { createOfficers, stepOfficers, type Officers } from "./officers.ts";
-import { closestApproaches } from "./reckoning.ts";
+import { closestApproaches, type Approach } from "./reckoning.ts";
 
 export type { GameEvent, Order } from "./types.ts";
 
@@ -107,6 +108,21 @@ export interface Vessel {
 /** Our ship: the one the player commands, always the first in the world. */
 export function ours(world: World): Vessel {
   return world.ships[0]!;
+}
+
+/**
+ * The vessels meant to be close, which no officer warns of for being close: the one the master is
+ * laying her aboard, the one grappled (taken or not, until she is cast off), and at quarters the
+ * vessel engaged (docs/design/quarters.md). Every check of "meant to be close" asks here.
+ */
+export function meantVessels(world: World): Set<string> {
+  const out = new Set<string>();
+  const task = ours(world).crew.task;
+  if (task?.kind === "alongside") out.add(task.vessel);
+  if (world.grapple) out.add(world.grapple.target);
+  const e = engaged(world);
+  if (e) out.add(e);
+  return out;
 }
 
 /** Whether the vessel is ours. */
@@ -420,13 +436,14 @@ function watchFor(world: World, tel: Telemetry): GameEvent[] {
  * At close quarters the officer of the watch cries out, whatever anyone has said before: a buoy or
  * boat her course will touch, under a minute off by dead reckoning. The safety floor no officer's
  * character may remove (docs/design/first-lieutenant.md). Once for each object, until she is clear.
+ * A vessel meant to be close is no danger to cry out about, except the vessel engaged at quarters
+ * when she would be run aboard of hard (docs/design/quarters.md).
  */
 function closeQuarters(world: World): GameEvent[] {
   const w = world.watch, t = world.t, events: GameEvent[] = [];
-  // The vessel the master is laying her aboard, or that is grappled, is no danger to cry out about: she is meant to be close.
-  const task = ours(world).crew.task;
-  const meant = new Set([task?.kind === "alongside" ? task.vessel : "", world.grapple?.target ?? ""]);
-  const touching = closestApproaches(world, CLOSE_QUARTERS * 2).filter((a) => a.touches && !meant.has(a.object));
+  const meant = meantVessels(world), fighting = engaged(world);
+  const cry = (a: Approach) => a.touches && (!meant.has(a.object) || (a.object === fighting && (a.closingKn ?? 0) > HARD_KN));
+  const touching = closestApproaches(world, CLOSE_QUARTERS * 2).filter(cry);
   for (const a of touching) {
     if (a.inSeconds > CLOSE_QUARTERS || w.closeQuarters[a.object]) continue;
     w.closeQuarters[a.object] = true;

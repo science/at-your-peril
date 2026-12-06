@@ -21,7 +21,8 @@ import { bestMadeGoodKn, estimateFinish, madeGoodKn, nextWaypoint, type Waypoint
 import type { FindingKind, OfficerRole, Seen } from "./officers.ts";
 import { issueOrder } from "./orders.ts";
 import { reckon, type Forecast } from "./reckoning.ts";
-import { cloneWorld, type World, ours } from "./world.ts";
+import { cloneWorld, meantVessels, type World, ours } from "./world.ts";
+import { engaged } from "./quarters.ts";
 import { trialInHand } from "../exercise/board.ts";
 import { bearingFrom as bearingBetween, distanceWords, stationPoint } from "../exercise/orders.ts";
 import { bearingTo, relativeBearing } from "../core/relative.ts";
@@ -98,6 +99,7 @@ export const ROLE_OF: Record<string, OfficerRole> = {
   "standing-into-danger": "master", "wrong-side": "master", "finish-early": "master", overstood: "master", "losing-station": "master",
   "not-making-ground": "first-lieutenant", "time-at-risk": "first-lieutenant",
   "board-done": "first-lieutenant", "next-station": "first-lieutenant",
+  "coming-up-hard": "master",
 };
 
 /** What the first lieutenant sees now. Keeps his reckoning up to date first. */
@@ -118,7 +120,7 @@ export function lieutenantChecks(world: World, events: GameEvent[]): Seen[] {
   // His reckoning, when there is something in the sea she could reach within it.
   if (world.objects.length > 0 && withinReach(world)) {
     if (needsReckoning(world, l, ordered, events)) l.reckoning = reckon(world, RECKON_HORIZON);
-    for (const check of [standingIntoDanger(world, l), forecastFailure(world, l, next)]) if (check) out.push(check);
+    for (const check of [standingIntoDanger(world, l), comingUpHard(world, l), forecastFailure(world, l, next)]) if (check) out.push(check);
   } else { l.reckoning = null; l.danger = null; }
   // Hove to, she is not standing on at all: being hove to is the reason she makes no ground.
   const hoveTo = ours(world).crew.manoeuvre?.kind === "heave-to";
@@ -179,10 +181,9 @@ function needsReckoning(world: World, l: LieutenantState, ordered: boolean, even
 function standingIntoDanger(world: World, l: LieutenantState): Seen | null {
   const r = l.reckoning!;
   const now = world.t;
-  // The vessel she is laying aboard, or grappled to (taken or not, until she is cast off), is meant to be close.
-  const task = ours(world).crew.task;
-  const meant = task?.kind === "alongside" ? task.vessel : world.grapple?.target ?? null;
-  const close = r.closest.filter((c) => c.distance < DANGER_CLEARANCE && c.t > now && c.object !== meant).sort((a, b) => a.t - b.t)[0];
+  // The vessel she is laying aboard, grappled to, or engaging at quarters, is meant to be close.
+  const meant = meantVessels(world);
+  const close = r.closest.filter((c) => c.distance < DANGER_CLEARANCE && c.t > now && !meant.has(c.object)).sort((a, b) => a.t - b.t)[0];
   if (!close) { l.danger = null; return null; }
   const o = world.objects.find((x) => x.id === close.object)!;
   if (l.danger?.object !== o.id) l.danger = { object: o.id, ...proposalFor(world, o.id, close.t) };
@@ -191,6 +192,27 @@ function standingIntoDanger(world: World, l: LieutenantState): Seen | null {
     kind: "standing-into-danger", role: "master", nature: "danger", due, level: close.t - now <= DANGER_NEARER ? 1 : 0,
     facts: { object: o.id, name: o.name, touch: close.distance < 3 ? "yes" : "no", ...l.danger.facts },
     proposal: l.danger.proposal,
+  };
+}
+
+/**
+ * At quarters, the forecast runs her aboard of the vessel engaged hard: a blow the exercise would
+ * judge hard, which costs fifteen minutes (quarters.md). He proposes shivering a topsail to take
+ * the way off her: the main, else the next not shivering already; failing that, heave to.
+ */
+function comingUpHard(world: World, l: LieutenantState): Seen | null {
+  const id = engaged(world);
+  if (!id) return null;
+  const now = world.t;
+  const blow = l.reckoning!.events.find((e) => e.type === "Struck" && e.data?.object === id && e.data?.how === "hard" && e.t > now);
+  if (!blow) return null;
+  const o = world.objects.find((x) => x.id === id)!;
+  const sail = (["main", "fore", "mizzen"] as const).find((g) => ours(world).ship.trim[g].mode === "auto");
+  const due = Math.min(Math.max(blow.t - WARN_AHEAD, l.orderAt + SEE_FOR_HIMSELF), blow.t - WARN_AT_ONCE);
+  return {
+    kind: "coming-up-hard", role: "master", nature: "danger", due, level: blow.t - now <= DANGER_NEARER ? 1 : 0,
+    facts: { object: id, name: o.name, speedKn: Number(blow.data!.speedKn).toFixed(1) },
+    proposal: sail ? { kind: "shiver", groups: [sail], name: `the ${sail} topsail` } : { kind: "heave-to" },
   };
 }
 

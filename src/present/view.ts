@@ -210,6 +210,7 @@ export function describeOrder(spec: OrderSpec): string {
     case "bring-to": return `bring to by ${spec.name}`;
     case "lay-aboard": return `lay ${spec.name} aboard${spec.side ? `, on her ${spec.side} side` : ""}`;
     case "quarters": return spec.beat === "to" ? "beat to quarters" : "beat the retreat";
+    case "shiver": return `shiver ${spec.name}`;
   }
 }
 
