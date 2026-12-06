@@ -131,6 +131,16 @@ Record new decisions in `docs/design/decisions.md` as they are made.
   it fixed a false "taken aback" while sail comes in, raised the in-gear limit to 17 knots over
   let fly, and let the master warn of flogging canvas while the hands are busy. Working the sails
   is done; replacing a split sail is postponed (`roadmap.md`).
+- **Done 2026-12-06 (quarters, Q1 to Q5):** `docs/design/quarters.md`, after the user found
+  the officers interrupting a chase of the hoy by hand. The forecasts measure a vessel under way
+  where she will be (`reckoning.ts`). "Beat to quarters" / "clear for action" and "beat the
+  retreat" (`src/orders/quarters.ts`, deck orders and the `quarters` OrderSpec): ten minutes to
+  clear for action, and boarders away waits for it. At quarters the vessel engaged is meant to be
+  close (`meantVessels(world)` in `world.ts`, the one list of vessels meant to be close): the
+  master warns of her only for a hard blow (`coming-up-hard`, proposing `shiver`), every other
+  matter is raised once unless worse, and more sail she could carry not at all. The first
+  lieutenant asks to beat to quarters and to beat the retreat (`QUARTERS_KINDS`). Demo
+  `test/cli/quarters-demo.test.ts`.
 - **Also waiting on the user:** `docs/review/lieutenant-labels.txt`, now only the 15 close calls,
   nearly all the first lieutenant's "we gain nothing on the mark". `npx tsx
   src/cli/lieutenant-corpus.ts import` reads the labels back. Their UAT journals under
@@ -320,9 +330,9 @@ These project-specific rules apply on top of the cycle above:
 `./scripts/test.sh unit|typecheck|trials|viz`. For a single file, `npx vitest run <path>`. Do not
 run test runners by hand when the script covers them.
 
-**Test counts** (keep these current when adding tests): 2089 in 109 files, plus 14 browser tests and
-1 live Jev test skipped by default: architecture 4, cli 172, command 1217, contact 13, core 60, crew
-55, exercise 99, inspect 23, objects 11, orders 215, present 23, sailing 72, sea 3, ship 32, time 14,
+**Test counts** (keep these current when adding tests): 2122 in 112 files, plus 14 browser tests and
+1 live Jev test skipped by default: architecture 4, cli 176, command 1217, contact 13, core 60, crew
+55, exercise 99, inspect 24, objects 11, orders 243, present 23, sailing 72, sea 3, ship 32, time 14,
 trials 19, viz 45, weather 12.
 
 Tests that are slow, costly or that call external services must be **skipped by default** and

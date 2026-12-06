@@ -2,7 +2,9 @@
 
 Status: **built** (2026-12-05; H1 to H6). This replaces `the-hulk.md`, which planned a drifting hulk,
 because the user proposed a quarry under sail (decision log, 2026-12-05). Where this file,
-`the-hulk.md` and `working-up.md` (model 5) differ, this file holds. Research:
+`the-hulk.md` and `working-up.md` (model 5) differ, this file holds. Since 2026-12-06 the boarders
+wait for the ship to be cleared for action, and the officers notice differently at quarters
+(`quarters.md`). Research:
 `docs/references/hulk-drift-and-boarding.md` (laying a ship alongside, grapnels, contact speeds)
 and `docs/references/boarding-under-way.md` (the hoy, matching speed, boarding a ship under way).
 

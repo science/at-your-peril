@@ -1,7 +1,10 @@
 # Quarters: noticing in action
 
-**Status:** approved 2026-12-05 (the user's decisions below). Being built on the branch
-`quarters`: Q1 to Q4 built.
+**Status:** built (2026-12-06; Q1 to Q5), as approved 2026-12-05 (the user's decisions below).
+The demo is `test/cli/quarters-demo.test.ts`. Where the build differs from the plan below: the
+master's hard-blow warning reads the blow from his forecast's own `Struck` events rather than
+from a closing speed of its own (Q1), and its proposal falls back to the next topsail still
+drawing, then heaving to.
 
 ## The problem
 

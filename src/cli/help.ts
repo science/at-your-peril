@@ -189,7 +189,8 @@ ${more("time.md")}`,
                       canvas flogging in a wind that will split it), and dangers on the
                       course: a buoy ahead, a mark on the wrong hand, finishing early,
                       standing on too far, losing the station
-  The first lieutenant  your aims: ground made toward the mark, the time allowed
+  The first lieutenant  your aims: ground made toward the mark, the time allowed; beating to
+                      quarters with a vessel to board, and the retreat with none left
   The officer of the watch  cries out when she is about to touch something
 
 An officer gives a matter a little time before he speaks (a gust is not a reason), then puts a
@@ -209,6 +210,10 @@ Your answer:
 
 The officer of the watch's cry is never silenced. With a Jev key, answer in your own words
 ("I've seen the buoy, I mean to shave it close"): Jev reads it, given the question.
+
+At quarters (beat to quarters) the vessel engaged is meant to be close: they warn of her only
+if she will be run aboard of hard, over a knot and a half. Other matters are raised once unless
+worse; more sail she could carry not at all; buoys and the like as ever.
 ${more("officers.md")}`,
     examples: {
       replies: [["yes", "yes"], ["aye", "yes"], ["make it so", "yes"], ["no", "no"], ["not now", "no"], ["I know it", "noted"], ["I mean to", "noted"],

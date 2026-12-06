@@ -37,8 +37,10 @@ In the game: `help status`.
   and range.
 
 The second line gives the orders in force, what the crew are doing (a tack or wear and its
-stage, or "setting the fore topgallant"), and the mark she is making for. The third gives the clock: paused, or the rate (x5), and the
-auto-pause setting. If you have silenced any kinds of report, a fourth line lists them (see
+stage, or "setting the fore topgallant"), and the mark she is making for. At quarters, a line
+after it says how the clearing for action stands: "At quarters, clearing for action: six minutes
+more", or "At quarters, cleared for action" (see [Boarding the hoy](boarding.md)). Then the
+clock: paused, or the rate (x5), and the auto-pause setting. If you have silenced any kinds of report, a fourth line lists them (see
 [Officers and their questions](officers.md)).
 
 ## Reports

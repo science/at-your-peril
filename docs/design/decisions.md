@@ -3,7 +3,7 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
-## 2026-12-06 (quarters: noticing in action, Q1 to Q4)
+## 2026-12-06 (quarters: noticing in action, Q1 to Q5)
 
 `docs/design/quarters.md`, approved by the user on 2026-12-05 after the master and the officer of
 the watch kept interrupting a captain steering for the hoy. Built so far:
@@ -49,6 +49,10 @@ the watch kept interrupting a captain steering for the hoy. Built so far:
   sir", then "Shall I beat the retreat, sir?", once per spell at quarters. Yes issues the
   `quarters` order. As with every question, while it is unanswered no other is put; any order
   of the captain's own answers it as a no, and beating to quarters by deck order ends it.
+- **Q5:** the REPL demo `test/cli/quarters-demo.test.ts` plays the hoy by hand at quarters (the
+  drum on the first lieutenant's question, a chase steered by the captain in which the master
+  warns of the hoy's buoy but not of the hoy, the hard-blow warning, the boarders, the retreat);
+  help and the player guide (`officers.md` "In action", `boarding.md` "Quarters", `status.md`).
 
 ## 2026-12-06 (C5a: ships touching ships, and the cry at close quarters)
 

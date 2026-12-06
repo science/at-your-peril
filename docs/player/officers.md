@@ -25,7 +25,9 @@ decide.
     past the point where she could fetch the mark on the other tack, and losing her station
     when she should be hove to by the mark boat.
 - **The first lieutenant** (the captain's second in command): your aims. Whether she is making
-  ground toward the mark, and whether she will finish inside the time allowed.
+  ground toward the mark, and whether she will finish inside the time allowed. With a vessel to
+  board and the ship not at quarters, whether to beat to quarters; at quarters with nothing left
+  to engage, whether to beat the retreat (see [In action](#in-action-at-quarters)).
 - **The officer of the watch**: cries out when she is about to touch something ("The Mewstone
   buoy close aboard, right ahead, sir! Her course will touch it.").
 
@@ -93,6 +95,26 @@ Each kind of matter has its own wait, which doubles with each no, up to a limit:
 
 He never raises the same matter twice within a minute. These are game minutes. His memory of
 what you said outlasts changes of course, so altering course and back does not start him again.
+
+## In action: at quarters
+
+From the moment the drum beats (`beat to quarters`, see [Boarding the hoy](boarding.md)), the
+officers notice differently, because closing the enemy is the point:
+
+- **The vessel engaged is meant to be close.** For now that is the hoy you are to board, until
+  she is taken. Neither the master nor the officer of the watch warns of her being close.
+- **The one warning about her is a hard blow.** When the master's reckoning shows the ship
+  running aboard of her at more than a knot and a half, the speed that costs fifteen minutes, he
+  says so: "We're coming up on the hoy too fast, sir. As she goes, we shall run aboard of her
+  hard. Shall I shiver the main topsail, sir?" The officer of the watch cries out for her only
+  then.
+- **Every other matter is raised once,** unless it grows worse. Only a danger is raised again
+  after a no, as usual.
+- **More sail she could carry is not raised at all.** Your fighting sail is your own choice.
+- **Anything else in the sea is warned of as ever:** her buoy, the start line's buoys.
+
+Laying her aboard, or grappled to her, the master leaves her out of his warnings at any time:
+he is laying her alongside, or she is lashed there.
 
 ## Seeing what they see
 
