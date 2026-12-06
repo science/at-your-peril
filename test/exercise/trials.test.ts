@@ -25,7 +25,7 @@ describe("the sea-trials library", () => {
       const ex = w.exercise!;
       const named = ex.kind === "course"
         ? [...ex.course.start, ...ex.course.finish, ...ex.course.legs.flatMap((l) => (l.kind === "mark" ? [l.mark] : l.ends))]
-        : [ex.station.object];
+        : [ex.station.object, ...(ex.station.start ?? [])];
       for (const id of named) expect(ids.has(id), `${name}: ${id}`).toBe(true);
     }
   });
@@ -105,6 +105,18 @@ describe("judging a trial in the world", () => {
     expect(w.exercise!.progress.penalties).toBe(900);
   });
 
+  it("bring-to: the clock waits for her to cross the start line, seven cables to leeward of the boat", () => {
+    const w = createTrial("bring-to", 1, { par: false });
+    const ex = w.exercise!;
+    if (ex.kind !== "station") throw new Error("a station trial");
+    expect(ex.progress.started).toBe(false);
+    const [a, b] = ex.station.start!.map((id) => w.objects.find((o) => o.id === id)!);
+    expect(a!.name).toBe("the larboard start buoy");
+    expect(b!.name).toBe("the starboard start buoy");
+    const boat = w.objects.find((o) => o.id === "boat")!;
+    expect(Math.hypot((a!.x + b!.x) / 2 - boat.x, (a!.y + b!.y) / 2 - boat.y) / 185.2).toBeCloseTo(7, 1);
+  });
+
   it("bring-to: heave to within a cable of the mark boat and hold station three minutes", () => {
     const w = createTrial("bring-to", 1, { par: false });
     issueOrder(w, { kind: "make-sail", preset: "plain sail" });
@@ -116,7 +128,7 @@ describe("judging a trial in the world", () => {
   });
 
   it("left alone, or with only more sail made, she crosses the start line well inside its ends", () => {
-    for (const name of ["windward-leeward", "triangle", "out-and-back", "narrows"]) {
+    for (const name of ["windward-leeward", "triangle", "out-and-back", "narrows", "bring-to"]) {
       for (const plain of [false, true]) {
         const w = createTrial(name, 1, { par: false });
         if (plain) issueOrder(w, { kind: "make-sail", preset: "plain sail" });
@@ -124,9 +136,8 @@ describe("judging a trial in the world", () => {
         for (let i = 0; i < 15 * 120 && !w.exercise!.progress.started; i++) events.push(...stepWorld(w));
         expect(w.exercise!.progress.started, `${name}${plain ? " with plain sail" : ""}`).toBe(true);
         const ex = w.exercise!;
-        if (ex.kind !== "course") continue;
         // Where she crossed: well inside both ends (a cable-wide margin of 50 m at either end).
-        const [a, b] = ex.course.start.map((id) => w.objects.find((o) => o.id === id)!);
+        const [a, b] = (ex.kind === "course" ? ex.course.start : ex.station.start!).map((id) => w.objects.find((o) => o.id === id)!);
         const len = Math.hypot(b!.x - a!.x, b!.y - a!.y);
         const f = ((w.ship.x - a!.x) * (b!.x - a!.x) + (w.ship.y - a!.y) * (b!.y - a!.y)) / (len * len);
         expect(f * len, `${name}${plain ? " with plain sail" : ""}`).toBeGreaterThan(50);

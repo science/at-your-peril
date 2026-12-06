@@ -117,14 +117,13 @@ lower ones, and `test/architecture.test.ts` enforces this.
   station cannot have a stream while the others have none. `out-and-back-tide` remains a
   practice scenario. Days with a stream over the whole board can come later.
 - **Starting and stopping a task.**
-  - A course task begins when she crosses its start line the right way with no task active.
-    This matches today's rule that the clock starts at the start line.
+  - A task begins when she crosses its start line the right way with no task active. This
+    matches the rule that the clock starts at the start line. Every task has one: bring to was
+    given a start line seven cables to leeward of the mark boat after UAT (2026-12-05), and the
+    hulk and the boat ahead will have one too.
   - Any task can also be armed with the session command `begin the narrows`. Plain speech ("we'll
     try the narrows") can join the lexicon later; for now `begin`, `abandon` and `board` are
     session commands, which the command log records, so replays reproduce them.
-  - A station task (bring to) begun from anywhere starts its clock when she comes within the
-    distance its single trial starts her at (a mile of the mark boat), so her time is fair
-    against par.
   - "Abandon the trial" ends the active task as not accomplished. Abandoning never removes
     anything already saved.
 - **Par for each station** is worked out when the board loads. For each station the world is

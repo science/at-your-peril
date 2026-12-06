@@ -315,6 +315,7 @@ function drawCourse(s: Scene, c: Camera, ex: ExerciseFrame): void {
     g.moveTo(a.x, a.y).lineTo(b.x, b.y).stroke({ width: 2, color, alpha: 0.9 });
     label(s, text, (a.x + b.x) / 2 + 6, (a.y + b.y) / 2 + 6, color, 11);
   };
+  if (ex.start && !ex.finish) line(ex.start, pr.started ? COLORS.done : COLORS.start, "start");
   if (ex.start && ex.finish) {
     const same = ex.start.every((p, i) => p.x === ex.finish![i]!.x && p.y === ex.finish![i]!.y);
     if (same) line(ex.start, pr.started ? COLORS.finish : COLORS.start, pr.started ? "finish" : "start / finish");

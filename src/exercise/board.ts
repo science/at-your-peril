@@ -17,8 +17,7 @@ import { APOLLO } from "../ship/classes/apollo.ts";
 import { belay, estimateWeatherliness } from "../orders/orders.ts";
 import { orderHelm } from "../crew/master.ts";
 import { createWorld, type World } from "../orders/world.ts";
-import { crossesStart } from "./course.ts";
-import { exerciseObjects, type Exercise } from "./exercise.ts";
+import { crossesExerciseStart, exerciseObjects, type Exercise } from "./exercise.ts";
 import { computePar } from "./par.ts";
 import { unfinishedResult, type TaskResult } from "./result.ts";
 import { newProgress, progressAfter, type Progress } from "./progress.ts";
@@ -99,7 +98,10 @@ export function stationOf(id: string): string | null {
 function namespaced(ex: Exercise, sid: string): Exercise {
   const e = structuredClone(ex);
   const ns = (id: string) => `${sid}/${id}`;
-  if (e.kind === "station") e.station.object = ns(e.station.object);
+  if (e.kind === "station") {
+    e.station.object = ns(e.station.object);
+    if (e.station.start) e.station.start = e.station.start.map(ns) as [string, string];
+  }
   else {
     const c = e.course;
     c.start = [ns(c.start[0]), ns(c.start[1])];
@@ -146,11 +148,6 @@ export function createBoard(seed = 1, opts: { day?: number; wind?: number; par?:
     const s0 = startPose(layout);
     const start = { ...place(s0, wind, at), heading: norm360(s0.heading + wind - WIND_FROM) };
     const exercise = namespaced(layout.exercise, st.trial);
-    if (exercise.kind === "station") {
-      // Begun from anywhere, its clock starts as she comes as near as the single trial starts her.
-      const o = objects.find((x) => x.id === exercise.station.object)!;
-      exercise.station.startWithin = Math.hypot(start.x - o.x, start.y - o.y);
-    }
     return { id: st.trial, title: spec.title, short: st.short, exercise, start };
   });
   const start = inWind(wind, 0, -2 * CABLE);
@@ -201,7 +198,6 @@ export function beginStation(world: World, id: string): string | null {
   if (cur && cur.progress.started && cur.trial !== id) return `We're in the middle of ${lowerFirst(cur.title)}, sir. Shall we give it up first?`;
   if (cur && cur.progress.started) return `We're sailing ${lowerFirst(cur.title)} now, sir.`;
   world.exercise = structuredClone(s.exercise);
-  if (world.exercise.kind === "station") Object.assign(world.exercise.progress, { started: false, startT: null });
   return null;
 }
 
@@ -234,7 +230,7 @@ export function stepBoard(world: World, p0: Pt, p1: Pt, touched: string[]): void
   for (const id of touched) if (stationOf(id) && !marks.includes(id)) b.passage.push({ object: id, t: world.t });
   if (inHand) return;
   for (const s of b.stations) {
-    if (s.exercise.kind === "course" && crossesStart(s.exercise.course, world.objects, p0, p1)) {
+    if (crossesExerciseStart(s.exercise, world.objects, p0, p1)) {
       world.exercise = structuredClone(s.exercise);
       return;
     }

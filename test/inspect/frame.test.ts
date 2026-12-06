@@ -177,6 +177,8 @@ describe("a sea trial in the frame", () => {
     const ex = snapshot(createTrial("bring-to", 1, { par: false })).exercise!;
     expect(ex.kind).toBe("station");
     expect(ex.station).toMatchObject({ within: 185.2, hold: 180 });
+    expect(ex.start).toHaveLength(2); // its start line
+    expect(ex.finish).toBeNull();
     expect(snapshot(frigateAtSea()).exercise).toBeNull();
   });
 

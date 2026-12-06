@@ -3,6 +3,16 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-05 (every exercise has a start line)
+
+- **Bring to by the mark boat now starts at a start line**, two can buoys eight cables apart
+  across the wind, seven cables to leeward of the boat. In UAT the user began with bring to and
+  could not tell what started it. Its clock had been started by an unmarked ring a mile round
+  the boat after `begin`, and sailing up to it without `begin` never started it at all. The ring
+  is gone. Every exercise now begins the same way, by crossing its start line, and the hulk and
+  the boat ahead will follow the rule.
+- The single bring-to trial uses the same line, so its par and the board's agree.
+
 ## 2026-12-04 (working up W3 built: saved progress)
 
 - **Progress is saved after every result**, not only at the day's end, so quitting never loses an

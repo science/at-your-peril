@@ -93,7 +93,11 @@ export function trialOrders(world: World, ex = world.exercise): string[] {
     steps.push(`and finish between ${obj(c.finish[0]).name} and ${obj(c.finish[1]).name}${same ? "" : `, ${where(line, waypoint(c, world.objects, c.legs.length), "the start")}`}.`);
   } else {
     const s = ex.station, o = obj(s.object), hold = Math.round(s.hold / 60);
-    steps.push(`go to ${o.name}, ${OBJECT_KINDS[o.kind].describe}, ${where(world.ship, o, "you")};`);
+    if (s.start) {
+      const [a, b] = [obj(s.start[0]), obj(s.start[1])];
+      steps.push(`sail between ${a.name} and ${b.name}, which mark the start;`);
+      steps.push(`work up to ${o.name}, ${OBJECT_KINDS[o.kind].describe}, ${where({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }, o, "the start")};`);
+    } else steps.push(`go to ${o.name}, ${OBJECT_KINDS[o.kind].describe}, ${where(world.ship, o, "you")};`);
     steps.push(`and there bring to within ${distanceWords(s.within)} of her and hold her there ${NUMBERS[hold] ?? hold} minutes.`);
   }
   // The task, as one paragraph of numbered lines.
@@ -113,8 +117,9 @@ export function trialOrders(world: World, ex = world.exercise): string[] {
 /** Where a station lies: the middle of its start line, or the object it is kept by. */
 export function stationPoint(world: World, ex: Exercise): Pt {
   const at = (id: string) => world.objects.find((o) => o.id === id)!;
-  if (ex.kind === "station") return at(ex.station.object);
-  const [a, b] = [at(ex.course.start[0]), at(ex.course.start[1])];
+  const line = ex.kind === "course" ? ex.course.start : ex.station.start;
+  if (!line) return at((ex as Exercise & { kind: "station" }).station.object);
+  const [a, b] = [at(line[0]), at(line[1])];
   return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
 }
 

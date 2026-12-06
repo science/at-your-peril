@@ -7,17 +7,17 @@ import type { Hand } from "../core/marks.ts";
 import { sideOf, type Pt } from "../core/shapes.ts";
 import type { RouteLeg } from "../crew/pilot.ts";
 import type { SeaObject } from "../objects/objects.ts";
-import { createProgress, legRay, stepCourse, waypoint, type Course, type CourseEvent, type CourseProgress } from "./course.ts";
+import { createProgress, crossesLineToward, crossesStart, legRay, stepCourse, waypoint, type Course, type CourseEvent, type CourseProgress } from "./course.ts";
 import { finishedResult, PENALTY_PER_TOUCH, type TaskResult } from "./result.ts";
 
 export { PENALTY_PER_TOUCH };
 
 /**
  * Keep station by an object: within `within` (m), with less than `maxSpeed` (m/s) through the
- * water, for `hold` seconds. With `startWithin`, the clock starts only when she first comes that
- * near the object (on the working-up board, where she may begin it from anywhere).
+ * water, for `hold` seconds. With a `start` line (its two ends' ids), the clock starts as she
+ * crosses it toward the object, as a course's does; without one, at once.
  */
-export interface Station { object: string; within: number; hold: number; maxSpeed: number; upwind: number; startWithin?: number }
+export interface Station { object: string; within: number; hold: number; maxSpeed: number; upwind: number; start?: [string, string] }
 
 export interface StationProgress {
   started: boolean;
@@ -59,14 +59,22 @@ export function courseExercise(trial: string, title: string, course: Course, par
 }
 
 export function stationExercise(trial: string, title: string, station: Station, parSail = "plain sail"): Exercise {
-  return { trial, title, par: null, parSail, limit: null, expired: false, result: null, kind: "station", station, progress: { started: true, startT: 0, heldFor: 0, finished: false, finishT: null, penalties: 0 } };
+  return { trial, title, par: null, parSail, limit: null, expired: false, result: null, kind: "station", station, progress: { started: !station.start, startT: station.start ? null : 0, heldFor: 0, finished: false, finishT: null, penalties: 0 } };
 }
 
 /** The objects a trial is about: touching any of them costs a penalty. */
 export function exerciseObjects(ex: Exercise): string[] {
-  if (ex.kind === "station") return [ex.station.object];
+  if (ex.kind === "station") return [ex.station.object, ...(ex.station.start ?? [])];
   const c = ex.course;
   return [...c.start, ...c.finish, ...c.legs.flatMap((l) => (l.kind === "mark" ? [l.mark] : l.ends))];
+}
+
+/** Whether her track p0 → p1 crosses the exercise's start line the right way (never, for one without a line). */
+export function crossesExerciseStart(ex: Exercise, objects: readonly SeaObject[], p0: Pt, p1: Pt): boolean {
+  if (ex.kind === "course") return crossesStart(ex.course, objects, p0, p1);
+  if (!ex.station.start) return false;
+  const [a, b] = ex.station.start.map((id) => pos(objects, id)) as [Pt, Pt];
+  return crossesLineToward(a, b, pos(objects, ex.station.object), p0, p1);
 }
 
 /** One step: her track from p0 to p1, her speed through the water, and the objects she began touching. */
@@ -104,7 +112,7 @@ function judge(ex: Exercise, objects: readonly SeaObject[], p0: Pt, p1: Pt, spee
   const o = objects.find((x) => x.id === s.object)!;
   const off = Math.hypot(p1.x - o.x, p1.y - o.y);
   if (!sp.started) {
-    if (s.startWithin === undefined || off > s.startWithin) return events;
+    if (!crossesExerciseStart(ex, objects, p0, p1)) return events;
     sp.started = true;
     sp.startT = t;
     events.push({ t, type: "StartCrossed" });

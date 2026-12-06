@@ -211,7 +211,8 @@ Con her yourself with the usual orders, or let the master do it:
 Marks go by name ("No. 1", "the mark boat", "the pin") or by role ("the weather mark").
 
 The rules:
-  - The clock starts as she crosses the start line and stops at the finish.
+  - The clock starts as she crosses the start line and stops at the finish. Bring to has a start
+    line too, seven cables to leeward of the mark boat; its clock stops when she has held station.
   - Leave each mark on the side the orders say. Pass it on the wrong side and you must go back
     round it ("unwinding"); the master will warn you before it happens.
   - Touching a buoy or boat adds 15 minutes.
@@ -235,7 +236,6 @@ Every sea trial laid out as a station on one sea, to be sailed in the order you 
 
   board                       each exercise: where it lies, the time allowed, its best, and today
   begin the narrows           lay out an exercise: its clock starts as she crosses its start line
-                              (bring to: its clock starts as she comes within a mile of the boat)
   abandon                     give up the exercise in hand; it is recorded as not accomplished
   orders                      the Port Admiral's orders: the exercise in hand, or the whole board
   course                      the legs of the exercise in hand
@@ -243,7 +243,9 @@ Every sea trial laid out as a station on one sea, to be sailed in the order you 
 How it works:
   - The exercises lie across and down the wind from the rendezvous, two to four miles apart,
     laid from the day's wind, so a weather mark is always to windward. Day one's wind is NE.
-  - Crossing an exercise's start line with none in hand begins it: you need not say begin.
+  - Every exercise has a start line (green in the god view). Crossing it toward the course with
+    none in hand begins it and starts the clock: you need not say begin. The rendezvous plays no
+    part in it.
   - Sail there yourself, or begin it and say "sail the course": the master takes her there,
     over the start line and round.
   - The marks of the exercise in hand keep their plain names ("No. 1", "the mark boat").

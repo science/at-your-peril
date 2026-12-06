@@ -5,7 +5,7 @@
  * presentation cannot change what happens.
  */
 import { distanceWords } from "../core/distance.ts";
-import { allowedWords, distanceWords as metresInWords } from "../exercise/orders.ts";
+import { allowedWords } from "../exercise/orders.ts";
 import { stationOf, trialInHand } from "../exercise/board.ts";
 import { exerciseObjects } from "../exercise/exercise.ts";
 import { compassName, describeRelative, norm180 } from "../core/angles.ts";
@@ -134,11 +134,7 @@ export function describeEvent(e: GameEvent, world: World): string | null {
       }
     }
     case "ContactEnded": return null;
-    case "StartCrossed": {
-      const ex = world.exercise;
-      if (ex?.kind !== "station" || ex.station.startWithin === undefined) return "We're across the line, sir, and I've noted the time.";
-      return `We're within ${metresInWords(ex.station.startWithin)} of ${objectName(world, ex.station.object)}, sir, and I've noted the time.`;
-    }
+    case "StartCrossed": return "We're across the line, sir, and I've noted the time.";
     case "MarkRounded": return `${objectName(world, d.mark)} rounded, sir: ${duration(Number(d.elapsed))}.`;
     case "GatePassed": return `Through the gate, sir: ${duration(Number(d.elapsed))}.`;
     case "WrongSide": return `We've gone the wrong side of ${objectName(world, d.mark)}, sir! It's to be left to ${d.side}. We must go back round it.`;

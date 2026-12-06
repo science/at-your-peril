@@ -22,8 +22,9 @@ Each starts with Apollo under topsails, three cables short of the start line.
   beat, two reaches and a wear at the wing mark.
 - `npm start narrows`: four buoys three cables apart across the wind, passed alternately
   (No. 1 to larboard, No. 2 to starboard, and so on), then the finish line.
-- `npm start bring-to`: work up to the mark boat, a mile to windward, heave to within a cable
-  of her, and hold that station for three minutes.
+- `npm start bring-to`: cross the start line between the larboard and starboard start buoys,
+  work up to the mark boat seven cables to windward of it, heave to within a cable of her, and
+  hold that station for three minutes.
 
 To sail them all on one sea, in the order you choose, with the day's results kept, see
 [Working up](working-up.md): `npm start working-up`.
@@ -58,6 +59,8 @@ one mark, he asks which.
 ## The rules
 
 - **The clock** starts when she crosses the start line and stops when she crosses the finish.
+  For bring to, it stops when she has held her station three minutes, and her time is the time
+  it took her to take it up.
   The time at each mark (the split) is recorded.
 - **Rounding.** Each mark must be left on the side the orders say. The test is the one used in
   yacht racing: imagine a string tied to her stern, following her track; drawn tight, it must

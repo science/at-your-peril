@@ -148,7 +148,7 @@ export interface ExerciseFrame {
   trial: string;
   title: string;
   kind: "course" | "station";
-  /** Start and finish lines' ends; null for a station. */
+  /** Start and finish lines' ends; a station has a start line (if any) and no finish. */
   start: [Pt, Pt] | null;
   finish: [Pt, Pt] | null;
   /** Each leg: a mark with the side it is left to and the bearing of its rounding ray, or a gate. */
@@ -413,8 +413,10 @@ function exerciseFrame(world: World): ExerciseFrame | null {
   const elapsed = startT === null ? null : (p.finishT ?? world.t) - startT;
   const total = p.finished && startT !== null ? p.finishT! - startT + p.penalties : null;
   if (ex.kind === "station") {
+    const line: [Pt, Pt] | null = ex.station.start ? [at(ex.station.start[0]), at(ex.station.start[1])] : null;
     return {
-      ...base, kind: "station", start: null, finish: null, legs: [], path: [], clearance: 0,
+      ...base, kind: "station", start: line, finish: null, legs: [], clearance: 0,
+      path: line ? [{ x: (line[0].x + line[1].x) / 2, y: (line[0].y + line[1].y) / 2 }, at(ex.station.object)] : [],
       station: { at: at(ex.station.object), within: ex.station.within, hold: ex.station.hold, maxSpeed: ex.station.maxSpeed },
       progress: { started: p.started, leg: 0, elapsed, penalties: p.penalties, finished: p.finished, total, splits: [], held: ex.progress.heldFor },
     };

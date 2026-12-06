@@ -77,10 +77,14 @@ export function legRay(course: Course, objects: readonly SeaObject[], i: number)
 /** The side of a line (a→b) she must cross to, given a point on the side she comes from. */
 const awayFrom = (a: Pt, b: Pt, from: Pt) => -sideOf(a, b, from) as -1 | 1;
 
+/** Whether her track p0 → p1 crosses the line a→b toward the side `toward` lies on. */
+export function crossesLineToward(a: Pt, b: Pt, toward: Pt, p0: Pt, p1: Pt): boolean {
+  return lineCrossing(a, b, p0, p1) === -awayFrom(a, b, toward);
+}
+
 /** Whether her track p0 → p1 crosses the start line the right way, toward the first leg. */
 export function crossesStart(course: Course, objects: readonly SeaObject[], p0: Pt, p1: Pt): boolean {
-  const [s0, s1] = [at(objects, course.start[0]), at(objects, course.start[1])];
-  return lineCrossing(s0, s1, p0, p1) === -awayFrom(s0, s1, waypoint(course, objects, 0));
+  return crossesLineToward(at(objects, course.start[0]), at(objects, course.start[1]), waypoint(course, objects, 0), p0, p1);
 }
 
 /** One step of her track, p0 → p1, at time t. Updates `p` and returns what happened. */

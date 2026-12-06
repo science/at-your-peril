@@ -58,7 +58,8 @@ describe("the orders for a sea trial", () => {
 
   it("for bringing to: the boat, where she lies, how close and for how long", () => {
     const t = text("bring-to");
-    expect(t).toMatch(/the mark boat, a moored boat with a flag, a mile NE by N of you/);
+    expect(t).toMatch(/1\. sail between the larboard start buoy and the starboard start buoy, which mark the start;/);
+    expect(t).toMatch(/2\. work up to the mark boat, a moored boat with a flag, seven cables NE of the start;/);
     expect(t).toMatch(/bring to within a cable of her and hold her there three minutes/);
   });
 });

@@ -98,21 +98,30 @@ describe("the working-up board", () => {
     expect(abandonTrial(w)).toBeNull();
   });
 
-  it("a station trial (bring to) begun by order starts its clock as she comes as near as its start puts her", () => {
+  it("bring to has a start line too: crossing it with no trial in hand begins it and starts the clock", () => {
+    const w = board();
+    placeAtStation(w, "bring-to");
+    expect(w.exercise).toBeNull();
+    const events: GameEvent[] = [];
+    for (let i = 0; i < 2400 && !events.some((e) => e.type === "StartCrossed"); i++) events.push(...stepWorld(w));
+    expect(w.exercise!.trial).toBe("bring-to");
+    expect(w.exercise!.progress).toMatchObject({ started: true, startT: w.t });
+  });
+
+  it("bring to begun by order from the rendezvous starts its clock at its start line, not at once", () => {
     const w = board();
     beginStation(w, "bring-to");
     const ex = w.exercise!;
     if (ex.kind !== "station") throw new Error("a station trial");
     expect(ex.progress.started).toBe(false);
-    const boat = obj(w, "bring-to/boat"), st = w.board!.stations.find((s) => s.id === "bring-to")!;
-    expect(ex.station.startWithin).toBeCloseTo(Math.hypot(st.start.x - boat.x, st.start.y - boat.y), 0);
+    expect(ex.station.start).toEqual(["bring-to/start-l", "bring-to/start-r"]);
     issueOrder(w, { kind: "make-sail", preset: "plain sail" });
     issueOrder(w, { kind: "bring-to", target: "bring-to/boat", name: "the mark boat" });
-    const events: GameEvent[] = [];
-    for (let i = 0; i < 120 * 60 && !ex.progress.started; i++) events.push(...stepWorld(w));
-    expect(events.some((e) => e.type === "StartCrossed")).toBe(true);
-    expect(Math.hypot(w.ship.x - boat.x, w.ship.y - boat.y)).toBeLessThanOrEqual(ex.station.startWithin!);
-    expect(ex.progress.startT).toBe(w.t);
+    for (let i = 0; i < 120 * 60 && !ex.progress.started; i++) stepWorld(w);
+    expect(ex.progress.started).toBe(true);
+    // She is at the line: about seven cables short of the boat.
+    const boat = obj(w, "bring-to/boat");
+    expect(Math.hypot(w.ship.x - boat.x, w.ship.y - boat.y) / 185.2).toBeCloseTo(7, 0);
   });
 
   it("finds a station by its name", () => {

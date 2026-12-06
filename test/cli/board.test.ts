@@ -34,9 +34,9 @@ describe("the working-up board in the REPL", () => {
     expect(execute(s, "board").join("\n")).toMatch(/\[ \] The narrows: .* today: given up/);
   });
 
-  it("begin a station trial: its clock starts as she comes within a mile or so of the boat", () => {
+  it("begin bring to: like every exercise, its clock starts as she crosses its start line", () => {
     const s = session();
-    expect(execute(s, "begin bring to")).toEqual(["Very good, sir: bring to by the mark boat. The clock starts as she comes within a mile of the mark boat."]);
+    expect(execute(s, "begin bring to")).toEqual(["Very good, sir: bring to by the mark boat. The clock starts as she crosses the start line."]);
   });
 
   it("board and the orders mark what was accomplished on an earlier day, with its best", () => {

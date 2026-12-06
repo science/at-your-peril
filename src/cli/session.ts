@@ -475,11 +475,7 @@ function begin(s: Session, name: string): string[] {
   if (!st) return ["There's no such exercise in our orders, sir. Type board for the list."];
   const refused = beginStation(world, st.id);
   if (refused) return [refused];
-  const ex = st.exercise;
-  const when = ex.kind === "station"
-    ? `as she comes within ${distanceInWords(ex.station.startWithin ?? 0)} of ${world.objects.find((o) => o.id === ex.station.object)?.name ?? "the mark"}`
-    : "as she crosses the start line";
-  return [`Very good, sir: ${lowerFirst(st.title)}. The clock starts ${when}.`];
+  return [`Very good, sir: ${lowerFirst(st.title)}. The clock starts as she crosses the start line.`];
 }
 
 /** `board`: every exercise on the working-up board, where it lies, and how it has gone today. */

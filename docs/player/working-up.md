@@ -32,9 +32,8 @@ first day's wind is north-east, force 4, as in the single trials.
 - `board`: every exercise, with its bearing and distance from the ship, the time allowed, and
   how it has gone today. A tick marks one accomplished today, with its best grade and time.
 - `begin <exercise>`: lay out an exercise, for example `begin the narrows` or
-  `begin windward and leeward`. For a course, its clock starts when she crosses its start
-  line. For bring to by the mark boat, the clock starts when she comes within a mile of the boat,
-  as near as the single trial starts her, so her time can be set against the master's.
+  `begin windward and leeward`. Its clock starts when she crosses its start line, as for every
+  exercise.
 - `abandon`: give up the exercise in hand. It is recorded as not accomplished, and you may take
   another.
 - `orders`: the Port Admiral's orders: those for the exercise in hand, or for the whole board
@@ -43,8 +42,11 @@ first day's wind is north-east, force 4, as in the single trials.
 
 ## How an exercise begins
 
-You need not say `begin` for a course. Crossing an exercise's start line the right way, with no
-exercise in hand, begins it and starts the clock. Saying `begin` first lets the master sail it
+Every exercise, bring to included, has a start line between two buoys, drawn green in the god
+view, and the Port Admiral's orders say where each start lies from the rendezvous. You need not
+say `begin`. Crossing an exercise's start line toward its course, with no exercise in hand,
+begins it and starts the clock. Nothing starts at the rendezvous; it is only where the day begins
+and ends. Saying `begin` first lets the master sail it
 for you: `begin the narrows`, then `sail the course`, and he takes her to the start line, over
 it and round.
 
