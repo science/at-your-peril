@@ -30,6 +30,10 @@ describe("the master's sail table", () => {
     });
   }
 
+  it("is not made stale by the sail ladder, which plays no part in her sailing", () => {
+    expect(classFingerprint({ ...APOLLO, sailLadder: ["bare poles"] })).toBe(classFingerprint(APOLLO));
+  });
+
   it("is ignored for a class that has changed since it was made", () => {
     const changed = { ...APOLLO, presets: { ...APOLLO.presets, "new plan": [] } };
     expect(tabledPlan(changed, "all sail", 4, 180)).toBeNull();

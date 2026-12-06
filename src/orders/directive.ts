@@ -6,6 +6,7 @@
  * Only things the captain perceives can be referred to: marks are named by their object id.
  */
 import type { Hand } from "../core/marks.ts";
+import type { SailChange } from "../ship/plans.ts";
 
 /** Who the order is addressed to. Defaulted by the order when the captain names no one. */
 export type Role = "master" | "first-lieutenant" | "officer-of-the-watch" | "helmsman";
@@ -32,6 +33,12 @@ export type Intent =
   | { kind: "make-sail"; preset: string }
   /** "Make all sail she can carry": a standing order; the master keeps the sail he judges best set. */
   | { kind: "carry-sail" }
+  /**
+   * A step from the sail she carries: "shorten sail" (less), "make more sail" (more), "take
+   * another reef" (reef), "shake out a reef" (unreef). Resolved to a plan when compiled, against
+   * the plan she is making or has set, as a relative course is against her heading.
+   */
+  | { kind: "shift-sail"; by: SailChange }
   | { kind: "beat-to"; bearing: number; distanceNm: number }
   | { kind: "sail-course" }
   | { kind: "round"; mark: string; side?: Hand }

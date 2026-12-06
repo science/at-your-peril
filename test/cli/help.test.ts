@@ -17,7 +17,8 @@ import { replyOffline } from "../../src/command/replies.ts";
 
 const ROOT = join(import.meta.dirname, "..", "..");
 const PLAYER = join(ROOT, "docs", "player");
-const trial = () => createSession(SCENARIOS["triangle"]!.create(1), { scenario: "triangle", seed: 1 });
+// Par is left out: no example needs it, and working it out for every example took most of a minute.
+const trial = () => createSession(SCENARIOS["triangle"]!.create(1, { par: false }), { scenario: "triangle", seed: 1 });
 
 describe("help in the game", () => {
   it("help gives a quick reference and lists every topic with how to ask for it", () => {

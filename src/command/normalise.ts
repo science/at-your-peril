@@ -37,6 +37,7 @@ export function normalise(line: string): Normalised {
   }
   s = s.toLowerCase()
     .replace(/°/g, " degrees ")
+    .replace(/\bdegs?\b\.?/g, "degrees").replace(/\bpts?\b\.?/g, "points")
     .replace(/\b1\/4\b/g, "¼").replace(/\b1\/2\b/g, "½").replace(/\b3\/4\b/g, "¾")
     .replace(/\bno\.\s*(\d)/g, "no $1")
     .replace(/\b(?:[nsew]\.){1,3}/g, (m) => m.replace(/\./g, ""))

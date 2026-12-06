@@ -73,6 +73,12 @@ export function effectiveSailArea(spec: SailSpec, state: SailState): number {
   return spec.area * (spec.reefFactors[state.reef] ?? spec.reefFactors[spec.reefFactors.length - 1]!);
 }
 
+/** The canvas a plan sets (m², reefs taken in), whole sails assumed. */
+export function presetArea(cls: ShipClass, preset: string): number {
+  const plan = resolvePreset(cls, preset);
+  return cls.sails.reduce((sum, spec) => sum + effectiveSailArea(spec, { ...plan[spec.id]!, lost: false }), 0);
+}
+
 export function setSailArea(ship: ShipState, cls: ShipClass): number {
   return cls.sails.reduce((sum, spec) => sum + effectiveSailArea(spec, ship.sails[spec.id]!), 0);
 }

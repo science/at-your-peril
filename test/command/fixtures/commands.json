@@ -1138,6 +1138,84 @@
       "model": []
     },
     {
+      "id": "shorten-sail",
+      "section": "sails",
+      "status": "active",
+      "canonical": "shorten sail",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "shift-sail",
+          "by": "less"
+        }
+      },
+      "lexicon": [
+        "shorten sail",
+        "take in sail",
+        "reduce sail",
+        "shorten sail to slow us down"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "make-more-sail",
+      "section": "sails",
+      "status": "active",
+      "canonical": "make more sail",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "shift-sail",
+          "by": "more"
+        }
+      },
+      "lexicon": [
+        "make more sail",
+        "set more sail"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "take-another-reef",
+      "section": "sails",
+      "status": "active",
+      "canonical": "take another reef",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "shift-sail",
+          "by": "reef"
+        }
+      },
+      "lexicon": [
+        "take another reef",
+        "take in a reef"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "shake-out-a-reef",
+      "section": "sails",
+      "status": "active",
+      "canonical": "shake out a reef",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "shift-sail",
+          "by": "unreef"
+        }
+      },
+      "lexicon": [
+        "shake out a reef",
+        "let out a reef"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
       "id": "beat-ne-5",
       "section": "manoeuvres",
       "status": "active",
@@ -1511,8 +1589,7 @@
         "verb": "make-sail"
       },
       "lexicon": [
-        "make sail",
-        "set more sail"
+        "make sail"
       ],
       "jev": [],
       "model": []

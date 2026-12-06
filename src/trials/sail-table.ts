@@ -34,9 +34,13 @@ export const TABLE_FORCES = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
 /** From four points off the wind to dead before it, by half points. */
 export const TABLE_TWAS = Array.from({ length: 25 }, (_, i) => (8 + i) * (POINT / 2));
 
-/** A short hash of everything in the class: hull, rig, sails, presets. */
+/**
+ * A short hash of everything in the class that bears on her sailing: hull, rig, sails, presets.
+ * The sail ladder (the steps of "shorten sail") is left out: it changes no speed or strain.
+ */
 export function classFingerprint(cls: ShipClass): string {
-  const s = JSON.stringify(cls);
+  const { sailLadder: _, ...sailing } = cls;
+  const s = JSON.stringify(sailing);
   let h = 0x811c9dc5;
   for (let i = 0; i < s.length; i++) {
     h ^= s.charCodeAt(i);

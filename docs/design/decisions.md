@@ -30,6 +30,47 @@ earnest then. Decided:
   what he can see are decided in the simulation, on derived random streams, so the text game and
   the view agree and replays match.
 
+## 2026-12-05 (relative orders: a step of sail, and turns in bare degrees)
+
+UAT: "shorten sail" and "shorten sail to slow us down" were asked back ("What sail shall I make,
+sir?"), because the game knew sail only as named plans. The user asked for relative sail orders,
+like the relative turns, and for a look at which other orders want a relative form. The survey
+(the orders, the lexicon, and the parse journal's lines for the lexicon to learn) found:
+
+- **Sail.** "Shorten sail", "make more sail", "take another reef" and "shake out a reef" are the
+  period's relative sail orders. All four are built.
+- **Turns.** Relative courses already existed, but offline the lexicon missed "steer port 15
+  degrees", "fall off the wind 10", "starboard 5 deg" and "head up". Those went to Jev, which
+  read "fall off the wind 7" as a full point, because a bare number was not read as an amount.
+- **Not built, and why.** A relative distance ("another two cables") and a relative clearance at
+  a mark ("give it a wider berth") have no order to be relative to yet. Setting or handing one
+  tier of sail ("hand the topgallants", "take in the courses") wants single sails, not plans.
+
+Decided:
+
+- **A step of sail is a new intent, `shift-sail` (less, more, reef, unreef), resolved to a plan
+  when compiled.** That matches how a relative course is resolved against her heading. The crew
+  still receives a named plan, so the officer can name it in his reply.
+- **The step is from the plan in hand.** That is the plan the hands are making if a change is
+  under way, otherwise the plan she has set, otherwise her sails as they stand (courses clewed
+  up when hove to). Two quick "shorten sail" orders therefore take two steps.
+- **Shortening and making more follow a ladder in the class data (`sailLadder`).** The ladder is
+  Beaufort's 1806 scale read as steps: studding sails, then royals and staysails, a reef, the
+  topgallants, a second reef, close reefs with the courses reefed, the courses handed, storm
+  staysails, bare poles. Off the ladder, the step goes to the nearest plan by canvas that sets no
+  new sail (shorten) or takes none in (more). Validation checks that every step takes in canvas.
+- **A reef is the next reef in the topsails.** Taking a reef sets no sail to do it and takes in
+  least besides; shaking one out takes nothing in and sets least besides. "Take a reef in the
+  topsails" and "reef topsails" still mean the reefed topsails plan, as they did. They are in the
+  commands fixture, and they read as naming the plan.
+- **A bare number in a turn is degrees** ("port 15", "luff 5"), and no turn is over 180. In a
+  longer line read after Jev, a bare number counts only when it is the line's only number.
+- **After Jev names a sail order, a step read from the words wins over Jev's guess at a plan**,
+  as long as the words name no plan. No Jev verb or model prompt changed, so no re-record was
+  needed.
+- **The officer says "All hands to shorten sail" when the new plan carries less canvas than the
+  one in hand**, and "make sail" otherwise. This applies to every sail order.
+
 ## 2026-12-05 (hove to, she lies quiet)
 
 UAT: hove to by the mark boat, she paid off until the wind was on her quarter, and drove to

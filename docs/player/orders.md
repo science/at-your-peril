@@ -18,7 +18,10 @@ east, 180 south, 270 west.
   run it, the officer reports, and `next` stops there. A cable is a tenth of a nautical mile.
 - `two points to starboard`, `ten degrees to port`, `a point to larboard`: a turn from the
   heading she has now. "Port" and "larboard" both mean left.
+- `port 15`, `steer starboard 10`, `turn 10 degrees to starboard`: in a turn, a bare number is
+  degrees. Points are always said as points. "deg" is read as degrees.
 - `luff a point`: turn toward the wind. `bear away two points`: turn away from it.
+  `fall off the wind 10` and `head up 5 degrees` say the same in degrees.
 - `steady`: hold the heading she has now.
 
 Spelled-out forms work too: "north-north-west", "nor'nor'west", "three three zero",

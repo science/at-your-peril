@@ -32,6 +32,16 @@ describe("the REPL session", () => {
     expect(s.clock.world.order).toBeNull();
   });
 
+  it("shortens sail or makes more a step from what she carries, and names the plan", () => {
+    const s = session(); // under plain sail
+    expect(execute(s, "shorten sail")).toEqual(["Aye aye, sir: reefed topsails and topgallants. All hands to shorten sail."]);
+    expect(s.clock.world.sailOrder?.spec).toEqual({ kind: "make-sail", preset: "reefed topsails and topgallants" });
+    expect(execute(s, "shorten sail again")).toEqual(["Aye aye, sir: reefed topsails. All hands to shorten sail."]);
+    expect(execute(s, "shake out a reef")).toEqual(["Aye aye, sir: plain sail. All hands to make sail."]);
+    const bare = createSession(frigateAtSea({ preset: "bare poles" }));
+    expect(execute(bare, "shorten sail")).toEqual(["She has no sail left to shorten, sir."]);
+  });
+
   it("says so when it does not understand", () => {
     const s = session();
     expect(execute(s, "splice the mainbrace")[0]).toMatch(/don't understand/);
@@ -245,7 +255,7 @@ describe("orders the offline parser cannot place", () => {
     tick(s, 5);
     expect(s.clock.world.t).toBe(t0); // stopped while the order is being understood
     release();
-    expect(await pending).toEqual(["Aye aye, sir: topsails. All hands to make sail. Then steer NW by N."]);
+    expect(await pending).toEqual(["Aye aye, sir: topsails. All hands to shorten sail. Then steer NW by N."]); // plain sail before
     expect(s.history.at(-1)).toMatchObject({ t: t0, line: "make sail topsails and steer 330", reply: { kind: "directive" } });
     tick(s, 5);
     expect(s.clock.world.t).toBeGreaterThan(t0);

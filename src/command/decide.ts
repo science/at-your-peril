@@ -12,7 +12,7 @@ import { findCourse } from "./compass.ts";
 import { findDistance as findRun } from "../core/distance.ts";
 import type { ParseContext } from "./context.ts";
 import { markOfLabel, type JevAnswers, type Verb } from "./jev.ts";
-import { findAmount, findDistance, findMark, findPreset, findRelative, findSide } from "./slots.ts";
+import { findAmount, findDistance, findMark, findPreset, findRelative, findSailStep, findSide } from "./slots.ts";
 
 /**
  * Thresholds, tuned on the commands fixture's recorded answers (jev-1.14.0, 2026-12-03). Each
@@ -113,6 +113,9 @@ function values(verb: Verb, clause: string, a: JevAnswers, ctx: ParseContext): J
     case "carry_sail": return ok({ kind: "carry-sail" });
     case "belay": return ok({ kind: "belay" });
     case "make_sail": {
+      // No plan named, but a step from what she carries ("shorten sail a touch"): Jev's guess at a plan is set aside.
+      const by = findPreset(clause, ctx) === null ? findSailStep(clause) : null;
+      if (by) return ok({ kind: "shift-sail", by });
       const sure = confident(a.preset);
       if (sure && ctx.presets.includes(sure)) return ok({ kind: "make-sail", preset: sure });
       // The words may name only part of the plan ("reef the topsails right down" names

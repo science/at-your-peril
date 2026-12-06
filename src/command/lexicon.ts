@@ -12,6 +12,7 @@ import { findDistance, parseDistance } from "../core/distance.ts";
 import type { ParseContext } from "./context.ts";
 import { parseAmount, parseMark, parsePreset, parseRelative, parseSide } from "./slots.ts";
 import { POINT } from "../core/angles.ts";
+import type { SailChange } from "../ship/plans.ts";
 
 export type ClauseParse =
   | { status: "exact"; intent: Intent }
@@ -67,15 +68,16 @@ const FRAMES: Frame[] = [
       "bring her to", "lay her on", "lay her", "head to course", "head", "make it"],
     read: course("What course, sir?"),
   },
-  { verb: "steer", phrases: ["", "bring her", "alter course", "come", "bring"], read: relative },
+  { verb: "steer", phrases: ["", "bring her", "alter course", "come", "bring", "steer", "turn"], read: relative },
   {
     verb: "steer",
-    phrases: ["luff her", "luff", "luff up", "bring her up", "come up", "keep her up", "closer to the wind"],
+    phrases: ["luff her", "luff", "luff up", "bring her up", "come up", "keep her up", "closer to the wind", "head up"],
     read: windTurn(1),
   },
   {
     verb: "steer",
-    phrases: ["keep her away", "keep away", "bear away", "bear off", "further off the wind", "off the wind"],
+    phrases: ["keep her away", "keep away", "bear away", "bear off", "further off the wind", "off the wind", "fall off",
+      "fall off the wind", "let her fall off", "let her fall off the wind"],
     read: windTurn(-1),
   },
   {
@@ -136,7 +138,26 @@ const FRAMES: Frame[] = [
       "carry all sail she can", "carry all the sail she can", "crack on", "crack on sail", "pile on all she will bear"],
     read: nothing({ kind: "carry-sail" }),
   },
-  { verb: "make-sail", phrases: ["set more sail", "make more sail"], read: (rest) => (rest === "" ? { missing: "How much sail, sir?" } : null) },
+  {
+    verb: "shift-sail",
+    phrases: ["shorten sail", "take in sail", "take in some sail", "reduce sail", "take some sail off", "take sail off"],
+    read: step("less", /^(?:(?:again|further|a little|a bit|a touch) ?)?(?:to (?:slow|slow down|ease))?$/),
+  },
+  {
+    verb: "shift-sail",
+    phrases: ["make more sail", "set more sail", "more sail"],
+    read: step("more", /^(?:again|a little|a bit|a touch)?$/),
+  },
+  {
+    verb: "shift-sail",
+    phrases: ["take in a reef", "take in another reef", "take another reef", "another reef"],
+    read: step("reef", /^(?:in the topsails)?$/),
+  },
+  {
+    verb: "shift-sail",
+    phrases: ["shake out a reef", "shake a reef out", "let out a reef", "let a reef out", "shake out another reef"],
+    read: step("unreef", /^(?:(?:in|of|from) the topsails)?$/),
+  },
   {
     verb: "sail-course",
     phrases: ["sail the course", "sail course", "carry on round the course", "take her round the course", "sail the rest of the course",
@@ -180,6 +201,11 @@ const FRAMES: Frame[] = [
     read: nothing({ kind: "belay" }),
   },
 ];
+
+/** A step of sail from what she carries, with only the words `rest` allows after it. */
+function step(by: SailChange, rest: RegExp) {
+  return (text: string): SlotResult => (rest.test(text) ? { kind: "shift-sail", by } : null);
+}
 
 /**
  * A mark named by the rest of the clause. One that is not in sight, or a name that fits none

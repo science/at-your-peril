@@ -116,6 +116,11 @@ export interface ShipClass {
   sections: readonly SparSection[];
   sails: readonly SailSpec[];
   presets: Readonly<Record<string, readonly PresetEntry[]>>;
+  /**
+   * Plans in the order sail was shortened as the wind rose, most canvas first: the steps of
+   * "shorten sail" and "make more sail" (ship/plans.ts). Plans off it are reached by name.
+   */
+  sailLadder: readonly string[];
 }
 
 export interface SailState {

@@ -62,6 +62,10 @@ describe("saving as the day goes", () => {
     expect(w.board!.progress).toEqual(start);
   });
 
+  it("a single trial, too, can be made without working out par (for tests)", () => {
+    expect(SCENARIOS["triangle"]!.create(1, { par: false }).exercise!.par).toBeNull();
+  });
+
   it("a recording keeps the progress the day began with, so it replays the same day", () => {
     const start = progressAfter(newProgress("Apollo"), 1, 45, [result("narrows")]);
     const s = createSession(createBoard(1, { par: false, progress: start }), { scenario: "working-up", seed: 1 });

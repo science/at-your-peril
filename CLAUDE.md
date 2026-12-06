@@ -85,6 +85,9 @@ Record new decisions in `docs/design/decisions.md` as they are made.
   and Jev agree on all. Then the help system: `help` and `help <topic>` in the game
   (`src/cli/help.ts`, twelve topics) and the player guide in `docs/player/`, linked from the
   README.
+- **Done 2026-12-05:** relative orders (`src/ship/plans.ts`, the class's `sailLadder`): "shorten
+  sail", "make more sail", "take another reef", "shake out a reef", resolved to a plan when
+  compiled; turns in bare degrees ("port 15", "fall off the wind 10") read offline.
 - **Waiting on the user:** `docs/review/lieutenant-labels.txt`, now only the 15 close calls,
   nearly all the first lieutenant's "we gain nothing on the mark". `npx tsx
   src/cli/lieutenant-corpus.ts import` reads the labels back. Their UAT journals under
@@ -270,10 +273,10 @@ These project-specific rules apply on top of the cycle above:
 `./scripts/test.sh unit|typecheck|trials|viz`. For a single file, `npx vitest run <path>`. Do not
 run test runners by hand when the script covers them.
 
-**Test counts** (keep these current when adding tests): 1634 in 81 files, plus 12 browser tests and
-1 live Jev test skipped by default: architecture 4, cli 131, command 1023, contact 6, core 51, crew
-33, exercise 58, inspect 20, objects 3, orders 133, present 19, sailing 53, sea 3, ship 14, time 14,
-trials 18, viz 39, weather 12.
+**Test counts** (keep these current when adding tests): 1706 in 83 files, plus 12 browser tests and
+1 live Jev test skipped by default: architecture 4, cli 133, command 1077, contact 6, core 51, crew
+33, exercise 58, inspect 20, objects 3, orders 137, present 19, sailing 53, sea 3, ship 25, time 14,
+trials 19, viz 39, weather 12.
 
 Tests that are slow, costly or that call external services must be **skipped by default** and
 gated behind an environment variable.

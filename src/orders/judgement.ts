@@ -21,7 +21,7 @@
  */
 import { norm180, POINT } from "../core/angles.ts";
 import { toKnots } from "../core/units.ts";
-import { createShip, presetNames, resolvePreset, setSailArea } from "../ship/ship.ts";
+import { presetArea, presetNames, resolvePreset } from "../ship/ship.ts";
 import type { ShipClass } from "../ship/types.ts";
 import { measurePlan, tabledPlan } from "../trials/sail-table.ts";
 import { BEAUFORT, beaufortForce } from "../weather/beaufort.ts";
@@ -79,18 +79,6 @@ function pointOfSail(twa: number, closeHauledTwa: number | undefined): number {
 }
 
 const memo = new Map<string, SailJudgement>();
-const areas = new Map<string, number>();
-
-function nominalArea(cls: ShipClass, preset: string): number {
-  const key = `${cls.id}|${preset}`;
-  let a = areas.get(key);
-  if (a === undefined) {
-    a = setSailArea(createShip(cls, { name: "judge", preset }), cls);
-    areas.set(key, a);
-  }
-  return a;
-}
-
 export function judgeSail(
   cls: ShipClass,
   opts: { windKn: number; twa: number; closeHauledTwa?: number; allowed?: string[] },
@@ -106,7 +94,7 @@ export function judgeSail(
   const plans = allowed
     .map((preset): PlanResult => {
       const [speedKn, maxStress] = tabledPlan(cls, preset, force, twa) ?? measurePlan(cls, preset, twa, designKn);
-      return { preset, speedKn, maxStress, area: nominalArea(cls, preset) };
+      return { preset, speedKn, maxStress, area: presetArea(cls, preset) };
     })
     .sort((a, b) => a.area - b.area);
   const rated = plans.filter((p) => p.maxStress <= 1);

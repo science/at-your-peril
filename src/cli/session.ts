@@ -21,6 +21,7 @@ import { abandonTrial, beginStation, findStation, trialInHand } from "../exercis
 import { bestResult, type NotDone } from "../exercise/result.ts";
 import { accomplishedTasks } from "../exercise/progress.ts";
 import { beaufortForce } from "../weather/beaufort.ts";
+import { presetArea, setSailArea } from "../ship/ship.ts";
 import { describeOrder, perceive, type CaptainView } from "../present/view.ts";
 import { contextFor } from "../command/context.ts";
 import { interpret, interpretOffline, type Providers } from "../command/interpret.ts";
@@ -293,10 +294,11 @@ function run(s: Session, line: string, given: Reply | undefined, escalate: boole
     const specs = compiled.specs;
     closeInquiry(world); // an order of his own answers any question put to him
     if (specs.some((x) => WINDWARD_ORDERS.includes(x.kind))) refreshWeatherliness(world);
+    const canvas = canvasInHand(world);
     issueOrders(world, specs);
     resume(s.clock); // an order answers the call for orders
     const then = specs.slice(1).map((x) => describeOrder(x)).join(", then ");
-    return drain(s, [acknowledge(specs[0]!) + (then ? ` Then ${then}.` : "")]);
+    return drain(s, [acknowledge(specs[0]!, world, canvas) + (then ? ` Then ${then}.` : "")]);
   } catch (err) {
     note(s, { kind: "error" });
     return [`I don't understand, sir: ${(err as Error).message}`];
@@ -321,8 +323,9 @@ function answerOfficer(s: Session, answer: ReplyKind): string[] {
   resume(s.clock);
   if (!spec) return drain(s, [ANSWERED[answer === "yes" ? "no" : answer]]);
   if (WINDWARD_ORDERS.includes(spec.kind)) refreshWeatherliness(world);
+  const canvas = canvasInHand(world);
   issueOrders(world, [spec]);
-  return drain(s, [acknowledge(spec)]);
+  return drain(s, [acknowledge(spec, world, canvas)]);
 }
 
 /** What the officer says to a line he could not place, naming the order he did recognise. */
@@ -526,14 +529,21 @@ function course(s: Session): string[] {
   return out;
 }
 
-function acknowledge(spec: OrderSpec): string {
+/** The canvas she carries, or is making if a change of sail is in hand (m²). */
+function canvasInHand(world: World): number {
+  const target = world.crew.sails.target;
+  return target ? presetArea(world.cls, target) : setSailArea(world.ship, world.cls);
+}
+
+/** `canvas`: what she carried, or was making, before the order: a plan with less is shortening sail. */
+function acknowledge(spec: OrderSpec, world: World, canvas: number): string {
   switch (spec.kind) {
     case "steer": return spec.distanceNm === undefined ? "Aye aye, sir." : `Aye aye, sir: ${compassName(spec.heading)} for ${distanceWords(spec.distanceNm)}.`;
     case "full-and-by": return "Full and by, sir.";
     case "tack": return "Ready about, sir. Aye aye.";
     case "wear": return "Wear ship, aye aye, sir.";
     case "heave-to": return "Heave to, aye aye, sir.";
-    case "make-sail": return `Aye aye, sir: ${spec.preset}. All hands to make sail.`;
+    case "make-sail": return `Aye aye, sir: ${spec.preset}. All hands to ${presetArea(world.cls, spec.preset) < canvas ? "shorten" : "make"} sail.`;
     case "carry-sail": return "Aye aye, sir. I'll carry all the sail she'll bear, and shift it as the wind serves.";
     case "beat-to": return `Aye aye, sir. We'll work up to it.`;
     case "sail-course": return "Sail the course, aye aye, sir.";

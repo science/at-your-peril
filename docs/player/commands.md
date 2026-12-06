@@ -79,7 +79,9 @@ Courses (compass points, quarter points or degrees; "larboard" and "port" both w
   steer SW by W               steer 225               steer NW by N ¼ N
   steer ESE 9.3 cables        steer 330 for 2 miles   (she steers it, then the officer reports)
   two points to starboard     ten degrees to port     (a turn from her present heading)
+  port 15 | steer starboard 10                      (a bare number in a turn is degrees)
   luff a point | bear away two points               (toward the wind | away from it)
+  fall off the wind 10 | head up 5 degrees          (the same, in degrees)
   steady                      (hold the heading she has now)
 Close to the wind:
   full and by [starboard|larboard]   as close to the wind as she will sail and keep her sails full
@@ -111,8 +113,17 @@ Sail is set as a plan: a named set of sails, from bare poles up to all sail.
   sails                       list the plans
   make sail topsails          or just "topsails", "set plain sail", "reef topsails"
   make sail all sail          everything, studding sails included ("set studding sails")
+  shorten sail                one step less sail ("take in sail", "reduce sail")
+  make more sail              one step more ("set more sail")
+  take another reef           one more reef in the topsails ("take in a reef")
+  shake out a reef            one reef fewer
   make all sail she can carry a standing order: the master sets the most she will bear, and
                               shifts sail himself as the wind and her heading change
+
+A step goes from the plan she has, or the one the hands are making, and the officer names the
+plan it comes to. Shortening sail steps down: all sail; all plain sail; plain sail; reefed
+topsails and topgallants; reefed topsails; double-reefed topsails; courses and close-reefed
+topsails; close-reefed topsails; storm staysails; bare poles. Making more steps back up.
 
 The plans, smallest to largest: bare poles; storm staysails; close-reefed topsails; courses and
 close-reefed topsails; double-reefed topsails; double-reefed topsails and topgallants; reefed

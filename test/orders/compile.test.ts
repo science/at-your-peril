@@ -47,6 +47,39 @@ describe("compiling a directive to orders", () => {
     expect(compileDirective(w, { intent: { kind: "make-for", target: "7" } })).toEqual({ error: "I see no 7 hereabouts, sir." });
   });
 
+  it("shortening sail or making more is a step from the plan she carries", () => {
+    const w = frigateAtSea({ preset: "plain sail" });
+    expect(compileDirective(w, { intent: { kind: "shift-sail", by: "less" } })).toEqual({ specs: [{ kind: "make-sail", preset: "reefed topsails and topgallants" }] });
+    expect(compileDirective(w, { intent: { kind: "shift-sail", by: "more" } })).toEqual({ specs: [{ kind: "make-sail", preset: "all plain sail" }] });
+    expect(compileDirective(w, { intent: { kind: "shift-sail", by: "reef" } })).toEqual({ specs: [{ kind: "make-sail", preset: "reefed topsails and topgallants" }] });
+  });
+
+  it("with a change of sail in hand, the step is from the plan being made", () => {
+    const w = frigateAtSea({ preset: "plain sail" });
+    issueOrder(w, { kind: "make-sail", preset: "reefed topsails" });
+    expect(compileDirective(w, { intent: { kind: "shift-sail", by: "less" } })).toEqual({ specs: [{ kind: "make-sail", preset: "double-reefed topsails" }] });
+  });
+
+  it("with sails that match no plan, the step goes by canvas", () => {
+    const w = frigateAtSea({ preset: "plain sail" });
+    w.ship.sails["fore-course"]!.set = false;
+    w.ship.sails["main-course"]!.set = false; // clewed up, as when hove to
+    expect(compileDirective(w, { intent: { kind: "shift-sail", by: "more" } })).toEqual({ specs: [{ kind: "make-sail", preset: "plain sail" }] });
+  });
+
+  it("says why when there is no step to take", () => {
+    expect(compileDirective(frigateAtSea({ preset: "bare poles" }), { intent: { kind: "shift-sail", by: "less" } }))
+      .toEqual({ error: "She has no sail left to shorten, sir." });
+    expect(compileDirective(frigateAtSea({ preset: "all sail" }), { intent: { kind: "shift-sail", by: "more" } }))
+      .toEqual({ error: "She has every stitch she owns set, sir." });
+    expect(compileDirective(frigateAtSea({ preset: "close-reefed topsails" }), { intent: { kind: "shift-sail", by: "reef" } }))
+      .toEqual({ error: "The topsails are close-reefed already, sir." });
+    expect(compileDirective(frigateAtSea({ preset: "storm staysails" }), { intent: { kind: "shift-sail", by: "reef" } }))
+      .toEqual({ error: "She has no topsails set to reef, sir." });
+    expect(compileDirective(frigateAtSea({ preset: "plain sail" }), { intent: { kind: "shift-sail", by: "unreef" } }))
+      .toEqual({ error: "There's no reef in the topsails to shake out, sir." });
+  });
+
   it("sailing the course needs a course laid out", () => {
     expect(compileDirective(frigateAtSea(), { intent: { kind: "sail-course" } })).toEqual({ error: "There's no course laid out, sir." });
   });

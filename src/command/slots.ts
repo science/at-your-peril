@@ -7,6 +7,7 @@
 import { POINT } from "../core/angles.ts";
 import { findDistance as findRun } from "../core/distance.ts";
 import type { Hand } from "../core/marks.ts";
+import type { SailChange } from "../ship/plans.ts";
 import { findObject } from "../objects/objects.ts";
 import type { ParseContext } from "./context.ts";
 import { normalise } from "./normalise.ts";
@@ -23,14 +24,43 @@ function amountOf(m: RegExpExecArray): number {
   return POINT;
 }
 
+/**
+ * A bare number in a turn is degrees ("port 15", "fall off the wind 10"), as a helmsman takes
+ * it; points are always said as points. Read only where the whole clause is a turn, never in a
+ * longer line, where a bare number may be a course or a distance. No turn is above 180.
+ */
+const BARE = /^(\d+(?:\.\d+)?)$/;
+const bare = (text: string) => {
+  const m = BARE.exec(text.trim());
+  return m && Number(m[1]) <= 180 ? Number(m[1]) : null;
+};
+
 export function parseAmount(text: string): number | null {
   const m = AMOUNT.exec(text);
-  return m && m[0].trim() === text.trim() ? amountOf(m) : null;
+  return m && m[0].trim() === text.trim() ? amountOf(m) : bare(text);
 }
 
+/** A turn's amount in a longer line; a bare number counts as degrees only if it is the line's only number. */
 export function findAmount(text: string): number | null {
   const m = AMOUNT.exec(text);
-  return m ? amountOf(m) : null;
+  if (m) return amountOf(m);
+  const numbers = text.match(/\b\d+(?:\.\d+)?\b/g) ?? [];
+  return numbers.length === 1 ? bare(numbers[0]!) : null;
+}
+
+// ---- steps of sail ("shorten sail", "more sail", "another reef") ----
+
+const SAIL_STEPS: [SailChange, RegExp][] = [
+  ["unreef", /\b(?:shake|let) (?:out )?(?:a |another |the )?reefs?\b/],
+  ["reef", /\b(?:take|tie|put) (?:in )?(?:a|another) reef\b|\banother reef\b/],
+  ["less", /\b(?:shorten|reduce)\b|\bless (?:sail|canvas)\b|\btake (?:in )?some (?:sail|canvas)\b/],
+  ["more", /\bmore (?:sail|canvas)\b/],
+];
+
+/** The one step of sail the words ask for, if they ask for exactly one. */
+export function findSailStep(text: string): SailChange | null {
+  const found = SAIL_STEPS.filter(([, re]) => re.test(text)).map(([by]) => by);
+  return found.length === 1 ? found[0]! : null;
 }
 
 // ---- sides ----
@@ -52,7 +82,15 @@ export function findSide(text: string): Hand | null {
 /** "two points to starboard", "larboard a point": degrees off the heading, + = starboard. */
 export function parseRelative(text: string): number | null {
   const m = AMOUNT.exec(text);
-  if (!m) return null;
+  if (!m) {
+    // "port 15", "15 to starboard": a side and a bare number of degrees.
+    const b = /^(.*?)\s*(?:^|\s)(\d+(?:\.\d+)?)\s*(.*)$/.exec(text.trim());
+    const deg = b ? bare(b[2]!) : null;
+    if (!b || deg === null) return null;
+    const sideText = b[1] && !b[3] ? b[1] : b[3] && !b[1] ? b[3] : null;
+    const side = sideText ? parseSide(sideText) : null;
+    return side ? SIGN[side] * deg : null;
+  }
   const before = text.slice(0, m.index).trim(), after = text.slice(m.index + m[0].length).trim();
   const sideText = before && !after ? before : after && !before ? after : null;
   const side = sideText ? parseSide(sideText) : null;

@@ -7,6 +7,8 @@
 import { norm180, norm360 } from "../core/angles.ts";
 import type { Course, Directive, Intent } from "./directive.ts";
 import type { OrderSpec } from "./types.ts";
+import { nextPlan, type Refusal, type SailMap } from "../ship/plans.ts";
+import { presetSet, resolvePreset } from "../ship/ship.ts";
 import { envOf, type World } from "./world.ts";
 
 export type Compiled = { specs: OrderSpec[] } | { belay: true } | { error: string };
@@ -36,6 +38,10 @@ function compileIntent(world: World, i: Intent): OrderSpec | string {
     case "tack": case "wear": case "heave-to": return { kind: i.kind };
     case "make-sail": return { kind: "make-sail", preset: i.preset };
     case "carry-sail": return { kind: "carry-sail" };
+    case "shift-sail": {
+      const next = nextPlan(world.cls, sailsNow(world), i.by);
+      return "preset" in next ? { kind: "make-sail", preset: next.preset } : NO_STEP[next.none];
+    }
     case "beat-to": return { kind: "beat-to", bearing: i.bearing, distanceNm: i.distanceNm };
     case "sail-course": return world.exercise ? { kind: "sail-course" } : "There's no course laid out, sir.";
     case "round": {
@@ -50,6 +56,28 @@ function compileIntent(world: World, i: Intent): OrderSpec | string {
     }
     case "belay": return BELAY_IN_SEQUENCE;
   }
+}
+
+const NO_STEP: Record<Refusal, string> = {
+  "no-sail": "She has no sail left to shorten, sir.",
+  "all-set": "She has every stitch she owns set, sir.",
+  "close-reefed": "The topsails are close-reefed already, sir.",
+  "no-topsails": "She has no topsails set to reef, sir.",
+  "no-reef": "There's no reef in the topsails to shake out, sir.",
+};
+
+/**
+ * The sail a relative sail order steps from: the plan the hands are making if a change is in
+ * hand, else the plan she has set (lost sails aside), else the sails as they stand.
+ */
+function sailsNow(world: World): SailMap {
+  const { cls, ship } = world;
+  const plan = world.crew.sails.target ?? presetSet(ship, cls);
+  if (plan) return resolvePreset(cls, plan);
+  return Object.fromEntries(cls.sails.map((s) => {
+    const now = ship.sails[s.id]!;
+    return [s.id, { set: now.set && !now.lost, reef: now.reef }];
+  }));
 }
 
 /**

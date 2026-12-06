@@ -19,6 +19,10 @@ describe("ship class data", () => {
     expect(errors.some((e: string) => e.includes("ghost"))).toBe(true);
     expect(errors.some((e: string) => e.includes("no-such-sail"))).toBe(true);
   });
+  it("validation catches a sail ladder that names no plan, or does not take in sail at every step", () => {
+    expect(validateClass({ ...APOLLO, sailLadder: ["plain sail", "no such plan"] })).toContain('sail ladder names unknown plan "no such plan"');
+    expect(validateClass({ ...APOLLO, sailLadder: ["topsails", "plain sail"] })).toContain('sail ladder: "plain sail" carries no less canvas than "topsails"');
+  });
   it("has historical dimensions (Apollo, 1798: gundeck 145 ft, beam 38 ft 4 in)", () => {
     expect(APOLLO.historical.gundeckFt).toBe(145);
     expect(APOLLO.hull.beam).toBeCloseTo(11.68, 2);

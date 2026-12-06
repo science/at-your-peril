@@ -122,6 +122,19 @@ describe("the layered parse with a classifier", () => {
     expect(r.reply).toMatchObject({ directive: { intent: { kind: "make-sail", preset: "topsails" } } });
   });
 
+  it("reads a step of sail when the words name no plan, whatever plan Jev guesses", async () => {
+    const preset = { choice: "reefed topsails", probabilities: { "reefed topsails": 0.8, topsails: 0.1 } };
+    const r = await interpret("she's labouring, shorten sail a touch", ctx, { jev: stub({ make_sail: 1 }, { preset }).c });
+    expect(r.reply).toMatchObject({ directive: { intent: { kind: "shift-sail", by: "less" } } });
+    const more = await interpret("we want more canvas on her", ctx, { jev: stub({ make_sail: 1 }).c });
+    expect(more.reply).toMatchObject({ directive: { intent: { kind: "shift-sail", by: "more" } } });
+  });
+
+  it("takes a lone bare number in a turn as degrees, not a point", async () => {
+    const r = await interpret("ease her off the wind 7", ctx, { jev: stub({ bear_away: 1 }).c });
+    expect(r.reply).toMatchObject({ directive: { intent: { kind: "steer", course: { kind: "wind", deg: -7 } } } });
+  });
+
   it("asks rather than take an order Jev gives less than 0.7", async () => {
     const r = await interpret("stop by the mark boat", ctx, { jev: stub({ make_for: 0.61, bring_to: 0.36 }).c });
     expect(r.reply).toMatchObject({ kind: "clarify", options: ["make-for", "bring-to"] });

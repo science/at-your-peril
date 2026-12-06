@@ -155,4 +155,11 @@ export const APOLLO: ShipClass = {
     // "Make all sail": plain sail and studding sails alow and aloft, for a run or a chase.
     "all sail": [...allPlainSail, ...studdingSails],
   },
+  // Beaufort's 1806 scale, read as the steps of shortening sail: studding sails in, then royals
+  // and staysails; a reef in the topsails, then the topgallants handed; a second reef; close
+  // reefs with the courses reefed, then the courses handed; storm staysails; bare poles.
+  sailLadder: [
+    "all sail", "all plain sail", "plain sail", "reefed topsails and topgallants", "reefed topsails",
+    "double-reefed topsails", "courses and close-reefed topsails", "close-reefed topsails", "storm staysails", "bare poles",
+  ],
 };

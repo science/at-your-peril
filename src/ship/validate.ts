@@ -1,4 +1,5 @@
 import { TRIM_GROUPS, type ShipClass } from "./types.ts";
+import { presetArea } from "./ship.ts";
 
 /** Returns a list of problems with a ship class definition (empty = valid). */
 export function validateClass(cls: ShipClass): string[] {
@@ -22,6 +23,16 @@ export function validateClass(cls: ShipClass): string[] {
       const sail = cls.sails.find((s) => s.id === e.sail);
       if (!sail) errors.push(`preset "${name}" names unknown sail ${e.sail}`);
       else if ((e.reef ?? 0) >= sail.reefFactors.length) errors.push(`preset "${name}" reefs ${e.sail} too far`);
+    }
+  }
+  const plans = new Set(Object.keys(cls.presets));
+  const ladder = cls.sailLadder.filter((name) => {
+    if (!plans.has(name)) errors.push(`sail ladder names unknown plan "${name}"`);
+    return plans.has(name);
+  });
+  for (let i = 1; i < ladder.length; i++) {
+    if (presetArea(cls, ladder[i]!) >= presetArea(cls, ladder[i - 1]!)) {
+      errors.push(`sail ladder: "${ladder[i]}" carries no less canvas than "${ladder[i - 1]}"`);
     }
   }
   return errors;

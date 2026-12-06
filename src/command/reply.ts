@@ -23,6 +23,7 @@ function validIntent(i: Intent, ctx: ParseContext): boolean {
         && (i.distanceNm === undefined || i.distanceNm > 0);
     case "full-and-by": return i.tack === undefined || SIDES.has(i.tack);
     case "make-sail": return ctx.presets.includes(i.preset);
+    case "shift-sail": return ["less", "more", "reef", "unreef"].includes(i.by);
     case "beat-to": return i.bearing >= 0 && i.bearing < 360 && i.distanceNm > 0;
     case "round": return mark(i.mark) && (i.side === undefined || SIDES.has(i.side));
     case "make-for":
