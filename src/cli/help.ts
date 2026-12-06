@@ -159,7 +159,8 @@ ${more("sails.md")}`,
     body: `TIME
 
   pause | resume | go         stop or restart the clock (any order also restarts it)
-  x1 x5 x20 x100              the rate: game seconds per real second
+  x1 x5 x7 x20 x100           the rate: game seconds per real second, any whole number from
+                              x1 to x100
   next                        run on quickly until the order in hand is done (a course of set
                               length run, a mark rounded, a tack finished). With no definite end
                               (a course with no distance, full and by, no orders) it asks first.
@@ -178,7 +179,7 @@ that needs you. What stops it is the auto-pause setting:
 When the game stops it calls for orders (⚑). Answer with resume or next to carry on, belay, or
 a new order. While Jev or Claude is reading an order (help speech) the clock stands still.
 ${more("time.md")}`,
-    examples: { commands: ["pause", "resume", "go", "x5", "next 30", "wait 10", "autopause normal", "autopause aggressive", "autopause off", "autopause"] },
+    examples: { commands: ["pause", "resume", "go", "x5", "x7", "next 30", "wait 10", "autopause normal", "autopause aggressive", "autopause off", "autopause"] },
   },
   {
     id: "officers", title: "Officers and their questions", aliases: ["officer", "answer", "answers", "reply", "master", "lieutenant", "silence", "questions", "inquiry"],
@@ -482,7 +483,7 @@ export function helpIndex(): string {
 Most used (plain speech works too: "set a course ESE 9.3 cables", "wear, then steer south"):
   steer <course> [distance]   full and by   tack   wear   heave to   belay
   make sail <plan>            sails (list them)   make all sail she can carry
-  status | s                  next   wait <minutes>   pause | resume   x1 x5 x20 x100
+  status | s                  next   wait <minutes>   pause | resume   x1 to x100
   yes | no | I know it        to an officer's question (help officers for more)
   quit | exit
 

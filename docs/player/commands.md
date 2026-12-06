@@ -14,7 +14,7 @@ AT YOUR PERIL: HELP
 Most used (plain speech works too: "set a course ESE 9.3 cables", "wear, then steer south"):
   steer <course> [distance]   full and by   tack   wear   heave to   belay
   make sail <plan>            sails (list them)   make all sail she can carry
-  status | s                  next   wait <minutes>   pause | resume   x1 x5 x20 x100
+  status | s                  next   wait <minutes>   pause | resume   x1 to x100
   yes | no | I know it        to an officer's question (help officers for more)
   quit | exit
 
@@ -162,7 +162,8 @@ Also found by: clock, pause, next, wait, speed, autopause, rate. The guide's pag
 TIME
 
   pause | resume | go         stop or restart the clock (any order also restarts it)
-  x1 x5 x20 x100              the rate: game seconds per real second
+  x1 x5 x7 x20 x100           the rate: game seconds per real second, any whole number from
+                              x1 to x100
   next                        run on quickly until the order in hand is done (a course of set
                               length run, a mark rounded, a tack finished). With no definite end
                               (a course with no distance, full and by, no orders) it asks first.

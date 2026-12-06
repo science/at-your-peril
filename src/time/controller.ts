@@ -1,6 +1,6 @@
 /**
- * The time controller: pause, fixed rates of time compression, and "next" (run until the order
- * in force is done or something interrupts). The simulation always advances in fixed steps, so
+ * The time controller: pause, any whole rate of time compression from x1 to x100, and "next"
+ * (run until the order in force is done or something interrupts). The simulation always advances in fixed steps, so
  * the rate only changes how much wall-clock time a step takes: history is the same at any rate.
  *
  * Auto-pause has three settings. Normal: an event significant enough for the current rate stops
@@ -16,7 +16,10 @@ export const AUTO_PAUSE_MODES: readonly AutoPause[] = ["normal", "aggressive", "
 /** true and false, from older callers and command logs, mean normal and off. */
 export const autoPauseMode = (v: AutoPause | boolean | undefined): AutoPause => (v === undefined || v === true ? "normal" : v === false ? "off" : v);
 
-export const RATES = [1, 5, 20, 100] as const;
+/** The rates the captain may set: any whole number of game seconds per real second, x1 to x100. */
+export const MIN_RATE = 1;
+export const MAX_RATE = 100;
+export const isRate = (n: number): boolean => Number.isInteger(n) && n >= MIN_RATE && n <= MAX_RATE;
 
 export interface Clock {
   world: World;

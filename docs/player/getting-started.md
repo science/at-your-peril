@@ -30,8 +30,8 @@ same orders always give the same result.
 
 1. **The game waits for you.** At the start the clock is stopped. It starts with your first
    order, or with `resume`.
-2. **Time runs.** At rate x1 a game second is a real second. You can speed it up (`x5`, `x20`,
-   `x100`) or jump ahead with `next` (until the order in hand is done) or `wait 10` (ten game
+2. **Time runs.** At rate x1 a game second is a real second. You can speed it up (any whole rate up to
+   `x100`: `x5`, `x7`, `x20`) or jump ahead with `next` (until the order in hand is done) or `wait 10` (ten game
    minutes). See [Time and pausing](time.md).
 3. **The game stops when it needs you.** An officer's question, a danger, an objective met or
    at risk: the clock pauses and you see a call for orders, marked with a flag:

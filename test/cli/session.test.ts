@@ -92,7 +92,20 @@ describe("the REPL session", () => {
     execute(s, "pause");
     tick(s, 2);
     expect(s.clock.world.t).toBe(10);
-    expect(execute(s, "x7")[0]).toMatch(/Rates/);
+    expect(execute(s, "x0")[0]).toMatch(/x1 to x100/);
+    expect(execute(s, "x101")[0]).toMatch(/x1 to x100/);
+    expect(s.clock.paused).toBe(true);
+  });
+
+  it("takes any whole rate from x1 to x100", () => {
+    const s = session();
+    execute(s, "steer E");
+    expect(execute(s, "x7")).toEqual(["Time ×7."]);
+    tick(s, 2);
+    expect(s.clock.world.t).toBe(14);
+    execute(s, "x3");
+    tick(s, 2);
+    expect(s.clock.world.t).toBe(20);
   });
 
   it("aggressive auto-pause: an order done is a call for orders", () => {

@@ -10,8 +10,8 @@ lets you move through that time quickly, and stops when something needs you.
 ## The clock
 
 - `pause` stops the clock. `resume` (or `go`) restarts it. Any order also restarts it.
-- `x1`, `x5`, `x20`, `x100` set the rate: how many game seconds pass per real second. The
-  game starts paused, at x1.
+- `x1` to `x100` set the rate: how many game seconds pass per real second. Any whole number
+  will do (`x3`, `x7`, `x20`, `x45`). The game starts paused, at x1.
 
 ## Jumping ahead
 
@@ -40,7 +40,7 @@ While time is jumping, the officers give a short progress report every 15 game m
   you can answer them while she sails on.
 - `autopause` alone says which is set.
 
-The faster the clock, the more a report must matter to stop it: at x20 and above, and during
+The faster the clock, the more a report must matter to stop it: above x5, and during
 `next` and `wait`, the least of them are printed and the clock runs on. Dangers always stop it
 (unless auto-pause is off).
 

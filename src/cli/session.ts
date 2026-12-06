@@ -28,7 +28,7 @@ import { canvasOut, describeOrder, perceive, type CaptainView } from "../present
 import { contextFor } from "../command/context.ts";
 import { interpret, interpretOffline, type Providers } from "../command/interpret.ts";
 import type { Reply } from "../command/reply.ts";
-import { AUTO_PAUSE_MODES, RATES, advance, createClock, pause, resume, runUntil, type AutoPause, type Clock } from "../time/controller.ts";
+import { AUTO_PAUSE_MODES, MAX_RATE, MIN_RATE, advance, isRate, createClock, pause, resume, runUntil, type AutoPause, type Clock } from "../time/controller.ts";
 import { scheduleWindChange } from "../weather/wind.ts";
 import { COMMAND_LOG_VERSION, type CommandEntry, type CommandLogHeader } from "./record.ts";
 
@@ -397,7 +397,7 @@ function sessionCommand(s: Session, cmd: string, rest: string[], arg: string, as
   if (cmd === "resume" || cmd === "go") { resume(s.clock); return [`Carry on (×${s.clock.rate}).`]; }
   if (/^x\d+$/.test(cmd)) {
     const rate = Number(cmd.slice(1));
-    if (!(RATES as readonly number[]).includes(rate)) return [`Rates: ${RATES.map((r) => `x${r}`).join(" ")}`];
+    if (!isRate(rate)) return [`Rates: any whole number from x${MIN_RATE} to x${MAX_RATE} (x5, x7, x20).`];
     s.clock.rate = rate;
     resume(s.clock);
     return [`Time ×${rate}.`];
