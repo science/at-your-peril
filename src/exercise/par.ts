@@ -5,7 +5,7 @@
  */
 import { boardersAway, grapple } from "../orders/grapnels.ts";
 import { issueOrder } from "../orders/orders.ts";
-import { cloneWorld, stepWorld, type World } from "../orders/world.ts";
+import { cloneWorld, stepWorld, type World, ours } from "../orders/world.ts";
 import { PENALTY_PER_TOUCH } from "./exercise.ts";
 
 const LIMIT = 3 * 3600; // s
@@ -37,10 +37,11 @@ export function computePar(world: World): { time: number | null; touches: number
 export function boardingOrders(w: World): void {
   const ex = w.exercise;
   if (ex?.kind !== "board" || !ex.progress.started || ex.progress.taken) return;
-  const task = w.crew.task?.kind === "alongside" ? w.crew.task : null;
+  const inHand = ours(w).crew.task;
+  const task = inHand?.kind === "alongside" ? inHand : null;
   const g = w.grapple;
   if (g?.phase === "fast") boardersAway(w);
   else if (g) return;
   else if (task?.reported) grapple(w);
-  else if (!task && !w.order) issueOrder(w, { kind: "lay-aboard", target: ex.boarding.vessel, name: ex.boarding.vessel });
+  else if (!task && !ours(w).order) issueOrder(w, { kind: "lay-aboard", target: ex.boarding.vessel, name: ex.boarding.vessel });
 }

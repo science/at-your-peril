@@ -20,6 +20,7 @@ import type { ShipClass } from "../ship/types.ts";
 import { TABLE_TWAS, tabledPlan } from "../trials/sail-table.ts";
 import { BEAUFORT } from "../weather/beaufort.ts";
 import type { World } from "./world.ts";
+import { ours } from "./world.ts";
 
 export type ObjectiveKind = "exercise" | "finish-course" | "keep-station" | "within-time" | "avoid-contact" | "keep-spars";
 export type ObjectiveSource = "admiralty" | "trial" | "captain" | "seamanship";
@@ -74,7 +75,7 @@ export function objectives(world: World): Objective[] {
   }
   const touched = ex ? ex.progress.penalties > 0 : false;
   out.push({ kind: "avoid-contact", source: "seamanship", state: touched ? "failing" : "on-track", detail: touched ? "a mark touched" : "" });
-  const lost = Object.values(world.ship.sectionsLost).some(Boolean);
+  const lost = Object.values(ours(world).ship.sectionsLost).some(Boolean);
   out.push({ kind: "keep-spars", source: "seamanship", state: lost ? "failing" : "on-track", detail: lost ? "a spar carried away" : "" });
   return out;
 }
@@ -111,7 +112,7 @@ const bearingTo = (from: { x: number; y: number }, to: { x: number; y: number })
 
 /** Her velocity over the ground (m/s): surge along her heading, sway to starboard, and the current. */
 function groundVelocity(world: World): { vx: number; vy: number } {
-  const { ship, current } = world;
+  const { ship } = ours(world), { current } = world;
   const h = (ship.heading * Math.PI) / 180;
   return {
     vx: ship.u * Math.sin(h) + ship.v * Math.cos(h) + current.east,
@@ -137,12 +138,12 @@ export function bestMadeGoodKn(world: World, bearing: number): number | null {
   const windDir = world.wind.meanDir + world.wind.veer;
   const off = Math.abs(norm180(bearing - windDir)); // the bearing's angle off the wind
   const preset = world.exercise?.parSail ?? "plain sail";
-  const { closeHauledTwa, madeGoodTwa } = world.crew.weatherliness;
+  const { closeHauledTwa, madeGoodTwa } = ours(world).crew.weatherliness;
   // Her polar: the angle off the wind she makes good at each angle steered, and her speed there.
   const polar: { made: number; speed: number }[] = [];
   for (const twa of TABLE_TWAS) {
     if (twa < closeHauledTwa - 1e-6) continue;
-    const speed = tableSpeed(world.cls, preset, windKn, twa);
+    const speed = tableSpeed(ours(world).cls, preset, windKn, twa);
     if (speed === null) return null;
     // Leeway: close-hauled she makes good madeGoodTwa, not the angle steered; it fades to nothing by a broad reach.
     const leeway = Math.max(0, (madeGoodTwa - closeHauledTwa) * (1 - (twa - closeHauledTwa) / (112.5 - closeHauledTwa)));
@@ -224,7 +225,7 @@ export function estimateFinish(world: World): number | null {
   if (!ex || ex.progress.finished || ex.kind === "board") return null; // no estimate for a chase
   const p = ex.progress;
   const elapsed = p.started ? world.t - p.startT! : 0;
-  let from = { x: world.ship.x, y: world.ship.y };
+  let from = { x: ours(world).ship.x, y: ours(world).ship.y };
   let rest = 0;
   const go = (to: { x: number; y: number }) => {
     const d = Math.hypot(to.x - from.x, to.y - from.y);

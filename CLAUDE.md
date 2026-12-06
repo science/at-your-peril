@@ -141,9 +141,11 @@ Record new decisions in `docs/design/decisions.md` as they are made.
   `--station`, the god view's board layer and Working up panel), W3 saves (built:
   `src/exercise/progress.ts`, `src/cli/saves.ts`, `saves/<name>.json`, `--save`, `--no-save`,
   the progress in the command log's header), W4 the day's end and the letters (built:
-  `src/exercise/letters.ts`, `endDay`, `letters`, `tomorrow`); then B2 to B5 the hulk, as planned
-  in `docs/design/the-hulk.md` once the user approves it; C1 to C5 the boat (C1 is `world.ships[]`, alone and gated on the unchanged suite);
-  G2 to G5 signals. Then gunnery in full (Part D: firing, reload, trajectory, dismounting, the
+  `src/exercise/letters.ts`, `endDay`, `letters`, `tomorrow`); the hulk (B2 to B5) was replaced by
+  the hoy (built); C1 to C5 the boat: C1 built 2026-12-05 (`world.ships[]`, `ours(world)` is the
+  player's ship, each other ship with her own crew, orders, RNG and `events`; `addVessel`;
+  `issueOrder(world, spec, vessel)`), then C2 the research (`docs/references/ships-boats.md`,
+  `docs/references/signals.md`), C3 the cutter class; G2 to G5 signals. Then gunnery in full (Part D: firing, reload, trajectory, dismounting, the
   damage model) at a target raft, added to the board. No firing at derelicts.
 - **After that:** milestone 2, "two ships and the gun" (`docs/design/roadmap.md`). These were
   its first steps before sea trials were put ahead of it:
@@ -153,8 +155,7 @@ Record new decisions in `docs/design/decisions.md` as they are made.
      the user's go-ahead before building. That has been the pattern: plan in the repo, the user
      approves, then build test-first.
   3. Research gunnery and French frigate figures into `docs/references/`, with sources.
-  4. Build step 2.1 first and alone: `world.ship` → `world.ships[]`, gated on the unchanged
-     milestone 1 suite.
+  4. Step 2.1, `world.ship` → `world.ships[]`, is done (C1, 2026-12-05).
 - **Help and the player guide:** every player-facing change (a new order, command, rule,
   officer behaviour or option) updates its topic in `src/cli/help.ts` and its page in
   `docs/player/`, then `npx tsx src/cli/help.ts --write` regenerates
@@ -319,9 +320,9 @@ These project-specific rules apply on top of the cycle above:
 `./scripts/test.sh unit|typecheck|trials|viz`. For a single file, `npx vitest run <path>`. Do not
 run test runners by hand when the script covers them.
 
-**Test counts** (keep these current when adding tests): 2068 in 107 files, plus 14 browser tests and
+**Test counts** (keep these current when adding tests): 2075 in 108 files, plus 14 browser tests and
 1 live Jev test skipped by default: architecture 4, cli 172, command 1217, contact 13, core 51, crew
-55, exercise 99, inspect 23, objects 11, orders 203, present 23, sailing 72, sea 3, ship 32, time 14,
+55, exercise 99, inspect 23, objects 11, orders 210, present 23, sailing 72, sea 3, ship 32, time 14,
 trials 19, viz 45, weather 12.
 
 Tests that are slow, costly or that call external services must be **skipped by default** and

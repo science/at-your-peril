@@ -8,7 +8,7 @@ import { norm180, norm360 } from "../../src/core/angles.ts";
 import { CABLE, KNOT } from "../../src/core/units.ts";
 import { createTrial } from "../../src/exercise/trials.ts";
 import { issueOrder } from "../../src/orders/orders.ts";
-import { stepWorld, type World } from "../../src/orders/world.ts";
+import { stepWorld, type World, ours } from "../../src/orders/world.ts";
 import { capsuleToPolygon } from "../../src/core/shapes.ts";
 import { footprintSegment } from "../../src/objects/objects.ts";
 import { underWay } from "../../src/objects/motion.ts";
@@ -39,7 +39,7 @@ describe("the hoy trial", () => {
     expect(Math.abs(ex.boarding.offWind)).toBeGreaterThanOrEqual(80);
     expect(Math.abs(ex.boarding.offWind)).toBeLessThanOrEqual(150);
     // She starts some cables from the hoy, and is not yet started.
-    expect(Math.hypot(w.ship.x - hoy.x, w.ship.y - hoy.y)).toBeGreaterThan(5 * CABLE);
+    expect(Math.hypot(ours(w).ship.x - hoy.x, ours(w).ship.y - hoy.y)).toBeGreaterThan(5 * CABLE);
     expect(ex.progress.started).toBe(false);
   });
 
@@ -96,10 +96,10 @@ describe("striking the hoy", () => {
     if (ex.kind !== "board") throw new Error("not a boarding");
     ex.progress.started = true;
     ex.progress.startT = 0;
-    const h = w.ship.heading, r = (h * Math.PI) / 180;
+    const h = ours(w).ship.heading, r = (h * Math.PI) / 180;
     const hoy = hoyOf(w);
-    hoy.x = w.ship.x + opts.ahead * Math.sin(r) + opts.abeam * Math.cos(r);
-    hoy.y = w.ship.y + opts.ahead * Math.cos(r) - opts.abeam * Math.sin(r);
+    hoy.x = ours(w).ship.x + opts.ahead * Math.sin(r) + opts.abeam * Math.cos(r);
+    hoy.y = ours(w).ship.y + opts.ahead * Math.cos(r) - opts.abeam * Math.sin(r);
     underWay(hoy, h - opts.toward, opts.hoyKn * KNOT);
     issueOrder(w, { kind: "steer", heading: h });
     return { w, ex, hoy };
@@ -130,14 +130,14 @@ describe("striking the hoy", () => {
     for (let i = 0; i < 240; i++) {
       stepWorld(w);
       const [a, b] = footprintSegment(hoy);
-      expect(capsuleToPolygon(a, b, hullPolygon(w.cls.hull.lwl, w.cls.hull.beam, w.ship))).toBeGreaterThan(hoy.footprint.radius - 0.05);
+      expect(capsuleToPolygon(a, b, hullPolygon(ours(w).cls.hull.lwl, ours(w).cls.hull.beam, ours(w).ship))).toBeGreaterThan(hoy.footprint.radius - 0.05);
     }
   });
 });
 
 /** The trial's ship speed at the start (knots), for a hoy that keeps pace with her. */
 function w0() { return createTrial("hoy", 1, { par: false }); }
-function toKnotsOf(w: World) { return w.ship.u / KNOT; }
+function toKnotsOf(w: World) { return ours(w).ship.u / KNOT; }
 
 describe("the blows, as the officers report them", () => {
   it("a hard blow, and the time it costs; a firm knock; a gentle touch", async () => {

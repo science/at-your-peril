@@ -9,6 +9,7 @@ import { followRoute, type RouteLeg } from "../../src/crew/pilot.ts";
 import { createObject } from "../../src/objects/objects.ts";
 import type { GameEvent, World } from "../../src/orders/world.ts";
 import { frigateAtSea, sail } from "../orders/support.ts";
+import { ours } from "../../src/orders/world.ts";
 
 const P = (x: number, y: number) => ({ x, y });
 
@@ -16,11 +17,11 @@ const P = (x: number, y: number) => ({ x, y });
 function run(w: World, minutes: number, mark?: { x: number; y: number }) {
   const events: GameEvent[] = [];
   let closest = Infinity;
-  for (let i = 0; i < minutes * 6 && w.crew.route; i++) {
+  for (let i = 0; i < minutes * 6 && ours(w).crew.route; i++) {
     events.push(...sail(w, 10));
-    if (mark) closest = Math.min(closest, Math.hypot(w.ship.x - mark.x, w.ship.y - mark.y));
+    if (mark) closest = Math.min(closest, Math.hypot(ours(w).ship.x - mark.x, ours(w).ship.y - mark.y));
   }
-  return { events, closest, done: w.crew.route === null };
+  return { events, closest, done: ours(w).crew.route === null };
 }
 
 const contacts = (ev: GameEvent[]) => ev.filter((e) => e.type === "ContactStarted");
@@ -34,7 +35,7 @@ describe("the sailing master follows a route", () => {
       { kind: "round", mark, side: "larboard", ray: roundingRay(mark, P(0, 0), P(0, 0), "larboard"), clearance: 150 },
       { kind: "reach", point: P(0, 0), arrival: 200 },
     ];
-    followRoute(w.crew, legs);
+    followRoute(ours(w).crew, legs);
     const r = run(w, 60, mark);
     expect(r.done).toBe(true);
     expect(r.events.filter((e) => e.type === "RouteLegDone")).toHaveLength(2);
@@ -46,7 +47,7 @@ describe("the sailing master follows a route", () => {
     const w = frigateAtSea({ heading: 90, speedKn: 7 });
     const mark = P(1500, 0);
     w.objects.push(createObject("can", { id: "1", name: "No. 1", ...mark }));
-    followRoute(w.crew, [
+    followRoute(ours(w).crew, [
       { kind: "round", mark, side: "starboard", ray: roundingRay(mark, P(0, 0), P(0, 0), "starboard"), clearance: 150 },
       { kind: "reach", point: P(0, 0), arrival: 250 },
     ]);
@@ -58,10 +59,10 @@ describe("the sailing master follows a route", () => {
   it("unwinds a mark passed on the wrong side, then rounds it properly", () => {
     const w = frigateAtSea({ heading: 90, speedKn: 6 });
     const mark = P(0, 0);
-    w.ship.x = 300; w.ship.y = 200; // just over the top of the mark, having crossed west to east: the wrong way
+    ours(w).ship.x = 300; ours(w).ship.y = 200; // just over the top of the mark, having crossed west to east: the wrong way
     w.objects.push(createObject("can", { id: "1", name: "No. 1", ...mark }));
-    followRoute(w.crew, [{ kind: "round", mark, side: "larboard", ray: 0, clearance: 150 }]);
-    w.crew.route!.net = -1;
+    followRoute(ours(w).crew, [{ kind: "round", mark, side: "larboard", ray: 0, clearance: 150 }]);
+    ours(w).crew.route!.net = -1;
     const r = run(w, 45, mark);
     expect(r.done).toBe(true);
     expect(contacts(r.events)).toEqual([]);
@@ -69,21 +70,21 @@ describe("the sailing master follows a route", () => {
 
   it("crosses a line between its ends, the right way", () => {
     const w = frigateAtSea({ heading: 300, speedKn: 6 });
-    followRoute(w.crew, [{ kind: "line", a: P(-200, 500), b: P(200, 500), toward: 1 }]);
+    followRoute(ours(w).crew, [{ kind: "line", a: P(-200, 500), b: P(200, 500), toward: 1 }]);
     const r = run(w, 20);
     expect(r.done).toBe(true);
-    expect(w.ship.y).toBeGreaterThan(500);
+    expect(ours(w).ship.y).toBeGreaterThan(500);
   });
 
   it("works up to a point and heaves to there", () => {
     const w = frigateAtSea({ heading: 300, speedKn: 6 });
     const point = P(0, 900);
-    followRoute(w.crew, [{ kind: "heave-to", point, within: 250 }]);
+    followRoute(ours(w).crew, [{ kind: "heave-to", point, within: 250 }]);
     run(w, 30);
     sail(w, 240);
-    expect(w.crew.manoeuvre?.kind).toBe("heave-to");
-    expect(Math.hypot(w.ship.x - point.x, w.ship.y - point.y)).toBeLessThan(2 * 185.2);
-    expect(Math.abs(w.ship.u)).toBeLessThan(1);
+    expect(ours(w).crew.manoeuvre?.kind).toBe("heave-to");
+    expect(Math.hypot(ours(w).ship.x - point.x, ours(w).ship.y - point.y)).toBeLessThan(2 * 185.2);
+    expect(Math.abs(ours(w).ship.u)).toBeLessThan(1);
   });
 
   it("close aboard a mark with the wind against her, goes round it the way ordered, tacking about it", () => {
@@ -92,18 +93,18 @@ describe("the sailing master follows a route", () => {
     // windward side, never stand on into it or cut across under its lee.
     const w = frigateAtSea({ heading: 62, speedKn: 5 });
     const mark = P(0, 0);
-    w.ship.x = 300 * Math.sin((242 * Math.PI) / 180); w.ship.y = 300 * Math.cos((242 * Math.PI) / 180);
+    ours(w).ship.x = 300 * Math.sin((242 * Math.PI) / 180); ours(w).ship.y = 300 * Math.cos((242 * Math.PI) / 180);
     w.objects.push(createObject("can", { id: "1", name: "No. 1", ...mark }));
-    followRoute(w.crew, [{ kind: "round", mark, side: "starboard", ray: roundingRay(mark, w.ship, P(-w.ship.x, -w.ship.y), "starboard"), clearance: 150 }]);
+    followRoute(ours(w).crew, [{ kind: "round", mark, side: "starboard", ray: roundingRay(mark, ours(w).ship, P(-ours(w).ship.x, -ours(w).ship.y), "starboard"), clearance: 150 }]);
     let underLee = false, closest = Infinity;
     const events: GameEvent[] = [];
-    for (let i = 0; i < 25 * 60 && w.crew.route; i++) {
+    for (let i = 0; i < 25 * 60 && ours(w).crew.route; i++) {
       events.push(...sail(w, 1));
-      const b = ((Math.atan2(w.ship.x, w.ship.y) * 180) / Math.PI + 360) % 360;
+      const b = ((Math.atan2(ours(w).ship.x, ours(w).ship.y) * 180) / Math.PI + 360) % 360;
       if (b > 120 && b < 215) underLee = true;
-      closest = Math.min(closest, Math.hypot(w.ship.x, w.ship.y));
+      closest = Math.min(closest, Math.hypot(ours(w).ship.x, ours(w).ship.y));
     }
-    expect(w.crew.route).toBeNull();
+    expect(ours(w).crew.route).toBeNull();
     expect(underLee).toBe(false);
     expect(contacts(events)).toEqual([]);
     expect(closest).toBeGreaterThan(40);
@@ -112,10 +113,10 @@ describe("the sailing master follows a route", () => {
   it("goes through a narrow gate near its middle, clear of both buoys, even coming down outside one end of it", () => {
     // Running down the wind from the north toward a gate 120 m wide, from 70 m outside its west end.
     const w = frigateAtSea({ heading: 180, speedKn: 6 });
-    w.ship.x = -130; w.ship.y = 500;
+    ours(w).ship.x = -130; ours(w).ship.y = 500;
     const a = P(-60, -900), b = P(60, -900);
     w.objects.push(createObject("nun", { id: "g1", name: "the left gate buoy", ...a }), createObject("nun", { id: "g2", name: "the right gate buoy", ...b }));
-    followRoute(w.crew, [{ kind: "line", a, b, toward: -1 }]);
+    followRoute(ours(w).crew, [{ kind: "line", a, b, toward: -1 }]);
     const ra = run(w, 20, a);
     expect(ra.done).toBe(true);
     expect(contacts(ra.events)).toEqual([]);

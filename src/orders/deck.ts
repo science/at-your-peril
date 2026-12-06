@@ -9,7 +9,7 @@ import { toKnots } from "../core/units.ts";
 import { apparentWind } from "../sailing/apparent.ts";
 import { isSet } from "../ship/ship.ts";
 import { TRIM_GROUPS, type TrimGroupId } from "../ship/types.ts";
-import { envOf, type World } from "./world.ts";
+import { envOf, type World, ours } from "./world.ts";
 
 /** The sails the captain may shiver by name: a mast's square sails together, or the spanker. */
 export type ShiverGroup = Extract<TrimGroupId, "fore" | "main" | "mizzen" | "spanker">;
@@ -23,8 +23,8 @@ export type DeckResult = { ok: true } | { ok: false; why: string };
  * Naval Text-Book, 1862: docs/references/boarding-under-way.md). Filled again with `shiver(…, false)`.
  */
 export function back(world: World, group: Exclude<ShiverGroup, "spanker">): DeckResult {
-  if (world.crew.manoeuvre) return { ok: false, why: "busy" };
-  const trim = world.ship.trim[group];
+  if (ours(world).crew.manoeuvre) return { ok: false, why: "busy" };
+  const trim = ours(world).ship.trim[group];
   if (trim.mode === "aback") return { ok: false, why: "already" };
   trim.mode = "aback";
   return { ok: true };
@@ -32,8 +32,8 @@ export function back(world: World, group: Exclude<ShiverGroup, "spanker">): Deck
 
 /** Shiver a sail (`on`), or fill it again (from shivering or aback). Refused while a manoeuvre has the yards. */
 export function shiver(world: World, group: ShiverGroup, on: boolean): DeckResult {
-  if (world.crew.manoeuvre) return { ok: false, why: "busy" };
-  const trim = world.ship.trim[group];
+  if (ours(world).crew.manoeuvre) return { ok: false, why: "busy" };
+  const trim = ours(world).ship.trim[group];
   const want = on ? "luff" : "auto";
   if (trim.mode === want) return { ok: false, why: "already" };
   trim.mode = want;
@@ -48,8 +48,8 @@ export function shiver(world: World, group: ShiverGroup, on: boolean): DeckResul
  * to be set again by "fill the sails". Returns what was done.
  */
 export function spill(world: World): DeckResult & { clewed?: string[] } {
-  if (world.crew.manoeuvre) return { ok: false, why: "busy" };
-  const { ship, cls } = world;
+  if (ours(world).crew.manoeuvre) return { ok: false, why: "busy" };
+  const { ship, cls } = ours(world);
   const set = cls.sails.filter((x) => isSet(ship.sails[x.id]!));
   if (!set.length) return { ok: false, why: "nothing" };
   const env = envOf(world);
@@ -60,10 +60,10 @@ export function spill(world: World): DeckResult & { clewed?: string[] } {
   if (!toLuff.length && !clewed.length) return { ok: false, why: "already" };
   for (const g of toLuff) ship.trim[g].mode = "luff";
   if (clewed.length) {
-    const target = sailsInHand(world.crew.sails, ship, cls);
+    const target = sailsInHand(ours(world).crew.sails, ship, cls);
     for (const id of clewed) target[id] = { stage: "gear", reef: target[id]!.reef };
-    orderSailWork(world.crew.sails, ship, cls, target, toKnots(env.wind.speed));
-    world.spilled = [...new Set([...(world.spilled ?? []), ...clewed])];
+    orderSailWork(ours(world).crew.sails, ship, cls, target, toKnots(env.wind.speed));
+    ours(world).spilled = [...new Set([...(ours(world).spilled ?? []), ...clewed])];
   }
   return { ok: true, clewed };
 }
@@ -74,17 +74,17 @@ export function spill(world: World): DeckResult & { clewed?: string[] } {
  * sails set, or why there was nothing to do.
  */
 export function fillAll(world: World): DeckResult & { groups?: TrimGroupId[]; set?: string[] } {
-  if (world.crew.manoeuvre) return { ok: false, why: "busy" };
-  const { ship, cls } = world;
+  if (ours(world).crew.manoeuvre) return { ok: false, why: "busy" };
+  const { ship, cls } = ours(world);
   const groups = TRIM_GROUPS.filter((g) => ship.trim[g].mode === "luff" || ship.trim[g].mode === "aback");
-  const again = (world.spilled ?? []).filter((id) => !ship.sails[id]!.split && !ship.sails[id]!.lost && ship.sails[id]!.stage !== "furled");
+  const again = (ours(world).spilled ?? []).filter((id) => !ship.sails[id]!.split && !ship.sails[id]!.lost && ship.sails[id]!.stage !== "furled");
   if (!groups.length && !again.length) return { ok: false, why: "already" };
   for (const g of groups) ship.trim[g].mode = "auto";
   if (again.length) {
-    const target = sailsInHand(world.crew.sails, ship, cls);
+    const target = sailsInHand(ours(world).crew.sails, ship, cls);
     for (const id of again) target[id] = { stage: "set", reef: target[id]!.reef };
-    orderSailWork(world.crew.sails, ship, cls, target, toKnots(envOf(world).wind.speed));
+    orderSailWork(ours(world).crew.sails, ship, cls, target, toKnots(envOf(world).wind.speed));
   }
-  world.spilled = [];
+  ours(world).spilled = [];
   return { ok: true, groups, set: again };
 }

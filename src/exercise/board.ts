@@ -20,7 +20,7 @@ import { createObject, findObject, type SeaObject } from "../objects/objects.ts"
 import { APOLLO } from "../ship/classes/apollo.ts";
 import { belay, estimateWeatherliness } from "../orders/orders.ts";
 import { orderHelm } from "../crew/master.ts";
-import { createWorld, type World } from "../orders/world.ts";
+import { createWorld, type World, ours } from "../orders/world.ts";
 import { crossesExerciseStart, exerciseObjects, type Exercise } from "./exercise.ts";
 import { computePar } from "./par.ts";
 import { unfinishedResult, type TaskResult } from "./result.ts";
@@ -128,8 +128,8 @@ function boardWorld(seed: number, wind: number, objects: SeaObject[], pose: { x:
     weatherliness: estimateWeatherliness(APOLLO, "plain sail", WIND_KN),
     objects,
   });
-  w.ship.x = pose.x;
-  w.ship.y = pose.y;
+  ours(w).ship.x = pose.x;
+  ours(w).ship.y = pose.y;
   return w;
 }
 
@@ -181,10 +181,10 @@ export function createBoard(seed = 1, opts: { day?: number; wind?: number; par?:
 export function placeAtStation(world: World, id: string): void {
   const s = world.board?.stations.find((x) => x.id === id);
   if (!s) throw new Error(`no station "${id}"`);
-  world.ship.x = s.start.x;
-  world.ship.y = s.start.y;
-  world.ship.heading = s.start.heading;
-  orderHelm(world.crew, { kind: "course", heading: s.start.heading });
+  ours(world).ship.x = s.start.x;
+  ours(world).ship.y = s.start.y;
+  ours(world).ship.heading = s.start.heading;
+  orderHelm(ours(world).crew, { kind: "course", heading: s.start.heading });
 }
 
 /** The trial in hand: begun and not yet finished or given up. */
@@ -220,7 +220,8 @@ export function beginStation(world: World, id: string): string | null {
 export function abandonTrial(world: World, why: "abandoned" | "day ended" = "abandoned"): TaskResult | null {
   const ex = trialInHand(world);
   if (!ex) return null;
-  const trialOrder = world.order && ["sail-course", "round", "bring-to"].includes(world.order.spec.kind);
+  const inForce = ours(world).order;
+  const trialOrder = inForce && ["sail-course", "round", "bring-to"].includes(inForce.spec.kind);
   if (trialOrder) belay(world);
   world.exercise = null;
   if (!ex.progress.started) return null;
@@ -242,7 +243,7 @@ const ARRIVED = CABLE;
 export function stepBoard(world: World, p0: Pt, p1: Pt, touched: string[]): boolean {
   const b = world.board;
   if (!b || b.ended) return false;
-  const o = world.order?.spec;
+  const o = ours(world).order?.spec;
   if (o?.kind === "make-for" && o.target === "rendezvous" && Math.hypot(p1.x - b.rendezvous.x, p1.y - b.rendezvous.y) <= ARRIVED) {
     endDay(world, "arrived");
     return true;

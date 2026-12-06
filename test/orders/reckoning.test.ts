@@ -8,14 +8,15 @@ import { createObject } from "../../src/objects/objects.ts";
 import { issueOrder } from "../../src/orders/orders.ts";
 import { closestApproaches, reckon, runAhead } from "../../src/orders/reckoning.ts";
 import { frigateAtSea, sail } from "./support.ts";
+import { ours } from "../../src/orders/world.ts";
 
 /** A buoy `ahead` metres along her heading and `abeam` to starboard of it. */
 function buoyOff(w: ReturnType<typeof frigateAtSea>, ahead: number, abeam = 0) {
-  const h = (w.ship.heading * Math.PI) / 180;
+  const h = (ours(w).ship.heading * Math.PI) / 180;
   return createObject("can", {
     id: "1", name: "No. 1",
-    x: w.ship.x + ahead * Math.sin(h) + abeam * Math.cos(h),
-    y: w.ship.y + ahead * Math.cos(h) - abeam * Math.sin(h),
+    x: ours(w).ship.x + ahead * Math.sin(h) + abeam * Math.cos(h),
+    y: ours(w).ship.y + ahead * Math.cos(h) - abeam * Math.sin(h),
   });
 }
 

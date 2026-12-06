@@ -10,7 +10,7 @@ import { legRay, waypoint } from "../../src/exercise/course.ts";
 import { computePar } from "../../src/exercise/par.ts";
 import { createTrial, TRIALS } from "../../src/exercise/trials.ts";
 import { issueOrder } from "../../src/orders/orders.ts";
-import { stepWorld, type GameEvent } from "../../src/orders/world.ts";
+import { stepWorld, type GameEvent, ours } from "../../src/orders/world.ts";
 
 const names = Object.keys(TRIALS);
 
@@ -52,10 +52,10 @@ describe("the sea-trials library", () => {
 
   it("par is the same for the same seed, and computing it does not change the player's world", () => {
     const a = createTrial("out-and-back", 3, { par: false });
-    const before = JSON.stringify({ ship: a.ship, t: a.t, rng: a.rng.getState() });
+    const before = JSON.stringify({ ship: ours(a).ship, t: a.t, rng: a.rng.getState() });
     const p1 = computePar(a).time, p2 = computePar(createTrial("out-and-back", 3, { par: false })).time;
     expect(p1).toBe(p2);
-    expect(JSON.stringify({ ship: a.ship, t: a.t, rng: a.rng.getState() })).toBe(before);
+    expect(JSON.stringify({ ship: ours(a).ship, t: a.t, rng: a.rng.getState() })).toBe(before);
   });
 });
 
@@ -100,8 +100,8 @@ describe("judging a trial in the world", () => {
         moved = true;
         const buoy = world.objects.find((o) => o.id === "1")!;
         // Lay No. 1 right under her bows.
-        buoy.x = world.ship.x + 25 * Math.sin((world.ship.heading * Math.PI) / 180);
-        buoy.y = world.ship.y + 25 * Math.cos((world.ship.heading * Math.PI) / 180);
+        buoy.x = ours(world).ship.x + 25 * Math.sin((ours(world).ship.heading * Math.PI) / 180);
+        buoy.y = ours(world).ship.y + 25 * Math.cos((ours(world).ship.heading * Math.PI) / 180);
       }
     });
     expect(events.some((e) => e.type === "ContactStarted")).toBe(true);
@@ -141,7 +141,7 @@ describe("judging a trial in the world", () => {
       let closest = Infinity; // once hove to: drifting down, she keeps clear of the boat
       for (let i = 0; i < 2 * 3600 * 2 && !w.exercise!.progress.finished; i++) {
         events.push(...stepWorld(w));
-        if (w.crew.manoeuvre?.kind === "heave-to") closest = Math.min(closest, Math.hypot(w.ship.x - boat.x, w.ship.y - boat.y));
+        if (ours(w).crew.manoeuvre?.kind === "heave-to") closest = Math.min(closest, Math.hypot(ours(w).ship.x - boat.x, ours(w).ship.y - boat.y));
       }
       expect(w.exercise!.progress.finished, `seed ${seed}`).toBe(true);
       expect(events.filter((e) => e.type === "ContactStarted"), `seed ${seed}`).toEqual([]);
@@ -185,9 +185,9 @@ describe("judging a trial in the world", () => {
       const w = createTrial("triangle", 1, { par: false });
       const [a, b] = ["boat", "pin"].map((id) => w.objects.find((o) => o.id === id)!);
       const mid = { x: (a!.x + b!.x) / 2, y: (a!.y + b!.y) / 2 }, h = (heading * Math.PI) / 180, back = 3 * 185.2;
-      w.ship.x = mid.x - back * Math.sin(h);
-      w.ship.y = mid.y - back * Math.cos(h);
-      w.ship.heading = heading;
+      ours(w).ship.x = mid.x - back * Math.sin(h);
+      ours(w).ship.y = mid.y - back * Math.cos(h);
+      ours(w).ship.heading = heading;
       issueOrder(w, { kind: "steer", heading });
       const events: GameEvent[] = [];
       for (let i = 0; i < 8 * 120 && !w.exercise!.progress.started; i++) events.push(...stepWorld(w));
@@ -208,7 +208,7 @@ describe("judging a trial in the world", () => {
         // Where she crossed: well inside both ends (a cable-wide margin of 50 m at either end).
         const [a, b] = (ex.kind === "course" ? ex.course.start : ex.kind === "board" ? ex.boarding.start : ex.station.start!).map((id) => w.objects.find((o) => o.id === id)!);
         const len = Math.hypot(b!.x - a!.x, b!.y - a!.y);
-        const f = ((w.ship.x - a!.x) * (b!.x - a!.x) + (w.ship.y - a!.y) * (b!.y - a!.y)) / (len * len);
+        const f = ((ours(w).ship.x - a!.x) * (b!.x - a!.x) + (ours(w).ship.y - a!.y) * (b!.y - a!.y)) / (len * len);
         expect(f * len, `${name}${plain ? " with plain sail" : ""}`).toBeGreaterThan(50);
         expect((1 - f) * len, `${name}${plain ? " with plain sail" : ""}`).toBeGreaterThan(50);
         expect(events.filter((e) => e.type === "ContactStarted")).toEqual([]);

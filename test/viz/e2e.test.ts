@@ -10,6 +10,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { demo } from "../../src/cli/scenarios.ts";
 import { createSession, execute, tick, type Session } from "../../src/cli/session.ts";
 import { startVizServer, type VizServer } from "../../src/cli/viz-server.ts";
+import { ours } from "../../src/orders/world.ts";
 
 const RUN = process.env.VIZ_E2E === "1";
 const PAGE = join(import.meta.dirname, "../../tools/viz/dist");
@@ -291,7 +292,7 @@ describe.skipIf(!RUN)("the god-view page in a sea trial", () => {
   });
 
   it("lists the first lieutenant's objectives, and draws his reckoning once the captain cons her himself", async () => {
-    execute(session, `steer ${Math.round(session.clock.world.ship.heading)}`);
+    execute(session, `steer ${Math.round(ours(session.clock.world).ship.heading)}`);
     execute(session, "wait 1");
     await page.evaluate(() => (window as unknown as { __viz: VizHandle }).__viz.store.goLive());
     await page.waitForFunction(() => /objectives/.test(document.querySelector("#officers")!.textContent ?? ""), undefined, { timeout: 10_000 });

@@ -17,6 +17,7 @@ import type { OrderSpec } from "../orders/types.ts";
 import type { FindingKind, Inquiry, OfficerRole, PointOfSail } from "../orders/officers.ts";
 import { isSet, presetSet, resolvePreset } from "../ship/ship.ts";
 import { ROLE_OF } from "../orders/lieutenant.ts";
+import { ours } from "../orders/world.ts";
 
 const START_HOUR = 8; // the game opens at eight bells in the morning watch
 const WATCHES: [number, number, string][] = [
@@ -82,7 +83,7 @@ const pick = (t: number, variants: string[]) => variants[Math.floor(t / 0.5) % v
 function orderDone(e: GameEvent, world: World): string | null {
   const d = e.data ?? {};
   const kind = d.kind;
-  const v = world.ship;
+  const v = ours(world).ship;
   if (kind === "steer" && d.distanceNm !== undefined) return `We've run our ${distanceWords(Number(d.distanceNm))}, sir. Steady on ${compassName(v.heading)}.`;
   if (kind === "steer") return `Steady, sir: ${compassName(v.heading)}.`;
   if (kind === "tack" || kind === "wear") return `She's round, sir, on the ${tackOf(world)} tack.`;
@@ -90,16 +91,17 @@ function orderDone(e: GameEvent, world: World): string | null {
   if (kind === "beat-to") return "We've fetched the mark, sir.";
   if (kind === "lay-aboard") {
     // The frigate's side toward her is the other hand from the side of the vessel she lies on.
-    const task = world.crew.task?.kind === "alongside" ? world.crew.task : null;
-    const ours = task ? (task.side === "larboard" ? "starboard" : "larboard") : null;
-    return `Alongside, sir${ours ? `, ${ours} side to` : ""}. She's at our speed: ready for the grapnels.`;
+    const inHand = ours(world).crew.task;
+    const task = inHand?.kind === "alongside" ? inHand : null;
+    const ourSide = task ? (task.side === "larboard" ? "starboard" : "larboard") : null;
+    return `Alongside, sir${ourSide ? `, ${ourSide} side to` : ""}. She's at our speed: ready for the grapnels.`;
   }
   if (kind === "handle-sail") {
     // "Courses hauled up, sir", as the boatswain reports it.
     const name = String(d.name), bare = name.replace(/^the /, "");
     return `${bare.charAt(0).toUpperCase()}${bare.slice(1)} ${sailWorkWords(d.work as SailWork, name).done}, sir.`;
   }
-  if (kind === "make-sail") { const plan = presetSet(world.ship, world.cls); return plan ? `She's under ${plan}, sir.` : "Sail set as ordered, sir."; }
+  if (kind === "make-sail") { const plan = presetSet(ours(world).ship, ours(world).cls); return plan ? `She's under ${plan}, sir.` : "Sail set as ordered, sir."; }
   return null;
 }
 
@@ -130,7 +132,7 @@ export function describeEvent(e: GameEvent, world: World): string | null {
       return `I'm afraid of the ${listSections(ids)}, sir. She's over-pressed.`;
     }
     case "SparCarriedAway": return `The ${sectionName(String(d.section))} has carried away, sir!`;
-    case "SailSplit": return `The ${world.cls.sails.find((x) => x.id === d.sail)?.name ?? "sail"} has split, sir!`;
+    case "SailSplit": return `The ${ours(world).cls.sails.find((x) => x.id === d.sail)?.name ?? "sail"} has split, sir!`;
     case "TakenAback": return "She's taken aback, sir!";
     case "SailShifted": return `${ROLE_NAMES[d.role as OfficerRole]}: ${shiftWords(d, world)}`;
     case "Inquiry": return `${ROLE_NAMES[d.role as OfficerRole]}: ${inquiryWords(d as unknown as Inquiry, world)}`;
@@ -230,7 +232,7 @@ const andList = (xs: string[]) => xs.length <= 1 ? xs.join("") : `${xs.slice(0, 
 
 function tackOf(world: World): string {
   const w = world.wind.meanDir + world.wind.veer;
-  const twa = ((w - world.ship.heading + 540) % 360) - 180;
+  const twa = ((w - ours(world).ship.heading + 540) % 360) - 180;
   return twa >= 0 ? "starboard" : "larboard";
 }
 
@@ -262,7 +264,7 @@ const ROLE_NAMES: Record<OfficerRole, string> = { master: "Master", "officer-of-
 function bearingWords(world: World, id: unknown): string {
   const o = world.objects.find((x) => x.id === id);
   if (!o) return "ahead";
-  return describeRelative(norm180((Math.atan2(o.x - world.ship.x, o.y - world.ship.y) * 180) / Math.PI - world.ship.heading));
+  return describeRelative(norm180((Math.atan2(o.x - ours(world).ship.x, o.y - ours(world).ship.y) * 180) / Math.PI - ours(world).ship.heading));
 }
 
 /**
@@ -327,11 +329,11 @@ function gainWords(kn: number): string {
 }
 
 const studdingIn = (world: World, preset: string): boolean => {
-  const plan = resolvePreset(world.cls, preset);
-  return world.cls.sails.some((x) => x.studding && plan[x.id]!.set);
+  const plan = resolvePreset(ours(world).cls, preset);
+  return ours(world).cls.sails.some((x) => x.studding && plan[x.id]!.set);
 };
 const studdingSetNow = (world: World): boolean =>
-  world.cls.sails.some((x) => x.studding && isSet(world.ship.sails[x.id]!));
+  ours(world).cls.sails.some((x) => x.studding && isSet(ours(world).ship.sails[x.id]!));
 
 /** What the officer says when he asks (or, with no proposal, only mentions it). */
 export function inquiryWords(q: Pick<Inquiry, "kind" | "facts"> & { proposal?: OrderSpec | null }, world: World): string {

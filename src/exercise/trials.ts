@@ -13,7 +13,7 @@ import type { Current } from "../sea/effects.ts";
 import { createObject, type ObjectKind, type SeaObject } from "../objects/objects.ts";
 import { APOLLO } from "../ship/classes/apollo.ts";
 import { estimateWeatherliness } from "../orders/orders.ts";
-import { createWorld, type World } from "../orders/world.ts";
+import { createWorld, type World, ours } from "../orders/world.ts";
 import type { Course } from "./course.ts";
 import { boardingExercise, courseExercise, stationExercise, type Exercise } from "./exercise.ts";
 import { computePar } from "./par.ts";
@@ -50,8 +50,8 @@ function world(layout: Layout, seed: number): World {
     objects: layout.objects,
   });
   const p = startPose(layout);
-  w.ship.x = p.x;
-  w.ship.y = p.y;
+  ours(w).ship.x = p.x;
+  ours(w).ship.y = p.y;
   if (layout.current) w.current = { ...layout.current };
   w.exercise = layout.exercise;
   return w;

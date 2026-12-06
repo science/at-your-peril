@@ -10,6 +10,7 @@ import { issueOrder } from "../../src/orders/orders.ts";
 import type { World } from "../../src/orders/world.ts";
 import { describeEvent } from "../../src/present/text.ts";
 import { frigateAtSea, sail } from "./support.ts";
+import { ours } from "../../src/orders/world.ts";
 
 const KN = 1.943844;
 const FLOGGING: FindingKind[] = ["shaking-canvas", "flogging-in-gear"];
@@ -52,7 +53,7 @@ describe("canvas shivering in a wind that will split it", () => {
     const spec = answerInquiry(w, "yes");
     expect(spec).toMatchObject({ kind: "fill", groups: ["main"] });
     const order = issueOrder(w, spec!);
-    expect(w.ship.trim.main.mode).toBe("auto");
+    expect(ours(w).ship.trim.main.mode).toBe("auto");
     expect(order.status).toBe("completed");
   });
 
@@ -93,7 +94,7 @@ describe("canvas flogging in its gear", () => {
     const spec = answerInquiry(w, "yes");
     expect(spec).toMatchObject({ kind: "handle-sail", work: "furl" });
     issueOrder(w, spec!);
-    for (const id of TOPGALLANTS) expect(w.crew.sails.plan![id]!.stage).toBe("furled");
+    for (const id of TOPGALLANTS) expect(ours(w).crew.sails.plan![id]!.stage).toBe("furled");
   });
 });
 
@@ -103,7 +104,7 @@ describe("while the hands are at other work", () => {
     issueOrder(w, { kind: "handle-sail", work: "reef", sails: ["fore-topsail"], name: "the fore topsail" });
     const e = asked(sail(w, 120, (t) => t.includes("Inquiry")), "flogging-in-gear");
     expect(e?.data).toMatchObject({ proposal: { kind: "handle-sail", work: "furl" } });
-    expect(w.crew.sails.plan).not.toBeNull(); // the reef still in hand when he spoke
+    expect(ours(w).crew.sails.plan).not.toBeNull(); // the reef still in hand when he spoke
   });
 
   it("he does not ask to furl canvas the hands are about to furl", () => {
@@ -140,7 +141,7 @@ describe("his question stands while the canvas flogs", () => {
     expect(asked?.kind).toBe("flogging-in-gear");
     const events = sail(w, 900, (t) => t.includes("SailPlanSet"));
     expect(events.map((e) => e.type)).toContain("SailPlanSet");
-    for (const id of TOPGALLANTS) expect(w.ship.sails[id]!.split).toBeFalsy(); // the matter unchanged
+    for (const id of TOPGALLANTS) expect(ours(w).ship.sails[id]!.split).toBeFalsy(); // the matter unchanged
     expect(w.officers.inquiry).toBe(asked); // the same question, still open: not dropped and asked again
   });
 });

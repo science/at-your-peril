@@ -13,6 +13,7 @@ import { presetSet } from "../ship/ship.ts";
 import type { World } from "../orders/world.ts";
 import { inquiryWords } from "./text.ts";
 import { describeOrder, pointOfSail } from "./view.ts";
+import { ours } from "../orders/world.ts";
 
 export interface Situation {
   role: string;
@@ -67,16 +68,16 @@ export function describeSituation(world: World, finding: Pick<Finding, "kind" | 
     const penalty = p.penalties > 0 ? " Penalties for touching marks have been added to her time." : "";
     situation = `A sea trial, ${ex.title.toLowerCase()}; ${clock}; ${next ? `next: ${next.name}${next.side ? `, to be left to ${next.side}` : ""}` : "finished"}.${penalty}${time}`;
   }
-  const o = world.order;
-  const conning = world.crew.route !== null || world.crew.task !== null;
+  const o = ours(world).order;
+  const conning = ours(world).crew.route !== null || ours(world).crew.task !== null;
   const last = world.officers.lieutenant.helm;
   const orders = o === null ? (last ? `The captain ordered ${describeOrder(last.spec)} ${ago(world, last.at)}; it is carried out.` : "No order in force: she holds the course last given.")
     : conning ? `The master is ${o.spec.kind === "sail-course" ? "sailing the course" : `carrying out the order to ${describeOrder(o.spec)}`} at the captain's order.`
     : `The captain ordered ${describeOrder(o.spec)} ${ago(world, o.issuedAt)}.`;
-  const close = world.crew.weatherliness.closeHauledTwa;
-  const kn = Math.round(toKnots(Math.hypot(world.ship.u, world.ship.v)));
-  const how = world.crew.manoeuvre?.kind === "heave-to" ? "Hove to" : capital(pointOfSail(steeredTwa(world), close));
-  const plan = presetSet(world.ship, world.cls);
+  const close = ours(world).crew.weatherliness.closeHauledTwa;
+  const kn = Math.round(toKnots(Math.hypot(ours(world).ship.u, ours(world).ship.v)));
+  const how = ours(world).crew.manoeuvre?.kind === "heave-to" ? "Hove to" : capital(pointOfSail(steeredTwa(world), close));
+  const plan = presetSet(ours(world).ship, ours(world).cls);
   const ship = `${how}, making ${kn < 1 ? "almost no way" : `about ${WORDS[kn] ?? "many"} ${kn === 1 ? "knot" : "knots"}`}${plan ? `, under ${plan}` : ""}.`;
   const noticed = finding ? inquiryWords({ kind: finding.kind, facts: finding.facts, proposal: null }, world) : "Nothing out of the way.";
   const lately = opts.declined === 0 ? "The captain has not had to answer any advice lately."

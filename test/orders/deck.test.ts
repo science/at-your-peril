@@ -7,6 +7,7 @@ import { toKnots } from "../../src/core/units.ts";
 import { issueOrder } from "../../src/orders/orders.ts";
 import { shiver } from "../../src/orders/deck.ts";
 import { frigateAtSea, sail } from "./support.ts";
+import { ours } from "../../src/orders/world.ts";
 
 const reaching = () => {
   const w = frigateAtSea({ heading: 90, speedKn: 5, windKn: 13, windFrom: 0, preset: "topsails" });
@@ -18,25 +19,25 @@ const reaching = () => {
 describe("shivering a sail", () => {
   it("the main topsail shivered spills its wind, and she loses way; filled, she gathers it again", () => {
     const w = reaching();
-    const full = toKnots(w.ship.u);
+    const full = toKnots(ours(w).ship.u);
     expect(shiver(w, "main", true)).toEqual({ ok: true });
-    expect(w.ship.trim.main.mode).toBe("luff");
+    expect(ours(w).ship.trim.main.mode).toBe("luff");
     sail(w, 300);
-    const shivered = toKnots(w.ship.u);
+    const shivered = toKnots(ours(w).ship.u);
     expect(shivered).toBeLessThan(full - 0.4);
     expect(shiver(w, "main", false)).toEqual({ ok: true });
-    expect(w.ship.trim.main.mode).toBe("auto");
+    expect(ours(w).ship.trim.main.mode).toBe("auto");
     sail(w, 300);
-    expect(toKnots(w.ship.u)).toBeGreaterThan(shivered + 0.4);
+    expect(toKnots(ours(w).ship.u)).toBeGreaterThan(shivered + 0.4);
   });
 
   it("the more sails shivered, the slower she goes", () => {
     const w = reaching();
-    const speeds = [toKnots(w.ship.u)];
+    const speeds = [toKnots(ours(w).ship.u)];
     for (const g of ["main", "mizzen", "fore"] as const) {
       shiver(w, g, true);
       sail(w, 300);
-      speeds.push(toKnots(w.ship.u));
+      speeds.push(toKnots(ours(w).ship.u));
     }
     for (let i = 1; i < speeds.length; i++) expect(speeds[i]!).toBeLessThan(speeds[i - 1]!);
   });

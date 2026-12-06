@@ -19,13 +19,18 @@ import { legRay } from "../exercise/course.ts";
 import { routeFor, stationLeg } from "../exercise/exercise.ts";
 import { CABLE } from "../core/units.ts";
 import { TRIM_GROUPS } from "../ship/types.ts";
-import { envOf, type World } from "./world.ts";
+import { envOf, isOurs, ours, type Vessel, type World } from "./world.ts";
 import { startCarrying } from "./officers.ts";
 import type { Order, OrderSpec } from "./types.ts";
 
-export function issueOrder(world: World, spec: OrderSpec): Order {
+/**
+ * Give an order to a ship: ours unless another is named. The captain's own sail orders and the
+ * master's standing order to carry sail are ours alone; another ship's commander gives his own.
+ */
+export function issueOrder(world: World, spec: OrderSpec, v: Vessel = ours(world)): Order {
   const order: Order = { id: world.nextOrderId++, spec, issuedAt: world.t, status: "active" };
-  const { crew, ship } = world;
+  const { crew, ship, cls } = v;
+  const mine = isOurs(world, v);
   const env = envOf(world);
   if (spec.kind === "fill") {
     // Done as soon as said: the yards are trimmed to draw, whatever else is in hand.
@@ -35,10 +40,10 @@ export function issueOrder(world: World, spec: OrderSpec): Order {
   }
   if (spec.kind === "handle-sail") {
     // Named sails are worked as ordered, hove to or not; the rest go on as they were going.
-    if (world.sailOrder) world.sailOrder.status = "belayed";
-    world.sailOrder = order;
-    world.officers.captainSailAt = world.t;
-    const target = sailsInHand(crew.sails, ship, world.cls);
+    if (v.sailOrder) v.sailOrder.status = "belayed";
+    v.sailOrder = order;
+    if (mine) world.officers.captainSailAt = world.t;
+    const target = sailsInHand(crew.sails, ship, cls);
     for (const id of spec.sails) {
       const now = target[id]!;
       target[id] = spec.work === "set" ? { stage: "set", reef: now.reef }
@@ -47,19 +52,20 @@ export function issueOrder(world: World, spec: OrderSpec): Order {
         : spec.work === "let-fly" ? { stage: "gear", reef: now.reef, letFly: true }
         : { stage: "gear", reef: now.reef };
     }
-    orderSailWork(crew.sails, ship, world.cls, target, toKnots(env.wind.speed));
+    orderSailWork(crew.sails, ship, cls, target, toKnots(env.wind.speed));
     return order;
   }
   if (spec.kind === "make-sail" || spec.kind === "carry-sail") {
     // Heaving to or hove to, making sail means getting under way; shortening is done as she lies.
     const lying = crew.manoeuvre?.kind === "heave-to" ? crew.manoeuvre : null;
-    const fill = lying && (spec.kind === "carry-sail" || makingSail(ship, world.cls, spec.preset));
-    if (world.sailOrder) world.sailOrder.status = "belayed";
-    world.sailOrder = order;
-    world.officers.captainSailAt = world.t;
-    if (spec.kind === "make-sail") makeSail(crew, ship, world.cls, spec.preset, toKnots(env.wind.speed));
-    else startCarrying(world); // the master sets what he judges best, now and as things change
-    if (fill) fillAway(world, lying);
+    const fill = lying && (spec.kind === "carry-sail" || makingSail(ship, cls, spec.preset));
+    if (v.sailOrder) v.sailOrder.status = "belayed";
+    v.sailOrder = order;
+    if (mine) world.officers.captainSailAt = world.t;
+    if (spec.kind === "make-sail") makeSail(crew, ship, cls, spec.preset, toKnots(env.wind.speed));
+    else if (mine) startCarrying(world); // the master sets what he judges best, now and as things change
+    else throw new Error("only our own master carries sail by his judgement");
+    if (fill) fillAway(world, v, lying);
     else if (lying) leaveSails(crew.sails, COURSES); // the courses stay hauled up while she lies to
     return order;
   }
@@ -70,14 +76,14 @@ export function issueOrder(world: World, spec: OrderSpec): Order {
       order.status = "completed";
       return order;
     }
-    if (world.order) world.order.status = "belayed";
-    world.order = order;
+    if (v.order) v.order.status = "belayed";
+    v.order = order;
     return order;
   }
-  if (world.order) world.order.status = "belayed";
-  world.order = order;
-  world.watch.steadyFor = 0;
-  world.watch.run = 0;
+  if (v.order) v.order.status = "belayed";
+  v.order = order;
+  v.steadyFor = 0;
+  v.run = 0;
   const close = crew.weatherliness.closeHauledTwa;
   const side = norm180(env.wind.dir - ship.heading) >= 0 ? 1 : -1;
   // A helm order ends any manoeuvre (hove to included): the yards go back to normal trimming.
@@ -106,13 +112,13 @@ export function issueOrder(world: World, spec: OrderSpec): Order {
     case "make-for":
     case "bring-to":
       crew.manoeuvre = null;
-      followRoute(crew, routeLegs(world, spec));
+      followRoute(crew, routeLegs(world, v, spec));
       break;
     case "lay-aboard": {
       const o = world.objects.find((x) => x.id === spec.target);
       if (!o) throw new Error(`there is no ${spec.target} in sight`);
       crew.manoeuvre = null;
-      layAboard(crew, o.id, targetOf(o), spec.side ?? sideToLay(o, env.wind.dir), world.cls.hull.beam / 2);
+      layAboard(crew, o.id, targetOf(o), spec.side ?? sideToLay(o, env.wind.dir), cls.hull.beam / 2);
       break;
     }
     case "beat-to": {
@@ -131,13 +137,13 @@ export function issueOrder(world: World, spec: OrderSpec): Order {
  * lies on. Still hauling up the courses, the helm has not been put over yet: she holds her heading.
  * Any sequence after the heave to is overtaken.
  */
-function fillAway(world: World, m: ManoeuvreState): void {
-  world.queue = null;
-  const heading = world.ship.heading;
+function fillAway(world: World, v: Vessel, m: ManoeuvreState): void {
+  v.queue = null;
+  const heading = v.ship.heading;
   const side = norm180(envOf(world).wind.dir - heading) >= 0 ? "starboard" : "larboard";
   issueOrder(world, m.phase === "haul up the courses"
     ? { kind: "steer", heading: Math.round(heading) }
-    : { kind: "full-and-by", tack: side });
+    : { kind: "full-and-by", tack: side }, v);
 }
 
 /** A vessel as the master sees her to lay her aboard: where she is, her heading and speed, half her beam. */
@@ -163,12 +169,12 @@ export function sideToLay(o: SeaObject, windFrom: number): Hand {
  * a sail order that replaces the one a sequence waits on ends that sequence too, since the order
  * it waited on will never be done.
  */
-export function issueOrders(world: World, specs: OrderSpec[]): Order {
+export function issueOrders(world: World, specs: OrderSpec[], v: Vessel = ours(world)): Order {
   const [first, ...rest] = specs;
   if (!first) throw new Error("no orders");
-  const waitsOnSail = world.sailOrder !== null && world.queue?.after === world.sailOrder.id;
-  if (rest.length || !isSailOrder(first) || waitsOnSail) world.queue = null;
-  return issueSteps(world, specs);
+  const waitsOnSail = v.sailOrder !== null && v.queue?.after === v.sailOrder.id;
+  if (rest.length || !isSailOrder(first) || waitsOnSail) v.queue = null;
+  return issueSteps(world, specs, v);
 }
 
 /**
@@ -177,13 +183,13 @@ export function issueOrders(world: World, specs: OrderSpec[]): Order {
  * order, never on the sail: making sail takes minutes, and the captain who says "and steer east"
  * does not mean "once the sail is set". Returns the last order issued.
  */
-export function issueSteps(world: World, specs: OrderSpec[]): Order {
+export function issueSteps(world: World, specs: OrderSpec[], v: Vessel = ours(world)): Order {
   const together = stepsTogether(specs);
   let order: Order | undefined;
-  for (const spec of specs.slice(0, together)) order = issueOrder(world, spec);
+  for (const spec of specs.slice(0, together)) order = issueOrder(world, spec, v);
   if (!order) throw new Error("no orders");
   const rest = specs.slice(together);
-  if (rest.length) world.queue = { after: order.id, specs: rest };
+  if (rest.length) v.queue = { after: order.id, specs: rest };
   return order;
 }
 
@@ -204,8 +210,9 @@ function objectAt(world: World, id: string): { x: number; y: number } {
 }
 
 /** The master's route for a sea-trials order. */
-function routeLegs(world: World, spec: Extract<OrderSpec, { kind: "sail-course" | "round" | "make-for" | "bring-to" }>): RouteLeg[] {
-  const ex = world.exercise;
+function routeLegs(world: World, v: Vessel, spec: Extract<OrderSpec, { kind: "sail-course" | "round" | "make-for" | "bring-to" }>): RouteLeg[] {
+  // The trial's course is laid for our ship; another sails only to marks and buoys.
+  const ex = isOurs(world, v) ? world.exercise : null;
   const windDir = envOf(world).wind.dir;
   switch (spec.kind) {
     case "sail-course":
@@ -227,7 +234,7 @@ function routeLegs(world: World, spec: Extract<OrderSpec, { kind: "sail-course" 
       // A course mark rounds by the course; any other buoy is passed, from where she is to beyond it.
       const ray = courseLeg && ex?.kind === "course" && side === courseLeg.side
         ? legRay(ex.course, world.objects, i)
-        : roundingRay(mark, world.ship, { x: 2 * mark.x - world.ship.x, y: 2 * mark.y - world.ship.y }, side);
+        : roundingRay(mark, v.ship, { x: 2 * mark.x - v.ship.x, y: 2 * mark.y - v.ship.y }, side);
       // Rounding the course's next mark, he counts any wrong-way crossings still to be unwound.
       const net = courseLeg && ex?.kind === "course" && side === courseLeg.side && i === ex.progress.leg ? ex.progress.net : 0;
       return [{ kind: "round", mark, side, ray, clearance, net }];
@@ -269,19 +276,19 @@ export function endsDefinitely(spec: OrderSpec): boolean {
  * definitely, else the sail order in hand; null if neither. A sequence counts only by the step in
  * force, since a later step never comes if an open course before it never ends.
  */
-export function objectiveInHand(world: World): Order | null {
-  if (world.order && endsDefinitely(world.order.spec)) return world.order;
-  return world.sailOrder && endsDefinitely(world.sailOrder.spec) ? world.sailOrder : null;
+export function objectiveInHand(world: World, v: Vessel = ours(world)): Order | null {
+  if (v.order && endsDefinitely(v.order.spec)) return v.order;
+  return v.sailOrder && endsDefinitely(v.sailOrder.spec) ? v.sailOrder : null;
 }
 
 /** Belay the order in force: cancel it and steady her on her present heading. */
-export function belay(world: World): Order | null {
-  const o = world.order;
-  world.queue = null;
+export function belay(world: World, v: Vessel = ours(world)): Order | null {
+  const o = v.order;
+  v.queue = null;
   if (o) o.status = "belayed";
-  world.order = null;
-  for (const g of TRIM_GROUPS) world.ship.trim[g].mode = "auto";
-  orderHelm(world.crew, { kind: "course", heading: world.ship.heading });
+  v.order = null;
+  for (const g of TRIM_GROUPS) v.ship.trim[g].mode = "auto";
+  orderHelm(v.crew, { kind: "course", heading: v.ship.heading });
   return o;
 }
 

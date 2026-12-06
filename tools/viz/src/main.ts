@@ -414,7 +414,7 @@ function panels(frame: Frame): void {
   $("hud").textContent = hud.join("\n");
   trialPanel(frame);
 
-  const c = s.captain;
+  const c = s.captain!; // ships[0] is ours, and ours always has it
   const mark = s.nav.mark ? rangeBearing(s.pose, s.nav.mark) : null;
   const rows: [string, string, string][] = [
     ["", "truth", "the captain is told"],

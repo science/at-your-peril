@@ -8,6 +8,7 @@ import { back, fillAll, SHIVER_GROUPS, shiver, spill, type ShiverGroup } from ".
 import { boardersAway, castOff, grapple, type DeckAnswer } from "../orders/grapnels.ts";
 import type { World } from "../orders/world.ts";
 import { TRIM_GROUPS } from "../ship/types.ts";
+import { ours } from "../orders/world.ts";
 
 const SAIL_NAME: Record<ShiverGroup, string> = { fore: "the fore topsail", main: "the main topsail", mizzen: "the mizzen topsail", spanker: "the spanker" };
 const MANOEUVRE_WORDS: Record<string, string> = { tack: "going about", wear: "wearing", "heave-to": "heaving to" };
@@ -76,7 +77,7 @@ export function deckOrder(world: World, line: string): string[] | null {
   if (order.kind === "grapple") return answer(grapple(world), "Grapnels away, sir!", GRAPPLE_SAYS);
   if (order.kind === "boarders") return answer(boardersAway(world), "Away boarders, aye aye, sir!", BOARD_SAYS);
   if (order.kind === "cast-off") return answer(castOff(world), "Cast off, aye aye, sir. Let go the grapnels.", CAST_OFF_SAYS);
-  const busy = world.crew.manoeuvre;
+  const busy = ours(world).crew.manoeuvre;
   if (busy) return [`Not now, sir: the yards are braced for ${MANOEUVRE_WORDS[busy.kind] ?? "the manoeuvre"}.`];
   if (order.kind === "spill") {
     const r = spill(world);
@@ -85,7 +86,7 @@ export function deckOrder(world: World, line: string): string[] | null {
     return [`Spill the sails, aye aye, sir. Let go the sheets and round in the weather braces!${running}`];
   }
   if (order.groups === "all") {
-    const shivered = SHIVER_GROUPS.filter((g) => world.ship.trim[g].mode === "luff" || world.ship.trim[g].mode === "aback");
+    const shivered = SHIVER_GROUPS.filter((g) => ours(world).ship.trim[g].mode === "luff" || ours(world).ship.trim[g].mode === "aback");
     const r = fillAll(world);
     if (!r.ok) return ["Every sail is drawing, sir."];
     if (r.groups!.length === TRIM_GROUPS.length || (r.groups!.some((g) => !SHIVER_GROUPS.includes(g as ShiverGroup)) || r.set!.length)) {

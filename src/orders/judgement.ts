@@ -26,6 +26,7 @@ import type { ShipClass } from "../ship/types.ts";
 import { measurePlan, tabledPlan } from "../trials/sail-table.ts";
 import { BEAUFORT, beaufortForce } from "../weather/beaufort.ts";
 import type { World } from "./world.ts";
+import { ours } from "./world.ts";
 
 /** A larger plan must gain more than this to be worth its strain and its handling. */
 export const SAME_SPEED_KN = 0.1;
@@ -118,20 +119,20 @@ export function sailTerms(world: World): string | null {
 
 /** The course being steered, as a true wind angle (+ = wind on the starboard side), from the mean wind. */
 export function steeredTwa(world: World): number {
-  const helm = world.crew.helm.order;
+  const helm = ours(world).crew.helm.order;
   if (helm.kind === "wind") return helm.twa;
-  const heading = helm.kind === "course" ? helm.heading : world.ship.heading;
+  const heading = helm.kind === "course" ? helm.heading : ours(world).ship.heading;
   return norm180(world.wind.meanDir + world.wind.veer - heading);
 }
 
 /** What the master would carry now, from the mean wind (not each gust) and the course steered. */
 export function recommendSail(world: World): SailJudgement {
   const terms = sailTerms(world);
-  const allowed = terms ? presetNames(world.cls).filter((p) => presetWithin(world.cls, p, terms)) : undefined;
-  return judgeSail(world.cls, {
+  const allowed = terms ? presetNames(ours(world).cls).filter((p) => presetWithin(ours(world).cls, p, terms)) : undefined;
+  return judgeSail(ours(world).cls, {
     windKn: toKnots(world.wind.meanSpeed),
     twa: steeredTwa(world),
-    closeHauledTwa: world.crew.weatherliness.closeHauledTwa,
+    closeHauledTwa: ours(world).crew.weatherliness.closeHauledTwa,
     ...(allowed ? { allowed } : {}),
   });
 }

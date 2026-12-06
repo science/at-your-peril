@@ -3,6 +3,40 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-05 (C1: many ships in one world)
+
+`world.ship`, `world.cls`, `world.crew`, the orders in force and the telemetry moved into
+`world.ships[]`, as `working-up.md` step C1 and roadmap step 2.1 planned. Built alone and gated on
+the unchanged suite: every existing test passes with only its accessors rewritten
+(`world.ship` became `ours(world).ship`, checked mechanically), and a script that plays every
+scenario and hashes every god-view frame and every printed line gives identical hashes before
+and after. Decided in building it:
+
+- **A `Vessel` holds what belongs to one ship:** her class, her state, her crew, the helm and sail
+  orders in force, the queue of orders after them, the log run and the time steady on a course
+  (both moved out of the officer of the watch's record, since they belong to the order), her last
+  telemetry, the sails spilled on a run, and what happened aboard her in the last step.
+- **Ours is always first:** `ours(world)` is `world.ships[0]`. What only the player's ship has
+  stays on the world: the officer of the watch, the officers who notice, the hull's contacts with
+  buoys and vessels, the exercise, the board and the grapnels. Presentation (`perceive()`, the text)
+  speaks of ours alone. The god view's frame carries every ship, ours first, and the captain's view
+  only on ours.
+- **Each other ship draws on a chance of her own.** Her RNG is seeded from the world's RNG state
+  and her id, without drawing from it. A ship hoisted out or arriving changes neither the
+  weather nor our ship's sailing: the test sails a world with and without a second frigate and
+  finds ours and the wind identical. Ours keeps the world's RNG, so every recording replays as
+  before.
+- **Orders take a vessel, ours by default:** `issueOrder(world, spec, v)`, `issueOrders`,
+  `belay`, `objectiveInHand`. The captain's sail orders and the master's standing order to carry
+  sail are ours alone (another ship's commander gives his own); the trial's course is laid for
+  ours, and another ship sails only to marks and buoys.
+- **What happens aboard another ship is hers:** her orders done, sails split and spars lost go to
+  `vessel.events` for whoever commands her (the boat's officer, in C5), and the captain hears none
+  of it. The world step returns ours only.
+- **Not yet:** contact and collision between ships (C5, with the impulse model), the god view
+  drawing other ships (C4, when the cutter first goes in the water), and other ships in the
+  officer of the watch's cry at close quarters (C5).
+
 ## 2026-12-05 (the ship's company: designed, built after milestone 6)
 
 The user asked for the RPG side of the game to be written up: skills for named people and for

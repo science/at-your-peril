@@ -7,7 +7,7 @@ import { describe, expect, it } from "vitest";
 import { abandonTrial, beginStation, endDay, placeAtStation, createBoard, dayWind, findStation, partOfStation, progressNow, stationOf, BOARD_STATIONS } from "../../src/exercise/board.ts";
 import { waypoint } from "../../src/exercise/course.ts";
 import { newProgress, progressAfter } from "../../src/exercise/progress.ts";
-import { stepWorld, type GameEvent, type World } from "../../src/orders/world.ts";
+import { stepWorld, type GameEvent, type World, ours } from "../../src/orders/world.ts";
 import { issueOrder } from "../../src/orders/orders.ts";
 import { contextFor } from "../../src/command/context.ts";
 import { findMark, parseMark } from "../../src/command/slots.ts";
@@ -34,7 +34,7 @@ describe("the working-up board", () => {
     expect(BOARD_STATIONS.map((s) => s.trial)).not.toContain("out-and-back-tide");
     expect(w.exercise).toBeNull();
     const r = obj(w, "rendezvous");
-    expect(Math.hypot(w.ship.x - r.x, w.ship.y - r.y)).toBeLessThan(600);
+    expect(Math.hypot(ours(w).ship.x - r.x, ours(w).ship.y - r.y)).toBeLessThan(600);
     // Every other object belongs to a station, by its id.
     for (const o of w.objects) if (o.id !== "rendezvous") expect(w.board!.stations.map((s) => s.id)).toContain(stationOf(o.id));
   });
@@ -123,7 +123,7 @@ describe("the working-up board", () => {
     expect(ex.progress.started).toBe(true);
     // She is at the line: about seven cables short of the boat.
     const boat = obj(w, "bring-to/boat");
-    expect(Math.hypot(w.ship.x - boat.x, w.ship.y - boat.y) / 185.2).toBeCloseTo(7, 0);
+    expect(Math.hypot(ours(w).ship.x - boat.x, ours(w).ship.y - boat.y) / 185.2).toBeCloseTo(7, 0);
   });
 
   it("finds a station by its name", () => {
@@ -149,9 +149,9 @@ describe("the working-up board", () => {
   it("touching another station's buoy on passage is noted for the day, with no penalty", () => {
     const w = board();
     const b = obj(w, "narrows/1");
-    w.ship.heading = 90;
-    w.ship.x = b.x - 40;
-    w.ship.y = b.y;
+    ours(w).ship.heading = 90;
+    ours(w).ship.x = b.x - 40;
+    ours(w).ship.y = b.y;
     const events: GameEvent[] = [];
     for (let i = 0; i < 60; i++) events.push(...stepWorld(w));
     expect(events.some((e) => e.type === "ContactStarted")).toBe(true);
@@ -162,8 +162,8 @@ describe("the working-up board", () => {
   it("with several mark boats in sight, the trial in hand's has the plain name; the others answer to their station's", () => {
     const w = board();
     const o = obj(w, "narrows/boat");
-    w.ship.x = o.x - 300;
-    w.ship.y = o.y - 300;
+    ours(w).ship.x = o.x - 300;
+    ours(w).ship.y = o.y - 300;
     // Before a trial is begun, the nearest answers.
     expect(parseMark("the mark boat", contextFor(w))).toBe("narrows/boat");
     beginStation(w, "out-and-back");
@@ -242,15 +242,15 @@ describe("the close of the day", () => {
     expect(ended).toMatchObject({ significance: 3, data: { how: "arrived", letters: 1 } });
     expect(w.board!.ended?.how).toBe("arrived");
     const boat = obj(w, "rendezvous");
-    expect(Math.hypot(w.ship.x - boat.x, w.ship.y - boat.y)).toBeLessThanOrEqual(185.2 + 1);
+    expect(Math.hypot(ours(w).ship.x - boat.x, ours(w).ship.y - boat.y)).toBeLessThanOrEqual(185.2 + 1);
   });
 
   it("passing close by the rendezvous without that order does not end the day", () => {
     const w = board();
     const boat = obj(w, "rendezvous");
-    w.ship.x = boat.x - 100;
-    w.ship.y = boat.y + 60;
-    w.ship.heading = 90;
+    ours(w).ship.x = boat.x - 100;
+    ours(w).ship.y = boat.y + 60;
+    ours(w).ship.heading = 90;
     const events: GameEvent[] = [];
     for (let i = 0; i < 120; i++) events.push(...stepWorld(w));
     expect(events.some((e) => e.type === "DayEnded")).toBe(false);

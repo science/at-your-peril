@@ -10,6 +10,7 @@ import { createObject } from "../../src/objects/objects.ts";
 import { submit } from "../../src/cli/session.ts";
 import { REPLY_LABELS, type ReplyLabel } from "../../src/command/replies.ts";
 import type { Classifier } from "../../src/command/jev.ts";
+import { ours } from "../../src/orders/world.ts";
 
 /** Jev, stubbed: every reply read as `label`, and every call counted. */
 function replyJev(label: ReplyLabel) {
@@ -46,7 +47,7 @@ describe("the master's inquiry, in the game", () => {
     const s = running();
     untilAsked(s);
     expect(execute(s, "make it so")[0]).toMatch(/^Aye aye, sir: all plain sail/);
-    expect(s.clock.world.sailOrder?.spec).toEqual({ kind: "make-sail", preset: "all plain sail" });
+    expect(ours(s.clock.world).sailOrder?.spec).toEqual({ kind: "make-sail", preset: "all plain sail" });
     expect(s.clock.world.officers.inquiry).toBeNull();
     expect(s.clock.paused).toBe(false);
   });
@@ -56,7 +57,7 @@ describe("the master's inquiry, in the game", () => {
       const s = running();
       untilAsked(s);
       execute(s, answer);
-      expect(s.clock.world.sailOrder?.spec, answer).toEqual({ kind: "make-sail", preset: "all plain sail" });
+      expect(ours(s.clock.world).sailOrder?.spec, answer).toEqual({ kind: "make-sail", preset: "all plain sail" });
     }
   });
 
@@ -64,7 +65,7 @@ describe("the master's inquiry, in the game", () => {
     const s = running();
     untilAsked(s);
     expect(execute(s, "no, leave them")).toEqual(["Aye aye, sir."]);
-    expect(s.clock.world.sailOrder).toBeNull();
+    expect(ours(s.clock.world).sailOrder).toBeNull();
     expect(execute(s, "wait 9").some((l) => l.includes("Master:"))).toBe(false);
     expect(execute(s, "wait 2").some((l) => l.includes("Master:"))).toBe(true);
   });
@@ -74,7 +75,7 @@ describe("the master's inquiry, in the game", () => {
     untilAsked(s);
     execute(s, "make sail plain sail");
     expect(s.clock.world.officers.inquiry).toBeNull();
-    expect(s.clock.world.sailOrder?.spec).toEqual({ kind: "make-sail", preset: "plain sail" });
+    expect(ours(s.clock.world).sailOrder?.spec).toEqual({ kind: "make-sail", preset: "plain sail" });
   });
 
   it("replaying a command log puts the same question at the same moment, and takes the same answer", () => {
@@ -98,13 +99,13 @@ describe("the master's inquiry, in the game", () => {
     b.observers.push((w, ev) => { for (const e of ev) if (e.type === "Inquiry") inquiries.push(w.t); });
     replayCommands(b, log);
     expect(inquiries).toContain(at);
-    expect(b.clock.world.ship).toEqual(a.clock.world.ship);
+    expect(ours(b.clock.world).ship).toEqual(ours(a.clock.world).ship);
   });
 
   it("the first lieutenant's question: a danger ahead; 'I know' is a no, and the officer of the watch still cries out", () => {
     const s = createSession(frigateAtSea({ preset: "all sail", heading: 180, windKn: 13, speedKn: 8 }));
     const w = s.clock.world;
-    w.objects.push(createObject("can", { id: "7", name: "the Mewstone buoy", x: w.ship.x, y: w.ship.y - 1600 }));
+    w.objects.push(createObject("can", { id: "7", name: "the Mewstone buoy", x: ours(w).ship.x, y: ours(w).ship.y - 1600 }));
     execute(s, "steer south");
     const out = execute(s, "wait 15");
     expect(out.find((l) => l.includes("Master:"))).toMatch(/The Mewstone buoy is right ahead, sir\. As she lies, I fear/);
@@ -153,7 +154,7 @@ describe("the captain's reply, in the game", () => {
     expect(log.entries.at(-1)).toMatchObject({ line: "Leave off about the studding sails, will you", answer: "silence" });
     const b = createSession(demo(1), { scenario: "demo", seed: 1 }); // no Jev at all
     replayCommands(b, log);
-    expect(b.clock.world.ship).toEqual(a.clock.world.ship);
+    expect(ours(b.clock.world).ship).toEqual(ours(a.clock.world).ship);
     expect(Object.values(b.clock.world.officers.memory).some((r) => r.silenced)).toBe(true);
   });
 

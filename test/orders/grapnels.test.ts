@@ -9,7 +9,7 @@ import { createTrial } from "../../src/exercise/trials.ts";
 import { underWay } from "../../src/objects/motion.ts";
 import { alongsideOf, boardersAway, castOff, grapple } from "../../src/orders/grapnels.ts";
 import { issueOrder } from "../../src/orders/orders.ts";
-import { stepWorld, type GameEvent, type World } from "../../src/orders/world.ts";
+import { stepWorld, type GameEvent, type World, ours } from "../../src/orders/world.ts";
 import { worldToBody } from "../../src/ship/outline.ts";
 
 const hoyOf = (w: World) => w.objects.find((o) => o.kind === "hoy")!;
@@ -24,15 +24,15 @@ function lyingAlongside(opts: { gap?: number; kn?: number; ahead?: number } = {}
   if (ex.kind !== "board") throw new Error("not a boarding");
   ex.progress.started = true;
   ex.progress.startT = 0;
-  const h = w.ship.heading, r = (h * Math.PI) / 180;
+  const h = ours(w).ship.heading, r = (h * Math.PI) / 180;
   // Her lee side, from the wind: the side away from where it comes.
   const windFrom = w.wind.meanDir;
   const lee = Math.sin(((windFrom - h) * Math.PI) / 180) > 0 ? -1 : 1; // -1: lee to larboard
-  const abeam = lee * (w.cls.hull.beam / 2 + 3 + (opts.gap ?? 1));
+  const abeam = lee * (ours(w).cls.hull.beam / 2 + 3 + (opts.gap ?? 1));
   const hoy = hoyOf(w);
-  hoy.x = w.ship.x + (opts.ahead ?? 0) * Math.sin(r) + abeam * Math.cos(r);
-  hoy.y = w.ship.y + (opts.ahead ?? 0) * Math.cos(r) - abeam * Math.sin(r);
-  underWay(hoy, h, (opts.kn ?? w.ship.u / KNOT) * KNOT);
+  hoy.x = ours(w).ship.x + (opts.ahead ?? 0) * Math.sin(r) + abeam * Math.cos(r);
+  hoy.y = ours(w).ship.y + (opts.ahead ?? 0) * Math.cos(r) - abeam * Math.sin(r);
+  underWay(hoy, h, (opts.kn ?? ours(w).ship.u / KNOT) * KNOT);
   issueOrder(w, { kind: "steer", heading: h });
   return { w, ex, hoy };
 }
@@ -52,7 +52,7 @@ describe("lying alongside", () => {
     const a = alongsideOf(w, hoy);
     expect(a.gap).toBeCloseTo(2, 0);
     expect(a.angle).toBeLessThan(2);
-    expect(a.relKn).toBeCloseTo(Math.abs(w.ship.u / KNOT - 4), 0);
+    expect(a.relKn).toBeCloseTo(Math.abs(ours(w).ship.u / KNOT - 4), 0);
   });
 });
 
@@ -72,9 +72,9 @@ describe("grapple her", () => {
     expect(ex.progress.fast).toBe(true);
     expect(hoy.motion!.state).toBe("lashed");
     // Lashed, she keeps her place alongside as the frigate sails on.
-    const at = worldToBody(w.ship, hoy);
+    const at = worldToBody(ours(w).ship, hoy);
     run(w, 60);
-    const later = worldToBody(w.ship, hoy);
+    const later = worldToBody(ours(w).ship, hoy);
     expect(Math.hypot(later.x - at.x, later.y - at.y)).toBeLessThan(0.5);
   });
 

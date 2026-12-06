@@ -18,6 +18,7 @@ import { groundVelocity } from "../sailing/apparent.ts";
 import { NO_CURRENT } from "../sea/effects.ts";
 import { bodyToWorld, hullPolygon, worldToBody } from "../ship/outline.ts";
 import type { GameEvent, World } from "./world.ts";
+import { ours } from "./world.ts";
 
 /** Limits for grappling (tunable; the research's figures, widened a little for hand throws). */
 export const GRAPPLE = {
@@ -54,11 +55,11 @@ export type DeckAnswer = { ok: true } | { ok: false; why: string };
 /** How she lies to the vessel: the gap rail to rail (m), the speed between them (knots), and the angle between their heads (deg). */
 export function alongsideOf(world: World, o: SeaObject): { gap: number; relKn: number; angle: number; fore: boolean } {
   const [a, b] = footprintSegment(o);
-  const gap = Math.max(0, capsuleToPolygon(a, b, hullPolygon(world.cls.hull.lwl, world.cls.hull.beam, world.ship)) - o.footprint.radius);
-  const s = groundVelocity(world.ship, NO_CURRENT), v = velocityOf(o);
+  const gap = Math.max(0, capsuleToPolygon(a, b, hullPolygon(ours(world).cls.hull.lwl, ours(world).cls.hull.beam, ours(world).ship)) - o.footprint.radius);
+  const s = groundVelocity(ours(world).ship, NO_CURRENT), v = velocityOf(o);
   const relKn = Math.hypot(s.east - v.east, s.north - v.north) / KNOT;
-  const angle = Math.abs(((((o.heading - world.ship.heading) % 360) + 540) % 360) - 180);
-  return { gap, relKn, angle: Math.min(angle, 180 - angle), fore: worldToBody(world.ship, o).x >= 0 };
+  const angle = Math.abs(((((o.heading - ours(world).ship.heading) % 360) + 540) % 360) - 180);
+  return { gap, relKn, angle: Math.min(angle, 180 - angle), fore: worldToBody(ours(world).ship, o).x >= 0 };
 }
 
 /** The vessel there is to grapple: the quarry of the exercise in hand, if any. */
@@ -110,10 +111,10 @@ export function holdLashed(world: World): void {
   if (!g?.lashed) return;
   const o = world.objects.find((x) => x.id === g.target);
   if (!o) return;
-  const p = bodyToWorld(world.ship, g.lashed.x, g.lashed.y);
+  const p = bodyToWorld(ours(world).ship, g.lashed.x, g.lashed.y);
   o.x = p.x;
   o.y = p.y;
-  o.heading = (world.ship.heading + g.lashed.dh + 360) % 360;
+  o.heading = (ours(world).ship.heading + g.lashed.dh + 360) % 360;
 }
 
 /** One step of the grappling and boarding in hand. */
@@ -145,8 +146,8 @@ export function stepGrapple(world: World): GameEvent[] {
       }
     } else if (g.phase === "hauling" && t >= g.next) {
       g.phase = "fast";
-      const at = worldToBody(world.ship, o);
-      g.lashed = { x: at.x, y: at.y, dh: o.heading - world.ship.heading };
+      const at = worldToBody(ours(world).ship, o);
+      g.lashed = { x: at.x, y: at.y, dh: o.heading - ours(world).ship.heading };
       lashTo(o);
       if (ex) ex.progress.fast = true;
       events.push({ t, type: "Fast", significance: 2, data: { object: o.id } });

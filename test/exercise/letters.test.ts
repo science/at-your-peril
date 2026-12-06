@@ -9,6 +9,7 @@ import { admiraltyLetter, dayLetters, portAdmiralLetter } from "../../src/exerci
 import { newProgress, progressAfter } from "../../src/exercise/progress.ts";
 import type { TaskResult } from "../../src/exercise/result.ts";
 import type { World } from "../../src/orders/world.ts";
+import { ours } from "../../src/orders/world.ts";
 
 const result = (trial: string, over: Partial<TaskResult> = {}): TaskResult => ({
   trial, title: trial, accomplished: true, grade: "creditable", reason: null, elapsed: 3000, penalties: 0, total: 3000,
@@ -61,7 +62,7 @@ describe("the Port Admiral's letter", () => {
   it("notes buoys touched on passage and spars carried away", () => {
     const w = demoDay();
     w.board!.passage.push({ object: "narrows/1", t: 100 });
-    w.ship.sectionsLost["fore-topgallant"] = true;
+    ours(w).ship.sectionsLost["fore-topgallant"] = true;
     const t = text(portAdmiralLetter(w).paragraphs);
     expect(t).toMatch(/No\. 1 at the narrows station was touched on passage/);
     expect(t).toMatch(/fore topgallant mast carried away/);
@@ -69,8 +70,8 @@ describe("the Port Admiral's letter", () => {
 
   it("notes sails split in the course of the day", () => {
     const w = demoDay();
-    w.ship.sails["main-topgallant"]!.split = true;
-    w.ship.sails["fore-topsail"]!.split = true;
+    ours(w).ship.sails["main-topgallant"]!.split = true;
+    ours(w).ship.sails["fore-topsail"]!.split = true;
     const t = text(portAdmiralLetter(w).paragraphs);
     expect(t).toMatch(/I note with concern the fore topsail and the main topgallant split/);
   });

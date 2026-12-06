@@ -8,7 +8,7 @@ import { KNOT } from "../../src/core/units.ts";
 import { createTrial } from "../../src/exercise/trials.ts";
 import { alongsideOf } from "../../src/orders/grapnels.ts";
 import { issueOrder } from "../../src/orders/orders.ts";
-import { stepWorld, type GameEvent, type World } from "../../src/orders/world.ts";
+import { stepWorld, type GameEvent, type World, ours } from "../../src/orders/world.ts";
 
 const hoyOf = (w: World) => w.objects.find((o) => o.kind === "hoy")!;
 function run(w: World, seconds: number, until: (e: GameEvent) => boolean): GameEvent[] {
@@ -57,22 +57,22 @@ describe("after the report", () => {
   it("he keeps her alongside after reporting it, though the order is done, until another order is given", () => {
     const w = chase(120);
     run(w, 3600, (e) => e.type === "OrderCompleted");
-    expect(w.order).toBeNull();
+    expect(ours(w).order).toBeNull();
     run(w, 120, () => false);
     const a = alongsideOf(w, hoyOf(w));
     expect(a.gap).toBeLessThanOrEqual(8);
     expect(a.relKn).toBeLessThanOrEqual(1);
-    expect(w.crew.task?.kind).toBe("alongside");
+    expect(ours(w).crew.task?.kind).toBe("alongside");
   });
 
   it("another helm order ends it, and every sail he spilled draws again", () => {
     const w = chase(120);
     run(w, 3600, (e) => e.type === "OrderCompleted");
-    const task = w.crew.task;
+    const task = ours(w).crew.task;
     if (task?.kind !== "alongside") throw new Error("no task");
-    for (const g of ["main", "mizzen"] as const) w.ship.trim[g].mode = "luff"; // as he would have them, spilling
+    for (const g of ["main", "mizzen"] as const) ours(w).ship.trim[g].mode = "luff"; // as he would have them, spilling
     issueOrder(w, { kind: "steer", heading: 90 });
-    expect(w.crew.task).toBeNull();
-    expect(Object.values(w.ship.trim).every((t) => t.mode === "auto")).toBe(true);
+    expect(ours(w).crew.task).toBeNull();
+    expect(Object.values(ours(w).ship.trim).every((t) => t.mode === "auto")).toBe(true);
   });
 });

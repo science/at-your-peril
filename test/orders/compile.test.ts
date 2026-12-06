@@ -8,6 +8,7 @@ import { compileDirective } from "../../src/orders/compile.ts";
 import { createObject } from "../../src/objects/objects.ts";
 import { issueOrder } from "../../src/orders/orders.ts";
 import { frigateAtSea } from "./support.ts";
+import { ours } from "../../src/orders/world.ts";
 
 describe("compiling a directive to orders", () => {
   it("an absolute course, with or without a distance to run", () => {
@@ -20,7 +21,7 @@ describe("compiling a directive to orders", () => {
   it("a relative course is off the course the helmsman is steering, or her head if he steers by the wind", () => {
     const w = frigateAtSea({ heading: 90 });
     issueOrder(w, { kind: "steer", heading: 90 });
-    w.ship.heading = 93; // yawing a little either side of the course
+    ours(w).ship.heading = 93; // yawing a little either side of the course
     expect(compileDirective(w, { intent: { kind: "steer", course: { kind: "relative", deg: -22.5 } } })).toEqual({ specs: [{ kind: "steer", heading: 67.5 }] });
     expect(compileDirective(w, { intent: { kind: "steer", course: { kind: "relative", deg: -112.5 } } })).toEqual({ specs: [{ kind: "steer", heading: 337.5 }] });
     issueOrder(w, { kind: "full-and-by" });
@@ -62,8 +63,8 @@ describe("compiling a directive to orders", () => {
 
   it("with sails that match no plan, the step goes by canvas", () => {
     const w = frigateAtSea({ preset: "plain sail" });
-    w.ship.sails["fore-course"]!.stage = "gear";
-    w.ship.sails["main-course"]!.stage = "gear"; // clewed up, as when hove to
+    ours(w).ship.sails["fore-course"]!.stage = "gear";
+    ours(w).ship.sails["main-course"]!.stage = "gear"; // clewed up, as when hove to
     expect(compileDirective(w, { intent: { kind: "shift-sail", by: "more" } })).toEqual({ specs: [{ kind: "make-sail", preset: "plain sail" }] });
   });
 

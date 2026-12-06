@@ -14,6 +14,7 @@ import { createSession, execute, SESSION_COMMANDS } from "../../src/cli/session.
 import { interpretOffline } from "../../src/command/interpret.ts";
 import { contextFor } from "../../src/command/context.ts";
 import { replyOffline } from "../../src/command/replies.ts";
+import { ours } from "../../src/orders/world.ts";
 
 const ROOT = join(import.meta.dirname, "..", "..");
 const PLAYER = join(ROOT, "docs", "player");
@@ -115,7 +116,7 @@ describe("the player guide", () => {
 
   it("the sails page names every sail plan the ship has", () => {
     const text = readFileSync(join(PLAYER, "sails.md"), "utf8");
-    for (const plan of Object.keys(trial().clock.world.cls.presets)) expect(text, plan).toContain(plan);
+    for (const plan of Object.keys(ours(trial().clock.world).cls.presets)) expect(text, plan).toContain(plan);
   });
 
   it("the trials page names every sea trial scenario", () => {

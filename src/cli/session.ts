@@ -32,6 +32,7 @@ import type { Reply } from "../command/reply.ts";
 import { AUTO_PAUSE_MODES, MAX_RATE, MIN_RATE, advance, isRate, createClock, pause, resume, runUntil, type AutoPause, type Clock } from "../time/controller.ts";
 import { scheduleWindChange } from "../weather/wind.ts";
 import { COMMAND_LOG_VERSION, type CommandEntry, type CommandLogHeader } from "./record.ts";
+import { ours } from "../orders/world.ts";
 
 const PROGRESS_EVERY = 15 * 60; // game seconds between progress reports while compressing
 const NEXT_LIMIT = 240 * 60; // game seconds a bare "next" may run
@@ -115,7 +116,7 @@ function onEvent(s: Session, e: GameEvent): void {
 function onStep(s: Session, w: World, events: GameEvent[]): void {
   for (const watch of s.observers) watch(w, events);
   if (s.trace) {
-    const sh = w.ship, tel = w.tel!;
+    const sh = ours(w).ship, tel = ours(w).tel!;
     s.trace.rows.push([w.t, sh.x, sh.y, sh.heading, sh.u, sh.v, sh.r, sh.rudder, sh.heel, tel.awa, tel.aws, tel.twa, tel.tws, tel.drive, tel.side]
       .map((n) => Number(n.toFixed(4))).join(","));
     if (s.trace.rows.length >= 500) flushTrace(s.trace);
@@ -344,7 +345,7 @@ function answerOfficer(s: Session, answer: ReplyKind): string[] {
 
 /** What the officer says to a line he could not place, naming the order he did recognise. */
 function notUnderstood(s: Session, text: string, verbs?: string[]): string {
-  const presets = Object.keys(s.clock.world.cls.presets);
+  const presets = Object.keys(ours(s.clock.world).cls.presets);
   if (verbs?.length === 1 && verbs[0] === "steer") return `Steer what course, sir? (${text.replace(/^\S+\s*/, "")})`;
   if (verbs?.length === 1 && verbs[0] === "make-sail") return `No such sail plan, sir. Try: ${presets.join("; ")}`;
   return "I don't understand, sir. (help lists the orders)";
@@ -373,7 +374,7 @@ function sessionCommand(s: Session, cmd: string, rest: string[], arg: string, as
   if (asked && YES_NO.includes(cmd)) return cmd.startsWith("y") ? compress(s, NEXT_LIMIT, true) : ["Very good, sir."];
   if (cmd === "help" || cmd === "?") return [helpFor(arg)];
   if (cmd === "status" || cmd === "s") return status(s);
-  if (cmd === "sails") return [Object.keys(world.cls.presets).join("; "), ...canvasOut(world)];
+  if (cmd === "sails") return [Object.keys(ours(world).cls.presets).join("; "), ...canvasOut(world)];
   if (cmd === "marks") return marks(s);
   if (cmd === "orders") {
     const text = world.exercise && (!world.board || trialInHand(world)) ? trialOrders(world) : boardOrders(world, world.board ? accomplishedTasks(world.board.progress) : []);
@@ -460,7 +461,7 @@ function status(s: Session): string[] {
  * would stand on until something turned up, for hours of game time.
  */
 function nextQuestion(world: World): string {
-  const o = world.order;
+  const o = ours(world).order;
   const why = o ? `There's no end to wait for, sir: "${describeOrder(o.spec)}" holds till told otherwise.`
     : "There are no orders in hand to see through, sir: she'll carry on as she is.";
   return `${why} Run on until something turns up, four hours at most? (yes; or give a time: next 30, wait 30)`;
@@ -513,7 +514,7 @@ function boardList(s: Session): string[] {
     const today = b.results.filter((r) => r.trial === st.id);
     const best = bestResult(today);
     const p = stationPoint(world, st.exercise);
-    const where = `${distanceInWords(Math.hypot(p.x - world.ship.x, p.y - world.ship.y))} ${compassName(bearingFrom(world.ship, p))}`;
+    const where = `${distanceInWords(Math.hypot(p.x - ours(world).ship.x, p.y - ours(world).ship.y))} ${compassName(bearingFrom(ours(world).ship, p))}`;
     const allowed = st.exercise.limit !== null ? `, allowed ${allowedWords(st.exercise.limit)}` : "";
     const last = today.at(-1);
     const how = best ? `, today: ${best.grade} (${duration(best.total!)})` : last ? `, today: ${NOT_DONE[last.reason!]}` : "";
@@ -557,10 +558,10 @@ function course(s: Session): string[] {
 
 /** The canvas she carries, or is making if a change of sail is in hand (m²). */
 function canvasInHand(world: World): number {
-  const { target, plan } = world.crew.sails;
-  if (target) return presetArea(world.cls, target);
-  if (plan) return world.cls.sails.reduce((sum, spec) => sum + planSailArea(spec, { set: plan[spec.id]!.stage === "set", reef: plan[spec.id]!.reef }), 0);
-  return setSailArea(world.ship, world.cls);
+  const { target, plan } = ours(world).crew.sails;
+  if (target) return presetArea(ours(world).cls, target);
+  if (plan) return ours(world).cls.sails.reduce((sum, spec) => sum + planSailArea(spec, { set: plan[spec.id]!.stage === "set", reef: plan[spec.id]!.reef }), 0);
+  return setSailArea(ours(world).ship, ours(world).cls);
 }
 
 /**
@@ -576,20 +577,20 @@ function issueAndAcknowledge(world: World, specs: OrderSpec[]): string {
   const first = specs[0]!;
   const alongside = stepsTogether(specs) === 2 ? describeOrder(specs[1]!) : null;
   const canvas = canvasInHand(world);
-  const lying = world.crew.manoeuvre?.kind === "heave-to";
+  const lying = ours(world).crew.manoeuvre?.kind === "heave-to";
   issueOrders(world, specs);
   const acknowledged = acknowledge(first, world, canvas);
   const said = !alongside ? acknowledged
     : first.kind === "make-sail" ? acknowledged.replace(/\.$/, `, and ${alongside}.`)
     : `${acknowledged} And ${alongside}.`;
   if (!lying || !isSailOrder(first)) return said;
-  if (!world.crew.manoeuvre) {
+  if (!ours(world).crew.manoeuvre) {
     if (alongside) return `${acknowledged} Fill away, and ${alongside}.`;
-    const helm = world.order?.spec;
+    const helm = ours(world).order?.spec;
     return `${said} Fill away: ${helm?.kind === "full-and-by" ? describeOrder(helm) : "steady as she goes"}.`;
   }
   // Kept hove to, the order took sail in; a plan with the courses in it would read as more canvas.
-  if (first.kind !== "make-sail" || !COURSES.some((id) => resolvePreset(world.cls, first.preset)[id]?.set)) return said;
+  if (first.kind !== "make-sail" || !COURSES.some((id) => resolvePreset(ours(world).cls, first.preset)[id]?.set)) return said;
   return `Aye aye, sir: ${first.preset}. All hands to shorten sail; the courses stay hauled up while she lies to.`;
 }
 
@@ -601,7 +602,7 @@ function acknowledge(spec: OrderSpec, world: World, canvas: number): string {
     case "tack": return "Ready about, sir. Aye aye.";
     case "wear": return "Wear ship, aye aye, sir.";
     case "heave-to": return "Heave to, aye aye, sir.";
-    case "make-sail": return `Aye aye, sir: ${spec.preset}. All hands to ${presetArea(world.cls, spec.preset) < canvas ? "shorten" : "make"} sail.`;
+    case "make-sail": return `Aye aye, sir: ${spec.preset}. All hands to ${presetArea(ours(world).cls, spec.preset) < canvas ? "shorten" : "make"} sail.`;
     case "carry-sail": return "Aye aye, sir. I'll carry all the sail she'll bear, and shift it as the wind serves.";
     case "handle-sail": {
       const words = sailWorkWords(spec.work, spec.name).order;
@@ -727,11 +728,11 @@ const ordinal = (n: number) => ORDINALS[n] ?? `${n}th`;
 /** The master's figures for how close she lies, for the sail she has set and the wind. */
 function refreshWeatherliness(world: World): void {
   const sails = perceive(world).sails;
-  if (!world.cls.presets[sails]) return;
-  world.crew.weatherliness = estimateWeatherliness(world.cls, sails, Math.max(6, Math.round(toKnots(world.wind.meanSpeed))));
+  if (!ours(world).cls.presets[sails]) return;
+  ours(world).crew.weatherliness = estimateWeatherliness(ours(world).cls, sails, Math.max(6, Math.round(toKnots(world.wind.meanSpeed))));
 }
 
-const sailNamed = (world: World, arg: string) => world.cls.sails.find((x) => x.id === arg || x.name === arg.toLowerCase());
+const sailNamed = (world: World, arg: string) => ours(world).cls.sails.find((x) => x.id === arg || x.name === arg.toLowerCase());
 
 /** Dev mode's commands; "set" and "furl" only for a sail she has, so "set a course" is an order. */
 function devHandles(s: Session, cmd: string, arg: string): boolean {
@@ -742,14 +743,14 @@ function devHandles(s: Session, cmd: string, arg: string): boolean {
 function devCommand(s: Session, cmd: string, rest: string[], arg: string): string[] | null {
   const world = s.clock.world;
   if (cmd === "rudder") {
-    world.order = null;
-    orderHelm(world.crew, { kind: "rudder", angle: Number(rest[0]) });
+    ours(world).order = null;
+    orderHelm(ours(world).crew, { kind: "rudder", angle: Number(rest[0]) });
     return [`Rudder ${Number(rest[0])}°.`];
   }
   if (cmd === "set" || cmd === "furl") {
     const sail = sailNamed(world, arg);
-    if (!sail) return [`No sail "${arg}". Sails: ${world.cls.sails.map((x) => x.id).join(", ")}`];
-    world.ship.sails[sail.id]!.stage = cmd === "set" ? "set" : "furled";
+    if (!sail) return [`No sail "${arg}". Sails: ${ours(world).cls.sails.map((x) => x.id).join(", ")}`];
+    ours(world).ship.sails[sail.id]!.stage = cmd === "set" ? "set" : "furled";
     return [`${sail.name} ${cmd === "set" ? "set" : "furled"}.`];
   }
   if (cmd === "wind") {

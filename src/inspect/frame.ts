@@ -17,7 +17,7 @@ import type { Flogging } from "../sailing/canvas.ts";
 import { seaYawSpectrum } from "../sea/effects.ts";
 import type { MastId, SailKind, SailStage, TrimGroupId, TrimMode } from "../ship/types.ts";
 import { beaufortForce } from "../weather/beaufort.ts";
-import { envOf, type GameEvent, type World } from "../orders/world.ts";
+import { envOf, isOurs, ours, type GameEvent, type Vessel, type World } from "../orders/world.ts";
 import { describeEvent, inquiryQuestion } from "../present/text.ts";
 import { objectives } from "../orders/objectives.ts";
 import { DANGER_CLEARANCE } from "../orders/lieutenant.ts";
@@ -251,8 +251,8 @@ export interface ShipFrame {
     /** The point the master is steering for on a route (round a mark, cross a line), or null. */
     aim: Pt | null;
   };
-  /** What the captain is told, for comparison with the truth. */
-  captain: CaptainView;
+  /** What the captain is told, for comparison with the truth: ours only, null for any other ship. */
+  captain: CaptainView | null;
 }
 
 const MAST_ORDER: MastId[] = ["bowsprit", "fore", "main", "mizzen"];
@@ -275,7 +275,7 @@ export function snapshot(world: World, events: GameEvent[] = []): Frame {
     sea: { waveHeight: world.sea.waveHeight, period: seaYawSpectrum(world.sea.waveHeight).period },
     current: { ...world.current },
     chart: { origin: { ...world.origin } },
-    ships: [shipFrame(world)],
+    ships: world.ships.map((v) => shipFrame(world, v)),
     objects: world.objects.map((o) => ({
       id: o.id, name: o.name, kind: o.kind, pose: { x: o.x, y: o.y, heading: o.heading },
       footprint: { ...o.footprint }, height: o.height, touching: !!world.contacts.touching[o.id],
@@ -311,7 +311,7 @@ function officersFrame(world: World): OfficersFrame {
     })),
     inquiry: o.inquiry ? { kind: o.inquiry.kind, role: o.inquiry.role, question: inquiryQuestion(o.inquiry, world), at: o.inquiry.at } : null,
     judgement: { preset: j.preset, speedKn: j.speedKn, maxStress: j.maxStress, force: j.force, designKn: j.designKn, twa: j.twa },
-    plan: presetSet(world.ship, world.cls),
+    plan: presetSet(ours(world).ship, ours(world).cls),
     objectives: objectives(world),
     reckoning: reckoningFrame(world),
   };
@@ -329,8 +329,8 @@ function reckoningFrame(world: World): OfficersFrame["reckoning"] {
   return { at: r.at, seconds: r.seconds, track: r.track.map((p) => ({ x: Math.round(p.x), y: Math.round(p.y) })), danger };
 }
 
-function shipFrame(world: World): ShipFrame {
-  const { ship, cls, crew, tel } = world;
+function shipFrame(world: World, v: Vessel): ShipFrame {
+  const { ship, cls, crew, tel, order, sailOrder } = v;
   const env = envOf(world);
   const helm = crew.helm.order;
   const target = helm.kind === "course" || helm.kind === "wind" ? desiredHeading(helm, env, ship.heading) : null;
@@ -344,7 +344,7 @@ function shipFrame(world: World): ShipFrame {
     inducedDrag: zero, rudder: zero, yawDamping: zero, total: zero,
   };
   return {
-    id: ship.name.toLowerCase(),
+    id: v.id,
     name: ship.name,
     classId: cls.id,
     className: cls.name,
@@ -375,8 +375,8 @@ function shipFrame(world: World): ShipFrame {
     })),
     forces: JSON.parse(JSON.stringify(forces)) as ShipFrame["forces"],
     crew: {
-      order: world.order ? describeOrder(world.order.spec) + runSoFar(world) : null,
-      sailOrder: world.sailOrder ? describeOrder(world.sailOrder.spec) : null,
+      order: order ? describeOrder(order.spec) + runSoFar(v) : null,
+      sailOrder: sailOrder ? describeOrder(sailOrder.spec) : null,
       manoeuvre: crew.manoeuvre ? { kind: crew.manoeuvre.kind, phase: crew.manoeuvre.phase } : null,
       helm: { ...helm },
       targetHeading: target,
@@ -388,7 +388,7 @@ function shipFrame(world: World): ShipFrame {
       mark: crew.task?.kind === "beat" ? { ...crew.task.mark, arrival: crew.task.arrival, lane: crew.task.lane } : null,
       aim: crew.route?.aim ? { ...crew.route.aim } : null,
     },
-    captain: perceive(world),
+    captain: isOurs(world, v) ? perceive(world) : null,
   };
 }
 
@@ -472,9 +472,9 @@ function exerciseFrame(world: World): ExerciseFrame | null {
 }
 
 /** For a course order with a distance: how far the log has run so far, for UAT in the god view. */
-function runSoFar(world: World): string {
-  const spec = world.order?.spec;
+function runSoFar(v: Vessel): string {
+  const spec = v.order?.spec;
   if (spec?.kind !== "steer" || spec.distanceNm === undefined) return "";
-  const run = world.watch.run / NAUTICAL_MILE;
+  const run = v.run / NAUTICAL_MILE;
   return run === 0 ? " (0 run)" : ` (${distanceWords(run < 1 ? Math.round(run * 100) / 100 : run)} run)`;
 }

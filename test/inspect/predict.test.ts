@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { predict } from "../../src/inspect/predict.ts";
 import { issueOrder } from "../../src/orders/orders.ts";
-import { cloneWorld, stepWorld } from "../../src/orders/world.ts";
+import { cloneWorld, stepWorld, ours } from "../../src/orders/world.ts";
 import { frigateAtSea, sail } from "../orders/support.ts";
 
 describe("the prediction ghost", () => {
@@ -10,12 +10,12 @@ describe("the prediction ghost", () => {
     issueOrder(w, { kind: "tack" });
     sail(w, 20);
     const c = cloneWorld(w);
-    expect(c.cls).toBe(w.cls); // the class is shared, not copied
+    expect(ours(c).cls).toBe(ours(w).cls); // the class is shared, not copied
     for (let i = 0; i < 120; i++) stepWorld(c);
     expect(w.t).toBe(20); // the original has not moved
     for (let i = 0; i < 120; i++) stepWorld(w);
-    expect(c.ship).toEqual(w.ship);
-    expect(c.crew).toEqual(w.crew);
+    expect(ours(c).ship).toEqual(ours(w).ship);
+    expect(ours(c).crew).toEqual(ours(w).crew);
     expect(c.rng.getState()).toEqual(w.rng.getState());
   });
 
@@ -28,6 +28,6 @@ describe("the prediction ghost", () => {
     expect(ghost[0]!.t).toBe(12);
     expect(ghost.at(-1)!.t).toBe(130);
     sail(w, 120);
-    expect(ghost.at(-1)).toEqual({ t: 130, x: w.ship.x, y: w.ship.y, heading: w.ship.heading });
+    expect(ghost.at(-1)).toEqual({ t: 130, x: ours(w).ship.x, y: ours(w).ship.y, heading: ours(w).ship.heading });
   });
 });

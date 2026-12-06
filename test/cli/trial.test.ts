@@ -6,6 +6,7 @@
 import { describe, expect, it } from "vitest";
 import { SCENARIOS } from "../../src/cli/scenarios.ts";
 import { createSession, execute, type Session } from "../../src/cli/session.ts";
+import { ours } from "../../src/orders/world.ts";
 
 const say = (s: Session, line: string, log: string[]) => {
   const out = execute(s, line);
@@ -35,14 +36,14 @@ describe("sea trials, played through the REPL", () => {
     expect(has(log, /across the line/)).toBe(true);
     expect(has(log, /Through the gate/)).toBe(true);
     say(s, "make for no. 1", log);
-    until(s, "next 10", () => !w.order, log);
-    expect(Math.hypot(w.ship.x - w.objects.find((o) => o.id === "1")!.x, w.ship.y - w.objects.find((o) => o.id === "1")!.y)).toBeLessThan(400);
+    until(s, "next 10", () => !ours(w).order, log);
+    expect(Math.hypot(ours(w).ship.x - w.objects.find((o) => o.id === "1")!.x, ours(w).ship.y - w.objects.find((o) => o.id === "1")!.y)).toBeLessThan(400);
 
     // 3. A blunder: keep going round it to starboard (clockwise) until she has passed it the wrong way.
     const blunder = log.length;
     for (let i = 0; i < 4 && !has(log, /wrong side of No\. 1/, blunder); i++) {
       say(s, "round no. 1 to starboard", log);
-      until(s, "next 10", () => !w.order, log);
+      until(s, "next 10", () => !ours(w).order, log);
     }
     expect(has(log, /wrong side of No\. 1/, blunder)).toBe(true);
     expect(ex.progress.leg).toBe(1);

@@ -4,6 +4,7 @@
 import { describe, expect, it } from "vitest";
 import { createSession, execute, type Session } from "../../src/cli/session.ts";
 import { frigateAtSea } from "../orders/support.ts";
+import { ours } from "../../src/orders/world.ts";
 
 const say = (s: Session, line: string) => execute(s, line).join("\n");
 const game = () => createSession(frigateAtSea({ heading: 90, windKn: 13, preset: "topsails" }));
@@ -12,9 +13,9 @@ describe("shiver and fill", () => {
   it("shivers a topsail by its mast, and fills it again", () => {
     const s = game();
     expect(say(s, "shiver the main topsail")).toBe("Shiver the main topsail, aye aye, sir.");
-    expect(s.clock.world.ship.trim.main.mode).toBe("luff");
+    expect(ours(s.clock.world).ship.trim.main.mode).toBe("luff");
     expect(say(s, "fill the main topsail")).toBe("Fill the main topsail, aye aye, sir.");
-    expect(s.clock.world.ship.trim.main.mode).toBe("auto");
+    expect(ours(s.clock.world).ship.trim.main.mode).toBe("auto");
     expect(say(s, "shiver the mizzen")).toBe("Shiver the mizzen topsail, aye aye, sir.");
     expect(say(s, "Shiver the spanker.")).toBe("Shiver the spanker, aye aye, sir.");
     expect(say(s, "shiver fore topsail")).toBe("Shiver the fore topsail, aye aye, sir.");
@@ -25,7 +26,7 @@ describe("shiver and fill", () => {
     say(s, "shiver the main topsail");
     say(s, "shiver the spanker");
     expect(say(s, "fill the sails")).toBe("Fill the main topsail and the spanker, aye aye, sir.");
-    expect(s.clock.world.ship.trim.spanker.mode).toBe("auto");
+    expect(ours(s.clock.world).ship.trim.spanker.mode).toBe("auto");
     expect(say(s, "fill the sails")).toBe("Every sail is drawing, sir.");
   });
 
@@ -49,10 +50,10 @@ describe("spill the sails (working-the-sails.md, R5)", () => {
     const s = createSession(frigateAtSea({ heading: 45, windKn: 13, preset: "plain sail", windFrom: 0 }));
     const w = s.clock.world;
     expect(say(s, "spill the sails")).toBe("Spill the sails, aye aye, sir. Let go the sheets and round in the weather braces!");
-    expect(Object.values(w.ship.trim).every((t) => t.mode === "luff")).toBe(true);
-    expect(w.ship.sails["fore-topsail"]!.stage).toBe("set");
+    expect(Object.values(ours(w).ship.trim).every((t) => t.mode === "luff")).toBe(true);
+    expect(ours(w).ship.sails["fore-topsail"]!.stage).toBe("set");
     expect(say(s, "fill the sails")).toMatch(/^Fill the sails, aye aye, sir\./);
-    expect(Object.values(w.ship.trim).every((t) => t.mode === "auto")).toBe(true);
+    expect(Object.values(ours(w).ship.trim).every((t) => t.mode === "auto")).toBe(true);
     expect(say(s, "spill everything")).toMatch(/^Spill the sails, aye aye/);
     expect(say(s, "shiver everything")).toMatch(/already/);
   });
@@ -62,12 +63,12 @@ describe("spill the sails (working-the-sails.md, R5)", () => {
     const w = s.clock.world;
     expect(say(s, "spill the sails")).toMatch(/clew up the square sails/i);
     execute(s, "wait 2");
-    expect(w.ship.sails["fore-topsail"]!.stage).toBe("gear");
-    expect(w.ship.trim.spanker.mode).toBe("luff");
+    expect(ours(w).ship.sails["fore-topsail"]!.stage).toBe("gear");
+    expect(ours(w).ship.trim.spanker.mode).toBe("luff");
     say(s, "fill the sails");
     execute(s, "wait 2");
-    expect(w.ship.sails["fore-topsail"]!.stage).toBe("set");
-    expect(w.ship.trim.spanker.mode).toBe("auto");
+    expect(ours(w).ship.sails["fore-topsail"]!.stage).toBe("set");
+    expect(ours(w).ship.trim.spanker.mode).toBe("auto");
   });
 
   it("is refused while the yards are wanted for a manoeuvre", () => {
@@ -101,7 +102,7 @@ describe("the master warns of canvas shaking itself to pieces (working-the-sails
     say(s, "shiver the main topsail");
     expect(say(s, "wait 3")).toMatch(/Master: The main topsail is shaking itself to pieces, sir\. Shall I fill it\?/);
     expect(say(s, "yes")).toMatch(/^Fill the main topsail, aye aye, sir\./);
-    expect(s.clock.world.ship.trim.main.mode).toBe("auto");
+    expect(ours(s.clock.world).ship.trim.main.mode).toBe("auto");
   });
 });
 
@@ -124,8 +125,8 @@ describe("grapple, boarders away, cast off", () => {
   it("back the mizzen topsail: braced aback, it holds her back; fill it, and it draws", () => {
     const s = game();
     expect(say(s, "back the mizzen topsail")).toBe("Back the mizzen topsail, aye aye, sir.");
-    expect(s.clock.world.ship.trim.mizzen.mode).toBe("aback");
+    expect(ours(s.clock.world).ship.trim.mizzen.mode).toBe("aback");
     expect(say(s, "fill the mizzen topsail")).toBe("Fill the mizzen topsail, aye aye, sir.");
-    expect(s.clock.world.ship.trim.mizzen.mode).toBe("auto");
+    expect(ours(s.clock.world).ship.trim.mizzen.mode).toBe("auto");
   });
 });

@@ -10,7 +10,7 @@ import { createObject } from "../../src/objects/objects.ts";
 import { answerInquiry, type FindingKind } from "../../src/orders/officers.ts";
 import { COURSE_KINDS } from "../../src/orders/lieutenant.ts";
 import { issueOrder, issueOrders } from "../../src/orders/orders.ts";
-import { stepWorld, type GameEvent, type World } from "../../src/orders/world.ts";
+import { stepWorld, type GameEvent, type World, ours } from "../../src/orders/world.ts";
 import { describeEvent } from "../../src/present/text.ts";
 import { frigateAtSea, sail } from "./support.ts";
 import { boardingOrders } from "../../src/exercise/par.ts";
@@ -29,7 +29,7 @@ function boardHer(w: World): GameEvent[] {
 function runningAt(m: number): World {
   const w = frigateAtSea({ preset: "all sail", heading: 180, windKn: 13, speedKn: 8 }); // the sail the master would carry
   issueOrder(w, { kind: "steer", heading: 180 });
-  w.objects.push(createObject("can", { id: "7", name: "the Mewstone buoy", x: w.ship.x, y: w.ship.y - m }));
+  w.objects.push(createObject("can", { id: "7", name: "the Mewstone buoy", x: ours(w).ship.x, y: ours(w).ship.y - m }));
   return w;
 }
 
@@ -120,8 +120,8 @@ describe("standing into danger", () => {
     // The captain cons her straight at No. 1, allowing for her leeway, twice as she closes it.
     const no1 = w.objects.find((o) => o.id === "1")!;
     const aim = () => {
-      const drift = (Math.atan2(w.ship.v, w.ship.u) * 180) / Math.PI; // leeway, to starboard positive
-      const bearing = (Math.atan2(no1.x - w.ship.x, no1.y - w.ship.y) * 180) / Math.PI;
+      const drift = (Math.atan2(ours(w).ship.v, ours(w).ship.u) * 180) / Math.PI; // leeway, to starboard positive
+      const bearing = (Math.atan2(no1.x - ours(w).ship.x, no1.y - ours(w).ship.y) * 180) / Math.PI;
       issueOrder(w, { kind: "steer", heading: (bearing - drift + 720) % 360 });
     };
     aim();
@@ -179,7 +179,7 @@ function trialAt(name: string, leg: number, at: { across: number; up: number }, 
   p.started = true;
   p.startT = 0;
   p.leg = leg;
-  Object.assign(w.ship, windFrame(at.across, at.up), { heading, u: speed, v: 0 });
+  Object.assign(ours(w).ship, windFrame(at.across, at.up), { heading, u: speed, v: 0 });
   return w;
 }
 
@@ -192,7 +192,7 @@ describe("the course", () => {
     // A course for a point three cables to leeward of No. 1, which is to be left to starboard: it would pass down her larboard side.
     const no1 = w.objects.find((o) => o.id === "1")!;
     const aimAt = { x: no1.x - 555 * Math.sin(Math.PI / 4), y: no1.y - 555 * Math.cos(Math.PI / 4) };
-    issueOrder(w, { kind: "steer", heading: ((Math.atan2(aimAt.x - w.ship.x, aimAt.y - w.ship.y) * 180) / Math.PI + 360) % 360 });
+    issueOrder(w, { kind: "steer", heading: ((Math.atan2(aimAt.x - ours(w).ship.x, aimAt.y - ours(w).ship.y) * 180) / Math.PI + 360) % 360 });
     const { hit } = until(w, "Inquiry", 1200);
     expect(hit?.data).toMatchObject({ role: "master", kind: "wrong-side" });
     expect(w.officers.inquiry?.proposal).toEqual({ kind: "round", mark: "1", name: "No. 1", side: "starboard" });
@@ -212,13 +212,13 @@ describe("the course", () => {
   it("the finish line with the gate still to pass: he proposes the master sail the rest of the course", () => {
     const w = createTrial("windward-leeward");
     issueOrder(w, { kind: "make-sail", preset: "all plain sail" });
-    issueOrder(w, { kind: "steer", heading: w.ship.heading });
+    issueOrder(w, { kind: "steer", heading: ours(w).ship.heading });
     until(w, "StartCrossed", 600);
     sail(w, 180);
     // Back down across the middle of the line, before the gate.
     const [a, b] = ["boat", "pin"].map((id) => w.objects.find((o) => o.id === id)!);
     const mid = { x: (a!.x + b!.x) / 2, y: (a!.y + b!.y) / 2 };
-    issueOrder(w, { kind: "steer", heading: ((Math.atan2(mid.x - w.ship.x, mid.y - w.ship.y) * 180) / Math.PI + 360) % 360 });
+    issueOrder(w, { kind: "steer", heading: ((Math.atan2(mid.x - ours(w).ship.x, mid.y - ours(w).ship.y) * 180) / Math.PI + 360) % 360 });
     const { hit } = until(w, "Inquiry", 600);
     expect(hit?.data).toMatchObject({ role: "master", kind: "finish-early" });
     expect(w.officers.inquiry?.proposal).toEqual({ kind: "sail-course" });
@@ -273,7 +273,7 @@ describe("the course", () => {
     const w = createTrial("bring-to");
     const boat = w.objects.find((o) => o.id === "boat")!;
     // Hove to near the leeward edge of her station, two cables about the boat: she will drift out of it.
-    Object.assign(w.ship, { x: boat.x - 320 * Math.sin(Math.PI / 4), y: boat.y - 320 * Math.cos(Math.PI / 4), u: 0.5, v: 0, heading: 343 });
+    Object.assign(ours(w).ship, { x: boat.x - 320 * Math.sin(Math.PI / 4), y: boat.y - 320 * Math.cos(Math.PI / 4), u: 0.5, v: 0, heading: 343 });
     Object.assign(w.exercise!.progress, { started: true, startT: 0 }); // put past the start line, the clock running
     issueOrder(w, { kind: "heave-to" });
     const { all, hit } = until(w, "Inquiry", 900);

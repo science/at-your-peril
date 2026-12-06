@@ -8,6 +8,7 @@ import { createBoard, placeAtStation } from "../../src/exercise/board.ts";
 import { demo } from "../../src/cli/scenarios.ts";
 import { createSession, execute, submit, tick, type Session } from "../../src/cli/session.ts";
 import { snapshot } from "../../src/inspect/frame.ts";
+import { ours } from "../../src/orders/world.ts";
 
 const tmp = () => mkdtempSync(join(tmpdir(), "ayp-record-"));
 
@@ -142,8 +143,8 @@ describe("the command log", () => {
     const b = createSession(demo(1), { scenario: "demo", seed: 1 }); // no providers at all
     replayCommands(b, log);
     expect(b.clock.world.t).toBe(a.clock.world.t);
-    expect(b.clock.world.crew.helm.order).toEqual(a.clock.world.crew.helm.order);
-    expect(b.clock.world.ship.heading).toBe(a.clock.world.ship.heading);
+    expect(ours(b.clock.world).crew.helm.order).toEqual(ours(a.clock.world).crew.helm.order);
+    expect(ours(b.clock.world).ship.heading).toBe(ours(a.clock.world).ship.heading);
   });
 
   it("older logs' auto-pause on means the aggressive setting they were played with", () => {
@@ -160,6 +161,6 @@ describe("the command log", () => {
     ].join("\n"));
     const s = createSession(demo(1), { scenario: "demo", seed: 1 });
     replayCommands(s, log);
-    expect(s.clock.world.order?.spec).toEqual({ kind: "steer", heading: 270 });
+    expect(ours(s.clock.world).order?.spec).toEqual({ kind: "steer", heading: 270 });
   });
 });

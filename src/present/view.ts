@@ -10,7 +10,7 @@ import { toKnots, NAUTICAL_MILE } from "../core/units.ts";
 import { isSet, presetSet, sectionName } from "../ship/ship.ts";
 import { beaufortForce, beaufortName } from "../weather/beaufort.ts";
 import { seaDescription } from "../weather/sea-state.ts";
-import { envOf, type World } from "../orders/world.ts";
+import { envOf, type World, ours } from "../orders/world.ts";
 import type { OrderSpec } from "../orders/types.ts";
 import { OBJECT_KINDS } from "../objects/objects.ts";
 import { nextTarget } from "../exercise/exercise.ts";
@@ -74,9 +74,9 @@ const byEye = (m: number) => {
 };
 
 export function perceive(world: World): CaptainView {
-  const { ship, crew } = world;
+  const { ship, crew } = ours(world);
   const env = envOf(world);
-  const tel = world.tel;
+  const tel = ours(world).tel;
   const twa = norm180(env.wind.dir - ship.heading);
   const force = beaufortForce(toKnots(world.wind.meanSpeed));
   const task = crew.task?.kind === "beat" ? crew.task : null;
@@ -91,8 +91,8 @@ export function perceive(world: World): CaptainView {
     pointOfSail: pointOfSail(twa, crew.weatherliness.closeHauledTwa),
     sails: sailsSet(world),
     sea: seaDescription(world.sea.waveHeight),
-    order: world.order ? describeOrder(world.order.spec) : null,
-    sailOrder: world.sailOrder ? describeOrder(world.sailOrder.spec) : null,
+    order: ours(world).order ? describeOrder(ours(world).order!.spec) : null,
+    sailOrder: ours(world).sailOrder ? describeOrder(ours(world).sailOrder!.spec) : null,
     activity: activity(world),
     mark: task ? {
       bearingName: compassName(Math.atan2(task.mark.x - ship.x, task.mark.y - ship.y) * 180 / Math.PI),
@@ -105,7 +105,7 @@ export function perceive(world: World): CaptainView {
 }
 
 function sightedMarks(world: World): SightedMark[] {
-  const { ship } = world;
+  const { ship } = ours(world);
   return world.objects
     .map((o) => ({ o, d: Math.hypot(o.x - ship.x, o.y - ship.y), b: (Math.atan2(o.x - ship.x, o.y - ship.y) * 180) / Math.PI }))
     .filter(({ o, d }) => d <= sightRange(o.height))
@@ -125,8 +125,8 @@ function trialView(world: World): TrialView | null {
   if (n) {
     const o = world.objects.find((x) => x.id === n.object);
     const name = n.what === "start" ? "the start line" : n.what === "finish" ? "the finish line" : n.what === "gate" ? "the gate" : o?.name ?? n.object;
-    const d = o ? Math.hypot(o.x - world.ship.x, o.y - world.ship.y) : 0;
-    const b = o ? (Math.atan2(o.x - world.ship.x, o.y - world.ship.y) * 180) / Math.PI : 0;
+    const d = o ? Math.hypot(o.x - ours(world).ship.x, o.y - ours(world).ship.y) : 0;
+    const b = o ? (Math.atan2(o.x - ours(world).ship.x, o.y - ours(world).ship.y) * 180) / Math.PI : 0;
     next = { name, side: n.side, what: n.what, bearingName: compassName(b), rangeCables: byEye(d) };
   }
   const startT = p.started ? p.startT : null;
@@ -148,7 +148,7 @@ export function pointOfSail(twa: number, closeHauled: number): string {
 }
 
 function sailsSet(world: World): string {
-  const { ship, cls } = world;
+  const { ship, cls } = ours(world);
   const name = presetSet(ship, cls);
   if (name) return name;
   const n = cls.sails.filter((s) => isSet(ship.sails[s.id]!)).length;
@@ -161,7 +161,7 @@ function sailsSet(world: World): string {
  * set or furled. Sails lost with their spars are told elsewhere.
  */
 export function canvasOut(world: World): string[] {
-  const { ship, cls } = world;
+  const { ship, cls } = ours(world);
   const whole = cls.sails.filter((s) => !ship.sails[s.id]!.lost);
   const named = (pick: (id: string) => boolean) => whole.filter((s) => pick(s.id)).map((s) => s.name);
   const out: string[] = [];
@@ -198,14 +198,14 @@ export function describeOrder(spec: OrderSpec): string {
 }
 
 function activity(world: World): string | null {
-  const m = world.crew.manoeuvre;
+  const m = ours(world).crew.manoeuvre;
   const parts: string[] = [];
   if (m) parts.push(m.phase === "hove to" ? "hove to" : `${m.kind === "heave-to" ? "heaving to" : m.kind === "tack" ? "tacking" : "wearing"}: ${m.phase}`);
   // What the hands are at, by what they are doing: "clewing up the fore course, the main course".
   const doing = new Map<string, string[]>();
-  const order = (id: string) => world.cls.sails.findIndex((s) => s.id === id);
-  for (const w of workInHand(world.crew.sails).sort((p, q) => order(p.sail) - order(q.sail))) {
-    const spec = world.cls.sails.find((s) => s.id === w.sail);
+  const order = (id: string) => ours(world).cls.sails.findIndex((s) => s.id === id);
+  for (const w of workInHand(ours(world).crew.sails).sort((p, q) => order(p.sail) - order(q.sail))) {
+    const spec = ours(world).cls.sails.find((s) => s.id === w.sail);
     const verb = workVerb(w.kind, spec?.kind === "square" ? "square" : spec?.trim === "spanker" ? "spanker" : "staysail");
     doing.set(verb, [...(doing.get(verb) ?? []), `the ${spec?.name ?? w.sail}`]);
   }

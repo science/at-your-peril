@@ -12,6 +12,7 @@ import { waypoint } from "./course.ts";
 import { PENALTY_PER_TOUCH, type Exercise } from "./exercise.ts";
 import { PARTS } from "./parts.ts";
 import { TRIALS } from "./trials.ts";
+import { ours } from "../orders/world.ts";
 
 const MILE = 1852, CABLE = 185.2;
 const NUMBERS = ["no", "a", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"];
@@ -58,7 +59,7 @@ export function trialOrders(world: World, ex = world.exercise): string[] {
   if (!ex) return [];
   const spec = TRIALS[ex.trial];
   const number = Object.keys(TRIALS).indexOf(ex.trial);
-  const ship = `His Majesty's Ship ${world.ship.name}`;
+  const ship = `His Majesty's Ship ${ours(world).ship.name}`;
   const windFrom = world.wind.meanDir;
   const obj = (id: string) => world.objects.find((o) => o.id === id)!;
   const named = (id: string) => { const o = obj(id); return `${o.name}, ${OBJECT_KINDS[o.kind].describe}`; };
@@ -105,7 +106,7 @@ export function trialOrders(world: World, ex = world.exercise): string[] {
       const [a, b] = [obj(s.start[0]), obj(s.start[1])];
       steps.push(`sail between ${a.name} and ${b.name}, which mark the start;`);
       steps.push(`work up to ${o.name}, ${OBJECT_KINDS[o.kind].describe}, ${where({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }, o, "the start")};`);
-    } else steps.push(`go to ${o.name}, ${OBJECT_KINDS[o.kind].describe}, ${where(world.ship, o, "you")};`);
+    } else steps.push(`go to ${o.name}, ${OBJECT_KINDS[o.kind].describe}, ${where(ours(world).ship, o, "you")};`);
     steps.push(`and there bring to within ${distanceWords(s.within)} of her and hold her there ${NUMBERS[hold] ?? hold} minutes.`);
   }
   // The task, as one paragraph of numbered lines.
@@ -139,7 +140,7 @@ export function stationPoint(world: World, ex: Exercise): Pt {
 export function boardOrders(world: World, done: readonly string[] = []): string[] {
   const b = world.board;
   if (!b) return [];
-  const ship = `His Majesty's Ship ${world.ship.name}`;
+  const ship = `His Majesty's Ship ${ours(world).ship.name}`;
   const out = [
     "By the Port Admiral at Plymouth.",
     `To the Captain of ${ship}.`,

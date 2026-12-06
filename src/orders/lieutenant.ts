@@ -21,7 +21,7 @@ import { bestMadeGoodKn, estimateFinish, madeGoodKn, nextWaypoint, type Waypoint
 import type { FindingKind, OfficerRole, Seen } from "./officers.ts";
 import { issueOrder } from "./orders.ts";
 import { reckon, type Forecast } from "./reckoning.ts";
-import { cloneWorld, type World } from "./world.ts";
+import { cloneWorld, type World, ours } from "./world.ts";
 import { trialInHand } from "../exercise/board.ts";
 import { bearingFrom as bearingBetween, distanceWords, stationPoint } from "../exercise/orders.ts";
 
@@ -67,7 +67,7 @@ export function createLieutenant(world: World): LieutenantState {
 }
 
 /** The master is conning her: a route round marks or a beat to windward is his. */
-export const masterConning = (world: World) => world.crew.route !== null || world.crew.task !== null;
+export const masterConning = (world: World) => ours(world).crew.route !== null || ours(world).crew.task !== null;
 
 /** A forecast failure (a wrong-side pass, a finish too early, losing the station) is raised this far ahead at most (s), after this long. */
 const FAILURE_AHEAD = 300, FAILURE_GRACE = 60;
@@ -104,7 +104,8 @@ export function lieutenantChecks(world: World, events: GameEvent[]): Seen[] {
   const l = world.officers.lieutenant, o = world.officers;
   const ordered = world.nextOrderId !== l.orderId;
   if (ordered) { l.orderId = world.nextOrderId; l.orderAt = world.t; }
-  if (world.order && world.order.id !== l.helm?.id) l.helm = { id: world.order.id, spec: world.order.spec, at: world.order.issuedAt };
+  const inForce = ours(world).order;
+  if (inForce && inForce.id !== l.helm?.id) l.helm = { id: inForce.id, spec: inForce.spec, at: inForce.issuedAt };
   const leg = nextWaypoint(world)?.leg ?? null;
   l.leg = leg;
   const out: Seen[] = [];
@@ -119,7 +120,7 @@ export function lieutenantChecks(world: World, events: GameEvent[]): Seen[] {
     for (const check of [standingIntoDanger(world, l), forecastFailure(world, l, next)]) if (check) out.push(check);
   } else { l.reckoning = null; l.danger = null; }
   // Hove to, she is not standing on at all: being hove to is the reason she makes no ground.
-  const hoveTo = world.crew.manoeuvre?.kind === "heave-to";
+  const hoveTo = ours(world).crew.manoeuvre?.kind === "heave-to";
   const over = hoveTo ? null : overstood(world, next);
   if (over) out.push(over);
   // Standing on past the lay line is the reason she makes no ground: a captain who declined going about has answered both.
@@ -140,13 +141,14 @@ function boardChecks(world: World): Seen[] {
   const wanting = b.stations.filter((s) => !done(s.id));
   const role = ROLE_OF["board-done"]!;
   if (!wanting.length) {
-    const going = world.order?.spec.kind === "make-for" && world.order.spec.target === "rendezvous";
+    const spec = ours(world).order?.spec;
+    const going = spec?.kind === "make-for" && spec.target === "rendezvous";
     if (b.progress.complete || going) return [];
     return [{ kind: "board-done", role, nature: "objective", facts: {}, matter: "board", proposal: { kind: "make-for", target: "rendezvous", name: "the rendezvous" } }];
   }
   const last = b.results[b.results.length - 1]!.trial;
   const choices = wanting.length > 1 ? wanting.filter((s) => s.id !== last) : wanting;
-  const ship = { x: world.ship.x, y: world.ship.y };
+  const ship = { x: ours(world).ship.x, y: ours(world).ship.y };
   const dist = (s: (typeof choices)[number]) => { const p = stationPoint(world, s.exercise); return Math.hypot(p.x - ship.x, p.y - ship.y); };
   const next = choices.reduce((a, s) => (dist(s) < dist(a) ? s : a));
   const at = stationPoint(world, next.exercise);
@@ -156,9 +158,9 @@ function boardChecks(world: World): Seen[] {
 
 /** Something in the sea she could reach within his horizon: otherwise there is nothing to reckon. */
 function withinReach(world: World): boolean {
-  const reach = (Math.hypot(world.ship.u, world.ship.v) + 3) * RECKON_HORIZON + 500;
+  const reach = (Math.hypot(ours(world).ship.u, ours(world).ship.v) + 3) * RECKON_HORIZON + 500;
   const next = nextWaypoint(world);
-  return world.objects.some((o) => Math.hypot(o.x - world.ship.x, o.y - world.ship.y) < reach) || next?.kind === "station";
+  return world.objects.some((o) => Math.hypot(o.x - ours(world).ship.x, o.y - ours(world).ship.y) < reach) || next?.kind === "station";
 }
 
 function needsReckoning(world: World, l: LieutenantState, ordered: boolean, events: GameEvent[]): boolean {
@@ -169,7 +171,7 @@ function needsReckoning(world: World, l: LieutenantState, ordered: boolean, even
   if (age < RECKON_EVERY) return false;
   if (age >= RECKON_KEPT) return true;
   const p = r.track.find((x) => x.t >= world.t - 1e-6);
-  return !p || Math.hypot(p.x - world.ship.x, p.y - world.ship.y) > ON_TRACK;
+  return !p || Math.hypot(p.x - ours(world).ship.x, p.y - ours(world).ship.y) > ON_TRACK;
 }
 
 /** The forecast puts her very close aboard something: he asks, giving the captain time to see it first. */
@@ -177,7 +179,8 @@ function standingIntoDanger(world: World, l: LieutenantState): Seen | null {
   const r = l.reckoning!;
   const now = world.t;
   // The vessel she is laying aboard, or grappled to (taken or not, until she is cast off), is meant to be close.
-  const meant = world.crew.task?.kind === "alongside" ? world.crew.task.vessel : world.grapple?.target ?? null;
+  const task = ours(world).crew.task;
+  const meant = task?.kind === "alongside" ? task.vessel : world.grapple?.target ?? null;
   const close = r.closest.filter((c) => c.distance < DANGER_CLEARANCE && c.t > now && c.object !== meant).sort((a, b) => a.t - b.t)[0];
   if (!close) { l.danger = null; return null; }
   const o = world.objects.find((x) => x.id === close.object)!;
@@ -208,14 +211,14 @@ function proposalFor(world: World, id: string, passAt: number): { proposal: Orde
     const ends: string[] = next.kind === "line" ? (p.started ? c.finish : c.start) : next.kind === "gate" ? (c.legs[next.leg] as { ends: [string, string] }).ends : [];
     if (ends.includes(id)) return { proposal: { kind: "sail-course" }, facts: {} };
   }
-  const helm = world.crew.helm.order;
+  const helm = ours(world).crew.helm.order;
   const windDir = world.wind.meanDir + world.wind.veer;
-  const base = helm.kind === "course" ? helm.heading : helm.kind === "wind" ? norm360(windDir - helm.twa) : world.ship.heading;
-  const rel = norm180((Math.atan2(o.x - world.ship.x, o.y - world.ship.y) * 180) / Math.PI - world.ship.heading);
+  const base = helm.kind === "course" ? helm.heading : helm.kind === "wind" ? norm360(windDir - helm.twa) : ours(world).ship.heading;
+  const rel = norm180((Math.atan2(o.x - ours(world).ship.x, o.y - ours(world).ship.y) * 180) / Math.PI - ours(world).ship.heading);
   const away = rel >= 0 ? -1 : 1; // alter away from it first
   for (const points of [away, -away, 2 * away, -2 * away]) {
     const heading = norm360(base + points * POINT);
-    if (Math.abs(norm180(windDir - heading)) < world.crew.weatherliness.closeHauledTwa) continue; // she won't lie it
+    if (Math.abs(norm180(windDir - heading)) < ours(world).crew.weatherliness.closeHauledTwa) continue; // she won't lie it
     const c = cloneWorld(world);
     c.officers.enabled = false;
     issueOrder(c, { kind: "steer", heading });
@@ -228,7 +231,7 @@ function proposalFor(world: World, id: string, passAt: number): { proposal: Orde
   return { proposal: { kind: "heave-to" }, facts: {} };
 }
 
-const bearingFrom = (world: World, p: { x: number; y: number }) => norm360((Math.atan2(p.x - world.ship.x, p.y - world.ship.y) * 180) / Math.PI);
+const bearingFrom = (world: World, p: { x: number; y: number }) => norm360((Math.atan2(p.x - ours(world).ship.x, p.y - ours(world).ship.y) * 180) / Math.PI);
 const windDirOf = (world: World) => world.wind.meanDir + world.wind.veer;
 
 /** The order that sees to the course from here: the master to sail it, or to bring her to by the station. */
@@ -311,10 +314,10 @@ function overstood(world: World, next: Waypoint | null): Seen | null {
   if (!next || (next.kind !== "mark" && next.kind !== "gate")) return null;
   const ex = world.exercise!;
   if (ex.kind !== "course" || !ex.progress.started) return null;
-  if (Math.hypot(next.x - world.ship.x, next.y - world.ship.y) < OVERSTOOD_NEAR) return null;
-  const { closeHauledTwa, madeGoodTwa } = world.crew.weatherliness;
+  if (Math.hypot(next.x - ours(world).ship.x, next.y - ours(world).ship.y) < OVERSTOOD_NEAR) return null;
+  const { closeHauledTwa, madeGoodTwa } = ours(world).crew.weatherliness;
   const windDir = windDirOf(world);
-  const twa = norm180(windDir - world.ship.heading);
+  const twa = norm180(windDir - ours(world).ship.heading);
   // Once he has it in mind, each test clears only with a margin, so a gust that lets her fall off a little does not.
   const was = world.officers.findings.some((f) => f.kind === "overstood");
   if (Math.abs(twa) > closeHauledTwa + (was ? POINT : POINT / 2)) return null; // not beating
@@ -339,7 +342,7 @@ function notMakingGround(world: World, l: LieutenantState, next: Waypoint | null
   if (!next || !running) { l.progress = null; return null; }
   if (ex.kind === "station") {
     const s = ex.station, o = world.objects.find((x) => x.id === s.object)!;
-    if (Math.hypot(o.x - world.ship.x, o.y - world.ship.y) <= s.within) { l.progress = null; return null; } // on her station
+    if (Math.hypot(o.x - ours(world).ship.x, o.y - ours(world).ship.y) <= s.within) { l.progress = null; return null; } // on her station
   }
   const bearing = bearingFrom(world, next);
   const best = bestMadeGoodKn(world, bearing);
@@ -349,7 +352,7 @@ function notMakingGround(world: World, l: LieutenantState, next: Waypoint | null
   l.progress = l.progress === null ? now : l.progress + (now - l.progress) * Math.min(1, dt / PROGRESS_SMOOTHING);
   const was = world.officers.findings.some((f) => f.kind === "not-making-ground");
   if (l.progress >= (was ? PROGRESS_OFF : PROGRESS_ON)) return null;
-  const heaveTo = world.crew.manoeuvre?.kind === "heave-to";
+  const heaveTo = ours(world).crew.manoeuvre?.kind === "heave-to";
   const how = heaveTo ? "hove-to" : l.progress < 0 ? "opening" : "little";
   return {
     kind: "not-making-ground", role: "first-lieutenant", nature: "objective", grace: PROGRESS_GRACE,
@@ -376,10 +379,10 @@ function timeAtRisk(world: World): Seen | null {
   if (est === null || est <= ex.limit! - slack) return null;
   const next = nextWaypoint(world);
   const proposal: OrderSpec | null = !masterConning(world) && next ? courseProposal(world, next)
-    : world.sailOrder?.spec.kind !== "carry-sail" ? { kind: "carry-sail" } : null;
+    : ours(world).sailOrder?.spec.kind !== "carry-sail" ? { kind: "carry-sail" } : null;
   return {
     kind: "time-at-risk", role: "first-lieutenant", nature: "objective", grace: TIME_GRACE, level: timeLevel(est - ex.limit!),
-    facts: { overBy: String(Math.round(est - ex.limit!)), knots: toKnots(Math.hypot(world.ship.u, world.ship.v)).toFixed(1) },
+    facts: { overBy: String(Math.round(est - ex.limit!)), knots: toKnots(Math.hypot(ours(world).ship.u, ours(world).ship.v)).toFixed(1) },
     proposal,
   };
 }

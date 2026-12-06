@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { issueOrder } from "../../src/orders/orders.ts";
 import { scheduleWindChange } from "../../src/weather/wind.ts";
 import { answerInquiry, GRACE, REASK, speakFreely, type Finding, type FindingKind } from "../../src/orders/officers.ts";
-import { DT, type World } from "../../src/orders/world.ts";
+import { DT, type World, ours } from "../../src/orders/world.ts";
 import { frigateAtSea, sail } from "./support.ts";
 
 const finding = (w: World, kind: FindingKind): Finding | undefined => w.officers.findings.find((f) => f.kind === kind);
@@ -55,8 +55,8 @@ describe("officers who notice: findings and their clocks", () => {
     let lo = Infinity, hi = -Infinity;
     for (let i = 0; i < 240; i++) {
       sail(w, 0.5);
-      lo = Math.min(lo, w.tel!.tws);
-      hi = Math.max(hi, w.tel!.tws);
+      lo = Math.min(lo, ours(w).tel!.tws);
+      hi = Math.max(hi, ours(w).tel!.tws);
       expect(finding(w, "studding-forward-of-beam")?.dueAt).toBe(due);
     }
     expect(hi - lo).toBeGreaterThan(0.5); // m/s: the wind did gust
@@ -307,10 +307,10 @@ describe("officers who notice: all the sail she can carry, a standing order", ()
   it("the master sets the sail he judges best at once, and the order stands after it is set", () => {
     const w = running("topsails");
     const order = issueOrder(w, { kind: "carry-sail" });
-    expect(w.crew.sails.target).toBe("all sail");
+    expect(ours(w).crew.sails.target).toBe("all sail");
     sail(w, 1200, (types) => types.includes("SailPlanSet"));
     sail(w, 1);
-    expect(w.sailOrder).toBe(order);
+    expect(ours(w).sailOrder).toBe(order);
     expect(order.status).toBe("active");
   });
 

@@ -6,6 +6,7 @@ import type { World } from "../orders/world.ts";
 import { perceive } from "../present/view.ts";
 import { exerciseObjects } from "../exercise/exercise.ts";
 import { nameKey } from "../objects/objects.ts";
+import { ours } from "../orders/world.ts";
 
 export interface MarkRef {
   id: string;
@@ -47,5 +48,5 @@ export function contextFor(world: World): ParseContext {
     if (names.length) marks.push({ id: rv.id, name: names[0]!, aliases: names.slice(1) });
   }
   const quarry = ex?.kind === "board" && !ex.result && !ex.progress.taken && marks.some((m) => m.id === ex.boarding.vessel) ? ex.boarding.vessel : undefined;
-  return quarry ? { presets: Object.keys(world.cls.presets), marks, quarry } : { presets: Object.keys(world.cls.presets), marks };
+  return quarry ? { presets: Object.keys(ours(world).cls.presets), marks, quarry } : { presets: Object.keys(ours(world).cls.presets), marks };
 }

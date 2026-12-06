@@ -8,6 +8,7 @@ import { createSession, execute, type Session } from "../../src/cli/session.ts";
 import { estimateWeatherliness } from "../../src/orders/orders.ts";
 import { perceive } from "../../src/present/view.ts";
 import { APOLLO } from "../../src/ship/classes/apollo.ts";
+import { ours } from "../../src/orders/world.ts";
 
 const SEED = 1;
 
@@ -31,7 +32,7 @@ describe("the milestone 1 demo, played through the REPL", () => {
     const world = s.clock.world;
     const log: string[] = [];
     // The rig gives way: a sail splits or a spar carries away (the canvas usually goes first: R4).
-    const lost = () => Object.values(world.ship.sectionsLost).some(Boolean) || Object.values(world.ship.sails).some((x) => x.split);
+    const lost = () => Object.values(ours(world).ship.sectionsLost).some(Boolean) || Object.values(ours(world).ship.sails).some((x) => x.split);
 
     // 1. Hove to under topsails in force 4 from the north-east.
     const start = perceive(world);
@@ -45,10 +46,10 @@ describe("the milestone 1 demo, played through the REPL", () => {
     say(s, "steer W", log);
     say(s, "wait 1", log);
     const afterAMinute = perceive(world).speedKn;
-    until(s, "next", () => !world.sailOrder, log); // "next" waits for the sail plan to be set
-    until(s, "wait 1", () => !world.order, log); // and she settles on W
+    until(s, "next", () => !ours(world).sailOrder, log); // "next" waits for the sail plan to be set
+    until(s, "wait 1", () => !ours(world).order, log); // and she settles on W
     // Steady on W and the sail set, there are no orders in hand: "next" asks rather than run on for hours.
-    expect(world.order).toBeNull();
+    expect(ours(world).order).toBeNull();
     const t0 = world.t;
     expect(say(s, "next", log).join("\n")).toMatch(/no orders in hand/);
     expect(world.t).toBe(t0);
@@ -60,9 +61,9 @@ describe("the milestone 1 demo, played through the REPL", () => {
 
     // 3. Beat up to a mark five miles to windward: the master tacks, by the ship's polar.
     say(s, "beat to NE 5", log);
-    expect(world.crew.weatherliness).toEqual(estimateWeatherliness(APOLLO, "plain sail", 13));
+    expect(ours(world).crew.weatherliness).toEqual(estimateWeatherliness(APOLLO, "plain sail", 13));
     const beatFrom = log.length;
-    until(s, "next", () => !world.order, log);
+    until(s, "next", () => !ours(world).order, log);
     const beat = log.slice(beatFrom);
     expect(beat.some((l) => /fetched the mark/.test(l))).toBe(true);
     expect(beat.filter((l) => /Let go and haul/.test(l)).length).toBeGreaterThanOrEqual(2);
@@ -93,7 +94,7 @@ describe("the milestone 1 demo, played through the REPL", () => {
     say(s, "next 30", log);
     say(s, "come about", log);
     const tackFrom = log.length;
-    until(s, "next 30", () => !world.order, log);
+    until(s, "next 30", () => !ours(world).order, log);
     const missed = indexOf(log, /missed stays|won't come round/, tackFrom);
     const wore = indexOf(log, /Up helm/, missed);
     const round = indexOf(log, /She's round, sir/, wore);

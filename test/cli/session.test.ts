@@ -7,6 +7,7 @@ import type { ModelInterpreter } from "../../src/command/model.ts";
 import type { Reply } from "../../src/command/reply.ts";
 import { frigateAtSea } from "../orders/support.ts";
 import { demo, SCENARIOS } from "../../src/cli/scenarios.ts";
+import { ours } from "../../src/orders/world.ts";
 
 const session = (opts?: { autoPause?: boolean | "normal" | "aggressive" | "off" }) => createSession(frigateAtSea({ heading: 90, speedKn: 6 }), opts);
 
@@ -20,23 +21,23 @@ describe("the REPL session", () => {
   it("takes orders in a seaman's words, and acknowledges them", () => {
     const s = session();
     expect(execute(s, "steer SE by S")).toEqual(["Aye aye, sir."]);
-    expect(s.clock.world.order?.spec).toEqual({ kind: "steer", heading: 146.25 });
+    expect(ours(s.clock.world).order?.spec).toEqual({ kind: "steer", heading: 146.25 });
     expect(execute(s, "make sail topsails")[0]).toMatch(/topsails/);
-    expect(s.clock.world.sailOrder?.spec).toEqual({ kind: "make-sail", preset: "topsails" });
+    expect(ours(s.clock.world).sailOrder?.spec).toEqual({ kind: "make-sail", preset: "topsails" });
     execute(s, "full and by larboard");
-    expect(s.clock.world.order?.spec).toEqual({ kind: "full-and-by", tack: "larboard" });
+    expect(ours(s.clock.world).order?.spec).toEqual({ kind: "full-and-by", tack: "larboard" });
     execute(s, "beat to N by E 3");
-    expect(s.clock.world.order?.spec).toEqual({ kind: "beat-to", bearing: 11.25, distanceNm: 3 });
+    expect(ours(s.clock.world).order?.spec).toEqual({ kind: "beat-to", bearing: 11.25, distanceNm: 3 });
     execute(s, "come about");
-    expect(s.clock.world.order?.spec.kind).toBe("tack");
+    expect(ours(s.clock.world).order?.spec.kind).toBe("tack");
     expect(execute(s, "belay")[0]).toMatch(/Belay/);
-    expect(s.clock.world.order).toBeNull();
+    expect(ours(s.clock.world).order).toBeNull();
   });
 
   it("shortens sail or makes more a step from what she carries, and names the plan", () => {
     const s = session(); // under plain sail
     expect(execute(s, "shorten sail")).toEqual(["Aye aye, sir: reefed topsails and topgallants. All hands to shorten sail."]);
-    expect(s.clock.world.sailOrder?.spec).toEqual({ kind: "make-sail", preset: "reefed topsails and topgallants" });
+    expect(ours(s.clock.world).sailOrder?.spec).toEqual({ kind: "make-sail", preset: "reefed topsails and topgallants" });
     expect(execute(s, "shorten sail again")).toEqual(["Aye aye, sir: reefed topsails. All hands to shorten sail."]);
     expect(execute(s, "shake out a reef")).toEqual(["Aye aye, sir: plain sail. All hands to make sail."]);
     const bare = createSession(frigateAtSea({ preset: "bare poles" }));
@@ -46,9 +47,9 @@ describe("the REPL session", () => {
   it("hove to, making sail fills her, and shortening sail is done as she lies", () => {
     const s = createSession(demo(1)); // hove to under topsails, wind NE: on her starboard side
     expect(execute(s, "reef topsails")).toEqual(["Aye aye, sir: reefed topsails. All hands to shorten sail; the courses stay hauled up while she lies to."]);
-    expect(s.clock.world.crew.manoeuvre?.phase).toBe("hove to");
+    expect(ours(s.clock.world).crew.manoeuvre?.phase).toBe("hove to");
     expect(execute(s, "make all plain sail, then steer W")).toEqual(["Aye aye, sir: all plain sail. All hands to make sail. Fill away, and steer W."]);
-    expect(s.clock.world.crew.manoeuvre).toBeNull();
+    expect(ours(s.clock.world).crew.manoeuvre).toBeNull();
     const t = createSession(demo(1));
     expect(execute(t, "make all the sail she can carry")).toEqual(["Aye aye, sir. I'll carry all the sail she'll bear, and shift it as the wind serves. Fill away: full and by, starboard tack."]);
   });
@@ -56,7 +57,7 @@ describe("the REPL session", () => {
   it("sails: the plans, then any canvas out but not set (working-the-sails.md, R2)", () => {
     const s = session();
     expect(execute(s, "sails")).toHaveLength(1);
-    s.clock.world.ship.sails["fore-course"]!.stage = "gear";
+    ours(s.clock.world).ship.sails["fore-course"]!.stage = "gear";
     const out = execute(s, "sails");
     expect(out[0]).toMatch(/topsails/);
     expect(out[1]).toBe("In their gear: fore course.");
@@ -166,15 +167,15 @@ describe("the REPL session", () => {
   it("takes a course for a distance, in cables or miles", () => {
     const s = session();
     expect(execute(s, "steer ESE 9.3 cables")).toEqual(["Aye aye, sir: ESE for 9.3 cables."]);
-    expect(s.clock.world.order?.spec).toEqual({ kind: "steer", heading: 112.5, distanceNm: 0.93 });
+    expect(ours(s.clock.world).order?.spec).toEqual({ kind: "steer", heading: 112.5, distanceNm: 0.93 });
     execute(s, "steer 330 for 2 miles");
-    expect(s.clock.world.order?.spec).toEqual({ kind: "steer", heading: 330, distanceNm: 2 });
+    expect(ours(s.clock.world).order?.spec).toEqual({ kind: "steer", heading: 330, distanceNm: 2 });
     execute(s, "steer N a mile");
-    expect(s.clock.world.order?.spec).toEqual({ kind: "steer", heading: 0, distanceNm: 1 });
+    expect(ours(s.clock.world).order?.spec).toEqual({ kind: "steer", heading: 0, distanceNm: 1 });
     execute(s, "beat to NE 5 cables");
-    expect(s.clock.world.order?.spec).toEqual({ kind: "beat-to", bearing: 45, distanceNm: 0.5 });
+    expect(ours(s.clock.world).order?.spec).toEqual({ kind: "beat-to", bearing: 45, distanceNm: 0.5 });
     execute(s, "beat to NE 2 miles");
-    expect(s.clock.world.order?.spec).toEqual({ kind: "beat-to", bearing: 45, distanceNm: 2 });
+    expect(ours(s.clock.world).order?.spec).toEqual({ kind: "beat-to", bearing: 45, distanceNm: 2 });
   });
 
   it("'next' runs the distance, then the master reports it run and asks for orders", () => {
@@ -182,44 +183,44 @@ describe("the REPL session", () => {
     execute(s, "steer ESE 9.3 cables");
     const out: string[] = [];
     // Other reports (strain aloft) may stop her on the way: "next" again until the order is done.
-    for (let i = 0; i < 5 && s.clock.world.order; i++) out.push(...execute(s, "next"));
+    for (let i = 0; i < 5 && ours(s.clock.world).order; i++) out.push(...execute(s, "next"));
     expect(out.some((l) => /Steady, sir/.test(l))).toBe(false); // steady on the course is not the end of it
     expect(out.some((l) => /We've run our 9\.3 cables, sir/.test(l))).toBe(true);
     expect(s.clock.paused).toBe(true);
-    expect(s.clock.world.order).toBeNull();
+    expect(ours(s.clock.world).order).toBeNull();
   });
 
   it("understands orders in plain speech, not only the canonical words", () => {
     const s = session();
     expect(execute(s, "set a course ESE 9.3 cables")).toEqual(["Aye aye, sir: ESE for 9.3 cables."]);
-    expect(s.clock.world.order?.spec).toEqual({ kind: "steer", heading: 112.5, distanceNm: 0.93 });
+    expect(ours(s.clock.world).order?.spec).toEqual({ kind: "steer", heading: 112.5, distanceNm: 0.93 });
     execute(s, "Master, bring her round to three-thirty if you please");
-    expect(s.clock.world.order?.spec).toEqual({ kind: "steer", heading: 330 });
+    expect(ours(s.clock.world).order?.spec).toEqual({ kind: "steer", heading: 330 });
     execute(s, "two points to starboard");
-    expect(s.clock.world.order?.spec).toEqual({ kind: "steer", heading: 352.5 });
+    expect(ours(s.clock.world).order?.spec).toEqual({ kind: "steer", heading: 352.5 });
     execute(s, "course 090");
-    expect(s.clock.world.order?.spec).toEqual({ kind: "steer", heading: 90 });
+    expect(ours(s.clock.world).order?.spec).toEqual({ kind: "steer", heading: 90 });
     execute(s, "pause");
     execute(s, "go about");
-    expect(s.clock.world.order?.spec.kind).toBe("tack");
+    expect(ours(s.clock.world).order?.spec.kind).toBe("tack");
     expect(execute(s, "belay that")[0]).toMatch(/Belay/);
-    expect(s.clock.world.order).toBeNull();
+    expect(ours(s.clock.world).order).toBeNull();
   });
 
   it("asks when an order lacks something, and does nothing until told", () => {
     const s = session();
     expect(execute(s, "steer")).toEqual(["What course, sir?"]);
-    expect(s.clock.world.order).toBeNull();
+    expect(ours(s.clock.world).order).toBeNull();
     expect(s.clock.paused).toBe(true);
   });
 
   it("carries out a sequence from one order, reporting each step", () => {
     const s = session();
     expect(execute(s, "wear ship and then steer south")).toEqual(["Wear ship, aye aye, sir. Then steer S."]);
-    expect(s.clock.world.queue?.specs).toEqual([{ kind: "steer", heading: 180 }]);
+    expect(ours(s.clock.world).queue?.specs).toEqual([{ kind: "steer", heading: 180 }]);
     const out: string[] = [];
     // "next" sees the wear through; the open course after it is run on only when the captain says yes.
-    for (let i = 0; i < 10 && (s.clock.world.order || s.clock.world.queue); i++) out.push(...execute(s, s.askedNext ? "yes" : "next"));
+    for (let i = 0; i < 10 && (ours(s.clock.world).order || ours(s.clock.world).queue); i++) out.push(...execute(s, s.askedNext ? "yes" : "next"));
     expect(out.some((l) => /She's round, sir, .* Now steer S\./.test(l))).toBe(true);
     expect(out.some((l) => /Steady, sir: S\./.test(l))).toBe(true);
   });
@@ -239,9 +240,9 @@ describe("the REPL session", () => {
     execute(s, "wait 5");
     expect(Math.round(s.clock.world.wind.meanSpeed / (1852 / 3600))).toBe(30);
     execute(s, "rudder 10");
-    expect(s.clock.world.crew.helm.order).toEqual({ kind: "rudder", angle: 10 });
+    expect(ours(s.clock.world).crew.helm.order).toEqual({ kind: "rudder", angle: 10 });
     execute(s, "furl fore-topgallant");
-    expect(s.clock.world.ship.sails["fore-topgallant"]!.stage).toBe("furled");
+    expect(ours(s.clock.world).ship.sails["fore-topgallant"]!.stage).toBe("furled");
   });
 
   it("writes a CSV trace of the ship's state in dev mode", () => {
@@ -301,13 +302,13 @@ describe("orders the offline parser cannot place", () => {
     const world = SCENARIOS["working-up"]!.create(1);
     const s = createSession(world, { providers: { model: stub({ kind: "directive", directive }) } });
     expect(await submit(s, "set all plain sail and set course east")).toEqual(["Aye aye, sir: all plain sail. All hands to make sail, and steer E."]);
-    expect(world.crew.helm.order).toEqual({ kind: "course", heading: 90 });
+    expect(ours(world).crew.helm.order).toEqual({ kind: "course", heading: 90 });
     tick(s, 9.5);
     execute(s, "make all sail she can carry"); // Jev read the captain's own words as this order
     tick(s, 300);
     // East was within six points of that wind (NE): she is taken aback, but the course stands.
-    expect(world.crew.helm.order).toEqual({ kind: "course", heading: 90 });
-    expect(world.sailOrder?.spec.kind).toBe("carry-sail");
+    expect(ours(world).crew.helm.order).toEqual({ kind: "course", heading: 90 });
+    expect(ours(world).sailOrder?.spec.kind).toBe("carry-sail");
   });
 
   it("without a key, the officer says he does not understand", async () => {
@@ -354,9 +355,9 @@ describe("the REPL in a sea trial", () => {
   it("takes orders about the marks", async () => {
     const s = await trialSession();
     expect(execute(s, "round no. 1")).toEqual(["Round No. 1. Aye aye, sir."]);
-    expect(s.clock.world.order?.spec).toMatchObject({ kind: "round", mark: "1" });
+    expect(ours(s.clock.world).order?.spec).toMatchObject({ kind: "round", mark: "1" });
     execute(s, "round 1 to starboard");
-    expect(s.clock.world.order?.spec).toMatchObject({ kind: "round", mark: "1", side: "starboard" });
+    expect(ours(s.clock.world).order?.spec).toMatchObject({ kind: "round", mark: "1", side: "starboard" });
     expect(execute(s, "make for the mark boat")).toEqual(["Make for the mark boat, aye aye, sir."]);
     expect(execute(s, "beat to no 1")[0]).toMatch(/Make for No\. 1/);
     expect(execute(s, "sail the course")).toEqual(["Sail the course, aye aye, sir."]);
@@ -450,9 +451,9 @@ describe("'next' only runs unasked when there is a definite end to wait for", ()
     const s = session();
     execute(s, "wear ship and then steer south");
     const out: string[] = [];
-    for (let i = 0; i < 5 && s.clock.world.order?.spec.kind === "wear"; i++) out.push(...execute(s, "next"));
+    for (let i = 0; i < 5 && ours(s.clock.world).order?.spec.kind === "wear"; i++) out.push(...execute(s, "next"));
     expect(out.some((l) => /She's round, sir, .* Now steer S\./.test(l))).toBe(true);
-    expect(s.clock.world.order?.spec).toEqual({ kind: "steer", heading: 180 });
+    expect(ours(s.clock.world).order?.spec).toEqual({ kind: "steer", heading: 180 });
     expect(s.clock.paused).toBe(true);
     expect(execute(s, "next").join("\n")).toMatch(yes);
   });
@@ -468,7 +469,7 @@ describe("'next' only runs unasked when there is a definite end to wait for", ()
     execute(s, "make sail topsails");
     let out: string[] = [];
     for (let i = 0; i < 60 && !s.clock.interrupt; i++) out = tick(s, 10);
-    expect(s.clock.world.order?.spec.kind).toBe("beat-to");
+    expect(ours(s.clock.world).order?.spec.kind).toBe("beat-to");
     expect(out.at(-1)).toMatch(/Your orders, sir\?.*next/);
   });
 });

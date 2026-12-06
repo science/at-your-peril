@@ -4,6 +4,7 @@ import { createObject } from "../../src/objects/objects.ts";
 import { snapshot } from "../../src/inspect/frame.ts";
 import { describeEvent } from "../../src/present/text.ts";
 import { frigateAtSea, sail } from "../orders/support.ts";
+import { ours } from "../../src/orders/world.ts";
 
 const HULL = { lwl: 41.5, beam: 11.68 };
 const buoy = (x: number, y: number) => createObject("can", { id: "2", name: "No. 2", x, y });
@@ -47,8 +48,8 @@ describe("collisions between the hull and things in the sea", () => {
     const w = frigateAtSea({ heading: 90, speedKn: 6 }); // heading east on a beam reach
     sail(w, 30);
     // 60 m dead ahead along her track over the ground (she makes leeway).
-    const cog = (w.tel!.cogDeg * Math.PI) / 180;
-    w.objects.push(buoy(w.ship.x + 60 * Math.sin(cog), w.ship.y + 60 * Math.cos(cog)));
+    const cog = (ours(w).tel!.cogDeg * Math.PI) / 180;
+    w.objects.push(buoy(ours(w).ship.x + 60 * Math.sin(cog), ours(w).ship.y + 60 * Math.cos(cog)));
     const events = sail(w, 120, (types) => types.includes("ContactStarted"));
     const hit = events.find((e) => e.type === "ContactStarted")!;
     expect(hit).toMatchObject({ significance: 2, data: { object: "2" } });

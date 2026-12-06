@@ -8,6 +8,7 @@ import { knots } from "../../src/core/units.ts";
 import { belay, endsDefinitely, estimateWeatherliness, issueOrder, issueOrders, objectiveInHand } from "../../src/orders/orders.ts";
 import { frigateAtSea, sail } from "./support.ts";
 import type { GameEvent } from "../../src/orders/types.ts";
+import { ours } from "../../src/orders/world.ts";
 
 const completedOrders = (events: GameEvent[]) => events.filter((e) => e.type === "OrderCompleted");
 
@@ -18,7 +19,7 @@ describe("orders", () => {
     const events = sail(w, 600, (t) => t.includes("OrderCompleted"));
     expect(completedOrders(events)).toHaveLength(1);
     expect(order.status).toBe("completed");
-    expect(Math.abs(norm180(w.ship.heading - 135))).toBeLessThan(4);
+    expect(Math.abs(norm180(ours(w).ship.heading - 135))).toBeLessThan(4);
   });
 
   it("steer for a distance: holds the course until the log shows the distance run, then asks for orders", () => {
@@ -30,38 +31,38 @@ describe("orders", () => {
     const done = completedOrders(events)[0];
     expect(done?.data).toMatchObject({ kind: "steer", distanceNm: 0.93 });
     expect(done?.significance).toBe(2); // wakes the captain, as beat-to does
-    expect(w.watch.run).toBeGreaterThanOrEqual(0.93 * NAUTICAL_MILE);
-    expect(w.watch.run).toBeLessThan(0.93 * NAUTICAL_MILE + 10);
-    expect(w.crew.helm.order).toEqual({ kind: "course", heading: 112.5 }); // she holds her course
+    expect(ours(w).run).toBeGreaterThanOrEqual(0.93 * NAUTICAL_MILE);
+    expect(ours(w).run).toBeLessThan(0.93 * NAUTICAL_MILE + 10);
+    expect(ours(w).crew.helm.order).toEqual({ kind: "course", heading: 112.5 }); // she holds her course
   });
 
   it("steer for a distance: counts the distance through the water, by the log", () => {
     const w = frigateAtSea({ heading: 90 });
     w.current = { east: 0, north: knots(2) }; // a tide setting her north
     issueOrder(w, { kind: "steer", heading: 90, distanceNm: 0.5 });
-    const x0 = w.ship.x;
+    const x0 = ours(w).ship.x;
     sail(w, 1800, (t) => t.includes("OrderCompleted"));
-    expect(Math.abs(w.ship.x - x0 - 0.5 * NAUTICAL_MILE)).toBeLessThan(60); // made good east by the log
+    expect(Math.abs(ours(w).ship.x - x0 - 0.5 * NAUTICAL_MILE)).toBeLessThan(60); // made good east by the log
   });
 
   it("a new order starts the log afresh", () => {
     const w = frigateAtSea({ heading: 90 });
     issueOrder(w, { kind: "steer", heading: 90, distanceNm: 5 });
     sail(w, 300);
-    expect(w.watch.run).toBeGreaterThan(500);
+    expect(ours(w).run).toBeGreaterThan(500);
     issueOrder(w, { kind: "steer", heading: 90, distanceNm: 5 });
-    expect(w.watch.run).toBe(0);
+    expect(ours(w).run).toBe(0);
   });
 
   it("make sail: the crew sets the plan while the ship keeps her course", () => {
     const w = frigateAtSea({ heading: 90 });
     issueOrder(w, { kind: "steer", heading: 90 });
     issueOrder(w, { kind: "make-sail", preset: "double-reefed topsails" });
-    const events = sail(w, 1800, (t) => t.includes("OrderCompleted") && w.sailOrder === null);
+    const events = sail(w, 1800, (t) => t.includes("OrderCompleted") && ours(w).sailOrder === null);
     expect(events.some((e) => e.type === "OrderCompleted" && e.data?.kind === "make-sail")).toBe(true);
     const plan = resolvePreset(APOLLO, "double-reefed topsails");
-    expect(Object.entries(plan).every(([id, p]) => isSet(w.ship.sails[id]!) === p.set)).toBe(true);
-    expect(w.crew.helm.order).toEqual({ kind: "course", heading: 90 }); // the sail order did not replace the helm order
+    expect(Object.entries(plan).every(([id, p]) => isSet(ours(w).ship.sails[id]!) === p.set)).toBe(true);
+    expect(ours(w).crew.helm.order).toEqual({ kind: "course", heading: 90 }); // the sail order did not replace the helm order
   });
 
   it("tack: comes about and reports the order complete", () => {
@@ -71,7 +72,7 @@ describe("orders", () => {
     issueOrder(w, { kind: "tack" });
     const events = sail(w, 600, (t) => t.includes("OrderCompleted"));
     expect(completedOrders(events)[0]?.data?.kind).toBe("tack");
-    expect(norm180(0 - w.ship.heading)).toBeLessThan(0); // wind now on the larboard side
+    expect(norm180(0 - ours(w).ship.heading)).toBeLessThan(0); // wind now on the larboard side
   });
 
   it("belay: stops a manoeuvre and steadies her on her present heading", () => {
@@ -82,9 +83,9 @@ describe("orders", () => {
     sail(w, 30);
     belay(w);
     expect(tack.status).toBe("belayed");
-    expect(w.crew.manoeuvre).toBeNull();
-    expect(w.crew.helm.order.kind).toBe("course");
-    expect(Object.values(w.ship.trim).every((g) => g.mode === "auto")).toBe(true);
+    expect(ours(w).crew.manoeuvre).toBeNull();
+    expect(ours(w).crew.helm.order.kind).toBe("course");
+    expect(Object.values(ours(w).ship.trim).every((g) => g.mode === "auto")).toBe(true);
   });
 
   it("a new helm order after heaving to fills the backed topsail again", () => {
@@ -92,10 +93,10 @@ describe("orders", () => {
       const w = frigateAtSea({ heading: 360 - 61.875, speedKn: 6 });
       issueOrder(w, { kind: "heave-to" });
       sail(w, 600, (t) => t.includes("OrderCompleted"));
-      expect(w.tel!.sailForces["main-topsail"]!.x).toBeLessThan(0); // the main topsail aback
+      expect(ours(w).tel!.sailForces["main-topsail"]!.x).toBeLessThan(0); // the main topsail aback
       issueOrder(w, spec);
-      expect(w.crew.manoeuvre).toBeNull();
-      expect(Object.values(w.ship.trim).every((g) => g.mode === "auto")).toBe(true);
+      expect(ours(w).crew.manoeuvre).toBeNull();
+      expect(Object.values(ours(w).ship.trim).every((g) => g.mode === "auto")).toBe(true);
     }
   });
 
@@ -108,8 +109,8 @@ describe("orders", () => {
       const twa: number[] = [], u: number[] = [];
       for (let i = 0; i < 60; i++) {
         sail(w, 10);
-        twa.push(Math.abs(norm180(w.wind.meanDir - w.ship.heading)));
-        u.push(w.ship.u);
+        twa.push(Math.abs(norm180(w.wind.meanDir - ours(w).ship.heading)));
+        u.push(ours(w).ship.u);
       }
       return { twa, u };
     };
@@ -139,7 +140,7 @@ describe("orders", () => {
       issueOrder(w, { kind: "heave-to" });
       for (let i = 0; i < 120; i++) {
         sail(w, 10);
-        expect(w.tel!.sailForces["fore-topsail"]?.x ?? 0, `t ${w.t}`).toBeGreaterThan(-500);
+        expect(ours(w).tel!.sailForces["fore-topsail"]?.x ?? 0, `t ${w.t}`).toBeGreaterThan(-500);
       }
     });
 
@@ -147,11 +148,11 @@ describe("orders", () => {
       const w = frigateAtSea({ heading: 360 - 61.875, speedKn: 6, windKn: 13 });
       issueOrder(w, { kind: "heave-to" });
       sail(w, 30);
-      const m = w.crew.manoeuvre!;
+      const m = ours(w).crew.manoeuvre!;
       const phaseT = m.phaseT;
       issueOrder(w, { kind: "heave-to" });
-      expect(w.crew.manoeuvre).toBe(m);
-      expect(w.crew.manoeuvre!.phaseT).toBe(phaseT);
+      expect(ours(w).crew.manoeuvre).toBe(m);
+      expect(ours(w).crew.manoeuvre!.phaseT).toBe(phaseT);
       const events = sail(w, 900, (t) => t.includes("OrderCompleted"));
       expect(events.some((e) => e.type === "OrderCompleted")).toBe(true);
     });
@@ -160,11 +161,11 @@ describe("orders", () => {
       const w = frigateAtSea({ heading: 360 - 61.875, speedKn: 6, windKn: 13 });
       issueOrder(w, { kind: "heave-to" });
       sail(w, 900, (t) => t.includes("OrderCompleted"));
-      const m = w.crew.manoeuvre!;
+      const m = ours(w).crew.manoeuvre!;
       expect(m.done).toBe(true);
       const order = issueOrder(w, { kind: "heave-to" });
       expect(order.status).toBe("completed");
-      expect(w.crew.manoeuvre).toBe(m);
+      expect(ours(w).crew.manoeuvre).toBe(m);
     });
 
     // UAT 2026-12-05: "set all plain sail" when hove to set the courses, but the main topsail
@@ -173,20 +174,20 @@ describe("orders", () => {
       const w = frigateAtSea({ heading: 360 - 61.875, speedKn: 6, windKn: 13 }); // wind on her starboard side
       const heaveTo = issueOrder(w, { kind: "heave-to" });
       sail(w, 900, (t) => t.includes("OrderCompleted"));
-      expect(w.crew.manoeuvre?.phase).toBe("hove to");
+      expect(ours(w).crew.manoeuvre?.phase).toBe("hove to");
       return { w, heaveTo };
     };
 
     it("the courses are hauled up into their gear, not furled, while she lies to", () => {
       const { w } = hoveTo();
-      for (const id of ["fore-course", "main-course"]) expect(w.ship.sails[id]!.stage).toBe("gear");
+      for (const id of ["fore-course", "main-course"]) expect(ours(w).ship.sails[id]!.stage).toBe("gear");
     });
 
     it("heaving to, the courses are spilled in the first 15 s and hauled up by 45 s (working-the-sails.md, R3)", () => {
       const w = frigateAtSea({ heading: 360 - 61.875, speedKn: 5, windKn: 13, preset: "plain sail" });
       issueOrder(w, { kind: "heave-to" });
       const stageAt: Record<number, string> = {};
-      for (let t = 0.5; t <= 50; t += 0.5) { sail(w, 0.5); stageAt[t] = w.ship.sails["main-course"]!.stage; }
+      for (let t = 0.5; t <= 50; t += 0.5) { sail(w, 0.5); stageAt[t] = ours(w).ship.sails["main-course"]!.stage; }
       expect(stageAt[10]).toBe("set");
       expect(stageAt[20]).toBe("flying");
       expect(stageAt[40]).toBe("flying");
@@ -196,14 +197,14 @@ describe("orders", () => {
     it("making sail that sets the courses fills her, and she stands on full and by on the tack she lay on", () => {
       const { w, heaveTo } = hoveTo();
       issueOrder(w, { kind: "make-sail", preset: "all plain sail" });
-      expect(w.crew.manoeuvre).toBeNull();
+      expect(ours(w).crew.manoeuvre).toBeNull();
       expect(heaveTo.status).toBe("completed"); // hove to, the order was done; she lies to on no order
-      expect(w.order?.spec).toEqual({ kind: "full-and-by", tack: "starboard" });
-      expect(Object.values(w.ship.trim).every((g) => g.mode === "auto")).toBe(true);
+      expect(ours(w).order?.spec).toEqual({ kind: "full-and-by", tack: "starboard" });
+      expect(Object.values(ours(w).ship.trim).every((g) => g.mode === "auto")).toBe(true);
       sail(w, 600); // from a standstill, close-hauled in force 4, she gathers way slowly
-      expect(w.ship.sails["main-course"]!.stage).toBe("set");
-      expect(w.ship.u).toBeGreaterThan(2);
-      expect(w.tel!.sailForces["main-topsail"]!.x).toBeGreaterThan(0); // drawing, not aback
+      expect(ours(w).ship.sails["main-course"]!.stage).toBe("set");
+      expect(ours(w).ship.u).toBeGreaterThan(2);
+      expect(ours(w).tel!.sailForces["main-topsail"]!.x).toBeGreaterThan(0); // drawing, not aback
     });
 
     it("making sail that sets any sail she does not carry hove to fills her", () => {
@@ -211,45 +212,45 @@ describe("orders", () => {
       issueOrder(w, { kind: "heave-to" });
       sail(w, 900, (t) => t.includes("OrderCompleted"));
       issueOrder(w, { kind: "make-sail", preset: "plain sail" });
-      expect(w.crew.manoeuvre).toBeNull();
+      expect(ours(w).crew.manoeuvre).toBeNull();
     });
 
     it("the standing order to carry all she will bear fills her", () => {
       const { w } = hoveTo();
       issueOrder(w, { kind: "carry-sail" });
-      expect(w.crew.manoeuvre).toBeNull();
-      expect(w.order?.spec.kind).toBe("full-and-by");
+      expect(ours(w).crew.manoeuvre).toBeNull();
+      expect(ours(w).order?.spec.kind).toBe("full-and-by");
     });
 
     it("shortening sail keeps her hove to, as when she heaves to to reef", () => {
       const { w, heaveTo } = hoveTo();
-      const m = w.crew.manoeuvre;
+      const m = ours(w).crew.manoeuvre;
       issueOrder(w, { kind: "make-sail", preset: "reefed topsails" });
-      expect(w.crew.manoeuvre).toBe(m);
+      expect(ours(w).crew.manoeuvre).toBe(m);
       expect(heaveTo.status).toBe("completed");
-      expect(w.order).toBeNull();
+      expect(ours(w).order).toBeNull();
       sail(w, 300);
-      expect(w.crew.manoeuvre?.phase).toBe("hove to");
-      expect(Math.abs(w.ship.u)).toBeLessThan(1);
+      expect(ours(w).crew.manoeuvre?.phase).toBe("hove to");
+      expect(Math.abs(ours(w).ship.u)).toBeLessThan(1);
     });
 
     it("making sail before the courses are clewed up stops heaving to, and she holds her heading", () => {
       const w = frigateAtSea({ heading: 270, speedKn: 7, windKn: 13 });
       issueOrder(w, { kind: "heave-to" });
       sail(w, 10);
-      expect(w.crew.manoeuvre?.phase).toBe("haul up the courses");
-      const heading = Math.round(w.ship.heading);
+      expect(ours(w).crew.manoeuvre?.phase).toBe("haul up the courses");
+      const heading = Math.round(ours(w).ship.heading);
       issueOrder(w, { kind: "make-sail", preset: "all plain sail" });
-      expect(w.crew.manoeuvre).toBeNull();
-      expect(w.order?.spec).toEqual({ kind: "steer", heading });
+      expect(ours(w).crew.manoeuvre).toBeNull();
+      expect(ours(w).order?.spec).toEqual({ kind: "steer", heading });
     });
 
     it("making sail and another order when hove to: the sail order fills her and the other is given with it", () => {
       const { w } = hoveTo();
       issueOrders(w, [{ kind: "make-sail", preset: "all plain sail" }, { kind: "steer", heading: 270 }]);
-      expect(w.crew.manoeuvre).toBeNull();
-      expect(w.order?.spec).toEqual({ kind: "steer", heading: 270 });
-      expect(w.queue).toBeNull();
+      expect(ours(w).crew.manoeuvre).toBeNull();
+      expect(ours(w).order?.spec).toEqual({ kind: "steer", heading: 270 });
+      expect(ours(w).queue).toBeNull();
     });
   });
 
@@ -267,7 +268,7 @@ describe("orders", () => {
     issueOrder(w, { kind: "beat-to", bearing: 0, distanceNm: 3 });
     const events = sail(w, 4 * 3600, (t) => t.includes("OrderCompleted"));
     expect(completedOrders(events)[0]?.data?.kind).toBe("beat-to");
-    expect(w.ship.y).toBeGreaterThan(3 * NAUTICAL_MILE - 400);
+    expect(ours(w).ship.y).toBeGreaterThan(3 * NAUTICAL_MILE - 400);
   });
 
   it("estimates how close she can lie from her polar", () => {
@@ -336,7 +337,7 @@ describe("events", () => {
     expect(events.some((e) => e.type === "Overpressed")).toBe(true);
     const lost = events.find((e) => e.type === "SparCarriedAway");
     expect(lost?.significance).toBe(3);
-    expect(Object.values(w.ship.sectionsLost).some(Boolean)).toBe(true);
+    expect(Object.values(ours(w).ship.sectionsLost).some(Boolean)).toBe(true);
   });
 
   it("the same seed gives the same history", () => {
@@ -344,7 +345,7 @@ describe("events", () => {
       const w = frigateAtSea({ seed: 9 });
       issueOrder(w, { kind: "steer", heading: 120 });
       const events = sail(w, 300);
-      return JSON.stringify({ ship: w.ship, events });
+      return JSON.stringify({ ship: ours(w).ship, events });
     };
     expect(run()).toBe(run());
   });

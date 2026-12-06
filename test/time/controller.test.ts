@@ -4,6 +4,7 @@ import { scheduleWindChange } from "../../src/weather/wind.ts";
 import { issueOrder } from "../../src/orders/orders.ts";
 import { advance, createClock, interrupts, pause, resume, runTo, runUntil } from "../../src/time/controller.ts";
 import { frigateAtSea } from "../orders/support.ts";
+import { ours } from "../../src/orders/world.ts";
 
 describe("time controller", () => {
   it("runs at the chosen rate: ten seconds at ×20 is two hundred seconds of game time", () => {
@@ -48,7 +49,7 @@ describe("time controller", () => {
     issueOrder(clock.world, { kind: "beat-to", bearing: 0, distanceNm: 3 });
     issueOrder(clock.world, { kind: "make-sail", preset: "reefed topsails and topgallants" });
     scheduleWindChange(clock.world.wind, { at: 1200, over: 120, toSpeed: knots(26) });
-    const r = runUntil(clock, { maxSeconds: 5 * 3600, stopOnCompletion: false, until: () => clock.world.order === null });
+    const r = runUntil(clock, { maxSeconds: 5 * 3600, stopOnCompletion: false, until: () => ours(clock.world).order === null });
     expect(r.reason).toBe("completed");
     expect(r.events.some((e) => e.type === "WindRising")).toBe(true);
   });
@@ -105,7 +106,7 @@ describe("time controller", () => {
     expect(play("aggressive").interrupt?.type).toMatch(/ManoeuvreCompleted|OrderCompleted/);
     const normal = play("normal");
     expect(normal.paused).toBe(false);
-    expect(normal.world.order).toBe(null); // the tack is done
+    expect(ours(normal.world).order).toBe(null); // the tack is done
   });
 
   it("true and false still mean normal and off", () => {
@@ -123,7 +124,7 @@ describe("time controller", () => {
       const events: unknown[] = [];
       clock.onEvent = (e) => events.push(e);
       play(clock);
-      return JSON.stringify({ t: clock.world.t, ship: clock.world.ship, events });
+      return JSON.stringify({ t: clock.world.t, ship: ours(clock.world).ship, events });
     };
     const realTime = history((c) => { for (const wall of [0.7, 13, 2.25, 100, 84.05, 400]) advance(c, wall); });
     const at100 = history((c) => { c.rate = 100; advance(c, 6); });

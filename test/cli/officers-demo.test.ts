@@ -5,6 +5,7 @@
 import { describe, expect, it } from "vitest";
 import { demo } from "../../src/cli/scenarios.ts";
 import { createSession, execute } from "../../src/cli/session.ts";
+import { ours } from "../../src/orders/world.ts";
 
 describe("the officers-who-notice demo", () => {
   it("the master asks to take in the studding sails on a reach, offers them on a run, and takes no for an answer", () => {
@@ -52,14 +53,14 @@ describe("the officers-who-notice demo", () => {
     expect(say("master, make all sail she can handle")).toMatch(/I'll carry all the sail she'll bear/);
     say("steer SW");
     say("wait 20");
-    expect(s.clock.world.ship.sails["main-topmast-studding"]!.stage).toBe("set"); // a run: studding sails out
+    expect(ours(s.clock.world).ship.sails["main-topmast-studding"]!.stage).toBe("set"); // a run: studding sails out
     say("steer SE");
     const reach = say("wait 10");
     expect(reach).toMatch(/Master: Taking in the studding sails, sir, now we've the wind on the beam/);
     expect(reach).not.toMatch(/⚑ Shall I/);
     say("wait 10");
-    expect(s.clock.world.ship.sails["main-topmast-studding"]!.stage).not.toBe("set");
-    expect(s.clock.world.sailOrder?.spec).toEqual({ kind: "carry-sail" }); // it stands
+    expect(ours(s.clock.world).ship.sails["main-topmast-studding"]!.stage).not.toBe("set");
+    expect(ours(s.clock.world).sailOrder?.spec).toEqual({ kind: "carry-sail" }); // it stands
     expect(say("status")).toMatch(/carry all the sail she will bear/);
   });
 });

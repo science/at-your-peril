@@ -16,7 +16,7 @@
 import { Rng } from "../core/rng.ts";
 import { nearestOnSegment } from "../core/shapes.ts";
 import { footprintSegment, type SeaObject } from "../objects/objects.ts";
-import { cloneWorld, DT, stepWorld, type GameEvent, type World } from "./world.ts";
+import { cloneWorld, DT, stepWorld, type GameEvent, type World, ours } from "./world.ts";
 
 export interface TrackPoint { t: number; x: number; y: number; heading: number }
 
@@ -47,7 +47,7 @@ export function runAhead(world: World, seconds: number, opts: { stream: "world" 
   const steps = Math.round(seconds / DT);
   for (let i = 1; i <= steps; i++) {
     for (const e of stepWorld(w)) if (e.significance > 0) events.push(e);
-    if (i % EVERY === 0 || i === steps) track.push({ t: w.t, x: w.ship.x, y: w.ship.y, heading: w.ship.heading });
+    if (i % EVERY === 0 || i === steps) track.push({ t: w.t, x: ours(w).ship.x, y: ours(w).ship.y, heading: ours(w).ship.heading });
   }
   return { at: world.t, seconds, track, events, closest: closestAlong(world, track) };
 }
@@ -55,7 +55,7 @@ export function runAhead(world: World, seconds: number, opts: { stream: "world" 
 /** Each object's closest approach to the track, nearest first. */
 function closestAlong(world: World, track: TrackPoint[]): Forecast["closest"] {
   const out: Forecast["closest"] = [];
-  const pts = [{ t: world.t, x: world.ship.x, y: world.ship.y }, ...track];
+  const pts = [{ t: world.t, x: ours(world).ship.x, y: ours(world).ship.y }, ...track];
   for (const o of world.objects) {
     let best = { distance: Infinity, t: world.t };
     for (let i = 1; i < pts.length; i++) {
@@ -105,7 +105,7 @@ const TOUCH_MARGIN = 2; // m
 
 /** Dead reckoning: every object she is closing, by her course and speed over the ground, nearest in time first. */
 export function closestApproaches(world: World, horizon = 600): Approach[] {
-  const { ship, current, cls } = world;
+  const { ship, cls } = ours(world), { current } = world;
   const h = (ship.heading * Math.PI) / 180;
   // Surge along her heading, sway to starboard, and the current: her velocity over the ground.
   const vx = ship.u * Math.sin(h) + ship.v * Math.cos(h) + current.east;

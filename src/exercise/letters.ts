@@ -15,6 +15,7 @@ import { allPartsDone, BOARD_STATIONS, PARTS } from "./parts.ts";
 import { allowedWords, timeWords } from "./orders.ts";
 import { progressAfter, type Letter, type Progress } from "./progress.ts";
 import type { TaskResult } from "./result.ts";
+import { ours } from "../orders/world.ts";
 
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
@@ -73,9 +74,9 @@ function incidents(world: World, b: Board): string[] {
     return o && st ? `${o.name} at the ${st.short} station` : id;
   });
   if (touched.length) out.push(`I observe that ${andList(touched)} ${touched.length === 1 ? "was" : "were"} touched on passage between the exercises.`);
-  const lost = Object.entries(world.ship.sectionsLost).filter(([, l]) => l).map(([id]) => `the ${sectionName(id)}`);
+  const lost = Object.entries(ours(world).ship.sectionsLost).filter(([, l]) => l).map(([id]) => `the ${sectionName(id)}`);
   if (lost.length) out.push(`I note with concern ${andList(lost)} carried away in the course of the day, which you will make good without delay.`);
-  const split = world.cls.sails.filter((s) => world.ship.sails[s.id]!.split).map((s) => `the ${s.name}`);
+  const split = ours(world).cls.sails.filter((s) => ours(world).ship.sails[s.id]!.split).map((s) => `the ${s.name}`);
   if (split.length) out.push(`I note with concern ${andList(split)} split in the course of the day, and trust your people will be more careful of the King's canvas.`);
   return out;
 }
@@ -94,7 +95,7 @@ function nextPart(b: Board, p: Progress): number | null {
 /** The Port Admiral's letter on the day: each exercise attempted, the incidents, what still wants doing. */
 export function portAdmiralLetter(world: World): Letter {
   const b = boardOf(world);
-  const ship = `His Majesty's Ship ${world.ship.name}`;
+  const ship = `His Majesty's Ship ${ours(world).ship.name}`;
   const today = progressToday(b);
   const left = wanting(b, today);
   const next = nextPart(b, today);
@@ -117,7 +118,7 @@ export function portAdmiralLetter(world: World): Letter {
 /** The Secretary of the Admiralty's letter: she is to join the Channel Fleet off Ushant. */
 export function admiraltyLetter(world: World): Letter {
   const b = boardOf(world);
-  const ship = `His Majesty's Ship ${world.ship.name}`;
+  const ship = `His Majesty's Ship ${ours(world).ship.name}`;
   return {
     day: b.day, from: "the Admiralty",
     paragraphs: [

@@ -15,6 +15,7 @@ import { beginStation, BOARD_STATIONS, createBoard, dayWind, placeAtStation } fr
 import { newProgress, progressAfter, type Progress } from "../../src/exercise/progress.ts";
 import type { TaskResult } from "../../src/exercise/result.ts";
 import { replyOffline } from "../../src/command/replies.ts";
+import { ours } from "../../src/orders/world.ts";
 
 const tmp = () => mkdtempSync(join(tmpdir(), "ayp-dayend-"));
 const result = (trial: string, over: Partial<TaskResult> = {}): TaskResult => ({
@@ -186,6 +187,6 @@ describe("a replay across the close of the day", () => {
     expect(y.board!.day).toBe(3);
     expect(y.board!.progress).toEqual(x.board!.progress);
     expect(y.t).toBe(x.t);
-    expect(y.ship).toEqual(x.ship);
+    expect(ours(y).ship).toEqual(ours(x).ship);
   }, 60_000);
 });

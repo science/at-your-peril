@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { snapshot, FRAME_VERSION } from "../../src/inspect/frame.ts";
 import { issueOrder } from "../../src/orders/orders.ts";
-import { cloneWorld, createWorld, DEFAULT_ORIGIN, stepWorld } from "../../src/orders/world.ts";
+import { cloneWorld, createWorld, DEFAULT_ORIGIN, stepWorld, ours } from "../../src/orders/world.ts";
 import { createObject } from "../../src/objects/objects.ts";
 import { APOLLO } from "../../src/ship/classes/apollo.ts";
 import { F5_WEATHERLINESS, frigateAtSea, sail } from "../orders/support.ts";
@@ -32,7 +32,7 @@ describe("the god-view frame", () => {
 
   it("shows how near each sail's canvas is to splitting, and how it flogs (working-the-sails.md, R4)", () => {
     const w = frigateAtSea({ preset: "plain sail", windKn: 30 });
-    const tg = w.ship.sails["fore-topgallant"]!;
+    const tg = ours(w).ship.sails["fore-topgallant"]!;
     tg.stage = "flying";
     tg.letFly = true;
     sail(w, 0.5);
@@ -49,17 +49,17 @@ describe("the god-view frame", () => {
     const w = frigateAtSea({ heading: 300, speedKn: 6 });
     sail(w, 30);
     const s = snapshot(w).ships[0]!;
-    expect(s.pose.x).toBe(w.ship.x);
-    expect(s.pose.y).toBe(w.ship.y);
-    expect(s.rudder.angle).toBe(w.ship.rudder);
-    expect(s.trim.main).toEqual(w.ship.trim.main);
-    expect(s.forces.total.x).toBe(w.tel!.forces.total.x);
+    expect(s.pose.x).toBe(ours(w).ship.x);
+    expect(s.pose.y).toBe(ours(w).ship.y);
+    expect(s.rudder.angle).toBe(ours(w).ship.rudder);
+    expect(s.trim.main).toEqual(ours(w).ship.trim.main);
+    expect(s.forces.total.x).toBe(ours(w).tel!.forces.total.x);
     expect(s.masts.map((m) => m.id)).toEqual(["bowsprit", "fore", "main", "mizzen"]);
     const topsail = s.sails.find((x) => x.id === "main-topsail")!;
     expect(topsail).toMatchObject({ set: true, mast: "main", kind: "square" });
     expect(topsail.force!.x).toBeGreaterThan(0);
     expect(s.sections.find((x) => x.id === "main-top")!.stress).toBeGreaterThan(0);
-    expect(s.captain.speedKn * 2).toBe(Math.round(s.captain.speedKn * 2)); // the captain's view, for comparison
+    expect(s.captain!.speedKn * 2).toBe(Math.round(s.captain!.speedKn * 2)); // the captain's view, for comparison
   });
 
   it("shows a course order's distance and how much of it the log has run", () => {
@@ -72,7 +72,7 @@ describe("the god-view frame", () => {
 
   it("reports the rudder ordered within its stops, as the helm can give it", () => {
     const w = frigateAtSea({ heading: 300, speedKn: 6 });
-    w.ship.rudderCmd = -114.6; // the helmsman's raw demand in a hard turn
+    ours(w).ship.rudderCmd = -114.6; // the helmsman's raw demand in a hard turn
     const s = snapshot(w).ships[0]!;
     expect(s.rudder.cmd).toBe(-s.rudder.max);
   });
@@ -110,7 +110,7 @@ describe("the god-view frame", () => {
         stepWorld(w);
         if (look) snapshot(w);
       }
-      return [w.ship.x, w.ship.y, w.ship.heading, w.rng.getState()];
+      return [ours(w).ship.x, ours(w).ship.y, ours(w).ship.heading, w.rng.getState()];
     };
     expect(run(true)).toEqual(run(false));
   });
@@ -216,7 +216,7 @@ describe("a sea trial in the frame", () => {
     expect(snapshot(w).ships[0]!.nav.aim).toBeNull();
     issueOrder(w, { kind: "sail-course" });
     sail(w, 5);
-    expect(snapshot(w).ships[0]!.nav.aim).toEqual(w.crew.route!.aim);
+    expect(snapshot(w).ships[0]!.nav.aim).toEqual(ours(w).crew.route!.aim);
   });
 
   it("shows the objectives the first lieutenant keeps in mind, with his estimate against the time allowed", async () => {
@@ -236,14 +236,14 @@ describe("a sea trial in the frame", () => {
     const w = frigateAtSea({ preset: "all sail", heading: 180, windKn: 13, speedKn: 8 });
     expect(snapshot(w).officers!.reckoning).toBeNull(); // nothing in the sea to reckon against
     issueOrder(w, { kind: "steer", heading: 180 });
-    w.objects.push(createObject("can", { id: "7", name: "the Mewstone buoy", x: w.ship.x, y: w.ship.y - 900 }));
+    w.objects.push(createObject("can", { id: "7", name: "the Mewstone buoy", x: ours(w).ship.x, y: ours(w).ship.y - 900 }));
     sail(w, 1);
     const r = snapshot(w).officers!.reckoning!;
     expect(r.at).toBe(0.5);
     expect(r.track.length).toBeGreaterThan(100);
     expect(r.danger).toMatchObject({ object: "7", name: "the Mewstone buoy" });
     expect(r.danger!.distance).toBeLessThan(12);
-    expect(Math.abs(r.danger!.y - (w.ship.y - 900))).toBeLessThan(20);
+    expect(Math.abs(r.danger!.y - (ours(w).ship.y - 900))).toBeLessThan(20);
   });
 
   it("shows what the officers have noticed, each finding's grace clock and state, and the master's judgement of sail", () => {

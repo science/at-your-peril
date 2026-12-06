@@ -10,7 +10,7 @@ import type { OrderSpec } from "./types.ts";
 import { nextPlan, type Refusal, type SailMap } from "../ship/plans.ts";
 import { isSet, presetSet, resolvePreset } from "../ship/ship.ts";
 import { sailsNamed, type SailWork } from "../ship/groups.ts";
-import { envOf, type World } from "./world.ts";
+import { envOf, type World, ours } from "./world.ts";
 
 export type Compiled = { specs: OrderSpec[] } | { belay: true } | { error: string };
 
@@ -40,7 +40,7 @@ function compileIntent(world: World, i: Intent): OrderSpec | string {
     case "make-sail": return { kind: "make-sail", preset: i.preset };
     case "carry-sail": return { kind: "carry-sail" };
     case "shift-sail": {
-      const next = nextPlan(world.cls, sailsNow(world), i.by);
+      const next = nextPlan(ours(world).cls, sailsNow(world), i.by);
       return "preset" in next ? { kind: "make-sail", preset: next.preset } : NO_STEP[next.none];
     }
     case "handle-sail": return compileSailWork(world, i.work, i.sails);
@@ -81,7 +81,7 @@ const capital = (x: string) => x.charAt(0).toUpperCase() + x.slice(1);
  * split sail is never set or reefed; work already done is not done again.
  */
 function compileSailWork(world: World, work: SailWork, words: string): OrderSpec | string {
-  const { cls, ship } = world;
+  const { cls, ship } = ours(world);
   const named = sailsNamed(cls, words);
   if (!named) return `We carry no ${words}, sir.`;
   const Name = capital(named.name), are = named.plural ? "are" : "is";
@@ -127,8 +127,8 @@ function compileSailWork(world: World, work: SailWork, words: string): OrderSpec
  * hand, else the plan she has set (lost sails aside), else the sails as they stand.
  */
 function sailsNow(world: World): SailMap {
-  const { cls, ship } = world;
-  const h = world.crew.sails;
+  const { cls, ship } = ours(world);
+  const h = ours(world).crew.sails;
   if (h.plan && h.target === null) return Object.fromEntries(Object.entries(h.plan).map(([id, a]) => [id, { set: a.stage === "set", reef: a.reef }]));
   const plan = h.target ?? presetSet(ship, cls);
   if (plan) return resolvePreset(cls, plan);
@@ -145,9 +145,9 @@ function sailsNow(world: World): SailMap {
  */
 function resolveCourse(world: World, c: Course): number {
   if (c.kind === "absolute") return norm360(c.deg);
-  const helm = world.crew.helm.order;
-  const base = helm.kind === "course" ? helm.heading : Math.round(world.ship.heading);
+  const helm = ours(world).crew.helm.order;
+  const base = helm.kind === "course" ? helm.heading : Math.round(ours(world).ship.heading);
   if (c.kind === "relative") return norm360(base + c.deg);
-  const windSide = norm180(envOf(world).wind.dir - world.ship.heading) >= 0 ? 1 : -1; // +1: wind on the starboard side
+  const windSide = norm180(envOf(world).wind.dir - ours(world).ship.heading) >= 0 ? 1 : -1; // +1: wind on the starboard side
   return norm360(base + windSide * c.deg);
 }

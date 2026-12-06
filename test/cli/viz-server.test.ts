@@ -7,6 +7,7 @@ import { createSession, execute, tick } from "../../src/cli/session.ts";
 import { startVizServer, type VizServer } from "../../src/cli/viz-server.ts";
 import type { Frame } from "../../src/inspect/frame.ts";
 import { frigateAtSea } from "../orders/support.ts";
+import { ours } from "../../src/orders/world.ts";
 
 type Msg = { type: string; [k: string]: unknown };
 
@@ -86,7 +87,7 @@ describe("the visualizer's live link", () => {
     page.ws.send(JSON.stringify({ type: "command", line: "steer SW" }));
     const reply = await page.waitFor((m) => m.type === "log");
     expect(reply.lines).toEqual(["> steer SW", "Aye aye, sir."]);
-    expect(s.clock.world.order?.spec).toEqual({ kind: "steer", heading: 225 });
+    expect(ours(s.clock.world).order?.spec).toEqual({ kind: "steer", heading: 225 });
     expect(heard).toEqual(["steer SW", "Aye aye, sir."]);
     page.ws.close();
   });

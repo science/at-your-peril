@@ -11,6 +11,7 @@ import { knots } from "../../src/core/units.ts";
 import { snapshot } from "../../src/inspect/frame.ts";
 import { perceive } from "../../src/present/view.ts";
 import { resolvePreset } from "../../src/ship/ship.ts";
+import { ours } from "../../src/orders/world.ts";
 
 const SEED = 1;
 
@@ -41,7 +42,7 @@ describe("the sail drill, played through the REPL", () => {
     const world = s.clock.world;
     world.wind.pending = []; // the forces are set by the script
     const blow = (kn: number) => { world.wind.meanSpeed = knots(kn); };
-    const stage = (id: string) => world.ship.sails[id]!.stage;
+    const stage = (id: string) => ours(world).ship.sails[id]!.stage;
     const log: string[] = [];
     const speed = () => perceive(world).speedKn;
 
@@ -55,7 +56,7 @@ describe("the sail drill, played through the REPL", () => {
     expect(start.speedKn).toBeLessThan(6.5);
 
     // 2. Spill the sails: every sail lifts, nothing is taken in, she loses way. Fill: she gathers way again.
-    const set = world.cls.sails.filter((x) => stage(x.id) === "set").map((x) => x.id);
+    const set = ours(world).cls.sails.filter((x) => stage(x.id) === "set").map((x) => x.id);
     expect(say(s, "spill the sails", log)).toMatch(/^Spill the sails, aye aye, sir\./);
     pass(s, 1.5, log);
     const spilled = speed();
@@ -84,25 +85,25 @@ describe("the sail drill, played through the REPL", () => {
     //    what is furled is loosed first. The work already done is kept. No one takes it for aback.
     expect(say(s, "storm staysails", log)).toMatch(/All hands to shorten sail\./);
     pass(s, 1.25, log);
-    const storm = resolvePreset(world.cls, "storm staysails");
-    for (const x of world.cls.sails) if (!storm[x.id]?.set) expect(stage(x.id), x.id).not.toBe("set");
+    const storm = resolvePreset(ours(world).cls, "storm staysails");
+    for (const x of ours(world).cls.sails) if (!storm[x.id]?.set) expect(stage(x.id), x.id).not.toBe("set");
     pass(s, 3, log);
-    const furled = world.cls.sails.filter((x) => stage(x.id) === "furled" && !x.studding).map((x) => x.id);
-    const inGear = world.cls.sails.filter((x) => stage(x.id) === "gear").map((x) => x.id);
+    const furled = ours(world).cls.sails.filter((x) => stage(x.id) === "furled" && !x.studding).map((x) => x.id);
+    const inGear = ours(world).cls.sails.filter((x) => stage(x.id) === "gear").map((x) => x.id);
     expect(furled.length).toBeGreaterThan(0);
     expect(inGear.length).toBeGreaterThan(0);
     say(s, "plain sail", log);
     pass(s, 1, log);
-    const plain = resolvePreset(world.cls, "plain sail");
+    const plain = resolvePreset(ours(world).cls, "plain sail");
     for (const id of inGear) if (plain[id]?.set) expect(stage(id), id).toBe("set");
-    expect(until(s, () => !world.sailOrder, log, 15)).toMatch(/She's under plain sail, sir\./);
+    expect(until(s, () => !ours(world).sailOrder, log, 15)).toMatch(/She's under plain sail, sir\./);
     expect(log.join("\n")).not.toMatch(/taken aback/);
 
     // 6. Force 6: the topgallants clewed up hang safely in their gear, and the master says nothing.
     //    Set again, they draw within a minute.
     blow(19);
     say(s, "reefed topsails and topgallants", log);
-    until(s, () => !world.sailOrder, log, 15);
+    until(s, () => !ours(world).sailOrder, log, 15);
     blow(23);
     pass(s, 1, log);
     say(s, "clew up the topgallants", log);
@@ -121,10 +122,10 @@ describe("the sail drill, played through the REPL", () => {
     pass(s, 0.5, log);
     for (const id of topgallants) expect(stage(id), id).not.toBe("set");
     pass(s, 1.5, log);
-    for (const id of topgallants) expect(stage(id) === "gear" || world.ship.sails[id]!.split || world.ship.sails[id]!.lost, id).toBe(true);
+    for (const id of topgallants) expect(stage(id) === "gear" || ours(world).ship.sails[id]!.split || ours(world).ship.sails[id]!.lost, id).toBe(true);
     say(s, "furl the topgallants", log);
     say(s, "close-reefed topsails", log); // no courses: the main course would shiver with its topsail
-    until(s, () => !world.sailOrder, log, 20);
+    until(s, () => !ours(world).sailOrder, log, 20);
 
     // 8. Shiver the main topsail in a near gale, to hold her back. A minute later the master asks to
     //    fill it; the captain says no, and within minutes it splits. The god view marks it torn.
@@ -133,7 +134,7 @@ describe("the sail drill, played through the REPL", () => {
     expect(until(s, () => world.officers.inquiry?.kind === "shaking-canvas", log, 3))
       .toMatch(/Master: The main topsail is shaking itself to pieces, sir\. Shall I fill it\?/);
     say(s, "no", log);
-    expect(until(s, () => !!world.ship.sails["main-topsail"]!.split, log, 20)).toMatch(/The main topsail has split, sir!/);
+    expect(until(s, () => !!ours(world).ship.sails["main-topsail"]!.split, log, 20)).toMatch(/The main topsail has split, sir!/);
     expect(snapshot(world).ships[0]!.sails.find((x) => x.id === "main-topsail")).toMatchObject({ split: true });
   });
 });

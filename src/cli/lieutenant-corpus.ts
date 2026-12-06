@@ -23,7 +23,7 @@ import { COURSE_KINDS } from "../orders/lieutenant.ts";
 import { answerInquiry, matterOf, type FindingKind } from "../orders/officers.ts";
 import { issueOrder } from "../orders/orders.ts";
 import type { OrderSpec } from "../orders/types.ts";
-import { stepWorld, type World } from "../orders/world.ts";
+import { stepWorld, type World, ours } from "../orders/world.ts";
 import { describeSituation, type Situation } from "../present/situation.ts";
 
 export const CORPUS_DIR = "test/fixtures/lieutenant";
@@ -42,7 +42,7 @@ export interface CorpusScenario {
   seconds: number;
 }
 
-const bearingTo = (w: World, p: { x: number; y: number }) => ((Math.atan2(p.x - w.ship.x, p.y - w.ship.y) * 180) / Math.PI + 360) % 360;
+const bearingTo = (w: World, p: { x: number; y: number }) => ((Math.atan2(p.x - ours(w).ship.x, p.y - ours(w).ship.y) * 180) / Math.PI + 360) % 360;
 const midLine = (w: World, ids: [string, string]) => {
   const [a, b] = ids.map((id) => w.objects.find((o) => o.id === id)!);
   return { x: (a!.x + b!.x) / 2, y: (a!.y + b!.y) / 2 };
@@ -61,12 +61,12 @@ export const SCENARIOS: CorpusScenario[] = [
   { id: "wl-master", describe: "the master sailing the course", trial: "windward-leeward", seed: 1, orders: [{ at: 0, spec: sail("plain sail") }, { at: 0, spec: { kind: "sail-course" } }], seconds: 3000 },
   { id: "triangle-master", describe: "the master sailing the triangle", trial: "triangle", seed: 2, orders: [{ at: 0, spec: sail("plain sail") }, { at: 0, spec: { kind: "sail-course" } }], seconds: 3000 },
   { id: "wl-finish-early", describe: "turning back across the finish line with the gate still to pass", trial: "windward-leeward", seed: 1,
-    orders: [{ at: 0, spec: sail("all plain sail") }, { at: 0, spec: (w) => ({ kind: "steer", heading: Math.round(w.ship.heading) }) }, { at: 600, spec: (w) => ({ kind: "steer", heading: Math.round(bearingTo(w, midLine(w, ["boat", "pin"]))) }) }],
+    orders: [{ at: 0, spec: sail("all plain sail") }, { at: 0, spec: (w) => ({ kind: "steer", heading: Math.round(ours(w).ship.heading) }) }, { at: 600, spec: (w) => ({ kind: "steer", heading: Math.round(bearingTo(w, midLine(w, ["boat", "pin"]))) }) }],
     seconds: 1200 },
   { id: "bring-to-drift", describe: "hove to to leeward of the mark boat, drifting out of the station", trial: "bring-to", seed: 1,
     setup: (w) => {
       const boat = w.objects.find((o) => o.id === "boat")!;
-      Object.assign(w.ship, { x: boat.x - 320 * Math.sin(Math.PI / 4), y: boat.y - 320 * Math.cos(Math.PI / 4), u: 0.5, v: 0, heading: 343 });
+      Object.assign(ours(w).ship, { x: boat.x - 320 * Math.sin(Math.PI / 4), y: boat.y - 320 * Math.cos(Math.PI / 4), u: 0.5, v: 0, heading: 343 });
       Object.assign(w.exercise!.progress, { started: true, startT: 0 }); // put past the start line, the clock running
     },
     orders: [{ at: 0, spec: { kind: "heave-to" } }], seconds: 1200 },
