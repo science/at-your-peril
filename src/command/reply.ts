@@ -31,6 +31,10 @@ function validIntent(i: Intent, ctx: ParseContext): boolean {
     case "make-for":
     case "bring-to": return mark(i.target);
     case "lay-aboard": return mark(i.target) && (i.side === undefined || SIDES.has(i.side));
+    case "keep-station":
+      return mark(i.target) && ["match", "station", "close", "separate"].includes(i.mode)
+        && (i.rateKn === undefined || i.rateKn > 0) && (i.until === undefined || i.until > 0)
+        && (i.at === undefined || ("astern" in i.at ? i.at.astern > 0 : i.at.range > 0 && Math.abs(i.at.bearing) <= 180));
     case "tack": case "wear": case "heave-to": case "sail-course": case "carry-sail": case "belay": return true;
   }
 }

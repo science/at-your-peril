@@ -25,8 +25,9 @@ import { presetArea, presetNames, resolvePreset } from "../ship/ship.ts";
 import type { ShipClass } from "../ship/types.ts";
 import { measurePlan, tabledPlan } from "../trials/sail-table.ts";
 import { BEAUFORT, beaufortForce } from "../weather/beaufort.ts";
-import type { World } from "./world.ts";
+import type { Vessel, World } from "./world.ts";
 import { ours } from "./world.ts";
+import type { KeepLimits } from "../crew/speed-keeper.ts";
 
 /** A larger plan must gain more than this to be worth its strain and its handling. */
 export const SAME_SPEED_KN = 0.1;
@@ -123,6 +124,18 @@ export function steeredTwa(world: World): number {
   if (helm.kind === "wind") return helm.twa;
   const heading = helm.kind === "course" ? helm.heading : ours(world).ship.heading;
   return norm180(world.wind.meanDir + world.wind.veer - heading);
+}
+
+/**
+ * Keeping station (docs/design/keeping-station.md, section 4): the most sail the master will set
+ * to hold a speed (what he judges she can carry), the least (close-reefed topsails), and the wind
+ * now and at the top of its force, for the canvas he may shiver.
+ */
+export function stationLimits(world: World, v: Vessel = ours(world)): KeepLimits {
+  const meanKn = toKnots(world.wind.meanSpeed);
+  const ceiling = v === ours(world) ? recommendSail(world).preset : "all plain sail";
+  const floor = v.cls.sailLadder.includes("close-reefed topsails") ? "close-reefed topsails" : v.cls.sailLadder[v.cls.sailLadder.length - 3] ?? ceiling;
+  return { ceiling, floor, windKn: meanKn, topKn: designWindKn(meanKn) };
 }
 
 /** What the master would carry now, from the mean wind (not each gust) and the course steered. */

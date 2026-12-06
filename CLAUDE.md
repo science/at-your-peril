@@ -138,6 +138,7 @@ Record new decisions in `docs/design/decisions.md` as they are made.
   K2 built: `trackedVessel()` (`src/orders/tracked.ts`) and the master's estimate of her
   (`src/crew/estimate.ts`). K3 built: the speed keeper (`src/crew/speed-keeper.ts`). K4 built:
   the station task (`src/crew/station.ts`, `crew.station`); laying aboard uses the keeper.
+  K5 built: the order `keep-station` (orders, compile, reports, `meantVessels`).
 - **Done 2026-12-06 (quarters, Q1 to Q5):** `docs/design/quarters.md`, after the user found
   the officers interrupting a chase of the hoy by hand. The forecasts measure a vessel under way
   where she will be (`reckoning.ts`). "Beat to quarters" / "clear for action" and "beat the
@@ -348,9 +349,9 @@ These project-specific rules apply on top of the cycle above:
 `./scripts/test.sh unit|typecheck|trials|viz`. For a single file, `npx vitest run <path>`. Do not
 run test runners by hand when the script covers them.
 
-**Test counts** (keep these current when adding tests): 2159 in 118 files, plus 14 browser tests and
+**Test counts** (keep these current when adding tests): 2170 in 119 files, plus 14 browser tests and
 1 live Jev test skipped by default: architecture 4, cli 176, command 1217, contact 13, core 60, crew
-78, exercise 99, inspect 24, objects 11, orders 247, present 23, sailing 75, scripts 7, sea 3, ship 32,
+78, exercise 99, inspect 24, objects 11, orders 258, present 23, sailing 75, scripts 7, sea 3, ship 32,
 time 14, trials 19, viz 45, weather 12.
 
 Tests that are slow, costly or that call external services must be **skipped by default** and

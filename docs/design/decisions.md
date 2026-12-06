@@ -40,6 +40,16 @@ settled questions.
   aboard now holds her speed with the same keeper, with the hands standing ready at the braces
   (3 s, judged every 20 s); it never changes the sail plan. The hoy's par is now 1653, 1189 and
   957 s at seeds 1, 2 and 3.
+- **K5, the order** (built). `keep-station` in `OrderSpec` and the directive. Matching is a
+  sail order (the helm stays the captain's); the others replace the helm order and belay any
+  standing sail order, for he holds her speed with the sail himself. Any sail order ends a
+  station; a helm order ends one he cons. All are standing (never "done"), like carry-sail: on
+  station he reports it and keeps it. "Make for" a vessel under way compiles to closing on her.
+  A buoy refuses: "No. 1 is no vessel to keep station on, sir." The vessel is meant to be close
+  (`meantVessels`), and the master's judgement of sail is silent while he keeps station. If she
+  is lost or lashed alongside, his work is done. Reports: "I make the hoy four knots, sir,
+  steering E", "On station, sir: a cable on the hoy's larboard quarter", "Closed to a cable of
+  the hoy, sir", "Three cables off the hoy, sir", and the two that he cannot.
 
 `docs/design/keeping-station.md`, asked for by the user after playing the hoy with the canvas in
 the captain's hands. The user's decisions:

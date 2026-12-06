@@ -2,6 +2,7 @@
 import type { Hand } from "../core/marks.ts";
 import type { SailWork } from "../ship/groups.ts";
 import type { TrimGroupId } from "../ship/types.ts";
+import type { StationAt, StationMode } from "../crew/station.ts";
 
 export type OrderSpec =
   /**
@@ -47,6 +48,13 @@ export type OrderSpec =
   | { kind: "lay-aboard"; target: string; name: string; side?: Hand }
   /** Shiver sails (by trim group: fore, main, mizzen, spanker), at once: their yards braced to spill the wind (the master's proposal to take the way off her). */
   | { kind: "shiver"; groups: ("fore" | "main" | "mizzen" | "spanker")[]; name: string }
+  /**
+   * Keep station on a vessel (by id; docs/design/keeping-station.md): "match" her speed, a sail order
+   * alongside the captain's helm; or, conned by the master, keep a "station" on her, "close" on her
+   * or "separate" from her at `rateKn` (none: as best he can) to `until` metres. Standing: it holds
+   * until another order ends it.
+   */
+  | { kind: "keep-station"; target: string; name: string; mode: StationMode; at?: StationAt; rateKn?: number; until?: number }
   /** Beat to quarters, or beat the retreat (orders/quarters.ts): done at once, alongside the orders in force. */
   | { kind: "quarters"; beat: "to" | "retreat" };
 

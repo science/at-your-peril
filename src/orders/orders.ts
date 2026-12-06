@@ -11,6 +11,9 @@ import { NAUTICAL_MILE, toKnots } from "../core/units.ts";
 import type { ShipClass } from "../ship/types.ts";
 import { bestUpwind, measurePolar } from "../trials/sea-trials.ts";
 import { beatTo, makeSail, orderHelm, orderManoeuvre, type Weatherliness } from "../crew/master.ts";
+import { endStation, keepStation, type StationOrder } from "../crew/station.ts";
+import { trackedVessel } from "./tracked.ts";
+import { stationLimits } from "./judgement.ts";
 import { followRoute, type RouteLeg } from "../crew/pilot.ts";
 import { COURSES, makingSail, type ManoeuvreState } from "../crew/manoeuvres.ts";
 import { leaveSails, orderSailWork, sailsInHand } from "../crew/sail-handling.ts";
@@ -46,6 +49,9 @@ export function issueOrder(world: World, spec: OrderSpec, v: Vessel = ours(world
     order.status = "completed";
     return order;
   }
+  if (spec.kind === "keep-station") return keepStationOrder(world, v, order, spec);
+  // Any sail order ends a station: the sail is the captain's again. A helm order ends one the master cons.
+  if (crew.station && (isSailOrder(spec) || crew.station.conned)) stopStation(world, v);
   if (spec.kind === "quarters") {
     // The drum beats, at once: the helm and sail orders go on as they were.
     if (spec.beat === "to") beatToQuarters(world);
@@ -148,6 +154,49 @@ export function issueOrder(world: World, spec: OrderSpec, v: Vessel = ours(world
 }
 
 /**
+ * Keep station on a vessel. Matching her speed is a sail order: the helm stays as it is. Keeping
+ * station, closing or separating is the master's conning: it replaces the helm order, and takes
+ * the sail out of any standing sail order's hands, for he holds her speed himself.
+ */
+function keepStationOrder(world: World, v: Vessel, order: Order, spec: Extract<OrderSpec, { kind: "keep-station" }>): Order {
+  const { crew, ship } = v;
+  const target = trackedVessel(world, spec.target);
+  if (!target) throw new Error(`${spec.target} is no vessel to keep station on`);
+  if (crew.station) stopStation(world, v);
+  if (spec.mode === "match") {
+    if (v.order?.spec.kind === "keep-station") { v.order.status = "belayed"; v.order = null; orderHelm(crew, { kind: "course", heading: Math.round(ship.heading) }); }
+  } else {
+    if (v.order) v.order.status = "belayed";
+    v.order = order;
+    v.queue = null;
+    crew.manoeuvre = null;
+  }
+  if (v.sailOrder) v.sailOrder.status = "belayed";
+  v.sailOrder = spec.mode === "match" ? order : null;
+  if (crew.task?.kind === "alongside") crew.task = null;
+  const s: StationOrder = { mode: spec.mode, vessel: spec.target };
+  if (spec.at) s.at = spec.at;
+  if (spec.rateKn !== undefined) s.rateKn = spec.rateKn;
+  if (spec.until !== undefined) s.until = spec.until;
+  keepStation(crew, s, target, stationLimits(world, v));
+  return order;
+}
+
+/** The master's station ends: the sails he spilled are filled; if he was conning, she holds her heading. */
+export function stopStation(world: World, v: Vessel): void {
+  const st = v.crew.station;
+  if (!st) return;
+  endStation(v.crew, v.ship);
+  const o = st.conned ? v.order : v.sailOrder;
+  if (o?.spec.kind === "keep-station" && o.status === "active") {
+    o.status = "belayed";
+    if (st.conned) { v.order = null; orderHelm(v.crew, { kind: "course", heading: Math.round(v.ship.heading) }); }
+    else v.sailOrder = null;
+  }
+  void world;
+}
+
+/**
  * Fill away: the yards are trimmed to sail again and she stands on, full and by on the tack she
  * lies on. Still hauling up the courses, the helm has not been put over yet: she holds her heading.
  * Any sequence after the heave to is overtaken.
@@ -215,7 +264,8 @@ export function stepsTogether(specs: OrderSpec[]): 1 | 2 {
 
 /** Whether the order is a sail order, which runs alongside the helm or manoeuvre order in force. */
 export function isSailOrder(spec: OrderSpec): boolean {
-  return spec.kind === "make-sail" || spec.kind === "carry-sail" || spec.kind === "handle-sail" || spec.kind === "fill" || spec.kind === "shiver";
+  return spec.kind === "make-sail" || spec.kind === "carry-sail" || spec.kind === "handle-sail" || spec.kind === "fill" || spec.kind === "shiver"
+    || (spec.kind === "keep-station" && spec.mode === "match");
 }
 
 function objectAt(world: World, id: string): { x: number; y: number } {
@@ -284,6 +334,7 @@ export function endsDefinitely(spec: OrderSpec): boolean {
       return spec.distanceNm !== undefined;
     case "full-and-by":
     case "carry-sail": // a standing order: it holds until another sail order replaces it
+    case "keep-station": // standing, too: on station, he keeps it
       return false;
   }
 }

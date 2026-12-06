@@ -12,7 +12,10 @@ import { exerciseObjects } from "../exercise/exercise.ts";
 import { compassName, describeRelative } from "../core/angles.ts";
 import { beaufortName } from "../weather/beaufort.ts";
 import type { GameEvent, World } from "../orders/world.ts";
-import { describeOrder, minutesWords, sectionName, type CaptainView } from "./view.ts";
+import { cablesWords, describeOrder, minutesWords, sectionName, stationWords, type CaptainView } from "./view.ts";
+import { trackedVessel } from "../orders/tracked.ts";
+import type { StationAt } from "../crew/station.ts";
+import { CABLE } from "../core/units.ts";
 import type { OrderSpec } from "../orders/types.ts";
 import type { FindingKind, Inquiry, OfficerRole, PointOfSail } from "../orders/officers.ts";
 import { isSet, presetSet, resolvePreset } from "../ship/ship.ts";
@@ -108,6 +111,20 @@ function orderDone(e: GameEvent, world: World): string | null {
 
 const capital = (x: string) => x.charAt(0).toUpperCase() + x.slice(1);
 
+/** A vessel as the officers name her ("the hoy"). */
+function vesselName(world: World, id: unknown): string {
+  return trackedVessel(world, String(id))?.name ?? world.objects.find((o) => o.id === id)?.name ?? "her";
+}
+
+/** A speed as said aloud, to the quarter knot: "four knots", "three and a half knots". */
+function knotsWords(kn: number): string {
+  const whole = Math.floor(kn), part = Math.round((kn - whole) * 4);
+  const n = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"][whole] ?? String(whole);
+  const frac = ["", " and a quarter", " and a half", " and three quarters"][part] ?? "";
+  if (whole === 0 && part) return `${["", "a quarter of a", "half a", "three quarters of a"][part]} knot`;
+  return `${n}${frac} knot${whole === 1 && !part ? "" : "s"}`;
+}
+
 export function describeEvent(e: GameEvent, world: World): string | null {
   const d = e.data ?? {};
   switch (e.type) {
@@ -121,6 +138,19 @@ export function describeEvent(e: GameEvent, world: World): string | null {
     case "OrderCompleted": return orderDone(e, world);
     case "OrderStepDone": return `${orderDone(e, world) ?? "Done, sir."} Now ${describeOrder(d.then as OrderSpec)}.`;
     case "SailPlanSet": return null; // reported through the order
+    case "VesselJudged": return `I make ${vesselName(world, d.vessel)} ${knotsWords(Number(d.speedKn))}, sir, steering ${compassName(Number(d.course))}.`;
+    case "OnStation": {
+      const name = vesselName(world, d.vessel), st = ours(world).crew.station;
+      const until = d.until === undefined ? st?.until : Number(d.until);
+      if (d.mode === "close") return `Closed to ${cablesWords(until ?? CABLE, true)} of ${name}, sir.`;
+      if (d.mode === "separate") return `${capital(cablesWords(until ?? Number(d.range), true))} off ${name}, sir.`;
+      if (d.mode === "station") return `On station, sir: ${stationWords((d.at as StationAt | undefined) ?? st?.at, name, true)}.`;
+      return null;
+    }
+    case "SpeedBeyond": {
+      const name = vesselName(world, d.vessel);
+      return d.why === "heels" ? `${capital(name)} has the heels of us, sir, under all the sail she'll bear.` : `We'll overrun ${name}, sir, even with every sail spilled.`;
+    }
     // Said as the seaman feels it, relative to her (Falconer's "veer" is the wind drawing aft), not clockwise or anticlockwise.
     case "WindShift": return `The wind's ${d.forward ? "hauling forward" : "come aft"}, sir: ${compassName(Number(d.to))} now.`;
     case "WindRising": return pick(e.t, [

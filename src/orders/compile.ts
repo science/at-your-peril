@@ -11,6 +11,7 @@ import { nextPlan, type Refusal, type SailMap } from "../ship/plans.ts";
 import { isSet, presetSet, resolvePreset } from "../ship/ship.ts";
 import { sailsNamed, type SailWork } from "../ship/groups.ts";
 import { envOf, type World, ours } from "./world.ts";
+import { trackedVessel } from "./tracked.ts";
 
 export type Compiled = { specs: OrderSpec[] } | { belay: true } | { error: string };
 
@@ -54,7 +55,23 @@ function compileIntent(world: World, i: Intent): OrderSpec | string {
     case "make-for":
     case "bring-to": {
       const name = named(i.target);
-      return name ? { kind: i.kind, target: i.target, name } : unseen(i.target);
+      if (!name) return unseen(i.target);
+      // Making for a vessel under way is closing on her: steering for where she is now would never fetch her.
+      const o = world.objects.find((x) => x.id === i.target);
+      if (i.kind === "make-for" && o?.motion?.state === "under way") return { kind: "keep-station", target: i.target, name, mode: "close" };
+      return { kind: i.kind, target: i.target, name };
+    }
+    case "keep-station": {
+      const v = trackedVessel(world, i.target);
+      if (!v) {
+        const name = named(i.target);
+        return name ? `${capital(name)} is no vessel to keep station on, sir.` : unseen(i.target);
+      }
+      const spec: OrderSpec = { kind: "keep-station", target: i.target, name: v.name, mode: i.mode };
+      if (i.at) spec.at = i.at;
+      if (i.rateKn !== undefined) spec.rateKn = i.rateKn;
+      if (i.until !== undefined) spec.until = i.until;
+      return spec;
     }
     case "lay-aboard": {
       const o = world.objects.find((x) => x.id === i.target);

@@ -6,7 +6,8 @@
 import { sailWorkWords } from "../ship/groups.ts";
 import { distanceWords } from "../core/distance.ts";
 import { compassName, describeRelative, norm180 } from "../core/angles.ts";
-import { toKnots, NAUTICAL_MILE } from "../core/units.ts";
+import { CABLE, toKnots, NAUTICAL_MILE } from "../core/units.ts";
+import type { StationAt } from "../crew/station.ts";
 import { isSet, presetSet, sectionName } from "../ship/ship.ts";
 import { beaufortForce, beaufortName } from "../weather/beaufort.ts";
 import { seaDescription } from "../weather/sea-state.ts";
@@ -211,6 +212,46 @@ export function describeOrder(spec: OrderSpec): string {
     case "lay-aboard": return `lay ${spec.name} aboard${spec.side ? `, on her ${spec.side} side` : ""}`;
     case "quarters": return spec.beat === "to" ? "beat to quarters" : "beat the retreat";
     case "shiver": return `shiver ${spec.name}`;
+    case "keep-station": return stationOrderWords(spec);
+  }
+}
+
+
+/**
+ * A distance kept from a vessel, in cables to the nearest quarter: "half a cable", "a cable",
+ * "2 cables" (`spoken`: "two cables", as an officer says it).
+ */
+export function cablesWords(m: number, spoken = false): string {
+  const c = Math.round((m / CABLE) * 4) / 4;
+  if (c <= 0.25) return "a quarter of a cable";
+  if (c === 0.5) return "half a cable";
+  if (c === 1) return "a cable";
+  if (spoken && Number.isInteger(c) && c <= 10) return `${NUMBER_WORDS[c]} cables`;
+  return `${c} cables`;
+}
+
+const possessive = (name: string) => `${name}'s`;
+
+/** Where a station lies on her: "2 cables astern of the hoy", "on the hoy's starboard beam, half a cable off" (`spoken`: "a cable on the hoy's larboard quarter"). */
+export function stationWords(at: StationAt | undefined, name: string, spoken = false): string {
+  const a = at ?? { astern: CABLE };
+  if ("astern" in a) return `${cablesWords(a.astern, spoken)} astern of ${name}`;
+  const d = cablesWords(a.range, spoken), b = Math.abs(a.bearing), side = a.bearing > 0 ? "starboard" : "larboard";
+  if (b <= 22.5) return `${d} ahead of ${name}`;
+  if (b > 157.5) return `${d} astern of ${name}`;
+  const part = b <= 67.5 ? "bow" : b <= 112.5 ? "beam" : "quarter";
+  return spoken ? `${d} on ${possessive(name)} ${side} ${part}` : `on ${possessive(name)} ${side} ${part}, ${d} off`;
+}
+
+const knotsAt = (kn: number | undefined) => (kn === undefined ? "" : ` at ${kn} knot${kn === 1 ? "" : "s"}`);
+
+/** The order to keep station, as the officers say it back and `status` shows it. */
+export function stationOrderWords(spec: Extract<OrderSpec, { kind: "keep-station" }>): string {
+  switch (spec.mode) {
+    case "match": return `match ${possessive(spec.name)} speed`;
+    case "close": return `close ${spec.name}${knotsAt(spec.rateKn)} to ${cablesWords(spec.until ?? CABLE)}`;
+    case "separate": return `open from ${spec.name}${knotsAt(spec.rateKn)}${spec.until === undefined ? "" : ` to ${cablesWords(spec.until)}`}`;
+    case "station": return `keep station ${stationWords(spec.at, spec.name)}`;
   }
 }
 

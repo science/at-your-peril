@@ -1,0 +1,129 @@
+/**
+ * The order to keep station (docs/design/keeping-station.md, K5): match her speed as a sail order
+ * alongside the captain's helm; keep station, close or separate as the master's own conning. What
+ * ends each, what the officers say, and that the vessel is meant to be close.
+ */
+import { describe, expect, it } from "vitest";
+import { CABLE } from "../../src/core/units.ts";
+import { createObject } from "../../src/objects/objects.ts";
+import { compileDirective } from "../../src/orders/compile.ts";
+import { issueOrder } from "../../src/orders/orders.ts";
+import type { OrderSpec } from "../../src/orders/types.ts";
+import { meantVessels, ours, type World } from "../../src/orders/world.ts";
+import { describeEvent } from "../../src/present/text.ts";
+import { describeOrder } from "../../src/present/view.ts";
+import { frigateAtSea, hoyUnderWay, sail } from "./support.ts";
+
+const at = (x: number, y: number) => {
+  const w = frigateAtSea({ preset: "topsails", windKn: 14, speedKn: 5 });
+  hoyUnderWay(w, { x, y, course: 90, kn: 4 });
+  return w;
+};
+const keep = (mode: "match" | "station" | "close" | "separate", extra: Partial<Extract<OrderSpec, { kind: "keep-station" }>> = {}): OrderSpec =>
+  ({ kind: "keep-station", target: "hoy", name: "the hoy", mode, ...extra });
+const ahead = (w: World) => w.objects.find((o) => o.id === "hoy")!.x - ours(w).ship.x;
+
+describe("match her speed: a sail order, the helm left to the captain", () => {
+  it("runs alongside the helm order, and she stays abeam", () => {
+    const w = at(0, -150);
+    const helm = issueOrder(w, { kind: "steer", heading: 90 });
+    const o = issueOrder(w, keep("match"));
+    expect(ours(w).sailOrder).toBe(o);
+    expect(ours(w).order).toBe(helm);
+    sail(w, 900);
+    expect(Math.abs(ahead(w))).toBeLessThan(40);
+    expect(o.status).toBe("active"); // a standing order
+  });
+
+  it("a helm order leaves it be; a sail order ends it, and fills what he spilled", () => {
+    const w = at(0, -150);
+    issueOrder(w, keep("match"));
+    sail(w, 200);
+    issueOrder(w, { kind: "steer", heading: 95 });
+    expect(ours(w).crew.station).not.toBeNull();
+    issueOrder(w, { kind: "make-sail", preset: "topsails" });
+    expect(ours(w).crew.station).toBeNull();
+    expect(Object.values(ours(w).ship.trim).every((t) => t.mode === "auto")).toBe(true);
+  });
+});
+
+describe("keep station, close, separate: the master cons", () => {
+  it("close on her at a knot until a cable: he reports her speed, then that we have closed; the order stands", () => {
+    const w = at(4 * CABLE, 0);
+    const o = issueOrder(w, keep("close", { rateKn: 1, until: CABLE }));
+    expect(ours(w).order).toBe(o);
+    const events = sail(w, 2400);
+    const judged = events.find((e) => e.type === "VesselJudged")!;
+    expect(describeEvent(judged, w)).toMatch(/^I make the hoy four knots, sir, steering (east|E)/);
+    const on = events.find((e) => e.type === "OnStation")!;
+    expect(describeEvent(on, w)).toBe("Closed to a cable of the hoy, sir.");
+    expect(o.status).toBe("active");
+  });
+
+  it("a helm order ends it: the helm is the captain's again, and the sails he spilled are filled", () => {
+    const w = at(4 * CABLE, 0);
+    issueOrder(w, keep("close", { rateKn: 1, until: CABLE }));
+    sail(w, 300);
+    issueOrder(w, { kind: "steer", heading: 80 });
+    expect(ours(w).crew.station).toBeNull();
+    expect(ours(w).crew.helm.order).toMatchObject({ kind: "course", heading: 80 });
+    expect(Object.values(ours(w).ship.trim).every((t) => t.mode === "auto")).toBe(true);
+  });
+
+  it("it takes the sail out of a standing sail order's hands: the master holds the speed", () => {
+    const w = at(4 * CABLE, 0);
+    const carry = issueOrder(w, { kind: "carry-sail" });
+    issueOrder(w, keep("station", { at: { astern: CABLE } }));
+    expect(carry.status).toBe("belayed");
+    expect(ours(w).sailOrder).toBeNull();
+  });
+
+  it("the vessel is meant to be close while he keeps station on her", () => {
+    const w = at(4 * CABLE, 0);
+    expect(meantVessels(w).has("hoy")).toBe(false);
+    issueOrder(w, keep("close", { until: CABLE }));
+    expect(meantVessels(w).has("hoy")).toBe(true);
+  });
+
+  it("she is lashed alongside, or lost: his work is done", () => {
+    const w = at(4 * CABLE, 0);
+    issueOrder(w, keep("station", { at: { astern: CABLE } }));
+    sail(w, 60);
+    w.objects = w.objects.filter((o) => o.id !== "hoy");
+    sail(w, 1);
+    expect(ours(w).crew.station).toBeNull();
+    expect(ours(w).order).toBeNull();
+  });
+});
+
+describe("what the officers say, and what status shows", () => {
+  it("the orders described", () => {
+    expect(describeOrder(keep("match"))).toBe("match the hoy's speed");
+    expect(describeOrder(keep("close", { rateKn: 1, until: CABLE }))).toBe("close the hoy at 1 knot to a cable");
+    expect(describeOrder(keep("close"))).toBe("close the hoy to a cable");
+    expect(describeOrder(keep("separate", { rateKn: 1, until: 3 * CABLE }))).toBe("open from the hoy at 1 knot to 3 cables");
+    expect(describeOrder(keep("station", { at: { astern: 2 * CABLE } }))).toBe("keep station 2 cables astern of the hoy");
+    expect(describeOrder(keep("station", { at: { bearing: 90, range: CABLE / 2 } }))).toBe("keep station on the hoy's starboard beam, half a cable off");
+  });
+
+  it("the reports", () => {
+    const w = at(4 * CABLE, 0);
+    issueOrder(w, keep("station", { at: { bearing: -135, range: CABLE } }));
+    const e = (type: string, data: Record<string, unknown>) => describeEvent({ t: 0, type, significance: 1, data: { vessel: "hoy", ...data } }, w);
+    expect(e("OnStation", { mode: "station", range: 185 })).toBe("On station, sir: a cable on the hoy's larboard quarter.");
+    expect(e("OnStation", { mode: "separate", range: 555 })).toBe("Three cables off the hoy, sir.");
+    expect(e("SpeedBeyond", { why: "heels" })).toBe("The hoy has the heels of us, sir, under all the sail she'll bear.");
+    expect(e("SpeedBeyond", { why: "overrun" })).toBe("We'll overrun the hoy, sir, even with every sail spilled.");
+  });
+
+  it("a buoy is no vessel to keep station on", () => {
+    const w = frigateAtSea();
+    w.objects.push(createObject("can", { id: "no1", name: "No. 1", x: 300, y: 0 }));
+    expect(compileDirective(w, { intent: { kind: "keep-station", target: "no1", mode: "match" } })).toEqual({ error: "No. 1 is no vessel to keep station on, sir." });
+  });
+
+  it("making for a vessel under way is closing on her", () => {
+    const w = at(6 * CABLE, 0);
+    expect(compileDirective(w, { intent: { kind: "make-for", target: "hoy" } })).toEqual({ specs: [{ kind: "keep-station", target: "hoy", name: "the hoy", mode: "close" }] });
+  });
+});

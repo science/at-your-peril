@@ -10,7 +10,9 @@ import { slip, stepMotion } from "../objects/motion.ts";
 import { holdLashed, stepGrapple, type GrappleState } from "./grapnels.ts";
 import { engaged, stepQuarters, type Quarters } from "./quarters.ts";
 import { HARD_KN } from "../exercise/exercise.ts";
-import { sideToLay, targetOf } from "./orders.ts";
+import { sideToLay, stopStation, targetOf } from "./orders.ts";
+import { trackedVessel } from "./tracked.ts";
+import { stationLimits } from "./judgement.ts";
 import { norm180, norm360, POINT } from "../core/angles.ts";
 import type { LatLon } from "../core/geo.ts";
 import { Rng } from "../core/rng.ts";
@@ -119,6 +121,8 @@ export function meantVessels(world: World): Set<string> {
   const out = new Set<string>();
   const task = ours(world).crew.task;
   if (task?.kind === "alongside") out.add(task.vessel);
+  const station = ours(world).crew.station;
+  if (station) out.add(station.vessel);
   if (world.grapple) out.add(world.grapple.target);
   const e = engaged(world);
   if (e) out.add(e);
@@ -261,6 +265,7 @@ export function stepWorld(world: World): GameEvent[] {
   const env = envOf(world);
   const me = ours(world);
   followQuarry(world, me, env);
+  followStation(world, me);
   const crewEvents = stepCrew(me.crew, me.ship, env, DT, world.rng, me.cls);
   const prev = { x: me.ship.x, y: me.ship.y, heading: me.ship.heading };
   const tel = stepShip(me.ship, me.cls, env, DT, world.rng);
@@ -268,6 +273,7 @@ export function stepWorld(world: World): GameEvent[] {
   // The other ships sail in the same wind, each on her own chance, over the same step.
   const others = world.ships.slice(1).map((v) => {
     followQuarry(world, v, env);
+    followStation(world, v);
     const crew = stepCrew(v.crew, v.ship, env, DT, rngOf(world, v), v.cls);
     v.tel = stepShip(v.ship, v.cls, env, DT, rngOf(world, v));
     return { v, crew, tel: v.tel };
@@ -277,7 +283,7 @@ export function stepWorld(world: World): GameEvent[] {
   for (const o of world.objects) if (o.motion) stepMotion(o, DT, world.current, world.wind.meanDir);
   holdLashed(world);
 
-  const events: GameEvent[] = crewEvents.map((e) => fromCrew(t, e));
+  const events: GameEvent[] = crewEvents.map((e) => stationNamed(me, fromCrew(t, e)));
   if (world.objects.length || others.length) events.push(...contactEvents(world, prev));
   const started = events.filter((e) => e.type === "ContactStarted");
   const touched = started.map((e) => String(e.data!.object));
@@ -326,6 +332,33 @@ function wearAndTear(world: World, v: Vessel, tel: Telemetry): GameEvent[] {
     events.push({ t, type: "SparCarriedAway", significance: 3, data: { section: lost.section, sections: lost.sections, sails: lost.sails } });
   }
   return events;
+}
+
+/** How often (s) the master looks again at the most sail she can carry while keeping station. */
+const STATION_LIMITS_EVERY = 10;
+
+/** Keeping station: the master watches the vessel as she goes; lashed alongside or lost, his work is done. */
+function followStation(world: World, v: Vessel): void {
+  const st = v.crew.station;
+  if (!st) return;
+  const o = world.objects.find((x) => x.id === st.vessel);
+  const target = o?.motion?.state === "lashed" ? null : trackedVessel(world, st.vessel);
+  if (!target) {
+    const spec = (st.conned ? v.order : v.sailOrder);
+    stopStation(world, v);
+    if (spec?.spec.kind === "keep-station") spec.status = "completed";
+    return;
+  }
+  st.target = target;
+  if (Math.floor(world.t / STATION_LIMITS_EVERY) !== Math.floor((world.t - DT) / STATION_LIMITS_EVERY)) st.limits = stationLimits(world, v);
+}
+
+/** A station report names the vessel, and the station as ordered. */
+function stationNamed(v: Vessel, e: GameEvent): GameEvent {
+  if (e.type !== "VesselJudged" && e.type !== "OnStation" && e.type !== "SpeedBeyond") return e;
+  const st = v.crew.station;
+  if (!st) return e;
+  return { ...e, data: { ...e.data, vessel: st.vessel, ...(st.at ? { at: st.at } : {}), ...(st.until !== undefined ? { until: st.until } : {}) } };
 }
 
 /** Laying her aboard: the master watches the vessel as she goes, until she is lashed alongside or lost. */
@@ -559,6 +592,7 @@ function updateOrders(world: World, v: Vessel, crewEvents: CrewEvent[], tel: Tel
     case "make-sail":
     case "carry-sail":
     case "handle-sail":
+    case "keep-station": // standing: on station, he keeps it
       break;
   }
   if (done) {

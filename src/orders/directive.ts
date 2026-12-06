@@ -8,6 +8,7 @@
 import type { Hand } from "../core/marks.ts";
 import type { SailChange } from "../ship/plans.ts";
 import type { SailWork } from "../ship/groups.ts";
+import type { StationAt, StationMode } from "../crew/station.ts";
 
 /** Who the order is addressed to. Defaulted by the order when the captain names no one. */
 export type Role = "master" | "first-lieutenant" | "officer-of-the-watch" | "helmsman";
@@ -53,6 +54,12 @@ export type Intent =
   | { kind: "bring-to"; target: string }
   /** Lay her aboard a vessel under way: "lay her aboard", "lay alongside the hoy, larboard side to". */
   | { kind: "lay-aboard"; target: string; side?: Hand }
+  /**
+   * Keep station on a vessel: "match speed with the hoy", "keep station two cables astern of her",
+   * "close on the hoy at a knot until a cable off", "separate from her until three cables off".
+   * Distances in metres; `rateKn` none: as best he can.
+   */
+  | { kind: "keep-station"; target: string; mode: StationMode; at?: StationAt; rateKn?: number; until?: number }
   | { kind: "belay" };
 
 export type IntentKind = Intent["kind"];
