@@ -79,12 +79,16 @@ without changing the engine. What it found decides the C3 work:
 - **She is too slow before calibration.** About 3.8 knots on a beam reach in force 4 in smooth
   water, against the research's 5¼. The calibration harness (`src/trials/calibrate.ts`) refits
   her coefficients against targets from the research, as it did for the Apollo.
-- **The sea's added resistance breaks for a small hull.** The model adds resistance in a seaway
-  by a factor 1 + c·(H/L)², where H is the wave height and L the hull's length. A force 4 sea
-  sized for the frigate makes that factor about 17 for a 7 m boat, and the step returns NaN in
-  force 5. It needs a form that scales with size (for example, H measured against a wave length
-  that depends on the wind, not on the hull). The Apollo's trials must not change: her figures
-  are the gate.
+- **The sea's added resistance needs her own coefficient.** The model adds resistance in a
+  seaway by a factor 1 + c·(H/L)², where H is the wave height, L the hull's length, and c a
+  per-class figure (`seawayCoeff`). With the Apollo's c (268) the factor is about 20 for a 7 m
+  boat in a force 5 sea: her resistance overshoots in one step, and the step returns NaN. The
+  form is sound; only c must be the cutter's own. Scaling the Apollo's c by the textbook form
+  for added resistance in waves (proportional to ρgH²B²/L, with B the beam), against each
+  hull's still-water resistance, gives about 27 for the cutter. With 27 she stays finite through
+  force 6, slowing from 4.1 to 3.8 knots on a beam reach in force 4. No engine change is
+  needed; a guard so that resistance can never reverse her way in one step is still worth adding
+  for any light vessel.
 - **The step size is fine.** Splitting the half-second step into five made no difference, so
   the boat needs no sub-steps.
 - **Before the wind she barely moves** (under a knot dead downwind). Lug boats ran with the sails
@@ -92,7 +96,8 @@ without changing the engine. What it found decides the C3 work:
 
 What C3 changes in the engine, each behind the Apollo's unchanged trials:
 
-- the size-aware seaway term;
+- a guard in the step: resistance never reverses a vessel's way within one step (it can only
+  bring her to rest), so a light hull cannot go unstable;
 - sail handling for a boat: there is no going aloft, so each lug is a deck job (lower the yard,
   reef, hoist), with times for a boat's crew;
 - tacking and wearing a fore-and-aft boat: the helm over and the sails sheeted across, with none
@@ -193,9 +198,10 @@ up, beside the hoy.
 Each step follows the red/green cycle, ends with a green `./scripts/test.sh` and a push, and
 brings its god-view layer, its help topic and its player-guide page.
 
-1. **C3a, the sea and small hulls.** The size-aware seaway term. Tests: the Apollo's trials
-   unchanged (`test/trials/`); a 7 m hull in a force 5 sea stays finite and slows by a sensible
-   factor.
+1. **C3a, light hulls stay stable.** The guard against resistance reversing her way in one step,
+   and the rule for a class's `seawayCoeff` (scaled from the Apollo's by ρgH²B²/L) written into
+   the calibration notes. Tests: the Apollo's trials and golden replays unchanged; a 7 m hull in
+   a force 6 sea stays finite.
 2. **C3b, a boat's rig worked as a boat's.** Lug sails as deck jobs; tacking and wearing a
    fore-and-aft boat. Tests on a bare cutter (`test/sailing/support.ts` gains one).
 3. **C3c, the cutter class and its calibration.** `src/ship/classes/cutter.ts`, targets from
