@@ -13,5 +13,7 @@ export type CrewEvent =
   | { type: "MarkReached" }
   /** Laying her aboard: close alongside the vessel at her speed (crew/alongside.ts). */
   | { type: "Alongside"; side: "larboard" | "starboard" }
+  /** Keeping a speed (crew/speed-keeper.ts): she cannot make it ("heels": she is faster than all she can carry) or lose it ("overrun"). */
+  | { type: "SpeedBeyond"; why: "heels" | "overrun" }
   | { type: "RouteLegDone"; index: number }
   | { type: "RouteDone" };
