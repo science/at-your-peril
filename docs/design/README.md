@@ -13,3 +13,4 @@
 | `dev-visualizer.md` | Dev visualizer (god view) for UAT (built): library choice, frame contract, layers, commands |
 | `officers-who-notice.md` | Officers who notice (built, N0 to N5): the master asks to shift sail when the course or wind has changed and the captain has not; the master's judgement of sail; hooks for the crew RPG |
 | `first-lieutenant.md` | The first lieutenant notices (proposed): objectives, his own forecast (the reckoning), warnings of danger and of strategic problems such as the time allowed; where Jev fits |
+| `first-person-view.md` | The first-person captain's view (parked until after milestone 6): stations about the ship, visibility and ghosts, a period-first HUD of uncertain readings, the captain's eye, and the requirements it puts on earlier milestones |

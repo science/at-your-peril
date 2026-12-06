@@ -3,6 +3,33 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-05 (the first-person captain's view: designed, parked until after milestone 6)
+
+The user ran a design interview on the final presentation: a first-person view from the deck.
+The plan is `first-person-view.md`, attached to the roadmap after milestone 6, to be taken up in
+earnest then. Decided:
+
+- **Timing.** The renderer stays after milestone 6. Its requirements on the engine (R1 to R10 in
+  the plan) apply earlier: milestone 2's detection and smoke, working up's lookout, milestone 3.
+- **Movement.** Fixed stations about the deck and aloft, with free look, not free walking.
+  Leaving the quarterdeck has real costs: the officer of the watch has the deck, orders and
+  reports travel slowly, and going aloft takes game time.
+- **Technology.** Three.js in the browser, fed by the game process over a WebSocket, as the god
+  view is. Ship, rig and sea are procedural from the class data.
+- **Presentation.** Period first (officers' voices, log slate, traverse board, pennant, chart),
+  with a modern overlay as an assist. Every reading shows its source, age and precision. New
+  players start with full assists, in three presets plus toggles.
+- **Accuracy.** Officers and crew set the accuracy of what they observe. The captain has one
+  stat, the captain's eye, for what he sees himself; it starts by difficulty and grows with sea
+  time. Reports are imprecise, late, and sometimes plainly wrong, by the reporter's skill.
+- **Ghosts.** Last seen, with its age, and a region of where she may be now that widens with time
+  and with the observer's uncertainty.
+- **Fast time and orders.** The deck view runs to ×5; above that and for `next` the screen moves
+  to the captain's chart. Orders are typed, given by pointing, or picked from an order wheel.
+- **Principles.** The view is never fed the god view's truth frame. What the captain is told and
+  what he can see are decided in the simulation, on derived random streams, so the text game and
+  the view agree and replays match.
+
 ## 2026-12-05 (hove to, she lies quiet)
 
 UAT: hove to by the mark boat, she paid off until the wind was on her quarter, and drove to

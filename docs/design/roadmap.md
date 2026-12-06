@@ -45,7 +45,7 @@ Gaps against the game concept, largest first:
 | Game master: free-text orders, sitreps, adjudication | Not started |
 | Orders and accountability: commissions, sealed orders, court-martial | Not started |
 | Shipboard and strategic layers, career | Not started |
-| First-person deck view | Deferred by design |
+| First-person deck view | Deferred by design until after milestone 6; planned in `first-person-view.md` |
 
 ## How to order the work
 
@@ -198,7 +198,15 @@ Engine-plan phases 8 and 9 plus the career layer.
 - **Demo:** two commissions back to back, the first one's outcome deciding the second's ship and
   orders.
 
+### After milestone 6: the first-person captain's view
+
 The first-person quarterdeck view stays after milestone 6; it needs stable engine interfaces.
+Its plan is `first-person-view.md` (design interview, 2026-12-05): the captain moves between
+stations about the deck and aloft, sees through smoke and weather only what the simulation says
+he can, and reads a period-first HUD of what he has been told, with ghosts for what is out of
+sight. Take it up in earnest after milestone 6, starting with its step P0. Its requirements R1 to
+R10 apply earlier: to milestone 2's detection (step 2.4) and smoke (step 2.9), to working up's
+lookout and signal midshipman (G2, G3), and to milestone 3's attributes.
 
 ## Long-term direction: a crew RPG (the user's direction, 2026-12-03)
 
