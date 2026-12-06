@@ -29,6 +29,24 @@ export interface StationProgress {
   penalties: number;
 }
 
+/**
+ * Chase a vessel, lay her aboard and board her (docs/design/the-hoy.md). She lies moored to
+ * `buoy` until the ship crosses the start line toward it; then she slips and stands away
+ * `offWind` degrees off the wind (+ to the right of where it comes from) at `speed` (m/s).
+ */
+export interface Boarding { vessel: string; buoy: string; start: [string, string]; offWind: number; speed: number }
+
+export interface BoardingProgress {
+  started: boolean;
+  startT: number | null;
+  finished: boolean;
+  finishT: number | null;
+  penalties: number;
+  /** Lashed alongside (fast), and taken by the boarders. */
+  fast: boolean;
+  taken: boolean;
+}
+
 interface ExerciseBase {
   trial: string;
   title: string;
@@ -45,14 +63,20 @@ interface ExerciseBase {
 }
 export type Exercise =
   | ExerciseBase & { kind: "course"; course: Course; progress: CourseProgress }
-  | ExerciseBase & { kind: "station"; station: Station; progress: StationProgress };
+  | ExerciseBase & { kind: "station"; station: Station; progress: StationProgress }
+  | ExerciseBase & { kind: "board"; boarding: Boarding; progress: BoardingProgress };
 
 export type ExerciseEvent = CourseEvent | ({ t: number } & (
   | { type: "PenaltyTaken"; object: string; seconds: number }
   | { type: "TimeExpired"; limit: number }
   | { type: "StationTaken" }
   | { type: "StationLost" }
+  /** The ship has come against the quarry: gentle up to 0.5 knot, firm to 1.5, hard beyond (relative speed). */
+  | { type: "Struck"; object: string; speedKn: number; how: "gentle" | "firm" | "hard" }
 ));
+
+/** Relative speeds (knots) that part a gentle touch from a firm one, and a firm one from a hard blow (docs/references/hulk-drift-and-boarding.md). */
+export const GENTLE_KN = 0.5, HARD_KN = 1.5;
 
 export function courseExercise(trial: string, title: string, course: Course, parSail = "plain sail"): Exercise {
   return { trial, title, par: null, parSail, limit: null, expired: false, result: null, kind: "course", course, progress: createProgress() };
@@ -62,9 +86,14 @@ export function stationExercise(trial: string, title: string, station: Station, 
   return { trial, title, par: null, parSail, limit: null, expired: false, result: null, kind: "station", station, progress: { started: !station.start, startT: station.start ? null : 0, heldFor: 0, finished: false, finishT: null, penalties: 0 } };
 }
 
-/** The objects a trial is about: touching any of them costs a penalty. */
+export function boardingExercise(trial: string, title: string, boarding: Boarding, parSail = "topsails"): Exercise {
+  return { trial, title, par: null, parSail, limit: null, expired: false, result: null, kind: "board", boarding, progress: { started: false, startT: null, finished: false, finishT: null, penalties: 0, fast: false, taken: false } };
+}
+
+/** The objects a trial is about: touching any of them costs a penalty. The quarry is judged by how hard she is struck instead. */
 export function exerciseObjects(ex: Exercise): string[] {
   if (ex.kind === "station") return [ex.station.object, ...(ex.station.start ?? [])];
+  if (ex.kind === "board") return [ex.boarding.buoy, ...ex.boarding.start];
   const c = ex.course;
   return [...c.start, ...c.finish, ...c.legs.flatMap((l) => (l.kind === "mark" ? [l.mark] : l.ends))];
 }
@@ -72,14 +101,18 @@ export function exerciseObjects(ex: Exercise): string[] {
 /** Whether her track p0 → p1 crosses the exercise's start line the right way (never, for one without a line). */
 export function crossesExerciseStart(ex: Exercise, objects: readonly SeaObject[], p0: Pt, p1: Pt): boolean {
   if (ex.kind === "course") return crossesStart(ex.course, objects, p0, p1);
+  if (ex.kind === "board") {
+    const [a, b] = ex.boarding.start.map((id) => pos(objects, id)) as [Pt, Pt];
+    return crossesLineToward(a, b, pos(objects, ex.boarding.buoy), p0, p1);
+  }
   if (!ex.station.start) return false;
   const [a, b] = ex.station.start.map((id) => pos(objects, id)) as [Pt, Pt];
   return crossesLineToward(a, b, pos(objects, ex.station.object), p0, p1);
 }
 
 /** One step: her track from p0 to p1, her speed through the water, and the objects she began touching. */
-export function stepExercise(ex: Exercise, objects: readonly SeaObject[], p0: Pt, p1: Pt, speed: number, dt: number, t: number, touched: string[]): ExerciseEvent[] {
-  const events = judge(ex, objects, p0, p1, speed, dt, t, touched);
+export function stepExercise(ex: Exercise, objects: readonly SeaObject[], p0: Pt, p1: Pt, speed: number, dt: number, t: number, touched: string[], blows: readonly { object: string; speedKn: number }[] = []): ExerciseEvent[] {
+  const events = judge(ex, objects, p0, p1, speed, dt, t, touched, blows);
   const p = ex.progress;
   // The time allowed, penalties included: a warning once when it runs out; a finish is marked inside or outside it.
   for (const e of events) {
@@ -94,7 +127,7 @@ export function stepExercise(ex: Exercise, objects: readonly SeaObject[], p0: Pt
   return events;
 }
 
-function judge(ex: Exercise, objects: readonly SeaObject[], p0: Pt, p1: Pt, speed: number, dt: number, t: number, touched: string[]): ExerciseEvent[] {
+function judge(ex: Exercise, objects: readonly SeaObject[], p0: Pt, p1: Pt, speed: number, dt: number, t: number, touched: string[], blows: readonly { object: string; speedKn: number }[]): ExerciseEvent[] {
   const events: ExerciseEvent[] = [];
   const p = ex.progress;
   if (p.started && !p.finished) {
@@ -106,6 +139,32 @@ function judge(ex: Exercise, objects: readonly SeaObject[], p0: Pt, p1: Pt, spee
     }
   }
   if (ex.kind === "course") return [...events, ...stepCourse(ex.course, objects, ex.progress, p0, p1, t)];
+  if (ex.kind === "board") {
+    const bp = ex.progress;
+    // Coming against the quarry: a hard blow costs as a buoy touched does.
+    for (const b of blows) {
+      if (b.object !== ex.boarding.vessel || !bp.started || bp.finished) continue;
+      const how = b.speedKn <= GENTLE_KN ? "gentle" : b.speedKn <= HARD_KN ? "firm" : "hard";
+      events.push({ t, type: "Struck", object: b.object, speedKn: b.speedKn, how });
+      if (how === "hard") {
+        bp.penalties += PENALTY_PER_TOUCH;
+        events.push({ t, type: "PenaltyTaken", object: b.object, seconds: PENALTY_PER_TOUCH });
+      }
+    }
+    // Taken by the boarders (orders/grapnels.ts): finished, timed from the start line.
+    if (bp.started && bp.taken && !bp.finished) {
+      bp.finished = true;
+      bp.finishT = t;
+      const elapsed = t - bp.startT!;
+      events.push({ t, type: "Finished", elapsed, penalties: bp.penalties, total: elapsed + bp.penalties });
+    }
+    if (!bp.started && crossesExerciseStart(ex, objects, p0, p1)) {
+      bp.started = true;
+      bp.startT = t;
+      events.push({ t, type: "StartCrossed" });
+    }
+    return events;
+  }
 
   const s = ex.station, sp = ex.progress;
   if (sp.finished) return events;
@@ -148,6 +207,10 @@ export function routeFor(ex: Exercise, objects: readonly SeaObject[], windDir: n
     const s = sideOf(a, b, from) || 1;
     return { kind: "line", a, b, toward: (toward ? s : -s) as -1 | 1 };
   };
+  if (ex.kind === "board") {
+    const b = ex.boarding;
+    return b && !ex.progress.started ? [line(b.start, pos(objects, b.buoy), true)] : [];
+  }
   if (ex.kind === "station") {
     const st = ex.station;
     const start = st.start && !ex.progress.started ? [line(st.start, pos(objects, st.object), true)] : [];
@@ -175,9 +238,10 @@ export function stationLeg(s: Station, objects: readonly SeaObject[], windDir: n
 }
 
 /** The next thing to sail for, for reports: a mark and its side, a gate, or the finish. */
-export function nextTarget(ex: Exercise): { object: string; side: Hand | null; what: "start" | "mark" | "gate" | "finish" | "station" } | null {
+export function nextTarget(ex: Exercise): { object: string; side: Hand | null; what: "start" | "mark" | "gate" | "finish" | "station" | "vessel" } | null {
   if (ex.progress.finished) return null;
   if (ex.kind === "station") return { object: ex.station.object, side: null, what: "station" };
+  if (ex.kind === "board") return ex.progress.started ? { object: ex.boarding.vessel, side: null, what: "vessel" } : { object: ex.boarding.start[0], side: null, what: "start" };
   const c = ex.course, p = ex.progress;
   if (!p.started) return { object: c.start[0], side: null, what: "start" };
   const leg = c.legs[p.leg];

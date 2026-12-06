@@ -111,6 +111,12 @@ function namespaced(ex: Exercise, sid: string): Exercise {
     e.station.object = ns(e.station.object);
     if (e.station.start) e.station.start = e.station.start.map(ns) as [string, string];
   }
+  else if (e.kind === "board") {
+    const b = e.boarding;
+    b.vessel = ns(b.vessel);
+    b.buoy = ns(b.buoy);
+    b.start = [ns(b.start[0]), ns(b.start[1])];
+  }
   else {
     const c = e.course;
     c.start = [ns(c.start[0]), ns(c.start[1])];

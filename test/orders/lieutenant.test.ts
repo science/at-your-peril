@@ -305,7 +305,8 @@ describe("his findings hold steady", () => {
 
 describe("the time allowed", () => {
   // The guard against nagging: the master's own run of every trial, from the start to the finish.
-  for (const trial of Object.keys(TRIALS)) {
+  // The hoy is not a course: the master's chase comes with his laying her aboard (the-hoy.md, H5).
+  for (const trial of Object.keys(TRIALS).filter((t) => t !== "hoy")) {
     it(`the master sailing the course at his own pace: the first lieutenant has nothing to say (${trial})`, () => {
       const w = createTrial(trial);
       issueOrder(w, { kind: "make-sail", preset: "plain sail" });

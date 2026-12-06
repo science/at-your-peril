@@ -5,7 +5,9 @@
  * Event detectors (after each step) and order completion live here; issuing orders lives in
  * orders.ts.
  */
-import { norm180, POINT } from "../core/angles.ts";
+import { slip, stepMotion } from "../objects/motion.ts";
+import { holdLashed, stepGrapple, type GrappleState } from "./grapnels.ts";
+import { norm180, norm360, POINT } from "../core/angles.ts";
 import type { LatLon } from "../core/geo.ts";
 import { Rng } from "../core/rng.ts";
 import { KNOT, NAUTICAL_MILE, knots, toKnots } from "../core/units.ts";
@@ -16,8 +18,8 @@ import { stepShip, type Env, type Telemetry } from "../sailing/step.ts";
 import { NO_CURRENT, type Current } from "../sea/effects.ts";
 import { createShip } from "../ship/ship.ts";
 import type { SeaObject } from "../objects/objects.ts";
-import { createContactState, detectContacts, type ContactState } from "../contact/contact.ts";
-import { stepExercise, type Exercise, type ExerciseEvent } from "../exercise/exercise.ts";
+import { createContactState, detectContacts, separate, type ContactState } from "../contact/contact.ts";
+import { stepExercise, type Boarding, type Exercise, type ExerciseEvent } from "../exercise/exercise.ts";
 import { noteFinish, stepBoard, type Board } from "../exercise/board.ts";
 import type { ShipClass, ShipState } from "../ship/types.ts";
 import { beaufortForce, probableWaveHeight } from "../weather/beaufort.ts";
@@ -53,6 +55,8 @@ export interface World {
   exercise: Exercise | null;
   /** Working up: every trial as a station on one sea, and the day's results (exercise/board.ts). */
   board?: Board;
+  /** Grappling and boarding a vessel alongside (orders/grapnels.ts). */
+  grapple?: GrappleState | null;
   cls: ShipClass;
   ship: ShipState;
   crew: CrewState;
@@ -161,18 +165,26 @@ export function stepWorld(world: World): GameEvent[] {
   world.tel = tel;
   world.t += DT;
   const t = world.t;
+  for (const o of world.objects) if (o.motion) stepMotion(o, DT, world.current);
+  holdLashed(world);
 
   const events: GameEvent[] = crewEvents.map((e) => fromCrew(t, e));
   if (world.objects.length) events.push(...contactEvents(world, prev));
-  const touched = events.filter((e) => e.type === "ContactStarted").map((e) => String(e.data!.object));
+  const started = events.filter((e) => e.type === "ContactStarted");
+  const touched = started.map((e) => String(e.data!.object));
+  // A vessel pressed by the hull gives way: she is pushed clear, never through.
+  for (const o of world.objects) if (o.motion && o.motion.state !== "lashed" && world.contacts.touching[o.id]) separate(world.cls.hull, world.ship, o);
+  events.push(...stepGrapple(world));
   const now = { x: world.ship.x, y: world.ship.y };
   // may begin a trial whose start line she crosses now, or end the day at the rendezvous
   if (world.board && stepBoard(world, prev, now, touched)) {
     events.push({ t, type: "DayEnded", significance: 3, data: { how: world.board.ended!.how, letters: world.board.letters.length } });
   }
   if (world.exercise) {
-    const judged = stepExercise(world.exercise, world.objects, prev, now, world.ship.u, DT, t, touched);
+    const blows = started.map((e) => ({ object: String(e.data!.object), speedKn: Number(e.data!.speedKn) }));
+    const judged = stepExercise(world.exercise, world.objects, prev, now, world.ship.u, DT, t, touched, blows);
     for (const e of judged) events.push(fromExercise(e));
+    if (world.exercise.kind === "board" && judged.some((e) => e.type === "StartCrossed")) events.push(slipQuarry(world, world.exercise.boarding));
     if (judged.some((e) => e.type === "Finished")) noteFinish(world);
   }
   for (const lost of rigCheck(world.ship, world.cls, tel.sectionStress, DT, world.rng)) {
@@ -182,6 +194,14 @@ export function stepWorld(world: World): GameEvent[] {
   events.push(...updateOrders(world, crewEvents, tel));
   events.push(...stepOfficers(world, events, tel, DT));
   return events;
+}
+
+/** The ship has crossed the start: the quarry slips her buoy and stands away on her course. */
+function slipQuarry(world: World, b: Boarding): GameEvent {
+  const o = world.objects.find((x) => x.id === b.vessel)!;
+  const course = norm360(world.wind.meanDir + b.offWind);
+  slip(o, course, b.speed);
+  return { t: world.t, type: "QuarrySlipped", significance: 2, data: { object: o.id, name: o.name, course } };
 }
 
 function contactEvents(world: World, prev: { x: number; y: number; heading: number }): GameEvent[] {
@@ -196,7 +216,7 @@ function contactEvents(world: World, prev: { x: number; y: number; heading: numb
 
 const EXERCISE_SIGNIFICANCE: Record<ExerciseEvent["type"], GameEvent["significance"]> = {
   StartCrossed: 1, MarkRounded: 2, GatePassed: 2, WrongSide: 3, FinishEarly: 2, Finished: 3,
-  PenaltyTaken: 1, StationTaken: 1, StationLost: 2, TimeExpired: 3,
+  PenaltyTaken: 1, StationTaken: 1, StationLost: 2, TimeExpired: 3, Struck: 2,
 };
 
 function fromExercise(e: ExerciseEvent): GameEvent {

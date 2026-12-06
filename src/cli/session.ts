@@ -2,6 +2,7 @@
  * The REPL's command interpreter, kept free of terminal I/O so it can be driven by tests.
  * `execute` runs one command line; `tick` advances real time. Both return lines to print.
  */
+import { deckOrder, isDeckOrder } from "./deck.ts";
 import { appendFileSync, writeFileSync } from "node:fs";
 import { compassName, parseCompass } from "../core/angles.ts";
 import { distanceWords } from "../core/distance.ts";
@@ -158,7 +159,7 @@ const interruptPrompt = (s: Session) => {
  * The session's own command words (time, reports, the log), as opposed to orders to the ship.
  * The help documents every one (test/cli/help.test.ts); rates (x5) and dev mode's are apart.
  */
-export const SESSION_COMMANDS = ["help", "?", "status", "s", "sails", "marks", "orders", "course", "board", "begin", "abandon", "letters", "pause", "resume", "go", "belay",
+export const SESSION_COMMANDS = ["help", "?", "status", "s", "sails", "marks", "orders", "course", "board", "begin", "abandon", "letters", "shiver", "fill", "back", "grapple", "boarders", "cast", "pause", "resume", "go", "belay",
   "next", "wait", "autopause", "record", "dev", "quit", "exit"];
 
 /**
@@ -358,6 +359,7 @@ function isCommand(s: Session, cmd: string, rest: string[], arg: string, asked: 
   if ((alone && (cmd === "board" || cmd === "abandon")) || (cmd === "begin" && !alone)) return true;
   if (cmd === "letters" && (alone || (rest.length === 1 && rest[0] === "all"))) return true;
   if (endsTheDay(cmd, rest)) return true;
+  if (isDeckOrder([cmd, ...rest].join(" "))) return true;
   if (/^x\d+$/.test(cmd) && alone) return true;
   if ((cmd === "next" || cmd === "wait") && count) return true;
   if (cmd === "dev" && (alone || (rest.length === 1 && ["on", "off"].includes(rest[0]!)))) return true;
@@ -380,6 +382,8 @@ function sessionCommand(s: Session, cmd: string, rest: string[], arg: string, as
   const day = endsTheDay(cmd, rest);
   if ((cmd === "board" || cmd === "begin" || cmd === "abandon" || cmd === "letters" || day) && !world.board) return ["There's no working-up board in these orders, sir. (npm start working-up)"];
   if (day) return endTheDay(s);
+  const deck = deckOrder(world, [cmd, ...rest].join(" "));
+  if (deck) return deck;
   if (cmd === "letters") return letters(s, rest[0] === "all");
   if (cmd === "board") return boardList(s);
   if (cmd === "begin") return begin(s, arg);
@@ -537,6 +541,9 @@ function course(s: Session): string[] {
       out.push(`  ${i + 1}. ${what}${split ? ` (${duration(split.elapsed)})` : i === p.leg && p.started ? " (next)" : ""}`);
     });
     out.push(`  finish: between ${name(ex.course.finish[0])} and ${name(ex.course.finish[1])}${p.finished ? " (finished)" : ""}`);
+  } else if (ex.kind === "board") {
+    out.push(`  cross the start line between ${name(ex.boarding.start[0])} and ${name(ex.boarding.start[1])}${ex.progress.started ? " (crossed)" : ""}`);
+    out.push(`  chase ${name(ex.boarding.vessel)}, lay her aboard, grapple and board her${ex.progress.taken ? " (taken)" : ex.progress.fast ? " (fast alongside)" : ""}`);
   } else {
     out.push(`  heave to within ${Math.round(ex.station.within / 185.2 * 10) / 10} cables of ${name(ex.station.object)} and hold her there ${duration(ex.station.hold)}`);
   }
@@ -605,6 +612,8 @@ function endTheDay(s: Session): string[] {
   const warn = ex?.progress.started ? ` ${ex.title} will go down as not accomplished, sir.` : "";
   closeInquiry(world);
   endDay(world, "dismissed");
+  // The world changed without a step: tell the watchers (the god view's server, the save).
+  for (const watch of s.observers) watch(world, []);
   pause(s.clock);
   return drain(s, [`First lieutenant: Very good, sir.${warn} I'll tell the master we're done for the day.`, ...closeOfDay(s)]);
 }

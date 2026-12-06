@@ -29,6 +29,10 @@ were deliberately left out.
 - `hulk-drift-and-boarding.md`: how a dismasted hulk drifts and lies to the wind (search-and-rescue
   leeway tables, a force balance), laying a ship alongside and grappling from Steel and Falconer,
   contact energy from modern berthing practice, and figures for the hulk (researched 2026-12-05)
+- `boarding-under-way.md`: the dockyard hoy (rig, size, speed), slipping a mooring, matching
+  another vessel's speed when ranging up alongside (shortening sail, backing the mizzen topsail),
+  grapnel limits against a light vessel, and the finding that the Royal Navy did not practise
+  boarding against another vessel while working up; for `docs/design/the-hoy.md`.
 - `naval-glossary.md`: terms and conventions the game uses. Numbers there are working figures
   and need checking against sources before they are tuned in the simulation.
 

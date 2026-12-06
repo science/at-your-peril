@@ -38,7 +38,7 @@ export const COLORS = {
   water: 0x46c7ff, ground: 0x7ae582, current: 0x38d9a9, apparent: 0xffa94d, trueWind: 0xe8f1f5,
   forces: { sails: 0xffffff, windage: 0xb0b0b0, resistance: 0xff6b6b, hullLift: 0x4dabf7, crossflow: 0x9775fa, inducedDrag: 0xf783ac, rudder: 0xffd43b, yawDamping: 0x868e96 } as Record<string, number>,
   target: 0xffd166, mark: 0xff922b, dead: 0xff6b6b, ghost: 0xc0eb75, ruler: 0xffd166, bearing: 0x66d9e8,
-  can: 0xe03131, nun: 0x212529, boat: 0x8d6e4a, raft: 0xd9b26f, flag: 0xfab005, touch: 0xff3b3b, inquiry: 0x4dabf7, reckoning: 0xb197fc,
+  can: 0xe03131, nun: 0x212529, boat: 0x8d6e4a, raft: 0xd9b26f, hoy: 0xe8a33d, flag: 0xfab005, touch: 0xff3b3b, inquiry: 0x4dabf7, reckoning: 0xb197fc,
   start: 0x51cf66, finish: 0xff8787, gate: 0xfcc419, rounding: 0xff922b, done: 0x5c7c8a, aim: 0xe599f7,
 };
 
@@ -273,6 +273,20 @@ function drawObject(s: Scene, c: Camera, o: ObjectFrame): void {
   if (o.kind === "can") g.rect(p.x - r * 0.8, p.y - r * 0.8, r * 1.6, r * 1.6).fill(COLORS.can).stroke({ width: 1, color: 0xffffff, alpha: 0.7 });
   else if (o.kind === "nun") g.poly([p.x, p.y - r * 1.1, p.x + r, p.y + r * 0.8, p.x - r, p.y + r * 0.8]).fill(COLORS.nun).stroke({ width: 1.2, color: 0xffffff, alpha: 0.85 });
   else if (o.kind === "target-raft") g.rect(p.x - r * 0.75, p.y - r * 0.75, r * 1.5, r * 1.5).fill(COLORS.raft).stroke({ width: 1, color: 0xffffff, alpha: 0.6 });
+  else if (o.kind === "hoy") {
+    // The dockyard hoy: a hull pointed along her heading, her mast, and under way an arrow of a minute's run.
+    const along = compassToScreen(o.pose.heading, c.rotation), across = { x: -along.y, y: along.x };
+    const L = Math.max(7, o.footprint.half * c.scale + o.footprint.radius * c.scale), B = Math.max(3, o.footprint.radius * c.scale);
+    const at = (f: number, s: number) => [p.x + along.x * L * f + across.x * B * s, p.y + along.y * L * f + across.y * B * s];
+    g.poly([...at(1, 0), ...at(0.4, 1), ...at(-1, 0.75), ...at(-1, -0.75), ...at(0.4, -1)]).fill(COLORS.hoy).stroke({ width: 1, color: 0xffffff, alpha: 0.8 });
+    g.circle(p.x + along.x * L * 0.2, p.y + along.y * L * 0.2, 1.8).fill(0xffffff);
+    const m = o.motion;
+    if (m && m.state === "under way" && m.speed > 0.05) {
+      const run = m.speed * 60 * c.scale, tip = { x: p.x + along.x * (L + run), y: p.y + along.y * (L + run) };
+      g.moveTo(p.x + along.x * L, p.y + along.y * L).lineTo(tip.x, tip.y).stroke({ width: 1.5, color: COLORS.hoy, alpha: 0.9 });
+    }
+    if (m) label(s, `${m.state}${m.state === "under way" ? `, ${(m.speed / 0.514444).toFixed(1)} kn` : ""}`, p.x + r + 5, p.y + 14, COLORS.hoy, 10);
+  }
   else {
     // A boat lying head to wind on her mooring, with a flag.
     const along = compassToScreen(o.pose.heading, c.rotation), w = Math.max(2.5, o.footprint.radius * c.scale);

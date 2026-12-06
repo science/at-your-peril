@@ -15,7 +15,7 @@ import { APOLLO } from "../ship/classes/apollo.ts";
 import { estimateWeatherliness } from "../orders/orders.ts";
 import { createWorld, type World } from "../orders/world.ts";
 import type { Course } from "./course.ts";
-import { courseExercise, stationExercise, type Exercise } from "./exercise.ts";
+import { boardingExercise, courseExercise, stationExercise, type Exercise } from "./exercise.ts";
 import { computePar } from "./par.ts";
 
 export const WIND_FROM = 45; // north-east
@@ -170,7 +170,28 @@ export const TRIALS: Record<string, TrialSpec> = {
       start: { across: 6.5 * CABLE, up: -MILE, heading: BEAT },
     }),
   },
+  hoy: {
+    title: "Board the hoy",
+    describe: "Cross the start line, four cables to windward of the dockyard hoy at her buoy; she will slip and stand away at four knots. Chase her, lay her aboard, grapple and board her.",
+    layout: () => ({
+      objects: [
+        buoy("can", "buoy", "the hoy's buoy", 0, 0, ["hoy's buoy", "mooring buoy"]),
+        // Riding to her mooring, head to wind, 20 m to leeward of the buoy.
+        buoy("hoy", "hoy", "the hoy", 0, -20, ["hoy", "the quarry", "quarry"]),
+        // The start line, across the wind four cables to windward of the buoy.
+        buoy("can", "start-l", "the larboard start buoy", 4 * CABLE, 4 * CABLE, ["larboard start"]),
+        buoy("can", "start-r", "the starboard start buoy", -4 * CABLE, 4 * CABLE, ["starboard start"]),
+      ],
+      exercise: boardingExercise("hoy", "Board the hoy", { vessel: "hoy", buoy: "buoy", start: ["start-l", "start-r"], offWind: HOY_OFF_WIND, speed: knots(HOY_SPEED_KN) }),
+      start: { across: 0, up: 7 * CABLE, heading: norm360(WIND_FROM + 180) },
+    }),
+  },
 };
+
+/** The hoy's speed under way (knots); docs/design/the-hoy.md explains why four and not three. */
+export const HOY_SPEED_KN = 4;
+/** Her course in the single trial: a broad reach, to the right of the wind looking downwind (deg off the wind). */
+const HOY_OFF_WIND = -120;
 
 /** The time allowed: half as long again as the master takes, rounded up to the next half hour. */
 export function allowedFor(par: number | null): number | null {

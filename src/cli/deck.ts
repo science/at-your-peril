@@ -1,0 +1,85 @@
+/**
+ * Orders on deck, as the captain types them (docs/design/the-hoy.md): "shiver the main topsail",
+ * "back the mizzen topsail", "fill the sails"; "grapple her", "boarders away", "cast off". They run
+ * alongside the order in force, and are session commands, read before the order parser, so the
+ * command log replays them as typed.
+ */
+import { back, SHIVER_GROUPS, shiver, type ShiverGroup } from "../orders/deck.ts";
+import { boardersAway, castOff, grapple, type DeckAnswer } from "../orders/grapnels.ts";
+import type { World } from "../orders/world.ts";
+
+const SAIL_NAME: Record<ShiverGroup, string> = { fore: "the fore topsail", main: "the main topsail", mizzen: "the mizzen topsail", spanker: "the spanker" };
+const MANOEUVRE_WORDS: Record<string, string> = { tack: "going about", wear: "wearing", "heave-to": "heaving to" };
+
+/** The words of a line, lower case, without its closing stop or the word "the". */
+const wordsOf = (line: string) => line.toLowerCase().replace(/[.!]+$/, "").trim().split(/\s+/).filter((w) => w !== "the");
+
+const GRAPPLE_WORDS = ["grapple", "grapple her", "grapple hoy", "throw grapnels", "grapnels away", "away grapnels", "heave grapnels"];
+const BOARD_WORDS = ["boarders away", "away boarders", "boarders", "send boarders", "send away boarders"];
+const CAST_OFF_WORDS = ["cast off", "cast her off", "let go grapnels", "cast off grapnels", "let her go"];
+
+type DeckOrder =
+  | { kind: "sail"; verb: "shiver" | "fill" | "back"; groups: ShiverGroup[] | "all" }
+  | { kind: "grapple" } | { kind: "boarders" } | { kind: "cast-off" };
+
+/** "shiver the main topsail" → shiver, main; "fill the sails" → fill, all; "grapple her" → grapple. Null if it is not a deck order. */
+function read(line: string): DeckOrder | null {
+  const words = wordsOf(line), said = words.join(" ");
+  if (GRAPPLE_WORDS.includes(said)) return { kind: "grapple" };
+  if (BOARD_WORDS.includes(said)) return { kind: "boarders" };
+  if (CAST_OFF_WORDS.includes(said)) return { kind: "cast-off" };
+  const [verb, ...rest] = words;
+  if (verb !== "shiver" && verb !== "fill" && verb !== "back") return null;
+  if (verb === "fill" && rest.join(" ") === "sails") return { kind: "sail", verb, groups: "all" };
+  const group = SHIVER_GROUPS.find((g) => rest[0] === g);
+  if (!group || (verb === "back" && group === "spanker")) return null;
+  if (!["", "topsail", "top-sail", "yards", "sail"].includes(rest.slice(1).join(" "))) return null;
+  return { kind: "sail", verb, groups: [group] };
+}
+
+export function isDeckOrder(line: string): boolean {
+  return read(line) !== null;
+}
+
+const list = (names: string[]) => (names.length > 1 ? `${names.slice(0, -1).join(", ")} and ${names.at(-1)}` : names[0]!);
+const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+
+const GRAPPLE_SAYS: Record<string, string> = {
+  "nothing to grapple": "There's nothing to grapple, sir.",
+  "not alongside": "She's not alongside yet, sir: the grapnels won't reach her.",
+  "too much way": "There's too much way between us, sir: the lines would part.",
+  "not parallel": "We're not lying alongside her, sir: her head's too far off ours.",
+  throwing: "The grapnels are going across now, sir.",
+  "fast already": "She's fast already, sir.",
+};
+const BOARD_SAYS: Record<string, string> = {
+  "not fast": "She's not fast yet, sir.",
+  boarding: "The boarders are crossing now, sir.",
+  taken: "She's ours already, sir.",
+};
+const CAST_OFF_SAYS: Record<string, string> = {
+  "nothing fast": "We've no lines on her, sir.",
+  "boarders across": "The boarders are still aboard her, sir.",
+};
+const answer = (r: DeckAnswer, yes: string, no: Record<string, string>) => [r.ok ? yes : no[r.why] ?? "Not now, sir."];
+
+/** Carry out a deck order and answer it, or null if the line is not one. */
+export function deckOrder(world: World, line: string): string[] | null {
+  const order = read(line);
+  if (!order) return null;
+  if (order.kind === "grapple") return answer(grapple(world), "Grapnels away, sir!", GRAPPLE_SAYS);
+  if (order.kind === "boarders") return answer(boardersAway(world), "Away boarders, aye aye, sir!", BOARD_SAYS);
+  if (order.kind === "cast-off") return answer(castOff(world), "Cast off, aye aye, sir. Let go the grapnels.", CAST_OFF_SAYS);
+  const busy = world.crew.manoeuvre;
+  if (busy) return [`Not now, sir: the yards are braced for ${MANOEUVRE_WORDS[busy.kind] ?? "the manoeuvre"}.`];
+  if (order.groups === "all") {
+    const shivered = SHIVER_GROUPS.filter((g) => world.ship.trim[g].mode === "luff" || world.ship.trim[g].mode === "aback");
+    if (!shivered.length) return ["Every sail is drawing, sir."];
+    for (const g of shivered) shiver(world, g, false);
+    return [`Fill ${list(shivered.map((g) => SAIL_NAME[g]))}, aye aye, sir.`];
+  }
+  const g = order.groups[0]!, name = SAIL_NAME[g];
+  const r = order.verb === "back" ? back(world, g as Exclude<ShiverGroup, "spanker">) : shiver(world, g, order.verb === "shiver");
+  if (!r.ok) return [`${capital(name)} is ${order.verb === "shiver" ? "shivering" : order.verb === "back" ? "aback" : "drawing"} already, sir.`];
+  return [`${capital(order.verb)} ${name}, aye aye, sir.`];
+}

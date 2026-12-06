@@ -17,6 +17,7 @@ export function computePar(world: World): { time: number | null; touches: number
   w.officers.enabled = false; // the master sails it alone: nobody to notice for
   issueOrder(w, { kind: "make-sail", preset: ex.parSail });
   if (ex.kind === "course") issueOrder(w, { kind: "sail-course" });
+  else if (ex.kind === "board") return { time: null, touches: 0 }; // the master's run comes with his laying her aboard (H5)
   else issueOrder(w, { kind: "bring-to", target: ex.station.object, name: ex.station.object });
   let finished: number | null = null;
   for (const end = w.t + LIMIT; w.t < end; ) {

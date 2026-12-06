@@ -1,0 +1,167 @@
+/**
+ * Grapnels, boarders and casting off (docs/design/the-hoy.md, model 3; research in
+ * docs/references/hulk-drift-and-boarding.md and boarding-under-way.md).
+ *
+ * Lying alongside the quarry, the grapnels are thrown by hand from the forecastle and the
+ * quarterdeck, one about every 15 seconds. Each holds with a chance that falls off with the gap
+ * between the rails and the speed between the hulls. When one holds forward and one aft, the lines
+ * are hauled taut and she is lashed alongside: fast. If the gap opens or the hulls part company
+ * before then, the lines that hold are torn away. When fast, boarders away: a minute later she is
+ * taken. The throws draw from a stream derived from the world's own, which is never drawn from.
+ */
+import { capsuleToPolygon } from "../core/shapes.ts";
+import { KNOT } from "../core/units.ts";
+import { Rng } from "../core/rng.ts";
+import { footprintSegment, type SeaObject } from "../objects/objects.ts";
+import { lashTo, letGo, velocityOf } from "../objects/motion.ts";
+import { groundVelocity } from "../sailing/apparent.ts";
+import { NO_CURRENT } from "../sea/effects.ts";
+import { bodyToWorld, hullPolygon, worldToBody } from "../ship/outline.ts";
+import type { GameEvent, World } from "./world.ts";
+
+/** Limits for grappling (tunable; the research's figures, widened a little for hand throws). */
+export const GRAPPLE = {
+  /** Rail to rail (m): the grapnels can be thrown across this gap, and hold best within half of it. */
+  reach: 8,
+  /** Speed between the hulls (knots): the order is accepted below this; a throw holds best below half of it. */
+  maxRelKn: 1,
+  /** How far their heads may lie apart (deg). */
+  maxAngle: 30,
+  /** A grapnel's chance of holding, close alongside and at the same speed. */
+  hold: 0.6,
+  /** Seconds between throws, to haul the lines taut and lash them, and for the boarders to take her. */
+  throwEvery: 15, haul: 30, board: 60,
+  /** The lines that hold part if the gap opens past this (m) or the speed between them passes maxRelKn. */
+  partAt: 12,
+} as const;
+
+export interface GrappleState {
+  /** The vessel being grappled. */
+  target: string;
+  phase: "throwing" | "hauling" | "fast" | "boarding" | "taken";
+  /** Grapnels thrown so far, and those holding forward and aft of amidships. */
+  thrown: number;
+  fore: number;
+  aft: number;
+  /** When the next throw goes, or the phase in hand ends (s). */
+  next: number;
+  /** Where she lies lashed, in the ship's body axes, and her heading off the ship's. */
+  lashed: { x: number; y: number; dh: number } | null;
+}
+
+export type DeckAnswer = { ok: true } | { ok: false; why: string };
+
+/** How she lies to the vessel: the gap rail to rail (m), the speed between them (knots), and the angle between their heads (deg). */
+export function alongsideOf(world: World, o: SeaObject): { gap: number; relKn: number; angle: number; fore: boolean } {
+  const [a, b] = footprintSegment(o);
+  const gap = Math.max(0, capsuleToPolygon(a, b, hullPolygon(world.cls.hull.lwl, world.cls.hull.beam, world.ship)) - o.footprint.radius);
+  const s = groundVelocity(world.ship, NO_CURRENT), v = velocityOf(o);
+  const relKn = Math.hypot(s.east - v.east, s.north - v.north) / KNOT;
+  const angle = Math.abs(((((o.heading - world.ship.heading) % 360) + 540) % 360) - 180);
+  return { gap, relKn, angle: Math.min(angle, 180 - angle), fore: worldToBody(world.ship, o).x >= 0 };
+}
+
+/** The vessel there is to grapple: the quarry of the exercise in hand, if any. */
+function quarry(world: World): SeaObject | null {
+  const ex = world.exercise;
+  if (ex?.kind !== "board" || ex.progress.taken) return null;
+  return world.objects.find((o) => o.id === ex.boarding.vessel) ?? null;
+}
+
+/** "Grapple her": accepted when she lies alongside, at nearly her speed and nearly parallel. */
+export function grapple(world: World): DeckAnswer {
+  const o = quarry(world);
+  if (!o) return { ok: false, why: "nothing to grapple" };
+  if (world.grapple) return { ok: false, why: world.grapple.phase === "throwing" ? "throwing" : "fast already" };
+  const a = alongsideOf(world, o);
+  if (a.gap > GRAPPLE.reach) return { ok: false, why: "not alongside" };
+  if (a.relKn > GRAPPLE.maxRelKn) return { ok: false, why: "too much way" };
+  if (a.angle > GRAPPLE.maxAngle) return { ok: false, why: "not parallel" };
+  world.grapple = { target: o.id, phase: "throwing", thrown: 0, fore: 0, aft: 0, next: world.t + GRAPPLE.throwEvery / 3, lashed: null };
+  return { ok: true };
+}
+
+/** "Boarders away": only when she is fast. */
+export function boardersAway(world: World): DeckAnswer {
+  const g = world.grapple;
+  if (!g || (g.phase !== "fast" && g.phase !== "hauling")) return { ok: false, why: g?.phase === "boarding" ? "boarding" : g?.phase === "taken" ? "taken" : "not fast" };
+  if (g.phase === "hauling") return { ok: false, why: "not fast" };
+  g.phase = "boarding";
+  g.next = world.t + GRAPPLE.board;
+  return { ok: true };
+}
+
+/** "Cast off": let go every line. Refused while the boarders are across. */
+export function castOff(world: World): DeckAnswer {
+  const g = world.grapple;
+  if (!g) return { ok: false, why: "nothing fast" };
+  if (g.phase === "boarding") return { ok: false, why: "boarders across" };
+  const o = world.objects.find((x) => x.id === g.target);
+  if (o) letGo(o);
+  world.grapple = null;
+  const ex = world.exercise;
+  if (ex?.kind === "board" && !ex.progress.taken) ex.progress.fast = false;
+  return { ok: true };
+}
+
+/** A lashed vessel keeps her place alongside: called after the ship has moved. */
+export function holdLashed(world: World): void {
+  const g = world.grapple;
+  if (!g?.lashed) return;
+  const o = world.objects.find((x) => x.id === g.target);
+  if (!o) return;
+  const p = bodyToWorld(world.ship, g.lashed.x, g.lashed.y);
+  o.x = p.x;
+  o.y = p.y;
+  o.heading = (world.ship.heading + g.lashed.dh + 360) % 360;
+}
+
+/** One step of the grappling and boarding in hand. */
+export function stepGrapple(world: World): GameEvent[] {
+  const g = world.grapple;
+  if (!g) return [];
+  const o = world.objects.find((x) => x.id === g.target);
+  if (!o) { world.grapple = null; return []; }
+  const t = world.t, events: GameEvent[] = [];
+  const ex = world.exercise?.kind === "board" ? world.exercise : null;
+  if (g.phase === "throwing" || g.phase === "hauling") {
+    const a = alongsideOf(world, o);
+    if ((g.fore || g.aft) && (a.gap > GRAPPLE.partAt || a.relKn > GRAPPLE.maxRelKn)) {
+      world.grapple = null;
+      return [{ t, type: "GrapnelsParted", significance: 3, data: { object: o.id, held: g.fore + g.aft } }];
+    }
+    if (g.phase === "throwing" && t >= g.next) {
+      g.next = t + GRAPPLE.throwEvery;
+      const forward = g.thrown % 2 === 0; // forecastle and quarterdeck in turn
+      g.thrown++;
+      const close = Math.min(1, Math.max(0, (GRAPPLE.reach - a.gap) / (GRAPPLE.reach / 2)));
+      const still = Math.min(1, Math.max(0, (GRAPPLE.maxRelKn - a.relKn) / (GRAPPLE.maxRelKn / 2)));
+      const held = throwRng(world, g.thrown).next() < GRAPPLE.hold * close * still;
+      if (held) { if (forward) g.fore++; else g.aft++; }
+      events.push({ t, type: "GrapnelThrown", significance: 1, data: { object: o.id, held, forward, thrown: g.thrown } });
+      if (g.fore && g.aft) {
+        g.phase = "hauling";
+        g.next = t + GRAPPLE.haul;
+      }
+    } else if (g.phase === "hauling" && t >= g.next) {
+      g.phase = "fast";
+      const at = worldToBody(world.ship, o);
+      g.lashed = { x: at.x, y: at.y, dh: o.heading - world.ship.heading };
+      lashTo(o);
+      if (ex) ex.progress.fast = true;
+      events.push({ t, type: "Fast", significance: 2, data: { object: o.id } });
+    }
+  } else if (g.phase === "boarding" && t >= g.next) {
+    g.phase = "taken";
+    if (ex) ex.progress.taken = true;
+    events.push({ t, type: "Boarded", significance: 2, data: { object: o.id, name: o.name } });
+  }
+  return events;
+}
+
+/** A throw's own stream: the world's stream state and the throw's number, hashed. The world's stream is only read. */
+function throwRng(world: World, n: number): Rng {
+  let h = 0x811c9dc5 ^ n;
+  for (const word of world.rng.getState()) h = Math.imul(h ^ word, 0x01000193) >>> 0;
+  return new Rng(h >>> 0);
+}

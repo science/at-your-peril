@@ -37,8 +37,14 @@ describe("the first lieutenant's corpus", () => {
     expect(s.map((x) => x.coded as string)).not.toContain("raised");
   });
 
-  it("covers every kind of finding the first lieutenant has", () => {
-    const kinds = new Set(SCENARIOS.flatMap((sc) => runScenario(sc).filter((x) => x.coded === "ask").map((x) => x.kind)));
+  it("covers every kind of finding the first lieutenant has", async () => {
+    // Scenario by scenario, yielding between them: a minute of simulation without a break starves
+    // the test worker's messages to vitest under a loaded full run (its 60 s RPC timeout).
+    const kinds = new Set<string>();
+    for (const sc of SCENARIOS) {
+      for (const x of runScenario(sc)) if (x.coded === "ask") kinds.add(x.kind);
+      await new Promise((r) => setImmediate(r));
+    }
     for (const k of COURSE_KINDS) expect(kinds, k).toContain(k);
   }, 120_000);
 

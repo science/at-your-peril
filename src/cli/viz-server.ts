@@ -61,8 +61,13 @@ export async function startVizServer(session: Session, opts: VizOptions = {}): P
   let pending: Frame[] = [];
   let dirty = true;
   let ghostSeconds = 0, ghostT = -1, ghostAt = 0;
+  // The world being shown. "Tomorrow" in working up puts a new world in the session: the page is
+  // greeted again, and the kept history starts afresh with the new day.
+  let shown = session.clock.world, greet = false;
+  const newWorld = (world: typeof shown) => { shown = world; kept.length = 0; pending = []; greet = true; dirty = true; };
 
   session.observers.push((world, events) => {
+    if (world !== shown) newWorld(world);
     dirty = true;
     const step = Math.round(world.t / 0.5);
     if (step % KEEP_EVERY !== 0 && events.length === 0) return;
@@ -101,6 +106,13 @@ export async function startVizServer(session: Session, opts: VizOptions = {}): P
   });
 
   const flush = () => {
+    if (session.clock.world !== shown) newWorld(session.clock.world);
+    if (greet) {
+      greet = false;
+      broadcast({ type: "hello", v: FRAME_VERSION, scenario: session.meta.scenario, seed: session.meta.seed });
+      broadcast({ type: "frames", frames: kept });
+      pending = [];
+    }
     if (pending.length) { broadcast({ type: "frames", frames: pending }); pending = []; }
     if (dirty) { broadcast({ type: "live", frame: snapshot(session.clock.world) }); dirty = false; }
     const world = session.clock.world, now = Date.now();

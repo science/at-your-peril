@@ -1,0 +1,79 @@
+[Player guide](README.md) › Boarding the hoy
+
+# Boarding the hoy
+
+In the game: `help boarding` (or `help hoy`).
+
+    npm start hoy
+
+A dockyard hoy, a small single-masted vessel of about 19 metres that carried stores, water and
+powder about Plymouth Sound, lies moored to her buoy. Apollo starts under topsails three cables
+to windward of a start line, running down toward it; the hoy's buoy is four cables beyond it.
+
+As you cross the line the hoy slips her mooring. Her people take about a minute to make sail;
+then she bears away onto a reach and gathers way over two or three minutes, to four knots. Her
+course is somewhere between 60 and 150 degrees off the wind, on either tack, and you do not know
+which until she goes.
+
+Your task is the one Steel's *Seamanship* (1794) describes for laying a ship aboard under way:
+come up in her wake, range up on her quarter, and close her side to side. Then grapple and board
+her.
+
+## Matching her speed
+
+Under topsails in force 4, Apollo makes five to six knots on a reach: enough to catch the hoy,
+too much to lie alongside her. The grapnels hold only when the two are within a knot of the same
+speed, and best within half a knot. Slow her without taking sail in:
+
+- `shiver the main topsail` (and the fore and mizzen topsails, and the spanker) spills a sail's
+  wind. Each sail shivered takes off about half a knot to a knot. See [Sails](sails.md).
+- `back the mizzen topsail` braces it aback, so the wind presses on its forward side and holds
+  her back. This was the period way for a faster ship to keep station on a slower one.
+- `fill the main topsail`, or `fill the sails`, draws again.
+
+Steering a few degrees off her course also closes or opens the gap between the two hulls.
+
+## Coming alongside
+
+How hard the hulls meet is measured by the speed between them, not the frigate's own speed:
+
+- Up to half a knot: a gentle touch, no harm done.
+- Half a knot to a knot and a half: a firm knock, reported but costing nothing.
+- More than a knot and a half: a hard blow. It adds 15 minutes to your time, as touching a buoy
+  does.
+
+The frigate is about ten times the hoy's weight, so the hoy gives way when pressed: the hulls
+never pass through each other.
+
+## Grapnels and boarders
+
+- `grapple her` (or `throw the grapnels`). The first lieutenant refuses if she is not alongside
+  (rail to rail more than 8 metres), if there is more than a knot between your speeds, or if your
+  heads are more than 30 degrees apart, and says which.
+- The grapnels are thrown by hand, one about every 15 seconds, from the forecastle and the
+  quarterdeck in turn. Each holds or misses: more often the closer and the steadier you lie.
+- When one holds forward and one aft, the lines are hauled taut and lashed, which takes half a
+  minute: "Fast, sir, fore and aft." The hoy's people let fly her sheets, and she lies lashed
+  alongside and goes where the frigate goes.
+- Before she is fast, if the gap opens past 12 metres or the speeds part by more than a knot,
+  the lines that hold are torn away, and you must grapple again.
+- `boarders away` when she is fast. A minute later: "Boarders aboard her, sir. The hoy is ours."
+  The exercise is finished, timed from the start line.
+- `cast off` lets her go. It is refused while the boarders are aboard her.
+
+## The god view
+
+The hoy is drawn as an orange hull pointed along her heading, with an arrow of a minute's run
+when she is under way and her state and speed beside her. The Sea trial panel says how the chase
+stands.
+
+## A note on history
+
+The game makes this a training exercise. The research found no record of the Royal Navy
+practising boarding against another vessel while working up: crews drilled boarders on deck,
+and the usual way to take a small vessel was a gun to bring her to and a boat to board her. It
+did happen for real: in June 1810 escaped French prisoners carried the *Union* powder hoy out
+of the Hamoaze and reached France, and the cruisers sent after her missed her.
+See `docs/references/boarding-under-way.md`.
+
+Next: [Working up](working-up.md).

@@ -25,6 +25,10 @@ Each starts with Apollo under topsails, three cables short of the start line.
 - `npm start bring-to`: cross the start line between the larboard and starboard start buoys,
   work up to the mark boat seven cables to windward of it, heave to within two cables of her, and
   hold that station for three minutes.
+- `npm start hoy`: board the hoy. She lies moored to her buoy four cables to leeward of the
+  start line, and you run down toward it. As you cross the line she slips her buoy and stands
+  away on a reach at four knots. Chase her, lay her aboard, grapple and board her. See
+  [Boarding the hoy](boarding.md).
 
 To sail them all on one sea, in the order you choose, with the day's results kept, see
 [Working up](working-up.md): `npm start working-up`.
@@ -93,4 +97,4 @@ An accomplished trial is graded by her time, penalties included, against par:
 A trial finished outside the time allowed is not accomplished. `course` shows the result once she
 has finished.
 
-Next: [Working up](working-up.md).
+Next: [Boarding the hoy](boarding.md).

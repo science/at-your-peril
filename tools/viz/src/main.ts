@@ -505,6 +505,11 @@ function trialPanel(frame: Frame): void {
       rows.push(`<div>${i + 1}. ${what}: ${split ? t(split.elapsed) : p.started && p.leg === i ? "<i>next</i>" : "—"}</div>`);
     });
     rows.push(`<div>finish: ${p.finished ? t(p.elapsed ?? 0) : p.started && p.leg >= ex.legs.length ? "<i>next</i>" : "—"}</div>`);
+  } else if (ex.kind === "board") {
+    const hoy = frame.objects?.find((o) => o.id === ex.boarding?.vessel);
+    rows.push(`<div>start: ${p.started ? "crossed" : "<i>next</i>"}</div>`);
+    rows.push(`<div>the hoy: ${hoy?.motion?.state ?? "?"}${hoy?.motion?.state === "under way" ? `, ${(hoy.motion.speed / 0.514444).toFixed(1)} kn` : ""}</div>`);
+    rows.push(`<div>${ex.boarding?.taken ? "<b>taken</b>" : ex.boarding?.fast ? "fast alongside" : p.started ? "<i>chase her, lay her aboard</i>" : "—"}</div>`);
   } else if (ex.station) {
     rows.push(`<div>station: within ${Math.round(ex.station.within)} m, under ${ex.station.maxSpeed} m/s, for ${ex.station.hold} s</div>`);
     rows.push(`<div>held: ${Math.round(p.held ?? 0)} s</div>`);

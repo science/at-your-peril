@@ -102,4 +102,20 @@ yards, for light and moderate winds from astern. They draw only with the wind ab
 that is, coming from behind her side. With the wind forward of the beam they do no good and
 strain the booms, and the master will propose taking them in.
 
+## Shivering a sail
+
+To slow her without taking sail in, shiver a sail: the yards are braced round until the sail
+lies edge-on to the wind, so it flaps ("shivers") and draws nothing. Fill it, and it draws again
+at once. Taking in sail takes the hands minutes; shivering takes moments, which is why it is the
+way to match another vessel's speed when ranging up alongside her.
+
+- `shiver the main topsail`: also the fore and mizzen topsails, and the spanker. A topsail is
+  shivered with its mast's other square sails, because they are braced together.
+- `fill the main topsail` draws again; `fill the sails` fills every sail shivered.
+
+As a guide, in force 4 on a reach under topsails she makes about 6 knots. With the main topsail
+shivered, about 5; with all three topsails shivered, about 4; with the spanker shivered as well,
+about 3½. Shivering is refused while she is going about or hove to, because the yards are
+braced for that.
+
 Next: [Time and pausing](time.md).

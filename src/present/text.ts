@@ -91,6 +91,8 @@ function orderDone(e: GameEvent, world: World): string | null {
   return null;
 }
 
+const capital = (x: string) => x.charAt(0).toUpperCase() + x.slice(1);
+
 export function describeEvent(e: GameEvent, world: World): string | null {
   const d = e.data ?? {};
   switch (e.type) {
@@ -135,11 +137,22 @@ export function describeEvent(e: GameEvent, world: World): string | null {
     }
     case "ContactEnded": return null;
     case "StartCrossed": return "We're across the line, sir, and I've noted the time.";
+    case "GrapnelThrown": return d.held ? `A grapnel holds ${d.forward ? "forward" : "aft"}, sir.` : `Missed ${d.forward ? "forward" : "aft"}, sir. Haul in and throw again.`;
+    case "Fast": return "Fast, sir, fore and aft. She's lashed alongside.";
+    case "GrapnelsParted": return `The grapnel ${Number(d.held) > 1 ? "lines have" : "line has"} parted, sir! She's away from us.`;
+    case "Boarded": return `Boarders aboard her, sir. ${capital(String(d.name ?? objectName(world, d.object)))} is ours.`;
+    case "Struck": return d.how === "hard" ? `We've struck ${objectName(world, d.object)} hard, sir!`
+      : d.how === "firm" ? `We've come against ${objectName(world, d.object)}, sir: a hard knock, but no harm done.`
+      : `We're touching ${objectName(world, d.object)}, sir: gently.`;
+    case "QuarrySlipped": return `${capital(String(d.name))} has slipped her buoy, sir, and is making sail. She bears away to the ${compassName(Number(d.course))}.`;
     case "MarkRounded": return `${objectName(world, d.mark)} rounded, sir: ${duration(Number(d.elapsed))}.`;
     case "GatePassed": return `Through the gate, sir: ${duration(Number(d.elapsed))}.`;
     case "WrongSide": return `We've gone the wrong side of ${objectName(world, d.mark)}, sir! It's to be left to ${d.side}. We must go back round it.`;
     case "FinishEarly": return `That's the line, sir, but ${objectName(world, d.next)} is still to round.`;
-    case "PenaltyTaken": return `${cap(minutesWords(Number(d.seconds)))} added for touching ${objectName(world, d.object)}, sir.`;
+    case "PenaltyTaken": {
+      const vessel = !!world.objects.find((o) => o.id === d.object)?.motion; // the quarry is struck, not touched
+      return `${cap(minutesWords(Number(d.seconds)))} added for ${vessel ? "striking" : "touching"} ${objectName(world, d.object)}, sir.`;
+    }
     case "TimeExpired": return `The time allowed is run out, sir: ${allowedWords(Number(d.limit ?? world.exercise?.limit))}.`;
     case "StationTaken": return "Hove to by our station, sir. Holding her here.";
     case "StationLost": return "She's drifted off her station, sir.";

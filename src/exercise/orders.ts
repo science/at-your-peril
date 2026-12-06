@@ -91,6 +91,11 @@ export function trialOrders(world: World, ex = world.exercise): string[] {
     });
     const same = c.finish[0] === c.start[0] && c.finish[1] === c.start[1];
     steps.push(`and finish between ${obj(c.finish[0]).name} and ${obj(c.finish[1]).name}${same ? "" : `, ${where(line, waypoint(c, world.objects, c.legs.length), "the start")}`}.`);
+  } else if (ex.kind === "board") {
+    const b = ex.boarding, [a, z] = [obj(b.start[0]), obj(b.start[1])], hoy = obj(b.vessel);
+    steps.push(`sail between ${a.name} and ${z.name}, which mark the start;`);
+    steps.push(`chase ${hoy.name}, ${OBJECT_KINDS[hoy.kind].describe}, now at her buoy ${where({ x: (a.x + z.x) / 2, y: (a.y + z.y) / 2 }, hoy, "the start")}, who will slip and stand away as you cross the start;`);
+    steps.push(`lay her aboard, grapple her, and board her.`);
   } else {
     const s = ex.station, o = obj(s.object), hold = Math.round(s.hold / 60);
     if (s.start) {
@@ -117,7 +122,7 @@ export function trialOrders(world: World, ex = world.exercise): string[] {
 /** Where a station lies: the middle of its start line, or the object it is kept by. */
 export function stationPoint(world: World, ex: Exercise): Pt {
   const at = (id: string) => world.objects.find((o) => o.id === id)!;
-  const line = ex.kind === "course" ? ex.course.start : ex.station.start;
+  const line = ex.kind === "course" ? ex.course.start : ex.kind === "board" ? ex.boarding.start : ex.station.start;
   if (!line) return at((ex as Exercise & { kind: "station" }).station.object);
   const [a, b] = [at(line[0]), at(line[1])];
   return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };

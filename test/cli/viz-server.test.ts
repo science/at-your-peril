@@ -129,3 +129,43 @@ describe("the visualizer's live link", () => {
     expect((await fetch(`${server.url}../../etc/passwd`)).status).not.toBe(200);
   });
 });
+
+describe("the visualizer at the close of a day of working up", () => {
+  const result = { trial: "narrows", title: "The narrows", accomplished: true, grade: "creditable" as const, reason: null, elapsed: 3000, penalties: 0, total: 3000, touches: 0, par: 2800, limit: 5400, splits: [] };
+
+  it("a command that changes the world with the clock stopped still reaches the page: the letters", async () => {
+    const { createBoard } = await import("../../src/exercise/board.ts");
+    const s = createSession(createBoard(1, { par: false }), { scenario: "working-up", seed: 1 });
+    server = await startVizServer(s, { port: 0, liveHz: 20 });
+    const page = await connect(server.wsUrl);
+    await page.waitFor((m) => m.type === "live");
+    await new Promise((r) => setTimeout(r, 200)); // past the first refresh, so only the command can send another
+    s.clock.world.board!.results.push(result);
+    execute(s, "that will do for today"); // no step: the clock stays stopped
+    const live = await page.waitFor((m) => m.type === "live" && !!(m.frame as Frame).board?.ended);
+    expect((live.frame as Frame).board!.letters!.map((l) => l.from)).toEqual(["the Port Admiral"]);
+    page.ws.close();
+  });
+
+  it("the next day is a new world: the page is greeted again and its history starts afresh", async () => {
+    const { createBoard } = await import("../../src/exercise/board.ts");
+    const s = createSession(createBoard(1, { par: false }), { scenario: "working-up", seed: 1 });
+    server = await startVizServer(s, { port: 0, liveHz: 20 });
+    execute(s, "wait 2");
+    s.clock.world.board!.results.push(result);
+    execute(s, "that will do for today");
+    const page = await connect(server.wsUrl);
+    await page.waitFor((m) => m.type === "hello");
+    const n = page.msgs.length;
+    execute(s, "tomorrow");
+    execute(s, "wait 1");
+    await page.waitFor((m) => page.msgs.indexOf(m) >= n && m.type === "hello");
+    const after = page.msgs.slice(page.msgs.findIndex((m, i) => i >= n && m.type === "hello"));
+    const fresh = frames(after);
+    expect(fresh.length).toBeGreaterThan(0);
+    expect(fresh.every((f) => f.t <= 60)).toBe(true); // only the new day's frames
+    const live = await page.waitFor((m) => page.msgs.indexOf(m) >= n && m.type === "live" && (m.frame as Frame).board?.day === 2);
+    expect((live.frame as Frame).board!.ended).toBe(false);
+    page.ws.close();
+  });
+});

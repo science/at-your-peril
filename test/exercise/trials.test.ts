@@ -13,7 +13,7 @@ const names = Object.keys(TRIALS);
 
 describe("the sea-trials library", () => {
   it("has the five trials and the tidal variant", () => {
-    expect(names).toEqual(["windward-leeward", "out-and-back", "out-and-back-tide", "triangle", "narrows", "bring-to"]);
+    expect(names).toEqual(["windward-leeward", "out-and-back", "out-and-back-tide", "triangle", "narrows", "bring-to", "hoy"]);
   });
 
   it("every trial sets out buoys and names only buoys that are there", () => {
@@ -25,7 +25,8 @@ describe("the sea-trials library", () => {
       const ex = w.exercise!;
       const named = ex.kind === "course"
         ? [...ex.course.start, ...ex.course.finish, ...ex.course.legs.flatMap((l) => (l.kind === "mark" ? [l.mark] : l.ends))]
-        : [ex.station.object, ...(ex.station.start ?? [])];
+        : ex.kind === "station" ? [ex.station.object, ...(ex.station.start ?? [])]
+        : [ex.boarding.vessel, ex.boarding.buoy, ...ex.boarding.start];
       for (const id of named) expect(ids.has(id), `${name}: ${id}`).toBe(true);
     }
   });
@@ -35,7 +36,8 @@ describe("the sea-trials library", () => {
     expect(createTrial("out-and-back", 1, { par: false }).current).toEqual({ east: 0, north: 0 });
   });
 
-  for (const name of names) {
+  // The hoy's par is the master's own chase, which comes with his laying her aboard (the-hoy.md, H5).
+  for (const name of names.filter((n) => n !== "hoy")) {
     it(`par: the master sails "${name}" cleanly, touching nothing`, () => {
       const w = createTrial(name, 1, { par: false });
       const par = computePar(w);
@@ -165,7 +167,7 @@ describe("judging a trial in the world", () => {
         expect(w.exercise!.progress.started, `${name}${plain ? " with plain sail" : ""}`).toBe(true);
         const ex = w.exercise!;
         // Where she crossed: well inside both ends (a cable-wide margin of 50 m at either end).
-        const [a, b] = (ex.kind === "course" ? ex.course.start : ex.station.start!).map((id) => w.objects.find((o) => o.id === id)!);
+        const [a, b] = (ex.kind === "course" ? ex.course.start : ex.kind === "board" ? ex.boarding.start : ex.station.start!).map((id) => w.objects.find((o) => o.id === id)!);
         const len = Math.hypot(b!.x - a!.x, b!.y - a!.y);
         const f = ((w.ship.x - a!.x) * (b!.x - a!.x) + (w.ship.y - a!.y) * (b!.y - a!.y)) / (len * len);
         expect(f * len, `${name}${plain ? " with plain sail" : ""}`).toBeGreaterThan(50);

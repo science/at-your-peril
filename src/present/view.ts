@@ -52,7 +52,7 @@ export interface SightedMark {
 
 export interface TrialView {
   title: string;
-  next: { name: string; side: Hand | null; what: "start" | "mark" | "gate" | "finish" | "station"; bearingName: string; rangeCables: number } | null;
+  next: { name: string; side: Hand | null; what: "start" | "mark" | "gate" | "finish" | "station" | "vessel"; bearingName: string; rangeCables: number } | null;
   /** Seconds since the start (null before it). */
   elapsed: number | null;
   penalties: number;

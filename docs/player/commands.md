@@ -25,6 +25,7 @@ Type help <topic> for any of these:
   time       the clock, rates, next and wait, auto-pause
   officers   who speaks up and why, answering their questions, silencing them
   trials     the buoy courses: written orders, marks, rounding, penalties, par
+  boarding   chase the hoy, lay her aboard at her speed, grapple and board her
   working-up every trial on one sea, in the order you choose: begin, give up, the day's results
   status     what each part of the status line and the reports means
   speech     plain speech, the three tiers, keys, 'I don't understand'
@@ -135,6 +136,12 @@ Studding sails only draw with the wind abaft the beam (behind her side); forward
 they do no good and strain the booms, and the master will say so.
 
 Making or taking in sail takes the crew minutes, not seconds.
+
+To slow her without taking sail in, shiver a sail: its yards are braced to the wind and it
+spills what it would draw. This is how she matches another vessel's speed alongside.
+  shiver the main topsail     the fore, main and mizzen topsails (with their mast's other square
+                              sails), and the spanker
+  fill the main topsail       draw again; "fill the sails" fills every one shivered
 More: docs/player/sails.md
 ```
 
@@ -233,6 +240,37 @@ The rules:
     (at or inside par, no touches), creditable (within 15% of par), or satisfactory.
     The course command gives the result once she has finished.
 More: docs/player/sea-trials.md
+```
+
+## help boarding: Boarding the hoy
+
+Also found by: hoy, grapple, grapnels, boarders, cast. The guide's page: [Boarding the hoy](boarding.md).
+
+```text
+BOARDING THE HOY
+
+The dockyard hoy lies moored to her buoy beyond a start line:
+  npm start hoy
+As you cross the line she slips her buoy, makes sail, and after two or three minutes stands away
+on a reach at four knots. Catch her, range up alongside at her speed, grapple and board her.
+
+  grapple her                 throw the grapnels ("throw the grapnels"): only alongside, rail to
+                              rail 8 m or less, within a knot of her speed, heads within 30°
+  boarders away               when she is fast ("away boarders"): a minute later she is taken
+  cast off                    let go the grapnels; not while the boarders are aboard her
+  shiver the main topsail     spill a sail's wind to slow her (see help sails)
+  back the mizzen topsail     brace it aback to hold her back; "fill the mizzen topsail" again
+
+How it goes:
+  - The grapnels go across one about every 15 seconds. Each may hold or miss: more often close
+    alongside and at her speed. When one holds forward and one aft, the lines are hauled taut
+    and she is lashed alongside: "Fast, sir, fore and aft."
+  - If the gap opens past 12 m, or the speeds part by more than a knot, before she is fast, the
+    lines part and you must grapple again.
+  - Coming against her: up to half a knot faster than she is going is a gentle touch, to a knot
+    and a half a firm knock; beyond that a hard blow, which adds 15 minutes as a buoy does.
+  - Finished when the boarders report her taken; the time runs from the start line.
+More: docs/player/boarding.md
 ```
 
 ## help working-up: Working up

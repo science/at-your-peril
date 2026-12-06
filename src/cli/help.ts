@@ -133,9 +133,15 @@ Studding sails only draw with the wind abaft the beam (behind her side); forward
 they do no good and strain the booms, and the master will say so.
 
 Making or taking in sail takes the crew minutes, not seconds.
+
+To slow her without taking sail in, shiver a sail: its yards are braced to the wind and it
+spills what it would draw. This is how she matches another vessel's speed alongside.
+  shiver the main topsail     the fore, main and mizzen topsails (with their mast's other square
+                              sails), and the spanker
+  fill the main topsail       draw again; "fill the sails" fills every one shivered
 ${more("sails.md")}`,
     examples: { orders: ["make sail topsails", "topsails", "set plain sail", "reef topsails", "make sail all sail", "set studding sails",
-      "shorten sail", "take in sail", "make more sail", "take another reef", "shake out a reef", "make all sail she can carry"], commands: ["sails"] },
+      "shorten sail", "take in sail", "make more sail", "take another reef", "shake out a reef", "make all sail she can carry"], commands: ["sails", "shiver the main topsail", "fill the main topsail", "fill the sails"] },
   },
   {
     id: "time", title: "Time and pausing", aliases: ["clock", "pause", "next", "wait", "speed", "autopause", "rate"],
@@ -234,6 +240,36 @@ The rules:
     The course command gives the result once she has finished.
 ${more("sea-trials.md")}`,
     examples: { orders: ["round No. 1 to larboard", "make for No. 2", "bring to by the mark boat", "sail the course", "round the weather mark to larboard"], commands: ["orders", "course", "marks"] },
+  },
+  {
+    id: "boarding", title: "Boarding the hoy", aliases: ["hoy", "grapple", "grapnels", "boarders", "cast"],
+    summary: "chase the hoy, lay her aboard at her speed, grapple and board her",
+    guide: "boarding.md",
+    body: `BOARDING THE HOY
+
+The dockyard hoy lies moored to her buoy beyond a start line:
+  npm start hoy
+As you cross the line she slips her buoy, makes sail, and after two or three minutes stands away
+on a reach at four knots. Catch her, range up alongside at her speed, grapple and board her.
+
+  grapple her                 throw the grapnels ("throw the grapnels"): only alongside, rail to
+                              rail 8 m or less, within a knot of her speed, heads within 30°
+  boarders away               when she is fast ("away boarders"): a minute later she is taken
+  cast off                    let go the grapnels; not while the boarders are aboard her
+  shiver the main topsail     spill a sail's wind to slow her (see help sails)
+  back the mizzen topsail     brace it aback to hold her back; "fill the mizzen topsail" again
+
+How it goes:
+  - The grapnels go across one about every 15 seconds. Each may hold or miss: more often close
+    alongside and at her speed. When one holds forward and one aft, the lines are hauled taut
+    and she is lashed alongside: "Fast, sir, fore and aft."
+  - If the gap opens past 12 m, or the speeds part by more than a knot, before she is fast, the
+    lines part and you must grapple again.
+  - Coming against her: up to half a knot faster than she is going is a gentle touch, to a knot
+    and a half a firm knock; beyond that a hard blow, which adds 15 minutes as a buoy does.
+  - Finished when the boarders report her taken; the time runs from the start line.
+${more("boarding.md")}`,
+    examples: { commands: ["grapple her", "boarders away", "cast off", "back the mizzen topsail"] },
   },
   {
     id: "working-up", title: "Working up", aliases: ["board", "begin", "abandon", "stations", "exercises", "work"],

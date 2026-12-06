@@ -65,7 +65,7 @@ describe("the working-up board", () => {
         const ex = s.exercise;
         const path = ex.kind === "course"
           ? Array.from({ length: ex.course.legs.length + 2 }, (_, k) => waypoint(ex.course, w.objects, k - 1))
-          : [s.start, obj(w, ex.station.object)];
+          : [s.start, obj(w, ex.kind === "board" ? ex.boarding.vessel : ex.station.object)];
         path.unshift(s.start);
         for (const o of w.objects) {
           if (stationOf(o.id) === s.id) continue;

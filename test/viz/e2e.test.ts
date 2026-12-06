@@ -339,4 +339,56 @@ describe.skipIf(!RUN)("the god-view page on the working-up board", () => {
     if (SHOTS) { mkdirSync(SHOTS, { recursive: true }); await page.screenshot({ path: join(SHOTS, "board.png") }); }
     expect(errors).toEqual([]);
   });
+
+  it("at the close of the day shows the Port Admiral's letter in the Orders panel; the next day starts afresh", async () => {
+    session.clock.world.board!.results.push({ trial: "narrows", title: "The narrows", accomplished: true, grade: "creditable", reason: null, elapsed: 1500, penalties: 0, total: 1500, touches: 0, par: 1400, limit: 1800, splits: [] });
+    execute(session, "that will do for today");
+    await page.waitForFunction(() => /A letter from the Port Admiral/.test(document.querySelector("#orders")?.textContent ?? ""), undefined, { timeout: 10_000 });
+    expect((await page.textContent("#orders")) ?? "").toMatch(/The narrows was performed/);
+    if (SHOTS) await page.screenshot({ path: join(SHOTS, "letters.png") });
+    execute(session, "tomorrow");
+    execute(session, "wait 1");
+    await page.waitForFunction(() => /Day 2/.test(document.querySelector("#board")?.textContent ?? ""), undefined, { timeout: 10_000 });
+    expect((await page.textContent("#orders")) ?? "").toMatch(/By the Port Admiral at Plymouth/);
+    expect(errors).toEqual([]);
+  });
+});
+
+describe.skipIf(!RUN)("the god-view page in the hoy trial", () => {
+  let browser: Browser, page: Page, server: VizServer, session: ReturnType<typeof createSession>;
+  const errors: string[] = [];
+
+  beforeAll(async () => {
+    const { createTrial } = await import("../../src/exercise/trials.ts");
+    session = createSession(createTrial("hoy", 1, { par: false }), { scenario: "hoy", seed: 1, autoPause: false });
+    server = await startVizServer(session, { port: 0, staticDir: PAGE, liveHz: 10 });
+    execute(session, "sail the course");
+    for (let i = 0; i < 30 && !session.clock.world.exercise!.progress.started; i++) execute(session, "wait 1");
+    execute(session, "wait 3"); // the hoy under way
+    const { chromium } = loadPlaywright();
+    browser = await chromium.launch({ args: ["--use-gl=swiftshader", "--enable-unsafe-swiftshader"] });
+    page = await browser.newPage({ viewport: { width: 1400, height: 900 }, deviceScaleFactor: 1 });
+    page.on("pageerror", (e) => errors.push(String(e)));
+    page.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
+    await page.goto(server.url);
+    await page.waitForFunction(() => {
+      const v = (window as unknown as { __viz?: VizHandle }).__viz;
+      return !!v && v.connected && v.store.history.length > 10 && v.renders > 5;
+    }, undefined, { timeout: 30_000 });
+  }, 120_000);
+
+  afterAll(async () => {
+    await browser?.close();
+    await server?.close();
+  });
+
+  it("draws the hoy under way, and the trial panel says how the chase stands", async () => {
+    await page.waitForTimeout(500);
+    const trial = (await page.textContent("#trial")) ?? "";
+    expect(trial).toMatch(/Board the hoy/);
+    expect(trial).toMatch(/the hoy: under way, 4\.0 kn/);
+    expect(trial).toMatch(/chase her, lay her aboard/);
+    if (SHOTS) { mkdirSync(SHOTS, { recursive: true }); await page.screenshot({ path: join(SHOTS, "hoy.png") }); }
+    expect(errors).toEqual([]);
+  });
 });

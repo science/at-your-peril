@@ -118,6 +118,8 @@ export interface ObjectFrame {
   height: number;
   /** Something is in contact with it now. */
   touching: boolean;
+  /** A vessel's motion (added 2026-12-05, the hoy): moored, under way, lashed or lying to; speed (m/s) and course (deg). */
+  motion?: { state: string; speed: number; course: number };
 }
 
 export interface BoardFrame {
@@ -150,7 +152,8 @@ export interface BoardFrame {
 export interface ExerciseFrame {
   trial: string;
   title: string;
-  kind: "course" | "station";
+  /** "board" (added 2026-12-05): chase the hoy and board her; `station` is null, `boarding` says how it stands. */
+  kind: "course" | "station" | "board";
   /** Start and finish lines' ends; a station has a start line (if any) and no finish. */
   start: [Pt, Pt] | null;
   finish: [Pt, Pt] | null;
@@ -161,6 +164,8 @@ export interface ExerciseFrame {
   /** How far off the master rounds a mark (m). */
   clearance: number;
   station: { at: Pt; within: number; hold: number; maxSpeed: number } | null;
+  /** For a boarding (added 2026-12-05): the quarry's id, and whether she is fast alongside and taken. */
+  boarding?: { vessel: string; fast: boolean; taken: boolean };
   progress: {
     started: boolean;
     /** The leg in hand (index into legs; legs.length once all are done). */
@@ -261,6 +266,7 @@ export function snapshot(world: World, events: GameEvent[] = []): Frame {
     objects: world.objects.map((o) => ({
       id: o.id, name: o.name, kind: o.kind, pose: { x: o.x, y: o.y, heading: o.heading },
       footprint: { ...o.footprint }, height: o.height, touching: !!world.contacts.touching[o.id],
+      ...(o.motion ? { motion: { state: o.motion.state, speed: o.motion.speed, course: o.motion.course } } : {}),
     })),
     exercise: exerciseFrame(world),
     board: boardFrame(world),
@@ -417,6 +423,16 @@ function exerciseFrame(world: World): ExerciseFrame | null {
   const startT = p.started ? p.startT : null;
   const elapsed = startT === null ? null : (p.finishT ?? world.t) - startT;
   const total = p.finished && startT !== null ? p.finishT! - startT + p.penalties : null;
+  if (ex.kind === "board") {
+    const b = ex.boarding, line: [Pt, Pt] = [at(b.start[0]), at(b.start[1])];
+    return {
+      ...base, kind: "board", start: line, finish: null, legs: [], clearance: 0,
+      path: [{ x: (line[0].x + line[1].x) / 2, y: (line[0].y + line[1].y) / 2 }, at(b.vessel)],
+      station: null,
+      boarding: { vessel: b.vessel, fast: ex.progress.fast, taken: ex.progress.taken },
+      progress: { started: p.started, leg: 0, elapsed, penalties: p.penalties, finished: p.finished, total, splits: [], held: null },
+    };
+  }
   if (ex.kind === "station") {
     const line: [Pt, Pt] | null = ex.station.start ? [at(ex.station.start[0]), at(ex.station.start[1])] : null;
     return {

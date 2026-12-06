@@ -1,9 +1,8 @@
 # The Hulk: Lay Her Alongside and Grapple
 
-Status: **proposed** (2026-12-05), for the user's approval before any of it is built. This is
-the detailed plan for steps B2 to B5 of `working-up.md` (model 5). Step B1, the research, is
-done: `docs/references/hulk-drift-and-boarding.md`. Where this file and `working-up.md` differ,
-this file holds.
+Status: **superseded** (2026-12-05) by `the-hoy.md`: the user proposed a quarry under sail, and a
+hulk cannot sail. Kept for its models of contact, grapnels and the master's approach, which the
+hoy plan reuses. Research: `docs/references/hulk-drift-and-boarding.md`.
 
 ## Target
 
