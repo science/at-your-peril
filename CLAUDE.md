@@ -101,7 +101,11 @@ Record new decisions in `docs/design/decisions.md` as they are made.
   aboard" (the master, `src/crew/alongside.ts`: chases for her quarter, ranges up on her lee side,
   matches her speed by spilling sails; par is his run); "grapple her", "boarders away", "cast
   off" (`src/orders/grapnels.ts`). Demo `test/cli/hoy-demo.test.ts`. `the-hulk.md` is superseded.
-  **Next: H6**: the hoy as a station on the working-up board, her course drawn per day.
+  H6 (the user's decisions, 2026-12-05): the hoy keeps her angle to the wind as it shifts, and
+  working up comes in parts (`src/exercise/parts.ts`). Part 1 is the five sailing trials; part 2,
+  the user's "day 2 of the shake-down", is the hoy, with gunnery and more to join it. Each day's
+  board holds the first part with anything wanting; the Admiralty writes when every part is done.
+  `npm start working-up -- --station hoy` lays part 2. Research: `docs/references/boarding-in-action.md`.
 - **Also waiting on the user:** `docs/review/lieutenant-labels.txt`, now only the 15 close calls,
   nearly all the first lieutenant's "we gain nothing on the mark". `npx tsx
   src/cli/lieutenant-corpus.ts import` reads the labels back. Their UAT journals under
@@ -289,9 +293,9 @@ These project-specific rules apply on top of the cycle above:
 `./scripts/test.sh unit|typecheck|trials|viz`. For a single file, `npx vitest run <path>`. Do not
 run test runners by hand when the script covers them.
 
-**Test counts** (keep these current when adding tests): 1832 in 97 files, plus 14 browser tests and
-1 live Jev test skipped by default: architecture 4, cli 159, command 1095, contact 13, core 51, crew
-37, exercise 85, inspect 21, objects 9, orders 174, present 19, sailing 53, sea 3, ship 25, time 14,
+**Test counts** (keep these current when adding tests): 1848 in 97 files, plus 14 browser tests and
+1 live Jev test skipped by default: architecture 4, cli 161, command 1095, contact 13, core 51, crew
+37, exercise 97, inspect 21, objects 11, orders 174, present 19, sailing 53, sea 3, ship 25, time 14,
 trials 19, viz 39, weather 12.
 
 Tests that are slow, costly or that call external services must be **skipped by default** and

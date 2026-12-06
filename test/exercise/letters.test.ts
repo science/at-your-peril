@@ -109,3 +109,36 @@ describe("the letters at the close of the day", () => {
     expect(dayLetters(w2).map((l) => l.from)).toEqual(["the Port Admiral"]);
   });
 });
+
+describe("the letters between the parts of working up", () => {
+  const PART1 = BOARD_STATIONS.filter((s) => s.part === 1).map((s) => s.trial);
+  const only = (...trials: string[]) => progressAfter(newProgress("Apollo"), 1, 45, trials.map((t) => result(t)));
+
+  it("the first part done, the Port Admiral sends her on to the second, boarding the hoy; the Admiralty does not write yet", () => {
+    const w = board(only(...PART1.filter((t) => t !== "narrows")));
+    w.board!.results.push(result("narrows"));
+    const ls = dayLetters(w);
+    expect(ls.map((l) => l.from)).toEqual(["the Port Admiral"]);
+    const t = text(ls[0]!.paragraphs);
+    expect(t).toMatch(/under sail/);
+    expect(t).toMatch(/boarding the hoy/);
+    expect(t).not.toMatch(/ready for sea/);
+  });
+
+  it("the second part done, she is ready for sea, and the Admiralty writes", () => {
+    const w = board(only(...PART1));
+    expect(w.board!.part).toBe(2);
+    w.board!.results.push(result("hoy"));
+    const ls = dayLetters(w);
+    expect(ls.map((l) => l.from)).toEqual(["the Port Admiral", "the Admiralty"]);
+    expect(text(ls[0]!.paragraphs)).toMatch(/ready for sea/);
+  });
+
+  it("a save made complete before the second part existed still sails it, and the Admiralty does not write twice", () => {
+    const w = board({ ...only(...PART1), complete: true });
+    expect(w.board!.part).toBe(2);
+    w.board!.results.push(result("hoy"));
+    expect(dayLetters(w).map((l) => l.from)).toEqual(["the Port Admiral"]);
+  });
+});
+

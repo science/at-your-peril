@@ -56,6 +56,24 @@ The plan is `working-the-sails.md`, R1 to R7. The user decided:
 - **The source texts are committed** to the repository (public domain); copyrighted ones stay
   in the gitignored `docs/references/sources/local/`.
 
+## 2026-12-05 (working up in parts: the hoy is the first exercise of the second; she keeps her angle to the wind)
+
+The user decided two things after the hoy was built:
+
+- **The hoy keeps her angle to the wind,** following its shifts, rather than a compass course
+  fixed when she slips. She stands in for a much larger ship, and the problem must be solvable
+  for the frigate in every case: a hoy whose course stayed fixed while the wind backed could end
+  up too close to the wind for the frigate to come up with her.
+- **A second level follows the first** ("day 2 of the shake-down"), and the hoy is its first
+  task; gunnery and other tasks will be added to it later. In the game this is the second part
+  of working up: each day's board holds the first part with an exercise still wanting, so the
+  second part begins the day after the last exercise under sail is performed. The Port Admiral's
+  letter at the end of the first part orders her to sea again for the second; the Admiralty's
+  letter waits until every part is done. A save completed before the second part existed still
+  sails it, and the Admiralty does not write twice. The game's own word stays "working up"
+  ("shake-down" is a later term). The hoy's angle is drawn per day, 80 to 150 degrees, either
+  tack.
+
 ## 2026-12-05 (boarding: a hoy under sail instead of a drifting hulk; the master lays her aboard)
 
 The user proposed replacing the drifting hulk (`the-hulk.md`, awaiting approval) with a quarry
@@ -74,7 +92,8 @@ speed and grapple. They asked for the idea to be refuted or amended, then built.
   close-hauled would be a long beat in her wake, and a dead run leaves no quarter to range up on.
 - **The research found no record of the navy practising this.** It is a training exercise of
   the game's own; boarders were drilled on deck, and small vessels were taken with a gun and a
-  boat.
+  boat. Boarding in action was real, but usually followed fouling, not a matched-speed approach
+  (`docs/references/boarding-in-action.md`): fighting boardings come later, built on fouling.
 
 Building the master's part (H5) settled these:
 

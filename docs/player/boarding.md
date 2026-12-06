@@ -11,9 +11,14 @@ powder about Plymouth Sound, lies moored to her buoy. Apollo starts under topsai
 to windward of a start line, running down toward it; the hoy's buoy is four cables beyond it.
 
 As you cross the line the hoy slips her mooring. Her people take about a minute to make sail;
-then she bears away onto a reach and gathers way over two or three minutes, to four knots. Her
-course is somewhere between 80 and 150 degrees off the wind, on either tack, and you do not know
-which until she goes.
+then she bears away onto a reach and gathers way over two or three minutes, to four knots. She
+stands away somewhere between 80 and 150 degrees off the wind, on either tack, and you do not
+know which until she goes. She keeps that angle to the wind as it shifts, so the chase can always
+be won (she stands in for a larger ship). In the single trial her angle is always 120 degrees;
+in working up it is drawn afresh each day.
+
+In working up the hoy is the first exercise of the second part, which begins the day after the
+exercises under sail are all performed. See [Working up](working-up.md).
 
 Your task is the one Steel's *Seamanship* (1794) describes for laying a ship aboard under way:
 come up in her wake, range up on her quarter, and close her side to side. Then grapple and board
@@ -94,11 +99,24 @@ stands.
 
 ## A note on history
 
-The game makes this a training exercise. The research found no record of the Royal Navy
-practising boarding against another vessel while working up: crews drilled boarders on deck,
-and the usual way to take a small vessel was a gun to bring her to and a boat to board her. It
-did happen for real: in June 1810 escaped French prisoners carried the *Union* powder hoy out
-of the Hamoaze and reached France, and the cruisers sent after her missed her.
-See `docs/references/boarding-under-way.md`.
+Boarding at sea was real, not only a thing of films. Ships of every size boarded each other in
+action. Nelson's 74, the *Captain*, boarded two Spanish ships at Cape St Vincent in 1797. Broke's
+*Shannon* carried the *Chesapeake* by boarding in 1813, in about ten minutes from the moment he
+crossed. Cochrane's little *Speedy*, with 54 men, boarded and took the 32-gun *Gamo* in 1801.
+
+It rarely went the way this exercise does. In battle, ships usually came together by fouling: one
+had lost a mast or her wheel, could not steer, and swung into her enemy, where anchors, booms or
+rigging caught. Men lashed the two together under fire, and grapnels came after. A ship that ran
+aboard on purpose drove her bow into the enemy's quarter and broke her own bowsprit doing it.
+Boarding mostly finished an enemy already beaten by gunfire. Tried by the side that was losing
+the gunnery, it usually failed. The commonest boarding of all was by boats, at night, against a
+vessel at anchor ("cutting out").
+
+The game makes this a training exercise in the seamanship of laying a ship alongside another
+under way, which Steel's *Seamanship* (1794) describes. No record shows the Royal Navy rehearsing
+it against a vessel while working up: crews drilled as boarders on deck. A hoy was taken for
+real, though: in June 1810 escaped French prisoners carried the *Union* powder hoy out of the
+Hamoaze and reached France, and the cruisers sent after her missed her.
+See `docs/references/boarding-in-action.md` and `docs/references/boarding-under-way.md`.
 
 Next: [Working up](working-up.md).

@@ -4,13 +4,14 @@
  *
  * The Port Admiral writes after any day on which an exercise was attempted: how each went against
  * the time allowed, what happened on passage, and what still wants doing before he can report her
- * ready. When every exercise has been performed to his satisfaction, the Secretary of the
- * Admiralty writes too, directing her to join the Channel Fleet. The prose is coded and works
+ * ready. When a part of working up is done he sends her on to the next; when every part is done,
+ * the Secretary of the Admiralty writes too, directing her to join the Channel Fleet. The prose is coded and works
  * offline; the game master can rewrite it later from the same facts.
  */
 import type { World } from "../orders/world.ts";
 import { sectionName } from "../ship/ship.ts";
 import type { Board, BoardStation } from "./board.ts";
+import { allPartsDone, BOARD_STATIONS, PARTS } from "./parts.ts";
 import { allowedWords, timeWords } from "./orders.ts";
 import { progressAfter, type Letter, type Progress } from "./progress.ts";
 import type { TaskResult } from "./result.ts";
@@ -82,11 +83,19 @@ function wanting(b: Board, p: Progress): BoardStation[] {
   return b.stations.filter((s) => !p.tasks[s.id]?.accomplished);
 }
 
+/** The next part of working up after the day's with an exercise still wanting, if any. */
+function nextPart(b: Board, p: Progress): number | null {
+  const later = BOARD_STATIONS.filter((s) => s.part > b.part && !p.tasks[s.trial]?.accomplished).map((s) => s.part);
+  return later.length ? Math.min(...later) : null;
+}
+
 /** The Port Admiral's letter on the day: each exercise attempted, the incidents, what still wants doing. */
 export function portAdmiralLetter(world: World): Letter {
   const b = boardOf(world);
   const ship = `His Majesty's Ship ${world.ship.name}`;
-  const left = wanting(b, progressToday(b));
+  const today = progressToday(b);
+  const left = wanting(b, today);
+  const next = nextPart(b, today);
   const paragraphs = [
     `Port Admiral's Office, Plymouth. The ${dayWords(b.day)} day of working up.`,
     "Sir,",
@@ -95,7 +104,9 @@ export function portAdmiralLetter(world: World): Letter {
     ...incidents(world, b),
     left.length
       ? `You will exercise your ship's company further at ${andList(left.map((s) => s.called))} before I can report her ready for sea.`
-      : `I am now able to report to their Lordships that ${ship} is in all respects ready for sea.`,
+      : next
+        ? `${cap(PARTS[b.part]!.name)} having been performed to my satisfaction, you will put to sea again tomorrow and exercise your people at ${andList(BOARD_STATIONS.filter((s) => s.part === next).map((s) => s.called))}, according to the orders you will receive.`
+        : `I am now able to report to their Lordships that ${ship} is in all respects ready for sea.`,
     "I am, Sir, your very humble servant,\nthe Port Admiral.",
   ];
   return { day: b.day, from: "the Port Admiral", paragraphs };
@@ -118,14 +129,14 @@ export function admiraltyLetter(world: World): Letter {
 
 /**
  * The letters at the close of the day: none if no exercise was attempted (the day does not count);
- * the Port Admiral's; and the Admiralty's too when nothing is left wanting and working up was not
+ * the Port Admiral's; and the Admiralty's too when every part is done and working up was not
  * already complete.
  */
 export function dayLetters(world: World): Letter[] {
   const b = boardOf(world);
   if (!b.results.length) return [];
   const out = [portAdmiralLetter(world)];
-  if (!b.progress.complete && !wanting(b, progressToday(b)).length) out.push(admiraltyLetter(world));
+  if (!b.progress.complete && allPartsDone(progressToday(b))) out.push(admiraltyLetter(world));
   return out;
 }
 

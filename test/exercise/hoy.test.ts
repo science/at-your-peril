@@ -4,7 +4,7 @@
  * knots, to be chased, laid aboard and boarded.
  */
 import { describe, expect, it } from "vitest";
-import { norm180 } from "../../src/core/angles.ts";
+import { norm180, norm360 } from "../../src/core/angles.ts";
 import { CABLE, KNOT } from "../../src/core/units.ts";
 import { createTrial } from "../../src/exercise/trials.ts";
 import { issueOrder } from "../../src/orders/orders.ts";
@@ -57,6 +57,17 @@ describe("the hoy trial", () => {
     sailUntil(w, 240);
     expect(norm180(hoy.heading - (45 + ex.boarding.offWind))).toBeCloseTo(0, 0);
     expect(hoy.motion!.speed).toBeCloseTo(4 * KNOT, 3);
+  });
+
+  it("under way, she keeps her angle to the wind as it shifts, so the chase can always be won", () => {
+    const w = createTrial("hoy", 1, { par: false });
+    const ex = w.exercise!;
+    if (ex.kind !== "board") throw new Error("not a boarding");
+    issueOrder(w, { kind: "sail-course" });
+    sailUntil(w, 900, (t) => t.includes("StartCrossed"));
+    w.wind.meanDir = norm360(w.wind.meanDir + 40); // a shift of the wind (as the weather's own would move it)
+    stepWorld(w);
+    expect(norm180(hoyOf(w).motion!.course - (w.wind.meanDir + ex.boarding.offWind))).toBeCloseTo(0, 6);
   });
 
   it("until then she stays moored, however near the ship comes", () => {

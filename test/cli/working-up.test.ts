@@ -1,7 +1,8 @@
 /**
  * Working up, played as the captain types it (docs/design/working-up.md, demo script): two days in
  * one game, each exercise sailed by the master on the captain's orders, the Port Admiral's letters
- * at the close of each day, and the Admiralty's when every exercise has been performed.
+ * at the close of each day; the exercises under sail done, the second part of working up the next
+ * day, boarding the hoy; and the Admiralty's letter when every part has been performed.
  *
  * The passages between stations are skipped by putting her at each start, as --station does;
  * par is left out (createBoard's par: false), so the time allowed is set by hand where it matters.
@@ -9,7 +10,11 @@
 import { describe, expect, it } from "vitest";
 import { keepProgress, memoryStore } from "../../src/cli/saves.ts";
 import { createSession, execute, type Session } from "../../src/cli/session.ts";
-import { createBoard, placeAtStation } from "../../src/exercise/board.ts";
+import { BOARD_STATIONS, createBoard, placeAtStation, trialInHand } from "../../src/exercise/board.ts";
+import { newProgress, progressAfter } from "../../src/exercise/progress.ts";
+import type { TaskResult } from "../../src/exercise/result.ts";
+
+const done = (trial: string): TaskResult => ({ trial, title: trial, accomplished: true, grade: "creditable", reason: null, elapsed: 3000, penalties: 0, total: 3000, touches: 0, par: null, limit: null, splits: [] });
 
 const say = (s: Session, line: string) => execute(s, line).join("\n");
 /** Let the test worker breathe between long runs of simulation, so vitest's own messages are answered. */
@@ -33,7 +38,7 @@ async function sail(s: Session, id: string, name: string, order = "sail the cour
 const results = (s: Session) => s.clock.world.board!.results;
 
 describe("working up, the demo script", () => {
-  it("two days: an exercise done, one failed, the letter; the rest the next day, then the Admiralty", async () => {
+  it("three days: an exercise done, one failed, the letter; the rest the next day; then the second part, boarding the hoy", async () => {
     const s = createSession(createBoard(1, { par: false }), { scenario: "working-up", seed: 1 });
     const store = memoryStore();
     keepProgress(s, store);
@@ -78,19 +83,77 @@ describe("working up, the demo script", () => {
     expect(asked).toMatch(/First lieutenant: That is every exercise the Port Admiral set us, sir\. Shall we stand in for the rendezvous, sir\?/);
     expect(say(s, "yes")).toMatch(/Make for the rendezvous/);
 
-    // She arrives; the Port Admiral reports her ready, and the Admiralty sends her to the fleet.
-    let arrived = "";
-    for (let i = 0; i < 10 && !s.clock.world.board!.ended; i++) {
-      if (s.clock.world.officers.inquiry) say(s, "no");
-      arrived += say(s, "next") + "\n";
-    await breathe();
-    }
+    // She arrives; the exercises under sail done, the Port Admiral sends her on to the second part: boarding the hoy.
+    const arrived = await arrive(s);
     expect(arrived).toMatch(/A letter from the Port Admiral/);
+    expect(arrived).toMatch(/The exercises under sail having been performed to my satisfaction, you will put to sea again tomorrow and exercise your people at boarding the hoy/);
+    expect(arrived).not.toMatch(/A letter from the Admiralty/);
+    expect(arrived).toMatch(/Shall we stand out again tomorrow, sir/);
+    expect(store.saved.at(-1)).toMatchObject({ day: 2, complete: false });
+
+    // Day three: the second part of working up, the hoy its one exercise.
+    const third = say(s, "tomorrow");
+    expect(third).toMatch(/The third day of working up, and the first of its second part: laying a vessel aboard and boarding her/);
+    expect(third).toMatch(/moored the dockyard hoy/);
+    expect(say(s, "board")).toMatch(/\[ \] Board the hoy/);
+    expect(say(s, "board")).not.toMatch(/Windward and leeward/);
+  }, 120_000);
+
+  it("the second part: the hoy laid aboard, grappled and boarded; at the rendezvous, ready for sea, and the Admiralty writes", async () => {
+    const part1 = progressAfter(newProgress("Apollo"), 2, 45, BOARD_STATIONS.filter((x) => x.part === 1).map((x) => done(x.trial)));
+    const s = createSession(createBoard(1, { par: false, progress: part1 }), { scenario: "working-up", seed: 1 });
+    const store = memoryStore();
+    keepProgress(s, store);
+    const w = () => s.clock.world;
+    placeAtStation(w(), "hoy");
+    say(s, "begin hoy");
+    say(s, "sail the course");
+    for (let i = 0; i < 20 && !trialInHand(w())?.progress.started; i++) { say(s, "next 2"); await breathe(); }
+    expect(say(s, "lay her aboard")).toMatch(/Lay the hoy aboard, aye aye, sir/);
+    let log = "";
+    for (let i = 0; i < 60 && !log.includes("Alongside, sir"); i++) { log += say(s, "next 5"); await breathe(); }
+    expect(log).toMatch(/Alongside, sir/);
+    expect(say(s, "grapple her")).toMatch(/Grapnels away, sir!/);
+    for (let i = 0; i < 20 && w().grapple?.phase !== "fast"; i++) say(s, "next 1");
+    expect(say(s, "boarders away")).toMatch(/Away boarders/);
+    for (let i = 0; i < 20 && !results(s).length; i++) say(s, "next 1");
+    expect(results(s).at(-1)).toMatchObject({ trial: "hoy", accomplished: true });
+
+    // The first lieutenant: every exercise done; she stands in for the rendezvous.
+    let asked = "";
+    for (let i = 0; i < 10 && !asked.includes("every exercise the Port Admiral set us"); i++) {
+      if (w().officers.inquiry && w().officers.inquiry!.kind !== "board-done") say(s, "no");
+      asked = say(s, "wait 2");
+    }
+    expect(say(s, "yes")).toMatch(/Make for the rendezvous/);
+    const arrived = await arrive(s);
     expect(arrived).toMatch(/ready for sea/);
-    expect(arrived).toMatch(/A letter from the Admiralty[\s\S]*Channel Fleet off Ushant|A letter from the Admiralty[\s\S]*off Ushant/);
+    expect(arrived).toMatch(/A letter from the Admiralty[\s\S]*off Ushant/);
     expect(arrived).toMatch(/We have no further orders yet, sir/);
-    expect(store.saved.at(-1)).toMatchObject({ day: 2, complete: true });
+    expect(store.saved.at(-1)).toMatchObject({ day: 3, complete: true });
     expect(say(s, "save and quit")).toMatch(/Very good, sir/);
     expect(s.quit).toBe(true);
   }, 120_000);
 });
+
+describe("an old save", () => {
+  it("made complete before the second part existed: the day's end asks about tomorrow, for the hoy still wants doing", () => {
+    const part1 = { ...progressAfter(newProgress("Apollo"), 2, 45, BOARD_STATIONS.filter((x) => x.part === 1).map((x) => done(x.trial))), complete: true };
+    const s = createSession(createBoard(1, { par: false, progress: part1 }), { scenario: "working-up", seed: 1 });
+    s.clock.world.board!.results.push({ ...done("hoy"), accomplished: false, grade: null, reason: "abandoned", total: null });
+    const close = say(s, "that will do for today");
+    expect(close).toMatch(/Shall we stand out again tomorrow, sir/);
+    expect(close).not.toMatch(/no further orders/);
+  });
+});
+
+/** Run on until she arrives at the rendezvous and the day ends, answering the officers no. */
+async function arrive(s: Session): Promise<string> {
+  let out = "";
+  for (let i = 0; i < 10 && !s.clock.world.board!.ended; i++) {
+    if (s.clock.world.officers.inquiry) say(s, "no");
+    out += say(s, "next") + "\n";
+    await breathe();
+  }
+  return out;
+}

@@ -154,7 +154,8 @@ describe("a sea trial in the frame", () => {
     const { createBoard, beginStation } = await import("../../src/exercise/board.ts");
     const w = createBoard(1, { par: false });
     let b = snapshot(w).board!;
-    expect(b).toMatchObject({ day: 1, wind: 45, rendezvous: { x: 0, y: 0 } });
+    expect(b).toMatchObject({ day: 1, part: 1, partName: "the exercises under sail", wind: 45, rendezvous: { x: 0, y: 0 } });
+    expect(snapshot(createBoard(1, { par: false, part: 2 })).board).toMatchObject({ part: 2, partName: "laying a vessel aboard and boarding her" });
     expect(b.stations.map((s) => s.id)).toEqual(["windward-leeward", "out-and-back", "triangle", "narrows", "bring-to"]);
     expect(b.stations.every((s) => s.state === "remaining" && s.grade === null)).toBe(true);
     expect(b.orders[0]).toBe("By the Port Admiral at Plymouth.");

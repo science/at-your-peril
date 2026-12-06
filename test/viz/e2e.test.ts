@@ -350,6 +350,7 @@ describe.skipIf(!RUN)("the god-view page on the working-up board", () => {
     execute(session, "wait 1");
     await page.waitForFunction(() => /Day 2/.test(document.querySelector("#board")?.textContent ?? ""), undefined, { timeout: 10_000 });
     expect((await page.textContent("#orders")) ?? "").toMatch(/By the Port Admiral at Plymouth/);
+    expect((await page.textContent("#board")) ?? "").toMatch(/part 1: the exercises under sail/);
     expect(errors).toEqual([]);
   });
 });

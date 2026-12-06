@@ -28,7 +28,7 @@ import type { Pt } from "../core/shapes.ts";
 import { legRay, waypoint } from "../exercise/course.ts";
 import { boardOrders, stationPoint, trialOrders } from "../exercise/orders.ts";
 import { bestResult, type Grade, type TaskResult } from "../exercise/result.ts";
-import { trialInHand } from "../exercise/board.ts";
+import { PARTS, trialInHand } from "../exercise/board.ts";
 import { accomplishedTasks } from "../exercise/progress.ts";
 
 export const FRAME_VERSION = 1;
@@ -124,6 +124,9 @@ export interface ObjectFrame {
 
 export interface BoardFrame {
   day: number;
+  /** The part of working up the day's board holds, and its name (2026-12-05; absent in older recordings). */
+  part?: number;
+  partName?: string;
   /** The day's wind, the direction it blows from (deg true). */
   wind: number;
   rendezvous: Pt;
@@ -386,7 +389,7 @@ function boardFrame(world: World): BoardFrame | null {
   if (!b) return null;
   const inHand = trialInHand(world);
   return {
-    day: b.day, wind: b.wind, rendezvous: { ...b.rendezvous },
+    day: b.day, part: b.part, partName: PARTS[b.part]?.name ?? "", wind: b.wind, rendezvous: { ...b.rendezvous },
     stations: b.stations.map((s) => {
       const best = bestResult(b.results.filter((r) => r.trial === s.id));
       const p = stationPoint(world, s.exercise);

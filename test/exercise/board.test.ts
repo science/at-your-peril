@@ -4,7 +4,7 @@
  * abandoned; each day's results are kept.
  */
 import { describe, expect, it } from "vitest";
-import { abandonTrial, beginStation, endDay, placeAtStation, createBoard, dayWind, findStation, progressNow, stationOf, BOARD_STATIONS } from "../../src/exercise/board.ts";
+import { abandonTrial, beginStation, endDay, placeAtStation, createBoard, dayWind, findStation, partOfStation, progressNow, stationOf, BOARD_STATIONS } from "../../src/exercise/board.ts";
 import { waypoint } from "../../src/exercise/course.ts";
 import { newProgress, progressAfter } from "../../src/exercise/progress.ts";
 import { stepWorld, type GameEvent, type World } from "../../src/orders/world.ts";
@@ -274,4 +274,71 @@ describe("par on the board", () => {
       expect(s.exercise.limit).toBe(Math.ceil((s.exercise.par! * 1.5) / 1800) * 1800);
     }
   }, 60_000);
+});
+
+describe("the parts of working up (the user's day 1 and day 2 of the shake-down)", () => {
+  const done = (...trials: string[]) => progressAfter(newProgress("Apollo"), 1, 45, trials.map((t) => ({ ...abandoned(t), accomplished: true, grade: "creditable" as const, reason: null, total: 3000, elapsed: 3000 })));
+  const PART1 = ["windward-leeward", "out-and-back", "triangle", "narrows", "bring-to"];
+
+  it("the first part is the exercises under sail; the second begins with boarding the hoy", () => {
+    expect(BOARD_STATIONS.filter((s) => s.part === 1).map((s) => s.trial)).toEqual(PART1);
+    expect(BOARD_STATIONS.filter((s) => s.part === 2).map((s) => s.trial)).toEqual(["hoy"]);
+  });
+
+  it("each day's board holds the first part with anything still wanting", () => {
+    expect(board().board!.part).toBe(1);
+    const four = createBoard(1, { par: false, progress: done(...PART1.slice(0, 4)) });
+    expect(four.board!.part).toBe(1);
+    expect(four.board!.stations.map((s) => s.id)).toEqual(PART1);
+    const second = createBoard(1, { par: false, progress: done(...PART1) });
+    expect(second.board!.part).toBe(2);
+    expect(second.board!.stations.map((s) => s.id)).toEqual(["hoy"]);
+    expect(second.objects.map((o) => o.id).sort()).toEqual(["hoy/buoy", "hoy/hoy", "hoy/start-l", "hoy/start-r", "rendezvous"]);
+  });
+
+  it("with every part done, the last part is laid again for practice", () => {
+    const w = createBoard(1, { par: false, progress: { ...done(...PART1, "hoy"), complete: true } });
+    expect(w.board!.part).toBe(2);
+  });
+
+  it("the hoy's angle to the wind is drawn for each day: 80 to 150 degrees, either tack, fixed by the seed", () => {
+    const offs = [2, 3, 4, 5, 6, 7, 8, 9].map((day) => {
+      const w = createBoard(3, { par: false, progress: done(...PART1), day });
+      const ex = w.board!.stations[0]!.exercise;
+      if (ex.kind !== "board") throw new Error("not a boarding");
+      return ex.boarding.offWind;
+    });
+    for (const o of offs) {
+      expect(Math.abs(o)).toBeGreaterThanOrEqual(80);
+      expect(Math.abs(o)).toBeLessThanOrEqual(150);
+    }
+    expect(offs.some((o) => o > 0) && offs.some((o) => o < 0)).toBe(true);
+    const again = createBoard(3, { par: false, progress: done(...PART1), day: 5 }).board!.stations[0]!.exercise;
+    expect(again.kind === "board" && again.boarding.offWind).toBe(offs[3]);
+  });
+
+  it("the hoy lies down the wind from the rendezvous; crossing her start line begins the boarding, and she slips", () => {
+    const w = createBoard(1, { par: false, progress: done(...PART1), day: 2 });
+    const b = w.board!, hoy = obj(w, "hoy/hoy");
+    expect(Math.abs(norm180(bearing(b.rendezvous, hoy) - (b.wind + 180)))).toBeLessThan(30);
+    placeAtStation(w, "hoy");
+    expect(beginStation(w, "hoy")).toBeNull();
+    issueOrder(w, { kind: "sail-course" });
+    const seen: string[] = [];
+    for (let i = 0; i < 2400 && !seen.includes("QuarrySlipped"); i++) seen.push(...stepWorld(w).map((e) => e.type));
+    expect(seen).toContain("StartCrossed");
+    expect(seen).toContain("QuarrySlipped");
+    expect(w.exercise?.trial).toBe("hoy");
+  });
+});
+
+
+describe("a station named for UAT", () => {
+  it("names the part that holds it, so the board can be laid with it: the hoy is in the second", () => {
+    expect(partOfStation("hoy")).toBe(2);
+    expect(partOfStation("the narrows")).toBe(1);
+    expect(partOfStation("windward and leeward")).toBe(1);
+    expect(partOfStation("nowhere")).toBeNull();
+    expect(createBoard(1, { par: false, part: 2 }).board!.stations.map((s) => s.id)).toEqual(["hoy"]);
+  });
 });

@@ -181,7 +181,7 @@ export function stepWorld(world: World): GameEvent[] {
   world.tel = tel;
   world.t += DT;
   const t = world.t;
-  for (const o of world.objects) if (o.motion) stepMotion(o, DT, world.current);
+  for (const o of world.objects) if (o.motion) stepMotion(o, DT, world.current, world.wind.meanDir);
   holdLashed(world);
 
   const events: GameEvent[] = crewEvents.map((e) => fromCrew(t, e));
@@ -217,7 +217,7 @@ export function stepWorld(world: World): GameEvent[] {
 function slipQuarry(world: World, b: Boarding): GameEvent {
   const o = world.objects.find((x) => x.id === b.vessel)!;
   const course = norm360(world.wind.meanDir + b.offWind);
-  slip(o, course, b.speed);
+  slip(o, course, b.speed, b.offWind);
   return { t: world.t, type: "QuarrySlipped", significance: 2, data: { object: o.id, name: o.name, course } };
 }
 

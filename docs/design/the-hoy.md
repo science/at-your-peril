@@ -1,6 +1,6 @@
 # The Hoy: Chase Her, Lay Her Aboard and Board
 
-Status: **building** (2026-12-05). This replaces `the-hulk.md`, which planned a drifting hulk,
+Status: **built** (2026-12-05; H1 to H6). This replaces `the-hulk.md`, which planned a drifting hulk,
 because the user proposed a quarry under sail (decision log, 2026-12-05). Where this file,
 `the-hulk.md` and `working-up.md` (model 5) differ, this file holds. Research:
 `docs/references/hulk-drift-and-boarding.md` (laying a ship alongside, grapnels, contact speeds)
@@ -14,10 +14,14 @@ lay up alongside at equal speed, and grapple.
 
 Kept:
 
-- **A quarry under way is the typical boarding.** Steel's *Seamanship* (1794, pp. 340–342)
-  describes laying a ship aboard under way: come up in her wake, range up on her quarter, and
-  close side to side. Boarding a ship at rest, the drifting-hulk plan, was the rarer case (a ship
-  at anchor, p. 344). The proposal is the better exercise.
+- **A quarry under way is the better exercise in seamanship.** Steel's *Seamanship* (1794,
+  pp. 340–342) describes laying a ship aboard under way: come up in her wake, range up on her
+  quarter, and close side to side. It is not how battles usually went (corrected 2026-12-05,
+  `docs/references/boarding-in-action.md`). In action, boarding usually followed fouling: a ship
+  that had lost a mast or her steering swung into her enemy, and the two were held by gear that
+  caught and by lashings, and only then grapnels. Ships ran aboard deliberately bow into quarter,
+  at perhaps 1 to 3 knots, breaking spars. The commonest boarding was by boats against a vessel
+  at anchor. Boarding in a fight belongs to a later milestone, built on fouling.
 - **Slipping the buoy when the frigate starts.** "Slip" is the period word for letting go a
   mooring without weighing it. Starting her at the start line gives every run the same chase.
 - **Equal speed at the moment of grappling.** The grapnels are thrown by hand across a gap of a
@@ -172,8 +176,26 @@ the crew layer cannot see sea objects.
    the captain's part played by `boardingOrders` in `src/exercise/par.ts`: lay her aboard once
    across the line, grapple when he reports her alongside, again if the lines part, boarders away
    when fast. The demo script is `test/cli/hoy-demo.test.ts`.
-6. **H6** presentation: the god view draws her as a hull with her heading, the lines; help, the
-   player guide, the demo test.
+6. **H6** the hoy on the working-up board (built), as the user decided on 2026-12-05:
+   - **She keeps her angle to the wind.** Her course is the mean wind's direction plus her angle
+     (`Motion.offWind`), followed as the wind shifts, so the chase is always winnable: the hoy
+     stands in for a larger ship. A vessel given no angle keeps her compass course.
+   - **A second part of working up** (the user's "day 2 of the shake-down"; the period's words in
+     the game are "the second part of working up"). `src/exercise/parts.ts` gives each board
+     station a part: the five sailing trials are part 1, the hoy part 2, and gunnery and the rest
+     will join part 2 later. Each day's board holds the first part with an exercise still
+     wanting; with every part done, the last is laid again for practice.
+   - **The hoy's station** is a mile and a half down the wind from the rendezvous. Her angle is
+     drawn each day from the seed and the day: 80 to 150 degrees in steps of five, either tack.
+     The single trial keeps 120 degrees.
+   - **The letters.** Part 1 done, the Port Admiral orders her to sea again tomorrow for part 2.
+     Every part done, he reports her ready for sea and the Admiralty writes. A save completed
+     before part 2 existed still sails it, and the Admiralty does not write twice.
+   - **The orders, the god view and the session** name the part: the Port Admiral's orders have a
+     preamble for each part, the board frame carries `part` and `partName`, and the next-day
+     greeting says when a new part begins. `--station hoy` lays the part 2 board for UAT.
+   - The acceptance test `test/cli/working-up.test.ts` plays from part 1 into part 2 and, in a
+     second test, the hoy through to the Admiralty's letter.
 
 ## Out of scope
 

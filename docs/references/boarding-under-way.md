@@ -407,6 +407,10 @@ So the exercise is a game invention. It is plausible, because boarders were stat
 sometimes exercised on deck, and tenders and hoys were at hand in every port. But I found no
 record that it was done, and the period's own practice for taking a small vessel was the boat.
 
+This is about *practising*. Boarding in action was real, between ships under way, frigates and
+ships of the line included: see `boarding-in-action.md` (2026-12-05), which finds it usually
+followed fouling rather than a matched-speed approach.
+
 ## What this means for the game
 
 The hoy is the right quarry: a sloop-rigged Plymouth craft, slow, low and single-masted, with

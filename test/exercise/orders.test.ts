@@ -63,3 +63,23 @@ describe("the orders for a sea trial", () => {
     expect(t).toMatch(/bring to within two cables of her and hold her there three minutes/);
   });
 });
+
+describe("the orders for boarding the hoy", () => {
+  it("the single trial: the hoy moored for the purpose, not buoys laid", () => {
+    const t = text("hoy");
+    expect(t).toMatch(/moored the dockyard hoy/);
+    expect(t).not.toMatch(/laid buoys/);
+  });
+
+  it("on the board's second part: the Port Admiral orders laying a vessel aboard, the hoy his one exercise so far", async () => {
+    const { createBoard } = await import("../../src/exercise/board.ts");
+    const { boardOrders } = await import("../../src/exercise/orders.ts");
+    const w = createBoard(1, { par: false, part: 2 });
+    const t = boardOrders(w).join("\n");
+    expect(t).toMatch(/laying a vessel aboard/);
+    expect(t).toMatch(/moored the dockyard hoy/);
+    expect(t).not.toMatch(/laid buoys/);
+    expect(t).toMatch(/1\. Board the hoy/);
+    expect(t).not.toMatch(/2\. /);
+  });
+});

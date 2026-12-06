@@ -250,7 +250,8 @@ ${more("sea-trials.md")}`,
 The dockyard hoy lies moored to her buoy beyond a start line:
   npm start hoy
 As you cross the line she slips her buoy, makes sail, and after two or three minutes stands away
-on a reach at four knots. Catch her, range up alongside at her speed, grapple and board her.
+at four knots, 80 to 150 degrees off the wind, keeping that angle as the wind shifts. Catch her,
+range up alongside at her speed, grapple and board her. In working up she is the second part.
 
   lay her aboard              the master chases her, comes up on her quarter and lays the ship
                               alongside at her speed: "Alongside, sir". "starboard side to" names
@@ -280,7 +281,8 @@ ${more("boarding.md")}`,
     guide: "working-up.md",
     body: `WORKING UP
 
-Every sea trial laid out as a station on one sea, to be sailed in the order you choose:
+The exercises laid out as stations on one sea, to be sailed in the order you choose. The first
+part is the sea trials; the second, the day after they are all done, is boarding the hoy:
   npm start working-up
 
   board                       each exercise: where it lies, the time allowed, its best, and today
@@ -306,13 +308,15 @@ How it works:
     earlier day, with its best grade and time.
   - The day ends on "that will do for today", or when she reaches the rendezvous under orders:
     "make for the rendezvous" (or "stand in for the anchorage"), even from out of sight.
-  - The Port Admiral then writes on each exercise attempted and what still wants doing. With
-    every exercise performed, the Admiralty writes too. Nothing attempted: no letter, no day.
+  - The Port Admiral then writes on each exercise attempted and what still wants doing. A part
+    done, he sends her on to the next. Every part done, the Admiralty writes too. Nothing
+    attempted: no letter, no day.
   - Then: tomorrow (the next day, a new wind) or save and quit. Until then orders wait.
   - Progress is saved after each exercise and at the day's end, in saves/captain.json. An
     exercise accomplished is not asked for again. Each game begins a new day. --save <name> keeps
     another captain's progress; --no-save keeps none. A replay saves nothing.
-  - For testing: npm start working-up -- --station narrows starts her at that start line.
+  - For testing: npm start working-up -- --station narrows starts her at that start line
+    (--station hoy: the second part).
 ${more("working-up.md")}`,
     examples: { orders: ["sail the course"], commands: ["board", "begin the narrows", "abandon", "letters", "that will do for today"] },
   },

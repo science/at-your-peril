@@ -25,6 +25,8 @@ export interface Motion {
   target: number;
   /** Seconds still to lie where she is after slipping, while her people make sail. */
   wait?: number;
+  /** If set, her course is the direction the wind blows from plus this (deg), followed as the wind shifts. */
+  offWind?: number;
 }
 
 export interface Footprint { half: number; radius: number }

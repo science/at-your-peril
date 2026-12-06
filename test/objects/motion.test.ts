@@ -76,3 +76,23 @@ describe("the hoy's motion", () => {
     expect(createObject("can", { id: "b", name: "b", x: 0, y: 0 }).motion).toBeUndefined();
   });
 });
+
+describe("she keeps her angle to the wind (the user's rule, 2026-12-05)", () => {
+  it("slipped to stand 120 degrees off the wind, she follows a shift of the wind and keeps 120 degrees off it", () => {
+    const o = hoy();
+    slip(o, 165, 4 * KNOT, 120); // the wind from 045: her course 165
+    for (let t = 0; t < 300; t += 0.5) stepMotion(o, 0.5, still, 45);
+    expect(o.heading).toBeCloseTo(165, 0);
+    for (let t = 0; t < 120; t += 0.5) stepMotion(o, 0.5, still, 75); // the wind veers 30 degrees
+    expect(o.motion!.course).toBeCloseTo(195, 6);
+    expect(o.heading).toBeCloseTo(195, 0);
+  });
+
+  it("with no angle to the wind (a vessel met on a set course) she keeps her compass course", () => {
+    const o = hoy();
+    slip(o, 165, 4 * KNOT);
+    for (let t = 0; t < 300; t += 0.5) stepMotion(o, 0.5, still, 75);
+    expect(o.heading).toBeCloseTo(165, 0);
+  });
+});
+

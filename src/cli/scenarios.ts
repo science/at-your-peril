@@ -26,7 +26,7 @@ export function demo(seed = 1): World {
 }
 
 /** What a scenario may start from: working up reads the saved progress (and tests may skip par). */
-export interface ScenarioOptions { progress?: Progress; par?: boolean }
+export interface ScenarioOptions { progress?: Progress; par?: boolean; part?: number }
 
 export const SCENARIOS: Record<string, { describe: string; create: (seed?: number, opts?: ScenarioOptions) => World }> = {
   demo: {

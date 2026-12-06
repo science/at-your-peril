@@ -471,6 +471,7 @@ function boardPanel(frame: Frame): void {
   (box.parentElement as HTMLElement).hidden = !b;
   if (!b) return;
   const rows = [`<div><b>Day ${b.day}</b>, wind ${point(b.wind)}</div>`];
+  if (b.part) rows.push(`<div class="dim">part ${b.part}: ${b.partName ?? ""}</div>`); // absent in recordings before 2026-12-05
   for (const st of b.stations) {
     const mark = st.state === "done today" || st.state === "done" ? "✓" : st.state === "in hand" ? "▶" : "·";
     const best = b.results.filter((r) => r.trial === st.id && r.accomplished).sort((x, y) => (x.total ?? 0) - (y.total ?? 0))[0];

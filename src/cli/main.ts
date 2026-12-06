@@ -16,7 +16,7 @@ import { readCommandLog, replayCommands, type CommandLog } from "./record.ts";
 import { JOURNAL_DIR } from "./journal.ts";
 import { keepProgress, progressSource } from "./saves.ts";
 import { SCENARIOS } from "./scenarios.ts";
-import { findStation, placeAtStation } from "../exercise/board.ts";
+import { findStation, partOfStation, placeAtStation } from "../exercise/board.ts";
 import { ClaudeInterpreter } from "../command/model.ts";
 import { TypeSafeClassifier } from "../command/jev.ts";
 import { loadKeys } from "../command/keys.ts";
@@ -52,7 +52,9 @@ async function main(argv: string[]): Promise<void> {
     console.error(`${(err as Error).message}\nMove the file aside, or start with --save <another name> or --no-save.`);
     process.exit(1);
   }
-  const world = scenario.create(args.seed, source.progress ? { progress: source.progress } : {});
+  // --station: the board laid with the part of working up that holds it (the hoy is in the second).
+  const part = args.station ? partOfStation(args.station) : null;
+  const world = scenario.create(args.seed, { ...(source.progress ? { progress: source.progress } : {}), ...(part ? { part } : {}) });
   if (args.station) {
     const st = world.board ? findStation(world.board, args.station) : null;
     if (!st) {

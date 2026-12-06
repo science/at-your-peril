@@ -8,6 +8,10 @@
  * also answers to its station's name ("narrows No. 1"). A course trial begins when she crosses
  * its start line with no trial in hand, or when the captain orders it begun; a station trial
  * (bring to) begins by order. The day's results and any touches on passage are kept here.
+ *
+ * Working up comes in parts (the user's "days" of the shake-down): first the exercises under sail,
+ * then boarding the hoy (gunnery to follow). Each day the board holds the first part with an
+ * exercise still wanting; when every part is done, the last is laid again for practice.
  */
 import { Rng } from "../core/rng.ts";
 import { norm360 } from "../core/angles.ts";
@@ -21,25 +25,13 @@ import { crossesExerciseStart, exerciseObjects, type Exercise } from "./exercise
 import { computePar } from "./par.ts";
 import { unfinishedResult, type TaskResult } from "./result.ts";
 import { newProgress, progressAfter, type Letter, type Progress } from "./progress.ts";
+import { BOARD_STATIONS, hoyOffWind, partFor } from "./parts.ts";
 import { dayLetters } from "./letters.ts";
 import { allowedFor, startPose, TRIALS, WIND_FROM, WIND_KN } from "./trials.ts";
 
 const CABLE = 185.2;
 
-/**
- * Where each station lies from the rendezvous, in the day's wind frame (m: `up` to windward,
- * `across` to the right looking upwind), in the order of the Port Admiral's orders. They lie across
- * and down the wind, so the passage out to each is a reach or a run, and are spaced so no station's
- * buoys come within half a mile of another's course, whatever the wind. Bring to, which begins with
- * a beat of its own, lies a little to windward.
- */
-export const BOARD_STATIONS: readonly { trial: string; short: string; called: string; across: number; up: number }[] = [
-  { trial: "windward-leeward", short: "windward and leeward", called: "the windward and leeward", across: -4000, up: -1000 },
-  { trial: "out-and-back", short: "out and back", called: "the out and back", across: 2500, up: -1000 },
-  { trial: "triangle", short: "triangle", called: "the triangle", across: -4000, up: -7500 },
-  { trial: "narrows", short: "narrows", called: "the narrows", across: 2500, up: -6000 },
-  { trial: "bring-to", short: "bring to", called: "bringing to by the mark boat", across: 0, up: 3000 },
-];
+export { allPartsDone, BOARD_STATIONS, hoyOffWind, partFor, partOfStation, PARTS } from "./parts.ts";
 
 export interface BoardStation {
   /** The trial's name in TRIALS. */
@@ -59,6 +51,8 @@ export interface Board {
   seed: number;
   /** The day of working up, from 1. */
   day: number;
+  /** The part of working up the day's board holds (PARTS). */
+  part: number;
   /** The day's wind, the direction it blows from (deg true). */
   wind: number;
   rendezvous: Pt;
@@ -142,14 +136,16 @@ function boardWorld(seed: number, wind: number, objects: SeaObject[], pose: { x:
 /**
  * The working-up ground for a day: every station laid from the day's wind, the ship under
  * topsails two cables to leeward of the rendezvous, no trial begun. The day follows the last one
- * in the saved progress. Each station's par is worked out from its own start unless `par: false`.
+ * in the saved progress, and holds the first part with an exercise wanting (or `part`, for UAT).
+ * Each station's par is worked out from its own start unless `par: false`.
  */
-export function createBoard(seed = 1, opts: { day?: number; wind?: number; par?: boolean; progress?: Progress } = {}): World {
+export function createBoard(seed = 1, opts: { day?: number; wind?: number; par?: boolean; progress?: Progress; part?: number } = {}): World {
   const progress = structuredClone(opts.progress ?? newProgress("Apollo"));
   const day = opts.day ?? progress.day + 1;
   const wind = opts.wind ?? dayWind(seed, day);
   const objects: SeaObject[] = [createObject("mark-boat", { id: "rendezvous", name: "the rendezvous boat", x: 0, y: 0, heading: wind, aliases: ["rendezvous", "the rendezvous", "the anchorage"] })];
-  const stations: BoardStation[] = BOARD_STATIONS.map((st) => {
+  const part = opts.part ?? partFor(progress);
+  const stations: BoardStation[] = BOARD_STATIONS.filter((st) => st.part === part).map((st) => {
     const spec = TRIALS[st.trial]!;
     const layout = spec.layout();
     const at = inWind(wind, st.across, st.up);
@@ -163,11 +159,12 @@ export function createBoard(seed = 1, opts: { day?: number; wind?: number; par?:
     const s0 = startPose(layout);
     const start = { ...place(s0, wind, at), heading: norm360(s0.heading + wind - WIND_FROM) };
     const exercise = namespaced(layout.exercise, st.trial);
+    if (exercise.kind === "board") exercise.boarding.offWind = hoyOffWind(seed, day);
     return { id: st.trial, title: spec.title, short: st.short, called: st.called, exercise, start };
   });
   const start = inWind(wind, 0, -2 * CABLE);
   const w = boardWorld(seed, wind, objects, { ...start, heading: norm360(wind + 90) });
-  w.board = { seed, day, wind, rendezvous: { x: 0, y: 0 }, stations, results: [], passage: [], progress, ended: null, letters: [] };
+  w.board = { seed, day, part, wind, rendezvous: { x: 0, y: 0 }, stations, results: [], passage: [], progress, ended: null, letters: [] };
   if (opts.par !== false) {
     for (const s of stations) {
       const pw = boardWorld(seed, wind, objects, s.start);

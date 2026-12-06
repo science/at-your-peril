@@ -3,7 +3,9 @@
 Status: **approved** (2026-12-04). The user settled the board, the pass rule, the ending and the
 signals in conversation, then reshaped the second new task into the ship's own boat sent ahead.
 W1 (results and grades), W2 (the board), W3 (saves) and W4 (the day's end) are built. The hulk
-is next, planned in detail in `the-hulk.md` (awaiting approval). This plan reorganises sea trials (`milestone-1.5-sea-trials.md`): Part A's
+was replaced at the user's proposal by a hoy under sail (`the-hoy.md`, built), which became the
+first exercise of a **second part** of working up (2026-12-05): each day's board holds the first
+part with an exercise still wanting (`src/exercise/parts.ts`). Gunnery will join the second part. This plan reorganises sea trials (`milestone-1.5-sea-trials.md`): Part A's
 trials become stations on one board, Part B becomes the hulk, and Part C becomes the boat ahead.
 Part D (gunnery) joins the board later, unchanged.
 

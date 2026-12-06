@@ -10,6 +10,7 @@ import { OBJECT_KINDS } from "../objects/objects.ts";
 import type { World } from "../orders/world.ts";
 import { waypoint } from "./course.ts";
 import { PENALTY_PER_TOUCH, type Exercise } from "./exercise.ts";
+import { PARTS } from "./parts.ts";
 import { TRIALS } from "./trials.ts";
 
 const MILE = 1852, CABLE = 185.2;
@@ -65,7 +66,9 @@ export function trialOrders(world: World, ex = world.exercise): string[] {
   const out = [
     "By the Port Admiral at Plymouth.",
     `To the Captain of ${ship}.`,
-    `Whereas ${ship}, lately commissioned, is to be tried under sail off this port before she joins the Channel Fleet, that her qualities may be known and her people exercised; and whereas the Master Attendant has laid buoys for the purpose:`,
+    ex.kind === "board"
+      ? `Whereas ${ship}, lately commissioned, is to exercise her people at laying a vessel aboard under way and boarding her before she joins the Channel Fleet; and whereas the Master Attendant has moored the dockyard hoy for the purpose:`
+      : `Whereas ${ship}, lately commissioned, is to be tried under sail off this port before she joins the Channel Fleet, that her qualities may be known and her people exercised; and whereas the Master Attendant has laid buoys for the purpose:`,
   ];
 
   const trial = `the ${ORDINALS[number] ?? `${number + 1}th`} of her trials (${spec?.title ?? ex.title})`;
@@ -140,7 +143,7 @@ export function boardOrders(world: World, done: readonly string[] = []): string[
   const out = [
     "By the Port Admiral at Plymouth.",
     `To the Captain of ${ship}.`,
-    `Whereas ${ship}, lately commissioned, is to be exercised under sail off this port before she joins the Channel Fleet, that her qualities may be known and her people exercised; and whereas the Master Attendant has laid buoys for the purpose:`,
+    `Whereas ${ship}, lately commissioned, is ${PARTS[b.part]!.orders}:`,
   ];
   const lines = b.stations.map((s, i) => {
     const spec = TRIALS[s.id];

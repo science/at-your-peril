@@ -18,7 +18,7 @@ import { interpretReply, isSpeakFreely, replyOffline } from "../command/replies.
 import type { JournalRow } from "./journal.ts";
 import { helpFor } from "./help.ts";
 import { allowedWords, bearingFrom, boardOrders, distanceWords as distanceInWords, stationPoint, trialOrders } from "../exercise/orders.ts";
-import { abandonTrial, beginStation, createBoard, endDay, findStation, progressNow, trialInHand } from "../exercise/board.ts";
+import { abandonTrial, allPartsDone, beginStation, createBoard, endDay, findStation, PARTS, progressNow, trialInHand } from "../exercise/board.ts";
 import { bestResult, type NotDone } from "../exercise/result.ts";
 import { accomplishedTasks, type Letter, type Progress } from "../exercise/progress.ts";
 import { beaufortForce } from "../weather/beaufort.ts";
@@ -633,9 +633,7 @@ function closeOfDay(s: Session): string[] {
 }
 
 function dayEndQuestion(s: Session): string {
-  const b = s.clock.world.board!;
-  const complete = b.progress.complete || b.letters.some((l) => l.from === "the Admiralty");
-  return complete
+  return allPartsDone(progressNow(s.clock.world))
     ? "We have no further orders yet, sir. Another day's exercise, or shall I see her secured? (tomorrow; or save and quit)"
     : "Shall we stand out again tomorrow, sir, or shall I see her secured? (tomorrow; or save and quit)";
 }
@@ -701,7 +699,7 @@ function newDay(s: Session): string[] {
   const nb = world.board!;
   const orders = boardOrders(world, accomplishedTasks(nb.progress));
   return [
-    `Very good, sir. The ${ordinal(nb.day)} day of working up: the wind is from the ${compassName(nb.wind)}, and she lies under topsails by the rendezvous.`,
+    `Very good, sir. The ${ordinal(nb.day)} day of working up${nb.part > b.part ? `, and the first of its ${ordinal(nb.part)} part: ${PARTS[nb.part]!.name}` : ""}: the wind is from the ${compassName(nb.wind)}, and she lies under topsails by the rendezvous.`,
     "", ...orders.flatMap((p, i) => (i ? ["", p] : [p])), "", ...status(s),
   ];
 }

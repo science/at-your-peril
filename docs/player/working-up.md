@@ -5,8 +5,16 @@
 In the game: `help working-up` (or `help board`).
 
 "Working up" was the period's name for training a newly commissioned ship's company before she
-joined the fleet. In the game it is every sea trial laid out on one sea off Plymouth, each at
-its own station. You sail from one to the next and take them in the order you choose.
+joined the fleet. In the game it comes in parts, each laid out on one sea off Plymouth with its
+exercises at their own stations. You sail from one to the next and take them in the order you
+choose.
+
+- **The first part: the exercises under sail.** The five buoy trials.
+- **The second part: laying a vessel aboard and boarding her.** For now, one exercise: boarding
+  the hoy (see [Boarding the hoy](boarding.md)). Gunnery and more will join it.
+
+Each day's board holds the first part with an exercise still wanting. The second part begins the
+day after the last exercise under sail is performed.
 
     npm start working-up
 
@@ -16,11 +24,15 @@ cables to leeward of the rendezvous boat.
 
 ## The exercises
 
-The five buoy trials from [Sea trials](sea-trials.md): windward and leeward, out and back, the
-triangle, the narrows, and bring to by the mark boat. The trial with a tidal stream is not on
-the board, because a stream would run over the whole sea at once. Laying a ship alongside a
-hulk and following the ship's own cutter will join the board later. Every exercise on the board
-is required before the Port Admiral reports her ready for sea.
+The first part holds the five buoy trials from [Sea trials](sea-trials.md): windward and
+leeward, out and back, the triangle, the narrows, and bring to by the mark boat. The trial with a
+tidal stream is not on the board, because a stream would run over the whole sea at once.
+
+The second part holds boarding the hoy. Her buoy lies a mile and a half down the wind from the
+rendezvous, with open sea to leeward for the chase. Each day she stands away at her own angle to
+the wind, from 80 to 150 degrees off it on either tack, and keeps that angle as the wind shifts.
+
+Every exercise of every part is required before the Port Admiral reports her ready for sea.
 
 Each exercise is laid from the day's wind, so a weather mark is always to windward and every
 exercise sails the same whatever the wind. The stations lie across and down the wind from the
@@ -90,9 +102,15 @@ with its grade or why it was not accomplished, buoys touched on passage, any spa
 and every exercise still wanting. On a day when nothing was attempted there is no letter, and
 the day does not count: the next one is the same day again, in the same wind.
 
-When every exercise has been performed to his satisfaction, he reports her ready for sea, and a
-second letter comes from the Secretary of the Admiralty, directing her to join the Channel Fleet
-off Ushant. Working up is then complete. The fleet itself is not built yet.
+When every exercise of the first part has been performed to his satisfaction, he says so and
+orders her to sea again the next day for the second part: "The exercises under sail having been
+performed to my satisfaction, you will put to sea again tomorrow and exercise your people at
+boarding the hoy". The next day's orders are for the second part.
+
+When every exercise of every part has been performed, he reports her ready for sea, and a second
+letter comes from the Secretary of the Admiralty, directing her to join the Channel Fleet off
+Ushant. Working up is then complete. The fleet itself is not built yet. A save completed before
+the second part existed still sails it; the Admiralty does not write twice.
 
 The first lieutenant helps along the way:
 
@@ -137,6 +155,6 @@ often it has been tried.
 
 `npm start working-up -- --station narrows` starts her at that exercise's start, three cables
 short of the line, instead of at the rendezvous. A recording made this way replays from the
-same place.
+same place. `--station hoy` lays the second part's board, whatever the save says.
 
 Next: [Reading the status line](status.md).
