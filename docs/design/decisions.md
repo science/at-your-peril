@@ -83,6 +83,35 @@ the watch kept interrupting a captain steering for the hoy. Built so far:
   warns of the hoy's buoy but not of the hoy, the hard-blow warning, the boarders, the retreat);
   help and the player guide (`officers.md` "In action", `boarding.md` "Quarters", `status.md`).
 
+## 2026-12-06 (the boat ahead: approved; the golden check)
+
+`docs/design/the-boat-ahead.md` (C3 to C5, G2 to G5) was approved by the user with every
+recommended answer: booms, not davits; standing lugs; every leg a reach, with some hard-to-read
+signals as part of the exercise; no "at the dip"; the recall is the cutter's pendant over a weft;
+the boat waits up to a minute for our answer and then turns; the 1799 numeral flags.
+
+- **The user added a requirement: when the cutter's flags cannot be read, someone tells the
+  captain, and says why.** "Due to being astern, or fog or whatever." So the reading model
+  returns a reason with every failure (`edge-on`, `too-far`, and later `thick-weather`, `smoke`,
+  `dark`), and the signal midshipman raises two matters through the officers who notice: a hoist
+  he cannot read, and lying where he would not be able to read one, each with a remedy proposed
+  where there is one (haul out to windward of her wake; close her). My choices where the user
+  did not say: the midshipman is the speaker, since the flags are his duty; the warning before
+  any hoist comes after a minute in the blind place; neither is a fault in the judging by
+  itself. Built in G3.
+- **The golden-hash check is in the repo:** `scripts/golden.ts`, run by
+  `./scripts/test.sh golden [save|check]`. It plays every scenario through a fixed list of
+  orders at seed 1 and hashes the god-view frame and the captain's view every 10 s and at every
+  event, with every line printed. `save` keeps the result in `.golden/baseline.json`
+  (gitignored, each checkout's own); `check` fails and names the first printed line that
+  differs. The baseline is not committed, because changes meant to alter the game (a par
+  re-measured, a new report) would have every session rewriting one shared file. Use: save
+  before a change that must not alter the game, check after.
+- **A wait in a golden script is served in full.** The script from the C1 session let any
+  report that stopped the clock end a wait, so as the officers learned to speak the hoy's script
+  stopped reaching her: no grapnels, no boarders. A wait is now taken up again until its
+  minutes are served, and every yes-or-no question is answered no.
+
 ## 2026-12-06 (C5a: ships touching ships, and the cry at close quarters)
 
 Part of C5 in the approved `working-up.md` (model 6: "collisions between vessels"; "the officer

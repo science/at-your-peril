@@ -151,6 +151,12 @@ Record new decisions in `docs/design/decisions.md` as they are made.
   nearly all the first lieutenant's "we gain nothing on the mark". `npx tsx
   src/cli/lieutenant-corpus.ts import` reads the labels back. Their UAT journals under
   `journal/`: read them with the report after a session of play.
+- **The boat ahead (approved 2026-12-06, being built):** `docs/design/the-boat-ahead.md`, C3 to
+  C5 and G2 to G5, in the worktree `boat-ahead` beside keeping station. The user's decisions are
+  at its end; they added that the signal midshipman tells the captain when the cutter's flags
+  cannot be read, and why (G3). The golden-hash check is committed (`scripts/golden.ts`,
+  `./scripts/test.sh golden save` before a change that must not alter the game, `golden check`
+  after). C5c waits for keeping station's engine.
 - **Next:** working up (`docs/design/working-up.md`, approved 2026-12-04), in its order: W1
   results and grades (built: `src/exercise/result.ts`, the master's remarks against par), W2 the
   board (built: `src/exercise/board.ts`, `npm start working-up`, `board`, `begin`, `abandon`,
@@ -219,6 +225,11 @@ are fair game.
   re-runs exactly.
 - `npx tsx src/cli/help.ts --write`: regenerate `docs/player/commands.md` from the in-game help.
 - `./scripts/test.sh`: typecheck and all tests (see Running Tests).
+- `./scripts/test.sh golden [save|check] [scenario...] [-v]`: the golden-hash check
+  (`scripts/golden.ts`). It plays every scenario through fixed orders at seed 1 and prints one
+  hash each, of every frame and printed line. `save` keeps them as this checkout's baseline
+  (`.golden/`, gitignored); `check` fails and names the first printed line that differs. For
+  changes that must not alter the game.
 - `./scripts/test.sh command`: the order parser against the commands fixture, offline from
   recorded answers. `./scripts/test.sh live` calls Jev and Claude and re-records them (costs
   money; reads keys from the gitignored `credentials/env.production`).
@@ -336,10 +347,10 @@ These project-specific rules apply on top of the cycle above:
 `./scripts/test.sh unit|typecheck|trials|viz`. For a single file, `npx vitest run <path>`. Do not
 run test runners by hand when the script covers them.
 
-**Test counts** (keep these current when adding tests): 2134 in 115 files, plus 14 browser tests and
+**Test counts** (keep these current when adding tests): 2141 in 116 files, plus 14 browser tests and
 1 live Jev test skipped by default: architecture 4, cli 176, command 1217, contact 13, core 60, crew
-60, exercise 99, inspect 24, objects 11, orders 247, present 23, sailing 75, sea 3, ship 32, time 14,
-trials 19, viz 45, weather 12.
+60, exercise 99, inspect 24, objects 11, orders 247, present 23, sailing 75, scripts 7, sea 3, ship 32,
+time 14, trials 19, viz 45, weather 12.
 
 Tests that are slow, costly or that call external services must be **skipped by default** and
 gated behind an environment variable.

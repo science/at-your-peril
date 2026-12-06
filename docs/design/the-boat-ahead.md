@@ -1,11 +1,12 @@
 # The Boat Ahead: Hoist Out the Cutter, Follow Her Signals, Hoist Her In
 
-Status: **draft for the user's approval** (written 2026-12-06). It details steps C3 to C5 and
-G2 to G5 of `working-up.md` (model 6, "The boat ahead"); where the two differ, this file holds
-once approved. C1 (many ships in one world) is built. C2, the research, is done:
-`docs/references/ships-boats.md` (the boats, the cutter, hoisting out and in) and
-`docs/references/signals.md` (signal books, flags, legibility, timings). The questions this plan
-cannot settle alone are listed at the end and in `docs/review/morning-2026-12-06.md`.
+Status: **approved 2026-12-06, being built.** The user approved it with every recommended answer
+(see "The user's decisions" at the end) and added one requirement: someone aboard tells the
+captain when the cutter's flags cannot be read, and why (model 6, "When her flags cannot be
+read"). It details steps C3 to C5 and G2 to G5 of `working-up.md` (model 6, "The boat ahead");
+where the two differ, this file holds. C1 (many ships in one world) is built. C2, the research,
+is done: `docs/references/ships-boats.md` (the boats, the cutter, hoisting out and in) and
+`docs/references/signals.md` (signal books, flags, legibility, timings).
 
 ## What the research changed
 
@@ -53,6 +54,11 @@ Model 6 was written before the research. These points change it:
    starboard." He has hoisted our answer. The preparative comes down: "She's turning, sir."
    The captain orders "starboard two points" as the frigate reaches the boat's turning point, or
    says "follow her motions" and leaves it to the officer of the watch, a little late.
+   On the next leg the frigate lies dead in the cutter's wake. The signal midshipman, before any
+   flag goes up: "As we lie, sir, her flags will blow end-on to us: I shan't be able to read
+   them. Shall we keep a point to windward of her wake, sir?" If the captain says no, the next
+   hoist brings "The cutter's made a signal, sir, but I cannot make it out: her flags blow
+   straight toward us."
 5. After four legs: "Cutter's signal, sir: course completed." The captain: "Recall the cutter;
    heave to." The cutter comes up under our lee, hooks on, and is hoisted in: "The cutter's
    stowed, sir." The exercise is finished; the master remarks on the time and the station kept.
@@ -182,6 +188,29 @@ Running down our own boat is the gravest fault of the exercise.
   plan says; haze and smoke come later on the same structure.
 - **Two new speakers,** the masthead lookout and the signal midshipman, as model 6 planned. The
   midshipman answers on his own authority, then reports.
+- **When her flags cannot be read, the captain is told, and told why** (the user's requirement,
+  2026-12-06). The reading model gives a reason with every failure, not only a yes or no:
+  `edge-on` (the flag is seen within 20° of end-on), `too-far` (beyond the reading range at this
+  angle), and later, on the same structure, `thick-weather` (haze, fog, rain), `smoke` and
+  `dark`. The weather has no visibility yet, so only the first two can happen now; the others
+  are named so that the day visibility exists, the report already has words for it. The signal
+  midshipman speaks through the officers who notice (`src/orders/officers.ts`), so his matters
+  follow the same rule for raising a thing again (`REASK`):
+  - **A hoist he cannot read** (`signal-unread`). The lookout has reported a flag; the
+    midshipman has had his reading time and failed. He says so once for that hoist, with the
+    reason: "The cutter's made a signal, sir, but I cannot make it out: her flags blow straight
+    toward us" or "...she is too far off for my glass". Where a remedy exists he proposes it as
+    a question the captain answers: edge-on, "Shall we haul out to windward of her wake, sir?";
+    too far, "Shall we close her, sir?". Yes gives the order (a station a point or two off her
+    wake, or closing to the station's distance, through the keeping-station engine). If the
+    angle or the range comes right while the hoist still flies, he reads it then and reports it
+    as late. No answer goes up for a signal not read, so the cutter repeats it (decision 5).
+  - **A hoist he would not be able to read** (`signals-blind`), before any is made. When the
+    frigate has lain for a minute where a hoist from the cutter could not be read, he warns the
+    captain, with the same reason and the same remedy. Said once for each spell in the blind
+    place, and again only by the re-raise rule.
+  - Both stop the game under normal auto-pause, as an officer's question does. Neither is a
+    fault by itself: the judging marks only how late each signal was answered.
 - **Orders,** in the lexicon only: "hoist out the cutter", "away the cutter, lead us", "keep
   station astern of her", "answer it", "repeat", "follow her motions", "recall the cutter",
   "hoist in the cutter". Jev's verbs and the model prompt are left alone, as model 6 decided.
@@ -223,26 +252,31 @@ brings its god-view layer, its help topic and its player-guide page.
    watch. His run is par.
 9. **G2, hoists and the signal book.** Every vessel's flags; the cutter's officer makes his
    signals; the frigate's recall.
-10. **G3, the lookout and the midshipman.** Noticing, reading, the answer, the edge-on flag,
-    the late reading.
+10. **G3, the lookout and the midshipman.** Noticing, reading with the reason for each failure,
+    the answer, the late reading, and the midshipman's two matters for the captain: a hoist he
+    cannot read, and lying where he would not be able to read one.
 11. **G4, the orders.** Lexicon entries and help topics.
 12. **G5, the station on the board.** Judging, the station in part 2, the god view's flags and
     lines of sight, and the demo test above.
 
-## Decisions for the user
+## The user's decisions (2026-12-06)
 
-Recommended answers are given; the numbers match `docs/review/morning-2026-12-06.md`.
+The plan was approved with every recommended answer. The numbers in brackets are the items of
+`docs/review/morning-2026-12-06.md`.
 
-1. **Approve this plan,** or amend it, before C3 begins.
-2. **Booms, not davits,** for hoisting out (morning item 5). Recommended: booms.
-3. **Standing lugs, not dipping lugs** (morning item 6). Recommended: standing.
-4. **The station astern against legible flags** (morning item 4). Recommended: legs on reaches,
-   and some hard-to-read signals as part of the exercise.
-5. **Drop "at the dip"** for the period's answer (morning item 7). Recommended: drop it.
-6. **The recall as the cutter's pendant over a weft** (morning item 8). Recommended: yes.
-7. **The boat waits up to a minute for the answer** before turning (morning item 9).
-   Recommended: yes.
-8. **The 1799 numeral flags** as the signals note gives them (morning item 10). Recommended: yes.
+1. **The plan is approved**, and building begins at C3 (12).
+2. **Booms, not davits,** for hoisting out (5).
+3. **Standing lugs, not dipping lugs** (6).
+4. **Every leg is laid on a reach, and some hard-to-read signals are part of the exercise** (4).
+   The user added: someone aboard tells the captain when the flags cannot be read and why,
+   whether she lies astern end-on to them, or for fog or any other cause (model 6).
+5. **No "at the dip":** the period's answer, hoisted once the signal is read (7).
+6. **The recall is the cutter's pendant over a weft** (8).
+7. **The boat waits up to a minute for the answer** before turning (9).
+8. **The 1799 numeral flags** as the signals note gives them (10).
+9. **The golden-hash check is committed** as `scripts/golden.ts`, run by
+   `./scripts/test.sh golden` (14). C3a and every later step that must not alter the Apollo
+   proves it with that check.
 
 ## Out of scope
 
