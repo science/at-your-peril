@@ -212,9 +212,10 @@ lookout and signal midshipman (G2, G3), and to milestone 3's attributes.
 The captain's chart is built with it: `captains-chart.md` (2026-12-05), steps CH1 to CH8. The
 chart is paper, not a live map. It shows only what has been plotted, each mark with its age, and
 it is refreshed after a dwell on deck, by the master's reckoning each glass, and by reports sent
-below. Its requirements CR1 to CR5 apply earlier: the ship's pooled knowledge to step 2.4, the
-captain's station to milestone 3, and the master's reckoning of her position and charted
-positions kept apart from true ones to milestone 5.
+below. Skill decides what is spotted; the officers' rapport with the captain decides how fast and
+how fully it reaches him. Its requirements CR1 to CR6 apply earlier: the ship's pooled knowledge
+to step 2.4, the captain's station and rapport per officer to milestone 3, and the master's
+reckoning of her position and charted positions kept apart from true ones to milestone 5.
 
 ## Long-term direction: a crew RPG (the user's direction, 2026-12-03)
 

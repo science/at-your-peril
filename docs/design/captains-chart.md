@@ -1,7 +1,7 @@
 # The captain's chart
 
 Status: **designed, built after milestone 6** with the first-person view (design discussion with
-the user, 2026-12-05). This records what the user settled, the positions it rests on, the
+the user, 2026-12-05; rapport added the same day). This records what the user settled, the positions it rests on, the
 requirements it puts on earlier milestones, and a first work breakdown. Before building, expand it
 into a milestone plan in the format of `working-up.md` and get the user's go-ahead. It replaces
 the one-line step P8 of `first-person-view.md`.
@@ -44,14 +44,28 @@ he learns.
      that moment. "Everything the ship knows" means everything not hidden by fog of war, as the
      officers believe it, never the truth.
    - If he goes below before the dwell is done, only the heading and the log reading are added.
+   - **How long the dwell takes is set by rapport, not skill** (settled item 6).
 4. **Chart work uses period instruments, with modern assists.**
    - By default: parallel rules, dividers, pencil and a three-arm protractor (all described
      below).
    - Assists, on for new players, add direct readouts of bearing and distance, and more. They
      follow the Volunteer, Lieutenant and Post-captain presets of `first-person-view.md`.
 5. **Plan now, build later.** The chart is built with the first-person view, after milestone 6.
-   Its requirements on the engine (CR1 to CR5 below) apply earlier, so that it can attach without
+   Its requirements on the engine (CR1 to CR6 below) apply earlier, so that it can attach without
    rework.
+6. **Skill spots things; rapport passes them on. The chart needs both.**
+   - Skill decides what an observer notices, how soon, and how accurately: a sharp lookout
+     sights a sail sooner, and a good master's reckoning drifts less.
+   - Rapport decides how quickly and how completely what was noticed reaches the captain. If the
+     officers are not afraid of him or upset with him, the information flows smoothly and fast.
+     If they are, it comes late, comes only when asked for, or does not come at all.
+   - Rapport is a matter of communication, not of competence. A skilled officer who dreads the
+     captain still spots the danger; he just does not say so in time. An officer at ease with the
+     captain but poorly skilled passes on everything at once, but there is less of it and more of
+     it is wrong.
+   - So a quick, full, accurate chart needs a skilled company and a captain they are willing to
+     talk to. This is the crew RPG of `roadmap.md` (long-term direction) applied to information:
+     how the captain treats his officers decides how well he is informed.
 
 ## The rules of the chart
 
@@ -83,9 +97,15 @@ There are three ways new marks reach the chart.
 
 - **The deck brief.** As described in settled item 3: after the dwell on deck, going below plots
   the ship's pooled knowledge as of that moment. That covers her position (reckoned, or fixed by
-  bearings) and her track since the last brief, the contacts, and the marks in sight. Later, the
-  crew RPG may shorten or lengthen the dwell by the officers' quality: a sharp first lieutenant
-  briefs quickly, a slack one slowly.
+  bearings) and her track since the last brief, the contacts, and the marks in sight.
+  - The brief arrives in parts, one from each officer who reports to the captain: the officer of
+    the watch (the state of the ship, sightings from the lookouts), the master (her position and
+    track), the first lieutenant (the objectives and anything he thinks threatens them).
+  - Each part arrives after a delay set by that officer's rapport with the captain. "Going below
+    plots what the ship knows" means, precisely, what each officer had finished telling him by
+    then. The 5 minutes of settled item 3 is the time for the whole brief at the baseline.
+  - How rapport works on the brief is described below, under "Rapport: how knowledge reaches the
+    captain".
 - **The master's glass.** The ship's time was kept by sand glasses, turned every half hour. Each
   glass, the master plots her dead-reckoned position, even while the captain stays below. Dead
   reckoning means working out where she is from the courses steered and the distances run by the
@@ -94,7 +114,53 @@ There are three ways new marks reach the chart.
   stale and uncertain one.
 - **Reports sent below.** Whatever the officer of the watch judges worth a midshipman's run (a
   sail sighted, a mark coming up, a shift of wind) is plotted as reported, with the reporter's
-  imprecision. This uses the judgement that already decides when he calls the captain.
+  imprecision. This uses the judgement that already decides when he calls the captain. His
+  rapport with the captain decides whether he sends it, and how soon: an officer who was last
+  told off for disturbing the captain thinks twice before sending the boy down again.
+
+### Rapport: how knowledge reaches the captain
+
+Every piece of knowledge passes two gates before it is plotted.
+
+1. **Spotting, set by skill.** Whether the observer notices it at all, how soon, and how
+   accurately he judges it. This is the observer's skill and condition, as `first-person-view.md`
+   and `officer-agents.md` already describe.
+2. **Passing it on, set by rapport.** Whether, how soon and how fully he tells the captain. This
+   is the officer's rapport with the captain.
+
+Rapport is how willing an officer is to talk to his captain: whether he is at ease, or afraid,
+resentful or sulking. It is shaped by how the captain has treated him, which is the crew RPG's
+"status that changes over time" in `roadmap.md`. The treatments that count include:
+
+- how the captain answers advice. The game already records these answers: yes, no, "noted",
+  "say no more of it", and "don't trouble me with such things", which silences a whole kind of
+  report until the captain says the officers may speak freely (`src/orders/officers.ts`,
+  `officers-who-notice.md`)
+- praise and blame, and whether blame was fair
+- punishment, leave and recommendations for promotion, when those exist
+
+This is the same relationship `officers-who-notice.md` already names for whether an officer
+speaks up ("a captain who snaps hears less"). One rapport serves both: whether he raises a
+concern, and how readily he reports what he has seen.
+
+Low rapport shows on the chart in four ways:
+
+- **A slower brief.** Each officer's part of the brief takes longer to arrive, so the dwell on
+  deck before a fresh chart grows.
+- **Gaps.** Some things are offered only when the captain asks for them, or not at all: the doubt
+  about the reckoning, the contact half-seen at dusk, the bad news.
+- **Softened reports.** An officer who fears the captain may round bad news toward good: the
+  reckoning reported as surer than it is, a danger as further off.
+- **Fewer and later reports sent below.**
+
+Rapport never changes what was spotted, only what reaches the captain. The ship can know a thing
+the captain does not, and the god view's comparison layer shows exactly that gap: what was
+spotted against what was passed on.
+
+**The baseline is full rapport.** Today every officer is competent, unafraid and respectful
+(`roadmap.md`, "a competent baseline"). At the baseline the brief takes 5 minutes, nothing is held
+back and nothing is softened. Following the crew RPG's guard rails, lower rapport degrades the
+baseline through a modifier or a seeded roll, so the baseline stays testable on its own.
 
 **Pooled knowledge is belief, not truth.** It is the captain's `perceive()` built from every
 observer's reports, as `officer-agents.md` requires and as R1 and R5 of `first-person-view.md`
@@ -167,8 +233,12 @@ remains the one way orders enter the game. If he is below, it is carried up with
   text game agrees with the chart.
 - **The page is 2D, in the browser, styled as paper, ink and pencil.** Like `tools/viz` it imports
   only frame types and pure helpers from `src/core`.
-- **The god view gains a layer for UAT:** what the chart shows set against the truth, so that
-  stale and wrong plots can be checked.
+- **The god view gains a layer for UAT:** three things set side by side: the truth, what the ship
+  has spotted, and what has reached the captain's chart. That shows separately where skill failed
+  (not spotted, or wrongly judged) and where rapport failed (spotted but not passed on).
+- **Spotting and passing on are separate steps in the simulation.** Each item of knowledge records
+  who spotted it and when, and when (if ever) it reached the captain. Rapport is applied only to
+  the second step, so the two can be tested apart.
 
 ## What exists today (2026-12-05)
 
@@ -195,6 +265,10 @@ remains the one way orders enter the game. If he is below, it is carried up with
   CR3.
 - **CR5. Charted positions kept apart from true positions** for objects and hazards. Applies to
   milestone 5.
+- **CR6. Rapport, per officer, as world state,** separate from skill, and changed by how the
+  captain treats him. The captain's replies to the officers' advice are the first input; they
+  are recorded already. Each item of the pooled knowledge (CR2) also records when, if ever, it
+  was passed to the captain. Applies to milestone 3 (officer stats) and the crew RPG.
 
 ## Work breakdown (after milestone 6, test-first)
 
@@ -204,7 +278,9 @@ kept current.
 
 - **CH0.** Expand this document into a milestone plan and get the user's go-ahead.
 - **CH1. The station and the deck brief in the REPL:** "go below" and "go on deck", `status` below,
-  the dwell, the master's glass, reports sent below.
+  the brief in parts, the master's glass, reports sent below, all at the baseline (full rapport).
+- **CH1b. Rapport on the brief:** slower parts, gaps, softened reports and fewer reports sent
+  below, with seeded tests at fixed rapport, and the god view's spotted-against-passed-on layer.
 - **CH2. The chart frame and its channel.** Tests: the frame holds nothing the captain has not been
   told; the frame hashes in `test/cli/record.test.ts` are unchanged with the chart attached.
 - **CH3. The chart page:** printed features, and plotted marks with their age.
@@ -222,6 +298,9 @@ kept current.
 4. The captain lays off a leg to No. 3 with the parallel rules and dividers. The order is carried
    up, and she answers late.
 5. He goes on deck. After five minutes there he goes below again, and the chart is fresh.
+6. The same trial with a master the captain has silenced ("don't trouble me with such things"):
+   the master's part of the brief comes late, and his doubt about the reckoning is not offered.
+   The god view shows the doubt the master held and the chart never received.
 
 ## Out of scope
 
@@ -235,6 +314,12 @@ kept current.
   Channel in 1805 was about 24° west. The game uses true bearings throughout. Should the chart's
   roses carry both, and should orders be given in magnetic?
 - How wrong may period charts be in milestone 5?
-- The dwell's length, and whether officer quality sets it.
+- The dwell's length at the baseline (5 minutes proposed), and how far low rapport stretches it.
+- Can rapport earned above the baseline shorten the brief, or does it only restore it? The crew
+  RPG's guard rails say attributes degrade the baseline, which argues for "only restores".
+- Rapport down the chain: a lookout's willingness to hail the officer of the watch, not only the
+  officers' willingness to tell the captain.
+- Can the captain ask one officer directly for his report ("Mr. Master, our position?") to hurry
+  that part, and does asking cost anything?
 - Night and fog: what can be fixed, and what the brief contains.
 - Is CH1 (the station and the brief in the text game) worth building before the chart itself?

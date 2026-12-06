@@ -27,8 +27,15 @@ is not how a captain worked. Decided:
 - **Period instruments with modern assists:** parallel rules, dividers, pencil, cross bearings
   and the station pointer; readouts, a projected position, regions of uncertainty and the master
   laying off a course as assists in the existing presets.
+- **Skill spots things; rapport passes them on (the user, later the same day).** How fast the
+  chart refreshes is a matter of communication, not skill: if the officers are not afraid of or
+  upset with the captain, reports flow smoothly and quickly. The brief arrives in parts, one per
+  officer, each delayed by his rapport; low rapport also leaves gaps, softens bad news and thins
+  the reports sent below. Rapport never changes what was spotted. The baseline is full rapport
+  (5 minutes, nothing held back). Rapport is shaped by treatment, starting with the replies to
+  advice the game already records ("don't trouble me with such things"). New requirement CR6.
 - **Plan now, build later,** with the first-person view after milestone 6 (steps CH1 to CH8).
-  Requirements CR1 to CR5 apply earlier: the ship's pooled knowledge (milestone 2 step 2.4), the
+  Requirements CR1 to CR6 apply earlier: the ship's pooled knowledge (milestone 2 step 2.4), the
   captain's station (milestone 3), the master's reckoning of her position and charted positions
   kept apart from true ones (milestone 5).
 
