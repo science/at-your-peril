@@ -204,9 +204,12 @@ Split: main topgallant.
 ## Shivering a sail
 
 To slow her without taking sail in, shiver a sail: the yards are braced round until the sail
-lies edge-on to the wind, so it flaps ("shivers") and draws nothing. Fill it, and it draws again
-at once. Taking in sail takes the hands minutes; shivering takes moments, which is why it is the
-way to match another vessel's speed when ranging up alongside her.
+lies edge-on to the wind, so it flaps ("shivers") and draws nothing. Fill it, and the yards are
+braced back until it draws again. Bracing a topsail yard round takes about ten seconds, and the
+sail draws less and less as it comes; the spanker's sheet is let go, and it spills at once. Then
+the ship herself takes a minute or two to lose or gather the way. Taking in sail takes the hands
+minutes; shivering takes seconds, which is why it is the way to match another vessel's speed
+when ranging up alongside her.
 
 - `shiver the main topsail`: also the fore and mizzen topsails, and the spanker. A topsail is
   shivered with its mast's other square sails, because they are braced together.

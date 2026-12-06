@@ -129,7 +129,7 @@ describe("the sail drill, played through the REPL", () => {
 
     // 8. Shiver the main topsail in a near gale, to hold her back. A minute later the master asks to
     //    fill it; the captain says no, and within minutes it splits. The god view marks it torn.
-    blow(30);
+    blow(28);
     expect(say(s, "shiver the main topsail", log)).toMatch(/^Shiver the main topsail, aye aye, sir\./);
     expect(until(s, () => world.officers.inquiry?.kind === "shaking-canvas", log, 3))
       .toMatch(/Master: The main topsail is shaking itself to pieces, sir\. Shall I fill it\?/);

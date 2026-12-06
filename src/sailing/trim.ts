@@ -88,6 +88,26 @@ export function abackBrace(rig: RigSpec, kind: SailKind, awa: number): number {
   return search(rig, kind, (b) => -driveFactor(table, b, awa));
 }
 
+/**
+ * The brace that lifts the sail, to shiver it: its yard (or sheet) brought to the wind until it
+ * draws nothing (angle of attack nearest zero), the nearest such brace to where it is now. Where
+ * the stops keep the yard from the wind (running free), as near as it will come.
+ */
+export function liftBrace(rig: RigSpec, kind: SailKind, awa: number, from: number): number {
+  const table = kind === "square" ? rig.cnSquare : rig.cnForeAft;
+  let best = from, bestScore = Infinity;
+  for (const [lo, hi] of braceRange(rig, kind)) {
+    for (let b = lo; b <= hi + 1e-9; b += 0.5) {
+      const s = Math.abs(cn(table, awa - b)) + 1e-4 * Math.abs(b - from);
+      if (s < bestScore) { bestScore = s; best = b; }
+    }
+  }
+  return best;
+}
+
+/** Within this many degrees of its lifting brace, a sail ordered to shiver has lifted and flogs. */
+export const LIFTED_DEG = 3;
+
 /** Trim every group to its best brace for this apparent wind (scenario setup). */
 export function trimToWind(ship: ShipState, cls: ShipClass, awa: number): void {
   for (const g of TRIM_GROUPS) ship.trim[g].brace = bestBrace(cls.rig, GROUP_KIND[g], awa);

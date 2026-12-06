@@ -79,7 +79,9 @@ describe("the limits of canvas", () => {
       for (const id of ["fore-royal", "fore-topgallant", "main-topsail", "main-course", "jib"]) {
         const ship = frigate("all plain sail", 50, 6);
         out(ship, id, how);
-        const tel = stepShip(ship, APOLLO, env(0, 15), DT, new Rng(1));
+        // Half a minute for a yard ordered to shiver to come to the wind (keeping-station.md, K1).
+        let tel = stepShip(ship, APOLLO, env(0, 15), DT, new Rng(1));
+        for (let t = DT; t < 30; t += DT) tel = stepShip(ship, APOLLO, env(0, 15), DT, new Rng(1));
         // At most a chance in twenty of it splitting in ten minutes.
         expect(1 - Math.exp(-tel.canvas[id]!.rate * 600), `${id} ${how}`).toBeLessThan(0.05);
       }

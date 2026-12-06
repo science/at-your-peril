@@ -13,7 +13,7 @@ import { apparentWind, groundVelocity } from "./apparent.ts";
 import { CN_RATING, sectionStress } from "./rig-loads.ts";
 import { FLOGGING_LOAD, floggingLimit, floggingLoadShare, floggingOf, floggingRate, pressureRate, type CanvasStrain } from "./canvas.ts";
 import { handlingModifiers } from "./modifiers.ts";
-import { abackBrace, bestBrace, clampBrace, cn, GROUP_KIND, sailNormal } from "./trim.ts";
+import { abackBrace, bestBrace, clampBrace, cn, GROUP_KIND, LIFTED_DEG, liftBrace, sailNormal } from "./trim.ts";
 
 export interface Env {
   wind: { dir: number; speed: number };
@@ -86,17 +86,22 @@ export function stepShip(ship: ShipState, cls: ShipClass, env: Env, dt: number, 
   const ref = apparentWind(ship, env.wind, env.current);
   const handling = mods.handling;
   const leadCos = Math.cos(toRad(mods.forceLead)), leadSin = Math.sin(toRad(mods.forceLead));
+  const lifted = {} as Record<TrimGroupId, boolean>;
   for (const g of TRIM_GROUPS) {
     const kind = GROUP_KIND[g];
     const t = ship.trim[g];
     let target = t.brace;
     if (t.mode === "auto") target = bestBrace(rig, kind, ref.awa) + Math.sign(ref.awa || 1) * mods.trimError;
     else if (t.mode === "aback") target = abackBrace(rig, kind, ref.awa);
+    // Shivering: the yard braced to the wind until the sail lifts (keeping-station.md, K1).
+    else if (t.mode === "luff") target = liftBrace(rig, kind, ref.awa, t.brace);
     target = clampBrace(rig, kind, target);
     const rate = (kind === "square" ? rig.braceRate : rig.sheetRate) * handling * dt;
     t.brace += Math.max(-rate, Math.min(rate, target - t.brace));
     // Square yards cannot pass their stops (fore-and-aft sheets cross the gap between tacks).
     if (kind === "square") t.brace = clampBrace(rig, kind, t.brace);
+    // Square yards are braced round in time; a fore-and-aft sail's sheet is let go, and it lifts at once.
+    lifted[g] = t.mode === "luff" && (kind !== "square" || Math.abs(t.brace - target) <= LIFTED_DEG);
   }
 
   // Sail forces.
@@ -125,7 +130,7 @@ export function stepShip(ship: ShipState, cls: ShipClass, env: Env, dt: number, 
     if (loose > 0) {
       fx = q * loose * flowX;
       fy = q * loose * flowY;
-    } else if (trim.mode === "luff") {
+    } else if (lifted[spec.trim]) {
       const d = q * area * FLOGGING_CD;
       fx = d * flowX;
       fy = d * flowY;
@@ -141,13 +146,13 @@ export function stepShip(ship: ShipState, cls: ShipClass, env: Env, dt: number, 
     }
     X += fx;
     Y += fy;
-    if (loose <= 0 && trim.mode !== "luff") drawingDrive += fx;
+    if (loose <= 0 && !lifted[spec.trim]) drawingDrive += fx;
     N += spec.ceX * fy;
     heelMoment += fy * (spec.ceZ + hull.draught / 2);
     sailForce[spec.id] = Math.hypot(fx, fy);
     sailForces[spec.id] = { x: fx, y: fy };
     // Canvas flogging: near its limit it may split, and above it, it jerks at its spar.
-    const how = floggingOf(st, trim.mode);
+    const how = floggingOf(st, lifted[spec.trim] ? "luff" : "auto");
     if (how) {
       const ratio = toKnots(aw.aws) / floggingLimit(spec, cls, how, ship.crew);
       canvas[spec.id] = { flogging: how, ratio, rate: floggingRate(ratio) };

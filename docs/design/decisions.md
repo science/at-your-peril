@@ -5,6 +5,17 @@ settled questions.
 
 ## 2026-12-06 (keeping station: approved, K0 to K8)
 
+- **K1, bracing in time** (built). Shivering a square sail is now a brace target, its yard
+  brought to the wind (`liftBrace` in `src/sailing/trim.ts`) at the rig's brace rate, and it
+  flogs, with flogging's drag and strain, only once within 3° of lifting (`LIFTED_DEG`). Filling
+  is the same back. A topsail on a beam reach lifts in about ten seconds. Fore-and-aft sails
+  still lift at once: their sheets are let go (a tack's "helm's a-lee" lets fly the head
+  sheets, and bracing it in time broke tacking). The hoy's par rose at seeds 1, 2 and 3 from
+  1355.5, 1082 and 1876 s to 1631.5, 1353 and 2178 s: the master's spill ladder in
+  `alongside.ts` was tuned for sails that spill at once, and K4 replaces it with the speed
+  keeper and measures again. The sail drill's shivered topsail is now tried in 28 knots (it
+  split by chance before the master's minute was up at 30).
+
 `docs/design/keeping-station.md`, asked for by the user after playing the hoy with the canvas in
 his own hands. The user's decisions:
 
