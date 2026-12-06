@@ -3,6 +3,37 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-05 (working the sails: spill, clew up, furl, and canvas that splits)
+
+UAT: close-hauled in force 4, the user ordered "topsails", "double-reefed topsails" and "storm
+staysails" over 150 s, and the speed barely changed. A replay of the parse journal showed three
+causes:
+
+- Each sail order threw away the work in progress on every mast.
+- A sail stopped drawing only when its own furling job reached it, so the courses drew for 6 to
+  11 minutes.
+- "Double-reefed topsails" sets the courses again. That is Beaufort's scale, and it stays.
+
+The steady speeds were right: 5.2 to 6.0 knots full and by under all plain sail is Beaufort's
+definition of force 4. The user pointed out that the period took the drive out of a sail long
+before it was stowed. The research (`docs/references/sail-handling.md`, with the full texts in
+`docs/references/sources/`) confirms it: deck hands spilled and clewed up, then topmen furled.
+The plan is `working-the-sails.md`, R1 to R7. The user decided:
+
+- **Canvas that is out but not drawing can split,** as overpressed spars carry away. This is
+  the captain's trade: spill the sails and keep them ready, or take them in, safely and slowly.
+- **Set canvas splits before its spar, usually.** The logs of 1794 and 1805 show it.
+- **A split sail is not replaced yet.** Bending a new one is on the roadmap ("Sails and
+  canvas"), with the other postponed items.
+- **Presets furl what they drop.** "Spill the sails" is the new system's big idea: drive off
+  at once, and the sail order takes effect after. Refined in planning: every taking-in begins
+  with a 15 s spill, so "spill the sails and set topsails" is the topsails plan; "spill the
+  sails" alone spills every sail and keeps it set; on a run, the square sails go into their gear
+  instead, because bracing cannot spill them.
+- **Reefing takes the sail's drive while it is reefed.**
+- **The source texts are committed** to the repository (public domain); copyrighted ones stay
+  in the gitignored `docs/references/sources/local/`.
+
 ## 2026-12-05 (boarding: a hoy under sail instead of a drifting hulk; the master lays her aboard)
 
 The user proposed replacing the drifting hulk (`the-hulk.md`, awaiting approval) with a quarry

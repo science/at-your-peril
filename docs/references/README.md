@@ -33,6 +33,13 @@ were deliberately left out.
   another vessel's speed when ranging up alongside (shortening sail, backing the mizzen topsail),
   grapnel limits against a light vessel, and the finding that the Royal Navy did not practise
   boarding against another vessel while working up; for `docs/design/the-hoy.md`.
+- `sail-handling.md`: taking sail in as two jobs (spilling it from the deck, furling it aloft),
+  how fast the drive comes off, evolution times from 1756 to 1869, when canvas that is let fly,
+  shivering, clewed up or set splits, and backing and filling instead of furling; for
+  `docs/design/working-the-sails.md` (researched 2026-12-05)
+- `sources/`: full texts of the period sources (Falconer, Steel, Hutchinson, Lever, Hall,
+  Glascock, Dana, Luce, the Navy Records Society's logs and others), searchable offline; its
+  README says where each came from
 - `naval-glossary.md`: terms and conventions the game uses. Numbers there are working figures
   and need checking against sources before they are tuned in the simulation.
 
@@ -42,7 +49,6 @@ Candidate sources to consult while tuning (not yet read for this project):
 - N. A. M. Rodger, *The Command of the Ocean: A Naval History of Britain, 1649–1815*
 - Dean King, *A Sea of Words* (a lexicon written as a companion to O'Brian's novels)
 - *The Wooden World* (Rodger), on shipboard society
-- Darcy Lever, *The Young Sea Officer's Sheet Anchor* (1808), period seamanship
 
 ## Inspiration (theme only; nothing to be copied)
 

@@ -17,3 +17,6 @@ saves/
 # API keys for local play and live tests (never commit)
 credentials/
 env.production
+
+# Source texts still under copyright, kept locally only (docs/references/sources/README.md)
+docs/references/sources/local/
