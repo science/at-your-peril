@@ -3,6 +3,36 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-05 (boarding: a hoy under sail instead of a drifting hulk; the master lays her aboard)
+
+The user proposed replacing the drifting hulk (`the-hulk.md`, awaiting approval) with a quarry
+under sail: moored to a buoy until the frigate crosses a start line, then slipping and sailing
+away at about three knots in some direction, for the frigate to catch, lay alongside at equal
+speed and grapple. They asked for the idea to be refuted or amended, then built.
+`docs/design/the-hoy.md` holds the result; the amendments:
+
+- **A hoy, not a hulk.** A hulk has no masts and cannot sail. A dockyard hoy, a single-masted
+  stores and powder vessel of Plymouth Sound, can; one was carried off by escaped prisoners in
+  1810 (`docs/references/boarding-under-way.md`).
+- **Four knots, not three.** Measured: the Apollo under topsails slows to three knots only with
+  every sail spilled, which leaves nothing in hand to close or open the gap.
+- **Not any direction: 80 to 150 degrees off the wind,** either tack, drawn per day. At 60
+  degrees the master could not lay her aboard at all (the frigate sails no closer than about 67);
+  close-hauled would be a long beat in her wake, and a dead run leaves no quarter to range up on.
+- **The research found no record of the navy practising this.** It is a training exercise of
+  the game's own; boarders were drilled on deck, and small vessels were taken with a gun and a
+  boat.
+
+Building the master's part (H5) settled these:
+
+- **He lays her on her lee side** unless told a side, and chases for her quarter, never an
+  intercept on her track: on the weather side, or crossing close under her stern, he struck her.
+- **A blow is graded by the closing speed** into her side, not the whole relative speed.
+- **Nobody cries out at what is done on purpose:** no "close aboard" for the vessel being laid
+  aboard or grappled, no "taken aback" while a sail is shivered or backed deliberately.
+- **"Her" in "lay her aboard"** is the boarding's quarry, carried in the parse context as an
+  optional field, so the commands fixture and its recorded answers are unchanged.
+
 ## 2026-12-05 (working up W4: the day's end, the letters, and another day in the same game)
 
 W4 of `working-up.md` is built. The user settled three questions:

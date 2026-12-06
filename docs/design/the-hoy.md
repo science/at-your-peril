@@ -29,9 +29,12 @@ Amended:
 - **Not a hulk.** A hulk is a hull without masts, so she cannot sail. The quarry is a dockyard
   **hoy**: a small single-masted vessel that carried stores, water and powder round Plymouth
   Sound. The game calls her "the hoy".
-- **Not any direction.** Her course is drawn from 60 to 150 degrees off the wind, on either
+- **Not any direction.** Her course is drawn from 80 to 150 degrees off the wind, on either
   tack: a reach or a broad reach. A quarry close-hauled makes the exercise a long beat in her
-  wake; a dead run leaves no room to range up on a quarter. The course is drawn when the board
+  wake; a dead run leaves no room to range up on a quarter. (The plan first said 60 degrees.
+  Built, the master could not lay her aboard at 60: the frigate sails no closer than about 67
+  degrees off the wind, so she could neither keep the hoy's course nor climb up to her side,
+  and the chase ran past the hour. From 80 degrees she can.) The course is drawn when the board
   is laid, from the board's own seed (as the day's wind is), so par can sail the same chase. The
   captain does not know it until she slips.
 - **4 knots, not 3.** Measured in the simulation in force 4, the Apollo under topsails makes 5.0
@@ -83,7 +86,13 @@ Amended:
   clear along the contact normal by most of the overlap and the frigate by the rest, so hulls do
   not pass through each other.
 - **How hard:** gentle up to 0.5 knot, firm to 1.5 knots, hard beyond (research). A hard blow
-  adds 15 minutes during the exercise, as a buoy touch does; firm and gentle cost nothing.
+  adds 15 minutes during the exercise, as a buoy touch does; firm and gentle cost nothing. The
+  speed graded is the **closing speed**: the relative speed resolved along the line from the
+  point of contact to the hoy's centre line. Two hulls sliding past each other at two knots while
+  closing at a quarter knot only touch. (Built first on the whole relative speed, every graze
+  while ranging up counted as a hard blow.)
+- **One contact while pressed.** She is pushed out until she lies just touching the side, not
+  clear of it, so a hull held against her is one contact, not a new one every step.
 
 ### 3. Grapnels and boarders
 
@@ -99,12 +108,48 @@ Amended:
 - **"Boarders away"** only when fast. They are aboard her in 60 s: "The hoy is ours, sir."
 - **"Cast off"** lets her go. She lies to where she is.
 
-### 4. The master lays her aboard
+### 4. The master lays her aboard (built: `src/crew/alongside.ts`)
 
-"Lay her aboard" (or "lay her alongside", "board her"; the side may be named). He chases on a
-lead course to a point on her quarter, then ranges up, steering her course with a correction for
-the gap, and controls the speed by shivering and filling topsails. With no side named he chooses
-the lee side (smoother water; Falconer). Done when alongside: "Alongside, sir, larboard side to."
+"Lay her aboard" (or "lay her alongside", "range up alongside her", "lay the hoy aboard";
+"starboard side to" names the frigate's side). "Her" is the quarry of the boarding in hand, from a
+new optional `quarry` in the parse context. It is absent from the commands fixture's context, so
+the recorded Jev and Claude answers keep their hashes. The order is `lay-aboard`; it completes on
+the crew's `Alongside` event. The world gives the crew task the hoy's place each step, because
+the crew layer cannot see sea objects.
+
+- **The chase** (more than 400 m from his place): every sail drawing, steering for a point on
+  her quarter, 80 m astern and 40 m out on the side he means to lie, carried ahead by her run
+  until he gets there. Built first as an intercept on her track, he arrived on either side of
+  her wake and crossed close under her stern.
+- **Ranging up:** her course, edged toward his place: 2 m rail to rail, his middle 3 m abaft
+  hers ("exactly a-breast or a little abaft", Steel p. 340). The edge is proportional to the
+  lateral error, less a term for the speed across her course. Toward her it is limited to 3
+  degrees plus 2 per metre of error; at four knots, 7 degrees closes her at half a knot. Away
+  from her it is limited only to 25 degrees.
+  - While he is more than 6 m from abreast, he keeps half a metre further out for each metre,
+    up to 15 m, so the bow never meets her quarter.
+  - On the wrong side of her wake, his place becomes a point 60 m astern of her on the right
+    side: he drops back and crosses well clear of her.
+  - In her wake (the hulls overlapping athwartships), he keeps out to the side and does not gain
+    on her.
+- **Speed:** hers, plus a knot for every 40 m he is astern of his place (at most 1.5 knots over
+  hers, 1.5 under). He spills sails to get it, one step for every 0.6 knot he is off, waiting
+  25 s each time for her to answer. On her lee side the order is main, mizzen, fore topsail,
+  spanker, then the mizzen topsail backed; on her weather side the fore topsail goes first, so
+  the frigate tends to luff away from her rather than fall off onto her.
+- **The side:** her **lee side** when the captain names none (smoother water, Falconer). There
+  the frigate's leeway and her falling off as the after sails are spilled both carry her clear.
+  Built first with the weather side whenever the hoy sailed within 100 degrees of the wind, the
+  frigate was set down onto her and struck her firmly at ±90 degrees.
+- **Alongside:** within 10 m of abreast, 4 m of his place athwartships, and half a knot of her
+  speed: "Alongside, sir, starboard side to. She's at our speed: ready for the grapnels." He
+  holds her there until she is lashed, or another helm order is given. Either way every sail he
+  spilled is filled again.
+- **Measured** (`test/orders/lay-aboard.test.ts`, and a sweep of ten seeds by twelve courses
+  from 80 to 150 degrees on either tack): 120 of 120 alongside without a firm or hard blow. From
+  the order to alongside the median was 16 minutes; the slowest, 56 minutes, was topsails alone
+  at 80 degrees in the lightest wind. At 60 degrees he could not lay her aboard at all, and at 70
+  only just: hence her course from 80 degrees.
 
 ### 5. The exercise
 
@@ -113,8 +158,9 @@ the lee side (smoother water; Falconer). Done when alongside: "Alongside, sir, l
 - Finished when the boarders report her taken. Time from the start line.
 - Par: the master's own run, under topsails: lay her aboard, grapple when alongside, boarders
   away when fast.
-- The officer of the watch's "close aboard" is held for the hoy while the exercise or the order
-  to lay her aboard is in hand.
+- The officer of the watch's "close aboard" is held for the hoy while the master is laying her
+  aboard or she is grappled. Nobody cries "taken aback" while a sail is shivered or backed on
+  purpose (any trim group not left to the crew).
 
 ## Work breakdown
 
@@ -122,7 +168,10 @@ the lee side (smoother water; Falconer). Done when alongside: "Alongside, sir, l
 2. **H2** the hoy as a moving object; the station on the board; she slips at the start.
 3. **H3** contact relative to a moving object; she gives; hard blows.
 4. **H4** grapnels, boarders, cast off; the exercise finishes.
-5. **H5** the master lays her aboard; par.
+5. **H5** the master lays her aboard; par (built). Par is the master's run under topsails, with
+   the captain's part played by `boardingOrders` in `src/exercise/par.ts`: lay her aboard once
+   across the line, grapple when he reports her alongside, again if the lines part, boarders away
+   when fast. The demo script is `test/cli/hoy-demo.test.ts`.
 6. **H6** presentation: the god view draws her as a hull with her heading, the lines; help, the
    player guide, the demo test.
 

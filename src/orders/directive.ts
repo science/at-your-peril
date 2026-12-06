@@ -44,6 +44,8 @@ export type Intent =
   | { kind: "round"; mark: string; side?: Hand }
   | { kind: "make-for"; target: string }
   | { kind: "bring-to"; target: string }
+  /** Lay her aboard a vessel under way: "lay her aboard", "lay alongside the hoy, larboard side to". */
+  | { kind: "lay-aboard"; target: string; side?: Hand }
   | { kind: "belay" };
 
 export type IntentKind = Intent["kind"];

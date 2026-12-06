@@ -36,7 +36,7 @@ describe("the hoy trial", () => {
     expect(Math.hypot(hoy.x - buoy.x, hoy.y - buoy.y)).toBeLessThan(30);
     expect(hoy.heading).toBe(45); // head to the north-east wind
     expect(ex.boarding.speed).toBeCloseTo(4 * KNOT, 6);
-    expect(Math.abs(ex.boarding.offWind)).toBeGreaterThanOrEqual(60);
+    expect(Math.abs(ex.boarding.offWind)).toBeGreaterThanOrEqual(80);
     expect(Math.abs(ex.boarding.offWind)).toBeLessThanOrEqual(150);
     // She starts some cables from the hoy, and is not yet started.
     expect(Math.hypot(w.ship.x - hoy.x, w.ship.y - hoy.y)).toBeGreaterThan(5 * CABLE);

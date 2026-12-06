@@ -7,6 +7,7 @@
  * far across the wind from the mark (a lane either side of the wind's line through it). Once
  * the mark can be fetched on the present tack, steer for it.
  */
+import { stepAlongside, type AlongsideTask } from "./alongside.ts";
 import type { Rng } from "../core/rng.ts";
 import { NAUTICAL_MILE, CABLE } from "../core/units.ts";
 import type { Env } from "../sailing/step.ts";
@@ -38,7 +39,7 @@ export interface CrewState {
   helm: HelmState;
   sails: SailHandling;
   manoeuvre: ManoeuvreState | null;
-  task: BeatTask | null;
+  task: BeatTask | AlongsideTask | null;
   /** A route of legs being followed (sea trials: marks, lines, gates). */
   route: RouteTask | null;
   weatherliness: Weatherliness;
@@ -80,7 +81,8 @@ export function stepCrew(crew: CrewState, ship: ShipState, env: Env, dt: number,
     if (crew.manoeuvre.done && crew.manoeuvre.kind !== "heave-to") crew.manoeuvre = null;
   }
   if (crew.route) events.push(...stepRoute(crew, crew.route, ship, env, !crew.manoeuvre));
-  else if (crew.task && !crew.manoeuvre) events.push(...stepBeat(crew, crew.task, ship, env));
+  else if (crew.task?.kind === "beat" && !crew.manoeuvre) events.push(...stepBeat(crew, crew.task, ship, env));
+  else if (crew.task?.kind === "alongside" && !crew.manoeuvre) events.push(...stepAlongside(crew, crew.task, ship, env, dt));
   steer(crew.helm, ship, env, dt, rng);
   return events;
 }

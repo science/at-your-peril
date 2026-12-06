@@ -56,10 +56,11 @@ describe("help in the game", () => {
 });
 
 describe("the help's examples work", () => {
-  it("every example order is understood offline, in a sea trial with its marks", () => {
+  it("every example order is understood offline, in a sea trial with its marks (boarding: in the hoy trial, after she slips)", () => {
     const world = trial().clock.world;
+    const hoy = createSession(SCENARIOS.hoy!.create(1, { par: false }), { scenario: "hoy", seed: 1 }).clock.world;
     for (const t of HELP_TOPICS) for (const e of t.examples.orders ?? []) {
-      const it = interpretOffline(e, contextFor(world));
+      const it = interpretOffline(e, contextFor(t.id === "boarding" ? hoy : world));
       expect(it.unresolved, `${t.id}: "${e}"`).toBe(false);
       expect(it.reply.kind, `${t.id}: "${e}"`).toBe("directive");
     }

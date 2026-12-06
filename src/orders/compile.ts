@@ -54,6 +54,12 @@ function compileIntent(world: World, i: Intent): OrderSpec | string {
       const name = named(i.target);
       return name ? { kind: i.kind, target: i.target, name } : unseen(i.target);
     }
+    case "lay-aboard": {
+      const o = world.objects.find((x) => x.id === i.target);
+      if (!o) return unseen(i.target);
+      if (!o.motion) return `${o.name.charAt(0).toUpperCase()}${o.name.slice(1)} is no vessel to lay aboard, sir.`;
+      return i.side ? { kind: "lay-aboard", target: i.target, name: o.name, side: i.side } : { kind: "lay-aboard", target: i.target, name: o.name };
+    }
     case "belay": return BELAY_IN_SEQUENCE;
   }
 }

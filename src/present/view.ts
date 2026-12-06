@@ -77,7 +77,7 @@ export function perceive(world: World): CaptainView {
   const tel = world.tel;
   const twa = norm180(env.wind.dir - ship.heading);
   const force = beaufortForce(toKnots(world.wind.meanSpeed));
-  const task = crew.task;
+  const task = crew.task?.kind === "beat" ? crew.task : null;
   return {
     t: world.t,
     heading: Math.round(ship.heading) % 360,
@@ -167,6 +167,7 @@ export function describeOrder(spec: OrderSpec): string {
     case "round": return `round ${spec.name}${spec.side ? ` to ${spec.side}` : ""}`;
     case "make-for": return `make for ${spec.name}`;
     case "bring-to": return `bring to by ${spec.name}`;
+    case "lay-aboard": return `lay ${spec.name} aboard${spec.side ? `, on her ${spec.side} side` : ""}`;
   }
 }
 

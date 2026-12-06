@@ -87,6 +87,12 @@ function orderDone(e: GameEvent, world: World): string | null {
   if (kind === "tack" || kind === "wear") return `She's round, sir, on the ${tackOf(world)} tack.`;
   if (kind === "full-and-by") return `Full and by, sir: ${compassName(v.heading)}.`;
   if (kind === "beat-to") return "We've fetched the mark, sir.";
+  if (kind === "lay-aboard") {
+    // The frigate's side toward her is the other hand from the side of the vessel she lies on.
+    const task = world.crew.task?.kind === "alongside" ? world.crew.task : null;
+    const ours = task ? (task.side === "larboard" ? "starboard" : "larboard") : null;
+    return `Alongside, sir${ours ? `, ${ours} side to` : ""}. She's at our speed: ready for the grapnels.`;
+  }
   if (kind === "make-sail") { const plan = presetSet(world.ship, world.cls); return plan ? `She's under ${plan}, sir.` : "Sail set as ordered, sir."; }
   return null;
 }

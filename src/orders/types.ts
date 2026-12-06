@@ -29,7 +29,9 @@ export type OrderSpec =
   /** Make for an object (by id): beating up to it if it lies to windward. */
   | { kind: "make-for"; target: string; name: string }
   /** Work up to an object and heave to close to windward of it. */
-  | { kind: "bring-to"; target: string; name: string };
+  | { kind: "bring-to"; target: string; name: string }
+  /** Lay her aboard a vessel under way (by id): chase her and come alongside at her speed, on the side given or her lee side. */
+  | { kind: "lay-aboard"; target: string; name: string; side?: Hand };
 
 export type OrderStatus = "active" | "completed" | "belayed";
 

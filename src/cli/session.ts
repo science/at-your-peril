@@ -596,6 +596,7 @@ function acknowledge(spec: OrderSpec, world: World, canvas: number): string {
     case "round": return `Round ${spec.name}${spec.side ? `, leaving it to ${spec.side}` : ""}. Aye aye, sir.`;
     case "make-for": return `Make for ${spec.name}, aye aye, sir.`;
     case "bring-to": return `Bring to by ${spec.name}, aye aye, sir.`;
+    case "lay-aboard": return `Lay ${spec.name} aboard, aye aye, sir. ${spec.side ? `I'll bring us up on her ${spec.side} side.` : "I'll take whichever side of her serves best."}`;
   }
 }
 

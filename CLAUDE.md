@@ -95,8 +95,13 @@ Record new decisions in `docs/design/decisions.md` as they are made.
   exercise performed" and "the next station" (`BOARD_KINDS`, rules outside the corpus); the
   board's exercises as `admiralty` objectives; then "tomorrow" (the next day in the same game)
   or "save and quit". Acceptance test `test/cli/working-up.test.ts`.
-- **Waiting on the user:** approval of the hulk plan, `docs/design/the-hulk.md` (B1's research:
-  `docs/references/hulk-drift-and-boarding.md`). B2 waits on it.
+- **Done 2026-12-05 (the hoy, replacing the hulk at the user's proposal):** `docs/design/the-hoy.md`
+  H1 to H5. `npm start hoy`: she slips her buoy as the ship crosses the start line and stands away
+  at four knots, 80 to 150 degrees off the wind. "shiver/fill/back the main topsail"; "lay her
+  aboard" (the master, `src/crew/alongside.ts`: chases for her quarter, ranges up on her lee side,
+  matches her speed by spilling sails; par is his run); "grapple her", "boarders away", "cast
+  off" (`src/orders/grapnels.ts`). Demo `test/cli/hoy-demo.test.ts`. `the-hulk.md` is superseded.
+  **Next: H6**: the hoy as a station on the working-up board, her course drawn per day.
 - **Also waiting on the user:** `docs/review/lieutenant-labels.txt`, now only the 15 close calls,
   nearly all the first lieutenant's "we gain nothing on the mark". `npx tsx
   src/cli/lieutenant-corpus.ts import` reads the labels back. Their UAT journals under
@@ -284,9 +289,9 @@ These project-specific rules apply on top of the cycle above:
 `./scripts/test.sh unit|typecheck|trials|viz`. For a single file, `npx vitest run <path>`. Do not
 run test runners by hand when the script covers them.
 
-**Test counts** (keep these current when adding tests): 1800 in 94 files, plus 14 browser tests and
-1 live Jev test skipped by default: architecture 4, cli 158, command 1083, contact 11, core 51, crew
-33, exercise 83, inspect 21, objects 9, orders 163, present 19, sailing 53, sea 3, ship 25, time 14,
+**Test counts** (keep these current when adding tests): 1827 in 97 files, plus 14 browser tests and
+1 live Jev test skipped by default: architecture 4, cli 159, command 1095, contact 13, core 51, crew
+33, exercise 84, inspect 21, objects 9, orders 174, present 19, sailing 53, sea 3, ship 25, time 14,
 trials 19, viz 39, weather 12.
 
 Tests that are slow, costly or that call external services must be **skipped by default** and

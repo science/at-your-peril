@@ -3,6 +3,9 @@
  * A helm or manoeuvre order replaces the one in force; a sail order runs alongside it.
  * "Belay" cancels the order in force and steadies her on her present heading.
  */
+import { layAboard, type AlongsideTask } from "../crew/alongside.ts";
+import type { Hand } from "../core/marks.ts";
+import type { SeaObject } from "../objects/objects.ts";
 import { norm180, toRad } from "../core/angles.ts";
 import { NAUTICAL_MILE, toKnots } from "../core/units.ts";
 import type { ShipClass } from "../ship/types.ts";
@@ -55,7 +58,9 @@ export function issueOrder(world: World, spec: OrderSpec): Order {
   const close = crew.weatherliness.closeHauledTwa;
   const side = norm180(env.wind.dir - ship.heading) >= 0 ? 1 : -1;
   // A helm order ends any manoeuvre (hove to included): the yards go back to normal trimming.
-  if (crew.manoeuvre && spec.kind !== "tack" && spec.kind !== "wear" && spec.kind !== "heave-to") {
+  // So does any other order while he is laying her aboard: the sails he spilled to keep her speed are filled.
+  const wasAlongside = crew.task?.kind === "alongside";
+  if ((crew.manoeuvre && spec.kind !== "tack" && spec.kind !== "wear" && spec.kind !== "heave-to") || wasAlongside) {
     for (const g of TRIM_GROUPS) ship.trim[g].mode = "auto";
   }
   switch (spec.kind) {
@@ -80,6 +85,13 @@ export function issueOrder(world: World, spec: OrderSpec): Order {
       crew.manoeuvre = null;
       followRoute(crew, routeLegs(world, spec));
       break;
+    case "lay-aboard": {
+      const o = world.objects.find((x) => x.id === spec.target);
+      if (!o) throw new Error(`there is no ${spec.target} in sight`);
+      crew.manoeuvre = null;
+      layAboard(crew, o.id, targetOf(o), spec.side ?? sideToLay(o, env.wind.dir), world.cls.hull.beam / 2);
+      break;
+    }
     case "beat-to": {
       const d = spec.distanceNm * NAUTICAL_MILE;
       const b = toRad(spec.bearing);
@@ -110,6 +122,21 @@ function fillAway(world: World, m: ManoeuvreState): void {
  * (`world.queue`). A new order ends any sequence in hand, except a sail order alone, which runs
  * alongside it as sail orders always do.
  */
+/** A vessel as the master sees her to lay her aboard: where she is, her heading and speed, half her beam. */
+export function targetOf(o: SeaObject): AlongsideTask["target"] {
+  return { x: o.x, y: o.y, heading: o.heading, speed: o.motion?.state === "under way" ? o.motion.speed : 0, halfBeam: o.footprint.radius };
+}
+
+/**
+ * The side of her he lays the frigate on, when the captain names none: her lee side, where the
+ * water is smoother (Falconer). There the frigate's leeway, and her falling off as he shivers the
+ * after sails to check her way, both carry her clear of the hoy and never down onto her.
+ */
+export function sideToLay(o: SeaObject, windFrom: number): Hand {
+  const course = o.motion?.state === "under way" ? o.motion.course : o.heading;
+  return norm180(windFrom - course) > 0 ? "larboard" : "starboard"; // the wind on her starboard side: her lee is larboard
+}
+
 export function issueOrders(world: World, specs: OrderSpec[]): Order {
   const [first, ...rest] = specs;
   if (!first) throw new Error("no orders");
@@ -174,6 +201,7 @@ export function endsDefinitely(spec: OrderSpec): boolean {
     case "round":
     case "make-for":
     case "bring-to":
+    case "lay-aboard": // when she lies alongside
       return true;
     case "steer":
       return spec.distanceNm !== undefined;

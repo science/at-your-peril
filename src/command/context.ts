@@ -16,6 +16,8 @@ export interface MarkRef {
 export interface ParseContext {
   presets: string[];
   marks: MarkRef[];
+  /** The vessel to be laid aboard, when a boarding is in hand: "lay her aboard" means her. */
+  quarry?: string;
 }
 
 /**
@@ -44,5 +46,6 @@ export function contextFor(world: World): ParseContext {
     const names = [rv.name, ...rv.aliases].filter((n) => !claimed.has(nameKey(n)));
     if (names.length) marks.push({ id: rv.id, name: names[0]!, aliases: names.slice(1) });
   }
-  return { presets: Object.keys(world.cls.presets), marks };
+  const quarry = ex?.kind === "board" && !ex.result && !ex.progress.taken && marks.some((m) => m.id === ex.boarding.vessel) ? ex.boarding.vessel : undefined;
+  return quarry ? { presets: Object.keys(world.cls.presets), marks, quarry } : { presets: Object.keys(world.cls.presets), marks };
 }

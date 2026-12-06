@@ -252,6 +252,9 @@ The dockyard hoy lies moored to her buoy beyond a start line:
 As you cross the line she slips her buoy, makes sail, and after two or three minutes stands away
 on a reach at four knots. Catch her, range up alongside at her speed, grapple and board her.
 
+  lay her aboard              the master chases her, comes up on her quarter and lays the ship
+                              alongside at her speed: "Alongside, sir". "starboard side to" names
+                              our side; else he takes her lee side. He holds her there till fast
   grapple her                 throw the grapnels ("throw the grapnels"): only alongside, rail to
                               rail 8 m or less, within a knot of her speed, heads within 30°
   boarders away               when she is fast ("away boarders"): a minute later she is taken
@@ -265,11 +268,11 @@ How it goes:
     and she is lashed alongside: "Fast, sir, fore and aft."
   - If the gap opens past 12 m, or the speeds part by more than a knot, before she is fast, the
     lines part and you must grapple again.
-  - Coming against her: up to half a knot faster than she is going is a gentle touch, to a knot
+  - Coming against her: closing on her side at up to half a knot is a gentle touch, to a knot
     and a half a firm knock; beyond that a hard blow, which adds 15 minutes as a buoy does.
   - Finished when the boarders report her taken; the time runs from the start line.
 ${more("boarding.md")}`,
-    examples: { commands: ["grapple her", "boarders away", "cast off", "back the mizzen topsail"] },
+    examples: { orders: ["lay her aboard", "lay her alongside, starboard side to"], commands: ["grapple her", "boarders away", "cast off", "back the mizzen topsail"] },
   },
   {
     id: "working-up", title: "Working up", aliases: ["board", "begin", "abandon", "stations", "exercises", "work"],

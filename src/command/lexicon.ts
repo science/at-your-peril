@@ -197,6 +197,31 @@ const FRAMES: Frame[] = [
     read: (rest, ctx) => target(rest, ctx, "Bring to by what, sir?", (t) => ({ kind: "bring-to", target: t })),
   },
   {
+    // Lay her aboard (the hoy): "her" is the quarry of the boarding in hand. "Starboard side to" is our side, so she lies on her larboard.
+    verb: "lay-aboard",
+    phrases: ["lay her aboard", "lay her alongside", "lay us alongside", "range up alongside", "bring her alongside", "lay aboard",
+      "lay alongside", "go alongside", "run alongside", "run her alongside", "range up alongside her"],
+    read: (rest, ctx) => {
+      const m = /^(.*?) ?(?:(larboard|port|starboard) side to)?$/.exec(rest)!;
+      const ours = m[2] ? parseSide(m[2]) : null;
+      const side = ours ? (ours === "larboard" ? "starboard" : "larboard") : null;
+      const name = m[1]!.replace(/^(?:of|to) /, "");
+      const make = (target: string): Intent => (side ? { kind: "lay-aboard", target, side } : { kind: "lay-aboard", target });
+      if (name === "") return ctx.quarry ? make(ctx.quarry) : { missing: "Lay what aboard, sir?" };
+      return target(name, ctx, "Lay what aboard, sir?", make);
+    },
+  },
+  {
+    // "lay the hoy aboard": the vessel named between the verb and "aboard" or "alongside", never asked about.
+    verb: "lay-aboard",
+    phrases: ["lay"],
+    read: (rest, ctx) => {
+      const m = /^(.+) (?:aboard|alongside)$/.exec(rest);
+      const id = m ? parseMark(m[1]!, ctx) : null;
+      return id ? { kind: "lay-aboard", target: id } : null;
+    },
+  },
+  {
     verb: "belay",
     phrases: ["belay", "belay that", "belay that order", "belay the last order", "cancel that", "cancel that order", "as you were"],
     read: nothing({ kind: "belay" }),

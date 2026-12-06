@@ -9,5 +9,7 @@ export type CrewEvent =
   | { type: "ManoeuvreCompleted"; kind: ManoeuvreKind }
   | { type: "MissedStays" }
   | { type: "MarkReached" }
+  /** Laying her aboard: close alongside the vessel at her speed (crew/alongside.ts). */
+  | { type: "Alongside"; side: "larboard" | "starboard" }
   | { type: "RouteLegDone"; index: number }
   | { type: "RouteDone" };

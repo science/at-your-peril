@@ -12,7 +12,7 @@ to windward of a start line, running down toward it; the hoy's buoy is four cabl
 
 As you cross the line the hoy slips her mooring. Her people take about a minute to make sail;
 then she bears away onto a reach and gathers way over two or three minutes, to four knots. Her
-course is somewhere between 60 and 150 degrees off the wind, on either tack, and you do not know
+course is somewhere between 80 and 150 degrees off the wind, on either tack, and you do not know
 which until she goes.
 
 Your task is the one Steel's *Seamanship* (1794) describes for laying a ship aboard under way:
@@ -33,9 +33,34 @@ speed, and best within half a knot. Slow her without taking sail in:
 
 Steering a few degrees off her course also closes or opens the gap between the two hulls.
 
+## Laying her aboard: the master's way
+
+Or leave it to the master: `lay her aboard` (or `lay her alongside`, `range up alongside her`).
+He does as Steel describes:
+
+- He chases her with every sail drawing, steering for a point on her quarter: astern of her and
+  out to the side he means to lie on. He never crosses close under her stern.
+- Near her he steers her course, and edges in only a few degrees at a time, so the hulls close
+  slowly.
+- He matches her speed by shivering topsails, one or more at a time, and filling them again;
+  the last resort is the mizzen topsail backed.
+- When she lies close alongside at her speed he reports "Alongside, sir, starboard side to". He
+  keeps her there until she is lashed alongside, or until you give another helm order. Another
+  helm order fills every sail he had spilled.
+
+He lays the ship on the hoy's lee side unless told otherwise. There the frigate's leeway, and her
+tendency to fall off as he shivers the after sails, carry her away from the hoy rather than down
+onto her. To choose, name your own side: `lay her alongside, starboard side to` puts the frigate's
+starboard side against the hoy.
+
+In force 4 he takes about a quarter of an hour, from the order to alongside, to come up with her.
+In a lighter wind, with the hoy close to the wind, he may need most of an hour under topsails:
+make more sail, and he will be quicker.
+
 ## Coming alongside
 
-How hard the hulls meet is measured by the speed between them, not the frigate's own speed:
+How hard the hulls meet is measured by how fast they close, straight into each other's side. Two
+hulls sliding past each other at two knots, but closing at a quarter of a knot, only touch:
 
 - Up to half a knot: a gentle touch, no harm done.
 - Half a knot to a knot and a half: a firm knock, reported but costing nothing.

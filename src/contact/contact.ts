@@ -23,8 +23,10 @@ export interface Contact {
   object: string;
   part: HullPart;
   side: "starboard" | "larboard" | null;
-  /** Speed of the hull at the point of contact (knots). */
+  /** Speed of the hull at the point of contact (knots), relative to the object. */
   speedKn: number;
+  /** The part of it straight toward the object, across the surfaces where they meet (knots): how hard the blow is. */
+  closingKn: number;
   at: Pt;
 }
 
@@ -91,13 +93,17 @@ function contactAt(hull: { lwl: number; beam: number }, prev: Pose, now: Pose, d
   // The speed of that point of the hull over the step, relative to the object (which may be under way).
   const p0 = bodyToWorld(prev, body.x, body.y), p1 = bodyToWorld(now, body.x, body.y);
   const v = velocityOf(o);
-  const speedKn = Math.hypot((p1.x - p0.x) / dt - v.east, (p1.y - p0.y) / dt - v.north) / KNOT;
-  return { object: o.id, part, side, speedKn, at };
+  const rel = { x: (p1.x - p0.x) / dt - v.east, y: (p1.y - p0.y) / dt - v.north };
+  const speedKn = Math.hypot(rel.x, rel.y) / KNOT;
+  const n = { x: centre.x - at.x, y: centre.y - at.y }, len = Math.hypot(n.x, n.y);
+  const closingKn = len > 1e-6 ? Math.max(0, (rel.x * n.x + rel.y * n.y) / len) / KNOT : speedKn;
+  return { object: o.id, part, side, speedKn, closingKn, at };
 }
 
 /**
- * A vessel that is not moored, overlapping the hull, is pushed clear along the line between the
- * nearest points of the two, by as much as they overlap. The frigate is about ten times her mass,
+ * A vessel that is not moored, overlapping the hull, is pushed out along the line between the
+ * nearest points of the two until she lies just against the side (still touching, so one contact
+ * is one contact however long she is pressed). The frigate is about ten times her mass,
  * so she takes the whole of the push. Moored things are never moved.
  */
 export function separate(hull: { lwl: number; beam: number }, pose: Pose, o: SeaObject): void {
@@ -106,7 +112,7 @@ export function separate(hull: { lwl: number; beam: number }, pose: Pose, o: Sea
   for (let i = 0; i < 20; i++) {
     const [a, b] = footprintSegment(o);
     const d = capsuleToPolygon(a, b, poly);
-    if (d >= o.footprint.radius - 1e-3) return;
+    if (d >= o.footprint.radius - 0.02) return; // just touching: she lies against the side, the contact unbroken
     const c = nearestOnSegment(nearestOnPolygon({ x: o.x, y: o.y }, poly), a, b);
     const h = nearestOnPolygon(c, poly);
     let nx = c.x - h.x, ny = c.y - h.y, len = Math.hypot(nx, ny);
@@ -116,7 +122,7 @@ export function separate(hull: { lwl: number; beam: number }, pose: Pose, o: Sea
       const side = (o.x - pose.x) * ax + (o.y - pose.y) * ay >= 0 ? 1 : -1;
       nx = ax * side; ny = ay * side; len = 1;
     }
-    const push = d === 0 ? o.footprint.radius : o.footprint.radius - d + 0.02;
+    const push = d === 0 ? o.footprint.radius : o.footprint.radius - d - 0.01;
     o.x += (nx / len) * push;
     o.y += (ny / len) * push;
   }

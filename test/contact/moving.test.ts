@@ -59,3 +59,28 @@ describe("contact with a vessel under way", () => {
     expect(o.y).toBeCloseTo(4 * KNOT * 10, 3);
   });
 });
+
+describe("pressed alongside", () => {
+  it("she is left just touching, so one contact lasts as long as the pressing does: no flicker of new contacts", () => {
+    const o = createObject("hoy", { id: "hoy", name: "the hoy", x: HULL.beam / 2 + 2.5, y: 0, heading: 0 });
+    underWay(o, 0, 0);
+    const st = fresh();
+    let started = 0;
+    for (let i = 0; i < 40; i++) {
+      const prev = { x: i * 0.01, y: 0, heading: 0 }, now = { x: (i + 1) * 0.01, y: 0, heading: 0 }; // she presses sideways, a centimetre a step
+      started += detectContacts(st, HULL, prev, now, 0.5, [o]).started.length;
+      separate(HULL, now, o);
+    }
+    expect(started).toBe(1);
+  });
+});
+
+describe("how hard: the closing speed into her side", () => {
+  it("sliding along her side at two knots while closing slowly is a gentle closing, though the hulls pass fast", () => {
+    const o = hoyAt(HULL.beam / 2 + 3 + 0.1, 0, 2); // she makes 2 knots north; the frigate 4
+    const r = detectContacts(fresh(), HULL, { x: 0, y: 0, heading: 0 }, { x: 0.15, y: 4 * KNOT * 0.5, heading: 0 }, 0.5, [o]);
+    expect(r.started[0]!.speedKn).toBeGreaterThan(1.9);
+    expect(r.started[0]!.closingKn).toBeLessThan(0.7);
+    expect(r.started[0]!.closingKn).toBeGreaterThan(0.4);
+  });
+});

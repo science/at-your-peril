@@ -374,7 +374,7 @@ function shipFrame(world: World): ShipFrame {
     nav: {
       closeHauledTwa: crew.weatherliness.closeHauledTwa,
       madeGoodTwa: crew.weatherliness.madeGoodTwa,
-      mark: crew.task ? { ...crew.task.mark, arrival: crew.task.arrival, lane: crew.task.lane } : null,
+      mark: crew.task?.kind === "beat" ? { ...crew.task.mark, arrival: crew.task.arrival, lane: crew.task.lane } : null,
       aim: crew.route?.aim ? { ...crew.route.aim } : null,
     },
     captain: perceive(world),

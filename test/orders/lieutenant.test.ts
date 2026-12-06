@@ -13,6 +13,17 @@ import { issueOrder, issueOrders } from "../../src/orders/orders.ts";
 import { stepWorld, type GameEvent, type World } from "../../src/orders/world.ts";
 import { describeEvent } from "../../src/present/text.ts";
 import { frigateAtSea, sail } from "./support.ts";
+import { boardingOrders } from "../../src/exercise/par.ts";
+
+/** The master's own boarding of the hoy, to the end: lay her aboard, grapple, boarders away. */
+function boardHer(w: World): GameEvent[] {
+  const ev: GameEvent[] = [];
+  for (const end = w.t + 3 * 3600; w.t < end && !ev.some((e) => e.type === "Finished");) {
+    ev.push(...stepWorld(w));
+    boardingOrders(w);
+  }
+  return ev;
+}
 
 /** Running south before a moderate breeze, a buoy dead ahead `m` metres off, under a course the captain gave. */
 function runningAt(m: number): World {
@@ -305,13 +316,12 @@ describe("his findings hold steady", () => {
 
 describe("the time allowed", () => {
   // The guard against nagging: the master's own run of every trial, from the start to the finish.
-  // The hoy is not a course: the master's chase comes with his laying her aboard (the-hoy.md, H5).
-  for (const trial of Object.keys(TRIALS).filter((t) => t !== "hoy")) {
+  for (const trial of Object.keys(TRIALS)) {
     it(`the master sailing the course at his own pace: the first lieutenant has nothing to say (${trial})`, () => {
       const w = createTrial(trial);
       issueOrder(w, { kind: "make-sail", preset: "plain sail" });
       issueOrder(w, trial === "bring-to" ? { kind: "bring-to", target: "boat", name: "the mark boat" } : { kind: "sail-course" });
-      const ev = sail(w, 3 * 3600, (types) => types.includes("Finished"));
+      const ev = trial === "hoy" ? boardHer(w) : sail(w, 3 * 3600, (types) => types.includes("Finished"));
       expect(ev.some((e) => e.type === "Finished")).toBe(true);
       expect(ev.filter((e) => COURSE_KINDS.includes(e.data?.kind as FindingKind))).toEqual([]);
     });

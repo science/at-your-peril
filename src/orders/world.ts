@@ -7,6 +7,7 @@
  */
 import { slip, stepMotion } from "../objects/motion.ts";
 import { holdLashed, stepGrapple, type GrappleState } from "./grapnels.ts";
+import { sideToLay, targetOf } from "./orders.ts";
 import { norm180, norm360, POINT } from "../core/angles.ts";
 import type { LatLon } from "../core/geo.ts";
 import { Rng } from "../core/rng.ts";
@@ -21,7 +22,7 @@ import type { SeaObject } from "../objects/objects.ts";
 import { createContactState, detectContacts, separate, type ContactState } from "../contact/contact.ts";
 import { stepExercise, type Boarding, type Exercise, type ExerciseEvent } from "../exercise/exercise.ts";
 import { noteFinish, stepBoard, type Board } from "../exercise/board.ts";
-import type { ShipClass, ShipState } from "../ship/types.ts";
+import { TRIM_GROUPS, type ShipClass, type ShipState } from "../ship/types.ts";
 import { beaufortForce, probableWaveHeight } from "../weather/beaufort.ts";
 import { createSea, stepSea, type SeaState } from "../weather/sea-state.ts";
 import { createWind, currentWind, stepWind, type WindState } from "../weather/wind.ts";
@@ -159,6 +160,21 @@ export function stepWorld(world: World): GameEvent[] {
   stepWind(world.wind, world.t, DT, world.rng);
   stepSea(world.sea, toKnots(world.wind.meanSpeed), DT);
   const env = envOf(world);
+  // Laying her aboard: the master watches the vessel as she goes.
+  const task = world.crew.task;
+  if (task?.kind === "alongside") {
+    const o = world.objects.find((x) => x.id === task.vessel);
+    if (o && o.motion?.state !== "lashed") {
+      task.target = targetOf(o);
+      // Her side, if the captain named none: chosen again while the frigate is still far off her (she may have slipped since).
+      const spec = world.order?.spec;
+      if (spec?.kind === "lay-aboard" && !spec.side && Math.hypot(o.x - world.ship.x, o.y - world.ship.y) > 400) task.side = sideToLay(o, env.wind.dir);
+    }
+    else { // lashed alongside, or lost: his work is done, and her sails are filled again
+      world.crew.task = null;
+      for (const g of TRIM_GROUPS) world.ship.trim[g].mode = "auto";
+    }
+  }
   const crewEvents = stepCrew(world.crew, world.ship, env, DT, world.rng);
   const prev = { x: world.ship.x, y: world.ship.y, heading: world.ship.heading };
   const tel = stepShip(world.ship, world.cls, env, DT, world.rng);
@@ -181,7 +197,8 @@ export function stepWorld(world: World): GameEvent[] {
     events.push({ t, type: "DayEnded", significance: 3, data: { how: world.board.ended!.how, letters: world.board.letters.length } });
   }
   if (world.exercise) {
-    const blows = started.map((e) => ({ object: String(e.data!.object), speedKn: Number(e.data!.speedKn) }));
+    // How hard a blow is: the closing speed straight into her side, not the hulls sliding past each other.
+    const blows = started.map((e) => ({ object: String(e.data!.object), speedKn: Number(e.data!.closingKn ?? e.data!.speedKn) }));
     const judged = stepExercise(world.exercise, world.objects, prev, now, world.ship.u, DT, t, touched, blows);
     for (const e of judged) events.push(fromExercise(e));
     if (world.exercise.kind === "board" && judged.some((e) => e.type === "StartCrossed")) events.push(slipQuarry(world, world.exercise.boarding));
@@ -209,7 +226,7 @@ function contactEvents(world: World, prev: { x: number; y: number; heading: numb
   const now = { x: ship.x, y: ship.y, heading: ship.heading };
   const r = detectContacts(world.contacts, cls.hull, prev, now, DT, world.objects);
   return [
-    ...r.started.map((c): GameEvent => ({ t, type: "ContactStarted", significance: 2, data: { object: c.object, part: c.part, side: c.side, speedKn: c.speedKn, x: c.at.x, y: c.at.y } })),
+    ...r.started.map((c): GameEvent => ({ t, type: "ContactStarted", significance: 2, data: { object: c.object, part: c.part, side: c.side, speedKn: c.speedKn, closingKn: c.closingKn, x: c.at.x, y: c.at.y } })),
     ...r.ended.map((id): GameEvent => ({ t, type: "ContactEnded", significance: 0, data: { object: id } })),
   ];
 }
@@ -225,7 +242,7 @@ function fromExercise(e: ExerciseEvent): GameEvent {
 }
 
 const CREW_SIGNIFICANCE: Record<CrewEvent["type"], GameEvent["significance"]> = {
-  SailHandled: 0, SailPlanSet: 1, ManoeuvrePhase: 0, ManoeuvreCompleted: 1, MissedStays: 2, MarkReached: 1, RouteLegDone: 0, RouteDone: 1,
+  SailHandled: 0, SailPlanSet: 1, ManoeuvrePhase: 0, ManoeuvreCompleted: 1, MissedStays: 2, MarkReached: 1, Alongside: 2, RouteLegDone: 0, RouteDone: 1,
 };
 
 function fromCrew(t: number, e: CrewEvent): GameEvent {
@@ -264,7 +281,9 @@ function watchFor(world: World, tel: Telemetry): GameEvent[] {
     events.push({ t, type: "Overpressed", significance: 2, data: { sections: complaining, stress: tel.sectionStress[complaining[0]!] } });
   }
   const manoeuvring = world.crew.manoeuvre !== null;
-  w.abackFor = !manoeuvring && tel.drive < 0 && !bracingRound(world, tel.awa) ? w.abackFor + DT : 0;
+  // A sail set aback or shivering on purpose (by the captain, or the master laying her aboard) is no surprise.
+  const onPurpose = Object.values(world.ship.trim).some((tr) => tr.mode !== "auto");
+  w.abackFor = !manoeuvring && !onPurpose && tel.drive < 0 && !bracingRound(world, tel.awa) ? w.abackFor + DT : 0;
   if (w.abackFor === TAKEN_ABACK_AFTER) events.push({ t, type: "TakenAback", significance: 3 });
   if (world.objects.length && Math.round(t / DT) % CLOSE_QUARTERS_EVERY === 0) events.push(...closeQuarters(world));
   return events;
@@ -277,7 +296,9 @@ function watchFor(world: World, tel: Telemetry): GameEvent[] {
  */
 function closeQuarters(world: World): GameEvent[] {
   const w = world.watch, t = world.t, events: GameEvent[] = [];
-  const touching = closestApproaches(world, CLOSE_QUARTERS * 2).filter((a) => a.touches);
+  // The vessel the master is laying her aboard, or that is grappled, is no danger to cry out about: she is meant to be close.
+  const meant = new Set([world.crew.task?.kind === "alongside" ? world.crew.task.vessel : "", world.grapple?.target ?? ""]);
+  const touching = closestApproaches(world, CLOSE_QUARTERS * 2).filter((a) => a.touches && !meant.has(a.object));
   for (const a of touching) {
     if (a.inSeconds > CLOSE_QUARTERS || w.closeQuarters[a.object]) continue;
     w.closeQuarters[a.object] = true;
@@ -370,6 +391,9 @@ function updateOrders(world: World, crewEvents: CrewEvent[], tel: Telemetry): Ga
     case "make-for":
     case "bring-to":
       done = crewEvents.some((e) => e.type === "RouteDone");
+      break;
+    case "lay-aboard":
+      done = crewEvents.some((e) => e.type === "Alongside");
       break;
     case "steer":
       if (spec.distanceNm !== undefined) {

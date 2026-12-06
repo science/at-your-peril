@@ -36,8 +36,7 @@ describe("the sea-trials library", () => {
     expect(createTrial("out-and-back", 1, { par: false }).current).toEqual({ east: 0, north: 0 });
   });
 
-  // The hoy's par is the master's own chase, which comes with his laying her aboard (the-hoy.md, H5).
-  for (const name of names.filter((n) => n !== "hoy")) {
+  for (const name of names) {
     it(`par: the master sails "${name}" cleanly, touching nothing`, () => {
       const w = createTrial(name, 1, { par: false });
       const par = computePar(w);
