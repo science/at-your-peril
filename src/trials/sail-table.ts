@@ -36,10 +36,11 @@ export const TABLE_TWAS = Array.from({ length: 25 }, (_, i) => (8 + i) * (POINT 
 
 /**
  * A short hash of everything in the class that bears on her sailing: hull, rig, sails, presets.
- * The sail ladder (the steps of "shorten sail") is left out: it changes no speed or strain.
+ * The sail ladder (the steps of "shorten sail") and the boats she carries are left out: they
+ * change no speed or strain.
  */
 export function classFingerprint(cls: ShipClass): string {
-  const { sailLadder: _, ...sailing } = cls;
+  const { sailLadder: _, boats: __, ...sailing } = cls;
   const s = JSON.stringify(sailing);
   let h = 0x811c9dc5;
   for (let i = 0; i < s.length; i++) {

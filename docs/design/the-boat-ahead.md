@@ -241,7 +241,7 @@ brings its god-view layer, its help topic and its player-guide page.
 3. **C3c, the cutter class and its calibration** (built 2026-12-06, before C3b; she meets
    every target, and her figures are in `decisions.md`). `src/ship/classes/cutter.ts`, targets from
    `ships-boats.md`, a calibration run, and `test/trials/cutter.test.ts`.
-4. **C4a, the boats aboard.** The inventory, the hoisting evolutions with their stages, times
+4. **C4a, the boats aboard** (built 2026-12-06: `src/crew/boats.ts`). The inventory, the hoisting evolutions with their stages, times
    and limits, the boat stove. Tests: each stage's time by crew and force; refused in force 7;
    stove with way on (fixed seed).
 5. **C4b, the boat afloat.** `addVessel` at the lee side, removal when hoisted in, `status` and

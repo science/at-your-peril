@@ -91,6 +91,17 @@ export const APOLLO: ShipClass = {
   },
   guns: 36,
   complement: 264,
+  // ESTIMATE (docs/references/ships-boats.md, section 1): no Admiralty list of a 36's boats for
+  // these years could be read. The kinds are those Steel rigs for a 36 with the usual additions;
+  // the lengths are sizes from his 1805 table of boats. Only the first cutter is in use so far.
+  boats: [
+    { id: "launch", name: "launch", lengthFt: 30 },
+    { id: "barge", name: "barge", lengthFt: 28 },
+    { id: "pinnace", name: "pinnace", lengthFt: 25 },
+    { id: "first-cutter", name: "first cutter", lengthFt: 25, vessel: "cutter" },
+    { id: "second-cutter", name: "second cutter", lengthFt: 21 },
+    { id: "jolly-boat", name: "jolly boat", lengthFt: 16 },
+  ],
   hull: {
     lwl: 41.5, // estimate (gundeck 44.2 m)
     beam: feet(38 + 4 / 12),

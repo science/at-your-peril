@@ -1,0 +1,277 @@
+import { describe, expect, it } from "vitest";
+import { Rng } from "../../src/core/rng.ts";
+import { APOLLO } from "../../src/ship/classes/apollo.ts";
+import { CUTTER } from "../../src/ship/classes/cutter.ts";
+import { AVERAGE_CREW, type CrewSkill } from "../../src/ship/types.ts";
+import {
+  boatWorkInHand, createBoats, HOIST_IN, HOIST_OUT, startHoistIn, startHoistOut, stepBoats, stoveChance,
+  type BoatEvent, type BoatsState,
+} from "../../src/crew/boats.ts";
+
+const DT = 0.5;
+const FORCE_KN = { 3: 8.5, 4: 13.5, 5: 19, 6: 24.5, 7: 30 } as const;
+
+interface Run { events: BoatEvent[]; stages: { stage: string; seconds: number }[]; total: number }
+
+/** Work the boats until the evolution in hand ends (or `limit` seconds pass). */
+function work(boats: BoatsState, opts: { windKn?: number | ((t: number) => number); wayKn?: number; crew?: CrewSkill; seed?: number; rng?: Rng; limit?: number } = {}): Run {
+  const rng = opts.rng ?? new Rng(opts.seed ?? 1);
+  const events: BoatEvent[] = [];
+  const stages: Run["stages"] = [];
+  let t = 0;
+  for (; t < (opts.limit ?? 7200) && boats.work; t += DT) {
+    const windKn = typeof opts.windKn === "function" ? opts.windKn(t) : opts.windKn ?? FORCE_KN[3];
+    const now = boatWorkInHand(boats)!.stage;
+    if (stages.at(-1)?.stage === now) stages.at(-1)!.seconds += DT;
+    else stages.push({ stage: now, seconds: DT });
+    events.push(...stepBoats(boats, { windKn, wayKn: opts.wayKn ?? 0.3, crew: opts.crew ?? AVERAGE_CREW }, DT, rng));
+  }
+  return { events, stages, total: t };
+}
+
+const afloat = (): BoatsState => {
+  const boats = createBoats(APOLLO);
+  startHoistOut(boats, "first-cutter", FORCE_KN[3]);
+  work(boats);
+  return boats;
+};
+
+describe("the boats a frigate carries", () => {
+  it("the Apollo has six on her booms, all stowed: a launch, a barge, a pinnace, two cutters and a jolly boat", () => {
+    const boats = createBoats(APOLLO);
+    expect(APOLLO.boats!.map((b) => b.name)).toEqual(["launch", "barge", "pinnace", "first cutter", "second cutter", "jolly boat"]);
+    expect(Object.values(boats.boats).every((b) => b.stage === "stowed")).toBe(true);
+    expect(boats.work).toBeNull();
+  });
+
+  it("her first cutter is the 25 ft cutter, the one boat that can be sent away", () => {
+    const first = APOLLO.boats!.find((b) => b.id === "first-cutter")!;
+    expect(first.lengthFt).toBe(25);
+    expect(first.vessel).toBe(CUTTER.id);
+    expect(APOLLO.boats!.filter((b) => b.vessel)).toHaveLength(1);
+  });
+
+  it("a boat carries none", () => {
+    expect(Object.keys(createBoats(CUTTER).boats)).toHaveLength(0);
+  });
+});
+
+describe("hoisting a boat out", () => {
+  it("goes through six stages in order, about eight minutes for an average crew in force 3", () => {
+    const boats = createBoats(APOLLO);
+    expect(startHoistOut(boats, "first-cutter", FORCE_KN[3])).toEqual({ ok: true, seconds: 485 });
+    expect(boats.boats["first-cutter"]!.stage).toBe("hoisting out");
+    const run = work(boats);
+    expect(run.stages).toEqual([
+      { stage: "clear away", seconds: 180 }, { stage: "hook on", seconds: 40 }, { stage: "sway up", seconds: 40 },
+      { stage: "sway out", seconds: 60 }, { stage: "lower", seconds: 45 }, { stage: "man the boat", seconds: 120 },
+    ]);
+    expect(run.total).toBe(485);
+    expect(HOIST_OUT.map((s) => s.stage)).toEqual(run.stages.map((s) => s.stage));
+  });
+
+  it("reports each stage as it begins, and at the end that she is away", () => {
+    const boats = createBoats(APOLLO);
+    startHoistOut(boats, "first-cutter", FORCE_KN[3]);
+    const { events } = work(boats);
+    expect(events.filter((e) => e.type === "BoatStage").map((e) => e.type === "BoatStage" && e.stage)).toEqual(HOIST_OUT.map((s) => s.stage));
+    expect(events.at(-1)).toEqual({ type: "BoatAway", boat: "first-cutter" });
+    expect(boats.boats["first-cutter"]!.stage).toBe("afloat");
+    expect(boats.work).toBeNull();
+  });
+
+  it("she takes the water when she is lowered, before she is manned", () => {
+    const boats = createBoats(APOLLO);
+    startHoistOut(boats, "first-cutter", FORCE_KN[3]);
+    const { events } = work(boats);
+    const kinds = events.map((e) => (e.type === "BoatStage" ? e.stage : e.type));
+    expect(kinds.indexOf("BoatInWater")).toBe(kinds.indexOf("man the boat") - 1);
+  });
+
+  it("a smart crew takes about two thirds of the time and a poor one nearly twice", () => {
+    const time = (training: number) => {
+      const boats = createBoats(APOLLO);
+      startHoistOut(boats, "first-cutter", FORCE_KN[3], { ...AVERAGE_CREW, training });
+      return work(boats, { crew: { ...AVERAGE_CREW, training } }).total;
+    };
+    expect(time(1) / 485).toBeGreaterThan(0.6);
+    expect(time(1) / 485).toBeLessThan(0.75);
+    expect(time(0) / 485).toBeGreaterThan(1.6);
+    expect(time(0) / 485).toBeLessThan(2.05);
+  });
+
+  it("takes 1.3 times as long in force 4, 1.7 in force 5 and 2.5 in force 6", () => {
+    for (const [force, factor] of [[4, 1.3], [5, 1.7], [6, 2.5]] as const) {
+      const boats = createBoats(APOLLO);
+      const answer = startHoistOut(boats, "first-cutter", FORCE_KN[force]);
+      expect(answer.ok && answer.seconds, `force ${force}`).toBeCloseTo(485 * factor, 6);
+      // A seed with which she is not stove (force 5 and 6 carry the risk).
+      const run = work(boats, { windKn: FORCE_KN[force], seed: 2 });
+      expect(run.events.some((e) => e.type === "BoatStove"), `force ${force}`).toBe(false);
+      expect(run.total / 485, `force ${force}`).toBeCloseTo(factor, 1);
+    }
+  });
+
+  it("the work still to do stretches when the wind rises during it", () => {
+    const boats = createBoats(APOLLO);
+    startHoistOut(boats, "first-cutter", FORCE_KN[3]);
+    const run = work(boats, { windKn: (t) => (t < 180 ? FORCE_KN[3] : FORCE_KN[4]) });
+    expect(run.stages[0]).toEqual({ stage: "clear away", seconds: 180 });
+    expect(run.stages[1]!.seconds).toBe(52); // 40 s × 1.3
+  });
+
+  it("is refused in force 7", () => {
+    const boats = createBoats(APOLLO);
+    expect(startHoistOut(boats, "first-cutter", FORCE_KN[7])).toEqual({ ok: false, why: "blowing too hard" });
+    expect(boats.boats["first-cutter"]!.stage).toBe("stowed");
+    expect(boats.work).toBeNull();
+  });
+
+  it("is refused for a boat she does not carry, one not in use, one not stowed, and while another is in the tackles", () => {
+    const boats = createBoats(APOLLO);
+    expect(startHoistOut(boats, "gig", FORCE_KN[3])).toEqual({ ok: false, why: "no such boat" });
+    expect(startHoistOut(boats, "launch", FORCE_KN[3])).toEqual({ ok: false, why: "not in use" });
+    expect(startHoistOut(boats, "first-cutter", FORCE_KN[3]).ok).toBe(true);
+    expect(startHoistOut(boats, "first-cutter", FORCE_KN[3])).toEqual({ ok: false, why: "in hand" });
+    work(boats);
+    expect(startHoistOut(boats, "first-cutter", FORCE_KN[3])).toEqual({ ok: false, why: "not stowed" });
+  });
+
+  it("status: the boat, the evolution, its stage and the time it has still to run", () => {
+    const boats = createBoats(APOLLO);
+    expect(boatWorkInHand(boats)).toBeNull();
+    startHoistOut(boats, "first-cutter", FORCE_KN[3]);
+    work(boats, { limit: 200 });
+    expect(boatWorkInHand(boats)).toEqual({ boat: "first-cutter", kind: "hoist-out", stage: "hook on", left: 285 });
+  });
+});
+
+describe("hoisting a boat in", () => {
+  it("takes four stages and about four and a half minutes once she is alongside", () => {
+    const boats = afloat();
+    expect(startHoistIn(boats, "first-cutter", FORCE_KN[3])).toEqual({ ok: true, seconds: 255 });
+    expect(boats.boats["first-cutter"]!.stage).toBe("hoisting in");
+    const run = work(boats);
+    expect(run.stages).toEqual([
+      { stage: "hook on", seconds: 60 }, { stage: "sway up", seconds: 45 }, { stage: "sway in", seconds: 60 }, { stage: "lower into the chocks", seconds: 90 },
+    ]);
+    expect(HOIST_IN.map((s) => s.stage)).toEqual(run.stages.map((s) => s.stage));
+    expect(run.events.at(-1)).toEqual({ type: "BoatStowed", boat: "first-cutter" });
+    expect(boats.boats["first-cutter"]!.stage).toBe("stowed");
+  });
+
+  it("she leaves the water when she is swayed up", () => {
+    const boats = afloat();
+    startHoistIn(boats, "first-cutter", FORCE_KN[3]);
+    const kinds = work(boats).events.map((e) => (e.type === "BoatStage" ? e.stage : e.type));
+    expect(kinds.indexOf("BoatOutOfWater")).toBe(kinds.indexOf("sway up") - 1);
+  });
+
+  it("is refused for a boat that is not afloat, and in force 7", () => {
+    const boats = createBoats(APOLLO);
+    expect(startHoistIn(boats, "first-cutter", FORCE_KN[3])).toEqual({ ok: false, why: "not afloat" });
+    expect(startHoistIn(afloat(), "first-cutter", FORCE_KN[7])).toEqual({ ok: false, why: "blowing too hard" });
+  });
+
+  it("stowed again, she can be hoisted out again", () => {
+    const boats = afloat();
+    startHoistIn(boats, "first-cutter", FORCE_KN[3]);
+    work(boats);
+    expect(startHoistOut(boats, "first-cutter", FORCE_KN[3]).ok).toBe(true);
+  });
+});
+
+describe("a boat stove against the side", () => {
+  it("there is no chance of it under a knot of way in force 4 or less, and no dice are thrown", () => {
+    expect(stoveChance(FORCE_KN[4], 0.9)).toBe(0);
+    for (let seed = 1; seed <= 20; seed++) {
+      const boats = createBoats(APOLLO), rng = new Rng(seed), untouched = new Rng(seed);
+      startHoistOut(boats, "first-cutter", FORCE_KN[4]);
+      const { events } = work(boats, { windKn: FORCE_KN[4], wayKn: 0.9, rng });
+      expect(events.some((e) => e.type === "BoatStove")).toBe(false);
+      expect(rng.next()).toBe(untouched.next());
+    }
+  });
+
+  it("the chance rises with her way and with the sea", () => {
+    expect(stoveChance(FORCE_KN[3], 1.5)).toBeGreaterThan(0);
+    expect(stoveChance(FORCE_KN[3], 3)).toBeGreaterThan(stoveChance(FORCE_KN[3], 1.5));
+    expect(stoveChance(FORCE_KN[3], 6)).toBeLessThan(1);
+    expect(stoveChance(FORCE_KN[5], 0)).toBeGreaterThan(0);
+    expect(stoveChance(FORCE_KN[6], 0)).toBeGreaterThan(stoveChance(FORCE_KN[5], 0));
+    expect(stoveChance(FORCE_KN[6], 3)).toBeGreaterThan(stoveChance(FORCE_KN[6], 0));
+    expect(stoveChance(FORCE_KN[3], -3)).toBe(stoveChance(FORCE_KN[3], 3)); // sternway counts as way
+  });
+
+  it("hoisted out with three knots of way on, she is stove as she takes the water about as often as the chance says", () => {
+    let stove = 0;
+    for (let seed = 1; seed <= 200; seed++) {
+      const boats = createBoats(APOLLO);
+      startHoistOut(boats, "first-cutter", FORCE_KN[3]);
+      const { events, stages } = work(boats, { wayKn: 3, seed });
+      if (!events.some((e) => e.type === "BoatStove")) continue;
+      stove++;
+      expect(events.at(-1)).toEqual({ type: "BoatStove", boat: "first-cutter", cause: "way" });
+      expect(stages.at(-1)!.stage).toBe("lower"); // the work ends there: she is never manned
+      expect(boats.boats["first-cutter"]!.stage).toBe("stove");
+      expect(boats.work).toBeNull();
+    }
+    const p = stoveChance(FORCE_KN[3], 3);
+    expect(stove / 200).toBeGreaterThan(p - 0.1);
+    expect(stove / 200).toBeLessThan(p + 0.1);
+  });
+
+  it("the same seed gives the same end", () => {
+    const end = (seed: number) => {
+      const boats = createBoats(APOLLO);
+      startHoistOut(boats, "first-cutter", FORCE_KN[3]);
+      return work(boats, { wayKn: 3, seed }).events.at(-1)!.type;
+    };
+    for (let seed = 1; seed <= 10; seed++) expect(end(seed)).toBe(end(seed));
+  });
+
+  it("only her way as she takes the water counts: way on while clearing away does no harm", () => {
+    for (let seed = 1; seed <= 30; seed++) {
+      const boats = createBoats(APOLLO), rng = new Rng(seed);
+      startHoistOut(boats, "first-cutter", FORCE_KN[3]);
+      work(boats, { wayKn: 5, rng, limit: 300 }); // clear away, hook on, sway up, part of sway out
+      expect(boats.boats["first-cutter"]!.stage).toBe("hoisting out");
+      const { events } = work(boats, { wayKn: 0.2, rng });
+      expect(events.some((e) => e.type === "BoatStove")).toBe(false);
+    }
+  });
+
+  it("in force 6 it is the sea that stoves her, hove to", () => {
+    let stove = 0;
+    for (let seed = 1; seed <= 200; seed++) {
+      const boats = createBoats(APOLLO);
+      startHoistOut(boats, "first-cutter", FORCE_KN[6]);
+      const { events } = work(boats, { windKn: FORCE_KN[6], wayKn: 0.2, seed });
+      const last = events.at(-1)!;
+      if (last.type === "BoatStove") { stove++; expect(last.cause).toBe("sea"); }
+    }
+    expect(stove).toBeGreaterThan(30);
+    expect(stove).toBeLessThan(120);
+  });
+
+  it("hoisting in, the danger is as she hooks on alongside", () => {
+    let stove = 0;
+    for (let seed = 1; seed <= 100; seed++) {
+      const boats = afloat();
+      startHoistIn(boats, "first-cutter", FORCE_KN[3]);
+      const { events, stages } = work(boats, { wayKn: 3, seed });
+      if (!events.some((e) => e.type === "BoatStove")) continue;
+      stove++;
+      expect(stages.at(-1)!.stage).toBe("hook on");
+      expect(boats.boats["first-cutter"]!.stage).toBe("stove");
+    }
+    expect(stove).toBeGreaterThan(20);
+  });
+
+  it("a stove boat is lost for the day: she can be neither hoisted out nor in", () => {
+    const boats = createBoats(APOLLO);
+    boats.boats["first-cutter"]!.stage = "stove";
+    expect(startHoistOut(boats, "first-cutter", FORCE_KN[3])).toEqual({ ok: false, why: "stove" });
+    expect(startHoistIn(boats, "first-cutter", FORCE_KN[3])).toEqual({ ok: false, why: "stove" });
+  });
+});

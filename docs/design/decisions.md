@@ -147,6 +147,36 @@ the watch kept interrupting a captain steering for the hoy. Built so far:
   warns of the hoy's buoy but not of the hoy, the hard-blow warning, the boarders, the retreat);
   help and the player guide (`officers.md` "In action", `boarding.md` "Quarters", `status.md`).
 
+## 2026-12-06 (C4a: the boats aboard, and hoisting one out and in)
+
+`src/crew/boats.ts`, `test/crew/boats.test.ts`, `ShipClass.boats`. The evolution only; the boat
+enters the world as a vessel in C4b.
+
+- **The Apollo carries six boats on her booms:** a launch (30 ft), a barge (28), a pinnace
+  (25), a first cutter (25), a second cutter (21) and a jolly boat (16). An estimate: the kinds
+  are the plan's, the lengths are sizes from Steel's 1805 table. Only the first cutter is in use
+  (she alone names a vessel class); the others are refused.
+- **Stages and times are the research's estimates,** for an average crew in smooth water.
+  Hoisting out: clear away 180 s, hook on 40, sway up 40, sway out 60, lower 45, man the boat
+  120; 8 minutes in all. Hoisting in, from the boat alongside: hook on 60, sway up 45, sway in
+  60, lower into the chocks 90; 4¼ minutes. The purchases are taken to stay rigged while a boat
+  is away, so hoisting in has no stage for rigging them.
+- **Crew and sea.** Training scales the time by the same figure as sail handling
+  (`handlingModifiers`): the best crew takes 0.71 of the time, the worst 1.67. The plan said
+  two thirds and twice; one figure for all of a crew's work is worth more than the difference.
+  The sea stretches it by 1.3 in force 4, 1.7 in force 5 and 2.5 in force 6, applied as the
+  work goes, so a rising wind stretches what is left. Force 7 is refused.
+- **The boat stove.** The dice are thrown once in each evolution, at the moment the boat is in
+  the water with a tackle on her: as she is lowered and unhooked, and as she is hooked on
+  again. The chance (`stoveChance`) is nothing under a knot of way in force 4 or less, and then
+  no dice are thrown. From the ship's way, ahead or astern: rising to a quarter at 2 knots and
+  nine tenths at 4. From the sea alone: a tenth in force 5, 0.35 in force 6. The two combine as
+  independent chances. My figures, from the research's "possible in force 5, likely in force 6"
+  and "over 2 knots she is liable to be torn from the tackles". A stove boat is lost for the
+  day.
+- **One boat is in the tackles at a time.** The same yard and stay tackles serve them all.
+- **Not done:** belaying an evolution half way. It runs to its end once begun.
+
 ## 2026-12-06 (C3b: a boat's rig worked as a boat's)
 
 `src/crew/sail-handling.ts` (lugs), `src/crew/manoeuvres.ts` (a boat's tack and wear),

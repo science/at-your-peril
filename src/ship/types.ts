@@ -112,6 +112,15 @@ export interface PresetEntry {
   reef?: number;
 }
 
+/** A boat a ship carries on her booms (crew/boats.ts). */
+export interface BoatSpec {
+  id: string;
+  name: string;
+  lengthFt: number;
+  /** The id of the vessel class she sails as when hoisted out. Left out, the boat is not in use. */
+  vessel?: string;
+}
+
 export interface ShipClass {
   id: string;
   name: string;
@@ -125,6 +134,8 @@ export interface ShipClass {
    * and she has no yards to brace. She is tacked and worn as a boat is (crew/manoeuvres.ts).
    */
   boat?: boolean;
+  /** The boats she carries. Left out, none. */
+  boats?: readonly BoatSpec[];
   hull: HullSpec;
   rudder: RudderSpec;
   rig: RigSpec;

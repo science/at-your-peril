@@ -171,7 +171,10 @@ Record new decisions in `docs/design/decisions.md` as they are made.
   C3b built: a lug is worked from the boat (`SailSpec.lug`, all deck steps), and a boat is
   tacked and worn by her own rules (`ShipClass.boat`, carried as `crew.boat`; `startTack` and
   `startWear` take it; fixtures in `test/crew/boat-manoeuvres.test.ts`). Her storm plan is the
-  double-reefed fore lug alone. Next: C4a, boats aboard and hoisting out. **Open for the user** (decisions.md, 2026-12-06): the frigate's jib and
+  double-reefed fore lug alone. C4a built: the boats aboard (`ShipClass.boats`) and the
+  evolutions of hoisting one out and in, with the boat stove (`src/crew/boats.ts`, not yet in
+  the world). Next: C4b, the boat afloat as a vessel, the orders, and the god view drawing
+  every vessel. **Open for the user** (decisions.md, 2026-12-06): the frigate's jib and
   spanker are hauled across the centreline as the wind draws aft; fixed for the cutter only
   (`rig.leeSheets`), because fixing the frigate moves her figures.
 - **Next:** working up (`docs/design/working-up.md`, approved 2026-12-04), in its order: W1
@@ -366,10 +369,10 @@ These project-specific rules apply on top of the cycle above:
 `./scripts/test.sh unit|typecheck|trials|viz`. For a single file, `npx vitest run <path>`. Do not
 run test runners by hand when the script covers them.
 
-**Test counts** (keep these current when adding tests): 2423 in 126 files, plus 15 browser tests and
+**Test counts** (keep these current when adding tests): 2448 in 127 files, plus 15 browser tests and
 1 live Jev test skipped by default: architecture 4, cli 177, command 1401, contact 13, core 60, crew
-98, exercise 99, inspect 25, objects 11, orders 263, present 23, sailing 86, scripts 7, sea 6, ship 41,
-time 14, trials 38, viz 45, weather 12.
+122, exercise 99, inspect 25, objects 11, orders 263, present 23, sailing 86, scripts 7, sea 6, ship 41,
+time 14, trials 39, viz 45, weather 12.
 
 Tests that are slow, costly or that call external services must be **skipped by default** and
 gated behind an environment variable.

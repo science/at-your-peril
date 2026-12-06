@@ -1,0 +1,227 @@
+/**
+ * The boats a ship carries, and the evolutions of hoisting one out and in
+ * (docs/design/the-boat-ahead.md, model 2; docs/references/ships-boats.md, section 4).
+ *
+ * The boats are stowed on the booms, amidships between the fore and main masts. One is hoisted
+ * out with tackles from the fore and main yard-arms (the yard tackles) and from the stays between
+ * the masts (the stay tackles): cleared away, hooked on, swayed up clear of the chocks she sits
+ * in, swayed out over the side, lowered and unhooked, then manned. Hoisting in is the same in
+ * reverse, from the boat lying alongside. Only one boat is in the tackles at a time.
+ *
+ * A stage's time is its figure for an average crew in smooth water, shortened by training and
+ * stretched by the sea. All the figures are the research's estimates: no period source times
+ * the evolution.
+ *
+ * The moment of danger is the boat in the water alongside with a tackle on her: as she is
+ * lowered and unhooked, and as she is hooked on again. With way on the ship, or in a sea, she
+ * may be stove (her planking broken in) against the side, on the world's seeded dice.
+ *
+ * This module is the evolution only. Putting the boat in the world as a vessel when she takes
+ * the water, and taking her out of it, is the orders layer's work.
+ */
+import type { Rng } from "../core/rng.ts";
+import { handlingModifiers } from "../sailing/modifiers.ts";
+import { AVERAGE_CREW, type CrewSkill, type ShipClass } from "../ship/types.ts";
+import { beaufortForce } from "../weather/beaufort.ts";
+
+/** Where a boat is: on the booms, in the tackles going out or coming in, in the water, or stove. */
+export type BoatStage = "stowed" | "hoisting out" | "afloat" | "hoisting in" | "stove";
+
+export interface BoatState {
+  stage: BoatStage;
+  /** The vessel class she sails as once afloat. A boat without one is not in use. */
+  vessel?: string;
+}
+
+export type BoatWorkKind = "hoist-out" | "hoist-in";
+
+export interface BoatWork {
+  boat: string;
+  kind: BoatWorkKind;
+  /** The stage in hand: an index into HOIST_OUT or HOIST_IN. */
+  step: number;
+  /** Work done in that stage, in seconds of an average crew's work in smooth water. */
+  done: number;
+  /** How many seconds each such second is taking, for this crew in this wind. */
+  scale: number;
+  /** The stage in hand has been reported. */
+  announced: boolean;
+}
+
+export interface BoatsState {
+  /** Every boat she carries, by its id in her class. */
+  boats: Record<string, BoatState>;
+  /** The evolution in hand, if any. */
+  work: BoatWork | null;
+}
+
+interface StageSpec {
+  stage: string;
+  /** Seconds for an average crew in smooth water. */
+  seconds: number;
+}
+
+/** Hoisting out from the booms, to the boat manned and under sail: about 8 minutes. */
+export const HOIST_OUT: readonly StageSpec[] = [
+  { stage: "clear away", seconds: 180 }, // gripes and cover off, men aloft, tackles up, yards secured
+  { stage: "hook on", seconds: 40 },
+  { stage: "sway up", seconds: 40 }, // clear of the chocks and the hammock nettings
+  { stage: "sway out", seconds: 60 }, // the stay tackles eased, the yard tackles taking her
+  { stage: "lower", seconds: 45 }, // to the water, and unhooked, the after tackle first
+  { stage: "man the boat", seconds: 120 }, // crew down the side, rudder shipped, masts stepped
+];
+
+/** Hoisting in, from the boat alongside with her masts down: about 4½ minutes. */
+export const HOIST_IN: readonly StageSpec[] = [
+  { stage: "hook on", seconds: 60 }, // forward first; her crew up the side but the boat-keepers
+  { stage: "sway up", seconds: 45 }, // clear of the water and the side
+  { stage: "sway in", seconds: 60 },
+  { stage: "lower into the chocks", seconds: 90 }, // and the gripes passed
+];
+
+const stagesOf = (kind: BoatWorkKind) => (kind === "hoist-out" ? HOIST_OUT : HOIST_IN);
+
+/** The last force in which a boat is hoisted at all. */
+const WORST_FORCE = 6;
+/** How much longer the work takes by Beaufort force (index 0 to 6). */
+const SEA_FACTOR = [1, 1, 1, 1, 1.3, 1.7, 2.5];
+/** The chance the sea alone stoves her, hove to, by force. */
+const SEA_STOVE = [0, 0, 0, 0, 0, 0.1, 0.35];
+/** Under this much way (knots) there is no danger from it. */
+const SAFE_WAY = 1;
+/** By this much way the chance is WAY_STOVE_AT_RISK; she is liable to be dragged from the tackles. */
+const RISKY_WAY = 2;
+const WAY_STOVE_AT_RISK = 0.25;
+/** At this much way and more the chance is its greatest. */
+const RUINOUS_WAY = 4;
+const WAY_STOVE_MOST = 0.9;
+
+export type BoatEvent =
+  /** A stage of the evolution begins. */
+  | { type: "BoatStage"; boat: string; kind: BoatWorkKind; stage: string }
+  /** Hoisting out: she is in the water and unhooked. */
+  | { type: "BoatInWater"; boat: string }
+  /** Hoisting out is done: she is manned, her masts stepped, and she shoves off. */
+  | { type: "BoatAway"; boat: string }
+  /** Hoisting in: she is hooked on and leaves the water. */
+  | { type: "BoatOutOfWater"; boat: string }
+  /** Hoisting in is done: she is in her chocks and griped down. */
+  | { type: "BoatStowed"; boat: string }
+  /** She was stove against the side, by the ship's way or by the sea. */
+  | { type: "BoatStove"; boat: string; cause: "way" | "sea" };
+
+export type BoatAnswer =
+  /** Begun; about how long it will take as things are (s). */
+  | { ok: true; seconds: number }
+  | { ok: false; why: "no such boat" | "not in use" | "stove" | "in hand" | "not stowed" | "not afloat" | "blowing too hard" };
+
+/** Her boats, all stowed. A class with none (a boat herself) has an empty list. */
+export function createBoats(cls: ShipClass): BoatsState {
+  return {
+    boats: Object.fromEntries((cls.boats ?? []).map((b): [string, BoatState] => [b.id, { stage: "stowed", ...(b.vessel ? { vessel: b.vessel } : {}) }])),
+    work: null,
+  };
+}
+
+function seaFactor(windKn: number): number {
+  return SEA_FACTOR[Math.min(WORST_FORCE, beaufortForce(windKn))]!;
+}
+
+/** Seconds each second of an average crew's smooth-water work takes this crew in this wind. */
+function scaleFor(crew: CrewSkill, windKn: number): number {
+  return seaFactor(windKn) / handlingModifiers(crew).handling;
+}
+
+function wayStove(wayKn: number): number {
+  const way = Math.abs(wayKn);
+  if (way <= SAFE_WAY) return 0;
+  if (way <= RISKY_WAY) return (WAY_STOVE_AT_RISK * (way - SAFE_WAY)) / (RISKY_WAY - SAFE_WAY);
+  return Math.min(WAY_STOVE_MOST, WAY_STOVE_AT_RISK + ((WAY_STOVE_MOST - WAY_STOVE_AT_RISK) * (way - RISKY_WAY)) / (RUINOUS_WAY - RISKY_WAY));
+}
+
+const seaStove = (windKn: number): number => SEA_STOVE[Math.min(WORST_FORCE, beaufortForce(windKn))]!;
+
+/**
+ * The chance a boat in the water with a tackle on her is stove against the side: nothing under a
+ * knot of way in force 4 or less; rising with the ship's way (ahead or astern) and with the sea.
+ */
+export function stoveChance(windKn: number, wayKn: number): number {
+  return 1 - (1 - seaStove(windKn)) * (1 - wayStove(wayKn));
+}
+
+function begin(boats: BoatsState, id: string, kind: BoatWorkKind, windKn: number, crew: CrewSkill): BoatAnswer {
+  const boat = boats.boats[id];
+  if (!boat) return { ok: false, why: "no such boat" };
+  if (!boat.vessel) return { ok: false, why: "not in use" };
+  if (boat.stage === "stove") return { ok: false, why: "stove" };
+  if (boats.work) return { ok: false, why: "in hand" };
+  if (kind === "hoist-out" && boat.stage !== "stowed") return { ok: false, why: "not stowed" };
+  if (kind === "hoist-in" && boat.stage !== "afloat") return { ok: false, why: "not afloat" };
+  if (beaufortForce(windKn) > WORST_FORCE) return { ok: false, why: "blowing too hard" };
+  const scale = scaleFor(crew, windKn);
+  boat.stage = kind === "hoist-out" ? "hoisting out" : "hoisting in";
+  boats.work = { boat: id, kind, step: 0, done: 0, scale, announced: false };
+  return { ok: true, seconds: stagesOf(kind).reduce((sum, s) => sum + s.seconds, 0) * scale };
+}
+
+/** "Hoist out the cutter": begin, or say why not. The ship should be hove to (see stoveChance). */
+export function startHoistOut(boats: BoatsState, id: string, windKn: number, crew: CrewSkill = AVERAGE_CREW): BoatAnswer {
+  return begin(boats, id, "hoist-out", windKn, crew);
+}
+
+/** "Hoist in the cutter": begin, or say why not. The caller sees that she is alongside. */
+export function startHoistIn(boats: BoatsState, id: string, windKn: number, crew: CrewSkill = AVERAGE_CREW): BoatAnswer {
+  return begin(boats, id, "hoist-in", windKn, crew);
+}
+
+/** The evolution in hand, for `status`: its stage, and the seconds it has still to run as things are. */
+export function boatWorkInHand(boats: BoatsState): { boat: string; kind: BoatWorkKind; stage: string; left: number } | null {
+  const w = boats.work;
+  if (!w) return null;
+  const stages = stagesOf(w.kind);
+  const left = stages.slice(w.step).reduce((sum, s) => sum + s.seconds, 0) - w.done;
+  return { boat: w.boat, kind: w.kind, stage: stages[w.step]!.stage, left: left * w.scale };
+}
+
+/** The stage whose end is the moment of danger: the boat in the water with a tackle on her. */
+const DANGER: Record<BoatWorkKind, string> = { "hoist-out": "lower", "hoist-in": "hook on" };
+
+/**
+ * One step of the evolution in hand. `wayKn` is the ship's speed through the water. The dice
+ * are thrown once, at the moment of danger, and only if there is any chance she is stove.
+ */
+export function stepBoats(boats: BoatsState, now: { windKn: number; wayKn: number; crew: CrewSkill }, dt: number, rng: Rng): BoatEvent[] {
+  const w = boats.work;
+  if (!w) return [];
+  const events: BoatEvent[] = [];
+  const stages = stagesOf(w.kind), boat = boats.boats[w.boat]!;
+  if (!w.announced) {
+    w.announced = true;
+    events.push({ type: "BoatStage", boat: w.boat, kind: w.kind, stage: stages[w.step]!.stage });
+  }
+  w.scale = scaleFor(now.crew, now.windKn);
+  w.done += dt / w.scale;
+  const stage = stages[w.step]!;
+  if (w.done < stage.seconds - 1e-6) return events;
+
+  if (stage.stage === DANGER[w.kind]) {
+    const p = stoveChance(now.windKn, now.wayKn);
+    if (p > 0 && rng.chance(p, "boat stove")) {
+      boat.stage = "stove";
+      boats.work = null;
+      events.push({ type: "BoatStove", boat: w.boat, cause: wayStove(now.wayKn) >= seaStove(now.windKn) ? "way" : "sea" });
+      return events;
+    }
+    events.push({ type: w.kind === "hoist-out" ? "BoatInWater" : "BoatOutOfWater", boat: w.boat });
+  }
+  w.step++;
+  w.done = 0;
+  if (w.step < stages.length) {
+    events.push({ type: "BoatStage", boat: w.boat, kind: w.kind, stage: stages[w.step]!.stage });
+    return events;
+  }
+  boat.stage = w.kind === "hoist-out" ? "afloat" : "stowed";
+  boats.work = null;
+  events.push({ type: w.kind === "hoist-out" ? "BoatAway" : "BoatStowed", boat: w.boat });
+  return events;
+}
