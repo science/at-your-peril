@@ -41,6 +41,18 @@ were deliberately left out.
   how fast the drive comes off, evolution times from 1756 to 1869, when canvas that is let fly,
   shivering, clewed up or set splits, and backing and filling instead of furling; for
   `docs/design/working-the-sails.md` (researched 2026-12-05)
+- `ships-boats.md`: a frigate's boats about 1800 (the establishment, where they were stowed, when
+  quarter davits came in), the 25 ft cutter in detail (Steel's dimensions and spar rules, a
+  two-masted lug rig, estimated hull and sail figures for the model), her likely speed and
+  pointing, hoisting out and in from the booms and from davits with stage times and sea-state
+  limits, and boats sent ahead to sound; for C3 and C4 of `docs/design/working-up.md`
+  (researched 2026-12-05)
+- `signals.md`: signalling 1790 to 1815 (Howe's numeral system and the 1796 signal book,
+  Popham's code, the preparative and the executive, in succession and together, the answering
+  pendant, signals not answered), boats' flags, wefts and recalls, who read signals, legibility
+  (flag sizes, ranges for noticing and reading by eye and glass, the edge-on flag, weather), the
+  times of each step, and a small signal book for the game in the period's form; for G1 to G5 of
+  `docs/design/working-up.md` (researched 2026-12-05)
 - `sources/`: full texts of the period sources (Falconer, Steel, Hutchinson, Lever, Hall,
   Glascock, Dana, Luce, the Navy Records Society's logs and others), searchable offline; its
   README says where each came from
