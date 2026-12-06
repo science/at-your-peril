@@ -1,0 +1,12 @@
+{
+  "main": "main",
+  "test": "./scripts/test.sh",
+  "link": ["node_modules", "credentials"],
+  "untested": ["docs/design/**", "docs/references/**", "docs/review/**", "CLAUDE.md"],
+  "hotFiles": {
+    "docs/player/commands.md": "Generated from the in-game help: take either side, then run `npx tsx src/cli/help.ts --write` and stage the result.",
+    "test/command/recordings/**": "Recorded model answers: never merge by hand. Take main's copy (`git checkout --ours <file>` during a rebase); re-record with `./scripts/test.sh live` only if your change needs new answers (it costs money; ask the user).",
+    "docs/design/decisions.md": "Keep both sides' new entries, newest first.",
+    "CLAUDE.md": "Keep both sessions' items in the handoff list."
+  }
+}
