@@ -10,8 +10,8 @@ one inside another where they will nest. She has a launch, a barge, a pinnace, t
 a jolly boat. Only the first cutter is in use so far: a 25 ft clinker-built boat with eight oars
 and two lug sails, and a crew of ten.
 
-So far you can hoist the cutter out and hoist her in again. Sending her away under her own
-officer, and following her signals, comes next.
+You can hoist the cutter out, send her away under her own officer, recall her, and hoist her in
+again. Following her signals comes next.
 
 ## Hoisting out
 
@@ -46,6 +46,68 @@ She must be lying alongside on her boat rope. Four stages: hook on (a minute), s
 seconds), sway in (a minute), and lower into the chocks (a minute and a half), where the gripes
 are passed again. About four and a quarter minutes, and then: "The cutter's stowed, sir."
 
+## Away the cutter
+
+- `away the cutter` (or `send the cutter away`, `away the cutter, lead us`).
+
+She must be lying manned on her boat rope. A midshipman commands her. Still on the boat rope he
+hoists her two lugs, which takes about half a minute; when they draw he casts off, and you hear
+"The cutter's away, sir." He sheers off to leeward until he is clear of your side, and then
+sails the course he was given.
+
+The course is four legs, each three to five cables long (a cable is a tenth of a nautical mile).
+Every leg is a reach, with the wind between 70 and 140 degrees off her bow, because that is
+where a lug-rigged boat sails best. All four are on the tack your ship was on when she cast off,
+so she goes away ahead of you and to leeward. Each turn is at least two points (22½ degrees).
+You are not told the course: finding it out is the exercise, and her signals for each turn come
+with the next step of the game.
+
+At the end of the course he lowers his sails and you are told: "The cutter has lowered her
+sails, sir: she lies to."
+
+She carries both lugs up to force 4, takes a reef in the main lug in force 5, two reefs in both
+in force 6, and comes down to the double-reefed fore lug alone above that.
+
+`status` says what she is about: "The cutter is away, standing on her course", "The cutter is
+away, lying to", or "The cutter is returning".
+
+## Recall the cutter
+
+- `recall the cutter` (or `call the cutter back`).
+
+She leaves her course, or makes sail again if she was lying to, and comes back to you. A boat
+comes alongside on the lee side, the side sheltered from the wind, and she cannot sail closer
+than about 62 degrees to the wind, so how she comes in depends on how your ship lies:
+
+- If you are hove to, lying 60 to 80 degrees off the wind, she cannot sail up your lee side from
+  astern: that course is too close to the wind for her. She comes in from ahead and to leeward,
+  on the other tack.
+- If you lie with the wind well abaft the beam, she runs up your lee side from astern, heading
+  much as you head.
+- If she is to windward of you when recalled, she first passes round your stern, well clear.
+
+Either way she makes first for a point about 120 metres off (the god view calls it the gate) and
+runs in from there on a close reach, at an angle of at least 14 degrees to your side. A ship
+lying to swings her head through fifteen or twenty degrees, and a boat creeping in along her
+side would find the bow swung across her path.
+
+She slows as she closes by letting fly her sheets, which spills the wind from her sails. A boat
+loses her way slowly like this, so she begins some eighty yards off. She does not sail right up
+to the side. When she is under your lee within 25 metres of her place, with no more than three
+knots of way over your own, a line is hove to her. Her bowman takes a turn with it, her sails
+come down, and the hands haul her in at a walking pace. `status` says "The cutter has our line,
+and is hauling alongside". When she lies in her place you are told: "The cutter's alongside,
+sir, on her boat rope." Then you can hoist her in. If she comes in too fast, or misses, she bears
+away to leeward and comes round again.
+
+**Lie to for her.** With more than two knots of way on your ship she will not come alongside. She
+stands by about fifty metres out on your lee quarter, and you are told once: "The cutter's
+standing by under our lee, sir: she'll not come alongside while we have this way on." She comes
+in when your way has fallen to a knot and a half.
+
+Recalled from a cable or two off she is alongside in two to five minutes. From three or four
+cables to leeward it takes her five to seventeen minutes, most of it beating back up to you.
+
 ## Heave to first
 
 The moment of danger is the boat in the water alongside with a tackle on her: as she is lowered
@@ -76,8 +138,10 @@ A stove boat is lost for the day.
 
 ## While a boat is out
 
-With a boat in the tackles or lying alongside, the ship is stopped on purpose, so the master
-does not propose making more sail. Nobody warns of the boat alongside for being close.
+With a boat in the tackles, lying alongside, or recalled and coming back, the ship is stopped on
+purpose, so the master does not propose making more sail. Nobody warns of the boat for being
+close while she lies alongside, shoves off or comes back. Once she is clear and away, she is a
+vessel like any other, and the watch will cry out if you stand into her.
 
 The times and chances here are the game's estimates. Period manuals describe the evolution in
 detail, but none gives a timed drill.

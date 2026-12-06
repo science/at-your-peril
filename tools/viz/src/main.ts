@@ -456,8 +456,17 @@ function panels(frame: Frame): void {
   boats.innerHTML = (s.boats ?? []).map((b) => {
     const mins = (sec: number) => `${Math.floor(sec / 60)}:${String(Math.floor(sec % 60)).padStart(2, "0")}`;
     const how = b.work ? `${b.work.kind === "hoist-out" ? "hoisting out" : "hoisting in"}: ${b.work.stage}, ${mins(b.work.left)} left`
-      : b.stage === "afloat" ? (b.alongside ? "afloat, alongside on her boat rope" : "afloat, away") : b.stage;
-    return `<div><b>${b.name}</b> ${how}</div>`;
+      : b.stage !== "afloat" ? b.stage
+      : b.duty === "making-sail" ? "alongside, making sail to go away"
+      : b.hauling ? "has the ship's line, hauling alongside"
+      : b.alongside ? "afloat, alongside on her boat rope"
+      : `away, ${b.duty === "returning" ? "returning" : b.duty === "lying-to" ? "lying to" : "leading"}`;
+    // Her officer's own mind, from her frame: the leg of his course, or how his coming alongside stands.
+    const o = frame.ships.find((x) => x.id === b.id)?.officer;
+    const mind = !o ? "" : o.duty === "leading" ? ` (leg ${Math.min(o.leg + 1, o.course.length)} of ${o.course.length}, ${o.plan})`
+      : o.duty === "returning" ? ` (${o.marks?.runIn ? "running in to her place" : "making for the gate"}, ${o.plan})`
+      : o.duty === "lying-to" ? " (course run)" : "";
+    return `<div><b>${b.name}</b> ${how}${mind}</div>`;
   }).join("");
   (boats.parentElement as HTMLElement).hidden = !s.boats?.length;
 

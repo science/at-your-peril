@@ -25,7 +25,8 @@ and `help <topic>` (for example `help officers`) for one subject. Each topic nam
 7. [Boarding the hoy](boarding.md): chase her, lay her aboard at her speed, grapple and board.
 8. [Keeping station](station-keeping.md): match a vessel's speed, keep station on her, close on
    her or open the distance, at a rate and to a distance.
-9. [The ship's boats](boats.md): hoisting the cutter out and in, and how she may be stove.
+9. [The ship's boats](boats.md): hoisting the cutter out and in, how she may be stove, sending
+   her away under her officer and recalling her.
 10. [Working up](working-up.md): every trial on one sea, sailed in the order you choose.
 11. [Reading the status line](status.md): what each part of the status line and the reports
    means.

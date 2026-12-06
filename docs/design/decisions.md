@@ -173,6 +173,81 @@ the watch kept interrupting a captain steering for the hoy. Built so far:
   warns of the hoy's buoy but not of the hoy, the hard-blow warning, the boarders, the retreat);
   help and the player guide (`officers.md` "In action", `boarding.md` "Quarters", `status.md`).
 
+## 2026-12-06 (C5b: the boat's officer)
+
+`src/orders/boat-officer.ts`, `test/orders/boat-officer.test.ts`, deck orders "away the cutter"
+and "recall the cutter" (`src/cli/deck.ts`), the frame's `ShipFrame.officer` and the page's
+drawing of his course and marks.
+
+- **A coded midshipman commands the cutter** (`Vessel.officer`), stepped just before his boat is
+  stepped. He steers through the pilot's code (`followRoute`, `navigateTo`) and makes sail
+  through `makeSail`. He draws only on the boat's own dice, and gives his sail and helm work
+  directly, not through `issueOrder`, so the captain's order numbers do not change.
+- **He makes sail before he casts off.** The first version cast off under bare poles; the ship,
+  drifting to leeward, was on top of the boat before her lugs were up, in every trial. Now she
+  stays on the boat rope until both lugs are set (duty `making-sail`), then casts off and sheers
+  35 degrees to leeward of the ship's heading until she is 60 m off. No contact in 32 trials.
+- **The course** (`layCourse`): four legs of three to five cables, each 70 to 140 degrees off the
+  wind, each turn at least two points, all on one tack. The plan left the tack to the dice. It
+  is the ship's tack when she casts off: on the other, the boat would have to cross the ship's
+  bow or stern to begin. Laid from the boat's dice as she casts off. For C5b she turns at each
+  point without signalling; G2 adds the signals.
+- **Sail by the wind** (`planFor`): both lugs under 17 knots, a reef in the main from 17, two
+  reefs in both from 22, the double-reefed fore lug from 28. A reef is shaken out when the mean
+  wind is two knots under the limit that put it in.
+- **At the end of the course he lowers his sails and lies to** under bare poles, and the captain
+  is told (`BoatLyingTo`, significance 2). It stands in for the signal "course completed" until G2.
+- **Coming alongside took six designs.** Recorded because the obvious ones fail.
+  1. Steer for her place, let fly when close: she arrived at three knots and struck the side.
+  2. A gate astern on the lee quarter and a run up the lee side: works with the ship beam on to
+     the wind, fails with her hove to. A ship hove to lies 60 to 80 degrees off the wind; the
+     run up her lee side from astern is then closer to the wind than the cutter can sail (62
+     degrees), so she tacked under the ship's quarter, every time.
+  3. The way in chosen by how the ship lies (`alongsideMarks`): of the two ways in (toward her
+     bow or toward her stern), each tried at a range of angles to her side, take the one nearest
+     a chosen angle off the wind. Beside a ship hove to that is from ahead and to leeward, on the
+     other tack. Better, but she still came in too fast in force 4 and 5.
+  4. Slowing by distance (`wayFor`), a 120 m run in, steering for where the drifting ship will
+     be, and keeping 40 m to leeward of her until the run in begins. With her sheets flying the
+     boat's way falls by about 0.028 of itself for each metre (measured: 5.1 to 3.0 knots in
+     36 m), so the speed allowed grows by 0.022 for each metre further off, and she starts to
+     check her way before the gate. Thirty-two trials (below): all alongside, but one struck at
+     4.3 knots after tacking under the ship's stern, and half touched the side.
+  5. A look ahead: if her way over the ship's would carry her within 20 s into a box round the
+     hull (15 m beyond each end, 12 m off each side), she puts her helm over and steers away, to
+     leeward; in the run in she goes on only if her way is no more than twice what the distance
+     allows. No more hard knocks, but three of 32 never got alongside in 40 minutes: to catch a
+     rope within 6 m of her place at under two knots was too fine a mark for a boat that cannot
+     stop.
+  6. **A line is hove to her.** Under the lee, within 25 m of her place, with no more than
+     1.5 m/s over the ship's speed, she has the ship's line; her sails come down and she is
+     hauled in at 1 m/s, her head brought round to the ship's at 8 degrees a second
+     (`BoatRope.to` and `yaw`, `holdBoat`). She is reported alongside, and can be hoisted in,
+     only when she lies in her place. This is also nearer the practice: a boat is not sailed
+     onto a ship's side. With it, the run in is laid on a close reach (82 degrees off the wind,
+     where she can both luff and bear away) and never at less than 14 degrees to the ship's
+     side. At 8 degrees, a ship hove to, whose head swings through 15 to 20 degrees, put her bow
+     across the boat's path, and the boat gave up the run in five times running (two returns of
+     half an hour).
+  Trial of the last: a frigate hove to under topsails, winds of 6, 8.5, 14 and 19 knots, four
+  seeds, recalled after two and seven minutes away. All 32 had the line in 1.9 to 17.5 minutes
+  (median 5.1; the long ones beat back from four or five cables to leeward); 31 never touched
+  the ship, and the one touch was at 0.4 knots. No touch on the way out in any.
+- **She will not come alongside with more than two knots of way on the ship.** She stands by 50 m
+  out on the lee quarter and the captain is told once (`BoatStandingOff`); she comes in when the
+  way is under a knot and a half.
+- **The ship's angle to the wind is taken from the mean wind,** and the way in once chosen is
+  kept unless the other is 25 degrees better. On the gusting wind's direction the marks jumped
+  from one end of the ship to the other and she spent ten minutes sailing between them.
+- **Meant to be close** (`meantClose`, in `meantVessels`): the boat shoving off until she is
+  clear, and coming back. Away on her course she is a vessel like any other. The master proposes
+  no more sail while she is coming back.
+- **"Recall the cutter" is obeyed at once** for now, as if hailed. G2 makes it a hoist (the
+  cutter's pendant over a weft) that her officer must see.
+- **Not done:** oars. A real boat would come alongside under oars, which is why the manuals say
+  nothing of doing it under sail. Boats under oars are out of the plan's scope; coming in under
+  sail by these rules is the stand-in. Nor is the wind shadow under a ship's lee modelled.
+
 ## 2026-12-06 (C4b: the god view draws every vessel)
 
 `src/inspect/frame.ts`, `tools/viz/src/render.ts`, `geometry.ts`, `main.ts`.

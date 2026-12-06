@@ -10,6 +10,7 @@ import { slip, stepMotion } from "../objects/motion.ts";
 import { holdLashed, stepGrapple, type GrappleState } from "./grapnels.ts";
 import { engaged, stepQuarters, type Quarters } from "./quarters.ts";
 import { holdBoat, stepBoatWork, type BoatRope } from "./boats.ts";
+import { commandBoat, meantClose, type BoatOfficer, type Said } from "./boat-officer.ts";
 import { createBoats, type BoatsState } from "../crew/boats.ts";
 import { HARD_KN } from "../exercise/exercise.ts";
 import { sideToLay, stopStation, targetOf } from "./orders.ts";
@@ -107,6 +108,8 @@ export interface Vessel {
   boats: BoatsState;
   /** A boat of hers held alongside by her boat rope (orders/boats.ts). */
   boatRope?: BoatRope | null;
+  /** A boat away from her ship: the officer who commands her (orders/boat-officer.ts). */
+  officer?: BoatOfficer | null;
   /** Her own chance, so that a ship coming or going changes nothing else; ours has none and uses the world's. */
   rng?: Rng;
   /** What happened aboard her in the last step (ours: the world step returns it instead). */
@@ -132,6 +135,7 @@ export function meantVessels(world: World): Set<string> {
   if (world.grapple) out.add(world.grapple.target);
   const rope = ours(world).boatRope;
   if (rope) out.add(rope.vessel);
+  for (const v of world.ships.slice(1)) if (meantClose(v)) out.add(v.id); // our boat shoving off, or coming back alongside
   const e = engaged(world);
   if (e) out.add(e);
   return out;
@@ -297,9 +301,11 @@ export function stepWorld(world: World): GameEvent[] {
   const tel = stepShip(me.ship, me.cls, env, DT, world.rng);
   me.tel = tel;
   // The other ships sail in the same wind, each on her own chance, over the same step.
+  const hailed: Said[] = []; // what our boats' officers report to the ship
   const others = world.ships.slice(1).map((v) => {
     followQuarry(world, v, env);
     followStation(world, v);
+    hailed.push(...commandBoat(world, v, env));
     const crew = stepCrew(v.crew, v.ship, env, DT, rngOf(world, v), v.cls);
     v.tel = stepShip(v.ship, v.cls, env, DT, rngOf(world, v));
     return { v, crew, tel: v.tel };
@@ -308,7 +314,7 @@ export function stepWorld(world: World): GameEvent[] {
   const t = world.t;
   for (const o of world.objects) if (o.motion) stepMotion(o, DT, world.current, world.wind.meanDir);
   holdLashed(world);
-  holdBoat(world);
+  hailed.push(...holdBoat(world));
 
   const events: GameEvent[] = crewEvents.map((e) => stationNamed(me, fromCrew(t, e)));
   if (world.objects.length || others.length) events.push(...contactEvents(world, prev));
@@ -327,6 +333,7 @@ export function stepWorld(world: World): GameEvent[] {
   events.push(...stepGrapple(world));
   events.push(...stepQuarters(world));
   events.push(...stepBoatWork(world));
+  for (const e of hailed) events.push({ t, ...e });
   const now = { x: me.ship.x, y: me.ship.y };
   // may begin a trial whose start line she crosses now, or end the day at the rendezvous
   if (world.board && stepBoard(world, prev, now, touched)) {

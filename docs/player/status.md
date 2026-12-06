@@ -41,7 +41,9 @@ stage, or "setting the fore topgallant"), and the mark she is making for. At qua
 after it says how the clearing for action stands: "At quarters, clearing for action: six minutes
 more", or "At quarters, cleared for action" (see [Boarding the hoy](boarding.md)). When a boat
 is not on the booms, a line says where she is: "Hoisting out the cutter: swaying out, three
-minutes more", "The cutter lies alongside under our lee, manned", or "The cutter is stove" (see
+minutes more", "The cutter lies alongside under our lee, manned", "The cutter is away, standing
+on her course", "The cutter is returning", "The cutter has our line, and is hauling alongside",
+or "The cutter is stove" (see
 [The ship's boats](boats.md)). Then the
 clock: paused, or the rate (x5), and the auto-pause setting. If you have silenced any kinds of report, a fourth line lists them (see
 [Officers and their questions](officers.md)).

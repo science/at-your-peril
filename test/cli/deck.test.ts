@@ -174,6 +174,41 @@ describe("the boats (the-boat-ahead.md)", () => {
     expect(say(s, "hoist out the cutter")).toBe("The cutter's in the water already, sir.");
   });
 
+  it("sends the cutter away and recalls her: she casts off, stands away, comes back and catches her boat rope", () => {
+    const s = lyingTo();
+    expect(say(s, "away the cutter")).toBe("The cutter's on the booms, sir.");
+    expect(say(s, "recall the cutter")).toBe("The cutter's not away, sir.");
+    say(s, "hoist out the cutter");
+    expect(say(s, "away the cutter")).toBe("The hands are at the tackles, sir.");
+    say(s, "wait 9");
+    expect(say(s, "recall the cutter")).toBe("The cutter's alongside, sir.");
+    expect(say(s, "Away the cutter, lead us.")).toBe("Away the cutter, aye aye, sir. She'll make sail and stand away on her course.");
+    expect(say(s, "status")).toMatch(/The cutter lies alongside under our lee, making sail\./);
+    expect(say(s, "away the cutter")).toBe("The cutter's making sail now, sir.");
+    expect(say(s, "hoist in the cutter")).toBe("The cutter's making sail to go away, sir: recall her first.");
+    expect(say(s, "wait 1")).toMatch(/The cutter's away, sir\./);
+    expect(say(s, "status")).toMatch(/The cutter is away, standing on her course\./);
+    expect(say(s, "send the cutter away")).toBe("The cutter's away already, sir.");
+    expect(say(s, "hoist in the cutter")).toBe("The cutter's not alongside, sir.");
+    say(s, "wait 2");
+    expect(say(s, "recall the cutter")).toBe("Recall the cutter, aye aye, sir.");
+    expect(say(s, "Call the cutter back.")).toBe("She's on her way back to us already, sir.");
+    expect(say(s, "status")).toMatch(/The cutter is returning\./);
+    let heard = "";
+    for (let i = 0; i < 6 && !/alongside, sir/.test(heard); i++) heard = say(s, "wait 5");
+    expect(heard).toMatch(/The cutter's alongside, sir, on her boat rope\./);
+    expect(say(s, "hoist in the cutter")).toMatch(/^Hoist in the cutter, aye aye, sir\./);
+  });
+
+  it("recalled while she is still making sail alongside, she stays", () => {
+    const s = lyingTo();
+    say(s, "hoist out the cutter");
+    say(s, "wait 9");
+    say(s, "away the cutter");
+    expect(say(s, "recall the cutter")).toBe("The cutter's to lie alongside, aye aye, sir.");
+    expect(say(s, "status")).toMatch(/The cutter lies alongside under our lee, manned\./);
+  });
+
   it("hoists her in again", () => {
     const s = lyingTo();
     expect(say(s, "hoist in the cutter")).toBe("The cutter's on the booms, sir.");

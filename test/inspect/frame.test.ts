@@ -6,6 +6,7 @@ import { createObject } from "../../src/objects/objects.ts";
 import { APOLLO } from "../../src/ship/classes/apollo.ts";
 import { F5_WEATHERLINESS, frigateAtSea, hoyUnderWay, sail } from "../orders/support.ts";
 import { hoistOut } from "../../src/orders/boats.ts";
+import { awayBoat, recallBoat } from "../../src/orders/boat-officer.ts";
 
 describe("the god-view frame", () => {
   it("is plain, versioned JSON", () => {
@@ -334,5 +335,53 @@ describe("the boats in the frame (the-boat-ahead.md, C4b)", () => {
     expect(boat!.masts[0]!.x).toBeLessThan(boat!.dims.lwl / 2);
     expect(boat!.masts[1]!.x).toBeGreaterThan(lug("main-lug").ceX);
     expect(boat!.masts[1]!.x).toBeLessThan(boat!.masts[0]!.x);
+  });
+
+  it("away, the cutter's frame carries her officer: his duty, the course he was given and the point he makes for", () => {
+    const w = lyingTo();
+    hoistOut(w);
+    sail(w, 500);
+    awayBoat(w);
+    expect(snapshot(w).ships[0]!.boats).toEqual([{ id: "first-cutter", name: "cutter", stage: "afloat", alongside: true, duty: "making-sail" }]);
+    expect(snapshot(w).ships[1]!.officer).toEqual({ duty: "making-sail", plan: "both lugs", course: [], leg: 0 });
+    sail(w, 120);
+    const f = snapshot(w);
+    expect(f.ships[0]!.boats).toEqual([{ id: "first-cutter", name: "cutter", stage: "afloat", duty: "leading" }]);
+    const o = f.ships[1]!.officer!;
+    expect(o).toMatchObject({ duty: "leading", plan: "both lugs", leg: 0 });
+    expect(o.course).toHaveLength(4);
+    expect(o.marks).toBeUndefined();
+    expect(f.ships[0]!.officer).toBeUndefined();
+    expect(JSON.parse(JSON.stringify(f))).toEqual(f);
+  });
+
+  it("recalled, it carries the gate she makes for and her place under the lee, where they are on the sea", () => {
+    const w = lyingTo();
+    hoistOut(w);
+    sail(w, 500);
+    awayBoat(w);
+    sail(w, 200);
+    recallBoat(w);
+    sail(w, 5);
+    const f = snapshot(w);
+    const o = f.ships[1]!.officer!, me = f.ships[0]!;
+    expect(o.duty).toBe("returning");
+    expect(o.marks!.runIn).toBe(false);
+    expect(Math.hypot(o.marks!.gate.x - o.marks!.place.x, o.marks!.gate.y - o.marks!.place.y)).toBeCloseTo(120, 3);
+    expect(Math.hypot(o.marks!.place.x - me.pose.x, o.marks!.place.y - me.pose.y)).toBeCloseTo(5.8 + 0.925 + 0.8, 1);
+  });
+
+  it("with the ship's line and being hauled in she is marked hauling, and alongside only in her place", () => {
+    const w = lyingTo();
+    hoistOut(w);
+    sail(w, 500);
+    awayBoat(w);
+    sail(w, 200);
+    recallBoat(w);
+    while (!w.ships[0]!.boatRope && w.t < 3600) stepWorld(w);
+    expect(snapshot(w).ships[0]!.boats).toEqual([{ id: "first-cutter", name: "cutter", stage: "afloat", hauling: true }]);
+    expect(snapshot(w).ships[1]!.officer).toBeUndefined();
+    sail(w, 120, (t) => t.includes("BoatAlongside"));
+    expect(snapshot(w).ships[0]!.boats).toEqual([{ id: "first-cutter", name: "cutter", stage: "afloat", alongside: true }]);
   });
 });

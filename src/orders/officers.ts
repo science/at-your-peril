@@ -297,9 +297,9 @@ export function stepOfficers(world: World, events: GameEvent[], tel: Telemetry, 
   // Hove to, she is stopped on purpose: nothing about her sailing to notice. The first lieutenant
   // still minds the objectives: the clock may be running.
   // At quarters the captain's fighting sail is his own choice: more sail she could carry is not raised.
-  // Nor with a boat in the tackles or lying alongside on her boat rope: she is stopped on purpose.
+  // Nor with a boat in the tackles, lying alongside on her boat rope, or recalled and coming back: she is stopped on purpose.
   const inAction = atQuarters(world);
-  const boatsOut = !!ours(world).boats.work || !!ours(world).boatRope;
+  const boatsOut = !!ours(world).boats.work || !!ours(world).boatRope || world.ships.slice(1).some((v) => v.officer?.duty === "returning");
   const seen = [...(m?.kind === "heave-to" ? [] : checks(world, twa)), ...canvasChecks(world, tel), ...lieutenantChecks(world, events)]
     .filter((f) => !((inAction || boatsOut) && f.nature === "opportunity"));
   o.findings = seen.map(({ due, notBefore, grace: own, ...f }) => {

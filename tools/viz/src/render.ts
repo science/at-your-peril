@@ -34,7 +34,7 @@ export interface View {
 }
 
 export const COLORS = {
-  boardRemaining: 0x9fb8c8, boardInHand: 0xffd166, boardDone: 0x7ae582,
+  boardRemaining: 0x9fb8c8, boardInHand: 0xffd166, boardDone: 0x7ae582, boatCourse: 0xf7a8d8,
   sea: 0x0b2233, grid: 0x2a5370, chart: 0x4f86a8, chartLabel: 0x8fb3c9, hull: 0xb98b52, hullEdge: 0xf1d3a4, lee: 0x3b2410,
   yard: { auto: 0xffffff, hold: 0x6ee7ff, luff: 0xffd166, aback: 0xff6b6b } as Record<string, number>,
   furled: 0x6f7f8a, reefed: 0x9ecbff, lost: 0xa33c3c, gear: 0xc9b37e, flying: 0xff9f43, split: 0xe8590c,
@@ -189,6 +189,7 @@ export function draw(s: Scene, d: DrawInput): void {
     const at = worldToScreen(c, pose), from = worldToScreen(c, ship.pose);
     const off = (other.dims.lwl / 2) * dso + 6, left = at.x < from.x;
     label(s, other.name, left ? at.x - off - other.name.length * 5.5 : at.x + off, at.y - 6, COLORS.hullEdge, 10);
+    if (L.nav && other.officer) drawBoatOfficer(s, c, other, other.officer);
   }
 
   if (d.bearings) drawBearings(s, c, ship, d.bearings);
@@ -448,6 +449,32 @@ function drawGhost(s: Scene, c: Camera, ship: ShipFrame, ghost: { x: number; y: 
  * and his reckoning of the vessel, a ring where he puts her and an arrow for the way he gives her,
  * to compare with her true place and the true way drawn on her.
  */
+/**
+ * What a boat's officer means to do, which the captain is not told: the course he was given (the
+ * legs still to sail dashed from the boat, the turning points numbered, those passed dimmed), and
+ * recalled, the gate he makes for and the run in from it to his place under the ship's lee.
+ */
+function drawBoatOfficer(s: Scene, c: Camera, boat: ShipFrame, o: NonNullable<ShipFrame["officer"]>): void {
+  const col = COLORS.boatCourse, g = s.world;
+  const pts = o.course.map((p) => worldToScreen(c, p));
+  if (o.duty === "leading") {
+    let from = worldToScreen(c, boat.pose);
+    for (let i = o.leg; i < pts.length; i++) { dashed(g, from, pts[i]!, col, 1.2, 0.8); from = pts[i]!; }
+  }
+  pts.forEach((p, i) => {
+    const passed = i < o.leg || o.duty !== "leading";
+    g.circle(p.x, p.y, 4).stroke({ width: 1.5, color: col, alpha: passed ? 0.35 : 0.95 });
+    label(s, String(i + 1), p.x + 6, p.y - 12, col, 10);
+  });
+  if (o.marks) {
+    const gate = worldToScreen(c, o.marks.gate), place = worldToScreen(c, o.marks.place);
+    dashed(g, gate, place, col, 1.2, o.marks.runIn ? 0.95 : 0.5);
+    g.poly([gate.x, gate.y - 5, gate.x + 5, gate.y, gate.x, gate.y + 5, gate.x - 5, gate.y]).stroke({ width: 1.5, color: col, alpha: o.marks.runIn ? 0.4 : 0.95 });
+    g.circle(place.x, place.y, 3).stroke({ width: 1.5, color: col });
+    label(s, o.marks.runIn ? "running in" : "gate", gate.x + 8, gate.y - 5, col, 10);
+  }
+}
+
 function drawStation(s: Scene, c: Camera, ship: ShipFrame, st: NonNullable<ShipFrame["station"]>, view: View): void {
   const col = COLORS.station;
   if (st.point) {

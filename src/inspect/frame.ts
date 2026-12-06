@@ -25,6 +25,7 @@ import { recommendSail } from "../orders/judgement.ts";
 import { matterOf, reaskWait, type Raised } from "../orders/officers.ts";
 import { atQuarters, clearedForAction } from "../orders/quarters.ts";
 import { boatName } from "../orders/boats.ts";
+import { returnMarks, type BoatDuty } from "../orders/boat-officer.ts";
 import { boatWorkInHand, type BoatStage, type BoatWorkKind } from "../crew/boats.ts";
 import { isSet, presetSet } from "../ship/ship.ts";
 import { describeOrder, perceive, type CaptainView } from "../present/view.ts";
@@ -211,8 +212,24 @@ export interface BoatFrame {
   stage: BoatStage;
   /** Afloat and lying alongside on her boat rope. Afloat, she is also a vessel in `ships` under the same id. */
   alongside?: true;
+  /** She has the ship's line and is being hauled in to her place alongside (added 2026-12-06). */
+  hauling?: true;
   /** The hoisting in hand: its stage and the seconds it has still to run as things are. */
   work?: { kind: BoatWorkKind; stage: string; left: number };
+  /** Under her own officer (going away, away, or coming back): what he is about. */
+  duty?: BoatDuty;
+}
+
+/** A boat's officer, in the boat's own frame: what he is about and where he means to go. The captain is told none of it. */
+export interface BoatOfficerFrame {
+  duty: BoatDuty;
+  /** The sail plan he has ordered. */
+  plan: string;
+  /** The turning points of his course (m), and the one he is making for (its length when the course is run). */
+  course: Pt[];
+  leg: number;
+  /** Recalled: his place under the ship's lee, the gate he runs in from, and whether he has made the gate. */
+  marks?: { place: Pt; gate: Pt; runIn: boolean };
 }
 
 export interface ShipFrame {
@@ -225,6 +242,8 @@ export interface ShipFrame {
   masts: { id: MastId; x: number }[];
   /** Her boats that are not on the booms (added 2026-12-06, the-boat-ahead.md; absent when all are stowed, and in older recordings). */
   boats?: BoatFrame[];
+  /** A boat away from her ship: her officer (added 2026-12-06, the-boat-ahead.md; absent for a ship). */
+  officer?: BoatOfficerFrame;
   /** True position (m, x east, y north), heading (deg true), heel (deg, + to starboard). */
   pose: { x: number; y: number; heading: number; heel: number };
   motion: {
@@ -383,13 +402,25 @@ function mastStation(cls: Vessel["cls"], id: MastId): number {
   return Math.max(...cls.sails.filter((s) => s.mast === id).map((s) => s.ceX + 0.25 * Math.sqrt(s.area)));
 }
 
-function boatFrames(v: Vessel): BoatFrame[] {
+function boatFrames(world: World, v: Vessel): BoatFrame[] {
   const work = boatWorkInHand(v.boats);
-  return Object.entries(v.boats.boats).filter(([, b]) => b.stage !== "stowed").map(([id, b]): BoatFrame => ({
-    id, name: boatName(v.cls, id), stage: b.stage,
-    ...(v.boatRope?.vessel === id ? { alongside: true as const } : {}),
-    ...(work?.boat === id ? { work: { kind: work.kind, stage: work.stage, left: work.left } } : {}),
-  }));
+  return Object.entries(v.boats.boats).filter(([, b]) => b.stage !== "stowed").map(([id, b]): BoatFrame => {
+    const duty = world.ships.find((x) => x.id === id)?.officer?.duty;
+    return {
+      id, name: boatName(v.cls, id), stage: b.stage,
+      ...(v.boatRope?.vessel === id && !v.boatRope.to ? { alongside: true as const } : {}),
+      ...(v.boatRope?.vessel === id && v.boatRope.to ? { hauling: true as const } : {}),
+      ...(work?.boat === id ? { work: { kind: work.kind, stage: work.stage, left: work.left } } : {}),
+      ...(duty ? { duty } : {}),
+    };
+  });
+}
+
+function officerFrame(world: World, v: Vessel): BoatOfficerFrame | null {
+  const o = v.officer;
+  if (!o) return null;
+  const marks = returnMarks(world, v);
+  return { duty: o.duty, plan: o.plan, course: o.course.map((p) => ({ x: p.x, y: p.y })), leg: o.leg, ...(marks ? { marks } : {}) };
 }
 
 function shipFrame(world: World, v: Vessel): ShipFrame {
@@ -398,7 +429,7 @@ function shipFrame(world: World, v: Vessel): ShipFrame {
   const helm = crew.helm.order;
   const target = helm.kind === "course" || helm.kind === "wind" ? desiredHeading(helm, env, ship.heading) : null;
   const masts = MAST_ORDER.filter((id) => cls.sails.some((s) => s.mast === id)).map((id) => ({ id, x: mastStation(cls, id) }));
-  const boats = boatFrames(v);
+  const boats = boatFrames(world, v), officer = officerFrame(world, v);
   const zero = { x: 0, y: 0, n: 0 };
   const forces = tel?.forces ?? {
     sails: zero, windage: zero, resistance: zero, hullLift: zero, crossflow: zero,
@@ -412,6 +443,7 @@ function shipFrame(world: World, v: Vessel): ShipFrame {
     dims: { lwl: cls.hull.lwl, beam: cls.hull.beam, clrX: cls.hull.clrX },
     masts,
     ...(boats.length ? { boats } : {}),
+    ...(officer ? { officer } : {}),
     pose: { x: ship.x, y: ship.y, heading: ship.heading, heel: ship.heel },
     motion: {
       u: ship.u, v: ship.v, r: toDeg(ship.r),

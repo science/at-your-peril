@@ -194,6 +194,10 @@ export function describeEvent(e: GameEvent, world: World): string | null {
     case "BoatStage": case "BoatInWater": case "BoatOutOfWater": return null; // for the log; `status` names the stage
     case "BoatHoistedOut": return `The ${d.name}'s in the water, sir, manned and lying alongside under our lee.`;
     case "BoatStowed": return `The ${d.name}'s stowed, sir.`;
+    case "BoatAway": return `The ${d.name}'s away, sir.`;
+    case "BoatLyingTo": return `The ${d.name} has lowered her sails, sir: she lies to.`;
+    case "BoatAlongside": return `The ${d.name}'s alongside, sir, on her boat rope.`;
+    case "BoatStandingOff": return `The ${d.name}'s standing by under our lee, sir: she'll not come alongside while we have this way on.`;
     case "BoatStove": {
       const when = d.kind === "hoist-in" ? "as we hooked on" : "as she took the water";
       return d.cause === "sea" ? `The ${d.name}'s stove, sir! The sea threw her against the side ${when}.`

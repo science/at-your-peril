@@ -251,7 +251,9 @@ brings its god-view layer, its help topic and its player-guide page.
 6. **C5a, ships touching ships** (built 2026-12-06, ahead of approval because it is in the
    approved `working-up.md`): contact between our hull and another ship's, the lighter pushed
    clear, and the officer of the watch's cry for ships, reckoned on both ships' way.
-7. **C5b, the boat's officer.** His course in the reaching band, sailed by the pilot code; he
+7. **C5b, the boat's officer** (built 2026-12-06: `src/orders/boat-officer.ts`, "away the
+   cutter" and "recall the cutter"; the course is on the ship's tack, and how she comes
+   alongside is in `decisions.md`). His course in the reaching band, sailed by the pilot code; he
    comes alongside when recalled. (Signals are stubbed until G2: he turns on schedule.)
 8. **C5c, the master keeps station astern,** and "follow her motions" for the officer of the
    watch. His run is par.

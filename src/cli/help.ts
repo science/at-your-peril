@@ -341,13 +341,13 @@ ${more("station-keeping.md")}`,
     },
   },
   {
-    id: "boats", title: "The ship's boats", aliases: ["boat", "cutter", "hoist", "hoisting", "stove"],
-    summary: "hoist the cutter out and in; heave to first, or she may be stove",
+    id: "boats", title: "The ship's boats", aliases: ["boat", "cutter", "hoist", "hoisting", "stove", "away", "recall"],
+    summary: "hoist the cutter out and in, send her away under her officer and recall her",
     guide: "boats.md",
     body: `THE SHIP'S BOATS
 
 Apollo carries six boats on her booms, amidships. Only the first cutter is in use so far: you
-can hoist her out and in. Sending her away under her own officer comes next.
+can hoist her out and in, send her away under her own officer, and recall her.
 
   hoist out the cutter        (or out cutter, get the cutter out, lower the cutter). Six stages:
                               clear away, hook on, sway up, sway out, lower, man the boat. Eight
@@ -357,7 +357,17 @@ can hoist her out and in. Sending her away under her own officer comes next.
   hoist in the cutter         (or in cutter, get the cutter in), when she lies alongside: hook
                               on, sway up, sway in, lower into the chocks. Four and a quarter
                               minutes: "The cutter's stowed, sir"
-  status                      names the stage and the minutes left
+  away the cutter             (or send the cutter away, away the cutter, lead us). Her midshipman
+                              makes sail on the boat rope, casts off ("The cutter's away, sir")
+                              and sails the course he was given: four reaches of three to five
+                              cables, on your tack. You are not told it. At its end he lowers his
+                              sails: "The cutter has lowered her sails, sir: she lies to"
+  recall the cutter           (or call the cutter back). She comes back to your lee side, round
+                              your stern if she is to windward, and slows by letting fly her
+                              sheets. Close under your lee a line is hove to her and she is hauled
+                              in: "The cutter's alongside, sir, on her boat rope". Then you can
+                              hoist her in
+  status                      names the stage and the minutes left, or what the cutter is about
 
 Heave to first. The danger is the boat in the water alongside with a tackle on her: as she is
 lowered and unhooked, and as she is hooked on again.
@@ -372,9 +382,12 @@ How it goes:
     is refused.
   - A well-drilled crew is quicker, a poor one slower.
   - One boat is in the tackles at a time, and the evolution runs to its end once begun.
-  - With a boat in the tackles or alongside, the master does not propose more sail.
+  - With a boat in the tackles, alongside or coming back, the master does not propose more sail.
+  - Lie to for her when you recall her. With more than two knots of way on you she will not come
+    alongside: "The cutter's standing by under our lee, sir". She comes in when it falls.
+  - She reefs as the wind rises: a reef in the main lug in force 5, two reefs in force 6.
 ${more("boats.md")}`,
-    examples: { commands: ["hoist out the cutter", "hoist in the cutter", "status"] },
+    examples: { commands: ["hoist out the cutter", "away the cutter", "recall the cutter", "hoist in the cutter", "status"] },
   },
   {
     id: "working-up", title: "Working up", aliases: ["board", "begin", "abandon", "stations", "exercises", "work"],

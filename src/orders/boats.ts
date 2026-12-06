@@ -36,16 +36,26 @@ const VESSEL_CLASSES: Record<string, ShipClass> = { [CUTTER.id]: CUTTER };
 export const CUTTER_WEATHERLINESS: Weatherliness = { closeHauledTwa: 62, madeGoodTwa: 73 };
 
 /** Clear water between the ship's side and a boat on her boat rope (m). */
-const ALONGSIDE_GAP = 0.8;
+export const ALONGSIDE_GAP = 0.8;
 
-/** A boat held alongside: the vessel, and where she lies in the ship's body axes (m, +x forward, +y to starboard). */
+/**
+ * A boat held alongside: the vessel, and where she lies in the ship's body axes (m, +x forward, +y to starboard).
+ * A boat that has just caught the line is hauled in from where she caught it: `to` is her place, and `yaw` how
+ * far her head still lies off the ship's (deg). Both are gone once she lies alongside.
+ */
 export interface BoatRope {
   vessel: string;
   x: number;
   y: number;
+  to?: { x: number; y: number };
+  yaw?: number;
 }
 
-export type HoistAnswer = BoatAnswer | { ok: false; why: "not alongside" };
+/** A boat on the line is hauled in at this speed (m/s), and her head comes round to the ship's at this rate (deg/s). */
+const HAUL_IN = 1;
+const HAUL_SLEW = 8;
+
+export type HoistAnswer = BoatAnswer | { ok: false; why: "not alongside" | "making sail" };
 
 /** What the boat is called on deck: the first cutter is "the cutter". */
 export function boatName(cls: ShipClass, id: string): string {
@@ -57,7 +67,7 @@ export function boatVessel(world: World, id: string = FIRST_CUTTER): Vessel | nu
   return world.ships.slice(1).find((v) => v.id === id) ?? null;
 }
 
-/** The boat lying alongside on her boat rope, if one is. */
+/** The boat on her boat rope, if one is: lying alongside, or with the line and being hauled in (see boatInPlace). */
 export function boatAlongside(world: World): string | null {
   return ours(world).boatRope?.vessel ?? null;
 }
@@ -73,18 +83,41 @@ export function hoistOut(world: World, id: string = FIRST_CUTTER): HoistAnswer {
 /** "Hoist in the cutter": only when she lies alongside on her boat rope. */
 export function hoistIn(world: World, id: string = FIRST_CUTTER): HoistAnswer {
   const me = ours(world);
-  if (me.boats.boats[id]?.stage === "afloat" && !me.boats.work && me.boatRope?.vessel !== id) return { ok: false, why: "not alongside" };
+  if (me.boats.boats[id]?.stage === "afloat" && !me.boats.work && boatInPlace(world) !== id) return { ok: false, why: "not alongside" };
+  if (boatVessel(world, id)?.officer) return { ok: false, why: "making sail" }; // on her boat rope still, but going away
   return startHoistIn(me.boats, id, windKn(world), me.ship.crew);
 }
 
-/** A boat on her boat rope keeps her place alongside: called after the ship has moved. */
-export function holdBoat(world: World): void {
-  const me = ours(world), rope = me.boatRope;
-  if (!rope) return;
+/**
+ * A boat on her boat rope keeps her place alongside: called after the ship has moved. A boat that has caught
+ * the line is hauled in to her place first; the report that she is alongside is returned when she gets there.
+ */
+export function holdBoat(world: World): Omit<GameEvent, "t">[] {
+  const me = ours(world), rope = me.boatRope, said: Omit<GameEvent, "t">[] = [];
+  if (!rope) return said;
   const boat = boatVessel(world, rope.vessel);
-  if (!boat) { me.boatRope = null; return; }
+  if (!boat) { me.boatRope = null; return said; }
+  if (rope.to) {
+    const dx = rope.to.x - rope.x, dy = rope.to.y - rope.y, d = Math.hypot(dx, dy), step = HAUL_IN * DT;
+    if (d <= step) { rope.x = rope.to.x; rope.y = rope.to.y; }
+    else { rope.x += (dx / d) * step; rope.y += (dy / d) * step; }
+    const yaw = rope.yaw ?? 0;
+    rope.yaw = Math.abs(yaw) <= HAUL_SLEW * DT ? 0 : yaw - Math.sign(yaw) * HAUL_SLEW * DT;
+    if (d <= step && rope.yaw === 0) {
+      delete rope.to;
+      delete rope.yaw;
+      said.push({ type: "BoatAlongside", significance: 2, data: { boat: rope.vessel, name: boatName(me.cls, rope.vessel) } });
+    }
+  }
   const at = bodyToWorld(me.ship, rope.x, rope.y);
-  Object.assign(boat.ship, { x: at.x, y: at.y, heading: me.ship.heading, u: me.ship.u, v: me.ship.v, r: me.ship.r, rudder: 0, rudderCmd: 0 });
+  Object.assign(boat.ship, { x: at.x, y: at.y, heading: me.ship.heading + (rope.yaw ?? 0), u: me.ship.u, v: me.ship.v, r: me.ship.r, rudder: 0, rudderCmd: 0 });
+  return said;
+}
+
+/** The boat lying on her boat rope in her place (not still being hauled in to it), if one is. */
+export function boatInPlace(world: World): string | null {
+  const rope = ours(world).boatRope;
+  return rope && !rope.to ? rope.vessel : null;
 }
 
 /** She takes the water under the lee, abreast the main mast, on her boat rope, her masts not yet stepped. */
@@ -151,7 +184,11 @@ export function boatsReport(world: World, minutes: (seconds: number) => string):
   for (const [id, b] of Object.entries(me.boats.boats)) {
     const name = boatName(me.cls, id);
     if (b.stage === "stove") return `The ${name} is stove`;
-    if (b.stage === "afloat") return me.boatRope?.vessel === id ? `The ${name} lies alongside under our lee, manned` : `The ${name} is away`;
+    if (b.stage !== "afloat") continue;
+    const duty = boatVessel(world, id)?.officer?.duty;
+    if (me.boatRope?.vessel === id && me.boatRope.to) return `The ${name} has our line, and is hauling alongside`;
+    if (me.boatRope?.vessel === id) return `The ${name} lies alongside under our lee, ${duty === "making-sail" ? "making sail" : "manned"}`;
+    return duty === "returning" ? `The ${name} is returning` : duty === "lying-to" ? `The ${name} is away, lying to` : `The ${name} is away, standing on her course`;
   }
   return null;
 }
