@@ -26,6 +26,9 @@ were deliberately left out.
 - `period-language.md`: 174 verbatim excerpts of period shipboard speech (Marryat, Basil Hall,
   Falconer, Dana, Leech, dispatches), grouped by speech act, with patterns and notes on the
   game's lines (researched 2026-12-04)
+- `hulk-drift-and-boarding.md`: how a dismasted hulk drifts and lies to the wind (search-and-rescue
+  leeway tables, a force balance), laying a ship alongside and grappling from Steel and Falconer,
+  contact energy from modern berthing practice, and figures for the hulk (researched 2026-12-05)
 - `naval-glossary.md`: terms and conventions the game uses. Numbers there are working figures
   and need checking against sources before they are tuned in the simulation.
 
