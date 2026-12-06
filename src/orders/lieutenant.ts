@@ -14,7 +14,7 @@
  * minute of game time, unless she is still where his last one put her (it is then kept up to three
  * minutes). All of this reads only the world, so it is the same at any rate of time and in a replay.
  */
-import { norm180, norm360, POINT } from "../core/angles.ts";
+import { compassName, norm180, norm360, POINT } from "../core/angles.ts";
 import { toKnots } from "../core/units.ts";
 import type { OrderSpec, GameEvent } from "./types.ts";
 import { bestMadeGoodKn, estimateFinish, madeGoodKn, nextWaypoint, type Waypoint } from "./objectives.ts";
@@ -22,6 +22,8 @@ import type { FindingKind, OfficerRole, Seen } from "./officers.ts";
 import { issueOrder } from "./orders.ts";
 import { reckon, type Forecast } from "./reckoning.ts";
 import { cloneWorld, type World } from "./world.ts";
+import { trialInHand } from "../exercise/board.ts";
+import { bearingFrom as bearingBetween, distanceWords, stationPoint } from "../exercise/orders.ts";
 
 export interface LieutenantState {
   /** His latest reckoning, or null if there is nothing to forecast against. */
@@ -82,6 +84,8 @@ const TIME_STEP = 600;
 
 /** The findings about the course and the objectives, made here (the rest are the master's judgement of sail). */
 export const COURSE_KINDS: FindingKind[] = ["standing-into-danger", "wrong-side", "finish-early", "overstood", "not-making-ground", "time-at-risk", "losing-station"];
+/** His findings on the working-up board, between exercises (boardChecks): rules, not judgement, so outside the corpus. */
+export const BOARD_KINDS: FindingKind[] = ["board-done", "next-station"];
 
 /**
  * Who speaks of each. The 1808 Regulations (Master, art. XXVI) make it the master's duty to
@@ -92,6 +96,7 @@ export const COURSE_KINDS: FindingKind[] = ["standing-into-danger", "wrong-side"
 export const ROLE_OF: Record<string, OfficerRole> = {
   "standing-into-danger": "master", "wrong-side": "master", "finish-early": "master", overstood: "master", "losing-station": "master",
   "not-making-ground": "first-lieutenant", "time-at-risk": "first-lieutenant",
+  "board-done": "first-lieutenant", "next-station": "first-lieutenant",
 };
 
 /** What the first lieutenant sees now. Keeps his reckoning up to date first. */
@@ -105,6 +110,7 @@ export function lieutenantChecks(world: World, events: GameEvent[]): Seen[] {
   const out: Seen[] = [];
   const time = timeAtRisk(world);
   if (time) out.push(time);
+  out.push(...boardChecks(world));
   if (masterConning(world)) { l.reckoning = null; l.danger = null; l.progress = null; return out; }
   const next = nextWaypoint(world);
   // His reckoning, when there is something in the sea she could reach within it.
@@ -119,6 +125,33 @@ export function lieutenantChecks(world: World, events: GameEvent[]): Seen[] {
   // Standing on past the lay line is the reason she makes no ground: a captain who declined going about has answered both.
   else if (hoveTo || !Object.values(o.memory).some((r) => r.kind === "overstood")) { const slow = notMakingGround(world, l, next); if (slow) out.push(slow); }
   return out;
+}
+
+/**
+ * On the working-up board, between exercises: when today's results complete the Port Admiral's list
+ * (and working up was not complete already), he says so and proposes standing in for the rendezvous;
+ * otherwise, after each exercise, he names the nearest station still wanting, leaving out the one just
+ * sailed. Nothing once the day has ended, and nothing with an exercise in hand.
+ */
+function boardChecks(world: World): Seen[] {
+  const b = world.board;
+  if (!b || b.ended || !b.results.length || trialInHand(world)) return [];
+  const done = (id: string) => b.progress.tasks[id]?.accomplished || b.results.some((r) => r.trial === id && r.accomplished);
+  const wanting = b.stations.filter((s) => !done(s.id));
+  const role = ROLE_OF["board-done"]!;
+  if (!wanting.length) {
+    const going = world.order?.spec.kind === "make-for" && world.order.spec.target === "rendezvous";
+    if (b.progress.complete || going) return [];
+    return [{ kind: "board-done", role, nature: "objective", facts: {}, matter: "board", proposal: { kind: "make-for", target: "rendezvous", name: "the rendezvous" } }];
+  }
+  const last = b.results[b.results.length - 1]!.trial;
+  const choices = wanting.length > 1 ? wanting.filter((s) => s.id !== last) : wanting;
+  const ship = { x: world.ship.x, y: world.ship.y };
+  const dist = (s: (typeof choices)[number]) => { const p = stationPoint(world, s.exercise); return Math.hypot(p.x - ship.x, p.y - ship.y); };
+  const next = choices.reduce((a, s) => (dist(s) < dist(a) ? s : a));
+  const at = stationPoint(world, next.exercise);
+  const facts = { station: next.short, distance: distanceWords(dist(next)), bearing: compassName(bearingBetween(ship, at)) };
+  return [{ kind: "next-station", role, nature: "objective", facts, matter: String(b.results.length), proposal: null }];
 }
 
 /** Something in the sea she could reach within his horizon: otherwise there is nothing to reckon. */
@@ -231,7 +264,7 @@ function forecastFailure(world: World, l: LieutenantState, next: Waypoint | null
     if (lost) {
       return {
         kind: "losing-station", role: "master", nature: "objective", grace: 30, notBefore: lost.t - FAILURE_AHEAD, level: lastChance(world, lost.t),
-        facts: { object: next.id, name: next.name, inSeconds: String(Math.round(lost.t - world.t)), within: ex.station.within <= 190 ? "a cable" : `${Math.round(ex.station.within / 185.2)} cables` },
+        facts: { object: next.id, name: next.name, inSeconds: String(Math.round(lost.t - world.t)), within: distanceWords(ex.station.within) },
         proposal: { kind: "bring-to", target: next.id, name: next.name },
       };
     }

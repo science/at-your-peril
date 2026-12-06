@@ -4,6 +4,8 @@
  */
 import { describe, expect, it } from "vitest";
 import { createTrial } from "../../src/exercise/trials.ts";
+import { beginStation, createBoard } from "../../src/exercise/board.ts";
+import { newProgress, progressAfter } from "../../src/exercise/progress.ts";
 import { issueOrder } from "../../src/orders/orders.ts";
 import { bestMadeGoodKn, estimateFinish, madeGoodKn, nextWaypoint, objectives } from "../../src/orders/objectives.ts";
 import { frigateAtSea, sail } from "./support.ts";
@@ -23,6 +25,22 @@ describe("objectives", () => {
       ["avoid-contact", "seamanship", "on-track"],
       ["keep-spars", "seamanship", "on-track"],
     ]);
+  });
+
+  it("on the working-up board: every exercise the Port Admiral set comes first, done, in hand or still wanting", () => {
+    const done = { trial: "windward-leeward", title: "", accomplished: true, grade: "creditable" as const, reason: null, elapsed: 3000, penalties: 0, total: 3000, touches: 0, par: 2800, limit: 5400, splits: [] };
+    const w = createBoard(1, { par: false, progress: progressAfter(newProgress("Apollo"), 1, 45, [done]) });
+    w.board!.results.push({ ...done, trial: "narrows" });
+    beginStation(w, "triangle");
+    const ours = objectives(w).filter((o) => o.source === "admiralty");
+    expect(ours.map((o) => [o.kind, o.state, o.detail])).toEqual([
+      ["exercise", "done", "windward and leeward"],
+      ["exercise", "on-track", "out and back: not yet"],
+      ["exercise", "on-track", "triangle: in hand"],
+      ["exercise", "done", "narrows"],
+      ["exercise", "on-track", "bring to: not yet"],
+    ]);
+    expect(objectives(w)[0]!.source).toBe("admiralty");
   });
 
   it("the next waypoint: the start line, then each leg in turn, then the finish", () => {

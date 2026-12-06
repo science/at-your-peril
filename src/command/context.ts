@@ -38,5 +38,11 @@ export function contextFor(world: World): ParseContext {
     const [name, ...rest] = own.length ? own : names;
     return { id: m.id, name: name!, aliases: rest };
   });
+  // Working up: the rendezvous is in the captain's orders, so it can be named out of sight.
+  const rv = world.board && !marks.some((m) => m.id === "rendezvous") ? world.objects.find((o) => o.id === "rendezvous") : undefined;
+  if (rv) {
+    const names = [rv.name, ...rv.aliases].filter((n) => !claimed.has(nameKey(n)));
+    if (names.length) marks.push({ id: rv.id, name: names[0]!, aliases: names.slice(1) });
+  }
   return { presets: Object.keys(world.cls.presets), marks };
 }

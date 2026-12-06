@@ -226,6 +226,7 @@ export const FINDING_NAMES: Record<FindingKind, string> = {
   "pressed-hard": "pressed hard", "standing-into-danger": "standing into danger", "wrong-side": "a mark on the wrong hand",
   "finish-early": "finishing early", overstood: "standing on too far", "not-making-ground": "ground made",
   "time-at-risk": "the time allowed", "losing-station": "losing the station",
+  "board-done": "every exercise performed", "next-station": "the next station",
 };
 
 const ROLE_NAMES: Record<OfficerRole, string> = { master: "Master", "officer-of-the-watch": "Officer of the watch", "first-lieutenant": "First lieutenant" };
@@ -250,7 +251,7 @@ function asks(p: OrderSpec | null | undefined, f: Record<string, string>, role: 
     case "round": return master ? q(`${master} take her round ${p.name}, leaving it to ${p.side}`, `${master} round ${p.name} to ${p.side}`) : q(`Shall we take her round it, leaving it to ${p.side}`, `Shall we round ${p.name} to ${p.side}`);
     case "steer": return f.alter ? q(`Shall we alter course ${f.alter}`) : q(`Shall we steer ${compassName(p.heading)}`);
     case "sail-course": return q(`${master ?? "Shall we"} sail the rest of the course`);
-    case "make-for": return q(`${master ?? "Shall we"} make for ${p.name}`);
+    case "make-for": return p.target === "rendezvous" ? q("Shall we stand in for the rendezvous") : q(`${master ?? "Shall we"} make for ${p.name}`);
     case "bring-to": return q(`Shall we bring her to again by ${p.name}`);
     case "tack": return q("Shall we go about");
     case "heave-to": return q("Shall we heave to");
@@ -323,6 +324,10 @@ export function inquiryWords(q: Pick<Inquiry, "kind" | "facts"> & { proposal?: O
       return end(groundWords(f.name ?? "the mark", f.how));
     case "time-at-risk":
       return end(`Time is against us, sir. At this rate I fear we shall be outside the time allowed by ${minutesWords(Number(f.overBy))}.`);
+    case "board-done":
+      return end("That is every exercise the Port Admiral set us, sir.");
+    case "next-station":
+      return `The ${f.station} station lies ${f.distance} ${f.bearing} of us, sir, if we mean to try it next.`;
     case "losing-station":
       return end(`She's drifting off her station, sir: she'll be more than ${f.within ?? "a cable"} from ${f.name} within ${minutesWords(Number(f.inSeconds))}.`);
     case "studding-forward-of-beam":

@@ -1409,7 +1409,10 @@
         "make for the mark boat",
         "make for the boat",
         "steer for the mark boat",
-        "head for the boat"
+        "head for the boat",
+        "return to the mark boat",
+        "go back to the boat",
+        "stand in for the mark boat"
       ],
       "jev": [
         "run down to the mark boat"

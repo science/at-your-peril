@@ -21,14 +21,16 @@ import { makeSail } from "../crew/master.ts";
 import type { Telemetry } from "../sailing/step.ts";
 import type { OrderSpec, GameEvent } from "./types.ts";
 import { recommendSail, steeredTwa, type SailJudgement } from "./judgement.ts";
-import { createLieutenant, COURSE_KINDS, lieutenantChecks, type LieutenantState } from "./lieutenant.ts";
+import { BOARD_KINDS, createLieutenant, COURSE_KINDS, lieutenantChecks, type LieutenantState } from "./lieutenant.ts";
 import type { World } from "./world.ts";
 
 export type FindingKind =
   /** The master's: how she is sailing. */
   | "studding-forward-of-beam" | "headed" | "could-carry-more" | "pressed-hard"
   /** The first lieutenant's: whether this will get the captain what he wants (lieutenant.ts). */
-  | "standing-into-danger" | "wrong-side" | "finish-early" | "overstood" | "not-making-ground" | "time-at-risk" | "losing-station";
+  | "standing-into-danger" | "wrong-side" | "finish-early" | "overstood" | "not-making-ground" | "time-at-risk" | "losing-station"
+  /** The first lieutenant's, on the working-up board: every exercise performed, and the next station (lieutenant.ts). */
+  | "board-done" | "next-station";
 /** Danger: a forecast contact. Objective: a threat to what the captain wants. */
 export type Nature = "danger" | "harm" | "objective" | "strain" | "opportunity";
 export type OfficerRole = "master" | "officer-of-the-watch" | "first-lieutenant";
@@ -258,7 +260,7 @@ export function stepOfficers(world: World, events: GameEvent[], tel: Telemetry, 
     o.changedAt = t;
     // A question about the sail no longer fits the situation. One about the course and the objectives
     // does: a wind shift or a sail set does not change them.
-    if (o.inquiry && !COURSE_KINDS.includes(o.inquiry.kind)) o.inquiry = null;
+    if (o.inquiry && !COURSE_KINDS.includes(o.inquiry.kind) && !BOARD_KINDS.includes(o.inquiry.kind)) o.inquiry = null;
   }
   // Nothing is raised while sail is being made or taken in, or in stays: the clock waits.
   const m = world.crew.manoeuvre;

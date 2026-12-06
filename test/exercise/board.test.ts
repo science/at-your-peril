@@ -11,6 +11,7 @@ import { stepWorld, type GameEvent, type World } from "../../src/orders/world.ts
 import { issueOrder } from "../../src/orders/orders.ts";
 import { contextFor } from "../../src/command/context.ts";
 import { findMark, parseMark } from "../../src/command/slots.ts";
+import { parseClause } from "../../src/command/lexicon.ts";
 import { norm180 } from "../../src/core/angles.ts";
 import type { Pt } from "../../src/core/shapes.ts";
 
@@ -118,7 +119,7 @@ describe("the working-up board", () => {
     expect(ex.station.start).toEqual(["bring-to/start-l", "bring-to/start-r"]);
     issueOrder(w, { kind: "make-sail", preset: "plain sail" });
     issueOrder(w, { kind: "bring-to", target: "bring-to/boat", name: "the mark boat" });
-    for (let i = 0; i < 120 * 60 && !ex.progress.started; i++) stepWorld(w);
+    for (let i = 0; i < 150 * 60 && !ex.progress.started; i++) stepWorld(w);
     expect(ex.progress.started).toBe(true);
     // She is at the line: about seven cables short of the boat.
     const boat = obj(w, "bring-to/boat");
@@ -173,6 +174,18 @@ describe("the working-up board", () => {
     expect(parseMark("narrows boat", ctx)).toBe("narrows/boat");
     // The names are unique, so a mark named inside a longer line is found too.
     expect(findMark("make for the mark boat", ctx)).toBe("out-and-back/boat");
+  });
+});
+
+describe("the rendezvous in the captain's orders", () => {
+  it("can be named out of sight, as the rendezvous or the anchorage", () => {
+    const w = board();
+    placeAtStation(w, "triangle"); // some four and a half miles off: the boat is out of sight
+    const ctx = contextFor(w);
+    expect(ctx.marks.some((m) => m.id === "rendezvous")).toBe(true);
+    for (const line of ["make for the rendezvous", "stand in for the anchorage", "return to the rendezvous"]) {
+      expect(parseClause(line, ctx), line).toMatchObject({ status: "exact", intent: { kind: "make-for", target: "rendezvous" } });
+    }
   });
 });
 

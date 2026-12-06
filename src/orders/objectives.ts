@@ -1,9 +1,10 @@
 /**
  * What the captain wants, as the first lieutenant keeps it in mind (docs/design/first-lieutenant.md,
- * "Objectives"): a pure function of the world. Today the sources are the sea trial (its course or
- * station, and its time allowed) and seamanship (the things nobody wants: touching anything,
- * carrying away a spar). Admiralty orders, the captain's stated purpose and standing orders join
- * later as further sources, without new special cases in the officers.
+ * "Objectives"): a pure function of the world. Today the sources are the Port Admiral's exercises on
+ * the working-up board (`admiralty`), the sea trial (its course or station, and its time allowed)
+ * and seamanship (the things nobody wants: touching anything, carrying away a spar). The
+ * captain's stated purpose and standing orders join later as further sources, without new special
+ * cases in the officers.
  *
  * Also here, the arithmetic the first lieutenant does in his head: the next waypoint, the speed she
  * makes good toward it, the best she could make good (from the master's sail table), and from those
@@ -14,12 +15,13 @@ import type { Hand } from "../core/marks.ts";
 import { KNOT, toKnots } from "../core/units.ts";
 import { waypoint } from "../exercise/course.ts";
 import type { Exercise } from "../exercise/exercise.ts";
+import { trialInHand } from "../exercise/board.ts";
 import type { ShipClass } from "../ship/types.ts";
 import { TABLE_TWAS, tabledPlan } from "../trials/sail-table.ts";
 import { BEAUFORT } from "../weather/beaufort.ts";
 import type { World } from "./world.ts";
 
-export type ObjectiveKind = "finish-course" | "keep-station" | "within-time" | "avoid-contact" | "keep-spars";
+export type ObjectiveKind = "exercise" | "finish-course" | "keep-station" | "within-time" | "avoid-contact" | "keep-spars";
 export type ObjectiveSource = "admiralty" | "trial" | "captain" | "seamanship";
 export type ObjectiveState = "on-track" | "at-risk" | "failing" | "done";
 
@@ -46,9 +48,18 @@ export interface Waypoint {
 
 const fmt = (s: number) => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, "0")}`;
 
-/** Everything the captain wants now, the trial's first, then seamanship's. */
+/** Everything the captain wants now: the Port Admiral's exercises on the working-up board, the trial's, then seamanship's. */
 export function objectives(world: World): Objective[] {
   const out: Objective[] = [];
+  const b = world.board;
+  if (b) {
+    const inHand = trialInHand(world)?.trial;
+    for (const s of b.stations) {
+      const done = b.progress.tasks[s.id]?.accomplished || b.results.some((r) => r.trial === s.id && r.accomplished);
+      const detail = done ? s.short : `${s.short}: ${inHand === s.id ? "in hand" : "not yet"}`;
+      out.push({ kind: "exercise", source: "admiralty", state: done ? "done" : "on-track", detail });
+    }
+  }
   const ex = world.exercise;
   if (ex) {
     const p = ex.progress;

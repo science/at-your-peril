@@ -177,7 +177,8 @@ const FRAMES: Frame[] = [
   },
   {
     verb: "make-for",
-    phrases: ["make for", "steer for", "stand for", "head for", "lay a course for", "stand towards", "make towards", "beat up to"],
+    phrases: ["make for", "steer for", "stand for", "head for", "lay a course for", "stand towards", "make towards", "beat up to",
+      "return to", "go back to", "stand in for", "stand in to"],
     read: (rest, ctx) => target(rest, ctx, "Make for what, sir?", (t) => ({ kind: "make-for", target: t })),
   },
   {
