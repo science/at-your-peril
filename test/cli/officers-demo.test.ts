@@ -52,13 +52,13 @@ describe("the officers-who-notice demo", () => {
     expect(say("master, make all sail she can handle")).toMatch(/I'll carry all the sail she'll bear/);
     say("steer SW");
     say("wait 20");
-    expect(s.clock.world.ship.sails["main-topmast-studding"]!.set).toBe(true); // a run: studding sails out
+    expect(s.clock.world.ship.sails["main-topmast-studding"]!.stage).toBe("set"); // a run: studding sails out
     say("steer SE");
     const reach = say("wait 10");
     expect(reach).toMatch(/Master: Taking in the studding sails, sir, now we've the wind on the beam/);
     expect(reach).not.toMatch(/⚑ Shall I/);
     say("wait 10");
-    expect(s.clock.world.ship.sails["main-topmast-studding"]!.set).toBe(false);
+    expect(s.clock.world.ship.sails["main-topmast-studding"]!.stage).not.toBe("set");
     expect(s.clock.world.sailOrder?.spec).toEqual({ kind: "carry-sail" }); // it stands
     expect(say("status")).toMatch(/carry all the sail she will bear/);
   });

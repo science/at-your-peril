@@ -123,10 +123,19 @@ export interface ShipClass {
   sailLadder: readonly string[];
 }
 
+/**
+ * Where a sail stands (docs/design/working-the-sails.md): stowed; in its gear (clewed up, hauled
+ * up, brailed or hauled down, but not stowed); set; or let fly, its sheets gone and flogging.
+ */
+export type SailStage = "furled" | "gear" | "set" | "flying";
+
 export interface SailState {
-  set: boolean;
+  stage: SailStage;
   reef: number;
+  /** Carried away with its spar. */
   lost: boolean;
+  /** Torn: it draws no more, and is not set again. */
+  split: boolean;
 }
 
 export type TrimMode = "auto" | "hold" | "luff" | "aback";

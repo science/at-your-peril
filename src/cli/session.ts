@@ -24,7 +24,7 @@ import { accomplishedTasks, type Letter, type Progress } from "../exercise/progr
 import { beaufortForce } from "../weather/beaufort.ts";
 import { presetArea, resolvePreset, setSailArea } from "../ship/ship.ts";
 import { COURSES } from "../crew/manoeuvres.ts";
-import { describeOrder, perceive, type CaptainView } from "../present/view.ts";
+import { canvasOut, describeOrder, perceive, type CaptainView } from "../present/view.ts";
 import { contextFor } from "../command/context.ts";
 import { interpret, interpretOffline, type Providers } from "../command/interpret.ts";
 import type { Reply } from "../command/reply.ts";
@@ -372,7 +372,7 @@ function sessionCommand(s: Session, cmd: string, rest: string[], arg: string, as
   if (asked && YES_NO.includes(cmd)) return cmd.startsWith("y") ? compress(s, NEXT_LIMIT, true) : ["Very good, sir."];
   if (cmd === "help" || cmd === "?") return [helpFor(arg)];
   if (cmd === "status" || cmd === "s") return status(s);
-  if (cmd === "sails") return [Object.keys(world.cls.presets).join("; ")];
+  if (cmd === "sails") return [Object.keys(world.cls.presets).join("; "), ...canvasOut(world)];
   if (cmd === "marks") return marks(s);
   if (cmd === "orders") {
     const text = world.exercise && (!world.board || trialInHand(world)) ? trialOrders(world) : boardOrders(world, world.board ? accomplishedTasks(world.board.progress) : []);
@@ -732,7 +732,7 @@ function devCommand(s: Session, cmd: string, rest: string[], arg: string): strin
   if (cmd === "set" || cmd === "furl") {
     const sail = sailNamed(world, arg);
     if (!sail) return [`No sail "${arg}". Sails: ${world.cls.sails.map((x) => x.id).join(", ")}`];
-    world.ship.sails[sail.id]!.set = cmd === "set";
+    world.ship.sails[sail.id]!.stage = cmd === "set" ? "set" : "furled";
     return [`${sail.name} ${cmd === "set" ? "set" : "furled"}.`];
   }
   if (cmd === "wind") {

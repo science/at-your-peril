@@ -53,6 +53,15 @@ describe("the REPL session", () => {
     expect(execute(t, "make all the sail she can carry")).toEqual(["Aye aye, sir. I'll carry all the sail she'll bear, and shift it as the wind serves. Fill away: full and by, starboard tack."]);
   });
 
+  it("sails: the plans, then any canvas out but not set (working-the-sails.md, R2)", () => {
+    const s = session();
+    expect(execute(s, "sails")).toHaveLength(1);
+    s.clock.world.ship.sails["fore-course"]!.stage = "gear";
+    const out = execute(s, "sails");
+    expect(out[0]).toMatch(/topsails/);
+    expect(out[1]).toBe("In their gear: fore course.");
+  });
+
   it("says so when it does not understand", () => {
     const s = session();
     expect(execute(s, "splice the mainbrace")[0]).toMatch(/don't understand/);
@@ -218,7 +227,7 @@ describe("the REPL session", () => {
     execute(s, "rudder 10");
     expect(s.clock.world.crew.helm.order).toEqual({ kind: "rudder", angle: 10 });
     execute(s, "furl fore-topgallant");
-    expect(s.clock.world.ship.sails["fore-topgallant"]!.set).toBe(false);
+    expect(s.clock.world.ship.sails["fore-topgallant"]!.stage).toBe("furled");
   });
 
   it("writes a CSV trace of the ship's state in dev mode", () => {

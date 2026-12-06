@@ -18,7 +18,7 @@ import { norm180, toDeg } from "../core/angles.ts";
 import { apparentWind } from "../sailing/apparent.ts";
 import { handlingModifiers } from "../sailing/modifiers.ts";
 import type { Env } from "../sailing/step.ts";
-import { resolvePreset } from "../ship/ship.ts";
+import { isSet, resolvePreset } from "../ship/ship.ts";
 import type { ShipClass, ShipState, TrimMode, TrimGroupId } from "../ship/types.ts";
 import type { CrewEvent, ManoeuvreKind } from "./events.ts";
 import { setHelmOrder, type HelmState } from "./helmsman.ts";
@@ -182,7 +182,7 @@ export function stepManoeuvre(m: ManoeuvreState, ship: ShipState, helm: HelmStat
       break;
     case "haul up the courses":
       if (m.phaseT >= CLEW_UP_COURSES / handlingModifiers(ship.crew).handling) {
-        for (const id of COURSES) if (ship.sails[id]) ship.sails[id]!.set = false;
+        for (const id of COURSES) if (ship.sails[id]?.stage === "set") ship.sails[id]!.stage = "gear"; // hauled up, not stowed
         to("back the main topsail");
       }
       break;
@@ -239,8 +239,9 @@ export function makingSail(ship: ShipState, cls: ShipClass, preset: string): boo
   for (const spec of cls.sails) {
     const now = ship.sails[spec.id]!, want = plan[spec.id]!;
     if (now.lost || COURSES.includes(spec.id)) continue;
-    if (want.set && (!now.set || want.reef < now.reef)) adds = true;
-    if (now.set && (!want.set || want.reef > now.reef)) takesIn = true;
+    const set = isSet(now);
+    if (want.set && (!set || want.reef < now.reef)) adds = true;
+    if (set && (!want.set || want.reef > now.reef)) takesIn = true;
   }
   return adds || (!takesIn && COURSES.some((id) => plan[id]?.set));
 }

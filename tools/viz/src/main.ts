@@ -184,7 +184,7 @@ function buildLegend(): void {
   const items: [string, number][] = [
     ["through water", COLORS.water], ["over ground", COLORS.ground], ["apparent wind", COLORS.apparent], ["true wind", COLORS.trueWind],
     ["yards: trimmed", COLORS.yard.auto!], ["held", COLORS.yard.hold!], ["shivering", COLORS.yard.luff!], ["aback", COLORS.yard.aback!],
-    ["reefed", COLORS.reefed], ["furled", COLORS.furled], ["lost", COLORS.lost],
+    ["reefed", COLORS.reefed], ["in its gear", COLORS.gear], ["let fly", COLORS.flying], ["furled", COLORS.furled], ["split", COLORS.split], ["lost", COLORS.lost],
     ["sails", COLORS.forces.sails!], ["hull lift", COLORS.forces.hullLift!], ["cross-flow", COLORS.forces.crossflow!],
     ["resistance", COLORS.forces.resistance!], ["induced", COLORS.forces.inducedDrag!], ["rudder", COLORS.forces.rudder!],
     ["start", COLORS.start], ["finish", COLORS.finish], ["gate", COLORS.gate], ["next mark", COLORS.rounding], ["done", COLORS.done], ["master's aim", COLORS.aim], ["current", COLORS.current], ["master's reckoning", COLORS.reckoning],

@@ -6,7 +6,7 @@
 import { distanceWords } from "../core/distance.ts";
 import { compassName, describeRelative, norm180 } from "../core/angles.ts";
 import { toKnots, NAUTICAL_MILE } from "../core/units.ts";
-import { presetSet, sectionName } from "../ship/ship.ts";
+import { isSet, presetSet, sectionName } from "../ship/ship.ts";
 import { beaufortForce, beaufortName } from "../weather/beaufort.ts";
 import { seaDescription } from "../weather/sea-state.ts";
 import { envOf, type World } from "../orders/world.ts";
@@ -149,8 +149,30 @@ function sailsSet(world: World): string {
   const { ship, cls } = world;
   const name = presetSet(ship, cls);
   if (name) return name;
-  const n = cls.sails.filter((s) => ship.sails[s.id]!.set && !ship.sails[s.id]!.lost).length;
+  const n = cls.sails.filter((s) => isSet(ship.sails[s.id]!)).length;
   return `${n} sails set`;
+}
+
+/**
+ * Canvas out but not drawing, for `sails`: sails in their gear, let fly, and split (a split sail
+ * stays split once its rags are furled). Lines only for the kinds there are; none when all is
+ * set or furled. Sails lost with their spars are told elsewhere.
+ */
+export function canvasOut(world: World): string[] {
+  const { ship, cls } = world;
+  const whole = cls.sails.filter((s) => !ship.sails[s.id]!.lost);
+  const named = (pick: (id: string) => boolean) => whole.filter((s) => pick(s.id)).map((s) => s.name);
+  const out: string[] = [];
+  const kinds: [string, (id: string) => boolean][] = [
+    ["In their gear", (id) => !ship.sails[id]!.split && ship.sails[id]!.stage === "gear"],
+    ["Let fly", (id) => !ship.sails[id]!.split && ship.sails[id]!.stage === "flying"],
+    ["Split", (id) => ship.sails[id]!.split],
+  ];
+  for (const [label, pick] of kinds) {
+    const names = named(pick);
+    if (names.length) out.push(`${label}: ${names.join(", ")}.`);
+  }
+  return out;
 }
 
 export function describeOrder(spec: OrderSpec): string {

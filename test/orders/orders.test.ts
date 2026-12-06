@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { norm180 } from "../../src/core/angles.ts";
 import { NAUTICAL_MILE } from "../../src/core/units.ts";
 import { APOLLO } from "../../src/ship/classes/apollo.ts";
-import { resolvePreset } from "../../src/ship/ship.ts";
+import { isSet, resolvePreset } from "../../src/ship/ship.ts";
 import { scheduleWindChange } from "../../src/weather/wind.ts";
 import { knots } from "../../src/core/units.ts";
 import { belay, endsDefinitely, estimateWeatherliness, issueOrder, issueOrders, objectiveInHand } from "../../src/orders/orders.ts";
@@ -60,7 +60,7 @@ describe("orders", () => {
     const events = sail(w, 1800, (t) => t.includes("OrderCompleted") && w.sailOrder === null);
     expect(events.some((e) => e.type === "OrderCompleted" && e.data?.kind === "make-sail")).toBe(true);
     const plan = resolvePreset(APOLLO, "double-reefed topsails");
-    expect(Object.entries(plan).every(([id, p]) => w.ship.sails[id]!.set === p.set)).toBe(true);
+    expect(Object.entries(plan).every(([id, p]) => isSet(w.ship.sails[id]!) === p.set)).toBe(true);
     expect(w.crew.helm.order).toEqual({ kind: "course", heading: 90 }); // the sail order did not replace the helm order
   });
 
@@ -177,6 +177,11 @@ describe("orders", () => {
       return { w, heaveTo };
     };
 
+    it("the courses are hauled up into their gear, not furled, while she lies to", () => {
+      const { w } = hoveTo();
+      for (const id of ["fore-course", "main-course"]) expect(w.ship.sails[id]!.stage).toBe("gear");
+    });
+
     it("making sail that sets the courses fills her, and she stands on full and by on the tack she lay on", () => {
       const { w, heaveTo } = hoveTo();
       issueOrder(w, { kind: "make-sail", preset: "all plain sail" });
@@ -185,7 +190,7 @@ describe("orders", () => {
       expect(w.order?.spec).toEqual({ kind: "full-and-by", tack: "starboard" });
       expect(Object.values(w.ship.trim).every((g) => g.mode === "auto")).toBe(true);
       sail(w, 600); // from a standstill, close-hauled in force 4, she gathers way slowly
-      expect(w.ship.sails["main-course"]!.set).toBe(true);
+      expect(w.ship.sails["main-course"]!.stage).toBe("set");
       expect(w.ship.u).toBeGreaterThan(2);
       expect(w.tel!.sailForces["main-topsail"]!.x).toBeGreaterThan(0); // drawing, not aback
     });

@@ -34,7 +34,7 @@ export const COLORS = {
   boardRemaining: 0x9fb8c8, boardInHand: 0xffd166, boardDone: 0x7ae582,
   sea: 0x0b2233, grid: 0x2a5370, chart: 0x4f86a8, chartLabel: 0x8fb3c9, hull: 0xb98b52, hullEdge: 0xf1d3a4, lee: 0x3b2410,
   yard: { auto: 0xffffff, hold: 0x6ee7ff, luff: 0xffd166, aback: 0xff6b6b } as Record<string, number>,
-  furled: 0x6f7f8a, reefed: 0x9ecbff, lost: 0xa33c3c,
+  furled: 0x6f7f8a, reefed: 0x9ecbff, lost: 0xa33c3c, gear: 0xc9b37e, flying: 0xff9f43, split: 0xe8590c,
   water: 0x46c7ff, ground: 0x7ae582, current: 0x38d9a9, apparent: 0xffa94d, trueWind: 0xe8f1f5,
   forces: { sails: 0xffffff, windage: 0xb0b0b0, resistance: 0xff6b6b, hullLift: 0x4dabf7, crossflow: 0x9775fa, inducedDrag: 0xf783ac, rudder: 0xffd43b, yawDamping: 0x868e96 } as Record<string, number>,
   target: 0xffd166, mark: 0xff922b, dead: 0xff6b6b, ghost: 0xc0eb75, ruler: 0xffd166, bearing: 0x66d9e8,
@@ -456,6 +456,9 @@ function drawHull(g: Graphics, ship: ShipFrame, P: (bx: number, by: number) => P
 
 function sailColor(ship: ShipFrame, sail: ShipFrame["sails"][number]): { color: number; width: number; alpha: number } {
   if (sail.lost) return { color: COLORS.lost, width: 1.5, alpha: 0.8 };
+  if (sail.split) return { color: COLORS.split, width: sail.stage === "furled" ? 1.5 : 2, alpha: 0.9 };
+  if (sail.stage === "flying") return { color: COLORS.flying, width: 2.5, alpha: 1 };
+  if (sail.stage === "gear") return { color: COLORS.gear, width: 2, alpha: 0.9 };
   if (!sail.set) return { color: COLORS.furled, width: 1.5, alpha: 0.9 };
   const mode = ship.trim[sail.trim].mode;
   if (sail.reef > 0 && mode === "auto") return { color: COLORS.reefed, width: 3, alpha: 1 };

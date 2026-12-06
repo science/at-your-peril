@@ -10,7 +10,7 @@
  *
  * Whole plans only, as elsewhere: a step that has no plan to go to is refused, with the reason.
  */
-import { effectiveSailArea, resolvePreset } from "./ship.ts";
+import { planSailArea, resolvePreset } from "./ship.ts";
 import type { ShipClass } from "./types.ts";
 
 export type SailChange = "less" | "more" | "reef" | "unreef";
@@ -22,7 +22,7 @@ export type Refusal = "no-sail" | "all-set" | "no-topsails" | "close-reefed" | "
 export type NextPlan = { preset: string } | { none: Refusal };
 
 const area = (cls: ShipClass, m: SailMap) =>
-  cls.sails.reduce((sum, s) => sum + effectiveSailArea(s, { ...m[s.id]!, lost: false }), 0);
+  cls.sails.reduce((sum, s) => sum + planSailArea(s, m[s.id]!), 0);
 
 const same = (cls: ShipClass, a: SailMap, b: SailMap) =>
   cls.sails.every((s) => a[s.id]!.set === b[s.id]!.set && (!a[s.id]!.set || a[s.id]!.reef === b[s.id]!.reef));

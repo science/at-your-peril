@@ -8,7 +8,7 @@ import { norm180, norm360 } from "../core/angles.ts";
 import type { Course, Directive, Intent } from "./directive.ts";
 import type { OrderSpec } from "./types.ts";
 import { nextPlan, type Refusal, type SailMap } from "../ship/plans.ts";
-import { presetSet, resolvePreset } from "../ship/ship.ts";
+import { isSet, presetSet, resolvePreset } from "../ship/ship.ts";
 import { envOf, type World } from "./world.ts";
 
 export type Compiled = { specs: OrderSpec[] } | { belay: true } | { error: string };
@@ -82,7 +82,7 @@ function sailsNow(world: World): SailMap {
   if (plan) return resolvePreset(cls, plan);
   return Object.fromEntries(cls.sails.map((s) => {
     const now = ship.sails[s.id]!;
-    return [s.id, { set: now.set && !now.lost, reef: now.reef }];
+    return [s.id, { set: isSet(now), reef: now.reef }];
   }));
 }
 

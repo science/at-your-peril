@@ -75,11 +75,18 @@ export function planSailChange(ship: ShipState, cls: ShipClass, preset: string, 
     const b = BASE[category(spec, cls)];
     const job = (op: SailOp, seconds: number, reef: number): SailAction =>
       ({ sail: spec.id, lane: spec.mast, op, reef, duration: seconds * scale, elapsed: 0, clewedUp: false });
-    if (now.set && !want.set) reduce.push({ a: job("furl", b.furl, want.reef), z: spec.ceZ });
-    else if (!now.set && want.set) increase.push({ a: job("set", b.set + b.reefBand * want.reef, want.reef), z: spec.ceZ });
-    else if (now.set && want.reef > now.reef) reduce.push({ a: job("reef", b.reefBand * (want.reef - now.reef), want.reef), z: spec.ceZ });
-    else if (now.set && want.reef < now.reef) increase.push({ a: job("shake", b.shakeBand * (now.reef - want.reef), want.reef), z: spec.ceZ });
-    else if (!now.set) now.reef = want.reef; // tie or shake reefs in a furled sail: no time at sea
+    const wanted = want.set && !now.split; // a split sail is never set again: its rags are furled
+    if (!wanted) {
+      if (now.stage === "furled") { now.reef = want.reef; continue; } // tie or shake reefs in a furled sail: no time at sea
+      const furl = job("furl", b.furl, want.reef);
+      if (now.stage === "gear") { // already clewed up: only the stowing is left
+        furl.clewedUp = true;
+        furl.elapsed = furl.duration * CLEW_UP_FRACTION;
+      }
+      reduce.push({ a: furl, z: spec.ceZ });
+    } else if (now.stage !== "set") increase.push({ a: job("set", b.set + b.reefBand * want.reef, want.reef), z: spec.ceZ });
+    else if (want.reef > now.reef) reduce.push({ a: job("reef", b.reefBand * (want.reef - now.reef), want.reef), z: spec.ceZ });
+    else if (want.reef < now.reef) increase.push({ a: job("shake", b.shakeBand * (now.reef - want.reef), want.reef), z: spec.ceZ });
   }
   reduce.sort((p, q) => q.z - p.z);
   increase.sort((p, q) => p.z - q.z);
@@ -88,26 +95,21 @@ export function planSailChange(ship: ShipState, cls: ShipClass, preset: string, 
 
 /**
  * Order a new sail plan. Work already under way is kept where the new plan still wants it: a
- * job on the same sail doing the same thing keeps its time, and a sail clewed up for a furl
- * is still stowed if the new plan wants it in. Such a job goes to the head of its lane, since
- * the men are already at it. Any other job not yet done is dropped, and its sail left as it is.
+ * job on the same sail doing the same thing keeps its time (a sail clewed up for a furl is in
+ * its gear, so a plan that wants it in still has the furl to finish). Such a job goes to the
+ * head of its lane, since the men are already at it. Any other job not yet done is dropped,
+ * and its sail left as it is.
  */
 export function orderSailPlan(h: SailHandling, ship: ShipState, cls: ShipClass, preset: string, windKn: number): void {
   const started = Object.values(h.lanes).flatMap((q) => q.filter((a) => a.elapsed > 0));
-  const plan = resolvePreset(cls, preset);
   const jobs = planSailChange(ship, cls, preset, windKn);
   const kept: SailAction[] = [];
   for (const old of started) {
     const same = jobs.find((a) => a.sail === old.sail && a.op === old.op);
-    if (same) {
-      same.elapsed = Math.min(old.elapsed, same.duration);
-      same.clewedUp = old.clewedUp;
-      kept.push(same);
-    } else if (old.op === "furl" && old.clewedUp && !plan[old.sail]!.set) {
-      // Clewed up already, so the new plan sees it as in: finish stowing it.
-      old.reef = plan[old.sail]!.reef;
-      kept.push(old);
-    }
+    if (!same) continue;
+    same.elapsed = Math.max(same.elapsed, Math.min(old.elapsed, same.duration));
+    same.clewedUp ||= old.clewedUp;
+    kept.push(same);
   }
   h.target = preset;
   h.lanes = {};
@@ -134,11 +136,11 @@ export function stepSailHandling(h: SailHandling, ship: ShipState, dt: number): 
     a.elapsed += dt;
     if (a.op === "furl" && !a.clewedUp && a.elapsed >= a.duration * CLEW_UP_FRACTION) {
       a.clewedUp = true;
-      s.set = false;
+      s.stage = "gear";
     }
     if (a.elapsed >= a.duration) {
-      if (a.op === "set") s.set = true;
-      if (a.op === "furl") s.set = false;
+      if (a.op === "set") s.stage = "set";
+      if (a.op === "furl") s.stage = "furled";
       s.reef = a.reef;
       queue.shift();
       events.push({ type: "SailHandled", sail: a.sail, op: a.op });

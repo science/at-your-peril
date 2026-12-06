@@ -13,7 +13,7 @@ import { distanceWords } from "../core/distance.ts";
 import { desiredHeading, type HelmOrder } from "../crew/helmsman.ts";
 import type { Force, ForceSource } from "../sailing/step.ts";
 import { seaYawSpectrum } from "../sea/effects.ts";
-import type { MastId, SailKind, TrimGroupId, TrimMode } from "../ship/types.ts";
+import type { MastId, SailKind, SailStage, TrimGroupId, TrimMode } from "../ship/types.ts";
 import { beaufortForce } from "../weather/beaufort.ts";
 import { envOf, type GameEvent, type World } from "../orders/world.ts";
 import { describeEvent, inquiryQuestion } from "../present/text.ts";
@@ -21,7 +21,7 @@ import { objectives } from "../orders/objectives.ts";
 import { DANGER_CLEARANCE } from "../orders/lieutenant.ts";
 import { recommendSail } from "../orders/judgement.ts";
 import { matterOf, reaskWait, type Raised } from "../orders/officers.ts";
-import { presetSet } from "../ship/ship.ts";
+import { isSet, presetSet } from "../ship/ship.ts";
 import { describeOrder, perceive, type CaptainView } from "../present/view.ts";
 import type { Hand } from "../core/marks.ts";
 import type { Pt } from "../core/shapes.ts";
@@ -219,6 +219,8 @@ export interface ShipFrame {
     /** A studding-sail pair, set beyond the yardarms of the plain sail on its section. */
     studding: boolean;
     set: boolean; reef: number; lost: boolean;
+    /** Where it stands (furled, in its gear, set, let fly) and whether it is split (added 2026-12-05; absent in older recordings). */
+    stage?: SailStage; split?: boolean;
     /** Force in body axes (N), or null when not drawing. */
     force: { x: number; y: number } | null;
   }[];
@@ -355,7 +357,7 @@ function shipFrame(world: World): ShipFrame {
       return {
         id: s.id, name: s.name, mast: s.mast, section: s.section, kind: s.kind, trim: s.trim, area: s.area, ceX: s.ceX, ceZ: s.ceZ,
         studding: !!s.studding,
-        set: st.set, reef: st.reef, lost: st.lost, force: f ? { x: f.x, y: f.y } : null,
+        set: isSet(st), stage: st.stage, split: st.split, reef: st.reef, lost: st.lost, force: f ? { x: f.x, y: f.y } : null,
       };
     }),
     sections: cls.sections.map((sec) => ({

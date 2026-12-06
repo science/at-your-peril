@@ -14,7 +14,7 @@ import type { GameEvent, World } from "../orders/world.ts";
 import { describeOrder, sectionName, type CaptainView } from "./view.ts";
 import type { OrderSpec } from "../orders/types.ts";
 import type { FindingKind, Inquiry, OfficerRole, PointOfSail } from "../orders/officers.ts";
-import { presetSet, resolvePreset } from "../ship/ship.ts";
+import { isSet, presetSet, resolvePreset } from "../ship/ship.ts";
 import { ROLE_OF } from "../orders/lieutenant.ts";
 
 const START_HOUR = 8; // the game opens at eight bells in the morning watch
@@ -323,7 +323,7 @@ const studdingIn = (world: World, preset: string): boolean => {
   return world.cls.sails.some((x) => x.studding && plan[x.id]!.set);
 };
 const studdingSetNow = (world: World): boolean =>
-  world.cls.sails.some((x) => x.studding && world.ship.sails[x.id]!.set && !world.ship.sails[x.id]!.lost);
+  world.cls.sails.some((x) => x.studding && isSet(world.ship.sails[x.id]!));
 
 /** What the officer says when he asks (or, with no proposal, only mentions it). */
 export function inquiryWords(q: Pick<Inquiry, "kind" | "facts"> & { proposal?: OrderSpec | null }, world: World): string {

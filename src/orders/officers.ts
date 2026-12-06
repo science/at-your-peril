@@ -15,7 +15,7 @@
  * lower this in specific places (the crew RPG, roadmap.md).
  */
 import { norm180, norm360, POINT } from "../core/angles.ts";
-import { presetSet } from "../ship/ship.ts";
+import { isSet, presetSet } from "../ship/ship.ts";
 import { toKnots } from "../core/units.ts";
 import { makeSail } from "../crew/master.ts";
 import type { Telemetry } from "../sailing/step.ts";
@@ -382,7 +382,7 @@ function checks(world: World, twa: number): Seen[] {
   const current = presetSet(ship, cls);
   const proposal = (preset: string): OrderSpec => ({ kind: "make-sail", preset });
 
-  const studding = cls.sails.some((s) => s.studding && ship.sails[s.id]!.set && !ship.sails[s.id]!.lost);
+  const studding = cls.sails.some((s) => s.studding && isSet(ship.sails[s.id]!));
   if (studding && o.awa! < (was("studding-forward-of-beam") ? STUDDING_OFF : STUDDING_ON)) {
     const rec = judge().preset;
     out.push({ kind: "studding-forward-of-beam", role: "master", nature: "harm", facts: { ...facts, proposed: rec }, proposal: proposal(rec) });

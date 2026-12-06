@@ -62,8 +62,8 @@ describe("compiling a directive to orders", () => {
 
   it("with sails that match no plan, the step goes by canvas", () => {
     const w = frigateAtSea({ preset: "plain sail" });
-    w.ship.sails["fore-course"]!.set = false;
-    w.ship.sails["main-course"]!.set = false; // clewed up, as when hove to
+    w.ship.sails["fore-course"]!.stage = "gear";
+    w.ship.sails["main-course"]!.stage = "gear"; // clewed up, as when hove to
     expect(compileDirective(w, { intent: { kind: "shift-sail", by: "more" } })).toEqual({ specs: [{ kind: "make-sail", preset: "plain sail" }] });
   });
 

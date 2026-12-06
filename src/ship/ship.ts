@@ -18,7 +18,7 @@ export function createShip(
     rudder: 0,
     rudderCmd: 0,
     heel: 0,
-    sails: Object.fromEntries(cls.sails.map((s) => [s.id, { set: false, reef: 0, lost: false }])),
+    sails: Object.fromEntries(cls.sails.map((s): [string, SailState] => [s.id, { stage: "furled", reef: 0, lost: false, split: false }])),
     trim: Object.fromEntries(TRIM_GROUPS.map((g) => [g, { brace: 60, mode: "auto" as const }])) as Record<
       TrimGroupId,
       { brace: number; mode: "auto" }
@@ -50,8 +50,8 @@ export function presetSet(ship: ShipState, cls: ShipClass): string | null {
     const plan = resolvePreset(cls, name);
     const match = cls.sails.every((s) => {
       const now = ship.sails[s.id]!, want = plan[s.id]!;
-      const set = now.set && !now.lost;
-      return set === (want.set && !now.lost) && (!set || now.reef === want.reef);
+      const set = isSet(now);
+      return set === (want.set && !now.lost && !now.split) && (!set || now.reef === want.reef);
     });
     if (match) return name;
   }
@@ -63,20 +63,31 @@ export function applyPreset(ship: ShipState, cls: ShipClass, preset: string): vo
   const plan = resolvePreset(cls, preset);
   for (const [id, p] of Object.entries(plan)) {
     const s = ship.sails[id]!;
-    s.set = p.set && !s.lost;
+    s.stage = p.set && !s.lost && !s.split ? "set" : "furled";
     s.reef = p.reef;
   }
 }
 
+/** Set and drawing: set, and neither carried away nor split. */
+export function isSet(state: SailState): boolean {
+  return state.stage === "set" && !state.lost && !state.split;
+}
+
+/** The canvas a sail spreads to the wind (m², reefs taken in): nothing unless it is set. */
 export function effectiveSailArea(spec: SailSpec, state: SailState): number {
-  if (!state.set || state.lost) return 0;
-  return spec.area * (spec.reefFactors[state.reef] ?? spec.reefFactors[spec.reefFactors.length - 1]!);
+  return isSet(state) ? planSailArea(spec, { set: true, reef: state.reef }) : 0;
+}
+
+/** The canvas a plan's entry for a sail spreads (m², reefs taken in), whole sail assumed. */
+export function planSailArea(spec: SailSpec, entry: { set: boolean; reef: number }): number {
+  if (!entry.set) return 0;
+  return spec.area * (spec.reefFactors[entry.reef] ?? spec.reefFactors[spec.reefFactors.length - 1]!);
 }
 
 /** The canvas a plan sets (m², reefs taken in), whole sails assumed. */
 export function presetArea(cls: ShipClass, preset: string): number {
   const plan = resolvePreset(cls, preset);
-  return cls.sails.reduce((sum, spec) => sum + effectiveSailArea(spec, { ...plan[spec.id]!, lost: false }), 0);
+  return cls.sails.reduce((sum, spec) => sum + planSailArea(spec, plan[spec.id]!), 0);
 }
 
 export function setSailArea(ship: ShipState, cls: ShipClass): number {
@@ -96,7 +107,7 @@ export function carryAway(ship: ShipState, cls: ShipClass, sectionId: string): s
   for (const id of lost) ship.sectionsLost[id] = true;
   for (const sail of cls.sails) {
     if (lost.includes(sail.section)) {
-      ship.sails[sail.id] = { set: false, reef: 0, lost: true };
+      ship.sails[sail.id] = { stage: "furled", reef: 0, lost: true, split: false };
     }
   }
   return lost;

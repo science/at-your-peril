@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { APOLLO } from "../../src/ship/classes/apollo.ts";
-import { resolvePreset } from "../../src/ship/ship.ts";
+import { isSet, resolvePreset } from "../../src/ship/ship.ts";
 import {
   createSailHandling, orderSailPlan, planSailChange, sailPlanDone, stepSailHandling,
 } from "../../src/crew/sail-handling.ts";
@@ -20,7 +20,7 @@ function handle(ship: ShipState, preset: string, windKn: number, limit = 3600) {
 
 const matches = (ship: ShipState, preset: string) => {
   const plan = resolvePreset(APOLLO, preset);
-  return Object.entries(plan).every(([id, p]) => ship.sails[id]!.set === p.set && (!p.set || ship.sails[id]!.reef === p.reef));
+  return Object.entries(plan).every(([id, p]) => isSet(ship.sails[id]!) === p.set && (!p.set || ship.sails[id]!.reef === p.reef));
 };
 
 describe("sail handling", () => {
@@ -70,7 +70,7 @@ describe("sail handling", () => {
     orderSailPlan(h, ship, APOLLO, "topsails", 19);
     const furl = h.lanes.fore!.find((a) => a.sail === "fore-topgallant")!;
     let t = 0;
-    while (ship.sails["fore-topgallant"]!.set) { stepSailHandling(h, ship, DT); t += DT; }
+    while (ship.sails["fore-topgallant"]!.stage === "set") { stepSailHandling(h, ship, DT); t += DT; }
     expect(t).toBeLessThan(furl.duration * 0.5);
     expect(h.lanes.fore![0]!.sail).toBe("fore-topgallant"); // still being stowed
   });
@@ -121,7 +121,7 @@ describe("sail handling", () => {
       const h = createSailHandling();
       orderSailPlan(h, ship, APOLLO, "topsails", 19);
       step(h, ship, 60);
-      expect(ship.sails["fore-topgallant"]!.set).toBe(false); // clewed up, not yet stowed
+      expect(ship.sails["fore-topgallant"]!.stage).toBe("gear"); // clewed up, not yet stowed
       orderSailPlan(h, ship, APOLLO, "storm staysails", 19);
       expect(h.lanes.fore![0]).toMatchObject({ sail: "fore-topgallant", op: "furl" });
       expect(h.lanes.fore![0]!.elapsed).toBeCloseTo(60, 5);
@@ -135,6 +135,46 @@ describe("sail handling", () => {
       orderSailPlan(h, ship, APOLLO, "plain sail", 19);
       expect(sailPlanDone(h)).toBe(true);
       expect(matches(ship, "plain sail")).toBe(true);
+    });
+  });
+
+  describe("the stages a sail passes through (working-the-sails.md, R2)", () => {
+    it("a furl clews the sail up into its gear first, then stows it", () => {
+      const ship = frigate("plain sail");
+      const h = createSailHandling();
+      orderSailPlan(h, ship, APOLLO, "topsails", 19);
+      const seen = new Set<string>();
+      for (let t = 0; t < 3600 && !sailPlanDone(h); t += DT) {
+        stepSailHandling(h, ship, DT);
+        seen.add(ship.sails["fore-topgallant"]!.stage);
+      }
+      expect([...seen]).toEqual(["set", "gear", "furled"]);
+    });
+
+    it("making sail ends with the sail set", () => {
+      const ship = frigate("topsails");
+      handle(ship, "plain sail", 12);
+      expect(ship.sails["fore-course"]!.stage).toBe("set");
+    });
+
+    it("a sail in its gear the plan does not want is furled: only the stowing is left to do", () => {
+      const fromSet = planSailChange(frigate("plain sail"), APOLLO, "topsails", 12).find((a) => a.sail === "fore-course")!;
+      const ship = frigate("plain sail");
+      ship.sails["fore-course"]!.stage = "gear"; // hauled up, as when hove to
+      const fromGear = planSailChange(ship, APOLLO, "topsails", 12).find((a) => a.sail === "fore-course")!;
+      expect(fromGear.op).toBe("furl");
+      expect(fromGear.clewedUp).toBe(true);
+      expect(fromGear.duration - fromGear.elapsed).toBeLessThan(fromSet.duration);
+    });
+
+    it("a split sail is never set again, but its rags are furled", () => {
+      const ship = frigate("plain sail");
+      ship.sails["fore-topgallant"]!.split = true;
+      const acts = planSailChange(ship, APOLLO, "topsails", 12);
+      expect(acts.find((a) => a.sail === "fore-topgallant")?.op).toBe("furl");
+      const furled = frigate("topsails");
+      furled.sails["fore-topgallant"]!.split = true;
+      expect(planSailChange(furled, APOLLO, "plain sail", 12).some((a) => a.sail === "fore-topgallant")).toBe(false);
     });
   });
 

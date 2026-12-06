@@ -7,7 +7,7 @@ import type { Rng } from "../core/rng.ts";
 import { G, RHO_AIR, toKnots } from "../core/units.ts";
 import { addedResistanceFactor, seaYawSpectrum, type Current } from "../sea/effects.ts";
 import { effectiveSailArea } from "../ship/ship.ts";
-import type { SailKind, ShipClass, ShipState, TrimGroupId } from "../ship/types.ts";
+import type { SailKind, SailSpec, SailState, ShipClass, ShipState, TrimGroupId } from "../ship/types.ts";
 import { TRIM_GROUPS } from "../ship/types.ts";
 import { apparentWind, groundVelocity } from "./apparent.ts";
 import { sectionStress } from "./rig-loads.ts";
@@ -46,6 +46,19 @@ export type ForceSource = "sails" | "windage" | "resistance" | "hullLift" | "cro
 
 const PARASITE_CD = 0.05;
 const FLOGGING_CD = 0.15;
+// Canvas out but not set (docs/design/working-the-sails.md): drag along the wind on a share of
+// the sail's area. In its gear it is gathered close under the yard; split, rags blow from it.
+const GEAR_CD = 0.05, GEAR_SHARE = 0.25;
+const SPLIT_CD = 0.05, SPLIT_SHARE = 0.5;
+
+/** Drag area (m² × Cd) of canvas that is out but not set: in its gear, let fly, or split. */
+function looseCanvas(spec: SailSpec, st: SailState): number {
+  if (st.lost || st.stage === "furled") return 0;
+  if (st.split) return spec.area * SPLIT_SHARE * SPLIT_CD;
+  if (st.stage === "gear") return spec.area * GEAR_SHARE * GEAR_CD;
+  if (st.stage === "flying") return spec.area * FLOGGING_CD;
+  return 0;
+}
 const HEEL_TAU = 4; // s
 const SEA_YAW_AMP_PERIODS = 4; // the sea's yaw amplitude changes over a few wave periods
 const STERN_RESISTANCE = 1.5;
@@ -89,11 +102,13 @@ export function stepShip(ship: ShipState, cls: ShipClass, env: Env, dt: number, 
   const masts = setAreaByMast(ship, cls, false);
   const studdingMasts = setAreaByMast(ship, cls, true);
   for (const spec of cls.sails) {
-    let area = effectiveSailArea(spec, ship.sails[spec.id]!);
-    if (area <= 0) continue;
+    const st = ship.sails[spec.id]!;
+    let area = effectiveSailArea(spec, st);
+    const loose = area > 0 ? 0 : looseCanvas(spec, st);
+    if (area <= 0 && loose <= 0) continue;
     const aw = apparentWind(ship, env.wind, env.current, Math.pow(Math.max(spec.ceZ, 1) / 10, 1 / 7));
-    if (spec.studding) area *= studdingDraw(aw.awa);
-    if (area <= 0) continue;
+    if (spec.studding && loose <= 0) area *= studdingDraw(aw.awa);
+    if (area <= 0 && loose <= 0) continue;
     const q = 0.5 * RHO_AIR * aw.aws * aw.aws;
     const trim = ship.trim[spec.trim];
     const table = spec.kind === "square" ? rig.cnSquare : rig.cnForeAft;
@@ -101,7 +116,10 @@ export function stepShip(ship: ShipState, cls: ShipClass, env: Env, dt: number, 
     const flowX = aw.aws > 1e-9 ? aw.bodyX / aw.aws : 0;
     const flowY = aw.aws > 1e-9 ? aw.bodyY / aw.aws : 0;
     let fx: number, fy: number;
-    if (trim.mode === "luff") {
+    if (loose > 0) {
+      fx = q * loose * flowX;
+      fy = q * loose * flowY;
+    } else if (trim.mode === "luff") {
       const d = q * area * FLOGGING_CD;
       fx = d * flowX;
       fy = d * flowY;

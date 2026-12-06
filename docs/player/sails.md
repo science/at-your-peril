@@ -102,6 +102,22 @@ yards, for light and moderate winds from astern. They draw only with the wind ab
 that is, coming from behind her side. With the wind forward of the beam they do no good and
 strain the booms, and the master will propose taking them in.
 
+## Furled, in its gear, or split
+
+A sail taken in is first clewed up: hands on deck haul it up under its yard, where it hangs in
+folds "in its gear" and draws nothing. Then the topmen go aloft and furl it, stowing it on the
+yard. When she heaves to, the courses are hauled up into their gear and left there while she
+lies to.
+
+A sail can also split: torn by the wind, it draws no more and cannot be set again that day.
+
+`sails` lists the plans, then any canvas in its gear, let fly or split:
+
+```
+In their gear: fore course, main course.
+Split: main topgallant.
+```
+
 ## Shivering a sail
 
 To slow her without taking sail in, shiver a sail: the yards are braced round until the sail

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { APOLLO } from "../../src/ship/classes/apollo.ts";
 import { validateClass } from "../../src/ship/validate.ts";
 import {
-  applyPreset, carryAway, createShip, effectiveSailArea, presetNames, resolvePreset, setSailArea,
+  applyPreset, carryAway, createShip, effectiveSailArea, isSet, presetNames, resolvePreset, setSailArea,
 } from "../../src/ship/ship.ts";
 
 describe("ship class data", () => {
@@ -53,8 +53,8 @@ describe("sail plans", () => {
   });
   it("effective area accounts for reefs", () => {
     const sail = APOLLO.sails.find((s) => s.id === "main-topsail")!;
-    expect(effectiveSailArea(sail, { set: true, reef: 2, lost: false })).toBeCloseTo(sail.area * sail.reefFactors[2]!, 6);
-    expect(effectiveSailArea(sail, { set: false, reef: 0, lost: false })).toBe(0);
+    expect(effectiveSailArea(sail, { stage: "set", reef: 2, lost: false, split: false })).toBeCloseTo(sail.area * sail.reefFactors[2]!, 6);
+    expect(effectiveSailArea(sail, { stage: "furled", reef: 0, lost: false, split: false })).toBe(0);
   });
 });
 
@@ -68,7 +68,7 @@ describe("carrying away", () => {
     expect(ship.sails["fore-topgallant"]!.lost).toBe(true);
     expect(ship.sails["fore-course"]!.lost).toBe(false);
     applyPreset(ship, APOLLO, "plain sail");
-    expect(ship.sails["fore-topsail"]!.set).toBe(false);
+    expect(isSet(ship.sails["fore-topsail"]!)).toBe(false);
   });
 });
 
