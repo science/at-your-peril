@@ -191,6 +191,12 @@ export function describeEvent(e: GameEvent, world: World): string | null {
       const vessel = world.ships.find((v) => v.id === d.object);
       const name = world.objects.some((o) => o.id === d.object) ? objectName(world, d.object) : vessel ? `the ${vessel.ship.name}` : "something";
       const side = d.side ? String(d.side) : "";
+      if (d.quiet) return null; // she rubs along the side: told of already
+      if (d.meant && d.how !== "hard") {
+        // A vessel meant to be close: where she lies against us, and how she came there.
+        const where = d.part === "stem" ? "under our bows" : d.part === "stern" || !side ? "under our stern" : `against our ${side} ${d.part}`;
+        return d.how === "firm" ? `${cap(name)} has come ${where}, sir: a firm knock, and no harm done.` : `${cap(name)} is ${where}, sir.`;
+      }
       switch (d.part) {
         case "stem": return `We've run down ${name}, sir, fair on the stem!`;
         case "bow": return `We've struck ${name} with the ${side} bow, sir.`;
@@ -242,7 +248,7 @@ export function describeEvent(e: GameEvent, world: World): string | null {
     }
     case "GrapnelsParted": return `The grapnel ${Number(d.held) > 1 ? "lines have" : "line has"} parted, sir! She's away from us.`;
     case "Boarded": return `Boarders aboard her, sir. ${capital(String(d.name ?? objectName(world, d.object)))} is ours.`;
-    case "Struck": return d.how === "hard" ? `We've struck ${objectName(world, d.object)} hard, sir!`
+    case "Struck": return d.quiet ? null : d.how === "hard" ? `We've struck ${objectName(world, d.object)} hard, sir!`
       : d.how === "firm" ? `We've come against ${objectName(world, d.object)}, sir: a hard knock, but no harm done.`
       : `We're touching ${objectName(world, d.object)}, sir: gently.`;
     case "QuarrySlipped": return `${capital(String(d.name))} has slipped her buoy, sir, and is making sail. She bears away to the ${compassName(Number(d.course))}.`;

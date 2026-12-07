@@ -15,7 +15,7 @@ import { stepShot, type Gunnery } from "./shot.ts";
 import { holdBoat, stepBoatWork, type BoatRope } from "./boats.ts";
 import { commandBoat, meantClose, type BoatOfficer, type Said } from "./boat-officer.ts";
 import { createBoats, type BoatsState } from "../crew/boats.ts";
-import { HARD_KN } from "../exercise/exercise.ts";
+import { GENTLE_KN, HARD_KN } from "../exercise/exercise.ts";
 import { sideToLay, stopStation, targetOf } from "./orders.ts";
 import { trackedVessel } from "./tracked.ts";
 import { endStation } from "../crew/station.ts";
@@ -69,6 +69,11 @@ export interface World {
   objects: SeaObject[];
   /** What the ship's hull is touching now. */
   contacts: ContactState;
+  /**
+   * Vessels meant to be close that have touched her: how hard the last knock told of was, and when she
+   * last drew clear (null while she touches). She is told of once while she rubs along the side.
+   */
+  rubs: Record<string, { how: Blow; clearAt: number | null }>;
   /** The sea trial being sailed, if any. */
   exercise: Exercise | null;
   /** Working up: every trial as a station on one sea, and the day's results (exercise/board.ts). */
@@ -240,6 +245,7 @@ export function createWorld(setup: WorldSetup): World {
     origin: { ...(setup.origin ?? DEFAULT_ORIGIN) },
     objects: structuredClone(setup.objects ?? []),
     contacts: createContactState(),
+    rubs: {},
     exercise: null,
     ships: [createVessel(setup.name.toLowerCase(), setup.cls, ship, setup.weatherliness, wind, setup.heading)],
     wind,
@@ -344,7 +350,7 @@ export function stepWorld(world: World): GameEvent[] {
   const signalled = stepMidshipman(world);
 
   const events: GameEvent[] = crewEvents.map((e) => stationNamed(me, fromCrew(t, e)));
-  if (world.objects.length || others.length) events.push(...contactEvents(world, prev));
+  if (world.objects.length || others.length) events.push(...meantTouches(world, contactEvents(world, prev)));
   const started = events.filter((e) => e.type === "ContactStarted");
   const touched = started.map((e) => String(e.data!.object));
   // A vessel pressed by the hull gives way: she is pushed clear, never through.
@@ -376,7 +382,12 @@ export function stepWorld(world: World): GameEvent[] {
     const blows = started.map((e) => ({ object: String(e.data!.object), speedKn: Number(e.data!.closingKn ?? e.data!.speedKn) }));
     const boat = world.exercise.kind === "lead" ? boatSeen(world, events, world.exercise.leading.boat) : null;
     const judged = stepExercise(world.exercise, world.objects, prev, now, me.ship.u, DT, t, touched, blows, boat);
-    for (const e of judged) events.push(fromExercise(e));
+    for (const e of judged) {
+      const ev = fromExercise(e);
+      // A touch of a vessel meant to be close is told once, by the contact: the exercise keeps its own count of it.
+      const touch = e.type === "Struck" ? started.find((c) => c.data!.object === e.object && c.data!.meant) : undefined;
+      events.push(touch && touch.data!.how !== "hard" ? { ...ev, significance: 0, data: { ...ev.data, quiet: true } } : ev);
+    }
     if (world.exercise.kind === "board" && judged.some((e) => e.type === "StartCrossed")) events.push(slipQuarry(world, world.exercise.boarding));
     if (judged.some((e) => e.type === "Finished" || e.type === "ExerciseFailed")) noteFinish(world);
   }
@@ -475,6 +486,34 @@ function slipQuarry(world: World, b: Boarding): GameEvent {
   const course = norm360(world.wind.meanDir + b.offWind);
   slip(o, course, b.speed, b.offWind);
   return { t: world.t, type: "QuarrySlipped", significance: 2, data: { object: o.id, name: o.name, course } };
+}
+
+/** How hard a blow is, by the closing speed straight into her side (exercise.ts): gentle to half a knot, firm to a knot and a half. */
+export type Blow = "gentle" | "firm" | "hard";
+const BLOWS: readonly Blow[] = ["gentle", "firm", "hard"];
+export const blowOf = (kn: number): Blow => (kn <= GENTLE_KN ? "gentle" : kn <= HARD_KN ? "firm" : "hard");
+/** Seconds a vessel meant to be close must be clear of the side before her next touch is told of afresh. */
+const RUB_CLEAR = 20;
+
+/**
+ * Touches of a vessel meant to be close (`meantVessels`; docs/design/alongside-by-hand.md, A8): touching
+ * her is the purpose. Each is marked `meant` with how hard it was, so that normal auto-pause runs on for
+ * a gentle or firm one (`isRoutine`); and while she rubs along the side she is told of once, and again
+ * only for a harder knock or after she has been clear a while (`quiet`, of no significance).
+ */
+function meantTouches(world: World, events: GameEvent[]): GameEvent[] {
+  if (!events.length) return events;
+  const meant = meantVessels(world);
+  return events.map((e) => {
+    const id = String(e.data!.object), rub = world.rubs[id];
+    if (e.type === "ContactEnded") { if (rub) rub.clearAt = e.t; return e; }
+    if (!meant.has(id)) { delete world.rubs[id]; return e; }
+    const how = blowOf(Number(e.data!.closingKn ?? e.data!.speedKn));
+    const rubbing = rub && (rub.clearAt === null || e.t - rub.clearAt < RUB_CLEAR);
+    const quiet = rubbing && BLOWS.indexOf(how) <= BLOWS.indexOf(rub.how);
+    world.rubs[id] = { how: quiet ? rub.how : how, clearAt: null };
+    return { ...e, significance: quiet ? 0 : e.significance, data: { ...e.data, meant: true, how, ...(quiet ? { quiet: true } : {}) } };
+  });
 }
 
 function contactEvents(world: World, prev: { x: number; y: number; heading: number }): GameEvent[] {
@@ -585,7 +624,7 @@ const SQUARE_GROUPS = ["fore", "main", "mizzen"] as const;
  * under the master's pilotage, the start crossed, the station taken. Normal auto-pause lets these
  * pass; aggressive auto-pause stops for them as for anything else.
  */
-const ROUTINE_EVENTS = new Set(["SailPlanSet", "ManoeuvreCompleted", "MarkRounded", "GatePassed", "StartCrossed", "StationTaken", "SailShifted", "ClearedForAction", "GunsCastLoose", "GunsRunOut", "GunsSecured", "GunsLoaded", "ShotsFired", "ShotStruck", "CourseMatched"]);
+const ROUTINE_EVENTS = new Set(["SailPlanSet", "ManoeuvreCompleted", "MarkRounded", "GatePassed", "StartCrossed", "StationTaken", "SailShifted", "ClearedForAction", "GunsCastLoose", "GunsRunOut", "GunsSecured", "GunsLoaded", "ShotsFired", "ShotStruck", "CourseMatched", "VesselJudged"]);
 /**
  * Orders that end in a settled state the ship simply keeps: sail set, a course steadied on, a tack
  * or wear done, hove to. Orders with an objective (a mark, a distance, the course) end in a decision,
@@ -596,6 +635,8 @@ const ROUTINE_ORDERS = new Set(["make-sail", "handle-sail", "tack", "wear", "hea
 /** Whether an event only reports that things went as ordered (for normal auto-pause). */
 export function isRoutine(e: GameEvent): boolean {
   if (ROUTINE_EVENTS.has(e.type)) return true;
+  // A touch of a vessel meant to be close, short of a hard blow.
+  if (e.type === "ContactStarted") return e.data?.meant === true && e.data.how !== "hard";
   if (e.type !== "OrderCompleted") return false;
   return ROUTINE_ORDERS.has(e.data?.kind as string) && e.data?.distanceNm === undefined;
 }
