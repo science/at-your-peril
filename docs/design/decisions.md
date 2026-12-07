@@ -3,6 +3,30 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-06 (alongside by hand, A7: the words, slips of the pen, and what Jev and the model were taught)
+
+- **"Follow the hoy" is the master's station two cables astern** (the user's decision 5). Before,
+  "follow" without "motions" was not read offline. "Follow her motions" is unchanged.
+- **Her side may be named by the wind:** "on her lee side", "to windward of her". The intent
+  holds `of`, and the side is worked out from the wind when the order is compiled, so a recorded
+  answer from Jev or the model does not hold a side that was true only on the day it was recorded.
+- **Asking after the boarders is a deck order, not a matter for the parser.** "Prepare boarders"
+  was read by Jev as "lay her aboard" in the user's sessions. A deck order is taken before any
+  tier, so the fault cannot recur for the phrasings listed, whatever the tiers say. Jev's
+  off-topic question now names the boarders too, for phrasings not listed.
+- **An officer's question may be offered in answer to the captain's words** (`Inquiry.offered`).
+  "Shall I beat to quarters?" has no finding behind it, and the rule that drops a question whose
+  finding has gone would have dropped it on the next step.
+- **A slip of the pen is mended only when the line cannot be placed as typed and can be placed
+  mended,** offline, before any paid tier. One slip, in a word of five letters or more, toward
+  exactly one known word. Nothing is announced: the acknowledgement names the order as taken, and
+  the journal keeps both. Rejected: mending every unknown word (it would alter lines Jev reads
+  well), and asking "did you mean" (a stop for what the readback already shows).
+- **The model's output schema may not grow by nullable fields.** The API refuses more than 16
+  fields of a union type. New orders share `rate_kn` and `station_side`; a test holds the count.
+- **The paid re-record took two runs, not one.** The first recorded Jev and had every model
+  request refused for the schema; the second recorded the model alone. Nothing was recorded twice.
+
 ## 2026-12-06 (landing without conflicts: the test counts are printed, the logs merge by union)
 
 Measured over the first day with `coord` (43 landings, 11 worktrees): no session waited for a turn

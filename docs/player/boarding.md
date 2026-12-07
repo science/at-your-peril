@@ -33,6 +33,12 @@ her.
 - The boarders are armed and mustered as she clears, so `boarders away` waits for it. Before the
   drum: "We're not at quarters, sir: the boarders aren't called." While clearing: "We're not
   cleared for action yet, sir: four minutes more." Grappling needs no quarters.
+- `prepare boarders` (or `stand by to board`, `muster the boarders`, `boarders stand by`) asks
+  after them. It is not an order to board, nor to lay her aboard. Cleared for action: "The
+  boarders are mustered, sir." While clearing: "The boarders will be mustered as she clears for
+  action, sir: four minutes more." Before the drum the first lieutenant offers it: "We're not at
+  quarters, sir, and the boarders are mustered when the drum beats. Shall I beat to quarters?"
+  `yes` beats to quarters.
 - Beat to quarters early: the run in to the start line takes about four minutes, the chase
   longer, and the master's own run (par) beats to quarters at the start.
 - `beat the retreat` (or `secure from quarters`) stands her down. It is refused while the
@@ -137,9 +143,11 @@ Which side he takes, when you name none:
   windward of us: I'll take her lee side, and range up on her starboard quarter."
 - **On her lee quarter he still takes her weather side.** He is astern of her already, and passes
   under her stern at little cost.
-- **To choose, name your own side:** `lay her alongside, starboard side to` puts the frigate's
-  starboard side against the hoy, whichever side of her that is. He then crosses her wake if he
-  must. Her lee side is slow when she sails close to the wind (80 or 90 degrees off it): the
+- **To choose, name your own side or hers.** `lay her alongside, starboard side to` puts the
+  frigate's starboard side against the hoy, whichever side of her that is. `come alongside the hoy
+  on her starboard side` names hers. `on her lee side`, `on her weather side`, `to leeward`, `to
+  windward of her` name her side by the wind as it blows when you give the order, and he reads it
+  back by name: "Larboard side to, on her starboard side". He then crosses her wake if he must. Her lee side is slow when she sails close to the wind (80 or 90 degrees off it): the
   frigate, close-hauled herself, cannot point high enough to close the last few yards, and may
   take half an hour.
 

@@ -41,7 +41,7 @@ in, "double-reefed" two, "close-reefed" all of them.
 
 You can also order a step from the sail she carries, without naming a plan:
 
-- `shorten sail` (or `take in sail`, `reduce sail`, `shorten sail to slow us down`): one step
+- `shorten sail` (or `take in sail`, `take in sails`, `reduce sail`, `shorten sail to slow us down`): one step
   less sail.
 - `make more sail` (or `set more sail`): one step more.
 - `take another reef` (or `take in a reef`): one more reef in the topsails, keeping the rest of
@@ -230,6 +230,8 @@ when ranging up alongside her.
 
 - `shiver the main topsail`: also the fore and mizzen topsails, and the spanker. A topsail is
   shivered with its mast's other square sails, because they are braced together.
+- `shiver the topsails`: all three at a word, each that is not shivering already. `fill the
+  topsails` fills them again.
 - `fill the main topsail` draws again; `fill the sails` fills every sail shivered or spilled.
 - `spill the sails` (or `spill everything`): every sail spills its wind at once and stays set,
   ready to draw again with `fill the sails`. It stops her quickly when you have not yet decided

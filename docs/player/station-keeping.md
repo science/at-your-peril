@@ -79,6 +79,8 @@ The same goes for laying a vessel aboard.
   quarter. The side can be starboard, larboard, lee or weather; lee and weather are taken from the
   wind when you give the order. No side named, the side you are on. No distance named, a cable.
   From the wrong side of her he passes under her stern, never across her bows.
+  `follow the hoy` (or `follow her`, `follow in her wake`) is this order with the station two
+  cables astern: the master cons. Add a distance to change it: `follow the hoy a cable astern`.
 - **Follow her motions.** `follow her motions`, `follow the cutter's motions`, `follow the motions
   of the cutter`, `follow her motions, two cables astern`.
   A station astern in her wake again, but the helm goes to the officer of the watch and only the

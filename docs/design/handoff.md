@@ -51,8 +51,15 @@ it once after the rebase, because where both sides changed the same lines both v
   in `src/crew/alongside.ts` (`EDGE_DOWN`, `EASE_WEATHER`, `EASE_AHEAD`, `STAND_OFF_AHEAD`,
   `CROSS_ANGLE`, `CROSS_ASTERN`); the hoy's par is 12.8 to 15.3 minutes over eight seeds. The
   sweep that measured it is a script, not a test: ten seeds by twelve courses, described in the
-  plan's As built. **Not built yet, in this order:** A7 the words with one paid re-record, A11
-  the demo.
+  plan's As built. A7, the words: courses, "take in sails", "come alongside the hoy", her side by
+  the wind (`of` on the lay-aboard intent; `weatherSide` in `src/orders/tracked.ts`), "follow the
+  hoy" as the station two cables astern, "shiver the topsails" and the boarders asked after (deck
+  orders in `src/cli/deck.ts`; `offerQuarters` and `Inquiry.offered` in `src/orders/officers.ts`),
+  slips of the pen (`src/command/slips.ts`, applied in `run` in `src/cli/session.ts`;
+  `JournalRow.corrected`), and Jev and the model taught `match_course`, `keep_speed`, a speed
+  over hers and her side (`decide.ts`, `model.ts`), with the recordings made again. The model's
+  schema cannot take another nullable field (the API's limit; a test holds it). **Not built
+  yet:** A11 the demo.
 
 Gunnery (Part D) is the other work in hand: its steps as built are in the first entry under "The
 order of work" below.

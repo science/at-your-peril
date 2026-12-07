@@ -85,7 +85,7 @@ Also found by: steer, course, helm, tack, wear, manoeuvres, steering. The guide'
 ORDERS: STEERING AND MANOEUVRING
 
 Courses (compass points, quarter points or degrees; "larboard" and "port" both work):
-  steer SW by W               steer 225               steer NW by N ¼ N
+  steer SW by W               steer 225               steer NW by N ¼ N    ("set course 225" too)
   steer ESE 9.3 cables        steer 330 for 2 miles   (she steers it, then the officer reports)
   two points to starboard     ten degrees to port     (a turn from her present heading)
   port 15 | steer starboard 10                      (a bare number in a turn is degrees)
@@ -152,7 +152,8 @@ before its spar carries away. A split sail is lost for the day. Studding sails d
 wind abaft the beam. The master watches the strain and will ask to shorten sail.
 
 To slow her without taking sail in, spill the wind: the yards braced to it, the sheets eased.
-  shiver the main topsail     a topsail (with its mast's square sails), or the spanker
+  shiver the main topsail     a topsail (with its mast's square sails), or the spanker; "shiver
+                              the topsails" is all three, and "fill the topsails" fills them
   spill the sails             every sail at once, kept set ("spill everything"); before the wind the
                               square sails are clewed up instead
   fill the main topsail       draw again; "fill the sails" fills every one shivered or spilled
@@ -287,15 +288,17 @@ range up alongside at her speed, grapple and board her. In working up she is the
                               once, and the ship cleared for action in ten minutes
   beat the retreat            stand down from quarters (or secure from quarters)
   lay her aboard              the master chases her, comes up on her quarter and lays the ship
-                              alongside at her speed: "Alongside, sir". "starboard side to" names
-                              our side; else her weather side, or her lee if close under it
+                              alongside at her speed ("come alongside the hoy"). "starboard side
+                              to" names our side, "on her lee side" hers; else he takes her
+                              weather side, or her lee if close under it
   grapple her                 throw the grapnels ("throw the grapnels"): only with her abreast,
                               rail to rail 8 m or less, within a knot of her speed, heads within
                               30°. "belay grappling" (or "avast heaving") stops the throwing
   boarders away               when she is fast ("away boarders"), and cleared for action: the
-                              boarders are mustered as she clears. A minute later she is taken
+                              boarders are mustered as she clears ("prepare boarders" asks after
+                              them, and is no order to board). A minute later she is taken
   cast off                    let go the grapnels; not while the boarders are aboard her
-  shiver the main topsail     spill a sail's wind to slow her (see help sails)
+  shiver the main topsail     spill a sail's wind to slow her; "shiver the topsails": all three
   spill the sails             spill every sail at once, kept set; "fill the sails" again
   back the mizzen topsail     brace it aback to hold her back; "fill the mizzen topsail" again
 
@@ -339,9 +342,9 @@ and he says so), and shivers topsails and lets fly sheets for the rest.
   make four knots             a speed of our own, held with the sails until another sail order
   keep station two cables astern of the hoy
                               he cons: steers and works the sails. Astern is on her track, so
-                              you turn where she turned. Also ahead, on her bow, beam or quarter,
-                              starboard, larboard, lee or weather side: "on her lee beam, half a
-                              cable off". No distance named: a cable
+                              you turn where she turned ("follow the hoy" is this). Also ahead,
+                              on her bow, beam or quarter, starboard, larboard, lee or weather
+                              side: "on her lee beam, half a cable off". No distance named: a cable
   follow her motions          astern in her wake, but the officer of the watch has the helm,
                               thirty seconds late at each of her turns; the master holds her
                               speed. "follow her motions, two cables astern"; no distance named:
@@ -701,6 +704,9 @@ What you may hear back:
   Which mark, sir?            the same, for a mark he cannot tell from your words
   I don't understand, sir.    no tier could place it. Try the forms in help, or other words.
 Negatives and questions ("don't tack", "how's the wind?") are never taken as orders.
+A slip of the pen is put right when the line makes no sense as typed and does with one word of
+five letters or more mended by a letter ("lay the hoy alonside"). The readback names the order
+as it was taken, so read it; a figure, a short word or a doubtful word is never mended.
 
 Every line you type is written to a journal under journal/ (help record), so misreadings can be
 found and the lexicon taught new phrasings.

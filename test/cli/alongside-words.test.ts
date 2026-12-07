@@ -7,7 +7,7 @@ import { describe, expect, it } from "vitest";
 import { mkdtempSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { readJournal } from "../../src/cli/journal.ts";
+import { journalReport, readJournal } from "../../src/cli/journal.ts";
 import { createSession, execute, submit } from "../../src/cli/session.ts";
 import { correctSlips } from "../../src/command/slips.ts";
 import { beatToQuarters, CLEAR_FOR_ACTION } from "../../src/orders/quarters.ts";
@@ -145,5 +145,9 @@ describe("slips of the pen", () => {
     const [slip, plain] = readJournal(readFileSync(file, "utf8"));
     expect(slip).toMatchObject({ line: "lay the hoy alonside", kind: "order", tier: "lexicon", corrected: [["alonside", "alongside"]] });
     expect(plain!.corrected).toBeUndefined();
+    // The report lists each slip, for a person to check it was what was meant.
+    const report = journalReport([[slip!, plain!]]);
+    expect(report).toMatch(/Slips put right \(1\):\n {2}"lay the hoy alonside": alonside read as alongside \(order, lexicon\)/);
+    expect(journalReport([[plain!]])).toContain("Slips put right (0):");
   });
 });

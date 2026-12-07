@@ -45,6 +45,22 @@ Negatives and questions ("don't tack", "what's our heading?") are never taken as
 with a doubtful meaning is asked about rather than guessed: a wrong order at sea is worse than a
 question.
 
+## Slips of the pen
+
+A mistyped word is put right when all of these hold:
+
+- The line makes no sense as you typed it. A line the game understands is never altered.
+- The word has five letters or more, is no word the game knows, and is one slip away from exactly
+  one word it does know: a letter dropped, added or changed, or two neighbours swapped. So
+  "alonside" becomes "alongside" and "topsials" becomes "topsails". "Steet" is left alone, because
+  it could be "steer" or "sheet".
+- The line makes sense once the word is mended.
+
+Figures, compass points and short words are never mended. Nothing announces the correction: the
+readback names the order as it was taken ("Lay the hoy aboard, aye aye, sir"), so read it, and
+`belay` if it is not what you meant. The journal keeps the line as you typed it and the words
+mended, and its report lists them under "Slips put right".
+
 ## Answers to the officers
 
 When an officer has asked a question, your next line is read first as an answer to it (yes, no,

@@ -13,7 +13,8 @@ A course is given by compass point or in degrees. Degrees count clockwise from n
 east, 180 south, 270 west.
 
 - `steer SW by W`, `steer 225`, `steer NW by N ¼ N`: a heading to hold. The points of the
-  compass are 11¼° apart, and quarter and half points are understood.
+  compass are 11¼° apart, and quarter and half points are understood. `set course 285`, `set a
+  course to 285` and `steer a course of 285` say the same.
 - `steer ESE 9.3 cables`, `steer 330 for 2 miles`: a course for a set distance. When she has
   run it, the officer reports, and `next` stops there. A cable is a tenth of a nautical mile.
 - `two points to starboard`, `ten degrees to port`, `a point to larboard`: a turn from the

@@ -709,6 +709,63 @@ were left, each with a recommendation; the user took all three recommendations.
   `test/orders/lay-aboard-words.test.ts` now name the side.
 - **Golden:** only the hoy's scenario changes (the side; it ends at 2448 s, was 2474 s).
 
+**A7, the words (2026-12-06).**
+
+- **Courses and sail.** "Set course 285", "set course to 285", "steer a course 285", "steer a
+  course of 285", "steer course 285" and "make course 285" are "steer 285". "Take in sails",
+  "take sails in", "take sail in" and "reduce sails" are one step less sail. "Take in" followed by
+  a sail's name is still that sail taken in.
+- **Alongside.** "Come alongside the hoy", "bring us alongside her", "put us alongside the hoy",
+  "get alongside" and "take us alongside" are "lay her aboard". Her side may be named: "on her
+  starboard side" by name, or by the wind with "on her lee side", "on her weather side", "to
+  leeward", "to windward of her". The intent carries `of: "lee" | "weather"`, and
+  `compileDirective` turns it into a side from the wind at that moment (`weatherSide` in
+  `src/orders/tracked.ts`).
+- **"Follow the hoy"** (also "follow her", "follow in her wake", "follow astern of the hoy") is
+  the master's station two cables astern. A distance changes it ("follow the hoy a cable astern").
+  "Follow her motions" is unchanged: the officer of the watch has the helm. This replaces the
+  earlier rule that "follow" without "motions" was not read offline.
+- **"Shiver the topsails"** spills all three, each that is not shivering already; "fill the
+  topsails" fills them (`TOPSAILS` in `src/cli/deck.ts`).
+- **The boarders asked after.** "Prepare boarders", "stand by to board", "muster the boarders"
+  and ten more phrasings are a deck order of kind `muster`, taken before the order parser, so no
+  tier can read them as an order to lay her aboard. Cleared for action: "The boarders are
+  mustered, sir." While clearing: "The boarders will be mustered as she clears for action, sir:
+  four minutes more." Not at quarters, the first lieutenant asks "We're not at quarters, sir, and
+  the boarders are mustered when the drum beats. Shall I beat to quarters?", and "yes" beats to
+  quarters. That question is an inquiry marked `offered` (`offerQuarters` in
+  `src/orders/officers.ts`): it is not raised from a finding, so the rule that drops a question
+  whose finding has gone leaves it alone, and it is dropped once the drum beats.
+- **Slips of the pen** (`src/command/slips.ts`, used in `run` in `src/cli/session.ts`). The line
+  is corrected only when the game cannot place it as typed and can place it corrected. "Place"
+  means a session command, a deck order, an answer to an open question, or an order the lexicon
+  reads whole; a question back does not count. The words known are the lexicon's phrases, the
+  deck orders', the session commands', a list of value words, and the names in sight. The
+  correction is made before any paid tier is asked, so a slip costs nothing. The journal row
+  keeps the line as typed and `corrected`, and the journal report lists them under "Slips put
+  right".
+- **Jev and the model taught.** Jev has two new orders to choose from, `match_course` and
+  `keep_speed`. Its `keep_station` description now covers following a vessel and a speed over or
+  under hers, `lay_aboard` covers a side of her, and the off-topic question names the boarders.
+  Code reads the values once Jev has named the order (`decide.ts`: `looseGain`, `findKnots`, the
+  side by the wind, "follow" as the station astern). The model has the kinds `match-course` and
+  `keep-speed`.
+- **The one paid re-record,** over the whole commands fixture: 452 lexicon lines right; 134 of
+  140 held-out Jev lines right and 6 answered with a safe question back; 17 model lines right;
+  none wrong. Of the six questions, five are older lines and one is new ("run us in on the hoy's
+  lee side": "lay her aboard, or keep station on her?"). The four boarders lines held out for
+  Jev ("prepare boarders", "stand by to board" and two more) all come back as no order.
+- **Found in the re-record: the model's schema has a limit.** The API refuses an output schema
+  with more than 16 fields of a union type, and four new nullable fields took this one to 19. The
+  first live run recorded Jev's answers and every request to the model was refused, unanswered.
+  The schema was cut back and the model's half recorded in a second run, with Jev's answers
+  replayed. So the model's new orders share fields: `rate_kn` holds the knots over her speed and
+  a speed of our own, `station_side` her side by the wind, and `with_speed` is a plain boolean. A
+  test in `test/command/taught-verbs.test.ts` fails if a nullable field is added.
+- **Tests:** `test/cli/alongside-words.test.ts` (22), `test/command/taught-verbs.test.ts` (11),
+  five new groups and new lines in the commands fixture.
+- **Golden:** unchanged.
+
 ## Out of scope
 
 The time to set a close-reefed topsail from furled (noted in A9). The hoy's own behaviour. A
