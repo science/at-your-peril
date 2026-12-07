@@ -545,9 +545,9 @@ module, fakes the clock, sets the environment or alters `APOLLO` or `CUTTER` (ma
 your own: `{ ...APOLLO, ... }`). If a test passes alone and fails in the suite, run the suite
 with `npx vitest run --isolate` to see whether something is being carried.
 
-**Test counts** (keep these current when adding tests): 3140 in 173 files, plus 21 browser tests and
+**Test counts** (keep these current when adding tests): 3150 in 174 files, plus 21 browser tests and
 1 live Jev test skipped by default: architecture 10, ballistics 15, cli 252, command 1589, contact 17, core 60, crew
-182, exercise 123, inspect 42, objects 11, orders 517, present 25, sailing 102, scripts 16, sea 6, ship 51,
+182, exercise 123, inspect 42, objects 11, orders 517, present 25, sailing 102, scripts 26, sea 6, ship 51,
 time 14, trials 40, viz 56, weather 12.
 
 Tests that are slow, costly or that call external services must be **skipped by default** and

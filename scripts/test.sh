@@ -1,6 +1,9 @@
 #!/usr/bin/env bash
 # Unified test entry point. Always use this script to run tests (see CLAUDE.md).
-#   ./scripts/test.sh            typecheck + all unit tests
+#   ./scripts/test.sh            typecheck + all unit tests (the gate: `coord land` runs this)
+#   ./scripts/test.sh check <test file>...
+#                                one red or green step: the type check and the tests named, in
+#                                one call (the type errors do not stop the tests)
 #   ./scripts/test.sh unit       unit tests only
 #   ./scripts/test.sh typecheck  TypeScript type check only
 #   ./scripts/test.sh trials     sea-trial / calibration tests only
@@ -20,7 +23,13 @@
 #   ./scripts/test.sh slow [pattern...]
 #                                run the tests and list the folders, files and tests that take
 #                                longest (scripts/slow.ts)
-#   ./scripts/test.sh <pattern>  unit tests whose path matches <pattern>
+#   ./scripts/test.sh <pattern>...
+#                                unit tests whose path matches a pattern
+#
+# What a run prints is short and whole: every failure in full, the summary, and on the last line
+# the verdict, "test.sh: PASSED" or "test.sh: FAILED (exit N)". Tests that passed or were skipped
+# are not listed. So read it as it comes: piped through tail or grep it loses the failure or the
+# verdict, and the run has to be made again. TEST_VERBOSE=1 prints every line.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -39,7 +48,11 @@ vitest() {
   local log status
   log="$(mktemp)"
   set +e
-  npx vitest run "$@" 2>&1 | tee "$log"
+  # What a test logs is printed only if it fails, unless the logs are the point (LOGS=1: the order
+  # parser's scorecard in `command` and `live`) or every line is asked for.
+  local silent=(--silent=passed-only)
+  if [ "${LOGS:-}" = "1" ] || [ "${TEST_VERBOSE:-}" = "1" ]; then silent=(); fi
+  npx vitest run "${silent[@]}" "$@" 2>&1 | tee "$log" | quiet
   status=${PIPESTATUS[0]}
   set -e
   if [ "$status" -ne 0 ] && only_rpc_timeouts "$log"; then
@@ -60,21 +73,76 @@ only_rpc_timeouts() {
   [ "$errors" -gt 0 ] && [ "$errors" -eq "$timeouts" ]
 }
 
+# Vitest's report on stdin, cut to what is worth reading: no line for a test or a file that passed
+# or was skipped, no colour codes, no banner, never two blank lines together. Failures are whole.
+quiet() {
+  if [ "${TEST_VERBOSE:-}" = "1" ]; then cat; return; fi
+  awk '
+    BEGIN { blank = 1 }
+    { gsub(/\033\[[0-9;]*m/, "") }
+    /^[ \t]*(✓|↓) / || /^ RUN / || /^[ \t]*Start at / { next }
+    /^[ \t]*$/ { if (!blank) print ""; blank = 1; next }
+    { blank = 0; print; fflush() }
+  '
+}
+
+# The type check, of the game and of the god view's page: both, whatever the first finds.
+typecheck() {
+  local status=0
+  npx tsc --noEmit || status=1
+  npx tsc -p tools/viz || status=1
+  if [ "$status" -eq 0 ]; then echo "Types: no errors"; else echo "Types: errors, above"; fi
+  return "$status"
+}
+
+# The type check and the tests at once, the type check's report after the tests'. It fails if
+# either does; type errors do not stop the tests, so a red step shows both.
+together() {
+  local types pid tests=0 typed=0
+  types="$(mktemp)"
+  typecheck > "$types" 2>&1 &
+  pid=$!
+  vitest "$@" || tests=$?
+  wait "$pid" || typed=$?
+  cat "$types"
+  rm -f "$types"
+  if [ "$tests" -ne 0 ]; then return "$tests"; fi
+  return "$typed"
+}
+
+# The last line of a run of tests: what came of it, in the same words every time.
+verdict() {
+  local status=$?
+  if [ "$status" -eq 0 ]; then echo "test.sh: PASSED"; else echo "test.sh: FAILED (exit $status)"; fi
+}
+
 if [ "${1:-}" = "--rpc-check" ]; then only_rpc_timeouts "$2"; exit; fi # for testing the rule on a saved log
+if [ "${1:-}" = "--quiet" ]; then quiet; exit; fi # for testing the cut on a saved report
 
 mode="${1:-all}"
 case "$mode" in
+  golden | bench | slow) ;;
+  check)
+    if [ $# -lt 2 ]; then
+      echo "usage: ./scripts/test.sh check <test file>...   (the type check and the tests named, in one call)" >&2
+      exit 2
+    fi
+    trap verdict EXIT
+    ;;
+  *) trap verdict EXIT ;;
+esac
+case "$mode" in
   all)
-    npx tsc --noEmit
-    npx tsc -p tools/viz
-    vitest
+    together
+    ;;
+  check)
+    together "${@:2}"
     ;;
   unit)
     vitest
     ;;
   typecheck)
-    npx tsc --noEmit
-    npx tsc -p tools/viz
+    typecheck
     ;;
   viz)
     npx vite build --config tools/viz/vite.config.ts --logLevel warn
@@ -84,7 +152,7 @@ case "$mode" in
     vitest test/trials
     ;;
   command)
-    vitest test/command
+    LOGS=1 vitest test/command
     ;;
   golden)
     npx tsx scripts/golden.ts "${@:2}"
@@ -102,9 +170,9 @@ case "$mode" in
     exit "$status"
     ;;
   live)
-    LIVE_JEV=1 LIVE_GM=1 vitest test/command test/cli/lieutenant-jev.test.ts
+    LOGS=1 LIVE_JEV=1 LIVE_GM=1 vitest test/command test/cli/lieutenant-jev.test.ts
     ;;
   *)
-    vitest "$mode"
+    vitest "$@"
     ;;
 esac

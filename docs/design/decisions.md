@@ -3,6 +3,38 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-06 (quicker work for the sessions: what the tests print, one call for a step)
+
+The user asked whether `CLAUDE.md` makes sessions run the whole suite too often, and whether tests
+should be clustered so that only those near a feature run. Measured from 48 past session
+transcripts, about 39 hours of work (shell commands sorted by pattern, so the figures are rough):
+
+- **The whole suite was not run too often, and it earned its keep.** About 1,180 runs of named
+  tests against 245 of the whole suite, which is under two for each landing. Of some 165 whole
+  runs whose result could be read, 48 had failures, and in 33 a failing file was one the session
+  had not run by itself since the last whole run: mostly the games played through the REPL
+  (`test/cli`), the first lieutenant's corpus, the help check, and `test/exercise`.
+- **Clusters would save little, so there are none.** By what a test imports (vitest's
+  `--changed`), a file in `core`, `sailing`, `crew`, `orders` or `exercise` reaches 91 to 99% of
+  the suite's time; only `cli`, `inspect`, `command` and `time` are narrow (7 to 28%). Chosen by
+  hand, clusters are what sessions do already with named tests, and what they miss is the one run
+  in five above. With the suite at half a minute, the whole of it costs less than a folder did.
+- **What was wasted was results thrown away.** 230 of 245 whole runs were piped through `tail` or
+  `grep`; up to 46 whole runs and 218 runs of named tests were the very same tests run again with
+  nothing edited (one run of four minutes came back as "no output"). So the script's own output is
+  now short and whole: no line for a test that passed or was skipped, every failure in full, no
+  colour codes, what a passing test logs left out, the summary, and on the last line
+  `test.sh: PASSED` or `test.sh: FAILED (exit N)`. `TEST_VERBOSE=1` prints every line; `command`
+  and `live` still print the order parser's scorecard.
+- **`./scripts/test.sh check <test file>...` is one call for a red or green step:** the type check
+  and the tests named, at once. Type errors do not stop the tests, since a red step often has
+  both. The whole suite types and tests at once in the same way, and no longer stops at a type
+  error before the tests have run.
+- **Tests were about 30% of the sessions' working time** before the suite was made quick (the
+  whole suite 17%, named tests 11%, the golden check and the browser 3%); about 10% by estimate
+  now. The rest is mostly the model's own turns, some 6,500 of them, at a median of 182,000 tokens
+  of context each: fewer calls for the same work is where the time is now.
+
 ## 2026-12-06 (alongside by hand: one reef at a time, and the master's sail laying aboard)
 
 - **Laying a vessel aboard, the sail is the master's, in two regimes.** Far off he makes sail to
