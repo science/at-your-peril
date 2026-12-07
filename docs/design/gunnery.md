@@ -148,7 +148,9 @@ checks that she is a little slower and no closer-winded.
    the men and guns ruled out of action, and the powder left.
 8. "Beat the retreat." The rulings are lifted, and the men marked with red lead come up again.
 9. Free play: open fire at a mile and the shot falls short and the powder runs out; let her cross
-   your stern and she rakes you, and the ruling for a raking broadside is heavy.
+   your stern and she rakes you, and the ruling for a raking broadside is heavy. Engage her to
+   leeward under a press of sail and your heeled lee guns cannot reach her; close her from
+   leeward and your weather guns fire over her into her rigging.
 
 ## The models
 
@@ -199,16 +201,66 @@ checks that she is a little slower and no closer-winded.
   the target lies inside its arc (the arc's width is a figure for D4 to source or estimate).
 - **Elevation** comes from the range the gun's captain judges, with an error that grows with the
   range. Adye's table gives the first graze for each elevation and charge (below).
-- **The roll.** The game has heel but no roll. This plan adds a roll from the sea: an oscillation at
-  the ship's own roll period, with an amplitude from the wave height and her heading to the sea. It
-  does not change the sailing forces, and it draws on a stream of its own, so every existing game
-  and every par stays as it is (proved by the golden-hash check).
-- **Firing on the roll,** by the period's rules:
-  - "Aim at her hull": fire as she comes upright ("to fire when the vessel is nearest on an even
-    keel", the usual rule in Douglas).
-  - "Aim at her rigging": fire as the engaged side rises, "because, in the rising motion, the shot
-    which miss the hull may take effect in the masts or rigging" (the French rule in Douglas).
-  - The gun's captain times his fire to it, well or badly by his crew's training.
+- **The roll.** The game has heel but no roll. This plan adds a roll from the sea: an oscillation
+  about the heel, at the ship's own roll period (about 8 to 12 s for a frigate, to be sourced),
+  with an amplitude from the wave height and her heading to the sea. It does not change the
+  sailing forces, and it draws on a stream of its own, so every existing game and every par stays
+  as it is (proved by the golden-hash check). The gun's angle to the horizon at any moment is its
+  elevation on the carriage plus the heel plus the roll, taken on its own side.
+
+#### Heel: one side reaches, the other cannot (the user, 2026-12-06)
+
+The gun is fixed to the deck, so the ship's heel tilts every gun with it, and the carriage can
+raise or lower the gun only so far (its elevation and depression limits, by the quoin and the
+port's sill and lintel: figures for D2 to source).
+
+- **The low side** (the lee side, heeled toward the water) points down. The gun's captain makes up
+  the heel with elevation. Past the carriage's limit he cannot, and the gun's longest reach is cut
+  short. If the carriage elevates 10 degrees, then heeled 8 degrees she ranges as a level gun at 2
+  degrees, not 10.
+- **The high side** (the weather side) points up. It reaches farther. Close in, it cannot be
+  depressed enough, and its shot passes over the hull into the rigging. This is the ship to
+  leeward firing high, at her enemy's spars and canvas, as the French were said to prefer (to
+  confirm in the research).
+- **The target's heel matters too.** A ship heeled away from the guns shows her bottom on that
+  side, and shot there is ruled below the waterline: a leak when she comes upright. Heeled toward
+  them, she shows her deck and her rig.
+- **Ports awash.** A port whose sill goes under the water cannot be opened, or must be shut. In a
+  ship of the line the lower-deck sills stood about 4 to 5 ft above the water, so they went under
+  at roughly 11 degrees of heel and roll. The *Droits de l'Homme* (74) could not open hers against
+  two frigates in the gale of January 1797. A frigate's battery stands on her upper deck, roughly 2 m
+  up, so her lee ports go under only at roughly 19 degrees or more. That matters to the Apollo only
+  in strong winds with a sea, but the *Circe* may carry her ports lower. (These heights are
+  working estimates: D2 sources each class's port sill height above the water.) The rule: a gun
+  whose port goes under at the bottom of the roll on its side is ruled unfit to fight, and the
+  lieutenant of the deck says so ("Lee ports are awash, sir: we cannot open them").
+- **The officers know it.** The master and the first lieutenant warn when the side engaged cannot
+  reach her, or will fire over her, or is awash, and propose the remedy (shorten sail to bring
+  her upright, or take the other gauge).
+
+#### The roll: waiting for the moment, and the error of missing it (the user, 2026-12-06)
+
+A loaded gun is not fired the moment it is loaded. The gun's captain waits for the right moment in
+the roll, by the period's rules:
+
+- "Aim at her hull": fire as she comes upright ("to fire when the vessel is nearest on an even
+  keel", the usual rule in Douglas).
+- "Aim at her rigging": fire as the engaged side rises, "because, in the rising motion, the shot
+  which miss the hull may take effect in the masts or rigging" (the French rule in Douglas).
+
+So the roll costs time and accuracy:
+
+- **Time:** each gun fires at the first moment that it is loaded, the target is in its arc, and the
+  roll is in its window. On average the wait is about half a roll period, and at worst a whole one.
+  In a smooth sea there is hardly any roll, and no wait. A broadside fired together waits for one
+  window that suits every gun on that side; a gun still loading misses it and waits for the next.
+- **Accuracy:** the gun's captain fires inside the window, early or late by his crew's training. The
+  roll angle at the moment he fires is added to the gun's elevation. Passing upright in a roll of 5
+  degrees either way every 10 s, she turns about 3 degrees a second, so one second late is an error
+  of about 3 degrees, hundreds of yards at long range. A crew that waits
+  well hits more. This is a sum at the moment of firing, not a simulation of the roll's motion.
+- **Fire as they bear** lets each gun take its own window; **a broadside** puts all the shot in one
+  window, at once, with the error of one moment for them all.
 - **The orders,** in Falconer's words of command where they fit:
   - "cast loose your guns", "run out your guns", "house your guns", "secure your guns";
   - "load with round shot / double shot / bar shot / grape";
@@ -290,7 +342,9 @@ A coded captain commands the *Circe*, as the boat's officer commands the cutter
     ordered ("Kill the men and the ship is yours");
   - careful: he stands off at three cables and fires at the rigging, to cripple the bigger ship.
     Douglas: at canvas in strong winds, at the spars in light.
-  He keeps or takes the weather gauge when he can.
+  The eager captain takes the weather gauge when he can, to choose the range. The careful one is
+  content to leeward, where his heeled weather guns throw high, into the Apollo's rigging. Both
+  shorten sail when the heel would put their lee guns out of reach or their ports under.
 - **His tactics:** he closes to his range on the Apollo's beam through keeping station
   (`src/crew/station.ts`). When she lies across his bow or stern within range, he bears up or luffs
   to rake. When raked, he turns to bring his broadside to bear. He fires as his guns bear.
@@ -329,7 +383,11 @@ A coded captain commands the *Circe*, as the boat's officer commands the cutter
 - **The lieutenant of the main deck:** "Starboard guns bear, sir"; "Starboard battery loaded."
 - **The gunner:** the powder left.
 - **The master:** warns of a raking position coming ("She'll cross our stern in a minute, sir.
-  Shall I bear up?"), through the existing findings and the re-raise rule.
+  Shall I bear up?"), through the existing findings and the re-raise rule. He warns too when the
+  heel works against the side engaged: "She's heeling too much for the lee guns to reach her, sir.
+  Shall I take in the topgallants?"
+- **The lieutenant of the deck** reports ports awash, and what the heel does to his guns ("We're
+  firing over her, sir").
 - **Our umpire** reports each ruling against us, and what he makes of our fire on her. **The
   officer of the watch** reports what can be seen of her: her sheets let fly, her fire slackening,
   her colours.
@@ -347,15 +405,23 @@ its god-view layer, help topic and player-guide page where it has a player-facin
 must not alter the existing game prove it with `./scripts/test.sh golden check`.
 
 1. **D0, this plan and the research note** `docs/references/gunnery.md` (done with this plan).
-2. **D1, the roll.** Roll from the sea, on its own stream; the god view's roll gauge. Golden hashes
-   unchanged.
-3. **D2, the guns and the quarter bill.** The gun table, the Apollo's armament, the quarter bill's
-   groups, the gun states. "Cast loose your guns", "run out your guns", "house" and "secure",
-   gated on being cleared for action. The god view's gun layer.
+2. **D1, the roll.** Roll from the sea about the heel, at the ship's roll period, on its own
+   stream; the god view's heel-and-roll gauge. Tests: no roll in a smooth sea, more in a bigger sea
+   and with the sea on the beam. Golden hashes unchanged.
+3. **D2, the guns and the quarter bill.** The gun table with each carriage's elevation and
+   depression limits, the Apollo's armament with each port's height above the water, the quarter
+   bill's groups, the gun states. "Cast loose your guns", "run out your guns", "house" and
+   "secure", gated on being cleared for action. Ports awash: a lee port that goes under at the
+   bottom of the roll cannot be opened. The god view's gun layer. A short research addendum for
+   the port heights, the carriage limits and the roll period.
 4. **D3, loading.** Reload times by kind, training and crew strength; the kinds of shot; the powder
    count. Tests against the *Dreadnought*'s and Collingwood's rates.
-5. **D4, laying and firing.** Arcs, elevation, firing on the roll; "fire as they bear", "fire a
-   broadside", "aim at her hull / rigging", "cease firing".
+5. **D4, laying and firing.** Arcs; elevation within the carriage's limits after the heel, so the
+   low side's reach is cut and the high side fires over a close target; the roll window and the
+   wait for it; the error of firing early or late; "fire as they bear", "fire a broadside", "aim at
+   her hull / rigging", "cease firing". Tests: heeled, the lee guns fall short where the weather
+   guns reach; a broadside waits for one window, guns firing as they bear each take their own; in a
+   smooth sea there is no wait.
 6. **D5, the shot in flight.** Trajectory with drag and errors; strikes on a hull and a rig; the
    graze and ricochet. Tests against Adye's and Douglas's ranges.
 7. **D6, the mark.** Broke's cask; `npm start great-guns`, timed and scored; its par; its demo test
@@ -403,7 +469,8 @@ Recommendations first.
 
 ## Out of scope
 
-Perception and fog of war (both ships know each other), real shot fired at a ship, real casualties
+Pitching (bow and stern chasers are not in this plan), the roll's effect on the sailing,
+perception and fog of war (both ships know each other), real shot fired at a ship, real casualties
 and the surgeon, fire and explosion, boarding and fouling, more than one opponent, the guns heating
 with sustained fire (the Regulations warn of it after twenty rounds), training a broadside to a
 bearing by Broke's deck compass, the gun crews' own skills and drill over days
