@@ -5,7 +5,9 @@
 her alongside a drifting hulk and grappling it. Part C becomes hoisting out the ship's own
 cutter, following her flag signals and hoisting her in, which brings `world.ships[]`, boats and
 signals. Part D is unchanged and joins the board as a station. Where this file and
-`working-up.md` differ, `working-up.md` holds.
+`working-up.md` differ, `working-up.md` holds. **Part D was reshaped 2026-12-06 by
+`gunnery.md`** (proposed): the great guns at a mark, then a sham fight with blank powder against a
+lesser British frigate, with umpires ruling damage. That file holds over Part D below.
 
 Status: **Part A built** (2026-12-03), steps S0 to S9. The user approved the milestone and
 asked for all of Parts A to D, with gunnery in full but no firing at derelicts; the decisions at
@@ -298,6 +300,9 @@ her with flag signals, then hoisted in).
 - Trials: take station on her quarter and hold it; cross ahead of her at a safe distance.
 
 ### Part D: target practice
+
+Superseded by `gunnery.md` (2026-12-06): Broke's cask as the mark, then a sham fight against a
+Thames-class 32 with blank powder and umpires' rulings.
 
 - The gun, and broadside arcs, reloading and hit chance, built as roadmap step 2.6 but aimed at
   a moored target raft, the derelict, and the target ship (or a target she tows).

@@ -250,8 +250,12 @@ Record new decisions in `docs/design/decisions.md` as they are made.
   the hoy (built); C1 to C5 the boat and G2 to G5 signals (built, see above): C1 built 2026-12-05 (`world.ships[]`, `ours(world)` is the
   player's ship, each other ship with her own crew, orders, RNG and `events`; `addVessel`;
   `issueOrder(world, spec, vessel)`), then C2 the research (`docs/references/ships-boats.md`,
-  `docs/references/signals.md`), C3 the cutter class; G2 to G5 signals. Then gunnery in full (Part D: firing, reload, trajectory, dismounting, the
-  damage model) at a target raft, added to the board. No firing at derelicts.
+  `docs/references/signals.md`), C3 the cutter class; G2 to G5 signals. Then gunnery in full (Part D), now planned in
+  `docs/design/gunnery.md` (proposed 2026-12-06, awaiting the user's go-ahead and its eight
+  decisions): the roll, the guns and quarter bill, loading, firing, the shot in flight, Broke's
+  cask at a mark (`npm start great-guns`), then a sham fight with blank powder against a
+  Thames-class 32 with umpires' rulings as the damage model and a coded opposing captain, as part
+  3 of working up. Research: `docs/references/gunnery.md`. No firing at derelicts.
 - **After that:** milestone 2, "two ships and the gun" (`docs/design/roadmap.md`). These were
   its first steps before sea trials were put ahead of it:
   1. Ask the user to settle the two open decisions in the roadmap: the enemy's class and nation,

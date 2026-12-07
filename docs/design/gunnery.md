@@ -1,0 +1,411 @@
+# The Great Guns: at a Mark, then a Sham Fight with a Lesser Frigate
+
+Status: **proposed** (2026-12-06), awaiting the user's go-ahead. This is Part D of sea trials
+(`milestone-1.5-sea-trials.md`), reshaped by the user's proposal below. It replaces Part D's
+outline there and model 7 of `working-up.md`; where they differ, this file holds. Research:
+`docs/references/gunnery.md` (the Regulations of 1808, Douglas's *Naval Gunnery*, Broke's memoir,
+Adye's range tables, Falconer, the sham fights of 1709 and 1789, the frigate classes).
+
+## The user's proposal
+
+The user proposed (2026-12-06):
+
+- For the first gunnery exercises, the Apollo is pitted against a **lesser British frigate**: a
+  smaller fifth rate of an English class.
+- Her orders say that **blank charges** are to be fired.
+- **Observers aboard both ships declare damage** and enforce the limits it causes. Nobody is
+  killed or hurt, but men, guns, sails and other gear are put out of action, realistically, as
+  the fight goes on.
+- The user asked to be told if this departs too far from how the Royal Navy worked.
+
+## How far it departs from the period
+
+In short: the blank powder and the sham fight are period practice; the observers who rule on
+damage are not. They are about seventy years too early. The departure is small enough to keep, if
+the game is honest about it in the Port Admiral's orders (decision 1).
+
+What the sources show (`docs/references/gunnery.md`, sections 1 and 2):
+
+- **Most gun exercise was dumb show.** The crews cast loose, ran out, pointed and went through the
+  motions of firing and loading without powder. The Regulations of 1808 told the captain to
+  exercise his people "frequently", and nothing more. No standard gun drill existed until 1817
+  (Douglas).
+- **Powder for practice was very small.** For a ship of one deck the gunner might issue, each
+  month, one charge and one shot for a quarter of her upper-deck guns. For the Apollo that is six
+  or seven live rounds a month for the whole ship, and half that after her first six months.
+- **Blank cartridge at exercise was normal.** The same Regulations warn the gunner not to let ball
+  cartridges get among "the blank cartridges issued to exercise".
+- **Keen captains fired at a mark.** Broke of the *Shannon* gave each gun three shot at a beef cask
+  with a four-foot square of canvas, at 300 to 400 yards, and it "was always cut to pieces". He
+  also threw a cask overboard without warning and called two guns' crews to sink it. This cost far
+  more powder than the allowance.
+- **Sham fights happened, but rarely, and with no judge.**
+  - Off Plymouth in August 1789, two divisions of the fleet fought a mock engagement before George
+    III. Ships showed rigging damage by letting fly their topsail sheets, and the "French" side
+    struck by prearrangement. This was off the game's own port.
+  - In 1709 the privateer captain Woodes Rogers fought a sham fight between his two ships, "firing
+    with Ball excepted". To make it real he had two men splashed with red lead and sent down to the
+    surgeons, who dressed them.
+  - No case was found, 1793 to 1815, of two King's ships firing blank at each other as training.
+    It may exist in a log; it was certainly not common.
+- **Umpires belong to the 1880s.** Neutral officers ruling ships and men out of action first appear
+  in the Navy's annual manoeuvres from 1885. In 1789 the damage was acted, and the result fixed
+  beforehand.
+
+So the game invents one institution: officers who rule, broadside by broadside, what each shot
+would have done. Everything around it is of the period: the blank powder, a zealous Port Admiral, a
+sham fight off Plymouth with a precedent before the King, men marked with red lead and sent below,
+and sails let fly to show damage. The game keeps to the period's words for it: the Port Admiral
+appoints **umpires** (an English word of the time, for an arbiter) and draws up the rules himself,
+as his own experiment.
+
+## What the plan keeps, and what it adds
+
+Kept as the user proposed:
+
+- **A sham fight** between the Apollo and a lesser British frigate, with blank powder, ordered by
+  the Port Admiral in working up.
+- **Umpires aboard both ships** who rule what each broadside would have done, and enforce it. Men
+  are marked with red lead and sent below as out of action. Guns are ruled dismounted, sails shot
+  through, spars wounded, rigging cut. Nobody is hurt.
+
+Added by this plan:
+
+- **Live fire at a mark first.** Before a gun can be pointed at a moving ship, the gun model has to
+  be built and calibrated against period figures. The plainest test is Broke's: a beef cask with a
+  square of canvas, moored at 300 to 400 yards, three round shot a gun. That was the period's own
+  best practice, and it is built first as `npm start great-guns`. It goes on the working-up board
+  ahead of the sham fight if the user agrees (decision 2).
+- **A powder allowance.** The Port Admiral issues a special allowance of blank for the day, so many
+  rounds a gun, far above the Regulations' monthly figure (his letter says so). The gunner reports
+  what is left. A captain who opens fire at a mile wastes it.
+- **Notional shot that flies.** The umpires' rulings come from the same shot the game will fire for
+  real in milestone 2. Each gun's shot is flown through the air with its own errors, and the umpire
+  rules on where it would have struck. In milestone 2 only the label changes: "ruled dismounted"
+  becomes "dismounted". The god view draws the notional shot and its fall.
+
+## Why this is most of milestone 2's fighting
+
+The roadmap's milestone 2 ("two ships and the gun") lists nine steps. This plan builds, against a
+friend and at a smaller scale:
+
+- step 2 (a second frigate class, here British), step 6 (gunnery), step 7 (damage, as rulings),
+  step 8 (a coded enemy captain) and step 9 (the god view for combat);
+- step 1 (many ships) and most of step 5 (orders against a target, through keeping station) are
+  already built.
+
+What it leaves to milestone 2: perception and contacts (sighting and identifying a stranger, fog of
+war), a French frigate under false colours, real shot and real casualties (the wounded, the
+surgeon), fire, and a captain who flees or strikes by the odds rather than by an umpire's ruling.
+Milestone 2 becomes smaller: mostly "the stranger". The roadmap is updated to say so.
+
+## The opponent
+
+**Recommended: a Thames-class 32-gun frigate** (decision 3). She is the best fit in the research:
+
+- **A wartime class of the same years as the Apollos:** seven ships launched 1804 to 1806 (*Circe*,
+  *Pallas*, *Jason*, *Thames*, *Hebe*, *Minerva*, *Alexandria*), a revival of Bately's Richmond
+  class of 1757.
+- **Clearly lesser:** gun deck 127 ft against the Apollo's 145, beam 34 ft against 38, 658 tons
+  against 943 to 956, a complement of 215 against 264.
+- **Lighter guns:** 26 long 12-pounders on the upper deck, against the Apollo's 18-pounders. Her
+  long 6-pounders were replaced by 24-pounder carronades before the first was completed, which
+  gives 8 on the quarterdeck and 4 on the forecastle (inference from Winfield, as Wikipedia cites
+  him; to be checked).
+- **Weight of metal in one broadside:** the Apollo's 13 long 18-pounders, 2 long 9-pounders and 7
+  32-pounder carronades throw about 476 lb; the Thames's 13 long 12-pounders and 6 24-pounder
+  carronades about 300 lb. At long range only the long guns count: about 252 lb against 156.
+  The carronades, short-range guns, narrow the gap close in.
+
+The game would name her as one of the seven. The plan's recommendation is HMS *Circe* (1804); the
+user may prefer another. Below she is "the *Circe*".
+
+**Her sailing.** No sea-trial figures for the class are in the research yet. D7 looks for them;
+failing that, her hull and rig are the Apollo's scaled to her dimensions, and the trials report
+checks that she is a little slower and no closer-winded.
+
+## Demo script (the acceptance test, `test/cli/sham-fight-demo.test.ts`)
+
+1. `npm start working-up -- --station sham-fight`. The Port Admiral's orders: the Apollo and the
+   *Circe* are to exercise their people at a sham fight with blank powder, as was done off this port
+   before His Majesty in 1789; ten rounds of blank a gun are issued for the purpose; a lieutenant
+   of the flagship goes aboard each ship as umpire, to rule by the articles annexed. The *Circe*
+   lies hove to two miles to windward of a start line.
+2. "Beat to quarters." Ten minutes to clear for action. "Cast loose your guns." The first
+   lieutenant: "Guns cast loose, sir, loaded with blank." "Run out your guns."
+3. She crosses the start line. The *Circe* fires a gun, fills, and comes down toward her.
+4. "Keep station on her lee beam, two cables off." The master closes. The lieutenant of the main
+   deck: "Starboard guns bear, sir." "Fire as they bear."
+5. The broadside goes. Our umpire, from his glass: "I make it four shot in her hull, sir. I rule
+   her number five gun dismounted and eleven men out of action. Her fore topsail is ruled shot
+   through." Aboard the *Circe* her fore topsail sheets are let fly.
+6. Her broadside answers. Her umpire's rulings reach us through ours: "Six men of our main deck
+   guns out of action, sir, marked and sent below. The mizzen topsail brace ruled cut." The mizzen
+   topsail yard cannot be braced until the boatswain's mates have knotted it: "Mizzen topsail
+   brace knotted, sir."
+7. Broadsides go on. Our fire slows as crews thin. At last: "The umpires rule the *Circe* beaten,
+   sir. She has hauled down her colours." The exercise is finished; the master remarks on the time,
+   the men and guns ruled out of action, and the powder left.
+8. "Beat the retreat." The rulings are lifted, and the men marked with red lead come up again.
+9. Free play: open fire at a mile and the shot falls short and the powder runs out; let her cross
+   your stern and she rakes you, and the ruling for a raking broadside is heavy.
+
+## The models
+
+### 1. The guns and the quarter bill
+
+- **Armament on the class.** `ShipClass.guns` (a number today) becomes a list of guns. Each has its
+  kind, its side, its port's place along the hull and its height above the water, and its deck.
+  - The Apollo: 26 long 18-pounders on the upper deck; on the quarterdeck 2 long 9-pounders and 10
+    32-pounder carronades; on the forecastle 2 long 9-pounders and 4 32-pounder carronades.
+  - The *Circe*: 26 long 12-pounders; 8 24-pounder carronades on the quarterdeck and 4 on the
+    forecastle.
+  - The figures for each kind (weight of shot, charge, crew, ranges) are a table in
+    `src/ship/guns.ts`, from the research.
+- **One crew fights a pair of guns.** For action on both sides "the 2d captain of each gun became
+  acting captain of the opposite piece" (Douglas, of the *Shannon*). So a ship fighting both
+  broadsides fires each at about half the rate. A carronade's crew is too small to divide: only
+  half the carronades can be served when fighting both sides.
+- **Crew sizes:** about ten men to a long 18-pounder and eight to a 12-pounder (an inference from
+  the complement, and unsourced modern figures), and four to a carronade (the French manual of
+  1815, as Douglas gives it). These are estimates, marked so in the table.
+- **The quarter bill.** The crews come from the complement: so many men at the guns, the rest at the
+  sails and braces, the marines, the powder-men and the officers. The bill is a list of groups with
+  sizes, as `ships-company.md` plans, not individual men.
+- **A gun's state:** housed and secured, cast loose, loaded (with what), run out, fired, sponged and
+  loading, or out of action (ruled dismounted, or its crew all out of action). Casting loose needs
+  the ship cleared for action, as `quarters.md` said it would.
+
+### 2. Loading and the rate of fire
+
+- **Reload time** by the kind of gun, the crew's training and the crew's strength:
+  - a crack crew about 70 s a round (the *Dreadnought*, three broadsides in three and a half
+    minutes, 1805);
+  - a well-drilled crew about 100 s (Collingwood's standard: three in five minutes);
+  - an average crew about 120 s, and a new ship's company slower. **No period source gives an
+    average figure**; this is an estimate, to be tuned in play.
+  - A crew short of men reloads slower, down to a floor below which the gun cannot be worked.
+- **Shot:** round, double, bar or chain, grape and canister. Their ranges are in Adye's table.
+  Bar shot and grape are not used beyond about two cables (the French rule in Douglas). Double shot
+  shortens the range ("the great uncertainty of this practice at long ranges", Douglas).
+- **In the sham fight the guns are loaded with blank**, and the umpire rules as if they held the
+  shot the captain ordered ("load with double shot").
+- **Powder:** each blank fired is counted against the day's allowance. The gunner reports when a
+  quarter is left and when it is gone.
+
+### 3. Laying, the roll and firing
+
+- **Arc:** a broadside gun was trained forward and aft with crows and handspikes. She bears when
+  the target lies inside its arc (the arc's width is a figure for D4 to source or estimate).
+- **Elevation** comes from the range the gun's captain judges, with an error that grows with the
+  range. Adye's table gives the first graze for each elevation and charge (below).
+- **The roll.** The game has heel but no roll. This plan adds a roll from the sea: an oscillation at
+  the ship's own roll period, with an amplitude from the wave height and her heading to the sea. It
+  does not change the sailing forces, and it draws on a stream of its own, so every existing game
+  and every par stays as it is (proved by the golden-hash check).
+- **Firing on the roll,** by the period's rules:
+  - "Aim at her hull": fire as she comes upright ("to fire when the vessel is nearest on an even
+    keel", the usual rule in Douglas).
+  - "Aim at her rigging": fire as the engaged side rises, "because, in the rising motion, the shot
+    which miss the hull may take effect in the masts or rigging" (the French rule in Douglas).
+  - The gun's captain times his fire to it, well or badly by his crew's training.
+- **The orders,** in Falconer's words of command where they fit:
+  - "cast loose your guns", "run out your guns", "house your guns", "secure your guns";
+  - "load with round shot / double shot / bar shot / grape";
+  - "fire as they bear" (a standing order: Broke's "fire on the enemy as soon as the guns bore");
+  - "fire a broadside" (every gun that bears, at once);
+  - "aim at her hull", "aim at her rigging";
+  - "cease firing".
+  The crews do Falconer's intermediate steps (level, take out tompions, prime, point, sponge, load,
+  shot) themselves; they are steps in the reload time, not orders. Firing by divisions was in the
+  first draft of this plan, but no period source describes it, so it is left out.
+
+### 4. The shot in flight and where it falls
+
+- **A trajectory, not a hit chance.** Each shot leaves the muzzle at its kind's velocity, with
+  errors in elevation (the roll, and the gun's captain's judgement of range) and in line. It flies
+  under gravity and air drag.
+- **Calibrated against Adye's tables** with trials-style tests, as the sailing model was:
+  - long 18-pounders, first graze (1796): 2 degrees, a third charge, 1,200 yards; 4 degrees, 1,600;
+    7 degrees, 2,150. A quarter charge: 1,000, 1,500 and 2,020. Double shot at 2 degrees: 500 yards.
+  - the long 12-pounder has no separate figure. The plan's estimate: the same muzzle velocity at the
+    same fraction of charge, so a little shorter only through the lighter ball's greater drag.
+  - carronades (1798, a twelfth charge): 32-pounder point blank 330 yards, 1 degree 560, 2 degrees
+    830, 5 degrees 1,087; 24-pounder 300, 500, 780, 1,050. Douglas says these overrate the
+    carronade, which stood 9 to 12 ft above the water. He gives a 24-pounder carronade's point blank
+    as about 218 yards. The tests take Douglas's figure for the point blank and Adye's as an upper
+    bound.
+- **Hit rates are not in the sources.** They come out of the trajectory and its errors, with one
+  check against the period: a crack crew's three shot a gun, 84 rounds, at Broke's cask at 300 to
+  400 yards, put enough through the four-foot canvas to "cut it to pieces", and an average crew
+  plainly fewer.
+- **What it strikes:** the target's hull (her length, beam and height above the water) or her rig
+  (each mast's spars and sails, from the sail plan's centres and areas). A shot falling short
+  grazes and may ricochet into her, as gunners of the time counted on.
+- **Raking:** a shot down her length from ahead or astern passes through more of her, and its
+  ruling is heavier.
+- **In the sham fight the shot is notional.** The god view draws it, and its splash or strike. The
+  captain's view gets only what an officer could see or the umpire says. At the mark, the shot is
+  real.
+
+### 5. The umpires' rulings
+
+A strike is ruled by tables drawn up for the game. **No period figures for damage per hit were
+found**, so the tables are design figures, kept in one file for review and tuning. The rulings are
+drawn from the umpire's own stream of chance, so the fight replays exactly.
+
+- **Hull:** men out of action (splinters), from the gun crews and others on the deck struck; a gun
+  ruled dismounted if the shot came in near its port; a shot below the water ruled a leak (noted,
+  not yet modelled: the pumps come with milestone 2).
+- **Rig:**
+  - a sail ruled shot through: it draws less, and the canvas model's limit for it is lowered, so it
+    splits sooner. Shot through badly, it is ruled shot away: the hands let fly its sheets, as the
+    ships did in 1789, and it is taken in.
+  - rigging ruled cut: a brace or sheet means that trim group cannot be worked until repaired; a stay
+    or shrouds lower the spar's rating.
+  - a spar ruled wounded: its rating is lowered, so a wind it would have carried may now carry it
+    away, through the existing rig model. Ruled shot away: as a spar carried away today, with every
+    sail above it.
+- **Steering:** the wheel or the tiller ropes ruled shot away: she is steered from below by
+  relieving tackles, slower, until they are rove again.
+- **Enforced in the simulation, not left to the player.** A man ruled out of action is marked with
+  red lead and sent below, and is taken from his group. Fewer men at a gun reload it slower. Fewer
+  men at the braces and aloft work the sails slower: the sail-handling times take the group's
+  strength. A gun ruled dismounted cannot be fired.
+- **Repairs:** the boatswain's mates knot and splice cut rigging in action, a few minutes for each.
+  The carpenter fishes a wounded spar, which takes longer and is done only once the firing stops.
+  Guns ruled dismounted stay out for the rest of the exercise.
+- **Lifted at the retreat:** "beat the retreat" after the fight ends the rulings, and every man
+  returns to his station.
+- **Ruled beaten:** a ship is ruled beaten when so many of her people are out of action, or so many
+  of her guns, or she cannot be worked. The thresholds are design figures.
+
+### 6. The opposing captain
+
+A coded captain commands the *Circe*, as the boat's officer commands the cutter
+(`src/orders/boat-officer.ts`). No AI. He uses the same order system the player does.
+
+- **His temperament** is drawn from the day's dice:
+  - eager: he closes to a cable and fights broadside to broadside, firing at the hull, as Broke
+    ordered ("Kill the men and the ship is yours");
+  - careful: he stands off at three cables and fires at the rigging, to cripple the bigger ship.
+    Douglas: at canvas in strong winds, at the spars in light.
+  He keeps or takes the weather gauge when he can.
+- **His tactics:** he closes to his range on the Apollo's beam through keeping station
+  (`src/crew/station.ts`). When she lies across his bow or stern within range, he bears up or luffs
+  to rake. When raked, he turns to bring his broadside to bear. He fires as his guns bear.
+- **He knows he is weaker.** His lighter shot reach less far and strike less hard, so he looks to
+  manoeuvre and to the Apollo's rigging.
+- **He strikes,** hauling down his colours, when the umpires rule his ship beaten. Our ship can be
+  ruled beaten the same way, and then the exercise is lost.
+
+### 7. The exercises and their judging
+
+- **At a mark (`great-guns`):** a beef cask with a four-foot square of canvas, moored where the
+  start line puts it at 300 to 400 yards on her beam. Each gun on the engaged side fires three
+  round shot, as Broke's did. Timed from the first gun to the last, scored by hits on the canvas
+  and the cask. Par is the master and the gunner's own run, an average crew firing as they bear.
+  Real shot: the powder and shot are a special issue, as the Port Admiral's orders say.
+- **The sham fight (`sham-fight`), a new exercise kind, `engage`.** The *Circe* lies hove to two
+  miles beyond a start line, on a side drawn from the day's dice (to windward or to leeward). She
+  fills and comes on as the Apollo crosses the line, as the hoy slips her buoy.
+  - **Finished** when either ship is ruled beaten, or the time allowed runs out, or both ships have
+    spent their powder.
+  - **Accomplished** when the *Circe* is ruled beaten inside the time allowed.
+  - **Graded** from the time to her striking, the men and guns ruled out of action aboard us, and
+    the powder used. Par is the fight the master and first lieutenant make with the same coded
+    tactics her captain uses, on the same seed (decision 4).
+  - **A rule of the exercise:** the ships are not to close within half a cable, and a closer
+    approach is a foul, which costs as a hard blow does (decision 7). It keeps the blank wads and
+    the hulls apart, and boarding out of an exercise that has no boarding.
+- **On the board:** a third part of working up, "exercising the great guns": the mark, then the
+  sham fight (decision 2). The Port Admiral's orders and letters name it, as they name parts 1 and
+  2.
+
+### 8. The officers at the guns
+
+- **The first lieutenant:** "Guns cast loose, sir"; "She'll bear in two minutes, sir"; when the
+  powder is low; and "Shall I beat to quarters?" (already built) when the sham fight is in hand.
+- **The lieutenant of the main deck:** "Starboard guns bear, sir"; "Starboard battery loaded."
+- **The gunner:** the powder left.
+- **The master:** warns of a raking position coming ("She'll cross our stern in a minute, sir.
+  Shall I bear up?"), through the existing findings and the re-raise rule.
+- **Our umpire** reports each ruling against us, and what he makes of our fire on her. **The
+  officer of the watch** reports what can be seen of her: her sheets let fly, her fire slackening,
+  her colours.
+
+### 9. The god view
+
+Arcs of fire for each battery and the guns that bear; notional shot in flight and its fall; the
+umpires' rulings as a log; a damage panel for each ship (men by group, guns, sails, spars,
+rigging); the powder left; the roll. The frame already reserves `projectiles` and `effects`.
+
+## Work breakdown (test-first, in order)
+
+Each step follows the red/green cycle, ends with a green `./scripts/test.sh` and lands. Each brings
+its god-view layer, help topic and player-guide page where it has a player-facing part. Steps that
+must not alter the existing game prove it with `./scripts/test.sh golden check`.
+
+1. **D0, this plan and the research note** `docs/references/gunnery.md` (done with this plan).
+2. **D1, the roll.** Roll from the sea, on its own stream; the god view's roll gauge. Golden hashes
+   unchanged.
+3. **D2, the guns and the quarter bill.** The gun table, the Apollo's armament, the quarter bill's
+   groups, the gun states. "Cast loose your guns", "run out your guns", "house" and "secure",
+   gated on being cleared for action. The god view's gun layer.
+4. **D3, loading.** Reload times by kind, training and crew strength; the kinds of shot; the powder
+   count. Tests against the *Dreadnought*'s and Collingwood's rates.
+5. **D4, laying and firing.** Arcs, elevation, firing on the roll; "fire as they bear", "fire a
+   broadside", "aim at her hull / rigging", "cease firing".
+6. **D5, the shot in flight.** Trajectory with drag and errors; strikes on a hull and a rig; the
+   graze and ricochet. Tests against Adye's and Douglas's ranges.
+7. **D6, the mark.** Broke's cask; `npm start great-guns`, timed and scored; its par; its demo test
+   `test/cli/great-guns-demo.test.ts`; help topic `gunnery`, `docs/player/gunnery.md`.
+8. **D7, the *Circe*.** Her class: a short search for the Thames class's sailing qualities, then
+   her hull and rig (scaled from the Apollo if nothing is found), checked by the trials report;
+   her guns.
+9. **D8, the rulings.** The damage tables; enforcing them in the groups' numbers, the sails, the
+   spars, the rigging and the helm; repairs; lifted at the retreat; ruled beaten. The god view's
+   damage panel and rulings log.
+10. **D9, the opposing captain.** Temperament, tactics, his gunnery, striking.
+11. **D10, the officers.** The reports and findings of section 8.
+12. **D11, the sham fight.** `engage`, judging, par, the stations on the board as part 3, the orders
+    and letters, the demo test above.
+13. **D12, the words.** The gunnery orders read offline by the lexicon and as deck orders from D2
+    on. Teaching Jev and Claude needs one paid re-record (decision 5).
+
+## Decisions for the user
+
+Recommendations first.
+
+1. **Keep the sham fight with umpires**, as the user proposed. The game says plainly that it is the
+   Port Admiral's own experiment, with the 1789 sham fight off Plymouth as his precedent, red lead
+   for the men ruled out of action, and sheets let fly for sails shot away. The alternative, closer
+   to the period, has no umpires: each captain acts his own damage by a script, as in 1789, which
+   makes a poor game because nothing the player does changes the result.
+2. **The mark on the board:** recommended, yes. Part 3 of working up is the great guns at a mark,
+   then the sham fight, so the captain learns his guns' ranges against a target that does not fire
+   back. The alternative keeps the mark as a practice level off the board.
+3. **The opponent:** recommended, a Thames-class 32 (12-pounders, 1804 to 1806), named HMS *Circe*.
+   The alternatives in the research are the older Amazon class of 1771, or HMS *Druid* (1783), the
+   12-pounder frigate Broke commanded before the *Shannon* and fitted with gun sights.
+4. **Par for the fight:** recommended, the master and first lieutenant's own fight on the same seed,
+   by the coded tactics. The alternative grades on the result and the damage alone, with no time.
+5. **Jev and Claude:** recommended, teach them the gunnery orders in one paid re-record at D12,
+   since gunnery is the heart of milestone 2. The alternative is the lexicon and deck orders only,
+   as for the boat.
+6. **Rulings lifted at the retreat:** recommended (nobody was hurt, and the ship is whole). Guns and
+   spars "made good" overnight would come later, with the ship's stores.
+7. **Half a cable as the closest approach**, as a rule of the exercise: recommended. The
+   alternative lets the ships close to pistol shot, and treats any touch as a hard blow.
+8. **The allowance:** ten rounds of blank a gun for the sham fight, three round shot a gun at the
+   mark. A design figure, not a period one: the Regulations' monthly allowance would not fire one
+   broadside.
+
+## Out of scope
+
+Perception and fog of war (both ships know each other), real shot fired at a ship, real casualties
+and the surgeon, fire and explosion, boarding and fouling, more than one opponent, the guns heating
+with sustained fire (the Regulations warn of it after twenty rounds), training a broadside to a
+bearing by Broke's deck compass, the gun crews' own skills and drill over days
+(`ships-company.md`), gunsmoke hiding the target and signals, a burst gun or a powder accident, and
+powder and shot as ship's stores beyond the day's issue.

@@ -8,7 +8,7 @@ first exercise of a **second part** of working up (2026-12-05): each day's board
 part with an exercise still wanting (`src/exercise/parts.ts`). Gunnery will join the second part.
 C1 (many ships in one world) is built (2026-12-05). This plan reorganises sea trials (`milestone-1.5-sea-trials.md`): Part A's
 trials become stations on one board, Part B becomes the hulk, and Part C becomes the boat ahead.
-Part D (gunnery) joins the board later, unchanged.
+Part D (gunnery) joins the board later, as planned in `gunnery.md` (proposed 2026-12-06).
 
 "Working up" is the period's term for training a newly commissioned ship's company before she
 joins the fleet. The level is called that in the game and the code.
@@ -384,8 +384,9 @@ cutter stowed again.
 
 ### 7. Gunnery joins the board later
 
-Part D adds a target-raft station and gunnery tasks to the required set, unchanged from the sea
-trials plan. A save that already received the Admiralty's letter keeps its "training complete"
+Superseded by `gunnery.md` (proposed 2026-12-06): a third part of working up, the great guns at
+a mark (Broke's cask), then a sham fight with blank powder against a lesser British frigate, with
+umpires ruling damage. Part D adds those stations to the required set. A save that already received the Admiralty's letter keeps its "training complete"
 mark when new required tasks are added. The new tasks simply show as available.
 
 ## Work breakdown (test-first, in order)
@@ -435,7 +436,7 @@ in `CLAUDE.md` are kept current.
    - G4: the orders;
    - G5 (built 2026-12-06): the boat station on the board, judged from hoisting out to hoisting
      in, the god view's flags and boats, and a demo test (`test/cli/boat-ahead-demo.test.ts`).
-9. **Part D, gunnery,** as planned in the sea trials plan, added to the board as a station.
+9. **Part D, gunnery,** as planned in `gunnery.md` (D0 to D12), added to the board as part 3.
 
 ## Decisions (taken as recommended unless the user says otherwise)
 

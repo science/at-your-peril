@@ -138,6 +138,13 @@ on the booms were a splinter hazard). This reuses the boat lifecycle built in wo
 Boarding is left out (recommended; to be confirmed). In milestone 4 it becomes a game-master
 adjudication with a coded table as the fallback.
 
+**Gunnery in working up takes most of this milestone's fighting** (`gunnery.md`, proposed
+2026-12-06). The sham fight with a lesser British frigate builds steps 2 (a second frigate
+class), 6 (gunnery), 7 (damage, as umpires' rulings), 8 (a coded opposing captain) and 9 (the god
+view for combat), against a friend. If it is approved and built, milestone 2 keeps step 4
+(perception and contacts), a French frigate under false colours, real shot and casualties, and an
+enemy captain who flees or strikes by the odds: mostly "the stranger".
+
 ## Milestones 3 to 6
 
 ### Milestone 3: officers who decide

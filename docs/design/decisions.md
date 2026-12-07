@@ -3,6 +3,22 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-06 (gunnery: the sham fight, proposed)
+
+- **The user's proposal:** the first gunnery exercise pits the Apollo against a lesser British
+  frigate, firing blank, with observers aboard both ships declaring damage and enforcing it (men,
+  guns, sails and gear out of action; nobody hurt). The user asked whether this departs too far
+  from the period.
+- **The answer, from the research** (`docs/references/gunnery.md`): blank powder at exercise and
+  sham fights are of the period (Woodes Rogers's red lead in 1709; the mock engagement off Plymouth
+  before George III in 1789, damage acted by letting fly sheets). Umpires who rule on damage are
+  not: they begin with the Navy's manoeuvres of the 1880s. Ordinary gun exercise was dumb show, and
+  the Regulations' powder allowance was a few live rounds a month.
+- **The plan** is `docs/design/gunnery.md`, awaiting the user's go-ahead. It keeps the proposal,
+  framed as the Port Admiral's own experiment; adds Broke's cask at a mark as the first exercise
+  (the gun model must be calibrated before it is pointed at a moving ship); recommends a
+  Thames-class 32 (HMS *Circe*, 1804) as the opponent; and lists eight decisions for the user.
+
 ## 2026-12-06 (G5: following the cutter as an exercise on the board; the boat ahead is built)
 
 - **A fourth kind of exercise, `lead`.** `Exercise` was course, station (bring to) or board (the

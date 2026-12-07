@@ -53,6 +53,12 @@ were deliberately left out.
   (flag sizes, ranges for noticing and reading by eye and glass, the edge-on flag, weather), the
   times of each step, and a small signal book for the game in the period's form; for G1 to G5 of
   `docs/design/working-up.md` (researched 2026-12-05)
+- `gunnery.md`: how the Royal Navy exercised its guns 1793 to 1815 (dumb show, the 1808
+  Regulations' powder allowance, blank cartridge, Broke's cask at a mark), sham fights (Woodes
+  Rogers 1709, the Plymouth review of 1789) and when umpires began (the 1880s), the Apollo's and a
+  lesser frigate's armament (the Thames, Amazon and Druid 32s), rates of fire, one crew to a pair
+  of guns, Adye's range tables with Douglas's corrections, firing on the roll, shot, and
+  Falconer's words of command; for `docs/design/gunnery.md` (researched 2026-12-06)
 - `sources/`: full texts of the period sources (Falconer, Steel, Hutchinson, Lever, Hall,
   Glascock, Dana, Luce, the Navy Records Society's logs and others), searchable offline; its
   README says where each came from
