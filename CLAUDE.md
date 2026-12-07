@@ -88,7 +88,9 @@ entry there, and here change only the line it changes.
   boat` at seed 1). Both are in the boat ahead's entry in the handoff log.
 - **Proposed and not built** (no go-ahead): a second pass over the engine's speed, small savings
   in tests, and another look at the allowances made for a loaded machine (the entry "the test
-  suite made quick").
+  suite made quick"); the people aboard (`people-aboard.md`), a refactor that changes nothing in
+  the game: one table of the officers' findings, quarters and the guns kept by each ship, a
+  commander for every other ship, and the master's work by who has the helm and the sails.
 - **After that:** milestone 2, "two ships and the gun" (`roadmap.md`): settle the enemy's class
   and nation and whether boarding is in it, then write its plan in the milestone 1 format.
 - **How the work is done:** a plan in the repo, the user's go-ahead, then built test-first. The

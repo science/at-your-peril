@@ -16,3 +16,4 @@
 | `captains-chart.md` | The captain's chart (built after milestone 6, with the first-person view): paper, not a live map; refreshed after a dwell on deck, by the master's glass and by reports sent below; period instruments with modern assists; requirements on earlier milestones |
 | `gunnery.md` | The great guns (proposed; Part D): firing at a mark, then a sham fight with blank powder against a Thames-class 32, umpires' rulings as the damage model, the opposing captain, the roll, the shot in flight |
 | `first-person-view.md` | The first-person captain's view (parked until after milestone 6): stations about the ship, visibility and ghosts, a period-first HUD of uncertain readings, the captain's eye, and the requirements it puts on earlier milestones |
+| `people-aboard.md` | The people aboard (proposed): a refactor with no change to the game, so that a new duty, role or ship is added in one way; other ships have hands and a commander and no officers who notice |
