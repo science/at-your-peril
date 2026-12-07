@@ -13,7 +13,7 @@ import { apparentWind, groundVelocity } from "./apparent.ts";
 import { CN_RATING, sectionStress } from "./rig-loads.ts";
 import { FLOGGING_LOAD, floggingLimit, floggingLoadShare, floggingOf, floggingRate, pressureRate, type CanvasStrain } from "./canvas.ts";
 import { handlingModifiers } from "./modifiers.ts";
-import { abackBrace, bestBrace, clampBrace, cn, GROUP_KIND, LIFTED_DEG, liftBrace, sailNormal } from "./trim.ts";
+import { abackBrace, bestBrace, braceSide, clampBrace, cn, GROUP_KIND, LIFTED_DEG, liftBrace, sailNormal } from "./trim.ts";
 
 export interface Env {
   wind: { dir: number; speed: number };
@@ -87,11 +87,17 @@ export function stepShip(ship: ShipState, cls: ShipClass, env: Env, dt: number, 
   const handling = mods.handling;
   const leadCos = Math.cos(toRad(mods.forceLead)), leadSin = Math.sin(toRad(mods.forceLead));
   const lifted = {} as Record<TrimGroupId, boolean>;
+  const bests: Record<string, number> = {};
   for (const g of TRIM_GROUPS) {
     const kind = GROUP_KIND[g];
     const t = ship.trim[g];
     let target = t.brace;
-    if (t.mode === "auto") target = bestBrace(rig, kind, ref.awa, t.brace) + Math.sign(ref.awa || 1) * mods.trimError;
+    if (t.mode === "auto") {
+      // The search is the same for every group of a kind on the same side: made once a step for each.
+      const key = `${kind}${braceSide(rig, kind, ref.awa, t.brace)}`;
+      const best = bests[key] ??= bestBrace(rig, kind, ref.awa, t.brace);
+      target = best + Math.sign(ref.awa || 1) * mods.trimError;
+    }
     else if (t.mode === "aback") target = abackBrace(rig, kind, ref.awa);
     // Shivering: the yard braced to the wind until the sail lifts (keeping-station.md, K1).
     else if (t.mode === "luff") target = liftBrace(rig, kind, ref.awa, t.brace);

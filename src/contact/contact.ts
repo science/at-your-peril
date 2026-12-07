@@ -11,7 +11,7 @@
  * wide as her beam, moving with her way.
  */
 import { KNOT } from "../core/units.ts";
-import { capsuleToPolygon, nearestOnPolygon, nearestOnSegment, type Pt } from "../core/shapes.ts";
+import { capsuleToPolygon, nearestOnPolygon, nearestOnSegment, pointToSegment, type Pt } from "../core/shapes.ts";
 import { footprintSegment, type SeaObject } from "../objects/objects.ts";
 import { velocityOf } from "../objects/motion.ts";
 import { bodyToWorld, hullPolygon, hullRegion, worldToBody, type HullPart, type Pose } from "../ship/outline.ts";
@@ -66,13 +66,21 @@ export function detectContacts(
     if (!p) { p = hullPolygon(hull.lwl, hull.beam, lerpPose(prev, now, i / n)); polys.set(i, p); }
     return p;
   };
+  // No point of the hull is further from midships than this, at any pose between the two.
+  const hullReach = Math.hypot(hull.lwl / 2, hull.beam / 2);
   for (const o of objects) {
-    const [a, b] = footprintSegment(o);
+    // Too far off to touch at any pose on the way (midships moves in a straight line from prev to
+    // now): the outlines need not be laid down at all. A metre to spare for rounding.
+    const far = pointToSegment(o, prev, now) > hullReach + o.footprint.half + o.footprint.radius + 1;
+    let touchIndex = -1;
     const n = Math.min(MAX_SUBSTEPS, Math.max(1, Math.ceil(move / Math.max(0.25, o.footprint.radius))));
-    const nowPoly = polyAt(n, n);
-    let touchIndex = capsuleToPolygon(a, b, nowPoly) <= o.footprint.radius ? n : -1;
-    if (touchIndex < 0 && !state.touching[o.id]) {
-      for (let i = 1; i < n && touchIndex < 0; i++) if (capsuleToPolygon(a, b, polyAt(i, n)) <= o.footprint.radius) touchIndex = i;
+    const [a, b] = far ? [o, o] : footprintSegment(o);
+    if (!far) {
+      const nowPoly = polyAt(n, n);
+      touchIndex = capsuleToPolygon(a, b, nowPoly) <= o.footprint.radius ? n : -1;
+      if (touchIndex < 0 && !state.touching[o.id]) {
+        for (let i = 1; i < n && touchIndex < 0; i++) if (capsuleToPolygon(a, b, polyAt(i, n)) <= o.footprint.radius) touchIndex = i;
+      }
     }
     // Different objects may want different subdivisions: keep the cache per object.
     polys.clear();

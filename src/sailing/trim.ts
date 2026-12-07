@@ -23,10 +23,10 @@ export function cn(table: CnTable, alpha: number): number {
   if (m > 90) m = 180 - m;
   let value = table[table.length - 1]![1];
   for (let i = 1; i < table.length; i++) {
-    const [x0, y0] = table[i - 1]!;
-    const [x1, y1] = table[i]!;
-    if (m <= x1) {
-      value = y0 + ((m - x0) / (x1 - x0)) * (y1 - y0);
+    const hi = table[i]!;
+    if (m <= hi[0]) {
+      const lo = table[i - 1]!;
+      value = lo[1] + ((m - lo[0]) / (hi[0] - lo[0])) * (hi[1] - lo[1]);
       break;
     }
   }
@@ -41,7 +41,7 @@ export function sailNormal(brace: number): { x: number; y: number } {
 
 /** Forward drive per unit (q·A) for a brace and apparent wind angle. */
 export function driveFactor(table: CnTable, brace: number, awa: number): number {
-  return cn(table, awa - brace) * sailNormal(brace).x;
+  return cn(table, awa - brace) * Math.sin(toRad(brace));
 }
 
 export function braceRange(rig: RigSpec, kind: SailKind): [number, number][] {
@@ -96,6 +96,16 @@ export function bestBrace(rig: RigSpec, kind: SailKind, awa: number, from?: numb
 
 /** A fore-and-aft sail is carried by the lee until the wind is this far round the stern (degrees off the bow). */
 const BY_THE_LEE = 165;
+
+/**
+ * What, beside the apparent wind, the best brace of a sail of this kind turns on: nothing (0) for a
+ * square sail or a rig without `leeSheets`; for a fore-and-aft sail kept to leeward, the side it is
+ * sheeted to (+1 larboard, -1 starboard). Two sails with the same answer have the same best brace.
+ */
+export function braceSide(rig: RigSpec, kind: SailKind, awa: number, from?: number): -1 | 0 | 1 {
+  if (kind !== "fore-aft" || !rig.leeSheets) return 0;
+  return leeRange(rig, awa, from)[0]![0] > 0 ? 1 : -1;
+}
 
 /**
  * Where a fore-and-aft sail can be sheeted to leeward: + (to larboard) with the wind on the
