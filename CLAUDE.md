@@ -186,19 +186,21 @@ Record new decisions in `docs/design/decisions.md` as they are made.
   demo plays it, and its `todo` is gone. At the user's decision the master judges his own tacks
   on a route as well (`goAbout`, called from `pilot.ts`): he wears where he thinks she will not
   stay, and says so (`WearsInstead`). Par is his run, so it never holds a missed tack.
-- **Approved 2026-12-06 as amended, A5 built (alongside by hand, A0 to A11):**
-  `docs/design/alongside-by-hand.md`, from replays of the user's four hoy journals. The user's
-  eight decisions are in it and in `decisions.md`: the weather side when there is a choice, the
-  master's own sail under "match speed" and "lay her aboard", no stop for a firm knock on a vessel
-  meant to be close, a belay manager, grapnels thrown silently until the men give up and say why,
-  "follow the hoy" as a station astern, one-letter slips corrected, and orders for a speed
-  relative to hers ("give us one knot on the hoy", A10). **Built: A5, "match course with the hoy"**
-  (`src/crew/match-course.ts`, `CrewState.herCourse`; the helm order `match-course`, which stands
-  until another helm order; "match course and speed with the hoy" is that with the sail order
-  `keep-station` in mode match, sharing one reckoning; reports `CourseMatched` and `CourseBeyond`;
-  read by the lexicon only, Jev and Claude to be taught it in the plan's one paid re-record). Demo
-  `test/cli/match-course.test.ts`. **Not built:** A0 to A4 and A6 to A11, in the order of the
-  plan's work breakdown; three small questions with recommendations at its end.
+- **Approved 2026-12-06 as amended and being built (alongside by hand, A0 to A11):**
+  `docs/design/alongside-by-hand.md`, from replays of the user's four hoy journals; its "As built"
+  section says how each step came out. The user's decisions are in it and in `decisions.md`.
+  **Built:** A5, "match course with the hoy" (`src/crew/match-course.ts`, `CrewState.herCourse`;
+  the helm order `match-course`; "match course and speed with the hoy" is that with `keep-station`
+  in mode match; read by the lexicon only). A0, the journal replay (`src/cli/journal-replay.ts`).
+  A8, fewer stops alongside a vessel meant to be close (`meantTouches` and `world.rubs` in
+  `src/orders/world.ts`: a gentle or firm touch is told once and runs on). A6, grapnels sent only
+  with her abreast, thrown again silently, and given up with the reason (`GrapnelsGivenUp`); and
+  the belay manager (`src/orders/belay.ts`, `src/cli/belay.ts`: "belay" stops the one thing in
+  hand and names it, asks "Belay which, sir?" when there are several, and takes a thing named
+  outright). **Not built yet, in this order:** A2 the master's words laying aboard, A1 match speed
+  by his sail table, A10 a speed relative to hers and a speed of our own, A9 one reef at a time,
+  A4 his own sail laying aboard, A3 the weather side, A7 the words with one paid re-record, A11
+  the demo.
 - **Also waiting on the user:** `docs/review/lieutenant-labels.txt`, now only the 15 close calls,
   nearly all the first lieutenant's "we gain nothing on the mark". `npx tsx
   src/cli/lieutenant-corpus.ts import` reads the labels back. Their UAT journals under
@@ -354,6 +356,10 @@ are fair game.
 - `npx tsx src/cli/journal.ts [files...]`: the UAT report on the parse journals that `npm start`
   writes to `journal/` (gitignored): lines not understood and what came next, questions asked
   back, answers to the officers, orders belayed within 30 s, and lines the lexicon could learn.
+- `npx tsx src/cli/journal.ts replay <file> [--every 30] [--from 0] [--extra 0]`: play one journal
+  again into the game as it is now, at its recorded game times: what the game says to each line,
+  the ship's true state between them (orders, the master's tasks, where she lies from each vessel,
+  the sails), and what would have stopped the game. It calls no service.
 - `npm run viz:build`, then `npm start -- --viz`: watch the game in the god view at
   `http://localhost:5174`. `record <file>` in the REPL writes a command log that `--replay`
   re-runs exactly.
@@ -490,9 +496,9 @@ timeout only to allow it more than that. A run whose only fault is vitest's own 
 "onTaskUpdate"` (a single test computing for over a minute on a loaded machine) counts as a pass
 in `./scripts/test.sh`, provided every test passed; any other unhandled error still fails it.
 
-**Test counts** (keep these current when adding tests): 2892 in 160 files, plus 21 browser tests and
-1 live Jev test skipped by default: architecture 4, ballistics 15, cli 217, command 1491, contact 17, core 60, crew
-173, exercise 123, inspect 42, objects 11, orders 426, present 25, sailing 102, scripts 7, sea 6, ship 51,
+**Test counts** (keep these current when adding tests): 2935 in 164 files, plus 21 browser tests and
+1 live Jev test skipped by default: architecture 4, ballistics 15, cli 235, command 1491, contact 17, core 60, crew
+173, exercise 123, inspect 42, objects 11, orders 451, present 25, sailing 102, scripts 7, sea 6, ship 51,
 time 14, trials 40, viz 56, weather 12.
 
 Tests that are slow, costly or that call external services must be **skipped by default** and

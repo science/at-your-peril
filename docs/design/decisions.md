@@ -3,6 +3,28 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-06 (alongside by hand: the journal replay, the stops, the grapnels and the belay manager)
+
+- **The user's answer to the last three questions: yes to all three, and build the rest of the
+  plan.** Already close on her lee side, the master takes the side he is on. The weather-side
+  rule stands, and the sweep test decides whether the wind abeam needs an exception. "Make four
+  knots" with no vessel is included.
+- **A touch of a vessel meant to be close does not stop the game unless it is a hard blow,** and is
+  told once while she rubs along the side (again for a harder grade of knock, or after 20 s
+  clear). "Meant to be close" stays `meantVessels`: the hoy before any order names her is not.
+- **The master's first figure for a vessel is a routine report.**
+- **"Abreast" for the grapnels is within 0.45 of the frigate's length,** not the 0.35 first built:
+  the master's own "Alongside" must be abreast.
+- **A grapnel's miss is silent. The men give up after two throws that could not be made,** with the
+  reason; with a line holding, the same is the lines parting.
+- **"Belay" with several things in hand asks which, even just after an order** (the user's decision
+  4, taken literally). "Belay the last order" does not ask.
+- **Belaying a sail order stops the work in hand,** each sail left as it stands (flogging canvas
+  sheeted home, canvas in its gear left there).
+- **A boat being hoisted cannot be belayed:** there is no way to stop a hoist half way, and it is
+  left out of the belay manager.
+- **With nothing in hand, "belay" says so** instead of "Belay that. Steady as she goes."
+
 ## 2026-12-06 (the test suite made quick: the engine's two wastes)
 
 The user asked why the suite took so long and burned so much CPU, suspecting tests run through a

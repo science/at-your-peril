@@ -1,8 +1,9 @@
 # Alongside by Hand: Match Speed, Laying Aboard, Grapnels and Stops
 
-**Status:** the user answered the questions on 2026-12-06 (their decisions are below), so the plan
-is approved as amended. **Built: A5, "match course with the hoy"** (see [As built](#as-built)).
-The rest is not built. It follows the user's four sessions of the hoy
+**Status:** the user answered the questions on 2026-12-06 (their decisions are below) and then
+the three left open ("yes to all three; build the rest of the plan"), so the plan is approved as
+amended and is being built in its work order. **Built so far: A5, A0, A8, A6** (see
+[As built](#as-built)). It follows the user's four sessions of the hoy
 (`journal/2026-12-06T07-10-19-hoy.jsonl`, `2026-12-06T23-24-49`, `2026-12-07T02-11-37`,
 `2026-12-07T02-16-55`), replayed at their recorded game times with the ship's state printed beside
 each line. It mends what keeping station (`keeping-station.md`), the hoy (`the-hoy.md`) and
@@ -361,10 +362,10 @@ which scenarios changed.
     "match her speed", "starboard 5", "grapple her" when she is abreast, "boarders away";
     finished inside par, with no stop for a gentle touch.
 
-## Questions still open
+## The last three questions (answered 2026-12-06: yes to all three)
 
-The seven questions first asked here are answered (the user's decisions, above). Three small ones
-remain; each has a recommendation, built unless the user says otherwise.
+The seven questions first asked here are answered (the user's decisions, above). These three
+were left, each with a recommendation; the user took all three recommendations.
 
 1. **Already close on her lee side (A3).** If "lay her aboard" finds the frigate within two cables
    of her on her lee side, does the master cross under her stern to the weather side, or take the
@@ -419,6 +420,81 @@ remain; each has a recommendation, built unless the user says otherwise.
 - **Tests:** `test/crew/match-course.test.ts` (9), `test/orders/match-course.test.ts` (12),
   `test/command/match-course.test.ts` (33), `test/cli/match-course.test.ts` (the user's line,
   played through the REPL in the hoy's trial), one in `test/inspect/frame.test.ts`. Help topic `station`; `docs/player/station-keeping.md`.
+
+**A0, replaying a journal (2026-12-06).**
+
+- `npx tsx src/cli/journal.ts replay <file> [--every 30] [--from 0] [--extra 0]`
+  (`src/cli/journal-replay.ts`, `replayJournal`). It plays the journal's lines into the game as it
+  is now, at their recorded game times, and prints what the game says to each.
+- **Between the lines, the truth every `--every` seconds:** heading and speed; the helm and sail
+  orders; the master's tasks (a manoeuvre, a station and its spill rung, sail work in hand, the
+  grapnels); where she lies from each vessel, in that vessel's own frame (metres ahead or astern,
+  to starboard or larboard, and the range); and every sail out of its stowed place, with its reefs,
+  its stage and how its yards are trimmed.
+- **Stops are marked** with a square: every report that would have stopped the game in normal
+  auto-pause at the ordinary rate. The last line counts them.
+- **The clock's own commands are left out** (x5, pause, resume, next, quit): the journal's times
+  are the clock. A line a paid tier understood carries its reply, which is applied, so a replay
+  calls no service.
+- **It replays the game, not the session.** After a change to the code, what follows the first
+  difference is what the same lines get now. That is its use: the last session's five minutes
+  alongside went from nineteen stops to four after A8 and A6.
+
+**A8, fewer stops alongside (2026-12-06).**
+
+- **A touch of a vessel meant to be close is marked** (`meantTouches` in `src/orders/world.ts`):
+  `meant`, and `how` it fell (gentle, firm, hard, by the closing speed, as the exercise grades it).
+  Normal auto-pause runs on for a gentle or firm one (`isRoutine`); a hard blow stops the game.
+- **One line, not two.** "The hoy is against our starboard quarter, sir." for a gentle touch;
+  "The hoy has come against our starboard quarter, sir: a firm knock, and no harm done." The
+  exercise still counts the touch (`Struck`), but says nothing of it.
+- **Told once while she rubs** (`world.rubs`): again only for a harder grade of knock than the last
+  told, or after she has been clear of the side for 20 s.
+- **The master's first figure for a vessel is routine** (`VesselJudged`).
+- **"Meant to be close" is `meantVessels`, unchanged:** the vessel he lays aboard or keeps station
+  on, the one grappled, our own boat alongside, and the vessel engaged at quarters. The hoy
+  before any of those is not meant, and a touch of her stops the game as before.
+- **Not built as a test:** the plan's replay of the last session from 890 s. The journals are not
+  in the repository, and a replay changes with every later step. The cases are in
+  `test/orders/alongside-stops.test.ts`, from a frigate edging down on a hoy.
+
+**A6, the grapnels and the belay manager (2026-12-06).**
+
+- **Abreast** is her middle within 0.45 of the frigate's length of the frigate's own middle
+  (`GRAPPLE.abreast`). The plan's "between the forecastle and the quarterdeck" was first built as
+  0.35, and the master's own "Alongside, sir" then fell outside it on one seed in five (he holds
+  her within about 15 m either way). At 0.45 the user's order with the hoy under the stern is
+  still refused: "She's not abreast of us yet, sir."
+- **A miss is silent** (no text, no significance). A grapnel that holds is a routine report.
+- **Giving up** (`GrapnelsGivenUp`, stops the game): at each throw's time, if she is out of reach,
+  no throw is made; after two such running the men leave off. The reason is the first that
+  holds of: more than a knot between the hulls ("there's too much way between us"), not abreast
+  ("she's drawn ahead of us", "she's dropped astern"), more than 12 m off ("she's too far off").
+  Between 8 m and 12 m they go on throwing, to no effect: she may yet come in.
+- **With a line holding, out of reach is the lines parting,** as it was for the gap and the speed
+  (`GrapnelsParted`), now also when she is no longer abreast.
+- **The belay manager** is `src/orders/belay.ts` (`belayables`, `belayThing`) and, for the words
+  and the question, `src/cli/belay.ts` (`readBelay`, `readBelayAnswer`, `carryOutBelay`).
+- **What can be belayed:** the course (the helm or manoeuvre order with the master's work under
+  it, named for what it is: "the tack", "wearing ship", "laying the hoy aboard", "the station on
+  the hoy", "steering the hoy's course"); the sail ("the sail", "carrying sail", "matching the
+  hoy's speed"); what was to follow; the grapnels while none holds; the firing.
+- **"Belay" and "belay that" with several things in hand ask which,** as the user decided, even
+  just after an order. "Belay the last order" and the answer "the last" take the last given.
+- **Belaying the sail** leaves each sail as it stands. A sail spilled for a clew-up is sheeted
+  home; a sail already in its gear stays there.
+- **Belaying the course takes what was to follow with it.**
+- **With nothing in hand:** "There's nothing in hand to belay, sir." (It used to say "Belay that.
+  Steady as she goes." whatever was or was not in hand.)
+- **Not in the list: a boat being hoisted.** Nothing in `src/crew/boats.ts` can stop a hoist half
+  way, and a boat hanging in the tackles wants its own rules. The plan listed it; it is left out.
+- **The question is the session's** (`Session.askedBelay`), like the question about "next": its
+  answer is the next line typed, and any other line drops it. A command log replays it.
+- **Tests:** `test/orders/grapnels.test.ts` (15), `test/orders/belay.test.ts` (14),
+  `test/cli/belay.test.ts` (13). Help topics `orders`, `boarding`, `time`; `docs/player/orders.md`,
+  `boarding.md`, `time.md`.
+- **Golden:** only the hoy's scenario changes, and only in its printed misses ("Missed forward,
+  sir. Haul in and throw again." is gone). It ends at the same second.
 
 ## Out of scope
 
