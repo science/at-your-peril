@@ -297,7 +297,10 @@ Record new decisions in `docs/design/decisions.md` as they are made.
   D5 built: the shot in flight, a new layer `src/ballistics/` (`flight.ts`: drag and gravity fitted
   to Adye and Douglas, the graze and ricochet; `strike.ts`: hull, sails and masts as boxes heeled
   with her), `src/orders/shot.ts` (`world.gunnery`, `ShotStruck` for D8's rulings),
-  `Frame.projectiles` and `Frame.effects`, the "shot in flight" layer; next D6, Broke's cask): the roll, the guns and quarter bill, loading, firing, the shot in flight, Broke's
+  `Frame.projectiles` and `Frame.effects`, the "shot in flight" layer; next, waiting on the
+  user's approval, `docs/design/fall-of-shot.md` (F1 to F5: the gun captains' table from the
+  flight, an estimate of the range that lasts, correcting from the fall of shot), then D6, Broke's
+  cask): the roll, the guns and quarter bill, loading, firing, the shot in flight, Broke's
   cask at a mark (`npm start great-guns`), then a sham fight with blank powder against a
   Thames-class 32 with umpires' rulings as the damage model and a coded opposing captain, as part
   3 of working up. Research: `docs/references/gunnery.md`. No firing at derelicts.

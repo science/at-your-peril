@@ -461,6 +461,10 @@ must not alter the existing game prove it with `./scripts/test.sh golden check`.
    degrees, elevation 0.3, velocity 2%) are drawn when it fires. Grape and canister are laid at her
    upper works (`DECK_AIM_M`), round shot between wind and water. `Frame.projectiles` and
    `Frame.effects`, the god view's "shot in flight" layer and the Guns panel's strikes.
+   **Then the fall of shot** (`fall-of-shot.md`, proposed 2026-12-06 after the user asked why
+   carronades all fell short): the gun captains lay by a table worked out from the flight, keep
+   one estimate of the range for each target, and correct it from where their shot falls. Steps F1
+   to F5, before D6.
 7. **D6, the mark.** Broke's cask; `npm start great-guns`, timed and scored; its par; its demo test
    `test/cli/great-guns-demo.test.ts`; help topic `gunnery`, `docs/player/gunnery.md`.
 8. **D7, the *Circe*.** Her class: a short search for the Thames class's sailing qualities, then
@@ -512,5 +516,5 @@ perception and fog of war (both ships know each other), real shot fired at a shi
 and the surgeon, fire and explosion, boarding and fouling, more than one opponent, the guns heating
 with sustained fire (the Regulations warn of it after twenty rounds), training a broadside to a
 bearing by Broke's deck compass, the gun crews' own skills and drill over days
-(`ships-company.md`), gunsmoke hiding the target and signals, a burst gun or a powder accident, and
+(`ships-company.md`), gunsmoke hiding the target, the fall of shot and signals (`roadmap.md`), a burst gun or a powder accident, and
 powder and shot as ship's stores beyond the day's issue.

@@ -78,7 +78,8 @@ the list honest and testable. Proposed skills, with the model each one feeds:
   split or fouled sail), nerve in heavy weather (how much slower they get as the wind rises).
 - **Deck groups:** hauling speed (the deck steps: braces, sheets, halliards).
 - **Helmsmen and quartermasters:** steering accuracy (how far she wanders off a course).
-- **Gun crews:** loading speed, laying (aim, including firing on the roll), and **safety**:
+- **Gun crews:** loading speed, laying (aim, including firing on the roll, judging the range and
+  correcting from the fall of shot, `fall-of-shot.md`), and **safety**:
   misfires, a gun run out unsecured, a burst gun, a powder accident. Safety is kept separate on
   purpose: a crew drilled only for speed gets faster and more dangerous.
 - **The gunner:** care of powder and shot (damp powder, short weight), the magazine's safety.
@@ -92,6 +93,12 @@ the list honest and testable. Proposed skills, with the model each one feeds:
 - **The master:** pilotage, judgement of sail (built), reckoning accuracy (milestone 5).
 - **The lieutenants:** watch-keeping (when to call the captain), leading a division, leading a
   party (boarding, cutting out, a landing).
+- **The officers of the quarters (each deck's gunnery lieutenant):** knowing the guns' true reach.
+  A less skilled one trusts the printed tables, which overstate the carronade's range (Adye's,
+  against Douglas's measurements: `docs/references/gunnery.md`, and the printed tables kept in
+  `src/ship/guns.ts`). He advises opening fire, or opens it himself, with carronades beyond their
+  reach, and the broadside falls short. Also how well he reads a broadside's fall and corrects it
+  (`fall-of-shot.md`, F3). The user's decision, 2026-12-06: left out of gunnery, to come here.
 - **The marines:** musketry, boarding and repelling boarders.
 - **The boats' crews:** pulling speed, and a quiet approach (muffled oars) for cutting out.
 
