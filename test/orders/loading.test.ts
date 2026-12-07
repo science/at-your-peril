@@ -8,7 +8,7 @@ import { LOAD_S, RUN_OUT_S } from "../../src/crew/gun-drill.ts";
 import { quarterBill } from "../../src/crew/quarter-bill.ts";
 import { castLoose, gunsOf, issuePowder, loadWith, runOut, secureGuns, type GunState } from "../../src/orders/guns.ts";
 import { beatToQuarters, CLEAR_FOR_ACTION } from "../../src/orders/quarters.ts";
-import { ours, type World } from "../../src/orders/world.ts";
+import { isRoutine, ours, type World } from "../../src/orders/world.ts";
 import { frigateAtSea, sail } from "./support.ts";
 
 function cleared(gunnery?: number): World {
@@ -90,10 +90,13 @@ describe("loading the great guns", () => {
     expect(guns(w, "starboard").every((s) => s.stage === "secured" && s.loaded?.shot === "round")).toBe(true);
   });
 
-  it("reports guns loaded when loading was the order", () => {
+  it("reports guns loaded when loading was the order: a routine report, as their running out is, and the gunner's are not", () => {
     const w = cleared();
     const events = sail(w, seconds(loadWith(w, "double", "larboard")) + 1);
-    expect(events.find((e) => e.type === "GunsLoaded")?.data).toMatchObject({ side: "larboard", guns: 22, shot: "double" });
+    const loaded = events.find((e) => e.type === "GunsLoaded")!;
+    expect(loaded.data).toMatchObject({ side: "larboard", guns: 22, shot: "double" });
+    expect(isRoutine(loaded)).toBe(true);
+    expect(isRoutine({ t: 0, type: "PowderLow", significance: 2, data: {} })).toBe(false);
   });
 
   describe("the day's powder", () => {
