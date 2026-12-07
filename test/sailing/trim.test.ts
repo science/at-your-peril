@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { APOLLO } from "../../src/ship/classes/apollo.ts";
 import { CUTTER } from "../../src/ship/classes/cutter.ts";
-import { bestBrace, cn } from "../../src/sailing/trim.ts";
+import { bestBrace, braceSide, cn } from "../../src/sailing/trim.ts";
 
 const rig = APOLLO.rig;
 
@@ -118,6 +118,41 @@ describe("trimming every group to the wind", () => {
     trimToWind(ship, APOLLO, 70);
     for (const g of ["fore", "head", "spanker"] as const) {
       expect(ship.trim[g].brace).toBeCloseTo(bestBrace(APOLLO.rig, GROUP_KIND[g], 70), 6);
+    }
+  });
+});
+
+describe("what the best brace turns on beside the wind (the step searches once for every sail it is the same for)", () => {
+  const lee = { ...APOLLO.rig, leeSheets: true }, either = { ...APOLLO.rig, leeSheets: false };
+  it("nothing, for a square sail, or for a fore-and-aft sail on a rig that hauls them to either side", () => {
+    for (const awa of [-170, -60, 0, 60, 170]) {
+      expect(braceSide(lee, "square", awa, 40)).toBe(0);
+      expect(braceSide(either, "fore-aft", awa, 40)).toBe(0);
+    }
+  });
+  it("the lee side, for a fore-and-aft sail kept to leeward: to larboard with the wind on the starboard side", () => {
+    expect(braceSide(lee, "fore-aft", 60, -40)).toBe(1);
+    expect(braceSide(lee, "fore-aft", -60, 40)).toBe(-1);
+    expect(braceSide(lee, "fore-aft", 60)).toBe(1);
+  });
+  it("the side it is on now, with the wind nearly dead aft", () => {
+    expect(braceSide(lee, "fore-aft", 172, -40)).toBe(-1);
+    expect(braceSide(lee, "fore-aft", 172, 40)).toBe(1);
+    expect(braceSide(lee, "fore-aft", -172, 40)).toBe(1);
+  });
+  it("two sails of a kind with the same answer have the same best brace, wherever each lies now", () => {
+    const lies = { square: [34, 60, 90, 120, 146], "fore-aft": [-90, -40, -12, 0, 12, 40, 90] } as const;
+    for (const rig of [lee, either, CUTTER.rig]) {
+      for (const kind of ["square", "fore-aft"] as const) {
+        for (let awa = -180; awa <= 180; awa += 1.25) {
+          const found = new Map<number, number>();
+          for (const from of lies[kind]) {
+            const side = braceSide(rig, kind, awa, from), best = bestBrace(rig, kind, awa, from);
+            if (!found.has(side)) found.set(side, best);
+            expect(best, `${kind}, wind ${awa}°, lying at ${from}°`).toBe(found.get(side));
+          }
+        }
+      }
     }
   });
 });

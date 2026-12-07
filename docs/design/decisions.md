@@ -3,6 +3,31 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-06 (the test suite made quick: the engine's two wastes)
+
+The user asked why the suite took so long and burned so much CPU, suspecting tests run through a
+browser. Measured on a quiet machine: 159 s and 1,001 CPU-seconds for vitest, none of it a
+browser (the 21 browser tests are skipped unless `VIZ_E2E=1`) and about 5% of it the harness. Three
+quarters of it was the world step, reached from a few hundred long simulations (par, the first
+lieutenant's reckoning, the master's trial tacks, the demos).
+
+- **The trim search is made once a step for every group it is the same for.** `stepShip` searched
+  some 60 to 80 braces for each of the six trim groups every step, though the three square groups
+  always get one answer, and the fore-and-aft groups one for each side they are sheeted to.
+  `braceSide` (`src/sailing/trim.ts`) says what, beside the wind, a group's best brace turns on;
+  the step keeps one search for each answer. `cn` reads its table without destructuring, the same
+  arithmetic. This was 49% of the suite's CPU.
+- **An object out of the hull's reach is passed over** (`detectContacts`): if it lies further from
+  the line midships moves along in the step than the hull's furthest point and its own footprint
+  can span, with a metre to spare, no outline is laid down. Before, the 19-point outline was laid
+  down and measured against every buoy on the sea, every step. This was 17%.
+- **Neither changes the game.** Every golden hash is the same before and after (all 11
+  scenarios), and the tests pin it: each group against a search of its own, each step, on three
+  points of sailing; contacts against the long way for 6,000 placings about the edge of her reach.
+- **Measured after:** the world step 126 to 30 microseconds (the narrows 116 to 20); the suite
+  159 s to 41 s, 1,001 to 272 CPU-seconds; the golden check 32 s to 9.5 s; par for windward and
+  leeward 1.4 s to 0.3 s when the game starts.
+
 ## 2026-12-06 (alongside by hand: the user's decisions, and "match her course" built)
 
 - **The user's decisions on `alongside-by-hand.md`,** which approve the plan as amended:
