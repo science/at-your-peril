@@ -9,7 +9,7 @@ import { describe, expect, it } from "vitest";
 import type { ParseContext } from "../../src/command/context.ts";
 import { decide } from "../../src/command/decide.ts";
 import { VERBS, type JevAnswers, type Verb } from "../../src/command/jev.ts";
-import { toReply, type ModelOutput } from "../../src/command/model.ts";
+import { ModelOutputSchema, toReply, type ModelOutput } from "../../src/command/model.ts";
 import { normalise } from "../../src/command/normalise.ts";
 
 const CTX: ParseContext = {
@@ -76,9 +76,18 @@ describe("Jev names the order, code reads its values", () => {
 });
 
 describe("the model's fields for the same orders", () => {
+  // The API refuses a schema with more than 16 fields of a union type. It counted 15 in this
+  // schema as it stood with 17 fields that may be null, and 19 (refused) with four more. So no
+  // more may be added: a new order shares a field, or its field is not nullable.
+  it("the schema has no more fields that may be null than the API accepted", () => {
+    const order = ModelOutputSchema.shape.orders.element.shape, top = ModelOutputSchema.shape;
+    const nullable = [...Object.values(order), ...Object.values(top)].filter((f) => f.safeParse(null).success).length;
+    expect(nullable).toBeLessThanOrEqual(17);
+  });
+
   const blank = { course_kind: null, degrees: null, tack: null, preset: null, sail_work: null, sails: null, bearing: null, distance_nm: null, mark: null, side: null,
     station_mode: null, rate_kn: null, until_words: null, station_part: null, station_side: null, station_range_words: null,
-    gain_kn: null, speed_kn: null, with_speed: null, side_by_wind: null };
+    with_speed: false };
   const one = (o: Partial<ModelOutput["orders"][number]> & { kind: ModelOutput["orders"][number]["kind"] }) =>
     toReply({ kind: "directive", clarify_about: null, words: "", orders: [{ ...blank, ...o }] });
   const intent = (i: unknown) => ({ kind: "directive", directive: { intent: i } });
@@ -86,11 +95,13 @@ describe("the model's fields for the same orders", () => {
   it("match-course, keep-speed, a gain, her side by the wind", () => {
     expect(one({ kind: "match-course", mark: "hoy" })).toEqual(intent({ kind: "match-course", target: "hoy" }));
     expect(one({ kind: "match-course", mark: "hoy", with_speed: true })).toEqual(intent({ kind: "match-course", target: "hoy", speed: true }));
-    expect(one({ kind: "keep-speed", speed_kn: 4 })).toEqual(intent({ kind: "keep-speed", kn: 4 }));
-    expect(one({ kind: "keep-station", mark: "hoy", station_mode: "match", gain_kn: -0.5 })).toEqual(intent({ kind: "keep-station", target: "hoy", mode: "match", gainKn: -0.5 }));
-    expect(one({ kind: "keep-station", mark: "hoy", station_mode: "match", gain_kn: 0 })).toEqual(intent({ kind: "keep-station", target: "hoy", mode: "match" }));
-    expect(one({ kind: "lay-aboard", mark: "hoy", side_by_wind: "weather" })).toEqual(intent({ kind: "lay-aboard", target: "hoy", of: "weather" }));
-    expect(one({ kind: "lay-aboard", mark: "hoy", side: "starboard", side_by_wind: "lee" })).toEqual(intent({ kind: "lay-aboard", target: "hoy", side: "starboard" }));
+    expect(one({ kind: "keep-speed", rate_kn: 4 })).toEqual(intent({ kind: "keep-speed", kn: 4 }));
+    expect(one({ kind: "keep-station", mark: "hoy", station_mode: "match", rate_kn: -0.5 })).toEqual(intent({ kind: "keep-station", target: "hoy", mode: "match", gainKn: -0.5 }));
+    expect(one({ kind: "keep-station", mark: "hoy", station_mode: "match", rate_kn: 0 })).toEqual(intent({ kind: "keep-station", target: "hoy", mode: "match" }));
+    expect(one({ kind: "keep-station", mark: "hoy", station_mode: "match" })).toEqual(intent({ kind: "keep-station", target: "hoy", mode: "match" }));
+    expect(one({ kind: "lay-aboard", mark: "hoy", station_side: "weather" })).toEqual(intent({ kind: "lay-aboard", target: "hoy", of: "weather" }));
+    expect(one({ kind: "lay-aboard", mark: "hoy", side: "starboard", station_side: "lee" })).toEqual(intent({ kind: "lay-aboard", target: "hoy", side: "starboard" }));
+    expect(one({ kind: "lay-aboard", mark: "hoy", station_side: "larboard" })).toEqual(intent({ kind: "lay-aboard", target: "hoy" }));
   });
   it("an order with its value missing is a question back about that order", () => {
     expect(one({ kind: "keep-speed" })).toMatchObject({ kind: "clarify", verb: "keep-speed" });

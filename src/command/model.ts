@@ -40,10 +40,10 @@ const OrderSchema = z.object({
   station_part: z.enum(["astern", "ahead", "bow", "beam", "quarter"]).nullable(),
   station_side: z.enum(["larboard", "starboard", "lee", "weather"]).nullable(),
   station_range_words: z.string().nullable(),
-  gain_kn: z.number().nullable(),
-  speed_kn: z.number().nullable(),
-  with_speed: z.boolean().nullable(),
-  side_by_wind: z.enum(["lee", "weather"]).nullable(),
+  // Not nullable: the API refuses a schema with more than 16 fields of a union type, and counts 15
+  // here already (test/command/taught-verbs.test.ts). So the newer orders share fields: rate_kn
+  // holds a speed, station_side her side by the wind.
+  with_speed: z.boolean(),
 });
 
 export const ModelOutputSchema = z.object({
@@ -65,7 +65,7 @@ Return one of:
 - kind "no-order": the words are not one of the orders below: a question, a greeting or remark, an order NOT to do something, or an order of a kind not listed (gunnery, attacking or engaging an enemy, the crew, signals, meals). "Attack her" or "engage her" is a "no-order", even with a vessel in sight.
 Always put the officer's short reply, in period voice, in "words". The officer knows nothing you are not told here: never state a fact about the ship, the wind, the sea, the enemy or the crew, and never say that anything will be done for a "no-order". For a "no-order", say only that it is not an order the officer can carry out, or for a question, that the captain should ask it of the officer who keeps that reckoning; for a greeting, return it.
 
-The order kinds and their fields (set every field not used to null):
+The order kinds and their fields (set every field not used to null, and with_speed to false):
 - "steer": course_kind and degrees, and distance_nm if the captain gives a distance to run on the course ("steer ESE for 9.3 cables"), else null. A cable is a tenth of a nautical mile, so 9.3 cables is 0.93.
   - course_kind "absolute": degrees true (0 = north, 90 = east). Compass points are 11.25 degrees each: NNE 22.5, NE 45, NW by N 326.25; "a quarter north" adds or subtracts 2.8125 towards north, "half" 5.625.
   - course_kind "relative": a turn from the present heading, + to starboard (right), - to larboard (port, left). "Two points to starboard" is +22.5.
@@ -82,13 +82,13 @@ The order kinds and their fields (set every field not used to null):
 - "make-for": sail to a mark; mark is its id.
 - "bring-to": sail to a mark and heave to close by it; mark is its id.
 - "keep-station": keep the ship placed against a vessel under way (only a mark listed as a vessel); mark is the vessel's id. station_mode:
-  - "match": match her speed, keep pace or company with her; the captain keeps the helm. gain_kn if the captain wants so many knots over her speed ("give us a knot on the hoy": 1) or under it ("half a knot slower than her", "let her gain a knot on us": negative), else null. No other station field.
+  - "match": match her speed, keep pace or company with her; the captain keeps the helm. rate_kn only if the captain wants so many knots over her speed ("give us a knot on the hoy": 1) or under it ("half a knot slower than her", "let her gain a knot on us": negative), else null. No other station field.
   - "station": keep a station on her ("follow the hoy", with no more said, is station_part "astern" and station_range_words "two cables"): station_part "astern", "ahead", "bow", "beam" or "quarter" if named (abeam is "beam"), station_side "larboard", "starboard", "lee" or "weather" if named, and station_range_words the distance as the captain said it ("two cables", "half a cable", "pistol shot"), else null.
   - "close": close on her, chase her, come up with her; rate_kn the knots to close at if given, and until_words the distance to stop at, as the captain said it ("a cable", "half musket shot", "200 yards"), else null.
   - "separate": open the distance, draw off, let her draw ahead; rate_kn and until_words as for "close".
-- "match-course": steer the same course as a vessel, parallel to her, as she alters it ("match course with the hoy", "sail parallel to her"); mark is the vessel's id; with_speed true if her speed is to be matched as well ("match her course and speed"), else null. A compass course is "steer", not this.
-- "keep-speed": hold a speed of our own through the water, the officers making and shortening sail for it, with no vessel named ("make four knots", "slow to three knots"); speed_kn the knots.
-- "lay-aboard": bring the ship right alongside a vessel so that she can be grappled ("lay her aboard", "come alongside the hoy"); mark is the vessel's id; side is the side of HER that we come alongside, if said: "on her starboard side" is side "starboard"; "starboard side to" means our starboard side against her, so side "larboard". If her side is named by the wind ("on her weather side", "to leeward of her"), set side_by_wind "weather" or "lee" and leave side null. Preparing, mustering or sending the boarders ("prepare boarders", "stand by to board") is not this order: it is a "no-order".
+- "match-course": steer the same course as a vessel, parallel to her, as she alters it ("match course with the hoy", "sail parallel to her"); mark is the vessel's id; with_speed true if her speed is to be matched as well ("match her course and speed"). A compass course is "steer", not this.
+- "keep-speed": hold a speed of our own through the water, the officers making and shortening sail for it, with no vessel named ("make four knots", "slow to three knots"); rate_kn the knots.
+- "lay-aboard": bring the ship right alongside a vessel so that she can be grappled ("lay her aboard", "come alongside the hoy"); mark is the vessel's id; side is the side of HER that we come alongside, if said: "on her starboard side" is side "starboard"; "starboard side to" means our starboard side against her, so side "larboard". If her side is named by the wind ("on her weather side", "to leeward of her"), set station_side "weather" or "lee" and leave side null. Preparing, mustering or sending the boarders ("prepare boarders", "stand by to board") is not this order: it is a "no-order".
 - "belay": cancel the last order.
 
 Only name marks and sail plans listed in the situation. If the captain names a mark that is not listed, or one that fits several, return "clarify".
@@ -150,17 +150,17 @@ function toIntent(o: Order): Intent | { missing: IntentKind } {
         if (need(o.rate_kn)) intent.rateKn = o.rate_kn;
         if (until !== undefined) intent.until = until;
       }
-      if (o.station_mode === "match" && need(o.gain_kn) && o.gain_kn !== 0) intent.gainKn = o.gain_kn;
+      if (o.station_mode === "match" && need(o.rate_kn) && o.rate_kn !== 0) intent.gainKn = o.rate_kn;
       return intent;
     }
     case "match-course":
       if (!need(o.mark)) return { missing: "match-course" };
       return o.with_speed ? { kind: "match-course", target: o.mark, speed: true } : { kind: "match-course", target: o.mark };
-    case "keep-speed": return need(o.speed_kn) ? { kind: "keep-speed", kn: o.speed_kn } : { missing: "keep-speed" };
+    case "keep-speed": return need(o.rate_kn) ? { kind: "keep-speed", kn: o.rate_kn } : { missing: "keep-speed" };
     case "lay-aboard":
       if (!need(o.mark)) return { missing: "lay-aboard" };
       if (o.side) return { kind: "lay-aboard", target: o.mark, side: o.side };
-      return o.side_by_wind ? { kind: "lay-aboard", target: o.mark, of: o.side_by_wind } : { kind: "lay-aboard", target: o.mark };
+      return o.station_side === "lee" || o.station_side === "weather" ? { kind: "lay-aboard", target: o.mark, of: o.station_side } : { kind: "lay-aboard", target: o.mark };
     default: return { kind: o.kind };
   }
 }

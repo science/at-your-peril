@@ -5,7 +5,7 @@ import { loadCorpus } from "./corpus.ts";
 const ctx = loadCorpus().context;
 const blank = { course_kind: null, degrees: null, tack: null, preset: null, sail_work: null, sails: null, bearing: null, distance_nm: null, mark: null, side: null,
   station_mode: null, rate_kn: null, until_words: null, station_part: null, station_side: null, station_range_words: null,
-  gain_kn: null, speed_kn: null, with_speed: null, side_by_wind: null };
+  with_speed: false };
 
 describe("the model's structured output as a reply", () => {
   it("chains a sequence of orders", () => {
