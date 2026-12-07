@@ -1870,6 +1870,83 @@
       "model": []
     },
     {
+      "id": "speed-over-hers",
+      "section": "station",
+      "status": "active",
+      "canonical": "give us a knot on the hoy",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "keep-station",
+          "target": "hoy",
+          "mode": "match",
+          "gainKn": 1
+        }
+      },
+      "lexicon": [
+        "give us a knot on the hoy",
+        "give us one knot on the hoy",
+        "give me a knot on the hoy",
+        "a knot more than the hoy",
+        "a knot faster than the hoy",
+        "gain on the hoy at a knot",
+        "gain a knot on the hoy",
+        "draw ahead of the hoy at a knot",
+        "forereach on the hoy by a knot",
+        "the hoy's speed and a knot over"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "speed-under-hers",
+      "section": "station",
+      "status": "active",
+      "canonical": "half a knot slower than the hoy",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "keep-station",
+          "target": "hoy",
+          "mode": "match",
+          "gainKn": -0.5
+        }
+      },
+      "lexicon": [
+        "half a knot slower than the hoy",
+        "give the hoy half a knot on us",
+        "half a knot less than the hoy",
+        "let the hoy gain half a knot on us",
+        "drop astern of the hoy at half a knot",
+        "the hoy's speed less half a knot"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "own-speed",
+      "section": "station",
+      "status": "active",
+      "canonical": "make four knots",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "keep-speed",
+          "kn": 4
+        }
+      },
+      "lexicon": [
+        "make four knots",
+        "give me four knots",
+        "hold four knots",
+        "keep her at four knots",
+        "slow to four knots",
+        "reduce speed to four knots"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
       "id": "station-astern",
       "section": "station",
       "status": "active",

@@ -14,7 +14,7 @@ import { compassName, describeRelative } from "../core/angles.ts";
 import { beaufortName } from "../weather/beaufort.ts";
 import type { GameEvent, World } from "../orders/world.ts";
 import type { LeadMeasures } from "../exercise/result.ts";
-import { cablesWords, countWords, describeOrder, minutesWords, sectionName, stationWords, type CaptainView } from "./view.ts";
+import { cablesWords, countWords, describeOrder, knotsWords, minutesWords, sectionName, stationWords, type CaptainView } from "./view.ts";
 import { trackedVessel } from "../orders/tracked.ts";
 import type { StationAt } from "../crew/station.ts";
 import { CABLE } from "../core/units.ts";
@@ -120,14 +120,7 @@ function vesselName(world: World, id: unknown): string {
   return trackedVessel(world, String(id))?.name ?? world.objects.find((o) => o.id === id)?.name ?? "her";
 }
 
-/** A speed as said aloud, to the quarter knot: "four knots", "three and a half knots". */
-export function knotsWords(kn: number): string {
-  const quarters = Math.round(kn * 4), whole = Math.floor(quarters / 4), part = quarters % 4;
-  const n = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"][whole] ?? String(whole);
-  const frac = ["", " and a quarter", " and a half", " and three quarters"][part] ?? "";
-  if (whole === 0 && part) return `${["", "a quarter of a", "half a", "three quarters of a"][part]} knot`;
-  return `${n}${frac} knot${whole === 1 && !part ? "" : "s"}`;
-}
+export { knotsWords };
 
 export function describeEvent(e: GameEvent, world: World): string | null {
   const d = e.data ?? {};
@@ -174,7 +167,17 @@ export function describeEvent(e: GameEvent, world: World): string | null {
       return `${capital(name)} ${d.change === "up" ? "hauls her wind" : "bears away"}, sir. I follow her: ${course}.`;
     }
     case "CourseBeyond": return `${capital(vesselName(world, d.vessel))} lies closer to the wind than we can, sir. Full and by: ${compassName(Number(d.steering))}.`;
+    case "SailForSpeed": {
+      // Keeping a vessel's speed, or a speed of our own.
+      const her = d.vessel === undefined ? null : vesselName(world, d.vessel);
+      if (d.more) return `I must make sail to ${her ? `keep pace with ${her}` : "make the speed"}, sir: ${d.preset}.`;
+      return `I must shorten sail ${her ? `not to overrun ${her}` : "to hold the speed"}, sir: ${d.preset}.`;
+    }
     case "SpeedBeyond": {
+      // A speed of our own, with no vessel.
+      if (d.vessel === undefined && d.kn !== undefined) {
+        return d.why === "heels" ? `She'll not make ${knotsWords(Number(d.kn))}, sir, under all the sail she'll bear.` : `She'll not go as slow as ${knotsWords(Number(d.kn))}, sir, even with every sail spilled.`;
+      }
       const name = vesselName(world, d.vessel);
       return d.why === "heels" ? `${capital(name)} has the heels of us, sir, under all the sail she'll bear.` : `We'll overrun ${name}, sir, even with every sail spilled.`;
     }

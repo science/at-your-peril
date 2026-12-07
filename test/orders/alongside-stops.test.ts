@@ -44,16 +44,29 @@ describe("touching a vessel meant to be close", () => {
   });
 
   it("is told once while she rubs along the side: again only for a harder knock, or after twenty seconds clear", () => {
-    const w = edgingDown(3, true);
-    const hits = touches(sail(w, 80));
-    // Three contacts in all: a gentle touch amidships, then within seconds of each other a gentle one and a firm one on the quarter.
-    expect(hits.map((e) => e.data!.how)).toEqual(["gentle", "gentle", "firm"]);
-    const told = hits.filter((e) => describeEvent(e, w));
-    expect(told.map((e) => describeEvent(e, w))).toEqual(["The hoy is against our larboard side, sir.",
-      "The hoy has come against our larboard quarter, sir: a firm knock, and no harm done."]);
-    expect(hits[1]!.significance).toBe(0); // said nothing of, and stops nothing, even in aggressive auto-pause
-    expect(stops(hits)).toEqual([]);
-    expect(stops(hits, "aggressive")).toHaveLength(2);
+    // How the hulls bounce depends on the master's hand that day, so the rule is checked on whatever touches there are.
+    const rank = { gentle: 0, firm: 1, hard: 2 } as const;
+    let quiet = 0, said = 0;
+    for (const turn of [2, 3, 4, 5]) {
+      const w = edgingDown(turn, true);
+      let told: keyof typeof rank | null = null, clearAt: number | null = null;
+      for (const e of sail(w, 80)) {
+        if (e.type === "ContactEnded") clearAt = e.t;
+        if (e.type !== "ContactStarted") continue;
+        const how = e.data!.how as keyof typeof rank;
+        const rubbing = told !== null && (clearAt === null || e.t - clearAt < 20);
+        const silent = rubbing && rank[how] <= rank[told!];
+        expect(e.data!.quiet === true, `turn ${turn}, t=${e.t}: a ${how} touch after a ${told} one`).toBe(silent);
+        expect(describeEvent(e, w) === null).toBe(silent);
+        // Said nothing of, it stops nothing, even in aggressive auto-pause; said, it stops only there (short of a hard blow).
+        expect(interrupts(e, 1, "aggressive")).toBe(!silent);
+        if (how !== "hard") expect(interrupts(e, 1, "normal")).toBe(false);
+        if (silent) quiet++; else { said++; told = how; }
+        clearAt = null;
+      }
+    }
+    expect(said).toBeGreaterThanOrEqual(4);
+    expect(quiet).toBeGreaterThanOrEqual(1);
   });
 
   it("a hard blow stops the game all the same", () => {

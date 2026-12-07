@@ -26,7 +26,7 @@ Type help <topic> for any of these:
   officers   who speaks up and why, answering their questions, silencing them
   trials     the buoy courses: written orders, marks, rounding, penalties, par
   boarding   chase the hoy, lay her aboard at her speed, grapple and board her
-  station    match a vessel's speed or course, keep station on her, close on her or open from her
+  station    match a vessel's speed or course, gain on her, keep station, close, open; hold a speed
   boats      hoist the cutter out and in, send her away under her officer and recall her
   signals    the cutter's flag signals, who reads them, and what happens when they cannot be read
   follow     the exercise: hoist out the cutter, follow her and her signals, recall and hoist her in
@@ -316,7 +316,7 @@ More: docs/player/boarding.md
 
 ## help station: Keeping station
 
-Also found by: match, pace, chase, separate, keep, company, distance, parallel. The guide's page: [Keeping station](station-keeping.md).
+Also found by: match, pace, chase, separate, keep, company, distance, parallel, gain, knots. The guide's page: [Keeping station](station-keeping.md).
 
 ```text
 KEEPING STATION
@@ -325,13 +325,16 @@ Name the vessel (the hoy), or say "her": the vessel being boarded, else the one 
 else the only vessel in sight. If "her" could be more than one, or you name a vessel he cannot
 see, he names those in sight: "Which vessel, sir, the hoy or the cutter?" The master judges her
 course and speed by eye over a minute or so ("I make the hoy four knots, sir, steering W"), then
-works the sails to hold the speed wanted: shivering topsails first, the mizzen topsail aback, then
-a reef in or out, each in its own time.
+makes or shortens sail by his table to the plan that gives the speed (whole sails before reefs,
+and he says so), and shivers topsails and lets fly sheets for the rest.
 
   match speed with the hoy    a sail order: he keeps her where she is, fore and aft, and the
                               helm stays yours. Steer toward her and you close on one bearing
   match course with the hoy   a helm order: he steers her course and follows her when she alters.
                               It keeps no station. "match course and speed with the hoy": both
+  give us a knot on the hoy   her speed and a knot over, no distance held: you gain at that rate.
+                              "half a knot slower than her": under. "match her speed" then holds
+  make four knots             a speed of our own, held with the sails until another sail order
   keep station two cables astern of the hoy
                               he cons: steers and works the sails. Astern is on her track, so
                               you turn where she turned. Also ahead, on her bow, beam or quarter,
@@ -347,8 +350,7 @@ a reef in or out, each in its own time.
                               best he can, easing to half a knot over the last cables. No
                               distance: a cable. "chase the hoy", "make for the hoy" are the same
   separate from the hoy at 1 knot until 3 cables off
-                              the reverse: "open the distance", "draw off", "haul off". No
-                              distance: he goes on opening it until you order otherwise
+                              the reverse: "draw off", "haul off". No distance: until you say
 
 Distances: cables, yards, miles, half pistol shot (20 m), pistol shot (40 m), half musket shot
 (90 m), musket shot (180 m), hail (150 m), point blank (275 m), gunshot (750 m).
@@ -360,8 +362,7 @@ How it goes:
     split it. "The hoy has the heels of us, sir" or "We'll overrun the hoy, sir" if he cannot.
   - On station by a vessel lying still, he heaves to by her; and at once if the vessel you follow
     lowers her sails ahead of you. Given while hove to, an order he cons gets her under way.
-  - While he keeps station the master says nothing of the sail she carries, and the vessel is
-    expected close: the officers do not warn of her, but the cry for touching stands.
+  - On station he is silent about sail, and no officer warns of her; the cry for touching stands.
 More: docs/player/station-keeping.md
 ```
 

@@ -10,9 +10,9 @@
 import { stepAlongside, type AlongsideTask } from "./alongside.ts";
 import { stepStation, type StationTask } from "./station.ts";
 import { stepMatchCourse, type CourseTask } from "./match-course.ts";
-import { release } from "./speed-keeper.ts";
+import { createKeeper, keepSpeed, release, type KeepLimits, type SpeedKeeper } from "./speed-keeper.ts";
 import type { Rng } from "../core/rng.ts";
-import { NAUTICAL_MILE, CABLE } from "../core/units.ts";
+import { NAUTICAL_MILE, CABLE, KNOT } from "../core/units.ts";
 import type { Env } from "../sailing/step.ts";
 import type { ShipClass, ShipState } from "../ship/types.ts";
 import type { CrewEvent, ManoeuvreKind } from "./events.ts";
@@ -49,14 +49,30 @@ export interface CrewState {
   station: StationTask | null;
   /** Steering a vessel's course, "match course with the hoy" (crew/match-course.ts): a helm order of the master's. */
   herCourse: CourseTask | null;
+  /** Holding a speed of our own through the water, "make four knots": the master works the sails for it (crew/speed-keeper.ts). */
+  speed: SpeedTask | null;
   weatherliness: Weatherliness;
   /** A boat's crew (her class's `boat`): they tack and wear her as a boat. Left out for a ship. */
   boat?: boolean;
 }
 
+/** A speed of our own to hold (kn), his keeper, and the sail he may carry for it (the world refreshes it). */
+export interface SpeedTask { kn: number; keeper: SpeedKeeper; limits: KeepLimits }
+
+/** Hold a speed of our own: the helm is left as it is. */
+export function holdSpeed(crew: CrewState, kn: number, limits: KeepLimits): void {
+  crew.speed = { kn, keeper: createKeeper(), limits };
+}
+
+/** His holding of a speed ends: every sail he spilled for it is filled. */
+export function endSpeed(crew: CrewState, ship: ShipState): void {
+  if (crew.speed) release(ship, crew.speed.keeper);
+  crew.speed = null;
+}
+
 export function createCrew(weatherliness: Weatherliness, order: HelmOrder, opts: { boat?: boolean } = {}): CrewState {
   return {
-    helm: createHelm(order), sails: createSailHandling(), manoeuvre: null, task: null, route: null, station: null, herCourse: null, weatherliness,
+    helm: createHelm(order), sails: createSailHandling(), manoeuvre: null, task: null, route: null, station: null, herCourse: null, speed: null, weatherliness,
     ...(opts.boat ? { boat: true } : {}),
   };
 }
@@ -106,6 +122,7 @@ export function stepCrew(crew: CrewState, ship: ShipState, env: Env, dt: number,
     }
   }
   if (crew.herCourse && !crew.manoeuvre) events.push(...stepMatchCourse(crew, crew.herCourse, ship, env, dt));
+  if (crew.speed && cls && !crew.manoeuvre) events.push(...keepSpeed(crew.speed.keeper, crew, ship, cls, env, crew.speed.kn * KNOT, dt, crew.speed.limits));
   steer(crew.helm, ship, env, dt, rng);
   return events;
 }

@@ -10,7 +10,7 @@ import type { Intent, IntentKind } from "../orders/directive.ts";
 import { parseCourse } from "./compass.ts";
 import { findDistance, parseDistance } from "../core/distance.ts";
 import { herVessel, whichVessel, type ParseContext } from "./context.ts";
-import { parseAmount, parseMark, parsePreset, parseRelative, parseSide, readStationWords } from "./slots.ts";
+import { parseAmount, parseMark, parsePreset, parseRelative, parseSide, readGain, readOwnSpeed, readStationWords } from "./slots.ts";
 import type { StationMode } from "../crew/station.ts";
 import { POINT } from "../core/angles.ts";
 import type { SailChange } from "../ship/plans.ts";
@@ -37,6 +37,8 @@ interface Frame {
    * this verb only when the reader takes the words, so a line it cannot read is asked about as before.
    */
   shared?: true;
+  /** With the phrase "": the reader takes the clause whole, verb and all, so what it finds missing is asked about, as after a verb at the start. */
+  whole?: true;
 }
 
 /** Words that add nothing to an order once its verb is known. */
@@ -272,6 +274,29 @@ const FRAMES: Frame[] = [
     read: stationOrder("station"),
   },
   {
+    // A speed over or under a vessel's: the whole clause, in many shapes ("give us a knot on the hoy", "half a knot slower than her").
+    verb: "keep-station",
+    phrases: [""],
+    keepsHer: true,
+    whole: true,
+    read: (rest, ctx) => {
+      const g = readGain(rest, ctx);
+      if (!g) return null;
+      if (g.vessel && !ctx.vessels?.includes(g.vessel)) return null;
+      const target = g.vessel ?? herVessel(ctx);
+      return target ? { kind: "keep-station", target, mode: "match", gainKn: g.gainKn } : { missing: whichVessel(ctx) };
+    },
+  },
+  {
+    // A speed of our own: "make four knots".
+    verb: "keep-speed",
+    phrases: [""],
+    read: (rest) => {
+      const kn = readOwnSpeed(rest);
+      return kn === null ? null : { kind: "keep-speed", kn };
+    },
+  },
+  {
     // "Follow her motions": only with the word, so that "follow the hoy two cables astern" stays the master's station.
     verb: "keep-station",
     phrases: ["follow the motions of", "follow motions of"],
@@ -479,7 +504,7 @@ export function parseClause(text: string, ctx: ParseContext): ClauseParse {
       let rest: string, atStart: boolean;
       if (phrase === "") {
         rest = text;
-        atStart = false;
+        atStart = f.whole === true;
       } else {
         const m = new RegExp(`(?:^|\\s)${escape(phrase)}(?=\\s|$)`).exec(text);
         if (!m) continue;

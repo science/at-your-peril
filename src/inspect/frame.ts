@@ -458,6 +458,8 @@ export interface ShipFrame {
    * her (m; less than 0, ahead), the gap rail to rail (m), and his spill ladder.
    */
   alongside?: AlongsideFrame;
+  /** A speed of our own that the master holds (added 2026-12-06; absent when he holds none). */
+  speedKept?: SpeedKeptFrame;
 }
 
 export interface AlongsideFrame {
@@ -492,7 +494,12 @@ export interface StationFrame {
   onStation: boolean;
   /** "Follow her motions" (added 2026-12-06): the officer of the watch cons her, this late with the helm (s). */
   lateS?: number;
+  /** Matching her speed with so much over, or under (less than 0), in knots (added 2026-12-06; absent when he holds her distance). */
+  gainKn?: number;
 }
+
+/** A speed of our own that the master holds ("make four knots"): the speed (kn), his spill ladder, and what he has said he cannot do. */
+export interface SpeedKeptFrame { kn: number; spill: { rung: number; of: number; pending: boolean }; cannot: "heels" | "overrun" | null }
 
 const MAST_ORDER: MastId[] = ["bowsprit", "fore", "main", "mizzen"];
 
@@ -720,6 +727,7 @@ function shipFrame(world: World, v: Vessel): ShipFrame {
     station: stationFrame(world, crew.station),
     herCourse: herCourseFrame(world, crew.herCourse),
     ...(crew.task?.kind === "alongside" ? { alongside: alongsideFrame(world, crew.task, ship) } : {}),
+    ...(crew.speed ? { speedKept: { kn: crew.speed.kn, spill: { rung: crew.speed.keeper.rung, of: crew.speed.keeper.ladder.length, pending: crew.speed.keeper.pending !== null }, cannot: crew.speed.keeper.cannot } } : {}),
   };
 }
 
@@ -769,6 +777,7 @@ function stationFrame(world: World, st: StationTask | null): StationFrame | null
     cannot: st.keeper.cannot,
     onStation: st.reported,
     ...(st.late ? { lateS: st.late } : {}),
+    ...(st.gainKn !== undefined ? { gainKn: st.gainKn } : {}),
   };
 }
 

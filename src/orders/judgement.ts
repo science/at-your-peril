@@ -27,7 +27,7 @@ import { measurePlan, tabledPlan } from "../trials/sail-table.ts";
 import { BEAUFORT, beaufortForce } from "../weather/beaufort.ts";
 import type { Vessel, World } from "./world.ts";
 import { ours } from "./world.ts";
-import type { KeepLimits } from "../crew/speed-keeper.ts";
+import type { KeepLimits, PlanSpeed } from "../crew/speed-keeper.ts";
 
 /** A larger plan must gain more than this to be worth its strain and its handling. */
 export const SAME_SPEED_KN = 0.1;
@@ -138,7 +138,37 @@ export function stationLimits(world: World, v: Vessel = ours(world)): KeepLimits
   const meanKn = toKnots(world.wind.meanSpeed);
   const ceiling = v === ours(world) ? recommendSail(world).preset : "all plain sail";
   const floor = v.cls.sailLadder.includes("close-reefed topsails") ? "close-reefed topsails" : v.cls.sailLadder[v.cls.sailLadder.length - 3] ?? ceiling;
-  return { ceiling, floor, windKn: meanKn, topKn: designWindKn(meanKn) };
+  const plans = v === ours(world) ? planSpeeds(world, floor) : null;
+  return { ceiling, floor, windKn: meanKn, topKn: designWindKn(meanKn), ...(plans ? { plans } : {}) };
+}
+
+/**
+ * The master's table read for the present wind and the course steered (alongside-by-hand.md, A1):
+ * every plan he may carry (no spar past its rating at the top of the force, within a trial's sail
+ * terms, and no less than `floor`) with the speed it gives her now. The table holds each plan's
+ * speed at the top of each force; the present wind lies between the tops of two forces, and her
+ * speed is taken in proportion between them (within a tenth of a knot of a steady trial). Null
+ * when the class has no table, or it is stale: then he feels his way along the ladder.
+ */
+export function planSpeeds(world: World, floor: string): PlanSpeed[] | null {
+  const { cls, crew } = ours(world);
+  const windKn = toKnots(world.wind.meanSpeed), force = beaufortForce(windKn);
+  const twa = pointOfSail(steeredTwa(world), crew.weatherliness.closeHauledTwa);
+  const terms = sailTerms(world);
+  const least = presetArea(cls, floor);
+  const top = BEAUFORT[force]!.maxKn, below = force > 0 ? BEAUFORT[force - 1]!.maxKn : 0;
+  const share = top > below ? Math.max(0, Math.min(1, (windKn - below) / (top - below))) : 1;
+  const out: PlanSpeed[] = [];
+  for (const preset of presetNames(cls)) {
+    if (presetArea(cls, preset) < least || (terms && !presetWithin(cls, preset, terms))) continue;
+    const at = tabledPlan(cls, preset, force, twa);
+    if (!at) return null;
+    if (at[1] > 1) continue; // more than she can carry at the top of this force
+    const under = force > 1 ? tabledPlan(cls, preset, force - 1, twa)?.[0] : 0;
+    if (under === undefined) return null;
+    out.push({ preset, speedKn: under + (at[0] - under) * share });
+  }
+  return out.length ? out : null;
 }
 
 /** What the master would carry now, from the mean wind (not each gust) and the course steered. */

@@ -693,7 +693,7 @@ function acknowledge(spec: OrderSpec, world: World, canvas: number): string {
       return `Lay ${spec.name} aboard, aye aye, sir.${task?.kind === "alongside" ? ` ${layAboardPlan(world, task, spec.side !== undefined)}` : ""}`;
     }
     case "shiver": return `Shiver ${spec.name}, aye aye, sir.`;
-    case "keep-station": case "match-course": { const words = describeOrder(spec); return `${words.charAt(0).toUpperCase()}${words.slice(1)}, aye aye, sir.`; }
+    case "keep-station": case "match-course": case "keep-speed": { const words = describeOrder(spec); return `${words.charAt(0).toUpperCase()}${words.slice(1)}, aye aye, sir.`; }
     case "quarters": return spec.beat === "to" ? `Beat to quarters, aye aye, sir! She'll be cleared for action in ${minutesWords(CLEAR_FOR_ACTION)}.` : "Beat the retreat, aye aye, sir.";
   }
 }

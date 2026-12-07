@@ -507,8 +507,8 @@ function checks(world: World, twa: number): Seen[] {
 
   // The sail plan: under "all she can carry" the master sees to it himself; the captain's own plan,
   // under the same conditions, is his choice.
-  // Keeping station, he holds her speed with the sail himself.
-  if (carryingSail(world) || ours(world).crew.station || o.captainSailAt > o.conditionsAt) return out;
+  // Keeping station, or holding a speed of our own, he works the sail for it himself.
+  if (carryingSail(world) || ours(world).crew.station || ours(world).crew.speed || o.captainSailAt > o.conditionsAt) return out;
   let judged: SailJudgement | null = null;
   const judge = () => (judged ??= recommendSail(world));
   const current = presetSet(ship, cls);

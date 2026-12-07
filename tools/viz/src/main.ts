@@ -545,7 +545,14 @@ function officersPanel(frame: Frame): void {
   if (st) {
     const reckoned = st.estimate ? `makes her ${st.estimate.speedKn.toFixed(1)} kn, ${Math.round(st.estimate.course)}°` : "judging her";
     const spill = st.spill.rung > 0 ? `spill ${st.spill.rung} of ${st.spill.of}` : "all drawing";
-    rows.push(`<div class="finding">${st.lateS ? `officer of the watch (${st.lateS} s late), following` : `master: ${st.mode} on`} ${esc(st.name)}${st.onStation ? ", on station" : ""}<br><span class="dim">${reckoned}; wants ${st.wantKn.toFixed(1)} kn; ${spill}${st.spill.pending ? ", changing" : ""}${st.cannot ? `; ${st.cannot === "heels" ? "she has the heels of us" : "we overrun her"}` : ""}</span></div>`);
+    const gain = st.gainKn === undefined ? "" : ` (${Math.abs(st.gainKn)} kn ${st.gainKn > 0 ? "over" : "under"} her speed)`;
+    rows.push(`<div class="finding">${st.lateS ? `officer of the watch (${st.lateS} s late), following` : `master: ${st.mode} on`} ${esc(st.name)}${gain}${st.onStation ? ", on station" : ""}<br><span class="dim">${reckoned}; wants ${st.wantKn.toFixed(1)} kn; ${spill}${st.spill.pending ? ", changing" : ""}${st.cannot ? `; ${st.cannot === "heels" ? "she has the heels of us" : "we overrun her"}` : ""}</span></div>`);
+  }
+  // A speed of our own (absent when he holds none, and in older recordings).
+  const sk = frame.ships[0]?.speedKept;
+  if (sk) {
+    const spill = sk.spill.rung > 0 ? `spill ${sk.spill.rung} of ${sk.spill.of}` : "all drawing";
+    rows.push(`<div class="finding">master: holding ${sk.kn} kn<br><span class="dim">${spill}${sk.spill.pending ? ", changing" : ""}${sk.cannot ? `; ${sk.cannot === "heels" ? "she will not make it" : "she will not go so slow"}` : ""}</span></div>`);
   }
   // Laying a vessel aboard, or keeping her alongside (absent when he is not, and in older recordings).
   const al = frame.ships[0]?.alongside;

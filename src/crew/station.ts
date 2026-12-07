@@ -39,6 +39,8 @@ export interface StationOrder {
   /** Closing or separating: the rate (kn; none given, the best he can, easing near the end) and the distance to stop at (m). */
   rateKn?: number;
   until?: number;
+  /** Matching her speed with so much over (kn; under, less than 0): he holds no distance, and the frigate gains on her or drops back at that rate. */
+  gainKn?: number;
   /**
    * A station astern conned by the officer of the watch, who follows her motions: he is this late (s) with
    * the helm. He steers for where the station would be had it gone on as it went that long ago, so on a
@@ -57,7 +59,7 @@ export interface StationTask extends StationOrder {
   keeper: SpeedKeeper;
   /** Conned by the master (all but matching her speed). */
   conned: boolean;
-  /** Matching: her distance ahead of us along our heading to hold (m), fixed once he has her figure. */
+  /** Matching: her distance ahead of us along our heading to hold (m), as it was when he was told. */
   ahead?: number;
   /** Closing or separating: the line from her to us in her frame (unit, ahead and to starboard), and the station's distance along it now (m). */
   line?: { ahead: number; starboard: number };
@@ -115,6 +117,11 @@ export function stepStation(crew: CrewState, task: StationTask, ship: ShipState,
   task.t += dt;
   observe(task.est, task.t, ship, task.target);
   const est = task.est;
+  if (!task.conned && task.ahead === undefined) {
+    // Matching her speed: the distance he holds is the one he sees when he is told, not the one a minute later when he has her figure.
+    const H0 = (ship.heading * Math.PI) / 180;
+    task.ahead = (task.target.x - ship.x) * Math.sin(H0) + (task.target.y - ship.y) * Math.cos(H0);
+  }
   if (!est.ready) return [];
   const events: CrewEvent[] = [];
   if (!task.judged) {
@@ -139,7 +146,8 @@ export function stepStation(crew: CrewState, task: StationTask, ship: ShipState,
     // Matching: her distance ahead of us along our heading, held.
     const ahead = (her.x - ship.x) * h.x + (her.y - ship.y) * h.y;
     task.ahead ??= ahead;
-    const corr = clamp((ahead - task.ahead) * K_MATCH, MAX_MATCH_KN * KNOT);
+    // With so much over or under her speed, no distance is held: her speed along our heading, and the amount.
+    const corr = task.gainKn !== undefined ? task.gainKn * KNOT : clamp((ahead - task.ahead) * K_MATCH, MAX_MATCH_KN * KNOT);
     const want = v.x * h.x + v.y * h.y + corr - (env.current.east * h.x + env.current.north * h.y);
     task.view = { point: null, want: Math.max(0, want) };
     events.push(...keepSpeed(task.keeper, crew, ship, cls, env, Math.max(0, want), dt, task.limits));

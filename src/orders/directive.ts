@@ -66,7 +66,11 @@ export type Intent =
    */
   | { kind: "keep-station"; target: string; mode: StationMode; position?: StationPosition; rateKn?: number; until?: number;
       /** "Follow her motions": a station astern in her wake, the helm the officer of the watch's. */
-      follow?: true }
+      follow?: true;
+      /** Matching her speed with so much over (or under, less than 0), in knots: "give us a knot on the hoy". No distance is held. */
+      gainKn?: number }
+  /** A speed of our own through the water, held by the master with the sails: "make four knots". */
+  | { kind: "keep-speed"; kn: number }
   /**
    * Steer a vessel's course: "match course with the hoy", "steer her course". With `speed`, match her
    * speed as well ("match course and speed with the hoy"): the two orders together.

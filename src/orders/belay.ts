@@ -20,7 +20,7 @@
 import { toKnots } from "../core/units.ts";
 import { orderSailWork, type SailTarget } from "../crew/sail-handling.ts";
 import { ceaseFiring } from "./firing.ts";
-import { belay, stopStation } from "./orders.ts";
+import { belay, stopSpeed, stopStation } from "./orders.ts";
 import { trackedVessel } from "./tracked.ts";
 import type { OrderSpec } from "./types.ts";
 import { envOf, ours, type World } from "./world.ts";
@@ -54,11 +54,12 @@ function helmLabel(spec: OrderSpec): string {
 function sailLabel(spec: OrderSpec): string {
   if (spec.kind === "carry-sail") return "carrying sail";
   if (spec.kind === "keep-station") return `matching ${possessive(spec.name)} speed`;
+  if (spec.kind === "keep-speed") return "keeping the speed";
   return "the sail";
 }
 
 /** A piece of the master's work on a vessel: what it is called, and again when the vessel has just been named ("her"). */
-export interface VesselWork { key: "alongside" | "station" | "her-course" | "speed"; label: string; again: string }
+export interface VesselWork { key: "alongside" | "station" | "her-course" | "speed" | "own-speed"; label: string; again: string }
 
 /**
  * The master's work on a vessel that is in hand: laying her aboard or keeping her alongside, a
@@ -78,6 +79,7 @@ export function vesselWork(world: World): VesselWork[] {
   if (st?.conned) both("station", (her) => (st.mode === "close" ? `closing ${her}` : st.mode === "separate" ? `opening from ${her}` : `keeping station on ${her}`), st.vessel);
   if (crew.herCourse) both("her-course", (_, hers) => `steering ${hers} course`, crew.herCourse.vessel);
   if (st && !st.conned) both("speed", (_, hers) => `matching ${hers} speed`, st.vessel);
+  if (crew.speed) out.push({ key: "own-speed", label: "keeping the speed", again: "keeping the speed" });
   return out;
 }
 
@@ -115,6 +117,7 @@ export function belayThing(world: World, key: BelayKey): void {
       const o = v.sailOrder;
       if (!o) return;
       if (v.crew.station && !v.crew.station.conned) stopStation(world, v); // matching her speed: the sails he spilled are filled
+      stopSpeed(v); // and so for a speed of our own
       if (v.sailOrder) { v.sailOrder.status = "belayed"; v.sailOrder = null; }
       leaveSailsAsTheyAre(world);
       return;

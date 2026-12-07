@@ -51,6 +51,26 @@ The same goes for laying a vessel aboard.
   are from her. To come alongside by hand from there, give a small helm order toward her
   ("starboard 5"): the helm is yours again, he goes on matching her speed, and you close on a
   steady bearing.
+- **A knot over her speed, or under it.** `give us a knot on the hoy`, `give me half a knot on
+  her`, `a knot faster than the hoy`, `gain on her at half a knot`, `draw ahead of her at half a
+  knot`, `forereach on her by a knot`, `her speed and a knot over`. Under: `give the hoy a knot on
+  us`, `half a knot slower than her`, `a knot less than the hoy`, `let her gain half a knot on us`,
+  `drop astern of her at a knot`, `her speed less half a knot`.
+  This is matching her speed with an amount added or taken away. It is a sail order, and the helm
+  stays yours. The master holds no distance: he makes her speed along your heading, plus or minus
+  the amount, so you gain on her or drop back at that rate for as long as the order stands. He
+  says it back as he understood it: "A knot over the hoy's speed, aye aye, sir." When you are
+  where you want to be, `match her speed` holds the distance you have reached.
+  It differs from `close on the hoy at a knot`. Closing is an order he cons: he takes the helm,
+  steers along the line of bearing and stops at a distance. A knot on her leaves the helm with
+  you and stops nowhere.
+- **A speed of our own.** `make four knots`, `give me five knots`, `hold six knots`, `keep her at
+  four knots`, `slow to three knots`, `reduce speed to four knots`.
+  No vessel is named. The master holds that speed through the water with the sails, by the same
+  means as he matches a vessel's: sail made or shortened by his table, and sails spilled for the
+  rest. The helm stays yours. If she cannot do it he says so: "She'll not make 13 knots, sir,
+  under all the sail she'll bear." or "She'll not go as slow as one knot, sir, even with every
+  sail spilled."
 - **Keep station on her.** `keep station two cables astern of the hoy`, `keep station on her lee
   beam, half a cable off`, `take station on the hoy's weather quarter`, `keep station a cable on
   her starboard bow`.
@@ -94,7 +114,8 @@ Cables (a tenth of a sea mile, about 185 m), yards and miles, or the period's wo
 - point blank: 275 m
 - gunshot: 750 m
 
-Rates are in knots: "at a knot", "at half a knot", "at 1.5 knots".
+Rates and amounts of speed are in knots: "a knot", "half a knot", "a quarter of a knot", "1.5
+knots".
 
 ## How the master does it
 
@@ -102,11 +123,27 @@ Rates are in knots: "at a knot", "at half a knot", "at 1.5 knots".
   about 45 seconds, tells you what he makes of her: "I make the hoy four knots, sir, steering W."
   Until then he holds the sail as it is. His figure lags when she turns or changes speed. If she
   is barely moving he says "The hoy is making next to no way, sir."
-- **Small changes are quick, large ones take time.** To lose a little way he shivers the mizzen
-  topsail, then backs it, then shivers the main topsail, the spanker and the fore topsail, in that
-  order. Each yard takes about ten seconds to brace round, and the ship a minute or two to answer.
-  When spilling is not enough, or he has spilled everything and is still too fast, he takes in or
-  shakes out a reef, or changes the sail plan, at the hands' own pace.
+- **He chooses the sail by his table.** The master has a table of the speed each sail plan gives
+  her, for each strength of wind and each angle to it. Once he has the vessel's figure he compares
+  the speed wanted with what the sail in hand gives. If the sail in hand gives too little, he
+  orders at once the smallest plan that gives the speed with a knot to spare, and says so: "I must
+  make sail to keep pace with the hoy, sir: topsails." If it gives far more than he could lose by
+  spilling, he shortens to that plan: "I must shorten sail not to overrun the hoy, sir: topsails."
+  These reports do not stop the game, and he does not ask leave. He takes a plan of whole sails
+  before one that needs a reef: whole topsails are set from bare poles in about three minutes, a
+  reefed plan takes about a quarter of an hour.
+- **He trims the rest by spilling.** The spare knot he loses by spilling sails, in this order: the
+  mizzen topsail shivered, then backed; the main topsail shivered; the spanker's sheet let fly;
+  the fore topsail shivered; the staysails' sheets let fly; the headsails' sheets let fly. Each
+  yard takes about ten seconds to brace round, and the ship a minute or two to answer, so he
+  changes one thing and waits to see what it gave. If he finds he has held three or more of these
+  spilled for about three minutes, and a smaller plan gives the speed, he shortens sail to it
+  instead of going on with half his canvas shaking. With everything spilled and still too fast,
+  he shortens sail again, or tells you she will overrun.
+- **The distance he holds is the one at the order.** Matching her speed, he measures how far ahead
+  or astern of her you were at the moment you gave the order, and works back to it if the ship
+  ran on or dropped back while the sail was changing. He corrects at no more than a knot, so half
+  a cable lost takes about a minute and a half to regain.
 - **He keeps within what is safe.** He never sets more sail than he judges she can carry, and
   never shivers canvas in a wind that would split it. If he cannot keep up: "The hoy has the heels
   of us, sir, under all the sail she'll bear." If he cannot slow enough: "We'll overrun the hoy,
@@ -128,7 +165,10 @@ Each order stands until another ends it. A helm order (a course, a turn, tack, w
 ones he cons and leaves the helm to you; he fills every sail he spilled. It ends his steering of
 her course as well, and leaves his matching of her speed. Any sail order ends every station
 order, and leaves his steering of her course. Matching her speed leaves your helm orders alone.
-"Lay her aboard" and "heave to" end a station too, and his steering of her course. If she is
+A speed of our own is a sail order as well: any other sail order ends it, and it ends his matching
+of a vessel's speed.
+"Lay her aboard" and "heave to" end a station too, his steering of her course, and a speed of
+our own. If she is
 lashed alongside or lost from sight, his work is done; so it is when your own boat, kept station
 on, is hoisted in.
 

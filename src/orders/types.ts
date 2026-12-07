@@ -60,7 +60,14 @@ export type OrderSpec =
    */
   | { kind: "keep-station"; target: string; name: string; mode: StationMode; at?: StationAt; rateKn?: number; until?: number;
       /** "Follow her motions": the officer of the watch cons her in the vessel's wake, a little late with the helm. */
-      follow?: true }
+      follow?: true;
+      /** Matching her speed (mode "match") with so much over, or under (less than 0), in knots: he holds no distance, and the frigate gains or drops back at that rate. */
+      gainKn?: number }
+  /**
+   * Hold a speed of our own through the water (kn): the master works the sails for it, as he does to
+   * match a vessel's speed. A sail order, standing until another sail order ends it.
+   */
+  | { kind: "keep-speed"; kn: number }
   /**
    * Steer a vessel's course (by id; docs/design/alongside-by-hand.md, A5): the master keeps the helm on the
    * course he makes her to be steering, and follows her when she alters. A helm order, standing until

@@ -239,6 +239,65 @@ const POSITIONS: RegExp[] = [
   new RegExp(`(?:^| )(?:(${DIST}) )?(abeam)(?: of)?(?: (?:at )?(${DIST})(?: off)?)?(?= |$)`),
 ];
 
+const KNOTS = `(${AMOUNT_WORDS}) knots?`;
+const LEAD = "(?:(?:make|keep|hold|go|sail|run|do|maintain) )?";
+/** Her speed and so much over: "@" stands for the vessel. */
+const OVER: RegExp[] = [
+  `^give (?:me )?${KNOTS} (?:on|over|upon) @$`,
+  `^${LEAD}${KNOTS} (?:more than|faster than|quicker than|over|above|better than) @(?: speed)?$`,
+  `^gain (?:on|upon) @ (?:at|by) ${KNOTS}$`,
+  `^gain ${KNOTS} (?:on|upon) @$`,
+  `^(?:draw|pull|go|forge) ahead of @ (?:at|by) ${KNOTS}$`,
+  `^fore ?reach (?:on|upon) @ (?:at|by) ${KNOTS}$`,
+  `^@ speed (?:and|plus) ${KNOTS}(?: over| more)?$`,
+].map((x) => new RegExp(x));
+/** Her speed less so much. */
+const UNDER: RegExp[] = [
+  `^give @ ${KNOTS} (?:on|over|upon)(?: us| me)?$`,
+  `^${LEAD}${KNOTS} (?:less than|slower than|under|below) @(?: speed)?$`,
+  `^let @ gain ${KNOTS}(?: on| upon)?(?: us)?$`,
+  `^let @ gain(?: on| upon)?(?: us)? (?:at|by) ${KNOTS}$`,
+  `^(?:drop|fall) astern of @ (?:at|by) ${KNOTS}$`,
+  `^@ speed (?:less|minus) ${KNOTS}$`,
+].map((x) => new RegExp(x));
+
+/**
+ * A speed relative to a vessel's (alongside-by-hand.md, A10): "give us a knot on the hoy", "half a
+ * knot slower than her". The whole clause is read, the vessel by name or as "her" (`vessel`
+ * undefined: the caller says which she is). `gainKn` is over her speed, or under it (less than 0).
+ */
+export function readGain(text: string, ctx: ParseContext): { vessel?: string; gainKn: number } | null {
+  let t = ` ${text} `, vessel: string | undefined;
+  const names = ctx.marks.flatMap((m) => mentions(m).map((n) => ({ id: m.id, n }))).sort((a, b) => b.n.length - a.n.length);
+  for (const { id, n } of names) {
+    const re = new RegExp(` (?:the )?${escapeRe(n)}(?:'s)?(?= )`);
+    if (re.test(t)) { t = t.replace(re, " @"); vessel = id; break; }
+  }
+  if (vessel === undefined) {
+    if (!/ (?:her|she|hers) /.test(t)) return null;
+    t = t.replace(/ (?:her|she|hers) /, " @ ");
+  }
+  t = t.trim().replace(/ +/g, " ");
+  for (const [list, sign] of [[OVER, 1], [UNDER, -1]] as const) {
+    for (const re of list) {
+      const m = re.exec(t);
+      if (m) return { ...(vessel === undefined ? {} : { vessel }), gainKn: sign * amountWord(m[1]!) };
+    }
+  }
+  return null;
+}
+
+const OWN_SPEED = new RegExp(
+  "^(?:(?:make|give|hold|keep|maintain|do|go|steady)(?: me)?(?: at| to)?|(?:bring|slow|ease|reduce|increase|work up|work)(?: speed)?(?: down| up)?(?: to)?)"
+  + " (?:a speed of |speed of )?(\\d+(?:\\.\\d+)?) knots?(?: through the water| by the log)?$");
+/** A speed of our own, through the water: "make four knots", "hold her at 3.5 knots" ("her" and "us" are gone from the words by now). */
+export function readOwnSpeed(text: string): number | null {
+  const m = OWN_SPEED.exec(text);
+  if (!m) return null;
+  const kn = Number(m[1]);
+  return kn > 0 && kn <= 15 ? kn : null;
+}
+
 /** What a station order's words hold, once its verb is taken away: the vessel, a rate, a distance, a station. */
 export interface StationWords {
   vessel?: string;

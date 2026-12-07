@@ -326,6 +326,8 @@ export function stepWorld(world: World): GameEvent[] {
   followQuarry(world, me, env);
   followStation(world, me);
   followCourse(world, me);
+  // Holding a speed of our own: the sail he may carry for it, as the wind and the course stand now.
+  if (me.crew.speed && Math.floor(world.t / STATION_LIMITS_EVERY) !== Math.floor((world.t - DT) / STATION_LIMITS_EVERY)) me.crew.speed.limits = stationLimits(world, me);
   const crewEvents = stepCrew(me.crew, me.ship, env, DT, world.rng, me.cls);
   const prev = { x: me.ship.x, y: me.ship.y, heading: me.ship.heading };
   const tel = stepShip(me.ship, me.cls, env, DT, world.rng);
@@ -448,9 +450,10 @@ function followCourse(world: World, v: Vessel): void {
 function stationNamed(v: Vessel, e: GameEvent): GameEvent {
   if (e.type === "CourseMatched" || e.type === "CourseBeyond") return v.crew.herCourse ? { ...e, data: { ...e.data, vessel: v.crew.herCourse.vessel } } : e;
   if (e.type === "AlongsidePhase") return v.crew.task?.kind === "alongside" ? { ...e, data: { ...e.data, vessel: v.crew.task.vessel } } : e;
-  if (e.type !== "VesselJudged" && e.type !== "OnStation" && e.type !== "SpeedBeyond") return e;
+  if (e.type !== "VesselJudged" && e.type !== "OnStation" && e.type !== "SpeedBeyond" && e.type !== "SailForSpeed") return e;
   const st = v.crew.station;
-  if (!st) return e;
+  // No station: the speed is one of our own, and the report names it.
+  if (!st) return v.crew.speed && e.type !== "VesselJudged" && e.type !== "OnStation" ? { ...e, data: { ...e.data, kn: v.crew.speed.kn } } : e;
   return { ...e, data: { ...e.data, vessel: st.vessel, ...(st.at ? { at: st.at } : {}), ...(st.until !== undefined ? { until: st.until } : {}) } };
 }
 
@@ -543,7 +546,7 @@ function fromExercise(e: ExerciseEvent): GameEvent {
 }
 
 const CREW_SIGNIFICANCE: Record<CrewEvent["type"], GameEvent["significance"]> = {
-  SailHandled: 0, SailPlanSet: 1, ManoeuvrePhase: 0, ManoeuvreCompleted: 1, MissedStays: 2, WearsInstead: 1, MarkReached: 1, Alongside: 2, AlongsidePhase: 1, SpeedBeyond: 2, VesselJudged: 1, OnStation: 1, CourseMatched: 1, CourseBeyond: 2, RouteLegDone: 0, RouteDone: 1,
+  SailHandled: 0, SailPlanSet: 1, ManoeuvrePhase: 0, ManoeuvreCompleted: 1, MissedStays: 2, WearsInstead: 1, MarkReached: 1, Alongside: 2, AlongsidePhase: 1, SpeedBeyond: 2, SailForSpeed: 1, VesselJudged: 1, OnStation: 1, CourseMatched: 1, CourseBeyond: 2, RouteLegDone: 0, RouteDone: 1,
 };
 
 function fromCrew(t: number, e: CrewEvent): GameEvent {
@@ -625,7 +628,7 @@ const SQUARE_GROUPS = ["fore", "main", "mizzen"] as const;
  * under the master's pilotage, the start crossed, the station taken. Normal auto-pause lets these
  * pass; aggressive auto-pause stops for them as for anything else.
  */
-const ROUTINE_EVENTS = new Set(["SailPlanSet", "ManoeuvreCompleted", "MarkRounded", "GatePassed", "StartCrossed", "StationTaken", "SailShifted", "ClearedForAction", "GunsCastLoose", "GunsRunOut", "GunsSecured", "GunsLoaded", "ShotsFired", "ShotStruck", "CourseMatched", "VesselJudged", "GrapnelThrown", "AlongsidePhase"]);
+const ROUTINE_EVENTS = new Set(["SailPlanSet", "ManoeuvreCompleted", "MarkRounded", "GatePassed", "StartCrossed", "StationTaken", "SailShifted", "ClearedForAction", "GunsCastLoose", "GunsRunOut", "GunsSecured", "GunsLoaded", "ShotsFired", "ShotStruck", "CourseMatched", "VesselJudged", "GrapnelThrown", "AlongsidePhase", "SailForSpeed"]);
 /**
  * Orders that end in a settled state the ship simply keeps: sail set, a course steadied on, a tack
  * or wear done, hove to. Orders with an objective (a mark, a distance, the course) end in a decision,
@@ -720,6 +723,7 @@ function updateOrders(world: World, v: Vessel, crewEvents: CrewEvent[], tel: Tel
     case "carry-sail":
     case "handle-sail":
     case "keep-station": // standing: on station, he keeps it
+    case "keep-speed": // standing: a speed of our own
     case "match-course": // standing: her course, as long as she steers one
       break;
   }

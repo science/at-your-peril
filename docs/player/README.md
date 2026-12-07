@@ -24,7 +24,8 @@ and `help <topic>` (for example `help officers`) for one subject. Each topic nam
 6. [Sea trials](sea-trials.md): the timed buoy courses, their rules, penalties and par.
 7. [Boarding the hoy](boarding.md): chase her, lay her aboard at her speed, grapple and board.
 8. [Keeping station](station-keeping.md): match a vessel's speed, keep station on her, close on
-   her or open the distance, at a rate and to a distance.
+   her or open the distance, at a rate and to a distance; a knot over or under her speed; a speed
+   of your own.
 9. [The ship's boats](boats.md): hoisting the cutter out and in, how she may be stove, sending
    her away under her officer, following her and recalling her.
 10. [Signals](signals.md): the cutter's flag signals, the lookout and the signal midshipman,

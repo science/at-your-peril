@@ -66,6 +66,7 @@ function compileIntent(world: World, i: Intent): OrderSpec | OrderSpec[] | strin
       if (i.kind === "make-for" && o?.motion?.state === "under way") return { kind: "keep-station", target: i.target, name, mode: "close" };
       return { kind: i.kind, target: i.target, name };
     }
+    case "keep-speed": return { kind: "keep-speed", kn: i.kn };
     case "keep-station": {
       const v = trackedVessel(world, i.target);
       if (!v) {
@@ -81,6 +82,7 @@ function compileIntent(world: World, i: Intent): OrderSpec | OrderSpec[] | strin
         return { ...spec, at: { astern }, follow: true };
       }
       if (i.position) spec.at = stationAt(world, v, i.position);
+      if (i.gainKn !== undefined && i.mode === "match") spec.gainKn = i.gainKn;
       if (i.rateKn !== undefined) spec.rateKn = i.rateKn;
       if (i.until !== undefined) spec.until = i.until;
       return spec;

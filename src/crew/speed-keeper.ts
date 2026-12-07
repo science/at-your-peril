@@ -16,6 +16,14 @@
  * - **He never shivers canvas past its limit:** a rung that would is not used, so in strong winds
  *   he shortens sail sooner.
  * - **When he cannot,** he says so once: she has the heels of us, or we shall overrun her.
+ * - **By his table** (docs/design/alongside-by-hand.md, A1), when he has one for this wind and
+ *   course (`KeepLimits.plans`): he chooses the plan the speed needs and does not feel his way a
+ *   step at a time. It is the least plan that gives the speed and a knot over, the knot being what
+ *   he spills to hold her speed exactly. He takes whole sails in or sets them, and does not reef
+ *   while that will do: a reef takes the topmen a quarter of an hour with the sail spilled. He
+ *   chooses when first given the speed (taking over any sail work in hand), when his spilling is
+ *   at an end, and when three rungs or more have been spilled for three minutes. He says what he
+ *   sets, and says at once when the most he may carry will not give the speed.
  *
  * The constants are his skill's hooks for later (`ships-company.md`).
  */
@@ -23,16 +31,19 @@ import { toKnots } from "../core/units.ts";
 import { floggingLimit } from "../sailing/canvas.ts";
 import type { Env } from "../sailing/step.ts";
 import { nextPlan, type SailMap } from "../ship/plans.ts";
+import { planSailArea, presetArea, resolvePreset } from "../ship/ship.ts";
 import type { ShipClass, ShipState, TrimGroupId } from "../ship/types.ts";
 import type { CrewEvent } from "./events.ts";
 import type { CrewState } from "./master.ts";
-import { orderSailPlan } from "./sail-handling.ts";
+import { orderSailPlan, sailsInHand, type SailTarget } from "./sail-handling.ts";
 
 export interface SpillStep { group: TrimGroupId; mode: "luff" | "aback" }
 /** The rungs, finest first; a later step for the same group overrides an earlier one. */
 export const STATION_LADDER: readonly SpillStep[] = [
   { group: "mizzen", mode: "luff" }, { group: "mizzen", mode: "aback" }, { group: "main", mode: "luff" },
   { group: "spanker", mode: "luff" }, { group: "fore", mode: "luff" },
+  // With every topsail spilled the staysails and headsails still drive her: their sheets are let fly last (as laying aboard, alongside.ts).
+  { group: "stay", mode: "luff" }, { group: "head", mode: "luff" },
 ];
 
 /** Seconds for the hands to man the braces once he gives the word. */
@@ -45,6 +56,21 @@ export const ANSWER = 90;
 export const PINNED = 150;
 /** Seconds he trusts what a rung gave her (the wind and her course change). */
 export const REMEMBER = 300;
+/** By his table: the knot over the speed wanted that the plan he chooses must give, which he spills to hold her speed exactly. */
+export const OVER_KN = 1;
+/** By his table: more than this off the speed (kn) at the end of his spilling, he waits only `PINNED_FAR` before changing the sail. */
+const FAR_OFF_KN = 1;
+export const PINNED_FAR = 30;
+/**
+ * By his table: about this many rungs spilled for about this long (s) is too much canvas shaking, and he
+ * shortens sail. He goes by the rungs spilled, smoothed over `DEEP_TAU`, so that neither a rung filled
+ * for a moment nor her speed passing through the right figure starts his count again: three rungs held
+ * come to it in three minutes, five in a little over one.
+ */
+export const DEEP_RUNGS = 3;
+export const DEEP_FOR = 180;
+const DEEP_AT = DEEP_RUNGS - 0.5;
+const DEEP_TAU = DEEP_FOR / Math.log(DEEP_RUNGS / (DEEP_RUNGS - DEEP_AT));
 /** Seconds her speed must be right before he will say again that he cannot make it. */
 const RIGHT_AGAIN = 120;
 const SLACK_KN = 0.15; // close enough
@@ -59,7 +85,15 @@ export interface KeepLimits {
   /** The wind (kn): now, and at the top of the present force, for canvas he may shiver. */
   windKn: number;
   topKn: number;
+  /**
+   * His table for the present wind and the course steered: every plan he may carry (within the
+   * ceiling and the floor) and the speed it gives her (kn). Absent when he has no table: then he
+   * steps along the class's ladder, a plan at a time.
+   */
+  plans?: readonly PlanSpeed[];
 }
+
+export interface PlanSpeed { preset: string; speedKn: number }
 
 export interface SpeedKeeper {
   ladder: readonly SpillStep[];
@@ -79,6 +113,12 @@ export interface SpeedKeeper {
   rightSince: number | null;
   /** What each rung gave her last time it was tried (m/s, where her speed was going), and when: he knows what each sail is worth. */
   seen: Record<number, { speed: number; t: number }>;
+  /** By his table: he has looked at the sail once for this speed (the first time, he takes over any sail work in hand). */
+  took: boolean;
+  /** The rungs spilled, smoothed: how much of his canvas has been shaking of late. */
+  deep: number;
+  /** The hands were making or taking in sail last step: what a rung gave her meanwhile is no guide. */
+  working: boolean;
   /** Her speed through the water last step (m/s), and its rate of change, smoothed (m/s²). */
   lastU: number | null;
   accel: number;
@@ -89,7 +129,7 @@ export interface SpeedKeeper {
 export const READY = { hands: 3, settle: 20 };
 
 export function createKeeper(ladder: readonly SpillStep[] = STATION_LADDER, timing: { hands: number; settle: number } = { hands: HANDS_TO_BRACES, settle: SETTLE }): SpeedKeeper {
-  return { ladder, ...timing, rung: 0, pending: null, changedAt: -timing.settle, pinnedSince: null, cannot: null, rightSince: null, seen: {}, lastU: null, accel: 0, t: 0 };
+  return { ladder, ...timing, rung: 0, pending: null, changedAt: -timing.settle, pinnedSince: null, cannot: null, rightSince: null, seen: {}, took: false, deep: 0, working: false, lastU: null, accel: 0, t: 0 };
 }
 
 /** Where her speed is going (m/s): what he judges her by. */
@@ -109,6 +149,25 @@ export function keepSpeed(k: SpeedKeeper, crew: CrewState, ship: ShipState, cls:
     setRung(ship, k, k.pending.rung);
     k.pending = null;
   }
+  // While sail is being made or taken in, her speed is the sail's doing, not the rung's: he forgets what the rungs gave.
+  const working = crew.sails.plan !== null;
+  if (working || k.working) k.seen = {};
+  if (k.working && !working) k.changedAt = k.t; // the sail is as he ordered: he lets her answer before he judges her
+  k.working = working;
+  const table = cls && limits?.plans?.length ? limits.plans : null;
+  if (table && !k.took) {
+    // Given the speed, he looks at the sail first, whatever the hands are at: too little for it, or more than spilling can take off.
+    k.took = true;
+    const first = firstChoice(k, crew, ship, cls!, limits!, table, toKnots(want));
+    if (first.length) return first;
+  }
+  k.deep += (k.rung - k.deep) * Math.min(1, dt / DEEP_TAU);
+  if (table && k.deep >= DEEP_AT && !crew.sails.plan) {
+    // Half his canvas shaking, these three minutes: less sail, if less will give the speed.
+    k.deep = 0;
+    const c = choose(cls!, ship, table, toKnots(want));
+    if (c.enough && presetArea(cls!, c.preset) < canvas(sailsInHand(crew.sails, ship, cls!), cls!)) return shift(k, crew, ship, cls!, limits!, c.preset, false);
+  }
   if (k.pending || k.t - k.changedAt < k.settle) return [];
   const going = headingFor(k, ship.u), errKn = toKnots(going - want);
   const most = cls && limits ? safeRungs(k, ship, cls, limits) : k.ladder.length;
@@ -124,17 +183,33 @@ export function keepSpeed(k: SpeedKeeper, crew: CrewState, ship: ShipState, cls:
   const to = errKn > 0 ? Math.min(most, k.rung + steps) : Math.max(0, k.rung - steps);
   if (to !== k.rung) {
     k.pinnedSince = null;
-    // Between two rungs: he stays on the nearer, if he knows the other is no nearer.
-    const there = k.seen[to];
-    if (there && k.t - there.t < REMEMBER && Math.abs(there.speed - want) >= Math.abs(going - want)) return [];
-    k.seen[k.rung] = { speed: going, t: k.t };
-    give(k, to);
+    // He goes as far that way as he does not know to be worse than where he is: between two rungs, he stays on the nearer.
+    const worse = (rung: number) => {
+      const there = k.seen[rung];
+      return there !== undefined && k.t - there.t < REMEMBER && Math.abs(there.speed - want) >= Math.abs(going - want);
+    };
+    let pick = to;
+    while (pick !== k.rung && worse(pick)) pick -= Math.sign(to - k.rung);
+    if (pick === k.rung) return [];
+    if (!working) k.seen[k.rung] = { speed: going, t: k.t };
+    give(k, pick);
     return [];
   }
   // The fine ladder is at its end: after a while, the sail plan.
   k.pinnedSince ??= k.t;
-  if (!cls || !limits || k.t - k.pinnedSince < PINNED || crew.sails.plan) return [];
+  if (!cls || !limits || crew.sails.plan) return [];
+  const pinned = k.t - k.pinnedSince;
   const change = errKn > 0 ? "less" : "more";
+  if (table && pinned >= (Math.abs(errKn) > FAR_OFF_KN ? PINNED_FAR : PINNED)) {
+    // By his table: the plan the speed needs, if that is a change the right way from the sail she has. Far off the speed, he does not wait long.
+    const c = choose(cls, ship, table, toKnots(want)), has = canvas(sailsInHand(crew.sails, ship, cls), cls), area = presetArea(cls, c.preset);
+    const said: CrewEvent[] = [];
+    if (change === "more" && !c.enough && k.cannot !== "heels") { k.cannot = "heels"; said.push({ type: "SpeedBeyond", why: "heels" }); }
+    if (change === "more" ? area > has : area < has) return [...said, ...shift(k, crew, ship, cls, limits, c.preset, change === "more")];
+    if (said.length) return said;
+  }
+  // His table has no better plan (or he has none): a step along the ladder, after the full wait.
+  if (pinned < PINNED) return [];
   const next = nextPlan(cls, sailMap(ship), change);
   const ladder = cls.sailLadder;
   const beyond = !("preset" in next)
@@ -151,6 +226,69 @@ export function keepSpeed(k: SpeedKeeper, crew: CrewState, ship: ShipState, cls:
   k.pinnedSince = null;
   k.changedAt = k.t;
   return [];
+}
+
+/**
+ * The plan his table gives for a speed: the least that gives it and a knot over. First among the
+ * plans the hands reach by setting and taking in whole sails; if none of those will do, among them
+ * all; and if none at all, the fastest (`enough`: it gives at least the speed wanted).
+ */
+function choose(cls: ShipClass, ship: ShipState, table: readonly PlanSpeed[], wantKn: number): PlanSpeed & { enough: boolean } {
+  const least = (plans: readonly PlanSpeed[]) =>
+    plans.filter((p) => p.speedKn >= wantKn + OVER_KN).sort((a, b) => presetArea(cls, a.preset) - presetArea(cls, b.preset))[0];
+  const whole = table.filter((p) => noReefing(cls, ship, p.preset));
+  const c = least(whole) ?? least(table);
+  if (c) return { ...c, enough: true };
+  const fastest = table.reduce((a, b) => (b.speedKn > a.speedKn ? b : a));
+  return { ...fastest, enough: fastest.speedKn >= wantKn };
+}
+
+/** A plan the hands reach without reefing or shaking out: every sail it sets has the reefs that sail has now. */
+function noReefing(cls: ShipClass, ship: ShipState, preset: string): boolean {
+  return Object.entries(resolvePreset(cls, preset)).every(([id, p]) => !p.set || p.reef === ship.sails[id]!.reef);
+}
+
+/** The canvas of the sails as they are to end (m²). */
+function canvas(target: SailTarget, cls: ShipClass): number {
+  return cls.sails.reduce((sum, spec) => sum + planSailArea(spec, { set: target[spec.id]!.stage === "set", reef: target[spec.id]!.reef }), 0);
+}
+
+/** The plan the sails in hand make, if it is one in his table. */
+function planInHand(crew: CrewState, ship: ShipState, cls: ShipClass, table: readonly PlanSpeed[]): PlanSpeed | null {
+  const target = sailsInHand(crew.sails, ship, cls);
+  return table.find((p) => Object.entries(resolvePreset(cls, p.preset)).every(([id, x]) => (target[id]!.stage === "set") === x.set && (!x.set || target[id]!.reef === x.reef))) ?? null;
+}
+
+/**
+ * Given a speed, his first look at the sail: if the plan in hand gives too little for it, or so
+ * much that half his canvas would be shaking to hold it, he orders the plan his table gives, at
+ * once, in place of whatever the hands were at.
+ */
+function firstChoice(k: SpeedKeeper, crew: CrewState, ship: ShipState, cls: ShipClass, limits: KeepLimits, table: readonly PlanSpeed[], wantKn: number): CrewEvent[] {
+  const c = choose(cls, ship, table, wantKn);
+  const now = planInHand(crew, ship, cls, table);
+  const has = canvas(sailsInHand(crew.sails, ship, cls), cls), area = presetArea(cls, c.preset);
+  // A plan not in his table (bare poles, or sails set by name): he goes by the canvas alone when it is less than the least he would carry.
+  const fastest = table.reduce((a, b) => (b.speedKn > a.speedKn ? b : a)), slowest = table.reduce((a, b) => (b.speedKn < a.speedKn ? b : a));
+  const gives = now?.speedKn ?? (has < presetArea(cls, slowest.preset) ? 0 : has > presetArea(cls, fastest.preset) ? Infinity : null);
+  if (gives === null) return [];
+  const said: CrewEvent[] = [];
+  if (!c.enough && gives < wantKn && k.cannot !== "heels") { k.cannot = "heels"; said.push({ type: "SpeedBeyond", why: "heels" }); }
+  const tooLittle = gives < wantKn + SLACK_KN && area > has;
+  // Too much: holding the speed under it would keep three rungs or more spilled, which he would not bear for long.
+  const tooMuch = gives > wantKn + OVER_KN + STEP_KN * DEEP_RUNGS && area < has;
+  if (!tooLittle && !tooMuch) return said;
+  return [...said, ...shift(k, crew, ship, cls, limits, c.preset, tooLittle)];
+}
+
+/** He orders a plan, and says so. */
+function shift(k: SpeedKeeper, crew: CrewState, ship: ShipState, cls: ShipClass, limits: KeepLimits, preset: string, more: boolean): CrewEvent[] {
+  orderSailPlan(crew.sails, ship, cls, preset, limits.windKn);
+  k.seen = {}; // under other sail, every rung is worth something else
+  k.pinnedSince = null;
+  k.deep = 0;
+  k.changedAt = k.t;
+  return [{ type: "SailForSpeed", preset, more }];
 }
 
 /** He gives the word for `rung`: it reaches the braces once they are manned. */

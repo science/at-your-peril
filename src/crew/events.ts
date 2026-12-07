@@ -19,6 +19,8 @@ export type CrewEvent =
   | { type: "AlongsidePhase"; phase: "crossing" | "ranging" | "dropping" | "closing" | "alongside" | "chasing"; side: "larboard" | "starboard"; crossed: boolean }
   /** Keeping a speed (crew/speed-keeper.ts): she cannot make it ("heels": she is faster than all she can carry) or lose it ("overrun"). */
   | { type: "SpeedBeyond"; why: "heels" | "overrun" }
+  /** Keeping a speed, he changes the sail plan by his table: the plan, and whether it is more sail. */
+  | { type: "SailForSpeed"; preset: string; more: boolean }
   /** Keeping station (crew/station.ts): he has her course and speed, his first figure. */
   | { type: "VesselJudged"; speedKn: number; course: number }
   /** On the station ordered (closed or opened to the distance), at her speed: range (m) from her. */

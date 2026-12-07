@@ -332,6 +332,7 @@ export function describeOrder(spec: OrderSpec): string {
     case "quarters": return spec.beat === "to" ? "beat to quarters" : "beat the retreat";
     case "shiver": return `shiver ${spec.name}`;
     case "keep-station": return stationOrderWords(spec);
+    case "keep-speed": return `make ${knotsWords(spec.kn)}`;
     case "match-course": return `steer ${possessive(spec.name)} course`;
   }
 }
@@ -365,10 +366,26 @@ export function stationWords(at: StationAt | undefined, name: string, spoken = f
 
 const knotsAt = (kn: number | undefined) => (kn === undefined ? "" : ` at ${kn} knot${kn === 1 ? "" : "s"}`);
 
+/** An amount of speed: "a knot", "half a knot", "a quarter of a knot", "2 knots", "1.5 knots". */
+export function amountOfKnots(kn: number): string {
+  return kn === 1 ? "a knot" : kn === 0.5 ? "half a knot" : kn === 0.25 ? "a quarter of a knot" : `${kn} knots`;
+}
+
+/** A speed as said aloud, to the quarter knot: "four knots", "three and a half knots". */
+export function knotsWords(kn: number): string {
+  const quarters = Math.round(kn * 4), whole = Math.floor(quarters / 4), part = quarters % 4;
+  const n = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"][whole] ?? String(whole);
+  const frac = ["", " and a quarter", " and a half", " and three quarters"][part] ?? "";
+  if (whole === 0 && part) return `${["", "a quarter of a", "half a", "three quarters of a"][part]} knot`;
+  return `${n}${frac} knot${whole === 1 && !part ? "" : "s"}`;
+}
+
 /** The order to keep station, as the officers say it back and `status` shows it. */
 export function stationOrderWords(spec: Extract<OrderSpec, { kind: "keep-station" }>): string {
   switch (spec.mode) {
-    case "match": return `match ${possessive(spec.name)} speed`;
+    case "match":
+      if (spec.gainKn !== undefined) return `${amountOfKnots(Math.abs(spec.gainKn))} ${spec.gainKn > 0 ? "over" : "under"} ${possessive(spec.name)} speed`;
+      return `match ${possessive(spec.name)} speed`;
     case "close": return `close ${spec.name}${knotsAt(spec.rateKn)} to ${cablesWords(spec.until ?? CABLE)}`;
     case "separate": return `open from ${spec.name}${knotsAt(spec.rateKn)}${spec.until === undefined ? "" : ` to ${cablesWords(spec.until)}`}`;
     case "station":

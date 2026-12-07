@@ -10,7 +10,7 @@ import { norm180, toRad } from "../core/angles.ts";
 import { NAUTICAL_MILE, toKnots } from "../core/units.ts";
 import type { ShipClass } from "../ship/types.ts";
 import { bestUpwind, measurePolar } from "../trials/sea-trials.ts";
-import { beatTo, makeSail, orderHelm, orderManoeuvre, type Weatherliness } from "../crew/master.ts";
+import { beatTo, endSpeed, holdSpeed, makeSail, orderHelm, orderManoeuvre, type Weatherliness } from "../crew/master.ts";
 import { endStation, keepStation, type Reckoning, type StationOrder } from "../crew/station.ts";
 import { matchCourse } from "../crew/match-course.ts";
 import { trackedVessel } from "./tracked.ts";
@@ -38,12 +38,22 @@ export function issueOrder(world: World, spec: OrderSpec, v: Vessel = ours(world
   const { crew, ship, cls } = v;
   const mine = isOurs(world, v);
   const env = envOf(world);
+  // A speed of our own ends with any sail order, and with whatever works the sails itself (a station, laying aboard, heaving to).
+  const endsSpeed = isSailOrder(spec) || spec.kind === "keep-station" || spec.kind === "lay-aboard" || spec.kind === "heave-to";
+  if (crew.speed && endsSpeed) stopSpeed(v);
   if (spec.kind === "keep-station") return keepStationOrder(world, v, order, spec);
   // Any sail order ends a station (filling or shivering a sail by hand too): the sail is the captain's again. A helm
   // order ends one the master cons; laying aboard and heaving to end any, for they work the sails themselves. The
   // drum beating to quarters or the retreat leaves it be.
   const endsStation = spec.kind !== "quarters" && (isSailOrder(spec) || crew.station?.conned || spec.kind === "lay-aboard" || spec.kind === "heave-to");
   if (crew.station && endsStation) stopStation(world, v);
+  if (spec.kind === "keep-speed") {
+    // The helm stays as it is; the sail is the master's until another sail order.
+    if (v.sailOrder) v.sailOrder.status = "belayed";
+    v.sailOrder = order;
+    holdSpeed(crew, spec.kn, stationLimits(world, v));
+    return order;
+  }
   if (spec.kind === "fill") {
     // Done as soon as said: the yards are trimmed to draw, whatever else is in hand.
     for (const g of spec.groups) if (ship.trim[g].mode === "luff" || ship.trim[g].mode === "aback") ship.trim[g].mode = "auto";
@@ -198,8 +208,16 @@ function keepStationOrder(world: World, v: Vessel, order: Order, spec: Extract<O
   if (spec.follow) s.late = WATCH_LATE;
   if (spec.rateKn !== undefined) s.rateKn = spec.rateKn;
   if (spec.until !== undefined) s.until = spec.until;
+  if (spec.gainKn !== undefined && spec.mode === "match") s.gainKn = spec.gainKn;
   keepStation(crew, s, target, stationLimits(world, v), before);
   return order;
+}
+
+/** The master's holding of a speed of our own ends: the sails he spilled are filled, and the order is over. */
+export function stopSpeed(v: Vessel): void {
+  if (!v.crew.speed) return;
+  endSpeed(v.crew, v.ship);
+  if (v.sailOrder?.spec.kind === "keep-speed" && v.sailOrder.status === "active") { v.sailOrder.status = "belayed"; v.sailOrder = null; }
 }
 
 /** The master's station ends: the sails he spilled are filled; if he was conning, she holds her heading. */
@@ -285,7 +303,7 @@ export function stepsTogether(specs: OrderSpec[]): 1 | 2 {
 /** Whether the order is a sail order, which runs alongside the helm or manoeuvre order in force. */
 export function isSailOrder(spec: OrderSpec): boolean {
   return spec.kind === "make-sail" || spec.kind === "carry-sail" || spec.kind === "handle-sail" || spec.kind === "fill" || spec.kind === "shiver"
-    || (spec.kind === "keep-station" && spec.mode === "match");
+    || spec.kind === "keep-speed" || (spec.kind === "keep-station" && spec.mode === "match");
 }
 
 function objectAt(world: World, id: string): { x: number; y: number } {
@@ -355,6 +373,7 @@ export function endsDefinitely(spec: OrderSpec): boolean {
     case "full-and-by":
     case "carry-sail": // a standing order: it holds until another sail order replaces it
     case "keep-station": // standing, too: on station, he keeps it
+    case "keep-speed": // and a speed of our own
     case "match-course": // and her course, as long as she steers one
       return false;
   }
