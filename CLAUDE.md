@@ -71,9 +71,9 @@ entry there, and here change only the line it changes.
   and letters (`working-up.md`); the hoy (`the-hoy.md`); working the sails
   (`working-the-sails.md`); keeping station (`keeping-station.md`); quarters (`quarters.md`); the
   level menu (`level-menu.md`); out of irons (`out-of-irons.md`); the boat ahead and her signals
-  (`the-boat-ahead.md`).
-- **Being built:** alongside by hand (`alongside-by-hand.md`, whose "As built" section says how
-  each step came out): A0 to A10 are built; A11 the demo is not. Gunnery (`gunnery.md`): D1 to D5 are
+  (`the-boat-ahead.md`); alongside by hand (`alongside-by-hand.md`, whose "As built" section says
+  how each step came out and what was not met as written).
+- **Being built:** gunnery (`gunnery.md`): D1 to D5 are
   built (the roll, the guns and quarter bill, loading, laying and firing, the shot in flight), and
   the fall of shot (`fall-of-shot.md`, F1 to F5: the gun captains' true table, estimates corrected
   from the fall); next D6, Broke's cask at a mark (`npm start great-guns`), then a sham fight with

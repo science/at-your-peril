@@ -58,8 +58,12 @@ it once after the rebase, because where both sides changed the same lines both v
   slips of the pen (`src/command/slips.ts`, applied in `run` in `src/cli/session.ts`;
   `JournalRow.corrected`), and Jev and the model taught `match_course`, `keep_speed`, a speed
   over hers and her side (`decide.ts`, `model.ts`), with the recordings made again. The model's
-  schema cannot take another nullable field (the API's limit; a test holds it). **Not built
-  yet:** A11 the demo.
+  schema cannot take another nullable field (the API's limit; a test holds it). A11, the demo
+  (`test/cli/alongside-demo.test.ts`): the user's last opening, then the hoy taken by the
+  captain's own helm in 13 minutes 50 seconds against a par of 14 minutes 47; building it found
+  that a change of the speed asked began the master's sail work again, mended in
+  `keepStationOrder`. **All of A0 to A11 is built.** Left for the user: the wording in
+  `docs/review/alongside-wording.txt`, and what the plan's As built marks "not met as written".
 
 Gunnery (Part D) is the other work in hand: its steps as built are in the first entry under "The
 order of work" below.

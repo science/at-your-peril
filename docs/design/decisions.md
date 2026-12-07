@@ -3,6 +3,20 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-07 (alongside by hand, A11: the demo, and a change of the speed asked keeps the master's sail work)
+
+- **A match order against the vessel already being matched changes the speed asked and nothing
+  else.** "Half a knot on her", "match her speed" and "a knot on her" in turn are one piece of
+  work for the master: the same speed keeper, the sails as he has them spilled. Before, each made
+  a new task that began with every sail filled, and the frigate surged half a knot. Found by
+  playing the demo by hand: the surge put the frigate ahead of the hoy and cost a hard blow.
+- **The demo edges in at six degrees while gaining, not five degrees after.** Measured: five
+  degrees was a second and a half inside par, six is a minute inside. The plan's lines were a
+  sketch; the demo keeps their order of ideas and the user's opening.
+- **The master's warning of a hard blow coming still stops the game by hand.** It is a forecast,
+  and by hand the captain is half a knot over her speed on purpose. Left as it is: a danger
+  warning that is sometimes early is better than none, and one order removes its cause.
+
 ## 2026-12-06 (alongside by hand, A7: the words, slips of the pen, and what Jev and the model were taught)
 
 - **"Follow the hoy" is the master's station two cables astern** (the user's decision 5). Before,

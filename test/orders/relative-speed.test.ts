@@ -71,6 +71,27 @@ describe("a knot on the hoy: her speed and a knot over, no distance held", () =>
     for (const at of kept) expect(Math.abs(at - reached)).toBeLessThan(60);
   });
 
+  it("a change of the speed asked of the same vessel goes on from the sails as they are: she does not surge", () => {
+    const w = abeam(), me = ours(w);
+    const kn = () => toKnots(Math.hypot(me.ship.u, me.ship.v));
+    issueOrder(w, gain(0.5));
+    sail(w, 420);
+    const keeper = me.crew.station!.keeper;
+    expect(keeper.rung).toBeGreaterThan(0); // he has sail spilled to hold four and a half knots
+    const before = kn();
+    const order = issueOrder(w, { kind: "keep-station", target: "hoy", name: "the hoy", mode: "match" });
+    expect(me.crew.station!.keeper).toBe(keeper); // the same work, not begun again with every sail filled
+    expect(me.crew.station!.gainKn).toBeUndefined();
+    expect(me.sailOrder).toBe(order);
+    let most = 0;
+    for (let i = 0; i < 120; i++) { sail(w, 1); most = Math.max(most, kn()); }
+    expect(most).toBeLessThan(before + 0.2);
+    // And back to a speed over hers: the same again.
+    issueOrder(w, gain(1));
+    expect(me.crew.station!.keeper).toBe(keeper);
+    expect(me.crew.station!.gainKn).toBe(1);
+  });
+
   it("is said back as it was understood, by the order and by status", () => {
     expect(describeOrder(gain(1))).toBe("a knot over the hoy's speed");
     expect(describeOrder(gain(-0.5))).toBe("half a knot under the hoy's speed");

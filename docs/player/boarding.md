@@ -58,6 +58,27 @@ speed, and best within half a knot. Slow her without taking sail in:
 
 Steering a few degrees off her course also closes or opens the gap between the two hulls.
 
+### By your own helm, with the master on the sails
+
+You can keep the helm and leave only the speed to the master. This is the sequence the game's own
+demonstration plays (`test/cli/alongside-demo.test.ts`), and it takes the hoy inside par:
+
+1. `match course and speed with the hoy`. He steers her course and holds her speed. Wait for
+   "Steering the hoy's course, sir".
+2. `give us half a knot on her`. He holds her speed and half a knot over, so you gain on her
+   steadily. At the same time edge toward her with a helm order: `starboard 6` if she is on your
+   starboard hand. A helm order ends his steering of her course and leaves his work on the sails.
+3. When she is abreast, `match her speed`. He goes on from the sails as he has them, so she does
+   not surge.
+4. Six degrees of convergence at four knots brings the hulls together at under half a knot: a
+   gentle touch. `grapple her` when she is within reach, and ask again if the men say she is not.
+5. `boarders away` when she is fast.
+
+Gain and close together. If you close first and gain afterwards you cross her wake, and if you
+gain first and close afterwards you run out of time: at four knots, five degrees closes a
+hundred yards in about eight and a half minutes. The master may warn that you are coming up on her too fast while you are still half a
+knot over her speed. The warning is his forecast from that moment; `match her speed` is the remedy.
+
 ## Laying her aboard: the master's way
 
 Or leave it to the master: `lay her aboard` (or `lay her alongside`, `range up alongside her`).

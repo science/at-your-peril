@@ -766,6 +766,43 @@ were left, each with a recommendation; the user took all three recommendations.
   five new groups and new lines in the commands fixture.
 - **Golden:** unchanged.
 
+**A11, the demo (2026-12-07).**
+
+- **`test/cli/alongside-demo.test.ts`** plays the user's last session (seed 1) as it was typed, at
+  its recorded game times, to "set topsails" at 408 s. Where that session began steering for her
+  by compass (463 s, "set course 255") the demo gives the orders that session lacked: "match
+  course and speed with the hoy"; "give us half a knot on her" and "starboard 6" together; "match
+  her speed" when she is abreast; "grapple her" when she is within reach; "boarders away".
+- **Result:** the hoy taken 13 minutes 50 seconds after the start line, against a par of 14
+  minutes 47 seconds. One gentle touch, told in one line, which did not stop the game. No firm
+  knock, no hard blow, no penalty.
+- **One stop is left in it, and it is not for a touch.** The master warns once, "We're coming up
+  on the hoy too fast, sir", while the frigate is still half a knot over the hoy's speed and
+  converging. It is his forecast from that moment, and it is a danger warning, so it stops the
+  game in normal auto-pause. The captain's next order ("match her speed") removes the cause, and
+  the touch that follows is gentle. The test allows the warning and nothing else: no stop for a
+  contact, and after the by-hand orders begin only "Fast", "Boarded" and "Finished".
+- **Not as the plan wrote it: "starboard 6", not "starboard 5", and the gain and the edging in are
+  given together.** Five degrees finished in 14 minutes 46 seconds, one and a half seconds inside
+  par, which is no margin for a test. Given one after the other (gain, then match her speed, then
+  edge in) the edging alone would take about eight minutes, by reckoning and not played: five
+  degrees at four knots closes the 85 m between them at 0.18 m/s.
+- **Found building it, and mended: a change of the speed asked began the master's sail work
+  again.** "Match her speed" after "half a knot on her" made a new station task, whose speed
+  keeper started with every sail filled. The frigate surged from 4.5 to 5.0 knots, drew 30 m ahead
+  of the hoy, and her quarter was struck by the hoy's stem hard enough for a 15 minute penalty.
+  Now a match order against the vessel he is already matching changes the speed asked and keeps
+  the keeper (`keepStationOrder` in `src/orders/orders.ts`; a test in
+  `test/orders/relative-speed.test.ts`). The first "half a knot on her" after "match course and
+  speed" no longer gets a surge either, so the gain begins more slowly than it did.
+- **Found and left:** by hand the result depends on timing more than is comfortable. Of ten
+  variants tried (the edge at five or six degrees; "match her speed" given between 8 m short of
+  abreast and 3 m past it) all took the hoy, in 13 minutes 50 seconds to 15 minutes 6 seconds.
+  Wider changes did worse: a knot of gain instead of half a knot overran her and took 21 minutes,
+  with two firm knocks. The cause is the looseness of the speed keeper, which lets her speed
+  wander half a knot or more either side of the four knots it is holding. That is the fault already listed
+  under "Found and not yet mended" for the station astern of the cutter.
+
 ## Out of scope
 
 The time to set a close-reefed topsail from furled (noted in A9). The hoy's own behaviour. A

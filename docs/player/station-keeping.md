@@ -79,6 +79,8 @@ The same goes for laying a vessel aboard.
   quarter. The side can be starboard, larboard, lee or weather; lee and weather are taken from the
   wind when you give the order. No side named, the side you are on. No distance named, a cable.
   From the wrong side of her he passes under her stern, never across her bows.
+  Changing the speed asked of the same vessel ("give us half a knot on her", then "match her
+  speed") does not begin his work again: he goes on from the sails as he has them spilled.
   `follow the hoy` (or `follow her`, `follow in her wake`) is this order with the station two
   cables astern: the master cons. Add a distance to change it: `follow the hoy a cable astern`.
 - **Follow her motions.** `follow her motions`, `follow the cutter's motions`, `follow the motions

@@ -194,6 +194,19 @@ function keepStationOrder(world: World, v: Vessel, order: Order, spec: Extract<O
   // His reckoning of her so far: the station's, or (steering her course) the one he steers by, which the two then share.
   const hers = crew.herCourse?.vessel === spec.target ? crew.herCourse : null;
   const before: Reckoning | null = crew.station ?? (hers && { vessel: hers.vessel, est: hers.est, track: [], judged: false, t: hers.t });
+  const st = crew.station;
+  if (spec.mode === "match" && st && !st.conned && st.vessel === spec.target) {
+    // A change of the speed asked against the same vessel ("half a knot on her", then "match her
+    // speed"): the same work goes on from the sails as he has them. Begun again, every sail he
+    // had spilled would fill at once and she would surge half a knot before he spilled them again.
+    if (v.sailOrder && v.sailOrder !== order) v.sailOrder.status = "belayed";
+    v.sailOrder = order;
+    if (spec.gainKn !== undefined) st.gainKn = spec.gainKn;
+    else delete st.gainKn;
+    delete st.ahead; // the distance he holds is the one he sees now
+    st.keeper.took = false; // and he looks once more at whether her sail suits the speed now asked
+    return order;
+  }
   if (crew.station) stopStation(world, v);
   if (spec.mode === "match") {
     if (v.order?.spec.kind === "keep-station") { v.order.status = "belayed"; v.order = null; orderHelm(crew, { kind: "course", heading: Math.round(ship.heading) }); }
