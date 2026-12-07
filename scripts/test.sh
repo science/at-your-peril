@@ -23,6 +23,10 @@
 #   ./scripts/test.sh slow [pattern...]
 #                                run the tests and list the folders, files and tests that take
 #                                longest (scripts/slow.ts)
+#   ./scripts/test.sh counts [pattern...]
+#                                how many tests there are, in all and in each folder, from the
+#                                list vitest makes without running them (scripts/counts.ts; two
+#                                or three seconds: the counts are kept by hand nowhere)
 #   ./scripts/test.sh <pattern>...
 #                                unit tests whose path matches a pattern
 #
@@ -121,7 +125,7 @@ if [ "${1:-}" = "--quiet" ]; then quiet; exit; fi # for testing the cut on a sav
 
 mode="${1:-all}"
 case "$mode" in
-  golden | bench | slow) ;;
+  golden | bench | slow | counts) ;;
   check)
     if [ $# -lt 2 ]; then
       echo "usage: ./scripts/test.sh check <test file>...   (the type check and the tests named, in one call)" >&2
@@ -167,6 +171,14 @@ case "$mode" in
     npx tsx scripts/slow.ts "$report"
     rm -f "$report"
     [ "$status" -eq 0 ] || echo "The run itself failed (exit $status): ./scripts/test.sh unit shows why."
+    exit "$status"
+    ;;
+  counts)
+    list="$(mktemp --suffix=.json)"
+    status=0
+    npx vitest list --json="$list" "${@:2}" > /dev/null || status=$?
+    if [ "$status" -eq 0 ]; then npx tsx scripts/counts.ts "$list" || status=$?; fi
+    rm -f "$list"
     exit "$status"
     ;;
   live)

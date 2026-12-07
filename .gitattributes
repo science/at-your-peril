@@ -1,0 +1,6 @@
+# The two newest-first logs. Every landing adds an entry at the same line, so two branches always
+# collided there. Git's union merge keeps both sides' lines and never stops on a conflict.
+# It is right for entries added; where both sides changed the same entry it keeps both versions,
+# silently (docs/design/decisions.md, 2026-12-06, "the logs merge by union").
+docs/design/decisions.md merge=union
+docs/design/handoff.md merge=union

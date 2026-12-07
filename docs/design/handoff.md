@@ -10,7 +10,10 @@ events, the demo and the help topic, and anything found and not yet mended.
 
 **Keeping it:** when a piece of work lands, add its entry at the top of the log below (what was
 built, where it lives, what was found), or bring its entry under "Being built" up to date; and
-in `CLAUDE.md` change only the line of "State and next" that it changes.
+in `CLAUDE.md` change only the line of "State and next" that it changes. This file and
+`decisions.md` merge by union (`.gitattributes`): a rebase keeps both sides' lines and never
+stops here. That is right for entries added. If you changed an entry that was already there, read
+it once after the rebase, because where both sides changed the same lines both versions are kept.
 
 ## Being built
 
@@ -112,6 +115,14 @@ order of work" below.
 
 ## Log (newest first)
 
+- **Done 2026-12-06 (landing without conflicts, at the user's request):** the test counts have
+  left `CLAUDE.md`; `./scripts/test.sh counts [pattern...]` prints them, in all and by folder,
+  from `vitest list` without running a test (`scripts/counts.ts`, `test/scripts/counts.test.ts`).
+  `.gitattributes` gives this file and `decisions.md` git's union merge, so a rebase keeps both
+  sides' new entries and does not stop; `.coord.json`'s guidance for the three files says so.
+  **Found:** over the first day with `coord`, 24 of the 27 files a rebase stopped on were
+  `CLAUDE.md`'s counts and the decision log; union keeps both versions, silently, of an entry
+  changed on both sides (`decisions.md`, that date, with the cases tried).
 - **Done 2026-12-06 (quicker work for the sessions, at the user's request):** from 48 past
   session transcripts (`decisions.md`, that date). `./scripts/test.sh` prints only what matters
   (every failure in full, the summary, the type check's result, and `test.sh: PASSED` or

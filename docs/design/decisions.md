@@ -3,6 +3,36 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-06 (landing without conflicts: the test counts are printed, the logs merge by union)
+
+Measured over the first day with `coord` (43 landings, 11 worktrees): no session waited for a turn
+to test or to land, and three rebases met a conflict in source code. But 17 rebases stopped, and
+24 of the 27 files they stopped on were `CLAUDE.md` (14, the test counts paragraph) and this file
+(10). Each stop cost three to five minutes, and at least five whole runs of the suite were made
+only to count the tests again. Both remedies were decided when `coord` was planned (the user) and
+are now done.
+
+- **The test counts are printed, not kept.** `./scripts/test.sh counts` lists the tests with
+  `vitest list` (nothing is run; two or three seconds) and prints the total and each folder's
+  (`scripts/counts.ts`). The paragraph has left `CLAUDE.md`. Do not write the figures anywhere by
+  hand, a landing summary included.
+- **The logs merge by union** (`.gitattributes`): this file and `docs/design/handoff.md`. Git
+  keeps both sides' lines and does not stop. Both are newest first, so every landing adds at the
+  same line, and that is the case union is right for.
+- **What union gets wrong, tried in a scratch repository.** It never stops, so where it is wrong
+  it is silently wrong. Two entries added at the top: both kept, right. An entry changed on both
+  sides: both versions kept. The first lines of the top entry changed on one side while the
+  other adds an entry above it: the old lines are kept beside the new. Two adjoining entries
+  with no blank line between them, each changed on one side: both old versions come back. So:
+  add entries, and change only an entry that is your own work's; leave a blank line between the
+  entries of "Being built" in the handoff log; and after a rebase, if you changed an entry that
+  was already there, read it once.
+- **Not done: a test for a doubled entry.** The stale copy differs from the new one in exactly
+  the lines that were changed, so no check on repeated lines finds it.
+- **Not done: testing several branches in one run** (a merge queue). The suite takes about 35
+  seconds and lands about four times an hour, so it is in use about 4% of the time; a queue pays
+  when that nears 100%. It would need a process of its own and a bisection when a batch fails.
+
 ## 2026-12-06 (the fall of shot, F1 to F5)
 
 - **The gun captains lay by the true table** (the user: a skilled crew knows where its shot falls at

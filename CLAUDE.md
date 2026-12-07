@@ -94,8 +94,8 @@ entry there, and here change only the line it changes.
   and nation and whether boarding is in it, then write its plan in the milestone 1 format.
 - **How the work is done:** a plan in the repo, the user's go-ahead, then built test-first. The
   user does UAT in the god view, so each new system lands with its god-view layer and a REPL demo
-  script. Land on `main` after each green phase; keep the test counts (Running Tests), the
-  decision log and the handoff log current.
+  script. Land on `main` after each green phase; keep the decision log and the handoff log
+  current.
 - **Help and the player guide:** every player-facing change (a new order, command, rule,
   officer behaviour or option) updates its topic in `src/cli/help.ts` and its page in
   `docs/player/`, then `npx tsx src/cli/help.ts --write` regenerates
@@ -161,6 +161,8 @@ are fair game.
   it played, the same on every run of the same code.
 - `./scripts/test.sh slow [pattern...]`: run the tests and list the folders, files and tests that
   take longest (`scripts/slow.ts`).
+- `./scripts/test.sh counts [pattern...]`: how many tests there are, in all and in each folder,
+  without running them (`scripts/counts.ts`, two or three seconds).
 - `./scripts/test.sh command`: the order parser against the commands fixture, offline from
   recorded answers. `./scripts/test.sh live` calls Jev and Claude and re-records them (costs
   money; reads keys from the gitignored `credentials/env.production`).
@@ -322,10 +324,11 @@ module, fakes the clock, sets the environment or alters `APOLLO` or `CUTTER` (ma
 your own: `{ ...APOLLO, ... }`). If a test passes alone and fails in the suite, run the suite
 with `npx vitest run --isolate` to see whether something is being carried.
 
-**Test counts** (keep these current when adding tests): 3181 in 177 files, plus 21 browser tests and
-1 live Jev test skipped by default: architecture 10, ballistics 20, cli 253, command 1589, contact 17, core 60, crew
-182, exercise 123, inspect 43, objects 11, orders 538, present 28, sailing 102, scripts 26, sea 6, ship 51,
-time 14, trials 40, viz 56, weather 12.
+**The test counts are not kept by hand,** here or anywhere: `./scripts/test.sh counts` prints
+them, in all and for each folder, in two or three seconds. Do not write the figures into this
+file or into a landing summary: while they were kept here, every landing that added a test
+changed the same paragraph, and the next landing's rebase stopped on it (decisions.md,
+2026-12-06).
 
 Tests that are slow, costly or that call external services must be **skipped by default** and
 gated behind an environment variable.
