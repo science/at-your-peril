@@ -71,6 +71,44 @@ export function bodyOf(cls: ShipClass, ship: ShipState): Body {
   };
 }
 
+/**
+ * Broke's mark (docs/design/gunnery.md, D6): a beef cask moored, 0.7 m across and 0.45 m out of the
+ * water, and above it on a staff a four-foot square of canvas, its foot 0.6 m above the water and its
+ * face toward the way the mark is headed (ESTIMATES).
+ */
+export const CASK = { half: 0.35, top: 0.45, bottom: -0.3 };
+export const CANVAS = { half: 0.61, foot: 0.6, top: 1.82, thick: 0.05 };
+
+export type MarkStrike = { part: "canvas" | "cask"; z: number; pellets: number };
+
+/** What the piece of a shot's flight from→to strikes at the mark: the canvas, which it passes through, then the cask, where it stops. */
+export function markStrikes(mark: { x: number; y: number; heading: number }, from: P3, to: P3, cone: { radius: number; pellets: number }): MarkStrike[] {
+  const frame = { x: mark.x, y: mark.y, heading: mark.heading, heel: 0 } as Body;
+  const a = toLocal(frame, from), b = toLocal(frame, to), r = cone.radius;
+  const above = (s: number) => from.z + (to.z - from.z) * s >= 0;
+  const balls = (frac: number) => (r > 0 ? Math.round(cone.pellets * frac) : cone.pellets);
+  const found: { s: number; strike: MarkStrike; stops: boolean }[] = [];
+  const canvas: Box = { u: 0, w: 0, angle: 0, ha: CANVAS.thick, hn: CANVAS.half, z0: CANVAS.foot, z1: CANVAS.top };
+  const cask: Box = { u: 0, w: 0, angle: 0, ha: CASK.half, hn: CASK.half, z0: CASK.bottom, z1: CASK.top };
+  const c = entry(canvas, a, b, r);
+  if (c && above(c.s)) {
+    const p = lerp(a, b, c.s), n = balls(share(p.y, p.z, r, -CANVAS.half, CANVAS.half, CANVAS.foot, CANVAS.top));
+    if (n > 0) found.push({ s: c.s, stops: false, strike: { part: "canvas", z: p.z, pellets: n } });
+  }
+  const k = entry(cask, a, b, r);
+  if (k && above(k.s)) {
+    const p = lerp(a, b, k.s), n = balls(share(p.y, p.z, r, -CASK.half, CASK.half, 0, CASK.top));
+    if (n > 0) found.push({ s: k.s, stops: true, strike: { part: "cask", z: p.z, pellets: n } });
+  }
+  found.sort((x, y) => x.s - y.s);
+  const out: MarkStrike[] = [];
+  for (const f of found) {
+    out.push(f.strike);
+    if (f.stops) break;
+  }
+  return out;
+}
+
 /** A point in her frame: forward, to starboard, and up from her waterline, heeled. */
 function toLocal(b: Body, p: P3): P3 {
   const h = b.heading * RAD, dx = p.x - b.x, dy = p.y - b.y;

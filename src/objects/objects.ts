@@ -1,6 +1,6 @@
 /**
  * Things in the sea that are not ships: buoys and mark boats for sea trials, the moored target
- * raft for great-gun exercise, and the dockyard hoy that is chased and boarded in working up
+ * raft, Broke's cask with its square of canvas for great-gun exercise (docs/design/gunnery.md, D6), and the dockyard hoy that is chased and boarded in working up
  * (docs/design/the-hoy.md), the one that moves (objects/motion.ts). Each has a footprint for collisions: a capsule (a segment
  * along its heading, of half-length `half`, swept by `radius`); a buoy is a circle (half = 0).
  *
@@ -9,7 +9,7 @@
  */
 import type { Pt } from "../core/shapes.ts";
 
-export type ObjectKind = "can" | "nun" | "mark-boat" | "target-raft" | "hoy";
+export type ObjectKind = "can" | "nun" | "mark-boat" | "target-raft" | "cask" | "hoy";
 
 /**
  * How a vessel among the objects is moving. Moored, she stays put; under way, she holds her
@@ -55,6 +55,8 @@ export const OBJECT_KINDS: Record<ObjectKind, { footprint: Footprint; height: nu
   nun: { footprint: { half: 0, radius: 0.75 }, height: 1.5, describe: "a black nun buoy" },
   "mark-boat": { footprint: { half: 2.5, radius: 1 }, height: 6, describe: "a moored boat with a flag" },
   "target-raft": { footprint: { half: 1.5, radius: 1.5 }, height: 3, describe: "a raft of casks with a canvas screen" },
+  // Its sizes are the ballistics' (CASK and CANVAS in src/ballistics/strike.ts).
+  cask: { footprint: { half: 0, radius: 0.35 }, height: 1.8, describe: "a beef cask moored, with a four-foot square of canvas on a staff" },
   // About 19 m long and 6 m in the beam, her masthead about 18 m above the water (estimates: docs/references/boarding-under-way.md).
   hoy: { footprint: { half: 6.5, radius: 3 }, height: 18, describe: "a dockyard hoy, a single-masted vessel" },
 };

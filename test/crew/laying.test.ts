@@ -4,7 +4,7 @@
  * the high side fires over a close target.
  */
 import { describe, expect, it } from "vitest";
-import { DECK_AIM_M, firingLag, judgedRange, lay } from "../../src/crew/laying.ts";
+import { correctionShare, DECK_AIM_M, firingLag, judgedRange, judgingSpread, lay, shotSpread } from "../../src/crew/laying.ts";
 import { gunnersElevation as elevationFor, gunnersGraze as grazeRange } from "../../src/ballistics/table.ts";
 import { GUN_KINDS } from "../../src/ship/guns.ts";
 
@@ -65,5 +65,38 @@ describe("laying a gun", () => {
     for (const shot of ["grape", "canister"] as const) {
       expect(lay(k, shot, 150, 0, 2.6, "hull").wanted).toBeCloseTo(elevationFor(k, shot, 150, 2.6) + (Math.atan(DECK_AIM_M / 150) * 180) / Math.PI, 9);
     }
+  });
+});
+
+/**
+ * Close aboard, a gun captain's pointing counts (D6, at Broke's mark): part of each shot's spread is
+ * the gun's own (the ball loose in its bore), part his pointing, which drill narrows; and he weighs a
+ * shot's fall against his own judgement of the range, so that close aboard, where one shot's own
+ * scatter is more than his misjudged range, he takes less from it than far off.
+ */
+describe("pointing, and weighing the fall", () => {
+  it("leaves an average crew's spread as it was, and narrows a crack crew's and widens a raw one's", () => {
+    expect(shotSpread(0.5).line).toBeCloseTo(0.5, 2);
+    expect(shotSpread(0.5).elevation).toBeCloseTo(0.3, 2);
+    for (const k of ["line", "elevation"] as const) {
+      expect(shotSpread(1)[k]).toBeLessThan(shotSpread(0.5)[k]);
+      expect(shotSpread(0)[k]).toBeGreaterThan(shotSpread(0.5)[k]);
+    }
+  });
+
+  it("measures his misjudgement of the range as judgedRange draws it", () => {
+    expect(judgingSpread(1000, 0.5)).toBeCloseTo(judgedRange(1000, 0.5, 1) - 1000, 9);
+  });
+
+  it("takes little from one fall where a shot's own scatter outweighs his misjudged range, much where it does not", () => {
+    expect(correctionShare(1, 0, 10, 40)).toBeLessThan(0.15);
+    expect(correctionShare(1, 0, 120, 40)).toBeGreaterThan(0.8);
+  });
+
+  it("takes less as a raw crew, and less with each fall seen, never below 0.15 unless it took less at first", () => {
+    expect(correctionShare(0, 0, 120, 40)).toBeLessThan(correctionShare(1, 0, 120, 40));
+    expect(correctionShare(1, 3, 120, 40)).toBeLessThan(correctionShare(1, 0, 120, 40));
+    expect(correctionShare(1, 50, 120, 40)).toBe(0.15);
+    expect(correctionShare(1, 50, 10, 40)).toBeCloseTo(correctionShare(1, 0, 10, 40), 9);
   });
 });

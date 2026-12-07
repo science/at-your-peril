@@ -58,6 +58,21 @@ export function engaged(opts: { south?: number; east?: number; gunnery?: number 
   return w;
 }
 
+/**
+ * Our frigate lying as `engaged` leaves her, with Broke's mark (D6) `south` m off her starboard beam,
+ * its canvas toward her, named as the guns' target.
+ */
+export function atTheMark(opts: { south?: number; gunnery?: number; seed?: number } = {}): World {
+  const w = frigateAtSea({ preset: "bare poles", windKn: 10, speedKn: 0, heading: 90, seed: opts.seed ?? 1 });
+  if (opts.gunnery !== undefined) ours(w).ship.crew = { ...ours(w).ship.crew, gunnery: opts.gunnery };
+  beatToQuarters(w);
+  sail(w, CLEAR_FOR_ACTION + 1);
+  const me = ours(w).ship;
+  w.objects.push(createObject("cask", { id: "cask", name: "the cask", x: me.x, y: me.y - (opts.south ?? 320), heading: 0, aliases: ["mark"] }));
+  setGunTarget(w, "cask");
+  return w;
+}
+
 /** Sail on, holding the sea and (if given) her heel as they are. */
 export function hold(w: World, seconds: number, o: { sea?: number; heel?: number } = {}): GameEvent[] {
   const events: GameEvent[] = [];

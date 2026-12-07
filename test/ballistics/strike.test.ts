@@ -4,7 +4,7 @@
  * flies on; one into her hull or a mast is stopped there.
  */
 import { describe, expect, it } from "vitest";
-import { bodyOf, strikes } from "../../src/ballistics/strike.ts";
+import { bodyOf, CANVAS, markStrikes, strikes } from "../../src/ballistics/strike.ts";
 import { APOLLO } from "../../src/ship/classes/apollo.ts";
 import { createShip, mastStation } from "../../src/ship/ship.ts";
 
@@ -64,5 +64,35 @@ describe("what a shot strikes", () => {
     const far = strikes(apollo(), from, to, { radius: 6, pellets: 9 })[0]!.pellets;
     expect(far).toBeGreaterThan(0);
     expect(far).toBeLessThan(9);
+  });
+});
+
+/**
+ * Broke's mark (D6): a beef cask moored with a four-foot square of canvas on a staff above it, the
+ * canvas facing the way the mark is headed. A ball goes through the canvas and flies on; one into the
+ * cask stops there.
+ */
+describe("what a shot strikes at the mark", () => {
+  // The mark at the origin, its canvas facing east, toward guns to the east.
+  const mark = { x: 0, y: 0, heading: 90 };
+  const mid = (CANVAS.foot + CANVAS.top) / 2;
+
+  it("goes through the canvas square and flies on", () => {
+    const hits = markStrikes(mark, { x: 300, y: 0.2, z: mid }, { x: -300, y: 0.2, z: mid }, ONE);
+    expect(hits).toEqual([expect.objectContaining({ part: "canvas", pellets: 1 })]);
+  });
+
+  it("strikes the cask low down, and stops there", () => {
+    const hits = markStrikes(mark, { x: 300, y: 0, z: 0.2 }, { x: -300, y: 0, z: 0.2 }, ONE);
+    expect(hits).toEqual([expect.objectContaining({ part: "cask" })]);
+  });
+
+  it("misses a foot wide of the canvas, and over it", () => {
+    expect(markStrikes(mark, { x: 300, y: 0.95, z: mid }, { x: -300, y: 0.95, z: mid }, ONE)).toHaveLength(0);
+    expect(markStrikes(mark, { x: 300, y: 0, z: CANVAS.top + 0.3 }, { x: -300, y: 0, z: CANVAS.top + 0.3 }, ONE)).toHaveLength(0);
+  });
+
+  it("shows the canvas edge-on to a shot along its face", () => {
+    expect(markStrikes(mark, { x: 0.3, y: 300, z: mid }, { x: 0.3, y: -300, z: mid }, ONE)).toHaveLength(0);
   });
 });

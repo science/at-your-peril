@@ -12,7 +12,8 @@
  *   and keeps his error as a share of the range while she closes or opens. He judges afresh for a new
  *   target, or after five minutes without firing at her.
  * - **Corrected from the fall** (fall-of-shot.md, F3): firing as they bear, each gun captain sees his
- *   own shot's first fall and takes part of the miss out of his estimate. A broadside's twenty splashes
+ *   own shot's first fall and takes part of the miss out of his estimate: the more, the more he may
+ *   have misjudged the range against how far one shot's own errors throw it (`correctionShare`, D6). A broadside's twenty splashes
  *   cannot be told apart: the officer of each deck's quarters takes the middle of that deck's misses
  *   and corrects every gun of the deck by one amount. A shot laid at the carriage's limit teaches
  *   nothing: its captain knows it could not be laid as he wanted. Blank powder is corrected the same:
@@ -24,17 +25,19 @@
  *   moment's error for them all; a gun still loading misses it. **"Cease firing"** ends both.
  * - **The gun recoils** in, empty, and its crew load and run it out again while it is wanted out.
  *
- * - **The gun's own errors** (D5): the ball fits its bore loosely and the powder varies, so each shot
- *   leaves a little off its line (0.5 degrees), its elevation (0.3) and its velocity (2%), all
- *   ESTIMATES. Then it is loosed to fly (`shot.ts`). Each shot is recorded with where the gunner's
+ * - **The shot's errors** (D5): the ball fits its bore loosely and the powder varies, so each shot
+ *   leaves a little off its line (0.5 degrees for an average crew), its elevation (0.3) and its
+ *   velocity (2%), all ESTIMATES. Part of the line and elevation is the gun captain's pointing, which
+ *   drill narrows (`shotSpread`, D6). Then it is loosed to fly (`shot.ts`). Each shot is recorded with where the gunner's
  *   table says it grazes (`Shot.reach`). Only our ship fires for now.
  */
 import { norm180 } from "../core/angles.ts";
 import { bearingTo, rangeTo, relativeBearing, type Pt } from "../core/relative.ts";
 import { gunnerySkill } from "../crew/gun-drill.ts";
-import { aimHeight, correctionShare, firingLag, judgedMiss, judgedRange, lay, type Aim } from "../crew/laying.ts";
+import { aimHeight, correctionShare, fallScatter, firingLag, judgedMiss, judgedRange, judgingSpread, lay, shotSpread, type Aim } from "../crew/laying.ts";
 import { rollAt } from "../sailing/roll.ts";
 import { gunnersGraze } from "../ballistics/table.ts";
+import { CANVAS } from "../ballistics/strike.ts";
 import { GUN_KINDS, portSillAt, type GunSide, type GunSpec, type ShotKind } from "../ship/guns.ts";
 import { ensureGuns, gunsOf, type Estimate, type GunState, type GunsState, type Salvo, type SalvoFall } from "./guns.ts";
 import { overGround } from "./reckoning.ts";
@@ -46,8 +49,8 @@ import { DT, envOf, ours, type Vessel, type World } from "./world.ts";
 
 /** The gun's axis above its port's sill (m): about a foot (docs/references/gunnery.md, addendum 2.4). */
 const AXIS_ABOVE_SILL = 0.3;
-/** The spread of a shot about its line and elevation (deg), and of its velocity (fraction): ESTIMATES. */
-const LINE_ERROR = 0.5, ELEVATION_ERROR = 0.3, VELOCITY_ERROR = 0.02;
+/** The spread of a shot's velocity (fraction): ESTIMATE. Its spread in line and elevation is the gun's and its captain's (`shotSpread`). */
+const VELOCITY_ERROR = 0.02;
 /** How far the muzzle stands out from the side when run out (m). */
 const MUZZLE_OUT = 1.6;
 /** A roll smaller than this either way (deg) is no roll: the guns do not wait for it. */
@@ -241,9 +244,12 @@ export function fallSeen(_world: World, _fall: Fall): boolean {
   return true;
 }
 
-/** Take part of a judged miss out of a gun captain's estimate. */
-function correct(est: Estimate, miss: { along: number; across: number }, range: number, skill: number): void {
-  const k = correctionShare(skill, est.seen++);
+/** Take part of a judged miss out of a gun captain's estimate, from the falls of `n` shots of his gun's kind. */
+function correct(v: Vessel, gun: string, shot: ShotKind, est: Estimate, miss: { along: number; across: number }, range: number, skill: number, n = 1): void {
+  const g = v.cls.armament?.find((x) => x.id === gun);
+  if (!g) return;
+  const height = portSillAt(g, v.ship.heel, v.cls.hull.beam) + AXIS_ABOVE_SILL;
+  const k = correctionShare(skill, est.seen++, judgingSpread(range, skill), fallScatter(GUN_KINDS[g.kind]!, shot, range, height, skill, n));
   est.error -= (k * miss.along) / range;
   est.line -= k * miss.across;
 }
@@ -266,7 +272,7 @@ function watchFalls(world: World, v: Vessel, st: GunsState, skill: number): Game
       }
       const est = st.state[f.gun]?.estimate;
       if (!est || est.target !== f.target || f.laid !== null || !fallSeen(world, f)) continue;
-      correct(est, judgedMiss(f.along, f.across, skill, world.rng.normal(), world.rng.normal()), f.range, skill);
+      correct(v, f.gun, f.shot, est, judgedMiss(f.along, f.across, skill, world.rng.normal(), world.rng.normal()), f.range, skill);
     }
   }
   for (const salvo of st.salvos ?? []) {
@@ -281,7 +287,7 @@ function watchFalls(world: World, v: Vessel, st: GunsState, skill: number): Game
       const range = mid(seen.map((f) => f.range));
       for (const gun of d.guns) {
         const est = st.state[gun.id]?.estimate;
-        if (gun.ok && est && est.target === salvo.target) correct(est, miss, range, skill);
+        if (gun.ok && est && est.target === salvo.target) correct(v, gun.id, seen[0]!.shot, est, miss, range, skill, seen.length);
       }
       report.decks.push({ deck, along: miss.along, across: miss.across, range, n: seen.length });
     }
@@ -295,6 +301,11 @@ function watchFalls(world: World, v: Vessel, st: GunsState, skill: number): Game
   return events;
 }
 
+/** The height of the point aimed at (m): the middle of a mark's canvas, or her rigging, upper works or waterline. */
+function aimedAt(world: World, id: string, aim: Aim, shot: ShotKind): number {
+  return world.objects.some((o) => o.id === id && o.kind === "cask") ? (CANVAS.foot + CANVAS.top) / 2 : aimHeight(aim, shot);
+}
+
 /** Fire one gun at the moment `window`, `lag` seconds early or late: lay it, record the shot, and let it recoil. */
 function fire(world: World, v: Vessel, st: GunsState, g: GunSpec, target: Pt & { id: string }, window: number, lag: number, salvo?: number): Shot {
   const s = st.state[g.id]!, kind = GUN_KINDS[g.kind]!, charge = s.loaded!, skill = gunnerySkill(v.ship.crew);
@@ -304,10 +315,12 @@ function fire(world: World, v: Vessel, st: GunsState, g: GunSpec, target: Pt & {
   const est = estimateFor(world, s, target.id, range, skill);
   est.t = world.t;
   const judged = Math.max(10, range * (1 + est.error));
-  const l = lay(kind, charge.shot, judged, raised(g.side, v.ship.heel), height, aim);
+  const above = aimedAt(world, target.id, aim, charge.shot);
+  const l = lay(kind, charge.shot, judged, raised(g.side, v.ship.heel), height, aim, above);
   const side = (u: number) => raised(g.side, rollAt(u, v.cls, v.ship, env, v.id).angle);
   const rollError = side(window + lag) - side(window);
-  const lineError = LINE_ERROR * world.rng.normal(), elevationError = ELEVATION_ERROR * world.rng.normal();
+  const spread = shotSpread(skill);
+  const lineError = spread.line * world.rng.normal(), elevationError = spread.elevation * world.rng.normal();
   const velocity = 1 + VELOCITY_ERROR * world.rng.normal();
   const elevation = l.elevation + side(window) + rollError + elevationError;
   const azimuth = bearingTo(port, target) + est.line + lineError;
@@ -319,7 +332,7 @@ function fire(world: World, v: Vessel, st: GunsState, g: GunSpec, target: Pt & {
   };
   const muzzle = portAt(v, g, MUZZLE_OUT);
   loose(world, v.id, {
-    gun: g.id, side: g.side, deck: deckOf(g), target: target.id, rigging: aim === "rigging", aimHeight: aimHeight(aim, charge.shot), laid: l.laid,
+    gun: g.id, side: g.side, deck: deckOf(g), target: target.id, rigging: aim === "rigging", aimHeight: above, laid: l.laid,
     ...(salvo !== undefined ? { salvo } : {}), origin: { x: muzzle.x, y: muzzle.y },
     kind: g.kind, shot: charge.shot, notional: charge.blank, at: { ...muzzle, z: height }, azimuth, elevation, carrier: overGround(v.ship, world.current), velocity,
   });

@@ -17,7 +17,7 @@
  * Nothing draws on chance here: the errors were drawn when the gun fired.
  */
 import { advance, FLIGHT_STEP, launch, meetWater, type Flight, type P3 } from "../ballistics/flight.ts";
-import { bodyOf, strikes } from "../ballistics/strike.ts";
+import { bodyOf, markStrikes, strikes, type MarkStrike, type Strike } from "../ballistics/strike.ts";
 import { norm180 } from "../core/angles.ts";
 import { bearingTo } from "../core/relative.ts";
 import { GUN_KINDS, type GunSide, type ShotKind } from "../ship/guns.ts";
@@ -61,6 +61,7 @@ export interface InFlight extends Laying {
 
 export interface Fall extends Laying {
   by: string;
+  shot: ShotKind;
   notional: boolean;
   kind: "splash" | "strike" | "passed";
   along: number;
@@ -77,8 +78,8 @@ export interface ShotEffect {
   x: number;
   y: number;
   t: number;
-  /** For a strike: what it struck. */
-  part?: "hull" | "sail" | "mast";
+  /** For a strike: what it struck (the canvas or the cask at a mark). */
+  part?: "hull" | "sail" | "mast" | "canvas" | "cask";
 }
 
 export interface Gunnery {
@@ -115,7 +116,7 @@ function heightToRange(f: Flight, dz: number, range: number): number {
 /** Record a shot's first fall. */
 function fall(world: World, s: InFlight, kind: Fall["kind"], at: { x: number; y: number }, along: number, range: number, target: { x: number; y: number }): GameEvent {
   s.fell = true;
-  const { id: _id, flight: _flight, fell: _fell, shot: _shot, ...laying } = s;
+  const { id: _id, flight: _flight, fell: _fell, ...laying } = s;
   const across = norm180(bearingTo(s.origin, at) - bearingTo(s.origin, target));
   const f: Fall = { ...laying, kind, along, across, range, x: at.x, y: at.y, t: world.t };
   world.gunnery!.falls.push(f);
@@ -131,13 +132,14 @@ export function stepShot(world: World, dt: number): GameEvent[] {
   if (!g.flights.length) return [];
   const events: GameEvent[] = [];
   const bodies = world.ships.map((v) => ({ id: v.id, body: bodyOf(v.cls, v.ship) }));
+  const marks = world.objects.filter((o) => o.kind === "cask");
   for (const s of g.flights) {
     const f = s.flight;
     for (let left = dt; left > 1e-9 && f.alive; left -= FLIGHT_DT) {
       const seg = advance(f, Math.min(FLIGHT_DT, left));
       const cone = { radius: f.spread * f.travelled, pellets: f.pellets };
       // The nearest strike along this piece, on any vessel but hers.
-      let hit: { id: string; strikes: ReturnType<typeof strikes>; d: number } | null = null;
+      let hit: { id: string; strikes: (Strike | MarkStrike)[]; d: number } | null = null;
       for (const b of bodies) {
         if (b.id === s.by) continue;
         const found = strikes(b.body, seg.from, seg.to, cone);
@@ -145,11 +147,17 @@ export function stepShot(world: World, dt: number): GameEvent[] {
         const d = Math.hypot(b.body.x - seg.from.x, b.body.y - seg.from.y);
         if (!hit || d < hit.d) hit = { id: b.id, strikes: found, d };
       }
+      for (const m of marks) {
+        const found = markStrikes(m, seg.from, seg.to, cone);
+        if (!found.length) continue;
+        const d = Math.hypot(m.x - seg.from.x, m.y - seg.from.y);
+        if (!hit || d < hit.d) hit = { id: m.id, strikes: found, d };
+      }
       const tp = s.fell ? null : targetAt(world, s.target);
       const range = tp ? Math.hypot(tp.x - s.origin.x, tp.y - s.origin.y) : 0;
       if (tp && hit) {
         const st = hit.strikes[0]!, at = { x: seg.to.x, y: seg.to.y };
-        const onAim = hit.id === s.target && (s.rigging ? st.part !== "hull" : st.part === "hull");
+        const onAim = hit.id === s.target && (st.part === "canvas" || st.part === "cask" || (s.rigging ? st.part !== "hull" : st.part === "hull"));
         const along = hit.id !== s.target ? Math.hypot(at.x - s.origin.x, at.y - s.origin.y) - range : onAim ? 0 : heightToRange(f, st.z - s.aimHeight, range);
         events.push(fall(world, s, "strike", at, along, range, tp));
       } else if (tp) {
@@ -161,9 +169,9 @@ export function stepShot(world: World, dt: number): GameEvent[] {
         }
       }
       for (const st of hit?.strikes ?? []) {
-        events.push({ t, type: "ShotStruck", significance: 0, data: { by: s.by, gun: s.gun, target: hit!.id, aimedAt: s.target, shot: s.shot, notional: s.notional, speed: Math.hypot(f.vx, f.vy, f.vz), ...st } });
+        events.push({ t, type: "ShotStruck", significance: 0, data: { by: s.by, gun: s.gun, flight: s.id, target: hit!.id, aimedAt: s.target, shot: s.shot, notional: s.notional, speed: Math.hypot(f.vx, f.vy, f.vz), ...st } });
         g.effects.push({ kind: "strike", x: f.x, y: f.y, t, part: st.part });
-        if (st.part !== "sail") f.alive = false;
+        if (st.part !== "sail" && st.part !== "canvas") f.alive = false;
       }
       if (!f.alive) break;
       const landing = meetWater(f, seg);

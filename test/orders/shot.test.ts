@@ -4,11 +4,12 @@
  * notional, flown the same for the umpires.
  */
 import { describe, expect, it } from "vitest";
-import { aimAt, fireBroadside } from "../../src/orders/firing.ts";
+import { CANVAS } from "../../src/ballistics/strike.ts";
+import { aimAt, fireAsTheyBear, fireBroadside } from "../../src/orders/firing.ts";
 import { issuePowder, runOut } from "../../src/orders/guns.ts";
 import type { GameEvent } from "../../src/orders/world.ts";
 import { applyPreset } from "../../src/ship/ship.ts";
-import { engaged, hold } from "./support.ts";
+import { atTheMark, engaged, hold } from "./support.ts";
 
 const struck = (events: GameEvent[]) => events.filter((e) => e.type === "ShotStruck").map((e) => e.data!);
 
@@ -89,5 +90,45 @@ describe("the shot in the world", () => {
     const hull = struck(hold(w, 5)).filter((h) => h.part === "hull");
     expect(hull.length).toBeGreaterThan(5);
     expect(hull.some((h) => (h.pellets as number) > 1)).toBe(true);
+  });
+});
+
+/** Broke's mark (D6): a cask with a square of canvas, moored; the gun captains aim at the canvas. */
+describe("the shot at the mark", () => {
+  it("goes through the canvas or into the cask, each strike naming its shot", () => {
+    const w = atTheMark({ south: 320 });
+    runOut(w, "starboard");
+    fireAsTheyBear(w);
+    const hits = struck(hold(w, 420)).filter((h) => h.target === "cask");
+    expect(hits.length).toBeGreaterThan(0);
+    expect(hits.every((h) => h.part === "canvas" || h.part === "cask")).toBe(true);
+    expect(hits.every((h) => typeof h.flight === "number")).toBe(true);
+  });
+
+  it("is laid for the middle of the canvas", () => {
+    const w = atTheMark({ south: 320 });
+    runOut(w, "starboard");
+    fireAsTheyBear(w);
+    const fell = hold(w, 200).filter((e) => e.type === "ShotFell").map((e) => e.data!);
+    expect(fell.length).toBeGreaterThan(5);
+    expect(fell.every((f) => Math.abs((f.aimHeight as number) - (CANVAS.foot + CANVAS.top) / 2) < 1e-9)).toBe(true);
+  });
+
+  /**
+   * The check against the period (gunnery.md, model 4): Broke's crack crew, three shot a gun at 300 to
+   * 400 yards, "always cut to pieces" the canvas; an average crew plainly put fewer through it.
+   */
+  it("is hit more by a crack crew than an average one, and by an average one than a raw one: three shot a gun at 350 yards", () => {
+    const hits = (gunnery: number) => [1, 2, 3].reduce((n, seed) => {
+      const w = atTheMark({ south: 320, gunnery, seed });
+      issuePowder(w, 1.5, false);
+      runOut(w, "starboard");
+      fireAsTheyBear(w);
+      return n + new Set(struck(hold(w, 400)).filter((h) => h.target === "cask").map((h) => h.flight)).size;
+    }, 0);
+    const raw = hits(0), average = hits(0.5), crack = hits(1);
+    expect(crack).toBeGreaterThan(average * 1.2);
+    expect(average).toBeGreaterThan(raw);
+    expect(crack / 3).toBeGreaterThanOrEqual(8); // of 66 rounds: enough to cut a four-foot square of canvas to pieces
   });
 });

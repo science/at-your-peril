@@ -467,6 +467,47 @@ must not alter the existing game prove it with `./scripts/test.sh golden check`.
    officer of each deck reports a broadside's fall; with blank powder the umpires call it.
 7. **D6, the mark.** Broke's cask; `npm start great-guns`, timed and scored; its par; its demo test
    `test/cli/great-guns-demo.test.ts`; help topic `gunnery`, `docs/player/gunnery.md`.
+   Settled as it was begun (2026-12-06; figures marked ESTIMATE are design figures):
+   - **The mark** is a new sea object, `cask`: a beef cask moored, 0.7 m across and 0.45 m out of
+     the water, with Broke's four-foot square of canvas on a staff above it, its foot 0.6 m above the
+     water (ESTIMATES), turned to face her firing station. A ball goes through the canvas and flies
+     on; one into the cask stops there. The gun captains aim at the middle of the canvas.
+   - **The layout:** she begins under topsails on a beam reach, the cask a mile and a half ahead on
+     her lee bow; held on, her course passes it 350 yards abeam. No start line: the clock is the
+     guns'. The exercise names the cask as the guns' target, and issues three round shot for each gun
+     of one broadside (66 filled cartridges: decision 8).
+   - **Her firing station:** hove to with the cask 350 yards on her lee beam. "Bring to by the cask"
+     takes her there, as "bring to by the mark boat" does in its trial.
+   - **Timed** from the first gun fired at the cask to the fall of the last shot, once every
+     cartridge issued is fired. **Scored** by the shot that struck the canvas or the cask, each
+     counted once, with the canvas and the cask also told apart.
+   - **Par** is the master and the gunner's own run on the same seed, with her own crew: beat to
+     quarters, bring to at the firing station, run out the lee guns and fire as they bear. It gives
+     a par time and par hits.
+   - **Graded:** accomplished when every round is fired inside the time allowed (half as long again
+     as par, rounded up to the half hour, as for every trial) with at least half par's hits;
+     highly creditable with par's hits or more inside par's time and a sixth; creditable with
+     three quarters of par's hits; satisfactory otherwise (ESTIMATES).
+   - **The words:** the Port Admiral's orders for the trial, the first lieutenant's report at the
+     end (rounds, time, hits on the canvas and in the cask, against par), the hits in `status`, the
+     cask in the god view's objects, the exercise's tally in the frame and the Guns panel.
+   - **The check against the period** (model 4): a crack crew's hits at the cask are well above an
+     average crew's, and enough to cut the canvas to pieces.
+   - **Found on the way, and mended:** at 350 yards a crack crew hit the cask *less* often than an
+     average one. Two causes. Each shot's spread (0.5 degrees in line, 0.3 in elevation) was the
+     gun's alone, so drill made no difference to it, and close aboard the misjudged range hardly
+     moves the shot. And a crack crew took 80% of its first miss out of its estimate, though close
+     aboard that miss is mostly the shot's own scatter, so it chased the scatter. Now:
+     - part of the spread is the gun captain's pointing, which drill narrows (`shotSpread` in
+       `src/crew/laying.ts`). An average crew's spread is as it was; a crack crew's is about 0.38 and
+       0.25 degrees; a raw one's wider (ESTIMATES);
+     - the share of a miss corrected weighs his misjudgement of the range against one shot's own
+       scatter at that range, as a running average weighs a reading by how far it can be trusted
+       (`correctionShare`, `fallScatter`). Far off it is much as before; close aboard it is small.
+       A crack crew weighs it rightly, a raw one takes 40% of that (ESTIMATE). The middle of a
+       broadside's fall is trusted more than one shot's.
+     Three shot a gun at 350 yards over three seeds, 66 rounds each: a raw crew about 6 hits, an
+     average one 7, a crack one 9 (`test/orders/shot.test.ts`).
 8. **D7, the *Circe*.** Her class: a short search for the Thames class's sailing qualities, then
    her hull and rig (scaled from the Apollo if nothing is found), checked by the trials report;
    her guns.
