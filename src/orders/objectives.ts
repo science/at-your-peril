@@ -86,8 +86,9 @@ export function nextWaypoint(world: World): Waypoint | null {
   const ex = world.exercise;
   if (!ex || ex.progress.finished) return null;
   if (ex.kind === "board" || ex.kind === "lead") return null; // a quarry or a boat under way is no fixed waypoint
-  if (ex.kind === "station") {
-    const o = world.objects.find((x) => x.id === ex.station.object)!;
+  if (ex.kind === "mark" && ex.progress.started) return null; // firing: the guns are the business now, not the station
+  if (ex.kind === "station" || ex.kind === "mark") {
+    const o = world.objects.find((x) => x.id === (ex.kind === "mark" ? ex.mark.target : ex.station.object))!;
     return { kind: "station", id: o.id, name: o.name, x: o.x, y: o.y, leg: 0 };
   }
   const c = ex.course, p = ex.progress;
@@ -222,7 +223,7 @@ const ROUNDING_BASE = 45, ROUNDING_PER_DEGREE = 1;
  */
 export function estimateFinish(world: World): number | null {
   const ex = world.exercise;
-  if (!ex || ex.progress.finished || ex.kind === "board" || ex.kind === "lead") return null; // no estimate for a chase, or for following a boat
+  if (!ex || ex.progress.finished || ex.kind === "board" || ex.kind === "lead" || ex.kind === "mark") return null; // no estimate for a chase, for following a boat, or for the guns
   const p = ex.progress;
   const elapsed = p.started ? world.t - p.startT! : 0;
   let from = { x: ours(world).ship.x, y: ours(world).ship.y };

@@ -15,8 +15,8 @@ import { stepWorld, type GameEvent, ours } from "../../src/orders/world.ts";
 const names = Object.keys(TRIALS);
 
 describe("the sea-trials library", () => {
-  it("has the five trials and the tidal variant, the hoy, and the boat to follow", () => {
-    expect(names).toEqual(["windward-leeward", "out-and-back", "out-and-back-tide", "triangle", "narrows", "bring-to", "hoy", "boat"]);
+  it("has the five trials and the tidal variant, the hoy, the boat to follow, and the great guns at a mark", () => {
+    expect(names).toEqual(["windward-leeward", "out-and-back", "out-and-back-tide", "triangle", "narrows", "bring-to", "hoy", "boat", "great-guns"]);
   });
 
   it("every trial sets out buoys and names only buoys that are there", () => {
@@ -30,6 +30,7 @@ describe("the sea-trials library", () => {
         ? [...ex.course.start, ...ex.course.finish, ...ex.course.legs.flatMap((l) => (l.kind === "mark" ? [l.mark] : l.ends))]
         : ex.kind === "station" ? [ex.station.object, ...(ex.station.start ?? [])]
         : ex.kind === "lead" ? [ex.leading.mark]
+        : ex.kind === "mark" ? [ex.mark.target]
         : [ex.boarding.vessel, ex.boarding.buoy, ...ex.boarding.start];
       for (const id of named) expect(ids.has(id), `${name}: ${id}`).toBe(true);
     }

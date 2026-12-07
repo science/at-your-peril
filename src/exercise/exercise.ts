@@ -117,6 +117,44 @@ export interface LeadingProgress {
   blows: number;
 }
 
+/**
+ * The great guns at a mark (docs/design/gunnery.md, model 7; D6): Broke's cask, `target`. Her firing
+ * station is `range` metres from it, on the bearing `off` degrees from where the wind blows from (as
+ * the cask looks), where hove to she has it on her lee beam. Shot fired from nearer than `minRange`
+ * (m) is not counted.
+ */
+export interface Mark { target: string; range: number; off: number; minRange: number }
+
+/** What the judges see of our guns at the mark in a step (the world gathers it from the step's events). */
+export interface GunnerySeen {
+  target: string;
+  /** Shot fired at the target in this step: each by its range from the gun (m). */
+  fired: number[];
+  /** What our shot struck of the target in this step: each by its flight, with the range it was fired from (m). */
+  struck: { flight: number; part: string; range: number }[];
+  /** Our shot still flying, the cartridges left (null if none were issued), and our guns holding a charge or being loaded. */
+  inFlight: number;
+  powderLeft: number | null;
+  loaded: number;
+}
+
+export interface MarkProgress {
+  /** The first gun has been fired at the mark: the clock runs from then. */
+  started: boolean;
+  startT: number | null;
+  finished: boolean;
+  finishT: number | null;
+  penalties: number;
+  /** Shot fired at the mark, and of them those fired from too near to be counted; shot that struck it from far enough, each counted once; those through the canvas, and into the cask. */
+  fired: number;
+  near: number;
+  hits: number;
+  canvas: number;
+  cask: number;
+  /** The flights that have struck it, and through which part. */
+  struck: { flight: number; part: string }[];
+}
+
 interface ExerciseBase {
   trial: string;
   title: string;
@@ -135,7 +173,8 @@ export type Exercise =
   | ExerciseBase & { kind: "course"; course: Course; progress: CourseProgress }
   | ExerciseBase & { kind: "station"; station: Station; progress: StationProgress }
   | ExerciseBase & { kind: "board"; boarding: Boarding; progress: BoardingProgress }
-  | ExerciseBase & { kind: "lead"; leading: Leading; progress: LeadingProgress };
+  | ExerciseBase & { kind: "lead"; leading: Leading; progress: LeadingProgress }
+  | ExerciseBase & { kind: "mark"; mark: Mark; progress: MarkProgress; /** The master and gunner's hits, when worked out. */ parHits: number | null };
 
 export type ExerciseEvent = CourseEvent | ({ t: number } & (
   | { type: "PenaltyTaken"; object: string; seconds: number }
@@ -146,6 +185,8 @@ export type ExerciseEvent = CourseEvent | ({ t: number } & (
   | { type: "Struck"; object: string; speedKn: number; how: "gentle" | "firm" | "hard" }
   /** Following the boat: the clock has started (the hands are hoisting her out). */
   | { type: "LeadBegun" }
+  /** At the mark: the first gun has been fired at it, and the clock runs. */
+  | { type: "FiringBegun" }
   /** The ship has run foul of her own boat while she was away. */
   | { type: "BoatFouled"; object: string; speedKn: number }
   /** The exercise can no longer be performed. */
@@ -177,6 +218,13 @@ export function leadingExercise(trial: string, title: string, leading: Leading, 
   };
 }
 
+export function markExercise(trial: string, title: string, mark: Mark, parSail = "topsails"): Exercise {
+  return {
+    trial, title, par: null, parSail, limit: null, expired: false, result: null, kind: "mark", mark, parHits: null,
+    progress: { started: false, startT: null, finished: false, finishT: null, penalties: 0, fired: 0, near: 0, hits: 0, canvas: 0, cask: 0, struck: [] },
+  };
+}
+
 const far = (a: Pt, b: Pt) => Math.hypot(a.x - b.x, a.y - b.y);
 
 /**
@@ -203,6 +251,7 @@ export function exerciseObjects(ex: Exercise): string[] {
   if (ex.kind === "station") return [ex.station.object, ...(ex.station.start ?? [])];
   if (ex.kind === "board") return [ex.boarding.buoy, ...ex.boarding.start];
   if (ex.kind === "lead") return [ex.leading.mark];
+  if (ex.kind === "mark") return [ex.mark.target];
   const c = ex.course;
   return [...c.start, ...c.finish, ...c.legs.flatMap((l) => (l.kind === "mark" ? [l.mark] : l.ends))];
 }
@@ -214,15 +263,15 @@ export function crossesExerciseStart(ex: Exercise, objects: readonly SeaObject[]
     const [a, b] = ex.boarding.start.map((id) => pos(objects, id)) as [Pt, Pt];
     return crossesLineToward(a, b, pos(objects, ex.boarding.buoy), p0, p1);
   }
-  if (ex.kind === "lead") return false; // it begins with an order, not at a line
+  if (ex.kind === "lead" || ex.kind === "mark") return false; // it begins with an order or the first gun, not at a line
   if (!ex.station.start) return false;
   const [a, b] = ex.station.start.map((id) => pos(objects, id)) as [Pt, Pt];
   return crossesLineToward(a, b, pos(objects, ex.station.object), p0, p1);
 }
 
 /** One step: her track from p0 to p1, her speed through the water, and the objects she began touching. */
-export function stepExercise(ex: Exercise, objects: readonly SeaObject[], p0: Pt, p1: Pt, speed: number, dt: number, t: number, touched: string[], blows: readonly { object: string; speedKn: number }[] = [], boat: BoatSeen | null = null): ExerciseEvent[] {
-  const events = judge(ex, objects, p0, p1, speed, dt, t, touched, blows, boat);
+export function stepExercise(ex: Exercise, objects: readonly SeaObject[], p0: Pt, p1: Pt, speed: number, dt: number, t: number, touched: string[], blows: readonly { object: string; speedKn: number }[] = [], boat: BoatSeen | null = null, guns: GunnerySeen | null = null): ExerciseEvent[] {
+  const events = judge(ex, objects, p0, p1, speed, dt, t, touched, blows, boat, guns);
   const p = ex.progress;
   if (events.some((e) => e.type === "ExerciseFailed")) ex.result = unfinishedResult(ex, "boat stove");
   // The time allowed, penalties included: a warning once when it runs out; a finish is marked inside or outside it.
@@ -238,7 +287,7 @@ export function stepExercise(ex: Exercise, objects: readonly SeaObject[], p0: Pt
   return events;
 }
 
-function judge(ex: Exercise, objects: readonly SeaObject[], p0: Pt, p1: Pt, speed: number, dt: number, t: number, touched: string[], blows: readonly { object: string; speedKn: number }[], boat: BoatSeen | null): ExerciseEvent[] {
+function judge(ex: Exercise, objects: readonly SeaObject[], p0: Pt, p1: Pt, speed: number, dt: number, t: number, touched: string[], blows: readonly { object: string; speedKn: number }[], boat: BoatSeen | null, guns: GunnerySeen | null): ExerciseEvent[] {
   const events: ExerciseEvent[] = [];
   const p = ex.progress;
   if (p.started && !p.finished && !(ex.kind === "lead" && ex.progress.lost)) {
@@ -252,6 +301,7 @@ function judge(ex: Exercise, objects: readonly SeaObject[], p0: Pt, p1: Pt, spee
   }
   if (ex.kind === "course") return [...events, ...stepCourse(ex.course, objects, ex.progress, p0, p1, t)];
   if (ex.kind === "lead") return [...events, ...judgeLead(ex.leading, ex.progress, p1, dt, t, blows, boat)];
+  if (ex.kind === "mark") return [...events, ...judgeMark(ex.mark, ex.progress, t, guns)];
   if (ex.kind === "board") {
     const bp = ex.progress;
     // Coming against the quarry: a hard blow costs as a buoy touched does.
@@ -302,6 +352,38 @@ function judge(ex: Exercise, objects: readonly SeaObject[], p0: Pt, p1: Pt, spee
   } else if (sp.heldFor > 0) {
     sp.heldFor = 0;
     events.push({ t, type: "StationLost" });
+  }
+  return events;
+}
+
+/**
+ * At the mark, one step: the clock from the first gun fired at it; each shot fired from far enough that
+ * strikes the canvas or the cask, counted once; finished when every cartridge issued is fired and the
+ * last shot has fallen.
+ */
+function judgeMark(m: Mark, p: MarkProgress, t: number, guns: GunnerySeen | null): ExerciseEvent[] {
+  const events: ExerciseEvent[] = [];
+  if (!guns || guns.target !== m.target || p.finished) return events;
+  if (!p.started && guns.fired.length > 0) {
+    p.started = true;
+    p.startT = t;
+    events.push({ t, type: "FiringBegun" });
+  }
+  if (!p.started) return events;
+  p.fired += guns.fired.length;
+  p.near += guns.fired.filter((r) => r < m.minRange).length;
+  for (const s of guns.struck) {
+    if (s.range < m.minRange || p.struck.some((x) => x.flight === s.flight && x.part === s.part)) continue;
+    if (!p.struck.some((x) => x.flight === s.flight)) p.hits++;
+    p.struck.push({ flight: s.flight, part: s.part });
+    if (s.part === "canvas") p.canvas++;
+    else if (s.part === "cask") p.cask++;
+  }
+  if (guns.powderLeft === 0 && guns.loaded === 0 && guns.inFlight === 0) {
+    p.finished = true;
+    p.finishT = t;
+    const elapsed = t - p.startT!;
+    events.push({ t, type: "Finished", elapsed, penalties: p.penalties, total: elapsed + p.penalties });
   }
   return events;
 }
@@ -384,6 +466,7 @@ export function routeFor(ex: Exercise, objects: readonly SeaObject[], windDir: n
     return b && !ex.progress.started ? [line(b.start, pos(objects, b.buoy), true)] : [];
   }
   if (ex.kind === "lead") return []; // the boat is followed, not a course of marks
+  if (ex.kind === "mark") return [markStation(ex.mark, objects, windDir)];
   if (ex.kind === "station") {
     const st = ex.station;
     const start = st.start && !ex.progress.started ? [line(st.start, pos(objects, st.object), true)] : [];
@@ -403,6 +486,12 @@ export function routeFor(ex: Exercise, objects: readonly SeaObject[], windDir: n
   return legs;
 }
 
+/** Her firing station at the mark: hove to there, she has the cask on her lee beam at the mark's range. */
+export function markStation(m: Mark, objects: readonly SeaObject[], windDir: number): RouteLeg {
+  const o = pos(objects, m.target), r = ((windDir + m.off) * Math.PI) / 180;
+  return { kind: "heave-to", point: { x: o.x + m.range * Math.sin(r), y: o.y + m.range * Math.cos(r) }, within: m.range / 6 };
+}
+
 /** Heave to a little to windward of the station, so she drifts down onto it. */
 export function stationLeg(s: Station, objects: readonly SeaObject[], windDir: number): RouteLeg {
   const o = pos(objects, s.object);
@@ -415,6 +504,7 @@ export function nextTarget(ex: Exercise): { object: string; side: Hand | null; w
   if (ex.progress.finished) return null;
   if (ex.kind === "station") return { object: ex.station.object, side: null, what: "station" };
   if (ex.kind === "lead") return null; // the boat is a vessel, and is named by the reports of her
+  if (ex.kind === "mark") return { object: ex.mark.target, side: null, what: "station" };
   if (ex.kind === "board") return ex.progress.started ? { object: ex.boarding.vessel, side: null, what: "vessel" } : { object: ex.boarding.start[0], side: null, what: "start" };
   const c = ex.course, p = ex.progress;
   if (!p.started) return { object: c.start[0], side: null, what: "start" };

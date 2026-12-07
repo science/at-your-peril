@@ -17,7 +17,9 @@ import { createOfficers } from "../orders/officers.ts";
 import { FIRST_CUTTER } from "../orders/boats.ts";
 import { createWorld, stepWorld, type World, ours } from "../orders/world.ts";
 import type { Course } from "./course.ts";
-import { boardingExercise, courseExercise, leadingExercise, stationExercise, type Exercise } from "./exercise.ts";
+import { boardingExercise, courseExercise, leadingExercise, markExercise, stationExercise, type Exercise } from "./exercise.ts";
+import { issuePowder } from "../orders/guns.ts";
+import { setGunTarget } from "../orders/firing.ts";
 import { computePar } from "./par.ts";
 
 export const WIND_FROM = 45; // north-east
@@ -74,6 +76,11 @@ function world(layout: Layout, seed: number): World {
   if (layout.current) w.current = { ...layout.current };
   if (layout.hoveTo) lieTo(w);
   w.exercise = layout.exercise;
+  if (layout.exercise.kind === "mark") {
+    // The special issue for the mark (gunnery.md, decision 8): three round shot for each gun of one broadside.
+    issuePowder(w, MARK_ROUNDS / 2, false);
+    setGunTarget(w, layout.exercise.mark.target);
+  }
   return w;
 }
 
@@ -233,7 +240,30 @@ export const TRIALS: Record<string, TrialSpec> = {
       hoveTo: true,
     }),
   },
+  "great-guns": {
+    title: "The great guns at a mark",
+    describe: "Broke's practice: a beef cask moored with a four-foot square of canvas on a staff, a mile and a half off. Bring to with it on your lee beam, some 450 yards off, and fire three round shot for every gun of one broadside. Timed from your first gun to the fall of your last shot; scored by the shot through the canvas and into the cask, none counted that is fired from nearer than 300 yards.",
+    layout: () => ({
+      // The canvas faces her firing station.
+      objects: [createObject("cask", { id: "cask", name: "the cask", ...windFrame(0, 0), heading: norm360(WIND_FROM + MARK_OFF), aliases: ["mark", "the mark", "target", "beef cask"] })],
+      exercise: markExercise("great-guns", "The great guns at a mark", { target: "cask", range: MARK_RANGE, off: MARK_OFF, minRange: MARK_NEAREST }),
+      // On a beam reach, the larboard tack: held on, she passes the cask the mark's range off her lee beam.
+      start: { across: -1.5 * MILE, up: MARK_RANGE, heading: REACH },
+    }),
+  },
 };
+
+/** Rounds a gun at the mark, for every gun of one broadside (gunnery.md, decision 8). */
+export const MARK_ROUNDS = 3;
+/**
+ * The mark's range from her firing station (m): about 450 yards, so that hove to there she drifts down
+ * through Broke's 300 to 400 yards as she fires, at nearly a knot in a moderate breeze.
+ */
+export const MARK_RANGE = 410;
+/** Shot fired from nearer than 300 yards is not counted (m): Broke's practice was at 300 to 400. */
+export const MARK_NEAREST = 274;
+/** Her firing station, from the cask: this far (deg) to the left of where the wind blows from, so that hove to on the larboard tack she has the cask on her lee beam. */
+const MARK_OFF = -30;
 
 /** The hoy's speed under way (knots); docs/design/the-hoy.md explains why four and not three. */
 export const HOY_SPEED_KN = 4;
@@ -256,9 +286,10 @@ export function createTrial(name: string, seed = 1, opts: { par?: boolean } = {}
   if (!spec) throw new Error(`no trial "${name}"`);
   const w = world(spec.layout(), seed);
   if (opts.par !== false) {
-    const par = computePar(w).time;
-    w.exercise!.par = par;
-    w.exercise!.limit = allowedFor(par);
+    const par = computePar(w);
+    w.exercise!.par = par.time;
+    w.exercise!.limit = allowedFor(par.time);
+    if (w.exercise!.kind === "mark") w.exercise!.parHits = par.hits;
   }
   return w;
 }

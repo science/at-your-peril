@@ -375,6 +375,8 @@ function routeLegs(world: World, v: Vessel, spec: Extract<OrderSpec, { kind: "sa
     case "bring-to":
       // The trial's own station: across the start line first, if she has not crossed it yet.
       if (ex?.kind === "station" && ex.station.object === spec.target) return routeFor(ex, world.objects, windDir);
+      // The mark's own firing station: hove to with the cask on her lee beam.
+      if (ex?.kind === "mark" && ex.mark.target === spec.target) return routeFor(ex, world.objects, windDir);
       return [stationLeg({ object: spec.target, within: CABLE, hold: 0, maxSpeed: 1, upwind: 90 }, world.objects, windDir)];
     case "round": {
       const mark = objectAt(world, spec.mark);

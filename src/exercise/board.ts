@@ -107,6 +107,7 @@ function namespaced(ex: Exercise, sid: string): Exercise {
     if (e.station.start) e.station.start = e.station.start.map(ns) as [string, string];
   }
   else if (e.kind === "lead") e.leading.mark = ns(e.leading.mark);
+  else if (e.kind === "mark") e.mark.target = ns(e.mark.target);
   else if (e.kind === "board") {
     const b = e.boarding;
     b.vessel = ns(b.vessel);

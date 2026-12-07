@@ -10,7 +10,7 @@ import { SHOT_NAMES, type ShotKind } from "../ship/guns.ts";
 import { distanceWords } from "../core/distance.ts";
 import { allowedWords } from "../exercise/orders.ts";
 import { stationOf, trialInHand } from "../exercise/board.ts";
-import { exerciseObjects } from "../exercise/exercise.ts";
+import { exerciseObjects, type Exercise } from "../exercise/exercise.ts";
 import { compassName, describeRelative } from "../core/angles.ts";
 import { beaufortName } from "../weather/beaufort.ts";
 import type { GameEvent, World } from "../orders/world.ts";
@@ -66,6 +66,8 @@ export function statusLine(v: CaptainView): string {
   if (v.damage.length) parts.push(`lost: ${v.damage.join(", ")}`);
   const n = v.trial?.next;
   if (n) parts.push(`next: ${n.name}${n.side ? ` to ${n.side}` : ""}, ${n.bearingName} ${n.rangeCables} cables`);
+  const m = v.trial?.mark;
+  if (m) parts.push(`the mark: ${m.fired} fired, ${m.hits} on it`);
   return parts.join(" | ");
 }
 
@@ -295,6 +297,7 @@ export function describeEvent(e: GameEvent, world: World): string | null {
     case "WrongSide": return `We've gone the wrong side of ${objectName(world, d.mark)}, sir! It's to be left to ${d.side}. We must go back round it.`;
     case "FinishEarly": return `That's the line, sir, but ${objectName(world, d.next)} is still to round.`;
     case "LeadBegun": return "I have noted the time, sir: it runs until she is stowed again.";
+    case "FiringBegun": return "First gun, sir. I have noted the time: it runs until the last shot falls.";
     case "BoatFouled": return `We have run foul of our own ${world.ships.find((v) => v.id === d.object)?.ship.name ?? "boat"}, sir!`;
     case "ExerciseFailed": return "Without her the exercise cannot be performed, sir.";
     case "PenaltyTaken": {
@@ -309,6 +312,7 @@ export function describeEvent(e: GameEvent, world: World): string | null {
     case "Finished": {
       const elapsed = Number(d.elapsed), pen = Number(d.penalties), total = Number(d.total);
       const ex = world.exercise;
+      if (ex?.kind === "mark") return markFinished(ex, elapsed, d.withinLimit !== false);
       const lead = ex?.kind === "lead" ? ex.result?.lead ?? null : null;
       const time = lead ? `${duration(elapsed)}${pen > 0 ? `, and ${leadPenaltyWords(lead, pen)}: ${duration(Math.round(total))}` : ""}`
         : `${duration(elapsed)}${pen > 0 ? `, and ${duration(pen)} for touching marks: ${duration(total)}` : ""}`;
@@ -321,6 +325,20 @@ export function describeEvent(e: GameEvent, world: World): string | null {
     }
     default: return null;
   }
+}
+
+/**
+ * At the mark (D6): the master's tally when the last shot has fallen, against his and the gunner's own:
+ * "The last shot's fallen, sir: 66 rounds in 4 minutes 20 seconds, inside the half hour allowed; 9 on
+ * the mark, 6 through the canvas and 4 in the cask. The gunner and I made 7 in 4 minutes 7 seconds."
+ */
+function markFinished(ex: Exercise & { kind: "mark" }, elapsed: number, within: boolean): string {
+  const p = ex.progress;
+  const limit = ex.limit === null ? "" : `, ${within ? "inside" : "outside"} the ${allowedWords(ex.limit)} allowed`;
+  const near = p.near ? `; ${p.near} fired from nearer than ${Math.round(ex.mark.minRange / 0.9144 / 50) * 50} yards, and not counted` : "";
+  const tally = `${p.hits} on the mark, ${p.canvas} through the canvas and ${p.cask} in the cask${near}`;
+  const par = ex.par !== null && ex.parHits !== null ? ` The gunner and I made ${ex.parHits} in ${duration(ex.par)}.` : "";
+  return `The last shot's fallen, sir: ${p.fired} rounds in ${duration(elapsed)}${limit}; ${tally}.${par}`;
 }
 
 /** "fore, main and mizzen topgallant masts"; "jib-boom and main topmast". */

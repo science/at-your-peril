@@ -44,7 +44,7 @@ import type { CourseTask } from "../crew/match-course.ts";
 import type { VesselEstimate } from "../crew/estimate.ts";
 import { trackedVessel } from "../orders/tracked.ts";
 import { legRay, waypoint } from "../exercise/course.ts";
-import { STATION } from "../exercise/exercise.ts";
+import { markStation, STATION } from "../exercise/exercise.ts";
 import { boardOrders, stationPoint, trialOrders } from "../exercise/orders.ts";
 import { bestResult, type Grade, type TaskResult } from "../exercise/result.ts";
 import { PARTS, trialInHand } from "../exercise/board.ts";
@@ -205,7 +205,7 @@ export interface ExerciseFrame {
   trial: string;
   title: string;
   /** "board" (added 2026-12-05): chase the hoy and board her; `station` is null, `boarding` says how it stands. */
-  kind: "course" | "station" | "board" | "lead";
+  kind: "course" | "station" | "board" | "lead" | "mark";
   /** Start and finish lines' ends; a station has a start line (if any) and no finish. */
   start: [Pt, Pt] | null;
   finish: [Pt, Pt] | null;
@@ -228,6 +228,11 @@ export interface ExerciseFrame {
     station: { min: number; max: number; width: number }; onStation: boolean; led: number; offStation: number;
     blows: number; signals: number; answered: number;
   };
+  /**
+   * At the mark (added 2026-12-06, gunnery.md D6): the cask, her firing station, the shot fired, those
+   * that struck it (each once), through the canvas and into the cask, and par's hits.
+   */
+  mark?: { target: string; at: Pt; station: Pt; range: number; fired: number; hits: number; canvas: number; cask: number; parHits: number | null };
   progress: {
     started: boolean;
     /** The leg in hand (index into legs; legs.length once all are done). */
@@ -848,6 +853,15 @@ function exerciseFrame(world: World): ExerciseFrame | null {
       path: line ? [{ x: (line[0].x + line[1].x) / 2, y: (line[0].y + line[1].y) / 2 }, at(ex.station.object)] : [],
       station: { at: at(ex.station.object), within: ex.station.within, hold: ex.station.hold, maxSpeed: ex.station.maxSpeed },
       progress: { started: p.started, leg: 0, elapsed, penalties: p.penalties, finished: p.finished, total, splits: [], held: ex.progress.heldFor },
+    };
+  }
+  if (ex.kind === "mark") {
+    const mp = ex.progress, leg = markStation(ex.mark, world.objects, world.wind.meanDir);
+    const station = leg.kind === "heave-to" ? leg.point : at(ex.mark.target);
+    return {
+      ...base, kind: "mark", start: null, finish: null, legs: [], clearance: 0, path: [station, at(ex.mark.target)], station: null,
+      mark: { target: ex.mark.target, at: at(ex.mark.target), station, range: ex.mark.range, fired: mp.fired, hits: mp.hits, canvas: mp.canvas, cask: mp.cask, parHits: ex.parHits },
+      progress: { started: p.started, leg: 0, elapsed, penalties: p.penalties, finished: p.finished, total, splits: [], held: null },
     };
   }
   if (ex.kind === "lead") {

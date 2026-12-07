@@ -85,7 +85,7 @@ export const SCENARIOS: Record<string, Scenario> = {
   ...Object.fromEntries(Object.entries(TRIALS).map(([name, t]): [string, Scenario] => [name, {
     title: t.title,
     kind: "trial",
-    describe: `Sea trials: ${t.title}. ${t.describe}\nHMS Apollo ${t.layout().hoveTo ? "hove to under topsails, by the mark boat" : "under topsails, three cables short of the start"}. Your orders follow; type orders to read them again, course for the legs, marks for bearings.`,
+    describe: `Sea trials: ${t.title}. ${t.describe}\nHMS Apollo ${t.layout().hoveTo ? "hove to under topsails, by the mark boat" : t.layout().exercise.kind === "mark" ? "under topsails, a mile and a half from the mark" : "under topsails, three cables short of the start"}. Your orders follow; type orders to read them again, course for the legs, marks for bearings.`,
     create: (seed?: number, opts: ScenarioOptions = {}) => createTrial(name, seed ?? 1, opts.par === false ? { par: false } : {}),
   }])),
 };

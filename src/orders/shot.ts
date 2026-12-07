@@ -169,7 +169,7 @@ export function stepShot(world: World, dt: number): GameEvent[] {
         }
       }
       for (const st of hit?.strikes ?? []) {
-        events.push({ t, type: "ShotStruck", significance: 0, data: { by: s.by, gun: s.gun, flight: s.id, target: hit!.id, aimedAt: s.target, shot: s.shot, notional: s.notional, speed: Math.hypot(f.vx, f.vy, f.vz), ...st } });
+        events.push({ t, type: "ShotStruck", significance: 0, data: { by: s.by, gun: s.gun, flight: s.id, from: { ...s.origin }, target: hit!.id, aimedAt: s.target, shot: s.shot, notional: s.notional, speed: Math.hypot(f.vx, f.vy, f.vz), ...st } });
         g.effects.push({ kind: "strike", x: f.x, y: f.y, t, part: st.part });
         if (st.part !== "sail" && st.part !== "canvas") f.alive = false;
       }

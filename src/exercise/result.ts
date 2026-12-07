@@ -11,7 +11,7 @@ export const PENALTY_PER_TOUCH = 15 * 60;
 export type Grade = "highly creditable" | "creditable" | "satisfactory";
 export const GRADES: readonly Grade[] = ["satisfactory", "creditable", "highly creditable"];
 /** Why a trial was not accomplished. */
-export type NotDone = "outside the time" | "mark missed" | "abandoned" | "day ended" | "boat stove";
+export type NotDone = "outside the time" | "mark missed" | "abandoned" | "day ended" | "boat stove" | "too few hits";
 
 /** How following the boat went, beside its time (docs/design/the-boat-ahead.md, model 7). */
 export interface LeadMeasures {
@@ -30,6 +30,15 @@ export interface LeadMeasures {
   answerMean: number | null;
   /** The times the ship ran foul of her. */
   blows: number;
+}
+
+/** At the mark (gunnery.md, D6): the shot fired, those that struck it (each once), through the canvas and into the cask, and par's hits. */
+export interface MarkMeasures {
+  fired: number;
+  hits: number;
+  canvas: number;
+  cask: number;
+  parHits: number | null;
 }
 
 /** Creditable is within this much of par. */
@@ -53,6 +62,8 @@ export interface TaskResult {
   missed?: string;
   /** Following the boat: the station kept, the turns, the signals. */
   lead?: LeadMeasures;
+  /** At the mark: the shot and the hits. */
+  mark?: MarkMeasures;
 }
 
 /** The grade for a finish, or null when it is outside the time allowed. */
@@ -63,6 +74,21 @@ export function gradeFor(total: number, touches: number, par: number | null, lim
   if (total <= par * CREDITABLE) return "creditable";
   return "satisfactory";
 }
+
+/**
+ * The grade at the mark (D6, ESTIMATES): no better than satisfactory under three quarters of par's
+ * hits; highly creditable with par's hits or more inside par's time and a sixth; not accomplished
+ * outside the time allowed, or with fewer than half par's hits.
+ */
+export function markGrade(hits: number, total: number, parHits: number | null, par: number | null, limit: number | null): { grade: Grade | null; reason: NotDone | null } {
+  if (limit !== null && total > limit) return { grade: null, reason: "outside the time" };
+  if (parHits === null) return { grade: hits > 0 ? "satisfactory" : null, reason: hits > 0 ? null : "too few hits" };
+  if (hits < Math.max(1, parHits / 2)) return { grade: null, reason: "too few hits" };
+  if (hits >= parHits && (par === null || total <= par * MARK_CREDITABLE)) return { grade: "highly creditable", reason: null };
+  return { grade: hits >= 0.75 * parHits ? "creditable" : "satisfactory", reason: null };
+}
+/** At the mark, highly creditable within this much of par's time. */
+export const MARK_CREDITABLE = 7 / 6;
 
 /** The better of two grades (null is worst). */
 export function betterGrade(a: Grade | null, b: Grade | null): Grade | null {
@@ -75,6 +101,7 @@ function base(ex: Exercise): Omit<TaskResult, "accomplished" | "grade" | "reason
     trial: ex.trial, title: ex.title, penalties: p.penalties, touches: ex.kind === "lead" ? ex.progress.touches : Math.round(p.penalties / PENALTY_PER_TOUCH),
     par: ex.par, limit: ex.limit, splits: ex.kind === "course" ? ex.progress.splits.map((s) => ({ ...s })) : [],
     ...(ex.kind === "lead" ? { lead: leadMeasures(ex) } : {}),
+    ...(ex.kind === "mark" ? { mark: { fired: ex.progress.fired, hits: ex.progress.hits, canvas: ex.progress.canvas, cask: ex.progress.cask, parHits: ex.parHits } } : {}),
   };
 }
 
@@ -99,6 +126,10 @@ export function finishedResult(ex: Exercise): TaskResult {
   const b = base(ex);
   const elapsed = ex.kind === "station" ? p.finishT - ex.station.hold - p.startT : p.finishT - p.startT;
   const total = elapsed + p.penalties;
+  if (ex.kind === "mark") {
+    const { grade, reason } = markGrade(ex.progress.hits, total, ex.parHits, ex.par, ex.limit);
+    return { ...b, accomplished: grade !== null, grade, reason, elapsed, total };
+  }
   const grade = gradeFor(total, b.touches, ex.par, ex.limit);
   return { ...b, accomplished: grade !== null, grade, reason: grade === null ? "outside the time" : null, elapsed, total };
 }

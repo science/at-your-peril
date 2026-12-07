@@ -87,6 +87,8 @@ export interface TrialView {
   par: number | null;
   /** The time allowed (s), or null. */
   limit: number | null;
+  /** At the mark (D6): the shot fired at it, and those that struck it. */
+  mark?: { fired: number; hits: number };
 }
 
 /** How far off a buoy or boat can be made out in clear weather (m), by its height. */
@@ -289,6 +291,7 @@ function trialView(world: World): TrialView | null {
   return {
     title: ex.title, next, elapsed: startT === null ? null : (p.finishT ?? world.t) - startT, penalties: p.penalties,
     finished: p.finished, total: p.finished && startT !== null ? p.finishT! - startT + p.penalties : null, par: ex.par, limit: ex.limit,
+    ...(ex.kind === "mark" ? { mark: { fired: ex.progress.fired, hits: ex.progress.hits } } : {}),
   };
 }
 

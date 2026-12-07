@@ -198,7 +198,7 @@ function standingIntoDanger(world: World, l: LieutenantState): Seen | null {
 }
 
 /**
- * Quarters (quarters.md): with a boarding in hand and the ship not at quarters, he asks a minute on
+ * Quarters (quarters.md): with a boarding or the great guns at a mark in hand and the ship not at quarters, he asks a minute on
  * whether to beat to quarters; at quarters, with nothing engaged and no boarders across, whether to
  * beat the retreat. Each is asked once (its nature is the captain's objective), and a new spell at
  * quarters is a new matter.
@@ -207,9 +207,11 @@ function quartersChecks(world: World): Seen[] {
   const role = ROLE_OF["to-quarters"]!;
   const ex = trialInHand(world);
   if (!world.quarters) {
-    if (ex?.kind !== "board" || ex.progress.taken) return [];
-    const o = world.objects.find((x) => x.id === ex.boarding.vessel);
-    return [{ kind: "to-quarters", role, nature: "objective", grace: TO_QUARTERS_GRACE, facts: { object: ex.boarding.vessel, name: o?.name ?? ex.boarding.vessel }, matter: ex.trial, proposal: { kind: "quarters", beat: "to" } }];
+    // A vessel to board, or a mark for the great guns (gunnery.md, D6).
+    const id = ex?.kind === "board" && !ex.progress.taken ? ex.boarding.vessel : ex?.kind === "mark" && !ex.progress.finished ? ex.mark.target : null;
+    if (!ex || !id) return [];
+    const o = world.objects.find((x) => x.id === id);
+    return [{ kind: "to-quarters", role, nature: "objective", grace: TO_QUARTERS_GRACE, facts: { object: id, name: o?.name ?? id }, matter: ex.trial, proposal: { kind: "quarters", beat: "to" } }];
   }
   if (engaged(world) || world.grapple?.phase === "boarding") return [];
   const quarry = world.exercise?.kind === "board" && world.exercise.progress.taken ? world.objects.find((x) => x.id === (world.exercise as { boarding: { vessel: string } }).boarding.vessel) : null;

@@ -10,7 +10,7 @@ import { slip, stepMotion } from "../objects/motion.ts";
 import { holdLashed, stepGrapple, type GrappleState } from "./grapnels.ts";
 import { engaged, stepQuarters, type Quarters } from "./quarters.ts";
 import { stepGuns, type GunsState } from "./guns.ts";
-import { stepFiring } from "./firing.ts";
+import { gunnerySeen, stepFiring } from "./firing.ts";
 import { stepShot, type Gunnery } from "./shot.ts";
 import { holdBoat, stepBoatWork, type BoatRope } from "./boats.ts";
 import { commandBoat, meantClose, type BoatOfficer, type Said } from "./boat-officer.ts";
@@ -383,7 +383,8 @@ export function stepWorld(world: World): GameEvent[] {
     // How hard a blow is: the closing speed straight into her side, not the hulls sliding past each other.
     const blows = started.map((e) => ({ object: String(e.data!.object), speedKn: Number(e.data!.closingKn ?? e.data!.speedKn) }));
     const boat = world.exercise.kind === "lead" ? boatSeen(world, events, world.exercise.leading.boat) : null;
-    const judged = stepExercise(world.exercise, world.objects, prev, now, me.ship.u, DT, t, touched, blows, boat);
+    const guns = world.exercise.kind === "mark" ? gunnerySeen(world, events, world.exercise.mark.target) : null;
+    const judged = stepExercise(world.exercise, world.objects, prev, now, me.ship.u, DT, t, touched, blows, boat, guns);
     for (const e of judged) {
       const ev = fromExercise(e);
       // A touch of a vessel meant to be close is told once, by the contact: the exercise keeps its own count of it.
@@ -541,7 +542,7 @@ function contactEvents(world: World, prev: { x: number; y: number; heading: numb
 const EXERCISE_SIGNIFICANCE: Record<ExerciseEvent["type"], GameEvent["significance"]> = {
   StartCrossed: 1, MarkRounded: 2, GatePassed: 2, WrongSide: 3, FinishEarly: 2, Finished: 3,
   PenaltyTaken: 1, StationTaken: 1, StationLost: 2, TimeExpired: 3, Struck: 2,
-  LeadBegun: 1, BoatFouled: 3, ExerciseFailed: 3,
+  LeadBegun: 1, BoatFouled: 3, ExerciseFailed: 3, FiringBegun: 1,
 };
 
 function fromExercise(e: ExerciseEvent): GameEvent {

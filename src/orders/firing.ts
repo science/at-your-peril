@@ -44,6 +44,7 @@ import { overGround } from "./reckoning.ts";
 import { loose, type Fall } from "./shot.ts";
 import { atQuarters, clearedForAction, clearingLeft } from "./quarters.ts";
 import type { GameEvent } from "./types.ts";
+import type { GunnerySeen } from "../exercise/exercise.ts";
 // world.ts imports this module too; each uses the other only inside functions, so the cycle is safe.
 import { DT, envOf, ours, type Vessel, type World } from "./world.ts";
 
@@ -341,6 +342,29 @@ function fire(world: World, v: Vessel, st: GunsState, g: GunSpec, target: Pt & {
   s.load = true;
   delete s.readyAt;
   return shot;
+}
+
+/**
+ * What the judges at a mark see of our guns in a step (D6): the shot fired at `target`, what of it our
+ * shot struck, our shot still flying, the cartridges left, and the guns holding a charge or being loaded.
+ */
+export function gunnerySeen(world: World, events: readonly GameEvent[], target: string): GunnerySeen {
+  const v = ours(world), st = gunsOf(v);
+  const fired: number[] = [], struck: GunnerySeen["struck"] = [];
+  const at = targetOf(world, target);
+  for (const e of events) {
+    if (e.type === "ShotsFired") fired.push(...(e.data!.shots as Shot[]).filter((s) => s.target === target).map((s) => s.range));
+    else if (e.type === "ShotStruck" && e.data!.by === v.id && e.data!.target === target && at) {
+      const from = e.data!.from as Pt;
+      struck.push({ flight: Number(e.data!.flight), part: String(e.data!.part), range: Math.hypot(at.x - from.x, at.y - from.y) });
+    }
+  }
+  return {
+    target, fired, struck,
+    inFlight: world.gunnery?.flights.filter((f) => f.by === v.id).length ?? 0,
+    powderLeft: st.powder?.left ?? null,
+    loaded: Object.values(st.state).filter((s) => s.loaded || s.busy?.load).length,
+  };
 }
 
 /** One step: each gun that should fire now, fires. */
