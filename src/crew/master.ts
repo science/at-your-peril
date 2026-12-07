@@ -9,6 +9,7 @@
  */
 import { stepAlongside, type AlongsideTask } from "./alongside.ts";
 import { stepStation, type StationTask } from "./station.ts";
+import { stepMatchCourse, type CourseTask } from "./match-course.ts";
 import { release } from "./speed-keeper.ts";
 import type { Rng } from "../core/rng.ts";
 import { NAUTICAL_MILE, CABLE } from "../core/units.ts";
@@ -46,6 +47,8 @@ export interface CrewState {
   route: RouteTask | null;
   /** Keeping station on a vessel, matching her speed, closing or separating (crew/station.ts). */
   station: StationTask | null;
+  /** Steering a vessel's course, "match course with the hoy" (crew/match-course.ts): a helm order of the master's. */
+  herCourse: CourseTask | null;
   weatherliness: Weatherliness;
   /** A boat's crew (her class's `boat`): they tack and wear her as a boat. Left out for a ship. */
   boat?: boolean;
@@ -53,7 +56,7 @@ export interface CrewState {
 
 export function createCrew(weatherliness: Weatherliness, order: HelmOrder, opts: { boat?: boolean } = {}): CrewState {
   return {
-    helm: createHelm(order), sails: createSailHandling(), manoeuvre: null, task: null, route: null, station: null, weatherliness,
+    helm: createHelm(order), sails: createSailHandling(), manoeuvre: null, task: null, route: null, station: null, herCourse: null, weatherliness,
     ...(opts.boat ? { boat: true } : {}),
   };
 }
@@ -63,6 +66,7 @@ export function orderHelm(crew: CrewState, order: HelmOrder): void {
   crew.manoeuvre = null;
   crew.task = null;
   crew.route = null;
+  crew.herCourse = null;
   setHelmOrder(crew.helm, order);
 }
 
@@ -101,6 +105,7 @@ export function stepCrew(crew: CrewState, ship: ShipState, env: Env, dt: number,
       orderManoeuvre(crew, ship, env, "heave-to");
     }
   }
+  if (crew.herCourse && !crew.manoeuvre) events.push(...stepMatchCourse(crew, crew.herCourse, ship, env, dt));
   steer(crew.helm, ship, env, dt, rng);
   return events;
 }

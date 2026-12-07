@@ -3,6 +3,48 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-06 (alongside by hand: the user's decisions, and "match her course" built)
+
+- **The user's decisions on `alongside-by-hand.md`,** which approve the plan as amended:
+  1. The master takes a vessel's **weather side** when there is a choice. The user's reasons: the
+     weather gauge is kept, the wind sets the frigate down onto her, and she can be chased if she
+     runs. The sources in the repo give both sides (Steel p. 340 weather, p. 341 lee), and the lee
+     quarter for a quarry sailing large (pp. 342 to 343); the first build of the hoy on the weather
+     side struck her with the wind abeam (`the-hoy.md`, model 4). The plan follows the user and
+     sets out what the build must then prove (A3). Not yet built: `sideToLay` still chooses the lee.
+  2. Under "match speed" and "lay her aboard" **the master manages the sail himself,** with no
+     asking.
+  3. **A firm knock on a vessel meant to be close does not stop the game;** a hard blow does.
+  4. **A belay manager:** when several things could be belayed the game pauses and asks which.
+     **Grapnel throws are repeated without a notice each;** when the men give up, the captain is
+     told why (too far, too fast).
+  5. **"Follow the hoy"** is a station two cables astern, the master conning.
+  6. **One-letter slips are corrected** when only one known word fits.
+  7. Match speed keeps the distance it had at the order; and there are to be **orders for a speed
+     relative to hers** ("give us one knot on the hoy"), planned as A10.
+  8. **"Match course with the hoy" is to work.** It did not (the lexicon did not know it; Jev
+     asked "keep station on her, or steer a course?"). Built, as below.
+- **"Match her course" is its own helm order,** `match-course`, not a kind of course on `steer`
+  as the plan first proposed: a course is resolved once when the order is compiled, and this one
+  is followed for as long as it stands.
+- **It stands until another helm order.** A sail order leaves it, as a helm order leaves "match her
+  speed". The two can run together on one vessel and share one reckoning of her.
+- **The master steers after her at once and names her course when his figure has been steady**
+  (within 3 degrees for 20 s, estimates). Naming it at once gave two reports within a minute when
+  the order was typed as the hoy came round from her buoy.
+- **He names an alteration at a point or more;** the helm follows from 2 degrees. "Bears away" or
+  "hauls her wind" is judged from the wind.
+- **Her course closer to the wind than the ship will lie: full and by on that side,** by a wind
+  order to the helm, so the helmsman follows the wind's shifts; said once.
+- **Its reports are routine** (normal auto-pause runs on).
+- **"Match course and speed with the hoy" is two orders,** the sail order and the helm order,
+  from one intent (`compileIntent` may now return several specs).
+- **Read offline only.** Jev and the model are not taught the verb until the plan's one paid
+  re-record (step 10), so a phrasing the lexicon lacks can still draw Jev's old question.
+- **The lexicon's "steer" and "follow" readers for a vessel's course keep the word "her"**
+  (`Frame.keepsHer`), which every other frame drops as filler: it is what tells "steer her
+  course" from "steer course east".
+
 ## 2026-12-06 (D5: the shot in flight)
 
 - **The flight is the truth, the range table the gunner's belief.** A ball flies under gravity and

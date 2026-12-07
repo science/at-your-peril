@@ -302,8 +302,8 @@ ${more("boarding.md")}`,
     examples: { orders: ["lay her aboard", "lay her alongside, starboard side to"], commands: ["beat to quarters", "grapple her", "boarders away", "cast off", "back the mizzen topsail", "beat the retreat"] },
   },
   {
-    id: "station", title: "Keeping station", aliases: ["match", "pace", "chase", "separate", "keep", "company", "distance"],
-    summary: "match a vessel's speed, keep station on her, close on her or open from her",
+    id: "station", title: "Keeping station", aliases: ["match", "pace", "chase", "separate", "keep", "company", "distance", "parallel"],
+    summary: "match a vessel's speed or course, keep station on her, close on her or open from her",
     guide: "station-keeping.md",
     body: `KEEPING STATION
 
@@ -316,6 +316,8 @@ a reef in or out, each in its own time.
 
   match speed with the hoy    a sail order: he keeps her where she is, fore and aft, and the
                               helm stays yours. Steer toward her and you close on one bearing
+  match course with the hoy   a helm order: he steers her course and follows her when she alters.
+                              It keeps no station. "match course and speed with the hoy": both
   keep station two cables astern of the hoy
                               he cons: steers and works the sails. Astern is on her track, so
                               you turn where she turned. Also ahead, on her bow, beam or quarter,
@@ -338,8 +340,8 @@ Distances: cables, yards, miles, half pistol shot (20 m), pistol shot (40 m), ha
 (90 m), musket shot (180 m), hail (150 m), point blank (275 m), gunshot (750 m).
 
 How it goes:
-  - Each order stands until another ends it. A helm order ends the ones he cons; any sail order
-    ends them all. Matching her speed leaves your helm orders alone.
+  - Each order stands until another ends it. A helm order ends the ones he cons and his steering
+    of her course; any sail order ends the rest. Matching her speed leaves your helm orders alone.
   - He never sets more sail than he judges she can carry, nor shivers canvas in a wind that would
     split it. "The hoy has the heels of us, sir" or "We'll overrun the hoy, sir" if he cannot.
   - On station by a vessel lying still, he heaves to by her; and at once if the vessel you follow
@@ -348,7 +350,7 @@ How it goes:
     expected close: the officers do not warn of her, but the cry for touching stands.
 ${more("station-keeping.md")}`,
     examples: {
-      orders: ["match speed with the hoy", "keep station two cables astern of the hoy", "follow her motions", "keep station on her lee beam, half a cable off",
+      orders: ["match speed with the hoy", "match course with the hoy", "match course and speed with the hoy", "steer her course", "keep station two cables astern of the hoy", "follow her motions", "keep station on her lee beam, half a cable off",
         "close on the hoy at a knot until a cable off", "chase the hoy", "separate from the hoy at 1 knot until 3 cables off", "draw off from her"],
     },
   },

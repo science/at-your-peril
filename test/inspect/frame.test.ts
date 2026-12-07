@@ -114,6 +114,23 @@ describe("the god-view frame", () => {
     expect(JSON.parse(JSON.stringify(st))).toEqual(st);
   });
 
+  it("shows the vessel whose course the master steers: his reckoning of her, the course he has named and how the helm stands (alongside-by-hand.md, A5)", () => {
+    const w = frigateAtSea({ preset: "topsails", windKn: 14, speedKn: 5 });
+    hoyUnderWay(w, { x: 4 * 185.2, y: 0, course: 90, kn: 4 });
+    expect(snapshot(w).ships[0]!.herCourse).toBeNull();
+    issueOrder(w, { kind: "match-course", target: "hoy", name: "the hoy" });
+    expect(snapshot(w).ships[0]!.herCourse).toEqual({ vessel: "hoy", name: "the hoy", estimate: null, named: null, helm: "judging" });
+    sail(w, 180);
+    const hc = snapshot(w).ships[0]!.herCourse!;
+    expect(hc).toMatchObject({ vessel: "hoy", name: "the hoy", helm: "her course" });
+    expect(Math.abs(hc.named! - 90)).toBeLessThanOrEqual(2); // his figure, by eye
+    expect(hc.estimate!.speedKn).toBeCloseTo(4, 0);
+    expect(hc.estimate!.course).toBeCloseTo(90, 0);
+    expect(JSON.parse(JSON.stringify(hc))).toEqual(hc);
+    issueOrder(w, { kind: "steer", heading: 100 });
+    expect(snapshot(w).ships[0]!.herCourse).toBeNull();
+  });
+
   it("lists the sail work in hand: every deck job, and each mast's topmen aloft (working-the-sails.md, R3)", () => {
     const w = frigateAtSea({ heading: 300, speedKn: 6, preset: "plain sail" });
     issueOrder(w, { kind: "make-sail", preset: "storm staysails" });

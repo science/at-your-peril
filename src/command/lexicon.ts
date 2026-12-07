@@ -30,12 +30,19 @@ interface Frame {
   /** Verb phrases; "" means the clause may be the slot alone ("nnw", "topsails"). */
   phrases: string[];
   read: (rest: string, ctx: ParseContext) => SlotResult;
+  /** "Her" is kept in the words the reader gets: there it tells a vessel's course from our own ("steer her course"). */
+  keepsHer?: true;
+  /**
+   * Its phrases are other orders' words too ("steer", "match", "follow"): the clause is counted as naming
+   * this verb only when the reader takes the words, so a line it cannot read is asked about as before.
+   */
+  shared?: true;
 }
 
 /** Words that add nothing to an order once its verb is known. */
 const FILLERS = new Set(["her", "us", "now", "smartly", "we'll", "let's", "lets", "put"]);
 
-const clean = (s: string) => s.split(" ").filter((w) => w && !FILLERS.has(w)).join(" ");
+const clean = (s: string, keepsHer = false) => s.split(" ").filter((w) => w && (!FILLERS.has(w) || (keepsHer && w === "her"))).join(" ");
 
 const nothing = (intent: Intent) => (rest: string): SlotResult => (rest === "" ? intent : null);
 
@@ -288,6 +295,17 @@ const FRAMES: Frame[] = [
     read: stationOrder("separate"),
   },
   {
+    // "Match course with the hoy": her course named in the phrase itself.
+    verb: "match-course",
+    phrases: ["match course", "match courses", "match heading", "match headings", "match our course", "match our heading", "match the course",
+      "match the heading", "steer the same course", "steer the course of", "steer as", "sail parallel", "run parallel", "steer parallel", "conform"],
+    read: herCourse("named"),
+    shared: true,
+  },
+  // "Match her course": the course among the words that follow. "Steer her course", "follow the hoy's course": only with the vessel in the words.
+  { verb: "match-course", phrases: ["match"], read: herCourse("word"), shared: true },
+  { verb: "match-course", phrases: ["steer", "follow", "keep to", "hold to"], read: herCourse("vessel"), keepsHer: true, shared: true },
+  {
     verb: "belay",
     phrases: ["belay", "belay that", "belay that order", "belay the last order", "cancel that", "cancel that order", "as you were"],
     read: nothing({ kind: "belay" }),
@@ -377,6 +395,34 @@ function followMotions(needsWord: boolean) {
   };
 }
 
+const COURSE_WORDS = new Set(["course", "courses", "heading", "headings"]);
+/** Words an order to steer a vessel's course may hold that carry no value: "the same course as the hoy", "as she steers", "at her speed". */
+const COURSE_FILL = new Set([...STATION_FILL, "and", "same", "as", "she", "steers", "steering", "goes", "does", "at", "too", "also"]);
+
+/**
+ * Steer a vessel's course: "match course with the hoy", "steer her course", "sail parallel to her"; with
+ * "speed" among the words, her speed as well. `needs` says what the words after the phrase must hold:
+ * nothing more ("named": the phrase itself names her course), the word "course" or "heading" ("word":
+ * "match her course", not "match her speed"), or that word and the vessel or "her" too ("vessel":
+ * "steer her course", never "steer course east"). Only a phrase about matching asks which vessel.
+ */
+function herCourse(needs: "named" | "word" | "vessel") {
+  return (rest: string, ctx: ParseContext): SlotResult => {
+    const w = readStationWords(rest, ctx);
+    if (w.position || w.rateKn !== undefined || w.until !== undefined) return null;
+    if (needs !== "named" && !w.rest.some((x) => COURSE_WORDS.has(x))) return null;
+    if (needs === "vessel" && !w.vessel && !w.rest.includes("her") && !w.rest.includes("she")) return null;
+    const unread = w.rest.filter((x) => !COURSE_FILL.has(x) && !COURSE_WORDS.has(x) && x !== "speed");
+    if (unread.length && !w.vessel && needs !== "vessel" && looksLikeName(unread)) return { missing: whichVessel(ctx) };
+    if (unread.length) return null;
+    // A buoy or mark boat steers no course.
+    if (w.vessel && !ctx.vessels?.includes(w.vessel)) return null;
+    const target = w.vessel ?? herVessel(ctx);
+    if (!target) return { missing: whichVessel(ctx) };
+    return w.rest.includes("speed") ? { kind: "match-course", target, speed: true } : { kind: "match-course", target };
+  };
+}
+
 /** A step of sail from what she carries, with only the words `rest` allows after it. */
 function step(by: SailChange, rest: RegExp) {
   return (text: string): SlotResult => (rest.test(text) ? { kind: "shift-sail", by } : null);
@@ -437,12 +483,13 @@ export function parseClause(text: string, ctx: ParseContext): ClauseParse {
       } else {
         const m = new RegExp(`(?:^|\\s)${escape(phrase)}(?=\\s|$)`).exec(text);
         if (!m) continue;
-        matched.add(f.verb);
+        if (!f.shared) matched.add(f.verb);
         atStart = m.index === 0;
         rest = (text.slice(0, m.index) + " " + text.slice(m.index + m[0].length)).trim();
       }
-      const r = f.read(clean(rest), ctx);
+      const r = f.read(clean(rest, f.keepsHer), ctx);
       if (r === null) continue;
+      matched.add(f.verb);
       if ("missing" in r) {
         if (atStart) clarify.push({ verb: f.verb, question: r.missing });
         continue;

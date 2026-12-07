@@ -158,6 +158,12 @@ export function describeEvent(e: GameEvent, world: World): string | null {
       if (d.mode === "station") return `On station, sir: ${stationWords((d.at as StationAt | undefined) ?? st?.at, name, true)}.`;
       return null;
     }
+    case "CourseMatched": {
+      const name = vesselName(world, d.vessel), course = compassName(Number(d.course));
+      if (d.first) return `Steering ${name}'s course, sir: ${course}.`;
+      return `${capital(name)} ${d.change === "up" ? "hauls her wind" : "bears away"}, sir. I follow her: ${course}.`;
+    }
+    case "CourseBeyond": return `${capital(vesselName(world, d.vessel))} lies closer to the wind than we can, sir. Full and by: ${compassName(Number(d.steering))}.`;
     case "SpeedBeyond": {
       const name = vesselName(world, d.vessel);
       return d.why === "heels" ? `${capital(name)} has the heels of us, sir, under all the sail she'll bear.` : `We'll overrun ${name}, sir, even with every sail spilled.`;

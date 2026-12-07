@@ -11,7 +11,8 @@ import { NAUTICAL_MILE, toKnots } from "../core/units.ts";
 import type { ShipClass } from "../ship/types.ts";
 import { bestUpwind, measurePolar } from "../trials/sea-trials.ts";
 import { beatTo, makeSail, orderHelm, orderManoeuvre, type Weatherliness } from "../crew/master.ts";
-import { endStation, keepStation, type StationOrder } from "../crew/station.ts";
+import { endStation, keepStation, type Reckoning, type StationOrder } from "../crew/station.ts";
+import { matchCourse } from "../crew/match-course.ts";
 import { trackedVessel } from "./tracked.ts";
 import { stationLimits } from "./judgement.ts";
 import { followRoute, type RouteLeg } from "../crew/pilot.ts";
@@ -104,10 +105,13 @@ export function issueOrder(world: World, spec: OrderSpec, v: Vessel = ours(world
     v.order = order;
     return order;
   }
+  const herCourse = spec.kind === "match-course" ? trackedVessel(world, spec.target) : null;
+  if (spec.kind === "match-course" && !herCourse) throw new Error(`${spec.target} is no vessel to steer the course of`);
   if (v.order) v.order.status = "belayed";
   v.order = order;
   v.steadyFor = 0;
   v.run = 0;
+  crew.herCourse = null; // every order from here on takes the helm: steering a vessel's course ends
   const close = crew.weatherliness.closeHauledTwa;
   const side = norm180(env.wind.dir - ship.heading) >= 0 ? 1 : -1;
   // A helm order ends any manoeuvre (hove to included): the yards go back to normal trimming.
@@ -145,6 +149,10 @@ export function issueOrder(world: World, spec: OrderSpec, v: Vessel = ours(world
       layAboard(crew, o.id, targetOf(o), spec.side ?? sideToLay(o, env.wind.dir), cls.hull.beam / 2);
       break;
     }
+    case "match-course":
+      // The helm holds as it is until he has her course; a manoeuvre in hand (hove to included) ends, and she fills.
+      matchCourse(crew, spec.target, herCourse!);
+      break;
     case "beat-to": {
       const d = spec.distanceNm * NAUTICAL_MILE;
       const b = toRad(spec.bearing);
@@ -168,7 +176,9 @@ function keepStationOrder(world: World, v: Vessel, order: Order, spec: Extract<O
   const { crew, ship } = v;
   const target = trackedVessel(world, spec.target);
   if (!target) throw new Error(`${spec.target} is no vessel to keep station on`);
-  const before = crew.station;
+  // His reckoning of her so far: the station's, or (steering her course) the one he steers by, which the two then share.
+  const hers = crew.herCourse?.vessel === spec.target ? crew.herCourse : null;
+  const before: Reckoning | null = crew.station ?? (hers && { vessel: hers.vessel, est: hers.est, track: [], judged: false, t: hers.t });
   if (crew.station) stopStation(world, v);
   if (spec.mode === "match") {
     if (v.order?.spec.kind === "keep-station") { v.order.status = "belayed"; v.order = null; orderHelm(crew, { kind: "course", heading: Math.round(ship.heading) }); }
@@ -345,6 +355,7 @@ export function endsDefinitely(spec: OrderSpec): boolean {
     case "full-and-by":
     case "carry-sail": // a standing order: it holds until another sail order replaces it
     case "keep-station": // standing, too: on station, he keeps it
+    case "match-course": // and her course, as long as she steers one
       return false;
   }
 }

@@ -163,6 +163,8 @@ export function draw(s: Scene, d: DrawInput): void {
   if (L.ghost && d.ghost?.length) drawGhost(s, c, ship, d.ghost, view);
   if (L.reckoning !== false && frame.officers?.reckoning) drawReckoning(s, c, frame.officers.reckoning, frame.t);
   if (L.station !== false && ship.station) drawStation(s, c, ship, ship.station, view);
+  // Steering her course: his reckoning of her, unless the station kept on the same vessel has drawn it.
+  if (L.station !== false && ship.herCourse?.estimate && ship.station?.vessel !== ship.herCourse.vessel) drawEstimate(s, c, ship.herCourse.name, ship.herCourse.estimate, view);
   if (L.events) drawEvents(s.world, c, d.events);
 
   const ds = shipDrawScale(c.scale, ship.dims.lwl, view.scaleMode);
@@ -573,12 +575,15 @@ function drawStation(s: Scene, c: Camera, ship: ShipFrame, st: NonNullable<ShipF
     s.world.circle(p.x, p.y, 6).stroke({ width: 2, color: col, alpha: st.onStation ? 1 : 0.7 });
     label(s, `station${st.onStation ? " (on)" : ""}`, p.x + 9, p.y + 4, col, 10);
   }
-  if (st.estimate) {
-    const e = worldToScreen(c, st.estimate);
-    s.world.circle(e.x, e.y, 10).stroke({ width: 1.2, color: col, alpha: 0.6 });
-    arrow(s.world, e, compassToScreen(st.estimate.course, c.rotation), st.estimate.speedKn * view.pxPerKnot, col, 1.5, 0.7);
-    label(s, `master: ${st.name} ${st.estimate.speedKn.toFixed(1)} kn`, e.x + 12, e.y - 26, col, 10);
-  }
+  if (st.estimate) drawEstimate(s, c, st.name, st.estimate, view);
+}
+
+/** The master's reckoning of a vessel: a ring where he puts her, and her way as he makes it. */
+function drawEstimate(s: Scene, c: Camera, name: string, est: NonNullable<NonNullable<ShipFrame["station"]>["estimate"]>, view: View): void {
+  const col = COLORS.station, e = worldToScreen(c, est);
+  s.world.circle(e.x, e.y, 10).stroke({ width: 1.2, color: col, alpha: 0.6 });
+  arrow(s.world, e, compassToScreen(est.course, c.rotation), est.speedKn * view.pxPerKnot, col, 1.5, 0.7);
+  label(s, `master: ${name} ${est.speedKn.toFixed(1)} kn`, e.x + 12, e.y - 26, col, 10);
 }
 
 /** The master's reckoning: a dashed track (his guess at the gusts, not the truth), and a ring where it puts her very close aboard something. */

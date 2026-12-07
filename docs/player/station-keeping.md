@@ -34,6 +34,23 @@ The same goes for laying a vessel aboard.
   This is a sail order: the helm stays yours. The master keeps her where she is fore and aft,
   measured along your own heading. A vessel abeam stays abeam; one astern stays as far astern.
   Steer toward her and you close on a steady bearing, which brings you alongside.
+- **Match her course.** `match course with the hoy`, `match her course`, `steer her course`,
+  `steer the hoy's course`, `steer the same course as the hoy`, `sail parallel to her`.
+  This is a helm order: the sail stays as you have it. The master makes out the course she is
+  steering and puts the helm on it. He steers after her at once, and names her course when she
+  is steady on it: "Steering the hoy's course, sir: W by N." When she alters he follows her round
+  and says so once she has settled: "The hoy bears away, sir. I follow her: W." (or "hauls her
+  wind", when she turns toward the wind). These reports do not stop the game.
+  It keeps no station. Sailing her course faster than she does, you draw ahead of her on a
+  parallel track; slower, you drop astern. If her course lies closer to the wind than your ship
+  will, he keeps her full and by on that side and tells you: "The hoy lies closer to the wind than
+  we can, sir. Full and by: NW."
+- **Match her course and speed.** `match course and speed with the hoy`, `match her course and
+  speed`, `match speed and course with the hoy`.
+  The two orders together: her course on the helm, her speed in the sails. You stay where you
+  are from her. To come alongside by hand from there, give a small helm order toward her
+  ("starboard 5"): the helm is yours again, he goes on matching her speed, and you close on a
+  steady bearing.
 - **Keep station on her.** `keep station two cables astern of the hoy`, `keep station on her lee
   beam, half a cable off`, `take station on the hoy's weather quarter`, `keep station a cable on
   her starboard bow`.
@@ -108,10 +125,12 @@ Rates are in knots: "at a knot", "at half a knot", "at 1.5 knots".
 ## What ends it
 
 Each order stands until another ends it. A helm order (a course, a turn, tack, wear) ends the
-ones he cons and leaves the helm to you; he fills every sail he spilled. Any sail order ends them
-all. Matching her speed leaves your helm orders alone. "Lay her aboard" and "heave to" end a
-station too. If she is lashed alongside or lost from sight, his work is done; so it is when your
-own boat, kept station on, is hoisted in.
+ones he cons and leaves the helm to you; he fills every sail he spilled. It ends his steering of
+her course as well, and leaves his matching of her speed. Any sail order ends every station
+order, and leaves his steering of her course. Matching her speed leaves your helm orders alone.
+"Lay her aboard" and "heave to" end a station too, and his steering of her course. If she is
+lashed alongside or lost from sight, his work is done; so it is when your own boat, kept station
+on, is hoisted in.
 
 While he keeps station the master does not speak of the sail she carries, and the vessel is
 expected to be close: the officers do not warn of her, but the officer of the watch still cries

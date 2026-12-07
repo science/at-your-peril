@@ -77,6 +77,9 @@ export interface StationTask extends StationOrder {
   view: { point: { x: number; y: number } | null; want: number };
 }
 
+/** His reckoning of a vessel so far, which a new station on her takes over: from the station before, or from steering her course. */
+export type Reckoning = Pick<StationTask, "vessel" | "est" | "track" | "judged" | "t">;
+
 /** Moving the station toward her, the most it runs ahead of the frigate (m). */
 const LEAD = CABLE;
 const K_MATCH = 1 / 60, MAX_MATCH_KN = 1; // per s; the most he adds or takes off for the drift
@@ -92,9 +95,9 @@ const LIE_TO_KN = 2; // the most way on her when she heaves to by a vessel lying
  * Keep station on a vessel. `before`, the station he kept until now: on the same vessel, he keeps
  * his reckoning of her (his sightings, her track, the figure he gave) and does not start afresh.
  */
-export function keepStation(crew: CrewState, order: StationOrder, target: StationTarget, limits: KeepLimits, before: StationTask | null = null): StationTask {
+export function keepStation(crew: CrewState, order: StationOrder, target: StationTarget, limits: KeepLimits, before: Reckoning | null = null): StationTask {
   const conned = order.mode !== "match";
-  if (conned) { crew.task = null; crew.route = null; }
+  if (conned) { crew.task = null; crew.route = null; crew.herCourse = null; }
   const task: StationTask = { ...order, target, limits, est: createEstimate(), keeper: createKeeper(), conned, track: [], judged: false, reported: false, t: 0, view: { point: null, want: 0 } };
   if (before?.vessel === order.vessel) Object.assign(task, { est: before.est, track: before.track, judged: before.judged, t: before.t });
   crew.station = task;

@@ -44,7 +44,7 @@ import { beaufortForce, probableWaveHeight } from "../weather/beaufort.ts";
 import { createSea, stepSea, type SeaState } from "../weather/sea-state.ts";
 import { createWind, currentWind, stepWind, type WindState } from "../weather/wind.ts";
 import type { CrewEvent } from "../crew/events.ts";
-import { createCrew, stepCrew, type CrewState, type Weatherliness } from "../crew/master.ts";
+import { createCrew, orderHelm, stepCrew, type CrewState, type Weatherliness } from "../crew/master.ts";
 import type { GameEvent, Order, OrderSpec } from "./types.ts";
 // orders.ts imports this module too; each uses the other only inside functions, so the cycle is safe.
 import { issueSteps } from "./orders.ts";
@@ -319,6 +319,7 @@ export function stepWorld(world: World): GameEvent[] {
   const me = ours(world);
   followQuarry(world, me, env);
   followStation(world, me);
+  followCourse(world, me);
   const crewEvents = stepCrew(me.crew, me.ship, env, DT, world.rng, me.cls);
   const prev = { x: me.ship.x, y: me.ship.y, heading: me.ship.heading };
   const tel = stepShip(me.ship, me.cls, env, DT, world.rng);
@@ -328,6 +329,7 @@ export function stepWorld(world: World): GameEvent[] {
   const others = world.ships.slice(1).map((v) => {
     followQuarry(world, v, env);
     followStation(world, v);
+    followCourse(world, v);
     hailed.push(...commandBoat(world, v, env));
     const crew = stepCrew(v.crew, v.ship, env, DT, rngOf(world, v), v.cls);
     v.tel = stepShip(v.ship, v.cls, env, DT, rngOf(world, v));
@@ -419,8 +421,21 @@ function followStation(world: World, v: Vessel): void {
   if (Math.floor(world.t / STATION_LIMITS_EVERY) !== Math.floor((world.t - DT) / STATION_LIMITS_EVERY)) st.limits = stationLimits(world, v);
 }
 
-/** A station report names the vessel, and the station as ordered. */
+/** Steering a vessel's course: the master watches her as she goes; when she is made fast alongside or lost, the order is done and the frigate holds her head. */
+function followCourse(world: World, v: Vessel): void {
+  const task = v.crew.herCourse;
+  if (!task) return;
+  const o = world.objects.find((x) => x.id === task.vessel);
+  const target = o?.motion?.state === "lashed" ? null : trackedVessel(world, task.vessel);
+  if (target) { task.target = target; return; }
+  const helm = v.crew.helm.order;
+  orderHelm(v.crew, { kind: "course", heading: helm.kind === "course" ? helm.heading : Math.round(v.ship.heading) });
+  if (v.order?.spec.kind === "match-course") { v.order.status = "completed"; v.order = null; }
+}
+
+/** A station report names the vessel, and the station as ordered; so does a report of the course steered after a vessel. */
 function stationNamed(v: Vessel, e: GameEvent): GameEvent {
+  if (e.type === "CourseMatched" || e.type === "CourseBeyond") return v.crew.herCourse ? { ...e, data: { ...e.data, vessel: v.crew.herCourse.vessel } } : e;
   if (e.type !== "VesselJudged" && e.type !== "OnStation" && e.type !== "SpeedBeyond") return e;
   const st = v.crew.station;
   if (!st) return e;
@@ -488,7 +503,7 @@ function fromExercise(e: ExerciseEvent): GameEvent {
 }
 
 const CREW_SIGNIFICANCE: Record<CrewEvent["type"], GameEvent["significance"]> = {
-  SailHandled: 0, SailPlanSet: 1, ManoeuvrePhase: 0, ManoeuvreCompleted: 1, MissedStays: 2, WearsInstead: 1, MarkReached: 1, Alongside: 2, SpeedBeyond: 2, VesselJudged: 1, OnStation: 1, RouteLegDone: 0, RouteDone: 1,
+  SailHandled: 0, SailPlanSet: 1, ManoeuvrePhase: 0, ManoeuvreCompleted: 1, MissedStays: 2, WearsInstead: 1, MarkReached: 1, Alongside: 2, SpeedBeyond: 2, VesselJudged: 1, OnStation: 1, CourseMatched: 1, CourseBeyond: 2, RouteLegDone: 0, RouteDone: 1,
 };
 
 function fromCrew(t: number, e: CrewEvent): GameEvent {
@@ -570,7 +585,7 @@ const SQUARE_GROUPS = ["fore", "main", "mizzen"] as const;
  * under the master's pilotage, the start crossed, the station taken. Normal auto-pause lets these
  * pass; aggressive auto-pause stops for them as for anything else.
  */
-const ROUTINE_EVENTS = new Set(["SailPlanSet", "ManoeuvreCompleted", "MarkRounded", "GatePassed", "StartCrossed", "StationTaken", "SailShifted", "ClearedForAction", "GunsCastLoose", "GunsRunOut", "GunsSecured", "GunsLoaded", "ShotsFired", "ShotStruck"]);
+const ROUTINE_EVENTS = new Set(["SailPlanSet", "ManoeuvreCompleted", "MarkRounded", "GatePassed", "StartCrossed", "StationTaken", "SailShifted", "ClearedForAction", "GunsCastLoose", "GunsRunOut", "GunsSecured", "GunsLoaded", "ShotsFired", "ShotStruck", "CourseMatched"]);
 /**
  * Orders that end in a settled state the ship simply keeps: sail set, a course steadied on, a tack
  * or wear done, hove to. Orders with an objective (a mark, a distance, the course) end in a decision,
@@ -663,6 +678,7 @@ function updateOrders(world: World, v: Vessel, crewEvents: CrewEvent[], tel: Tel
     case "carry-sail":
     case "handle-sail":
     case "keep-station": // standing: on station, he keeps it
+    case "match-course": // standing: her course, as long as she steers one
       break;
   }
   if (done) {

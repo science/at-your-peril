@@ -67,6 +67,11 @@ export type Intent =
   | { kind: "keep-station"; target: string; mode: StationMode; position?: StationPosition; rateKn?: number; until?: number;
       /** "Follow her motions": a station astern in her wake, the helm the officer of the watch's. */
       follow?: true }
+  /**
+   * Steer a vessel's course: "match course with the hoy", "steer her course". With `speed`, match her
+   * speed as well ("match course and speed with the hoy"): the two orders together.
+   */
+  | { kind: "match-course"; target: string; speed?: true }
   | { kind: "belay" };
 
 export type IntentKind = Intent["kind"];

@@ -39,6 +39,8 @@ import { describeOrder, perceive, type CaptainView } from "../present/view.ts";
 import type { Hand } from "../core/marks.ts";
 import type { Pt } from "../core/shapes.ts";
 import type { StationMode, StationTask } from "../crew/station.ts";
+import type { CourseTask } from "../crew/match-course.ts";
+import type { VesselEstimate } from "../crew/estimate.ts";
 import { trackedVessel } from "../orders/tracked.ts";
 import { legRay, waypoint } from "../exercise/course.ts";
 import { STATION } from "../exercise/exercise.ts";
@@ -442,6 +444,23 @@ export interface ShipFrame {
    * wants, and his spill ladder: the rung he is on, of how many, and whether a change is in hand.
    */
   station?: StationFrame | null;
+  /**
+   * The vessel whose course the master steers ("match course with the hoy"), or null (added 2026-12-06;
+   * absent in older recordings): his reckoning of her now, the course he last named to the captain, and
+   * how the helm stands: still judging her, on her course, or full and by because she lies closer to the
+   * wind than we can.
+   */
+  herCourse?: HerCourseFrame | null;
+}
+
+type EstimateFrame = { x: number; y: number; east: number; north: number; speedKn: number; course: number };
+
+export interface HerCourseFrame {
+  vessel: string;
+  name: string;
+  estimate: EstimateFrame | null;
+  named: number | null;
+  helm: "judging" | "her course" | "full and by";
 }
 
 export interface StationFrame {
@@ -449,7 +468,7 @@ export interface StationFrame {
   name: string;
   mode: StationMode;
   point: { x: number; y: number } | null;
-  estimate: { x: number; y: number; east: number; north: number; speedKn: number; course: number } | null;
+  estimate: EstimateFrame | null;
   wantKn: number;
   spill: { rung: number; of: number; pending: boolean };
   cannot: "heels" | "overrun" | null;
@@ -682,15 +701,32 @@ function shipFrame(world: World, v: Vessel): ShipFrame {
     },
     captain: isOurs(world, v) ? perceive(world) : null,
     station: stationFrame(world, crew.station),
+    herCourse: herCourseFrame(world, crew.herCourse),
+  };
+}
+
+/** The master's reckoning of a vessel, carried on from his last sighting to now. */
+function estimateFrame(e: VesselEstimate, t: number): EstimateFrame | null {
+  const last = e.sightings[e.sightings.length - 1];
+  return e.ready && last
+    ? { x: e.x! + e.east! * (t - last.t), y: e.y! + e.north! * (t - last.t), east: e.east!, north: e.north!, speedKn: toKnots(e.speed!), course: e.course! }
+    : null;
+}
+
+function herCourseFrame(world: World, task: CourseTask | null): HerCourseFrame | null {
+  if (!task) return null;
+  return {
+    vessel: task.vessel,
+    name: trackedVessel(world, task.vessel)?.name ?? task.vessel,
+    estimate: estimateFrame(task.est, task.t),
+    named: task.said === null ? null : Math.round(task.said),
+    helm: task.pinched ? "full and by" : task.anchor !== null ? "her course" : "judging",
   };
 }
 
 function stationFrame(world: World, st: StationTask | null): StationFrame | null {
   if (!st) return null;
-  const e = st.est, last = e.sightings[e.sightings.length - 1];
-  const estimate = e.ready && last
-    ? { x: e.x! + e.east! * (st.t - last.t), y: e.y! + e.north! * (st.t - last.t), east: e.east!, north: e.north!, speedKn: toKnots(e.speed!), course: e.course! }
-    : null;
+  const estimate = estimateFrame(st.est, st.t);
   return {
     vessel: st.vessel,
     name: trackedVessel(world, st.vessel)?.name ?? st.vessel,

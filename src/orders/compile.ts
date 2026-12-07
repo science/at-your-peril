@@ -25,14 +25,15 @@ export function compileDirective(world: World, d: Directive): Compiled {
   for (let step: Directive | undefined = d; step; step = step.then) {
     const spec = compileIntent(world, step.intent);
     if (typeof spec === "string") return { error: spec };
-    specs.push(spec);
+    specs.push(...(Array.isArray(spec) ? spec : [spec]));
   }
   return { specs };
 }
 
 const BELAY_IN_SEQUENCE = "Belay what, sir? Give me the orders without it.";
 
-function compileIntent(world: World, i: Intent): OrderSpec | string {
+/** One intent's order; or two given together (a sail order and the helm order it runs alongside); or the officer's refusal. */
+function compileIntent(world: World, i: Intent): OrderSpec | OrderSpec[] | string {
   const named = (id: string) => world.objects.find((o) => o.id === id)?.name ?? trackedVessel(world, id)?.name ?? null;
   const unseen = (id: string) => `I see no ${id} hereabouts, sir.`;
   switch (i.kind) {
@@ -89,6 +90,16 @@ function compileIntent(world: World, i: Intent): OrderSpec | string {
       if (!o) return unseen(i.target);
       if (!o.motion) return `${o.name.charAt(0).toUpperCase()}${o.name.slice(1)} is no vessel to lay aboard, sir.`;
       return i.side ? { kind: "lay-aboard", target: i.target, name: o.name, side: i.side } : { kind: "lay-aboard", target: i.target, name: o.name };
+    }
+    case "match-course": {
+      const v = trackedVessel(world, i.target);
+      if (!v) {
+        const name = named(i.target);
+        return name ? `${capital(name)} is no vessel to steer the course of, sir.` : unseen(i.target);
+      }
+      const helm: OrderSpec = { kind: "match-course", target: i.target, name: v.name };
+      // Her speed as well: the sail order first, which brings the helm order with it (issueSteps).
+      return i.speed ? [{ kind: "keep-station", target: i.target, name: v.name, mode: "match" }, helm] : helm;
     }
     case "belay": return BELAY_IN_SEQUENCE;
   }

@@ -26,7 +26,7 @@ Type help <topic> for any of these:
   officers   who speaks up and why, answering their questions, silencing them
   trials     the buoy courses: written orders, marks, rounding, penalties, par
   boarding   chase the hoy, lay her aboard at her speed, grapple and board her
-  station    match a vessel's speed, keep station on her, close on her or open from her
+  station    match a vessel's speed or course, keep station on her, close on her or open from her
   boats      hoist the cutter out and in, send her away under her officer and recall her
   signals    the cutter's flag signals, who reads them, and what happens when they cannot be read
   follow     the exercise: hoist out the cutter, follow her and her signals, recall and hoist her in
@@ -307,7 +307,7 @@ More: docs/player/boarding.md
 
 ## help station: Keeping station
 
-Also found by: match, pace, chase, separate, keep, company, distance. The guide's page: [Keeping station](station-keeping.md).
+Also found by: match, pace, chase, separate, keep, company, distance, parallel. The guide's page: [Keeping station](station-keeping.md).
 
 ```text
 KEEPING STATION
@@ -321,6 +321,8 @@ a reef in or out, each in its own time.
 
   match speed with the hoy    a sail order: he keeps her where she is, fore and aft, and the
                               helm stays yours. Steer toward her and you close on one bearing
+  match course with the hoy   a helm order: he steers her course and follows her when she alters.
+                              It keeps no station. "match course and speed with the hoy": both
   keep station two cables astern of the hoy
                               he cons: steers and works the sails. Astern is on her track, so
                               you turn where she turned. Also ahead, on her bow, beam or quarter,
@@ -343,8 +345,8 @@ Distances: cables, yards, miles, half pistol shot (20 m), pistol shot (40 m), ha
 (90 m), musket shot (180 m), hail (150 m), point blank (275 m), gunshot (750 m).
 
 How it goes:
-  - Each order stands until another ends it. A helm order ends the ones he cons; any sail order
-    ends them all. Matching her speed leaves your helm orders alone.
+  - Each order stands until another ends it. A helm order ends the ones he cons and his steering
+    of her course; any sail order ends the rest. Matching her speed leaves your helm orders alone.
   - He never sets more sail than he judges she can carry, nor shivers canvas in a wind that would
     split it. "The hoy has the heels of us, sir" or "We'll overrun the hoy, sir" if he cannot.
   - On station by a vessel lying still, he heaves to by her; and at once if the vessel you follow

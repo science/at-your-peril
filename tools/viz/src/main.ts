@@ -547,6 +547,13 @@ function officersPanel(frame: Frame): void {
     const spill = st.spill.rung > 0 ? `spill ${st.spill.rung} of ${st.spill.of}` : "all drawing";
     rows.push(`<div class="finding">${st.lateS ? `officer of the watch (${st.lateS} s late), following` : `master: ${st.mode} on`} ${esc(st.name)}${st.onStation ? ", on station" : ""}<br><span class="dim">${reckoned}; wants ${st.wantKn.toFixed(1)} kn; ${spill}${st.spill.pending ? ", changing" : ""}${st.cannot ? `; ${st.cannot === "heels" ? "she has the heels of us" : "we overrun her"}` : ""}</span></div>`);
   }
+  // Steering a vessel's course (absent in recordings before the order existed).
+  const hc = frame.ships[0]?.herCourse;
+  if (hc) {
+    const reckoned = hc.estimate ? `makes her ${hc.estimate.speedKn.toFixed(1)} kn, ${Math.round(hc.estimate.course)}°` : "judging her";
+    const helm = hc.helm === "full and by" ? "full and by: she lies closer to the wind than we can" : hc.helm === "her course" ? "the helm on her course" : "the helm as it was";
+    rows.push(`<div class="finding">master: steering ${esc(hc.name)}'s course<br><span class="dim">${reckoned}; ${helm}${hc.named === null ? "" : `; named ${hc.named}°`}</span></div>`);
+  }
   if (o.inquiry) rows.push(`<div class="finding asked">asked at ${clock(o.inquiry.at)}: ${esc(o.inquiry.question)}</div>`);
   if (o.objectives?.length) {
     rows.push(`<div class="dim" style="margin-top:6px">objectives</div>`);

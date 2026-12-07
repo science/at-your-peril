@@ -1,17 +1,19 @@
 # Alongside by Hand: Match Speed, Laying Aboard, Grapnels and Stops
 
-**Status:** proposed 2026-12-06, awaiting the user's go-ahead. Nothing here is built. It follows
-the user's four sessions of the hoy (`journal/2026-12-06T07-10-19-hoy.jsonl`,
-`2026-12-06T23-24-49`, `2026-12-07T02-11-37`, `2026-12-07T02-16-55`), replayed at their recorded
-game times with the ship's state printed beside each line. It mends what keeping station
-(`keeping-station.md`), the hoy (`the-hoy.md`) and quarters (`quarters.md`) left wrong when a
-captain works the ship up to a vessel himself. The steps are A1 to A9.
+**Status:** the user answered the questions on 2026-12-06 (their decisions are below), so the plan
+is approved as amended. **Built: A5, "match course with the hoy"** (see [As built](#as-built)).
+The rest is not built. It follows the user's four sessions of the hoy
+(`journal/2026-12-06T07-10-19-hoy.jsonl`, `2026-12-06T23-24-49`, `2026-12-07T02-11-37`,
+`2026-12-07T02-16-55`), replayed at their recorded game times with the ship's state printed beside
+each line. It mends what keeping station (`keeping-station.md`), the hoy (`the-hoy.md`) and
+quarters (`quarters.md`) left wrong when a captain works the ship up to a vessel himself. The
+steps are A0 to A11.
 
 ## The problem
 
 The user chased the hoy by hand in all four sessions and never boarded her. Their own summary:
 the order they wanted, "match speed with the hoy", seemed not to exist, and the game stopped at
-every bump. The replays show eight separate faults. Times are game seconds from the journal.
+every bump. The replays show the faults below. Times are game seconds from the journal.
 
 1. **"Match speed with the hoy" is understood but does not hold her speed.** It was typed once
    (second session, 789 s) and answered "Match the hoy's speed, aye aye, sir." Left to run in a
@@ -61,6 +63,30 @@ One more fault was found on the way, and is A9 below:
    staysail. Between topsails (about 4.5 to 5 knots here) and bare poles (about 2.5) the captain
    has no plan that gives four knots, which is why matching the hoy by sail plans cannot work.
 
+10. **"Belay" does not stop a sail order.** In the first session "take sails in" was read as bare
+    poles and belayed six seconds later. The answer was "Belay that. Steady as she goes", but
+    `belay` ends only the helm order: the hands went on taking in sail.
+11. **"I make the hoy four knots, sir" stops the game.** The master's first figure for a vessel is
+    not on the list of routine reports, so normal auto-pause stops for it.
+
+## The user's decisions (2026-12-06)
+
+1. **The weather side is preferred when there is a choice.** The user's reasons: the frigate keeps
+   the weather gauge, the wind sets her down onto the quarry, and if the quarry runs the frigate
+   can follow. What the repo's sources say is set out under A3, because they do not all agree,
+   and one earlier build on the weather side struck the hoy.
+2. **Once "match speed" or "lay her aboard" is running, the master manages the sail himself,**
+   with no further asking.
+3. **A firm knock on a vessel meant to be close does not stop the game.** Only a hard blow does.
+4. **A belay manager.** When more than one thing could be belayed, the game pauses and asks
+   which. **The grapnels are thrown again and again without a notice for each throw.** When the
+   men must give up (too far, too fast), the captain is told, with the reason.
+5. **"Follow the hoy" is a station two cables astern,** the master conning.
+6. **One-letter slips are corrected** when only one known word fits.
+7. **Match speed keeps the distance it had at the order.** And there are to be **orders for a
+   speed relative to hers,** in many phrasings: "give us one knot on the hoy".
+8. **"Match course with the hoy" is to work now.** It did not; it is built (A5).
+
 ## Proposed behaviour
 
 ### A1. Match speed chooses the sail the speed needs
@@ -88,8 +114,8 @@ All in `src/crew/speed-keeper.ts` and `src/crew/station.ts`, with one line in
   less than the speed wanted by the table, said at once and not after minutes of falling astern.
   When he changes the sail plan he says so, as he does when carrying sail by his own judgement:
   "I must make sail to keep pace with her, sir: topsails." That report is routine (no stop).
-- **Unchanged:** the distance he holds is the one at the order, and the most he adds or takes off
-  to recover it is a knot.
+- **Unchanged (the user's decision 7):** the distance he holds is the one at the order, and the
+  most he adds or takes off to recover it is a knot. A speed relative to hers is A10.
 
 ### A2. The master says what he is about, laying her aboard
 
@@ -107,33 +133,68 @@ All in `src/crew/speed-keeper.ts` and `src/crew/station.ts`, with one line in
 - The officers' new lines go to the user for their wording first, as the earlier ones did
   (`docs/review/wording-and-roles.txt`).
 
-### A3. He takes the side he is on, and crosses her wake faster
+### A3. He takes her weather side, and crosses her wake faster
 
-- **Within two cables of her and clear of her wake, he takes the side the frigate is already
-  on.** Farther off, or dead astern of her, he takes her lee side as now (Falconer: the smoother
-  water). The weather side already has its own order of spilling (`SPILL_WEATHER` in
-  `src/crew/alongside.ts`: the fore topsail first, so she luffs away from the hoy). The captain
-  can still name the side as now, by the frigate's own ("lay her aboard, starboard side to"); "on
-  her lee side" and "on her weather side" join the words (A7).
-- **When he must cross, he does it briskly.** Now he matches her speed while in her wake and
-  works out sideways with a time constant of about 90 seconds. Proposed: he drops back to the
-  crossing point and steers across at up to two points off her course. The test is the last
-  session's position: from 130 m on the wrong quarter to "Alongside" in under five minutes (now
-  7 minutes 45 seconds).
-- **Par.** Par is the master's own run from the start line. He begins more than two cables off,
-  so he should still choose the lee side and par should not move; the golden-hash check will say.
+**The user's decision: the weather side when there is a choice.** Far off, the master now makes
+for her weather quarter, not her lee quarter (`sideToLay` in `src/orders/orders.ts`).
 
-### A4. Laying aboard, he asks for the sail he needs
+What the sources in the repo say (`docs/references/hulk-drift-and-boarding.md`, section 2, and
+`boarding-under-way.md`, section 3), so that the choice is made knowingly:
 
-- With every sail drawing and the hoy drawing away for a minute, he asks, as an officer who
-  notices: "She has the heels of us under this sail, sir. Shall I make sail: topsails?" Yes makes
-  the plan his table gives (A1), no more than he judges she can carry.
-- With every rung of his ladder spilled and the frigate still overrunning her: "We shall overrun
-  her under this sail, sir. Shall I shorten sail?"
-- He asks, and does not do it unasked, because the design gives the captain the sail while
-  laying aboard, and the trial's orders name the sail ("You are to sail it under topsails").
+- **For the weather side.** Steel (1794, p. 340) gives the approach to windward as one of his
+  two ways for a ship on a wind: come within half a pistol shot on her weather quarter, then lay
+  her aboard "by edging down suddenly upon her", "exactly a-breast or a little abaft". For a ship
+  at anchor his best way is to bring to to windward and drift down on her (p. 344). The research
+  note's own estimate agrees with the user on the mechanics: the wind presses the windward ship
+  onto the other, so the grapnel lines stay slack.
+- **For the lee side.** Steel's other way on a wind is the lee quarter, luffing to close her
+  (p. 341). With the wind aft or large, he says the boarder "should keep as close as possible on
+  the lee quarter ... being careful not to pass a-head of her opponent" (pp. 342 to 343). The hoy
+  sails 80 to 150 degrees off the wind, which is mostly that case. Falconer advises the lee side
+  in any swell, "as the water is there the smoothest".
+- **What was tried here.** The hoy was first built with the weather side whenever she sailed
+  within 100 degrees of the wind. The frigate was set down onto her and struck her firmly with
+  the wind abeam, which is why the lee side became the rule (`the-hoy.md`, model 4).
 
-### A5. "Match her course" is an order
+So the user's rule is one of the period's two methods, not a misreading. It is not the one Steel
+gives for a quarry sailing large, and it is the harder to do gently. The plan follows the user.
+What that asks of the build:
+
+- **He edges down under control.** From half a pistol shot (20 m) to windward and abreast, at her
+  speed, he closes at no more than half a knot, allowing for the frigate's own leeway, which
+  already carries her down. The order of spilling for the weather side exists (`SPILL_WEATHER` in
+  `src/crew/alongside.ts`: the fore topsail first, so she luffs away from the quarry and not onto
+  her).
+- **The sweep must stay clean.** `test/orders/lay-aboard.test.ts` lays her aboard over ten seeds
+  and twelve courses with no firm or hard blow. It must pass on the weather side.
+- **The captain can still name the side:** by the frigate's own ("lay her aboard, starboard side
+  to") as now, and from her ("on her lee side", "on her weather side": new words, A7).
+- **When he must cross her wake, he does it briskly.** Now he matches her speed while in her wake
+  and works out sideways with a time constant of about 90 seconds. Proposed: he drops back to the
+  crossing point and steers across at up to two points off her course.
+- **Par moves.** Par is the master's own run, which will now end on her weather side. It is
+  measured again, and the decision log says by how much.
+
+One point is still open (question 1 at the end): what he does when the order finds him already
+close on her lee side.
+
+### A4. Laying aboard, the master manages the sail himself
+
+**The user's decision: no asking.** Under "lay her aboard", as under "match speed", the sail is
+the master's until another order takes it back.
+
+- Laying aboard uses the speed keeper with its limits, as matching speed does (now it is given
+  none, so it only spills and fills). He makes or shortens sail by his table (A1), never past what
+  he judges she can carry, and says so in a routine report: "Making sail to come up with her, sir:
+  topsails."
+- When even that will not do, he says so once: "She has the heels of us, sir", or "We shall
+  overrun her, sir, with every sail spilled."
+- A sail order from the captain while he lays her aboard takes the sail back and ends his work,
+  as a helm order does, and the acknowledgement says so (A2).
+- The trial's orders name the sail ("You are to sail it under topsails"). That line now describes
+  par's sail, not a rule: the orders' wording is changed to match, and par is measured again.
+
+### A5. "Match her course" is an order (built)
 
 - **A helm order, standing until the next helm order:** steer the course the master makes her to
   be steering, and follow her when she alters. It is `steer` with a new kind of course,
@@ -151,22 +212,41 @@ All in `src/crew/speed-keeper.ts` and `src/crew/station.ts`, with one line in
 - **Words, offline:** "match course with the hoy", "match her course", "steer her course", "steer
   the hoy's course", "steer as she steers", "sail parallel to her", "match course and speed with
   the hoy", "match her course and speed". Jev gets one verb, `match_course`, and the model one
-  kind; both need a paid re-record (`./scripts/test.sh live`).
+  kind; both need a paid re-record (`./scripts/test.sh live`). (Built offline only so far: see
+  [As built](#as-built).)
 
-### A6. The grapnels stop, and can be stopped
+### A6. The grapnels stop by themselves, and a belay manager
+
+**The grapnels** (the user's decision 4):
 
 - **Accepted only when she is abreast.** Her middle must lie between the frigate's forecastle and
   quarterdeck. Otherwise: "She's not abreast of us yet, sir."
-- **The throwing ceases when she is out of reach.** When the gap passes 12 m (the distance at
-  which lines that hold already part) or the speed between the hulls passes a knot, the men stop:
-  "She's out of reach, sir. Avast heaving." Said once, and it stops the game, for it wants an
-  order.
-- **A miss says why**, when it could not have held: "Missed forward, sir: too far off" or "too
-  much way between us". (A throw holds with a chance that falls to nothing at 8 m or a knot; now
-  the men throw on at no chance.)
-- **"Belay" stops it.** "Avast heaving" and "belay grappling" stop the grapnels alone. A bare
-  "belay" belays the order in force as now, and the grapnels too if none yet holds. Lines that
-  hold are let go only by "cast off", as now. The refusals name the remedy.
+- **Thrown again and again, with no notice for each throw.** A miss prints nothing. A grapnel
+  that holds is one routine line ("A grapnel holds forward, sir"), and "She's fast, sir" stops
+  the game as now, because the next order is the captain's.
+- **The men give up when it cannot be done, and say why.** When the gap passes 12 m (where lines
+  that hold already part), the speed between the hulls passes a knot, or she is no longer
+  abreast, for two throws running: "We've left off heaving the grapnels, sir: she's too far off"
+  (or "there's too much way between us", "she's drawn ahead of us", "she's dropped astern").
+  This stops the game. Lines that already hold part as now, with their own report.
+
+**The belay manager** (new, `src/orders/belay.ts`):
+
+- **One list of what can be belayed.** Each thing in hand that the captain could stop registers
+  itself with a name and a way to stop it: the helm order or manoeuvre (and the master's task
+  under it: a route, laying aboard, steering her course), the sail order and the sail work in
+  hand, a standing order to carry sail or match speed, the rest of a sequence ("then steer
+  south"), the grapnels being thrown, a boat being hoisted, the guns firing as they bear.
+- **One thing in hand: "belay" stops it, and says which.** "Belay the grapnels, aye aye, sir."
+- **More than one: the game pauses and he asks.** "Belay which, sir: the course, the sail, or the
+  grapnels?" The list is in the order given, the last first. The captain answers with the name
+  ("the sail"), "the last", or "all"; any other order closes the question and belays nothing.
+- **Named outright, no question:** "belay the sail", "belay grappling", "avast heaving", "belay
+  the course", "belay everything".
+- **It mends finding 10:** belaying a sail order stops the work in hand, and each sail is left as
+  it is (a sail half clewed up is sheeted home again, as `orderSailPlan` already does for work no
+  longer wanted).
+- Lines that hold are still let go only by "cast off", and the refusals name the remedy.
 
 ### A7. Words
 
@@ -179,12 +259,12 @@ Promotions from the journal are reviewed by a person, so this list is the propos
   poles); "reduce sails" in the plural; "shiver the topsails" spills all three.
 - **Vessels:** "come alongside the hoy" and "bring us alongside her" mean lay her aboard, and
   the side may be named from her ("on her lee side", "on her weather side"). "Follow the hoy"
-  means keep station astern of her (question 5 below for the distance).
+  means keep station two cables astern of her, the master conning (the user's decision 5).
 - **Boarders:** "prepare boarders", "stand by to board", "muster the boarders" are answered from
   the state of quarters ("The boarders are mustered, sir" once cleared for action; the minutes
   left before; "Shall I beat to quarters, sir?" otherwise). Jev is taught that these are not
   `lay_aboard`.
-- **Slips of the pen.** A word the lexicon does not know, of five letters or more, that is one
+- **Slips of the pen** (the user's decision 6). A word the lexicon does not know, of five letters or more, that is one
   slip (a letter dropped, added, changed, or two swapped) from exactly one word it does know, is
   read as that word: "alonside" as "alongside", "resme" as "resume". Two candidates, and it is
   left alone ("steet" could be "steer" or "sheet"). The officer's acknowledgement names the order
@@ -197,13 +277,15 @@ vessel the ship is meant to be alongside it is not: touching her is the purpose,
 already treats her so for the officers' warnings (`meantVessels` in `src/orders/world.ts`).
 
 - **A gentle or firm touch of a vessel meant to be close is reported and does not stop the game**
-  in normal auto-pause. A hard blow (over 1.5 knots between the hulls, the one that costs a
-  penalty) stops it, as does any touch of anything else.
+  in normal auto-pause (the user's decision 3). A hard blow (over 1.5 knots between the hulls, the
+  one that costs a penalty) stops it, as does any touch of anything else.
 - **Touches are told once while she rubs along the side.** Now each bounce is a fresh contact and
   two lines. Proposed: "The hoy is against our starboard quarter, sir", and no more until she has
   been clear for 20 seconds or the blow is harder than the last.
-- **A grapnel thrown is routine.** A miss or a hold is printed and the game runs on. Fast,
-  parted, and out of reach (A6) stop it.
+- **A grapnel thrown is routine,** and a miss is not printed at all (A6). Fast, parted and given
+  up stop it.
+- **The master's first figure for a vessel is routine** ("I make the hoy four knots, sir, steering
+  W by N"), as his report of her course already is (A5).
 - **Still stopping, deliberately:** the cry before a hard blow ("close aboard... her course will
   touch"), which is already silent for a meant vessel unless she would be struck hard; and the
   master's question about coming up too fast.
@@ -219,6 +301,32 @@ already treats her so for the officers' warnings (`meantVessels` in `src/orders/
 - Noted and left alone: setting close-reefed topsails from furled took 14 minutes in the replay.
   That belongs to working the sails, and wants its own look.
 
+### A10. A speed relative to hers
+
+**The user's decision 7:** orders like "give us one knot on the hoy", in many phrasings.
+
+- **A sail order, like matching her speed: the helm stays the captain's.** The master holds the
+  frigate's speed along her own heading at the vessel's speed along it, plus or minus the amount
+  named. He holds no distance: the frigate gains on her or drops back at that rate. It stands
+  until another sail order. "Match her speed" after it holds the distance reached.
+- **The engine is A1's.** The station task's "match" gains an amount over or under (`gainKn`); the
+  speed keeper is told hers plus that. He says when he cannot make it, as now.
+- **It differs from "close on her at a knot",** which the master cons along the line of bearing,
+  taking the helm. Here the captain steers, and the knot is along his own course.
+- **Words, offline first, then Jev and the model in the re-record:**
+  - over: "give us a knot on the hoy", "give me half a knot on her", "a knot more than the hoy",
+    "a knot faster than her", "gain on the hoy at a knot", "gain a knot on her", "draw ahead of
+    her at half a knot", "forereach on her by a knot", "her speed and a knot over";
+  - under: "give the hoy a knot on us", "a knot less than the hoy", "half a knot slower than
+    her", "let her gain half a knot on us", "drop astern of her at a knot", "her speed less half
+    a knot";
+  - amounts as keeping station reads them ("a knot", "half a knot", "1.5 knots", "two knots").
+- **Acknowledged as understood:** "A knot over the hoy's speed, aye aye, sir." `status` says the
+  same.
+- **A speed of our own, by the same engine** ("make four knots", "give me five knots", "hold six
+  knots"): the keeper with a fixed figure and no vessel. Included, since it costs little once A1
+  is done, unless the user would rather leave it out.
+
 ## Work breakdown (test-first, in order)
 
 Each step follows the red/green cycle and ends with a green suite. Player-facing steps update
@@ -228,50 +336,89 @@ and guide page (`docs/player/station-keeping.md`, `boarding.md`, `orders.md`, `t
 `commands.md`. `./scripts/test.sh golden save` before each step and `golden check` after says
 which scenarios changed.
 
-1. **A0, replaying a journal.** `npx tsx src/cli/journal.ts replay <file> [--every 30]`: the
+1. **A5, match her course. Built** (below).
+2. **A0, replaying a journal.** `npx tsx src/cli/journal.ts replay <file> [--every 30]`: the
    journal's lines at their game times, with a line of state between them (heading, speed, sails,
    the order and task in hand, where she lies from each vessel). The stored replies are applied,
    so it calls no service. It is the tool that found every fault above, and the tests below are
    cut from its output.
-2. **A8, the stops.** Smallest and most felt. Tests on `interrupts` and on a replay of the last
+3. **A8, the stops.** Smallest and most felt. Tests on `interrupts` and on a replay of the last
    session from 890 s: one stop for the first touch, none for the gentle ones after.
-3. **A6, the grapnels.** Tests in `test/orders/`; the hoy demo unchanged.
-4. **A2, the master's words while laying aboard,** with `status` and the god view's line.
-5. **A1, match speed.** Two fixtures from the journals (bare poles at 2.3 knots; plain sail in
-   hand at 4.4): within four minutes of the order she is within half a knot of the hoy, and
-   within half a cable of where she lay from her. The station demo stays green.
-6. **A9, one reef at a time.**
-7. **A4, he asks for sail.** Two findings in the officers' re-raise rule.
-8. **A3, the side and the crossing.** Par and the golden hashes checked; the decision log says
-   what moved.
-9. **A5, match her course.** The order, the shared estimate, the words, then one live re-record.
-10. **A7, the words.** The lexicon and fixture; Jev's labels ride on A5's re-record.
-11. **A demo,** `test/cli/alongside-demo.test.ts`: the last session's opening typed as the user
-    typed it, then "match course and speed with the hoy", "starboard 5", "grapple her" when the
-    master reports her abreast, "boarders away"; finished inside par, with no stop for a gentle
-    touch.
+4. **A6, the grapnels and the belay manager.** Tests in `test/orders/`; the hoy demo unchanged.
+5. **A2, the master's words while laying aboard,** with `status` and the god view's line.
+6. **A1, match speed,** then **A10, a speed relative to hers,** on the same engine. Two fixtures
+   from the journals (bare poles at 2.3 knots; plain sail in hand at 4.4): within four minutes of
+   the order she is within half a knot of the hoy, and within half a cable of where she lay from
+   her. The station demo stays green.
+7. **A9, one reef at a time.**
+8. **A4, the master's sail while laying aboard.** Par measured again.
+9. **A3, the weather side and the crossing.** The sweep, par and the golden hashes; the decision
+   log says what moved.
+10. **A7, the words,** with the slips of the pen, and one live re-record for Jev and the model
+    that also teaches them A5's and A10's.
+11. **A11, a demo,** `test/cli/alongside-demo.test.ts`: the last session's opening typed as the
+    user typed it, then "match course and speed with the hoy", "give us half a knot on her",
+    "match her speed", "starboard 5", "grapple her" when she is abreast, "boarders away";
+    finished inside par, with no stop for a gentle touch.
 
-## Questions for the user
+## Questions still open
 
-Each has a recommendation, built unless the user says otherwise.
+The seven questions first asked here are answered (the user's decisions, above). Three small ones
+remain; each has a recommendation, built unless the user says otherwise.
 
-1. **The side (A3):** take the side the frigate is on when within two cables, or always the lee
-   side as now? *Recommended: the side she is on.* It can change what a player's run looks like,
-   though not, I expect, par.
-2. **Sail while laying aboard (A4):** does the master ask before making sail, or make it?
-   *Recommended: he asks.* The sail is the captain's there, and the trial's orders name it.
-3. **Touches (A8):** should a firm knock (half a knot to a knot and a half) on the vessel meant
-   stop the game? *Recommended: no; only a hard blow.* It is printed either way.
-4. **Bare "belay" while grapnels are being thrown (A6):** stop the throwing as well as the order
-   in force? *Recommended: yes, if no line yet holds.*
-5. **"Follow the hoy" (A7):** keep station astern of her at what distance? *Recommended: two
-   cables, the master conning,* the middle of the station the boat-ahead exercise judges.
-6. **Slips of the pen (A7):** correct a one-letter slip when only one known word fits?
-   *Recommended: yes.* The alternative is to leave misspellings to Jev, which costs a call each
-   and failed on "alonside".
-7. **The held distance in match speed (A1):** keep it as the distance at the order, recovered at
-   no more than a knot? *Recommended: yes, unchanged.* After a long lapse (the bare-poles case) it
-   means a slow crawl back up; "close up a cable" already moves it.
+1. **Already close on her lee side (A3).** If "lay her aboard" finds the frigate within two cables
+   of her on her lee side, does the master cross under her stern to the weather side, or take the
+   lee side he is on? *Recommended: he takes the side he is on, and says so* ("She's to windward of
+   us, sir: I'll take her lee side"). Crossing cost four minutes in the last session. The captain
+   who wants the weather side comes up on it, or names it.
+2. **Steel's lee quarter (A3).** The sources give the lee quarter for a quarry sailing large, and
+   the weather side struck the hoy when it was first built. The plan follows the user's rule all
+   the same. *Recommended: keep the user's rule, and let the sweep test decide whether the wind
+   abeam needs an exception.* Say if the sources change your mind.
+3. **A speed of our own (A10):** "make four knots", with no vessel. *Recommended: include it.*
+
+## As built
+
+**A5, "match her course" (2026-12-06).**
+
+- **The engine:** `src/crew/match-course.ts` (`CrewState.herCourse`), stepped with the crew.
+  The order is `match-course` (`src/orders/types.ts`), a helm order that stands until another helm
+  order, a manoeuvre, laying aboard, a station the master cons, or a belay. A sail order leaves
+  it. If the vessel is made fast alongside or lost, the order is done and the frigate holds her
+  head.
+- **As a new order, not a kind of course.** The plan proposed `steer` with a course of kind
+  "vessel". A course is resolved once, when the order is compiled; this one is followed for as
+  long as it stands, so it is its own order.
+- **He steers after her at once and names her course when she is steady on it** (his figure within
+  3 degrees for 20 seconds). Built first naming it at once, the user's own line, typed as the hoy
+  came round from her buoy, got "NW by W" and then "bears away: W by N". Now it gets one line.
+- **An alteration is named at a point or more,** "bears away" or "hauls her wind" by the wind.
+  The helm follows smaller changes without a word, past a 2 degree dead band.
+- **Closer to the wind than she will lie:** the helm goes to full and by on the side her course
+  has the wind (the helmsman steering by the wind), said once, until her course is clear of it
+  by 2 degrees.
+- **One reckoning of her:** with "match her speed" on the same vessel, the two share one
+  estimate, whichever was ordered first (`Reckoning` in `src/crew/station.ts`).
+- **"Match course and speed with the hoy"** compiles to the two orders, the sail order first, which
+  brings the helm order with it. The acknowledgement: "Match the hoy's speed, aye aye, sir. And
+  steer the hoy's course."
+- **Reports are routine:** "Steering the hoy's course, sir: W by N." does not stop the game.
+- **Words: the lexicon only.** Twenty phrasings for her course and eight with her speed
+  (`test/command/match-course.test.ts`, and two groups in the commands fixture). The reader for
+  "steer ..." and "follow ..." keeps the word "her", which the lexicon otherwise drops, so that
+  "steer her course" is told from "steer course east". **Jev and the model are not taught it yet:**
+  a phrasing the lexicon does not know still goes to Jev, who may still ask "keep station on her,
+  or steer a course?" That waits for the one paid re-record in step 10.
+- **The god view:** `ShipFrame.herCourse` (the vessel, his reckoning of her, the course he last
+  named, and how the helm stands: judging, her course, or full and by). The officers panel has a
+  line for it, and the "station kept" layer draws his reckoning of her as it does for a station.
+- **Found by the full suite:** the new frames' stems ("steer", "match", "follow") are other
+  orders' words, and at first every line holding one was counted as possibly this order, so
+  "steer nowhere" stopped asking "Steer what course, sir?". A frame marked `shared` now counts
+  only when its reader takes the words.
+- **Tests:** `test/crew/match-course.test.ts` (9), `test/orders/match-course.test.ts` (12),
+  `test/command/match-course.test.ts` (33), `test/cli/match-course.test.ts` (the user's line,
+  played through the REPL in the hoy's trial), one in `test/inspect/frame.test.ts`. Help topic `station`; `docs/player/station-keeping.md`.
 
 ## Out of scope
 

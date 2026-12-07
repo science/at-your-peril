@@ -82,7 +82,11 @@ The layer controls turn each kind of drawing on and off:
 - **Officers**: the objectives at the top (each with its state: on track, at risk, failing, and
   the estimated finish against the time allowed), then each officer's findings as they form,
   with their state (watching, asked, declined, silenced) and when he may speak again. Kinds of
-  report you have silenced are listed.
+  report you have silenced are listed. While the master steers a vessel's course ("match course
+  with the hoy") a line says so: what he makes her speed and course, whether the helm is on her
+  course yet (or full and by, because she lies closer to the wind than the ship will), and the
+  course he last named to you. On the map, with the "station kept" layer on, his reckoning of her
+  is a ring and an arrow beside her true place, as it is while he keeps station on her.
 - **Trial**: the current leg, time, splits, penalties, and the time against par.
 - **Boats**: shown when a boat is not on the booms: the stage of the hoisting and the time it
   has left, or that she is afloat alongside on her boat rope, away (and which leg of her course

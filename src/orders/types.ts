@@ -61,6 +61,12 @@ export type OrderSpec =
   | { kind: "keep-station"; target: string; name: string; mode: StationMode; at?: StationAt; rateKn?: number; until?: number;
       /** "Follow her motions": the officer of the watch cons her in the vessel's wake, a little late with the helm. */
       follow?: true }
+  /**
+   * Steer a vessel's course (by id; docs/design/alongside-by-hand.md, A5): the master keeps the helm on the
+   * course he makes her to be steering, and follows her when she alters. A helm order, standing until
+   * another helm order; it holds no station, and runs alongside "match her speed".
+   */
+  | { kind: "match-course"; target: string; name: string }
   /** Beat to quarters, or beat the retreat (orders/quarters.ts): done at once, alongside the orders in force. */
   | { kind: "quarters"; beat: "to" | "retreat" };
 

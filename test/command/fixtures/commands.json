@@ -1821,6 +1821,55 @@
       ]
     },
     {
+      "id": "match-course",
+      "section": "station",
+      "status": "active",
+      "canonical": "match course with the hoy",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "match-course",
+          "target": "hoy"
+        }
+      },
+      "lexicon": [
+        "match course with the hoy",
+        "match the hoy's course",
+        "match her course",
+        "steer her course",
+        "steer the hoy's course",
+        "steer the same course as the hoy",
+        "steer as she steers",
+        "sail parallel to the hoy",
+        "follow her course"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "match-course-and-speed",
+      "section": "station",
+      "status": "active",
+      "canonical": "match course and speed with the hoy",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "match-course",
+          "target": "hoy",
+          "speed": true
+        }
+      },
+      "lexicon": [
+        "match course and speed with the hoy",
+        "match speed and course with the hoy",
+        "match her course and speed",
+        "match the hoy's course and speed",
+        "steer her course at her speed"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
       "id": "station-astern",
       "section": "station",
       "status": "active",

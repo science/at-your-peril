@@ -21,5 +21,12 @@ export type CrewEvent =
   | { type: "VesselJudged"; speedKn: number; course: number }
   /** On the station ordered (closed or opened to the distance), at her speed: range (m) from her. */
   | { type: "OnStation"; mode: "match" | "station" | "close" | "separate"; range: number; lying?: boolean }
+  /**
+   * Steering a vessel's course (crew/match-course.ts): his first figure for her course, or an alteration of hers
+   * he has followed ("up": she has hauled her wind; "away": she has borne away).
+   */
+  | { type: "CourseMatched"; course: number; first: boolean; change?: "up" | "away" }
+  /** Her course lies closer to the wind than the frigate will: he keeps her full and by on that side, `steering` as the wind now stands. */
+  | { type: "CourseBeyond"; course: number; steering: number }
   | { type: "RouteLegDone"; index: number }
   | { type: "RouteDone" };

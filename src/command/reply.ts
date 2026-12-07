@@ -31,6 +31,7 @@ function validIntent(i: Intent, ctx: ParseContext): boolean {
     case "make-for":
     case "bring-to": return mark(i.target);
     case "lay-aboard": return mark(i.target) && (i.side === undefined || SIDES.has(i.side));
+    case "match-course": return mark(i.target) && (i.speed === undefined || i.speed === true);
     case "keep-station":
       return mark(i.target) && ["match", "station", "close", "separate"].includes(i.mode)
         && (i.follow === undefined || (i.follow === true && i.mode === "station" && (i.position === undefined || i.position.part === "astern")))

@@ -186,12 +186,19 @@ Record new decisions in `docs/design/decisions.md` as they are made.
   demo plays it, and its `todo` is gone. At the user's decision the master judges his own tacks
   on a route as well (`goAbout`, called from `pilot.ts`): he wears where he thinks she will not
   stay, and says so (`WearsInstead`). Par is his run, so it never holds a missed tack.
-- **Proposed 2026-12-06, waiting on the user's go-ahead (alongside by hand, A0 to A9):**
-  `docs/design/alongside-by-hand.md`, from replays of the user's four hoy journals. "Match speed"
-  is understood but does not hold her speed from bare poles or with sail work in hand; the master
-  lays her aboard without a word and always on her lee side; the grapnels never stop; every touch
-  and every grapnel miss stops the game; there is no "match her course"; "reduce sail" under
-  topsails takes three reefs. Nothing is built. Seven questions for the user at its end.
+- **Approved 2026-12-06 as amended, A5 built (alongside by hand, A0 to A11):**
+  `docs/design/alongside-by-hand.md`, from replays of the user's four hoy journals. The user's
+  eight decisions are in it and in `decisions.md`: the weather side when there is a choice, the
+  master's own sail under "match speed" and "lay her aboard", no stop for a firm knock on a vessel
+  meant to be close, a belay manager, grapnels thrown silently until the men give up and say why,
+  "follow the hoy" as a station astern, one-letter slips corrected, and orders for a speed
+  relative to hers ("give us one knot on the hoy", A10). **Built: A5, "match course with the hoy"**
+  (`src/crew/match-course.ts`, `CrewState.herCourse`; the helm order `match-course`, which stands
+  until another helm order; "match course and speed with the hoy" is that with the sail order
+  `keep-station` in mode match, sharing one reckoning; reports `CourseMatched` and `CourseBeyond`;
+  read by the lexicon only, Jev and Claude to be taught it in the plan's one paid re-record). Demo
+  `test/cli/match-course.test.ts`. **Not built:** A0 to A4 and A6 to A11, in the order of the
+  plan's work breakdown; three small questions with recommendations at its end.
 - **Also waiting on the user:** `docs/review/lieutenant-labels.txt`, now only the 15 close calls,
   nearly all the first lieutenant's "we gain nothing on the mark". `npx tsx
   src/cli/lieutenant-corpus.ts import` reads the labels back. Their UAT journals under

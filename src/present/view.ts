@@ -269,6 +269,7 @@ export function describeOrder(spec: OrderSpec): string {
     case "quarters": return spec.beat === "to" ? "beat to quarters" : "beat the retreat";
     case "shiver": return `shiver ${spec.name}`;
     case "keep-station": return stationOrderWords(spec);
+    case "match-course": return `steer ${possessive(spec.name)} course`;
   }
 }
 
