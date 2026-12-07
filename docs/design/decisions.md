@@ -3,6 +3,21 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-06 (D1: the roll)
+
+- **A pure function, not a stream of chance.** The plan said the roll would draw on a stream of
+  its own. Built, it draws on none: `rollAt(t, cls, ship, env, id)` in `src/sailing/roll.ts` is a
+  sine at her own period, its swing growing and dying away over some nine rolls, with two phases
+  hashed from her id so no two ships roll together. It keeps no state, so nothing in the world,
+  its clone or a recording changes, and the sailing forces do not feel it.
+- **Her period:** 2π·k / √(g·GM), with k 0.38 of the beam (estimate). The Apollo's comes to
+  8.8 s with her calibrated GM of 1.017 m.
+- **How far:** 2.5 degrees either way for each metre of sea on the beam, 0.3 of that head or
+  stern to it, never past 20 (estimates; D2 looks for sources). The sea runs from the wind, as the
+  hull's added resistance already takes it.
+- **The golden check:** with `pose.roll` left out of the frame, all eleven scenarios hash as
+  before; with it in, the printed lines agree and only the frames differ.
+
 ## 2026-12-06 (the frigate's fore-and-aft sails are sheeted to leeward)
 
 - **Found in UAT.** In the hoy, under storm staysails with the wind drawing onto the quarter

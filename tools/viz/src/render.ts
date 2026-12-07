@@ -168,7 +168,7 @@ export function draw(s: Scene, d: DrawInput): void {
       const q = P(-ship.dims.lwl * 0.3, 0), side = P(-ship.dims.lwl * 0.3, Math.sign(ship.pose.heel));
       const ux = side.x - q.x, uy = side.y - q.y, ul = Math.hypot(ux, uy) || 1;
       const off = (ship.dims.beam / 2) * ds + 16;
-      const text = `heel ${Math.abs(ship.pose.heel).toFixed(0)}°`;
+      const text = `heel ${Math.abs(ship.pose.heel).toFixed(0)}°${ship.pose.roll !== undefined ? ` roll ${ship.pose.roll >= 0 ? "+" : "−"}${Math.abs(ship.pose.roll).toFixed(0)}°` : ""}`;
       const x = q.x + (ux / ul) * off, y = q.y + (uy / ul) * off;
       label(s, text, ux < 0 ? x - text.length * 5.6 : x, y - 6, COLORS.hullEdge, 10);
     }

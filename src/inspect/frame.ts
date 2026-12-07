@@ -14,6 +14,7 @@ import { desiredHeading, type HelmOrder } from "../crew/helmsman.ts";
 import { workInHand } from "../crew/sail-handling.ts";
 import type { Force, ForceSource } from "../sailing/step.ts";
 import type { Flogging } from "../sailing/canvas.ts";
+import { rollAt } from "../sailing/roll.ts";
 import { seaYawSpectrum } from "../sea/effects.ts";
 import type { MastId, SailKind, SailStage, TrimGroupId, TrimMode } from "../ship/types.ts";
 import { beaufortForce } from "../weather/beaufort.ts";
@@ -297,8 +298,12 @@ export interface ShipFrame {
   hoists?: HoistFrame[];
   /** A boat away under her officer: how her flags show to our ship's glass (added 2026-12-06, G3; absent for our ship). */
   sight?: SightFrame;
-  /** True position (m, x east, y north), heading (deg true), heel (deg, + to starboard). */
-  pose: { x: number; y: number; heading: number; heel: number };
+  /**
+   * True position (m, x east, y north), heading (deg true), heel (deg, + to starboard), and her roll
+   * about the heel in a seaway (deg, + to starboard; added 2026-12-06, gunnery.md D1; absent in a
+   * smooth sea, and in older recordings).
+   */
+  pose: { x: number; y: number; heading: number; heel: number; roll?: number };
   motion: {
     /** Through the water (m/s, body axes) and yaw rate (deg/s). */
     u: number; v: number; r: number;
@@ -524,6 +529,7 @@ function shipFrame(world: World, v: Vessel): ShipFrame {
   const target = helm.kind === "course" || helm.kind === "wind" ? desiredHeading(helm, env, ship.heading) : null;
   const masts = MAST_ORDER.filter((id) => cls.sails.some((s) => s.mast === id)).map((id) => ({ id, x: mastStation(cls, id) }));
   const boats = boatFrames(world, v), officer = officerFrame(world, v), hoists = hoistFrames(world, v), sight = sightFrame(world, v);
+  const roll = rollAt(world.t, cls, ship, envOf(world), v.id);
   const zero = { x: 0, y: 0, n: 0 };
   const forces = tel?.forces ?? {
     sails: zero, windage: zero, resistance: zero, hullLift: zero, crossflow: zero,
@@ -540,7 +546,7 @@ function shipFrame(world: World, v: Vessel): ShipFrame {
     ...(officer ? { officer } : {}),
     ...(hoists.length ? { hoists } : {}),
     ...(sight ? { sight } : {}),
-    pose: { x: ship.x, y: ship.y, heading: ship.heading, heel: ship.heel },
+    pose: { x: ship.x, y: ship.y, heading: ship.heading, heel: ship.heel, ...(roll.amplitude ? { roll: roll.angle } : {}) },
     motion: {
       u: ship.u, v: ship.v, r: toDeg(ship.r),
       speedKn: tel?.speedKn ?? toKnots(ship.u), sogKn: tel?.sogKn ?? 0, cogDeg: tel?.cogDeg ?? ship.heading,

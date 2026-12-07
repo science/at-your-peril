@@ -25,6 +25,7 @@ const CHARTS: ChartDef[] = [
   { title: "Rudder, heel, leeway (°)", series: [
     { label: "rudder", color: "#ffd43b", value: (f) => s0(f).rudder.angle },
     { label: "heel", color: "#b98b52", value: (f) => s0(f).pose.heel },
+    { label: "heel + roll", color: "#e0b97a", value: (f) => s0(f).pose.heel + (s0(f).pose.roll ?? 0), dash: [2, 2] },
     { label: "leeway", color: "#9775fa", value: (f) => s0(f).motion.leewayDeg },
   ] },
   { title: "Drive, side (kN) · stress ×100", series: [

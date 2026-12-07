@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { snapshot, FRAME_VERSION } from "../../src/inspect/frame.ts";
 import { issueOrder } from "../../src/orders/orders.ts";
-import { cloneWorld, createWorld, DEFAULT_ORIGIN, stepWorld, ours } from "../../src/orders/world.ts";
+import { cloneWorld, createWorld, DEFAULT_ORIGIN, envOf, stepWorld, ours } from "../../src/orders/world.ts";
+import { rollAt } from "../../src/sailing/roll.ts";
 import { createObject } from "../../src/objects/objects.ts";
 import { APOLLO } from "../../src/ship/classes/apollo.ts";
 import { F5_WEATHERLINESS, frigateAtSea, hoyUnderWay, sail } from "../orders/support.ts";
@@ -19,6 +20,23 @@ describe("the god-view frame", () => {
     expect(JSON.parse(JSON.stringify(f))).toEqual(f);
     expect(f.t).toBe(30);
     expect(f.ships).toHaveLength(1);
+  });
+
+  it("gives each ship's roll about her heel in a seaway, and none in a smooth sea (gunnery.md, D1)", () => {
+    const w = frigateAtSea({ heading: 90, speedKn: 6 });
+    sail(w, 20);
+    w.sea.waveHeight = 0; // the world's sea rises with its wind; a smooth sea, just for now
+    expect(snapshot(w).ships[0]!.pose.roll).toBeUndefined();
+    w.sea.waveHeight = 2;
+    const rolls = new Set<number>();
+    for (let i = 0; i < 10; i++) {
+      sail(w, 1);
+      const pose = snapshot(w).ships[0]!.pose;
+      const r = rollAt(w.t, APOLLO, ours(w).ship, envOf(w), ours(w).id);
+      expect(pose.roll).toBe(r.angle);
+      rolls.add(Math.round(pose.roll! * 10));
+    }
+    expect(rolls.size).toBeGreaterThan(3);
   });
 
   it("shows the station kept: the point he steers for, his reckoning of her against the truth, the speed he wants and his spill (keeping-station.md, K7)", () => {

@@ -259,7 +259,8 @@ Record new decisions in `docs/design/decisions.md` as they are made.
   `issueOrder(world, spec, vessel)`), then C2 the research (`docs/references/ships-boats.md`,
   `docs/references/signals.md`), C3 the cutter class; G2 to G5 signals. Then gunnery in full (Part D), now planned in
   `docs/design/gunnery.md` (approved 2026-12-06 with every recommendation; being built in the worktree
-  `gunnery`, D1 first): the roll, the guns and quarter bill, loading, firing, the shot in flight, Broke's
+  `gunnery`; D1 built: the roll, `src/sailing/roll.ts`, a pure function of time, ship and sea,
+  `ShipFrame.pose.roll`): the roll, the guns and quarter bill, loading, firing, the shot in flight, Broke's
   cask at a mark (`npm start great-guns`), then a sham fight with blank powder against a
   Thames-class 32 with umpires' rulings as the damage model and a coded opposing captain, as part
   3 of working up. Research: `docs/references/gunnery.md`. No firing at derelicts.
@@ -447,9 +448,9 @@ These project-specific rules apply on top of the cycle above:
 `./scripts/test.sh unit|typecheck|trials|viz`. For a single file, `npx vitest run <path>`. Do not
 run test runners by hand when the script covers them.
 
-**Test counts** (keep these current when adding tests): 2661 in 140 files, plus 1 todo, 21 browser tests and
+**Test counts** (keep these current when adding tests): 2671 in 141 files, plus 1 todo, 21 browser tests and
 1 live Jev test skipped by default: architecture 4, cli 208, command 1430, contact 13, core 60, crew
-124, exercise 123, inspect 36, objects 11, orders 366, present 25, sailing 86, scripts 7, sea 6, ship 41,
+124, exercise 123, inspect 37, objects 11, orders 366, present 25, sailing 95, scripts 7, sea 6, ship 41,
 time 14, trials 39, viz 56, weather 12.
 
 Tests that are slow, costly or that call external services must be **skipped by default** and

@@ -406,8 +406,10 @@ its god-view layer, help topic and player-guide page where it has a player-facin
 must not alter the existing game prove it with `./scripts/test.sh golden check`.
 
 1. **D0, this plan and the research note** `docs/references/gunnery.md` (done with this plan).
-2. **D1, the roll.** Roll from the sea about the heel, at the ship's roll period, on its own
-   stream; the god view's heel-and-roll gauge. Tests: no roll in a smooth sea, more in a bigger sea
+2. **D1, the roll** (built 2026-12-06: `src/sailing/roll.ts`, `test/sailing/roll.test.ts`,
+   `ShipFrame.pose.roll`, the god view's "heel + roll" chart line and readout). Roll from the sea
+   about the heel, at the ship's roll period. As built it draws on no stream at all: it is a pure
+   function of the time, the ship and the sea, with a phase fixed by her id. Tests: no roll in a smooth sea, more in a bigger sea
    and with the sea on the beam. Golden hashes unchanged.
 3. **D2, the guns and the quarter bill.** The gun table with each carriage's elevation and
    depression limits, the Apollo's armament with each port's height above the water, the quarter
