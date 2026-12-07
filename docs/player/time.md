@@ -54,7 +54,8 @@ When the clock stops for you, the game asks for orders, marked with a flag:
 
 - `resume` carries on at the rate set; `next` jumps ahead. ("next" is offered only when the
   order in hand has a definite end.)
-- `belay` cancels the order in hand.
+- `belay` stops what is in hand; with several things in hand he asks which
+  ([Orders](orders.md)).
 - Any new order replaces it.
 
 If an officer has asked a question, the flag shows his question instead. See

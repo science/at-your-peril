@@ -8,6 +8,11 @@
  * are hauled taut and she is lashed alongside: fast. If the gap opens or the hulls part company
  * before then, the lines that hold are torn away. When fast, boarders away: a minute later she is
  * taken. The throws draw from a stream derived from the world's own, which is never drawn from.
+ *
+ * The men throw again after a miss without a word. They are sent only when she lies abreast (her
+ * middle between the forecastle and the quarterdeck), and they leave off by themselves, saying
+ * why, when she cannot be reached for two throws running: too far off, too much way between the
+ * hulls, drawn ahead or dropped astern (docs/design/alongside-by-hand.md, A6).
  */
 import { capsuleToPolygon } from "../core/shapes.ts";
 import { KNOT } from "../core/units.ts";
@@ -35,7 +40,14 @@ export const GRAPPLE = {
   throwEvery: 15, haul: 30, board: 60,
   /** The lines that hold part if the gap opens past this (m) or the speed between them passes maxRelKn. */
   partAt: 12,
+  /** She is abreast while her middle lies within this share of our length of our own: no further forward than the forecastle, nor further aft than the quarterdeck. */
+  abreast: 0.45,
+  /** Throws running that cannot be made before the men leave off. */
+  giveUpAfter: 2,
 } as const;
+
+/** Why the grapnels cannot reach her. */
+export type OutOfReach = "too far" | "too fast" | "ahead" | "astern";
 
 export interface GrappleState {
   /** The vessel being grappled. */
@@ -47,20 +59,36 @@ export interface GrappleState {
   aft: number;
   /** When the next throw goes, or the phase in hand ends (s). */
   next: number;
+  /** Throws running that could not be made, she being out of reach. */
+  out?: number;
+  /** When the order was given (s), for the belay manager. */
+  at?: number;
   /** Where she lies lashed, in the ship's body axes, and her heading off the ship's. */
   lashed: { x: number; y: number; dh: number } | null;
 }
 
 export type DeckAnswer = { ok: true } | { ok: false; why: string };
 
-/** How she lies to the vessel: the gap rail to rail (m), the speed between them (knots), and the angle between their heads (deg). */
-export function alongsideOf(world: World, o: SeaObject): { gap: number; relKn: number; angle: number; fore: boolean } {
+/**
+ * How she lies to the vessel: the gap rail to rail (m), the speed between them (knots), the angle
+ * between their heads (deg), how far forward of our midships her middle lies (m), and whether that
+ * is abreast of us.
+ */
+export function alongsideOf(world: World, o: SeaObject): { gap: number; relKn: number; angle: number; fore: boolean; along: number; abreast: boolean } {
   const [a, b] = footprintSegment(o);
   const gap = Math.max(0, capsuleToPolygon(a, b, hullPolygon(ours(world).cls.hull.lwl, ours(world).cls.hull.beam, ours(world).ship)) - o.footprint.radius);
   const s = groundVelocity(ours(world).ship, NO_CURRENT), v = velocityOf(o);
   const relKn = Math.hypot(s.east - v.east, s.north - v.north) / KNOT;
   const angle = Math.abs(((((o.heading - ours(world).ship.heading) % 360) + 540) % 360) - 180);
-  return { gap, relKn, angle: Math.min(angle, 180 - angle), fore: worldToBody(ours(world).ship, o).x >= 0 };
+  const along = worldToBody(ours(world).ship, o).x;
+  return { gap, relKn, angle: Math.min(angle, 180 - angle), fore: along >= 0, along, abreast: Math.abs(along) <= GRAPPLE.abreast * ours(world).cls.hull.lwl };
+}
+
+/** Why a grapnel cannot be thrown across to her now, or null if it can. */
+export function outOfReach(a: Pick<ReturnType<typeof alongsideOf>, "gap" | "relKn" | "along" | "abreast">): OutOfReach | null {
+  if (a.relKn > GRAPPLE.maxRelKn) return "too fast";
+  if (!a.abreast) return a.along > 0 ? "ahead" : "astern";
+  return a.gap > GRAPPLE.partAt ? "too far" : null;
 }
 
 /** The vessel there is to grapple: the quarry of the exercise in hand, if any. */
@@ -76,10 +104,11 @@ export function grapple(world: World): DeckAnswer {
   if (!o) return { ok: false, why: "nothing to grapple" };
   if (world.grapple) return { ok: false, why: world.grapple.phase === "throwing" ? "throwing" : "fast already" };
   const a = alongsideOf(world, o);
-  if (a.gap > GRAPPLE.reach) return { ok: false, why: "not alongside" };
+  if (a.gap > (a.abreast ? GRAPPLE.reach : GRAPPLE.partAt)) return { ok: false, why: "not alongside" };
+  if (!a.abreast) return { ok: false, why: "not abreast" };
   if (a.relKn > GRAPPLE.maxRelKn) return { ok: false, why: "too much way" };
   if (a.angle > GRAPPLE.maxAngle) return { ok: false, why: "not parallel" };
-  world.grapple = { target: o.id, phase: "throwing", thrown: 0, fore: 0, aft: 0, next: world.t + GRAPPLE.throwEvery / 3, lashed: null };
+  world.grapple = { target: o.id, phase: "throwing", thrown: 0, fore: 0, aft: 0, next: world.t + GRAPPLE.throwEvery / 3, out: 0, at: world.t, lashed: null };
   return { ok: true };
 }
 
@@ -136,15 +165,28 @@ export function stepGrapple(world: World): GameEvent[] {
       world.grapple = null;
       return [{ t, type: "GrapnelsParted", significance: 3, data: { object: o.id, held: g.fore + g.aft } }];
     }
-    if (g.phase === "throwing" && t >= g.next) {
+    const out = g.phase === "throwing" && t >= g.next ? outOfReach(a) : null;
+    if (out) {
+      // No throw can be made: the men wait for the next, and leave off after two.
       g.next = t + GRAPPLE.throwEvery;
+      g.out = (g.out ?? 0) + 1;
+      if (g.out >= GRAPPLE.giveUpAfter) {
+        world.grapple = null;
+        // A line that held is torn away as she goes: that is the lines parting, as when the gap opens.
+        if (g.fore || g.aft) return [{ t, type: "GrapnelsParted", significance: 3, data: { object: o.id, held: g.fore + g.aft } }];
+        return [{ t, type: "GrapnelsGivenUp", significance: 2, data: { object: o.id, why: out } }];
+      }
+    } else if (g.phase === "throwing" && t >= g.next) {
+      g.next = t + GRAPPLE.throwEvery;
+      g.out = 0;
       const forward = g.thrown % 2 === 0; // forecastle and quarterdeck in turn
       g.thrown++;
       const close = Math.min(1, Math.max(0, (GRAPPLE.reach - a.gap) / (GRAPPLE.reach / 2)));
       const still = Math.min(1, Math.max(0, (GRAPPLE.maxRelKn - a.relKn) / (GRAPPLE.maxRelKn / 2)));
       const held = throwRng(world, g.thrown).next() < GRAPPLE.hold * close * still;
       if (held) { if (forward) g.fore++; else g.aft++; }
-      events.push({ t, type: "GrapnelThrown", significance: 1, data: { object: o.id, held, forward, thrown: g.thrown } });
+      // A miss is thrown again without a word.
+      events.push({ t, type: "GrapnelThrown", significance: held ? 1 : 0, data: { object: o.id, held, forward, thrown: g.thrown } });
       if (g.fore && g.aft) {
         g.phase = "hauling";
         g.next = t + GRAPPLE.haul;

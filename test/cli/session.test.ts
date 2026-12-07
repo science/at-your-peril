@@ -30,8 +30,11 @@ describe("the REPL session", () => {
     expect(ours(s.clock.world).order?.spec).toEqual({ kind: "beat-to", bearing: 11.25, distanceNm: 3 });
     execute(s, "come about");
     expect(ours(s.clock.world).order?.spec.kind).toBe("tack");
-    expect(execute(s, "belay")[0]).toMatch(/Belay/);
+    // Sail is still being made from the order before, so there are two things to belay: he asks which.
+    expect(execute(s, "belay")[0]).toMatch(/^Belay which, sir: the tack, or the sail\?/);
+    expect(execute(s, "the tack")).toEqual(["Belay the tack, aye aye, sir. Steady as she goes."]);
     expect(ours(s.clock.world).order).toBeNull();
+    expect(ours(s.clock.world).sailOrder?.spec).toEqual({ kind: "make-sail", preset: "topsails" });
   });
 
   it("shortens sail or makes more a step from what she carries, and names the plan", () => {
@@ -203,7 +206,7 @@ describe("the REPL session", () => {
     execute(s, "pause");
     execute(s, "go about");
     expect(ours(s.clock.world).order?.spec.kind).toBe("tack");
-    expect(execute(s, "belay that")[0]).toMatch(/Belay/);
+    expect(execute(s, "belay that")).toEqual(["Belay the tack, aye aye, sir. Steady as she goes."]);
     expect(ours(s.clock.world).order).toBeNull();
   });
 

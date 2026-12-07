@@ -77,8 +77,25 @@ built.)
   the main topsail, and she stands on full and by on the tack she lies on. Shortening sail
   does not: "reef topsails" or "close-reefed topsails" is done as she lies, with the courses
   kept hauled up, as a ship heaves to in a rising wind in order to reef.
-- `belay` (or `belay that`, `cancel that`): cancel the order in hand. She holds the heading she
-  has. It also answers any open question from an officer.
+- `belay` (or `belay that`, `cancel that`, `as you were`, `avast`): stop what is in hand. It also
+  answers any open question from an officer.
+  - **One thing in hand:** it is stopped, and he names it: "Belay the course, aye aye, sir.
+    Steady as she goes." A course or manoeuvre belayed, she holds the heading she has.
+  - **Several things in hand** (a course and sail being made, say): the game pauses and he asks,
+    the last given first: "Belay which, sir: the sail, or the course?" Answer with the name
+    (`the sail`), `the last`, or `all`. Any other order closes the question and belays nothing.
+  - **Named outright, with no question:** `belay the course`, `belay the sail`, `belay the last
+    order`, `belay everything`, `belay grappling` (or `avast heaving`), `belay the firing`,
+    `belay the rest` (what was to follow in "wear, then steer south").
+  - **What can be belayed:** the course or manoeuvre, with the master's work under it (a route, a
+    station he keeps, laying a vessel aboard, steering her course); the sail order, a standing
+    order to carry sail or to match a vessel's speed; the rest of a sequence; the grapnels while
+    none holds; the guns' firing.
+  - **Belaying the sail** stops the work in hand and leaves each sail as it is. A sail already
+    spilled to be clewed up is sheeted home again; one already in its gear stays there (`sails`
+    lists canvas in its gear).
+  - A grapnel that holds is let go only by `cast off`, and a boat being hoisted cannot be stopped
+    half way.
 
 ## Two orders in one
 

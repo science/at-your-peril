@@ -9,7 +9,9 @@ import { compassName, parseCompass } from "../core/angles.ts";
 import { distanceWords } from "../core/distance.ts";
 import { knots, toKnots } from "../core/units.ts";
 import { orderHelm } from "../crew/master.ts";
-import { belay, estimateWeatherliness, isSailOrder, issueOrders, objectiveInHand, stepsTogether } from "../orders/orders.ts";
+import { estimateWeatherliness, isSailOrder, issueOrders, objectiveInHand, stepsTogether } from "../orders/orders.ts";
+import type { Belayable } from "../orders/belay.ts";
+import { carryOutBelay, readBelay, readBelayAnswer, type BelayAsk } from "./belay.ts";
 import { compileDirective } from "../orders/compile.ts";
 import type { GameEvent, World } from "../orders/world.ts";
 import type { OrderSpec } from "../orders/types.ts";
@@ -73,6 +75,8 @@ export interface Session {
   inFlight: number;
   /** A bare "next" with no definite end to wait for was asked about: "yes" runs it, anything else drops it. */
   askedNext: boolean;
+  /** "Belay which, sir?" was asked, of these things: the next line may answer it; any other line drops it (belay.ts). */
+  askedBelay: Belayable[] | null;
   /** Where the parse journal goes (journal.ts), and the wall clock it is stamped with; null for none. */
   journal: { file: string; now: () => number } | null;
   /** What is being learnt about the line now being taken, for its journal row. */
@@ -95,7 +99,7 @@ export function createSession(world: World, opts: { autoPause?: AutoPause | bool
   clock.paused = true; // the captain comes on deck; the game waits for the first order
   const s: Session = { clock, dev: false, quit: false, trace: null, pending: [], lastReport: null, lastReportT: 0, compressing: false, observers: [],
     meta: { scenario: opts.scenario ?? null, seed: opts.seed ?? null, station: opts.station ?? null }, history: [], startAutoPause: clock.autoPause, record: null,
-    providers: opts.providers ?? null, busy: false, line: Promise.resolve(), inFlight: 0, askedNext: false,
+    providers: opts.providers ?? null, busy: false, line: Promise.resolve(), inFlight: 0, askedNext: false, askedBelay: null,
     journal: opts.journal ? { file: opts.journal.file, now: opts.journal.now ?? Date.now } : null, note: null,
     startProgress: world.board ? structuredClone(world.board.progress) : null, dayEnded: false, saveProgress: null };
   attach(s, clock);
@@ -263,6 +267,17 @@ function run(s: Session, line: string, given: Reply | undefined, escalate: boole
     // A question about "next" is answered by the very next line, or dropped.
     const asked = s.askedNext;
     s.askedNext = false;
+    // So is "Belay which, sir?": the thing named, "the last" or "all". Any other line closes it.
+    const belayAsked = s.askedBelay;
+    s.askedBelay = null;
+    const which = belayAsked && readBelayAnswer(text, belayAsked);
+    if (which) {
+      const entry: CommandEntry = { t: world.t, line: text };
+      s.history.push(entry);
+      if (s.record) appendFileSync(s.record, JSON.stringify(entry) + "\n");
+      note(s, { kind: "belay" });
+      return belayLine(s, which);
+    }
     if (cmd === "record") { note(s, { kind: "command" }); return record(s, rest[0] === "off" ? null : arg); }
     if ((cmd === "quit" || cmd === "exit") && alone) {
       note(s, { kind: "command" });
@@ -297,7 +312,7 @@ function run(s: Session, line: string, given: Reply | undefined, escalate: boole
     const entry: CommandEntry = given && understood === null && !command ? { t: world.t, line: text, reply: given } : { t: world.t, line: text };
     s.history.push(entry);
     if (s.record) appendFileSync(s.record, JSON.stringify(entry) + "\n");
-    if (command) { note(s, { kind: cmd === "belay" ? "belay" : "command" }); return sessionCommand(s, cmd, rest, arg, asked)!; }
+    if (command) { note(s, { kind: readBelay(text) ? "belay" : "command" }); return sessionCommand(s, cmd, rest, arg, asked)!; }
 
     const reply = given ?? understood!.reply;
     if (understood) note(s, understood.unresolved ? { tier: null } : { tier: "lexicon", reply });
@@ -308,7 +323,7 @@ function run(s: Session, line: string, given: Reply | undefined, escalate: boole
     }
     const compiled = compileDirective(world, reply.directive);
     if ("error" in compiled) { note(s, { kind: "refused" }); return [compiled.error]; }
-    if ("belay" in compiled) { note(s, { kind: "belay" }); closeInquiry(world); belay(world); resume(s.clock); return drain(s, ["Belay that. Steady as she goes."]); }
+    if ("belay" in compiled) { note(s, { kind: "belay" }); return belayLine(s, { what: "any" }); }
     note(s, { kind: "order" });
     const specs = compiled.specs;
     closeInquiry(world); // an order of his own answers any question put to him
@@ -349,6 +364,24 @@ function answerOfficer(s: Session, answer: ReplyKind): string[] {
   return drain(s, [told + issueAndAcknowledge(world, specs)]);
 }
 
+/**
+ * "Belay": stop what it names. With several things in hand and none named, the game pauses and the
+ * officer asks which; the next line answers him. Belaying anything answers a question he had open.
+ */
+function belayLine(s: Session, ask: BelayAsk): string[] {
+  const world = s.clock.world;
+  const r = carryOutBelay(world, ask);
+  if ("asked" in r) {
+    s.askedBelay = r.among;
+    pause(s.clock);
+    return drain(s, [r.asked]);
+  }
+  if ("refused" in r) return drain(s, [r.refused]);
+  closeInquiry(world);
+  resume(s.clock);
+  return drain(s, [r.done]);
+}
+
 /** What the officer says to a line he could not place, naming the order he did recognise. */
 function notUnderstood(s: Session, text: string, verbs?: string[]): string {
   const presets = Object.keys(ours(s.clock.world).cls.presets);
@@ -363,7 +396,8 @@ function isCommand(s: Session, cmd: string, rest: string[], arg: string, asked: 
   if (asked && alone && YES_NO.includes(cmd)) return true;
   const count = rest.length <= 1 && (alone || /^\d+(?:\.\d+)?$/.test(rest[0]!));
   if (cmd === "help" || cmd === "?") return true;
-  if (alone && ["status", "s", "sails", "marks", "orders", "course", "pause", "resume", "go", "belay"].includes(cmd)) return true;
+  if (alone && ["status", "s", "sails", "marks", "orders", "course", "pause", "resume", "go"].includes(cmd)) return true;
+  if (readBelay([cmd, ...rest].join(" "))) return true;
   if ((alone && (cmd === "board" || cmd === "abandon")) || (cmd === "begin" && !alone)) return true;
   if (cmd === "letters" && (alone || (rest.length === 1 && rest[0] === "all"))) return true;
   if (endsTheDay(cmd, rest)) return true;
@@ -421,7 +455,8 @@ function sessionCommand(s: Session, cmd: string, rest: string[], arg: string, as
     return [nextQuestion(world)];
   }
   if (cmd === "wait") return compress(s, Number(rest[0] ?? 10) * 60, false);
-  if (cmd === "belay") { closeInquiry(world); belay(world); resume(s.clock); return drain(s, ["Belay that. Steady as she goes."]); }
+  const ask = readBelay([cmd, ...rest].join(" "));
+  if (ask) return belayLine(s, ask);
   if (cmd === "dev") { s.dev = rest[0] !== "off"; return [`Dev mode ${s.dev ? "on" : "off"}.`]; }
   return s.dev ? devCommand(s, cmd, rest, arg) : null;
 }

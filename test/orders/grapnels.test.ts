@@ -102,6 +102,94 @@ describe("grapple her", () => {
   });
 });
 
+describe("the grapnels, when it cannot be done (alongside-by-hand.md, A6)", () => {
+  it("are refused until she is abreast: her middle between the forecastle and the quarterdeck", () => {
+    expect(grapple(lyingAlongside({ ahead: -30 }).w)).toEqual({ ok: false, why: "not abreast" });
+    expect(grapple(lyingAlongside({ ahead: 30 }).w)).toEqual({ ok: false, why: "not abreast" });
+    expect(grapple(lyingAlongside({ ahead: 10 }).w)).toEqual({ ok: true });
+  });
+
+  it("a miss is thrown again without a word, and stops nothing; a grapnel that holds is a routine report", async () => {
+    const { describeEvent } = await import("../../src/present/text.ts");
+    const { isRoutine } = await import("../../src/orders/world.ts");
+    const { interrupts } = await import("../../src/time/controller.ts");
+    // Seven and a half metres off, a throw rarely holds.
+    const { w } = lyingAlongside({ gap: 7.5 });
+    grapple(w);
+    const throws = run(w, 45).filter((e) => e.type === "GrapnelThrown");
+    const missed = throws.filter((e) => !e.data!.held);
+    expect(throws).toHaveLength(3);
+    expect(missed.length).toBeGreaterThanOrEqual(2);
+    for (const e of missed) {
+      expect(describeEvent(e, w)).toBeNull();
+      expect(interrupts(e, 1, "aggressive")).toBe(false);
+    }
+    const held = { t: 0, type: "GrapnelThrown", significance: 1 as const, data: { object: "hoy", held: true, forward: true, thrown: 1 } };
+    expect(describeEvent(held, w)).toBe("A grapnel holds forward, sir.");
+    expect(isRoutine(held)).toBe(true);
+    expect(interrupts(held, 1, "normal")).toBe(false);
+  });
+
+  it("the men leave off when she is out of reach for two throws running, and say why", async () => {
+    const { describeEvent } = await import("../../src/present/text.ts");
+    const { interrupts } = await import("../../src/time/controller.ts");
+    const { w, hoy } = lyingAlongside({ gap: 6 });
+    grapple(w);
+    // Before the first throw she is twenty metres further off, on the same course at the same speed.
+    const h = (ours(w).ship.heading * Math.PI) / 180, side = Math.sign(worldToBody(ours(w).ship, hoy).y) || 1;
+    hoy.x += side * 20 * Math.cos(h);
+    hoy.y -= side * 20 * Math.sin(h);
+    const seen = run(w, 120, (e) => e.type === "GrapnelsGivenUp");
+    const gave = seen.find((e) => e.type === "GrapnelsGivenUp")!;
+    expect(gave.t).toBe(20); // the throws at 5 s and 20 s could not be made
+    expect(gave.data).toEqual({ object: "hoy", why: "too far" });
+    expect(describeEvent(gave, w)).toBe("We've left off heaving the grapnels, sir: she's too far off.");
+    expect(interrupts(gave, 1, "normal")).toBe(true);
+    expect(w.grapple).toBeNull();
+    expect(seen.some((e) => e.type === "GrapnelThrown" || e.type === "GrapnelsParted")).toBe(false);
+    // The order can be given again when she is back alongside.
+    expect(grapple(w)).toEqual({ ok: false, why: "not alongside" });
+  });
+
+  it("one throw out of reach is not enough: they throw again when she is back", () => {
+    const { w, hoy } = lyingAlongside({ gap: 6 });
+    grapple(w);
+    const h = (ours(w).ship.heading * Math.PI) / 180, side = Math.sign(worldToBody(ours(w).ship, hoy).y) || 1;
+    const shift = (m: number) => { hoy.x += side * m * Math.cos(h); hoy.y -= side * m * Math.sin(h); };
+    shift(20);
+    run(w, 10); // the throw at 5 s cannot be made
+    shift(-20);
+    const seen = run(w, 30);
+    expect(seen.some((e) => e.type === "GrapnelsGivenUp")).toBe(false);
+    expect(seen.filter((e) => e.type === "GrapnelThrown").length).toBeGreaterThanOrEqual(1);
+  });
+
+  it("the reason: too much way between them, drawn ahead, dropped astern, or too far off", async () => {
+    const { outOfReach } = await import("../../src/orders/grapnels.ts");
+    const { describeEvent } = await import("../../src/present/text.ts");
+    const w = createTrial("hoy", 1, { par: false });
+    const says = (why: string | null) => (why ? describeEvent({ t: 0, type: "GrapnelsGivenUp", significance: 2, data: { object: "hoy", why } }, w) : null);
+    const lying = { gap: 2, relKn: 0.3, along: 0, abreast: true };
+    expect(outOfReach(lying)).toBeNull();
+    expect(says(outOfReach({ ...lying, relKn: 1.2 }))).toBe("We've left off heaving the grapnels, sir: there's too much way between us.");
+    expect(says(outOfReach({ ...lying, along: 20, abreast: false }))).toBe("We've left off heaving the grapnels, sir: she's drawn ahead of us.");
+    expect(says(outOfReach({ ...lying, along: -20, abreast: false }))).toBe("We've left off heaving the grapnels, sir: she's dropped astern.");
+    expect(says(outOfReach({ ...lying, gap: 13 }))).toBe("We've left off heaving the grapnels, sir: she's too far off.");
+    // Between the grapnels' reach and where lines part, they go on throwing: she may yet come in.
+    expect(outOfReach({ ...lying, gap: 10 })).toBeNull();
+  });
+
+  it("with a line holding, her going out of reach tears it away: the lines part", () => {
+    const { w, hoy } = lyingAlongside();
+    grapple(w);
+    run(w, 240, (e) => e.type === "GrapnelThrown" && e.data!.held === true);
+    // She drops astern at half a knot, close alongside still.
+    underWay(hoy, hoy.heading, ours(w).ship.u - 0.5 * KNOT);
+    const seen = run(w, 240, (e) => e.type === "GrapnelsParted" || e.type === "Fast" || e.type === "GrapnelsGivenUp");
+    expect(seen.some((e) => e.type === "GrapnelsGivenUp")).toBe(false);
+  });
+});
+
 describe("boarders away, and cast off", () => {
   function fast() {
     const g = lyingAlongside();
@@ -148,7 +236,7 @@ describe("the grapnels and boarders, as the officers report them", () => {
     const ev = (type: string, data: Record<string, unknown>) => describeEvent({ t: 0, type, significance: 2, data }, w);
     expect(ev("GrapnelThrown", { object: "hoy", held: true, forward: true })).toBe("A grapnel holds forward, sir.");
     expect(ev("GrapnelThrown", { object: "hoy", held: true, forward: false })).toBe("A grapnel holds aft, sir.");
-    expect(ev("GrapnelThrown", { object: "hoy", held: false, forward: true })).toBe("Missed forward, sir. Haul in and throw again.");
+    expect(ev("GrapnelThrown", { object: "hoy", held: false, forward: true })).toBeNull(); // thrown again without a word
     expect(ev("Fast", { object: "hoy" })).toBe("Fast, sir, fore and aft. She's lashed alongside.");
     expect(ev("GrapnelsParted", { object: "hoy", held: 1 })).toBe("The grapnel line has parted, sir! She's away from us.");
     expect(ev("GrapnelsParted", { object: "hoy", held: 2 })).toBe("The grapnel lines have parted, sir! She's away from us.");

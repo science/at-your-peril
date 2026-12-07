@@ -101,7 +101,9 @@ Manoeuvres:
                               out of irons himself if she does)
   wear | wear ship            turn away from the wind, stern through it (slower, always works)
   heave to                    stop her, sails set against each other; making sail fills her again
-  belay                       cancel the order in hand: steady as she goes
+  belay                       stop what is in hand. With several things in hand he asks "Belay
+                              which, sir: the sail, or the course?": name one, "the last", or
+                              "all". Or name it outright: "belay the sail", "belay grappling"
 Two orders in one: "tack, then make for No. 1" (the second when the first is done). A sail order
 and the order after it are given together: "make sail topsails, then steer 330" does both at once.
 
@@ -182,6 +184,9 @@ that needs you. What stops it is the auto-pause setting:
   autopause aggressive        also every routine report: sail set, a tack done, a mark rounded
   autopause off               nothing stops the clock but you
   autopause                   say which is set
+
+Alongside a vessel you mean to be close to (one you lay aboard, keep station on, grapple, or
+engage at quarters) a gentle or firm touch is told once and the game runs on; a hard blow stops it.
 
 When the game stops it calls for orders (⚑). Answer with resume or next to carry on, belay, or
 a new order. While Jev or Claude is reading an order (help speech) the clock stands still.
@@ -284,8 +289,9 @@ range up alongside at her speed, grapple and board her. In working up she is the
   lay her aboard              the master chases her, comes up on her quarter and lays the ship
                               alongside at her speed: "Alongside, sir". "starboard side to" names
                               our side; else he takes her lee side. He holds her there till fast
-  grapple her                 throw the grapnels ("throw the grapnels"): only alongside, rail to
-                              rail 8 m or less, within a knot of her speed, heads within 30°
+  grapple her                 throw the grapnels ("throw the grapnels"): only with her abreast,
+                              rail to rail 8 m or less, within a knot of her speed, heads within
+                              30°. "belay grappling" (or "avast heaving") stops the throwing
   boarders away               when she is fast ("away boarders"), and cleared for action: the
                               boarders are mustered as she clears. A minute later she is taken
   cast off                    let go the grapnels; not while the boarders are aboard her
@@ -294,13 +300,13 @@ range up alongside at her speed, grapple and board her. In working up she is the
   back the mizzen topsail     brace it aback to hold her back; "fill the mizzen topsail" again
 
 How it goes:
-  - The grapnels go across one about every 15 seconds. Each may hold or miss: more often close
-    alongside and at her speed. When one holds forward and one aft, the lines are hauled taut
-    and she is lashed alongside: "Fast, sir, fore and aft."
-  - If the gap opens past 12 m, or the speeds part by more than a knot, before she is fast, the
-    lines part and you must grapple again.
-  - Coming against her: closing on her side at up to half a knot is a gentle touch, to a knot
-    and a half a firm knock; beyond that a hard blow, which adds 15 minutes as a buoy does.
+  - The grapnels go across one about every 15 seconds. A miss is thrown again without a word.
+    When one holds forward and one aft, she is hauled in and lashed: "Fast, sir, fore and aft."
+  - Out of reach for two throws running, the men leave off and say why: too far off, too much
+    way between you, drawn ahead or dropped astern. A line that held is torn away.
+  - Coming against her: up to half a knot is a gentle touch, to a knot and a half a firm knock,
+    told once while she rubs along the side; beyond that a hard blow, which stops the game and
+    adds 15 minutes as a buoy does.
   - Finished when the boarders report her taken; the time runs from the start line.
 More: docs/player/boarding.md
 ```

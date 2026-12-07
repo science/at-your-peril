@@ -91,18 +91,41 @@ hulls sliding past each other at two knots, but closing at a quarter of a knot, 
 The frigate is about ten times the hoy's weight, so the hoy gives way when pressed: the hulls
 never pass through each other.
 
+Touching the hoy is the purpose here, so the game does not stop for it once she is a vessel you
+mean to be close to: one the master is laying aboard or keeping station on, one being grappled,
+or the vessel engaged when you are at quarters. Then:
+
+- A gentle touch or a firm knock is told in one line ("The hoy is against our starboard quarter,
+  sir.") and the game runs on.
+- While she rubs and bounces along the side you are told once. You hear of her again only if a
+  knock is harder than the last, or after she has been clear of the side for twenty seconds.
+- A hard blow stops the game, as before.
+- With aggressive auto-pause every touch that is told stops the game.
+
+A touch of anything else (a buoy, a stranger, the hoy before any of those orders) stops the game
+as it always did.
+
 ## Grapnels and boarders
 
 - `grapple her` (or `throw the grapnels`). The first lieutenant refuses if she is not alongside
-  (rail to rail more than 8 metres), if there is more than a knot between your speeds, or if your
-  heads are more than 30 degrees apart, and says which.
+  (rail to rail more than 8 metres), if she is not abreast of you ("She's not abreast of us yet,
+  sir": her middle must lie between your forecastle and your quarterdeck, where the grapnels are
+  thrown from), if there is more than a knot between your speeds, or if your heads are more than
+  30 degrees apart, and says which.
 - The grapnels are thrown by hand, one about every 15 seconds, from the forecastle and the
-  quarterdeck in turn. Each holds or misses: more often the closer and the steadier you lie.
+  quarterdeck in turn. Each holds or misses: more often the closer and the steadier you lie. A
+  miss is hauled in and thrown again without a word. A grapnel that holds is reported ("A grapnel
+  holds forward, sir") and the game runs on.
+- If she cannot be reached for two throws running, the men leave off by themselves and the game
+  stops with the reason: "We've left off heaving the grapnels, sir: she's too far off" (more than
+  12 metres), "there's too much way between us" (more than a knot), "she's drawn ahead of us" or
+  "she's dropped astern" (no longer abreast). Bring her back alongside and give the order again.
+- `belay grappling` (or `avast heaving`) stops the throwing while no grapnel holds.
 - When one holds forward and one aft, the lines are hauled taut and lashed, which takes half a
   minute: "Fast, sir, fore and aft." The hoy's people let fly her sheets, and she lies lashed
   alongside and goes where the frigate goes.
-- Before she is fast, if the gap opens past 12 metres or the speeds part by more than a knot,
-  the lines that hold are torn away, and you must grapple again.
+- Before she is fast, if she goes out of reach in any of those ways while a grapnel holds, the
+  lines that hold are torn away ("The grapnel line has parted, sir!"), and you must grapple again.
 - `boarders away` when she is fast and cleared for action. A minute later: "Boarders aboard her, sir. The hoy is ours."
   The exercise is finished, timed from the start line.
 - `cast off` lets her go. It is refused while the boarders are aboard her.

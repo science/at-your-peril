@@ -207,7 +207,11 @@ export function describeEvent(e: GameEvent, world: World): string | null {
     }
     case "ContactEnded": return null;
     case "StartCrossed": return "We're across the line, sir, and I've noted the time.";
-    case "GrapnelThrown": return d.held ? `A grapnel holds ${d.forward ? "forward" : "aft"}, sir.` : `Missed ${d.forward ? "forward" : "aft"}, sir. Haul in and throw again.`;
+    case "GrapnelThrown": return d.held ? `A grapnel holds ${d.forward ? "forward" : "aft"}, sir.` : null; // a miss is thrown again without a word
+    case "GrapnelsGivenUp": {
+      const why = d.why === "too far" ? "she's too far off" : d.why === "too fast" ? "there's too much way between us" : d.why === "ahead" ? "she's drawn ahead of us" : "she's dropped astern";
+      return `We've left off heaving the grapnels, sir: ${why}.`;
+    }
     case "Fast": return "Fast, sir, fore and aft. She's lashed alongside.";
     case "ClearedForAction": return "Cleared for action, sir.";
     case "GunsCastLoose": case "GunsRunOut": case "GunsSecured": {

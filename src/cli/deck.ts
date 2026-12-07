@@ -181,6 +181,7 @@ const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 const GRAPPLE_SAYS: Record<string, string> = {
   "nothing to grapple": "There's nothing to grapple, sir.",
   "not alongside": "She's not alongside yet, sir: the grapnels won't reach her.",
+  "not abreast": "She's not abreast of us yet, sir.",
   "too much way": "There's too much way between us, sir: the lines would part.",
   "not parallel": "We're not lying alongside her, sir: her head's too far off ours.",
   throwing: "The grapnels are going across now, sir.",
