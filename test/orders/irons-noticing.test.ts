@@ -8,6 +8,7 @@ import { createWorld, ours, type World } from "../../src/orders/world.ts";
 import { issueOrder } from "../../src/orders/orders.ts";
 import { answerQuestion, questionOrders } from "../../src/orders/officers.ts";
 import type { GameEvent } from "../../src/orders/types.ts";
+import { describeEvent } from "../../src/present/text.ts";
 import { F5_WEATHERLINESS, frigateAtSea, sail } from "./support.ts";
 
 /** The milestone 1 demo after the gale: close-hauled under topsails, the fore topsail and jib split, a light air and a swell. */
@@ -68,6 +69,29 @@ describe("the master questions a tack he judges she will not stay through", () =
     questionOrders(world, [TACK]);
     expect(answerQuestion(world, "silence-kind")).toEqual([{ kind: "tack", regardless: true }]);
     expect(questionOrders(world, [TACK])).toBeNull();
+  });
+});
+
+describe("the master judges his own tacks", () => {
+  it("beating to a mark on the other tack with her canvas forward gone, he wears instead of tacking, and says why", () => {
+    const world = crippledAtSea();
+    issueOrder(world, { kind: "beat-to", bearing: 300, distanceNm: 1 }); // she lies on the larboard tack, heading ENE
+    const events = sail(world, 2400, (types) => types.includes("ManoeuvreCompleted"));
+    expect(events.some((e) => e.type === "WearsInstead")).toBe(true);
+    expect(events.some((e) => e.type === "MissedStays")).toBe(false);
+    expect(events.find((e) => e.type === "ManoeuvreCompleted")?.data?.kind).toBe("wear");
+    const said = events.filter((e) => e.type === "WearsInstead").map((e) => describeEvent(e, world));
+    expect(said[0]).toMatch(/She'll not stay in this, sir/);
+  }, 60_000);
+
+  it("in a fresh breeze he tacks as ever", () => {
+    const world = frigateAtSea({ heading: 62 });
+    issueOrder(world, { kind: "full-and-by" });
+    sail(world, 60);
+    issueOrder(world, { kind: "beat-to", bearing: 300, distanceNm: 1 });
+    const events = sail(world, 600, (types) => types.includes("ManoeuvreCompleted"));
+    expect(events.find((e) => e.type === "ManoeuvreCompleted")?.data?.kind).toBe("tack");
+    expect(events.some((e) => e.type === "WearsInstead")).toBe(false);
   });
 });
 

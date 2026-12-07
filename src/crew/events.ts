@@ -10,6 +10,8 @@ export type CrewEvent =
   | { type: "ManoeuvrePhase"; kind: ManoeuvreKind; phase: string }
   | { type: "ManoeuvreCompleted"; kind: ManoeuvreKind }
   | { type: "MissedStays" }
+  /** The master wears where he meant to tack, judging she would not stay (manoeuvres.ts, goAbout). */
+  | { type: "WearsInstead" }
   | { type: "MarkReached" }
   /** Laying her aboard: close alongside the vessel at her speed (crew/alongside.ts). */
   | { type: "Alongside"; side: "larboard" | "starboard" }

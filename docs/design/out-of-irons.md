@@ -153,6 +153,12 @@ the question and the report, which are the officers' (`src/orders/officers.ts`).
   minutes, and she is round on the other tack 29 minutes after the order. The god view shows
   the new phases ("fill away", "box-haul") as it shows every phase.
 
-**Not built: the master's own tacks.** On a route (beat to, sail the course) the master still
-tacks without judging whether she will stay. Doing so would change par and the trials, so it
-waits for the user's decision.
+**The master's own tacks** (the user's decision, 2026-12-06: "the par time for a course should
+not be perfection but careful, moderate speed seamanship with no mistakes"). On a route (beat
+to, sail the course, round a mark) the master judges each tack he means to make, as he judges
+the captain's (`goAbout` in `manoeuvres.ts`, called from `pilot.ts`), and where he thinks she
+will not stay he wears instead and says so: "She'll not stay in this, sir: I'll wear her round."
+Par is his run, so par never contains a missed tack. In the wind and sea of every trial and
+the board (force 4 or more) he judges every tack will succeed, so no par and no golden hash
+changed. He judges in the wind of the moment, gust and all, since the crew layer does not know
+the mean; the captain's tack is judged in the mean wind by the officers.

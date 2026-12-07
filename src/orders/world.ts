@@ -484,7 +484,7 @@ function fromExercise(e: ExerciseEvent): GameEvent {
 }
 
 const CREW_SIGNIFICANCE: Record<CrewEvent["type"], GameEvent["significance"]> = {
-  SailHandled: 0, SailPlanSet: 1, ManoeuvrePhase: 0, ManoeuvreCompleted: 1, MissedStays: 2, MarkReached: 1, Alongside: 2, SpeedBeyond: 2, VesselJudged: 1, OnStation: 1, RouteLegDone: 0, RouteDone: 1,
+  SailHandled: 0, SailPlanSet: 1, ManoeuvrePhase: 0, ManoeuvreCompleted: 1, MissedStays: 2, WearsInstead: 1, MarkReached: 1, Alongside: 2, SpeedBeyond: 2, VesselJudged: 1, OnStation: 1, RouteLegDone: 0, RouteDone: 1,
 };
 
 function fromCrew(t: number, e: CrewEvent): GameEvent {

@@ -183,8 +183,9 @@ Record new decisions in `docs/design/decisions.md` as they are made.
   In `src/orders/officers.ts`: `questionOrders` (the master asks to wear instead when the captain
   orders a tack she will not stay through; `Inquiry.orders`, `answerQuestion`, the tack's
   `regardless`), and `in-irons`, his remark ten minutes after she missed stays. The milestone 1
-  demo plays it, and its `todo` is gone. **Open for the user:** whether the master's own tacks
-  on a route should be judged too (it would change par and the trials).
+  demo plays it, and its `todo` is gone. At the user's decision the master judges his own tacks
+  on a route as well (`goAbout`, called from `pilot.ts`): he wears where he thinks she will not
+  stay, and says so (`WearsInstead`). Par is his run, so it never holds a missed tack.
 - **Also waiting on the user:** `docs/review/lieutenant-labels.txt`, now only the 15 close calls,
   nearly all the first lieutenant's "we gain nothing on the mark". `npx tsx
   src/cli/lieutenant-corpus.ts import` reads the labels back. Their UAT journals under
@@ -466,9 +467,9 @@ These project-specific rules apply on top of the cycle above:
 `./scripts/test.sh unit|typecheck|trials|viz`. For a single file, `npx vitest run <path>`. Do not
 run test runners by hand when the script covers them.
 
-**Test counts** (keep these current when adding tests): 2769 in 153 files, plus 21 browser tests and
+**Test counts** (keep these current when adding tests): 2774 in 153 files, plus 21 browser tests and
 1 live Jev test skipped by default: architecture 4, cli 216, command 1430, contact 13, core 60, crew
-160, exercise 123, inspect 40, objects 11, orders 406, present 25, sailing 95, scripts 7, sea 6, ship 51,
+163, exercise 123, inspect 40, objects 11, orders 408, present 25, sailing 95, scripts 7, sea 6, ship 51,
 time 14, trials 40, viz 56, weather 12.
 
 Tests that are slow, costly or that call external services must be **skipped by default** and

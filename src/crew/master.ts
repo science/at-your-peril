@@ -89,8 +89,8 @@ export function stepCrew(crew: CrewState, ship: ShipState, env: Env, dt: number,
     events.push(...stepManoeuvre(crew.manoeuvre, ship, crew.helm, env, dt, cls));
     if (crew.manoeuvre.done && crew.manoeuvre.kind !== "heave-to") crew.manoeuvre = null;
   }
-  if (crew.route) events.push(...stepRoute(crew, crew.route, ship, env, !crew.manoeuvre));
-  else if (crew.task?.kind === "beat" && !crew.manoeuvre) events.push(...stepBeat(crew, crew.task, ship, env));
+  if (crew.route) events.push(...stepRoute(crew, crew.route, ship, env, !crew.manoeuvre, cls));
+  else if (crew.task?.kind === "beat" && !crew.manoeuvre) events.push(...stepBeat(crew, crew.task, ship, env, cls));
   else if (crew.task?.kind === "alongside" && !crew.manoeuvre) events.push(...stepAlongside(crew, crew.task, ship, env, dt));
   if (crew.station && cls && !crew.manoeuvre) {
     events.push(...stepStation(crew, crew.station, ship, cls, env, dt));
@@ -105,12 +105,12 @@ export function stepCrew(crew: CrewState, ship: ShipState, env: Env, dt: number,
   return events;
 }
 
-function stepBeat(crew: CrewState, task: BeatTask, ship: ShipState, env: Env): CrewEvent[] {
+function stepBeat(crew: CrewState, task: BeatTask, ship: ShipState, env: Env, cls?: ShipClass): CrewEvent[] {
   if (Math.hypot(task.mark.x - ship.x, task.mark.y - ship.y) < task.arrival) {
     crew.task = null;
     setHelmOrder(crew.helm, { kind: "course", heading: ship.heading });
     return [{ type: "MarkReached" }];
   }
-  windward(crew, ship, env, task.mark, task.lane);
+  windward(crew, ship, env, task.mark, task.lane, cls);
   return [];
 }

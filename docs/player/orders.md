@@ -37,7 +37,8 @@ lose their drive.
   "Close-hauled" and "haul your wind" mean the same.
 - `beat to NE 5`: get to a point 5 miles to the north-east, which is upwind, by sailing
   close-hauled and tacking as needed. `beat to NE 5 cables` for a shorter distance. The master
-  chooses when to tack.
+  chooses when to tack, and where he judges she will not stay (a light air, a heavy sea, her
+  canvas forward gone) he wears instead: "She'll not stay in this, sir: I'll wear her round."
 
 The helmsman steers the course you give even if it lies inside the wind. She then loses way,
 with her sails shaking or pressed back against the masts. To work to windward, use `full and by`

@@ -49,9 +49,11 @@ settled questions.
   wind speed and way would have missed the case that matters, a rig with its canvas forward gone.
   It is always right in a fresh breeze and with the damaged rig, and right about two times in
   three in a marginal light air with a heavy sea.
-- **He asks only of the captain's order.** The master's own tacks on a route still go without his
-  judgement: judging them would change par and every trial that beats to windward. Open for the
-  user.
+- **He judges his own tacks too** (the user's decision: par should be "careful, moderate speed
+  seamanship with no mistakes", not perfection). On a route he wears where he judges she will
+  not stay (`goAbout`, the `WearsInstead` report). In every trial's and the board's wind he
+  judges every tack good, so par and the golden hashes are unchanged; it matters in light airs,
+  heavy seas and a damaged rig.
 - **Recovering from irons changes no ordinary manoeuvre.** Dana's lifting mizzen through the gybe
   and the after sails lifted when she gripes up are applied only while she is got out of irons.
   Applied to every wear, they changed every trial's track. The golden check: only `sail-drill`

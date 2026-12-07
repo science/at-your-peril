@@ -13,10 +13,10 @@ import { norm180 } from "../core/angles.ts";
 import { lineCrossing, rayCrossing, type Hand } from "../core/marks.ts";
 import { sideOf, type Pt } from "../core/shapes.ts";
 import type { Env } from "../sailing/step.ts";
-import type { ShipState } from "../ship/types.ts";
+import type { ShipClass, ShipState } from "../ship/types.ts";
 import type { CrewEvent } from "./events.ts";
 import { setHelmOrder, type HelmOrder } from "./helmsman.ts";
-import { heaveToCarry, startHeaveTo, startTack } from "./manoeuvres.ts";
+import { goAbout, heaveToCarry, startHeaveTo } from "./manoeuvres.ts";
 import type { CrewState } from "./master.ts";
 import { bearingTo } from "../core/relative.ts";
 
@@ -64,7 +64,7 @@ const along = (p: Pt, bearing: number, d: number): Pt => ({ x: p.x + d * Math.si
  * One step of the route, before the ship is stepped. Crossings are tracked every step; the
  * steering is left alone while a manoeuvre (a tack, say) is in hand (`steer` false).
  */
-export function stepRoute(crew: CrewState, task: RouteTask, ship: ShipState, env: Env, steer = true): CrewEvent[] {
+export function stepRoute(crew: CrewState, task: RouteTask, ship: ShipState, env: Env, steer = true, cls?: ShipClass): CrewEvent[] {
   const pos = { x: ship.x, y: ship.y };
   const prev = task.prev ?? pos;
   task.prev = pos;
@@ -96,10 +96,10 @@ export function stepRoute(crew: CrewState, task: RouteTask, ship: ShipState, env
   if (!steer || crew.manoeuvre) return events;
   const now = task.legs[task.index]!;
   task.aim = aimFor(now, pos);
-  if (now.kind === "round" && beatRound(crew, ship, env, now, pos)) return events;
+  if (now.kind === "round" && beatRound(crew, ship, env, now, pos, cls)) return events;
   // Working up to a line, keep within its ends rather than standing off across the wind.
   const lane = now.kind === "line" ? Math.max(LINE_LANE, Math.hypot(now.b.x - now.a.x, now.b.y - now.a.y) / 2) : task.lane;
-  navigateTo(crew, ship, env, task.aim, lane);
+  navigateTo(crew, ship, env, task.aim, lane, cls);
   return events;
 }
 
@@ -123,7 +123,7 @@ function stopsAt(ship: ShipState, leg: Extract<RouteLeg, { kind: "heave-to" }>):
  * frigate minutes and a cable or more, so he tacks only when the other tack is clearly better.
  * Returns false when this does not apply.
  */
-function beatRound(crew: CrewState, ship: ShipState, env: Env, leg: Extract<RouteLeg, { kind: "round" }>, pos: Pt): boolean {
+function beatRound(crew: CrewState, ship: ShipState, env: Env, leg: Extract<RouteLeg, { kind: "round" }>, pos: Pt, cls?: ShipClass): boolean {
   const d = Math.hypot(pos.x - leg.mark.x, pos.y - leg.mark.y);
   if (d > CLOSE_ABOARD * leg.clearance) return false;
   const { closeHauledTwa, madeGoodTwa } = crew.weatherliness;
@@ -132,7 +132,7 @@ function beatRound(crew: CrewState, ship: ShipState, env: Env, leg: Extract<Rout
   if (Math.abs(norm180(env.wind.dir - want)) >= madeGoodTwa) return false;
   const tack = norm180(env.wind.dir - ship.heading) >= 0 ? 1 : -1; // +1: the wind on her starboard side
   const goodness = (t: number) => Math.cos(((env.wind.dir - t * closeHauledTwa - want) * Math.PI) / 180);
-  if (goodness(-tack) > goodness(tack) + TACK_MARGIN) crew.manoeuvre = startTack(ship, env, closeHauledTwa, crew.boat);
+  if (goodness(-tack) > goodness(tack) + TACK_MARGIN) crew.manoeuvre = goAbout(ship, crew.helm, cls, env, closeHauledTwa, crew.boat);
   else keep(crew, { kind: "wind", twa: tack * closeHauledTwa });
   return true;
 }
@@ -171,7 +171,7 @@ function aimFor(leg: RouteLeg, pos: Pt): Pt {
  * turn would take her through the wind; turning through the stern is left to the helm and the
  * yards), or beat up to it.
  */
-export function navigateTo(crew: CrewState, ship: ShipState, env: Env, target: Pt, lane: number): void {
+export function navigateTo(crew: CrewState, ship: ShipState, env: Env, target: Pt, lane: number, cls?: ShipClass): void {
   const bearing = bearingTo(ship, target);
   const side = norm180(env.wind.dir - ship.heading) >= 0 ? 1 : -1;
   const markTwa = norm180(env.wind.dir - bearing); // + = the point lies on the starboard-tack side
@@ -179,14 +179,14 @@ export function navigateTo(crew: CrewState, ship: ShipState, env: Env, target: P
     if (Math.sign(markTwa) !== side) {
       const turn = norm180(bearing - ship.heading), toWind = norm180(env.wind.dir - ship.heading);
       if (Math.sign(toWind) === Math.sign(turn) && Math.abs(toWind) < Math.abs(turn)) {
-        crew.manoeuvre = startTack(ship, env, crew.weatherliness.closeHauledTwa, crew.boat);
+        crew.manoeuvre = goAbout(ship, crew.helm, cls, env, crew.weatherliness.closeHauledTwa, crew.boat);
         return;
       }
     }
     keep(crew, { kind: "course", heading: bearing });
     return;
   }
-  windward(crew, ship, env, target, lane);
+  windward(crew, ship, env, target, lane, cls);
 }
 
 /**
@@ -194,7 +194,7 @@ export function navigateTo(crew: CrewState, ship: ShipState, env: Env, target: P
  * fetched on the other tack, by the made-good angle) or when she has stood too far across the
  * wind from it (a lane either side of the wind's line through it).
  */
-export function windward(crew: CrewState, ship: ShipState, env: Env, target: Pt, lane: number): void {
+export function windward(crew: CrewState, ship: ShipState, env: Env, target: Pt, lane: number, cls?: ShipClass): void {
   const { closeHauledTwa, madeGoodTwa } = crew.weatherliness;
   const bearing = bearingTo(ship, target);
   const dist = Math.hypot(target.x - ship.x, target.y - ship.y);
@@ -208,7 +208,7 @@ export function windward(crew: CrewState, ship: ShipState, env: Env, target: Pt,
   const standingAway = markTwa * side < 0;
   const outOfLane = standingAway && dist * Math.sin((Math.abs(markTwa) * Math.PI) / 180) > lane;
   if (fetchOn === -side || outOfLane) {
-    crew.manoeuvre = startTack(ship, env, closeHauledTwa, crew.boat);
+    crew.manoeuvre = goAbout(ship, crew.helm, cls, env, closeHauledTwa, crew.boat);
     return;
   }
   keep(crew, { kind: "wind", twa: side * closeHauledTwa });

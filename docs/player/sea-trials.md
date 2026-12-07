@@ -92,8 +92,10 @@ one mark, he asks which.
   you are likely to go over it.
 - **Finishing with a mark not rounded** does not count. She is told which mark she missed.
 - **Par** is the master's own time for the same trial, with the same wind and the same seed. It
-  is worked out when the trial loads, by letting him sail a copy of the world. Beat it, and you
-  have conned her better than he would.
+  is worked out when the trial loads, by letting him sail a copy of the world. It is careful
+  seamanship at a moderate pace, not perfection: he sails under the trial's set sail plan, keeps
+  clear of the marks, and never risks a tack he judges she will not stay through, wearing
+  instead. Beat it, and you have conned her better than he would.
 
 When she finishes, the master gives the result: the time, the penalties, whether she was inside
 the time allowed, and her time against his own ("That's four minutes inside my own time.").

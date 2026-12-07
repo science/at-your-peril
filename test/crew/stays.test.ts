@@ -4,7 +4,7 @@
  * sea, and says whether she will come round or miss stays.
  */
 import { describe, expect, it } from "vitest";
-import { chanceOfStaying, startTack, willStay } from "../../src/crew/manoeuvres.ts";
+import { chanceOfStaying, goAbout, startTack, willStay } from "../../src/crew/manoeuvres.ts";
 import { APOLLO } from "../../src/ship/classes/apollo.ts";
 import { CLOSE_HAULED, closeHauled, crippled, envOf, runScenario, type Scenario } from "./support.ts";
 
@@ -47,4 +47,26 @@ describe("the master's judgement whether she will stay", () => {
     }
     expect(right).toBeGreaterThanOrEqual(7);
   }, 60_000);
+});
+
+describe("the master's own tacks (goAbout)", () => {
+  it("in a fresh breeze he tacks", () => {
+    const s = closeHauled({ preset: "plain sail", windKn: 19 });
+    const m = goAbout(s.ship, s.helm, APOLLO, envOf(s), CLOSE_HAULED);
+    expect(m.kind).toBe("tack");
+    expect(m.insteadOfTack).toBeUndefined();
+  });
+
+  it("with her canvas forward gone in a light air he wears instead, and the wear says so as it begins", () => {
+    const s = crippled();
+    const m = goAbout(s.ship, s.helm, APOLLO, envOf(s), CLOSE_HAULED);
+    expect(m).toMatchObject({ kind: "wear", phase: "up helm", insteadOfTack: true });
+    const { events } = runScenario(s, 1, { manoeuvre: m });
+    expect(events[0]).toEqual({ type: "WearsInstead" });
+  });
+
+  it("with no class to judge by, he tacks", () => {
+    const s = crippled();
+    expect(goAbout(s.ship, s.helm, undefined, envOf(s), CLOSE_HAULED).kind).toBe("tack");
+  });
 });

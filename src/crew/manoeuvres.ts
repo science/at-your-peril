@@ -63,6 +63,8 @@ export interface ManoeuvreState {
   stuckFor?: number;
   /** Box-hauling: her sternway at its greatest (m/s, below zero). */
   sternway?: number;
+  /** A wear the master chose because he judged she would not stay (goAbout): he says so as it begins. */
+  insteadOfTack?: boolean;
   /** Having missed stays and filled, she has been tried in stays once more (a third time is not tried). */
   retried?: boolean;
   /** When in this phase he last judged whether she would stay (s of phaseT). */
@@ -150,6 +152,17 @@ export function startTack(ship: ShipState, env: Env, closeHauledTwa: number, boa
   return begin("tack", "ready about", ship, env, closeHauledTwa, boat);
 }
 
+/**
+ * The master's own tack, on a route: he judges first whether she will stay (chanceOfStaying), and
+ * if he thinks not he wears her instead, and says so (`insteadOfTack`, the WearsInstead report as
+ * the wear begins). Par is his run, so it is careful seamanship, not the fastest that might come
+ * off. Without her class he cannot judge, and tacks.
+ */
+export function goAbout(ship: ShipState, helm: HelmState, cls: ShipClass | undefined, env: Env, closeHauledTwa: number, boat = false): ManoeuvreState {
+  if (!cls || chanceOfStaying(ship, helm, cls, env, closeHauledTwa, judgeSeed(ship), boat) >= 0.5) return startTack(ship, env, closeHauledTwa, boat);
+  return { ...startWear(ship, env, closeHauledTwa, boat), insteadOfTack: true };
+}
+
 /** Begin wearing. `boat`: she is a boat, worn as a boat is. */
 export function startWear(ship: ShipState, env: Env, closeHauledTwa: number, boat = false): ManoeuvreState {
   return begin("wear", "up helm", ship, env, closeHauledTwa, boat);
@@ -194,6 +207,7 @@ export function stepManoeuvre(m: ManoeuvreState, ship: ShipState, helm: HelmStat
   };
   if (!m.opened) {
     m.opened = true;
+    if (m.insteadOfTack) events.push({ type: "WearsInstead" });
     events.push({ type: "ManoeuvrePhase", kind: m.kind, phase: m.phase });
     enter(m, ship, helm);
   }
