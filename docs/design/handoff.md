@@ -41,9 +41,15 @@ in `CLAUDE.md` change only the line of "State and next" that it changes.
   A4, the sail is the master's while he lays her aboard (`AlongsideTask.limits`; far off he makes
   sail to gain, nearly up with her he chooses it for her speed: `sailForChase`, `nearlyUp` and
   `keepSpeed`'s `planFor` in `src/crew/speed-keeper.ts`, also used closing on a vessel; a sail
-  order ends his work, `stopAlongside`; a boarding trial's sail is no rule, `sailTerms`). **Not
-  built yet, in this order:** A3 the weather side, A7 the words with one paid re-record, A11 the
-  demo.
+  order ends his work, `stopAlongside`; a boarding trial's sail is no rule, `sailTerms`). A3, her
+  weather side when the captain names none (`sideToLay(o, windFrom, from)` in
+  `src/orders/orders.ts`; her lee side only when the frigate is within two cables on her lee hand
+  and abreast or ahead of her), with the gentler approach to windward and the new wake crossing
+  in `src/crew/alongside.ts` (`EDGE_DOWN`, `EASE_WEATHER`, `EASE_AHEAD`, `STAND_OFF_AHEAD`,
+  `CROSS_ANGLE`, `CROSS_ASTERN`); the hoy's par is 12.8 to 15.3 minutes over eight seeds. The
+  sweep that measured it is a script, not a test: ten seeds by twelve courses, described in the
+  plan's As built. **Not built yet, in this order:** A7 the words with one paid re-record, A11
+  the demo.
 
 Gunnery (Part D) is the other work in hand: its steps as built are in the first entry under "The
 order of work" below.

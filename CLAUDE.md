@@ -73,8 +73,8 @@ entry there, and here change only the line it changes.
   level menu (`level-menu.md`); out of irons (`out-of-irons.md`); the boat ahead and her signals
   (`the-boat-ahead.md`).
 - **Being built:** alongside by hand (`alongside-by-hand.md`, whose "As built" section says how
-  each step came out): A0 to A2, A4 to A6 and A8 to A10 are built; A3 the weather side, A7 the
-  words with one paid re-record, and A11 the demo are not. Gunnery (`gunnery.md`): D1 to D5 are
+  each step came out): A0 to A6 and A8 to A10 are built; A7 the words with one paid re-record,
+  and A11 the demo are not. Gunnery (`gunnery.md`): D1 to D5 are
   built (the roll, the guns and quarter bill, loading, laying and firing, the shot in flight);
   next `fall-of-shot.md` (F1 to F5) once the user approves it, then D6, Broke's cask at a mark
   (`npm start great-guns`), then a sham fight with blank powder as part 3 of working up.
@@ -321,9 +321,9 @@ module, fakes the clock, sets the environment or alters `APOLLO` or `CUTTER` (ma
 your own: `{ ...APOLLO, ... }`). If a test passes alone and fails in the suite, run the suite
 with `npx vitest run --isolate` to see whether something is being carried.
 
-**Test counts** (keep these current when adding tests): 3150 in 174 files, plus 21 browser tests and
-1 live Jev test skipped by default: architecture 10, ballistics 15, cli 252, command 1589, contact 17, core 60, crew
-182, exercise 123, inspect 42, objects 11, orders 517, present 25, sailing 102, scripts 26, sea 6, ship 51,
+**Test counts** (keep these current when adding tests): 3162 in 175 files, plus 21 browser tests and
+1 live Jev test skipped by default: architecture 10, ballistics 15, cli 253, command 1589, contact 17, core 60, crew
+182, exercise 123, inspect 42, objects 11, orders 528, present 25, sailing 102, scripts 26, sea 6, ship 51,
 time 14, trials 40, viz 56, weather 12.
 
 Tests that are slow, costly or that call external services must be **skipped by default** and
