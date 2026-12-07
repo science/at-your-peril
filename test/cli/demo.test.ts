@@ -81,7 +81,10 @@ describe("the milestone 1 demo, played through the REPL", () => {
     expect(warned).toBeGreaterThan(-1);
 
     // 5. Shorten sail and ride it out while the sea gets up; then the wind falls light, the
-    //    sea stays lumpy, and a tack misses stays: the master recovers by wearing.
+    //    sea stays lumpy, and the captain orders a tack. With her fore topsail and jib split the
+    //    master doubts she will stay, and says so; the captain insists, she misses stays, and the
+    //    master gets her out of irons, telling the captain after ten minutes what he is doing
+    //    (docs/design/out-of-irons.md).
     say(s, "make sail double-reefed topsails", log);
     const carried = indexOf(log, / has split, sir|topgallant mast has carried away/, galeFrom);
     expect(carried).toBeGreaterThan(warned);
@@ -92,17 +95,18 @@ describe("the milestone 1 demo, played through the REPL", () => {
     say(s, "autopause on", log);
     say(s, "make sail topsails", log);
     say(s, "next 30", log);
-    say(s, "come about", log);
+    const doubted = say(s, "come about", log).join("\n");
+    expect(doubted).toMatch(/end up in irons if we tack now\. Shall I wear her instead\?/);
+    expect(ours(world).crew.manoeuvre?.done ?? true).toBe(true); // nothing put in hand while he asks
+    expect(say(s, "no", log).join("\n")).toMatch(/We'll try her, sir\. Ready about!/);
     const tackFrom = log.length;
-    const missedStays = () => indexOf(log, /missed stays|won't come round/, tackFrom);
-    until(s, "next 30", () => missedStays() > -1 || !ours(world).order, log);
-    expect(missedStays(), log.slice(tackFrom).join("\n")).toBeGreaterThan(-1);
-    // The recovery is the todo below: since the frigate's staysails are sheeted to leeward
-    // (decisions.md, 2026-12-06), the gale splits her fore topsail and jib and spares the main
-    // and mizzen topsails, and with that canvas the master does not get her out of irons.
+    until(s, "next 30", () => !ours(world).order, log, 6);
+    const tack = log.slice(tackFrom), told = tack.join("\n");
+    expect(indexOf(tack, /missed stays|won't come round/), told).toBeGreaterThan(-1);
+    expect(indexOf(tack, /lain ten minutes in irons/), told).toBeGreaterThan(indexOf(tack, /missed stays|won't come round/));
+    expect(indexOf(tack, /She's round, sir, on the starboard tack/), told).toBeGreaterThan(-1);
+    expect(perceive(world).pointOfSail).toMatch(/close-hauled on the starboard tack/);
   });
-
-  it.todo("after missing stays with her fore topsail split, the master gets her out of irons and wears (docs/design/out-of-irons.md)");
 
   it("is the same every time for a seed", () => {
     const play = () => {

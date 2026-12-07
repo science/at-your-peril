@@ -18,6 +18,8 @@ import { norm180, norm360, POINT } from "../core/angles.ts";
 import { isSet, presetSet } from "../ship/ship.ts";
 import { toKnots } from "../core/units.ts";
 import { makeSail } from "../crew/master.ts";
+import { chanceOfStaying } from "../crew/manoeuvres.ts";
+import { reckoningSeed } from "./reckoning.ts";
 import { sailsInHand } from "../crew/sail-handling.ts";
 import type { Telemetry } from "../sailing/step.ts";
 import type { OrderSpec, GameEvent } from "./types.ts";
@@ -43,7 +45,13 @@ export type FindingKind =
   /** The first lieutenant's: beat to quarters for the action in hand, or beat the retreat with none (quarters.md). */
   | "to-quarters" | "stand-down"
   /** The signal midshipman's: a hoist he cannot read, and lying where he could not read one (midshipman.ts). */
-  | "signal-unread" | "signals-blind" | "recall-unanswered";
+  | "signal-unread" | "signals-blind" | "recall-unanswered"
+  /**
+   * The master's (out-of-irons.md): a tack the captain orders that he judges she will not stay
+   * through, asked when the order is given (questionOrders); and her lying in irons, told the
+   * captain ten minutes after she missed stays.
+   */
+  | "will-miss-stays" | "in-irons";
 /** Danger: a forecast contact. Objective: a threat to what the captain wants. */
 export type Nature = "danger" | "harm" | "objective" | "strain" | "opportunity";
 export type OfficerRole = "master" | "officer-of-the-watch" | "first-lieutenant" | "signal-midshipman" | "lookout";
@@ -202,6 +210,12 @@ export interface Inquiry {
   at: number;
   /** matterOf the finding. */
   matter: string;
+  /**
+   * A question about the captain's own orders (questionOrders): the orders as he gave them, carried
+   * out on any answer but yes. Such a question belongs to no finding, and only an answer or another
+   * order closes it.
+   */
+  orders?: OrderSpec[];
 }
 
 /** The signal midshipman's matters: a change of sail or course does not answer them. */
@@ -288,7 +302,7 @@ export function stepOfficers(world: World, events: GameEvent[], tel: Telemetry, 
     // A question about the sail no longer fits the situation. One about the course and the objectives
     // does: a wind shift or a sail set does not change them.
     // Nor does it make flogging canvas safe: that question closes when the canvas is.
-    if (o.inquiry && !COURSE_KINDS.includes(o.inquiry.kind) && !BOARD_KINDS.includes(o.inquiry.kind) && !QUARTERS_KINDS.includes(o.inquiry.kind) && !CANVAS_KINDS.includes(o.inquiry.kind) && !SIGNAL_KINDS.includes(o.inquiry.kind)) o.inquiry = null;
+    if (o.inquiry && !o.inquiry.orders && !COURSE_KINDS.includes(o.inquiry.kind) && !BOARD_KINDS.includes(o.inquiry.kind) && !QUARTERS_KINDS.includes(o.inquiry.kind) && !CANVAS_KINDS.includes(o.inquiry.kind) && !SIGNAL_KINDS.includes(o.inquiry.kind)) o.inquiry = null;
   }
   // Nothing is raised while sail is being made or taken in, or in stays: the clock waits.
   const m = ours(world).crew.manoeuvre;
@@ -309,7 +323,7 @@ export function stepOfficers(world: World, events: GameEvent[], tel: Telemetry, 
   // Nor with a boat in the tackles, lying alongside on her boat rope, or recalled and coming back: she is stopped on purpose.
   const inAction = atQuarters(world);
   const boatsOut = !!ours(world).boats.work || !!ours(world).boatRope || world.ships.slice(1).some((v) => v.officer?.duty === "returning");
-  const seen = [...(m?.kind === "heave-to" ? [] : checks(world, twa)), ...canvasChecks(world, tel), ...lieutenantChecks(world, events), ...signalChecks(world)]
+  const seen = [...(m?.kind === "heave-to" ? [] : checks(world, twa)), ...canvasChecks(world, tel), ...lieutenantChecks(world, events), ...signalChecks(world), ...ironsChecks(world)]
     .filter((f) => !((inAction || boatsOut) && f.nature === "opportunity"));
   o.findings = seen.map(({ due, notBefore, grace: own, ...f }) => {
     const since = o.findings.find((x) => x.kind === f.kind)?.since ?? t;
@@ -319,7 +333,7 @@ export function stepOfficers(world: World, events: GameEvent[], tel: Telemetry, 
   });
   keepMemory(o, t);
   // A question whose cause has gone (the captain saw to it himself) is dropped unasked-for.
-  if (o.inquiry && !o.findings.some((f) => f.kind === o.inquiry!.kind)) o.inquiry = null;
+  if (o.inquiry && !o.inquiry.orders && !o.findings.some((f) => f.kind === o.inquiry!.kind)) o.inquiry = null;
   if (o.inquiry) return said;
 
   const due = o.findings
@@ -361,16 +375,63 @@ function shiftSail(world: World): { from: string | null; to: string; smaller: bo
  * question is closed.
  */
 export function answerInquiry(world: World, reply: boolean | ReplyKind): OrderSpec | null {
+  return answerQuestion(world, reply)?.[0] ?? null;
+}
+
+/**
+ * As answerInquiry, with every order the answer calls for. To a question about the captain's own
+ * orders (questionOrders), yes is the officer's proposal in place of the first of them, and any
+ * other answer is the orders as the captain gave them.
+ */
+export function answerQuestion(world: World, reply: boolean | ReplyKind): OrderSpec[] | null {
   const o = world.officers, q = o.inquiry;
   const kind: ReplyKind = reply === true ? "yes" : reply === false ? "no" : reply;
   o.inquiry = null;
   if (!q) return null;
-  if (kind === "yes") { delete o.memory[q.matter]; return q.proposal; }
+  if (kind === "yes") { delete o.memory[q.matter]; return [q.proposal, ...(q.orders?.slice(1) ?? [])]; }
   const r = o.memory[q.matter];
   if (r && kind === "noted") r.noted = true;
   if (r && kind === "silence") r.silenced = true;
   if (kind === "silence-kind" && !o.silenced.includes(q.kind)) o.silenced.push(q.kind);
-  return null;
+  return q.orders ?? null;
+}
+
+/**
+ * The master hears the captain's orders before they are put in hand, and questions a tack he
+ * judges she will not stay through (out-of-irons.md, the user's input): "I think we'll end up in
+ * irons if we tack now." He judges it in the mean wind (chanceOfStaying), as he judges the sail.
+ * Returns the question, now open, or null: carry the orders out. Not asked of a tack the captain
+ * has insisted on, nor while a manoeuvre is in hand, nor once he has been told not to.
+ */
+export function questionOrders(world: World, specs: OrderSpec[]): GameEvent | null {
+  const o = world.officers, first = specs[0], v = ours(world);
+  if (!o.enabled || first?.kind !== "tack" || first.regardless || o.silenced.includes("will-miss-stays")) return null;
+  if (v.crew.manoeuvre && !v.crew.manoeuvre.done) return null;
+  const env = { wind: { dir: meanWindDir(world), speed: world.wind.meanSpeed }, waveHeight: world.sea.waveHeight, current: world.current };
+  const chance = chanceOfStaying(v.ship, v.crew.helm, v.cls, env, v.crew.weatherliness.closeHauledTwa, reckoningSeed(world), v.crew.boat);
+  if (chance >= 0.5) return null;
+  const facts = { chance: chance.toFixed(1), way: toKnots(v.ship.u) < 2 ? "little" : "some" };
+  const proposal: OrderSpec = { kind: "wear" };
+  o.inquiry = {
+    kind: "will-miss-stays", role: "master", nature: "harm", facts, proposal, at: world.t, matter: matterOf({ kind: "will-miss-stays", facts }),
+    orders: [{ kind: "tack", regardless: true }, ...specs.slice(1)],
+  };
+  return { t: world.t, type: "Inquiry", significance: 2, data: { kind: "will-miss-stays", role: "master", nature: "harm", facts, proposal } };
+}
+
+/** Out of irons (out-of-irons.md, I4): she has lain in irons this long since she missed stays, and he tells the captain (s). */
+export const OUT_OF_COMMAND = 600;
+
+/**
+ * Ten minutes after she missed stays, not yet round, the master tells the captain what he is doing
+ * to get her out. He has no proposal: getting her out is his work in hand. He says it again as
+ * REASK allows for harm.
+ */
+function ironsChecks(world: World): Seen[] {
+  const m = ours(world).crew.manoeuvre;
+  if (!m || m.done || m.inIrons === undefined) return [];
+  const facts = { phase: m.phase, minutes: String(Math.round(m.inIrons / 60)) };
+  return [{ kind: "in-irons", role: "master", nature: "harm", due: world.t - m.inIrons + OUT_OF_COMMAND, matter: "", facts, proposal: null }];
 }
 
 /** The captain tells his officers they may speak freely again: every silenced kind is lifted. */

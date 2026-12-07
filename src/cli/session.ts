@@ -14,7 +14,7 @@ import { compileDirective } from "../orders/compile.ts";
 import type { GameEvent, World } from "../orders/world.ts";
 import type { OrderSpec } from "../orders/types.ts";
 import { describeEvent, duration, FINDING_NAMES, inquiryQuestion, inquiryWords, progressReport, shipsTime, statusLine } from "../present/text.ts";
-import { answerInquiry, closeInquiry, REPLY_KINDS, speakFreely, type ReplyKind } from "../orders/officers.ts";
+import { answerQuestion, closeInquiry, questionOrders, REPLY_KINDS, speakFreely, type ReplyKind } from "../orders/officers.ts";
 import { interpretReply, isSpeakFreely, replyOffline } from "../command/replies.ts";
 import type { JournalRow } from "./journal.ts";
 import { helpFor } from "./help.ts";
@@ -313,6 +313,8 @@ function run(s: Session, line: string, given: Reply | undefined, escalate: boole
     const specs = compiled.specs;
     closeInquiry(world); // an order of his own answers any question put to him
     if (specs.some((x) => WINDWARD_ORDERS.includes(x.kind))) refreshWeatherliness(world);
+    // The master may question it first (a tack she will not stay through): the question waits on the captain.
+    if (questionOrders(world, specs)) { pause(s.clock); return drain(s, [inquiryWords(world.officers.inquiry!, world)]); }
     const said = issueAndAcknowledge(world, specs);
     resume(s.clock); // an order answers the call for orders
     const then = specs.slice(stepsTogether(specs)).map((x) => describeOrder(x)).join(", then ");
@@ -337,11 +339,14 @@ const ANSWERED: Record<Exclude<ReplyKind, "yes">, string> = {
 /** The captain answers an officer's question: yes issues the officer's proposal as the captain's order. */
 function answerOfficer(s: Session, answer: ReplyKind): string[] {
   const world = s.clock.world;
-  const spec = answerInquiry(world, answer);
+  const asked = world.officers.inquiry;
+  const specs = answerQuestion(world, answer);
   resume(s.clock);
-  if (!spec) return drain(s, [ANSWERED[answer === "yes" ? "no" : answer]]);
-  if (WINDWARD_ORDERS.includes(spec.kind)) refreshWeatherliness(world);
-  return drain(s, [issueAndAcknowledge(world, [spec])]);
+  if (!specs) return drain(s, [ANSWERED[answer === "yes" ? "no" : answer]]);
+  if (specs.some((x) => WINDWARD_ORDERS.includes(x.kind))) refreshWeatherliness(world);
+  // His question was about the captain's own orders: carried out regardless, he says so as he is told to.
+  const told = asked?.orders && answer !== "yes" && answer !== "no" ? `${ANSWERED[answer]} ` : "";
+  return drain(s, [told + issueAndAcknowledge(world, specs)]);
 }
 
 /** What the officer says to a line he could not place, naming the order he did recognise. */
@@ -611,7 +616,7 @@ function acknowledge(spec: OrderSpec, world: World, canvas: number): string {
   switch (spec.kind) {
     case "steer": return spec.distanceNm === undefined ? "Aye aye, sir." : `Aye aye, sir: ${compassName(spec.heading)} for ${distanceWords(spec.distanceNm)}.`;
     case "full-and-by": return "Full and by, sir.";
-    case "tack": return "Ready about, sir. Aye aye.";
+    case "tack": return spec.regardless ? "We'll try her, sir. Ready about!" : "Ready about, sir. Aye aye.";
     case "wear": return "Wear ship, aye aye, sir.";
     case "heave-to": return "Heave to, aye aye, sir.";
     case "make-sail": return `Aye aye, sir: ${spec.preset}. All hands to ${presetArea(ours(world).cls, spec.preset) < canvas ? "shorten" : "make"} sail.`;

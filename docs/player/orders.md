@@ -47,9 +47,22 @@ built.)
 ## Manoeuvres
 
 - `tack` (or `come about`, `go about`, `put her about`): turn the bow through the wind, so the
-  wind comes over the other side. It is quick and loses little ground. In light air, or if she
-  is going slowly, she may fail to get round ("she's missed stays") and fall back onto her old
-  tack. Then try again with more speed, or wear.
+  wind comes over the other side. It is quick and loses little ground. In light air, in a lumpy
+  sea, with little way on her or with her canvas forward gone, she may fail to get round
+  ("she's missed stays") and lie head to wind, "in irons".
+  - **Before the hands are called**, the master judges whether she will stay. If he thinks not,
+    he says so instead of "Ready about": "She hasn't the way on her to stay, sir. I think we'll
+    end up in irons if we tack now. Shall I wear her instead?" Yes, and she wears. No (or
+    "I know it"), and he answers "We'll try her, sir. Ready about!" and tacks. Tell him "don't
+    trouble me with such things" and he stops questioning tacks until you say "speak freely".
+  - **Out of irons**, the master gets her round himself. He squares the after yards and backs the
+    head yards to pay her head off. Lying on her old tack again he fills her and gathers way,
+    then tries the tack once more if he judges she will stay this time, and otherwise wears.
+    If she will not pay off, nor wear for want of way, he box-hauls her: every yard aback, so
+    she goes astern and the helm a-lee turns her stern up to the wind, then he wears her the
+    rest of the way round. With her fore topsail and jib split in a light air this takes
+    twenty minutes or more. Ten minutes after she missed stays he tells you what he is doing,
+    and again every ten to twenty minutes until she is round.
 - `wear` (or `wear ship`): turn the other way, the stern through the wind. It takes longer and
   loses ground to leeward, but it always works.
 - `heave to`: stop her by bracing some sails to drive and others to push back. The crew clew up

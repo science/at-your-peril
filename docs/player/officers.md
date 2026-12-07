@@ -20,6 +20,10 @@ decide.
     hanging in its gear ("The topgallants are flogging in their gear, sir. They'll split if
     they're not handed. Shall I furl them?"). He speaks a minute after he sees it, because the
     danger is quick. Canvas let fly he leaves to the hands, who clew it up at once;
+  - a tack you order that he judges she will not stay through: he asks to wear instead before
+    the hands are called (see [Manoeuvres](orders.md#manoeuvres)). If you insist he tacks, and if
+    she then lies in irons he tells you, ten minutes after she missed stays, what he is doing to
+    get her out;
   - dangers on the course, in a sea trial: a buoy or boat she is standing toward, a mark she
     will pass on the wrong hand, crossing the finish with a mark still to round, standing on
     past the point where she could fetch the mark on the other tack, and losing her station

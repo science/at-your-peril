@@ -174,10 +174,17 @@ Record new decisions in `docs/design/decisions.md` as they are made.
   instead of being hauled across on the quarter; about half a knot more there. Sail table and
   the first lieutenant's corpus regenerated (74 situations, Jev agrees on all). Laying her aboard,
   the master now lets fly the headsails' sheets after the topsails and spanker
-  (`SPILL_LEE`/`SPILL_WEATHER` in `src/crew/alongside.ts`). **Waiting on the user:**
-  `docs/design/out-of-irons.md`, the master's recovery when she misses stays and will not pay
-  off (box-hauling, telling the captain); until it is built the milestone 1 demo's recovery is a
-  `todo`.
+  (`SPILL_LEE`/`SPILL_WEATHER` in `src/crew/alongside.ts`).
+- **Done 2026-12-06 (out of irons, I1 to I5):** `docs/design/out-of-irons.md`, approved with every
+  recommendation plus the user's own: the master notices a tack she will not stay through. In
+  `src/crew/manoeuvres.ts`: Dana's pay-off (the after yards squared), "fill away" on the old tack,
+  one more try at the tack if he judges she will stay, box-hauling after two minutes without
+  progress (`box-haul`), and `chanceOfStaying` (five simulated tacks on their own random streams).
+  In `src/orders/officers.ts`: `questionOrders` (the master asks to wear instead when the captain
+  orders a tack she will not stay through; `Inquiry.orders`, `answerQuestion`, the tack's
+  `regardless`), and `in-irons`, his remark ten minutes after she missed stays. The milestone 1
+  demo plays it, and its `todo` is gone. **Open for the user:** whether the master's own tacks
+  on a route should be judged too (it would change par and the trials).
 - **Also waiting on the user:** `docs/review/lieutenant-labels.txt`, now only the 15 close calls,
   nearly all the first lieutenant's "we gain nothing on the mark". `npx tsx
   src/cli/lieutenant-corpus.ts import` reads the labels back. Their UAT journals under
@@ -456,9 +463,9 @@ These project-specific rules apply on top of the cycle above:
 `./scripts/test.sh unit|typecheck|trials|viz`. For a single file, `npx vitest run <path>`. Do not
 run test runners by hand when the script covers them.
 
-**Test counts** (keep these current when adding tests): 2717 in 147 files, plus 1 todo, 21 browser tests and
+**Test counts** (keep these current when adding tests): 2740 in 150 files, plus 21 browser tests and
 1 live Jev test skipped by default: architecture 4, cli 214, command 1430, contact 13, core 60, crew
-136, exercise 123, inspect 39, objects 11, orders 386, present 25, sailing 95, scripts 7, sea 6, ship 46,
+153, exercise 123, inspect 39, objects 11, orders 392, present 25, sailing 95, scripts 7, sea 6, ship 46,
 time 14, trials 40, viz 56, weather 12.
 
 Tests that are slow, costly or that call external services must be **skipped by default** and

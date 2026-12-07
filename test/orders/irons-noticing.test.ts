@@ -1,0 +1,88 @@
+/**
+ * The master notices (out-of-irons.md): a tack the captain orders that he judges she will not stay
+ * through, and, once she has missed stays, ten minutes in irons.
+ */
+import { describe, expect, it } from "vitest";
+import { APOLLO } from "../../src/ship/classes/apollo.ts";
+import { createWorld, ours, type World } from "../../src/orders/world.ts";
+import { issueOrder } from "../../src/orders/orders.ts";
+import { answerQuestion, questionOrders } from "../../src/orders/officers.ts";
+import type { GameEvent } from "../../src/orders/types.ts";
+import { F5_WEATHERLINESS, frigateAtSea, sail } from "./support.ts";
+
+/** The milestone 1 demo after the gale: close-hauled under topsails, the fore topsail and jib split, a light air and a swell. */
+function crippledAtSea(seed = 1): World {
+  const world = createWorld({
+    cls: APOLLO, name: "Apollo", preset: "topsails", heading: 62, speedKn: 1.5,
+    wind: { from: 0, kn: 7 }, waveHeight: 2.6, seed, weatherliness: F5_WEATHERLINESS,
+  });
+  for (const id of ["fore-topsail", "jib"]) {
+    ours(world).ship.sails[id]!.split = true;
+    ours(world).ship.sails[id]!.stage = "furled";
+  }
+  issueOrder(world, { kind: "full-and-by" });
+  sail(world, 240);
+  return world;
+}
+
+const TACK = { kind: "tack" } as const;
+
+describe("the master questions a tack he judges she will not stay through", () => {
+  it("with her canvas forward gone in a light air: he asks to wear instead, and nothing is put in hand", () => {
+    const world = crippledAtSea();
+    const asked = questionOrders(world, [TACK]);
+    expect(asked?.type).toBe("Inquiry");
+    expect(world.officers.inquiry).toMatchObject({ kind: "will-miss-stays", role: "master", proposal: { kind: "wear" } });
+    expect(ours(world).crew.manoeuvre).toBeNull();
+  });
+
+  it("in a fresh breeze under plain sail he says nothing", () => {
+    const world = frigateAtSea({ heading: 62 });
+    issueOrder(world, { kind: "full-and-by" });
+    sail(world, 120);
+    expect(questionOrders(world, [TACK])).toBeNull();
+    expect(world.officers.inquiry).toBeNull();
+  });
+
+  it("yes: wear instead, the rest of the captain's orders after it; no: the tack regardless, and he does not ask again", () => {
+    const steer = { kind: "steer", heading: 300 } as const;
+    const world = crippledAtSea();
+    questionOrders(world, [TACK, steer]);
+    expect(answerQuestion(world, "yes")).toEqual([{ kind: "wear" }, steer]);
+
+    questionOrders(world, [TACK, steer]);
+    const insisted = answerQuestion(world, "no")!;
+    expect(insisted).toEqual([{ kind: "tack", regardless: true }, steer]);
+    expect(questionOrders(world, insisted)).toBeNull();
+  });
+
+  it("the question stays open while she sails on, until the captain answers it", () => {
+    const world = crippledAtSea();
+    questionOrders(world, [TACK]);
+    sail(world, 120);
+    expect(world.officers.inquiry?.kind).toBe("will-miss-stays");
+  });
+
+  it("told not to trouble the captain with such things, he no longer questions a tack", () => {
+    const world = crippledAtSea();
+    questionOrders(world, [TACK]);
+    expect(answerQuestion(world, "silence-kind")).toEqual([{ kind: "tack", regardless: true }]);
+    expect(questionOrders(world, [TACK])).toBeNull();
+  });
+});
+
+describe("ten minutes in irons, the master tells the captain (I4)", () => {
+  it("he says what he is doing to get her out, ten minutes after she missed stays and not before", () => {
+    const world = crippledAtSea();
+    issueOrder(world, { kind: "tack", regardless: true });
+    const events: GameEvent[] = sail(world, 2400, (types) => types.includes("OrderCompleted"));
+    const missed = events.find((e) => e.type === "MissedStays")!;
+    expect(missed).toBeDefined();
+    const told = events.filter((e) => e.type === "Remark" && e.data?.kind === "in-irons");
+    expect(told.length).toBeGreaterThanOrEqual(1);
+    expect(told[0]!.t - missed.t).toBeGreaterThanOrEqual(600);
+    expect(told[0]!.t - missed.t).toBeLessThan(610);
+    expect(told[0]!.data?.role).toBe("master");
+    expect(events.some((e) => e.type === "OrderCompleted")).toBe(true);
+  }, 60_000);
+});

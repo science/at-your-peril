@@ -95,7 +95,9 @@ Close to the wind:
   full and by [starboard|larboard]   as close to the wind as she will sail and keep her sails full
   beat to NE 5                beat to windward, tacking as needed, 5 miles to the NE (or 5 cables)
 Manoeuvres:
-  tack | come about           turn through the wind (quick, but she can miss stays in light air)
+  tack | come about           turn through the wind (quick, but she can miss stays in light air;
+                              the master warns you first if he thinks she will, and gets her
+                              out of irons himself if she does)
   wear | wear ship            turn away from the wind, stern through it (slower, always works)
   heave to                    stop her, sails set against each other; making sail fills her again
   belay                       cancel the order in hand: steady as she goes
@@ -193,7 +195,8 @@ Also found by: officer, answer, answers, reply, master, lieutenant, silence, que
 OFFICERS
 
   The master          sail (too much, too little, studding sails forward of the beam, headed,
-                      canvas flogging in a wind that will split it), and dangers on the
+                      canvas flogging in a wind that will split it), a tack she will not
+                      stay through (asked when you order it), lying in irons, and dangers on the
                       course: a buoy ahead, a mark on the wrong hand, finishing early,
                       standing on too far, losing the station
   The first lieutenant  your aims: ground made toward the mark, the time allowed; beating to

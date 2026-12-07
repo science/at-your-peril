@@ -1,6 +1,8 @@
 # Out of irons: the master's recovery when she misses stays
 
-**Status:** proposed, for the user's approval (2026-12-06). Nothing here is built.
+**Status:** built (2026-12-06), with the recommendation on each question below, and the master
+noticing a tack she will not stay through (the user's input). What was built, and where it
+differs from the proposal, is in [As built](#as-built) at the end.
 
 ## The problem
 
@@ -104,3 +106,53 @@ User input: I'd also add that a request to tack where the ship is unlikely to su
 3. **The time limits:** two minutes without progress before box-hauling, ten minutes before he
    tells the captain. Recommended as proposed; they are the master's skill hooks for later
    (`ships-company.md`).
+
+## As built
+
+The user approved the plan with every recommendation (2026-12-06) and added that the master
+should notice a tack she will not stay through. All of it is in `src/crew/manoeuvres.ts`, except
+the question and the report, which are the officers' (`src/orders/officers.ts`).
+
+- **I1, the pay-off.** On missing stays the head yards and headsails are backed, the main topsail
+  squared aback, the mizzen topsail, spanker and staysails lifted. A boat's pay-off is unchanged.
+  In a good breeze the pay-off drives her astern at three or four knots before she lies on her
+  old tack; the helmsman's helm, reversed under sternway, then helps her fall off.
+- **I2, fill away.** Lying on her old tack again, everything is trimmed to draw and she is sailed
+  close-hauled ("sharp up all"). Close-hauled with most of her former way (80% of it, or two
+  knots), the master judges whether she would stay (below) every ten seconds. If so, he tries
+  the tack once more; never a third time. Otherwise he wears with the way she has. With no
+  headway at all after a minute he box-hauls her instead.
+- **I3, box-hauling.** After two minutes in which she has paid off no further (either way off
+  the wind counts), or a wear that has turned her less than ten degrees in two minutes twice
+  (the second time with the main topsail lifted too), she is box-hauled: every yard aback, the
+  spanker and staysails in, the helm hard a-lee. When her sternway ceases she is worn the rest
+  of the way; with the wind aft she gybes at once. A ship being got out of irons keeps her
+  mizzen topsail and spanker lifting through the gybe (Dana, "Wearing") and lifts them again if
+  she gripes up inside her course coming to. An ordinary wear is unchanged, so par and the
+  trials are too.
+- **The master's judgement** (`chanceOfStaying`): he sails a copy of the ship and her helm
+  through the tack five times, in the mean wind and the sea, each on its own random stream, and
+  the share in which she stayed is her chance. In a fresh breeze, and with her canvas forward
+  gone, he is always right. In a marginal light air and a three-metre sea he is right about
+  two times in three, because the sea decides there.
+- **Noticing** (`questionOrders`): when the captain orders a tack and her chance is under a
+  half, the master asks instead of calling the hands: "She hasn't the way on her to stay, sir.
+  I think we'll end up in irons if we tack now. Shall I wear her instead?" (or "She'll not stay
+  in this", or "I doubt she'll stay" when some tries stayed). Yes wears; any other answer tacks
+  regardless ("We'll try her, sir. Ready about!"); "don't trouble me with such things" stops the
+  question until "speak freely". The question keeps any orders given after the tack in the same
+  line. It is the first question about the captain's own orders, so it belongs to no finding:
+  only an answer or another order closes it.
+- **I4, telling the captain.** Ten minutes after she missed stays, not yet round, the master
+  says what he is doing ("She's lain ten minutes in irons, sir, and won't pay off. I'm
+  box-hauling her: all aback, and a sternboard to bring her head round."). It is a remark, with
+  no proposal: getting her out is his work in hand. He says it again as the re-raise rule allows
+  for harm (after ten minutes, then twenty).
+- **I5.** The milestone 1 demo plays it: the captain orders the tack after the gale, the master
+  doubts it, the captain insists, she misses stays, the master reports at ten and twenty
+  minutes, and she is round on the other tack 29 minutes after the order. The god view shows
+  the new phases ("fill away", "box-haul") as it shows every phase.
+
+**Not built: the master's own tacks.** On a route (beat to, sail the course) the master still
+tacks without judging whether she will stay. Doing so would change par and the trials, so it
+waits for the user's decision.

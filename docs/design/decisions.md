@@ -3,6 +3,36 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-06 (out of irons, and the master who doubts a tack)
+
+- **The user's decisions:** `out-of-irons.md` approved with every recommendation: after filling
+  on the old tack, try the tack once more if the master judges she will stay, otherwise wear;
+  box-hauling built now; two minutes without progress before box-hauling, ten minutes before he
+  tells the captain. And the user's own addition: the competent master notices a tack she will
+  not stay through and says so before the hands are called. A lesser master will not
+  (`ships-company.md`).
+- **The master's judgement is a simulation, not a rule.** `chanceOfStaying` sails a copy of the
+  ship and her helm through the tack five times in the mean wind, each on its own random stream
+  (so the world's is never drawn from), and counts the tries in which she stayed. A rule from
+  wind speed and way would have missed the case that matters, a rig with its canvas forward gone.
+  It is always right in a fresh breeze and with the damaged rig, and right about two times in
+  three in a marginal light air with a heavy sea.
+- **He asks only of the captain's order.** The master's own tacks on a route still go without his
+  judgement: judging them would change par and every trial that beats to windward. Open for the
+  user.
+- **Recovering from irons changes no ordinary manoeuvre.** Dana's lifting mizzen through the gybe
+  and the after sails lifted when she gripes up are applied only while she is got out of irons.
+  Applied to every wear, they changed every trial's track. The golden check: only `sail-drill`
+  changes, where the captain tacks with a knot of way just after she was taken aback, and the
+  master now questions it.
+- **A question about the captain's own orders** (`Inquiry.orders`) belongs to no finding. Only an
+  answer or another order closes it; a change of sail or course does not, or the captain's tack
+  would vanish unsaid. Yes is the proposal in place of the first order; every other answer is the
+  orders as given, the tack marked `regardless` so it is not questioned again.
+- **The milestone 1 demo's recovery is restored.** The `todo` is gone: the master doubts the
+  tack, the captain insists, she misses stays, the master box-hauls her and reports at ten and
+  twenty minutes, and she is round 29 minutes after the order.
+
 ## 2026-12-06 (D3: loading)
 
 - **A round is three steps:** loading (75 s), running out (30 s) and pointing and firing (15 s, D4),

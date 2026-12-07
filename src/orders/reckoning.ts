@@ -118,7 +118,7 @@ export function reckon(world: World, seconds: number): Forecast {
 }
 
 /** A seed from the world's random state and the game time, read without drawing. */
-function reckoningSeed(world: World): number {
+export function reckoningSeed(world: World): number {
   let h = 0x811c9dc5 ^ Math.round(world.t / DT);
   for (const word of world.rng.getState()) h = Math.imul(h ^ word, 0x01000193) >>> 0;
   return h >>> 0;

@@ -12,7 +12,11 @@ export type OrderSpec =
   | { kind: "steer"; heading: number; distanceNm?: number }
   /** Close-hauled on the present tack, or the one named. */
   | { kind: "full-and-by"; tack?: "starboard" | "larboard" }
-  | { kind: "tack" }
+  /**
+   * Go about. `regardless`: the captain has heard the master's doubt that she will stay, and means
+   * it (out-of-irons.md); he does not question it again.
+   */
+  | { kind: "tack"; regardless?: boolean }
   | { kind: "wear" }
   | { kind: "heave-to" }
   /** Set a sail plan (runs alongside the helm order). */

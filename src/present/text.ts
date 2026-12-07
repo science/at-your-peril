@@ -74,7 +74,9 @@ const CALLS: Record<string, string> = {
   "helm's a-lee": "Helm's a-lee! Off tacks and sheets!",
   "mainsail haul": "Mainsail haul!",
   "let go and haul": "Let go and haul!",
-  "pay off": "Back the head yards! Let her pay off!",
+  "pay off": "Back the head yards! Square the after yards! Let her pay off!",
+  "fill away": "Brace up the after yards! Sharp up all!",
+  "box-haul": "Hard a-lee! Haul off all! Brace all aback!",
   "up helm": "Hands wear ship! Up helm!",
   "gybe": "Square the after yards!",
   "come to": "Bring her to!",
@@ -365,6 +367,7 @@ export const FINDING_NAMES: Record<FindingKind, string> = {
   "coming-up-hard": "coming up on her too fast", "to-quarters": "beating to quarters", "stand-down": "beating the retreat",
   "signal-unread": "a signal he cannot read", "signals-blind": "lying where her signals cannot be read",
   "recall-unanswered": "the recall unanswered",
+  "will-miss-stays": "a tack she will not stay through", "in-irons": "lying in irons",
 };
 
 const ROLE_NAMES: Record<OfficerRole, string> = {
@@ -530,6 +533,26 @@ export function inquiryWords(q: Pick<Inquiry, "kind" | "facts"> & { proposal?: O
       return end(`We're coming up on ${f.name ?? "her"} too fast, sir. As she goes, we shall run aboard of her hard.`);
     case "pressed-hard":
       return `${f.why === "straining" ? "She's over-pressed, sir, and I'm afraid of the spars." : "She's carrying more sail than she'll bear if it freshens, sir."} Shall I shorten sail to ${proposed}?`;
+    case "will-miss-stays": {
+      const doubt = Number(f.chance) > 0 ? "I doubt she'll stay, sir: we may well end up in irons if we tack now."
+        : f.way === "little" ? "She hasn't the way on her to stay, sir. I think we'll end up in irons if we tack now."
+        : "She'll not stay in this, sir. I think we'll end up in irons if we tack now.";
+      return `${doubt} Shall I wear her instead?`;
+    }
+    case "in-irons":
+      return ironsWords(f.phase ?? "", Number(f.minutes ?? 10));
+  }
+}
+
+/** The master on lying in irons (out-of-irons.md, I4): how long, and what he is doing to get her out. */
+function ironsWords(phase: string, minutes: number): string {
+  const lain = `She's lain ${minutesWords(minutes * 60)} in irons, sir`;
+  switch (phase) {
+    case "box-haul": return `${lain}, and won't pay off. I'm box-hauling her: all aback, and a sternboard to bring her head round.`;
+    case "fill away": return `${lain}. She's filling on her old tack now; I'll wear her round once she has way on her.`;
+    case "up helm": case "gybe": case "come to": return `${lain}. She's paying off now, and I'm wearing her round.`;
+    case "helm's a-lee": case "mainsail haul": case "let go and haul": return `${lain}. I'm trying her in stays once more.`;
+    default: return `${lain}, and won't pay off. If she will not fall off soon, I'll box-haul her.`;
   }
 }
 
@@ -543,6 +566,7 @@ export function inquiryQuestion(q: Pick<Inquiry, "kind" | "facts" | "role"> & { 
     case "headed": return "Shall we keep her full and by?";
     case "shaking-canvas": return `Shall I fill ${q.facts.sails}?`;
     case "flogging-in-gear": return `Shall I furl ${q.facts.sails}?`;
+    case "will-miss-stays": return "Shall I wear her instead?";
     case "could-carry-more":
       return studdingIn(world, proposed) && !studdingSetNow(world) ? "Shall I set the studding sails?" : `Shall I make sail: ${proposed}?`;
     case "pressed-hard":
