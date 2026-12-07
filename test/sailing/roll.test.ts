@@ -15,10 +15,10 @@ function samples(opts: { waveHeight: number; heading?: number; heel?: number; id
 const biggest = (xs: number[]): number => Math.max(...xs.map(Math.abs));
 
 describe("the roll (gunnery.md, model 3; D1)", () => {
-  it("a frigate rolls in about 8 to 12 seconds", () => {
+  it("a frigate rolls in about eight seconds (Douglas: \"each roll in about four seconds\")", () => {
     const t = rollPeriod(APOLLO);
-    expect(t).toBeGreaterThan(8);
-    expect(t).toBeLessThan(12);
+    expect(t).toBeGreaterThan(7);
+    expect(t).toBeLessThan(9.5);
   });
 
   it("in a smooth sea she does not roll: she lies at her heel", () => {

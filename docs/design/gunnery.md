@@ -169,9 +169,9 @@ checks that she is a little slower and no closer-winded.
   acting captain of the opposite piece" (Douglas, of the *Shannon*). So a ship fighting both
   broadsides fires each at about half the rate. A carronade's crew is too small to divide: only
   half the carronades can be served when fighting both sides.
-- **Crew sizes:** about ten men to a long 18-pounder and eight to a 12-pounder (an inference from
-  the complement, and unsourced modern figures), and four to a carronade (the French manual of
-  1815, as Douglas gives it). These are estimates, marked so in the table.
+- **Crew sizes:** Falconer's (1780) 9 men to a long 18-pounder, 7 to a 12-pounder and 6 to a
+  9-pounder, each with a boy to bring powder; four to a carronade (the French manual of 1815, as
+  Douglas gives it; no British figure was found). (Research addendum, section 6.)
 - **The quarter bill.** The crews come from the complement: so many men at the guns, the rest at the
   sails and braces, the marines, the powder-men and the officers. The bill is a list of groups with
   sizes, as `ships-company.md` plans, not individual men.
@@ -203,7 +203,8 @@ checks that she is a little slower and no closer-winded.
 - **Elevation** comes from the range the gun's captain judges, with an error that grows with the
   range. Adye's table gives the first graze for each elevation and charge (below).
 - **The roll.** The game has heel but no roll. This plan adds a roll from the sea: an oscillation
-  about the heel, at the ship's own roll period (about 8 to 12 s for a frigate, to be sourced),
+  about the heel, at the ship's own roll period (about 8 s for a frigate: Douglas's ship "rolling
+  eight degrees, performing each roll in about four seconds"),
   with an amplitude from the wave height and her heading to the sea. It does not change the
   sailing forces, and it draws on a stream of its own, so every existing game and every par stays
   as it is (proved by the golden-hash check). The gun's angle to the horizon at any moment is its
@@ -212,8 +213,10 @@ checks that she is a little slower and no closer-winded.
 #### Heel: one side reaches, the other cannot (the user, 2026-12-06)
 
 The gun is fixed to the deck, so the ship's heel tilts every gun with it, and the carriage can
-raise or lower the gun only so far (its elevation and depression limits, by the quoin and the
-port's sill and lintel: figures for D2 to source).
+raise or lower the gun only so far: about 9 degrees up, and only about 4 down, because the truck
+carriage, not the port, limited depression ("insufficient depression, preventing a ship from firing
+her weather guns at point-blank when listed more than four degrees", Pechell, 1825; research
+addendum, section 3).
 
 - **The low side** (the lee side, heeled toward the water) points down. The gun's captain makes up
   the heel with elevation. Past the carriage's limit he cannot, and the gun's longest reach is cut
@@ -229,10 +232,12 @@ port's sill and lintel: figures for D2 to source).
 - **Ports awash.** A port whose sill goes under the water cannot be opened, or must be shut. In a
   ship of the line the lower-deck sills stood about 4 to 5 ft above the water, so they went under
   at roughly 11 degrees of heel and roll. The *Droits de l'Homme* (74) could not open hers against
-  two frigates in the gale of January 1797. A frigate's battery stands on her upper deck, roughly 2 m
-  up, so her lee ports go under only at roughly 19 degrees or more. That matters to the Apollo only
-  in strong winds with a sea, but the *Circe* may carry her ports lower. (These heights are
-  working estimates: D2 sources each class's port sill height above the water.) The rule: a gun
+  two frigates in the gale of January 1797 (James: her ports were 14 inches nearer the water than
+  usual, and "obliged to be shut almost as soon as opened"). A frigate's battery stood higher: Steel's
+  rule is six to seven feet for frigates, five to six for ships of the line, and his tables give 7 ft
+  8 in for an 18-pounder 36 and 7 ft for a 12-pounder 32. The model takes 7 ft 6 in for the Apollo,
+  so her lee ports go under at about 21 degrees of heel and roll; 7 ft for the *Circe*. That matters
+  to the Apollo only in strong winds with a sea, and a little sooner to the *Circe*. The rule: a gun
   whose port goes under at the bottom of the roll on its side is ruled unfit to fight, and the
   lieutenant of the deck says so ("Lee ports are awash, sir: we cannot open them").
 - **The officers know it.** The master and the first lieutenant warn when the side engaged cannot
@@ -417,6 +422,11 @@ must not alter the existing game prove it with `./scripts/test.sh golden check`.
    "secure", gated on being cleared for action. Ports awash: a lee port that goes under at the
    bottom of the roll cannot be opened. The god view's gun layer. A short research addendum for
    the port heights, the carriage limits and the roll period.
+   Built 2026-12-06: `src/ship/guns.ts` (the kinds, `armament()`, `portSillAt`), the Apollo's
+   armament, `src/crew/quarter-bill.ts`, `src/orders/guns.ts` (`castLoose`, `runOut`, `secureGuns`,
+   `stepGuns`, `portAwash`), the deck orders in `src/cli/deck.ts`, `ShipFrame.guns`, the "gun ports"
+   layer, help topic `gunnery` and `docs/player/gunnery.md`; the research addendum is in
+   `docs/references/gunnery.md`.
 4. **D3, loading.** Reload times by kind, training and crew strength; the kinds of shot; the powder
    count. Tests against the *Dreadnought*'s and Collingwood's rates.
 5. **D4, laying and firing.** Arcs; elevation within the carriage's limits after the heel, so the

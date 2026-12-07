@@ -51,7 +51,11 @@ The layer controls turn each kind of drawing on and off:
 - the latitude and longitude grid;
 - the hull, rig (each yard at its brace angle, coloured set, reefed, furled or lost) and rudder;
   every other vessel (the cutter, once she is in the water) is drawn the same way, at your
-  ship's scale and never shorter than 14 pixels, with her name beside her;
+  ship's scale and never shorter than 14 pixels, with her name beside her; beside the quarter,
+  her heel and, in a seaway, her roll;
+- the gun ports: once the guns are worked, each gun at its port, a dot when cast loose, a muzzle
+  beyond the side when run out, a ring while its crew is at work, blue when its port is awash
+  (see [The great guns](gunnery.md));
 - the wind, true and apparent;
 - her motion: velocity, course over the ground, leeway, current;
 - the forces on sails, hull and rudder;

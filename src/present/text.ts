@@ -13,7 +13,7 @@ import { compassName, describeRelative } from "../core/angles.ts";
 import { beaufortName } from "../weather/beaufort.ts";
 import type { GameEvent, World } from "../orders/world.ts";
 import type { LeadMeasures } from "../exercise/result.ts";
-import { cablesWords, describeOrder, minutesWords, sectionName, stationWords, type CaptainView } from "./view.ts";
+import { cablesWords, countWords, describeOrder, minutesWords, sectionName, stationWords, type CaptainView } from "./view.ts";
 import { trackedVessel } from "../orders/tracked.ts";
 import type { StationAt } from "../crew/station.ts";
 import { CABLE } from "../core/units.ts";
@@ -194,6 +194,11 @@ export function describeEvent(e: GameEvent, world: World): string | null {
     case "GrapnelThrown": return d.held ? `A grapnel holds ${d.forward ? "forward" : "aft"}, sir.` : `Missed ${d.forward ? "forward" : "aft"}, sir. Haul in and throw again.`;
     case "Fast": return "Fast, sir, fore and aft. She's lashed alongside.";
     case "ClearedForAction": return "Cleared for action, sir.";
+    case "GunsCastLoose": case "GunsRunOut": case "GunsSecured": {
+      const done = e.type === "GunsCastLoose" ? "cast loose" : e.type === "GunsRunOut" ? "run out" : "secured";
+      return d.side === "both" ? `Guns ${done}, sir.` : `${cap(String(d.side))} guns ${done}, sir.`;
+    }
+    case "PortsAwash": return `The ${d.side} ports are under at every roll, sir: we cannot open them. ${cap(countWords(Number(d.guns)))} guns of the ${d.side} battery are in.`;
     case "BoatStage": case "BoatInWater": case "BoatOutOfWater": return null; // for the log; `status` names the stage
     case "BoatHoistedOut": return `The ${d.name}'s in the water, sir, manned and lying alongside under our lee.`;
     case "BoatStowed": return `The ${d.name}'s stowed, sir.`;

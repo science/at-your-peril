@@ -1,4 +1,5 @@
 /** Ship class (design data) and ship instance (state) types. SI units throughout. */
+import type { GunSpec } from "./guns.ts";
 
 export type MastId = "bowsprit" | "fore" | "main" | "mizzen";
 /** Sails trimmed together: square sails per mast share yards; fore-and-aft sails by group. */
@@ -127,8 +128,11 @@ export interface ShipClass {
   notes: string;
   sources: readonly string[];
   historical: Record<string, number | string>;
+  /** Her rate: the guns she is rated for, carronades not counted ("36-gun"). */
   guns: number;
   complement: number;
+  /** Every gun she carries, by deck and side (ship/guns.ts). Left out, she carries none. */
+  armament?: readonly GunSpec[];
   /**
    * An open boat under fore-and-aft sail, not a ship: her hands sit at their stations already,
    * and she has no yards to brace. She is tacked and worn as a boat is (crew/manoeuvres.ts).

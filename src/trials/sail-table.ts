@@ -40,7 +40,7 @@ export const TABLE_TWAS = Array.from({ length: 25 }, (_, i) => (8 + i) * (POINT 
  * change no speed or strain.
  */
 export function classFingerprint(cls: ShipClass): string {
-  const { sailLadder: _, boats: __, ...sailing } = cls;
+  const { sailLadder: _, boats: __, armament: ___, ...sailing } = cls;
   const s = JSON.stringify(sailing);
   let h = 0x811c9dc5;
   for (let i = 0; i < s.length; i++) {

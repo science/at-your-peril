@@ -15,6 +15,8 @@ import { workInHand } from "../crew/sail-handling.ts";
 import type { Force, ForceSource } from "../sailing/step.ts";
 import type { Flogging } from "../sailing/canvas.ts";
 import { rollAt } from "../sailing/roll.ts";
+import { portAwash, type GunStage } from "../orders/guns.ts";
+import type { GunDeck, GunSide } from "../ship/guns.ts";
 import { seaYawSpectrum } from "../sea/effects.ts";
 import type { MastId, SailKind, SailStage, TrimGroupId, TrimMode } from "../ship/types.ts";
 import { beaufortForce } from "../weather/beaufort.ts";
@@ -282,6 +284,21 @@ export interface HoistFrame {
  */
 export interface SightFrame { angle: number; range: number; limit: number; why?: Unreadable; blindFor?: number }
 
+export interface GunFrame {
+  id: string;
+  kind: string;
+  side: GunSide;
+  deck: GunDeck;
+  number: number;
+  /** Its port's place (m forward of midships). */
+  x: number;
+  stage: GunStage;
+  /** The stage its crew is working toward, while they are at it. */
+  to: GunStage | null;
+  /** Its port goes under at the bottom of her roll. */
+  awash: boolean;
+}
+
 export interface ShipFrame {
   id: string;
   name: string;
@@ -296,6 +313,11 @@ export interface ShipFrame {
   officer?: BoatOfficerFrame;
   /** Her signal hoists, going up or flying (added 2026-12-06; absent when she has none). */
   hoists?: HoistFrame[];
+  /**
+   * Her great guns, each with its stage and whether its port is awash (added 2026-12-06, gunnery.md
+   * D2; absent while every gun is secured, and in older recordings).
+   */
+  guns?: GunFrame[];
   /** A boat away under her officer: how her flags show to our ship's glass (added 2026-12-06, G3; absent for our ship). */
   sight?: SightFrame;
   /**
@@ -522,6 +544,18 @@ function sightFrame(world: World, v: Vessel): SightFrame | null {
   };
 }
 
+/** Her guns, or null while every one is secured and none is being worked. */
+function gunFrames(world: World, v: Vessel): GunFrame[] | null {
+  if (!v.guns) return null;
+  const st = v.guns.state;
+  const specs = v.cls.armament ?? [];
+  if (specs.every((g) => st[g.id]!.stage === "secured" && !st[g.id]!.busy)) return null;
+  return specs.map((g) => ({
+    id: g.id, kind: g.kind, side: g.side, deck: g.deck, number: g.number, x: g.x,
+    stage: st[g.id]!.stage, to: st[g.id]!.busy?.to ?? null, awash: portAwash(world, v, g),
+  }));
+}
+
 function shipFrame(world: World, v: Vessel): ShipFrame {
   const { ship, cls, crew, tel, order, sailOrder } = v;
   const env = envOf(world);
@@ -530,6 +564,7 @@ function shipFrame(world: World, v: Vessel): ShipFrame {
   const masts = MAST_ORDER.filter((id) => cls.sails.some((s) => s.mast === id)).map((id) => ({ id, x: mastStation(cls, id) }));
   const boats = boatFrames(world, v), officer = officerFrame(world, v), hoists = hoistFrames(world, v), sight = sightFrame(world, v);
   const roll = rollAt(world.t, cls, ship, envOf(world), v.id);
+  const guns = gunFrames(world, v);
   const zero = { x: 0, y: 0, n: 0 };
   const forces = tel?.forces ?? {
     sails: zero, windage: zero, resistance: zero, hullLift: zero, crossflow: zero,
@@ -546,6 +581,7 @@ function shipFrame(world: World, v: Vessel): ShipFrame {
     ...(officer ? { officer } : {}),
     ...(hoists.length ? { hoists } : {}),
     ...(sight ? { sight } : {}),
+    ...(guns ? { guns } : {}),
     pose: { x: ship.x, y: ship.y, heading: ship.heading, heel: ship.heel, ...(roll.amplitude ? { roll: roll.angle } : {}) },
     motion: {
       u: ship.u, v: ship.v, r: toDeg(ship.r),

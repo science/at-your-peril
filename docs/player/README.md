@@ -5,8 +5,8 @@ words, the way a captain would. Your officers and crew carry them out, report ba
 up when something needs your attention.
 
 The game is at an early stage: one ship, sailing alone, and sea trials round buoys, singly or
-all on one sea (working up). Gunnery,
-other ships and the fog of war come in later milestones (`docs/design/roadmap.md`).
+all on one sea (working up), the hoy and the cutter. Gunnery is being built (the guns can be cast
+loose and run out so far); a sham fight and the fog of war come later (`docs/design/roadmap.md`).
 
 Everything here is also in the game. Type `help` for a quick reference and the list of topics,
 and `help <topic>` (for example `help officers`) for one subject. Each topic names its page here.
@@ -31,17 +31,19 @@ and `help <topic>` (for example `help officers`) for one subject. Each topic nam
    and what you are told when her flags cannot be read.
 11. [Follow the cutter](boat-ahead.md): the exercise of sending the cutter ahead and following
    her, and how it is judged.
-12. [Working up](working-up.md): every trial on one sea, sailed in the order you choose.
-13. [Reading the status line](status.md): what each part of the status line and the reports
+12. [The great guns](gunnery.md): casting loose, running out and securing the guns at quarters,
+   and ports that go under as she heels and rolls.
+13. [Working up](working-up.md): every trial on one sea, sailed in the order you choose.
+14. [Reading the status line](status.md): what each part of the status line and the reports
    means.
-14. [How your orders are understood](understanding.md): plain speech, the lexicon, Jev and
+15. [How your orders are understood](understanding.md): plain speech, the lexicon, Jev and
    Claude, and what "I don't understand" means.
-15. [Recording, replay and the journal](recording.md): replaying a game exactly, and the journal
+16. [Recording, replay and the journal](recording.md): replaying a game exactly, and the journal
    of everything you typed.
-16. [The god view](god-view.md): watching the whole truth in the browser while you play.
-17. [Dev mode](dev-mode.md): direct control of rudder, sails and wind, for testing.
-18. [Sea terms](glossary.md): larboard, points, cables, close-hauled and the rest.
-19. [Command reference](commands.md): the in-game help, every topic, word for word.
+17. [The god view](god-view.md): watching the whole truth in the browser while you play.
+18. [Dev mode](dev-mode.md): direct control of rudder, sails and wind, for testing.
+19. [Sea terms](glossary.md): larboard, points, cables, close-hauled and the rest.
+20. [Command reference](commands.md): the in-game help, every topic, word for word.
 
 ## The shortest possible start
 

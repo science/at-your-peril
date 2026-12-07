@@ -11,6 +11,7 @@
  * against the targets in docs/references/sailing-models.md; change them only via calibration.
  */
 import { feet } from "../../core/units.ts";
+import { armament } from "../guns.ts";
 import type { SailSpec, ShipClass } from "../types.ts";
 
 const TOPSAIL_REEFS = [1, 0.85, 0.7, 0.55] as const; // three reef bands, then close-reefed
@@ -91,6 +92,18 @@ export const APOLLO: ShipClass = {
   },
   guns: 36,
   complement: 264,
+  // 26 long 18-pounders on the upper deck; on the quarterdeck 2 long 9-pounders and 10 32-pounder
+  // carronades; on the forecastle 2 long 9-pounders and 4 carronades (docs/references/gunnery.md,
+  // section 3.1). The upper-deck sills 7 ft 6 in above the water: Steel's 36 and 38 have 7 ft 8 in,
+  // his rule for frigates six to seven feet (addendum, section 1). The ports' places, about 2.5 m
+  // apart, and the quarterdeck and forecastle sills are ESTIMATES.
+  armament: armament([
+    { deck: "upper", kind: "long-18", each: 13, fore: 15.5, aft: -14.5, sill: feet(7.5) },
+    { deck: "forecastle", kind: "long-9", each: 1, fore: 19, aft: 19, sill: 3.9 },
+    { deck: "forecastle", kind: "carronade-32", each: 2, fore: 16.5, aft: 14.5, sill: 3.9 },
+    { deck: "quarterdeck", kind: "carronade-32", each: 5, fore: -6, aft: -15, sill: 4.0 },
+    { deck: "quarterdeck", kind: "long-9", each: 1, fore: -17.5, aft: -17.5, sill: 4.0 },
+  ]),
   // ESTIMATE (docs/references/ships-boats.md, section 1): no Admiralty list of a 36's boats for
   // these years could be read. The kinds are those Steel rigs for a 36 with the usual additions;
   // the lengths are sizes from his 1805 table of boats. Only the first cutter is in use so far.

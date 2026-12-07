@@ -30,6 +30,7 @@ Type help <topic> for any of these:
   boats      hoist the cutter out and in, send her away under her officer and recall her
   signals    the cutter's flag signals, who reads them, and what happens when they cannot be read
   follow     the exercise: hoist out the cutter, follow her and her signals, recall and hoist her in
+  gunnery    cast loose, run out and secure the guns, at quarters; ports awash
   working-up every trial on one sea, in the order you choose: begin, give up, the day's results
   status     what each part of the status line and the reports means
   speech     plain speech, the three tiers, keys, 'I don't understand'
@@ -488,6 +489,40 @@ How it is judged:
   - At the finish the master says how long she was in station, at how many of her turns the
     ship turned where she turned, and how quickly her signals were answered.
 More: docs/player/boat-ahead.md
+```
+
+## help gunnery: The great guns
+
+Also found by: guns, gun, cannon, battery, broadside, loose, run, ports, awash, carronade, carronades. The guide's page: [The great guns](gunnery.md).
+
+```text
+THE GREAT GUNS
+
+Apollo carries 44 guns: 26 long 18-pounders on the upper deck, 13 a side, and on the quarterdeck
+and forecastle 4 long 9-pounders and 14 32-pounder carronades. So far they can be cast loose, run
+out and secured; loading and firing come next.
+
+  cast loose your guns        (or cast loose, cast loose the starboard guns). About a minute:
+                              "Guns cast loose, sir"
+  run out your guns           (or run out the larboard battery, run out). The ports opened and the
+                              guns hauled out; cast loose first if they are not. Half a minute
+                              more: "Starboard guns run out, sir"
+  secure your guns            (or house the guns, secure the starboard battery). Run in, the
+                              ports shut, the guns lashed. A minute and a half
+  status                      names the guns once they are worked
+
+Name a side (starboard, larboard, or port) to work only that side; without one, both.
+
+The ship must be at quarters and cleared for action first (beat to quarters: ten minutes; help
+boarding). Beating the retreat secures the guns. One crew works each pair of guns, one on either
+side of the deck, as in the period.
+
+Ports awash: as she heels and rolls, a port on the low side whose sill goes under at the bottom of
+her roll cannot be opened. "The starboard ports are under at every roll, sir: we cannot open them."
+A gun run out through it is run in, and runs out again of its own accord when the port is clear.
+The upper-deck sills stand 7 ft 6 in above the water, under at about 21 degrees of heel and roll:
+under a press of sail in a fresh breeze with a sea running, shorten sail to bring her upright.
+More: docs/player/gunnery.md
 ```
 
 ## help working-up: Working up

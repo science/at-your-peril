@@ -3,6 +3,33 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-06 (D2: the guns and the quarter bill)
+
+- **`ShipClass.guns` stays her rate** ("36-gun", carronades not counted); every gun she carries is
+  the new `armament`, built by `armament()` from runs along each deck. The Apollo has 44: 26 long
+  18-pounders, 4 long 9-pounders, 14 32-pounder carronades.
+- **The research addendum** (`docs/references/gunnery.md`) sourced most of what the plan estimated:
+  Falconer's men per gun (9, 7 and 6, and a boy for powder: the model counts the boy, so 10, 8 and
+  7); Steel's port sills (7 ft 8 in for an 18-pounder 36, 7 ft for a 12-pounder 32; the Apollo is
+  given 7 ft 6 in, so her upper-deck ports go under at about 21 degrees, not the plan's 19); about
+  9 degrees of elevation and only 4 of depression (the carriage, Pechell 1825); training about 25
+  degrees each way (an inference from "two points" before Sir Charles Douglas's four); and a roll
+  period of about 8 s (Douglas), so the roll's radius of gyration became 0.35 of the beam, not 0.38.
+- **The quarter bill is groups, not men:** one crew to each pair of guns across the deck; marines
+  15% and officers and idlers 11.5% of the complement (estimates); the rest sail trimmers. The
+  Apollo has 172 men at the guns of 264.
+- **Each gun works toward what the captain wants** of it, a stage at a time: cast loose (60 s), run
+  out (30 s), run in and secure (90 s), all estimates for an average crew, quicker with training.
+  Casting loose and running out need the ship cleared for action; beating the retreat secures them.
+- **Ports awash:** a port whose sill goes under at the worst of her roll (heel plus the roll's
+  swing, on its side) cannot be opened, and a gun run out through it is run in. Told once when it
+  begins; run out again of its own accord when clear.
+- **The master's sail table ignores the armament,** as it ignores the boats: adding the guns had
+  changed the class's fingerprint, so every lookup fell back to live measurement and the first
+  lieutenant's estimate of the finish showed "?".
+- **The frame shows the guns only once worked** (`ShipFrame.guns`, absent while all are secured), so
+  older recordings and the golden hashes of scenarios that never cast loose are unchanged.
+
 ## 2026-12-06 (D1: the roll)
 
 - **A pure function, not a stream of chance.** The plan said the roll would draw on a stream of

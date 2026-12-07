@@ -17,6 +17,8 @@ export interface Layers {
   hull: boolean; rig: boolean; sailForces: boolean; rudder: boolean; motion: boolean; forces: boolean; intent: boolean; ghost: boolean;
   /** The master's reckoning (absent in older saved settings: drawn). */
   reckoning?: boolean;
+  /** Each gun's port, by its stage (absent in older saved settings: drawn). */
+  guns?: boolean;
   /** Working up: each station's place and how it stands (absent in older saved settings: drawn). */
   board?: boolean;
   /** Keeping station: the point the master steers for and his reckoning of her (absent in older saved settings: drawn). */
@@ -44,6 +46,7 @@ export const COLORS = {
   forces: { sails: 0xffffff, windage: 0xb0b0b0, resistance: 0xff6b6b, hullLift: 0x4dabf7, crossflow: 0x9775fa, inducedDrag: 0xf783ac, rudder: 0xffd43b, yawDamping: 0x868e96 } as Record<string, number>,
   target: 0xffd166, mark: 0xff922b, dead: 0xff6b6b, ghost: 0xc0eb75, ruler: 0xffd166, bearing: 0x66d9e8,
   can: 0xe03131, nun: 0x212529, boat: 0x8d6e4a, raft: 0xd9b26f, hoy: 0xe8a33d, flag: 0xfab005, touch: 0xff3b3b, inquiry: 0x4dabf7, reckoning: 0xb197fc,
+  gunLoose: 0xffd166, gunOut: 0xff6b6b,
   start: 0x51cf66, finish: 0xff8787, gate: 0xfcc419, rounding: 0xff922b, done: 0x5c7c8a, aim: 0xe599f7, station: 0x63e6be,
 };
 
@@ -174,6 +177,7 @@ export function draw(s: Scene, d: DrawInput): void {
     }
   }
   if (L.rig) drawRig(s.ship, ship, P);
+  if (L.guns !== false) drawGuns(s.ship, ship, P);
   if (L.sailForces) drawSailForces(s.ship, c, ship, P, view);
   if (L.rudder) drawRudder(s.ship, ship, P, view.rudderExaggeration);
   if (L.intent) drawIntent(s, c, ship);
@@ -188,6 +192,7 @@ export function draw(s: Scene, d: DrawInput): void {
     const Q = (bx: number, by: number) => shipToScreen(c, pose, dso, bx, by);
     if (L.hull) drawHull(s.ship, other, Q);
     if (L.rig) drawRig(s.ship, other, Q);
+    if (L.guns !== false) drawGuns(s.ship, other, Q);
     // Her name on the side away from our ship, so that it is not written across our hull.
     const at = worldToScreen(c, pose), from = worldToScreen(c, ship.pose);
     const off = (other.dims.lwl / 2) * dso + 6, left = at.x < from.x;
@@ -657,6 +662,25 @@ function drawSailForces(g: Graphics, c: Camera, ship: ShipFrame, P: (bx: number,
     const f = Math.hypot(sail.force.x, sail.force.y);
     const aback = sail.force.x < 0;
     arrow(g, at, bodyDir(c, ship.pose.heading, sail.force.x, sail.force.y), forceLength(f, view.forceScale, view.forceGain * 0.35), aback ? 0xff6b6b : 0xc3fae8, 1.2, 0.8);
+  }
+}
+
+/**
+ * Her guns at their ports (gunnery.md, D2): a dot for a gun cast loose, a muzzle out past the side for
+ * one run out, a ring for one whose crew is at work, blue for a port awash. Nothing while all are secured.
+ */
+function drawGuns(g: Graphics, ship: ShipFrame, P: (bx: number, by: number) => Pt): void {
+  for (const gun of ship.guns ?? []) {
+    if (gun.stage === "secured" && !gun.to) continue;
+    const side = gun.side === "starboard" ? 1 : -1, y = (ship.dims.beam / 2) * side;
+    const color = gun.awash ? COLORS.water : gun.stage === "run-out" ? COLORS.gunOut : COLORS.gunLoose;
+    const port = P(gun.x, y);
+    if (gun.stage === "run-out") {
+      const muzzle = P(gun.x, y + 1.6 * side);
+      g.moveTo(port.x, port.y).lineTo(muzzle.x, muzzle.y).stroke({ width: 2.5, color });
+    }
+    if (gun.to) g.circle(port.x, port.y, 3).stroke({ width: 1, color });
+    else g.circle(port.x, port.y, 1.8).fill({ color });
   }
 }
 

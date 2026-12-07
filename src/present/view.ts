@@ -20,6 +20,7 @@ import type { Hand } from "../core/marks.ts";
 import { workInHand, type StepKind } from "../crew/sail-handling.ts";
 import { bearingTo, rangeTo } from "../core/relative.ts";
 import { atQuarters, clearedForAction, clearingLeft } from "../orders/quarters.ts";
+import { gunsOf, type GunStage } from "../orders/guns.ts";
 import { boatsReport } from "../orders/boats.ts";
 
 export interface CaptainView {
@@ -120,13 +121,30 @@ export function perceive(world: World): CaptainView {
 }
 
 const NUMBER_WORDS = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen", "twenty"];
+/** "thirteen"; past twenty, the figures. */
+export const countWords = (n: number) => NUMBER_WORDS[n] ?? String(n);
 /** "fifteen minutes". */
 export const minutesWords = (seconds: number) => { const m = Math.round(seconds / 60); return `${NUMBER_WORDS[m] ?? m} ${m === 1 ? "minute" : "minutes"}`; };
 
 function quartersWords(world: World): string | null {
   if (!atQuarters(world)) return null;
-  if (clearedForAction(world)) return "At quarters, cleared for action";
+  if (clearedForAction(world)) return `At quarters, cleared for action${gunsWords(world)}`;
   return `At quarters, clearing for action: ${minutesWords(Math.max(1, Math.ceil(clearingLeft(world) / 60)) * 60)} more`;
+}
+
+const STAGE_WORDS: Record<GunStage, string> = { secured: "secured", "cast-loose": "cast loose", "run-out": "run out" };
+
+/** "; starboard guns run out, larboard cast loose", "; guns run out", or nothing while they are secured. */
+function gunsWords(world: World): string {
+  const v = ours(world), st = gunsOf(v).state;
+  const sideStage = (side: string): string | null => {
+    const stages = new Set((v.cls.armament ?? []).filter((g) => g.side === side).map((g) => st[g.id]!.stage));
+    if (!stages.size) return null;
+    return stages.size === 1 ? STAGE_WORDS[[...stages][0]!] : stages.has("run-out") ? "partly run out" : "partly cast loose";
+  };
+  const s = sideStage("starboard"), l = sideStage("larboard");
+  if (!s || !l || (s === "secured" && l === "secured")) return "";
+  return s === l ? `; guns ${s}` : `; starboard guns ${s}, larboard ${l}`;
 }
 
 /** A boat's masthead and a ship's, above the water (m), for how far off they are seen. */

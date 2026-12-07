@@ -13,6 +13,8 @@ import { beatRetreat, beatToQuarters, clearedForAction, clearingLeft, type Quart
 import { boatAlongside, boatInPlace, boatName, hoistIn, hoistOut, type HoistAnswer } from "../orders/boats.ts";
 import { awayBoat, officerOf, recallBoat } from "../orders/boat-officer.ts";
 import { answerOrder, askRepeat } from "../orders/signals.ts";
+import { castLoose, runOut, secureGuns, type GunsAnswer } from "../orders/guns.ts";
+import type { GunSide } from "../ship/guns.ts";
 import { stoveChance } from "../crew/boats.ts";
 import { toKnots } from "../core/units.ts";
 import { knotsWords } from "../present/text.ts";
@@ -67,7 +69,27 @@ type DeckOrder =
   | { kind: "quarters"; beat: "to" | "retreat" }
   | { kind: "hoist"; way: "out" | "in"; boat: string }
   | { kind: "boat"; what: "away" | "recall"; boat: string }
-  | { kind: "signal"; what: "answer" | "repeat" };
+  | { kind: "signal"; what: "answer" | "repeat" }
+  | { kind: "guns"; what: GunWork; side?: GunSide };
+
+type GunWork = "cast-loose" | "run-out" | "secure";
+const GUN_VERBS: [string[], GunWork, boolean][] = [ // the words, the work, and whether the guns must be named
+  [["cast", "loose"], "cast-loose", false], [["run", "out"], "run-out", false], [["secure"], "secure", true], [["house"], "secure", true],
+];
+const GUN_SIDES: Record<string, GunSide> = { starboard: "starboard", larboard: "larboard", port: "larboard" };
+
+/** "cast loose your guns", "run out the starboard battery", "house the guns": the work and the side, or null. */
+function readGuns(words: string[]): DeckOrder | null {
+  for (const [verb, what, named] of GUN_VERBS) {
+    if (verb.some((w, i) => words[i] !== w)) continue;
+    const rest = words.slice(verb.length).filter((w) => w !== "your" && w !== "our" && w !== "all");
+    const side = rest[0] && GUN_SIDES[rest[0]] ? GUN_SIDES[rest.shift()!] : undefined;
+    const noun = rest.length === 1 && ["guns", "battery", "broadside"].includes(rest[0]!);
+    if (rest.length > 1 || (rest.length === 1 && !noun) || (named && !noun)) return null;
+    return { kind: "guns", what, ...(side ? { side } : {}) };
+  }
+  return null;
+}
 
 /** "shiver the main topsail" → shiver, main; "fill the sails" → fill, all; "grapple her" → grapple. Null if it is not a deck order. */
 function read(line: string): DeckOrder | null {
@@ -79,6 +101,8 @@ function read(line: string): DeckOrder | null {
   if (RETREAT_WORDS.includes(said)) return { kind: "quarters", beat: "retreat" };
   if (ANSWER_WORDS.includes(said)) return { kind: "signal", what: "answer" };
   if (REPEAT_WORDS.includes(said)) return { kind: "signal", what: "repeat" };
+  const guns = readGuns(words);
+  if (guns) return guns;
   const out = boatIn(said, HOIST_OUT_FRAMES), inboard = out ? null : boatIn(said, HOIST_IN_FRAMES);
   if (out) return { kind: "hoist", way: "out", boat: out };
   if (inboard) return { kind: "hoist", way: "in", boat: inboard };
@@ -190,6 +214,29 @@ function boatAnswer(world: World, what: "away" | "recall", id: string): string[]
   return [boatInPlace(world) === id ? `The ${name}'s alongside, sir.` : `The ${name} has our line, sir: they're hauling her alongside.`];
 }
 
+const GUN_WORK: Record<GunWork, { order: string; done: string }> = {
+  "cast-loose": { order: "Cast loose your guns", done: "cast loose" },
+  "run-out": { order: "Run out", done: "run out" },
+  secure: { order: "Secure", done: "secured" },
+};
+
+/** The answer to "cast loose your guns", "run out the starboard guns" or "secure the guns". */
+function gunsAnswer(world: World, what: GunWork, side?: GunSide): string[] {
+  const r: GunsAnswer = what === "cast-loose" ? castLoose(world, side) : what === "run-out" ? runOut(world, side) : secureGuns(world, side);
+  const guns = side ? `the ${side} guns` : "the guns";
+  if (r.ok) {
+    const when = minutesWords(Math.max(60, Math.round(r.seconds / 60) * 60)).replace(/^one minute$/, "a minute");
+    if (what === "cast-loose") return [`${GUN_WORK[what].order}${side ? `, the ${side} side` : ""}, aye aye, sir. They'll be cast loose in ${when}.`];
+    return [`${GUN_WORK[what].order} ${guns}, aye aye, sir.${what === "run-out" ? ` They'll be run out in ${when}.` : ""}`];
+  }
+  switch (r.why) {
+    case "no guns": return ["We have no guns there, sir."];
+    case "not at quarters": return ["We're not at quarters, sir: the guns' crews aren't at their guns."];
+    case "clearing": return [`We're not cleared for action yet, sir: ${clearingWords(world)} more.`];
+    case "done already": return [`${capital(guns)} are ${GUN_WORK[what].done}${what === "secure" ? "" : " already"}, sir.`];
+  }
+}
+
 /** Carry out a deck order and answer it, or null if the line is not one. */
 export function deckOrder(world: World, line: string): string[] | null {
   const order = read(line);
@@ -200,6 +247,7 @@ export function deckOrder(world: World, line: string): string[] | null {
     if (!r.ok && r.why === "clearing") return [`We're not cleared for action yet, sir: ${clearingWords(world)} more.`];
     return answer(r, "Away boarders, aye aye, sir!", BOARD_SAYS);
   }
+  if (order.kind === "guns") return gunsAnswer(world, order.what, order.side);
   if (order.kind === "quarters") return quartersAnswer(world, order.beat === "to" ? beatToQuarters(world) : beatRetreat(world));
   if (order.kind === "cast-off") return answer(castOff(world), "Cast off, aye aye, sir. Let go the grapnels.", CAST_OFF_SAYS);
   if (order.kind === "hoist") return hoistAnswer(world, order.way, order.boat);

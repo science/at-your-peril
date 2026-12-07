@@ -313,7 +313,8 @@ range. That is the right size of gap for a "lesser frigate" sparring partner.
 
 ### 4.2 Gun crews
 
-- **No British table of men per gun found for 1793-1815.** Douglas (1829, p. 173) prints the French
+- **No British table of men per gun found for 1793-1815.** (Found since: Falconer's, 1780, in the
+  addendum below, section 6.) Douglas (1829, p. 173) prints the French
   1815 manual's table, but the OCR is unreadable. Modern web pages give 14 men for a 32-pounder and
   "eight men and a boy" for a 12-pounder. None cites a period source I could check.
 - **One crew, two guns (sourced, for the *Shannon*).** Douglas (1829), pp. 147-8: "For action on
@@ -543,3 +544,371 @@ the Priming". This is the "complicated" exercise Falconer says was replaced.
 Not seen, though named in the brief: Lavery, *Nelson's Navy*; Caruana, *The History of English Sea
 Ordnance*; Padfield, *Broke and the Shannon*; Gardiner, *Frigates of the Napoleonic Wars*; Winfield,
 *British Warships in the Age of Sail* (only as cited by Wikipedia and threedecks).
+
+---
+
+## Addendum (D2): ports, arcs, roll and gun crews
+
+Researched 2026-12-06 as an addendum to `docs/references/gunnery.md`. It does not repeat that
+note. It answers six questions for the gunnery model: how high the ports stood above the water,
+how big they were, how far a gun could be elevated, depressed and trained, how a frigate rolled,
+and how many men worked each gun.
+
+How to read this file (the same convention as the main note):
+
+- **Sourced** means I read the passage myself, in the edition named, and give the page. Where I
+  read a table from the page image rather than the OCR, I say so.
+- **Secondary** means a modern book or web page that I read, but whose own sources I did not check.
+- **Inference** means my own reasoning from the sourced material. It is marked as such.
+- **Not found** means I looked and did not find it. I have not filled gaps from memory.
+
+The main source new to this addendum is David Steel, *The Elements and Practice of Naval
+Architecture* (London: Simpkin and Marshall, 1822 printing of the 1805 work), archive.org item
+`elementspractice00stee`. Its "Tables of Dimensions and Scantlings" give, for ten typical ships
+from a 110 down to a 32-gun frigate, the height of the ports above the water, the height of the
+port sills above the deck, and the size of the ports. The OCR of these tables is unusable, so every
+figure from them below was read from the page image (leaf numbers given).
+
+Steel's table columns, in order, are: 110 and 98 guns ("Of Three Decks"); 80, 74, 64 and 50 ("Of Two
+Decks"); 44, 38, 36 and 32 ("Frigates"). His 36 has a gun deck of 137 ft and a moulded breadth of
+37 ft 6 in, so it is an older and smaller 18-pounder 36 than the Apollo (145 ft). His 38 is 154 ft.
+His 32 is 129 ft long and 34 ft 10 in moulded breadth, close to the Thames class (127 ft, 34 ft).
+(Gun-deck lengths and breadths read from Folio I, leaf 488.)
+
+---
+
+### 1. Height of the battery above the water
+
+#### 1.1 The design rule
+
+- **Sourced.** Steel (1822), p. 124: "the first thing to be considered in the construction of a
+  ship of war is, to determine on the height of the gun-deck ports above the water at the lowest
+  place, which is commonly at ⊗, or the midships. This we find, in line of battle ships, should
+  invariably be from five to six feet; in frigates, from six to seven feet; and in sloops, cutters,
+  &c. from four to five feet." The figure is for a ship "with six months stores, provisions, &c. on
+  board" (p. 194, "Of the Gravity, Displacement, and Tonnage": "in all ships of war there is a fixed
+  height for the lower sill of the midship port above the load-water line").
+- **Sourced.** The same page gives the reason, in words close to a period remark on lee ports: "a
+  three-decked ship that cannot open her lower tier of ports upon a wind, but in smooth water only,
+  may be taken by a seventy-four-gun ship, properly constructed, so as to keep her lower-deck ports
+  open. The same may be said of a seventy-four-gun ship, not having sufficient stability; for she
+  may be as easily taken by a thirty-eight-gun frigate, that can make use of all her guns".
+
+#### 1.2 Steel's table: "Height of the Lower Ports above the Water in Midships"
+
+**Sourced** (Steel 1822, Folio I, leaf 488, read from the page image). The "lower ports" are the
+gun-deck ports, which for a frigate means her single battery.
+
+- 110 guns: 5 ft 6 in
+- 98 guns: 5 ft 0 in
+- 80 guns: 5 ft 6 in
+- **74 guns: 6 ft 0 in** (load draught 20 ft 3 in afore and abaft)
+- 64 guns: 5 ft 6 in
+- 50 guns: 5 ft 3 in
+- 44 guns: 7 ft 0 in
+- **38-gun frigate (18-pounders): 7 ft 8 in** (load draught 17 ft 9 in afore, 19 ft 0 in abaft)
+- **36-gun frigate (18-pounders): 7 ft 8 in** (17 ft 4 in afore, 18 ft 4 in abaft)
+- **32-gun frigate (12-pounders): 7 ft 0 in** (16 ft 7 in afore, 17 ft 7 in abaft)
+
+#### 1.3 Measured ships of the line
+
+- **Sourced.** Steel (1822), p. 140 (leaf 158, read from the image), heeling trials ordered by
+  Admiral Leveson Gower: "Lowest port above water": *Formidable* (98) 5 ft 6 in, *Barfleur* (98)
+  4 ft 6 in, *Bombay Castle* (74) **5 ft 1½ in**. So a real 74 in service could sit nearly a foot
+  lower than the design figure.
+- **Sourced, but American and later.** William Brady, *The Kedge-Anchor* (1848; local copy
+  `docs/references/sources/brady-1848-kedge-anchor.txt`), p. 384, table for the U.S. ship-of-the-line
+  *North Carolina* (74, launched 1820): "Height from Water to Port-sill 7.6" (7 ft 6 in). Also
+  "Height from Port-sills to ... Main Gun-deck 1.11½ ... to Lower Gun-deck 2.2".
+
+#### 1.4 The two classes in the game
+
+- **Not found.** I found no port-height figure for the Apollo class or the Thames class
+  specifically. Admiralty sailing-quality reports and Gardiner's books (*The Heavy Frigate*, *The
+  First Frigates*, *Frigates of the Napoleonic Wars*) are the likely places; I could not see them.
+- **Inference.** Steel's 36 and 38 (7 ft 8 in) bracket the Apollo, and his 32 (7 ft 0 in) is nearly
+  a Thames. Taken with his rule of "six to seven feet" for frigates, a fair design figure is about
+  **7 ft 6 in for the Apollo and 7 ft for the Thames**, at load draught with six months' stores.
+  The *Bombay Castle* case shows a ship in service could float several inches to a foot deeper.
+
+#### 1.5 Ports that could not be opened in a seaway
+
+**The *Droits de l'Homme*, 13-14 January 1797: confirmed.**
+
+- **Sourced.** William James, *The Naval History of Great Britain*, new edn (London: Macmillan,
+  1902), vol. II, pp. 13-14 (archive.org item `navalhistoryofg02jame`). The *Indefatigable* first
+  made her out as "an enemy's two-decker without a poop, and with her lower-deck ports shut"
+  (p. 13). Then (p. 14): "her lower-deck ports, being nearer to the water's edge by 14 inches than
+  those of the generality of French 74s, were obliged to be shut almost as soon as opened, to keep
+  out the quantity of water that was rushing through them, and which actually poured down upon the
+  prisoners in the cable-tier. It was not merely the roughness of the sea, but the heavy rolling of
+  the ship for the want of sails to steady her, that thus rendered her lower battery useless to
+  her". (She had lost her fore and main topmasts in a squall at 4.15 p.m., p. 13.)
+- **Sourced, James's footnotes (p. 14).** The 14 inches comes from the French account. "A British
+  army officer, who was a prisoner on board, and whose 'Narrative, &c.' is given at p. 465, vol. vii.
+  of the 'Naval Chronicle,' says, 'two feet and a half lower than usual;' but the above account, as
+  taken from the French themselves, is probably the more correct." The water in the cable-tier is
+  from "Lieutenant Pipon's Narrative".
+- **Sourced.** Edward Osler, *The Life of Admiral Viscount Exmouth*, ch. V (Project Gutenberg
+  ebook #17929): "The lower-deck guns of the enemy were nearer the water than is usual in
+  line-of-battle ships, and in consequence of the heavy sea, she could use them only occasionally."
+- **Sourced, the frigates' own trouble in the same action (Osler, ch. V).** "On the main-deck of the
+  *Indefatigable*, the men were often to the middle in water. Some of her guns broke their
+  breechings four times; others drew the ring-bolts, and from some, the charge was obliged to be
+  drawn after loading, in consequence of the water beating into them." "The *Amazon*, being a
+  smaller ship, experienced still greater difficulties". (The *Indefatigable* was a razeed 64 and the
+  *Amazon* a 36 with 18-pounders.)
+- **Secondary.** Wikipedia, "Action of 13 January 1797", says the same and cites James (Conway
+  reprint, 2002), p. 12, and Gardiner (ed.), *Fleet Battle and Blockade* (1996), p. 159.
+
+**Other period remarks.**
+
+- **Sourced.** Basil Hall, *Fragments of Voyages and Travels* (1831-33; local copy
+  `hall-1831-fragments-of-voyages.txt`), chapter "A Seaman's Grave": in a rising gale, in "the
+  flag-ship, on the coast of North America", "The lower deck ports lay completely under water, and
+  several times the muzzles of the main-deck guns were plunged into the sea". (Not in action.)
+- **Sourced.** W. H. Smyth, *The Sailor's Word-Book* (1867; local copy), "SPUNGE": the rope-sponge
+  "is used for service with lower-deck guns in bad weather when the ports cannot be opened except
+  at moments for firing".
+- **Sourced.** Fincham, *A History of Naval Architecture* (London, 1851; archive.org
+  `ahistorynavalar00goog`), p. 237, quoting Captain Rowley's report of the 1845 trials: "Before the
+  wind, and in a heavy swell, the *Rodney* would fight her lower-deck guns better, and with more
+  safety than the *Albion*." Captain Collier of the *Rodney*: she "can fight and work her lower-deck
+  guns well, and has shipped but little water in any of the different exercises" (p. 238).
+
+---
+
+### 2. Port size, sill height above the deck, and height of the gun
+
+#### 2.1 Steel's figures for the upper-deck (frigate battery) ports
+
+**Sourced** (Steel 1822, Folio XXXII, "Upper Deck — continued", leaf 550, read from the image).
+For a frigate the upper deck is the gun deck. For a two-decker it is the second battery (18-pounders
+in a 74). "Height from the plank to the port sills", then "Ports, deep" and "fore and aft":
+
+- 74 (upper deck): sill 2 ft 0 in above the deck; port 2 ft 8 in deep by 2 ft 10 in fore and aft
+- 44: sill 2 ft 2 in; port 2 ft 7 in by 3 ft 0 in
+- **38 (18-pdr): sill 2 ft 1 in; port 2 ft 6 in deep by 3 ft 0 in fore and aft**
+- **36 (18-pdr): sill 2 ft 2 in; port 2 ft 5 in deep by 2 ft 10 in fore and aft**
+- **32 (12-pdr): sill 1 ft 9 in; port 2 ft 4 in deep by 2 ft 6 in fore and aft**
+
+The same table gives the distance between ports as 7 ft 2 in for the 38 and 36 and 6 ft 9 in for the
+32, and the number of upper-deck ports as 30, 26 and 26.
+
+#### 2.2 The 74's lower deck, for comparison
+
+**Sourced** (Steel 1822, gun-deck table, leaf 524, read from the image). "Height from the upperside
+of the Deck-plank to the upperside of the lower sills": 2 ft 4 in for every ship of the line
+(110 down to 50). The 74's gun-deck ports: 2 ft 9 in deep by 3 ft 5 in fore and aft, 7 ft 6 in
+apart, 28 in number.
+
+#### 2.3 Rules of proportion
+
+- **Sourced.** Falconer (1780), "PORTS" (local copy): the ports are cut "of a sufficient extent to
+  point and fire the cannon, without injuring the ship's side by the recoil", and "the shipwrights
+  have established certain dimensions, by which they are cut in proportion to the size of the
+  cannon". "The lower and upper edges of the ports are always parallel to the deck, so that the
+  guns, when levelled in their carriages, are all equally high above the lower extremity of the
+  ports which is called the port-cells [sills]."
+- **Sourced.** Falconer (1780), "CANNON": "the heighth of the cheeks and diameter of the trucks must
+  conform to the heighth of the gun-ports above the deck". The lower-tier carriages are made so that
+  with the breech on the hind axletree the muzzle bears against the top of the port, for securing.
+- **Secondary.** J. Bunyard, "The Development of the Naval Truck Gun Carriage" (MA thesis, East
+  Carolina University, 2019), p. 38, summarising John Muller, *Treatise of Artillery* (1757),
+  pp. 95-97: the cheek's greatest height is 4¾ shot diameters; fore trucks 4 shot diameters, hind
+  trucks 3½, "however, this will change dependent on the height of the ship's portholes".
+
+#### 2.4 Height of the gun's axis above the deck
+
+- **Not found.** I found no period or modern figure for the height of the bore's axis (or the
+  trunnions) above the deck for a British 18- or 12-pounder.
+- **Inference, from Steel and the 1858 instructions (section 3).** The 1858 rule measures the
+  room for elevation and depression at the muzzle, with the gun level. It allows 6° to 7° down and
+  10° to 11° up. Take an 18-pounder port of 2 ft 5 in to 2 ft 6 in, its sill 2 ft 1 in to 2 ft 2 in
+  above the deck, and an assumed 5 ft from trunnions to muzzle (not sourced; the 1858 sweep-piece
+  rule uses a 5 ft 6 in radius from the port). Then the muzzle's underside sits about 7 in above the
+  sill and its top about 11 in below the port's upper edge, which leaves about 11-12 in for the
+  muzzle itself. That puts the axis about **3 ft 2 in above the deck (roughly 36 to 40 in)** for an
+  18-pounder, a little below the middle of the port. For the 12-pounder (sill 1 ft 9 in, port
+  2 ft 4 in) the same reasoning gives about **2 ft 9 in**. Treat these as estimates good to a few
+  inches.
+
+---
+
+### 3. Elevation and depression of a long gun on a truck carriage
+
+- **Sourced, but 1858.** *Instructions for the Exercise and Service of Great Guns, etc., on board
+  Her Majesty's Ships* (London, 1858; archive.org `instructionsfor00navygoog`), p. 73 ("Disparting
+  Instruction", read from the page image): "Ship's ports usually allow of from 10° to 11° of
+  elevation, and from 6° to 7° of depression." The method (pp. 72-3) measures the gap between the
+  muzzle and the lower sill (for depression) and the upper sill (for elevation), with the gun level.
+  This is the port's limit, not the carriage's.
+- **Sourced, as quoted by a modern author.** F. L. Robertson, *The Evolution of Naval Armament*
+  (1921; Project Gutenberg #56777), ch. VI, summarising a letter of 1825 by Captain S. J. Pechell to
+  the Mediterranean commander-in-chief: "The truck carriages still gave insufficient depression,
+  preventing a ship from firing her weather guns at point-blank when listed more than four
+  degrees." So the carriage, not the port, limited depression to about 4° in practice.
+- **Sourced.** Douglas (1829), p. 223: the only pointing scales issued were "the quarter-sights
+  engraved on the sides of the base-rings, in quarter degrees from point-blank to two or three
+  degrees". Smyth (1867), "QUARTER-SIGHTS", says the same.
+- **Sourced.** Douglas (1829), p. 240: in the *Shannon*, chocks were put under the hinder part of
+  the carronade slides "when fighting the weather side, so as to lift them nearly to a horizontal
+  plane when the vessel was heeling seven or eight degrees". (Fighting the weather side at that
+  heel needs 7° to 8° of depression, which the carronade could not give unaided.)
+- **Sourced.** Douglas (1829), p. 175 (the French manual): "Should it be necessary to point
+  carronades higher than the elevating-screw will allow, it must be taken off, and the quoin used."
+  No figure.
+- **Already in the main note.** Adye's 1796 range table for sea-service guns runs to 7° elevation.
+- **Not found.** Caruana, Lavery's *Arming and Fitting*, and Spearman's *British Gunner* (1828 edn,
+  archive.org `india.history.resource.111918`, which deals with land service) gave me no degree
+  figures I could read.
+- **Inference.** For 1793-1815, about **7° to 10° of elevation** and **about 4° to 6° of
+  depression** is a fair model: the port allowed more depression (6° to 7°) than the quoin and
+  carriage did (Pechell's 4°). A ship heeled more than about 4° to 5° could not lay her weather guns
+  level without chocking.
+
+---
+
+### 4. Training: how far forward and aft
+
+- **Sourced, as quoted by a modern author.** Robertson (1921), ch. VI, on Sir Charles Douglas in
+  the *Duke* (1779-81): he "cleared away all possible obstructions on the gun decks of the *Duke*,
+  removing and modifying knees, standards and pillars to allow his guns to be pointed a full four
+  points before and abaft the beam: a degree of obliquity hitherto unknown in the navy for broadside
+  armament." Robertson quotes Douglas's letter to Lord Barham: "We now dare to fire our guns without
+  running them out ... even to the obliquity of three points before or abaft the beam." The same was
+  adopted in the *Formidable* and the *Union*. (Four points is 45°; three points is about 34°.)
+- **Sourced, but 1858.** *Instructions* (1858), p. 73 (read from the image): "Ships' ports usually
+  allow of from 40° to 44° of training each way." The 1843 *Instructions* (archive.org
+  `bub_gb_3JBmvXU0AesC`, words of command for running out and pointing; page not noted) describe "Extreme Training": the side tackles are
+  shifted "to the Eye-bolt of the next Port", the train tackle to the next ring-bolt, and
+  "Handspike-men will train at the rear of the Carriage". "The established Sweep-pieces ... are
+  necessary to perform this evolution properly."
+- **Sourced, for contrast.** Douglas, *A Treatise on Naval Gunnery*, 4th edn (London, 1855;
+  archive.org `bub_gb_PK50sbOOfjUC`), on heavy guns in the French steamers *Caméléon* and *Pluton*:
+  ports "the sweep or open of which is limited to about 14° or 15° on each side of the directrix".
+- **Sourced.** Douglas (1829), pp. 174-5 (the French manual): when passing an object quickly, "the
+  guns should not be traversed fore and aft, to anticipate the object, but should be pointed square
+  in the ports". "A very oblique fire is very uncertain; it strains the ship's sides, the shot hit
+  with less force, and meet with more resistance."
+- **Secondary.** A wargames forum post (theminiaturespage.com, "Guns arc of fire") gives about two
+  points either side for an ordinary 18th-century broadside gun, citing Tunstall and Tracy. I did not
+  check that source.
+- **Carronades: not found.** No source I read gives a number for a carronade's arc on its slide.
+  The 1843 *Instructions* say only that "Carronades are laid and pointed by the Elevating-screw and
+  Train-ropes".
+- **Inference.** Before Douglas's reforms a broadside gun trained perhaps two points (about 22°)
+  each way; Douglas's "hitherto unknown" four points implies less was normal. In 1793-1815 a fair
+  model is **about 20° to 30° each side of square** for an ordinary ship, up to about 45° in a ship
+  fitted as the *Duke* was. A carronade pivots on a bolt under its port, so its port need only clear
+  the barrel; it probably trained at least as far, but that is unsourced.
+
+---
+
+### 5. Rolling: period and amplitude
+
+- **Sourced.** Douglas (1829), pp. 232-3: "suppose a vessel, in action, be rolling eight degrees,
+  performing each roll in about four seconds of time." A delay of one second between trigger and
+  discharge then moves the elevation two degrees. Glascock (1836; local copy), p. 27, quotes the same
+  passage.
+- **Sourced.** Douglas (1829), p. 240: the *Shannon* fitted her carronades to fight the weather
+  side "when the vessel was heeling seven or eight degrees".
+- **Sourced, two-deckers in 1845.** Fincham (1851), pp. 237-8, from the trials of the experimental
+  squadron. In light wind "with a rolling swell", by pendulum: *Albion* 15° to starboard and 16° to
+  port; *Rodney* 9° and 7°; *Superb* 9° and 10°; *Canopus* 10° and 11°. Captain Collier: the
+  *Rodney*'s "extreme rolling has been 27°, while that of the *Albion*, *Vanguard*, and *Superb*, I
+  hear, has been from 40° to 45°". The *Superb*'s rolling was quick, "in proportion to the
+  *Canopus*, as about three to two". No periods in seconds are given.
+- **Sourced, stability of a 74.** Steel (1822), p. 141 (leaf 159, read from the image): the centre of
+  gravity below the metacentre (the metacentric height) was 3 ft 5.1 in in the *Formidable* (98),
+  3 ft 9.2 in in the *Barfleur* (98) and **4 ft 5.7 in in the *Bombay Castle* (74)**.
+- **Not found.** No measured roll period in seconds for any frigate or 74 of the period; no
+  metacentric height for a frigate. Inman and Harland were not seen.
+- **Inference: the period.** Douglas's "each roll in about four seconds" most naturally means one
+  swing from side to side, so a full period of about 8 seconds. As a check, the textbook formula
+  T = 2πk / √(g·GM), with the radius of gyration k taken as 0.35 to 0.40 of the beam (a modern rule
+  of thumb, not sourced here), gives for the *Bombay Castle* (GM 4.48 ft, breadth about 48 ft from
+  Steel's 74) a full period of **9 to 10 seconds**. For a frigate of 38 ft beam with a GM of 3 to 5 ft
+  it gives **7 to 9 seconds**. A model value of **about 8 seconds full period for the Apollo**, a
+  little less for the narrower Thames, fits all three.
+- **Inference: the amplitude.** About 8° each way in a moderate sea in action (Douglas), 7° to 15°
+  in a swell with little wind (1845), and 25° to 45° at the extreme in heavy weather.
+
+---
+
+### 6. Men per gun
+
+- **Sourced, British, the best period table found.** Falconer (1780), "QUARTERS" (local copy
+  `falconer-1780-universal-dictionary.txt`, about line 14320): "The number of men appointed to manage
+  the artillery is always in proportion to the nature of the guns, and the number and condition of
+  the ship's crew. They are, in general, as follow, when the ship is well manned, so as to fight both
+  sides at once occasionally":
+  - 42-pounder: 15
+  - 32-pounder: 13
+  - 24-pounder: 11
+  - **18-pounder: 9**
+  - **12-pounder: 7**
+  - **9-pounder: 6**
+  - 6-pounder: 5
+  - 4-pounder: 4
+  - 3-pounder: 3
+
+  "This number, to which is often added a boy to bring powder to every gun, may be occasionally
+  reduced, and the guns nevertheless well managed." The main note said no British table was found;
+  this one was in a local source all along.
+- **Sourced, how a quarter bill was made.** Glascock, *The Naval Service, or Officer's Manual*
+  (1836; local copy), p. 235: "the crew of each gun and its opposite, are to consist of equal
+  numbers of men from both watches", odd numbers to the starboard watch. His footnote: "When an odd
+  number of men are stationed as the crew of a gun, such as nine, eleven, or thirteen, the odd man
+  should be alternately of the larboard and starboard watch." So 9, 11 and 13 were ordinary crews.
+- **Sourced, the 1843 standard.** *Instructions* (1843), opening section on stationing the men (page not noted): "the complements of all classes of
+  Her Majesty's Ships ... will admit of the crew of each Gun being composed of six persons and the
+  Powderman", any more being "Auxiliaries" for running out and training. The 1858 *Instructions*
+  have exercises "with 14 Men to a Lower, Middle, or Main Deck Gun" and "with 9 Men to an Upper Deck
+  Gun" (the guns of the 1850s).
+- **Carronades.** No British figure found. The French manual (Douglas 1829, p. 163, art. 136) gives
+  four: "Captain of carronade 1, Privates 2, Provider 1", with a "taught breeching" (non-recoil).
+- **Already in the main note.** Douglas (1829), pp. 147-8: in the *Shannon* one crew served a gun
+  and its opposite, and when both sides fought the 2nd captain took the opposite gun.
+- **Not found.** Lavery's *Nelson's Navy* quarter bills, the 1817 committee's exercise, and the
+  Navy Records Society volumes other than *Logs of the Great Sea Fights* (which has none) were not
+  available to me.
+- **Inference.** Falconer's is a "well manned" figure for one gun when the ship could man both
+  sides. For the model: **18-pounder 9 (plus a powder boy), 12-pounder 7, 9-pounder 6**. For a
+  32-pounder carronade, about 4 to 6 men: the French four, plus a powder boy, plus a man or two for
+  the train-ropes. Check against the Apollo's 264: 13 × 9 + 2 × 6 + 7 × 5 ≈ 165 men for one side,
+  which fits the estimate in the main note (section 4.2). The Thames, with 215 men: 13 × 7 + about
+  5 carronades × 4 ≈ 111 for one side.
+
+---
+
+### Sources read for this addendum
+
+- David Steel, *The Elements and Practice of Naval Architecture* (London: Simpkin and Marshall,
+  1822 printing of the 1805 work). https://archive.org/details/elementspractice00stee (tables read
+  from leaves 158, 159, 488, 524 and 550).
+- William James, *The Naval History of Great Britain*, new edn, vol. II (London: Macmillan, 1902).
+  https://archive.org/details/navalhistoryofg02jame
+- Edward Osler, *The Life of Admiral Viscount Exmouth*. https://www.gutenberg.org/ebooks/17929
+- Sir Howard Douglas, *A Treatise on Naval Gunnery*, 2nd edn (London, 1829).
+  https://archive.org/details/in.ernet.dli.2015.109568 ; 4th edn (London, 1855),
+  https://archive.org/details/bub_gb_PK50sbOOfjUC
+- *Instructions for the Exercise and Service of Great Guns, on board Her Majesty's Ships* (London,
+  1843). https://archive.org/details/bub_gb_3JBmvXU0AesC
+- *Instructions for the Exercise and Service of Great Guns, etc., on board Her Majesty's Ships*
+  (1858). https://archive.org/details/instructionsfor00navygoog
+- F. L. Robertson, *The Evolution of Naval Armament* (London, 1921).
+  https://www.gutenberg.org/ebooks/56777
+- John Fincham, *A History of Naval Architecture* (London, 1851).
+  https://archive.org/details/ahistorynavalar00goog
+- J. Bunyard, "The Development of the Naval Truck Gun Carriage" (MA thesis, East Carolina
+  University, 2019).
+  https://thescholarship.ecu.edu/bitstream/handle/10342/7250/BUNYARD-MASTERSTHESIS-2019.pdf
+- Local copies in `docs/references/sources/`: Falconer (1780), "QUARTERS", "PORTS", "CANNON";
+  Brady (1848), p. 384; Hall (1831-33); Glascock (1836), pp. 27, 235; Smyth (1867), "SPUNGE",
+  "QUARTER-SIGHTS".
+- Wikipedia, "Action of 13 January 1797"; theminiaturespage.com, "Guns arc of fire"
+  (http://theminiaturespage.com/boards/msg.mv?id=218769).
+
+Not seen: Gardiner's frigate books, Lavery's *Arming and Fitting* and *Nelson's Navy*, Caruana,
+Harland, Inman, the 1817 exercise, Pipon's narrative in the *Naval Chronicle* vol. VII.

@@ -3,6 +3,8 @@ import { snapshot, FRAME_VERSION } from "../../src/inspect/frame.ts";
 import { issueOrder } from "../../src/orders/orders.ts";
 import { cloneWorld, createWorld, DEFAULT_ORIGIN, envOf, stepWorld, ours } from "../../src/orders/world.ts";
 import { rollAt } from "../../src/sailing/roll.ts";
+import { runOut } from "../../src/orders/guns.ts";
+import { beatToQuarters, CLEAR_FOR_ACTION } from "../../src/orders/quarters.ts";
 import { createObject } from "../../src/objects/objects.ts";
 import { APOLLO } from "../../src/ship/classes/apollo.ts";
 import { F5_WEATHERLINESS, frigateAtSea, hoyUnderWay, sail } from "../orders/support.ts";
@@ -37,6 +39,22 @@ describe("the god-view frame", () => {
       rolls.add(Math.round(pose.roll! * 10));
     }
     expect(rolls.size).toBeGreaterThan(3);
+  });
+
+  it("shows each gun, its stage and whether its port is awash, once the guns are worked, and nothing while all are secured (gunnery.md, D2)", () => {
+    const w = frigateAtSea({ preset: "topsails", windKn: 12, heading: 90, speedKn: 6 }); // fighting sail
+    expect(snapshot(w).ships[0]!.guns).toBeUndefined();
+    beatToQuarters(w);
+    sail(w, CLEAR_FOR_ACTION + 1);
+    runOut(w, "starboard");
+    sail(w, 200);
+    const guns = snapshot(w).ships[0]!.guns!;
+    expect(guns).toHaveLength(44);
+    const g = guns.find((x) => x.id === "upper-starboard-1")!;
+    expect(g).toMatchObject({ kind: "long-18", side: "starboard", deck: "upper", number: 1, stage: "run-out", awash: false });
+    expect(g.x).toBeGreaterThan(0);
+    expect(guns.find((x) => x.id === "upper-larboard-1")!.stage).toBe("secured");
+    expect(JSON.parse(JSON.stringify(guns))).toEqual(guns);
   });
 
   it("shows the station kept: the point he steers for, his reckoning of her against the truth, the speed he wants and his spill (keeping-station.md, K7)", () => {

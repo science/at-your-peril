@@ -40,6 +40,12 @@ describe("the master's sail table", () => {
     expect(classFingerprint(without)).toBe(classFingerprint(APOLLO));
   });
 
+  it("is not made stale by her guns, which play no part in her sailing (gunnery.md, D2)", () => {
+    expect(classFingerprint({ ...APOLLO, armament: [] })).toBe(classFingerprint(APOLLO));
+    const { armament: _, ...without } = APOLLO;
+    expect(classFingerprint(without)).toBe(classFingerprint(APOLLO));
+  });
+
   it("is ignored for a class that has changed since it was made", () => {
     const changed = { ...APOLLO, presets: { ...APOLLO.presets, "new plan": [] } };
     expect(tabledPlan(changed, "all sail", 4, 180)).toBeNull();
