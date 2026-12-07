@@ -14,6 +14,9 @@ You can hoist the cutter out, send her away under her own officer, recall her, a
 again. She signals each turn of her course with flags, and your lookout and signal midshipman
 see, read and answer them: see [Signals](signals.md).
 
+Sending the cutter ahead and following her is an exercise of working up, timed and judged:
+see [Follow the cutter](boat-ahead.md).
+
 ## Hoisting out
 
 - `hoist out the cutter` (or `out cutter`, `get the cutter out`, `lower the cutter`).

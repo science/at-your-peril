@@ -9,7 +9,7 @@ import type { Pt } from "../core/shapes.ts";
 import { OBJECT_KINDS } from "../objects/objects.ts";
 import type { World } from "../orders/world.ts";
 import { waypoint } from "./course.ts";
-import { PENALTY_PER_TOUCH, type Exercise } from "./exercise.ts";
+import { PENALTY_PER_TOUCH, type Exercise, LEAD_ASTERN } from "./exercise.ts";
 import { PARTS } from "./parts.ts";
 import { TRIALS } from "./trials.ts";
 import { ours } from "../orders/world.ts";
@@ -70,6 +70,8 @@ export function trialOrders(world: World, ex = world.exercise): string[] {
     `To the Captain of ${ship}.`,
     ex.kind === "board"
       ? `Whereas ${ship}, lately commissioned, is to exercise her people at laying a vessel aboard under way and boarding her before she joins the Channel Fleet; and whereas the Master Attendant has moored the dockyard hoy for the purpose:`
+      : ex.kind === "lead"
+      ? `Whereas ${ship}, lately commissioned, is to exercise her people at working with her boats before she joins the Channel Fleet; and whereas the Master Attendant has laid a mark boat for the purpose, and the officer of your cutter has been given a course which is not made known to you:`
       : `Whereas ${ship}, lately commissioned, is to be tried under sail off this port before she joins the Channel Fleet, that her qualities may be known and her people exercised; and whereas the Master Attendant has laid buoys for the purpose:`,
   ];
 
@@ -101,6 +103,11 @@ export function trialOrders(world: World, ex = world.exercise): string[] {
     steps.push(`sail between ${a.name} and ${z.name}, which mark the start;`);
     steps.push(`chase ${hoy.name}, ${OBJECT_KINDS[hoy.kind].describe}, now at her buoy ${where({ x: (a.x + z.x) / 2, y: (a.y + z.y) / 2 }, hoy, "the start")}, who will slip and stand away as you cross the start;`);
     steps.push(`lay her aboard, grapple her, and board her.`);
+  } else if (ex.kind === "lead") {
+    const mark = obj(ex.leading.mark);
+    steps.push(`lie to by ${mark.name}, ${OBJECT_KINDS[mark.kind].describe}, hoist out your cutter and send her away;`);
+    steps.push(`follow her ${distanceWords(LEAD_ASTERN)} astern, in her wake, turning where she turns, and answer her signals;`);
+    steps.push(`and when she signals her course completed, recall her and hoist her in.`);
   } else {
     const s = ex.station, o = obj(s.object), hold = Math.round(s.hold / 60);
     if (s.start) {
@@ -115,7 +122,10 @@ export function trialOrders(world: World, ex = world.exercise): string[] {
 
   const terms: string[] = [];
   if (ex.parSail !== "plain sail") terms.push(`You are to sail it under ${ex.parSail}.`);
-  if (ex.limit !== null) terms.push(`You are to complete it in under ${allowedWords(ex.limit)} from crossing the start.`);
+  if (ex.kind === "lead") {
+    terms.push(`Your time runs from the order to hoist her out until she is stowed again${ex.limit !== null ? `, and is to be under ${allowedWords(ex.limit)}` : ""}.`);
+    terms.push(`Every second the ship is out of her station while the boat leads is added to it, and ${PENALTY_PER_TOUCH / 60} minutes for running foul of her or touching ${obj(ex.leading.mark).name}.`);
+  } else if (ex.limit !== null) terms.push(`You are to complete it in under ${allowedWords(ex.limit)} from crossing the start.`);
   if (ex.kind === "course") terms.push(`Touching any buoy or boat adds ${PENALTY_PER_TOUCH / 60} minutes to your time.`);
   const stream = Math.hypot(world.current.east, world.current.north);
   if (stream > 0.05) terms.push(`You will find the stream running ${halfWords(stream / (MILE / 3600))} knots toward the ${compassName(bearingFrom({ x: 0, y: 0 }, { x: world.current.east, y: world.current.north }))}.`);
@@ -127,6 +137,7 @@ export function trialOrders(world: World, ex = world.exercise): string[] {
 /** Where a station lies: the middle of its start line, or the object it is kept by. */
 export function stationPoint(world: World, ex: Exercise): Pt {
   const at = (id: string) => world.objects.find((o) => o.id === id)!;
+  if (ex.kind === "lead") return at(ex.leading.mark);
   const line = ex.kind === "course" ? ex.course.start : ex.kind === "board" ? ex.boarding.start : ex.station.start;
   if (!line) return at((ex as Exercise & { kind: "station" }).station.object);
   const [a, b] = [at(line[0]), at(line[1])];

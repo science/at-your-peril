@@ -3,7 +3,7 @@
  * when she finishes inside the time allowed with every mark rounded. The grade compares her time
  * (penalties included) with par, the master's own time, in the Port Admiral's words.
  */
-import type { Exercise } from "./exercise.ts";
+import { STATION, type Exercise } from "./exercise.ts";
 
 /** Seconds added for each touch of a buoy or boat. */
 export const PENALTY_PER_TOUCH = 15 * 60;
@@ -11,7 +11,26 @@ export const PENALTY_PER_TOUCH = 15 * 60;
 export type Grade = "highly creditable" | "creditable" | "satisfactory";
 export const GRADES: readonly Grade[] = ["satisfactory", "creditable", "highly creditable"];
 /** Why a trial was not accomplished. */
-export type NotDone = "outside the time" | "mark missed" | "abandoned" | "day ended";
+export type NotDone = "outside the time" | "mark missed" | "abandoned" | "day ended" | "boat stove";
+
+/** How following the boat went, beside its time (docs/design/the-boat-ahead.md, model 7). */
+export interface LeadMeasures {
+  /** Seconds to hoist her out (the order to her lying manned alongside) and in (hooking on to stowed); null if not done. */
+  out: number | null;
+  in: number | null;
+  /** Seconds she led after drawing her distance ahead, and those the ship was out of her station (added to her time). */
+  led: number;
+  offStation: number;
+  /** Her turns, and those the ship made where she made them (passing within the station's width of the point). */
+  turns: number;
+  followed: number;
+  /** Her signals, those answered, and the mean seconds from a signal's flying to the answer's (null with none answered). */
+  signals: number;
+  answered: number;
+  answerMean: number | null;
+  /** The times the ship ran foul of her. */
+  blows: number;
+}
 
 /** Creditable is within this much of par. */
 export const CREDITABLE = 1.15;
@@ -32,6 +51,8 @@ export interface TaskResult {
   splits: { leg: number; elapsed: number }[];
   /** The mark still to round when she crossed the finish too soon. */
   missed?: string;
+  /** Following the boat: the station kept, the turns, the signals. */
+  lead?: LeadMeasures;
 }
 
 /** The grade for a finish, or null when it is outside the time allowed. */
@@ -51,8 +72,23 @@ export function betterGrade(a: Grade | null, b: Grade | null): Grade | null {
 function base(ex: Exercise): Omit<TaskResult, "accomplished" | "grade" | "reason" | "elapsed" | "total"> {
   const p = ex.progress;
   return {
-    trial: ex.trial, title: ex.title, penalties: p.penalties, touches: Math.round(p.penalties / PENALTY_PER_TOUCH),
+    trial: ex.trial, title: ex.title, penalties: p.penalties, touches: ex.kind === "lead" ? ex.progress.touches : Math.round(p.penalties / PENALTY_PER_TOUCH),
     par: ex.par, limit: ex.limit, splits: ex.kind === "course" ? ex.progress.splits.map((s) => ({ ...s })) : [],
+    ...(ex.kind === "lead" ? { lead: leadMeasures(ex) } : {}),
+  };
+}
+
+function leadMeasures(ex: Exercise & { kind: "lead" }): LeadMeasures {
+  const p = ex.progress;
+  const waits = p.signals.filter((s) => s.answered !== null).map((s) => s.answered! - s.up);
+  return {
+    out: p.outT !== null && p.startT !== null ? p.outT - p.startT : null,
+    in: p.inT !== null && p.finishT !== null ? p.finishT - p.inT : null,
+    led: p.led, offStation: p.offStation,
+    turns: p.turns.length, followed: p.turns.filter((turn) => turn.nearest <= STATION.width).length,
+    signals: p.signals.length, answered: waits.length,
+    answerMean: waits.length ? waits.reduce((a, b) => a + b, 0) / waits.length : null,
+    blows: p.blows,
   };
 }
 
@@ -68,7 +104,7 @@ export function finishedResult(ex: Exercise): TaskResult {
 }
 
 /** The result of a trial given up, or cut short by the end of the day. */
-export function unfinishedResult(ex: Exercise, why: "abandoned" | "day ended"): TaskResult {
+export function unfinishedResult(ex: Exercise, why: "abandoned" | "day ended" | "boat stove"): TaskResult {
   const missed = ex.kind === "course" ? ex.progress.missed : undefined;
   return {
     ...base(ex), accomplished: false, grade: null, reason: missed ? "mark missed" : why, elapsed: null, total: null,

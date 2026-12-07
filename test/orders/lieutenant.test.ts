@@ -13,7 +13,18 @@ import { issueOrder, issueOrders } from "../../src/orders/orders.ts";
 import { stepWorld, type GameEvent, type World, ours } from "../../src/orders/world.ts";
 import { describeEvent } from "../../src/present/text.ts";
 import { frigateAtSea, sail } from "./support.ts";
-import { boardingOrders } from "../../src/exercise/par.ts";
+import { boardingOrders, leadingOrders } from "../../src/exercise/par.ts";
+
+/** The master's own run of following the cutter, to the end: hoist her out, send her away, keep station, recall her, hoist her in. */
+function followHer(w: World): GameEvent[] {
+  const ev: GameEvent[] = [];
+  leadingOrders(w);
+  for (const end = w.t + 3 * 3600; w.t < end && !ev.some((e) => e.type === "Finished");) {
+    ev.push(...stepWorld(w));
+    leadingOrders(w);
+  }
+  return ev;
+}
 
 /** The master's own boarding of the hoy, to the end: lay her aboard, grapple, boarders away. */
 function boardHer(w: World): GameEvent[] {
@@ -319,9 +330,11 @@ describe("the time allowed", () => {
   for (const trial of Object.keys(TRIALS)) {
     it(`the master sailing the course at his own pace: the first lieutenant has nothing to say (${trial})`, () => {
       const w = createTrial(trial);
-      issueOrder(w, { kind: "make-sail", preset: "plain sail" });
-      issueOrder(w, trial === "bring-to" ? { kind: "bring-to", target: "boat", name: "the mark boat" } : { kind: "sail-course" });
-      const ev = trial === "hoy" ? boardHer(w) : sail(w, 3 * 3600, (types) => types.includes("Finished"));
+      if (trial !== "boat") {
+        issueOrder(w, { kind: "make-sail", preset: "plain sail" });
+        issueOrder(w, trial === "bring-to" ? { kind: "bring-to", target: "boat", name: "the mark boat" } : { kind: "sail-course" });
+      }
+      const ev = trial === "hoy" ? boardHer(w) : trial === "boat" ? followHer(w) : sail(w, 3 * 3600, (types) => types.includes("Finished"));
       expect(ev.some((e) => e.type === "Finished")).toBe(true);
       expect(ev.filter((e) => COURSE_KINDS.includes(e.data?.kind as FindingKind))).toEqual([]);
     });

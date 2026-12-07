@@ -332,3 +332,19 @@ export function flagParts(design: { colors: string[]; pattern: string; pendant?:
     default: return [field];
   }
 }
+
+/**
+ * Following the boat: the part of her wake where the ship's station lies, between `min` and `max`
+ * metres behind the boat measured along the wake (oldest point first; the boat is at its end).
+ * Empty while the wake is shorter than `min`.
+ */
+export function stationSpan(wake: Pt[], boat: Pt, min: number, max: number): Pt[] {
+  const out: Pt[] = [];
+  let behind = 0, ahead = boat;
+  for (let i = wake.length - 1; i >= 0 && behind <= max; i--) {
+    behind += Math.hypot(ahead.x - wake[i]!.x, ahead.y - wake[i]!.y);
+    ahead = wake[i]!;
+    if (behind >= min && behind <= max) out.unshift(ahead);
+  }
+  return out;
+}

@@ -12,10 +12,12 @@ import { knots } from "../core/units.ts";
 import type { Current } from "../sea/effects.ts";
 import { createObject, type ObjectKind, type SeaObject } from "../objects/objects.ts";
 import { APOLLO } from "../ship/classes/apollo.ts";
-import { estimateWeatherliness } from "../orders/orders.ts";
-import { createWorld, type World, ours } from "../orders/world.ts";
+import { estimateWeatherliness, issueOrder } from "../orders/orders.ts";
+import { createOfficers } from "../orders/officers.ts";
+import { FIRST_CUTTER } from "../orders/boats.ts";
+import { createWorld, stepWorld, type World, ours } from "../orders/world.ts";
 import type { Course } from "./course.ts";
-import { boardingExercise, courseExercise, stationExercise, type Exercise } from "./exercise.ts";
+import { boardingExercise, courseExercise, leadingExercise, stationExercise, type Exercise } from "./exercise.ts";
 import { computePar } from "./par.ts";
 
 export const WIND_FROM = 45; // north-east
@@ -40,6 +42,23 @@ export interface Layout {
   exercise: Exercise;
   start: { across: number; up: number; heading: number };
   current?: Current;
+  /** She begins hove to: from `start` she heaves to, and the game opens when she lies to. */
+  hoveTo?: true;
+}
+
+/** Way through the water under which she is taken to be lying to, stopped (m/s): half a knot. */
+export const STOPPED = knots(0.5);
+
+/**
+ * Heave her to and let her settle, then start the game's clock from there: for an exercise that
+ * begins with the ship lying to. Her officers' clocks start with the game.
+ */
+export function lieTo(w: World): void {
+  issueOrder(w, { kind: "heave-to" });
+  for (let i = 0; i < 1200 && ours(w).order; i++) stepWorld(w);
+  for (let i = 0; i < 1200 && Math.abs(ours(w).ship.u) > STOPPED; i++) stepWorld(w); // until the way is off her
+  w.t = 0;
+  w.officers = createOfficers(w);
 }
 
 function world(layout: Layout, seed: number): World {
@@ -53,6 +72,7 @@ function world(layout: Layout, seed: number): World {
   ours(w).ship.x = p.x;
   ours(w).ship.y = p.y;
   if (layout.current) w.current = { ...layout.current };
+  if (layout.hoveTo) lieTo(w);
   w.exercise = layout.exercise;
   return w;
 }
@@ -200,6 +220,17 @@ export const TRIALS: Record<string, TrialSpec> = {
       ],
       exercise: boardingExercise("hoy", "Board the hoy", { vessel: "hoy", buoy: "buoy", start: ["start-l", "start-r"], offWind: HOY_OFF_WIND, speed: knots(HOY_SPEED_KN) }),
       start: { across: 0, up: 7 * CABLE, heading: norm360(WIND_FROM + 180) },
+    }),
+  },
+  boat: {
+    title: "Follow the cutter",
+    describe: "Lying to by the mark boat, hoist out the cutter and send her away. Her officer has a course you are not told: follow her two cables astern, turning where she turns and answering her signals. When she signals her course completed, recall her and hoist her in.",
+    layout: () => ({
+      objects: [buoy("mark-boat", "boat", "the mark boat", 0, 0)],
+      exercise: leadingExercise("boat", "Follow the cutter", { boat: FIRST_CUTTER, mark: "boat", within: 3 * CABLE }),
+      // From here, heaving to carries her on to lie a cable or two to leeward of the mark boat.
+      start: { across: -2.2 * CABLE, up: -1.2 * CABLE, heading: REACH },
+      hoveTo: true,
     }),
   },
 };

@@ -2,8 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   flagParts,
   bodyToWorld, worldToScreen, screenToWorld, shipToScreen, hullOutline, shipDrawScale, yardEnds, studdingSailEnds, foreAftSail,
-  rudderBlade, compassToScreen, windBarbs, leewayArc, forceLength, scaleBar, deadAngle, layLines, laneEdges, rangeBearing, chartGrid, type Camera,
-} from "../../tools/viz/src/geometry.ts";
+  rudderBlade, compassToScreen, windBarbs, leewayArc, forceLength, scaleBar, deadAngle, layLines, laneEdges, rangeBearing, chartGrid, type Camera, stationSpan } from "../../tools/viz/src/geometry.ts";
 
 const cam = (o: Partial<Camera> = {}): Camera => ({ cx: 0, cy: 0, scale: 1, rotation: 0, width: 800, height: 600, ...o });
 const close = (a: { x: number; y: number }, b: { x: number; y: number }) => {
@@ -324,5 +323,25 @@ describe("signal flags (the-boat-ahead.md, G2)", () => {
       { color: "red", poly: [0, 0, 6, 4.5, 0, 9] },
       { color: "red", poly: [12, 0, 6, 4.5, 12, 9] },
     ]);
+  });
+});
+
+describe("the station on the boat's wake", () => {
+  const wake = Array.from({ length: 61 }, (_, i) => ({ x: 0, y: i * 10 })); // 600 m due north; the boat at its end
+  it("is the part of the wake between the least and the greatest distance behind her", () => {
+    const span = stationSpan(wake, { x: 0, y: 600 }, 280, 460);
+    expect(span[0]).toEqual({ x: 0, y: 140 });
+    expect(span.at(-1)).toEqual({ x: 0, y: 320 });
+    expect(span).toHaveLength(19);
+  });
+  it("is measured along the wake, round a turn", () => {
+    const turned = [...wake, ...Array.from({ length: 20 }, (_, i) => ({ x: (i + 1) * 10, y: 600 }))];
+    const span = stationSpan(turned, { x: 200, y: 600 }, 280, 460);
+    expect(span[0]).toEqual({ x: 0, y: 340 });
+    expect(span.at(-1)).toEqual({ x: 0, y: 520 });
+  });
+  it("is empty while her wake is shorter than the least distance", () => {
+    expect(stationSpan(wake.slice(0, 20), { x: 0, y: 190 }, 280, 460)).toEqual([]);
+    expect(stationSpan([], { x: 0, y: 0 }, 280, 460)).toEqual([]);
   });
 });

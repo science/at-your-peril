@@ -448,13 +448,53 @@ ${more("signals.md")}`,
     examples: { commands: ["away the cutter", "answer it", "repeat", "recall the cutter", "status"], replies: [["yes", "yes"], ["no", "no"]] },
   },
   {
+    id: "follow", title: "Follow the cutter", aliases: ["boat-ahead", "ahead", "lead", "leading", "wake", "succession"],
+    summary: "the exercise: hoist out the cutter, follow her and her signals, recall and hoist her in",
+    guide: "boat-ahead.md",
+    body: `FOLLOW THE CUTTER
+
+An exercise of working up's second part. The cutter's officer has a course you are not told:
+  npm start boat                              the exercise alone, hove to by its mark boat
+  npm start working-up -- --station boat      on the board, at its station
+
+What is to be done:
+  hoist out the cutter        the clock starts with this order (help boats). On the board, give
+                              it within three cables of the exercise's mark boat and the
+                              exercise begins of itself; or say begin boat first, anywhere
+  away the cutter             she makes sail and stands away
+  keep station two cables astern of the cutter
+                              the master follows in her wake. Or con her yourself; or say
+                              follow her motions, and the officer of the watch has the helm
+  recall the cutter           when she signals number 70, her course completed (help signals)
+  hoist in the cutter         when she is alongside. Stowed, the clock stops
+  course                      how each part stands, and the time out of station so far
+
+How it is judged:
+  - Your time runs from the order to hoist her out until she is stowed again.
+  - Your station is 1.5 to 2.5 cables behind her, measured along her wake, and within 1.25
+    cables of it. It follows her wake round each turn: turn where she turned, not when.
+  - Every second out of station while she leads is added to your time. The count begins when
+    she has drawn a cable and a half ahead of you, and stops when she lowers her sails.
+  - Running foul of her while she is away adds fifteen minutes: the gravest fault. Touching
+    her alongside on her boat rope is nothing. Touching the mark boat adds fifteen minutes.
+  - A signal not answered costs the minute she stands on waiting for it.
+  - Par is the master's own run, his own time out of station included. Grades as in help
+    trials: at or inside par with nothing touched, highly creditable; within 15 per cent,
+    creditable; inside the time allowed, satisfactory.
+  - If she is stove in hoisting out, the exercise cannot be performed that day.
+  - At the finish the master says how long she was in station, at how many of her turns the
+    ship turned where she turned, and how quickly her signals were answered.
+${more("boat-ahead.md")}`,
+    examples: { commands: ["hoist out the cutter", "away the cutter", "recall the cutter", "course"] },
+  },
+  {
     id: "working-up", title: "Working up", aliases: ["board", "begin", "abandon", "stations", "exercises", "work"],
     summary: "every trial on one sea, in the order you choose: begin, give up, the day's results",
     guide: "working-up.md",
     body: `WORKING UP
 
 The exercises laid out as stations on one sea, to be sailed in the order you choose. The first
-part is the sea trials; the second, the day after they are all done, is boarding the hoy:
+part is the sea trials; the second is boarding the hoy and following the cutter (help follow):
   npm start working-up
 
   board                       each exercise: where it lies, the time allowed, its best, and today
@@ -468,9 +508,9 @@ part is the sea trials; the second, the day after they are all done, is boarding
 How it works:
   - The exercises lie across and down the wind from the rendezvous, two to four miles apart,
     laid from the day's wind, so a weather mark is always to windward. Day one's wind is NE.
-  - Every exercise has a start line (green in the god view). Crossing it toward the course with
-    none in hand begins it and starts the clock: you need not say begin. The rendezvous plays no
-    part in it.
+  - An exercise has a start line (green in the god view). Crossing it toward the course with
+    none in hand begins it and starts the clock: you need not say begin. Following the cutter
+    has a mark boat instead: it begins when you hoist her out within three cables of it.
   - Sail there yourself, or begin it and say "sail the course": the master takes her there,
     over the start line and round.
   - The marks of the exercise in hand keep their plain names ("No. 1", "the mark boat").
@@ -488,7 +528,7 @@ How it works:
     exercise accomplished is not asked for again. Each game begins a new day. --save <name> keeps
     another captain's progress; --no-save keeps none. A replay saves nothing.
   - For testing: npm start working-up -- --station narrows starts her at that start line
-    (--station hoy: the second part).
+    (--station hoy or --station boat: the second part).
 ${more("working-up.md")}`,
     examples: { orders: ["sail the course"], commands: ["board", "begin the narrows", "abandon", "letters", "that will do for today"] },
   },

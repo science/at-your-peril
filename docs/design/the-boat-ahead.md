@@ -278,8 +278,13 @@ brings its god-view layer, its help topic and its player-guide page.
     `src/cli/deck.ts`, `answerOrder` and `askRepeat` in `signals.ts`, the cutter's repeat in
     `boat-officer.ts`; the other orders of the list were built with their steps). Lexicon only:
     Jev and Claude are not changed.
-12. **G5, the station on the board.** Judging, the station in part 2, the god view's flags and
-    lines of sight, and the demo test above.
+12. **G5, the station on the board** (built 2026-12-06: the exercise kind `lead` in
+    `src/exercise/exercise.ts`, `src/orders/boat-seen.ts`, the trial `boat` and the part 2
+    station, par by `leadingOrders` in `par.ts`, the letters, the god view's wake and station
+    band, help topic `follow`, `docs/player/boat-ahead.md`, the demo
+    `test/cli/boat-ahead-demo.test.ts`). Judged from the order to hoist her out until she is
+    stowed, with every second out of station added. The figures chosen are in `decisions.md`.
+    **The plan is built.**
 
 ## The user's decisions (2026-12-06)
 

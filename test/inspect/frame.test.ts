@@ -201,7 +201,7 @@ describe("a sea trial in the frame", () => {
     const w = createBoard(1, { par: false });
     let b = snapshot(w).board!;
     expect(b).toMatchObject({ day: 1, part: 1, partName: "the exercises under sail", wind: 45, rendezvous: { x: 0, y: 0 } });
-    expect(snapshot(createBoard(1, { par: false, part: 2 })).board).toMatchObject({ part: 2, partName: "laying a vessel aboard and boarding her" });
+    expect(snapshot(createBoard(1, { par: false, part: 2 })).board).toMatchObject({ part: 2, partName: "boarding, and working with her boats" });
     expect(b.stations.map((s) => s.id)).toEqual(["windward-leeward", "out-and-back", "triangle", "narrows", "bring-to"]);
     expect(b.stations.every((s) => s.state === "remaining" && s.grade === null)).toBe(true);
     expect(b.orders[0]).toBe("By the Port Admiral at Plymouth.");
@@ -470,5 +470,31 @@ describe("the boats in the frame (the-boat-ahead.md, C4b)", () => {
     expect(snapshot(w).ships[1]!.officer).toBeUndefined();
     sail(w, 120, (t) => t.includes("BoatAlongside"));
     expect(snapshot(w).ships[0]!.boats).toEqual([{ id: "first-cutter", name: "cutter", stage: "afloat", alongside: true }]);
+  });
+});
+
+describe("following the boat in the frame", () => {
+  it("carries her wake, the station's bounds and whether the ship is in it, her turns, signals and the blows", async () => {
+    const { createTrial } = await import("../../src/exercise/trials.ts");
+    const { leadingOrders } = await import("../../src/exercise/par.ts");
+    const { STATION } = await import("../../src/exercise/exercise.ts");
+    const w = createTrial("boat", 1, { par: false });
+    let f = snapshot(w).exercise!;
+    expect(f).toMatchObject({ kind: "lead", title: "Follow the cutter", start: null, finish: null, legs: [], path: [], station: null });
+    expect(f.leading).toMatchObject({ boat: "first-cutter", wake: [], turns: [], station: { ...STATION }, onStation: false, led: 0, offStation: 0, blows: 0, signals: 0, answered: 0 });
+    expect(f.leading!.mark).toEqual({ x: w.objects[0]!.x, y: w.objects[0]!.y });
+    expect(f.progress).toMatchObject({ started: false, elapsed: null });
+    // The master's run, until she has turned once.
+    const ex = w.exercise!;
+    if (ex.kind !== "lead") throw new Error("kind");
+    leadingOrders(w);
+    for (let i = 0; i < 4000 && ex.progress.turns.length === 0; i++) { stepWorld(w); leadingOrders(w); }
+    f = snapshot(w).exercise!;
+    expect(f.progress.started).toBe(true);
+    expect(f.leading!.wake.length).toBeGreaterThan(20);
+    expect(f.leading!.turns).toHaveLength(1);
+    expect(f.leading!.led).toBeGreaterThan(60);
+    expect(f.leading!).toMatchObject({ signals: 1, answered: 1 });
+    expect(f.leading!.wake).not.toBe(ex.progress.wake); // a copy: the frame does not alias the world
   });
 });

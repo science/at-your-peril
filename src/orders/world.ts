@@ -34,6 +34,8 @@ import type { SeaObject } from "../objects/objects.ts";
 import { createContactState, detectContacts, separate, type Body, type ContactState } from "../contact/contact.ts";
 import { stepExercise, type Boarding, type Exercise, type ExerciseEvent } from "../exercise/exercise.ts";
 import { noteFinish, stepBoard, type Board } from "../exercise/board.ts";
+import { boatSeen } from "./boat-seen.ts";
+import { HOIST_OUT } from "../crew/boats.ts";
 import { TRIM_GROUPS, type ShipClass, type ShipState } from "../ship/types.ts";
 import { beaufortForce, probableWaveHeight } from "../weather/beaufort.ts";
 import { createSea, stepSea, type SeaState } from "../weather/sea-state.ts";
@@ -353,16 +355,18 @@ export function stepWorld(world: World): GameEvent[] {
   events.push(...signalled);
   const now = { x: me.ship.x, y: me.ship.y };
   // may begin a trial whose start line she crosses now, or end the day at the rendezvous
-  if (world.board && stepBoard(world, prev, now, touched)) {
+  const hoistingOut = events.some((e) => e.type === "BoatStage" && e.data?.kind === "hoist-out" && e.data.stage === HOIST_OUT[0]!.stage);
+  if (world.board && stepBoard(world, prev, now, touched, hoistingOut)) {
     events.push({ t, type: "DayEnded", significance: 3, data: { how: world.board.ended!.how, letters: world.board.letters.length } });
   }
   if (world.exercise) {
     // How hard a blow is: the closing speed straight into her side, not the hulls sliding past each other.
     const blows = started.map((e) => ({ object: String(e.data!.object), speedKn: Number(e.data!.closingKn ?? e.data!.speedKn) }));
-    const judged = stepExercise(world.exercise, world.objects, prev, now, me.ship.u, DT, t, touched, blows);
+    const boat = world.exercise.kind === "lead" ? boatSeen(world, events, world.exercise.leading.boat) : null;
+    const judged = stepExercise(world.exercise, world.objects, prev, now, me.ship.u, DT, t, touched, blows, boat);
     for (const e of judged) events.push(fromExercise(e));
     if (world.exercise.kind === "board" && judged.some((e) => e.type === "StartCrossed")) events.push(slipQuarry(world, world.exercise.boarding));
-    if (judged.some((e) => e.type === "Finished")) noteFinish(world);
+    if (judged.some((e) => e.type === "Finished" || e.type === "ExerciseFailed")) noteFinish(world);
   }
   events.push(...wearAndTear(world, me, tel));
   events.push(...watchFor(world, tel));
@@ -451,7 +455,10 @@ function slipQuarry(world: World, b: Boarding): GameEvent {
 function contactEvents(world: World, prev: { x: number; y: number; heading: number }): GameEvent[] {
   const { ship, cls } = ours(world), t = world.t;
   const now = { x: ship.x, y: ship.y, heading: ship.heading };
-  const bodies = world.ships.length > 1 ? [...world.objects, ...world.ships.slice(1).map(bodyOf)] : world.objects;
+  // A boat on our boat rope lies against the side by intent, and is hauled in against it: that is no collision.
+  const roped = ours(world).boatRope?.vessel;
+  if (roped) delete world.contacts.touching[roped];
+  const bodies = world.ships.length > 1 ? [...world.objects, ...world.ships.slice(1).filter((v) => v.id !== roped).map(bodyOf)] : world.objects;
   const r = detectContacts(world.contacts, cls.hull, prev, now, DT, bodies);
   return [
     ...r.started.map((c): GameEvent => ({ t, type: "ContactStarted", significance: 2, data: { object: c.object, part: c.part, side: c.side, speedKn: c.speedKn, closingKn: c.closingKn, x: c.at.x, y: c.at.y } })),
@@ -462,6 +469,7 @@ function contactEvents(world: World, prev: { x: number; y: number; heading: numb
 const EXERCISE_SIGNIFICANCE: Record<ExerciseEvent["type"], GameEvent["significance"]> = {
   StartCrossed: 1, MarkRounded: 2, GatePassed: 2, WrongSide: 3, FinishEarly: 2, Finished: 3,
   PenaltyTaken: 1, StationTaken: 1, StationLost: 2, TimeExpired: 3, Struck: 2,
+  LeadBegun: 1, BoatFouled: 3, ExerciseFailed: 3,
 };
 
 function fromExercise(e: ExerciseEvent): GameEvent {

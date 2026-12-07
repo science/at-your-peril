@@ -37,6 +37,11 @@ and time ([Levels](getting-started.md#levels)).
   start line, and you run down toward it. As you cross the line she slips her buoy and stands
   away on a reach at four knots. Chase her, lay her aboard, grapple and board her. See
   [Boarding the hoy](boarding.md).
+- `npm start boat`: follow the cutter. Apollo lies hove to by a mark boat. Hoist out the cutter
+  and send her away; follow her two cables astern round a course her officer has been given,
+  answering her signals; when she signals it completed, recall her and hoist her in. The time
+  runs from the order to hoist her out until she is stowed. See
+  [Follow the cutter](boat-ahead.md).
 
 To sail them all on one sea, in the order you choose, with the day's results kept, see
 [Working up](working-up.md): `npm start working-up`.

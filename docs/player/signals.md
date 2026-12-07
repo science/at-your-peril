@@ -12,7 +12,8 @@ The orders are `answer it`, `repeat` and `recall the cutter`. Everything else on
 what your people do and say without being told.
 
 So far the signals belong to one exercise: the cutter sent away to lead the ship round a course
-(see [The ship's boats](boats.md)).
+(see [The ship's boats](boats.md), and [Follow the cutter](boat-ahead.md) for the exercise and
+how it is judged).
 
 ## The flags
 

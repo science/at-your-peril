@@ -46,12 +46,14 @@ function touchWords(n: number): string {
 function ofResult(world: World, b: Board, r: TaskResult): string {
   const name = called(b, r.trial);
   const allowed = r.limit !== null ? `the ${allowedWords(r.limit)} allowed` : null;
-  const touched = touchWords(r.touches);
+  const touched = r.lead ? "" : touchWords(r.touches);
   if (r.accomplished) {
     const opinion = r.grade === "satisfactory" ? "which is satisfactory" : `which I consider ${r.grade}`;
-    return `${cap(name)} was performed in ${timeWords(r.total!)}${touched ? `, with ${touched}` : ""}${allowed ? `, inside ${allowed}` : ""}, ${opinion}.`;
+    return `${cap(name)} was performed in ${timeWords(r.total!)}${touched ? `, with ${touched}` : ""}${r.lead ? leadCounted(r) : ""}${allowed ? `, inside ${allowed}` : ""}, ${opinion}.${r.lead ? leadFaults(r) : ""}`;
   }
   switch (r.reason) {
+    case "boat stove":
+      return `In ${name}, your boat was stove in hoisting her out, and the exercise could not be performed. You will report to the Master Shipwright for another.`;
     case "outside the time":
       return `${cap(name)} took ${timeWords(r.total!)}${touched ? `, the time for ${touched} included` : ""}, which is outside ${allowed ?? "the time allowed"}.`;
     case "mark missed": {
@@ -63,6 +65,22 @@ function ofResult(world: World, b: Board, r: TaskResult): string {
     default:
       return `${cap(name)} was not completed before the close of the day.`;
   }
+}
+
+/** Following the boat: what her time includes. */
+function leadCounted(r: TaskResult): string {
+  const off = Math.round(r.lead!.offStation);
+  return off >= 60 ? `, ${timeWords(off)} of it for the time she was out of her station astern of the boat` : "";
+}
+
+/** Following the boat: the faults the Port Admiral names, the gravest first. */
+function leadFaults(r: TaskResult): string {
+  const m = r.lead!, out: string[] = [];
+  if (m.blows) out.push(` I observe with the gravest displeasure that the ship ran foul of her own boat${m.blows > 1 ? " more than once" : ""}, for which nothing can excuse the officer who conned her.`);
+  else if (r.touches) out.push(" The mark boat was touched.");
+  if (m.signals > m.answered) out.push(` ${m.signals - m.answered === 1 ? "One of the boat's signals was" : "Several of the boat's signals were"} not answered: her signal midshipman is to be kept where he can read them.`);
+  if (m.turns > m.followed) out.push(" In following a leader in succession a ship is to turn where her leader turned, and not when.");
+  return out.join("");
 }
 
 /** What happened between the exercises: buoys touched on passage, spars carried away, and sails split. */

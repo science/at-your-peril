@@ -15,8 +15,8 @@ import { stepWorld, type GameEvent, ours } from "../../src/orders/world.ts";
 const names = Object.keys(TRIALS);
 
 describe("the sea-trials library", () => {
-  it("has the five trials and the tidal variant", () => {
-    expect(names).toEqual(["windward-leeward", "out-and-back", "out-and-back-tide", "triangle", "narrows", "bring-to", "hoy"]);
+  it("has the five trials and the tidal variant, the hoy, and the boat to follow", () => {
+    expect(names).toEqual(["windward-leeward", "out-and-back", "out-and-back-tide", "triangle", "narrows", "bring-to", "hoy", "boat"]);
   });
 
   it("every trial sets out buoys and names only buoys that are there", () => {
@@ -29,6 +29,7 @@ describe("the sea-trials library", () => {
       const named = ex.kind === "course"
         ? [...ex.course.start, ...ex.course.finish, ...ex.course.legs.flatMap((l) => (l.kind === "mark" ? [l.mark] : l.ends))]
         : ex.kind === "station" ? [ex.station.object, ...(ex.station.start ?? [])]
+        : ex.kind === "lead" ? [ex.leading.mark]
         : [ex.boarding.vessel, ex.boarding.buoy, ...ex.boarding.start];
       for (const id of named) expect(ids.has(id), `${name}: ${id}`).toBe(true);
     }
@@ -206,7 +207,7 @@ describe("judging a trial in the world", () => {
         expect(w.exercise!.progress.started, `${name}${plain ? " with plain sail" : ""}`).toBe(true);
         const ex = w.exercise!;
         // Where she crossed: well inside both ends (a cable-wide margin of 50 m at either end).
-        const [a, b] = (ex.kind === "course" ? ex.course.start : ex.kind === "board" ? ex.boarding.start : ex.station.start!).map((id) => w.objects.find((o) => o.id === id)!);
+        const [a, b] = (ex.kind === "course" ? ex.course.start : ex.kind === "board" ? ex.boarding.start : ex.kind === "station" ? ex.station.start! : []).map((id) => w.objects.find((o) => o.id === id)!);
         const len = Math.hypot(b!.x - a!.x, b!.y - a!.y);
         const f = ((ours(w).ship.x - a!.x) * (b!.x - a!.x) + (ours(w).ship.y - a!.y) * (b!.y - a!.y)) / (len * len);
         expect(f * len, `${name}${plain ? " with plain sail" : ""}`).toBeGreaterThan(50);

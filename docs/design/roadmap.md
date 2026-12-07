@@ -73,7 +73,7 @@ first.
 | # | Milestone | Scope | Demo (acceptance test) |
 |---|---|---|---|
 | 1 | A ship that sails (built) | One calibrated frigate, coded crew, orders, time compression, REPL, god view | Make sail, reach, beat to a mark, heave to |
-| 1.5 | **Sea trials, then working up (now)** | Buoy courses against par (built); working up: every trial on one board, saved progress, grades, the Port Admiral's and the Admiralty's letters (built); next the hulk (`the-hulk.md`), the ship's cutter and signals, then gunnery at a target raft | A day of working up: exercises sailed in any order, the Port Admiral's letter; on a later day the rest, and the Admiralty's letter |
+| 1.5 | **Sea trials, then working up (now)** | Buoy courses against par (built); working up: every trial on one board, saved progress, grades, the Port Admiral's and the Admiralty's letters (built); the hoy to board and the ship's cutter sent ahead with signals (built); next gunnery at a target raft | A day of working up: exercises sailed in any order, the Port Admiral's letter; on a later day the rest, and the Admiralty's letter |
 | 2 | Two ships and the gun | Many ships, perception and contacts, orders against a target, gunnery, damage | Sight, identify, take the gauge, fight; the enemy strikes |
 | 3 | Officers who decide | Decision providers (coded, Jev), officer stats, the officer of the watch | A green officer of the watch opens the action worse |
 | 4 | The game master | Free-text orders, sitreps, adjudication of boarding and surrender, journal | The engagement played by talking; still plays with no API key |

@@ -3,6 +3,74 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-06 (G5: following the cutter as an exercise on the board; the boat ahead is built)
+
+- **A fourth kind of exercise, `lead`.** `Exercise` was course, station (bring to) or board (the
+  hoy); following the cutter is `kind: "lead"` with `Leading { boat, mark, within }` and
+  `LeadingProgress` (`src/exercise/exercise.ts`). The exercise layer may not read the orders
+  layer's vessels, so each step the world hands it a small account of the boat, `BoatSeen`
+  (`src/orders/boat-seen.ts`): what happened to her this step (hoisting out begun, manned, away,
+  hoisting in begun, stowed, stove), where she is once free of her boat rope, whether her officer
+  is leading, which leg he is on, and her signals with whether we answered each.
+  `stepExercise` takes it as a last argument.
+- **The clock.** From the first stage of hoisting out until `BoatStowed`, as the plan says. There
+  is no start line. The master says "I have noted the time, sir: it runs until she is stowed
+  again."
+- **The station, and time out of it.** The plan says the exercise is judged on "time on station"
+  without figures. Chosen: the station is the part of the cutter's wake 1.5 to 2.5 cables behind
+  her, measured along the wake, and within 1.25 cables of it (`STATION`). The ship is placed by
+  the wake point nearest her (`inStation`). Measuring along the wake is what makes "turn where
+  she turned, not when" a rule without a separate test: a ship that turns with the cutter leaves
+  the wake. The width admits the midshipman's quarter station (three points, two cables: 1.1
+  cables off the wake). **Every second out of station while the boat leads is added to the time,
+  one for one.** The count begins when the cutter has first drawn 1.5 cables ahead
+  (`progress.drawn`), because until then no ship can be in station and the minutes would be a
+  fixed charge; it stops when her officer stops leading (number 70, or the recall). These
+  figures are mine and open to change.
+- **Blows.** Running foul of the cutter while she is away (not on her boat rope) costs 15
+  minutes and counts as a touch, so the grade cannot be highly creditable; the Port Admiral's
+  letter calls it the gravest fault. Touching the mark boat costs the same. A boat on our boat
+  rope is no longer a body in collisions at all (`contactEvents` in `world.ts`): hauled in on
+  her line she was being reported as "We've struck something".
+- **The account that does not change the grade** (`TaskResult.lead`, `LeadMeasures`): time led
+  and out of station, turns made where she made them (the ship passed within the station's
+  width of the turning point), signals answered and the mean time to answer, blows. The master
+  says it at the finish, `course` shows it, and the letter names an unanswered signal and a
+  turn cut.
+- **Par is the master's own run** (`leadingOrders` in `src/exercise/par.ts`): heave to, hoist
+  out when the way is under half a knot, away the cutter, keep station two cables astern, recall
+  her when she lies to, hoist her in. His own time out of station is in his par. Over seeds 1 to
+  8 his run of the single trial took 42.7 to 57.7 minutes, of which 0 to 9.6 minutes were out of
+  station (15 to 21 minutes led); he made every turn and never touched her. **His keeping of
+  this station is loose**: under topsails he lets her draw to 2.5 to 3 cables for minutes before
+  making sail. That is keeping station's engine and was not retuned here; tightening it there
+  will lower par and its spread.
+- **The stove boat.** If she is stove in hoisting out, the exercise ends not accomplished
+  (`NotDone` gains "boat stove", event `ExerciseFailed`), and the letter sends the captain to the
+  Master Shipwright for another.
+- **The trial opens hove to** (`Layout.hoveTo`, `lieTo` in `trials.ts`): 2.2 cables across and
+  1.2 to leeward of the mark boat, stepped until the way is under half a knot, then the clock
+  set to zero. `npm start boat` is the single trial.
+- **On the board** it is a station of part 2, "boat", 4500 m across and 800 m to windward of
+  the rendezvous, clear of the hoy's water. It begins when the first stage of hoisting out
+  starts within three cables of its mark boat (`stepBoard`'s `hoistingOut`), or by `begin boat`
+  with the cutter on the booms (refused otherwise, since the time runs from the order to hoist
+  her out). The board's par is measured from the same hove-to start the player is given.
+- **Part 2 is renamed** "boarding, and working with her boats" and now has two exercises. A save
+  with only the hoy done is asked for the boat before the Admiralty writes.
+- **A wording fix found on the way.** `knotsWords` split a speed into whole knots and a fraction
+  before rounding, so 1.9 knots read "one knots". It rounds to the quarter first. The golden
+  hashes of the ten earlier scenarios did not change.
+- **The demo** (`test/cli/boat-ahead-demo.test.ts`) plays the plan's script on the board at seed
+  1: with the master's station and then "follow her motions" the captain finishes within 15 per
+  cent of par, "creditable". At that seed every flag is readable from the wake, so the
+  midshipman's "I cannot make it out" of the plan's item 4 is not in this demo; it is played in
+  `test/cli/signals-demo.test.ts` (G3).
+- **The god view**: `ExerciseFrame.leading` (wake, turns, the station's bounds, `onStation`, the
+  figures); the "course" layer draws the wake, the station as a band on it, green or red, and a
+  ring at each turning point; the Trial panel gives the figures. Golden baseline: an eleventh
+  scenario, `boat`.
+
 ## 2026-12-06 (the level menu)
 
 - **The user's proposal:** launch the game into a menu of levels, with a record of which have

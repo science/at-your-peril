@@ -86,21 +86,22 @@ describe("working up, the demo script", () => {
     // She arrives; the exercises under sail done, the Port Admiral sends her on to the second part: boarding the hoy.
     const arrived = await arrive(s);
     expect(arrived).toMatch(/A letter from the Port Admiral/);
-    expect(arrived).toMatch(/The exercises under sail having been performed to my satisfaction, you will put to sea again tomorrow and exercise your people at boarding the hoy/);
+    expect(arrived).toMatch(/The exercises under sail having been performed to my satisfaction, you will put to sea again tomorrow and exercise your people at boarding the hoy and following the cutter/);
     expect(arrived).not.toMatch(/A letter from the Admiralty/);
     expect(arrived).toMatch(/Shall we stand out again tomorrow, sir/);
     expect(store.saved.at(-1)).toMatchObject({ day: 2, complete: false });
 
-    // Day three: the second part of working up, the hoy its one exercise.
+    // Day three: the second part of working up, the hoy and the cutter its exercises.
     const third = say(s, "tomorrow");
-    expect(third).toMatch(/The third day of working up, and the first of its second part: laying a vessel aboard and boarding her/);
+    expect(third).toMatch(/The third day of working up, and the first of its second part: boarding, and working with her boats/);
     expect(third).toMatch(/moored the dockyard hoy/);
     expect(say(s, "board")).toMatch(/\[ \] Board the hoy/);
+    expect(say(s, "board")).toMatch(/\[ \] Follow the cutter/);
     expect(say(s, "board")).not.toMatch(/Windward and leeward/);
   }, 120_000);
 
-  it("the second part: the hoy laid aboard, grappled and boarded; at the rendezvous, ready for sea, and the Admiralty writes", async () => {
-    const part1 = progressAfter(newProgress("Apollo"), 2, 45, BOARD_STATIONS.filter((x) => x.part === 1).map((x) => done(x.trial)));
+  it("the second part, the cutter followed the day before: the hoy laid aboard, grappled and boarded; at the rendezvous, ready for sea, and the Admiralty writes", async () => {
+    const part1 = progressAfter(newProgress("Apollo"), 2, 45, [...BOARD_STATIONS.filter((x) => x.part === 1).map((x) => done(x.trial)), done("boat")]);
     const s = createSession(createBoard(1, { par: false, progress: part1 }), { scenario: "working-up", seed: 1 });
     const store = memoryStore();
     keepProgress(s, store);

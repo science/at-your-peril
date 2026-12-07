@@ -528,7 +528,7 @@ function boardList(s: Session): string[] {
   return out;
 }
 
-const NOT_DONE: Record<NotDone, string> = { "outside the time": "outside the time allowed", "mark missed": "a mark missed", abandoned: "given up", "day ended": "unfinished at the close of the day" };
+const NOT_DONE: Record<NotDone, string> = { "outside the time": "outside the time allowed", "mark missed": "a mark missed", abandoned: "given up", "day ended": "unfinished at the close of the day", "boat stove": "the boat stove" };
 
 /** `course`: the trial, its legs and how far she has got. */
 function course(s: Session): string[] {
@@ -549,6 +549,15 @@ function course(s: Session): string[] {
   } else if (ex.kind === "board") {
     out.push(`  cross the start line between ${name(ex.boarding.start[0])} and ${name(ex.boarding.start[1])}${ex.progress.started ? " (crossed)" : ""}`);
     out.push(`  chase ${name(ex.boarding.vessel)}, lay her aboard, grapple and board her${ex.progress.taken ? " (taken)" : ex.progress.fast ? " (fast alongside)" : ""}`);
+  } else if (ex.kind === "lead") {
+    const p = ex.progress, t = w.t;
+    const out1 = p.outT !== null ? ` (${duration(p.outT - p.startT!)})` : p.started ? " (in hand)" : "";
+    out.push(`  1. lying to by ${name(ex.leading.mark)}, hoist out the cutter${out1}, and send her away${p.awayT !== null ? " (away)" : ""}`);
+    const station = p.led > 0 ? ` (${p.onStation ? "in station now" : p.awayT !== null && !p.finished && p.inT === null ? "out of station now" : "done"}; ${duration(Math.round(p.offStation))} out of it in ${duration(Math.round(p.led))})` : "";
+    out.push(`  2. follow her two cables astern, turning where she turns, and answer her signals${station}`);
+    const in1 = p.finished ? ` (${duration(p.finishT! - p.inT!)})` : p.inT !== null ? ` (in hand, ${duration(t - p.inT)})` : "";
+    out.push(`  3. when she signals her course completed, recall her and hoist her in${in1}`);
+    if (p.blows) out.push(`  run foul of the cutter: ${p.blows === 1 ? "once" : `${p.blows} times`}`);
   } else {
     out.push(`  heave to within ${Math.round(ex.station.within / 185.2 * 10) / 10} cables of ${name(ex.station.object)} and hold her there ${duration(ex.station.hold)}`);
   }

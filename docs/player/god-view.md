@@ -101,6 +101,14 @@ The layer controls turn each kind of drawing on and off:
   ship to the cutter: green where a hoist could be read, red where it could not, labelled with
   the angle and the reason. A hoist he has looked at and cannot read is tagged "unread" in red.
   See [Signals](signals.md).
+- **Following the cutter** (the exercise, with the "course" layer on): her wake while she leads
+  is a thin line, and the ship's station is a thick band on it, as wide as the station (1¼ cables
+  either side) and lying 1½ to 2½ cables behind her by the wake: green when the ship is in it,
+  red when she is out. Each point where the cutter turned has a ring of the station's width, and
+  is ticked once the ship has passed inside it; until then it shows how far off she has come.
+  The Trial panel says whether the clock is running, how long she has been out of station of
+  the time the cutter has led, the turns made where she made them, her signals answered, and
+  any time the ship ran foul of her. See [Follow the cutter](boat-ahead.md).
 - **Strip charts**: speed (by log and over the ground, with the wind for scale); heading,
   with the helmsman's target and the wind direction; rudder, heel and leeway; and the drive and
   side forces with the spars' strain.

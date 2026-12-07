@@ -134,10 +134,19 @@ describe("the letters between the parts of working up", () => {
     expect(t).not.toMatch(/ready for sea/);
   });
 
-  it("the second part done, she is ready for sea, and the Admiralty writes", () => {
+  it("one exercise of the second part done, the other is still wanted: no letter from the Admiralty yet", () => {
     const w = board(only(...PART1));
     expect(w.board!.part).toBe(2);
     w.board!.results.push(result("hoy"));
+    const ls = dayLetters(w);
+    expect(ls.map((l) => l.from)).toEqual(["the Port Admiral"]);
+    expect(text(ls[0]!.paragraphs)).toMatch(/You will exercise your ship's company further at following the cutter before I can report her ready for sea\./);
+  });
+
+  it("the second part done, she is ready for sea, and the Admiralty writes", () => {
+    const w = board(only(...PART1));
+    expect(w.board!.part).toBe(2);
+    w.board!.results.push(result("hoy"), result("boat"));
     const ls = dayLetters(w);
     expect(ls.map((l) => l.from)).toEqual(["the Port Admiral", "the Admiralty"]);
     expect(text(ls[0]!.paragraphs)).toMatch(/ready for sea/);

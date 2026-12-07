@@ -27,7 +27,8 @@ import { unfinishedResult, type TaskResult } from "./result.ts";
 import { newProgress, progressAfter, type Letter, type Progress } from "./progress.ts";
 import { BOARD_STATIONS, hoyOffWind, partFor } from "./parts.ts";
 import { dayLetters } from "./letters.ts";
-import { allowedFor, startPose, TRIALS, WIND_FROM, WIND_KN } from "./trials.ts";
+import { allowedFor, lieTo, startPose, TRIALS, WIND_FROM, WIND_KN } from "./trials.ts";
+import { boatName } from "../orders/boats.ts";
 
 const CABLE = 185.2;
 
@@ -105,6 +106,7 @@ function namespaced(ex: Exercise, sid: string): Exercise {
     e.station.object = ns(e.station.object);
     if (e.station.start) e.station.start = e.station.start.map(ns) as [string, string];
   }
+  else if (e.kind === "lead") e.leading.mark = ns(e.leading.mark);
   else if (e.kind === "board") {
     const b = e.boarding;
     b.vessel = ns(b.vessel);
@@ -168,6 +170,7 @@ export function createBoard(seed = 1, opts: { day?: number; wind?: number; par?:
   if (opts.par !== false) {
     for (const s of stations) {
       const pw = boardWorld(seed, wind, objects, s.start);
+      if (TRIALS[s.id]!.layout().hoveTo) lieTo(pw); // as placeAtStation leaves her
       pw.exercise = structuredClone(s.exercise);
       const par = computePar(pw).time;
       s.exercise.par = par;
@@ -185,6 +188,7 @@ export function placeAtStation(world: World, id: string): void {
   ours(world).ship.y = s.start.y;
   ours(world).ship.heading = s.start.heading;
   orderHelm(ours(world).crew, { kind: "course", heading: s.start.heading });
+  if (TRIALS[s.id]?.layout().hoveTo) lieTo(world); // an exercise that begins with her lying to
 }
 
 /** The trial in hand: begun and not yet finished or given up. */
@@ -209,6 +213,9 @@ export function beginStation(world: World, id: string): string | null {
   const cur = trialInHand(world);
   if (cur && cur.progress.started && cur.trial !== id) return `We're in the middle of ${lowerFirst(cur.title)}, sir. Shall we give it up first?`;
   if (cur && cur.progress.started) return `We're sailing ${lowerFirst(cur.title)} now, sir.`;
+  if (s.exercise.kind === "lead" && ours(world).boats.boats[s.exercise.leading.boat]?.stage !== "stowed") {
+    return `The ${boatName(ours(world).cls, s.exercise.leading.boat)} is to be on the booms when the exercise begins, sir: the time runs from the order to hoist her out.`;
+  }
   world.exercise = structuredClone(s.exercise);
   return null;
 }
@@ -236,11 +243,12 @@ const ARRIVED = CABLE;
 
 /**
  * One step on the board, before the trial is judged: arriving at the rendezvous under orders to
- * make for it ends the day; a start line crossed with no trial in hand begins that trial; and a
+ * make for it ends the day; a start line crossed with no trial in hand begins that trial, and so
+ * does hoisting out the cutter by the mark boat of the exercise of following her; and a
  * touch of a buoy outside the trial in hand is noted as on passage. Once the day has ended nothing
  * more happens on the board. Returns true on the step the day ends.
  */
-export function stepBoard(world: World, p0: Pt, p1: Pt, touched: string[]): boolean {
+export function stepBoard(world: World, p0: Pt, p1: Pt, touched: string[], hoistingOut = false): boolean {
   const b = world.board;
   if (!b || b.ended) return false;
   const o = ours(world).order?.spec;
@@ -253,12 +261,19 @@ export function stepBoard(world: World, p0: Pt, p1: Pt, touched: string[]): bool
   for (const id of touched) if (stationOf(id) && !marks.includes(id)) b.passage.push({ object: id, t: world.t });
   if (inHand) return false;
   for (const s of b.stations) {
-    if (crossesExerciseStart(s.exercise, world.objects, p0, p1)) {
+    if (crossesExerciseStart(s.exercise, world.objects, p0, p1) || (hoistingOut && liesBy(world, s.exercise, p1))) {
       world.exercise = structuredClone(s.exercise);
       return false;
     }
   }
   return false;
+}
+
+/** Following the boat begins of itself when she is hoisted out with the ship lying by the station's mark boat. */
+function liesBy(world: World, ex: Exercise, at: Pt): boolean {
+  if (ex.kind !== "lead") return false;
+  const mark = world.objects.find((o) => o.id === ex.leading.mark);
+  return !!mark && Math.hypot(mark.x - at.x, mark.y - at.y) <= ex.leading.within;
 }
 
 /**

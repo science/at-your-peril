@@ -21,7 +21,7 @@ buoy courses with collisions, judging, penalties and par, is built, and so are o
 notice: the master's judgement of sail and his warnings of danger on the course, and the first
 lieutenant's watch on the trial's objectives. Next is working up (`docs/design/working-up.md`):
 all the trials as stations on one board, saved progress, grades and the Port Admiral's letters,
-then a hulk to grapple and the ship's cutter sent ahead with flag signals; then gunnery (Part
+a hoy to board and the ship's cutter sent ahead with flag signals (all built); then gunnery (Part
 D); after that, two ships and the gun (`roadmap.md`). The
 stack is TypeScript, Vitest, and later the Anthropic TypeScript SDK (LLM game master) and the
 TypeSafe SDK (Jev decision model).
@@ -173,7 +173,7 @@ Record new decisions in `docs/design/decisions.md` as they are made.
   nearly all the first lieutenant's "we gain nothing on the mark". `npx tsx
   src/cli/lieutenant-corpus.ts import` reads the labels back. Their UAT journals under
   `journal/`: read them with the report after a session of play.
-- **The boat ahead (approved 2026-12-06, being built):** `docs/design/the-boat-ahead.md`, C3 to
+- **Done 2026-12-06 (the boat ahead, C3 to C5 and G2 to G5):** `docs/design/the-boat-ahead.md`, C3 to
   C5 and G2 to G5, in the worktree `boat-ahead` beside keeping station. The user's decisions are
   at its end; they added that the signal midshipman tells the captain when the cutter's flags
   cannot be read, and why (G3). The golden-hash check is committed (`scripts/golden.ts`,
@@ -223,9 +223,21 @@ Record new decisions in `docs/design/decisions.md` as they are made.
   (`askRepeat`: the interrogative pendant; the cutter makes her signal again, once for each
   turn), deck orders in `src/cli/deck.ts`, read offline only. Jev and Claude are not taught any
   of the boat's orders, as the approved plan says (a change to them needs a paid re-record);
-  "follow her motions" is read by the lexicon. Next: G5 (the station on the working-up board,
-  part 2 beside the hoy; judging; par as the master's own run; the acceptance demo
-  `test/cli/boat-ahead-demo.test.ts`). **Open for the user** (decisions.md, 2026-12-06): the frigate's jib and
+  "follow her motions" is read by the lexicon. G5 built: following the cutter as an exercise
+  (`kind: "lead"` in `src/exercise/exercise.ts`; the world tells it of the boat through
+  `BoatSeen`, `src/orders/boat-seen.ts`). `npm start boat` opens hove to by a mark boat
+  (`Layout.hoveTo`, `lieTo`); on the board it is the station `boat` of part 2 ("boarding, and
+  working with her boats"), begun by hoisting out within three cables of its mark boat or by
+  `begin boat`. The time runs from the order to hoist her out until she is stowed; every second
+  out of station while she leads is added (`STATION`: 1.5 to 2.5 cables behind her along her
+  wake, within 1.25 of it, counted once she has drawn 1.5 cables ahead); running foul of her
+  costs 15 minutes; a stove boat ends it not accomplished. Par is the master's own run
+  (`leadingOrders` in `par.ts`). `TaskResult.lead` carries the account (station, turns,
+  signals); the god view draws the wake and the station band; help topic `follow`,
+  `docs/player/boat-ahead.md`; demo `test/cli/boat-ahead-demo.test.ts`. The plan is built.
+  **Found, for keeping station:** the master keeps the station astern of the cutter loosely (0
+  to 10 minutes out of it on his own run, over eight seeds), so par varies from 43 to 58
+  minutes. **Open for the user** (decisions.md, 2026-12-06): the frigate's jib and
   spanker are hauled across the centreline as the wind draws aft; fixed for the cutter only
   (`rig.leeSheets`), because fixing the frigate moves her figures.
 - **Next:** working up (`docs/design/working-up.md`, approved 2026-12-04), in its order: W1
@@ -235,7 +247,7 @@ Record new decisions in `docs/design/decisions.md` as they are made.
   `src/exercise/progress.ts`, `src/cli/saves.ts`, `saves/<name>.json`, `--save`, `--no-save`,
   the progress in the command log's header), W4 the day's end and the letters (built:
   `src/exercise/letters.ts`, `endDay`, `letters`, `tomorrow`); the hulk (B2 to B5) was replaced by
-  the hoy (built); C1 to C5 the boat: C1 built 2026-12-05 (`world.ships[]`, `ours(world)` is the
+  the hoy (built); C1 to C5 the boat and G2 to G5 signals (built, see above): C1 built 2026-12-05 (`world.ships[]`, `ours(world)` is the
   player's ship, each other ship with her own crew, orders, RNG and `events`; `addVessel`;
   `issueOrder(world, spec, vessel)`), then C2 the research (`docs/references/ships-boats.md`,
   `docs/references/signals.md`), C3 the cutter class; G2 to G5 signals. Then gunnery in full (Part D: firing, reload, trajectory, dismounting, the
@@ -289,7 +301,8 @@ are fair game.
   may be given in plain speech ("set a course ESE 9.3 cables", "wear, then steer south"). With
   keys present, lines the lexicon cannot place go to Jev and Claude; `--offline` stops that. The
   sea trials are scenarios too (`working-up` holds them all on one sea): `out-and-back`, `out-and-back-tide`, `windward-leeward`,
-  `triangle`, `narrows`, `bring-to`. `sail-drill` is all plain sail in a wind rising from force 4
+  `triangle`, `narrows`, `bring-to`, and of working up's second part `hoy` (board the hoy) and `boat`
+  (follow the cutter; she opens hove to by its mark boat). `sail-drill` is all plain sail in a wind rising from force 4
   to force 7 within the hour, to try every way of working the sails.
 - `npx tsx src/cli/journal.ts [files...]`: the UAT report on the parse journals that `npm start`
   writes to `journal/` (gitignored): lines not understood and what came next, questions asked
@@ -423,10 +436,10 @@ These project-specific rules apply on top of the cycle above:
 `./scripts/test.sh unit|typecheck|trials|viz`. For a single file, `npx vitest run <path>`. Do not
 run test runners by hand when the script covers them.
 
-**Test counts** (keep these current when adding tests): 2627 in 137 files, plus 20 browser tests and
-1 live Jev test skipped by default: architecture 4, cli 206, command 1430, contact 13, core 60, crew
-124, exercise 99, inspect 35, objects 11, orders 362, present 25, sailing 86, scripts 7, sea 6, ship 41,
-time 14, trials 39, viz 53, weather 12.
+**Test counts** (keep these current when adding tests): 2658 in 140 files, plus 21 browser tests and
+1 live Jev test skipped by default: architecture 4, cli 208, command 1430, contact 13, core 60, crew
+124, exercise 123, inspect 36, objects 11, orders 363, present 25, sailing 86, scripts 7, sea 6, ship 41,
+time 14, trials 39, viz 56, weather 12.
 
 Tests that are slow, costly or that call external services must be **skipped by default** and
 gated behind an environment variable.

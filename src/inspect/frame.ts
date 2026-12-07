@@ -38,6 +38,7 @@ import type { Pt } from "../core/shapes.ts";
 import type { StationMode, StationTask } from "../crew/station.ts";
 import { trackedVessel } from "../orders/tracked.ts";
 import { legRay, waypoint } from "../exercise/course.ts";
+import { STATION } from "../exercise/exercise.ts";
 import { boardOrders, stationPoint, trialOrders } from "../exercise/orders.ts";
 import { bestResult, type Grade, type TaskResult } from "../exercise/result.ts";
 import { PARTS, trialInHand } from "../exercise/board.ts";
@@ -170,7 +171,7 @@ export interface ExerciseFrame {
   trial: string;
   title: string;
   /** "board" (added 2026-12-05): chase the hoy and board her; `station` is null, `boarding` says how it stands. */
-  kind: "course" | "station" | "board";
+  kind: "course" | "station" | "board" | "lead";
   /** Start and finish lines' ends; a station has a start line (if any) and no finish. */
   start: [Pt, Pt] | null;
   finish: [Pt, Pt] | null;
@@ -183,6 +184,16 @@ export interface ExerciseFrame {
   station: { at: Pt; within: number; hold: number; maxSpeed: number } | null;
   /** For a boarding (added 2026-12-05): the quarry's id, and whether she is fast alongside and taken. */
   boarding?: { vessel: string; fast: boolean; taken: boolean };
+  /**
+   * For following the boat (added 2026-12-06): her wake while she leads, where she turned and how near the
+   * ship has come to each point, the station's bounds (m), whether the ship is in it, and the seconds led
+   * and out of station.
+   */
+  leading?: {
+    boat: string; mark: Pt; wake: Pt[]; turns: { x: number; y: number; nearest: number }[];
+    station: { min: number; max: number; width: number }; onStation: boolean; led: number; offStation: number;
+    blows: number; signals: number; answered: number;
+  };
   progress: {
     started: boolean;
     /** The leg in hand (index into legs; legs.length once all are done). */
@@ -651,6 +662,18 @@ function exerciseFrame(world: World): ExerciseFrame | null {
       path: line ? [{ x: (line[0].x + line[1].x) / 2, y: (line[0].y + line[1].y) / 2 }, at(ex.station.object)] : [],
       station: { at: at(ex.station.object), within: ex.station.within, hold: ex.station.hold, maxSpeed: ex.station.maxSpeed },
       progress: { started: p.started, leg: 0, elapsed, penalties: p.penalties, finished: p.finished, total, splits: [], held: ex.progress.heldFor },
+    };
+  }
+  if (ex.kind === "lead") {
+    const lp = ex.progress;
+    return {
+      ...base, kind: "lead", start: null, finish: null, legs: [], clearance: 0, path: [], station: null,
+      leading: {
+        boat: ex.leading.boat, mark: at(ex.leading.mark), wake: lp.wake.map((q) => ({ ...q })), turns: lp.turns.map((q) => ({ ...q })),
+        station: { ...STATION }, onStation: lp.onStation, led: lp.led, offStation: lp.offStation,
+        blows: lp.blows, signals: lp.signals.length, answered: lp.signals.filter((x) => x.answered !== null).length,
+      },
+      progress: { started: p.started, leg: 0, elapsed, penalties: p.penalties, finished: p.finished, total, splits: [], held: null },
     };
   }
   const c = ex.course;

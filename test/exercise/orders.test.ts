@@ -71,7 +71,7 @@ describe("the orders for boarding the hoy", () => {
     expect(t).not.toMatch(/laid buoys/);
   });
 
-  it("on the board's second part: the Port Admiral orders laying a vessel aboard, the hoy his one exercise so far", async () => {
+  it("on the board's second part: the Port Admiral orders laying a vessel aboard and working with her boats, the hoy and the cutter", async () => {
     const { createBoard } = await import("../../src/exercise/board.ts");
     const { boardOrders } = await import("../../src/exercise/orders.ts");
     const w = createBoard(1, { par: false, part: 2 });
@@ -79,7 +79,9 @@ describe("the orders for boarding the hoy", () => {
     expect(t).toMatch(/laying a vessel aboard/);
     expect(t).toMatch(/moored the dockyard hoy/);
     expect(t).not.toMatch(/laid buoys/);
+    expect(t).toMatch(/and at working with her boats/);
     expect(t).toMatch(/1\. Board the hoy/);
-    expect(t).not.toMatch(/2\. /);
+    expect(t).toMatch(/2\. Follow the cutter/);
+    expect(t).not.toMatch(/3\. /);
   });
 });

@@ -433,8 +433,8 @@ in `CLAUDE.md` are kept current.
    - G3: the lookout and the midshipman, legibility and the answering pennant, the frigate's
      recall and the boat's officer seeing it;
    - G4: the orders;
-   - G5: the boat station on the board, judged from hoisting out to hoisting in, the god view's
-     flags and boats, and a demo test.
+   - G5 (built 2026-12-06): the boat station on the board, judged from hoisting out to hoisting
+     in, the god view's flags and boats, and a demo test (`test/cli/boat-ahead-demo.test.ts`).
 9. **Part D, gunnery,** as planned in the sea trials plan, added to the board as a station.
 
 ## Decisions (taken as recommended unless the user says otherwise)

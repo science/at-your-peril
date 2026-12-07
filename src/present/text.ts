@@ -12,6 +12,7 @@ import { exerciseObjects } from "../exercise/exercise.ts";
 import { compassName, describeRelative } from "../core/angles.ts";
 import { beaufortName } from "../weather/beaufort.ts";
 import type { GameEvent, World } from "../orders/world.ts";
+import type { LeadMeasures } from "../exercise/result.ts";
 import { cablesWords, describeOrder, minutesWords, sectionName, stationWords, type CaptainView } from "./view.ts";
 import { trackedVessel } from "../orders/tracked.ts";
 import type { StationAt } from "../crew/station.ts";
@@ -118,7 +119,7 @@ function vesselName(world: World, id: unknown): string {
 
 /** A speed as said aloud, to the quarter knot: "four knots", "three and a half knots". */
 export function knotsWords(kn: number): string {
-  const whole = Math.floor(kn), part = Math.round((kn - whole) * 4);
+  const quarters = Math.round(kn * 4), whole = Math.floor(quarters / 4), part = quarters % 4;
   const n = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"][whole] ?? String(whole);
   const frac = ["", " and a quarter", " and a half", " and three quarters"][part] ?? "";
   if (whole === 0 && part) return `${["", "a quarter of a", "half a", "three quarters of a"][part]} knot`;
@@ -177,7 +178,8 @@ export function describeEvent(e: GameEvent, world: World): string | null {
     case "CloseQuarters": return `${cap(objectName(world, d.object))} close aboard, ${bearingWords(world, d.object)}, sir! Her course will touch it.`;
     case "MarkReached": return null; // reported through the order
     case "ContactStarted": {
-      const name = world.objects.some((o) => o.id === d.object) ? objectName(world, d.object) : "something";
+      const vessel = world.ships.find((v) => v.id === d.object);
+      const name = world.objects.some((o) => o.id === d.object) ? objectName(world, d.object) : vessel ? `the ${vessel.ship.name}` : "something";
       const side = d.side ? String(d.side) : "";
       switch (d.part) {
         case "stem": return `We've run down ${name}, sir, fair on the stem!`;
@@ -226,7 +228,12 @@ export function describeEvent(e: GameEvent, world: World): string | null {
     case "GatePassed": return `Through the gate, sir: ${duration(Number(d.elapsed))}.`;
     case "WrongSide": return `We've gone the wrong side of ${objectName(world, d.mark)}, sir! It's to be left to ${d.side}. We must go back round it.`;
     case "FinishEarly": return `That's the line, sir, but ${objectName(world, d.next)} is still to round.`;
+    case "LeadBegun": return "I have noted the time, sir: it runs until she is stowed again.";
+    case "BoatFouled": return `We have run foul of our own ${world.ships.find((v) => v.id === d.object)?.ship.name ?? "boat"}, sir!`;
+    case "ExerciseFailed": return "Without her the exercise cannot be performed, sir.";
     case "PenaltyTaken": {
+      const boat = world.ships.find((v) => v.id === d.object);
+      if (boat) return `${cap(minutesWords(Number(d.seconds)))} added for running foul of the ${boat.ship.name}, sir.`;
       const vessel = !!world.objects.find((o) => o.id === d.object)?.motion; // the quarry is struck, not touched
       return `${cap(minutesWords(Number(d.seconds)))} added for ${vessel ? "striking" : "touching"} ${objectName(world, d.object)}, sir.`;
     }
@@ -235,9 +242,12 @@ export function describeEvent(e: GameEvent, world: World): string | null {
     case "StationLost": return "She's drifted off her station, sir.";
     case "Finished": {
       const elapsed = Number(d.elapsed), pen = Number(d.penalties), total = Number(d.total);
-      const time = `${duration(elapsed)}${pen > 0 ? `, and ${duration(pen)} for touching marks: ${duration(total)}` : ""}`;
+      const ex = world.exercise;
+      const lead = ex?.kind === "lead" ? ex.result?.lead ?? null : null;
+      const time = lead ? `${duration(elapsed)}${pen > 0 ? `, and ${leadPenaltyWords(lead, pen)}: ${duration(Math.round(total))}` : ""}`
+        : `${duration(elapsed)}${pen > 0 ? `, and ${duration(pen)} for touching marks: ${duration(total)}` : ""}`;
       const limit = world.exercise?.limit ?? null, par = world.exercise?.par ?? null;
-      const remark = par === null ? "" : ` ${againstPar(total, par)}`;
+      const remark = (par === null ? "" : ` ${againstPar(total, par)}`) + (lead ? ` ${leadRemark(lead)}` : "");
       if (limit === null) return `Finished, sir! ${time}.${remark}`;
       return d.withinLimit === false
         ? `Finished, sir: ${time}, outside the ${allowedWords(limit)} allowed.${remark}`
@@ -280,6 +290,31 @@ export function duration(seconds: number): string {
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 /** The master sets her time against his own: "That's four minutes inside my own time." */
+/** Following the boat: what the seconds added were for. */
+function leadPenaltyWords(m: LeadMeasures, penalties: number): string {
+  const off = Math.round(m.offStation), touches = Math.round(penalties - m.offStation);
+  const parts: string[] = [];
+  if (off > 0) parts.push(`${duration(off)} for the time out of her station`);
+  if (touches > 0) parts.push(`${duration(touches)} for ${m.blows ? "running foul of the boat" : "touching the mark boat"}`);
+  return parts.join(", and ");
+}
+
+/** Following the boat: the master's account of the station kept, the turns and the signals. */
+export function leadRemark(m: LeadMeasures): string {
+  const said: string[] = [];
+  if (m.led > 0) said.push(`She was in her station ${duration(Math.round(m.led - m.offStation))} of the ${duration(Math.round(m.led))} the boat led us`);
+  if (m.turns > 0) said.push(m.followed === m.turns ? `turned where she turned at ${m.turns === 1 ? "her one turn" : `each of her ${numberWord(m.turns)} turns`}` : `turned where she turned at ${numberWord(m.followed)} of her ${numberWord(m.turns)} turns`);
+  if (m.signals > 0) {
+    said.push(m.answered === 0 ? `answered none of her ${numberWord(m.signals)} signals`
+      : `answered ${m.answered === m.signals ? (m.signals === 1 ? "her signal" : `each of her ${numberWord(m.signals)} signals`) : `${numberWord(m.answered)} of her ${numberWord(m.signals)} signals`}, in ${Math.round(m.answerMean ?? 0)} seconds on the average`);
+  }
+  if (!said.length) return "";
+  return `${said.length > 1 ? `${said.slice(0, -1).join("; ")}; and ${said[said.length - 1]}` : said[0]}, sir.`;
+}
+
+const SMALL_NUMBERS = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"];
+const numberWord = (n: number) => SMALL_NUMBERS[n] ?? String(n);
+
 function againstPar(total: number, par: number): string {
   const m = Math.round(Math.abs(total - par) / 60);
   if (m === 0) return "That's my own time, to the minute.";

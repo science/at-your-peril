@@ -581,6 +581,13 @@ function trialPanel(frame: Frame): void {
     rows.push(`<div>start: ${p.started ? "crossed" : "<i>next</i>"}</div>`);
     rows.push(`<div>the hoy: ${hoy?.motion?.state ?? "?"}${hoy?.motion?.state === "under way" ? `, ${(hoy.motion.speed / 0.514444).toFixed(1)} kn` : ""}</div>`);
     rows.push(`<div>${ex.boarding?.taken ? "<b>taken</b>" : ex.boarding?.fast ? "fast alongside" : p.started ? "<i>chase her, lay her aboard</i>" : "—"}</div>`);
+  } else if (ex.kind === "lead" && ex.leading) {
+    const l = ex.leading, cables = (m: number) => (m / 185.2).toFixed(1);
+    rows.push(`<div>clock: ${p.started ? "running since the order to hoist her out" : "<i>starts with “hoist out the cutter”</i>"}</div>`);
+    rows.push(`<div>station: ${cables(l.station.min)} to ${cables(l.station.max)} cables behind her by her wake, within ${cables(l.station.width)} of it</div>`);
+    rows.push(`<div>${l.led > 0 ? `<b>${l.onStation ? "in station" : p.finished ? "done" : "out of station or not leading"}</b>: out of it ${t(Math.round(l.offStation))} of ${t(Math.round(l.led))} led` : "she has not yet drawn her distance ahead"}</div>`);
+    rows.push(`<div>turns made where she made them: ${l.turns.filter((x) => x.nearest <= l.station.width).length} of ${l.turns.length}</div>`);
+    rows.push(`<div>her signals answered: ${l.answered} of ${l.signals}${l.blows ? `; <b>run foul of her ${l.blows}×</b>` : ""}</div>`);
   } else if (ex.station) {
     rows.push(`<div>station: within ${Math.round(ex.station.within)} m, under ${ex.station.maxSpeed} m/s, for ${ex.station.hold} s</div>`);
     rows.push(`<div>held: ${Math.round(p.held ?? 0)} s</div>`);

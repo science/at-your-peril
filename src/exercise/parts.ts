@@ -21,12 +21,15 @@ export const BOARD_STATIONS: readonly { trial: string; short: string; called: st
   { trial: "bring-to", short: "bring to", called: "bringing to by the mark boat", across: 0, up: 3000, part: 1 },
   // The second part: the hoy's buoy a mile and a half down the wind, so the chase has the open sea to leeward.
   { trial: "hoy", short: "hoy", called: "boarding the hoy", across: 0, up: -2800, part: 2 },
+  // Following the cutter: its mark boat across the wind and a little to windward, so her reaches (two miles of
+  // them at most, across the wind) keep half a mile clear of the rendezvous and of the hoy's buoys.
+  { trial: "boat", short: "boat", called: "following the cutter", across: 4500, up: 800, part: 2 },
 ];
 
 /** What each part of working up is, as the letters and orders name it. */
 export const PARTS: Record<number, { name: string; orders: string }> = {
   1: { name: "the exercises under sail", orders: "to be exercised under sail off this port before she joins the Channel Fleet, that her qualities may be known and her people exercised; and whereas the Master Attendant has laid buoys for the purpose" },
-  2: { name: "laying a vessel aboard and boarding her", orders: "now to exercise her people at laying a vessel aboard under way and boarding her before she joins the Channel Fleet; and whereas the Master Attendant has moored the dockyard hoy for the purpose, her people to slip and stand away as you come down on her" },
+  2: { name: "boarding, and working with her boats", orders: "now to exercise her people at laying a vessel aboard under way and boarding her, and at working with her boats, before she joins the Channel Fleet; and whereas the Master Attendant has moored the dockyard hoy for the purpose, her people to slip and stand away as you come down on her, and has laid a mark boat by which your cutter is to be hoisted out" },
 };
 const LAST_PART = Math.max(...BOARD_STATIONS.map((s) => s.part));
 

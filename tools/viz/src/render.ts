@@ -8,8 +8,7 @@ import {
   flagParts,
   chartGrid, compassToScreen, objectRadiusPx, roundingArc, deadAngle, forceLength, foreAftSail, hullOutline, hullHalf, laneEdges, layLines, leewayArc, rangeBearing, rudderBlade,
   scaleBar, shipDrawScale, shipToScreen, windBarbs, worldToScreen, yardEnds, studdingSailEnds, type Camera, type ForceScale, type Pt, type ScaleMode,
-  vesselDrawScale, alongsidePose,
-} from "./geometry.ts";
+  vesselDrawScale, alongsidePose, stationSpan } from "./geometry.ts";
 import type { PlacedEvent, TrackPoint } from "./store.ts";
 import { bearingLabel, markPoints, shipLabel, type BearingMarks } from "./bearings.ts";
 
@@ -149,6 +148,7 @@ export function draw(s: Scene, d: DrawInput): void {
   // Recordings made before trials were added have no exercise or objects.
   if (L.board !== false && frame.board) drawBoard(s, c, frame.board);
   if (L.course && frame.exercise) drawCourse(s, c, frame.exercise);
+  if (L.course && frame.exercise?.leading) drawLeading(s, c, frame.exercise.leading, frame.ships?.find((v) => v.id === frame.exercise!.leading!.boat)?.pose ?? null);
   if (L.nav && ship.nav.aim) drawAim(s, c, ship.nav.aim);
   if (L.objects && frame.objects?.length) for (const o of frame.objects) drawObject(s, c, o);
   if (L.track) drawTrack(s.world, c, d.track);
@@ -338,6 +338,36 @@ function drawBoard(s: Scene, c: Camera, b: NonNullable<Frame["board"]>): void {
   const r = worldToScreen(c, b.rendezvous);
   g.circle(r.x, r.y, 16).stroke({ width: 1.5, color: COLORS.boardRemaining, alpha: 0.6 });
   label(s, `rendezvous · day ${b.day}`, r.x + 20, r.y - 20, COLORS.boardRemaining, 11);
+}
+
+/**
+ * Following the boat: her wake while she leads, the ship's station on it (the part of the wake 1.5 to 2.5
+ * cables behind her, drawn as wide as the station: green when the ship is in it, red when she is out), and
+ * each point where she turned, ringed at the station's width and ticked once the ship has passed inside it.
+ */
+function drawLeading(s: Scene, c: Camera, l: NonNullable<ExerciseFrame["leading"]>, boat: { x: number; y: number } | null): void {
+  const g = s.world, P = (p: { x: number; y: number }) => worldToScreen(c, p);
+  if (l.wake.length > 1) {
+    l.wake.forEach((q, i) => { const p = P(q); if (i === 0) g.moveTo(p.x, p.y); else g.lineTo(p.x, p.y); });
+    g.stroke({ width: 1, color: COLORS.boatCourse, alpha: 0.6 });
+  }
+  const end = boat ?? l.wake[l.wake.length - 1];
+  const span = end ? stationSpan(l.wake, end, l.station.min, l.station.max) : [];
+  if (span.length > 1) {
+    const color = l.onStation ? COLORS.start : COLORS.dead;
+    span.forEach((q, i) => { const p = P(q); if (i === 0) g.moveTo(p.x, p.y); else g.lineTo(p.x, p.y); });
+    g.stroke({ width: Math.max(3, 2 * l.station.width * c.scale), color, alpha: 0.13, cap: "round", join: "round" });
+    span.forEach((q, i) => { const p = P(q); if (i === 0) g.moveTo(p.x, p.y); else g.lineTo(p.x, p.y); });
+    g.stroke({ width: 2.5, color, alpha: 0.9 });
+    const mid = P(span[Math.floor(span.length / 2)]!);
+    label(s, l.onStation ? "station: in it" : "station: out of it", mid.x + 10, mid.y + 10, color, 11);
+  }
+  l.turns.forEach((turn, i) => {
+    const p = P(turn), made = turn.nearest <= l.station.width;
+    g.circle(p.x, p.y, Math.max(4, l.station.width * c.scale)).stroke({ width: 1, color: made ? COLORS.done : COLORS.rounding, alpha: 0.5 });
+    g.circle(p.x, p.y, 3).fill({ color: made ? COLORS.done : COLORS.rounding });
+    label(s, `turn ${i + 1}${made ? " ✓" : `: ${Math.round(turn.nearest)} m off`}`, p.x + 8, p.y - 16, made ? COLORS.done : COLORS.rounding, 11);
+  });
 }
 
 /** The course: start and finish lines, gates, rounding arrows round each mark, and the path between. */

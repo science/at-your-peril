@@ -530,3 +530,51 @@ describe.skipIf(!RUN)("the god-view page with a boat alongside, close in (the-bo
     expect(errors).toEqual([]);
   });
 });
+
+describe.skipIf(!RUN)("the god-view page in the exercise of following the cutter (the-boat-ahead.md, G5)", () => {
+  let browser: Browser, page: Page, server: VizServer, session: ReturnType<typeof createSession>;
+  const errors: string[] = [];
+
+  beforeAll(async () => {
+    const { createTrial } = await import("../../src/exercise/trials.ts");
+    session = createSession(createTrial("boat", 1, { par: false }), { scenario: "boat", seed: 1, autoPause: false });
+    server = await startVizServer(session, { port: 0, staticDir: PAGE, liveHz: 10 });
+    const ex = session.clock.world.exercise!;
+    if (ex.kind !== "lead") throw new Error("not following the boat");
+    // Hoist her out, send her away, and follow her until she has turned once.
+    execute(session, "hoist out the cutter");
+    execute(session, "wait 11");
+    execute(session, "away the cutter");
+    execute(session, "wait 1");
+    execute(session, "keep station two cables astern of the cutter");
+    for (let i = 0; i < 20 && ex.progress.turns.length === 0; i++) execute(session, "wait 1");
+    const { chromium } = loadPlaywright();
+    browser = await chromium.launch({ args: ["--use-gl=swiftshader", "--enable-unsafe-swiftshader"] });
+    page = await browser.newPage({ viewport: { width: 1400, height: 900 }, deviceScaleFactor: 1 });
+    page.on("pageerror", (e) => errors.push(String(e)));
+    page.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
+    await page.goto(server.url);
+    await page.waitForFunction(() => {
+      const v = (window as unknown as { __viz?: VizHandle }).__viz;
+      return !!v && v.connected && v.store.history.length > 10 && v.renders > 5;
+    }, undefined, { timeout: 30_000 });
+  }, 180_000);
+
+  afterAll(async () => {
+    await browser?.close();
+    await server?.close();
+  });
+
+  it("draws her wake and the station on it, and the Trial panel says how the station, the turns and the signals stand", async () => {
+    await page.waitForTimeout(500);
+    const trial = (await page.textContent("#trial")) ?? "";
+    expect(trial).toMatch(/Follow the cutter/);
+    expect(trial).toMatch(/clock: running since the order to hoist her out/);
+    expect(trial).toMatch(/station: 1\.5 to 2\.5 cables behind her by her wake, within 1\.3 of it/);
+    expect(trial).toMatch(/(in station|out of station or not leading): out of it /);
+    expect(trial).toMatch(/turns made where she made them: [01] of 1/);
+    expect(trial).toMatch(/her signals answered: 1 of 1/);
+    if (SHOTS) { mkdirSync(SHOTS, { recursive: true }); await page.screenshot({ path: join(SHOTS, "follow-cutter.png") }); }
+    expect(errors).toEqual([]);
+  });
+});

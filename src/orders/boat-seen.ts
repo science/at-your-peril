@@ -1,0 +1,39 @@
+/**
+ * What the judges of an exercise see of the ship's boat in one step (docs/design/the-boat-ahead.md,
+ * model 7): what happened to her, where she is while she is away, whether she is leading, the legs
+ * she has done, and her signals with the ship's answers. The exercise judges from this alone
+ * (exercise/exercise.ts, `BoatSeen`), so it can be tested without a world.
+ */
+import { HOIST_IN, HOIST_OUT } from "../crew/boats.ts";
+import type { BoatHappening, BoatSeen } from "../exercise/exercise.ts";
+import { boatVessel } from "./boats.ts";
+import type { GameEvent } from "./types.ts";
+import { hoistsOf } from "./signals.ts";
+import { ours, type World } from "./world.ts";
+
+export function boatSeen(world: World, events: readonly GameEvent[], id: string): BoatSeen {
+  const happened: BoatHappening[] = [];
+  for (const e of events) {
+    if (e.data?.boat !== id) continue;
+    // The first stage of each evolution is its beginning.
+    if (e.type === "BoatStage" && e.data.kind === "hoist-out" && e.data.stage === HOIST_OUT[0]!.stage) happened.push("hoisting-out");
+    else if (e.type === "BoatStage" && e.data.kind === "hoist-in" && e.data.stage === HOIST_IN[0]!.stage) happened.push("hoisting-in");
+    else if (e.type === "BoatHoistedOut") happened.push("manned");
+    else if (e.type === "BoatAway") happened.push("away");
+    else if (e.type === "BoatStowed") happened.push("stowed");
+    else if (e.type === "BoatStove") happened.push("stove");
+  }
+  const me = ours(world), boat = boatVessel(world, id);
+  const free = boat && me.boatRope?.vessel !== id;
+  const answers = hoistsOf(me).filter((h) => h.kind === "answer" && h.answers?.vessel === id);
+  return {
+    id, happened,
+    at: free ? { x: boat.ship.x, y: boat.ship.y } : null,
+    leading: !!free && boat.officer?.duty === "leading",
+    leg: boat?.officer?.leg ?? 0,
+    signals: boat ? hoistsOf(boat).filter((h) => h.kind === "signal").map((h) => {
+      const a = answers.find((x) => x.answers!.serial === h.serial && x.up <= world.t);
+      return { serial: h.serial, up: h.up, answered: a ? a.up : null };
+    }) : [],
+  };
+}
