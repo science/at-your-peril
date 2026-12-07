@@ -1,7 +1,8 @@
 # The fall of shot: the gun captains' table, and laying by where the shot falls
 
-Status: **proposed** (2026-12-06), for the user's approval. It amends gunnery (`gunnery.md`) after
-D5 and before D6, Broke's cask. Steps F1 to F5.
+Status: **approved** (2026-12-06) with every recommendation, and decision 3 changed by the user
+(blank powder is corrected too, by the umpires' call). It amends gunnery (`gunnery.md`) after D5
+and before D6, Broke's cask. Steps F1 to F5.
 
 ## Why
 
@@ -108,9 +109,13 @@ as before, because none of them fires a gun (the golden check proves it at each 
 - **Seen, or not.** `fallSeen(world, observer, fall)` decides whether a fall can be seen. For now
   it always can. When smoke, fog, rain or darkness are modelled, it will say no, and an unseen fall
   teaches nothing.
-- **Blank powder throws no ball** (recommended, decision 3). In a sham fight there is no splash to
-  see, so gun captains firing blank cannot correct, and they lay on their first judgement
-  throughout. Their notional shot still flies for the umpires.
+- **Blank powder: the umpires call the fall** (the user's decision 3). Blank powder throws no ball,
+  so there is no splash. But the umpires are the game's own device, and they see where every
+  notional shot would have fallen. They tell the deck, and the gun captains correct from that
+  exactly as from a splash. So there is one correction for ball and blank alike: the notional
+  shot's fall is used as if it had been seen. The report names the umpire ("The umpire calls it
+  short, sir..."). The umpires' call does not depend on what can be seen: when smoke is modelled,
+  `fallSeen` hides a ball's fall, not the umpires' call.
 
 ### What the player sees and hears (F4)
 
@@ -140,11 +145,11 @@ as before, because none of them fires a gun (the golden check proves it at each 
    same fractional error; a new target draws a new one; the error stays a fraction as she closes.
 3. **F3, the fall watched.** The first fall and `ShotFell`; the misses along and across; the eye's
    error; the correction, gun by gun firing as they bear, by deck for a broadside; blank powder not
-   corrected; `fallSeen`. Tests: with a moored target at 900 m, firing as they bear for six rounds,
+   corrected by the umpires' call; `fallSeen`. Tests: with a moored target at 900 m, firing as they bear for six rounds,
    a crack crew's estimates close to within 5% and a raw crew's to within 15% (seeded); with the
    correction turned off, they do not close; a broadside short of her is corrected higher for
    every gun of the deck, by one amount; a target crossing at 6 knots draws the line correction
-   ahead of her; blank powder leaves the estimates as they were.
+   ahead of her; blank powder is corrected as ball is.
 4. **F4, the words and the god view.** The officer of the quarters' report and its text;
    `status`; `GunFrame.estimate` and the Guns panel; the layer's expected ring joined to the fall.
    Tests in `test/cli/guns.test.ts` and `test/inspect/frame.test.ts`; the browser smoke test.
@@ -155,7 +160,8 @@ as before, because none of them fires a gun (the golden check proves it at each 
 
 ## Decisions for the user
 
-Recommended first in each.
+Recommended first in each. Approved 2026-12-06: every recommendation, except decision 3, where the
+user chose the umpires' call.
 
 1. **Does a raw crew know its gun as well as a crack one?**
    - (Recommended) Yes: every gun captain lays by the true table. Skill shows in judging the range,
@@ -167,10 +173,11 @@ Recommended first in each.
    - (Recommended) The officer of each deck's quarters, from the deck's fall as a whole, one
      correction for every gun of the deck.
    - Or each gun captain guesses at his own shot among the splashes, with a much larger eye error.
-3. **Blank powder in the sham fight.**
-   - (Recommended) No correction: there is no splash to see, as in the period.
-   - Or the umpires call each broadside's fall ("short!") and the crews correct from it. That
-     could be added later with D8's rulings.
+3. **Blank powder in the sham fight.** The user chose the umpires' call (2026-12-06): the umpires
+   are a fabrication anyway, with insight no one aboard could have, and they tell the gun deck where
+   its notional shot fell. One correction for blank and ball.
+   - (Was recommended) No correction: there is no splash to see, as in the period.
+   - (Chosen) The umpires call each fall, and the crews correct from it.
 4. **The line.**
    - (Recommended) Correct the line as well as the range, so crews learn to lead a crossing target.
    - Or only the range for now. The D6 cask is moored, so the line would first matter in the sham

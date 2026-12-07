@@ -11,8 +11,8 @@
  *     fraction of charge, and range a little shorter through the air alone.
  *   - carronades, a twelfth charge: 220 m/s, which gives Douglas's measured point blank for a
  *     24-pounder carronade (about 218 yd). Adye's carronade table cannot be fitted by any velocity:
- *     as Douglas said, it overrates the carronade. It stays the gunner's table (`grazeRange`), so a
- *     carronade laid by it falls short, as he warned.
+ *     as Douglas said, it overrates the carronade. It stays the printed table (`printedGraze`); the
+ *     gun captains lay by a table worked out from this flight (`table.ts`).
  * - **Other shot**, each fitted to Adye's ratios: double shot, two balls, at 0.54 of the velocity (half
  *   the range at 2 degrees); bar and chain shot at 1.86 times the drag (0.8 of the range); grape, nine
  *   balls each a ninth of the shot's weight, at 0.89 of the velocity (two thirds of the range at 4
@@ -35,6 +35,9 @@ const RAD = Math.PI / 180;
 
 /** The drag coefficient of a sphere by Mach number. */
 const SPHERE_CD: readonly [number, number][] = [[0, 0.47], [0.6, 0.48], [0.8, 0.6], [1.0, 0.9], [1.2, 1.0], [1.5, 0.96], [2.0, 0.92], [3.0, 0.9]];
+
+/** The flight's own step (s): about 11 m at the muzzle. Shot in the world and the gun captain's table both fly by it. */
+export const FLIGHT_STEP = 0.02;
 
 /** Muzzle velocity (m/s): a long gun with a third charge, a carronade with a twelfth. */
 export const MUZZLE_VELOCITY = { long: 538, carronade: 220 };
@@ -148,11 +151,11 @@ export function meetWater(f: Flight, seg: { from: P3; to: P3 }): Landing | null 
   return { kind: "sink", x, y, angle };
 }
 
-/** Where a shot laid at `elevation` from `height` m first meets the water (m), in still air. */
-export function grazeOf(kind: GunKind, shot: ShotKind, elevation: number, height: number): number {
+/** Where a shot laid at `elevation` from `height` m first meets the water (m), in still air, flown in steps of `dt` s. */
+export function grazeOf(kind: GunKind, shot: ShotKind, elevation: number, height: number, dt = FLIGHT_STEP): number {
   const f = launch(kind, shot, { x: 0, y: 0, z: height }, 90, elevation);
   for (let i = 0; i < 100000; i++) {
-    const l = meetWater(f, advance(f, 0.005));
+    const l = meetWater(f, advance(f, dt));
     if (l) return l.x;
   }
   return f.x;

@@ -9,15 +9,15 @@
  *
  * Nothing draws on chance here: the errors were drawn when the gun fired.
  */
-import { advance, launch, meetWater, type Flight, type P3 } from "../ballistics/flight.ts";
+import { advance, FLIGHT_STEP, launch, meetWater, type Flight, type P3 } from "../ballistics/flight.ts";
 import { bodyOf, strikes } from "../ballistics/strike.ts";
 import { GUN_KINDS, type ShotKind } from "../ship/guns.ts";
 import type { GameEvent } from "./types.ts";
 // world.ts imports this module too; each uses the other only inside functions, so the cycle is safe.
 import type { World } from "./world.ts";
 
-/** The flight's own step (s): about 11 m at the muzzle, each piece tested whole. */
-const FLIGHT_DT = 0.02;
+/** The flight's own step (s), each piece tested whole. */
+const FLIGHT_DT = FLIGHT_STEP;
 /** How long the god view keeps a fall or a strike (s). */
 const EFFECT_MEMORY = 10;
 

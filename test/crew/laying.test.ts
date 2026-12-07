@@ -5,7 +5,8 @@
  */
 import { describe, expect, it } from "vitest";
 import { DECK_AIM_M, firingLag, judgedRange, lay } from "../../src/crew/laying.ts";
-import { elevationFor, grazeRange, GUN_KINDS } from "../../src/ship/guns.ts";
+import { gunnersElevation as elevationFor, gunnersGraze as grazeRange } from "../../src/ballistics/table.ts";
+import { GUN_KINDS } from "../../src/ship/guns.ts";
 
 const L18 = GUN_KINDS["long-18"]!;
 const H = 3;

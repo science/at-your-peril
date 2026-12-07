@@ -8,7 +8,7 @@
  *   rigging he fires as his side rises (the French rule in Douglas), once a roll. In a smooth sea there
  *   is no roll and no wait. He fires early or late by his crew's training, and the roll at the moment
  *   he fires is added to the gun's elevation (`Shot.rollError`).
- * - **Laid by the table** (`src/crew/laying.ts`): the range he judges, the carriage's limits after the
+ * - **Laid by his table** (`src/crew/laying.ts`, the table from the flight: fall-of-shot.md, F1): the range he judges, the carriage's limits after the
  *   heel, so that the low side may fall short and the high side fly over.
  * - **"Fire as they bear"** is a standing order: each gun fires in its own first window. **"Fire a
  *   broadside"** fires every gun of the side that is ready at the next window, at one moment, with one
@@ -25,7 +25,8 @@ import { bearingTo, rangeTo, relativeBearing, type Pt } from "../core/relative.t
 import { gunnerySkill } from "../crew/gun-drill.ts";
 import { firingLag, judgedRange, lay, type Aim } from "../crew/laying.ts";
 import { rollAt } from "../sailing/roll.ts";
-import { GUN_KINDS, grazeRange, portSillAt, type GunSide, type GunSpec, type ShotKind } from "../ship/guns.ts";
+import { gunnersGraze } from "../ballistics/table.ts";
+import { GUN_KINDS, portSillAt, type GunSide, type GunSpec, type ShotKind } from "../ship/guns.ts";
 import { ensureGuns, gunsOf, type GunsState } from "./guns.ts";
 import { overGround } from "./reckoning.ts";
 import { loose } from "./shot.ts";
@@ -78,7 +79,7 @@ export interface Shot {
   /** The true range to the target and the range he judged (m). */
   range: number;
   judged: number;
-  /** Where the gunner's table says a shot so laid, and fired on the roll, first grazes (m): before the gun's own errors. */
+  /** Where his table says a shot so laid, and fired on the roll, first grazes (m): before the gun's own errors. */
   reach: number;
 }
 
@@ -224,7 +225,7 @@ function fire(world: World, v: Vessel, st: GunsState, g: GunSpec, target: Pt & {
     gun: g.id, side: g.side, kind: g.kind, shot: charge.shot, blank: charge.blank, aim, target: target.id,
     t: world.t, window, readyAt: s.readyAt ?? window, x: port.x, y: port.y, height,
     azimuth, elevation, lineError, elevationError, velocity, carriage: l.carriage, wanted: l.wanted, laid: l.laid,
-    rollError, range, judged, reach: grazeRange(kind, charge.shot, elevation - elevationError, height),
+    rollError, range, judged, reach: gunnersGraze(kind, charge.shot, elevation - elevationError, height),
   };
   const muzzle = portAt(v, g, MUZZLE_OUT);
   loose(world, v.id, { gun: g.id, target: target.id, kind: g.kind, shot: charge.shot, notional: charge.blank, at: { ...muzzle, z: height }, azimuth, elevation, carrier: overGround(v.ship, world.current), velocity });

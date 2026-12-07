@@ -112,14 +112,19 @@ export function portSillAt(gun: GunSpec, list: number, beam: number): number {
  * in flight (D5) and the umpires' rulings (D8).
  */
 export type ShotKind = "round" | "double" | "bar" | "chain" | "grape" | "canister";
+/** Every kind of shot, in the order of `SHOT_NAMES`. */
+export const SHOT_KINDS = ["round", "double", "bar", "chain", "grape", "canister"] as const satisfies readonly ShotKind[];
+
 export const SHOT_NAMES: Record<ShotKind, string> = {
   round: "round shot", double: "double shot", bar: "bar shot", chain: "chain shot", grape: "grape", canister: "canister",
 };
 
 /*
- * The gunner's range table (docs/references/gunnery.md, section 4.3): the first graze in yards by the
- * gun's elevation to the horizon, a full charge. It is what the gun's captain lays by; the shot's own
- * flight comes in D5, calibrated to the same figures.
+ * The printed range tables (docs/references/gunnery.md, section 4.3): the first graze in yards by the
+ * gun's elevation to the horizon, a full charge. The shot's flight (D5) is calibrated to the long
+ * guns' figures; the gun captains lay by a table worked out from that flight (`src/ballistics/table.ts`,
+ * fall-of-shot.md), not by these. They are kept as the period's record, for the tests and for a less
+ * skilled gunnery officer who trusts them (ships-company.md).
  * - Long guns: Adye's "Ranges with Sea Service Iron Guns, 1796", a third charge: 2 degrees 1,200 yd, 4
  *   1,600, 7 2,150. The point blank (level) is not in the table: 400 yd, an ESTIMATE. Past 7 degrees the
  *   last step is carried on. The 12- and 9-pounder have no figures: the 18-pounder's, a little shorter
@@ -148,7 +153,7 @@ function tableOf(kind: GunKind, shot: ShotKind): { points: readonly [number, num
 }
 
 /** Where a shot laid at `elevation` degrees to the horizon first grazes the water (m), from a gun `height` m above it. */
-export function grazeRange(kind: GunKind, shot: ShotKind, elevation: number, height: number): number {
+export function printedGraze(kind: GunKind, shot: ShotKind, elevation: number, height: number): number {
   const { points, scale } = tableOf(kind, shot);
   const level = points[0]![1] * scale;
   if (elevation <= 0) return elevation < 0 ? Math.min(level, height / Math.tan(-elevation * RAD)) : level;
@@ -160,7 +165,7 @@ export function grazeRange(kind: GunKind, shot: ShotKind, elevation: number, hei
 }
 
 /** The elevation to the horizon (deg) that grazes at `range` m: the table read backwards. */
-export function elevationFor(kind: GunKind, shot: ShotKind, range: number, height: number): number {
+export function printedElevation(kind: GunKind, shot: ShotKind, range: number, height: number): number {
   const { points, scale } = tableOf(kind, shot);
   if (range <= points[0]![1] * scale) return -Math.atan(height / range) / RAD;
   for (let i = 1; i < points.length; i++) {

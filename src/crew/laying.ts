@@ -11,7 +11,8 @@
  * - **The moment** is chosen in the roll; he fires early or late by a fraction of a second (ESTIMATE:
  *   0.6 s for an average crew, by the drill's pace).
  */
-import { elevationFor, type GunKind, type ShotKind } from "../ship/guns.ts";
+import { gunnersElevation } from "../ballistics/table.ts";
+import type { GunKind, ShotKind } from "../ship/guns.ts";
 import { drillPace } from "./gun-drill.ts";
 
 export type Aim = "hull" | "rigging";
@@ -41,7 +42,7 @@ export interface Lay {
  */
 export function lay(kind: GunKind, shot: ShotKind, range: number, tilt: number, height: number, aim: Aim): Lay {
   const above = aim === "rigging" ? RIG_AIM_M : shot === "grape" || shot === "canister" ? DECK_AIM_M : 0;
-  const wanted = elevationFor(kind, shot, range, height) + (Math.atan(above / range) * 180) / Math.PI;
+  const wanted = gunnersElevation(kind, shot, range, height) + (Math.atan(above / range) * 180) / Math.PI;
   const raw = wanted - tilt;
   const carriage = Math.min(kind.elevation.up, Math.max(-kind.elevation.down, raw));
   return { wanted, carriage, elevation: carriage + tilt, laid: raw > kind.elevation.up ? "short" : raw < -kind.elevation.down ? "over" : null };

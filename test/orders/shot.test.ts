@@ -26,7 +26,8 @@ describe("the shot in the world", () => {
     expect(w.gunnery!.flights).toHaveLength(0);
     const hull = hits.filter((h) => h.part === "hull");
     expect(hull.length).toBeGreaterThan(8);
-    expect(hull.every((h) => h.target === "target" && h.side === "larboard" && h.face === "side")).toBe(true);
+    expect(hull.every((h) => h.target === "target")).toBe(true);
+    expect(hull.filter((h) => h.side === "larboard" && h.face === "side").length).toBeGreaterThanOrEqual(0.8 * hull.length); // a few drop onto her deck
     expect(w.gunnery!.effects.some((e) => e.kind === "strike")).toBe(true);
   });
 
