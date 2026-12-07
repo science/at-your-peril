@@ -186,6 +186,12 @@ Record new decisions in `docs/design/decisions.md` as they are made.
   demo plays it, and its `todo` is gone. At the user's decision the master judges his own tacks
   on a route as well (`goAbout`, called from `pilot.ts`): he wears where he thinks she will not
   stay, and says so (`WearsInstead`). Par is his run, so it never holds a missed tack.
+- **Proposed 2026-12-06, waiting on the user's go-ahead (alongside by hand, A0 to A9):**
+  `docs/design/alongside-by-hand.md`, from replays of the user's four hoy journals. "Match speed"
+  is understood but does not hold her speed from bare poles or with sail work in hand; the master
+  lays her aboard without a word and always on her lee side; the grapnels never stop; every touch
+  and every grapnel miss stops the game; there is no "match her course"; "reduce sail" under
+  topsails takes three reefs. Nothing is built. Seven questions for the user at its end.
 - **Also waiting on the user:** `docs/review/lieutenant-labels.txt`, now only the 15 close calls,
   nearly all the first lieutenant's "we gain nothing on the mark". `npx tsx
   src/cli/lieutenant-corpus.ts import` reads the labels back. Their UAT journals under
