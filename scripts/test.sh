@@ -14,6 +14,12 @@
 #                                each; `save` keeps them as the baseline, `check` fails if any
 #                                differs from it (scripts/golden.ts: for changes that must not
 #                                alter the game)
+#   ./scripts/test.sh bench [case...]
+#                                what one step of the world costs, in microseconds, and how long
+#                                par takes (scripts/bench.ts: before and after a change to the engine)
+#   ./scripts/test.sh slow [pattern...]
+#                                run the tests and list the folders, files and tests that take
+#                                longest (scripts/slow.ts)
 #   ./scripts/test.sh <pattern>  unit tests whose path matches <pattern>
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -82,6 +88,18 @@ case "$mode" in
     ;;
   golden)
     npx tsx scripts/golden.ts "${@:2}"
+    ;;
+  bench)
+    npx tsx scripts/bench.ts "${@:2}"
+    ;;
+  slow)
+    report="$(mktemp --suffix=.json)"
+    status=0
+    npx vitest run --reporter=json --outputFile="$report" "${@:2}" > /dev/null 2>&1 || status=$?
+    npx tsx scripts/slow.ts "$report"
+    rm -f "$report"
+    [ "$status" -eq 0 ] || echo "The run itself failed (exit $status): ./scripts/test.sh unit shows why."
+    exit "$status"
     ;;
   live)
     LIVE_JEV=1 LIVE_GM=1 vitest test/command test/cli/lieutenant-jev.test.ts

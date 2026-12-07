@@ -64,6 +64,13 @@ lieutenant's reckoning, the master's trial tacks, the demos).
   both are now kept by the class object in a `WeakMap`.
 - **The pool is still forks,** one process for each worker: threads were 2 s quicker and not
   worth changing what a worker is.
+- **Two commands keep it so:** `./scripts/test.sh bench` (microseconds a step in three cases, a
+  hash of the game each played, and the time par takes) and `./scripts/test.sh slow` (the
+  folders, files and tests that take longest). No test fails on a time but one: a thousand objects
+  far off must be passed in a step at a cost far below laying down an outline for each (a
+  hundredfold margin, so a loaded machine does not fail it).
+- **Not done: a quick tier and a full tier.** At under half a minute for everything, running
+  less in the inner loop would give up coverage for little.
 
 ## 2026-12-06 (alongside by hand: the user's decisions, and "match her course" built)
 

@@ -274,6 +274,21 @@ Record new decisions in `docs/design/decisions.md` as they are made.
   far longer to come alongside (`npm start boat` at seed 1: 21 minutes from the recall, against
   8 with `APOLLO.rig.leeSheets` off), and hoisting in warns that she may be stove. On the board
   at seed 1 it does not happen.
+- **Done 2026-12-06 (the test suite made quick, at the user's request):** the suite took 160 s
+  and 1,000 CPU-seconds, nearly all of it the world step (no browser: those tests are skipped by
+  default). Now about 28 s and 200 CPU-seconds, the game unchanged (every golden hash the same).
+  The trim search is made once a step for each kind of sail and side (`braceSide` in
+  `src/sailing/trim.ts`); an object out of the hull's reach is passed over (`detectContacts`); a
+  test worker keeps its modules between test files (`isolate: false`), with the rule that makes
+  it sound checked in `test/architecture.test.ts` (see Running Tests). `./scripts/test.sh bench`
+  and `./scripts/test.sh slow` say where the time goes. Measurements and reasons: decisions.md.
+  **Proposed and not built** (no go-ahead yet): a second pass over the engine, about 15 to 25% of
+  what is left by estimate (`presetSet` rebuilding every plan at each call, `sectionStress`
+  searching the spars inside a double loop each step, the rest of the trim search and `liftBrace`);
+  small savings in tests (`test/cli/lieutenant-corpus.test.ts` runs one scenario five times); and
+  looking again at the three allowances made for a loaded machine (the five-minute timeout, the
+  `onTaskUpdate` rule in `scripts/test.sh`, `test/support/yield.ts`), now the longest test takes
+  10 s and not 45.
 - **Next:** working up (`docs/design/working-up.md`, approved 2026-12-04), in its order: W1
   results and grades (built: `src/exercise/result.ts`, the master's remarks against par), W2 the
   board (built: `src/exercise/board.ts`, `npm start working-up`, `board`, `begin`, `abandon`,
@@ -373,6 +388,12 @@ are fair game.
   hash each, of every frame and printed line. `save` keeps them as this checkout's baseline
   (`.golden/`, gitignored); `check` fails and names the first printed line that differs. For
   changes that must not alter the game.
+- `./scripts/test.sh bench [case...]`: what one step of the world costs, in microseconds, and how
+  long par takes (`scripts/bench.ts`). Nearly all the suite's time is the world step: run it
+  before and after a change to the engine, on a quiet machine. Each case prints a hash of the game
+  it played, the same on every run of the same code.
+- `./scripts/test.sh slow [pattern...]`: run the tests and list the folders, files and tests that
+  take longest (`scripts/slow.ts`).
 - `./scripts/test.sh command`: the order parser against the commands fixture, offline from
   recorded answers. `./scripts/test.sh live` calls Jev and Claude and re-records them (costs
   money; reads keys from the gitignored `credentials/env.production`).
@@ -509,9 +530,9 @@ module, fakes the clock, sets the environment or alters `APOLLO` or `CUTTER` (ma
 your own: `{ ...APOLLO, ... }`). If a test passes alone and fails in the suite, run the suite
 with `npx vitest run --isolate` to see whether something is being carried.
 
-**Test counts** (keep these current when adding tests): 2943 in 164 files, plus 21 browser tests and
+**Test counts** (keep these current when adding tests): 2952 in 166 files, plus 21 browser tests and
 1 live Jev test skipped by default: architecture 10, ballistics 15, cli 235, command 1491, contact 17, core 60, crew
-173, exercise 123, inspect 42, objects 11, orders 453, present 25, sailing 102, scripts 7, sea 6, ship 51,
+173, exercise 123, inspect 42, objects 11, orders 453, present 25, sailing 102, scripts 16, sea 6, ship 51,
 time 14, trials 40, viz 56, weather 12.
 
 Tests that are slow, costly or that call external services must be **skipped by default** and
