@@ -3,7 +3,7 @@
  * `execute` runs one command line; `tick` advances real time. Both return lines to print.
  */
 import { sailWorkWords } from "../ship/groups.ts";
-import { deckOrder, isDeckOrder, list } from "./deck.ts";
+import { deckOrder, deckWords, isDeckOrder, list } from "./deck.ts";
 import { appendFileSync, writeFileSync } from "node:fs";
 import { compassName, parseCompass } from "../core/angles.ts";
 import { distanceWords } from "../core/distance.ts";
@@ -31,6 +31,8 @@ import { canvasOut, describeOrder, layAboardPlan, minutesWords, perceive, type C
 import { CLEAR_FOR_ACTION } from "../orders/quarters.ts";
 import { contextFor } from "../command/context.ts";
 import { interpret, interpretOffline, type Providers } from "../command/interpret.ts";
+import { lexiconWords } from "../command/lexicon.ts";
+import { correctSlips, VALUE_WORDS } from "../command/slips.ts";
 import type { Reply } from "../command/reply.ts";
 import { AUTO_PAUSE_MODES, MAX_RATE, MIN_RATE, advance, isRate, createClock, pause, resume, runUntil, type AutoPause, type Clock } from "../time/controller.ts";
 import { scheduleWindChange } from "../weather/wind.ts";
@@ -246,6 +248,7 @@ function writeJournal(s: Session, line: string, t: number, out: string[]): void 
     line: line.trim(), kind: n.kind ?? "command", tier: n.tier ?? null,
     ...(n.inquiry ? { inquiry: n.inquiry } : {}), ...(n.answer ? { answer: n.answer } : {}), ...(n.reading ? { reading: n.reading } : {}),
     ...(n.jev ? { jev: n.jev } : {}), ...(n.escalated ? { escalated: n.escalated } : {}), ...(n.reply ? { reply: n.reply } : {}),
+    ...(n.corrected ? { corrected: n.corrected } : {}),
     out,
   };
   appendFileSync(s.journal.file, JSON.stringify(row) + "\n");
@@ -254,7 +257,47 @@ function writeJournal(s: Session, line: string, t: number, out: string[]): void 
 const ESCALATE = Symbol("escalate");
 const YES_NO = ["yes", "y", "no", "n"];
 
-function run(s: Session, line: string, given: Reply | undefined, escalate: boolean, answered?: ReplyKind): string[] | typeof ESCALATE {
+/**
+ * Does the game place this line as it stands, offline: a command, a deck order, an answer to the
+ * officer's open question, or an order the lexicon reads whole? (A question back does not count:
+ * "match her spead" asks which vessel, and "match her speed" is an order.)
+ */
+function placed(s: Session, text: string): boolean {
+  const world = s.clock.world, lower = text.toLowerCase();
+  const [cmd, ...rest] = lower.split(" ");
+  if (!cmd) return true;
+  if (cmd === "record" || ((cmd === "quit" || cmd === "exit") && !rest.length)) return true;
+  if (s.askedBelay && readBelayAnswer(text, s.askedBelay)) return true;
+  if (s.dayEnded) return true; // the day's end reads its own few words
+  if (world.officers.inquiry && replyOffline(text)) return true;
+  if (isSpeakFreely(text) || isCommand(s, cmd, rest, text.slice(cmd.length).trim(), s.askedNext)) return true;
+  const it = interpretOffline(text, contextFor(world));
+  return !it.unresolved && it.reply.kind === "directive";
+}
+
+/** The words the game knows, here and now: the lexicon's, the deck orders', the session's, and the names in sight. */
+function knownWords(s: Session): Set<string> {
+  const ctx = contextFor(s.clock.world);
+  const names = [...ctx.presets, ...ctx.marks.flatMap((m) => [m.name, ...(m.aliases ?? [])])].flatMap((n) => n.toLowerCase().split(/[^a-z]+/));
+  return new Set([...lexiconWords(), ...deckWords(), ...SESSION_COMMANDS, ...VALUE_WORDS, ...names, "tomorrow", "save", "noted", "silence", "speak", "freely", "motions"]);
+}
+
+/**
+ * Slips of the pen (alongside-by-hand.md, A7): a line the game cannot place as typed, which it can
+ * place with its slips put right, is taken as corrected. The acknowledgement names the order as he
+ * took it; the journal keeps the correction.
+ */
+function slipsPutRight(s: Session, line: string): string {
+  const text = line.trim().replace(/\s+/g, " ");
+  if (!text || placed(s, text)) return line;
+  const fixed = correctSlips(text, knownWords(s));
+  if (!fixed || !placed(s, fixed.text)) return line;
+  note(s, { corrected: fixed.fixes });
+  return fixed.text;
+}
+
+function run(s: Session, typed: string, given: Reply | undefined, escalate: boolean, answered?: ReplyKind): string[] | typeof ESCALATE {
+  const line = given === undefined && answered === undefined ? slipsPutRight(s, typed) : typed;
   const text = line.trim().replace(/\s+/g, " ");
   const lower = text.toLowerCase();
   const world = s.clock.world;

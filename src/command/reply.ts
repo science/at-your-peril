@@ -30,7 +30,7 @@ function validIntent(i: Intent, ctx: ParseContext): boolean {
     case "round": return mark(i.mark) && (i.side === undefined || SIDES.has(i.side));
     case "make-for":
     case "bring-to": return mark(i.target);
-    case "lay-aboard": return mark(i.target) && (i.side === undefined || SIDES.has(i.side));
+    case "lay-aboard": return mark(i.target) && (i.side === undefined || SIDES.has(i.side)) && (i.of === undefined || i.of === "lee" || i.of === "weather");
     case "match-course": return mark(i.target) && (i.speed === undefined || i.speed === true);
     case "keep-speed": return typeof i.kn === "number" && i.kn > 0 && i.kn <= 15;
     case "keep-station":

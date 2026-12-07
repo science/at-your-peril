@@ -11,6 +11,9 @@ import { groundVelocity } from "../sailing/apparent.ts";
 import { velocityOf } from "../objects/motion.ts";
 import { isSet } from "../ship/ship.ts";
 import { ours, type World } from "./world.ts";
+import { norm180 } from "../core/angles.ts";
+import type { Hand } from "../core/marks.ts";
+import type { SeaObject } from "../objects/objects.ts";
 
 export interface TrackedVessel {
   id: string;
@@ -44,4 +47,10 @@ export function trackedVessel(world: World, id: string): TrackedVessel | null {
   const name = s.cls.boat ? `the ${s.ship.name}` : s.ship.name;
   const bare = !Object.values(s.ship.sails).some((x) => isSet(x));
   return { id, name, x: s.ship.x, y: s.ship.y, heading: s.ship.heading, east: g.east, north: g.north, halfBeam: s.cls.hull.beam / 2, ...(bare ? { lyingTo: true } : {}) };
+}
+
+/** Her weather side: the side the wind blows on, on the course she steers (her heading if she lies still). */
+export function weatherSide(o: SeaObject, windFrom: number): Hand {
+  const course = o.motion?.state === "under way" ? o.motion.course : o.heading;
+  return norm180(windFrom - course) > 0 ? "starboard" : "larboard";
 }

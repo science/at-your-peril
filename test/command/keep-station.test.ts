@@ -45,8 +45,14 @@ describe("follow her motions: the officer of the watch keeps her wake", () => {
   ];
   for (const [line, intent] of cases) it(`"${line}"`, () => expect(parse(line)).toEqual(exact(intent)));
 
-  it("without the word it is not read here: \"follow the hoy two cables astern\" is the master's station, for Jev to place", () => {
-    expect(parse("follow the hoy two cables astern").status).not.toBe("exact");
+  it("without the word it is the master's station astern of her, two cables if no distance is given (the user's decision)", () => {
+    const astern = (range: number) => exact({ kind: "keep-station", target: "hoy", mode: "station", position: { part: "astern", range } });
+    expect(parse("follow the hoy two cables astern")).toEqual(astern(370.4));
+    expect(parse("follow the hoy")).toEqual(astern(370.4));
+    expect(parse("follow her a cable astern")).toEqual(astern(185.2));
+    expect(parse("follow in her wake")).toEqual(astern(370.4));
+    expect(parse("follow the hoy on her lee beam").status).not.toBe("exact");
+    expect(parse("follow the buoy").status).not.toBe("exact");
   });
   it("a station anywhere but astern is no following of her motions", () => {
     expect(parse("follow her motions on her lee beam").status).not.toBe("exact");

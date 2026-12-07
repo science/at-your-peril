@@ -113,6 +113,32 @@
       "model": []
     },
     {
+      "id": "set-course-285",
+      "section": "conning",
+      "status": "active",
+      "canonical": "set course 285",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "steer",
+          "course": {
+            "kind": "absolute",
+            "deg": 285
+          }
+        }
+      },
+      "lexicon": [
+        "set course 285",
+        "set course to 285",
+        "steer a course 285",
+        "steer course 285",
+        "make course 285",
+        "steer a course of 285"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
       "id": "steer-nnw",
       "section": "conning",
       "status": "active",
@@ -1165,7 +1191,11 @@
         "shorten sail",
         "take in sail",
         "reduce sail",
-        "shorten sail to slow us down"
+        "shorten sail to slow us down",
+        "take sails in",
+        "take in sails",
+        "take sail in",
+        "reduce sails"
       ],
       "jev": [],
       "model": []
@@ -1843,8 +1873,13 @@
         "sail parallel to the hoy",
         "follow her course"
       ],
-      "jev": [],
-      "model": []
+      "jev": [
+        "get on the same heading as the hoy",
+        "steer whatever course the hoy steers"
+      ],
+      "model": [
+        "whatever the hoy steers, we steer"
+      ]
     },
     {
       "id": "match-course-and-speed",
@@ -1866,7 +1901,10 @@
         "match the hoy's course and speed",
         "steer her course at her speed"
       ],
-      "jev": [],
+      "jev": [
+        "copy the hoy's course and speed",
+        "do as the hoy does for course and speed"
+      ],
       "model": []
     },
     {
@@ -1895,8 +1933,13 @@
         "forereach on the hoy by a knot",
         "the hoy's speed and a knot over"
       ],
-      "jev": [],
-      "model": []
+      "jev": [
+        "i want a knot in hand over the hoy",
+        "stay a knot quicker than the hoy"
+      ],
+      "model": [
+        "have her going one knot the better of the hoy"
+      ]
     },
     {
       "id": "speed-under-hers",
@@ -1920,7 +1963,9 @@
         "drop astern of the hoy at half a knot",
         "the hoy's speed less half a knot"
       ],
-      "jev": [],
+      "jev": [
+        "stay half a knot slower than the hoy"
+      ],
       "model": []
     },
     {
@@ -1943,8 +1988,14 @@
         "slow to four knots",
         "reduce speed to four knots"
       ],
-      "jev": [],
-      "model": []
+      "jev": [
+        "i want four knots out of her",
+        "get her down to four knots",
+        "let her run at four knots"
+      ],
+      "model": [
+        "four knots and no more, if you please"
+      ]
     },
     {
       "id": "station-astern",
@@ -1996,6 +2047,36 @@
         "follow the motions of the hoy"
       ],
       "jev": [],
+      "model": []
+    },
+    {
+      "id": "follow-astern",
+      "section": "station",
+      "status": "active",
+      "canonical": "follow the hoy",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "keep-station",
+          "target": "hoy",
+          "mode": "station",
+          "position": {
+            "part": "astern",
+            "range": 370.4
+          }
+        }
+      },
+      "lexicon": [
+        "follow the hoy",
+        "follow her",
+        "follow in her wake",
+        "follow in the hoy's wake",
+        "follow astern of the hoy"
+      ],
+      "jev": [
+        "trail the hoy",
+        "tag along behind the hoy"
+      ],
       "model": []
     },
     {
@@ -2172,12 +2253,90 @@
         "lay the hoy aboard",
         "lay aboard the hoy",
         "go alongside the hoy",
-        "lay her alongside"
+        "lay her alongside",
+        "come alongside the hoy",
+        "bring us alongside her",
+        "put us alongside the hoy",
+        "get alongside the hoy",
+        "take us alongside her"
       ],
       "jev": [
-        "lay alonside the hoy",
-        "put us alongside the hoy"
+        "lay alonside the hoy"
       ],
+      "model": []
+    },
+    {
+      "id": "lay-aboard-weather",
+      "section": "station",
+      "status": "active",
+      "canonical": "lay her aboard on her weather side",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "lay-aboard",
+          "target": "hoy",
+          "of": "weather"
+        }
+      },
+      "lexicon": [
+        "lay her aboard on her weather side",
+        "lay the hoy aboard on her weather side",
+        "come alongside the hoy on her weather side",
+        "lay her aboard to windward",
+        "lay the hoy alongside to windward of her",
+        "go alongside her weather side"
+      ],
+      "jev": [
+        "put us against the hoy's weather side",
+        "bring us up on the hoy's windward side"
+      ],
+      "model": []
+    },
+    {
+      "id": "lay-aboard-lee",
+      "section": "station",
+      "status": "active",
+      "canonical": "lay her aboard on her lee side",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "lay-aboard",
+          "target": "hoy",
+          "of": "lee"
+        }
+      },
+      "lexicon": [
+        "lay her aboard on her lee side",
+        "lay the hoy aboard on her lee side",
+        "come alongside the hoy on her lee side",
+        "lay her aboard to leeward",
+        "bring us alongside her to leeward",
+        "go alongside her lee side"
+      ],
+      "jev": [
+        "run us in on the hoy's lee side"
+      ],
+      "model": []
+    },
+    {
+      "id": "lay-aboard-her-starboard",
+      "section": "station",
+      "status": "active",
+      "canonical": "lay her aboard on her starboard side",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "lay-aboard",
+          "target": "hoy",
+          "side": "starboard"
+        }
+      },
+      "lexicon": [
+        "lay her aboard on her starboard side",
+        "come alongside the hoy on her starboard side",
+        "lay the hoy aboard, larboard side to"
+      ],
+      "jev": [],
       "model": []
     },
     {
@@ -2241,7 +2400,12 @@
         "good morning, Mr Hale",
         "very well"
       ],
-      "jev": [],
+      "jev": [
+        "prepare boarders",
+        "stand by to board",
+        "have the boarders stand by",
+        "get the boarders ready to go over"
+      ],
       "model": []
     }
   ]

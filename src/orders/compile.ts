@@ -11,7 +11,7 @@ import { nextPlan, reefStep, type Refusal, type SailMap } from "../ship/plans.ts
 import { isSet, presetSet, resolvePreset } from "../ship/ship.ts";
 import { sailsNamed, type SailWork } from "../ship/groups.ts";
 import { envOf, type World, ours } from "./world.ts";
-import { trackedVessel, type TrackedVessel } from "./tracked.ts";
+import { trackedVessel, weatherSide, type TrackedVessel } from "./tracked.ts";
 import type { StationAt } from "../crew/station.ts";
 import type { StationPart, StationPosition } from "./directive.ts";
 import { CABLE } from "../core/units.ts";
@@ -97,7 +97,10 @@ function compileIntent(world: World, i: Intent): OrderSpec | OrderSpec[] | strin
       const o = world.objects.find((x) => x.id === i.target);
       if (!o) return unseen(i.target);
       if (!o.motion) return `${o.name.charAt(0).toUpperCase()}${o.name.slice(1)} is no vessel to lay aboard, sir.`;
-      return i.side ? { kind: "lay-aboard", target: i.target, name: o.name, side: i.side } : { kind: "lay-aboard", target: i.target, name: o.name };
+      // "On her weather side": hers by the wind as it blows now on the course she steers.
+      const weather = weatherSide(o, envOf(world).wind.dir);
+      const side = i.side ?? (i.of === "weather" ? weather : i.of === "lee" ? (weather === "starboard" ? "larboard" : "starboard") : undefined);
+      return side ? { kind: "lay-aboard", target: i.target, name: o.name, side } : { kind: "lay-aboard", target: i.target, name: o.name };
     }
     case "match-course": {
       const v = trackedVessel(world, i.target);

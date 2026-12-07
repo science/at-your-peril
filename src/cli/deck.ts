@@ -9,7 +9,8 @@
 import { back, fillAll, SHIVER_GROUPS, shiver, spill, type ShiverGroup } from "../orders/deck.ts";
 import { boardersAway, castOff, grapple, type DeckAnswer } from "../orders/grapnels.ts";
 import type { World } from "../orders/world.ts";
-import { beatRetreat, beatToQuarters, clearedForAction, clearingLeft, type QuartersAnswer } from "../orders/quarters.ts";
+import { atQuarters, beatRetreat, beatToQuarters, clearedForAction, clearingLeft, type QuartersAnswer } from "../orders/quarters.ts";
+import { offerQuarters } from "../orders/officers.ts";
 import { boatAlongside, boatInPlace, boatName, hoistIn, hoistOut, type HoistAnswer } from "../orders/boats.ts";
 import { awayBoat, officerOf, recallBoat } from "../orders/boat-officer.ts";
 import { answerOrder, askRepeat } from "../orders/signals.ts";
@@ -34,6 +35,12 @@ const wordsOf = (line: string) => line.toLowerCase().replace(/[.!]+$/, "").trim(
 
 const GRAPPLE_WORDS = ["grapple", "grapple her", "grapple hoy", "throw grapnels", "grapnels away", "away grapnels", "heave grapnels"];
 const BOARD_WORDS = ["boarders away", "away boarders", "boarders", "send boarders", "send away boarders"];
+/** Asking after the boarders: no order to board, and none to lay her aboard (the user's journals; A7). */
+const MUSTER_WORDS = ["prepare boarders", "prepare to board", "stand by to board", "stand by boarders", "boarders stand by", "muster boarders",
+  "ready boarders", "call boarders", "make ready boarders", "make ready to board", "get boarders ready", "boarders make ready", "boarders ready"];
+/** "Shiver the topsails": all three. */
+const TOPSAILS_WORDS = ["topsails", "all topsails", "three topsails", "all three topsails", "her topsails"];
+const TOPSAILS: ShiverGroup[] = ["fore", "main", "mizzen"];
 const CAST_OFF_WORDS = ["cast off", "cast her off", "let go grapnels", "cast off grapnels", "let her go"];
 // The words without "the", as `wordsOf` leaves them.
 const QUARTERS_WORDS = ["beat to quarters", "clear for action", "clear ship for action", "beat to quarters and clear for action", "clear for action and beat to quarters", "all hands to quarters", "to quarters"];
@@ -69,7 +76,7 @@ const EVERY_SAIL = ["sails", "everything", "all", "all sails", "all the sails", 
 type DeckOrder =
   | { kind: "sail"; verb: "shiver" | "fill" | "back"; groups: ShiverGroup[] | "all" }
   | { kind: "spill" }
-  | { kind: "grapple" } | { kind: "boarders" } | { kind: "cast-off" }
+  | { kind: "grapple" } | { kind: "boarders" } | { kind: "cast-off" } | { kind: "muster" }
   | { kind: "quarters"; beat: "to" | "retreat" }
   | { kind: "hoist"; way: "out" | "in"; boat: string }
   | { kind: "boat"; what: "away" | "recall"; boat: string }
@@ -148,6 +155,7 @@ function read(line: string): DeckOrder | null {
   const words = wordsOf(line), said = words.join(" ");
   if (GRAPPLE_WORDS.includes(said)) return { kind: "grapple" };
   if (BOARD_WORDS.includes(said)) return { kind: "boarders" };
+  if (MUSTER_WORDS.includes(said)) return { kind: "muster" };
   if (CAST_OFF_WORDS.includes(said)) return { kind: "cast-off" };
   if (QUARTERS_WORDS.includes(said)) return { kind: "quarters", beat: "to" };
   if (RETREAT_WORDS.includes(said)) return { kind: "quarters", beat: "retreat" };
@@ -166,6 +174,7 @@ function read(line: string): DeckOrder | null {
   if ((verb === "spill" || verb === "shiver") && (EVERY_SAIL.includes(rest.join(" ")) || (verb === "spill" && !rest.length))) return { kind: "spill" };
   if (verb !== "shiver" && verb !== "fill" && verb !== "back") return null;
   if (verb === "fill" && EVERY_SAIL.includes(rest.join(" "))) return { kind: "sail", verb, groups: "all" };
+  if (verb !== "back" && TOPSAILS_WORDS.includes(rest.join(" "))) return { kind: "sail", verb, groups: TOPSAILS };
   const group = SHIVER_GROUPS.find((g) => rest[0] === g);
   if (!group || (verb === "back" && group === "spanker")) return null;
   if (!["", "topsail", "top-sail", "yards", "sail"].includes(rest.slice(1).join(" "))) return null;
@@ -188,6 +197,14 @@ function takeTheSail(world: World, groups: readonly TrimGroupId[]): void {
 
 export function isDeckOrder(line: string): boolean {
   return read(line) !== null;
+}
+
+/** Every word the deck orders are made of (for slips of the pen, src/command/slips.ts). */
+export function deckWords(): string[] {
+  const lists = [GRAPPLE_WORDS, BOARD_WORDS, MUSTER_WORDS, TOPSAILS_WORDS, CAST_OFF_WORDS, QUARTERS_WORDS, RETREAT_WORDS, HOIST_OUT_FRAMES, HOIST_IN_FRAMES,
+    AWAY_FRAMES, ANSWER_WORDS, REPEAT_WORDS, RECALL_FRAMES, EVERY_SAIL, AS_THEY_BEAR, CEASE_WORDS, Object.keys(BOAT_WORDS), SHIVER_GROUPS,
+    ["shiver", "spill", "fill", "back", "topsail", "yards", "sail", "cast", "loose", "run", "out", "secure", "house", "guns", "battery", "load", "fire", "broadside", "aim"]];
+  return lists.flat().flatMap((p) => p.split(" ")).filter((w) => /^[a-z]+$/.test(w));
 }
 
 export const list = (names: string[]) => (names.length > 1 ? `${names.slice(0, -1).join(", ")} and ${names.at(-1)}` : names[0]!);
@@ -350,6 +367,13 @@ export function deckOrder(world: World, line: string): string[] | null {
     if (!r.ok && r.why === "clearing") return [`We're not cleared for action yet, sir: ${clearingWords(world)} more.`];
     return answer(r, "Away boarders, aye aye, sir!", BOARD_SAYS);
   }
+  if (order.kind === "muster") {
+    // The boarders are mustered as she clears for action: he answers from the state of quarters.
+    if (clearedForAction(world)) return ["The boarders are mustered, sir."];
+    if (atQuarters(world)) return [`The boarders will be mustered as she clears for action, sir: ${clearingWords(world)} more.`];
+    offerQuarters(world);
+    return ["We're not at quarters, sir, and the boarders are mustered when the drum beats. Shall I beat to quarters?"];
+  }
   if (order.kind === "guns") return gunsAnswer(world, order.what, order.side);
   if (order.kind === "load") return loadAnswer(world, order.shot, order.side);
   if (order.kind === "fire") return fireAnswer(world, order.how, order.side);
@@ -381,6 +405,13 @@ export function deckOrder(world: World, line: string): string[] | null {
       return [`Fill the sails, aye aye, sir.${r.set!.length ? " Sheet home and hoist away!" : ""}`];
     }
     return [`Fill ${list(shivered.map((g) => SAIL_NAME[g]))}, aye aye, sir.`];
+  }
+  if (order.groups.length > 1) {
+    // The topsails: each that is not so already. (Not `some`: every one must be tried.)
+    const done = order.groups.filter((x) => shiver(world, x, order.verb === "shiver").ok);
+    if (!done.length) return [`The topsails are ${order.verb === "shiver" ? "shivering" : "drawing"} already, sir.`];
+    takeTheSail(world, order.groups);
+    return [`${capital(order.verb)} the topsails, aye aye, sir.`];
   }
   const g = order.groups[0]!, name = SAIL_NAME[g];
   const r = order.verb === "back" ? back(world, g as Exclude<ShiverGroup, "spanker">) : shiver(world, g, order.verb === "shiver");

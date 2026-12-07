@@ -10,9 +10,10 @@ import type { Intent, IntentKind } from "../orders/directive.ts";
 import { parseCourse } from "./compass.ts";
 import { findDistance, parseDistance } from "../core/distance.ts";
 import { herVessel, whichVessel, type ParseContext } from "./context.ts";
-import { parseAmount, parseMark, parsePreset, parseRelative, parseSide, readGain, readOwnSpeed, readStationWords } from "./slots.ts";
+import { FOLLOW_ASTERN, parseAmount, parseMark, parsePreset, parseRelative, parseSide, readGain, readOwnSpeed, readStationWords } from "./slots.ts";
 import type { StationMode } from "../crew/station.ts";
 import { POINT } from "../core/angles.ts";
+import type { Hand } from "../core/marks.ts";
 import type { SailChange } from "../ship/plans.ts";
 import { canonicalSails, isSailGroup, type SailWork } from "../ship/groups.ts";
 
@@ -76,7 +77,8 @@ const FRAMES: Frame[] = [
   {
     verb: "steer",
     phrases: ["", "steer", "course", "make your course", "set a course of", "set a course", "come to", "bring her round to",
-      "bring her to", "lay her on", "lay her", "head to course", "head", "make it"],
+      "bring her to", "lay her on", "lay her", "head to course", "head", "make it", "set course", "set course to", "set a course to",
+      "steer a course", "steer a course of", "steer course", "make course", "make a course of", "make her course"],
     read: course("What course, sir?"),
   },
   { verb: "steer", phrases: ["", "bring her", "alter course", "come", "bring", "steer", "turn"], read: relative },
@@ -157,7 +159,7 @@ const FRAMES: Frame[] = [
   {
     verb: "shift-sail",
     phrases: ["shorten sail", "take in sail", "take in some sail", "reduce sail", "reduce sails", "decrease sail", "take some sail off",
-      "take sail off"],
+      "take sail off", "take in sails", "take sails in", "take sail in", "take in some sails", "shorten sails"],
     read: step("less", /^(?:(?:again|further|a little|a bit|a touch) ?)?(?:to (?:slow|slow down|ease))?$/),
   },
   {
@@ -176,7 +178,9 @@ const FRAMES: Frame[] = [
     read: step("unreef", /^(?:(?:in|of|from) the topsails)?$/),
   },
   { verb: "handle-sail", phrases: ["clew up", "haul up", "brail up", "brail in", "haul down"], read: sailWork("clew-up") },
-  { verb: "handle-sail", phrases: ["furl", "hand", "stow", "take in"], read: sailWork("furl") },
+  { verb: "handle-sail", phrases: ["furl", "hand", "stow"], read: sailWork("furl") },
+  // "Take in sails", with no "all", is a step shorter (shift-sail, above), not every sail furled: the user's journals.
+  { verb: "handle-sail", phrases: ["take in"], read: (rest, ctx) => (/^(?:the |some )?sails?$/.test(rest) ? null : sailWork("furl")(rest, ctx)) },
   { verb: "handle-sail", phrases: ["set"], read: sailWork("set", true) },
   { verb: "handle-sail", phrases: ["sheet home", "loose and set", "sheet home and hoist"], read: sailWork("set") },
   { verb: "handle-sail", phrases: ["let fly", "let go"], read: sailWork("let-fly") },
@@ -234,17 +238,16 @@ const FRAMES: Frame[] = [
     // Lay her aboard (the hoy): "her" is the quarry of the boarding in hand. "Starboard side to" is our side, so she lies on her larboard.
     verb: "lay-aboard",
     phrases: ["lay her aboard", "lay her alongside", "lay us alongside", "range up alongside", "bring her alongside", "lay aboard",
-      "lay alongside", "go alongside", "run alongside", "run her alongside", "range up alongside her"],
+      "lay alongside", "go alongside", "run alongside", "run her alongside", "range up alongside her", "come alongside",
+      "bring us alongside", "put us alongside", "put her alongside", "get alongside", "get us alongside", "take us alongside",
+      "take her alongside", "come up alongside"],
     read: (rest, ctx) => {
-      const m = /^(.*?) ?(?:(larboard|port|starboard) side to)?$/.exec(rest)!;
-      const ours = m[2] ? parseSide(m[2]) : null;
-      const side = ours ? (ours === "larboard" ? "starboard" : "larboard") : null;
-      const name = m[1]!.replace(/^(?:of|to) /, "");
-      const make = (target: string): Intent => (side ? { kind: "lay-aboard", target, side } : { kind: "lay-aboard", target });
+      const s = readLaySide(rest);
+      const name = s.rest.replace(/^(?:of|to) /, "");
       const her = herVessel(ctx);
-      if (name === "") return her ? make(her) : { missing: whichVessel(ctx) };
+      if (name === "") return her ? layAboard(her, s) : { missing: whichVessel(ctx) };
       const id = parseMark(name, ctx);
-      if (id) return make(id);
+      if (id) return layAboard(id, s);
       return looksLikeName(name.split(" ")) ? { missing: whichVessel(ctx) } : null;
     },
   },
@@ -253,11 +256,14 @@ const FRAMES: Frame[] = [
     verb: "lay-aboard",
     phrases: ["lay"],
     read: (rest, ctx) => {
-      const m = /^(.+) (?:aboard|alongside)$/.exec(rest);
-      const id = m ? parseMark(m[1]!, ctx) : null;
-      if (id) return { kind: "lay-aboard", target: id };
+      const m = /^(.+?) (?:aboard|alongside)(?: (.+))?$/.exec(rest);
+      if (!m) return null;
+      const s = readLaySide(m[2] ?? "");
+      if (s.rest !== "" && parseMark(s.rest, ctx) === null) return null; // words after it that are no side: not read here
+      const id = parseMark(m[1]!, ctx);
+      if (id) return layAboard(id, s);
       // A vessel named that is not in sight: which, then, of those that are.
-      return m && looksLikeName(m[1]!.split(" ")) ? { missing: whichVessel(ctx) } : null;
+      return looksLikeName(m[1]!.split(" ")) ? { missing: whichVessel(ctx) } : null;
     },
   },
   {
@@ -402,23 +408,53 @@ function stationOrder(mode: StationMode) {
 }
 
 /**
- * "Follow her motions", "follow the motions of the cutter", with a distance astern or none. After a bare
- * "follow" the words must hold "motions": without it this is not read.
+ * "Follow her motions", "follow the motions of the cutter", with a distance astern or none: the officer
+ * of the watch follows her helm. A bare "follow the hoy", with no "motions" (`needsWord`: the phrase did
+ * not say it), is the master's station astern of her.
  */
 function followMotions(needsWord: boolean) {
   return (rest: string, ctx: ParseContext): SlotResult => {
     const w = readStationWords(rest, ctx);
-    const unread = w.rest.filter((x) => !STATION_FILL.has(x) && x !== "motions");
-    if ((needsWord && !w.rest.includes("motions")) || unread.length) return null;
+    const motions = !needsWord || w.rest.includes("motions"); // said in the phrase, or among the words
+    const unread = w.rest.filter((x) => !STATION_FILL.has(x) && x !== "motions" && (motions || !WAKE_FILL.has(x)));
+    if (unread.length) return null;
     if (w.vessel && !ctx.vessels?.includes(w.vessel)) return null;
     if (w.rateKn !== undefined || w.until !== undefined || (w.position && (w.position.part !== "astern" || w.position.side))) return null;
     const target = w.vessel ?? herVessel(ctx);
     if (!target) return { missing: whichVessel(ctx) };
+    // "Follow the hoy", with no "motions": the master keeps station astern of her, two cables if no distance is given
+    // (the user's decision, alongside-by-hand.md). With the word, the officer of the watch follows her helm.
+    if (!motions) return { kind: "keep-station", target, mode: "station", position: { part: "astern", range: w.position?.range ?? FOLLOW_ASTERN } };
     const intent: Intent = { kind: "keep-station", target, mode: "station", follow: true };
     if (w.position) intent.position = w.position;
     return intent;
   };
 }
+
+/** "Follow in her wake", "follow along behind her": words that carry no value after a bare "follow". */
+const WAKE_FILL = new Set(["in", "wake", "along", "behind", "astern"]);
+type LaySide = { rest: string; side?: Hand; of?: "lee" | "weather" };
+const WIND_SIDE: Record<string, "lee" | "weather"> = { lee: "lee", leeward: "lee", weather: "weather", windward: "weather" };
+/**
+ * The side named in an order to lay a vessel aboard, taken off the end of its words. "Starboard side
+ * to" is OUR side, so she lies on her other one; "on her starboard side" is hers; "on her weather
+ * side", "to leeward of her" name hers by the wind, to be settled when the order is compiled.
+ * ("Her" is already gone from the words: a filler.)
+ */
+function readLaySide(text: string): LaySide {
+  const ours = /(?:^| )(larboard|port|starboard) side to$/.exec(text);
+  if (ours) {
+    const side = parseSide(ours[1]!)!;
+    return { rest: text.slice(0, ours.index), side: side === "larboard" ? "starboard" : "larboard" };
+  }
+  const hers = /(?:'s)?(?:^| )(?:(?:on|to|along) )?(?:the )?(lee|leeward|weather|windward|larboard|port|starboard) side$/.exec(text)
+    ?? /(?:^| )to (leeward|windward)(?: of(?: (.+))?)?$/.exec(text);
+  if (!hers) return { rest: text };
+  const rest = (text.slice(0, hers.index) || hers[2] || "").replace(/'s$/, "");
+  const wind = WIND_SIDE[hers[1]!];
+  return wind ? { rest, of: wind } : { rest, side: parseSide(hers[1]!)! };
+}
+const layAboard = (target: string, s: LaySide): Intent => ({ kind: "lay-aboard", target, ...(s.side ? { side: s.side } : {}), ...(s.of ? { of: s.of } : {}) });
 
 const COURSE_WORDS = new Set(["course", "courses", "heading", "headings"]);
 /** Words an order to steer a vessel's course may hold that carry no value: "the same course as the hoy", "as she steers", "at her speed". */
@@ -527,6 +563,11 @@ export function parseClause(text: string, ctx: ParseContext): ClauseParse {
   const verbs = new Set(clarify.map((c) => c.verb));
   if (verbs.size === 1) return { status: "clarify", ...clarify[0]! };
   return matched.size ? { status: "partial", verbs: [...matched] } : { status: "none" };
+}
+
+/** Every word the lexicon's phrases are made of (for slips of the pen, slips.ts). */
+export function lexiconWords(): string[] {
+  return FRAMES.flatMap((f) => f.phrases.flatMap((p) => p.split(" "))).filter(Boolean);
 }
 
 // Used by frames added as groups are activated.

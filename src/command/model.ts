@@ -19,7 +19,7 @@ export interface ModelInterpreter {
 }
 
 const KINDS = ["steer", "full-and-by", "tack", "wear", "heave-to", "make-sail", "handle-sail", "carry-sail", "beat-to", "sail-course", "round", "make-for",
-  "bring-to", "keep-station", "lay-aboard", "belay"] as const satisfies readonly IntentKind[];
+  "bring-to", "keep-station", "match-course", "keep-speed", "lay-aboard", "belay"] as const satisfies readonly IntentKind[];
 const SIDE = z.enum(["larboard", "starboard"]).nullable();
 
 const OrderSchema = z.object({
@@ -40,6 +40,10 @@ const OrderSchema = z.object({
   station_part: z.enum(["astern", "ahead", "bow", "beam", "quarter"]).nullable(),
   station_side: z.enum(["larboard", "starboard", "lee", "weather"]).nullable(),
   station_range_words: z.string().nullable(),
+  gain_kn: z.number().nullable(),
+  speed_kn: z.number().nullable(),
+  with_speed: z.boolean().nullable(),
+  side_by_wind: z.enum(["lee", "weather"]).nullable(),
 });
 
 export const ModelOutputSchema = z.object({
@@ -78,16 +82,18 @@ The order kinds and their fields (set every field not used to null):
 - "make-for": sail to a mark; mark is its id.
 - "bring-to": sail to a mark and heave to close by it; mark is its id.
 - "keep-station": keep the ship placed against a vessel under way (only a mark listed as a vessel); mark is the vessel's id. station_mode:
-  - "match": match her speed, keep pace or company with her; the captain keeps the helm. No other station field.
-  - "station": keep a station on her: station_part "astern", "ahead", "bow", "beam" or "quarter" if named (abeam is "beam"), station_side "larboard", "starboard", "lee" or "weather" if named, and station_range_words the distance as the captain said it ("two cables", "half a cable", "pistol shot"), else null.
+  - "match": match her speed, keep pace or company with her; the captain keeps the helm. gain_kn if the captain wants so many knots over her speed ("give us a knot on the hoy": 1) or under it ("half a knot slower than her", "let her gain a knot on us": negative), else null. No other station field.
+  - "station": keep a station on her ("follow the hoy", with no more said, is station_part "astern" and station_range_words "two cables"): station_part "astern", "ahead", "bow", "beam" or "quarter" if named (abeam is "beam"), station_side "larboard", "starboard", "lee" or "weather" if named, and station_range_words the distance as the captain said it ("two cables", "half a cable", "pistol shot"), else null.
   - "close": close on her, chase her, come up with her; rate_kn the knots to close at if given, and until_words the distance to stop at, as the captain said it ("a cable", "half musket shot", "200 yards"), else null.
   - "separate": open the distance, draw off, let her draw ahead; rate_kn and until_words as for "close".
-- "lay-aboard": bring the ship right alongside a vessel to board her; mark is the vessel's id; side is the side of HER that we come alongside, if said: "starboard side to" means our starboard side against her, so side "larboard".
+- "match-course": steer the same course as a vessel, parallel to her, as she alters it ("match course with the hoy", "sail parallel to her"); mark is the vessel's id; with_speed true if her speed is to be matched as well ("match her course and speed"), else null. A compass course is "steer", not this.
+- "keep-speed": hold a speed of our own through the water, the officers making and shortening sail for it, with no vessel named ("make four knots", "slow to three knots"); speed_kn the knots.
+- "lay-aboard": bring the ship right alongside a vessel so that she can be grappled ("lay her aboard", "come alongside the hoy"); mark is the vessel's id; side is the side of HER that we come alongside, if said: "on her starboard side" is side "starboard"; "starboard side to" means our starboard side against her, so side "larboard". If her side is named by the wind ("on her weather side", "to leeward of her"), set side_by_wind "weather" or "lee" and leave side null. Preparing, mustering or sending the boarders ("prepare boarders", "stand by to board") is not this order: it is a "no-order".
 - "belay": cancel the last order.
 
 Only name marks and sail plans listed in the situation. If the captain names a mark that is not listed, or one that fits several, return "clarify".
 "Her", with no vessel named, means the vessel the situation says. If the situation says no vessel for "her", or the vessel named is not listed as a vessel in sight, return "clarify" with clarify_about the order kind, and in "words" ask which vessel, naming every vessel in sight by its name: "Which vessel, sir, the hoy or the cutter?", or with one in sight "Which vessel, sir? I see only the hoy."
-Never drop part of an order. If the captain gives something these orders cannot hold, such as a speed for any order but "keep-station" ("steer east at 4 knots"), or a time ("for twenty minutes"), return "clarify" and ask about it.`;
+Never drop part of an order. If the captain gives something these orders cannot hold, such as a speed for any order but "keep-station" and "keep-speed" ("steer east at 4 knots"), or a time ("for twenty minutes"), return "clarify" and ask about it.`;
 
 /** The situation the captain can see, for the user turn. */
 function situation(ctx: ParseContext): string {
@@ -144,11 +150,17 @@ function toIntent(o: Order): Intent | { missing: IntentKind } {
         if (need(o.rate_kn)) intent.rateKn = o.rate_kn;
         if (until !== undefined) intent.until = until;
       }
+      if (o.station_mode === "match" && need(o.gain_kn) && o.gain_kn !== 0) intent.gainKn = o.gain_kn;
       return intent;
     }
+    case "match-course":
+      if (!need(o.mark)) return { missing: "match-course" };
+      return o.with_speed ? { kind: "match-course", target: o.mark, speed: true } : { kind: "match-course", target: o.mark };
+    case "keep-speed": return need(o.speed_kn) ? { kind: "keep-speed", kn: o.speed_kn } : { missing: "keep-speed" };
     case "lay-aboard":
       if (!need(o.mark)) return { missing: "lay-aboard" };
-      return o.side ? { kind: "lay-aboard", target: o.mark, side: o.side } : { kind: "lay-aboard", target: o.mark };
+      if (o.side) return { kind: "lay-aboard", target: o.mark, side: o.side };
+      return o.side_by_wind ? { kind: "lay-aboard", target: o.mark, of: o.side_by_wind } : { kind: "lay-aboard", target: o.mark };
     default: return { kind: o.kind };
   }
 }

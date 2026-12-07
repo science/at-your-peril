@@ -26,8 +26,10 @@ export const VERB_OPTIONS = {
   round_mark: "Round a named buoy or mark, perhaps leaving it to a named side: 'round No. 1 to larboard', 'leave the wing mark to starboard'.",
   make_for: "Sail to a named buoy, mark or boat: 'make for No. 1', 'head for the mark boat', 'stand towards the weather mark'.",
   bring_to: "Sail to a named buoy, mark or boat and stop there, hove to close by it: 'bring to by the mark boat', 'heave to near No. 2'.",
-  keep_station: "Keep the ship placed against another vessel under way, by her speed: match her speed or keep pace with her; keep station on her, astern, abeam, on her quarter or bow; close on her or chase her, perhaps at a rate and until a distance off; or open the distance and draw off from her: 'match speed with the hoy', 'keep station two cables astern of her', 'close on the hoy at a knot until a cable off', 'chase the hoy', 'separate from her until three cables off'.",
-  lay_aboard: "Bring the ship right alongside another vessel, side against side, to grapple and board her: 'lay her aboard', 'lay alongside the hoy', 'range up alongside her'.",
+  keep_station: "Keep the ship placed against another vessel under way, by her speed: match her speed or keep pace with her; keep station on her, astern, abeam, on her quarter or bow; close on her or chase her, perhaps at a rate and until a distance off; or open the distance and draw off from her; or follow her; or keep so many knots over or under her speed, to gain on her or let her gain: 'match speed with the hoy', 'keep station two cables astern of her', 'close on the hoy at a knot until a cable off', 'chase the hoy', 'separate from her until three cables off', 'follow the hoy', 'give us a knot on the hoy', 'half a knot slower than her'.",
+  match_course: "Steer the same course as another vessel, parallel to her, whatever she steers and as she alters it, perhaps keeping her speed as well; no compass course is given: 'match course with the hoy', 'steer the same course as her', 'sail parallel to the hoy', 'match her course and speed'.",
+  keep_speed: "Hold a stated speed of our own through the water, a number of knots, the officers making and shortening sail to keep it; no other vessel is named and no sail plan: 'make four knots', 'keep her at five knots', 'slow to three knots'.",
+  lay_aboard: "Bring the ship right alongside another vessel, side against side, so that she can be grappled, perhaps on a named side of her: 'lay her aboard', 'lay alongside the hoy', 'range up alongside her', 'come alongside the hoy on her weather side'. An order to the helm, not to the boarders.",
   belay: "Cancel or take back the order just given: 'belay that', 'cancel that order', 'as you were'.",
 } as const;
 
@@ -40,7 +42,7 @@ export const VERBS = Object.keys(VERB_OPTIONS) as Verb[];
  */
 const QUESTION = "The captain is asking a question rather than giving an order.";
 const NEGATED = "The captain tells the officers not to do something, or not to do it yet.";
-const OFF_TOPIC = "The captain's words are not about steering the ship, sailing her or handling her sails. They are a greeting or remark, or concern something else: the guns and firing, battle stations (beating to quarters, clearing for action), the crew, meals, drink or signals.";
+const OFF_TOPIC = "The captain's words are not about steering the ship, sailing her or handling her sails. They are a greeting or remark, or concern something else: the guns and firing, battle stations (beating to quarters, clearing for action), the boarders (preparing, mustering or sending them), the crew, meals, drink or signals.";
 const SEVERAL = "The captain gives two or more separate orders to be carried out one after the other.";
 
 /** Plain descriptions of the sail plans, where the name alone may not say enough. */

@@ -57,7 +57,8 @@ export type Intent =
   | { kind: "make-for"; target: string }
   | { kind: "bring-to"; target: string }
   /** Lay her aboard a vessel under way: "lay her aboard", "lay alongside the hoy, larboard side to". */
-  | { kind: "lay-aboard"; target: string; side?: Hand }
+  /** `side` is the side of HER the ship is laid on; `of`, that side named by the wind ("on her weather side"), settled when compiled. */
+  | { kind: "lay-aboard"; target: string; side?: Hand; of?: "lee" | "weather" }
   /**
    * Keep station on a vessel: "match speed with the hoy", "keep station two cables astern of her",
    * "close on the hoy at a knot until a cable off", "separate from her until three cables off".

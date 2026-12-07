@@ -13,7 +13,7 @@ import { findDistance as findRun } from "../core/distance.ts";
 import { herVessel, VESSEL_KINDS, whichVessel, type ParseContext } from "./context.ts";
 import { markOfLabel, type JevAnswers, type Verb } from "./jev.ts";
 import { isSailGroup } from "../ship/groups.ts";
-import { findAmount, findDistance, findMark, findPreset, findRelative, findSailStep, findSailWork, findSide, readStationWords, type StationWords } from "./slots.ts";
+import { findAmount, findDistance, findKnots, findMark, findPreset, findRelative, findSailStep, findSailWork, findSide, FOLLOW_ASTERN, readGain, readStationWords, type StationWords } from "./slots.ts";
 import type { StationMode } from "../crew/station.ts";
 
 /**
@@ -49,14 +49,15 @@ export const VERB_KIND: Record<Verb, IntentKind> = {
   steer_course: "steer", alter_course: "steer", luff: "steer", bear_away: "steer", steady: "steer",
   full_and_by: "full-and-by", tack: "tack", wear: "wear", heave_to: "heave-to", make_sail: "make-sail", handle_sail: "handle-sail", carry_sail: "carry-sail",
   beat_to: "beat-to", sail_course: "sail-course", round_mark: "round", make_for: "make-for", bring_to: "bring-to",
-  keep_station: "keep-station", lay_aboard: "lay-aboard", belay: "belay",
+  keep_station: "keep-station", match_course: "match-course", keep_speed: "keep-speed", lay_aboard: "lay-aboard", belay: "belay",
 };
 
 const SAY: Record<Verb, string> = {
   steer_course: "steer a course", alter_course: "alter course", luff: "luff", bear_away: "bear away", steady: "steady her",
   full_and_by: "full and by", tack: "tack", wear: "wear", heave_to: "heave to", make_sail: "make sail", handle_sail: "work the sails named", carry_sail: "carry all the sail she can",
   beat_to: "beat to windward", sail_course: "sail the course", round_mark: "round the mark", make_for: "make for the mark",
-  bring_to: "bring to by the mark", keep_station: "keep station on her", lay_aboard: "lay her aboard", belay: "belay",
+  bring_to: "bring to by the mark", keep_station: "keep station on her", match_course: "steer her course", keep_speed: "hold a speed of our own",
+  lay_aboard: "lay her aboard", belay: "belay",
 };
 
 export function decide(clause: string, a: JevAnswers, ctx: ParseContext, opts: { single: boolean }): JevOutcome {
@@ -211,6 +212,14 @@ function values(verb: Verb, clause: string, a: JevAnswers, ctx: ParseContext, mo
       const meant = vesselMeant(clause, ctx, mark() ?? w.vessel ?? null);
       if ("ask" in meant) return ask(meant.ask);
       const target = meant.id;
+      // So many knots over her speed or under it: read whole as the lexicon reads it, or found among the words.
+      const gain = readGain(clause, ctx)?.gainKn ?? looseGain(clause, w);
+      if (gain) return ok({ kind: "keep-station", target, mode: "match", gainKn: gain });
+      // "Follow the hoy", with no "motions": the master's station astern of her.
+      const astern = !w.position || (w.position.part === "astern" && w.position.range === undefined);
+      if (astern && w.rateKn === undefined && w.until === undefined && /\b(?:follow|trail|tail|tag along)\b/.test(clause) && !/\bmotions\b/.test(clause)) {
+        return ok({ kind: "keep-station", target, mode: "station", position: { part: "astern", range: FOLLOW_ASTERN } });
+      }
       const m = stationMode(clause, w) ?? mode;
       if (!m) return ask("Beg pardon, sir: match her speed, keep station on her, close her, or open from her?");
       const intent: Intent = { kind: "keep-station", target, mode: m };
@@ -228,13 +237,40 @@ function values(verb: Verb, clause: string, a: JevAnswers, ctx: ParseContext, mo
       // "Starboard side to" is our side against her: she lies on our starboard, we on her larboard.
       const to = /\b(larboard|port|starboard) side to\b/.exec(clause);
       const ours = to ? findSide(to[1]!) : null;
-      return ok(ours ? { kind: "lay-aboard", target, side: ours === "larboard" ? "starboard" : "larboard" } : { kind: "lay-aboard", target });
+      if (ours) return ok({ kind: "lay-aboard", target, side: ours === "larboard" ? "starboard" : "larboard" });
+      // Her side, by name or by the wind: "on her starboard side", "her weather side", "to leeward of her".
+      const hers = /\b(lee|leeward|weather|windward|larboard|port|starboard) (?:side|quarter|beam)\b/.exec(clause) ?? /\bto (leeward|windward)\b/.exec(clause);
+      if (!hers) return ok({ kind: "lay-aboard", target });
+      const wind = hers[1] === "lee" || hers[1] === "leeward" ? "lee" : hers[1] === "weather" || hers[1] === "windward" ? "weather" : null;
+      return ok(wind ? { kind: "lay-aboard", target, of: wind } : { kind: "lay-aboard", target, side: findSide(hers[1]!)! });
+    }
+    case "match_course": {
+      const meant = vesselMeant(clause, ctx, mark());
+      if ("ask" in meant) return ask(meant.ask);
+      return ok(/\b(?:speed|pace)\b/.test(clause) ? { kind: "match-course", target: meant.id, speed: true } : { kind: "match-course", target: meant.id });
+    }
+    case "keep_speed": {
+      const kn = findKnots(clause);
+      return kn !== null && kn > 0 && kn <= 15 ? ok({ kind: "keep-speed", kn }) : ask("What speed, sir?");
     }
     case "bring_to": {
       const id = mark();
       return id ? ok({ kind: "bring-to", target: id }) : ask("Bring to by what, sir?");
     }
   }
+}
+
+/**
+ * So many knots over her speed, or under it, found among the words of a station order that gives no
+ * rate of closing, no distance and no station: "keep us half a knot quicker than the hoy". Under, if
+ * the words say slower or that she is to gain.
+ */
+function looseGain(clause: string, w: StationWords): number | null {
+  if (w.position || w.rateKn !== undefined || w.until !== undefined || !w.rest.some((x) => x === "knot" || x === "knots")) return null;
+  const kn = findKnots(clause);
+  if (kn === null || kn <= 0 || kn > 6) return null;
+  const under = /\b(?:less|slower|under|below|short of|behind)\b/.test(clause) || /\blet (?:her|the \w+) gain\b/.test(clause);
+  return under ? -kn : kn;
 }
 
 /** A steering order with the distance to run on it, if the words give one ("for 9.3 cables"). */
@@ -254,6 +290,11 @@ const MEASURE = /\b(?:cables?|miles?|nm|fathoms?|yards?|leagues?|knots?|seconds?
 function unusedMeasure(clause: string, outcome: JevOutcome, ctx: ParseContext): JevOutcome {
   if (outcome.status === "escalate") return outcome;
   // A station order holds a rate and distances: what its reading leaves is what is unused.
+  // A speed over hers, or a speed of our own: the knots are the order's value.
+  if (outcome.status === "exact" && (outcome.intent.kind === "keep-speed" || (outcome.intent.kind === "keep-station" && outcome.intent.gainKn !== undefined))) {
+    const unused = [...clause.matchAll(MEASURE)].map((m) => m[0]).filter((x) => !/^knots?$/.test(x));
+    return unused.length ? { status: "escalate", reason: `unused: ${unused.join(", ")}` } : outcome;
+  }
   if (outcome.status === "exact" && outcome.intent.kind === "keep-station") {
     const left = readStationWords(clause, ctx).rest.join(" ");
     const unused = [...left.matchAll(MEASURE)].map((m) => m[0]);

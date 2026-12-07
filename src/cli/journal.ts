@@ -52,6 +52,8 @@ export interface JournalRow {
   jev?: { clause: string; verb: string; p: number; outcome: string }[];
   /** The order parser's reply (a directive, a question back, or no order). */
   reply?: Reply;
+  /** Slips of the pen put right before the line was read: each word as typed, and as read. */
+  corrected?: [string, string][];
   /** What the game said back. */
   out: string[];
 }
@@ -104,6 +106,14 @@ export function journalReport(sessions: JournalRow[][]): string {
     const reading = r.tier === "jev" && r.reading ? `jev, ${r.reading.p.toFixed(2)}` : r.tier ?? "log";
     const to = r.inquiry ? ` to the ${r.inquiry.role.replace("-", " ")} on ${FINDING_NAMES[r.inquiry.kind]}` : "";
     out.push(`  ${r.answer} (${reading}): ${quote(r)}${to}`);
+  }
+
+  // Slips of the pen the game put right: for a person to check that each was what was meant.
+  const slips = pairs.filter((p) => p.r.corrected?.length);
+  out.push("", `Slips put right (${slips.length}):`);
+  for (const { r, next } of slips) {
+    out.push(`  ${quote(r)}: ${r.corrected!.map(([from, to]) => `${from} read as ${to}`).join(", ")} ${how(r)}`);
+    if (next?.kind === "belay" && secs(r, next) <= BELAYED_SOON) out.push(`    belayed ${secs(r, next)} s later`);
   }
 
   const belayed = pairs.filter((p) => p.r.kind === "order" && p.next?.kind === "belay" && secs(p.r, p.next) <= BELAYED_SOON);

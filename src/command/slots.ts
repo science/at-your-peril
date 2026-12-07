@@ -178,7 +178,8 @@ function mentions(m: ParseContext["marks"][number]): string[] {
 /** The one mark named anywhere in the text; null if none or more than one. */
 export function findMark(text: string, ctx: ParseContext): string | null {
   const t = ` ${text} `;
-  const ids = new Set(ctx.marks.filter((m) => mentions(m).some((n) => t.includes(` ${n} `))).map((m) => m.id));
+  // "The hoy's weather side" names the hoy.
+  const ids = new Set(ctx.marks.filter((m) => mentions(m).some((n) => t.includes(` ${n} `) || t.includes(` ${n}'s `))).map((m) => m.id));
   return ids.size === 1 ? [...ids][0]! : null;
 }
 
@@ -286,6 +287,15 @@ export function readGain(text: string, ctx: ParseContext): { vessel?: string; ga
   }
   return null;
 }
+
+/** A number of knots anywhere in the words, once the order is known: "four knots", "a knot", "half a knot". */
+export function findKnots(text: string): number | null {
+  const m = new RegExp(`(?:^| )(${AMOUNT_WORDS}) knots?(?= |$)`).exec(text);
+  return m ? amountWord(m[1]!) : null;
+}
+
+/** How far astern "follow the hoy" keeps station when no distance is given: two cables (m). */
+export const FOLLOW_ASTERN = 370.4;
 
 const OWN_SPEED = new RegExp(
   "^(?:(?:make|give|hold|keep|maintain|do|go|steady)(?: me)?(?: at| to)?|(?:bring|slow|ease|reduce|increase|work up|work)(?: speed)?(?: down| up)?(?: to)?)"

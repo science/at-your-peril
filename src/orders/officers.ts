@@ -216,6 +216,11 @@ export interface Inquiry {
    * order closes it.
    */
   orders?: OrderSpec[];
+  /**
+   * Offered in answer to the captain's own words ("prepare boarders", not at quarters), not raised
+   * from a finding: it stands until he answers, gives another order, or it is done some other way.
+   */
+  offered?: true;
 }
 
 /** The signal midshipman's matters: a change of sail or course does not answer them. */
@@ -333,7 +338,8 @@ export function stepOfficers(world: World, events: GameEvent[], tel: Telemetry, 
   });
   keepMemory(o, t);
   // A question whose cause has gone (the captain saw to it himself) is dropped unasked-for.
-  if (o.inquiry && !o.inquiry.orders && !o.findings.some((f) => f.kind === o.inquiry!.kind)) o.inquiry = null;
+  if (o.inquiry && !o.inquiry.orders && !o.inquiry.offered && !o.findings.some((f) => f.kind === o.inquiry!.kind)) o.inquiry = null;
+  if (o.inquiry?.offered && o.inquiry.kind === "to-quarters" && world.quarters) o.inquiry = null; // the drum has beaten
   if (o.inquiry) return said;
 
   const due = o.findings
@@ -432,6 +438,17 @@ function ironsChecks(world: World): Seen[] {
   if (!m || m.done || m.inIrons === undefined) return [];
   const facts = { phase: m.phase, minutes: String(Math.round(m.inIrons / 60)) };
   return [{ kind: "in-irons", role: "master", nature: "harm", due: world.t - m.inIrons + OUT_OF_COMMAND, matter: "", facts, proposal: null }];
+}
+
+/**
+ * The captain asked after the boarders with the ship not at quarters (alongside-by-hand.md, A7):
+ * the first lieutenant offers to beat to quarters, and yes does it.
+ */
+export function offerQuarters(world: World): void {
+  world.officers.inquiry = {
+    kind: "to-quarters", role: "first-lieutenant", nature: "objective", facts: {}, proposal: { kind: "quarters", beat: "to" },
+    at: world.t, matter: "boarders asked after", offered: true,
+  };
 }
 
 /** The captain tells his officers they may speak freely again: every silenced kind is lifted. */

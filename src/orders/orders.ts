@@ -13,7 +13,7 @@ import { bestUpwind, measurePolar } from "../trials/sea-trials.ts";
 import { beatTo, endSpeed, holdSpeed, makeSail, orderHelm, orderManoeuvre, type Weatherliness } from "../crew/master.ts";
 import { endStation, keepStation, type Reckoning, type StationOrder } from "../crew/station.ts";
 import { matchCourse } from "../crew/match-course.ts";
-import { trackedVessel } from "./tracked.ts";
+import { trackedVessel, weatherSide } from "./tracked.ts";
 import { stationLimits } from "./judgement.ts";
 import { followRoute, type RouteLeg } from "../crew/pilot.ts";
 import { COURSES, makingSail, type ManoeuvreState } from "../crew/manoeuvres.ts";
@@ -291,7 +291,7 @@ export const TAKE_LEE_WITHIN = 2 * CABLE;
  */
 export function sideToLay(o: SeaObject, windFrom: number, from?: { x: number; y: number }): { side: Hand; close?: true } {
   const course = o.motion?.state === "under way" ? o.motion.course : o.heading;
-  const weather: Hand = norm180(windFrom - course) > 0 ? "starboard" : "larboard"; // the wind on her starboard side
+  const weather = weatherSide(o, windFrom);
   if (!from) return { side: weather };
   const C = toRad(course), dx = from.x - o.x, dy = from.y - o.y;
   const ahead = dx * Math.sin(C) + dy * Math.cos(C), toStarboard = dx * Math.cos(C) - dy * Math.sin(C);
