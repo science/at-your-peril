@@ -1,8 +1,10 @@
 # The people aboard: one way to add a duty, a role or a ship
 
-**Status:** proposed (2026-12-07), no go-ahead yet. A refactor: it adds no order, no report and
-no rule, and the game must play exactly as it does now. It follows an examination of how the
-ship's people are built, made at the user's request.
+**Status:** approved 2026-12-07, with the recommendation on each of the four decisions below.
+**M0 and M1 are built** ([As built](#as-built) at the end). M2 to M4 are each built with the
+work that needs them, as the order below says; M5 with milestone 3. A refactor: it adds no order,
+no report and no rule, and the game must play exactly as it does now. It follows an examination
+of how the ship's people are built, made at the user's request.
 
 ## Why
 
@@ -363,6 +365,8 @@ Recorded here so that `gunnery.md` can cite them when D9 is planned in detail:
 
 ## Decisions for the user
 
+Settled 2026-12-07: the user agreed to the recommendation on all four (`decisions.md`, that date).
+
 1. **How much to build now.** Recommended: M0 and M1 now, M2 before D8, M3 with D9, M4 with
    milestone 2 step 5, M5 with milestone 3. The alternative is to build M1 to M4 together now.
    That costs more rebasing against gunnery, and M4 would be designed without knowing step 5's
@@ -389,3 +393,61 @@ Recorded here so that `gunnery.md` can cite them when D9 is planned in detail:
 - Moving the checks between files by role. `lieutenant.ts` holds checks that are now the
   master's; after M1 who speaks is data in the table, and the file is named for where the check
   came from.
+
+## As built
+
+### M0, the baseline (2026-12-07)
+
+Taken on `main` at the commit that landed this plan.
+
+- The golden check: twelve scenarios (`demo`, `sail-drill`, `working-up`, the six buoy trials,
+  `hoy`, `boat`, `great-guns`).
+- The bench hashes: `watched` 412357fddd48, `course` 3b58f133ae13, `narrows` b40fd2791e16. A step
+  cost 60, 30 and 22 microseconds.
+
+The golden baseline is kept in each checkout (`.golden/`, not in git), so a later step saves its
+own before it starts. The bench hashes above are the same on any machine.
+
+### M1, one table of the kinds of finding (2026-12-07)
+
+Built as planned, with these differences.
+
+- **The table** is `FINDINGS` in `src/orders/findings.ts`, with `specOf(kind)` and
+  `kindsAbout(about)`. `FindingKind`, `Nature` and `OfficerRole` are defined there;
+  `officers.ts` exports them as before.
+- **The lists are made in `findings.ts`** and exported again under their old names from where
+  they were: `COURSE_KINDS`, `BOARD_KINDS`, `QUARTERS_KINDS` and `ROLE_OF` from `lieutenant.ts`,
+  `SIGNAL_KINDS` from `officers.ts`. Nothing that imports them changed. `CANVAS_KINDS` and
+  `FORGET_KIND` had one reader each and are gone: the reader asks the table.
+- **`ROLE_OF` still holds only the kinds about the course, the board and quarters.** The words in
+  `src/present/text.ts` ask it whether a kind is one of those, so widening it to every kind would
+  have changed what an officer says. Who speaks of any kind is `specOf(kind).role`.
+- **Two functions give a kind its role and nature,** not one. `noticed(kind, rest)` makes what a
+  check sees, and the type of `rest` leaves no place to write a role or a nature. `ofKind(kind)`
+  is the first three fields of a question made outside the pipeline (`questionOrders`,
+  `offerQuarters`). One function for both could not be typed without losing the check that a
+  proposal is a real order.
+- **The doubt of a tack and lying in irons are closed by their cause** in the table. Before, they
+  were in no list, and so by the old line a change of the wind would have closed a question of
+  either. It never did: the doubt of a tack is always a question about the captain's own orders,
+  which that line passed over, and lying in irons is never a question. The table now says what
+  the plan for them says (`out-of-irons.md`).
+- **The test that every kind has words was not written.** `inquiryWords` in `text.ts` is a switch
+  over every kind with no default, so the type check already fails when a kind has none.
+
+The tests (`test/orders/findings.test.ts`):
+
+- 22 that pin what a change of the wind does to an open question of each kind. They were written
+  first and passed on the code as it stood, and pass now.
+- 6 that hold the table against what each kind was before, copied into the test as literals:
+  every kind present, its role and nature, each list in its order, `ROLE_OF`, the four kinds a
+  change of conditions closes, and the one kind never forgotten. They failed until the table
+  existed.
+
+No existing test file changed. The golden check passes on all twelve scenarios, and the three
+bench hashes are the same.
+
+**To add a kind of finding now:** one entry in `FINDINGS`; a check that returns
+`noticed("the-kind", { facts, proposal, ... })`; its words in `inquiryWords` (the type check asks
+for them); and its row in the literals of `test/orders/findings.test.ts`, which fails until it is
+there.

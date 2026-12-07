@@ -1,0 +1,120 @@
+/**
+ * The kinds of finding: everything an officer may notice and raise with the captain
+ * (docs/design/officers-who-notice.md, first-lieutenant.md; docs/design/people-aboard.md, M1).
+ *
+ * **One entry for each kind, and everything that is true of a kind whatever the day is said here
+ * and nowhere else:** who speaks of it, its nature, what it is about, and what closes a question
+ * about it. The lists of kinds the rest of the code uses are drawn from this table, so a new kind
+ * is one new entry, a check that sees it (officers.ts, lieutenant.ts, midshipman.ts) and its words
+ * (present/text.ts, where the compiler asks for them). A kind cannot exist without its entry:
+ * `FindingKind` is the table's keys.
+ *
+ * What changes from one finding to the next (its facts, the order proposed, how bad it is, a
+ * grace period worked out from a forecast) stays with the check that sees it.
+ */
+import type { Seen } from "./officers.ts";
+
+/** Danger: a forecast contact. Objective: a threat to what the captain wants. */
+export type Nature = "danger" | "harm" | "objective" | "strain" | "opportunity";
+export type OfficerRole = "master" | "officer-of-the-watch" | "first-lieutenant" | "signal-midshipman" | "lookout";
+/** What a kind is about: the kinds about one thing are seen by the same checks and treated alike. */
+export type About = "sail" | "canvas" | "course" | "board" | "quarters" | "signals" | "handling";
+
+export interface FindingSpec {
+  /** Who speaks of it. */
+  role: OfficerRole;
+  /** What is at stake: sets its grace period, and when he may raise it again (GRACE, REASK in officers.ts). */
+  nature: Nature;
+  about: About;
+  /**
+   * What closes a question of this kind that the captain has not answered. `conditions`: a change
+   * of the course, the wind or the sail set, for the question was about the sail as things stood
+   * and no longer fits. `cause`: only its cause going, the captain's answer or another order of
+   * his; a wind shift or a sail set does not answer it.
+   */
+  closedBy: "conditions" | "cause";
+  /** Gone this long (s) it is forgotten, and new if it comes back; where that differs from its nature's (REASK). */
+  forget?: number;
+}
+
+export const FINDINGS = {
+  // The master's: how she is sailing, and his judgement of the sail she should carry (judgement.ts).
+  "studding-forward-of-beam": { role: "master", nature: "harm", about: "sail", closedBy: "conditions" },
+  headed: { role: "master", nature: "harm", about: "sail", closedBy: "conditions" },
+  "could-carry-more": { role: "master", nature: "opportunity", about: "sail", closedBy: "conditions" },
+  "pressed-hard": { role: "master", nature: "strain", about: "sail", closedBy: "conditions" },
+  // The master's: canvas flogging in a wind that will split it (working-the-sails.md, R6). A change of
+  // sail or course does not make it safe: the question closes when the canvas is.
+  "shaking-canvas": { role: "master", nature: "harm", about: "canvas", closedBy: "cause" },
+  "flogging-in-gear": { role: "master", nature: "harm", about: "canvas", closedBy: "cause" },
+  // The course and the objectives: whether this will get the captain what he wants (lieutenant.ts).
+  // The 1808 Regulations (Master, art. XXVI) make it the master's duty to "represent to the Captain
+  // every possible danger" on the course "and the way to avoid it": the ship's track is his. The
+  // first lieutenant speaks for the captain's purpose: ground made toward it, and the time allowed
+  // (docs/references/first-lieutenant-duties.md; decisions.md, 2026-12-04).
+  "standing-into-danger": { role: "master", nature: "danger", about: "course", closedBy: "cause" },
+  "wrong-side": { role: "master", nature: "objective", about: "course", closedBy: "cause" },
+  "finish-early": { role: "master", nature: "objective", about: "course", closedBy: "cause" },
+  overstood: { role: "master", nature: "objective", about: "course", closedBy: "cause" },
+  "not-making-ground": { role: "first-lieutenant", nature: "objective", about: "course", closedBy: "cause" },
+  // The time allowed is one matter for the whole trial, and his estimate of it wavers: never forgotten.
+  "time-at-risk": { role: "first-lieutenant", nature: "objective", about: "course", closedBy: "cause", forget: Infinity },
+  "losing-station": { role: "master", nature: "objective", about: "course", closedBy: "cause" },
+  // The first lieutenant's, on the working-up board: every exercise performed, and the next station.
+  // Rules, not judgement, so outside the calibration corpus.
+  "board-done": { role: "first-lieutenant", nature: "objective", about: "board", closedBy: "cause" },
+  "next-station": { role: "first-lieutenant", nature: "objective", about: "board", closedBy: "cause" },
+  // Quarters (quarters.md): the first lieutenant's, to beat to quarters for the action in hand or the
+  // retreat with none; and the master's, that she will run aboard of the vessel engaged hard. Rules too.
+  "to-quarters": { role: "first-lieutenant", nature: "objective", about: "quarters", closedBy: "cause" },
+  "stand-down": { role: "first-lieutenant", nature: "objective", about: "quarters", closedBy: "cause" },
+  "coming-up-hard": { role: "master", nature: "danger", about: "quarters", closedBy: "cause" },
+  // The signal midshipman's (midshipman.ts): a hoist he cannot read, lying where he could not read
+  // one, and our recall unanswered. A change of sail or course does not answer them.
+  "signal-unread": { role: "signal-midshipman", nature: "objective", about: "signals", closedBy: "cause" },
+  "signals-blind": { role: "signal-midshipman", nature: "objective", about: "signals", closedBy: "cause" },
+  "recall-unanswered": { role: "signal-midshipman", nature: "objective", about: "signals", closedBy: "cause" },
+  // The master's (out-of-irons.md): a tack the captain orders that he judges she will not stay
+  // through, asked when the order is given and closed only by an answer or another order; and her
+  // lying in irons, told the captain ten minutes after she missed stays.
+  "will-miss-stays": { role: "master", nature: "harm", about: "handling", closedBy: "cause" },
+  "in-irons": { role: "master", nature: "harm", about: "handling", closedBy: "cause" },
+} as const satisfies Record<string, FindingSpec>;
+
+export type FindingKind = keyof typeof FINDINGS;
+
+/** A kind's entry. */
+export function specOf(kind: FindingKind): FindingSpec {
+  return FINDINGS[kind];
+}
+
+/** The kinds about one thing, in the table's order. */
+export function kindsAbout(about: About): FindingKind[] {
+  return (Object.keys(FINDINGS) as FindingKind[]).filter((k) => specOf(k).about === about);
+}
+
+/** A kind, with who speaks of it and its nature from the table: how every finding and every question begins. */
+export function ofKind(kind: FindingKind): { kind: FindingKind; role: OfficerRole; nature: Nature } {
+  const { role, nature } = specOf(kind);
+  return { kind, role, nature };
+}
+
+/** Something of this kind as a check sees it: the kind, and whatever the check adds (its facts, the order proposed, its timing). */
+export function noticed(kind: FindingKind, rest: Omit<Seen, "kind" | "role" | "nature">): Seen {
+  return { ...ofKind(kind), ...rest };
+}
+
+/** The findings about the course and the objectives (lieutenant.ts): the ones the calibration corpus covers. */
+export const COURSE_KINDS: FindingKind[] = kindsAbout("course");
+/** The first lieutenant's findings on the working-up board, between exercises. */
+export const BOARD_KINDS: FindingKind[] = kindsAbout("board");
+/** The findings about quarters. */
+export const QUARTERS_KINDS: FindingKind[] = kindsAbout("quarters");
+/** The signal midshipman's matters. */
+export const SIGNAL_KINDS: FindingKind[] = kindsAbout("signals");
+
+/**
+ * Who speaks of each finding about the course, the board and quarters. The words (present/text.ts)
+ * also ask this map whether a kind is one of those: it holds them and no others.
+ */
+export const ROLE_OF: Record<string, OfficerRole> = Object.fromEntries([...COURSE_KINDS, ...BOARD_KINDS, ...QUARTERS_KINDS].map((k) => [k, specOf(k).role]));

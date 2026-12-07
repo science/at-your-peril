@@ -3,6 +3,44 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-07 (the people aboard: how the ship's people are built, and other ships' people)
+
+From an examination of how the people who are not the player are built, made at the user's
+request (`people-aboard.md`). The user agreed to all four recommendations.
+
+- **The architecture stays; there is no general framework for people.** The master and the hands,
+  the officers who notice, the gun crews and the officer who commands another vessel are four
+  shapes because they are four jobs. Three places were found that would not scale, and each is
+  mended by a step tied to the work that needs it: M1 now, M2 before gunnery's D8, M3 with D9, M4
+  with milestone 2 step 5, a record for each officer (M5) with milestone 3. Rejected: building
+  them all now, which would rebase against gunnery and design M4 before the orders it serves are
+  known.
+- **Another ship has hands and a commander, and no officers who notice.** Below her captain she is
+  built like ours: the same master's work, gun crews, skill and order system, so that she misses
+  stays and weakens under fire by the same code. Above that line one coded commander gives orders
+  through the order system and calls the officers' judgement functions directly. Rejected: a full
+  wardroom aboard her (nobody receives its advice; its forecast, a copy of the true world sailed
+  ahead, would know our orders; its cost grows with every ship). Rejected: one mind that bypasses
+  the crew and the guns (a ship that never misses stays, and two sets of rules to keep true).
+  Measured: a further frigate sailed by her own master costs 13 to 15 microseconds a step against
+  28 for ours alone, so the cost of coded people was not the reason.
+- **The boat's officer stays as he is,** steering through the pilot's code and not through orders,
+  though the rule for commanders says orders. He was tuned by play, and moving him gains the
+  player nothing.
+- **Where the refactor of the master's work (M4) finds a difference that looks unintended, it is
+  kept and listed,** not mended in the same piece of work. The one known: a station the master
+  cons takes over from laying aboard without filling the sails, while matching speed fills them
+  and holds her head.
+- **A kind of finding is one entry in one table** (`FINDINGS` in `src/orders/findings.ts`, M1).
+  Before, a kind's properties were in six places, and an open question was dropped at the next
+  wind shift unless its kind had been added to one of five lists of exceptions. The table says for
+  each kind what closes a question of it, and only the master's four judgements of sail are closed
+  by a change of conditions. The game is unchanged (the golden check, twelve scenarios).
+- **Considered and rejected: one helper for "tell the captain once".** It is written out about
+  seven times, and the cases differ (after a time, below a level, once for each object). What
+  milestone 3 needs is one function that every report passes through, where an officer's quality
+  can act.
+
 ## 2026-12-07 (alongside by hand, A11: the demo, and a change of the speed asked keeps the master's sail work)
 
 - **A match order against the vessel already being matched changes the speed asked and nothing

@@ -25,36 +25,16 @@ import type { Telemetry } from "../sailing/step.ts";
 import type { OrderSpec, GameEvent } from "./types.ts";
 import { designWindKn, recommendSail, steeredTwa, type SailJudgement } from "./judgement.ts";
 import { nameOfSails } from "../ship/groups.ts";
-import { BOARD_KINDS, createLieutenant, COURSE_KINDS, lieutenantChecks, QUARTERS_KINDS, type LieutenantState } from "./lieutenant.ts";
+import { noticed, ofKind, specOf, type FindingKind, type Nature, type OfficerRole } from "./findings.ts";
+import { createLieutenant, lieutenantChecks, type LieutenantState } from "./lieutenant.ts";
 import { createMidshipman, signalChecks, type MidshipmanState } from "./midshipman.ts";
 import type { World } from "./world.ts";
 import { ours } from "./world.ts";
 import { atQuarters } from "./quarters.ts";
 
-export type FindingKind =
-  /** The master's: how she is sailing. */
-  | "studding-forward-of-beam" | "headed" | "could-carry-more" | "pressed-hard"
-  /** The master's: canvas flogging in a wind that will split it (working-the-sails.md, R6). */
-  | "shaking-canvas" | "flogging-in-gear"
-  /** The first lieutenant's: whether this will get the captain what he wants (lieutenant.ts). */
-  | "standing-into-danger" | "wrong-side" | "finish-early" | "overstood" | "not-making-ground" | "time-at-risk" | "losing-station"
-  /** The first lieutenant's, on the working-up board: every exercise performed, and the next station (lieutenant.ts). */
-  | "board-done" | "next-station"
-  /** The master's, at quarters: the ship will run aboard of the vessel engaged hard (quarters.md). */
-  | "coming-up-hard"
-  /** The first lieutenant's: beat to quarters for the action in hand, or beat the retreat with none (quarters.md). */
-  | "to-quarters" | "stand-down"
-  /** The signal midshipman's: a hoist he cannot read, and lying where he could not read one (midshipman.ts). */
-  | "signal-unread" | "signals-blind" | "recall-unanswered"
-  /**
-   * The master's (out-of-irons.md): a tack the captain orders that he judges she will not stay
-   * through, asked when the order is given (questionOrders); and her lying in irons, told the
-   * captain ten minutes after she missed stays.
-   */
-  | "will-miss-stays" | "in-irons";
-/** Danger: a forecast contact. Objective: a threat to what the captain wants. */
-export type Nature = "danger" | "harm" | "objective" | "strain" | "opportunity";
-export type OfficerRole = "master" | "officer-of-the-watch" | "first-lieutenant" | "signal-midshipman" | "lookout";
+/** The kinds of finding, who speaks of each and what is at stake in it: one table, findings.ts. */
+export { SIGNAL_KINDS } from "./findings.ts";
+export type { FindingKind, Nature, OfficerRole } from "./findings.ts";
 export type PointOfSail = "close-hauled" | "reaching" | "large" | "running";
 
 /**
@@ -104,9 +84,6 @@ export const REASK: Record<Nature, Reask> = {
   /** More sail she could carry. */
   opportunity: { after: 900, factor: 2, cap: 3600, forget: 1800 },
 };
-
-/** Kinds remembered longer than their nature's `forget`: the time allowed is one matter for the whole trial, and his estimate of it wavers. */
-const FORGET_KIND: Partial<Record<FindingKind, number>> = { "time-at-risk": Infinity };
 
 /** A matter he has raised: how often, when last and how bad it was then, and since when it has been gone. */
 export interface Raised {
@@ -165,7 +142,7 @@ function keepMemory(o: Officers, t: number): void {
   for (const [key, r] of Object.entries(o.memory)) {
     if (present.has(key)) { r.goneSince = null; continue; }
     r.goneSince ??= t;
-    if (t - r.goneSince >= (FORGET_KIND[r.kind] ?? REASK[r.nature].forget)) delete o.memory[key];
+    if (t - r.goneSince >= (specOf(r.kind).forget ?? REASK[r.nature].forget)) delete o.memory[key];
   }
 }
 
@@ -223,9 +200,6 @@ export interface Inquiry {
   offered?: true;
 }
 
-/** The signal midshipman's matters: a change of sail or course does not answer them. */
-export const SIGNAL_KINDS: FindingKind[] = ["signal-unread", "signals-blind", "recall-unanswered"];
-
 /** When two come due together, the one that costs most if left goes first. */
 const PRIORITY: Record<Nature, number> = { danger: 0, harm: 1, objective: 2, strain: 3, opportunity: 4 };
 
@@ -241,8 +215,6 @@ const PRESSED_ON = 0.85, PRESSED_OFF = 0.8;
 const PRESSED_WORSE = 0.95;
 /** Speed a larger plan must gain before he offers it (kn). */
 const MORE_SAIL_GAIN = 0.5;
-/** The master's findings about flogging canvas. */
-const CANVAS_KINDS: FindingKind[] = ["shaking-canvas", "flogging-in-gear"];
 /** Flogging canvas: the master speaks a minute after he sees it, the danger being quick (working-the-sails.md, R6). */
 const FLOGGING_GRACE = 60;
 /** Flogging canvas at risk above this ratio of wind to its limit at the top of the force; clear below FLOGGING_OFF. */
@@ -307,7 +279,7 @@ export function stepOfficers(world: World, events: GameEvent[], tel: Telemetry, 
     // A question about the sail no longer fits the situation. One about the course and the objectives
     // does: a wind shift or a sail set does not change them.
     // Nor does it make flogging canvas safe: that question closes when the canvas is.
-    if (o.inquiry && !o.inquiry.orders && !COURSE_KINDS.includes(o.inquiry.kind) && !BOARD_KINDS.includes(o.inquiry.kind) && !QUARTERS_KINDS.includes(o.inquiry.kind) && !CANVAS_KINDS.includes(o.inquiry.kind) && !SIGNAL_KINDS.includes(o.inquiry.kind)) o.inquiry = null;
+    if (o.inquiry && !o.inquiry.orders && specOf(o.inquiry.kind).closedBy === "conditions") o.inquiry = null;
   }
   // Nothing is raised while sail is being made or taken in, or in stays: the clock waits.
   const m = ours(world).crew.manoeuvre;
@@ -418,11 +390,12 @@ export function questionOrders(world: World, specs: OrderSpec[]): GameEvent | nu
   if (chance >= 0.5) return null;
   const facts = { chance: chance.toFixed(1), way: toKnots(v.ship.u) < 2 ? "little" : "some" };
   const proposal: OrderSpec = { kind: "wear" };
+  const his = ofKind("will-miss-stays");
   o.inquiry = {
-    kind: "will-miss-stays", role: "master", nature: "harm", facts, proposal, at: world.t, matter: matterOf({ kind: "will-miss-stays", facts }),
+    ...his, facts, proposal, at: world.t, matter: matterOf({ kind: his.kind, facts }),
     orders: [{ kind: "tack", regardless: true }, ...specs.slice(1)],
   };
-  return { t: world.t, type: "Inquiry", significance: 2, data: { kind: "will-miss-stays", role: "master", nature: "harm", facts, proposal } };
+  return { t: world.t, type: "Inquiry", significance: 2, data: { ...his, facts, proposal } };
 }
 
 /** Out of irons (out-of-irons.md, I4): she has lain in irons this long since she missed stays, and he tells the captain (s). */
@@ -437,7 +410,7 @@ function ironsChecks(world: World): Seen[] {
   const m = ours(world).crew.manoeuvre;
   if (!m || m.done || m.inIrons === undefined) return [];
   const facts = { phase: m.phase, minutes: String(Math.round(m.inIrons / 60)) };
-  return [{ kind: "in-irons", role: "master", nature: "harm", due: world.t - m.inIrons + OUT_OF_COMMAND, matter: "", facts, proposal: null }];
+  return [noticed("in-irons", { due: world.t - m.inIrons + OUT_OF_COMMAND, matter: "", facts, proposal: null })];
 }
 
 /**
@@ -446,7 +419,7 @@ function ironsChecks(world: World): Seen[] {
  */
 export function offerQuarters(world: World): void {
   world.officers.inquiry = {
-    kind: "to-quarters", role: "first-lieutenant", nature: "objective", facts: {}, proposal: { kind: "quarters", beat: "to" },
+    ...ofKind("to-quarters"), facts: {}, proposal: { kind: "quarters", beat: "to" },
     at: world.t, matter: "boarders asked after", offered: true,
   };
 }
@@ -498,7 +471,7 @@ function canvasChecks(world: World, tel: Telemetry): Seen[] {
     // His clock runs from when he saw it, not from the latest change: the hands at other work, or a
     // new sail order, do not make flogging canvas any safer.
     const since = o.findings.find((f) => f.kind === kind)?.since ?? world.t;
-    out.push({ kind, role: "master", nature: "harm", due: since + FLOGGING_GRACE, level, matter: ids.join(","), facts: { sails: name, plural: plural ? "yes" : "no" }, proposal: { ...proposal, name } });
+    out.push(noticed(kind, { due: since + FLOGGING_GRACE, level, matter: ids.join(","), facts: { sails: name, plural: plural ? "yes" : "no" }, proposal: { ...proposal, name } }));
   };
   const shaking = ours(world).crew.manoeuvre ? [] : risky("shivering", "shaking-canvas");
   if (shaking.length) raise("shaking-canvas", shaking, { kind: "fill", groups: [...new Set(shaking.map((x) => x.trim))], name: "" });
@@ -519,7 +492,7 @@ function checks(world: World, twa: number): Seen[] {
   // Headed: under a course order, the wind has come inside the closest she will lie.
   if (ours(world).order?.spec.kind === "steer") {
     const inside = Math.abs(twa) < close - (was("headed") ? POINT / 4 : POINT / 2);
-    if (inside) out.push({ kind: "headed", role: "master", nature: "harm", facts, proposal: { kind: "full-and-by", tack } });
+    if (inside) out.push(noticed("headed", { facts, proposal: { kind: "full-and-by", tack } }));
   }
 
   // The sail plan: under "all she can carry" the master sees to it himself; the captain's own plan,
@@ -534,7 +507,7 @@ function checks(world: World, twa: number): Seen[] {
   const studding = cls.sails.some((s) => s.studding && isSet(ship.sails[s.id]!));
   if (studding && o.awa! < (was("studding-forward-of-beam") ? STUDDING_OFF : STUDDING_ON)) {
     const rec = judge().preset;
-    out.push({ kind: "studding-forward-of-beam", role: "master", nature: "harm", facts: { ...facts, proposed: rec }, proposal: proposal(rec) });
+    out.push(noticed("studding-forward-of-beam", { facts: { ...facts, proposed: rec }, proposal: proposal(rec) }));
   }
 
   // Pressed hard: straining now, or carrying more than will bear at the top of the force.
@@ -548,7 +521,7 @@ function checks(world: World, twa: number): Seen[] {
       if (j.preset !== current && (!now || rec.area < now.area)) {
         // Straining now is worse than more than she will bear at the top of the force; near breaking, worse again.
         const level = o.stress! > PRESSED_WORSE ? 2 : straining ? 1 : 0;
-        out.push({ kind: "pressed-hard", role: "master", nature: "strain", level, facts: { ...facts, proposed: j.preset, why: straining ? "straining" : "gusts" }, proposal: proposal(j.preset) });
+        out.push(noticed("pressed-hard", { level, facts: { ...facts, proposed: j.preset, why: straining ? "straining" : "gusts" }, proposal: proposal(j.preset) }));
       }
     }
   }
@@ -558,7 +531,7 @@ function checks(world: World, twa: number): Seen[] {
     const now = j.plans.find((p) => p.preset === current);
     const rec = j.plans.find((p) => p.preset === j.preset)!;
     if (now && j.preset !== current && rec.area > now.area && rec.speedKn - now.speedKn >= MORE_SAIL_GAIN) {
-      out.push({ kind: "could-carry-more", role: "master", nature: "opportunity", facts: { ...facts, proposed: j.preset, gainKn: (rec.speedKn - now.speedKn).toFixed(1) }, proposal: proposal(j.preset) });
+      out.push(noticed("could-carry-more", { facts: { ...facts, proposed: j.preset, gainKn: (rec.speedKn - now.speedKn).toFixed(1) }, proposal: proposal(j.preset) }));
     }
   }
   return out;

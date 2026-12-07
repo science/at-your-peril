@@ -126,8 +126,9 @@ Work breakdown, in build order:
    distributions under fixed seeds; a mast lost to shot raises the same events as one lost to
    wind.
 8. **The enemy captain, coded.** A simple intent machine (engage, shadow, flee, strike) driving
-   the same order system the player uses. Striking depends on damage, casualties and odds. Gate:
-   the demo script plays end to end.
+   the same order system the player uses. Striking depends on damage, casualties and odds. Her
+   ship has hands and a commander, and no officers who notice (decisions.md, 2026-12-07;
+   `people-aboard.md`). Gate: the demo script plays end to end.
 9. **God view for combat.** Other ships, contacts as each side believes them, arcs of fire,
    range rings, shot in flight and fall of shot. The frame already reserves `projectiles` and
    `effects`. Gate: browser smoke test with two ships.

@@ -77,7 +77,11 @@ entry there, and here change only the line it changes.
   built (the roll, the guns and quarter bill, loading, laying and firing, the shot in flight,
   Broke's cask at a mark, `npm start great-guns`), and the fall of shot (`fall-of-shot.md`, F1 to
   F5); next D7, the *Circe*, then the rulings and a sham fight with blank powder as part 3 of
-  working up.
+  working up. The people aboard (`people-aboard.md`), a refactor in steps that changes nothing in
+  the game: M1 is built (one table of the officers' kinds of finding, `src/orders/findings.ts`);
+  M2 (quarters and the guns kept by each ship) comes before D8, M3 (commanders) with D9, M4 (the
+  master's work) with milestone 2 step 5. Other ships have hands and a commander, and no officers
+  who notice.
 - **Waiting on the user:** the four defaults at the end of
   `keeping-station.md`; `docs/review/lieutenant-labels.txt` (15 close calls) and
   `docs/review/alongside-wording.txt` (neither blocking); their UAT journals under `journal/`
@@ -88,9 +92,7 @@ entry there, and here change only the line it changes.
   boat` at seed 1). Both are in the boat ahead's entry in the handoff log.
 - **Proposed and not built** (no go-ahead): a second pass over the engine's speed, small savings
   in tests, and another look at the allowances made for a loaded machine (the entry "the test
-  suite made quick"); the people aboard (`people-aboard.md`), a refactor that changes nothing in
-  the game: one table of the officers' findings, quarters and the guns kept by each ship, a
-  commander for every other ship, and the master's work by who has the helm and the sails.
+  suite made quick").
 - **After that:** milestone 2, "two ships and the gun" (`roadmap.md`): settle the enemy's class
   and nation and whether boarding is in it, then write its plan in the milestone 1 format.
 - **How the work is done:** a plan in the repo, the user's go-ahead, then built test-first. The

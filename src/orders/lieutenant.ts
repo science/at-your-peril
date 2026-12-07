@@ -18,7 +18,8 @@ import { compassName, norm180, norm360, POINT } from "../core/angles.ts";
 import { toKnots } from "../core/units.ts";
 import type { OrderSpec, GameEvent } from "./types.ts";
 import { bestMadeGoodKn, estimateFinish, madeGoodKn, nextWaypoint, type Waypoint } from "./objectives.ts";
-import type { FindingKind, OfficerRole, Seen } from "./officers.ts";
+import { noticed } from "./findings.ts";
+import type { Seen } from "./officers.ts";
 import { issueOrder } from "./orders.ts";
 import { reckon, type Forecast } from "./reckoning.ts";
 import { cloneWorld, meantVessels, type World, ours } from "./world.ts";
@@ -84,25 +85,11 @@ const TIME_SLACK = 120;
 /** Over the time allowed by this much (s), and each doubling of it, is a level worse: he may warn again. */
 const TIME_STEP = 600;
 
-/** The findings about the course and the objectives, made here (the rest are the master's judgement of sail). */
-export const COURSE_KINDS: FindingKind[] = ["standing-into-danger", "wrong-side", "finish-early", "overstood", "not-making-ground", "time-at-risk", "losing-station"];
-/** His findings on the working-up board, between exercises (boardChecks): rules, not judgement, so outside the corpus. */
-export const BOARD_KINDS: FindingKind[] = ["board-done", "next-station"];
-/** His findings about quarters, and the master's warning at quarters (quarters.md): rules, outside the corpus. */
-export const QUARTERS_KINDS: FindingKind[] = ["to-quarters", "stand-down", "coming-up-hard"];
-
 /**
- * Who speaks of each. The 1808 Regulations (Master, art. XXVI) make it the master's duty to
- * "represent to the Captain every possible danger" on the course "and the way to avoid it": the
- * ship's track is his. The first lieutenant speaks for the captain's purpose: ground made toward it,
- * and the time allowed (docs/references/first-lieutenant-duties.md; decisions.md, 2026-12-04).
+ * The kinds made here, and who speaks of each (the master of dangers on the course, the first lieutenant
+ * of the captain's aims): drawn from the table of kinds, findings.ts.
  */
-export const ROLE_OF: Record<string, OfficerRole> = {
-  "standing-into-danger": "master", "wrong-side": "master", "finish-early": "master", overstood: "master", "losing-station": "master",
-  "not-making-ground": "first-lieutenant", "time-at-risk": "first-lieutenant",
-  "board-done": "first-lieutenant", "next-station": "first-lieutenant",
-  "coming-up-hard": "master", "to-quarters": "first-lieutenant", "stand-down": "first-lieutenant",
-};
+export { BOARD_KINDS, COURSE_KINDS, QUARTERS_KINDS, ROLE_OF } from "./findings.ts";
 
 /** What the first lieutenant sees now. Keeps his reckoning up to date first. */
 export function lieutenantChecks(world: World, events: GameEvent[]): Seen[] {
@@ -144,12 +131,11 @@ function boardChecks(world: World): Seen[] {
   if (!b || b.ended || !b.results.length || trialInHand(world)) return [];
   const done = (id: string) => b.progress.tasks[id]?.accomplished || b.results.some((r) => r.trial === id && r.accomplished);
   const wanting = b.stations.filter((s) => !done(s.id));
-  const role = ROLE_OF["board-done"]!;
   if (!wanting.length) {
     const spec = ours(world).order?.spec;
     const going = spec?.kind === "make-for" && spec.target === "rendezvous";
     if (b.progress.complete || going) return [];
-    return [{ kind: "board-done", role, nature: "objective", facts: {}, matter: "board", proposal: { kind: "make-for", target: "rendezvous", name: "the rendezvous" } }];
+    return [noticed("board-done", { facts: {}, matter: "board", proposal: { kind: "make-for", target: "rendezvous", name: "the rendezvous" } })];
   }
   const last = b.results[b.results.length - 1]!.trial;
   const choices = wanting.length > 1 ? wanting.filter((s) => s.id !== last) : wanting;
@@ -158,7 +144,7 @@ function boardChecks(world: World): Seen[] {
   const next = choices.reduce((a, s) => (dist(s) < dist(a) ? s : a));
   const at = stationPoint(world, next.exercise);
   const facts = { station: next.short, distance: distanceWords(dist(next)), bearing: compassName(bearingBetween(ship, at)) };
-  return [{ kind: "next-station", role, nature: "objective", facts, matter: String(b.results.length), proposal: null }];
+  return [noticed("next-station", { facts, matter: String(b.results.length), proposal: null })];
 }
 
 /** Something in the sea she could reach within his horizon: otherwise there is nothing to reckon. */
@@ -190,11 +176,11 @@ function standingIntoDanger(world: World, l: LieutenantState): Seen | null {
   const o = world.objects.find((x) => x.id === close.object)!;
   if (l.danger?.object !== o.id) l.danger = { object: o.id, ...proposalFor(world, o.id, close.t) };
   const due = Math.min(Math.max(close.t - WARN_AHEAD, l.orderAt + SEE_FOR_HIMSELF), close.t - WARN_AT_ONCE);
-  return {
-    kind: "standing-into-danger", role: "master", nature: "danger", due, level: close.t - now <= DANGER_NEARER ? 1 : 0,
+  return noticed("standing-into-danger", {
+    due, level: close.t - now <= DANGER_NEARER ? 1 : 0,
     facts: { object: o.id, name: o.name, touch: close.distance < 3 ? "yes" : "no", ...l.danger.facts },
     proposal: l.danger.proposal,
-  };
+  });
 }
 
 /**
@@ -204,18 +190,17 @@ function standingIntoDanger(world: World, l: LieutenantState): Seen | null {
  * quarters is a new matter.
  */
 function quartersChecks(world: World): Seen[] {
-  const role = ROLE_OF["to-quarters"]!;
   const ex = trialInHand(world);
   if (!world.quarters) {
     // A vessel to board, or a mark for the great guns (gunnery.md, D6).
     const id = ex?.kind === "board" && !ex.progress.taken ? ex.boarding.vessel : ex?.kind === "mark" && !ex.progress.finished ? ex.mark.target : null;
     if (!ex || !id) return [];
     const o = world.objects.find((x) => x.id === id);
-    return [{ kind: "to-quarters", role, nature: "objective", grace: TO_QUARTERS_GRACE, facts: { object: id, name: o?.name ?? id }, matter: ex.trial, proposal: { kind: "quarters", beat: "to" } }];
+    return [noticed("to-quarters", { grace: TO_QUARTERS_GRACE, facts: { object: id, name: o?.name ?? id }, matter: ex.trial, proposal: { kind: "quarters", beat: "to" } })];
   }
   if (engaged(world) || world.grapple?.phase === "boarding") return [];
   const quarry = world.exercise?.kind === "board" && world.exercise.progress.taken ? world.objects.find((x) => x.id === (world.exercise as { boarding: { vessel: string } }).boarding.vessel) : null;
-  return [{ kind: "stand-down", role, nature: "objective", facts: quarry ? { taken: quarry.name } : {}, matter: String(world.quarters.since), proposal: { kind: "quarters", beat: "retreat" } }];
+  return [noticed("stand-down", { facts: quarry ? { taken: quarry.name } : {}, matter: String(world.quarters.since), proposal: { kind: "quarters", beat: "retreat" } })];
 }
 const TO_QUARTERS_GRACE = 60; // s
 
@@ -233,11 +218,11 @@ function comingUpHard(world: World, l: LieutenantState): Seen | null {
   const o = world.objects.find((x) => x.id === id)!;
   const sail = (["main", "fore", "mizzen"] as const).find((g) => ours(world).ship.trim[g].mode === "auto");
   const due = Math.min(Math.max(blow.t - WARN_AHEAD, l.orderAt + SEE_FOR_HIMSELF), blow.t - WARN_AT_ONCE);
-  return {
-    kind: "coming-up-hard", role: "master", nature: "danger", due, level: blow.t - now <= DANGER_NEARER ? 1 : 0,
+  return noticed("coming-up-hard", {
+    due, level: blow.t - now <= DANGER_NEARER ? 1 : 0,
     facts: { object: id, name: o.name, speedKn: Number(blow.data!.speedKn).toFixed(1) },
     proposal: sail ? { kind: "shiver", groups: [sail], name: `the ${sail} topsail` } : { kind: "heave-to" },
-  };
+  });
 }
 
 /**
@@ -294,31 +279,31 @@ function forecastFailure(world: World, l: LieutenantState, next: Waypoint | null
   if (next.kind === "mark") {
     const wrong = ahead("WrongSide") ?? wrongHand(world, l.reckoning!, next);
     if (wrong) {
-      return {
-        kind: "wrong-side", role: "master", nature: "objective", grace: FAILURE_GRACE, notBefore: wrong.t - FAILURE_AHEAD, level: lastChance(world, wrong.t),
+      return noticed("wrong-side", {
+        grace: FAILURE_GRACE, notBefore: wrong.t - FAILURE_AHEAD, level: lastChance(world, wrong.t),
         facts: { object: next.id, name: next.name, side: next.side! },
         proposal: { kind: "round", mark: next.id, name: next.name, side: next.side! },
-      };
+      });
     }
   }
   if (ex.kind === "course" && ex.progress.started) {
     const early = ahead("FinishEarly");
     if (early) {
-      return {
-        kind: "finish-early", role: "master", nature: "objective", grace: FAILURE_GRACE, notBefore: early.t - FAILURE_AHEAD, level: lastChance(world, early.t),
+      return noticed("finish-early", {
+        grace: FAILURE_GRACE, notBefore: early.t - FAILURE_AHEAD, level: lastChance(world, early.t),
         facts: { object: next.id, name: next.name, what: next.kind === "gate" ? "pass" : "round" },
         proposal: next.kind === "mark" ? { kind: "round", mark: next.id, name: next.name, side: next.side! } : { kind: "sail-course" },
-      };
+      });
     }
   }
   if (ex.kind === "station" && ex.progress.heldFor > 0 && !ex.progress.finished) {
     const lost = ahead("StationLost");
     if (lost) {
-      return {
-        kind: "losing-station", role: "master", nature: "objective", grace: 30, notBefore: lost.t - FAILURE_AHEAD, level: lastChance(world, lost.t),
+      return noticed("losing-station", {
+        grace: 30, notBefore: lost.t - FAILURE_AHEAD, level: lastChance(world, lost.t),
         facts: { object: next.id, name: next.name, inSeconds: String(Math.round(lost.t - world.t)), within: distanceWords(ex.station.within) },
         proposal: { kind: "bring-to", target: next.id, name: next.name },
-      };
+      });
     }
   }
   return null;
@@ -375,11 +360,11 @@ function overstood(world: World, next: Waypoint | null): Seen | null {
   const tack = twa > 0 ? "starboard" : "larboard";
   // Each point and a half more she has stood on past the lay line is a level worse, and his words grow with it.
   const level = beyond < 1.5 * POINT ? 0 : beyond < 3 * POINT ? 1 : 2;
-  return {
-    kind: "overstood", role: "master", nature: "objective", grace: OVERSTOOD_GRACE, level, matter: `${next.id} ${tack}`,
+  return noticed("overstood", {
+    grace: OVERSTOOD_GRACE, level, matter: `${next.id} ${tack}`,
     facts: { object: next.id, name: next.name, tack, far: String(level) },
     proposal: { kind: "tack" },
-  };
+  });
 }
 
 /** The clock running and she makes little or no ground toward where she is to go next. */
@@ -401,10 +386,10 @@ function notMakingGround(world: World, l: LieutenantState, next: Waypoint | null
   if (l.progress >= (was ? PROGRESS_OFF : PROGRESS_ON)) return null;
   const heaveTo = ours(world).crew.manoeuvre?.kind === "heave-to";
   const how = heaveTo ? "hove-to" : l.progress < 0 ? "opening" : "little";
-  return {
-    kind: "not-making-ground", role: "first-lieutenant", nature: "objective", grace: PROGRESS_GRACE,
+  return noticed("not-making-ground", {
+    grace: PROGRESS_GRACE,
     facts: { object: next.id, name: next.name, how }, proposal: courseProposal(world, next),
-  };
+  });
 }
 
 /** 0 under TIME_STEP over; then 1, 2, 3 at one, two, four times it. */
@@ -427,9 +412,9 @@ function timeAtRisk(world: World): Seen | null {
   const next = nextWaypoint(world);
   const proposal: OrderSpec | null = !masterConning(world) && next ? courseProposal(world, next)
     : ours(world).sailOrder?.spec.kind !== "carry-sail" ? { kind: "carry-sail" } : null;
-  return {
-    kind: "time-at-risk", role: "first-lieutenant", nature: "objective", grace: TIME_GRACE, level: timeLevel(est - ex.limit!),
+  return noticed("time-at-risk", {
+    grace: TIME_GRACE, level: timeLevel(est - ex.limit!),
     facts: { overBy: String(Math.round(est - ex.limit!)), knots: toKnots(Math.hypot(ours(world).ship.u, ours(world).ship.v)).toFixed(1) },
     proposal,
-  };
+  });
 }

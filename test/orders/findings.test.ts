@@ -1,0 +1,114 @@
+/**
+ * The kinds of finding (docs/design/people-aboard.md, M1): what each kind is, held in one table,
+ * and what the officers' pipeline does with a kind because of it.
+ */
+import { describe, expect, it } from "vitest";
+import { FINDINGS, kindsAbout, type FindingSpec } from "../../src/orders/findings.ts";
+import { BOARD_KINDS, COURSE_KINDS, QUARTERS_KINDS, ROLE_OF } from "../../src/orders/lieutenant.ts";
+import { REASK, SIGNAL_KINDS, stepOfficers, type FindingKind, type Inquiry, type Nature, type OfficerRole } from "../../src/orders/officers.ts";
+import { DT, ours, type GameEvent } from "../../src/orders/world.ts";
+import { frigateAtSea, sail } from "./support.ts";
+
+/** Every kind there is today, in the order they were written. */
+const KINDS: FindingKind[] = [
+  "studding-forward-of-beam", "headed", "could-carry-more", "pressed-hard",
+  "shaking-canvas", "flogging-in-gear",
+  "standing-into-danger", "wrong-side", "finish-early", "overstood", "not-making-ground", "time-at-risk", "losing-station",
+  "board-done", "next-station",
+  "coming-up-hard", "to-quarters", "stand-down",
+  "signal-unread", "signals-blind", "recall-unanswered",
+  "will-miss-stays", "in-irons",
+];
+
+/** The master's judgement of sail: a question of these kinds no longer fits once the course, the wind or the sail has changed. */
+const CLOSED_BY_CONDITIONS: FindingKind[] = ["studding-forward-of-beam", "headed", "could-carry-more", "pressed-hard"];
+
+describe("an open question and a change of the wind", () => {
+  // "in-irons" is never a question: the master has no proposal for it, and only tells the captain.
+  for (const kind of KINDS.filter((k) => k !== "in-irons")) {
+    const closes = CLOSED_BY_CONDITIONS.includes(kind);
+    it(`${kind}: ${closes ? "closed by it" : "still open after it"}`, () => {
+      const w = frigateAtSea();
+      sail(w, 5);
+      // A question that stands by itself, as one offered in answer to the captain's words does; the
+      // master's doubt of a tack is about the captain's own orders, as it always is.
+      const q: Inquiry = { kind, role: "master", nature: "harm", facts: {}, proposal: { kind: "heave-to" }, at: w.t, matter: `${kind}|` };
+      w.officers.inquiry = kind === "will-miss-stays" ? { ...q, orders: [{ kind: "tack", regardless: true }] } : { ...q, offered: true };
+      const rising: GameEvent = { t: w.t, type: "WindRising", significance: 2, data: { from: 5, force: 6 } };
+      stepOfficers(w, [rising], ours(w).tel!, DT);
+      expect(w.officers.inquiry === null).toBe(closes);
+    });
+  }
+});
+
+/**
+ * What each kind was before the table, copied from the code as it stood (officers.ts, lieutenant.ts,
+ * midshipman.ts, 2026-12-07): the table must say the same of every one.
+ */
+const ROLES: Record<FindingKind, OfficerRole> = {
+  "studding-forward-of-beam": "master", headed: "master", "could-carry-more": "master", "pressed-hard": "master",
+  "shaking-canvas": "master", "flogging-in-gear": "master",
+  "standing-into-danger": "master", "wrong-side": "master", "finish-early": "master", overstood: "master", "losing-station": "master",
+  "not-making-ground": "first-lieutenant", "time-at-risk": "first-lieutenant",
+  "board-done": "first-lieutenant", "next-station": "first-lieutenant",
+  "coming-up-hard": "master", "to-quarters": "first-lieutenant", "stand-down": "first-lieutenant",
+  "signal-unread": "signal-midshipman", "signals-blind": "signal-midshipman", "recall-unanswered": "signal-midshipman",
+  "will-miss-stays": "master", "in-irons": "master",
+};
+const NATURES: Record<FindingKind, Nature> = {
+  "studding-forward-of-beam": "harm", headed: "harm", "could-carry-more": "opportunity", "pressed-hard": "strain",
+  "shaking-canvas": "harm", "flogging-in-gear": "harm",
+  "standing-into-danger": "danger", "wrong-side": "objective", "finish-early": "objective", overstood: "objective", "losing-station": "objective",
+  "not-making-ground": "objective", "time-at-risk": "objective",
+  "board-done": "objective", "next-station": "objective",
+  "coming-up-hard": "danger", "to-quarters": "objective", "stand-down": "objective",
+  "signal-unread": "objective", "signals-blind": "objective", "recall-unanswered": "objective",
+  "will-miss-stays": "harm", "in-irons": "harm",
+};
+
+describe("the table of the kinds of finding", () => {
+  const spec = (k: FindingKind): FindingSpec => FINDINGS[k];
+
+  it("has an entry for every kind, and no other", () => {
+    expect(Object.keys(FINDINGS).sort()).toEqual([...KINDS].sort());
+  });
+
+  it("says who speaks of each kind, and what its nature is, as the checks did", () => {
+    for (const k of KINDS) {
+      expect(spec(k).role, k).toBe(ROLES[k]);
+      expect(spec(k).nature, k).toBe(NATURES[k]);
+    }
+  });
+
+  it("gives the lists of kinds the code kept by hand, in their order", () => {
+    expect(kindsAbout("sail")).toEqual(["studding-forward-of-beam", "headed", "could-carry-more", "pressed-hard"]);
+    expect(kindsAbout("canvas")).toEqual(["shaking-canvas", "flogging-in-gear"]);
+    expect(COURSE_KINDS).toEqual(["standing-into-danger", "wrong-side", "finish-early", "overstood", "not-making-ground", "time-at-risk", "losing-station"]);
+    expect(BOARD_KINDS).toEqual(["board-done", "next-station"]);
+    expect(QUARTERS_KINDS).toEqual(["to-quarters", "stand-down", "coming-up-hard"]);
+    expect(SIGNAL_KINDS).toEqual(["signal-unread", "signals-blind", "recall-unanswered"]);
+    expect(kindsAbout("handling")).toEqual(["will-miss-stays", "in-irons"]);
+    // Every kind is about one thing, so the lists together are all of them.
+    expect((["sail", "canvas", "course", "board", "quarters", "signals", "handling"] as const).flatMap(kindsAbout).sort()).toEqual([...KINDS].sort());
+  });
+
+  it("gives the map of who speaks of the course, the board and quarters, and of nothing else", () => {
+    expect(ROLE_OF).toEqual({
+      "standing-into-danger": "master", "wrong-side": "master", "finish-early": "master", overstood: "master", "losing-station": "master",
+      "not-making-ground": "first-lieutenant", "time-at-risk": "first-lieutenant",
+      "board-done": "first-lieutenant", "next-station": "first-lieutenant",
+      "coming-up-hard": "master", "to-quarters": "first-lieutenant", "stand-down": "first-lieutenant",
+    });
+  });
+
+  it("names the kinds a change of course, wind or sail closes a question of: the master's judgement of sail", () => {
+    expect(KINDS.filter((k) => spec(k).closedBy === "conditions")).toEqual(CLOSED_BY_CONDITIONS);
+    expect(CLOSED_BY_CONDITIONS).toEqual(kindsAbout("sail"));
+  });
+
+  it("keeps the time allowed in mind for the whole trial, and forgets every other kind as its nature says", () => {
+    expect(spec("time-at-risk").forget).toBe(Infinity);
+    for (const k of KINDS.filter((x) => x !== "time-at-risk")) expect(spec(k).forget, k).toBeUndefined();
+    expect(REASK.objective.forget).toBe(300);
+  });
+});

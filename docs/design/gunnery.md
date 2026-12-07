@@ -341,7 +341,9 @@ drawn from the umpire's own stream of chance, so the fight replays exactly.
 ### 6. The opposing captain
 
 A coded captain commands the *Circe*, as the boat's officer commands the cutter
-(`src/orders/boat-officer.ts`). No AI. He uses the same order system the player does.
+(`src/orders/boat-officer.ts`). No AI. He uses the same order system the player does. His ship
+has hands and a commander, and no officers who notice (decisions.md, 2026-12-07): he is a
+commander under the rules of `people-aboard.md`, M3, and its "Requirements this places on D9".
 
 - **His temperament** is drawn from the day's dice:
   - eager: he closes to a cable and fights broadside to broadside, firing at the hull, as Broke

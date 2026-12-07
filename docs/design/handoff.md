@@ -65,6 +65,22 @@ it once after the rebase, because where both sides changed the same lines both v
   `keepStationOrder`. **All of A0 to A11 is built.** Left for the user: the wording in
   `docs/review/alongside-wording.txt`, and what the plan's As built marks "not met as written".
 
+- **Approved 2026-12-07 and being built in steps (the people aboard, M0 to M5):**
+  `docs/design/people-aboard.md`, a refactor that changes nothing in the game, so that a new duty,
+  role or ship is added in one way. Its "As built" section says how each step came out.
+  **Built:** M0, the baseline (golden and bench hashes). M1, one table of the kinds of finding:
+  `FINDINGS` in `src/orders/findings.ts` (who speaks of a kind, its nature, what it is about, what
+  closes a question of it, how long it is remembered), with `specOf`, `kindsAbout`, `noticed` (what
+  a check returns) and `ofKind` (a question made outside the pipeline); `FindingKind` is the
+  table's keys; `COURSE_KINDS`, `BOARD_KINDS`, `QUARTERS_KINDS`, `SIGNAL_KINDS` and `ROLE_OF` are
+  drawn from it and exported from where they were. Tests: `test/orders/findings.test.ts`.
+  **To add a kind of finding:** an entry in `FINDINGS`, a check that returns `noticed(kind, ...)`,
+  its words in `inquiryWords`, and its row in that test's literals.
+  **Not yet built, each tied to the work that needs it:** M2, quarters and the guns kept by each
+  ship (before gunnery's D8); M3, commanders (first step of D9); M4, the master's work by who has
+  the helm and the sails (first step of milestone 2 step 5's plan); M5, a record for each officer
+  (milestone 3). The plan's "Requirements this places on D9" apply when D9 is planned in detail.
+
 Gunnery (Part D) is the other work in hand: its steps as built are in the first entry under "The
 order of work" below.
 

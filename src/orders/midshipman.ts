@@ -27,6 +27,7 @@
 import { norm180 } from "../core/angles.ts";
 import { CABLE } from "../core/units.ts";
 import { apparentWind } from "../sailing/apparent.ts";
+import { noticed } from "./findings.ts";
 import type { Seen } from "./officers.ts";
 import {
   answered, answerTo, EDGE_ON, flagAngle, GLASS, hoistsOf, inSight, legible, makeHoist, NOTICE_TIME, READ_TIME, signalFor, signalWords,
@@ -209,10 +210,10 @@ export function signalChecks(world: World): Seen[] {
     if (s.done || s.readAt !== undefined || s.failed === undefined) continue;
     const v = world.ships.find((x) => x.id === s.vessel);
     if (!v) continue;
-    out.push({ kind: "signal-unread", role: "signal-midshipman", nature: "objective", matter: `${s.vessel}#${s.serial}`, due: world.t, ...matter(world, v, s.failed) });
+    out.push(noticed("signal-unread", { matter: `${s.vessel}#${s.serial}`, due: world.t, ...matter(world, v, s.failed) }));
   }
   const b = m.blind, v = b && world.ships.find((x) => x.id === b.vessel);
-  if (b && v) out.push({ kind: "signals-blind", role: "signal-midshipman", nature: "objective", matter: `${b.vessel}|${b.why}`, due: b.since + BLIND_AFTER, ...matter(world, v, b.why) });
+  if (b && v) out.push(noticed("signals-blind", { matter: `${b.vessel}|${b.why}`, due: b.since + BLIND_AFTER, ...matter(world, v, b.why) }));
   // Our recall, still flying (it comes down when she answers): if she cannot read it from where she is, he says so, and why.
   const me = ours(world);
   for (const r of hoistsOf(me)) {
@@ -223,7 +224,7 @@ export function signalChecks(world: World): Seen[] {
       if (!why) continue; // she can read it: her answer is only a matter of seconds
       const facts: Record<string, string> = { name: nameOf(world, boat.id), why, ours: "yes" };
       if (why === "edge-on") facts.toward = blowsToward(world, me, boat) ? "yes" : "no";
-      out.push({ kind: "recall-unanswered", role: "signal-midshipman", nature: "objective", matter: `${boat.id}#${r.serial}`, due: r.up + RECALL_UNANSWERED, facts, proposal: null });
+      out.push(noticed("recall-unanswered", { matter: `${boat.id}#${r.serial}`, due: r.up + RECALL_UNANSWERED, facts, proposal: null }));
     }
   }
   return out;
