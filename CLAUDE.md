@@ -452,8 +452,8 @@ These project-specific rules apply on top of the cycle above:
 `./scripts/test.sh unit|typecheck|trials|viz`. For a single file, `npx vitest run <path>`. Do not
 run test runners by hand when the script covers them.
 
-**Test counts** (keep these current when adding tests): 2716 in 147 files, plus 1 todo, 21 browser tests and
-1 live Jev test skipped by default: architecture 4, cli 213, command 1430, contact 13, core 60, crew
+**Test counts** (keep these current when adding tests): 2717 in 147 files, plus 1 todo, 21 browser tests and
+1 live Jev test skipped by default: architecture 4, cli 214, command 1430, contact 13, core 60, crew
 136, exercise 123, inspect 39, objects 11, orders 386, present 25, sailing 95, scripts 7, sea 6, ship 46,
 time 14, trials 40, viz 56, weather 12.
 

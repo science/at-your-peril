@@ -74,6 +74,41 @@ describe("the level menu, played", () => {
     expect(readMenu("captain", dir).lines.join("\n")).toMatch(/\[x\] Out and back: satisfactory \(\d/);
   });
 
+  it("choose follow the cutter from the menu, by its number or its title; hoist her out, follow her, hoist her in, quit: the menu marks it done", () => {
+    const dir = tmp();
+    const menu = readMenu("captain", dir).lines;
+    const row = menu.find((l) => /\[ \] Follow the cutter$/.test(l))!;
+    expect(row).toBeDefined();
+    expect(menu.indexOf(row)).toBeGreaterThan(menu.indexOf("Sea trials"));
+    expect(menu.indexOf(row)).toBeLessThan(menu.indexOf("Working up"));
+    const byNumber = chooseLevel(row.trim().split(".")[0]!), byTitle = chooseLevel("follow the cutter");
+    if (!("level" in byNumber) || !("level" in byTitle)) throw new Error("a level");
+    expect(byNumber.level).toMatchObject({ name: "boat", kind: "trial" });
+    expect(byTitle.level).toBe(byNumber.level);
+
+    const { session: s, lines } = started(startLevel(byNumber.level.name, opts(dir)));
+    expect(lines.join("\n")).toMatch(/Sea trials: Follow the cutter\.[\s\S]*hove to under topsails, by the mark boat[\s\S]*hoist out your cutter[\s\S]*Progress: .*captain\.levels\.json/);
+    const log: string[] = [];
+    const until = (re: RegExp, limit: number) => {
+      for (let i = 0; i < limit && !log.some((l) => re.test(l)); i++) log.push(...execute(s, "wait 1"));
+      expect(log.some((l) => re.test(l)), String(re)).toBe(true);
+    };
+    say(s, "hoist out the cutter");
+    until(/The cutter's in the water, sir/, 20);
+    say(s, "away the cutter");
+    until(/The cutter's away, sir/, 5);
+    say(s, "keep station two cables astern of the cutter");
+    until(/The cutter has lowered her sails, sir: she lies to/, 60);
+    say(s, "recall the cutter");
+    until(/The cutter's alongside, sir, on her boat rope/, 30);
+    say(s, "hoist in the cutter");
+    until(/Finished, sir!/, 12);
+    expect(s.clock.world.exercise!.result).toMatchObject({ trial: "boat", accomplished: true });
+    expect(say(s, "quit")).toMatch(/Very good, sir/);
+
+    expect(readMenu("captain", dir).lines.join("\n")).toMatch(/\[x\] Follow the cutter: satisfactory \(\d+ minutes/);
+  }, 240_000);
+
   it("--no-save writes nothing", () => {
     const dir = tmp();
     const { session: s, lines } = started(startLevel("narrows", opts(dir, { save: null })));
