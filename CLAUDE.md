@@ -490,9 +490,9 @@ timeout only to allow it more than that. A run whose only fault is vitest's own 
 "onTaskUpdate"` (a single test computing for over a minute on a loaded machine) counts as a pass
 in `./scripts/test.sh`, provided every test passed; any other unhandled error still fails it.
 
-**Test counts** (keep these current when adding tests): 2797 in 156 files, plus 21 browser tests and
-1 live Jev test skipped by default: architecture 4, ballistics 15, cli 216, command 1430, contact 13, core 60, crew
-164, exercise 123, inspect 41, objects 11, orders 414, present 25, sailing 95, scripts 7, sea 6, ship 51,
+**Test counts** (keep these current when adding tests): 2881 in 160 files, plus 21 browser tests and
+1 live Jev test skipped by default: architecture 4, ballistics 15, cli 217, command 1491, contact 13, core 60, crew
+173, exercise 123, inspect 42, objects 11, orders 426, present 25, sailing 95, scripts 7, sea 6, ship 51,
 time 14, trials 40, viz 56, weather 12.
 
 Tests that are slow, costly or that call external services must be **skipped by default** and

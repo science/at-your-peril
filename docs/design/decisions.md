@@ -41,6 +41,9 @@ settled questions.
   from one intent (`compileIntent` may now return several specs).
 - **Read offline only.** Jev and the model are not taught the verb until the plan's one paid
   re-record (step 10), so a phrasing the lexicon lacks can still draw Jev's old question.
+- **The golden hashes: every scenario's printed lines are unchanged; the frame hashes all change,**
+  only because each frame gains `herCourse` (null). Checked by leaving that one line out: 11
+  scenarios unchanged.
 - **The lexicon's "steer" and "follow" readers for a vessel's course keep the word "her"**
   (`Frame.keepsHer`), which every other frame drops as filler: it is what tells "steer her
   course" from "steer course east".
