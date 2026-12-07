@@ -496,6 +496,96 @@ were left, each with a recommendation; the user took all three recommendations.
 - **Golden:** only the hoy's scenario changes, and only in its printed misses ("Missed forward,
   sir. Haul in and throw again." is gone). It ends at the same second.
 
+**A2, the master's words laying her aboard (2026-12-06).**
+
+- **The stages** are `alongsideStage(task, ship)` in `src/crew/alongside.ts`: chasing, crossing,
+  ranging, dropping, closing, alongside. "Dropping" was not in the plan: when he has overrun her
+  place he says "We're ahead of her, sir: dropping back on her larboard bow."
+- **He speaks of a stage only when it is further on than any he has spoken of,** and never of the
+  stage he began at. Built first speaking at every change, a small overshoot after "Abreast of
+  her, sir: edging in." produced "We're ahead of her" and then "Abreast" again.
+- **The acknowledgement** is `layAboardPlan` in `src/present/view.ts`; `status` and the god view's
+  officers panel use `alongsideWords` (`CaptainView.alongside`, `ShipFrame.alongside`, both left
+  out when he is not laying a vessel aboard, so no other scenario's frames change).
+- **"I leave off ..."** is `leftOff` in `src/cli/session.ts`, from `vesselWork(world)` in
+  `src/orders/belay.ts` taken before and after the order. New work on a vessel in place of the
+  old does not say it.
+- **Found while building: a sail worked by hand did not end a station.** "Shiver the main
+  topsail" through the deck command left the master matching her speed, and he later undid the
+  captain's trim. Now it ends the station and the sail named stays as ordered (`takeTheSail` in
+  `src/cli/deck.ts`).
+- **Keeping her alongside after "Alongside, sir" can be belayed** ("keeping the hoy alongside").
+- **Tests:** `test/orders/lay-aboard-words.test.ts` (13), `test/cli/lay-aboard-words.test.ts` (17).
+  The new lines are in `docs/review/alongside-wording.txt` for the user's wording.
+- **Golden:** only the hoy's scenario changes (the acknowledgement line).
+
+**A1, match speed by his table (2026-12-06).**
+
+- **The table** reaches the keeper as `KeepLimits.plans` (`planSpeeds` in
+  `src/orders/judgement.ts`): each plan within the trial's sail terms that he judges she can
+  carry, with its speed read between the tops of the two Beaufort forces at the present mean
+  wind. Against steady trials at 14 knots of wind it is within a tenth of a knot. Null if the
+  table is missing or stale, and then he steps the ladder as before.
+- **His first choice** (`firstChoice` in `src/crew/speed-keeper.ts`) is made when he first has her
+  figure, replacing sail work in hand. He orders the smallest plan giving the speed and a knot
+  over if the plan in hand gives less than the speed, or gives more than he can lose with three
+  rungs spilled. The report is the crew event `SailForSpeed` (routine).
+- **Whole sails before reefs, which the plan did not say.** Built as "the least plan that gives
+  the speed", he chose close-reefed topsails from bare poles: about fourteen minutes of reefing
+  with the sails spilled, against three minutes for whole topsails. He now takes the smallest
+  plan that needs no reefing if one gives the speed, and spills the rest.
+- **The station's spill ladder has seven rungs** (`STATION_LADDER`): the staysails' and the
+  headsails' sheets were added, so that whole topsails can be held down to about half a knot.
+- **"Half his canvas shaking" is a smoothed count,** not a timer: `k.deep` is the number of rungs
+  spilled, smoothed so that three rungs held reach the mark in three minutes. A timer never ran
+  out, because he hunts between rungs.
+- **At the end of the ladder** he waits 30 seconds for a choice by the table when more than a knot
+  off, 150 seconds otherwise; a step of the class's ladder (the old way) only after the 150.
+  "She has the heels of us" is said at once when the fastest plan in the table gives less than
+  the speed.
+- **He forgets what each rung gave while sail is being made or taken in,** and tries a rung
+  between when the next is remembered as worse. Without this he stayed spilled long after new
+  sail was drawing.
+- **The distance held is taken at the order** (it was taken at his first figure, 45 seconds on).
+- **Against the plan's acceptance** ("within four minutes, within half a knot and half a cable"),
+  beside a hoy making four knots in 14 knots of wind (`test/orders/match-speed.test.ts`):
+  - From bare poles at 2.3 knots: topsails ordered at his first figure (about 46 seconds), her
+    speed reached inside four minutes. She has dropped astern meanwhile, and is back within half
+    a cable of where she was between the seventh and the tenth minute. No reef is taken.
+  - From plain sail in hand at 4.4 knots and rising: he shortens to topsails at his first figure.
+    At four minutes she is within three quarters of a knot, and has overrun by up to a cable. She
+    drops back at a knot (decision 7 keeps the correction at one knot) and is in place at about
+    fourteen minutes.
+  So the speed is met and the distance is not: making or taking in sail takes three minutes, and
+  the ground lost in them is regained at a knot. A faster correction would be a change to
+  decision 7.
+- **Tests:** `test/crew/speed-keeper.test.ts` (18), `test/orders/match-speed.test.ts` (7).
+- **Golden:** no further change (the hoy's scenario does not match speed).
+
+**A10, a speed relative to hers and a speed of our own (2026-12-06).**
+
+- **Over or under her speed** is `gainKn` on the `keep-station` order in mode match (intent, order
+  and `StationOrder`): the station task asks the keeper for her speed along our heading plus the
+  amount, and holds no distance. "Match her speed" afterwards is a new order, which takes the
+  distance at that moment.
+- **A speed of our own** is a new sail order, `keep-speed`, with its own crew task (`crew.speed`:
+  the figure, a keeper, and the limits, which the world refreshes every ten seconds). Any sail
+  order ends it, and so do a station, laying aboard and heaving to. A helm order leaves it. While
+  it stands the master says nothing of the sail she could carry, as when he keeps station.
+- **The words** are read offline by `readGain` and `readOwnSpeed` in `src/command/slots.ts`, as
+  whole clauses: the plan's phrasings and more (`test/command/relative-speed.test.ts`, 54). "Her"
+  with several vessels in sight asks which. Three groups in the commands fixture. Jev and the
+  model do not know them until A7's re-record.
+- **Said back:** "A knot over the hoy's speed, aye aye, sir.", "Half a knot under the hoy's
+  speed", "Make four knots, aye aye, sir."; `status` the same. Belayed as a sail order ("keeping
+  the speed"). "She'll not make 13 knots, sir, under all the sail she'll bear."
+- **The god view:** `StationFrame.gainKn` and `ShipFrame.speedKept`, both absent unless in use,
+  and a line each in the officers panel.
+- **Measured** (`test/orders/relative-speed.test.ts`, 17): a knot over gives 0.7 to 1.3 knots of
+  gain on her, held; half a knot under, a quarter to eight tenths; a speed of our own is held
+  within four tenths of a knot.
+- **Golden:** no change.
+
 ## Out of scope
 
 The time to set a close-reefed topsail from furled (noted in A9). The hoy's own behaviour. A

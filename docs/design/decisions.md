@@ -3,6 +3,27 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-06 (alongside by hand: match speed by the table, a speed relative to hers, the master's words)
+
+- **Matching a vessel's speed, the master takes a plan of whole sails before one that needs a
+  reef.** His table gives the smallest plan for a speed; from bare poles that was close-reefed
+  topsails, a quarter of an hour's reefing with the canvas spilled. Whole topsails are set in
+  three minutes and the spare knot or two is spilled. So that whole topsails can be held to a
+  slow vessel's speed, the station's spill ladder gained the staysails' and headsails' sheets
+  (seven rungs).
+- **Match speed meets the plan's speed but not its distance.** Within four minutes she has the
+  hoy's speed; the ground lost while sail was made or taken in (up to a cable) is regained at a
+  knot, as the user's decision 7 set, so she is back in her place at seven to fourteen minutes.
+  Recorded in the plan's As built, for the user to change the knot if they wish.
+- **A speed over or under hers is matching her speed with an amount** (`gainKn`), a sail order
+  with the helm the captain's and no distance held. **A speed of our own is its own sail order**
+  (`keep-speed`). Both are read offline in many phrasings; Jev and the model learn them in the
+  plan's one re-record.
+- **Laying aboard, the master speaks of a stage only when it is further on than any he has spoken
+  of.** Speaking at every change made noise at a small overshoot.
+- **A sail worked by hand ends a station,** as a sail order does, and the sail named stays as the
+  captain ordered it. It did not before, and the master undid the captain's trim.
+
 ## 2026-12-06 (alongside by hand: the journal replay, the stops, the grapnels and the belay manager)
 
 - **The user's answer to the last three questions: yes to all three, and build the rest of the

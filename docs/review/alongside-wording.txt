@@ -109,3 +109,31 @@ E1. The master, once he has her course, and when she alters it.
     The hoy hauls her wind, sir. I follow her: north-west by west.
     The hoy lies closer to the wind than we can, sir. Full and by: north-west.
 YOUR CALL:
+
+
+=== F. Matching her speed by his table (A1) ===
+
+F1. The master changes the sail plan to hold the speed (one line; the game runs on).
+    I must make sail to keep pace with the hoy, sir: topsails.
+    I must shorten sail not to overrun the hoy, sir: topsails.
+YOUR CALL:
+
+
+=== G. A speed relative to hers, and a speed of our own (A10) ===
+
+G1. The order said back.
+    A knot over the hoy's speed, aye aye, sir.
+    Half a knot under the hoy's speed, aye aye, sir.
+    Make four knots, aye aye, sir.
+YOUR CALL:
+
+G2. The master changes the sail plan for a speed of our own, and when she cannot do it.
+    I must make sail to make the speed, sir: topsails.
+    I must shorten sail to hold the speed, sir: topsails.
+    She'll not make 13 knots, sir, under all the sail she'll bear.
+    She'll not go as slow as one knot, sir, even with every sail spilled.
+YOUR CALL:
+
+G3. An order that ends it.
+    Heave to, aye aye, sir. I leave off keeping the speed.
+YOUR CALL:
