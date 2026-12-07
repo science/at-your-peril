@@ -25,7 +25,7 @@ settled questions.
   left out of the belay manager.
 - **With nothing in hand, "belay" says so** instead of "Belay that. Steady as she goes."
 
-## 2026-12-06 (the test suite made quick: the engine's two wastes)
+## 2026-12-06 (the test suite made quick: the engine's two wastes, and no isolation between test files)
 
 The user asked why the suite took so long and burned so much CPU, suspecting tests run through a
 browser. Measured on a quiet machine: 159 s and 1,001 CPU-seconds for vitest, none of it a
@@ -49,6 +49,21 @@ lieutenant's reckoning, the master's trial tacks, the demos).
 - **Measured after:** the world step 126 to 30 microseconds (the narrows 116 to 20); the suite
   159 s to 41 s, 1,001 to 272 CPU-seconds; the golden check 32 s to 9.5 s; par for windward and
   leeward 1.4 s to 0.3 s when the game starts.
+- **A test worker keeps its modules from one test file to the next** (`isolate: false` in
+  `vitest.config.ts`), approved by the user with the engine's fixes. With isolation each of 160
+  files loaded the engine afresh and measured the ship's polar again: once the engine was quick,
+  a third of what was left. Measured, alternating, on a quiet machine: 40 to 42 s and about 280
+  CPU-seconds with isolation, 28 to 29 s and about 197 without. It passed seven runs, four with
+  the files in shuffled order.
+- **What is given up is that a file can no longer leave anything behind unseen,** so that is now a
+  rule, checked in `test/architecture.test.ts` (`test/support/shared.ts`): no variable and no
+  filling container at the top of a module in `src/` or a shared fixture; no test that mocks a
+  module, fakes the clock, sets the environment, or alters a shared ship class. The tree already
+  kept the rule but for two memos kept by a class's name (`judgeSail`, `estimateWeatherliness`),
+  which would have handed a class a test had altered the answer worked out for the real one:
+  both are now kept by the class object in a `WeakMap`.
+- **The pool is still forks,** one process for each worker: threads were 2 s quicker and not
+  worth changing what a worker is.
 
 ## 2026-12-06 (alongside by hand: the user's decisions, and "match her course" built)
 

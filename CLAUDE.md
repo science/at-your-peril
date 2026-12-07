@@ -499,9 +499,19 @@ timeout only to allow it more than that. A run whose only fault is vitest's own 
 "onTaskUpdate"` (a single test computing for over a minute on a loaded machine) counts as a pass
 in `./scripts/test.sh`, provided every test passed; any other unhandled error still fails it.
 
-**Test counts** (keep these current when adding tests): 2935 in 164 files, plus 21 browser tests and
-1 live Jev test skipped by default: architecture 4, ballistics 15, cli 235, command 1491, contact 17, core 60, crew
-173, exercise 123, inspect 42, objects 11, orders 451, present 25, sailing 102, scripts 7, sea 6, ship 51,
+**A test worker keeps its modules from one test file to the next** (`isolate: false` in
+`vitest.config.ts`; decisions.md, 2026-12-06): the engine is loaded once for each worker, not
+once for each file, which is a third of the suite's time. So nothing may be carried between
+files, and `test/architecture.test.ts` checks it (rules in `test/support/shared.ts`): no
+variable or filling container at the top of a module in `src/` or in a shared fixture (a memo of
+a pure function is kept by object in a `WeakMap`, never by a class's name); no test mocks a
+module, fakes the clock, sets the environment or alters `APOLLO` or `CUTTER` (make a class of
+your own: `{ ...APOLLO, ... }`). If a test passes alone and fails in the suite, run the suite
+with `npx vitest run --isolate` to see whether something is being carried.
+
+**Test counts** (keep these current when adding tests): 2943 in 164 files, plus 21 browser tests and
+1 live Jev test skipped by default: architecture 10, ballistics 15, cli 235, command 1491, contact 17, core 60, crew
+173, exercise 123, inspect 42, objects 11, orders 453, present 25, sailing 102, scripts 7, sea 6, ship 51,
 time 14, trials 40, viz 56, weather 12.
 
 Tests that are slow, costly or that call external services must be **skipped by default** and

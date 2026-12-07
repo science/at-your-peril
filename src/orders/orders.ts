@@ -381,17 +381,19 @@ export function belay(world: World, v: Vessel = ours(world)): Order | null {
   return o;
 }
 
-const cache = new Map<string, Weatherliness>();
+const cache = new WeakMap<ShipClass, Map<string, Weatherliness>>();
 
-/** How close she lies and what she makes good, from a slice of her polar (memoised). */
+/** How close she lies and what she makes good, from a slice of her polar (memoised for the class, the object and not its name). */
 export function estimateWeatherliness(cls: ShipClass, preset: string, windKn: number): Weatherliness {
-  const key = `${cls.id}|${preset}|${Math.round(windKn)}`;
-  let w = cache.get(key);
+  const key = `${preset}|${Math.round(windKn)}`;
+  let measured = cache.get(cls);
+  if (!measured) cache.set(cls, (measured = new Map()));
+  let w = measured.get(key);
   if (!w) {
     const twas = [50.625, 56.25, 61.875, 67.5, 73.125, 78.75, 84.375];
     const best = bestUpwind(measurePolar(cls, { windKn, preset, twas }));
     w = { closeHauledTwa: best.twa, madeGoodTwa: best.madeGoodAngle };
-    cache.set(key, w);
+    measured.set(key, w);
   }
   return w;
 }

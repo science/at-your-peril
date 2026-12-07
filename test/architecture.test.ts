@@ -2,8 +2,10 @@ import { describe, expect, it } from "vitest";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative, sep } from "node:path";
 import { checkImports, LAYER_RANK } from "./support/layers.ts";
+import { checkModuleState, checkTestLeaks } from "./support/shared.ts";
 
 const SRC = join(import.meta.dirname, "..", "src");
+const TEST = import.meta.dirname;
 
 function walk(dir: string): string[] {
   return readdirSync(dir).flatMap((name) => {
@@ -42,3 +44,70 @@ describe("dependency rule", () => {
     expect(all).toEqual([]);
   });
 });
+
+/**
+ * A test worker keeps its modules from one test file to the next (`isolate: false` in
+ * vitest.config.ts; decisions.md, 2026-12-06). These rules are what makes that sound.
+ */
+describe("nothing is carried from one test file to the next", () => {
+  it("rejects a variable at the top of a module, and a container that fills as the game runs", () => {
+    expect(checkModuleState("orders/x.ts", ["let count = 0;"])).toHaveLength(1);
+    expect(checkModuleState("orders/x.ts", ["export let last: World | null = null;"])).toHaveLength(1);
+    expect(checkModuleState("orders/x.ts", ["const seen = new Map<string, number>();"])).toHaveLength(1);
+    expect(checkModuleState("orders/x.ts", ["const seen = new Set<string>();"])).toHaveLength(1);
+    expect(checkModuleState("orders/x.ts", ["const log: string[] = [];"])).toHaveLength(1);
+    expect(checkModuleState("orders/x.ts", ["export const byId: Record<string, Vessel> = {};"])).toHaveLength(1);
+  });
+
+  it("allows constants, variables inside functions, and a memo kept by object in a WeakMap", () => {
+    expect(checkModuleState("orders/x.ts", [
+      "const LIMIT = 3 * 3600;",
+      'const FILLERS = new Set(["her", "us"]);',
+      "const POINTS = new Map<string, number>(",
+      "const strengths = new WeakMap<ShipClass, Record<string, number>>();",
+      "export function f() {",
+      "  let n = 0;",
+      "  const seen = new Map<string, number>();",
+      "}",
+    ])).toEqual([]);
+  });
+
+  it("rejects a test that mocks a module, fakes the clock, or alters the environment or a ship class", () => {
+    for (const line of [
+      'vi.mock("../../src/core/rng.ts");',
+      "vi.useFakeTimers();",
+      'vi.stubEnv("LIVE_JEV", "1");',
+      'process.env.LIVE_JEV = "1";',
+      "delete process.env.LIVE_JEV;",
+      'process.chdir("/tmp");',
+      "APOLLO.rig.leeSheets = false;",
+      "CUTTER.sails.push(extra);",
+      "Object.assign(APOLLO.hull, { beam: 12 });",
+    ]) expect(checkTestLeaks("orders/x.test.ts", [line]), line).toHaveLength(1);
+  });
+
+  it("allows a test to read the environment and to make a class of its own from a shared one", () => {
+    expect(checkTestLeaks("orders/x.test.ts", [
+      'const LIVE = process.env.LIVE_JEV === "1";',
+      "const lee = { ...APOLLO, rig: { ...APOLLO.rig, leeSheets: true } };",
+      "expect(APOLLO.rig.squareLimit).toBe(34);",
+      "const plan = APOLLO.sails.filter((s) => !s.studding);",
+      "if (APOLLO.rig.leeSheets === true) return;",
+    ])).toEqual([]);
+  });
+
+  it("the source tree keeps no state at the top of a module, nor do the fixtures the tests share", () => {
+    // test/command/report.ts is a script run by hand (`npx tsx`), imported by no test: its tally is its own run's.
+    const shared = [...walk(SRC), ...walk(TEST).filter((file) => !file.endsWith(".test.ts") && file !== join(TEST, "command", "report.ts"))];
+    const all = shared.flatMap((file) => checkModuleState(relative(join(TEST, ".."), file).split(sep).join("/"), readFileSync(file, "utf8").split("\n")));
+    expect(all).toEqual([]);
+  });
+
+  it("no test alters what another would see", () => {
+    const all = walk(TEST)
+      .filter((file) => file !== join(TEST, "architecture.test.ts"))
+      .flatMap((file) => checkTestLeaks(relative(TEST, file).split(sep).join("/"), readFileSync(file, "utf8").split("\n")));
+    expect(all).toEqual([]);
+  });
+});
+

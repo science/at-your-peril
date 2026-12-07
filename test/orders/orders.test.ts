@@ -390,3 +390,14 @@ describe("which orders have a definite end (what 'next' can wait for)", () => {
     expect(objectiveInHand(w)?.spec.kind).toBe("wear");
   });
 });
+
+describe("her weatherliness is remembered for the class it was measured for", () => {
+  it("a class altered under the same name is measured for itself", () => {
+    const hers = estimateWeatherliness(APOLLO, "plain sail", 19);
+    // Her yards stopped two points further from the centreline: she cannot lie so close.
+    const blunt = { ...APOLLO, rig: { ...APOLLO.rig, squareLimit: APOLLO.rig.squareLimit + 22.5 } };
+    expect(estimateWeatherliness(blunt, "plain sail", 19).madeGoodTwa).toBeGreaterThan(hers.madeGoodTwa + 2);
+    expect(estimateWeatherliness(APOLLO, "plain sail", 19)).toBe(hers);
+  });
+});
+

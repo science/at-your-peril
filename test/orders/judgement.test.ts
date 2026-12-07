@@ -78,3 +78,16 @@ describe("the master's judgement of sail", () => {
     expect(b).toBe(a);
   });
 });
+
+describe("what he has judged is remembered for the class it was judged for", () => {
+  // A worker keeps its modules from one test file to the next (vitest.config.ts), so what is
+  // remembered must never be handed to another class of the same name.
+  it("a class altered under the same name is judged for itself", () => {
+    const opts = { windKn: 13, twa: 90, allowed: ["topsails"] };
+    const hers = judgeSail(APOLLO, opts);
+    const finer = { ...APOLLO, rig: { ...APOLLO.rig, efficiency: APOLLO.rig.efficiency * 1.5 } };
+    expect(judgeSail(finer, opts).speedKn).toBeGreaterThan(hers.speedKn + 0.3);
+    expect(judgeSail(APOLLO, opts)).toBe(hers); // and hers is still remembered
+  });
+});
+

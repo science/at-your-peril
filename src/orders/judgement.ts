@@ -80,7 +80,8 @@ function pointOfSail(twa: number, closeHauledTwa: number | undefined): number {
   return toHalfPoint(a);
 }
 
-const memo = new Map<string, SailJudgement>();
+/** What has been judged, by class (the object, not its name: a class altered under the same name is judged for itself). */
+const memo = new WeakMap<ShipClass, Map<string, SailJudgement>>();
 export function judgeSail(
   cls: ShipClass,
   opts: { windKn: number; twa: number; closeHauledTwa?: number; allowed?: string[] },
@@ -89,8 +90,10 @@ export function judgeSail(
   const designKn = designWindKn(opts.windKn);
   const twa = pointOfSail(opts.twa, opts.closeHauledTwa);
   const allowed = opts.allowed ?? presetNames(cls);
-  const key = `${cls.id}|${force}|${twa}|${allowed.join(",")}`;
-  const known = memo.get(key);
+  const key = `${force}|${twa}|${allowed.join(",")}`;
+  let judged = memo.get(cls);
+  if (!judged) memo.set(cls, (judged = new Map()));
+  const known = judged.get(key);
   if (known) return known;
 
   const plans = allowed
@@ -108,7 +111,7 @@ export function judgeSail(
     chosen = plans.reduce((a, b) => (b.maxStress < a.maxStress ? b : a));
   }
   const j: SailJudgement = { preset: chosen.preset, speedKn: chosen.speedKn, maxStress: chosen.maxStress, force, designKn, twa, plans };
-  memo.set(key, j);
+  judged.set(key, j);
   return j;
 }
 
