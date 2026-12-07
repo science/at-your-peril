@@ -5,7 +5,9 @@
 import { describe, expect, it } from "vitest";
 import { fireAsTheyBear, fireBroadside, setGunTarget, type Shot } from "../../src/orders/firing.ts";
 import { issuePowder, runOut } from "../../src/orders/guns.ts";
-import { addVessel, ours, type GameEvent, type World } from "../../src/orders/world.ts";
+import { addVessel, isRoutine, ours, type GameEvent, type World } from "../../src/orders/world.ts";
+import { describeEvent } from "../../src/present/text.ts";
+import { perceive } from "../../src/present/view.ts";
 import { APOLLO } from "../../src/ship/classes/apollo.ts";
 import { engaged, F5_WEATHERLINESS, hold } from "./support.ts";
 
@@ -151,5 +153,20 @@ describe("watching the fall (F3)", () => {
     expect(before.length).toBeGreaterThan(10);
     hold(w, 30, { heel: 10 });
     expect(estimates(w).map((e) => e.error)).toEqual(before);
+  });
+});
+
+describe("the broadside's fall reported (F4)", () => {
+  it("is reported by the officer of the quarters once the shot have fallen, routinely, and named in status", () => {
+    const w = engaged({ south: 900 });
+    runOut(w, "starboard");
+    hold(w, 300);
+    fireBroadside(w);
+    const events = hold(w, 30);
+    const fell = events.filter((e) => e.type === "BroadsideFell");
+    expect(fell).toHaveLength(1);
+    expect(isRoutine(fell[0]!)).toBe(true);
+    expect(describeEvent(fell[0]!, w)).toMatch(/^(Short|Over|Fair|The main deck)/);
+    expect(perceive(w).quarters).toMatch(/the last broadside fell (short|over|fair on her)/);
   });
 });

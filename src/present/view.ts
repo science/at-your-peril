@@ -206,6 +206,20 @@ const STAGE_WORDS: Record<GunStage, string> = { secured: "secured", "cast-loose"
  * "; starboard guns run out, larboard cast loose", "; guns run out, loaded with grape", or nothing while
  * they are secured and empty; then the day's powder, if an allowance was issued.
  */
+/** A deck's fall: within 3% of her range (or 10 m) is fair on her (ESTIMATE). */
+export function fallVerdict(d: { along: number; range: number }): "short" | "over" | "fair" {
+  return Math.abs(d.along) <= Math.max(10, 0.03 * d.range) ? "fair" : d.along < 0 ? "short" : "over";
+}
+
+/**
+ * Which way a deck's guns are to be trained after a fall to one side of her, or null within a sixth of
+ * a degree (ESTIMATE). Looking out to starboard, the right hand is aft; to larboard, forward.
+ */
+export function trainWay(side: string, across: number): "forward" | "aft" | null {
+  if (Math.abs(across) <= 0.15) return null;
+  return (side === "starboard") === across > 0 ? "forward" : "aft";
+}
+
 function gunsWords(world: World): string {
   const v = ours(world), guns = gunsOf(v), st = guns.state;
   const sideWords = (side: string): string | null => {
@@ -222,6 +236,11 @@ function gunsWords(world: World): string {
   if (s && l && !(s === "secured" && l === "secured")) out = s === l ? `; guns ${s}` : `; starboard guns ${s}${s.includes(",") || l.includes(",") ? ";" : ","} larboard ${l}`;
   const target = gunTarget(world);
   if (guns.fire && target) out += `; firing as they bear at ${targetName(target.name)}${guns.aim === "rigging" ? "'s rigging" : ""}`;
+  const fell = guns.fell?.decks[0];
+  if (fell && world.t - guns.fell!.t < 600) {
+    const verdict = fallVerdict(fell);
+    out += `; the last broadside ${verdict === "fair" ? "fell fair on her" : `fell ${verdict}`}`;
+  }
   const p = guns.powder;
   if (p) out += p.left > 0 ? `; ${p.blank ? "blank " : ""}powder for ${p.left} rounds of ${p.issued}` : `; no ${p.blank ? "blank " : ""}powder left`;
   return out;

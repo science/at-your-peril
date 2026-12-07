@@ -509,7 +509,16 @@ function panels(frame: Frame): void {
   const fx = frame.effects ?? [], hits = (part: string) => fx.filter((e) => e.kind === "strike" && e.part === part).length;
   const fell = fx.length || frame.projectiles?.length ? `<div>in flight ${frame.projectiles?.length ?? 0}; in the last 10 s struck: hull ${hits("hull")}, sails ${hits("sail")}, masts ${hits("mast")}; `
     + `fell in the sea ${fx.filter((e) => e.kind === "splash").length}, grazes ${fx.filter((e) => e.kind === "graze").length}</div>` : "";
-  gunsBox.innerHTML = side("starboard") + side("larboard") + lastFired + fell + (p ? `<div>${p.blank ? "blank" : "filled"} powder: ${p.left} of ${p.issued} rounds</div>` : "");
+  // Each side's gun captains' estimates (fall-of-shot.md): the middle of their errors in range and its spread, their line.
+  const estimated = (s.guns ?? []).filter((g) => g.estimate);
+  const pct = (x: number) => `${x >= 0 ? "+" : "−"}${Math.abs(x * 100).toFixed(1)}%`;
+  const mid = (xs: number[]) => [...xs].sort((a, b) => a - b)[Math.floor(xs.length / 2)]!;
+  const estimates = estimated.length ? (() => {
+    const e = estimated.map((g) => g.estimate!.error), l = estimated.map((g) => g.estimate!.line);
+    return `<div>estimates of the range: ${pct(mid(e))} (${pct(Math.min(...e))} to ${pct(Math.max(...e))}); line ${mid(l).toFixed(2)}°; falls seen ${Math.max(...estimated.map((g) => g.estimate!.seen))}</div>`;
+  })() : "";
+  const lastFall = s.fell ? `<div>last broadside${s.fell.notional ? " (umpire's call)" : ""}: ${s.fell.decks.map((d) => `${d.deck} ${d.along >= 0 ? "+" : "−"}${Math.abs(d.along).toFixed(0)} m, ${d.across.toFixed(2)}°`).join("; ")}</div>` : "";
+  gunsBox.innerHTML = side("starboard") + side("larboard") + lastFired + fell + estimates + lastFall + (p ? `<div>${p.blank ? "blank" : "filled"} powder: ${p.left} of ${p.issued} rounds</div>` : "");
   (gunsBox.parentElement as HTMLElement).hidden = !s.guns && !p;
 
   officersPanel(frame);

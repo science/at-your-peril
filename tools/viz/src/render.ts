@@ -698,9 +698,10 @@ function drawGuns(g: Graphics, ship: ShipFrame, P: (bx: number, by: number) => P
 
 /**
  * The shot fired in the last seconds (gunnery.md, D4): a line from each muzzle along its line of fire to
- * where the gunner's table says it grazes, with a ring there, fading as it ages. Red for a gun that
- * reached as laid, amber when the heel left it short, violet when it flew over; faint for blank. Where
- * the shot truly falls is D5's.
+ * where its gun captain's table says it grazes, with a ring there, fading as it ages. Red for a gun that
+ * reached as laid, amber when the heel left it short, violet when it flew over; faint for blank. Once it
+ * has fallen, a thin line joins the ring to where it first fell (fall-of-shot.md): his miss, which he
+ * corrects from.
  */
 function drawShots(s: Scene, c: Camera, ship: ShipFrame): void {
   for (const shot of ship.shots ?? []) {
@@ -710,6 +711,10 @@ function drawShots(s: Scene, c: Camera, ship: ShipFrame): void {
     const b = worldToScreen(c, { x: shot.x + shot.reach * Math.sin(az), y: shot.y + shot.reach * Math.cos(az) });
     s.overlay.moveTo(a.x, a.y).lineTo(b.x, b.y).stroke({ width: 1, color, alpha });
     s.overlay.circle(b.x, b.y, 3).stroke({ width: 1, color, alpha });
+    if (shot.fell) {
+      const f = worldToScreen(c, shot.fell);
+      s.overlay.moveTo(b.x, b.y).lineTo(f.x, f.y).stroke({ width: 1, color: 0xffffff, alpha: alpha * 0.6 });
+    }
   }
 }
 

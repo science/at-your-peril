@@ -94,6 +94,8 @@ export interface Shot {
   judged: number;
   /** Where his table says a shot so laid, and fired on the roll, first grazes (m): before the gun's own errors. */
   reach: number;
+  /** Where it first fell, and its miss against the point aimed at (fall-of-shot.md, F3), once it has. */
+  fell?: { x: number; y: number; along: number; across: number };
 }
 
 export type FireAnswer =
@@ -256,6 +258,8 @@ function watchFalls(world: World, v: Vessel, st: GunsState, skill: number): Game
     const mine = g.falls.filter((f) => f.by === v.id);
     g.falls = g.falls.filter((f) => f.by !== v.id);
     for (const f of mine) {
+      const shot = st.shots?.filter((x) => x.gun === f.gun && !x.fell).at(-1);
+      if (shot) shot.fell = { x: f.x, y: f.y, along: f.along, across: f.across };
       if (f.salvo !== undefined) {
         st.salvos?.find((x) => x.id === f.salvo)?.decks[f.deck]?.falls.push(f);
         continue;
@@ -279,7 +283,7 @@ function watchFalls(world: World, v: Vessel, st: GunsState, skill: number): Game
         const est = st.state[gun.id]?.estimate;
         if (gun.ok && est && est.target === salvo.target) correct(est, miss, range, skill);
       }
-      report.decks.push({ deck, along: miss.along, across: miss.across, n: seen.length });
+      report.decks.push({ deck, along: miss.along, across: miss.across, range, n: seen.length });
     }
     salvo.t = -Infinity; // judged
     if (report.decks.length) {

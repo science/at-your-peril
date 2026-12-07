@@ -15,7 +15,7 @@ import { workInHand } from "../crew/sail-handling.ts";
 import type { Force, ForceSource } from "../sailing/step.ts";
 import type { Flogging } from "../sailing/canvas.ts";
 import { rollAt } from "../sailing/roll.ts";
-import { portAwash, type GunStage } from "../orders/guns.ts";
+import { portAwash, type GunStage, type SalvoFall } from "../orders/guns.ts";
 import type { GunDeck, GunSide, ShotKind } from "../ship/guns.ts";
 import { seaYawSpectrum } from "../sea/effects.ts";
 import type { MastId, SailKind, SailStage, ShipState, TrimGroupId, TrimMode } from "../ship/types.ts";
@@ -336,6 +336,8 @@ export interface GunFrame {
   loading?: true;
   /** Run out, loaded and pointed: ready to fire (D4). */
   ready?: true;
+  /** Its captain's estimate (fall-of-shot.md): his error in the range (a share), his line off her bearing (deg), and the falls he has corrected from. */
+  estimate?: { error: number; line: number; seen: number };
 }
 
 /** A shot fired in the last few seconds (D4): from its muzzle along its line to where the gunner's table says it grazes. */
@@ -355,6 +357,8 @@ export interface ShotFrame {
   blank: boolean;
   /** Seconds since it was fired. */
   age: number;
+  /** Where it first fell (m), and its miss against the point aimed at: along the line (m, + over) and across it (deg, + right). */
+  fell?: { x: number; y: number; along: number; across: number };
 }
 
 /** The day's allowance of powder, in rounds (D3). */
@@ -383,6 +387,8 @@ export interface ShipFrame {
   powder?: PowderFrame;
   /** The shot she fired in the last few seconds (added 2026-12-06, gunnery.md D4; absent when none). */
   shots?: ShotFrame[];
+  /** How the last broadside fell, deck by deck, as the officer of the quarters judged it (fall-of-shot.md, F4). */
+  fell?: SalvoFall;
   /** A boat away under her officer: how her flags show to our ship's glass (added 2026-12-06, G3; absent for our ship). */
   sight?: SightFrame;
   /**
@@ -653,6 +659,7 @@ function gunFrames(world: World, v: Vessel): GunFrame[] | null {
       stage: s.stage, to: loading ? null : s.busy?.to ?? null, awash: portAwash(world, v, g),
       ...(s.loaded ? { loaded: s.loaded.shot } : {}), ...(s.loaded?.blank ? { blank: true as const } : {}), ...(loading ? { loading: true as const } : {}),
       ...(s.stage === "run-out" && s.loaded && !s.busy && (s.readyAt ?? 0) <= world.t + 1e-9 ? { ready: true as const } : {}),
+      ...(s.estimate ? { estimate: { error: s.estimate.error, line: s.estimate.line, seen: s.estimate.seen } } : {}),
     };
   });
 }
@@ -683,7 +690,8 @@ function shipFrame(world: World, v: Vessel): ShipFrame {
     ...(hoists.length ? { hoists } : {}),
     ...(sight ? { sight } : {}),
     ...(guns ? { guns } : {}),
-    ...(v.guns?.shots?.length ? { shots: v.guns.shots.map((x) => ({ gun: x.gun, side: x.side, x: x.x, y: x.y, azimuth: x.azimuth, elevation: x.elevation, reach: x.reach, range: x.range, aim: x.aim, laid: x.laid, blank: x.blank, age: world.t - x.t })) } : {}),
+    ...(v.guns?.shots?.length ? { shots: v.guns.shots.map((x) => ({ gun: x.gun, side: x.side, x: x.x, y: x.y, azimuth: x.azimuth, elevation: x.elevation, reach: x.reach, range: x.range, aim: x.aim, laid: x.laid, blank: x.blank, age: world.t - x.t, ...(x.fell ? { fell: { ...x.fell } } : {}) })) } : {}),
+    ...(v.guns?.fell ? { fell: structuredClone(v.guns.fell) } : {}),
     ...(v.guns?.powder ? { powder: { left: v.guns.powder.left, issued: v.guns.powder.issued, blank: v.guns.powder.blank } } : {}),
     pose: { x: ship.x, y: ship.y, heading: ship.heading, heel: ship.heel, ...(roll.amplitude ? { roll: roll.angle } : {}) },
     motion: {

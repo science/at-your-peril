@@ -237,6 +237,23 @@ describe("the god-view frame", () => {
     expect(snapshot(w).projectiles).toHaveLength(0); // the last ricochets spent
   });
 
+  it("shows each gun captain's estimate, and where each shot fell against where he expected it (fall-of-shot.md, F4)", () => {
+    const w = engaged({ south: 900 });
+    runOut(w, "starboard");
+    hold(w, 300);
+    expect(snapshot(w).ships[0]!.guns!.every((g) => g.estimate === undefined)).toBe(true);
+    fireBroadside(w);
+    hold(w, 10);
+    const f = snapshot(w).ships[0]!;
+    const est = f.guns!.filter((g) => g.estimate);
+    expect(est.length).toBeGreaterThan(15);
+    expect(Math.abs(est[0]!.estimate!.error)).toBeLessThan(0.5);
+    expect(est[0]!.estimate!.seen).toBe(1);
+    expect(f.shots!.filter((s) => s.fell).length).toBeGreaterThan(15);
+    expect(f.shots!.find((s) => s.fell)!.fell!.x).toEqual(expect.any(Number));
+    expect(f.fell).toMatchObject({ side: "starboard", notional: false });
+  });
+
   it("taking snapshots never changes what happens", () => {
     const run = (look: boolean) => {
       const w = frigateAtSea({ heading: 300, speedKn: 6, seed: 4 });

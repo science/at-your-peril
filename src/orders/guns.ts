@@ -134,12 +134,12 @@ export interface Salvo {
   decks: Record<string, { guns: { id: string; ok: boolean }[]; falls: Fall[] }>;
 }
 
-/** How a broadside fell, by deck: the middle of its misses as judged (m along, + over; deg across, + right), and the guns counted. */
+/** How a broadside fell, by deck: the middle of its misses as judged (m along, + over; deg across, + right), her range (m), and the guns counted. */
 export interface SalvoFall {
   side: GunSide;
   notional: boolean;
   t: number;
-  decks: { deck: string; along: number; across: number; n: number }[];
+  decks: { deck: string; along: number; across: number; range: number; n: number }[];
 }
 
 export type GunsAnswer =

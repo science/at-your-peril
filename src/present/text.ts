@@ -5,6 +5,7 @@
  * presentation cannot change what happens.
  */
 import { sailWorkWords, type SailWork } from "../ship/groups.ts";
+import type { SalvoFall } from "../orders/guns.ts";
 import { SHOT_NAMES, type ShotKind } from "../ship/guns.ts";
 import { distanceWords } from "../core/distance.ts";
 import { allowedWords } from "../exercise/orders.ts";
@@ -14,7 +15,7 @@ import { compassName, describeRelative } from "../core/angles.ts";
 import { beaufortName } from "../weather/beaufort.ts";
 import type { GameEvent, World } from "../orders/world.ts";
 import type { LeadMeasures } from "../exercise/result.ts";
-import { cablesWords, countWords, describeOrder, knotsWords, minutesWords, sectionName, stationWords, type CaptainView } from "./view.ts";
+import { cablesWords, countWords, describeOrder, fallVerdict, knotsWords, minutesWords, sectionName, stationWords, trainWay, type CaptainView } from "./view.ts";
 import { trackedVessel } from "../orders/tracked.ts";
 import type { StationAt } from "../crew/station.ts";
 import { CABLE } from "../core/units.ts";
@@ -122,6 +123,23 @@ function vesselName(world: World, id: unknown): string {
 }
 
 export { knotsWords };
+
+const DECK_NAMES: Record<string, string> = { upper: "main deck", quarterdeck: "quarterdeck" };
+
+/** The officer of the quarters on a broadside's fall (fall-of-shot.md, F4), the umpire's call for blank powder. */
+function broadsideFallWords(f: SalvoFall): string {
+  const said = f.decks.map((d) => fallVerdict(d));
+  if (new Set(said).size > 1) {
+    const parts = f.decks.map((d, i) => f.notional ? `the ${DECK_NAMES[d.deck] ?? d.deck} ${said[i]}` : `the ${DECK_NAMES[d.deck] ?? d.deck}'s ${said[i]}`);
+    return `${f.notional ? `The umpire calls ${parts.join(" and ")}` : cap(parts.join(" and "))}, sir. I've told them.`;
+  }
+  const verdict = said[0]!, train = trainWay(f.side, f.decks[0]!.across);
+  const head = (w: string) => (f.notional ? `The umpire calls it ${w}, sir.` : `${cap(w)}, sir.`);
+  const trained = train ? `train further ${train}` : "";
+  if (verdict === "short") return `${head("short")} I've told them to give it more elevation${trained ? `, and to ${trained}` : ""}.`;
+  if (verdict === "over") return `${head("over")} They're to lay them lower${trained ? `, and ${trained}` : ""}.`;
+  return trained ? `${head("fair for range")} They're to ${trained}.` : head("fair on her");
+}
 
 export function describeEvent(e: GameEvent, world: World): string | null {
   const d = e.data ?? {};
@@ -237,6 +255,7 @@ export function describeEvent(e: GameEvent, world: World): string | null {
       const shot = d.shot === "mixed" ? "" : ` with ${SHOT_NAMES[d.shot as ShotKind]}`;
       return d.side === "both" ? `Guns loaded${shot}, sir.` : `${cap(String(d.side))} guns loaded${shot}, sir.`;
     }
+    case "BroadsideFell": return broadsideFallWords(d as unknown as SalvoFall);
     case "ShotsFired": return d.broadside ? `${cap(String(d.side))} broadside fired, sir: ${countWords(Number(d.guns))} guns.` : null; // as they bear: the guns are heard, not reported
     case "PowderLow": return `The gunner reports a quarter of the powder left, sir: ${countWords(Number(d.left))} rounds${d.blank ? " of blank" : ""}.`;
     case "PowderOut": return `The powder's all gone, sir: the gunner has no more ${d.blank ? "blank" : "filled"} cartridges.`;

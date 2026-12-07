@@ -127,3 +127,27 @@ describe("text", () => {
     expect(shipsTime(9 * 3600 + 15 * 60)).toBe("17:15, two bells in the first dog watch");
   });
 });
+
+describe("the fall of a broadside, as the officer of the quarters reports it (fall-of-shot.md, F4)", () => {
+  const w = frigateAtSea({ preset: "bare poles" });
+  const fell = (decks: { deck: string; along: number; across: number; range: number }[], notional = false, side = "starboard") =>
+    describeEvent({ t: 0, type: "BroadsideFell", significance: 1, data: { side, notional, t: 0, decks: decks.map((d) => ({ ...d, n: 10 })) } }, w);
+
+  it("says short, over or fair on her, and what he has told the guns", () => {
+    expect(fell([{ deck: "upper", along: -80, across: 0, range: 900 }])).toBe("Short, sir. I've told them to give it more elevation.");
+    expect(fell([{ deck: "upper", along: 60, across: 0, range: 900 }])).toBe("Over, sir. They're to lay them lower.");
+    expect(fell([{ deck: "upper", along: 12, across: 0, range: 900 }])).toBe("Fair on her, sir.");
+  });
+
+  it("tells the guns to train forward or aft when the shot fell to one side of her", () => {
+    // Looking out to starboard, his right hand is aft: shot that fell to the right is laid further forward.
+    expect(fell([{ deck: "upper", along: -80, across: 0.5, range: 900 }])).toBe("Short, sir. I've told them to give it more elevation, and to train further forward.");
+    expect(fell([{ deck: "upper", along: 5, across: 0.5, range: 900 }], false, "larboard")).toBe("Fair for range, sir. They're to train further aft.");
+  });
+
+  it("names the decks when they fell differently, and the umpire when the powder is blank", () => {
+    expect(fell([{ deck: "upper", along: -80, across: 0, range: 900 }, { deck: "quarterdeck", along: 70, across: 0, range: 900 }])).toBe("The main deck's short and the quarterdeck's over, sir. I've told them.");
+    expect(fell([{ deck: "upper", along: -80, across: 0, range: 900 }], true)).toBe("The umpire calls it short, sir. I've told them to give it more elevation.");
+    expect(fell([{ deck: "upper", along: 0, across: 0, range: 900 }], true)).toBe("The umpire calls it fair on her, sir.");
+  });
+});
