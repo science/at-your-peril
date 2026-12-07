@@ -1,0 +1,129 @@
+/**
+ * Replaying a parse journal (docs/design/alongside-by-hand.md, A0): the captain's lines at their
+ * recorded game times, played into the game as it is now, with what it says to each and a line
+ * of the ship's true state between them. For UAT: it shows what happened in a session of play,
+ * and what the same lines get after a change.
+ *
+ *   npx tsx src/cli/journal.ts replay <file> [--every 30] [--from 0] [--extra 0]
+ *
+ * A line a paid tier understood carries its reply in the journal, and that is applied, so a
+ * replay calls no service. The clock's own commands (x5, pause, resume, next, quit) are left
+ * out: the journal's times are the clock. Lines that would have stopped the game in normal
+ * auto-pause are marked ■. The game is replayed, not the session: if the code has changed since
+ * the journal was written, what follows the first difference is what the lines get now.
+ */
+import { norm360 } from "../core/angles.ts";
+import { toKnots } from "../core/units.ts";
+import { trackedVessel } from "../orders/tracked.ts";
+import { ours, type World } from "../orders/world.ts";
+import { describeEvent } from "../present/text.ts";
+import { describeOrder } from "../present/view.ts";
+import { interrupts, runTo } from "../time/controller.ts";
+import type { JournalRow } from "./journal.ts";
+import { SCENARIOS } from "./scenarios.ts";
+import { createSession, execute, tick } from "./session.ts";
+
+export interface ReplayOptions {
+  /** Seconds of game time between lines of state (default 30). */
+  every?: number;
+  /** Print nothing before this game time (the game is still played from the start). */
+  from?: number;
+  /** Seconds to run on after the last line. */
+  extra?: number;
+}
+
+export interface Replay {
+  lines: string[];
+  /** What would have stopped the game in normal auto-pause at ×1. */
+  stops: { t: number; type: string; text: string }[];
+  /** The game time it ended at. */
+  end: number;
+}
+
+/** The clock's own commands: the journal's times stand for them. */
+const CLOCK = /^(x\d+|pause|resume|go|quit|exit|next( .*)?|wait( .*)?|autopause( .*)?)$/;
+
+export function replayJournal(rows: JournalRow[], opts: ReplayOptions = {}): Replay {
+  const first = rows[0];
+  if (!first) return { lines: [], stops: [], end: 0 };
+  const scenario = first.scenario ? SCENARIOS[first.scenario] : undefined;
+  if (!scenario) throw new Error(`The journal names no scenario this game has (${first.scenario ?? "none"}).`);
+  const every = opts.every ?? 30, from = opts.from ?? 0;
+  const s = createSession(scenario.create(first.seed ?? 1), { autoPause: "off", scenario: first.scenario!, seed: first.seed ?? 1 });
+  const w = s.clock.world;
+  const lines: string[] = [], stops: Replay["stops"] = [];
+  const say = (text: string) => { if (w.t >= from - 1e-9) lines.push(text); };
+  let next = Math.ceil(from / every) * every;
+  const runOn = (t: number) => {
+    for (;;) {
+      if (w.t >= next - 1e-9) { say(stateLine(w)); say(sailLine(w)); next += every; }
+      if (w.t >= t - 1e-9) break;
+      const events = runTo(s.clock, Math.min(t, next));
+      const stopped = new Set<string>();
+      for (const e of events) {
+        if (e.type === "OrderCompleted" || !interrupts(e, 1, "normal")) continue;
+        const text = describeEvent(e, w) ?? e.type;
+        stops.push({ t: e.t, type: e.type, text });
+        stopped.add(text);
+      }
+      for (const l of tick(s, 0)) say(`      ${[...stopped].some((text) => l.includes(text)) ? "■ " : ""}${l}`);
+      for (const text of stopped) if (!lines.some((l) => l.includes("■") && l.includes(text))) say(`      ■ ${text}`);
+    }
+  };
+  for (const r of rows) {
+    runOn(r.t);
+    if (CLOCK.test(r.line.trim().toLowerCase())) continue;
+    const out = execute(s, r.line, r.reply, r.answer);
+    say(`${r.t} > ${r.line}`);
+    for (const l of out) say(`      ${l}`);
+  }
+  runOn(w.t + (opts.extra ?? 0));
+  return { lines, stops, end: w.t };
+}
+
+const metres = (n: number) => `${Math.round(Math.abs(n))} m`;
+
+/** Heading and speed, the orders and tasks in hand, and where she lies from each vessel, in that vessel's own frame. */
+function stateLine(w: World): string {
+  const me = ours(w), sh = me.ship, crew = me.crew;
+  const parts = [`hdg ${Math.round(norm360(sh.heading))}° ${toKnots(Math.hypot(sh.u, sh.v)).toFixed(1)} kn`];
+  const orders = [`helm: ${me.order ? describeOrder(me.order.spec) : "none"}`];
+  if (me.sailOrder) orders.push(`sail: ${describeOrder(me.sailOrder.spec)}`);
+  parts.push(orders.join("; "));
+  const tasks: string[] = [];
+  if (crew.manoeuvre) tasks.push(`${crew.manoeuvre.kind} (${crew.manoeuvre.phase})`);
+  if (crew.task) tasks.push(crew.task.kind);
+  if (crew.station) tasks.push(`station ${crew.station.mode}, spill ${crew.station.keeper.rung} of ${crew.station.keeper.ladder.length}`);
+  if (crew.herCourse) tasks.push("her course");
+  if (crew.sails.plan) tasks.push("sail work in hand");
+  if (w.grapple) tasks.push("grapnels");
+  if (tasks.length) parts.push(`master: ${tasks.join(", ")}`);
+  const others = [...w.objects.filter((o) => o.motion).map((o) => ({ id: o.id, state: o.motion!.state })),
+    ...w.ships.filter((v) => v !== me).map((v) => ({ id: v.id, state: null as string | null }))];
+  for (const o of others) {
+    const her = trackedVessel(w, o.id);
+    if (!her) continue;
+    const dx = sh.x - her.x, dy = sh.y - her.y, h = (her.heading * Math.PI) / 180;
+    const ahead = dx * Math.sin(h) + dy * Math.cos(h), stbd = dx * Math.cos(h) - dy * Math.sin(h);
+    const way = toKnots(Math.hypot(her.east, her.north));
+    const how = o.state && o.state !== "under way" ? o.state : `${Math.round(norm360(her.heading))}° ${way.toFixed(1)} kn`;
+    const fore = Math.abs(ahead) < 5 ? `${metres(ahead)} abeam` : `${metres(ahead)} ${ahead > 0 ? "ahead" : "astern"} of her`;
+    parts.push(`${her.name} (${how}): ${fore}, ${metres(stbd)} to ${stbd >= 0 ? "starboard" : "larboard"} of her, range ${metres(Math.hypot(dx, dy))}`);
+  }
+  return `   [t=${Math.round(w.t)}] ${parts.join(" | ")}`;
+}
+
+/** Every sail out of its stowed place: reefs, its stage when not set, and its yards' trim when not drawing. */
+function sailLine(w: World): string {
+  const me = ours(w), sh = me.ship;
+  const out: string[] = [];
+  for (const spec of me.cls.sails) {
+    const st = sh.sails[spec.id];
+    if (!st || st.stage === "furled" || st.lost) continue;
+    const mode = sh.trim[spec.trim]?.mode;
+    const notes = [st.reef ? `${st.reef} reef${st.reef > 1 ? "s" : ""}` : "", st.stage !== "set" ? st.stage : "", st.split ? "split" : "",
+      mode && mode !== "auto" ? mode : ""].filter(Boolean);
+    out.push(`${spec.id}${notes.length ? ` (${notes.join(", ")})` : ""}`);
+  }
+  return `        sails: ${out.join(", ") || "none"}`;
+}

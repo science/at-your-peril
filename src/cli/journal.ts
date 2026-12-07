@@ -8,6 +8,8 @@
  * learn (promotions are never automatic: a person reviews each one).
  *
  *   npx tsx src/cli/journal.ts [files...]     the report (all of journal/ by default)
+ *   npx tsx src/cli/journal.ts replay <file> [--every 30] [--from 0] [--extra 0]
+ *                                             one journal played again (journal-replay.ts)
  */
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -129,8 +131,35 @@ export function readJournals(dir = join(import.meta.dirname, "..", "..", JOURNAL
   return readdirSync(dir).filter((f) => f.endsWith(".jsonl")).sort().map((f) => readJournal(readFileSync(join(dir, f), "utf8")));
 }
 
+/** The arguments of `replay`: the file, and the numbers after --every, --from and --extra. */
+export function replayArgs(args: string[]): { file: string; every?: number; from?: number; extra?: number } | string {
+  const out: { file: string; every?: number; from?: number; extra?: number } = { file: "" };
+  for (let i = 0; i < args.length; i++) {
+    const a = args[i]!;
+    if (a === "--every" || a === "--from" || a === "--extra") {
+      const n = Number(args[++i]);
+      if (!Number.isFinite(n) || n < 0 || (a === "--every" && n === 0)) return `${a} wants a number of seconds.`;
+      out[a.slice(2) as "every" | "from" | "extra"] = n;
+    } else if (a.startsWith("--")) return `No such option: ${a}.`;
+    else if (out.file) return "One journal at a time.";
+    else out.file = a;
+  }
+  return out.file ? out : "Usage: npx tsx src/cli/journal.ts replay <file> [--every 30] [--from 0] [--extra 0]";
+}
+
 if (import.meta.url === `file://${process.argv[1]}`) {
   const files = process.argv.slice(2);
-  const sessions = files.length ? files.map((f) => readJournal(readFileSync(f, "utf8"))) : readJournals();
-  console.log(sessions.length ? journalReport(sessions) : `No journals in ${JOURNAL_DIR}/ yet: play with npm start.`);
+  if (files[0] === "replay") {
+    const args = replayArgs(files.slice(1));
+    if (typeof args === "string") { console.error(args); process.exit(1); }
+    // Loaded here, not at the top: the session writes the journal, so it imports this file.
+    const { replayJournal } = await import("./journal-replay.ts");
+    const { file, ...opts } = args;
+    const r = replayJournal(readJournal(readFileSync(file, "utf8")), opts);
+    console.log(r.lines.join("\n"));
+    console.log(`\nEnded at ${Math.round(r.end)} s. Stops in normal auto-pause: ${r.stops.length}.`);
+  } else {
+    const sessions = files.length ? files.map((f) => readJournal(readFileSync(f, "utf8"))) : readJournals();
+    console.log(sessions.length ? journalReport(sessions) : `No journals in ${JOURNAL_DIR}/ yet: play with npm start.`);
+  }
 }

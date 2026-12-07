@@ -1,0 +1,58 @@
+/**
+ * Replaying a parse journal (docs/design/alongside-by-hand.md, A0): the captain's lines at their
+ * game times, what the game says to each as it is now, and a line of the ship's state between them.
+ */
+import { describe, expect, it } from "vitest";
+import { replayArgs, type JournalRow } from "../../src/cli/journal.ts";
+import { replayJournal } from "../../src/cli/journal-replay.ts";
+
+const row = (t: number, line: string, more: Partial<JournalRow> = {}): JournalRow =>
+  ({ v: 1, wall: "2026-12-07T00:00:00.000Z", t, scenario: "hoy", seed: 1, line, kind: "order", tier: "lexicon", out: [], ...more });
+
+describe("replaying a journal", () => {
+  it("gives each line at its game time with the game's answer, and the ship's state between", () => {
+    const r = replayJournal([row(0, "sail the course"), row(0, "x5", { kind: "command", tier: null }), row(95, "steer 240"), row(100, "quit", { kind: "command", tier: null })], { every: 30 });
+    const text = r.lines.join("\n");
+    expect(text).toMatch(/^0 > sail the course$/m);
+    expect(text).toMatch(/^95 > steer 240$/m);
+    expect(text).toMatch(/^95 > steer 240\n {6}Aye aye, sir\.$/m);
+    // The clock's own commands are the journal's times already.
+    expect(text).not.toMatch(/> x5|> quit/);
+    // State every 30 s: heading, speed, sail, the orders in hand, and where she lies from the hoy.
+    const state = r.lines.filter((l) => /^\s+\[t=\d+\]/.test(l));
+    expect(state.map((l) => Number(/t=(\d+)/.exec(l)![1]))).toEqual([0, 30, 60, 90]);
+    expect(state[1]).toMatch(/hdg \d+° \d+\.\d kn/);
+    expect(state[1]).toMatch(/helm: sail the course/);
+    expect(state[1]).toMatch(/the hoy \(moored\): \d+ m (ahead|astern|abeam)/);
+    expect(text).toMatch(/sails: .*main-topsail/);
+  });
+
+  it("applies a stored reply, so a line a paid tier understood needs no service", () => {
+    const reply = { kind: "directive", directive: { intent: { kind: "steer", course: { kind: "absolute", deg: 200 } } } } as JournalRow["reply"];
+    const r = replayJournal([row(0, "kindly put her head two hundred", { tier: "jev", reply })], { every: 30, extra: 30 });
+    expect(r.lines.join("\n")).toMatch(/\[t=30\] hdg \d+° \d\.\d kn \| helm: steer SSW/);
+  });
+
+  it("lists what would have stopped the game in normal auto-pause, and runs on after the last line", () => {
+    const r = replayJournal([row(0, "sail the course")], { every: 60, extra: 240 });
+    expect(r.end).toBe(240);
+    // Over the start line the hoy slips her buoy: a stop.
+    expect(r.stops.some((s) => s.type === "StartCrossed" || /slip/i.test(s.text))).toBe(true);
+    for (const s of r.stops) expect(r.lines.some((l) => l.includes("■") && l.includes(s.text))).toBe(true);
+  });
+
+  it("starts printing at --from", () => {
+    const r = replayJournal([row(0, "sail the course"), row(100, "status", { kind: "command", tier: null })], { every: 30, from: 90 });
+    expect(r.lines.join("\n")).not.toMatch(/^0 > sail the course$/m);
+    expect(r.lines.join("\n")).toMatch(/^100 > status$/m);
+    expect(r.lines.filter((l) => /^\s+\[t=\d+\]/.test(l)).map((l) => Number(/t=(\d+)/.exec(l)![1]))).toEqual([90]);
+  });
+
+  it("reads its arguments from the command line", () => {
+    expect(replayArgs(["journal/a.jsonl", "--every", "10", "--from", "500", "--extra", "600"])).toEqual({ file: "journal/a.jsonl", every: 10, from: 500, extra: 600 });
+    expect(replayArgs(["a.jsonl"])).toEqual({ file: "a.jsonl" });
+    expect(replayArgs([])).toMatch(/^Usage/);
+    expect(replayArgs(["a.jsonl", "--every", "0"])).toMatch(/--every wants/);
+    expect(replayArgs(["a.jsonl", "--fast"])).toMatch(/No such option/);
+  });
+});
