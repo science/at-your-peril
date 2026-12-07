@@ -143,7 +143,7 @@ the crew layer cannot see sea objects.
   25 s each time for her to answer. On her lee side the order is main, mizzen, fore topsail,
   spanker, then the mizzen topsail backed; on her weather side the fore topsail goes first, so
   the frigate tends to luff away from her rather than fall off onto her.
-- **The side:** her **lee side** when the captain names none (smoother water, Falconer). There
+- **The side (superseded 2026-12-06: now her weather side, `alongside-by-hand.md`, A3):** her **lee side** when the captain names none (smoother water, Falconer). There
   the frigate's leeway and her falling off as the after sails are spilled both carry her clear.
   Built first with the weather side whenever the hoy sailed within 100 degrees of the wind, the
   frigate was set down onto her and struck her firmly at ±90 degrees.

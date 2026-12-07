@@ -161,3 +161,16 @@ H4. "Shorten sail" and "make more sail" under topsails, and the reports when don
     Topsails reefed, sir.
     A reef shaken out of the topsails, sir.
 YOUR CALL:
+
+
+=== I. The side he takes (A3) ===
+
+I1. His answer to "lay her aboard", no side named.
+    Lay the hoy aboard, aye aye, sir. Her weather side: I'll range up on her larboard quarter.
+    Lay the hoy aboard, aye aye, sir. Her weather side: I'll pass under her stern and range up on her larboard quarter.
+YOUR CALL:
+
+I2. Close under her lee, he takes the side he is on.
+    Lay the hoy aboard, aye aye, sir. She's to windward of us: I'll take her lee side, and range up on her starboard quarter.
+    Lay the hoy aboard, aye aye, sir. She's to windward of us: I'll take her lee side; she's abreast of us, and I'll edge in.
+YOUR CALL:

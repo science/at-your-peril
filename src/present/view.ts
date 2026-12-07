@@ -163,14 +163,16 @@ export function spilledWords(keeper: SpeedKeeper): string {
 export function layAboardPlan(world: World, task: AlongsideTask, named: boolean): string {
   const side = task.side, ourSide = side === "larboard" ? "starboard" : "larboard";
   const weather = norm180(envOf(world).wind.dir - task.target.heading) > 0 ? "starboard" : "larboard";
-  const which = named ? `${ourSide.charAt(0).toUpperCase()}${ourSide.slice(1)} side to, on her ${side} side` : `Her ${side === weather ? "weather" : "lee"} side`;
   const phase = alongsideStage(task, ours(world).ship).phase;
   const way = phase === "chasing" ? `I'll come up astern of her and range up on her ${side} quarter`
     : phase === "crossing" ? `I'll pass under her stern and range up on her ${side} quarter`
     : phase === "ranging" ? `I'll range up on her ${side} quarter`
     : phase === "dropping" ? `I'll drop back on her ${side} bow until she's abreast`
     : "she's abreast of us, and I'll edge in";
-  return `${which}: ${way}.`;
+  if (named) return `${ourSide.charAt(0).toUpperCase()}${ourSide.slice(1)} side to, on her ${side} side: ${way}.`;
+  if (side === weather) return `Her weather side: ${way}.`;
+  // Her lee side, none being named: he was close under her lee, and takes the side he is on.
+  return `She's to windward of us: I'll take her lee side${way.startsWith("I'll ") ? `, and ${way.slice(5)}` : `; ${way}`}.`;
 }
 
 /** What the master is about, laying her aboard: the stage and where the frigate lies, as `status` shows it. */

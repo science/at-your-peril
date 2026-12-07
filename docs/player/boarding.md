@@ -60,7 +60,13 @@ He does as Steel describes:
 - He chases her with every sail drawing, steering for a point on her quarter: astern of her and
   out to the side he means to lie on. He never crosses close under her stern.
 - Near her he steers her course, and edges in only a few degrees at a time, so the hulls close
-  slowly.
+  slowly. To windward of her the wind is already setting the frigate down, so from 20 metres off
+  he closes at no more than half a knot.
+- If he is on the wrong side of her, he crosses her wake. He steers two points (22½ degrees) off
+  her course toward it, at the speed that brings him to her wake 60 metres astern of her: the
+  further ahead of that he lies, the slower he goes. If no speed would do it, because he is too
+  far ahead or too near her side, he holds her course and drops back first. He never crosses her
+  bows. He leaves the sail plan alone until he is across.
 - He matches her speed by shivering topsails, one or more at a time, and filling them again.
   With the topsails and spanker all shivering he lets fly the staysails' and jib's sheets, which
   on a reach would otherwise drive her on at the hoy's speed. The last resort is the mizzen
@@ -118,13 +124,27 @@ What he tells you as he goes:
   "Aye aye, sir. I leave off laying the hoy aboard." `belay` stops it as well, and after "Alongside" it names
   what it stops: "Belay keeping the hoy alongside, aye aye, sir."
 
-He lays the ship on the hoy's lee side unless told otherwise. There the frigate's leeway, and her
-tendency to fall off as he shivers the after sails, carry her away from the hoy rather than down
-onto her. To choose, name your own side: `lay her alongside, starboard side to` puts the frigate's
-starboard side against the hoy.
+Which side he takes, when you name none:
 
-In force 4 he takes about a quarter of an hour, from the order to alongside, to come up with her.
-In a lighter wind he makes more sail for the chase himself.
+- **Her weather side,** the side the wind blows from. The wind then presses the frigate onto the
+  hoy and keeps the grapnel lines slack, and the hoy cannot run off to leeward. It is one of
+  Steel's two ways of boarding a ship on a wind. It is also the quicker here: over ten seeds and
+  twelve of her courses he was alongside in 12 minutes on average, with no firm or hard blow,
+  against 16 minutes on her lee side.
+- **Her lee side, if you are already close under her lee:** within two cables of her on her lee
+  hand, and abreast or ahead of her. To reach her weather side from there he would have to drop
+  astern and work up across her wake, which costs more than it gains. He says so: "She's to
+  windward of us: I'll take her lee side, and range up on her starboard quarter."
+- **On her lee quarter he still takes her weather side.** He is astern of her already, and passes
+  under her stern at little cost.
+- **To choose, name your own side:** `lay her alongside, starboard side to` puts the frigate's
+  starboard side against the hoy, whichever side of her that is. He then crosses her wake if he
+  must. Her lee side is slow when she sails close to the wind (80 or 90 degrees off it): the
+  frigate, close-hauled herself, cannot point high enough to close the last few yards, and may
+  take half an hour.
+
+In force 4 he takes about twelve minutes, from the order at the start line to alongside. In a
+lighter wind he makes more sail for the chase himself.
 
 ## Coming alongside
 

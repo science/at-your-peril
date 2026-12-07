@@ -13,7 +13,7 @@
  *
  * The world refreshes the vessel's place (`target`) each step: the crew cannot see the sea objects.
  */
-import { norm180, norm360 } from "../core/angles.ts";
+import { norm180, norm360, toRad } from "../core/angles.ts";
 import { KNOT } from "../core/units.ts";
 import type { Hand } from "../core/marks.ts";
 import type { Env } from "../sailing/step.ts";
@@ -44,6 +44,8 @@ export interface AlongsideTask {
   reported: boolean;
   /** Half the frigate's own beam (m). */
   ownHalfBeam: number;
+  /** The side he means to lie on is her weather side (set each step). */
+  windward?: boolean;
   /** He has come nearly up with her: from here the sail is chosen for holding her speed, not for gaining on her. */
   near: boolean;
   /** The stage he is at (null until his first step), the stages he has spoken of, and whether he has crossed under her stern. */
@@ -84,8 +86,21 @@ const SPILL_WEATHER: Spill = [
 const GAP = 2; // m: rail to rail he aims for
 const ABAFT = 3; // m: the frigate's middle this far abaft hers ("exactly a-breast or a little abaft", Steel p. 340)
 const ABREAST = 6; // m: within this of his place fore and aft, he closes her side
-const STAND_OFF = 15;
-const CROSS_ASTERN = 60; // m: crossing her wake from the wrong side, he makes for a point this far astern of her // m: the most he keeps off her side while coming up from astern
+const STAND_OFF = 15, STAND_OFF_AHEAD = 60;
+/** Crossing her wake from the wrong side, he makes for a point this far astern of her (m). */
+export const CROSS_ASTERN = 60;
+/**
+ * On the wrong side of her and not yet this far astern of her (m, middle to middle: half the
+ * frigate, half of her, and a few yards), he holds her course and drops back, and turns across her
+ * wake only when he is clear of her stern. `KEEP_OFF`: nearer her side than this meanwhile, he edges away.
+ */
+const CLEAR_ASTERN = 45, KEEP_OFF = 50, DROP_BACK_KN = 2;
+/** Crossing her wake he steers this far off her course toward it: two points (deg). */
+const CROSS_ANGLE = 22.5;
+/** To windward of her he edges down no faster than this (m/s: half a knot), for his leeway sets him down as well. */
+/** Ranging up, a knot over her speed for each so many metres he has still to gain; to windward of her; and ahead of his place there. */
+const EASE = 40, EASE_WEATHER = 80, EASE_AHEAD = 20;
+const EDGE_DOWN = 0.5 * KNOT, EDGE_FROM = 20; // from 20 m off his place; further off, quicker
 const QUARTER_ASTERN = 80, QUARTER_OUT = 40; // m: the point on her quarter he chases for
 const FAR = 400; // m: beyond this he chases her; inside, he ranges up
 const CLOSE_GAP = 4, CLOSE_AT = 10, CLOSE_KN = 0.5; // alongside: within 4 m rail to rail, 10 m of abreast, half a knot
@@ -98,7 +113,7 @@ export function layAboard(crew: CrewState, vessel: string, target: AlongsideTask
 }
 
 /** Where the frigate lies from her, and the point he steers for. */
-function lie(task: Pick<AlongsideTask, "target" | "side" | "ownHalfBeam">, ship: ShipState) {
+function lie(task: Pick<AlongsideTask, "target" | "side" | "ownHalfBeam" | "windward">, ship: ShipState) {
   const halfBeam = task.ownHalfBeam;
   const h = task.target, H = (h.heading * Math.PI) / 180;
   const f = { x: Math.sin(H), y: Math.cos(H) }, r = { x: Math.cos(H), y: -Math.sin(H) }; // her forward and her starboard
@@ -115,7 +130,10 @@ function lie(task: Pick<AlongsideTask, "target" | "side" | "ownHalfBeam">, ship:
   // He keeps off her side until he is nearly abreast of his place, so the bow never meets her quarter (Steel: "range up").
   // Right side but in her wake (the hulls overlap athwartships): out to the side first, gaining nothing on her.
   const inWake = !wrongSide && fy * s < halfBeam + h.halfBeam - 2 && fx < 0;
-  const standOff = wrongSide ? 0 : inWake ? STAND_OFF : Math.max(0, Math.min(STAND_OFF, (Math.abs(along) - ABREAST) * 0.5));
+  // To windward of her and ahead of his place he keeps further off, the more the further ahead: dropping back he lies
+  // across her path, and his leeway sets him down on it.
+  const off0 = Math.max(0, (Math.abs(along) - ABREAST) * 0.5);
+  const standOff = wrongSide ? 0 : inWake ? STAND_OFF : Math.min(along < 0 && task.windward ? STAND_OFF_AHEAD : STAND_OFF, off0);
   const want = { x: place.x + r.x * s * standOff, y: place.y + r.y * s * standOff };
   const e = { x: want.x - ship.x, y: want.y - ship.y };
   const lat = e.x * r.x + e.y * r.y; // + : the place lies to her starboard of the frigate
@@ -124,7 +142,7 @@ function lie(task: Pick<AlongsideTask, "target" | "side" | "ownHalfBeam">, ship:
 }
 
 /** The stage he is at, from where the frigate lies by her now. */
-export function alongsideStage(task: Pick<AlongsideTask, "target" | "side" | "ownHalfBeam" | "reported">, ship: ShipState): AlongsideStage {
+export function alongsideStage(task: Pick<AlongsideTask, "target" | "side" | "ownHalfBeam" | "reported" | "windward">, ship: ShipState): AlongsideStage {
   const g = lie(task, ship);
   const astern = -g.fx - ABAFT; // behind his place abreast of her, whichever side the frigate is on
   const gap = Math.abs(g.fy) - task.ownHalfBeam - g.h.halfBeam;
@@ -158,7 +176,9 @@ function tellStage(task: AlongsideTask, ship: ShipState): CrewEvent[] {
 /** One step of laying her aboard. */
 export function stepAlongside(crew: CrewState, task: AlongsideTask, ship: ShipState, env: Env, dt: number, cls?: ShipClass): CrewEvent[] {
   task.t += dt;
-  const { h, f, r, s, place, along, inWake, lat, dist } = lie(task, ship);
+  const weather = norm180(env.wind.dir - task.target.heading) > 0 ? "starboard" : "larboard"; // her weather side
+  task.windward = task.side === weather;
+  const { h, f, r, s, fx, fy, wrongSide, place, along, inWake, lat, dist } = lie(task, ship);
   const said = tellStage(task, ship);
   const gv = groundVelocity(ship, NO_CURRENT);
   const vAlong = gv.east * f.x + gv.north * f.y; // the frigate's speed along her course (m/s)
@@ -185,16 +205,37 @@ export function stepAlongside(crew: CrewState, task: AlongsideTask, ship: ShipSt
   // Near the place he edges in by only a few degrees: at four knots, seven degrees closes her at half a knot.
   // (Only toward her: away from her he turns as much as he needs.)
   const most = Math.min(25, 3 + 2 * Math.abs(lat));
-  const raw = Math.max(-25, Math.min(25, 0.6 * lat - 25 * vLat));
-  const edge = -s * raw > most ? -s * most : raw; // -s: the turn toward her side
-  steerCourse(crew, norm360(h.heading + edge), env);
+  // The speed across her course he wants, toward his place (m/s, + to her starboard): the nearer, the slower. To
+  // windward of her, never more than half a knot toward her.
+  const across0 = 0.024 * lat;
+  const down = EDGE_DOWN + 0.024 * Math.max(0, Math.abs(lat) - EDGE_FROM);
+  const across = !wrongSide && task.windward && -s * across0 > down ? -s * down : across0;
+  const raw = Math.max(-25, Math.min(25, 25 * (across - vLat)));
+  let edge = -s * raw > most ? -s * most : raw; // -s: the turn toward her side
   // Speed: hers, and more while she is astern of her place, less while ahead of it.
-  const wantKn = h.speed / KNOT + Math.max(-RANGE_UP_KN, Math.min(inWake ? 0 : RANGE_UP_KN, along / 40));
-  const weather = norm180(env.wind.dir - h.heading) > 0 ? "starboard" : "larboard"; // her weather side
+  // To windward of her he comes off his speed sooner, and drops back faster from an overrun: ahead of his place there
+  // he lies across her path, and the wind on the quarter drives him on under the sails still drawing.
+  const ease = !task.windward ? EASE : along > 0 ? EASE_WEATHER : EASE_AHEAD;
+  let wantKn = h.speed / KNOT + Math.max(-RANGE_UP_KN, Math.min(inWake ? 0 : RANGE_UP_KN, along / ease));
+  if (wrongSide && fx > -CROSS_ASTERN) {
+    // On the wrong side of her, and not yet astern of where he will cross her wake. He steers two points toward her
+    // wake, at the speed that brings him to it `CROSS_ASTERN` astern of her: the further ahead he lies, the slower.
+    // If no speed he can hold would do it (too near her side, too far ahead), he holds her course and drops back
+    // first: never across her bows, nor into her side.
+    const out = Math.abs(fy), T = toRad(CROSS_ANGLE);
+    const kn = (h.speed / KNOT) / (Math.cos(T) + ((CROSS_ASTERN + fx) * Math.sin(T)) / Math.max(1, out));
+    const least = h.speed / KNOT - DROP_BACK_KN;
+    const waiting = kn < least || (out < KEEP_OFF && fx > -CLEAR_ASTERN);
+    edge = waiting ? (out < KEEP_OFF ? -s * 8 : 0) : s * CROSS_ANGLE; // s: the turn toward her, who lies toward the side he wants
+    wantKn = waiting ? least : Math.min(kn, h.speed / KNOT + RANGE_UP_KN);
+  }
+  steerCourse(crew, norm360(h.heading + edge), env);
+  // The sails he spills are chosen for the side he means to lie on. Crossing to it, they turn her toward her wake.
   task.keeper.ladder = task.side === weather ? SPILL_WEATHER : SPILL_LEE;
   // What he wants made good along her course, as speed through the water (the frigate's own drift across it aside).
   // Until he has reported her alongside the sail plan is his to change; after it he only spills and fills.
-  const mine = cls && task.limits && !task.reported;
+  // Nor while he crosses her wake: he is slow there by choice, and sail made for it would bring him up with her too fast.
+  const mine = cls && task.limits && !task.reported && !wrongSide;
   const drift = ship.u - vAlong;
   said.push(...keepSpeed(task.keeper, crew, ship, mine ? cls : null, env, Math.max(0, wantKn * KNOT + drift), dt, mine ? task.limits : null, Math.max(0, h.speed + drift)));
   const close = Math.abs(along) < CLOSE_AT && Math.abs(lat) < CLOSE_GAP && Math.abs(vAlong / KNOT - h.speed / KNOT) < CLOSE_KN;

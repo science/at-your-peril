@@ -16,14 +16,15 @@ import { frigateAtSea, hoyUnderWay, sail } from "./support.ts";
 /**
  * The frigate under topsails heading east, the wind from the north; the hoy `east` m ahead of her
  * and `north` m to the north, steering east at 4 knots. Her lee side is her starboard side, to the
- * south: the side the master takes unless told.
+ * south: the side these tests name (the stages are the same on either side; which side he takes
+ * unless told is in lay-aboard-side.test.ts).
  */
 function near(east: number, north: number): World {
   const w = frigateAtSea({ preset: "topsails", windKn: 14, speedKn: 5 });
   hoyUnderWay(w, { x: east, y: north, course: 90, kn: 4 });
   return w;
 }
-const lay = (w: World) => issueOrder(w, { kind: "lay-aboard", target: "hoy", name: "the hoy" });
+const lay = (w: World) => issueOrder(w, { kind: "lay-aboard", target: "hoy", name: "the hoy", side: "starboard" });
 const stage = (w: World) => {
   const task = ours(w).crew.task;
   if (task?.kind !== "alongside") throw new Error("not laying her aboard");

@@ -285,7 +285,7 @@ range up alongside at her speed, grapple and board her. In working up she is the
   beat the retreat            stand down from quarters (or secure from quarters)
   lay her aboard              the master chases her, comes up on her quarter and lays the ship
                               alongside at her speed: "Alongside, sir". "starboard side to" names
-                              our side; else he takes her lee side. He holds her there till fast
+                              our side; else her weather side, or her lee if close under it
   grapple her                 throw the grapnels ("throw the grapnels"): only with her abreast,
                               rail to rail 8 m or less, within a knot of her speed, heads within
                               30°. "belay grappling" (or "avast heaving") stops the throwing

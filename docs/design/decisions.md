@@ -3,6 +3,19 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-06 (alongside by hand: the weather side)
+
+- **Laying a vessel aboard, the master takes her weather side** when the captain names none (the
+  user's decision). Measured over ten seeds and twelve courses it is clean (no firm or hard blow
+  in 120 runs) and quicker than the lee side (12.1 minutes against 15.9). The wind abeam needs no
+  exception.
+- **Close under her lee he takes her lee side, but only abreast or ahead of her.** The user
+  approved "within two cables on her lee side". Measured, that is right abreast of her and on her
+  bow, and wrong on her quarter, where passing under her stern is as quick or quicker. So on her
+  lee quarter he takes the weather side.
+- **Crossing her wake:** two points toward it, at the speed that brings him to it 60 m astern of
+  her; he drops back first if no speed would do; no change of sail plan until across.
+- **Par for the hoy trial:** 12.8 to 15.3 minutes over eight seeds (was 13.0 to 16.6).
 ## 2026-12-06 (quicker work for the sessions: what the tests print, one call for a step)
 
 The user asked whether `CLAUDE.md` makes sessions run the whole suite too often, and whether tests

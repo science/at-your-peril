@@ -650,6 +650,65 @@ were left, each with a recommendation; the user took all three recommendations.
 - **Golden:** only the hoy's scenario changes. Its fixed orders cross the start under plain sail;
   he now shortens to topsails as he comes up with her, and it ends at 2474 s (was 2434 s).
 
+**A3, the weather side, and crossing her wake (2026-12-06).**
+
+- **The side** is `sideToLay(o, windFrom, from)` in `src/orders/orders.ts`: her weather side. It
+  returns her lee side, marked `close`, when the frigate lies within two cables of her on her lee
+  hand and abreast or ahead of her (not more than 60 m astern).
+- **The sweep is clean on the weather side, and the wind abeam needs no exception.** Ten seeds by
+  twelve courses (80 to 150 degrees off the wind on either hand), from the order at the start
+  line to "Alongside":
+  - Weather side: no firm or hard blow in 120 runs; 12.1 minutes on average, 18.3 at worst.
+  - Lee side, as it was: four firm knocks in 120; 15.9 minutes on average, 58.8 at worst. With
+    the hoy 80 or 90 degrees off the wind the lee side took 13 to 59 minutes, because the frigate,
+    close-hauled herself, cannot point high enough to close the last yards.
+  - With the wind abeam (her course 90 off the wind), the weather side: 10 to 12 minutes, no blow.
+  The sweep is a script, not a test in the suite (it takes three minutes).
+- **One change to the approved rule, from measurement: on her lee quarter he takes the weather
+  side.** The answer to the first of the last three questions was "within two cables on her lee
+  side, he takes the side he is on". Measured from four places close under her lee and five
+  courses: abreast of her or on her bow, the lee side was the quicker in 12 cases of 15. On her
+  quarter, the weather side was as quick or quicker in all five (4 to 11 minutes against 8 to 18,
+  and one that never came alongside). He is astern of her there already, so the crossing costs
+  little. So the exception is kept for abreast and ahead only.
+- **Three things were needed to make the weather side gentle** (`src/crew/alongside.ts`):
+  - To windward of her he edges down at no more than half a knot from 20 m off his place
+    (`EDGE_DOWN`, `EDGE_FROM`), as the plan said.
+  - He comes off his ranging-up speed sooner there (a knot over hers for each 80 m still to
+    gain, against 40 m on her lee side), and drops back faster from an overrun (a knot under for
+    each 20 m ahead). Without this he arrived a knot and a half over her speed with the wind on
+    the quarter, overran her by 30 m, and took four minutes to drop back: par rose to 16 minutes.
+  - Ahead of his place to windward he keeps up to 60 m off her track, not 15, since his leeway
+    sets him down on it while he drops back.
+- **The order of spilling to windward was tried both ways and left as it was** (fore topsail,
+  main topsail, spanker, mizzen topsail, then the headsails). With the headsails spilled before
+  the after sails she luffed too hard at low speed: the sweep stayed clean but slower (13.7
+  minutes), and wake crossings got much worse (one hard blow, one of 41 minutes).
+- **Crossing her wake** is new code, not a tuning of the old. On the wrong side of her and not
+  yet 60 m astern, he steers two points toward her wake at the speed that brings him to it 60 m
+  astern of her; if no speed he can hold would do it, he holds her course and drops back at two
+  knots under her speed, edging away if within 50 m of her side. He makes no change to the sail
+  plan until he is across (built without that, he made plain sail while crossing slowly and came
+  up with her too fast). Wind from the north, the hoy steering east at four knots, the frigate on
+  her lee hand and ordered to her weather side, minutes to "Alongside", before and after:
+  - 150 m on her lee beam: 22.2 (rubbing along her) to 13.4.
+  - 400 m on her lee beam: 24.9 to 19.6.
+  - On her lee quarter: 14.4 to 9.9.
+  - On her lee bow: 25.2, with firm knocks, to 18.0 with none.
+  The plan hoped for a brisker crossing than this. To windward the angle is held to two points or
+  less by how close she can lie to the wind, and dropping back takes the time it takes.
+- **Not met as written: a named side reached by crossing is not always gentle.** In 15 crossings
+  to the weather side from close under her lee, two ended with a firm knock as she came
+  alongside, none with a hard blow. The tests of the crossing assert no hard blow.
+- **His answer** names the side from her: "Her weather side: I'll range up on her larboard
+  quarter.", and under her lee "She's to windward of us: I'll take her lee side, and range up on
+  her starboard quarter." (`layAboardPlan` in `src/present/view.ts`).
+- **Par:** 12.8 to 15.3 minutes over seeds 1 to 8 (14.2 on average; it was 13.0 to 16.6, 14.6 on
+  average).
+- **Tests:** `test/orders/lay-aboard-side.test.ts` (11). The stage tests in
+  `test/orders/lay-aboard-words.test.ts` now name the side.
+- **Golden:** only the hoy's scenario changes (the side; it ends at 2448 s, was 2474 s).
+
 ## Out of scope
 
 The time to set a close-reefed topsail from furled (noted in A9). The hoy's own behaviour. A

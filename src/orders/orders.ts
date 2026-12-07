@@ -3,7 +3,7 @@
  * A helm or manoeuvre order replaces the one in force; a sail order runs alongside it.
  * "Belay" cancels the order in force and steadies her on her present heading.
  */
-import { layAboard, type AlongsideTask } from "../crew/alongside.ts";
+import { CROSS_ASTERN, layAboard, type AlongsideTask } from "../crew/alongside.ts";
 import type { Hand } from "../core/marks.ts";
 import type { SeaObject } from "../objects/objects.ts";
 import { norm180, toRad } from "../core/angles.ts";
@@ -161,7 +161,7 @@ export function issueOrder(world: World, spec: OrderSpec, v: Vessel = ours(world
       crew.manoeuvre = null;
       // The sail is his from here: a sail order in force ends (the hands go on with what they are at until he orders otherwise).
       if (v.sailOrder) { v.sailOrder.status = "belayed"; v.sailOrder = null; }
-      layAboard(crew, o.id, targetOf(o), spec.side ?? sideToLay(o, env.wind.dir), cls.hull.beam / 2, stationLimits(world, v));
+      layAboard(crew, o.id, targetOf(o), spec.side ?? sideToLay(o, env.wind.dir, ship).side, cls.hull.beam / 2, stationLimits(world, v));
       break;
     }
     case "match-course":
@@ -274,14 +274,29 @@ export function targetOf(o: SeaObject): AlongsideTask["target"] {
   return { x: o.x, y: o.y, heading: o.heading, speed: o.motion?.state === "under way" ? o.motion.speed : 0, halfBeam: o.footprint.radius };
 }
 
+/** Within this of her on her lee hand, he takes her lee side and does not work round her to windward (m). */
+export const TAKE_LEE_WITHIN = 2 * CABLE;
+
 /**
- * The side of her he lays the frigate on, when the captain names none: her lee side, where the
- * water is smoother (Falconer). There the frigate's leeway, and her falling off as he shivers the
- * after sails to check her way, both carry her clear of the hoy and never down onto her.
+ * The side of her he lays the frigate on, when the captain names none (alongside-by-hand.md, A3,
+ * the user's decision): her weather side, Steel's approach to windward (Seamanship, 1794, p. 340),
+ * where the wind sets the frigate down on her and she cannot run off to leeward. Over ten seeds
+ * and twelve courses it is also the quicker and the gentler here (the plan's As built).
+ *
+ * The one exception: the frigate (`from`) already within two cables of her on her lee hand, and
+ * abreast or ahead of her. To reach her weather side from there he would have to drop astern and
+ * work up across her wake, a quarter of an hour's work, so he takes the side he is on (`close`),
+ * and says so. On her lee quarter he is astern of her already and the crossing costs little:
+ * measured from four places and five courses, the weather side is then as quick or quicker.
  */
-export function sideToLay(o: SeaObject, windFrom: number): Hand {
+export function sideToLay(o: SeaObject, windFrom: number, from?: { x: number; y: number }): { side: Hand; close?: true } {
   const course = o.motion?.state === "under way" ? o.motion.course : o.heading;
-  return norm180(windFrom - course) > 0 ? "larboard" : "starboard"; // the wind on her starboard side: her lee is larboard
+  const weather: Hand = norm180(windFrom - course) > 0 ? "starboard" : "larboard"; // the wind on her starboard side
+  if (!from) return { side: weather };
+  const C = toRad(course), dx = from.x - o.x, dy = from.y - o.y;
+  const ahead = dx * Math.sin(C) + dy * Math.cos(C), toStarboard = dx * Math.cos(C) - dy * Math.sin(C);
+  const on: Hand = toStarboard > 0 ? "starboard" : "larboard";
+  return on !== weather && ahead > -CROSS_ASTERN && Math.hypot(dx, dy) <= TAKE_LEE_WITHIN ? { side: on, close: true } : { side: weather };
 }
 
 /**

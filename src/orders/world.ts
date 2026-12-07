@@ -470,7 +470,7 @@ function followQuarry(world: World, v: Vessel, env: Env): void {
     if (Math.floor(world.t / STATION_LIMITS_EVERY) !== Math.floor((world.t - DT) / STATION_LIMITS_EVERY)) task.limits = stationLimits(world, v);
     // Her side, if the captain named none: chosen again while the frigate is still far off her (she may have slipped since).
     const spec = v.order?.spec;
-    if (spec?.kind === "lay-aboard" && !spec.side && Math.hypot(o.x - v.ship.x, o.y - v.ship.y) > 400) task.side = sideToLay(o, env.wind.dir);
+    if (spec?.kind === "lay-aboard" && !spec.side && Math.hypot(o.x - v.ship.x, o.y - v.ship.y) > 400) task.side = sideToLay(o, env.wind.dir).side;
   }
   else { // lashed alongside, or lost: his work is done, and her sails are filled again
     v.crew.task = null;
