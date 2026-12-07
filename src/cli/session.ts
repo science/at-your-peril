@@ -3,14 +3,14 @@
  * `execute` runs one command line; `tick` advances real time. Both return lines to print.
  */
 import { sailWorkWords } from "../ship/groups.ts";
-import { deckOrder, isDeckOrder } from "./deck.ts";
+import { deckOrder, isDeckOrder, list } from "./deck.ts";
 import { appendFileSync, writeFileSync } from "node:fs";
 import { compassName, parseCompass } from "../core/angles.ts";
 import { distanceWords } from "../core/distance.ts";
 import { knots, toKnots } from "../core/units.ts";
 import { orderHelm } from "../crew/master.ts";
 import { estimateWeatherliness, isSailOrder, issueOrders, objectiveInHand, stepsTogether } from "../orders/orders.ts";
-import type { Belayable } from "../orders/belay.ts";
+import { vesselWork, type Belayable, type VesselWork } from "../orders/belay.ts";
 import { carryOutBelay, readBelay, readBelayAnswer, type BelayAsk } from "./belay.ts";
 import { compileDirective } from "../orders/compile.ts";
 import type { GameEvent, World } from "../orders/world.ts";
@@ -27,7 +27,7 @@ import { accomplishedTasks, type Letter, type Progress } from "../exercise/progr
 import { beaufortForce } from "../weather/beaufort.ts";
 import { planSailArea, presetArea, resolvePreset, setSailArea } from "../ship/ship.ts";
 import { COURSES } from "../crew/manoeuvres.ts";
-import { canvasOut, describeOrder, minutesWords, perceive, type CaptainView } from "../present/view.ts";
+import { canvasOut, describeOrder, layAboardPlan, minutesWords, perceive, type CaptainView } from "../present/view.ts";
 import { CLEAR_FOR_ACTION } from "../orders/quarters.ts";
 import { contextFor } from "../command/context.ts";
 import { interpret, interpretOffline, type Providers } from "../command/interpret.ts";
@@ -424,8 +424,9 @@ function sessionCommand(s: Session, cmd: string, rest: string[], arg: string, as
   const day = endsTheDay(cmd, rest);
   if ((cmd === "board" || cmd === "begin" || cmd === "abandon" || cmd === "letters" || day) && !world.board) return ["There's no working-up board in these orders, sir. (npm start working-up)"];
   if (day) return endTheDay(s);
+  const work = vesselWork(world);
   const deck = deckOrder(world, [cmd, ...rest].join(" "));
-  if (deck) return deck;
+  if (deck) return deck.length ? [`${deck[0]}${leftOff(work, world)}`, ...deck.slice(1)] : deck;
   if (cmd === "letters") return letters(s, rest[0] === "all");
   if (cmd === "board") return boardList(s);
   if (cmd === "begin") return begin(s, arg);
@@ -489,7 +490,9 @@ const AUTO_PAUSE_WORDS: Record<AutoPause, string> = {
 function status(s: Session): string[] {
   const v = perceive(s.clock.world);
   const lines = [statusLine(v)];
-  const orders = [v.order, v.sailOrder].filter(Boolean).join("; ");
+  // Laying her aboard, the stage he is at; alongside with the order done, he goes on keeping her there.
+  const helm = !v.alongside ? v.order : v.order ? `${v.order} (${v.alongside.words})` : `keep ${v.alongside.name} alongside (${v.alongside.words})`;
+  const orders = [helm, v.sailOrder].filter(Boolean).join("; ");
   lines.push(`Orders: ${orders || "none"}${v.activity ? ` | crew: ${v.activity}` : ""}${v.mark ? ` | mark ${v.mark.bearingName}, ${v.mark.distanceNm} mi` : ""}`);
   if (v.quarters) lines.push(`${v.quarters}.`);
   if (v.boats) lines.push(`${v.boats}.`);
@@ -626,6 +629,25 @@ function canvasInHand(world: World): number {
  * sail order ("all plain sail ..., and steer E"). The rest of a sequence is read back by the caller.
  */
 function issueAndAcknowledge(world: World, specs: OrderSpec[]): string {
+  const before = vesselWork(world);
+  return `${issueAndSay(world, specs)}${leftOff(before, world, specs)}`;
+}
+
+const ON_A_VESSEL = new Set<OrderSpec["kind"]>(["lay-aboard", "keep-station", "match-course"]);
+/**
+ * An order has ended some of the master's work on a vessel (laying her aboard, a station, her
+ * course, her speed): he says that he leaves it off. Not when the order is itself new work on a
+ * vessel, which says what it is.
+ */
+function leftOff(before: VesselWork[], world: World, specs: OrderSpec[] = []): string {
+  if (specs.some((x) => ON_A_VESSEL.has(x.kind))) return "";
+  const now = vesselWork(world);
+  const ended = before.filter((b) => !now.some((n) => n.key === b.key));
+  if (!ended.length) return "";
+  return ` I leave off ${list(ended.map((w, i) => (i ? w.again : w.label)))}.`;
+}
+
+function issueAndSay(world: World, specs: OrderSpec[]): string {
   const first = specs[0]!;
   const alongside = stepsTogether(specs) === 2 ? describeOrder(specs[1]!) : null;
   const canvas = canvasInHand(world);
@@ -666,7 +688,10 @@ function acknowledge(spec: OrderSpec, world: World, canvas: number): string {
     case "round": return `Round ${spec.name}${spec.side ? `, leaving it to ${spec.side}` : ""}. Aye aye, sir.`;
     case "make-for": return `Make for ${spec.name}, aye aye, sir.`;
     case "bring-to": return `Bring to by ${spec.name}, aye aye, sir.`;
-    case "lay-aboard": return `Lay ${spec.name} aboard, aye aye, sir. ${spec.side ? `I'll bring us up on her ${spec.side} side.` : "I'll take whichever side of her serves best."}`;
+    case "lay-aboard": {
+      const task = ours(world).crew.task;
+      return `Lay ${spec.name} aboard, aye aye, sir.${task?.kind === "alongside" ? ` ${layAboardPlan(world, task, spec.side !== undefined)}` : ""}`;
+    }
     case "shiver": return `Shiver ${spec.name}, aye aye, sir.`;
     case "keep-station": case "match-course": { const words = describeOrder(spec); return `${words.charAt(0).toUpperCase()}${words.slice(1)}, aye aye, sir.`; }
     case "quarters": return spec.beat === "to" ? `Beat to quarters, aye aye, sir! She'll be cleared for action in ${minutesWords(CLEAR_FOR_ACTION)}.` : "Beat the retreat, aye aye, sir.";

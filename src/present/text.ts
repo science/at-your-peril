@@ -158,6 +158,16 @@ export function describeEvent(e: GameEvent, world: World): string | null {
       if (d.mode === "station") return `On station, sir: ${stationWords((d.at as StationAt | undefined) ?? st?.at, name, true)}.`;
       return null;
     }
+    case "AlongsidePhase": {
+      const side = String(d.side);
+      switch (d.phase) {
+        case "crossing": return `Crossing under her stern, sir, for her ${side} side.`;
+        case "ranging": return d.crossed ? `Under her stern, sir, and ranging up on her ${side} quarter.` : `Ranging up on her ${side} quarter, sir.`;
+        case "dropping": return `We're ahead of her, sir: dropping back on her ${side} bow.`;
+        case "closing": return "Abreast of her, sir: edging in.";
+        default: return null;
+      }
+    }
     case "CourseMatched": {
       const name = vesselName(world, d.vessel), course = compassName(Number(d.course));
       if (d.first) return `Steering ${name}'s course, sir: ${course}.`;

@@ -18,7 +18,7 @@ import { rollAt } from "../sailing/roll.ts";
 import { portAwash, type GunStage } from "../orders/guns.ts";
 import type { GunDeck, GunSide, ShotKind } from "../ship/guns.ts";
 import { seaYawSpectrum } from "../sea/effects.ts";
-import type { MastId, SailKind, SailStage, TrimGroupId, TrimMode } from "../ship/types.ts";
+import type { MastId, SailKind, SailStage, ShipState, TrimGroupId, TrimMode } from "../ship/types.ts";
 import { beaufortForce } from "../weather/beaufort.ts";
 import { envOf, isOurs, meantVessels, ours, type GameEvent, type Vessel, type World } from "../orders/world.ts";
 import { describeEvent, inquiryQuestion } from "../present/text.ts";
@@ -39,6 +39,7 @@ import { describeOrder, perceive, type CaptainView } from "../present/view.ts";
 import type { Hand } from "../core/marks.ts";
 import type { Pt } from "../core/shapes.ts";
 import type { StationMode, StationTask } from "../crew/station.ts";
+import { alongsideStage, type AlongsidePhase, type AlongsideTask } from "../crew/alongside.ts";
 import type { CourseTask } from "../crew/match-course.ts";
 import type { VesselEstimate } from "../crew/estimate.ts";
 import { trackedVessel } from "../orders/tracked.ts";
@@ -451,6 +452,22 @@ export interface ShipFrame {
    * wind than we can.
    */
   herCourse?: HerCourseFrame | null;
+  /**
+   * Laying a vessel aboard, or keeping her alongside (added 2026-12-06; absent when he is not): the
+   * side of her he takes, the stage he is at, how far the frigate lies astern of his place abreast of
+   * her (m; less than 0, ahead), the gap rail to rail (m), and his spill ladder.
+   */
+  alongside?: AlongsideFrame;
+}
+
+export interface AlongsideFrame {
+  vessel: string;
+  name: string;
+  side: "larboard" | "starboard";
+  phase: AlongsidePhase;
+  astern: number;
+  gap: number;
+  spill: { rung: number; of: number; pending: boolean };
 }
 
 type EstimateFrame = { x: number; y: number; east: number; north: number; speedKn: number; course: number };
@@ -702,6 +719,20 @@ function shipFrame(world: World, v: Vessel): ShipFrame {
     captain: isOurs(world, v) ? perceive(world) : null,
     station: stationFrame(world, crew.station),
     herCourse: herCourseFrame(world, crew.herCourse),
+    ...(crew.task?.kind === "alongside" ? { alongside: alongsideFrame(world, crew.task, ship) } : {}),
+  };
+}
+
+function alongsideFrame(world: World, task: AlongsideTask, ship: ShipState): AlongsideFrame {
+  const st = alongsideStage(task, ship);
+  return {
+    vessel: task.vessel,
+    name: trackedVessel(world, task.vessel)?.name ?? task.vessel,
+    side: task.side,
+    phase: st.phase,
+    astern: st.astern,
+    gap: st.gap,
+    spill: { rung: task.keeper.rung, of: task.keeper.ladder.length, pending: task.keeper.pending !== null },
   };
 }
 

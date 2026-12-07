@@ -300,6 +300,9 @@ range up alongside at her speed, grapple and board her. In working up she is the
   back the mizzen topsail     brace it aback to hold her back; "fill the mizzen topsail" again
 
 How it goes:
+  - Laying her aboard, the master names the side and the way there, then each stage as he comes
+    to it ("Abreast of her, sir: edging in."), without stopping the game. status shows the stage.
+    An order that ends his work says so: "Aye aye, sir. I leave off laying the hoy aboard."
   - The grapnels go across one about every 15 seconds. A miss is thrown again without a word.
     When one holds forward and one aft, she is hauled in and lashed: "Fast, sir, fore and aft."
   - Out of reach for two throws running, the men leave off and say why: too far off, too much

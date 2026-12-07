@@ -40,7 +40,21 @@ export interface AlongsideTask {
   reported: boolean;
   /** Half the frigate's own beam (m). */
   ownHalfBeam: number;
+  /** The stage he is at (null until his first step), the stages he has spoken of, and whether he has crossed under her stern. */
+  phase: AlongsidePhase | null;
+  said: AlongsidePhase[];
+  crossed: boolean;
 }
+
+/**
+ * The stages of laying her aboard: far off, he chases for her quarter; on the wrong side of her, he
+ * crosses under her stern; astern of his place abreast of her he ranges up, ahead of it he drops
+ * back; near it he closes her side; and when he has reported it he keeps her alongside.
+ */
+export type AlongsidePhase = "chasing" | "crossing" | "ranging" | "dropping" | "closing" | "alongside";
+
+/** Where he is at: the stage, how far the frigate lies astern of his place abreast of her (m; less than 0, ahead), the gap rail to rail (m), and her range (m). */
+export interface AlongsideStage { phase: AlongsidePhase; astern: number; gap: number; range: number }
 
 type Spill = readonly SpillStep[];
 /**
@@ -72,13 +86,12 @@ const CLOSE_GAP = 4, CLOSE_AT = 10, CLOSE_KN = 0.5; // alongside: within 4 m rai
 
 export function layAboard(crew: CrewState, vessel: string, target: AlongsideTask["target"], side: Hand, ownHalfBeam: number): void {
   crew.route = null;
-  crew.task = { kind: "alongside", vessel, target, side, keeper: createKeeper(SPILL_LEE, READY), t: 0, reported: false, ownHalfBeam };
+  crew.task = { kind: "alongside", vessel, target, side, keeper: createKeeper(SPILL_LEE, READY), t: 0, reported: false, ownHalfBeam, phase: null, said: [], crossed: false };
 }
 
-/** One step of laying her aboard. */
-export function stepAlongside(crew: CrewState, task: AlongsideTask, ship: ShipState, env: Env, dt: number): CrewEvent[] {
+/** Where the frigate lies from her, and the point he steers for. */
+function lie(task: Pick<AlongsideTask, "target" | "side" | "ownHalfBeam">, ship: ShipState) {
   const halfBeam = task.ownHalfBeam;
-  task.t += dt;
   const h = task.target, H = (h.heading * Math.PI) / 180;
   const f = { x: Math.sin(H), y: Math.cos(H) }, r = { x: Math.cos(H), y: -Math.sin(H) }; // her forward and her starboard
   const s = task.side === "starboard" ? 1 : -1;
@@ -99,6 +112,46 @@ export function stepAlongside(crew: CrewState, task: AlongsideTask, ship: ShipSt
   const e = { x: want.x - ship.x, y: want.y - ship.y };
   const lat = e.x * r.x + e.y * r.y; // + : the place lies to her starboard of the frigate
   const dist = Math.hypot(e.x, e.y);
+  return { h, f, r, s, fx, fy, wrongSide, place, along, inWake, lat, dist };
+}
+
+/** The stage he is at, from where the frigate lies by her now. */
+export function alongsideStage(task: Pick<AlongsideTask, "target" | "side" | "ownHalfBeam" | "reported">, ship: ShipState): AlongsideStage {
+  const g = lie(task, ship);
+  const astern = -g.fx - ABAFT; // behind his place abreast of her, whichever side the frigate is on
+  const gap = Math.abs(g.fy) - task.ownHalfBeam - g.h.halfBeam;
+  const range = Math.hypot(ship.x - g.h.x, ship.y - g.h.y);
+  const phase: AlongsidePhase = g.dist > FAR ? "chasing"
+    : g.wrongSide ? "crossing"
+    : task.reported && Math.abs(g.along) < 2 * CLOSE_AT && Math.abs(g.lat) < 2 * CLOSE_GAP ? "alongside"
+    : Math.abs(g.along) <= CLOSE_AT ? "closing"
+    : g.along > 0 ? "ranging" : "dropping";
+  return { phase, astern, gap, range };
+}
+
+/** How far along each stage is. He speaks only of getting on: abreast of her, a few yards gained or lost are not a new stage. */
+const PROGRESS: Record<AlongsidePhase, number> = { chasing: 0, crossing: 1, ranging: 2, dropping: 2, closing: 3, alongside: 4 };
+
+/**
+ * The stage has changed: he says so when he comes to one further on than any he has spoken of. The
+ * stage he began at is not said (the order's answer named it), nor the chase, nor "Alongside",
+ * which is its own report.
+ */
+function tellStage(task: AlongsideTask, ship: ShipState): CrewEvent[] {
+  const { phase } = alongsideStage(task, ship), was = task.phase;
+  task.phase = phase;
+  if (phase === "crossing") task.crossed = true;
+  if (task.said.some((p) => PROGRESS[p] >= PROGRESS[phase])) return [];
+  task.said.push(phase);
+  if (was === null || phase === "chasing" || phase === "alongside") return [];
+  return [{ type: "AlongsidePhase", phase, side: task.side, crossed: task.crossed }];
+}
+
+/** One step of laying her aboard. */
+export function stepAlongside(crew: CrewState, task: AlongsideTask, ship: ShipState, env: Env, dt: number): CrewEvent[] {
+  task.t += dt;
+  const { h, f, r, s, place, along, inWake, lat, dist } = lie(task, ship);
+  const said = tellStage(task, ship);
   const gv = groundVelocity(ship, NO_CURRENT);
   const vAlong = gv.east * f.x + gv.north * f.y; // the frigate's speed along her course (m/s)
   const vLat = gv.east * r.x + gv.north * r.y; // and across it, + to her starboard
@@ -111,7 +164,7 @@ export function stepAlongside(crew: CrewState, task: AlongsideTask, ship: ShipSt
     const closing = Math.max(0.5, Math.hypot(gv.east, gv.north) - h.speed * 0.5);
     const lead = Math.min(900, Math.hypot(quarter.x - ship.x, quarter.y - ship.y) / closing) * h.speed;
     navigateTo(crew, ship, env, { x: quarter.x + f.x * lead, y: quarter.y + f.y * lead }, 1852);
-    return [];
+    return said;
   }
 
   // Ranging up: her course, edged toward the place abreast of her; the nearer it, the slower she closes it.
@@ -131,9 +184,10 @@ export function stepAlongside(crew: CrewState, task: AlongsideTask, ship: ShipSt
   const close = Math.abs(along) < CLOSE_AT && Math.abs(lat) < CLOSE_GAP && Math.abs(vAlong / KNOT - h.speed / KNOT) < CLOSE_KN;
   if (close && !task.reported) {
     task.reported = true;
-    return [{ type: "Alongside", side: task.side }];
+    task.phase = "alongside";
+    return [...said, { type: "Alongside", side: task.side }];
   }
-  return [];
+  return said;
 }
 
 /** Steer a course, changing the helm order's heading in place so the helmsman's correction carries on. */

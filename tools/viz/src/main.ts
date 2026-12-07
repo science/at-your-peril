@@ -547,6 +547,14 @@ function officersPanel(frame: Frame): void {
     const spill = st.spill.rung > 0 ? `spill ${st.spill.rung} of ${st.spill.of}` : "all drawing";
     rows.push(`<div class="finding">${st.lateS ? `officer of the watch (${st.lateS} s late), following` : `master: ${st.mode} on`} ${esc(st.name)}${st.onStation ? ", on station" : ""}<br><span class="dim">${reckoned}; wants ${st.wantKn.toFixed(1)} kn; ${spill}${st.spill.pending ? ", changing" : ""}${st.cannot ? `; ${st.cannot === "heels" ? "she has the heels of us" : "we overrun her"}` : ""}</span></div>`);
   }
+  // Laying a vessel aboard, or keeping her alongside (absent when he is not, and in older recordings).
+  const al = frame.ships[0]?.alongside;
+  if (al) {
+    const stage = { chasing: "chasing for her quarter", crossing: "crossing under her stern", ranging: "ranging up", dropping: "dropping back", closing: "abreast, edging in", alongside: "alongside" }[al.phase];
+    const where = al.phase === "chasing" || al.phase === "crossing" ? "" : `${Math.abs(al.astern).toFixed(0)} m ${al.astern >= 0 ? "astern" : "ahead"} of his place, ${al.gap.toFixed(0)} m rail to rail; `;
+    const spill = al.spill.rung > 0 ? `spill ${al.spill.rung} of ${al.spill.of}` : "all drawing";
+    rows.push(`<div class="finding">master: laying ${esc(al.name)} aboard, her ${al.side} side: ${stage}<br><span class="dim">${where}${spill}${al.spill.pending ? ", changing" : ""}</span></div>`);
+  }
   // Steering a vessel's course (absent in recordings before the order existed).
   const hc = frame.ships[0]?.herCourse;
   if (hc) {

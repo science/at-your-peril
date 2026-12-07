@@ -15,6 +15,8 @@ export type CrewEvent =
   | { type: "MarkReached" }
   /** Laying her aboard: close alongside the vessel at her speed (crew/alongside.ts). */
   | { type: "Alongside"; side: "larboard" | "starboard" }
+  /** Laying her aboard: he has come to a new stage of it (`crossed`: he has passed under her stern on the way). */
+  | { type: "AlongsidePhase"; phase: "crossing" | "ranging" | "dropping" | "closing" | "alongside" | "chasing"; side: "larboard" | "starboard"; crossed: boolean }
   /** Keeping a speed (crew/speed-keeper.ts): she cannot make it ("heels": she is faster than all she can carry) or lose it ("overrun"). */
   | { type: "SpeedBeyond"; why: "heels" | "overrun" }
   /** Keeping station (crew/station.ts): he has her course and speed, his first figure. */

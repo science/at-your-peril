@@ -86,7 +86,12 @@ The layer controls turn each kind of drawing on and off:
   with the hoy") a line says so: what he makes her speed and course, whether the helm is on her
   course yet (or full and by, because she lies closer to the wind than the ship will), and the
   course he last named to you. On the map, with the "station kept" layer on, his reckoning of her
-  is a ring and an arrow beside her true place, as it is while he keeps station on her.
+  is a ring and an arrow beside her true place, as it is while he keeps station on her. While he
+  lays a vessel aboard, or keeps her alongside, a line gives the side of her he takes and the
+  stage he is at (chasing for her quarter, crossing under her stern, ranging up, dropping back,
+  abreast and edging in, alongside), how many metres the ship lies astern or ahead of his place
+  abreast of her, the gap rail to rail, and how many of his seven steps of spilling sail are in
+  force.
 - **Trial**: the current leg, time, splits, penalties, and the time against par.
 - **Boats**: shown when a boat is not on the booms: the stage of the hoisting and the time it
   has left, or that she is afloat alongside on her boat rope, away (and which leg of her course

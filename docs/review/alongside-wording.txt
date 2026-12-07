@@ -1,0 +1,111 @@
+ALONGSIDE BY HAND: THE OFFICERS' NEW LINES, FOR YOUR WORDING
+(docs/design/alongside-by-hand.md; in the manner of docs/review/wording-and-roles.txt)
+
+These lines are in the game now. Nothing waits on this file. Write a better line after any
+"YOUR CALL:" and it will be put in; leave it empty to keep the line as built.
+
+Each entry gives who speaks, when, and the line as built.
+
+
+=== A. Laying her aboard (A2) ===
+
+A1. The master's answer to "lay her aboard": the side, then the way there.
+    Lay the hoy aboard, aye aye, sir. Her lee side: I'll range up on her starboard quarter.
+    Lay the hoy aboard, aye aye, sir. Her lee side: I'll pass under her stern and range up on
+        her starboard quarter.
+    Lay the hoy aboard, aye aye, sir. Her lee side: I'll come up astern of her and range up on
+        her starboard quarter.                                    (more than two cables off)
+    Lay the hoy aboard, aye aye, sir. Her lee side: I'll drop back on her starboard bow until
+        she's abreast.                                            (we are ahead of her)
+    Lay the hoy aboard, aye aye, sir. Her lee side: she's abreast of us, and I'll edge in.
+    Lay the hoy aboard, aye aye, sir. Larboard side to, on her starboard side: I'll range up on
+        her starboard quarter.                                    (the captain named the side)
+YOUR CALL:
+
+A2. The master, at each stage (routine reports: the game runs on).
+    Ranging up on her starboard quarter, sir.
+    Under her stern, sir, and ranging up on her starboard quarter.
+    Crossing under her stern, sir, for her starboard side.
+    We're ahead of her, sir: dropping back on her starboard bow.
+    Abreast of her, sir: edging in.
+    Alongside, sir, larboard side to. She's at our speed: ready for the grapnels.   (as before)
+YOUR CALL:
+
+A3. `status`, the stage in brackets after the order.
+    Orders: lay the hoy aboard (ranging up on her starboard quarter, 40 yards astern; the main
+        topsail shivered)
+    Orders: lay the hoy aboard (chasing for her starboard quarter, 3.75 cables off; every sail
+        drawing)
+    Orders: lay the hoy aboard (abreast of her starboard side and edging in, 12 yards off; the
+        main and mizzen topsails shivered, the spanker spilled)
+    Orders: keep the hoy alongside (alongside on her starboard side, 7 yards off; all three
+        topsails shivered, the staysails' and headsails' sheets let fly, the mizzen topsail aback)
+YOUR CALL:
+
+A4. An order that ends the master's work on a vessel: added to that order's answer.
+    Aye aye, sir. I leave off laying the hoy aboard.
+    Aye aye, sir. I leave off keeping the hoy alongside.
+    Aye aye, sir. I leave off keeping station on the hoy.
+    Aye aye, sir. I leave off closing the hoy.
+    Aye aye, sir. I leave off opening from the hoy.
+    Aye aye, sir. I leave off steering the hoy's course.
+    Aye aye, sir: plain sail. All hands to make sail. I leave off matching the hoy's speed.
+    Heave to, aye aye, sir. I leave off steering the hoy's course and matching her speed.
+YOUR CALL:
+
+
+=== B. The grapnels (A6) ===
+
+B1. The first lieutenant refuses "grapple her" when she is alongside but not abreast.
+    She's not abreast of us yet, sir.
+YOUR CALL:
+
+B2. The men leave off after two throws that could not be made (stops the game).
+    We've left off heaving the grapnels, sir: she's too far off.
+    We've left off heaving the grapnels, sir: there's too much way between us.
+    We've left off heaving the grapnels, sir: she's drawn ahead of us.
+    We've left off heaving the grapnels, sir: she's dropped astern.
+YOUR CALL:
+
+
+=== C. Belay (A6) ===
+
+C1. One thing in hand: it is stopped and named.
+    Belay the course, aye aye, sir. Steady as she goes.
+    Belay the tack, aye aye, sir. Steady as she goes.
+    Belay laying the hoy aboard, aye aye, sir. Steady as she goes.
+    Belay keeping the hoy alongside, aye aye, sir. Steady as she goes.
+    Belay the sail, aye aye, sir. The sails stay as they are.
+    Belay matching the hoy's speed, aye aye, sir. The sails stay as they are.
+    Belay the grapnels, aye aye, sir.
+YOUR CALL:
+
+C2. Several things in hand: the question, the last given first.
+    Belay which, sir: the sail, or the course? (name one; "the last"; or "all")
+YOUR CALL:
+
+C3. Nothing to belay.
+    There's nothing in hand to belay, sir.
+    There's no sail order in hand, sir.
+    There are no grapnels going across, sir.
+    A grapnel holds her, sir: "cast off" lets her go.
+YOUR CALL:
+
+
+=== D. Touching a vessel meant to be close (A8) ===
+
+D1. A gentle touch, and a firm knock (one line each; the game runs on).
+    The hoy is against our starboard quarter, sir.
+    The hoy is under our bows, sir.
+    The hoy has come against our starboard quarter, sir: a firm knock, and no harm done.
+YOUR CALL:
+
+
+=== E. Steering her course (A5) ===
+
+E1. The master, once he has her course, and when she alters it.
+    Steering the hoy's course, sir: west by north.
+    The hoy bears away, sir. I follow her: west.
+    The hoy hauls her wind, sir. I follow her: north-west by west.
+    The hoy lies closer to the wind than we can, sir. Full and by: north-west.
+YOUR CALL:

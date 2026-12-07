@@ -69,6 +69,27 @@ He does as Steel describes:
   keeps her there until she is lashed alongside, or until you give another helm order. Another
   helm order fills every sail he had spilled.
 
+What he tells you as he goes:
+
+- **His answer names the side and the way there.** "Lay the hoy aboard, aye aye, sir. Her lee
+  side: I'll pass under her stern and range up on her starboard quarter." The way depends on
+  where you lie from her: far off he comes up astern of her; on her other side he passes under
+  her stern; astern of her he ranges up; ahead of her he drops back until she is abreast; abreast
+  of her he edges in.
+- **A word at each stage, as he comes to it:** "Ranging up on her starboard quarter, sir.",
+  "Under her stern, sir, and ranging up on her starboard quarter.", "Abreast of her, sir: edging
+  in.", and then "Alongside, sir". These are routine reports: with normal auto-pause the game
+  runs on. Each stage is said once, and never the one his answer already named. Once he has said
+  she is abreast, a few yards gained or lost are not reported.
+- **`status` names the stage,** where the frigate lies and the sails he has spilled: "Orders: lay
+  the hoy aboard (ranging up on her starboard quarter, 40 yards astern; the main topsail
+  shivered)". "Astern" and "ahead" are measured from his place abreast of her. Alongside, with
+  the order done, it reads "keep the hoy alongside (alongside on her starboard side, 7 yards off;
+  ...)", for he goes on holding her there.
+- **An order that ends his work says so.** Any helm order ends laying her aboard: "Aye aye, sir.
+  I leave off laying the hoy aboard." `belay` stops it as well, and after "Alongside" it names
+  what it stops: "Belay keeping the hoy alongside, aye aye, sir."
+
 He lays the ship on the hoy's lee side unless told otherwise. There the frigate's leeway, and her
 tendency to fall off as he shivers the after sails, carry her away from the hoy rather than down
 onto her. To choose, name your own side: `lay her alongside, starboard side to` puts the frigate's

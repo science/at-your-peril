@@ -21,6 +21,7 @@ import { toKnots } from "../core/units.ts";
 import { orderSailWork, type SailTarget } from "../crew/sail-handling.ts";
 import { ceaseFiring } from "./firing.ts";
 import { belay, stopStation } from "./orders.ts";
+import { trackedVessel } from "./tracked.ts";
 import type { OrderSpec } from "./types.ts";
 import { envOf, ours, type World } from "./world.ts";
 
@@ -56,10 +57,39 @@ function sailLabel(spec: OrderSpec): string {
   return "the sail";
 }
 
+/** A piece of the master's work on a vessel: what it is called, and again when the vessel has just been named ("her"). */
+export interface VesselWork { key: "alongside" | "station" | "her-course" | "speed"; label: string; again: string }
+
+/**
+ * The master's work on a vessel that is in hand: laying her aboard or keeping her alongside, a
+ * station he cons on her, steering her course, matching her speed. An order that ends one of
+ * these says so (the session compares this list before and after it).
+ */
+export function vesselWork(world: World): VesselWork[] {
+  const { crew } = ours(world), out: VesselWork[] = [];
+  const named = (id: string) => trackedVessel(world, id)?.name ?? world.objects.find((o) => o.id === id)?.name ?? id;
+  const both = (key: VesselWork["key"], say: (her: string, hers: string) => string, id: string) =>
+    out.push({ key, label: say(named(id), possessive(named(id))), again: say("her", "her") });
+  if (crew.task?.kind === "alongside") {
+    const kept = crew.task.reported;
+    both("alongside", (her) => (kept ? `keeping ${her} alongside` : `laying ${her} aboard`), crew.task.vessel);
+  }
+  const st = crew.station;
+  if (st?.conned) both("station", (her) => (st.mode === "close" ? `closing ${her}` : st.mode === "separate" ? `opening from ${her}` : `keeping station on ${her}`), st.vessel);
+  if (crew.herCourse) both("her-course", (_, hers) => `steering ${hers} course`, crew.herCourse.vessel);
+  if (st && !st.conned) both("speed", (_, hers) => `matching ${hers} speed`, st.vessel);
+  return out;
+}
+
 /** Everything in hand that the captain could stop, the last given first. */
 export function belayables(world: World): Belayable[] {
   const v = ours(world), out: Belayable[] = [];
   if (v.order) out.push({ key: "course", label: helmLabel(v.order.spec), at: v.order.issuedAt });
+  // Alongside, the order is done, and the master goes on keeping her there: that is in hand too.
+  else if (v.crew.task?.kind === "alongside") {
+    const id = v.crew.task.vessel;
+    out.push({ key: "course", label: `keeping ${world.objects.find((o) => o.id === id)?.name ?? id} alongside`, at: world.t - v.crew.task.t });
+  }
   if (v.queue) out.push({ key: "sequence", label: "what was to follow", at: v.order?.issuedAt ?? 0 });
   if (v.sailOrder) out.push({ key: "sail", label: sailLabel(v.sailOrder.spec), at: v.sailOrder.issuedAt });
   const g = world.grapple;
@@ -75,7 +105,7 @@ export function belayThing(world: World, key: BelayKey): void {
   const v = ours(world);
   switch (key) {
     case "course": {
-      if (v.order) belay(world); // what was to follow goes with the order it followed
+      if (v.order || v.crew.task?.kind === "alongside") belay(world); // what was to follow goes with the order it followed
       return;
     }
     case "sequence":

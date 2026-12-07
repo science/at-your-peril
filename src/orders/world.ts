@@ -447,6 +447,7 @@ function followCourse(world: World, v: Vessel): void {
 /** A station report names the vessel, and the station as ordered; so does a report of the course steered after a vessel. */
 function stationNamed(v: Vessel, e: GameEvent): GameEvent {
   if (e.type === "CourseMatched" || e.type === "CourseBeyond") return v.crew.herCourse ? { ...e, data: { ...e.data, vessel: v.crew.herCourse.vessel } } : e;
+  if (e.type === "AlongsidePhase") return v.crew.task?.kind === "alongside" ? { ...e, data: { ...e.data, vessel: v.crew.task.vessel } } : e;
   if (e.type !== "VesselJudged" && e.type !== "OnStation" && e.type !== "SpeedBeyond") return e;
   const st = v.crew.station;
   if (!st) return e;
@@ -542,7 +543,7 @@ function fromExercise(e: ExerciseEvent): GameEvent {
 }
 
 const CREW_SIGNIFICANCE: Record<CrewEvent["type"], GameEvent["significance"]> = {
-  SailHandled: 0, SailPlanSet: 1, ManoeuvrePhase: 0, ManoeuvreCompleted: 1, MissedStays: 2, WearsInstead: 1, MarkReached: 1, Alongside: 2, SpeedBeyond: 2, VesselJudged: 1, OnStation: 1, CourseMatched: 1, CourseBeyond: 2, RouteLegDone: 0, RouteDone: 1,
+  SailHandled: 0, SailPlanSet: 1, ManoeuvrePhase: 0, ManoeuvreCompleted: 1, MissedStays: 2, WearsInstead: 1, MarkReached: 1, Alongside: 2, AlongsidePhase: 1, SpeedBeyond: 2, VesselJudged: 1, OnStation: 1, CourseMatched: 1, CourseBeyond: 2, RouteLegDone: 0, RouteDone: 1,
 };
 
 function fromCrew(t: number, e: CrewEvent): GameEvent {
@@ -624,7 +625,7 @@ const SQUARE_GROUPS = ["fore", "main", "mizzen"] as const;
  * under the master's pilotage, the start crossed, the station taken. Normal auto-pause lets these
  * pass; aggressive auto-pause stops for them as for anything else.
  */
-const ROUTINE_EVENTS = new Set(["SailPlanSet", "ManoeuvreCompleted", "MarkRounded", "GatePassed", "StartCrossed", "StationTaken", "SailShifted", "ClearedForAction", "GunsCastLoose", "GunsRunOut", "GunsSecured", "GunsLoaded", "ShotsFired", "ShotStruck", "CourseMatched", "VesselJudged", "GrapnelThrown"]);
+const ROUTINE_EVENTS = new Set(["SailPlanSet", "ManoeuvreCompleted", "MarkRounded", "GatePassed", "StartCrossed", "StationTaken", "SailShifted", "ClearedForAction", "GunsCastLoose", "GunsRunOut", "GunsSecured", "GunsLoaded", "ShotsFired", "ShotStruck", "CourseMatched", "VesselJudged", "GrapnelThrown", "AlongsidePhase"]);
 /**
  * Orders that end in a settled state the ship simply keeps: sail set, a course steadied on, a tack
  * or wear done, hove to. Orders with an objective (a mark, a distance, the course) end in a decision,

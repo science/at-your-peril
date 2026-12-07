@@ -22,7 +22,8 @@ import { stoveChance } from "../crew/boats.ts";
 import { toKnots } from "../core/units.ts";
 import { knotsWords } from "../present/text.ts";
 import { minutesWords } from "../present/view.ts";
-import { TRIM_GROUPS } from "../ship/types.ts";
+import { TRIM_GROUPS, type TrimGroupId } from "../ship/types.ts";
+import { stopStation } from "../orders/orders.ts";
 import { ours } from "../orders/world.ts";
 
 const SAIL_NAME: Record<ShiverGroup, string> = { fore: "the fore topsail", main: "the main topsail", mizzen: "the mizzen topsail", spanker: "the spanker" };
@@ -171,11 +172,24 @@ function read(line: string): DeckOrder | null {
   return { kind: "sail", verb, groups: [group] };
 }
 
+/**
+ * A sail worked by hand takes the sail out of the master's hands, as a sail order does: a station
+ * he keeps on a vessel ends and the sails he spilled for it are filled. The sails the captain has
+ * just ordered (`groups`) stay as he ordered them.
+ */
+function takeTheSail(world: World, groups: readonly TrimGroupId[]): void {
+  const v = ours(world);
+  if (!v.crew.station) return;
+  const kept = groups.map((g) => [g, v.ship.trim[g].mode] as const);
+  stopStation(world, v);
+  for (const [g, mode] of kept) v.ship.trim[g].mode = mode;
+}
+
 export function isDeckOrder(line: string): boolean {
   return read(line) !== null;
 }
 
-const list = (names: string[]) => (names.length > 1 ? `${names.slice(0, -1).join(", ")} and ${names.at(-1)}` : names[0]!);
+export const list = (names: string[]) => (names.length > 1 ? `${names.slice(0, -1).join(", ")} and ${names.at(-1)}` : names[0]!);
 const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 const GRAPPLE_SAYS: Record<string, string> = {
@@ -353,6 +367,7 @@ export function deckOrder(world: World, line: string): string[] | null {
   if (order.kind === "spill") {
     const r = spill(world);
     if (!r.ok) return [r.why === "nothing" ? "There's no sail set to spill, sir." : "The sails are spilled already, sir."];
+    takeTheSail(world, TRIM_GROUPS);
     const running = r.clewed?.length ? " She's before the wind: the yards won't spill it, so clew up the square sails!" : "";
     return [`Spill the sails, aye aye, sir. Let go the sheets and round in the weather braces!${running}`];
   }
@@ -360,6 +375,7 @@ export function deckOrder(world: World, line: string): string[] | null {
     const shivered = SHIVER_GROUPS.filter((g) => ours(world).ship.trim[g].mode === "luff" || ours(world).ship.trim[g].mode === "aback");
     const r = fillAll(world);
     if (!r.ok) return ["Every sail is drawing, sir."];
+    takeTheSail(world, []);
     if (r.groups!.length === TRIM_GROUPS.length || (r.groups!.some((g) => !SHIVER_GROUPS.includes(g as ShiverGroup)) || r.set!.length)) {
       return [`Fill the sails, aye aye, sir.${r.set!.length ? " Sheet home and hoist away!" : ""}`];
     }
@@ -368,5 +384,6 @@ export function deckOrder(world: World, line: string): string[] | null {
   const g = order.groups[0]!, name = SAIL_NAME[g];
   const r = order.verb === "back" ? back(world, g as Exclude<ShiverGroup, "spanker">) : shiver(world, g, order.verb === "shiver");
   if (!r.ok) return [`${capital(name)} is ${order.verb === "shiver" ? "shivering" : order.verb === "back" ? "aback" : "drawing"} already, sir.`];
+  takeTheSail(world, [g]);
   return [`${capital(order.verb)} ${name}, aye aye, sir.`];
 }

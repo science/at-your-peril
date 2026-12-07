@@ -9,6 +9,9 @@ import { distanceWords } from "../core/distance.ts";
 import { compassName, describeRelative, norm180 } from "../core/angles.ts";
 import { CABLE, toKnots, NAUTICAL_MILE } from "../core/units.ts";
 import type { StationAt } from "../crew/station.ts";
+import { alongsideStage, type AlongsideTask } from "../crew/alongside.ts";
+import type { SpeedKeeper } from "../crew/speed-keeper.ts";
+import type { ShipState } from "../ship/types.ts";
 import { trackedVessel } from "../orders/tracked.ts";
 import { isSet, presetSet, sectionName } from "../ship/ship.ts";
 import { beaufortForce, beaufortName } from "../weather/beaufort.ts";
@@ -53,6 +56,12 @@ export interface CaptainView {
    * "The cutter lies alongside under our lee, manned". Absent when all are on the booms.
    */
   boats?: string;
+  /**
+   * Laying a vessel aboard, or keeping her alongside: her name, and the stage, where the frigate
+   * lies and the sails the master has spilled ("ranging up on her larboard quarter, 40 yards
+   * astern; the main topsail shivered"). Absent otherwise.
+   */
+  alongside?: { name: string; words: string };
 }
 
 export interface SightedMark {
@@ -96,6 +105,8 @@ export function perceive(world: World): CaptainView {
   const twa = norm180(env.wind.dir - ship.heading);
   const force = beaufortForce(toKnots(world.wind.meanSpeed));
   const task = crew.task?.kind === "beat" ? crew.task : null;
+  const laying = crew.task?.kind === "alongside" ? crew.task : null;
+  const alongside = laying ? { name: trackedVessel(world, laying.vessel)?.name ?? laying.vessel, words: alongsideWords(laying, ship) } : null;
   return {
     t: world.t,
     heading: Math.round(ship.heading) % 360,
@@ -119,7 +130,59 @@ export function perceive(world: World): CaptainView {
     trial: trialView(world),
     quarters: quartersWords(world),
     ...(boats ? { boats } : {}),
+    ...(alongside ? { alongside } : {}),
   };
+}
+
+const YARD = 0.9144;
+/** A short distance by eye, in yards: to the nearest five beyond twenty. */
+function yardsWords(m: number): string {
+  const y = Math.max(0, m / YARD), n = y > 20 ? Math.round(y / 5) * 5 : Math.round(y);
+  return `${n} yard${n === 1 ? "" : "s"}`;
+}
+
+/** The sails the master has spilled or backed to hold a speed: "the main and mizzen topsails shivered, the spanker spilled". */
+export function spilledWords(keeper: SpeedKeeper): string {
+  const mode = new Map<string, "luff" | "aback">();
+  for (const x of keeper.ladder.slice(0, keeper.rung)) mode.set(x.group, x.mode);
+  const parts: string[] = [];
+  const shivered = (["fore", "main", "mizzen"] as const).filter((g) => mode.get(g) === "luff");
+  if (shivered.length === 3) parts.push("all three topsails shivered");
+  else if (shivered.length) parts.push(`the ${shivered.join(" and ")} topsail${shivered.length > 1 ? "s" : ""} shivered`);
+  if (mode.get("spanker") === "luff") parts.push("the spanker spilled");
+  const sheets = [mode.get("stay") === "luff" ? "staysails'" : null, mode.get("head") === "luff" ? "headsails'" : null].filter(Boolean);
+  if (sheets.length) parts.push(`the ${sheets.join(" and ")} sheets let fly`);
+  for (const g of ["fore", "main", "mizzen"] as const) if (mode.get(g) === "aback") parts.push(`the ${g} topsail aback`);
+  return parts.length ? parts.join(", ") : "every sail drawing";
+}
+
+/**
+ * The master's answer to "lay her aboard": the side of her he takes (her lee or weather side, or
+ * the side the captain named, said as he named it, by ours) and the way he will come there.
+ */
+export function layAboardPlan(world: World, task: AlongsideTask, named: boolean): string {
+  const side = task.side, ourSide = side === "larboard" ? "starboard" : "larboard";
+  const weather = norm180(envOf(world).wind.dir - task.target.heading) > 0 ? "starboard" : "larboard";
+  const which = named ? `${ourSide.charAt(0).toUpperCase()}${ourSide.slice(1)} side to, on her ${side} side` : `Her ${side === weather ? "weather" : "lee"} side`;
+  const phase = alongsideStage(task, ours(world).ship).phase;
+  const way = phase === "chasing" ? `I'll come up astern of her and range up on her ${side} quarter`
+    : phase === "crossing" ? `I'll pass under her stern and range up on her ${side} quarter`
+    : phase === "ranging" ? `I'll range up on her ${side} quarter`
+    : phase === "dropping" ? `I'll drop back on her ${side} bow until she's abreast`
+    : "she's abreast of us, and I'll edge in";
+  return `${which}: ${way}.`;
+}
+
+/** What the master is about, laying her aboard: the stage and where the frigate lies, as `status` shows it. */
+export function alongsideWords(task: AlongsideTask, ship: ShipState): string {
+  const st = alongsideStage(task, ship), side = task.side;
+  const where = st.phase === "chasing" ? `chasing for her ${side} quarter, ${cablesWords(st.range)} off`
+    : st.phase === "crossing" ? `crossing under her stern for her ${side} side, ${yardsWords(st.range)} off`
+    : st.phase === "ranging" ? `ranging up on her ${side} quarter, ${yardsWords(st.astern)} astern`
+    : st.phase === "dropping" ? `dropping back on her ${side} bow, ${yardsWords(-st.astern)} ahead`
+    : st.phase === "closing" ? `abreast of her ${side} side and edging in, ${yardsWords(st.gap)} off`
+    : `alongside on her ${side} side, ${yardsWords(st.gap)} off`;
+  return `${where}; ${spilledWords(task.keeper)}`;
 }
 
 const NUMBER_WORDS = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen", "twenty"];

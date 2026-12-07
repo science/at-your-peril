@@ -132,6 +132,16 @@ order, and leaves his steering of her course. Matching her speed leaves your hel
 lashed alongside or lost from sight, his work is done; so it is when your own boat, kept station
 on, is hoisted in.
 
+A sail worked by hand counts as a sail order here: `shiver the main topsail`, `back the mizzen
+topsail`, `spill the sails` or `fill the sails` ends a station, and the sail you named stays as
+you ordered it while the ones he had spilled are filled.
+
+An order that ends his work says so in its answer, so that nothing stops without your knowing:
+"Aye aye, sir. I leave off keeping station on the hoy.", "Aye aye, sir: plain sail. All hands to
+make sail. I leave off matching the hoy's speed.", "Heave to, aye aye, sir. I leave off steering
+the hoy's course and matching her speed." New work on a vessel given in place of the old (a
+station in place of laying her aboard, say) does not say it: its own answer says what he will do.
+
 While he keeps station the master does not speak of the sail she carries, and the vessel is
 expected to be close: the officers do not warn of her, but the officer of the watch still cries
 out if the hulls are about to touch.
