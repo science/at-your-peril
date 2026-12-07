@@ -4,7 +4,7 @@
  * the high side fires over a close target.
  */
 import { describe, expect, it } from "vitest";
-import { firingLag, judgedRange, lay } from "../../src/crew/laying.ts";
+import { DECK_AIM_M, firingLag, judgedRange, lay } from "../../src/crew/laying.ts";
 import { elevationFor, grazeRange, GUN_KINDS } from "../../src/ship/guns.ts";
 
 const L18 = GUN_KINDS["long-18"]!;
@@ -56,5 +56,13 @@ describe("laying a gun", () => {
     expect(firingLag(0.5)).toBeLessThan(firingLag(0));
     expect(firingLag(0.5)).toBeGreaterThan(0.2);
     expect(firingLag(0.5)).toBeLessThan(1.5);
+  });
+
+  it("lays round shot for the hull between wind and water, and grape and canister at her upper works, where her people are", () => {
+    const k = GUN_KINDS["long-18"]!;
+    expect(lay(k, "round", 150, 0, 2.6, "hull").wanted).toBeCloseTo(elevationFor(k, "round", 150, 2.6), 9);
+    for (const shot of ["grape", "canister"] as const) {
+      expect(lay(k, shot, 150, 0, 2.6, "hull").wanted).toBeCloseTo(elevationFor(k, shot, 150, 2.6) + (Math.atan(DECK_AIM_M / 150) * 180) / Math.PI, 9);
+    }
   });
 });

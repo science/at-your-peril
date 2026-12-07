@@ -11,6 +11,7 @@ import { holdLashed, stepGrapple, type GrappleState } from "./grapnels.ts";
 import { engaged, stepQuarters, type Quarters } from "./quarters.ts";
 import { stepGuns, type GunsState } from "./guns.ts";
 import { stepFiring } from "./firing.ts";
+import { stepShot, type Gunnery } from "./shot.ts";
 import { holdBoat, stepBoatWork, type BoatRope } from "./boats.ts";
 import { commandBoat, meantClose, type BoatOfficer, type Said } from "./boat-officer.ts";
 import { createBoats, type BoatsState } from "../crew/boats.ts";
@@ -76,6 +77,8 @@ export interface World {
   grapple?: GrappleState | null;
   /** At quarters: since the drum beat, and when she is cleared for action (orders/quarters.ts). */
   quarters?: Quarters | null;
+  /** Shot in flight, and the falls and strikes of the last seconds (orders/shot.ts; absent until a gun is fired). */
+  gunnery?: Gunnery;
   /** Every ship in the world, ours first (`ours(world)`): each with her own crew and orders. */
   ships: Vessel[];
   wind: WindState;
@@ -356,6 +359,7 @@ export function stepWorld(world: World): GameEvent[] {
   events.push(...stepQuarters(world));
   events.push(...stepGuns(world));
   events.push(...stepFiring(world));
+  events.push(...stepShot(world, DT));
   events.push(...stepBoatWork(world));
   for (const e of hailed) events.push({ t, ...e });
   events.push(...signalled);
@@ -566,7 +570,7 @@ const SQUARE_GROUPS = ["fore", "main", "mizzen"] as const;
  * under the master's pilotage, the start crossed, the station taken. Normal auto-pause lets these
  * pass; aggressive auto-pause stops for them as for anything else.
  */
-const ROUTINE_EVENTS = new Set(["SailPlanSet", "ManoeuvreCompleted", "MarkRounded", "GatePassed", "StartCrossed", "StationTaken", "SailShifted", "ClearedForAction", "GunsCastLoose", "GunsRunOut", "GunsSecured", "GunsLoaded", "ShotsFired"]);
+const ROUTINE_EVENTS = new Set(["SailPlanSet", "ManoeuvreCompleted", "MarkRounded", "GatePassed", "StartCrossed", "StationTaken", "SailShifted", "ClearedForAction", "GunsCastLoose", "GunsRunOut", "GunsSecured", "GunsLoaded", "ShotsFired", "ShotStruck"]);
 /**
  * Orders that end in a settled state the ship simply keeps: sail set, a course steadied on, a tack
  * or wear done, hove to. Orders with an objective (a mark, a distance, the course) end in a decision,

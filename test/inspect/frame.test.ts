@@ -8,7 +8,7 @@ import { fireBroadside, setGunTarget } from "../../src/orders/firing.ts";
 import { beatToQuarters, CLEAR_FOR_ACTION } from "../../src/orders/quarters.ts";
 import { createObject } from "../../src/objects/objects.ts";
 import { APOLLO } from "../../src/ship/classes/apollo.ts";
-import { F5_WEATHERLINESS, frigateAtSea, hoyUnderWay, sail } from "../orders/support.ts";
+import { engaged, F5_WEATHERLINESS, frigateAtSea, hold, hoyUnderWay, sail } from "../orders/support.ts";
 import { hoistOut } from "../../src/orders/boats.ts";
 import { awayBoat, recallBoat } from "../../src/orders/boat-officer.ts";
 import { answerSignal } from "../../src/orders/signals.ts";
@@ -196,6 +196,28 @@ describe("the god-view frame", () => {
     expect(f.events).toHaveLength(events.length);
     expect(f.events[0]).toMatchObject({ ...events[0], text: "“Hands about ship!”" });
     expect(snapshot(w).events).toEqual([]);
+  });
+
+  it("shows the shot in flight, high above the sea or low, and where shot fell and struck in the last seconds (gunnery.md, D5)", () => {
+    const w = engaged({ south: 900 });
+    expect(snapshot(w)).toMatchObject({ projectiles: [], effects: [] });
+    runOut(w, "starboard");
+    hold(w, 300);
+    fireBroadside(w);
+    hold(w, 0.5);
+    const flying = snapshot(w).projectiles;
+    expect(flying.length).toBeGreaterThan(15);
+    expect(flying[0]).toMatchObject({ by: "apollo", shot: "round", notional: false });
+    expect(flying[0]!.z).toBeGreaterThan(0);
+    expect(flying[0]!.speed).toBeGreaterThan(300);
+    hold(w, 5);
+    const fx = snapshot(w).effects;
+    expect(fx.length).toBeGreaterThan(15);
+    expect(fx.some((e) => e.kind === "strike" && e.part === "hull")).toBe(true);
+    expect(fx.every((e) => e.age >= 0 && e.age < 10)).toBe(true);
+    expect(JSON.parse(JSON.stringify(fx))).toEqual(fx);
+    hold(w, 25);
+    expect(snapshot(w).projectiles).toHaveLength(0); // the last ricochets spent
   });
 
   it("taking snapshots never changes what happens", () => {

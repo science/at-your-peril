@@ -21,6 +21,7 @@ export interface Layers {
   guns?: boolean;
   /** The shot fired in the last seconds, to where the gunner's table says it grazes (absent in older saved settings: drawn). */
   shots?: boolean;
+  flight?: boolean;
   /** Working up: each station's place and how it stands (absent in older saved settings: drawn). */
   board?: boolean;
   /** Keeping station: the point the master steers for and his reckoning of her (absent in older saved settings: drawn). */
@@ -186,6 +187,7 @@ export function draw(s: Scene, d: DrawInput): void {
   if (L.motion) drawMotion(s, c, frame, ship, view, (ship.dims.lwl / 2) * ds);
   if (L.forces) drawForces(s.overlay, c, ship, P, view);
   if (L.shots !== false) drawShots(s, c, ship);
+  if (L.flight !== false) drawFlight(s, c, frame);
 
   // Every other vessel (a boat hoisted out): her hull and rig at our ship's scale, and her name.
   for (const other of frame.ships.slice(1)) {
@@ -703,6 +705,32 @@ function drawShots(s: Scene, c: Camera, ship: ShipFrame): void {
     const b = worldToScreen(c, { x: shot.x + shot.reach * Math.sin(az), y: shot.y + shot.reach * Math.cos(az) });
     s.overlay.moveTo(a.x, a.y).lineTo(b.x, b.y).stroke({ width: 1, color, alpha });
     s.overlay.circle(b.x, b.y, 3).stroke({ width: 1, color, alpha });
+  }
+}
+
+/** What a strike struck, by colour: her hull red, a sail amber, a mast yellow. */
+const STRIKE_COLOR = { hull: 0xff6b6b, sail: 0xffa94d, mast: 0xffd43b } as const;
+
+/**
+ * The shot in flight and where it fell (gunnery.md, D5): each ball a dot with a tail along its path
+ * (the last twentieth of a second, drawn ten times long), faint for blank; a graze a small blue ring, a
+ * splash where it sank a white ring, a strike a cross coloured by what it struck. All fade over ten seconds.
+ */
+function drawFlight(s: Scene, c: Camera, frame: Frame): void {
+  for (const p of frame.projectiles ?? []) {
+    const a = worldToScreen(c, p), b = worldToScreen(c, { x: p.x - p.east * 0.5, y: p.y - p.north * 0.5 });
+    const alpha = p.notional ? 0.55 : 1;
+    s.overlay.moveTo(b.x, b.y).lineTo(a.x, a.y).stroke({ width: 1, color: 0xffffff, alpha: alpha * 0.5 });
+    s.overlay.circle(a.x, a.y, p.pellets > 2 ? 3 : 2).fill({ color: 0xffffff, alpha });
+  }
+  for (const e of frame.effects ?? []) {
+    const a = worldToScreen(c, e), alpha = Math.max(0.1, 1 - e.age / 10);
+    if (e.kind === "strike") {
+      const color = STRIKE_COLOR[e.part ?? "hull"], r = 4;
+      s.overlay.moveTo(a.x - r, a.y - r).lineTo(a.x + r, a.y + r).moveTo(a.x - r, a.y + r).lineTo(a.x + r, a.y - r).stroke({ width: 2, color, alpha });
+    } else {
+      s.overlay.circle(a.x, a.y, e.kind === "graze" ? 2.5 : 3 + e.age).stroke({ width: 1, color: e.kind === "graze" ? 0x74c0fc : 0xffffff, alpha });
+    }
   }
 }
 

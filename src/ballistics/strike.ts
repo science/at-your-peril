@@ -1,0 +1,155 @@
+/**
+ * What a shot strikes (docs/design/gunnery.md, model 4; D5).
+ *
+ * A ship is a set of boxes in her own frame (u forward, w to starboard, z up from her waterline), heeled
+ * with her:
+ * - **her hull**, from her keel to her rail: her length, beam and draught, and a freeboard of about 9% of
+ *   her length (ESTIMATE: about 3.9 m for the Apollo, 0.65 m for the cutter);
+ * - **each sail she has set**, where it hangs: a square sail across its mast, turned with its yard's
+ *   bracing, a fore-and-aft sail along her centre line, each as wide and high as its area allows
+ *   (square sails 1.6 times as wide as high, ESTIMATE) and as deep as its belly (1.5 m and 0.75 m,
+ *   ESTIMATES), so that a shot from abeam can pass through a square sail braced square;
+ * - **her masts**, from the rail to the head of the highest sail on each, 0.7 m thick (ESTIMATE).
+ *
+ * A shot through a sail flies on; one into her hull or a mast is stopped there. Above the water only:
+ * a shot that meets the sea first grazes there (`flight.ts`), but a ship heeled away from the guns shows
+ * her bottom, and a strike there is below her waterline. A shot in at her bow or stern, along her
+ * length (within 25 degrees, ESTIMATE), rakes her.
+ *
+ * Grape and canister fly as a cone: the balls that strike are those of the cone's circle that fall on
+ * the face struck, counted as the share of the circle's square that overlaps it.
+ */
+import { effectiveSailArea, mastStation } from "../ship/ship.ts";
+import type { GunSide } from "../ship/guns.ts";
+import type { MastId, ShipClass, ShipState } from "../ship/types.ts";
+import type { P3 } from "./flight.ts";
+
+const RAD = Math.PI / 180;
+const FREEBOARD = 0.09;
+const SQUARE_ASPECT = 1.6;
+const BELLY = { square: 1.5, "fore-aft": 0.75 };
+const MAST_HALF = 0.35;
+const RAKING = 25;
+
+/** A box in her frame: centred at (u, w), turned by `angle` (deg from her centre line), `ha` along and `hn` across, from z0 to z1. */
+interface Box { u: number; w: number; angle: number; ha: number; hn: number; z0: number; z1: number }
+
+export interface Body {
+  x: number;
+  y: number;
+  heading: number;
+  heel: number;
+  hull: Box;
+  sails: (Box & { id: string; mast: MastId })[];
+  masts: (Box & { id: MastId })[];
+}
+
+export type Strike =
+  | { part: "hull"; face: "side" | "bow" | "stern" | "deck"; side: GunSide; u: number; z: number; below: boolean; raking: boolean; pellets: number }
+  | { part: "sail"; sail: string; mast: MastId; u: number; z: number; pellets: number }
+  | { part: "mast"; mast: MastId; u: number; z: number; pellets: number };
+
+/** Her boxes as she lies now. */
+export function bodyOf(cls: ShipClass, ship: ShipState): Body {
+  const { lwl, beam, draught } = cls.hull, freeboard = FREEBOARD * lwl;
+  const sails: Body["sails"] = [];
+  const tops = new Map<MastId, number>();
+  for (const spec of cls.sails) {
+    const width = spec.kind === "square" ? Math.sqrt(SQUARE_ASPECT * spec.area) : Math.sqrt(spec.area);
+    tops.set(spec.mast, Math.max(tops.get(spec.mast) ?? 0, spec.ceZ + spec.area / width / 2));
+    const area = effectiveSailArea(spec, ship.sails[spec.id]!);
+    if (area <= 0 || spec.studding) continue;
+    const half = area / width / 2;
+    const brace = ship.trim[spec.trim]?.brace ?? (spec.kind === "square" ? 90 : 0);
+    sails.push({ id: spec.id, mast: spec.mast, u: spec.kind === "square" ? mastStation(cls, spec.mast) : spec.ceX, w: 0, angle: brace, ha: width / 2, hn: BELLY[spec.kind], z0: spec.ceZ - half, z1: spec.ceZ + half });
+  }
+  const masts: Body["masts"] = [...tops].filter(([id]) => id !== "bowsprit").map(([id, top]) => ({ id, u: mastStation(cls, id), w: 0, angle: 0, ha: MAST_HALF, hn: MAST_HALF, z0: freeboard, z1: top }));
+  return {
+    x: ship.x, y: ship.y, heading: ship.heading, heel: ship.heel,
+    hull: { u: 0, w: 0, angle: 0, ha: lwl / 2, hn: beam / 2, z0: -draught, z1: freeboard },
+    sails, masts,
+  };
+}
+
+/** A point in her frame: forward, to starboard, and up from her waterline, heeled. */
+function toLocal(b: Body, p: P3): P3 {
+  const h = b.heading * RAD, dx = p.x - b.x, dy = p.y - b.y;
+  const u = dx * Math.sin(h) + dy * Math.cos(h), w0 = dx * Math.cos(h) - dy * Math.sin(h);
+  const phi = b.heel * RAD;
+  return { x: u, y: w0 * Math.cos(phi) - p.z * Math.sin(phi), z: w0 * Math.sin(phi) + p.z * Math.cos(phi) };
+}
+
+/** A point of her frame (x along her, y across) in a box's frame: along its length, across it. */
+function inBox(box: Box, p: P3): P3 {
+  const a = box.angle * RAD, du = p.x - box.u, dw = p.y - box.w;
+  return { x: du * Math.cos(a) + dw * Math.sin(a), y: -du * Math.sin(a) + dw * Math.cos(a), z: p.z };
+}
+
+/** Where along the piece a→b (0 to 1) it enters the box grown by `grow`, and through which face; null if it does not. */
+function entry(box: Box, a: P3, b: P3, grow: number): { s: number; face: "x" | "y" | "z" } | null {
+  const p = inBox(box, a), q = inBox(box, b);
+  let lo = 0, hi = 1, face: "x" | "y" | "z" = "x";
+  const lims: [keyof P3, number, number][] = [["x", -box.ha - grow, box.ha + grow], ["y", -box.hn - grow, box.hn + grow], ["z", box.z0 - grow, box.z1 + grow]];
+  for (const [k, min, max] of lims) {
+    const d = q[k] - p[k];
+    if (Math.abs(d) < 1e-12) { if (p[k] < min || p[k] > max) return null; continue; }
+    let s0 = (min - p[k]) / d, s1 = (max - p[k]) / d;
+    if (s0 > s1) [s0, s1] = [s1, s0];
+    if (s0 > lo) { lo = s0; face = k as "x" | "y" | "z"; }
+    hi = Math.min(hi, s1);
+    if (lo > hi) return null;
+  }
+  return lo > 0 ? { s: lo, face } : null; // entering only: a piece that starts inside was counted as it entered
+}
+
+/** The share of a circle of `r` about (c1, c2), taken as its square, that falls within the face [a0,a1]×[b0,b1]. */
+function share(c1: number, c2: number, r: number, a0: number, a1: number, b0: number, b1: number): number {
+  if (r <= 0) return 1;
+  const ov = (c: number, lo: number, hi: number) => Math.max(0, Math.min(c + r, hi) - Math.max(c - r, lo)) / (2 * r);
+  return ov(c1, a0, a1) * ov(c2, b0, b1);
+}
+
+const lerp = (a: P3, b: P3, s: number): P3 => ({ x: a.x + (b.x - a.x) * s, y: a.y + (b.y - a.y) * s, z: a.z + (b.z - a.z) * s });
+
+/**
+ * What the piece of a shot's flight from→to strikes, in order: any sails it passes through, then her
+ * hull or a mast if it meets one (and stops there). `cone` is its balls and their circle's radius here.
+ */
+export function strikes(body: Body, from: P3, to: P3, cone: { radius: number; pellets: number }): Strike[] {
+  const a = toLocal(body, from), b = toLocal(body, to), r = cone.radius;
+  const found: { s: number; strike: Strike; stops: boolean }[] = [];
+  const balls = (frac: number) => (r > 0 ? Math.round(cone.pellets * frac) : cone.pellets);
+  const above = (s: number) => from.z + (to.z - from.z) * s >= 0;
+
+  const hull = entry(body.hull, a, b, r);
+  if (hull && above(hull.s)) {
+    const p = lerp(a, b, hull.s), du = b.x - a.x, dw = b.y - a.y;
+    const face = hull.face === "x" ? (p.x > 0 ? "bow" : "stern") : hull.face === "z" ? "deck" : "side";
+    const h = body.hull;
+    const frac = face === "side" ? share(p.x, p.z, r, -h.ha, h.ha, 0, h.z1) : face === "deck" ? share(p.x, p.y, r, -h.ha, h.ha, -h.hn, h.hn) : share(p.y, p.z, r, -h.hn, h.hn, 0, h.z1);
+    const n = balls(frac);
+    const along = Math.atan2(Math.abs(dw), Math.abs(du)) / RAD;
+    if (n > 0) found.push({ s: hull.s, stops: true, strike: { part: "hull", face, side: p.y >= 0 ? "starboard" : "larboard", u: p.x, z: p.z, below: p.z < 0, raking: (face === "bow" || face === "stern") && along < RAKING, pellets: n } });
+  }
+  for (const m of body.masts) {
+    const e = entry(m, a, b, r);
+    if (!e || !above(e.s)) continue;
+    const p = lerp(a, b, e.s);
+    const n = balls(share(p.y, p.z, r, -m.hn, m.hn, m.z0, m.z1));
+    if (n > 0) found.push({ s: e.s, stops: true, strike: { part: "mast", mast: m.id, u: p.x, z: p.z, pellets: n } });
+  }
+  for (const sail of body.sails) {
+    const e = entry(sail, a, b, r);
+    if (!e || !above(e.s)) continue;
+    const p = lerp(a, b, e.s), q = inBox(sail, p);
+    const n = balls(share(q.x, q.z, r, -sail.ha, sail.ha, sail.z0, sail.z1));
+    if (n > 0) found.push({ s: e.s, stops: false, strike: { part: "sail", sail: sail.id, mast: sail.mast, u: p.x, z: p.z, pellets: n } });
+  }
+  found.sort((x, y) => x.s - y.s);
+  const out: Strike[] = [];
+  for (const f of found) {
+    out.push(f.strike);
+    if (f.stops) break;
+  }
+  return out;
+}

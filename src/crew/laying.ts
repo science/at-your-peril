@@ -18,6 +18,11 @@ export type Aim = "hull" | "rigging";
 
 /** The height above the water aimed at for her rigging (m, ESTIMATE). */
 export const RIG_AIM_M = 12;
+/**
+ * The height aimed at with grape or canister for her hull (m, ESTIMATE): her upper works and the
+ * men behind them. Round shot for the hull is laid between wind and water, at her waterline.
+ */
+export const DECK_AIM_M = 2.5;
 
 export interface Lay {
   /** The elevation to the horizon he wants (deg). */
@@ -35,7 +40,8 @@ export interface Lay {
  * the low side), `height` the gun's height above the water (m).
  */
 export function lay(kind: GunKind, shot: ShotKind, range: number, tilt: number, height: number, aim: Aim): Lay {
-  const wanted = elevationFor(kind, shot, range, height) + (aim === "rigging" ? (Math.atan(RIG_AIM_M / range) * 180) / Math.PI : 0);
+  const above = aim === "rigging" ? RIG_AIM_M : shot === "grape" || shot === "canister" ? DECK_AIM_M : 0;
+  const wanted = elevationFor(kind, shot, range, height) + (Math.atan(above / range) * 180) / Math.PI;
   const raw = wanted - tilt;
   const carriage = Math.min(kind.elevation.up, Math.max(-kind.elevation.down, raw));
   return { wanted, carriage, elevation: carriage + tilt, laid: raw > kind.elevation.up ? "short" : raw < -kind.elevation.down ? "over" : null };

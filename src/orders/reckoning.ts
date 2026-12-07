@@ -152,7 +152,7 @@ export interface Approach {
 const TOUCH_MARGIN = 2; // m
 
 /** A ship's velocity over the ground (m/s east and north): surge along her heading, sway to starboard, and the current. */
-function overGround(ship: ShipState, current: { east: number; north: number }): { east: number; north: number } {
+export function overGround(ship: ShipState, current: { east: number; north: number }): { east: number; north: number } {
   const h = (ship.heading * Math.PI) / 180;
   return {
     east: ship.u * Math.sin(h) + ship.v * Math.cos(h) + current.east,

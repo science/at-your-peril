@@ -1,5 +1,5 @@
 /** Ship instances: creation, sail plans, carrying away. */
-import type { SailSpec, SailState, ShipClass, ShipState, TrimGroupId } from "./types.ts";
+import type { MastId, SailSpec, SailState, ShipClass, ShipState, TrimGroupId } from "./types.ts";
 import { AVERAGE_CREW, TRIM_GROUPS, type CrewSkill } from "./types.ts";
 
 export function createShip(
@@ -123,4 +123,16 @@ export function sectionName(id: string): string {
   if (level === "lower") return mast === "mizzen" ? "mizzen mast" : `${m}mast`;
   if (level === "top") return `${m} topmast`;
   return `${m} topgallant mast`;
+}
+
+/**
+ * Where a mast stands (m forward of midships). A square-rigged mast is at its yards' centre. A mast
+ * with only fore-and-aft sail on it (a boat's lug) stands ahead of the sail's centre of effort, by
+ * about a quarter of the sail's breadth. The bowsprit's heel is at the stem.
+ */
+export function mastStation(cls: ShipClass, id: MastId): number {
+  if (id === "bowsprit") return cls.hull.lwl / 2;
+  const square = cls.sails.find((s) => s.mast === id && s.kind === "square");
+  if (square) return square.ceX;
+  return Math.max(...cls.sails.filter((s) => s.mast === id).map((s) => s.ceX + 0.25 * Math.sqrt(s.area)));
 }

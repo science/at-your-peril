@@ -10,6 +10,7 @@ export const LAYER_RANK: Record<string, number> = {
   objects: 1,
   sailing: 2,
   contact: 2,
+  ballistics: 2,
   crew: 3,
   orders: 4,
   trials: 4,

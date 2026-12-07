@@ -1,0 +1,92 @@
+/**
+ * The shot in the world (docs/design/gunnery.md, model 4; D5): each gun fired looses a shot that flies
+ * for seconds, strikes the ship in its way or grazes and sinks in the sea; blank powder's shot is
+ * notional, flown the same for the umpires.
+ */
+import { describe, expect, it } from "vitest";
+import { aimAt, fireBroadside } from "../../src/orders/firing.ts";
+import { issuePowder, runOut } from "../../src/orders/guns.ts";
+import type { GameEvent } from "../../src/orders/world.ts";
+import { applyPreset } from "../../src/ship/ship.ts";
+import { engaged, hold } from "./support.ts";
+
+const struck = (events: GameEvent[]) => events.filter((e) => e.type === "ShotStruck").map((e) => e.data!);
+
+describe("the shot in the world", () => {
+  it("flies for a second or two to a ship 500 m off, then strikes her hull", () => {
+    const w = engaged({ south: 500 });
+    runOut(w, "starboard");
+    hold(w, 300);
+    fireBroadside(w);
+    hold(w, 0.5);
+    const flying = w.gunnery!.flights;
+    expect(flying.length).toBeGreaterThan(15);
+    expect(flying.every((f) => f.flight.z > 0)).toBe(true);
+    const hits = struck(hold(w, 10));
+    expect(w.gunnery!.flights).toHaveLength(0);
+    const hull = hits.filter((h) => h.part === "hull");
+    expect(hull.length).toBeGreaterThan(8);
+    expect(hull.every((h) => h.target === "target" && h.side === "larboard" && h.face === "side")).toBe(true);
+    expect(w.gunnery!.effects.some((e) => e.kind === "strike")).toBe(true);
+  });
+
+  it("marks each strike for the record, too slight to stop the game even under aggressive auto-pause", () => {
+    const w = engaged({ south: 500 });
+    runOut(w, "starboard");
+    hold(w, 300);
+    fireBroadside(w);
+    const events = hold(w, 5).filter((e) => e.type === "ShotStruck");
+    expect(events.length).toBeGreaterThan(5);
+    expect(events.every((e) => e.significance === 0)).toBe(true);
+  });
+
+  it("falls short into the sea from the low side, heeled toward a far target, and strikes nothing", () => {
+    const w = engaged({ south: 1900 });
+    runOut(w, "starboard");
+    hold(w, 300, { heel: 10 });
+    fireBroadside(w);
+    const hits = struck(hold(w, 8, { heel: 10 }));
+    expect(hits).toHaveLength(0);
+    expect(w.gunnery!.flights).toHaveLength(0);
+    expect(w.gunnery!.effects.filter((e) => e.kind === "splash" || e.kind === "graze").length).toBeGreaterThan(10);
+  });
+
+  it("strikes her rigging more than her hull when aimed at it", () => {
+    const parts = (aim: "hull" | "rigging") => {
+      const w = engaged({ south: 400 });
+      aimAt(w, aim);
+      runOut(w, "starboard");
+      hold(w, 300);
+      const target = w.ships.find((v) => v.id === "target")!;
+      applyPreset(target.ship, target.cls, "plain sail");
+      fireBroadside(w);
+      return struck(hold(w, 10)).map((h) => h.part as string);
+    };
+    const high = parts("rigging"), low = parts("hull");
+    const aloft = (p: string[]) => p.filter((x) => x !== "hull").length;
+    expect(aloft(high)).toBeGreaterThan(aloft(low));
+    expect(high.filter((x) => x === "hull").length).toBeLessThan(low.filter((x) => x === "hull").length);
+  });
+
+  it("flies blank powder's shot as notional: flown and struck the same, for the umpires to rule on", () => {
+    const w = engaged({ south: 500 });
+    issuePowder(w, 3, true);
+    runOut(w, "starboard");
+    hold(w, 300);
+    fireBroadside(w);
+    const hits = struck(hold(w, 10));
+    expect(hits.length).toBeGreaterThan(5);
+    expect(hits.every((h) => h.notional === true)).toBe(true);
+  });
+
+  it("puts grape into her close aboard, many balls a shot", () => {
+    const w = engaged({ south: 150 });
+    for (const s of Object.values(w.ships[0]!.guns!.state)) s.shot = "grape";
+    runOut(w, "starboard");
+    hold(w, 300);
+    fireBroadside(w);
+    const hull = struck(hold(w, 5)).filter((h) => h.part === "hull");
+    expect(hull.length).toBeGreaterThan(5);
+    expect(hull.some((h) => (h.pellets as number) > 1)).toBe(true);
+  });
+});

@@ -104,6 +104,25 @@ Firing as they bear, each gun takes its own moment.
 again while it is wanted out: two minutes for an average crew at a long 18-pounder, about 100
 seconds for a well-drilled one, about 70 for a crack one.
 
+**The shot in flight.** Each shot then flies through the air, slowed by it and falling as it goes.
+A long gun's ball reaches a ship 500 yards off in a second or two, and the first grazes of a long
+18-pounder fall where the period's tables put them: about 1,200 yards laid at 2 degrees, 1,600 at
+4, 2,150 at 7. A carronade's ball is much slower, and falls short of what the gun captain's table
+promises, as Captain Sir Howard Douglas found. Even well laid, no two shots fly alike: the ball fits
+its bore loosely and the powder varies, so each leaves a little off its line and elevation.
+
+- A shot goes through any sail in its way and flies on; it is stopped by her hull or a mast.
+- Fired into her bow or stern, along her length, it rakes her.
+- Heeled away from the guns, she shows her bottom, and a shot there strikes below her waterline.
+- A shot that meets the sea at a low angle grazes it and skips on, slower; gunners counted on the
+  ricochet. One that falls steeply, or has lost its way, sinks.
+- Double shot is two balls, slower: about half the range. Bar and chain shot tumble: about four
+  fifths. Grape is nine balls that spread as they go, about three and a half yards across at 100;
+  canister many smaller ones, spreading three times as fast. They are laid at her upper works, where
+  her people are; round shot for the hull is laid between wind and water.
+- Blank powder throws no ball, but in a sham fight each shot is flown the same, as if it had: the
+  umpires rule on where it would have struck.
+
 ## The powder
 
 In an exercise the Port Admiral issues a day's allowance of powder: so many rounds a gun, blank for
@@ -154,7 +173,9 @@ guns stand higher and are seldom troubled.
   loose (filled if loaded, hollow if empty), a muzzle beyond the side when run out, a ring while its
   crew is at work or loading it, blue when its port is awash. The "fall of shot (table)" layer draws
   each shot of the last twenty seconds from its muzzle to where the range table says it grazes: red
-  as laid, amber when the heel left it short, violet when it flew over, faint for blank. (Where the
-  shot truly falls comes next.) The Guns panel counts each side's guns by stage, what they are
-  loaded with, how many are loading, ready and held in by the sea, the shot just fired, and the
-  powder left. The chart of heel shows heel and roll together.
+  as laid, amber when the heel left it short, violet when it flew over, faint for blank. The
+  "shot in flight" layer draws each ball where it truly is, with a tail along its path, a blue ring
+  where it grazed, a white ring where it sank, and a cross where it struck: red on her hull, amber
+  through a sail, yellow on a mast. The Guns panel counts each side's guns by stage, what they are
+  loaded with, how many are loading, ready and held in by the sea, the shot just fired, the shot in
+  flight and what struck in the last ten seconds, and the powder left. The chart of heel shows heel and roll together.

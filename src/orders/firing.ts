@@ -15,8 +15,10 @@
  *   moment's error for them all; a gun still loading misses it. **"Cease firing"** ends both.
  * - **The gun recoils** in, empty, and its crew load and run it out again while it is wanted out.
  *
- * Where the shot goes is D5's: here each shot is recorded with its line, elevation and where the
- * gunner's table says it grazes (`Shot.reach`). Only our ship fires for now.
+ * - **The gun's own errors** (D5): the ball fits its bore loosely and the powder varies, so each shot
+ *   leaves a little off its line (0.5 degrees), its elevation (0.3) and its velocity (2%), all
+ *   ESTIMATES. Then it is loosed to fly (`shot.ts`). Each shot is recorded with where the gunner's
+ *   table says it grazes (`Shot.reach`). Only our ship fires for now.
  */
 import { norm180 } from "../core/angles.ts";
 import { bearingTo, rangeTo, relativeBearing, type Pt } from "../core/relative.ts";
@@ -25,6 +27,8 @@ import { firingLag, judgedRange, lay, type Aim } from "../crew/laying.ts";
 import { rollAt } from "../sailing/roll.ts";
 import { GUN_KINDS, grazeRange, portSillAt, type GunSide, type GunSpec, type ShotKind } from "../ship/guns.ts";
 import { ensureGuns, gunsOf, type GunsState } from "./guns.ts";
+import { overGround } from "./reckoning.ts";
+import { loose } from "./shot.ts";
 import { atQuarters, clearedForAction, clearingLeft } from "./quarters.ts";
 import type { GameEvent } from "./types.ts";
 // world.ts imports this module too; each uses the other only inside functions, so the cycle is safe.
@@ -32,6 +36,10 @@ import { DT, envOf, ours, type Vessel, type World } from "./world.ts";
 
 /** The gun's axis above its port's sill (m): about a foot (docs/references/gunnery.md, addendum 2.4). */
 const AXIS_ABOVE_SILL = 0.3;
+/** The spread of a shot about its line and elevation (deg), and of its velocity (fraction): ESTIMATES. */
+const LINE_ERROR = 0.5, ELEVATION_ERROR = 0.3, VELOCITY_ERROR = 0.02;
+/** How far the muzzle stands out from the side when run out (m). */
+const MUZZLE_OUT = 1.6;
 /** A roll smaller than this either way (deg) is no roll: the guns do not wait for it. */
 const SMOOTH = 0.5;
 /** How long the god view keeps a shot (s). */
@@ -54,9 +62,13 @@ export interface Shot {
   x: number;
   y: number;
   height: number;
-  /** The line of fire (deg true) and the elevation to the horizon (deg) as it left the gun. */
+  /** The line of fire (deg true) and the elevation to the horizon (deg) as it left the gun, its own errors in. */
   azimuth: number;
   elevation: number;
+  /** The gun's own errors: off the line laid and the elevation laid (deg), and in velocity (fraction). */
+  lineError: number;
+  elevationError: number;
+  velocity: number;
   /** The gun's elevation on its carriage, and what he wanted to the horizon (deg). */
   carriage: number;
   wanted: number;
@@ -66,7 +78,7 @@ export interface Shot {
   /** The true range to the target and the range he judged (m). */
   range: number;
   judged: number;
-  /** Where the gunner's table says a shot so laid first grazes (m). */
+  /** Where the gunner's table says a shot so laid, and fired on the roll, first grazes (m): before the gun's own errors. */
   reach: number;
 }
 
@@ -103,9 +115,9 @@ export function gunTarget(world: World): (Pt & { id: string; name: string }) | n
   return t && id ? { ...t, id } : null;
 }
 
-/** Where a gun's port is (m, x east, y north). */
-function portAt(v: Vessel, g: GunSpec): Pt {
-  const h = (v.ship.heading * Math.PI) / 180, across = ((g.side === "starboard" ? 1 : -1) * v.cls.hull.beam) / 2;
+/** Where a gun's port is (m, x east, y north), or its muzzle `out` m beyond it. */
+function portAt(v: Vessel, g: GunSpec, out = 0): Pt {
+  const h = (v.ship.heading * Math.PI) / 180, across = ((g.side === "starboard" ? 1 : -1) * (v.cls.hull.beam / 2 + out));
   return { x: v.ship.x + g.x * Math.sin(h) + across * Math.cos(h), y: v.ship.y + g.x * Math.cos(h) - across * Math.sin(h) };
 }
 
@@ -204,13 +216,18 @@ function fire(world: World, v: Vessel, st: GunsState, g: GunSpec, target: Pt & {
   const l = lay(kind, charge.shot, judged, raised(g.side, v.ship.heel), height, aim);
   const side = (u: number) => raised(g.side, rollAt(u, v.cls, v.ship, env, v.id).angle);
   const rollError = side(window + lag) - side(window);
-  const elevation = l.elevation + side(window) + rollError;
+  const lineError = LINE_ERROR * world.rng.normal(), elevationError = ELEVATION_ERROR * world.rng.normal();
+  const velocity = 1 + VELOCITY_ERROR * world.rng.normal();
+  const elevation = l.elevation + side(window) + rollError + elevationError;
+  const azimuth = bearingTo(port, target) + lineError;
   const shot: Shot = {
     gun: g.id, side: g.side, kind: g.kind, shot: charge.shot, blank: charge.blank, aim, target: target.id,
     t: world.t, window, readyAt: s.readyAt ?? window, x: port.x, y: port.y, height,
-    azimuth: bearingTo(port, target), elevation, carriage: l.carriage, wanted: l.wanted, laid: l.laid,
-    rollError, range, judged, reach: grazeRange(kind, charge.shot, elevation, height),
+    azimuth, elevation, lineError, elevationError, velocity, carriage: l.carriage, wanted: l.wanted, laid: l.laid,
+    rollError, range, judged, reach: grazeRange(kind, charge.shot, elevation - elevationError, height),
   };
+  const muzzle = portAt(v, g, MUZZLE_OUT);
+  loose(world, v.id, { gun: g.id, target: target.id, kind: g.kind, shot: charge.shot, notional: charge.blank, at: { ...muzzle, z: height }, azimuth, elevation, carrier: overGround(v.ship, world.current), velocity });
   s.stage = "cast-loose"; // recoiled in, the port empty
   s.loaded = null;
   s.load = true;

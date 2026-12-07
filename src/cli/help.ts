@@ -565,9 +565,16 @@ one moment with one error for every gun; firing as they bear, each gun takes its
 gun fired recoils, and is sponged, loaded and run out again while it is wanted out: a round in
 two minutes for an average crew, about 70 seconds for a crack one.
 
+Each shot then flies: a long gun's ball a second or two to her at 500 yards, a carronade's
+slower, and shorter than the gun captain's table promises. It goes through her sails, into her
+hull or a mast, or grazes the sea and skips on. Grape and canister spread as they go; they are
+laid at her upper works, round shot between wind and water. Blank powder's shot is flown the same,
+for the umpires to rule on.
+
 status names the target and the standing order. In the god view, the "fall of shot (table)"
 layer draws each shot to where the table says it grazes: red as laid, amber when the heel left
-it short, violet when it flew over.
+it short, violet when it flew over. The "shot in flight" layer draws the balls, a ring where one
+grazed or sank, and a cross where one struck: red on her hull, amber in a sail, yellow on a mast.
 ${more("gunnery.md")}`,
     examples: { commands: ["fire as they bear", "fire a broadside", "aim at her rigging", "cease firing"] },
   },

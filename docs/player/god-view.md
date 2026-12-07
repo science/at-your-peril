@@ -58,6 +58,8 @@ The layer controls turn each kind of drawing on and off:
   or loading it, blue when its port is awash (see [The great guns](gunnery.md));
 - the fall of shot: each shot of the last twenty seconds, from its muzzle to where the range table
   says it grazes, red as laid, amber when the heel left it short, violet when it flew over;
+- the shot in flight: each ball where it is, a blue ring where one grazed the sea, a white ring
+  where one sank, and a cross where one struck, red on a hull, amber through a sail, yellow on a mast;
 - the wind, true and apparent;
 - her motion: velocity, course over the ground, leeway, current;
 - the forces on sails, hull and rudder;

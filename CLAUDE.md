@@ -285,7 +285,10 @@ Record new decisions in `docs/design/decisions.md` as they are made.
   (`issuePowder`) and the gunner's reports; D4 built: laying and firing, the range table,
   `src/crew/laying.ts`, `src/orders/firing.ts`, "fire as they bear", "fire a broadside", "aim at her
   rigging", "cease firing", the heel's short and over, the roll's window, help topic `firing`;
-  next D5, the shot in flight): the roll, the guns and quarter bill, loading, firing, the shot in flight, Broke's
+  D5 built: the shot in flight, a new layer `src/ballistics/` (`flight.ts`: drag and gravity fitted
+  to Adye and Douglas, the graze and ricochet; `strike.ts`: hull, sails and masts as boxes heeled
+  with her), `src/orders/shot.ts` (`world.gunnery`, `ShotStruck` for D8's rulings),
+  `Frame.projectiles` and `Frame.effects`, the "shot in flight" layer; next D6, Broke's cask): the roll, the guns and quarter bill, loading, firing, the shot in flight, Broke's
   cask at a mark (`npm start great-guns`), then a sham fight with blank powder against a
   Thames-class 32 with umpires' rulings as the damage model and a coded opposing captain, as part
   3 of working up. Research: `docs/references/gunnery.md`. No firing at derelicts.
@@ -375,7 +378,7 @@ are fair game.
 |---|---|---|
 | 0 | `core` | angles and compass points, units, the seeded RNG, latitude and longitude (`geo.ts`), plane shapes, mark rounding and line crossing (`marks.ts`), relative geometry (`relative.ts`: bearing, range, aspect, closing rate, closest approach, the weather gauge) |
 | 1 | `weather`, `sea`, `ship`, `objects` | wind and gusts, Beaufort, sea state; sea effects; ship classes, state, presets, hull outline; buoys and mark boats |
-| 2 | `sailing`, `contact` | the 3-DOF step: sail forces and trim, hull, rudder, apparent wind, rig loads, skill; hull-against-object contact |
+| 2 | `sailing`, `contact`, `ballistics` | the 3-DOF step: sail forces and trim, hull, rudder, apparent wind, rig loads, skill; hull-against-object contact; the shot in flight and what it strikes |
 | 3 | `crew` | helmsman, sail handling, manoeuvres (tack, wear, heave-to), the sailing master and his pilotage (`pilot.ts`: routes round marks and across lines) |
 | 4 | `orders`, `trials`, `exercise` | the world step, orders and events, the officer of the watch, the officers who notice (`officers.ts`, the first lieutenant in `lieutenant.ts`), his reckoning (`reckoning.ts`) and the objectives (`objectives.ts`); calibration against period figures; the sea-trials mini-game (courses, judging, penalties, par, the trial library) |
 | 5 | `time` | the clock: rates, auto-pause (normal, aggressive, off), `runUntil` ("next") |
@@ -473,9 +476,9 @@ These project-specific rules apply on top of the cycle above:
 `./scripts/test.sh unit|typecheck|trials|viz`. For a single file, `npx vitest run <path>`. Do not
 run test runners by hand when the script covers them.
 
-**Test counts** (keep these current when adding tests): 2774 in 153 files, plus 21 browser tests and
-1 live Jev test skipped by default: architecture 4, cli 216, command 1430, contact 13, core 60, crew
-163, exercise 123, inspect 40, objects 11, orders 408, present 25, sailing 95, scripts 7, sea 6, ship 51,
+**Test counts** (keep these current when adding tests): 2797 in 156 files, plus 21 browser tests and
+1 live Jev test skipped by default: architecture 4, ballistics 15, cli 216, command 1430, contact 13, core 60, crew
+164, exercise 123, inspect 41, objects 11, orders 414, present 25, sailing 95, scripts 7, sea 6, ship 51,
 time 14, trials 40, viz 56, weather 12.
 
 Tests that are slow, costly or that call external services must be **skipped by default** and

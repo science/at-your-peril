@@ -3,6 +3,39 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-06 (D5: the shot in flight)
+
+- **The flight is the truth, the range table the gunner's belief.** A ball flies under gravity and
+  air drag, with a sphere's drag coefficient rising through the speed of sound (a standard curve).
+  One muzzle velocity, 538 m/s, puts the long 18-pounder's first grazes within 4% of Adye's at 2, 4
+  and 7 degrees; the 12- and 9-pounder share it and range a little shorter through the air alone.
+- **Adye's carronade table cannot be fitted, and stays wrong on purpose.** No velocity gives both
+  its level range and its ranges at elevation. Douglas measured a 24-pounder carronade's point
+  blank at about 218 yd: 220 m/s gives that, and falls short of Adye at every elevation. The gun
+  captains still lay carronades by Adye, so their shot falls short, as Douglas warned. The Apollo's
+  quarterdeck and forecastle carronades show it now.
+- **Other shot are fitted to Adye's ratios** rather than to their own physics: double shot at 0.54
+  of the velocity, bar and chain at 1.86 times the drag, grape (nine balls, a ninth of the weight
+  each) at 0.89, canister (half-pound balls) at 0.59. Spreads of 1 and 3 degrees for grape and
+  canister are estimates.
+- **The gun's own errors** (line 0.5 degrees, elevation 0.3, velocity 2%) are estimates, drawn from
+  the world's RNG when the gun fires and never otherwise, so the golden hashes are unchanged.
+  `Shot.reach` stays the table's answer for the laying, before these errors.
+- **Ricochet below 6 degrees**, rising at a third of the fall and keeping six tenths of the way
+  (estimates); a cone of small balls sinks where it meets the water.
+- **Grape and canister are laid at her upper works, 2.5 m above the water (estimate).** Laid at the
+  waterline like round shot, half of a stand of grape fell just short and sank, where round shot
+  would ricochet into her. Round shot for the hull stays laid between wind and water.
+- **A ship is boxes, heeled with her.** Hull to a freeboard of 9% of her length (estimate, kept
+  off the class so that the sail table's fingerprint is unchanged); each sail set where it hangs,
+  a square sail across its mast at its yard's bracing; masts 0.7 m thick. A shot goes through sails
+  and stops at hull or mast; along her length within 25 degrees it rakes her; heeled away she
+  shows her bottom, and a strike there is below her waterline.
+- **A strike is significance 0:** recorded for D8's rulings and the god view, never interrupting,
+  never spoken. The officers' reports of the fall of shot come with D6.
+- **Damage is D8, now titled "the rulings (the damage model)"**, after the user asked whether a
+  damage model was planned. It is, and milestone 2 reuses it for real shot.
+
 ## 2026-12-06 (D4: laying and firing)
 
 - **The gun's captain lays by the range table, not by the true flight.** Adye's first grazes

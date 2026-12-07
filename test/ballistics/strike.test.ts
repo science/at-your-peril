@@ -1,0 +1,68 @@
+/**
+ * What a shot strikes (docs/design/gunnery.md, model 4; D5): her hull (a box from her keel to her rail,
+ * heeled with her), each sail she has set (a plane where it hangs), and her masts. A shot through a sail
+ * flies on; one into her hull or a mast is stopped there.
+ */
+import { describe, expect, it } from "vitest";
+import { bodyOf, strikes } from "../../src/ballistics/strike.ts";
+import { APOLLO } from "../../src/ship/classes/apollo.ts";
+import { createShip, mastStation } from "../../src/ship/ship.ts";
+
+/** The Apollo at the origin, heading north (her starboard side to the east), heeled `heel` degrees. */
+function apollo(preset = "plain sail", heel = 0) {
+  const ship = createShip(APOLLO, { name: "Apollo", preset, heading: 0, speed: 0 });
+  ship.x = 0;
+  ship.y = 0;
+  ship.heel = heel;
+  return bodyOf(APOLLO, ship);
+}
+const ONE = { radius: 0, pellets: 1 };
+const across = (z: number, y = 0, fromEast = true) => ({ from: { x: fromEast ? 60 : -60, y, z }, to: { x: fromEast ? -60 : 60, y, z } });
+
+describe("what a shot strikes", () => {
+  it("strikes her side from abeam, above the water, and goes no farther", () => {
+    const { from, to } = across(2);
+    const hits = strikes(apollo(), from, to, ONE);
+    expect(hits).toHaveLength(1);
+    expect(hits[0]).toMatchObject({ part: "hull", face: "side", side: "starboard", below: false, raking: false, pellets: 1 });
+    expect(hits[0]!.u).toBeCloseTo(0, 6);
+  });
+
+  it("rakes her from astern: in at her stern, down her length", () => {
+    const hits = strikes(apollo(), { x: 0, y: -80, z: 3 }, { x: 0, y: 80, z: 3 }, ONE);
+    expect(hits[0]).toMatchObject({ part: "hull", face: "stern", raking: true });
+  });
+
+  it("passes through her sails above the rail, and strikes nothing above her rig", () => {
+    const high = strikes(apollo(), { x: 60, y: mastStation(APOLLO, "main") + 1, z: 20 }, { x: -60, y: mastStation(APOLLO, "main") + 1, z: 20 }, ONE);
+    expect(high.length).toBeGreaterThan(0);
+    expect(high.every((h) => h.part === "sail")).toBe(true);
+    expect(strikes(apollo(), { x: 60, y: 0, z: 90 }, { x: -60, y: 0, z: 90 }, ONE)).toHaveLength(0);
+  });
+
+  it("strikes a mast in its way, and stops there", () => {
+    const y = mastStation(APOLLO, "main");
+    const hits = strikes(apollo("bare poles"), { x: 60, y, z: 15 }, { x: -60, y, z: 15 }, ONE);
+    expect(hits).toHaveLength(1);
+    expect(hits[0]).toMatchObject({ part: "mast", mast: "main" });
+  });
+
+  it("does not strike sails that are furled", () => {
+    const y = mastStation(APOLLO, "main") + 1;
+    expect(strikes(apollo("bare poles"), { x: 60, y, z: 20 }, { x: -60, y, z: 20 }, ONE)).toHaveLength(0);
+  });
+
+  it("strikes her bottom, below her waterline, when she is heeled away from the guns", () => {
+    const { from, to } = across(0.4, 0, false); // from the west: her larboard side, raised by a heel to starboard
+    expect(strikes(apollo("plain sail", 15), from, to, ONE)[0]).toMatchObject({ part: "hull", side: "larboard", below: true });
+    expect(strikes(apollo("plain sail", 0), from, to, ONE)[0]).toMatchObject({ part: "hull", below: false });
+  });
+
+  it("puts all of a stand of grape into her close aboard, and fewer as the cone spreads with the range", () => {
+    const { from, to } = across(2.5);
+    expect(strikes(apollo(), from, to, { radius: 0.5, pellets: 9 })[0]!.pellets).toBe(9);
+    const far = strikes(apollo(), from, to, { radius: 6, pellets: 9 })[0]!.pellets;
+    expect(far).toBeGreaterThan(0);
+    expect(far).toBeLessThan(9);
+  });
+});

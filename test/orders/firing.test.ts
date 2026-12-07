@@ -5,36 +5,13 @@
  */
 import { describe, expect, it } from "vitest";
 import { POINT_S, LOAD_S, RUN_OUT_S } from "../../src/crew/gun-drill.ts";
-import { aimAt, ceaseFiring, fireAsTheyBear, fireBroadside, setGunTarget, type Shot } from "../../src/orders/firing.ts";
+import { aimAt, ceaseFiring, fireAsTheyBear, fireBroadside, type Shot } from "../../src/orders/firing.ts";
 import { gunsOf, issuePowder, runOut } from "../../src/orders/guns.ts";
 import { beatToQuarters, CLEAR_FOR_ACTION } from "../../src/orders/quarters.ts";
-import { addVessel, envOf, ours, type GameEvent, type World } from "../../src/orders/world.ts";
+import { envOf, ours, type GameEvent, type World } from "../../src/orders/world.ts";
 import { rollAt, rollPeriod } from "../../src/sailing/roll.ts";
-import { APOLLO } from "../../src/ship/classes/apollo.ts";
-import { F5_WEATHERLINESS, frigateAtSea, sail } from "./support.ts";
+import { engaged, frigateAtSea, hold, sail } from "./support.ts";
 
-/** Our frigate lying with no way on, heading east, at quarters and cleared, a target `south` m to the south (her starboard beam) and `east` m east. */
-function engaged(opts: { south?: number; east?: number; gunnery?: number } = {}): World {
-  const w = frigateAtSea({ preset: "bare poles", windKn: 10, speedKn: 0, heading: 90 });
-  if (opts.gunnery !== undefined) ours(w).ship.crew = { ...ours(w).ship.crew, gunnery: opts.gunnery };
-  beatToQuarters(w);
-  sail(w, CLEAR_FOR_ACTION + 1);
-  const me = ours(w).ship;
-  addVessel(w, { id: "target", cls: APOLLO, name: "Target", preset: "bare poles", heading: 90, speedKn: 0, x: me.x + (opts.east ?? 0), y: me.y - (opts.south ?? 900), weatherliness: F5_WEATHERLINESS });
-  setGunTarget(w, "target");
-  return w;
-}
-
-/** Sail on, holding the sea and (if given) her heel as they are. */
-function hold(w: World, seconds: number, o: { sea?: number; heel?: number } = {}): GameEvent[] {
-  const events: GameEvent[] = [];
-  for (let t = 0; t < seconds; t += 0.5) {
-    w.sea.waveHeight = o.sea ?? 0;
-    if (o.heel !== undefined) ours(w).ship.heel = o.heel;
-    events.push(...sail(w, 0.5));
-  }
-  return events;
-}
 const shotsIn = (events: GameEvent[]): Shot[] => events.filter((e) => e.type === "ShotsFired").flatMap((e) => e.data!.shots as Shot[]);
 /** How far a gun's side of the deck is raised by her roll at a moment (deg). */
 const sideRoll = (w: World, side: string, t: number) => (side === "starboard" ? -1 : 1) * rollAt(t, ours(w).cls, ours(w).ship, envOf(w), ours(w).id).angle;
@@ -58,8 +35,8 @@ describe("firing the great guns", () => {
     expect(shots[0]!.t - t0).toBeCloseTo(60 + LOAD_S + RUN_OUT_S + POINT_S, -1); // cast loose, load, run out, point
     expect(Math.abs(shots[1]!.t - shots[0]!.t - (LOAD_S + RUN_OUT_S + POINT_S))).toBeLessThanOrEqual(1); // a round: two minutes, to the step
     expect(shots[0]!.laid).toBeNull();
-    expect(shots[0]!.reach).toBeGreaterThan(700);
-    expect(shots[0]!.reach).toBeLessThan(1100);
+    expect(Math.abs(shots[0]!.reach - shots[0]!.judged)).toBeLessThan(0.02 * shots[0]!.judged); // laid for the range he judges
+    expect(Math.abs(shots[0]!.judged / shots[0]!.range - 1)).toBeLessThan(0.45); // within three of his spreads at 900 m
   });
 
   it("fires no gun whose arc does not hold her", () => {
@@ -112,7 +89,9 @@ describe("firing the great guns", () => {
       const upper = (s: Shot[]) => s.filter((x) => x.gun.startsWith("upper"));
       // Each gun's captain lays for the range he judges: the high side's guns reach it, the low side's cannot.
       expect(upper(short).every((s) => s.laid === "short" && s.reach < 0.5 * s.judged)).toBe(true);
-      expect(upper(reaching).every((s) => s.laid === null && Math.abs(s.reach - s.judged) < 0.02 * s.judged)).toBe(true);
+      // A captain on the high side who judges her much nearer than she is cannot depress enough: over, past his range.
+      expect(upper(reaching).every((s) => (s.laid === null && Math.abs(s.reach - s.judged) < 0.02 * s.judged) || (s.laid === "over" && s.reach > s.judged))).toBe(true);
+      expect(upper(reaching).filter((s) => s.laid === null).length).toBeGreaterThan(upper(reaching).length / 2);
     });
 
     it("fires over a close target from the high side, and the low side bears on her hull", () => {

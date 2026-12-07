@@ -34,7 +34,7 @@ import {
 } from "../orders/signals.ts";
 import { sightOf } from "../orders/midshipman.ts";
 import { boatWorkInHand, type BoatStage, type BoatWorkKind } from "../crew/boats.ts";
-import { isSet, presetSet } from "../ship/ship.ts";
+import { isSet, mastStation, presetSet } from "../ship/ship.ts";
 import { describeOrder, perceive, type CaptainView } from "../present/view.ts";
 import type { Hand } from "../core/marks.ts";
 import type { Pt } from "../core/shapes.ts";
@@ -82,9 +82,37 @@ export interface Frame {
   officers?: OfficersFrame;
   /** Working up: the stations, how each stands, and the Port Admiral's orders; null off the board (added 2026-12-04). */
   board?: BoardFrame | null;
-  /** Reserved for gunnery: shot in flight, and effects such as splashes and smoke. */
-  projectiles: unknown[];
-  effects: unknown[];
+  /** Shot in flight (gunnery.md, D5; empty before then, and in older recordings). */
+  projectiles: ProjectileFrame[];
+  /** Where shot grazed, sank or struck in the last ten seconds (D5). */
+  effects: EffectFrame[];
+}
+
+export interface ProjectileFrame {
+  /** The vessel that fired it, and the gun. */
+  by: string;
+  gun: string;
+  shot: string;
+  /** Blank powder's shot, flown for the umpires. */
+  notional: boolean;
+  /** Where it is (m, x east, y north, z above the sea), its velocity over the ground (m/s), its speed, and the balls it holds. */
+  x: number;
+  y: number;
+  z: number;
+  east: number;
+  north: number;
+  speed: number;
+  pellets: number;
+}
+
+export interface EffectFrame {
+  kind: "graze" | "splash" | "strike";
+  x: number;
+  y: number;
+  /** Seconds since it happened. */
+  age: number;
+  /** For a strike: hull, sail or mast. */
+  part?: "hull" | "sail" | "mast";
 }
 
 export interface OfficersFrame {
@@ -460,8 +488,11 @@ export function snapshot(world: World, events: GameEvent[] = []): Frame {
     board: boardFrame(world),
     officers: officersFrame(world),
     events: events.map((e) => ({ ...(JSON.parse(JSON.stringify(e)) as GameEvent), text: describeEvent(e, world) })),
-    projectiles: [],
-    effects: [],
+    projectiles: (world.gunnery?.flights ?? []).map((s): ProjectileFrame => ({
+      by: s.by, gun: s.gun, shot: s.shot, notional: s.notional, x: s.flight.x, y: s.flight.y, z: s.flight.z,
+      east: s.flight.vx, north: s.flight.vy, speed: Math.hypot(s.flight.vx, s.flight.vy, s.flight.vz), pellets: s.flight.pellets,
+    })),
+    effects: (world.gunnery?.effects ?? []).map((e): EffectFrame => ({ kind: e.kind, x: e.x, y: e.y, age: world.t - e.t, ...(e.part ? { part: e.part } : {}) })),
   };
 }
 
@@ -504,18 +535,6 @@ function reckoningFrame(world: World): OfficersFrame["reckoning"] {
     danger = { object: close.object, name: world.objects.find((o) => o.id === close.object)?.name ?? close.object, x: p.x, y: p.y, t: close.t, distance: close.distance };
   }
   return { at: r.at, seconds: r.seconds, track: r.track.map((p) => ({ x: Math.round(p.x), y: Math.round(p.y) })), danger };
-}
-
-/**
- * Where a mast stands (m forward of midships), for the drawing. A square-rigged mast is at its
- * yards' centre. A mast with only fore-and-aft sail on it (a boat's lug) stands ahead of the
- * sail's centre of effort, by about a quarter of the sail's breadth.
- */
-function mastStation(cls: Vessel["cls"], id: MastId): number {
-  if (id === "bowsprit") return cls.hull.lwl / 2;
-  const square = cls.sails.find((s) => s.mast === id && s.kind === "square");
-  if (square) return square.ceX;
-  return Math.max(...cls.sails.filter((s) => s.mast === id).map((s) => s.ceX + 0.25 * Math.sqrt(s.area)));
 }
 
 function boatFrames(world: World, v: Vessel): BoatFrame[] {

@@ -448,14 +448,28 @@ must not alter the existing game prove it with `./scripts/test.sh golden check`.
    D11's ship will.
 6. **D5, the shot in flight.** Trajectory with drag and errors; strikes on a hull and a rig; the
    graze and ricochet. Tests against Adye's and Douglas's ranges.
+   Built 2026-12-06: a new layer `src/ballistics/` (rank 2, pure physics). `flight.ts`: a ball under
+   gravity and drag with a sphere's drag curve through the speed of sound; muzzle velocities fitted
+   to the ranges (long guns 538 m/s, first grazes within 4% of Adye's for the long 18; carronades
+   220 m/s, Douglas's 218 yd point blank, short of Adye's carronade table, which stays the gun
+   captain's table); double, bar, chain, grape and canister fitted to Adye's ratios; grape and
+   canister as cones of balls; the graze and ricochet below 6 degrees. `strike.ts`: her hull, each
+   sail set and each mast as boxes heeled with her; through sails, stopped by hull or mast; raking;
+   below the waterline when heeled away; the balls of a cone that fall on her. `src/orders/shot.ts`:
+   each gun fired looses its shot, flown in 0.02 s steps against every other vessel; `ShotStruck`
+   events (significance 0, for D8's rulings); `world.gunnery`. Each shot's own errors (line 0.5
+   degrees, elevation 0.3, velocity 2%) are drawn when it fires. Grape and canister are laid at her
+   upper works (`DECK_AIM_M`), round shot between wind and water. `Frame.projectiles` and
+   `Frame.effects`, the god view's "shot in flight" layer and the Guns panel's strikes.
 7. **D6, the mark.** Broke's cask; `npm start great-guns`, timed and scored; its par; its demo test
    `test/cli/great-guns-demo.test.ts`; help topic `gunnery`, `docs/player/gunnery.md`.
 8. **D7, the *Circe*.** Her class: a short search for the Thames class's sailing qualities, then
    her hull and rig (scaled from the Apollo if nothing is found), checked by the trials report;
    her guns.
-9. **D8, the rulings.** The damage tables; enforcing them in the groups' numbers, the sails, the
+9. **D8, the rulings (the damage model).** The damage tables; enforcing them in the groups' numbers, the sails, the
    spars, the rigging and the helm; repairs; lifted at the retreat; ruled beaten. The god view's
-   damage panel and rulings log.
+   damage panel and rulings log. Each ruling starts from a `ShotStruck` (D5); milestone 2 keeps
+   this damage model for real shot and drops only the umpire's label (`roadmap.md`, step 7).
 10. **D9, the opposing captain.** Temperament, tactics, his gunnery, striking.
 11. **D10, the officers.** The reports and findings of section 8.
 12. **D11, the sham fight.** `engage`, judging, par, the stations on the board as part 3, the orders

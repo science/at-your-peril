@@ -1,6 +1,8 @@
 /** Shared world fixtures for orders and time tests. */
 import { APOLLO } from "../../src/ship/classes/apollo.ts";
-import { createWorld, stepWorld, type GameEvent, type World } from "../../src/orders/world.ts";
+import { addVessel, createWorld, ours, stepWorld, type GameEvent, type World } from "../../src/orders/world.ts";
+import { beatToQuarters, CLEAR_FOR_ACTION } from "../../src/orders/quarters.ts";
+import { setGunTarget } from "../../src/orders/firing.ts";
 import { KNOT } from "../../src/core/units.ts";
 import { createObject, type SeaObject } from "../../src/objects/objects.ts";
 import { underWay } from "../../src/objects/motion.ts";
@@ -40,6 +42,29 @@ export function sail(world: World, seconds: number, until?: (types: string[]) =>
     const ev = stepWorld(world);
     events.push(...ev);
     if (until?.(ev.map((e) => e.type))) break;
+  }
+  return events;
+}
+
+/** Our frigate lying with no way on, heading east, at quarters and cleared, a target `south` m to the south (her starboard beam) and `east` m east. */
+export function engaged(opts: { south?: number; east?: number; gunnery?: number } = {}): World {
+  const w = frigateAtSea({ preset: "bare poles", windKn: 10, speedKn: 0, heading: 90 });
+  if (opts.gunnery !== undefined) ours(w).ship.crew = { ...ours(w).ship.crew, gunnery: opts.gunnery };
+  beatToQuarters(w);
+  sail(w, CLEAR_FOR_ACTION + 1);
+  const me = ours(w).ship;
+  addVessel(w, { id: "target", cls: APOLLO, name: "Target", preset: "bare poles", heading: 90, speedKn: 0, x: me.x + (opts.east ?? 0), y: me.y - (opts.south ?? 900), weatherliness: F5_WEATHERLINESS });
+  setGunTarget(w, "target");
+  return w;
+}
+
+/** Sail on, holding the sea and (if given) her heel as they are. */
+export function hold(w: World, seconds: number, o: { sea?: number; heel?: number } = {}): GameEvent[] {
+  const events: GameEvent[] = [];
+  for (let t = 0; t < seconds; t += 0.5) {
+    w.sea.waveHeight = o.sea ?? 0;
+    if (o.heel !== undefined) ours(w).ship.heel = o.heel;
+    events.push(...sail(w, 0.5));
   }
   return events;
 }
