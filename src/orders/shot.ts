@@ -7,11 +7,20 @@
  * for the umpires' rulings to come (D8); each fall and strike is kept a few seconds for the god view.
  * Blank powder's shot is notional: flown and struck the same, marked so.
  *
+ * **The first fall** (fall-of-shot.md, F3): where each shot first fell against the point it was aimed
+ * at, for the gun captains to correct from (`firing.ts`): a strike on her, the moment it passes her
+ * range, or a splash short of her. `along` is how far beyond (+) or short (-) of the point aimed at,
+ * along the line (m): from the splash; or, reaching her, from its height against the height aimed at,
+ * by the angle it was falling at; no miss for a strike on the part aimed at. `across` is how far right
+ * (+) or left of her bearing it fell, as the gun captain looks (deg). Each is a `ShotFell` event.
+ *
  * Nothing draws on chance here: the errors were drawn when the gun fired.
  */
 import { advance, FLIGHT_STEP, launch, meetWater, type Flight, type P3 } from "../ballistics/flight.ts";
 import { bodyOf, strikes } from "../ballistics/strike.ts";
-import { GUN_KINDS, type ShotKind } from "../ship/guns.ts";
+import { norm180 } from "../core/angles.ts";
+import { bearingTo } from "../core/relative.ts";
+import { GUN_KINDS, type GunSide, type ShotKind } from "../ship/guns.ts";
 import type { GameEvent } from "./types.ts";
 // world.ts imports this module too; each uses the other only inside functions, so the cycle is safe.
 import type { World } from "./world.ts";
@@ -21,15 +30,46 @@ const FLIGHT_DT = FLIGHT_STEP;
 /** How long the god view keeps a fall or a strike (s). */
 const EFFECT_MEMORY = 10;
 
-export interface InFlight {
-  id: number;
-  /** The vessel that fired it, the gun, and what it was fired at. */
-  by: string;
+/** Who fired a shot and how it was laid: what the first fall is judged against. */
+export interface Laying {
+  /** The gun, its side, and its deck as corrected together ("upper", or "quarterdeck" for the quarterdeck and forecastle). */
   gun: string;
+  side: GunSide;
+  deck: string;
   target: string;
+  /** Aimed at her rigging, or not; the height of the point aimed at above the water (m). */
+  rigging: boolean;
+  aimHeight: number;
+  /** At the carriage's limit: he knows it could not be laid as he wanted. */
+  laid: "short" | "over" | null;
+  /** The broadside it was fired in, if any. */
+  salvo?: number;
+  /** The muzzle it left (m). */
+  origin: { x: number; y: number };
+}
+
+export interface InFlight extends Laying {
+  id: number;
+  /** The vessel that fired it. */
+  by: string;
   shot: ShotKind;
   notional: boolean;
   flight: Flight;
+  /** Its first fall has been recorded. */
+  fell?: boolean;
+}
+
+export interface Fall extends Laying {
+  by: string;
+  notional: boolean;
+  kind: "splash" | "strike" | "passed";
+  along: number;
+  across: number;
+  /** Her true range from the muzzle when it fell (m), and where it fell. */
+  range: number;
+  x: number;
+  y: number;
+  t: number;
 }
 
 export interface ShotEffect {
@@ -44,15 +84,42 @@ export interface ShotEffect {
 export interface Gunnery {
   flights: InFlight[];
   effects: ShotEffect[];
+  /** First falls not yet taken in by the guns that fired them. */
+  falls: Fall[];
   next: number;
 }
 
 /** Loose a gun's shot from its muzzle. */
-export function loose(world: World, by: string, o: { gun: string; target: string; kind: string; shot: ShotKind; notional: boolean; at: P3; azimuth: number; elevation: number; carrier: { east: number; north: number }; velocity: number }): InFlight {
-  const g = (world.gunnery ??= { flights: [], effects: [], next: 1 });
-  const f: InFlight = { id: g.next++, by, gun: o.gun, target: o.target, shot: o.shot, notional: o.notional, flight: launch(GUN_KINDS[o.kind]!, o.shot, o.at, o.azimuth, o.elevation, o.carrier, o.velocity) };
+export function loose(world: World, by: string, o: Laying & { kind: string; shot: ShotKind; notional: boolean; at: P3; azimuth: number; elevation: number; carrier: { east: number; north: number }; velocity: number }): InFlight {
+  const g = (world.gunnery ??= { flights: [], effects: [], falls: [], next: 1 });
+  const { kind, at, azimuth, elevation, carrier, velocity, ...rest } = o;
+  const f: InFlight = { ...rest, id: g.next++, by, flight: launch(GUN_KINDS[kind]!, o.shot, at, azimuth, elevation, carrier, velocity) };
   g.flights.push(f);
   return f;
+}
+
+/** Where a target is: a vessel or a sea object, by id. */
+function targetAt(world: World, id: string): { x: number; y: number } | null {
+  const v = world.ships.find((x) => x.id === id);
+  if (v) return { x: v.ship.x, y: v.ship.y };
+  const o = world.objects.find((x) => x.id === id);
+  return o ? { x: o.x, y: o.y } : null;
+}
+
+/** A height missed by, turned into range by the angle the shot is falling at (m, + over), no more than her range. */
+function heightToRange(f: Flight, dz: number, range: number): number {
+  const slope = Math.max(0.01, -f.vz / Math.max(1, Math.hypot(f.vx, f.vy)));
+  return Math.max(-range, Math.min(range, dz / slope));
+}
+
+/** Record a shot's first fall. */
+function fall(world: World, s: InFlight, kind: Fall["kind"], at: { x: number; y: number }, along: number, range: number, target: { x: number; y: number }): GameEvent {
+  s.fell = true;
+  const { id: _id, flight: _flight, fell: _fell, shot: _shot, ...laying } = s;
+  const across = norm180(bearingTo(s.origin, at) - bearingTo(s.origin, target));
+  const f: Fall = { ...laying, kind, along, across, range, x: at.x, y: at.y, t: world.t };
+  world.gunnery!.falls.push(f);
+  return { t: world.t, type: "ShotFell", significance: 0, data: { ...f } };
 }
 
 /** One world step: every shot in flight flies on, and strikes or falls. */
@@ -78,6 +145,21 @@ export function stepShot(world: World, dt: number): GameEvent[] {
         const d = Math.hypot(b.body.x - seg.from.x, b.body.y - seg.from.y);
         if (!hit || d < hit.d) hit = { id: b.id, strikes: found, d };
       }
+      const tp = s.fell ? null : targetAt(world, s.target);
+      const range = tp ? Math.hypot(tp.x - s.origin.x, tp.y - s.origin.y) : 0;
+      if (tp && hit) {
+        const st = hit.strikes[0]!, at = { x: seg.to.x, y: seg.to.y };
+        const onAim = hit.id === s.target && (s.rigging ? st.part !== "hull" : st.part === "hull");
+        const along = hit.id !== s.target ? Math.hypot(at.x - s.origin.x, at.y - s.origin.y) - range : onAim ? 0 : heightToRange(f, st.z - s.aimHeight, range);
+        events.push(fall(world, s, "strike", at, along, range, tp));
+      } else if (tp) {
+        const d0 = Math.hypot(seg.from.x - s.origin.x, seg.from.y - s.origin.y), d1 = Math.hypot(seg.to.x - s.origin.x, seg.to.y - s.origin.y);
+        if (d0 < range && d1 >= range) {
+          const u = (range - d0) / (d1 - d0), z = seg.from.z + (seg.to.z - seg.from.z) * u;
+          const at = { x: seg.from.x + (seg.to.x - seg.from.x) * u, y: seg.from.y + (seg.to.y - seg.from.y) * u };
+          if (z >= 0) events.push(fall(world, s, "passed", at, heightToRange(f, z - s.aimHeight, range), range, tp));
+        }
+      }
       for (const st of hit?.strikes ?? []) {
         events.push({ t, type: "ShotStruck", significance: 0, data: { by: s.by, gun: s.gun, target: hit!.id, aimedAt: s.target, shot: s.shot, notional: s.notional, speed: Math.hypot(f.vx, f.vy, f.vz), ...st } });
         g.effects.push({ kind: "strike", x: f.x, y: f.y, t, part: st.part });
@@ -85,7 +167,10 @@ export function stepShot(world: World, dt: number): GameEvent[] {
       }
       if (!f.alive) break;
       const landing = meetWater(f, seg);
-      if (landing) g.effects.push({ kind: landing.kind === "graze" ? "graze" : "splash", x: landing.x, y: landing.y, t });
+      if (landing) {
+        g.effects.push({ kind: landing.kind === "graze" ? "graze" : "splash", x: landing.x, y: landing.y, t });
+        if (tp && !s.fell) events.push(fall(world, s, "splash", landing, Math.hypot(landing.x - s.origin.x, landing.y - s.origin.y) - range, range, tp));
+      }
     }
   }
   g.flights = g.flights.filter((s) => s.flight.alive);

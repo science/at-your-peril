@@ -40,8 +40,35 @@ export interface Lay {
  * Lay a gun for a range: `tilt` is how far its side of the deck is raised by the heel (deg; minus for
  * the low side), `height` the gun's height above the water (m).
  */
+/** How high above the water the point aimed at is (m): her rigging, her upper works for grape and canister, else her waterline. */
+export function aimHeight(aim: Aim, shot: ShotKind): number {
+  return aim === "rigging" ? RIG_AIM_M : shot === "grape" || shot === "canister" ? DECK_AIM_M : 0;
+}
+
+/**
+ * How much of a miss he takes out of his estimate for the next round (fall-of-shot.md, F3), having
+ * corrected from `seen` falls already. From the first fall, 0.3 for a raw crew to 0.8 for a crack one;
+ * then less with each fall, as a running average weighs each new shot against those before it, so as
+ * not to chase each shot's own errors; never less than 0.15, so that he follows a bearing that changes
+ * as she crosses (ESTIMATES).
+ */
+export function correctionShare(skill: number, seen: number): number {
+  const first = 0.3 + 0.5 * Math.min(1, Math.max(0, skill));
+  return Math.max(0.15, first / (1 + seen * first));
+}
+
+/**
+ * How he judges a miss by eye (fall-of-shot.md, F3): along the line within 15% of the miss and 5 m,
+ * across it within a tenth of a degree, both wider for a less drilled crew (ESTIMATES). `n1`, `n2` are
+ * standard normal draws.
+ */
+export function judgedMiss(along: number, across: number, skill: number, n1: number, n2: number): { along: number; across: number } {
+  const pace = drillPace(skill);
+  return { along: along + pace * (0.15 * Math.abs(along) + 5) * n1, across: across + pace * 0.1 * n2 };
+}
+
 export function lay(kind: GunKind, shot: ShotKind, range: number, tilt: number, height: number, aim: Aim): Lay {
-  const above = aim === "rigging" ? RIG_AIM_M : shot === "grape" || shot === "canister" ? DECK_AIM_M : 0;
+  const above = aimHeight(aim, shot);
   const wanted = gunnersElevation(kind, shot, range, height) + (Math.atan(above / range) * 180) / Math.PI;
   const raw = wanted - tilt;
   const carriage = Math.min(kind.elevation.up, Math.max(-kind.elevation.down, raw));

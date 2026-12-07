@@ -33,6 +33,7 @@
  */
 import { CAST_LOOSE_S, LOAD_S, POINT_S, RUN_OUT_S, SECURE_S, crewPace, drillPace, gunnerySkill } from "../crew/gun-drill.ts";
 import type { Aim } from "../crew/laying.ts";
+import type { Fall } from "./shot.ts";
 import type { Shot } from "./firing.ts";
 import { quarterBill, type QuarterBill } from "../crew/quarter-bill.ts";
 import { rollAt } from "../sailing/roll.ts";
@@ -67,6 +68,22 @@ export interface GunState {
   busy: { to: GunStage; until: number; load?: Charge } | null;
   /** Run out loaded: when it will be primed and pointed, ready to fire (D4; absent: ready). */
   readyAt?: number;
+  /** Its captain's estimate of the range and line to what it fires at (fall-of-shot.md, F2). */
+  estimate?: Estimate;
+}
+
+/**
+ * A gun captain's estimate (fall-of-shot.md, F2, F3): his error in the range, as a share of the true
+ * range, which stays with him as she closes or opens; how far he lays off her bearing (deg, + to the
+ * right as he looks); and when he last fired at her.
+ */
+export interface Estimate {
+  target: string;
+  error: number;
+  line: number;
+  t: number;
+  /** Falls he has corrected from (F3). */
+  seen: number;
 }
 
 /** The day's allowance of powder, in cartridges (one a round). */
@@ -99,6 +116,30 @@ export interface GunsState {
   aim?: Aim;
   /** The shot fired in the last few seconds, for the god view. */
   shots?: Shot[];
+  /** Broadsides whose fall is still being watched, by deck, and the last one's number (fall-of-shot.md, F3). */
+  salvos?: Salvo[];
+  salvoCount?: number;
+  /** How the last broadside fell, as reported (F4). */
+  fell?: SalvoFall;
+}
+
+/** A broadside fired: its guns by deck, and the first falls seen so far. */
+export interface Salvo {
+  id: number;
+  side: GunSide;
+  target: string;
+  notional: boolean;
+  t: number;
+  /** Each deck's guns fired, laid within the carriage (`ok`) or not, and the falls taken in. */
+  decks: Record<string, { guns: { id: string; ok: boolean }[]; falls: Fall[] }>;
+}
+
+/** How a broadside fell, by deck: the middle of its misses as judged (m along, + over; deg across, + right), and the guns counted. */
+export interface SalvoFall {
+  side: GunSide;
+  notional: boolean;
+  t: number;
+  decks: { deck: string; along: number; across: number; n: number }[];
 }
 
 export type GunsAnswer =

@@ -8,6 +8,15 @@
  *   rigging he fires as his side rises (the French rule in Douglas), once a roll. In a smooth sea there
  *   is no roll and no wait. He fires early or late by his crew's training, and the roll at the moment
  *   he fires is added to the gun's elevation (`Shot.rollError`).
+ * - **His estimate lasts** (fall-of-shot.md, F2): he judges her range once, when he first lays on her,
+ *   and keeps his error as a share of the range while she closes or opens. He judges afresh for a new
+ *   target, or after five minutes without firing at her.
+ * - **Corrected from the fall** (fall-of-shot.md, F3): firing as they bear, each gun captain sees his
+ *   own shot's first fall and takes part of the miss out of his estimate. A broadside's twenty splashes
+ *   cannot be told apart: the officer of each deck's quarters takes the middle of that deck's misses
+ *   and corrects every gun of the deck by one amount. A shot laid at the carriage's limit teaches
+ *   nothing: its captain knows it could not be laid as he wanted. Blank powder is corrected the same:
+ *   the umpires call where its notional shot fell (the user's decision, 2026-12-06).
  * - **Laid by his table** (`src/crew/laying.ts`, the table from the flight: fall-of-shot.md, F1): the range he judges, the carriage's limits after the
  *   heel, so that the low side may fall short and the high side fly over.
  * - **"Fire as they bear"** is a standing order: each gun fires in its own first window. **"Fire a
@@ -23,13 +32,13 @@
 import { norm180 } from "../core/angles.ts";
 import { bearingTo, rangeTo, relativeBearing, type Pt } from "../core/relative.ts";
 import { gunnerySkill } from "../crew/gun-drill.ts";
-import { firingLag, judgedRange, lay, type Aim } from "../crew/laying.ts";
+import { aimHeight, correctionShare, firingLag, judgedMiss, judgedRange, lay, type Aim } from "../crew/laying.ts";
 import { rollAt } from "../sailing/roll.ts";
 import { gunnersGraze } from "../ballistics/table.ts";
 import { GUN_KINDS, portSillAt, type GunSide, type GunSpec, type ShotKind } from "../ship/guns.ts";
-import { ensureGuns, gunsOf, type GunsState } from "./guns.ts";
+import { ensureGuns, gunsOf, type Estimate, type GunState, type GunsState, type Salvo, type SalvoFall } from "./guns.ts";
 import { overGround } from "./reckoning.ts";
-import { loose } from "./shot.ts";
+import { loose, type Fall } from "./shot.ts";
 import { atQuarters, clearedForAction, clearingLeft } from "./quarters.ts";
 import type { GameEvent } from "./types.ts";
 // world.ts imports this module too; each uses the other only inside functions, so the cycle is safe.
@@ -45,6 +54,10 @@ const MUZZLE_OUT = 1.6;
 const SMOOTH = 0.5;
 /** How long the god view keeps a shot (s). */
 const SHOT_MEMORY = 20;
+/** A gun that has not fired at her for this long (s) is laid on a fresh judgement of her range: ESTIMATE. */
+const REJUDGE_S = 300;
+/** How long the officer of the quarters waits for a broadside's last shot to fall before he judges it (s). */
+const SALVO_WAIT_S = 30;
 
 /** One shot fired: everything D5 needs to fly it, and the god view to draw it. */
 export interface Shot {
@@ -207,20 +220,93 @@ function windowIn(world: World, v: Vessel, side: GunSide, aim: Aim): number | nu
   return (a + b) / 2;
 }
 
+/** The gun captain's estimate for this target: kept, or judged afresh. */
+function estimateFor(world: World, s: GunState, target: string, range: number, skill: number): Estimate {
+  const e = s.estimate;
+  if (e && e.target === target && world.t - e.t <= REJUDGE_S) return e;
+  return (s.estimate = { target, error: judgedRange(range, skill, world.rng.normal()) / range - 1, line: 0, t: world.t, seen: 0 });
+}
+
+/** The guns corrected together from a broadside's fall: the upper deck, and the quarterdeck with the forecastle. */
+const deckOf = (g: GunSpec) => (g.deck === "upper" ? "upper" : "quarterdeck");
+
+/**
+ * Whether a shot's fall can be seen, by its gun captain or the officer of the quarters (F3). Always, for
+ * now: when smoke, fog and darkness are modelled, a ball's fall may be hidden (roadmap.md, "Gunsmoke and
+ * the fall of shot"). The umpires' call on a notional shot is never hidden.
+ */
+export function fallSeen(_world: World, _fall: Fall): boolean {
+  return true;
+}
+
+/** Take part of a judged miss out of a gun captain's estimate. */
+function correct(est: Estimate, miss: { along: number; across: number }, range: number, skill: number): void {
+  const k = correctionShare(skill, est.seen++);
+  est.error -= (k * miss.along) / range;
+  est.line -= k * miss.across;
+}
+
+/**
+ * Take in the first falls of our ship's shot: each gun firing as it bears corrects from its own; each
+ * broadside's deck is judged as a whole once its shot have all fallen (or after half a minute).
+ */
+function watchFalls(world: World, v: Vessel, st: GunsState, skill: number): GameEvent[] {
+  const g = world.gunnery, t = world.t, events: GameEvent[] = [];
+  if (g?.falls.length) {
+    const mine = g.falls.filter((f) => f.by === v.id);
+    g.falls = g.falls.filter((f) => f.by !== v.id);
+    for (const f of mine) {
+      if (f.salvo !== undefined) {
+        st.salvos?.find((x) => x.id === f.salvo)?.decks[f.deck]?.falls.push(f);
+        continue;
+      }
+      const est = st.state[f.gun]?.estimate;
+      if (!est || est.target !== f.target || f.laid !== null || !fallSeen(world, f)) continue;
+      correct(est, judgedMiss(f.along, f.across, skill, world.rng.normal(), world.rng.normal()), f.range, skill);
+    }
+  }
+  for (const salvo of st.salvos ?? []) {
+    const decks = Object.values(salvo.decks);
+    if (t - salvo.t < SALVO_WAIT_S && decks.some((d) => d.falls.length < d.guns.length)) continue;
+    const report: SalvoFall = { side: salvo.side, notional: salvo.notional, t, decks: [] };
+    for (const [deck, d] of Object.entries(salvo.decks)) {
+      const seen = d.falls.filter((f) => f.laid === null && fallSeen(world, f));
+      if (!seen.length) continue;
+      const mid = (xs: number[]) => { const s = [...xs].sort((a, b) => a - b), n = s.length; return n % 2 ? s[(n - 1) / 2]! : (s[n / 2 - 1]! + s[n / 2]!) / 2; };
+      const miss = judgedMiss(mid(seen.map((f) => f.along)), mid(seen.map((f) => f.across)), skill, world.rng.normal(), world.rng.normal());
+      const range = mid(seen.map((f) => f.range));
+      for (const gun of d.guns) {
+        const est = st.state[gun.id]?.estimate;
+        if (gun.ok && est && est.target === salvo.target) correct(est, miss, range, skill);
+      }
+      report.decks.push({ deck, along: miss.along, across: miss.across, n: seen.length });
+    }
+    salvo.t = -Infinity; // judged
+    if (report.decks.length) {
+      st.fell = report;
+      events.push({ t, type: "BroadsideFell", significance: 1, data: { ...report } });
+    }
+  }
+  if (st.salvos) st.salvos = st.salvos.filter((x) => x.t !== -Infinity);
+  return events;
+}
+
 /** Fire one gun at the moment `window`, `lag` seconds early or late: lay it, record the shot, and let it recoil. */
-function fire(world: World, v: Vessel, st: GunsState, g: GunSpec, target: Pt & { id: string }, window: number, lag: number): Shot {
+function fire(world: World, v: Vessel, st: GunsState, g: GunSpec, target: Pt & { id: string }, window: number, lag: number, salvo?: number): Shot {
   const s = st.state[g.id]!, kind = GUN_KINDS[g.kind]!, charge = s.loaded!, skill = gunnerySkill(v.ship.crew);
   const env = envOf(world), port = portAt(v, g), aim = st.aim ?? "hull";
   const range = rangeTo(port, target);
   const height = portSillAt(g, v.ship.heel, v.cls.hull.beam) + AXIS_ABOVE_SILL;
-  const judged = judgedRange(range, skill, world.rng.normal());
+  const est = estimateFor(world, s, target.id, range, skill);
+  est.t = world.t;
+  const judged = Math.max(10, range * (1 + est.error));
   const l = lay(kind, charge.shot, judged, raised(g.side, v.ship.heel), height, aim);
   const side = (u: number) => raised(g.side, rollAt(u, v.cls, v.ship, env, v.id).angle);
   const rollError = side(window + lag) - side(window);
   const lineError = LINE_ERROR * world.rng.normal(), elevationError = ELEVATION_ERROR * world.rng.normal();
   const velocity = 1 + VELOCITY_ERROR * world.rng.normal();
   const elevation = l.elevation + side(window) + rollError + elevationError;
-  const azimuth = bearingTo(port, target) + lineError;
+  const azimuth = bearingTo(port, target) + est.line + lineError;
   const shot: Shot = {
     gun: g.id, side: g.side, kind: g.kind, shot: charge.shot, blank: charge.blank, aim, target: target.id,
     t: world.t, window, readyAt: s.readyAt ?? window, x: port.x, y: port.y, height,
@@ -228,7 +314,11 @@ function fire(world: World, v: Vessel, st: GunsState, g: GunSpec, target: Pt & {
     rollError, range, judged, reach: gunnersGraze(kind, charge.shot, elevation - elevationError, height),
   };
   const muzzle = portAt(v, g, MUZZLE_OUT);
-  loose(world, v.id, { gun: g.id, target: target.id, kind: g.kind, shot: charge.shot, notional: charge.blank, at: { ...muzzle, z: height }, azimuth, elevation, carrier: overGround(v.ship, world.current), velocity });
+  loose(world, v.id, {
+    gun: g.id, side: g.side, deck: deckOf(g), target: target.id, rigging: aim === "rigging", aimHeight: aimHeight(aim, charge.shot), laid: l.laid,
+    ...(salvo !== undefined ? { salvo } : {}), origin: { x: muzzle.x, y: muzzle.y },
+    kind: g.kind, shot: charge.shot, notional: charge.blank, at: { ...muzzle, z: height }, azimuth, elevation, carrier: overGround(v.ship, world.current), velocity,
+  });
   s.stage = "cast-loose"; // recoiled in, the port empty
   s.loaded = null;
   s.load = true;
@@ -242,12 +332,13 @@ export function stepFiring(world: World): GameEvent[] {
   if (!st) return [];
   const t = world.t;
   if (st.shots) st.shots = st.shots.filter((x) => t - x.t < SHOT_MEMORY);
+  const skill = gunnerySkill(v.ship.crew);
+  const events: GameEvent[] = watchFalls(world, v, st, skill);
   if (!atQuarters(world)) { st.fire = null; st.broadside = null; }
-  if (!st.fire && !st.broadside) return [];
+  if (!st.fire && !st.broadside) return events;
   const target = gunTarget(world);
-  if (!target) return [];
-  const aim = st.aim ?? "hull", skill = gunnerySkill(v.ship.crew), arm = v.cls.armament ?? [];
-  const events: GameEvent[] = [];
+  if (!target) return events;
+  const aim = st.aim ?? "hull", arm = v.cls.armament ?? [];
   const record = (side: GunSide, shots: Shot[], broadside: boolean) => {
     if (!shots.length) return;
     st.shots = [...(st.shots ?? []), ...shots];
@@ -261,7 +352,12 @@ export function stepFiring(world: World): GameEvent[] {
     if (!guns.length) continue;
     if (st.broadside === side) {
       const lag = firingLag(skill) * world.rng.normal(); // one moment for them all
-      record(side, guns.map((g) => fire(world, v, st, g, target, window, lag)), true);
+      const id = (st.salvoCount = (st.salvoCount ?? 0) + 1);
+      const shots = guns.map((g) => fire(world, v, st, g, target, window, lag, id));
+      const salvo: Salvo = { id, side, target: target.id, notional: shots.some((x) => x.blank), t, decks: {} };
+      for (const [i, g] of guns.entries()) (salvo.decks[deckOf(g)] ??= { guns: [], falls: [] }).guns.push({ id: g.id, ok: shots[i]!.laid === null });
+      st.salvos = [...(st.salvos ?? []), salvo];
+      record(side, shots, true);
       st.broadside = null;
     } else {
       record(side, guns.map((g) => fire(world, v, st, g, target, window, firingLag(skill) * world.rng.normal())), false);
