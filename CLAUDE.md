@@ -275,7 +275,10 @@ Record new decisions in `docs/design/decisions.md` as they are made.
   `src/crew/quarter-bill.ts`, `src/orders/guns.ts`, "cast loose / run out / secure your guns",
   ports awash, `ShipFrame.guns`, help topic `gunnery`; D3 built: loading, `src/crew/gun-drill.ts`,
   `loadWith`, "load with grape", one loading at a time for each pair's crew, the day's powder
-  (`issuePowder`) and the gunner's reports; next D4, laying and firing): the roll, the guns and quarter bill, loading, firing, the shot in flight, Broke's
+  (`issuePowder`) and the gunner's reports; D4 built: laying and firing, the range table,
+  `src/crew/laying.ts`, `src/orders/firing.ts`, "fire as they bear", "fire a broadside", "aim at her
+  rigging", "cease firing", the heel's short and over, the roll's window, help topic `firing`;
+  next D5, the shot in flight): the roll, the guns and quarter bill, loading, firing, the shot in flight, Broke's
   cask at a mark (`npm start great-guns`), then a sham fight with blank powder against a
   Thames-class 32 with umpires' rulings as the damage model and a coded opposing captain, as part
   3 of working up. Research: `docs/references/gunnery.md`. No firing at derelicts.
@@ -463,9 +466,9 @@ These project-specific rules apply on top of the cycle above:
 `./scripts/test.sh unit|typecheck|trials|viz`. For a single file, `npx vitest run <path>`. Do not
 run test runners by hand when the script covers them.
 
-**Test counts** (keep these current when adding tests): 2740 in 150 files, plus 21 browser tests and
-1 live Jev test skipped by default: architecture 4, cli 214, command 1430, contact 13, core 60, crew
-153, exercise 123, inspect 39, objects 11, orders 392, present 25, sailing 95, scripts 7, sea 6, ship 46,
+**Test counts** (keep these current when adding tests): 2769 in 153 files, plus 21 browser tests and
+1 live Jev test skipped by default: architecture 4, cli 216, command 1430, contact 13, core 60, crew
+160, exercise 123, inspect 40, objects 11, orders 406, present 25, sailing 95, scripts 7, sea 6, ship 51,
 time 14, trials 40, viz 56, weather 12.
 
 Tests that are slow, costly or that call external services must be **skipped by default** and

@@ -30,7 +30,7 @@ const dur = (t: number) => {
 const store = createStore();
 const layers: Layers = {
   grid: true, wind: true, objects: true, course: true, track: true, events: true, nav: true, deadAngle: true,
-  hull: true, rig: true, sailForces: false, rudder: true, motion: true, forces: false, intent: true, ghost: false, reckoning: true, board: true, station: true, signals: true, guns: true,
+  hull: true, rig: true, sailForces: false, rudder: true, motion: true, forces: false, intent: true, ghost: false, reckoning: true, board: true, station: true, signals: true, guns: true, shots: true,
 };
 const view: View = { scaleMode: "auto", headingUp: false, follow: true, forceScale: "log", forceGain: 26, pxPerKnot: 9, rudderExaggeration: 2 };
 const replay = { playing: false, rate: 5 };
@@ -165,7 +165,7 @@ function buildGui(): void {
   const names: Record<keyof Layers, string> = {
     grid: "lat/long grid", wind: "wind and current grid", objects: "buoys and boats", course: "course, rounding arrows", track: "track", events: "event flags", nav: "mark, lay lines, lane", deadAngle: "dead angle",
     hull: "hull and heel", rig: "yards and sails", sailForces: "force on each sail", rudder: "rudder", motion: "speed and wind vectors",
-    forces: "forces by source", intent: "helm target, phase", ghost: "prediction (2 min)", reckoning: "master's reckoning", board: "working-up stations", station: "station kept", signals: "signal flags", guns: "gun ports",
+    forces: "forces by source", intent: "helm target, phase", ghost: "prediction (2 min)", reckoning: "master's reckoning", board: "working-up stations", station: "station kept", signals: "signal flags", guns: "gun ports", shots: "fall of shot (table)",
   };
   for (const k of Object.keys(names) as (keyof Layers)[]) {
     const c = L.add(layers, k).name(names[k]);
@@ -500,10 +500,13 @@ function panels(frame: Frame): void {
     for (const g of mine) if (g.loaded) shots.set(g.loaded, (shots.get(g.loaded) ?? 0) + 1);
     const held = [...shots].map(([k, n]) => `${n} ${k}`).join(", ") || "none";
     return `<div><b>${name}</b> ${count((g) => g.stage === "run-out")} out, ${count((g) => g.stage === "cast-loose")} in, ${count((g) => g.stage === "secured")} secured`
-      + `<br><span class="dim">loaded: ${held}; loading ${count((g) => !!g.loading)}; awash ${count((g) => g.awash)}</span></div>`;
+      + `<br><span class="dim">loaded: ${held}; loading ${count((g) => !!g.loading)}; ready ${count((g) => !!g.ready)}; awash ${count((g) => g.awash)}</span></div>`;
   };
   const p = s.powder;
-  gunsBox.innerHTML = side("starboard") + side("larboard") + (p ? `<div>${p.blank ? "blank" : "filled"} powder: ${p.left} of ${p.issued} rounds</div>` : "");
+  const fired = s.shots ?? [];
+  const lastFired = fired.length ? `<div>fired in the last ${Math.ceil(Math.max(...fired.map((x) => x.age)))} s: ${fired.length}`
+    + `${fired.some((x) => x.laid) ? ` (${fired.filter((x) => x.laid === "short").length} short, ${fired.filter((x) => x.laid === "over").length} over)` : ""}</div>` : "";
+  gunsBox.innerHTML = side("starboard") + side("larboard") + lastFired + (p ? `<div>${p.blank ? "blank" : "filled"} powder: ${p.left} of ${p.issued} rounds</div>` : "");
   (gunsBox.parentElement as HTMLElement).hidden = !s.guns && !p;
 
   officersPanel(frame);

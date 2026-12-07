@@ -56,6 +56,8 @@ The layer controls turn each kind of drawing on and off:
 - the gun ports: once the guns are worked, each gun at its port, a dot when cast loose (filled if
   loaded, hollow if empty), a muzzle beyond the side when run out, a ring while its crew is at work
   or loading it, blue when its port is awash (see [The great guns](gunnery.md));
+- the fall of shot: each shot of the last twenty seconds, from its muzzle to where the range table
+  says it grazes, red as laid, amber when the heel left it short, violet when it flew over;
 - the wind, true and apparent;
 - her motion: velocity, course over the ground, leeway, current;
 - the forces on sails, hull and rudder;
@@ -89,8 +91,9 @@ The layer controls turn each kind of drawing on and off:
   numbered turning points, and when she is recalled, the gate she makes for and her run in from
   it to her place under your lee. See [The ship's boats](boats.md).
 - **Guns**: shown once the guns are worked or powder is issued. For each side, how many guns are
-  run out, cast loose and secured; what they are loaded with; how many are being loaded; how many
-  are held in because their ports are awash. Then the day's powder left. See [The great
+  run out, cast loose and secured; what they are loaded with; how many are being loaded and how many
+  are ready to fire; how many are held in because their ports are awash. Then the shot fired in the
+  last seconds (how many fell short or flew over) and the day's powder left. See [The great
   guns](gunnery.md).
 - **Signals**: shown when any vessel has a hoist on her halyards. Each line names whose it is,
   where it flies (the cutter's masthead; the ship's main topgallant masthead for a signal, her

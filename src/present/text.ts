@@ -205,6 +205,7 @@ export function describeEvent(e: GameEvent, world: World): string | null {
       const shot = d.shot === "mixed" ? "" : ` with ${SHOT_NAMES[d.shot as ShotKind]}`;
       return d.side === "both" ? `Guns loaded${shot}, sir.` : `${cap(String(d.side))} guns loaded${shot}, sir.`;
     }
+    case "ShotsFired": return d.broadside ? `${cap(String(d.side))} broadside fired, sir: ${countWords(Number(d.guns))} guns.` : null; // as they bear: the guns are heard, not reported
     case "PowderLow": return `The gunner reports a quarter of the powder left, sir: ${countWords(Number(d.left))} rounds${d.blank ? " of blank" : ""}.`;
     case "PowderOut": return `The powder's all gone, sir: the gunner has no more ${d.blank ? "blank" : "filled"} cartridges.`;
     case "PortsAwash": return `The ${d.side} ports are under at every roll, sir: we cannot open them. ${cap(countWords(Number(d.guns)))} guns of the ${d.side} battery are in.`;

@@ -6,7 +6,7 @@ up when something needs your attention.
 
 The game is at an early stage: one ship, sailing alone, and sea trials round buoys, singly or
 all on one sea (working up), the hoy and the cutter. Gunnery is being built (the guns can be cast
-loose, loaded and run out so far); a sham fight and the fog of war come later (`docs/design/roadmap.md`).
+loose, loaded, run out and fired so far); a sham fight and the fog of war come later (`docs/design/roadmap.md`).
 
 Everything here is also in the game. Type `help` for a quick reference and the list of topics,
 and `help <topic>` (for example `help officers`) for one subject. Each topic names its page here.
@@ -31,8 +31,8 @@ and `help <topic>` (for example `help officers`) for one subject. Each topic nam
    and what you are told when her flags cannot be read.
 11. [Follow the cutter](boat-ahead.md): the exercise of sending the cutter ahead and following
    her, and how it is judged.
-12. [The great guns](gunnery.md): casting loose, loading, running out and securing the guns at
-   quarters; the shot, the day's powder, and ports that go under as she heels and rolls.
+12. [The great guns](gunnery.md): casting loose, loading, running out, laying and firing the guns at
+   quarters; the shot, the day's powder, the heel and the roll, and ports that go under.
 13. [Working up](working-up.md): every trial on one sea, sailed in the order you choose.
 14. [Reading the status line](status.md): what each part of the status line and the reports
    means.

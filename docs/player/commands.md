@@ -31,6 +31,7 @@ Type help <topic> for any of these:
   signals    the cutter's flag signals, who reads them, and what happens when they cannot be read
   follow     the exercise: hoist out the cutter, follow her and her signals, recall and hoist her in
   gunnery    cast loose, load, run out and secure the guns; shot, powder, ports awash
+  firing     fire as they bear, a broadside, aim at hull or rigging; heel and roll
   working-up every trial on one sea, in the order you choose: begin, give up, the day's results
   status     what each part of the status line and the reports means
   speech     plain speech, the three tiers, keys, 'I don't understand'
@@ -496,14 +497,14 @@ More: docs/player/boat-ahead.md
 
 ## help gunnery: The great guns
 
-Also found by: guns, gun, cannon, battery, broadside, loose, run, ports, awash, carronade, carronades, load, loading, shot, grape, canister, powder, cartridge, gunner. The guide's page: [The great guns](gunnery.md).
+Also found by: guns, gun, cannon, battery, loose, run, ports, awash, carronade, carronades, load, loading, shot, grape, canister, powder, cartridge, gunner. The guide's page: [The great guns](gunnery.md).
 
 ```text
 THE GREAT GUNS
 
 Apollo carries 44 guns: 26 long 18-pounders on the upper deck, 13 a side, and on the quarterdeck
 and forecastle 4 long 9-pounders and 14 32-pounder carronades. So far they can be cast loose,
-loaded, run out and secured; firing comes next.
+loaded, run out and secured; help firing for firing them.
 
   cast loose your guns        (or cast loose, cast loose the starboard guns). About a minute:
                               "Guns cast loose, sir"
@@ -537,6 +538,43 @@ her roll cannot be opened. "The starboard ports are under at every roll, sir: we
 A gun run out through it is run in, and runs out again of its own accord when the port is clear.
 The upper-deck sills stand 7 ft 6 in above the water, under at about 21 degrees of heel and roll:
 under a press of sail in a fresh breeze with a sea running, shorten sail to bring her upright.
+More: docs/player/gunnery.md
+```
+
+## help firing: Firing the guns
+
+Also found by: fire, broadside, bear, aim, cease, heel, roll, elevation, range. The guide's page: [Firing the guns](gunnery.md).
+
+```text
+FIRING THE GUNS
+
+  fire as they bear           the standing order: each gun fires as soon as it is loaded, run out
+                              and pointed, and she lies in its arc (about 25 degrees either side
+                              of the beam). "No gun bears on her yet" if none does
+  fire a broadside            (or fire the starboard broadside, give her a broadside): every gun
+                              of that side that is ready fires together, once
+  aim at her rigging          (or aim high, aim at her masts) fire for her spars and canvas
+  aim at her hull             (or aim low) the default
+  cease firing                (or cease fire, hold your fire)
+
+The guns need something to fire at: the mark in the great-guns exercise, or the ship in the sham
+fight, both to come. Until then: "There's nothing to fire at, sir."
+
+A gun's captain lays his gun by the range table for the range he judges, and misjudges it more
+the farther she is. The heel tilts the guns with the deck, and the carriage gives only about 9
+degrees up and 4 down: heeled toward her, the low side cannot reach far and falls short; heeled
+away, the high side cannot depress onto her close aboard and fires over.
+
+In a seaway he waits for the roll: for her hull, as she comes upright; for her rigging, as his
+side rises, once a roll. A few seconds' wait at most, and none in a smooth sea. Fired early or
+late, the roll throws the shot high or low; a well-drilled crew errs less. A broadside fires in
+one moment with one error for every gun; firing as they bear, each gun takes its own moment. A
+gun fired recoils, and is sponged, loaded and run out again while it is wanted out: a round in
+two minutes for an average crew, about 70 seconds for a crack one.
+
+status names the target and the standing order. In the god view, the "fall of shot (table)"
+layer draws each shot to where the table says it grazes: red as laid, amber when the heel left
+it short, violet when it flew over.
 More: docs/player/gunnery.md
 ```
 

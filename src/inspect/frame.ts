@@ -303,6 +303,27 @@ export interface GunFrame {
   blank?: true;
   /** Its crew is loading it. */
   loading?: true;
+  /** Run out, loaded and pointed: ready to fire (D4). */
+  ready?: true;
+}
+
+/** A shot fired in the last few seconds (D4): from its muzzle along its line to where the gunner's table says it grazes. */
+export interface ShotFrame {
+  gun: string;
+  side: GunSide;
+  x: number;
+  y: number;
+  /** The line of fire (deg true), the elevation to the horizon (deg), and the table's graze (m). */
+  azimuth: number;
+  elevation: number;
+  reach: number;
+  /** The true range to the target (m). */
+  range: number;
+  aim: "hull" | "rigging";
+  laid: "short" | "over" | null;
+  blank: boolean;
+  /** Seconds since it was fired. */
+  age: number;
 }
 
 /** The day's allowance of powder, in rounds (D3). */
@@ -329,6 +350,8 @@ export interface ShipFrame {
   guns?: GunFrame[];
   /** The day's powder, once an allowance is issued (added 2026-12-06, gunnery.md D3). */
   powder?: PowderFrame;
+  /** The shot she fired in the last few seconds (added 2026-12-06, gunnery.md D4; absent when none). */
+  shots?: ShotFrame[];
   /** A boat away under her officer: how her flags show to our ship's glass (added 2026-12-06, G3; absent for our ship). */
   sight?: SightFrame;
   /**
@@ -567,6 +590,7 @@ function gunFrames(world: World, v: Vessel): GunFrame[] | null {
       id: g.id, kind: g.kind, side: g.side, deck: g.deck, number: g.number, x: g.x,
       stage: s.stage, to: loading ? null : s.busy?.to ?? null, awash: portAwash(world, v, g),
       ...(s.loaded ? { loaded: s.loaded.shot } : {}), ...(s.loaded?.blank ? { blank: true as const } : {}), ...(loading ? { loading: true as const } : {}),
+      ...(s.stage === "run-out" && s.loaded && !s.busy && (s.readyAt ?? 0) <= world.t + 1e-9 ? { ready: true as const } : {}),
     };
   });
 }
@@ -597,6 +621,7 @@ function shipFrame(world: World, v: Vessel): ShipFrame {
     ...(hoists.length ? { hoists } : {}),
     ...(sight ? { sight } : {}),
     ...(guns ? { guns } : {}),
+    ...(v.guns?.shots?.length ? { shots: v.guns.shots.map((x) => ({ gun: x.gun, side: x.side, x: x.x, y: x.y, azimuth: x.azimuth, elevation: x.elevation, reach: x.reach, range: x.range, aim: x.aim, laid: x.laid, blank: x.blank, age: world.t - x.t })) } : {}),
     ...(v.guns?.powder ? { powder: { left: v.guns.powder.left, issued: v.guns.powder.issued, blank: v.guns.powder.blank } } : {}),
     pose: { x: ship.x, y: ship.y, heading: ship.heading, heel: ship.heel, ...(roll.amplitude ? { roll: roll.angle } : {}) },
     motion: {

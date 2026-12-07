@@ -10,6 +10,7 @@ import { slip, stepMotion } from "../objects/motion.ts";
 import { holdLashed, stepGrapple, type GrappleState } from "./grapnels.ts";
 import { engaged, stepQuarters, type Quarters } from "./quarters.ts";
 import { stepGuns, type GunsState } from "./guns.ts";
+import { stepFiring } from "./firing.ts";
 import { holdBoat, stepBoatWork, type BoatRope } from "./boats.ts";
 import { commandBoat, meantClose, type BoatOfficer, type Said } from "./boat-officer.ts";
 import { createBoats, type BoatsState } from "../crew/boats.ts";
@@ -354,6 +355,7 @@ export function stepWorld(world: World): GameEvent[] {
   events.push(...stepGrapple(world));
   events.push(...stepQuarters(world));
   events.push(...stepGuns(world));
+  events.push(...stepFiring(world));
   events.push(...stepBoatWork(world));
   for (const e of hailed) events.push({ t, ...e });
   events.push(...signalled);
@@ -564,7 +566,7 @@ const SQUARE_GROUPS = ["fore", "main", "mizzen"] as const;
  * under the master's pilotage, the start crossed, the station taken. Normal auto-pause lets these
  * pass; aggressive auto-pause stops for them as for anything else.
  */
-const ROUTINE_EVENTS = new Set(["SailPlanSet", "ManoeuvreCompleted", "MarkRounded", "GatePassed", "StartCrossed", "StationTaken", "SailShifted", "ClearedForAction", "GunsCastLoose", "GunsRunOut", "GunsSecured", "GunsLoaded"]);
+const ROUTINE_EVENTS = new Set(["SailPlanSet", "ManoeuvreCompleted", "MarkRounded", "GatePassed", "StartCrossed", "StationTaken", "SailShifted", "ClearedForAction", "GunsCastLoose", "GunsRunOut", "GunsSecured", "GunsLoaded", "ShotsFired"]);
 /**
  * Orders that end in a settled state the ship simply keeps: sail set, a course steadied on, a tack
  * or wear done, hove to. Orders with an objective (a mark, a distance, the course) end in a decision,

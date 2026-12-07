@@ -22,6 +22,7 @@ import { workInHand, type StepKind } from "../crew/sail-handling.ts";
 import { bearingTo, rangeTo } from "../core/relative.ts";
 import { atQuarters, clearedForAction, clearingLeft } from "../orders/quarters.ts";
 import { gunsOf, type GunStage } from "../orders/guns.ts";
+import { gunTarget, targetName } from "../orders/firing.ts";
 import { boatsReport } from "../orders/boats.ts";
 
 export interface CaptainView {
@@ -154,6 +155,8 @@ function gunsWords(world: World): string {
   const s = sideWords("starboard"), l = sideWords("larboard");
   let out = "";
   if (s && l && !(s === "secured" && l === "secured")) out = s === l ? `; guns ${s}` : `; starboard guns ${s}${s.includes(",") || l.includes(",") ? ";" : ","} larboard ${l}`;
+  const target = gunTarget(world);
+  if (guns.fire && target) out += `; firing as they bear at ${targetName(target.name)}${guns.aim === "rigging" ? "'s rigging" : ""}`;
   const p = guns.powder;
   if (p) out += p.left > 0 ? `; ${p.blank ? "blank " : ""}powder for ${p.left} rounds of ${p.issued}` : `; no ${p.blank ? "blank " : ""}powder left`;
   return out;

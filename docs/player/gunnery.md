@@ -2,15 +2,16 @@
 
 # The great guns
 
-In the game: `help gunnery` (or `help guns`).
+In the game: `help gunnery` (or `help guns`), and `help firing`.
 
 Apollo carries 44 guns: 26 long 18-pounders on her upper deck, 13 a side; on the quarterdeck 2
 long 9-pounders and 10 32-pounder carronades (short, light guns of great weight of shot, for close
 range); on the forecastle 2 long 9-pounders and 4 carronades. The guns on each side are numbered
 from forward on each deck, so the foremost on the upper deck is "number one".
 
-So far the guns can be cast loose, loaded, run out and secured. Firing comes next, then firing at a
-mark, then a sham fight with blank powder against a lesser frigate (`docs/design/gunnery.md`).
+The guns can be cast loose, loaded, run out, laid and fired. Where the shot truly falls comes next,
+then firing at a mark, then a sham fight with blank powder against a lesser frigate
+(`docs/design/gunnery.md`).
 
 ## The words of command
 
@@ -54,6 +55,55 @@ wad. Then it is run out, and pointed and fired (firing comes next).
   sham fight to come.)
 - **Housed loaded.** Securing the guns does not draw their charges: a ship kept her guns loaded.
 
+## Firing
+
+- `fire as they bear` (or `fire as you bear`). The standing order, as Broke gave it: each gun fires
+  as soon as it is loaded, run out and pointed and she lies in its arc. "Fire as they bear, aye aye,
+  sir. No gun bears on her yet," if none does.
+- `fire a broadside` (or `fire the starboard broadside`, `give her a broadside`). Every gun of the
+  side she lies on (or the side named) that is ready fires at one moment, once. "Starboard
+  broadside fired, sir: twenty-two guns." If none is loaded and run out, or none bears, you are told.
+- `aim at her rigging` (or `aim high`, `aim at her masts`) and `aim at her hull` (or `aim low`, the
+  default).
+- `cease firing` (or `cease fire`, `hold your fire`).
+
+The guns need something to fire at. The great-guns exercise gives them a mark and the sham fight a
+ship; until those come, "There's nothing to fire at, sir."
+
+**The arc.** A gun can be trained with handspikes about 25 degrees forward or aft of the beam.
+Outside that she does not bear.
+
+**Laying by the table.** Each gun's captain judges the range by eye and lays his gun by the range
+table, as gunners did (Adye's: a long 18-pounder grazes at 1,200 yards laid at 2 degrees, 1,600 at
+4, 2,150 at 7). He misjudges the range more the farther she is: about one part in seven at a
+thousand metres for an average crew, less for a well-drilled one.
+
+**The heel.** The guns are fixed to the deck, so the heel tilts them with it, and the carriage can
+raise a gun only about 9 degrees and lower it only about 4.
+
+- Heeled toward her, the low side points down. Its captains make up the heel with elevation, but
+  past the carriage's limit they cannot, and a far target is out of reach: the shot falls short.
+  Heeled 10 degrees, the low side's guns can lie no higher than level.
+- Heeled away from her, the high side points up. It reaches farther, but close aboard it cannot be
+  depressed enough, and its shot flies over her hull into her rigging.
+
+Choose the side, or shorten sail to bring her upright.
+
+**The roll.** In a seaway a gun's captain waits for the right moment in the roll:
+
+- for her hull, as the ship comes upright ("when the vessel is nearest on an even keel"), twice a
+  roll;
+- for her rigging, as his side rises, once a roll.
+
+A frigate rolls in about eight seconds, so the wait is a few seconds at most; in a smooth sea there
+is none. He fires a little early or late, and the roll at that moment throws the shot high or low:
+a well-drilled crew errs less. A broadside fires at one moment, with the same error for every gun.
+Firing as they bear, each gun takes its own moment.
+
+**The round.** A gun fired recoils inboard. Its crew sponge it, load it, run it out and point it
+again while it is wanted out: two minutes for an average crew at a long 18-pounder, about 100
+seconds for a well-drilled one, about 70 for a crack one.
+
 ## The powder
 
 In an exercise the Port Admiral issues a day's allowance of powder: so many rounds a gun, blank for
@@ -96,11 +146,15 @@ guns stand higher and are seldom troubled.
 
 ## What you see
 
-- `status` names the guns once they are worked, what they hold, and the powder: "At quarters,
-  cleared for action; starboard guns run out, loaded with grape; larboard cast loose, loaded with
-  double shot; blank powder for 11 rounds of 55".
+- `status` names the guns once they are worked, what they hold, the standing order to fire and
+  the powder: "At quarters, cleared for action; starboard guns run out, loaded with grape; larboard
+  cast loose, loaded with double shot; firing as they bear at the Circe's rigging; blank powder for
+  11 rounds of 55".
 - In the god view (`--viz`), the "gun ports" layer marks each gun at its port: a dot when cast
   loose (filled if loaded, hollow if empty), a muzzle beyond the side when run out, a ring while its
-  crew is at work or loading it, blue when its port is awash. The Guns panel counts each side's guns
-  by stage, what they are loaded with, how many are loading and how many are held in by the sea,
-  and the powder left. The chart of heel shows heel and roll together.
+  crew is at work or loading it, blue when its port is awash. The "fall of shot (table)" layer draws
+  each shot of the last twenty seconds from its muzzle to where the range table says it grazes: red
+  as laid, amber when the heel left it short, violet when it flew over, faint for blank. (Where the
+  shot truly falls comes next.) The Guns panel counts each side's guns by stage, what they are
+  loaded with, how many are loading, ready and held in by the sea, the shot just fired, and the
+  powder left. The chart of heel shows heel and roll together.

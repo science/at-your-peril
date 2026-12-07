@@ -6,6 +6,10 @@ import { describe, expect, it } from "vitest";
 import { SCENARIOS } from "../../src/cli/scenarios.ts";
 import { createSession, execute, type Session } from "../../src/cli/session.ts";
 import { issuePowder } from "../../src/orders/guns.ts";
+import { setGunTarget } from "../../src/orders/firing.ts";
+import { addVessel, ours } from "../../src/orders/world.ts";
+import { APOLLO } from "../../src/ship/classes/apollo.ts";
+import { F5_WEATHERLINESS } from "../orders/support.ts";
 
 const say = (s: Session, line: string) => execute(s, line).join("\n");
 
@@ -56,6 +60,39 @@ describe("the great guns, through the REPL", () => {
     say(s, "run out your guns");
     expect(say(s, "wait 5")).toMatch(/The powder's all gone, sir: the gunner has no more filled cartridges\./);
     expect(say(s, "load with grape")).toMatch(/We've no powder left, sir\./);
+  });
+
+  it("fires as they bear, a broadside, aims and ceases firing, and says what she is firing at (D4)", () => {
+    const s = createSession(SCENARIOS.demo!.create(1));
+    expect(say(s, "fire as they bear")).toMatch(/We're not at quarters, sir/);
+    say(s, "beat to quarters");
+    for (let i = 0; i < 10 && !/cleared for action/.test(say(s, "status")); i++) say(s, "wait 11");
+    expect(say(s, "fire a broadside")).toMatch(/There's nothing to fire at, sir\./);
+    const w = s.clock.world, me = ours(w).ship, h = (me.heading * Math.PI) / 180;
+    // a ship 800 m on her starboard beam
+    addVessel(w, { id: "target", cls: APOLLO, name: "Target", preset: "bare poles", heading: me.heading, speedKn: 0, x: me.x + 800 * Math.cos(h), y: me.y - 800 * Math.sin(h), weatherliness: F5_WEATHERLINESS });
+    setGunTarget(w, "target");
+    expect(say(s, "fire a broadside")).toMatch(/The starboard guns aren't loaded and run out, sir\./);
+    expect(say(s, "fire as they bear")).toMatch(/Fire as they bear, aye aye, sir\. No gun bears on her yet\./);
+    expect(say(s, "status")).toMatch(/firing as they bear at the Target/);
+    expect(say(s, "aim at her rigging")).toMatch(/Aim at her rigging, aye aye, sir\./);
+    expect(say(s, "status")).toMatch(/firing as they bear at the Target's rigging/);
+    expect(say(s, "cease firing")).toMatch(/Cease firing, aye aye, sir\./);
+    expect(say(s, "cease firing")).toMatch(/We're not firing, sir\./);
+    say(s, "aim at her hull");
+    say(s, "run out the starboard guns");
+    say(s, "wait 4");
+    expect(say(s, "fire a broadside")).toMatch(/Fire a broadside, aye aye, sir!/);
+    expect(say(s, "wait 1")).toMatch(/Starboard broadside fired, sir: twenty-two guns\./);
+  });
+
+  it("reads the ways of saying fire, aim and cease", () => {
+    const s = createSession(SCENARIOS.demo!.create(1));
+    for (const line of ["fire as they bear", "fire as you bear", "fire as the guns bear", "fire a broadside", "fire the starboard broadside", "fire broadside", "give her a broadside", "give her the larboard broadside"]) {
+      expect(say(s, line), line).toMatch(/not at quarters/);
+    }
+    for (const line of ["aim at her hull", "aim for the hull", "aim at her rigging", "aim high", "aim low", "aim at her masts"]) expect(say(s, line), line).toMatch(/^Aim at her (hull|rigging), aye aye, sir\./);
+    for (const line of ["cease firing", "cease fire", "hold your fire", "stop firing"]) expect(say(s, line), line).toMatch(/We're not firing, sir\./);
   });
 
   it("reads the ways of saying load", () => {

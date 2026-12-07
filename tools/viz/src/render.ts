@@ -19,6 +19,8 @@ export interface Layers {
   reckoning?: boolean;
   /** Each gun's port, by its stage (absent in older saved settings: drawn). */
   guns?: boolean;
+  /** The shot fired in the last seconds, to where the gunner's table says it grazes (absent in older saved settings: drawn). */
+  shots?: boolean;
   /** Working up: each station's place and how it stands (absent in older saved settings: drawn). */
   board?: boolean;
   /** Keeping station: the point the master steers for and his reckoning of her (absent in older saved settings: drawn). */
@@ -183,6 +185,7 @@ export function draw(s: Scene, d: DrawInput): void {
   if (L.intent) drawIntent(s, c, ship);
   if (L.motion) drawMotion(s, c, frame, ship, view, (ship.dims.lwl / 2) * ds);
   if (L.forces) drawForces(s.overlay, c, ship, P, view);
+  if (L.shots !== false) drawShots(s, c, ship);
 
   // Every other vessel (a boat hoisted out): her hull and rig at our ship's scale, and her name.
   for (const other of frame.ships.slice(1)) {
@@ -683,6 +686,23 @@ function drawGuns(g: Graphics, ship: ShipFrame, P: (bx: number, by: number) => P
     if (gun.to || gun.loading) g.circle(port.x, port.y, 3).stroke({ width: 1, color });
     else if (gun.loaded) g.circle(port.x, port.y, 1.8).fill({ color });
     else g.circle(port.x, port.y, 1.8).stroke({ width: 1, color });
+  }
+}
+
+/**
+ * The shot fired in the last seconds (gunnery.md, D4): a line from each muzzle along its line of fire to
+ * where the gunner's table says it grazes, with a ring there, fading as it ages. Red for a gun that
+ * reached as laid, amber when the heel left it short, violet when it flew over; faint for blank. Where
+ * the shot truly falls is D5's.
+ */
+function drawShots(s: Scene, c: Camera, ship: ShipFrame): void {
+  for (const shot of ship.shots ?? []) {
+    const alpha = Math.max(0.1, 1 - shot.age / 20) * (shot.blank ? 0.5 : 1);
+    const color = shot.laid === "short" ? 0xffa94d : shot.laid === "over" ? 0xb197fc : COLORS.gunOut;
+    const a = worldToScreen(c, shot), az = (shot.azimuth * Math.PI) / 180;
+    const b = worldToScreen(c, { x: shot.x + shot.reach * Math.sin(az), y: shot.y + shot.reach * Math.cos(az) });
+    s.overlay.moveTo(a.x, a.y).lineTo(b.x, b.y).stroke({ width: 1, color, alpha });
+    s.overlay.circle(b.x, b.y, 3).stroke({ width: 1, color, alpha });
   }
 }
 

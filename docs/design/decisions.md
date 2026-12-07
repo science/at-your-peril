@@ -3,6 +3,38 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-06 (D4: laying and firing)
+
+- **The gun's captain lays by the range table, not by the true flight.** Adye's first grazes
+  (`grazeRange`, `elevationFor`) are what a gunner had; D5's trajectory will be the truth, calibrated
+  to the same figures, so a gun laid by the table lands about where the table says when nothing else
+  is wrong. The long gun's point blank (400 yd) is an estimate, as are the 12- and 9-pounder's
+  tables (the 18-pounder's at 0.95 and 0.9) and canister's range (0.4 of round shot); the table is
+  carried on past its last row to the carriage's 9 degrees.
+- **The judged range errs by about 5% plus 10% a kilometre,** times the drill's pace (estimates).
+- **The heel tilts the gun with its side of the deck; the carriage gives 9 up and 4 down.** Past that
+  the shot is laid "short" (the low side, a far target) or "over" (the high side, close aboard).
+  The gun's height is its port's sill, as heeled, plus a foot.
+- **The window in the roll is a crossing of the side's level,** found exactly between steps (the
+  roll is a pure function of time): for her hull at either crossing, twice a roll; for her rigging
+  only as the side rises, once a roll. So the Apollo, rolling in about 8 s, waits at most about 4 s
+  for the hull and 8 s for the rigging, and on average half that. This is less than the plan's
+  "about 15 s" example, which assumed a slower roll; it follows from the sourced 8 s period. Below
+  half a degree of roll there is no wait.
+- **He fires early or late by 0.6 s times the drill's pace** (an estimate), and the roll in that
+  time is added to the elevation (`Shot.rollError`). A broadside draws one moment for all its guns.
+- **Pointing is the round's last 15 s** after running out (`GunState.readyAt`), so a gun firing as
+  it bears fires a round every two minutes for an average crew.
+- **A broadside order fires once,** at the next window, every gun of the side that is ready and bears;
+  a gun still loading misses it. "Fire as they bear" stands until "cease firing" or the retreat.
+- **The arc is 25 degrees either side of the beam** for every gun (the D2 addendum's inference).
+- **Only the broadside is reported;** guns firing as they bear are heard, not reported, and the
+  officers' remarks on the firing come with D10.
+- **The target is named in code for now** (`setGunTarget`): the mark (D6) and the *Circe* (D11)
+  will set it. The hoy and our own boats are never targets.
+- **The shot is recorded for 20 s** on the guns' state for the god view (`ShipFrame.shots`), with
+  everything D5 needs to fly it.
+
 ## 2026-12-06 (out of irons, and the master who doubts a tack)
 
 - **The user's decisions:** `out-of-irons.md` approved with every recommendation: after filling

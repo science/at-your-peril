@@ -1,9 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { snapshot, FRAME_VERSION } from "../../src/inspect/frame.ts";
 import { issueOrder } from "../../src/orders/orders.ts";
-import { cloneWorld, createWorld, DEFAULT_ORIGIN, envOf, stepWorld, ours } from "../../src/orders/world.ts";
+import { addVessel, cloneWorld, createWorld, DEFAULT_ORIGIN, envOf, stepWorld, ours } from "../../src/orders/world.ts";
 import { rollAt } from "../../src/sailing/roll.ts";
 import { issuePowder, loadWith, runOut } from "../../src/orders/guns.ts";
+import { fireBroadside, setGunTarget } from "../../src/orders/firing.ts";
 import { beatToQuarters, CLEAR_FOR_ACTION } from "../../src/orders/quarters.ts";
 import { createObject } from "../../src/objects/objects.ts";
 import { APOLLO } from "../../src/ship/classes/apollo.ts";
@@ -71,6 +72,30 @@ describe("the god-view frame", () => {
     guns = snapshot(w).ships[0]!.guns!;
     expect(guns.every((g) => g.loaded === "grape" && g.blank === true && !g.loading)).toBe(true);
     expect(snapshot(w).ships[0]!.powder).toEqual({ left: 44, issued: 88, blank: true });
+  });
+
+  it("shows the shot fired in the last seconds, each from its muzzle along its line to where the table says it grazes, and the guns ready to fire (gunnery.md, D4)", () => {
+    const w = frigateAtSea({ preset: "bare poles", windKn: 10, heading: 90, speedKn: 0 });
+    beatToQuarters(w);
+    sail(w, CLEAR_FOR_ACTION + 1);
+    w.sea.waveHeight = 0;
+    const me = ours(w).ship;
+    addVessel(w, { id: "target", cls: APOLLO, name: "Target", preset: "bare poles", heading: 90, speedKn: 0, x: me.x, y: me.y - 900, weatherliness: F5_WEATHERLINESS });
+    setGunTarget(w, "target");
+    expect(snapshot(w).ships[0]!.shots).toBeUndefined();
+    runOut(w, "starboard");
+    sail(w, 300);
+    expect(snapshot(w).ships[0]!.guns!.filter((g) => g.ready)).toHaveLength(22);
+    fireBroadside(w);
+    sail(w, 2);
+    const shots = snapshot(w).ships[0]!.shots!;
+    expect(shots).toHaveLength(22);
+    expect(shots[0]).toMatchObject({ side: "starboard", aim: "hull", laid: null });
+    expect(shots[0]!.azimuth).toBeGreaterThan(150);
+    expect(shots[0]!.azimuth).toBeLessThan(210);
+    expect(shots[0]!.reach).toBeGreaterThan(500);
+    expect(shots[0]!.age).toBeGreaterThan(0);
+    expect(JSON.parse(JSON.stringify(shots))).toEqual(shots);
   });
 
   it("shows the station kept: the point he steers for, his reckoning of her against the truth, the speed he wants and his spill (keeping-station.md, K7)", () => {

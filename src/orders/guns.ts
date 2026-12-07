@@ -28,9 +28,12 @@
  *   left and when it is gone; then guns ordered out are run out empty. Without an allowance the
  *   magazine is not counted (stores are out of scope).
  *
- * Laying and firing come in D4.
+ * Laying and firing are `firing.ts` (D4): a gun fired recoils in, empty, and is loaded and run out
+ * again by the machinery here while it is still wanted out.
  */
-import { CAST_LOOSE_S, LOAD_S, RUN_OUT_S, SECURE_S, crewPace, drillPace, gunnerySkill } from "../crew/gun-drill.ts";
+import { CAST_LOOSE_S, LOAD_S, POINT_S, RUN_OUT_S, SECURE_S, crewPace, drillPace, gunnerySkill } from "../crew/gun-drill.ts";
+import type { Aim } from "../crew/laying.ts";
+import type { Shot } from "./firing.ts";
 import { quarterBill, type QuarterBill } from "../crew/quarter-bill.ts";
 import { rollAt } from "../sailing/roll.ts";
 import { GUN_KINDS, portSillAt, type GunSide, type GunSpec, type ShotKind } from "../ship/guns.ts";
@@ -62,6 +65,8 @@ export interface GunState {
   loaded: Charge | null;
   /** The stage its crew is working toward now (or the charge they are loading), and when they will have it. */
   busy: { to: GunStage; until: number; load?: Charge } | null;
+  /** Run out loaded: when it will be primed and pointed, ready to fire (D4; absent: ready). */
+  readyAt?: number;
 }
 
 /** The day's allowance of powder, in cartridges (one a round). */
@@ -84,6 +89,16 @@ export interface GunsState {
   men?: Record<string, number>;
   /** The side each crew loaded last, so that it serves its pair turn about. */
   last?: Record<string, GunSide>;
+  /** What the guns are fired at: a vessel's or a sea object's id (D4). */
+  target?: string;
+  /** The standing order to fire as they bear. */
+  fire?: "as-they-bear" | null;
+  /** A broadside ordered, to be fired at the next moment in the roll. */
+  broadside?: GunSide | null;
+  /** Where they aim: her hull (the default) or her rigging. */
+  aim?: Aim;
+  /** The shot fired in the last few seconds, for the god view. */
+  shots?: Shot[];
 }
 
 export type GunsAnswer =
@@ -109,7 +124,7 @@ function freshGuns(v: Vessel): GunsState {
   return { state, awash: { larboard: 0, starboard: 0 } };
 }
 
-function ensureGuns(v: Vessel): GunsState {
+export function ensureGuns(v: Vessel): GunsState {
   return (v.guns ??= freshGuns(v));
 }
 
@@ -126,7 +141,7 @@ function billOf(cls: ShipClass): QuarterBill {
 const crewOf = (v: Vessel, g: GunSpec) => billOf(v.cls).crewOf[g.id]!;
 
 /** Time over a step at this gun against an average full crew's; null if too few men are left to work it. */
-function gunPace(v: Vessel, st: GunsState, g: GunSpec): number | null {
+export function gunPace(v: Vessel, st: GunsState, g: GunSpec): number | null {
   const crew = crewOf(v, g), full = billOf(v.cls).groups.find((x) => x.id === crew)!.men;
   const men = crewPace(st.men?.[crew] ?? full, full);
   return men === null ? null : men * drillPace(gunnerySkill(v.ship.crew));
@@ -294,6 +309,8 @@ export function stepGuns(world: World): GameEvent[] {
       } else {
         s.stage = s.busy.to;
         if (s.stage === s.want) reached.add(s.stage);
+        const pace = gunPace(v, st, g);
+        if (s.stage === "run-out" && s.loaded && pace !== null) s.readyAt = t + POINT_S * GUN_KINDS[g.kind]!.drill * pace;
       }
       s.busy = null;
     }

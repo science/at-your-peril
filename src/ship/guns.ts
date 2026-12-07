@@ -115,3 +115,57 @@ export type ShotKind = "round" | "double" | "bar" | "chain" | "grape" | "caniste
 export const SHOT_NAMES: Record<ShotKind, string> = {
   round: "round shot", double: "double shot", bar: "bar shot", chain: "chain shot", grape: "grape", canister: "canister",
 };
+
+/*
+ * The gunner's range table (docs/references/gunnery.md, section 4.3): the first graze in yards by the
+ * gun's elevation to the horizon, a full charge. It is what the gun's captain lays by; the shot's own
+ * flight comes in D5, calibrated to the same figures.
+ * - Long guns: Adye's "Ranges with Sea Service Iron Guns, 1796", a third charge: 2 degrees 1,200 yd, 4
+ *   1,600, 7 2,150. The point blank (level) is not in the table: 400 yd, an ESTIMATE. Past 7 degrees the
+ *   last step is carried on. The 12- and 9-pounder have no figures: the 18-pounder's, a little shorter
+ *   for the lighter ball's drag (ESTIMATE).
+ * - Carronades: Adye's "Ranges with Carronades, 1798", a twelfth charge, point blank to 5 degrees.
+ * - Other shot (Adye's ratios to single round shot at the same elevation and charge): double shot 0.5,
+ *   bar or chain 0.8, grape 0.67; canister 0.4 (ESTIMATE).
+ * Below the level a gun's shot grazes where its line meets the water, from the gun's height.
+ */
+const LONG_GRAZE: readonly [number, number][] = [[0, 400], [2, 1200], [4, 1600], [7, 2150], [10, 2700]];
+const RANGE_TABLES: Record<string, { points: readonly [number, number][]; scale: number }> = {
+  "long-18": { points: LONG_GRAZE, scale: 1 },
+  "long-12": { points: LONG_GRAZE, scale: 0.95 },
+  "long-9": { points: LONG_GRAZE, scale: 0.9 },
+  "carronade-32": { points: [[0, 330], [1, 560], [2, 830], [3, 900], [4, 970], [5, 1087], [10, 1672]], scale: 1 },
+  "carronade-24": { points: [[0, 300], [1, 500], [2, 780], [3, 870], [4, 920], [5, 1050], [10, 1700]], scale: 1 },
+};
+const SHOT_RANGE: Record<ShotKind, number> = { round: 1, double: 0.5, bar: 0.8, chain: 0.8, grape: 0.67, canister: 0.4 };
+const YARD = 0.9144;
+const RAD = Math.PI / 180;
+
+function tableOf(kind: GunKind, shot: ShotKind): { points: readonly [number, number][]; scale: number } {
+  const t = RANGE_TABLES[kind.id];
+  if (!t) throw new Error(`no range table for ${kind.id}`);
+  return { points: t.points, scale: t.scale * SHOT_RANGE[shot] * YARD };
+}
+
+/** Where a shot laid at `elevation` degrees to the horizon first grazes the water (m), from a gun `height` m above it. */
+export function grazeRange(kind: GunKind, shot: ShotKind, elevation: number, height: number): number {
+  const { points, scale } = tableOf(kind, shot);
+  const level = points[0]![1] * scale;
+  if (elevation <= 0) return elevation < 0 ? Math.min(level, height / Math.tan(-elevation * RAD)) : level;
+  for (let i = 1; i < points.length; i++) {
+    const [e0, r0] = points[i - 1]!, [e1, r1] = points[i]!;
+    if (elevation <= e1 || i === points.length - 1) return (r0 + ((r1 - r0) * (elevation - e0)) / (e1 - e0)) * scale;
+  }
+  return level;
+}
+
+/** The elevation to the horizon (deg) that grazes at `range` m: the table read backwards. */
+export function elevationFor(kind: GunKind, shot: ShotKind, range: number, height: number): number {
+  const { points, scale } = tableOf(kind, shot);
+  if (range <= points[0]![1] * scale) return -Math.atan(height / range) / RAD;
+  for (let i = 1; i < points.length; i++) {
+    const [e0, r0] = points[i - 1]!, [e1, r1] = points[i]!;
+    if (range <= r1 * scale || i === points.length - 1) return e0 + ((e1 - e0) * (range / scale - r0)) / (r1 - r0);
+  }
+  return points.at(-1)![0];
+}

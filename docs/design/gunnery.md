@@ -440,6 +440,12 @@ must not alter the existing game prove it with `./scripts/test.sh golden check`.
    her hull / rigging", "cease firing". Tests: heeled, the lee guns fall short where the weather
    guns reach; a broadside waits for one window, guns firing as they bear each take their own; in a
    smooth sea there is no wait.
+   Built 2026-12-06: the gunner's range table (`grazeRange`, `elevationFor` in `src/ship/guns.ts`),
+   `src/crew/laying.ts` (the judged range, the carriage's limits after the heel, the moment's error),
+   `src/orders/firing.ts` (`setGunTarget`, `fireAsTheyBear`, `fireBroadside`, `aimAt`,
+   `ceaseFiring`, `stepFiring`, the `Shot` record), the words of command, `ShipFrame.shots`, the "fall
+   of shot (table)" layer and help topic `firing`. Nothing in play names a target yet: D6's mark and
+   D11's ship will.
 6. **D5, the shot in flight.** Trajectory with drag and errors; strikes on a hull and a rig; the
    graze and ricochet. Tests against Adye's and Douglas's ranges.
 7. **D6, the mark.** Broke's cask; `npm start great-guns`, timed and scored; its par; its demo test

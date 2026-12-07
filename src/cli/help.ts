@@ -491,14 +491,14 @@ ${more("boat-ahead.md")}`,
     examples: { commands: ["hoist out the cutter", "away the cutter", "recall the cutter", "course"] },
   },
   {
-    id: "gunnery", title: "The great guns", aliases: ["guns", "gun", "cannon", "battery", "broadside", "loose", "run", "ports", "awash", "carronade", "carronades", "load", "loading", "shot", "grape", "canister", "powder", "cartridge", "gunner"],
+    id: "gunnery", title: "The great guns", aliases: ["guns", "gun", "cannon", "battery", "loose", "run", "ports", "awash", "carronade", "carronades", "load", "loading", "shot", "grape", "canister", "powder", "cartridge", "gunner"],
     summary: "cast loose, load, run out and secure the guns; shot, powder, ports awash",
     guide: "gunnery.md",
     body: `THE GREAT GUNS
 
 Apollo carries 44 guns: 26 long 18-pounders on the upper deck, 13 a side, and on the quarterdeck
 and forecastle 4 long 9-pounders and 14 32-pounder carronades. So far they can be cast loose,
-loaded, run out and secured; firing comes next.
+loaded, run out and secured; help firing for firing them.
 
   cast loose your guns        (or cast loose, cast loose the starboard guns). About a minute:
                               "Guns cast loose, sir"
@@ -534,6 +534,42 @@ The upper-deck sills stand 7 ft 6 in above the water, under at about 21 degrees 
 under a press of sail in a fresh breeze with a sea running, shorten sail to bring her upright.
 ${more("gunnery.md")}`,
     examples: { commands: ["beat to quarters", "cast loose your guns", "load the starboard guns with grape", "double shot your guns", "run out the starboard guns", "secure your guns", "status"] },
+  },
+  {
+    id: "firing", title: "Firing the guns", aliases: ["fire", "broadside", "bear", "aim", "cease", "heel", "roll", "elevation", "range"],
+    summary: "fire as they bear, a broadside, aim at hull or rigging; heel and roll",
+    guide: "gunnery.md",
+    body: `FIRING THE GUNS
+
+  fire as they bear           the standing order: each gun fires as soon as it is loaded, run out
+                              and pointed, and she lies in its arc (about 25 degrees either side
+                              of the beam). "No gun bears on her yet" if none does
+  fire a broadside            (or fire the starboard broadside, give her a broadside): every gun
+                              of that side that is ready fires together, once
+  aim at her rigging          (or aim high, aim at her masts) fire for her spars and canvas
+  aim at her hull             (or aim low) the default
+  cease firing                (or cease fire, hold your fire)
+
+The guns need something to fire at: the mark in the great-guns exercise, or the ship in the sham
+fight, both to come. Until then: "There's nothing to fire at, sir."
+
+A gun's captain lays his gun by the range table for the range he judges, and misjudges it more
+the farther she is. The heel tilts the guns with the deck, and the carriage gives only about 9
+degrees up and 4 down: heeled toward her, the low side cannot reach far and falls short; heeled
+away, the high side cannot depress onto her close aboard and fires over.
+
+In a seaway he waits for the roll: for her hull, as she comes upright; for her rigging, as his
+side rises, once a roll. A few seconds' wait at most, and none in a smooth sea. Fired early or
+late, the roll throws the shot high or low; a well-drilled crew errs less. A broadside fires in
+one moment with one error for every gun; firing as they bear, each gun takes its own moment. A
+gun fired recoils, and is sponged, loaded and run out again while it is wanted out: a round in
+two minutes for an average crew, about 70 seconds for a crack one.
+
+status names the target and the standing order. In the god view, the "fall of shot (table)"
+layer draws each shot to where the table says it grazes: red as laid, amber when the heel left
+it short, violet when it flew over.
+${more("gunnery.md")}`,
+    examples: { commands: ["fire as they bear", "fire a broadside", "aim at her rigging", "cease firing"] },
   },
   {
     id: "working-up", title: "Working up", aliases: ["board", "begin", "abandon", "stations", "exercises", "work"],

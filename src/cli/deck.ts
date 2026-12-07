@@ -14,6 +14,8 @@ import { boatAlongside, boatInPlace, boatName, hoistIn, hoistOut, type HoistAnsw
 import { awayBoat, officerOf, recallBoat } from "../orders/boat-officer.ts";
 import { answerOrder, askRepeat } from "../orders/signals.ts";
 import { castLoose, loadWith, runOut, secureGuns, type GunsAnswer } from "../orders/guns.ts";
+import { aimAt, ceaseFiring, fireAsTheyBear, fireBroadside, type FireAnswer } from "../orders/firing.ts";
+import type { Aim } from "../crew/laying.ts";
 import { SHOT_NAMES, type GunSide, type ShotKind } from "../ship/guns.ts";
 import { countWords } from "../present/view.ts";
 import { stoveChance } from "../crew/boats.ts";
@@ -72,7 +74,10 @@ type DeckOrder =
   | { kind: "boat"; what: "away" | "recall"; boat: string }
   | { kind: "signal"; what: "answer" | "repeat" }
   | { kind: "guns"; what: GunWork; side?: GunSide }
-  | { kind: "load"; shot?: ShotKind; side?: GunSide };
+  | { kind: "load"; shot?: ShotKind; side?: GunSide }
+  | { kind: "fire"; how: "as-they-bear" | "broadside"; side?: GunSide }
+  | { kind: "aim"; aim: Aim }
+  | { kind: "cease" };
 
 type GunWork = "cast-loose" | "run-out" | "secure";
 const GUN_VERBS: [string[], GunWork, boolean][] = [ // the words, the work, and whether the guns must be named
@@ -117,6 +122,26 @@ function readLoad(words: string[]): DeckOrder | null {
   return { kind: "load", ...(said ? { shot: SHOT_WORDS[said] } : {}), ...(side ? { side } : {}) };
 }
 
+const AS_THEY_BEAR = ["fire as they bear", "fire as you bear", "fire as guns bear", "fire as your guns bear", "fire as she bears"];
+const CEASE_WORDS = ["cease firing", "cease fire", "hold your fire", "hold fire", "stop firing", "check your fire"];
+const AIM_WORDS: Record<string, Aim> = { hull: "hull", low: "hull", rigging: "rigging", rig: "rigging", masts: "rigging", spars: "rigging", sails: "rigging", high: "rigging" };
+
+/** "fire as they bear", "fire the starboard broadside", "give her a broadside", "aim at her rigging", "cease firing"; or null. */
+function readFire(words: string[]): DeckOrder | null {
+  const said = words.join(" ");
+  if (AS_THEY_BEAR.includes(said)) return { kind: "fire", how: "as-they-bear" };
+  if (CEASE_WORDS.includes(said)) return { kind: "cease" };
+  if (words[0] === "aim" || words[0] === "point") {
+    const rest = words.slice(1).filter((w) => w !== "at" && w !== "for" && w !== "her");
+    return rest.length === 1 && AIM_WORDS[rest[0]!] ? { kind: "aim", aim: AIM_WORDS[rest[0]!]! } : null;
+  }
+  const rest = words[0] === "fire" ? words.slice(1) : words[0] === "give" && words[1] === "her" ? words.slice(2) : null;
+  if (!rest) return null;
+  if (rest[0] === "a") rest.shift();
+  const side = rest[0] && GUN_SIDES[rest[0]] ? GUN_SIDES[rest.shift()!] : undefined;
+  return rest.length === 1 && rest[0] === "broadside" ? { kind: "fire", how: "broadside", ...(side ? { side } : {}) } : null;
+}
+
 /** "shiver the main topsail" → shiver, main; "fill the sails" → fill, all; "grapple her" → grapple. Null if it is not a deck order. */
 function read(line: string): DeckOrder | null {
   const words = wordsOf(line), said = words.join(" ");
@@ -127,7 +152,7 @@ function read(line: string): DeckOrder | null {
   if (RETREAT_WORDS.includes(said)) return { kind: "quarters", beat: "retreat" };
   if (ANSWER_WORDS.includes(said)) return { kind: "signal", what: "answer" };
   if (REPEAT_WORDS.includes(said)) return { kind: "signal", what: "repeat" };
-  const guns = readGuns(words) ?? readLoad(words);
+  const guns = readGuns(words) ?? readLoad(words) ?? readFire(words);
   if (guns) return guns;
   const out = boatIn(said, HOIST_OUT_FRAMES), inboard = out ? null : boatIn(said, HOIST_IN_FRAMES);
   if (out) return { kind: "hoist", way: "out", boat: out };
@@ -283,6 +308,22 @@ function loadAnswer(world: World, shot?: ShotKind, side?: GunSide): string[] {
   }
 }
 
+/** The answer to "fire as they bear" or "fire a broadside". */
+function fireAnswer(world: World, how: "as-they-bear" | "broadside", side?: GunSide): string[] {
+  const r: FireAnswer = how === "broadside" ? fireBroadside(world, side) : fireAsTheyBear(world);
+  if (r.ok) {
+    if (how === "broadside") return [side ? `Fire the ${side} broadside, aye aye, sir!` : "Fire a broadside, aye aye, sir!"];
+    return [`Fire as they bear, aye aye, sir.${r.ready ? "" : " No gun bears on her yet."}`];
+  }
+  switch (r.why) {
+    case "not at quarters": return ["We're not at quarters, sir: the guns' crews aren't at their guns."];
+    case "clearing": return [`We're not cleared for action yet, sir: ${clearingWords(world)} more.`];
+    case "no target": return ["There's nothing to fire at, sir."];
+    case "none run out": return [`The ${r.side} guns aren't loaded and run out, sir.`];
+    case "none bear": return [`No gun of the ${r.side} side bears on her, sir.`];
+  }
+}
+
 /** Carry out a deck order and answer it, or null if the line is not one. */
 export function deckOrder(world: World, line: string): string[] | null {
   const order = read(line);
@@ -295,6 +336,9 @@ export function deckOrder(world: World, line: string): string[] | null {
   }
   if (order.kind === "guns") return gunsAnswer(world, order.what, order.side);
   if (order.kind === "load") return loadAnswer(world, order.shot, order.side);
+  if (order.kind === "fire") return fireAnswer(world, order.how, order.side);
+  if (order.kind === "aim") { aimAt(world, order.aim); return [`Aim at her ${order.aim}, aye aye, sir.`]; }
+  if (order.kind === "cease") return [ceaseFiring(world).ok ? "Cease firing, aye aye, sir." : "We're not firing, sir."];
   if (order.kind === "quarters") return quartersAnswer(world, order.beat === "to" ? beatToQuarters(world) : beatRetreat(world));
   if (order.kind === "cast-off") return answer(castOff(world), "Cast off, aye aye, sir. Let go the grapnels.", CAST_OFF_SAYS);
   if (order.kind === "hoist") return hoistAnswer(world, order.way, order.boat);
