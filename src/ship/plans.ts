@@ -8,7 +8,12 @@
  * - "Take another reef" and "shake out a reef" change the topsails' reef: to the plan with the
  *   next reef that sets no sail to do it (or takes none in), and otherwise takes in (or sets) least.
  *
- * Whole plans only, as elsewhere: a step that has no plan to go to is refused, with the reason.
+ * - Under sails that are no plan on the ladder, with topsails set, "shorten sail" and "make more
+ *   sail" are a reef in the topsails or one shaken out, and nothing else (`reefStep`): under
+ *   topsails, headsails and spanker the nearest smaller plan is close-reefed topsails, three reefs
+ *   and two sails away.
+ *
+ * Whole plans otherwise: a step that has no plan to go to is refused, with the reason.
  */
 import { planSailArea, resolvePreset } from "./ship.ts";
 import type { ShipClass } from "./types.ts";
@@ -76,6 +81,20 @@ export function nextPlan(cls: ShipClass, now: SailMap, change: SailChange): Next
   const sign = reefing ? -1 : 1;
   fits.sort((a, b) => step(a) - step(b) || sign * (area(cls, a.map) - area(cls, b.map)));
   return { preset: fits[0]!.name };
+}
+
+/**
+ * One step of sail under sails that are no plan on the ladder: the topsails' reef changed by one
+ * and every other sail left as it is. `sails` are the topsails to change (each by its own reef),
+ * `by` one reef more or one fewer. Null when the ladder has the step (her sails are a plan on it),
+ * no topsail is set, or there is no reef left to take or to shake out: the caller then steps by
+ * plan (`nextPlan`).
+ */
+export function reefStep(cls: ShipClass, now: SailMap, change: "less" | "more"): { sails: string[]; by: 1 | -1 } | null {
+  if (cls.sailLadder.some((name) => same(cls, resolvePreset(cls, name), now))) return null;
+  const topsails = cls.sails.filter((s) => isTopsail(cls, s.id) && now[s.id]!.set);
+  const sails = topsails.filter((s) => (change === "less" ? now[s.id]!.reef < s.reefFactors.length - 1 : now[s.id]!.reef > 0)).map((s) => s.id);
+  return sails.length ? { sails, by: change === "less" ? 1 : -1 } : null;
 }
 
 /** Her topsails as they are, laid over a plan: so "keeps every sail she has" passes over the reef being shaken out. */

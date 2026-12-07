@@ -7,7 +7,7 @@
 import { norm180, norm360 } from "../core/angles.ts";
 import type { Course, Directive, Intent } from "./directive.ts";
 import type { OrderSpec } from "./types.ts";
-import { nextPlan, type Refusal, type SailMap } from "../ship/plans.ts";
+import { nextPlan, reefStep, type Refusal, type SailMap } from "../ship/plans.ts";
 import { isSet, presetSet, resolvePreset } from "../ship/ship.ts";
 import { sailsNamed, type SailWork } from "../ship/groups.ts";
 import { envOf, type World, ours } from "./world.ts";
@@ -46,6 +46,12 @@ function compileIntent(world: World, i: Intent): OrderSpec | OrderSpec[] | strin
     case "make-sail": return { kind: "make-sail", preset: i.preset };
     case "carry-sail": return { kind: "carry-sail" };
     case "shift-sail": {
+      // Under sails that are no plan on the ladder, one reef in the topsails (or one out), and nothing else.
+      if (i.by === "less" || i.by === "more") {
+        const step = reefStep(ours(world).cls, sailsNow(world), i.by), sails = ours(world).ship.sails;
+        const whole = step?.sails.filter((id) => !sails[id]!.lost && !sails[id]!.split) ?? [];
+        if (step && whole.length) return { kind: "handle-sail", work: step.by > 0 ? "reef" : "shake-out", sails: whole, name: "the topsails" };
+      }
       const next = nextPlan(ours(world).cls, sailsNow(world), i.by);
       return "preset" in next ? { kind: "make-sail", preset: next.preset } : NO_STEP[next.none];
     }

@@ -66,11 +66,26 @@ Beaufort's scale of 1806:
 9. storm staysails
 10. bare poles
 
-`make more sail` climbs the same steps. From a plan that is not on this list (topsails alone, or
-double-reefed topsails and topgallants), or with sails that match no plan (the courses clewed up
-when she is hove to), the step goes to the nearest plan by canvas. Shortening never sets a sail
-she does not have, and making more never takes one in. When there is no step to take, the
-officer says so: `She has no sail left to shorten, sir.`
+`make more sail` climbs the same steps.
+
+From sails that are not on this list (topsails alone, double-reefed topsails and topgallants, or
+sails set by name that match no plan), a step works the topsails only, when they are set:
+
+- `shorten sail` takes one reef in each topsail and leaves every other sail as it is: "Take a reef
+  in the topsails, aye aye, sir." Under topsails, jib and spanker that gives single-reefed
+  topsails with the same jib and spanker. (It used to go to the nearest smaller plan, which from
+  topsails is close-reefed topsails: three reefs, with the headsails and spanker handed.)
+- `make more sail` shakes one reef out of each topsail that has one: "Shake a reef out of the
+  topsails, aye aye, sir."
+- The reports when done: "Topsails reefed, sir." and "A reef shaken out of the topsails, sir."
+
+When the topsails cannot give the step (no topsail set; close-reefed already, for shortening;
+no reef in them, for making more), the step goes to the nearest plan by canvas, as before.
+Shortening never sets a sail she does not have, and making more never takes one in. When there is
+no step to take, the officer says so: `She has no sail left to shorten, sir.`
+
+The master uses the same single reef when he holds a speed for you and has no table to choose a
+plan by ([Keeping station](station-keeping.md)).
 
 Under the standing order to carry all she can, a step is taken from what the master has set,
 and it ends the standing order.

@@ -105,8 +105,9 @@ export function canonicalSails(words: string): string | null {
  * done. A course is hauled up, a staysail or jib hauled down, the spanker brailed up; the rest
  * are clewed up.
  */
-export function sailWorkWords(work: SailWork, name: string): { order: string; done: string } {
+export function sailWorkWords(work: SailWork | "shake-out", name: string): { order: string; done: string } {
   switch (work) {
+    case "shake-out": return { order: `shake a reef out of ${name}`, done: "shaken out" };
     case "clew-up": {
       const how = /course/.test(name) ? "haul up" : /staysail|jib|headsail/.test(name) ? "haul down" : /spanker/.test(name) ? "brail up" : "clew up";
       return { order: `${how} ${name}`, done: { "haul up": "hauled up", "haul down": "hauled down", "brail up": "brailed up", "clew up": "clewed up" }[how]! };

@@ -30,12 +30,12 @@
 import { toKnots } from "../core/units.ts";
 import { floggingLimit } from "../sailing/canvas.ts";
 import type { Env } from "../sailing/step.ts";
-import { nextPlan, type SailMap } from "../ship/plans.ts";
+import { nextPlan, reefStep, type SailMap } from "../ship/plans.ts";
 import { planSailArea, presetArea, resolvePreset } from "../ship/ship.ts";
 import type { ShipClass, ShipState, TrimGroupId } from "../ship/types.ts";
 import type { CrewEvent } from "./events.ts";
 import type { CrewState } from "./master.ts";
-import { orderSailPlan, sailsInHand, type SailTarget } from "./sail-handling.ts";
+import { orderSailPlan, orderSailWork, sailsInHand, type SailTarget } from "./sail-handling.ts";
 
 export interface SpillStep { group: TrimGroupId; mode: "luff" | "aback" }
 /** The rungs, finest first; a later step for the same group overrides an earlier one. */
@@ -210,6 +210,20 @@ export function keepSpeed(k: SpeedKeeper, crew: CrewState, ship: ShipState, cls:
   }
   // His table has no better plan (or he has none): a step along the ladder, after the full wait.
   if (pinned < PINNED) return [];
+  // Under sails that are no plan on the ladder: one reef in the topsails, or one out, within what he may carry.
+  const reef = reefStep(cls, sailMap(ship), change);
+  if (reef) {
+    const target = sailsInHand(crew.sails, ship, cls);
+    for (const id of reef.sails) target[id] = { stage: "set", reef: target[id]!.reef + reef.by };
+    const area = canvas(target, cls);
+    if (change === "more" ? area <= presetArea(cls, limits.ceiling) : area >= presetArea(cls, limits.floor)) {
+      orderSailWork(crew.sails, ship, cls, target, limits.windKn);
+      k.seen = {};
+      k.pinnedSince = null;
+      k.changedAt = k.t;
+      return [];
+    }
+  }
   const next = nextPlan(cls, sailMap(ship), change);
   const ladder = cls.sailLadder;
   const beyond = !("preset" in next)

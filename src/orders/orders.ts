@@ -84,6 +84,7 @@ export function issueOrder(world: World, spec: OrderSpec, v: Vessel = ours(world
       target[id] = spec.work === "set" ? { stage: "set", reef: now.reef }
         : spec.work === "furl" ? { stage: "furled", reef: now.reef }
         : spec.work === "reef" ? { stage: "set", reef: Math.max(now.reef, ship.sails[id]!.reef) + 1 }
+        : spec.work === "shake-out" ? { stage: "set", reef: Math.max(0, now.reef - 1) }
         : spec.work === "let-fly" ? { stage: "gear", reef: now.reef, letFly: true }
         : { stage: "gear", reef: now.reef };
     }

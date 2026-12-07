@@ -125,8 +125,8 @@ Sail is set as a plan: a named set of sails, from bare poles up to all sail.
                               shifts sail himself as the wind and her heading change ("crack on")
 A step goes from the plan she has or is making: all sail; all plain sail; plain sail; reefed
 topsails and topgallants; reefed topsails; double-reefed topsails; courses and close-reefed
-topsails; close-reefed topsails; storm staysails; bare poles (and topsails, and double-reefed
-topsails and topgallants, off the ladder).
+topsails; close-reefed topsails; storm staysails; bare poles. Off that ladder with topsails set
+(under topsails, say), a step is one reef in the topsails or one out, and nothing else.
 
 Or work sails by name: one ("the fore topsail", "the mainsail") or a kind on every mast (royals,
 topgallants, topsails, courses, headsails, staysails, everything). The rest stay as they are.

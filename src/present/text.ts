@@ -107,6 +107,7 @@ function orderDone(e: GameEvent, world: World): string | null {
   if (kind === "handle-sail") {
     // "Courses hauled up, sir", as the boatswain reports it.
     const name = String(d.name), bare = name.replace(/^the /, "");
+    if (d.work === "shake-out") return `A reef shaken out of ${name}, sir.`;
     return `${bare.charAt(0).toUpperCase()}${bare.slice(1)} ${sailWorkWords(d.work as SailWork, name).done}, sir.`;
   }
   if (kind === "make-sail") { const plan = presetSet(ours(world).ship, ours(world).cls); return plan ? `She's under ${plan}, sir.` : "Sail set as ordered, sir."; }
