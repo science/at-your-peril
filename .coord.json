@@ -7,6 +7,7 @@
     "docs/player/commands.md": "Generated from the in-game help: take either side, then run `npx tsx src/cli/help.ts --write` and stage the result.",
     "test/command/recordings/**": "Recorded model answers: never merge by hand. Take main's copy (`git checkout --ours <file>` during a rebase); re-record with `./scripts/test.sh live` only if your change needs new answers (it costs money; ask the user).",
     "docs/design/decisions.md": "Keep both sides' new entries, newest first.",
-    "CLAUDE.md": "Keep both sessions' items in the handoff list."
+    "CLAUDE.md": "Short by design. Keep both sides' changes to 'State and next' and to the test counts (add the counts up again). A handoff entry does not belong here: put it in docs/design/handoff.md. If the other side still has the old handoff list, take main's CLAUDE.md for that part and move the entry.",
+    "docs/design/handoff.md": "Keep both sides' entries: the log is newest first."
   }
 }

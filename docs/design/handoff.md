@@ -1,0 +1,327 @@
+# Handoff log
+
+What each piece of work built, where it lives in the code, and what was found on the way. It was
+the handoff list in `CLAUDE.md` until 2026-12-06, when it was moved here so that `CLAUDE.md`,
+which every session and every subagent loads whole, stays short (`decisions.md`, that date).
+`CLAUDE.md` keeps a short "State and next"; the reasons for decisions are in `decisions.md`.
+
+**Read the entry for the area you are about to change.** It names the modules, the orders and
+events, the demo and the help topic, and anything found and not yet mended.
+
+**Keeping it:** when a piece of work lands, add its entry at the top of the log below (what was
+built, where it lives, what was found), or bring its entry under "Being built" up to date; and
+in `CLAUDE.md` change only the line of "State and next" that it changes.
+
+## Being built
+
+- **Approved 2026-12-06 as amended and being built (alongside by hand, A0 to A11):**
+  `docs/design/alongside-by-hand.md`, from replays of the user's four hoy journals; its "As built"
+  section says how each step came out. The user's decisions are in it and in `decisions.md`.
+  **Built:** A5, "match course with the hoy" (`src/crew/match-course.ts`, `CrewState.herCourse`;
+  the helm order `match-course`; "match course and speed with the hoy" is that with `keep-station`
+  in mode match; read by the lexicon only). A0, the journal replay (`src/cli/journal-replay.ts`).
+  A8, fewer stops alongside a vessel meant to be close (`meantTouches` and `world.rubs` in
+  `src/orders/world.ts`: a gentle or firm touch is told once and runs on). A6, grapnels sent only
+  with her abreast, thrown again silently, and given up with the reason (`GrapnelsGivenUp`); and
+  the belay manager (`src/orders/belay.ts`, `src/cli/belay.ts`: "belay" stops the one thing in
+  hand and names it, asks "Belay which, sir?" when there are several, and takes a thing named
+  outright). A2, the master's words laying aboard (`alongsideStage` in `src/crew/alongside.ts`,
+  the crew event `AlongsidePhase`; `layAboardPlan` and `alongsideWords` in `src/present/view.ts`;
+  an order that ends his work on a vessel says "I leave off ...", from `vesselWork` in
+  `src/orders/belay.ts`; a sail worked by hand ends a station). A1, match speed by his sail table
+  (`KeepLimits.plans` from `planSpeeds` in `src/orders/judgement.ts`; `firstChoice` in
+  `src/crew/speed-keeper.ts`; whole sails before reefs; `STATION_LADDER` has seven rungs; the
+  routine report `SailForSpeed`). A10, a speed relative to hers ("give us a knot on the hoy":
+  `gainKn` on `keep-station` in mode match) and a speed of our own ("make four knots": the sail
+  order `keep-speed`, `crew.speed`), read offline by `readGain` and `readOwnSpeed` in
+  `src/command/slots.ts`; Jev and the model learn them in A7's re-record. The new lines wait for
+  the user's wording in `docs/review/alongside-wording.txt` (not blocking). A9, one reef at a time
+  (`reefStep` in `src/ship/plans.ts`: off the ladder with topsails set, "shorten sail" is a reef
+  in the topsails and "make more sail" one shaken out, the work `shake-out` of `handle-sail`).
+  A4, the sail is the master's while he lays her aboard (`AlongsideTask.limits`; far off he makes
+  sail to gain, nearly up with her he chooses it for her speed: `sailForChase`, `nearlyUp` and
+  `keepSpeed`'s `planFor` in `src/crew/speed-keeper.ts`, also used closing on a vessel; a sail
+  order ends his work, `stopAlongside`; a boarding trial's sail is no rule, `sailTerms`). **Not
+  built yet, in this order:** A3 the weather side, A7 the words with one paid re-record, A11 the
+  demo.
+
+Gunnery (Part D) is the other work in hand: its steps as built are in the first entry under "The
+order of work" below.
+
+## Waiting on the user
+
+- **Labels and journals:** `docs/review/lieutenant-labels.txt`, now only the 15 close calls,
+  nearly all the first lieutenant's "we gain nothing on the mark". `npx tsx
+  src/cli/lieutenant-corpus.ts import` reads the labels back. Their UAT journals under
+  `journal/`: read them with the report after a session of play.
+- **Keeping station's four defaults,** at the end of `keeping-station.md` (close with no rate or
+  distance, separate with no distance, conned against match, make for a vessel as close).
+- **The wording of alongside by hand's new lines,** `docs/review/alongside-wording.txt` (not blocking).
+- **`docs/design/fall-of-shot.md`** (F1 to F5), to be approved before gunnery's D6.
+
+## The order of work
+
+- **Next:** working up (`docs/design/working-up.md`, approved 2026-12-04), in its order: W1
+  results and grades (built: `src/exercise/result.ts`, the master's remarks against par), W2 the
+  board (built: `src/exercise/board.ts`, `npm start working-up`, `board`, `begin`, `abandon`,
+  `--station`, the god view's board layer and Working up panel), W3 saves (built:
+  `src/exercise/progress.ts`, `src/cli/saves.ts`, `saves/<name>.json`, `--save`, `--no-save`,
+  the progress in the command log's header), W4 the day's end and the letters (built:
+  `src/exercise/letters.ts`, `endDay`, `letters`, `tomorrow`); the hulk (B2 to B5) was replaced by
+  the hoy (built); C1 to C5 the boat and G2 to G5 signals (built, see above): C1 built 2026-12-05 (`world.ships[]`, `ours(world)` is the
+  player's ship, each other ship with her own crew, orders, RNG and `events`; `addVessel`;
+  `issueOrder(world, spec, vessel)`), then C2 the research (`docs/references/ships-boats.md`,
+  `docs/references/signals.md`), C3 the cutter class; G2 to G5 signals. Then gunnery in full (Part D), now planned in
+  `docs/design/gunnery.md` (approved 2026-12-06 with every recommendation; being built in the worktree
+  `gunnery`; D1 built: the roll, `src/sailing/roll.ts`, a pure function of time, ship and sea,
+  `ShipFrame.pose.roll`; D2 built: the guns and the quarter bill, `src/ship/guns.ts`,
+  `src/crew/quarter-bill.ts`, `src/orders/guns.ts`, "cast loose / run out / secure your guns",
+  ports awash, `ShipFrame.guns`, help topic `gunnery`; D3 built: loading, `src/crew/gun-drill.ts`,
+  `loadWith`, "load with grape", one loading at a time for each pair's crew, the day's powder
+  (`issuePowder`) and the gunner's reports; D4 built: laying and firing, the range table,
+  `src/crew/laying.ts`, `src/orders/firing.ts`, "fire as they bear", "fire a broadside", "aim at her
+  rigging", "cease firing", the heel's short and over, the roll's window, help topic `firing`;
+  D5 built: the shot in flight, a new layer `src/ballistics/` (`flight.ts`: drag and gravity fitted
+  to Adye and Douglas, the graze and ricochet; `strike.ts`: hull, sails and masts as boxes heeled
+  with her), `src/orders/shot.ts` (`world.gunnery`, `ShotStruck` for D8's rulings),
+  `Frame.projectiles` and `Frame.effects`, the "shot in flight" layer; next, waiting on the
+  user's approval, `docs/design/fall-of-shot.md` (F1 to F5: the gun captains' table from the
+  flight, an estimate of the range that lasts, correcting from the fall of shot), then D6, Broke's
+  cask): the roll, the guns and quarter bill, loading, firing, the shot in flight, Broke's
+  cask at a mark (`npm start great-guns`), then a sham fight with blank powder against a
+  Thames-class 32 with umpires' rulings as the damage model and a coded opposing captain, as part
+  3 of working up. Research: `docs/references/gunnery.md`. No firing at derelicts.
+- **After that:** milestone 2, "two ships and the gun" (`docs/design/roadmap.md`). These were
+  its first steps before sea trials were put ahead of it:
+  1. Ask the user to settle the two open decisions in the roadmap: the enemy's class and nation,
+     and whether boarding is out of milestone 2 (recommended: out).
+  2. Write `docs/design/milestone-2-two-ships-and-the-gun.md` in the milestone 1 format and get
+     the user's go-ahead before building. That has been the pattern: plan in the repo, the user
+     approves, then build test-first.
+  3. Research gunnery and French frigate figures into `docs/references/`, with sources.
+  4. Step 2.1, `world.ship` → `world.ships[]`, is done (C1, 2026-12-05).
+
+## Log (newest first)
+
+- **Done 2026-12-06 (quicker work for the sessions, at the user's request):** from 48 past
+  session transcripts (`decisions.md`, that date). `./scripts/test.sh` prints only what matters
+  (every failure in full, the summary, the type check's result, and `test.sh: PASSED` or
+  `test.sh: FAILED (exit N)` on the last line; `quiet`, `verdict` and `together` in the script;
+  `TEST_VERBOSE=1` for every line; tested in `test/scripts/test-sh.test.ts`).
+  `./scripts/test.sh check <test file>...` is one call for a red or green step. `CLAUDE.md` says
+  which tests to run when (Running Tests) and lost this log, which is why it is here. No clusters
+  of tests: nearly every test imports nearly all of the engine. **Not measured:** how much a
+  shorter `CLAUDE.md` quickens a turn (it does cut what each turn costs).
+- **Done 2026-12-06 (the test suite made quick, at the user's request):** the suite took 160 s
+  and 1,000 CPU-seconds, nearly all of it the world step (no browser: those tests are skipped by
+  default). Now about 28 s and 200 CPU-seconds, the game unchanged (every golden hash the same).
+  The trim search is made once a step for each kind of sail and side (`braceSide` in
+  `src/sailing/trim.ts`); an object out of the hull's reach is passed over (`detectContacts`); a
+  test worker keeps its modules between test files (`isolate: false`), with the rule that makes
+  it sound checked in `test/architecture.test.ts` (see Running Tests). `./scripts/test.sh bench`
+  and `./scripts/test.sh slow` say where the time goes. Measurements and reasons: decisions.md.
+  **Proposed and not built** (no go-ahead yet): a second pass over the engine, about 15 to 25% of
+  what is left by estimate (`presetSet` rebuilding every plan at each call, `sectionStress`
+  searching the spars inside a double loop each step, the rest of the trim search and `liftBrace`);
+  small savings in tests (`test/cli/lieutenant-corpus.test.ts` runs one scenario five times); and
+  looking again at the three allowances made for a loaded machine (the five-minute timeout, the
+  `onTaskUpdate` rule in `scripts/test.sh`, `test/support/yield.ts`), now the longest test takes
+  10 s and not 45.
+- **Done 2026-12-06 (the boat ahead, C3 to C5 and G2 to G5):** `docs/design/the-boat-ahead.md`, C3 to
+  C5 and G2 to G5, in the worktree `boat-ahead` beside keeping station. The user's decisions are
+  at its end; they added that the signal midshipman tells the captain when the cutter's flags
+  cannot be read, and why (G3). The golden-hash check is committed (`scripts/golden.ts`,
+  `./scripts/test.sh golden save` before a change that must not alter the game, `golden check`
+  after). C5c waits for keeping station's engine. C3a built: drags never reverse a light hull's
+  motion within a step (`toRest` in `step.ts`). C3c built: the 25 ft cutter
+  (`src/ship/classes/cutter.ts`, two standing lugs, calibrated to `CUTTER_TARGETS`; fixtures
+  `cutter()` in `test/sailing/support.ts` and `boatCloseHauled()` in `test/crew/support.ts`).
+  C3b built: a lug is worked from the boat (`SailSpec.lug`, all deck steps), and a boat is
+  tacked and worn by her own rules (`ShipClass.boat`, carried as `crew.boat`; `startTack` and
+  `startWear` take it; fixtures in `test/crew/boat-manoeuvres.test.ts`). Her storm plan is the
+  double-reefed fore lug alone. C4a built: the boats aboard (`ShipClass.boats`) and the
+  evolutions of hoisting one out and in, with the boat stove (`src/crew/boats.ts`, not yet in
+  the world). C4b built: "hoist out the cutter" and "hoist in the cutter"
+  (`src/orders/boats.ts`, deck orders in `src/cli/deck.ts`); she becomes a vessel under the lee
+  on her boat rope (`Vessel.boatRope`) and leaves the world when swayed up (`removeVessel`);
+  help topic `boats`, `docs/player/boats.md`; the god view draws every vessel
+  (`vesselDrawScale`, `alongsidePose`, `ShipFrame.boats`, the Boats panel). C5b built: the
+  boat's officer (`src/orders/boat-officer.ts`, `Vessel.officer`): "away the cutter" (she makes
+  sail on the boat rope, casts off, sails four reaches laid from her dice, lies to) and "recall
+  the cutter" (she comes to the lee side by a gate chosen from how the ship lies to the wind,
+  `alongsideMarks`, slowing by `wayFor`; within 25 m a line is hove to her and she is hauled in,
+  `BoatRope.to`, `boatInPlace`; she stands by if the ship has way on); `ShipFrame.officer` and the god view's course and gate. C5c built: following
+  the cutter on keeping station's engine. Other ships are in the captain's view (`sightedMarks`),
+  so "the cutter" can be named; "keep station two cables astern of the cutter" fills from hove
+  to; the master heaves to when she lowers her sails (`TrackedVessel.lyingTo`); lying to, her
+  crew hold her with the oars; "follow her motions" gives the helm to the officer of the watch,
+  30 s late (`StationOrder.late`, `follow` on the order). Demo
+  `test/cli/follow-cutter-demo.test.ts`. G2 built: the signal book and hoists
+  (`src/orders/signals.ts`, `Vessel.hoists`: numbered signals in the 1799 numerals, the
+  preparative, the answering pendant, bend-on times from each vessel's dice); the cutter's course
+  is laid in whole points and sailed leg by leg without tacking (no longer `followRoute`); a
+  cable short of each turn her officer signals it, turns at the point if answered, else stands
+  on a minute; 70 before he lies to; "recall the cutter" hoists her pendant over the weft, and
+  she returns when she sees it and has answered; `answerSignal(world)` exists but nobody aboard
+  calls it until G3; `ShipFrame.hoists`, the god view's Signals panel and "signal flags" layer
+  (`flagParts`). G3 built: the lookout and the signal midshipman (`src/orders/midshipman.ts`,
+  `world.officers.midshipman`): a hoist is hailed, read with the glass, answered and reported
+  (`SignalSeen`, `SignalRead`, `SignalExecuted`, `RecallAnswered`); `legible()` in `signals.ts`
+  says whether a hoist can be read and why not (`edge-on` within 20 degrees of the line the flag
+  streams along, `too-far`); when he cannot read her flags he tells the captain why and proposes
+  a station (`signal-unread`, `signals-blind`, `recall-unanswered`, through `signalChecks` and
+  the officers' re-raise rule); the cutter reads the recall by the same model from her side;
+  signalling chance comes from the boat's dice; `ShipFrame.sight` and `HoistFrame.state`, the
+  line of sight on the map; help topic `signals`, `docs/player/signals.md`; demo
+  `test/cli/signals-demo.test.ts`. G4 built: "answer it" (`answerOrder`) and "repeat"
+  (`askRepeat`: the interrogative pendant; the cutter makes her signal again, once for each
+  turn), deck orders in `src/cli/deck.ts`, read offline only. Jev and Claude are not taught any
+  of the boat's orders, as the approved plan says (a change to them needs a paid re-record);
+  "follow her motions" is read by the lexicon. G5 built: following the cutter as an exercise
+  (`kind: "lead"` in `src/exercise/exercise.ts`; the world tells it of the boat through
+  `BoatSeen`, `src/orders/boat-seen.ts`). `npm start boat` opens hove to by a mark boat
+  (`Layout.hoveTo`, `lieTo`); on the board it is the station `boat` of part 2 ("boarding, and
+  working with her boats"), begun by hoisting out within three cables of its mark boat or by
+  `begin boat`. The time runs from the order to hoist her out until she is stowed; every second
+  out of station while she leads is added (`STATION`: 1.5 to 2.5 cables behind her along her
+  wake, within 1.25 of it, counted once she has drawn 1.5 cables ahead); running foul of her
+  costs 15 minutes; a stove boat ends it not accomplished. Par is the master's own run
+  (`leadingOrders` in `par.ts`). `TaskResult.lead` carries the account (station, turns,
+  signals); the god view draws the wake and the station band; help topic `follow`,
+  `docs/player/boat-ahead.md`; demo `test/cli/boat-ahead-demo.test.ts`. The plan is built.
+  **Found, for keeping station:** the master keeps the station astern of the cutter loosely (0
+  to 10 minutes out of it on his own run, over eight seeds), so par varies from 43 to 58
+  minutes. **Found after the frigate's lee sheets landed (c9b38be), not yet looked into:** hove to
+  astern of the cutter she can keep about 1¼ knots of way, and the recalled cutter then takes
+  far longer to come alongside (`npm start boat` at seed 1: 21 minutes from the recall, against
+  8 with `APOLLO.rig.leeSheets` off), and hoisting in warns that she may be stove. On the board
+  at seed 1 it does not happen.
+- **Done 2026-12-06 (out of irons, I1 to I5):** `docs/design/out-of-irons.md`, approved with every
+  recommendation plus the user's own: the master notices a tack she will not stay through. In
+  `src/crew/manoeuvres.ts`: Dana's pay-off (the after yards squared), "fill away" on the old tack,
+  one more try at the tack if he judges she will stay, box-hauling after two minutes without
+  progress (`box-haul`), and `chanceOfStaying` (five simulated tacks on their own random streams).
+  In `src/orders/officers.ts`: `questionOrders` (the master asks to wear instead when the captain
+  orders a tack she will not stay through; `Inquiry.orders`, `answerQuestion`, the tack's
+  `regardless`), and `in-irons`, his remark ten minutes after she missed stays. The milestone 1
+  demo plays it, and its `todo` is gone. At the user's decision the master judges his own tacks
+  on a route as well (`goAbout`, called from `pilot.ts`): he wears where he thinks she will not
+  stay, and says so (`WearsInstead`). Par is his run, so it never holds a missed tack.
+- **Done 2026-12-06 (the frigate's sheets to leeward, after a false "taken aback" in the hoy):**
+  `leeSheets` on the Apollo (decisions.md): her jib, staysails and spanker stay to leeward
+  instead of being hauled across on the quarter; about half a knot more there. Sail table and
+  the first lieutenant's corpus regenerated (74 situations, Jev agrees on all). Laying her aboard,
+  the master now lets fly the headsails' sheets after the topsails and spanker
+  (`SPILL_LEE`/`SPILL_WEATHER` in `src/crew/alongside.ts`).
+- **Done 2026-12-06 (the level menu, the user's proposal):** `docs/design/level-menu.md`.
+  `npm run game` (or `npm start` with no level) shows every level, numbered, with trials marked
+  `[x]` once accomplished (best grade and time) and working up once the Admiralty has written;
+  `npm run game <level>` starts one at once; quit in a level brings the menu back. The levels and
+  the menu's words are `src/cli/levels.ts` (`LEVELS` from `SCENARIOS`, which gained `title` and
+  `kind`); a level is started by `startLevel` in `src/cli/game.ts`; trials played alone are
+  recorded in `saves/<name>.levels.json` (`levelStore`, `keepLevelRecord`, `readMenu` in
+  `saves.ts`). A trial accomplished on the board counts in the menu; a trial played alone never
+  changes the board (the user's decision). The viz server follows each level (`use(session)`).
+  Acceptance test `test/cli/game.test.ts`.
+- **Done 2026-12-06 (quarters, Q1 to Q5):** `docs/design/quarters.md`, after the user found
+  the officers interrupting a chase of the hoy by hand. The forecasts measure a vessel under way
+  where she will be (`reckoning.ts`). "Beat to quarters" / "clear for action" and "beat the
+  retreat" (`src/orders/quarters.ts`, deck orders and the `quarters` OrderSpec): ten minutes to
+  clear for action, and boarders away waits for it. At quarters the vessel engaged is meant to be
+  close (`meantVessels(world)` in `world.ts`, the one list of vessels meant to be close): the
+  master warns of her only for a hard blow (`coming-up-hard`, proposing `shiver`), every other
+  matter is raised once unless worse, and more sail she could carry not at all. The first
+  lieutenant asks to beat to quarters and to beat the retreat (`QUARTERS_KINDS`). Demo
+  `test/cli/quarters-demo.test.ts`.
+- **Done 2026-12-06 (which vessel):** when the vessel meant is not plain ("her" with several in
+  sight, or a vessel named that none in sight answers to), the master names those in sight:
+  "Which vessel, sir, the hoy or the cutter?" (`whichVessel` in `src/command/context.ts`; offline,
+  Jev and Claude).
+- **Done 2026-12-06 (keeping station, K0 to K8):** `docs/design/keeping-station.md`, K0 to K8,
+  research `docs/references/station-keeping.md`. Match a vessel's speed, keep station on her,
+  close on her or separate from her at a rate and to a distance. K1 built: shivering a square
+  sail takes the time to brace its yard to the wind (`liftBrace`); the hoy's par rose (decisions).
+  K2 built: `trackedVessel()` (`src/orders/tracked.ts`) and the master's estimate of her
+  (`src/crew/estimate.ts`). K3 built: the speed keeper (`src/crew/speed-keeper.ts`). K4 built:
+  the station task (`src/crew/station.ts`, `crew.station`); laying aboard uses the keeper.
+  K5 built: the order `keep-station` (orders, compile, reports, `meantVessels`). K6 built: the
+  words, offline (`readStationWords` in `src/command/slots.ts`, lexicon frames) and Jev's
+  `keep_station` and `lay_aboard`, Claude's kinds, re-recorded live. K7 built: `ShipFrame.station`
+  and the viz layer. K8 built: `test/cli/station-demo.test.ts`, help topic `station`,
+  `docs/player/station-keeping.md`. Waiting on the user: the four defaults at the end of
+  `keeping-station.md` (close with no rate or distance, separate with no distance, conned vs
+  match, make for a vessel = close).
+- **Done 2026-12-05 (working the sails, R1 to R7):** `docs/design/working-the-sails.md`, R1
+  to R7, research `docs/references/sail-handling.md`, full period texts in
+  `docs/references/sources/`. R1 built: a new sail order keeps the work in hand. R2 built: a
+  sail's `stage` (furled, gear, set, flying) and `split` replace `set` (`isSet()` in
+  `src/ship/ship.ts`); canvas in its gear, let fly or split gives drag only; heaving to leaves the
+  courses in their gear; `sails` lists canvas out; the god view colours sails by stage. R3 built:
+  each sail job is deck and aloft steps (`workInHand()`); every taking-in begins with a 15 s
+  spill; deck jobs all go at once, the topmen one sail per mast; `status` names the work; par
+  re-measured (decisions.md). R4 built: canvas that splits (`src/sailing/canvas.ts`): flogging
+  canvas above its limit, drawing canvas past its spar's rating (usually before the spar), a
+  `SailSplit` event that stops the game and goes in the letter, the god view's Canvas panel.
+  R5 built: orders for named sails (`src/ship/groups.ts`: one sail or a kind on every mast):
+  "clew up the topgallants", "haul up the courses", "furl the royals", "set the courses", "let fly
+  the topgallant sheets", "reef the fore topsail" (the order `handle-sail`, a sail target built
+  from the plan in hand); "spill the sails" and "fill the sails" (deck orders); "spill the sails
+  and set topsails" reads as the plan; Jev's `handle_sail` verb, re-recorded live. R6 built: the
+  master warns of canvas shivering or in its gear in a wind that will split it, now or at the top
+  of the force (`shaking-canvas`, `flogging-in-gear`; yes fills, through the new order `fill`, or
+  furls). R7 built: `npm start sail-drill` and its demo `test/cli/sail-drill.test.ts`; playing
+  it fixed a false "taken aback" while sail comes in, raised the in-gear limit to 17 knots over
+  let fly, and let the master warn of flogging canvas while the hands are busy. Working the sails
+  is done; replacing a split sail is postponed (`roadmap.md`).
+- **Done 2026-12-05 (the hoy, replacing the hulk at the user's proposal):** `docs/design/the-hoy.md`
+  H1 to H5. `npm start hoy`: she slips her buoy as the ship crosses the start line and stands away
+  at four knots, 80 to 150 degrees off the wind. "shiver/fill/back the main topsail"; "lay her
+  aboard" (the master, `src/crew/alongside.ts`: chases for her quarter, ranges up on her lee side,
+  matches her speed by spilling sails; par is his run); "grapple her", "boarders away", "cast
+  off" (`src/orders/grapnels.ts`). Demo `test/cli/hoy-demo.test.ts`. `the-hulk.md` is superseded.
+  H6 (the user's decisions, 2026-12-05): the hoy keeps her angle to the wind as it shifts, and
+  working up comes in parts (`src/exercise/parts.ts`). Part 1 is the five sailing trials; part 2,
+  the user's "day 2 of the shake-down", is the hoy, with gunnery and more to join it. Each day's
+  board holds the first part with anything wanting; the Admiralty writes when every part is done.
+  `npm start working-up -- --station hoy` lays part 2. Research: `docs/references/boarding-in-action.md`.
+- **Done 2026-12-05 (W4):** the day's end in working up. "That will do for today", or arriving at
+  the rendezvous under orders (it can be named out of sight; "stand in for the anchorage"), ends
+  the day; the Port Admiral's letter, and the Admiralty's when every exercise is done
+  (`src/exercise/letters.ts`), saved with the progress; `letters`; the first lieutenant's "every
+  exercise performed" and "the next station" (`BOARD_KINDS`, rules outside the corpus); the
+  board's exercises as `admiralty` objectives; then "tomorrow" (the next day in the same game)
+  or "save and quit". Acceptance test `test/cli/working-up.test.ts`.
+- **Done 2026-12-05:** relative orders (`src/ship/plans.ts`, the class's `sailLadder`): "shorten
+  sail", "make more sail", "take another reef", "shake out a reef", resolved to a plan when
+  compiled; turns in bare degrees ("port 15", "fall off the wind 10") read offline.
+- **Done 2026-12-04 (third session):** the estimate of the finish made smooth (no more jumps
+  while hove to); the captain's reply read beyond yes and no (noted, silence about a matter,
+  silence about a kind until "speak freely"), exact phrases offline and Jev for his own words
+  (`src/command/replies.ts`, fixture `test/command/fixtures/replies.json`, in the live run); the
+  parse journal (`src/cli/journal.ts`): `npm start` writes every typed line to `journal/`, and
+  `npx tsx src/cli/journal.ts` reports what was not understood, questions asked back, answers to
+  officers, quick belays and candidates for the lexicon. Corpus regenerated: 78 situations, rules
+  and Jev agree on all. Then the help system: `help` and `help <topic>` in the game
+  (`src/cli/help.ts`, twelve topics) and the player guide in `docs/player/`, linked from the
+  README.
+- **Done 2026-12-04 (after the user's review):** the re-raise rule (`REASK`: cooldowns by nature
+  of threat, doubling with each no, escalation by level, a memory per matter that outlives course
+  changes); the master speaks of dangers on the course; the officers' lines in the period's words
+  the user chose (`docs/review/wording-and-roles.txt`, applied); the corpus regenerated (73
+  situations, rules and Jev agree on all) and Jev re-asked.
+- **Done 2026-12-04 (second session):** normal and aggressive auto-pause; Jev on the first
+  lieutenant's corpus (`./scripts/test.sh live` includes it; the user approved paid Jev runs as
+  part of the suite) and the fixes it found; Jev and Claude taught "make all sail she can carry"
+  and re-recorded; research notes `docs/references/first-lieutenant-duties.md` and
+  `docs/references/period-language.md`.
+- **Done and pushed:** milestone 1, the dev visualizer (V0 to V5), and sea trials Part A
+  (S0 to S9: six buoy trials, `npm start windward-leeward` and the like), studding sails, and
+  officers who notice N0 to N5 (`officers-who-notice.md`: the master's judgement of sail from
+  a generated table, findings with grace clocks, inquiries the captain answers, the officers
+  panel, and "make all sail she can carry" as a standing order). The first lieutenant, L0 to L4
+  (`first-lieutenant.md`): his own reckoning on guessed gusts, the trial's objectives and an
+  estimated finish, danger warnings minutes ahead and the officer of the watch's cry, the wrong
+  hand, finishing early, overstanding, making no ground, losing the station, and the time
+  allowed; the god view's reckoning layer and objectives; the demo in
+  `test/cli/lieutenant-demo.test.ts`. L5 offline: `src/cli/lieutenant-corpus.ts` and 171
+  situations in `test/fixtures/lieutenant/`. The suite is green.

@@ -34,6 +34,17 @@ transcripts, about 39 hours of work (shell commands sorted by pattern, so the fi
   whole suite 17%, named tests 11%, the golden check and the browser 3%); about 10% by estimate
   now. The rest is mostly the model's own turns, some 6,500 of them, at a median of 182,000 tokens
   of context each: fewer calls for the same work is where the time is now.
+- **`CLAUDE.md` says which tests to run when** (Running Tests): `check` with the files named at
+  each red and green step; the golden check for a change that must not alter the game; the whole
+  suite once, when the work is landed, by `coord land`. The step for mending a fault no longer
+  says to run the whole suite after each fix. Red and green are as they were, and the whole suite
+  still gates every landing.
+- **The handoff list left `CLAUDE.md` for `docs/design/handoff.md`.** `CLAUDE.md` had grown to 43
+  KB, some 11,000 tokens that every session and every subagent loads whole, most of it the dated
+  history of what each piece of work built. It is now 24 KB with a short "State and next"; the
+  history is whole in the handoff log, to be read for the area about to be changed. A new entry
+  goes there, and in `CLAUDE.md` only the line that changes. How much this quickens a turn was
+  not measured; it lessens what every turn costs.
 
 ## 2026-12-06 (alongside by hand: one reef at a time, and the master's sail laying aboard)
 
