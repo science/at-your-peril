@@ -73,7 +73,7 @@ describe("the trial: follow the cutter", () => {
     const laid = createTrial("boat", 1);
     expect(laid.exercise!.par).toBe(par.time);
     expect(laid.exercise!.limit).toBe(allowedFor(par.time));
-  }, 60_000);
+  });
 
   it("the captain giving the master's orders: every stage is judged, and his time is par's", () => {
     const w = createTrial("boat", 1);
@@ -101,7 +101,7 @@ describe("the trial: follow the cutter", () => {
     expect(said).toMatch(/^Finished, sir! \d+ minutes( \d+ seconds?)?, and \d+ minutes?( \d+ seconds?)? for the time out of her station: \d+ minutes( \d+ seconds?)?, inside the /);
     expect(said).toMatch(/She was in her station \d+ minutes( \d+ seconds?)? of the \d+ minutes( \d+ seconds?)? the boat led us; turned where she turned at each of her three turns; and answered each of her four signals, in \d+ seconds on the average, sir\.$/);
     expect(ev.some((e) => e.type === "ContactStarted")).toBe(false); // hauled in on her line, she touches the side: no collision
-  }, 60_000);
+  });
 
   it("running foul of the cutter while she is away: the cry, fifteen minutes, and no highly creditable", () => {
     const w = createTrial("boat", 1);
@@ -117,7 +117,7 @@ describe("the trial: follow the cutter", () => {
     expect(describeEvent(ev.find((e) => e.type === "PenaltyTaken")!, w)).toBe("Fifteen minutes added for running foul of the cutter, sir.");
     expect(describeEvent(ev.find((e) => e.type === "ContactStarted")!, w)).toMatch(/the cutter/i);
     expect(lead(w).progress).toMatchObject({ blows: 1, touches: 1 });
-  }, 60_000);
+  });
 
   it("the Port Admiral's orders name the three parts of it, the clock and what is added", () => {
     const w = createTrial("boat", 1);
@@ -130,7 +130,7 @@ describe("the trial: follow the cutter", () => {
     expect(text).toMatch(/Your time runs from the order to hoist her out until she is stowed again, and is to be under /);
     expect(text).toMatch(/Every second the ship is out of her station while the boat leads is added to it, and 15 minutes for running foul of her or touching the mark boat\./);
     expect(text).not.toMatch(/You are to sail it under/);
-  }, 60_000);
+  });
 });
 
 describe("following the cutter on the working-up board", () => {
@@ -148,7 +148,7 @@ describe("following the cutter on the working-up board", () => {
     const orders = boardOrders(w).join("\n");
     expect(orders).toMatch(/and at working with her boats, before she joins the Channel Fleet/);
     expect(orders).toMatch(/2\. Follow the cutter, its start .* of the rendezvous: Lying to by the mark boat, hoist out the cutter/);
-  }, 120_000);
+  });
 
   it("placed at the station she lies to by its mark boat; hoisting out the cutter there begins the exercise and its clock", () => {
     const w = createBoard(1, { part: 2, par: false });

@@ -476,6 +476,13 @@ These project-specific rules apply on top of the cycle above:
 `./scripts/test.sh unit|typecheck|trials|viz`. For a single file, `npx vitest run <path>`. Do not
 run test runners by hand when the script covers them.
 
+**Several suites share the machine,** and `coord land` gates on the full suite (`.coord.json`).
+So vitest uses half the cores (`maxWorkers` in `vitest.config.ts`), and a test may take five
+minutes before it times out: a guard against a hang, not a measure. Give a new test its own
+timeout only to allow it more than that. A run whose only fault is vitest's own `Timeout calling
+"onTaskUpdate"` (a single test computing for over a minute on a loaded machine) counts as a pass
+in `./scripts/test.sh`, provided every test passed; any other unhandled error still fails it.
+
 **Test counts** (keep these current when adding tests): 2797 in 156 files, plus 21 browser tests and
 1 live Jev test skipped by default: architecture 4, ballistics 15, cli 216, command 1430, contact 13, core 60, crew
 164, exercise 123, inspect 41, objects 11, orders 414, present 25, sailing 95, scripts 7, sea 6, ship 51,

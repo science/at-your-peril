@@ -273,7 +273,7 @@ describe("par on the board", () => {
       expect(s.exercise.par, s.id).not.toBeNull();
       expect(s.exercise.limit).toBe(Math.ceil((s.exercise.par! * 1.5) / 1800) * 1800);
     }
-  }, 60_000);
+  });
 });
 
 describe("the parts of working up (the user's day 1 and day 2 of the shake-down)", () => {

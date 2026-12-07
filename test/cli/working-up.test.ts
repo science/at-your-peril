@@ -98,7 +98,7 @@ describe("working up, the demo script", () => {
     expect(say(s, "board")).toMatch(/\[ \] Board the hoy/);
     expect(say(s, "board")).toMatch(/\[ \] Follow the cutter/);
     expect(say(s, "board")).not.toMatch(/Windward and leeward/);
-  }, 120_000);
+  });
 
   it("the second part, the cutter followed the day before: the hoy laid aboard, grappled and boarded; at the rendezvous, ready for sea, and the Admiralty writes", async () => {
     const part1 = progressAfter(newProgress("Apollo"), 2, 45, [...BOARD_STATIONS.filter((x) => x.part === 1).map((x) => done(x.trial)), done("boat")]);
@@ -135,7 +135,7 @@ describe("working up, the demo script", () => {
     expect(store.saved.at(-1)).toMatchObject({ day: 3, complete: true });
     expect(say(s, "save and quit")).toMatch(/Very good, sir/);
     expect(s.quit).toBe(true);
-  }, 120_000);
+  });
 });
 
 describe("an old save", () => {

@@ -23,15 +23,48 @@ if [ ! -d node_modules ]; then
   npm install --no-audit --no-fund
 fi
 
+# Run vitest. A run whose only fault is vitest's own "Timeout calling onTaskUpdate" counts as a
+# pass: every test and file passed, and every unhandled error it reports is that timeout. The
+# worker waits a fixed minute (not configurable) for vitest's main process to acknowledge a
+# progress message, and a test that computes for over a minute without a break, as the longest do
+# when other sessions' suites share the machine, leaves it unanswered. Any other unhandled error
+# still fails the run.
+vitest() {
+  local log status
+  log="$(mktemp)"
+  set +e
+  npx vitest run "$@" 2>&1 | tee "$log"
+  status=${PIPESTATUS[0]}
+  set -e
+  if [ "$status" -ne 0 ] && only_rpc_timeouts "$log"; then
+    echo "All tests passed; the only errors were vitest's RPC timeouts on a loaded machine (onTaskUpdate). Treated as a pass."
+    status=0
+  fi
+  rm -f "$log"
+  return "$status"
+}
+
+# True if the vitest output in $1 shows no failed test or file, and its unhandled errors are all onTaskUpdate timeouts.
+only_rpc_timeouts() {
+  local errors timeouts
+  grep -qE '^ *(Tests|Test Files) .*[0-9]+ failed' "$1" && return 1
+  grep -qE '^ *Tests +[0-9]+ passed' "$1" || return 1
+  errors="$(grep -oE '^ *Errors +[0-9]+' "$1" | grep -oE '[0-9]+$' || echo 0)"
+  timeouts="$(grep -c 'Timeout calling "onTaskUpdate"' "$1" || true)"
+  [ "$errors" -gt 0 ] && [ "$errors" -eq "$timeouts" ]
+}
+
+if [ "${1:-}" = "--rpc-check" ]; then only_rpc_timeouts "$2"; exit; fi # for testing the rule on a saved log
+
 mode="${1:-all}"
 case "$mode" in
   all)
     npx tsc --noEmit
     npx tsc -p tools/viz
-    npx vitest run
+    vitest
     ;;
   unit)
-    npx vitest run
+    vitest
     ;;
   typecheck)
     npx tsc --noEmit
@@ -39,21 +72,21 @@ case "$mode" in
     ;;
   viz)
     npx vite build --config tools/viz/vite.config.ts --logLevel warn
-    VIZ_E2E=1 npx vitest run test/viz/e2e.test.ts
+    VIZ_E2E=1 vitest test/viz/e2e.test.ts
     ;;
   trials)
-    npx vitest run test/trials
+    vitest test/trials
     ;;
   command)
-    npx vitest run test/command
+    vitest test/command
     ;;
   golden)
     npx tsx scripts/golden.ts "${@:2}"
     ;;
   live)
-    LIVE_JEV=1 LIVE_GM=1 npx vitest run test/command test/cli/lieutenant-jev.test.ts
+    LIVE_JEV=1 LIVE_GM=1 vitest test/command test/cli/lieutenant-jev.test.ts
     ;;
   *)
-    npx vitest run "$mode"
+    vitest "$mode"
     ;;
 esac

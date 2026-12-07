@@ -46,7 +46,7 @@ describe("the first lieutenant's corpus", () => {
       await new Promise((r) => setImmediate(r));
     }
     for (const k of COURSE_KINDS) expect(kinds, k).toContain(k);
-  }, 120_000);
+  });
 
   it("keeps the user's labels when it is written again", () => {
     const file = join(mkdtempSync(join(tmpdir(), "ayp-corpus-")), "situations.jsonl");
