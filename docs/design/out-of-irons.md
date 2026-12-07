@@ -81,6 +81,8 @@ Each step is a phase of the manoeuvre, with its own test.
 - **I5. The demo and the god view.** The milestone 1 demo's step 5 asserts the recovery again
   (the `todo` in `test/cli/demo.test.ts`). The god view's manoeuvre label shows the new phases.
 
+User input: I'd also add that a request to tack where the ship is unlikely to succeed is something our "perfect" master should notice. Later maybe less effective masters won't notice, but a good master should tell the captain, "I think we'll end up in irons if we tack now" or something similar. So the master should know how to get the ship out of irons with various sails ripped or furled, but he should also notice if a maneuver will put the ship into irons.
+
 ## Tests
 
 - A frigate in irons with her fore topsail and jib split, in light air and a swell: she is got
