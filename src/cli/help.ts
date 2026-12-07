@@ -568,10 +568,16 @@ ${more("gunnery.md")}`,
 The guns need something to fire at: the mark in the great-guns exercise, or the ship in the sham
 fight, both to come. Until then: "There's nothing to fire at, sir."
 
-A gun's captain lays his gun by the range table for the range he judges, and misjudges it more
-the farther she is. The heel tilts the guns with the deck, and the carriage gives only about 9
-degrees up and 4 down: heeled toward her, the low side cannot reach far and falls short; heeled
-away, the high side cannot depress onto her close aboard and fires over.
+A gun's captain knows where his gun throws its shot, and lays it for the range he judges. He
+misjudges it more the farther she is, and keeps his misjudgement from round to round until he
+sees where his shot falls: then he takes part of the miss out of it, a well-drilled crew more.
+In a broadside the officer of each deck judges the fall as a whole and corrects every gun, and
+tells you: "Short, sir. I've told them to give it more elevation." With blank powder the umpire
+calls where the shot would have fallen, and they correct the same.
+
+The heel tilts the guns with the deck, and the carriage gives only about 9 degrees up and 4
+down: heeled toward her, the low side cannot reach far and falls short; heeled away, the high
+side cannot depress onto her close aboard and fires over.
 
 In a seaway he waits for the roll: for her hull, as she comes upright; for her rigging, as his
 side rises, once a roll. A few seconds' wait at most, and none in a smooth sea. Fired early or
@@ -588,8 +594,8 @@ for the umpires to rule on.
 
 status names the target and the standing order. In the god view, the "fall of shot (table)"
 layer draws each shot to where the table says it grazes: red as laid, amber when the heel left
-it short, violet when it flew over. The "shot in flight" layer draws the balls, a ring where one
-grazed or sank, and a cross where one struck: red on her hull, amber in a sail, yellow on a mast.
+it short, violet when it flew over, and a line to where it fell. The "shot in flight" layer draws
+the balls, a ring where one grazed or sank, and a cross where one struck.
 ${more("gunnery.md")}`,
     examples: { commands: ["fire as they bear", "fire a broadside", "aim at her rigging", "cease firing"] },
   },

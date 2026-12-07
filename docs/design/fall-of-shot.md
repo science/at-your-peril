@@ -1,8 +1,8 @@
 # The fall of shot: the gun captains' table, and laying by where the shot falls
 
-Status: **approved** (2026-12-06) with every recommendation, and decision 3 changed by the user
-(blank powder is corrected too, by the umpires' call). It amends gunnery (`gunnery.md`) after D5
-and before D6, Broke's cask. Steps F1 to F5.
+Status: **built** (2026-12-06). Approved with every recommendation, and decision 3 changed by the
+user (blank powder is corrected too, by the umpires' call). It amends gunnery (`gunnery.md`) after
+D5 and before D6, Broke's cask. Steps F1 to F5; how each came out is in "As built" at the end.
 
 ## Why
 
@@ -195,3 +195,36 @@ user chose the umpires' call.
   (`ships-company.md`).
 - Reduced charges, and a gun's own peculiarities (a worn bore, a gun that throws left).
 - Training a broadside to a bearing by Broke's deck compass (out of scope in `gunnery.md`).
+
+## As built (2026-12-06)
+
+- **F1.** `src/ballistics/table.ts` (`gunnersGraze`, `gunnersElevation`): columns from 15 degrees
+  down to 20 up every quarter degree, for guns every half metre up to 8 m, flown with the world's
+  own flight step (`FLIGHT_STEP`, 0.02 s, now in `flight.ts`) and kept by gun kind in a `WeakMap`.
+  `lay` and `Shot.reach` use it. Adye's tables are `printedGraze` and `printedElevation` in
+  `src/ship/guns.ts`, read by nothing in play. `SHOT_KINDS` lists the shot.
+- **F2.** `GunState.estimate` (`Estimate` in `src/orders/guns.ts`: target, error as a share,
+  line, last fired, falls seen); `estimateFor` in `src/orders/firing.ts`; `REJUDGE_S` 300 s.
+- **F3, one change from the plan: the share corrected shrinks with each fall.** The plan had a fixed
+  share, 0.3 to 0.8. Built that way, a gun captain chased each shot's own scatter for ever (at 900 m
+  the 0.3-degree elevation error alone moves the graze about 12%), and a crack crew, correcting the
+  most, ended no better than a raw one. So `correctionShare(skill, seen)` in `src/crew/laying.ts`
+  starts at 0.3 to 0.8 and shrinks as a running average does, `first / (1 + seen × first)`, never
+  below 0.15 so that a crossing target's lead is still followed (ESTIMATES). On a target moored at
+  900 m both crews settle at 2 to 3% of the range; a crack crew in about six rounds (450 s), a raw
+  crew more slowly.
+  - The first fall is recorded in `src/orders/shot.ts` (`Fall`, `Laying`, the `ShotFell` event) and
+    taken in by `watchFalls` in `src/orders/firing.ts`, the step after it falls. A broadside is a
+    `Salvo` (`GunsState.salvos`), judged once all of a deck's shot have fallen or after 30 s, from
+    the median miss; `fallSeen` always says yes. The eye's error is `judgedMiss` in `laying.ts`.
+- **F4.** `BroadsideFell` (routine) and its words in `src/present/text.ts` (`fallVerdict`,
+  `trainWay` in `src/present/view.ts`: fair within 3% of the range or 10 m; trained when off by more
+  than 0.15 degrees). Fallen to one side, the guns are trained "further forward" or "further aft"
+  rather than "ahead of her", which also serves a target that is not moving. Status: "the last
+  broadside fell short", for ten minutes. Frame: `GunFrame.estimate`, `ShotFrame.fell`,
+  `ShipFrame.fell`; the god view's fall-of-shot layer joins each expected graze to the fall, and the
+  Guns panel shows the estimates and the last broadside.
+- **F5.** Help topic `firing`, `docs/player/gunnery.md` ("Watching the fall of shot"),
+  `docs/player/god-view.md`. Tests: `test/ballistics/table.test.ts`, `test/orders/fall-of-shot.test.ts`,
+  and additions to `test/present/present.test.ts`, `test/crew/laying.test.ts` and
+  `test/inspect/frame.test.ts`.

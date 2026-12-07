@@ -3,6 +3,32 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-06 (the fall of shot, F1 to F5)
+
+- **The gun captains lay by the true table** (the user: a skilled crew knows where its shot falls at
+  a given elevation and charge). It is worked out from the flight, with the flight's own step, so a
+  shot with no other error grazes where it was laid for. Adye's tables are kept as the printed
+  record; the officer misled by them is a skill for later (`ships-company.md`).
+- **Every crew has the true table** (decision 1): skill shows in judging the range, firing on the
+  roll, judging the fall and correcting from it.
+- **A misjudged range lasts** from round to round as a share of the range, judged afresh for a new
+  target or after five minutes without firing at her. Without that, correcting from the last shot
+  would be pointless.
+- **The share of a miss corrected shrinks with each fall**, from 0.3 (raw) to 0.8 (crack) at the
+  first, as a running average weighs a new shot against the rest, never below 0.15 (estimates).
+  A fixed share, as first planned, chased each shot's own scatter and left a crack crew no better
+  than a raw one.
+- **A broadside is corrected by the officer of each deck** from the median of its fall, one amount
+  for every gun of the deck (decision 2); he reports it, routinely, and guns firing as they bear go
+  unreported (decision 5).
+- **Blank powder is corrected as ball** (the user's decision 3): the umpires are the game's own
+  device and call where each notional shot fell. When smoke is modelled, it will hide a ball's fall,
+  not the umpires' call.
+- **The line is corrected too** (decision 4), so crews learn to lead a crossing target. The words
+  are "train further forward" or "aft".
+- **A shot laid at the carriage's limit teaches nothing**: its captain knows it could not be laid
+  as he wanted.
+
 ## 2026-12-06 (alongside by hand: the weather side)
 
 - **Laying a vessel aboard, the master takes her weather side** when the captain names none (the

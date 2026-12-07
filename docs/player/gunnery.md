@@ -73,10 +73,12 @@ ship; until those come, "There's nothing to fire at, sir."
 **The arc.** A gun can be trained with handspikes about 25 degrees forward or aft of the beam.
 Outside that she does not bear.
 
-**Laying by the table.** Each gun's captain judges the range by eye and lays his gun by the range
-table, as gunners did (Adye's: a long 18-pounder grazes at 1,200 yards laid at 2 degrees, 1,600 at
-4, 2,150 at 7). He misjudges the range more the farther she is: about one part in seven at a
-thousand metres for an average crew, less for a well-drilled one.
+**Laying for the range.** Each gun's captain judges the range by eye, and knows where his gun
+throws its shot at each elevation with the charge he has: a long 18-pounder grazes at about 1,200
+yards laid at 2 degrees, 1,600 at 4, 2,150 at 7. He misjudges the range more the farther she is:
+about one part in seven at a thousand metres for an average crew, less for a well-drilled one. He
+keeps his misjudgement from round to round, as she closes or opens, until he sees where his shot
+falls (below).
 
 **The heel.** The guns are fixed to the deck, so the heel tilts them with it, and the carriage can
 raise a gun only about 9 degrees and lower it only about 4.
@@ -107,9 +109,10 @@ seconds for a well-drilled one, about 70 for a crack one.
 **The shot in flight.** Each shot then flies through the air, slowed by it and falling as it goes.
 A long gun's ball reaches a ship 500 yards off in a second or two, and the first grazes of a long
 18-pounder fall where the period's tables put them: about 1,200 yards laid at 2 degrees, 1,600 at
-4, 2,150 at 7. A carronade's ball is much slower, and falls short of what the gun captain's table
-promises, as Captain Sir Howard Douglas found. Even well laid, no two shots fly alike: the ball fits
-its bore loosely and the powder varies, so each leaves a little off its line and elevation.
+4, 2,150 at 7. A carronade's ball is much slower: about 220 yards laid level, as Captain Sir Howard
+Douglas measured, well short of what the printed tables of the day claimed. The gun captains know
+their own guns and are not misled. Even well laid, no two shots fly alike: the ball fits its bore
+loosely and the powder varies, so each leaves a little off its line and elevation.
 
 - A shot goes through any sail in its way and flies on; it is stopped by her hull or a mast.
 - Fired into her bow or stern, along her length, it rakes her.
@@ -122,6 +125,32 @@ its bore loosely and the powder varies, so each leaves a little off its line and
   her people are; round shot for the hull is laid between wind and water.
 - Blank powder throws no ball, but in a sham fight each shot is flown the same, as if it had: the
   umpires rule on where it would have struck.
+
+**Watching the fall of shot.** The gun captains watch where their shot falls and lay the next round
+by it.
+
+- Firing as they bear, each gun captain sees his own shot's first splash, or its strike, against
+  the point he aimed at: short or over, and to which side. He takes part of that miss out of his
+  estimate of the range, and lays off her bearing by part of the miss to the side. A well-drilled
+  crew judges the fall better and corrects more from its first shots. Every crew corrects less as
+  the rounds go on, weighing each new shot against those before it, because each shot also has its
+  own errors and a gun captain who chases every one never settles.
+- A broadside's splashes rise together and no gun captain can tell his own. The officer of each
+  deck's quarters judges the deck's fall as a whole, from the middle of its shot, corrects every
+  gun of the deck by the same amount, and reports it: "Short, sir. I've told them to give it more
+  elevation." "Over, sir. They're to lay them lower." "Fair on her, sir." Fallen to one side, the
+  guns are trained further forward or aft. When the main deck and the quarterdeck fell
+  differently, he names both. These reports do not stop the game under normal auto-pause.
+- A gun laid at the carriage's limit (the low side heeled short, the high side over) teaches
+  nothing: its captain knows it could not be laid as he wanted.
+- With blank powder, the umpires call where each notional shot would have fallen, and the deck
+  corrects from that just as from a splash: "The umpire calls it short, sir."
+- A target crossing ahead teaches the crews to lead her, by seeing their shot fall astern of her.
+- Visibility is perfect for now. When gunsmoke, fog and darkness come, a fall that cannot be seen
+  will teach nothing.
+
+On a target moored 900 metres off, a crack crew firing as they bear brings its estimates within
+about 2% of the range in six rounds; a raw crew takes longer.
 
 ## The powder
 
@@ -167,15 +196,17 @@ guns stand higher and are seldom troubled.
 
 - `status` names the guns once they are worked, what they hold, the standing order to fire and
   the powder: "At quarters, cleared for action; starboard guns run out, loaded with grape; larboard
-  cast loose, loaded with double shot; firing as they bear at the Circe's rigging; blank powder for
-  11 rounds of 55".
+  cast loose, loaded with double shot; firing as they bear at the Circe's rigging; the last broadside
+  fell short; blank powder for 11 rounds of 55".
 - In the god view (`--viz`), the "gun ports" layer marks each gun at its port: a dot when cast
   loose (filled if loaded, hollow if empty), a muzzle beyond the side when run out, a ring while its
   crew is at work or loading it, blue when its port is awash. The "fall of shot (table)" layer draws
-  each shot of the last twenty seconds from its muzzle to where the range table says it grazes: red
-  as laid, amber when the heel left it short, violet when it flew over, faint for blank. The
+  each shot of the last twenty seconds from its muzzle to where its gun captain expects it to graze:
+  red as laid, amber when the heel left it short, violet when it flew over, faint for blank; once it
+  has fallen, a thin line joins that to where it fell. The
   "shot in flight" layer draws each ball where it truly is, with a tail along its path, a blue ring
   where it grazed, a white ring where it sank, and a cross where it struck: red on her hull, amber
   through a sail, yellow on a mast. The Guns panel counts each side's guns by stage, what they are
   loaded with, how many are loading, ready and held in by the sea, the shot just fired, the shot in
-  flight and what struck in the last ten seconds, and the powder left. The chart of heel shows heel and roll together.
+  flight and what struck in the last ten seconds, the gun captains' estimates of the range (the
+  middle error and the spread) and their line, how the last broadside fell, and the powder left. The chart of heel shows heel and roll together.

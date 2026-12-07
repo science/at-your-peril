@@ -63,7 +63,6 @@ order of work" below.
 - **Keeping station's four defaults,** at the end of `keeping-station.md` (close with no rate or
   distance, separate with no distance, conned against match, make for a vessel as close).
 - **The wording of alongside by hand's new lines,** `docs/review/alongside-wording.txt` (not blocking).
-- **`docs/design/fall-of-shot.md`** (F1 to F5), to be approved before gunnery's D6.
 
 ## The order of work
 
@@ -90,10 +89,14 @@ order of work" below.
   D5 built: the shot in flight, a new layer `src/ballistics/` (`flight.ts`: drag and gravity fitted
   to Adye and Douglas, the graze and ricochet; `strike.ts`: hull, sails and masts as boxes heeled
   with her), `src/orders/shot.ts` (`world.gunnery`, `ShotStruck` for D8's rulings),
-  `Frame.projectiles` and `Frame.effects`, the "shot in flight" layer; next, waiting on the
-  user's approval, `docs/design/fall-of-shot.md` (F1 to F5: the gun captains' table from the
-  flight, an estimate of the range that lasts, correcting from the fall of shot), then D6, Broke's
-  cask): the roll, the guns and quarter bill, loading, firing, the shot in flight, Broke's
+  `Frame.projectiles` and `Frame.effects`, the "shot in flight" layer; the fall of shot built
+  (`docs/design/fall-of-shot.md`, F1 to F5, its "As built" section): the gun captains' table from
+  the flight (`src/ballistics/table.ts`; Adye's are `printedGraze`), `GunState.estimate` kept
+  from round to round, the first fall (`ShotFell`, `Fall` in `src/orders/shot.ts`) taken in by
+  `watchFalls` in `firing.ts`, gun by gun firing as they bear and by deck for a broadside
+  (`Salvo`), the share corrected shrinking with each fall (`correctionShare`), blank powder
+  corrected by the umpires' call, `BroadsideFell` and its words, `GunFrame.estimate`,
+  `ShotFrame.fell`; next D6, Broke's cask): the roll, the guns and quarter bill, loading, firing, the shot in flight, Broke's
   cask at a mark (`npm start great-guns`), then a sham fight with blank powder against a
   Thames-class 32 with umpires' rulings as the damage model and a coded opposing captain, as part
   3 of working up. Research: `docs/references/gunnery.md`. No firing at derelicts.

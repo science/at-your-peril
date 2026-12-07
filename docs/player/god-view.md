@@ -56,8 +56,9 @@ The layer controls turn each kind of drawing on and off:
 - the gun ports: once the guns are worked, each gun at its port, a dot when cast loose (filled if
   loaded, hollow if empty), a muzzle beyond the side when run out, a ring while its crew is at work
   or loading it, blue when its port is awash (see [The great guns](gunnery.md));
-- the fall of shot: each shot of the last twenty seconds, from its muzzle to where the range table
-  says it grazes, red as laid, amber when the heel left it short, violet when it flew over;
+- the fall of shot: each shot of the last twenty seconds, from its muzzle to where its gun captain
+  expects it to graze, red as laid, amber when the heel left it short, violet when it flew over,
+  and a thin line from there to where it fell;
 - the shot in flight: each ball where it is, a blue ring where one grazed the sea, a white ring
   where one sank, and a cross where one struck, red on a hull, amber through a sail, yellow on a mast;
 - the wind, true and apparent;
