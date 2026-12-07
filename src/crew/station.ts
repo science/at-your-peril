@@ -23,7 +23,7 @@ import { steerCourse } from "./alongside.ts";
 import { createEstimate, observe, type VesselEstimate } from "./estimate.ts";
 import type { CrewEvent } from "./events.ts";
 import type { CrewState } from "./master.ts";
-import { createKeeper, keepSpeed, release, type KeepLimits, type SpeedKeeper } from "./speed-keeper.ts";
+import { createKeeper, keepSpeed, nearlyUp, release, type KeepLimits, type SpeedKeeper } from "./speed-keeper.ts";
 
 export type StationMode = "match" | "station" | "close" | "separate";
 /**
@@ -64,6 +64,8 @@ export interface StationTask extends StationOrder {
   /** Closing or separating: the line from her to us in her frame (unit, ahead and to starboard), and the station's distance along it now (m). */
   line?: { ahead: number; starboard: number };
   range?: number;
+  /** Which of her frames the line was taken in: her course (under way) or her heading (lying still). */
+  frame?: "course" | "heading";
   /** Her track, as he has put her: for a station astern on it. */
   track: { x: number; y: number; t: number }[];
   /** For a late hand: where the station astern was and how it moved, moment by moment, as far back as he is late. */
@@ -71,6 +73,8 @@ export interface StationTask extends StationOrder {
   judged: boolean;
   reported: boolean;
   t: number;
+  /** Conning: he is nearly up with the station, and chooses the sail for holding her speed there, not for getting there. */
+  near?: boolean;
   /** On station by a vessel lying still: he will heave to there (the crew starts it, crew/master.ts). */
   lieTo?: boolean;
   /** She has lowered her sails and lies to: he has seen it (and will say once more where we lie by her). */
@@ -158,6 +162,12 @@ export function stepStation(crew: CrewState, task: StationTask, ship: ShipState,
   let point: { x: number; y: number }, base = { ...v };
   let distance = 0; // the station's distance from her, for the tolerance
   if (task.mode === "close" || task.mode === "separate") {
+    // Her frame is her course under way and her heading while she lies still. When she gets under way (or stops) the two
+    // differ, and a line fixed in the old frame would swing round her: he takes the line of bearing afresh, as she now goes.
+    const frame = est.speed! > 0.5 * KNOT ? "course" : "heading";
+    // (Only the line: the station's distance along it goes on from where it was.)
+    if (task.frame !== undefined && task.frame !== frame && task.line && range > 1) task.line = { ahead: offset.ahead / range, starboard: offset.starboard / range };
+    task.frame = frame;
     if (!task.line) {
       task.line = range > 1 ? { ahead: offset.ahead / range, starboard: offset.starboard / range } : { ahead: -1, starboard: 0 };
       task.range = range;
@@ -204,6 +214,14 @@ export function stepStation(crew: CrewState, task: StationTask, ship: ShipState,
     }
   }
   const e = { x: point.x - ship.x, y: point.y - ship.y };
+  // Closing on her he may carry sail to gain four knots on her. Nearly up with the station (by the rate he gains on it)
+  // the sail is for her speed, taken in before he arrives. A station kept is never far enough off to want more than hers.
+  const toGo = Math.hypot(e.x, e.y), gv = { x: ship.u * h.x + env.current.east, y: ship.u * h.y + env.current.north };
+  const gaining = toGo > 1 ? ((gv.x - base.x) * e.x + (gv.y - base.y) * e.y) / toGo : 0;
+  const near = task.mode === "close" && nearlyUp(!!task.near, toGo, gaining);
+  if (near && !task.near) task.keeper.took = false; // he looks at the sail again, for the speed he will hold
+  task.near = near;
+  const holding = (through: number) => (near ? Math.min(through, est.speed!) : through);
   const corr = { x: e.x * K_CONN, y: e.y * K_CONN }, cm = Math.hypot(corr.x, corr.y), cap = MAX_CONN_KN * KNOT;
   if (cm > cap) { corr.x *= cap / cm; corr.y *= cap / cm; }
   const want = { x: base.x + corr.x, y: base.y + corr.y };
@@ -232,7 +250,7 @@ export function stepStation(crew: CrewState, task: StationTask, ship: ShipState,
     // Turning toward it, he keeps steerage way; on it, as slow as the sail allows.
     const u = off > 45 ? MIN_WAY_KN * KNOT : Math.max(0, (want.x * h.x + want.y * h.y) - (env.current.east * h.x + env.current.north * h.y));
     task.view = { point: { ...point }, want: u };
-    events.push(...keepSpeed(task.keeper, crew, ship, cls, env, u, dt, task.limits).filter((x) => !(x.type === "SpeedBeyond" && x.why === "overrun")));
+    events.push(...keepSpeed(task.keeper, crew, ship, cls, env, u, dt, task.limits, holding(u)).filter((x) => !(x.type === "SpeedBeyond" && x.why === "overrun")));
     // There, he heaves to and lies by her: a ship cannot lie still under sail any other way.
     // Following a vessel that lowers her sails ahead of us, he heaves to at once, whatever way is on: it is
     // the quickest way to stop her, and the vessel lies in our path.
@@ -255,7 +273,7 @@ export function stepStation(crew: CrewState, task: StationTask, ship: ShipState,
   const through = off > 45 ? speed : go.x * h.x + go.y * h.y;
   const u = through - (env.current.east * h.x + env.current.north * h.y);
   task.view = { point: { ...point }, want: Math.max(0, u) };
-  for (const x of keepSpeed(task.keeper, crew, ship, cls, env, Math.max(0, u), dt, task.limits)) {
+  for (const x of keepSpeed(task.keeper, crew, ship, cls, env, Math.max(0, u), dt, task.limits, holding(Math.max(0, u)))) {
     if (x.type === "SpeedBeyond" && x.why === "heels" && task.rateKn === undefined && task.mode === "close") continue; // closing as best he can: no remark
     events.push(x);
   }

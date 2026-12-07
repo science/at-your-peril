@@ -84,8 +84,10 @@ no reef in them, for making more), the step goes to the nearest plan by canvas, 
 Shortening never sets a sail she does not have, and making more never takes one in. When there is
 no step to take, the officer says so: `She has no sail left to shorten, sir.`
 
-The master uses the same single reef when he holds a speed for you and has no table to choose a
-plan by ([Keeping station](station-keeping.md)).
+The master shakes out a single reef in the same way when he holds a speed for you, has no table
+to choose a plan by, and finds her too slow ([Keeping station](station-keeping.md)). Too fast, he
+is already holding every sail spilled, and a reef in a shivering topsail slows her little: there
+he shortens by whole plans.
 
 Under the standing order to carry all she can, a step is taken from what the master has set,
 and it ends the standing order.

@@ -144,6 +144,12 @@ knots".
   or astern of her you were at the moment you gave the order, and works back to it if the ship
   ran on or dropped back while the sail was changing. He corrects at no more than a knot, so half
   a cable lost takes about a minute and a half to regain.
+- **Closing on her, the sail is for getting there until he is nearly there.** `close on the hoy`
+  with no rate lets him gain up to four knots on her, and far off he may make sail for that. About
+  four minutes before he would reach the station he chooses the sail again, this time for her
+  speed, and shortens if he must. This is the same rule as laying her aboard
+  ([Boarding the hoy](boarding.md)). A station kept (astern, on her beam) is never far enough off
+  to want more than her speed and a knot or two, so there he chooses for her speed from the start.
 - **He keeps within what is safe.** He never sets more sail than he judges she can carry, and
   never shivers canvas in a wind that would split it. If he cannot keep up: "The hoy has the heels
   of us, sir, under all the sail she'll bear." If he cannot slow enough: "We'll overrun the hoy,

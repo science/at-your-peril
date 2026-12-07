@@ -13,6 +13,7 @@ import { meantVessels, ours, type World } from "../../src/orders/world.ts";
 import { describeEvent } from "../../src/present/text.ts";
 import { describeOrder } from "../../src/present/view.ts";
 import { frigateAtSea, hoyUnderWay, sail } from "./support.ts";
+import { createTrial } from "../../src/exercise/trials.ts";
 
 const at = (x: number, y: number) => {
   const w = frigateAtSea({ preset: "topsails", windKn: 14, speedKn: 5 });
@@ -179,4 +180,27 @@ describe("what the officers say, and what status shows", () => {
     const w = at(6 * CABLE, 0);
     expect(compileDirective(w, { intent: { kind: "make-for", target: "hoy" } })).toEqual({ specs: [{ kind: "keep-station", target: "hoy", name: "the hoy", mode: "close" }] });
   });
+});
+
+
+describe("closing on a vessel as she gets under way", () => {
+  // Found replaying the station demo (2026-12-06): "chase the hoy" given as she slipped her buoy. The line he
+  // closed along was taken in her frame while she lay moored (her heading); under way her frame is her course,
+  // and the line swung round her to the far side, so the frigate ran up her wake and knocked her.
+  it("he closes to two cables along the bearing she is on once she is under way, and never touches her", () => {
+    const w = createTrial("hoy", 1, { par: false });
+    issueOrder(w, { kind: "sail-course" });
+    sail(w, 900, (types) => types.includes("StartCrossed"));
+    issueOrder(w, keep("close", { until: 2 * CABLE }));
+    const hoy = w.objects.find((o) => o.id === "hoy")!;
+    let nearest = Infinity;
+    const seen: string[] = [];
+    for (let i = 0; i < 1500 && !seen.includes("OnStation"); i++) {
+      seen.push(...sail(w, 1).map((e) => e.type));
+      nearest = Math.min(nearest, Math.hypot(hoy.x - ours(w).ship.x, hoy.y - ours(w).ship.y));
+    }
+    expect(seen).toContain("OnStation");
+    expect(seen).not.toContain("ContactStarted");
+    expect(nearest).toBeGreaterThan(1.5 * CABLE);
+  }, 60_000);
 });

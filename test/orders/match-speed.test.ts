@@ -114,7 +114,7 @@ describe("his table, read for the present wind and course", () => {
   });
 
   it("in a trial sailed under topsails, only plans within topsails", () => {
-    const w = createTrial("hoy", 1, { par: false });
+    const w = createTrial("narrows", 1, { par: false });
     const plans = stationLimits(w).plans!.map((p) => p.preset);
     expect(plans).toContain("topsails");
     expect(plans).not.toContain("plain sail");

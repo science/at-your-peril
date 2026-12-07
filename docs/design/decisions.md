@@ -3,6 +3,24 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-06 (alongside by hand: one reef at a time, and the master's sail laying aboard)
+
+- **Laying a vessel aboard, the sail is the master's, in two regimes.** Far off he makes sail to
+  gain on her. Nearly up with her (four minutes from ranging up) he chooses the sail for holding
+  her speed, and takes in what is over before he arrives. The plan had one regime; built so, he
+  shortened sail as he came abreast and reported "Alongside" with the hands still aloft. The same
+  two regimes apply to closing on a vessel, and not to a station kept.
+- **A captain's sail order ends laying aboard,** as a helm order does, and says so. A sail worked
+  by hand counts. Laying aboard ends a sail order in force.
+- **A boarding trial's sail is not a rule.** Its orders say "The sail you carry is left to your
+  judgement." Par did not move (13.0 to 16.6 minutes over eight seeds, as before).
+- **"Shorten sail" off the ladder is one reef in the topsails; the speed keeper uses the step only
+  to shake a reef out.** Too fast, he already has every sail spilled, and a reef in a shivering
+  topsail does little.
+- **Closing on a vessel, the line of bearing is taken afresh when she gets under way.** A fault
+  on main: the line was fixed in her moored frame and swung round her when she made sail, so
+  "chase the hoy" at the slip ended in a knock.
+
 ## 2026-12-06 (alongside by hand: match speed by the table, a speed relative to hers, the master's words)
 
 - **Matching a vessel's speed, the master takes a plan of whole sails before one that needs a

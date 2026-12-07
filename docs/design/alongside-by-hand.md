@@ -586,6 +586,70 @@ were left, each with a recommendation; the user took all three recommendations.
   within four tenths of a knot.
 - **Golden:** no change.
 
+**A9, one reef at a time (2026-12-06).**
+
+- **The step** is `reefStep` in `src/ship/plans.ts`: with topsails set and the sails no plan on the
+  class's ladder, "shorten sail" is one reef in each topsail and "make more sail" one shaken out,
+  every other sail left alone. It is compiled to the named-sail order `handle-sail` on the three
+  topsails, with a new kind of work for the reverse, `shake-out`. When the topsails cannot give
+  the step (none set, close-reefed, or no reef in them) the step goes by plan as before.
+- **The speed keeper uses it one way only, which the plan did not say.** Too slow under sails off
+  the ladder, he shakes one reef out. Too fast, he does not take one in. He comes to that step
+  only with every sail already spilled, and a reef in a shivering topsail slows her very little:
+  built both ways, the station demo's last step (lying by the taken hoy, adrift at half a knot)
+  never ended, because she could not be brought slow enough. There he shortens by whole plans.
+- **Tests:** `test/orders/one-reef.test.ts` (12). Help topic `sails`, `docs/player/sails.md`.
+- **Golden:** no change.
+
+**A4, the sail is the master's while he lays her aboard (2026-12-06).**
+
+- **The engine:** `AlongsideTask.limits` (the world refreshes it every ten seconds, as for a
+  station), and `stepAlongside` passes the class and the limits to the speed keeper until he has
+  reported her alongside. After the report he only spills and fills.
+- **Two regimes, which the plan did not have.** Built first as the plan said (the keeper given
+  limits, and sail made for the chase), he made plain sail to come up with the hoy, then
+  shortened to topsails as he came abreast, and reported "Alongside" with the hands still furling
+  the courses. The grapnels then failed and par rose from 16 to 28 minutes. Now:
+  - **Far off** he chooses sail to gain a knot and a half on her, and only ever makes sail
+    (`sailForChase` in `src/crew/speed-keeper.ts`).
+  - **Nearly up with her** (`nearlyUp`: within four minutes of ranging up at the rate he gains,
+    and from then on until she is 1,500 m off again) he chooses the sail for holding her speed,
+    and shortens if it gives more than three rungs of spilling can take off.
+  - **Ranging up,** the speed he asks of the keeper is still hers and up to a knot and a half
+    over, but the sail plan is chosen for her speed alone (`planFor`, a new argument of
+    `keepSpeed`). So no sail is made for the last few minutes' sake.
+  - **No "Alongside, sir" while sail work is in hand.**
+- **The same rule for closing on a vessel** (`close on the hoy`, `chase her`; `StationTask.near`).
+  With the trial's topsail limit gone, the station demo showed him making plain sail to close,
+  shortening too late and running the hoy down. A station kept (astern, abeam) is left as it was:
+  applied there too, the master's own run following the cutter ran foul of her.
+- **A sail order ends his work** (`stopAlongside` in `src/orders/orders.ts`): every order for
+  which `isSailOrder` is true, and a sail worked by hand (`takeTheSail` in `src/cli/deck.ts`).
+  The answer says "I leave off laying the hoy aboard." Laying aboard in turn ends a sail order
+  in force, a standing order to carry sail included.
+- **The reports** are the keeper's, with the vessel named and their own words when he lays her
+  aboard: "Making sail to come up with the hoy, sir: plain sail.", "Shortening sail not to
+  overrun the hoy, sir: topsails." (`SailForSpeed` with `laying`), and the two `SpeedBeyond`
+  lines. All routine but the last, which is said once.
+- **The trial's sail is no longer a rule for a boarding** (`sailTerms` in
+  `src/orders/judgement.ts` returns none for it). The orders say "The sail you carry is left to
+  your judgement." They do not name the master's time or his sail: the orders say what is to be
+  done, never how (`test/exercise/orders.test.ts`). While he lays her aboard the master makes no
+  remark on the sail she could carry.
+- **Par is unchanged:** 13.0 to 16.6 minutes over seeds 1 to 8, to the tenth of a minute the same
+  as before. His own run crosses the start under topsails, and topsails serve.
+- **Found and fixed on the way: closing on a vessel as she gets under way.** "Chase the hoy" given
+  as she slipped her buoy took the line he closes along in her frame while she lay moored (her
+  heading). Under way her frame is her course, and the line swung to her far side: the frigate ran
+  up her wake, was warned by her own master of running aboard, and knocked her. It was on main
+  before this step. Now the line's direction is taken afresh when her frame changes
+  (`StationTask.frame`). He closes to two cables in 13 minutes without touching her, where it
+  took 23 with a firm knock. Regression test in `test/orders/station.test.ts`.
+- **Tests:** `test/orders/lay-aboard-sail.test.ts` (14). Help topic `boarding`;
+  `docs/player/boarding.md`, `station-keeping.md`.
+- **Golden:** only the hoy's scenario changes. Its fixed orders cross the start under plain sail;
+  he now shortens to topsails as he comes up with her, and it ends at 2474 s (was 2434 s).
+
 ## Out of scope
 
 The time to set a close-reefed topsail from furled (noted in A9). The hoy's own behaviour. A

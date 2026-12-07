@@ -121,7 +121,9 @@ export function trialOrders(world: World, ex = world.exercise): string[] {
   out.push([`You are hereby required and directed, for ${trial}, to:`, ...steps.map((x, i) => `  ${i + 1}. ${x}`)].join("\n"));
 
   const terms: string[] = [];
-  if (ex.parSail !== "plain sail") terms.push(`You are to sail it under ${ex.parSail}.`);
+  // A boarding names the sail the master's own run begins under: no rule for the captain, who lays her aboard under what serves.
+  if (ex.kind === "board") terms.push("The sail you carry is left to your judgement.");
+  else if (ex.parSail !== "plain sail") terms.push(`You are to sail it under ${ex.parSail}.`);
   if (ex.kind === "lead") {
     terms.push(`Your time runs from the order to hoist her out until she is stowed again${ex.limit !== null ? `, and is to be under ${allowedWords(ex.limit)}` : ""}.`);
     terms.push(`Every second the ship is out of her station while the boat leads is added to it, and ${PENALTY_PER_TOUCH / 60} minutes for running foul of her or touching ${obj(ex.leading.mark).name}.`);

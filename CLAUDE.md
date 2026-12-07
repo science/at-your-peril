@@ -207,9 +207,15 @@ Record new decisions in `docs/design/decisions.md` as they are made.
   `gainKn` on `keep-station` in mode match) and a speed of our own ("make four knots": the sail
   order `keep-speed`, `crew.speed`), read offline by `readGain` and `readOwnSpeed` in
   `src/command/slots.ts`; Jev and the model learn them in A7's re-record. The new lines wait for
-  the user's wording in `docs/review/alongside-wording.txt` (not blocking). **Not built yet, in
-  this order:** A9 one reef at a time, A4 his own sail laying aboard, A3 the weather side, A7 the
-  words with one paid re-record, A11 the demo.
+  the user's wording in `docs/review/alongside-wording.txt` (not blocking). A9, one reef at a time
+  (`reefStep` in `src/ship/plans.ts`: off the ladder with topsails set, "shorten sail" is a reef
+  in the topsails and "make more sail" one shaken out, the work `shake-out` of `handle-sail`).
+  A4, the sail is the master's while he lays her aboard (`AlongsideTask.limits`; far off he makes
+  sail to gain, nearly up with her he chooses it for her speed: `sailForChase`, `nearlyUp` and
+  `keepSpeed`'s `planFor` in `src/crew/speed-keeper.ts`, also used closing on a vessel; a sail
+  order ends his work, `stopAlongside`; a boarding trial's sail is no rule, `sailTerms`). **Not
+  built yet, in this order:** A3 the weather side, A7 the words with one paid re-record, A11 the
+  demo.
 - **Also waiting on the user:** `docs/review/lieutenant-labels.txt`, now only the 15 close calls,
   nearly all the first lieutenant's "we gain nothing on the mark". `npx tsx
   src/cli/lieutenant-corpus.ts import` reads the labels back. Their UAT journals under
@@ -539,9 +545,9 @@ module, fakes the clock, sets the environment or alters `APOLLO` or `CUTTER` (ma
 your own: `{ ...APOLLO, ... }`). If a test passes alone and fails in the suite, run the suite
 with `npx vitest run --isolate` to see whether something is being carried.
 
-**Test counts** (keep these current when adding tests): 3113 in 171 files, plus 21 browser tests and
+**Test counts** (keep these current when adding tests): 3140 in 173 files, plus 21 browser tests and
 1 live Jev test skipped by default: architecture 10, ballistics 15, cli 252, command 1589, contact 17, core 60, crew
-182, exercise 123, inspect 42, objects 11, orders 490, present 25, sailing 102, scripts 16, sea 6, ship 51,
+182, exercise 123, inspect 42, objects 11, orders 517, present 25, sailing 102, scripts 16, sea 6, ship 51,
 time 14, trials 40, viz 56, weather 12.
 
 Tests that are slow, costly or that call external services must be **skipped by default** and

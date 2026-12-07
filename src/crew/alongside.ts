@@ -6,7 +6,9 @@
  * Far off, he steers for where she will be. Close, he steers her course, edging in or out to put
  * the frigate's side a couple of metres off hers, abreast of her; and he matches her speed by
  * shivering topsails and filling them again, a sail at a time, waiting each time for the ship to
- * answer. When she lies close alongside at the hoy's speed he reports it once ("Alongside"), and
+ * answer. The sail is his while he does it (alongside-by-hand.md, A4): given the sail he may
+ * carry (`limits`), he makes sail by his table to come up with her and shortens it not to overrun
+ * her, as he does matching a vessel's speed. When she lies close alongside at the hoy's speed he reports it once ("Alongside"), and
  * keeps her there until she is lashed alongside or he is given another order.
  *
  * The world refreshes the vessel's place (`target`) each step: the crew cannot see the sea objects.
@@ -17,12 +19,12 @@ import type { Hand } from "../core/marks.ts";
 import type { Env } from "../sailing/step.ts";
 import { groundVelocity } from "../sailing/apparent.ts";
 import { NO_CURRENT } from "../sea/effects.ts";
-import type { ShipState } from "../ship/types.ts";
+import type { ShipClass, ShipState } from "../ship/types.ts";
 import type { CrewEvent } from "./events.ts";
 import { setHelmOrder } from "./helmsman.ts";
 import type { CrewState } from "./master.ts";
 import { navigateTo } from "./pilot.ts";
-import { createKeeper, keepSpeed, READY, release, type SpeedKeeper, type SpillStep } from "./speed-keeper.ts";
+import { createKeeper, keepSpeed, nearlyUp, READY, release, sailForChase, type KeepLimits, type SpeedKeeper, type SpillStep } from "./speed-keeper.ts";
 
 export interface AlongsideTask {
   kind: "alongside";
@@ -34,12 +36,16 @@ export interface AlongsideTask {
   side: Hand;
   /** His speed keeper: the sails he spills to hold her speed (crew/speed-keeper.ts). */
   keeper: SpeedKeeper;
+  /** The sail he may carry, with his table for the wind and course (the world refreshes it); null: he only spills and fills. */
+  limits: KeepLimits | null;
   /** Seconds since the task began. */
   t: number;
   /** Reported alongside (once). */
   reported: boolean;
   /** Half the frigate's own beam (m). */
   ownHalfBeam: number;
+  /** He has come nearly up with her: from here the sail is chosen for holding her speed, not for gaining on her. */
+  near: boolean;
   /** The stage he is at (null until his first step), the stages he has spoken of, and whether he has crossed under her stern. */
   phase: AlongsidePhase | null;
   said: AlongsidePhase[];
@@ -83,10 +89,12 @@ const CROSS_ASTERN = 60; // m: crossing her wake from the wrong side, he makes f
 const QUARTER_ASTERN = 80, QUARTER_OUT = 40; // m: the point on her quarter he chases for
 const FAR = 400; // m: beyond this he chases her; inside, he ranges up
 const CLOSE_GAP = 4, CLOSE_AT = 10, CLOSE_KN = 0.5; // alongside: within 4 m rail to rail, 10 m of abreast, half a knot
+/** The most he wants over her speed while ranging up, and so the speed he chases at when he has to make sail for it (kn). */
+const RANGE_UP_KN = 1.5;
 
-export function layAboard(crew: CrewState, vessel: string, target: AlongsideTask["target"], side: Hand, ownHalfBeam: number): void {
+export function layAboard(crew: CrewState, vessel: string, target: AlongsideTask["target"], side: Hand, ownHalfBeam: number, limits: KeepLimits | null = null): void {
   crew.route = null;
-  crew.task = { kind: "alongside", vessel, target, side, keeper: createKeeper(SPILL_LEE, READY), t: 0, reported: false, ownHalfBeam, phase: null, said: [], crossed: false };
+  crew.task = { kind: "alongside", vessel, target, side, keeper: createKeeper(SPILL_LEE, READY), limits, near: false, t: 0, reported: false, ownHalfBeam, phase: null, said: [], crossed: false };
 }
 
 /** Where the frigate lies from her, and the point he steers for. */
@@ -148,7 +156,7 @@ function tellStage(task: AlongsideTask, ship: ShipState): CrewEvent[] {
 }
 
 /** One step of laying her aboard. */
-export function stepAlongside(crew: CrewState, task: AlongsideTask, ship: ShipState, env: Env, dt: number): CrewEvent[] {
+export function stepAlongside(crew: CrewState, task: AlongsideTask, ship: ShipState, env: Env, dt: number, cls?: ShipClass): CrewEvent[] {
   task.t += dt;
   const { h, f, r, s, place, along, inWake, lat, dist } = lie(task, ship);
   const said = tellStage(task, ship);
@@ -164,8 +172,13 @@ export function stepAlongside(crew: CrewState, task: AlongsideTask, ship: ShipSt
     const closing = Math.max(0.5, Math.hypot(gv.east, gv.north) - h.speed * 0.5);
     const lead = Math.min(900, Math.hypot(quarter.x - ship.x, quarter.y - ship.y) / closing) * h.speed;
     navigateTo(crew, ship, env, { x: quarter.x + f.x * lead, y: quarter.y + f.y * lead }, 1852);
+    // Far off: sail enough to gain on her. Nearly up with her: the sail he can hold her speed under, taken in before he ranges up.
+    const gaining = Math.hypot(gv.east, gv.north) - h.speed;
+    task.near = nearlyUp(task.near, dist - FAR, gaining);
+    if (cls && task.limits) said.push(...sailForChase(task.keeper, crew, ship, cls, task.limits, h.speed / KNOT + (task.near ? 0 : RANGE_UP_KN), task.near));
     return said;
   }
+  task.near = true;
 
   // Ranging up: her course, edged toward the place abreast of her; the nearer it, the slower she closes it.
   // (She makes no way across her own course, so the frigate's speed across it is the closing speed.)
@@ -176,13 +189,17 @@ export function stepAlongside(crew: CrewState, task: AlongsideTask, ship: ShipSt
   const edge = -s * raw > most ? -s * most : raw; // -s: the turn toward her side
   steerCourse(crew, norm360(h.heading + edge), env);
   // Speed: hers, and more while she is astern of her place, less while ahead of it.
-  const wantKn = h.speed / KNOT + Math.max(-1.5, Math.min(inWake ? 0 : 1.5, along / 40));
+  const wantKn = h.speed / KNOT + Math.max(-RANGE_UP_KN, Math.min(inWake ? 0 : RANGE_UP_KN, along / 40));
   const weather = norm180(env.wind.dir - h.heading) > 0 ? "starboard" : "larboard"; // her weather side
   task.keeper.ladder = task.side === weather ? SPILL_WEATHER : SPILL_LEE;
   // What he wants made good along her course, as speed through the water (the frigate's own drift across it aside).
-  keepSpeed(task.keeper, crew, ship, null, env, Math.max(0, wantKn * KNOT + (ship.u - vAlong)), dt, null);
+  // Until he has reported her alongside the sail plan is his to change; after it he only spills and fills.
+  const mine = cls && task.limits && !task.reported;
+  const drift = ship.u - vAlong;
+  said.push(...keepSpeed(task.keeper, crew, ship, mine ? cls : null, env, Math.max(0, wantKn * KNOT + drift), dt, mine ? task.limits : null, Math.max(0, h.speed + drift)));
   const close = Math.abs(along) < CLOSE_AT && Math.abs(lat) < CLOSE_GAP && Math.abs(vAlong / KNOT - h.speed / KNOT) < CLOSE_KN;
-  if (close && !task.reported) {
+  // Not while the hands are making or taking in sail: her speed is not yet her own.
+  if (close && !task.reported && !crew.sails.plan) {
     task.reported = true;
     task.phase = "alongside";
     return [...said, { type: "Alongside", side: task.side }];

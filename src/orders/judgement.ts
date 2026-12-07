@@ -115,10 +115,14 @@ export function judgeSail(
   return j;
 }
 
-/** A sea trial's sail terms, if it names a sail plan: the master keeps within it. */
+/**
+ * A sea trial's sail terms, if it names a sail plan: the master keeps within it. A boarding names
+ * only the sail the master's own run begins under (alongside-by-hand.md, A4): laying a vessel
+ * aboard he chooses the sail himself, and so may the captain.
+ */
 export function sailTerms(world: World): string | null {
   const ex = world.exercise;
-  return ex && ex.parSail !== "plain sail" ? ex.parSail : null;
+  return ex && ex.kind !== "board" && ex.parSail !== "plain sail" ? ex.parSail : null;
 }
 
 /** The course being steered, as a true wind angle (+ = wind on the starboard side), from the mean wind. */

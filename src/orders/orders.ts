@@ -47,6 +47,8 @@ export function issueOrder(world: World, spec: OrderSpec, v: Vessel = ours(world
   // drum beating to quarters or the retreat leaves it be.
   const endsStation = spec.kind !== "quarters" && (isSailOrder(spec) || crew.station?.conned || spec.kind === "lay-aboard" || spec.kind === "heave-to");
   if (crew.station && endsStation) stopStation(world, v);
+  // Laying her aboard, the sail is the master's: a sail order from the captain takes it back, and ends his work.
+  if (crew.task?.kind === "alongside" && isSailOrder(spec)) stopAlongside(v);
   if (spec.kind === "keep-speed") {
     // The helm stays as it is; the sail is the master's until another sail order.
     if (v.sailOrder) v.sailOrder.status = "belayed";
@@ -157,7 +159,9 @@ export function issueOrder(world: World, spec: OrderSpec, v: Vessel = ours(world
       const o = world.objects.find((x) => x.id === spec.target);
       if (!o) throw new Error(`there is no ${spec.target} in sight`);
       crew.manoeuvre = null;
-      layAboard(crew, o.id, targetOf(o), spec.side ?? sideToLay(o, env.wind.dir), cls.hull.beam / 2);
+      // The sail is his from here: a sail order in force ends (the hands go on with what they are at until he orders otherwise).
+      if (v.sailOrder) { v.sailOrder.status = "belayed"; v.sailOrder = null; }
+      layAboard(crew, o.id, targetOf(o), spec.side ?? sideToLay(o, env.wind.dir), cls.hull.beam / 2, stationLimits(world, v));
       break;
     }
     case "match-course":
@@ -203,7 +207,10 @@ function keepStationOrder(world: World, v: Vessel, order: Order, spec: Extract<O
   }
   if (v.sailOrder) v.sailOrder.status = "belayed";
   v.sailOrder = spec.mode === "match" ? order : null;
-  if (crew.task?.kind === "alongside") crew.task = null;
+  if (crew.task?.kind === "alongside") {
+    if (spec.mode === "match") stopAlongside(v); // the helm order was laying her aboard: it ends, and she holds her head
+    else crew.task = null;
+  }
   const s: StationOrder = { mode: spec.mode, vessel: spec.target };
   if (spec.at) s.at = spec.at;
   if (spec.follow) s.late = WATCH_LATE;
@@ -212,6 +219,19 @@ function keepStationOrder(world: World, v: Vessel, order: Order, spec: Extract<O
   if (spec.gainKn !== undefined && spec.mode === "match") s.gainKn = spec.gainKn;
   keepStation(crew, s, target, stationLimits(world, v), before);
   return order;
+}
+
+/**
+ * The master leaves off laying a vessel aboard, or keeping her alongside: the sails he spilled are
+ * filled, the order is over with what was to follow it, and she holds her head as it is.
+ */
+export function stopAlongside(v: Vessel): void {
+  const { crew, ship } = v;
+  if (crew.task?.kind !== "alongside") return;
+  crew.task = null;
+  for (const g of TRIM_GROUPS) ship.trim[g].mode = "auto";
+  if (v.order?.spec.kind === "lay-aboard") { v.order.status = "belayed"; v.order = null; v.queue = null; }
+  orderHelm(crew, { kind: "course", heading: Math.round(ship.heading) });
 }
 
 /** The master's holding of a speed of our own ends: the sails he spilled are filled, and the order is over. */

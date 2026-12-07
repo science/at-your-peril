@@ -66,8 +66,36 @@ He does as Steel describes:
   on a reach would otherwise drive her on at the hoy's speed. The last resort is the mizzen
   topsail backed.
 - When she lies close alongside at her speed he reports "Alongside, sir, starboard side to". He
-  keeps her there until she is lashed alongside, or until you give another helm order. Another
-  helm order fills every sail he had spilled.
+  does not report it while the hands are still making or taking in sail, because her speed is
+  not yet settled. He keeps her there until she is lashed alongside, or until you give another
+  helm order or sail order. Either fills every sail he had spilled.
+
+The sail is the master's while he lays her aboard, as it is when he matches a vessel's speed. He
+does not ask leave, and his reports of it do not stop the game:
+
+- **Far off, he carries sail to gain on her.** If the sail you have gives less than her speed and
+  a knot and a half over, he makes the smallest sail his table says will do it: "Making sail to
+  come up with the hoy, sir: plain sail." He never sets more than he judges she can carry.
+- **Nearly up with her, he chooses the sail for holding her speed.** About four minutes before he
+  would range up, he looks at the sail again. If it gives much more than her speed (more than he
+  could lose by spilling three sails), he shortens then, so that the canvas is in before he comes
+  alongside and not while he does: "Shortening sail not to overrun the hoy, sir: topsails."
+  From there he ranges up under that sail, at whatever it gives over her speed.
+- **If she cannot do it,** he says so once: "The hoy has the heels of us, sir, under all the sail
+  she'll bear." or "We'll overrun the hoy, sir, even with every sail spilled."
+- **After "Alongside, sir" he leaves the sail plan alone** and holds her by spilling and filling
+  only, so that nothing changes under the men at the grapnels.
+- **A sail order from you takes the sail back, and ends his work.** That includes a plan ("make
+  sail topsails"), a step ("shorten sail"), a sail worked by name ("clew up the courses"), and a
+  sail worked by hand ("shiver the main topsail", "fill the sails"). The answer says so: "Aye
+  aye, sir: plain sail. All hands to make sail. I leave off laying the hoy aboard." Beating to
+  quarters, the grapnels and the boarders are not sail orders and leave him at it.
+- **A standing order to carry sail ends when you give "lay her aboard",** since two cannot have
+  the sail. Sail work already in hand goes on until he orders otherwise.
+
+The trial's orders used to say "You are to sail it under topsails." They now say "The sail you
+carry is left to your judgement." The master's own run, which sets par, begins under topsails
+and changes sail by the rules above.
 
 What he tells you as he goes:
 
@@ -86,8 +114,8 @@ What he tells you as he goes:
   shivered)". "Astern" and "ahead" are measured from his place abreast of her. Alongside, with
   the order done, it reads "keep the hoy alongside (alongside on her starboard side, 7 yards off;
   ...)", for he goes on holding her there.
-- **An order that ends his work says so.** Any helm order ends laying her aboard: "Aye aye, sir.
-  I leave off laying the hoy aboard." `belay` stops it as well, and after "Alongside" it names
+- **An order that ends his work says so.** Any helm order or sail order ends laying her aboard:
+  "Aye aye, sir. I leave off laying the hoy aboard." `belay` stops it as well, and after "Alongside" it names
   what it stops: "Belay keeping the hoy alongside, aye aye, sir."
 
 He lays the ship on the hoy's lee side unless told otherwise. There the frigate's leeway, and her
@@ -96,8 +124,7 @@ onto her. To choose, name your own side: `lay her alongside, starboard side to` 
 starboard side against the hoy.
 
 In force 4 he takes about a quarter of an hour, from the order to alongside, to come up with her.
-In a lighter wind, with the hoy close to the wind, he may need most of an hour under topsails:
-make more sail, and he will be quicker.
+In a lighter wind he makes more sail for the chase himself.
 
 ## Coming alongside
 

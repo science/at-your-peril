@@ -111,7 +111,7 @@ export function stepCrew(crew: CrewState, ship: ShipState, env: Env, dt: number,
   }
   if (crew.route) events.push(...stepRoute(crew, crew.route, ship, env, !crew.manoeuvre, cls));
   else if (crew.task?.kind === "beat" && !crew.manoeuvre) events.push(...stepBeat(crew, crew.task, ship, env, cls));
-  else if (crew.task?.kind === "alongside" && !crew.manoeuvre) events.push(...stepAlongside(crew, crew.task, ship, env, dt));
+  else if (crew.task?.kind === "alongside" && !crew.manoeuvre) events.push(...stepAlongside(crew, crew.task, ship, env, dt, cls));
   if (crew.station && cls && !crew.manoeuvre) {
     events.push(...stepStation(crew, crew.station, ship, cls, env, dt));
     // On station by a vessel lying still: every spilled sail filled, then heave to by her.

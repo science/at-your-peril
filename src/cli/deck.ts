@@ -23,7 +23,7 @@ import { toKnots } from "../core/units.ts";
 import { knotsWords } from "../present/text.ts";
 import { minutesWords } from "../present/view.ts";
 import { TRIM_GROUPS, type TrimGroupId } from "../ship/types.ts";
-import { stopStation } from "../orders/orders.ts";
+import { stopAlongside, stopStation } from "../orders/orders.ts";
 import { ours } from "../orders/world.ts";
 
 const SAIL_NAME: Record<ShiverGroup, string> = { fore: "the fore topsail", main: "the main topsail", mizzen: "the mizzen topsail", spanker: "the spanker" };
@@ -179,9 +179,10 @@ function read(line: string): DeckOrder | null {
  */
 function takeTheSail(world: World, groups: readonly TrimGroupId[]): void {
   const v = ours(world);
-  if (!v.crew.station) return;
+  if (!v.crew.station && v.crew.task?.kind !== "alongside") return;
   const kept = groups.map((g) => [g, v.ship.trim[g].mode] as const);
   stopStation(world, v);
+  stopAlongside(v); // laying a vessel aboard, the sail was his: his work ends with it
   for (const [g, mode] of kept) v.ship.trim[g].mode = mode;
 }
 

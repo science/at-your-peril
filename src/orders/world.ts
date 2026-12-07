@@ -452,6 +452,8 @@ function stationNamed(v: Vessel, e: GameEvent): GameEvent {
   if (e.type === "AlongsidePhase") return v.crew.task?.kind === "alongside" ? { ...e, data: { ...e.data, vessel: v.crew.task.vessel } } : e;
   if (e.type !== "VesselJudged" && e.type !== "OnStation" && e.type !== "SpeedBeyond" && e.type !== "SailForSpeed") return e;
   const st = v.crew.station;
+  // Laying a vessel aboard: she is the one named, and the words are for coming up with her.
+  if (!st && v.crew.task?.kind === "alongside" && (e.type === "SpeedBeyond" || e.type === "SailForSpeed")) return { ...e, data: { ...e.data, vessel: v.crew.task.vessel, laying: true } };
   // No station: the speed is one of our own, and the report names it.
   if (!st) return v.crew.speed && e.type !== "VesselJudged" && e.type !== "OnStation" ? { ...e, data: { ...e.data, kn: v.crew.speed.kn } } : e;
   return { ...e, data: { ...e.data, vessel: st.vessel, ...(st.at ? { at: st.at } : {}), ...(st.until !== undefined ? { until: st.until } : {}) } };
@@ -464,6 +466,8 @@ function followQuarry(world: World, v: Vessel, env: Env): void {
   const o = world.objects.find((x) => x.id === task.vessel);
   if (o && o.motion?.state !== "lashed") {
     task.target = targetOf(o);
+    // The sail he may carry for it, as the wind and the course stand now.
+    if (Math.floor(world.t / STATION_LIMITS_EVERY) !== Math.floor((world.t - DT) / STATION_LIMITS_EVERY)) task.limits = stationLimits(world, v);
     // Her side, if the captain named none: chosen again while the frigate is still far off her (she may have slipped since).
     const spec = v.order?.spec;
     if (spec?.kind === "lay-aboard" && !spec.side && Math.hypot(o.x - v.ship.x, o.y - v.ship.y) > 400) task.side = sideToLay(o, env.wind.dir);

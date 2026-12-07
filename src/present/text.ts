@@ -171,6 +171,7 @@ export function describeEvent(e: GameEvent, world: World): string | null {
     case "SailForSpeed": {
       // Keeping a vessel's speed, or a speed of our own.
       const her = d.vessel === undefined ? null : vesselName(world, d.vessel);
+      if (d.laying && her) return d.more ? `Making sail to come up with ${her}, sir: ${d.preset}.` : `Shortening sail not to overrun ${her}, sir: ${d.preset}.`;
       if (d.more) return `I must make sail to ${her ? `keep pace with ${her}` : "make the speed"}, sir: ${d.preset}.`;
       return `I must shorten sail ${her ? `not to overrun ${her}` : "to hold the speed"}, sir: ${d.preset}.`;
     }

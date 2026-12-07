@@ -108,16 +108,31 @@ describe("shorten sail and make more sail, under topsails", () => {
 });
 
 describe("the master holding a speed, with no table to go by", () => {
-  it("pinned too fast under topsails, he takes one reef, not three", () => {
-    const w = frigateAtSea({ preset: "topsails", windKn: 20, speedKn: 7 });
+  const limits: KeepLimits = { ceiling: "plain sail", floor: "bare poles", windKn: 14, topKn: 16 };
+  /** Under topsails with a reef in them, jib and spanker: no plan on the ladder. */
+  const reefed = () => {
+    const w = frigateAtSea({ preset: "topsails", windKn: 14, speedKn: 4 });
+    for (const id of TOPSAILS) ours(w).ship.sails[id]!.reef = 1;
+    return w;
+  };
+  const hold = (w: World, kn: number, seconds: number) => {
     const me = ours(w), k = createKeeper([]);
-    const limits: KeepLimits = { ceiling: "plain sail", floor: "bare poles", windKn: 20, topKn: 21 };
-    for (let t = 0; t < 400; t += 0.5) {
-      keepSpeed(k, me.crew, me.ship, me.cls, envOf(w), 2 * KNOT, 0.5, limits);
+    for (let t = 0; t < seconds; t += 0.5) {
+      keepSpeed(k, me.crew, me.ship, me.cls, envOf(w), kn * KNOT, 0.5, limits);
       sail(w, 0.5);
     }
+    return me;
+  };
+
+  it("too slow, he shakes one reef out of the topsails, and sets nothing else", () => {
+    const me = hold(reefed(), 9, 400);
     const plan = me.crew.sails.plan;
-    expect(TOPSAILS.map((id) => plan?.[id]?.reef ?? me.ship.sails[id]!.reef)).toEqual([1, 1, 1]);
-    expect(plan?.["spanker"]?.stage ?? me.ship.sails["spanker"]!.stage).toBe("set");
+    expect(TOPSAILS.map((id) => plan?.[id]?.reef ?? me.ship.sails[id]!.reef)).toEqual([0, 0, 0]);
+    expect(plan?.["main-course"]?.stage ?? me.ship.sails["main-course"]!.stage).toBe("furled");
+  });
+
+  it("too fast with every sail spilled, he goes by whole plans as before: a reef in a shivering topsail slows her little", () => {
+    const me = hold(reefed(), 0.5, 400);
+    expect(me.crew.sails.target).toBe("close-reefed topsails");
   });
 });

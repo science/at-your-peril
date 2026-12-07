@@ -137,3 +137,27 @@ YOUR CALL:
 G3. An order that ends it.
     Heave to, aye aye, sir. I leave off keeping the speed.
 YOUR CALL:
+
+
+=== H. The master's sail, laying her aboard (A4), and one reef at a time (A9) ===
+
+H1. He makes or shortens sail himself (one line each; the game runs on).
+    Making sail to come up with the hoy, sir: plain sail.
+    Shortening sail not to overrun the hoy, sir: topsails.
+YOUR CALL:
+
+H2. A sail order of the captain's ends his work.
+    Aye aye, sir: plain sail. All hands to make sail. I leave off laying the hoy aboard.
+    Shiver the main topsail, aye aye, sir. I leave off laying the hoy aboard.
+YOUR CALL:
+
+H3. The boarding trial's orders, in place of "You are to sail it under topsails."
+    The sail you carry is left to your judgement.
+YOUR CALL:
+
+H4. "Shorten sail" and "make more sail" under topsails, and the reports when done.
+    Take a reef in the topsails, aye aye, sir.
+    Shake a reef out of the topsails, aye aye, sir.
+    Topsails reefed, sir.
+    A reef shaken out of the topsails, sir.
+YOUR CALL:
