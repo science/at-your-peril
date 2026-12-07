@@ -91,4 +91,34 @@ describe("filling on the old tack (I2)", () => {
     }
     expect(seen).toBeGreaterThanOrEqual(1);
   }, 120_000);
+
+  it("filled, with way on her, he tries the tack once more if he judges she will stay; never a third time", () => {
+    // A tack put in hand with almost no way on her, in a good breeze: she misses for want of way, not
+    // for the wind or the sea, so once she has way again she may well stay.
+    let retried = 0;
+    for (let seed = 1; seed <= 8; seed++) {
+      const s = closeHauled({ preset: "plain sail", windKn: 12, seed });
+      s.ship.u = 0.5;
+      s.ship.v = 0;
+      const m = startTack(s.ship, envOf(s), CLOSE_HAULED);
+      const { events } = runScenario(s, 2400, { manoeuvre: m, until: completed });
+      expect(completed(events), `seed ${seed}`).toBe(true);
+      const p = phases(events), filled = p.indexOf("fill away");
+      if (filled < 0 || p[filled + 1] !== "helm's a-lee") continue;
+      retried++;
+      expect(events.filter((e) => e.type === "MissedStays").length, `seed ${seed}`).toBeLessThanOrEqual(2);
+      expect(p.lastIndexOf("helm's a-lee"), `seed ${seed}`).toBe(filled + 1);
+      expect(twaOf(s), `seed ${seed}`).toBeLessThan(0);
+    }
+    expect(retried).toBeGreaterThanOrEqual(1);
+  }, 120_000);
+
+  it("with her canvas forward gone he judges she will not stay, and does not try again", () => {
+    for (let seed = 1; seed <= 6; seed++) {
+      const s = crippled({ seed });
+      const m = startTack(s.ship, envOf(s), CLOSE_HAULED);
+      const { events } = runScenario(s, 2400, { manoeuvre: m, until: completed });
+      expect(phases(events).filter((p) => p === "helm's a-lee").length, `seed ${seed}`).toBe(1);
+    }
+  }, 120_000);
 });

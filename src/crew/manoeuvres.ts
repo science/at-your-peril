@@ -24,13 +24,14 @@
  *   close-hauled (5–6 points off) and the main yards to hold her still (keepHerQuiet).
  */
 import { norm180, toDeg } from "../core/angles.ts";
+import { Rng } from "../core/rng.ts";
 import { apparentWind } from "../sailing/apparent.ts";
 import { handlingModifiers } from "../sailing/modifiers.ts";
-import type { Env } from "../sailing/step.ts";
+import { stepShip, type Env } from "../sailing/step.ts";
 import { isSet, resolvePreset } from "../ship/ship.ts";
 import type { ShipClass, ShipState, TrimMode, TrimGroupId } from "../ship/types.ts";
 import type { CrewEvent, ManoeuvreKind } from "./events.ts";
-import { setHelmOrder, type HelmState } from "./helmsman.ts";
+import { setHelmOrder, steer, type HelmState } from "./helmsman.ts";
 import { COURSE_CLEW_UP, SPILL } from "./sail-handling.ts";
 
 export interface ManoeuvreState {
@@ -62,6 +63,10 @@ export interface ManoeuvreState {
   stuckFor?: number;
   /** Box-hauling: her sternway at its greatest (m/s, below zero). */
   sternway?: number;
+  /** Having missed stays and filled, she has been tried in stays once more (a third time is not tried). */
+  retried?: boolean;
+  /** When in this phase he last judged whether she would stay (s of phaseT). */
+  judgedAt?: number;
   /** Wearing: the main topsail lifted as well, the wear having stalled with it full. */
   mainLifted?: boolean;
   /**
@@ -91,8 +96,10 @@ const NO_PROGRESS = 120; // s without bettering her best: paying off, filling or
 const PROGRESS_DEG = 2; // degrees further off the wind that count as progress, paying off
 const WEAR_PROGRESS_DEG = 10; // and wearing, which turns her at two degrees a second when it goes
 const PROGRESS_WAY = 0.05; // m/s more way that counts as progress, filling on the old tack
-const FILLED_WAY = 1; // m/s (about 2 knots): way enough on her old tack to try again or wear
+const FILLED_WAY = 1; // m/s (about 2 knots): way enough on her old tack to try again or wear,
+const FILLED_FRACTION = 0.8; // or this share of her speed before the tack, in a light air
 const FILLED_HOLD = 60; // s on the old tack gathering no more way: she will not fill
+const JUDGE_EVERY = 10; // s between his judgements whether she would stay, filling on the old tack
 const HEADWAY = 0.3; // m/s (over half a knot): headway enough to wear with, filled on the old tack
 const STERNWAY = 0.1; // m/s astern: a sternboard, box-hauling
 const BOXED_ROUND = 150; // degrees off the wind: box-hauled round with the wind aft, her sternway or not
@@ -163,7 +170,12 @@ export function startHeaveTo(ship: ShipState, env: Env, closeHauledTwa: number):
   return begin("heave-to", "haul up the courses", ship, env, closeHauledTwa);
 }
 
-export function stepManoeuvre(m: ManoeuvreState, ship: ShipState, helm: HelmState, env: Env, dt: number): CrewEvent[] {
+/**
+ * One step of the manoeuvre. `cls`, when given, lets the master judge whether she will stay
+ * (chanceOfStaying): having missed stays and filled on her old tack, he tries the tack once more
+ * only if he judges she will. Without it he wears.
+ */
+export function stepManoeuvre(m: ManoeuvreState, ship: ShipState, helm: HelmState, env: Env, dt: number, cls?: ShipClass): CrewEvent[] {
   const events: CrewEvent[] = [];
   // Done, a manoeuvre is over; but hove to, the crew go on tending the head yards until she fills.
   if (m.done && m.phase !== "hove to") return events;
@@ -172,6 +184,7 @@ export function stepManoeuvre(m: ManoeuvreState, ship: ShipState, helm: HelmStat
     m.phaseT = 0;
     m.best = undefined;
     m.stuckFor = 0;
+    m.judgedAt = undefined;
     events.push({ type: "ManoeuvrePhase", kind: m.kind, phase });
     enter(m, ship, helm);
   };
@@ -256,19 +269,36 @@ export function stepManoeuvre(m: ManoeuvreState, ship: ShipState, helm: HelmStat
       // Lying on her old tack again: "as she fills on her former tack, brace up the after yards,
       // brace round the head yards, sharp up all" (Dana).
       else if (twa * s > Math.abs(m.targetTwa)) to("fill away");
-      // She will not pay off: box-haul her (Hutchinson).
-      else if (noProgress(m, twa * s, PROGRESS_DEG, dt)) to("box-haul");
+      // She will not pay off, nor fall round onto the new tack: box-haul her (Hutchinson). Either way
+      // off the wind is progress.
+      else if (noProgress(m, Math.abs(twa), PROGRESS_DEG, dt)) to("box-haul");
       break;
-    case "fill away":
-      // Way on her: wear her round. Gathering no more, she wears with what she has; with no
-      // headway at all she will not wear either, so box-haul her ("if she will not ware, you
-      // must box haul her", Hutchinson).
-      if (ship.u > FILLED_WAY) wear();
+    case "fill away": {
+      // Dana: close-hauled on her old tack with headway again, "try it again": once, and only if
+      // he judges she will stay. He judges afresh every so often while she gathers way.
+      const closeHauled = Math.abs(twa * s - Math.abs(m.targetTwa)) < SETTLED_TWA;
+      const filled = ship.u > Math.min(FILLED_WAY, FILLED_FRACTION * m.startSpeed);
+      const mayRetry = !m.retried && cls !== undefined;
+      if (mayRetry && closeHauled && filled && m.phaseT >= (m.judgedAt ?? -Infinity) + JUDGE_EVERY) {
+        m.judgedAt = m.phaseT;
+        if (chanceOfStaying(ship, helm, cls, env, Math.abs(m.targetTwa), judgeSeed(ship)) > 0.5) {
+          m.retried = true;
+          m.kind = "tack";
+          m.startSpeed = ship.u;
+          to("helm's a-lee");
+          break;
+        }
+      }
+      // Way on her, and no second try: wear her round. Gathering no more way, she wears with what
+      // she has; with no headway at all she will not wear either, so box-haul her ("if she will
+      // not ware, you must box haul her", Hutchinson).
+      if (ship.u > FILLED_WAY && (closeHauled || !mayRetry)) wear();
       else if (noProgress(m, ship.u, PROGRESS_WAY, dt, FILLED_HOLD)) {
         if (ship.u > HEADWAY) wear();
         else to("box-haul");
       }
       break;
+    }
     case "box-haul":
       // Aback, she goes astern, and the helm a-lee boxes her stern up to the wind. When her
       // sternway ceases, or the wind is aft, she is worn the rest of the way round.
@@ -481,4 +511,50 @@ function enter(m: ManoeuvreState, ship: ShipState, helm: HelmState): void {
       setHelmOrder(helm, { kind: "wind", twa: m.targetTwa });
       break;
   }
+}
+
+/**
+ * Will she stay? The master's judgement of a tack before the helm goes down (out-of-irons.md, the
+ * user's input: "a good master should tell the captain, 'I think we'll end up in irons if we tack
+ * now'").
+ *
+ * He sails her through the tack in his head: a copy of the ship and her helm, in the wind and sea
+ * he is given (the mean wind: he does not know the next gust), with his own random stream for the
+ * sea, so the ship's stream is never drawn from. He does it a few times over: the share of tries
+ * in which she stayed is his judgement of her chance. Every master here is the competent
+ * baseline; a lesser one will misjudge it later (ships-company.md).
+ */
+const JUDGE_DT = 0.5; // s, the world's step
+
+/** A seed for the master's judgement from where she lies, so the ship's own random stream is never drawn from. */
+export const judgeSeed = (ship: ShipState): number => (Math.floor(Math.abs(ship.x) * 10) * 31 + Math.floor(Math.abs(ship.y) * 10)) >>> 0;
+/** How many times he sails it through, and how long each may take before he calls it hanging in stays (s). */
+const SAMPLES = 5, LIMIT = 300;
+
+/** As the master judges it, the chance that she would come round (0 to 1): the share of his tries in which she stayed. */
+export function chanceOfStaying(ship: ShipState, helm: HelmState, cls: ShipClass, env: Env, closeHauledTwa: number, seed: number, boat = false): number {
+  let stays = 0;
+  for (let k = 0; k < SAMPLES; k++) if (staysOnce(ship, helm, cls, env, closeHauledTwa, new Rng(seed + k * 7919), boat)) stays++;
+  return stays / SAMPLES;
+}
+
+/** True if, as the master judges, she would more likely come round than miss stays. */
+export function willStay(ship: ShipState, helm: HelmState, cls: ShipClass, env: Env, closeHauledTwa: number, seed: number, boat = false): boolean {
+  return chanceOfStaying(ship, helm, cls, env, closeHauledTwa, seed, boat) > 0.5;
+}
+
+function staysOnce(ship0: ShipState, helm0: HelmState, cls: ShipClass, env: Env, closeHauledTwa: number, rng: Rng, boat: boolean): boolean {
+  const ship = structuredClone(ship0), helm = structuredClone(helm0);
+  const m = startTack(ship, env, closeHauledTwa, boat);
+  for (let t = 0; t < LIMIT; t += JUDGE_DT) {
+    for (const e of stepManoeuvre(m, ship, helm, env, JUDGE_DT)) {
+      if (e.type === "MissedStays") return false;
+      // Her head through the wind and the sails trimmed for the new tack: she has stayed.
+      if (e.type === "ManoeuvrePhase" && (e.phase === "let go and haul" || e.phase === "let draw")) return true;
+      if (e.type === "ManoeuvreCompleted") return true;
+    }
+    steer(helm, ship, env, JUDGE_DT, rng);
+    stepShip(ship, cls, env, JUDGE_DT, rng);
+  }
+  return false;
 }

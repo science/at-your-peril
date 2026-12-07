@@ -86,7 +86,7 @@ export function beatTo(crew: CrewState, mark: { x: number; y: number }, opts: { 
 export function stepCrew(crew: CrewState, ship: ShipState, env: Env, dt: number, rng: Rng, cls?: ShipClass): CrewEvent[] {
   const events: CrewEvent[] = stepSailHandling(crew.sails, ship, dt);
   if (crew.manoeuvre) {
-    events.push(...stepManoeuvre(crew.manoeuvre, ship, crew.helm, env, dt));
+    events.push(...stepManoeuvre(crew.manoeuvre, ship, crew.helm, env, dt, cls));
     if (crew.manoeuvre.done && crew.manoeuvre.kind !== "heave-to") crew.manoeuvre = null;
   }
   if (crew.route) events.push(...stepRoute(crew, crew.route, ship, env, !crew.manoeuvre));

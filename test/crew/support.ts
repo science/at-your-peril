@@ -97,7 +97,7 @@ export function runScenario(
   for (const end = s.t + seconds; s.t < end; s.t += DT) {
     stepWind(s.wind, s.t, DT, s.rng);
     const e = envOf(s);
-    if (opts.manoeuvre) events.push(...stepManoeuvre(opts.manoeuvre, s.ship, s.helm, e, DT));
+    if (opts.manoeuvre) events.push(...stepManoeuvre(opts.manoeuvre, s.ship, s.helm, e, DT, s.cls ?? APOLLO));
     steer(s.helm, s.ship, e, DT, s.rng);
     tel = stepShip(s.ship, s.cls ?? APOLLO, e, DT, s.rng);
     if (opts.until?.(events)) { s.t += DT; break; }
