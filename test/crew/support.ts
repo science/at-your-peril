@@ -51,6 +51,21 @@ export function closeHauled(opts: { preset: string; windKn: number; waveHeight?:
 }
 
 /**
+ * The milestone 1 demo's state after the gale (docs/design/out-of-irons.md): a frigate close-hauled
+ * under topsails with her fore topsail and jib split, in a light air and the swell the gale left,
+ * settled for four minutes more. She has under a knot of way, and a tack misses stays.
+ */
+export function crippled(opts: { seed?: number } = {}): Scenario {
+  const s = closeHauled({ preset: "topsails", windKn: 7, waveHeight: 2.6, seed: opts.seed });
+  for (const id of ["fore-topsail", "jib"]) {
+    s.ship.sails[id]!.split = true;
+    s.ship.sails[id]!.stage = "furled";
+  }
+  runScenario(s, 240);
+  return s;
+}
+
+/**
  * A cutter close-hauled on the starboard tack (wind from 062°, heading north) under a sail plan,
  * settled for a minute under her coxswain. Steady wind unless `gusts`.
  */

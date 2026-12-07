@@ -55,10 +55,13 @@ describe("tacking", () => {
       const { events } = tack(s, 1500);
       if (events.some((e) => e.type === "MissedStays")) {
         missed++;
+        // Paid off, she falls round onto the new tack after all, or is worn round: filled on her old
+        // tack first, or box-hauled when she would not pay off or wear (out-of-irons.md).
         const after = phases(events).slice(phases(events).indexOf("pay off"));
-        const wore = ["pay off", "up helm", "gybe", "come to"], fellRound = ["pay off", "let go and haul"];
-        expect([wore, fellRound], `seed ${seed}`).toContainEqual(after);
-        expect(events.at(-1), `seed ${seed}`).toEqual({ type: "ManoeuvreCompleted", kind: after.length === 4 ? "wear" : "tack" });
+        const fellRound = after.join() === "pay off,let go and haul";
+        const wore = after.slice(-2).join() === "gybe,come to" && after.slice(1, -2).every((p) => ["fill away", "box-haul", "up helm"].includes(p));
+        expect(fellRound || wore, `seed ${seed}: ${after.join(", ")}`).toBe(true);
+        expect(events.at(-1), `seed ${seed}`).toEqual({ type: "ManoeuvreCompleted", kind: wore ? "wear" : "tack" });
       }
       expect(completed(events), `seed ${seed}`).toBe(true);
       expect(twaOf(s), `seed ${seed}`).toBeLessThan(0); // on the new tack either way

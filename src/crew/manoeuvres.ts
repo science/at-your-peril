@@ -57,6 +57,18 @@ export interface ManoeuvreState {
   boat?: boolean;
   /** A boat's tack: the furthest the wind has drawn round her bow since the helm went a-lee (degrees). */
   furthest?: number;
+  /** The best she has done in this phase toward getting out of irons, and for how long she has not bettered it (s). */
+  best?: number;
+  stuckFor?: number;
+  /** Box-hauling: her sternway at its greatest (m/s, below zero). */
+  sternway?: number;
+  /** Wearing: the main topsail lifted as well, the wear having stalled with it full. */
+  mainLifted?: boolean;
+  /**
+   * Seconds since she was found in irons: since she missed stays, or since a wear that would not go
+   * was first box-hauled. Undefined in an ordinary manoeuvre.
+   */
+  inIrons?: number;
 }
 
 const READY_ABOUT = 30; // s for an average crew to reach stations for stays
@@ -74,6 +86,18 @@ const SETTLED_RATE = 0.5; // deg/s
 const SETTLED_HOLD = 60; // s steady on the new course and no longer gathering way: round
 const PLATEAU_GAIN = 0.05; // m/s: more than this and she is still gathering way
 const SETTLED_SPEED_FRACTION = 0.4; // she has gathered way again: this fraction of her speed before
+// Out of irons (docs/design/out-of-irons.md).
+const NO_PROGRESS = 120; // s without bettering her best: paying off, filling or wearing has failed, so box-haul
+const PROGRESS_DEG = 2; // degrees further off the wind that count as progress, paying off
+const WEAR_PROGRESS_DEG = 10; // and wearing, which turns her at two degrees a second when it goes
+const PROGRESS_WAY = 0.05; // m/s more way that counts as progress, filling on the old tack
+const FILLED_WAY = 1; // m/s (about 2 knots): way enough on her old tack to try again or wear
+const FILLED_HOLD = 60; // s on the old tack gathering no more way: she will not fill
+const HEADWAY = 0.3; // m/s (over half a knot): headway enough to wear with, filled on the old tack
+const STERNWAY = 0.1; // m/s astern: a sternboard, box-hauling
+const BOXED_ROUND = 150; // degrees off the wind: box-hauled round with the wind aft, her sternway or not
+const HARD_OVER = 35; // degrees of rudder, box-hauling
+const GRIPE_IN = 8, GRIPE_OUT = 2; // degrees inside her course: lift the after sails coming to; fill them again
 // A boat's figures: her hands are at their stations, she turns in her own length, and with
 // under two tons of her she carries her way through the wind for only a few seconds.
 const BOAT_READY_ABOUT = 5; // s
@@ -146,8 +170,14 @@ export function stepManoeuvre(m: ManoeuvreState, ship: ShipState, helm: HelmStat
   const to = (phase: string) => {
     m.phase = phase;
     m.phaseT = 0;
+    m.best = undefined;
+    m.stuckFor = 0;
     events.push({ type: "ManoeuvrePhase", kind: m.kind, phase });
     enter(m, ship, helm);
+  };
+  const wear = () => {
+    m.kind = "wear";
+    to("up helm");
   };
   if (!m.opened) {
     m.opened = true;
@@ -155,6 +185,7 @@ export function stepManoeuvre(m: ManoeuvreState, ship: ShipState, helm: HelmStat
     enter(m, ship, helm);
   }
   m.phaseT += dt;
+  if (m.inIrons !== undefined) m.inIrons += dt;
 
   const awa = apparentWind(ship, env.wind, env.current).awa;
   const twa = norm180(env.wind.dir - ship.heading);
@@ -205,6 +236,7 @@ export function stepManoeuvre(m: ManoeuvreState, ship: ShipState, helm: HelmStat
         const lostWay = ship.u < LOST_WAY && awa * s > IN_IRONS_AWA;
         if (m.stalledFor >= STALL_LIMIT || lostWay) {
           events.push({ type: "MissedStays" });
+          m.inIrons = 0;
           to("pay off");
         }
       }
@@ -217,21 +249,61 @@ export function stepManoeuvre(m: ManoeuvreState, ship: ShipState, helm: HelmStat
     case "pay off":
       // She has fallen round onto the new tack after all: trim for it as in a tack.
       if (twa * s < -LET_GO_AT) to(filling);
-      // Fallen off far enough on the old tack: wear round instead.
-      else if (twa * s > Math.abs(m.targetTwa) + 10) {
-        m.kind = "wear";
-        to("up helm");
+      else if (boat) {
+        // A boat, fallen off far enough on the old tack: wear round instead.
+        if (twa * s > Math.abs(m.targetTwa) + 10) wear();
       }
+      // Lying on her old tack again: "as she fills on her former tack, brace up the after yards,
+      // brace round the head yards, sharp up all" (Dana).
+      else if (twa * s > Math.abs(m.targetTwa)) to("fill away");
+      // She will not pay off: box-haul her (Hutchinson).
+      else if (noProgress(m, twa * s, PROGRESS_DEG, dt)) to("box-haul");
+      break;
+    case "fill away":
+      // Way on her: wear her round. Gathering no more, she wears with what she has; with no
+      // headway at all she will not wear either, so box-haul her ("if she will not ware, you
+      // must box haul her", Hutchinson).
+      if (ship.u > FILLED_WAY) wear();
+      else if (noProgress(m, ship.u, PROGRESS_WAY, dt, FILLED_HOLD)) {
+        if (ship.u > HEADWAY) wear();
+        else to("box-haul");
+      }
+      break;
+    case "box-haul":
+      // Aback, she goes astern, and the helm a-lee boxes her stern up to the wind. When her
+      // sternway ceases, or the wind is aft, she is worn the rest of the way round.
+      m.sternway = Math.min(m.sternway ?? 0, ship.u);
+      // The wind aft: the helm hard a-weather, and gybe.
+      if (twa * s > BOXED_ROUND) {
+        m.kind = "wear";
+        to("gybe");
+      } else if (m.sternway < -STERNWAY && ship.u >= 0) wear();
       break;
     case "up helm":
       if (Math.abs(awa) > 160) to("gybe");
+      else if (!boat && noProgress(m, twa * s, WEAR_PROGRESS_DEG, dt)) {
+        // The wear has stalled with the main topsail full: lift it too (Dana, "Wearing", in a
+        // good breeze). Stalled again, box-haul her.
+        if (m.mainLifted) to("box-haul");
+        else {
+          m.mainLifted = true;
+          m.best = undefined;
+          trim(ship, ["main"], "luff");
+        }
+      }
       break;
     case "gybe":
       if (twa * s < 0 && Math.abs(twa) < 150) to("come to");
       break;
-    case "come to":
+    case "come to": {
       if (settled) finish(m, events);
+      // Out of irons, with too little canvas forward to check her, she gripes up inside her
+      // course: the after sails lifted until she falls off to it again.
+      const inside = Math.abs(m.targetTwa) + s * twa; // + when she lies closer to the wind than her course
+      if (!boat && m.inIrons !== undefined && inside > GRIPE_IN) trim(ship, ["spanker", "mizzen"], "luff");
+      else if (!boat && m.inIrons !== undefined && inside < GRIPE_OUT) trim(ship, ["spanker", "mizzen"], "auto");
       break;
+    }
     case "haul up the courses":
       if (m.phaseT >= SPILL / handlingModifiers(ship.crew).handling) {
         for (const id of COURSES) if (ship.sails[id]?.stage === "set") ship.sails[id]!.stage = "flying"; // spilled
@@ -301,6 +373,20 @@ export function makingSail(ship: ShipState, cls: ShipClass, preset: string): boo
   return adds || (!takesIn && COURSES.some((id) => plan[id]?.set));
 }
 
+/**
+ * Whether she has failed to better her best at getting out of irons (`progress`, by more than
+ * `gain`) for `limit` seconds. The best is kept on the manoeuvre and forgotten at each new phase.
+ */
+function noProgress(m: ManoeuvreState, progress: number, gain: number, dt: number, limit = NO_PROGRESS): boolean {
+  if (m.best === undefined || progress > m.best + gain) {
+    m.best = progress;
+    m.stuckFor = 0;
+    return false;
+  }
+  m.stuckFor = (m.stuckFor ?? 0) + dt;
+  return m.stuckFor >= limit;
+}
+
 function finish(m: ManoeuvreState, events: CrewEvent[]): void {
   m.done = true;
   events.push({ type: "ManoeuvreCompleted", kind: m.kind });
@@ -333,14 +419,36 @@ function enter(m: ManoeuvreState, ship: ShipState, helm: HelmState): void {
       setHelmOrder(helm, { kind: "wind", twa: m.targetTwa });
       break;
     case "pay off":
-      trim(ship, ["fore", "head"], "aback");
-      trim(ship, ["main", "stay"], "auto");
-      trim(ship, ["spanker", "mizzen"], "luff"); // spill the after sails so her head pays off
+      if (m.boat) {
+        trim(ship, ["fore", "head"], "aback");
+        trim(ship, ["main", "stay"], "auto");
+        trim(ship, ["spanker", "mizzen"], "luff");
+      } else {
+        // Dana: "haul up the mainsail and spanker, square the after yards ... and brace round the
+        // head yards so as to box her off". The main topsail squared to a wind ahead is aback.
+        trim(ship, ["fore", "head", "main"], "aback");
+        trim(ship, ["spanker", "mizzen", "stay"], "luff");
+      }
       // Steer to put the wind well on the old side again (the helmsman shifts the helm if she
       // goes astern).
       setHelmOrder(helm, { kind: "wind", twa: s * (Math.abs(m.targetTwa) + 25) });
       break;
+    case "fill away":
+      // Sharp up all, close-hauled on her old tack.
+      trim(ship, ALL, "auto");
+      setHelmOrder(helm, { kind: "wind", twa: s * Math.abs(m.targetTwa) });
+      break;
+    case "box-haul":
+      // Hutchinson: "keeping the helm hard a-lee, and haul off all", every yard aback, the mizzen
+      // and the after staysails taken in. Going astern, the helm a-lee turns her head from the wind.
+      trim(ship, ["fore", "main", "mizzen", "head"], "aback");
+      trim(ship, ["spanker", "stay"], "luff");
+      setHelmOrder(helm, { kind: "rudder", angle: s * HARD_OVER });
+      m.sternway = 0;
+      m.inIrons ??= 0;
+      break;
     case "up helm":
+      m.mainLifted = false;
       trim(ship, ALL, "auto");
       // A ship spills her after sails so that her head pays off. A boat's rudder turns her
       // without that, and her main lug goes on driving her through the turn.
@@ -349,8 +457,15 @@ function enter(m: ManoeuvreState, ship: ShipState, helm: HelmState): void {
       break;
     case "gybe":
       trim(ship, ALL, "auto");
+      // Dana, "Wearing": "follow the wind with your after yards, keeping the mizzen topsail
+      // lifting", the spanker hauled out only as she comes to. A boat's main lug draws throughout.
+      // Out of irons only: an ordinary wear keeps them drawing, as she was calibrated.
+      if (!m.boat && m.inIrons !== undefined) trim(ship, ["spanker", "mizzen"], "luff");
+      // From a box-haul the helm is still a-lee: put it up, as in wearing.
+      if (helm.order.kind !== "turn") setHelmOrder(helm, { kind: "turn", rate: -s * (m.boat ? BOAT_WEAR_RATE : WEAR_RATE) });
       break;
     case "come to":
+      if (!m.boat && m.inIrons !== undefined) trim(ship, ["spanker", "mizzen"], "auto");
       setHelmOrder(helm, { kind: "wind", twa: m.targetTwa });
       break;
     case "haul up the courses":
