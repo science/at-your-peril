@@ -169,6 +169,15 @@ Record new decisions in `docs/design/decisions.md` as they are made.
   `saves.ts`). A trial accomplished on the board counts in the menu; a trial played alone never
   changes the board (the user's decision). The viz server follows each level (`use(session)`).
   Acceptance test `test/cli/game.test.ts`.
+- **Done 2026-12-06 (the frigate's sheets to leeward, after a false "taken aback" in the hoy):**
+  `leeSheets` on the Apollo (decisions.md): her jib, staysails and spanker stay to leeward
+  instead of being hauled across on the quarter; about half a knot more there. Sail table and
+  the first lieutenant's corpus regenerated (74 situations, Jev agrees on all). Laying her aboard,
+  the master now lets fly the headsails' sheets after the topsails and spanker
+  (`SPILL_LEE`/`SPILL_WEATHER` in `src/crew/alongside.ts`). **Waiting on the user:**
+  `docs/design/out-of-irons.md`, the master's recovery when she misses stays and will not pay
+  off (box-hauling, telling the captain); until it is built the milestone 1 demo's recovery is a
+  `todo`.
 - **Also waiting on the user:** `docs/review/lieutenant-labels.txt`, now only the 15 close calls,
   nearly all the first lieutenant's "we gain nothing on the mark". `npx tsx
   src/cli/lieutenant-corpus.ts import` reads the labels back. Their UAT journals under
@@ -237,9 +246,7 @@ Record new decisions in `docs/design/decisions.md` as they are made.
   `docs/player/boat-ahead.md`; demo `test/cli/boat-ahead-demo.test.ts`. The plan is built.
   **Found, for keeping station:** the master keeps the station astern of the cutter loosely (0
   to 10 minutes out of it on his own run, over eight seeds), so par varies from 43 to 58
-  minutes. **Open for the user** (decisions.md, 2026-12-06): the frigate's jib and
-  spanker are hauled across the centreline as the wind draws aft; fixed for the cutter only
-  (`rig.leeSheets`), because fixing the frigate moves her figures.
+  minutes.
 - **Next:** working up (`docs/design/working-up.md`, approved 2026-12-04), in its order: W1
   results and grades (built: `src/exercise/result.ts`, the master's remarks against par), W2 the
   board (built: `src/exercise/board.ts`, `npm start working-up`, `board`, `begin`, `abandon`,
@@ -440,9 +447,9 @@ These project-specific rules apply on top of the cycle above:
 `./scripts/test.sh unit|typecheck|trials|viz`. For a single file, `npx vitest run <path>`. Do not
 run test runners by hand when the script covers them.
 
-**Test counts** (keep these current when adding tests): 2658 in 140 files, plus 21 browser tests and
+**Test counts** (keep these current when adding tests): 2661 in 140 files, plus 1 todo, 21 browser tests and
 1 live Jev test skipped by default: architecture 4, cli 208, command 1430, contact 13, core 60, crew
-124, exercise 123, inspect 36, objects 11, orders 363, present 25, sailing 86, scripts 7, sea 6, ship 41,
+124, exercise 123, inspect 36, objects 11, orders 366, present 25, sailing 86, scripts 7, sea 6, ship 41,
 time 14, trials 39, viz 56, weather 12.
 
 Tests that are slow, costly or that call external services must be **skipped by default** and

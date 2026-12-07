@@ -34,7 +34,6 @@ export const STATION_LADDER: readonly SpillStep[] = [
   { group: "mizzen", mode: "luff" }, { group: "mizzen", mode: "aback" }, { group: "main", mode: "luff" },
   { group: "spanker", mode: "luff" }, { group: "fore", mode: "luff" },
 ];
-const GROUPS: readonly TrimGroupId[] = ["fore", "main", "mizzen", "spanker"];
 
 /** Seconds for the hands to man the braces once he gives the word. */
 export const HANDS_TO_BRACES = 10;
@@ -163,7 +162,7 @@ function give(k: SpeedKeeper, rung: number): void {
 export function setRung(ship: ShipState, k: SpeedKeeper, n: number): void {
   k.rung = n;
   k.changedAt = k.t;
-  for (const g of GROUPS) ship.trim[g].mode = "auto";
+  for (const x of k.ladder) ship.trim[x.group].mode = "auto"; // every sail his ladder works
   for (const x of k.ladder.slice(0, n)) ship.trim[x.group].mode = x.mode;
 }
 

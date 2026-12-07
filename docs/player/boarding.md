@@ -61,8 +61,10 @@ He does as Steel describes:
   out to the side he means to lie on. He never crosses close under her stern.
 - Near her he steers her course, and edges in only a few degrees at a time, so the hulls close
   slowly.
-- He matches her speed by shivering topsails, one or more at a time, and filling them again;
-  the last resort is the mizzen topsail backed.
+- He matches her speed by shivering topsails, one or more at a time, and filling them again.
+  With the topsails and spanker all shivering he lets fly the staysails' and jib's sheets, which
+  on a reach would otherwise drive her on at the hoy's speed. The last resort is the mizzen
+  topsail backed.
 - When she lies close alongside at her speed he reports "Alongside, sir, starboard side to". He
   keeps her there until she is lashed alongside, or until you give another helm order. Another
   helm order fills every sail he had spilled.

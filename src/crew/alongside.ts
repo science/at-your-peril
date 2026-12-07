@@ -47,15 +47,19 @@ type Spill = readonly SpillStep[];
  * The sails he spills, in order, to slow her. On her lee side: the main topsail first, then the
  * mizzen, so the sails still drawing are forward and the frigate tends to fall off, away from her.
  * On her weather side: the fore topsail first, so she tends to luff up, away from her to leeward.
+ * With every topsail and the spanker spilled, the staysails' and headsails' sheets are let fly:
+ * sheeted to leeward with the wind on the quarter they drive her on at the hoy's speed or more.
  * The mizzen topsail backed is the last of all.
  */
 const SPILL_LEE: Spill = [
   { group: "main", mode: "luff" }, { group: "mizzen", mode: "luff" }, { group: "fore", mode: "luff" },
-  { group: "spanker", mode: "luff" }, { group: "mizzen", mode: "aback" },
+  { group: "spanker", mode: "luff" }, { group: "stay", mode: "luff" }, { group: "head", mode: "luff" },
+  { group: "mizzen", mode: "aback" },
 ];
 const SPILL_WEATHER: Spill = [
   { group: "fore", mode: "luff" }, { group: "main", mode: "luff" }, { group: "spanker", mode: "luff" },
-  { group: "mizzen", mode: "luff" }, { group: "mizzen", mode: "aback" },
+  { group: "mizzen", mode: "luff" }, { group: "head", mode: "luff" }, { group: "stay", mode: "luff" },
+  { group: "mizzen", mode: "aback" },
 ];
 const GAP = 2; // m: rail to rail he aims for
 const ABAFT = 3; // m: the frigate's middle this far abaft hers ("exactly a-breast or a little abaft", Steel p. 340)

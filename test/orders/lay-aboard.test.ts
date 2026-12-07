@@ -22,11 +22,12 @@ function run(w: World, seconds: number, until: (e: GameEvent) => boolean): GameE
 }
 
 /** The hoy trial with her course `offWind`, begun: across the line, the hoy slipped. Then lay her aboard. */
-function chase(offWind: number) {
+function chase(offWind: number, preset?: string) {
   const w = createTrial("hoy", 1, { par: false });
   const ex = w.exercise!;
   if (ex.kind !== "board") throw new Error("not a boarding");
   ex.boarding.offWind = offWind;
+  if (preset) issueOrder(w, { kind: "make-sail", preset });
   issueOrder(w, { kind: "sail-course" });
   run(w, 900, (e) => e.type === "StartCrossed");
   issueOrder(w, { kind: "lay-aboard", target: "hoy", name: "the hoy" });
@@ -49,6 +50,20 @@ describe("the master lays her aboard", () => {
       expect(a.gap).toBeLessThanOrEqual(8);
       expect(a.relKn).toBeLessThanOrEqual(1);
       expect(a.angle).toBeLessThanOrEqual(30);
+    }, 60_000);
+  }
+});
+
+describe("under plain sail, the jib and staysails drawing", () => {
+  // The golden hoy run, 2026-12-06: once the frigate's fore-and-aft sails were sheeted to leeward,
+  // her headsails drove her on with every topsail spilled, and she ran into the hoy's stern.
+  for (const offWind of [-120, 120]) {
+    it(`the hoy ${offWind} degrees off the wind: he slows her to the hoy's speed and lays her aboard without striking her`, () => {
+      const w = chase(offWind, "plain sail");
+      const seen = run(w, 3600, (e) => e.type === "OrderCompleted");
+      expect(seen.filter((e) => e.type === "Struck").map((e) => e.data!.how)).not.toContain("firm");
+      expect(seen.filter((e) => e.type === "Struck").map((e) => e.data!.how)).not.toContain("hard");
+      expect(seen.some((e) => e.type === "OrderCompleted"), `alongside within the hour (t=${w.t})`).toBe(true);
     }, 60_000);
   }
 });

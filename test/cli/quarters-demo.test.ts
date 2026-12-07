@@ -45,7 +45,6 @@ describe("quarters, played through the REPL", () => {
     }
     expect(has(log, /The hoy's buoy is .*, sir\. As she lies/, chase)).toBe(true); // her buoy is a danger still
     expect(has(log, /Master: The hoy is .*, sir\. As she lies/, chase)).toBe(false); // the hoy herself is meant to be close
-    expect(has(log, /Cleared for action, sir\./, chase)).toBe(true);
     expect(has(log, /Master: We're coming up on the hoy too fast, sir\. As she goes, we shall run aboard of her hard\. Shall I shiver the main topsail, sir\?/, chase)).toBe(true);
     expect(say(s, "yes", log).join("\n")).toMatch(/Shiver the main topsail, aye aye, sir\./);
 
@@ -55,6 +54,7 @@ describe("quarters, played through the REPL", () => {
     for (let i = 0; i < 40 && !has(log, /Alongside, sir/, aboard); i++) say(s, "next 2", log);
     expect(say(s, "grapple her", log).join("\n")).toMatch(/Grapnels away, sir!/);
     for (let i = 0; i < 20 && !ex.progress.fast; i++) say(s, "next 1", log);
+    expect(has(log, /Cleared for action, sir\./, chase)).toBe(true);
     expect(say(s, "boarders away", log).join("\n")).toMatch(/Away boarders, aye aye, sir!/);
     for (let i = 0; i < 20 && !ex.progress.finished; i++) say(s, "next 1", log);
     expect(ex.progress.taken).toBe(true);

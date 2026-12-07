@@ -3,6 +3,46 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-06 (the frigate's fore-and-aft sails are sheeted to leeward)
+
+- **Found in UAT.** In the hoy, under storm staysails with the wind drawing onto the quarter
+  (apparent wind about 114°), the officer of the watch reported "She's taken aback, sir!". The
+  fore topmast staysail, her only sail drawing, was being hauled across the centreline to the
+  weather side, aback on the way: the open defect of the entry below. The captain had just
+  ordered bare poles, but that was a coincidence: the report fires without it.
+- **The user's decision:** apply `leeSheets` to the frigate (`src/ship/classes/apollo.ts`).
+  Her fore-and-aft sails are trimmed on the lee side only, and gybed only when the wind is 15°
+  round the stern. This changes the crew's choice of sheet, not the force model.
+- **What it changed.** She makes about half a knot more with the wind on the quarter (7.0 to
+  7.5 knots under plain sail in force 4). Every golden hash changes. The master's sail table
+  was regenerated, and so was the first lieutenant's corpus: 74 situations, 8 new ones put to
+  Jev, rules and Jev agree on all 74.
+- **The old defect had been helping the master lay her aboard.** On the quarter her headsails
+  used to swing across and lie aback, which slowed her. Now they draw, and under plain sail she
+  ran into the hoy's stern with every topsail and the spanker spilled. So the master's ladders
+  for laying her aboard (`SPILL_LEE`, `SPILL_WEATHER` in `src/crew/alongside.ts`) now let fly
+  the staysails' and jib's sheets after the spanker, before the mizzen topsail is backed, and
+  the speed keeper fills again every sail its ladder works (`setRung`). Keeping station's
+  ladder is unchanged: it can shorten sail when the ladder is not enough. Test:
+  `test/orders/lay-aboard.test.ts`, "under plain sail".
+- **Tests retuned to the new speeds.** The quarters demo now finds the master's hard-blow
+  warning before the ten minutes of clearing for action are up, so "Cleared for action" is
+  checked before boarders away instead of during the chase. In `quarters-noticing.test.ts` the
+  gentle approach at quarters closes at 0.2 m/s instead of 0.4: she grinds along the hoy's side
+  in a run of bumps, and one bump in the first lieutenant's reckoning (on guessed gusts) came out
+  on the line of hard, 1.5 knots.
+- **Found, not fixed: the master cannot always get her out of irons.** The milestone 1 demo's
+  gale now splits her fore topsail and jib but spares the main and mizzen topsails (before,
+  every topsail split). In the light-air tack after it she misses stays, as the demo intends,
+  and then never recovers. Paying off, the master backs the head yards (only the fore topmast
+  staysail is left there) and leaves the main topsail drawing. The two balance, and she lies
+  hove to in irons for hours. The gap was there before; this gale found it. Backing the main
+  topsail as well (Dana's "square the after yards") let her pay off and begin to wear, but at
+  half a knot with no fore topsail she never got round. **The user's decision:** land
+  `leeSheets` now, with the demo's recovery a `todo`, and plan the recovery separately
+  (`docs/design/out-of-irons.md`, for the user's approval). Recovery with a whole rig is still
+  tested in `test/crew/manoeuvres.test.ts`.
+
 ## 2026-12-06 (gunnery: the plan approved)
 
 - **The user approved `docs/design/gunnery.md` with every recommendation:** the umpires kept as
@@ -713,7 +753,8 @@ enters the world as a vessel in C4b.
 
 ## 2026-12-06 (the frigate's fore-and-aft sails are hauled across as the wind draws aft: found, not yet fixed)
 
-**Open, for the user.** Found while calibrating the cutter (C3c).
+**Settled the same day:** the user had `leeSheets` applied to the frigate (the entry "the frigate's fore-and-aft sails are sheeted to leeward", near the top).
+Found while calibrating the cutter (C3c).
 
 - **The defect.** `bestBrace` (`src/sailing/trim.ts`) picks the trim of best drive. For a
   fore-and-aft sail, square off to larboard (+90°) and square off to starboard (−90°) are the

@@ -41,6 +41,13 @@
    "urgent": 0.13
   }
  },
+ "13df640974d27e06": {
+  "input": "wl-master@1500.5",
+  "answer": {
+   "care": 0.13,
+   "urgent": 0.09
+  }
+ },
  "1433f9c3b1c8af50": {
   "input": "wl-master@2700.5",
   "answer": {
@@ -83,6 +90,13 @@
    "urgent": 0.88
   }
  },
+ "28a556ec72597634": {
+  "input": "out-wrong-side@300.5",
+  "answer": {
+   "care": 0.23,
+   "urgent": 0.14
+  }
+ },
  "2aa3cc6010c94f27": {
   "input": "bring-to-drift@55",
   "answer": {
@@ -111,25 +125,11 @@
    "urgent": 0.39
   }
  },
- "340a46f89b904b6a": {
-  "input": "triangle-master@2400.5",
-  "answer": {
-   "care": 0.15,
-   "urgent": 0.1
-  }
- },
  "35960028f5af2887": {
   "input": "out-good-pass@735",
   "answer": {
    "care": 0.51,
    "urgent": 0.34
-  }
- },
- "386d1b188e8f192c": {
-  "input": "wl-finish-early@300.5",
-  "answer": {
-   "care": 0.17,
-   "urgent": 0.15
   }
  },
  "38f6c2acc30a1e68": {
@@ -174,11 +174,11 @@
    "urgent": 0.2
   }
  },
- "669e381dae0a65e4": {
-  "input": "wl-heave-to@600.5",
+ "6edfa01e3b64864a": {
+  "input": "triangle-master@1500.5",
   "answer": {
-   "care": 0.23,
-   "urgent": 0.13
+   "care": 0.16,
+   "urgent": 0.11
   }
  },
  "7464eaf1b884f5d8": {
@@ -195,10 +195,10 @@
    "urgent": 0.79
   }
  },
- "7b231b7015c4760c": {
-  "input": "wl-overstand@300.5",
+ "7947e92c941d52f4": {
+  "input": "wl-finish-early@300.5",
   "answer": {
-   "care": 0.2,
+   "care": 0.18,
    "urgent": 0.14
   }
  },
@@ -228,13 +228,6 @@
   "answer": {
    "care": 0.15,
    "urgent": 0.11
-  }
- },
- "92e113ec3bd12784": {
-  "input": "wl-heave-to@4269.5",
-  "answer": {
-   "care": 0.76,
-   "urgent": 0.72
   }
  },
  "93aed78d76e34145": {
@@ -307,18 +300,11 @@
    "urgent": 0.67
   }
  },
- "a602247ebfbb30ee": {
-  "input": "wl-heave-to@602.5",
+ "a84994fcc2fc73c2": {
+  "input": "wl-heave-to@4271.5",
   "answer": {
-   "care": 0.71,
-   "urgent": 0.69
-  }
- },
- "addd770b9b52e73d": {
-  "input": "triangle-master@1500.5",
-  "answer": {
-   "care": 0.22,
-   "urgent": 0.15
+   "care": 0.78,
+   "urgent": 0.74
   }
  },
  "bacc0fefd9421edc": {
@@ -340,20 +326,6 @@
   "answer": {
    "care": 0.22,
    "urgent": 0.19
-  }
- },
- "c00e174f53679060": {
-  "input": "out-wrong-side@360.5",
-  "answer": {
-   "care": 0.84,
-   "urgent": 0.68
-  }
- },
- "c0f4f2b8e44232ea": {
-  "input": "wl-master@1500.5",
-  "answer": {
-   "care": 0.13,
-   "urgent": 0.09
   }
  },
  "c2b4563c9c7dee49": {
@@ -433,11 +405,18 @@
    "urgent": 0.15
   }
  },
- "dd9c0a4252f4d6d5": {
-  "input": "wl-finish-early@910.5",
+ "d70255fb456785e5": {
+  "input": "out-good-pass@300.5",
   "answer": {
-   "care": 0.55,
-   "urgent": 0.48
+   "care": 0.26,
+   "urgent": 0.17
+  }
+ },
+ "dd5fcd813b0937b7": {
+  "input": "wl-overstand@300.5",
+  "answer": {
+   "care": 0.2,
+   "urgent": 0.14
   }
  },
  "dffeff154ab1f342": {
@@ -454,13 +433,6 @@
    "urgent": 0.14
   }
  },
- "e4ad450d88a45399": {
-  "input": "wl-overstand@600.5",
-  "answer": {
-   "care": 0.16,
-   "urgent": 0.1
-  }
- },
  "ef049e3dff930070": {
   "input": "wl-overstand@0.5",
   "answer": {
@@ -475,13 +447,6 @@
    "urgent": 0.12
   }
  },
- "f251927b83745aee": {
-  "input": "out-good-pass@300.5",
-  "answer": {
-   "care": 0.26,
-   "urgent": 0.17
-  }
- },
  "f432526970113eac": {
   "input": "wl-heave-to@899",
   "answer": {
@@ -489,18 +454,18 @@
    "urgent": 0.71
   }
  },
+ "f7f6406ec09dd15d": {
+  "input": "wl-finish-early@929",
+  "answer": {
+   "care": 0.54,
+   "urgent": 0.45
+  }
+ },
  "f967b75bbb67c8d1": {
   "input": "narrows-wrong-no2@575",
   "answer": {
    "care": 0.56,
    "urgent": 0.49
-  }
- },
- "ff80542b246f5057": {
-  "input": "out-wrong-side@300.5",
-  "answer": {
-   "care": 0.22,
-   "urgent": 0.14
   }
  }
 }

@@ -84,9 +84,9 @@ function search(rig: RigSpec, kind: SailKind, score: (b: number) => number, rang
  * found first, and the sheet is hauled across the centreline, the sail aback on the way, as the
  * wind draws past eleven points on the quarter. A rig with `leeSheets` is looked for on the lee
  * side only (and `from`, the sail's brace now, keeps it from gybing at every yaw when the wind
- * is dead aft). The cutter has it, being all fore-and-aft: without it her lugs hunted from side to
- * side on a broad reach. The frigate does not yet (decisions.md, 2026-12-06): it would move her
- * figures, and that is the user's to decide.
+ * is dead aft). Both classes have it (decisions.md, 2026-12-06): without it the cutter's lugs
+ * hunted from side to side on a broad reach, and the frigate's jib, staysails and spanker swung
+ * across and lay aback as the wind drew onto her quarter.
  */
 export function bestBrace(rig: RigSpec, kind: SailKind, awa: number, from?: number): number {
   const table = kind === "square" ? rig.cnSquare : rig.cnForeAft;

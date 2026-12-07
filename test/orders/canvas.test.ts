@@ -42,3 +42,24 @@ describe("canvas coming in is not canvas aback", () => {
     expect(sail(w, 300).map((e) => e.type)).not.toContain("TakenAback");
   });
 });
+
+describe("fore-and-aft canvas is sheeted to leeward", () => {
+  // The hoy, UAT 2026-12-06: under storm staysails with the wind drawing onto the quarter, the
+  // fore topmast staysail's sheet was hauled across the centreline to the weather side, the sail
+  // aback on the way, and the officer of the watch reported her taken aback.
+  it("bearing away under storm staysails from a beam reach to the quarter, she is never taken aback", () => {
+    // The wind from the south, on her starboard side; bearing away is turning to larboard.
+    const w = frigateAtSea({ preset: "storm staysails", heading: 90, windFrom: 180, windKn: 19, speedKn: 3 });
+    const types: string[] = [];
+    const sides = new Set<number>();
+    for (let heading = 90; heading >= 30; heading -= 2) {
+      issueOrder(w, { kind: "steer", heading });
+      for (let i = 0; i < 10; i++) {
+        types.push(...sail(w, 1).map((e) => e.type));
+        sides.add(Math.sign(ours(w).ship.trim.head.brace));
+      }
+    }
+    expect(types).not.toContain("TakenAback");
+    expect([...sides]).toEqual([1]); // the wind on her starboard side: sheeted to larboard throughout
+  });
+});

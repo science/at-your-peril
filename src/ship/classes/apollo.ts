@@ -132,6 +132,9 @@ export const APOLLO: ShipClass = {
     efficiency: 1.5,
     braceRate: 3,
     sheetRate: 6,
+    // Fore-and-aft sails are sheeted to leeward, gybed only when the wind is well round the stern
+    // (decisions.md, 2026-12-06: without it the sheets were hauled across on the quarter).
+    leeSheets: true,
   },
   // Strengths set so that Beaufort's 1806 man-of-war canvas for forces 5–9 can just be carried
   // full and by at the top of each force (test/sailing/rig.test.ts). Lower masts and bowsprit

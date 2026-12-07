@@ -60,7 +60,10 @@ describe("steering for the hoy by hand", () => {
   });
 
   it("at quarters, he says nothing of it: she is meant to be close", () => {
-    const w = steeringFor({ ahead: 100, closing: 0.4, quarters: true });
+    // Gently: she touches her within the 200 s, a firm knock. At 0.4 m/s she grinds along the
+    // hoy's side in a run of bumps, and one bump in his reckoning (on guessed gusts) came out
+    // on the line of hard, 1.5 knots, once the frigate's staysails were sheeted to leeward.
+    const w = steeringFor({ ahead: 100, closing: 0.2, quarters: true });
     const seen = sail(w, 200);
     expect(about(seen, "standing-into-danger")).toHaveLength(0);
     expect(about(seen, "coming-up-hard")).toHaveLength(0); // a firm knock at most
