@@ -3,6 +3,19 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-06 (gunnery: the plan approved)
+
+- **The user approved `docs/design/gunnery.md` with every recommendation:** the umpires kept as
+  the Port Admiral's own experiment; the mark on the board as part 3 before the sham fight; HMS
+  *Circe*, a Thames-class 32, as the opponent; par for the fight as the master and first
+  lieutenant's own fight on the same seed; Jev and Claude taught the gunnery orders in one paid
+  re-record at D12; rulings lifted at the retreat; half a cable the closest approach; ten rounds of
+  blank a gun for the fight and three shot a gun at the mark.
+- **Heel and the roll** (the user's points, before approval): heel cuts the lee guns' reach and
+  lifts the weather guns' over a close target; ports awash (a ship-of-the-line problem, a frigate's
+  only in strong winds); a loaded gun waits for its moment in the roll, and the roll angle at
+  firing is the error of firing early or late.
+
 ## 2026-12-06 (gunnery: the sham fight, proposed)
 
 - **The user's proposal:** the first gunnery exercise pits the Apollo against a lesser British

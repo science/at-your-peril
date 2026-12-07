@@ -1,6 +1,7 @@
 # The Great Guns: at a Mark, then a Sham Fight with a Lesser Frigate
 
-Status: **proposed** (2026-12-06), awaiting the user's go-ahead. This is Part D of sea trials
+Status: **approved 2026-12-06, being built.** The user approved it with every recommended answer
+("Decisions for the user" below). This is Part D of sea trials
 (`milestone-1.5-sea-trials.md`), reshaped by the user's proposal below. It replaces Part D's
 outline there and model 7 of `working-up.md`; where they differ, this file holds. Research:
 `docs/references/gunnery.md` (the Regulations of 1808, Douglas's *Naval Gunnery*, Broke's memoir,
@@ -441,7 +442,7 @@ must not alter the existing game prove it with `./scripts/test.sh golden check`.
 
 ## Decisions for the user
 
-Recommendations first.
+Approved 2026-12-06: the user took every recommendation (the first option of each).
 
 1. **Keep the sham fight with umpires**, as the user proposed. The game says plainly that it is the
    Port Admiral's own experiment, with the 1789 sham fight off Plymouth as his precedent, red lead

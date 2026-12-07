@@ -251,8 +251,8 @@ Record new decisions in `docs/design/decisions.md` as they are made.
   player's ship, each other ship with her own crew, orders, RNG and `events`; `addVessel`;
   `issueOrder(world, spec, vessel)`), then C2 the research (`docs/references/ships-boats.md`,
   `docs/references/signals.md`), C3 the cutter class; G2 to G5 signals. Then gunnery in full (Part D), now planned in
-  `docs/design/gunnery.md` (proposed 2026-12-06, awaiting the user's go-ahead and its eight
-  decisions): the roll, the guns and quarter bill, loading, firing, the shot in flight, Broke's
+  `docs/design/gunnery.md` (approved 2026-12-06 with every recommendation; being built in the worktree
+  `gunnery`, D1 first): the roll, the guns and quarter bill, loading, firing, the shot in flight, Broke's
   cask at a mark (`npm start great-guns`), then a sham fight with blank powder against a
   Thames-class 32 with umpires' rulings as the damage model and a coded opposing captain, as part
   3 of working up. Research: `docs/references/gunnery.md`. No firing at derelicts.
