@@ -110,7 +110,9 @@ order of work" below.
   `watchFalls` in `firing.ts`, gun by gun firing as they bear and by deck for a broadside
   (`Salvo`), the share corrected shrinking with each fall (`correctionShare`), blank powder
   corrected by the umpires' call, `BroadsideFell` and its words, `GunFrame.estimate`,
-  `ShotFrame.fell`; next D6, Broke's cask): the roll, the guns and quarter bill, loading, firing, the shot in flight, Broke's
+  `ShotFrame.fell`; D6 built: Broke's cask at a mark, `npm start great-guns`, the exercise kind
+  `mark`, par with par hits, pointing by skill and corrections weighed by the range, see its log
+  entry; next D7, the *Circe*): the roll, the guns and quarter bill, loading, firing, the shot in flight, Broke's
   cask at a mark (`npm start great-guns`), then a sham fight with blank powder against a
   Thames-class 32 with umpires' rulings as the damage model and a coded opposing captain, as part
   3 of working up. Research: `docs/references/gunnery.md`. No firing at derelicts.
@@ -134,6 +136,25 @@ order of work" below.
   **Found:** over the first day with `coord`, 24 of the 27 files a rebase stopped on were
   `CLAUDE.md`'s counts and the decision log; union keeps both versions, silently, of an entry
   changed on both sides (`decisions.md`, that date, with the cases tried).
+- **Done 2026-12-06 (gunnery D6, the great guns at a mark):** `npm start great-guns`, last in the
+  trial list and not yet on the working-up board (D11). Broke's cask, a new sea object (`cask`),
+  struck by `markStrikes` in `src/ballistics/strike.ts` (through the canvas, stopped by the cask);
+  a new exercise kind `mark` in `src/exercise/exercise.ts`, fed each step by `gunnerySeen` in
+  `src/orders/firing.ts` (shot fired with their ranges, strikes by flight, shot flying, powder
+  left, guns loaded); timed from the first gun (`FiringBegun`) to the last shot's fall; graded
+  by `markGrade` on hits and time against par (`markOrders` in `src/exercise/par.ts`, par hits on
+  `Exercise.parHits`). Her firing station (`markStation`) is some 450 yards to windward of the cask,
+  with it on her lee beam; "bring to by the cask" takes her there. Shot fired from nearer than 300 yards
+  does not count. `engaged()` counts the mark. Words: the orders, "First gun, sir", the tally
+  (`markFinished`), `course`, `status` ("the mark: 22 fired, 3 on it"); `ExerciseFrame.mark` and
+  the god view's cask, firing station and 300-yard ring; help topic `mark`. **Found:** a crack
+  crew hit the cask less often than an average one, so pointing is now part skill (`shotSpread`)
+  and the share of a miss corrected is weighed by the range (`correctionShare`, `fallScatter`;
+  `fall-of-shot.md`, changed in D6). Hove to she drifts at nearly a knot, hence the 450-yard station
+  and the 300-yard rule. In the trial's slight sea the roll costs more hits than the range: an
+  average crew's par is 2 to 6 hits of 66 over eight seeds, and a crack crew's no more, though it
+  fires a minute and a half sooner. Whether that is too few for the period is for the user's UAT.
+
 - **Done 2026-12-06 (quicker work for the sessions, at the user's request):** from 48 past
   session transcripts (`decisions.md`, that date). `./scripts/test.sh` prints only what matters
   (every failure in full, the summary, the type check's result, and `test.sh: PASSED` or

@@ -13,7 +13,7 @@ import { issueOrder, issueOrders } from "../../src/orders/orders.ts";
 import { stepWorld, type GameEvent, type World, ours } from "../../src/orders/world.ts";
 import { describeEvent } from "../../src/present/text.ts";
 import { frigateAtSea, sail } from "./support.ts";
-import { boardingOrders, leadingOrders } from "../../src/exercise/par.ts";
+import { boardingOrders, leadingOrders, markOrders } from "../../src/exercise/par.ts";
 
 /** The master's own run of following the cutter, to the end: hoist her out, send her away, keep station, recall her, hoist her in. */
 function followHer(w: World): GameEvent[] {
@@ -32,6 +32,17 @@ function boardHer(w: World): GameEvent[] {
   for (const end = w.t + 3 * 3600; w.t < end && !ev.some((e) => e.type === "Finished");) {
     ev.push(...stepWorld(w));
     boardingOrders(w);
+  }
+  return ev;
+}
+
+/** The master and gunner's own run at the mark, to the end: quarters, the lee guns run out, firing as they bear when she lies to. */
+function fireAtTheMark(w: World): GameEvent[] {
+  const ev: GameEvent[] = [];
+  markOrders(w);
+  for (const end = w.t + 3 * 3600; w.t < end && !ev.some((e) => e.type === "Finished");) {
+    ev.push(...stepWorld(w));
+    markOrders(w);
   }
   return ev;
 }
@@ -334,7 +345,7 @@ describe("the time allowed", () => {
         issueOrder(w, { kind: "make-sail", preset: "plain sail" });
         issueOrder(w, trial === "bring-to" ? { kind: "bring-to", target: "boat", name: "the mark boat" } : { kind: "sail-course" });
       }
-      const ev = trial === "hoy" ? boardHer(w) : trial === "boat" ? followHer(w) : sail(w, 3 * 3600, (types) => types.includes("Finished"));
+      const ev = trial === "hoy" ? boardHer(w) : trial === "boat" ? followHer(w) : trial === "great-guns" ? fireAtTheMark(w) : sail(w, 3 * 3600, (types) => types.includes("Finished"));
       expect(ev.some((e) => e.type === "Finished")).toBe(true);
       expect(ev.filter((e) => COURSE_KINDS.includes(e.data?.kind as FindingKind))).toEqual([]);
     });

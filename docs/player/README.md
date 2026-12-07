@@ -33,7 +33,8 @@ and `help <topic>` (for example `help officers`) for one subject. Each topic nam
 11. [Follow the cutter](boat-ahead.md): the exercise of sending the cutter ahead and following
    her, and how it is judged.
 12. [The great guns](gunnery.md): casting loose, loading, running out, laying and firing the guns at
-   quarters; the shot, the day's powder, the heel and the roll, and ports that go under.
+   quarters; firing at a mark; the shot, the day's powder, the heel and the roll, and ports that go
+   under.
 13. [Working up](working-up.md): every trial on one sea, sailed in the order you choose.
 14. [Reading the status line](status.md): what each part of the status line and the reports
    means.

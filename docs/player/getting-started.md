@@ -78,8 +78,9 @@ her about" work too. See [How your orders are understood](understanding.md).
        8. [ ] Bring to by the mark boat
        9. [ ] Board the hoy
       10. [ ] Follow the cutter
+      11. [ ] The great guns at a mark
     Working up
-      11. [ ] Working up: every exercise on one board (1 of 7 exercises performed, 2 days sailed)
+      12. [ ] Working up: every exercise on one board (1 of 7 exercises performed, 2 days sailed)
 
     Choose a level: a number or a name (narrows), or quit.
     level>
@@ -95,7 +96,8 @@ you quit it, the menu comes up.
 What the marks mean:
 
 - **A sea trial** is marked `[x]` once it has been accomplished: finished inside the time
-  allowed with every mark rounded (or the hoy taken, or the cutter stowed again), at any grade. The menu shows the best grade and time. A trial
+  allowed with every mark rounded (or the hoy taken, the cutter stowed again, or the last shot
+  fired at the mark with enough of them on it), at any grade. The menu shows the best grade and time. A trial
   accomplished on the working-up board counts too. Playing a trial on its own never changes the
   working-up board.
 - **Working up** is marked `[x]` when the Admiralty has written, that is, when every exercise of

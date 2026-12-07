@@ -362,6 +362,20 @@ describe("a sea trial in the frame", () => {
     expect(snapshot(frigateAtSea()).exercise).toBeNull();
   });
 
+  it("the great guns at a mark carry the cask, her firing station and the tally (gunnery.md, D6)", async () => {
+    const { createTrial } = await import("../../src/exercise/trials.ts");
+    const w = createTrial("great-guns", 1, { par: false });
+    const ex = w.exercise!;
+    if (ex.kind !== "mark") throw new Error("a mark");
+    Object.assign(ex.progress, { started: true, startT: 0, fired: 30, near: 2, hits: 4, canvas: 3, cask: 2 });
+    const f = snapshot(w);
+    const cask = w.objects.find((o) => o.kind === "cask")!;
+    expect(f.exercise).toMatchObject({ kind: "mark", mark: { target: cask.id, at: { x: cask.x, y: cask.y }, range: 410, nearest: 274, fired: 30, near: 2, hits: 4, canvas: 3, cask: 2, parHits: null } });
+    const st = f.exercise!.mark!.station;
+    expect(Math.hypot(st.x - cask.x, st.y - cask.y)).toBeCloseTo(410, 6);
+    expect(f.objects?.find((o) => o.id === cask.id)?.kind).toBe("cask");
+  });
+
   it("shows where the master is steering for on a route", async () => {
     const { createTrial } = await import("../../src/exercise/trials.ts");
     const w = createTrial("windward-leeward", 1, { par: false });

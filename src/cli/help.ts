@@ -241,8 +241,9 @@ ${more("officers.md")}`,
 
 Timed courses round buoys, with written orders from the Port Admiral:
   npm start windward-leeward | out-and-back | out-and-back-tide | triangle | narrows | bring-to
-or choose one from the level menu (npm run game). Once a trial is accomplished, here or on the
-working-up board, the menu marks it [x] with its best grade and time.
+or choose one from the level menu (npm run game). The hoy, the cutter and the great guns at a mark
+are trials too: help boarding, help follow, help mark. Once a trial is accomplished, here or
+on the working-up board, the menu marks it [x] with its best grade and time.
 
   orders                      read the written orders again
   course                      the legs, your progress, splits, par and the result
@@ -568,8 +569,8 @@ ${more("gunnery.md")}`,
   aim at her hull             (or aim low) the default
   cease firing                (or cease fire, hold your fire)
 
-The guns need something to fire at: the mark in the great-guns exercise, or the ship in the sham
-fight, both to come. Until then: "There's nothing to fire at, sir."
+The guns need something to fire at: the mark in the great-guns exercise (help mark), or the ship
+in the sham fight, to come. Without one: "There's nothing to fire at, sir."
 
 A gun's captain knows where his gun throws its shot, and lays it for the range he judges. He
 misjudges it more the farther she is, and keeps his misjudgement from round to round until he
@@ -601,6 +602,36 @@ it short, violet when it flew over, and a line to where it fell. The "shot in fl
 the balls, a ring where one grazed or sank, and a cross where one struck.
 ${more("gunnery.md")}`,
     examples: { commands: ["fire as they bear", "fire a broadside", "aim at her rigging", "cease firing"] },
+  },
+  {
+    id: "mark", title: "The great guns at a mark", aliases: ["cask", "great-guns", "target", "broke", "practice"],
+    summary: "Broke's cask: three round shot a gun, timed and scored against par",
+    guide: "gunnery.md",
+    body: `THE GREAT GUNS AT A MARK
+
+Broke's practice: a beef cask with a four-foot square of canvas, moored a mile and a half off:
+  npm start great-guns
+Three round shot are issued for every gun of one broadside: 66 filled cartridges.
+
+  beat to quarters            ten minutes to clear for action
+  bring to by the cask        the master heaves her to with it on her lee beam, some 450 yards off
+  run out the starboard guns  the lee guns, once cleared, on the way in
+  fire as they bear           "First gun, sir. I have noted the time"
+  course                      the tally so far, par and the result; status shows it too
+
+The rules:
+  - The clock runs from the first gun fired at the cask to the fall of the last shot, once every
+    cartridge has been fired. Loading the other side too means firing those as well.
+  - Each shot through the canvas or into the cask counts once; none fired from nearer than 300
+    yards. Hove to she drifts down on the cask at nearly a knot: be quick.
+  - Par is the master and the gunner's own run: their time and their hits. Accomplished when every
+    round is fired inside the time allowed with half their hits or more; highly creditable with
+    their hits inside their time and a sixth; creditable with three quarters of their hits.
+
+Close aboard a gun captain's pointing counts more than his judgement of the range, and a
+well-drilled crew points closer. In a seaway the roll throws more shot high or low.
+${more("gunnery.md")}`,
+    examples: { commands: ["course", "status"] },
   },
   {
     id: "working-up", title: "Working up", aliases: ["board", "begin", "abandon", "stations", "exercises", "work"],

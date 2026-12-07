@@ -642,6 +642,12 @@ function trialPanel(frame: Frame): void {
     rows.push(`<div>${l.led > 0 ? `<b>${l.onStation ? "in station" : p.finished ? "done" : "out of station or not leading"}</b>: out of it ${t(Math.round(l.offStation))} of ${t(Math.round(l.led))} led` : "she has not yet drawn her distance ahead"}</div>`);
     rows.push(`<div>turns made where she made them: ${l.turns.filter((x) => x.nearest <= l.station.width).length} of ${l.turns.length}</div>`);
     rows.push(`<div>her signals answered: ${l.answered} of ${l.signals}${l.blows ? `; <b>run foul of her ${l.blows}×</b>` : ""}</div>`);
+  } else if (ex.kind === "mark" && ex.mark) {
+    const m = ex.mark;
+    rows.push(`<div>clock: ${p.started ? "running since the first gun" : "<i>starts with the first gun at the cask</i>"}</div>`);
+    rows.push(`<div>firing station ${Math.round(m.range)} m off the cask; shot from within ${Math.round(m.nearest)} m not counted</div>`);
+    rows.push(`<div>fired: ${m.fired}${m.near ? ` (${m.near} from too near)` : ""}</div>`);
+    rows.push(`<div><b>on the mark: ${m.hits}</b> (through the canvas ${m.canvas}, in the cask ${m.cask})${m.parHits !== null ? ` · par ${m.parHits}` : ""}</div>`);
   } else if (ex.station) {
     rows.push(`<div>station: within ${Math.round(ex.station.within)} m, under ${ex.station.maxSpeed} m/s, for ${ex.station.hold} s</div>`);
     rows.push(`<div>held: ${Math.round(p.held ?? 0)} s</div>`);

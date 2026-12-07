@@ -71,6 +71,30 @@ are now done.
   seconds and lands about four times an hour, so it is in use about 4% of the time; a queue pays
   when that nears 100%. It would need a process of its own and a bisection when a batch fails.
 
+
+## 2026-12-06 (gunnery D6: the great guns at a mark)
+
+- **Broke's cask is the mark** (`npm start great-guns`): a beef cask moored with a four-foot square
+  of canvas, three round shot for every gun of one broadside (decision 8). A ball goes through the
+  canvas and on; one into the cask stops. The gun captains aim at the middle of the canvas.
+- **Timed from the first gun to the fall of the last shot,** once every cartridge is fired; no start
+  line. Each shot on the canvas or the cask counts once.
+- **Her firing station is some 450 yards off, and shot from nearer than 300 yards does not count.**
+  Hove to she drifts down on the cask at nearly a knot; at a station of 350 yards her last rounds
+  went at under 100. The rule keeps to Broke's 300 to 400 yards, stops a captain closing to pistol
+  shot, and makes the clock matter.
+- **Par is the master and the gunner's own run, with par hits;** graded on hits and time:
+  accomplished with half par's hits inside the time allowed, highly creditable with par's hits
+  inside par's time and a sixth, creditable with three quarters of them (ESTIMATES).
+- **Pointing is a skill, and corrections are weighed by the range** (found at the mark: a crack
+  crew hit less than an average one). Part of each shot's spread is the gun captain's pointing,
+  which drill narrows (an average crew's spread is unchanged). The share of a miss he corrects
+  weighs his misjudged range against one shot's own scatter at that range, so close aboard he
+  takes little from one fall and far off much (`fall-of-shot.md`, changed in D6).
+- **The mark is what she is at quarters for:** `engaged()` counts it until the last shot falls,
+  so the first lieutenant offers to beat to quarters and does not ask to beat the retreat.
+- **On the working-up board later:** the trial is played on its own for now; D11 puts it with the
+  sham fight as part 3 (decision 2).
 ## 2026-12-06 (the fall of shot, F1 to F5)
 
 - **The gun captains lay by the true table** (the user: a skilled crew knows where its shot falls at

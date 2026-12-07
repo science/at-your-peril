@@ -42,6 +42,11 @@ and time ([Levels](getting-started.md#levels)).
   answering her signals; when she signals it completed, recall her and hoist her in. The time
   runs from the order to hoist her out until she is stowed. See
   [Follow the cutter](boat-ahead.md).
+- `npm start great-guns`: the great guns at a mark. A beef cask with a four-foot square of canvas
+  lies moored a mile and a half off. Bring to with it on your lee beam, some 450 yards off, and
+  fire three round shot for every gun of one broadside. The time runs from the first gun to the
+  fall of the last shot; the shot through the canvas and into the cask are counted, none fired
+  from nearer than 300 yards. See [Firing at a mark](gunnery.md#firing-at-a-mark).
 
 To sail them all on one sea, in the order you choose, with the day's results kept, see
 [Working up](working-up.md): `npm start working-up`.

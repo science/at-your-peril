@@ -217,6 +217,13 @@ user chose the umpires' call.
     taken in by `watchFalls` in `src/orders/firing.ts`, the step after it falls. A broadside is a
     `Salvo` (`GunsState.salvos`), judged once all of a deck's shot have fallen or after 30 s, from
     the median miss; `fallSeen` always says yes. The eye's error is `judgedMiss` in `laying.ts`.
+- **Changed in D6 (gunnery.md, Broke's cask):** at 350 yards a crack crew hit less than an average
+  one, chasing each shot's own scatter. `correctionShare(skill, seen, judging, scatter)` now weighs
+  his misjudgement of the range (`judgingSpread`) against one shot's scatter at that range
+  (`fallScatter`, less for the middle of a broadside's): far off it is much as above, close aboard
+  small; a crack crew weighs it rightly, a raw one takes 40% of that. And part of each shot's
+  spread is now the gun captain's pointing (`shotSpread`), which drill narrows; an average crew's
+  is as it was. The tests of this plan pass unchanged.
 - **F4.** `BroadsideFell` (routine) and its words in `src/present/text.ts` (`fallVerdict`,
   `trainWay` in `src/present/view.ts`: fair within 3% of the range or 10 m; trained when off by more
   than 0.15 degrees). Fallen to one side, the guns are trained "further forward" or "further aft"

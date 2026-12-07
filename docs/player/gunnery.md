@@ -2,15 +2,15 @@
 
 # The great guns
 
-In the game: `help gunnery` (or `help guns`), and `help firing`.
+In the game: `help gunnery` (or `help guns`), `help firing`, and `help mark`.
 
 Apollo carries 44 guns: 26 long 18-pounders on her upper deck, 13 a side; on the quarterdeck 2
 long 9-pounders and 10 32-pounder carronades (short, light guns of great weight of shot, for close
 range); on the forecastle 2 long 9-pounders and 4 carronades. The guns on each side are numbered
 from forward on each deck, so the foremost on the upper deck is "number one".
 
-The guns can be cast loose, loaded, run out, laid and fired. Where the shot truly falls comes next,
-then firing at a mark, then a sham fight with blank powder against a lesser frigate
+The guns can be cast loose, loaded, run out, laid and fired, at a mark among other things (`npm
+start great-guns`, below). A sham fight with blank powder against a lesser frigate comes next
 (`docs/design/gunnery.md`).
 
 ## The words of command
@@ -67,8 +67,8 @@ wad. Then it is run out, and pointed and fired (firing comes next).
   default).
 - `cease firing` (or `cease fire`, `hold your fire`).
 
-The guns need something to fire at. The great-guns exercise gives them a mark and the sham fight a
-ship; until those come, "There's nothing to fire at, sir."
+The guns need something to fire at. The great-guns exercise gives them a mark (below), and the
+sham fight will give them a ship; without one, "There's nothing to fire at, sir."
 
 **The arc.** A gun can be trained with handspikes about 25 degrees forward or aft of the beam.
 Outside that she does not bear.
@@ -152,6 +152,41 @@ by it.
 On a target moored 900 metres off, a crack crew firing as they bear brings its estimates within
 about 2% of the range in six rounds; a raw crew takes longer.
 
+## Firing at a mark
+
+`npm start great-guns`, or "The great guns at a mark" in the level menu. Captain Broke of the
+*Shannon* exercised his people by firing at a beef cask with a four-foot square of canvas on it,
+three shot a gun at 300 to 400 yards, and his men "always cut it to pieces". The exercise is his:
+
+- The cask lies moored a mile and a half off, with Apollo under topsails on a beam reach. Held on,
+  her course passes it on her lee beam. The orders name it as the guns' target, and the Port Admiral
+  issues filled cartridges for three round shot for every gun of one broadside: 66 rounds.
+- `beat to quarters`, then `bring to by the cask`: the master works her to her firing station and
+  heaves to with the cask on her lee beam some 450 yards off. Hove to she drifts down on it at
+  nearly a knot, so run the lee guns out on the way (`run out the starboard guns`, once cleared
+  for action) and `fire as they bear` as soon as she lies to.
+- The clock starts with the first gun fired at the cask ("First gun, sir. I have noted the time")
+  and stops when every cartridge has been fired and the last shot has fallen. Load the other side
+  as well, and its cartridges must be fired too.
+- Each shot that goes through the canvas or into the cask counts once. Shot fired from nearer than
+  300 yards does not count, though it is fired: be quick, before she drifts too close, or fill and
+  stand off and come again.
+- The tally: "The last shot's fallen, sir: 66 rounds in 4 minutes 35 seconds, inside the half an
+  hour allowed; 9 on the mark, 3 through the canvas and 6 in the cask. The gunner and I made 7 in 4
+  minutes 7 seconds." `course` and `status` show it as it goes.
+- Par is the master and the gunner's own run on the same day: their time and their hits.
+  Accomplished when every round is fired inside the time allowed with at least half their hits.
+  Highly creditable with as many hits as theirs or more, inside their time and a sixth; creditable
+  with three quarters of their hits; otherwise satisfactory.
+
+**Pointing.** Close aboard, where a misjudged range hardly moves the shot, what counts is how
+closely each gun captain points his gun, and a well-drilled crew points closer: part of each shot's
+spread is the gun's own (the ball loose in its bore), part his. For the same reason he takes little
+of one shot's miss out of his laying close aboard, where that miss is mostly the shot's own
+scatter, and much of it far off, where he may have misjudged the range by a hundred metres. In a
+calm, three shot a gun at 350 yards, a raw crew puts about 6 of 66 on the mark, an average one 7 and
+a crack one 9. In a seaway the roll throws more of them high or low.
+
 ## The powder
 
 In an exercise the Port Admiral issues a day's allowance of powder: so many rounds a gun, blank for
@@ -210,3 +245,8 @@ guns stand higher and are seldom troubled.
   loaded with, how many are loading, ready and held in by the sea, the shot just fired, the shot in
   flight and what struck in the last ten seconds, the gun captains' estimates of the range (the
   middle error and the spread) and their line, how the last broadside fell, and the powder left. The chart of heel shows heel and roll together.
+- At the mark, the god view draws the cask with its canvas across the way it faces, her firing
+  station with a dashed line to the cask, and a ring 300 yards round it within which shot is not
+  counted. A shot through the canvas is a white cross, one in the cask a red one. The trial panel
+  counts the shot fired, those from too near, and those on the mark, through the canvas and in the
+  cask, against par.

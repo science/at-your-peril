@@ -229,10 +229,11 @@ export interface ExerciseFrame {
     blows: number; signals: number; answered: number;
   };
   /**
-   * At the mark (added 2026-12-06, gunnery.md D6): the cask, her firing station, the shot fired, those
-   * that struck it (each once), through the canvas and into the cask, and par's hits.
+   * At the mark (added 2026-12-06, gunnery.md D6): the cask, her firing station, the range within which
+   * shot is not counted (m), the shot fired and those from too near, those that struck it (each once),
+   * through the canvas and into the cask, and par's hits.
    */
-  mark?: { target: string; at: Pt; station: Pt; range: number; fired: number; hits: number; canvas: number; cask: number; parHits: number | null };
+  mark?: { target: string; at: Pt; station: Pt; range: number; nearest: number; fired: number; near: number; hits: number; canvas: number; cask: number; parHits: number | null };
   progress: {
     started: boolean;
     /** The leg in hand (index into legs; legs.length once all are done). */
@@ -860,7 +861,7 @@ function exerciseFrame(world: World): ExerciseFrame | null {
     const station = leg.kind === "heave-to" ? leg.point : at(ex.mark.target);
     return {
       ...base, kind: "mark", start: null, finish: null, legs: [], clearance: 0, path: [station, at(ex.mark.target)], station: null,
-      mark: { target: ex.mark.target, at: at(ex.mark.target), station, range: ex.mark.range, fired: mp.fired, hits: mp.hits, canvas: mp.canvas, cask: mp.cask, parHits: ex.parHits },
+      mark: { target: ex.mark.target, at: at(ex.mark.target), station, range: ex.mark.range, nearest: ex.mark.minRange, fired: mp.fired, near: mp.near, hits: mp.hits, canvas: mp.canvas, cask: mp.cask, parHits: ex.parHits },
       progress: { started: p.started, leg: 0, elapsed, penalties: p.penalties, finished: p.finished, total, splits: [], held: null },
     };
   }

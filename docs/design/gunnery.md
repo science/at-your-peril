@@ -508,6 +508,31 @@ must not alter the existing game prove it with `./scripts/test.sh golden check`.
        broadside's fall is trusted more than one shot's.
      Three shot a gun at 350 yards over three seeds, 66 rounds each: a raw crew about 6 hits, an
      average one 7, a crack one 9 (`test/orders/shot.test.ts`).
+   - **Changed as it was built:** hove to she drifts down on the cask at nearly a knot in a moderate
+     breeze, so a station at 350 yards had her firing her last rounds at under 100. Her firing
+     station is some 450 yards off (`MARK_RANGE`, 410 m), and shot fired from nearer than 300 yards
+     is not counted (`MARK_NEAREST`, 274 m), which also stops a captain closing to pistol shot and
+     gives the clock its meaning: a quick crew fires more of its rounds before she drifts too close.
+     The orders, `course` and the tally say so.
+   - **What par comes to** (seeds 1 to 8, an average crew in the trial's force 4 and slight sea):
+     about 4 minutes 8 seconds and 2 to 6 hits of 66, fired as she drifts from about 410 to 300 m. The
+     roll, though under two degrees, throws a shot fired a little early or late more than its own
+     spread does, so a seaway costs more hits than the range. A crack crew in the trial does no
+     better in hits, firing from farther off because it fires faster.
+   Built 2026-12-06: `cask` in `src/objects/objects.ts`; `markStrikes`, `CASK` and `CANVAS` in
+   `src/ballistics/strike.ts`; the strikes on a mark in `src/orders/shot.ts` (each `ShotStruck` names
+   its `flight` and where it was fired `from`); `shotSpread`, `judgingSpread`, `fallScatter` and the
+   new `correctionShare` in `src/crew/laying.ts`; the exercise kind `mark` (`Mark`, `MarkProgress`,
+   `GunnerySeen`, `markExercise`, `judgeMark`, `markStation`, the event `FiringBegun`) in
+   `src/exercise/exercise.ts`; `markGrade` and `MarkMeasures` in `src/exercise/result.ts`;
+   `gunnerySeen` in `src/orders/firing.ts`; `markOrders` and par's hits in `src/exercise/par.ts`;
+   the trial `great-guns` in `src/exercise/trials.ts` (last in the list); `engaged()` counts the
+   mark (`src/orders/quarters.ts`), so the first lieutenant offers to beat to quarters and does not
+   ask to beat the retreat; the words in `src/present/text.ts` (`markFinished`) and
+   `src/exercise/orders.ts`; `ExerciseFrame.mark`; the god view's cask, firing station and
+   300-yard ring, and its trial panel; help topic `mark`; `docs/player/gunnery.md` ("Firing at a
+   mark"). Tests: `test/exercise/great-guns.test.ts`, `test/cli/great-guns-demo.test.ts`, and
+   additions to the strike, laying, shot and frame tests.
 8. **D7, the *Circe*.** Her class: a short search for the Thames class's sailing qualities, then
    her hull and rig (scaled from the Apollo if nothing is found), checked by the trials report;
    her guns.

@@ -155,6 +155,7 @@ export function draw(s: Scene, d: DrawInput): void {
   if (L.board !== false && frame.board) drawBoard(s, c, frame.board);
   if (L.course && frame.exercise) drawCourse(s, c, frame.exercise);
   if (L.course && frame.exercise?.leading) drawLeading(s, c, frame.exercise.leading, frame.ships?.find((v) => v.id === frame.exercise!.leading!.boat)?.pose ?? null);
+  if (L.course && frame.exercise?.mark) drawMark(s, c, frame.exercise.mark);
   if (L.nav && ship.nav.aim) drawAim(s, c, ship.nav.aim);
   if (L.objects && frame.objects?.length) for (const o of frame.objects) drawObject(s, c, o);
   if (L.track) drawTrack(s.world, c, d.track);
@@ -310,6 +311,12 @@ function drawObject(s: Scene, c: Camera, o: ObjectFrame): void {
   if (o.kind === "can") g.rect(p.x - r * 0.8, p.y - r * 0.8, r * 1.6, r * 1.6).fill(COLORS.can).stroke({ width: 1, color: 0xffffff, alpha: 0.7 });
   else if (o.kind === "nun") g.poly([p.x, p.y - r * 1.1, p.x + r, p.y + r * 0.8, p.x - r, p.y + r * 0.8]).fill(COLORS.nun).stroke({ width: 1.2, color: 0xffffff, alpha: 0.85 });
   else if (o.kind === "target-raft") g.rect(p.x - r * 0.75, p.y - r * 0.75, r * 1.5, r * 1.5).fill(COLORS.raft).stroke({ width: 1, color: 0xffffff, alpha: 0.6 });
+  else if (o.kind === "cask") {
+    // Broke's mark: the cask, and its canvas square drawn across the way it faces.
+    const along = compassToScreen(o.pose.heading, c.rotation), w = Math.max(5, 0.61 * c.scale);
+    g.circle(p.x, p.y, Math.max(2.5, r)).fill(COLORS.boat).stroke({ width: 1, color: 0xffffff, alpha: 0.7 });
+    g.moveTo(p.x + along.y * w, p.y - along.x * w).lineTo(p.x - along.y * w, p.y + along.x * w).stroke({ width: 2, color: 0xffffff, alpha: 0.95 });
+  }
   else if (o.kind === "hoy") {
     // The dockyard hoy: a hull pointed along her heading, her mast, and under way an arrow of a minute's run.
     const along = compassToScreen(o.pose.heading, c.rotation), across = { x: -along.y, y: along.x };
@@ -357,6 +364,15 @@ function drawBoard(s: Scene, c: Camera, b: NonNullable<Frame["board"]>): void {
  * cables behind her, drawn as wide as the station: green when the ship is in it, red when she is out), and
  * each point where she turned, ringed at the station's width and ticked once the ship has passed inside it.
  */
+/** At the mark: her firing station, a dashed line from it to the cask, and the ring within which shot is not counted. */
+function drawMark(s: Scene, c: Camera, m: NonNullable<ExerciseFrame["mark"]>): void {
+  const g = s.world, at = worldToScreen(c, m.at), st = worldToScreen(c, m.station);
+  g.circle(at.x, at.y, Math.max(4, m.nearest * c.scale)).stroke({ width: 1, color: COLORS.flag, alpha: 0.5 });
+  dashed(g, st, at, COLORS.flag, 1, 0.6);
+  g.circle(st.x, st.y, 5).stroke({ width: 1.5, color: COLORS.flag, alpha: 0.9 });
+  label(s, "firing station", st.x + 8, st.y - 6, COLORS.flag, 10);
+}
+
 function drawLeading(s: Scene, c: Camera, l: NonNullable<ExerciseFrame["leading"]>, boat: { x: number; y: number } | null): void {
   const g = s.world, P = (p: { x: number; y: number }) => worldToScreen(c, p);
   if (l.wake.length > 1) {
