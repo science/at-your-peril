@@ -246,7 +246,11 @@ Record new decisions in `docs/design/decisions.md` as they are made.
   `docs/player/boat-ahead.md`; demo `test/cli/boat-ahead-demo.test.ts`. The plan is built.
   **Found, for keeping station:** the master keeps the station astern of the cutter loosely (0
   to 10 minutes out of it on his own run, over eight seeds), so par varies from 43 to 58
-  minutes.
+  minutes. **Found after the frigate's lee sheets landed (c9b38be), not yet looked into:** hove to
+  astern of the cutter she can keep about 1¼ knots of way, and the recalled cutter then takes
+  far longer to come alongside (`npm start boat` at seed 1: 21 minutes from the recall, against
+  8 with `APOLLO.rig.leeSheets` off), and hoisting in warns that she may be stove. On the board
+  at seed 1 it does not happen.
 - **Next:** working up (`docs/design/working-up.md`, approved 2026-12-04), in its order: W1
   results and grades (built: `src/exercise/result.ts`, the master's remarks against par), W2 the
   board (built: `src/exercise/board.ts`, `npm start working-up`, `board`, `begin`, `abandon`,

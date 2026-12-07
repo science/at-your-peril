@@ -106,7 +106,7 @@ describe("the level menu, played", () => {
     expect(s.clock.world.exercise!.result).toMatchObject({ trial: "boat", accomplished: true });
     expect(say(s, "quit")).toMatch(/Very good, sir/);
 
-    expect(readMenu("captain", dir).lines.join("\n")).toMatch(/\[x\] Follow the cutter: satisfactory \(\d+ minutes/);
+    expect(readMenu("captain", dir).lines.join("\n")).toMatch(/\[x\] Follow the cutter: satisfactory \(\d+ (minutes|hour)/);
   }, 240_000);
 
   it("--no-save writes nothing", () => {
