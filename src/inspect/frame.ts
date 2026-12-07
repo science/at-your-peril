@@ -16,7 +16,7 @@ import type { Force, ForceSource } from "../sailing/step.ts";
 import type { Flogging } from "../sailing/canvas.ts";
 import { rollAt } from "../sailing/roll.ts";
 import { portAwash, type GunStage } from "../orders/guns.ts";
-import type { GunDeck, GunSide } from "../ship/guns.ts";
+import type { GunDeck, GunSide, ShotKind } from "../ship/guns.ts";
 import { seaYawSpectrum } from "../sea/effects.ts";
 import type { MastId, SailKind, SailStage, TrimGroupId, TrimMode } from "../ship/types.ts";
 import { beaufortForce } from "../weather/beaufort.ts";
@@ -297,7 +297,16 @@ export interface GunFrame {
   to: GunStage | null;
   /** Its port goes under at the bottom of her roll. */
   awash: boolean;
+  /** What it holds (absent when empty; D3). */
+  loaded?: ShotKind;
+  /** Its charge is blank powder. */
+  blank?: true;
+  /** Its crew is loading it. */
+  loading?: true;
 }
+
+/** The day's allowance of powder, in rounds (D3). */
+export interface PowderFrame { left: number; issued: number; blank: boolean }
 
 export interface ShipFrame {
   id: string;
@@ -318,6 +327,8 @@ export interface ShipFrame {
    * D2; absent while every gun is secured, and in older recordings).
    */
   guns?: GunFrame[];
+  /** The day's powder, once an allowance is issued (added 2026-12-06, gunnery.md D3). */
+  powder?: PowderFrame;
   /** A boat away under her officer: how her flags show to our ship's glass (added 2026-12-06, G3; absent for our ship). */
   sight?: SightFrame;
   /**
@@ -549,11 +560,15 @@ function gunFrames(world: World, v: Vessel): GunFrame[] | null {
   if (!v.guns) return null;
   const st = v.guns.state;
   const specs = v.cls.armament ?? [];
-  if (specs.every((g) => st[g.id]!.stage === "secured" && !st[g.id]!.busy)) return null;
-  return specs.map((g) => ({
-    id: g.id, kind: g.kind, side: g.side, deck: g.deck, number: g.number, x: g.x,
-    stage: st[g.id]!.stage, to: st[g.id]!.busy?.to ?? null, awash: portAwash(world, v, g),
-  }));
+  if (specs.every((g) => st[g.id]!.stage === "secured" && !st[g.id]!.busy && !st[g.id]!.loaded)) return null;
+  return specs.map((g) => {
+    const s = st[g.id]!, loading = !!s.busy?.load;
+    return {
+      id: g.id, kind: g.kind, side: g.side, deck: g.deck, number: g.number, x: g.x,
+      stage: s.stage, to: loading ? null : s.busy?.to ?? null, awash: portAwash(world, v, g),
+      ...(s.loaded ? { loaded: s.loaded.shot } : {}), ...(s.loaded?.blank ? { blank: true as const } : {}), ...(loading ? { loading: true as const } : {}),
+    };
+  });
 }
 
 function shipFrame(world: World, v: Vessel): ShipFrame {
@@ -582,6 +597,7 @@ function shipFrame(world: World, v: Vessel): ShipFrame {
     ...(hoists.length ? { hoists } : {}),
     ...(sight ? { sight } : {}),
     ...(guns ? { guns } : {}),
+    ...(v.guns?.powder ? { powder: { left: v.guns.powder.left, issued: v.guns.powder.issued, blank: v.guns.powder.blank } } : {}),
     pose: { x: ship.x, y: ship.y, heading: ship.heading, heel: ship.heel, ...(roll.amplitude ? { roll: roll.angle } : {}) },
     motion: {
       u: ship.u, v: ship.v, r: toDeg(ship.r),

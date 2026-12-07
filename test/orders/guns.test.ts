@@ -3,7 +3,7 @@
  * on being cleared for action; a port that goes under at the bottom of her roll cannot be opened.
  */
 import { describe, expect, it } from "vitest";
-import { castLoose, gunsOf, runOut, secureGuns, CAST_LOOSE_S, RUN_OUT_S } from "../../src/orders/guns.ts";
+import { castLoose, gunsOf, loadWith, runOut, secureGuns, CAST_LOOSE_S, LOAD_S, RUN_OUT_S } from "../../src/orders/guns.ts";
 import { beatRetreat, beatToQuarters, CLEAR_FOR_ACTION } from "../../src/orders/quarters.ts";
 import { ours, type World } from "../../src/orders/world.ts";
 import { frigateAtSea, sail } from "./support.ts";
@@ -58,10 +58,12 @@ describe("working the great guns", () => {
     expect(events.find((e) => e.type === "GunsRunOut")?.data).toMatchObject({ side: "starboard", guns: 22 });
   });
 
-  it("runs out guns already cast loose in the time to run them out", () => {
+  it("runs out guns already cast loose and loaded in the time to run them out", () => {
     const w = cleared();
     castLoose(w);
     sail(w, 2 * CAST_LOOSE_S);
+    loadWith(w, "round");
+    sail(w, 4 * LOAD_S);
     const r = runOut(w) as { ok: true; seconds: number };
     expect(r.seconds).toBeLessThan(2 * RUN_OUT_S);
     sail(w, r.seconds + 1);

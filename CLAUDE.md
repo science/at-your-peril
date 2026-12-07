@@ -262,7 +262,9 @@ Record new decisions in `docs/design/decisions.md` as they are made.
   `gunnery`; D1 built: the roll, `src/sailing/roll.ts`, a pure function of time, ship and sea,
   `ShipFrame.pose.roll`; D2 built: the guns and the quarter bill, `src/ship/guns.ts`,
   `src/crew/quarter-bill.ts`, `src/orders/guns.ts`, "cast loose / run out / secure your guns",
-  ports awash, `ShipFrame.guns`, help topic `gunnery`; next D3, loading): the roll, the guns and quarter bill, loading, firing, the shot in flight, Broke's
+  ports awash, `ShipFrame.guns`, help topic `gunnery`; D3 built: loading, `src/crew/gun-drill.ts`,
+  `loadWith`, "load with grape", one loading at a time for each pair's crew, the day's powder
+  (`issuePowder`) and the gunner's reports; next D4, laying and firing): the roll, the guns and quarter bill, loading, firing, the shot in flight, Broke's
   cask at a mark (`npm start great-guns`), then a sham fight with blank powder against a
   Thames-class 32 with umpires' rulings as the damage model and a coded opposing captain, as part
   3 of working up. Research: `docs/references/gunnery.md`. No firing at derelicts.
@@ -450,9 +452,9 @@ These project-specific rules apply on top of the cycle above:
 `./scripts/test.sh unit|typecheck|trials|viz`. For a single file, `npx vitest run <path>`. Do not
 run test runners by hand when the script covers them.
 
-**Test counts** (keep these current when adding tests): 2694 in 145 files, plus 1 todo, 21 browser tests and
-1 live Jev test skipped by default: architecture 4, cli 210, command 1430, contact 13, core 60, crew
-129, exercise 123, inspect 38, objects 11, orders 375, present 25, sailing 95, scripts 7, sea 6, ship 46,
+**Test counts** (keep these current when adding tests): 2716 in 147 files, plus 1 todo, 21 browser tests and
+1 live Jev test skipped by default: architecture 4, cli 213, command 1430, contact 13, core 60, crew
+136, exercise 123, inspect 39, objects 11, orders 386, present 25, sailing 95, scripts 7, sea 6, ship 46,
 time 14, trials 40, viz 56, weather 12.
 
 Tests that are slow, costly or that call external services must be **skipped by default** and

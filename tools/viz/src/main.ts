@@ -489,6 +489,23 @@ function panels(frame: Frame): void {
   }).join("");
   (signals.parentElement as HTMLElement).hidden = !frame.ships.some((x) => x.hoists?.length || x.sight);
 
+  // Guns: each side's guns by stage, what they hold, how many are loading or held in by the sea; the
+  // day's powder. Hidden while every gun is secured and empty and no powder is issued.
+  const gunsBox = $("guns");
+  const side = (name: "starboard" | "larboard") => {
+    const mine = (s.guns ?? []).filter((g) => g.side === name);
+    if (!mine.length) return "";
+    const count = (f: (g: (typeof mine)[number]) => boolean) => mine.filter(f).length;
+    const shots = new Map<string, number>();
+    for (const g of mine) if (g.loaded) shots.set(g.loaded, (shots.get(g.loaded) ?? 0) + 1);
+    const held = [...shots].map(([k, n]) => `${n} ${k}`).join(", ") || "none";
+    return `<div><b>${name}</b> ${count((g) => g.stage === "run-out")} out, ${count((g) => g.stage === "cast-loose")} in, ${count((g) => g.stage === "secured")} secured`
+      + `<br><span class="dim">loaded: ${held}; loading ${count((g) => !!g.loading)}; awash ${count((g) => g.awash)}</span></div>`;
+  };
+  const p = s.powder;
+  gunsBox.innerHTML = side("starboard") + side("larboard") + (p ? `<div>${p.blank ? "blank" : "filled"} powder: ${p.left} of ${p.issued} rounds</div>` : "");
+  (gunsBox.parentElement as HTMLElement).hidden = !s.guns && !p;
+
   officersPanel(frame);
 
   if (selected) $("inspector").textContent = JSON.stringify(frame.ships.find((x) => x.id === selected) ?? null, (_k, v) => (typeof v === "number" ? Math.round(v * 1000) / 1000 : v), 1);

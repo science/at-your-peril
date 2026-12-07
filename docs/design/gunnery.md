@@ -429,6 +429,11 @@ must not alter the existing game prove it with `./scripts/test.sh golden check`.
    `docs/references/gunnery.md`.
 4. **D3, loading.** Reload times by kind, training and crew strength; the kinds of shot; the powder
    count. Tests against the *Dreadnought*'s and Collingwood's rates.
+   Built 2026-12-06: `src/crew/gun-drill.ts` (the round's steps and the pace by skill, kind and men),
+   `CrewSkill.gunnery`, `ShotKind` in `src/ship/guns.ts`; in `src/orders/guns.ts` loading on the way to
+   running out, `loadWith`, one loading at a time for each pair's crew, `issuePowder` and the gunner's
+   reports; "load with grape" and "double shot your guns"; the frame's charge and powder and the god
+   view's Guns panel.
 5. **D4, laying and firing.** Arcs; elevation within the carriage's limits after the heel, so the
    low side's reach is cut and the high side fires over a close target; the roll window and the
    wait for it; the error of firing early or late; "fire as they bear", "fire a broadside", "aim at

@@ -5,6 +5,7 @@
  * presentation cannot change what happens.
  */
 import { sailWorkWords, type SailWork } from "../ship/groups.ts";
+import { SHOT_NAMES, type ShotKind } from "../ship/guns.ts";
 import { distanceWords } from "../core/distance.ts";
 import { allowedWords } from "../exercise/orders.ts";
 import { stationOf, trialInHand } from "../exercise/board.ts";
@@ -198,6 +199,12 @@ export function describeEvent(e: GameEvent, world: World): string | null {
       const done = e.type === "GunsCastLoose" ? "cast loose" : e.type === "GunsRunOut" ? "run out" : "secured";
       return d.side === "both" ? `Guns ${done}, sir.` : `${cap(String(d.side))} guns ${done}, sir.`;
     }
+    case "GunsLoaded": {
+      const shot = d.shot === "mixed" ? "" : ` with ${SHOT_NAMES[d.shot as ShotKind]}`;
+      return d.side === "both" ? `Guns loaded${shot}, sir.` : `${cap(String(d.side))} guns loaded${shot}, sir.`;
+    }
+    case "PowderLow": return `The gunner reports a quarter of the powder left, sir: ${countWords(Number(d.left))} rounds${d.blank ? " of blank" : ""}.`;
+    case "PowderOut": return `The powder's all gone, sir: the gunner has no more ${d.blank ? "blank" : "filled"} cartridges.`;
     case "PortsAwash": return `The ${d.side} ports are under at every roll, sir: we cannot open them. ${cap(countWords(Number(d.guns)))} guns of the ${d.side} battery are in.`;
     case "BoatStage": case "BoatInWater": case "BoatOutOfWater": return null; // for the log; `status` names the stage
     case "BoatHoistedOut": return `The ${d.name}'s in the water, sir, manned and lying alongside under our lee.`;

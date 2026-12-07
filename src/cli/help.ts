@@ -488,29 +488,41 @@ ${more("boat-ahead.md")}`,
     examples: { commands: ["hoist out the cutter", "away the cutter", "recall the cutter", "course"] },
   },
   {
-    id: "gunnery", title: "The great guns", aliases: ["guns", "gun", "cannon", "battery", "broadside", "loose", "run", "ports", "awash", "carronade", "carronades"],
-    summary: "cast loose, run out and secure the guns, at quarters; ports awash",
+    id: "gunnery", title: "The great guns", aliases: ["guns", "gun", "cannon", "battery", "broadside", "loose", "run", "ports", "awash", "carronade", "carronades", "load", "loading", "shot", "grape", "canister", "powder", "cartridge", "gunner"],
+    summary: "cast loose, load, run out and secure the guns; shot, powder, ports awash",
     guide: "gunnery.md",
     body: `THE GREAT GUNS
 
 Apollo carries 44 guns: 26 long 18-pounders on the upper deck, 13 a side, and on the quarterdeck
-and forecastle 4 long 9-pounders and 14 32-pounder carronades. So far they can be cast loose, run
-out and secured; loading and firing come next.
+and forecastle 4 long 9-pounders and 14 32-pounder carronades. So far they can be cast loose,
+loaded, run out and secured; firing comes next.
 
   cast loose your guns        (or cast loose, cast loose the starboard guns). About a minute:
                               "Guns cast loose, sir"
-  run out your guns           (or run out the larboard battery, run out). The ports opened and the
-                              guns hauled out; cast loose first if they are not. Half a minute
-                              more: "Starboard guns run out, sir"
+  run out your guns           (or run out the larboard battery, run out). Cast loose and loaded
+                              first if they are not, then the ports opened and the guns hauled
+                              out: "Starboard guns run out, sir"
+  load with grape             (or load, load the starboard guns with double shot, double shot your
+                              guns). Shot: round, double, bar, chain, grape, canister (or case).
+                              Guns loaded already keep their shot until next loaded
   secure your guns            (or house the guns, secure the starboard battery). Run in, the
                               ports shut, the guns lashed. A minute and a half
   status                      names the guns once they are worked
 
 Name a side (starboard, larboard, or port) to work only that side; without one, both.
 
+Loading and running out take an average crew about a minute and three quarters for a long
+18-pounder (with pointing, a round in two minutes); a crack crew about a minute. A lighter gun
+is quicker, a carronade quickest. One crew serves each pair of guns, one on either side of the
+deck, and loads one at a time: loading both broadsides takes twice as long. Guns are housed
+loaded. With men missing a gun is slower, and with fewer than half its crew it cannot be worked.
+
+The powder: in an exercise the Port Admiral issues so many rounds a gun, blank or filled. Each
+gun loaded takes a cartridge; the gunner reports when a quarter is left and when it is gone, and
+then guns ordered out are run out empty. status shows what is left.
+
 The ship must be at quarters and cleared for action first (beat to quarters: ten minutes; help
-boarding). Beating the retreat secures the guns. One crew works each pair of guns, one on either
-side of the deck, as in the period.
+boarding). Beating the retreat secures the guns.
 
 Ports awash: as she heels and rolls, a port on the low side whose sill goes under at the bottom of
 her roll cannot be opened. "The starboard ports are under at every roll, sir: we cannot open them."
@@ -518,7 +530,7 @@ A gun run out through it is run in, and runs out again of its own accord when th
 The upper-deck sills stand 7 ft 6 in above the water, under at about 21 degrees of heel and roll:
 under a press of sail in a fresh breeze with a sea running, shorten sail to bring her upright.
 ${more("gunnery.md")}`,
-    examples: { commands: ["beat to quarters", "cast loose your guns", "run out the starboard guns", "secure your guns", "status"] },
+    examples: { commands: ["beat to quarters", "cast loose your guns", "load the starboard guns with grape", "double shot your guns", "run out the starboard guns", "secure your guns", "status"] },
   },
   {
     id: "working-up", title: "Working up", aliases: ["board", "begin", "abandon", "stations", "exercises", "work"],

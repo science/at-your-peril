@@ -679,8 +679,10 @@ function drawGuns(g: Graphics, ship: ShipFrame, P: (bx: number, by: number) => P
       const muzzle = P(gun.x, y + 1.6 * side);
       g.moveTo(port.x, port.y).lineTo(muzzle.x, muzzle.y).stroke({ width: 2.5, color });
     }
-    if (gun.to) g.circle(port.x, port.y, 3).stroke({ width: 1, color });
-    else g.circle(port.x, port.y, 1.8).fill({ color });
+    // A ring while its crew is at work (loading included); else a dot, filled if loaded, hollow if empty.
+    if (gun.to || gun.loading) g.circle(port.x, port.y, 3).stroke({ width: 1, color });
+    else if (gun.loaded) g.circle(port.x, port.y, 1.8).fill({ color });
+    else g.circle(port.x, port.y, 1.8).stroke({ width: 1, color });
   }
 }
 

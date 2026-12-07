@@ -186,6 +186,8 @@ export interface CrewSkill {
   master: number;
   /** How well drilled the ship's company is. */
   training: number;
+  /** How well drilled at the great guns, when it differs from `training` (docs/design/gunnery.md, model 2). */
+  gunnery?: number;
 }
 
 export const AVERAGE_CREW: CrewSkill = { seamanship: 0.5, master: 0.5, training: 0.5 };

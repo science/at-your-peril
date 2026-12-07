@@ -3,6 +3,36 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-06 (D3: loading)
+
+- **A round is three steps:** loading (75 s), running out (30 s) and pointing and firing (15 s, D4),
+  120 s for an average crew at a long 18-pounder. The total is the plan's estimate; the shares are
+  estimates too. Training scales every step of the drill through the sourced rates: 100 s for a
+  well-drilled crew (Collingwood), 70 s for a crack one (the *Dreadnought*), 160 s for a new ship's
+  company (an estimate), straight lines between.
+- **The crew's skill at the guns is `CrewSkill.gunnery`,** optional, falling back to `training`. A
+  ship can be smart aloft and slow at the guns, or the other way about (Broke's *Shannon*).
+  Casting loose, running out and securing now follow it instead of the sail-handling modifier;
+  for an average crew the two are the same.
+- **Lighter guns are quicker** (12-pounder 0.9, 9-pounder 0.85, carronades 0.75 and 0.7 of the
+  18-pounder's time over loading and running out): estimates.
+- **One crew loads one gun of its pair at a time, turn about.** That is the plan's "fires each side
+  at about half the rate" without dividing a crew into halves of fractional strength, and it works
+  the same for a carronade's crew, too small to divide. Casting loose, running out and securing
+  are done to both guns at once.
+- **Men missing slow a gun in proportion; below half its crew it cannot be worked.** Nothing takes
+  men away yet: the umpires' rulings (D8) will, through `GunsState.men`.
+- **A gun loads with the shot last ordered for it; one already loaded keeps its charge** until it is
+  fired. Drawing a charge was slow and dangerous, and nothing in the game needs it. Guns are housed
+  loaded, as ships kept them.
+- **The powder is an allowance issued by an exercise,** counted a cartridge a gun loaded, blank or
+  filled as issued. Outside an exercise it is not counted (stores are out of scope). The gunner
+  reports a quarter left and none; with none, guns ordered out are run out empty.
+- **A side is reported once,** when the last of its guns ordered so is done (guns held in by the sea
+  or without men not waited for). Its guns of different kinds now finish at different moments.
+- **`countWords` writes numbers below a hundred in words** ("Twenty-two guns hold grape already"):
+  only the gun reports use it past twenty.
+
 ## 2026-12-06 (D2: the guns and the quarter bill)
 
 - **`ShipClass.guns` stays her rate** ("36-gun", carronades not counted); every gun she carries is

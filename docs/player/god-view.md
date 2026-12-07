@@ -53,9 +53,9 @@ The layer controls turn each kind of drawing on and off:
   every other vessel (the cutter, once she is in the water) is drawn the same way, at your
   ship's scale and never shorter than 14 pixels, with her name beside her; beside the quarter,
   her heel and, in a seaway, her roll;
-- the gun ports: once the guns are worked, each gun at its port, a dot when cast loose, a muzzle
-  beyond the side when run out, a ring while its crew is at work, blue when its port is awash
-  (see [The great guns](gunnery.md));
+- the gun ports: once the guns are worked, each gun at its port, a dot when cast loose (filled if
+  loaded, hollow if empty), a muzzle beyond the side when run out, a ring while its crew is at work
+  or loading it, blue when its port is awash (see [The great guns](gunnery.md));
 - the wind, true and apparent;
 - her motion: velocity, course over the ground, leeway, current;
 - the forces on sails, hull and rudder;
@@ -88,6 +88,10 @@ The layer controls turn each kind of drawing on and off:
   her officer intends and the captain is not told: the legs of her course still to sail and its
   numbered turning points, and when she is recalled, the gate she makes for and her run in from
   it to her place under your lee. See [The ship's boats](boats.md).
+- **Guns**: shown once the guns are worked or powder is issued. For each side, how many guns are
+  run out, cast loose and secured; what they are loaded with; how many are being loaded; how many
+  are held in because their ports are awash. Then the day's powder left. See [The great
+  guns](gunnery.md).
 - **Signals**: shown when any vessel has a hoist on her halyards. Each line names whose it is,
   where it flies (the cutter's masthead; the ship's main topgallant masthead for a signal, her
   mizzen for the answering pendant), what it says from the signal book, its flags from the top

@@ -3,7 +3,7 @@ import { snapshot, FRAME_VERSION } from "../../src/inspect/frame.ts";
 import { issueOrder } from "../../src/orders/orders.ts";
 import { cloneWorld, createWorld, DEFAULT_ORIGIN, envOf, stepWorld, ours } from "../../src/orders/world.ts";
 import { rollAt } from "../../src/sailing/roll.ts";
-import { runOut } from "../../src/orders/guns.ts";
+import { issuePowder, loadWith, runOut } from "../../src/orders/guns.ts";
 import { beatToQuarters, CLEAR_FOR_ACTION } from "../../src/orders/quarters.ts";
 import { createObject } from "../../src/objects/objects.ts";
 import { APOLLO } from "../../src/ship/classes/apollo.ts";
@@ -55,6 +55,22 @@ describe("the god-view frame", () => {
     expect(g.x).toBeGreaterThan(0);
     expect(guns.find((x) => x.id === "upper-larboard-1")!.stage).toBe("secured");
     expect(JSON.parse(JSON.stringify(guns))).toEqual(guns);
+  });
+
+  it("shows what each gun is loaded with, the one being loaded, and the day's powder (gunnery.md, D3)", () => {
+    const w = frigateAtSea({ preset: "topsails", windKn: 12, heading: 90, speedKn: 6 });
+    beatToQuarters(w);
+    sail(w, CLEAR_FOR_ACTION + 1);
+    expect(snapshot(w).ships[0]!.powder).toBeUndefined();
+    issuePowder(w, 2, true);
+    loadWith(w, "grape");
+    sail(w, 100); // cast loose, and one gun of each pair loading
+    let guns = snapshot(w).ships[0]!.guns!;
+    expect(guns.filter((g) => g.loading)).toHaveLength(22);
+    sail(w, 200);
+    guns = snapshot(w).ships[0]!.guns!;
+    expect(guns.every((g) => g.loaded === "grape" && g.blank === true && !g.loading)).toBe(true);
+    expect(snapshot(w).ships[0]!.powder).toEqual({ left: 44, issued: 88, blank: true });
   });
 
   it("shows the station kept: the point he steers for, his reckoning of her against the truth, the speed he wants and his spill (keeping-station.md, K7)", () => {

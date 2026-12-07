@@ -27,6 +27,8 @@ export interface GunKind {
   elevation: { up: number; down: number };
   /** How far it can be trained forward or aft of square in its port (deg). */
   train: number;
+  /** Time over a round against a long 18-pounder's, the same crew's skill (ESTIMATE). */
+  drill: number;
 }
 
 /*
@@ -39,13 +41,15 @@ export interface GunKind {
  * heeled 7 or 8 degrees, so they gave less than that unaided).
  * Training (addendum, section 4): about 20 to 30 degrees either side of square before Sir Charles
  * Douglas's reforms made four points possible; 25, an inference. The carronade the same, unsourced.
+ * Drill: a lighter shot and cartridge are handled quicker, and a carronade quickest of all (its quick
+ * service was its selling point); the factors are ESTIMATES, the 18-pounder's rates sourced (gun-drill.ts).
  */
 export const GUN_KINDS: Record<string, GunKind> = {
-  "long-18": { id: "long-18", name: "long 18-pounder", shotLb: 18, carronade: false, crew: 10, elevation: { up: 9, down: 4 }, train: 25 },
-  "long-12": { id: "long-12", name: "long 12-pounder", shotLb: 12, carronade: false, crew: 8, elevation: { up: 9, down: 4 }, train: 25 },
-  "long-9": { id: "long-9", name: "long 9-pounder", shotLb: 9, carronade: false, crew: 7, elevation: { up: 9, down: 4 }, train: 25 },
-  "carronade-32": { id: "carronade-32", name: "32-pounder carronade", shotLb: 32, carronade: true, crew: 4, elevation: { up: 9, down: 4 }, train: 25 },
-  "carronade-24": { id: "carronade-24", name: "24-pounder carronade", shotLb: 24, carronade: true, crew: 4, elevation: { up: 9, down: 4 }, train: 25 },
+  "long-18": { id: "long-18", name: "long 18-pounder", shotLb: 18, carronade: false, crew: 10, elevation: { up: 9, down: 4 }, train: 25, drill: 1 },
+  "long-12": { id: "long-12", name: "long 12-pounder", shotLb: 12, carronade: false, crew: 8, elevation: { up: 9, down: 4 }, train: 25, drill: 0.9 },
+  "long-9": { id: "long-9", name: "long 9-pounder", shotLb: 9, carronade: false, crew: 7, elevation: { up: 9, down: 4 }, train: 25, drill: 0.85 },
+  "carronade-32": { id: "carronade-32", name: "32-pounder carronade", shotLb: 32, carronade: true, crew: 4, elevation: { up: 9, down: 4 }, train: 25, drill: 0.75 },
+  "carronade-24": { id: "carronade-24", name: "24-pounder carronade", shotLb: 24, carronade: true, crew: 4, elevation: { up: 9, down: 4 }, train: 25, drill: 0.7 },
 };
 
 export interface GunSpec {
@@ -102,3 +106,12 @@ export function portSillAt(gun: GunSpec, list: number, beam: number): number {
   const toward = (gun.side === "starboard" ? list : -list) * (Math.PI / 180);
   return gun.sill * Math.cos(toward) - (beam / 2) * Math.sin(toward);
 }
+
+/**
+ * The kinds of shot (docs/design/gunnery.md, model 2). Their ranges and what they do come with the shot
+ * in flight (D5) and the umpires' rulings (D8).
+ */
+export type ShotKind = "round" | "double" | "bar" | "chain" | "grape" | "canister";
+export const SHOT_NAMES: Record<ShotKind, string> = {
+  round: "round shot", double: "double shot", bar: "bar shot", chain: "chain shot", grape: "grape", canister: "canister",
+};

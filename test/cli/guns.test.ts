@@ -5,6 +5,7 @@
 import { describe, expect, it } from "vitest";
 import { SCENARIOS } from "../../src/cli/scenarios.ts";
 import { createSession, execute, type Session } from "../../src/cli/session.ts";
+import { issuePowder } from "../../src/orders/guns.ts";
 
 const say = (s: Session, line: string) => execute(s, line).join("\n");
 
@@ -20,11 +21,48 @@ describe("the great guns, through the REPL", () => {
     expect(say(s, "cast loose the guns")).toMatch(/The guns are cast loose already, sir\./);
     expect(say(s, "run out the starboard guns")).toMatch(/Run out the starboard guns, aye aye, sir\./);
     expect(say(s, "wait 2")).toMatch(/Starboard guns run out, sir\./);
-    expect(say(s, "status")).toMatch(/starboard guns run out, larboard cast loose/i);
+    expect(say(s, "status")).toMatch(/starboard guns run out, loaded with round shot; larboard cast loose/i);
     expect(say(s, "house the larboard guns")).toMatch(/Secure the larboard guns, aye aye, sir\./);
     expect(say(s, "secure your guns")).toMatch(/Secure the guns, aye aye, sir\./);
     expect(say(s, "wait 3")).toMatch(/Guns secured, sir\./);
     expect(say(s, "secure the guns")).toMatch(/The guns are secured, sir\./);
+  });
+
+  it("loads with the shot ordered, reports it, keeps a loaded gun's shot, and the gunner counts the day's powder (D3)", () => {
+    const s = createSession(SCENARIOS.demo!.create(1));
+    expect(say(s, "load with grape")).toMatch(/We're not at quarters, sir/);
+    say(s, "beat to quarters");
+    for (let i = 0; i < 10 && !/cleared for action/.test(say(s, "status")); i++) say(s, "wait 11");
+    issuePowder(s.clock.world, 1.25, true);
+    expect(say(s, "status")).toMatch(/blank powder for 55 rounds of 55/);
+    expect(say(s, "load the starboard guns with grape")).toMatch(/Load the starboard guns with grape, aye aye, sir\. They'll be loaded in \w+ minutes\./);
+    expect(say(s, "wait 3")).toMatch(/Starboard guns loaded with grape, sir\./);
+    expect(say(s, "status")).toMatch(/starboard guns cast loose, loaded with grape/);
+    expect(say(s, "run out the starboard guns")).toMatch(/Run out the starboard guns, aye aye, sir\./);
+    say(s, "wait 1");
+    expect(say(s, "load with double shot")).toMatch(/Load with double shot, aye aye, sir\. They'll be loaded in \w+ minutes\. Twenty-two guns hold grape already: they'll take double shot when next loaded\./);
+    const later = say(s, "wait 4");
+    expect(later).toMatch(/The gunner reports a quarter of the powder left, sir: eleven rounds of blank\./);
+    say(s, "wait 2"); // the report comes as the last cartridges are drawn, before they are rammed home
+    expect(say(s, "status")).toMatch(/starboard guns run out, loaded with grape; larboard cast loose, loaded with double shot; blank powder for 11 rounds of 55/);
+    expect(say(s, "load the larboard guns with double shot")).toMatch(/The larboard guns are loaded with double shot already, sir\./);
+  });
+
+  it("says when the powder is gone", () => {
+    const s = createSession(SCENARIOS.demo!.create(1));
+    say(s, "beat to quarters");
+    for (let i = 0; i < 10 && !/cleared for action/.test(say(s, "status")); i++) say(s, "wait 11");
+    issuePowder(s.clock.world, 0.5, false);
+    say(s, "run out your guns");
+    expect(say(s, "wait 5")).toMatch(/The powder's all gone, sir: the gunner has no more filled cartridges\./);
+    expect(say(s, "load with grape")).toMatch(/We've no powder left, sir\./);
+  });
+
+  it("reads the ways of saying load", () => {
+    const s = createSession(SCENARIOS.demo!.create(1));
+    for (const line of ["load", "load the guns", "load your guns", "load with grape", "load with grapeshot", "load with grape shot", "load round shot", "load with canister", "load the larboard battery with chain shot", "load with bar shot", "load port guns with case shot", "double shot your guns", "double shot the starboard guns"]) {
+      expect(say(s, line), line).toMatch(/not at quarters/);
+    }
   });
 
   it("reads the other ways of saying it", () => {

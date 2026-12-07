@@ -4,6 +4,7 @@
  * No true position: at sea without sights there is only dead reckoning.
  */
 import { sailWorkWords } from "../ship/groups.ts";
+import { SHOT_NAMES } from "../ship/guns.ts";
 import { distanceWords } from "../core/distance.ts";
 import { compassName, describeRelative, norm180 } from "../core/angles.ts";
 import { CABLE, toKnots, NAUTICAL_MILE } from "../core/units.ts";
@@ -121,8 +122,9 @@ export function perceive(world: World): CaptainView {
 }
 
 const NUMBER_WORDS = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen", "twenty"];
-/** "thirteen"; past twenty, the figures. */
-export const countWords = (n: number) => NUMBER_WORDS[n] ?? String(n);
+const TENS = ["", "", "twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety"];
+/** "thirteen", "twenty-two"; from a hundred, the figures. */
+export const countWords = (n: number) => NUMBER_WORDS[n] ?? (Number.isInteger(n) && n > 0 && n < 100 ? `${TENS[Math.floor(n / 10)]}${n % 10 ? `-${NUMBER_WORDS[n % 10]}` : ""}` : String(n));
 /** "fifteen minutes". */
 export const minutesWords = (seconds: number) => { const m = Math.round(seconds / 60); return `${NUMBER_WORDS[m] ?? m} ${m === 1 ? "minute" : "minutes"}`; };
 
@@ -134,17 +136,27 @@ function quartersWords(world: World): string | null {
 
 const STAGE_WORDS: Record<GunStage, string> = { secured: "secured", "cast-loose": "cast loose", "run-out": "run out" };
 
-/** "; starboard guns run out, larboard cast loose", "; guns run out", or nothing while they are secured. */
+/**
+ * "; starboard guns run out, larboard cast loose", "; guns run out, loaded with grape", or nothing while
+ * they are secured and empty; then the day's powder, if an allowance was issued.
+ */
 function gunsWords(world: World): string {
-  const v = ours(world), st = gunsOf(v).state;
-  const sideStage = (side: string): string | null => {
-    const stages = new Set((v.cls.armament ?? []).filter((g) => g.side === side).map((g) => st[g.id]!.stage));
+  const v = ours(world), guns = gunsOf(v), st = guns.state;
+  const sideWords = (side: string): string | null => {
+    const mine = (v.cls.armament ?? []).filter((g) => g.side === side);
+    const stages = new Set(mine.map((g) => st[g.id]!.stage));
     if (!stages.size) return null;
-    return stages.size === 1 ? STAGE_WORDS[[...stages][0]!] : stages.has("run-out") ? "partly run out" : "partly cast loose";
+    const stage = stages.size === 1 ? STAGE_WORDS[[...stages][0]!] : stages.has("run-out") ? "partly run out" : "partly cast loose";
+    const loaded = mine.filter((g) => st[g.id]!.loaded), shots = new Set(loaded.map((g) => st[g.id]!.loaded!.shot));
+    const load = !loaded.length ? "" : loaded.length < mine.length ? ", partly loaded" : shots.size === 1 ? `, loaded with ${SHOT_NAMES[[...shots][0]!]}` : ", loaded";
+    return stage + load;
   };
-  const s = sideStage("starboard"), l = sideStage("larboard");
-  if (!s || !l || (s === "secured" && l === "secured")) return "";
-  return s === l ? `; guns ${s}` : `; starboard guns ${s}, larboard ${l}`;
+  const s = sideWords("starboard"), l = sideWords("larboard");
+  let out = "";
+  if (s && l && !(s === "secured" && l === "secured")) out = s === l ? `; guns ${s}` : `; starboard guns ${s}${s.includes(",") || l.includes(",") ? ";" : ","} larboard ${l}`;
+  const p = guns.powder;
+  if (p) out += p.left > 0 ? `; ${p.blank ? "blank " : ""}powder for ${p.left} rounds of ${p.issued}` : `; no ${p.blank ? "blank " : ""}powder left`;
+  return out;
 }
 
 /** A boat's masthead and a ship's, above the water (m), for how far off they are seen. */
