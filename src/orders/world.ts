@@ -13,7 +13,7 @@ import { stepGuns, type GunsState } from "./guns.ts";
 import { ceaseFiring, gunnerySeen, stepFiring } from "./firing.ts";
 import { stepShot, type Gunnery } from "./shot.ts";
 import { holdBoat, stepBoatWork, type BoatRope } from "./boats.ts";
-import { stepBacking, type Backing } from "./deck.ts";
+import { stepBacking, stepStopping, type Backing } from "./deck.ts";
 import { engageSeen, stepRulings, type Rulings } from "./rulings.ts";
 import { enemyOf, stepGunReports } from "./gun-reports.ts";
 import { standDown } from "./captain.ts";
@@ -130,6 +130,8 @@ export interface Vessel {
   spilled?: string[];
   /** Yards waiting to be laid aback: sails coming in first, or shivering in their place (orders/deck.ts, laying-aback.md L2). */
   backing?: Backing | null;
+  /** "Lay all aback" is doing: the after yards aback and the rest spilled, until her way is off her (orders/deck.ts, laying-aback.md L4). */
+  stopping?: boolean;
   /** The boats she carries, and the hoisting in hand (crew/boats.ts). A boat has none. */
   boats: BoatsState;
   /** A boat of hers held alongside by her boat rope (orders/boats.ts). */
@@ -410,6 +412,7 @@ export function stepWorld(world: World): GameEvent[] {
   events.push(...stepGunReports(world, events, aboard.get(enemyOf(world)?.id ?? "") ?? []));
   events.push(...stepBoatWork(world));
   events.push(...stepBacking(world));
+  events.push(...stepStopping(world));
   for (const e of hailed) events.push({ t, ...e });
   events.push(...signalled);
   const now = { x: me.ship.x, y: me.ship.y };
@@ -620,7 +623,7 @@ function fromExercise(e: ExerciseEvent): GameEvent {
 }
 
 const CREW_SIGNIFICANCE: Record<CrewEvent["type"], GameEvent["significance"]> = {
-  SailHandled: 0, SailPlanSet: 1, ManoeuvrePhase: 0, ManoeuvreCompleted: 1, MissedStays: 2, HelmAmidships: 2, TakenInToBack: 1, WearsInstead: 1, MarkReached: 1, Alongside: 2, AlongsidePhase: 1, SpeedBeyond: 2, SailForSpeed: 1, VesselJudged: 1, OnStation: 1, CourseMatched: 1, CourseBeyond: 2, RouteLegDone: 0, RouteDone: 1,
+  SailHandled: 0, SailPlanSet: 1, ManoeuvrePhase: 0, ManoeuvreCompleted: 1, MissedStays: 2, HelmAmidships: 2, TakenInToBack: 1, BackedAtOnce: 2, WearsInstead: 1, MarkReached: 1, Alongside: 2, AlongsidePhase: 1, SpeedBeyond: 2, SailForSpeed: 1, VesselJudged: 1, OnStation: 1, CourseMatched: 1, CourseBeyond: 2, RouteLegDone: 0, RouteDone: 1,
 };
 
 function fromCrew(t: number, e: CrewEvent): GameEvent {

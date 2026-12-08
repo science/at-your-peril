@@ -61,10 +61,11 @@ function validIntent(i: Intent, ctx: ParseContext): boolean {
     case "signal": return i.what === "answer" || i.what === "repeat";
     case "make-of": return mark(i.vessel) || known(i.vessel);
     case "trim-sail":
-      if (i.work === "spill") return i.groups === undefined;
+      if (i.atOnce !== undefined && (i.atOnce !== true || (i.work !== "back" && i.work !== "stop"))) return false;
+      if (i.work === "spill" || i.work === "stop") return i.groups === undefined;
       if (i.groups === undefined) return i.work === "fill";
-      // One topsail is backed at a time; the spanker is never backed.
-      if (i.work === "back") return i.groups.length === 1 && TRIM.has(i.groups[0]!) && i.groups[0] !== "spanker";
+      // One topsail or several; the spanker is never backed.
+      if (i.work === "back") return i.groups.length > 0 && new Set(i.groups).size === i.groups.length && i.groups.every((g) => TRIM.has(g) && g !== "spanker");
       return ["shiver", "fill"].includes(i.work) && i.groups.length > 0 && i.groups.every((g) => TRIM.has(g));
   }
 }

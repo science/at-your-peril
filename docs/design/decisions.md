@@ -3,6 +3,23 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-08 (laying aback, L4 built: what was decided in the building)
+
+- **The quick stop is a work of `trim-sail`, not a new kind of order.** Why: L4 is offline, and a
+  new kind would owe Jev a verb and the model a kind before the paid re-record (L5). With L5 the
+  words are taught to both.
+- **"No time to shorten sail" is ninety seconds to touching a vessel or a mark by dead
+  reckoning.** Then the master backs the yards as she is, on any order that lays a yard aback,
+  and says so. Why: the user's answer 2, that the master may override in an emergency; ninety
+  seconds is about what taking in the topgallants and then stopping her needs.
+- **With the wind more than 100° off the bow nothing is backed,** and the master offers to round
+  to. Why: the yards cannot be braced far enough round; it is the same bound the brake of
+  heaving to uses.
+- **While she waits for sail to come in, everything is spilled,** the after yards with the rest.
+  Why: spilling slows her meanwhile, and costs the masts nothing.
+- **The master offers no more sail while she is laid aback or every sail is spilled by order.**
+  Why: he asked to make sail a minute after being told to stop her.
+
 ## 2026-12-08 (laying aback, L1 to L3 built: what was decided in the building)
 
 - **The helm is put amidships at half a knot of sternway, and the captain told** (the user, with

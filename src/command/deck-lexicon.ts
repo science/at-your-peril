@@ -29,6 +29,16 @@ const MUSTER_WORDS = ["prepare boarders", "prepare to board", "stand by to board
 /** "Shiver the topsails": all three ("three" is a figure once normalised). */
 const TOPSAILS_WORDS = ["topsails", "all topsails", "3 topsails", "all 3 topsails", "her topsails"];
 const TOPSAILS: ShiverGroup[] = ["fore", "main", "mizzen"];
+/** "Back the topsails": the main and mizzen, the after yards; the fore topsail is backed by name (laying-aback.md, "Decided"). */
+const AFTER_YARDS: ShiverGroup[] = ["main", "mizzen"];
+const AFTER_WORDS = ["topsails", "her topsails", "after yards", "after sails", "after topsails"];
+/** The quick stop: the after yards aback and the rest spilled until the way is off her. */
+const STOP_WORDS = ["lay all aback", "all aback", "lay her all aback", "lay everything aback", "lay sails aback", "lay all sails aback", "back all sails", "back sails",
+  "back all", "back everything", "back every sail", "stop her", "stop ship"];
+/** Said after an order to back or to stop her: with everything set, not waiting for sail to come in. */
+const AT_ONCE = ["at once", "now", "instantly", "this instant"];
+/** What may follow the masts named in an order to shiver, fill or back. */
+const YARD_WORDS = ["", "topsail", "topsails", "top sail", "top sails", "yards", "yard", "sail", "topsail yard", "topsail yards"];
 const CAST_OFF_WORDS = ["cast off", "cast her off", "let go grapnels", "cast off grapnels", "let her go"];
 const QUARTERS_WORDS = ["beat to quarters", "clear for action", "clear ship for action", "beat to quarters and clear for action", "clear for action and beat to quarters", "all hands to quarters", "to quarters"];
 const RETREAT_WORDS = ["beat retreat", "secure from quarters", "stand down from quarters", "beat retreat and secure from quarters"];
@@ -241,18 +251,36 @@ function readMakeOf(text: string, ctx: ParseContext): string | null {
 
 // ---- The sails by hand ----
 
-/** "shiver the main topsail", "back the mizzen topsail", "fill the sails", "shiver the topsails", "spill". */
-function readTrim(words: string[]): DeckIntent | null {
+/** "shiver the main topsail", "back the mizzen topsail", "back the main and mizzen topsails", "fill the sails", "shiver the topsails", "spill", "lay all aback". */
+function readTrim(all: string[]): DeckIntent | null {
+  // "At once", after an order to back or to stop her.
+  const tail = AT_ONCE.find((t) => all.length > t.split(" ").length && all.join(" ").endsWith(` ${t}`));
+  const words = tail ? all.slice(0, -tail.split(" ").length) : all;
+  const hurry = tail ? { atOnce: true } : {};
+  if (STOP_WORDS.includes(words.join(" "))) return { kind: "trim-sail", work: "stop", ...hurry };
+  if (tail && words[0] !== "back") return null;
   const [verb, ...rest] = words;
   const after = rest.join(" ");
   if ((verb === "spill" || verb === "shiver") && (EVERY_SAIL.includes(after) || (verb === "spill" && !rest.length))) return { kind: "trim-sail", work: "spill" };
   if (verb !== "shiver" && verb !== "fill" && verb !== "back") return null;
   if (verb === "fill" && EVERY_SAIL.includes(after)) return { kind: "trim-sail", work: "fill" };
-  if (verb !== "back" && TOPSAILS_WORDS.includes(after)) return { kind: "trim-sail", work: verb, groups: TOPSAILS };
-  const group = SHIVER_GROUPS.find((g) => rest[0] === g);
-  if (!group || (verb === "back" && group === "spanker")) return null;
-  if (!["", "topsail", "top sail", "yards", "sail"].includes(rest.slice(1).join(" "))) return null;
-  return { kind: "trim-sail", work: verb, groups: [group] };
+  if (verb === "back" && AFTER_WORDS.includes(after)) return { kind: "trim-sail", work: "back", groups: AFTER_YARDS, ...hurry };
+  if (TOPSAILS_WORDS.includes(after)) return { kind: "trim-sail", work: verb, groups: TOPSAILS, ...hurry };
+  // "Back the mainsail": the main topsail aback with the mainsail hauled up, as the period meant by it.
+  if (verb === "back" && (after === "mainsail" || after === "main sail")) return { kind: "trim-sail", work: "back", groups: ["main"], ...hurry };
+  // The masts named, one or several ("the main and mizzen"), then the sail's or the yard's word.
+  const named: ShiverGroup[] = [];
+  let i = 0;
+  for (; i < rest.length; i++) {
+    const g = SHIVER_GROUPS.find((x) => rest[i] === x);
+    if (g) { if (!named.includes(g)) named.push(g); } else if (rest[i] !== "and" || !named.length) break;
+  }
+  if (!named.length || rest[i - 1] === "and") return null;
+  if (!YARD_WORDS.includes(rest.slice(i).join(" "))) return null;
+  if (named.length > 1 && verb !== "back") return null; // several masts at a word are backed; shivered and filled one at a time, or all
+  if (verb === "back" && named.includes("spanker")) return null;
+  if (named.length === 1 && !["", "topsail", "top sail", "yards", "yard", "sail", "topsail yard"].includes(rest.slice(i).join(" "))) return null;
+  return { kind: "trim-sail", work: verb, groups: SHIVER_GROUPS.filter((g) => named.includes(g)), ...hurry };
 }
 
 /** An order on deck that accounts for every word of the clause, or null. */
@@ -329,6 +357,7 @@ export const BOAT_IDS = new Set(Object.values(BOAT_WORDS));
 export function deckLexiconWords(): string[] {
   const lists = [GRAPPLE_WORDS, BOARD_WORDS, MUSTER_WORDS, TOPSAILS_WORDS, CAST_OFF_WORDS, QUARTERS_WORDS, RETREAT_WORDS, HOIST_OUT_FRAMES, HOIST_IN_FRAMES,
     AWAY_FRAMES, ANSWER_WORDS, REPEAT_WORDS, RECALL_FRAMES, EVERY_SAIL, CEASE_WORDS, Object.keys(BOAT_WORDS), SHIVER_GROUPS, Object.keys(SHOT_WORDS),
+    STOP_WORDS, AFTER_WORDS, AT_ONCE, ["mainsail", "yard", "and"],
     ["shiver", "spill", "fill", "back", "topsail", "yards", "sail", "cast", "loose", "run", "out", "secure", "house", "guns", "battery", "load", "reload",
       "fire", "broadside", "aim", "as", "they", "bear", "bears", "great", "fresh", "powder", "charges", "draw", "open", "commence", "firing"]];
   return lists.flat().flatMap((p) => p.split(" ")).filter((w) => /^[a-z]+$/.test(w));

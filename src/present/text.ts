@@ -177,6 +177,8 @@ export function describeEvent(e: GameEvent, world: World): string | null {
         : ids.every((id) => id.endsWith("-topgallant") || id.endsWith("-royal")) ? "Royals and topgallants" : "The upper sails";
       return `${what} in before we back her, sir.`;
     }
+    case "BackedAtOnce": return "No time to shorten sail, sir: aback as she is!";
+    case "WayOff": return "The way is off her, sir: every sail spilled.";
     case "HelmAmidships": return "She has sternway, sir: the helm is amidships.";
     case "MissedStays": return pick(e.t, ["She's missed stays, sir! She's falling off on her former tack.", "She won't come round, sir. In irons!"]);
     case "ManoeuvreCompleted":
@@ -513,7 +515,7 @@ export const FINDING_NAMES: Record<FindingKind, string> = {
   "recall-unanswered": "the recall unanswered",
   "will-miss-stays": "a tack she will not stay through", "in-irons": "lying in irons",
   "way-on-for-boat": "too much way on for the boat", "hook-on-with-way": "hooking on with way on",
-  "aback-strain": "a mast that will not stand its sails aback",
+  "aback-strain": "a mast that will not stand its sails aback", "nothing-aback": "nothing will lie aback with the wind aft",
 };
 
 export const ROLE_NAMES: Record<OfficerRole, string> = {
@@ -571,7 +573,7 @@ function asks(p: OrderSpec | null | undefined, f: Record<string, string>, role: 
     case "make-for": return p.target === "rendezvous" ? q("Shall we stand in for the rendezvous") : q(`${master ?? "Shall we"} make for ${p.name}`);
     case "bring-to": return q(`Shall we bring her to again by ${p.name}`);
     case "tack": return q("Shall we go about");
-    case "heave-to": return q("Shall we heave to");
+    case "heave-to": return f.roundTo ? ["Shall I round to?", "Shall I round to?"] : q("Shall we heave to");
     case "shiver": return q(`Shall I shiver ${p.name}`);
     case "quarters": return q(p.beat === "to" ? "Shall I beat to quarters" : "Shall I beat the retreat");
     case "guns": return [`Shall I run out the ${p.side} guns?`, `Shall I run out the ${p.side} guns?`];
@@ -705,6 +707,8 @@ export function inquiryWords(q: Pick<Inquiry, "kind" | "facts"> & { proposal?: O
       return end(`We've ${knotsWords(Number(f.way))} of way on, sir: the ${f.name ?? "boat"} will not come alongside with more than two.`);
     case "hook-on-with-way":
       return end(`We've ${knotsWords(Number(f.way))} of way on, sir: she may be stove against the side as we hook on.`);
+    case "nothing-aback":
+      return end("Nothing will lie aback with the wind there, sir.");
     case "aback-strain":
       return end(`The ${f.mast} will not stand ${f.over ? `her topsail${f.many ? "s" : ""}` : "it"} aback in this, sir.`);
   }

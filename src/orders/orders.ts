@@ -28,6 +28,7 @@ import { envOf, isOurs, ours, type Vessel, type World } from "./world.ts";
 import { startCarrying } from "./officers.ts";
 import { beatRetreat, beatToQuarters } from "./quarters.ts";
 import { back, shiver, type BackGroup } from "./deck.ts";
+import { noTimeToShorten } from "./reckoning.ts";
 import { runOutAndFire } from "./firing.ts";
 import { runOut } from "./guns.ts";
 import { hookOnWhen } from "../crew/boats.ts";
@@ -173,7 +174,8 @@ export function issueOrder(world: World, spec: OrderSpec, v: Vessel = ours(world
       // The captain's own manoeuvre takes the helm: beating to a mark ends, and so does a course round marks (the-con.md).
       crew.task = null;
       crew.route = null;
-      orderManoeuvre(crew, ship, env, spec.kind, spec.kind === "heave-to" && !!spec.atOnce);
+      // Heaving to with something close ahead, there is no time to shorten sail first (laying-aback.md, L4).
+      orderManoeuvre(crew, ship, env, spec.kind, spec.kind === "heave-to" && (!!spec.atOnce || noTimeToShorten(world, v)));
       break;
     case "sail-course":
     case "round":

@@ -19,8 +19,9 @@ import { hookOnWhen, SAFE_WAY } from "../crew/boats.ts";
 import { norm180, norm360, POINT } from "../core/angles.ts";
 import { isSet, presetSet, sectionName } from "../ship/ship.ts";
 import { abackStress } from "../sailing/rig-loads.ts";
-import type { TrimGroupId } from "../ship/types.ts";
+import { TRIM_GROUPS, type TrimGroupId } from "../ship/types.ts";
 import { envOf } from "./world.ts";
+import { ABACK_TWA } from "./deck.ts";
 import { toKnots } from "../core/units.ts";
 import { makeSail } from "../crew/master.ts";
 import { chanceOfStaying } from "../crew/manoeuvres.ts";
@@ -313,9 +314,11 @@ export function stepOfficers(world: World, events: GameEvent[], tel: Telemetry, 
   // At quarters the captain's fighting sail is his own choice: more sail she could carry is not raised.
   // Nor with a boat in the tackles, lying alongside on her boat rope, or recalled and coming back: she is stopped on purpose.
   const inAction = atQuarters(world);
+  // Nor laid aback to stop her, nor with every sail spilled by order: she is slowed on purpose.
+  const stopped = !!ours(world).stopping || TRIM_GROUPS.every((g) => ours(world).ship.trim[g].mode === "luff");
   const boatsOut = !!ours(world).boats.work || !!ours(world).boatRope || world.ships.slice(1).some((v) => boatOfficerOf(v)?.duty === "returning");
   const seen = [...(m?.kind === "heave-to" ? [] : checks(world, twa)), ...canvasChecks(world, tel), ...lieutenantChecks(world, events), ...signalChecks(world), ...ironsChecks(world)]
-    .filter((f) => !((inAction || boatsOut) && f.nature === "opportunity"));
+    .filter((f) => !((inAction || boatsOut || stopped) && f.nature === "opportunity"));
   o.findings = seen.map(({ due, notBefore, grace: own, ...f }) => {
     const since = o.findings.find((x) => x.kind === f.kind)?.since ?? t;
     const grace = own ?? GRACE[f.nature];
@@ -330,6 +333,7 @@ export function stepOfficers(world: World, events: GameEvent[], tel: Telemetry, 
   if (o.inquiry?.kind === "way-on-for-boat" && wayNoMatter(world)) o.inquiry = null; // heaving to, the way off her, or the boat on her rope
   if (o.inquiry?.kind === "hook-on-with-way" && !waitingToHookOn(world)) o.inquiry = null; // hooked on, or the hoisting given up
   if (o.inquiry?.kind === "aback-strain" && !ours(world).backing) o.inquiry = null; // the yards backed, or the order given up
+  if (o.inquiry?.kind === "nothing-aback" && (m !== null || Math.abs(norm180(envOf(world).wind.dir - ours(world).ship.heading)) <= ABACK_TWA)) o.inquiry = null; // rounding to, or the wind no longer aft
   if (o.inquiry) return said;
 
   const due = o.findings
@@ -527,10 +531,16 @@ export function askAback(world: World, groups: readonly TrimGroupId[], need: { f
   const me = ours(world), o = world.officers;
   const stress = abackStress(me.cls, me.ship, envOf(world), groups);
   const worst = need.over?.length ? need.over : Object.keys(stress);
-  const mast = sectionName(worst.reduce((a, b) => ((stress[b] ?? 0) > (stress[a] ?? 0) ? b : a)));
-  const names = (need.first ?? []).map((id) => `the ${me.cls.sails.find((x) => x.id === id)!.name}`);
-  const name = names.length > 1 ? `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}` : names[0] ?? "";
-  const over = !need.first?.length;
+  let mast = sectionName(worst.reduce((a, b) => ((stress[b] ?? 0) > (stress[a] ?? 0) ? b : a)));
+  const first = need.first ?? [];
+  const names = first.map((id) => `the ${me.cls.sails.find((x) => x.id === id)!.name}`);
+  // Several upper sails are named by their kind: "the topgallants", "the royal and the topgallants"; and their masts likewise.
+  const royals = first.filter((id) => id.endsWith("-royal")).length, gallants = first.filter((id) => id.endsWith("-topgallant")).length;
+  const alike = first.length > 1 && royals + gallants === first.length;
+  const kinds = [royals > 1 ? "the royals" : royals ? "the royal" : "", gallants > 1 ? "the topgallants" : gallants ? "the topgallant" : ""].filter(Boolean);
+  const name = alike ? kinds.join(" and ") : names.length > 1 ? `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}` : names[0] ?? "";
+  const over = !first.length;
+  if (alike && new Set(first.map((id) => id.split("-")[0])).size > 1) mast = "topgallant masts";
   if (!o.enabled || o.silenced.includes("aback-strain")) return { mast, name, asked: false };
   o.inquiry = {
     ...ofKind("aback-strain"), facts: { mast, ...(over ? { over: "yes", many: groups.length > 1 ? "yes" : "" } : {}) },
@@ -538,6 +548,17 @@ export function askAback(world: World, groups: readonly TrimGroupId[], need: { f
     at: world.t, matter: `back ${groups.join(" ")}`, orders: [{ kind: "back-sails", groups: [...groups], when: "now" }],
   };
   return { mast, name, asked: true };
+}
+
+/**
+ * "Lay all aback" with the wind abaft the beam (laying-aback.md, L4): nothing will lie aback there, and
+ * the master offers to round to, which is heaving to. Returns whether he asked.
+ */
+export function offerRoundTo(world: World): boolean {
+  const o = world.officers;
+  if (!o.enabled || o.silenced.includes("nothing-aback")) return false;
+  o.inquiry = { ...ofKind("nothing-aback"), facts: { roundTo: "yes" }, proposal: { kind: "heave-to" }, at: world.t, matter: "round to", offered: true };
+  return true;
 }
 
 /** The captain tells his officers they may speak freely again: every silenced kind is lifted. */

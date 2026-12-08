@@ -197,3 +197,15 @@ export function closestApproaches(world: World, horizon = 600, from: Vessel = ou
   }
   return out.sort((p, q) => p.inSeconds - q.inSeconds);
 }
+
+/** Within this long of striking something on her course, there is no time to take in sail before the yards are backed (s). */
+const NO_TIME_S = 90;
+
+/**
+ * No time to shorten sail (laying-aback.md, L4): by dead reckoning she would touch a vessel or a
+ * mark within a minute and a half, so a master told to back his yards or to heave to backs them
+ * at once, with whatever is set.
+ */
+export function noTimeToShorten(world: World, from: Vessel = ours(world)): boolean {
+  return closestApproaches(world, NO_TIME_S, from).some((a) => a.touches);
+}

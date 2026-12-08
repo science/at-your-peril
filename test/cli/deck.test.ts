@@ -1,6 +1,9 @@
 /**
  * Orders on deck, as the captain types them (docs/design/the-hoy.md): shiver and fill a sail.
  */
+import { toKnots } from "../../src/core/units.ts";
+import { TRIM_GROUPS } from "../../src/ship/types.ts";
+import { createObject } from "../../src/objects/objects.ts";
 import { describe, expect, it } from "vitest";
 import { createSession, execute, type Session } from "../../src/cli/session.ts";
 import { frigateAtSea } from "../orders/support.ts";
@@ -344,6 +347,127 @@ describe("the boats (the-boat-ahead.md)", () => {
     it("with a knot and a quarter on, as a frigate hove to may have, nothing is asked", () => {
       const s = alongsideWithWay(1.25);
       expect(say(s, "hoist in the cutter")).toBe("Hoist in the cutter, aye aye, sir. She'll be on the booms in four minutes.");
+      expect(s.clock.world.officers.inquiry).toBeNull();
+    });
+  });
+
+  describe("lay all aback: the quick stop (laying-aback.md, L4)", () => {
+    /** Under topsails in force 4, settled on a course `off` degrees from the wind. */
+    const under = (off: number, windKn = 13, preset = "topsails") => {
+      const s = createSession(frigateAtSea({ heading: off, windKn, preset, speedKn: 5 }));
+      say(s, `steer ${off}`);
+      say(s, "wait 4");
+      return s;
+    };
+    const kn = (s: ReturnType<typeof under>) => toKnots(ours(s.clock.world).ship.u);
+    const modes = (s: ReturnType<typeof under>) => Object.fromEntries(TRIM_GROUPS.map((g) => [g, ours(s.clock.world).ship.trim[g].mode]));
+
+    it("close-hauled: the after yards aback and the rest spilled; when the way is off her every sail is left spilled, and he says so", () => {
+      const s = under(62), from = kn(s);
+      expect(from).toBeGreaterThan(3);
+      expect(say(s, "lay all aback")).toBe("Lay all aback, aye aye, sir. Main and mizzen topsails aback, and spill the rest!");
+      expect(modes(s)).toEqual({ fore: "luff", main: "aback", mizzen: "aback", head: "luff", stay: "luff", spanker: "luff" });
+      const heard = say(s, "wait 2");
+      expect(heard).toMatch(/The way is off her, sir: every sail spilled\./);
+      expect(heard.match(/The way is off her/g)).toHaveLength(1);
+      expect(modes(s)).toEqual({ fore: "luff", main: "luff", mizzen: "luff", head: "luff", stay: "luff", spanker: "luff" });
+      // She is left lying with nothing drawing: no way gathered, ahead or astern.
+      say(s, "wait 3");
+      expect(Math.abs(kn(s))).toBeLessThan(1);
+      expect(say(s, "fill the sails")).toMatch(/^Fill the sails, aye aye, sir\./);
+      expect(modes(s).main).toBe("auto");
+    });
+
+    it("stops her in half the time of spilling the sails", () => {
+      const under2 = (order: string) => {
+        const s = under(62);
+        say(s, order);
+        let t = 0;
+        while (kn(s) > 2 && t < 300) { say(s, "wait 0.1"); t += 6; }
+        return t;
+      };
+      const aback = under2("lay all aback"), spilled = under2("spill the sails");
+      expect(aback).toBeLessThanOrEqual(48);
+      expect(aback).toBeLessThanOrEqual(spilled * 0.6);
+    });
+
+    it("\"stop her\" is the same order; said again while it is doing, it is doing already", () => {
+      const s = under(62);
+      expect(say(s, "stop her")).toMatch(/^Lay all aback, aye aye, sir\./);
+      expect(say(s, "all aback")).toBe("She is laid aback already, sir.");
+    });
+
+    it("with the wind on the quarter nothing will lie aback: the master offers to round to, and heaves to on a yes", () => {
+      const s = under(150), world = s.clock.world, before = modes(s);
+      expect(say(s, "lay all aback")).toBe("Master: Nothing will lie aback with the wind there, sir. Shall I round to?");
+      expect(world.officers.inquiry).toMatchObject({ kind: "nothing-aback", role: "master", proposal: { kind: "heave-to" } });
+      expect(modes(s)).toEqual(before);
+      expect(say(s, "yes")).toMatch(/heave to|Heave to/);
+      expect(ours(world).crew.manoeuvre?.kind).toBe("heave-to");
+    });
+
+    it("in force 5 under plain sail the topgallants come in first: the rest is spilled meanwhile, and he asks", () => {
+      const s = under(62, 19, "plain sail"), world = s.clock.world, me = ours(world);
+      expect(say(s, "lay all aback")).toBe(
+        "Lay all aback, aye aye, sir. Main and mizzen topsails aback, and spill the rest!\n"
+        + "Master: The topgallant masts will not stand it aback in this, sir. Shall I take in the topgallants first?");
+      expect(modes(s)).toEqual({ fore: "luff", main: "luff", mizzen: "luff", head: "luff", stay: "luff", spanker: "luff" });
+      expect(world.officers.inquiry).toMatchObject({ kind: "aback-strain", proposal: { kind: "back-sails", when: "sail-in" } });
+      const heard = say(s, "wait 3");
+      expect(heard).toMatch(/The way is off her, sir: every sail spilled\./);
+      expect(me.ship.sails["main-topgallant"]!.stage).not.toBe("set");
+      expect(heard).not.toMatch(/carried away/);
+    });
+
+    it("\"at once\" backs them with everything set, and asks nothing", () => {
+      const s = under(62, 19, "plain sail"), world = s.clock.world, me = ours(world);
+      expect(say(s, "lay all aback at once")).toBe("Lay all aback at once, aye aye, sir. Main and mizzen topsails aback, and spill the rest!");
+      expect(modes(s)).toMatchObject({ main: "aback", mizzen: "aback" });
+      expect(me.ship.sails["main-topgallant"]!.stage).toBe("set");
+      expect(world.officers.inquiry).toBeNull();
+    });
+
+    it("with a mark close ahead there is no time to shorten sail: the master backs at once of himself, and says so", () => {
+      const s = under(62, 19, "plain sail"), world = s.clock.world, me = ours(world);
+      // A buoy 150 m off on her track over the ground (her leeway allowed for).
+      const h = (me.ship.heading * Math.PI) / 180, { u, v } = me.ship, speed = Math.hypot(u, v);
+      const east = (u * Math.sin(h) + v * Math.cos(h)) / speed, north = (u * Math.cos(h) - v * Math.sin(h)) / speed;
+      world.objects.push(createObject("can", { id: "c1", name: "No. 1", x: me.ship.x + 150 * east, y: me.ship.y + 150 * north }));
+      expect(say(s, "lay all aback")).toBe("Lay all aback, aye aye, sir. Main and mizzen topsails aback, and spill the rest!\nMaster: No time to shorten sail, sir: all aback as she is!");
+      expect(modes(s)).toMatchObject({ main: "aback", mizzen: "aback" });
+      expect(me.ship.sails["main-topgallant"]!.stage).toBe("set");
+      expect(world.officers.inquiry).toBeNull();
+    });
+  });
+
+  describe("more than one mast backed at a word (laying-aback.md, L4)", () => {
+    const under = (windKn = 13, preset = "topsails") => createSession(frigateAtSea({ heading: 60, windKn, preset, speedKn: 5 }));
+
+    it("back the main and mizzen topsails", () => {
+      const s = under(), me = ours(s.clock.world);
+      expect(say(s, "back the main and mizzen topsails")).toBe("Back the main and mizzen topsails, aye aye, sir.");
+      expect(me.ship.trim.main.mode).toBe("aback");
+      expect(me.ship.trim.mizzen.mode).toBe("aback");
+      expect(me.ship.trim.fore.mode).toBe("auto");
+      expect(say(s, "back the topsails")).toBe("The main and mizzen topsails are aback already, sir.");
+      expect(say(s, "fill the sails")).toMatch(/^Fill /);
+    });
+
+    it("back the main yard, or the mainsail: the main topsail aback with the mainsail hauled up", () => {
+      for (const line of ["back the main yard", "back the mainsail"]) {
+        const s = createSession(frigateAtSea({ heading: 60, windKn: 13, speedKn: 5 })), me = ours(s.clock.world);
+        expect(say(s, line), line).toBe("Back the main topsail, aye aye, sir.");
+        say(s, "wait 1.5");
+        expect(me.ship.trim.main.mode, line).toBe("aback");
+        expect(me.ship.sails["main-course"]!.stage, line).not.toBe("set");
+      }
+    });
+
+    it("at once: backed with everything set, the master asked nothing", () => {
+      const s = createSession(frigateAtSea({ heading: 60, windKn: 19, preset: "plain sail", speedKn: 6 })), me = ours(s.clock.world);
+      expect(say(s, "back the main topsail at once")).toBe("Back the main topsail at once, aye aye, sir.");
+      expect(me.ship.trim.main.mode).toBe("aback");
+      expect(me.ship.sails["main-topgallant"]!.stage).toBe("set");
       expect(s.clock.world.officers.inquiry).toBeNull();
     });
   });

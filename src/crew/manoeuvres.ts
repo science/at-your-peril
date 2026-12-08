@@ -398,7 +398,7 @@ export function stepManoeuvre(m: ManoeuvreState, ship: ShipState, helm: HelmStat
         m.haul = [...COURSES.filter((id) => ship.sails[id]?.stage === "set"), ...need.sails];
         m.hauling = 0;
         if (need.over.some((id) => id.startsWith("mizzen"))) m.noBrake = true;
-        if (need.sails.length && !m.atOnce) events.push({ type: "TakenInToBack", sails: need.sails });
+        if (need.sails.length) events.push(m.atOnce ? { type: "BackedAtOnce" } : { type: "TakenInToBack", sails: need.sails });
         setHelmOrder(helm, { kind: "wind", twa: m.targetTwa });
       }
       // The yards are backed when the drive is off what comes in: at once, with nothing to come in or no time to wait.

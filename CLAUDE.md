@@ -106,15 +106,16 @@ entry there, and here change only the line it changes.
   the game: M1 (one table of the officers' kinds of finding, `src/orders/findings.ts`) and M2
   (quarters and the guns belong to each ship: the orders take the ship last) are built; M3
   (commanders) comes with D9, M4 (the master's work) with milestone 2 step 5. Other ships have hands and a commander, and no officers
-  who notice. Laying the sails aback (`laying-aback.md`, go-ahead 2026-12-08): L1 to L3 built
+  who notice. Laying the sails aback (`laying-aback.md`, go-ahead 2026-12-08): L1 to L4 built
   (the sources; a mast weaker from ahead, and the master taking in sail and asking before a yard is
   backed; heaving to braking hard, under two knots in about half the time; the helm amidships in
-  sternway and the captain told), its "As built" saying what differs from the plan; L4, the
-  orders ("lay all aback", several masts backed at a word), is next, and L5 waits on the paid
-  re-record.
+  sternway and the captain told; the orders "lay all aback" and several masts backed at a word,
+  read by the lexicon, `help aback`), its "As built" sections saying what differs from the plan;
+  L5, the paid re-record for the new words, waits on the user, and L6 and L7 on his word.
 - **Waiting on the user:** two things from the con (`the-con.md`, "As built"): leave for a paid
   re-record to teach Jev and the model the questions "who has the helm?" and "what are your
-  intentions?" (the lexicon reads them now), and whether the hoy's trial should change so that
+  intentions?" (the lexicon reads them now; the same run would teach them "lay all aback",
+  `laying-aback.md` L5), and whether the hoy's trial should change so that
   steering the intercept beats par (it gains a minute or two in the chase, and the master's close
   work varies by more). The four defaults at the end of
   `keeping-station.md`; `docs/review/lieutenant-labels.txt` (15 close calls) and

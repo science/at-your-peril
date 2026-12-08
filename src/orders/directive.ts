@@ -116,8 +116,12 @@ export type DeckIntent =
   | { kind: "signal"; what: "answer" | "repeat" }
   /** A question to the watch about a vessel ("what do you make of the hoy?"): answered at once, and no order. */
   | { kind: "make-of"; vessel: string }
-  /** Shiver, fill or back sails by hand, or spill them all. No `groups`: every sail (fill, spill). */
-  | { kind: "trim-sail"; work: "shiver" | "fill" | "back" | "spill"; groups?: ShiverGroup[] };
+  /**
+   * Shiver, fill or back sails by hand, spill them all, or stop her ("lay all aback": the after yards
+   * aback and the rest spilled until the way is off her; laying-aback.md, L4). No `groups`: every sail
+   * (fill, spill, stop). `atOnce` (back, stop): with everything set, the master not waiting to take in sail.
+   */
+  | { kind: "trim-sail"; work: "shiver" | "fill" | "back" | "spill" | "stop"; groups?: ShiverGroup[]; atOnce?: boolean };
 
 export type DeckKind = DeckIntent["kind"];
 export const DECK_KINDS: readonly DeckKind[] = ["quarters", "guns", "load", "fire", "aim", "cease-fire", "grapple", "cast-off", "boarders", "hoist", "boat", "signal", "make-of", "trim-sail"];

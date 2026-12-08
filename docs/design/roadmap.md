@@ -339,8 +339,8 @@ Options for later (not scheduled):
   to disable or take. It needs new orders, and so a paid re-record. What exists today, with no
   tow, is in `recovering-the-boat.md`.
 
-- **Laying the sails aback (the user, 2026-12-08): [`laying-aback.md`](laying-aback.md), being
-  built: L1 to L3 are built, L4 is next.** Backing sails was the square-rigged ship's brake, and it
+- **Laying the sails aback (the user, 2026-12-08): [`laying-aback.md`](laying-aback.md), L1 to
+  L4 built; L5 (the paid re-record) waits on the user.** Backing sails was the square-rigged ship's brake, and it
   stops her in under half the time of spilling them. Seven steps:
   - L1, the sources written up; L2, a mast weaker against a load from ahead, with the master
     taking in the topgallants before he backs, the captain able to overrule him, and the master

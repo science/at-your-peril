@@ -9,6 +9,7 @@ import { issueOrder } from "../../src/orders/orders.ts";
 import { ours } from "../../src/orders/world.ts";
 import type { GameEvent } from "../../src/orders/types.ts";
 import { describeEvent } from "../../src/present/text.ts";
+import { createObject } from "../../src/objects/objects.ts";
 import { frigateAtSea, sail } from "./support.ts";
 
 /** Settled on a course `off` degrees from the wind, then hove to: what happened over ten minutes. */
@@ -85,6 +86,22 @@ describe("heaving to brakes hard", () => {
     const r = heaveTo(60, 19, "plain sail", { kind: "heave-to", atOnce: true });
     expect(r.events.some((e) => e.type === "TakenInToBack")).toBe(false);
     expect(r.most["main-topgallant"]!).toBeGreaterThan(1);
+  });
+
+  it("with a mark close ahead there is no time to shorten sail: he backs her as she is, and says so", () => {
+    const w = frigateAtSea({ preset: "plain sail", heading: 60, windKn: 19, speedKn: 5 });
+    issueOrder(w, { kind: "steer", heading: 60 });
+    sail(w, 300);
+    const me = ours(w), h = (me.ship.heading * Math.PI) / 180, { u, v } = me.ship, speed = Math.hypot(u, v);
+    // A buoy 150 m off on her track over the ground.
+    w.objects.push(createObject("can", { id: "c1", name: "No. 1", x: me.ship.x + (150 * (u * Math.sin(h) + v * Math.cos(h))) / speed, y: me.ship.y + (150 * (u * Math.cos(h) - v * Math.sin(h))) / speed }));
+    issueOrder(w, { kind: "heave-to" });
+    const events = sail(w, 30);
+    expect(events.some((e) => e.type === "TakenInToBack")).toBe(false);
+    const said = events.filter((e) => e.type === "BackedAtOnce");
+    expect(said).toHaveLength(1);
+    expect(describeEvent(said[0]!, w)).toBe("No time to shorten sail, sir: aback as she is!");
+    expect(me.crew.manoeuvre).toMatchObject({ kind: "heave-to", atOnce: true });
   });
 
   it("in stays the hands are at the braces: she is marked so through a tack and a wear, and not hove to or with a yard backed", () => {

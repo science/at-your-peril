@@ -246,6 +246,54 @@ shivered, about 5; with all three topsails shivered, about 4; with the spanker s
 about 3½. Shivering is refused while she is going about or hove to, because the yards are
 braced for that.
 
+## Laying her aback
+
+A square sail is aback when its yard is braced round until the wind strikes its forward side.
+It then pushes the ship astern. This was the square-rigged ship's brake: it takes her way off in
+about half the time that spilling the sails does.
+
+- `lay all aback` (or `all aback`, `stop her`, `stop the ship`, `back all sails`): the quick
+  stop. The main and mizzen topsails are laid aback and every other sail is spilled. Close-hauled
+  under topsails in a moderate breeze she is under two knots in about forty seconds, where
+  spilling takes eighty. When her way is off (under half a knot) the backed yards are brought to
+  shivering, so that every sail is left spilled and she neither goes ahead nor astern, and you
+  are told: "The way is off her, sir: every sail spilled." She then drifts. `fill the sails`
+  gets her under way again, and sets again anything that was taken in for the stop. To stop and
+  lie to under control, `heave to` instead (see [Orders](orders.md)).
+- With the wind abaft the beam no yard will lie aback, because the yards cannot be braced far
+  enough round. The master says so and offers to round to: "Nothing will lie aback with the wind
+  there, sir. Shall I round to?" Yes heaves her to, which brings her up to the wind and stops
+  her.
+- `back the main topsail` backs one mast's yards, to slow her while the rest draw. Several
+  masts can be backed at a word: `back the main and mizzen topsails`. `back the topsails` means
+  those two, the after yards; the fore topsail is backed by name. `back the main yard` and `back
+  the mainsail` mean the main topsail aback with the mainsail hauled up, as the period meant by
+  them. The mast's course is always hauled up when its yards are backed. `fill the main
+  topsail`, or `fill the sails`, draws again.
+
+**The risk.** A mast is stayed to bear a load from astern. Against a sail pressing it from
+ahead it has only its forward stays, and it is weaker: the topgallant masts most, the topmasts
+less. The master allows for it:
+
+- Where the sails above the topsail would put a mast over its limit aback, he takes them in
+  first, spilling everything meanwhile, and asks: "The topgallant masts will not stand it aback
+  in this, sir. Shall I take in the topgallants first?" Say yes, or nothing, and the yards are
+  backed when the sails are in (most of a minute). Say no and they are backed at once ("Aback at
+  once, aye aye, sir."), at the masts' risk. Under all plain sail with the royal set this
+  happens even in a moderate breeze; under topsails alone it does not happen below a strong
+  breeze.
+- Where the topmast would not stand even its topsail aback, he shivers the yards and asks
+  "Shall I shiver them instead?"
+- `lay all aback at once` and `back the main topsail at once` tell him not to wait.
+- With a vessel or a mark close ahead (she would touch it within a minute and a half) he does
+  not wait of himself, and says so: "No time to shorten sail, sir: all aback as she is!"
+
+How long an overloaded mast stands depends on how far over its limit it is: a tenth over, about
+ten minutes; a third over, about a minute; half as much again, some twenty seconds.
+
+If she is left with yards aback she gathers sternway. At half a knot astern the helm is put
+amidships and you are told (see [Orders](orders.md)).
+
 ## The sail drill
 
 `npm start sail-drill` puts her full and by under all plain sail in a moderate breeze (force 4)

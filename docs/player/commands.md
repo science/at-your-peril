@@ -22,6 +22,7 @@ Type help <topic> for any of these:
   start      what the game is, how a turn goes, the first few orders
   orders     courses, turns, close-hauled, tacking, wearing, heaving to, belay
   sails      sail plans, shortening and making sail, the standing order to carry all she can
+  aback      stop her quickly: lay all aback, back a topsail or several, and the risk to the masts
   time       the clock, rates, next and wait, auto-pause
   officers   who speaks up and why, answering their questions, silencing them
   trials     the buoy courses: written orders, marks, rounding, penalties, par
@@ -77,7 +78,7 @@ or a name. npm run game <level> starts one at once: demo, sail-drill, working-up
 (help trials). npm start takes the same. quit at the menu, or Ctrl-D, ends the program.
 Useful flags: --seed N, --viz (watch in the browser: help viz), --offline (help speech).
 
-Topics: help orders, sails, time, officers, trials, status, speech, record, viz, dev, terms.
+Topics: help orders, sails, aback, time, officers, trials, status, speech, record, viz, dev, terms.
 More: docs/player/getting-started.md
 ```
 
@@ -167,6 +168,45 @@ To slow her without taking sail in, spill the wind: the yards braced to it, the 
                               square sails are clewed up instead
   fill the main topsail       draw again; "fill the sails" fills every one shivered or spilled
 "Spill the sails and set topsails" is the plan topsails: every taking-in begins with a spill.
+To stop her quickly, "lay all aback" (help aback).
+More: docs/player/sails.md
+```
+
+## help aback: Laying her aback
+
+Also found by: back, backing, stop, brake, sternway. The guide's page: [Laying her aback](sails.md).
+
+```text
+LAYING HER ABACK
+
+A square sail braced round until the wind is on its forward side pushes her astern. It was the
+square-rigged ship's brake, and takes her way off in half the time of spilling the sails.
+  lay all aback               the quick stop ("all aback", "stop her"): the main and mizzen
+                              topsails aback and every other sail spilled. When her way is off
+                              (about a minute) the yards are brought to shivering and every sail
+                              is left spilled: "The way is off her, sir: every sail spilled."
+                              "fill the sails" gets her going again. To stop and lie to under
+                              control, heave to instead (help orders)
+  back the main topsail       one mast's yards aback, to slow her and keep the rest drawing; or
+                              several: "back the main and mizzen topsails" ("back the topsails"
+                              is those two). "back the main yard" and "back the mainsail" mean
+                              the main topsail, the mainsail hauled up
+  fill the main topsail       draw again; "fill the sails" fills every one, and sets again what
+                              was taken in for the stop
+
+With the wind abaft the beam nothing will lie aback, and the master offers to round to (heave to).
+
+A mast is weaker against a sail pressing it from ahead, the topgallant masts most. So where the
+sails above the topsail would put a mast over its limit aback, the master takes them in first and
+asks: "Shall I take in the topgallants first?" Yes, or no answer, and the yards are backed when
+they are in. No, and they are backed at once, at the masts' risk. Under all plain sail with the
+royal set he asks even in a moderate breeze; under topsails, not below a strong one.
+  lay all aback at once       do not wait for sail to come in ("back the main topsail at once")
+With a vessel or a mark close ahead he does not wait of himself: "No time to shorten sail, sir:
+all aback as she is!"
+
+Left with yards aback she gathers sternway: at half a knot astern the helm is put amidships, and
+you are told.
 More: docs/player/sails.md
 ```
 
@@ -318,6 +358,7 @@ range up alongside at her speed, grapple and board her. In working up she is the
   cast off                    let go the grapnels; not while the boarders are aboard her
   shiver the main topsail     spill a sail's wind to slow her; "shiver the topsails": all three
   spill the sails             spill every sail at once, kept set; "fill the sails" again
+  lay all aback               stop her: after yards aback, the rest spilled (help sails)
   back the mizzen topsail     brace it aback to hold her back; "fill the mizzen topsail" again.
                               The mast's course is hauled up. A mast is weaker from ahead: in
                               a fresh breeze the master takes in the topgallant above it first

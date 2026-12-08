@@ -5,7 +5,8 @@
  * her speed this way ("shivers her sails": Steel, Seamanship, 1794, p. 341).
  */
 import { orderSailWork, sailsInHand } from "../crew/sail-handling.ts";
-import { toKnots } from "../core/units.ts";
+import { norm180 } from "../core/angles.ts";
+import { KNOT, toKnots } from "../core/units.ts";
 import { apparentWind } from "../sailing/apparent.ts";
 import { sailsToTakeIn } from "../sailing/rig-loads.ts";
 import { effectiveSailArea, isSet } from "../ship/ship.ts";
@@ -78,6 +79,58 @@ export function back(world: World, groups: readonly BackGroup[], atOnce = false)
   return { ok: true };
 }
 
+/** The after yards, laid aback to stop her; the rest are spilled. */
+const AFTER: readonly BackGroup[] = ["main", "mizzen"];
+/** Further off the wind than this no yard will lie aback (the brake of heaving to has the same bound). */
+export const ABACK_TWA = 100;
+/** Her way is off her: under half a knot. */
+const WAY_OFF_KN = 0.5;
+
+/** What would have to come in before these yards were laid aback, as she is now (`sailsToTakeIn`). */
+export function abackNeeds(world: World, groups: readonly BackGroup[]): { sails: string[]; over: string[] } {
+  const v = ours(world);
+  return sailsToTakeIn(v.cls, v.ship, envOf(world), groups.filter((g) => v.ship.trim[g].mode !== "aback"));
+}
+
+/**
+ * "Lay all aback": the quick stop (laying-aback.md, L4). The main and mizzen yards are laid aback
+ * and every other sail spilled. When her way is off her the backed yards are brought to shivering,
+ * so that every sail is left spilled and she neither forges ahead nor gathers sternway
+ * (`stepStopping`). "Fill the sails" gets her under way again.
+ *
+ * The after yards are backed as `back` backs them: where a mast would not stand it, the sails above
+ * the topsails come in first, and the yards shiver until they are in. With the wind abaft the beam
+ * nothing will lie aback (`why: "abaft"`): she must round to, which is heaving to.
+ */
+export function stop(world: World, atOnce = false): DeckResult & { first?: string[]; over?: string[] } {
+  const v = ours(world);
+  if (v.crew.manoeuvre) return { ok: false, why: "busy" };
+  if (v.stopping) return { ok: false, why: "already" };
+  if (!v.cls.sails.some((x) => isSet(v.ship.sails[x.id]!))) return { ok: false, why: "nothing" };
+  const env = envOf(world);
+  if (Math.abs(norm180(env.wind.dir - v.ship.heading)) > ABACK_TWA) return { ok: false, why: "abaft" };
+  const r = back(world, AFTER, atOnce);
+  for (const g of TRIM_GROUPS) if (!AFTER.includes(g as BackGroup)) v.ship.trim[g].mode = "luff";
+  // Waiting for sail to come in, the after yards shiver: she is slowed by that meanwhile.
+  if (r.ok && r.first) for (const g of AFTER) if (v.ship.trim[g].mode !== "aback") v.ship.trim[g].mode = "luff";
+  v.stopping = true;
+  return { ok: true, ...(r.ok && r.first ? { first: r.first } : {}), ...(r.ok && r.over ? { over: r.over } : {}) };
+}
+
+/** One step of the quick stop: when her way is off her, the backed yards are brought to shivering and the captain told. */
+export function stepStopping(world: World): GameEvent[] {
+  const v = ours(world);
+  if (!v.stopping) return [];
+  const mode = (g: TrimGroupId) => v.ship.trim[g].mode;
+  // Given up: a manoeuvre begun, or a sail filled by order.
+  if (v.crew.manoeuvre || TRIM_GROUPS.some((g) => mode(g) === "auto" || mode(g) === "hold")) { delete v.stopping; return []; }
+  if (v.ship.u > WAY_OFF_KN * KNOT) return [];
+  for (const g of AFTER) v.ship.trim[g].mode = "luff";
+  v.backing = null;
+  delete v.stopping;
+  return [{ t: world.t, type: "WayOff", significance: 2 }];
+}
+
 /** These yards are no longer waiting to be backed. */
 function notBacking(v: Vessel, groups: readonly TrimGroupId[]): void {
   if (!v.backing) return;
@@ -132,6 +185,7 @@ export function spill(world: World): DeckResult & { clewed?: string[] } {
   const clewed = running ? set.filter((x) => x.kind === "square").map((x) => x.id) : [];
   if (!toLuff.length && !clewed.length) return { ok: false, why: "already" };
   ours(world).backing = null;
+  delete ours(world).stopping;
   for (const g of toLuff) ship.trim[g].mode = "luff";
   if (clewed.length) {
     const target = sailsInHand(ours(world).crew.sails, ship, cls);
@@ -154,6 +208,7 @@ export function fillAll(world: World): DeckResult & { groups?: TrimGroupId[]; se
   const again = (ours(world).spilled ?? []).filter((id) => !ship.sails[id]!.split && !ship.sails[id]!.lost && ship.sails[id]!.stage !== "furled");
   if (!groups.length && !again.length && !ours(world).backing) return { ok: false, why: "already" };
   ours(world).backing = null;
+  delete ours(world).stopping;
   for (const g of groups) ship.trim[g].mode = "auto";
   if (again.length) {
     const target = sailsInHand(ours(world).crew.sails, ship, cls);

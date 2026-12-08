@@ -5,12 +5,13 @@
  * order in force. The order parser reads them (src/command/deck-lexicon.ts and the tiers above, as
  * every order is: every-order-understood.md, O3); this file carries them out and answers.
  */
-import { back, fillAll, SHIVER_GROUPS, shiver, spill, type BackGroup, type ShiverGroup } from "../orders/deck.ts";
+import { abackNeeds, back, fillAll, SHIVER_GROUPS, shiver, spill, stop, type BackGroup, type ShiverGroup } from "../orders/deck.ts";
+import { noTimeToShorten } from "../orders/reckoning.ts";
 import { boardersAway, castOff, grapple, type DeckAnswer } from "../orders/grapnels.ts";
 import type { World } from "../orders/world.ts";
 import type { DeckIntent } from "../orders/directive.ts";
 import { atQuarters, beatRetreat, beatToQuarters, clearedForAction, clearingLeft, type QuartersAnswer } from "../orders/quarters.ts";
-import { askAback, askHookOn, offerQuarters, offerQuartersToFire, offerRunOut, wayAtRecall } from "../orders/officers.ts";
+import { askAback, askHookOn, offerRoundTo, offerQuarters, offerQuartersToFire, offerRunOut, wayAtRecall } from "../orders/officers.ts";
 import { boatAlongside, boatInPlace, boatName, hoistIn, hoistOut, type HoistAnswer } from "../orders/boats.ts";
 import { awayBoat, officerOf, recallBoat } from "../orders/boat-officer.ts";
 import { answerOrder, askRepeat } from "../orders/signals.ts";
@@ -43,6 +44,12 @@ function takeTheSail(world: World, groups: readonly TrimGroupId[]): void {
   stopStation(world, v);
   stopAlongside(v); // laying a vessel aboard, the sail was his: his work ends with it
   for (const [g, mode] of kept) v.ship.trim[g].mode = mode;
+}
+
+/** Sail would have to come in before these yards were laid aback: the master would wait for it, given time. */
+function needsSailIn(world: World, groups: readonly BackGroup[]): boolean {
+  const need = abackNeeds(world, groups);
+  return need.sails.length > 0 || need.over.length > 0;
 }
 
 /**
@@ -298,7 +305,29 @@ function trimAnswer(world: World, order: Extract<DeckIntent, { kind: "trim-sail"
     const running = r.clewed?.length ? " She's before the wind: the yards won't spill it, so clew up the square sails!" : "";
     return [`Spill the sails, aye aye, sir. Let go the sheets and round in the weather braces!${running}`];
   }
+  if (order.work === "stop") {
+    // With something close ahead there is no time to shorten sail first: he backs her as she is.
+    const pressed = !order.atOnce && noTimeToShorten(world) && needsSailIn(world, ["main", "mizzen"]);
+    const r = stop(world, !!order.atOnce || pressed);
+    if (!r.ok) {
+      if (r.why === "abaft") return [offerRoundTo(world) ? `${ROLE_NAMES.master}: ${inquiryWords(world.officers.inquiry!, world)}` : "Nothing will lie aback with the wind there, sir."];
+      return [r.why === "nothing" ? "There's no sail set to lay aback, sir." : "She is laid aback already, sir."];
+    }
+    takeTheSail(world, TRIM_GROUPS);
+    return [`Lay all aback${order.atOnce ? " at once" : ""}, aye aye, sir. Main and mizzen topsails aback, and spill the rest!`,
+      ...(pressed ? [`${ROLE_NAMES.master}: No time to shorten sail, sir: all aback as she is!`] : abackWords(world, ["main", "mizzen"], r))];
+  }
   const verb = order.work;
+  if (verb === "back") {
+    const groups = order.groups as BackGroup[];
+    const name = groups.length > 1 ? `the ${list(groups)} topsails` : SAIL_NAME[groups[0]!];
+    const pressed = !order.atOnce && noTimeToShorten(world) && needsSailIn(world, groups);
+    const r = back(world, groups, !!order.atOnce || pressed);
+    if (!r.ok) return [`${capital(name)} ${groups.length > 1 ? "are" : "is"} aback already, sir.`];
+    takeTheSail(world, groups);
+    return [`Back ${name}${order.atOnce ? " at once" : ""}, aye aye, sir.`,
+      ...(pressed ? [`${ROLE_NAMES.master}: No time to shorten sail, sir: aback as she is!`] : abackWords(world, groups, r))];
+  }
   if (!order.groups) {
     const shivered = SHIVER_GROUPS.filter((g) => ours(world).ship.trim[g].mode === "luff" || ours(world).ship.trim[g].mode === "aback");
     const r = fillAll(world);
@@ -317,12 +346,6 @@ function trimAnswer(world: World, order: Extract<DeckIntent, { kind: "trim-sail"
     return [`${capital(verb)} the topsails, aye aye, sir.`];
   }
   const g = order.groups[0]!, name = SAIL_NAME[g];
-  if (verb === "back") {
-    const r = back(world, [g as BackGroup]);
-    if (!r.ok) return [`${capital(name)} is aback already, sir.`];
-    takeTheSail(world, [g]);
-    return [`Back ${name}, aye aye, sir.`, ...abackWords(world, [g as BackGroup], r)];
-  }
   const r = shiver(world, g, verb === "shiver");
   if (!r.ok) return [`${capital(name)} is ${verb === "shiver" ? "shivering" : "drawing"} already, sir.`];
   takeTheSail(world, [g]);

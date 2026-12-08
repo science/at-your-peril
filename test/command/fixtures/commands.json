@@ -3420,7 +3420,10 @@
       },
       "lexicon": [
         "back the main topsail",
-        "back the main yards"
+        "back the main yards",
+        "back the main yard",
+        "back the mainsail",
+        "back the main topsail yard"
       ],
       "jev": [
         "lay the main topsail to the mast"
@@ -3444,6 +3447,151 @@
       },
       "lexicon": [
         "back the mizzen topsail"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "trim-back-after",
+      "section": "deck",
+      "status": "active",
+      "canonical": "back the main and mizzen topsails",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "trim-sail",
+          "work": "back",
+          "groups": [
+            "main",
+            "mizzen"
+          ]
+        }
+      },
+      "lexicon": [
+        "back the main and mizzen topsails",
+        "back the main and mizzen",
+        "back the main and the mizzen topsails",
+        "back the topsails",
+        "back the after yards",
+        "back the mizzen and main topsails"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "trim-back-fore-main",
+      "section": "deck",
+      "status": "active",
+      "canonical": "back the fore and main topsails",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "trim-sail",
+          "work": "back",
+          "groups": [
+            "fore",
+            "main"
+          ]
+        }
+      },
+      "lexicon": [
+        "back the fore and main topsails"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "trim-back-all-three",
+      "section": "deck",
+      "status": "active",
+      "canonical": "back the fore, main and mizzen topsails",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "trim-sail",
+          "work": "back",
+          "groups": [
+            "fore",
+            "main",
+            "mizzen"
+          ]
+        }
+      },
+      "lexicon": [
+        "back the fore, main and mizzen topsails",
+        "back all three topsails"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "trim-back-main-at-once",
+      "section": "deck",
+      "status": "active",
+      "canonical": "back the main topsail at once",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "trim-sail",
+          "work": "back",
+          "groups": [
+            "main"
+          ],
+          "atOnce": true
+        }
+      },
+      "lexicon": [
+        "back the main topsail at once",
+        "back the main topsail now",
+        "back the main yard at once"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "trim-stop",
+      "section": "deck",
+      "status": "active",
+      "canonical": "lay all aback",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "trim-sail",
+          "work": "stop"
+        }
+      },
+      "lexicon": [
+        "lay all aback",
+        "all aback",
+        "lay her all aback",
+        "lay everything aback",
+        "back all sails",
+        "back the sails",
+        "back everything",
+        "stop her",
+        "stop the ship"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "trim-stop-at-once",
+      "section": "deck",
+      "status": "active",
+      "canonical": "lay all aback at once",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "trim-sail",
+          "work": "stop",
+          "atOnce": true
+        }
+      },
+      "lexicon": [
+        "lay all aback at once",
+        "all aback at once",
+        "stop her at once",
+        "stop her now"
       ],
       "jev": [],
       "model": []

@@ -12,6 +12,8 @@ export type CrewEvent =
   | { type: "MissedStays" }
   /** Heaving to, sails that would put a mast over its limit aback are taken in first (crew/manoeuvres.ts; laying-aback.md, L3). */
   | { type: "TakenInToBack"; sails: string[] }
+  /** Heaving to at once, the yards are backed with sail set that should have come in first: no time for it. */
+  | { type: "BackedAtOnce" }
   /** She has gathered sternway outside any manoeuvre: the helm is put amidships (crew/master.ts). */
   | { type: "HelmAmidships" }
   /** The master wears where he meant to tack, judging she would not stay (manoeuvres.ts, goAbout). */

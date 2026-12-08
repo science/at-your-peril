@@ -1,7 +1,8 @@
 # Laying the sails aback: stopping her quickly
 
-Status: **being built** (the user's go-ahead for L1 to L4, 2026-12-08). L1, L2 and L3 are built,
-and the helm rule for sternway that the user added with the go-ahead. L4 (the orders) is next.
+Status: **L1 to L4 built** (the user's go-ahead for them, 2026-12-08), with the helm rule for
+sternway that the user added with the go-ahead. L5, the paid re-record for the new words, waits
+on the user's approval; L6 and L7 are not started.
 "As built", near the end, says how each step came out and where it differs from the plan below.
 The user's answers to the plan's questions are under "Decided". Steps L1 to L7.
 
@@ -393,8 +394,8 @@ Each step lands green, with its entry in the handoff log.
    under the same sail, and a proposal for the hull figure. The tacking, box-hauling and
    out-of-irons tests are the ones a change there can move, so it is proposed before it is made.
 
-The order: L1, L2 and L3 (built), then L4. L5 when the user approves the paid run. L6 after L3.
-L7 whenever there is time.
+The order: L1 to L4 are built. L5 when the user approves the paid run. L6 and L7 whenever there
+is time, each on the user's word.
 
 ## Decided (the user, 2026-12-08)
 
@@ -413,6 +414,30 @@ Settled by the recommendation, the user not having ruled, and open to change:
 - "Stop her" and "stop the ship" mean the quick stop, not heaving to.
 
 Not decided: damage to the rudder in sternway (L7).
+
+## Demo script (L4; the acceptance test, `test/cli/laying-aback-demo.test.ts`)
+
+`npm start sail-drill`, at seed 1. The test clears the scenario's rising wind and sets each
+force when the script reaches it.
+
+1. Under all plain sail, full and by, five knots or so in force 4.
+2. `lay all aback`. With the royal and topgallants set the topgallant masts would not stand it:
+   "Lay all aback, aye aye, sir. Main and mizzen topsails aback, and spill the rest!" and
+   "Master: The topgallant masts will not stand it aback in this, sir. Shall I take in the royal
+   and the topgallants first?" Every sail shivers meanwhile. `yes`: "Aye aye, sir: the royal and
+   the topgallants first." When they are in the after yards are backed, and then: "The way is
+   off her, sir: every sail spilled."
+3. `fill the sails`: "Sheet home and hoist away!" What was taken in is set again. `full and by`,
+   and she gathers way.
+4. `make sail topsails`, then `lay all aback`: nothing need come in, the after yards are backed
+   at the word, and the way is off her inside a hundred seconds. `fill the sails`, `full and
+   by`. Then `back the main and mizzen topsails`: she loses a knot or more with the fore topsail
+   and headsails still drawing. `fill the sails`.
+5. `steer SW`, the wind on the quarter. `lay all aback`: "Master: Nothing will lie aback with the
+   wind there, sir. Shall I round to?" `yes`, and she heaves to: "Hove to, sir."
+6. The wind is set to force 5. `make sail all plain sail`, `full and by`. `stop her`: the same
+   question as in step 2. `no`: "Aback at once, aye aye, sir." The yards are backed with
+   everything set, and the way is off her.
 
 ## As built (L1 to L3 and the sternway rule, 2026-12-08)
 
@@ -519,6 +544,50 @@ before the main yards are eased and she lies still.
   for a quiet moment to say that every exercise is done. This was so before (16 minutes) and is
   worse now that the *Circe* stops sooner (38 minutes). It is not mended.
 - Every scenario's golden hash changed, because every scenario begins hove to or heaves to.
+
+## As built (L4, the orders, 2026-12-08)
+
+Built as planned, offline: the lexicon reads every phrase, and the recorded answers of Jev and
+the model are not touched (L5).
+
+- **The intent.** No new kind of order. `trim-sail` has a new work, `stop`, and an `atOnce`
+  flag for `back` and `stop`; `back` takes several masts. The parser's coverage test counts
+  kinds, so nothing new is owed to Jev or the model until L5.
+- **The words** (`src/command/deck-lexicon.ts`). The quick stop: "lay all aback", "all aback",
+  "lay her all aback", "back all sails", "back the sails", "back everything", "stop her", "stop
+  the ship". Several masts: "back the main and mizzen topsails", "back the fore, main and mizzen
+  topsails"; "back the topsails" and "back the after yards" are the main and mizzen. "Back the
+  main yard" and "back the mainsail" are the main topsail. "At once", "now" or "instantly" after
+  either. "Lay all aback and steer north" is two orders, as any two joined by "and" are.
+- **The evolution** (`stop` and `stepStopping` in `src/orders/deck.ts`, `Vessel.stopping`). The
+  main and mizzen yards are laid aback by the same `back` that L2 built, so the master's care of
+  the masts is the same; the fore yards, headsails, staysails and spanker are spilled. Waiting
+  for sail to come in, the after yards shiver. Under half a knot the backed yards are brought to
+  shivering and the world says `WayOff`: "The way is off her, sir: every sail spilled." A
+  manoeuvre, or a sail filled by order, ends it.
+- **The wind abaft the beam** (more than 100° off the bow, the bound heaving to uses for its
+  brake). The master offers to round to (the finding `nothing-aback`, `offerRoundTo`); yes is
+  the order `heave-to`.
+- **The emergency** (`noTimeToShorten` in `src/orders/reckoning.ts`). By dead reckoning she
+  would touch a vessel or a mark within ninety seconds. Then a master who would have taken in
+  sail first backs the yards as she is, on "lay all aback", on "back the … topsail" and on
+  "heave to", and says so. Nothing is said where no sail needed to come in.
+- **The master's words for several sails.** "The topgallant masts will not stand it aback in
+  this, sir. Shall I take in the topgallants first?", or "the royal and the topgallants".
+- **Not asked while she is being stopped.** The master does not offer more sail while she is
+  laid aback to stop her, or with every sail spilled by order. Before, he could ask to make sail
+  a minute after "spill the sails".
+
+Measured at seed 1, close-hauled under topsails in force 4 from 3.9 knots: under two knots in
+about 38 seconds (spilling the sails, 82), and the way off her in 75. After that she drifts
+with every sail spilled, and in two minutes more has gathered half a knot of sternway, at which
+the helm is put amidships.
+
+Found in the building: under **all** plain sail, which sets the main royal, the topgallant masts
+pass nine tenths of their limit aback even in force 4 with five knots of way, so the master's
+question comes in a moderate breeze. Under plain sail (no royal) it comes from force 5.
+
+Help: the topic `help aback`. The guide: `docs/player/sails.md`, "Laying her aback".
 
 ## Out of scope
 

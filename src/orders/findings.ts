@@ -89,6 +89,9 @@ export const FINDINGS = {
   // mast would not stand it from ahead: he takes in what endangers it first, or shivers the yard in
   // place of backing it, and asks. Closed when the yards are backed or the order given up.
   "aback-strain": { role: "master", nature: "harm", about: "handling", closedBy: "cause" },
+  // The master's (laying-aback.md, L4), on "lay all aback" with the wind abaft the beam: nothing will lie
+  // aback there, and he offers to round to (heave to). Dropped when she is no longer so, or another order comes.
+  "nothing-aback": { role: "master", nature: "objective", about: "handling", closedBy: "cause" },
   // The ship's way and her boat (recovering-the-boat.md), both put when the captain's order is given, by
   // rule: the master's, that a boat recalled will not come alongside with this way on (he offers to heave
   // to); and the first lieutenant's, whose evolution hoisting is, that she may be stove if they hook on

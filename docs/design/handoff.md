@@ -294,6 +294,31 @@ work" below, D7 to D11 in the log's entry of 2026-12-07.
 
 ## Log (newest first)
 
+- **Done 2026-12-08 (laying aback, L4: the orders, offline):** `docs/design/laying-aback.md`, "As
+  built (L4)" and "Demo script". L5 (the paid re-record) waits on the user.
+  - `src/orders/directive.ts`: `trim-sail` has the work `stop` and the flag `atOnce`; `back`
+    takes several masts. `src/command/reply.ts` checks them.
+  - `src/command/deck-lexicon.ts`: `readTrim` reads the quick stop (`STOP_WORDS`), several masts
+    ("the main and mizzen"), "the topsails" as the after yards when backing (`AFTER_WORDS`),
+    "the mainsail" and "the main yard", and "at once" (`AT_ONCE`). Fixture groups `trim-back-after`,
+    `trim-back-fore-main`, `trim-back-all-three`, `trim-back-main-at-once`, `trim-stop`,
+    `trim-stop-at-once`, lexicon lines only. `decide.ts` and `model.ts` are as they were: Jev and
+    the model still back one topsail and know no quick stop.
+  - `src/orders/deck.ts`: `stop`, `stepStopping` (called in the world's step), `abackNeeds`,
+    `ABACK_TWA`; `Vessel.stopping`; the world event `WayOff` (significance 2).
+  - `src/orders/reckoning.ts`: `noTimeToShorten(world, vessel)`. `src/orders/orders.ts` gives it
+    to a heave-to as `atOnce`; the crew event `BackedAtOnce`.
+  - `src/orders/findings.ts`, `officers.ts`: the finding `nothing-aback` and `offerRoundTo`;
+    `askAback` names several upper sails by their kind; no opportunity is raised while
+    `Vessel.stopping` or with every trim group shivering.
+  - `src/cli/deck.ts`: the answers (`trimAnswer`: the work `stop`, `back` for several masts, "at
+    once", the emergency). `src/cli/help.ts`: the topic `aback`.
+  - Tests: `test/cli/laying-aback-demo.test.ts` (the demo script, in the sail drill's level), the
+    quick stop and several masts in `test/cli/deck.test.ts`, the emergency heaving to in
+    `test/orders/heave-to-brake.test.ts`.
+  - **Found.** Under all plain sail the royal makes the master's question come even in force 4.
+    Left with every sail spilled she gathers half a knot of sternway in two minutes.
+
 - **Done 2026-12-08 (raking fire, R1 to R7):** `docs/design/raking-fire.md`, with its "As built".
   - `src/ballistics/strike.ts`: the hull is her waterline plan (`hullOutline`) carried from keel
     to rail; a ball's entry is found by clipping its line against that plan (`clipPlan`), and a
