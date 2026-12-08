@@ -288,13 +288,13 @@ describe("orders the offline parser cannot place", () => {
     const gate = new Promise<void>((r) => { release = r; });
     const s = createSession(frigateAtSea({ heading: 90, speedKn: 6 }), { providers: { model: stub({ kind: "directive", directive: { intent: { kind: "make-sail", preset: "topsails" }, then: { intent: { kind: "steer", course: { kind: "absolute", deg: 330 } } } } }, gate) } });
     execute(s, "steer E");
-    const pending = submit(s, "make sail topsails and steer 330");
+    const pending = submit(s, "make sail topsails while you steer 330");
     const t0 = s.clock.world.t;
     tick(s, 5);
     expect(s.clock.world.t).toBe(t0); // stopped while the order is being understood
     release();
     expect(await pending).toEqual(["Aye aye, sir: topsails. All hands to shorten sail, and steer NW by N."]); // plain sail before
-    expect(s.history.at(-1)).toMatchObject({ t: t0, line: "make sail topsails and steer 330", reply: { kind: "directive" } });
+    expect(s.history.at(-1)).toMatchObject({ t: t0, line: "make sail topsails while you steer 330", reply: { kind: "directive" } });
     tick(s, 5);
     expect(s.clock.world.t).toBeGreaterThan(t0);
   });
@@ -316,7 +316,7 @@ describe("orders the offline parser cannot place", () => {
 
   it("without a key, the officer says he does not understand", async () => {
     const s = session();
-    expect(await submit(s, "make sail topsails and steer 330")).toEqual(["I don't understand, sir. (help lists the orders)"]);
+    expect(await submit(s, "make sail topsails while you steer 330")).toEqual(["I don't understand, sir. (help lists the orders)"]);
   });
 
   it("lines the offline parser understands never call the model", async () => {
@@ -336,7 +336,7 @@ describe("orders the offline parser cannot place", () => {
 
   it("a failed call is reported, and the game goes on", async () => {
     const s = createSession(frigateAtSea(), { providers: { model: { interpret: async () => { throw new Error("network down"); } } } });
-    expect((await submit(s, "make sail topsails and steer 330"))[0]).toMatch(/Beg pardon, sir.*network down/);
+    expect((await submit(s, "make sail topsails while you steer 330"))[0]).toMatch(/Beg pardon, sir.*network down/);
     expect(s.busy).toBe(false);
   });
 });
