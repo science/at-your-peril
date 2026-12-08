@@ -318,6 +318,9 @@ work" below, D7 to D11 in the log's entry of 2026-12-07.
     `test/orders/heave-to-brake.test.ts`.
   - **Found.** Under all plain sail the royal makes the master's question come even in force 4.
     Left with every sail spilled she gathers half a knot of sternway in two minutes.
+  - The god view (after L4): `Telemetry.aback` (the square sails aback, absent when none) in
+    `src/sailing/step.ts`; the frame's `sections[].fromAhead` (`src/inspect/frame.ts`); the
+    Stress panel's "◂ aback" in `tools/viz/src/main.ts`. Test in `test/inspect/frame.test.ts`.
 
 - **Done 2026-12-08 (raking fire, R1 to R7):** `docs/design/raking-fire.md`, with its "As built".
   - `src/ballistics/strike.ts`: the hull is her waterline plan (`hullOutline`) carried from keel

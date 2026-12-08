@@ -178,7 +178,7 @@ cross-flow differ by orders of magnitude.
 | Navigation | The mark, the master's lane, lay lines from the made-good angle, the arrival circle |
 | Track | Breadcrumb trail with time ticks every game minute, coloured by speed |
 | Events | Flags on the track where events fired, with tooltips in the officers' words |
-| Stress | A bar per spar section, coloured green, amber (over 0.8) and red (over 1), with lost spars struck through |
+| Stress | A bar per spar section, coloured green, amber (over 0.8) and red (over 1), with lost spars struck through. A section pressed from ahead by a sail aback, where the mast is weaker, reads "◂ aback" beside its name (`laying-aback.md`, L2) |
 | Captain's view | `perceive()` drawn over the truth: what the log and compass say against what is true |
 
 **Later milestones:**

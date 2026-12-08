@@ -450,7 +450,8 @@ function panels(frame: Frame): void {
   $("stress").innerHTML = s.sections.map((x) => {
     const col = x.lost ? "#a33c3c" : x.stress > 1 ? "#ff6b6b" : x.stress > 0.8 ? "#ffa94d" : "#51cf66";
     const pct = Math.min(100, (x.stress / 1.5) * 100);
-    return `<div class="bar${x.lost ? " lost" : ""}"><span>${x.id}</span><span class="track"><span class="fill" style="display:block;width:${pct}%;background:${col}"></span></span><span>${x.lost ? "lost" : x.stress.toFixed(2)}</span></div>`;
+    // A section pressed from ahead by a sail aback is marked: its stress is counted against a weaker mast.
+    return `<div class="bar${x.lost ? " lost" : ""}"${x.fromAhead ? ' title="pressed from ahead by a sail aback: weaker so"' : ""}><span>${x.id}${x.fromAhead && !x.lost ? ' <b class="ahead">◂ aback</b>' : ""}</span><span class="track"><span class="fill" style="display:block;width:${pct}%;background:${col}"></span></span><span>${x.lost ? "lost" : x.stress.toFixed(2)}</span></div>`;
   }).join("");
 
   // Canvas: each sail out of its furl, by how near it is to splitting (1 = at its limit), worst first.

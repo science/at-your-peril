@@ -490,10 +490,14 @@ the main topsail":
 The code: `back`, `stepBacking` and `Vessel.backing` in `src/orders/deck.ts`; the finding
 `aback-strain` and `askAback` in `src/orders/officers.ts`; the answer order `back-sails`.
 
-Not built from L2: the god view's rig layer does not mark a section as loaded from ahead (the
-stress figure it shows includes the share); the master's speed keeper does not yet leave out a
-rung of his ladder that would lay a yard aback in too much wind; the emergency in which he
-backs at once of himself comes with L4.
+The god view marks it (built after L4, the same day): in the Stress panel a spar section pressed
+from ahead by a sail aback on or above it reads "◂ aback" beside its name, and its bar shows
+the stress as counted against the weaker mast. The step's telemetry carries the sails aback
+(`aback`), and the frame's sections `fromAhead`.
+
+Not built from L2: the master's speed keeper does not yet leave out a rung of his ladder that
+would lay a yard aback in too much wind. The emergency in which he backs at once of himself
+came with L4.
 
 **L3, heaving to brakes hard.** As planned, with these particulars.
 

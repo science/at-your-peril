@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { snapshot, FRAME_VERSION } from "../../src/inspect/frame.ts";
 import { issueOrder } from "../../src/orders/orders.ts";
+import { back } from "../../src/orders/deck.ts";
 import { addVessel, cloneWorld, createWorld, DEFAULT_ORIGIN, envOf, stepWorld, ours } from "../../src/orders/world.ts";
 import { rollAt } from "../../src/sailing/roll.ts";
 import { issuePowder, loadWith, runOut } from "../../src/orders/guns.ts";
@@ -211,6 +212,19 @@ describe("the god-view frame", () => {
     expect(topsail.force!.x).toBeGreaterThan(0);
     expect(s.sections.find((x) => x.id === "main-top")!.stress).toBeGreaterThan(0);
     expect(s.captain!.speedKn * 2).toBe(Math.round(s.captain!.speedKn * 2)); // the captain's view, for comparison
+  });
+
+  it("marks a spar section loaded from ahead by a sail aback, where it is weaker (laying-aback.md, L2)", () => {
+    const w = frigateAtSea({ heading: 300, speedKn: 6 });
+    sail(w, 30);
+    expect(snapshot(w).ships[0]!.sections.some((x) => x.fromAhead)).toBe(false);
+    back(w, ["main"]);
+    sail(w, 30);
+    const s = snapshot(w).ships[0]!;
+    expect(s.sections.find((x) => x.id === "main-top")!.fromAhead).toBe(true);
+    expect(s.sections.find((x) => x.id === "main-lower")!.fromAhead).toBe(true);
+    expect(s.sections.find((x) => x.id === "fore-top")!.fromAhead).toBeFalsy();
+    expect(s.sections.find((x) => x.id === "mizzen-top")!.fromAhead).toBeFalsy();
   });
 
   it("shows a course order's distance and how much of it the log has run", () => {

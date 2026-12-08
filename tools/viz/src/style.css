@@ -27,6 +27,7 @@ main { display: grid; grid-template-columns: 1fr 360px; min-height: 0; }
 .bar { display: grid; grid-template-columns: 120px 1fr 40px; gap: 6px; align-items: center; font-size: 11px; margin: 2px 0; }
 .bar .track { height: 7px; background: #0b1a26; border-radius: 3px; overflow: hidden; }
 .bar .fill { height: 100%; }
+.bar .ahead { color: #ffa94d; font-weight: normal; font-size: 10px; }
 .bar.lost span:first-child { text-decoration: line-through; color: #ff6b6b; }
 #crew { font-size: 12px; } #crew div { margin: 1px 0; }
 #log { flex: 1; overflow-y: auto; font: 11.5px/1.4 ui-monospace, Menlo, Consolas, monospace; white-space: pre-wrap; min-height: 80px; }

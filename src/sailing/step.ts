@@ -37,6 +37,8 @@ export interface Telemetry {
   drawingDrive: number;
   side: number; // N
   sectionStress: Record<string, number>;
+  /** The square sails aback, pressing their masts from ahead (by sail id); absent when none is. */
+  aback?: Record<string, boolean>;
   /** Forces (N) and yaw moments (N·m) in body axes by source, and their total. */
   forces: Record<ForceSource | "total", Force>;
   /** Each set sail's force in body axes (N). */
@@ -290,6 +292,7 @@ export function stepShip(ship: ShipState, cls: ShipClass, env: Env, dt: number, 
     drawingDrive,
     side,
     sectionStress: stress,
+    ...(anyAback ? { aback } : {}),
     forces: {
       sails, windage, resistance: resist, hullLift, crossflow, inducedDrag: induced,
       rudder: rudderForce, yawDamping: damping, total: { x: X, y: Y, n: N },

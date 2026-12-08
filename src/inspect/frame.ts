@@ -436,7 +436,11 @@ export interface ShipFrame {
     /** Force in body axes (N), or null when not drawing. */
     force: { x: number; y: number } | null;
   }[];
-  sections: { id: string; mast: MastId; level: number; stress: number; lost: boolean }[];
+  /**
+   * `fromAhead` (added 2026-12-08, laying-aback.md L2; absent when not so): a sail aback on or above
+   * the section presses it from ahead, where it is weaker, and its stress is counted so.
+   */
+  sections: { id: string; mast: MastId; level: number; stress: number; lost: boolean; fromAhead?: boolean }[];
   forces: Record<ForceSource | "total", Force>;
   crew: {
     order: string | null;
@@ -846,10 +850,17 @@ function shipFrame(world: World, v: Vessel): ShipFrame {
         canvas: tel?.canvas[s.id] ? { flogging: tel.canvas[s.id]!.flogging, ratio: tel.canvas[s.id]!.ratio, letFly: !!st.letFly } : null,
       };
     }),
-    sections: cls.sections.map((sec) => ({
-      id: sec.id, mast: sec.mast, level: sec.level,
-      stress: tel?.sectionStress[sec.id] ?? 0, lost: !!ship.sectionsLost[sec.id],
-    })),
+    sections: cls.sections.map((sec) => {
+      const pressed = !!tel?.aback && cls.sails.some((sail) => {
+        const on = cls.sections.find((x) => x.id === sail.section);
+        return !!tel.aback![sail.id] && !!on && on.mast === sec.mast && on.level >= sec.level;
+      });
+      return {
+        id: sec.id, mast: sec.mast, level: sec.level,
+        stress: tel?.sectionStress[sec.id] ?? 0, lost: !!ship.sectionsLost[sec.id],
+        ...(pressed ? { fromAhead: true } : {}),
+      };
+    }),
     forces: JSON.parse(JSON.stringify(forces)) as ShipFrame["forces"],
     crew: {
       order: order ? describeOrder(order.spec) + runSoFar(v) : null,
