@@ -88,9 +88,10 @@ A new order is not finished until it has all of these:
 6. a live re-record of the recordings (`./scripts/test.sh live`);
 7. its help topic and player guide page.
 
-The game's own controls are not orders given aboard and stay typed commands: help, status and
-the other reports, pause, resume, go, next, wait, the time rates, autopause, dev, record, quit,
-and the working-up board's commands. Answers to an officer's question have their own reader
+The game's own controls are not orders given in the game and stay typed commands (the user,
+2026-12-07): pause, resume and the time rates (x1 to x100), and with them help, status and the
+other reports, go, next, wait, autopause, dev, record, quit, and the working-up board's
+commands. Answers to an officer's question have their own reader
 (`src/command/replies.ts`, offline then Jev).
 
 ### The Directive (the order as the game understands it)

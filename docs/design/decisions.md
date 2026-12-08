@@ -48,6 +48,34 @@ settled questions.
   5.93 knots at the pause became 4.59, and the overrun of 70 m became none.
 - **The watch has its own help topic,** `help watch`. The topic `station` is at the 45 lines a
   topic may have.
+## 2026-12-07 (every order understood: the user's answers to the plan)
+
+The user's answers to `every-order-understood.md`'s questions, the same evening. The plan is
+still waiting for its go-ahead to build.
+
+- **Every order given in the game goes through the parser.** The game's controls stay typed
+  commands: pause, resume and the time rates, and with them help, the reports, next, wait and the
+  board's commands.
+- **The ports stay shut until the guns are run out.** The sources put them up when the guns are
+  cast loose. The user's way costs nothing in the drill, and it keeps the rule about a port under
+  water in one place.
+- **Clearing for action takes 6 minutes for a skilled company, 8 for an average one, 12 for a raw
+  one.** This ship's company is skilled at it for now (6 minutes, from 10). The scale is in
+  `ships-company.md` and the roadmap.
+- **Casting loose from the sea lashings is part of clearing for action.** Running out is only
+  hauling a loaded gun out, in seconds. A round, as when firing, is the rate of fire, and a crack
+  crew may serve a lighter gun in about 40 s (left open until the sham fight).
+- **Each gun's charge is fresh or stale.** The guns are kept loaded at sea and the charge goes
+  stale. Skilled officers of the quarters draw the stale charges and load fresh while she clears
+  for action; unskilled ones would fire them and risk misfires. For now the officers are skilled,
+  so no misfire model is built: that goes into the skills plan. Why the state is modelled now: the
+  captain's new order to reload with fresh powder must be able to answer "All the guns are loaded
+  with fresh powder, sir."
+- **The great guns at a mark authorise four broadsides, counting the charge in the guns.** The
+  skilled officers quietly load fresh powder from the ship's stores and keep the damp for a lesser
+  exercise. The first lieutenant tells the captain so once, as colour, in this exercise only.
+- **The model's refusals are written by code**, so it cannot invent an officer or a fact again.
+
 ## 2026-12-07 (every order through the parser: the user's direction)
 
 From the user's session of the great guns at a mark that evening, in which "fire on the cask as

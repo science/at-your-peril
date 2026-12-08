@@ -176,38 +176,76 @@ Directive; its phrase lists go.
   the way an invented officer, fact or promise reaches the player, rather than asking the prompt
   once more not to.
 
-### 3. The guns at quarters, and running out
+### 3. The guns at sea, at quarters, and running out (the user's answers, 2026-12-07)
 
-- **The guns are kept loaded at sea,** both sides, from the ship's own magazine: a ship starts a
-  scenario with her guns housed loaded with round shot, as Douglas says they always were. "Load"
-  stays, to draw and reload with another shot.
-- **Clearing for action casts the guns loose,** every gun at once, within the time of clearing:
-  lashings off, tompions out, gear laid by, the ports triced up (the sources) or left shut
-  (decision 2). Casting loose takes about 90 s for an average crew, inside the ten minutes. "Cast
-  loose your guns" stays for exercising the guns without beating to quarters; after quarters it is
-  answered "The guns are cast loose, sir."
-- **"Run out your guns" hauls them out:** about 15 s on a level deck for an average crew, 8 for a
-  crack crew, longer to windward as she heels (about 25 to 30 s at 5 to 10 degrees, 45 at 15 or
-  more), and about 5 s more if the ports are shut. Today it is 30 s whatever the heel. Priming and
-  pointing follow as now.
-- **The rate of fire does not change.** A round (sponge, load, run out, point) keeps its present
-  times by training: 120 s for an average crew, 100 well drilled, 70 crack, which the great guns'
-  par and the fall of shot are tuned to. The seconds running out gives up go to loading, so only
-  the first shot comes sooner. The research's faster round (39 s at the *Excellent* in 1838, a
-  later and exceptional crew) is noted, not adopted.
-- **Clearing for action takes ten minutes, as now** (decision 3: Glascock's five or six for a
-  good frigate, by training, could replace it).
-- **The powder in the exercise.** The great guns at a mark issue three round shot for every gun of
-  one broadside, and the rules say that loading the other side means firing those too. With the
-  guns already loaded at sea, both broadsides hold a charge before the exercise begins. Proposed
-  (decision 4): the charge in each gun counts as the first of its three rounds, so the issue
-  becomes two more for each gun of one broadside; the exercise finishes when the issue is fired and
-  no gun fired in it holds a charge; the charges in the other side are drawn at the retreat and not
-  counted.
+Three words that are easy to run together, used in this plan as follows:
 
-Par for the great guns changes: the master and gunner's run no longer spends three minutes casting
-loose and loading on the way in. Golden hashes change for the great guns and for any scenario
-whose fixed orders beat to quarters; the rest must not change.
+- **securing and casting loose:** at sea a gun is housed and lashed for sea (breechings, muzzle
+  lashing, tompion in). Casting loose undoes all that. It is part of clearing for action.
+- **running out:** hauling a gun that is already loaded out through its port. Seconds.
+- **a round:** sponge, load, run out, point and fire, as when the guns are firing. The rate of
+  fire is a round's time, not running out's.
+
+**At sea.** Every scenario starts with the guns housed, lashed for sea and loaded, both sides, from
+the ship's own magazine, as Douglas says they always were. The charge in a gun at sea is **stale**:
+the sea air damps it. Today the guns start empty, despite a comment in `src/orders/guns.ts` that
+says they are housed loaded.
+
+**Fresh and stale charges.** Each gun's charge (`Charge` in `src/orders/guns.ts`, today the shot
+and whether it is blank) also records whether its powder is fresh. A charge loaded in the game is
+fresh, and a charge the ship had in her guns at sea is stale. Within a scenario nothing turns
+stale over time. Powder turning stale over days at sea belongs with voyages, in milestone 5.
+
+**Clearing for action** takes a time set by the company's drill at quarters (the user's figures):
+**6 minutes for a skilled company, 8 for an average one, 12 for a raw one.** This ship's company is
+skilled at quarters for now, so it is 6 minutes, down from today's 10. The scale goes into the
+skills plan (`ships-company.md`). In those minutes:
+
+- the guns are cast loose from their sea lashings, every gun at once;
+- **the officers of the quarters draw the stale charges and load fresh.** A skilled officer does
+  this while she clears for action. An unskilled one would leave the sea charges in and fire them,
+  and stale powder misfires more often. For now the officers of the quarters are highly skilled,
+  so they always reload fresh, and no stale charge is ever fired. The unskilled officer and the
+  misfire chance go into the skills plan, not into this work;
+- the ports stay shut (decision 2, agreed).
+
+**"Run out your guns"** opens the ports and hauls the guns out: about 15 s on a level deck for an
+average crew, 8 for a crack crew, longer to windward as she heels (about 25 to 30 s at 5 to 10
+degrees, 45 at 15 or more), and 5 s more for tricing up the shut ports. Today it is 30 s whatever
+the heel, and the order also casts loose and loads, which is where the three and four minutes came
+from. Priming and pointing follow as now.
+
+**"Cast loose your guns"** stays, for exercising the guns without beating to quarters. After
+quarters it is answered "The guns are cast loose, sir."
+
+**A new order: reload with fresh powder.** "Draw the charges and load fresh", "reload all guns
+with fresh powder", "reshot the guns". The guns holding a stale charge have it drawn and are
+loaded fresh, with the shot they hold. If none holds a stale charge: "All the guns are loaded with
+fresh powder, sir." Like every new order it is built through the parser, so it comes in step O3,
+not before.
+
+**The rate of fire** stays as it is for now: a round takes 120 s for an average crew, 100 well
+drilled, 70 crack, for the 18-pounder, and lighter guns are quicker by their drill factor (a crack
+9-pounder about 60 s). The user agrees that a crack crew can serve a lighter gun in about 40 s
+(the *Excellent*'s 39 s round, 1838, was a 32-pounder with a picked crew at the gunnery school). So
+the crack end of the scale may be too slow (decision 6).
+
+**The powder in the exercise (the user's answer).** Four broadsides are authorised, counting the
+charge already in the guns: the three rounds issued for every gun of one broadside (66 filled
+cartridges, as now), and the charge each gun holds. Because the officers of the quarters are
+skilled, they draw the damp sea charges and quietly load fresh powder from the ship's own magazine.
+So the ship fires four good rounds a gun, and the damp powder is kept for some less important
+exercise. The first lieutenant tells the captain so once, as a touch of colour in this exercise
+only, when she is cleared for action. The words are to be tuned in play, something like: "Cleared
+for action, sir. The gunner has drawn the sea charges and loaded fresh from our own stores; the
+damp powder will serve for a salute. Four good broadsides, sir, and I'd not trouble the Port
+Admiral with the particulars." The exercise finishes when the issue is fired and no gun that fired
+in it still holds a charge. The other side's charges are not part of it. The written orders say
+four broadsides, counting the charge in the guns.
+
+Par for the great guns changes: four rounds a gun instead of three, six minutes of clearing
+instead of ten, and no casting loose or loading on the way in. Golden hashes change for the great
+guns and for any scenario whose fixed orders beat to quarters. The rest must not change.
 
 ### 4. The first lieutenant offers to run out the guns
 
@@ -245,11 +283,13 @@ The new finding kind and its words; the answers to "fire as they bear" and "fire
 no gun is run out, or not at quarters. Tests in `test/orders/` and a REPL test of the journal's
 session: quarters, stand in, "fire as they bear", the question, "yes", the first gun.
 
-### O2. Loaded at sea, cast loose at quarters, running out alone
+### O2. Loaded at sea, cast loose and reloaded fresh at quarters, running out alone
 
-The guns housed loaded at the start of a scenario; clearing for action casts them loose; "run
-out" runs out only, by the crew's training and her heel; the ports as decided; the exercise's
-powder as decided. Golden: unchanged except the great guns and scenarios that beat to
+The guns housed loaded with stale charges at the start of a scenario; fresh and stale on each
+charge; clearing for action in 6 minutes, casting the guns loose and reloading them fresh; "run
+out" only runs out, by the crew's training and her heel, with the ports shut until then; the
+exercise's four broadsides and the first lieutenant's word about them. The order to reload fresh
+comes in O3, through the parser. Golden: unchanged except the great guns and scenarios that beat to
 quarters. Par for the great guns recomputed. `quarters.md`, `gunnery.md` (demo script step 2) and
 the help's "guns" topic say what quarters now does.
 
@@ -290,21 +330,35 @@ and in the plans that describe deck orders by their phrases (`the-hoy.md`, `quar
   order taken and the first lieutenant's question.
 - The great guns played through the REPL (`test/cli`) with the new quarters.
 
-## Decisions for the user
+## Decisions
 
-1. **Where the rule stops.** Recommended: the game's own controls (help, status, time, saves,
-   levels, the board) stay typed commands; every order given aboard goes through the parser.
-2. **The ports at quarters.** The sources have them triced up as the guns are cast loose; the user
-   has them shut until the guns are run out. Recommended: shut until run out, as the user has it,
-   with the 5 s of tricing up counted in running out. It costs nothing in the drill, it keeps the
-   rule that a port under water at the roll cannot be opened in one place (running out), and a
-   captain may well have kept them shut. The sources' way is noted here and in the reference.
-3. **Clearing for action:** keep ten minutes (recommended for now, since nothing else moves), or
-   take Glascock's "five or six minutes at most" as the time for a well-drilled frigate and scale
-   by training (about eight for an average crew).
-4. **The exercise's powder** with the guns loaded at sea: recommended, as in section 3, the charge
-   in each gun is its first round and the issue is the rest.
-5. **The model's refusals written by code.** Recommended.
+Answered by the user, 2026-12-07:
+
+1. **Where the rule stops:** every order given in the game goes through the parser. The game's
+   controls stay typed commands: pause, resume and the time rates (x1 to x100), and with them
+   help, status and the other reports, next, wait, autopause, dev, record, quit and the board's
+   commands.
+2. **The ports** stay shut until the guns are run out; tricing them up adds about 5 s to running
+   out.
+3. **Clearing for action:** 6 minutes for a skilled company, 8 for an average one, 12 for a raw
+   one. This ship's company is skilled at quarters for now (6 minutes); the scale goes into the
+   skills plan.
+4. **The exercise's powder:** four broadsides, counting the charge in the guns; the skilled
+   officers reload fresh at quarters, and the first lieutenant says so once (section 3).
+5. **The model's refusals are written by code.**
+
+Still open:
+
+6. **The crack end of the rate of fire.** A crack crew serves the 18-pounder in 70 s today, a
+   9-pounder in about 60. The user agrees about 40 s is possible for a lighter gun. Moving the
+   crack figure changes par and the fall of shot's tuning for crack crews only; the Apollo's
+   company is average at the guns (training 0.5), so nothing in the game today moves. Recommended:
+   settle it with D7 and the sham fight, where a crack crew first matters.
+7. **The company's skill.** The user describes this ship's company as skilled. In the code it is
+   average in every scenario (`AVERAGE_CREW`, training 0.5), which sets the sail handling and the
+   120 s round. Recommended: leave it average, and treat the 6-minute clearing and the officers'
+   reloading as a fixed standard for now, as the lookouts are (`ships-company.md`). Raising the
+   company's training would change the sailing and every par.
 
 ## Risks
 
@@ -323,5 +377,10 @@ and in the plans that describe deck orders by their phrases (`the-hoy.md`, `quar
 
 - Choosing a target among several ships, and engaging an enemy as a plan ("engage her", "rake
   her"): the sham fight and milestone 2.
-- Queries ("what's she making?") as a reply kind: `command-system.md` Part 1 lists them; not built
-  here.
+- Queries ("what's she making?") as a reply kind: `command-system.md` Part 1 lists them; built
+  here only for "what do you make of her?".
+- Misfires, and stale powder making them likelier: the skills plan (`ships-company.md`, the gun
+  crews' safety and the officers of the quarters). While the officers are skilled, no stale charge
+  is fired.
+- Powder turning stale over days at sea, and the gunner's care of it: voyages (milestone 5) and
+  the skills plan.

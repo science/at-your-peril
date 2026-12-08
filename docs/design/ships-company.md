@@ -111,6 +111,17 @@ the list honest and testable. Proposed skills, with the model each one feeds:
   `src/ship/guns.ts`). He advises opening fire, or opens it himself, with carronades beyond their
   reach, and the broadside falls short. Also how well he reads a broadside's fall and corrects it
   (`fall-of-shot.md`, F3). The user's decision, 2026-12-06: left out of gunnery, to come here.
+  **Drawing the sea charges** (the user, 2026-12-07; `every-order-understood.md`): the guns are
+  kept loaded at sea, and the sea air damps the charge. A skilled officer of the quarters draws the
+  stale charges and loads fresh while she clears for action; an unskilled one leaves them in and
+  fires them, and stale powder misfires more often (the gun crews' safety, above, and the gunner's
+  care of powder). Until the company is built the officers of the quarters are highly skilled and
+  always reload fresh, so no stale charge is fired and there is no misfire model yet. Its consumer,
+  when built: the misfire chance of a stale charge, and the time reloading adds to clearing.
+- **The company at quarters (clearing for action)** (the user, 2026-12-07): the time to clear for
+  action, casting the guns loose included, is **6 minutes for a skilled company, 8 for an average
+  one, 12 for a raw one**. Until the company is built this ship's company is skilled at it: a
+  fixed 6 minutes. The hook is `CLEAR_FOR_ACTION` in `src/orders/quarters.ts`.
 - **The marines:** musketry, boarding and repelling boarders.
 - **The boats' crews:** pulling speed, and a quiet approach (muffled oars) for cutting out.
 
