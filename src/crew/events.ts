@@ -10,6 +10,8 @@ export type CrewEvent =
   | { type: "ManoeuvrePhase"; kind: ManoeuvreKind; phase: string }
   | { type: "ManoeuvreCompleted"; kind: ManoeuvreKind }
   | { type: "MissedStays" }
+  /** She has gathered sternway outside any manoeuvre: the helm is put amidships (crew/master.ts). */
+  | { type: "HelmAmidships" }
   /** The master wears where he meant to tack, judging she would not stay (manoeuvres.ts, goAbout). */
   | { type: "WearsInstead" }
   | { type: "MarkReached" }

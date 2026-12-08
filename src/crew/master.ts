@@ -57,7 +57,19 @@ export interface CrewState {
   weatherliness: Weatherliness;
   /** A boat's crew (her class's `boat`): they tack and wear her as a boat. Left out for a ship. */
   boat?: boolean;
+  /** She has sternway and the helm is held amidships for it (said once, when it is put there). */
+  helmAmidships?: boolean;
 }
+
+/**
+ * With this much sternway (knots) the helm is put amidships and kept there until she has headway
+ * again (the user, 2026-12-08; Boyd, 1860: in sternway with the rudder over "much strain is
+ * brought on the braces and pintles", so "it is usual to secure the helm amidships":
+ * docs/references/sail-handling.md, section 7). Below it the helmsman shifts his helm, as he
+ * does to box her off. A manoeuvre has the helm to itself: going about and box-hauling use her
+ * sternway, and hove to her helm is a-lee.
+ */
+export const HELM_AMIDSHIPS_KN = 0.5;
 
 /** A speed of our own to hold (kn), his keeper, and the sail he may carry for it (the world refreshes it). */
 export interface SpeedTask { kn: number; keeper: SpeedKeeper; limits: KeepLimits }
@@ -129,6 +141,11 @@ export function stepCrew(crew: CrewState, ship: ShipState, env: Env, dt: number,
   if (crew.herCourse && !crew.manoeuvre) events.push(...stepMatchCourse(crew, crew.herCourse, ship, env));
   if (crew.speed && cls && !crew.manoeuvre) events.push(...keepSpeed(crew.speed.keeper, crew, ship, cls, env, crew.speed.kn * KNOT, dt, crew.speed.limits));
   steer(crew.helm, ship, env, dt, rng);
+  if (!crew.boat && !crew.manoeuvre && (ship.u < -HELM_AMIDSHIPS_KN * KNOT || (crew.helmAmidships && ship.u < 0))) {
+    ship.rudderCmd = 0;
+    if (!crew.helmAmidships) events.push({ type: "HelmAmidships" });
+    crew.helmAmidships = true;
+  } else crew.helmAmidships = false;
   return events;
 }
 

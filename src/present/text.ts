@@ -171,6 +171,7 @@ export function describeEvent(e: GameEvent, world: World): string | null {
       return call ? `“${call}”` : null;
     }
     case "WearsInstead": return "She'll not stay in this, sir: I'll wear her round.";
+    case "HelmAmidships": return "She has sternway, sir: the helm is amidships.";
     case "MissedStays": return pick(e.t, ["She's missed stays, sir! She's falling off on her former tack.", "She won't come round, sir. In irons!"]);
     case "ManoeuvreCompleted":
       return d.kind === "heave-to" ? "Hove to, sir." : null;
