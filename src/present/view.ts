@@ -12,7 +12,7 @@ import type { StationAt } from "../crew/station.ts";
 import { alongsideStage, type AlongsideTask } from "../crew/alongside.ts";
 import type { SpeedKeeper } from "../crew/speed-keeper.ts";
 import type { ShipState } from "../ship/types.ts";
-import { trackedVessel } from "../orders/tracked.ts";
+import { BOAT_HEIGHT, SHIP_HEIGHT, sightRange, trackedVessel } from "../orders/tracked.ts";
 import { isSet, presetSet, sectionName } from "../ship/ship.ts";
 import { beaufortForce, beaufortName } from "../weather/beaufort.ts";
 import { seaDescription } from "../weather/sea-state.ts";
@@ -91,8 +91,6 @@ export interface TrialView {
   mark?: { fired: number; hits: number };
 }
 
-/** How far off a buoy or boat can be made out in clear weather (m), by its height. */
-const sightRange = (height: number) => (height >= 5 ? 4 : 2.5) * NAUTICAL_MILE;
 const CABLE_M = NAUTICAL_MILE / 10;
 const byEye = (m: number) => {
   const c = m / CABLE_M;
@@ -247,9 +245,6 @@ function gunsWords(world: World): string {
   if (p) out += p.left > 0 ? `; ${p.blank ? "blank " : ""}powder for ${p.left} rounds of ${p.issued}` : `; no ${p.blank ? "blank " : ""}powder left`;
   return out;
 }
-
-/** A boat's masthead and a ship's, above the water (m), for how far off they are seen. */
-const BOAT_HEIGHT = 6, SHIP_HEIGHT = 40;
 
 /**
  * What is in sight, nearest first: the buoys and moored craft, and every other ship (our own boat away

@@ -765,9 +765,9 @@ function alongsideFrame(world: World, task: AlongsideTask, ship: ShipState): Alo
 }
 
 /** The master's reckoning of a vessel, carried on from his last sighting to now. */
-function estimateFrame(e: VesselEstimate, t: number): EstimateFrame | null {
-  const last = e.sightings[e.sightings.length - 1];
-  return e.ready && last
+function estimateFrame(e: VesselEstimate | undefined, t: number): EstimateFrame | null {
+  const last = e?.sightings[e.sightings.length - 1];
+  return e?.ready && last
     ? { x: e.x! + e.east! * (t - last.t), y: e.y! + e.north! * (t - last.t), east: e.east!, north: e.north!, speedKn: toKnots(e.speed!), course: e.course! }
     : null;
 }
@@ -777,7 +777,7 @@ function herCourseFrame(world: World, task: CourseTask | null): HerCourseFrame |
   return {
     vessel: task.vessel,
     name: trackedVessel(world, task.vessel)?.name ?? task.vessel,
-    estimate: estimateFrame(task.est, task.t),
+    estimate: estimateFrame(ours(world).crew.watch.on[task.vessel]?.est, ours(world).crew.watch.t),
     named: task.said === null ? null : Math.round(task.said),
     helm: task.pinched ? "full and by" : task.anchor !== null ? "her course" : "judging",
   };
@@ -785,7 +785,7 @@ function herCourseFrame(world: World, task: CourseTask | null): HerCourseFrame |
 
 function stationFrame(world: World, st: StationTask | null): StationFrame | null {
   if (!st) return null;
-  const estimate = estimateFrame(st.est, st.t);
+  const estimate = estimateFrame(ours(world).crew.watch.on[st.vessel]?.est, ours(world).crew.watch.t);
   return {
     vessel: st.vessel,
     name: trackedVessel(world, st.vessel)?.name ?? st.vessel,

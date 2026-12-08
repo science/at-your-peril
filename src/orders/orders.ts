@@ -11,7 +11,8 @@ import { NAUTICAL_MILE, toKnots } from "../core/units.ts";
 import type { ShipClass } from "../ship/types.ts";
 import { bestUpwind, measurePolar } from "../trials/sea-trials.ts";
 import { beatTo, endSpeed, holdSpeed, makeSail, orderHelm, orderManoeuvre, type Weatherliness } from "../crew/master.ts";
-import { endStation, keepStation, type Reckoning, type StationOrder } from "../crew/station.ts";
+import { endStation, keepStation, type StationOrder } from "../crew/station.ts";
+import { askAnew, type SpeedKeeper } from "../crew/speed-keeper.ts";
 import { matchCourse } from "../crew/match-course.ts";
 import { trackedVessel, weatherSide } from "./tracked.ts";
 import { stationLimits } from "./judgement.ts";
@@ -38,10 +39,13 @@ export function issueOrder(world: World, spec: OrderSpec, v: Vessel = ours(world
   const { crew, ship, cls } = v;
   const mine = isOurs(world, v);
   const env = envOf(world);
+  // One speed order after another (a speed of our own, or matching a vessel's): the master's sail work passes from the
+  // one to the next, the sails as he has them spilled, and he judges the new speed at once (the-watch-on-vessels.md, V4).
+  const carried = isSpeedOrder(spec) ? takeKeeper(world, v, spec) : null;
   // A speed of our own ends with any sail order, and with whatever works the sails itself (a station, laying aboard, heaving to).
   const endsSpeed = isSailOrder(spec) || spec.kind === "keep-station" || spec.kind === "lay-aboard" || spec.kind === "heave-to";
   if (crew.speed && endsSpeed) stopSpeed(v);
-  if (spec.kind === "keep-station") return keepStationOrder(world, v, order, spec);
+  if (spec.kind === "keep-station") return keepStationOrder(world, v, order, spec, carried);
   // Any sail order ends a station (filling or shivering a sail by hand too): the sail is the captain's again. A helm
   // order ends one the master cons; laying aboard and heaving to end any, for they work the sails themselves. The
   // drum beating to quarters or the retreat leaves it be.
@@ -53,7 +57,7 @@ export function issueOrder(world: World, spec: OrderSpec, v: Vessel = ours(world
     // The helm stays as it is; the sail is the master's until another sail order.
     if (v.sailOrder) v.sailOrder.status = "belayed";
     v.sailOrder = order;
-    holdSpeed(crew, spec.kn, stationLimits(world, v));
+    holdSpeed(crew, spec.kn, stationLimits(world, v), carried);
     return order;
   }
   if (spec.kind === "fill") {
@@ -187,13 +191,10 @@ export function issueOrder(world: World, spec: OrderSpec, v: Vessel = ours(world
 /** Following a vessel's motions, the officer of the watch is this late with the helm (s). */
 export const WATCH_LATE = 30;
 
-function keepStationOrder(world: World, v: Vessel, order: Order, spec: Extract<OrderSpec, { kind: "keep-station" }>): Order {
+function keepStationOrder(world: World, v: Vessel, order: Order, spec: Extract<OrderSpec, { kind: "keep-station" }>, carried: SpeedKeeper | null = null): Order {
   const { crew, ship } = v;
   const target = trackedVessel(world, spec.target);
   if (!target) throw new Error(`${spec.target} is no vessel to keep station on`);
-  // His reckoning of her so far: the station's, or (steering her course) the one he steers by, which the two then share.
-  const hers = crew.herCourse?.vessel === spec.target ? crew.herCourse : null;
-  const before: Reckoning | null = crew.station ?? (hers && { vessel: hers.vessel, est: hers.est, track: [], judged: false, t: hers.t });
   const st = crew.station;
   if (spec.mode === "match" && st && !st.conned && st.vessel === spec.target) {
     // A change of the speed asked against the same vessel ("half a knot on her", then "match her
@@ -204,7 +205,7 @@ function keepStationOrder(world: World, v: Vessel, order: Order, spec: Extract<O
     if (spec.gainKn !== undefined) st.gainKn = spec.gainKn;
     else delete st.gainKn;
     delete st.ahead; // the distance he holds is the one he sees now
-    st.keeper.took = false; // and he looks once more at whether her sail suits the speed now asked
+    askAnew(st.keeper); // and he judges the speed now asked at once, and looks once more at whether her sail suits it
     return order;
   }
   if (crew.station) stopStation(world, v);
@@ -230,8 +231,37 @@ function keepStationOrder(world: World, v: Vessel, order: Order, spec: Extract<O
   if (spec.rateKn !== undefined) s.rateKn = spec.rateKn;
   if (spec.until !== undefined) s.until = spec.until;
   if (spec.gainKn !== undefined && spec.mode === "match") s.gainKn = spec.gainKn;
-  keepStation(crew, s, target, stationLimits(world, v), before);
+  keepStation(crew, s, target, stationLimits(world, v), carried);
   return order;
+}
+
+/** A speed order: a speed of our own, or matching a vessel's (with so much over or under it). The helm stays the captain's. */
+function isSpeedOrder(spec: OrderSpec): boolean {
+  return spec.kind === "keep-speed" || (spec.kind === "keep-station" && spec.mode === "match");
+}
+
+/**
+ * A speed order follows another: the master's speed keeper, taken from the work that is ending
+ * (which ends here, its order belayed, with no sail filled), to go on under the new order. Null if
+ * no speed order was in force, or if the new one only changes the speed asked of the vessel he is
+ * already matching (`keepStationOrder` does that in place).
+ */
+function takeKeeper(world: World, v: Vessel, spec: OrderSpec): SpeedKeeper | null {
+  const { crew } = v;
+  if (crew.speed) {
+    const keeper = crew.speed.keeper;
+    crew.speed = null;
+    if (v.sailOrder?.spec.kind === "keep-speed" && v.sailOrder.status === "active") { v.sailOrder.status = "belayed"; v.sailOrder = null; }
+    askAnew(keeper);
+    return keeper;
+  }
+  const st = crew.station;
+  if (!st || st.conned) return null;
+  if (spec.kind === "keep-station" && st.vessel === spec.target) return null;
+  const keeper = st.keeper;
+  stopStation(world, v, true);
+  askAnew(keeper);
+  return keeper;
 }
 
 /**
@@ -254,11 +284,14 @@ export function stopSpeed(v: Vessel): void {
   if (v.sailOrder?.spec.kind === "keep-speed" && v.sailOrder.status === "active") { v.sailOrder.status = "belayed"; v.sailOrder = null; }
 }
 
-/** The master's station ends: the sails he spilled are filled; if he was conning, she holds her heading. */
-export function stopStation(world: World, v: Vessel): void {
+/**
+ * The master's station ends: the sails he spilled are filled (unless another speed order takes his
+ * sail work on, `keep`); if he was conning, she holds her heading.
+ */
+export function stopStation(world: World, v: Vessel, keep = false): void {
   const st = v.crew.station;
   if (!st) return;
-  endStation(v.crew, v.ship);
+  endStation(v.crew, v.ship, keep);
   const o = st.conned ? v.order : v.sailOrder;
   if (o?.spec.kind === "keep-station" && o.status === "active") {
     o.status = "belayed";

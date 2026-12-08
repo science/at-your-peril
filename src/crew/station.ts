@@ -12,18 +12,19 @@
  * - **Close and separate:** a station on the line from her to us, sliding in or out along it at
  *   the rate given until the distance given, and kept there.
  *
- * He works only from his sightings of her (`estimate.ts`): until he has her speed (about a minute)
- * he leaves the helm and the sail as they are. Her speed is held by the speed keeper.
+ * He works only from the watch's reckoning of her (`watch.ts`, `estimate.ts`): while the watch has
+ * no figure for her yet (a vessel only just in sight) he leaves the helm and the sail as they are.
+ * Her speed is held by the speed keeper.
  */
 import { norm180, norm360, toDeg } from "../core/angles.ts";
 import { CABLE, KNOT, toKnots } from "../core/units.ts";
 import type { Env } from "../sailing/step.ts";
 import type { ShipClass, ShipState } from "../ship/types.ts";
 import { steerCourse } from "./alongside.ts";
-import { createEstimate, observe, type VesselEstimate } from "./estimate.ts";
 import type { CrewEvent } from "./events.ts";
 import type { CrewState } from "./master.ts";
 import { createKeeper, keepSpeed, nearlyUp, release, type KeepLimits, type SpeedKeeper } from "./speed-keeper.ts";
+import { reckonedPlace, reckoningOf } from "./watch.ts";
 
 export type StationMode = "match" | "station" | "close" | "separate";
 /**
@@ -55,7 +56,6 @@ export interface StationTarget { id: string; x: number; y: number; heading: numb
 export interface StationTask extends StationOrder {
   target: StationTarget;
   limits: KeepLimits;
-  est: VesselEstimate;
   keeper: SpeedKeeper;
   /** Conned by the master (all but matching her speed). */
   conned: boolean;
@@ -66,13 +66,11 @@ export interface StationTask extends StationOrder {
   range?: number;
   /** Which of her frames the line was taken in: her course (under way) or her heading (lying still). */
   frame?: "course" | "heading";
-  /** Her track, as he has put her: for a station astern on it. */
-  track: { x: number; y: number; t: number }[];
   /** For a late hand: where the station astern was and how it moved, moment by moment, as far back as he is late. */
   wake?: { t: number; x: number; y: number; east: number; north: number }[];
+  /** He has given the captain her figure for this order (or had given it lately: `watch.ts`, `Reckoning.said`). */
   judged: boolean;
   reported: boolean;
-  t: number;
   /** Conning: he is nearly up with the station, and chooses the sail for holding her speed there, not for getting there. */
   near?: boolean;
   /** On station by a vessel lying still: he will heave to there (the crew starts it, crew/master.ts). */
@@ -83,9 +81,6 @@ export interface StationTask extends StationOrder {
   view: { point: { x: number; y: number } | null; want: number };
 }
 
-/** His reckoning of a vessel so far, which a new station on her takes over: from the station before, or from steering her course. */
-export type Reckoning = Pick<StationTask, "vessel" | "est" | "track" | "judged" | "t">;
-
 /** Moving the station toward her, the most it runs ahead of the frigate (m). */
 const LEAD = CABLE;
 const K_MATCH = 1 / 60, MAX_MATCH_KN = 1; // per s; the most he adds or takes off for the drift
@@ -94,33 +89,40 @@ const MIN_WAY_KN = 1; // along her course, the least way he keeps when dropping 
 const MOST_OFF = 60; // deg: the most he turns off her course to reach the station
 const BEST_KN = 4, EASE_KN = 0.5, EASE_OVER = 3 * CABLE; // closing with no rate: up to 4 knots, easing to half a knot at the end
 const CROSS_ASTERN = 60; // m: passing from one side of her to the other, he goes this far under her stern
-const TRACK_EVERY = 10; // s between points of her track
 const LIE_TO_KN = 2; // the most way on her when she heaves to by a vessel lying still
 
+/** How long the figure he gave the captain for a vessel stands (s), unless it has changed: a new order within it does not have him say it again. */
+export const SAID_STANDS = 120;
+const SAID_KN = 0.25, SAID_DEG = 11.25; // changed by a quarter knot or a point, he says it again
+
+/** Whether the master told the captain this figure for her lately: then he does not say it again. */
+export function toldLately(said: { t: number; speedKn: number; course: number } | null, now: number, speedKn: number, course: number): boolean {
+  if (!said || now - said.t > SAID_STANDS) return false;
+  if (Math.abs(said.speedKn - speedKn) > SAID_KN) return false;
+  return speedKn < 0.75 || Math.abs(norm180(said.course - course)) < SAID_DEG;
+}
+
 /**
- * Keep station on a vessel. `before`, the station he kept until now: on the same vessel, he keeps
- * his reckoning of her (his sightings, her track, the figure he gave) and does not start afresh.
+ * Keep station on a vessel. His reckoning of her is the watch's: he has it already if she has been
+ * in sight a while. `keeper`: the sail work of the speed order before, which goes on.
  */
-export function keepStation(crew: CrewState, order: StationOrder, target: StationTarget, limits: KeepLimits, before: Reckoning | null = null): StationTask {
+export function keepStation(crew: CrewState, order: StationOrder, target: StationTarget, limits: KeepLimits, keeper: SpeedKeeper | null = null): StationTask {
   const conned = order.mode !== "match";
   if (conned) { crew.task = null; crew.route = null; crew.herCourse = null; }
-  const task: StationTask = { ...order, target, limits, est: createEstimate(), keeper: createKeeper(), conned, track: [], judged: false, reported: false, t: 0, view: { point: null, want: 0 } };
-  if (before?.vessel === order.vessel) Object.assign(task, { est: before.est, track: before.track, judged: before.judged, t: before.t });
+  const task: StationTask = { ...order, target, limits, keeper: keeper ?? createKeeper(), conned, judged: false, reported: false, view: { point: null, want: 0 } };
   crew.station = task;
   return task;
 }
 
-/** His work is done or ended: every sail he spilled is filled. */
-export function endStation(crew: CrewState, ship: ShipState): void {
-  if (crew.station) release(ship, crew.station.keeper);
+/** His work is done or ended: every sail he spilled is filled, unless another speed order takes the sail work on (`keep`). */
+export function endStation(crew: CrewState, ship: ShipState, keep = false): void {
+  if (crew.station && !keep) release(ship, crew.station.keeper);
   crew.station = null;
 }
 
 /** One step of keeping station. */
 export function stepStation(crew: CrewState, task: StationTask, ship: ShipState, cls: ShipClass, env: Env, dt: number): CrewEvent[] {
-  task.t += dt;
-  observe(task.est, task.t, ship, task.target);
-  const est = task.est;
+  const watch = crew.watch, reck = reckoningOf(watch, task.vessel), est = reck.est, now = watch.t;
   if (!task.conned && task.ahead === undefined) {
     // Matching her speed: the distance he holds is the one he sees when he is told, not the one a minute later when he has her figure.
     const H0 = (ship.heading * Math.PI) / 180;
@@ -130,20 +132,19 @@ export function stepStation(crew: CrewState, task: StationTask, ship: ShipState,
   const events: CrewEvent[] = [];
   if (!task.judged) {
     task.judged = true;
-    events.push({ type: "VesselJudged", speedKn: Math.round(toKnots(est.speed!) * 4) / 4, course: Math.round(est.course!) });
+    const speedKn = Math.round(toKnots(est.speed!) * 4) / 4, course = Math.round(est.course!);
+    if (!toldLately(reck.said, now, speedKn, course)) {
+      reck.said = { t: now, speedKn, course };
+      events.push({ type: "VesselJudged", speedKn, course });
+    }
   }
   // Where he reckons she is now, her way, and her frame (her course; her heading if she lies still).
-  const last = est.sightings[est.sightings.length - 1]!;
-  const her = { x: est.x! + est.east! * (task.t - last.t), y: est.y! + est.north! * (task.t - last.t) };
+  const her = reckonedPlace(reck, now);
   const v = { x: est.east!, y: est.north! };
   const course = est.speed! > 0.5 * KNOT ? est.course! : task.target.heading;
   const C = (course * Math.PI) / 180, f = { x: Math.sin(C), y: Math.cos(C) }, s = { x: Math.cos(C), y: -Math.sin(C) };
   const offset = { ahead: (ship.x - her.x) * f.x + (ship.y - her.y) * f.y, starboard: (ship.x - her.x) * s.x + (ship.y - her.y) * s.y };
   const range = Math.hypot(offset.ahead, offset.starboard);
-  if (task.t - (task.track[task.track.length - 1]?.t ?? -Infinity) >= TRACK_EVERY) {
-    task.track.push({ ...her, t: task.t });
-    if (task.track.length > 400) task.track.shift();
-  }
   const H = (ship.heading * Math.PI) / 180, h = { x: Math.sin(H), y: Math.cos(H) };
 
   if (!task.conned) {
@@ -189,15 +190,15 @@ export function stepStation(crew: CrewState, task: StationTask, ship: ShipState,
     if (moving) { const w = sign * rateKn * KNOT; base = { x: v.x + (f.x * l.ahead + s.x * l.starboard) * w, y: v.y + (f.y * l.ahead + s.y * l.starboard) * w }; }
   } else if (task.at && "astern" in task.at) {
     distance = task.at.astern;
-    const p = astern(task.track, her, f, task.at.astern);
+    const p = astern(reck.track, her, f, task.at.astern);
     point = p.point;
     const sp = est.speed!;
     base = { x: p.dir.x * sp, y: p.dir.y * sp };
     if (task.late) {
       const wake = (task.wake ??= []);
-      wake.push({ t: task.t, x: point.x, y: point.y, east: base.x, north: base.y });
-      while (wake.length > 1 && wake[1]!.t <= task.t - task.late) wake.shift();
-      const then = wake[0]!, since = task.t - then.t;
+      wake.push({ t: now, x: point.x, y: point.y, east: base.x, north: base.y });
+      while (wake.length > 1 && wake[1]!.t <= now - task.late) wake.shift();
+      const then = wake[0]!, since = now - then.t;
       point = { x: then.x + then.east * since, y: then.y + then.north * since };
       base = { x: then.east, y: then.north };
     }

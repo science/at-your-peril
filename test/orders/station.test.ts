@@ -86,7 +86,7 @@ describe("keep station, close, separate: the master cons", () => {
     const first = sail(w, 120);
     expect(first.filter((e) => e.type === "VesselJudged")).toHaveLength(1);
     issueOrder(w, keep("station", { at: { bearing: -90, range: CABLE / 2 } }));
-    expect(ours(w).crew.station!.est.ready).toBe(true);
+    expect(ours(w).crew.watch.on.hoy!.est.ready).toBe(true);
     expect(sail(w, 120).filter((e) => e.type === "VesselJudged")).toHaveLength(0);
   });
 

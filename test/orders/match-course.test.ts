@@ -90,8 +90,7 @@ describe("steer her course: a standing helm order", () => {
     issueOrder(w, { kind: "keep-station", target: "hoy", name: "the hoy", mode: "match" });
     expect(ours(w).crew.herCourse).not.toBeNull();
     expect(ours(w).order).toBe(o);
-    expect(ours(w).crew.station!.est).toBe(ours(w).crew.herCourse!.est); // one reckoning of her: he has her speed already
-    expect(ours(w).crew.station!.est.ready).toBe(true);
+    expect(ours(w).crew.watch.on.hoy!.est.ready).toBe(true); // the watch's one reckoning of her: he has her speed already
   });
 
   it("it ends a station the master cons, and leaves his matching of her speed", () => {

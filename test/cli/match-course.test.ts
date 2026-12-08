@@ -38,7 +38,7 @@ describe("match course with the hoy, played through the REPL", () => {
     // The order as the user typed it, with the hoy still coming round from her buoy: understood offline, acknowledged
     // in the master's words. He steers after her at once, and names her course only when she is steady on it.
     const from = log.length;
-    expect(say(s, "match course with the hoy", log)).toEqual(["Steer the hoy's course, aye aye, sir."]);
+    expect(say(s, "match course with the hoy", log)).toEqual(["Steer the hoy's course, aye aye, sir. She is making next to no way."]); // what the watch makes of her: she has only just slipped
     expect(say(s, "status", log).join("\n")).toMatch(/Orders: steer the hoy's course/);
     until(s, "next 1", () => has(log, /Steering the hoy's course, sir: /, from), log, 6);
     expect(log.slice(from).filter((l) => /Steering the hoy's course|I follow her/.test(l))).toEqual(["[08:06] Steering the hoy's course, sir: W by N."]);
@@ -48,9 +48,9 @@ describe("match course with the hoy, played through the REPL", () => {
     expect(has(log, /Steady, sir/, from)).toBe(false);
 
     // Her speed as well: the sail order beside the helm order, on the reckoning he already has.
-    expect(say(s, "match course and speed with the hoy", log)).toEqual(["Match the hoy's speed, aye aye, sir. And steer the hoy's course."]);
+    expect(say(s, "match course and speed with the hoy", log)[0]).toMatch(/^Match the hoy's speed, aye aye, sir\. And steer the hoy's course\. I make her [a-z ]+ knots, steering W by N\.$/);
     expect(say(s, "status", log).join("\n")).toMatch(/Orders: steer the hoy's course; match the hoy's speed/);
-    expect(ours(w).crew.station?.est.ready).toBe(true);
+    expect(ours(w).crew.watch.on.hoy?.est.ready).toBe(true);
 
     // The captain takes the helm back: he leaves off steering her course, and still matches her speed.
     say(s, "steer 270", log);

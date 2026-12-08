@@ -17,7 +17,8 @@ import { commandBoat, meantClose, type BoatOfficer, type Said } from "./boat-off
 import { createBoats, type BoatsState } from "../crew/boats.ts";
 import { GENTLE_KN, HARD_KN } from "../exercise/exercise.ts";
 import { sideToLay, stopStation, targetOf } from "./orders.ts";
-import { trackedVessel } from "./tracked.ts";
+import { trackedVessel, vesselsInSight } from "./tracked.ts";
+import { dropReckoning, sightingDue } from "../crew/watch.ts";
 import { endStation } from "../crew/station.ts";
 import { stepSignals, type Hoist } from "./signals.ts";
 import { stepMidshipman } from "./midshipman.ts";
@@ -326,6 +327,7 @@ export function stepWorld(world: World): GameEvent[] {
   followQuarry(world, me, env);
   followStation(world, me);
   followCourse(world, me);
+  keepWatch(world, me);
   // Holding a speed of our own: the sail he may carry for it, as the wind and the course stand now.
   if (me.crew.speed && Math.floor(world.t / STATION_LIMITS_EVERY) !== Math.floor((world.t - DT) / STATION_LIMITS_EVERY)) me.crew.speed.limits = stationLimits(world, me);
   const crewEvents = stepCrew(me.crew, me.ship, env, DT, world.rng, me.cls);
@@ -440,6 +442,21 @@ function followStation(world: World, v: Vessel): void {
   }
   st.target = target;
   if (Math.floor(world.t / STATION_LIMITS_EVERY) !== Math.floor((world.t - DT) / STATION_LIMITS_EVERY)) st.limits = stationLimits(world, v);
+}
+
+/**
+ * The watch on vessels (`src/crew/watch.ts`): when sightings are about to be taken, what is in
+ * sight and where. A vessel no longer in sight (lost, made fast alongside, hoisted in) and with no
+ * order about her has her reckoning dropped.
+ */
+function keepWatch(world: World, v: Vessel): void {
+  const watch = v.crew.watch;
+  if (!sightingDue(watch, DT)) return;
+  watch.inSight = vesselsInSight(world, v);
+  for (const id of Object.keys(watch.on)) {
+    if (v.crew.station?.vessel === id || v.crew.herCourse?.vessel === id) continue;
+    if (!watch.inSight.some((s) => s.id === id)) dropReckoning(watch, id);
+  }
 }
 
 /** Steering a vessel's course: the master watches her as she goes; when she is made fast alongside or lost, the order is done and the frigate holds her head. */

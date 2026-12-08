@@ -126,6 +126,24 @@ function vesselName(world: World, id: unknown): string {
 
 export { knotsWords };
 
+/** A wait as the master says it: "half a minute", "a minute and a half", "three minutes". */
+export function waitWords(seconds: number): string {
+  if (seconds <= 15) return "a few seconds";
+  if (seconds <= 30) return "half a minute";
+  if (seconds <= 45) return "three quarters of a minute";
+  if (seconds <= 60) return "a minute";
+  if (seconds <= 90) return "a minute and a half";
+  return minutesWords(Math.ceil(seconds / 60) * 60);
+}
+
+/** What the watch has of a vessel, as the master says it after an order about her or in answer to the captain's question. */
+export function figureWords(f: { speedKn: number; course: number } | { wait: number }): string {
+  if ("wait" in f) return `I shall have her course and speed in ${waitWords(f.wait)}.`;
+  // Under three quarters of a knot (lying to, or just under way) her course is not to be had from her bearings.
+  if (f.speedKn < 0.75) return "She is making next to no way.";
+  return `I make her ${knotsWords(f.speedKn)}, steering ${compassName(f.course)}.`;
+}
+
 const DECK_NAMES: Record<string, string> = { upper: "main deck", quarterdeck: "quarterdeck" };
 
 /** The officer of the quarters on a broadside's fall (fall-of-shot.md, F4), the umpire's call for blank powder. */

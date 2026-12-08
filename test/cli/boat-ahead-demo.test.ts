@@ -50,14 +50,15 @@ describe("the boat ahead, played through the REPL", () => {
     expect(say(s, "away the cutter, lead us", log)).toMatch(/^Away the cutter, aye aye, sir\./);
     expect(until(s, "wait 1", /The cutter's away, sir\./, log, 5)).toBe(true);
     let from = log.length;
-    expect(say(s, "keep station two cables astern of the cutter", log)).toBe("Keep station 2 cables astern of the cutter, aye aye, sir.");
+    expect(say(s, "keep station two cables astern of the cutter", log)).toBe("Keep station 2 cables astern of the cutter, aye aye, sir. I shall have her course and speed in a few seconds."); // she is only just away, and the watch has had her in sight under a minute
 
     // 4. Her first signal: hailed by the lookout, read and answered by the signal midshipman, and carried out.
     expect(until(s, "wait 1", /preparative is down, sir: she alters course\./, log, 20)).toBe(true);
     expect(has(log, /Lookout: Deck there! The cutter's made a signal\./, from)).toBe(true);
     expect(has(log, /Signal midshipman: Signal from the cutter, sir: number \d\d, alter course in succession, \w+ points to (starboard|larboard)\. I have answered it\./, from)).toBe(true);
     // The officer of the watch may have her after that: "follow her motions".
-    expect(say(s, "follow her motions", log)).toBe("Follow the cutter's motions, 2 cables astern of her, aye aye, sir.");
+    // With the order, what the watch makes of her now (some minutes since the master last said it).
+    expect(say(s, "follow her motions", log)).toMatch(/^Follow the cutter's motions, 2 cables astern of her, aye aye, sir\. I make her [a-z ]+ knots, steering [NSEW][A-Za-z ]*\.$/);
     expect(say(s, "course", log)).toMatch(/1\. lying to by the mark boat, hoist out the cutter \(10 minutes 30 seconds\), and send her away \(away\)\n {2}2\. follow her two cables astern, turning where she turns, and answer her signals \((in|out of) station now; .* out of it in \d+ minutes/);
 
     // 5. Her course completed: number 70, and she lowers her sails. Recall her; the ship lies to astern of her.

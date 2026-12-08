@@ -62,24 +62,28 @@ describe("alongside by hand, played through the REPL", () => {
     expect(ex.progress.started).toBe(true);
     expect(has(/The hoy has slipped her buoy/)).toBe(true);
 
-    // 2. Her course and her speed, in one order. He names both, and reports each when he has it.
+    // 2. Her course and her speed, in one order. He names both, and says what the watch makes of her: she has
+    // slipped four minutes since and is still gathering her way, and his figure is a little behind her.
     run(BY_HAND_AT);
     const byHand = log.length, stopsBefore = stops.length;
-    expect(say("match course and speed with the hoy")).toBe("Match the hoy's speed, aye aye, sir. And steer the hoy's course.");
+    expect(say("match course and speed with the hoy")).toBe("Match the hoy's speed, aye aye, sir. And steer the hoy's course. I make her three and three quarters knots, steering W by N.");
     expect(until(() => lies().heads < 8, 200)).toBe(true);
-    expect(has(/I make the hoy four knots, sir, steering W by N\./, byHand)).toBe(true);
     expect(has(/Steering the hoy's course, sir: W by N\./, byHand)).toBe(true);
-    // She has passed under the hoy's stern in the turn, and lies on her larboard quarter.
-    expect(lies().ahead).toBeLessThan(-30);
+    // The watch had her figure when the order was given (the-watch-on-vessels.md), so he turned at once, and she
+    // lies on the hoy's weather quarter, a few lengths off. (When he first waited 45 seconds for her figure she ran
+    // on under the hoy's stern, and came round on her lee quarter.)
+    expect(lies().ahead).toBeLessThan(-15);
+    const me = ours(w).ship, her = trackedVessel(w, "hoy")!, h = (her.heading * Math.PI) / 180;
+    expect((me.x - her.x) * Math.cos(h) - (me.y - her.y) * Math.sin(h)).toBeGreaterThan(10); // to starboard of her: she is on our larboard hand
 
-    // 3. Half a knot over her speed, and the helm six degrees toward her: she gains and closes together.
+    // 3. Half a knot over her speed, and the helm four degrees toward her: she gains and closes together.
     expect(say("give us half a knot on her")).toBe("Half a knot over the hoy's speed, aye aye, sir.");
-    expect(say("starboard 6")).toBe("Aye aye, sir. I leave off steering the hoy's course.");
+    expect(say("larboard 4")).toBe("Aye aye, sir. I leave off steering the hoy's course.");
     expect(ours(w).crew.station?.gainKn).toBe(0.5);
 
     // 4. Abreast of her: her speed again. The master goes on from the sails as he has them.
     expect(until(() => lies().ahead >= -5, 600)).toBe(true);
-    expect(say("match her speed")).toBe("Match the hoy's speed, aye aye, sir.");
+    expect(say("match her speed")).toMatch(/^Match the hoy's speed, aye aye, sir\.( I make her four knots, steering W by N\.)?$/);
 
     // 5. Grapple her when she is within reach. Refused, he says why, and the captain asks again.
     let away = false;

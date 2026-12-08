@@ -15,7 +15,8 @@ import { carryOutBelay, readBelay, readBelayAnswer, type BelayAsk } from "./bela
 import { compileDirective } from "../orders/compile.ts";
 import type { GameEvent, World } from "../orders/world.ts";
 import type { OrderSpec } from "../orders/types.ts";
-import { describeEvent, duration, FINDING_NAMES, inquiryQuestion, inquiryWords, progressReport, shipsTime, statusLine } from "../present/text.ts";
+import { describeEvent, duration, figureWords, FINDING_NAMES, inquiryQuestion, inquiryWords, progressReport, shipsTime, statusLine } from "../present/text.ts";
+import { figureWithOrder } from "../orders/tracked.ts";
 import { answerQuestion, closeInquiry, questionOrders, REPLY_KINDS, speakFreely, type ReplyKind } from "../orders/officers.ts";
 import { interpretReply, isSpeakFreely, replyOffline } from "../command/replies.ts";
 import type { JournalRow } from "./journal.ts";
@@ -444,7 +445,7 @@ function isCommand(s: Session, cmd: string, rest: string[], arg: string, asked: 
   if ((alone && (cmd === "board" || cmd === "abandon")) || (cmd === "begin" && !alone)) return true;
   if (cmd === "letters" && (alone || (rest.length === 1 && rest[0] === "all"))) return true;
   if (endsTheDay(cmd, rest)) return true;
-  if (isDeckOrder([cmd, ...rest].join(" "))) return true;
+  if (isDeckOrder([cmd, ...rest].join(" "), s.clock.world)) return true;
   if (/^x\d+$/.test(cmd) && alone) return true;
   if ((cmd === "next" || cmd === "wait") && count) return true;
   if (cmd === "dev" && (alone || (rest.length === 1 && ["on", "off"].includes(rest[0]!)))) return true;
@@ -703,9 +704,13 @@ function issueAndSay(world: World, specs: OrderSpec[]): string {
   const lying = ours(world).crew.manoeuvre?.kind === "heave-to";
   issueOrders(world, specs);
   const acknowledged = acknowledge(first, world, canvas);
-  const said = !alongside ? acknowledged
+  // An order about a vessel: the master says what the watch makes of her, or how long until it has her figure.
+  const about = specs.slice(0, alongside ? 2 : 1).find((x) => x.kind === "keep-station" || x.kind === "match-course");
+  const figure = about && (about.kind === "keep-station" || about.kind === "match-course") ? figureWithOrder(world, about.target) : null;
+  const her = figure ? ` ${figureWords(figure)}` : "";
+  const said = (!alongside ? acknowledged
     : first.kind === "make-sail" ? acknowledged.replace(/\.$/, `, and ${alongside}.`)
-    : `${acknowledged} And ${alongside}.`;
+    : `${acknowledged} And ${alongside}.`) + her;
   if (!lying || !isSailOrder(first)) return said;
   if (!ours(world).crew.manoeuvre) {
     if (alongside) return `${acknowledged} Fill away, and ${alongside}.`;

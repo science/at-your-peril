@@ -132,6 +132,21 @@ export function createKeeper(ladder: readonly SpillStep[] = STATION_LADDER, timi
   return { ladder, ...timing, rung: 0, pending: null, changedAt: -timing.settle, pinnedSince: null, cannot: null, rightSince: null, seen: {}, took: false, deep: 0, working: false, lastU: null, accel: 0, t: 0 };
 }
 
+/**
+ * Another speed is asked of him (docs/design/the-watch-on-vessels.md, V4): he goes on from the
+ * sails as he has them and judges the new speed at once. The pause after a change of sail is for
+ * judging that change; a new order is a new question. A change he had given and the hands had not
+ * yet made was for the old speed, and is dropped. He looks once more at whether the sail suits.
+ */
+export function askAnew(k: SpeedKeeper): void {
+  k.pending = null;
+  k.changedAt = Math.min(k.changedAt, k.t - k.settle);
+  k.took = false;
+  k.pinnedSince = null;
+  k.rightSince = null;
+  k.cannot = null;
+}
+
 /** Where her speed is going (m/s): what he judges her by. */
 export function headingFor(k: SpeedKeeper, u: number): number {
   return u + ANSWER * k.accel;

@@ -1,13 +1,13 @@
 /**
  * Steering a vessel's course (docs/design/alongside-by-hand.md, A5): "match course with the hoy".
  *
- * The master makes out her course from his sightings of her (`estimate.ts`) and keeps the frigate's
+ * The master has her course from the watch's reckoning of her (`watch.ts`, `estimate.ts`) and keeps the frigate's
  * helm on it, naming it once she is steady on it. When she alters, his figure comes round with her
  * over the next minute and the helm follows it; once she is steady on a course a point or more from
  * the last he named, he names the new one. It is a helm order and holds no station: at another
  * speed the frigate draws ahead of her or drops astern on a parallel track. The sail stays as it
- * is, unless he is also told to match her speed (`station.ts`), and then the two orders share one
- * reckoning of her.
+ * is, unless he is also told to match her speed (`station.ts`). Both orders read the one reckoning
+ * the watch keeps of her.
  *
  * He never steers closer to the wind than she will lie: if her course is closer, he keeps her full
  * and by on that side and says so.
@@ -17,21 +17,19 @@ import { KNOT } from "../core/units.ts";
 import type { Env } from "../sailing/step.ts";
 import type { ShipState } from "../ship/types.ts";
 import { steerCourse } from "./alongside.ts";
-import { createEstimate, observe, type VesselEstimate } from "./estimate.ts";
 import type { CrewEvent } from "./events.ts";
 import { setHelmOrder } from "./helmsman.ts";
 import type { CrewState } from "./master.ts";
 import type { StationTarget } from "./station.ts";
+import { reckoningOf } from "./watch.ts";
 
 export interface CourseTask {
   vessel: string;
   /** The vessel as she is (the world refreshes it each step; he sees her only by his sightings). */
   target: StationTarget;
-  est: VesselEstimate;
-  t: number;
   /** Her course as he last named it to the captain (deg true); null until his first figure. */
   said: number | null;
-  /** Her course when it last moved, and when: she is steady once his figure has stayed by it a while. Null until he has her figure and the helm is on it. */
+  /** Her course when it last moved, and when (the watch's clock): she is steady once his figure has stayed by it a while. Null until he has her figure and the helm is on it. */
   anchor: number | null;
   anchorT: number;
   /** Her course lies closer to the wind than the frigate will: said once, until it no longer does. */
@@ -49,22 +47,17 @@ export function matchCourse(crew: CrewState, vessel: string, target: StationTarg
   crew.manoeuvre = null;
   crew.task = null;
   crew.route = null;
-  const task: CourseTask = { vessel, target, est: createEstimate(), t: 0, said: null, anchor: null, anchorT: 0, pinched: false };
+  const task: CourseTask = { vessel, target, said: null, anchor: null, anchorT: 0, pinched: false };
   crew.herCourse = task;
   return task;
 }
 
 /** One step of steering her course. */
-export function stepMatchCourse(crew: CrewState, task: CourseTask, ship: ShipState, env: Env, dt: number): CrewEvent[] {
-  task.t += dt;
-  // Matching her speed too, the master has one reckoning of her: the station's, which it has already brought up to date.
-  const st = crew.station;
-  if (st && st.vessel === task.vessel) { task.est = st.est; task.t = st.t; }
-  else observe(task.est, task.t, ship, task.target);
-  const est = task.est;
+export function stepMatchCourse(crew: CrewState, task: CourseTask, ship: ShipState, env: Env): CrewEvent[] {
+  const est = reckoningOf(crew.watch, task.vessel).est, now = crew.watch.t;
   if (!est.ready || est.speed! < MIN_WAY) return [];
   const her = est.course!;
-  if (task.anchor === null || Math.abs(norm180(her - task.anchor)) > WANDER) { task.anchor = her; task.anchorT = task.t; }
+  if (task.anchor === null || Math.abs(norm180(her - task.anchor)) > WANDER) { task.anchor = her; task.anchorT = now; }
   const events: CrewEvent[] = [];
   // Closer to the wind than she will lie (and, once it is, until her course is clear of it by a couple of degrees):
   // full and by on that side, the helmsman steering by the wind as it shifts.
@@ -79,7 +72,7 @@ export function stepMatchCourse(crew: CrewState, task: CourseTask, ship: ShipSta
   } else if (helm.kind !== "course" || Math.abs(norm180(her - helm.heading)) >= DEADBAND) steerCourse(crew, Math.round(her), env);
   task.pinched = pinched;
   // He names her course once she is steady on it (the helm is after her already), and again when she has altered.
-  if (pinched || task.t - task.anchorT < STEADY_FOR) return events;
+  if (pinched || now - task.anchorT < STEADY_FOR) return events;
   if (task.said === null) {
     events.push({ type: "CourseMatched", course: Math.round(her), first: true });
     task.said = her;

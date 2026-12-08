@@ -21,8 +21,9 @@ import { SHOT_NAMES, type GunSide, type ShotKind } from "../ship/guns.ts";
 import { countWords } from "../present/view.ts";
 import { stoveChance } from "../crew/boats.ts";
 import { toKnots } from "../core/units.ts";
-import { knotsWords } from "../present/text.ts";
-import { minutesWords } from "../present/view.ts";
+import { figureWords, knotsWords } from "../present/text.ts";
+import { minutesWords, perceive } from "../present/view.ts";
+import { trackedVessel, vesselNames, watchFigure } from "../orders/tracked.ts";
 import { TRIM_GROUPS, type TrimGroupId } from "../ship/types.ts";
 import { stopAlongside, stopStation } from "../orders/orders.ts";
 import { ours } from "../orders/world.ts";
@@ -85,7 +86,8 @@ type DeckOrder =
   | { kind: "load"; shot?: ShotKind; side?: GunSide }
   | { kind: "fire"; how: "as-they-bear" | "broadside"; side?: GunSide }
   | { kind: "aim"; aim: Aim }
-  | { kind: "cease" };
+  | { kind: "cease" }
+  | { kind: "make-of"; vessel: string };
 
 type GunWork = "cast-loose" | "run-out" | "secure";
 const GUN_VERBS: [string[], GunWork, boolean][] = [ // the words, the work, and whether the guns must be named
@@ -150,8 +152,34 @@ function readFire(words: string[]): DeckOrder | null {
   return rest.length === 1 && rest[0] === "broadside" ? { kind: "fire", how: "broadside", ...(side ? { side } : {}) } : null;
 }
 
+/**
+ * The captain's question to the watch about a vessel (docs/design/the-watch-on-vessels.md, V3),
+ * with `*` where her name goes. No order: it is answered at once and changes nothing.
+ */
+const MAKE_OF_FRAMES = ["what do you make of *", "what do you make *", "what make you of *", "how does * bear", "how bears *", "where is *", "where away is *",
+  "where away *", "what is * doing", "what is * about", "how does * head", "how is * heading", "what is * steering", "what course is * steering", "how fast is *",
+  "how fast is * going", "what speed is * making", "what is * making", "what is *'s course", "what is *'s speed", "what is *'s course and speed", "*'s course and speed",
+  "* course and speed", "course and speed of *"];
+/** "Her", when one vessel is the matter in hand. */
+const HER_WORDS = ["her", "she", "that vessel", "vessel"];
+
+/** "what do you make of the hoy?" → the hoy's id, if the line fits a frame and names a vessel of this world (or "her", when there is but one). */
+function readMakeOf(line: string, world: World): string | null {
+  const said = wordsOf(line.toLowerCase().replace(/\?+$/, "").replace(/\bwhat's\b/g, "what is").replace(/\bwhere's\b/g, "where is").replace(/\bhow's\b/g, "how is")).join(" ");
+  const names = vesselNames(world), ids = [...new Set(Object.values(names))];
+  const st = ours(world).crew;
+  const her = st.station?.vessel ?? st.herCourse?.vessel ?? (st.task?.kind === "alongside" ? st.task.vessel : null) ?? (ids.length === 1 ? ids[0]! : null);
+  for (const f of MAKE_OF_FRAMES) {
+    for (const [name, id] of Object.entries(names)) if (f.replace("*", name) === said) return id;
+    if (her) for (const w of HER_WORDS) if (f.replace("*'s", w === "her" ? "her" : `${w}'s`).replace("*", w) === said) return her;
+  }
+  return null;
+}
+
 /** "shiver the main topsail" → shiver, main; "fill the sails" → fill, all; "grapple her" → grapple. Null if it is not a deck order. */
-function read(line: string): DeckOrder | null {
+function read(line: string, world?: World): DeckOrder | null {
+  const asked = world ? readMakeOf(line, world) : null;
+  if (asked) return { kind: "make-of", vessel: asked };
   const words = wordsOf(line), said = words.join(" ");
   if (GRAPPLE_WORDS.includes(said)) return { kind: "grapple" };
   if (BOARD_WORDS.includes(said)) return { kind: "boarders" };
@@ -195,8 +223,9 @@ function takeTheSail(world: World, groups: readonly TrimGroupId[]): void {
   for (const [g, mode] of kept) v.ship.trim[g].mode = mode;
 }
 
-export function isDeckOrder(line: string): boolean {
-  return read(line) !== null;
+/** Whether the line is a deck order; with the `world`, also whether it is a question to the watch about one of its vessels. */
+export function isDeckOrder(line: string, world?: World): boolean {
+  return read(line, world) !== null;
 }
 
 /** Every word the deck orders are made of (for slips of the pen, src/command/slips.ts). */
@@ -205,6 +234,14 @@ export function deckWords(): string[] {
     AWAY_FRAMES, ANSWER_WORDS, REPEAT_WORDS, RECALL_FRAMES, EVERY_SAIL, AS_THEY_BEAR, CEASE_WORDS, Object.keys(BOAT_WORDS), SHIVER_GROUPS,
     ["shiver", "spill", "fill", "back", "topsail", "yards", "sail", "cast", "loose", "run", "out", "secure", "house", "guns", "battery", "load", "fire", "broadside", "aim"]];
   return lists.flat().flatMap((p) => p.split(" ")).filter((w) => /^[a-z]+$/.test(w));
+}
+
+/** The watch's answer about a vessel: how she bears and how far off, and her course and speed, or how long until it has them. */
+function makeOf(world: World, id: string): string {
+  const seen = perceive(world).marks.find((m) => m.id === id), figure = watchFigure(world, id);
+  const name = capital(trackedVessel(world, id)?.name ?? "she");
+  if (!seen || !figure) return `${name} is not in sight, sir.`;
+  return `${name} bears ${seen.bearingName}, ${seen.relative}, ${seen.rangeCables === 1 ? "a cable" : `${seen.rangeCables} cables`} off, sir. ${figureWords(figure)}`;
 }
 
 export const list = (names: string[]) => (names.length > 1 ? `${names.slice(0, -1).join(", ")} and ${names.at(-1)}` : names[0]!);
@@ -359,8 +396,9 @@ function fireAnswer(world: World, how: "as-they-bear" | "broadside", side?: GunS
 
 /** Carry out a deck order and answer it, or null if the line is not one. */
 export function deckOrder(world: World, line: string): string[] | null {
-  const order = read(line);
+  const order = read(line, world);
   if (!order) return null;
+  if (order.kind === "make-of") return [makeOf(world, order.vessel)];
   if (order.kind === "grapple") return answer(grapple(world), "Grapnels away, sir!", GRAPPLE_SAYS);
   if (order.kind === "boarders") {
     const r = boardersAway(world);

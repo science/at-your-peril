@@ -111,13 +111,13 @@ describe("steering a vessel's course", () => {
     expect(said(r, "CourseMatched")).toHaveLength(0);
   });
 
-  it("matching her speed as well, the two share one reckoning of her", () => {
+  it("matching her speed as well, both read the watch's one reckoning of her", () => {
     const r = setup({ heading: 110 }, false);
     keepStation(r.crew, { mode: "match", vessel: "hoy" }, target(r), LIMITS);
     run(r, 100); // the station has her figure already
     matchCourse(r.crew, "hoy", target(r));
     run(r, 5);
-    expect(r.crew.herCourse!.est).toBe(r.crew.station!.est);
+    expect(Object.keys(r.crew.watch.on)).toEqual(["hoy"]);
     expect(Math.abs(norm180(helm(r) - 110))).toBeLessThanOrEqual(2); // no second minute's wait
   });
 
