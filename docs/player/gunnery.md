@@ -85,7 +85,9 @@ wad. Then it is run out, and pointed and fired (firing comes next).
   the great guns as they bear`). The standing order, as Broke gave it: each gun fires
   as soon as it is loaded, run out and pointed and she lies in its arc. Give it early, before she
   is in position: it stands until you cease firing. "Fire as they bear, aye aye, sir. No gun bears
-  on her yet," if guns are run out and none bears.
+  on her yet," if guns are run out and none bears. A gun captain firing at will holds his fire
+  while she is far beyond his gun's reach: the long guns open at eight or nine cables, the
+  carronades at about four. A broadside you order fires at any range.
 - `fire a broadside` (or `fire the starboard broadside`, `give her a broadside`). Every gun of the
   side she lies on (or the side named) that is ready fires at one moment, once. "Starboard
   broadside fired, sir: twenty-two guns." If they are still running out, or none bears, you are
@@ -264,8 +266,9 @@ and how fast it was going, so that what you do decides the result.
     sail-trimmers work the braces slower, and without the wheel she steers by relieving tackles
     (rigged in two minutes, the wheel repaired in ten).
   - A ship is ruled beaten with a third of her company out of action, or half the guns of one
-    broadside dismounted, or her steering and two sets of braces gone at once. "The umpires rule
-    the Circe beaten, sir. She has hauled down her colours."
+    broadside dismounted, or her wheel and two sets of braces (fore, main or mizzen) gone at
+    once. "The umpires rule the Circe beaten, sir. She has hauled down her colours: cease
+    firing!" Our guns cease firing then, whatever the standing order was.
 - **Judging.** The clock runs from the start line until she is ruled beaten, inside the time
   allowed. If we are ruled beaten, or both ships fire away all their blank, the exercise is lost.
   The ships are not to close within half a cable: every closer approach is a foul, 15 minutes on
@@ -332,7 +335,8 @@ Cleared for action against a ship, the officers tell you what they see without b
 - The lieutenant of the deck, when the heel keeps his guns from being laid on her: "We're firing
   over her, sir: with this heel the larboard guns won't depress enough to bear on her hull" (the
   weather side, close aboard), or "Our starboard guns are falling short, sir" (the lee side, far
-  off). Once in five minutes for each side.
+  off). Once in five minutes for each side, and only when the heel is the cause: a gun that could
+  not reach her even on an even keel is not the heel's fault, and he says nothing of it.
 - The officer of the watch, of what can be seen of her: "The Circe's fore topsail is flying loose,
   sir: she has let fly the sheets" (the umpire has ruled it shot away), and "The Circe's fire is
   slackening, sir" (half the shot of the three minutes before, she bearing on you throughout).

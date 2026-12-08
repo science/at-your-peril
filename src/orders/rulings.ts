@@ -316,6 +316,9 @@ function repair(world: World, v: Vessel): boolean {
   return changed;
 }
 
+/** The trim groups worked by braces. */
+const BRACED: ReadonlySet<TrimGroupId> = new Set(["fore", "main", "mizzen"]);
+
 /** Whether she is ruled beaten now. */
 function beatenWhy(v: Vessel): NonNullable<Rulings["beaten"]>["why"] | null {
   const r = v.rulings!;
@@ -323,7 +326,8 @@ function beatenWhy(v: Vessel): NonNullable<Rulings["beaten"]>["why"] | null {
   const perSide = (v.cls.armament ?? []).filter((g) => g.side === "starboard").length;
   const bySide = (side: GunSide) => r.dismounted.filter((id) => v.cls.armament?.find((g) => g.id === id)?.side === side).length;
   if (perSide && Math.max(bySide("starboard"), bySide("larboard")) >= BEATEN_GUNS * perSide) return "guns";
-  if (r.wheel && r.cut.length >= 2) return "unmanageable";
+  // Braces are the square-rigged masts' (the head sheets and the spanker's are not): two sets of them, and the wheel.
+  if (r.wheel && new Set(r.cut.map((c) => c.group).filter((g) => BRACED.has(g))).size >= 2) return "unmanageable";
   return null;
 }
 

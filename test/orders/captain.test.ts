@@ -135,6 +135,20 @@ describe("the opposing captain by the coded rules (the-opposing-captain.md, P2 a
     expect(cpa.map((a) => a.object)).toContain("apollo");
   });
 
+  it("fights under less canvas when his heel holds his guns from her: shot over at close range (P9 matches, seed 4)", async () => {
+    const { fightingSail } = await import("../../src/orders/routines.ts");
+    const { lookOf, startPlan } = await import("../../src/orders/captain.ts");
+    const { w, circe, captain } = shamFight();
+    const l = lookOf(w, circe, captain)!;
+    startPlan(l, "engage-abeam");
+    const upright = fightingSail({ ...l, f: { ...l.f, band: "close", myHeel: "ok" } });
+    expect(fightingSail({ ...l, f: { ...l.f, band: "beyond", myHeel: "short" } })).toBe(upright); // out of reach the heel matters not
+    const heeled = fightingSail({ ...l, f: { ...l.f, band: "close", myHeel: "over" } });
+    const ladder = circe.cls.sailLadder;
+    expect(ladder.indexOf(heeled)).toBeGreaterThan(ladder.indexOf(upright));
+    expect(fightingSail({ ...l, f: { ...l.f, band: "close", myHeel: "ok" } })).toBe(heeled); // once shortened for it, for the rest of the plan
+  });
+
   it("clears for action as his company is drilled: a raw one in twelve minutes, ours in six", () => {
     const { w, circe } = shamFight();
     circe.quarters = null; ours(w).quarters = null;

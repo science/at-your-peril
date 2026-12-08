@@ -78,6 +78,8 @@ export interface Plan {
   holding?: number;
   /** The canvas he set for a plan he steers himself, by a key. */
   sail?: string;
+  /** He took in canvas for this plan because his heel held his guns from her (routines.ts, `fightingSail`). */
+  shortened?: boolean;
 }
 
 /** A probability for each option, and who gave them. */

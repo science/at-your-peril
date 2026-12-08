@@ -73,12 +73,28 @@ function steer(l: Look, want: number, extra: OrderSpec[] = []): void {
   for (const s of extra) issueOrder(l.world, s, l.v);
 }
 
-/** The canvas he fights under when he steers himself, by the wind (the Beaufort scale read down the ladder). */
+/** Steps down the ladder he takes in when his heel holds the guns of the side engaged from her. */
+const HEEL_STEPS = 2;
+
+/**
+ * The canvas he fights under when he steers himself, by the wind (the Beaufort scale read down the
+ * ladder); less when, within reach, his heel holds the side engaged from laying on her (the weather side
+ * firing over a ship close aboard, the lee side falling short far off), and so for the rest of the plan,
+ * so that he does not make and take in sail as she rolls (P9 matches: the Circe fired sixty rounds over
+ * the Apollo at a cable).
+ */
 export function fightingSail(l: Look): string {
   const kn = l.f.wind.kn, ladder = l.v.cls.sailLadder;
   const plan = kn <= 16 ? "plain sail" : kn <= 21 ? "reefed topsails and topgallants" : kn <= 27 ? "reefed topsails" : "double-reefed topsails";
-  return ladder.includes(plan) ? plan : ladder[Math.min(ladder.length - 1, 2)]!;
+  const base = ladder.includes(plan) ? ladder.indexOf(plan) : Math.min(ladder.length - 1, 2);
+  if (heelAgainst(l) && l.c.plan) l.c.plan.shortened = true;
+  if (!l.c.plan?.shortened) return ladder[base]!;
+  const floor = ladder.includes("double-reefed topsails") ? ladder.indexOf("double-reefed topsails") : ladder.length - 1;
+  return ladder[Math.max(base, Math.min(base + HEEL_STEPS, floor))]!;
 }
+
+/** Within reach, his heel holds the side that bears (or would) from laying on her. */
+const heelAgainst = (l: Look) => l.f.band !== "beyond" && l.f.myHeel !== "ok";
 
 /** Set his fighting canvas once for a plan he steers himself. */
 function sailFor(l: Look, plan: Plan): OrderSpec[] {

@@ -115,6 +115,17 @@ describe("what a ball through her does", () => {
     expect(v.rulings.beaten?.why).toBe("men");
   });
 
+  it("rules her unmanageable only with her wheel and two sets of braces gone: a cut sheet is not a brace (P9 match, seed 4)", () => {
+    const w = engaged({ south: 300 }), v = target(w);
+    const later = w.t + 600;
+    v.rulings = { out: {}, dismounted: [], cut: [{ group: "spanker", done: later }, { group: "fore", done: later }], wheel: { tackles: later, repaired: later }, leaks: 0, log: [], touched: { sails: [], sections: [] } };
+    stepRulings(w, []);
+    expect(v.rulings.beaten).toBeUndefined();
+    v.rulings.cut.push({ group: "main", done: later });
+    stepRulings(w, []);
+    expect(v.rulings.beaten?.why).toBe("unmanageable");
+  });
+
   it("lifts every ruling of notional shot at our retreat: the men come up, the guns and the rig as they were", () => {
     const w = engaged({ south: 300 }), v = target(w);
     v.ship.sails["main-topsail"] = { stage: "set", reef: 0, lost: false, split: false };

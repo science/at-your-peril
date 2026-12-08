@@ -10,7 +10,7 @@ import { slip, stepMotion } from "../objects/motion.ts";
 import { holdLashed, stepGrapple, type GrappleState } from "./grapnels.ts";
 import { engaged, stepQuarters, type Quarters } from "./quarters.ts";
 import { stepGuns, type GunsState } from "./guns.ts";
-import { gunnerySeen, stepFiring } from "./firing.ts";
+import { ceaseFiring, gunnerySeen, stepFiring } from "./firing.ts";
 import { stepShot, type Gunnery } from "./shot.ts";
 import { holdBoat, stepBoatWork, type BoatRope } from "./boats.ts";
 import { engageSeen, stepRulings, type Rulings } from "./rulings.ts";
@@ -439,6 +439,7 @@ export function stepWorld(world: World): GameEvent[] {
       const ex = world.exercise;
       const her = ex.kind === "engage" ? world.ships.find((v) => v.id === ex.engage.enemy) : undefined;
       if (her) standDown(world, her);
+      if (her) ceaseFiring(world, ours(world)); // and ours: the guns are not fired on a ship that has struck, nor after the fight
     }
   }
   events.push(...wearAndTear(world, me, tel));

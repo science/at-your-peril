@@ -10,6 +10,7 @@ import { finishedResult } from "../../src/exercise/result.ts";
 import { trialOrders } from "../../src/exercise/orders.ts";
 import { captainOf } from "../../src/orders/captain.ts";
 import { gunsOf } from "../../src/orders/guns.ts";
+import { beatToQuarters } from "../../src/orders/quarters.ts";
 import { stepWorld, ours, type GameEvent, type Vessel, type World } from "../../src/orders/world.ts";
 import { describeEvent } from "../../src/present/text.ts";
 
@@ -81,6 +82,21 @@ describe("the sham-fight trial", () => {
     expect(c.quarters).toBeNull();
     expect(gunsOf(c).fire ?? null).toBeNull();
     expect(c.order?.spec.kind).toBe("heave-to");
+  });
+
+  it("ceases our fire as she strikes (P9 matches: the guns fired on for minutes, the umpire ruling hits)", () => {
+    const w = createTrial("sham-fight", 1, { par: false });
+    run(w, 600, (e) => e.some((x) => x.type === "StartCrossed"));
+    run(w, 60);
+    beatToQuarters(w);
+    ours(w).quarters!.readyAt = 0;
+    gunsOf(ours(w)).fire = "as-they-bear";
+    run(w, 1);
+    expect(gunsOf(ours(w)).fire).toBe("as-they-bear");
+    beat(circe(w));
+    const ev = run(w, 5, (e) => e.some((x) => x.type === "Finished"));
+    expect(gunsOf(ours(w)).fire ?? null).toBeNull();
+    expect(describeEvent(ev.find((e) => e.type === "RuledBeaten")!, w)).toMatch(/hauled down her colours: cease firing!/);
   });
 
   it("is failed when the umpires rule us beaten, and she fights no more", () => {

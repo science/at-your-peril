@@ -46,6 +46,21 @@ describe("firing the great guns", () => {
     expect(shotsIn(hold(w, 400))).toHaveLength(0);
   });
 
+  it("fires as they bear only the guns whose shot can reach her (P9 matches: a broadside wasted at twelve cables)", () => {
+    const far = engaged({ south: 2200 }); // beyond any gun's first graze at full elevation
+    runOut(far, "starboard");
+    fireAsTheyBear(far);
+    expect(shotsIn(hold(far, 400))).toHaveLength(0);
+    const near = engaged({ south: 1300 }); // the long guns reach, laid high; the carronades do not
+    runOut(near, "starboard");
+    fireAsTheyBear(near);
+    const shots = shotsIn(hold(near, 400));
+    expect(shots.length).toBeGreaterThan(0);
+    expect(shots.some((s) => s.gun.startsWith("upper"))).toBe(true);
+    const kind = (id: string) => ours(near).cls.armament!.find((g) => g.id === id)!.kind;
+    expect(shots.some((s) => kind(s.gun).startsWith("carronade"))).toBe(false); // the carronades' reach is short
+  });
+
   it("fires a broadside: every gun of the side that is ready, at one moment, then reloads", () => {
     const w = engaged();
     runOut(w, "starboard");

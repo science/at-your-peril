@@ -293,7 +293,7 @@ export function describeEvent(e: GameEvent, world: World): string | null {
     case "Ruled": return rulingWords(d);
     case "RuledBeaten": return d.on === world.ships[0]?.id
       ? "The umpires rule us beaten, sir. We are to haul down our colours."
-      : `The umpires rule the ${d.name} beaten, sir. She has hauled down her colours.`;
+      : `The umpires rule the ${d.name} beaten, sir. She has hauled down her colours: cease firing!`;
     case "GunsBear": return d.ready === "out" ? `${cap(String(d.side))} guns bear, sir.`
       : d.ready === "other" ? `The ${d.name} bears to ${d.side}, sir, and our guns are run out to ${d.other}.`
       : `The ${d.name} bears to ${d.side}, sir. Our guns are not run out.`;

@@ -96,6 +96,20 @@ describe("the lieutenant of the deck: what the heel does to his guns", () => {
     wait(w, LAID_OFF_AGAIN);
     expect(of(wait(w, 1, undefined, (i) => (i === 0 ? [fired(3, 0)] : [])), "LaidOff")).toHaveLength(1);
   });
+
+  it("blames the heel only when the heel is the cause: not a ship beyond the guns' reach on an even keel (P9 matches)", async () => {
+    const { fireBroadside } = await import("../../src/orders/firing.ts");
+    const { runOut } = await import("../../src/orders/guns.ts");
+    const w = engaged({ south: 2600 }); // beyond the long guns' first graze at full elevation
+    runOut(w, "starboard");
+    hold(w, 150);
+    expect(fireBroadside(w, "starboard")).toMatchObject({ ok: true });
+    const e = hold(w, 60);
+    const shots = e.filter((x) => x.type === "ShotsFired");
+    expect(shots.length).toBeGreaterThan(0);
+    expect(shots.reduce((n, x) => n + Number(x.data!.short), 0)).toBe(0);
+    expect(of(e, "LaidOff")).toEqual([]);
+  });
 });
 
 describe("the officer of the watch: what can be seen of her", () => {

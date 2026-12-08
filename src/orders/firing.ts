@@ -46,6 +46,7 @@ import { ensureGuns, gunSkill, gunsOf, raised, runOut, type Estimate, type GunSt
 import { overGround } from "./reckoning.ts";
 import { loose, type Fall } from "./shot.ts";
 import { atQuarters, clearedForAction, clearingLeft } from "./quarters.ts";
+import { gunReach } from "./tactics.ts";
 import type { GameEvent } from "./types.ts";
 import type { GunnerySeen } from "../exercise/exercise.ts";
 // world.ts imports this module too; each uses the other only inside functions, so the cycle is safe.
@@ -145,6 +146,16 @@ function portAt(v: Vessel, g: GunSpec, out = 0): Pt {
   const h = (v.ship.heading * Math.PI) / 180, across = ((g.side === "starboard" ? 1 : -1) * (v.cls.hull.beam / 2 + out));
   return { x: v.ship.x + g.x * Math.sin(h) + across * Math.cos(h), y: v.ship.y + g.x * Math.cos(h) - across * Math.sin(h) };
 }
+
+/**
+ * Firing as they bear, a gun captain fires only within this many times his gun's aimed reach (its first
+ * graze at two degrees, a carronade's at one): ESTIMATE. A broadside ordered fires at any range, at the
+ * captain's word (P9 matches: guns fired at will wasted a broadside at twelve cables).
+ */
+export const AT_WILL_REACH = 1.5;
+
+/** Whether a gun firing at will would fire at a target this far off. */
+export const withinWill = (g: GunSpec, range: number) => range <= AT_WILL_REACH * gunReach(GUN_KINDS[g.kind]!);
 
 /** Whether the target lies within the gun's arc. */
 export function bears(v: Vessel, g: GunSpec, target: Pt): boolean {
@@ -427,13 +438,18 @@ export function stepFiring(world: World, v: Vessel = ours(world)): GameEvent[] {
   const record = (side: GunSide, shots: Shot[], broadside: boolean) => {
     if (!shots.length) return;
     st.shots = [...(st.shots ?? []), ...shots];
-    events.push({ t, type: "ShotsFired", significance: 1, data: { side, broadside, guns: shots.length, short: shots.filter((x) => x.laid === "short").length, over: shots.filter((x) => x.laid === "over").length, shots } });
+    // Short or over by the heel: laid at the carriage's limit although on an even keel the gun would have
+    // borne (what it wanted lies within the carriage's travel); a ship beyond reach, or close under the
+    // guns, is no fault of the heel.
+    const byHeel = (how: "short" | "over") => shots.filter((x) => x.laid === how && (how === "short" ? x.wanted <= x.carriage : x.wanted >= x.carriage)).length;
+    events.push({ t, type: "ShotsFired", significance: 1, data: { side, broadside, guns: shots.length, short: byHeel("short"), over: byHeel("over"), shots } });
   };
   for (const side of ["starboard", "larboard"] as const) {
     if (st.broadside !== side && st.fire !== "as-they-bear") continue;
     const window = windowIn(world, v, side, aim);
     if (window === null) continue;
-    const guns = arm.filter((g) => g.side === side && ready(st, g, t) && bears(v, g, target));
+    const range = rangeTo(v.ship, target);
+    const guns = arm.filter((g) => g.side === side && ready(st, g, t) && bears(v, g, target) && (st.broadside === side || withinWill(g, range)));
     if (!guns.length) continue;
     if (st.broadside === side) {
       const lag = firingLag(skill) * rng.normal(); // one moment for them all
