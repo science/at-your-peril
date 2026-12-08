@@ -98,7 +98,10 @@ entry there, and here change only the line it changes.
   generated, the coded matches, Claude Code's games in `docs/review/claude-code-matches.md` and
   the faults they found mended, the heavy-ruling alarm and his damage weighed); waiting on the
   user: the paid Jev run over the corpus, then the labels (P7's gate), then P10, the paid
-  matches. D12, the words: the offline half built ("and" joins two orders); the paid re-record
+  matches. Raking fire (`raking-fire.md`, approved 2026-12-08, R1 to R7 being built): where a ball
+  enters and whether it glances off, how far it sweeps her deck and the harm by that, guns and
+  masts struck along it, masts by their real thickness, the rigging a target, each shot's work, and
+  the *Circe* loading grape close and chain at the rigging. D12, the words: the offline half built ("and" joins two orders); the paid re-record
   waits on the user's approval. All of it is approved (2026-12-07). The people aboard (`people-aboard.md`), a refactor in steps that changes nothing in
   the game: M1 (one table of the officers' kinds of finding, `src/orders/findings.ts`) and M2
   (quarters and the guns belong to each ship: the orders take the ship last) are built; M3
@@ -124,11 +127,7 @@ entry there, and here change only the line it changes.
   table has no ladder to speak of and he works by eye; in the sham fight's demo script the
   fight runs longer than it did, and the master makes and shortens sail in action (for the
   gunnery work to rule on).
-- **Proposed and not built** (no go-ahead): raking fire (`raking-fire.md`: where a ball enters and
-  whether it glances off, how far it sweeps her deck and the harm by that, guns dismounted and masts
-  wounded along it, masts by their real thickness, each shot's work on masts, rigging and sails, and
-  the *Circe* loading grape close and chain at the rigging; revised with the user's answers, three
-  questions left); towing, of the cutter or of any vessel
+- **Proposed and not built** (no go-ahead): towing, of the cutter or of any vessel
   (`towing.md`, a sketch; on the roadmap); a second pass over the engine's speed, small savings
   in tests, and another look at the allowances made for a loaded machine (the entry "the test
   suite made quick").

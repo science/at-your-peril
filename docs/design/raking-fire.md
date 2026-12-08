@@ -1,7 +1,8 @@
 # Raking fire: where a ball enters, how far it sweeps, and what each shot does
 
-Status: **proposed** (2026-12-08), revised with the user's answers the same day. It waits on the
-user's go-ahead and the three questions at the end. It amends the umpires' rulings (`gunnery.md`,
+Status: **approved** (2026-12-08): the user took the recommendation on each of the three questions
+at the end, and added the danger of a cut stay to the mast it stays (R4) and, for the roadmap,
+emergency stays and the wreck of a fallen mast. It amends the umpires' rulings (`gunnery.md`,
 D8, `src/orders/rulings.ts`), where a shot strikes (`src/ballistics/strike.ts`) and the opposing
 captain's routines (`the-opposing-captain.md`, `src/orders/routines.ts`). Steps R1 to R7.
 
@@ -220,6 +221,16 @@ From Sir Howard Douglas, *A Treatise on Naval Gunnery* (5th edition, 1860; Inter
   with the sails taken in for fighting, chain could cut nothing. Each mast gets a rigging box: the
   shrouds and stays, as broad as the channels and the full height of the mast. A shot through it
   draws for a cut whether or not it holes a sail.
+- **What a cut does.** A cut is drawn among what the rigging box holds: the braces and sheets of
+  its sails, as now, and the mast's own stays and shrouds (ESTIMATE: one cut in three is a stay or
+  shroud). A brace or sheet cut fouls its trim group, as now. A stay or shroud cut weakens the mast
+  it holds up: each of that mast's sections carries half its strength against the load of its sails
+  (ESTIMATE) until the boatswain's mates have knotted it, which takes five minutes (ESTIMATE; a
+  brace takes three). So a mast under a press of sail with its stay shot away is in real danger of
+  carrying away, by the rig-loads model that already brings down a wounded mast. Under fighting
+  sail it is not. The knotting joins the repairs already queued (`repairs` in `rulings.ts`). The
+  umpire says "Our mainstay ruled cut, sir." Proper emergency stays, and the officers' judgement to
+  take sail off a mast whose stay is gone, wait for milestone 2 (below).
 - **One table for each kind of shot, by its whole round** (ESTIMATES). When a round of grape or
   canister strikes in part, the figure is shared among the balls that strike:
   - **Round:** mast wound 1 (its diameter over the section's); rigging cut 10%; sail holes 3%.
@@ -280,6 +291,8 @@ captain's corpus if her decisions changed.
   - A topgallant section is cut by fewer balls than a lower mast.
   - A raking ball can wound the mizzen.
   - A shot through the shrouds with no sail set can cut a brace.
+  - A cut mainstay halves the mainmast's strength until it is knotted. Under all plain sail in a
+    fresh breeze the mast carries away; under fighting sail it stands.
   - Chain wounds a mast a quarter as much as round shot. A round of grape wounds it by almost
     nothing, and cuts rigging less often than chain but more often than round.
   - Then the measure over the eight seeds, both aims, before and after, written into "As built".
@@ -312,12 +325,20 @@ Two items, both in `roadmap.md`:
   - The burst gun as the price of overloading with shot.
   - The first lieutenant proposing a loadout, as options for the captain.
   - Overcharging with powder is left out, for the reasons above.
-- **Repairs to sails in action** (milestone 2, step 7, damage), brought forward from "Sails and
-  canvas": the sailmaker's crew patching holes, a split sail sent down and a spare bent in its
-  place, and the yards slung and the rigging stoppered before action. It matters once her captain
-  fires chain at our rigging (R5).
+- **Repairs to sails and rigging in action, and the wreck of a fallen mast** (milestone 2, step 7,
+  damage), brought forward from "Sails and canvas":
+  - the sailmaker's crew patching holes, and a split sail sent down and a spare bent in its place;
+  - the yards slung and the rigging stoppered before action;
+  - emergency stays: a preventer stay or a hawser set up in place of a stay shot away, and the
+    officers taking sail off a mast whose stays are cut (the user, 2026-12-08);
+  - a fallen mast and its sails dragging alongside or ahead: drag, a turning moment and a slowed
+    ship, guns on that side masked, the wreck fouling her way and the work on deck, the danger of
+    it holing her; and the hands cutting it away, with axes, at the shrouds, which takes time and
+    men (the user, 2026-12-08). Today a lost section simply vanishes.
 
-## Questions for the user
+  These matter once her captain fires chain at our rigging (R5).
+
+## Questions for the user (answered 2026-12-08: the recommendation on each)
 
 1. **The shape of the harm between abeam and along her length.** The plan scales it by the sweep,
    the length of deck the ball crosses. That gives 2.5 men abeam, 3.5 at 45 degrees, 5 at about

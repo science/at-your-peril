@@ -137,9 +137,15 @@ Work breakdown, in build order:
    the existing spar-section model, so a wounded mast can carry away under sail. Gate: damage
    distributions under fixed seeds; a mast lost to shot raises the same events as one lost to
    wind. Much of this is built for the sham fight (gunnery D8, `raking-fire.md`). Still to come
-   here: **repairs to sails in action** (the user, 2026-12-08), the sailmaker's crew patching
+   here (the user, 2026-12-08): **repairs to sails in action**, the sailmaker's crew patching
    holes, a split sail sent down and a spare bent in its place, and the yards slung and the
-   rigging stoppered before action; see "Sails and canvas" below.
+   rigging stoppered before action (see "Sails and canvas" below); **emergency stays**, a
+   preventer stay or a hawser set up in place of a stay shot away, and the officers taking sail
+   off a mast whose stays are cut; and **the wreck of a fallen mast**: the mast and its sails
+   dragging alongside or ahead (drag, a turning moment, the ship slowed, the guns on that side
+   masked, her way and the work on deck fouled, the danger of the wreck holing her), until the
+   hands cut it away with axes at the shrouds, which takes time and men. Today a lost section
+   simply vanishes.
 8. **The enemy captain, coded.** A simple intent machine (engage, shadow, flee, strike) driving
    the same order system the player uses. Striking depends on damage, casualties and odds. Her
    ship has hands and a commander, and no officers who notice (decisions.md, 2026-12-07;

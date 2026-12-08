@@ -24,7 +24,12 @@ settled questions.
   period used it, triple shot, reduced charges, and the first lieutenant proposing a loadout as
   options. Overcharging with powder was researched and is left out: Douglas found no gain past a
   third of the shot's weight, only recoil, and the period's overloading was of shot.
-- **Repairs to sails in action go to milestone 2, step 7** (damage).
+- **Repairs to sails in action go to milestone 2, step 7** (damage), with emergency stays and the
+  wreck of a fallen mast: dragging in the water, fouling her way and her deck, and cut away.
+- **The plan's three questions, answered with the recommendation on each:** harm scaled by the
+  sweep (the length of deck crossed, level with it); 20 degrees for glancing off oak; the rigging a
+  target of its own. A cut stay weakens the mast it holds up until it is knotted, so a mast under a
+  press of sail with its stay gone is in danger (the user).
 
 ## 2026-12-08 (recovering the boat: the officers speak of the ship's way)
 
