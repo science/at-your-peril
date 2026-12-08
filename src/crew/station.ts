@@ -22,6 +22,7 @@ import type { Env } from "../sailing/step.ts";
 import type { ShipClass, ShipState } from "../ship/types.ts";
 import { steerCourse } from "./alongside.ts";
 import type { CrewEvent } from "./events.ts";
+import { heaveToCarry } from "./manoeuvres.ts";
 import type { CrewState } from "./master.ts";
 import { createKeeper, keepSpeed, nearlyUp, release, type KeepLimits, type SpeedKeeper } from "./speed-keeper.ts";
 import { reckonedPlace, reckoningOf } from "./watch.ts";
@@ -247,7 +248,9 @@ export function stepStation(crew: CrewState, task: StationTask, ship: ShipState,
     // There, he heaves to and lies by her: a ship cannot lie still under sail any other way.
     // Following a vessel that lowers her sails ahead of us, he heaves to at once, whatever way is on: it is
     // the quickest way to stop her, and the vessel lies in our path.
-    const on = onStation(task, Math.hypot(point.x - ship.x, point.y - ship.y), distance, range, lying ? 0 : Math.abs(ship.u), true);
+    // Still short of his station with way on, he heaves to when the way she will carry brings her there.
+    const short = Math.hypot(point.x - ship.x, point.y - ship.y);
+    const on = onStation(task, lying ? Math.max(0, short - heaveToCarry(ship, env)) : short, distance, range, lying ? 0 : Math.abs(ship.u), true);
     if (on.length) task.lieTo = true;
     return [...events, ...on.map((x) => (lying && x.type === "OnStation" ? { ...x, lying: true } : x))];
   }

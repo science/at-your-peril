@@ -25,6 +25,7 @@
  */
 import { norm180, toDeg } from "../core/angles.ts";
 import { Rng } from "../core/rng.ts";
+import { toKnots } from "../core/units.ts";
 import { apparentWind } from "../sailing/apparent.ts";
 import { handlingModifiers } from "../sailing/modifiers.ts";
 import { ABACK_SAFE, abackStress, sailsToTakeIn } from "../sailing/rig-loads.ts";
@@ -186,7 +187,13 @@ export function startWear(ship: ShipState, env: Env, closeHauledTwa: number, boa
   return begin("wear", "up helm", ship, env, closeHauledTwa, boat);
 }
 
-const BACKED_CARRY = 35; // s: at her speed when the main topsail is backed, the way she still carries
+/**
+ * The way she carries heaving to, as seconds at the speed she had when it was ordered: measured at
+ * seed 1 and 2 under topsails and plain sail, close-hauled and with the wind abeam (laying-aback.md,
+ * L3). The yards aback stop her by the wind's strength, so it is longer in a light air: about a
+ * minute and a half in force 3, a minute in force 4, fifty seconds in force 5.
+ */
+const CARRY_LEAST = 35, CARRY_LIGHT = 55, CARRY_LIGHT_KN = 8, CARRY_USUAL_KN = 13;
 const BRAKE_ABOVE = 1; // m/s (two knots): with more way on than this the mizzen yards are laid aback too
 const BRAKE_UNTIL = 0.75; // m/s (a knot and a half): the brake is over, and she is settled with the main topsail
 const BRAKE_TWA = 100; // degrees off the wind: further off than this nothing will lie aback, and she rounds to first
@@ -194,12 +201,13 @@ const BRAKE_OFF = 4; // degrees off her mark, braking, at which the headsails or
 const ROOM_EVERY = 2; // s between his judgements of how far aback the main topmast will bear
 
 /**
- * How far ahead she will lie when hove to, given now: she runs on at her speed while the courses
- * are clewed up, and her way comes off slowly once the main topsail is backed. The master heaves
- * to this far short of where he wants her to stop.
+ * How far ahead she will lie when hove to, given now: her way comes off as the after yards are
+ * laid aback, sooner the harder it blows. The master heaves to this far short of where he wants
+ * her to stop. Without the wind given, as in a moderate breeze.
  */
-export function heaveToCarry(ship: ShipState): number {
-  return Math.max(0, ship.u) * (CLEW_UP_COURSES / handlingModifiers(ship.crew).handling + BACKED_CARRY);
+export function heaveToCarry(ship: ShipState, env?: Env): number {
+  const windKn = Math.max(CARRY_LIGHT_KN, env ? toKnots(env.wind.speed) : CARRY_USUAL_KN);
+  return Math.max(0, ship.u) * (CARRY_LEAST + CARRY_LIGHT * Math.pow(CARRY_LIGHT_KN / windKn, 1.5));
 }
 
 /** Begin heaving to. `atOnce`: the yards backed with everything set (an emergency, or the captain's word). */

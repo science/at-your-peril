@@ -6,6 +6,8 @@ import { describe, expect, it } from "vitest";
 import { demo } from "../../src/cli/scenarios.ts";
 import { createSession, execute } from "../../src/cli/session.ts";
 import { ours } from "../../src/orders/world.ts";
+import { norm360 } from "../../src/core/angles.ts";
+import { scheduleWindChange } from "../../src/weather/wind.ts";
 
 describe("the officers-who-notice demo", () => {
   it("the master asks to take in the studding sails on a reach, offers them on a run, and takes no for an answer", () => {
@@ -42,6 +44,9 @@ describe("the officers-who-notice demo", () => {
 
     // No: he lets it be. The wind veers a point, which the officer of the watch reports; not enough to ask again.
     expect(say("no")).toBe("Aye aye, sir.");
+    // (The shift is made here, so that the test does not wait on the chance of one.)
+    const wind = s.clock.world.wind;
+    scheduleWindChange(wind, { at: s.clock.world.t + 120, over: 120, toDir: norm360(wind.meanDir + 14) });
     const after = say("wait 14");
     expect(after).toMatch(/The wind's (hauling forward|come aft)/);
     expect(master(after)).toEqual([]);

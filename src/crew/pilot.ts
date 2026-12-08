@@ -77,7 +77,7 @@ export function stepRoute(crew: CrewState, task: RouteTask, ship: ShipState, env
       done = task.net >= 1;
     } else if (leg.kind === "line") done = lineCrossing(leg.a, leg.b, prev, pos) === leg.toward;
     else if (leg.kind === "reach") done = Math.hypot(pos.x - leg.point.x, pos.y - leg.point.y) < leg.arrival;
-    else if (steer && stopsAt(ship, leg)) {
+    else if (steer && stopsAt(ship, leg, env)) {
       crew.manoeuvre = startHeaveTo(ship, env, crew.weatherliness.closeHauledTwa);
       done = true;
     }
@@ -108,11 +108,11 @@ export function stepRoute(crew: CrewState, task: RouteTask, ship: ShipState, env
  * no further ahead than the way she will carry. Heaving to when she reaches it would carry her a
  * cable or more past.
  */
-function stopsAt(ship: ShipState, leg: Extract<RouteLeg, { kind: "heave-to" }>): boolean {
+function stopsAt(ship: ShipState, leg: Extract<RouteLeg, { kind: "heave-to" }>, env: Env): boolean {
   const h = (ship.heading * Math.PI) / 180;
   const dx = leg.point.x - ship.x, dy = leg.point.y - ship.y;
   const ahead = dx * Math.sin(h) + dy * Math.cos(h), abeam = dx * Math.cos(h) - dy * Math.sin(h);
-  return Math.abs(abeam) <= leg.within && ahead <= heaveToCarry(ship) && ahead >= -leg.within;
+  return Math.abs(abeam) <= leg.within && ahead <= heaveToCarry(ship, env) && ahead >= -leg.within;
 }
 
 /**
