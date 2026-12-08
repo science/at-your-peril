@@ -78,7 +78,13 @@ entry there, and here change only the line it changes.
   built" likewise); every order understood
   (`every-order-understood.md`: the orders on deck read by the lexicon, Jev and Claude, the
   model's refusals written in code, the guns loaded at sea and cast loose at quarters, run out in
-  seconds, and the first lieutenant offering to run them out).
+  seconds, and the first lieutenant offering to run them out); the con (`the-con.md`: the master
+  says who has the helm, the sails or the ship each time it changes hands and answers "what are
+  your intentions?" (`src/orders/con.ts`); "match her speed" is her speed and holds no distance;
+  he keeps a speed by his table's ladders of spilled sails, which leave the helm in balance
+  (`src/trials/spill.ts`, `byLadder` in `src/crew/speed-keeper.ts`); every class in
+  `SHIP_CLASSES` has a sail table with ladders; laying a vessel aboard he chases from astern. Its
+  "As built" says what differs from the plan and what was not met).
 - **Being built:** gunnery (`gunnery.md`): D1 to D8, D10 and D11 are
   built (the roll, the guns and quarter bill, loading, laying and firing, the shot in flight,
   Broke's cask at a mark, the *Circe*, the umpires' rulings, the officers at the guns, and the
@@ -86,26 +92,27 @@ entry there, and here change only the line it changes.
   (`fall-of-shot.md`, F1 to F5). D9, the opposing captain (`the-opposing-captain.md`): P0 to P4
   built (commanders, his coded rules, plans and routines, the clock waiting for a live answer);
   next P5 to P11 (the play harness, the god view's panels, Jev and Claude as his mind, matches;
-  the paid ones need the user's approval), then D12, the words. All of it is approved (2026-12-07). The con (`the-con.md`, approved 2026-12-07): the master says who has the helm, the
-  sails or the ship each time it changes hands, answers "what are your intentions?", and keeps a
-  speed by tabled sets of spilled sails that leave the helm in balance; C1 to C4 are built (who
-  has the ship, `src/orders/con.ts`; the questions read offline, their Jev and model half waiting
-  on a paid re-record), next K0 to K6 and P1. The people aboard (`people-aboard.md`), a refactor in steps that changes nothing in
+  the paid ones need the user's approval), then D12, the words. All of it is approved (2026-12-07). The people aboard (`people-aboard.md`), a refactor in steps that changes nothing in
   the game: M1 (one table of the officers' kinds of finding, `src/orders/findings.ts`) and M2
   (quarters and the guns belong to each ship: the orders take the ship last) are built; M3
   (commanders) comes with D9, M4 (the master's work) with milestone 2 step 5. Other ships have hands and a commander, and no officers
   who notice.
-- **Waiting on the user:** the four defaults at the end of
+- **Waiting on the user:** two things from the con (`the-con.md`, "As built"): leave for a paid
+  re-record to teach Jev and the model the questions "who has the helm?" and "what are your
+  intentions?" (the lexicon reads them now), and whether the hoy's trial should change so that
+  steering the intercept beats par (it gains a minute or two in the chase, and the master's close
+  work varies by more). The four defaults at the end of
   `keeping-station.md`; `docs/review/lieutenant-labels.txt` (15 close calls) and
   `docs/review/alongside-wording.txt` (neither blocking); their UAT journals under `journal/`
   are read with `npx tsx src/cli/journal.ts` after a session of play.
-- **Found and not yet mended:** the master keeps the station astern of the cutter loosely (par for
-  following her varies from 42 to 56 minutes over eight seeds); hove to astern of the cutter the
-  frigate can keep 1¼ knots of way, so the recalled cutter is slow to come alongside (`npm start
-  boat` at seed 1). Both are in the boat ahead's entry in the handoff log. Four faults of the
-  master's speed keeper, found in the user's hoy session of 2026-12-07 (`the-watch-on-vessels.md`,
-  "What this plan does not mend", and a fifth under "Found and not mended"): their plan is
-  `the-con.md`, proposed.
+- **Found and not yet mended:** par for following the cutter still varies widely (41 to 52
+  minutes over eight seeds; in her station the frigate now keeps closely); hove to astern of the
+  cutter the frigate can keep 1¼ knots of way, so the recalled cutter is slow to come alongside
+  (`npm start boat` at seed 1). Both are in the boat ahead's entry in the handoff log. From the
+  con (its entry in the handoff log): the master's close work in laying a vessel aboard (ranging
+  up, closing her side) varies by minutes from one run to the next, and keeps its own fixed
+  ladder of spilled sails; the table of sail plans reads a knot or more high in force 1 and 2
+  (the keeper no longer uses its speeds where a ladder exists).
 - **Proposed and not built** (no go-ahead): a second pass over the engine's speed, small savings
   in tests, and another look at the allowances made for a loaded machine (the entry "the test
   suite made quick").
@@ -207,6 +214,15 @@ are fair game.
   its targets, with a polar.
 - `npx tsx src/trials/calibrate.ts [apollo|cutter] [iterations]`: refit a class's hull and rig
   coefficients (slow: about 8 minutes for the cutter).
+- `npx tsx src/trials/sail-table.ts [class id...]`: regenerate the sail tables
+  (`src/trials/sail-tables/`): each plan's speed and its ladder of spilled sails, for every class
+  in `SHIP_CLASSES` or those named. About twelve minutes for a frigate, on every processor. A
+  class whose hull, rig or sail plans change needs it again: `test/trials/sail-table.test.ts`
+  fails on a stale or missing table.
+- `./scripts/test.sh keeper [course...] [--seeds 1,2] [--turns] [-v]`: how well the master keeps
+  a speed (`scripts/keeper-bench.ts`): the time to come within a quarter of a knot, how far she
+  runs past, how well she holds it, the changes at the braces and the most helm. Run it before
+  and after a change to `src/crew/speed-keeper.ts` or to the tables.
 
 ## Architecture
 

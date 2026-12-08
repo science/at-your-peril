@@ -1,6 +1,8 @@
 # The Con: Who Has the Helm and the Sails, and How the Master Keeps a Speed
 
-**Status:** approved 2026-12-07, being built. The user answered the five decisions at the end and
+**Status:** built 2026-12-07 (C1 to C4, K0 to K6, P1), except that P1's test of the whole trial
+is not met: ["As built"](#as-built) says why, and what is for the user to decide. The user
+answered the five decisions at the end and
 added four things: period words ("the helm", "the sails", "the ship"); the question "Master, what
 are your intentions?"; a stop of the game when the master hands back what he held because his
 task is done; and a new way for the master to run the hoy's par. [The user's
@@ -512,6 +514,110 @@ well down the list.
   - Each kind of work has one sentence of intention; only laying aboard changes with its stage.
     A course round marks is said as the order was given ("sail the course", "round No. 1 to
     larboard"), not leg by leg as the plan's example had it.
+
+- **K0 (built 2026-12-07).** The bench is `./scripts/test.sh keeper [course...] [--seeds 1,2]
+  [--turns] [-v]` (`scripts/keeper-bench.ts`): the hoy's scenario under topsails, five speeds
+  asked in turn on each of two courses at four seeds, forty steps in all, and the four figures.
+  The demo is `test/cli/con-demo.test.ts`. The golden hashes of every scenario but the hoy's are
+  as they were on `main`; the hoy's changed, as expected.
+
+- **K1 (built).** As planned. The slide measured in the demo: under "match her speed" abreast of
+  the hoy she moved along her side by under four metres a minute over five minutes.
+
+- **K2 (built).** `src/trials/spill.ts` makes a ladder, `src/trials/sail-table.ts` the tables;
+  `npx tsx src/trials/sail-table.ts [class id...]` regenerates them (about twelve minutes for a
+  frigate on this machine, nine seconds for the cutter). Differences from the plan:
+  - **Three classes have tables: the Apollo, the cutter and the Thames** (the *Circe*'s class,
+    added by the gunnery work). `SHIP_CLASSES` in `src/ship/classes/index.ts` is the list a test
+    checks; a new class without a current table fails it.
+  - **A trial runs until her speed has stopped changing,** not for five minutes: some states take
+    longer to settle, and most take less.
+  - **A step must be steerable half a point either side of its point of sail.** A state is put
+    on a ladder only if, on the points of sail beside it, she kept her course on it with 15° of
+    helm or less. Without this rule the bench showed 33° of helm carried on a tabled step: a
+    state can be in balance at one angle to the wind and far out of it six degrees away. A point
+    of sail beside it on which she cannot sail at all (closer than close-hauled) is not counted.
+  - **Handiness is tested for half a point, not for 15°.** A ladder belongs to its point of sail.
+    For a larger alteration he reads the ladder of the new course. On every step sampled she is
+    on a course half a point off within two minutes.
+  - **Close-hauled, ladders are short** (one to three steps): there is little she can spill there
+    and still be steered. It is why "I cannot hold her under four knots..." exists.
+  - **A plan's speed is now taken from its ladder's first step,** not from the table of plans.
+    Found while building: the table of plans holds her head by force for five minutes from six
+    knots, which in force 1 and 2 is not long enough for her to slow down. It reads a knot or more
+    high there. It still judges what she can carry. **Not mended:** the table of plans itself.
+
+- **K3 (built).** `byLadder` in `src/crew/speed-keeper.ts`. Differences from the plan:
+  - **His number also stands still in a gust or a lull** (the wind of the moment more than 12%
+    off the mean, and for 90 seconds after), and while her speed is still changing fast. Found in
+    a game: a gust of four knots held her three quarters of a knot fast for fifty seconds, his
+    number went from 1.0 to 1.22, and he took in sail for it.
+  - **A tabled step can still be given up.** If she carries more than 15° of helm on a step for
+    20 seconds on a steady course, he fills to the next step up and does not use that step again
+    until the wind or the course has changed by a point. Not while the master himself is steering
+    (keeping a station he cons): the helm she carries then is his own manoeuvring.
+  - **The rule for a turn was not needed.** The plan's test (a 25° alteration causes no change at
+    the braces during the turn) is met for a 40° alteration by the rule that his number moves
+    only when she is steady.
+
+- **K4 (built).** Differences from the plan:
+  - **"The plan suits" is: its ladder has a step within 0.4 knots of the speed, and goes on down
+    to half a knot under it.** A big plan's ladder has wide gaps low down (plain sail abeam in
+    force 4 goes from 5.0 knots to 3.7 at one step). A speed in such a gap is not one the plan
+    suits: after a minute of going from one step to the other he takes the plan his table gives.
+  - **While sail is being made he still takes the work over** for the plan the speed needs: he
+    has no canvas set to shiver yet.
+  - **At the slow end he goes straight to the plan with a step for the speed,** not down the
+    plans one at a time. Whole sails after 30 seconds. **A reef only after 150 seconds:** found
+    in a game, he reefed half a minute after closing on the hoy as she got under way, the hands
+    were at it for nineteen minutes, and she was left a mile astern.
+
+- **K5 (built).** The words as planned (`SpeedBeyond` with `why: "handy"`); with a vessel,
+  "We'll overrun the hoy, sir: I cannot hold her under three knots on this course and keep her
+  handy." The god view's line: "the mizzen topsail shivered, the spanker spilled (step 3 of 9);
+  his table: 4.5 kn, 3° of helm; his number 1.03".
+
+- **The bench, as built** (forty steps; before is the fixed ladder on the same script):
+  - Time to come within a quarter of a knot: 129 seconds (before, 137). One step of the forty
+    never arrives inside its five minutes: three knots, under the slow end of the topsails'
+    ladder, where he now waits two and a half minutes before he reefs.
+  - How far she ran past the speed: 0.12 knots (before, 0.17).
+  - How well she held it: 0.22 knots rms (before, 0.27).
+  - Changes at the braces for each speed asked: 6.2 (before, 5.1).
+  - The most helm seen at any moment: 35° (before, 23°). It is a peak in a change, not carried:
+    a step that carries much helm is given up, by the rule above.
+  - With a 25° alteration two minutes into each step: 133 seconds, 0.14 knots past, 0.29 knots
+    rms, 6.8 changes.
+  The prototype's figures were 105 seconds, 0.27, 0.18 and 6.6. The time is not met: the
+  prototype's ladders were made for the one course it sailed.
+
+- **The trials that keep station.** Following the cutter, the frigate was out of her station 4
+  seconds of the 18 minutes the boat led (before, minutes). The boat's par over eight seeds is
+  40.7 to 52.3 minutes, mean 46.4 (before, 42.2 to 55.9, mean 47.5): still loose.
+
+- **P1 (built), and what was not met.**
+  - The chase steers for her quarter as it is, with no lead, and hands over to ranging up at
+    200 m (it was 400 m while he steered to cut her off: from far out on her beam the ranging
+    gave firm blows in three of eight cases).
+  - **Laying a vessel aboard, he reads his table for her course,** not the course of the moment,
+    and allows no more than three quarters of a knot for way that does not lie along her course.
+    Found measuring the intercept: given the order from her beam he turned down for her quarter,
+    read his table for that dead run, added four knots for the turn, and made all sail.
+  - **The hoy's par did not rise.** Over eight seeds it is 12.8 to 16.2 minutes, mean 14.0
+    (before, 12.8 to 15.3, mean 14.2). She starts four cables to windward of a hoy that starts
+    from rest, so the stern chase is hardly longer than the intercept.
+  - **The plan's test is not met: steering the intercept and then "lay the hoy aboard" does not
+    reliably finish inside par.** Measured at eight seeds with three ways of handing over: the
+    captain is within 150 m of her 75 to 120 seconds before the master's chase would be, at
+    every seed (`test/exercise/hoy-intercept.test.ts` checks a minute or more at three seeds).
+    The whole trial then finishes from two minutes inside par to three outside. What follows the
+    chase (ranging up, closing her side, the grapnels) varies by more than that from run to run:
+    a difference of one step in when the order is given moved the master's own time by a minute
+    and a half. So par leaves room for the idea in the chase, and the close work takes it away
+    again about half the time. Taking her by hand from the quarter does finish inside par
+    (`test/cli/alongside-demo.test.ts`). **For the user to decide:** whether the hoy's trial
+    should start further off, so that the intercept saves more than the close work varies; and
+    whether the close work should be made steadier first (it keeps its own fixed ladder, K6).
 
 ## Out of scope
 

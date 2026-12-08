@@ -84,8 +84,17 @@ knot over her speed. The warning is his forecast from that moment; `match her sp
 Or leave it to the master: `lay her aboard` (or `lay her alongside`, `range up alongside her`).
 He does as Steel describes:
 
-- He chases her with every sail drawing, steering for a point on her quarter: astern of her and
-  out to the side he means to lie on. He never crosses close under her stern.
+- He chases her with every sail drawing, steering for a point on her quarter as it is at that
+  moment: astern of her and out to the side he means to lie on. He does not steer ahead of her
+  to cut her off. His course comes round into her wake as he closes, and he comes up from astern:
+  a stern chase, the simple and sure way. He never crosses close under her stern.
+- He chooses his sail for her course, the one he will range up on, whatever he steers for the
+  moment to reach her.
+- You may steer the shorter way yourself and give the order when you are close. Steering for
+  where her quarter will be brings the ship up with her a minute or two sooner than his chase
+  (measured in the hoy's trial, where she starts four cables off). Give the order from astern of
+  her beam and on the side he will lay her: from abeam or ahead of her he first falls back into
+  her wake, and the gain is lost.
 - Near her he steers her course, and edges in only a few degrees at a time, so the hulls close
   slowly. To windward of her the wind is already setting the frigate down, so from 20 metres off
   he closes at no more than half a knot.

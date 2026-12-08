@@ -20,6 +20,36 @@ settled questions.
   it is about the next minute. His warning of the heel waits twenty seconds.
 - **The par captain believes the *Circe* smart.** Believing her raw, as the rumour says, he lost
   one fight in four; a par the player cannot be sure of beating is no par.
+## 2026-12-07 (the con, as K0 to K6 and P1 were built)
+
+`the-con.md`, "As built", has the figures. These are the choices made while building.
+
+- **A ladder's step must be steerable half a point either side of its point of sail.** A state of
+  the sails can balance at one angle to the wind and carry 30° of helm six degrees away, and the
+  wind is never that steady. So a state is a step only if she keeps her course on it, with 15° of
+  helm or less, on the points of sail beside it as well.
+- **A ladder is good for half a point, not for a 15° alteration** as the plan had it. For a
+  larger alteration the master reads the ladder of the new course. The test checks half a point.
+- **A plan's speed comes from its ladder's first step.** The table of plans reads high in light
+  airs (its trial is too short and holds her head by force). It was left as it is, because
+  `recommendSail` and the opposing captain read it and their behaviour is settled by play.
+- **The master's number does not move in a gust or a lull,** nor while her speed is still
+  changing fast. He feels the wind: a gust is not news about his table.
+- **A plan suits a speed only if its ladder has a step for it** (within 0.4 knots) and room
+  under it. The plan said "while the ladder reaches the speed"; big plans have gaps of a knot and
+  more low on their ladders, and a speed in a gap had him going between two steps for ever.
+- **A reef waits two and a half minutes; whole sails half a minute.** A reef ties the hands up
+  for a quarter of an hour and cannot be undone sooner. He takes one only for a speed that has
+  proved to be wanted.
+- **No step is given up for helm while the master himself steers.** Keeping a station he cons,
+  the helm she carries is his manoeuvring and says nothing about the sails.
+- **The Thames class has a table too,** generated with the others, as the gunnery work asked.
+- **Laying a vessel aboard, the table is read for her course.** The course of the moment in a
+  chase is not the course the work is done on.
+- **The intercept is tested for what it is shown to do: get there sooner.** The plan's test, the
+  whole trial inside par after an intercept, is not met and was not written: it passes at some
+  seeds and fails at others for reasons that are not the tactic. Whether to change the hoy's
+  trial so the tactic decides it is the user's to say.
 
 ## 2026-12-07 (every order understood, built: the deck orders in Jev and Claude)
 

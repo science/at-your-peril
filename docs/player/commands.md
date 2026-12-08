@@ -344,14 +344,14 @@ else the only vessel in sight. If "her" could be more than one, or you name a ve
 see, he names those in sight: "Which vessel, sir, the hoy or the cutter?" The watch follows
 every vessel in sight (help watch), so as a rule he has her course and speed already and says
 them with the order ("I make her four knots, steering W"). He makes or shortens sail by his table
-to the plan that gives the speed (whole sails before reefs, and he says so), and spills the rest.
+to the plan for the speed (whole sails before reefs, and he says so), and spills the rest.
 
-  match speed with the hoy    a sail order: he keeps her where she is, fore and aft, and the
-                              helm stays yours. Steer toward her and you close on one bearing
+  match speed with the hoy    a sail order: her speed through the water, no more; the helm stays
+                              yours. No distance is held ("half a knot over her" mends a slide)
   match course with the hoy   a helm order: he steers her course and follows her when she alters.
                               It keeps no station. "match course and speed with the hoy": both
   give us a knot on the hoy   her speed and a knot over, no distance held: you gain at that rate.
-                              "half a knot slower than her": under. "match her speed" then holds
+                              "half a knot slower than her": under. "match her speed" ends it
   make four knots             a speed of our own, held with the sails until another sail order
   keep station two cables astern of the hoy
                               he cons: steers and works the sails. Astern is on her track, so
@@ -418,6 +418,10 @@ How it goes:
   - One speed order after another (her speed, a knot over it, a speed of our own, in any order):
     he goes on from the sails as he has them spilled, and judges the new speed at once. Your own
     sail order ("set topsails", "fill the sails") still takes the sails back: he fills them.
+  - He holds a speed by his table: for the sail she has, sets of sails spilled that each leave
+    her easy on the helm. He goes straight to the set for the speed, and while there is one he
+    changes no sail plan. Past the slowest he shortens (a reef only after two and a half minutes),
+    or says: "I cannot hold her under four knots on this course and keep her handy, sir."
 More: docs/player/station-keeping.md
 ```
 

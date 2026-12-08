@@ -17,9 +17,51 @@ it once after the rebase, because where both sides changed the same lines both v
 
 ## Being built
 
-- **Approved 2026-12-07 and being built (the con, C1 to C4, K0 to K6, P1):** `docs/design/the-con.md`;
-  its "As built" section says how each step came out.
-  **Built: C1, C2, C3, C4 (who has the ship).** `conOf(world, vessel?)` in `src/orders/con.ts`
+- **Built 2026-12-07 (the con, K0 to K6 and P1: the keeper by his table, and the stern chase):**
+  `docs/design/the-con.md`; its "As built" section says how each step came out, with the figures.
+  **The tables.** `src/trials/spill.ts` measures one state of the sails (`measureSpilled`: a
+  helmsman steering, until her speed stops changing), every state of a plan (`measureStates`),
+  and picks a ladder (`pickLadder`: fastest down, steps 0.3 to 0.7 knots apart, 10° of helm or
+  less, and steerable with 15° or less on the points of sail half a point either side).
+  `src/trials/sail-table.ts` generates and reads the tables (`SailTable.ladders`, `tabledLadder`,
+  `generateLaddersShared` over worker processes); the tables are `src/trials/sail-tables/
+  {apollo,cutter,thames}.ts`. `SHIP_CLASSES` (`src/ship/classes/index.ts`) is every class that
+  sails, and `test/trials/sail-table.test.ts` fails if one has no current table. **Reading
+  them.** `tabledPlans(cls, windKn, twa, allowed)` in `src/orders/judgement.ts` gives each plan
+  she can carry with its speed and its ladder (`PlanSpeed.states`), the ladder of the nearer
+  force scaled to the present wind; where a plan has ladders its speed is its ladder's first
+  step. `stationLimits(world, v, course?)` and `planSpeeds(world, floor, course?)` read it for
+  the course steered, or for `course` (laying a vessel aboard: her course). **The keeper.**
+  `keepSpeed` in `src/crew/speed-keeper.ts` goes by `byLadder` when the plan in hand has a
+  ladder and the keeper's own ladder is the station ladder (`SpeedKeeper.tabled`); otherwise by
+  the fixed ladder as before, with a rule that bars a rung that carries much helm.
+  `SpeedKeeper` gained `state`, `steps`, `rho` (his number), `helmFor`, `shunned`, `barred`,
+  `steering` (set by `keepStation` when the master cons), `puffAt`, `gapSince`. `sailAtAnEnd`
+  holds what happens at an end of a ladder, `slowerPlan` the choice of less sail. `spillOf(k)`
+  is what the present layer and the frame read (`SpillFrame.sails`, `tabledKn`, `helm`, `rho`).
+  `SpeedBeyond` gained `why: "handy"` with `leastKn`. **Laying aboard** (`src/crew/alongside.ts`)
+  keeps its own fixed ladders and timing (`tabled` false); its chase steers for her quarter as
+  it is, `FAR` is 200 m, and `MOST_DRIFT` caps the allowance for way not along her course.
+  **Tools.** `./scripts/test.sh keeper` (`scripts/keeper-bench.ts`); `npx tsx
+  src/trials/sail-table.ts`. **Tests.** `test/trials/spill.test.ts`, `sail-table.test.ts`;
+  `test/crew/speed-keeper.test.ts` (the judgement, case by case); `test/crew/
+  alongside-chase.test.ts`; `test/orders/match-speed.test.ts`, `relative-speed.test.ts`,
+  `lay-aboard-side.test.ts`; `test/exercise/hoy-intercept.test.ts`; `test/cli/con-demo.test.ts`.
+  **Found, and not mended.** (1) Steering the intercept and then "lay the hoy aboard" does not
+  reliably beat the hoy's par: the chase saves one to two minutes and the master's close work
+  varies by more (the plan's "As built", P1). (2) That close work is sensitive: one step's
+  difference in when the order is given moved his own time by a minute and a half. It was left
+  on its own ladder by K6; giving it the tabled ladders is the likely mend. (3) The table of
+  plans (`measureSteady`: her head held by force, five minutes from six knots) reads a knot or
+  more high in force 1 and 2; the keeper takes plan speeds from ladder tops instead, but
+  `recommendSail` and the other ships' captains still read the table of plans. (4) Close-hauled
+  the ladders have one to three steps, so there he can do little but change the sail plan. (5)
+  Under the con's orders nothing keeps the frigate off a vessel she lies beside: to windward of
+  the hoy she sets down on her and touches (a firm knock in the demo). (6) A ladder belongs to
+  one point of sail in half points: when the wind veers across the middle between two, the
+  ladder in hand changes under him and he goes to the nearest step of the new one, which is a
+  change at the braces for nothing. Not seen to matter in the bench.
+  **Earlier, built: C1, C2, C3, C4 (who has the ship).** `conOf(world, vessel?)` in `src/orders/con.ts`
   reads who has the helm and who has the sails (captain or master) from the work in hand, and
   names the piece of the master's work that holds each (`ConWork`: route, beat, alongside,
   station, her-course, her-speed, own-speed, carry-sail). It lives in the orders layer, not the

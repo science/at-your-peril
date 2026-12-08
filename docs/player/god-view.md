@@ -98,7 +98,13 @@ ghost. With it the page is fair to play from; without it, it is for looking back
   beginning "con:" says who has the helm and who has the sails, the captain or the master, with
   the captain's order that stands or what the master means to do ("con: helm the captain (steer
   SW by W); sails the master (hold the hoy's speed)"); see
-  [Who has the ship](officers.md#who-has-the-ship). A line
+  [Who has the ship](officers.md#who-has-the-ship). While the master holds a speed with the
+  sails (matching a vessel's, a speed of your own, or keeping station), his line ends with the
+  sails he has spilled and the step of his table's ladder that is ("the main topsail shivered,
+  the spanker spilled (step 3 of 9)"), the speed and the helm his table gives for that set ("his
+  table: 4.5 kn, 3° of helm"), and "his number": how she compares with his table today (1.00 is
+  as tabled; he moves it only when she is steady). "Hands going to the braces" means a change
+  he has ordered has not reached the yards yet. A line
   beginning "watch:" lists every vessel the watch is following, with or without an order about
   her: the figure it has for her (speed and course), or the seconds it still wants before it has
   one. With the "watch on vessels" layer on, each figure is drawn on the map as a ring and an

@@ -302,8 +302,11 @@ Options for later (not scheduled):
 - **Room for the player's own ideas, so that par can be beaten (the user, 2026-12-07).** Par is
   the master's time, sailed in the simple, sure way. Each trial should leave a tactical idea for
   the player to find that beats it. The first is the hoy (`the-con.md`, P1): the master chases
-  her from astern, and a captain who steers for where she will be closes the triangle and wins
-  minutes. The other trials are to be looked at one by one for the like: a better lay line, a
+  her from astern, and a captain who steers for where she will be closes the triangle. As built
+  (2026-12-07) that brings him up with her a minute or two sooner, and it does not yet decide
+  the trial: the master's close work alongside varies by more than that. The hoy's trial needs a
+  longer chase, or steadier close work, before the idea beats par every time (`the-con.md`, "As
+  built"). The other trials are to be looked at one by one for the like: a better lay line, a
   tide used, a mark rounded tighter, sail carried longer. This is work on making the game
   rewarding to play, and it comes well after the milestones above.
 
