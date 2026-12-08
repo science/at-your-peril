@@ -3,7 +3,7 @@ import { ballDiameter, KNOT_S, liftRulings, menOut, penetration, rule, scantling
 import { fireAsTheyBear } from "../../src/orders/firing.ts";
 import { issuePowder, runOut } from "../../src/orders/guns.ts";
 import { beatRetreat, beatToQuarters } from "../../src/orders/quarters.ts";
-import { ours, stepWorld, type GameEvent, type Vessel, type World } from "../../src/orders/world.ts";
+import { cloneWorld, ours, stepWorld, type GameEvent, type Vessel, type World } from "../../src/orders/world.ts";
 import { describeEvent } from "../../src/present/text.ts";
 import { APOLLO } from "../../src/ship/classes/apollo.ts";
 import { THAMES } from "../../src/ship/classes/thames.ts";
@@ -124,6 +124,14 @@ describe("what a ball through her does", () => {
     expect(v.ship.sails["main-topsail"]!.split).toBe(false);
     expect(v.ship.crew.hands).toBeUndefined();
     expect(Object.values(v.guns?.state ?? {}).some((s) => s.dismounted)).toBe(false);
+  });
+
+  it("keeps each umpire's own chance in a copy of the world, as a forecast makes, apart from the original", () => {
+    const w = engaged({ south: 300 });
+    rule(w, target(w), struck(w, side()) as never);
+    const copy = cloneWorld(w);
+    const a = rule(w, target(w), struck(w, side()) as never)!, b = rule(copy, target(copy), struck(copy, side()) as never)!;
+    expect(b).toEqual(a);
   });
 
   it("does not lift the harm of real shot", () => {

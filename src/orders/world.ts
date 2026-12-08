@@ -229,11 +229,12 @@ export interface VesselSetup {
  * classes are shared, since nothing changes them; each RNG continues the same stream.
  */
 export function cloneWorld(world: World): World {
-  const { ships, rng, ...rest } = world;
+  const { ships, rng, umpires, ...rest } = world;
   return {
     ...structuredClone(rest),
     ships: ships.map(({ cls, rng: own, ...v }) => ({ ...structuredClone(v), cls, ...(own ? { rng: own.clone() } : {}) })),
     rng: rng.clone(),
+    ...(umpires ? { umpires: Object.fromEntries(Object.entries(umpires).map(([id, r]) => [id, r.clone()])) } : {}),
   };
 }
 

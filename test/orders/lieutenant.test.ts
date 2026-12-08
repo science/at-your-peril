@@ -13,7 +13,7 @@ import { issueOrder, issueOrders } from "../../src/orders/orders.ts";
 import { stepWorld, type GameEvent, type World, ours } from "../../src/orders/world.ts";
 import { describeEvent } from "../../src/present/text.ts";
 import { frigateAtSea, sail } from "./support.ts";
-import { boardingOrders, leadingOrders, markOrders } from "../../src/exercise/par.ts";
+import { boardingOrders, engageOrders, leadingOrders, markOrders } from "../../src/exercise/par.ts";
 
 /** The master's own run of following the cutter, to the end: hoist her out, send her away, keep station, recall her, hoist her in. */
 function followHer(w: World): GameEvent[] {
@@ -43,6 +43,17 @@ function fireAtTheMark(w: World): GameEvent[] {
   for (const end = w.t + 3 * 3600; w.t < end && !ev.some((e) => e.type === "Finished");) {
     ev.push(...stepWorld(w));
     markOrders(w);
+  }
+  return ev;
+}
+
+/** The sham fight as the master and first lieutenant fight it (par.ts): across the start, then by the coded captain's rules. */
+function fightHer(w: World): GameEvent[] {
+  const ev: GameEvent[] = [];
+  engageOrders(w);
+  for (const end = w.t + 3 * 3600; w.t < end && !ev.some((e) => e.type === "Finished");) {
+    ev.push(...stepWorld(w));
+    engageOrders(w);
   }
   return ev;
 }
@@ -341,11 +352,11 @@ describe("the time allowed", () => {
   for (const trial of Object.keys(TRIALS)) {
     it(`the master sailing the course at his own pace: the first lieutenant has nothing to say (${trial})`, () => {
       const w = createTrial(trial);
-      if (trial !== "boat") {
+      if (trial !== "boat" && trial !== "sham-fight") {
         issueOrder(w, { kind: "make-sail", preset: "plain sail" });
         issueOrder(w, trial === "bring-to" ? { kind: "bring-to", target: "boat", name: "the mark boat" } : { kind: "sail-course" });
       }
-      const ev = trial === "hoy" ? boardHer(w) : trial === "boat" ? followHer(w) : trial === "great-guns" ? fireAtTheMark(w) : sail(w, 3 * 3600, (types) => types.includes("Finished"));
+      const ev = trial === "hoy" ? boardHer(w) : trial === "boat" ? followHer(w) : trial === "great-guns" ? fireAtTheMark(w) : trial === "sham-fight" ? fightHer(w) : sail(w, 3 * 3600, (types) => types.includes("Finished"));
       expect(ev.some((e) => e.type === "Finished")).toBe(true);
       expect(ev.filter((e) => COURSE_KINDS.includes(e.data?.kind as FindingKind))).toEqual([]);
     });
