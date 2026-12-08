@@ -4,7 +4,7 @@
  * a broadside"; the heel cuts the low side's reach and lifts the high side's over a close target.
  */
 import { describe, expect, it } from "vitest";
-import { POINT_S, LOAD_S, RUN_OUT_S } from "../../src/crew/gun-drill.ts";
+import { POINT_S, LOAD_S, PORTS_S, RUN_OUT_S } from "../../src/crew/gun-drill.ts";
 import { aimAt, ceaseFiring, fireAsTheyBear, fireBroadside, type Shot } from "../../src/orders/firing.ts";
 import { gunsOf, issuePowder, runOut } from "../../src/orders/guns.ts";
 import { beatToQuarters, CLEAR_FOR_ACTION } from "../../src/orders/quarters.ts";
@@ -32,7 +32,7 @@ describe("firing the great guns", () => {
     expect(fireAsTheyBear(w)).toMatchObject({ ok: true });
     const shots = shotsIn(hold(w, 420)).filter((s) => s.gun === "upper-starboard-7");
     expect(shots.length).toBeGreaterThanOrEqual(2);
-    expect(shots[0]!.t - t0).toBeCloseTo(60 + LOAD_S + RUN_OUT_S + POINT_S, -1); // cast loose, load, run out, point
+    expect(shots[0]!.t - t0).toBeCloseTo(RUN_OUT_S + PORTS_S + POINT_S, -1); // loaded and cast loose at quarters: run out, the port triced up, point
     expect(Math.abs(shots[1]!.t - shots[0]!.t - (LOAD_S + RUN_OUT_S + POINT_S))).toBeLessThanOrEqual(1); // a round: two minutes, to the step
     expect(shots[0]!.laid).toBeNull();
     expect(Math.abs(shots[0]!.reach - shots[0]!.judged)).toBeLessThan(0.02 * shots[0]!.judged); // laid for the range he judges

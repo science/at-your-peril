@@ -71,7 +71,7 @@ export function trialOrders(world: World, ex = world.exercise): string[] {
     ex.kind === "board"
       ? `Whereas ${ship}, lately commissioned, is to exercise her people at laying a vessel aboard under way and boarding her before she joins the Channel Fleet; and whereas the Master Attendant has moored the dockyard hoy for the purpose:`
       : ex.kind === "mark"
-      ? `Whereas ${ship}, lately commissioned, is to exercise her people at the great guns before she joins the Channel Fleet; and whereas the Master Attendant has moored a mark for the purpose, and I have directed a special issue of powder and shot, three rounds for every gun of one broadside:`
+      ? `Whereas ${ship}, lately commissioned, is to exercise her people at the great guns before she joins the Channel Fleet; and whereas the Master Attendant has moored a mark for the purpose, and I have directed a special issue of powder and shot, three rounds for every gun of one broadside besides the charge in her guns, four broadsides in all:`
       : ex.kind === "lead"
       ? `Whereas ${ship}, lately commissioned, is to exercise her people at working with her boats before she joins the Channel Fleet; and whereas the Master Attendant has laid a mark boat for the purpose, and the officer of your cutter has been given a course which is not made known to you:`
       : `Whereas ${ship}, lately commissioned, is to be tried under sail off this port before she joins the Channel Fleet, that her qualities may be known and her people exercised; and whereas the Master Attendant has laid buoys for the purpose:`,
@@ -114,7 +114,7 @@ export function trialOrders(world: World, ex = world.exercise): string[] {
     const cask = obj(ex.mark.target);
     steps.push(`go to ${cask.name}, ${OBJECT_KINDS[cask.kind].describe}, ${where(ours(world).ship, cask, "you")};`);
     steps.push(`bring to with it on your lee beam, some ${Math.round(ex.mark.range / 0.9144 / 50) * 50} yards off, where you will drift down upon it as you fire, or as you judge fit;`);
-    steps.push(`and fire at it three round shot for every gun of one broadside, as the powder issued for the purpose allows.`);
+    steps.push(`and fire at it four rounds for every gun of one broadside, the charge in her guns and the powder issued for the purpose.`);
   } else {
     const s = ex.station, o = obj(s.object), hold = Math.round(s.hold / 60);
     if (s.start) {

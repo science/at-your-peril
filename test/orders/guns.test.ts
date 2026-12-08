@@ -33,8 +33,18 @@ describe("working the great guns", () => {
     expect(castLoose(w)).toMatchObject({ ok: false, why: "clearing" });
   });
 
-  it("casts loose every gun on both sides once she is cleared, and reports it when done", () => {
+  it("casts every gun loose as she clears for action, with no report of its own (every-order-understood.md, O2)", () => {
+    const w = frigateAtSea({ preset: "topsails", windKn: 10, speedKn: 4 });
+    beatToQuarters(w);
+    const events = sail(w, CLEAR_FOR_ACTION + 1);
+    expect(states(w).every((s) => s === "cast-loose")).toBe(true);
+    expect(events.filter((e) => e.type === "GunsCastLoose")).toHaveLength(0);
+    expect(castLoose(w)).toEqual({ ok: false, why: "done already" });
+  });
+
+  it("casts loose guns secured again at quarters, and reports it when done", () => {
     const w = cleared();
+    sail(w, (secureGuns(w) as { seconds: number }).seconds + 1);
     const r = castLoose(w);
     expect(r).toMatchObject({ ok: true });
     const seconds = (r as { seconds: number }).seconds;
@@ -47,14 +57,14 @@ describe("working the great guns", () => {
     expect(castLoose(w)).toEqual({ ok: false, why: "done already" });
   });
 
-  it("runs out one side only when told which, casting loose first if need be", () => {
+  it("runs out one side only when told which, in seconds: cast loose and loaded already", () => {
     const w = cleared();
     const r = runOut(w, "starboard") as { ok: true; seconds: number };
     expect(r.ok).toBe(true);
-    expect(r.seconds).toBeGreaterThan(CAST_LOOSE_S); // cast loose, then run out
+    expect(r.seconds).toBeLessThan(CAST_LOOSE_S);
     const events = sail(w, r.seconds + 1);
     expect(states(w, "starboard").every((s) => s === "run-out")).toBe(true);
-    expect(states(w, "larboard").every((s) => s === "secured")).toBe(true);
+    expect(states(w, "larboard").every((s) => s === "cast-loose")).toBe(true);
     expect(events.find((e) => e.type === "GunsRunOut")?.data).toMatchObject({ side: "starboard", guns: 22 });
   });
 
@@ -95,6 +105,7 @@ describe("working the great guns", () => {
     it("cannot open a port that goes under at the bottom of her roll: those guns stay in, and the captain is told", () => {
       const w = cleared();
       w.sea.waveHeight = 3; // the sea on her beam: she rolls
+      ours(w).ship.heel = 22; // the larboard guns are hauled out uphill
       const r = runOut(w) as { ok: true; seconds: number };
       const events = heeled(w, 22, r.seconds + 1);
       w.sea.waveHeight = 3;

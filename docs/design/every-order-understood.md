@@ -384,3 +384,47 @@ Still open:
   is fired.
 - Powder turning stale over days at sea, and the gunner's care of it: voyages (milestone 5) and
   the skills plan.
+
+## As built
+
+### O1 (landed 2026-12-07)
+
+As planned. `fireAsTheyBear` and `fireBroadside` answer `{ ok: false, why: "none out", side }`
+when no gun (of that side, for a broadside) is wanted out, and `src/cli/deck.ts` opens the first
+lieutenant's inquiry (finding kind `run-out`), whose proposal is the `OrderSpec` kind `guns`.
+
+### O2 (2026-12-07)
+
+- **Fresh and stale.** `Charge.fresh` on each gun's charge. Every scenario starts with the guns
+  housed and loaded with round shot, stale (`freshGuns`). Every charge loaded afterwards is fresh.
+- **Clearing for action** takes `CLEAR_FOR_ACTION = 360` s. While she clears, `clearGuns(v)`
+  (`src/orders/guns.ts`) casts every gun loose and turns each stale charge fresh, counting them.
+  When she is cleared at the great guns at a mark (ours, the exercise not finished, charges
+  drawn), the `ClearedForAction` event carries `{ drawn, mark: true }`, and the first lieutenant
+  adds the flavour line: "The gunner has drawn the sea charges and loaded fresh from our own
+  stores; the damp powder will serve for a salute. That gives us four good broadsides from the
+  allowance, sir, and I'd not trouble the Port Admiral with the particulars." Casting loose at
+  quarters gives no `GunsCastLoose` report of its own.
+- **Running out** is `RUN_OUT_S = 15` s plus `RUN_OUT_UPHILL_S = 2` s for every degree the side is
+  raised by her heel, scaled by the crew's drill pace, plus `PORTS_S = 5` s if the port is shut
+  (`GunState.portOpen`). `CAST_LOOSE_S` and `LOAD_S` are both 90 s; the round (`reloadCycle`)
+  stays two minutes for an average crew. A reply to "run out" under a minute is said in seconds
+  (`secondsWords`).
+- **Blank issued draws the live charges** (`issuePowder` with `blank`): found while building. Without
+  it the sham fight's first broadside would have been the sea charges, shotted. The guns are
+  loaded with blank as they are next loaded, by "run out" or "load".
+- **The mark's allowance** is four broadsides: the charge in each gun and the 66 cartridges issued,
+  88 rounds for one broadside. `gunnerySeen` counts a gun as loaded for the exercise only once it
+  has fired (`GunState.fired`), so the unfired other side does not hold the exercise open.
+- **The firing station moved from 450 to 550 yards** (`MARK_RANGE` 410 to 503 m). Four rounds take
+  some two minutes longer than three, and hove to she drifts at nearly a knot: from 450 yards the
+  last broadside fell inside the 300 yards that is not counted (26 of 88 in the demo script). Par
+  at seed 1 is now 6 minutes 11 seconds and 1 hit (seeds 2 and 3: 2 and 5 hits). The cask was always
+  hard to hit for the master and gunner's own run at this range; at 450 yards it was 2 to 4 hits.
+- **Status** leaves the guns out while both sides are secured, loaded or not.
+- **Golden:** the hoy changes (the six minutes) and the great guns (the station and four
+  broadsides); the other ten scenarios are unchanged.
+- **Tests:** `test/orders/guns-at-sea.test.ts` (new); the tests that assumed empty, secured guns
+  at quarters now empty them in their fixture where they need it. Two statistical tests now
+  average three seeds (`fall-of-shot.test.ts`, the crack crew's closing estimates; `engaged` takes
+  a `seed`).

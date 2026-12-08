@@ -77,7 +77,8 @@ function world(layout: Layout, seed: number): World {
   if (layout.hoveTo) lieTo(w);
   w.exercise = layout.exercise;
   if (layout.exercise.kind === "mark") {
-    // The special issue for the mark (gunnery.md, decision 8): three round shot for each gun of one broadside.
+    // The special issue for the mark (gunnery.md, decision 8): three round shot for each gun of one broadside,
+    // besides the charge already in the guns: four broadsides in all (every-order-understood.md, section 3).
     issuePowder(w, MARK_ROUNDS / 2, false);
     setGunTarget(w, layout.exercise.mark.target);
   }
@@ -242,7 +243,7 @@ export const TRIALS: Record<string, TrialSpec> = {
   },
   "great-guns": {
     title: "The great guns at a mark",
-    describe: "Broke's practice: a beef cask moored with a four-foot square of canvas on a staff, a mile and a half off. Bring to with it on your lee beam, some 450 yards off, and fire three round shot for every gun of one broadside. Timed from your first gun to the fall of your last shot; scored by the shot through the canvas and into the cask, none counted that is fired from nearer than 300 yards.",
+    describe: "Broke's practice: a beef cask moored with a four-foot square of canvas on a staff, a mile and a half off. Bring to with it on your lee beam, some 550 yards off, and fire four rounds for every gun of one broadside: the charge already in the guns and three round shot issued. Timed from your first gun to the fall of your last shot; scored by the shot through the canvas and into the cask, none counted that is fired from nearer than 300 yards.",
     layout: () => ({
       // The canvas faces her firing station.
       objects: [createObject("cask", { id: "cask", name: "the cask", ...windFrame(0, 0), heading: norm360(WIND_FROM + MARK_OFF), aliases: ["mark", "the mark", "target", "beef cask"] })],
@@ -256,10 +257,12 @@ export const TRIALS: Record<string, TrialSpec> = {
 /** Rounds a gun at the mark, for every gun of one broadside (gunnery.md, decision 8). */
 export const MARK_ROUNDS = 3;
 /**
- * The mark's range from her firing station (m): about 450 yards, so that hove to there she drifts down
- * through Broke's 300 to 400 yards as she fires, at nearly a knot in a moderate breeze.
+ * The mark's range from her firing station (m): about 550 yards, so that hove to there she drifts down
+ * through Broke's 300 to 400 yards as she fires, at nearly a knot in a moderate breeze. It was 450
+ * yards for three rounds a gun; four (the charge in the guns and three issued; every-order-understood.md,
+ * O2) take some two minutes more, and from 450 the last broadside fell inside 300 yards.
  */
-export const MARK_RANGE = 410;
+export const MARK_RANGE = 503;
 /** Shot fired from nearer than 300 yards is not counted (m): Broke's practice was at 300 to 400. */
 export const MARK_NEAREST = 274;
 /** Her firing station, from the cask: this far (deg) to the left of where the wind blows from, so that hove to on the larboard tack she has the cask on her lee beam. */

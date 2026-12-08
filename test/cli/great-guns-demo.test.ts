@@ -25,14 +25,16 @@ describe("the great guns at a mark, played through the REPL", () => {
     if (ex.kind !== "mark") throw new Error("a mark");
     const log: string[] = [];
 
-    // 1. The orders: the cask, the range, three round shot a gun; par from the master and gunner's own run.
-    expect(say(s, "orders", log).join("\n")).toMatch(/the cask, a beef cask moored, with a four-foot square of canvas[\s\S]*three round shot for every gun of one broadside[\s\S]*first gun to the fall of your last shot/);
-    expect(say(s, "course", log).join("\n")).toMatch(/the cask on your lee beam, some 450 yards off[\s\S]*0 fired[\s\S]*par: \d+ minutes?.*\d+ hits/);
+    // 1. The orders: the cask, the range, four rounds a gun counting the charge in the guns; par from the master and gunner's own run.
+    expect(say(s, "orders", log).join("\n")).toMatch(/the cask, a beef cask moored, with a four-foot square of canvas[\s\S]*four rounds for every gun of one broadside[\s\S]*first gun to the fall of your last shot/);
+    expect(say(s, "course", log).join("\n")).toMatch(/the cask on your lee beam, some 550 yards off[\s\S]*0 fired[\s\S]*par: \d+ minutes?.*\d+ hits?/);
 
     // 2. Beat to quarters, and bring to by the cask; once cleared, run out the lee guns on the way.
-    expect(say(s, "beat to quarters", log).join("\n")).toMatch(/cleared for action in ten minutes/);
+    expect(say(s, "beat to quarters", log).join("\n")).toMatch(/cleared for action in six minutes/);
     expect(say(s, "bring to by the cask", log).join("\n")).toMatch(/aye aye, sir/i);
     until(s, "next 2", () => has(log, /Cleared for action, sir/), log);
+    // The gunner draws the damp sea charges and loads fresh from the ship's own stores (every-order-understood.md, O2).
+    expect(has(log, /Cleared for action, sir\. The gunner has drawn the sea charges and loaded fresh from our own stores[\s\S]*four good broadsides/)).toBe(true);
     expect(say(s, "run out the starboard guns", log).join("\n")).toMatch(/aye aye/i);
     until(s, "next 2", () => w.ships[0]!.crew.manoeuvre?.kind === "heave-to" && w.ships[0]!.crew.manoeuvre.phase === "hove to", log);
     expect(has(log, /There's nothing to engage/)).toBe(false); // the mark is what she is at quarters for
@@ -45,10 +47,10 @@ describe("the great guns at a mark, played through the REPL", () => {
 
     // 4. The last shot falls: the tally, against par. Fired promptly from her station, few are from too near.
     until(s, "next 1", () => ex.progress.finished, log, 30);
-    expect(ex.progress.fired).toBe(66);
+    expect(ex.progress.fired).toBe(88); // the charge in each gun of the broadside and the 66 issued
     expect(ex.progress.near).toBeLessThan(10);
-    expect(has(log, /The last shot's fallen, sir: 66 rounds in \d+ minutes?.*\d+ on the mark, \d+ through the canvas and \d+ in the cask(; \d+ fired from nearer than 300 yards, and not counted)?\. The gunner and I made \d+/)).toBe(true);
+    expect(has(log, /The last shot's fallen, sir: 88 rounds in \d+ minutes?.*\d+ on the mark, \d+ through the canvas and \d+ in the cask(; \d+ fired from nearer than 300 yards, and not counted)?\. The gunner and I made \d+/)).toBe(true);
     expect(has(log, /We gain nothing on the cask/)).toBe(false);
-    expect(say(s, "course", log).join("\n")).toMatch(/66 fired, \d+ on the mark[\s\S]*result: (accomplished|not accomplished)/);
+    expect(say(s, "course", log).join("\n")).toMatch(/88 fired, \d+ on the mark[\s\S]*result: (accomplished|not accomplished)/);
   }, 120_000);
 });

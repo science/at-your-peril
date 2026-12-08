@@ -33,7 +33,7 @@ Type help <topic> for any of these:
   follow     the exercise: hoist out the cutter, follow her and her signals, recall and hoist her in
   gunnery    cast loose, load, run out and secure the guns; shot, powder, ports awash
   firing     fire as they bear, a broadside, aim at hull or rigging; heel and roll
-  mark       Broke's cask: three round shot a gun, timed and scored against par
+  mark       Broke's cask: four rounds a gun of one broadside, timed and scored against par
   working-up every trial on one sea, in the order you choose: begin, give up, the day's results
   status     what each part of the status line and the reports means
   speech     plain speech, the three tiers, keys, 'I don't understand'
@@ -288,7 +288,7 @@ at four knots, 80 to 150 degrees off the wind, keeping that angle as the wind sh
 range up alongside at her speed, grapple and board her. In working up she is the second part.
 
   beat to quarters            the drum beats (or clear for action): every man to his station at
-                              once, and the ship cleared for action in ten minutes
+                              once, and the ship cleared for action in six minutes
   beat the retreat            stand down from quarters (or secure from quarters)
   lay her aboard              the master chases her, comes up on her quarter and lays the ship
                               alongside at her speed ("come alongside the hoy"). "starboard side
@@ -563,11 +563,11 @@ Apollo carries 44 guns: 26 long 18-pounders on the upper deck, 13 a side, and on
 and forecastle 4 long 9-pounders and 14 32-pounder carronades. So far they can be cast loose,
 loaded, run out and secured; help firing for firing them.
 
-  cast loose your guns        (or cast loose, cast loose the starboard guns). About a minute:
-                              "Guns cast loose, sir"
-  run out your guns           (or run out the larboard battery, run out). Cast loose and loaded
-                              first if they are not, then the ports opened and the guns hauled
-                              out: "Starboard guns run out, sir"
+  run out your guns           (or run out the larboard battery, run out). The ports triced up
+                              and the guns hauled out, in seconds once she is cleared: "Starboard
+                              guns run out, sir". Empty guns are loaded first
+  cast loose your guns        (or cast loose, cast loose the starboard guns). Only for guns
+                              secured again at quarters; a minute and a half: "Guns cast loose, sir"
   load with grape             (or load, load the starboard guns with double shot, double shot your
                               guns). Shot: round, double, bar, chain, grape, canister (or case).
                               Guns loaded already keep their shot until next loaded
@@ -587,8 +587,11 @@ The powder: in an exercise the Port Admiral issues so many rounds a gun, blank o
 gun loaded takes a cartridge; the gunner reports when a quarter is left and when it is gone, and
 then guns ordered out are run out empty. status shows what is left.
 
-The ship must be at quarters and cleared for action first (beat to quarters: ten minutes; help
-boarding). Beating the retreat secures the guns.
+The guns are kept loaded at sea, housed and lashed for sea. Beating to quarters casts them loose
+as she clears for action (six minutes; help boarding), and the officers of the quarters draw the
+stale sea charges and load fresh. Run out your guns then hauls them out: some fifteen seconds on a
+level deck, five more to trice up the ports, and longer to windward as she heels. Beating the
+retreat secures the guns, housed loaded.
 
 Ports awash: as she heels and rolls, a port on the low side whose sill goes under at the bottom of
 her roll cannot be opened. "The starboard ports are under at every roll, sir: we cannot open them."
@@ -659,10 +662,13 @@ THE GREAT GUNS AT A MARK
 
 Broke's practice: a beef cask with a four-foot square of canvas, moored a mile and a half off:
   npm start great-guns
-Three round shot are issued for every gun of one broadside: 66 filled cartridges.
+Four broadsides are allowed, counting the charge already in the guns: three round shot are issued
+for every gun of one broadside, 66 filled cartridges. The guns are kept loaded at sea, and the
+gunner draws the damp sea charges and loads fresh as she clears for action.
 
-  beat to quarters            ten minutes to clear for action
-  bring to by the cask        the master heaves her to with it on her lee beam, some 450 yards off
+  beat to quarters            six minutes to clear for action; the guns are cast loose and
+                              loaded fresh as she clears
+  bring to by the cask        the master heaves her to with it on her lee beam, some 550 yards off
   run out the starboard guns  the lee guns, once cleared, on the way in
   fire as they bear           "First gun, sir. I have noted the time"
   course                      the tally so far, par and the result; status shows it too

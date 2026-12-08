@@ -103,6 +103,16 @@ it once after the rebase, because where both sides changed the same lines both v
   (`offerQuartersToFire`). `gunsReadyIn` (`guns.ts`) gives the seconds until a side is as wanted;
   `secondsWords` (`present/view.ts`) says a short wait. Tests: `test/cli/run-out-offer.test.ts`.
   Golden unchanged.
+  O2, the guns at sea: every gun starts housed and loaded with a stale charge (`Charge.fresh`).
+  Clearing for action takes `CLEAR_FOR_ACTION = 360` s, and `clearGuns` (`guns.ts`) casts every
+  gun loose and loads fresh as she clears. "Run out" then trices up the ports and hauls out:
+  `RUN_OUT_S` 15 s, plus 2 s a degree uphill, plus `PORTS_S` 5 s for a shut port
+  (`GunState.portOpen`). `issuePowder` with blank draws the live charges. At the mark: four
+  broadsides (88 rounds), the first lieutenant's flavour line at clearing
+  (`ClearedForAction.data.mark`), the station moved to 550 yards (`MARK_RANGE` 503 m), and
+  `gunnerySeen` counts only guns that have fired (`GunState.fired`) as loaded. Tests:
+  `test/orders/guns-at-sea.test.ts`. Golden: the hoy and the great guns change, the other ten do
+  not. The plan's "As built" has the detail.
 
 Gunnery (Part D) is the other work in hand: its steps as built are in the first entry under "The
 order of work" below.

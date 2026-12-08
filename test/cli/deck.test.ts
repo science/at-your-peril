@@ -134,9 +134,9 @@ describe("grapple, boarders away, cast off", () => {
 describe("quarters (quarters.md)", () => {
   it("beats to quarters, names the time to clear for action, and the status says how long is left", () => {
     const s = game();
-    expect(say(s, "beat to quarters")).toBe("Beat to quarters, aye aye, sir! She'll be cleared for action in ten minutes.");
-    expect(say(s, "status")).toMatch(/At quarters, clearing for action: ten minutes more\./);
-    expect(say(s, "clear for action")).toBe("We're at quarters already, sir: cleared for action in ten minutes more.");
+    expect(say(s, "beat to quarters")).toBe("Beat to quarters, aye aye, sir! She'll be cleared for action in six minutes.");
+    expect(say(s, "status")).toMatch(/At quarters, clearing for action: six minutes more\./);
+    expect(say(s, "clear for action")).toBe("We're at quarters already, sir: cleared for action in six minutes more.");
     ours(s.clock.world).quarters!.readyAt = s.clock.world.t;
     expect(say(s, "status")).toMatch(/At quarters, cleared for action\./);
     expect(say(s, "beat to quarters")).toBe("We're at quarters already, sir, and cleared for action.");

@@ -7,7 +7,7 @@ import { describe, expect, it } from "vitest";
 import { CANVAS } from "../../src/ballistics/strike.ts";
 import { aimAt, fireAsTheyBear, fireBroadside } from "../../src/orders/firing.ts";
 import { issuePowder, runOut } from "../../src/orders/guns.ts";
-import type { GameEvent } from "../../src/orders/world.ts";
+import { ours, type GameEvent } from "../../src/orders/world.ts";
 import { applyPreset } from "../../src/ship/ship.ts";
 import { atTheMark, engaged, hold } from "./support.ts";
 
@@ -83,7 +83,7 @@ describe("the shot in the world", () => {
 
   it("puts grape into her close aboard, many balls a shot", () => {
     const w = engaged({ south: 150 });
-    for (const s of Object.values(w.ships[0]!.guns!.state)) s.shot = "grape";
+    for (const s of Object.values(w.ships[0]!.guns!.state)) { s.shot = "grape"; s.loaded = null; } // the round shot drawn
     runOut(w, "starboard");
     hold(w, 300);
     fireBroadside(w);
@@ -122,6 +122,7 @@ describe("the shot at the mark", () => {
     const hits = (gunnery: number) => [1, 2, 3].reduce((n, seed) => {
       const w = atTheMark({ south: 320, gunnery, seed });
       issuePowder(w, 1.5, false);
+      for (const s of Object.values(ours(w).guns!.state)) s.loaded = null; // the sea charges drawn: three shot a gun, all from the issue
       runOut(w, "starboard");
       fireAsTheyBear(w);
       return n + new Set(struck(hold(w, 400)).filter((h) => h.target === "cask").map((h) => h.flight)).size;

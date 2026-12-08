@@ -20,11 +20,10 @@ describe("the great guns, through the REPL", () => {
     say(s, "beat to quarters");
     expect(say(s, "run out the guns")).toMatch(/We're not cleared for action yet, sir: \w+ minutes more\./);
     for (let i = 0; i < 10 && !/cleared for action/.test(say(s, "status")); i++) say(s, "wait 11"); // reports may stop the clock
-    expect(say(s, "cast loose your guns")).toMatch(/Cast loose your guns, aye aye, sir\. They'll be cast loose in a minute\./);
-    expect(say(s, "wait 2")).toMatch(/Guns cast loose, sir\./);
+    // Cast loose and loaded as she cleared for action (every-order-understood.md, O2): running out takes seconds.
     expect(say(s, "cast loose the guns")).toMatch(/The guns are cast loose already, sir\./);
-    expect(say(s, "run out the starboard guns")).toMatch(/Run out the starboard guns, aye aye, sir\./);
-    expect(say(s, "wait 2")).toMatch(/Starboard guns run out, sir\./);
+    expect(say(s, "run out the starboard guns")).toMatch(/Run out the starboard guns, aye aye, sir\. They'll be run out in [\w-]+ seconds\./);
+    expect(say(s, "wait 1")).toMatch(/Starboard guns run out, sir\./);
     expect(say(s, "status")).toMatch(/starboard guns run out, loaded with round shot; larboard cast loose/i);
     expect(say(s, "house the larboard guns")).toMatch(/Secure the larboard guns, aye aye, sir\./);
     expect(say(s, "secure your guns")).toMatch(/Secure the guns, aye aye, sir\./);
@@ -57,6 +56,7 @@ describe("the great guns, through the REPL", () => {
     say(s, "beat to quarters");
     for (let i = 0; i < 10 && !/cleared for action/.test(say(s, "status")); i++) say(s, "wait 11");
     issuePowder(s.clock.world, 0.5, false);
+    for (const g of Object.values(ours(s.clock.world).guns!.state)) g.loaded = null; // fired off: the issue reloads them
     say(s, "run out your guns");
     expect(say(s, "wait 5")).toMatch(/The powder's all gone, sir: the gunner has no more filled cartridges\./);
     expect(say(s, "load with grape")).toMatch(/We've no powder left, sir\./);

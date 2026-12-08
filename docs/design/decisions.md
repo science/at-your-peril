@@ -27,6 +27,18 @@ under model 5; `the-opposing-captain.md`, proposed and not built).
   when the situation changes. This is the rule already decided for other ships (hands and a
   commander, no officers who notice), with Jev as the commander's judgement. The plan for it, with
   its own decisions for the user, is `the-opposing-captain.md`.
+## 2026-12-07 (every order understood, O2: what building the guns at sea settled)
+
+`every-order-understood.md`, As built, O2.
+
+- **Blank issued draws the live charges.** The guns are now kept loaded with shot at sea, so
+  without this the sham fight's first broadside would be shotted. The gunner draws them when the
+  blank is issued, and the guns load blank when next loaded.
+- **The great guns at a mark: the firing station is 550 yards, not 450.** The fourth broadside
+  takes some two minutes more, and she drifts at nearly a knot while hove to. From 450 yards the
+  last broadside fell inside the 300 yards that does not count. Broke's 300 to 400 yards is still
+  where she does most of her firing.
+- **Casting loose at quarters makes no report of its own;** "Cleared for action, sir" covers it.
 
 ## 2026-12-07 (the con: the user's direction, ahead of the plan's go-ahead)
 

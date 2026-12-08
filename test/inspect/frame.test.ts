@@ -54,7 +54,7 @@ describe("the god-view frame", () => {
     const g = guns.find((x) => x.id === "upper-starboard-1")!;
     expect(g).toMatchObject({ kind: "long-18", side: "starboard", deck: "upper", number: 1, stage: "run-out", awash: false });
     expect(g.x).toBeGreaterThan(0);
-    expect(guns.find((x) => x.id === "upper-larboard-1")!.stage).toBe("secured");
+    expect(guns.find((x) => x.id === "upper-larboard-1")!.stage).toBe("cast-loose"); // cast loose as she cleared for action
     expect(JSON.parse(JSON.stringify(guns))).toEqual(guns);
   });
 
@@ -386,16 +386,16 @@ describe("a sea trial in the frame", () => {
   });
 
   it("the great guns at a mark carry the cask, her firing station and the tally (gunnery.md, D6)", async () => {
-    const { createTrial } = await import("../../src/exercise/trials.ts");
+    const { createTrial, MARK_RANGE } = await import("../../src/exercise/trials.ts");
     const w = createTrial("great-guns", 1, { par: false });
     const ex = w.exercise!;
     if (ex.kind !== "mark") throw new Error("a mark");
     Object.assign(ex.progress, { started: true, startT: 0, fired: 30, near: 2, hits: 4, canvas: 3, cask: 2 });
     const f = snapshot(w);
     const cask = w.objects.find((o) => o.kind === "cask")!;
-    expect(f.exercise).toMatchObject({ kind: "mark", mark: { target: cask.id, at: { x: cask.x, y: cask.y }, range: 410, nearest: 274, fired: 30, near: 2, hits: 4, canvas: 3, cask: 2, parHits: null } });
+    expect(f.exercise).toMatchObject({ kind: "mark", mark: { target: cask.id, at: { x: cask.x, y: cask.y }, range: MARK_RANGE, nearest: 274, fired: 30, near: 2, hits: 4, canvas: 3, cask: 2, parHits: null } });
     const st = f.exercise!.mark!.station;
-    expect(Math.hypot(st.x - cask.x, st.y - cask.y)).toBeCloseTo(410, 6);
+    expect(Math.hypot(st.x - cask.x, st.y - cask.y)).toBeCloseTo(MARK_RANGE, 6);
     expect(f.objects?.find((o) => o.id === cask.id)?.kind).toBe("cask");
   });
 
@@ -426,7 +426,7 @@ describe("a sea trial in the frame", () => {
     expect(snapshot(w).officers!.quarters).toBeNull();
     sail(w, 5);
     beatToQuarters(w);
-    expect(snapshot(w).officers!.quarters).toEqual({ since: 5, readyAt: 605, cleared: false });
+    expect(snapshot(w).officers!.quarters).toEqual({ since: 5, readyAt: 365, cleared: false });
     sail(w, 600);
     expect(snapshot(w).officers!.quarters!.cleared).toBe(true);
   });

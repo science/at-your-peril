@@ -83,16 +83,18 @@ describe("watching the fall (F3)", () => {
   });
 
   it("closes a crack crew's estimates on a moored target round by round, firing as they bear, and a raw crew's more slowly", () => {
-    const closing = (gunnery: number) => {
-      const w = engaged({ south: 900, gunnery });
+    // Over three seeds: one seed's first estimates may be close already by chance.
+    const closing = (gunnery: number) => [1, 2, 3].reduce((sum, seed) => {
+      const w = engaged({ south: 900, gunnery, seed });
       runOut(w, "starboard");
       hold(w, 300);
       fireAsTheyBear(w);
       hold(w, 1); // the first round fired, its fall not yet seen
       const first = median(estimates(w).map((e) => Math.abs(e.error)));
       hold(w, 450); // six rounds for a crack crew, three for a raw one
-      return { first, last: median(estimates(w).map((e) => Math.abs(e.error))) };
-    };
+      const last = median(estimates(w).map((e) => Math.abs(e.error)));
+      return { first: sum.first + first / 3, last: sum.last + last / 3 };
+    }, { first: 0, last: 0 });
     const crack = closing(1), raw = closing(0);
     expect(crack.last).toBeLessThan(0.05);
     expect(crack.last).toBeLessThan(crack.first);

@@ -266,7 +266,9 @@ export function describeEvent(e: GameEvent, world: World): string | null {
       return `We've left off heaving the grapnels, sir: ${why}.`;
     }
     case "Fast": return "Fast, sir, fore and aft. She's lashed alongside.";
-    case "ClearedForAction": return "Cleared for action, sir.";
+    case "ClearedForAction": return d.mark
+      ? "Cleared for action, sir. The gunner has drawn the sea charges and loaded fresh from our own stores; the damp powder will serve for a salute. That gives us four good broadsides from the allowance, sir, and I'd not trouble the Port Admiral with the particulars."
+      : "Cleared for action, sir.";
     case "GunsCastLoose": case "GunsRunOut": case "GunsSecured": {
       const done = e.type === "GunsCastLoose" ? "cast loose" : e.type === "GunsRunOut" ? "run out" : "secured";
       return d.side === "both" ? `Guns ${done}, sir.` : `${cap(String(d.side))} guns ${done}, sir.`;

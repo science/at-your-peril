@@ -27,8 +27,8 @@ describe("boarding the hoy, played through the REPL", () => {
     // 1. The orders: the hoy, her buoy and the start line; par from the master's own run.
     expect(say(s, "course", log).join("\n")).toMatch(/hoy[\s\S]*par: \d/);
 
-    // 2. Beat to quarters: she will be cleared for action in ten minutes, in time for the boarders.
-    expect(say(s, "beat to quarters", log).join("\n")).toMatch(/Beat to quarters, aye aye, sir! She'll be cleared for action in ten minutes\./);
+    // 2. Beat to quarters: she will be cleared for action in six minutes, in time for the boarders.
+    expect(say(s, "beat to quarters", log).join("\n")).toMatch(/Beat to quarters, aye aye, sir! She'll be cleared for action in six minutes\./);
     // Topsails, over the start line: she slips and stands away.
     say(s, "make sail topsails", log);
     say(s, "sail the course", log);

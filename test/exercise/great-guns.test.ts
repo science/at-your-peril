@@ -23,7 +23,7 @@ describe("the great-guns trial", () => {
     expect(gunsOf(me)).toMatchObject({ target: mark.id, powder: { issued: 66, left: 66, blank: false } });
   });
 
-  it("is brought to at her firing station by 'bring to by the cask': the cask on her lee beam, some 450 yards off", () => {
+  it("is brought to at her firing station by 'bring to by the cask': the cask on her lee beam, some 550 yards off", () => {
     const w = createTrial("great-guns", 1, { par: false });
     const mark = w.objects.find((o) => o.kind === "cask")!;
     issueOrder(w, { kind: "bring-to", target: mark.id, name: mark.name });
@@ -31,8 +31,8 @@ describe("the great-guns trial", () => {
     for (let i = 0; i < 3600 && (ours(w).order || !hove()); i++) stepWorld(w);
     expect(hove()).toBe(true);
     const me = ours(w).ship;
-    expect(Math.hypot(me.x - mark.x, me.y - mark.y)).toBeGreaterThan(330);
-    expect(Math.hypot(me.x - mark.x, me.y - mark.y)).toBeLessThan(480);
+    expect(Math.hypot(me.x - mark.x, me.y - mark.y)).toBeGreaterThan(420);
+    expect(Math.hypot(me.x - mark.x, me.y - mark.y)).toBeLessThan(590);
     expect(Math.abs(relativeBearing(me, mark) - 90)).toBeLessThan(25); // in the arc of her starboard guns, her lee side
   });
 

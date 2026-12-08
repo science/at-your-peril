@@ -641,7 +641,7 @@ function course(s: Session): string[] {
     const p = ex.progress;
     out.push(`  bring to with ${name(ex.mark.target)} on your lee beam, some ${Math.round(ex.mark.range / 0.9144 / 50) * 50} yards off`);
     const nearest = Math.round(ex.mark.minRange / 0.9144 / 50) * 50;
-    out.push(`  fire three round shot for every gun of one broadside, from no nearer than ${nearest} yards: ${p.fired} fired${p.started ? `, ${p.hits} on the mark (${p.canvas} through the canvas, ${p.cask} in the cask)` : ""}${p.near ? `, ${p.near} from too near` : ""}`);
+    out.push(`  fire four rounds for every gun of one broadside, the charge in the guns and three issued, from no nearer than ${nearest} yards: ${p.fired} fired${p.started ? `, ${p.hits} on the mark (${p.canvas} through the canvas, ${p.cask} in the cask)` : ""}${p.near ? `, ${p.near} from too near` : ""}`);
   } else if (ex.kind === "lead") {
     const p = ex.progress, t = w.t;
     const out1 = p.outT !== null ? ` (${duration(p.outT - p.startT!)})` : p.started ? " (in hand)" : "";

@@ -14,10 +14,18 @@
 import type { GunKind } from "../ship/guns.ts";
 import type { CrewSkill } from "../ship/types.ts";
 
-/** Seconds for an average crew at a long 18-pounder (ESTIMATES). */
-export const CAST_LOOSE_S = 60;
-export const LOAD_S = 75;
-export const RUN_OUT_S = 30;
+/**
+ * Seconds for an average crew at a long 18-pounder (ESTIMATES; docs/references/gunnery.md 4.9, where
+ * no period source times a step alone). Casting loose (lashings, tompion, tackles, gear laid by) is
+ * done while she clears for action. Running out a loaded gun is quick: some 15 s on a level deck,
+ * 2 s more for every degree its side is raised by her heel (25 to 30 s at 5 to 10 degrees, 45 at
+ * 15), and 5 s to trice up a shut port. Loading is the rest of the round, which stays 120 s.
+ */
+export const CAST_LOOSE_S = 90;
+export const LOAD_S = 90;
+export const RUN_OUT_S = 15;
+export const RUN_OUT_UPHILL_S = 2;
+export const PORTS_S = 5;
 /** Priming, pointing and firing (D4). */
 export const POINT_S = 15;
 export const SECURE_S = 90;

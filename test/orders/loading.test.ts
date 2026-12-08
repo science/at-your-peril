@@ -4,7 +4,7 @@
  * powder counted and reported.
  */
 import { describe, expect, it } from "vitest";
-import { LOAD_S, RUN_OUT_S } from "../../src/crew/gun-drill.ts";
+import { LOAD_S, PORTS_S, RUN_OUT_S } from "../../src/crew/gun-drill.ts";
 import { quarterBill } from "../../src/crew/quarter-bill.ts";
 import { castLoose, gunsOf, issuePowder, loadWith, runOut, secureGuns, type GunState } from "../../src/orders/guns.ts";
 import { beatToQuarters, CLEAR_FOR_ACTION } from "../../src/orders/quarters.ts";
@@ -17,6 +17,9 @@ function cleared(gunnery?: number): World {
   beatToQuarters(w);
   sail(w, CLEAR_FOR_ACTION + 1);
   w.sea.waveHeight = 0;
+  // Housed empty, so that their loading is seen: a ship keeps her guns loaded at sea, and they come
+  // to quarters cast loose and loaded (every-order-understood.md, O2; test/orders/guns-at-sea.test.ts).
+  for (const s of guns(w)) s.loaded = null;
   return w;
 }
 const guns = (w: World, match = ""): GunState[] => Object.entries(gunsOf(ours(w)).state).filter(([id]) => id.includes(match)).map(([, s]) => s);
@@ -31,25 +34,21 @@ describe("loading the great guns", () => {
     expect(guns(w, "larboard").every((s) => s.loaded === null)).toBe(true);
   });
 
-  it("loads and runs out a long 18-pounder in a round less its pointing: about 105 s for an average crew", () => {
+  it("loads and runs out a long 18-pounder in a round less its pointing, with 5 s to trice up the port: about 110 s for an average crew", () => {
     const w = cleared();
-    castLoose(w, "starboard");
-    sail(w, 61);
     const r = runOut(w, "starboard");
-    expect(seconds(r)).toBeCloseTo(LOAD_S + RUN_OUT_S, -1);
+    expect(seconds(r)).toBeCloseTo(LOAD_S + RUN_OUT_S + PORTS_S, -1);
     sail(w, 95);
     expect(guns(w, "upper-starboard").every((s) => s.stage === "run-out")).toBe(false);
-    sail(w, 15);
+    sail(w, seconds(r) - 95 + 1);
     expect(guns(w, "upper-starboard").every((s) => s.stage === "run-out" && s.loaded)).toBe(true);
   });
 
   it("does it in about a minute with the Dreadnought's crack crews", () => {
     const w = cleared(1);
-    castLoose(w, "starboard");
-    sail(w, 61);
     const r = runOut(w, "starboard");
-    expect(seconds(r)).toBeLessThan(65);
-    sail(w, 64);
+    expect(seconds(r)).toBeLessThan(66);
+    sail(w, 66);
     expect(guns(w, "upper-starboard").every((s) => s.stage === "run-out" && s.loaded)).toBe(true);
   });
 

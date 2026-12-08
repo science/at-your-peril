@@ -139,6 +139,10 @@ checks that she is a little slower and no closer-winded.
    can hardly miss (D7, settled).
 2. "Beat to quarters." Ten minutes to clear for action. "Cast loose your guns." The first
    lieutenant: "Guns cast loose, sir, loaded with blank." "Run out your guns."
+   (Changed by every-order-understood.md O2, 2026-12-07: clearing takes six minutes and casts the
+   guns loose itself, so "cast loose your guns" is answered "The guns are cast loose already, sir."
+   Blank issued draws the live charges (`issuePowder`); "run out your guns" loads the empty guns
+   with blank and hauls them out.)
 3. She crosses the start line. The *Circe* fires a gun, fills, and comes down toward her.
 4. "Keep station on her lee beam, two cables off." The master closes. The lieutenant of the main
    deck: "Starboard guns bear, sir." "Fire as they bear."

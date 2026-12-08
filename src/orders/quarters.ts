@@ -1,8 +1,8 @@
 /**
  * Quarters (docs/design/quarters.md). "Beat to quarters": the drum beats, every man goes to his
  * station at once, and the ship clears for action, which takes time: the bulkheads struck, the
- * boarders armed and mustered. Ten minutes for now; when the ship's company comes
- * (ships-company.md) it will depend on the crew. "Beat the retreat" stands her down.
+ * boarders armed and mustered, the guns cast loose. Six minutes for now; when the ship's company
+ * comes (ships-company.md) it will depend on the crew. "Beat the retreat" stands her down.
  *
  * Being at quarters is the gate the officers' noticing turns on: in action, the vessel engaged is
  * meant to be close.
@@ -13,9 +13,15 @@
  */
 // world.ts imports this module too; each uses the other only inside functions, so the cycle is safe.
 import { isOurs, ours, type GameEvent, type Vessel, type World } from "./world.ts";
+// guns.ts imports this module too; each uses the other only inside functions, so the cycle is safe.
+import { clearGuns } from "./guns.ts";
 
-/** How long she takes to clear for action (s). Fixed until the ship's company comes. */
-export const CLEAR_FOR_ACTION = 600;
+/**
+ * How long she takes to clear for action (s), casting the guns loose included: 6 minutes for a skilled
+ * company, 8 for an average one, 12 for a raw one (the user, 2026-12-07). Ours is skilled at it until
+ * the ship's company comes (ships-company.md), so it is fixed at 6.
+ */
+export const CLEAR_FOR_ACTION = 360;
 
 export interface Quarters {
   /** When the drum beat, and when she will be cleared for action (s). */
@@ -68,10 +74,16 @@ export function beatRetreat(world: World, v: Vessel = ours(world)): QuartersAnsw
   return { ok: true };
 }
 
-/** One step: the report, once, that she is cleared for action. */
+/**
+ * One step: she is cleared for action, once. The guns are cast loose and loaded fresh as she clears
+ * (guns.ts, `clearGuns`), and it is reported. At Broke's mark the first lieutenant adds a word about
+ * the powder (every-order-understood.md, section 3): `drawn` stale charges, and `mark`.
+ */
 export function stepQuarters(world: World, v: Vessel = ours(world)): GameEvent[] {
   const q = v.quarters;
   if (!q || q.reported || !clearedForAction(world, v)) return [];
   q.reported = true;
-  return [{ t: world.t, type: "ClearedForAction", significance: 1 }];
+  const drawn = clearGuns(v);
+  const mark = isOurs(world, v) && world.exercise?.kind === "mark" && !world.exercise.progress.finished && drawn > 0;
+  return [{ t: world.t, type: "ClearedForAction", significance: 1, ...(mark ? { data: { drawn, mark: true } } : {}) }];
 }

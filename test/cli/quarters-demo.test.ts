@@ -27,7 +27,7 @@ describe("quarters, played through the REPL", () => {
     // 1. A minute in, the first lieutenant asks; yes beats to quarters, and names the time to clear for action.
     say(s, "next 2", log);
     expect(has(log, /First lieutenant: We shall be closing the hoy, sir\. Shall I beat to quarters, sir\?/)).toBe(true);
-    expect(say(s, "yes", log).join("\n")).toMatch(/Beat to quarters, aye aye, sir! She'll be cleared for action in ten minutes\./);
+    expect(say(s, "yes", log).join("\n")).toMatch(/Beat to quarters, aye aye, sir! She'll be cleared for action in six minutes\./);
     expect(say(s, "status", log).join("\n")).toMatch(/At quarters, clearing for action: \w+ minutes more\./);
 
     // 2. Topsails, over the start line: she slips.

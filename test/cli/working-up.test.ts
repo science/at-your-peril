@@ -108,7 +108,7 @@ describe("working up, the demo script", () => {
     const w = () => s.clock.world;
     placeAtStation(w(), "hoy");
     say(s, "begin hoy");
-    expect(say(s, "beat to quarters")).toMatch(/cleared for action in ten minutes/);
+    expect(say(s, "beat to quarters")).toMatch(/cleared for action in six minutes/);
     say(s, "sail the course");
     for (let i = 0; i < 20 && !trialInHand(w())?.progress.started; i++) { say(s, "next 2"); await breathe(); }
     expect(say(s, "lay her aboard")).toMatch(/Lay the hoy aboard, aye aye, sir/);

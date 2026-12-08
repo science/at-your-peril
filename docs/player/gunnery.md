@@ -17,12 +17,21 @@ start great-guns`, below). A sham fight with blank powder against a lesser friga
 
 The orders are the period's own words of command for the great guns.
 
-- `cast loose your guns` (or `cast loose`, `cast loose the starboard guns`). The lashings that
-  hold each gun against the side come off, and its crew lay out the rammer, sponge and handspikes.
-  About a minute for an average crew; a well-drilled crew is quicker. "Guns cast loose, sir."
-- `run out your guns` (or `run out the larboard battery`, `run out`). Guns not yet cast loose are
-  cast loose first, and empty guns are loaded. Then the ports are opened and the guns hauled out by
-  their tackles until the muzzles stand outside the side. "Starboard guns run out, sir."
+At sea the guns are housed: run in, the ports shut, each gun lashed against the side, and loaded,
+as a ship kept them. Clearing for action casts every gun loose (see [Cleared for action
+first](#cleared-for-action-first)), so after `beat to quarters` the guns stand cast loose and
+loaded behind shut ports, waiting for the word to run out.
+
+- `run out your guns` (or `run out the larboard battery`, `run out`). The ports are triced up and
+  the guns hauled out by their tackles until the muzzles stand outside the side. Loaded and cast
+  loose already, that takes seconds: about fifteen for a well-drilled crew, and five more for the
+  ports. Each side hauls its guns uphill when she heels away from it, and takes about two seconds
+  longer for every degree. Empty guns are loaded first, and guns secured again are cast loose
+  first. "Starboard guns run out, sir."
+- `cast loose your guns` (or `cast loose`, `cast loose the starboard guns`). Only for guns
+  secured again at quarters: the lashings come off, and the crew lay out the rammer, sponge and
+  handspikes. A minute and a half for an average crew; a well-drilled crew is quicker. "Guns cast
+  loose, sir." Otherwise: "The guns are cast loose already, sir."
 - `load with grape` (or `load`, `load your guns`, `load the starboard guns with double shot`,
   `double shot your guns`). The guns are cast loose if need be and loaded, but not run out.
   "Starboard guns loaded with grape, sir."
@@ -42,7 +51,7 @@ wad. Then it is run out, and pointed and fired (firing comes next).
   deck). A gun already loaded keeps its shot until it is fired: "Twenty-two guns hold grape already:
   they'll take double shot when next loaded." What the different shot do comes with firing.
 - **How long.** Loading and running out a long 18-pounder takes an average crew about a minute and
-  three quarters. With pointing and firing, a round takes two minutes. A well-drilled crew fires a
+  three quarters: a minute and a half to load, and the rest to run it out. With pointing and firing, a round takes two minutes. A well-drilled crew fires a
   round in about 100 seconds: Collingwood wanted three broadsides in five minutes. A crack crew does
   it in about 70 seconds: the *Dreadnought*'s three in three and a half minutes, in 1805. A new
   ship's company is slower. A lighter gun is quicker, and a carronade quickest.
@@ -54,6 +63,11 @@ wad. Then it is run out, and pointed and fired (firing comes next).
   of them it cannot be worked at all. (Men are taken from the guns by the umpires' rulings, in the
   sham fight to come.)
 - **Housed loaded.** Securing the guns does not draw their charges: a ship kept her guns loaded.
+- **Fresh and stale powder.** A charge left in a gun at sea goes damp in the sea air and is stale.
+  Clearing for action, the officers of the quarters draw every stale charge and load fresh from the
+  magazine, as a good gunner did. A charge loaded at quarters is fresh. (A less skilled set of
+  officers would leave the stale charges in and fire them, with more misfires. Every officer
+  aboard is skilled for now.)
 
 ## Firing
 
@@ -167,20 +181,25 @@ three shot a gun at 300 to 400 yards, and his men "always cut it to pieces". The
 
 - The cask lies moored a mile and a half off, with Apollo under topsails on a beam reach. Held on,
   her course passes it on her lee beam. The orders name it as the guns' target, and the Port Admiral
-  issues filled cartridges for three round shot for every gun of one broadside: 66 rounds.
+  allows four broadsides, counting the charge already in the guns: it issues filled cartridges for
+  three round shot more for every gun of one broadside, 66 rounds, and the gun is loaded already.
+  Clearing for action, the gunner draws the damp sea charges and loads fresh from the ship's own
+  stores, and the first lieutenant tells you so: "That gives us four good broadsides from the
+  allowance, sir, and I'd not trouble the Port Admiral with the particulars." Every gun of the
+  broadside fires its four rounds: 88 in all.
 - `beat to quarters`, then `bring to by the cask`: the master works her to her firing station and
-  heaves to with the cask on her lee beam some 450 yards off. Hove to she drifts down on it at
+  heaves to with the cask on her lee beam some 550 yards off. Hove to she drifts down on it at
   nearly a knot, so run the lee guns out on the way (`run out the starboard guns`, once cleared
   for action) and `fire as they bear` as soon as she lies to.
 - The clock starts with the first gun fired at the cask ("First gun, sir. I have noted the time")
-  and stops when every cartridge has been fired and the last shot has fallen. Load the other side
-  as well, and its cartridges must be fired too.
+  and stops when every cartridge has been fired and the last shot has fallen. The other side's guns
+  are loaded too, but are not counted unless you fire them.
 - Each shot that goes through the canvas or into the cask counts once. Shot fired from nearer than
   300 yards does not count, though it is fired: be quick, before she drifts too close, or fill and
   stand off and come again.
-- The tally: "The last shot's fallen, sir: 66 rounds in 4 minutes 35 seconds, inside the half an
-  hour allowed; 9 on the mark, 3 through the canvas and 6 in the cask. The gunner and I made 7 in 4
-  minutes 7 seconds." `course` and `status` show it as it goes.
+- The tally: "The last shot's fallen, sir: 88 rounds in 6 minutes 35 seconds, inside the half an
+  hour allowed; 4 on the mark, 1 through the canvas and 3 in the cask. The gunner and I made 3 in 6
+  minutes 10 seconds." `course` and `status` show it as it goes.
 - Par is the master and the gunner's own run on the same day: their time and their hits.
   Accomplished when every round is fired inside the time allowed with at least half their hits.
   Highly creditable with as many hits as theirs or more, inside their time and a sixth; creditable
@@ -211,8 +230,10 @@ Outside an exercise the powder is not counted.
 
 The guns cannot be cast loose until the ship is at quarters and cleared for action:
 
-- `beat to quarters` first. Clearing for action takes ten minutes (see [Boarding the
-  hoy](boarding.md)).
+- `beat to quarters` first. Clearing for action takes six minutes for this well-drilled company
+  (see [Boarding the hoy](boarding.md)). It includes casting every gun loose from its sea lashings
+  and drawing the stale charges: the guns stand cast loose and loaded, ports shut, when she is
+  cleared.
 - Before that the first lieutenant says "We're not at quarters, sir", or "We're not cleared for
   action yet, sir", with the minutes left.
 - `beat the retreat` secures every gun of its own accord.

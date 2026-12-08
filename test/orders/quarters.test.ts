@@ -1,6 +1,6 @@
 /**
  * Quarters (docs/design/quarters.md): the drum beats, every man goes to his station, and the ship
- * clears for action, which takes ten minutes for now. The captain leaves quarters by beating the
+ * clears for action, which takes six minutes for now. The captain leaves quarters by beating the
  * retreat. The boarders are armed and mustered as she clears, so boarders away waits for it.
  */
 import { describe, expect, it } from "vitest";
@@ -16,10 +16,10 @@ describe("beating to quarters", () => {
     sail(w, 10);
     expect(atQuarters(w)).toBe(false);
     expect(beatToQuarters(w)).toEqual({ ok: true, seconds: CLEAR_FOR_ACTION });
-    expect(CLEAR_FOR_ACTION).toBe(600);
+    expect(CLEAR_FOR_ACTION).toBe(360);
     expect(atQuarters(w)).toBe(true);
     expect(clearedForAction(w)).toBe(false);
-    expect(clearingLeft(w)).toBe(600);
+    expect(clearingLeft(w)).toBe(360);
   });
 
   it("is refused when she is at quarters already", () => {
@@ -28,15 +28,15 @@ describe("beating to quarters", () => {
     expect(beatToQuarters(w)).toEqual({ ok: false, why: "at quarters" });
   });
 
-  it("clears for action in ten minutes, and reports it once, as a routine report", () => {
+  it("clears for action in six minutes, and reports it once, as a routine report", () => {
     const w = frigateAtSea();
     beatToQuarters(w);
-    const early = sail(w, 590);
+    const early = sail(w, 350);
     expect(early.some((e) => e.type === "ClearedForAction")).toBe(false);
     expect(clearingLeft(w)).toBeCloseTo(10, 5);
     const seen = sail(w, 120).filter((e) => e.type === "ClearedForAction");
     expect(seen).toHaveLength(1);
-    expect(seen[0]!.t).toBeCloseTo(600, 5);
+    expect(seen[0]!.t).toBeCloseTo(360, 5);
     expect(isRoutine(seen[0]!)).toBe(true);
     expect(clearedForAction(w)).toBe(true);
     expect(clearingLeft(w)).toBe(0);

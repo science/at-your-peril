@@ -22,7 +22,7 @@ import { countWords } from "../present/view.ts";
 import { stoveChance } from "../crew/boats.ts";
 import { toKnots } from "../core/units.ts";
 import { figureWords, knotsWords } from "../present/text.ts";
-import { minutesWords, perceive } from "../present/view.ts";
+import { minutesWords, perceive, secondsWords } from "../present/view.ts";
 import { trackedVessel, vesselNames, watchFigure } from "../orders/tracked.ts";
 import { TRIM_GROUPS, type TrimGroupId } from "../ship/types.ts";
 import { stopAlongside, stopStation } from "../orders/orders.ts";
@@ -346,7 +346,7 @@ function gunsAnswer(world: World, what: GunWork, side?: GunSide): string[] {
   const r: GunsAnswer = what === "cast-loose" ? castLoose(world, side) : what === "run-out" ? runOut(world, side) : secureGuns(world, side);
   const guns = side ? `the ${side} guns` : "the guns";
   if (r.ok) {
-    const when = minutesWords(Math.max(60, Math.round(r.seconds / 60) * 60)).replace(/^one minute$/, "a minute");
+    const when = secondsWords(r.seconds);
     if (what === "cast-loose") return [`${GUN_WORK[what].order}${side ? `, the ${side} side` : ""}, aye aye, sir. They'll be cast loose in ${when}.`];
     return [`${GUN_WORK[what].order} ${guns}, aye aye, sir.${what === "run-out" ? ` They'll be run out in ${when}.` : ""}`];
   }

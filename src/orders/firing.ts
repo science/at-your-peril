@@ -42,7 +42,7 @@ import { rollAt } from "../sailing/roll.ts";
 import { gunnersGraze } from "../ballistics/table.ts";
 import { CANVAS } from "../ballistics/strike.ts";
 import { GUN_KINDS, portSillAt, type GunSide, type GunSpec, type ShotKind } from "../ship/guns.ts";
-import { ensureGuns, gunSkill, gunsOf, runOut, type Estimate, type GunState, type GunsState, type Salvo, type SalvoFall } from "./guns.ts";
+import { ensureGuns, gunSkill, gunsOf, raised, runOut, type Estimate, type GunState, type GunsState, type Salvo, type SalvoFall } from "./guns.ts";
 import { overGround } from "./reckoning.ts";
 import { loose, type Fall } from "./shot.ts";
 import { atQuarters, clearedForAction, clearingLeft } from "./quarters.ts";
@@ -151,9 +151,6 @@ export function bears(v: Vessel, g: GunSpec, target: Pt): boolean {
   const rel = relativeBearing(v.ship, target);
   return Math.abs(norm180(rel - (g.side === "starboard" ? 90 : -90))) <= GUN_KINDS[g.kind]!.train;
 }
-
-/** How far a side of her deck is raised (deg; minus when lowered) by a list (+ to starboard). */
-const raised = (side: GunSide, list: number) => (side === "starboard" ? -list : list);
 
 /** Run out, loaded and pointed. */
 function ready(st: GunsState, g: GunSpec, t: number): boolean {
@@ -382,6 +379,7 @@ function fire(world: World, v: Vessel, st: GunsState, g: GunSpec, target: Pt & {
   });
   s.stage = "cast-loose"; // recoiled in, the port empty
   s.loaded = null;
+  s.fired = true;
   s.load = true;
   delete s.readyAt;
   return shot;
@@ -407,7 +405,8 @@ export function gunnerySeen(world: World, events: readonly GameEvent[], target: 
     target, fired, struck,
     inFlight: world.gunnery?.flights.filter((f) => f.by === v.id).length ?? 0,
     powderLeft: st.powder?.left ?? null,
-    loaded: Object.values(st.state).filter((s) => s.loaded || s.busy?.load).length,
+    // Guns fired since she cleared for action, still holding a charge or loading: those not fired keep theirs.
+    loaded: Object.values(st.state).filter((s) => s.fired && (s.loaded || s.busy?.load)).length,
   };
 }
 

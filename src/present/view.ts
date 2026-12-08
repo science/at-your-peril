@@ -209,7 +209,7 @@ const STAGE_WORDS: Record<GunStage, string> = { secured: "secured", "cast-loose"
 
 /**
  * "; starboard guns run out, larboard cast loose", "; guns run out, loaded with grape", or nothing while
- * they are secured and empty; then the day's powder, if an allowance was issued.
+ * they are housed and secured (kept loaded at sea, as they are); then the day's powder, if an allowance was issued.
  */
 /** A deck's fall: within 3% of her range (or 10 m) is fair on her (ESTIMATE). */
 export function fallVerdict(d: { along: number; range: number }): "short" | "over" | "fair" {
@@ -238,7 +238,7 @@ function gunsWords(world: World): string {
   };
   const s = sideWords("starboard"), l = sideWords("larboard");
   let out = "";
-  if (s && l && !(s === "secured" && l === "secured")) out = s === l ? `; guns ${s}` : `; starboard guns ${s}${s.includes(",") || l.includes(",") ? ";" : ","} larboard ${l}`;
+  if (s && l && !(s.startsWith("secured") && l.startsWith("secured"))) out =s === l ? `; guns ${s}` : `; starboard guns ${s}${s.includes(",") || l.includes(",") ? ";" : ","} larboard ${l}`;
   const target = gunTarget(world);
   if (guns.fire && target) out += `; firing as they bear at ${targetName(target.name)}${guns.aim === "rigging" ? "'s rigging" : ""}`;
   const fell = guns.fell?.decks[0];

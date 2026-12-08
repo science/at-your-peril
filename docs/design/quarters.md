@@ -39,6 +39,10 @@ There were three causes.
 - **Clearing for action takes time now:** ten minutes, a fixed figure for the present. When the
   ship's company comes (`ships-company.md`), it becomes a figure that depends on the crew's skill.
   The time is named when the order is given: "She'll be cleared for action in ten minutes, sir."
+  (Six minutes since every-order-understood.md O2, 2026-12-07: the user's figure for a skilled
+  company, 8 average and 12 raw to come with the skills plan. Clearing now casts every gun loose
+  from its sea lashings and has the officers of the quarters draw the stale charges and load fresh:
+  `clearGuns` in `src/orders/guns.ts`.)
 - **The first lieutenant notices both ways.** He asks "Shall I beat to quarters?" when an action
   is in hand and the ship is not at quarters. He asks "Shall I beat the retreat?" when she is at
   quarters with nothing left to engage.
