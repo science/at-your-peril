@@ -19,7 +19,8 @@ export type OrderSpec =
    */
   | { kind: "tack"; regardless?: boolean }
   | { kind: "wear" }
-  | { kind: "heave-to" }
+  /** `atOnce`: the yards are backed with everything set, not waiting for sail to come in (laying-aback.md). */
+  | { kind: "heave-to"; atOnce?: boolean }
   /** Set a sail plan (runs alongside the helm order). */
   | { kind: "make-sail"; preset: string }
   /**

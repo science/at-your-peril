@@ -173,7 +173,7 @@ export function issueOrder(world: World, spec: OrderSpec, v: Vessel = ours(world
       // The captain's own manoeuvre takes the helm: beating to a mark ends, and so does a course round marks (the-con.md).
       crew.task = null;
       crew.route = null;
-      orderManoeuvre(crew, ship, env, spec.kind);
+      orderManoeuvre(crew, ship, env, spec.kind, spec.kind === "heave-to" && !!spec.atOnce);
       break;
     case "sail-course":
     case "round":

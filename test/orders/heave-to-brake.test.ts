@@ -1,0 +1,89 @@
+/**
+ * Heaving to brakes hard (docs/design/laying-aback.md, L3): the after yards aback and the rest
+ * spilled while she has way on, the sails that would endanger a mast taken in first, and the main
+ * yards braced no further aback than the topmast will bear.
+ */
+import { describe, expect, it } from "vitest";
+import { toKnots } from "../../src/core/units.ts";
+import { issueOrder } from "../../src/orders/orders.ts";
+import { ours } from "../../src/orders/world.ts";
+import type { GameEvent } from "../../src/orders/types.ts";
+import { describeEvent } from "../../src/present/text.ts";
+import { frigateAtSea, sail } from "./support.ts";
+
+/** Settled on a course `off` degrees from the wind, then hove to: what happened over ten minutes. */
+function heaveTo(off: number, windKn: number, preset: string, order: Parameters<typeof issueOrder>[1] = { kind: "heave-to" }) {
+  const w = frigateAtSea({ preset, heading: off, windKn, speedKn: 5 });
+  issueOrder(w, { kind: "steer", heading: off });
+  sail(w, 300);
+  const me = ours(w), from = toKnots(me.ship.u);
+  issueOrder(w, order);
+  let under2: number | null = null, least = Infinity, most: Record<string, number> = {}, hoveAt: number | null = null;
+  const events: GameEvent[] = [];
+  for (let t = 1; t <= 600; t++) {
+    const ev = sail(w, 1);
+    events.push(...ev);
+    const kn = toKnots(me.ship.u);
+    if (under2 === null && kn <= 2) under2 = t;
+    if (hoveAt === null && ev.some((e) => e.type === "ManoeuvreCompleted")) hoveAt = t;
+    least = Math.min(least, kn);
+    for (const [id, s] of Object.entries(me.tel!.sectionStress)) most[id] = Math.max(most[id] ?? 0, s);
+  }
+  return { w, me, from, under2, least, most, hoveAt, events, end: toKnots(me.ship.u) };
+}
+
+describe("heaving to brakes hard", () => {
+  it("close-hauled under topsails in force 4 she is under two knots inside a minute, and lies to as before", () => {
+    const r = heaveTo(60, 13, "topsails");
+    expect(r.from).toBeGreaterThan(3);
+    expect(r.under2!).toBeLessThanOrEqual(60);
+    expect(r.least).toBeGreaterThan(-0.75);
+    expect(Math.abs(r.end)).toBeLessThan(0.75);
+    expect(r.hoveAt).not.toBeNull();
+    expect(r.me.crew.manoeuvre).toMatchObject({ kind: "heave-to", phase: "hove to" });
+    // Lying to, the mizzen topsail and the headsails draw again: only the main yards are aback.
+    expect(r.me.ship.trim.mizzen.mode).toBe("auto");
+    expect(r.me.ship.trim.head.mode).toBe("auto");
+  });
+
+  it("with the wind on the beam, inside a hundred and five seconds from over six knots", () => {
+    const r = heaveTo(90, 13, "topsails");
+    expect(r.from).toBeGreaterThan(6);
+    expect(r.under2!).toBeLessThanOrEqual(105);
+    expect(r.least).toBeGreaterThan(-0.75);
+    expect(Math.abs(r.end)).toBeLessThan(0.75);
+  });
+
+  it("with the wind on the quarter she rounds to first, and is no slower than she was", () => {
+    const r = heaveTo(150, 13, "topsails");
+    expect(r.under2!).toBeLessThanOrEqual(115);
+    expect(Math.abs(r.end)).toBeLessThan(0.75);
+  });
+
+  it("in force 5 under plain sail the topgallants of the masts he backs come in first, said once, and no mast is over its limit", () => {
+    const r = heaveTo(60, 19, "plain sail");
+    const said = r.events.filter((e) => e.type === "TakenInToBack");
+    expect(said).toHaveLength(1);
+    expect(describeEvent(said[0]!, r.w)).toBe("Topgallants in before we back her, sir.");
+    for (const id of ["main-topgallant", "mizzen-topgallant", "main-course", "fore-course"]) expect(r.me.ship.sails[id]!.stage, id).not.toBe("set");
+    for (const [id, s] of Object.entries(r.most)) expect(s, id).toBeLessThanOrEqual(1);
+    expect(r.events.some((e) => e.type === "SparCarriedAway")).toBe(false);
+    expect(r.under2!).toBeLessThanOrEqual(75);
+  });
+
+  it("under whole topsails in the top of force 6 the yards are braced no further aback than the topmasts will bear", () => {
+    const r = heaveTo(60, 24, "topsails");
+    expect(r.most["main-top"]!).toBeLessThanOrEqual(1);
+    expect(r.most["mizzen-top"]!).toBeLessThanOrEqual(1);
+    expect(r.events.some((e) => e.type === "SparCarriedAway")).toBe(false);
+    expect(Math.abs(r.end)).toBeLessThan(1);
+    // Backed at once, with no thought for the topmast, it is over its limit.
+    expect(heaveTo(60, 24, "topsails", { kind: "heave-to", atOnce: true }).most["main-top"]!).toBeGreaterThan(1.05);
+  });
+
+  it("at once: the yards are backed with everything set, and he says so", () => {
+    const r = heaveTo(60, 19, "plain sail", { kind: "heave-to", atOnce: true });
+    expect(r.events.some((e) => e.type === "TakenInToBack")).toBe(false);
+    expect(r.most["main-topgallant"]!).toBeGreaterThan(1);
+  });
+});

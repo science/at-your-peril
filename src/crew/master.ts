@@ -105,11 +105,11 @@ export function makeSail(crew: CrewState, ship: ShipState, cls: ShipClass, prese
   orderSailPlan(crew.sails, ship, cls, preset, windKn);
 }
 
-export function orderManoeuvre(crew: CrewState, ship: ShipState, env: Env, kind: ManoeuvreKind): void {
+export function orderManoeuvre(crew: CrewState, ship: ShipState, env: Env, kind: ManoeuvreKind, atOnce = false): void {
   const close = crew.weatherliness.closeHauledTwa;
   crew.manoeuvre = kind === "tack" ? startTack(ship, env, close, crew.boat)
     : kind === "wear" ? startWear(ship, env, close, crew.boat)
-    : startHeaveTo(ship, env, close);
+    : startHeaveTo(ship, env, close, atOnce);
 }
 
 export function beatTo(crew: CrewState, mark: { x: number; y: number }, opts: { arrival?: number; lane?: number } = {}): void {

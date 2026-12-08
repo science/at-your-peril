@@ -27,6 +27,8 @@ import { norm180, toDeg } from "../core/angles.ts";
 import { Rng } from "../core/rng.ts";
 import { apparentWind } from "../sailing/apparent.ts";
 import { handlingModifiers } from "../sailing/modifiers.ts";
+import { ABACK_SAFE, abackStress, sailsToTakeIn } from "../sailing/rig-loads.ts";
+import { abackBrace, cn } from "../sailing/trim.ts";
 import { stepShip, type Env } from "../sailing/step.ts";
 import { isSet, resolvePreset } from "../ship/ship.ts";
 import type { ShipClass, ShipState, TrimMode, TrimGroupId } from "../ship/types.ts";
@@ -76,6 +78,22 @@ export interface ManoeuvreState {
    * was first box-hauled. Undefined in an ordinary manoeuvre.
    */
   inIrons?: number;
+  /**
+   * Heaving to (laying-aback.md, L3). `atOnce`: the yards are backed with everything set, in an
+   * emergency or on the captain's word. `haul`: the sails hauled up for it, the courses and whatever
+   * would put a mast over its limit aback, and `hauling`, how long they have been coming in (s).
+   * `braking`: the mizzen yards aback too and the spanker spilled, while she has way on; `braked`,
+   * that is over. `noBrake`: the mizzen topmast would not stand it. `mostAback`: the furthest the main
+   * yards may be braced aback for the topmast's sake (degrees from shivering), as judged at `roomAt`.
+   */
+  atOnce?: boolean;
+  haul?: string[];
+  hauling?: number;
+  braking?: boolean;
+  braked?: boolean;
+  noBrake?: boolean;
+  mostAback?: number;
+  roomAt?: number;
 }
 
 const READY_ABOUT = 30; // s for an average crew to reach stations for stays
@@ -169,6 +187,10 @@ export function startWear(ship: ShipState, env: Env, closeHauledTwa: number, boa
 }
 
 const BACKED_CARRY = 35; // s: at her speed when the main topsail is backed, the way she still carries
+const BRAKE_ABOVE = 1; // m/s (two knots): with more way on than this the mizzen yards are laid aback too
+const BRAKE_UNTIL = 0.75; // m/s (a knot and a half): the brake is over, and she is settled with the main topsail
+const BRAKE_TWA = 100; // degrees off the wind: further off than this nothing will lie aback, and she rounds to first
+const ROOM_EVERY = 2; // s between his judgements of how far aback the main topmast will bear
 
 /**
  * How far ahead she will lie when hove to, given now: she runs on at her speed while the courses
@@ -179,8 +201,9 @@ export function heaveToCarry(ship: ShipState): number {
   return Math.max(0, ship.u) * (CLEW_UP_COURSES / handlingModifiers(ship.crew).handling + BACKED_CARRY);
 }
 
-export function startHeaveTo(ship: ShipState, env: Env, closeHauledTwa: number): ManoeuvreState {
-  return begin("heave-to", "haul up the courses", ship, env, closeHauledTwa);
+/** Begin heaving to. `atOnce`: the yards backed with everything set (an emergency, or the captain's word). */
+export function startHeaveTo(ship: ShipState, env: Env, closeHauledTwa: number, atOnce = false): ManoeuvreState {
+  return { ...begin("heave-to", "haul up the courses", ship, env, closeHauledTwa), ...(atOnce ? { atOnce: true } : {}) };
 }
 
 /**
@@ -192,6 +215,16 @@ export function stepManoeuvre(m: ManoeuvreState, ship: ShipState, helm: HelmStat
   const events: CrewEvent[] = [];
   // Done, a manoeuvre is over; but hove to, the crew go on tending the head yards until she fills.
   if (m.done && m.phase !== "hove to") return events;
+  // Heaving to: the sails hauled up for it are spilled, then clewed up into their gear, whatever else is doing.
+  if (m.haul?.length && m.hauling !== undefined) {
+    m.hauling += dt;
+    const pace = handlingModifiers(ship.crew).handling;
+    if (m.hauling >= SPILL / pace) for (const id of m.haul) if (ship.sails[id]?.stage === "set") ship.sails[id]!.stage = "flying"; // spilled
+    if (m.hauling >= CLEW_UP_COURSES / pace) {
+      for (const id of m.haul) if (ship.sails[id]?.stage === "flying") ship.sails[id]!.stage = "gear"; // hauled up, not stowed
+      m.hauling = undefined;
+    }
+  }
   const to = (phase: string) => {
     m.phase = phase;
     m.phaseT = 0;
@@ -348,26 +381,44 @@ export function stepManoeuvre(m: ManoeuvreState, ship: ShipState, helm: HelmStat
       else if (!boat && m.inIrons !== undefined && inside < GRIPE_OUT) trim(ship, ["spanker", "mizzen"], "auto");
       break;
     }
-    case "haul up the courses":
-      if (m.phaseT >= SPILL / handlingModifiers(ship.crew).handling) {
-        for (const id of COURSES) if (ship.sails[id]?.stage === "set") ship.sails[id]!.stage = "flying"; // spilled
+    case "haul up the courses": {
+      if (!m.haul) {
+        // What comes in: the courses, and whatever would put a mast he backs over its limit (Luce:
+        // "settle down the top-gallant sails and royals, or clew them up"). She rounds to meanwhile.
+        const need = cls ? sailsToTakeIn(cls, ship, env, ["main", "mizzen"]) : { sails: [], over: [] };
+        m.haul = [...COURSES.filter((id) => ship.sails[id]?.stage === "set"), ...need.sails];
+        m.hauling = 0;
+        if (need.over.some((id) => id.startsWith("mizzen"))) m.noBrake = true;
+        if (need.sails.length && !m.atOnce) events.push({ type: "TakenInToBack", sails: need.sails });
+        setHelmOrder(helm, { kind: "wind", twa: m.targetTwa });
       }
-      if (m.phaseT >= CLEW_UP_COURSES / handlingModifiers(ship.crew).handling) {
-        for (const id of COURSES) if (ship.sails[id]?.stage === "flying") ship.sails[id]!.stage = "gear"; // hauled up, not stowed
-        to("back the main topsail");
-      }
+      // The yards are backed when the drive is off what comes in: at once, with nothing to come in or no time to wait.
+      if (!m.haul.length || m.atOnce || m.phaseT >= SPILL / handlingModifiers(ship.crew).handling) to("back the main topsail");
       break;
-    case "back the main topsail":
+    }
+    case "back the main topsail": {
       if (ship.u < HOVE_TO_SPEED && helm.order.kind !== "rudder") setHelmOrder(helm, { kind: "rudder", angle: s * HEAVE_TO_HELM });
-      keepHerQuiet(ship, m, twa, awa, dt);
-      if (Math.abs(ship.u) < HOVE_TO_SPEED && m.phaseT > 20) {
+      // The brake: with way on and the wind where a yard will lie aback, the mizzen yards aback too.
+      const brake = !m.braked && !m.noBrake && Math.abs(twa) < BRAKE_TWA && ship.u > (m.braking ? BRAKE_UNTIL : BRAKE_ABOVE);
+      if (m.braking && !brake && ship.u <= BRAKE_UNTIL) m.braked = true;
+      if (brake !== !!m.braking) {
+        m.braking = brake;
+        // The mizzen topsail aback throws her head up, as the spanker does: the spanker is spilled
+        // while it is aback, and the headsails kept drawing to hold her head off.
+        trim(ship, ["mizzen"], brake ? "aback" : "auto");
+        if (brake) trim(ship, ["spanker"], "luff");
+        else { ship.trim.spanker.mode = "hold"; ship.trim.spanker.brace = s * SPANKER_FLAT; }
+      }
+      keepHerQuiet(ship, m, twa, awa, dt, cls, env);
+      if (Math.abs(ship.u) < HOVE_TO_SPEED && m.phaseT > 20 && !m.braking) {
         m.phase = "hove to";
         m.done = true;
         events.push({ type: "ManoeuvreCompleted", kind: m.kind });
       }
       break;
+    }
     case "hove to":
-      keepHerQuiet(ship, m, twa, awa, dt);
+      keepHerQuiet(ship, m, twa, awa, dt, cls, env);
       break;
   }
   return events;
@@ -380,7 +431,17 @@ export function stepManoeuvre(m: ManoeuvreState, ship: ShipState, helm: HelmStat
  * The yards stay between shivering and full: braced on past shivering the fore topsail comes
  * aback, and with the main topsail aback too that pays her off until the wind is on her quarter.
  */
-function keepHerQuiet(ship: ShipState, m: ManoeuvreState, twa: number, awa: number, dt: number): void {
+function keepHerQuiet(ship: ShipState, m: ManoeuvreState, twa: number, awa: number, dt: number, cls?: ShipClass, env?: Env): void {
+  // How far aback the main topmast will bear (laying-aback.md, L3): judged every couple of seconds from
+  // what it would bear flat aback, and the yards kept that much nearer shivering. The mizzen yards,
+  // which are either aback or not, are filled if a gust would put their topmast over its limit.
+  if (cls && env && (m.roomAt === undefined || m.phaseT - m.roomAt >= ROOM_EVERY || m.phaseT < m.roomAt)) {
+    m.roomAt = m.phaseT;
+    const worst = Math.max(0, ...Object.values(abackStress(cls, ship, env, ["main"])));
+    m.mostAback = m.atOnce || worst <= 0 ? MAIN_YARD_ABACK : abackAngle(cls, awa, ABACK_SAFE / worst);
+    if (m.braking && !m.atOnce && Math.max(0, ...Object.values(abackStress(cls, ship, env, ["mizzen"]))) > 1) m.noBrake = true;
+  }
+  const mostAback = m.mostAback ?? MAIN_YARD_ABACK;
   const s = m.side;
   const off = s * twa - Math.abs(m.targetTwa); // + when she lies further off the wind than her mark
   const fallingOff = -toDeg(ship.r) * s; // deg/s, + when her head is going away from the wind
@@ -393,9 +454,24 @@ function keepHerQuiet(ship: ShipState, m: ManoeuvreState, twa: number, awa: numb
   ship.trim.fore.brace = Math.min(hi, Math.max(lo, ship.trim.fore.brace + rate * dt));
   // The main yards hold her still: forging ahead, brace them further aback; gathering sternway,
   // ease them toward shivering. (The rig's stops clamp them as the yards are braced.)
-  const [mlo, mhi] = s > 0 ? [shiver, shiver + MAIN_YARD_ABACK] : [shiver - MAIN_YARD_ABACK, shiver];
+  const [mlo, mhi] = s > 0 ? [shiver, shiver + mostAback] : [shiver - mostAback, shiver];
   ship.trim.main.mode = "hold";
   ship.trim.main.brace = Math.min(mhi, Math.max(mlo, ship.trim.main.brace + s * MAIN_YARD_GAIN * ship.u * dt));
+}
+
+/**
+ * The furthest a square yard may be braced aback (degrees from shivering) for its sail to press no
+ * harder than this share of what it does laid flat aback with the wind at this angle (the figure
+ * `abackStress` judges by).
+ */
+function abackAngle(cls: ShipClass, awa: number, share: number): number {
+  const flat = Math.abs(cn(cls.rig.cnSquare, awa - abackBrace(cls.rig, "square", awa)));
+  let angle = 0;
+  for (let a = 2; a <= MAIN_YARD_ABACK; a += 2) {
+    if (cn(cls.rig.cnSquare, a) > share * flat) break;
+    angle = a;
+  }
+  return angle;
 }
 
 /**
