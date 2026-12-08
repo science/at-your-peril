@@ -131,12 +131,15 @@ full. In short:
   her wake round every turn.
 - With `follow her motions` the officer of the watch puts the helm over about thirty seconds late
   at each turn, so the ship stands on past the turning point and comes back into her wake.
-- When she lowers her sails at the end of her course, the master heaves to at once: "The cutter
-  lies to, sir: I'll heave to here, astern of her." From two cables astern the ship stops about
-  half a cable short of her. Then recall her.
+- When she lowers her sails at the end of her course, the master, if he is in his station, heaves
+  to at once: "The cutter lies to, sir: I'll heave to here, astern of her." From two cables
+  astern the ship stops about half a cable short of her. Then recall her. If he is out of his
+  station when she stops (wide of her wake after a turn, say), he works up to it first and may
+  be slow about it: heave to yourself, and recall her when the ship is hove to.
 
 You can also steer the ship yourself and give `match speed with the cutter`, which leaves the
-helm with you and has the master hold her distance.
+helm with you and has the master keep her speed. He holds no distance from her: see
+[Keeping station](station-keeping.md), "Match her speed".
 
 ## Recall the cutter
 

@@ -36,8 +36,11 @@ it once after the rebase, because where both sides changed the same lines both v
   ladder and the keeper's own ladder is the station ladder (`SpeedKeeper.tabled`); otherwise by
   the fixed ladder as before, with a rule that bars a rung that carries much helm.
   `SpeedKeeper` gained `state`, `steps`, `rho` (his number), `helmFor`, `shunned`, `barred`,
-  `steering` (set by `keepStation` when the master cons), `puffAt`, `gapSince`. `sailAtAnEnd`
-  holds what happens at an end of a ladder, `slowerPlan` the choice of less sail. `spillOf(k)`
+  `steering` (set by `keepStation` when the master cons), `felt` (the wind of the last half
+  minute against the mean), `gapSince`, `past` (past his table: the table's last step and then
+  his fixed ladder's rungs for what it leaves drawing, to save a reef) and `byEye` (the ladder
+  has fewer than three steps: his fixed ladder). `sailAtAnEnd` holds what happens at an end of a
+  ladder, `slowerPlan` the choice of less sail, `backToTable` the way back from `past`. `spillOf(k)`
   is what the present layer and the frame read (`SpillFrame.sails`, `tabledKn`, `helm`, `rho`).
   `SpeedBeyond` gained `why: "handy"` with `leastKn`. **Laying aboard** (`src/crew/alongside.ts`)
   keeps its own fixed ladders and timing (`tabled` false); its chase steers for her quarter as
@@ -55,12 +58,19 @@ it once after the rebase, because where both sides changed the same lines both v
   plans (`measureSteady`: her head held by force, five minutes from six knots) reads a knot or
   more high in force 1 and 2; the keeper takes plan speeds from ladder tops instead, but
   `recommendSail` and the other ships' captains still read the table of plans. (4) Close-hauled
-  the ladders have one to three steps, so there he can do little but change the sail plan. (5)
+  the ladders have no step, or one or two: there he works by eye (his fixed ladder), and carries
+  up to 25° of helm doing it. (5)
   Under the con's orders nothing keeps the frigate off a vessel she lies beside: to windward of
   the hoy she sets down on her and touches (a firm knock in the demo). (6) A ladder belongs to
   one point of sail in half points: when the wind veers across the middle between two, the
   ladder in hand changes under him and he goes to the nearest step of the new one, which is a
-  change at the braces for nothing. Not seen to matter in the bench.
+  change at the braces for nothing. Not seen to matter in the bench. (7) In the sham fight's
+  demo script the fight takes longer than with the old keeper at most seeds, and the master
+  makes and shortens sail more in action (`the-con.md`, "As built", "The sham fight"): the
+  fight's own par is unchanged, and whether he should touch the sail plan in action is for the
+  gunnery work. (8) The end of the cutter's trial was mended in the master's own run only
+  (`leadingOrders`: heave to when she lies to, recall once hove to). A player who recalls her
+  with way on, or leaves the master keeping station on her, can still be led a dance.
   **Earlier, built: C1, C2, C3, C4 (who has the ship).** `conOf(world, vessel?)` in `src/orders/con.ts`
   reads who has the helm and who has the sails (captain or master) from the work in hand, and
   names the piece of the master's work that holds each (`ConWork`: route, beat, alongside,

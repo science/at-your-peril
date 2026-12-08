@@ -33,14 +33,30 @@ settled questions.
 - **A plan's speed comes from its ladder's first step.** The table of plans reads high in light
   airs (its trial is too short and holds her head by force). It was left as it is, because
   `recommendSail` and the opposing captain read it and their behaviour is settled by play.
-- **The master's number does not move in a gust or a lull,** nor while her speed is still
-  changing fast. He feels the wind: a gust is not news about his table.
+- **The master allows for the wind he feels.** His number compares her speed with what his table
+  gives for the wind of the last half minute. A gust is not news about his table. (Stopping his
+  number in every gust and lull was tried first: the sea's wind is never still, and it stopped
+  for good.) Nor does his number move while her speed is still changing fast.
 - **A plan suits a speed only if its ladder has a step for it** (within 0.4 knots) and room
   under it. The plan said "while the ladder reaches the speed"; big plans have gaps of a knot and
   more low on their ladders, and a speed in a gap had him going between two steps for ever.
-- **A reef waits two and a half minutes; whole sails half a minute.** A reef ties the hands up
-  for a quarter of an hour and cannot be undone sooner. He takes one only for a speed that has
-  proved to be wanted.
+- **He does not reef to hold a speed while there is canvas left to spill.** A reef ties the hands
+  up for a quarter of an hour and as long again to shake out. At the slow end of his table's
+  ladder, whole sails come in after half a minute; if only a reef would go slower he says how
+  slow he can hold her handy and goes past his table, spilling what its last step leaves drawing
+  at the cost of up to 25° of helm. A reef comes when that too is at an end for two and a half
+  minutes.
+- **Where his table has fewer than three steps he works by eye** (close-hauled, mostly): his
+  fixed ladder, as before he had a table. A ladder of one step cannot hold a speed, and the
+  ladders of neighbouring half points differ too much to go from one to the other as her head
+  wanders.
+- **In his own run after the cutter, the master heaves to when she lies to, and recalls her once
+  hove to.** It is the simple, sure way, and par is his time sailed that way. Left to work up to
+  his station on a boat already recalled, the end of the run turned on a few metres.
+- **The sham fight's demo test plays seed 3, not seed 2.** Its script spends three quarters of an
+  hour on the approach, so where par allows an hour the result turns on how the fight happens to
+  go. Whether the master should change the sail plan of himself in action is the gunnery work's
+  to decide (`the-con.md`, "As built").
 - **No step is given up for helm while the master himself steers.** Keeping a station he cons,
   the helm she carries is his manoeuvring and says nothing about the sails.
 - **The Thames class has a table too,** generated with the others, as the gunnery work asked.

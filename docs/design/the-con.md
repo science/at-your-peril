@@ -540,18 +540,22 @@ well down the list.
   - **Handiness is tested for half a point, not for 15°.** A ladder belongs to its point of sail.
     For a larger alteration he reads the ladder of the new course. On every step sampled she is
     on a course half a point off within two minutes.
-  - **Close-hauled, ladders are short** (one to three steps): there is little she can spill there
-    and still be steered. It is why "I cannot hold her under four knots..." exists.
+  - **Close-hauled, ladders are short** (none, one or two steps with the wind forward of six and
+    a half points on the bow): there is little she can spill there and still be steered with the
+    helm in balance. There the master works by eye, not by his table (K4 below).
   - **A plan's speed is now taken from its ladder's first step,** not from the table of plans.
     Found while building: the table of plans holds her head by force for five minutes from six
     knots, which in force 1 and 2 is not long enough for her to slow down. It reads a knot or more
     high there. It still judges what she can carry. **Not mended:** the table of plans itself.
 
 - **K3 (built).** `byLadder` in `src/crew/speed-keeper.ts`. Differences from the plan:
-  - **His number also stands still in a gust or a lull** (the wind of the moment more than 12%
-    off the mean, and for 90 seconds after), and while her speed is still changing fast. Found in
-    a game: a gust of four knots held her three quarters of a knot fast for fifty seconds, his
-    number went from 1.0 to 1.22, and he took in sail for it.
+  - **He allows for the wind he feels.** His number compares her speed with what his table gives
+    for the wind of the last half minute, not for the mean wind (her speed goes as the wind to
+    the power 0.85). It stands still while her speed is still changing fast. Found in a game: a
+    gust of four knots held her three quarters of a knot fast for fifty seconds, his number went
+    from 1.0 to 1.22, and he took in sail for it. The first mend stopped his number in every gust
+    and lull and for 90 seconds after; the sea's wind is off its mean by an eighth as often as
+    not, so that stopped it for good, and it was replaced by this.
   - **A tabled step can still be given up.** If she carries more than 15° of helm on a step for
     20 seconds on a steady course, he fills to the next step up and does not use that step again
     until the wind or the course has changed by a point. Not while the master himself is steering
@@ -567,10 +571,28 @@ well down the list.
     suits: after a minute of going from one step to the other he takes the plan his table gives.
   - **While sail is being made he still takes the work over** for the plan the speed needs: he
     has no canvas set to shiver yet.
-  - **At the slow end he goes straight to the plan with a step for the speed,** not down the
-    plans one at a time. Whole sails after 30 seconds. **A reef only after 150 seconds:** found
-    in a game, he reefed half a minute after closing on the hoy as she got under way, the hands
-    were at it for nineteen minutes, and she was left a mile astern.
+  - **At the slow end, whole sails come in after 30 seconds,** for the plan whose ladder has a
+    step for the speed, not down the plans one at a time.
+  - **He does not reef to hold a speed while there is canvas left to spill.** When only a reef
+    would go slower, he says how slow he can hold her and keep her handy, and goes **past his
+    table**: he spills the sails its last step leaves drawing, in his old fixed order, and bears
+    up to 25° of helm for it (15° on his table). He comes back to his table when the speed wanted
+    is one its ladder reaches. A reef comes only when all of that is spilled and she has still
+    been too fast for two and a half minutes. Found in games: he reefed half a minute after
+    closing on the hoy as she got under way, the hands were at it for nineteen minutes, and she
+    was left a mile astern; and in the sham fight he close-reefed the topsails as the enemy came
+    up.
+  - **Where the ladder has fewer than three steps he works by eye:** his fixed ladder, as before
+    he had a table, with the same 25° of helm. He keeps to it while her head is within a point of
+    where he took to it, because the next half point's ladder may have five steps and the one
+    after it one. Found in the sham fight, standing on close-hauled ahead of the enemy: his sails
+    were rearranged at each change of ladder, his number never settled, and she ran a quarter of
+    a knot fast for forty minutes. Going from a step of his table to his fixed ladder he takes
+    the rung that spills about as much canvas (the step's number in its ladder says nothing of
+    that: taken for a rung, it spilled every sail at once).
+  - **Tried and given up:** spilling past his table for three minutes before taking whole sails
+    in, to spare the hands when the speed wanted dips for a moment. It bought nothing that could
+    be measured.
 
 - **K5 (built).** The words as planned (`SpeedBeyond` with `why: "handy"`); with a vessel,
   "We'll overrun the hoy, sir: I cannot hold her under three knots on this course and keep her
@@ -578,22 +600,41 @@ well down the list.
   his table: 4.5 kn, 3° of helm; his number 1.03".
 
 - **The bench, as built** (forty steps; before is the fixed ladder on the same script):
-  - Time to come within a quarter of a knot: 129 seconds (before, 137). One step of the forty
-    never arrives inside its five minutes: three knots, under the slow end of the topsails'
-    ladder, where he now waits two and a half minutes before he reefs.
-  - How far she ran past the speed: 0.12 knots (before, 0.17).
-  - How well she held it: 0.22 knots rms (before, 0.27).
+  - Time to come within a quarter of a knot: 139 seconds (before, 137). Every step arrives.
+  - How far she ran past the speed: 0.15 knots (before, 0.17).
+  - How well she held it: 0.21 knots rms (before, 0.27).
   - Changes at the braces for each speed asked: 6.2 (before, 5.1).
   - The most helm seen at any moment: 35° (before, 23°). It is a peak in a change, not carried:
     a step that carries much helm is given up, by the rule above.
-  - With a 25° alteration two minutes into each step: 133 seconds, 0.14 knots past, 0.29 knots
-    rms, 6.8 changes.
-  The prototype's figures were 105 seconds, 0.27, 0.18 and 6.6. The time is not met: the
-  prototype's ladders were made for the one course it sailed.
+  - With a 25° alteration two minutes into each step: 140 seconds, 0.14 knots past, 0.29 knots
+    rms, 6.9 changes.
+  The prototype's figures were 105 seconds, 0.27, 0.18 and 6.6. The time is not met, and is no
+  better than the fixed ladder's: the prototype's ladders were made for the one course it
+  sailed. What the table buys is the speed held more closely and the helm in balance while it
+  is held.
 
-- **The trials that keep station.** Following the cutter, the frigate was out of her station 4
-  seconds of the 18 minutes the boat led (before, minutes). The boat's par over eight seeds is
-  40.7 to 52.3 minutes, mean 46.4 (before, 42.2 to 55.9, mean 47.5): still loose.
+- **The trials that keep station.** Following the cutter at seed 1, the frigate was out of her
+  station a minute and a half of the 18 minutes the boat led. The boat's par over eight seeds is
+  42.8 to 54.7 minutes, mean 47.4 (before, 42.2 to 55.9, mean 47.5): still loose.
+  - **The master's own run now heaves to when the cutter lies to, and recalls her once hove to**
+    (`leadingOrders` in `src/exercise/par.ts`). Before, the recall went up at once and the master
+    went on working up to his station on a boat that was coming back to him. How that ended
+    turned on a few metres: at one seed in eight, with the keeper as it now is, he passed his
+    station wide with too little way on to turn back for it and took two hours; recalled with
+    way on, the boat stood off and once ran foul of the bow coming in again.
+- **The sham fight** (landed by the gunnery work while this was built). Its demo script keeps
+  station on the *Circe*'s beam from two miles ahead of her. Measured at six seeds against the
+  old keeper: the approach takes the same time (42 to 49 minutes); the fight after it took 21 to
+  76 minutes against 10 to 36, and the script ended inside the time allowed at two seeds of six
+  against four. The fight's own par (the master and first lieutenant's fight) is unchanged: over
+  ten seeds 39.8 minutes on average against 38.1, within the scatter. Two things differ in the
+  script's fight. His table's speeds are now honest, so "she has the heels of us" is followed by
+  more sail where the old table said no plan was faster, and the hands were at sail work for 0
+  to 22 minutes of the fight against 0 to 10 (sail work takes no hands from the guns in the
+  engine). And a fight is decided by where each broadside happens to fall. The demo test was
+  moved from seed 2 to seed 3, where par allows an hour and a half and not an hour.
+  **For the gunnery work to decide:** whether the master may make and shorten sail of himself
+  while the ship is in action, or should fight under the sail she has.
 
 - **P1 (built), and what was not met.**
   - The chase steers for her quarter as it is, with no lead, and hands over to ranging up at

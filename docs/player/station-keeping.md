@@ -205,18 +205,26 @@ knots".
   a quarter of a knot after.
 - **He corrects his table by what she does.** He keeps one figure of his own: how she compares
   with his table today. He moves it only when she is steady: no sail being made or taken in,
-  little helm on, his last change well past, her speed nearly settled, and the wind near its
-  mean. A turn, a gust or a lull does not enter it.
+  little helm on, his last change well past, her speed nearly settled. He allows for the wind he
+  has felt over the last half minute, so a turn, a gust or a lull does not enter it.
 - **Spilled canvas is no reason to shorten sail.** While the ladder under the sail plan has a set
   for the speed, he changes no plan, however many sails are shaking. (He used to shorten sail
   after three sails had been spilled for three minutes. That rule is gone.)
 - **When the ladder does not reach the speed.** Too slow with every sail drawing: more sail, by
-  his table. Too fast on the slowest set: less sail, the plan whose ladder has a set for the
-  speed. Whole sails he takes in after half a minute. A reef he takes only after two and a half
-  minutes, because it is a quarter of an hour's work in which the hands can do nothing else. If
-  no sail he may carry goes so slow he says so once and holds her as slow as he can: "I cannot
-  hold her under four knots on this course and keep her handy, sir." Then alter course, or take
-  the way off her yourself (heave to).
+  his table. Too fast on the slowest set: if whole sails can come in, he takes them in after
+  half a minute, for the plan whose ladder has a set for the speed.
+- **He does not reef to hold a speed while there is canvas left to spill.** A reef is a quarter
+  of an hour's work in which the hands can do nothing else, and as long again to shake out. When
+  only a reef would go slower he says so once: "I cannot hold her under four knots on this
+  course and keep her handy, sir." Then he goes past his table: he spills the sails its slowest
+  set leaves drawing, and she carries more helm for it (he bears up to twenty-five degrees). She
+  is slower and she is less handy. If you want her handy, alter course, shorten sail yourself or
+  take the way off her (heave to). He reefs of himself only when everything is spilled and she
+  has still been too fast for two and a half minutes.
+- **Close-hauled he works by eye.** With the wind forward of the beam by a point and a half or
+  more there is little she can spill and stay in balance, and his table has no set there, or one
+  or two. He spills sail in his old fixed order (mizzen topsail first, the headsails last) and
+  she carries helm. Expect a speed held to half a knot there, not a quarter.
 - **A set that proves heavy on the helm is given up.** His table is made in steady trials. If
   she carries more than fifteen degrees of helm on a set for twenty seconds, on a steady course,
   he fills to the next set up and does not use that one again until the wind or the course has

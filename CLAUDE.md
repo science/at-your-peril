@@ -105,14 +105,18 @@ entry there, and here change only the line it changes.
   `keeping-station.md`; `docs/review/lieutenant-labels.txt` (15 close calls) and
   `docs/review/alongside-wording.txt` (neither blocking); their UAT journals under `journal/`
   are read with `npx tsx src/cli/journal.ts` after a session of play.
-- **Found and not yet mended:** par for following the cutter still varies widely (41 to 52
-  minutes over eight seeds; in her station the frigate now keeps closely); hove to astern of the
-  cutter the frigate can keep 1¼ knots of way, so the recalled cutter is slow to come alongside
-  (`npm start boat` at seed 1). Both are in the boat ahead's entry in the handoff log. From the
-  con (its entry in the handoff log): the master's close work in laying a vessel aboard (ranging
-  up, closing her side) varies by minutes from one run to the next, and keeps its own fixed
-  ladder of spilled sails; the table of sail plans reads a knot or more high in force 1 and 2
-  (the keeper no longer uses its speeds where a ladder exists).
+- **Found and not yet mended:** par for following the cutter still varies widely (43 to 55
+  minutes over eight seeds; the master's own run now heaves to when she lies to and recalls her
+  once hove to, but a player who recalls her with way on can still be led a dance); hove to
+  astern of the cutter the frigate can keep 1¼ knots of way, so the recalled cutter is slow to
+  come alongside (`npm start boat` at seed 1). Both are in the boat ahead's entry in the handoff
+  log. From the con (its entry in the handoff log): the master's close work in laying a vessel
+  aboard (ranging up, closing her side) varies by minutes from one run to the next, and keeps
+  its own fixed ladder of spilled sails; the table of sail plans reads a knot or more high in
+  force 1 and 2 (the keeper no longer uses its speeds where a ladder exists); close-hauled his
+  table has no ladder to speak of and he works by eye; in the sham fight's demo script the
+  fight runs longer than it did, and the master makes and shortens sail in action (for the
+  gunnery work to rule on).
 - **Proposed and not built** (no go-ahead): a second pass over the engine's speed, small savings
   in tests, and another look at the allowances made for a loaded machine (the entry "the test
   suite made quick").

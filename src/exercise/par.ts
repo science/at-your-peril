@@ -127,7 +127,16 @@ export function leadingOrders(w: World): void {
   } else if (duty === "leading") {
     const keeping = me.crew.station || me.order?.spec.kind === "keep-station" || me.sailOrder?.spec.kind === "keep-station";
     if (!keeping && me.boatRope?.vessel !== id) issueOrder(w, { kind: "keep-station", target: id, name: `the ${boatName(me.cls, id)}`, mode: "station", at: { astern: LEAD_ASTERN } });
-  } else if (duty === "lying-to") recallBoat(w, id); // hoisted once: asked again, nothing more goes up
+  } else if (duty === "lying-to") {
+    // She lies to at the end of her course: heave to where we are, and when the ship is hove to, recall her. A boat
+    // cannot come alongside a ship with way on her (recalled sooner she stands off, and has run foul of the bow
+    // coming in again), and a ship still keeping station on the boat would follow her about as she came back.
+    // (Found: left to work up to his station first, the master sometimes passed it wide, with too little way on
+    // to turn back for it.) The recall is hoisted once: asked again, nothing more goes up.
+    const heaving = me.crew.manoeuvre?.kind === "heave-to";
+    if (!heaving && me.order?.spec.kind !== "heave-to") issueOrder(w, { kind: "heave-to" });
+    else if (heaving && me.crew.manoeuvre!.phase === "hove to") recallBoat(w, id);
+  }
 }
 
 /**

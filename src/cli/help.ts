@@ -414,8 +414,8 @@ How it goes:
     sail order ("set topsails", "fill the sails") still takes the sails back: he fills them.
   - He holds a speed by his table: for the sail she has, sets of sails spilled that each leave
     her easy on the helm. He goes straight to the set for the speed, and while there is one he
-    changes no sail plan. Past the slowest he shortens (a reef only after two and a half minutes),
-    or says: "I cannot hold her under four knots on this course and keep her handy, sir."
+    changes no sail plan. Past the slowest he takes in whole sails; if only a reef would do he
+    says "I cannot hold her under four knots on this course and keep her handy, sir" and spills on.
 ${more("station-keeping.md")}`,
     examples: { commands: ["what do you make of the hoy?", "where is the hoy", "how does the hoy bear", "how fast is she going", "what is her course and speed"] },
   },
