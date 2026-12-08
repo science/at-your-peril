@@ -317,7 +317,7 @@ function repair(world: World, v: Vessel): boolean {
 }
 
 /** The trim groups worked by braces. */
-const BRACED: ReadonlySet<TrimGroupId> = new Set(["fore", "main", "mizzen"]);
+export const BRACED: ReadonlySet<TrimGroupId> = new Set(["fore", "main", "mizzen"]);
 
 /** Whether she is ruled beaten now. */
 function beatenWhy(v: Vessel): NonNullable<Rulings["beaten"]>["why"] | null {

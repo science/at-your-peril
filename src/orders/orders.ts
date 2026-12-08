@@ -412,7 +412,7 @@ function routeLegs(world: World, v: Vessel, spec: Extract<OrderSpec, { kind: "sa
   switch (spec.kind) {
     case "sail-course":
       if (!ex) throw new Error("there is no course laid out");
-      return routeFor(ex, world.objects, windDir);
+      return routeFor(ex, world.objects, windDir, v.ship);
     case "make-for":
       return [{ kind: "reach", point: objectAt(world, spec.target), arrival: CABLE }];
     case "bring-to":

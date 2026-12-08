@@ -89,11 +89,13 @@ entry there, and here change only the line it changes.
   built (the roll, the guns and quarter bill, loading, laying and firing, the shot in flight,
   Broke's cask at a mark, the *Circe*, the umpires' rulings, the officers at the guns, and the
   sham fight, `npm start sham-fight`, as part 3 of working up), and the fall of shot
-  (`fall-of-shot.md`, F1 to F5). D9, the opposing captain (`the-opposing-captain.md`): P0 to P7
-  built (commanders, his coded rules, plans and routines, the clock waiting for a live answer, the
-  play harness, the god view of his mind, Jev and Claude as his mind with the corpus generated);
-  waiting on the user: the paid Jev run over the corpus, then the labels (P7's gate). Next P8 to
-  P11 (matches; the paid ones need the user's approval), then D12, the words. All of it is approved (2026-12-07). The people aboard (`people-aboard.md`), a refactor in steps that changes nothing in
+  (`fall-of-shot.md`, F1 to F5). D9, the opposing captain (`the-opposing-captain.md`): P0 to P9
+  and P11 built (commanders, his coded rules, plans and routines, the clock waiting for a live
+  answer, the play harness, the god view of his mind, Jev and Claude as his mind with the corpus
+  generated, the coded matches, Claude Code's games in `docs/review/claude-code-matches.md` and
+  the faults they found mended, the heavy-ruling alarm and his damage weighed); waiting on the
+  user: the paid Jev run over the corpus, then the labels (P7's gate), then P10, the paid
+  matches. Next D12, the words. All of it is approved (2026-12-07). The people aboard (`people-aboard.md`), a refactor in steps that changes nothing in
   the game: M1 (one table of the officers' kinds of finding, `src/orders/findings.ts`) and M2
   (quarters and the guns belong to each ship: the orders take the ship last) are built; M3
   (commanders) comes with D9, M4 (the master's work) with milestone 2 step 5. Other ships have hands and a commander, and no officers

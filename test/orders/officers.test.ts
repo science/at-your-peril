@@ -244,11 +244,13 @@ describe("officers who notice: raising a matter again", () => {
     expect(asked.map((e) => e.data!.kind)).toEqual(["studding-forward-of-beam"]);
   });
 
-  it("yes: the matter is closed, and if it comes back it is a new one", () => {
+  it("yes: the matter is closed, given a minute for the order to take effect, and if it comes back it is a new one", () => {
     const w = studdingOnTheBeam();
     sail(w, 400, (types) => types.includes("Inquiry"));
     answerInquiry(w, true);
-    expect(w.officers.memory).toEqual({});
+    const records = Object.values(w.officers.memory);
+    expect(records).toHaveLength(1);
+    expect(records[0]).toMatchObject({ accepted: true, at: w.t });
   });
 
   it("a different proposal is a different matter: a no to one sail plan does not silence another", () => {

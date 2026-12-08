@@ -160,6 +160,19 @@ describe("the master in a fight: a rake coming, and the heel against the guns", 
     expect(inquiryWords({ kind: "rake-coming", facts: q!.data!.facts as Record<string, string>, proposal: p }, w)).toMatch(/^She('ll cross our stern within the minute, sir, and rake us\.|'s raking us across the stern, sir!) Shall we alter course \w+ points? to (starboard|larboard), sir\?$/);
   });
 
+  it("does not ask again at once when the captain says yes and she has not yet turned (P9 matches: asked twice, three times in three)", async () => {
+    const { answerQuestion } = await import("../../src/orders/officers.ts");
+    const w = fresh({ east: -400, south: -120 });
+    const her = target(w).ship;
+    her.heading = 180;
+    her.u = 3;
+    const events = sail(w, 20);
+    const at = asked(events, "rake-coming");
+    expect(at).toHaveLength(1);
+    expect(answerQuestion(w, true)).not.toBeNull(); // yes: the turn not yet begun
+    expect(asked(sail(w, 30), "rake-coming")).toEqual([]);
+  });
+
   it("says nothing of a rake while she lies on our beam, broadside to broadside", () => {
     const w = fresh({ south: 600 });
     expect(asked(sail(w, 20), "rake-coming")).toEqual([]);

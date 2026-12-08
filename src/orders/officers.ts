@@ -100,6 +100,12 @@ export interface Raised {
   noted?: boolean;
   /** The captain said to say no more of it: never again while it lasts. */
   silenced?: boolean;
+  /**
+   * The captain said yes, at `at`: his order is given a minute (REASK_GAP) to take effect before the
+   * matter may be raised again, and then it is raised as new (P9 matches: asked again the next moment,
+   * the ship not yet turned).
+   */
+  accepted?: boolean;
 }
 
 /**
@@ -135,6 +141,7 @@ function mayRaise(o: Officers, f: Finding, t: number, inAction: boolean): boolea
   const r = o.memory[matterOf(f)];
   if (!r) return true;
   if (r.silenced) return false;
+  if (r.accepted) return t >= r.at + REASK_GAP;
   const worse = (f.level ?? 0) >= r.level + (r.noted ? NOTED_LEVELS : 1);
   return t >= r.at + reaskWait(r, inAction) || (worse && t >= r.at + REASK_GAP);
 }
@@ -325,7 +332,7 @@ export function stepOfficers(world: World, events: GameEvent[], tel: Telemetry, 
   if (!f) return said;
   const matter = matterOf(f);
   const before = o.memory[matter];
-  o.memory[matter] = { kind: f.kind, nature: f.nature, raises: (before?.raises ?? 0) + 1, at: t, level: f.level ?? 0, goneSince: null };
+  o.memory[matter] = { kind: f.kind, nature: f.nature, raises: before?.accepted ? 1 : (before?.raises ?? 0) + 1, at: t, level: f.level ?? 0, goneSince: null };
   // Nothing to propose: he mentions it, and asks nothing.
   if (!f.proposal) return [...said, { t, type: "Remark", significance: 1, data: { kind: f.kind, role: f.role, nature: f.nature, facts: f.facts } }];
   o.inquiry = { kind: f.kind, role: f.role, nature: f.nature, facts: f.facts, proposal: f.proposal, at: t, matter };
@@ -370,8 +377,11 @@ export function answerQuestion(world: World, reply: boolean | ReplyKind): OrderS
   const kind: ReplyKind = reply === true ? "yes" : reply === false ? "no" : reply;
   o.inquiry = null;
   if (!q) return null;
-  if (kind === "yes") { delete o.memory[q.matter]; return [q.proposal, ...(q.orders?.slice(1) ?? [])]; }
   const r = o.memory[q.matter];
+  if (kind === "yes") {
+    o.memory[q.matter] = { kind: q.kind, nature: specOf(q.kind).nature, level: 0, raises: 0, ...r, goneSince: null, at: world.t, accepted: true };
+    return [q.proposal, ...(q.orders?.slice(1) ?? [])];
+  }
   if (r && kind === "noted") r.noted = true;
   if (r && kind === "silence") r.silenced = true;
   if (kind === "silence-kind" && !o.silenced.includes(q.kind)) o.silenced.push(q.kind);

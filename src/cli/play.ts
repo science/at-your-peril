@@ -24,7 +24,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { startLevel } from "./game.ts";
 import { COMMAND_LOG_VERSION, readCommandLog, replayCommands, type CommandLog } from "./record.ts";
-import { execute, type Session } from "./session.ts";
+import { execute, interruptPrompt, type Session } from "./session.ts";
 import { capture, keepFrames, recordingOf } from "./picture.ts";
 import type { Frame } from "../inspect/frame.ts";
 
@@ -77,7 +77,9 @@ export function moveGame(log: CommandLog, orders: string[], o: PlayOptions & { m
   const lines: string[] = [];
   for (const order of orders) lines.push(`> ${order}`, ...execute(session, order));
   const minutes = o.minutes ?? MOVE_MINUTES;
-  if (minutes > 0 && !session.quit) lines.push(...execute(session, `next ${minutes}`));
+  // A question his orders raised waits on the captain, as the REPL would: the clock does not run on past it.
+  if (session.clock.world.officers.inquiry) lines.push(interruptPrompt(session));
+  else if (minutes > 0 && !session.quit) lines.push(...execute(session, `next ${minutes}`));
   const status = execute(session, "status");
   session.history = session.history.filter((e) => e.line !== "status"); // looking changes nothing: kept out of the log
   lines.push("", ...status);

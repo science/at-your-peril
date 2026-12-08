@@ -36,6 +36,14 @@ describe("the play harness", () => {
     expect(hash(played)).toBe(hash(one.session));
   }, 300_000);
 
+  it("does not run on past a question his orders raised: it waits on the captain, flagged (P9 matches, seed 4)", () => {
+    const opening = moveGame(newGame("sham-fight", 4, OPTS).log, ["heave to"], { ...OPTS, minutes: 3 }).log;
+    const before = resumeGame(opening, OPTS).session.clock.world.t;
+    const m = moveGame(opening, ["tack"], { ...OPTS, minutes: 3 });
+    expect(m.lines.join("\n")).toMatch(/Shall I wear her instead\?[\s\S]*⚑ Shall I wear her instead\? \(yes; no; or a new order\)/);
+    expect(resumeGame(m.log, OPTS).session.clock.world.t).toBe(before);
+  }, 300_000);
+
   it("prints the player's view only: what the officers say and her status, nothing of the Circe's commander", () => {
     let log = newGame("sham-fight", 4, OPTS).log;
     log = moveGame(log, ["beat to quarters"], { ...OPTS, minutes: 10 }).log;

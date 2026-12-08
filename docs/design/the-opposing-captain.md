@@ -468,7 +468,7 @@ Each step follows the red/green cycle, ends with a green suite and lands.
   module beside `situation.ts`; no figures, tested); the questions, the shuffle, the reading of
   Jev's and Claude's answers, the live and recorded askers and `LiveCaptainMind` in
   `src/command/captain-mind.ts`; `--live-captain` attaches it to a level (off by default: the
-  gate); the corpus tool `src/cli/captain-corpus.ts`, with 317 situations from nine fights
+  gate); the corpus tool `src/cli/captain-corpus.ts`, with 372 situations (317 when first made) from nine fights
   (six as par fights them, three with a careful *Circe* and an Apollo that believes her raw), both
   ships' captains, in `test/fixtures/captain/situations.jsonl`. Departures from the plan:
   - **The options are shuffled by a hash of the decision, not by his dice.** Drawing the shuffle
@@ -483,7 +483,7 @@ Each step follows the red/green cycle, ends with a green suite and lands.
   - **Both ships' captains are in the corpus,** since the coded captain commands either ship in
     the matches (P8, P10).
   Not done, waiting on the user: the paid Jev run over the corpus (both ways: 634 requests, a few
-  cents), then `review`, which lists the close calls (with no answers it would list all 317), and
+  cents), then `review`, which lists the close calls (with no answers it would list all of them), and
   the user's labels. Claude over the situations where Jev is unsure is a few dollars more. The
   thresholds `STILL_RIGHT`, `JEV_SURE` and `NONE_FITS` stay ESTIMATES until then.
 - **P8, the coded matches.** The match script; coded against coded in the suite.
@@ -505,11 +505,43 @@ Each step follows the red/green cycle, ends with a green suite and lands.
     and seed 4 to be looked at in the god view (P9 or P11).
 - **P9, Claude Code plays.** Matches on the harness against the coded captain first, then
   against Jev's once P7's gate is passed; written up for the user.
+  **As built (2026-12-07), against the coded captain:** eleven games (one by the session, ten by
+  three agents given only the player's guide), written up in `docs/review/claude-code-matches.md`.
+  The Apollo won every one, careful or rash, with no fouls. The faults they found were mended,
+  each with its test:
+  - the beaten rule's "unmanageable" counts only the fore, main and mizzen braces (`BRACED`);
+  - our guns cease fire when she strikes;
+  - firing as they bear, a gun holds its fire beyond `AT_WILL_REACH` (1.5) times its aimed reach;
+  - the lieutenant blames the heel only for shots the heel spoiled;
+  - the coded captain takes in two steps of sail for the rest of a plan once, within reach, his heel
+    holds his guns off (`fightingSail`, `Plan.shortened`). At close range she had fired over the
+    Apollo from her weather side;
+  - a yes gives the officer's proposal a minute before he may raise the matter again
+    (`Raised.accepted`): he had asked the same question on the next step;
+  - the sham fight's start line is crossed away from the ship, toward the *Circe* (`routeFor`
+    takes the ship's position): the master had turned back across it;
+  - the harness stops at a question the orders raised, and a failed picture is a note;
+  - the umpire says "Our" of rulings on us.
+
+  Two faults belong to the con (the master's "has the heels of us" when she is slower, and his
+  station-keeping shortening early); they are in its handoff entry. The plan's expectation that
+  swapping the crews turns the result over is still not met: after the fixes the *Circe* is ruled
+  beaten in eight of eight both ways (`docs/review/matches-*.txt`). Whether the fight should be
+  harder is for the user (the write-up lists the ways).
 - **P10, the paid matches.** The pairings above with Jev and Claude, the measurements of time and
   cost, the think times set from them. With the user's approval.
 - **P11, damage and the documents** (after D8). The heavy-ruling tripwire and his damage in the
   brief; the match reports gain the rulings. The handoff log, the decision log, As built here, and
   the player guide where the player meets him (the journal report, the god view's panel).
+  **As built (2026-12-07):** the alarm "ruling" (`alarmsOf`, `heavyRuling`, `harmOf` in
+  `src/orders/captain.ts`). A heavy ruling is one of these since his plan began or was last
+  reconsidered (`Plan.harm0`): a spar (a mast, the wheel, a set of braces), two guns dismounted,
+  or 8% of his company out of action (`HEAVY`, ESTIMATES). It is raised once as it comes on, like
+  the other alarms. The coded rules weigh it (`worseHurt` in `captain-rules.ts`): a careful
+  captain ruled worse hurt than she is (8% of his people out, and half again her share) stands off;
+  an eager one presses on. His damage was already in the brief (P7), and the match reports already
+  give each ship's men and guns ruled out. The corpus, regenerated, has 372 situations, 70 of them
+  raised by a ruling. The god view's panel and the guides needed nothing new.
 
 ## Cost
 

@@ -52,6 +52,37 @@ describe("the opposing captain by the coded rules (the-opposing-captain.md, P2 a
     expect(raked!.due - raked!.raised).toBe(10);
   });
 
+  it("thinks again at a heavy ruling against him: his wheel shot away, or a share of his men (P11)", () => {
+    const { w, circe, captain } = shamFight({ x: 0, y: -600, heading: 0, speedKn: 4 });
+    captain.strategy = "close";
+    run(w, 30);
+    const before = captain.decided.filter((d) => d.why === "ruling").length;
+    circe.rulings = { out: {}, dismounted: [], cut: [], leaks: 0, log: [{ t: w.t, men: 0, wheel: true } as never], wheel: { tackles: w.t + 120, repaired: w.t + 600 }, touched: { sails: [], sections: [] } };
+    run(w, 30);
+    const ruled = captain.decided.filter((d) => d.why === "ruling");
+    expect(ruled.length).toBe(before + 1);
+    run(w, 60);
+    expect(captain.decided.filter((d) => d.why === "ruling").length).toBe(before + 1); // once, not while it lasts
+    circe.rulings.out = { marines: Math.ceil(0.1 * circe.cls.complement) };
+    run(w, 60);
+    expect(captain.decided.filter((d) => d.why === "ruling").length).toBe(before + 2);
+  });
+
+  it("weighs the damage ruled: a careful captain worse hurt than she is stands off; an eager one presses on (P11)", async () => {
+    const { codedPlan } = await import("../../src/orders/captain-rules.ts");
+    const { lookOf } = await import("../../src/orders/captain.ts");
+    for (const temperament of ["careful", "eager"] as const) {
+      const { w, circe, captain } = shamFight({ x: 0, y: -500, heading: 90, speedKn: 4, captain: { temperament } });
+      captain.strategy = temperament === "careful" ? "weather-gauge" : "close";
+      const options = planOptions(lookOf(w, circe, captain)!.f);
+      const unhurt = codedPlan(lookOf(w, circe, captain)!, options);
+      circe.rulings = { out: { marines: Math.ceil(0.15 * circe.cls.complement) }, dismounted: [], cut: [], leaks: 0, log: [], touched: { sails: [], sections: [] } };
+      const hurt = codedPlan(lookOf(w, circe, captain)!, options);
+      if (temperament === "careful") expect(hurt, `careful, unhurt ${unhurt}`).toBe("stand-off");
+      else expect(hurt).toBe(unhurt);
+    }
+  });
+
   it("rakes when offered: her stern will lie under his broadside", () => {
     const { w, captain } = shamFight({ x: -250, y: -300, heading: 0, speedKn: 5 });
     issueOrder(w, { kind: "steer", heading: 90 });

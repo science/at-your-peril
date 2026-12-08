@@ -70,7 +70,12 @@ it once after the rebase, because where both sides changed the same lines both v
   fight's own par is unchanged, and whether he should touch the sail plan in action is for the
   gunnery work. (8) The end of the cutter's trial was mended in the master's own run only
   (`leadingOrders`: heave to when she lies to, recall once hove to). A player who recalls her
-  with way on, or leaves the master keeping station on her, can still be led a dance.
+  with way on, or leaves the master keeping station on her, can still be led a dance. (9) Found by
+  Claude Code's sham fights (`docs/review/claude-code-matches.md`, 2026-12-07), not mended: keeping
+  station on her beam, the master said "the *Circe* has the heels of us, sir, under all the sail
+  she'll bear" when she was the slower ship (he wanted more than her speed, to close her), and he
+  shortened sail "not to overrun" her while she was still four cables ahead, then lagged and left
+  her on our bow, where her guns bore and ours did not.
   **Earlier, built: C1, C2, C3, C4 (who has the ship).** `conOf(world, vessel?)` in `src/orders/con.ts`
   reads who has the helm and who has the sails (captain or master) from the work in hand, and
   names the piece of the master's work that holds each (`ConWork`: route, beat, alongside,
@@ -229,12 +234,13 @@ work" below, D7 to D11 in the log's entry of 2026-12-07.
 - **Keeping station's four defaults,** at the end of `keeping-station.md` (close with no rate or
   distance, separate with no distance, conned against match, make for a vessel as close).
 - **The wording of alongside by hand's new lines,** `docs/review/alongside-wording.txt` (not blocking).
-- **The opposing captain's corpus (P7's gate):** approval for the paid Jev run over its 317
-  situations (`LIVE_JEV=1 npx tsx src/cli/captain-corpus.ts jev`, 634 requests, a few cents), and
+- **The opposing captain's corpus (P7's gate):** approval for the paid Jev run over its 372
+  situations (`LIVE_JEV=1 npx tsx src/cli/captain-corpus.ts jev`, 744 requests, a few cents), and
   perhaps Claude over the ones Jev is unsure of (a few dollars); then `review` writes the close
   calls to `docs/review/captain-labels.txt` for labelling. And the matches with the crews swapped
-  (`docs/review/matches-swapped.txt`): the smart *Circe* still loses seven of eight, partly because
-  "ruled beaten" is a share of each complement; whether the crews' skill should weigh more. Jev commands the *Circe* live
+  (`docs/review/matches-swapped.txt`): the smart *Circe* loses eight of eight, partly because
+  "ruled beaten" is a share of each complement; and Claude Code's eleven games, all won careful
+  or rash (`docs/review/claude-code-matches.md`): whether the sham fight should be harder, and how. Jev commands the *Circe* live
   (`--live-captain`) only once the labels say it is good enough.
 
 ## The order of work
@@ -287,6 +293,32 @@ work" below, D7 to D11 in the log's entry of 2026-12-07.
 
 ## Log (newest first)
 
+- **Done 2026-12-07 (the opposing captain, P8, P9 and P11: the matches, Claude Code's games, the
+  heavy-ruling alarm):** `src/cli/match.ts` (coded and live matches; `docs/review/matches-*.txt`).
+  Claude Code's eleven games are written up in `docs/review/claude-code-matches.md`, with every
+  fault found and what became of it. **Mended:**
+  - `rulings.ts`: "unmanageable" counts only the braced groups (`BRACED`);
+  - `world.ts`: our fire ceases as the fight ends;
+  - `firing.ts`: `AT_WILL_REACH` and `withinWill` for guns firing as they bear; ShotsFired's
+    short/over count only the shots the heel spoiled (`wanted` within the carriage's travel);
+  - `routines.ts`: `fightingSail` takes in two steps for the rest of a plan once his heel holds
+    his guns off (`Plan.shortened`);
+  - `officers.ts`: `Raised.accepted`, a yes gives the order a minute (REASK_GAP) before the
+    matter may be raised again, then as new;
+  - `exercise.ts`: `routeFor(ex, objects, windDir, ship?)`, the sham fight's start crossed away
+    from the ship;
+  - `play.ts`: stops at a question the orders raised; `picture.ts` returns failures as notes;
+  - `text.ts`: "Our ..." in rulings on us, "Her number five gun ..."; `session.ts`: plurals in the
+    tally.
+
+  **P11:** `harmOf`, `heavyRuling`, `HEAVY` and the alarm "ruling" in `captain.ts`; `worseHurt` in
+  `captain-rules.ts` (a careful captain worse hurt stands off). The corpus was regenerated: 372
+  situations, 70 raised by a ruling. **Found, not mended:** two of the con's (in its entry above);
+  "steer SE" from close-hauled goes through the wind unwarned (for M4); "wear and steer SE" is not
+  understood offline (D12); gun orders given before clearing for action are dropped; one game's
+  rulings against us added to 34 men where the tally said 37. A time-out in the sham fight leaves
+  `ex.result` null.
+
 - **Done 2026-12-07 (the opposing captain, P5 to P7: the play harness, the god view of his mind,
   Jev and Claude as his mind):** **Where:** `src/cli/play.ts` (a game kept as its command log,
   played a move at a time; each move saves a picture of the god view under the captain's eye with
@@ -298,7 +330,7 @@ work" below, D7 to D11 in the log's entry of 2026-12-07.
   `main.ts`, `game.ts`); the corpus (`src/cli/captain-corpus.ts`,
   `test/fixtures/captain/situations.jsonl`). **Found:** the brief once called the broadsides
   "about equal" out of range, where neither carries; they are now weighed as at long range. The
-  corpus's coded choices lean heavily on close and engage-abeam (238 of 317): the coded rules seldom
+  corpus's coded choices lean heavily on close and engage-abeam (238 of 317 then; 234 of 372 after P11): the coded rules seldom
   stand off, even for the Apollo with the longer guns, because the par captain is eager. Whether
   that is right is for the labels to say. Generating the corpus takes about a minute.
 

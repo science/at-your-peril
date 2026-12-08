@@ -32,6 +32,7 @@ import { codedAnswer } from "./captain-rules.ts";
 import { ceaseFiring } from "./firing.ts";
 import { issueOrder } from "./orders.ts";
 import { beatRetreat } from "./quarters.ts";
+import { BRACED, menOut } from "./rulings.ts";
 import { runRoutine, workGuns, type RoutineStatus } from "./routines.ts";
 import { sightOf } from "./sight.ts";
 import { factsOf, TOO_CLOSE, type Facts, type ShipSeen } from "./tactics.ts";
@@ -78,6 +79,8 @@ export interface Plan {
   holding?: number;
   /** The canvas he set for a plan he steers himself, by a key. */
   sail?: string;
+  /** His harm as ruled when the plan began or was last reconsidered: a heavy ruling since raises an alarm. */
+  harm0?: Harm;
   /** He took in canvas for this plan because his heel held his guns from her (routines.ts, `fightingSail`). */
   shortened?: boolean;
 }
@@ -186,9 +189,30 @@ export function planOptions(f: Facts): PlanKind[] {
 }
 
 /** Begin a plan. */
+/** What the umpires have ruled against a ship: men out of action, guns dismounted, and spars (a mast, the wheel, a set of braces). */
+export interface Harm { men: number; guns: number; spars: number }
+
+export function harmOf(v: Vessel): Harm {
+  const r = v.rulings;
+  if (!r) return { men: 0, guns: 0, spars: 0 };
+  return { men: menOut(v), guns: r.dismounted.length, spars: r.log.filter((x) => x.mast || x.wheel || (x.cut && BRACED.has(x.cut))).length };
+}
+
+/**
+ * A heavy ruling against him (the-opposing-captain.md, the alarms; P11): since `before`, a spar (a mast,
+ * the wheel, a set of braces), this many guns dismounted, or this share of his company out of action:
+ * ESTIMATES.
+ */
+export const HEAVY = { guns: 2, men: 0.08 } as const;
+
+export function heavyRuling(v: Vessel, before: Harm): boolean {
+  const now = harmOf(v);
+  return now.spars > before.spars || now.guns - before.guns >= HEAVY.guns || now.men - before.men >= HEAVY.men * v.cls.complement;
+}
+
 export function startPlan(l: Look, kind: PlanKind): Plan {
   const plan: Plan = {
-    kind, since: l.world.t, herHeading: l.her.heading, range0: l.f.range, windward0: windwardOf(l.me, l.her, l.f.wind.from),
+    kind, since: l.world.t, herHeading: l.her.heading, range0: l.f.range, windward0: windwardOf(l.me, l.her, l.f.wind.from), harm0: harmOf(l.v),
   };
   l.c.plan = plan;
   return plan;
@@ -225,6 +249,7 @@ function resolve(l: Look): void {
     c.plan.range0 = l.f.range;
     c.plan.windward0 = windwardOf(l.me, l.her, l.f.wind.from);
     c.plan.since = l.world.t;
+    c.plan.harm0 = harmOf(l.v);
   } else startPlan(l, chosen as PlanKind);
   c.nextReview = l.world.t + REVIEW_EVERY;
 }
@@ -239,6 +264,7 @@ export function alarmsOf(l: Look, status: RoutineStatus | undefined): Partial<Re
     "she-altered": !!plan && Math.abs(norm180(l.her.heading - plan.herHeading)) > ALTERED,
     assumption: status === "failed",
     succeeded: status === "succeeded",
+    ruling: !!plan && heavyRuling(l.v, plan.harm0 ?? { men: 0, guns: 0, spars: 0 }),
   };
 }
 

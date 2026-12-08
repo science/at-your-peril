@@ -74,7 +74,8 @@ export async function capture(recording: string, png: string, o: { t?: number; c
   });
   await new Promise<void>((ok) => http.listen(0, "127.0.0.1", () => ok()));
   const port = (http.address() as AddressInfo).port;
-  const browser = await pw.chromium.launch({ headless: true });
+  const browser = await pw.chromium.launch({ headless: true }).catch((err: Error) => err);
+  if (browser instanceof Error) { http.close(); return `No picture: ${browser.message.split("\n")[0]}. The move was made and saved.`; }
   try {
     const page = await browser.newPage({ viewport: { width: o.width ?? 1200, height: o.height ?? 900 } });
     const q = new URLSearchParams({ recording: "/game.frames.jsonl", bare: "1", eye: o.captainsEye === false ? "0" : "1", ...(o.t !== undefined ? { t: String(o.t) } : {}) });
@@ -83,6 +84,10 @@ export async function capture(recording: string, png: string, o: { t?: number; c
     await page.waitForTimeout(300);
     await page.screenshot({ path: png });
     return null;
+  } catch (err) {
+    // The move stands whatever befalls the picture: a failure here must not read as a failed move (P9 matches: a
+    // picture timed out, the move was made again, and its order was logged twice).
+    return `No picture: ${(err as Error).message.split("\n")[0]}. The move was made and saved.`;
   } finally {
     await browser.close();
     await new Promise<void>((ok) => http.close(() => ok()));

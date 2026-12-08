@@ -3,6 +3,25 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-07 (the opposing captain, P8 to P11: what Claude Code's games decided)
+
+- **A gun firing at will holds its fire beyond one and a half times its aimed reach**
+  (`AT_WILL_REACH`, ESTIMATE). A broadside the captain orders fires at any range: it is his word.
+  Gun captains of the period fired as they bore at a ship in range; a broadside wasted at twelve
+  cables is the captain's choice to make, not theirs.
+- **When the fight ends, our own guns cease fire,** as well as hers. The umpire's line says so.
+- **A yes gives the officer's proposal a minute** before he may raise the matter again, and then
+  as a new matter. Before, a yes made him forget the matter at once, and a danger that took a
+  minute to pass (a turn not yet begun) was raised again on the next step.
+- **The opposing captain takes in sail when his heel holds his guns off**, two steps down his
+  ladder, for the rest of the plan, so that he does not make and take in sail as she rolls.
+- **A heavy ruling is an alarm** (a spar, two guns, 8% of his people since the plan began:
+  ESTIMATES), and **a careful captain worse hurt than she is stands off**; an eager one presses
+  on. A first rule of damage, for the labels to correct.
+- **Not changed, for the user:** the sham fight is won by any sensible play, and swapping the
+  crews does not turn it over (`docs/review/claude-code-matches.md` lists the ways to make it
+  harder). The two faults in the master's speed-keeping are left to the con.
+
 ## 2026-12-07 (the opposing captain, P6 and P7 built: what was decided in the building)
 
 - **The captain's eye leaves out his mind and the prediction ghost,** on the chart, in the panel

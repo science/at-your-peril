@@ -183,7 +183,7 @@ export function tick(s: Session, wallSeconds: number): string[] {
 }
 
 /** The call for orders; "next" is offered only when there is an order with a definite end to see through. */
-const interruptPrompt = (s: Session) => {
+export const interruptPrompt = (s: Session) => {
   const q = s.clock.world.officers.inquiry;
   if (q) return `⚑ ${inquiryQuestion(q, s.clock.world)} (yes; no; or a new order)`;
   return `⚑ Your orders, sir? (resume${objectiveInHand(s.clock.world) ? " or next" : ""} to stay the course; belay; or a new order)`;
@@ -714,7 +714,8 @@ function course(s: Session): string[] {
     const p = ex.progress, enemy = w.ships.find((v) => v.id === ex.engage.enemy)?.ship.name ?? ex.engage.enemy;
     out.push(`  1. cross the start line${p.started ? " (crossed)" : ""}`);
     out.push(`  2. engage the ${enemy} until the umpires rule her beaten, not closing within half a cable${p.fouls ? ` (${p.fouls === 1 ? "one foul" : `${p.fouls} fouls`})` : ""}`);
-    if (p.started) out.push(`  ruled out of action: ours ${p.menOut} men and ${p.gunsOut} guns; hers ${p.herMen} men and ${p.herGuns} guns; ${p.powderUsed} cartridges used`);
+    const of = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
+    if (p.started) out.push(`  ruled out of action: ours ${of(p.menOut, "man", "men")} and ${of(p.gunsOut, "gun")}; hers ${of(p.herMen, "man", "men")} and ${of(p.herGuns, "gun")}; ${of(p.powderUsed, "cartridge")} used`);
   } else {
     out.push(`  heave to within ${Math.round(ex.station.within / 185.2 * 10) / 10} cables of ${name(ex.station.object)} and hold her there ${duration(ex.station.hold)}`);
   }

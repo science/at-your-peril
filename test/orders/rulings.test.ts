@@ -182,4 +182,13 @@ describe("the rulings in a fight", () => {
     expect(menOut(target(w)) + (target(w).rulings?.log.filter((r) => r.kind !== "lodged").length ?? 0)).toBeGreaterThan(0);
     void stepWorld;
   }, 600_000);
+
+  it("says whose mast and braces the ruling on us is (P9 matches: 'The mainmast ruled wounded.')", () => {
+    const w = engaged({ south: 280 });
+    const line = describeEvent({ t: w.t, type: "Ruled", significance: 1, data: { ours: true, men: 0, through: 0, lodged: 0, cut: ["fore"], masts: [{ mast: "main", away: false }] } }, w);
+    expect(line).toBe("Umpire: Our fore braces ruled cut; the boatswain's mates are knotting them. Our mainmast ruled wounded, sir.");
+    const gun = (ours: boolean) => describeEvent({ t: w.t, type: "Ruled", significance: 1, data: { ours, name: "Target", men: 0, through: 0, lodged: 0, guns: ["upper-starboard-5"] } }, w);
+    expect(gun(true)).toBe("Umpire: Our number five gun of the starboard battery ruled dismounted.");
+    expect(gun(false)).toBe("Umpire: Her number five gun of the starboard battery ruled dismounted.");
+  });
 });

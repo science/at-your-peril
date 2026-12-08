@@ -84,6 +84,27 @@ describe("the sham-fight trial", () => {
     expect(c.order?.spec.kind).toBe("heave-to");
   });
 
+  it("sails the course across the start line toward her, once, and gives over the ship beyond it (P9 matches: he turned back across it)", async () => {
+    const { issueOrder } = await import("../../src/orders/orders.ts");
+    const { lineCrossing } = await import("../../src/core/marks.ts");
+    for (const seed of [1, 2, 3, 4]) {
+      const w = createTrial("sham-fight", seed, { par: false });
+      const ex = w.exercise as { engage: { start: [string, string] } };
+      const [a, b] = ex.engage.start.map((id) => w.objects.find((o) => o.id === id)!);
+      issueOrder(w, { kind: "sail-course" });
+      let crossings = 0;
+      for (const end = w.t + 900; w.t < end; ) {
+        const p0 = { x: ours(w).ship.x, y: ours(w).ship.y };
+        stepWorld(w);
+        if (lineCrossing(a!, b!, p0, ours(w).ship) !== 0) crossings++;
+        if (!ours(w).order && crossings) break;
+      }
+      expect(crossings, `seed ${seed}`).toBe(1);
+      expect(ours(w).order ?? null, `seed ${seed}: the course done`).toBeNull();
+      expect(range(w), `seed ${seed}: no farther from her than at the line`).toBeLessThan(2.2 * MILE);
+    }
+  }, 300_000);
+
   it("ceases our fire as she strikes (P9 matches: the guns fired on for minutes, the umpire ruling hits)", () => {
     const w = createTrial("sham-fight", 1, { par: false });
     run(w, 600, (e) => e.some((x) => x.type === "StartCrossed"));

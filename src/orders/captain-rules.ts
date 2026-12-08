@@ -5,7 +5,7 @@
  * by name: commanding the Apollo with a skilled crew and 18-pounders, they choose to stand off.
  */
 import { CABLE } from "../core/units.ts";
-import type { Answer, Belief, Decision, Look, PlanKind, Strategy } from "./captain.ts";
+import { HEAVY, harmOf, type Answer, type Belief, type Decision, type Look, type PlanKind, type Strategy } from "./captain.ts";
 import { broadsideAt, reachOf } from "./tactics.ts";
 
 /** How well he takes the other ship's people to lay their guns, by what he believes of them (ESTIMATES). */
@@ -31,6 +31,15 @@ export function bestRange(l: Look): number {
   return Math.min(5 * CABLE, 0.85 * reachOf(l.v.cls).long);
 }
 
+/** Worse hurt than her by this much, as shares of each company out of action (ESTIMATE). */
+const WORSE_HURT = 1.5;
+
+/** The umpires have ruled him worse hurt than her: a heavy share of his people out, and half again hers. */
+export function worseHurt(l: Look): boolean {
+  const mine = harmOf(l.v).men / l.v.cls.complement, hers = harmOf(l.enemy).men / l.enemy.cls.complement;
+  return mine >= HEAVY.men && mine >= WORSE_HURT * hers;
+}
+
 export function codedStrategy(l: Look): Strategy {
   if (!wantsClose(l)) return "leeward";
   return l.c.temperament === "eager" ? "close" : "weather-gauge";
@@ -44,6 +53,8 @@ export function codedPlan(l: Look, options: readonly string[]): PlanKind {
   if (f.band === "too-close" || cpaClosing) return pick("haul-off") ?? "haul-off";
   if (f.sheRakes || f.sheWillRake) return pick("bring-to-bear") ?? pick("haul-off") ?? "engage-abeam";
   if (f.iRake || f.iWillRake) return pick("rake") ?? "engage-abeam";
+  // Worse hurt than she is, a careful captain stands off to his long guns' range; an eager one presses on (P11).
+  if (c.temperament === "careful" && worseHurt(l)) { const p = pick("stand-off"); if (p) return p; }
   if (c.strategy === "weather-gauge" && f.gauge !== "mine" && f.range > 2.5 * CABLE) { const p = pick("weather-gauge"); if (p) return p; }
   if (f.range > R * 1.4) return (close ? pick("close") : null) ?? "engage-abeam";
   if (!close) return pick("stand-off") ?? "engage-abeam";

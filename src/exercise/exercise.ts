@@ -544,8 +544,12 @@ const pos = (objects: readonly SeaObject[], id: string): Pt => {
   return { x: o.x, y: o.y };
 };
 
-/** The master's route for what is left of a course: the start line if not yet crossed, each leg, the finish. */
-export function routeFor(ex: Exercise, objects: readonly SeaObject[], windDir: number): RouteLeg[] {
+/**
+ * The master's route for what is left of a course: the start line if not yet crossed, each leg, the
+ * finish. `ship` is where she is: the sham fight's start line is crossed away from her, toward the
+ * enemy (its ends lie on the line, so they cannot say which side that is).
+ */
+export function routeFor(ex: Exercise, objects: readonly SeaObject[], windDir: number, ship?: Pt): RouteLeg[] {
   /** Cross the line between `ends` to the side away from `from` (or, with toward, to its side). */
   const line = (ends: [string, string], from: Pt, toward = false): RouteLeg => {
     const a = pos(objects, ends[0]), b = pos(objects, ends[1]);
@@ -557,7 +561,7 @@ export function routeFor(ex: Exercise, objects: readonly SeaObject[], windDir: n
     return b && !ex.progress.started ? [line(b.start, pos(objects, b.buoy), true)] : [];
   }
   if (ex.kind === "lead") return []; // the boat is followed, not a course of marks
-  if (ex.kind === "engage") return ex.progress.started ? [] : [line(ex.engage.start, pos(objects, ex.engage.start[0]))]; // across the line; then she is fought, not sailed to
+  if (ex.kind === "engage") return ex.progress.started ? [] : [line(ex.engage.start, ship ?? pos(objects, ex.engage.start[0]))]; // across the line; then she is fought, not sailed to
   if (ex.kind === "mark") return [markStation(ex.mark, objects, windDir)];
   if (ex.kind === "station") {
     const st = ex.station;
