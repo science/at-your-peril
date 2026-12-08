@@ -75,9 +75,13 @@ she comes in sight again the watch on her begins again from nothing.
 
 - **Match her speed.** `match speed with the hoy`, `match her speed`, `keep pace with the hoy`,
   `keep company with her`, `set sails to match speed with the hoy`.
-  This is a sail order: the helm stays yours. The master keeps her where she is fore and aft,
-  measured along your own heading. A vessel abeam stays abeam; one astern stays as far astern.
-  Steer toward her and you close on a steady bearing, which brings you alongside.
+  This is a sail order: the helm stays yours. The master gives the ship the vessel's speed
+  through the water, as the watch has it, and nothing more. He holds no distance from her and
+  takes no notice of the course you steer: steering three points off her course you still make
+  her speed, and so drop astern of her. The watch has her speed to about a quarter of a knot, so
+  beside her the ship may slide ahead or astern by a few metres a minute (in play, under four).
+  Correct it with "half a knot over her" for a minute, or give him a place to keep ("keep station
+  on her beam").
 - **Match her course.** `match course with the hoy`, `match her course`, `steer her course`,
   `steer the hoy's course`, `steer the same course as the hoy`, `sail parallel to her`.
   This is a helm order: the sail stays as you have it. The master makes out the course she is
@@ -91,20 +95,21 @@ she comes in sight again the watch on her begins again from nothing.
   we can, sir. Full and by: NW."
 - **Match her course and speed.** `match course and speed with the hoy`, `match her course and
   speed`, `match speed and course with the hoy`.
-  The two orders together: her course on the helm, her speed in the sails. You stay where you
-  are from her. To come alongside by hand from there, give a small helm order toward her
-  ("starboard 5"): the helm is yours again, he goes on matching her speed, and you close on a
-  steady bearing.
+  The two orders together: her course on the helm, her speed in the sails. You stay about where
+  you are from her, sliding slowly, since no distance is held. To come alongside by hand from
+  there, give a small helm order toward her ("starboard 5"): the helm is yours again, he goes on
+  matching her speed, and you close on her.
 - **A knot over her speed, or under it.** `give us a knot on the hoy`, `give me half a knot on
   her`, `a knot faster than the hoy`, `gain on her at half a knot`, `draw ahead of her at half a
   knot`, `forereach on her by a knot`, `her speed and a knot over`. Under: `give the hoy a knot on
   us`, `half a knot slower than her`, `a knot less than the hoy`, `let her gain half a knot on us`,
   `drop astern of her at a knot`, `her speed less half a knot`.
   This is matching her speed with an amount added or taken away. It is a sail order, and the helm
-  stays yours. The master holds no distance: he makes her speed along your heading, plus or minus
-  the amount, so you gain on her or drop back at that rate for as long as the order stands. He
-  says it back as he understood it: "A knot over the hoy's speed, aye aye, sir." When you are
-  where you want to be, `match her speed` holds the distance you have reached.
+  stays yours. The master holds no distance: he makes her speed through the water, plus or minus
+  the amount, so on her course you gain on her or drop back at that rate for as long as the order
+  stands. He says it back as he understood it: "A knot over the hoy's speed, aye aye, sir." When
+  you are where you want to be, `match her speed` takes the amount off. Give it a little before
+  you are there: the knot takes a minute or more to come off.
   It differs from `close on the hoy at a knot`. Closing is an order he cons: he takes the helm,
   steers along the line of bearing and stops at a distance. A knot on her leaves the helm with
   you and stops nowhere.
@@ -189,18 +194,35 @@ knots".
   These reports do not stop the game, and he does not ask leave. He takes a plan of whole sails
   before one that needs a reef: whole topsails are set from bare poles in about three minutes, a
   reefed plan takes about a quarter of an hour.
-- **He trims the rest by spilling.** The spare knot he loses by spilling sails, in this order: the
-  mizzen topsail shivered, then backed; the main topsail shivered; the spanker's sheet let fly;
-  the fore topsail shivered; the staysails' sheets let fly; the headsails' sheets let fly. Each
-  yard takes about ten seconds to brace round, and the ship a minute or two to answer, so he
-  changes one thing and waits to see what it gave. If he finds he has held three or more of these
-  spilled for about three minutes, and a smaller plan gives the speed, he shortens sail to it
-  instead of going on with half his canvas shaking. With everything spilled and still too fast,
-  he shortens sail again, or tells you she will overrun.
-- **The distance he holds is the one at the order.** Matching her speed, he measures how far ahead
-  or astern of her you were at the moment you gave the order, and works back to it if the ship
-  ran on or dropped back while the sail was changing. He corrects at no more than a knot, so half
-  a cable lost takes about a minute and a half to regain.
+- **He holds the speed with sails spilled, by his table.** For each sail plan, in each strength
+  of wind and on each point of sail, his table has a ladder: sets of sails shivered, let fly or
+  laid aback, from every sail drawing down to the slowest set, half a knot or so apart. Each set
+  on a ladder was tried at sea and leaves her in balance: she steers with ten degrees of helm or
+  less, and answers a small alteration of course. Asked a speed, he goes straight to the set that
+  gives it, several sails at once if need be, and the hands take about ten seconds to brace
+  round. Far from the speed he spills or fills more than holding it needs and eases back as she
+  comes to it. She comes within a quarter of a knot in about two minutes and he holds her within
+  a quarter of a knot after.
+- **He corrects his table by what she does.** He keeps one figure of his own: how she compares
+  with his table today. He moves it only when she is steady: no sail being made or taken in,
+  little helm on, his last change well past, her speed nearly settled, and the wind near its
+  mean. A turn, a gust or a lull does not enter it.
+- **Spilled canvas is no reason to shorten sail.** While the ladder under the sail plan has a set
+  for the speed, he changes no plan, however many sails are shaking. (He used to shorten sail
+  after three sails had been spilled for three minutes. That rule is gone.)
+- **When the ladder does not reach the speed.** Too slow with every sail drawing: more sail, by
+  his table. Too fast on the slowest set: less sail, the plan whose ladder has a set for the
+  speed. Whole sails he takes in after half a minute. A reef he takes only after two and a half
+  minutes, because it is a quarter of an hour's work in which the hands can do nothing else. If
+  no sail he may carry goes so slow he says so once and holds her as slow as he can: "I cannot
+  hold her under four knots on this course and keep her handy, sir." Then alter course, or take
+  the way off her yourself (heave to).
+- **A set that proves heavy on the helm is given up.** His table is made in steady trials. If
+  she carries more than fifteen degrees of helm on a set for twenty seconds, on a steady course,
+  he fills to the next set up and does not use that one again until the wind or the course has
+  changed by a point.
+- **No distance is held.** See "Match her speed" above. He measures nothing from the vessel but
+  her speed.
 - **Closing on her, the sail is for getting there until he is nearly there.** `close on the hoy`
   with no rate lets him gain up to four knots on her, and far off he may make sail for that. About
   four minutes before he would reach the station he chooses the sail again, this time for her
