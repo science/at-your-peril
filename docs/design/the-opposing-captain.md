@@ -439,6 +439,11 @@ Each step follows the red/green cycle, ends with a green suite and lands.
 - **P5, the play harness.** `play.ts` new and move, the player's view only, the log kept. Tests: a
   game played in three moves gives the same frames as the same orders in one REPL session; nothing
   of the enemy's commander is printed.
+  **As built (2026-12-07):** `src/cli/play.ts` (`new`, `move`, `look`; `newGame`, `moveGame`,
+  `resumeGame`, `lookGame` for tests). A move runs `next <minutes>` after its orders, then
+  `status`, which is kept out of the log. Offline only: the lexicon reads the orders and the coded
+  rules answer for the *Circe*'s captain (live play waits on P7's gate). Each move replays the game
+  from the start, par included: some five seconds for a sham fight. Test `test/cli/play.test.ts`.
 - **P6, the god view: his mind and the picture.** His mind panel and chart layers; the page's
   one-frame mode; the captain's-eye setting; the PNG per move. Tests: the frame carries his plan
   and decisions; the captain's-eye setting leaves out every enemy layer (unit test on the page's

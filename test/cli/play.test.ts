@@ -1,0 +1,56 @@
+/**
+ * The play harness (the-opposing-captain.md, P5): a game kept in a file and played a move at a time,
+ * the player's view only. A game played in three moves is the same game as the same orders given in
+ * one REPL session; nothing of the enemy's commander is printed.
+ */
+import { createHash } from "node:crypto";
+import { describe, expect, it } from "vitest";
+import { moveGame, newGame, readGame, resumeGame, writeGame } from "../../src/cli/play.ts";
+import { startLevel } from "../../src/cli/game.ts";
+import { execute, type Session } from "../../src/cli/session.ts";
+import { snapshot } from "../../src/inspect/frame.ts";
+
+const hash = (s: Session) => createHash("sha1").update(JSON.stringify(snapshot(s.clock.world, []))).digest("hex");
+const OPTS = { par: false } as const;
+
+describe("the play harness", () => {
+  it("starts a game and prints its opening: the orders, and the second lieutenant's rumour", () => {
+    const g = newGame("sham-fight", 4, OPTS);
+    expect(g.lines.join("\n")).toMatch(/sham fight with blank powder[\s\S]*second lieutenant/);
+    expect(g.log.header).toMatchObject({ type: "commands", scenario: "sham-fight", seed: 4 });
+    expect(g.log.entries).toEqual([]);
+  });
+
+  it("plays a game in three moves that is the same game as the same orders in one session", () => {
+    const moves = [["beat to quarters"], ["keep station on her beam, two cables off"], ["run out your guns", "fire as they bear"]];
+    let log = newGame("sham-fight", 4, OPTS).log;
+    for (const orders of moves) log = moveGame(log, orders, { ...OPTS, minutes: 6 }).log;
+    // Kept in a file between moves: written and read back.
+    log = readGame(writeGame(log));
+    const played = resumeGame(log, OPTS).session;
+
+    const one = startLevel("sham-fight", { seed: 4, autoPause: "normal", station: null, save: null, par: false });
+    if ("error" in one) throw new Error(one.error);
+    for (const orders of moves) { for (const o of orders) execute(one.session, o); execute(one.session, "next 6"); }
+    expect(played.clock.world.t).toBe(one.session.clock.world.t);
+    expect(hash(played)).toBe(hash(one.session));
+  }, 300_000);
+
+  it("prints the player's view only: what the officers say and her status, nothing of the Circe's commander", () => {
+    let log = newGame("sham-fight", 4, OPTS).log;
+    log = moveGame(log, ["beat to quarters"], { ...OPTS, minutes: 10 }).log;
+    const m = moveGame(log, ["keep station on her beam, two cables off"], { ...OPTS, minutes: 30 });
+    const text = m.lines.join("\n");
+    expect(text).toMatch(/> keep station on her beam, two cables off/);
+    expect(text).toMatch(/Orders: /); // status at the end of the move
+    expect(text).not.toMatch(/engage-abeam|stand-off|weather-gauge|bring-to-bear|haul-off|tripwire|decision|plan:/i);
+  }, 300_000);
+
+  it("refuses an order the game cannot take with the game's own answer, and keeps the log", () => {
+    let log = newGame("sham-fight", 4, OPTS).log;
+    const m = moveGame(log, ["fire as they bear"], { ...OPTS, minutes: 1 });
+    expect(m.lines.join("\n")).toMatch(/not at quarters/i);
+    log = m.log;
+    expect(log.entries.map((e) => e.line)).toContain("fire as they bear");
+  });
+});

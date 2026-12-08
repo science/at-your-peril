@@ -167,6 +167,13 @@ are fair game.
   again into the game as it is now, at its recorded game times: what the game says to each line,
   the ship's true state between them (orders, the master's tasks, where she lies from each vessel,
   the sails), and what would have stopped the game. It calls no service.
+- `npx tsx src/cli/play.ts new <level> [--seed N] [--game file]`, then `play.ts move <game> "<order>"
+  ... [--for minutes]` and `play.ts look <game>`: play a game a move at a time from the command
+  line (for an agent, or UAT before the user plays). The game is its command log (`games/`,
+  gitignored); each move replays it, gives the orders, runs on at most `--for` game minutes (10)
+  stopping for whatever the auto-pause stops for, and prints what the player would read and the
+  status. Offline, the coded opposing captain; nothing of his mind is printed. Replay it in the
+  god view afterwards with `npm start -- --replay <game> --viz`.
 - `npm run viz:build`, then `npm start -- --viz`: watch the game in the god view at
   `http://localhost:5174`. `record <file>` in the REPL writes a command log that `--replay`
   re-runs exactly.
