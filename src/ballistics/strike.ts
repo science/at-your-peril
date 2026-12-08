@@ -50,8 +50,12 @@ export interface Body {
 }
 
 export type Strike =
-  /** `inc`: the angle (deg) between the ball's line and square on to the face it struck; 0 for her deck, ruled flat. */
-  | { part: "hull"; face: "side" | "bow" | "stern" | "deck"; side: GunSide; u: number; z: number; below: boolean; raking: boolean; inc: number; pellets: number }
+  /**
+   * `inc`: the angle (deg) between the ball's line and square on to the face it struck; 0 for her deck,
+   * ruled flat. `w`: across her (m to starboard) where it struck; `dir`: its line in her frame, a unit
+   * vector (forward, to starboard, up), heel included.
+   */
+  | { part: "hull"; face: "side" | "bow" | "stern" | "deck"; side: GunSide; u: number; w: number; z: number; dir: P3; below: boolean; raking: boolean; inc: number; pellets: number }
   | { part: "sail"; sail: string; mast: MastId; u: number; z: number; pellets: number }
   | { part: "mast"; mast: MastId; u: number; z: number; pellets: number };
 
@@ -153,8 +157,27 @@ function entry(box: Box, a: P3, b: P3, grow: number): { s: number; face: "x" | "
  * -1 for her deck or keel; `normal` that edge's outward normal. Null if it does not enter.
  */
 function planEntry(body: Body, a: P3, b: P3, grow: number): { s: number; edge: number; normal: [number, number] } | null {
-  const pts = body.plan, d = { x: b.x - a.x, y: b.y - a.y, z: b.z - a.z };
-  let lo = 0, hi = 1, edge = -1, normal: [number, number] = [0, 0];
+  const c = clipPlan(body.plan, a, { x: b.x - a.x, y: b.y - a.y, z: b.z - a.z }, body.hull.z0, body.hull.z1, grow, 1);
+  return c && c.lo > 0 ? { s: c.lo, edge: c.edge, normal: c.normal } : null;
+}
+
+/**
+ * A ball's sweep inside her (raking-fire.md, R2): from where it entered (`at`, in her frame) along its
+ * line `dir`, the stretch that lies within her plan and within the band of heights [zLo, zHi], where
+ * the men of a deck stand. Its length (m) and its ends; length 0 if none.
+ */
+export function sweepLine(plan: [number, number][], at: P3, dir: P3, zLo: number, zHi: number): { length: number; from: P3; to: P3 } {
+  const far = 4 * Math.max(...plan.map(([x, y]) => Math.hypot(x, y)));
+  const a = { x: at.x + dir.x * 1e-6, y: at.y + dir.y * 1e-6, z: at.z + dir.z * 1e-6 };
+  const c = clipPlan(plan, a, { x: dir.x * far, y: dir.y * far, z: dir.z * far }, zLo, zHi, 0, 1);
+  if (!c || c.hi <= c.lo) return { length: 0, from: at, to: at };
+  const pt = (s: number): P3 => ({ x: a.x + dir.x * far * s, y: a.y + dir.y * far * s, z: a.z + dir.z * far * s });
+  return { length: (c.hi - c.lo) * far * Math.hypot(dir.x, dir.y, dir.z), from: pt(c.lo), to: pt(c.hi) };
+}
+
+/** The stretch [lo, hi] (of 0 to sMax along a + s·d) inside her plan grown by `grow`, between heights zLo and zHi; the edge it entered by (-1 for top or bottom, or none). */
+function clipPlan(pts: [number, number][], a: P3, d: P3, zLo: number, zHi: number, grow: number, sMax: number): { lo: number; hi: number; edge: number; normal: [number, number] } | null {
+  let lo = 0, hi = sMax, edge = -1, normal: [number, number] = [0, 0];
   const clip = (num: number, den: number, which: number, n: [number, number]): boolean => {
     // Inside where num + s·den <= 0.
     if (Math.abs(den) < 1e-12) return num <= 0;
@@ -169,9 +192,9 @@ function planEntry(body: Body, a: P3, b: P3, grow: number): { s: number; edge: n
     const n: [number, number] = [ey / len, -ex / len];
     if (!clip(n[0] * (a.x - x0) + n[1] * (a.y - y0) - grow, n[0] * d.x + n[1] * d.y, i, n)) return null;
   }
-  if (!clip(a.z - body.hull.z1 - grow, d.z, -1, [0, 0])) return null;
-  if (!clip(body.hull.z0 - grow - a.z, -d.z, -1, [0, 0])) return null;
-  return lo > 0 ? { s: lo, edge, normal } : null;
+  if (!clip(a.z - zHi - grow, d.z, -1, [0, 0])) return null;
+  if (!clip(zLo - grow - a.z, -d.z, -1, [0, 0])) return null;
+  return { lo, hi, edge, normal };
 }
 
 /** Which face an edge of her plan is: the transom, her bow (forward of BOW_FROM of her length) or her side. */
@@ -209,12 +232,13 @@ export function strikes(body: Body, from: P3, to: P3, cone: { radius: number; pe
       : face === "stern" ? share(p.y, p.z, r, -transom, transom, 0, h.z1) : share(p.y, p.z, r, -h.hn, h.hn, 0, h.z1);
     const n = balls(frac);
     const along = Math.atan2(Math.abs(dw), Math.abs(du)) / RAD;
+    const len = Math.hypot(du, dw, dz), dir = { x: du / len, y: dw / len, z: dz / len };
     let inc = 0;
     if (hull.edge >= 0) {
-      const [nx, ny] = hull.normal, len = Math.hypot(du, dw, dz);
-      inc = Math.acos(Math.min(1, Math.max(-1, -(du * nx + dw * ny) / len))) / RAD;
+      const [nx, ny] = hull.normal;
+      inc = Math.acos(Math.min(1, Math.max(-1, -(dir.x * nx + dir.y * ny)))) / RAD;
     }
-    if (n > 0) found.push({ s: hull.s, stops: true, strike: { part: "hull", face, side: p.y >= 0 ? "starboard" : "larboard", u: p.x, z: p.z, below: p.z < 0, raking: (face === "bow" || face === "stern") && along < RAKING, inc, pellets: n } });
+    if (n > 0) found.push({ s: hull.s, stops: true, strike: { part: "hull", face, side: p.y >= 0 ? "starboard" : "larboard", u: p.x, w: p.y, z: p.z, dir, below: p.z < 0, raking: (face === "bow" || face === "stern") && along < RAKING, inc, pellets: n } });
   }
   for (const m of body.masts) {
     const e = entry(m, a, b, r);

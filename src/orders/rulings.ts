@@ -18,6 +18,8 @@
 import { norm180 } from "../core/angles.ts";
 import { bearingTo } from "../core/relative.ts";
 import { Rng } from "../core/rng.ts";
+import { sweepLine } from "../ballistics/strike.ts";
+import { hullOutline } from "../ship/outline.ts";
 import { quarterBill } from "../crew/quarter-bill.ts";
 import { GUN_KINDS, type GunSide, type GunSpec, type ShotKind } from "../ship/guns.ts";
 import type { ShipClass, TrimGroupId } from "../ship/types.ts";
@@ -83,7 +85,7 @@ function decks(cls: ShipClass): { upper: number; spar: number } {
 }
 
 /** Men put out of action on average by one ball through her (ESTIMATES). */
-const SPLINTERS = { side: 2.5, raking: 7.5, low: 1.25, bulwark: 2.0, ball: 0.4 } as const;
+const SPLINTERS = { side: 2.5, low: 1.25, bulwark: 2.0, ball: 0.4 } as const;
 /** Chances (ESTIMATES): a gun dismounted by a ball entering near its port; the wheel shot away. */
 const DISMOUNT = 0.35, DISMOUNT_NEAR = 1.5, WHEEL = 0.15;
 /** Holes a ball makes in a sail, as a share of its canvas, by the shot (ESTIMATES); shot away at SHOT_AWAY. */
@@ -174,19 +176,91 @@ function putOut(rng: Rng, v: Vessel, r: Rulings, weights: Record<string, number>
   return done;
 }
 
-/** The groups near a place struck, weighted: the crews of the guns on that deck by their distance along her, and the others on it. */
-function groupsNear(cls: ShipClass, deck: "upper" | "spar" | "low", u: number, raking: boolean): Record<string, number> {
-  const w: Record<string, number> = {};
+/**
+ * The groups along a ball's sweep, weighted: the crews of the guns on that deck by their distance
+ * along her from the stretch [u0, u1] it swept (a side shot's stretch is the place struck), and the
+ * others on it.
+ */
+function groupsNear(cls: ShipClass, deck: Deck, u0: number, u1: number): Record<string, number> {
+  const w: Record<string, number> = {}, lo = Math.min(u0, u1), hi = Math.max(u0, u1);
   for (const g of cls.armament ?? []) {
     const onDeck = deck === "spar" ? g.deck === "quarterdeck" || g.deck === "forecastle" : g.deck === "upper";
     if (!onDeck) continue;
-    const id = `${g.deck}-${g.number}`;
-    w[id] = Math.max(w[id] ?? 0, raking ? 1 : Math.exp(-Math.abs(g.x - u) / 4));
+    const id = `${g.deck}-${g.number}`, off = g.x < lo ? lo - g.x : g.x > hi ? g.x - hi : 0;
+    w[id] = Math.max(w[id] ?? 0, Math.exp(-off / 4));
   }
   if (deck === "low") for (const id of Object.keys(w)) w[id] = w[id]! * 0.3; // powder boys and the gun crews' reliefs below
   w["sail-trimmers"] = deck === "spar" ? 0.5 : 0.3;
-  if (deck === "spar" && u < 0) { w.marines = 0.6; w.officers = 0.3; }
+  if (deck === "spar" && lo < 0) { w.marines = 0.6; w.officers = 0.3; }
   return w;
+}
+
+// --- The sweep (raking-fire.md, R2) -----------------------------------------------------------------
+
+type Deck = "upper" | "spar" | "low";
+/** The height (m) of the band above a deck where its men stand; the lower deck's depth below the upper (ESTIMATES). */
+const BAND = 2.0, LOWER_DECK = 2.1;
+/** A ball's harm is the side shot's times its sweep over her beam, held within these. */
+const SWEEP_MIN = 1, SWEEP_MAX = 3;
+/** The quarterdeck and forecastle reach this far (m) beyond their foremost and aftmost guns (ESTIMATE). */
+const CASTLE_PAD = 2;
+
+/** The deck whose men a ball at height z (m above the water) is among, and their band of heights. */
+function deckAt(cls: ShipClass, z: number): { deck: Deck; lo: number; hi: number } {
+  const { upper, spar } = decks(cls);
+  const deck: Deck = z >= spar ? "spar" : z >= upper ? "upper" : "low";
+  const lo = deck === "spar" ? spar : deck === "upper" ? upper : upper - LOWER_DECK;
+  return { deck, lo, hi: lo + BAND };
+}
+
+/** The stretches of her length (m forward of midships) that the quarterdeck and forecastle cover; all of her if she has neither. */
+function castles(cls: ShipClass): [number, number][] {
+  const half = cls.hull.lwl / 2, arm = cls.armament ?? [];
+  const xs = (d: string) => arm.filter((g) => g.deck === d).map((g) => g.x);
+  const qd = xs("quarterdeck"), fc = xs("forecastle");
+  if (!qd.length && !fc.length) return [[-half, half]];
+  const out: [number, number][] = [];
+  if (qd.length) out.push([-half, Math.max(...qd) + CASTLE_PAD]);
+  if (fc.length) out.push([Math.min(...fc) - CASTLE_PAD, half]);
+  return out;
+}
+
+/** The share of the stretch from u0 to u1 that lies within the given stretches of her length. */
+function shareWithin(u0: number, u1: number, within: [number, number][]): number {
+  const lo = Math.min(u0, u1), hi = Math.max(u0, u1);
+  if (hi - lo < 1e-6) return within.some(([a, b]) => lo >= a && lo <= b) ? 1 : 0;
+  return within.reduce((n, [a, b]) => n + Math.max(0, Math.min(hi, b) - Math.max(lo, a)), 0) / (hi - lo);
+}
+
+/** A strike on her hull as the umpire reads it: where it struck, and its line in her frame. */
+type HullStrike = Record<string, unknown>;
+
+/**
+ * How far a ball through her sweeps her deck (raking-fire.md, R2): the length of its line inside her
+ * plan while it stays in the band where that deck's men stand, counted on the quarterdeck and
+ * forecastle only where they are. `ratio` is that over her beam, held between SWEEP_MIN and SWEEP_MAX;
+ * u0 and u1 the stretch of her length it swept. A strike with no line (one made by hand) is taken
+ * square on to its face.
+ */
+export function sweepOf(cls: ShipClass, s: HullStrike): { length: number; ratio: number; deck: Deck; u0: number; u1: number } {
+  const u = Number(s.u), z = Number(s.z), face = String(s.face), half = cls.hull.beam / 2;
+  const across = s.side === "starboard" ? half : -half;
+  const w = typeof s.w === "number" ? s.w : face === "side" ? across : 0;
+  const dir = (s.dir as { x: number; y: number; z: number } | undefined)
+    ?? (face === "bow" ? { x: -1, y: 0, z: 0 } : face === "stern" ? { x: 1, y: 0, z: 0 } : face === "deck" ? { x: 0, y: 0, z: -1 } : { x: 0, y: -Math.sign(across), z: 0 });
+  const { deck, lo, hi } = deckAt(cls, z);
+  const line = sweepLine(hullOutline(cls.hull.lwl, cls.hull.beam), { x: u, y: w, z }, dir, lo, hi);
+  const u0 = line.length > 0 ? line.from.x : u, u1 = line.length > 0 ? line.to.x : u;
+  const length = deck === "spar" ? line.length * shareWithin(u0, u1, castles(cls)) : line.length;
+  return { length, ratio: Math.min(SWEEP_MAX, Math.max(SWEEP_MIN, length / cls.hull.beam)), deck, u0, u1 };
+}
+
+/** The men a ball through her puts out on average: the side shot's figure for its deck and kind, times its sweep. */
+export function meanMen(cls: ShipClass, s: HullStrike, shot: ShotKind, pellets = 1): number {
+  const sw = sweepOf(cls, s);
+  const multi = shot === "grape" || shot === "canister";
+  const base = multi ? SPLINTERS.ball * pellets : sw.deck === "spar" ? SPLINTERS.bulwark : sw.deck === "low" ? SPLINTERS.low : SPLINTERS.side;
+  return base * sw.ratio;
 }
 
 /** The section of a mast struck at height z (m): lower mast, topmast or topgallant mast by her sails' heights. */
@@ -225,9 +299,9 @@ export function rule(world: World, v: Vessel, s: Struck): Ruling | null {
     if (inc > 90 - GLANCE) { const x = { ...base, kind: "glanced" as const }; r.log.push(x); return x; }
     const through = penetration(d, s.speed) >= thick / Math.cos((inc * Math.PI) / 180);
     if (!through) { const x = { ...base, kind: "lodged" as const }; r.log.push(x); return x; }
-    const mean = multi ? SPLINTERS.ball * pellets : raking || face === "stern" ? SPLINTERS.raking : deck === "spar" ? SPLINTERS.bulwark : deck === "low" ? SPLINTERS.low : SPLINTERS.side;
+    const sw = sweepOf(cls, s);
     const ruling: Ruling = { ...base, raking: raking || face === "stern" };
-    ruling.men = putOut(rng, v, r, groupsNear(cls, deck, u, raking || face === "stern"), poisson(rng, mean));
+    ruling.men = putOut(rng, v, r, groupsNear(cls, sw.deck, sw.u0, sw.u1), poisson(rng, meanMen(cls, s, s.shot, pellets)));
     if (!multi && face === "side" && deck !== "low") {
       const near = (cls.armament ?? []).filter((g: GunSpec) => g.side === side && (deck === "spar" ? g.deck !== "upper" : g.deck === "upper")
         && Math.abs(g.x - u) <= DISMOUNT_NEAR && !r.dismounted.includes(g.id));

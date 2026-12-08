@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ballDiameter, KNOT_S, liftRulings, menOut, penetration, rule, scantlingsOf, stepRulings, TACKLES_S, WHEEL_S } from "../../src/orders/rulings.ts";
+import { ballDiameter, KNOT_S, liftRulings, meanMen, menOut, penetration, rule, scantlingsOf, stepRulings, sweepOf, TACKLES_S, WHEEL_S } from "../../src/orders/rulings.ts";
 import { fireAsTheyBear } from "../../src/orders/firing.ts";
 import { issuePowder, runOut } from "../../src/orders/guns.ts";
 import { beatRetreat, beatToQuarters } from "../../src/orders/quarters.ts";
@@ -78,6 +78,50 @@ describe("where a ball enters, and whether it goes through (raking-fire.md, R1)"
     expect(astern).toBe(lines);
     expect(ahead).toBeLessThanOrEqual(lines / 3);
     expect(scantlingsOf(APOLLO).bow).toBeGreaterThan(scantlingsOf(APOLLO).side);
+  });
+});
+
+/** What a line from `from` to `to` (each [ahead, across, z] in her frame) strikes first on her hull. */
+function hullStrike(v: Vessel, from: [number, number, number], to: [number, number, number]) {
+  const st = strikes(bodyOf(v.cls, v.ship), inHerFrame(v, ...from), inHerFrame(v, ...to), { radius: 0, pellets: 1 })[0]!;
+  expect(st.part).toBe("hull");
+  return st as Extract<typeof st, { part: "hull" }>;
+}
+
+describe("how far a ball sweeps her deck, and the harm by it (raking-fire.md, R2)", () => {
+  const w = engaged({ south: 300 }), v = target(w);
+
+  it("sweeps her whole gun deck from dead astern, level with it: three times the side shot's harm", () => {
+    const s = hullStrike(v, [-200, 1, 2.6], [200, 1, 2.6]);
+    expect(sweepOf(v.cls, s).length).toBeGreaterThan(APOLLO.hull.lwl * 0.9);
+    expect(meanMen(v.cls, s, "round")).toBeCloseTo(7.5, 1);
+  });
+
+  it("crosses her beam from abeam: the side shot's 2.5; at 45 degrees about 3.5", () => {
+    expect(meanMen(v.cls, hullStrike(v, [0, 60, 2.6], [0, -60, 2.6]), "round")).toBeCloseTo(2.5, 1);
+    const slant = hullStrike(v, [-30, 30, 2.6], [30, -30, 2.6]);
+    expect(sweepOf(v.cls, slant).length).toBeCloseTo(APOLLO.hull.beam * Math.SQRT2, 0);
+    expect(meanMen(v.cls, slant, "round")).toBeGreaterThan(3.2);
+    expect(meanMen(v.cls, slant, "round")).toBeLessThan(3.8);
+  });
+
+  it("sweeps little of the deck when its line slopes across it: fired upward from close below", () => {
+    const s = hullStrike(v, [-30, 1, 0.35], [30, 1, 12.35]); // rising one in five
+    expect(sweepOf(v.cls, s).length).toBeLessThan(10);
+    expect(meanMen(v.cls, s, "round")).toBeCloseTo(2.5, 1);
+  });
+
+  it("scales a grape ball's harm the same way", () => {
+    const astern = hullStrike(v, [-200, 1, 2.6], [200, 1, 2.6]), abeam = hullStrike(v, [0, 60, 2.6], [0, -60, 2.6]);
+    expect(meanMen(v.cls, astern, "grape")).toBeCloseTo(3 * meanMen(v.cls, abeam, "grape"), 5);
+  });
+
+  it("puts out the men along the sweep: from astern, the crews all down her deck", () => {
+    const x = engaged({ south: 300 }), t = target(x);
+    const s = hullStrike(t, [-200, 1, 2.6], [200, 1, 2.6]);
+    for (let i = 0; i < 6; i++) rule(x, t, struck(x, s as never) as never);
+    const crews = Object.keys(t.rulings!.out).filter((id) => id.startsWith("upper-"));
+    expect(crews.length).toBeGreaterThanOrEqual(8);
   });
 });
 
