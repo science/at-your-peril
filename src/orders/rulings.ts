@@ -1,0 +1,411 @@
+/**
+ * The umpires' rulings: the damage model (docs/design/gunnery.md, D8, model 5). Every strike on a
+ * ship (`ShotStruck`, D5) is ruled by her umpire from where it struck and how fast it was going:
+ *
+ * - **Whether it goes through.** Its depth into sound oak, by its diameter and its speed at the
+ *   strike, against the thickness of oak along its path. A ball that cannot pierce lodges or falls
+ *   back, and does nothing (the user's ball that bounces off).
+ * - **What a ball through her does,** each a chance drawn from the umpire's own stream: men out of
+ *   action by splinters among the groups nearest the place struck; a gun dismounted near its port;
+ *   a leak below the water; the wheel shot away; more along her deck if it rakes her.
+ * - **The rig:** holes in a sail, shot away at last; a brace or sheet cut; a mast wounded.
+ *
+ * The rulings are enforced in the simulation (the groups' numbers, `hands`, `fouled`, `steering`,
+ * `wounded`, dismounted guns), repaired where the period repaired in action, ruled beaten past the
+ * thresholds, and lifted at the retreat. Milestone 2 keeps this model for real shot and drops only
+ * the umpire's label (roadmap.md, step 7). Every figure marked ESTIMATE is a design figure.
+ */
+import { norm180 } from "../core/angles.ts";
+import { bearingTo } from "../core/relative.ts";
+import { Rng } from "../core/rng.ts";
+import { quarterBill } from "../crew/quarter-bill.ts";
+import { GUN_KINDS, type GunSide, type GunSpec, type ShotKind } from "../ship/guns.ts";
+import type { ShipClass, TrimGroupId } from "../ship/types.ts";
+import { ensureGuns } from "./guns.ts";
+import type { GameEvent } from "./types.ts";
+// world.ts imports this module too; each uses the other only inside functions, so the cycle is safe.
+import { seedFor, type Vessel, type World } from "./world.ts";
+
+// --- Whether it goes through -------------------------------------------------------------------
+
+/** Depth into sound oak (m) = PENETRATION × diameter × (speed / 366 m/s)^1.3 (fitted to Robins and the Victory's figures; addendum D8). */
+export const PENETRATION = 5.8;
+const PEN_SPEED = 366, PEN_POWER = 1.3;
+/** Cast iron (kg/m³), for a ball's diameter from its weight. */
+const IRON = 7200;
+const LB = 0.4536;
+
+/** A ball's diameter (m) from its weight (lb). */
+export function ballDiameter(lb: number): number {
+  return Math.cbrt((6 * lb * LB) / (Math.PI * IRON));
+}
+
+/** How deep a ball goes into sound oak (m), by its diameter (m) and its speed at the strike (m/s). */
+export function penetration(diameter: number, speed: number): number {
+  return PENETRATION * diameter * Math.pow(Math.max(0, speed) / PEN_SPEED, PEN_POWER);
+}
+
+/** The oak's thickness (m) at each place (ESTIMATES: Steel not read). */
+export interface Scantlings { side: number; bulwark: number; stern: number; deck: number }
+const SCANTLINGS: Record<string, Scantlings> = {
+  apollo: { side: 0.42, bulwark: 0.12, stern: 0.10, deck: 0.10 },
+  thames: { side: 0.38, bulwark: 0.12, stern: 0.10, deck: 0.10 },
+};
+/** A class with none of its own: a side by her beam (an Apollo's 0.42 m at 11.7 m broad). */
+export function scantlingsOf(cls: ShipClass): Scantlings {
+  return SCANTLINGS[cls.id] ?? { side: 0.42 * (cls.hull.beam / 11.68), bulwark: 0.12, stern: 0.10, deck: 0.10 };
+}
+
+/** The weight (lb) of one ball of the shot fired: a single ball, or one of grape's nine or canister's half-pound balls. */
+function ballLb(gunLb: number, shot: ShotKind): number {
+  return shot === "grape" ? gunLb / 9 : shot === "canister" ? 0.5 : gunLb;
+}
+
+// --- The decks and where the men are -------------------------------------------------------------
+
+/** Heights (m above the water) of her decks: the upper deck, and the quarterdeck and forecastle, from her guns' sills. */
+function decks(cls: ShipClass): { upper: number; spar: number } {
+  const arm = cls.armament ?? [];
+  const sill = (d: string) => Math.min(...arm.filter((g) => g.deck === d).map((g) => g.sill), Infinity);
+  const upper = Number.isFinite(sill("upper")) ? sill("upper") - 0.6 : 1.7;
+  const spar = Math.min(sill("quarterdeck"), sill("forecastle"));
+  return { upper, spar: Number.isFinite(spar) ? spar - 0.6 : upper + 2.1 };
+}
+
+/** Men put out of action on average by one ball through her (ESTIMATES). */
+const SPLINTERS = { side: 2.5, raking: 7.5, low: 1.25, bulwark: 2.0, ball: 0.4 } as const;
+/** Chances (ESTIMATES): a gun dismounted by a ball entering near its port; the wheel shot away. */
+const DISMOUNT = 0.35, DISMOUNT_NEAR = 1.5, WHEEL = 0.15;
+/** Holes a ball makes in a sail, as a share of its canvas, by the shot (ESTIMATES); shot away at SHOT_AWAY. */
+const HOLES: Record<ShotKind, number> = { round: 0.03, double: 0.06, bar: 0.10, chain: 0.10, grape: 0.01, canister: 0.005 };
+const SHOT_AWAY = 0.35;
+/** A brace or sheet cut by a ball passing through the rig (ESTIMATES). */
+const CUT: Record<ShotKind, number> = { round: 0.10, double: 0.15, bar: 0.35, chain: 0.35, grape: 0.05, canister: 0.03 };
+/** A mast's thickness (m): a ball wounds it by its diameter over this (ESTIMATE). */
+const MAST = 0.6;
+/** Repairs (s): a brace or sheet knotted; relieving tackles rigged; the wheel repaired (ESTIMATES). */
+export const KNOT_S = 180, TACKLES_S = 120, WHEEL_S = 600;
+/** Steered by relieving tackles, the rudder moves at this share of its rate; with neither, at this. */
+const TACKLES_RATE = 0.4, NO_WHEEL_RATE = 0.1;
+/** Ruled beaten: this share of her complement out of action, or this share of a broadside's guns dismounted. */
+export const BEATEN_MEN = 1 / 3, BEATEN_GUNS = 0.5;
+
+// --- The record ------------------------------------------------------------------------------------
+
+/** One strike ruled. */
+export interface Ruling {
+  t: number;
+  by: string;
+  /** "lodged": it did not go through. */
+  kind: "through" | "lodged" | "sail" | "mast";
+  raking?: boolean;
+  men: number;
+  gun?: string;
+  leak?: boolean;
+  wheel?: boolean;
+  sail?: string;
+  away?: boolean;
+  cut?: TrimGroupId;
+  mast?: string;
+}
+
+export interface Rulings {
+  /** Men out of action by quarter-bill group. */
+  out: Record<string, number>;
+  dismounted: string[];
+  /** Cut braces and sheets waiting for the boatswain's mates, the first being knotted now, done at `done`. */
+  cut: { group: TrimGroupId; done: number }[];
+  /** The wheel shot away: when the relieving tackles are rigged, and when the wheel is repaired. */
+  wheel?: { tackles: number; repaired: number };
+  leaks: number;
+  log: Ruling[];
+  beaten?: { t: number; why: "men" | "guns" | "unmanageable" };
+  /** The sails and spars a ruling has touched, as they were, for the retreat. */
+  touched: { sails: string[]; sections: string[] };
+  /** Struck by real shot as well as notional: such harm is not lifted at the retreat. */
+  real?: boolean;
+}
+
+export function rulingsOf(v: Vessel): Rulings {
+  return v.rulings ??= { out: {}, dismounted: [], cut: [], leaks: 0, log: [], touched: { sails: [], sections: [] } };
+}
+
+/** Her umpire's own chance, seeded once from the world's state and her name, so the rulings change nothing else. */
+function umpire(world: World, v: Vessel): Rng {
+  world.umpires ??= {};
+  return world.umpires[v.id] ??= new Rng(seedFor(world.rng, `umpire:${v.id}`));
+}
+
+function poisson(rng: Rng, mean: number): number {
+  let k = 0, p = Math.exp(-mean), s = p;
+  const u = rng.next();
+  while (u > s && k < 50) { k++; p *= mean / k; s += p; }
+  return k;
+}
+
+const totalOut = (r: Rulings) => Object.values(r.out).reduce((n, m) => n + m, 0);
+
+/** Put `n` men out of action, one by one, among the groups by weight, never more than a group has. */
+function putOut(rng: Rng, v: Vessel, r: Rulings, weights: Record<string, number>, n: number): number {
+  const bill = quarterBill(v.cls);
+  const men = Object.fromEntries(bill.groups.map((g) => [g.id, g.men]));
+  let done = 0;
+  for (let i = 0; i < n; i++) {
+    const ids = Object.keys(weights).filter((id) => (men[id] ?? 0) - (r.out[id] ?? 0) > 0 && weights[id]! > 0);
+    if (!ids.length) break;
+    const id = ids[rng.weighted(ids.map((x) => weights[x]!))]!;
+    r.out[id] = (r.out[id] ?? 0) + 1;
+    done++;
+  }
+  return done;
+}
+
+/** The groups near a place struck, weighted: the crews of the guns on that deck by their distance along her, and the others on it. */
+function groupsNear(cls: ShipClass, deck: "upper" | "spar" | "low", u: number, raking: boolean): Record<string, number> {
+  const w: Record<string, number> = {};
+  for (const g of cls.armament ?? []) {
+    const onDeck = deck === "spar" ? g.deck === "quarterdeck" || g.deck === "forecastle" : g.deck === "upper";
+    if (!onDeck) continue;
+    const id = `${g.deck}-${g.number}`;
+    w[id] = Math.max(w[id] ?? 0, raking ? 1 : Math.exp(-Math.abs(g.x - u) / 4));
+  }
+  if (deck === "low") for (const id of Object.keys(w)) w[id] = w[id]! * 0.3; // powder boys and the gun crews' reliefs below
+  w["sail-trimmers"] = deck === "spar" ? 0.5 : 0.3;
+  if (deck === "spar" && u < 0) { w.marines = 0.6; w.officers = 0.3; }
+  return w;
+}
+
+/** The section of a mast struck at height z (m): lower mast, topmast or topgallant mast by her sails' heights. */
+function sectionAt(cls: ShipClass, mast: string, z: number): string | null {
+  const secs = cls.sections.filter((s) => s.mast === mast).sort((a, b) => a.level - b.level);
+  if (!secs.length) return null;
+  const top = (level: number) => Math.max(0, ...cls.sails.filter((s) => s.mast === mast && cls.sections.find((x) => x.id === s.section)?.level === level).map((s) => s.ceZ));
+  let at = secs[0]!;
+  for (const s of secs) if (z >= top(s.level) * 0.8) at = s;
+  return at.id;
+}
+
+/** The data of a ShotStruck event (shot.ts). */
+type Struck = { by: string; gun: string; target: string; shot: ShotKind; notional: boolean; speed: number; from: { x: number; y: number }; part: string } & Record<string, unknown>;
+
+/** Rule one strike on a ship. */
+export function rule(world: World, v: Vessel, s: Struck): Ruling | null {
+  const rng = umpire(world, v), r = rulingsOf(v), cls = v.cls;
+  if (!s.notional) r.real = true;
+  const firer = world.ships.find((x) => x.id === s.by);
+  const gunSpec = firer?.cls.armament?.find((g) => g.id === s.gun);
+  const gunLb = gunSpec ? GUN_KINDS[gunSpec.kind]!.shotLb : 18;
+  const pellets = Number(s.pellets ?? 1);
+  const ball = ballLb(gunLb, s.shot), d = ballDiameter(ball);
+  const multi = s.shot === "grape" || s.shot === "canister";
+  const base: Ruling = { t: world.t, by: s.by, kind: "through", men: 0 };
+  if (s.part === "hull") {
+    const face = String(s.face), u = Number(s.u), z = Number(s.z), side = s.side as GunSide, raking = !!s.raking;
+    const { upper, spar } = decks(cls), sc = scantlingsOf(cls);
+    const deck: "upper" | "spar" | "low" = z >= spar ? "spar" : z >= upper ? "upper" : "low";
+    const thick = face === "stern" ? sc.stern : face === "deck" ? sc.deck : deck === "spar" ? sc.bulwark : sc.side;
+    // The angle it strikes at: its line from where it was fired against the face's outward normal.
+    const normal = face === "bow" ? v.ship.heading : face === "stern" ? v.ship.heading + 180 : v.ship.heading + (side === "starboard" ? 90 : -90);
+    const inc = face === "deck" ? 0 : Math.min(75, Math.abs(norm180(bearingTo(v.ship, s.from) - normal)));
+    const through = penetration(d, s.speed) >= thick / Math.cos((inc * Math.PI) / 180);
+    if (!through) { const x = { ...base, kind: "lodged" as const }; r.log.push(x); return x; }
+    const mean = multi ? SPLINTERS.ball * pellets : raking || face === "stern" ? SPLINTERS.raking : deck === "spar" ? SPLINTERS.bulwark : deck === "low" ? SPLINTERS.low : SPLINTERS.side;
+    const ruling: Ruling = { ...base, raking: raking || face === "stern" };
+    ruling.men = putOut(rng, v, r, groupsNear(cls, deck, u, raking || face === "stern"), poisson(rng, mean));
+    if (!multi && face === "side" && deck !== "low") {
+      const near = (cls.armament ?? []).filter((g: GunSpec) => g.side === side && (deck === "spar" ? g.deck !== "upper" : g.deck === "upper")
+        && Math.abs(g.x - u) <= DISMOUNT_NEAR && !r.dismounted.includes(g.id));
+      if (near.length && rng.chance(DISMOUNT, "umpire.dismount")) {
+        const g = near[Math.floor(rng.next() * near.length)]!;
+        r.dismounted.push(g.id);
+        ruling.gun = g.id;
+      }
+    }
+    if (z < 0) { r.leaks++; ruling.leak = true; }
+    const aft = u < -cls.hull.lwl * 0.3;
+    if (!r.wheel && !multi && (face === "stern" || (deck === "spar" && aft)) && rng.chance(WHEEL, "umpire.wheel")) {
+      r.wheel = { tackles: world.t + TACKLES_S, repaired: world.t + WHEEL_S };
+      ruling.wheel = true;
+    }
+    r.log.push(ruling);
+    return ruling;
+  }
+  if (s.part === "sail") {
+    const id = String(s.sail), spec = cls.sails.find((x) => x.id === id);
+    const st = v.ship.sails[id];
+    if (!spec || !st) return null;
+    if (!r.touched.sails.includes(id)) r.touched.sails.push(id);
+    st.holes = Math.min(1, (st.holes ?? 0) + HOLES[s.shot] * pellets);
+    const ruling: Ruling = { ...base, kind: "sail", sail: id };
+    if (st.holes >= SHOT_AWAY && !st.split) { st.split = true; st.letFly = true; ruling.away = true; }
+    if (rng.chance(1 - Math.pow(1 - CUT[s.shot], pellets), "umpire.cut")) {
+      const g = spec.trim as TrimGroupId;
+      if (!r.cut.some((c) => c.group === g)) { r.cut.push({ group: g, done: 0 }); ruling.cut = g; }
+    }
+    r.log.push(ruling);
+    return ruling;
+  }
+  if (s.part === "mast") {
+    const sec = sectionAt(cls, String(s.mast), Number(s.z));
+    if (!sec || v.ship.sectionsLost[sec]) return null;
+    if (!r.touched.sections.includes(sec)) r.touched.sections.push(sec);
+    v.ship.wounded ??= {};
+    const left = (v.ship.wounded[sec] ?? 1) - (d / MAST) * (multi ? 0.2 : 1);
+    const ruling: Ruling = { ...base, kind: "mast", mast: String(s.mast) };
+    if (left <= 0) {
+      delete v.ship.wounded[sec];
+      // Shot away: every sail above it let fly and taken in, as a spar carried away; restored at the retreat.
+      const lost = cls.sections.filter((x) => x.mast === String(s.mast) && x.level >= (cls.sections.find((y) => y.id === sec)?.level ?? 0)).map((x) => x.id);
+      for (const id of lost) { v.ship.sectionsLost[id] = true; if (!r.touched.sections.includes(id)) r.touched.sections.push(id); }
+      for (const sail of cls.sails) if (lost.includes(sail.section)) {
+        if (!r.touched.sails.includes(sail.id)) r.touched.sails.push(sail.id);
+        v.ship.sails[sail.id] = { ...v.ship.sails[sail.id]!, stage: "furled", lost: true };
+      }
+      ruling.away = true;
+    } else v.ship.wounded[sec] = left;
+    r.log.push(ruling);
+    return ruling;
+  }
+  return null;
+}
+
+/** Bring the ship into line with her rulings: the groups' numbers, her hands, her rigging, her steering. */
+export function enforce(world: World, v: Vessel): void {
+  const r = v.rulings;
+  if (!r) return;
+  const bill = quarterBill(v.cls);
+  if (v.cls.armament?.length) {
+    const st = ensureGuns(v);
+    for (const g of bill.groups) if (g.kind === "gun-crew") {
+      const out = r.out[g.id] ?? 0;
+      if (out > 0) (st.men ??= {})[g.id] = Math.max(0, g.men - out);
+      else if (st.men) delete st.men[g.id];
+    }
+    for (const id of r.dismounted) {
+      const s = st.state[id];
+      if (s) s.dismounted = true;
+    }
+  }
+  const trimmers = bill.groups.find((g) => g.id === "sail-trimmers")?.men ?? 0, outT = r.out["sail-trimmers"] ?? 0;
+  if (outT > 0 && trimmers > 0) v.ship.crew.hands = Math.max(0.1, (trimmers - outT) / trimmers);
+  else delete v.ship.crew.hands;
+  const fouled = Object.fromEntries(r.cut.map((c) => [c.group, true])) as Partial<Record<TrimGroupId, boolean>>;
+  if (r.cut.length) v.ship.fouled = fouled; else delete v.ship.fouled;
+  if (r.wheel && world.t < r.wheel.repaired) v.ship.steering = world.t >= r.wheel.tackles ? TACKLES_RATE : NO_WHEEL_RATE;
+  else delete v.ship.steering;
+}
+
+/** The repairs in hand: the boatswain's mates knot the cut braces and sheets one by one; the wheel is mended. */
+function repair(world: World, v: Vessel): boolean {
+  const r = v.rulings!;
+  let changed = false;
+  const first = r.cut[0];
+  if (first) {
+    if (!first.done) first.done = world.t + KNOT_S;
+    else if (world.t >= first.done) { r.cut.shift(); changed = true; }
+  }
+  if (r.wheel) {
+    if (world.t >= r.wheel.repaired) { delete r.wheel; changed = true; }
+    else if (Math.abs(world.t - r.wheel.tackles) < 0.25) changed = true;
+  }
+  return changed;
+}
+
+/** Whether she is ruled beaten now. */
+function beatenWhy(v: Vessel): NonNullable<Rulings["beaten"]>["why"] | null {
+  const r = v.rulings!;
+  if (totalOut(r) >= BEATEN_MEN * v.cls.complement) return "men";
+  const perSide = (v.cls.armament ?? []).filter((g) => g.side === "starboard").length;
+  const bySide = (side: GunSide) => r.dismounted.filter((id) => v.cls.armament?.find((g) => g.id === id)?.side === side).length;
+  if (perSide && Math.max(bySide("starboard"), bySide("larboard")) >= BEATEN_GUNS * perSide) return "guns";
+  if (r.wheel && r.cut.length >= 2) return "unmanageable";
+  return null;
+}
+
+/** The strikes of one step ruled, and the repairs: the umpires' reports, each told to whoever it is for. */
+export function stepRulings(world: World, struck: readonly GameEvent[]): { ours: GameEvent[]; aboard: Map<string, GameEvent[]> } {
+  const out = { ours: [] as GameEvent[], aboard: new Map<string, GameEvent[]>() };
+  const tell = (id: string, e: GameEvent) => {
+    if (id === world.ships[0]!.id) out.ours.push(e);
+    else { const list = out.aboard.get(id) ?? []; list.push(e); out.aboard.set(id, list); }
+  };
+  const byShip = new Map<Vessel, Ruling[]>();
+  for (const e of struck) {
+    if (e.type !== "ShotStruck") continue;
+    const v = world.ships.find((x) => x.id === e.data?.target);
+    if (!v) continue;
+    const ruling = rule(world, v, e.data as unknown as Struck);
+    if (ruling) { const list = byShip.get(v) ?? []; list.push(ruling); byShip.set(v, list); }
+  }
+  for (const v of world.ships) {
+    const r = v.rulings;
+    if (!r) continue;
+    const fresh = byShip.get(v) ?? [];
+    repair(world, v);
+    enforce(world, v);
+    if (fresh.length) {
+      const e = rulingsEvent(world, v, fresh);
+      const firers = new Set(fresh.map((x) => x.by));
+      tell(v.id, e); // aboard her, her umpire's report
+      for (const f of firers) if (f !== v.id) tell(f, e); // and the firing ship's umpire's view of it
+    }
+    if (!r.beaten) {
+      const why = beatenWhy(v);
+      if (why) {
+        r.beaten = { t: world.t, why };
+        const e: GameEvent = { t: world.t, type: "RuledBeaten", significance: 3, data: { on: v.id, name: v.ship.name, why } };
+        tell(v.id, e);
+        for (const other of world.ships) if (other !== v && !other.cls.boat) tell(other.id, e);
+      }
+    }
+  }
+  return out;
+}
+
+/** One step's rulings on a ship, summed, as her umpire reports them. */
+function rulingsEvent(world: World, v: Vessel, fresh: Ruling[]): GameEvent {
+  const through = fresh.filter((x) => x.kind === "through").length, lodged = fresh.filter((x) => x.kind === "lodged").length;
+  const men = fresh.reduce((n, x) => n + x.men, 0);
+  const guns = fresh.filter((x) => x.gun).map((x) => x.gun!);
+  const away = fresh.filter((x) => x.kind === "sail" && x.away).map((x) => x.sail!);
+  const holed = fresh.filter((x) => x.kind === "sail" && !x.away).length;
+  const cut = fresh.filter((x) => x.cut).map((x) => x.cut!);
+  const masts = fresh.filter((x) => x.kind === "mast").map((x) => ({ mast: x.mast!, away: !!x.away }));
+  const wheel = fresh.some((x) => x.wheel), leaks = fresh.filter((x) => x.leak).length, raking = fresh.some((x) => x.raking && x.kind === "through");
+  const ours = v === world.ships[0];
+  const heavy = men >= 4 || guns.length > 0 || wheel || masts.some((m) => m.away);
+  const significance = ours ? (heavy ? 2 : 1) : 1;
+  return {
+    t: world.t, type: "Ruled", significance,
+    data: { on: v.id, name: v.ship.name, ours, through, lodged, men, guns, away, holed, cut, masts, wheel, leaks, raking, heavy, by: [...new Set(fresh.map((x) => x.by))] },
+  };
+}
+
+/** "Beat the retreat": every ruling lifted, the men marked with red lead come up again, the rig as it was. */
+export function liftRulings(world: World, v: Vessel): boolean {
+  const r = v.rulings;
+  if (!r || r.real) return false;
+  for (const id of r.touched.sails) {
+    const s = v.ship.sails[id];
+    if (!s) continue;
+    delete s.holes;
+    s.split = false;
+    s.lost = false;
+    delete s.letFly;
+  }
+  for (const id of r.touched.sections) delete v.ship.sectionsLost[id];
+  delete v.ship.wounded;
+  delete v.ship.fouled;
+  delete v.ship.steering;
+  delete v.ship.crew.hands;
+  if (v.guns) {
+    for (const s of Object.values(v.guns.state)) delete s.dismounted;
+    if (v.guns.men) for (const id of Object.keys(r.out)) delete v.guns.men[id];
+  }
+  delete v.rulings;
+  void world;
+  return true;
+}
+
+/** Men out of action in all, for the reports. */
+export const menOut = (v: Vessel): number => (v.rulings ? totalOut(v.rulings) : 0);

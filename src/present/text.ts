@@ -286,6 +286,10 @@ export function describeEvent(e: GameEvent, world: World): string | null {
     }
     case "BroadsideFell": return broadsideFallWords(d as unknown as SalvoFall);
     case "ShotsFired": return d.broadside ? `${cap(String(d.side))} broadside fired, sir: ${countWords(Number(d.guns))} guns.` : null; // as they bear: the guns are heard, not reported
+    case "Ruled": return rulingWords(d);
+    case "RuledBeaten": return d.on === world.ships[0]?.id
+      ? "The umpires rule us beaten, sir. We are to haul down our colours."
+      : `The umpires rule the ${d.name} beaten, sir. She has hauled down her colours.`;
     case "PowderLow": return `The gunner reports a quarter of the powder left, sir: ${countWords(Number(d.left))} rounds${d.blank ? " of blank" : ""}.`;
     case "PowderOut": return `The powder's all gone, sir: the gunner has no more ${d.blank ? "blank" : "filled"} cartridges.`;
     case "PortsAwash": return `The ${d.side} ports are under at every roll, sir: we cannot open them. ${cap(countWords(Number(d.guns)))} guns of the ${d.side} battery are in.`;
@@ -684,4 +688,49 @@ function shiftWords(d: Record<string, unknown>, world: World): string {
   if (had && !will) return `Taking in the studding sails, sir, ${WIND_WITH[pos].replace(/^with/, "now we've")}. She'll go as well under ${to}.`;
   if (will && !had) return `Setting the studding sails, sir, ${WIND_WITH[pos]}.`;
   return d.smaller ? `Shortening sail to ${to}, sir. She'll not bear more ${WIND_WITH[pos]}.` : `Making sail, sir: ${to}, ${WIND_WITH[pos]}.`;
+}
+
+/** "upper-starboard-5" → "the number five gun of the starboard battery"; a quarterdeck or forecastle gun by its deck. */
+function gunName(id: string): string {
+  const [deck, side, n] = id.split("-");
+  const num = countWords(Number(n));
+  return deck === "upper" ? `the number ${num} gun of the ${side} battery` : `the ${side} number ${num} gun on the ${deck}`;
+}
+
+const SAIL_NAME = (id: string) => id.replace(/-/g, " ");
+const GROUP_NAME: Record<string, string> = { fore: "fore braces", main: "main braces", mizzen: "mizzen braces", spanker: "spanker sheet", head: "jib sheets", stay: "staysail sheets" };
+
+/**
+ * An umpire's rulings of one moment (gunnery.md, D8): ours reports what he rules against us, and
+ * what he makes of our fire on her. A ball that lodges is said to have done nothing, so the captain
+ * learns the range at which his shot cannot pierce her.
+ */
+function rulingWords(d: Record<string, unknown>): string | null {
+  const men = Number(d.men), through = Number(d.through), lodged = Number(d.lodged);
+  const guns = (d.guns as string[]) ?? [], away = (d.away as string[]) ?? [], cut = (d.cut as string[]) ?? [];
+  const masts = (d.masts as { mast: string; away: boolean }[]) ?? [];
+  const parts: string[] = [];
+  if (d.ours) {
+    if (men) parts.push(`${cap(countWords(men))} of our people ruled out of action, sir, marked with red lead and sent below.`);
+    for (const g of guns) parts.push(`${cap(gunName(g))} ruled dismounted.`);
+    for (const s of away) parts.push(`Our ${SAIL_NAME(s)} ruled shot away: the hands are letting fly its sheets.`);
+    for (const c of cut) parts.push(`The ${GROUP_NAME[c] ?? c} ruled cut; the boatswain's mates are knotting them.`);
+    for (const m of masts) parts.push(m.away ? `The ${m.mast}mast ruled shot away, sir.` : `The ${m.mast}mast ruled wounded.`);
+    if (d.wheel) parts.push("The wheel ruled shot away, sir: rigging the relieving tackles.");
+    if (d.leaks) parts.push(`${cap(countWords(Number(d.leaks)))} shot ruled below the water: a leak noted.`);
+    if (!parts.length && lodged) parts.push(`${lodged === 1 ? "Her shot" : `${cap(countWords(lodged))} of her shot`} ruled lodged in our side, sir: not through.`);
+    else if (!parts.length && d.holed) parts.push("Our canvas ruled holed, sir.");
+    return parts.length ? `Umpire: ${parts.join(" ")}` : null;
+  }
+  const name = `the ${d.name}`;
+  if (through) parts.push(`I make it ${countWords(through)} shot through ${name}'s side${d.raking ? ", raking her" : ""}, sir.`);
+  if (lodged) parts.push(through ? `${cap(countWords(lodged))} more lodged without going through.` : `${cap(countWords(lodged))} shot lodged in ${name}'s side without going through, sir: too far for our guns to pierce her.`);
+  if (men) parts.push(`I rule ${countWords(men)} of her people out of action.`);
+  for (const g of guns) parts.push(`${cap(gunName(g))} ruled dismounted.`);
+  for (const s of away) parts.push(`Her ${SAIL_NAME(s)} is ruled shot away.`);
+  for (const c of cut) parts.push(`Her ${GROUP_NAME[c] ?? c} ruled cut.`);
+  for (const m of masts) parts.push(m.away ? `Her ${m.mast}mast ruled shot away!` : `Her ${m.mast}mast ruled wounded.`);
+  if (d.wheel) parts.push("Her wheel ruled shot away.");
+  if (!parts.length && d.holed) parts.push(`${cap(name)}'s canvas holed, sir.`);
+  return parts.length ? `Umpire: ${parts.join(" ")}` : null;
 }

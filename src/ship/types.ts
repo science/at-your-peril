@@ -168,6 +168,8 @@ export interface SailState {
   split: boolean;
   /** Let fly by order (its sheets let go), not spilled for a clew-up: flogging at the higher risk. */
   letFly?: boolean;
+  /** The share of its canvas shot through (0 to 1; gunnery.md, D8): it draws so much less. */
+  holes?: number;
 }
 
 export type TrimMode = "auto" | "hold" | "luff" | "aback";
@@ -188,6 +190,11 @@ export interface CrewSkill {
   training: number;
   /** How well drilled at the great guns, when it differs from `training` (docs/design/gunnery.md, model 2). */
   gunnery?: number;
+  /**
+   * The share of her sail-trimmers still at their stations (0 to 1; left out, all): men ruled out
+   * of action thin them, and the sails and braces are worked slower (gunnery.md, D8).
+   */
+  hands?: number;
 }
 
 export const AVERAGE_CREW: CrewSkill = { seamanship: 0.5, master: 0.5, training: 0.5 };
@@ -215,6 +222,12 @@ export interface ShipState {
   sails: Record<string, SailState>;
   trim: Record<TrimGroupId, TrimState>;
   sectionsLost: Record<string, boolean>;
+  /** Spars wounded by shot: each section's remaining share of its strength (gunnery.md, D8). Left out, whole. */
+  wounded?: Record<string, number>;
+  /** Trim groups whose braces or sheets are cut: the yards and sails hold as they are until knotted (D8). */
+  fouled?: Partial<Record<TrimGroupId, boolean>>;
+  /** The rudder's rate as a share of the class's: 0.4 steered by relieving tackles with the wheel shot away (D8). */
+  steering?: number;
   /** 0 = clean copper, 1 = fully foul. */
   fouling: number;
   crew: CrewSkill;

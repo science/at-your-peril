@@ -51,7 +51,9 @@ export const REVIEW_EVERY = 180;
 /** How often he looks about him and works his routine (s). */
 export const LOOK_EVERY = 2;
 /** She has altered course by this much since his plan began (deg). */
-export const ALTERED = 30;
+export const ALTERED = 45;
+/** An alarm of one kind is not raised again within this long (s), save being raked: he does not dither. */
+export const ALARM_QUIET = 60;
 
 export interface Plan {
   kind: PlanKind;
@@ -121,6 +123,8 @@ export interface Captain {
   nextReview: number;
   /** The alarms whose condition held at his last look: one is raised as it comes on, not while it lasts. */
   alarmed: Partial<Record<Why, boolean>>;
+  /** When each kind of alarm was last raised (s). */
+  lastRaised: Partial<Record<Why, number>>;
   /** What his routine reported at his last look. */
   status?: RoutineStatus;
   /** How many orders he has given, and how often he has been inside the half-cable limit (looks). */
@@ -132,7 +136,7 @@ export interface Captain {
 export function createCaptain(enemy: string, opts: { temperament?: Captain["temperament"]; believes?: Belief; fighting?: boolean } = {}): Captain {
   return {
     kind: "captain", enemy, temperament: opts.temperament ?? "eager", believes: opts.believes ?? "unknown", fighting: opts.fighting ?? true,
-    strategy: null, plan: null, pending: null, decided: [], nextLook: 0, nextReview: Infinity, alarmed: {}, orders: 0, fouls: 0, nextId: 1,
+    strategy: null, plan: null, pending: null, decided: [], nextLook: 0, nextReview: Infinity, alarmed: {}, lastRaised: {}, orders: 0, fouls: 0, nextId: 1,
   };
 }
 
@@ -258,9 +262,10 @@ export function commandShip(world: World, v: Vessel, _env: Env): Said[] {
     if (!c.strategy) raise(l, "strategy", "start", [...STRATEGIES], THINK_REVIEW);
     else {
       const now = alarmsOf(l, c.status);
-      const rising = ALARMS.find((w) => now[w] && !c.alarmed[w]);
+      const quiet = (w: Why) => w !== "raked" && world.t - (c.lastRaised[w] ?? -Infinity) < ALARM_QUIET;
+      const rising = ALARMS.find((w) => now[w] && !c.alarmed[w] && !quiet(w));
       c.alarmed = now;
-      if (rising) raise(l, "plan", rising, planOptions(l.f), THINK_ALARM);
+      if (rising) { c.lastRaised[rising] = world.t; raise(l, "plan", rising, planOptions(l.f), THINK_ALARM); }
       else if (world.t + 1e-9 >= c.nextReview) raise(l, "plan", "review", planOptions(l.f), THINK_REVIEW);
     }
   }

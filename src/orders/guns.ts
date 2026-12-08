@@ -84,6 +84,8 @@ export interface GunState {
   portOpen?: boolean;
   /** It has been fired since she was cleared for action. */
   fired?: boolean;
+  /** Ruled dismounted by the umpire (rulings.ts, D8): it is not worked or fired again until the rulings are lifted. */
+  dismounted?: boolean;
 }
 
 /**
@@ -281,7 +283,7 @@ function ready(world: World, v: Vessel, side?: GunSide): GunSpec[] | { ok: false
 
 /** Want `to` of the guns on a side (or both): how long it will take, or why not. */
 function order(world: World, v: Vessel, to: GunStage, side?: GunSide): GunsAnswer {
-  let guns = (v.cls.armament ?? []).filter((g) => onSide(g, side));
+  let guns = (v.cls.armament ?? []).filter((g) => onSide(g, side) && !v.guns?.state[g.id]?.dismounted);
   if (!guns.length) return { ok: false, why: "no guns" };
   if (to !== "secured") {
     const r = ready(world, v, side);
@@ -420,6 +422,7 @@ export function stepGuns(world: World, v: Vessel = ours(world)): GameEvent[] {
   const idle = new Set<string>(); // held in by the sea, or too few men to work: not waited for in a report
   for (const g of arm) {
     const s = st.state[g.id]!;
+    if (s.dismounted) { s.stage = "secured"; s.want = "secured"; s.load = false; s.busy = null; s.loaded = null; continue; }
     if (s.busy && t >= s.busy.until - 1e-9) {
       if (s.busy.load) {
         s.loaded = s.busy.load;

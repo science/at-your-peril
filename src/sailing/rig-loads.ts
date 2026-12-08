@@ -28,7 +28,7 @@ export function sectionStrengths(cls: ShipClass): Record<string, number> {
 }
 
 /** Stress ratio per section (1 = at its limit), from each sail's force magnitude (N). */
-export function sectionStress(cls: ShipClass, sailForce: Record<string, number>, lost: Record<string, boolean>): Record<string, number> {
+export function sectionStress(cls: ShipClass, sailForce: Record<string, number>, lost: Record<string, boolean>, wounded?: Record<string, number>): Record<string, number> {
   const strength = sectionStrengths(cls);
   const out: Record<string, number> = {};
   for (const sec of cls.sections) {
@@ -38,7 +38,7 @@ export function sectionStress(cls: ShipClass, sailForce: Record<string, number>,
       const on = cls.sections.find((x) => x.id === sail.section)!;
       if (on.mast === sec.mast && on.level >= sec.level) load += sailForce[sail.id] ?? 0;
     }
-    out[sec.id] = load / strength[sec.id]!;
+    out[sec.id] = load / (strength[sec.id]! * Math.max(0.05, wounded?.[sec.id] ?? 1));
   }
   return out;
 }

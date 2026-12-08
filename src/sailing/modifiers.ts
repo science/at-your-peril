@@ -26,7 +26,7 @@ export function handlingModifiers(crew: CrewSkill): HandlingModifiers {
     efficiency: 1 + 0.12 * (crew.master - 0.5),
     squareLimitDelta: -3 * (crew.seamanship - 0.5) || 0,
     trimError: 8 * Math.max(0, 0.5 - crew.master),
-    handling: 1 + 0.8 * (crew.training - 0.5),
+    handling: (1 + 0.8 * (crew.training - 0.5)) * (crew.hands ?? 1),
     forceLead: 4 * (crew.master - 0.5) || 0,
   };
 }

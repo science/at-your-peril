@@ -79,7 +79,7 @@ export function stepShip(ship: ShipState, cls: ShipClass, env: Env, dt: number, 
 
   // Helm: the rudder follows the order at a finite rate.
   const cmd = Math.max(-rudder.maxAngle, Math.min(rudder.maxAngle, ship.rudderCmd));
-  const maxMove = rudder.rate * dt;
+  const maxMove = rudder.rate * (ship.steering ?? 1) * dt;
   ship.rudder += Math.max(-maxMove, Math.min(maxMove, cmd - ship.rudder));
 
   // Bracing and sheeting toward the trim each group's mode calls for.
@@ -102,7 +102,7 @@ export function stepShip(ship: ShipState, cls: ShipClass, env: Env, dt: number, 
     // Shivering: the yard braced to the wind until the sail lifts (keeping-station.md, K1).
     else if (t.mode === "luff") target = liftBrace(rig, kind, ref.awa, t.brace);
     target = clampBrace(rig, kind, target);
-    const rate = (kind === "square" ? rig.braceRate : rig.sheetRate) * handling * dt;
+    const rate = ship.fouled?.[g] ? 0 : (kind === "square" ? rig.braceRate : rig.sheetRate) * handling * dt;
     t.brace += Math.max(-rate, Math.min(rate, target - t.brace));
     // Square yards cannot pass their stops (fore-and-aft sheets cross the gap between tacks).
     if (kind === "square") t.brace = clampBrace(rig, kind, t.brace);
@@ -257,7 +257,7 @@ export function stepShip(ship: ShipState, cls: ShipClass, env: Env, dt: number, 
   ship.heel += (heelTarget - ship.heel) * (1 - Math.exp(-dt / HEEL_TAU));
 
   // Drawing canvas: rated at its spar section, it splits when the section is overpressed.
-  const stress = sectionStress(cls, sailForce, ship.sectionsLost);
+  const stress = sectionStress(cls, sailForce, ship.sectionsLost, ship.wounded);
   for (const spec of cls.sails) {
     const st = ship.sails[spec.id]!;
     if (canvas[spec.id] || st.lost || st.split || st.stage === "furled") continue;

@@ -637,6 +637,43 @@ must not alter the existing game prove it with `./scripts/test.sh golden check`.
    spars, the rigging and the helm; repairs; lifted at the retreat; ruled beaten. The god view's
    damage panel and rulings log. Each ruling starts from a `ShotStruck` (D5); milestone 2 keeps
    this damage model for real shot and drops only the umpire's label (`roadmap.md`, step 7).
+   Settled as it was begun (2026-12-07, the user's go-ahead for all of gunnery; ESTIMATES are design
+   figures, kept in `src/orders/rulings.ts` for review):
+   - **Whether it goes through.** A ball's depth into sound oak goes as its diameter and as its
+     speed at the strike to the power 1.3: depth = 5.8 × diameter × (speed / 366 m/s)^1.3. Fitted
+     between Robins (an 18-pounder at 1,200 ft/s, 34 inches of dry oak) and a 32-pounder's 42
+     inches at 100 yards and 31½ at 400 (secondhand, the *Victory*'s figures); research addendum D8
+     of `docs/references/gunnery.md`. It goes through if that depth reaches the oak's thickness
+     along its path (the thickness over the cosine of the angle it strikes at, to 75 degrees).
+   - **The oak's thickness (ESTIMATES, Steel not read):** an Apollo's side 0.42 m (16½ in), a
+     Thames's 0.38 m; the bulwarks of the quarterdeck and forecastle 0.12 m; her stern 0.10 m, its
+     windows and light framing; her deck 0.10 m. A 12-pounder at a mile cannot pierce the Apollo's
+     side: it lodges in it or falls back, the user's ball that bounces off, and does nothing.
+     Grape and canister pierce nothing but bulwarks; above them each ball may strike a man.
+   - **What a ball that goes through does,** each a chance drawn from the umpire's own stream (one
+     for each ship): men out of action by splinters among the groups nearest the place struck, on
+     average 2½ for a ball through her side, three times that along her deck if it rakes her, half
+     below the water (a leak noted); a gun dismounted (0.35) if it enters within 1.5 m of that gun's
+     port; the wheel shot away (0.15) by a ball through her stern or her quarterdeck abaft the
+     mizzen.
+   - **The rig:** each ball through a sail adds holes (0.03 of its area for round shot, 0.10 for bar
+     or chain); at 0.35 it is ruled shot away, let fly and taken in. A ball passing through the rig
+     cuts a brace or sheet of that mast's trim group by chance (0.10 round shot, 0.35 bar or chain).
+     A mast struck is wounded by the ball's diameter over 0.6 m; wounded half through, its spars'
+     strength falls with it; through, it is shot away as a spar carried away.
+   - **Enforced:** men out leave their groups (gun crews reload slower, the sail-trimmers' share
+     works the sails and braces slower); a dismounted gun is not fired again; a cut brace or sheet
+     holds its yard or sail as it is; a wounded spar is weaker against the wind; without the wheel
+     she steers by relieving tackles, the rudder moving at 0.4 of its rate.
+   - **Repairs:** the boatswain's mates knot each cut brace or sheet in turn, three minutes each;
+     relieving tackles are rigged in two minutes and the wheel is repaired in ten. Guns dismounted
+     and spars wounded stay so for the exercise.
+   - **Ruled beaten** with a third of her complement out of action, or half the guns of a
+     broadside dismounted, or both steering and two trim groups gone.
+   - **Lifted at the retreat:** "beat the retreat" lifts every ruling of notional shot.
+   - **The words:** our umpire reports each step's rulings against us and what he makes of our
+     fire on her; a shot that lodges is reported as such, so the player learns the range at which
+     his shot does nothing.
 10. **D9, the opposing captain.** Temperament, tactics, his gunnery, striking. Planned in
     `the-opposing-captain.md` (steps P0 to P8, proposed 2026-12-07).
 11. **D10, the officers.** The reports and findings of section 8.

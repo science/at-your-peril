@@ -13,6 +13,7 @@ import { stepGuns, type GunsState } from "./guns.ts";
 import { gunnerySeen, stepFiring } from "./firing.ts";
 import { stepShot, type Gunnery } from "./shot.ts";
 import { holdBoat, stepBoatWork, type BoatRope } from "./boats.ts";
+import { stepRulings, type Rulings } from "./rulings.ts";
 import { meantClose, type Said } from "./boat-officer.ts";
 import { command, type Commander } from "./commander.ts";
 import { createBoats, type BoatsState } from "../crew/boats.ts";
@@ -67,6 +68,8 @@ export const DEFAULT_ORIGIN: LatLon = { lat: 50, lon: -(4 + 20 / 60) };
 export interface World {
   /** A copy of the world sailed ahead for a forecast (reckoning.ts): other ships' commanders give no new orders in it. */
   forecast?: boolean;
+  /** Each ship's umpire's own chance, by her id (orders/rulings.ts): seeded the first time he rules. */
+  umpires?: Record<string, Rng>;
   t: number;
   /** The latitude and longitude of the world's (0, 0); positions are metres from here. */
   origin: LatLon;
@@ -128,6 +131,8 @@ export interface Vessel {
   boatRope?: BoatRope | null;
   /** Her commander, if she is not ours and anyone commands her: a boat's officer (orders/commander.ts). */
   officer?: Commander | null;
+  /** The umpires' rulings against her (orders/rulings.ts, gunnery.md D8); absent until she is first struck. */
+  rulings?: Rulings;
   /** At quarters: since the drum beat, and when she is cleared for action (orders/quarters.ts). */
   quarters?: Quarters | null;
   /** Her great guns: each secured, cast loose or run out (guns.ts); absent until she first works them. */
@@ -311,7 +316,7 @@ export function removeVessel(world: World, id: string): void {
 }
 
 /** A seed from an RNG's state and a name, drawing nothing from it (FNV-1a over both). */
-function seedFor(rng: Rng, name: string): number {
+export function seedFor(rng: Rng, name: string): number {
   let h = 0x811c9dc5;
   const mix = (n: number) => { h = Math.imul(h ^ (n >>> 0), 0x01000193) >>> 0; };
   for (const word of rng.getState()) mix(word);
@@ -385,11 +390,16 @@ export function stepWorld(world: World): GameEvent[] {
   // Quarters and the guns aboard the others, by the same code, each told to her own (people-aboard.md, M2).
   const aboard = new Map(others.map(({ v }) => [v.id, [...stepQuarters(world, v), ...stepGuns(world, v), ...stepFiring(world, v)]]));
   // Each shot's fall and strikes are told to the ship that fired it.
-  for (const e of stepShot(world, DT)) {
+  const shot = stepShot(world, DT);
+  for (const e of shot) {
     const by = String(e.data?.by ?? me.id);
     if (by === me.id) events.push(e);
     else aboard.get(by)?.push(e);
   }
+  // The umpires rule every strike on a ship, and the repairs go on (gunnery.md, D8).
+  const ruled = stepRulings(world, shot);
+  events.push(...ruled.ours);
+  for (const [id, list] of ruled.aboard) aboard.get(id)?.push(...list);
   events.push(...stepBoatWork(world));
   for (const e of hailed) events.push({ t, ...e });
   events.push(...signalled);
@@ -681,6 +691,8 @@ const ROUTINE_ORDERS = new Set(["make-sail", "handle-sail", "tack", "wear", "hea
 /** Whether an event only reports that things went as ordered (for normal auto-pause). */
 export function isRoutine(e: GameEvent): boolean {
   if (ROUTINE_EVENTS.has(e.type)) return true;
+  // The umpire's view of our fire on her: reported, and the game runs on (gunnery.md, D8).
+  if (e.type === "Ruled") return e.data?.ours !== true;
   // A touch of a vessel meant to be close, short of a hard blow.
   if (e.type === "ContactStarted") return e.data?.meant === true && e.data.how !== "hard";
   if (e.type !== "OrderCompleted") return false;

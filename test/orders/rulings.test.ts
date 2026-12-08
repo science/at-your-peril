@@ -1,0 +1,151 @@
+import { describe, expect, it } from "vitest";
+import { ballDiameter, KNOT_S, liftRulings, menOut, penetration, rule, scantlingsOf, stepRulings, TACKLES_S, WHEEL_S } from "../../src/orders/rulings.ts";
+import { fireAsTheyBear } from "../../src/orders/firing.ts";
+import { issuePowder, runOut } from "../../src/orders/guns.ts";
+import { beatRetreat, beatToQuarters } from "../../src/orders/quarters.ts";
+import { ours, stepWorld, type GameEvent, type Vessel, type World } from "../../src/orders/world.ts";
+import { describeEvent } from "../../src/present/text.ts";
+import { APOLLO } from "../../src/ship/classes/apollo.ts";
+import { THAMES } from "../../src/ship/classes/thames.ts";
+import { engaged, sail } from "./support.ts";
+
+/** A strike on the target as shot.ts reports it: from our ship's number-7 starboard gun unless told. */
+function struck(w: World, part: Record<string, unknown>, o: { speed?: number; shot?: string; gun?: string } = {}) {
+  return { by: ours(w).id, gun: o.gun ?? "upper-starboard-7", target: "target", shot: o.shot ?? "round", notional: true, speed: o.speed ?? 450, from: { x: ours(w).ship.x, y: ours(w).ship.y }, pellets: 1, ...part };
+}
+/** Her side toward us: she heads east, 300 m to our south, so her larboard side faces us. */
+const side = (u = 0, z = 2.2) => ({ part: "hull", face: "side", side: "larboard", u, z, below: z < 0, raking: false });
+const target = (w: World): Vessel => w.ships.find((v) => v.id === "target")!;
+
+describe("whether a ball goes through (gunnery.md, D8)", () => {
+  it("goes as Robins and the Victory's figures: an 18-pounder at 1,200 ft/s about 30 inches of oak, a 32 at 100 yards about 46", () => {
+    expect(ballDiameter(18)).toBeCloseTo(0.129, 2);
+    const robins = penetration(ballDiameter(18), 366) / 0.0254;
+    expect(robins).toBeGreaterThan(26);
+    expect(robins).toBeLessThan(36);
+    const victory = penetration(ballDiameter(32), 442) / 0.0254;
+    expect(victory).toBeGreaterThan(38);
+    expect(victory).toBeLessThan(54);
+  });
+
+  it("lets a 12-pounder pierce the Apollo's side close in, and not at the end of its range", () => {
+    const side = scantlingsOf(APOLLO).side;
+    expect(penetration(ballDiameter(12), 420)).toBeGreaterThan(side);
+    expect(penetration(ballDiameter(12), 240)).toBeLessThan(side);
+    expect(scantlingsOf(THAMES).side).toBeLessThan(side);
+  });
+
+  it("rules a ball that cannot pierce lodged, and does no harm", () => {
+    const w = engaged({ south: 300 });
+    const r = rule(w, target(w), struck(w, side(), { speed: 150 }) as never)!;
+    expect(r.kind).toBe("lodged");
+    expect(menOut(target(w))).toBe(0);
+  });
+});
+
+describe("what a ball through her does", () => {
+  it("puts men out among the gun crews nearest the place struck, and thins their numbers", () => {
+    const w = engaged({ south: 300 }), v = target(w);
+    let men = 0;
+    for (let i = 0; i < 20; i++) men += rule(w, v, struck(w, side(10)) as never)!.men;
+    expect(men).toBeGreaterThan(20);
+    const near = Object.entries(v.rulings!.out).filter(([id]) => id.startsWith("upper-")).sort((a, b) => b[1] - a[1]);
+    expect(near.length).toBeGreaterThan(0);
+    // The crews near 10 m forward of midships took the most.
+    const g = APOLLO.armament!.find((x) => `${x.deck}-${x.number}` === near[0]![0])!;
+    expect(Math.abs(g.x - 10)).toBeLessThan(6);
+    stepRulings(w, []);
+  });
+
+  it("puts out more men when it rakes her, along her whole deck", () => {
+    const a = engaged({ south: 300 }), b = engaged({ south: 300 });
+    let side = 0, raking = 0;
+    for (let i = 0; i < 30; i++) {
+      side += rule(a, target(a), struck(a, { part: "hull", face: "side", side: "larboard", u: 0, z: 2.2, below: false, raking: false }) as never)!.men;
+      raking += rule(b, target(b), struck(b, { part: "hull", face: "stern", side: "starboard", u: -20, z: 2.2, below: false, raking: true }) as never)!.men;
+    }
+    expect(raking).toBeGreaterThan(side * 2);
+  });
+
+  it("dismounts guns near their ports, and a dismounted gun is not worked again until the retreat", () => {
+    const w = engaged({ south: 300 }), v = target(w);
+    for (let i = 0; i < 40 && !v.rulings?.dismounted.length; i++) rule(w, v, struck(w, side(APOLLO.armament!.find((g) => g.id === "upper-larboard-5")!.x)) as never);
+    const id = v.rulings!.dismounted[0]!;
+    expect(id).toMatch(/larboard/);
+    stepRulings(w, [{ t: w.t, type: "ShotStruck", significance: 0, data: struck(w, { part: "sail", sail: "main-topsail", mast: "main", u: 0, z: 20 }) }]);
+    expect(v.guns!.state[id]!.dismounted).toBe(true);
+    beatToQuarters(w, v); v.quarters!.readyAt = w.t;
+    expect(runOut(w, "larboard", v)).toMatchObject({ ok: true });
+    sail(w, 200);
+    expect(v.guns!.state[id]!.stage).toBe("secured");
+  });
+
+  it("holes her sails, shoots one away at last, and cuts a brace that the boatswain's mates knot in three minutes", () => {
+    const w = engaged({ south: 300 }), v = target(w);
+    v.ship.sails["main-topsail"] = { stage: "set", reef: 0, lost: false, split: false };
+    const s = (shot: string) => ({ t: w.t, type: "ShotStruck", significance: 0, data: struck(w, { part: "sail", sail: "main-topsail", mast: "main", u: 0, z: 20 }, { shot }) }) as GameEvent;
+    let cut = false;
+    for (let i = 0; i < 12; i++) { stepRulings(w, [s("bar")]); cut ||= !!v.ship.fouled?.main; }
+    expect(v.ship.sails["main-topsail"]!.split).toBe(true);
+    expect(v.ship.sails["main-topsail"]!.letFly).toBe(true);
+    expect(cut).toBe(true);
+    for (let t = 0; t < KNOT_S + 2; t += 0.5) { w.t += 0.5; stepRulings(w, []); }
+    expect(v.ship.fouled).toBeUndefined();
+  });
+
+  it("shoots away her wheel: she steers by relieving tackles until it is repaired", () => {
+    const w = engaged({ south: 300 }), v = target(w);
+    for (let i = 0; i < 60 && !v.rulings?.wheel; i++) rule(w, v, struck(w, { part: "hull", face: "stern", side: "starboard", u: -20, z: 2, below: false, raking: true }) as never);
+    expect(v.rulings!.wheel).toBeDefined();
+    stepRulings(w, []);
+    expect(v.ship.steering).toBe(0.1);
+    for (let t = 0; t < TACKLES_S + 1; t += 0.5) { w.t += 0.5; stepRulings(w, []); }
+    expect(v.ship.steering).toBe(0.4);
+    for (let t = 0; t < WHEEL_S; t += 0.5) { w.t += 0.5; stepRulings(w, []); }
+    expect(v.ship.steering).toBeUndefined();
+  });
+
+  it("rules her beaten with a third of her people out of action, and tells both ships", () => {
+    const w = engaged({ south: 300 }), v = target(w);
+    v.rulings = { out: { "sail-trimmers": 30, marines: 40, officers: 20 }, dismounted: [], cut: [], leaks: 0, log: [], touched: { sails: [], sections: [] } };
+    const r = stepRulings(w, []);
+    expect(r.ours.map((e) => e.type)).toContain("RuledBeaten");
+    expect(describeEvent(r.ours.find((e) => e.type === "RuledBeaten")!, w)).toMatch(/rule the Target beaten/);
+    expect(v.rulings.beaten?.why).toBe("men");
+  });
+
+  it("lifts every ruling of notional shot at our retreat: the men come up, the guns and the rig as they were", () => {
+    const w = engaged({ south: 300 }), v = target(w);
+    v.ship.sails["main-topsail"] = { stage: "set", reef: 0, lost: false, split: false };
+    for (let i = 0; i < 30; i++) stepRulings(w, [{ t: w.t, type: "ShotStruck", significance: 0, data: struck(w, i % 2 ? side(i - 15) : { part: "sail", sail: "main-topsail", mast: "main", u: 0, z: 20 }, { shot: "bar" }) }]);
+    expect(menOut(v)).toBeGreaterThan(0);
+    expect(beatRetreat(w)).toMatchObject({ ok: true });
+    expect(v.rulings).toBeUndefined();
+    expect(v.ship.sails["main-topsail"]!.split).toBe(false);
+    expect(v.ship.crew.hands).toBeUndefined();
+    expect(Object.values(v.guns?.state ?? {}).some((s) => s.dismounted)).toBe(false);
+  });
+
+  it("does not lift the harm of real shot", () => {
+    const w = engaged({ south: 300 }), v = target(w);
+    rule(w, v, { ...struck(w, side()), notional: false } as never);
+    expect(liftRulings(w, v)).toBe(false);
+  });
+});
+
+describe("the rulings in a fight", () => {
+  it("rules our blank broadsides on her at 300 yards, and our umpire reports them", () => {
+    const w = engaged({ south: 280 });
+    issuePowder(w, 30, true);
+    runOut(w, "starboard");
+    fireAsTheyBear(w);
+    const events = sail(w, 400);
+    const ruled = events.filter((e) => e.type === "Ruled");
+    expect(ruled.length).toBeGreaterThan(0);
+    expect(ruled.every((e) => e.data!.ours === false)).toBe(true);
+    const words = ruled.map((e) => describeEvent(e, w)).filter(Boolean);
+    expect(words.join(" ")).toMatch(/^Umpire: /);
+    expect(menOut(target(w)) + (target(w).rulings?.log.filter((r) => r.kind !== "lodged").length ?? 0)).toBeGreaterThan(0);
+    void stepWorld;
+  }, 600_000);
+});

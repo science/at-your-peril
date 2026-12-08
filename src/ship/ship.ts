@@ -75,7 +75,7 @@ export function isSet(state: SailState): boolean {
 
 /** The canvas a sail spreads to the wind (m², reefs taken in): nothing unless it is set. */
 export function effectiveSailArea(spec: SailSpec, state: SailState): number {
-  return isSet(state) ? planSailArea(spec, { set: true, reef: state.reef }) : 0;
+  return isSet(state) ? planSailArea(spec, { set: true, reef: state.reef }) * (1 - (state.holes ?? 0)) : 0;
 }
 
 /** The canvas a plan's entry for a sail spreads (m², reefs taken in), whole sail assumed. */
