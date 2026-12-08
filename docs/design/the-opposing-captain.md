@@ -464,6 +464,28 @@ Each step follows the red/green cycle, ends with a green suite and lands.
   the close calls written for the user to label. **Gate:** Jev plays live only after its choices
   agree with the user's labels well enough, by the user's judgement. The corpus also sets Jev's
   confidence threshold and tunes the coded rules.
+  **As built (2026-12-07):** the brief and the doctrine case in `src/present/brief.ts` (its own
+  module beside `situation.ts`; no figures, tested); the questions, the shuffle, the reading of
+  Jev's and Claude's answers, the live and recorded askers and `LiveCaptainMind` in
+  `src/command/captain-mind.ts`; `--live-captain` attaches it to a level (off by default: the
+  gate); the corpus tool `src/cli/captain-corpus.ts`, with 329 situations from nine fights
+  (six as par fights them, three with a careful *Circe* and an Apollo that believes her raw), both
+  ships' captains, in `test/fixtures/captain/situations.jsonl`. Departures from the plan:
+  - **The options are shuffled by a hash of the decision, not by his dice.** Drawing the shuffle
+    from the world's chance would make history differ with and without a live mind attached; the
+    hash keeps the order fixed for each decision and varied across them. The answer is still drawn
+    with his dice.
+  - **Only the plan and the strategy are asked.** The plan's sail, aim and fire questions are not:
+    his routines set those from the plan, and the decision record holds one choice. Added when the
+    corpus shows the routines choosing badly.
+  - **Claude is asked one way,** the brief with the doctrine case beside it, not both ways
+    separately: it reads a paragraph as easily as a sentence, and one call is half the cost.
+  - **Both ships' captains are in the corpus,** since the coded captain commands either ship in
+    the matches (P8, P10).
+  Not done, waiting on the user: the paid Jev run over the corpus (both ways: 658 requests, a few
+  cents), then `review`, which lists the close calls (with no answers it would list all 329), and
+  the user's labels. Claude over the situations where Jev is unsure is a few dollars more. The
+  thresholds `STILL_RIGHT`, `JEV_SURE` and `NONE_FITS` stay ESTIMATES until then.
 - **P8, the coded matches.** The match script; coded against coded in the suite.
 - **P9, Claude Code plays.** Matches on the harness against the coded captain first, then
   against Jev's once P7's gate is passed; written up for the user.

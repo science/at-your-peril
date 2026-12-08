@@ -237,7 +237,10 @@ and how fast it was going, so that what you do decides the result.
 - HMS *Circe*, a Thames-class 32 with long 12-pounders and 24-pounder carronades, lies hove to two
   miles beyond a start line, to windward or to leeward by the day, cleared for action. As you cross
   the line she fills and comes on. Her captain is eager or careful by the day; he fights by coded
-  rules, seeing your ship as she is.
+  rules, seeing your ship as she is. With `--live-captain` and keys, Jev decides for him instead,
+  and Claude when Jev is unsure; while the game waits on Claude it says
+  `[System alert: game paused, waiting for advanced AI decision-making]`. That mind is not yet
+  calibrated against the game's own judges, so it may fight oddly.
 - The second lieutenant comes aft as the orders are read: a prime seaman drinking with the
   *Circe*'s people learned that they are lubbers to a man. It is true: her gunnery is raw. You
   should outsail and outgun her, so long as you do not close where even they can hardly miss.

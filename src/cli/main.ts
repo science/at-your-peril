@@ -24,6 +24,8 @@ import { ClaudeInterpreter } from "../command/model.ts";
 import { TypeSafeClassifier } from "../command/jev.ts";
 import { loadKeys } from "../command/keys.ts";
 import type { Providers } from "../command/interpret.ts";
+import { AnthropicCaptain, LiveCaptainMind, TypeSafeCaptain } from "../command/captain-mind.ts";
+import type { CaptainMind } from "./captain-desk.ts";
 import { execute, submit, tick, type Session } from "./session.ts";
 import { startVizServer, type VizServer } from "./viz-server.ts";
 
@@ -44,6 +46,7 @@ async function main(argv: string[]): Promise<void> {
   if (args.station && !args.scenario) args.scenario = "working-up"; // only working up has stations
 
   const { providers, tiers } = paidTiers(args.offline);
+  const { mind: captainMind, line: captainLine } = liveCaptain(args);
   const rl = createInterface({ input: process.stdin, output: process.stdout, prompt: MENU_PROMPT });
   let viz: VizServer | null = null;
   let closed = false; // input ended (Ctrl-D, or the end of piped input): no more prompts
@@ -75,7 +78,7 @@ async function main(argv: string[]): Promise<void> {
     const replay = firstLevel ? log : null, station = firstLevel ? args.station : null;
     firstLevel = false;
     const journal = args.journal ? journalFile(name) : null;
-    const started = startLevel(name, { seed: args.seed, autoPause: args.autoPause, station, save: args.save, replay, providers, journal });
+    const started = startLevel(name, { seed: args.seed, autoPause: args.autoPause, station, save: args.save, replay, providers, journal, captainMind: replay ? null : captainMind });
     if ("error" in started) {
       print([started.error, ""]);
       return false;
@@ -151,6 +154,7 @@ async function main(argv: string[]): Promise<void> {
 
   console.log("At Your Peril: a ship that sails.");
   console.log(tiers);
+  if (captainLine) console.log(captainLine);
   if (args.scenario) {
     const name = args.scenario;
     queue = queue.then(async () => {
@@ -180,6 +184,18 @@ function paidTiers(offline: boolean): { providers: Providers | null; tiers: stri
   return named
     ? { providers, tiers: `Orders: in your own words; what the lexicon can't place goes to ${named}.` }
     : { providers: null, tiers: "Orders: understood offline (no keys for Jev or Claude)." };
+}
+
+/** --live-captain: Jev, and Claude when Jev is unsure, for the opposing captain, with the keys the player has; and a line saying so. */
+function liveCaptain(args: { liveCaptain: boolean; offline: boolean; replay: string | null }): { mind: CaptainMind | null; line: string | null } {
+  if (!args.liveCaptain) return { mind: null, line: null };
+  if (args.offline) return { mind: null, line: "Her captain: the coded rules (--offline overrides --live-captain)." };
+  if (args.replay) return { mind: null, line: "Her captain: his answers from the recording." };
+  const keys = loadKeys();
+  if (!keys.typesafe && !keys.anthropic) return { mind: null, line: "Her captain: the coded rules (no keys for Jev or Claude)." };
+  const mind = new LiveCaptainMind(keys.typesafe ? new TypeSafeCaptain() : null, keys.anthropic ? new AnthropicCaptain() : null);
+  const who = [keys.typesafe && "Jev", keys.anthropic && (keys.typesafe ? "Claude when Jev is unsure" : "Claude")].filter(Boolean).join(", ");
+  return { mind, line: `Her captain: ${who} (paid; not yet calibrated against your labels: the-opposing-captain.md, P7).` };
 }
 
 void main(process.argv.slice(2));

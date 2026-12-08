@@ -4,6 +4,7 @@
  * main.ts so it can be tested, and so a level can be started again from the menu: a problem is
  * returned as a message to show, never an exit.
  */
+import type { CaptainMind } from "./captain-desk.ts";
 import { trialOpening } from "../exercise/orders.ts";
 import type { AutoPause } from "../time/controller.ts";
 import type { Providers } from "../command/interpret.ts";
@@ -29,6 +30,8 @@ export interface LevelOptions {
   dir?: string;
   /** Tests may skip working out par. */
   par?: boolean;
+  /** Whoever answers for the opposing captain (--live-captain); the coded rules if none. */
+  captainMind?: CaptainMind | null;
 }
 
 /** The level `name` started: its session and the lines that open it; or why it could not be. */
@@ -67,6 +70,8 @@ export function startLevel(name: string, o: LevelOptions): { session: Session; l
   const session = createSession(world, {
     autoPause: o.autoPause, scenario: name, seed: o.seed, ...(station ? { station } : {}),
     ...(o.providers ? { providers: o.providers } : {}), ...(o.journal ? { journal: { file: o.journal } } : {}),
+    // Attached whatever the level: working up's sham fight brings the Circe only when it is begun. With no captain aboard it is never asked.
+    ...(o.captainMind ? { captainMind: o.captainMind } : {}),
   });
   if (source.store) keepProgress(session, source.store);
   if (levels) keepLevelRecord(session, name, levels);

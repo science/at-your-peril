@@ -89,10 +89,11 @@ entry there, and here change only the line it changes.
   built (the roll, the guns and quarter bill, loading, laying and firing, the shot in flight,
   Broke's cask at a mark, the *Circe*, the umpires' rulings, the officers at the guns, and the
   sham fight, `npm start sham-fight`, as part 3 of working up), and the fall of shot
-  (`fall-of-shot.md`, F1 to F5). D9, the opposing captain (`the-opposing-captain.md`): P0 to P4
-  built (commanders, his coded rules, plans and routines, the clock waiting for a live answer);
-  next P5 to P11 (the play harness, the god view's panels, Jev and Claude as his mind, matches;
-  the paid ones need the user's approval), then D12, the words. All of it is approved (2026-12-07). The people aboard (`people-aboard.md`), a refactor in steps that changes nothing in
+  (`fall-of-shot.md`, F1 to F5). D9, the opposing captain (`the-opposing-captain.md`): P0 to P7
+  built (commanders, his coded rules, plans and routines, the clock waiting for a live answer, the
+  play harness, the god view of his mind, Jev and Claude as his mind with the corpus generated);
+  waiting on the user: the paid Jev run over the corpus, then the labels (P7's gate). Next P8 to
+  P11 (matches; the paid ones need the user's approval), then D12, the words. All of it is approved (2026-12-07). The people aboard (`people-aboard.md`), a refactor in steps that changes nothing in
   the game: M1 (one table of the officers' kinds of finding, `src/orders/findings.ts`) and M2
   (quarters and the guns belong to each ship: the orders take the ship last) are built; M3
   (commanders) comes with D9, M4 (the master's work) with milestone 2 step 5. Other ships have hands and a commander, and no officers
@@ -214,6 +215,12 @@ are fair game.
   calibration corpus. `jev` asks Jev (paid, very cheap, `LIVE_JEV=1`; approved as part of the
   suite); `review` writes `docs/review/lieutenant-labels.txt` with the close calls only (`--all`
   for every situation); `import` reads the user's labels back.
+- `npx tsx src/cli/captain-corpus.ts generate|jev|claude [--unsure]|report|review [--all]|import`: the
+  opposing captain's corpus (`the-opposing-captain.md`, P7): every decision of nine seeded sham
+  fights, coded captain against coded captain, in `test/fixtures/captain/situations.jsonl`. `jev`
+  (`LIVE_JEV=1`) and `claude` (`LIVE_GM=1`) are paid and need the user's approval; `review` writes
+  `docs/review/captain-labels.txt`. `npm start sham-fight -- --live-captain` has Jev and Claude
+  command the *Circe* (paid; gated on the labels).
 - `npm run trials [-- cutter]`: sea-trials report for the Apollo class (or the cutter) against
   its targets, with a polar.
 - `npx tsx src/trials/calibrate.ts [apollo|cutter] [iterations]`: refit a class's hull and rig

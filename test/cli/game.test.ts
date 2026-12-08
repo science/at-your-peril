@@ -118,3 +118,17 @@ describe("the level menu, played", () => {
     expect(existsSync(join(dir, "captain.levels.json"))).toBe(false);
   });
 });
+
+describe("the opposing captain's mind (--live-captain; the-opposing-captain.md, P7)", () => {
+  it("is attached when given (working up's sham fight brings her captain only when it is begun), and asked only by a captain", async () => {
+    let asked = 0;
+    const mind = { decide: async () => { asked++; return null; } };
+    const fight = started(startLevel("sham-fight", opts(tmp(), { save: null, captainMind: mind }))).session;
+    expect(fight.desk).not.toBeNull();
+    expect(started(startLevel("sham-fight", opts(tmp(), { save: null }))).session.desk).toBeNull();
+    const narrows = started(startLevel("narrows", opts(tmp(), { save: null, captainMind: mind }))).session;
+    say(narrows, "wait 120");
+    await breathe();
+    expect(asked).toBe(0);
+  });
+});

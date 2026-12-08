@@ -229,6 +229,11 @@ work" below, D7 to D11 in the log's entry of 2026-12-07.
 - **Keeping station's four defaults,** at the end of `keeping-station.md` (close with no rate or
   distance, separate with no distance, conned against match, make for a vessel as close).
 - **The wording of alongside by hand's new lines,** `docs/review/alongside-wording.txt` (not blocking).
+- **The opposing captain's corpus (P7's gate):** approval for the paid Jev run over its 329
+  situations (`LIVE_JEV=1 npx tsx src/cli/captain-corpus.ts jev`, 658 requests, a few cents), and
+  perhaps Claude over the ones Jev is unsure of (a few dollars); then `review` writes the close
+  calls to `docs/review/captain-labels.txt` for labelling. Jev commands the *Circe* live
+  (`--live-captain`) only once the labels say it is good enough.
 
 ## The order of work
 
@@ -279,6 +284,21 @@ work" below, D7 to D11 in the log's entry of 2026-12-07.
   4. Step 2.1, `world.ship` → `world.ships[]`, is done (C1, 2026-12-05).
 
 ## Log (newest first)
+
+- **Done 2026-12-07 (the opposing captain, P5 to P7: the play harness, the god view of his mind,
+  Jev and Claude as his mind):** **Where:** `src/cli/play.ts` (a game kept as its command log,
+  played a move at a time; each move saves a picture of the god view under the captain's eye with
+  `src/cli/picture.ts`, when Playwright and a built page are there); `ShipFrame.mind` and `.damage`
+  in `src/inspect/frame.ts`, the page's "Her captain" and "Damage" panels, the `mind` layer and the
+  captain's eye (`tools/viz/src/eye.ts`), and the one-frame mode (`?recording=&t=&eye=&bare=`); the
+  brief and the doctrine case (`src/present/brief.ts`); the questions, the askers and
+  `LiveCaptainMind` (`src/command/captain-mind.ts`); `--live-captain` (`src/cli/args.ts`,
+  `main.ts`, `game.ts`); the corpus (`src/cli/captain-corpus.ts`,
+  `test/fixtures/captain/situations.jsonl`). **Found:** the brief once called the broadsides
+  "about equal" out of range, where neither carries; they are now weighed as at long range. The
+  corpus's coded choices lean heavily on close and engage-abeam (233 of 329): the coded rules seldom
+  stand off, even for the Apollo with the longer guns, because the par captain is eager. Whether
+  that is right is for the labels to say. Generating the corpus takes about a minute.
 
 - **Done 2026-12-07 (gunnery D7 to D11: the *Circe*, the opposing captain's coded half, the
   rulings, the officers at the guns, the sham fight as part 3 of working up):** `npm start

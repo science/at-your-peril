@@ -127,6 +127,10 @@ The levels:
   `http://localhost:5174`. Run `npm run viz:build` once first. See [The god view](god-view.md).
 - `--offline`: understand orders with the game's own word list only, never calling Jev or
   Claude. See [How your orders are understood](understanding.md).
+- `--live-captain`: in the sham fight, Jev (and Claude, when Jev is unsure) command the *Circe*
+  instead of the game's coded rules. It needs keys and costs a little money each fight, and it is
+  not yet calibrated: see [The great guns](gunnery.md). Without it, or with `--offline`, the coded
+  rules command her.
 - `--replay file`: play back a recorded game, then carry on. See
   [Recording, replay and the journal](recording.md).
 - `--no-journal`: do not write the journal of what you typed.

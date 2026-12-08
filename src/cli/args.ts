@@ -1,6 +1,6 @@
 import { AUTO_PAUSE_MODES, type AutoPause } from "../time/controller.ts";
 
-/** `npm run game [level] [--seed N] [--autopause normal|aggressive|off] [--no-autopause] [--dev] [--viz [port]] [--replay file] [--offline] [--no-journal] [--station exercise] [--save name] [--no-save]` (npm start takes the same). With no level, the level menu. */
+/** `npm run game [level] [--seed N] [--autopause normal|aggressive|off] [--no-autopause] [--dev] [--viz [port]] [--replay file] [--offline] [--no-journal] [--station exercise] [--save name] [--no-save] [--live-captain]` (npm start takes the same). With no level, the level menu. */
 export interface Args {
   /** The level to start at once; null shows the level menu (docs/design/level-menu.md). */
   scenario: string | null;
@@ -17,12 +17,18 @@ export interface Args {
   station: string | null;
   /** Working up: the save that keeps her progress, saves/<name>.json; null keeps none (--no-save). */
   save: string | null;
+  /**
+   * The sham fight: Jev, and Claude when Jev is unsure, command the other ship instead of the coded
+   * rules (the-opposing-captain.md, P7). Paid, with keys; off by default until the captain's corpus
+   * has been labelled and Jev found to agree (P7's gate).
+   */
+  liveCaptain: boolean;
 }
 
 export const DEFAULT_VIZ_PORT = 5174;
 
 export function parseArgs(argv: string[]): Args {
-  const args: Args = { scenario: null, seed: 1, autoPause: "normal", dev: false, viz: null, replay: null, offline: false, journal: true, station: null, save: "captain" };
+  const args: Args = { scenario: null, seed: 1, autoPause: "normal", dev: false, viz: null, replay: null, offline: false, journal: true, station: null, save: "captain", liveCaptain: false };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i]!;
     if (a === "--seed") args.seed = Number(argv[++i]);
@@ -33,6 +39,7 @@ export function parseArgs(argv: string[]): Args {
       args.autoPause = mode;
     } else if (a === "--dev") args.dev = true;
     else if (a === "--offline") args.offline = true;
+    else if (a === "--live-captain") args.liveCaptain = true;
     else if (a === "--no-journal") args.journal = false;
     else if (a === "--replay") args.replay = argv[++i] ?? null;
     else if (a === "--station") args.station = argv[++i] ?? null;

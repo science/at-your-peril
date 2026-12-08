@@ -3,6 +3,23 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-07 (the opposing captain, P6 and P7 built: what was decided in the building)
+
+- **The captain's eye leaves out his mind and the prediction ghost,** on the chart, in the panel
+  and in the inspector. The page's pictures for the play harness are taken under it, so an agent
+  playing from them sees what a player would.
+- **Jev's options are shuffled by a hash of the decision, not by the captain's dice,** so that
+  attaching a live mind does not change the world's chance. His answer is still drawn with his dice.
+- **Jev and Claude are asked only his strategy and his plan.** The sail, aim and fire within a
+  plan stay with his coded routines until the corpus shows them choosing badly.
+- **Claude gets the brief and the doctrine case in one request,** with the same closed list of
+  options, and answers with weights; Jev is asked each way separately, for the corpus to compare.
+- **Live play is opt-in, `--live-captain`,** and stays so until the user has labelled the corpus's
+  close calls and judged Jev's agreement good enough (P7's gate). It attaches to any level; with no
+  captain aboard it is never asked.
+- **Both ships' captains go into the corpus,** because the coded captain commands either ship in
+  the matches to come.
+
 ## 2026-12-07 (gunnery D8, D10, D11 built: what was decided in the building)
 
 - **The sham fight is part 3 of working up,** after the hoy and the cutter: the great guns at a
