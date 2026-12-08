@@ -9,6 +9,7 @@ import { APOLLO } from "../../src/ship/classes/apollo.ts";
 import { carryAway } from "../../src/ship/ship.ts";
 import { THAMES } from "../../src/ship/classes/thames.ts";
 import { engaged, sail } from "./support.ts";
+import { bodyOf, strikes } from "../../src/ballistics/strike.ts";
 
 /** A strike on the target as shot.ts reports it: from our ship's number-7 starboard gun unless told. */
 function struck(w: World, part: Record<string, unknown>, o: { speed?: number; shot?: string; gun?: string } = {}) {
@@ -44,6 +45,42 @@ describe("whether a ball goes through (gunnery.md, D8)", () => {
   });
 });
 
+/** A point `ahead` m before her midships and `across` m to starboard, `z` m up, in the world. */
+function inHerFrame(v: Vessel, ahead: number, across: number, z: number) {
+  const h = (v.ship.heading * Math.PI) / 180;
+  return { x: v.ship.x + ahead * Math.sin(h) + across * Math.cos(h), y: v.ship.y + ahead * Math.cos(h) - across * Math.sin(h), z };
+}
+
+describe("where a ball enters, and whether it goes through (raking-fire.md, R1)", () => {
+  it("glances off planks struck at a shallow slant, and does no harm; a steeper ball is ruled by the oak", () => {
+    const w = engaged({ south: 300 }), v = target(w);
+    const glanced = rule(w, v, struck(w, { ...side(), inc: 75 }) as never)!;
+    expect(glanced.kind).toBe("glanced");
+    expect(glanced.men).toBe(0);
+    expect(menOut(v)).toBe(0);
+    expect(rule(w, v, struck(w, { ...side(), inc: 60 }) as never)!.kind).toBe("through");
+  });
+
+  it("goes in at her thin, flat stern nearly always, and at her massive, rounded bow seldom", () => {
+    const w = engaged({ south: 300 }), v = target(w);
+    const body = bodyOf(v.cls, v.ship);
+    let ahead = 0, astern = 0, lines = 0;
+    for (let across = -4; across <= 4; across++) {
+      lines++;
+      for (const dir of [1, -1]) {
+        const from = inHerFrame(v, dir * 200, across, 2.2), to = inHerFrame(v, -dir * 200, across, 2.2);
+        const st = strikes(body, from, to, { radius: 0, pellets: 1 })[0]!;
+        expect(st.part).toBe("hull");
+        const r = rule(w, v, struck(w, st as never, { speed: 380 }) as never)!;
+        if (r.kind === "through") { if (dir > 0) ahead++; else astern++; }
+      }
+    }
+    expect(astern).toBe(lines);
+    expect(ahead).toBeLessThanOrEqual(lines / 3);
+    expect(scantlingsOf(APOLLO).bow).toBeGreaterThan(scantlingsOf(APOLLO).side);
+  });
+});
+
 describe("what a ball through her does", () => {
   it("puts men out among the gun crews nearest the place struck, and thins their numbers", () => {
     const w = engaged({ south: 300 }), v = target(w);
@@ -63,7 +100,7 @@ describe("what a ball through her does", () => {
     let side = 0, raking = 0;
     for (let i = 0; i < 30; i++) {
       side += rule(a, target(a), struck(a, { part: "hull", face: "side", side: "larboard", u: 0, z: 2.2, below: false, raking: false }) as never)!.men;
-      raking += rule(b, target(b), struck(b, { part: "hull", face: "stern", side: "starboard", u: -20, z: 2.2, below: false, raking: true }) as never)!.men;
+      raking += rule(b, target(b), struck(b, { part: "hull", face: "stern", side: "starboard", u: -20, z: 2.2, below: false, raking: true, inc: 0 }) as never)!.men;
     }
     expect(raking).toBeGreaterThan(side * 2);
   });
@@ -96,7 +133,7 @@ describe("what a ball through her does", () => {
 
   it("shoots away her wheel: she steers by relieving tackles until it is repaired", () => {
     const w = engaged({ south: 300 }), v = target(w);
-    for (let i = 0; i < 60 && !v.rulings?.wheel; i++) rule(w, v, struck(w, { part: "hull", face: "stern", side: "starboard", u: -20, z: 2, below: false, raking: true }) as never);
+    for (let i = 0; i < 60 && !v.rulings?.wheel; i++) rule(w, v, struck(w, { part: "hull", face: "stern", side: "starboard", u: -20, z: 2, below: false, raking: true, inc: 0 }) as never);
     expect(v.rulings!.wheel).toBeDefined();
     stepRulings(w, []);
     expect(v.ship.steering).toBe(0.1);
@@ -190,5 +227,13 @@ describe("the rulings in a fight", () => {
     const gun = (ours: boolean) => describeEvent({ t: w.t, type: "Ruled", significance: 1, data: { ours, name: "Target", men: 0, through: 0, lodged: 0, guns: ["upper-starboard-5"] } }, w);
     expect(gun(true)).toBe("Umpire: Our number five gun of the starboard battery ruled dismounted.");
     expect(gun(false)).toBe("Umpire: Her number five gun of the starboard battery ruled dismounted.");
+  });
+
+  it("says when shot glanced off, ours or hers (raking-fire.md, R1)", () => {
+    const w = engaged({ south: 280 });
+    const say = (ours: boolean, through: number) => describeEvent({ t: w.t, type: "Ruled", significance: 1, data: { ours, name: "Target", men: 0, through, lodged: 0, glanced: 2 } }, w);
+    expect(say(false, 0)).toBe("Umpire: Two shot glanced off the Target without going in, sir.");
+    expect(say(false, 1)).toBe("Umpire: I make it one shot through the Target's side, sir. Two more glanced off.");
+    expect(say(true, 0)).toBe("Umpire: Two of her shot ruled glanced off our timbers, sir: not through.");
   });
 });

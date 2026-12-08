@@ -7,6 +7,10 @@ import { describe, expect, it } from "vitest";
 import { bodyOf, CANVAS, markStrikes, strikes } from "../../src/ballistics/strike.ts";
 import { APOLLO } from "../../src/ship/classes/apollo.ts";
 import { createShip, mastStation } from "../../src/ship/ship.ts";
+import type { Strike } from "../../src/ballistics/strike.ts";
+
+/** The angle from square on at which a strike met her hull. */
+const incOf = (s: Strike | undefined) => (s?.part === "hull" ? s.inc : NaN);
 
 /** The Apollo at the origin, heading north (her starboard side to the east), heeled `heel` degrees. */
 function apollo(preset = "plain sail", heel = 0) {
@@ -31,6 +35,26 @@ describe("what a shot strikes", () => {
   it("rakes her from astern: in at her stern, down her length", () => {
     const hits = strikes(apollo(), { x: 0, y: -80, z: 3 }, { x: 0, y: 80, z: 3 }, ONE);
     expect(hits[0]).toMatchObject({ part: "hull", face: "stern", raking: true });
+  });
+
+  it("meets her rounded bow at a slant from dead ahead, and her transom square on from dead astern (raking-fire.md, R1)", () => {
+    const ahead = strikes(apollo(), { x: 0, y: 80, z: 2.5 }, { x: 0, y: -80, z: 2.5 }, ONE)[0]!;
+    expect(ahead).toMatchObject({ part: "hull", face: "bow", raking: true });
+    expect(incOf(ahead)).toBeGreaterThan(30);
+    const offCentre = strikes(apollo(), { x: 2.5, y: 80, z: 2.5 }, { x: 2.5, y: -80, z: 2.5 }, ONE)[0]!;
+    expect(incOf(offCentre)).toBeGreaterThan(incOf(ahead));
+    const astern = strikes(apollo(), { x: 1, y: -80, z: 2.5 }, { x: 1, y: 80, z: 2.5 }, ONE)[0]!;
+    expect(astern).toMatchObject({ part: "hull", face: "stern" });
+    expect(incOf(astern)).toBeLessThan(3);
+    const abeam = strikes(apollo(), { x: 60, y: 0, z: 2 }, { x: -60, y: 0, z: 2 }, ONE)[0]!;
+    expect(incOf(abeam)).toBeLessThan(3);
+  });
+
+  it("follows her waterline plan: a shot from ahead wide of her rounded bow meets her side at a glancing slant, not a square bow", () => {
+    const hit = strikes(apollo(), { x: 5.5, y: 80, z: 2.5 }, { x: 5.5, y: -80, z: 2.5 }, ONE)[0]!;
+    expect(hit).toMatchObject({ part: "hull" });
+    expect(hit.u).toBeLessThan(APOLLO.hull.lwl * 0.3);
+    expect(incOf(hit)).toBeGreaterThan(70);
   });
 
   it("passes through her sails above the rail, and strikes nothing above her rig", () => {

@@ -749,7 +749,7 @@ const GROUP_NAME: Record<string, string> = { fore: "fore braces", main: "main br
  * learns the range at which his shot cannot pierce her.
  */
 function rulingWords(d: Record<string, unknown>): string | null {
-  const men = Number(d.men), through = Number(d.through), lodged = Number(d.lodged);
+  const men = Number(d.men), through = Number(d.through), lodged = Number(d.lodged), glanced = Number(d.glanced ?? 0);
   const guns = (d.guns as string[]) ?? [], away = (d.away as string[]) ?? [], cut = (d.cut as string[]) ?? [];
   const masts = [...new Map(((d.masts as { mast: string; away: boolean }[]) ?? []).map((m) => [m.mast, m])).values()]; // the worst of each mast: shot away after wounded
   const parts: string[] = [];
@@ -762,12 +762,14 @@ function rulingWords(d: Record<string, unknown>): string | null {
     if (d.wheel) parts.push("Our wheel ruled shot away, sir: rigging the relieving tackles.");
     if (d.leaks) parts.push(`${cap(countWords(Number(d.leaks)))} shot ruled below the water: a leak noted.`);
     if (!parts.length && lodged) parts.push(`${lodged === 1 ? "Her shot" : `${cap(countWords(lodged))} of her shot`} ruled lodged in our side, sir: not through.`);
+    else if (!parts.length && glanced) parts.push(`${glanced === 1 ? "Her shot" : `${cap(countWords(glanced))} of her shot`} ruled glanced off our timbers, sir: not through.`);
     else if (!parts.length && d.holed) parts.push("Our canvas ruled holed, sir.");
     return parts.length ? `Umpire: ${parts.join(" ")}` : null;
   }
   const name = `the ${d.name}`;
   if (through) parts.push(`I make it ${countWords(through)} shot through ${name}'s side${d.raking ? ", raking her" : ""}, sir.`);
   if (lodged) parts.push(through ? `${cap(countWords(lodged))} more lodged without going through.` : `${cap(countWords(lodged))} shot lodged in ${name}'s side without going through, sir.`);
+  if (glanced) parts.push(through || lodged ? `${cap(countWords(glanced))} more glanced off.` : `${cap(countWords(glanced))} shot glanced off ${name} without going in, sir.`);
   if (men) parts.push(`I rule ${countWords(men)} of her people out of action.`);
   for (const g of guns) parts.push(`${gunName(g).replace(/^the /, "Her ")} ruled dismounted.`);
   for (const s of away) parts.push(`Her ${SAIL_NAME(s)} is ruled shot away.`);

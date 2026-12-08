@@ -20,6 +20,7 @@
  * the face struck, counted as the share of the circle's square that overlaps it.
  */
 import { effectiveSailArea, mastStation } from "../ship/ship.ts";
+import { hullOutline } from "../ship/outline.ts";
 import type { GunSide } from "../ship/guns.ts";
 import type { MastId, ShipClass, ShipState } from "../ship/types.ts";
 import type { P3 } from "./flight.ts";
@@ -30,6 +31,8 @@ const SQUARE_ASPECT = 1.6;
 const BELLY = { square: 1.5, "fore-aft": 0.75 };
 const MAST_HALF = 0.35;
 const RAKING = 25;
+/** Edges of her plan whose middle lies forward of this share of her length are her bow. */
+const BOW_FROM = 0.25;
 
 /** A box in her frame: centred at (u, w), turned by `angle` (deg from her centre line), `ha` along and `hn` across, from z0 to z1. */
 interface Box { u: number; w: number; angle: number; ha: number; hn: number; z0: number; z1: number }
@@ -40,12 +43,15 @@ export interface Body {
   heading: number;
   heel: number;
   hull: Box;
+  /** Her waterline plan (outline.ts), in her frame, counter-clockwise: the hull's true shape for where a shot strikes. */
+  plan: [number, number][];
   sails: (Box & { id: string; mast: MastId })[];
   masts: (Box & { id: MastId })[];
 }
 
 export type Strike =
-  | { part: "hull"; face: "side" | "bow" | "stern" | "deck"; side: GunSide; u: number; z: number; below: boolean; raking: boolean; pellets: number }
+  /** `inc`: the angle (deg) between the ball's line and square on to the face it struck; 0 for her deck, ruled flat. */
+  | { part: "hull"; face: "side" | "bow" | "stern" | "deck"; side: GunSide; u: number; z: number; below: boolean; raking: boolean; inc: number; pellets: number }
   | { part: "sail"; sail: string; mast: MastId; u: number; z: number; pellets: number }
   | { part: "mast"; mast: MastId; u: number; z: number; pellets: number };
 
@@ -67,6 +73,7 @@ export function bodyOf(cls: ShipClass, ship: ShipState): Body {
   return {
     x: ship.x, y: ship.y, heading: ship.heading, heel: ship.heel,
     hull: { u: 0, w: 0, angle: 0, ha: lwl / 2, hn: beam / 2, z0: -draught, z1: freeboard },
+    plan: hullOutline(lwl, beam),
     sails, masts,
   };
 }
@@ -140,6 +147,40 @@ function entry(box: Box, a: P3, b: P3, grow: number): { s: number; face: "x" | "
   return lo > 0 ? { s: lo, face } : null; // entering only: a piece that starts inside was counted as it entered
 }
 
+/**
+ * Where along a→b (0 to 1) the piece enters her hull: her plan, grown by `grow`, carried from her keel
+ * to her rail. `edge` is the index of the plan's edge it came in by (from point `edge` to the next), or
+ * -1 for her deck or keel; `normal` that edge's outward normal. Null if it does not enter.
+ */
+function planEntry(body: Body, a: P3, b: P3, grow: number): { s: number; edge: number; normal: [number, number] } | null {
+  const pts = body.plan, d = { x: b.x - a.x, y: b.y - a.y, z: b.z - a.z };
+  let lo = 0, hi = 1, edge = -1, normal: [number, number] = [0, 0];
+  const clip = (num: number, den: number, which: number, n: [number, number]): boolean => {
+    // Inside where num + s·den <= 0.
+    if (Math.abs(den) < 1e-12) return num <= 0;
+    const s = -num / den;
+    if (den < 0) { if (s > lo) { lo = s; edge = which; normal = n; } } else hi = Math.min(hi, s);
+    return lo <= hi;
+  };
+  for (let i = 0; i < pts.length; i++) {
+    const [x0, y0] = pts[i]!, [x1, y1] = pts[(i + 1) % pts.length]!;
+    const ex = x1 - x0, ey = y1 - y0, len = Math.hypot(ex, ey);
+    if (len < 1e-9) continue;
+    const n: [number, number] = [ey / len, -ex / len];
+    if (!clip(n[0] * (a.x - x0) + n[1] * (a.y - y0) - grow, n[0] * d.x + n[1] * d.y, i, n)) return null;
+  }
+  if (!clip(a.z - body.hull.z1 - grow, d.z, -1, [0, 0])) return null;
+  if (!clip(body.hull.z0 - grow - a.z, -d.z, -1, [0, 0])) return null;
+  return lo > 0 ? { s: lo, edge, normal } : null;
+}
+
+/** Which face an edge of her plan is: the transom, her bow (forward of BOW_FROM of her length) or her side. */
+function edgeFace(body: Body, i: number): "side" | "bow" | "stern" {
+  const pts = body.plan, [x0] = pts[i]!, [x1] = pts[(i + 1) % pts.length]!, half = body.hull.ha;
+  if (Math.abs(x0 + half) < 1e-6 && Math.abs(x1 + half) < 1e-6) return "stern";
+  return (x0 + x1) / 2 > BOW_FROM * 2 * half ? "bow" : "side";
+}
+
 /** The share of a circle of `r` about (c1, c2), taken as its square, that falls within the face [a0,a1]×[b0,b1]. */
 function share(c1: number, c2: number, r: number, a0: number, a1: number, b0: number, b1: number): number {
   if (r <= 0) return 1;
@@ -159,15 +200,21 @@ export function strikes(body: Body, from: P3, to: P3, cone: { radius: number; pe
   const balls = (frac: number) => (r > 0 ? Math.round(cone.pellets * frac) : cone.pellets);
   const above = (s: number) => from.z + (to.z - from.z) * s >= 0;
 
-  const hull = entry(body.hull, a, b, r);
+  const hull = entry(body.hull, a, b, r) && planEntry(body, a, b, r);
   if (hull && above(hull.s)) {
-    const p = lerp(a, b, hull.s), du = b.x - a.x, dw = b.y - a.y;
-    const face = hull.face === "x" ? (p.x > 0 ? "bow" : "stern") : hull.face === "z" ? "deck" : "side";
-    const h = body.hull;
-    const frac = face === "side" ? share(p.x, p.z, r, -h.ha, h.ha, 0, h.z1) : face === "deck" ? share(p.x, p.y, r, -h.ha, h.ha, -h.hn, h.hn) : share(p.y, p.z, r, -h.hn, h.hn, 0, h.z1);
+    const p = lerp(a, b, hull.s), du = b.x - a.x, dw = b.y - a.y, dz = b.z - a.z;
+    const h = body.hull, transom = Math.max(...body.plan.filter(([x]) => x <= -h.ha + 1e-6).map(([, y]) => y));
+    const face = hull.edge < 0 ? "deck" : edgeFace(body, hull.edge);
+    const frac = face === "side" ? share(p.x, p.z, r, -h.ha, h.ha, 0, h.z1) : face === "deck" ? share(p.x, p.y, r, -h.ha, h.ha, -h.hn, h.hn)
+      : face === "stern" ? share(p.y, p.z, r, -transom, transom, 0, h.z1) : share(p.y, p.z, r, -h.hn, h.hn, 0, h.z1);
     const n = balls(frac);
     const along = Math.atan2(Math.abs(dw), Math.abs(du)) / RAD;
-    if (n > 0) found.push({ s: hull.s, stops: true, strike: { part: "hull", face, side: p.y >= 0 ? "starboard" : "larboard", u: p.x, z: p.z, below: p.z < 0, raking: (face === "bow" || face === "stern") && along < RAKING, pellets: n } });
+    let inc = 0;
+    if (hull.edge >= 0) {
+      const [nx, ny] = hull.normal, len = Math.hypot(du, dw, dz);
+      inc = Math.acos(Math.min(1, Math.max(-1, -(du * nx + dw * ny) / len))) / RAD;
+    }
+    if (n > 0) found.push({ s: hull.s, stops: true, strike: { part: "hull", face, side: p.y >= 0 ? "starboard" : "larboard", u: p.x, z: p.z, below: p.z < 0, raking: (face === "bow" || face === "stern") && along < RAKING, inc, pellets: n } });
   }
   for (const m of body.masts) {
     const e = entry(m, a, b, r);

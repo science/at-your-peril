@@ -46,16 +46,25 @@ export function penetration(diameter: number, speed: number): number {
   return PENETRATION * diameter * Math.pow(Math.max(0, speed) / PEN_SPEED, PEN_POWER);
 }
 
-/** The oak's thickness (m) at each place (ESTIMATES: Steel not read). */
-export interface Scantlings { side: number; bulwark: number; stern: number; deck: number }
+/**
+ * The oak's thickness (m) at each place (ESTIMATES: Steel not read). The bow below the upper deck is
+ * her stem, apron, knightheads and hawse timbers: Douglas's "great masses of timber at her bow".
+ */
+export interface Scantlings { side: number; bow: number; bulwark: number; stern: number; deck: number }
 const SCANTLINGS: Record<string, Scantlings> = {
-  apollo: { side: 0.42, bulwark: 0.12, stern: 0.10, deck: 0.10 },
-  thames: { side: 0.38, bulwark: 0.12, stern: 0.10, deck: 0.10 },
+  apollo: { side: 0.42, bow: 0.60, bulwark: 0.12, stern: 0.10, deck: 0.10 },
+  thames: { side: 0.38, bow: 0.54, bulwark: 0.12, stern: 0.10, deck: 0.10 },
 };
-/** A class with none of its own: a side by her beam (an Apollo's 0.42 m at 11.7 m broad). */
+/** A class with none of its own: a side and bow by her beam (an Apollo's 0.42 m and 0.60 m at 11.7 m broad). */
 export function scantlingsOf(cls: ShipClass): Scantlings {
-  return SCANTLINGS[cls.id] ?? { side: 0.42 * (cls.hull.beam / 11.68), bulwark: 0.12, stern: 0.10, deck: 0.10 };
+  const k = cls.hull.beam / 11.68;
+  return SCANTLINGS[cls.id] ?? { side: 0.42 * k, bow: 0.60 * k, bulwark: 0.12, stern: 0.10, deck: 0.10 };
 }
+/**
+ * A ball meeting the planks at less than this angle (deg) to their face glances off (raking-fire.md,
+ * R1; ESTIMATE: Douglas gives 25 degrees for iron plate, and oak takes a ball's bite better).
+ */
+export const GLANCE = 20;
 
 /** The weight (lb) of one ball of the shot fired: a single ball, or one of grape's nine or canister's half-pound balls. */
 function ballLb(gunLb: number, shot: ShotKind): number {
@@ -99,8 +108,8 @@ export const BEATEN_MEN = 1 / 3, BEATEN_GUNS = 0.5;
 export interface Ruling {
   t: number;
   by: string;
-  /** "lodged": it did not go through. */
-  kind: "through" | "lodged" | "sail" | "mast";
+  /** "lodged": it did not go through; "glanced": it struck the planks too slantingly to bite. */
+  kind: "through" | "lodged" | "glanced" | "sail" | "mast";
   raking?: boolean;
   men: number;
   gun?: string;
@@ -208,10 +217,12 @@ export function rule(world: World, v: Vessel, s: Struck): Ruling | null {
     const face = String(s.face), u = Number(s.u), z = Number(s.z), side = s.side as GunSide, raking = !!s.raking;
     const { upper, spar } = decks(cls), sc = scantlingsOf(cls);
     const deck: "upper" | "spar" | "low" = z >= spar ? "spar" : z >= upper ? "upper" : "low";
-    const thick = face === "stern" ? sc.stern : face === "deck" ? sc.deck : deck === "spar" ? sc.bulwark : sc.side;
-    // The angle it strikes at: its line from where it was fired against the face's outward normal.
+    const thick = face === "stern" ? sc.stern : face === "deck" ? sc.deck : deck === "spar" ? sc.bulwark : face === "bow" ? sc.bow : sc.side;
+    // The angle it strikes at, from square on: as strike.ts measured it against the true face, or else
+    // its line from where it was fired against the face's outward normal.
     const normal = face === "bow" ? v.ship.heading : face === "stern" ? v.ship.heading + 180 : v.ship.heading + (side === "starboard" ? 90 : -90);
-    const inc = face === "deck" ? 0 : Math.min(75, Math.abs(norm180(bearingTo(v.ship, s.from) - normal)));
+    const inc = face === "deck" ? 0 : typeof s.inc === "number" ? s.inc : Math.abs(norm180(bearingTo(v.ship, s.from) - normal));
+    if (inc > 90 - GLANCE) { const x = { ...base, kind: "glanced" as const }; r.log.push(x); return x; }
     const through = penetration(d, s.speed) >= thick / Math.cos((inc * Math.PI) / 180);
     if (!through) { const x = { ...base, kind: "lodged" as const }; r.log.push(x); return x; }
     const mean = multi ? SPLINTERS.ball * pellets : raking || face === "stern" ? SPLINTERS.raking : deck === "spar" ? SPLINTERS.bulwark : deck === "low" ? SPLINTERS.low : SPLINTERS.side;
@@ -377,6 +388,7 @@ export function stepRulings(world: World, struck: readonly GameEvent[]): { ours:
 /** One step's rulings on a ship, summed, as her umpire reports them. */
 function rulingsEvent(world: World, v: Vessel, fresh: Ruling[]): GameEvent {
   const through = fresh.filter((x) => x.kind === "through").length, lodged = fresh.filter((x) => x.kind === "lodged").length;
+  const glanced = fresh.filter((x) => x.kind === "glanced").length;
   const men = fresh.reduce((n, x) => n + x.men, 0);
   const guns = fresh.filter((x) => x.gun).map((x) => x.gun!);
   const away = fresh.filter((x) => x.kind === "sail" && x.away).map((x) => x.sail!);
@@ -389,7 +401,7 @@ function rulingsEvent(world: World, v: Vessel, fresh: Ruling[]): GameEvent {
   const significance = ours ? (heavy ? 2 : 1) : 1;
   return {
     t: world.t, type: "Ruled", significance,
-    data: { on: v.id, name: v.ship.name, ours, through, lodged, men, guns, away, holed, cut, masts, wheel, leaks, raking, heavy, by: [...new Set(fresh.map((x) => x.by))] },
+    data: { on: v.id, name: v.ship.name, ours, through, lodged, glanced, men, guns, away, holed, cut, masts, wheel, leaks, raking, heavy, by: [...new Set(fresh.map((x) => x.by))] },
   };
 }
 
