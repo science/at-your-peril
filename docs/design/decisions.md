@@ -3,6 +3,29 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-08 (raking fire: the user's answers, plan in `raking-fire.md`)
+
+- **A ball that goes through does harm on a continuous scale with its angle,** from the side
+  shot's 2.5 men abeam to 7.5 along her length, from ahead or astern. The plan proposes scaling by
+  the length of deck the ball crosses (a question still open).
+- **A ball at a slant penetrates less, and glances off at a shallow enough angle.** A shot from
+  ahead goes through seldom, for the bow's masses of timber and its rounded shoulders (Douglas:
+  raking "by the head" needs single shot and full charges "to break through the great masses of
+  timber at her bow"), and is devastating when it does.
+- **A shot sweeps a deck only when its line runs along that deck.** Fired upward into a deck from
+  below, it crosses it at a slant and does not sweep it.
+- **Raking dismounts guns; her captain loads grape when it is right.**
+- **Masts: wounds keep adding up as now, and the game is measured** to see whether masts fall too
+  quickly.
+- **Each kind of shot by its purpose:** chain does much less to masts than round shot and much
+  more to rigging and sails; grape almost nothing to masts, more to rigging than round shot but
+  much less than chain, and very little to sails.
+- **Loadouts wait for milestone 2, step 6** (`roadmap.md`): round and grape, double shot as the
+  period used it, triple shot, reduced charges, and the first lieutenant proposing a loadout as
+  options. Overcharging with powder was researched and is left out: Douglas found no gain past a
+  third of the shot's weight, only recoil, and the period's overloading was of shot.
+- **Repairs to sails in action go to milestone 2, step 7** (damage).
+
 ## 2026-12-08 (recovering the boat: the officers speak of the ship's way)
 
 The user's answers to six proposals (`recovering-the-boat.md`).

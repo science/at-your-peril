@@ -1,23 +1,37 @@
-# Raking fire: the ball's path through her, guns dismounted along it, and her choice of shot
+# Raking fire: where a ball enters, how far it sweeps, and what each shot does
 
-Status: **proposed** (2026-12-08), waiting on the user's go-ahead and the decisions at the end. It
-amends the umpires' rulings (`gunnery.md`, D8, `src/orders/rulings.ts`) and the opposing captain's
-routines (`the-opposing-captain.md`, `src/orders/routines.ts`). Steps R1 to R6.
+Status: **proposed** (2026-12-08), revised with the user's answers the same day. It waits on the
+user's go-ahead and the three questions at the end. It amends the umpires' rulings (`gunnery.md`,
+D8, `src/orders/rulings.ts`), where a shot strikes (`src/ballistics/strike.ts`) and the opposing
+captain's routines (`the-opposing-captain.md`, `src/orders/routines.ts`). Steps R1 to R7.
 
 ## Why
 
-The user asked whether the damage model treats raking fire, from ahead or astern, as worse than
-fire into the side. The way to lose a fight quickly should be to fall into irons with the enemy
-close astern and take her broadside, perhaps of grape, through the stern. The user asked for four
-things:
+The user asked whether the damage model makes raking fire, from ahead or astern, worse than fire
+into the side. The way to lose a fight quickly should be to fall into irons with the enemy close
+astern and take her broadside, perhaps of grape, through the stern. The user's requests and
+answers (2026-12-08):
 
-1. A raking ball should dismount guns.
-2. The *Circe* should load grape when it is the right shot.
-3. Round shot should be able to wound and bring down masts: rarely, but really.
-4. The ball's length of travel through her should be modelled. A ball along her length has far
-   more deck to cross, and far more men, guns and masts in its way, than one across her beam.
-
-The user also asked for chain shot, damage to sails and repairs to sails to go on the roadmap.
+1. **Harm by angle.** A ball that goes through should do harm on a continuous scale with the angle
+   it came in at. The scale runs from the side shot's figure (2.5 men) when it comes from abeam to
+   the raking figure (7.5) when it comes along her length, from ahead or astern.
+2. **A slanting ball penetrates less.** Physics and the record say a ball that strikes at a slant
+   has less penetrating force, and is more likely to glance off the planks. A shot from ahead
+   should go through less often, since the bow is massively built and rounded. When it does go
+   through, it is all the more devastating for crossing her whole length.
+3. **Sweeping a deck needs a level shot.** Any shot sweeping the gun deck or the quarterdeck is
+   devastating when its line runs along that deck, above all from ahead or astern. A shot fired
+   upward into a deck from below crosses it at a slant and does not sweep it.
+4. **Raking should dismount guns.**
+5. **Her captain should load grape** when it is the right shot.
+6. **Masts: rare but possible.** Round shot should be able to wound and bring down masts. The game
+   will measure whether masts fall too quickly.
+7. **Each shot by its purpose.** Chain should do much less to masts than round shot, and much more
+   to rigging and sails. Grape should do almost nothing to masts. It should do more to rigging than
+   round shot does, but much less than chain, and very little to sails.
+8. **On the roadmap, not now:** round and grape, and double shot, as loadouts; whether
+   overcharging guns was a tactic (researched below); the first lieutenant proposing loadouts; chain
+   shot's work on sails; repairs to sails in action.
 
 ## What the game does now
 
@@ -25,227 +39,300 @@ Measured over six coded sham fights (seeds 1 to 6, both ships coded, `engageOrde
 Apollo), and read from the code:
 
 - **A raking ball is a flat multiple, not a path.** A ball rakes her if it enters at the bow or
-  stern within 25 degrees of her centre line (`src/ballistics/strike.ts`). A ball through the
-  stern always counts as raking. The umpire then draws the men put out of action from a Poisson
-  distribution: on average 7.5 for a raking ball, against 2.5 through the side. The men are spread
+  stern within 25 degrees of her centre line (`strike.ts`). A ball through the stern always counts
+  as raking. The umpire then draws the men put out of action from a Poisson distribution on his own
+  random stream: on average 7.5 for a raking ball, against 2.5 through the side. The men are spread
   evenly over every gun crew on that deck. A ball through the side puts its men out among the crews
-  nearest the hole. The ball stops where it enters the hull. Nothing in the model follows it
-  inside.
-- **That multiple happens to be about right on average.** The Apollo is 41.5 m long on the
-  waterline and 11.7 m broad, a ratio of 3.5. So 3 times the men for 3.5 times the path is close.
-  But it is one figure for every raking line. A ball from right astern that runs the whole gun deck
-  counts the same as one that enters the quarter at 24 degrees and leaves by the side a third of
-  the way along. A ball at 26 degrees counts as an ordinary side shot.
+  nearest the hole. A ball at 26 degrees counts as a side shot. The ball stops where it enters.
+- **The hull is a box** for where a shot strikes: a flat bow, flat sides and a flat stern. So a
+  ball from dead ahead meets the bow square on, as if it were a transom. The game already has a
+  truer plan of the hull at the waterline, with a rounded bow and a transom stern
+  (`src/ship/outline.ts`). Only the collisions and the god view use it.
+- **Penetration.** How deep a ball goes into oak is set by its diameter and its speed when it
+  strikes. Against that, the oak's thickness is divided by the cosine of the angle from square on,
+  up to 75 degrees. Nothing glances off. A ball that does not go through lodges and does nothing.
+  The oak is 0.42 m in the side, 0.12 m in the bulwarks above the upper deck, 0.10 m at the stern
+  and 0.10 m in a deck. The bow is taken as side-thick.
 - **A raking ball never dismounts a gun.** Only a ball through the side can, with a 35% chance of
   dismounting a gun whose port is within 1.5 m of the hole.
-- **The stern is thin, the bow is not.** The oak is 0.10 m at the stern and 0.42 m in the side.
-  The bow is taken as side-thick, which suits the period: the bow was the strongest part of the
-  hull. The forecastle bulwark, the thin part forward, is 0.12 m.
-- **The wheel:** a ball through the stern, or through the quarterdeck bulwark aft, has a 15%
-  chance of shooting it away.
-- **Grape counts no worse for raking.** Each grape ball through her puts out 0.4 men on average,
-  raking or not. Raking only spreads them along the deck.
-- **Masts are already struck, and often.** Each mast is a box 0.7 m square from the rail to its
-  highest sail. A ball through one takes away its diameter over 0.6 m of the section's strength:
-  19% for a 12-pounder's ball, 22% for an 18-pounder's. Wounds add up, and a wounded section
-  carries away under the load of its sails, through the rig-loads model
-  (`src/sailing/rig-loads.ts`). No single round shot can fell a lower mast. Over the six fights
-  each ship took between 0 and 11 strikes on her masts. The Apollo's mainmast came down in 2 of the
-  6, seeds 3 and 4, both days when a careful *Circe* aimed at her rigging. Every section is the
-  same 0.7 m thick, so a topgallant mast is as hard to hit and as hard to cut as a lower mast. In
-  truth it is a third as thick.
-- **A raking ball cannot strike a mast.** A ball stops where it enters the hull, and the masts are
-  boxes only above the rail. So the lower masts, which stand in a line down the middle of the deck,
-  are never in a raking ball's way.
+- **The wheel:** a ball through the stern, or through the quarterdeck bulwark aft, has a 15% chance
+  of shooting it away.
+- **Masts are struck often.** Each mast is a box 0.7 m square from the rail to its highest sail. A
+  ball through one takes its diameter over 0.6 m from the section's strength: 19% for a
+  12-pounder's ball, 22% for an 18-pounder's. Wounds add up, and a wounded section carries away
+  under its sails (`src/sailing/rig-loads.ts`). No single round shot can fell a lower mast. Over the
+  six fights each ship took between 0 and 11 strikes on her masts. The Apollo's mainmast came down
+  in 2 of the 6, seeds 3 and 4, both days when a careful *Circe* aimed at her rigging. Every section
+  is the same 0.7 m, so a topgallant mast is as easy to hit and as hard to cut as a lower mast. In
+  truth it is a third as thick. A ball stops where it enters the hull, and the masts are boxes only
+  above the rail, so no raking ball can strike a mast.
+- **Each shot kind's harm.** The figures are for each ball that strikes. Grape is nine balls and
+  canister about two dozen, so their whole round counts many times:
+  - Mast: every kind wounds by its diameter over 0.6 m. Grape and canister wound at a fifth of
+    that. Chain and bar wound as round shot does.
+  - Sail holes, as a share of the sail's canvas: round 3%, double 6%, bar and chain 10%; grape 1%
+    and canister 0.5% for each ball. So a whole round of grape through a sail makes up to 9% holes,
+    nearly what chain makes.
+  - A brace or sheet cut, drawn only for a shot through a sail: round 10%, double 15%, bar and
+    chain 35%; grape 5% and canister 3% for each ball. So a whole round of grape cuts with about a
+    37% chance, more than chain.
 - **Raking is rare in coded play.** In the six fights the Apollo was raked by two balls and the
-  *Circe* by none. The change matters most for a player who gets caught in irons or crosses her
-  bow carelessly. It hardly moves par.
-- **Her captain fires only round shot.** He chooses his aim, at her hull if eager and at her
-  rigging if careful (`routines.ts`). He never changes the shot.
-- **Chain and bar shot already exist,** for the player: `load with chain`. They make three times a
-  round shot's holes in a sail and are three and a half times as likely to cut a brace or sheet.
-  They fly about four fifths of a round shot's range. Sails are holed, and shot away at 35% holes.
-  A sail shot away stays useless until the rulings are lifted at the retreat. Nothing in the game
-  bends a new sail in its place. That is already on the roadmap ("Sails and canvas", postponed by
-  the user on 2026-12-05). R6 brings it forward.
+  *Circe* by none. This work matters most for a player caught in irons, or one who crosses her bow
+  carelessly. It hardly moves par.
+- **Her captain fires only round shot.** He chooses his aim, at her hull if he is eager and at her
+  rigging if he is careful (`routines.ts`). He never changes the shot.
+- **The loads in the game:** round, double, bar, chain, grape and canister, all ordered by the
+  player (`load with chain`, `double shot your guns`). Double shot is already there: two balls at
+  0.54 of the speed, about half the range. Every long gun fires a full charge, a third of the
+  shot's weight; there is no reduced charge. Chain and bar carry about four fifths of round shot's
+  range. A sail shot away stays useless until the rulings are lifted at the retreat.
+
+## What the period says
+
+From Sir Howard Douglas, *A Treatise on Naval Gunnery* (5th edition, 1860; Internet Archive,
+`atreatiseonnava00douggoog`), the source the game's flight model already follows:
+
+- **The bow is the hardest place to get through.** "In all oblique and raking fire, single shot and
+  heavy charges, from all natures of ordnance, are required, particularly in raking a ship by the
+  head, in order to break through the great masses of timber at her bow, and penetrate into and
+  throughout the interior." The stern needs no such force.
+- **Slanting fire needs full charges.** Heavier guns may use a quarter of the shot's weight in
+  powder in direct broadside fire, "but in no case for raking or diagonal fire". Full charges are
+  required "in firing obliquely, or at great distances".
+- **Splinters and speed.** Some held that "the greatest ravages … [come] when the striking velocity
+  is just sufficient to penetrate". Douglas warns not to carry that too far, "because … there would
+  be no perforation at all in the event of the enemy being struck obliquely". So a slower ball was
+  thought to throw more splinters, but to fail at a slant.
+- **Glancing.** Douglas gives a shot glancing off iron plate struck at 25 degrees or less from its
+  surface. He gives no angle for oak. Oak takes a ball's bite better than iron, so it glances at a
+  shallower angle. The plan's figure (decision 2) is an ESTIMATE.
+- **Overcharging was not a tactic.** Beyond a third of the shot's weight "the recoil is increased in
+  a much higher ratio than the initial velocity", and "the advantage gained by using a charge
+  greater than one-third of the weight of the shot is unimportant, and does not compensate for the
+  inconvenient recoil". The period's overloading was of shot, not powder: "Seamen are prone to
+  overload their guns with shot in close action". Guns burst under it: old 24-pounders bored up to
+  a larger size burst double-shotted with 11 lb of powder, having stood 18 lb with a single shot.
+  The "double charges" of carronades were two projectiles, not two charges of powder. I found no
+  source for more powder than the service charge being used as a tactic.
+- **Double shot.** "It is, in general, only in direct broadside action at close quarters that
+  double-shotting should be applied." It sacrificed penetration: actions "might have terminated
+  differently had the projectiles, which only stuck in the side, gone" through. Balls "for at least
+  fifteen double-shotted rounds" were to be kept on deck, so the first broadsides were commonly
+  double-shotted.
+- **Round and grape** "range well together at a target, but they should not be used at a greater
+  distance than 150 yards, on account of their dispersion".
+- **Heel and grape.** "In fighting to leeward of an enemy, the inclination of his ship will expose
+  its deck so much to the effects of grape or case shot". Fighting to windward, her weather side
+  heels up and shows her bottom to round shot. The game models the second already (`strike.ts`).
+  The first is the deck face of her hull, which the new plan of her hull keeps.
 
 ## What changes, in brief
 
-- **The ball goes on inside her (R1).** A ball that pierces her side, bow, stern or bulwark keeps
-  its line inside the hull, on the deck it entered. It goes on until it leaves by another face, is
-  stopped by something it strikes, or runs out of speed. Along that path it meets the things on
-  that deck, each where it really stands: the guns and their crews, the lower masts, the capstan,
-  the wheel, and the officers and marines on the quarterdeck. The men put out of action are those
-  in its path, plus splinters from each piece of oak or iron it smashes. That replaces the flat
-  2.5 and 7.5. A raking ball does more harm because its path is longer and crowded, not because a
-  rule says so.
-- **Guns dismounted along the path (R2).** A gun whose carriage lies in the ball's path may be
-  dismounted, and the ball may stop there. A ball through the side meets the gun at its own port
-  or the gun beside it, as now. A ball down her length may meet several.
-- **Masts in the path, and masts by their real thickness (R3).** The lower masts become part of
-  the deck the ball crosses. Above the rail each mast section gets its own thickness, tapering
-  from the lower mast to the topgallant.
-- **Her choice of shot (R4).** Her captain loads grape inside a cable and a half, and round
-  beyond. A careful captain firing at the rigging loads chain within chain shot's reach. The new
-  shot takes effect at the guns' next loading, as it does for the player.
-- **The words and the god view (R5).** The umpire says what a rake did: "Two shot raked her
-  from aft: four guns dismounted along her deck, sir." In the god view, a ball's path inside her
-  is drawn on the hull outline, with what it struck.
-- **The roadmap (R6):** chain shot's damage to sails, and repairs to sails in action.
+- **R1. Where a ball enters, and whether it goes through.** The shot strikes her plan, not a box:
+  the rounded bow and the transom stern of `outline.ts`, raised to her rail. The slant is measured
+  against the true face where the ball struck. The bow gets its own thickness for its masses of
+  timber. A ball striking at a shallower angle to the face than the glancing angle glances off and
+  does no harm inside her. So a ball from ahead mostly meets the bow's rounded shoulders at a slant,
+  through thick timber, and seldom goes in. One from astern meets the flat, thin transom square on,
+  and nearly always goes in.
+- **R2. How far it sweeps, and the harm by that.** A ball that goes through has a sweep: the length
+  of its line inside her, level with the deck it entered on. The sweep is cut short where the ball
+  rises or falls out of the band of the deck where men stand, about 2 m high. That happens when the
+  ball's line slants relative to her deck: fired upward from a lower ship, falling at long range, or
+  with her heel. The men put out of action are the side shot's figure times the sweep over her
+  beam, held between 1 and 3 times. For round shot that is 2.5 to 7.5. It rises continuously with
+  the angle and applies to every kind of shot: a grape ball's 0.4 men scale the same way. The men
+  are put out among the crews whose guns lie along the sweep, not the whole deck.
+- **R3. Guns dismounted along the sweep.** Every gun whose carriage lies in the sweep may be
+  dismounted, one after another, and the ball may stop at one. A side shot keeps today's chance at
+  its own port.
+- **R4. Masts, rigging and each shot's purpose.** A raking sweep can wound the lower masts that
+  stand in it. Above the rail each section of a mast gets its own thickness. The rigging becomes a
+  target of its own, not only what a shot through a sail may cut. Each kind of shot gets one table
+  of what it does to masts, rigging and sails, by its whole round.
+- **R5. Her choice of shot.** Grape inside a cable and a half, round beyond it, and round whenever
+  she rakes, as Douglas says. A careful captain firing at the rigging loads chain within its reach.
+- **R6. The words, the god view and the guide.**
+- **R7. The roadmap and the record:** the loadouts, and repairs to sails in action.
 
 ## The model
 
-### The deck the ball crosses (R1)
+### R1: where a ball enters, and whether it goes through
 
-Each deck is laid out in her own frame, metres forward of midships and to starboard. All the
-figures are ESTIMATES, written into the class like her scantlings, until period plans are read:
+- **Her shape.** The hull for strikes is her waterline plan (`hullOutline`) carried straight up
+  from her keel to her rail. Where the ball meets an edge of the plan, that edge's outward normal
+  is the face's normal. Her deck stays flat on top. So a ball's slant is the angle between its line
+  and the true face: square on to her side abeam, glancing on the bow's shoulders, square on to the
+  transom.
+- **Thickness.** A new figure for the bow below the upper deck (ESTIMATE: 0.60 m, for the stem, the
+  apron, the knightheads and the hawse timbers), and 0.42 m for the side. The stern stays at
+  0.10 m and the bulwarks at 0.12 m. Each stays a figure of the class, like her other scantlings.
+- **Glancing.** A ball whose angle to the face is shallower than `GLANCE` glances off (ESTIMATE:
+  20 degrees, against Douglas's 25 for iron; decision 2). Otherwise the oak it must pass is the
+  thickness over the cosine of its angle from square on, as now, and it goes through if its
+  penetration is greater. A glancing ball strikes nothing more. It is ruled "glanced off" in the
+  log, beside "lodged".
 
-- **The decks' extent.** The upper deck runs her length. The quarterdeck and forecastle cover only
-  her after and fore parts, worked out from the guns on them. Between them is the waist, open above
-  the upper deck. A ball at quarterdeck height from astern crosses the quarterdeck, flies over the
-  waist and strikes the forecastle bulkhead.
-- **The guns.** Each carriage is a box about 1.8 m by 0.9 m, inboard of its port. A gun run out
-  sits further outboard than one run in.
-- **The crews.** Each gun pair's crew stands at the guns of the side engaged: the side cast loose
-  and run out, or midships if neither is. They fill an area about 3 m long and 3 m inboard of the
-  carriage. Their numbers are the quarter bill's, less the men already out. The sail trimmers, the
-  powder boys and the officers have their own areas: the quarterdeck for the officers and marines,
-  the gangways for the trimmers.
-- **The fixtures.** The lower masts (0.7 m round), the capstans, the pumps and the wheel, each at
-  its place along the centre line.
+### R2: the sweep, and the harm by it
 
-### What one ball does on its path
+- **The line inside her.** From where the ball enters, its line runs on in her frame: forward,
+  across and up. That takes in her heel and pitch, and the ball's own climb or fall. The sweep is
+  the length of that line inside her plan, until it leaves by another face.
+- **The deck's band.** The men on a deck stand in the 2 m above it (ESTIMATE). The sweep counts
+  only while the ball is in that band. A ball entering 1 m above the deck with a slope of one in
+  ten leaves the band after 10 m. So a gun fired upward into a deck from close below crosses it at
+  a slant and sweeps little of it. A ball running level along the deck sweeps all of it.
+- **How often the slope matters.** At the ranges ships fought at it is small. A gun 2 m lower than
+  the deck it fires into, at 200 m, slopes about one in a hundred, so the sweep is barely cut. The
+  slope matters alongside, within about a cable, against a taller ship, and with her heel or pitch.
+  The measure in R2's tests will show how much.
+- **The harm.** Men put out = the shot's side figure × (sweep ÷ her beam), held between 1 and 3
+  times the side figure. For round shot that is 2.5 men from abeam, 3.5 at 45 degrees and 7.5
+  along her length (decision 1). Grape and canister balls each scale the same way from their own
+  figure. The draw stays a Poisson distribution on the umpire's stream.
+- **Whom it strikes.** The men are put out among the groups whose places lie along the sweep: the
+  crews of the guns it passes, and the officers and marines if it crosses the quarterdeck aft. That
+  replaces the even spread over the whole deck for a raking ball, and the nearest crews for a side
+  shot.
+- **"Raking"** stays a word for the umpire's report and the officers' warning, for a ball within
+  25 degrees of her length. It no longer changes any figure.
 
-- **Speed.** A ball loses speed for each thing it pierces, in proportion to how much of its
-  penetration that thing used up: oak, a gun carriage or a mast. When nothing is left, it stops.
-  Piercing the stern's 0.10 m takes little speed. Piercing the side's 0.42 m takes most of a
-  long-range ball's speed, so it stops a few metres in, which is the period's experience.
-- **Men struck by the ball itself.** For each crowded area the path crosses, the expected number of
-  men struck is the area's men per square metre, times the path's length in it, times a band about
-  0.6 m wide (a man's breadth plus the ball's). The count is drawn from a Poisson distribution on
-  the umpire's own random stream, as now.
-- **Splinters.** Each piercing throws splinters among the men near it: at the hole in her side,
-  and again at each gun, mast or bulkhead the ball smashes. The figure for each is set so that a
-  ball through the side, on average over the sham fight's lines of fire, still puts about 2.5 men
-  out (decision 1).
-- **Grape.** Each grape ball follows its own line inside her as round shot does. Grape is small and
-  mostly stops in the first thing it hits. So through the side it does what it does now, and
-  through the stern it sweeps the quarterdeck or the gun deck. That gives grape its real raking
-  effect without a rule of its own.
-- **Raking** stays a word, for the umpire's report and the officers' warning ("she's raking us").
-  It no longer changes any figure.
+### R3: guns dismounted along the sweep
 
-### Guns dismounted (R2)
+- A gun's carriage lies in the sweep if the ball's line passes within about a metre of it (ESTIMATE:
+  half a carriage's breadth and half a ball's). Each such gun, in order along the sweep, is
+  dismounted with a chance (ESTIMATE: 35%, today's figure for a side shot). A ball that dismounts a
+  gun stops there half the time (ESTIMATE), or goes on with half its speed.
+- A side shot crosses the gun at its own port, or the one beside it, much as today. A raking ball
+  along one side's guns can dismount several, one after another.
+- Grape and canister dismount nothing, as now.
 
-A carriage in the path is struck. A ball with speed left dismounts it with a chance set by its
-weight (ESTIMATE: 60% for a 12-pounder ball or larger). It then stops, or deflects and goes on with
-half its speed. A ball through the side may dismount the gun at its own port, or the gun beside it.
-That rate is set to stay close to today's 35% (decision 1). A raking ball can dismount several
-guns, one after another down the deck. Grape and canister dismount nothing, as now.
+### R4: masts, rigging and each shot's purpose
 
-### Masts (R3)
+- **Lower masts in the sweep.** A sweep that passes within half a mast's breadth of a lower mast
+  wounds it, as above the rail. A round shot may stop there.
+- **Sections by their thickness.** Each section's box and the wound it takes use its own diameter
+  (ESTIMATES from Steel's rule, about an inch of diameter for each yard of length, worked out from
+  the class's own section heights): about 0.7 m for a frigate's lower mast, 0.45 m for a topmast and
+  0.25 m for a topgallant mast. A topgallant mast becomes harder to hit and easier to cut. A lower
+  mast still comes down only from wounds added up, or from the press of sail on a wounded mast.
+- **The rigging as a target.** Today a brace or sheet can be cut only by a shot through a sail. So
+  with the sails taken in for fighting, chain could cut nothing. Each mast gets a rigging box: the
+  shrouds and stays, as broad as the channels and the full height of the mast. A shot through it
+  draws for a cut whether or not it holes a sail.
+- **One table for each kind of shot, by its whole round** (ESTIMATES). When a round of grape or
+  canister strikes in part, the figure is shared among the balls that strike:
+  - **Round:** mast wound 1 (its diameter over the section's); rigging cut 10%; sail holes 3%.
+  - **Double:** each ball as round.
+  - **Bar:** mast wound 0.4; rigging cut 30%; sail holes 10%.
+  - **Chain:** mast wound 0.25; rigging cut 45%; sail holes 12%.
+  - **Grape:** mast wound 0.02 for the whole round; rigging cut 18%; sail holes 1%.
+  - **Canister:** mast wound 0.01; rigging cut 10%; sail holes 0.5%.
 
-- **Inside her:** a ball on the path that meets a lower mast wounds it, by its diameter over the
-  mast's diameter. It may stop there.
-- **Above the rail:** each section's box takes its own diameter, the same diameter that its wound
-  is measured against. The ESTIMATES come from the rule in Steel's *Elements of Mastmaking* (about
-  an inch of diameter for each yard of length), worked out from the class's own section heights:
-  roughly 0.7 m for a frigate's lower mast, 0.45 m for a topmast and 0.25 m for a topgallant mast.
-  A topgallant mast becomes harder to hit and easier to cut. A lower mast stays as it is: it can
-  only be brought down by wounds added up, or by the press of sail on a wounded mast.
-- **The measure, before and after:** strikes on masts per fight, and masts lost, over the eight
-  coded match seeds with each aim. Decision 2 sets the target.
+  So chain does a quarter of round shot's work on a mast, and four times its work on rigging and
+  sails. Grape barely scratches a mast. It cuts rigging nearly twice as often as round shot, but
+  much less than chain, and hardly holes a sail.
+- **The measure, before and after:** strikes on masts, masts lost, braces and sheets cut and sails
+  shot away, over the eight coded match seeds with each aim. If masts still come down in more than
+  one hull-aimed fight in eight, the plan halves the wound a ball makes (the user, 2026-12-08:
+  "we can see if the masts fall too quickly").
 
-### Her choice of shot (R4)
+### R5: her choice of shot
 
-A coded rule in her routines, beside the aim (`routines.ts`). It applies to whatever plan is in
-force:
+A coded rule in her routines, beside the aim (`routines.ts`), under whatever plan is in force:
 
-- **Inside 1.5 cables** (`CLOSE` in `tactics.ts`, "the carronades and grape tell"), grape.
-- **Beyond it, round,** or chain for a careful captain aiming at the rigging, once she is within
-  chain's reach.
-- **Each change is given through the order system** (`loadWith(world, shot, side, v)`). It takes
-  effect as the guns are next loaded. The guns are not drawn: a gun already loaded keeps its shot.
-- **Jev and Claude, as her captain, do not choose the shot.** They choose the plan; the routine
-  turns it into orders, as for the aim. So no paid re-record is needed.
+- **Raking, or about to rake:** round shot, whatever the range, for penetration (Douglas).
+- **Otherwise inside 1.5 cables** (`CLOSE` in `tactics.ts`): grape.
+- **Otherwise beyond it:** round; or chain, for a careful captain aiming at the rigging, within
+  chain's reach (ESTIMATE: 4 cables).
+- **Each change is given through the order system** (`loadWith(world, shot, side, v)`), and takes
+  effect as each gun is next loaded. A loaded gun keeps its shot, as for the player.
+- **Jev and Claude, as her captain, choose the plan; the routine chooses the shot,** as it chooses
+  the aim. So no paid re-record is needed.
 
 ## Work breakdown (test-first)
 
-Each step is a red test first, then the code, then `./scripts/test.sh check`, then a landing.
-Every step changes the sham fight. So `golden check` is expected to differ in the sham fight only.
-Each landing rewrites the coded matches (`match.ts --write`) and regenerates the captain's corpus
-if her decisions change.
+Each step is a red test first, then the code, then `./scripts/test.sh check`, then a landing. Every
+step changes the sham fight, so `golden check` is expected to differ in the sham fight only. Each
+landing that changes the fight rewrites the coded matches (`match.ts --write`) and regenerates the
+captain's corpus if her decisions changed.
 
-- **R1. The path inside her.** `strike.ts` reports a ball's line in her frame and its speed at the
-  face, not only where it struck. In `rulings.ts`, a new `deckOf(cls)` lays out the deck, and
-  `throughHer(...)` walks the path. Tests:
-  - A ball from dead astern at upper-deck height crosses every gun crew's area. It puts out more
-    men than one from 20 degrees on the quarter, which leaves by the side.
-  - A ball through the side at long range stops within a few metres.
-  - Over a fixed set of lines through the side, the mean is still about 2.5 men a ball.
-  - Grape through the stern puts out more men than grape through the side.
-- **R2. Guns along the path.** Tests:
-  - A ball from astern along the starboard guns can dismount two of them.
-  - A side shot's dismount rate over a fixed set of lines is still about 35%.
+- **R1. Her shape, the bow's timbers, glancing.** Tests:
+  - A ball from dead ahead into the bow's shoulder strikes at a slant. One from dead astern meets
+    the transom square on.
+  - Over a fixed spread of lines at fighting range, far fewer balls go through from ahead than
+    from astern.
+  - A ball at 15 degrees to the face glances off; at 30 degrees it is ruled by thickness.
+  - A ball abeam is ruled as today.
+- **R2. The sweep and the harm.** Tests:
+  - A level ball from dead astern sweeps the length of her gun deck: about 7.5 men on average over
+    many draws.
+  - A ball abeam: 2.5. At 45 degrees: about 3.5.
+  - The same ball from dead astern, sloping one in five (fired up from close below), sweeps a
+    fraction of the deck.
+  - A grape ball from astern scales its 0.4 the same way.
+  - The crews struck are those along the sweep.
+- **R3. Guns along the sweep.** Tests:
+  - A ball from astern along the starboard guns can dismount two of them in one draw.
+  - Over a fixed set of side shots the dismount rate stays about 35%.
   - Grape dismounts none.
-- **R3. Masts by section, and in the path.** The mast boxes take their section diameters.
-  Tests:
+- **R4. Masts and rigging.** Tests:
   - A topgallant section is cut by fewer balls than a lower mast.
   - A raking ball can wound the mizzen.
-  - Then the measure over the eight seeds, both aims, before and after, written into
-    "As built".
-- **R4. Her shot.** Tests:
-  - Inside a cable and a half she orders grape; outside it, round.
-  - A careful captain aiming at the rigging, within chain's reach, orders chain.
+  - A shot through the shrouds with no sail set can cut a brace.
+  - Chain wounds a mast a quarter as much as round shot. A round of grape wounds it by almost
+    nothing, and cuts rigging less often than chain but more often than round.
+  - Then the measure over the eight seeds, both aims, before and after, written into "As built".
+- **R5. Her shot.** Tests:
+  - Inside a cable and a half, not raking, she orders grape; outside it, round.
+  - Raking at a cable, round.
+  - A careful captain aiming at the rigging, within 4 cables, orders chain.
   - Her next loading takes the new shot.
-- **R5. Words, the god view and the guide.**
-  - The umpire's report counts the rake's dismounted guns and men.
-  - The god view's frame carries each ruled ball's path inside her, and the page draws it. A unit
-    test covers the geometry; the browser smoke test checks it draws.
-  - `docs/player/gunnery.md` and the help say how raking works now.
-- **R6. The roadmap and the record.** Update the roadmap's "Sails and canvas" item, as below. Then
-  record the decisions, add the handoff entry and write "As built" here.
+- **R6. The words, the god view and the guide.**
+  - The umpire's report says what a rake did: "Two shot raked her from aft: four guns dismounted
+    along her deck, sir". A ball that glanced off is counted as one.
+  - The god view's frame carries each ruled ball's sweep inside her, and the page draws it on the
+    hull: the line, where it entered and what it struck. A unit test covers the geometry; the
+    browser smoke test checks that it draws.
+  - `docs/player/gunnery.md` and the help say how raking, glancing and each shot work now.
+- **R7. The roadmap and the record.** The roadmap's loadouts and sail repairs (below, already
+  written); the decision log; the handoff entry; "As built" here.
 
-## The roadmap
+## The roadmap (written 2026-12-08)
 
-The roadmap's "Sails and canvas" item (postponed by the user, 2026-12-05) already lists bending a
-new sail in place of a split one and sails damaged by shot. Shot damage to sails has been built
-since D8, and so have chain and bar shot. R6 rewrites the item to say what is still missing:
+Two items, both in `roadmap.md`:
 
-- **Repairs to sails in action:** the sailmaker's crew patching holes, and a split sail sent down
-  and a spare bent in its place.
-- **Chain and bar from the enemy:** they matter once her captain fires them (R4). With R4 built, a
-  careful *Circe* can strip the Apollo's canvas, and nothing short of the retreat restores it.
-- **The yards slung, and the rigging stoppered,** as ships did before action.
+- **Loadouts and charges** (milestone 2, step 6, gunnery):
+  - Round and grape, at no more than 150 yards.
+  - Double shot as the period used it: at close quarters in direct broadside fire only, with less
+    penetration, and the first broadsides double-shotted.
+  - Triple shot with small charges.
+  - Reduced charges (a quarter of the shot's weight, for heavier guns, never for raking): less
+    recoil, and a slower ball thought to throw more splinters.
+  - The burst gun as the price of overloading with shot.
+  - The first lieutenant proposing a loadout, as options for the captain.
+  - Overcharging with powder is left out, for the reasons above.
+- **Repairs to sails in action** (milestone 2, step 7, damage), brought forward from "Sails and
+  canvas": the sailmaker's crew patching holes, a split sail sent down and a spare bent in its
+  place, and the yards slung and the rigging stoppered before action. It matters once her captain
+  fires chain at our rigging (R5).
 
-The item moves from "milestone 2 and the ship's stores" to milestone 2, step 7 (damage).
+## Questions for the user
 
-## Decisions for the user
-
-1. **Keep the side shot's harm where it is,** so that the coded sham fight's balance and par hardly
-   move, and let raking come out of the geometry. Recommended. The alternative is to let the
-   geometry set side shots too. That would move the whole fight and send the corpus and the
-   matches round again.
-2. **Masts.** The user asked that a mast brought down by round shot be very rare. In the game now
-   no single ball can fell a lower mast. Masts come down only from wounds added up, which is
-   history's pattern. But over a long close action that was not rare. In 1812 HMS *Guerriere* lost
-   all three masts to the USS *Constitution*, and HMS *Java* lost all hers. In the coded fights the
-   Apollo's mainmast came down twice in six, both times under rigging fire. Recommended: keep wounds
-   adding up, taper the sections (R3), and measure. If masts still come down in more than one coded
-   fight in eight aimed at the hull, halve the wound a ball makes. The alternative is to halve it
-   now, whatever the measure shows.
-3. **"Round and grape",** a ball with a bag of grape on top: the period's usual load at close
-   quarters. It would be a new shot for the player too, so a new order, fixture lines and a paid
-   re-record. Recommended: not now; it goes with D12's re-record if the user approves that. Until
-   then she loads grape alone.
-4. **Our first lieutenant proposing grape to the player** at close range, as he proposes running
-   out the guns. Recommended: not in this plan. It belongs with his other proposals, and the player
-   can order it.
+1. **The shape of the harm between abeam and along her length.** The plan scales it by the sweep,
+   the length of deck the ball crosses. That gives 2.5 men abeam, 3.5 at 45 degrees, 5 at about
+   60 degrees, and 7.5 only within about 20 degrees of her length. The alternative is to scale it
+   evenly with the angle: 2.5 abeam, 5 at 45 degrees, 7.5 along her length. Recommended: the sweep.
+   It is what "the long way down the ship" means. It also gives the slope's limit (point 3 above)
+   for nothing, because a sloping ball's sweep is short.
+2. **The glancing angle.** Douglas gives 25 degrees for iron and nothing for oak. Recommended:
+   20 degrees for oak, an ESTIMATE, to be seen in play.
+3. **The rigging as a target of its own (R4).** Recommended, yes. Without it chain cuts nothing
+   once the sails are taken in for fighting, which is when it is fired.
 
 ## Out of scope
 
-- The shape of her bow and stern as curves. The hull stays a box for where a ball enters, and the
-  thickness stays by face.
+- The bow and stern as curves above the waterline: the plan is carried straight up.
 - Fire, explosions and the magazine.
-- A ball that passes right through her and strikes a ship beyond her.
-- Grape's effect on sails beyond what it does now.
+- A ball that passes right through her and strikes a ship beyond.
+- The loadouts above, until milestone 2.

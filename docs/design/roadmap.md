@@ -124,11 +124,22 @@ Work breakdown, in build order:
    Gate: "close to half a cable on her lee quarter" completes in simulation.
 6. **Gunnery.** Broadside arcs, reload times set by crew training and casualties, shot types
    (round, double, chain, grape), hit chance by range, sea state, heel and roll timing. Gate:
-   rates of fire and effective ranges against sourced period figures.
+   rates of fire and effective ranges against sourced period figures. **Loadouts and charges**
+   (postponed from `raking-fire.md`, the user, 2026-12-08; the sources are Douglas's, quoted
+   there): round and grape, at no more than 150 yards; double shot as the period used it, at close
+   quarters in direct broadside fire only, with less penetration, and the first broadsides
+   double-shotted; triple shot with small charges; reduced charges (a quarter of the shot's weight
+   for heavier guns, never for raking: less recoil, and a slower ball thought to throw more
+   splinters); a gun burst by overloading with shot; and the first lieutenant proposing a loadout,
+   as options for the captain. Overcharging with powder is left out: Douglas found no gain past a
+   third of the shot's weight, only recoil, and the period's overloading was of shot.
 7. **Damage.** Hull hits, casualties, dismounted guns, steering gear, and rig damage that feeds
    the existing spar-section model, so a wounded mast can carry away under sail. Gate: damage
    distributions under fixed seeds; a mast lost to shot raises the same events as one lost to
-   wind.
+   wind. Much of this is built for the sham fight (gunnery D8, `raking-fire.md`). Still to come
+   here: **repairs to sails in action** (the user, 2026-12-08), the sailmaker's crew patching
+   holes, a split sail sent down and a spare bent in its place, and the yards slung and the
+   rigging stoppered before action; see "Sails and canvas" below.
 8. **The enemy captain, coded.** A simple intent machine (engage, shadow, flee, strike) driving
    the same order system the player uses. Striking depends on damage, casualties and odds. Her
    ship has hands and a commander, and no officers who notice (decisions.md, 2026-12-07;
