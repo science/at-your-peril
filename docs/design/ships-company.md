@@ -90,6 +90,13 @@ the list honest and testable. Proposed skills, with the model each one feeds:
   naturalist, and intelligence work ashore (`game-concept.md`, item 10).
 - **Lookouts and the signal midshipman:** spotting and reading hoists (`first-person-view.md`,
   and the signals thread in `roadmap.md`).
+- **The lookouts as a team, and the watch on vessels** (the user, 2026-12-07;
+  `the-watch-on-vessels.md`): the lookouts are one of the ship's company's teams, with skill like
+  the others. Their numbers: how soon a vessel is first seen, and how soon her alteration is seen
+  (she makes sail, bears up, heaves to). The deck's numbers, the officer who works her course and
+  speed from bearings and the quadrant: how coarse a bearing and a range are, and so how long a
+  first figure takes and how good it is. Until this plan is built they are one fixed standard, as
+  skilled as is feasible and not perfect.
 - **The master:** pilotage, judgement of sail (built), reckoning accuracy (milestone 5).
 - **The lieutenants:** watch-keeping (when to call the captain), leading a division, leading a
   party (boarding, cutting out, a landing).

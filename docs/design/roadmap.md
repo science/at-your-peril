@@ -113,7 +113,11 @@ Work breakdown, in build order:
    Identification in stages: a sail, ship-rigged, a frigate, colours (which can be false), her
    condition. "Sail ho!" and similar reports become events that interrupt. `perceive()` gains a
    contacts list. Gate: seeded tests for sighting ranges; the captain's view differs from the
-   truth.
+   truth. Its first slice is proposed ahead of the milestone, for the hoy and the cutter: a
+   standing watch that keeps a course and speed for every vessel in sight
+   (`the-watch-on-vessels.md`). The lookouts are to be a team of the ship's company with skills
+   of their own (`ships-company.md`, section 2); this step is where their seeing first and seeing
+   an alteration get their numbers.
 5. **Orders against a target.** Close to a range on a chosen quarter, keep or take the weather
    gauge, run down to her, shadow, make off, beat to quarters. Standing orders: fire as she
    bears; aim at hull or rig. The sailing master's executors steer relative to a moving target.

@@ -3,6 +3,25 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-07 (the watch on vessels: the user's decisions, ahead of the plan's go-ahead)
+
+From the user's session of the hoy that morning, in which the frigate ran on at 5.93 knots under
+orders to match a hoy making 4.0 (`the-watch-on-vessels.md`, proposed and not built).
+
+- **Every vessel in sight is watched all the time,** and a figure for her course and speed is
+  kept whether or not an order needs it. The master does not begin looking when the captain
+  speaks. Before, the reckoning belonged to the order and was dropped with it, so the next order
+  about the same vessel waited 45 seconds with the helm and the sails left alone.
+- **The first figure takes time, and how long depends on her range.**
+- **If an order needs a figure not yet had, the captain is told how much longer.** Whether the
+  order is then held or refused is open (the plan's decision 2).
+- **The lookouts are a team of the ship's company, with skills** (`ships-company.md`,
+  `roadmap.md`). Until that is built they are as skilled as is feasible, like the rest of the
+  ship, and not perfect.
+- **Measured, and the reason the plan holds more than the watch:** the watch alone would have
+  changed that session's 5.93 knots to 5.82. With the master's sail work also passed from one
+  speed order to the next and the new order judged at once, 4.85.
+
 ## 2026-12-07 (the people aboard: how the ship's people are built, and other ships' people)
 
 From an examination of how the people who are not the player are built, made at the user's
