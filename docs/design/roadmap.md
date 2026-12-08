@@ -299,6 +299,14 @@ grow.
 
 Options for later (not scheduled):
 
+- **Room for the player's own ideas, so that par can be beaten (the user, 2026-12-07).** Par is
+  the master's time, sailed in the simple, sure way. Each trial should leave a tactical idea for
+  the player to find that beats it. The first is the hoy (`the-con.md`, P1): the master chases
+  her from astern, and a captain who steers for where she will be closes the triangle and wins
+  minutes. The other trials are to be looked at one by one for the like: a better lay line, a
+  tide used, a mark rounded tighter, sail carried longer. This is work on making the game
+  rewarding to play, and it comes well after the milestones above.
+
 - **An "ultra realism" setting (the user, 2026-12-04).** Period helm orders were given in the
   tiller's sense, even on ships steered by a wheel, until the 1930s: "starboard the helm" put the
   tiller to starboard, the rudder to port, and turned her head to port. That would confuse a

@@ -60,6 +60,24 @@ under model 5; `the-opposing-captain.md`, proposed and not built).
   last broadside fell inside the 300 yards that does not count. Broke's 300 to 400 yards is still
   where she does most of her firing.
 - **Casting loose at quarters makes no report of its own;** "Cleared for action, sir" covers it.
+## 2026-12-07 (the con: the user's go-ahead and six answers)
+
+`the-con.md`, approved, being built. Its section "The user's answers" has them in full.
+
+- **`conOf` now; M4 of `people-aboard.md` at its own time.**
+- **Period words:** "the helm" (con and helm both mean the wheel and rudder), "the sails", "the
+  ship" for both. "I have the ship now, sir", then what he means to do.
+- **A new question, "Master, what are your intentions?"**, answered from his work in hand.
+- **When the master hands back what he held because his task is done, the game stops,** under
+  normal auto-pause too. A change of hands caused by the captain's own order never stops it.
+- **"Match her speed" is her speed and nothing more.** No distance is held: her course and a
+  place on her each have their own order. This reverses the rule of `keeping-station.md` that
+  matching holds the distance as it was when he was told.
+- **Every ship has a full set of tables before she is put into service,** committed, never worked
+  out in play. Later the master's skill decides how reliably he reads them (`ships-company.md`).
+- **Par for the hoy is a stern chase:** the master steers straight for her and catches her from
+  astern, so that a captain who steers the intercept beats par. Other trials are to be looked at
+  for the like (`roadmap.md`, options for later).
 
 ## 2026-12-07 (the con: the user's direction, ahead of the plan's go-ahead)
 

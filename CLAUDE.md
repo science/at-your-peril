@@ -80,7 +80,10 @@ entry there, and here change only the line it changes.
   built (the roll, the guns and quarter bill, loading, laying and firing, the shot in flight,
   Broke's cask at a mark, `npm start great-guns`), and the fall of shot (`fall-of-shot.md`, F1 to
   F5); next D7, the *Circe*, then the rulings and a sham fight with blank powder as part 3 of
-  working up. The people aboard (`people-aboard.md`), a refactor in steps that changes nothing in
+  working up. The con (`the-con.md`, approved 2026-12-07): the master says who has the helm, the
+  sails or the ship each time it changes hands, answers "what are your intentions?", and keeps a
+  speed by tabled sets of spilled sails that leave the helm in balance; steps C1 to C4, K0 to K6,
+  P1. The people aboard (`people-aboard.md`), a refactor in steps that changes nothing in
   the game: M1 (one table of the officers' kinds of finding, `src/orders/findings.ts`) and M2
   (quarters and the guns belong to each ship: the orders take the ship last) are built; M3
   (commanders) comes with D9, M4 (the master's work) with milestone 2 step 5. Other ships have hands and a commander, and no officers
@@ -96,10 +99,7 @@ entry there, and here change only the line it changes.
   master's speed keeper, found in the user's hoy session of 2026-12-07 (`the-watch-on-vessels.md`,
   "What this plan does not mend", and a fifth under "Found and not mended"): their plan is
   `the-con.md`, proposed.
-- **Proposed and not built** (no go-ahead): the con (`the-con.md`: the master says who has the
-  helm and who has the sails each time it changes hands, and keeps a speed by sets of spilled
-  sails that leave the helm in balance; it mends the speed keeper's faults listed above); a second
-  pass over the engine's speed, small savings
+- **Proposed and not built** (no go-ahead): a second pass over the engine's speed, small savings
   in tests, and another look at the allowances made for a loaded machine (the entry "the test
   suite made quick"); every order understood (`every-order-understood.md`: the orders on deck and
   at the guns moved into the parser, the guns kept loaded at sea and cast loose at quarters,

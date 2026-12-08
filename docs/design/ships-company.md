@@ -102,7 +102,12 @@ the list honest and testable. Proposed skills, with the model each one feeds:
   itself), `SIGHT_WINDOW` (the 90 s a track is fitted through, which is how long an alteration
   takes to show) and `FIX_SPANS` (the time to a first figure at each range). A vessel is first
   seen at the range `sightRange` gives for her height (`src/orders/tracked.ts`).
-- **The master:** pilotage, judgement of sail (built), reckoning accuracy (milestone 5).
+- **The master:** pilotage, judgement of sail (built), reckoning accuracy (milestone 5). **How
+  reliably he reads his tables** (the user, 2026-12-07; `the-con.md`, K2): every ship has a full
+  table of what each sail plan gives, and of which sails to spill for each speed, on every point
+  of sail in every force. A perfect master reads the right cell. A poorer one takes a
+  neighbouring cell or a figure some way off, and so carries the wrong sail or spills the wrong
+  one. Until the company is built he reads it perfectly.
 - **The lieutenants:** watch-keeping (when to call the captain), leading a division, leading a
   party (boarding, cutting out, a landing).
 - **The officers of the quarters (each deck's gunnery lieutenant):** knowing the guns' true reach.
