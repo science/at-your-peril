@@ -115,6 +115,8 @@ export interface GunsState {
   fire?: "as-they-bear" | null;
   /** A broadside ordered, to be fired at the next moment in the roll. */
   broadside?: GunSide | null;
+  /** A broadside to be fired once every gun of this side wanted out is run out and ready. */
+  broadsideWhenOut?: GunSide | null;
   /** Where they aim: her hull (the default) or her rigging. */
   aim?: Aim;
   /** The shot fired in the last few seconds, for the god view. */
@@ -245,6 +247,11 @@ function estimate(world: World, v: Vessel, st: GunsState, guns: readonly GunSpec
     most = Math.max(most, seconds * pace);
   }
   return most;
+}
+
+/** Seconds until the guns of a side (or both) are as wanted. */
+export function gunsReadyIn(world: World, side?: GunSide, v: Vessel = ours(world)): number {
+  return estimate(world, v, gunsOf(v), (v.cls.armament ?? []).filter((g) => onSide(g, side)));
 }
 
 /** The guns on a side (or both), or why they cannot be cast loose now. */

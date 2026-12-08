@@ -453,6 +453,7 @@ export const FINDING_NAMES: Record<FindingKind, string> = {
   "board-done": "every exercise performed", "next-station": "the next station",
   "shaking-canvas": "canvas shaking itself to pieces", "flogging-in-gear": "canvas flogging in its gear",
   "coming-up-hard": "coming up on her too fast", "to-quarters": "beating to quarters", "stand-down": "beating the retreat",
+  "run-out": "running out the guns",
   "signal-unread": "a signal he cannot read", "signals-blind": "lying where her signals cannot be read",
   "recall-unanswered": "the recall unanswered",
   "will-miss-stays": "a tack she will not stay through", "in-irons": "lying in irons",
@@ -516,6 +517,7 @@ function asks(p: OrderSpec | null | undefined, f: Record<string, string>, role: 
     case "heave-to": return q("Shall we heave to");
     case "shiver": return q(`Shall I shiver ${p.name}`);
     case "quarters": return q(p.beat === "to" ? "Shall I beat to quarters" : "Shall I beat the retreat");
+    case "guns": return [`Shall I run out the ${p.side} guns?`, `Shall I run out the ${p.side} guns?`];
     case "carry-sail": return q("Shall the master make all the sail she'll bear");
     default: return q(`Shall we ${describeOrder(p)}`);
   }
@@ -615,6 +617,8 @@ export function inquiryWords(q: Pick<Inquiry, "kind" | "facts"> & { proposal?: O
       return `Should ${f.name ?? "she"} signal now, sir, I could not read it: ${unreadWords(f)}.${q.proposal ? remedyWords(f)[0] : ""}`;
     case "to-quarters":
       return end(`We shall be closing ${f.name ?? "her"}, sir.`);
+    case "run-out":
+      return end("The guns are not run out, sir.");
     case "stand-down":
       return end(f.taken ? `${cap(f.taken)} is ours, sir.` : "There's nothing to engage, sir.");
     case "coming-up-hard":

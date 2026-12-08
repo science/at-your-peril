@@ -15,7 +15,7 @@ const KINDS: FindingKind[] = [
   "shaking-canvas", "flogging-in-gear",
   "standing-into-danger", "wrong-side", "finish-early", "overstood", "not-making-ground", "time-at-risk", "losing-station",
   "board-done", "next-station",
-  "coming-up-hard", "to-quarters", "stand-down",
+  "coming-up-hard", "to-quarters", "stand-down", "run-out",
   "signal-unread", "signals-blind", "recall-unanswered",
   "will-miss-stays", "in-irons",
 ];
@@ -51,7 +51,7 @@ const ROLES: Record<FindingKind, OfficerRole> = {
   "standing-into-danger": "master", "wrong-side": "master", "finish-early": "master", overstood: "master", "losing-station": "master",
   "not-making-ground": "first-lieutenant", "time-at-risk": "first-lieutenant",
   "board-done": "first-lieutenant", "next-station": "first-lieutenant",
-  "coming-up-hard": "master", "to-quarters": "first-lieutenant", "stand-down": "first-lieutenant",
+  "coming-up-hard": "master", "to-quarters": "first-lieutenant", "stand-down": "first-lieutenant", "run-out": "first-lieutenant",
   "signal-unread": "signal-midshipman", "signals-blind": "signal-midshipman", "recall-unanswered": "signal-midshipman",
   "will-miss-stays": "master", "in-irons": "master",
 };
@@ -61,7 +61,7 @@ const NATURES: Record<FindingKind, Nature> = {
   "standing-into-danger": "danger", "wrong-side": "objective", "finish-early": "objective", overstood: "objective", "losing-station": "objective",
   "not-making-ground": "objective", "time-at-risk": "objective",
   "board-done": "objective", "next-station": "objective",
-  "coming-up-hard": "danger", "to-quarters": "objective", "stand-down": "objective",
+  "coming-up-hard": "danger", "to-quarters": "objective", "stand-down": "objective", "run-out": "objective",
   "signal-unread": "objective", "signals-blind": "objective", "recall-unanswered": "objective",
   "will-miss-stays": "harm", "in-irons": "harm",
 };
@@ -85,7 +85,7 @@ describe("the table of the kinds of finding", () => {
     expect(kindsAbout("canvas")).toEqual(["shaking-canvas", "flogging-in-gear"]);
     expect(COURSE_KINDS).toEqual(["standing-into-danger", "wrong-side", "finish-early", "overstood", "not-making-ground", "time-at-risk", "losing-station"]);
     expect(BOARD_KINDS).toEqual(["board-done", "next-station"]);
-    expect(QUARTERS_KINDS).toEqual(["to-quarters", "stand-down", "coming-up-hard"]);
+    expect(QUARTERS_KINDS).toEqual(["to-quarters", "stand-down", "coming-up-hard", "run-out"]);
     expect(SIGNAL_KINDS).toEqual(["signal-unread", "signals-blind", "recall-unanswered"]);
     expect(kindsAbout("handling")).toEqual(["will-miss-stays", "in-irons"]);
     // Every kind is about one thing, so the lists together are all of them.
@@ -97,7 +97,7 @@ describe("the table of the kinds of finding", () => {
       "standing-into-danger": "master", "wrong-side": "master", "finish-early": "master", overstood: "master", "losing-station": "master",
       "not-making-ground": "first-lieutenant", "time-at-risk": "first-lieutenant",
       "board-done": "first-lieutenant", "next-station": "first-lieutenant",
-      "coming-up-hard": "master", "to-quarters": "first-lieutenant", "stand-down": "first-lieutenant",
+      "coming-up-hard": "master", "to-quarters": "first-lieutenant", "stand-down": "first-lieutenant", "run-out": "first-lieutenant",
     });
   });
 

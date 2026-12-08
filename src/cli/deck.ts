@@ -10,7 +10,7 @@ import { back, fillAll, SHIVER_GROUPS, shiver, spill, type ShiverGroup } from ".
 import { boardersAway, castOff, grapple, type DeckAnswer } from "../orders/grapnels.ts";
 import type { World } from "../orders/world.ts";
 import { atQuarters, beatRetreat, beatToQuarters, clearedForAction, clearingLeft, type QuartersAnswer } from "../orders/quarters.ts";
-import { offerQuarters } from "../orders/officers.ts";
+import { offerQuarters, offerQuartersToFire, offerRunOut } from "../orders/officers.ts";
 import { boatAlongside, boatInPlace, boatName, hoistIn, hoistOut, type HoistAnswer } from "../orders/boats.ts";
 import { awayBoat, officerOf, recallBoat } from "../orders/boat-officer.ts";
 import { answerOrder, askRepeat } from "../orders/signals.ts";
@@ -386,7 +386,12 @@ function fireAnswer(world: World, how: "as-they-bear" | "broadside", side?: GunS
     return [`Fire as they bear, aye aye, sir.${r.ready ? "" : " No gun bears on her yet."}`];
   }
   switch (r.why) {
-    case "not at quarters": return ["We're not at quarters, sir: the guns' crews aren't at their guns."];
+    case "not at quarters":
+      offerQuartersToFire(world);
+      return ["We're not at quarters, sir. Shall I beat to quarters?"];
+    case "none out":
+      offerRunOut(world, r.side, how);
+      return [`The guns are not run out, sir. Shall I run out the ${r.side} guns?`];
     case "clearing": return [`We're not cleared for action yet, sir: ${clearingWords(world)} more.`];
     case "no target": return ["There's nothing to fire at, sir."];
     case "none run out": return [`The ${r.side} guns aren't loaded and run out, sir.`];

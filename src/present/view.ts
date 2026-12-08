@@ -192,6 +192,11 @@ const TENS = ["", "", "twenty", "thirty", "forty", "fifty", "sixty", "seventy", 
 /** "thirteen", "twenty-two"; from a hundred, the figures. */
 export const countWords = (n: number) => NUMBER_WORDS[n] ?? (Number.isInteger(n) && n > 0 && n < 100 ? `${TENS[Math.floor(n / 10)]}${n % 10 ? `-${NUMBER_WORDS[n % 10]}` : ""}` : String(n));
 /** "fifteen minutes". */
+/** A short wait: "twenty seconds" to the nearest five under a minute, then "a minute", "three minutes". */
+export const secondsWords = (seconds: number) => {
+  const s = Math.max(5, Math.round(seconds / 5) * 5);
+  return s < 60 ? `${countWords(s)} seconds` : minutesWords(Math.max(60, seconds)).replace(/^one minute$/, "a minute");
+};
 export const minutesWords = (seconds: number) => { const m = Math.round(seconds / 60); return `${NUMBER_WORDS[m] ?? m} ${m === 1 ? "minute" : "minutes"}`; };
 
 function quartersWords(world: World): string | null {
@@ -349,6 +354,7 @@ export function describeOrder(spec: OrderSpec): string {
     case "bring-to": return `bring to by ${spec.name}`;
     case "lay-aboard": return `lay ${spec.name} aboard${spec.side ? `, on her ${spec.side} side` : ""}`;
     case "quarters": return spec.beat === "to" ? "beat to quarters" : "beat the retreat";
+    case "guns": return `run out the ${spec.side} guns${spec.then === "as-they-bear" ? " and fire as they bear" : spec.then === "broadside" ? " and fire a broadside" : ""}`;
     case "shiver": return `shiver ${spec.name}`;
     case "keep-station": return stationOrderWords(spec);
     case "keep-speed": return `make ${knotsWords(spec.kn)}`;

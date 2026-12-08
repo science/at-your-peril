@@ -31,6 +31,8 @@ import { createMidshipman, signalChecks, type MidshipmanState } from "./midshipm
 import type { World } from "./world.ts";
 import { ours } from "./world.ts";
 import { atQuarters } from "./quarters.ts";
+import { wantedOut } from "./firing.ts";
+import type { GunSide } from "../ship/guns.ts";
 
 /** The kinds of finding, who speaks of each and what is at stake in it: one table, findings.ts. */
 export { SIGNAL_KINDS } from "./findings.ts";
@@ -312,6 +314,7 @@ export function stepOfficers(world: World, events: GameEvent[], tel: Telemetry, 
   // A question whose cause has gone (the captain saw to it himself) is dropped unasked-for.
   if (o.inquiry && !o.inquiry.orders && !o.inquiry.offered && !o.findings.some((f) => f.kind === o.inquiry!.kind)) o.inquiry = null;
   if (o.inquiry?.offered && o.inquiry.kind === "to-quarters" && ours(world).quarters) o.inquiry = null; // the drum has beaten
+  if (o.inquiry?.offered && o.inquiry.kind === "run-out" && o.inquiry.proposal.kind === "guns" && wantedOut(ours(world), o.inquiry.proposal.side)) o.inquiry = null; // run out by order
   if (o.inquiry) return said;
 
   const due = o.findings
@@ -421,6 +424,25 @@ export function offerQuarters(world: World): void {
   world.officers.inquiry = {
     ...ofKind("to-quarters"), facts: {}, proposal: { kind: "quarters", beat: "to" },
     at: world.t, matter: "boarders asked after", offered: true,
+  };
+}
+
+/**
+ * The captain ordered fire with no gun run out (every-order-understood.md, O1): the first lieutenant
+ * offers to run out `side`, and then to fire as ordered. Not at quarters, he offers to beat to quarters.
+ */
+export function offerRunOut(world: World, side: GunSide, then: "as-they-bear" | "broadside"): void {
+  world.officers.inquiry = {
+    ...ofKind("run-out"), facts: { side }, proposal: { kind: "guns", work: "run-out", side, then },
+    at: world.t, matter: "fire with none run out", offered: true,
+  };
+}
+
+/** The captain ordered fire before beating to quarters: the first lieutenant offers to beat to quarters. */
+export function offerQuartersToFire(world: World): void {
+  world.officers.inquiry = {
+    ...ofKind("to-quarters"), facts: {}, proposal: { kind: "quarters", beat: "to" },
+    at: world.t, matter: "fire before quarters", offered: true,
   };
 }
 

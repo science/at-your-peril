@@ -42,7 +42,7 @@ import { rollAt } from "../sailing/roll.ts";
 import { gunnersGraze } from "../ballistics/table.ts";
 import { CANVAS } from "../ballistics/strike.ts";
 import { GUN_KINDS, portSillAt, type GunSide, type GunSpec, type ShotKind } from "../ship/guns.ts";
-import { ensureGuns, gunSkill, gunsOf, type Estimate, type GunState, type GunsState, type Salvo, type SalvoFall } from "./guns.ts";
+import { ensureGuns, gunSkill, gunsOf, runOut, type Estimate, type GunState, type GunsState, type Salvo, type SalvoFall } from "./guns.ts";
 import { overGround } from "./reckoning.ts";
 import { loose, type Fall } from "./shot.ts";
 import { atQuarters, clearedForAction, clearingLeft } from "./quarters.ts";
@@ -109,6 +109,8 @@ export type FireAnswer =
   | { ok: true; ready: number; side?: GunSide }
   | { ok: false; why: "not at quarters" | "no target" }
   | { ok: false; why: "none run out" | "none bear"; side: GunSide }
+  /** No gun of hers is run out or running out (for a broadside, none of that side): the first lieutenant offers to run out `side`. */
+  | { ok: false; why: "none out"; side: GunSide }
   | { ok: false; why: "clearing"; seconds: number };
 
 /** Something the guns can be fired at: a vessel or a sea object, by id. */
@@ -159,6 +161,12 @@ function ready(st: GunsState, g: GunSpec, t: number): boolean {
   return s.stage === "run-out" && !!s.loaded && !s.busy && (s.readyAt ?? 0) <= t + 1e-9;
 }
 
+/** Every gun of a side wanted out is out and ready, none still at work, and one at least is ready. */
+function allOut(st: GunsState, v: Vessel, side: GunSide, t: number): boolean {
+  const guns = (v.cls.armament ?? []).filter((g) => g.side === side && st.state[g.id]!.want === "run-out");
+  return guns.some((g) => ready(st, g, t)) && guns.every((g) => !st.state[g.id]!.busy && (st.state[g.id]!.readyAt ?? 0) <= t + 1e-9);
+}
+
 /** The orders' gate: at quarters and cleared, with a target. */
 function gate(world: World, v: Vessel): { ok: false; why: "not at quarters" | "no target" } | { ok: false; why: "clearing"; seconds: number } | null {
   if (!atQuarters(world, v)) return { ok: false, why: "not at quarters" };
@@ -176,6 +184,7 @@ const readyBearing = (world: World, v: Vessel, side?: GunSide) => {
 export function fireAsTheyBear(world: World, v: Vessel = ours(world)): FireAnswer {
   const no = gate(world, v);
   if (no) return no;
+  if (!wantedOut(v)) return { ok: false, why: "none out", side: sideToFight(world, v) };
   ensureGuns(v).fire = "as-they-bear";
   return { ok: true, ready: readyBearing(world, v) };
 }
@@ -186,12 +195,43 @@ export function fireBroadside(world: World, side?: GunSide, v: Vessel = ours(wor
   if (no) return no;
   const st = ensureGuns(v), target = gunTarget(world, v)!;
   const s = side ?? (relativeBearing(v.ship, target) >= 0 ? "starboard" : "larboard");
+  if (!wantedOut(v, s)) return { ok: false, why: "none out", side: s };
   const out = (v.cls.armament ?? []).filter((g) => g.side === s && ready(st, g, world.t));
   if (!out.length) return { ok: false, why: "none run out", side: s };
   const n = out.filter((g) => bears(v, g, target)).length;
   if (!n) return { ok: false, why: "none bear", side: s };
   st.broadside = s;
   return { ok: true, ready: n, side: s };
+}
+
+/** How many of her guns (of a side, or both) are run out or wanted out. */
+export function wantedOut(v: Vessel, side?: GunSide): number {
+  const st = gunsOf(v);
+  return (v.cls.armament ?? []).filter((g) => (!side || g.side === side) && st.state[g.id]!.want === "run-out").length;
+}
+
+/**
+ * The side to run out to fight what the guns are laid on: the side it bears on, or the lee side when
+ * it lies within 30 degrees of the bow or the stern (where she will bring it when she lies to for it).
+ */
+export function sideToFight(world: World, v: Vessel = ours(world)): GunSide {
+  const target = gunTarget(world, v);
+  const rel = target ? relativeBearing(v.ship, target) : 0;
+  if (Math.abs(rel) >= 30 && Math.abs(rel) <= 150) return rel > 0 ? "starboard" : "larboard";
+  const from = (world.wind.meanDir * Math.PI) / 180;
+  const windOn = relativeBearing(v.ship, { x: v.ship.x + Math.sin(from), y: v.ship.y + Math.cos(from) });
+  return windOn < 0 ? "starboard" : "larboard"; // the side away from the wind
+}
+
+/**
+ * Run out a side's guns and, once they are out, fire as they bear or a broadside: the first
+ * lieutenant's offer when the captain ordered fire with none run out, accepted.
+ */
+export function runOutAndFire(world: World, side: GunSide, then: "as-they-bear" | "broadside", v: Vessel = ours(world)): void {
+  runOut(world, side, v);
+  const st = ensureGuns(v);
+  if (then === "as-they-bear") st.fire = "as-they-bear";
+  else st.broadsideWhenOut = side;
 }
 
 /** "Aim at her hull" or "aim at her rigging". */
@@ -379,7 +419,8 @@ export function stepFiring(world: World, v: Vessel = ours(world)): GameEvent[] {
   if (st.shots) st.shots = st.shots.filter((x) => t - x.t < SHOT_MEMORY);
   const skill = gunSkill(v);
   const events: GameEvent[] = watchFalls(world, v, st, skill);
-  if (!atQuarters(world, v)) { st.fire = null; st.broadside = null; }
+  if (!atQuarters(world, v)) { st.fire = null; st.broadside = null; st.broadsideWhenOut = null; }
+  if (st.broadsideWhenOut && allOut(st, v, st.broadsideWhenOut, t)) { st.broadside = st.broadsideWhenOut; st.broadsideWhenOut = null; }
   if (!st.fire && !st.broadside) return events;
   const target = gunTarget(world, v);
   if (!target) return events;

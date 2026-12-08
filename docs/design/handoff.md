@@ -89,6 +89,21 @@ it once after the rebase, because where both sides changed the same lines both v
   the helm and the sails (first step of milestone 2 step 5's plan); M5, a record for each officer
   (milestone 3). The plan's "Requirements this places on D9" apply when D9 is planned in detail.
 
+- **Approved 2026-12-07 and being built (every order understood, O0 to O6):**
+  `docs/design/every-order-understood.md`, from the user's great-guns session of 2026-12-07. Its
+  "As built" section says how each step came out.
+  **Built:** O0, the baseline (golden saved). O1, the first lieutenant's offer: an order to fire
+  with no gun run out (for a broadside, none of that side) is answered `{ ok: false, why: "none
+  out", side }` by `fireAsTheyBear` / `fireBroadside` (`src/orders/firing.ts`; `wantedOut`,
+  `sideToFight`: the side the target bears on, or the lee side within 30 degrees of the bow or
+  stern). `src/cli/deck.ts` then opens an inquiry (`offerRunOut` in `officers.ts`, finding kind
+  `run-out` in `FINDINGS`) whose proposal is the new `OrderSpec` kind `guns` (`work: "run-out"`,
+  `side`, `then`: fire as they bear, or a broadside fired once every gun of the side is out:
+  `GunsState.broadsideWhenOut`, `runOutAndFire`). Not at quarters he offers to beat to quarters
+  (`offerQuartersToFire`). `gunsReadyIn` (`guns.ts`) gives the seconds until a side is as wanted;
+  `secondsWords` (`present/view.ts`) says a short wait. Tests: `test/cli/run-out-offer.test.ts`.
+  Golden unchanged.
+
 Gunnery (Part D) is the other work in hand: its steps as built are in the first entry under "The
 order of work" below.
 

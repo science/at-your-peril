@@ -58,11 +58,18 @@ wad. Then it is run out, and pointed and fired (firing comes next).
 ## Firing
 
 - `fire as they bear` (or `fire as you bear`). The standing order, as Broke gave it: each gun fires
-  as soon as it is loaded, run out and pointed and she lies in its arc. "Fire as they bear, aye aye,
-  sir. No gun bears on her yet," if none does.
+  as soon as it is loaded, run out and pointed and she lies in its arc. Give it early, before she
+  is in position: it stands until you cease firing. "Fire as they bear, aye aye, sir. No gun bears
+  on her yet," if guns are run out and none bears.
 - `fire a broadside` (or `fire the starboard broadside`, `give her a broadside`). Every gun of the
   side she lies on (or the side named) that is ready fires at one moment, once. "Starboard
-  broadside fired, sir: twenty-two guns." If none is loaded and run out, or none bears, you are told.
+  broadside fired, sir: twenty-two guns." If they are still running out, or none bears, you are
+  told.
+- **No gun run out.** An order to fire with no gun run out (for a broadside, none of that side) is
+  not carried out. The first lieutenant offers the remedy: "The guns are not run out, sir. Shall I
+  run out the starboard guns?" He names the side the target bears on, or the lee side when it lies
+  ahead or astern. `yes` runs them out and keeps your order: they fire as they bear, or the
+  broadside goes once they are all out. Not at quarters, he offers to beat to quarters instead.
 - `aim at her rigging` (or `aim high`, `aim at her masts`) and `aim at her hull` (or `aim low`, the
   default).
 - `cease firing` (or `cease fire`, `hold your fire`).

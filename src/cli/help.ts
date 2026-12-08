@@ -598,7 +598,9 @@ ${more("gunnery.md")}`,
 
   fire as they bear           the standing order: each gun fires as soon as it is loaded, run out
                               and pointed, and she lies in its arc (about 25 degrees either side
-                              of the beam). "No gun bears on her yet" if none does
+                              of the beam). "No gun bears on her yet" if none does.
+                              With no gun run out, the first lieutenant offers to
+                              run them out: yes runs them out and keeps the order
   fire a broadside            (or fire the starboard broadside, give her a broadside): every gun
                               of that side that is ready fires together, once
   aim at her rigging          (or aim high, aim at her masts) fire for her spars and canvas

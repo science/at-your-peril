@@ -72,7 +72,10 @@ describe("the great guns, through the REPL", () => {
     // a ship 800 m on her starboard beam
     addVessel(w, { id: "target", cls: APOLLO, name: "Target", preset: "bare poles", heading: me.heading, speedKn: 0, x: me.x + 800 * Math.cos(h), y: me.y - 800 * Math.sin(h), weatherliness: F5_WEATHERLINESS });
     setGunTarget(w, "target");
-    expect(say(s, "fire a broadside")).toMatch(/The starboard guns aren't loaded and run out, sir\./);
+    // No gun run out: the first lieutenant offers to run them out (every-order-understood.md, O1).
+    expect(say(s, "fire a broadside")).toBe("The guns are not run out, sir. Shall I run out the starboard guns?");
+    expect(say(s, "no")).toMatch(/Aye aye, sir/);
+    say(s, "run out the larboard guns"); // a side that does not bear: the order stands, and none bears yet
     expect(say(s, "fire as they bear")).toMatch(/Fire as they bear, aye aye, sir\. No gun bears on her yet\./);
     expect(say(s, "status")).toMatch(/firing as they bear at the Target/);
     expect(say(s, "aim at her rigging")).toMatch(/Aim at her rigging, aye aye, sir\./);
@@ -80,8 +83,9 @@ describe("the great guns, through the REPL", () => {
     expect(say(s, "cease firing")).toMatch(/Cease firing, aye aye, sir\./);
     expect(say(s, "cease firing")).toMatch(/We're not firing, sir\./);
     say(s, "aim at her hull");
+    say(s, "secure the larboard guns");
     say(s, "run out the starboard guns");
-    say(s, "wait 4");
+    for (let i = 0; i < 10 && !/starboard guns run out/i.test(say(s, "status")); i++) say(s, "wait 1");
     expect(say(s, "fire a broadside")).toMatch(/Fire a broadside, aye aye, sir!/);
     expect(say(s, "wait 1")).toMatch(/Starboard broadside fired, sir: twenty-two guns\./);
   });

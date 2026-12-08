@@ -28,7 +28,8 @@ import { accomplishedTasks, type Letter, type Progress } from "../exercise/progr
 import { beaufortForce } from "../weather/beaufort.ts";
 import { planSailArea, presetArea, resolvePreset, setSailArea } from "../ship/ship.ts";
 import { COURSES } from "../crew/manoeuvres.ts";
-import { canvasOut, describeOrder, layAboardPlan, minutesWords, perceive, type CaptainView } from "../present/view.ts";
+import { canvasOut, describeOrder, layAboardPlan, minutesWords, perceive, secondsWords, type CaptainView } from "../present/view.ts";
+import { gunsReadyIn } from "../orders/guns.ts";
 import { CLEAR_FOR_ACTION } from "../orders/quarters.ts";
 import { contextFor } from "../command/context.ts";
 import { interpret, interpretOffline, type Providers } from "../command/interpret.ts";
@@ -749,6 +750,10 @@ function acknowledge(spec: OrderSpec, world: World, canvas: number): string {
     case "shiver": return `Shiver ${spec.name}, aye aye, sir.`;
     case "keep-station": case "match-course": case "keep-speed": { const words = describeOrder(spec); return `${words.charAt(0).toUpperCase()}${words.slice(1)}, aye aye, sir.`; }
     case "quarters": return spec.beat === "to" ? `Beat to quarters, aye aye, sir! She'll be cleared for action in ${minutesWords(CLEAR_FOR_ACTION)}.` : "Beat the retreat, aye aye, sir.";
+    case "guns": {
+      const then = spec.then === "as-they-bear" ? ", and fire as they bear" : spec.then === "broadside" ? ", and fire a broadside when they are out" : "";
+      return `Run out the ${spec.side} guns, aye aye, sir${then}. They'll be run out in ${secondsWords(gunsReadyIn(world, spec.side))}.`;
+    }
   }
 }
 
