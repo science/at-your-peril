@@ -4,18 +4,32 @@
  * The master's judgement of sail (orders/judgement.ts) reads it instead of running a dozen steady
  * trials whenever the wind or course changes, which took most of a second each time.
  *
- * Regenerate after any change to the ship class or the sailing model:
- *   npx tsx src/trials/sail-table.ts
- * A table whose class fingerprint no longer matches is ignored (the judgement measures live), and
- * test/trials/sail-table.test.ts compares sample cells with live trials, so a stale table fails a test.
+ * With it, for every plan she can carry in each force on each point of sail, a ladder of spilled
+ * sails (trials/spill.ts; docs/design/the-con.md, K2): the sets of sails shivering or aback by
+ * which the master holds a speed under that plan, each with the speed it gives and the helm it
+ * costs. The speed keeper reads them through the world (orders/judgement.ts).
+ *
+ * Every class that sails has her tables before she is put into service (the user, 2026-12-07).
+ * Regenerate after any change to a ship class or the sailing model:
+ *   npx tsx src/trials/sail-table.ts [class id...]        (every class in ship/classes/index.ts, or those named)
+ * The ladders are about an hour of one processor's work for the frigate; the work is shared among
+ * the machine's processors (SAIL_TABLE_JOBS sets how many). A table whose class fingerprint no
+ * longer matches is ignored (the judgement measures live, and the keeper falls back on his fixed
+ * ladder), and test/trials/sail-table.test.ts compares sample cells with live trials, so a stale
+ * table fails a test.
  */
+import { fork } from "node:child_process";
 import { writeFileSync } from "node:fs";
+import { availableParallelism } from "node:os";
+import { fileURLToPath } from "node:url";
 import { POINT } from "../core/angles.ts";
-import { APOLLO } from "../ship/classes/apollo.ts";
+import type { SpillState } from "../crew/speed-keeper.ts";
+import { SHIP_CLASSES } from "../ship/classes/index.ts";
 import type { ShipClass } from "../ship/types.ts";
 import { BEAUFORT } from "../weather/beaufort.ts";
 import { measureSteady } from "./sea-trials.ts";
 import { SAIL_TABLES } from "./sail-tables/index.ts";
+import { decodeLadder, encodeLadder, measureStates, pickLadder, spillCombos, type LadderCell, type Spilled } from "./spill.ts";
 
 export interface SailTable {
   cls: string;
@@ -26,6 +40,12 @@ export interface SailTable {
   twas: number[];
   /** cells[force index][twa index][preset index] = [speed kn, max stress]. */
   cells: [number, number][][][];
+  /**
+   * ladders[force index][twa index][preset index]: the plan's ladder of spilled sails at the top of
+   * the force, as `encodeLadder` writes it; "" for a plan she cannot carry there (a spar past its
+   * rating) or with no sail to spill.
+   */
+  ladders: string[][][];
 }
 
 /** Seconds of steady sailing per plan measured: enough for her speed to settle. */
@@ -65,6 +85,28 @@ export function tabledPlan(cls: ShipClass, preset: string, force: number, twa: n
   return t.cells[f]![a]![p]!;
 }
 
+/**
+ * The plan's ladder of spilled sails at the top of this force on this point of sail, fastest first
+ * (every sail drawing), if there is a current table with one. Null otherwise.
+ */
+export function tabledLadder(cls: ShipClass, preset: string, force: number, twa: number): SpillState[] | null {
+  const t = SAIL_TABLES[cls.id];
+  if (!t || t.fingerprint !== currentFingerprint(cls)) return null;
+  const f = t.forces.indexOf(force), a = t.twas.findIndex((x) => Math.abs(x - twa) < 1e-6), p = t.presets.indexOf(preset);
+  const text = f < 0 || a < 0 || p < 0 ? undefined : t.ladders[f]?.[a]?.[p];
+  if (!text) return null;
+  let read = decoded.get(t);
+  if (!read) decoded.set(t, (read = new Map()));
+  let ladder = read.get(text);
+  if (!ladder) read.set(text, (ladder = decodeLadder(text)));
+  return ladder;
+}
+/** Ladders read from a table's text, kept by the table (the object) and the text. */
+const decoded = new WeakMap<SailTable, Map<string, SpillState[]>>();
+
+/** Whether a cell of the table of plans gets a ladder: she can carry the plan there, and it sets a sail to spill. */
+export const wantsLadder = (cls: ShipClass, preset: string, stress: number): boolean => stress <= 1 && spillCombos(cls, preset).length > 1;
+
 const fingerprints = new WeakMap<ShipClass, string>();
 function currentFingerprint(cls: ShipClass): string {
   let f = fingerprints.get(cls);
@@ -82,19 +124,117 @@ export function generateSailTable(cls: ShipClass, log: (s: string) => void = () 
     log(`force ${force}`);
     return TABLE_TWAS.map((twa) => presets.map((p) => measurePlan(cls, p, twa, BEAUFORT[force]!.maxKn).map(r3) as [number, number]));
   });
-  return { cls: cls.id, fingerprint: classFingerprint(cls), presets, forces: TABLE_FORCES, twas: TABLE_TWAS, cells };
+  return { cls: cls.id, fingerprint: classFingerprint(cls), presets, forces: TABLE_FORCES, twas: TABLE_TWAS, cells, ladders: [] };
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
-  const t = generateSailTable(APOLLO, (s) => console.log(s));
-  const file = new URL(`./sail-tables/${APOLLO.id}.ts`, import.meta.url);
+/** One cell's ladder to measure: where it goes in the table, and the trial. */
+interface LadderTask { f: number; a: number; p: number; preset: string; twa: number; windKn: number; fullKn: number }
+
+/** The ladders a table of plans wants, one task a cell. */
+export function ladderTasks(cls: ShipClass, t: SailTable): LadderTask[] {
+  const tasks: LadderTask[] = [];
+  t.forces.forEach((force, f) => t.twas.forEach((twa, a) => t.presets.forEach((preset, p) => {
+    const [fullKn, stress] = t.cells[f]![a]![p]!;
+    if (wantsLadder(cls, preset, stress)) tasks.push({ f, a, p, preset, twa, windKn: BEAUFORT[force]!.maxKn, fullKn });
+  })));
+  return tasks;
+}
+
+const measureTask = (cls: ShipClass, k: LadderTask): Spilled[] => measureStates(cls, k.preset, k.windKn, { twa: k.twa, fullKn: k.fullKn });
+
+/**
+ * The points of sail beside a cell of the table whose states its ladder is checked against: the
+ * next half point closer to the wind and the next freer, where the table has them and she can
+ * carry the plan there.
+ */
+export function besideCells(cls: ShipClass, t: SailTable, f: number, a: number, p: number): LadderCell[] {
+  return [a - 1, a + 1].filter((b) => b >= 0 && b < t.twas.length && wantsLadder(cls, t.presets[p]!, t.cells[f]![b]![p]![1]))
+    .map((b) => ({ twa: t.twas[b]!, fullKn: t.cells[f]![b]![p]![0] }));
+}
+
+/** Every cell's states measured: the ladders picked, each against the cells beside it, and written as text. */
+function pickLadders(cls: ShipClass, t: SailTable, states: Map<string, Spilled[]>): string[][][] {
+  const ladders = t.forces.map(() => t.twas.map(() => t.presets.map(() => "")));
+  for (const k of ladderTasks(cls, t)) {
+    const beside = [k.a - 1, k.a + 1].map((b) => states.get(`${k.f},${b},${k.p}`)).filter((x) => x !== undefined);
+    ladders[k.f]![k.a]![k.p] = encodeLadder(pickLadder(states.get(`${k.f},${k.a},${k.p}`)!, beside));
+  }
+  return ladders;
+}
+
+/** The table's ladders, measured here in this process (a small class, or a test). */
+export function generateLadders(cls: ShipClass, t: SailTable): string[][][] {
+  const states = new Map<string, Spilled[]>();
+  for (const k of ladderTasks(cls, t)) states.set(`${k.f},${k.a},${k.p}`, measureTask(cls, k));
+  return pickLadders(cls, t, states);
+}
+
+/** The same, the cells shared among `jobs` processes: each is this file run again as a worker. */
+async function generateLaddersShared(cls: ShipClass, t: SailTable, jobs: number, log: (s: string) => void): Promise<string[][][]> {
+  const states = new Map<string, Spilled[]>();
+  const tasks = ladderTasks(cls, t);
+  let done = 0;
+  await Promise.all(Array.from({ length: jobs }, (_, j) => new Promise<void>((resolve, reject) => {
+    const mine = tasks.filter((_, i) => i % jobs === j);
+    const child = fork(fileURLToPath(import.meta.url), ["--worker"]);
+    child.on("message", (m: { f: number; a: number; p: number; states: Spilled[] }) => {
+      states.set(`${m.f},${m.a},${m.p}`, m.states);
+      if (++done % 100 === 0 || done === tasks.length) log(`${cls.id}: ${done} of ${tasks.length} ladders`);
+    });
+    child.on("error", reject);
+    child.on("exit", (code) => (code === 0 ? resolve() : reject(new Error(`a worker ended with code ${code}`))));
+    child.send({ cls: cls.id, tasks: mine });
+  })));
+  return pickLadders(cls, t, states);
+}
+
+function writeTable(t: SailTable): string {
+  const file = new URL(`./sail-tables/${t.cls}.ts`, import.meta.url);
   writeFileSync(file, [
     "// Generated by `npx tsx src/trials/sail-table.ts`: do not edit. See src/trials/sail-table.ts.",
     'import type { SailTable } from "../sail-table.ts";',
     "",
-    `export const TABLE: SailTable = ${JSON.stringify({ ...t, cells: [] })};`,
+    `export const TABLE: SailTable = ${JSON.stringify({ ...t, cells: [], ladders: [] })};`,
     `TABLE.cells = ${JSON.stringify(t.cells)};`,
+    `TABLE.ladders = ${JSON.stringify(t.ladders)};`,
     "",
   ].join("\n"));
-  console.log(`wrote ${file.pathname}`);
+  return file.pathname;
+}
+
+/** The list of tables, one import a class, so that a class newly given a table is found. */
+function writeIndex(ids: string[]): void {
+  const name = (id: string) => `${id.toUpperCase().replace(/[^A-Z0-9]/g, "_")}_TABLE`;
+  writeFileSync(new URL("./sail-tables/index.ts", import.meta.url), [
+    "/** The generated sail tables, by class id (src/trials/sail-table.ts writes this file: do not edit). */",
+    'import type { SailTable } from "../sail-table.ts";',
+    ...ids.map((id) => `import { TABLE as ${name(id)} } from "./${id}.ts";`),
+    "",
+    `export const SAIL_TABLES: Record<string, SailTable> = { ${ids.map((id) => `[${name(id)}.cls]: ${name(id)}`).join(", ")} };`,
+    "",
+  ].join("\n"));
+}
+
+if (import.meta.url === `file://${process.argv[1]}`) {
+  if (process.argv[2] === "--worker") {
+    // A worker: measure the cells it is sent, answer each, and end.
+    process.on("message", (m: { cls: string; tasks: LadderTask[] }) => {
+      const cls = SHIP_CLASSES.find((c) => c.id === m.cls)!;
+      for (const k of m.tasks) process.send!({ f: k.f, a: k.a, p: k.p, states: measureTask(cls, k) });
+      process.disconnect();
+    });
+  } else {
+    const named = process.argv.slice(2);
+    const classes = SHIP_CLASSES.filter((c) => !named.length || named.includes(c.id));
+    if (!classes.length) throw new Error(`no such class: ${named.join(", ")} (there are ${SHIP_CLASSES.map((c) => c.id).join(", ")})`);
+    const jobs = Math.max(1, Number(process.env.SAIL_TABLE_JOBS) || availableParallelism() - 1);
+    for (const cls of classes) {
+      const began = Date.now();
+      const t = generateSailTable(cls, (s) => console.log(`${cls.id}: ${s}`));
+      t.ladders = await generateLaddersShared(cls, t, jobs, (s) => console.log(s));
+      console.log(`wrote ${writeTable(t)} in ${Math.round((Date.now() - began) / 1000)} s`);
+    }
+    // Every class that has a table file, the ones just written included.
+    writeIndex([...new Set([...Object.keys(SAIL_TABLES), ...classes.map((c) => c.id)])].sort());
+  }
 }

@@ -1,0 +1,11 @@
+/**
+ * Every class of vessel that sails by her own rig. Each has her tables made before she is put into
+ * service (docs/design/the-con.md, K2): `npx tsx src/trials/sail-table.ts` makes them for every
+ * class listed here, and test/trials/sail-table.test.ts fails for one that has none or a stale one.
+ * A new class is added here.
+ */
+import type { ShipClass } from "../types.ts";
+import { APOLLO } from "./apollo.ts";
+import { CUTTER } from "./cutter.ts";
+
+export const SHIP_CLASSES: readonly ShipClass[] = [APOLLO, CUTTER];
