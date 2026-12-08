@@ -3,6 +3,40 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-08 (recovering the boat: the officers speak of the ship's way)
+
+The user's answers to six proposals (`recovering-the-boat.md`).
+
+- **A boat is recovered on the lee side, hove to, and nowhere else.** The user asked whether a
+  boat coming from windward might be pressed to the ship's side and made fast there as both
+  drift. The pressing is real and it happens to leeward: a ship hove to drifts down faster than
+  a boat with her sails lowered, so she comes down onto a boat under her lee and leaves one on
+  her weather side behind, in the breaking sea. The sources agree (Boyd, Brady).
+- **Sideways drift never counted, and still does not.** Only way ahead or astern keeps a boat
+  off or endangers her at the tackles. The boat's officer steers for where the drifting ship
+  will be.
+- **Recalled with more than two knots of way on, the master says so and offers to heave to.**
+  The ship's way is his business and the remedy is his to carry out. Before, the captain learnt
+  of it only when the boat had sailed back and stood off.
+- **Keeping station on the boat when she is recalled, the master heaves to of himself,** and
+  says so. To go on keeping station on a boat that is coming back is to be led about by her.
+- **Ordered to hoist her in with more than a knot and a half on, the first lieutenant asks
+  whether to wait until the way is off her,** and waits unless told not to. Hoisting is his
+  evolution and the boat is in his charge. The hands make ready meanwhile. Before, he named the
+  danger and hooked on.
+- **The safe limit for a boat at the tackles is a knot and a half of way, not a knot** (`SAFE_WAY`,
+  ESTIMATE, as the old figure was). A frigate hove to here fore-reaches at up to a knot and a
+  quarter, and hove to is how a boat is hoisted. The guide now gives one rule: under a knot and
+  a half is safe, over two she will not come alongside.
+- **Boyd's rule against going alongside a ship with sternway is left out.** Hove to, the frigate
+  swings half a knot ahead and astern, and the rule would only add waiting.
+- **"Hook on at once" and "wait" are answers to the first lieutenant, not orders the captain can
+  type.** A typed order needs the parser's whole chain and a paid re-record.
+- **Towing goes on the roadmap with a sketch** (`towing.md`): boats and ships both, one model,
+  the difficulty from the sizes, the weather and what the tow can do for herself. When it
+  exists, the master's question at the recall offers the tow as well as heaving to, and the
+  first lieutenant may offer a tow in place of hoisting in.
+
 ## 2026-12-07 (the opposing captain, P8 to P11: what Claude Code's games decided)
 
 - **A gun firing at will holds its fire beyond one and a half times its aimed reach**

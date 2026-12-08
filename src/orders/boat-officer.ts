@@ -193,7 +193,7 @@ const RUN_IN_WAY_LEAST = 1.2;
 /** Running in, this far past his place (m) he has overshot, and goes round again. */
 const OVERSHOT = 10;
 /** He will not come alongside with more way on the ship than this (kn), and comes in again when it has fallen to the second. */
-const TOO_MUCH_WAY = 2;
+export const TOO_MUCH_WAY = 2;
 const WAY_OFF = 1.5;
 /** Standing by: this far out on the lee quarter (m). */
 const STAND_BY = 50;

@@ -68,9 +68,10 @@ it once after the rebase, because where both sides changed the same lines both v
   demo script the fight takes longer than with the old keeper at most seeds, and the master
   makes and shortens sail more in action (`the-con.md`, "As built", "The sham fight"): the
   fight's own par is unchanged, and whether he should touch the sail plan in action is for the
-  gunnery work. (8) The end of the cutter's trial was mended in the master's own run only
-  (`leadingOrders`: heave to when she lies to, recall once hove to). A player who recalls her
-  with way on, or leaves the master keeping station on her, can still be led a dance. (9) Found by
+  gunnery work. (8) The end of the cutter's trial was mended in the master's own run
+  (`leadingOrders`: heave to when she lies to, recall once hove to), and since 2026-12-08 for
+  the player too: recalled while he keeps station on her the master heaves to of himself, and
+  with way on he offers to (`recovering-the-boat.md`). (9) Found by
   Claude Code's sham fights (`docs/review/claude-code-matches.md`, 2026-12-07), not mended: keeping
   station on her beam, the master said "the *Circe* has the heels of us, sir, under all the sail
   she'll bear" when she was the slower ship (he wanted more than her speed, to close her), and he
@@ -292,6 +293,29 @@ work" below, D7 to D11 in the log's entry of 2026-12-07.
   4. Step 2.1, `world.ship` → `world.ships[]`, is done (C1, 2026-12-05).
 
 ## Log (newest first)
+
+- **Done 2026-12-08 (recovering the boat: the officers speak of the ship's way):**
+  `docs/design/recovering-the-boat.md`, with its "As built". No new order for the player.
+  - `src/crew/boats.ts`: `SAFE_WAY` is 1.5 knots (was 1) and exported; `BoatWork.hookOn`
+    (`"way-off"`: the hands hook on to a boat being hoisted in only with that much way or less,
+    and throw no dice while they wait) and `held`; `hookOnWhen(boats, when)`; the event
+    `BoatHeld`, once, which the world passes on at significance 2.
+  - `src/orders/findings.ts`: two kinds, `way-on-for-boat` (the master's) and `hook-on-with-way`
+    (the first lieutenant's), about a new thing, `"boats"`.
+  - `src/orders/officers.ts`: `wayAtRecall(world, boat, name)` (returns `"heave-to"` when the
+    master should heave to of himself, `"asked"` when he has offered to, else null; the caller
+    gives the order) and `askHookOn(world, boat)`. Both questions are dropped in the officers'
+    step when their cause is gone (`wayNoMatter`, `waitingToHookOn`).
+  - `src/orders/types.ts`, `orders.ts`: the order `hook-on` (`when: "way-off" | "now"`), done as
+    said beside the orders in force, as `guns` is. It carries the answer to the first
+    lieutenant's question and ends no station.
+  - `src/cli/deck.ts`: the answers to "recall the cutter" and "hoist in the cutter".
+    `src/cli/session.ts`: when the master has a line of his own in a deck order's answer, what
+    he leaves off and who has the ship are joined to that line. `ROLE_NAMES` is exported from
+    `src/present/text.ts`.
+  - **Found:** under bare poles in a light breeze a frigate given two and a half knots keeps
+    more than a knot and a half for several minutes, so a captain who answers yes and does
+    nothing waits that long. The towing sketch is `docs/design/towing.md` (not built).
 
 - **Done 2026-12-07 (the opposing captain, P8, P9 and P11: the matches, Claude Code's games, the
   heavy-ruling alarm):** `src/cli/match.ts` (coded and live matches; `docs/review/matches-*.txt`).

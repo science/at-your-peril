@@ -135,7 +135,7 @@ full. In short:
   to at once: "The cutter lies to, sir: I'll heave to here, astern of her." From two cables
   astern the ship stops about half a cable short of her. Then recall her. If he is out of his
   station when she stops (wide of her wake after a turn, say), he works up to it first and may
-  be slow about it: heave to yourself, and recall her when the ship is hove to.
+  be slow about it. You need not wait for him: recall her, and he heaves to where he is.
 
 You can also steer the ship yourself and give `match speed with the cutter`, which leaves the
 helm with you and has the master keep her speed. He holds no distance from her: see
@@ -188,10 +188,30 @@ and is hauling alongside". When she lies in her place you are told: "The cutter'
 sir, on her boat rope." Then you can hoist her in. If she comes in too fast, or misses, she bears
 away to leeward and comes round again.
 
-**Lie to for her.** With more than two knots of way on your ship she will not come alongside. She
-stands by about fifty metres out on your lee quarter, and you are told once: "The cutter's
-standing by under our lee, sir: she'll not come alongside while we have this way on." She comes
-in when your way has fallen to a knot and a half.
+**Lie to for her.** With more than two knots of way on your ship she will not come alongside.
+The master tells you so when you give the order, and what he does depends on who has the ship:
+
+- **You have the ship, with more than two knots on.** After the recall is acknowledged he says:
+  "We've four knots of way on, sir: the cutter will not come alongside with more than two. Shall
+  we heave to, sir?" Answer `yes` and he heaves to. Answer `no`, or give another order, and the
+  recall flies all the same. If the ship heaves to or slows by other means, he drops the
+  question.
+- **The master is keeping station on the cutter.** He gives up the station and heaves to
+  without being asked: "I'll heave to for her here, sir. I leave off keeping station on the
+  cutter: you have the ship, sir." A ship that went on keeping station on a boat coming back to
+  her would be led about by the boat.
+- **Hove to already, or with two knots or less.** He says nothing.
+
+If you keep your way on regardless, she stands by about fifty metres out on your lee quarter,
+and you are told once: "The cutter's standing by under our lee, sir: she'll not come alongside
+while we have this way on." She comes in when your way has fallen to a knot and a half.
+
+Only your speed ahead or astern counts as way. A ship hove to drifts sideways, to leeward, and
+that does no harm: the cutter's officer steers for where you will be.
+It is also why she always comes to your lee side. The ship has far more side for the wind to
+push on than the boat has, so she drifts down onto a boat under her lee, holds her against the
+side and shelters her from the sea. A boat on the windward side would be left behind, with the
+waves breaking on her.
 
 Recalled from a cable or two off she is alongside in two to five minutes. From three or four
 cables to leeward it takes her five to seventeen minutes, most of it beating back up to you.
@@ -202,16 +222,29 @@ The moment of danger is the boat in the water alongside with a tackle on her: as
 and unhooked, and as she is hooked on again. If the ship is moving through the water then, the
 boat is dragged along the side and may be stove (her planking broken in).
 
-- Under a knot of way, in force 4 or less, there is no danger.
-- Between one and two knots there is some. Above two knots it rises fast, and at four knots and
+- Under a knot and a half of way, in force 4 or less, there is no danger. A frigate hove to
+  creeps ahead at a knot or so, and that is slow enough.
+- At two knots the chance is one in four. Above two knots it rises fast, and at four knots and
   more she is nearly sure to be stove.
 - In force 5 the sea alone may do it with the ship stopped, about one time in ten; in force 6,
   about one in three.
 
-So heave to, wait for her way to come off, and then give the order. If you give it with way on,
-or in a sea, the first lieutenant says so as he acknowledges it: "We've five knots of way on,
-sir: she may be stove against the side as she takes the water." Only her way at that moment
-counts. Way on while the hands clear away does no harm.
+So heave to, wait for her way to come off, and then give the order. Only her way at the moment
+of danger counts. Way on while the hands clear away does no harm.
+
+**Hoisting out with way on, or in a sea,** the first lieutenant says so as he acknowledges the
+order, and begins: "We've five knots of way on, sir: she may be stove against the side as she
+takes the water." The boat takes the water some minutes later, so you have that long to take the
+way off.
+
+**Hoisting in with more than a knot and a half of way on,** he does not hook on. The hands go to
+the tackles and make ready, and he asks: "We've two and a half knots of way on, sir: she may be
+stove against the side as we hook on. Shall I wait until the way is off her?"
+
+- `yes`, or no answer: the hands hook on when her way has fallen to a knot and a half. If they
+  are ready before then, you are told once: "The tackles are overhauled, sir: we'll hook on the
+  cutter when the way is off her." Nothing more happens until you take the way off (heave to).
+- `no`: "Hook on at once, aye aye, sir." She takes her chance.
 
 A stove boat is lost for the day.
 

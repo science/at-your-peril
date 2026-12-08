@@ -17,7 +17,7 @@ import { carryOutBelay, readBelay, readBelayAnswer, type BelayAsk } from "./bela
 import { compileDirective } from "../orders/compile.ts";
 import type { GameEvent, World } from "../orders/world.ts";
 import type { OrderSpec } from "../orders/types.ts";
-import { describeEvent, duration, figureWords, FINDING_NAMES, inquiryQuestion, inquiryWords, progressReport, shipsTime, statusLine } from "../present/text.ts";
+import { describeEvent, duration, figureWords, FINDING_NAMES, inquiryQuestion, inquiryWords, progressReport, ROLE_NAMES, shipsTime, statusLine } from "../present/text.ts";
 import { figureWithOrder } from "../orders/tracked.ts";
 import { answerQuestion, closeInquiry, questionOrders, REPLY_KINDS, speakFreely, type ReplyKind } from "../orders/officers.ts";
 import { interpretReply, isSpeakFreely, replyOffline } from "../command/replies.ts";
@@ -397,7 +397,9 @@ function run(s: Session, typed: string, given: Reply | undefined, escalate: bool
     if (acts.length) {
       const work = vesselWork(world), was = conOf(world);
       deckSaid.push(...acts.flatMap((a) => carryOutDeck(world, a)));
-      if (deckSaid.length) deckSaid[0] = replyWithHands(deckSaid[0]!, leftOff(work, world), was, world);
+      // What the master leaves off and who has the ship now are his to say: on his own line of the answer, if he has one.
+      const his = Math.max(0, deckSaid.findIndex((l) => l.startsWith(`${ROLE_NAMES.master}: `)));
+      if (deckSaid.length) deckSaid[his] = replyWithHands(deckSaid[his]!, leftOff(work, world), was, world);
       note(s, { kind: "order" });
       if (!others) return deckSaid;
     }
@@ -816,6 +818,7 @@ function acknowledge(spec: OrderSpec, world: World, canvas: number): string {
     case "shiver": return `Shiver ${spec.name}, aye aye, sir.`;
     case "keep-station": case "match-course": case "keep-speed": { const words = describeOrder(spec); return `${words.charAt(0).toUpperCase()}${words.slice(1)}, aye aye, sir.`; }
     case "quarters": return spec.beat === "to" ? `Beat to quarters, aye aye, sir! She'll be cleared for action in ${minutesWords(CLEAR_FOR_ACTION)}.` : "Beat the retreat, aye aye, sir.";
+    case "hook-on": return spec.when === "now" ? "Hook on at once, aye aye, sir." : "Aye aye, sir: we'll hook on when the way is off her.";
     case "guns": {
       const then = spec.then === "as-they-bear" ? ", and fire as they bear" : spec.then === "broadside" ? ", and fire a broadside when they are out" : "";
       return `Run out the ${spec.side} guns, aye aye, sir${then}. They'll be run out in ${secondsWords(gunsReadyIn(world, spec.side))}.`;

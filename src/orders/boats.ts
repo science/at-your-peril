@@ -162,6 +162,8 @@ export function stepBoatWork(world: World): GameEvent[] {
       case "BoatStove":
         unship(world, e.boat);
         return { t, type: "BoatStove", significance: 3, data: { ...data, cause: e.cause } };
+      // Ready to hook on, and waiting on the ship's way: the captain may want to take it off her.
+      case "BoatHeld": return { t, type: "BoatHeld", significance: 2, data: { ...data, wayKn: Math.abs(toKnots(me.ship.u)) } };
     }
   });
 }

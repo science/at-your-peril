@@ -38,10 +38,12 @@ mark boat, the cutter on the booms, and the Port Admiral's orders on the screen.
    flags he tells you why and asks to take a station from which he could (see
    [Signals](signals.md)).
 5. **`recall the cutter`** when the midshipman reports "number 70, my course is completed", and
-   she lowers her sails. The master heaves to astern of her of his own accord if he has the
-   station; otherwise heave to yourself, because she will not come alongside a ship with more
-   than two knots of way on.
-6. **`hoist in the cutter`** when she is reported alongside on her boat rope. When "The cutter's
+   she lowers her sails. If the master has the station he heaves to of his own accord: astern of
+   her when he sees her lie to, or where he is when you recall her. If you have the ship and
+   more than two knots of way on, he tells you she will not come alongside and offers to heave
+   to.
+6. **`hoist in the cutter`** when she is reported alongside on her boat rope. With more than a
+   knot and a half of way on, the first lieutenant asks whether to wait until it is off her. When "The cutter's
    stowed, sir" comes, the clock stops and the exercise is finished.
 
 `course` shows how each of these stands, with the time taken to hoist out and in and the time

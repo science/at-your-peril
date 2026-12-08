@@ -82,7 +82,13 @@ export type OrderSpec =
    * out and then fire as they bear or a broadside, the first lieutenant's offer accepted
    * (every-order-understood.md, O1).
    */
-  | { kind: "guns"; work: "run-out"; side: GunSide; then?: "as-they-bear" | "broadside" };
+  | { kind: "guns"; work: "run-out"; side: GunSide; then?: "as-they-bear" | "broadside" }
+  /**
+   * When the hands hook on to a boat being hoisted in (crew/boats.ts, BoatWork.hookOn): once the way is off
+   * the ship, or at once. Done as said, alongside the orders in force: the first lieutenant's question
+   * answered (recovering-the-boat.md).
+   */
+  | { kind: "hook-on"; boat: string; when: "way-off" | "now" };
 
 export type OrderStatus = "active" | "completed" | "belayed";
 

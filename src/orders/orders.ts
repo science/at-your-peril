@@ -30,6 +30,7 @@ import { beatRetreat, beatToQuarters } from "./quarters.ts";
 import { shiver } from "./deck.ts";
 import { runOutAndFire } from "./firing.ts";
 import { runOut } from "./guns.ts";
+import { hookOnWhen } from "../crew/boats.ts";
 import type { Order, OrderSpec } from "./types.ts";
 
 /**
@@ -51,7 +52,7 @@ export function issueOrder(world: World, spec: OrderSpec, v: Vessel = ours(world
   // Any sail order ends a station (filling or shivering a sail by hand too): the sail is the captain's again. A helm
   // order ends one the master cons; laying aboard and heaving to end any, for they work the sails themselves. The
   // drum beating to quarters or the retreat leaves it be.
-  const endsStation = spec.kind !== "quarters" && spec.kind !== "guns" && (isSailOrder(spec) || crew.station?.conned || spec.kind === "lay-aboard" || spec.kind === "heave-to");
+  const endsStation = spec.kind !== "quarters" && spec.kind !== "guns" && spec.kind !== "hook-on" && (isSailOrder(spec) || crew.station?.conned || spec.kind === "lay-aboard" || spec.kind === "heave-to");
   if (crew.station && endsStation) stopStation(world, v);
   // Laying her aboard, the sail is the master's: a sail order from the captain takes it back, and ends his work.
   if (crew.task?.kind === "alongside" && isSailOrder(spec)) stopAlongside(v);
@@ -78,6 +79,11 @@ export function issueOrder(world: World, spec: OrderSpec, v: Vessel = ours(world
     // The drum beats, at once: the helm and sail orders go on as they were.
     if (spec.beat === "to") beatToQuarters(world);
     else beatRetreat(world);
+    order.status = "completed";
+    return order;
+  }
+  if (spec.kind === "hook-on") {
+    hookOnWhen(v.boats, spec.when);
     order.status = "completed";
     return order;
   }
@@ -455,6 +461,7 @@ export function endsDefinitely(spec: OrderSpec): boolean {
     case "fill": // done as soon as given
     case "quarters":
     case "guns":
+    case "hook-on":
     case "shiver":
     case "beat-to":
     case "sail-course":

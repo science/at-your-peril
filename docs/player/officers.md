@@ -27,12 +27,16 @@ decide.
   - dangers on the course, in a sea trial: a buoy or boat she is standing toward, a mark she
     will pass on the wrong hand, crossing the finish with a mark still to round, standing on
     past the point where she could fetch the mark on the other tack, and losing her station
-    when she should be hove to by the mark boat.
+    when she should be hove to by the mark boat;
+  - too much way on the ship for a boat you recall: over two knots she will not come alongside,
+    and he offers to heave to (see [The ship's boats](boats.md)).
 - **The first lieutenant** (the captain's second in command): your aims. Whether she is making
   ground toward the mark, and whether she will finish inside the time allowed. With a vessel to
   board and the ship not at quarters, whether to beat to quarters; at quarters with nothing left
   to engage, whether to beat the retreat (see [In action](#in-action-at-quarters)). Given an order
-  to fire with no gun run out, whether to run them out (see [Gunnery](gunnery.md#firing)).
+  to fire with no gun run out, whether to run them out (see [Gunnery](gunnery.md#firing)). Given
+  an order to hoist a boat in with more than a knot and a half of way on the ship, whether to
+  wait until the way is off her (see [The ship's boats](boats.md#heave-to-first)).
 - **The signal midshipman**: the cutter's flag signals. He reads and answers them himself and
   reports each one. When he cannot read her flags he says so and why ("her flags blow straight
   toward us", "she is too far off for my glass"), and asks whether to take a station from which

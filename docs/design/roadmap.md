@@ -310,6 +310,18 @@ Options for later (not scheduled):
   tide used, a mark rounded tighter, sail carried longer. This is work on making the game
   rewarding to play, and it comes well after the milestones above.
 
+- **Towing (the user, 2026-12-08): [`towing.md`](towing.md), a sketch of its plan.** Taking the
+  cutter, or any vessel, in tow. Boats were towed astern all the time, and ships towed ships
+  after every action: a prize, a consort dismasted, a hulk. One model for both, with the
+  difficulty coming from the sizes, the weather and what the vessel towed can still do for
+  herself (a ship that can steer or set sail is far easier than a hulk). The officers offer it
+  where it is an answer: recalled with way on the ship, the master asks "Shall I heave to, sir,
+  or will you have the first lieutenant put a tow on her?", and the first lieutenant may offer a
+  tow in place of hoisting the boat in. Recommended order: the cutter in tow first, which needs
+  little new physics; ships towing ships with or after milestone 2, when there is a second ship
+  to disable or take. It needs new orders, and so a paid re-record. What exists today, with no
+  tow, is in `recovering-the-boat.md`.
+
 - **An "ultra realism" setting (the user, 2026-12-04).** Period helm orders were given in the
   tiller's sense, even on ships steered by a wheel, until the 1930s: "starboard the helm" put the
   tiller to starboard, the rudder to port, and turned her head to port. That would confuse a

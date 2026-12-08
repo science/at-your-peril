@@ -10,7 +10,7 @@ import { boardersAway, castOff, grapple, type DeckAnswer } from "../orders/grapn
 import type { World } from "../orders/world.ts";
 import type { DeckIntent } from "../orders/directive.ts";
 import { atQuarters, beatRetreat, beatToQuarters, clearedForAction, clearingLeft, type QuartersAnswer } from "../orders/quarters.ts";
-import { offerQuarters, offerQuartersToFire, offerRunOut } from "../orders/officers.ts";
+import { askHookOn, offerQuarters, offerQuartersToFire, offerRunOut, wayAtRecall } from "../orders/officers.ts";
 import { boatAlongside, boatInPlace, boatName, hoistIn, hoistOut, type HoistAnswer } from "../orders/boats.ts";
 import { awayBoat, officerOf, recallBoat } from "../orders/boat-officer.ts";
 import { answerOrder, askRepeat } from "../orders/signals.ts";
@@ -19,13 +19,13 @@ import { aimAt, ceaseFiring, fireAsTheyBear, fireBroadside, gunTarget, type Fire
 import type { Aim } from "../crew/laying.ts";
 import { SHOT_NAMES, type GunSide, type ShotKind } from "../ship/guns.ts";
 import { countWords } from "../present/view.ts";
-import { stoveChance } from "../crew/boats.ts";
+import { SAFE_WAY, stoveChance } from "../crew/boats.ts";
 import { toKnots } from "../core/units.ts";
-import { figureWords, knotsWords } from "../present/text.ts";
+import { figureWords, inquiryWords, knotsWords, ROLE_NAMES } from "../present/text.ts";
 import { minutesWords, perceive, secondsWords } from "../present/view.ts";
 import { trackedVessel, vesselNames, watchFigure } from "../orders/tracked.ts";
 import { TRIM_GROUPS, type TrimGroupId } from "../ship/types.ts";
-import { stopAlongside, stopStation } from "../orders/orders.ts";
+import { issueOrder, stopAlongside, stopStation } from "../orders/orders.ts";
 import { ours } from "../orders/world.ts";
 
 const SAIL_NAME: Record<ShiverGroup, string> = { fore: "the fore topsail", main: "the main topsail", mizzen: "the mizzen topsail", spanker: "the spanker" };
@@ -115,6 +115,9 @@ function hoistAnswer(world: World, way: "out" | "in", id: string): string[] {
   const aye = way === "out" ? `Hoist out the ${name}, aye aye, sir. She'll be in the water and manned in ${minutesWords(r.seconds)}.`
     : `Hoist in the ${name}, aye aye, sir. She'll be on the booms in ${minutesWords(r.seconds)}.`;
   const wayKn = Math.abs(toKnots(me.ship.u)), windKn = toKnots(world.wind.meanSpeed);
+  // Hoisting in with way on, the first lieutenant will not hook on until it is off her, and asks if that is wanted.
+  if (way === "in" && askHookOn(world, id)) return [`${aye} ${inquiryWords(world.officers.inquiry!, world)}`];
+  if (way === "in" && wayKn > SAFE_WAY) return [`${aye} We've ${knotsWords(wayKn)} of way on, sir: we'll hook on when the way is off her.`];
   if (stoveChance(windKn, wayKn) <= 0) return [aye];
   const when = way === "out" ? "as she takes the water" : "as we hook on";
   const danger = stoveChance(windKn, 0) < stoveChance(windKn, wayKn) ? `We've ${knotsWords(wayKn)} of way on` : "There's a sea running";
@@ -137,7 +140,17 @@ function boatAnswer(world: World, what: "away" | "recall", id: string): string[]
     }
   }
   const r = recallBoat(world, id);
-  if (r.ok) return [makingSail ? `The ${name}'s to lie alongside, aye aye, sir.` : `Recall the ${name}, aye aye, sir. Her pendant over the weft, at the main.`];
+  if (r.ok && makingSail) return [`The ${name}'s to lie alongside, aye aye, sir.`];
+  if (r.ok) {
+    // The ship's way is the master's: keeping station on her he heaves to of himself; else, with too much on, he offers to.
+    const said = [`Recall the ${name}, aye aye, sir. Her pendant over the weft, at the main.`];
+    const his = wayAtRecall(world, id, name);
+    if (his === "heave-to") {
+      issueOrder(world, { kind: "heave-to" });
+      said.push(`${ROLE_NAMES.master}: I'll heave to for her here, sir.`);
+    } else if (his === "asked") said.push(`${ROLE_NAMES.master}: ${inquiryWords(world.officers.inquiry!, world)}`);
+    return said;
+  }
   if (r.why === "returning") return ["She's on her way back to us already, sir."];
   if (r.why === "hoisted") return ["The recall's flying, sir: she has not answered it yet."];
   if (boatAlongside(world) !== id) return [`The ${name}'s not away, sir.`];

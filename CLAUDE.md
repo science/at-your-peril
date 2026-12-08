@@ -84,7 +84,10 @@ entry there, and here change only the line it changes.
   he keeps a speed by his table's ladders of spilled sails, which leave the helm in balance
   (`src/trials/spill.ts`, `byLadder` in `src/crew/speed-keeper.ts`); every class in
   `SHIP_CLASSES` has a sail table with ladders; laying a vessel aboard he chases from astern. Its
-  "As built" says what differs from the plan and what was not met).
+  "As built" says what differs from the plan and what was not met); recovering the boat
+  (`recovering-the-boat.md`: recalled with way on the ship the master offers to heave to, or
+  heaves to of himself if he was keeping station on her; ordered in with more than a knot and a
+  half on, the first lieutenant asks whether to wait for the way to come off).
 - **Being built:** gunnery (`gunnery.md`): D1 to D8, D10 and D11 are
   built (the roll, the guns and quarter bill, loading, laying and firing, the shot in flight,
   Broke's cask at a mark, the *Circe*, the umpires' rulings, the officers at the guns, and the
@@ -110,8 +113,8 @@ entry there, and here change only the line it changes.
   `docs/review/alongside-wording.txt` (neither blocking); their UAT journals under `journal/`
   are read with `npx tsx src/cli/journal.ts` after a session of play.
 - **Found and not yet mended:** par for following the cutter still varies widely (43 to 55
-  minutes over eight seeds; the master's own run now heaves to when she lies to and recalls her
-  once hove to, but a player who recalls her with way on can still be led a dance); hove to
+  minutes over eight seeds; the master's own run heaves to when she lies to and recalls her once
+  hove to); hove to
   astern of the cutter the frigate can keep 1¼ knots of way, so the recalled cutter is slow to
   come alongside (`npm start boat` at seed 1). Both are in the boat ahead's entry in the handoff
   log. From the con (its entry in the handoff log): the master's close work in laying a vessel
@@ -123,7 +126,8 @@ entry there, and here change only the line it changes.
   gunnery work to rule on).
 - **Proposed and not built** (no go-ahead): raking fire (`raking-fire.md`: the ball's path through
   her deck, guns and masts dismounted and wounded along it, masts by their real thickness, and the
-  *Circe* loading grape close and chain at the rigging), with four decisions for the user; a second pass over the engine's speed, small savings
+  *Circe* loading grape close and chain at the rigging), with four decisions for the user; towing, of the cutter or of any vessel
+  (`towing.md`, a sketch; on the roadmap); a second pass over the engine's speed, small savings
   in tests, and another look at the allowances made for a loaded machine (the entry "the test
   suite made quick").
 - **After that:** milestone 2, "two ships and the gun" (`roadmap.md`): settle the enemy's class

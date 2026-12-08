@@ -18,7 +18,7 @@ import type { Seen } from "./officers.ts";
 export type Nature = "danger" | "harm" | "objective" | "strain" | "opportunity";
 export type OfficerRole = "master" | "officer-of-the-watch" | "first-lieutenant" | "signal-midshipman" | "lookout";
 /** What a kind is about: the kinds about one thing are seen by the same checks and treated alike. */
-export type About = "sail" | "canvas" | "course" | "board" | "quarters" | "signals" | "handling";
+export type About = "sail" | "canvas" | "course" | "board" | "quarters" | "signals" | "handling" | "boats";
 
 export interface FindingSpec {
   /** Who speaks of it. */
@@ -85,6 +85,12 @@ export const FINDINGS = {
   // lying in irons, told the captain ten minutes after she missed stays.
   "will-miss-stays": { role: "master", nature: "harm", about: "handling", closedBy: "cause" },
   "in-irons": { role: "master", nature: "harm", about: "handling", closedBy: "cause" },
+  // The ship's way and her boat (recovering-the-boat.md), both put when the captain's order is given, by
+  // rule: the master's, that a boat recalled will not come alongside with this way on (he offers to heave
+  // to); and the first lieutenant's, whose evolution hoisting is, that she may be stove if they hook on
+  // with this way on (he asks whether to wait for it to come off).
+  "way-on-for-boat": { role: "master", nature: "objective", about: "boats", closedBy: "cause" },
+  "hook-on-with-way": { role: "first-lieutenant", nature: "harm", about: "boats", closedBy: "cause" },
 } as const satisfies Record<string, FindingSpec>;
 
 export type FindingKind = keyof typeof FINDINGS;

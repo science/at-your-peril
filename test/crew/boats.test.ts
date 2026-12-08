@@ -4,7 +4,7 @@ import { APOLLO } from "../../src/ship/classes/apollo.ts";
 import { CUTTER } from "../../src/ship/classes/cutter.ts";
 import { AVERAGE_CREW, type CrewSkill } from "../../src/ship/types.ts";
 import {
-  boatWorkInHand, createBoats, HOIST_IN, HOIST_OUT, startHoistIn, startHoistOut, stepBoats, stoveChance,
+  boatWorkInHand, createBoats, HOIST_IN, HOIST_OUT, hookOnWhen, SAFE_WAY, startHoistIn, startHoistOut, stepBoats, stoveChance,
   type BoatEvent, type BoatsState,
 } from "../../src/crew/boats.ts";
 
@@ -181,21 +181,67 @@ describe("hoisting a boat in", () => {
   });
 });
 
+describe("hooking on when the way is off her (recovering-the-boat.md)", () => {
+  it("told to wait, the hands hook on only under a knot and a half: it is said once, no dice are thrown, and she is stowed when the way comes off", () => {
+    const boats = afloat(), rng = new Rng(7), untouched = new Rng(7);
+    startHoistIn(boats, "first-cutter", FORCE_KN[3]);
+    hookOnWhen(boats, "way-off");
+    const held = work(boats, { wayKn: 3, rng, limit: 600 });
+    expect(boatWorkInHand(boats)!.stage).toBe("hook on");
+    expect(held.events.filter((e) => e.type === "BoatHeld")).toEqual([{ type: "BoatHeld", boat: "first-cutter" }]);
+    expect(held.events.some((e) => e.type === "BoatStove" || e.type === "BoatOutOfWater")).toBe(false);
+    const sternway = work(boats, { wayKn: -2, rng, limit: 60 }); // sternway is way too
+    expect(boatWorkInHand(boats)!.stage).toBe("hook on");
+    expect(sternway.events).toEqual([]);
+    const done = work(boats, { wayKn: 1.2, rng });
+    expect(done.events[0]).toEqual({ type: "BoatOutOfWater", boat: "first-cutter" });
+    expect(done.events.at(-1)).toEqual({ type: "BoatStowed", boat: "first-cutter" });
+    expect(rng.next()).toBe(untouched.next());
+  });
+
+  it("told to hook on at once after all, they do, and she takes her chance", () => {
+    const boats = afloat();
+    startHoistIn(boats, "first-cutter", FORCE_KN[3]);
+    hookOnWhen(boats, "way-off");
+    work(boats, { wayKn: 4, limit: 120 });
+    hookOnWhen(boats, "now");
+    const kinds = new Set<string>();
+    for (let seed = 1; seed <= 20; seed++) {
+      const again = structuredClone(boats);
+      kinds.add(work(again, { wayKn: 2, seed }).events.at(-1)!.type); // a chance of one in four
+    }
+    expect([...kinds].sort()).toEqual(["BoatStove", "BoatStowed"]);
+  });
+
+  it("with the way off her already, waiting changes nothing", () => {
+    const boats = afloat();
+    startHoistIn(boats, "first-cutter", FORCE_KN[3]);
+    hookOnWhen(boats, "way-off");
+    const run = work(boats, { wayKn: 1 });
+    expect(run.total).toBe(255);
+    expect(run.events.some((e) => e.type === "BoatHeld")).toBe(false);
+  });
+});
+
 describe("a boat stove against the side", () => {
-  it("there is no chance of it under a knot of way in force 4 or less, and no dice are thrown", () => {
-    expect(stoveChance(FORCE_KN[4], 0.9)).toBe(0);
+  it("there is no chance of it under a knot and a half of way in force 4 or less, and no dice are thrown", () => {
+    // A frigate hove to fore-reaches at a knot or more: that must be way enough off her (recovering-the-boat.md).
+    expect(SAFE_WAY).toBe(1.5);
+    expect(stoveChance(FORCE_KN[4], 1.4)).toBe(0);
+    expect(stoveChance(FORCE_KN[4], -1.4)).toBe(0);
     for (let seed = 1; seed <= 20; seed++) {
       const boats = createBoats(APOLLO), rng = new Rng(seed), untouched = new Rng(seed);
       startHoistOut(boats, "first-cutter", FORCE_KN[4]);
-      const { events } = work(boats, { windKn: FORCE_KN[4], wayKn: 0.9, rng });
+      const { events } = work(boats, { windKn: FORCE_KN[4], wayKn: 1.4, rng });
       expect(events.some((e) => e.type === "BoatStove")).toBe(false);
       expect(rng.next()).toBe(untouched.next());
     }
   });
 
   it("the chance rises with her way and with the sea", () => {
-    expect(stoveChance(FORCE_KN[3], 1.5)).toBeGreaterThan(0);
-    expect(stoveChance(FORCE_KN[3], 3)).toBeGreaterThan(stoveChance(FORCE_KN[3], 1.5));
+    expect(stoveChance(FORCE_KN[3], 1.8)).toBeGreaterThan(0);
+    expect(stoveChance(FORCE_KN[3], 2)).toBeCloseTo(0.25, 6);
+    expect(stoveChance(FORCE_KN[3], 3)).toBeGreaterThan(stoveChance(FORCE_KN[3], 1.8));
     expect(stoveChance(FORCE_KN[3], 6)).toBeLessThan(1);
     expect(stoveChance(FORCE_KN[5], 0)).toBeGreaterThan(0);
     expect(stoveChance(FORCE_KN[6], 0)).toBeGreaterThan(stoveChance(FORCE_KN[5], 0));

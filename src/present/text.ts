@@ -309,6 +309,7 @@ export function describeEvent(e: GameEvent, world: World): string | null {
     case "BoatStage": case "BoatInWater": case "BoatOutOfWater": return null; // for the log; `status` names the stage
     case "BoatHoistedOut": return `The ${d.name}'s in the water, sir, manned and lying alongside under our lee.`;
     case "BoatStowed": return `The ${d.name}'s stowed, sir.`;
+    case "BoatHeld": return `The tackles are overhauled, sir: we'll hook on the ${d.name} when the way is off her.`;
     case "BoatAway": return `The ${d.name}'s away, sir.`;
     case "BoatLyingTo": return `The ${d.name} has lowered her sails, sir: she lies to.`;
     case "SignalSeen": return `${ROLE_NAMES.lookout}: Deck there! ${cap(String(d.name))}'s made a signal.`;
@@ -500,9 +501,10 @@ export const FINDING_NAMES: Record<FindingKind, string> = {
   "signal-unread": "a signal he cannot read", "signals-blind": "lying where her signals cannot be read",
   "recall-unanswered": "the recall unanswered",
   "will-miss-stays": "a tack she will not stay through", "in-irons": "lying in irons",
+  "way-on-for-boat": "too much way on for the boat", "hook-on-with-way": "hooking on with way on",
 };
 
-const ROLE_NAMES: Record<OfficerRole, string> = {
+export const ROLE_NAMES: Record<OfficerRole, string> = {
   master: "Master", "officer-of-the-watch": "Officer of the watch", "first-lieutenant": "First lieutenant",
   "signal-midshipman": "Signal midshipman", lookout: "Lookout",
 };
@@ -561,6 +563,7 @@ function asks(p: OrderSpec | null | undefined, f: Record<string, string>, role: 
     case "shiver": return q(`Shall I shiver ${p.name}`);
     case "quarters": return q(p.beat === "to" ? "Shall I beat to quarters" : "Shall I beat the retreat");
     case "guns": return [`Shall I run out the ${p.side} guns?`, `Shall I run out the ${p.side} guns?`];
+    case "hook-on": return ["Shall I wait until the way is off her?", "Shall I wait until the way is off her?"];
     case "carry-sail": return q("Shall the master make all the sail she'll bear");
     default: return q(`Shall we ${describeOrder(p)}`);
   }
@@ -682,6 +685,10 @@ export function inquiryWords(q: Pick<Inquiry, "kind" | "facts"> & { proposal?: O
     }
     case "in-irons":
       return ironsWords(f.phase ?? "", Number(f.minutes ?? 10));
+    case "way-on-for-boat":
+      return end(`We've ${knotsWords(Number(f.way))} of way on, sir: the ${f.name ?? "boat"} will not come alongside with more than two.`);
+    case "hook-on-with-way":
+      return end(`We've ${knotsWords(Number(f.way))} of way on, sir: she may be stove against the side as we hook on.`);
   }
 }
 

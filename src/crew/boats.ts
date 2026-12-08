@@ -46,6 +46,14 @@ export interface BoatWork {
   scale: number;
   /** The stage in hand has been reported. */
   announced: boolean;
+  /**
+   * When the hands hook on to a boat being hoisted in: "way-off", only once the ship has no more than
+   * SAFE_WAY on her, with everything ready meanwhile; "now" or unset, as soon as they are ready, whatever
+   * way is on (recovering-the-boat.md).
+   */
+  hookOn?: "way-off" | "now";
+  /** Ready to hook on and waiting for the way to come off: it has been said. */
+  held?: boolean;
 }
 
 export interface BoatsState {
@@ -87,8 +95,11 @@ const WORST_FORCE = 6;
 const SEA_FACTOR = [1, 1, 1, 1, 1.3, 1.7, 2.5];
 /** The chance the sea alone stoves her, hove to, by force. */
 const SEA_STOVE = [0, 0, 0, 0, 0, 0.1, 0.35];
-/** Under this much way (knots) there is no danger from it. */
-const SAFE_WAY = 1;
+/**
+ * Under this much way (knots) there is no danger from it. A knot and a half, not a knot: a frigate hove to
+ * fore-reaches at a knot or more, and hove to is how a boat is hoisted (recovering-the-boat.md).
+ */
+export const SAFE_WAY = 1.5;
 /** By this much way the chance is WAY_STOVE_AT_RISK; she is liable to be dragged from the tackles. */
 const RISKY_WAY = 2;
 const WAY_STOVE_AT_RISK = 0.25;
@@ -108,7 +119,9 @@ export type BoatEvent =
   /** Hoisting in is done: she is in her chocks and griped down. */
   | { type: "BoatStowed"; boat: string }
   /** She was stove against the side, by the ship's way or by the sea. */
-  | { type: "BoatStove"; boat: string; cause: "way" | "sea" };
+  | { type: "BoatStove"; boat: string; cause: "way" | "sea" }
+  /** Hoisting in: all is ready to hook on, and the hands wait for the way to come off the ship. Said once. */
+  | { type: "BoatHeld"; boat: string };
 
 export type BoatAnswer =
   /** Begun; about how long it will take as things are (s). */
@@ -174,6 +187,11 @@ export function startHoistIn(boats: BoatsState, id: string, windKn: number, crew
   return begin(boats, id, "hoist-in", windKn, crew);
 }
 
+/** When the hands are to hook on to the boat being hoisted in (BoatWork.hookOn). Nothing with no hoisting in in hand. */
+export function hookOnWhen(boats: BoatsState, when: "way-off" | "now"): void {
+  if (boats.work?.kind === "hoist-in") boats.work.hookOn = when;
+}
+
 /** The evolution in hand, for `status`: its stage, and the seconds it has still to run as things are. */
 export function boatWorkInHand(boats: BoatsState): { boat: string; kind: BoatWorkKind; stage: string; left: number } | null {
   const w = boats.work;
@@ -205,6 +223,13 @@ export function stepBoats(boats: BoatsState, now: { windKn: number; wayKn: numbe
   if (w.done < stage.seconds - 1e-6) return events;
 
   if (stage.stage === DANGER[w.kind]) {
+    if (w.hookOn === "way-off" && Math.abs(now.wayKn) > SAFE_WAY) {
+      // Ready, and waiting for the way to come off her: no dice, and nothing lost when it does.
+      w.done = stage.seconds;
+      if (w.held) return events;
+      w.held = true;
+      return [...events, { type: "BoatHeld", boat: w.boat }];
+    }
     const p = stoveChance(now.windKn, now.wayKn);
     if (p > 0 && rng.chance(p, "boat stove")) {
       boat.stage = "stove";

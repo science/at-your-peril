@@ -236,6 +236,118 @@ describe("the boats (the-boat-ahead.md)", () => {
       "Hoist out the cutter, aye aye, sir. She'll be in the water and manned in eleven minutes. We've five knots of way on, sir: she may be stove against the side as she takes the water.");
   });
 
+  describe("the ship's way and the boat (recovering-the-boat.md)", () => {
+    /** The cutter away on her course, the frigate lying to. */
+    const cutterAway = () => {
+      const s = lyingTo();
+      say(s, "hoist out the cutter");
+      say(s, "wait 9");
+      say(s, "away the cutter");
+      say(s, "wait 3");
+      return s;
+    };
+    const RECALL = "Recall the cutter, aye aye, sir. Her pendant over the weft, at the main.";
+    /** Under topsails, with four knots of way on her. */
+    const underWay = (s: Session) => {
+      say(s, "make sail topsails");
+      say(s, "wait 6");
+      ours(s.clock.world).ship.u = 4 * 0.5144;
+    };
+
+    it("recalled with more than two knots of way on the ship, the master says she will not come alongside and offers to heave to; yes heaves to", () => {
+      const s = cutterAway(), world = s.clock.world;
+      underWay(s);
+      const said = say(s, "recall the cutter");
+      expect(said).toMatch(new RegExp(`^${RECALL}\nMaster: We've \\w+( and a \\w+)? knots of way on, sir: the cutter will not come alongside with more than two\\. Shall we heave to, sir\\?$`));
+      expect(world.officers.inquiry).toMatchObject({ kind: "way-on-for-boat", role: "master", proposal: { kind: "heave-to" } });
+      expect(say(s, "yes")).toMatch(/^Heave to, aye aye, sir\./);
+      expect(ours(world).crew.manoeuvre?.kind).toBe("heave-to");
+      expect(world.officers.inquiry).toBeNull();
+    });
+
+    it("the question is not asked of a ship lying to, nor of one heaving to; and it goes when the way comes off her", () => {
+      const lying = cutterAway();
+      expect(say(lying, "recall the cutter")).toBe(RECALL);
+      expect(lying.clock.world.officers.inquiry).toBeNull();
+
+      const heaving = cutterAway();
+      underWay(heaving);
+      say(heaving, "heave to");
+      expect(say(heaving, "recall the cutter")).toBe(RECALL);
+      expect(heaving.clock.world.officers.inquiry).toBeNull();
+
+      const s = cutterAway();
+      underWay(s);
+      expect(say(s, "recall the cutter")).toMatch(/Shall we heave to, sir\?$/);
+      say(s, "heave to"); // the captain's own order answers it
+      expect(s.clock.world.officers.inquiry).toBeNull();
+    });
+
+    it("recalled while the master keeps station on her, he heaves to of himself and says so", () => {
+      const s = cutterAway(), world = s.clock.world;
+      say(s, "keep station two cables astern of the cutter");
+      say(s, "wait 6");
+      expect(ours(world).crew.station?.target.id).toBe("first-cutter");
+      const said = say(s, "recall the cutter");
+      expect(said).toMatch(new RegExp(`^${RECALL}`));
+      expect(said).toMatch(/\nMaster: I'll heave to for her here, sir\. I leave off keeping station on the cutter: you have the ship, sir\.$/);
+      expect(said).not.toMatch(/Shall we heave to/);
+      expect(ours(world).crew.manoeuvre?.kind).toBe("heave-to");
+      expect(ours(world).crew.station).toBeNull();
+      expect(world.officers.inquiry).toBeNull();
+    });
+
+    /** The cutter alongside on her boat rope, and the ship given some way. */
+    const alongsideWithWay = (kn: number) => {
+      const s = lyingTo();
+      say(s, "hoist out the cutter");
+      say(s, "wait 9");
+      ours(s.clock.world).ship.u = kn * 0.5144;
+      return s;
+    };
+    const ASK = "Hoist in the cutter, aye aye, sir. She'll be on the booms in four minutes. We've two and a half knots of way on, sir: she may be stove against the side as we hook on. Shall I wait until the way is off her?";
+
+    it("ordered in with more than a knot and a half of way on, the first lieutenant asks whether to wait; yes, and the hands hook on when the way is off", () => {
+      const s = alongsideWithWay(2.5), world = s.clock.world;
+      expect(say(s, "hoist in the cutter")).toBe(ASK);
+      expect(world.officers.inquiry).toMatchObject({ kind: "hook-on-with-way", role: "first-lieutenant" });
+      expect(ours(world).boats.work).toMatchObject({ kind: "hoist-in", hookOn: "way-off" }); // the tackles are got ready meanwhile, and he waits unless told not to
+      expect(say(s, "yes")).toBe("Aye aye, sir: we'll hook on when the way is off her.");
+      expect(ours(world).boats.work).toMatchObject({ hookOn: "way-off" });
+      expect(world.officers.inquiry).toBeNull();
+      let heard = "";
+      for (let i = 0; i < 8 && !/stowed/.test(heard); i++) heard += say(s, "wait 2");
+      expect(heard).toMatch(/The cutter's stowed, sir\./);
+      expect(heard).not.toMatch(/stove/);
+    });
+
+    it("no, and they hook on at once", () => {
+      const s = alongsideWithWay(2.5), world = s.clock.world;
+      expect(say(s, "hoist in the cutter")).toBe(ASK);
+      expect(say(s, "no")).toBe("Hook on at once, aye aye, sir.");
+      expect(ours(world).boats.work).toMatchObject({ hookOn: "now" });
+      expect(world.officers.inquiry).toBeNull();
+    });
+
+    it("held at the tackles with way still on, he says so once; the question goes when she is hooked on", () => {
+      const s = alongsideWithWay(2.5), world = s.clock.world;
+      say(s, "hoist in the cutter");
+      let heard = "";
+      for (let i = 0; i < 6; i++) { ours(world).ship.u = 2.5 * 0.5144; heard += say(s, "wait 0.5") + "\n"; }
+      expect(heard.match(/The tackles are overhauled, sir: we'll hook on the cutter when the way is off her\./g)).toHaveLength(1);
+      expect(ours(world).boats.work).toMatchObject({ kind: "hoist-in", step: 0 });
+      for (let i = 0; i < 40 && ours(world).boats.work?.step === 0; i++) say(s, "wait 0.5"); // under bare poles the way comes off slowly
+      expect(ours(world).boats.work?.step ?? 9).toBeGreaterThan(0);
+      expect(world.officers.inquiry).toBeNull();
+    });
+
+    it("with a knot and a quarter on, as a frigate hove to may have, nothing is asked", () => {
+      const s = alongsideWithWay(1.25);
+      expect(say(s, "hoist in the cutter")).toBe("Hoist in the cutter, aye aye, sir. She'll be on the booms in four minutes.");
+      expect(s.clock.world.officers.inquiry).toBeNull();
+    });
+  });
+
   it("will not hoist a boat out in force 7, nor one that is not in use", () => {
     const s = createSession(frigateAtSea({ heading: 90, windKn: 30, preset: "close-reefed topsails" }));
     expect(say(s, "hoist out the cutter")).toBe("It's blowing too hard to hoist a boat, sir: I'd not answer for her.");

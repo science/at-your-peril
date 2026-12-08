@@ -14,7 +14,8 @@
  * and his judgement of sail is the master's (judgement.ts). Later, each officer's attributes will
  * lower this in specific places (the crew RPG, roadmap.md).
  */
-import { boatOfficerOf } from "./boat-officer.ts";
+import { boatOfficerOf, TOO_MUCH_WAY } from "./boat-officer.ts";
+import { hookOnWhen, SAFE_WAY } from "../crew/boats.ts";
 import { norm180, norm360, POINT } from "../core/angles.ts";
 import { isSet, presetSet } from "../ship/ship.ts";
 import { toKnots } from "../core/units.ts";
@@ -323,6 +324,8 @@ export function stepOfficers(world: World, events: GameEvent[], tel: Telemetry, 
   if (o.inquiry && !o.inquiry.orders && !o.inquiry.offered && !o.findings.some((f) => f.kind === o.inquiry!.kind)) o.inquiry = null;
   if (o.inquiry?.offered && o.inquiry.kind === "to-quarters" && ours(world).quarters) o.inquiry = null; // the drum has beaten
   if (o.inquiry?.offered && o.inquiry.kind === "run-out" && o.inquiry.proposal.kind === "guns" && wantedOut(ours(world), o.inquiry.proposal.side)) o.inquiry = null; // run out by order
+  if (o.inquiry?.kind === "way-on-for-boat" && wayNoMatter(world)) o.inquiry = null; // heaving to, the way off her, or the boat on her rope
+  if (o.inquiry?.kind === "hook-on-with-way" && !waitingToHookOn(world)) o.inquiry = null; // hooked on, or the hoisting given up
   if (o.inquiry) return said;
 
   const due = o.findings
@@ -455,6 +458,58 @@ export function offerQuartersToFire(world: World): void {
     ...ofKind("to-quarters"), facts: {}, proposal: { kind: "quarters", beat: "to" },
     at: world.t, matter: "fire before quarters", offered: true,
   };
+}
+
+/** The ship's way no longer keeps a boat from coming alongside: she is heaving to or hove to, the way is off her, or the boat has our line. */
+function wayNoMatter(world: World): boolean {
+  const me = ours(world);
+  return me.crew.manoeuvre?.kind === "heave-to" || Math.abs(toKnots(me.ship.u)) <= TOO_MUCH_WAY || !!me.boatRope;
+}
+
+/** A boat is being hoisted in and the hands have not yet hooked on. */
+function waitingToHookOn(world: World): boolean {
+  const w = ours(world).boats.work;
+  return w?.kind === "hoist-in" && w.step === 0;
+}
+
+/**
+ * The captain recalls a boat (recovering-the-boat.md). She will not come alongside a ship with more than
+ * two knots of way on, and the ship's way is the master's affair:
+ * - keeping station on that boat, he gives the station up and heaves to for her, of himself: to go on
+ *   keeping station on a boat that is coming back is to be led about by her;
+ * - otherwise, with too much way on, he says so and offers to heave to (yes does it);
+ * - heaving to or hove to already, or with little way on, he has nothing to say.
+ * The order to heave to is for the caller to give (orders.ts gives orders; this module is below it).
+ */
+export function wayAtRecall(world: World, boat: string, name: string): "heave-to" | "asked" | null {
+  const me = ours(world), o = world.officers;
+  if (me.crew.manoeuvre?.kind === "heave-to") return null;
+  if (me.crew.station?.conned && me.crew.station.target.id === boat) return "heave-to";
+  const way = Math.abs(toKnots(me.ship.u));
+  if (!o.enabled || way <= TOO_MUCH_WAY || o.silenced.includes("way-on-for-boat")) return null;
+  o.inquiry = {
+    ...ofKind("way-on-for-boat"), facts: { way: way.toFixed(2), name }, proposal: { kind: "heave-to" },
+    at: world.t, matter: `recall ${boat}`, offered: true,
+  };
+  return "asked";
+}
+
+/**
+ * The captain orders a boat hoisted in, and the hands are at the tackles (recovering-the-boat.md). With
+ * more way on the ship than is safe for a boat with a tackle on her, the first lieutenant will not hook
+ * on until it is off, and asks whether that is the captain's wish: yes, or no answer, and he waits; no,
+ * and he hooks on at once. Returns whether he asked.
+ */
+export function askHookOn(world: World, boat: string): boolean {
+  const me = ours(world), o = world.officers, way = Math.abs(toKnots(me.ship.u));
+  if (way <= SAFE_WAY || me.boats.work?.kind !== "hoist-in") return false;
+  hookOnWhen(me.boats, "way-off");
+  if (!o.enabled || o.silenced.includes("hook-on-with-way")) return false;
+  o.inquiry = {
+    ...ofKind("hook-on-with-way"), facts: { way: way.toFixed(2) }, proposal: { kind: "hook-on", boat, when: "way-off" },
+    at: world.t, matter: `hoist in ${boat}`, orders: [{ kind: "hook-on", boat, when: "now" }],
+  };
+  return true;
 }
 
 /** The captain tells his officers they may speak freely again: every silenced kind is lifted. */
