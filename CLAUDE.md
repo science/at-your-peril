@@ -98,7 +98,7 @@ entry there, and here change only the line it changes.
   generated, the coded matches, Claude Code's games in `docs/review/claude-code-matches.md` and
   the faults they found mended, the heavy-ruling alarm and his damage weighed); waiting on the
   user: the paid Jev run over the corpus, then the labels (P7's gate), then P10, the paid
-  matches. Raking fire (`raking-fire.md`, approved 2026-12-08, R1 to R7 being built): where a ball
+  matches. Raking fire (`raking-fire.md`, R1 to R7 built 2026-12-08; its "As built" has the mast measures): where a ball
   enters and whether it glances off, how far it sweeps her deck and the harm by that, guns and
   masts struck along it, masts by their real thickness, the rigging a target, each shot's work, and
   the *Circe* loading grape close and chain at the rigging. D12, the words: the offline half built ("and" joins two orders); the paid re-record

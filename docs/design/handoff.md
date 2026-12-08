@@ -294,6 +294,42 @@ work" below, D7 to D11 in the log's entry of 2026-12-07.
 
 ## Log (newest first)
 
+- **Done 2026-12-08 (raking fire, R1 to R7):** `docs/design/raking-fire.md`, with its "As built".
+  - `src/ballistics/strike.ts`: the hull is her waterline plan (`hullOutline`) carried from keel
+    to rail; a ball's entry is found by clipping its line against that plan (`clipPlan`), and a
+    hull `Strike` carries `face` (side, bow, stern), `w` (across), `dir` (its line in her frame)
+    and `inc` (its slant from square on to the face). `mastSections(cls)` gives each section's
+    heights and diameter (lower 0.7 m on a frigate of the Apollo's beam, top 0.45, topgallant
+    0.25; the mizzen 0.8 of these). `sweepLine` is a line's run inside her plan within a band of
+    heights. `Body.rigging` is a box per mast (its shrouds and stays); a strike there is part
+    `"rigging"` and flies on, like a sail.
+  - `src/ballistics/flight.ts`: `ballsInRound(shot, lb)`.
+  - `src/orders/rulings.ts`: `Scantlings.bow` (0.60 m Apollo, 0.54 m Thames). `GLANCE` 20° to the
+    face. `sweepOf` (the sweep along the deck band, 2 m deep, on the deck the ball came in at;
+    on the spar deck only over the quarterdeck and forecastle) and `meanMen` (the side figure
+    times sweep over beam, held 1 to 3). `inSweep` lists guns and lower masts along it in order;
+    each gun is dismounted at `DISMOUNT` 0.35 and stops the ball half the time. `SHOT_WORK` (each
+    shot's work on masts, rigging and sails, by its whole round), `MAST_WOUND` 0.5, `woundBy`.
+    The rigging branch of `rule`: a cut drawn from `SHOT_WORK.cut`, one in three (`STAY_SHARE`) a
+    stay (`Rulings.stays`, knotted after `STAY_S` 300 s, one at a time), else a trim group of
+    that mast's sails. A ruling carries `guns`, `mast`, `stay`, `sweep` and `rakedFrom`.
+  - `src/ship/types.ts` `ShipState.unstayed`; `src/sailing/rig-loads.ts` `UNSTAYED` 0.5 and
+    `strengthLeft` (wounds and cut stays together); `src/sailing/step.ts` uses it for the spars
+    and judges the canvas against the spar whole.
+  - `src/orders/routines.ts` `shotAndAim`: the coded captain's shot and aim (R5).
+  - `src/present/text.ts`: the words for a glance, a stay cut and a rake.
+    `src/inspect/frame.ts` `DamageFrame.sweeps`, drawn by `drawSweeps` in
+    `tools/viz/src/render.ts`; the god view's panel counts rigging strikes.
+  - **Tests.** `test/ballistics/strike.test.ts`; `test/orders/rulings.test.ts` (a describe for
+    each step); `test/orders/captain.test.ts` ("her choice of shot"); `test/inspect/mind.test.ts`.
+  - **Measured.** Lower masts lost in coded sham fights: see "As built". Fights run a little longer
+    with her grape and chain: a mean of 52 minutes over ten seeds, against 47 or 48.
+  - **Found, and not mended.** The hull is a prism carried up to the waist's rail (3.7 m), so a
+    raised quarterdeck or forecastle above that height is never struck by a ball; the spar deck's
+    sweep is counted only from balls coming in below the rail. The coded captains seldom rake
+    (once or twice in six fights), so this work matters most to a player caught in irons under
+    her guns.
+
 - **Done 2026-12-08 (recovering the boat: the officers speak of the ship's way):**
   `docs/design/recovering-the-boat.md`, with its "As built". No new order for the player.
   - `src/crew/boats.ts`: `SAFE_WAY` is 1.5 knots (was 1) and exported; `BoatWork.hookOn`

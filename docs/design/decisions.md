@@ -21,6 +21,27 @@ settled questions.
 - **Not decided:** damage to the rudder in sternway. Left out.
 - Nothing is built. The plan is on the roadmap ("Options for later").
 
+## 2026-12-08 (raking fire as built, `raking-fire.md`)
+
+- **A mast's wound is halved, and a ball inside her wounds a lower mast only by the power it has
+  left.** Why: once each section was measured by its own thickness and the lower masts could be
+  struck inside her, the *Circe* lost a lower mast in 7 of 10 coded fights. Before the change it
+  was 3 or 4 in 10, already more than the period's "very rare". With the wound halved
+  (`MAST_WOUND` 0.5) and an inside strike scaled by the share of the ball's power left after the
+  planks, it is 1 in 20 for the *Circe* and 3 in 20 for the Apollo; with chain and grape in her
+  guns (R5), none in ten fights for either.
+- **A sail's canvas is judged against the spar whole.** A wounded mast, or one with a stay cut,
+  is weaker, but its sails are not: they split by the wind's pressure as before. Why: judged
+  against the weakened spar, every sail on a mast with its stay cut split in the first minute,
+  and the yards came down bare long before the mast could carry away, so the danger the user
+  named (a mast under a press of sail with its stay gone) never arose.
+- **A shot through a sail only holes it; braces, sheets and stays are cut by shot through the
+  rigging.** Why: the rigging is a target of its own (the user's answer). Cuts drawn on both
+  would count the same ball twice.
+- **A careful captain lays grape on her deck inside a cable and a half,** not at her rigging.
+  Why: grape is for the people (Douglas); at the rigging it does little, and this close a careful
+  captain has nothing to gain by sparing her hull.
+
 ## 2026-12-08 (raking fire: the user's answers, plan in `raking-fire.md`)
 
 - **A ball that goes through does harm on a continuous scale with its angle,** from the side

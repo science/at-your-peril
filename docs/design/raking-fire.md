@@ -351,6 +351,54 @@ Two items, both in `roadmap.md`:
 3. **The rigging as a target of its own (R4).** Recommended, yes. Without it chain cuts nothing
    once the sails are taken in for fighting, which is when it is fired.
 
+## As built (2026-12-08)
+
+R1 to R7 are built and landed, each with its tests first. Where the code lives is in the raking-fire
+entry of `handoff.md`; what was decided while building is in `decisions.md` ("raking fire as
+built"). How each step came out, and what differs from the plan:
+
+- **R1.** As planned. The bow's oak is 0.60 m on the Apollo and 0.54 m on the *Circe*, half
+  as much again as the side,, and the slant thickens it further. A ball meeting the face at
+  less than 20 degrees is ruled "glanced", and the umpire says so.
+- **R2.** As planned: the harm is the side figure times the sweep over her beam, held between 1
+  and 3 times. The sweep is counted on the deck the ball came in at, within a band 2 m deep above
+  it; on the spar deck only over the quarterdeck and forecastle, where men stand.
+- **R3.** As planned. A ball can now cross the deck and dismount a gun on the far side.
+- **R4.** In two parts. R4a measured each mast section by its own thickness and let a ball inside
+  her strike the lower masts along its sweep. That made masts fall far too often (below), and the
+  wound was halved and scaled by the power the ball has left. R4b made the rigging a target: a
+  box about each mast for its shrouds and stays, through which a ball flies on. A cut there is a
+  brace or sheet of that mast's sails or, one time in three, a stay. A cut stay leaves the mast at
+  half strength for five minutes. The plan's test passes: under plain sail in a fresh breeze the
+  mainmast carries away, and under topsails it stands. To make that happen, the canvas had to be
+  judged against the spar whole. Judged against the weakened spar, every sail on it split at once
+  and the bare mast was in no danger.
+- **R5.** As planned, with one addition: a careful captain lays grape on her deck inside a cable
+  and a half, as an eager one does, instead of at her rigging.
+- **R6.** The umpire's words for a rake say where it came in: "I make it two shot in at the
+  Circe's stern, raking her fore and aft, sir", and for ours "Two of her shot ruled raking us
+  from astern, sir". The guns dismounted are named one by one, as before, not counted in that
+  sentence. The god view draws each ball's sweep on the hull for ten seconds, deep red for a rake,
+  and its panel counts rigging strikes. The browser smoke test passes; it checks that the page
+  runs, not these lines in particular.
+- **R7.** The roadmap was written with the plan. The coded matches and the captain's corpus are
+  regenerated: the *Circe* is still beaten in all eight coded and all eight swapped fights, with
+  the same losses on average as before within a man or two.
+
+**Lower masts lost in coded sham fights** (the Apollo coded against the *Circe* coded, by seed):
+
+- Before this work: 3 or 4 fights in 10 for each ship.
+- After R4a, with the full wound: the *Circe* in 7 of 10.
+- After the wound was halved and scaled by the power left: the *Circe* 1 in 20, the Apollo 3 in 20
+  (mostly under the careful *Circe*'s rigging fire).
+- After R4b: the *Circe* 0 in 10, the Apollo 2 in 10.
+- After R5 (grape close in, chain at the rigging): neither, in 10. The fights ran a little longer:
+  a mean of 52 minutes against 47 or 48.
+
+**Found, and not mended.** The hull is a prism carried up to the waist's rail (3.7 m), so the raised
+quarterdeck and forecastle above that height are never struck. The coded captains seldom rake
+(once or twice in six fights), so this work matters most to a player who lets her cross his stern.
+
 ## Out of scope
 
 - The bow and stern as curves above the waterline: the plan is carried straight up.
