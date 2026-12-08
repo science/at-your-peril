@@ -39,6 +39,20 @@ describe("a mast's strength from ahead", () => {
     expect(weak.sectionStress["fore-topgallant"]!).toBeCloseTo(even.sectionStress["fore-topgallant"]!, 3);
   });
 
+  it("is not counted while she is being tacked or worn: her sails caught aback in stays press her as they always did", () => {
+    const inStays = (cls: ShipClass) => {
+      const ship = frigate("plain sail", 0, 4);
+      const e = env(60, 13);
+      run(ship, e, 60, { holdHeading: true, cls });
+      ship.trim.main.mode = "aback";
+      ship.inStays = true;
+      return run(ship, e, 40, { holdHeading: true, cls });
+    };
+    const even = inStays(EVEN), weak = inStays(APOLLO);
+    expect(weak.sailForces["main-topsail"]!.x).toBeLessThan(0);
+    expect(weak.sectionStress["main-topgallant"]!).toBeCloseTo(even.sectionStress["main-topgallant"]!, 3);
+  });
+
   it("does not make the canvas any likelier to split", () => {
     const even = mainAback(EVEN, "plain sail", 13), weak = mainAback(APOLLO, "plain sail", 13);
     expect(weak.canvas["main-topsail"]!.ratio).toBeCloseTo(even.canvas["main-topsail"]!.ratio, 3);

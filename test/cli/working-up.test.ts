@@ -162,6 +162,9 @@ describe("working up, the demo script", () => {
     expect(log).toMatch(/The umpires rule the Circe beaten, sir/);
     expect(results(s).at(-1)).toMatchObject({ trial: "sham-fight", accomplished: true });
     expect(say(s, "beat the retreat")).toMatch(/aye aye/i);
+    // She has struck: the captain heaves to. (Left keeping station on a ship lying to, the master is
+    // at the braces for half an hour, and the first lieutenant waits for a quiet moment to speak.)
+    expect(say(s, "heave to")).toMatch(/aye aye/i);
 
     let asked = "";
     for (let i = 0; i < 10 && !asked.includes("every exercise the Port Admiral set us"); i++) {

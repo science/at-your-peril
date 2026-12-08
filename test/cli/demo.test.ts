@@ -2,6 +2,7 @@
  * The milestone 1 demo script, played through the REPL as a player would type it
  * (docs/design/milestone-1-a-ship-that-sails.md, "Demo script").
  */
+import { norm180 } from "../../src/core/angles.ts";
 import { describe, expect, it } from "vitest";
 import { demo } from "../../src/cli/scenarios.ts";
 import { createSession, execute, type Session } from "../../src/cli/session.ts";
@@ -95,6 +96,8 @@ describe("the milestone 1 demo, played through the REPL", () => {
     say(s, "autopause on", log);
     say(s, "make sail topsails", log);
     say(s, "next 30", log);
+    // Which tack she ends the beat and the gale on is chance's: she is to come round onto the other.
+    const onto = norm180(world.wind.meanDir - ours(world).ship.heading) > 0 ? "larboard" : "starboard"; // the wind on her starboard side: the starboard tack
     const doubted = say(s, "come about", log).join("\n");
     expect(doubted).toMatch(/end up in irons if we tack now\. Shall I wear her instead\?/);
     expect(ours(world).crew.manoeuvre?.done ?? true).toBe(true); // nothing put in hand while he asks
@@ -104,8 +107,8 @@ describe("the milestone 1 demo, played through the REPL", () => {
     const tack = log.slice(tackFrom), told = tack.join("\n");
     expect(indexOf(tack, /missed stays|won't come round/), told).toBeGreaterThan(-1);
     expect(indexOf(tack, /lain ten minutes in irons/), told).toBeGreaterThan(indexOf(tack, /missed stays|won't come round/));
-    expect(indexOf(tack, /She's round, sir, on the starboard tack/), told).toBeGreaterThan(-1);
-    expect(perceive(world).pointOfSail).toMatch(/close-hauled on the starboard tack/);
+    expect(indexOf(tack, new RegExp(`She's round, sir, on the ${onto} tack`)), told).toBeGreaterThan(-1);
+    expect(perceive(world).pointOfSail).toMatch(new RegExp(`close-hauled on the ${onto} tack`));
   });
 
   it("is the same every time for a seed", () => {

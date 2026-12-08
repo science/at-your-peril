@@ -190,6 +190,7 @@ const BACKED_CARRY = 35; // s: at her speed when the main topsail is backed, the
 const BRAKE_ABOVE = 1; // m/s (two knots): with more way on than this the mizzen yards are laid aback too
 const BRAKE_UNTIL = 0.75; // m/s (a knot and a half): the brake is over, and she is settled with the main topsail
 const BRAKE_TWA = 100; // degrees off the wind: further off than this nothing will lie aback, and she rounds to first
+const BRAKE_OFF = 4; // degrees off her mark, braking, at which the headsails or the spanker are spilled to bring her back
 const ROOM_EVERY = 2; // s between his judgements of how far aback the main topmast will bear
 
 /**
@@ -403,11 +404,16 @@ export function stepManoeuvre(m: ManoeuvreState, ship: ShipState, helm: HelmStat
       if (m.braking && !brake && ship.u <= BRAKE_UNTIL) m.braked = true;
       if (brake !== !!m.braking) {
         m.braking = brake;
-        // The mizzen topsail aback throws her head up, as the spanker does: the spanker is spilled
-        // while it is aback, and the headsails kept drawing to hold her head off.
         trim(ship, ["mizzen"], brake ? "aback" : "auto");
-        if (brake) trim(ship, ["spanker"], "luff");
-        else { ship.trim.spanker.mode = "hold"; ship.trim.spanker.brace = s * SPANKER_FLAT; }
+        if (!brake) { trim(ship, ["head"], "auto"); ship.trim.spanker.mode = "hold"; ship.trim.spanker.brace = s * SPANKER_FLAT; }
+      }
+      if (m.braking) {
+        // The mizzen topsail aback throws her head up and her rudder loses its hold as the way comes
+        // off, so her head is kept by the canvas at her ends: falling off, the headsails are spilled
+        // and the spanker hauled flat; coming up inside her mark, the spanker is spilled and the headsails draw.
+        const off = s * twa - Math.abs(m.targetTwa); // + when she lies further off the wind than her mark
+        if (off > BRAKE_OFF) { trim(ship, ["head"], "luff"); ship.trim.spanker.mode = "hold"; ship.trim.spanker.brace = s * SPANKER_FLAT; }
+        else if (off < -BRAKE_OFF || ship.trim.spanker.mode !== "hold" && ship.trim.head.mode !== "luff") { trim(ship, ["head"], "auto"); trim(ship, ["spanker"], "luff"); }
       }
       keepHerQuiet(ship, m, twa, awa, dt, cls, env);
       if (Math.abs(ship.u) < HOVE_TO_SPEED && m.phaseT > 20 && !m.braking) {

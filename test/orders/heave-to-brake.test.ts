@@ -86,4 +86,25 @@ describe("heaving to brakes hard", () => {
     expect(r.events.some((e) => e.type === "TakenInToBack")).toBe(false);
     expect(r.most["main-topgallant"]!).toBeGreaterThan(1);
   });
+
+  it("in stays the hands are at the braces: she is marked so through a tack and a wear, and not hove to or with a yard backed", () => {
+    const w = frigateAtSea({ heading: 300, windKn: 13, speedKn: 6 });
+    const me = ours(w);
+    sail(w, 30);
+    expect(me.ship.inStays).toBeUndefined();
+    issueOrder(w, { kind: "tack" });
+    sail(w, 40);
+    expect(me.ship.inStays).toBe(true);
+    sail(w, 400);
+    expect(me.crew.manoeuvre).toBeNull();
+    expect(me.ship.inStays).toBeUndefined();
+    issueOrder(w, { kind: "wear" });
+    sail(w, 20);
+    expect(me.ship.inStays).toBe(true);
+    sail(w, 600);
+    expect(me.ship.inStays).toBeUndefined();
+    issueOrder(w, { kind: "heave-to" });
+    sail(w, 60);
+    expect(me.ship.inStays).toBeUndefined();
+  });
 });

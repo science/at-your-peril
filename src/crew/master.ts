@@ -126,6 +126,10 @@ export function stepCrew(crew: CrewState, ship: ShipState, env: Env, dt: number,
     events.push(...stepManoeuvre(crew.manoeuvre, ship, crew.helm, env, dt, cls));
     if (crew.manoeuvre.done && crew.manoeuvre.kind !== "heave-to") crew.manoeuvre = null;
   }
+  // Tacking or wearing, the braces are in hand: the sailing model does not count the masts weaker from ahead (ShipState.inStays).
+  const working = !!crew.manoeuvre && crew.manoeuvre.kind !== "heave-to";
+  if (working) ship.inStays = true;
+  else if (ship.inStays) delete ship.inStays;
   if (crew.route) events.push(...stepRoute(crew, crew.route, ship, env, !crew.manoeuvre, cls));
   else if (crew.task?.kind === "beat" && !crew.manoeuvre) events.push(...stepBeat(crew, crew.task, ship, env, cls));
   else if (crew.task?.kind === "alongside" && !crew.manoeuvre) events.push(...stepAlongside(crew, crew.task, ship, env, dt, cls));

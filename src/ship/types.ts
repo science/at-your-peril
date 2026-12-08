@@ -230,6 +230,13 @@ export interface ShipState {
   sectionsLost: Record<string, boolean>;
   /** Spars wounded by shot: each section's remaining share of its strength (gunnery.md, D8). Left out, whole. */
   wounded?: Record<string, number>;
+  /**
+   * She is being tacked or worn (set by the crew, crew/master.ts): the hands have the braces in hand
+   * and no yard lies aback for long, so a mast's weakness from ahead (`SparSection.fromAhead`) is not
+   * counted. It is counted for a yard braced aback and left so: hove to, or backed by order
+   * (laying-aback.md, "As built"). Left out otherwise.
+   */
+  inStays?: boolean;
   /** Masts whose stays are cut: each section at half its strength until knotted (raking-fire.md, R4). */
   unstayed?: Partial<Record<MastId, boolean>>;
   /** Trim groups whose braces or sheets are cut: the yards and sails hold as they are until knotted (D8). */

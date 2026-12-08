@@ -152,7 +152,8 @@ export function stepShip(ship: ShipState, cls: ShipClass, env: Env, dt: number, 
       fx = fn * nx + d * flowX;
       fy = fn * ny + d * flowY;
       // A square sail whose own force is sternward is aback: it presses its mast from ahead.
-      if (spec.kind === "square" && fn * nx < 0) { aback[spec.id] = true; anyAback = true; }
+      // Aback, and not merely caught aback in stays: it presses the mast from ahead, where the mast is weaker.
+      if (spec.kind === "square" && fn * nx < 0 && !ship.inStays) { aback[spec.id] = true; anyAback = true; }
     }
     X += fx;
     Y += fy;
