@@ -6,7 +6,9 @@
 import { describe, expect, it } from "vitest";
 import { createSession, execute } from "../../src/cli/session.ts";
 import { CABLE } from "../../src/core/units.ts";
+import { tabledPlans } from "../../src/orders/judgement.ts";
 import { issueOrder, sideToLay } from "../../src/orders/orders.ts";
+import { APOLLO } from "../../src/ship/classes/apollo.ts";
 import type { OrderSpec } from "../../src/orders/types.ts";
 import { ours, type World } from "../../src/orders/world.ts";
 import { frigateAtSea, hoyUnderWay, sail } from "./support.ts";
@@ -26,6 +28,43 @@ const hoy = (w: World) => w.objects.find((o) => o.id === "hoy")!;
 const side = (w: World) => { const t = ours(w).crew.task; return t?.kind === "alongside" ? t.side : null; };
 /** Where the frigate lies from her: ahead (+), and on her larboard hand (+). */
 const from = (w: World) => ({ ahead: ours(w).ship.x - hoy(w).x, toLarboard: ours(w).ship.y - hoy(w).y });
+
+describe("the sail he judges for laying her aboard", () => {
+  // Found steering to cut the hoy off and then giving the order from her beam (the-con.md, P1): he turned down for
+  // her quarter, a dead run for the minute it lasted, read his table for that course, and made all sail. The hands
+  // were at it for eight minutes, and at taking it in again for ten.
+  it("his table is read for her course, the course he will range up on, and not for the course of the moment", () => {
+    const w = frigateAtSea({ preset: "topsails", windKn: 14, speedKn: 5, heading: 180 }); // dead before a northerly wind
+    hoyUnderWay(w, { x: 0, y: -270, course: 90, kn: 4 }); // she is a cable and a half to the south, reaching east
+    issueOrder(w, { kind: "steer", heading: 180 });
+    issueOrder(w, LAY);
+    const read = () => { const t = ours(w).crew.task; return t?.kind === "alongside" ? t.limits!.plans!.find((p) => p.preset === "topsails")!.speedKn : NaN; };
+    const reaching = tabledPlans(APOLLO, 14, 90)!.find((p) => p.preset === "topsails")!.speedKn;
+    const running = tabledPlans(APOLLO, 14, 180)!.find((p) => p.preset === "topsails")!.speedKn;
+    expect(reaching - running).toBeGreaterThan(1); // the two courses are a knot and more apart under topsails
+    expect(read()).toBeCloseTo(reaching, 6);
+    sail(w, 25); // and when he reads it again as the work goes on
+    expect(read()).toBeCloseTo(reaching, 6);
+    expect(ours(w).crew.sails.target ?? "topsails").toBe("topsails");
+  });
+});
+
+describe("the order given from her beam, standing in for her", () => {
+  // The captain has steered to cut her off (the-con.md, P1) and gives the order a cable and a half on her weather
+  // beam, heading in for her. The master turns down for her quarter and then onto her course. While he was still
+  // turning, the part of his way that did not lie along her course was added to the speed he asked of the sails:
+  // four knots of it here, and he made all sail for a speed whole topsails gave with two knots to spare.
+  it("he makes no sail for the turn onto her course", () => {
+    const w = lying(-110, 269);
+    issueOrder(w, { kind: "steer", heading: 165 });
+    sail(w, 40);
+    issueOrder(w, LAY);
+    const made = sail(w, 300).filter((e) => e.type === "SailForSpeed" && e.data!.more);
+    expect(made.map((e) => e.data!.preset)).toEqual([]);
+    // And he is up with her: within half a cable of her, on her course.
+    expect(Math.hypot(from(w).ahead, from(w).toLarboard)).toBeLessThan(0.75 * CABLE);
+  });
+});
 
 describe("the side he chooses", () => {
   it("her weather side, from astern, from her weather hand, and from far off on her lee hand", () => {
@@ -100,7 +139,11 @@ describe("crossing her wake, when the captain names the other side", () => {
       sail(w, 1);
       const at = from(w);
       if (at.toLarboard > 0) crossedAt = at.ahead;
-      else if (at.ahead > -40) expect(at.toLarboard, `abreast or ahead of her, ${at.ahead.toFixed(0)} m ahead`).toBeLessThan(-30);
+      else if (at.ahead > -40) {
+        // Well clear of the line of her course (far ahead of her he may edge in to 30 m of it), and never within 30 m of her.
+        expect(at.toLarboard, `abreast or ahead of her, ${at.ahead.toFixed(0)} m ahead`).toBeLessThan(-25);
+        expect(Math.hypot(at.ahead, at.toLarboard), `${at.ahead.toFixed(0)} m ahead`).toBeGreaterThan(30);
+      }
     }
     expect(crossedAt).not.toBeNull();
     expect(crossedAt!).toBeLessThan(-40); // under her stern, clear of it

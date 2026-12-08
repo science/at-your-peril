@@ -531,8 +531,8 @@ function followQuarry(world: World, v: Vessel, env: Env): void {
   const o = world.objects.find((x) => x.id === task.vessel);
   if (o && o.motion?.state !== "lashed") {
     task.target = targetOf(o);
-    // The sail he may carry for it, as the wind and the course stand now.
-    if (Math.floor(world.t / STATION_LIMITS_EVERY) !== Math.floor((world.t - DT) / STATION_LIMITS_EVERY)) task.limits = stationLimits(world, v);
+    // The sail he may carry for it, as the wind stands now, on her course: the one he will range up on.
+    if (Math.floor(world.t / STATION_LIMITS_EVERY) !== Math.floor((world.t - DT) / STATION_LIMITS_EVERY)) task.limits = stationLimits(world, v, task.target.heading);
     // Her side, if the captain named none: chosen again while the frigate is still far off her (she may have slipped since).
     const spec = v.order?.spec;
     if (spec?.kind === "lay-aboard" && !spec.side && Math.hypot(o.x - v.ship.x, o.y - v.ship.y) > 400) task.side = sideToLay(o, env.wind.dir).side;

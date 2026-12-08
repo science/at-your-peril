@@ -111,6 +111,8 @@ const QUARTER_ASTERN = 80, QUARTER_OUT = 40; // m: the point on her quarter he c
  * at 400 m left him on her beam, a long way out, to edge in across two cables (the-con.md, P1).
  */
 const FAR = 200;
+/** The most he allows for the way she makes that does not lie along the other's course (m/s). */
+const MOST_DRIFT = 0.75 * KNOT;
 const CLOSE_GAP = 4, CLOSE_AT = 10, CLOSE_KN = 0.5; // alongside: within 4 m rail to rail, 10 m of abreast, half a knot
 /** The most he wants over her speed while ranging up, and so the speed he chases at when he has to make sail for it (kn). */
 const RANGE_UP_KN = 1.5;
@@ -243,7 +245,9 @@ export function stepAlongside(crew: CrewState, task: AlongsideTask, ship: ShipSt
   // Until he has reported her alongside the sail plan is his to change; after it he only spills and fills.
   // Nor while he crosses her wake: he is slow there by choice, and sail made for it would bring him up with her too fast.
   const mine = cls && task.limits && !task.reported && !wrongSide;
-  const drift = ship.u - vAlong;
+  // (No more than `MOST_DRIFT`: edged in by his most, 25 degrees, the difference is half a knot at her speed. While he is
+  // still turning onto her course it is far more, and is no reason to ask more of the sails.)
+  const drift = Math.max(-MOST_DRIFT, Math.min(MOST_DRIFT, ship.u - vAlong));
   said.push(...keepSpeed(task.keeper, crew, ship, mine ? cls : null, env, Math.max(0, wantKn * KNOT + drift), dt, mine ? task.limits : null, Math.max(0, h.speed + drift)));
   const close = Math.abs(along) < CLOSE_AT && Math.abs(lat) < CLOSE_GAP && Math.abs(vAlong / KNOT - h.speed / KNOT) < CLOSE_KN;
   // Not while the hands are making or taking in sail: her speed is not yet her own.

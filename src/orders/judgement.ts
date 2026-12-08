@@ -148,11 +148,11 @@ function captainCeiling(v: Vessel, windKn: number): string {
   return ladder.includes(plan) ? plan : ladder[0]!;
 }
 
-export function stationLimits(world: World, v: Vessel = ours(world)): KeepLimits {
+export function stationLimits(world: World, v: Vessel = ours(world), course?: number): KeepLimits {
   const meanKn = toKnots(world.wind.meanSpeed);
   const ceiling = v === ours(world) ? recommendSail(world).preset : v.officer?.kind === "captain" ? captainCeiling(v, meanKn) : "all plain sail";
   const floor = v.cls.sailLadder.includes("close-reefed topsails") ? "close-reefed topsails" : v.cls.sailLadder[v.cls.sailLadder.length - 3] ?? ceiling;
-  const plans = v === ours(world) ? planSpeeds(world, floor) : null;
+  const plans = v === ours(world) ? planSpeeds(world, floor, course) : null;
   return { ceiling, floor, windKn: meanKn, topKn: designWindKn(meanKn), ...(plans ? { plans } : {}) };
 }
 
@@ -173,11 +173,14 @@ export function stationLimits(world: World, v: Vessel = ours(world)): KeepLimits
  * and 2 it reads a knot or more high for the frigate). The table of plans still judges what she
  * can carry.
  */
-export function planSpeeds(world: World, floor: string): PlanSpeed[] | null {
+export function planSpeeds(world: World, floor: string, course?: number): PlanSpeed[] | null {
   const { cls, crew } = ours(world);
   const terms = sailTerms(world);
   const least = presetArea(cls, floor);
-  return tabledPlans(cls, toKnots(world.wind.meanSpeed), pointOfSail(steeredTwa(world), crew.weatherliness.closeHauledTwa),
+  // With `course` (deg), the table is read for that course in place of the one steered: laying a vessel aboard he
+  // judges his sail for her course, which he will range up on, whatever he steers for the moment to reach her.
+  const twa = course === undefined ? steeredTwa(world) : norm180(world.wind.meanDir + world.wind.veer - course);
+  return tabledPlans(cls, toKnots(world.wind.meanSpeed), pointOfSail(twa, crew.weatherliness.closeHauledTwa),
     (preset) => presetArea(cls, preset) >= least && (!terms || presetWithin(cls, preset, terms)));
 }
 

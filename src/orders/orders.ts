@@ -176,7 +176,7 @@ export function issueOrder(world: World, spec: OrderSpec, v: Vessel = ours(world
       crew.manoeuvre = null;
       // The sail is his from here: a sail order in force ends (the hands go on with what they are at until he orders otherwise).
       if (v.sailOrder) { v.sailOrder.status = "belayed"; v.sailOrder = null; }
-      layAboard(crew, o.id, targetOf(o), spec.side ?? sideToLay(o, env.wind.dir, ship).side, cls.hull.beam / 2, stationLimits(world, v));
+      layAboard(crew, o.id, targetOf(o), spec.side ?? sideToLay(o, env.wind.dir, ship).side, cls.hull.beam / 2, stationLimits(world, v, o.heading));
       break;
     }
     case "match-course":
