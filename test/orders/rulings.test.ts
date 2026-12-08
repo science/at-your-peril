@@ -65,9 +65,27 @@ describe("where a ball enters, and whether it goes through (raking-fire.md, R1)"
     const w = engaged({ south: 300 }), v = target(w);
     const stern = (inc: number, speed = 380) => rule(w, v, struck(w, { ...side(), face: "stern", u: -20, inc }, { speed }) as never)!;
     for (const inc of [0, 45, 75, 85, 89]) expect(stern(inc).kind).toBe("through");
-    // Only a ball too slow for the stern's planks square on lodges there.
-    const square = penetration(ballDiameter(18), 120) >= scantlingsOf(v.cls).stern;
-    expect(stern(85, 120).kind).toBe(square ? "through" : "lodged");
+  });
+
+  it("stops a ball too slow for the stern's planks at the stern, at any slant, and at every other plank", () => {
+    const w = engaged({ south: 300 }), v = target(w), sc = scantlingsOf(v.cls), d = ballDiameter(18);
+    // The speed at which an 18-pound ball pierces `share` of the stern's oak, square on.
+    const speedFor = (share: number) => { let sp = 450; while (penetration(d, sp) > share * sc.stern) sp -= 1; return sp; };
+    const at = (face: string, inc: number, speed: number, z = 2.2) => rule(w, v, struck(w, { ...side(0, z), face, u: face === "stern" ? -20 : face === "bow" ? 18 : 0, inc }, { speed }) as never)!.kind;
+    const slow = speedFor(0.8);
+    expect(slow).toBeGreaterThan(0);
+    for (const inc of [0, 45, 85]) expect(at("stern", inc, slow)).toBe("lodged");
+    for (const inc of [0, 60]) {
+      expect(at("side", inc, slow)).toBe("lodged");
+      expect(at("bow", inc, slow)).toBe("lodged");
+      expect(at("side", inc, slow, 3.5)).toBe("lodged"); // the bulwark, above the spar deck (3.3 m), below the rail
+    }
+    // A little faster, it pierces the stern at any slant, and still none of the others.
+    const faster = speedFor(1.2);
+    for (const inc of [0, 85]) expect(at("stern", inc, faster)).toBe("through");
+    expect(at("side", 0, faster)).toBe("lodged");
+    expect(at("bow", 0, faster)).toBe("lodged");
+    expect(menOut(v)).toBeGreaterThan(0); // only the stern shots did harm
   });
 
   it("goes in at her thin, flat stern nearly always, and at her massive, rounded bow seldom", () => {
