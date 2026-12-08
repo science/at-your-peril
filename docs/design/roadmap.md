@@ -339,6 +339,22 @@ Options for later (not scheduled):
   to disable or take. It needs new orders, and so a paid re-record. What exists today, with no
   tow, is in `recovering-the-boat.md`.
 
+- **Laying the sails aback (the user, 2026-12-08): [`laying-aback.md`](laying-aback.md), a plan
+  reviewed and decided, not started.** Backing sails was the square-rigged ship's brake, and it
+  stops her in under half the time of spilling them. Seven steps:
+  - L1, the sources written up; L2, a mast weaker against a load from ahead, with the master
+    taking in the topgallants before he backs, the captain able to overrule him, and the master
+    backing at once in an emergency; L3, heaving to made to brake hard; L4, the order "lay all
+    aback" (back and spill until she is stopped, then every sail left spilled) and more than one
+    mast backed at a word.
+  - L5, the paid re-record for the new words, run with the con's and gunnery's D12 as one run,
+    on the user's approval.
+  - L6, the master braking of himself when about to overrun a ship he ranges alongside; L7,
+    her speed astern measured and mended.
+  - **When:** L1 to L4 need no paid run and belong to milestone 1.5, since L3 shortens the wait
+    for a boat. L2 shares the mast sections with raking fire (`raking-fire.md`, R3) and follows
+    it. The opposing captain's use of backing is milestone 2's.
+
 - **Anchors, anchoring and sea anchors (the user, 2026-12-08).** Not planned yet; what follows
   is from memory and wants a research note in `docs/references/` before any plan, with the
   times, the hands and the risks of each evolution from the period's seamanship books.

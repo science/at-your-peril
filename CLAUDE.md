@@ -128,7 +128,9 @@ entry there, and here change only the line it changes.
   fight runs longer than it did, and the master makes and shortens sail in action (for the
   gunnery work to rule on).
 - **Proposed and not built** (no go-ahead): towing, of the cutter or of any vessel
-  (`towing.md`, a sketch; on the roadmap); a second pass over the engine's speed, small savings
+  (`towing.md`, a sketch; on the roadmap); laying the sails aback (`laying-aback.md`: heaving to made
+  to brake hard, "lay all aback", masts weaker from ahead; reviewed and decided by the user, on
+  the roadmap, not started); a second pass over the engine's speed, small savings
   in tests, and another look at the allowances made for a loaded machine (the entry "the test
   suite made quick").
 - **After that:** milestone 2, "two ships and the gun" (`roadmap.md`): settle the enemy's class

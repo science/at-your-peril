@@ -1,7 +1,8 @@
-# Laying the sails aback: stopping her quickly, and the sternboard
+# Laying the sails aback: stopping her quickly
 
-Status: **proposed** (2026-12-08), waiting on the user's review and the decisions at the end. It
-is not on the roadmap yet: the user asked to review it first. Steps L1 to L7.
+Status: **reviewed and decided** (2026-12-08): the user's answers are under "Decided" at the end,
+and the plan below is written to them. It is on the roadmap (`roadmap.md`, "Options for later").
+Nothing is built, and building waits on the user's word. Steps L1 to L7.
 
 ## Why
 
@@ -23,8 +24,8 @@ The short answers, each argued below:
   held up against wind from astern and abeam by many ropes, and against wind from ahead by few.
   And a ship driven astern strains her rudder.
 - **The game has half of it already.** A captain can back one topsail, and heaving to backs the
-  main topsail. What is missing is the hard brake (several masts at once), the sternboard (going
-  astern on purpose), the master using either of himself, and any of the risk.
+  main topsail. What is missing is the hard brake (several masts at once), the master using it
+  of himself, and any of the risk.
 
 ## What the period did
 
@@ -197,29 +198,29 @@ What the measurements show:
    (boxing her off). The brake is the after yards, with the fore topsail shivering.
 6. **Nobody stops the sternboard.** Left alone with main and mizzen aback she gathers 3.7 knots
    astern under topsails and 5.3 under plain sail, where she made 4.0 ahead. No source suggests
-   a frigate went astern faster than ahead. This wants looking at before anything is built on it
-   (step L2).
+   a frigate went astern faster than ahead. The master's quick stop never takes her astern, so
+   nothing here is built on it, but it is a fault to find (step L7).
 7. **The risk is not there to find.** At 13 knots of wind the greatest strain on any mast was a
    third of its limit under topsails, and it was the same aback as drawing.
 
 ## What changes, in brief
 
-1. **A mast is weaker against a load from ahead** (L3). The officers know it: the master lowers
-   the topgallants before he heaves to with much way on, and he speaks before a captain's order
-   lays a mast aback in a wind that would endanger it.
-2. **Sternway is checked and has its price** (L2, L4). The hull's resistance astern is looked at
-   again, and a rudder held over at speed astern can be damaged.
-3. **Heaving to brakes hard** (L5). The master throws the after yards aback and spills the rest
+1. **A mast is weaker against a load from ahead** (L2). The master knows it. Before a mast is
+   laid aback in a wind that would endanger it he takes in the sails that endanger it, and says
+   so. The captain can overrule him, and in an emergency he backs at once of himself.
+2. **Heaving to brakes hard** (L3). The master throws the after yards aback and spills the rest
    while she has way on, then settles her with the main topsail alone, as now. No new order.
-4. **Two new things to order** (L6): more than one mast aback at a word ("back the main and
-   mizzen topsails"), and the sternboard ("lay all aback", "back her astern"): the master stops
-   her on her heading, takes her astern at a safe pace and holds her so until told to fill.
-5. **The master brakes of himself** (L7) when a ship he is ranging alongside is about to be
+3. **A new order, the quick stop** (L4): "lay all aback". The master backs and spills until she
+   is stopped, then leaves every sail spilled. He does not take her astern.
+4. **More than one mast aback at a word** (L4): "back the main and mizzen topsails".
+5. **The new words are taught to Jev and the model** (L5) in the paid re-record that the con and
+   gunnery's D12 already wait for.
+6. **The master brakes of himself** (L6) when a ship he is ranging alongside is about to be
    overrun.
 
 ## The model
 
-### The mast's strength from ahead (L3)
+### The mast's strength from ahead (L2)
 
 Each spar section has one strength now, set from the sail it carries at its rated wind. Add a
 second figure: the share of that strength it has against a load from ahead. **Estimates, to be
@@ -239,31 +240,46 @@ against its sections at this reduced strength. The tuning must hold three things
 - In force 4 and below nothing changes for any sail plan.
 
 This also makes missing stays in a strong wind more dangerous, which is correct, and the golden
-hashes of every scenario that tacks in a breeze may change. L3 measures that before it lands.
+hashes of every scenario that tacks in a breeze may change. L2 measures that before it lands.
 
-### Sternway (L2, L4)
+**Raking fire touches the same code.** `raking-fire.md` (approved, being built from the gunnery
+worktree) gives each mast section its own thickness and its own wound. L2 adds a second strength
+to the same sections in `src/sailing/rig-loads.ts`. The two are to be agreed with that session
+before L2 starts, and L2 lands after its step R3.
 
-- **L2 is a measurement and a decision, not a design.** Find out why she goes astern faster than
-  ahead. The likely causes: square yards flat aback with the wind nearly ahead push straight
-  along the keel, where close-hauled sails push mostly sideways; and half as much resistance
-  again may be too little for a hull going backwards, with her full stern and her rudder
-  leading. The remedy is a figure in the hull model, set so that under topsails in force 4 she
-  makes no more astern than about half her speed ahead on the same heading (an estimate: no
-  source gives a speed for a sternboard).
-- **L4, the rudder.** With more than a knot and a half of sternway and the helm more than half
-  over, there is a chance each second of the tiller ropes parting, rising with the sternway and
-  with the sea. The ship is then steered by relieving tackles at a share of the rudder's rate
-  until it is repaired: the state gunnery already has for the wheel shot away
-  (`src/orders/rulings.ts`). The helmsman, the master and the hove-to controller keep the helm
-  near amidships when she has sternway, as Boyd says, so the risk falls on a captain who lays
-  her aback by his own orders and leaves her.
+### The master takes in sail first, and when he does not (L2)
 
-### Heaving to (L5)
+One pure function answers "which sails would put a mast over its limit if these yards were laid
+aback now?", from the wind, her speed and the sails set. Every piece of work that lays a mast
+aback calls it: heaving to, the quick stop, a captain's order to back a topsail, the master's
+own brake.
+
+- **In the ordinary way he takes those sails in first.** They are nearly always the topgallants.
+  Clewing a sail up takes its drive off in about fifteen seconds (`working-the-sails.md`), so
+  the brake is delayed by that much and no more. He says it as he does it: "Topgallants in
+  before we back her, sir."
+- **On a captain's own order to back a topsail** he does the same and asks, in the way the first
+  lieutenant asks about hooking on a boat (`recovering-the-boat.md`): "The main topgallant mast
+  will not stand it aback in this, sir. Shall I clew up the topgallant first?" Yes, or no
+  answer, and the topgallant comes in and the yard is then backed. No, and he backs at once:
+  "Aback at once, aye aye, sir." The mast takes its chance.
+- **The captain can say so beforehand.** "All aback, at once" and "heave to at once" carry the
+  override in the order (L4, L5).
+- **In an emergency the master does not wait.** An emergency is his own reckoning that she will
+  strike a vessel or a mark before the sail could come in: the distance she would run in those
+  fifteen seconds and the stop after them is more than the room she has. Then he backs with
+  everything set and says so: "No time to shorten sail, sir: all aback!" This uses the reckoning
+  of dangers on the course that the officers already keep (`first-lieutenant.md`).
+
+A mast that goes over its limit this way is carried away by the rule that exists
+(`carryAwayRate` in `src/sailing/rig-loads.ts`): a chance each second that rises with the excess.
+So an override is a gamble, not a certainty, and a short one, since the load falls with her way.
+
+### Heaving to (L3)
 
 The evolution gains a braking phase before "back the main topsail":
 
-1. Courses hauled up, as now. Topgallants clewed up as well when the estimate of L3 says a
-   topgallant mast would be over its limit aback: "Topgallants in before we back her, sir."
+1. Courses hauled up, as now, and with them whatever the function above names.
 2. If the wind is abaft the beam she rounds to first, as now.
 3. With the wind on the beam or forward and more than two knots on: main and mizzen yards aback,
    fore topsail shivering, headsails and spanker spilled.
@@ -276,118 +292,132 @@ than now (half a knot); the same lying-to afterwards.
 
 This changes every par that heaves to (the boat ahead, bringing to), and their golden hashes.
 
-### All aback: the sternboard (L6)
+### The quick stop (L4)
 
-A new evolution of the master's, `sternboard`:
+A new evolution of the master's. The user's direction: "the goal is to back and spill until the
+ship is stopped, and then leave the sails spilled so they don't draw much."
 
-1. He hauls up the courses (and the topgallants if L3 says so), lays the main and mizzen yards
-   aback, squares the head yards as her way comes off (Lever), and spills the headsails and
-   spanker.
-2. "The way is off her, sir." This is a report that stops the game under normal auto-pause.
-3. She gathers sternway. He holds it at a pace that is safe for the rudder (a knot and a half,
-   less in a sea) by easing the after yards toward shivering, the helm amidships or a few
-   degrees over to keep her stern from swinging.
-4. It ends with "fill the sails", any helm order, any sail order, or heaving to. Filling, he
-   boxes her head off the wind with the head yards and gets her under way.
+1. He hauls up the courses, and takes in what the function above names unless overruled.
+2. He lays the main and mizzen yards aback, shivers the fore topsail, and spills the headsails,
+   staysails and spanker. He does not round to: she is stopped on the heading she has.
+3. As her way falls under half a knot he brings the after yards from aback to shivering. Every
+   sail is then spilled and none is aback. He reports: "The way is off her, sir: every sail
+   spilled." This is a report that stops the game under normal auto-pause.
+4. The evolution is over. She lies as "spill the sails" leaves her now: drifting, her head
+   falling where the wind puts it, at half a knot to three quarters by the measurements above.
+   The master's warning about canvas shaking itself to pieces applies as it does to any spilled
+   sail (`working-the-sails.md`).
+5. What comes next is the captain's: "fill the sails", "heave to" to lie steadily, or a course.
 
-He refuses, with the reason, when the wind is abaft the beam ("Nothing will lie aback with the
-wind there, sir. Shall I round to?": yes heaves to), and warns first in a wind where L3 puts a
-mast in danger.
+How it differs from heaving to: it is quicker by the time she takes to round to, it stops her on
+her own heading, and it leaves her ready to fill and go. It does not hold her. Heaving to takes
+a little longer and leaves her balanced, which is what a boat alongside needs.
+
+With the wind abaft the beam nothing will lie aback on her heading. He says so and offers the
+remedy: "Nothing will lie aback with the wind there, sir. Shall I round to?" Yes heaves to. On
+no he spills only, which on a run clews up the square sails as "spill the sails" does now, and
+is slow.
 
 "Back the main and mizzen topsails" is the lesser order: those masts laid aback and nothing
-else done, as one mast is now. Backing a mast hauls up its course, as the period did.
+else done, as one mast is now. Nobody ends it but the captain. Backing a mast hauls up its
+course, as the period did.
+
+### Sternway (L7, found and not yet decided)
+
+The master's quick stop never takes her astern. A captain who backs the after yards by his own
+order and leaves them can still do it, and by the measurements she then goes astern faster than
+she went ahead. That is a fault in the model to find and mend: the likely causes are square
+yards flat aback pushing straight along the keel, and a hull that resists going astern only
+half as much again as going ahead. L7 measures it and proposes the figure. Whether a rudder
+held over at speed astern can be damaged (Boyd, above) was not among the user's answers and is
+left out until asked for.
 
 ## The orders, and what the officers say
 
 Every order goes through the parser (`command-system.md`), so each needs its intent, lexicon
 frame, fixture lines in every tier, Jev verb, the model's kind and a paid live re-record. The
-re-record can be the same one the con's two questions and gunnery's D12 are waiting for.
+user's decision: the re-record is the one the con's two questions and gunnery's D12 wait for,
+run once for all three.
 
+- **The quick stop:** "lay all aback", "throw all aback", "all aback", "back all sails", "back
+  and spill", "stop her", "stop the ship". A new intent. (The lexicon reads none of these today:
+  each gets "I don't understand, sir." offline.)
+- **The override:** "at once" with the quick stop or with "heave to" ("all aback, at once").
 - **More than one mast:** "back the main and mizzen topsails", "back the after yards", "back the
-  topsails" (the main and mizzen: the fore is not a brake). This widens the order that exists
-  (`trim-sail`, work `back`); the model's instructions say "one topsail at a time" and change.
+  topsails" (the main and mizzen: the fore yards aback throw her head off the wind and are not a
+  brake). This widens the order that exists (`trim-sail`, work `back`); the model's
+  instructions say "one topsail at a time" and change.
 - **"Back the main yard", "back the mainsail":** read as the main topsail aback, the mainsail
   hauled up. He says what he did: "Main topsail aback, sir, and the mainsail hauled up."
-- **The sternboard:** "lay all aback", "throw all aback", "all aback", "back all sails", "back
-  her astern", "make a sternboard". A new intent.
-- **"Stop her", "stop the ship":** the lexicon does not read these today ("I don't understand,
-  sir."). They become ways of saying "heave to".
 
-What the officers say, by the mechanism that exists (`src/orders/findings.ts`, a question with a
-proposal):
+What the officers say:
 
-- **The master, before a mast is laid aback in too much wind** (a new kind of finding, harm, the
-  master's): "The main topgallant mast will not stand it aback in this, sir. Shall I clew up the
-  topgallant first?" Yes clews it up and then backs. No backs at once, and the mast takes its
-  chance.
-- **The master, when sternway passes what the rudder will bear** and he is not the one making it:
-  "She has two knots of sternway, sir, and the helm hard over: we shall have the tiller ropes
-  away."
-- **The first lieutenant's question at hoisting in** (`recovering-the-boat.md`) is unchanged. A
-  boat at the tackles already waits for sternway as for headway.
+- **The master, taking in sail before backing:** "Topgallants in before we back her, sir."
+- **The master, on a captain's order that endangers a mast** (a new kind of finding in
+  `src/orders/findings.ts`: the master's, harm, closed when its cause is gone): the question
+  above. The answer is carried by an order the captain cannot type, as the answer about hooking
+  on is.
+- **The master, in an emergency:** "No time to shorten sail, sir: all aback!"
+- **The master, stopped:** "The way is off her, sir: every sail spilled."
+- **The first lieutenant's question at hoisting in** (`recovering-the-boat.md`) is unchanged.
 
 ## Work breakdown (test-first)
 
 Each step lands green, with its entry in the handoff log.
 
 1. **L1, the research note.** Fold the sources above into `sail-handling.md` as a new section,
-   "Laying sails aback to stop her, and what it risked", with the frigate actions looked up in
-   James and anything found on the speed of a sternboard. No code.
-2. **L2, the sternboard measured.** A bench case and a test that fix her speed astern against her
-   speed ahead under the same sail, then the hull figure changed until the target holds. The
-   tacking, box-hauling and out-of-irons tests are the ones this can move.
-3. **L3, the mast from ahead.** Tests first: the three conditions of the model above, as
-   assertions on the stress of each section. Then the figure in the class, the stress, the
-   master's estimate ("would this mast stand aback now?", a pure function the later steps call),
-   and the god view's rig layer showing a section loaded from ahead.
-4. **L4, the rudder in sternway.** Tests: no chance below the limits; a fixed seed that parts the
-   tiller ropes with the helm hard over at three knots astern; the helmsman and the hove-to
-   controller never hold the helm over astern.
-5. **L5, heaving to brakes hard.** Tests: the targets above at seed 1 on three points of sail;
+   "Laying sails aback to stop her, and what it risked", with the frigate actions of 1812 and
+   1813 looked up in James. No code.
+2. **L2, the mast from ahead, and the master's care of it.** Agreed first with the gunnery
+   session (raking fire, R3). Tests first: the three conditions of the model as assertions on
+   the stress of each section; the function that names the sails to take in; the master's
+   question on "back the main topsail" in Luce's case, yes and no; his emergency rule on a mark
+   close ahead. Then the figure in the class, the stress, and the god view's rig layer showing a
+   section loaded from ahead. The golden hashes that move are looked at one by one.
+3. **L3, heaving to brakes hard.** Tests: the targets above at seed 1 on three points of sail;
    the topgallants clewed up of themselves in Luce's case; the wind abaft the beam unchanged.
-   Then the pars and golden hashes that move, each looked at, and `docs/player/boats.md`.
-6. **L6, the orders.** The offline half first (lexicon, fixtures, the evolution, the master's
-   words, the refusal with the wind aft, the question before a mast is endangered), with a demo
-   script through the REPL (`sail-drill` is the level for it). Then the paid re-record, on the
-   user's approval. Help topic and the player guide's page on working the sails.
-7. **L7, the master's own brake.** Ranging alongside a vessel (`src/crew/alongside.ts`), when his
-   reckoning says he will overrun her, he lays the after yards aback and says so: "We are ranging
-   ahead of her, sir: main and mizzen topsails aback." Measured with the keeper bench
-   (`./scripts/test.sh keeper`) and the hoy's par before and after; it lands only if the spread of
-   his close work narrows.
+   Then the pars and golden hashes that move, and `docs/player/boats.md`.
+4. **L4, the orders, offline.** The intent, the lexicon, the fixture lines, the evolution, the
+   master's words, the offer with the wind aft, backing two masts, and a demo script through the
+   REPL (`sail-drill` is the level for it). The help topic and the player guide's page on
+   working the sails. The recorded answers of Jev and the model are not touched.
+5. **L5, the paid re-record,** together with the con's and D12's, on the user's approval of that
+   run.
+6. **L6, the master's own brake.** Ranging alongside a vessel (`src/crew/alongside.ts`), when
+   his reckoning says he will overrun her, he lays the after yards aback and says so: "We are
+   ranging ahead of her, sir: main and mizzen topsails aback." Measured with the keeper bench
+   (`./scripts/test.sh keeper`) and the hoy's par before and after; it lands only if the spread
+   of his close work narrows.
+7. **L7, sternway measured.** A bench case that fixes her speed astern against her speed ahead
+   under the same sail, and a proposal for the hull figure. The tacking, box-hauling and
+   out-of-irons tests are the ones a change there can move, so it is proposed before it is made.
 
-## Where it would go on the roadmap
+The order: L1, then L2 once raking fire's R3 has landed, then L3 and L4. L5 when the user
+approves the paid run. L6 after L3. L7 whenever there is time.
 
-Not entered yet. My recommendation, for the review:
+## Decided (the user, 2026-12-08)
 
-- **L1 to L5 now, within milestone 1.5.** They need no new order and no paid run, and L5 improves
-  what was just built: recovering the boat waits on the way coming off.
-- **L6 with the next paid re-record,** whenever the user approves that for the con and D12.
-- **L7 after L5,** with the con's open finding that the master's close work varies by minutes.
-- **The opposing captain backing to keep his place or to rake** is gunnery's
-  (`the-opposing-captain.md`), in milestone 2 with the real fight. This plan gives him the
-  evolution to call.
+1. **Heaving to brakes hard.** Yes.
+2. **Masts are weaker from ahead.** Yes, "with warnings from the master or master's action to
+   take in sails before going aback. This can be overridden by the captain or the master in
+   emergencies."
+3. **"All aback" only stops her.** "Just stop - the goal is to back and spill until the ship is
+   stopped, and then leave the sails spilled so they don't draw much." The sternboard of the
+   first draft is dropped.
+4. **The paid re-record** for the new words is run with the others that wait for one.
 
-## Decisions for the user
+Settled by the recommendation, the user not having ruled, and open to change:
 
-1. **Should heaving to brake hard** (L5)? Recommended: yes. It costs new pars and golden hashes
-   for the scenarios that heave to.
-2. **Should masts be weaker from ahead** (L3), with the three estimates above as the starting
-   point? Recommended: yes. Without it backing has no cost and the answer to "is it risky?" is
-   no, which the sources contradict.
-3. **What should "all aback" mean:** stop and then go astern, held at a safe pace (recommended,
-   and what Falconer, Boyd, Dana and Hutchinson describe), or stop only? Stopping only would
-   make it the same as the improved heaving to.
-4. **Should sternway be able to damage the rudder** (L4)? Recommended: yes, and small. It gives
-   a reason for the master's caution and uses a state of damage that exists.
-5. **"Back the topsails": the main and mizzen only** (recommended), or all three? All three box
-   her head off, which is a different manoeuvre.
-6. **The paid re-record** for L6's words: to be run with the con's and D12's, on your word.
+- "Back the topsails" means the main and mizzen, not the fore.
+- "Stop her" and "stop the ship" mean the quick stop, not heaving to.
+
+Not decided: damage to the rudder in sternway (L7).
 
 ## Out of scope
 
-- Backing and filling down a tideway, and anchoring by laying all aback: they need tides in a
-  channel and ground tackle (the roadmap's anchors entry).
+- Going astern on purpose (the sternboard) as an order, and backing and filling down a tideway.
+- Anchoring by laying all aback: it needs ground tackle (the roadmap's anchors entry).
 - Chafe of a sail left aback for hours.
 - A fore-and-aft vessel backing her jib (the cutter): the boats heave to by their own rule.
-- The opposing captain's use of any of this.
+- The opposing captain backing to keep his place or to rake: gunnery's
+  (`the-opposing-captain.md`), in milestone 2. This plan gives him the evolution to call.

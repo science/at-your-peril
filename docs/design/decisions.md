@@ -3,6 +3,24 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-08 (laying the sails aback: the user's answers, plan in `laying-aback.md`)
+
+- **Heaving to brakes hard.** The master lays the main and mizzen yards aback and spills the rest
+  while she has way on, then settles her with the main topsail as now. Why: measured, the after
+  yards aback with the rest spilled bring her under two knots in under half the time of spilling
+  (36 s against 82 s close-hauled, 97 s against 224 s on a beam reach, force 4 under topsails),
+  and heaving to as built is slower than either close-hauled.
+- **A mast is weaker against a load from ahead.** The sources (Luce, Smyth) put the risk of
+  backing on the masts, held from ahead only by their stays. The master takes in the sails that
+  endanger a mast before he backs, or warns; the captain can overrule him; in an emergency the
+  master backs at once of himself.
+- **"All aback" only stops her.** He backs and spills until she is stopped and then leaves every
+  sail spilled. No sternboard: the first draft's going astern on purpose is dropped.
+- **The new words wait for the paid re-record already owed** to the con and to gunnery's D12:
+  one run for all three, on the user's approval.
+- **Not decided:** damage to the rudder in sternway. Left out.
+- Nothing is built. The plan is on the roadmap ("Options for later").
+
 ## 2026-12-08 (raking fire: the user's answers, plan in `raking-fire.md`)
 
 - **A ball that goes through does harm on a continuous scale with its angle,** from the side
