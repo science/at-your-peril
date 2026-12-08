@@ -80,7 +80,9 @@ entry there, and here change only the line it changes.
   built (the roll, the guns and quarter bill, loading, laying and firing, the shot in flight,
   Broke's cask at a mark, `npm start great-guns`), and the fall of shot (`fall-of-shot.md`, F1 to
   F5); next D7, the *Circe*, then the rulings and a sham fight with blank powder as part 3 of
-  working up. The con (`the-con.md`, approved 2026-12-07): the master says who has the helm, the
+  working up. All of it is approved (2026-12-07), with D9's plan, the opposing captain
+  (`the-opposing-captain.md`: one agent for the *Circe*, Jev choosing his plan, coded routines
+  carrying it out, coded rules offline and in par, and a play harness for agents). The con (`the-con.md`, approved 2026-12-07): the master says who has the helm, the
   sails or the ship each time it changes hands, answers "what are your intentions?", and keeps a
   speed by tabled sets of spilled sails that leave the helm in balance; C1 to C4 are built (who
   has the ship, `src/orders/con.ts`; the questions read offline, their Jev and model half waiting
@@ -105,9 +107,7 @@ entry there, and here change only the line it changes.
   suite made quick"); every order understood (`every-order-understood.md`: the orders on deck and
   at the guns moved into the parser, the guns kept loaded at sea and cast loose at quarters,
   running out on its own in seconds, and the first lieutenant offering to run them out; after the user's great-guns
-  session of 2026-12-07); the opposing captain (`the-opposing-captain.md`, gunnery's D9: one agent
-  for the *Circe*, Jev choosing his plan, coded routines carrying it out and asking again when it
-  stops making sense, coded rules offline and in par).
+  session of 2026-12-07).
 - **After that:** milestone 2, "two ships and the gun" (`roadmap.md`): settle the enemy's class
   and nation and whether boarding is in it, then write its plan in the milestone 1 format.
 - **How the work is done:** a plan in the repo, the user's go-ahead, then built test-first. The

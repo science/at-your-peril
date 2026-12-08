@@ -1,10 +1,12 @@
 # The Opposing Captain: a Mind for the *Circe*
 
-**Status:** proposed 2026-12-07, nothing built. The user has answered six of its seven decisions
-(the same day; "Decisions for the user" below) and one is waiting. This is gunnery's D9
+**Status:** approved 2026-12-07: the user answered all seven decisions the same day ("Decisions
+for the user" below) and gave the go-ahead for the whole of gunnery. This is gunnery's D9
 (`gunnery.md`, section 6), planned in detail at the user's request. The steps are P0 to P11. It
 depends on D7 (the *Circe*'s class) and on `people-aboard.md` M3 (commanders). D8 (the umpires'
 rulings) is needed only for the alarms raised by damage, so P0 to P10 can be built beside it.
+Paid runs (the corpus put to Claude, the matches of P10) still need the user's approval, and Jev
+fights live only after the user has labelled the corpus's close calls (P7's gate).
 
 ## The user's direction (2026-12-07)
 
@@ -222,7 +224,9 @@ this moment. So the questions are split by what they decide.
   tokens in and 300 out: about one and a half cents a call.
 - **Timing:** it fits the think times below. A review allows 30 seconds of game time, and an alarm
   10. At high time compression the clock waits a few seconds of wall time for Claude, as it waits
-  for a late Jev. How often that happens is one of the measurements.
+  for a late Jev, alarms included (decision 6). While the clock waits on Claude the console says
+  so: `[System alert: game paused, waiting for advanced AI decision-making]`. How often that
+  happens is one of the measurements.
 - **Recorded** like every other answer, so replays and tests never call it.
 
 ### Answers in time: the game never depends on the network
@@ -498,14 +502,11 @@ Answered by the user, 2026-12-07:
    the AIs, and Claude Code playing against him (P8 to P10).
 7. **His crew:** raw at both sails and guns, with an average captain and master.
 
-Waiting:
-
-6. **Claude during the fight, for alarms too.** The user's answer to decision 1 put Claude in the
-   fight when Jev is unsure. What is left: whether that holds for an alarm, which allows only 10
-   seconds of game time to think. At high time compression the game would stop for a few seconds
-   of wall time while Claude answers. Recommended: yes, the clock waits, and P10 measures how often
-   it does. The alternative: alarms take Jev's answer or the coded rules' and never wait for Claude;
-   only reviews and strategy go to Claude.
+6. **Claude during the fight, for alarms too:** yes. The clock waits for Claude on an alarm as
+   on a review. While it waits, the console prints one line, `[System alert: game paused, waiting
+   for advanced AI decision-making]`, so the pause is not taken for a hang. The user: "Later we'll
+   upgrade the UX entirely and find another way to show this has happened." P10 measures how often
+   it happens.
 
 ## Out of scope
 

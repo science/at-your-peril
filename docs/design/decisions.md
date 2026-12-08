@@ -3,6 +3,16 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-07 (gunnery: the go-ahead for all of it, and Claude on alarms too)
+
+- **The whole of gunnery is approved to build:** D7 to D12, with `the-opposing-captain.md` (D9)
+  now approved. D8's plan is written into `gunnery.md` before it is built. Paid runs still ask
+  the user first, and Jev fights live only after the user labels the captain's corpus (P7's gate).
+- **An alarm waits for Claude too.** When Jev is unsure on an alarm, the game clock waits for
+  Claude as it does on a review. While it waits the console prints `[System alert: game paused,
+  waiting for advanced AI decision-making]`. The user: a stopgap; the whole UX is to be upgraded
+  later, with another way to show it.
+
 ## 2026-12-07 (the opposing captain: the user's answers to the plan's decisions)
 
 On `the-opposing-captain.md` (proposed, not built); six of its seven decisions answered.
@@ -22,7 +32,7 @@ On `the-opposing-captain.md` (proposed, not built); six of its seven decisions a
   Apollo against him through a new play harness (`src/cli/play.ts`) with a headless picture of the
   god view each move, in a captain's-eye setting that hides the enemy's mind. A player should beat
   him; so should Claude Code.
-- **Open:** whether an alarm (10 s to think) may wait for Claude at high time compression.
+- **Answered later the same day:** an alarm may wait for Claude too (the entry above).
 
 ## 2026-12-07 (gunnery: the *Circe*, her captain, and the rulings: the user's answers)
 
