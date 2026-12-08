@@ -10,8 +10,8 @@ range); on the forecastle 2 long 9-pounders and 4 carronades. The guns on each s
 from forward on each deck, so the foremost on the upper deck is "number one".
 
 The guns can be cast loose, loaded, run out, laid and fired, at a mark among other things (`npm
-start great-guns`, below). A sham fight with blank powder against a lesser frigate comes next
-(`docs/design/gunnery.md`).
+start great-guns`, below), and fought against a lesser frigate in a sham fight with blank powder,
+with umpires to rule on every shot (`npm start sham-fight`, below).
 
 ## The words of command
 
@@ -226,6 +226,52 @@ of one shot's miss out of his laying close aboard, where that miss is mostly the
 scatter, and much of it far off, where he may have misjudged the range by a hundred metres. In a
 calm, three shot a gun at 350 yards, a raw crew puts about 6 of 66 on the mark, an average one 7 and
 a crack one 9. In a seaway the roll throws more of them high or low.
+
+## The sham fight
+
+`npm start sham-fight`, or "The sham fight" in the level menu. In 1789 the fleet at Plymouth
+fought a sham fight with blank powder before the King, each captain acting his damage by a script.
+The Port Admiral's version puts an umpire aboard each ship, to rule on every shot by where it struck
+and how fast it was going, so that what you do decides the result.
+
+- HMS *Circe*, a Thames-class 32 with long 12-pounders and 24-pounder carronades, lies hove to two
+  miles beyond a start line, to windward or to leeward by the day, cleared for action. As you cross
+  the line she fills and comes on. Her captain is eager or careful by the day; he fights by coded
+  rules, seeing your ship as she is.
+- The second lieutenant comes aft as the orders are read: a prime seaman drinking with the
+  *Circe*'s people learned that they are lubbers to a man. It is true: her gunnery is raw. You
+  should outsail and outgun her, so long as you do not close where even they can hardly miss.
+- Each ship has ten rounds of blank a gun. The guns are pointed at her already. Clear for action
+  (`beat to quarters`), cross the start, close her (`keep station on her lee beam, two cables
+  off`), run out and `fire as they bear`.
+- **The umpires.** Ours reports what he rules against us, and what he makes of our fire on her:
+  "Umpire: I make it three shot through the Circe's side, sir. I rule seven of her people out of
+  action." He gathers a broadside's strikes and reports them together.
+  - A ball goes through only if it is fast enough for the oak at that place: 0.42 m at the
+    Apollo's side, 0.38 m at the *Circe*'s, an eighth of that at the bulwarks and the stern. Long
+    guns pierce her close in; a carronade's slower ball, or one that has grazed the sea first, may
+    lodge and do nothing, and the umpire says so.
+  - A ball through her side puts out of action, by splinters, two or three men on average among the
+    gun crews nearest where it struck; through her stern or raking her deck, three times as many.
+    It may dismount a gun near its port, start a leak below the water, or shoot away the wheel.
+  - In the rigging a ball holes the canvas, and at last a sail is shot away and its sheets let fly;
+    it may cut a brace or sheet, which holds its yard until the boatswain's mates knot it, three
+    minutes each in turn; it wounds a mast, and enough of them shoot it away.
+  - The rulings are carried out: thinned crews load slower, a dismounted gun stays silent, fewer
+    sail-trimmers work the braces slower, and without the wheel she steers by relieving tackles
+    (rigged in two minutes, the wheel repaired in ten).
+  - A ship is ruled beaten with a third of her company out of action, or half the guns of one
+    broadside dismounted, or her steering and two sets of braces gone at once. "The umpires rule
+    the Circe beaten, sir. She has hauled down her colours."
+- **Judging.** The clock runs from the start line until she is ruled beaten, inside the time
+  allowed. If we are ruled beaten, or both ships fire away all their blank, the exercise is lost.
+  The ships are not to close within half a cable: every closer approach is a foul, 15 minutes on
+  your time. Par is the master and first lieutenant's own fight on the same day, by the same coded
+  tactics her captain uses; a grade is lowered for losses half as many again as theirs, or for
+  using half as much powder again. The master's remark as she strikes gives the time, the men and
+  guns ruled out of action on both sides, and the rounds fired. `course` shows it all as it goes.
+- `beat the retreat` afterwards lifts every ruling: the men marked with red lead come up again,
+  and the guns, sails and spars are as they were.
 
 ## The powder
 

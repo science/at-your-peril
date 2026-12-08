@@ -102,6 +102,32 @@ function intercept(l: Look, beam: number, R: number): { x: number; y: number } {
   return { x: at.x + l.her.east * s, y: at.y + l.her.north * s };
 }
 
+/** Her bearing off his bow while he opens the range (deg): abaft the beam, inside the arc his guns train through (25°). */
+const OPENING = 110;
+
+/**
+ * A course that opens the range with her on his quarter, on the side already engaged if he can sail
+ * it, else on the other; if neither can be sailed (it lies in the wind's eye), her put abeam on the
+ * engaged side, to fight at the range she has come to rather than run.
+ */
+function openingCourse(l: Look): number {
+  const to = bearingTo(l.me, l.her), now = l.v.ship.heading;
+  const course = (side: "larboard" | "starboard", off: number) => to + (side === "larboard" ? off : -off); // her on that side
+  const can = (h: number) => Math.abs(norm180(sailable(l, h) - h)) < 5;
+  const nearer = Math.abs(norm180(course("larboard", OPENING) - now)) <= Math.abs(norm180(course("starboard", OPENING) - now)) ? "larboard" : "starboard";
+  const first = l.f.mySide ?? engagedSideOf(l) ?? nearer, other = first === "larboard" ? "starboard" : "larboard";
+  if (can(course(first, OPENING))) return course(first, OPENING);
+  if (can(course(other, OPENING))) return course(other, OPENING);
+  return sailable(l, course(first, 90));
+}
+
+/** The side his guns are run out on, if only one. */
+function engagedSideOf(l: Look): "larboard" | "starboard" | null {
+  const out = Object.entries(gunsOf(l.v).state).filter(([, s]) => s.want === "run-out").map(([id]) => (l.v.cls.armament ?? []).find((g) => g.id === id)?.side);
+  const sides = new Set(out);
+  return sides.size === 1 ? ([...sides][0] ?? null) : null;
+}
+
 /** Holding a success for `s` seconds. */
 function held(l: Look, ok: boolean, s: number): boolean {
   const plan = l.c.plan!;
@@ -119,8 +145,9 @@ export function runRoutine(l: Look): RoutineStatus {
       const R = plan.range ??= plan.kind === "stand-off" ? Math.min(5 * CABLE, 0.85 * reachOf(l.v.cls).long) : bestRange(l);
       // Far off, he steers to cut her off under his fighting canvas: keeping station closes only slowly.
       if (f.range > Math.max(3 * R, 6 * CABLE)) steer(l, bearingTo(l.me, intercept(l, beamOf(l), R)), sailFor(l, plan));
-      // Standing off with her inside his range, he opens it: away from her, as near as he can sail.
-      else if (plan.kind === "stand-off" && f.range < 0.75 * R) steer(l, bearingTo(l.her, l.me), sailFor(l, plan));
+      // Standing off with her inside his range, he opens it on a slant, her bearing held well abaft his beam
+      // but inside his broadside's arc, so that his guns still bear and he never shows her his stern.
+      else if (plan.kind === "stand-off" && f.range < 0.75 * R) steer(l, openingCourse(l), sailFor(l, plan));
       else station(l, beamOf(l), R);
       if (plan.kind === "close") {
         if (held(l, Math.abs(f.range - R) < 0.3 * R && !!f.mySide, 10)) return "succeeded";

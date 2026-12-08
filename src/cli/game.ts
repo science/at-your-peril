@@ -4,6 +4,7 @@
  * main.ts so it can be tested, and so a level can be started again from the menu: a problem is
  * returned as a message to show, never an exit.
  */
+import { trialOpening } from "../exercise/orders.ts";
 import type { AutoPause } from "../time/controller.ts";
 import type { Providers } from "../command/interpret.ts";
 import type { CommandLog } from "./record.ts";
@@ -72,6 +73,8 @@ export function startLevel(name: string, o: LevelOptions): { session: Session; l
 
   const lines = [scenario.describe];
   if (world.exercise || world.board) lines.push("", ...execute(session, "orders"), "");
+  const opening = world.board ? [] : trialOpening(world);
+  if (opening.length) lines.push(...opening, "");
   if (source.store) lines.push(`Progress: ${source.store.where} (saved after each exercise; --no-save keeps none)`);
   else if (levels) lines.push(`Progress: ${levels.where} (the menu marks the trial done once accomplished; --no-save keeps none)`);
   else if (replay && world.board) lines.push("Progress: from the recording; a replay saves nothing.");

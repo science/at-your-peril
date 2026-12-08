@@ -13,7 +13,7 @@ import { stepGuns, type GunsState } from "./guns.ts";
 import { gunnerySeen, stepFiring } from "./firing.ts";
 import { stepShot, type Gunnery } from "./shot.ts";
 import { holdBoat, stepBoatWork, type BoatRope } from "./boats.ts";
-import { stepRulings, type Rulings } from "./rulings.ts";
+import { engageSeen, stepRulings, type Rulings } from "./rulings.ts";
 import { meantClose, type Said } from "./boat-officer.ts";
 import { command, type Commander } from "./commander.ts";
 import { createBoats, type BoatsState } from "../crew/boats.ts";
@@ -414,7 +414,8 @@ export function stepWorld(world: World): GameEvent[] {
     const blows = started.map((e) => ({ object: String(e.data!.object), speedKn: Number(e.data!.closingKn ?? e.data!.speedKn) }));
     const boat = world.exercise.kind === "lead" ? boatSeen(world, events, world.exercise.leading.boat) : null;
     const guns = world.exercise.kind === "mark" ? gunnerySeen(world, events, world.exercise.mark.target) : null;
-    const judged = stepExercise(world.exercise, world.objects, prev, now, me.ship.u, DT, t, touched, blows, boat, guns);
+    const fight = world.exercise.kind === "engage" ? engageSeen(world, world.exercise.engage.enemy) : null;
+    const judged = stepExercise(world.exercise, world.objects, prev, now, me.ship.u, DT, t, touched, blows, boat, guns, fight);
     for (const e of judged) {
       const ev = fromExercise(e);
       // A touch of a vessel meant to be close is told once, by the contact: the exercise keeps its own count of it.
@@ -422,6 +423,11 @@ export function stepWorld(world: World): GameEvent[] {
       events.push(touch && touch.data!.how !== "hard" ? { ...ev, significance: 0, data: { ...ev.data, quiet: true } } : ev);
     }
     if (world.exercise.kind === "board" && judged.some((e) => e.type === "StartCrossed")) events.push(slipQuarry(world, world.exercise.boarding));
+    // The sham fight: as she crosses the start, the enemy fires a gun, fills and comes on (gunnery.md, D11).
+    if (world.exercise.kind === "engage" && judged.some((e) => e.type === "StartCrossed")) {
+      const her = world.ships.find((v) => v.id === (world.exercise as { engage: { enemy: string } }).engage.enemy);
+      if (her?.officer?.kind === "captain") her.officer.fighting = true;
+    }
     if (judged.some((e) => e.type === "Finished" || e.type === "ExerciseFailed")) noteFinish(world);
   }
   events.push(...wearAndTear(world, me, tel));
@@ -589,7 +595,7 @@ function contactEvents(world: World, prev: { x: number; y: number; heading: numb
 const EXERCISE_SIGNIFICANCE: Record<ExerciseEvent["type"], GameEvent["significance"]> = {
   StartCrossed: 1, MarkRounded: 2, GatePassed: 2, WrongSide: 3, FinishEarly: 2, Finished: 3,
   PenaltyTaken: 1, StationTaken: 1, StationLost: 2, TimeExpired: 3, Struck: 2,
-  LeadBegun: 1, BoatFouled: 3, ExerciseFailed: 3, FiringBegun: 1,
+  LeadBegun: 1, BoatFouled: 3, ExerciseFailed: 3, FiringBegun: 1, Fouled: 2,
 };
 
 function fromExercise(e: ExerciseEvent): GameEvent {

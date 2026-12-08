@@ -36,7 +36,7 @@ const GAUGE_EVEN = CABLE;
 /** A raking position: within so many degrees of her bow or stern. */
 export const RAKE_ARC = 30;
 /** Her broadside bears within so many degrees of the beam (the guns' training, gunnery.md D4). */
-const BEAM_ARC = 45;
+export const BEAM_ARC = 45;
 /** How far ahead (s) dead reckoning looks for a rake coming, and how often along it. */
 export const FORESEE_S = 60;
 const FORESEE_STEP = 5;

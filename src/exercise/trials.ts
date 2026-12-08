@@ -15,9 +15,14 @@ import { APOLLO } from "../ship/classes/apollo.ts";
 import { estimateWeatherliness, issueOrder } from "../orders/orders.ts";
 import { createOfficers } from "../orders/officers.ts";
 import { FIRST_CUTTER } from "../orders/boats.ts";
-import { createWorld, stepWorld, type World, ours } from "../orders/world.ts";
+import { addVessel, createWorld, stepWorld, type Vessel, type World, ours } from "../orders/world.ts";
 import type { Course } from "./course.ts";
-import { boardingExercise, courseExercise, leadingExercise, markExercise, stationExercise, type Exercise } from "./exercise.ts";
+import { boardingExercise, courseExercise, engageExercise, leadingExercise, markExercise, stationExercise, type Exercise } from "./exercise.ts";
+import { Rng } from "../core/rng.ts";
+import { THAMES } from "../ship/classes/thames.ts";
+import { RAW_CREW } from "../ship/types.ts";
+import { createCaptain } from "../orders/captain.ts";
+import { beatToQuarters } from "../orders/quarters.ts";
 import { issuePowder } from "../orders/guns.ts";
 import { setGunTarget } from "../orders/firing.ts";
 import { computePar } from "./par.ts";
@@ -46,6 +51,11 @@ export interface Layout {
   current?: Current;
   /** She begins hove to: from `start` she heaves to, and the game opens when she lies to. */
   hoveTo?: true;
+  /**
+   * The sham fight (D11): the ship she is to engage, lying hove to at `across`, `up` in the trial's
+   * frame, cleared for action, her captain of the day's `temperament` waiting for the start.
+   */
+  enemy?: { id: string; name: string; across: number; up: number; heading: number; temperament: "eager" | "careful" };
 }
 
 /** Way through the water under which she is taken to be lying to, stopped (m/s): half a knot. */
@@ -76,6 +86,11 @@ function world(layout: Layout, seed: number): World {
   if (layout.current) w.current = { ...layout.current };
   if (layout.hoveTo) lieTo(w);
   w.exercise = layout.exercise;
+  if (layout.enemy) addEnemy(w, layout.enemy);
+  if (layout.exercise.kind === "engage") {
+    issuePowder(w, SHAM_ROUNDS, true);
+    setGunTarget(w, layout.exercise.engage.enemy); // the orders name her: the guns are pointed at her
+  }
   if (layout.exercise.kind === "mark") {
     // The special issue for the mark (gunnery.md, decision 8): three round shot for each gun of one broadside,
     // besides the charge already in the guns: four broadsides in all (every-order-understood.md, section 3).
@@ -83,6 +98,31 @@ function world(layout: Layout, seed: number): World {
     setGunTarget(w, layout.exercise.mark.target);
   }
   return w;
+}
+
+/** The time allowed for the sham fight when it has no par (s). */
+export const SHAM_ALLOWED = 2 * 3600;
+/** Rounds of blank a gun for each ship in the sham fight (gunnery.md, decision 8). */
+export const SHAM_ROUNDS = 10;
+
+/**
+ * The enemy of a sham fight, lying to where the layout puts her: settled hove to on her own sea first
+ * (so our ship is not moved while she is), then set down here, cleared for action, with her own issue
+ * of blank and a coded captain who waits for the start (the-opposing-captain.md). Her people are raw
+ * (D7, settled: the second lieutenant's rumour is true).
+ */
+export function addEnemy(w: World, e: NonNullable<Layout["enemy"]>, at = windFrame(e.across, e.up)): Vessel {
+  const scratch = createWorld({ cls: THAMES, name: e.name, preset: "topsails", heading: e.heading, speedKn: 4, wind: { from: w.wind.meanDir, kn: WIND_KN }, seed: 1, weatherliness: estimateWeatherliness(THAMES, "plain sail", WIND_KN) });
+  lieTo(scratch);
+  const v = addVessel(w, { id: e.id, cls: THAMES, name: e.name, preset: "topsails", heading: e.heading, speedKn: 0, x: at.x, y: at.y, weatherliness: estimateWeatherliness(THAMES, "plain sail", WIND_KN) });
+  const settled = ours(scratch);
+  v.ship = { ...structuredClone(settled.ship), x: at.x, y: at.y, crew: { ...RAW_CREW } };
+  v.crew = structuredClone(settled.crew);
+  v.officer = createCaptain(ours(w).id, { temperament: e.temperament, believes: "smart", fighting: false });
+  beatToQuarters(w, v);
+  v.quarters!.readyAt = 0;
+  issuePowder(w, SHAM_ROUNDS, true, v);
+  return v;
 }
 
 /** Start (and finish) line ends: the mark boat and a can buoy, `half` either side, square to `along`. */
@@ -126,7 +166,7 @@ const TRIANGLE_LINE = [
 /** As BEAT_START, moved with the line's middle so that, left alone, she crosses it there. */
 const TRIANGLE_START = { across: 1052, up: -565, heading: BEAT };
 
-export interface TrialSpec { title: string; describe: string; layout: () => Layout }
+export interface TrialSpec { title: string; describe: string; layout: (seed?: number) => Layout }
 
 /** In the order they are sailed: the first trial is windward and leeward (the user's choice). */
 export const TRIALS: Record<string, TrialSpec> = {
@@ -252,7 +292,24 @@ export const TRIALS: Record<string, TrialSpec> = {
       start: { across: -1.5 * MILE, up: MARK_RANGE, heading: REACH },
     }),
   },
+  "sham-fight": {
+    title: "The sham fight",
+    describe: "With blank powder, against HMS Circe, a 32-gun frigate lying to two miles beyond a start line: she fills and comes on as you cross it. An umpire aboard each ship rules on every shot; fight her until the umpires judge that one ship must strike. Ten rounds of blank a gun for each ship; no closer than half a cable.",
+    layout: (seed = 1) => {
+      // The day's dice: her side of the line, to windward or to leeward, and her captain's temperament.
+      const r = new Rng(seed * 1000 + 31), side = r.next() < 0.5 ? 1 : -1, temperament = r.next() < 0.5 ? "eager" as const : "careful" as const;
+      return {
+        objects: lineAcross(["boat", "pin"], 0, 300),
+        exercise: engageExercise("sham-fight", "The sham fight", { enemy: "circe", start: ["boat", "pin"], foul: CABLE / 2 }),
+        start: { across: -3 * CABLE, up: 0, heading: REACH },
+        enemy: { id: "circe", name: "Circe", across: SHAM_BEYOND, up: side * SHAM_OFF, heading: norm360(WIND_FROM - 90), temperament },
+      };
+    },
+  },
 };
+
+/** The sham fight's enemy lies two miles beyond the start line, and this far (m) to windward or to leeward of it. */
+const SHAM_BEYOND = 2 * MILE, SHAM_OFF = 0.75 * MILE;
 
 /** Rounds a gun at the mark, for every gun of one broadside (gunnery.md, decision 8). */
 export const MARK_ROUNDS = 3;
@@ -287,12 +344,14 @@ export function startPose(layout: Layout): { x: number; y: number; heading: numb
 export function createTrial(name: string, seed = 1, opts: { par?: boolean } = {}): World {
   const spec = TRIALS[name];
   if (!spec) throw new Error(`no trial "${name}"`);
-  const w = world(spec.layout(), seed);
+  const w = world(spec.layout(seed), seed);
   if (opts.par !== false) {
     const par = computePar(w);
     w.exercise!.par = par.time;
-    w.exercise!.limit = allowedFor(par.time);
+    // The sham fight: if the master and first lieutenant's own fight is lost, the Port Admiral allows two hours.
+    w.exercise!.limit = allowedFor(par.time) ?? (w.exercise!.kind === "engage" ? SHAM_ALLOWED : null);
     if (w.exercise!.kind === "mark") w.exercise!.parHits = par.hits;
+    if (w.exercise!.kind === "engage") w.exercise!.parEngage = par.engage;
   }
   return w;
 }

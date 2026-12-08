@@ -723,6 +723,51 @@ ${more("gunnery.md")}`,
     examples: { commands: ["course", "status"] },
   },
   {
+    id: "sham-fight", title: "The sham fight", aliases: ["sham", "circe", "umpire", "umpires", "engage", "blank"],
+    summary: "against HMS Circe with blank powder: umpires rule on every shot until one is beaten",
+    guide: "gunnery.md",
+    body: `THE SHAM FIGHT
+
+The Port Admiral's experiment, after the sham fight off Plymouth before the King in 1789:
+  npm start sham-fight
+HMS Circe, a 32-gun frigate with long 12-pounders, lies hove to two miles beyond a start line, to
+windward or to leeward by the day. As you cross the line she fills and comes on. Each ship has ten
+rounds of blank a gun, and an umpire aboard who rules on every shot by where it struck and how fast
+it was going. The second lieutenant has heard that her people are raw.
+
+  beat to quarters                 six minutes to clear for action
+  keep station on her lee beam, two cables off
+  run out your guns                once cleared; or the side she will lie on
+  fire as they bear                the guns are pointed at her already
+  course                           the losses ruled on both sides and the powder used
+  beat the retreat                 afterwards: every ruling is lifted
+
+What the umpires rule:
+  - A ball goes through her side only if it is fast enough for the oak: close in, long guns pierce;
+    a carronade's ball, or one that has grazed the sea, may lodge and do nothing. "Lodged" in the
+    umpire's report means just that.
+  - A ball through her puts men out of action by splinters among the guns near where it struck,
+    more if it rakes her along her deck; it may dismount a gun near its port, start a leak, or shoot
+    away the wheel. Shot in the rigging holes the sails, shoots one away at last, cuts braces and
+    wounds masts.
+  - The rulings are enforced: thinned gun crews load slower, a dismounted gun is not fired, a cut
+    brace holds its yard until the boatswain's mates knot it (three minutes), and without the wheel
+    she steers by relieving tackles.
+  - A ship is ruled beaten with a third of her people out of action, or half the guns of a
+    broadside dismounted, or her steering and two sets of braces gone.
+
+The rules of the exercise:
+  - The clock runs from crossing the start until she is ruled beaten. Accomplished when she strikes
+    inside the time allowed; lost if the umpires rule us beaten, or both ships fire away all their
+    blank.
+  - The ships are not to close within half a cable: each closer approach is a foul, 15 minutes.
+  - Par is the master and first lieutenant's own fight on the same day: their time, their losses and
+    their powder. A grade is lowered for losses half as many again as theirs, and for powder half
+    as much again.
+${more("gunnery.md")}`,
+    examples: { commands: ["course", "status"] },
+  },
+  {
     id: "working-up", title: "Working up", aliases: ["board", "begin", "abandon", "stations", "exercises", "work"],
     summary: "every trial on one sea, in the order you choose: begin, give up, the day's results",
     guide: "working-up.md",

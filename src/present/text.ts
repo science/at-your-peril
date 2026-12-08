@@ -330,8 +330,14 @@ export function describeEvent(e: GameEvent, world: World): string | null {
     case "LeadBegun": return "I have noted the time, sir: it runs until she is stowed again.";
     case "FiringBegun": return "First gun, sir. I have noted the time: it runs until the last shot falls.";
     case "BoatFouled": return `We have run foul of our own ${world.ships.find((v) => v.id === d.object)?.ship.name ?? "boat"}, sir!`;
-    case "ExerciseFailed": return "Without her the exercise cannot be performed, sir.";
+    case "ExerciseFailed": return d.why === "ruled beaten"
+      ? "The exercise is lost, sir: the umpires have ruled against us."
+      : d.why === "powder spent"
+      ? "Both ships have fired away all their blank, sir, and neither is ruled beaten. The exercise is over."
+      : "Without her the exercise cannot be performed, sir.";
+    case "Fouled": return `We're inside half a cable of the ${world.ships.find((v) => v.id === d.object)?.ship.name ?? "enemy"}, sir! The umpires will count it a foul.`;
     case "PenaltyTaken": {
+      if (world.exercise?.kind === "engage" && d.object === world.exercise.engage.enemy) return `${cap(minutesWords(Number(d.seconds)))} added for the foul, sir.`;
       const boat = world.ships.find((v) => v.id === d.object);
       if (boat) return `${cap(minutesWords(Number(d.seconds)))} added for running foul of the ${boat.ship.name}, sir.`;
       const vessel = !!world.objects.find((o) => o.id === d.object)?.motion; // the quarry is struck, not touched
@@ -344,6 +350,7 @@ export function describeEvent(e: GameEvent, world: World): string | null {
       const elapsed = Number(d.elapsed), pen = Number(d.penalties), total = Number(d.total);
       const ex = world.exercise;
       if (ex?.kind === "mark") return markFinished(ex, elapsed, d.withinLimit !== false);
+      if (ex?.kind === "engage") return engageFinished(world, ex, Number(d.total), d.withinLimit !== false);
       const lead = ex?.kind === "lead" ? ex.result?.lead ?? null : null;
       const time = lead ? `${duration(elapsed)}${pen > 0 ? `, and ${leadPenaltyWords(lead, pen)}: ${duration(Math.round(total))}` : ""}`
         : `${duration(elapsed)}${pen > 0 ? `, and ${duration(pen)} for touching marks: ${duration(total)}` : ""}`;
@@ -363,6 +370,16 @@ export function describeEvent(e: GameEvent, world: World): string | null {
  * "The last shot's fallen, sir: 66 rounds in 4 minutes 20 seconds, inside the half hour allowed; 9 on
  * the mark, 6 through the canvas and 4 in the cask. The gunner and I made 7 in 4 minutes 7 seconds."
  */
+/** The master's remark as the enemy strikes (gunnery.md, demo step 7): the time, the losses ruled on both sides, the powder. */
+function engageFinished(world: World, ex: Exercise & { kind: "engage" }, total: number, within: boolean): string {
+  const p = ex.progress, her = world.ships.find((v) => v.id === ex.engage.enemy)?.ship.name ?? "enemy";
+  const limit = ex.limit === null ? "" : `, ${within ? "inside" : "outside"} the ${allowedWords(ex.limit)} allowed`;
+  const fouls = p.fouls ? `, with ${p.fouls === 1 ? "a foul" : `${countWords(p.fouls)} fouls`} counted against us` : "";
+  const ours = p.menOut || p.gunsOut ? `${countWords(p.menOut)} of our people${p.gunsOut ? ` and ${countWords(p.gunsOut)} ${p.gunsOut === 1 ? "gun" : "guns"}` : ""} ruled out of action` : "not a man of ours ruled out of action";
+  const par = ex.par !== null ? ` ${againstPar(total, ex.par)}` : "";
+  return `The ${her} has struck, sir: ${duration(total)} from the start${limit}${fouls}. ${cap(ours)}, against ${countWords(p.herMen)} of hers; we fired ${countWords(p.powderUsed)} rounds of blank.${par}`;
+}
+
 function markFinished(ex: Exercise & { kind: "mark" }, elapsed: number, within: boolean): string {
   const p = ex.progress;
   const limit = ex.limit === null ? "" : `, ${within ? "inside" : "outside"} the ${allowedWords(ex.limit)} allowed`;
@@ -708,7 +725,7 @@ const GROUP_NAME: Record<string, string> = { fore: "fore braces", main: "main br
 function rulingWords(d: Record<string, unknown>): string | null {
   const men = Number(d.men), through = Number(d.through), lodged = Number(d.lodged);
   const guns = (d.guns as string[]) ?? [], away = (d.away as string[]) ?? [], cut = (d.cut as string[]) ?? [];
-  const masts = (d.masts as { mast: string; away: boolean }[]) ?? [];
+  const masts = [...new Map(((d.masts as { mast: string; away: boolean }[]) ?? []).map((m) => [m.mast, m])).values()]; // the worst of each mast: shot away after wounded
   const parts: string[] = [];
   if (d.ours) {
     if (men) parts.push(`${cap(countWords(men))} of our people ruled out of action, sir, marked with red lead and sent below.`);
@@ -724,7 +741,7 @@ function rulingWords(d: Record<string, unknown>): string | null {
   }
   const name = `the ${d.name}`;
   if (through) parts.push(`I make it ${countWords(through)} shot through ${name}'s side${d.raking ? ", raking her" : ""}, sir.`);
-  if (lodged) parts.push(through ? `${cap(countWords(lodged))} more lodged without going through.` : `${cap(countWords(lodged))} shot lodged in ${name}'s side without going through, sir: too far for our guns to pierce her.`);
+  if (lodged) parts.push(through ? `${cap(countWords(lodged))} more lodged without going through.` : `${cap(countWords(lodged))} shot lodged in ${name}'s side without going through, sir.`);
   if (men) parts.push(`I rule ${countWords(men)} of her people out of action.`);
   for (const g of guns) parts.push(`${cap(gunName(g))} ruled dismounted.`);
   for (const s of away) parts.push(`Her ${SAIL_NAME(s)} is ruled shot away.`);

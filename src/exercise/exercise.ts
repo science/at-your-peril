@@ -3,7 +3,7 @@
  * penalties for touching marks, and the par (the master's own time). The world steps it after
  * the ship; it works from her track and contacts, so it judges the player and the master alike.
  */
-import type { Hand } from "../core/marks.ts";
+import { lineCrossing, type Hand } from "../core/marks.ts";
 import { sideOf, type Pt } from "../core/shapes.ts";
 import type { RouteLeg } from "../crew/pilot.ts";
 import type { SeaObject } from "../objects/objects.ts";
@@ -155,6 +155,47 @@ export interface MarkProgress {
   struck: { flight: number; part: string }[];
 }
 
+/**
+ * The sham fight (docs/design/gunnery.md, model 7; D11): `enemy`, a ship's id, lies hove to beyond
+ * the `start` line and fills and comes on as she crosses it. The ships are not to close within
+ * `foul` (m), half a cable: a closer approach is a foul, and costs as a hard blow does.
+ */
+export interface Engage { enemy: string; start: [string, string]; foul: number }
+
+/** What the judges see of the fight in a step (the world gathers it from the rulings and the guns). */
+export interface EngageSeen {
+  /** Between the two ships (m), and where she lies. */
+  range: number;
+  enemyAt: Pt;
+  herBeaten: boolean;
+  usBeaten: boolean;
+  /** Both ships have spent their powder: none left, none in the guns, nothing in flight. */
+  spent: boolean;
+  /** Ruled out of action aboard us, and aboard her; and the cartridges we have used. */
+  menOut: number;
+  gunsOut: number;
+  herMen: number;
+  herGuns: number;
+  powderUsed: number;
+}
+
+export interface EngageProgress {
+  started: boolean;
+  startT: number | null;
+  finished: boolean;
+  finishT: number | null;
+  penalties: number;
+  /** Closer approaches than the half cable, each counted once, and whether she is inside it now. */
+  fouls: number;
+  inside: boolean;
+  /** The last that was seen of the losses on both sides and the powder used. */
+  menOut: number;
+  gunsOut: number;
+  herMen: number;
+  herGuns: number;
+  powderUsed: number;
+}
+
 interface ExerciseBase {
   trial: string;
   title: string;
@@ -174,7 +215,8 @@ export type Exercise =
   | ExerciseBase & { kind: "station"; station: Station; progress: StationProgress }
   | ExerciseBase & { kind: "board"; boarding: Boarding; progress: BoardingProgress }
   | ExerciseBase & { kind: "lead"; leading: Leading; progress: LeadingProgress }
-  | ExerciseBase & { kind: "mark"; mark: Mark; progress: MarkProgress; /** The master and gunner's hits, when worked out. */ parHits: number | null };
+  | ExerciseBase & { kind: "mark"; mark: Mark; progress: MarkProgress; /** The master and gunner's hits, when worked out. */ parHits: number | null }
+  | ExerciseBase & { kind: "engage"; engage: Engage; progress: EngageProgress; /** The losses and powder of the master and first lieutenant's own fight, when worked out. */ parEngage: { menOut: number; powderUsed: number } | null };
 
 export type ExerciseEvent = CourseEvent | ({ t: number } & (
   | { type: "PenaltyTaken"; object: string; seconds: number }
@@ -189,8 +231,10 @@ export type ExerciseEvent = CourseEvent | ({ t: number } & (
   | { type: "FiringBegun" }
   /** The ship has run foul of her own boat while she was away. */
   | { type: "BoatFouled"; object: string; speedKn: number }
+  /** The sham fight: she has closed within half a cable of the enemy. */
+  | { type: "Fouled"; object: string; range: number }
   /** The exercise can no longer be performed. */
-  | { type: "ExerciseFailed"; why: "boat stove" }
+  | { type: "ExerciseFailed"; why: "boat stove" | "ruled beaten" | "powder spent" }
 ));
 
 /** Relative speeds (knots) that part a gentle touch from a firm one, and a firm one from a hard blow (docs/references/hulk-drift-and-boarding.md). */
@@ -225,6 +269,13 @@ export function markExercise(trial: string, title: string, mark: Mark, parSail =
   };
 }
 
+export function engageExercise(trial: string, title: string, engage: Engage, parSail = "topsails"): Exercise {
+  return {
+    trial, title, par: null, parSail, limit: null, expired: false, result: null, kind: "engage", engage, parEngage: null,
+    progress: { started: false, startT: null, finished: false, finishT: null, penalties: 0, fouls: 0, inside: false, menOut: 0, gunsOut: 0, herMen: 0, herGuns: 0, powderUsed: 0 },
+  };
+}
+
 const far = (a: Pt, b: Pt) => Math.hypot(a.x - b.x, a.y - b.y);
 
 /**
@@ -252,6 +303,7 @@ export function exerciseObjects(ex: Exercise): string[] {
   if (ex.kind === "board") return [ex.boarding.buoy, ...ex.boarding.start];
   if (ex.kind === "lead") return [ex.leading.mark];
   if (ex.kind === "mark") return [ex.mark.target];
+  if (ex.kind === "engage") return [...ex.engage.start];
   const c = ex.course;
   return [...c.start, ...c.finish, ...c.legs.flatMap((l) => (l.kind === "mark" ? [l.mark] : l.ends))];
 }
@@ -264,16 +316,17 @@ export function crossesExerciseStart(ex: Exercise, objects: readonly SeaObject[]
     return crossesLineToward(a, b, pos(objects, ex.boarding.buoy), p0, p1);
   }
   if (ex.kind === "lead" || ex.kind === "mark") return false; // it begins with an order or the first gun, not at a line
+  if (ex.kind === "engage") { const [a, b] = ex.engage.start.map((id) => pos(objects, id)) as [Pt, Pt]; return lineCrossing(a, b, p0, p1) !== 0; } // either way: she lies beyond it, wherever she is now
   if (!ex.station.start) return false;
   const [a, b] = ex.station.start.map((id) => pos(objects, id)) as [Pt, Pt];
   return crossesLineToward(a, b, pos(objects, ex.station.object), p0, p1);
 }
 
 /** One step: her track from p0 to p1, her speed through the water, and the objects she began touching. */
-export function stepExercise(ex: Exercise, objects: readonly SeaObject[], p0: Pt, p1: Pt, speed: number, dt: number, t: number, touched: string[], blows: readonly { object: string; speedKn: number }[] = [], boat: BoatSeen | null = null, guns: GunnerySeen | null = null): ExerciseEvent[] {
-  const events = judge(ex, objects, p0, p1, speed, dt, t, touched, blows, boat, guns);
+export function stepExercise(ex: Exercise, objects: readonly SeaObject[], p0: Pt, p1: Pt, speed: number, dt: number, t: number, touched: string[], blows: readonly { object: string; speedKn: number }[] = [], boat: BoatSeen | null = null, guns: GunnerySeen | null = null, engage: EngageSeen | null = null): ExerciseEvent[] {
+  const events = judge(ex, objects, p0, p1, speed, dt, t, touched, blows, boat, guns, engage);
   const p = ex.progress;
-  if (events.some((e) => e.type === "ExerciseFailed")) ex.result = unfinishedResult(ex, "boat stove");
+  for (const e of events) if (e.type === "ExerciseFailed") ex.result = unfinishedResult(ex, e.why);
   // The time allowed, penalties included: a warning once when it runs out; a finish is marked inside or outside it.
   for (const e of events) {
     if (e.type !== "Finished") continue;
@@ -287,7 +340,7 @@ export function stepExercise(ex: Exercise, objects: readonly SeaObject[], p0: Pt
   return events;
 }
 
-function judge(ex: Exercise, objects: readonly SeaObject[], p0: Pt, p1: Pt, speed: number, dt: number, t: number, touched: string[], blows: readonly { object: string; speedKn: number }[], boat: BoatSeen | null, guns: GunnerySeen | null): ExerciseEvent[] {
+function judge(ex: Exercise, objects: readonly SeaObject[], p0: Pt, p1: Pt, speed: number, dt: number, t: number, touched: string[], blows: readonly { object: string; speedKn: number }[], boat: BoatSeen | null, guns: GunnerySeen | null, engage: EngageSeen | null): ExerciseEvent[] {
   const events: ExerciseEvent[] = [];
   const p = ex.progress;
   if (p.started && !p.finished && !(ex.kind === "lead" && ex.progress.lost)) {
@@ -302,6 +355,7 @@ function judge(ex: Exercise, objects: readonly SeaObject[], p0: Pt, p1: Pt, spee
   if (ex.kind === "course") return [...events, ...stepCourse(ex.course, objects, ex.progress, p0, p1, t)];
   if (ex.kind === "lead") return [...events, ...judgeLead(ex.leading, ex.progress, p1, dt, t, blows, boat)];
   if (ex.kind === "mark") return [...events, ...judgeMark(ex.mark, ex.progress, t, guns)];
+  if (ex.kind === "engage") return [...events, ...judgeEngage(ex, objects, p0, p1, t, engage)];
   if (ex.kind === "board") {
     const bp = ex.progress;
     // Coming against the quarry: a hard blow costs as a buoy touched does.
@@ -388,6 +442,34 @@ function judgeMark(m: Mark, p: MarkProgress, t: number, guns: GunnerySeen | null
   return events;
 }
 
+/** The sham fight, one step: the start, fouls, and the end when either ship is ruled beaten or the powder is all spent. */
+function judgeEngage(ex: Exercise & { kind: "engage" }, objects: readonly SeaObject[], p0: Pt, p1: Pt, t: number, seen: EngageSeen | null): ExerciseEvent[] {
+  const events: ExerciseEvent[] = [], p = ex.progress, g = ex.engage;
+  if (!seen || p.finished || ex.result) return events;
+  if (!p.started) {
+    if (!crossesExerciseStart(ex, objects, p0, p1)) return events;
+    p.started = true;
+    p.startT = t;
+    events.push({ t, type: "StartCrossed" });
+  }
+  Object.assign(p, { menOut: seen.menOut, gunsOut: seen.gunsOut, herMen: seen.herMen, herGuns: seen.herGuns, powderUsed: seen.powderUsed });
+  // A foul: within half a cable. Counted once until she has drawn off to half as far again.
+  if (seen.range < g.foul && !p.inside) {
+    p.inside = true;
+    p.fouls++;
+    p.penalties += PENALTY_PER_TOUCH;
+    events.push({ t, type: "Fouled", object: g.enemy, range: seen.range }, { t, type: "PenaltyTaken", object: g.enemy, seconds: PENALTY_PER_TOUCH });
+  } else if (seen.range > g.foul * 1.5) p.inside = false;
+  if (seen.herBeaten) {
+    p.finished = true;
+    p.finishT = t;
+    const elapsed = t - p.startT!;
+    events.push({ t, type: "Finished", elapsed, penalties: p.penalties, total: elapsed + p.penalties });
+  } else if (seen.usBeaten) events.push({ t, type: "ExerciseFailed", why: "ruled beaten" });
+  else if (seen.spent) events.push({ t, type: "ExerciseFailed", why: "powder spent" });
+  return events;
+}
+
 /** Following the boat, one step: the clock, her wake and the ship's station on it, her turns and signals, blows, and the finish. */
 function judgeLead(l: Leading, p: LeadingProgress, ship: Pt, dt: number, t: number, blows: readonly { object: string; speedKn: number }[], boat: BoatSeen | null): ExerciseEvent[] {
   const events: ExerciseEvent[] = [];
@@ -466,6 +548,7 @@ export function routeFor(ex: Exercise, objects: readonly SeaObject[], windDir: n
     return b && !ex.progress.started ? [line(b.start, pos(objects, b.buoy), true)] : [];
   }
   if (ex.kind === "lead") return []; // the boat is followed, not a course of marks
+  if (ex.kind === "engage") return ex.progress.started ? [] : [line(ex.engage.start, pos(objects, ex.engage.start[0]))]; // across the line; then she is fought, not sailed to
   if (ex.kind === "mark") return [markStation(ex.mark, objects, windDir)];
   if (ex.kind === "station") {
     const st = ex.station;
@@ -505,6 +588,7 @@ export function nextTarget(ex: Exercise): { object: string; side: Hand | null; w
   if (ex.kind === "station") return { object: ex.station.object, side: null, what: "station" };
   if (ex.kind === "lead") return null; // the boat is a vessel, and is named by the reports of her
   if (ex.kind === "mark") return { object: ex.mark.target, side: null, what: "station" };
+  if (ex.kind === "engage") return ex.progress.started ? null : { object: ex.engage.start[0], side: null, what: "start" };
   if (ex.kind === "board") return ex.progress.started ? { object: ex.boarding.vessel, side: null, what: "vessel" } : { object: ex.boarding.start[0], side: null, what: "start" };
   const c = ex.course, p = ex.progress;
   if (!p.started) return { object: c.start[0], side: null, what: "start" };

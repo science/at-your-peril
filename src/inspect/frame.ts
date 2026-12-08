@@ -207,7 +207,7 @@ export interface ExerciseFrame {
   trial: string;
   title: string;
   /** "board" (added 2026-12-05): chase the hoy and board her; `station` is null, `boarding` says how it stands. */
-  kind: "course" | "station" | "board" | "lead" | "mark";
+  kind: "course" | "station" | "board" | "lead" | "mark" | "engage";
   /** Start and finish lines' ends; a station has a start line (if any) and no finish. */
   start: [Pt, Pt] | null;
   finish: [Pt, Pt] | null;
@@ -220,6 +220,8 @@ export interface ExerciseFrame {
   station: { at: Pt; within: number; hold: number; maxSpeed: number } | null;
   /** For a boarding (added 2026-12-05): the quarry's id, and whether she is fast alongside and taken. */
   boarding?: { vessel: string; fast: boolean; taken: boolean };
+  /** For the sham fight (added 2026-12-07, D11): the enemy's id, the half cable, the fouls, and the losses and powder seen so far. */
+  engage?: { enemy: string; foul: number; fouls: number; menOut: number; gunsOut: number; herMen: number; herGuns: number; powderUsed: number };
   /**
    * For following the boat (added 2026-12-06): her wake while she leads, where she turned and how near the
    * ship has come to each point, the station's bounds (m), whether the ship is in it, and the seconds led
@@ -889,6 +891,17 @@ function exerciseFrame(world: World): ExerciseFrame | null {
       path: [{ x: (line[0].x + line[1].x) / 2, y: (line[0].y + line[1].y) / 2 }, at(b.vessel)],
       station: null,
       boarding: { vessel: b.vessel, fast: ex.progress.fast, taken: ex.progress.taken },
+      progress: { started: p.started, leg: 0, elapsed, penalties: p.penalties, finished: p.finished, total, splits: [], held: null },
+    };
+  }
+  if (ex.kind === "engage") {
+    const g = ex.engage, ep = ex.progress, line: [Pt, Pt] = [at(g.start[0]), at(g.start[1])];
+    const enemy = world.ships.find((v) => v.id === g.enemy)?.ship;
+    return {
+      ...base, kind: "engage", start: line, finish: null, legs: [], clearance: 0,
+      path: enemy ? [{ x: (line[0].x + line[1].x) / 2, y: (line[0].y + line[1].y) / 2 }, { x: enemy.x, y: enemy.y }] : [],
+      station: null,
+      engage: { enemy: g.enemy, foul: g.foul, fouls: ep.fouls, menOut: ep.menOut, gunsOut: ep.gunsOut, herMen: ep.herMen, herGuns: ep.herGuns, powderUsed: ep.powderUsed },
       progress: { started: p.started, leg: 0, elapsed, penalties: p.penalties, finished: p.finished, total, splits: [], held: null },
     };
   }

@@ -48,6 +48,10 @@ and time ([Levels](getting-started.md#levels)).
   shot issued. The time runs from the first gun to the
   fall of the last shot; the shot through the canvas and into the cask are counted, none fired
   from nearer than 300 yards. See [Firing at a mark](gunnery.md#firing-at-a-mark).
+- `npm start sham-fight`: the sham fight. HMS *Circe* lies hove to two miles beyond a start line,
+  and fills and comes on as you cross it. Each ship has ten rounds of blank a gun and an umpire
+  aboard who rules on every shot; fight her until the umpires rule one ship beaten. See
+  [The sham fight](gunnery.md#the-sham-fight).
 
 To sail them all on one sea, in the order you choose, with the day's results kept, see
 [Working up](working-up.md): `npm start working-up`.

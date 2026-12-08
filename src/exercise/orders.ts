@@ -68,7 +68,9 @@ export function trialOrders(world: World, ex = world.exercise): string[] {
   const out = [
     "By the Port Admiral at Plymouth.",
     `To the Captain of ${ship}.`,
-    ex.kind === "board"
+    ex.kind === "engage"
+      ? `Whereas ${ship}, lately commissioned, is to exercise her people at the great guns in a sham fight with blank powder before she joins the Channel Fleet, as was done off this port before His Majesty in the year 1789; and whereas His Majesty's Ship ${enemyName(world, ex.engage.enemy)} has been directed to exercise with her, ten rounds of blank for every gun have been issued to each ship for the purpose, and a lieutenant of the flagship goes aboard each ship as umpire, to rule upon the effect of every shot by the articles annexed:`
+      : ex.kind === "board"
       ? `Whereas ${ship}, lately commissioned, is to exercise her people at laying a vessel aboard under way and boarding her before she joins the Channel Fleet; and whereas the Master Attendant has moored the dockyard hoy for the purpose:`
       : ex.kind === "mark"
       ? `Whereas ${ship}, lately commissioned, is to exercise her people at the great guns before she joins the Channel Fleet; and whereas the Master Attendant has moored a mark for the purpose, and I have directed a special issue of powder and shot, three rounds for every gun of one broadside besides the charge in her guns, four broadsides in all:`
@@ -105,6 +107,11 @@ export function trialOrders(world: World, ex = world.exercise): string[] {
     steps.push(`sail between ${a.name} and ${z.name}, which mark the start;`);
     steps.push(`chase ${hoy.name}, ${OBJECT_KINDS[hoy.kind].describe}, now at her buoy ${where({ x: (a.x + z.x) / 2, y: (a.y + z.y) / 2 }, hoy, "the start")}, who will slip and stand away as you cross the start;`);
     steps.push(`lay her aboard, grapple her, and board her.`);
+  } else if (ex.kind === "engage") {
+    const g = ex.engage, [a, z] = [obj(g.start[0]), obj(g.start[1])], enemy = world.ships.find((v) => v.id === g.enemy)!;
+    steps.push(`sail between ${a.name} and ${z.name}, which mark the start;`);
+    steps.push(`engage His Majesty's Ship ${enemy.ship.name}, now lying to ${where({ x: (a.x + z.x) / 2, y: (a.y + z.y) / 2 }, enemy.ship, "the start")}, who will fill and come on as you cross the start;`);
+    steps.push(`and continue the action until the umpires judge that one ship or the other must strike.`);
   } else if (ex.kind === "lead") {
     const mark = obj(ex.leading.mark);
     steps.push(`lie to by ${mark.name}, ${OBJECT_KINDS[mark.kind].describe}, hoist out your cutter and send her away;`);
@@ -129,11 +136,15 @@ export function trialOrders(world: World, ex = world.exercise): string[] {
 
   const terms: string[] = [];
   // A boarding names the sail the master's own run begins under: no rule for the captain, who lays her aboard under what serves.
-  if (ex.kind === "board" || ex.kind === "mark") terms.push("The sail you carry is left to your judgement.");
+  if (ex.kind === "board" || ex.kind === "mark" || ex.kind === "engage") terms.push("The sail you carry is left to your judgement.");
   else if (ex.parSail !== "plain sail") terms.push(`You are to sail it under ${ex.parSail}.`);
   if (ex.kind === "mark") {
     terms.push(`Your time runs from your first gun to the fall of your last shot${ex.limit !== null ? `, and is to be under ${allowedWords(ex.limit)}` : ""}.`);
     terms.push(`Every shot through the canvas or into the cask will be counted to your credit, but none fired from nearer than ${Math.round(ex.mark.minRange / 0.9144 / 50) * 50} yards.`);
+  } else if (ex.kind === "engage") {
+    terms.push(`Your time runs from crossing the start until she strikes${ex.limit !== null ? `, and is to be under ${allowedWords(ex.limit)}` : ""}.`);
+    terms.push(`The ships are not to close within ${Math.abs(ex.engage.foul - CABLE / 2) < 1 ? "half a cable" : distanceWords(ex.engage.foul)} of each other: the umpires will count every closer approach a foul, adding ${PENALTY_PER_TOUCH / 60} minutes to your time.`);
+    terms.push("Every ruling is lifted when your people are dismissed from quarters.");
   } else if (ex.kind === "lead") {
     terms.push(`Your time runs from the order to hoist her out until she is stowed again${ex.limit !== null ? `, and is to be under ${allowedWords(ex.limit)}` : ""}.`);
     terms.push(`Every second the ship is out of her station while the boat leads is added to it, and ${PENALTY_PER_TOUCH / 60} minutes for running foul of her or touching ${obj(ex.leading.mark).name}.`);
@@ -146,12 +157,27 @@ export function trialOrders(world: World, ex = world.exercise): string[] {
   return out;
 }
 
+/**
+ * What is said aboard as a trial opens, after the orders: for the sham fight, the second lieutenant's
+ * rumour of her people (gunnery.md, demo step 1; D7, settled: it is true, her people are raw).
+ */
+export function trialOpening(world: World, ex = world.exercise): string[] {
+  if (ex?.kind !== "engage") return [];
+  const her = enemyName(world, ex.engage.enemy);
+  return [`The second lieutenant comes aft: "Begging your pardon, sir. One of our prime seamen was drinking with the ${her}'s people last night, and he says they are lubbers to a man: pressed this month past, and scarcely had the guns cast loose. We should outsail her and outgun her, sir, so long as we don't close where even they can hardly miss."`];
+}
+
+/** A ship's name by her id, or the id. */
+function enemyName(world: World, id: string): string {
+  return world.ships.find((v) => v.id === id)?.ship.name ?? id;
+}
+
 /** Where a station lies: the middle of its start line, or the object it is kept by. */
 export function stationPoint(world: World, ex: Exercise): Pt {
   const at = (id: string) => world.objects.find((o) => o.id === id)!;
   if (ex.kind === "lead") return at(ex.leading.mark);
   if (ex.kind === "mark") return at(ex.mark.target);
-  const line = ex.kind === "course" ? ex.course.start : ex.kind === "board" ? ex.boarding.start : ex.station.start;
+  const line = ex.kind === "course" ? ex.course.start : ex.kind === "board" ? ex.boarding.start : ex.kind === "engage" ? ex.engage.start : ex.station.start;
   if (!line) return at((ex as Exercise & { kind: "station" }).station.object);
   const [a, b] = [at(line[0]), at(line[1])];
   return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };

@@ -4,7 +4,8 @@
  * plan, from the same start, in the same wind.
  */
 import { boardersAway, grapple } from "../orders/grapnels.ts";
-import { issueOrder } from "../orders/orders.ts";
+import { belay, issueOrder } from "../orders/orders.ts";
+import { createCaptain } from "../orders/captain.ts";
 import { boatInPlace, boatName, boatVessel, hoistIn, hoistOut } from "../orders/boats.ts";
 import { awayBoat, boatOfficerOf, recallBoat } from "../orders/boat-officer.ts";
 import { atQuarters, beatToQuarters, clearedForAction } from "../orders/quarters.ts";
@@ -17,9 +18,9 @@ import { LEAD_ASTERN, PENALTY_PER_TOUCH } from "./exercise.ts";
 
 const LIMIT = 3 * 3600; // s
 
-export function computePar(world: World): { time: number | null; touches: number; hits: number | null } {
+export function computePar(world: World): { time: number | null; touches: number; hits: number | null; engage: { menOut: number; powderUsed: number } | null } {
   const ex0 = world.exercise;
-  if (!ex0) return { time: null, touches: 0, hits: null };
+  if (!ex0) return { time: null, touches: 0, hits: null, engage: null };
   const w = cloneWorld(world);
   const ex = w.exercise!;
   w.officers.enabled = false; // the master sails it alone: nobody to notice for
@@ -35,6 +36,7 @@ export function computePar(world: World): { time: number | null; touches: number
     issueOrder(w, { kind: "bring-to", target: ex.mark.target, name: ex.mark.target });
     markOrders(w);
   }
+  else if (ex.kind === "engage") engageOrders(w);
   else issueOrder(w, { kind: "bring-to", target: ex.station.object, name: ex.station.object });
   let finished: number | null = null;
   for (const end = w.t + LIMIT; w.t < end; ) {
@@ -47,10 +49,12 @@ export function computePar(world: World): { time: number | null; touches: number
     if (ex.kind === "board") boardingOrders(w);
     if (ex.kind === "lead") leadingOrders(w);
     if (ex.kind === "mark") markOrders(w);
+    if (ex.kind === "engage") engageOrders(w);
   }
   return {
     time: finished, touches: ex.kind === "lead" ? ex.progress.touches : ex.progress.penalties / PENALTY_PER_TOUCH,
     hits: ex.kind === "mark" && finished !== null ? ex.progress.hits : null,
+    engage: ex.kind === "engage" && finished !== null ? { menOut: ex.progress.menOut, powderUsed: ex.progress.powderUsed } : null,
   };
 }
 
@@ -73,6 +77,25 @@ export function markOrders(w: World): void {
   }
   const hove = me.crew.manoeuvre?.kind === "heave-to" && me.crew.manoeuvre.phase === "hove to";
   if (hove && !me.order && !st.fire) fireAsTheyBear(w);
+}
+
+/**
+ * The captain's part in the sham fight, as the master and first lieutenant's fight plays it (called
+ * after each step; gunnery.md, decision 4): beat to quarters at once; sail for the start line; once
+ * across, the fight is theirs by the same coded tactics her captain uses (the-opposing-captain.md),
+ * eager, firing into her hull, and taking no rumour on trust: they fight her as if her people were
+ * smart at their guns, and so do not close where she could hurt them (believing her raw, the coded
+ * captain closed and lost one fight in four).
+ */
+export function engageOrders(w: World): void {
+  const ex = w.exercise, me = ours(w);
+  if (ex?.kind !== "engage" || ex.progress.finished) return;
+  if (!atQuarters(w)) beatToQuarters(w);
+  if (!ex.progress.started) { if (!me.order) issueOrder(w, { kind: "sail-course" }); return; }
+  if (me.officer?.kind !== "captain") {
+    if (me.order?.spec.kind === "sail-course") belay(w);
+    me.officer = createCaptain(ex.engage.enemy, { temperament: "eager", believes: "smart" });
+  }
 }
 
 /** The master hoists a boat out with no more way on than this (m/s): half a knot. */

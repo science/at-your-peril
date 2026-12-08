@@ -11,7 +11,7 @@ export const PENALTY_PER_TOUCH = 15 * 60;
 export type Grade = "highly creditable" | "creditable" | "satisfactory";
 export const GRADES: readonly Grade[] = ["satisfactory", "creditable", "highly creditable"];
 /** Why a trial was not accomplished. */
-export type NotDone = "outside the time" | "mark missed" | "abandoned" | "day ended" | "boat stove" | "too few hits";
+export type NotDone = "outside the time" | "mark missed" | "abandoned" | "day ended" | "boat stove" | "too few hits" | "ruled beaten" | "powder spent";
 
 /** How following the boat went, beside its time (docs/design/the-boat-ahead.md, model 7). */
 export interface LeadMeasures {
@@ -41,6 +41,17 @@ export interface MarkMeasures {
   parHits: number | null;
 }
 
+/** The sham fight (gunnery.md, D11): the losses ruled aboard us and her, the powder we used, the fouls, and par's. */
+export interface EngageMeasures {
+  menOut: number;
+  gunsOut: number;
+  herMen: number;
+  herGuns: number;
+  powderUsed: number;
+  fouls: number;
+  par: { menOut: number; powderUsed: number } | null;
+}
+
 /** Creditable is within this much of par. */
 export const CREDITABLE = 1.15;
 
@@ -64,6 +75,8 @@ export interface TaskResult {
   lead?: LeadMeasures;
   /** At the mark: the shot and the hits. */
   mark?: MarkMeasures;
+  /** The sham fight: the losses and the powder. */
+  engage?: EngageMeasures;
 }
 
 /** The grade for a finish, or null when it is outside the time allowed. */
@@ -90,6 +103,20 @@ export function markGrade(hits: number, total: number, parHits: number | null, p
 /** At the mark, highly creditable within this much of par's time. */
 export const MARK_CREDITABLE = 7 / 6;
 
+/**
+ * The grade of a sham fight won (D11, ESTIMATES): her time against par's, as any trial's, then one
+ * grade lower for losses aboard us half as many again as par's (and at least ten men more), and one
+ * lower for powder used half as much again as par's. Not accomplished outside the time allowed.
+ */
+export function engageGrade(total: number, m: EngageMeasures, par: number | null, limit: number | null): Grade | null {
+  const byTime = gradeFor(total, m.fouls, par, limit);
+  if (byTime === null || !m.par) return byTime;
+  let i = GRADES.indexOf(byTime);
+  if (m.menOut > m.par.menOut * 1.5 && m.menOut >= m.par.menOut + 10) i--;
+  if (m.powderUsed > m.par.powderUsed * 1.5) i--;
+  return GRADES[Math.max(0, i)]!;
+}
+
 /** The better of two grades (null is worst). */
 export function betterGrade(a: Grade | null, b: Grade | null): Grade | null {
   return (a === null ? -1 : GRADES.indexOf(a)) >= (b === null ? -1 : GRADES.indexOf(b)) ? a : b;
@@ -102,6 +129,7 @@ function base(ex: Exercise): Omit<TaskResult, "accomplished" | "grade" | "reason
     par: ex.par, limit: ex.limit, splits: ex.kind === "course" ? ex.progress.splits.map((s) => ({ ...s })) : [],
     ...(ex.kind === "lead" ? { lead: leadMeasures(ex) } : {}),
     ...(ex.kind === "mark" ? { mark: { fired: ex.progress.fired, hits: ex.progress.hits, canvas: ex.progress.canvas, cask: ex.progress.cask, parHits: ex.parHits } } : {}),
+    ...(ex.kind === "engage" ? { engage: { menOut: ex.progress.menOut, gunsOut: ex.progress.gunsOut, herMen: ex.progress.herMen, herGuns: ex.progress.herGuns, powderUsed: ex.progress.powderUsed, fouls: ex.progress.fouls, par: ex.parEngage } } : {}),
   };
 }
 
@@ -130,12 +158,16 @@ export function finishedResult(ex: Exercise): TaskResult {
     const { grade, reason } = markGrade(ex.progress.hits, total, ex.parHits, ex.par, ex.limit);
     return { ...b, accomplished: grade !== null, grade, reason, elapsed, total };
   }
+  if (ex.kind === "engage") {
+    const grade = engageGrade(total, b.engage!, ex.par, ex.limit);
+    return { ...b, accomplished: grade !== null, grade, reason: grade === null ? "outside the time" : null, elapsed, total };
+  }
   const grade = gradeFor(total, b.touches, ex.par, ex.limit);
   return { ...b, accomplished: grade !== null, grade, reason: grade === null ? "outside the time" : null, elapsed, total };
 }
 
 /** The result of a trial given up, or cut short by the end of the day. */
-export function unfinishedResult(ex: Exercise, why: "abandoned" | "day ended" | "boat stove"): TaskResult {
+export function unfinishedResult(ex: Exercise, why: "abandoned" | "day ended" | "boat stove" | "ruled beaten" | "powder spent" | "outside the time"): TaskResult {
   const missed = ex.kind === "course" ? ex.progress.missed : undefined;
   return {
     ...base(ex), accomplished: false, grade: null, reason: missed ? "mark missed" : why, elapsed: null, total: null,

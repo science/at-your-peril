@@ -49,14 +49,15 @@ export function clearingLeft(world: World, v: Vessel = ours(world)): number {
 
 /**
  * What she is engaging, at quarters: for now the quarry of the boarding in hand, until she is taken,
- * or the mark at the great guns, until the last shot falls (gunnery.md, D6). In milestone 2, the
- * enemy. Null when not at quarters. The exercise is ours: another ship engages nothing here until her
+ * or the mark at the great guns, until the last shot falls (gunnery.md, D6), or the enemy of the
+ * sham fight until it is over (D11). In milestone 2, the enemy. Null when not at quarters. The exercise is ours: another ship engages nothing here until her
  * commander names what she fights (people-aboard.md, M3).
  */
 export function engaged(world: World, v: Vessel = ours(world)): string | null {
   if (!v.quarters || !isOurs(world, v)) return null;
   const ex = world.exercise;
   if (ex?.kind === "mark" && !ex.progress.finished) return ex.mark.target; // the mark is engaged until the last shot falls
+  if (ex?.kind === "engage" && !ex.progress.finished && !ex.result) return ex.engage.enemy;
   return ex?.kind === "board" && !ex.progress.taken ? ex.boarding.vessel : null;
 }
 

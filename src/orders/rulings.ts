@@ -22,6 +22,7 @@ import { quarterBill } from "../crew/quarter-bill.ts";
 import { GUN_KINDS, type GunSide, type GunSpec, type ShotKind } from "../ship/guns.ts";
 import type { ShipClass, TrimGroupId } from "../ship/types.ts";
 import { ensureGuns } from "./guns.ts";
+import type { EngageSeen } from "../exercise/exercise.ts";
 import type { GameEvent } from "./types.ts";
 // world.ts imports this module too; each uses the other only inside functions, so the cycle is safe.
 import { seedFor, type Vessel, type World } from "./world.ts";
@@ -87,6 +88,8 @@ const MAST = 0.6;
 export const KNOT_S = 180, TACKLES_S = 120, WHEEL_S = 600;
 /** Steered by relieving tackles, the rudder moves at this share of its rate; with neither, at this. */
 const TACKLES_RATE = 0.4, NO_WHEEL_RATE = 0.1;
+/** The umpire reports his rulings this long (s) after the first of them, a broadside's balls being some seconds arriving. */
+export const REPORT_S = 10;
 /** Ruled beaten: this share of her complement out of action, or this share of a broadside's guns dismounted. */
 export const BEATEN_MEN = 1 / 3, BEATEN_GUNS = 0.5;
 
@@ -122,6 +125,8 @@ export interface Rulings {
   beaten?: { t: number; why: "men" | "guns" | "unmanageable" };
   /** The sails and spars a ruling has touched, as they were, for the retreat. */
   touched: { sails: string[]; sections: string[] };
+  /** Rulings made and not yet reported: he reports a broadside's together (REPORT_S). */
+  unsaid?: Ruling[];
   /** Struck by real shot as well as notional: such harm is not lifted at the retreat. */
   real?: boolean;
 }
@@ -343,14 +348,17 @@ export function stepRulings(world: World, struck: readonly GameEvent[]): { ours:
     const fresh = byShip.get(v) ?? [];
     repair(world, v);
     enforce(world, v);
-    if (fresh.length) {
-      const e = rulingsEvent(world, v, fresh);
-      const firers = new Set(fresh.map((x) => x.by));
+    // The umpire gathers a broadside's rulings, whose balls strike over some seconds, and reports them together.
+    if (fresh.length) (r.unsaid ??= []).push(...fresh);
+    const why = r.beaten ? null : beatenWhy(v);
+    if (r.unsaid?.length && (world.t - r.unsaid[0]!.t >= REPORT_S - 1e-9 || why)) {
+      const e = rulingsEvent(world, v, r.unsaid);
+      const firers = new Set(r.unsaid.map((x) => x.by));
+      r.unsaid = [];
       tell(v.id, e); // aboard her, her umpire's report
       for (const f of firers) if (f !== v.id) tell(f, e); // and the firing ship's umpire's view of it
     }
     if (!r.beaten) {
-      const why = beatenWhy(v);
       if (why) {
         r.beaten = { t: world.t, why };
         const e: GameEvent = { t: world.t, type: "RuledBeaten", significance: 3, data: { on: v.id, name: v.ship.name, why } };
@@ -409,3 +417,30 @@ export function liftRulings(world: World, v: Vessel): boolean {
 
 /** Men out of action in all, for the reports. */
 export const menOut = (v: Vessel): number => (v.rulings ? totalOut(v.rulings) : 0);
+
+/** Guns ruled dismounted aboard her. */
+export const gunsOut = (v: Vessel): number => v.rulings?.dismounted.length ?? 0;
+
+/** A ship has spent her powder: none left to issue, none in her guns or being loaded, none of her shot in flight. */
+function spent(world: World, v: Vessel): boolean {
+  const st = v.guns;
+  if (!st?.powder || st.powder.left > 0) return false;
+  if (Object.values(st.state).some((s) => s.loaded || s.busy?.load)) return false;
+  return !(world.gunnery?.flights.some((f) => f.by === v.id) ?? false);
+}
+
+/** What the judges of the sham fight see in a step (exercise.ts, `EngageSeen`): the range, the rulings, the powder. */
+export function engageSeen(world: World, enemy: string): EngageSeen | null {
+  const me = world.ships[0]!, her = world.ships.find((v) => v.id === enemy);
+  if (!her) return null;
+  const p = me.guns?.powder;
+  return {
+    range: Math.hypot(me.ship.x - her.ship.x, me.ship.y - her.ship.y),
+    enemyAt: { x: her.ship.x, y: her.ship.y },
+    herBeaten: !!her.rulings?.beaten,
+    usBeaten: !!me.rulings?.beaten,
+    spent: spent(world, me) && spent(world, her),
+    menOut: menOut(me), gunsOut: gunsOut(me), herMen: menOut(her), herGuns: gunsOut(her),
+    powderUsed: p ? p.issued - p.left : 0,
+  };
+}

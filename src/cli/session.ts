@@ -675,7 +675,7 @@ function boardList(s: Session): string[] {
   return out;
 }
 
-const NOT_DONE: Record<NotDone, string> = { "outside the time": "outside the time allowed", "mark missed": "a mark missed", abandoned: "given up", "day ended": "unfinished at the close of the day", "boat stove": "the boat stove", "too few hits": "too few shot on the mark" };
+const NOT_DONE: Record<NotDone, string> = { "outside the time": "outside the time allowed", "mark missed": "a mark missed", abandoned: "given up", "day ended": "unfinished at the close of the day", "boat stove": "the boat stove", "too few hits": "too few shot on the mark", "ruled beaten": "ruled beaten by the umpires", "powder spent": "the powder spent on both sides" };
 
 /** `course`: the trial, its legs and how far she has got. */
 function course(s: Session): string[] {
@@ -710,6 +710,11 @@ function course(s: Session): string[] {
     const in1 = p.finished ? ` (${duration(p.finishT! - p.inT!)})` : p.inT !== null ? ` (in hand, ${duration(t - p.inT)})` : "";
     out.push(`  3. when she signals her course completed, recall her and hoist her in${in1}`);
     if (p.blows) out.push(`  run foul of the cutter: ${p.blows === 1 ? "once" : `${p.blows} times`}`);
+  } else if (ex.kind === "engage") {
+    const p = ex.progress, enemy = w.ships.find((v) => v.id === ex.engage.enemy)?.ship.name ?? ex.engage.enemy;
+    out.push(`  1. cross the start line${p.started ? " (crossed)" : ""}`);
+    out.push(`  2. engage the ${enemy} until the umpires rule her beaten, not closing within half a cable${p.fouls ? ` (${p.fouls === 1 ? "one foul" : `${p.fouls} fouls`})` : ""}`);
+    if (p.started) out.push(`  ruled out of action: ours ${p.menOut} men and ${p.gunsOut} guns; hers ${p.herMen} men and ${p.herGuns} guns; ${p.powderUsed} cartridges used`);
   } else {
     out.push(`  heave to within ${Math.round(ex.station.within / 185.2 * 10) / 10} cables of ${name(ex.station.object)} and hold her there ${duration(ex.station.hold)}`);
   }

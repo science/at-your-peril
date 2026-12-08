@@ -114,6 +114,7 @@ function namespaced(ex: Exercise, sid: string): Exercise {
     b.buoy = ns(b.buoy);
     b.start = [ns(b.start[0]), ns(b.start[1])];
   }
+  else if (e.kind === "engage") e.engage.start = [ns(e.engage.start[0]), ns(e.engage.start[1])]; // the enemy is a ship, not a board object
   else {
     const c = e.course;
     c.start = [ns(c.start[0]), ns(c.start[1])];
