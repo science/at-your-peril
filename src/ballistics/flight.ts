@@ -61,6 +61,11 @@ const SHOT_MAKE: Record<ShotKind, ShotMake> = {
   canister: { pellets: (lb) => Math.round(2 * lb), each: () => 0.5, velocity: 0.59, drag: 1, spread: 3 * RAD },
 };
 
+/** How many balls a round of this shot is, from a gun of `lb` pounds: one, two for double shot, nine of grape, canister's half-pound balls. */
+export function ballsInRound(shot: ShotKind, lb: number): number {
+  return SHOT_MAKE[shot].pellets(lb);
+}
+
 export interface P3 { x: number; y: number; z: number }
 
 export interface Flight extends P3 {

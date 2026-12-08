@@ -29,7 +29,12 @@ const RAD = Math.PI / 180;
 const FREEBOARD = 0.09;
 const SQUARE_ASPECT = 1.6;
 const BELLY = { square: 1.5, "fore-aft": 0.75 };
-const MAST_HALF = 0.35;
+/**
+ * A frigate's lower mast, and each higher section as a share of it, and the mizzen's as a share of
+ * the main's (m; raking-fire.md, R4; ESTIMATES by Steel's rule of about an inch of diameter for each
+ * yard of length): 0.7 m, a topmast 0.45, a topgallant mast 0.25.
+ */
+const LOWER_MAST = 0.7, SECTION_SHARE = [1, 0.64, 0.36], MIZZEN_SHARE = 0.8;
 const RAKING = 25;
 /** Edges of her plan whose middle lies forward of this share of her length are her bow. */
 const BOW_FROM = 0.25;
@@ -46,7 +51,34 @@ export interface Body {
   /** Her waterline plan (outline.ts), in her frame, counter-clockwise: the hull's true shape for where a shot strikes. */
   plan: [number, number][];
   sails: (Box & { id: string; mast: MastId })[];
-  masts: (Box & { id: MastId })[];
+  masts: (Box & { id: MastId; section: string })[];
+}
+
+/** One section of a mast: its heights (m above the water) and its diameter (m). */
+export interface MastSpan { id: string; mast: MastId; level: number; z0: number; z1: number; diameter: number }
+
+/**
+ * Each section of each mast (not the bowsprit), from her rail to the head of its highest sail: a
+ * higher section begins at four fifths of the height of its sails' centre, as the umpires reckon it.
+ */
+export function mastSections(cls: ShipClass): MastSpan[] {
+  const freeboard = FREEBOARD * cls.hull.lwl, out: MastSpan[] = [];
+  const tops = new Map<MastId, number>();
+  for (const spec of cls.sails) {
+    const width = spec.kind === "square" ? Math.sqrt(SQUARE_ASPECT * spec.area) : Math.sqrt(spec.area);
+    tops.set(spec.mast, Math.max(tops.get(spec.mast) ?? 0, spec.ceZ + spec.area / width / 2));
+  }
+  for (const [mast, top] of tops) {
+    if (mast === "bowsprit") continue;
+    const secs = cls.sections.filter((s) => s.mast === mast).sort((a, b) => a.level - b.level);
+    const centre = (level: number) => Math.max(0, ...cls.sails.filter((s) => s.mast === mast && cls.sections.find((x) => x.id === s.section)?.level === level).map((s) => s.ceZ));
+    const starts = secs.map((s, i) => (i === 0 ? freeboard : Math.max(freeboard, centre(s.level) * 0.8)));
+    secs.forEach((s, i) => {
+      const share = SECTION_SHARE[Math.min(s.level, SECTION_SHARE.length - 1)]! * (mast === "mizzen" ? MIZZEN_SHARE : 1);
+      out.push({ id: s.id, mast, level: s.level, z0: starts[i]!, z1: i + 1 < secs.length ? starts[i + 1]! : top, diameter: LOWER_MAST * (cls.hull.beam / 11.68) * share });
+    });
+  }
+  return out;
 }
 
 export type Strike =
@@ -57,23 +89,22 @@ export type Strike =
    */
   | { part: "hull"; face: "side" | "bow" | "stern" | "deck"; side: GunSide; u: number; w: number; z: number; dir: P3; below: boolean; raking: boolean; inc: number; pellets: number }
   | { part: "sail"; sail: string; mast: MastId; u: number; z: number; pellets: number }
-  | { part: "mast"; mast: MastId; u: number; z: number; pellets: number };
+  | { part: "mast"; mast: MastId; section: string; u: number; z: number; pellets: number };
 
 /** Her boxes as she lies now. */
 export function bodyOf(cls: ShipClass, ship: ShipState): Body {
   const { lwl, beam, draught } = cls.hull, freeboard = FREEBOARD * lwl;
   const sails: Body["sails"] = [];
-  const tops = new Map<MastId, number>();
   for (const spec of cls.sails) {
     const width = spec.kind === "square" ? Math.sqrt(SQUARE_ASPECT * spec.area) : Math.sqrt(spec.area);
-    tops.set(spec.mast, Math.max(tops.get(spec.mast) ?? 0, spec.ceZ + spec.area / width / 2));
     const area = effectiveSailArea(spec, ship.sails[spec.id]!);
     if (area <= 0 || spec.studding) continue;
     const half = area / width / 2;
     const brace = ship.trim[spec.trim]?.brace ?? (spec.kind === "square" ? 90 : 0);
     sails.push({ id: spec.id, mast: spec.mast, u: spec.kind === "square" ? mastStation(cls, spec.mast) : spec.ceX, w: 0, angle: brace, ha: width / 2, hn: BELLY[spec.kind], z0: spec.ceZ - half, z1: spec.ceZ + half });
   }
-  const masts: Body["masts"] = [...tops].filter(([id]) => id !== "bowsprit").map(([id, top]) => ({ id, u: mastStation(cls, id), w: 0, angle: 0, ha: MAST_HALF, hn: MAST_HALF, z0: freeboard, z1: top }));
+  const masts: Body["masts"] = mastSections(cls).filter((s) => !ship.sectionsLost[s.id] && s.z1 > s.z0)
+    .map((s) => ({ id: s.mast, section: s.id, u: mastStation(cls, s.mast), w: 0, angle: 0, ha: s.diameter / 2, hn: s.diameter / 2, z0: s.z0, z1: s.z1 }));
   return {
     x: ship.x, y: ship.y, heading: ship.heading, heel: ship.heel,
     hull: { u: 0, w: 0, angle: 0, ha: lwl / 2, hn: beam / 2, z0: -draught, z1: freeboard },
@@ -245,7 +276,7 @@ export function strikes(body: Body, from: P3, to: P3, cone: { radius: number; pe
     if (!e || !above(e.s)) continue;
     const p = lerp(a, b, e.s);
     const n = balls(share(p.y, p.z, r, -m.hn, m.hn, m.z0, m.z1));
-    if (n > 0) found.push({ s: e.s, stops: true, strike: { part: "mast", mast: m.id, u: p.x, z: p.z, pellets: n } });
+    if (n > 0) found.push({ s: e.s, stops: true, strike: { part: "mast", mast: m.id, section: m.section, u: p.x, z: p.z, pellets: n } });
   }
   for (const sail of body.sails) {
     const e = entry(sail, a, b, r);

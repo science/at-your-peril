@@ -167,6 +167,50 @@ describe("guns dismounted along the sweep (raking-fire.md, R3)", () => {
   });
 });
 
+describe("masts, and what each kind of shot does (raking-fire.md, R4)", () => {
+  const mastStrike = (w: World, section: string, o: { shot?: string; pellets?: number } = {}) =>
+    struck(w, { part: "mast", mast: section.split("-")[0], section, u: 0, z: 10, pellets: o.pellets ?? 1 }, { shot: o.shot ?? "round" });
+
+  it("cuts a topgallant mast with fewer balls than a lower mast", () => {
+    const balls = (section: string) => {
+      const w = engaged({ south: 300 }), v = target(w);
+      let n = 0;
+      while (!v.ship.sectionsLost[section] && n < 50) { rule(w, v, mastStrike(w, section) as never); n++; }
+      return n;
+    };
+    expect(balls("main-topgallant")).toBeLessThan(balls("main-lower"));
+  });
+
+  it("wounds a mast with chain a quarter as much as with round shot, and with a whole round of grape by almost nothing", () => {
+    const wound = (shot: string, pellets = 1) => {
+      const w = engaged({ south: 300 }), v = target(w);
+      rule(w, v, mastStrike(w, "main-lower", { shot, pellets }) as never);
+      return 1 - (v.ship.wounded?.["main-lower"] ?? 1);
+    };
+    expect(wound("chain") / wound("round")).toBeCloseTo(0.25, 2);
+    expect(wound("grape", 9)).toBeLessThan(0.01);
+    expect(wound("grape", 9)).toBeGreaterThan(0);
+  });
+
+  it("holes a sail with a whole round of grape very little, with chain four times as much as round shot", () => {
+    const holes = (shot: string, pellets = 1) => {
+      const w = engaged({ south: 300 }), v = target(w);
+      rule(w, v, struck(w, { part: "sail", sail: "main-topsail", mast: "main", u: 0, z: 20, pellets }, { shot }) as never);
+      return v.ship.sails["main-topsail"]!.holes ?? 0;
+    };
+    expect(holes("grape", 9)).toBeCloseTo(0.01, 3);
+    expect(holes("chain") / holes("round")).toBeCloseTo(4, 1);
+  });
+
+  it("wounds the mizzen with a ball raking her from astern along her centre line", () => {
+    const w = engaged({ south: 300 }), v = target(w);
+    const s = hullStrike(v, [-200, 0.1, 2.6], [200, 0.1, 2.6]);
+    const r = rule(w, v, struck(w, s as never) as never)!;
+    expect(r.mast).toBe("mizzen");
+    expect(v.ship.wounded?.["mizzen-lower"]).toBeLessThan(1);
+  });
+});
+
 describe("what a ball through her does", () => {
   it("puts men out among the gun crews nearest the place struck, and thins their numbers", () => {
     const w = engaged({ south: 300 }), v = target(w);

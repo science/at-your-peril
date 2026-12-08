@@ -4,7 +4,7 @@
  * flies on; one into her hull or a mast is stopped there.
  */
 import { describe, expect, it } from "vitest";
-import { bodyOf, CANVAS, markStrikes, strikes } from "../../src/ballistics/strike.ts";
+import { bodyOf, CANVAS, markStrikes, mastSections, strikes } from "../../src/ballistics/strike.ts";
 import { APOLLO } from "../../src/ship/classes/apollo.ts";
 import { createShip, mastStation } from "../../src/ship/ship.ts";
 import type { Strike } from "../../src/ballistics/strike.ts";
@@ -69,6 +69,16 @@ describe("what a shot strikes", () => {
     const hits = strikes(apollo("bare poles"), { x: 60, y, z: 15 }, { x: -60, y, z: 15 }, ONE);
     expect(hits).toHaveLength(1);
     expect(hits[0]).toMatchObject({ part: "mast", mast: "main" });
+  });
+
+  it("gives each section of a mast its own thickness: a topgallant mast is a narrower mark than the lower mast (raking-fire.md, R4)", () => {
+    const main = mastSections(APOLLO).filter((s) => s.mast === "main").sort((a, b) => a.level - b.level);
+    expect(main.map((s) => s.level)).toEqual([0, 1, 2]);
+    expect(main[2]!.diameter).toBeLessThan(main[1]!.diameter);
+    expect(main[1]!.diameter).toBeLessThan(main[0]!.diameter);
+    const y = mastStation(APOLLO, "main") + 0.3, at = (z: number) => strikes(apollo("bare poles"), { x: 60, y, z }, { x: -60, y, z }, ONE);
+    expect(at((main[0]!.z0 + main[0]!.z1) / 2)[0]).toMatchObject({ part: "mast", mast: "main", section: main[0]!.id });
+    expect(at((main[2]!.z0 + main[2]!.z1) / 2)).toHaveLength(0);
   });
 
   it("does not strike sails that are furled", () => {

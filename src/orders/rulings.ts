@@ -18,7 +18,9 @@
 import { norm180 } from "../core/angles.ts";
 import { bearingTo } from "../core/relative.ts";
 import { Rng } from "../core/rng.ts";
-import { sweepLine } from "../ballistics/strike.ts";
+import { mastSections, sweepLine } from "../ballistics/strike.ts";
+import { ballsInRound } from "../ballistics/flight.ts";
+import { mastStation } from "../ship/ship.ts";
 import { hullOutline } from "../ship/outline.ts";
 import { quarterBill } from "../crew/quarter-bill.ts";
 import { GUN_KINDS, type GunSide, type GunSpec, type ShotKind } from "../ship/guns.ts";
@@ -93,13 +95,30 @@ const SPLINTERS = { side: 2.5, low: 1.25, bulwark: 2.0, ball: 0.4 } as const;
  * The wheel is shot away with WHEEL.
  */
 const CARRIAGE_IN = 1.5, NEAR_GUN = 0.8, DISMOUNT = 0.35, STOP_AT_GUN = 0.5, WHEEL = 0.15;
-/** Holes a ball makes in a sail, as a share of its canvas, by the shot (ESTIMATES); shot away at SHOT_AWAY. */
-const HOLES: Record<ShotKind, number> = { round: 0.03, double: 0.06, bar: 0.10, chain: 0.10, grape: 0.01, canister: 0.005 };
+/**
+ * What each kind of shot does, for its whole round (raking-fire.md, R4; ESTIMATES): a mast's wound as
+ * a multiple of the gun's round shot's (its ball's diameter over the section's); the chance of cutting
+ * a brace or sheet; the holes in a sail, as a share of its canvas. When only some of a round's balls
+ * strike, each figure is shared among them. Chain does a quarter of round shot's work on a mast and
+ * four times its work on rigging and sails; grape barely scratches a mast, cuts rigging more often
+ * than round shot but less than chain, and hardly holes a sail.
+ */
+const SHOT_WORK: Record<ShotKind, { mast: number; cut: number; holes: number }> = {
+  round: { mast: 1, cut: 0.10, holes: 0.03 },
+  double: { mast: 2, cut: 0.15, holes: 0.06 },
+  bar: { mast: 0.4, cut: 0.30, holes: 0.10 },
+  chain: { mast: 0.25, cut: 0.45, holes: 0.12 },
+  grape: { mast: 0.02, cut: 0.18, holes: 0.01 },
+  canister: { mast: 0.01, cut: 0.10, holes: 0.005 },
+};
+/**
+ * A ball wounds a mast by its diameter over the section's, times this (raking-fire.md, R4): halved,
+ * as the plan said it would be if masts came down in more than one fight in eight with the guns
+ * aimed at the hull (they came down in 7 of 10, and in 3 of 10 before R4).
+ */
+const MAST_WOUND = 0.5;
+/** A sail is shot away at this share of its canvas holed. */
 const SHOT_AWAY = 0.35;
-/** A brace or sheet cut by a ball passing through the rig (ESTIMATES). */
-const CUT: Record<ShotKind, number> = { round: 0.10, double: 0.15, bar: 0.35, chain: 0.35, grape: 0.05, canister: 0.03 };
-/** A mast's thickness (m): a ball wounds it by its diameter over this (ESTIMATE). */
-const MAST = 0.6;
 /** Repairs (s): a brace or sheet knotted; relieving tackles rigged; the wheel repaired (ESTIMATES). */
 export const KNOT_S = 180, TACKLES_S = 120, WHEEL_S = 600;
 /** Steered by relieving tackles, the rudder moves at this share of its rate; with neither, at this. */
@@ -274,18 +293,30 @@ function halfBeamAt(cls: ShipClass, x: number): number {
   return stbd.at(-1)![1];
 }
 
-/** The guns on the deck a ball swept whose carriages lie in its sweep, in order along it (raking-fire.md, R3). */
-function gunsInSweep(cls: ShipClass, sw: ReturnType<typeof sweepOf>): GunSpec[] {
+/**
+ * What lies in a ball's sweep, in order along it: the guns on that deck whose carriages it passes
+ * (raking-fire.md, R3), and the lower masts, which stand through every deck on her centre line (R4).
+ * `d` is the ball's diameter (m).
+ */
+function inSweep(cls: ShipClass, sw: ReturnType<typeof sweepOf>, d: number): ({ kind: "gun"; gun: GunSpec } | { kind: "mast"; mast: string })[] {
   const ax = sw.from.x, ay = sw.from.y, dx = sw.to.x - ax, dy = sw.to.y - ay, len2 = dx * dx + dy * dy;
-  const found: { g: GunSpec; t: number }[] = [];
-  for (const g of cls.armament ?? []) {
+  const near = (px: number, py: number) => {
+    const t = len2 > 1e-9 ? Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / len2)) : 0;
+    return { t, off: Math.hypot(ax + dx * t - px, ay + dy * t - py) };
+  };
+  const found: { o: { kind: "gun"; gun: GunSpec } | { kind: "mast"; mast: string }; t: number }[] = [];
+  if (sw.deck !== "low") for (const g of cls.armament ?? []) {
     const onDeck = sw.deck === "spar" ? g.deck !== "upper" : g.deck === "upper";
     if (!onDeck) continue;
-    const gx = g.x, gy = (g.side === "starboard" ? 1 : -1) * (halfBeamAt(cls, g.x) - CARRIAGE_IN);
-    const t = len2 > 1e-9 ? Math.max(0, Math.min(1, ((gx - ax) * dx + (gy - ay) * dy) / len2)) : 0;
-    if (Math.hypot(ax + dx * t - gx, ay + dy * t - gy) <= NEAR_GUN) found.push({ g, t });
+    const n = near(g.x, (g.side === "starboard" ? 1 : -1) * (halfBeamAt(cls, g.x) - CARRIAGE_IN));
+    if (n.off <= NEAR_GUN) found.push({ o: { kind: "gun", gun: g }, t: n.t });
   }
-  return found.sort((a, b) => a.t - b.t).map((f) => f.g);
+  if (len2 > 1e-9) for (const span of mastSections(cls)) {
+    if (span.level !== 0) continue;
+    const n = near(mastStation(cls, span.mast), 0);
+    if (n.off <= (span.diameter + d) / 2) found.push({ o: { kind: "mast", mast: span.mast }, t: n.t });
+  }
+  return found.sort((a, b) => a.t - b.t).map((f) => f.o);
 }
 
 /** The men a ball through her puts out on average: the side shot's figure for its deck and kind, times its sweep. */
@@ -296,14 +327,45 @@ export function meanMen(cls: ShipClass, s: HullStrike, shot: ShotKind, pellets =
   return base * sw.ratio;
 }
 
-/** The section of a mast struck at height z (m): lower mast, topmast or topgallant mast by her sails' heights. */
+/** The section of a mast struck at height z (m): lower mast, topmast or topgallant mast, as strike.ts spans them. */
 function sectionAt(cls: ShipClass, mast: string, z: number): string | null {
-  const secs = cls.sections.filter((s) => s.mast === mast).sort((a, b) => a.level - b.level);
+  const secs = mastSections(cls).filter((s) => s.mast === mast).sort((a, b) => a.level - b.level);
   if (!secs.length) return null;
-  const top = (level: number) => Math.max(0, ...cls.sails.filter((s) => s.mast === mast && cls.sections.find((x) => x.id === s.section)?.level === level).map((s) => s.ceZ));
   let at = secs[0]!;
-  for (const s of secs) if (z >= top(s.level) * 0.8) at = s;
+  for (const s of secs) if (z >= s.z0) at = s;
   return at.id;
+}
+
+/**
+ * Wound a section of a mast by `by` of its strength; shot away at nothing left, with every section and
+ * sail above it, as a spar carried away (restored at the retreat). Whether it went.
+ */
+function woundSection(v: Vessel, r: Rulings, sec: string, by: number): boolean {
+  const cls = v.cls;
+  if (!r.touched.sections.includes(sec)) r.touched.sections.push(sec);
+  v.ship.wounded ??= {};
+  const left = (v.ship.wounded[sec] ?? 1) - by;
+  if (left > 0) { v.ship.wounded[sec] = left; return false; }
+  delete v.ship.wounded[sec];
+  const mast = cls.sections.find((y) => y.id === sec)!;
+  const lost = cls.sections.filter((x) => x.mast === mast.mast && x.level >= mast.level).map((x) => x.id);
+  for (const id of lost) { v.ship.sectionsLost[id] = true; if (!r.touched.sections.includes(id)) r.touched.sections.push(id); }
+  for (const sail of cls.sails) if (lost.includes(sail.section)) {
+    if (!r.touched.sails.includes(sail.id)) r.touched.sails.push(sail.id);
+    v.ship.sails[sail.id] = { ...v.ship.sails[sail.id]!, stage: "furled", lost: true };
+  }
+  return true;
+}
+
+/** The share of a round's work that `pellets` of its balls carry: all of it for a single ball. */
+function roundShare(shot: ShotKind, gunLb: number, pellets: number): number {
+  return Math.min(1, pellets / Math.max(1, ballsInRound(shot, gunLb)));
+}
+
+/** A section's wound (share of its strength) from `pellets` balls of this shot from a gun of `gunLb`: the gun's round ball's diameter over the section's, by the shot's work. */
+function woundBy(cls: ShipClass, sec: string, shot: ShotKind, gunLb: number, pellets: number): number {
+  const span = mastSections(cls).find((s) => s.id === sec);
+  return span ? MAST_WOUND * (ballDiameter(gunLb) / span.diameter) * SHOT_WORK[shot].mast * roundShare(shot, gunLb, pellets) : 0;
 }
 
 /** The data of a ShotStruck event (shot.ts). */
@@ -330,17 +392,29 @@ export function rule(world: World, v: Vessel, s: Struck): Ruling | null {
     const normal = face === "bow" ? v.ship.heading : face === "stern" ? v.ship.heading + 180 : v.ship.heading + (side === "starboard" ? 90 : -90);
     const inc = face === "deck" ? 0 : typeof s.inc === "number" ? s.inc : Math.abs(norm180(bearingTo(v.ship, s.from) - normal));
     if (inc > 90 - GLANCE) { const x = { ...base, kind: "glanced" as const }; r.log.push(x); return x; }
-    const through = penetration(d, s.speed) >= thick / Math.cos((inc * Math.PI) / 180);
+    const pen = penetration(d, s.speed), oak = thick / Math.cos((inc * Math.PI) / 180);
+    const through = pen >= oak;
+    // The share of its penetrating power a ball has left once through the planks: little after a
+    // thick side at long range, nearly all after the thin stern.
+    const left = through ? 1 - oak / pen : 0;
     if (!through) { const x = { ...base, kind: "lodged" as const }; r.log.push(x); return x; }
     const sw = sweepOf(cls, s);
     const ruling: Ruling = { ...base, raking: raking || face === "stern" };
     ruling.men = putOut(rng, v, r, groupsNear(cls, sw.deck, sw.u0, sw.u1), poisson(rng, meanMen(cls, s, s.shot, pellets)));
-    if (!multi && sw.deck !== "low") {
-      for (const g of gunsInSweep(cls, sw)) {
-        if (r.dismounted.includes(g.id) || !rng.chance(DISMOUNT, "umpire.dismount")) continue;
-        r.dismounted.push(g.id);
-        (ruling.guns ??= []).push(g.id);
-        ruling.gun ??= g.id;
+    if (!multi) {
+      // Down the sweep: the guns in its way, and the lower masts, which stop it.
+      for (const o of inSweep(cls, sw, d)) {
+        if (o.kind === "mast") {
+          const sec = cls.sections.find((x) => x.mast === o.mast && x.level === 0);
+          if (!sec || v.ship.sectionsLost[sec.id]) continue;
+          ruling.mast = o.mast;
+          if (woundSection(v, r, sec.id, woundBy(cls, sec.id, s.shot, gunLb, pellets) * left)) ruling.away = true;
+          break;
+        }
+        if (r.dismounted.includes(o.gun.id) || !rng.chance(DISMOUNT, "umpire.dismount")) continue;
+        r.dismounted.push(o.gun.id);
+        (ruling.guns ??= []).push(o.gun.id);
+        ruling.gun ??= o.gun.id;
         if (rng.chance(STOP_AT_GUN, "umpire.stop")) break;
       }
     }
@@ -358,10 +432,11 @@ export function rule(world: World, v: Vessel, s: Struck): Ruling | null {
     const st = v.ship.sails[id];
     if (!spec || !st) return null;
     if (!r.touched.sails.includes(id)) r.touched.sails.push(id);
-    st.holes = Math.min(1, (st.holes ?? 0) + HOLES[s.shot] * pellets);
+    const share = roundShare(s.shot, gunLb, pellets), work = SHOT_WORK[s.shot];
+    st.holes = Math.min(1, (st.holes ?? 0) + work.holes * share);
     const ruling: Ruling = { ...base, kind: "sail", sail: id };
     if (st.holes >= SHOT_AWAY && !st.split) { st.split = true; st.letFly = true; ruling.away = true; }
-    if (rng.chance(1 - Math.pow(1 - CUT[s.shot], pellets), "umpire.cut")) {
+    if (rng.chance(1 - Math.pow(1 - work.cut, share), "umpire.cut")) {
       const g = spec.trim as TrimGroupId;
       if (!r.cut.some((c) => c.group === g)) { r.cut.push({ group: g, done: 0 }); ruling.cut = g; }
     }
@@ -369,23 +444,10 @@ export function rule(world: World, v: Vessel, s: Struck): Ruling | null {
     return ruling;
   }
   if (s.part === "mast") {
-    const sec = sectionAt(cls, String(s.mast), Number(s.z));
+    const sec = typeof s.section === "string" ? s.section : sectionAt(cls, String(s.mast), Number(s.z));
     if (!sec || v.ship.sectionsLost[sec]) return null;
-    if (!r.touched.sections.includes(sec)) r.touched.sections.push(sec);
-    v.ship.wounded ??= {};
-    const left = (v.ship.wounded[sec] ?? 1) - (d / MAST) * (multi ? 0.2 : 1);
     const ruling: Ruling = { ...base, kind: "mast", mast: String(s.mast) };
-    if (left <= 0) {
-      delete v.ship.wounded[sec];
-      // Shot away: every sail above it let fly and taken in, as a spar carried away; restored at the retreat.
-      const lost = cls.sections.filter((x) => x.mast === String(s.mast) && x.level >= (cls.sections.find((y) => y.id === sec)?.level ?? 0)).map((x) => x.id);
-      for (const id of lost) { v.ship.sectionsLost[id] = true; if (!r.touched.sections.includes(id)) r.touched.sections.push(id); }
-      for (const sail of cls.sails) if (lost.includes(sail.section)) {
-        if (!r.touched.sails.includes(sail.id)) r.touched.sails.push(sail.id);
-        v.ship.sails[sail.id] = { ...v.ship.sails[sail.id]!, stage: "furled", lost: true };
-      }
-      ruling.away = true;
-    } else v.ship.wounded[sec] = left;
+    if (woundSection(v, r, sec, woundBy(cls, sec, s.shot, gunLb, pellets))) ruling.away = true;
     r.log.push(ruling);
     return ruling;
   }
@@ -501,7 +563,7 @@ function rulingsEvent(world: World, v: Vessel, fresh: Ruling[]): GameEvent {
   const away = fresh.filter((x) => x.kind === "sail" && x.away).map((x) => x.sail!);
   const holed = fresh.filter((x) => x.kind === "sail" && !x.away).length;
   const cut = fresh.filter((x) => x.cut).map((x) => x.cut!);
-  const masts = fresh.filter((x) => x.kind === "mast").map((x) => ({ mast: x.mast!, away: !!x.away }));
+  const masts = fresh.filter((x) => x.mast).map((x) => ({ mast: x.mast!, away: !!x.away }));
   const wheel = fresh.some((x) => x.wheel), leaks = fresh.filter((x) => x.leak).length, raking = fresh.some((x) => x.raking && x.kind === "through");
   const ours = v === world.ships[0];
   const heavy = men >= 4 || guns.length > 0 || wheel || masts.some((m) => m.away);
