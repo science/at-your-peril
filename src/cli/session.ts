@@ -2,6 +2,7 @@
  * The REPL's command interpreter, kept free of terminal I/O so it can be driven by tests.
  * `execute` runs one command line; `tick` advances real time. Both return lines to print.
  */
+import { createDesk, deskWaiting, poll, waitingAlert, type CaptainMind, type Desk } from "./captain-desk.ts";
 import { sailWorkWords } from "../ship/groups.ts";
 import { carryOutDeck, list } from "./deck.ts";
 import { isDeckIntent, type DeckIntent, type Directive } from "../orders/directive.ts";
@@ -96,6 +97,10 @@ export interface Session {
   dayEnded: boolean;
   /** Working up: save the progress now (cli/saves.ts sets it when there is a save to keep). */
   saveProgress: (() => void) | null;
+  /** Whoever answers for the opposing captain, when a live provider is attached (captain-desk.ts); else the coded rules. */
+  desk: Desk | null;
+  /** A "next" stopped to wait for an answer: the game time still to run, taken up again once it comes. */
+  resume: { left: number; stopOnCompletion: boolean } | null;
 }
 
 /** Add to the journal row of the line being taken, if it is being journalled. */
@@ -103,16 +108,27 @@ function note(s: Session, fields: Partial<JournalRow>): void {
   if (s.note) Object.assign(s.note, fields);
 }
 
-export function createSession(world: World, opts: { autoPause?: AutoPause | boolean; scenario?: string; seed?: number; station?: string; providers?: Providers; journal?: { file: string; now?: () => number } } = {}): Session {
+export function createSession(world: World, opts: { autoPause?: AutoPause | boolean; scenario?: string; seed?: number; station?: string; providers?: Providers; journal?: { file: string; now?: () => number }; captainMind?: CaptainMind } = {}): Session {
   const clock = createClock(world, { rate: 1, autoPause: opts.autoPause ?? "normal" });
   clock.paused = true; // the captain comes on deck; the game waits for the first order
   const s: Session = { clock, dev: false, quit: false, trace: null, pending: [], lastReport: null, lastReportT: 0, compressing: false, observers: [],
     meta: { scenario: opts.scenario ?? null, seed: opts.seed ?? null, station: opts.station ?? null }, history: [], startAutoPause: clock.autoPause, record: null,
     providers: opts.providers ?? null, busy: false, line: Promise.resolve(), inFlight: 0, askedNext: false, askedBelay: null,
     journal: opts.journal ? { file: opts.journal.file, now: opts.journal.now ?? Date.now } : null, note: null,
-    startProgress: world.board ? structuredClone(world.board.progress) : null, dayEnded: false, saveProgress: null };
+    startProgress: world.board ? structuredClone(world.board.progress) : null, dayEnded: false, saveProgress: null, desk: null, resume: null };
   attach(s, clock);
+  if (opts.captainMind) attachMind(s, opts.captainMind);
   return s;
+}
+
+/** A live provider answers for the opposing captain: the clock waits for it, and each answer goes in the command log. */
+export function attachMind(s: Session, mind: CaptainMind): void {
+  s.desk = createDesk(mind, (t, decision) => {
+    const entry: CommandEntry = { t, line: "", decision };
+    s.history.push(entry);
+    if (s.record) appendFileSync(s.record, JSON.stringify(entry) + "\n");
+  });
+  s.clock.waiting = () => !!s.desk && deskWaiting(s.desk, s.clock.world);
 }
 
 /** The session hears the clock's events and steps. */
@@ -129,6 +145,7 @@ function onEvent(s: Session, e: GameEvent): void {
 
 function onStep(s: Session, w: World, events: GameEvent[]): void {
   for (const watch of s.observers) watch(w, events);
+  if (s.desk) poll(s.desk, w); // a decision raised in this step is sent at once
   if (s.trace) {
     const sh = ours(w).ship, tel = ours(w).tel!;
     s.trace.rows.push([w.t, sh.x, sh.y, sh.heading, sh.u, sh.v, sh.r, sh.rudder, sh.heel, tel.awa, tel.aws, tel.twa, tel.tws, tel.drive, tel.side]
@@ -157,6 +174,8 @@ function drain(s: Session, extra: string[] = []): string[] {
 /** Advance real time by `wallSeconds` (call from a timer). */
 export function tick(s: Session, wallSeconds: number): string[] {
   if (s.inFlight > 0) return drain(s); // the captain's order is being understood: time stands still
+  if (s.clock.waiting?.()) { const alert = waitingAlert(s.desk!, s.clock.world); return drain(s, alert ? [alert] : []); }
+  if (s.resume) { const r = s.resume; s.resume = null; return compress(s, r.left, r.stopOnCompletion); }
   const wasPaused = s.clock.paused;
   advance(s.clock, wallSeconds);
   const extra = !wasPaused && s.clock.paused && s.clock.interrupt && !s.dayEnded ? [interruptPrompt(s)] : [];
@@ -604,6 +623,12 @@ function compress(s: Session, maxSeconds: number, stopOnCompletion: boolean): st
   const until = stopOnCompletion && objectiveInHand(world) ? () => !objectiveInHand(world) : undefined;
   const r = runUntil(s.clock, until ? { maxSeconds, stopOnCompletion, until } : { maxSeconds, stopOnCompletion });
   s.compressing = false;
+  if (r.reason === "waiting") {
+    // Game time stands still for an answer; "next" goes on from here once it comes (tick).
+    s.resume = { left: r.left ?? 0, stopOnCompletion };
+    const alert = s.desk ? waitingAlert(s.desk, s.clock.world) : null;
+    return drain(s, alert ? [alert] : []);
+  }
   // At the close of the day the question about tomorrow is the last word.
   const tail = s.dayEnded ? [] : [statusLine(perceive(s.clock.world))];
   if (r.reason === "interrupt") { if (!s.dayEnded) tail.push(interruptPrompt(s)); }

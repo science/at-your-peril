@@ -278,6 +278,17 @@ export function awaitingAnswer(world: World): Decision | null {
   return null;
 }
 
+/**
+ * Put an answer on a decision still pending (a provider's, or a command log's in a replay). False
+ * if that decision is no longer pending: it fell due and was taken by the rules.
+ */
+export function answerDecision(world: World, vessel: string, id: number, answer: Answer): boolean {
+  const d = captainOf(world.ships.find((v) => v.id === vessel))?.pending;
+  if (!d || d.id !== id || d.answer) return false;
+  d.answer = answer;
+  return true;
+}
+
 /** The decisions raised and not yet answered, for a provider to answer: each with its ship. */
 export function openDecisions(world: World): { vessel: Vessel; captain: Captain; decision: Decision }[] {
   const out: { vessel: Vessel; captain: Captain; decision: Decision }[] = [];

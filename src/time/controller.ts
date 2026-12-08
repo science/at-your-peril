@@ -35,6 +35,12 @@ export interface Clock {
   onEvent?: (e: GameEvent) => void;
   /** Called after every step with its events (for traces, progress reports and viewers). */
   onStep?: (world: World, events: GameEvent[]) => void;
+  /**
+   * True while game time must stand still for an answer not yet come (the opposing captain's
+   * decision due, its live provider still thinking: the-opposing-captain.md, "Answers in time").
+   * History depends on the game time alone, so the clock waits rather than run on without it.
+   */
+  waiting?: () => boolean;
 }
 
 export function createClock(world: World, opts: { rate?: number; autoPause?: AutoPause | boolean } = {}): Clock {
@@ -72,6 +78,8 @@ export function advance(clock: Clock, wallSeconds: number): GameEvent[] {
   clock.carry = Math.max(0, owed - steps * DT);
   const events: GameEvent[] = [];
   for (let i = 0; i < steps; i++) {
+    // Waiting for an answer: the time owed is dropped, so the game does not leap ahead once it comes.
+    if (clock.waiting?.()) { clock.carry = 0; break; }
     const stop = stepAndCheck(clock, clock.rate, events);
     if (stop) {
       clock.carry = 0;
@@ -81,13 +89,16 @@ export function advance(clock: Clock, wallSeconds: number): GameEvent[] {
   return events;
 }
 
-export type RunUntilReason = "completed" | "interrupt" | "limit";
+/** "waiting": game time stands still for an answer (`Clock.waiting`); run on once it has come. */
+export type RunUntilReason = "completed" | "interrupt" | "limit" | "waiting";
 
 export interface RunUntilResult {
   reason: RunUntilReason;
   events: GameEvent[];
   /** The interrupting or completing event. */
   event?: GameEvent;
+  /** Waiting: the game time still to run (s). */
+  left?: number;
 }
 
 /**
@@ -103,6 +114,7 @@ export function runUntil(
   const steps = Math.round(opts.maxSeconds / DT);
   const stopOnCompletion = opts.stopOnCompletion ?? true;
   for (let i = 0; i < steps; i++) {
+    if (clock.waiting?.()) return { reason: "waiting", events, left: opts.maxSeconds - i * DT };
     const from = events.length;
     const stop = stepAndCheck(clock, Infinity, events);
     if (stop) return { reason: "interrupt", events, event: clock.interrupt! };

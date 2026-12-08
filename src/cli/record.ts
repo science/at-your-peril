@@ -7,6 +7,8 @@ import { runTo, type AutoPause } from "../time/controller.ts";
 import type { Progress } from "../exercise/progress.ts";
 import type { Reply } from "../command/reply.ts";
 import type { ReplyKind } from "../orders/officers.ts";
+import { answerDecision } from "../orders/captain.ts";
+import type { DecisionEntry } from "./captain-desk.ts";
 import { execute, tick, type Session } from "./session.ts";
 
 /**
@@ -28,7 +30,11 @@ export interface CommandLogHeader {
   /** Working up: the saved progress the day began from, so a replay sails the same day. */
   progress?: Progress;
 }
-export interface CommandEntry { t: number; line: string; reply?: Reply; answer?: ReplyKind }
+/**
+ * One command, or (`decision`) an answer the opposing captain's provider gave, at the game time it
+ * arrived: a replay puts it on the same decision and calls nothing (the-opposing-captain.md, P4).
+ */
+export interface CommandEntry { t: number; line: string; reply?: Reply; answer?: ReplyKind; decision?: DecisionEntry }
 export interface CommandLog { header: CommandLogHeader; entries: CommandEntry[]; end: number | null }
 
 export function readCommandLog(text: string): CommandLog {
@@ -45,6 +51,7 @@ export function readCommandLog(text: string): CommandLog {
       const e: CommandEntry = { t: r.t as number, line: r.line as string };
       if (r.reply) e.reply = r.reply as Reply;
       if (r.answer) e.answer = r.answer as ReplyKind;
+      if (r.decision) e.decision = r.decision as DecisionEntry;
       entries.push(e);
     }
   }
@@ -56,6 +63,7 @@ export function replayCommands(s: Session, log: CommandLog): string[] {
   const out: string[] = [];
   for (const e of log.entries) {
     runTo(s.clock, e.t);
+    if (e.decision) { answerDecision(s.clock.world, e.decision.vessel, e.decision.id, e.decision.answer); s.history.push(e); continue; }
     out.push(`> ${e.line}`, ...execute(s, e.line, e.reply, e.answer));
   }
   if (log.end !== null) runTo(s.clock, log.end);
