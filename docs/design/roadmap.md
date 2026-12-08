@@ -322,6 +322,30 @@ Options for later (not scheduled):
   to disable or take. It needs new orders, and so a paid re-record. What exists today, with no
   tow, is in `recovering-the-boat.md`.
 
+- **Anchors, anchoring and sea anchors (the user, 2026-12-08).** Not planned yet; what follows
+  is from memory and wants a research note in `docs/references/` before any plan, with the
+  times, the hands and the risks of each evolution from the period's seamanship books.
+  - **The ground tackle.** The bower anchors (the two working anchors at the bows), the sheet
+    anchor (the spare, kept for the worst), the stream anchor and the kedge (small ones, carried
+    out by boat), and the hemp cables they ride to.
+  - **The procedures, each with its time and its hands:** coming to an anchor (shortening sail,
+    rounding to, letting go, veering cable); mooring with two anchors; weighing at the capstan,
+    which is long work for most of the watch; slipping or cutting the cable to get away in a
+    hurry, with a buoy on it to recover later; kedging and warping (hauling the ship along to an
+    anchor a boat has carried out, in a calm or a harbour); a spring on the cable, to turn her
+    broadside while she lies at anchor.
+  - **The risks:** dragging; the cable parting; a foul anchor or a foul hawse (the two cables
+    crossed); a lee shore; and getting under way from a crowded or windward-facing berth.
+  - **Sea anchors.** A drag veered from the bows to hold a ship's head to the sea when she can
+    carry no sail. How often the period's ships used one, and what they made it of, is to be
+    found out: lying to under storm canvas was the usual practice. Heaving to is not this: it
+    stops the ship with her own sails (the main topsail aback), is built, and is how a boat is
+    recovered (`recovering-the-boat.md`).
+  - **What it needs first:** the sea has no depth and no bottom. Anchoring needs soundings, the
+    lead, holding ground and a shore; the boats are needed for kedging and for laying out an
+    anchor; and heavy weather for the sea anchor. It sits with the sea area and the landfall of
+    a commission (milestone 5), and shares its boat work with towing (`towing.md`).
+
 - **An "ultra realism" setting (the user, 2026-12-04).** Period helm orders were given in the
   tiller's sense, even on ships steered by a wheel, until the 1930s: "starboard the helm" put the
   tiller to starboard, the rudder to port, and turned her head to port. That would confuse a

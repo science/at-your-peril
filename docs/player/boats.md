@@ -243,7 +243,10 @@ stove against the side as we hook on. Shall I wait until the way is off her?"
 
 - `yes`, or no answer: the hands hook on when her way has fallen to a knot and a half. If they
   are ready before then, you are told once: "The tackles are overhauled, sir: we'll hook on the
-  cutter when the way is off her." Nothing more happens until you take the way off (heave to).
+  cutter when the way is off her." Nothing more happens until you take the way off. Heave to:
+  with the main topsail aback she is under a knot and a half in about two minutes. Taking in
+  sail without heaving to is far slower, five minutes and more, because nothing is then
+  stopping her but the water.
 - `no`: "Hook on at once, aye aye, sir." She takes her chance.
 
 A stove boat is lost for the day.

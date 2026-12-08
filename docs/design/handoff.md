@@ -313,9 +313,16 @@ work" below, D7 to D11 in the log's entry of 2026-12-07.
     `src/cli/session.ts`: when the master has a line of his own in a deck order's answer, what
     he leaves off and who has the ship are joined to that line. `ROLE_NAMES` is exported from
     `src/present/text.ts`.
-  - **Found:** under bare poles in a light breeze a frigate given two and a half knots keeps
-    more than a knot and a half for several minutes, so a captain who answers yes and does
-    nothing waits that long. The towing sketch is `docs/design/towing.md` (not built).
+  - **Measured (2026-12-08): how long the way takes to come off,** from her speed under
+    topsails on a beam reach, in force 3, 4 and 5. Hove to (courses hauled up, main topsail
+    aback, helm a-lee): under two knots in 100 to 130 s, under a knot and a half in 110 to 160 s,
+    and she then lies at a quarter of a knot or so. All sail taken in and nothing else done
+    (bare poles): under a knot and a half only after 290 to 400 s, and in force 3 she still
+    runs at nearly a knot five minutes after that, from the wind on her hull and spars. So the
+    answer to the first lieutenant's question is to heave to; a captain who says yes and only
+    takes in sail waits five minutes and more. (The tests that hold the hands at the tackles
+    use a ship under bare poles, because their fixture is one: that is where the first note of
+    this came from.) The towing sketch is `docs/design/towing.md` (not built).
 
 - **Done 2026-12-07 (the opposing captain, P8, P9 and P11: the matches, Claude Code's games, the
   heavy-ruling alarm):** `src/cli/match.ts` (coded and live matches; `docs/review/matches-*.txt`).
