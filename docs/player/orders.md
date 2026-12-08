@@ -101,12 +101,12 @@ built.)
 ## Two orders in one
 
 Join orders with "then": `tack, then make for No. 1` or `wear, then steer south`. The second
-starts when the first is done.
+starts when the first is done. "And" joins them the same way when each part is a whole order:
+`wear and steer SE` is `wear, then steer SE`.
 
 A sail order is the exception. Sail is always handled alongside whatever the helm is doing, so a
 sail order and the order after it are given together: `make sail topsails, then steer 330` sets
-the topsails and puts the helm over at once. (Joining them with "and" needs the paid tiers, Jev
-and Claude; offline, use "then".) The
+the topsails and puts the helm over at once. The
 officer reads it back as one: "All hands to shorten sail, and steer NW by N." Anything after that
 pair waits for the helm order in the usual way. A new sail order on its own later does not cancel
 the course.

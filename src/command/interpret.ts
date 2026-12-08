@@ -70,7 +70,7 @@ function settle(outcomes: Outcome[], to: Directive["to"] | undefined): Reply | n
  */
 export function interpretOffline(line: string, ctx: ParseContext): Interpretation {
   const { text, to } = normalise(line);
-  const clauses = splitClauses(text);
+  const clauses = splitClauses(text).flatMap((c) => ordersJoinedByAnd(c, ctx) ?? [c]);
   const base = { text, clauses };
   if (clauses.length === 0) return { ...base, reply: { kind: "no-order", message: "Sir?" }, unresolved: false, tier: "lexicon" };
   const lexical = clauses.map((c) => parseClause(c, ctx));
@@ -78,6 +78,17 @@ export function interpretOffline(line: string, ctx: ParseContext): Interpretatio
   if (reply) return { ...base, reply, unresolved: false, tier: "lexicon" };
   const verbs = lexical.length === 1 && lexical[0]!.status === "partial" ? lexical[0]!.verbs : undefined;
   return { ...base, ...(verbs ? { verbs } : {}), reply: { kind: "no-order", message: NOT_UNDERSTOOD }, unresolved: true, tier: null };
+}
+
+/**
+ * A clause the lexicon cannot read whole, split at "and" where every part is an order it reads whole
+ * ("wear and steer SE"); else null. "And" inside one order ("three hundred and thirty") is left alone,
+ * for that clause reads whole already.
+ */
+function ordersJoinedByAnd(clause: string, ctx: ParseContext): string[] | null {
+  if (!/\band\b/.test(clause) || parseClause(clause, ctx).status === "exact") return null;
+  const parts = clause.split(/\s+\band\b\s+/).map((p) => p.trim()).filter(Boolean);
+  return parts.length > 1 && parts.every((p) => parseClause(p, ctx).status === "exact") ? parts : null;
 }
 
 export async function interpret(line: string, ctx: ParseContext, providers: Providers = {}): Promise<Interpretation> {

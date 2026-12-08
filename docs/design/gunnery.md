@@ -716,6 +716,13 @@ must not alter the existing game prove it with `./scripts/test.sh golden check`.
     takes 35 to 55 minutes to bring her into the arc (handoff log).
 13. **D12, the words.** The gunnery orders read offline by the lexicon and as deck orders from D2
     on. Teaching Jev and Claude needs one paid re-record (decision 5).
+    **As built (2026-12-07), the offline half:** every gunnery order was already read by the lexicon
+    ("every order understood"). From Claude Code's games (`docs/review/claude-code-matches.md`):
+    two orders joined by "and" alone ("wear and steer SE", "run out the starboard guns and fire as
+    they bear") are read as a sequence when each part is an order the lexicon reads whole
+    (`ordersJoinedByAnd` in `src/command/interpret.ts`); "and" inside one order ("three hundred and
+    thirty") is left alone. **Waiting on the user:** the paid re-record that teaches Jev and Claude
+    the gunnery orders (`./scripts/test.sh live`), with the con's two questions in the same run.
 
 ## Decisions for the user
 

@@ -95,7 +95,8 @@ entry there, and here change only the line it changes.
   generated, the coded matches, Claude Code's games in `docs/review/claude-code-matches.md` and
   the faults they found mended, the heavy-ruling alarm and his damage weighed); waiting on the
   user: the paid Jev run over the corpus, then the labels (P7's gate), then P10, the paid
-  matches. Next D12, the words. All of it is approved (2026-12-07). The people aboard (`people-aboard.md`), a refactor in steps that changes nothing in
+  matches. D12, the words: the offline half built ("and" joins two orders); the paid re-record
+  waits on the user's approval. All of it is approved (2026-12-07). The people aboard (`people-aboard.md`), a refactor in steps that changes nothing in
   the game: M1 (one table of the officers' kinds of finding, `src/orders/findings.ts`) and M2
   (quarters and the guns belong to each ship: the orders take the ship last) are built; M3
   (commanders) comes with D9, M4 (the master's work) with milestone 2 step 5. Other ships have hands and a commander, and no officers
