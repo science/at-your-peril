@@ -104,7 +104,9 @@ entry there, and here change only the line it changes.
   suite made quick"); every order understood (`every-order-understood.md`: the orders on deck and
   at the guns moved into the parser, the guns kept loaded at sea and cast loose at quarters,
   running out on its own in seconds, and the first lieutenant offering to run them out; after the user's great-guns
-  session of 2026-12-07).
+  session of 2026-12-07); the opposing captain (`the-opposing-captain.md`, gunnery's D9: one agent
+  for the *Circe*, Jev choosing his plan, coded routines carrying it out and asking again when it
+  stops making sense, coded rules offline and in par).
 - **After that:** milestone 2, "two ships and the gun" (`roadmap.md`): settle the enemy's class
   and nation and whether boarding is in it, then write its plan in the milestone 1 format.
 - **How the work is done:** a plan in the repo, the user's go-ahead, then built test-first. The

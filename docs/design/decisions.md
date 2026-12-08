@@ -3,6 +3,31 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-07 (gunnery: the *Circe*, her captain, and the rulings: the user's answers)
+
+The user's answers on D7, with direction for D8 and D9 (`gunnery.md`, D7 settled and the notes
+under model 5; `the-opposing-captain.md`, proposed and not built).
+
+- **The *Circe*'s people are raw, so the sham fight is very winnable.** It is a training
+  exercise. Her captain and master are capable; her company is lubbers at the sails and the guns.
+- **The game's first piece of the crew RPG is a rumour.** The second lieutenant tells the captain
+  that a prime seaman, drinking with the *Circe*'s people, learned they are all lubbers, and that
+  the Apollo should outsail and outgun her if she does not close where they can hardly miss. It is
+  true in this exercise; later rumours may not be.
+- **Her sail table is generated once, after `the-con.md`'s change to the table lands,** in
+  coordination with the session doing it. It is needed: without one her captain's choice of sail
+  would run live trials.
+- **The damage tables will be guessed at; the hard parts are where a ball strikes and how much
+  harm it does,** and some balls bounce off heavy planking and do none. Where it strikes is
+  already worked out by the flight (D5's `ShotStruck`, which also records the ball's speed); D8's
+  plan makes harm start from that speed against the oak's thickness, so a ball that cannot pierce
+  does nothing within.
+- **The enemy is one agent for captain, master and crew, and Jev decides.** Options are built from
+  what her captain knows; a chosen plan is carried out by coded routines, which stop and ask again
+  when the situation changes. This is the rule already decided for other ships (hands and a
+  commander, no officers who notice), with Jev as the commander's judgement. The plan for it, with
+  its own decisions for the user, is `the-opposing-captain.md`.
+
 ## 2026-12-07 (the con: the user's direction, ahead of the plan's go-ahead)
 
 `the-con.md`, proposed. Nothing built.

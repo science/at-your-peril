@@ -1,7 +1,9 @@
 # The Great Guns: at a Mark, then a Sham Fight with a Lesser Frigate
 
 Status: **approved 2026-12-06, being built.** The user approved it with every recommended answer
-("Decisions for the user" below). This is Part D of sea trials
+("Decisions for the user" below). D7 was settled on 2026-12-07 (under D7 in the work breakdown);
+D9, the opposing captain, has its own plan, `the-opposing-captain.md` (proposed, no go-ahead);
+D8, the rulings, is to have its own plan, from the user's notes under model 5. This is Part D of sea trials
 (`milestone-1.5-sea-trials.md`), reshaped by the user's proposal below. It replaces Part D's
 outline there and model 7 of `working-up.md`; where they differ, this file holds. Research:
 `docs/references/gunnery.md` (the Regulations of 1808, Douglas's *Naval Gunnery*, Broke's memoir,
@@ -131,7 +133,10 @@ checks that she is a little slower and no closer-winded.
    *Circe* are to exercise their people at a sham fight with blank powder, as was done off this port
    before His Majesty in 1789; ten rounds of blank a gun are issued for the purpose; a lieutenant
    of the flagship goes aboard each ship as umpire, to rule by the articles annexed. The *Circe*
-   lies hove to two miles to windward of a start line.
+   lies hove to two miles to windward of a start line. The second lieutenant brings the captain a
+   rumour: a prime seaman drinking with the *Circe*'s people last night learned that they are all
+   lubbers, so the Apollo should outsail and outgun her, if she is careful not to close where they
+   can hardly miss (D7, settled).
 2. "Beat to quarters." Ten minutes to clear for action. "Cast loose your guns." The first
    lieutenant: "Guns cast loose, sir, loaded with blank." "Run out your guns."
 3. She crosses the start line. The *Circe* fires a gun, fills, and comes down toward her.
@@ -338,7 +343,44 @@ drawn from the umpire's own stream of chance, so the fight replays exactly.
 - **Ruled beaten:** a ship is ruled beaten when so many of her people are out of action, or so many
   of her guns, or she cannot be worked. The thresholds are design figures.
 
+#### The user's notes for D8 (2026-12-07)
+
+The tables will have to be guessed at. The hard parts are **where a ball strikes** and **how much
+harm it does**. And some balls are reported to have bounced off planking heavy enough to stop
+them, doing no harm at all.
+
+What is built already answers the first of these:
+
+- **Where it strikes is worked out by the flight, not drawn from a table.** Each `ShotStruck`
+  (D5, `src/orders/shot.ts`) names the part struck (her hull, a sail, a mast), the face of the hull
+  (side, bow, stern or deck), the side, the place along her length and the height, whether it is
+  below the water, and whether it rakes her. A grape or canister strike counts its balls.
+- **The ball's speed when it strikes is recorded too.** So harm can follow from what the ball
+  still carries, not only from where it lands.
+
+What D8's plan must add:
+
+- **Whether it goes through.** Harm starts from the ball's speed at the strike against the
+  thickness of oak at that place. A ball that cannot pierce the side lodges in it or falls back
+  into the sea, which is the user's bounce, and does no harm within. At long range, a 12-pounder
+  against a frigate's side will often fail. Research needed: period figures for the penetration
+  of shot into oak by velocity (Robins, Hutton, Douglas), and a frigate's scantlings (the
+  thickness of wales, planking and bulwarks, Steel). This replaces a hit-or-miss table with one
+  sourced rule.
+- **What a ball that goes through does.** Splinters among the men nearest the place struck
+  (the quarter bill's groups, by deck and by position along her length); a gun dismounted if it
+  enters close to that gun's port; a leak if below the water; more harm along her length if it
+  rakes. Each is a chance, drawn from the umpire's own stream: these are the guessed tables.
+- **The rig.** A hole in a sail by the size of the shot; a mast or yard wounded by the share of
+  its thickness struck; rigging cut by chance as the ball passes through the rig.
+
 ### 6. The opposing captain
+
+**Planned in detail in `the-opposing-captain.md`** (proposed 2026-12-07): at the user's direction,
+one agent decides for her captain, master and crew; Jev chooses his plan from options built out of
+what he knows; coded routines carry the plan out and stop to ask again when it stops making
+sense; coded rules decide offline, in tests and in par. Where it differs from what follows, that
+file holds.
 
 A coded captain commands the *Circe*, as the boat's officer commands the cutter
 (`src/orders/boat-officer.ts`). No AI. He uses the same order system the player does. His ship
@@ -541,11 +583,44 @@ must not alter the existing game prove it with `./scripts/test.sh golden check`.
 8. **D7, the *Circe*.** Her class: a short search for the Thames class's sailing qualities, then
    her hull and rig (scaled from the Apollo if nothing is found), checked by the trials report;
    her guns.
+   Settled before it was begun (2026-12-07, the user's answers; figures marked ESTIMATE are design
+   figures):
+   - **Names.** The class is `thames` (`src/ship/classes/thames.ts`); the ship is HMS *Circe*.
+   - **Her people are raw,** so the exercise is very winnable: it is training. In `CrewSkill`
+     her company's training and gunnery are 0.15, her captain's seamanship 0.6 and her master's
+     0.5 (ESTIMATES). A capable captain, then, with a crew of lubbers. Raw, she clears for action in
+     12 minutes (`every-order-understood.md`'s scale), and her crews reload slowly and shoot wide by
+     the code that is built.
+   - **The rumour: the game's first piece of the crew RPG.** When the sham fight's station opens,
+     the second lieutenant comes to the captain with it. As the user put it: "Prime Seaman Flannery
+     has reported that he was drinking with *Circe*'s crew last night, and learned they are all
+     lubbers, sir. We should be able to outsail and outgun them if we're careful not to get too
+     close and make it hard for them to miss." It is true here. It tells the player the winning
+     answer: keep the range open. The second lieutenant is a new speaker; the line is a report, not
+     a finding. Flannery becomes a named hand when `ships-company.md` is built, and later rumours may
+     be false. The words come with D11, where the station's orders are written.
+   - **Her sailing figures.** If the search finds none, her speed targets are the Apollo's scaled
+     by the square root of the length ratio (127/145, about 6% slower, by Froude's law of
+     comparison), with the same pointing limit (no closer-winded). Her sail areas are scaled from
+     Steel's spar tables for a 32 (his 32 is 129 ft against her 127). Then `calibrate.ts` fits her
+     coefficients to those targets, with a `thames` entry in its calibrations, and `npm run trials
+     -- thames` reports her against them.
+   - **Her sail table waits.** The master's table of sail (`src/trials/sail-tables/`) is needed:
+     without it `judgeSail` measures each plan by a live trial (`measurePlan`), far too slow for
+     her captain. But `the-con.md` (proposed) changes what the table holds, for the Apollo. Her
+     table is generated once that work has landed. D7 coordinates with the session doing it, and
+     does not generate it twice.
+   - **Her guns** need no new kind: the long 12-pounder and the 24-pounder carronade are in
+     `src/ship/guns.ts`. 26 long 12s on the upper deck with their sills at 7 ft; 8 carronades on the
+     quarterdeck and 4 on the forecastle. A test checks her quarter bill against her complement of
+     215.
+   - **Her boats:** a list in the Apollo's manner, smaller (ESTIMATE); none in use.
 9. **D8, the rulings (the damage model).** The damage tables; enforcing them in the groups' numbers, the sails, the
    spars, the rigging and the helm; repairs; lifted at the retreat; ruled beaten. The god view's
    damage panel and rulings log. Each ruling starts from a `ShotStruck` (D5); milestone 2 keeps
    this damage model for real shot and drops only the umpire's label (`roadmap.md`, step 7).
-10. **D9, the opposing captain.** Temperament, tactics, his gunnery, striking.
+10. **D9, the opposing captain.** Temperament, tactics, his gunnery, striking. Planned in
+    `the-opposing-captain.md` (steps P0 to P8, proposed 2026-12-07).
 11. **D10, the officers.** The reports and findings of section 8.
 12. **D11, the sham fight.** `engage`, judging, par, the stations on the board as part 3, the orders
     and letters, the demo test above.
