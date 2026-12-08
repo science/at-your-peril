@@ -81,7 +81,11 @@ describe("quarters and the guns belong to a ship", () => {
     expect(types(b.hers)).toContain("ShotsFired"); // she did fire
     expect(b.ours).toEqual(a.ours);
     expect(ours(loud).ship).toEqual(ours(quiet).ship);
-    expect(ours(loud).crew).toEqual(ours(quiet).crew);
+    // Our crew apart from its watch on her (the-watch-on-vessels.md): that is where our people have seen her to be,
+    // and firing moves her a little, so it differs as she does. Nothing aboard us acts on it here.
+    const apartFromTheWatch = ({ watch, ...crew }: Vessel["crew"]) => { void watch; return crew; };
+    expect(apartFromTheWatch(ours(loud).crew)).toEqual(apartFromTheWatch(ours(quiet).crew));
+    expect(ours(loud).crew.watch.on.consort!.est.ready).toBe(true); // and the watch is kept on her
     expect(loud.wind).toEqual(quiet.wind);
   });
 

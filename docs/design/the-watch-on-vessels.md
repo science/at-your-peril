@@ -354,6 +354,11 @@ Built 2026-12-07, V0 to V6, test-first. What each step came to, and what was not
   `test/orders/relative-speed.test.ts`.
 - **`test/cli/help.test.ts`** runs the example commands of the topic `watch` in the hoy
   scenario, because its questions want a vessel.
+- **`test/orders/two-ships-guns.test.ts`** (people aboard M2) checks that another ship's firing
+  leaves our crew exactly as it would have been. It now compares our crew apart from its watch:
+  the watch holds where our people saw her, and firing moves her a little, so that part differs
+  as she does. Any later test that compares a whole `CrewState` across two worlds in which
+  another vessel moves differently will meet the same thing.
 
 **Found and not mended.**
 
