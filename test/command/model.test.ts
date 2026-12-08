@@ -89,9 +89,23 @@ describe("the orders on deck from the model", () => {
     expect(deck("fire-as-they-bear", "", "cask")).toEqual(intent({ kind: "fire", how: "as-they-bear", target: "cask" }));
   });
 
+  it("backs several masts, lays all aback, and reads 'at once' (laying-aback.md, L5)", () => {
+    expect(deck("back-sails", "the main and mizzen topsails")).toEqual(intent({ kind: "trim-sail", work: "back", groups: ["main", "mizzen"] }));
+    expect(deck("back-sails", "the topsails")).toEqual(intent({ kind: "trim-sail", work: "back", groups: ["main", "mizzen"] }));
+    expect(deck("back-sails", "the fore topsail, at once")).toEqual(intent({ kind: "trim-sail", work: "back", groups: ["fore"], atOnce: true }));
+    expect(deck("back-sails", "all")).toEqual(intent({ kind: "trim-sail", work: "stop" }));
+    expect(deck("back-sails", "everything, this instant")).toEqual(intent({ kind: "trim-sail", work: "stop", atOnce: true }));
+  });
+
+  it("takes the questions to the master about the con as orders (the-con.md)", () => {
+    expect(deck("ask-con")).toEqual(intent({ kind: "ask", about: "con" }));
+    expect(deck("ask-intentions")).toEqual(intent({ kind: "ask", about: "intentions" }));
+  });
+
   it("asks when a value the order needs is not given, naming the order it is", () => {
     expect(deck("aim-guns")).toMatchObject({ kind: "clarify", verb: "aim" });
-    expect(deck("back-sails", "the topsails")).toMatchObject({ kind: "clarify", verb: "trim-sail" });
+    expect(deck("back-sails", "")).toMatchObject({ kind: "clarify", verb: "trim-sail" });
+    expect(deck("back-sails", "the spanker")).toMatchObject({ kind: "clarify", verb: "trim-sail" });
     expect(toReply({ kind: "clarify", clarify_about: "fire-broadside", reason: "none", words: "Which side, sir?", orders: [] })).toMatchObject({ verb: "fire" });
   });
 

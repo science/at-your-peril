@@ -52,10 +52,12 @@ export const VERB_OPTIONS = {
   recall_boat: "Call a boat that is away back to the ship: 'recall the cutter', 'call the cutter back', 'signal the cutter to return'.",
   answer_signal: "Answer a signal a boat or vessel has made to us, with the answering pendant: 'answer her signal', 'acknowledge it'.",
   ask_repeat: "Ask a boat or vessel to repeat a signal not understood: 'ask her to repeat it', 'make the interrogative', 'we didn't read her signal'.",
+  ask_con: "Ask the sailing master who has the helm and who has the sails at this moment, the captain or the master: who is conning our own ship: 'who has the helm?', 'who has the con?', 'is the helm mine or yours?', 'who is steering her?'.",
+  ask_intentions: "Ask the sailing master what he himself means to do next with our own ship, his plan or intentions: 'what are your intentions?', 'what do you intend?', 'what will you do next, master?'.",
   make_of: "Ask the officers what they make of another vessel: how she bears, how far off, her course and speed: 'what do you make of the hoy?', 'how is the hoy getting on?', 'where away is she?'.",
   shiver_sails: "Shiver a topsail or the topsails: brace the yards so the wind spills from them and they lift, to check her way: 'shiver the main topsail', 'let the main topsail lift'.",
   fill_sails: "Fill sails that were shivered, spilled or aback, so they draw again: 'fill the sails', 'fill the main topsail', 'let her sails draw again'.",
-  back_sails: "Back a topsail: brace its yard so the wind presses on its fore side, to stop her or make sternway: 'back the main topsail', 'lay the main topsail to the mast'.",
+  back_sails: "Back a topsail, several topsails, or lay all aback: brace the yards round so the wind presses on the fore side of the sails, to check her way or stop her quickly; she is not hove to: 'back the main topsail', 'lay the main topsail to the mast', 'back the main and mizzen topsails', 'lay all aback', 'throw everything aback'.",
   spill_sails: "Spill the wind from every sail at once, letting go the sheets and bracing the yards round: 'spill the sails', 'spill everything', 'let go the sheets and spill the wind'.",
 } as const;
 

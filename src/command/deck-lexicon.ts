@@ -318,6 +318,8 @@ export function findGunSide(clause: string): GunSide | undefined {
 }
 /** A shot named anywhere in the words, the longest name first ("grape shot" before "grape"). */
 export function findShot(clause: string): ShotKind | undefined {
+  // Two shot to a gun is double shot, whatever the shot is called ("two round shot to every gun").
+  if (/\b(?:two|2) (?:round )?(?:shot|balls?)\b/.test(clause)) return "double";
   const name = Object.keys(SHOT_WORDS).sort((a, b) => b.length - a.length).find((n) => has(clause, n));
   return name ? SHOT_WORDS[name] : undefined;
 }
@@ -340,6 +342,24 @@ export function findTrimGroups(clause: string): ShiverGroup[] | undefined {
   const named = SHIVER_GROUPS.filter((g) => new RegExp(`\\b${g}\\b`).test(clause));
   return named.length ? named : undefined;
 }
+/**
+ * What an order to back names (decide.ts and model.ts, once Jev or the model has named the order):
+ * the masts named, one or several ("the mainsail" is the main topsail); all three for "all three
+ * topsails"; the after yards for "the topsails", as the lexicon reads it; the quick stop when the
+ * words name every sail, or only that she is to be aback or stopped; null when they name nothing.
+ */
+export function findBacking(clause: string): { work: "back"; groups: ShiverGroup[] } | { work: "stop" } | null {
+  const named = TOPSAILS.filter((g) => new RegExp(`\\b${g}(?:sail)?\\b`).test(clause));
+  if (named.length) return { work: "back", groups: named };
+  if (/\bspanker\b/.test(clause)) return null;
+  if (/\ball (?:three|3|the|her) (?:topsails|yards)\b/.test(clause)) return { work: "back", groups: TOPSAILS };
+  if (/\b(?:topsails|after (?:yards|sails))\b/.test(clause)) return { work: "back", groups: AFTER_YARDS };
+  if (/\b(?:all|everything|every sail|every yard|aback|stop|stopped)\b/.test(clause)) return { work: "stop" };
+  return null;
+}
+/** "At once" anywhere in an order to back: with everything set, at the masts' risk. */
+export const findAtOnce = (clause: string) => /\b(?:at once|instantly|this instant|this minute|this moment|immediately|directly)\b/.test(clause) || /\bnow$/.test(clause.trim());
+
 /** A vessel or mark named anywhere in the words: a mark in sight, or a vessel the watch knows. */
 export function findVessel(clause: string, ctx: ParseContext, find: (c: string, x: ParseContext) => string | null): string | undefined {
   const mark = find(clause, ctx);

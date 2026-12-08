@@ -10,11 +10,8 @@ import { loadCorpus } from "./corpus.ts";
 import { VERB_KIND } from "../../src/command/decide.ts";
 import { MODEL_INTENT_KINDS } from "../../src/command/model.ts";
 
-/**
- * Kinds Jev does not name yet, each with the plan that owes it: the questions to the master about the
- * con (the-con.md, C2 and C4) were built for the lexicon alone.
- */
-const NO_JEV_VERB = new Set<IntentKind>(["ask", "shift-sail" /* named make_sail: the step is read from the words */]);
+/** Kinds with no verb of their own in Jev. */
+const NO_JEV_VERB = new Set<IntentKind>(["shift-sail" /* named make_sail: the step is read from the words */]);
 
 const KINDS: Record<IntentKind, true> = {
   steer: true, "full-and-by": true, tack: true, wear: true, "heave-to": true, "make-sail": true, "carry-sail": true, "shift-sail": true,

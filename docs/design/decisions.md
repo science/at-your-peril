@@ -3,6 +3,21 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-08 (the paid re-record approved and run; L6, L7 and the hoy's par given the go-ahead)
+
+- **The user approved the paid re-record** as one run for the con's two questions, gunnery's D12
+  and laying aback's new words. It was run once.
+- **The quick stop is not a verb of its own in Jev, nor a kind of its own in the model.** It is
+  `back_sails` and `back-sails`, and code reads from the words whether one mast, several or
+  every sail is meant. Why: both tiers answer a closed question better than they choose between
+  two orders that differ by a value, and "heave to" is already a near neighbour.
+- **Two shot to a gun is double shot** ("two round shot to every gun"), read in code.
+- **The user gave the go-ahead for L6 and L7** of `laying-aback.md`.
+- **The user on the hoy's par:** the intercept should be the faster way to take the hoy. The
+  master should have two runs of a trial, a "normal way" that sets par and a "smart way" that
+  beats it, both proved by tests, so that every level has a way for the player to outdo the
+  master. To be built for the hoy first.
+
 ## 2026-12-08 (laying aback, L4 built: what was decided in the building)
 
 - **The quick stop is a work of `trim-sail`, not a new kind of order.** Why: L4 is offline, and a

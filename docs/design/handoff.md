@@ -95,11 +95,8 @@ it once after the rebase, because where both sides changed the same lines both v
   through the parser:** `Intent` kind `ask` with `about: "con" | "intentions"`
   (`src/orders/directive.ts`), two lexicon frames, `compileDirective` answers `{ ask }` (a
   question inside a sequence is refused), fixture groups `ask-con` and `ask-intentions` with
-  lexicon lines only, journal kind `question`. **Not done, and it costs money:** the Jev verb, the
-  model's kind, `jev` and `model` fixture lines and the live re-record; adding a verb changes
-  every recorded request, so it is best done with `every-order-understood.md`'s O4 and O5 in one
-  re-record. Until then a wording the lexicon does not know goes to Jev as any question does and
-  is answered as no order. `ShipFrame.con` (our ship only), the Officers panel's "con:" line, the
+  lexicon lines only, journal kind `question`. Jev and the model were taught them in the paid
+  re-record of 2026-12-08 (the entry "the paid re-record" above). `ShipFrame.con` (our ship only), the Officers panel's "con:" line, the
   status report's "Con:" line. Help topic `con`; guide `officers.md`, "Who has the ship". Tests:
   `test/cli/con.test.ts`, `test/inspect/frame.test.ts`, the browser test. **Two changes to the
   game came with it.** A tack, a wear or heaving to that the captain orders now ends a course
@@ -293,6 +290,29 @@ work" below, D7 to D11 in the log's entry of 2026-12-07.
   4. Step 2.1, `world.ship` → `world.ships[]`, is done (C1, 2026-12-05).
 
 ## Log (newest first)
+
+- **Done 2026-12-08 (the paid re-record: the con's questions, laying aback's words, gunnery's
+  D12):** approved by the user that day and run once (`./scripts/test.sh live`).
+  - `src/command/jev.ts`: verbs `ask_con` and `ask_intentions`; `back_sails` reworded to cover
+    several topsails and all aback. Any change to `VERB_OPTIONS` changes every recorded Jev
+    request, so all of `test/command/recordings/jev.json` was recorded again.
+  - `src/command/decide.ts`: `QUESTION_VERBS` (a question named as one of these is an order);
+    `back_sails` read by `findBacking` and `findAtOnce` (`src/command/deck-lexicon.ts`).
+    `findShot` reads "two shot" and "two round shot" as double shot.
+  - `src/command/model.ts`: kinds `ask-con` and `ask-intentions`; the prompt's paragraph on
+    `back-sails`. The prompt is part of every recorded model request, so `model.json` was
+    recorded again too.
+  - The fixture: `jev` and `model` lines for the con's two questions, the quick stop, several
+    masts and "at once"; and for gunnery's D12 the lines the gunnery session asked for (loading
+    by shot and by side, the guns by side, the broadside by side and at the hoy, casting off).
+    "Clear us away from her" was dropped: Jev took it for opening the distance from her and
+    asked which kind of station, which is a fair reading of the words.
+  - `test/command/coverage.test.ts`: `ask` is no longer excused from having a Jev verb and a
+    model kind.
+  - The scorecard: lexicon 692 of 692; Jev 194 right, 7 asked back, none wrong; the model 35
+    right, 2 asked back. Replies to the officers: 22 of 23, as before.
+  - **How it was run from a worktree:** the main checkout's `credentials` folder linked into the
+    worktree for the run and the link removed after it. The keys were not printed or copied.
 
 - **Done 2026-12-08 (laying aback, L4: the orders, offline):** `docs/design/laying-aback.md`, "As
   built (L4)" and "Demo script". L5 (the paid re-record) waits on the user.

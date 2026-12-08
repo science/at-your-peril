@@ -101,23 +101,20 @@ entry there, and here change only the line it changes.
   matches. Raking fire (`raking-fire.md`, R1 to R7 built 2026-12-08; its "As built" has the mast measures): where a ball
   enters and whether it glances off, how far it sweeps her deck and the harm by that, guns and
   masts struck along it, masts by their real thickness, the rigging a target, each shot's work, and
-  the *Circe* loading grape close and chain at the rigging. D12, the words: the offline half built ("and" joins two orders); the paid re-record
-  waits on the user's approval. All of it is approved (2026-12-07). The people aboard (`people-aboard.md`), a refactor in steps that changes nothing in
+  the *Circe* loading grape close and chain at the rigging. D12, the words: built ("and" joins two orders; Jev and the model
+  re-recorded 2026-12-08 with lines for the gunnery orders). All of it is approved (2026-12-07). The people aboard (`people-aboard.md`), a refactor in steps that changes nothing in
   the game: M1 (one table of the officers' kinds of finding, `src/orders/findings.ts`) and M2
   (quarters and the guns belong to each ship: the orders take the ship last) are built; M3
   (commanders) comes with D9, M4 (the master's work) with milestone 2 step 5. Other ships have hands and a commander, and no officers
-  who notice. Laying the sails aback (`laying-aback.md`, go-ahead 2026-12-08): L1 to L4 built
+  who notice. Laying the sails aback (`laying-aback.md`, go-ahead 2026-12-08): L1 to L5 built
   (the sources; a mast weaker from ahead, and the master taking in sail and asking before a yard is
   backed; heaving to braking hard, under two knots in about half the time; the helm amidships in
   sternway and the captain told; the orders "lay all aback" and several masts backed at a word,
-  read by the lexicon, `help aback`), its "As built" sections saying what differs from the plan;
-  L5, the paid re-record for the new words, waits on the user, and L6 and L7 on his word.
-- **Waiting on the user:** two things from the con (`the-con.md`, "As built"): leave for a paid
-  re-record to teach Jev and the model the questions "who has the helm?" and "what are your
-  intentions?" (the lexicon reads them now; the same run would teach them "lay all aback",
-  `laying-aback.md` L5), and whether the hoy's trial should change so that
-  steering the intercept beats par (it gains a minute or two in the chase, and the master's close
-  work varies by more). The four defaults at the end of
+  read by the lexicon, Jev and the model, `help aback`), its "As built" sections saying what
+  differs from the plan; L6 and L7 have the user's go-ahead and are next.
+- **Waiting on the user:** nothing blocks the work in hand. The user's direction for the hoy's par
+  (2026-12-08: the intercept should be the faster way; the master's "normal way" sets par and a
+  "smart way" must beat it, proved by tests, as a pattern for every level) is being built. The four defaults at the end of
   `keeping-station.md`; `docs/review/lieutenant-labels.txt` (15 close calls) and
   `docs/review/alongside-wording.txt` (neither blocking); their UAT journals under `journal/`
   are read with `npx tsx src/cli/journal.ts` after a session of play.

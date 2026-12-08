@@ -2403,8 +2403,14 @@
         "have you the ship?",
         "who has the helm and the sails?"
       ],
-      "jev": [],
-      "model": []
+      "jev": [
+        "is the helm mine or yours?",
+        "who is steering her, you or I?",
+        "who has charge of the sails just now?"
+      ],
+      "model": [
+        "master, am I conning her or are you?"
+      ]
     },
     {
       "id": "ask-intentions",
@@ -2431,8 +2437,14 @@
         "what is your plan?",
         "state your intentions"
       ],
-      "jev": [],
-      "model": []
+      "jev": [
+        "what will you do next, master?",
+        "tell me what you mean to do with her",
+        "what do you propose to do, master?"
+      ],
+      "model": [
+        "master, how do you mean to go about this?"
+      ]
     },
     {
       "id": "no-order",
@@ -2558,7 +2570,10 @@
         "cast loose the starboard guns",
         "cast loose the starboard battery"
       ],
-      "jev": [],
+      "jev": [
+        "unlash the starboard guns",
+        "cast off the lashings on the starboard guns"
+      ],
       "model": []
     },
     {
@@ -2630,7 +2645,9 @@
         "run out larboard battery",
         "run out port guns"
       ],
-      "jev": [],
+      "jev": [
+        "haul out the guns on the larboard side"
+      ],
       "model": []
     },
     {
@@ -2674,7 +2691,9 @@
         "secure starboard battery",
         "house the starboard guns"
       ],
-      "jev": [],
+      "jev": [
+        "lash the starboard guns fast"
+      ],
       "model": []
     },
     {
@@ -2693,8 +2712,13 @@
         "load the guns",
         "load your guns"
       ],
-      "jev": [],
-      "model": []
+      "jev": [
+        "charge the guns",
+        "see the guns loaded"
+      ],
+      "model": [
+        "Mr Hale, have the guns loaded, if you please"
+      ]
     },
     {
       "id": "load-grape",
@@ -2736,7 +2760,9 @@
         "load with round shot",
         "load with ball"
       ],
-      "jev": [],
+      "jev": [
+        "put round shot in the guns"
+      ],
       "model": []
     },
     {
@@ -2756,7 +2782,9 @@
         "load port guns with case shot",
         "load the larboard guns with canister"
       ],
-      "jev": [],
+      "jev": [
+        "case shot in the larboard guns"
+      ],
       "model": []
     },
     {
@@ -2775,7 +2803,9 @@
       "lexicon": [
         "load the larboard battery with chain shot"
       ],
-      "jev": [],
+      "jev": [
+        "larboard battery to take chain"
+      ],
       "model": []
     },
     {
@@ -2793,7 +2823,9 @@
       "lexicon": [
         "load with bar shot"
       ],
-      "jev": [],
+      "jev": [
+        "put bar shot in the guns"
+      ],
       "model": []
     },
     {
@@ -2812,7 +2844,9 @@
         "double shot your guns",
         "load with double shot"
       ],
-      "jev": [],
+      "jev": [
+        "two round shot to every gun"
+      ],
       "model": []
     },
     {
@@ -2831,7 +2865,9 @@
       "lexicon": [
         "double shot the starboard guns"
       ],
-      "jev": [],
+      "jev": [
+        "starboard guns, two shot apiece"
+      ],
       "model": []
     },
     {
@@ -2983,8 +3019,12 @@
         "give her the larboard broadside",
         "fire the larboard broadside"
       ],
-      "jev": [],
-      "model": []
+      "jev": [
+        "let her have the larboard battery all together"
+      ],
+      "model": [
+        "every larboard gun together, now"
+      ]
     },
     {
       "id": "fire-broadside-hoy",
@@ -3003,7 +3043,9 @@
         "give the hoy a broadside",
         "fire a broadside at the hoy"
       ],
-      "jev": [],
+      "jev": [
+        "a full broadside into the hoy"
+      ],
       "model": []
     },
     {
@@ -3119,8 +3161,12 @@
         "cast off the grapnels",
         "let her go"
       ],
-      "jev": [],
-      "model": []
+      "jev": [
+        "unhook the grapnels"
+      ],
+      "model": [
+        "we are done with her, cut us loose"
+      ]
     },
     {
       "id": "boarders-away",
@@ -3475,8 +3521,13 @@
         "back the after yards",
         "back the mizzen and main topsails"
       ],
-      "jev": [],
-      "model": []
+      "jev": [
+        "brace the main and mizzen topsails aback",
+        "lay the main and mizzen topsails to the mast"
+      ],
+      "model": [
+        "get the main and mizzen yards round aback, and keep the fore drawing"
+      ]
     },
     {
       "id": "trim-back-fore-main",
@@ -3497,7 +3548,9 @@
       "lexicon": [
         "back the fore and main topsails"
       ],
-      "jev": [],
+      "jev": [
+        "lay the fore and main topsails to the mast"
+      ],
       "model": []
     },
     {
@@ -3521,7 +3574,9 @@
         "back the fore, main and mizzen topsails",
         "back all three topsails"
       ],
-      "jev": [],
+      "jev": [
+        "brace all three topsails aback"
+      ],
       "model": []
     },
     {
@@ -3545,7 +3600,9 @@
         "back the main topsail now",
         "back the main yard at once"
       ],
-      "jev": [],
+      "jev": [
+        "lay the main topsail to the mast at once"
+      ],
       "model": []
     },
     {
@@ -3571,8 +3628,14 @@
         "stop her",
         "stop the ship"
       ],
-      "jev": [],
-      "model": []
+      "jev": [
+        "throw everything aback",
+        "throw all aback to stop her",
+        "check her way, everything aback"
+      ],
+      "model": [
+        "I want her stopped where she is, brace all aback"
+      ]
     },
     {
       "id": "trim-stop-at-once",
@@ -3593,8 +3656,12 @@
         "stop her at once",
         "stop her now"
       ],
-      "jev": [],
-      "model": []
+      "jev": [
+        "throw everything aback this instant"
+      ],
+      "model": [
+        "never mind the topgallants, lay her all aback this minute"
+      ]
     },
     {
       "id": "trim-fill-all",

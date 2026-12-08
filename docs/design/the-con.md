@@ -502,8 +502,12 @@ well down the list.
   - What he takes is said straight after the order he reads back, before her figure or his plan.
     The sentence of intention follows "I have the ship now, sir" only where it adds something
     (see the decision log, "the con, as C1 to C4 were built").
-  - The questions are parser intents read by the offline lexicon. Jev and the language model do
-    not know them yet: that needs a paid re-record of every recorded answer.
+  - The questions are parser intents read by the offline lexicon. Jev and the language model
+    were taught them in the paid re-record of 2026-12-08 (the user's approval that day): Jev's
+    verbs `ask_con` and `ask_intentions`, the model's kinds `ask-con` and `ask-intentions`, and
+    `jev` and `model` lines in the fixture groups `ask-con` and `ask-intentions`. A question that
+    Jev names as one of these with confidence is answered and not sent up the tiers as a question
+    (`QUESTION_VERBS` in `src/command/decide.ts`), as "what do you make of her?" already was.
   - The answer to "who has the helm?" is "The helm is yours, sir; I have the sails. I intend to
     hold the hoy's speed with the sails." The plan's example gave the compass course as well;
     the course is in the status line beside it.

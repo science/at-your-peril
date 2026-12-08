@@ -15,7 +15,7 @@ import { markOfLabel, type JevAnswers, type Verb } from "./jev.ts";
 import { isSailGroup } from "../ship/groups.ts";
 import { findAmount, findDistance, findKnots, findMark, findPreset, findRelative, findSailStep, findSailWork, findSide, FOLLOW_ASTERN, readGain, readStationWords, type StationWords } from "./slots.ts";
 import type { StationMode } from "../crew/station.ts";
-import { askedHer, findAim, findBoat, findFresh, findGunSide, findShot, findTrimGroups, findVessel } from "./deck-lexicon.ts";
+import { askedHer, findAim, findAtOnce, findBacking, findBoat, findFresh, findGunSide, findShot, findTrimGroups, findVessel } from "./deck-lexicon.ts";
 
 /**
  * Thresholds, tuned on the commands fixture's recorded answers (jev-1.14.0, 2026-12-03). Each
@@ -54,9 +54,11 @@ export const VERB_KIND: Record<Verb, IntentKind> = {
   beat_to_quarters: "quarters", beat_retreat: "quarters", cast_loose_guns: "guns", run_out_guns: "guns", secure_guns: "guns", load_guns: "load",
   fire_as_they_bear: "fire", fire_broadside: "fire", aim_guns: "aim", cease_fire: "cease-fire", grapple: "grapple", cast_off_grapnels: "cast-off",
   boarders_away: "boarders", muster_boarders: "boarders", hoist_out_boat: "hoist", hoist_in_boat: "hoist", send_boat_away: "boat", recall_boat: "boat",
-  answer_signal: "signal", ask_repeat: "signal", make_of: "make-of", shiver_sails: "trim-sail", fill_sails: "trim-sail", back_sails: "trim-sail",
-  spill_sails: "trim-sail",
+  answer_signal: "signal", ask_repeat: "signal", ask_con: "ask", ask_intentions: "ask", make_of: "make-of",
+  shiver_sails: "trim-sail", fill_sails: "trim-sail", back_sails: "trim-sail", spill_sails: "trim-sail",
 };
+/** The verbs that are questions the officers answer: a question is sent up the tiers only when it is none of these. */
+const QUESTION_VERBS: readonly Verb[] = ["make_of", "ask_con", "ask_intentions"];
 
 const SAY: Record<Verb, string> = {
   steer_course: "steer a course", alter_course: "alter course", luff: "luff", bear_away: "bear away", steady: "steady her",
@@ -69,13 +71,14 @@ const SAY: Record<Verb, string> = {
   aim_guns: "aim the guns", cease_fire: "cease firing", grapple: "grapple her", cast_off_grapnels: "cast off the grapnels", boarders_away: "send the boarders away",
   muster_boarders: "muster the boarders", hoist_out_boat: "hoist out the boat", hoist_in_boat: "hoist in the boat", send_boat_away: "send the boat away",
   recall_boat: "recall the boat", answer_signal: "answer her signal", ask_repeat: "ask her to repeat it", make_of: "tell you what I make of her",
-  shiver_sails: "shiver the topsails", fill_sails: "fill the sails", back_sails: "back a topsail", spill_sails: "spill the sails",
+  ask_con: "tell you who has the helm", ask_intentions: "tell you what I intend",
+  shiver_sails: "shiver the topsails", fill_sails: "fill the sails", back_sails: "lay the yards aback", spill_sails: "spill the sails",
 };
 
 export function decide(clause: string, a: JevAnswers, ctx: ParseContext, opts: { single: boolean }): JevOutcome {
   const T = THRESHOLDS;
-  // "What do you make of the hoy?" is a question, and the order make_of: a question is sent up only when it is not that.
-  const askingOf = a.verb.choice === "make_of" && (a.verb.probabilities.make_of ?? 0) >= T.accept;
+  // "What do you make of the hoy?" and "who has the helm?" are questions, and orders: a question is sent up only when it is none of those.
+  const askingOf = QUESTION_VERBS.includes(a.verb.choice) && (a.verb.probabilities[a.verb.choice] ?? 0) >= T.accept;
   if (a.question >= T.question && !askingOf) return { status: "escalate", reason: `a question (${a.question.toFixed(2)})` };
   if (a.offTopic >= T.offTopic) return { status: "escalate", reason: `not about sailing (${a.offTopic.toFixed(2)})` };
   if (NEGATION.test(clause)) return { status: "escalate", reason: "a negation word" };
@@ -363,9 +366,13 @@ function deckValues(verb: Verb, clause: string, ctx: ParseContext, ok: (i: Inten
       const groups = findTrimGroups(clause);
       return groups ? ok({ kind: "trim-sail", work: "shiver", groups }) : ask("Which sail, sir: the topsails, or one of them?");
     }
+    case "ask_con": return ok({ kind: "ask", about: "con" });
+    case "ask_intentions": return ok({ kind: "ask", about: "intentions" });
     case "back_sails": {
-      const groups = findTrimGroups(clause)?.filter((g) => g !== "spanker");
-      return groups?.length === 1 ? ok({ kind: "trim-sail", work: "back", groups }) : ask("Which topsail shall I back, sir?");
+      // One mast or several, or the quick stop when the words name every sail (laying-aback.md, L5).
+      const backing = findBacking(clause), hurry = findAtOnce(clause) ? { atOnce: true as const } : {};
+      if (!backing) return ask("Which topsail shall I back, sir?");
+      return ok(backing.work === "stop" ? { kind: "trim-sail", work: "stop", ...hurry } : { kind: "trim-sail", work: "back", groups: backing.groups, ...hurry });
     }
     default: return { status: "escalate", reason: `no values read for ${verb}` };
   }

@@ -340,15 +340,15 @@ Options for later (not scheduled):
   tow, is in `recovering-the-boat.md`.
 
 - **Laying the sails aback (the user, 2026-12-08): [`laying-aback.md`](laying-aback.md), L1 to
-  L4 built; L5 (the paid re-record) waits on the user.** Backing sails was the square-rigged ship's brake, and it
+  L5 built; L6 and L7 have the go-ahead.** Backing sails was the square-rigged ship's brake, and it
   stops her in under half the time of spilling them. Seven steps:
   - L1, the sources written up; L2, a mast weaker against a load from ahead, with the master
     taking in the topgallants before he backs, the captain able to overrule him, and the master
     backing at once in an emergency; L3, heaving to made to brake hard; L4, the order "lay all
     aback" (back and spill until she is stopped, then every sail left spilled) and more than one
     mast backed at a word.
-  - L5, the paid re-record for the new words, run with the con's and gunnery's D12 as one run,
-    on the user's approval.
+  - L5, the paid re-record for the new words, run with the con's and gunnery's D12 as one run
+    (done 2026-12-08).
   - L6, the master braking of himself when about to overrun a ship he ranges alongside; L7,
     her speed astern measured and mended.
   - **When:** L1 to L4 need no paid run and belong to milestone 1.5, since L3 shortens the wait

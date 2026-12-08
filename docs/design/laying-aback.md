@@ -1,8 +1,8 @@
 # Laying the sails aback: stopping her quickly
 
-Status: **L1 to L4 built** (the user's go-ahead for them, 2026-12-08), with the helm rule for
-sternway that the user added with the go-ahead. L5, the paid re-record for the new words, waits
-on the user's approval; L6 and L7 are not started.
+Status: **L1 to L5 built** (the user's go-ahead for L1 to L4, 2026-12-08, and the same day for
+the paid re-record, L5), with the helm rule for sternway that the user added with the go-ahead.
+L6 and L7 have the user's go-ahead (2026-12-08) and are next.
 "As built", near the end, says how each step came out and where it differs from the plan below.
 The user's answers to the plan's questions are under "Decided". Steps L1 to L7.
 
@@ -394,8 +394,7 @@ Each step lands green, with its entry in the handoff log.
    under the same sail, and a proposal for the hull figure. The tacking, box-hauling and
    out-of-irons tests are the ones a change there can move, so it is proposed before it is made.
 
-The order: L1 to L4 are built. L5 when the user approves the paid run. L6 and L7 whenever there
-is time, each on the user's word.
+The order: L1 to L5 are built. L6 and L7 have the user's go-ahead (2026-12-08).
 
 ## Decided (the user, 2026-12-08)
 
@@ -592,6 +591,31 @@ pass nine tenths of their limit aback even in force 4 with five knots of way, so
 question comes in a moderate breeze. Under plain sail (no royal) it comes from force 5.
 
 Help: the topic `help aback`. The guide: `docs/player/sails.md`, "Laying her aback".
+
+## As built (L5, the paid re-record, 2026-12-08)
+
+The user approved the run on 2026-12-08, as one run for the con's two questions, gunnery's D12
+and the new words here. It was run once (`./scripts/test.sh live`), and every new line was read
+right the first time.
+
+- **Jev has no new verb for the quick stop.** `back_sails` now covers one topsail, several, or
+  all aback, and code reads which from the words (`findBacking` in
+  `src/command/deck-lexicon.ts`): the masts named; the after yards for "the topsails"; all three
+  for "all three topsails"; the quick stop when the words name every sail or only that she is to
+  be aback ("throw everything aback"); a question back when they name nothing ("back them").
+  "At once", "this instant", "this minute", "immediately", "directly", or "now" as the last
+  word, set `atOnce` (`findAtOnce`). Why one verb: Jev answers a closed question better than it
+  chooses between two verbs that differ by a value, and heaving to is already close by.
+- **The model** keeps the one kind `back-sails`, the sails in `detail_words` ("all" for the quick
+  stop, "at once" added to them), read by the same two functions.
+- **Fixture lines:** `jev` and `model` lines in `trim-stop`, `trim-stop-at-once`,
+  `trim-back-after`, `trim-back-fore-main`, `trim-back-all-three` and `trim-back-main-at-once`.
+- **Heaving to and the quick stop are told apart, or asked about.** "Take the way off her" was
+  read as heaving to before. Jev is now unsure of it, and the model asks: "Shall I heave her to,
+  sir, or throw all aback to check her?"
+
+The scorecard of the run, with the gunnery lines added for D12 and the con's questions: lexicon
+692 right of 692; Jev 194 right, 7 asked back, none wrong; the model 35 right, 2 asked back.
 
 ## Out of scope
 
