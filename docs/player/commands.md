@@ -770,16 +770,20 @@ it was going. The second lieutenant has heard that her people are raw.
   beat the retreat                 afterwards: every ruling is lifted
 
 What the umpires rule:
-  - A ball goes through her side only if it is fast enough for the oak: close in, long guns pierce;
-    a carronade's ball, or one that has grazed the sea, may lodge and do nothing. "Lodged" in the
-    umpire's report means just that.
-  - A ball through her puts men out of action by splinters among the guns near where it struck,
-    more if it rakes her along her deck; it may dismount a gun near its port, start a leak, or shoot
-    away the wheel. Shot in the rigging holes the sails, shoots one away at last, cuts braces and
-    wounds masts.
+  - A ball goes through her side only if it is fast enough for the oak, made thicker by the slant
+    it strikes at: close in, long guns pierce; a carronade's ball, or one that has grazed the sea,
+    may lodge and do nothing. Her bow is thick; her stern is thin. A ball meeting the planks at less
+    than about 20 degrees to their face glances off.
+  - A ball through her runs on along her deck: the further it runs, the more men out by splinters,
+    up to three times as many for a rake from ahead or astern as for a ball across her beam. Every
+    gun in its path may be dismounted, one after another. It may wound a lower mast, start a leak,
+    or shoot away the wheel.
+  - Shot in the rigging holes the sails, shoots one away at last, wounds masts, and cuts braces,
+    sheets and stays. Chain and bar are for the rigging; grape is for her deck, close in.
   - The rulings are enforced: thinned gun crews load slower, a dismounted gun is not fired, a cut
-    brace holds its yard until the boatswain's mates knot it (three minutes), and without the wheel
-    she steers by relieving tackles.
+    brace holds its yard until the boatswain's mates knot it (three minutes), a cut stay leaves its
+    mast at half strength until knotted (five minutes), and without the wheel she steers by
+    relieving tackles.
   - A ship is ruled beaten with a third of her people out of action, or half the guns of a
     broadside dismounted, or her steering and two sets of braces gone.
 

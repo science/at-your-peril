@@ -140,6 +140,10 @@ export interface Ruling {
   kind: "through" | "lodged" | "glanced" | "sail" | "mast" | "rigging";
   /** A stay of this mast cut. */
   stay?: MastId;
+  /** A ball through her: its sweep along her deck, in her frame (m forward of midships, to starboard), for the god view. */
+  sweep?: { from: { x: number; y: number }; to: { x: number; y: number } };
+  /** A raking ball: in at her stern or her bow. */
+  rakedFrom?: "astern" | "ahead";
   raking?: boolean;
   men: number;
   /** The first gun it dismounted; `guns`, every one, in order along its sweep. */
@@ -405,7 +409,8 @@ export function rule(world: World, v: Vessel, s: Struck): Ruling | null {
     const left = through ? 1 - oak / pen : 0;
     if (!through) { const x = { ...base, kind: "lodged" as const }; r.log.push(x); return x; }
     const sw = sweepOf(cls, s);
-    const ruling: Ruling = { ...base, raking: raking || face === "stern" };
+    const ruling: Ruling = { ...base, raking: raking || face === "stern", sweep: { from: { ...sw.from }, to: { ...sw.to } } };
+    if (ruling.raking) ruling.rakedFrom = face === "bow" ? "ahead" : "astern";
     ruling.men = putOut(rng, v, r, groupsNear(cls, sw.deck, sw.u0, sw.u1), poisson(rng, meanMen(cls, s, s.shot, pellets)));
     if (!multi) {
       // Down the sweep: the guns in its way, and the lower masts, which stop it.
@@ -592,12 +597,13 @@ function rulingsEvent(world: World, v: Vessel, fresh: Ruling[]): GameEvent {
   const stays = fresh.filter((x) => x.stay).map((x) => x.stay!);
   const masts = fresh.filter((x) => x.mast).map((x) => ({ mast: x.mast!, away: !!x.away }));
   const wheel = fresh.some((x) => x.wheel), leaks = fresh.filter((x) => x.leak).length, raking = fresh.some((x) => x.raking && x.kind === "through");
+  const rakedFrom = fresh.find((x) => x.raking && x.kind === "through")?.rakedFrom ?? null;
   const ours = v === world.ships[0];
   const heavy = men >= 4 || guns.length > 0 || wheel || masts.some((m) => m.away);
   const significance = ours ? (heavy ? 2 : 1) : 1;
   return {
     t: world.t, type: "Ruled", significance,
-    data: { on: v.id, name: v.ship.name, ours, through, lodged, glanced, men, guns, away, holed, cut, stays, masts, wheel, leaks, raking, heavy, by: [...new Set(fresh.map((x) => x.by))] },
+    data: { on: v.id, name: v.ship.name, ours, through, lodged, glanced, men, guns, away, holed, cut, stays, masts, wheel, leaks, raking, rakedFrom, heavy, by: [...new Set(fresh.map((x) => x.by))] },
   };
 }
 

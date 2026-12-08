@@ -397,6 +397,14 @@ describe("the rulings in a fight", () => {
     expect(gun(false)).toBe("Umpire: Her number five gun of the starboard battery ruled dismounted.");
   });
 
+  it("says where a rake came in, ours or hers (raking-fire.md, R6)", () => {
+    const w = engaged({ south: 280 });
+    const say = (ours: boolean, rakedFrom: string) => describeEvent({ t: w.t, type: "Ruled", significance: 1, data: { ours, name: "Target", men: 6, through: 2, lodged: 0, raking: true, rakedFrom } }, w);
+    expect(say(false, "astern")).toBe("Umpire: I make it two shot in at the Target's stern, raking her fore and aft, sir. I rule six of her people out of action.");
+    expect(say(false, "ahead")).toBe("Umpire: I make it two shot in at the Target's bow, raking her fore and aft, sir. I rule six of her people out of action.");
+    expect(say(true, "astern")).toBe("Umpire: Two of her shot ruled raking us from astern, sir. Six of our people ruled out of action, sir, marked with red lead and sent below.");
+  });
+
   it("says when shot glanced off, ours or hers (raking-fire.md, R1)", () => {
     const w = engaged({ south: 280 });
     const say = (ours: boolean, through: number) => describeEvent({ t: w.t, type: "Ruled", significance: 1, data: { ours, name: "Target", men: 0, through, lodged: 0, glanced: 2 } }, w);

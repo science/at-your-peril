@@ -755,7 +755,9 @@ function rulingWords(d: Record<string, unknown>): string | null {
   const guns = (d.guns as string[]) ?? [], away = (d.away as string[]) ?? [], cut = (d.cut as string[]) ?? [], stays = (d.stays as string[]) ?? [];
   const masts = [...new Map(((d.masts as { mast: string; away: boolean }[]) ?? []).map((m) => [m.mast, m])).values()]; // the worst of each mast: shot away after wounded
   const parts: string[] = [];
+  const rakedFrom = d.raking && typeof d.rakedFrom === "string" ? d.rakedFrom : null;
   if (d.ours) {
+    if (rakedFrom && through) parts.push(`${through === 1 ? "Her shot" : `${cap(countWords(through))} of her shot`} ruled raking us from ${rakedFrom}, sir.`);
     if (men) parts.push(`${cap(countWords(men))} of our people ruled out of action, sir, marked with red lead and sent below.`);
     for (const g of guns) parts.push(`${gunName(g).replace(/^the /, "Our ")} ruled dismounted.`);
     for (const s of away) parts.push(`Our ${SAIL_NAME(s)} ruled shot away: the hands are letting fly its sheets.`);
@@ -770,7 +772,8 @@ function rulingWords(d: Record<string, unknown>): string | null {
     return parts.length ? `Umpire: ${parts.join(" ")}` : null;
   }
   const name = `the ${d.name}`;
-  if (through) parts.push(`I make it ${countWords(through)} shot through ${name}'s side${d.raking ? ", raking her" : ""}, sir.`);
+  if (through && rakedFrom) parts.push(`I make it ${countWords(through)} shot in at ${name}'s ${rakedFrom === "ahead" ? "bow" : "stern"}, raking her fore and aft, sir.`);
+  else if (through) parts.push(`I make it ${countWords(through)} shot through ${name}'s side${d.raking ? ", raking her" : ""}, sir.`);
   if (lodged) parts.push(through ? `${cap(countWords(lodged))} more lodged without going through.` : `${cap(countWords(lodged))} shot lodged in ${name}'s side without going through, sir.`);
   if (glanced) parts.push(through || lodged ? `${cap(countWords(glanced))} more glanced off.` : `${cap(countWords(glanced))} shot glanced off ${name} without going in, sir.`);
   if (men) parts.push(`I rule ${countWords(men)} of her people out of action.`);

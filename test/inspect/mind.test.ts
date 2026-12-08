@@ -49,4 +49,17 @@ describe("the damage in the frame", () => {
     expect(d.beaten).toBeNull();
     expect(ship(w, "apollo").damage).toBeUndefined();
   });
+
+  it("carries each ball's sweep through her for a few seconds, in her own frame, to draw on her hull (raking-fire.md, R6)", () => {
+    const w = engaged({ south: 300 });
+    const v = w.ships.find((x) => x.id === "target")!;
+    rule(w, v, { by: ours(w).id, gun: "upper-starboard-7", target: "target", shot: "round", notional: true, speed: 450, from: { x: ours(w).ship.x, y: ours(w).ship.y }, pellets: 1, part: "hull", face: "stern", side: "starboard", u: -20.75, w: 1, z: 2.6, dir: { x: 1, y: 0, z: 0 }, below: false, raking: true, inc: 0 } as never);
+    const sw = ship(w, "target").damage!.sweeps;
+    expect(sw).toHaveLength(1);
+    expect(sw[0]).toMatchObject({ raking: true, age: 0 });
+    expect(sw[0]!.from.x).toBeCloseTo(-20.75, 0);
+    expect(sw[0]!.to.x - sw[0]!.from.x).toBeGreaterThan(30);
+    sail(w, 12);
+    expect(ship(w, "target").damage!.sweeps).toHaveLength(0);
+  });
 });

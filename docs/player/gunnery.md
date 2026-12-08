@@ -151,8 +151,14 @@ Douglas measured, well short of what the printed tables of the day claimed. The 
 their own guns and are not misled. Even well laid, no two shots fly alike: the ball fits its bore
 loosely and the powder varies, so each leaves a little off its line and elevation.
 
-- A shot goes through any sail in its way and flies on; it is stopped by her hull or a mast.
-- Fired into her bow or stern, along her length, it rakes her.
+- A shot goes through any sail in its way, and through her rigging (her shrouds and stays), and
+  flies on; it is stopped by her hull or a mast. A topgallant mast is a third as thick as a lower
+  mast: harder to hit, easier to cut.
+- Fired into her bow or stern, along her length, it rakes her. Her stern is flat and thin. Her bow
+  is rounded and massively built, so a shot from ahead mostly meets it at a slant, through thick
+  timber.
+- A shot that meets her planks at a shallow slant, less than about 20 degrees to their face, glances
+  off and does no harm.
 - Heeled away from the guns, she shows her bottom, and a shot there strikes below her waterline.
 - A shot that meets the sea at a low angle grazes it and skips on, slower; gunners counted on the
   ricochet. One that falls steeply, or has lost its way, sinks.
@@ -252,16 +258,29 @@ and how fast it was going, so that what you do decides the result.
 - **The umpires.** Ours reports what he rules against us, and what he makes of our fire on her:
   "Umpire: I make it three shot through the Circe's side, sir. I rule seven of her people out of
   action." He gathers a broadside's strikes and reports them together.
-  - A ball goes through only if it is fast enough for the oak at that place: 0.42 m at the
-    Apollo's side, 0.38 m at the *Circe*'s, an eighth of that at the bulwarks and the stern. Long
-    guns pierce her close in; a carronade's slower ball, or one that has grazed the sea first, may
-    lodge and do nothing, and the umpire says so.
-  - A ball through her side puts out of action, by splinters, two or three men on average among the
-    gun crews nearest where it struck; through her stern or raking her deck, three times as many.
-    It may dismount a gun near its port, start a leak below the water, or shoot away the wheel.
-  - In the rigging a ball holes the canvas, and at last a sail is shot away and its sheets let fly;
-    it may cut a brace or sheet, which holds its yard until the boatswain's mates knot it, three
-    minutes each in turn; it wounds a mast, and enough of them shoot it away.
+  - A ball goes through only if it is fast enough for the oak at that place, and the slant it
+    strikes at makes the oak thicker to it: 0.42 m at the Apollo's side, 0.38 m at the *Circe*'s,
+    half as much again at the bow, an eighth at the bulwarks and the stern. Long guns pierce her
+    close in; a carronade's slower ball, or one that has grazed the sea first, may lodge and do
+    nothing, and the umpire says so. A ball that glances off is reported too.
+  - A ball through her runs on along her deck, and the harm it does is by how far it runs there:
+    two or three men out of action on average for a ball across her beam, about three and a half
+    for one at 45 degrees, and three times as many as across her beam for one along her length
+    from ahead or astern: "I make it two shot in at the Circe's stern, raking her fore and aft,
+    sir." A ball must run level with the deck to sweep it; one fired upward into it from close
+    below crosses it at a slant and does less. The men put out are those along its path, and every
+    gun whose carriage lies in its way may be dismounted, one after another down her deck. It may
+    wound a lower mast in its way, start a leak below the water, or shoot away the wheel.
+  - In the rigging a ball holes the canvas, and at last a sail is shot away and its sheets let fly.
+    Through a mast's shrouds and stays it may cut a brace or sheet, which holds its yard until the
+    boatswain's mates knot it, three minutes each in turn; or a stay, which leaves the mast at half
+    its strength until it is knotted, five minutes: under a press of sail in a fresh breeze such a
+    mast may carry away. A ball wounds a mast, and enough of them shoot it away.
+  - Each shot has its work. Round shot is the hull's. Chain and bar do a quarter as much to a mast
+    and four times as much to rigging and sails. Grape and canister barely scratch a mast, cut
+    rigging less often than chain, and hardly hole a sail; through her stern they sweep her deck.
+  - The *Circe*'s captain loads grape inside a cable and a half, round shot to rake you at any
+    range, and, if he is careful, chain at your rigging within four cables.
   - The rulings are carried out: thinned crews load slower, a dismounted gun stays silent, fewer
     sail-trimmers work the braces slower, and without the wheel she steers by relieving tackles
     (rigged in two minutes, the wheel repaired in ten).

@@ -533,6 +533,8 @@ export interface DamageFrame {
   beaten: { t: number; why: string } | null;
   /** The last few rulings. */
   log: { t: number; kind: string; men: number; gun?: string; sail?: string; away?: boolean; cut?: string; mast?: string; raking?: boolean }[];
+  /** Each ball through her in the last SWEEP_SHOWN seconds: its sweep along her deck, in her frame (raking-fire.md, R6). */
+  sweeps: { age: number; from: { x: number; y: number }; to: { x: number; y: number }; raking: boolean }[];
 }
 
 export interface AlongsideFrame {
@@ -763,6 +765,8 @@ function gunFrames(world: World, v: Vessel): GunFrame[] | null {
 const MIND_STEP = 30, MIND_AHEAD = 180;
 /** The rulings shown in the damage panel's log. */
 const DAMAGE_LOG = 6;
+/** How long (s) a ball's sweep through her stays in the frame. */
+const SWEEP_SHOWN = 10;
 
 function mindAndDamage(world: World, v: Vessel): Pick<ShipFrame, "mind" | "damage"> {
   const out: Pick<ShipFrame, "mind" | "damage"> = {};
@@ -787,6 +791,7 @@ function mindAndDamage(world: World, v: Vessel): Pick<ShipFrame, "mind" | "damag
       menOut: menOut(v), complement: v.cls.complement, out: { ...r.out }, dismounted: [...r.dismounted],
       cut: r.cut.map((x) => ({ group: x.group, done: x.done })), wheel: r.wheel ? { ...r.wheel } : null, leaks: r.leaks,
       wounded: { ...(v.ship.wounded ?? {}) }, beaten: r.beaten ? { ...r.beaten } : null,
+      sweeps: r.log.filter((x) => x.sweep && world.t - x.t <= SWEEP_SHOWN).map((x) => ({ age: world.t - x.t, from: { ...x.sweep!.from }, to: { ...x.sweep!.to }, raking: !!x.raking })),
       log: r.log.slice(-DAMAGE_LOG).map((x) => ({ t: x.t, kind: x.kind, men: x.men, ...(x.gun ? { gun: x.gun } : {}), ...(x.sail ? { sail: x.sail } : {}), ...(x.away ? { away: true } : {}), ...(x.cut ? { cut: x.cut } : {}), ...(x.mast ? { mast: x.mast } : {}), ...(x.raking ? { raking: true } : {}) })),
     };
   }

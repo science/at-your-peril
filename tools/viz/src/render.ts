@@ -198,6 +198,7 @@ export function draw(s: Scene, d: DrawInput): void {
   }
   if (L.rig) drawRig(s.ship, ship, P);
   if (L.guns !== false) drawGuns(s.ship, ship, P);
+  if (L.flight !== false) drawSweeps(s.ship, ship, P);
   if (L.sailForces) drawSailForces(s.ship, c, ship, P, view);
   if (L.rudder) drawRudder(s.ship, ship, P, view.rudderExaggeration);
   if (L.intent) drawIntent(s, c, ship);
@@ -215,6 +216,7 @@ export function draw(s: Scene, d: DrawInput): void {
     if (L.hull) drawHull(s.ship, other, Q);
     if (L.rig) drawRig(s.ship, other, Q);
     if (L.guns !== false) drawGuns(s.ship, other, Q);
+    if (L.flight !== false) drawSweeps(s.ship, other, Q);
     // Her name on the side away from our ship, so that it is not written across our hull.
     const at = worldToScreen(c, pose), from = worldToScreen(c, ship.pose);
     const off = (other.dims.lwl / 2) * dso + 6, left = at.x < from.x;
@@ -744,6 +746,19 @@ function drawGuns(g: Graphics, ship: ShipFrame, P: (bx: number, by: number) => P
     if (gun.to || gun.loading) g.circle(port.x, port.y, 3).stroke({ width: 1, color });
     else if (gun.loaded) g.circle(port.x, port.y, 1.8).fill({ color });
     else g.circle(port.x, port.y, 1.8).stroke({ width: 1, color });
+  }
+}
+
+/**
+ * Each ball through her in the last seconds (raking-fire.md, R6): its sweep along her deck, a line on
+ * her hull from where it came in to where it left or stopped, fading as it ages; deep red for a rake.
+ */
+function drawSweeps(g: Graphics, ship: ShipFrame, P: (bx: number, by: number) => Pt): void {
+  for (const sw of ship.damage?.sweeps ?? []) {
+    const a = P(sw.from.x, sw.from.y), b = P(sw.to.x, sw.to.y), alpha = Math.max(0.15, 1 - sw.age / 10);
+    const color = sw.raking ? 0xc92a2a : 0xff8787;
+    g.moveTo(a.x, a.y).lineTo(b.x, b.y).stroke({ width: sw.raking ? 2.5 : 1.5, color, alpha });
+    g.circle(a.x, a.y, 2).fill({ color, alpha });
   }
 }
 
