@@ -7,7 +7,8 @@ import { perceive } from "../present/view.ts";
 import { exerciseObjects } from "../exercise/exercise.ts";
 import { nameKey } from "../objects/objects.ts";
 import { ours } from "../orders/world.ts";
-import { trackedVessel } from "../orders/tracked.ts";
+import { trackedVessel, vesselNames } from "../orders/tracked.ts";
+import { gunTarget } from "../orders/firing.ts";
 
 export interface MarkRef {
   id: string;
@@ -24,6 +25,14 @@ export interface ParseContext {
   vessels?: string[];
   /** The vessel the master keeps station on, if he does: after the quarry, "her" means her. */
   kept?: string;
+  /** What the guns are laid on (the cask, the ship engaged): "fire at her" means it. */
+  gunTarget?: string;
+  /**
+   * The vessels the watch knows by name, in sight or not (her name without "the", lower case, to her
+   * id), and the vessel "her" means in a question about one: the vessel in hand, else the only one.
+   * Absent: the vessels in sight.
+   */
+  watch?: { names: Record<string, string>; her?: string };
 }
 
 /**
@@ -60,6 +69,11 @@ export function contextFor(world: World): ParseContext {
   if (vessels.length) ctx.vessels = vessels;
   const kept = ours(world).crew.station?.vessel;
   if (kept && marks.some((m) => m.id === kept)) ctx.kept = kept;
+  const laid = gunTarget(world);
+  if (laid) ctx.gunTarget = laid.id;
+  const names = vesselNames(world), ids = [...new Set(Object.values(names))], st = ours(world).crew;
+  const her = st.station?.vessel ?? st.herCourse?.vessel ?? (st.task?.kind === "alongside" ? st.task.vessel : null) ?? (ids.length === 1 ? ids[0]! : null);
+  if (ids.length) ctx.watch = her ? { names, her } : { names };
   return ctx;
 }
 

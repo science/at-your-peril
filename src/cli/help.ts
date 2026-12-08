@@ -607,6 +607,9 @@ loaded, run out and secured; help firing for firing them.
                               Guns loaded already keep their shot until next loaded
   secure your guns            (or house the guns, secure the starboard battery). Run in, the
                               ports shut, the guns lashed. A minute and a half
+  draw the charges and reload (or reload with fresh powder) draw any stale charge and load fresh.
+                              Clearing for action does it already: "All the guns are loaded
+                              with fresh powder already, sir"
   status                      names the guns once they are worked
 
 Name a side (starboard, larboard, or port) to work only that side; without one, both.
@@ -633,7 +636,7 @@ A gun run out through it is run in, and runs out again of its own accord when th
 The upper-deck sills stand 7 ft 6 in above the water, under at about 21 degrees of heel and roll:
 under a press of sail in a fresh breeze with a sea running, shorten sail to bring her upright.
 ${more("gunnery.md")}`,
-    examples: { commands: ["beat to quarters", "cast loose your guns", "load the starboard guns with grape", "double shot your guns", "run out the starboard guns", "secure your guns", "status"] },
+    examples: { commands: ["beat to quarters", "cast loose your guns", "load the starboard guns with grape", "double shot your guns", "run out the starboard guns", "secure your guns", "reload with fresh powder", "status"] },
   },
   {
     id: "firing", title: "Firing the guns", aliases: ["fire", "broadside", "bear", "aim", "cease", "heel", "roll", "elevation", "range"],
@@ -644,16 +647,16 @@ ${more("gunnery.md")}`,
   fire as they bear           the standing order: each gun fires as soon as it is loaded, run out
                               and pointed, and she lies in its arc (about 25 degrees either side
                               of the beam). "No gun bears on her yet" if none does.
-                              With no gun run out, the first lieutenant offers to
-                              run them out: yes runs them out and keeps the order
+                              With none run out, the first lieutenant offers to run them out.
+                              Also: fire on the cask as they bear, open fire, fire at her
   fire a broadside            (or fire the starboard broadside, give her a broadside): every gun
                               of that side that is ready fires together, once
-  aim at her rigging          (or aim high, aim at her masts) fire for her spars and canvas
-  aim at her hull             (or aim low) the default
+  aim at her rigging          (or aim high); aim at her hull (or aim low), the default
   cease firing                (or cease fire, hold your fire)
 
 The guns need something to fire at: the mark in the great-guns exercise (help mark), or the ship
-in the sham fight, to come. Without one: "There's nothing to fire at, sir."
+in the sham fight, to come. Without one: "There's nothing to fire at, sir." Naming another: "We're
+laid on the cask, sir." Any wording will do, through an officer too ("tell the gunner to ...").
 
 A gun's captain knows where his gun throws its shot, and lays it for the range he judges. He
 misjudges it more the farther she is, and keeps his misjudgement from round to round until he
@@ -676,8 +679,8 @@ two minutes for an average crew, about 70 seconds for a crack one.
 Each shot then flies: a long gun's ball a second or two to her at 500 yards, a carronade's
 slower, and shorter than the gun captain's table promises. It goes through her sails, into her
 hull or a mast, or grazes the sea and skips on. Grape and canister spread as they go; they are
-laid at her upper works, round shot between wind and water. Blank powder's shot is flown the same,
-for the umpires to rule on.
+laid at her upper works, round shot between wind and water. Blank shot flies the same, for the
+umpires.
 
 status names the target and the standing order. In the god view, the "fall of shot (table)"
 layer draws each shot to where the table says it grazes: red as laid, amber when the heel left

@@ -5,6 +5,7 @@
 import { canonicalSails, SAIL_WORK } from "../ship/groups.ts";
 import type { Directive, Intent, IntentKind } from "../orders/directive.ts";
 import type { ParseContext } from "./context.ts";
+import { BOAT_IDS } from "./deck-lexicon.ts";
 
 export type Reply =
   | { kind: "directive"; directive: Directive }
@@ -14,9 +15,13 @@ export type Reply =
   | { kind: "no-order"; message: string };
 
 const SIDES = new Set(["larboard", "starboard"]);
+const SHOTS = new Set(["round", "double", "bar", "chain", "grape", "canister"]);
+const TRIM = new Set(["fore", "main", "mizzen", "spanker"]);
 
 function validIntent(i: Intent, ctx: ParseContext): boolean {
   const mark = (id: string) => ctx.marks.some((m) => m.id === id);
+  const known = (id: string) => Object.values(ctx.watch?.names ?? {}).includes(id);
+  const side = (s: string | undefined) => s === undefined || SIDES.has(s);
   switch (i.kind) {
     case "steer":
       return ["absolute", "relative", "wind"].includes(i.course.kind) && Number.isFinite(i.course.deg)
@@ -43,6 +48,23 @@ function validIntent(i: Intent, ctx: ParseContext): boolean {
           && (i.position.range === undefined || i.position.range > 0)));
     case "ask": return i.about === "con" || i.about === "intentions";
     case "tack": case "wear": case "heave-to": case "sail-course": case "carry-sail": case "belay": return true;
+    // The orders on deck (every-order-understood.md, O3).
+    case "quarters": return i.beat === "to" || i.beat === "retreat";
+    case "guns": return ["cast-loose", "run-out", "secure"].includes(i.work) && side(i.side);
+    case "load": return (i.shot === undefined || SHOTS.has(i.shot)) && side(i.side) && (i.fresh === undefined || (i.fresh === true && i.shot === undefined));
+    case "fire": return (i.how === "as-they-bear" || i.how === "broadside") && side(i.side) && (i.target === undefined || mark(i.target) || known(i.target));
+    case "aim": return i.aim === "hull" || i.aim === "rigging";
+    case "cease-fire": case "grapple": case "cast-off": return true;
+    case "boarders": return i.what === "away" || i.what === "muster";
+    case "hoist": return (i.way === "out" || i.way === "in") && BOAT_IDS.has(i.boat);
+    case "boat": return (i.what === "away" || i.what === "recall") && BOAT_IDS.has(i.boat);
+    case "signal": return i.what === "answer" || i.what === "repeat";
+    case "make-of": return mark(i.vessel) || known(i.vessel);
+    case "trim-sail":
+      if (i.work === "spill") return i.groups === undefined;
+      if (i.groups === undefined) return i.work === "fill";
+      return ["shiver", "fill", "back"].includes(i.work) && i.groups.length > 0
+        && i.groups.every((g) => TRIM.has(g) && !(i.work === "back" && g === "spanker"));
   }
 }
 

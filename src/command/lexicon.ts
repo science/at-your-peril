@@ -16,6 +16,7 @@ import { POINT } from "../core/angles.ts";
 import type { Hand } from "../core/marks.ts";
 import type { SailChange } from "../ship/plans.ts";
 import { canonicalSails, isSailGroup, type SailWork } from "../ship/groups.ts";
+import { deckLexiconWords, readDeck } from "./deck-lexicon.ts";
 
 export type ClauseParse =
   | { status: "exact"; intent: Intent }
@@ -547,6 +548,9 @@ const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 /** Parse one normalised clause with the lexicon alone. */
 export function parseClause(text: string, ctx: ParseContext): ClauseParse {
+  // The orders on deck first: one that reads the clause whole is the order, as when they were read ahead of the parser.
+  const deck = readDeck(text, ctx);
+  if (deck) return { status: "exact", intent: deck };
   const successes = new Map<string, Intent>();
   const clarify: { verb: IntentKind; question: string }[] = [];
   const matched = new Set<IntentKind>();
@@ -582,7 +586,7 @@ export function parseClause(text: string, ctx: ParseContext): ClauseParse {
 
 /** Every word the lexicon's phrases are made of (for slips of the pen, slips.ts). */
 export function lexiconWords(): string[] {
-  return FRAMES.flatMap((f) => f.phrases.flatMap((p) => p.split(" "))).filter(Boolean);
+  return [...FRAMES.flatMap((f) => f.phrases.flatMap((p) => p.split(" "))), ...deckLexiconWords()].filter(Boolean);
 }
 
 // Used by frames added as groups are activated.

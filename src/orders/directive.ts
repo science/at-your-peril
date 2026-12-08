@@ -9,6 +9,9 @@ import type { Hand } from "../core/marks.ts";
 import type { SailChange } from "../ship/plans.ts";
 import type { SailWork } from "../ship/groups.ts";
 import type { StationMode } from "../crew/station.ts";
+import type { GunSide, ShotKind } from "../ship/guns.ts";
+import type { Aim } from "../crew/laying.ts";
+import type { ShiverGroup } from "./deck.ts";
 
 /** A station on a vessel as the captain names it: her quarter, her lee beam, two cables astern. */
 export type StationPart = "astern" | "ahead" | "bow" | "beam" | "quarter";
@@ -82,7 +85,43 @@ export type Intent =
    * A question to the master about who has the ship (docs/design/the-con.md, C2 and C4): "who has the
    * helm?" (`con`) or "what are your intentions?" (`intentions`). Answered at once; it changes nothing.
    */
-  | { kind: "ask"; about: "con" | "intentions" };
+  | { kind: "ask"; about: "con" | "intentions" }
+  | DeckIntent;
+
+/**
+ * The orders on deck (docs/design/every-order-understood.md, section 1): carried out at once,
+ * alongside the order in force. They never replace the helm or sail order, and never end a
+ * sequence. Each is answered by the officer who carries it out (src/cli/deck.ts).
+ */
+export type DeckIntent =
+  | { kind: "quarters"; beat: "to" | "retreat" }
+  /** Cast loose, run out, or house and secure the guns; one side if named. */
+  | { kind: "guns"; work: "cast-loose" | "run-out" | "secure"; side?: GunSide }
+  /** Load with a shot if named; one side if named. `fresh`: draw any stale charge and load fresh powder. */
+  | { kind: "load"; shot?: ShotKind; side?: GunSide; fresh?: true }
+  /** Fire as they bear, or a broadside; a side and the target if named ("fire on the cask as they bear"). */
+  | { kind: "fire"; how: "as-they-bear" | "broadside"; side?: GunSide; target?: string }
+  | { kind: "aim"; aim: Aim }
+  | { kind: "cease-fire" }
+  | { kind: "grapple" }
+  /** Let go the grapnels. */
+  | { kind: "cast-off" }
+  /** Boarders away, or the question whether they are mustered ("prepare boarders"). */
+  | { kind: "boarders"; what: "away" | "muster" }
+  /** Hoist a boat out or in, by her id in the ship's class. */
+  | { kind: "hoist"; way: "out" | "in"; boat: string }
+  /** Send a boat away under her own officer, or recall her. */
+  | { kind: "boat"; what: "away" | "recall"; boat: string }
+  /** Our signals to a boat away: answer hers, or ask her to repeat it. */
+  | { kind: "signal"; what: "answer" | "repeat" }
+  /** A question to the watch about a vessel ("what do you make of the hoy?"): answered at once, and no order. */
+  | { kind: "make-of"; vessel: string }
+  /** Shiver, fill or back sails by hand, or spill them all. No `groups`: every sail (fill, spill). */
+  | { kind: "trim-sail"; work: "shiver" | "fill" | "back" | "spill"; groups?: ShiverGroup[] };
+
+export type DeckKind = DeckIntent["kind"];
+export const DECK_KINDS: readonly DeckKind[] = ["quarters", "guns", "load", "fire", "aim", "cease-fire", "grapple", "cast-off", "boarders", "hoist", "boat", "signal", "make-of", "trim-sail"];
+export const isDeckIntent = (i: Intent): i is DeckIntent => (DECK_KINDS as readonly string[]).includes(i.kind);
 
 export type IntentKind = Intent["kind"];
 

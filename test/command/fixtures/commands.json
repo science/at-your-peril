@@ -903,7 +903,6 @@
         "stop her, heave to"
       ],
       "jev": [
-        "back the main topsail",
         "take the way off her",
         "bring her to a stand"
       ],
@@ -2449,18 +2448,1099 @@
         "do not wear yet",
         "what's our heading?",
         "how's the wind?",
-        "beat to quarters",
         "splice the mainbrace",
-        "fire as she bears",
         "pipe the hands to dinner",
         "good morning, Mr Hale",
-        "very well"
+        "very well",
+        "fire",
+        "don't fire as they bear",
+        "do not run out the guns",
+        "fire the cutter"
       ],
       "jev": [
-        "prepare boarders",
-        "stand by to board",
         "have the boarders stand by",
         "get the boarders ready to go over"
+      ],
+      "model": []
+    },
+    {
+      "id": "quarters-to",
+      "section": "deck",
+      "status": "active",
+      "canonical": "beat to quarters",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "quarters",
+          "beat": "to"
+        }
+      },
+      "lexicon": [
+        "beat to quarters",
+        "clear for action",
+        "clear the ship for action",
+        "beat to quarters and clear for action",
+        "clear for action and beat to quarters",
+        "all hands to quarters",
+        "to quarters",
+        "Beat to quarters!"
+      ],
+      "jev": [
+        "drum the men to quarters",
+        "send the hands to their quarters",
+        "get the ship cleared for action"
+      ],
+      "model": []
+    },
+    {
+      "id": "quarters-retreat",
+      "section": "deck",
+      "status": "active",
+      "canonical": "beat the retreat",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "quarters",
+          "beat": "retreat"
+        }
+      },
+      "lexicon": [
+        "beat the retreat",
+        "secure from quarters",
+        "stand down from quarters",
+        "beat the retreat and secure from quarters"
+      ],
+      "jev": [
+        "stand the men down from their quarters",
+        "pipe the hands down from quarters"
+      ],
+      "model": []
+    },
+    {
+      "id": "guns-cast-loose",
+      "section": "deck",
+      "status": "active",
+      "canonical": "cast loose your guns",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "guns",
+          "work": "cast-loose"
+        }
+      },
+      "lexicon": [
+        "cast loose your guns",
+        "cast loose",
+        "cast loose the guns",
+        "cast loose guns",
+        "cast loose the great guns"
+      ],
+      "jev": [
+        "unlash the guns",
+        "get the guns unlashed"
+      ],
+      "model": []
+    },
+    {
+      "id": "guns-cast-loose-starboard",
+      "section": "deck",
+      "status": "active",
+      "canonical": "cast loose the starboard guns",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "guns",
+          "work": "cast-loose",
+          "side": "starboard"
+        }
+      },
+      "lexicon": [
+        "cast loose the starboard guns",
+        "cast loose the starboard battery"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "guns-run-out",
+      "section": "deck",
+      "status": "active",
+      "canonical": "run out your guns",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "guns",
+          "work": "run-out"
+        }
+      },
+      "lexicon": [
+        "run out your guns",
+        "run out",
+        "run out the guns",
+        "run out the great guns",
+        "run out all the guns",
+        "have the first lieutenant run out the guns"
+      ],
+      "jev": [
+        "haul the guns out",
+        "open the ports and run the guns out"
+      ],
+      "model": []
+    },
+    {
+      "id": "guns-run-out-starboard",
+      "section": "deck",
+      "status": "active",
+      "canonical": "run out the starboard guns",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "guns",
+          "work": "run-out",
+          "side": "starboard"
+        }
+      },
+      "lexicon": [
+        "run out the starboard guns",
+        "run out starboard battery",
+        "Mr Hale, run out the starboard guns"
+      ],
+      "jev": [
+        "get the starboard guns out"
+      ],
+      "model": []
+    },
+    {
+      "id": "guns-run-out-larboard",
+      "section": "deck",
+      "status": "active",
+      "canonical": "run out the larboard guns",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "guns",
+          "work": "run-out",
+          "side": "larboard"
+        }
+      },
+      "lexicon": [
+        "run out the larboard guns",
+        "run out larboard battery",
+        "run out port guns"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "guns-secure",
+      "section": "deck",
+      "status": "active",
+      "canonical": "secure your guns",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "guns",
+          "work": "secure"
+        }
+      },
+      "lexicon": [
+        "secure your guns",
+        "house your guns",
+        "house the guns",
+        "secure the guns"
+      ],
+      "jev": [
+        "lash the guns down",
+        "run the guns in and secure them"
+      ],
+      "model": []
+    },
+    {
+      "id": "guns-secure-starboard",
+      "section": "deck",
+      "status": "active",
+      "canonical": "secure the starboard battery",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "guns",
+          "work": "secure",
+          "side": "starboard"
+        }
+      },
+      "lexicon": [
+        "secure starboard battery",
+        "house the starboard guns"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "load",
+      "section": "deck",
+      "status": "active",
+      "canonical": "load the guns",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "load"
+        }
+      },
+      "lexicon": [
+        "load",
+        "load the guns",
+        "load your guns"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "load-grape",
+      "section": "deck",
+      "status": "active",
+      "canonical": "load with grape",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "load",
+          "shot": "grape"
+        }
+      },
+      "lexicon": [
+        "load with grape",
+        "load with grapeshot",
+        "load with grape shot",
+        "load grape"
+      ],
+      "jev": [
+        "put grape in the guns"
+      ],
+      "model": []
+    },
+    {
+      "id": "load-round",
+      "section": "deck",
+      "status": "active",
+      "canonical": "load with round shot",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "load",
+          "shot": "round"
+        }
+      },
+      "lexicon": [
+        "load round shot",
+        "load with round shot",
+        "load with ball"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "load-canister-larboard",
+      "section": "deck",
+      "status": "active",
+      "canonical": "load the larboard guns with canister",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "load",
+          "shot": "canister",
+          "side": "larboard"
+        }
+      },
+      "lexicon": [
+        "load port guns with case shot",
+        "load the larboard guns with canister"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "load-chain-larboard",
+      "section": "deck",
+      "status": "active",
+      "canonical": "load the larboard battery with chain shot",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "load",
+          "shot": "chain",
+          "side": "larboard"
+        }
+      },
+      "lexicon": [
+        "load the larboard battery with chain shot"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "load-bar",
+      "section": "deck",
+      "status": "active",
+      "canonical": "load with bar shot",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "load",
+          "shot": "bar"
+        }
+      },
+      "lexicon": [
+        "load with bar shot"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "load-double",
+      "section": "deck",
+      "status": "active",
+      "canonical": "double shot your guns",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "load",
+          "shot": "double"
+        }
+      },
+      "lexicon": [
+        "double shot your guns",
+        "load with double shot"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "load-double-starboard",
+      "section": "deck",
+      "status": "active",
+      "canonical": "double shot the starboard guns",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "load",
+          "shot": "double",
+          "side": "starboard"
+        }
+      },
+      "lexicon": [
+        "double shot the starboard guns"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "load-fresh",
+      "section": "deck",
+      "status": "active",
+      "canonical": "reload with fresh powder",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "load",
+          "fresh": true
+        }
+      },
+      "lexicon": [
+        "reload with fresh powder",
+        "reload the guns with fresh powder",
+        "load all guns with fresh powder",
+        "draw the charges and reload",
+        "draw and reload",
+        "draw the stale charges and load fresh"
+      ],
+      "jev": [
+        "the powder in the guns is damp, reload them",
+        "change the charges for fresh ones"
+      ],
+      "model": []
+    },
+    {
+      "id": "fire-as-they-bear",
+      "section": "deck",
+      "status": "active",
+      "canonical": "fire as they bear",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "fire",
+          "how": "as-they-bear"
+        }
+      },
+      "lexicon": [
+        "fire as they bear",
+        "fire as you bear",
+        "fire as the guns bear",
+        "fire as your guns bear",
+        "fire as she bears",
+        "open fire",
+        "open fire as the guns bear",
+        "fire the great guns as they bear",
+        "commence firing",
+        "fire at her",
+        "Mr Hale, fire as they bear",
+        "tell the gunner to fire as they bear",
+        "fire the starboard guns as they bear"
+      ],
+      "jev": [
+        "let them have it as the guns come to bear",
+        "each gun to fire when it bears"
+      ],
+      "model": []
+    },
+    {
+      "id": "fire-hoy-as-they-bear",
+      "section": "deck",
+      "status": "active",
+      "canonical": "fire on the hoy as they bear",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "fire",
+          "how": "as-they-bear",
+          "target": "hoy"
+        }
+      },
+      "lexicon": [
+        "fire on the hoy as they bear",
+        "fire greatguns on the hoy as they bear",
+        "fire at the hoy",
+        "fire as they bear on the hoy",
+        "tell the gunnery officer to fire on the hoy as the guns bear"
+      ],
+      "jev": [
+        "engage the hoy with the guns as they bear"
+      ],
+      "model": []
+    },
+    {
+      "id": "fire-broadside",
+      "section": "deck",
+      "status": "active",
+      "canonical": "fire a broadside",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "fire",
+          "how": "broadside"
+        }
+      },
+      "lexicon": [
+        "fire a broadside",
+        "fire broadside",
+        "give her a broadside"
+      ],
+      "jev": [
+        "let her have a full broadside"
+      ],
+      "model": []
+    },
+    {
+      "id": "fire-broadside-starboard",
+      "section": "deck",
+      "status": "active",
+      "canonical": "fire the starboard broadside",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "fire",
+          "how": "broadside",
+          "side": "starboard"
+        }
+      },
+      "lexicon": [
+        "fire the starboard broadside",
+        "give her the starboard broadside"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "fire-broadside-larboard",
+      "section": "deck",
+      "status": "active",
+      "canonical": "give her the larboard broadside",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "fire",
+          "how": "broadside",
+          "side": "larboard"
+        }
+      },
+      "lexicon": [
+        "give her the larboard broadside",
+        "fire the larboard broadside"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "fire-broadside-hoy",
+      "section": "deck",
+      "status": "active",
+      "canonical": "give the hoy a broadside",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "fire",
+          "how": "broadside",
+          "target": "hoy"
+        }
+      },
+      "lexicon": [
+        "give the hoy a broadside",
+        "fire a broadside at the hoy"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "aim-hull",
+      "section": "deck",
+      "status": "active",
+      "canonical": "aim at her hull",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "aim",
+          "aim": "hull"
+        }
+      },
+      "lexicon": [
+        "aim at her hull",
+        "aim for the hull",
+        "aim low"
+      ],
+      "jev": [
+        "hull her"
+      ],
+      "model": []
+    },
+    {
+      "id": "aim-rigging",
+      "section": "deck",
+      "status": "active",
+      "canonical": "aim at her rigging",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "aim",
+          "aim": "rigging"
+        }
+      },
+      "lexicon": [
+        "aim at her rigging",
+        "aim high",
+        "aim at her masts"
+      ],
+      "jev": [
+        "go for her spars"
+      ],
+      "model": []
+    },
+    {
+      "id": "cease-fire",
+      "section": "deck",
+      "status": "active",
+      "canonical": "cease firing",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "cease-fire"
+        }
+      },
+      "lexicon": [
+        "cease firing",
+        "cease fire",
+        "hold your fire",
+        "stop firing",
+        "hold fire",
+        "check your fire"
+      ],
+      "jev": [
+        "no more firing"
+      ],
+      "model": []
+    },
+    {
+      "id": "grapple",
+      "section": "deck",
+      "status": "active",
+      "canonical": "grapple her",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "grapple"
+        }
+      },
+      "lexicon": [
+        "grapple",
+        "grapple her",
+        "grapple the hoy",
+        "throw the grapnels",
+        "grapnels away",
+        "away grapnels",
+        "heave the grapnels"
+      ],
+      "jev": [
+        "get the grappling irons across"
+      ],
+      "model": []
+    },
+    {
+      "id": "cast-off",
+      "section": "deck",
+      "status": "active",
+      "canonical": "cast off",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "cast-off"
+        }
+      },
+      "lexicon": [
+        "cast off",
+        "cast her off",
+        "let go the grapnels",
+        "cast off the grapnels",
+        "let her go"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "boarders-away",
+      "section": "deck",
+      "status": "active",
+      "canonical": "boarders away",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "boarders",
+          "what": "away"
+        }
+      },
+      "lexicon": [
+        "boarders away",
+        "away boarders",
+        "boarders",
+        "send the boarders",
+        "send away the boarders"
+      ],
+      "jev": [
+        "over you go, boarders"
+      ],
+      "model": []
+    },
+    {
+      "id": "boarders-muster",
+      "section": "deck",
+      "status": "active",
+      "canonical": "prepare boarders",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "boarders",
+          "what": "muster"
+        }
+      },
+      "lexicon": [
+        "prepare boarders",
+        "prepare to board",
+        "stand by to board",
+        "stand by boarders",
+        "boarders stand by",
+        "muster the boarders",
+        "ready boarders",
+        "call the boarders",
+        "make ready the boarders",
+        "make ready to board",
+        "get the boarders ready",
+        "boarders make ready",
+        "boarders ready"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "hoist-out-cutter",
+      "section": "deck",
+      "status": "active",
+      "canonical": "hoist out the cutter",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "hoist",
+          "way": "out",
+          "boat": "first-cutter"
+        }
+      },
+      "lexicon": [
+        "hoist out the cutter",
+        "hoist the cutter out",
+        "out cutter",
+        "lower the cutter",
+        "lower away the cutter",
+        "get the cutter out",
+        "hoist the cutter over the side"
+      ],
+      "jev": [
+        "put the cutter in the water"
+      ],
+      "model": []
+    },
+    {
+      "id": "hoist-in-cutter",
+      "section": "deck",
+      "status": "active",
+      "canonical": "hoist in the cutter",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "hoist",
+          "way": "in",
+          "boat": "first-cutter"
+        }
+      },
+      "lexicon": [
+        "hoist in the cutter",
+        "hoist the cutter in",
+        "recover the cutter",
+        "hoist the cutter aboard",
+        "hoist the cutter inboard",
+        "get the cutter in"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "hoist-out-launch",
+      "section": "deck",
+      "status": "active",
+      "canonical": "hoist out the launch",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "hoist",
+          "way": "out",
+          "boat": "launch"
+        }
+      },
+      "lexicon": [
+        "hoist out the launch"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "boat-away-cutter",
+      "section": "deck",
+      "status": "active",
+      "canonical": "away the cutter",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "boat",
+          "what": "away",
+          "boat": "first-cutter"
+        }
+      },
+      "lexicon": [
+        "away the cutter",
+        "send the cutter away",
+        "away the cutter, lead us",
+        "send the cutter on ahead",
+        "the cutter lead us"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "boat-recall-cutter",
+      "section": "deck",
+      "status": "active",
+      "canonical": "recall the cutter",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "boat",
+          "what": "recall",
+          "boat": "first-cutter"
+        }
+      },
+      "lexicon": [
+        "recall the cutter",
+        "call the cutter back",
+        "bring back the cutter",
+        "cutter, come back"
+      ],
+      "jev": [
+        "signal the cutter to return to the ship"
+      ],
+      "model": []
+    },
+    {
+      "id": "signal-answer",
+      "section": "deck",
+      "status": "active",
+      "canonical": "answer her signal",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "signal",
+          "what": "answer"
+        }
+      },
+      "lexicon": [
+        "answer it",
+        "answer her signal",
+        "answer the signal",
+        "answer that signal",
+        "answer the cutter's signal",
+        "make the answering pendant",
+        "hoist the answering pendant"
+      ],
+      "jev": [
+        "acknowledge her signal"
+      ],
+      "model": []
+    },
+    {
+      "id": "signal-repeat",
+      "section": "deck",
+      "status": "active",
+      "canonical": "ask her to repeat it",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "signal",
+          "what": "repeat"
+        }
+      },
+      "lexicon": [
+        "ask her to repeat it",
+        "repeat",
+        "repeat the signal",
+        "ask the cutter to repeat",
+        "make her repeat it",
+        "signal not understood",
+        "hoist the interrogative"
+      ],
+      "jev": [
+        "tell the cutter we didn't read her signal"
+      ],
+      "model": []
+    },
+    {
+      "id": "make-of-hoy",
+      "section": "deck",
+      "status": "active",
+      "canonical": "what do you make of the hoy?",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "make-of",
+          "vessel": "hoy"
+        }
+      },
+      "lexicon": [
+        "what do you make of the hoy?",
+        "how does the hoy bear?",
+        "where is the hoy?",
+        "what is the hoy's course and speed?",
+        "what's the hoy making?",
+        "what do you make of her?"
+      ],
+      "jev": [
+        "how is the hoy getting on?"
+      ],
+      "model": []
+    },
+    {
+      "id": "trim-shiver-main",
+      "section": "deck",
+      "status": "active",
+      "canonical": "shiver the main topsail",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "trim-sail",
+          "work": "shiver",
+          "groups": [
+            "main"
+          ]
+        }
+      },
+      "lexicon": [
+        "shiver the main topsail",
+        "shiver the main",
+        "shiver the main top-sail",
+        "shiver the main yards"
+      ],
+      "jev": [
+        "let the main topsail lift"
+      ],
+      "model": []
+    },
+    {
+      "id": "trim-back-main",
+      "section": "deck",
+      "status": "active",
+      "canonical": "back the main topsail",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "trim-sail",
+          "work": "back",
+          "groups": [
+            "main"
+          ]
+        }
+      },
+      "lexicon": [
+        "back the main topsail",
+        "back the main yards"
+      ],
+      "jev": [
+        "lay the main topsail to the mast"
+      ],
+      "model": []
+    },
+    {
+      "id": "trim-back-mizzen",
+      "section": "deck",
+      "status": "active",
+      "canonical": "back the mizzen topsail",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "trim-sail",
+          "work": "back",
+          "groups": [
+            "mizzen"
+          ]
+        }
+      },
+      "lexicon": [
+        "back the mizzen topsail"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "trim-fill-all",
+      "section": "deck",
+      "status": "active",
+      "canonical": "fill the sails",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "trim-sail",
+          "work": "fill"
+        }
+      },
+      "lexicon": [
+        "fill the sails",
+        "fill everything",
+        "fill all"
+      ],
+      "jev": [
+        "let her sails draw again"
+      ],
+      "model": []
+    },
+    {
+      "id": "trim-fill-fore",
+      "section": "deck",
+      "status": "active",
+      "canonical": "fill the fore topsail",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "trim-sail",
+          "work": "fill",
+          "groups": [
+            "fore"
+          ]
+        }
+      },
+      "lexicon": [
+        "fill the fore topsail"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "trim-shiver-topsails",
+      "section": "deck",
+      "status": "active",
+      "canonical": "shiver the topsails",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "trim-sail",
+          "work": "shiver",
+          "groups": [
+            "fore",
+            "main",
+            "mizzen"
+          ]
+        }
+      },
+      "lexicon": [
+        "shiver the topsails",
+        "shiver all three topsails"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "trim-fill-topsails",
+      "section": "deck",
+      "status": "active",
+      "canonical": "fill the topsails",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "trim-sail",
+          "work": "fill",
+          "groups": [
+            "fore",
+            "main",
+            "mizzen"
+          ]
+        }
+      },
+      "lexicon": [
+        "fill the topsails"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "trim-spill",
+      "section": "deck",
+      "status": "active",
+      "canonical": "spill the sails",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "trim-sail",
+          "work": "spill"
+        }
+      },
+      "lexicon": [
+        "spill",
+        "spill the sails",
+        "spill everything",
+        "shiver the sails"
+      ],
+      "jev": [
+        "let go the sheets and spill the wind"
       ],
       "model": []
     }

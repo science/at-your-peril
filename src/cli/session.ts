@@ -3,7 +3,8 @@
  * `execute` runs one command line; `tick` advances real time. Both return lines to print.
  */
 import { sailWorkWords } from "../ship/groups.ts";
-import { deckOrder, deckWords, isDeckOrder, list } from "./deck.ts";
+import { carryOutDeck, list } from "./deck.ts";
+import { isDeckIntent, type DeckIntent, type Directive } from "../orders/directive.ts";
 import { appendFileSync, writeFileSync } from "node:fs";
 import { compassName, parseCompass } from "../core/angles.ts";
 import { distanceWords } from "../core/distance.ts";
@@ -34,6 +35,8 @@ import { CLEAR_FOR_ACTION } from "../orders/quarters.ts";
 import { contextFor } from "../command/context.ts";
 import { interpret, interpretOffline, type Providers } from "../command/interpret.ts";
 import { lexiconWords } from "../command/lexicon.ts";
+import { readDeck } from "../command/deck-lexicon.ts";
+import { normalise } from "../command/normalise.ts";
 import { correctSlips, VALUE_WORDS } from "../command/slips.ts";
 import type { Reply } from "../command/reply.ts";
 import { AUTO_PAUSE_MODES, MAX_RATE, MIN_RATE, advance, isRate, createClock, pause, resume, runUntil, type AutoPause, type Clock } from "../time/controller.ts";
@@ -283,7 +286,7 @@ function placed(s: Session, text: string): boolean {
 function knownWords(s: Session): Set<string> {
   const ctx = contextFor(s.clock.world);
   const names = [...ctx.presets, ...ctx.marks.flatMap((m) => [m.name, ...(m.aliases ?? [])])].flatMap((n) => n.toLowerCase().split(/[^a-z]+/));
-  return new Set([...lexiconWords(), ...deckWords(), ...SESSION_COMMANDS, ...VALUE_WORDS, ...names, "tomorrow", "save", "noted", "silence", "speak", "freely", "motions"]);
+  return new Set([...lexiconWords(), ...SESSION_COMMANDS, ...VALUE_WORDS, ...names, "tomorrow", "save", "noted", "silence", "speak", "freely", "motions"]);
 }
 
 /**
@@ -368,24 +371,53 @@ function run(s: Session, typed: string, given: Reply | undefined, escalate: bool
       note(s, { kind: understood?.unresolved ? "not-understood" : "no-order" });
       return [understood?.unresolved ? notUnderstood(s, text, understood.verbs) : reply.message];
     }
-    const compiled = compileDirective(world, reply.directive);
-    if ("error" in compiled) { note(s, { kind: "refused" }); return [compiled.error]; }
-    if ("belay" in compiled) { note(s, { kind: "belay" }); return belayLine(s, { what: "any" }); }
-    if ("ask" in compiled) { note(s, { kind: "question" }); return [compiled.ask === "con" ? whoHasTheShip(world) : intentions(world)]; }
+    // The orders on deck are carried out at once, alongside the orders in force, and answered by those who carry them
+    // out (every-order-understood.md, O3); the rest of a sequence is compiled as before.
+    const { acts, rest: others } = deckActs(reply.directive);
+    const deckSaid: string[] = [];
+    if (acts.length) {
+      const work = vesselWork(world), was = conOf(world);
+      deckSaid.push(...acts.flatMap((a) => carryOutDeck(world, a)));
+      if (deckSaid.length) deckSaid[0] = replyWithHands(deckSaid[0]!, leftOff(work, world), was, world);
+      note(s, { kind: "order" });
+      if (!others) return deckSaid;
+    }
+    const directive = others ?? reply.directive;
+    const compiled = compileDirective(world, directive);
+    if ("error" in compiled) { note(s, { kind: "refused" }); return [...deckSaid, compiled.error]; }
+    if ("belay" in compiled) { note(s, { kind: "belay" }); return [...deckSaid, ...belayLine(s, { what: "any" })]; }
+    if ("ask" in compiled) { note(s, { kind: "question" }); return [...deckSaid, compiled.ask === "con" ? whoHasTheShip(world) : intentions(world)]; }
     note(s, { kind: "order" });
     const specs = compiled.specs;
     closeInquiry(world); // an order of his own answers any question put to him
     if (specs.some((x) => WINDWARD_ORDERS.includes(x.kind))) refreshWeatherliness(world);
     // The master may question it first (a tack she will not stay through): the question waits on the captain.
-    if (questionOrders(world, specs)) { pause(s.clock); return drain(s, [inquiryWords(world.officers.inquiry!, world)]); }
+    if (questionOrders(world, specs)) { pause(s.clock); return [...deckSaid, ...drain(s, [inquiryWords(world.officers.inquiry!, world)])]; }
     const said = issueAndAcknowledge(world, specs);
     resume(s.clock); // an order answers the call for orders
     const then = specs.slice(stepsTogether(specs)).map((x) => describeOrder(x)).join(", then ");
-    return drain(s, [said + (then ? ` Then ${then}.` : "")]);
+    return [...deckSaid, ...drain(s, [said + (then ? ` Then ${then}.` : "")])];
   } catch (err) {
     note(s, { kind: "error" });
     return [`I don't understand, sir: ${(err as Error).message}`];
   }
+}
+
+/** An order on deck, read whole ("stop firing" is the guns', not a belay: the deck orders were read first before they joined the parser). */
+function readsAsDeck(s: Session, line: string): boolean {
+  return readDeck(normalise(line).text, contextFor(s.clock.world)) !== null;
+}
+
+/** A directive's orders on deck, carried out at once, and the rest of its sequence (none if nothing is left). */
+function deckActs(d: Directive): { acts: DeckIntent[]; rest: Directive | null } {
+  const acts: DeckIntent[] = [], others: Directive[] = [];
+  for (let step: Directive | undefined = d; step; step = step.then) {
+    if (isDeckIntent(step.intent)) acts.push(step.intent);
+    else others.push({ ...(step.to ? { to: step.to } : {}), intent: step.intent });
+  }
+  if (!acts.length) return { acts, rest: d };
+  const rest = others.reduceRight<Directive | null>((then, x) => (then ? { ...x, then } : x), null);
+  return { acts, rest };
 }
 
 /** Orders that need the master's figures for how close she lies under the sail set now. */
@@ -446,11 +478,10 @@ function isCommand(s: Session, cmd: string, rest: string[], arg: string, asked: 
   const count = rest.length <= 1 && (alone || /^\d+(?:\.\d+)?$/.test(rest[0]!));
   if (cmd === "help" || cmd === "?") return true;
   if (alone && ["status", "s", "sails", "marks", "orders", "course", "pause", "resume", "go"].includes(cmd)) return true;
-  if (readBelay([cmd, ...rest].join(" "))) return true;
+  if (readBelay([cmd, ...rest].join(" ")) && !readsAsDeck(s, arg ? `${cmd} ${arg}` : cmd)) return true;
   if ((alone && (cmd === "board" || cmd === "abandon")) || (cmd === "begin" && !alone)) return true;
   if (cmd === "letters" && (alone || (rest.length === 1 && rest[0] === "all"))) return true;
   if (endsTheDay(cmd, rest)) return true;
-  if (isDeckOrder([cmd, ...rest].join(" "), s.clock.world)) return true;
   if (/^x\d+$/.test(cmd) && alone) return true;
   if ((cmd === "next" || cmd === "wait") && count) return true;
   if (cmd === "dev" && (alone || (rest.length === 1 && ["on", "off"].includes(rest[0]!)))) return true;
@@ -473,9 +504,6 @@ function sessionCommand(s: Session, cmd: string, rest: string[], arg: string, as
   const day = endsTheDay(cmd, rest);
   if ((cmd === "board" || cmd === "begin" || cmd === "abandon" || cmd === "letters" || day) && !world.board) return ["There's no working-up board in these orders, sir. (npm start working-up)"];
   if (day) return endTheDay(s);
-  const work = vesselWork(world), was = conOf(world);
-  const deck = deckOrder(world, [cmd, ...rest].join(" "));
-  if (deck) return deck.length ? [replyWithHands(deck[0]!, leftOff(work, world), was, world), ...deck.slice(1)] : deck;
   if (cmd === "letters") return letters(s, rest[0] === "all");
   if (cmd === "board") return boardList(s);
   if (cmd === "begin") return begin(s, arg);

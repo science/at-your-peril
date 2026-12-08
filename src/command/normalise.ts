@@ -15,12 +15,18 @@ const ROLES: Record<string, Role> = {
   helmsman: "helmsman",
   quartermaster: "helmsman",
   "officer of the watch": "officer-of-the-watch",
+  "first lieutenant": "first-lieutenant",
 };
 
-/** "Master," at the start, or ", Mr Hale" at the end. Other names map to no particular role. */
-const ADDRESS = "(master|helmsman|quartermaster|officer of the watch|mr\\.? [a-z]+|mister [a-z]+)";
+/**
+ * "Master," at the start, or ", Mr Hale" at the end; "tell the gunner to", "have the first lieutenant"
+ * at the start (every-order-understood.md: the order goes to whoever carries it out). Other names
+ * map to no particular role. The longer names come first, so that "master gunner" is not "master".
+ */
+const ADDRESS = "(master gunner|gunnery officer|gunnery lieutenant|first lieutenant|officer of the watch|master|helmsman|quartermaster|lieutenant|gunner|boatswain|bosun|mr\\.? [a-z]+|mister [a-z]+)";
 const LEADING = new RegExp(`^${ADDRESS}\\s*,\\s*`, "i");
 const TRAILING = new RegExp(`\\s*,\\s*${ADDRESS}\\s*[.!?]*$`, "i");
+const TOLD = new RegExp(`^(?:tell|order|have|ask|get|pass the word to)\\s+(?:the\\s+)?${ADDRESS}\\s+(?:to\\s+)?`, "i");
 
 const POLITE = /\b(if you please|please|thank you|thankee|sir)\b/g;
 const OPENERS = /^(very well|now then|right then|well then|right)\b/;
@@ -28,7 +34,7 @@ const OPENERS = /^(very well|now then|right then|well then|right)\b/;
 export function normalise(line: string): Normalised {
   let s = line.trim();
   let to: Role | undefined;
-  for (const re of [LEADING, TRAILING]) {
+  for (const re of [TOLD, LEADING, TRAILING]) {
     const m = re.exec(s);
     if (m) {
       to ??= ROLES[m[1]!.toLowerCase()];

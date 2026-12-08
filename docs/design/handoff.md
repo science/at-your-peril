@@ -149,6 +149,14 @@ it once after the rebase, because where both sides changed the same lines both v
   `gunnerySeen` counts only guns that have fired (`GunState.fired`) as loaded. Tests:
   `test/orders/guns-at-sea.test.ts`. Golden: the hoy and the great guns change, the other ten do
   not. The plan's "As built" has the detail.
+  O3, the orders on deck in the parser: `DeckIntent` kinds (`directive.ts`), read by
+  `src/command/deck-lexicon.ts` (tried first in `parseClause`), carried out at once by
+  `carryOutDeck` (`src/cli/deck.ts`, which keeps only the answers) from the session's `deckActs`.
+  `deck.ts` has no phrase lists left and `isDeckOrder` is gone. New: a target ("fire on the
+  cask"), "draw the charges and reload" (`reloadFresh`), addresses stripped by the normaliser
+  ("tell the gunner to"), `ParseContext.gunTarget` and `.watch`. Tests:
+  `test/cli/deck-orders-parsed.test.ts`, `test/command/coverage.test.ts`, 47 deck groups in the
+  fixture. Golden unchanged.
 
 Gunnery (Part D) is the other work in hand: its steps as built are in the first entry under "The
 order of work" below.

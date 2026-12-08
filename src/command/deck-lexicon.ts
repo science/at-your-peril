@@ -1,0 +1,292 @@
+/**
+ * The orders on deck in the lexicon (docs/design/every-order-understood.md, O3): the guns,
+ * quarters, the grapnels and boarders, the boats, the signals to a boat, the sails worked by hand,
+ * and the question to the watch about a vessel. One reader for each kind, with slot readers for a
+ * side, a shot, an aim, a boat, a topsail group and a target.
+ *
+ * They were matched by fixed lists of phrases in src/cli/deck.ts, ahead of the order parser. They
+ * are read here first for the same reason: when one of them reads the clause whole, it is the
+ * order, as it was before (`parseClause` in lexicon.ts). Like every lexicon frame, a reader takes
+ * the clause only if it accounts for every word in it; anything else goes to the tiers above.
+ */
+import type { DeckIntent } from "../orders/directive.ts";
+import type { GunSide, ShotKind } from "../ship/guns.ts";
+import type { Aim } from "../crew/laying.ts";
+import type { ShiverGroup } from "../orders/deck.ts";
+import { herVessel, type ParseContext } from "./context.ts";
+import { parseMark } from "./slots.ts";
+
+const SHIVER_GROUPS: readonly ShiverGroup[] = ["fore", "main", "mizzen", "spanker"];
+
+/** The words of a normalised clause, without "the". */
+const wordsOf = (text: string) => text.split(" ").filter((w) => w && w !== "the");
+
+const GRAPPLE_WORDS = ["grapple", "grapple her", "grapple hoy", "throw grapnels", "grapnels away", "away grapnels", "heave grapnels"];
+const BOARD_WORDS = ["boarders away", "away boarders", "boarders", "send boarders", "send away boarders"];
+/** Asking after the boarders: no order to board, and none to lay her aboard (the user's journals; A7). */
+const MUSTER_WORDS = ["prepare boarders", "prepare to board", "stand by to board", "stand by boarders", "boarders stand by", "muster boarders",
+  "ready boarders", "call boarders", "make ready boarders", "make ready to board", "get boarders ready", "boarders make ready", "boarders ready"];
+/** "Shiver the topsails": all three ("three" is a figure once normalised). */
+const TOPSAILS_WORDS = ["topsails", "all topsails", "3 topsails", "all 3 topsails", "her topsails"];
+const TOPSAILS: ShiverGroup[] = ["fore", "main", "mizzen"];
+const CAST_OFF_WORDS = ["cast off", "cast her off", "let go grapnels", "cast off grapnels", "let her go"];
+const QUARTERS_WORDS = ["beat to quarters", "clear for action", "clear ship for action", "beat to quarters and clear for action", "clear for action and beat to quarters", "all hands to quarters", "to quarters"];
+const RETREAT_WORDS = ["beat retreat", "secure from quarters", "stand down from quarters", "beat retreat and secure from quarters"];
+
+/** The boats by the names the captain may use, to their ids in the ship's class. */
+const BOAT_WORDS: Record<string, string> = {
+  cutter: "first-cutter", "first cutter": "first-cutter", "second cutter": "second-cutter",
+  launch: "launch", barge: "barge", pinnace: "pinnace", "jolly boat": "jolly-boat", jolly: "jolly-boat",
+};
+/** The ways of ordering a boat out or in, with `*` where her name goes. */
+const HOIST_OUT_FRAMES = ["hoist out *", "hoist * out", "out *", "get * out", "get out *", "lower *", "lower away *", "hoist * over side"];
+const HOIST_IN_FRAMES = ["hoist in *", "hoist * in", "in *", "get * in", "get in *", "hoist * aboard", "hoist * inboard", "recover *"];
+/** Sending a boat away under her own officer, and calling her back. */
+const AWAY_FRAMES = ["away *", "* away", "away * lead us", "away * and lead us", "* lead us", "send * away", "send away *", "send * ahead", "send * on ahead", "cast off *"];
+const RECALL_FRAMES = ["recall *", "call * back", "call back *", "bring * back", "bring back *", "* return", "* come back", "* come alongside"];
+// The captain's own signals to a boat away (the-boat-ahead.md, G4).
+const ANSWER_WORDS = ["answer it", "answer her", "answer her signal", "answer signal", "answer that signal", "answer cutter", "answer cutter's signal", "answer cutters signal",
+  "make answering pendant", "hoist answering pendant", "answering pendant"];
+const REPEAT_WORDS = ["repeat", "repeat it", "repeat signal", "ask her to repeat", "ask her to repeat it", "ask cutter to repeat", "ask cutter to repeat it", "make her repeat it",
+  "have her repeat it", "ask for signal again", "ask her for signal again", "signal not understood", "make interrogative", "hoist interrogative"];
+
+/** "hoist the cutter out" (its words, without "the") → the cutter's id, if the words fit one of the frames. */
+function boatIn(said: string, frames: string[]): string | null {
+  for (const [name, id] of Object.entries(BOAT_WORDS)) if (frames.some((f) => f.replace("*", name) === said)) return id;
+  return null;
+}
+
+/** "Spill the sails", and the other ways of saying it (the rest of the words after the verb). */
+const EVERY_SAIL = ["sails", "everything", "all", "all sails", "every sail", "her"];
+
+// ---- The guns ----
+
+const GUN_SIDES: Record<string, GunSide> = { starboard: "starboard", larboard: "larboard", port: "larboard" };
+/** Words that add nothing to an order to the guns: "run out all your great guns". */
+const GUN_FILL = new Set(["your", "our", "all", "great", "greatguns"]);
+const GUN_NOUNS = new Set(["guns", "battery", "broadside", "greatguns"]);
+type GunWork = "cast-loose" | "run-out" | "secure";
+const GUN_VERBS: [string[], GunWork, boolean][] = [ // the words, the work, and whether the guns must be named
+  [["cast", "loose"], "cast-loose", false], [["run", "out"], "run-out", false], [["secure"], "secure", true], [["house"], "secure", true],
+];
+
+/** A side named first among the words, taken off them. */
+function takeSide(rest: string[]): GunSide | undefined {
+  return rest[0] && GUN_SIDES[rest[0]] ? GUN_SIDES[rest.shift()!] : undefined;
+}
+/** The guns named: "the guns", "the great guns", "the battery"; taken off the words. True if any were named. */
+function takeGuns(rest: string[], broadside = true): boolean {
+  let named = false;
+  while (rest[0] && ((GUN_NOUNS.has(rest[0]) && (broadside || rest[0] !== "broadside")) || (rest[0] === "great" && rest[1] === "guns"))) { named = true; rest.shift(); }
+  return named;
+}
+const withSide = <T extends object>(o: T, side?: GunSide) => (side ? { ...o, side } : o);
+
+/** "cast loose your guns", "run out the starboard battery", "house the guns". */
+function readGuns(words: string[]): DeckIntent | null {
+  for (const [verb, work, named] of GUN_VERBS) {
+    if (verb.some((w, i) => words[i] !== w)) continue;
+    const rest = words.slice(verb.length).filter((w) => !GUN_FILL.has(w) || w === "greatguns");
+    const side = takeSide(rest);
+    const noun = takeGuns(rest);
+    if (rest.length || (named && !noun)) return null;
+    return withSide({ kind: "guns" as const, work }, side);
+  }
+  return null;
+}
+
+/** The kinds of shot as a captain names them. */
+const SHOT_WORDS: Record<string, ShotKind> = {
+  round: "round", "round shot": "round", roundshot: "round", ball: "round",
+  double: "double", "double shot": "double",
+  bar: "bar", "bar shot": "bar", chain: "chain", "chain shot": "chain",
+  grape: "grape", "grape shot": "grape", grapeshot: "grape",
+  canister: "canister", "canister shot": "canister", case: "canister", "case shot": "canister",
+};
+/** Fresh powder named: "with fresh powder", "fresh charges", "with fresh cartridges". */
+const FRESH = /^(?:with )?fresh(?: powder| charges?| cartridges?)?$/;
+
+/**
+ * "load", "load the starboard guns with grape", "load with round shot", "double shot your guns";
+ * "reload with fresh powder", "draw the charges and reload", "draw and reload the guns".
+ */
+function readLoad(words: string[]): DeckIntent | null {
+  const drawn = words[0] === "draw" ? drawWords(words) : null;
+  if (drawn) return drawn;
+  const doubled = words[0] === "double" && words[1] === "shot";
+  if (words[0] !== "load" && words[0] !== "reload" && !doubled) return null;
+  const rest = words.slice(doubled ? 2 : 1).filter((w) => !GUN_FILL.has(w) || w === "greatguns");
+  const side = takeSide(rest);
+  const noun = takeGuns(rest);
+  if (doubled) return noun && !rest.length ? withSide({ kind: "load" as const, shot: "double" as const }, side) : null;
+  const said = rest.join(" ");
+  if (FRESH.test(said)) return withSide({ kind: "load" as const, fresh: true as const }, side);
+  if (rest[0] === "with") rest.shift();
+  const shot = rest.join(" ");
+  if (shot && !SHOT_WORDS[shot]) return null;
+  return withSide({ kind: "load" as const, ...(shot ? { shot: SHOT_WORDS[shot] } : {}) }, side);
+}
+
+/** "draw the charges and reload", "draw and reload the starboard guns", "draw the stale charges and load fresh". */
+function drawWords(words: string[]): DeckIntent | null {
+  const said = words.join(" ");
+  const m = /^draw (?:(?:your |all |our )*(?:old |stale |sea |damp )?(?:charges?|powder|cartridges?|guns) )?and (?:re)?load(?: (.*))?$/.exec(said);
+  if (!m) return null;
+  const rest = (m[1] ?? "").split(" ").filter((w) => w && !GUN_FILL.has(w));
+  const side = takeSide(rest);
+  takeGuns(rest);
+  const tail = rest.join(" ");
+  if (tail && !FRESH.test(tail)) return null;
+  return withSide({ kind: "load" as const, fresh: true as const }, side);
+}
+
+/** "as they bear", and the other ways of saying it, after the order to fire. */
+const AS_THEY_BEAR = /^as (?:they|you|we|guns|your guns|our guns|she|it|each gun|they come to|you come to) (?:bear|bears)$/;
+const CEASE_WORDS = ["cease firing", "cease fire", "hold your fire", "hold fire", "stop firing", "check your fire"];
+const AIM_WORDS: Record<string, Aim> = { hull: "hull", low: "hull", rigging: "rigging", rig: "rigging", masts: "rigging", spars: "rigging", sails: "rigging", high: "rigging" };
+const HER = new Set(["her", "she", "it", "them", "target"]);
+
+/** The target named ("on the cask", "at her"): its id, "her" for the guns' target, or null if the words name nothing in sight. */
+function readTarget(name: string, ctx: ParseContext): string | "her" | null {
+  if (HER.has(name)) return "her";
+  return parseMark(name, ctx) ?? watchNames(ctx)[name] ?? null;
+}
+
+/**
+ * "fire as they bear", "fire on the cask as they bear", "fire the great guns as they bear", "open fire",
+ * "fire at her", "fire the starboard broadside", "fire a broadside at the hoy", "give her a broadside".
+ */
+function readFire(words: string[], ctx: ParseContext): DeckIntent | null {
+  const said = words.join(" ");
+  if (CEASE_WORDS.includes(said)) return { kind: "cease-fire" };
+  if (words[0] === "aim" || words[0] === "point") {
+    const rest = words.slice(1).filter((w) => w !== "at" && w !== "for" && w !== "her" && w !== "your" && w !== "guns");
+    return rest.length === 1 && AIM_WORDS[rest[0]!] ? { kind: "aim", aim: AIM_WORDS[rest[0]!]! } : null;
+  }
+  let rest: string[];
+  let given: string | null = null; // the target, after "give"
+  if (words[0] === "fire") rest = words.slice(1);
+  else if (words[0] === "open" && words[1] === "fire") rest = words.slice(2);
+  else if (words[0] === "commence" && words[1] === "firing") rest = words.slice(2);
+  else if (words[0] === "give") {
+    // "give her a broadside", "give the hoy the starboard broadside": the vessel, then the broadside.
+    const at = words.findIndex((w, i) => i > 0 && (w === "a" || w === "broadside" || GUN_SIDES[w] !== undefined));
+    if (at < 2) return null;
+    given = words.slice(1, at).join(" ");
+    rest = words.slice(at);
+    if (!rest.includes("broadside")) return null;
+  } else return null;
+  // The target: after "on", "at", "upon" or "into", up to "as" or the end.
+  let target: string | "her" | null = given === null ? null : readTarget(given, ctx);
+  if (given !== null && target === null) return null;
+  const on = rest.findIndex((w) => w === "on" || w === "at" || w === "upon" || w === "into");
+  if (on >= 0) {
+    if (target !== null) return null;
+    const end = rest.indexOf("as", on);
+    const name = rest.slice(on + 1, end < 0 ? undefined : end).join(" ");
+    target = readTarget(name, ctx);
+    if (target === null) return null;
+    rest = [...rest.slice(0, on), ...(end < 0 ? [] : rest.slice(end))];
+  }
+  rest = rest.filter((w) => !GUN_FILL.has(w));
+  const side = takeSide(rest);
+  takeGuns(rest, false); // "broadside" is the order here, not the guns' name
+  if (rest[0] === "a") rest.shift();
+  const sideAfter = side ?? takeSide(rest);
+  const named = target && target !== "her" ? { target } : {};
+  const tail = rest.join(" ");
+  if (tail === "broadside") return withSide({ kind: "fire" as const, how: "broadside" as const, ...named }, sideAfter);
+  // Firing at will: "as they bear", or with no words left once a target or "open fire" has been said.
+  const opened = words[0] !== "fire" || target !== null;
+  // A side named ("fire the starboard guns as they bear") adds nothing: the guns that bear are the ones that fire.
+  if (AS_THEY_BEAR.test(tail) || (tail === "" && opened)) return { kind: "fire", how: "as-they-bear", ...named };
+  return null;
+}
+
+// ---- The question to the watch ----
+
+/**
+ * The captain's question to the watch about a vessel (docs/design/the-watch-on-vessels.md, V3),
+ * with `*` where her name goes. No order: it is answered at once and changes nothing.
+ */
+const MAKE_OF_FRAMES = ["what do you make of *", "what do you make *", "what make you of *", "how does * bear", "how bears *", "where is *", "where away is *",
+  "where away *", "what is * doing", "what is * about", "how does * head", "how is * heading", "what is * steering", "what course is * steering", "how fast is *",
+  "how fast is * going", "what speed is * making", "what is * making", "what is *'s course", "what is *'s speed", "what is *'s course and speed", "*'s course and speed",
+  "* course and speed", "course and speed of *"];
+/** "Her", when one vessel is the matter in hand. */
+const HER_WORDS = ["her", "she", "that vessel", "vessel"];
+
+/** The vessels the watch knows by name: from the context's watch, else the vessels in sight. */
+function watchNames(ctx: ParseContext): Record<string, string> {
+  if (ctx.watch) return ctx.watch.names;
+  const names: Record<string, string> = {};
+  for (const id of ctx.vessels ?? []) {
+    const m = ctx.marks.find((x) => x.id === id);
+    if (m) for (const n of [m.name, ...m.aliases]) names[n.toLowerCase().replace(/^the /, "")] = id;
+  }
+  return names;
+}
+
+/** "what do you make of the hoy" → the hoy's id, if the words fit a frame and name a vessel the watch knows (or "her", when one is in hand). */
+function readMakeOf(text: string, ctx: ParseContext): string | null {
+  const said = wordsOf(text.replace(/\bwhat's\b/g, "what is").replace(/\bwhere's\b/g, "where is").replace(/\bhow's\b/g, "how is")).join(" ");
+  const names = watchNames(ctx);
+  const her = ctx.watch ? ctx.watch.her : herVessel(ctx);
+  for (const f of MAKE_OF_FRAMES) {
+    for (const [name, id] of Object.entries(names)) if (f.replace("*", name) === said) return id;
+    if (her) for (const w of HER_WORDS) if (f.replace("*'s", w === "her" ? "her" : `${w}'s`).replace("*", w) === said) return her;
+  }
+  return null;
+}
+
+// ---- The sails by hand ----
+
+/** "shiver the main topsail", "back the mizzen topsail", "fill the sails", "shiver the topsails", "spill". */
+function readTrim(words: string[]): DeckIntent | null {
+  const [verb, ...rest] = words;
+  const after = rest.join(" ");
+  if ((verb === "spill" || verb === "shiver") && (EVERY_SAIL.includes(after) || (verb === "spill" && !rest.length))) return { kind: "trim-sail", work: "spill" };
+  if (verb !== "shiver" && verb !== "fill" && verb !== "back") return null;
+  if (verb === "fill" && EVERY_SAIL.includes(after)) return { kind: "trim-sail", work: "fill" };
+  if (verb !== "back" && TOPSAILS_WORDS.includes(after)) return { kind: "trim-sail", work: verb, groups: TOPSAILS };
+  const group = SHIVER_GROUPS.find((g) => rest[0] === g);
+  if (!group || (verb === "back" && group === "spanker")) return null;
+  if (!["", "topsail", "top sail", "yards", "sail"].includes(rest.slice(1).join(" "))) return null;
+  return { kind: "trim-sail", work: verb, groups: [group] };
+}
+
+/** An order on deck that accounts for every word of the clause, or null. */
+export function readDeck(text: string, ctx: ParseContext): DeckIntent | null {
+  const asked = readMakeOf(text, ctx);
+  if (asked) return { kind: "make-of", vessel: asked };
+  const words = wordsOf(text), said = words.join(" ");
+  if (GRAPPLE_WORDS.includes(said)) return { kind: "grapple" };
+  if (BOARD_WORDS.includes(said)) return { kind: "boarders", what: "away" };
+  if (MUSTER_WORDS.includes(said)) return { kind: "boarders", what: "muster" };
+  if (CAST_OFF_WORDS.includes(said)) return { kind: "cast-off" };
+  if (QUARTERS_WORDS.includes(said)) return { kind: "quarters", beat: "to" };
+  if (RETREAT_WORDS.includes(said)) return { kind: "quarters", beat: "retreat" };
+  if (ANSWER_WORDS.includes(said)) return { kind: "signal", what: "answer" };
+  if (REPEAT_WORDS.includes(said)) return { kind: "signal", what: "repeat" };
+  const guns = readGuns(words) ?? readLoad(words) ?? readFire(words, ctx);
+  if (guns) return guns;
+  const out = boatIn(said, HOIST_OUT_FRAMES), inboard = out ? null : boatIn(said, HOIST_IN_FRAMES);
+  if (out) return { kind: "hoist", way: "out", boat: out };
+  if (inboard) return { kind: "hoist", way: "in", boat: inboard };
+  const away = boatIn(said, AWAY_FRAMES), recall = away ? null : boatIn(said, RECALL_FRAMES);
+  if (away) return { kind: "boat", what: "away", boat: away };
+  if (recall) return { kind: "boat", what: "recall", boat: recall };
+  return readTrim(words);
+}
+
+/** The boats' ids, for checking a directive (reply.ts). */
+export const BOAT_IDS = new Set(Object.values(BOAT_WORDS));
+
+/** Every word the deck orders are made of (for slips of the pen, slips.ts). */
+export function deckLexiconWords(): string[] {
+  const lists = [GRAPPLE_WORDS, BOARD_WORDS, MUSTER_WORDS, TOPSAILS_WORDS, CAST_OFF_WORDS, QUARTERS_WORDS, RETREAT_WORDS, HOIST_OUT_FRAMES, HOIST_IN_FRAMES,
+    AWAY_FRAMES, ANSWER_WORDS, REPEAT_WORDS, RECALL_FRAMES, EVERY_SAIL, CEASE_WORDS, Object.keys(BOAT_WORDS), SHIVER_GROUPS, Object.keys(SHOT_WORDS),
+    ["shiver", "spill", "fill", "back", "topsail", "yards", "sail", "cast", "loose", "run", "out", "secure", "house", "guns", "battery", "load", "reload",
+      "fire", "broadside", "aim", "as", "they", "bear", "bears", "great", "fresh", "powder", "charges", "draw", "open", "commence", "firing"]];
+  return lists.flat().flatMap((p) => p.split(" ")).filter((w) => /^[a-z]+$/.test(w));
+}

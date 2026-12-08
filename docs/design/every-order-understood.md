@@ -428,3 +428,43 @@ lieutenant's inquiry (finding kind `run-out`), whose proposal is the `OrderSpec`
   at quarters now empty them in their fixture where they need it. Two statistical tests now
   average three seeds (`fall-of-shot.test.ts`, the crack crew's closing estimates; `engaged` takes
   a `seed`).
+
+### O3 (2026-12-07)
+
+- **The kinds.** `DeckIntent` in `src/orders/directive.ts`: `quarters`, `guns`, `load` (with
+  `fresh` for the new order), `fire` (with `target`), `aim`, `cease-fire`, `grapple`, `cast-off`,
+  `boarders` (away or muster), `hoist`, `boat`, `signal`, `make-of`, `trim-sail`. `DECK_KINDS` and
+  `isDeckIntent` list them. `compileIntent` refuses them, because they never enter a sequence.
+- **The lexicon.** `src/command/deck-lexicon.ts`, `readDeck(text, ctx)`: one reader for each kind,
+  with slot readers for a side, a shot, an aim, a boat, a topsail group and a target. It holds every
+  phrase `deck.ts` accepted, read from the normalised clause (so "top-sail" is "top sail", and
+  "three topsails" is "3 topsails"). `parseClause` tries it **first**: a deck order that reads the
+  clause whole is the order, as when `deck.ts` read the line before the parser. Without that,
+  "the cutter, come alongside" would read both as recalling the cutter and as laying her aboard,
+  and be refused as unclear.
+- **New forms:** a target ("fire on the cask as they bear", "fire greatguns on the cask...", "fire
+  at her", "give the hoy a broadside"); "open fire", "commence firing", "fire the great guns as
+  they bear"; a side named with "as they bear" is accepted and adds nothing; "draw the charges and
+  reload", "reload with fresh powder" (`reloadFresh` in `guns.ts`). The normaliser strips "tell the
+  gunner to", "have the first lieutenant", "gunnery officer," and the like (`TOLD` and `ADDRESS` in
+  `normalise.ts`); "first lieutenant" maps to that role.
+- **The context** gains `gunTarget` (what the guns are laid on) and `watch` (the vessels the watch
+  knows by name, in sight or not, and the vessel "her" means in a question). Neither enters
+  Jev's questions or the model's situation, so no recording changed.
+- **The session** carries out the deck intents of a directive at once (`deckActs`,
+  `carryOutDeck`) and compiles the rest of the sequence as before. They do not close an open
+  question and do not resume the clock, as before. The journal records them as kind `order`, tier
+  `lexicon`. A line the deck reader takes is never read as a belay ("stop firing" is the guns').
+- **A named target that is not the one laid on** is answered "We're laid on the cask, sir.", and
+  with nothing laid on, "The guns have no orders to engage the brig, sir."
+- **The fixture** gains 47 deck groups (section `deck`) holding every phrase `deck.ts` accepted,
+  the user's three journal lines, and held-out lines for Jev. "Beat to quarters", "fire as she
+  bears", "prepare boarders" and "stand by to board" left the trap group, and "back the main
+  topsail" left heave-to (it is the deck's). Two lines stay in the trap group until the model
+  learns the deck orders (O5): "have the boarders stand by" and "get the boarders ready to go over",
+  whose recorded model answer is a refusal.
+- **Not done:** sides named by the wind ("the lee guns", "the engaged side"). The make-of question
+  is a deck intent answered at once, not yet a `query` reply kind.
+- `test/command/coverage.test.ts`: every `IntentKind` has active fixture groups with lexicon lines;
+  the type checker keeps its list complete. `test/cli/deck-orders-parsed.test.ts`: the user's
+  three lines, the wrong target, fresh powder, a sequence, "stop firing". Golden: all 12 unchanged.

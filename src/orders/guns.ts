@@ -346,6 +346,28 @@ export function loadWith(world: World, shot?: ShotKind, side?: GunSide, v: Vesse
 }
 
 /**
+ * "Draw the charges and load fresh" (every-order-understood.md, O3): each gun holding a stale charge
+ * has it drawn and is loaded again with the shot it holds, from fresh powder. While her officers are
+ * skilled, clearing for action has done it already, and the answer is that every charge is fresh.
+ */
+export function reloadFresh(world: World, side?: GunSide, v: Vessel = ours(world)): { ok: true; seconds: number; drawn: number } | Exclude<LoadAnswer, { ok: true }> | { ok: false; why: "fresh already" } {
+  const guns = ready(world, v, side);
+  if (!Array.isArray(guns)) return guns;
+  const st = ensureGuns(v);
+  const stale = guns.filter((g) => { const s = st.state[g.id]!; return s.loaded && !s.loaded.fresh; });
+  if (!stale.length) return { ok: false, why: "fresh already" };
+  if (!hasPowder(st)) return { ok: false, why: "no powder" };
+  for (const g of stale) {
+    const s = st.state[g.id]!;
+    s.shot = s.loaded!.shot;
+    s.loaded = null;
+    s.load = true;
+    if (ORDER[s.want] < 1) s.want = "cast-loose";
+  }
+  return { ok: true, seconds: estimate(world, v, st, stale), drawn: stale.length };
+}
+
+/**
  * She is cleared for action (quarters.ts): every gun is cast loose, and the officers of the quarters,
  * skilled for now, draw the stale charges and load fresh from the ship's own magazine, so no day's
  * issue pays for it (every-order-understood.md, section 3; an unskilled officer would leave them in,

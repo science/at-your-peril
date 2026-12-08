@@ -70,9 +70,11 @@ What this buys:
 Every order to the ship or to her people is understood by this layered parser: the offline
 lexicon, then Jev, then Claude. No order is matched by a fixed list of phrases anywhere else,
 in the session or in `src/cli/deck.ts`. The orders on deck (the guns, quarters, the boarders,
-the grapnels, the boats, the signals, shivering and filling) were built as fixed phrases and
-are being moved into the parser by `every-order-understood.md`. Until that is built they are
-the exception, and no other is to be added.
+the grapnels, the boats, the signals, shivering and filling) were built as fixed phrases. Since
+`every-order-understood.md` O3 they are `Intent` kinds (`DeckIntent` in `src/orders/directive.ts`)
+read by the lexicon (`src/command/deck-lexicon.ts`, tried before the other frames, as they were
+read before the parser) and carried out at once by `carryOutDeck` in `src/cli/deck.ts`, which
+keeps only their answers. O4 and O5 teach them to Jev and Claude.
 
 A new order is not finished until it has all of these:
 

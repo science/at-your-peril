@@ -38,8 +38,18 @@ loaded behind shut ports, waiting for the word to run out.
 - `secure your guns` (or `house the guns`, `secure the starboard battery`). The guns are run in,
   the ports shut, and each gun lashed against the side. A minute and a half.
 
+- `draw the charges and reload` (or `reload with fresh powder`, `reload the starboard guns with
+  fresh powder`). Any gun holding a stale charge has it drawn and is loaded again from fresh
+  powder. Clearing for action does this already, so the answer is usually "All the guns are
+  loaded with fresh powder already, sir." Before quarters: "The gunner draws the sea charges and
+  loads fresh as she clears for action."
+
 Name a side (`starboard`, `larboard`, or `port` for larboard) to work only that side's guns.
 Without one, both sides are worked.
+
+These are orders like any other: you may give them in your own words, and through an officer
+("tell the gunner to run out the guns", "Mr Hale, fire as they bear"). The words above are the
+ones the game reads without help; with keys present, other wordings go to Jev and Claude.
 
 ## Loading
 
@@ -71,7 +81,8 @@ wad. Then it is run out, and pointed and fired (firing comes next).
 
 ## Firing
 
-- `fire as they bear` (or `fire as you bear`). The standing order, as Broke gave it: each gun fires
+- `fire as they bear` (or `fire as you bear`, `open fire`, `fire on the cask as they bear`, `fire
+  the great guns as they bear`). The standing order, as Broke gave it: each gun fires
   as soon as it is loaded, run out and pointed and she lies in its arc. Give it early, before she
   is in position: it stands until you cease firing. "Fire as they bear, aye aye, sir. No gun bears
   on her yet," if guns are run out and none bears.
@@ -86,7 +97,10 @@ wad. Then it is run out, and pointed and fired (firing comes next).
   broadside goes once they are all out. Not at quarters, he offers to beat to quarters instead.
 - `aim at her rigging` (or `aim high`, `aim at her masts`) and `aim at her hull` (or `aim low`, the
   default).
-- `cease firing` (or `cease fire`, `hold your fire`).
+- `cease firing` (or `cease fire`, `hold your fire`, `stop firing`).
+- **The target.** The guns fire at what they are laid on: the cask at the mark, or the ship
+  engaged. Naming it is fine ("fire on the cask"); naming another is answered "We're laid on the
+  cask, sir."
 
 The guns need something to fire at. The great-guns exercise gives them a mark (below), and the
 sham fight will give them a ship; without one, "There's nothing to fire at, sir."
