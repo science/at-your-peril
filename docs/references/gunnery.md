@@ -399,10 +399,14 @@ sea-service".
 
 ### 4.6 Time to clear for action
 
-- **Not found.** I found no period figure in the sources read. The game's own figure, ten minutes
+- **Not found in the first reading.** The game's own figure, ten minutes
   (`docs/design/quarters.md`), is marked there as a placeholder. Broke's surprise exercise (above)
   had only two guns' crews clear and fire, which suggests it was meant to be quick, but Brighton gives
   no time.
+- **Found later (2026-12-07, section 4.9):** Glascock (1836), vol. II p. 267: "A frigate should be
+  perfectly prepared in five or six minutes at most"; a ship of the line not in "less … than a
+  quarter of an hour". USN *Ordnance Instructions* (1866), art. 203: fire "could be commenced in
+  three minutes from the beat of drum, the guns being secured for sea" (loaded).
 
 ### 4.7 Roll and heel
 
@@ -445,6 +449,75 @@ sea-service".
   broadside battery".
 
 ---
+
+### 4.9 The guns at quarters, and the times of the drill's steps (researched 2026-12-07)
+
+For `docs/design/every-order-understood.md`. Read from the archive.org and Gutenberg copies.
+
+**The guns were kept loaded at sea.** Prudent officers drew the charge and loaded fresh before an
+action, and at least one ship shotted her guns only after clearing for action.
+
+- Douglas, *Treatise on Naval Gunnery*, 2nd edn 1829, p. 150, art. 122: "As the guns ought always
+  to be loaded when the ships are out of harbour, the Exercise begins according to this
+  supposition." The same for carronades, p. 164.
+- Glascock (1836), vol. II p. 33: "Guns should never be kept shotted in port." Vol. II pp. 41-42,
+  "Re-loading the Guns": before action the gunner should re-load the guns; "The first broadside is
+  half the battle." (The lead-in may be paraphrased.)
+- Falconer (1780), ENGAGEMENT: the gunner examines the guns "to see that their charges are
+  thoroughly dry and fit for execution", which assumes them loaded.
+- Leech, *Thirty Years from Home* (1843), ch. VI, the *Macedonian*, 1812: the guns "were released
+  from their confinement", and later "The guns were shotted; the matches lighted".
+- USN *Ordnance Instructions* (1866), art. 203: "It is customary to keep the guns of the Battery
+  loaded at sea".
+- Masefield, *Sea Life in Nelson's Time* (1905, secondary): "The guns at sea were invariably kept
+  loaded, but the charges were frequently drawn."
+
+**The ports went up as the guns were cast loose,** before loading and running out, where the
+sources say anything.
+
+- USN (1866), art. 206: under "Cast Loose and Provide", the "portlid unbarred ready for tricing up,
+  or half ports taken out"; art. 216, the tacklemen help trice up the port in the same step.
+- Masefield, ch. VII: the crews "cast their guns loose from their lashings, struck their ports
+  open"; later the order "that the guns should be loaded and run out".
+- Falconer, ENGAGEMENT: silent on the lids: "The whole artillery … is run out at the ports".
+- Lower-deck ports were kept shut in a seaway (Douglas 1829, p. 176); not a frigate's main deck.
+  Keeping the ports shut to hide the guns until the last moment is plausible as a captain's choice
+  (inference; no source).
+- A housed gun is "run in clear of the port", the muzzle "against the side above the port" (Smyth,
+  1867, HOUSED), so once cast loose it still has to be run out. Boyd (1860), p. 365, allows guns
+  secured "square on the ports", which may be why Douglas's exercise (1829, pp. 153-4) goes from
+  casting loose straight to priming and pointing.
+
+**Times.** No period source found times running out on its own, for any navy or gun, 1790 to 1870.
+
+- The whole round: Douglas, 5th edn 1860, p. 264 (also 4th edn 1855), HMS *Excellent*, 18 October
+  1838, a 56 cwt 32-pounder at 400 yards: "the time in which all the 11 rounds were fired was 7
+  mins. 10 seconds", about 39 s a round; Dahlgren, *Shells and Shell-Guns* (1857), p. 271: "39
+  seconds for the 32-pdr." Ward (1861), p. 194, and USN (1866), art. 182: a sustained rate of a
+  shot "once in 75 seconds".
+- Loading: Hocker, ISBSA 14 proceedings, p. 197, a live-firing replica of the *Vasa*'s 24-pounder:
+  "The actual loading time is only about 30 seconds." Douglas (1829), p. 128: ramming a tight wad
+  can "take up two or three minutes", a needless waste.
+- To windward: USN (1866), art. 222: "If to windward, 2d Captain heaves up Carriage fully on Roller
+  Handspike", and two more men on the side tackles; to leeward the gun "will rush out violently
+  unless prevented". Douglas (1860), pp. 532-5: handspikes under the axletree "to diminish the
+  friction in running out".
+- **Inference, running out.** In a 39-second round, after some 30 s of loading, fewer than 10 s
+  are left for running out, pointing and firing. A 2-ton gun rolls about a metre; the side tackles
+  give 8 to 10 men far more pull than it needs, even at 8 to 10 degrees of heel.
+
+**Figures recommended for the model (inference, not sourced):**
+
+- running out, an average crew, level: about 15 s (10 to 20), and about 5 s more to trice up a
+  shut port; to windward heeled 5 to 10 degrees, 25 to 30 s; at 15 degrees or more, about 45 s; a
+  crack crew about 8 s level and 15 s to windward;
+- casting loose (lashings, tompion, tackles, gear laid by, port opened): about 90 s for an average
+  crew, 45 s for a crack one, every gun at once;
+- loading from empty: about 45 s for an average crew, 25 to 30 s for a crack one.
+
+Leads not read: Lavery, *Nelson's Navy*; "The gunnery at Trafalgar: Training, tactics or
+temperament?" (*Journal for Maritime Research*, 2005); the RN *Manual of Gunnery* (1880); the
+*Boy's Manual of Seamanship and Gunnery* (1871).
 
 ## 5. Vocabulary and who did what
 

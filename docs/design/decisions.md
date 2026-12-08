@@ -31,6 +31,27 @@ settled questions.
   5.93 knots at the pause became 4.59, and the overrun of 70 m became none.
 - **The watch has its own help topic,** `help watch`. The topic `station` is at the 45 lines a
   topic may have.
+## 2026-12-07 (every order through the parser: the user's direction)
+
+From the user's session of the great guns at a mark that evening, in which "fire on the cask as
+they bear" was refused three times (`every-order-understood.md`, proposed and not built).
+
+- **Every order to the ship or her people goes through the layered parser** (lexicon, Jev,
+  Claude). No order is matched by a fixed list of phrases. A new order is not finished until it
+  has an `Intent`, a lexicon frame, fixture lines in every tier, a Jev verb, the model's kind and
+  a live re-record (`command-system.md`, "Every order goes through the parser"). Why: the orders
+  on deck were built as exact phrases in `src/cli/deck.ts`, and the parser's tiers were told to
+  refuse them as "not about sailing". A captain who adds a target or says "as the guns bear" was
+  refused, and the model's refusal invented a "gunnery officer". This reverses the choice, made
+  when there were no guns, that gunnery, quarters, boarders and signals were not the parser's.
+- **The user's understanding of the drill, checked against the sources** (`gunnery.md` section
+  4.9): at quarters the guns are cast loose and loaded, with the ports shut; "run out your guns"
+  opens the ports and hauls them out, in about 90 seconds. The sources agree that the guns were
+  loaded (kept loaded at sea, always) and that running out is its own step. They put the ports up
+  as the guns are cast loose, and running out at seconds, not 90 (about 15 for an average crew on
+  a level deck). The plan's decisions 2 to 4 are open.
+- **An order to fire with no gun run out is answered with the remedy:** the first lieutenant
+  says the guns are not run out and offers to run them out.
 
 ## 2026-12-07 (the watch on vessels: the user's decisions, ahead of the plan's go-ahead)
 

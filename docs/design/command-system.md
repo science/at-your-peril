@@ -65,6 +65,34 @@ What this buys:
 
 ## Part 1: Understanding
 
+### Every order goes through the parser (the rule; the user, 2026-12-07)
+
+Every order to the ship or to her people is understood by this layered parser: the offline
+lexicon, then Jev, then Claude. No order is matched by a fixed list of phrases anywhere else,
+in the session or in `src/cli/deck.ts`. The orders on deck (the guns, quarters, the boarders,
+the grapnels, the boats, the signals, shivering and filling) were built as fixed phrases and
+are being moved into the parser by `every-order-understood.md`. Until that is built they are
+the exception, and no other is to be added.
+
+A new order is not finished until it has all of these:
+
+1. its `Intent` kind (`src/orders/directive.ts`), compiled to an `OrderSpec` or carried out at
+   once;
+2. a lexicon frame with slot readers (`src/command/lexicon.ts`) that takes the order with its
+   ordinary fillers and modifiers, not a single phrasing;
+3. a group in the commands fixture with `lexicon`, `jev` and `model` lines, and trap lines that
+   look alike and mean something else;
+4. a Jev verb option (`VERB_OPTIONS` in `src/command/jev.ts`), with its values read in code
+   (`decide.ts`);
+5. its kind and fields in the model's schema and prompt (`src/command/model.ts`);
+6. a live re-record of the recordings (`./scripts/test.sh live`);
+7. its help topic and player guide page.
+
+The game's own controls are not orders given aboard and stay typed commands: help, status and
+the other reports, pause, resume, go, next, wait, the time rates, autopause, dev, record, quit,
+and the working-up board's commands. Answers to an officer's question have their own reader
+(`src/command/replies.ts`, offline then Jev).
+
 ### The Directive (the order as the game understands it)
 
 The Directive is the typed form of an order. It follows the "five Ws" used by C-BML, a NATO
