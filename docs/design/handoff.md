@@ -232,7 +232,9 @@ work" below, D7 to D11 in the log's entry of 2026-12-07.
 - **The opposing captain's corpus (P7's gate):** approval for the paid Jev run over its 317
   situations (`LIVE_JEV=1 npx tsx src/cli/captain-corpus.ts jev`, 634 requests, a few cents), and
   perhaps Claude over the ones Jev is unsure of (a few dollars); then `review` writes the close
-  calls to `docs/review/captain-labels.txt` for labelling. Jev commands the *Circe* live
+  calls to `docs/review/captain-labels.txt` for labelling. And the matches with the crews swapped
+  (`docs/review/matches-swapped.txt`): the smart *Circe* still loses seven of eight, partly because
+  "ruled beaten" is a share of each complement; whether the crews' skill should weigh more. Jev commands the *Circe* live
   (`--live-captain`) only once the labels say it is good enough.
 
 ## The order of work

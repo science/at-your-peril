@@ -221,6 +221,10 @@ are fair game.
   (`LIVE_JEV=1`) and `claude` (`LIVE_GM=1`) are paid and need the user's approval; `review` writes
   `docs/review/captain-labels.txt`. `npm start sham-fight -- --live-captain` has Jev and Claude
   command the *Circe* (paid; gated on the labels).
+- `npx tsx src/cli/match.ts [--pairing coded|swapped] [--seeds 1-8] [--write]`: sham fights between
+  the captains (`the-opposing-captain.md`, P8), each ship coded or live, reported side by side;
+  `--write` keeps them in `docs/review/matches-<pairing>.txt`. `jev-circe` and `jev-both` are paid
+  (`LIVE_JEV=1`, the user's approval).
 - `npm run trials [-- cutter]`: sea-trials report for the Apollo class (or the cutter) against
   its targets, with a polar.
 - `npx tsx src/trials/calibrate.ts [apollo|cutter] [iterations]`: refit a class's hull and rig

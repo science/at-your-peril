@@ -487,6 +487,22 @@ Each step follows the red/green cycle, ends with a green suite and lands.
   the user's labels. Claude over the situations where Jev is unsure is a few dollars more. The
   thresholds `STILL_RIGHT`, `JEV_SURE` and `NONE_FITS` stay ESTIMATES until then.
 - **P8, the coded matches.** The match script; coded against coded in the suite.
+  **As built (2026-12-07):** `src/cli/match.ts` (`codedMatch`, `liveMatch` with `onlyFor` to give a
+  live mind only the ships named, `matchLines`, `summaryLines`; `--pairing coded|swapped|jev-circe|
+  jev-both`, `--seeds`, `--write` to `docs/review/matches-<pairing>.txt`). The live pairings refuse
+  without `LIVE_JEV=1`. Test `test/cli/match.test.ts`: the coded pairing on seed 1 ends, with no
+  fouls or touches, the same each time; a live mind is asked only for its ships. **Results, eight
+  seeds:**
+  - **Coded against coded:** the *Circe* ruled beaten in all eight, between 08:36 and 08:58; the
+    Apollo loses 22 men on average to her 75. No fouls, no touches. Par is sensible.
+  - **Crews swapped** (a raw Apollo, a smart *Circe*): the *Circe* is still ruled beaten in seven
+    of eight; the Apollo loses 53 men on average, the *Circe* 65. The result does not turn over, as
+    the plan said it should. Two causes are plain in the reports: "ruled beaten" is a share of each
+    ship's complement (the Apollo's 264 against the *Circe*'s 215), so equal losses beat the *Circe*
+    first (seed 1: 61 Apollo, 72 *Circe*, and she is beaten); and the Apollo's broadside is half as
+    heavy again. A third is unexplained: on seed 4 the raw Apollo lost 2 men to the smart *Circe*'s
+    77, firing a like number of rounds. For the user: whether the crews' skill should weigh more,
+    and seed 4 to be looked at in the god view (P9 or P11).
 - **P9, Claude Code plays.** Matches on the harness against the coded captain first, then
   against Jev's once P7's gate is passed; written up for the user.
 - **P10, the paid matches.** The pairings above with Jev and Claude, the measurements of time and
