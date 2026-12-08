@@ -542,3 +542,8 @@ lieutenant's inquiry (finding kind `run-out`), whose proposal is the `OrderSpec`
 - CLAUDE.md: this plan is under Built, and the `deck.ts` exception is gone from the rule.
 - The player guide and help needed no change in O4 to O6: they already gave the orders on deck as
   examples of plain speech, and O3 brought them up to date.
+- **The journal replay reads a line again when the lexicon reads it now** (`src/cli/journal-replay.ts`).
+  It used to apply the journal's stored paid reply to every such line, so the user's great-guns
+  journal still showed the model's old refusals. Replayed now, each of the four firing lines gets
+  "The guns are not run out, sir. Shall I run out the starboard guns?", and "run out the guns"
+  takes twenty seconds. Command logs (`--replay`) still apply every stored reply, so they stay exact.

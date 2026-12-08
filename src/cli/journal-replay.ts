@@ -7,11 +7,13 @@
  *   npx tsx src/cli/journal.ts replay <file> [--every 30] [--from 0] [--extra 0]
  *
  * A line a paid tier understood carries its reply in the journal, and that is applied, so a
- * replay calls no service. The clock's own commands (x5, pause, resume, next, quit) are left
+ * replay calls no service; unless the lexicon reads the line now, when it is read again. The clock's own commands (x5, pause, resume, next, quit) are left
  * out: the journal's times are the clock. Lines that would have stopped the game in normal
  * auto-pause are marked ■. The game is replayed, not the session: if the code has changed since
  * the journal was written, what follows the first difference is what the lines get now.
  */
+import { contextFor } from "../command/context.ts";
+import { interpretOffline } from "../command/interpret.ts";
 import { norm360 } from "../core/angles.ts";
 import { toKnots } from "../core/units.ts";
 import { trackedVessel } from "../orders/tracked.ts";
@@ -73,7 +75,9 @@ export function replayJournal(rows: JournalRow[], opts: ReplayOptions = {}): Rep
   for (const r of rows) {
     runOn(r.t);
     if (CLOCK.test(r.line.trim().toLowerCase())) continue;
-    const out = execute(s, r.line, r.reply, r.answer);
+    // A paid tier's stored reply stands only for words the lexicon still cannot place: a line it reads now is read again.
+    const reply = r.reply && interpretOffline(r.line, contextFor(w)).unresolved ? r.reply : undefined;
+    const out = execute(s, r.line, reply, r.answer);
     say(`${r.t} > ${r.line}`);
     for (const l of out) say(`      ${l}`);
   }

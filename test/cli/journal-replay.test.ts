@@ -33,6 +33,13 @@ describe("replaying a journal", () => {
     expect(r.lines.join("\n")).toMatch(/\[t=30\] hdg \d+° \d\.\d kn \| helm: steer SSW/);
   });
 
+  it("reads a line again when the lexicon reads it now, rather than applying the paid tier's old reply", () => {
+    // Before every-order-understood, the model refused this; the stored refusal must not hide that it is read now.
+    const reply = { kind: "no-order", message: "Begging your pardon, sir, that is not an order I can carry out from the quarterdeck." } as JournalRow["reply"];
+    const r = replayJournal([row(0, "steer 240", { tier: "model", reply })], { every: 30 });
+    expect(r.lines.join("\n")).toMatch(/^0 > steer 240\n {6}Aye aye, sir\./m);
+  });
+
   it("lists what would have stopped the game in normal auto-pause, and runs on after the last line", () => {
     const r = replayJournal([row(0, "sail the course")], { every: 60, extra: 240 });
     expect(r.end).toBe(240);
