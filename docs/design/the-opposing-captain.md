@@ -1,9 +1,10 @@
 # The Opposing Captain: a Mind for the *Circe*
 
-**Status:** proposed 2026-12-07, no go-ahead yet, nothing built. This is gunnery's D9
-(`gunnery.md`, section 6), planned in detail at the user's request. The steps are P0 to P8. It
+**Status:** proposed 2026-12-07, nothing built. The user has answered six of its seven decisions
+(the same day; "Decisions for the user" below) and one is waiting. This is gunnery's D9
+(`gunnery.md`, section 6), planned in detail at the user's request. The steps are P0 to P11. It
 depends on D7 (the *Circe*'s class) and on `people-aboard.md` M3 (commanders). D8 (the umpires'
-rulings) is needed only for the alarms raised by damage, so P0 to P6 can be built beside it.
+rulings) is needed only for the alarms raised by damage, so P0 to P10 can be built beside it.
 
 ## The user's direction (2026-12-07)
 
@@ -14,6 +15,18 @@ rulings) is needed only for the alarms raised by damage, so P0 to P6 can be buil
   must know when to stop and ask Jev whether the plan should change.
 - **He should be capable.** The fight is winnable because his crew is raw, not because he is a
   fool.
+
+And on the first draft of this plan (2026-12-07):
+
+- **When Jev is not confident in its answer, ask Claude.**
+- **Jev may do better with strategic questions put generally,** as a tactics manual would put
+  them: "a wooden sailing frigate is approaching another of equal strength, head-on. Should she
+  steer to windward for the weather gauge; steer to leeward and keep her distance, so that her
+  smoke clears faster and her guns reach farther; or close and board, firing at close range?"
+- **The times to think are guesses,** to be measured.
+- **Calibrate by setting the AIs against each other,** and by Claude Code playing the Apollo
+  against him in simulation. A player should beat him, so Claude Code should. That needs a better
+  way for an agent to see the world and what is going on.
 
 ## How this fits what is decided
 
@@ -164,14 +177,66 @@ An example brief, as Jev would read it:
     The plan in hand: close her, for four minutes. Why we ask: she has borne away and the range is
       opening.
 
+### Two ways to put a question: as doctrine, and as the situation
+
+The user's suggestion: Jev, a quick judge trained on what people write, may answer best when a
+question is put the way tactics are written about, in general terms, rather than as a report of
+this moment. So the questions are split by what they decide.
+
+- **His strategy, asked as doctrine.** How he means to fight: for the weather gauge, from
+  leeward at long range, or to close. It is asked at the start, and again only when something large
+  changes (he is badly hurt, the wind shifts across, the Apollo has plainly out-sailed him). The
+  question is put as a general case built from the facts, with no names:
+
+      A frigate with lighter guns and a raw crew meets a larger frigate with heavier guns and a
+      smart crew, in a moderate breeze. She is to windward, two miles off, and the larger ship is
+      crossing ahead of her. Closing within half a cable is forbidden.
+      Should she:
+      - hold the weather gauge, so that she chooses when and how close to fight;
+      - bear down and close quickly, where her carronades bear and her raw crew can hardly miss;
+      - stand off at long range and fire at the larger ship's rigging, to cripple her.
+
+  Each option says what the period said for it, as the user's example does (the weather gauge
+  chooses the range; to leeward, the smoke clears sooner and the heeled weather guns reach farther;
+  close in, poor gunners hit). An option the exercise forbids, such as boarding, is left out.
+- **His plan, asked as the situation.** What to do now, at each tripwire, with the brief above:
+  the plan in hand, the reason for asking, and the plans that fit his strategy.
+- **Measured, not assumed.** The corpus (P7) puts the same situations both ways, to Jev and to
+  Claude, beside the user's labels. Whichever way agrees better with the labels is used for each
+  kind of question. Both ways may be kept: the doctrine question to set his strategy, the
+  situation to choose his plan.
+
+### When Jev is unsure: ask Claude
+
+- **When:** Jev's confidence in the plan or the strategy falls below a threshold, or its "none of
+  these fits" comes back high. Jev's confidence measures how concentrated its answer is, not
+  whether it is right (`jev.md`), so the threshold is set from the corpus: where Jev's spread
+  answers disagree with the user's labels.
+- **What Claude is asked:** the same brief and the same closed list of options, with the
+  doctrine question too. It answers with a weight for each option, in a fixed form (structured
+  output), and may itself say that none fits, in which case the coded rules decide. The weights
+  are drawn from with his dice, as Jev's probabilities are.
+- **The model:** the one the order parser already calls (`claude-opus-5-5`, `src/command/model.ts`),
+  at low effort, so the answer comes in seconds rather than tens of seconds. The fixed part of the
+  prompt (the rules of the exercise, the doctrine, the form of the answer) is cached. About 2,000
+  tokens in and 300 out: about one and a half cents a call.
+- **Timing:** it fits the think times below. A review allows 30 seconds of game time, and an alarm
+  10. At high time compression the clock waits a few seconds of wall time for Claude, as it waits
+  for a late Jev. How often that happens is one of the measurements.
+- **Recorded** like every other answer, so replays and tests never call it.
+
 ### Answers in time: the game never depends on the network
 
 The rule for time is the first lieutenant's (`first-lieutenant.md`, run time) and the roadmap's
 ("replays with AI in the loop"):
 
 - **A decision is raised at a moment in the game** and takes effect a fixed time later, his time
-  to think: 10 seconds for an alarm and 30 for a review (ESTIMATES). The request goes out when the
-  decision is raised.
+  to think: 10 seconds for an alarm and 30 for a review (ESTIMATES, the user's "worth using as a
+  guess"). The request goes out when the decision is raised.
+- **Measured in the calibration matches (P10):** how long Jev and Claude take in wall time; how
+  often the clock waits at each time compression; and whether the think time changes outcomes (a
+  raking chance gone before he acts, or an alarm answered too late to matter). The figures are then
+  set from what is found.
 - **If the answer is late, the game clock waits for it.** History depends on the game time, never
   on how fast the network was. At high time compression, a 10-second think is a sixth of a second
   of wall time, and Jev answers in about a tenth.
@@ -180,7 +245,8 @@ The rule for time is the first lieutenant's (`first-lieutenant.md`, run time) an
 - **Every answer is recorded in the command log,** filed under a hash of the request, as the
   parser's answers are (`src/command/recorded.ts`). A replay is exact and calls nothing.
 - **With no keys, offline, in tests and in par,** the coded rules answer the same questions, at
-  once and for free. They are also the fallback when Jev is down or says nothing fits.
+  once and for free. They are also the fallback when Jev and Claude are both unavailable or both
+  say nothing fits.
 
 ### Where the code lives
 
@@ -215,7 +281,7 @@ His crew is raw, and the plan makes that count, rather than weakening his judgem
 - **His temperament,** from the day's dice, changes how far he presses (`gunnery.md`, section 6):
   the eager captain closes to a cable and fires at the hull; the careful one would stand off. With
   a raw crew the careful choice is a poor one. Jev weighs it against the brief, and the corpus
-  (P5) shows whether it does so sensibly.
+  (P7) shows whether it does so sensibly.
 
 ## The coded rules (the baseline captain)
 
@@ -259,6 +325,90 @@ The UAT has to show why he did what he did, or a strange choice cannot be judged
 - **The parse journal** records each decision (brief, answers, draw), so `npx tsx
   src/cli/journal.ts` can report them after a session.
 
+## Calibration: the AIs against each other
+
+At the user's direction, the captain is measured by fighting. A match is one sham fight on one
+seed, with each ship commanded by one of: the coded rules, Jev (with Claude when Jev is unsure),
+or Claude Code playing as the player (next section). A script plays a set of seeds for each
+pairing and reports.
+
+The pairings, each over the same eight seeds or more:
+
+- **Coded against coded.** This is par. It must be sensible before anything else is measured.
+- **Jev's *Circe* against the coded Apollo.** The par fight with Jev in command of her. He should
+  lose most of them, and make the coded Apollo work for it.
+- **Jev against Jev.** Both ships by the AI, each with her own crew. The Apollo should nearly
+  always win.
+- **The crews swapped:** a raw Apollo against a smart *Circe*. The result should turn over. If it
+  does not, the crews' skill matters less than it should.
+- **Claude Code's Apollo against Jev's *Circe*** (next section).
+
+What each match reports:
+
+- who was ruled beaten, and when; or the time running out;
+- the men and guns ruled out of action on each side, and the powder spent;
+- fouls (inside half a cable) and touches, which should be none for the AI;
+- each plan he took and for how long; how often he changed plan (dithering);
+- decisions per hour, how many went to Claude, and how many the coded rules took;
+- wall-time latency of each provider, and how long the clock waited;
+- the cost in Jev and Claude.
+
+The results are written into this plan's As built and into `docs/review/` for the user. A paid
+run needs the user's approval, as every live run does. The coded pairing costs nothing and runs
+in the suite as a check (no fouls, par sensible, the result stable on a fixed seed).
+
+## Playing against him: an agent at the helm
+
+The user's test of the whole thing: a player should beat him, and Claude Code should be able to
+play the Apollo and do so. Today an agent cannot really play. The REPL is interactive; the god
+view is a browser page; a journal can be replayed but not continued. So this plan builds a way to
+play from the command line, a move at a time, and a picture of the moment.
+
+### The play harness (`src/cli/play.ts`)
+
+- **A game kept in a file.** `npx tsx src/cli/play.ts new sham-fight --seed 3 --as apollo` starts
+  one and saves its command log.
+- **One move at a time.** `play.ts move <game> "keep station on her lee beam, three cables off"`
+  replays the log (exact, as `--replay` is), gives the orders at the present game time, and runs
+  until something the auto-pause would stop for, or a given time (`--for 2m`). It prints what the
+  player would have read in that time, and saves the log again. Orders go through the parser, as a
+  player's do.
+- **The player's view only.** It prints `status`, the reports and the officers' questions, as the
+  REPL does. It shows nothing of the *Circe*'s commander: not his plan, his tripwires or his
+  decisions. That is the god view's, for afterwards. An agent that saw his mind would not be
+  playing as a player plays.
+- **Deterministic.** The same log and seed give the same game, so a match can be replayed and
+  examined in the god view afterwards.
+
+### A picture of the moment
+
+An agent reading text alone loses the geometry: where she lies, which way each ship heads, where
+the arcs fall. Claude Code reads images, so the harness writes one with each move.
+
+- **The god view itself, captured headless.** The god view is the tool the user does UAT with, so
+  the agent should see what the user sees. The page gains a mode that loads one frame (and the
+  frames before it, for the charts and the tracks) from a file, with no game running. Each move,
+  Chromium captures it as a PNG, as the browser smoke test already does (`./scripts/test.sh viz`,
+  Playwright).
+- **A captain's-eye setting** hides every layer that shows what a player could not know: the
+  enemy's mind panel, his aim point, his pending decision, and the ghost of where her orders will
+  take her. With it, the picture is fair to play from. Without it, the same picture is for review.
+- **Kept with the game:** each move's picture is saved beside the log, so a match can be looked
+  through afterwards, by the agent or the user.
+
+### What Claude Code's matches must show
+
+- Following the rumour's advice (keep the range open, don't let him close or rake), Claude Code
+  should win most seeds: seven of eight is the mark (ESTIMATE, to be agreed with the user once
+  measured).
+- Played badly on purpose (close to a cable and stay there), the Apollo should sometimes lose.
+  Otherwise the AI is too weak to teach anything.
+- Each match is written up: the moves, the pictures at the turning points, what the *Circe* did
+  and why (from the god view after), and anything that looked wrong.
+
+The harness is useful well beyond this plan: any trial can be played by an agent this way, for
+UAT before the user plays.
+
 ## Work breakdown (test-first, in order)
 
 Each step follows the red/green cycle, ends with a green suite and lands.
@@ -274,37 +424,55 @@ Each step follows the red/green cycle, ends with a green suite and lands.
   its success and its assumptions. Tests, one or more per plan, on a fixed seed: close her reaches
   her beam at the range; rake her crosses her stern inside the range and fires; bring to bear turns
   her within a minute; haul off opens the range; no routine ever crosses the half-cable limit.
-- **P3, the tripwires and the coded rules.** Reflexes, alarms and reviews; the rules above.
-  Tests: each tripwire fires on its layout and not on near misses; the coded captain fights a
-  whole sham fight with the Apollo held on a fixed course, never fouls, rakes when offered, and
-  turns when raked.
+- **P3, the tripwires and the coded rules.** Reflexes, alarms and reviews; the strategy and the
+  plan chosen by rules. Tests: each tripwire fires on its layout and not on near misses; the coded
+  captain fights a whole sham fight with the Apollo held on a fixed course, never fouls, rakes when
+  offered, and turns when raked.
 - **P4, the decision in time.** The decision record; its think time; the coded answer when due and
   unanswered; the clock waiting for a live provider; answers in the command log and replayed.
   Tests with a stub provider whose answers arrive late or early: history is the same either way;
   a replay with recorded answers reproduces every frame hash.
-- **P5, Jev.** The brief (`situation.ts`), the questions, the shuffled options, the draw; recorded
-  answers as a fixture. A corpus tool on the first lieutenant's model (`captain-corpus.ts generate
-  | jev | report | review`): situations from seeded fights, put to Jev (paid, very cheap) and to
-  Claude for comparison; the close calls written for the user to label. **Gate:** Jev plays live
-  only after its choices agree with the user's labels well enough, by the user's judgement. The
-  corpus also tunes the coded rules.
-- **P6, the god view and the journal.** His mind panel, the chart layers, the journal lines.
-- **P7, damage alarms** (after D8). The heavy-ruling tripwire, and his own damage in the brief.
-- **P8, the documents.** Help for the player where they meet him (nothing to order him, but the
-  journal report and the god view's panel), the handoff log, the decision log, As built here.
+- **P5, the play harness.** `play.ts` new and move, the player's view only, the log kept. Tests: a
+  game played in three moves gives the same frames as the same orders in one REPL session; nothing
+  of the enemy's commander is printed.
+- **P6, the god view: his mind and the picture.** His mind panel and chart layers; the page's
+  one-frame mode; the captain's-eye setting; the PNG per move. Tests: the frame carries his plan
+  and decisions; the captain's-eye setting leaves out every enemy layer (unit test on the page's
+  store); the browser test captures a picture from a saved game.
+- **P7, Jev and Claude.** The brief and the doctrine question (`situation.ts`), the questions, the
+  shuffled options, the draw; the escalation to Claude with its structured answer; recorded answers
+  as a fixture. The corpus tool on the first lieutenant's model (`captain-corpus.ts generate | jev
+  | claude | report | review`): situations from seeded fights, put both ways to Jev and to Claude;
+  the close calls written for the user to label. **Gate:** Jev plays live only after its choices
+  agree with the user's labels well enough, by the user's judgement. The corpus also sets Jev's
+  confidence threshold and tunes the coded rules.
+- **P8, the coded matches.** The match script; coded against coded in the suite.
+- **P9, Claude Code plays.** Matches on the harness against the coded captain first, then
+  against Jev's once P7's gate is passed; written up for the user.
+- **P10, the paid matches.** The pairings above with Jev and Claude, the measurements of time and
+  cost, the think times set from them. With the user's approval.
+- **P11, damage and the documents** (after D8). The heavy-ruling tripwire and his damage in the
+  brief; the match reports gain the rulings. The handoff log, the decision log, As built here, and
+  the player guide where the player meets him (the journal report, the god view's panel).
 
 ## Cost
 
-About one decision every one to three minutes of fighting: some 20 to 40 in an hour's exercise, at
-about 2,000 tokens each, a third of a cent of Jev in all. The corpus, a few hundred situations, is
-a few cents of Jev and a few dollars of Claude for the comparison. Both are paid runs and need the
-user's approval before they run.
+- **In play:** about one decision every one to three minutes of fighting, some 20 to 40 in an
+  hour's exercise, at about 2,000 tokens each: a third of a cent of Jev in all. If one decision in
+  five goes to Claude, add about ten cents.
+- **The corpus:** a few hundred situations, each put two ways: a few cents of Jev and a few dollars
+  of Claude.
+- **The paid matches:** each pairing over eight seeds is some 300 decisions: a few cents of Jev,
+  and up to a dollar or two of Claude depending on how often Jev is unsure.
+
+Every paid run needs the user's approval before it runs.
 
 ## Risks
 
 - **Jev is a quick judge, not a planner.** It weighs facts well and reasons over several steps
   poorly. Mitigation: code works out every fact, including the geometry and the reach of the guns;
-  Jev only weighs them; the questions are atomic; the plan list is closed.
+  Jev only weighs them; the questions are atomic; the plan list is closed; strategy is asked as
+  doctrine; Claude is asked when Jev is unsure.
 - **He dithers.** A plan changed at every review would make him look foolish. Mitigation: the
   "still right" Noul and a threshold, and a review interval long enough for a plan to work.
 - **A strange choice cannot be judged without seeing why.** Mitigation: the mind panel and the
@@ -317,23 +485,27 @@ user's approval before they run.
 
 ## Decisions for the user
 
-1. **Jev's place.** (Recommended) Jev decides when keys are present, and the coded rules decide
-   offline, in tests and in par, and stand in when Jev fails. Or: Jev always, and no sham fight
-   without keys. Or: coded rules only for now, and Jev with milestone 3.
+Answered by the user, 2026-12-07:
+
+1. **Jev's place:** Jev decides when keys are present, and the coded rules decide offline, in tests
+   and in par. Added by the user: Claude is asked when Jev is unsure ("When Jev is unsure", above).
 2. **Reflexes stay coded:** the half-cable limit, collision and ports awash never wait on Jev.
-   Recommended.
-3. **Time to think:** 10 seconds for an alarm, 30 for a review, a review every 3 minutes, and the
-   clock waits for a late answer. Recommended, as ESTIMATES to tune in play.
-4. **Build his plans from the orders that exist now,** with his own steering to an aim point where
-   no order fits (raking, the weather gauge). Recommended. The alternative brings forward milestone
-   2's orders against a target (step 5) and the master's work as a table (`people-aboard.md`, M4),
-   which is a much larger piece of work. When step 5 lands, its orders replace his own steering.
-5. **The corpus and your labels before Jev fights live** (P5). Recommended: a paid run, a few
-   dollars in all.
-6. **Claude in the loop:** (Recommended) not in the fight, only as the corpus's comparison. Or: an
-   escalation from Jev when "none fits" is high, within the 30-second think.
-7. **His crew:** raw at both sails and guns ("all lubbers"), with an average captain and master.
-   Recommended, from the user's direction.
+3. **Time to think:** 10 seconds for an alarm, 30 for a review, a review every 3 minutes, the clock
+   waiting for a late answer, all as guesses to be measured (P10).
+4. **His plans are built from the orders that exist now,** with his own steering to an aim point
+   where no order fits. Milestone 2's orders against a target replace that steering when they come.
+5. **The corpus and the user's labels before Jev fights live,** and calibration matches between
+   the AIs, and Claude Code playing against him (P8 to P10).
+7. **His crew:** raw at both sails and guns, with an average captain and master.
+
+Waiting:
+
+6. **Claude during the fight, for alarms too.** The user's answer to decision 1 put Claude in the
+   fight when Jev is unsure. What is left: whether that holds for an alarm, which allows only 10
+   seconds of game time to think. At high time compression the game would stop for a few seconds
+   of wall time while Claude answers. Recommended: yes, the clock waits, and P10 measures how often
+   it does. The alternative: alarms take Jev's answer or the coded rules' and never wait for Claude;
+   only reviews and strategy go to Claude.
 
 ## Out of scope
 

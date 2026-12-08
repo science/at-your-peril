@@ -3,6 +3,27 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-07 (the opposing captain: the user's answers to the plan's decisions)
+
+On `the-opposing-captain.md` (proposed, not built); six of its seven decisions answered.
+
+- **Jev decides when keys are present; the coded rules offline, in tests and in par.** Reflexes
+  (the half-cable limit, collision, ports awash) are always coded.
+- **When Jev is unsure, Claude is asked** (the user's addition): low confidence or a high "none
+  fits" sends the same brief and options to the parser's model, which answers with a weight for
+  each option, drawn from with his dice and recorded.
+- **Strategy is asked as doctrine** (the user's suggestion): a general case put as a tactics
+  manual would put it, with the period's reasons in each option; the plan of the moment is asked as
+  the situation. The corpus measures which way Jev and Claude answer better.
+- **The think times (10 s for an alarm, 30 for a review) are guesses, to be measured.**
+- **His plans use the orders that exist now,** with his own steering where none fits; milestone
+  2's orders against a target are not brought forward.
+- **Calibrated by fighting:** the AIs against each other over seeds, and Claude Code playing the
+  Apollo against him through a new play harness (`src/cli/play.ts`) with a headless picture of the
+  god view each move, in a captain's-eye setting that hides the enemy's mind. A player should beat
+  him; so should Claude Code.
+- **Open:** whether an alarm (10 s to think) may wait for Claude at high time compression.
+
 ## 2026-12-07 (gunnery: the *Circe*, her captain, and the rulings: the user's answers)
 
 The user's answers on D7, with direction for D8 and D9 (`gunnery.md`, D7 settled and the notes
