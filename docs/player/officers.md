@@ -177,8 +177,9 @@ what you said outlasts changes of course, so altering course and back does not s
 From the moment the drum beats (`beat to quarters`, see [Boarding the hoy](boarding.md)), the
 officers notice differently, because closing the enemy is the point:
 
-- **The vessel engaged is meant to be close.** For now that is the hoy you are to board, until
-  she is taken. Neither the master nor the officer of the watch warns of her being close.
+- **The vessel engaged is meant to be close.** That is the hoy you are to board, until she is
+  taken, or the *Circe* in the sham fight. Neither the master nor the officer of the watch warns of
+  her being close.
 - **The one warning about her is a hard blow.** When the master's reckoning shows the ship
   running aboard of her at more than a knot and a half, the speed that costs fifteen minutes, he
   says so: "We're coming up on the hoy too fast, sir. As she goes, we shall run aboard of her
@@ -191,6 +192,11 @@ officers notice differently, because closing the enemy is the point:
 
 Laying her aboard, or grappled to her, the master leaves her out of his warnings at any time:
 he is laying her alongside, or she is lashed there.
+
+Against a ship with the guns, the officers report when she bears and when she will, what the heel
+does to the guns, and what can be seen of her; and the master asks when she will rake you, and
+when the heel keeps the guns from reaching her. See
+[The officers at the guns](gunnery.md#the-officers-at-the-guns).
 
 ## Seeing what they see
 

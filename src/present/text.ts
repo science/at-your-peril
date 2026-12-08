@@ -290,6 +290,15 @@ export function describeEvent(e: GameEvent, world: World): string | null {
     case "RuledBeaten": return d.on === world.ships[0]?.id
       ? "The umpires rule us beaten, sir. We are to haul down our colours."
       : `The umpires rule the ${d.name} beaten, sir. She has hauled down her colours.`;
+    case "GunsBear": return d.ready === "out" ? `${cap(String(d.side))} guns bear, sir.`
+      : d.ready === "other" ? `The ${d.name} bears to ${d.side}, sir, and our guns are run out to ${d.other}.`
+      : `The ${d.name} bears to ${d.side}, sir. Our guns are not run out.`;
+    case "WillBear": return `She'll bear on our ${d.side} side in ${Number(d.minutes) === 1 ? "a minute" : `${countWords(Number(d.minutes))} minutes`}, sir${d.ready ? "" : ", and those guns are not run out"}.`;
+    case "LaidOff": return d.how === "over"
+      ? `We're firing over her, sir: with this heel the ${d.side} guns won't depress enough to bear on her hull.`
+      : `Our ${d.side} guns are falling short, sir: with this heel they won't elevate enough to reach her.`;
+    case "HerSailsLetFly": return `The ${d.name}'s ${String(d.sails).replace(/^the /, "")} ${d.plural ? "are" : "is"} flying loose, sir: she has let fly the sheets.`;
+    case "HerFireSlackens": return `The ${d.name}'s fire is slackening, sir.`;
     case "PowderLow": return `The gunner reports a quarter of the powder left, sir: ${countWords(Number(d.left))} rounds${d.blank ? " of blank" : ""}.`;
     case "PowderOut": return `The powder's all gone, sir: the gunner has no more ${d.blank ? "blank" : "filled"} cartridges.`;
     case "PortsAwash": return `The ${d.side} ports are under at every roll, sir: we cannot open them. ${cap(countWords(Number(d.guns)))} guns of the ${d.side} battery are in.`;
@@ -483,7 +492,7 @@ export const FINDING_NAMES: Record<FindingKind, string> = {
   "board-done": "every exercise performed", "next-station": "the next station",
   "shaking-canvas": "canvas shaking itself to pieces", "flogging-in-gear": "canvas flogging in its gear",
   "coming-up-hard": "coming up on her too fast", "to-quarters": "beating to quarters", "stand-down": "beating the retreat",
-  "run-out": "running out the guns",
+  "run-out": "running out the guns", "rake-coming": "being raked", "heel-against": "the heel against the guns",
   "signal-unread": "a signal he cannot read", "signals-blind": "lying where her signals cannot be read",
   "recall-unanswered": "the recall unanswered",
   "will-miss-stays": "a tack she will not stay through", "in-irons": "lying in irons",
@@ -653,6 +662,12 @@ export function inquiryWords(q: Pick<Inquiry, "kind" | "facts"> & { proposal?: O
       return end(f.taken ? `${cap(f.taken)} is ours, sir.` : "There's nothing to engage, sir.");
     case "coming-up-hard":
       return end(`We're coming up on ${f.name ?? "her"} too fast, sir. As she goes, we shall run aboard of her hard.`);
+    case "rake-coming": {
+      const where = f.rake === "stern" ? "stern" : "bow";
+      return end(f.now === "yes" ? `She's raking us across the ${where}, sir!` : `She'll cross our ${where} within the minute, sir, and rake us.`);
+    }
+    case "heel-against":
+      return `She's heeling too much for the ${f.side} guns to reach ${f.name ? `the ${f.name}` : "her"}, sir.${proposed ? ` Shall I shorten sail to ${proposed}?` : ""}`;
     case "pressed-hard":
       return `${f.why === "straining" ? "She's over-pressed, sir, and I'm afraid of the spars." : "She's carrying more sail than she'll bear if it freshens, sir."} Shall I shorten sail to ${proposed}?`;
     case "will-miss-stays": {

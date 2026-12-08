@@ -71,6 +71,10 @@ export const FINDINGS = {
   "coming-up-hard": { role: "master", nature: "danger", about: "quarters", closedBy: "cause" },
   // The first lieutenant's offer when the captain orders fire with no gun run out (every-order-understood.md, O1).
   "run-out": { role: "first-lieutenant", nature: "objective", about: "quarters", closedBy: "cause" },
+  // The master's, in a fight (gunnery.md, section 8; D10): the ship we fight will rake us, or rakes us
+  // now; and her heel keeps the guns of the side engaged from reaching her.
+  "rake-coming": { role: "master", nature: "danger", about: "quarters", closedBy: "cause" },
+  "heel-against": { role: "master", nature: "harm", about: "quarters", closedBy: "cause" },
   // The signal midshipman's (midshipman.ts): a hoist he cannot read, lying where he could not read
   // one, and our recall unanswered. A change of sail or course does not answer them.
   "signal-unread": { role: "signal-midshipman", nature: "objective", about: "signals", closedBy: "cause" },

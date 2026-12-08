@@ -1,8 +1,8 @@
 /**
  * The sham fight, played through the REPL as a player would type it (docs/design/gunnery.md, demo
  * script; D11): the Port Admiral's orders and the second lieutenant's rumour; beat to quarters; cross
- * the start, and the Circe fills and comes on; keep station on her beam; run out and fire as they
- * bear; the umpires' reports both ways; she is ruled beaten and strikes; the master's remark against
+ * the start, and the Circe fills and comes on; keep station on her beam; run out; "Starboard guns bear,
+ * sir", and fire as they bear; the umpires' reports both ways; she is ruled beaten and strikes; the master's remark against
  * par; beat the retreat and every ruling is lifted.
  */
 import { describe, expect, it } from "vitest";
@@ -24,7 +24,7 @@ const has = (log: string[], re: RegExp, from = 0) => log.slice(from).some((l) =>
 
 describe("the sham fight, played through the REPL", () => {
   it("the orders and the rumour, quarters, the start, the fight with the umpires' reports, her colours, and the retreat", () => {
-    const s = createSession(SCENARIOS["sham-fight"]!.create(2));
+    const s = createSession(SCENARIOS["sham-fight"]!.create(4));
     const w = s.clock.world, ex = w.exercise!, circe = w.ships[1]!;
     if (ex.kind !== "engage") throw new Error("a sham fight");
     const log: string[] = [];
@@ -41,10 +41,14 @@ describe("the sham fight, played through the REPL", () => {
     expect(captainOf(circe)!.fighting).toBe(true);
     expect(has(log, /nothing to engage/)).toBe(false); // the Circe is what she is at quarters for
 
-    // 3. Keep station on her beam, three cables off, where her raw gunners hit little; once cleared, run out and fire as they bear.
-    expect(say(s, "keep station on her beam, three cables off", log).join("\n")).toMatch(/aye aye, sir/i);
+    // 3. Keep station on her beam, two cables off; once cleared, run out; the lieutenant of
+    // the main deck reports that she bears (D10), and the captain orders fire as they bear.
+    expect(say(s, "keep station on her beam, two cables off", log).join("\n")).toMatch(/aye aye, sir/i);
     until(s, "next 1", () => clearedForAction(w), log, 20);
     expect(say(s, "run out your guns", log).join("\n")).toMatch(/aye aye/i);
+    const ranOut = log.length;
+    until(s, "next 1", () => has(log, /guns bear, sir/, ranOut), log, 70);
+    expect(has(log, /^(\[[\d:]+\] )?(Starboard|Larboard) guns bear, sir\.$/, ranOut)).toBe(true);
     expect(say(s, "fire as they bear", log).join("\n")).toMatch(/aye aye/i);
 
     // 4. The fight: our umpire's view of our fire on her, and her umpire's rulings on us through ours.
@@ -55,6 +59,7 @@ describe("the sham fight, played through the REPL", () => {
     // 5. She is ruled beaten and strikes: the master's remark on the time, the losses and the powder, against par.
     expect(has(log, /The umpires rule the Circe beaten, sir\. She has hauled down her colours\./)).toBe(true);
     expect(has(log, /The Circe has struck, sir: [\w ]+ from the start.*of our people.*ruled out of action, against [\w-]+ of hers; we fired \d+ rounds of blank\./)).toBe(true);
+
     expect(say(s, "course", log).join("\n")).toMatch(/result: accomplished, (satisfactory|creditable|highly creditable)/);
 
     // 6. Beat the retreat: every ruling lifted, aboard both ships.

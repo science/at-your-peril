@@ -23,10 +23,15 @@ import type { Seen } from "./officers.ts";
 import { issueOrder } from "./orders.ts";
 import { reckon, type Forecast } from "./reckoning.ts";
 import { cloneWorld, meantVessels, type World, ours } from "./world.ts";
-import { engaged } from "./quarters.ts";
+import { clearedForAction, engaged } from "./quarters.ts";
+import { enemyOf } from "./gun-reports.ts";
+import { gunsOf } from "./guns.ts";
+import { factsOf, heelAgainst, reachOf, sideBearing } from "./tactics.ts";
+import { sightOf } from "./sight.ts";
+import { presetSet } from "../ship/ship.ts";
 import { trialInHand } from "../exercise/board.ts";
 import { bearingFrom as bearingBetween, distanceWords, stationPoint } from "../exercise/orders.ts";
-import { bearingTo, relativeBearing } from "../core/relative.ts";
+import { bearingTo, rangeTo, relativeBearing } from "../core/relative.ts";
 
 export interface LieutenantState {
   /** His latest reckoning, or null if there is nothing to forecast against. */
@@ -198,11 +203,68 @@ function quartersChecks(world: World): Seen[] {
     const o = world.objects.find((x) => x.id === id);
     return [noticed("to-quarters", { grace: TO_QUARTERS_GRACE, facts: { object: id, name: o?.name ?? id }, matter: ex.trial, proposal: { kind: "quarters", beat: "to" } })];
   }
-  if (engaged(world) || world.grapple?.phase === "boarding") return [];
+  const fight = clearedForAction(world) ? [rakeComing(world), heelAgainstGuns(world)].filter((x): x is Seen => x !== null) : [];
+  if (engaged(world) || world.grapple?.phase === "boarding") return fight;
+  if (fight.length) return fight;
   const quarry = world.exercise?.kind === "board" && world.exercise.progress.taken ? world.objects.find((x) => x.id === (world.exercise as { boarding: { vessel: string } }).boarding.vessel) : null;
   return [noticed("stand-down", { facts: quarry ? { taken: quarry.name } : {}, matter: String(q.since), proposal: { kind: "quarters", beat: "retreat" } })];
 }
 const TO_QUARTERS_GRACE = 60; // s
+
+/** He waits this long (s) to see the heel is steady before he speaks of it: a fight moves faster than the sail's usual matters. */
+const HEEL_GRACE = 20;
+
+const POINTS_WORDS = ["", "a point", "two points", "three points", "four points", "five points", "six points", "seven points", "eight points", "nine points", "ten points", "eleven points", "twelve points"];
+
+/**
+ * In a fight, the master (gunnery.md, section 8; D10): the ship we fight will cross our bow or stern
+ * within the minute and rake us, by dead reckoning, or rakes us now. He proposes the turn that brings
+ * her abeam, the nearer way she will lie: our broadside toward her, and our bow and stern away.
+ */
+function rakeComing(world: World): Seen | null {
+  const her = enemyOf(world);
+  if (!her) return null;
+  const me = ours(world);
+  const f = factsOf(sightOf(world, me, me), sightOf(world, me, her), { from: world.wind.meanDir, kn: toKnots(world.wind.meanSpeed) }, world.t);
+  const rake = f.sheRakes ?? f.sheWillRake;
+  if (!rake) return null;
+  const windDir = world.wind.meanDir + world.wind.veer, her_ = norm360(me.ship.heading + f.herBearing);
+  const lies = (h: number) => Math.abs(norm180(windDir - h)) >= me.crew.weatherliness.closeHauledTwa;
+  const turns = [norm360(her_ - 90), norm360(her_ + 90)].filter(lies).map((h) => ({ h, turn: norm180(h - me.ship.heading) })).sort((a, b) => Math.abs(a.turn) - Math.abs(b.turn));
+  const best = turns[0];
+  const n = best ? Math.min(POINTS_WORDS.length - 1, Math.max(1, Math.round(Math.abs(best.turn) / POINT))) : 0;
+  return noticed("rake-coming", {
+    due: world.t, // within the minute: no time to wait and see
+    level: f.sheRakes ? 1 : 0,
+    facts: { name: her.ship.name, rake, now: f.sheRakes ? "yes" : "no", ...(best ? { alter: `${POINTS_WORDS[n]} to ${best.turn > 0 ? "starboard" : "larboard"}` } : {}) },
+    matter: `${her.id} ${rake}`,
+    proposal: best ? { kind: "steer", heading: Math.round(best.h) } : null,
+  });
+}
+
+/**
+ * In a fight, the master: she heels so that the guns of the side bearing on her, run out, cannot be
+ * raised enough to reach her (tactics.ts, heelAgainst). He proposes the next sail down the ladder.
+ */
+function heelAgainstGuns(world: World): Seen | null {
+  const her = enemyOf(world);
+  if (!her) return null;
+  const me = ours(world), range = rangeTo(me.ship, her.ship);
+  if (range > reachOf(me.cls).long) return null;
+  const side = sideBearing(me.ship, her.ship);
+  if (!side) return null;
+  const st = gunsOf(me);
+  if (!(me.cls.armament ?? []).some((g) => g.side === side && st.state[g.id]?.want === "run-out" && !st.state[g.id]?.dismounted)) return null;
+  if (heelAgainst(me.cls, me.ship.heel, side, range) !== "short") return null;
+  const ladder = me.cls.sailLadder, now = presetSet(me.ship, me.cls), at = now ? ladder.indexOf(now) : -1;
+  const lower = at >= 0 && at + 1 < ladder.length ? ladder[at + 1]! : null;
+  return noticed("heel-against", {
+    grace: HEEL_GRACE,
+    facts: { side, name: her.ship.name, proposed: lower ?? "" },
+    matter: side,
+    proposal: lower ? { kind: "make-sail", preset: lower } : null,
+  });
+}
 
 /**
  * At quarters, the forecast runs her aboard of the vessel engaged hard: a blow the exercise would

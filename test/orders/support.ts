@@ -50,8 +50,8 @@ export function sail(world: World, seconds: number, until?: (types: string[]) =>
 }
 
 /** Our frigate lying with no way on, heading east, at quarters and cleared, a target `south` m to the south (her starboard beam) and `east` m east. */
-export function engaged(opts: { south?: number; east?: number; gunnery?: number; seed?: number } = {}): World {
-  const w = frigateAtSea({ preset: "bare poles", windKn: 10, speedKn: 0, heading: 90, ...(opts.seed !== undefined ? { seed: opts.seed } : {}) });
+export function engaged(opts: { south?: number; east?: number; gunnery?: number; seed?: number; preset?: string } = {}): World {
+  const w = frigateAtSea({ preset: opts.preset ?? "bare poles", windKn: 10, speedKn: 0, heading: 90, ...(opts.seed !== undefined ? { seed: opts.seed } : {}) });
   if (opts.gunnery !== undefined) ours(w).ship.crew = { ...ours(w).ship.crew, gunnery: opts.gunnery };
   beatToQuarters(w);
   sail(w, CLEAR_FOR_ACTION + 1);

@@ -1,0 +1,171 @@
+/**
+ * The officers at the guns (gunnery.md, section 8; D10): what is reported of our guns and of the
+ * ship we fight, without being asked.
+ */
+import { describe, expect, it } from "vitest";
+import { LAID_OFF_AGAIN, SLACK_WINDOW, stepGunReports } from "../../src/orders/gun-reports.ts";
+import { runOut } from "../../src/orders/guns.ts";
+import { closeInquiry } from "../../src/orders/officers.ts";
+import { beatRetreat } from "../../src/orders/quarters.ts";
+import { DT, ours, type GameEvent, type Vessel, type World } from "../../src/orders/world.ts";
+import { describeEvent } from "../../src/present/text.ts";
+import { engaged, hold, sail } from "./support.ts";
+import { norm180 } from "../../src/core/angles.ts";
+import { inquiryWords } from "../../src/present/text.ts";
+
+const target = (w: World): Vessel => w.ships.find((v) => v.id === "target")!;
+const of = (events: GameEvent[], type: string) => events.filter((e) => e.type === type);
+const words = (w: World, events: GameEvent[], type: string) => of(events, type).map((e) => describeEvent(e, w));
+/** Move the clock alone, the ships where they are, with the reports stepped each half second. */
+function wait(w: World, seconds: number, hers: (i: number) => GameEvent[] = () => [], mine: (i: number) => GameEvent[] = () => []): GameEvent[] {
+  const out: GameEvent[] = [];
+  for (let i = 0; i < seconds / DT; i++) { w.t += DT; out.push(...stepGunReports(w, mine(i), hers(i))); }
+  return out;
+}
+
+describe("the lieutenant of the main deck: she bears", () => {
+  it("says once that she bears on a side run out", () => {
+    const w = engaged({ south: 900 });
+    runOut(w, "starboard");
+    const e = sail(w, 2);
+    expect(words(w, e, "GunsBear")).toEqual(["Starboard guns bear, sir."]);
+    expect(of(sail(w, 30), "GunsBear")).toEqual([]);
+  });
+
+  it("says too when she bears on the side not run out, and which side is", () => {
+    const w = engaged({ south: 900 });
+    runOut(w, "larboard");
+    expect(words(w, sail(w, 2), "GunsBear")).toEqual(["The Target bears to starboard, sir, and our guns are run out to larboard."]);
+  });
+
+  it("is silent when the guns fire as they bear on that side: the guns say it", () => {
+    const w = engaged({ south: 900 });
+    runOut(w, "starboard");
+    w.ships[0]!.guns!.fire = "as-they-bear";
+    expect(of(wait(w, 2), "GunsBear")).toEqual([]);
+  });
+
+  it("does not say it beyond the guns' reach, nor when she lies ahead, nor at the retreat", () => {
+    expect(of(wait(engaged({ south: 4000 }), 2), "GunsBear")).toEqual([]);
+    expect(of(wait(engaged({ east: 900, south: 0 }), 2), "GunsBear")).toEqual([]);
+    const w = engaged({ south: 900 });
+    ours(w).quarters!.readyAt = w.t;
+    beatRetreat(w);
+    expect(of(wait(w, 2), "GunsBear")).toEqual([]);
+  });
+
+  it("says it again only after she has been out of the arc a minute", () => {
+    const w = engaged({ south: 900 });
+    expect(of(wait(w, 1), "GunsBear")).toHaveLength(1);
+    const her = target(w).ship, y = her.y;
+    her.x += 3000; // out of the arc, ahead
+    wait(w, 20);
+    her.x -= 3000;
+    expect(of(wait(w, 1), "GunsBear")).toEqual([]);
+    her.x += 3000;
+    wait(w, 70);
+    her.x -= 3000;
+    her.y = y;
+    expect(of(wait(w, 1), "GunsBear")).toHaveLength(1);
+  });
+});
+
+describe("the first lieutenant: she will bear", () => {
+  it("says, by dead reckoning, when she will come into the arc", () => {
+    const w = engaged({ east: 460, south: 655 }); // on the starboard bow, short of the arc
+    const her = target(w).ship;
+    her.heading = 270;
+    her.u = 3; // crossing toward our beam
+    const e = wait(w, 1);
+    expect(of(e, "GunsBear")).toEqual([]);
+    expect(words(w, e, "WillBear")).toEqual([expect.stringMatching(/^She'll bear on our starboard side in (a minute|two minutes), sir, and those guns are not run out\.$/)]);
+    expect(of(wait(w, 5), "WillBear")).toEqual([]);
+  });
+});
+
+describe("the lieutenant of the deck: what the heel does to his guns", () => {
+  const fired = (over: number, short: number): GameEvent => ({ t: 0, type: "ShotsFired", significance: 1, data: { side: "starboard", broadside: true, guns: 10, over, short, shots: [] } });
+
+  it("says the weather guns fire over her and the lee guns fall short, each once in a while", () => {
+    const w = engaged({ south: 900 });
+    wait(w, 1);
+    const e = wait(w, 1, undefined, (i) => (i === 0 ? [fired(3, 0)] : []));
+    expect(words(w, e, "LaidOff")).toEqual(["We're firing over her, sir: with this heel the starboard guns won't depress enough to bear on her hull."]);
+    expect(of(wait(w, 1, undefined, (i) => (i === 0 ? [fired(3, 2)] : [])), "LaidOff").map((x) => x.data!.how)).toEqual(["short"]);
+    expect(of(wait(w, 1, undefined, (i) => (i === 0 ? [fired(3, 2)] : [])), "LaidOff")).toEqual([]);
+    wait(w, LAID_OFF_AGAIN);
+    expect(of(wait(w, 1, undefined, (i) => (i === 0 ? [fired(3, 0)] : [])), "LaidOff")).toHaveLength(1);
+  });
+});
+
+describe("the officer of the watch: what can be seen of her", () => {
+  it("sees her sails flying loose when their sheets are let fly", () => {
+    const w = engaged({ south: 900 });
+    wait(w, 1);
+    target(w).ship.sails["fore-topsail"] = { stage: "set", reef: 0, lost: false, split: true, letFly: true };
+    expect(words(w, wait(w, 1), "HerSailsLetFly")).toEqual(["The Target's fore topsail is flying loose, sir: she has let fly the sheets."]);
+    expect(of(wait(w, 5), "HerSailsLetFly")).toEqual([]);
+  });
+
+  it("sees her fire slacken: half the shot of the last few minutes, she bearing on us throughout", () => {
+    const w = engaged({ south: 900 }); // she heads east too: her larboard battery bears on us
+    const shots = (n: number) => (i: number): GameEvent[] => (i % 30 === 0 ? [{ t: 0, type: "ShotsFired", significance: 1, data: { side: "larboard", guns: n } }] : []);
+    expect(of(wait(w, SLACK_WINDOW + 1, shots(2)), "HerFireSlackens")).toEqual([]);
+    expect(of(wait(w, SLACK_WINDOW, shots(2)), "HerFireSlackens")).toEqual([]);
+    const e = wait(w, SLACK_WINDOW, shots(0.5));
+    expect(words(w, e, "HerFireSlackens")).toEqual(["The Target's fire is slackening, sir."]);
+    expect(of(wait(w, SLACK_WINDOW, shots(0.25)), "HerFireSlackens")).toEqual([]);
+  });
+
+  it("does not take her silence out of the arc for her fire slackening", () => {
+    const w = engaged({ south: 900 });
+    const shots = (i: number): GameEvent[] => (i % 30 === 0 ? [{ t: 0, type: "ShotsFired", significance: 1, data: { side: "larboard", guns: 2 } }] : []);
+    wait(w, SLACK_WINDOW * 2 + 1, shots);
+    target(w).ship.heading = 0; // her bow toward us: no battery bears
+    expect(of(wait(w, SLACK_WINDOW), "HerFireSlackens")).toEqual([]);
+  });
+});
+
+describe("the master in a fight: a rake coming, and the heel against the guns", () => {
+  /** The fixture with the first lieutenant's question from before she had a target answered. */
+  const fresh = (o: Parameters<typeof engaged>[0]) => { const w = engaged(o); closeInquiry(w); return w; };
+  const asked = (events: GameEvent[], kind: string) => events.filter((e) => e.type === "Inquiry" && e.data!.kind === kind);
+
+  it("warns that she will cross our stern and rake us, and proposes the turn that brings her abeam", () => {
+    const w = fresh({ east: -400, south: -120 }); // astern of us, a little to larboard
+    const her = target(w).ship;
+    her.heading = 180; // crossing our stern, her larboard battery toward us
+    her.u = 3;
+    const [q] = asked(sail(w, 20), "rake-coming");
+    expect(q).toBeDefined();
+    expect(q!.data!.role).toBe("master");
+    const p = q!.data!.proposal as { kind: "steer"; heading: number };
+    expect(p.kind).toBe("steer");
+    const bearing = Math.atan2(her.x - ours(w).ship.x, her.y - ours(w).ship.y) * 180 / Math.PI;
+    expect(Math.abs(Math.abs(norm180(p.heading - bearing)) - 90)).toBeLessThan(25); // she abeam
+    expect(inquiryWords({ kind: "rake-coming", facts: q!.data!.facts as Record<string, string>, proposal: p }, w)).toMatch(/^She('ll cross our stern within the minute, sir, and rake us\.|'s raking us across the stern, sir!) Shall we alter course \w+ points? to (starboard|larboard), sir\?$/);
+  });
+
+  it("says nothing of a rake while she lies on our beam, broadside to broadside", () => {
+    const w = fresh({ south: 600 });
+    expect(asked(sail(w, 20), "rake-coming")).toEqual([]);
+  });
+
+  it("warns that she heels too much for the lee guns to reach her, and proposes the next sail down", () => {
+    const w = fresh({ south: 900, preset: "reefed topsails" });
+    runOut(w, "starboard");
+    const [q] = asked(hold(w, 30, { heel: 14 }), "heel-against");
+    expect(q).toBeDefined();
+    expect(q!.data!.proposal).toEqual({ kind: "make-sail", preset: "double-reefed topsails" });
+    expect(inquiryWords({ kind: "heel-against", facts: q!.data!.facts as Record<string, string>, proposal: q!.data!.proposal as never }, w))
+      .toBe("She's heeling too much for the starboard guns to reach the Target, sir. Shall I shorten sail to double-reefed topsails?");
+  });
+
+  it("says nothing of the heel when the guns of that side are not run out, or she heels the other way", () => {
+    const w = fresh({ south: 900, preset: "reefed topsails" });
+    expect(asked(hold(w, 30, { heel: 14 }), "heel-against")).toEqual([]);
+    const x = fresh({ south: 900, preset: "reefed topsails" });
+    runOut(x, "starboard");
+    expect(asked(hold(x, 30, { heel: -14 }), "heel-against")).toEqual([]);
+  });
+});

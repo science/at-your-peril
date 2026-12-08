@@ -235,6 +235,14 @@ The officer of the watch's cry is never silenced. With a Jev key, answer in your
 At quarters (beat to quarters) the vessel engaged is meant to be close: they warn of her only
 if she will be run aboard of hard, over a knot and a half. Other matters are raised once unless
 worse; more sail she could carry not at all; buoys and the like as ever.
+
+At the guns, cleared for action against a ship (help firing): the lieutenant of the main deck says
+"Starboard guns bear, sir", or that she bears on a side not run out; the first lieutenant, "She'll
+bear on our starboard side in two minutes, sir"; the lieutenant of the deck, "We're firing over her,
+sir" or the lee guns falling short, with the heel; the officer of the watch, her sails flying loose
+and her fire slackening. The master asks when she will cross your bow or stern and rake you
+("Shall we alter course four points to starboard, sir?"), and when the heel keeps the lee guns from
+reaching her ("Shall I shorten sail to double-reefed topsails?").
 More: docs/player/officers.md
 ```
 

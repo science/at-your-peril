@@ -315,6 +315,33 @@ beam in a fresh breeze, with a sea running. Fight under topsails, or shorten sai
 the line's lower-deck ports, lower still, were shut far more often. The quarterdeck and forecastle
 guns stand higher and are seldom troubled.
 
+## The officers at the guns
+
+Cleared for action against a ship, the officers tell you what they see without being asked:
+
+- The lieutenant of the main deck, as she comes into a battery's arc (25 degrees either side of the
+  beam) within what the guns carry at full elevation: "Starboard guns bear, sir." If that side is
+  not run out he says so, and which side is: "The Circe bears to starboard, sir, and our guns are
+  run out to larboard." He says nothing while you fire as they bear on that side, for the guns say
+  it, and nothing again until she has been out of the arc for a minute.
+- The first lieutenant, by dead reckoning of both ships as they go: "She'll bear on our starboard
+  side in two minutes, sir."
+- The lieutenant of the deck, when the heel keeps his guns from being laid on her: "We're firing
+  over her, sir: with this heel the larboard guns won't depress enough to bear on her hull" (the
+  weather side, close aboard), or "Our starboard guns are falling short, sir" (the lee side, far
+  off). Once in five minutes for each side.
+- The officer of the watch, of what can be seen of her: "The Circe's fore topsail is flying loose,
+  sir: she has let fly the sheets" (the umpire has ruled it shot away), and "The Circe's fire is
+  slackening, sir" (half the shot of the three minutes before, she bearing on you throughout).
+- The master asks, as he does of the sail and the course: when she will cross your bow or stern
+  within the minute and rake you, or rakes you now ("She'll cross our stern within the minute, sir,
+  and rake us. Shall we alter course four points to starboard, sir?": the turn that brings her
+  abeam); and when the heel keeps the guns of the side bearing on her from reaching her ("She's
+  heeling too much for the starboard guns to reach the Circe, sir. Shall I shorten sail to
+  double-reefed topsails?"). Answer `yes` or `no`, or give another order.
+
+"Guns run out, sir" is said once for each order, not again as the guns run out after each round.
+
 ## What you see
 
 - `status` names the guns once they are worked, what they hold, the standing order to fire and

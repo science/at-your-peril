@@ -36,6 +36,7 @@
  * The guns belong to a ship (people-aboard.md, M2): every order takes the ship last, and with none it
  * means ours, as `issueOrder` does. `stepGuns` works one ship's guns; the world step works every ship's.
  */
+import type { GunReports } from "./gun-reports.ts";
 import { CAST_LOOSE_S, LOAD_S, PORTS_S, POINT_S, RUN_OUT_S, RUN_OUT_UPHILL_S, SECURE_S, crewPace, drillPace, gunnerySkill } from "../crew/gun-drill.ts";
 import type { Aim } from "../crew/laying.ts";
 import type { Fall } from "./shot.ts";
@@ -139,6 +140,10 @@ export interface GunsState {
   salvoCount?: number;
   /** How the last broadside fell, as reported (F4). */
   fell?: SalvoFall;
+  /** The last stage reported of each side ("GunsRunOut"): not told again, as the guns are run out after each round, until a new order. */
+  told?: Partial<Record<GunSide, string>>;
+  /** What the officers have told the captain of his guns and of her (gun-reports.ts, D10). */
+  reports?: GunReports;
 }
 
 /** A broadside fired: its guns by deck, and the first falls seen so far. */
@@ -298,6 +303,7 @@ function order(world: World, v: Vessel, to: GunStage, side?: GunSide): GunsAnswe
     s.want = to;
     if (to === "run-out") s.load = true;
     if (to === "secured") s.load = false;
+    delete st.told?.[g.side]; // a new order: its stage is told when reached
   }
   return { ok: true, seconds: estimate(world, v, st, guns) };
 }
@@ -437,7 +443,7 @@ export function stepGuns(world: World, v: Vessel = ours(world)): GameEvent[] {
       }
       s.busy = null;
     }
-    if (s.stage === "run-out" && portAwash(world, v, g)) { s.stage = "cast-loose"; s.portOpen = false; } // run in, the port shut
+    if (s.stage === "run-out" && portAwash(world, v, g)) { s.stage = "cast-loose"; s.portOpen = false; delete st.told?.[g.side]; } // run in, the port shut: told again when out
   }
   const loading = new Set(arm.filter((g) => st.state[g.id]!.busy?.load).map((g) => crewOf(v, g)));
   const toLoad = new Map<string, GunSpec[]>();
@@ -467,19 +473,22 @@ export function stepGuns(world: World, v: Vessel = ours(world)): GameEvent[] {
   }
   const events: GameEvent[] = [];
   // A side is reported once, when the last of its guns wanted so is done (any not held in by the sea).
-  const report = (type: string, wanted: (s: GunState) => boolean, done: (s: GunState) => boolean, extra: (guns: GunSpec[]) => Record<string, unknown> = () => ({})) => {
+  // A stage (`once`) is told once for each order: not again as the guns are run out after each round.
+  const report = (type: string, wanted: (s: GunState) => boolean, done: (s: GunState) => boolean, extra: (guns: GunSpec[]) => Record<string, unknown> = () => ({}), once = false) => {
     const sides: GunSide[] = [];
     let guns: GunSpec[] = [];
     for (const side of ["larboard", "starboard"] as const) {
       const mine = arm.filter((g) => g.side === side && !idle.has(g.id) && wanted(st.state[g.id]!));
+      if (once && st.told?.[side] === type) continue;
       if (mine.length && mine.every((g) => done(st.state[g.id]!))) { sides.push(side); guns = guns.concat(mine); }
     }
     if (!sides.length) return;
+    if (once) for (const side of sides) (st.told ??= {})[side] = type;
     events.push({ t, type, significance: 1, data: { side: sides.length > 1 ? "both" : sides[0]!, guns: guns.length, ...extra(guns) } });
   };
   const TYPE: Record<GunStage, string> = { secured: "GunsSecured", "cast-loose": "GunsCastLoose", "run-out": "GunsRunOut" };
   for (const stage of ["cast-loose", "run-out", "secured"] as const) {
-    if (reached.has(stage)) report(TYPE[stage], (s) => s.want === stage, (s) => s.stage === stage && !s.busy);
+    if (reached.has(stage)) report(TYPE[stage], (s) => s.want === stage, (s) => s.stage === stage && !s.busy, undefined, true);
   }
   if (loadedNow) {
     report("GunsLoaded", (s) => s.load && s.want === "cast-loose", (s) => !!s.loaded && !s.busy, (guns) => {
