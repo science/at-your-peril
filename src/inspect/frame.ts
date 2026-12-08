@@ -29,6 +29,9 @@ import { matterOf, reaskWait, type Raised } from "../orders/officers.ts";
 import { atQuarters, clearedForAction } from "../orders/quarters.ts";
 import { boatName } from "../orders/boats.ts";
 import { boatOfficerOf, returnMarks, type BoatDuty } from "../orders/boat-officer.ts";
+import { captainOf } from "../orders/captain.ts";
+import { menOut } from "../orders/rulings.ts";
+import { sightOf as shipSeen } from "../orders/sight.ts";
 import {
   answerTo, FLAGS, GLASS, hoistOf, hoistsOf, legible, signalFor, signalWords, type FlagId, type Hoist, type HoistKind, type HoistPlace, type Unreadable,
 } from "../orders/signals.ts";
@@ -487,6 +490,48 @@ export interface ShipFrame {
   alongside?: AlongsideFrame;
   /** A speed of our own that the master holds (added 2026-12-06; absent when he holds none). */
   speedKept?: SpeedKeptFrame;
+  /** Her captain's mind, when an opposing captain commands her (the-opposing-captain.md, P6; absent otherwise). Not for the player. */
+  mind?: MindFrame;
+  /** The umpires' rulings on her (gunnery.md, D8; absent when none). */
+  damage?: DamageFrame;
+}
+
+/** An opposing captain's mind, for the god view and review afterwards (the-opposing-captain.md, "The god view"). */
+export interface MindFrame {
+  /** The ship he fights. */
+  enemy: string;
+  temperament: "eager" | "careful";
+  believes: string;
+  fighting: boolean;
+  strategy: string | null;
+  /** The plan in hand, since when, how its routine reported at his last look, and the beam and range it keeps. */
+  plan: { kind: string; since: number; status: string | null; beam?: number; range?: number; rake?: "bow" | "stern" } | null;
+  /** The decision being thought over: why, when it falls due, the options, and who has answered so far. */
+  pending: { about: string; why: string; raised: number; due: number; options: string[]; answered: string | null } | null;
+  /** The last decision taken: why, when, what was chosen and by whom, with each option's probability. */
+  last: { about: string; why: string; at: number; chosen: string; by: string; probs: Record<string, number> } | null;
+  /** His dead reckoning of the ship he fights: where she is, then every 30 s for three minutes on her course and speed as he sees them. */
+  reckoning: Pt[];
+  orders: number;
+  fouls: number;
+}
+
+/** The umpires' rulings on a ship (gunnery.md, D8). */
+export interface DamageFrame {
+  menOut: number;
+  complement: number;
+  /** Men out of action by quarter-bill group. */
+  out: Record<string, number>;
+  dismounted: string[];
+  /** Braces and sheets cut, by trim group, the first being knotted (done at `done`). */
+  cut: { group: string; done: number }[];
+  wheel: { tackles: number; repaired: number } | null;
+  leaks: number;
+  /** Masts wounded, by section, the share of the spar shot through. */
+  wounded: Record<string, number>;
+  beaten: { t: number; why: string } | null;
+  /** The last few rulings. */
+  log: { t: number; kind: string; men: number; gun?: string; sail?: string; away?: boolean; cut?: string; mast?: string; raking?: boolean }[];
 }
 
 export interface AlongsideFrame {
@@ -705,6 +750,40 @@ function gunFrames(world: World, v: Vessel): GunFrame[] | null {
   });
 }
 
+/** His dead reckoning of the ship he fights: this often (s), this far ahead. */
+const MIND_STEP = 30, MIND_AHEAD = 180;
+/** The rulings shown in the damage panel's log. */
+const DAMAGE_LOG = 6;
+
+function mindAndDamage(world: World, v: Vessel): Pick<ShipFrame, "mind" | "damage"> {
+  const out: Pick<ShipFrame, "mind" | "damage"> = {};
+  const c = captainOf(v);
+  if (c) {
+    const her = world.ships.find((x) => x.id === c.enemy);
+    const seen = her ? shipSeen(world, v, her) : null;
+    const reckoning: Pt[] = [];
+    if (seen) for (let s = 0; s <= MIND_AHEAD; s += MIND_STEP) reckoning.push({ x: seen.x + seen.east * s, y: seen.y + seen.north * s });
+    const p = c.plan, d = c.pending, last = c.decided.at(-1);
+    out.mind = {
+      enemy: c.enemy, temperament: c.temperament, believes: c.believes, fighting: c.fighting, strategy: c.strategy,
+      plan: p ? { kind: p.kind, since: p.since, status: c.status ?? null, ...(p.beam !== undefined ? { beam: p.beam } : {}), ...(p.range !== undefined ? { range: p.range } : {}), ...(p.rake ? { rake: p.rake } : {}) } : null,
+      pending: d ? { about: d.about, why: d.why, raised: d.raised, due: d.due, options: [...d.options], answered: d.answer?.by ?? null } : null,
+      last: last ? { about: last.about, why: last.why, at: last.raised, chosen: last.chosen, by: last.by, probs: { ...(last.answer?.probs ?? {}) } } : null,
+      reckoning, orders: c.orders, fouls: c.fouls,
+    };
+  }
+  const r = v.rulings;
+  if (r) {
+    out.damage = {
+      menOut: menOut(v), complement: v.cls.complement, out: { ...r.out }, dismounted: [...r.dismounted],
+      cut: r.cut.map((x) => ({ group: x.group, done: x.done })), wheel: r.wheel ? { ...r.wheel } : null, leaks: r.leaks,
+      wounded: { ...(v.ship.wounded ?? {}) }, beaten: r.beaten ? { ...r.beaten } : null,
+      log: r.log.slice(-DAMAGE_LOG).map((x) => ({ t: x.t, kind: x.kind, men: x.men, ...(x.gun ? { gun: x.gun } : {}), ...(x.sail ? { sail: x.sail } : {}), ...(x.away ? { away: true } : {}), ...(x.cut ? { cut: x.cut } : {}), ...(x.mast ? { mast: x.mast } : {}), ...(x.raking ? { raking: true } : {}) })),
+    };
+  }
+  return out;
+}
+
 function shipFrame(world: World, v: Vessel): ShipFrame {
   const { ship, cls, crew, tel, order, sailOrder } = v;
   const env = envOf(world);
@@ -778,6 +857,7 @@ function shipFrame(world: World, v: Vessel): ShipFrame {
     watch: watchFrame(world, v),
     ...(isOurs(world, v) ? { con: { ...conOf(world, v), words: conLine(world) } } : {}),
     ...(crew.task?.kind === "alongside" ? { alongside: alongsideFrame(world, crew.task, ship) } : {}),
+    ...mindAndDamage(world, v),
     ...(crew.speed ? { speedKept: { kn: crew.speed.kn, spill: { rung: crew.speed.keeper.rung, of: crew.speed.keeper.ladder.length, pending: crew.speed.keeper.pending !== null }, cannot: crew.speed.keeper.cannot } } : {}),
   };
 }

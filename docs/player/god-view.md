@@ -73,7 +73,14 @@ The layer controls turn each kind of drawing on and off:
 - the captain's view: what the log and compass say, against the truth;
 - the prediction ghost: where she will be in two minutes if nothing changes;
 - the master's reckoning: his own forecast of her track, made on guessed gusts, and where he
-  expects her to pass close to a buoy.
+  expects her to pass close to a buoy;
+- her captain's mind, in the sham fight: beside the *Circe* her captain's plan, how it goes, and
+  the decision he is thinking over; a ring round your ship at the range his plan keeps; and his
+  dead reckoning of your ship, dashed, three minutes ahead.
+
+**The captain's eye** (in the layer controls) leaves out everything you could not know as her
+opponent: her captain's mind on the chart, in its panel and in the inspector, and the prediction
+ghost. With it the page is fair to play from; without it, it is for looking back on a fight.
 
 ## Panels
 
@@ -141,6 +148,13 @@ The layer controls turn each kind of drawing on and off:
   The Trial panel says whether the clock is running, how long she has been out of station of
   the time the cutter has led, the turns made where she made them, her signals answered, and
   any time the ship ran foul of her. See [Follow the cutter](boat-ahead.md).
+- **Her captain** (in the sham fight, hidden under the captain's eye): her captain's temperament
+  and what he believes of you, his plan and since when, the decision he is thinking over and when
+  it falls due, and the last he took: why, what he chose, whether the coded rules, Jev or Claude
+  answered, and the chance each option had.
+- **Damage (the umpires)**: for each ship the umpires have ruled on, the men out of action of her
+  complement and the quarter-bill groups that lost most, the guns dismounted, the braces cut and
+  the one being knotted, the wheel, leaks and wounded masts, and whether she is ruled beaten.
 - **Strip charts**: speed (by log and over the ground, with the wind for scale); heading,
   with the helmsman's target and the wind direction; rudder, heel and leeway; and the drive and
   side forces with the spars' strain.
@@ -154,5 +168,9 @@ The layer controls turn each kind of drawing on and off:
   map as an image.
 - `npm start -- --replay game.jsonl --viz` replays a recorded game into the page. See
   [Recording, replay and the journal](recording.md).
+- The page opened with `?recording=<url>&t=<seconds>` shows that frame file at that game time with
+  no game running; `&eye=1` sets the captain's eye, and `&bare=1` shows the map alone. The play
+  harness (`npx tsx src/cli/play.ts`, for playing a move at a time from the command line) takes its
+  picture of each move this way.
 
 Next: [Dev mode](dev-mode.md).

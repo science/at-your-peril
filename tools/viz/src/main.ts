@@ -2,6 +2,7 @@
  * The god-view page: connects to a game started with --viz (or opens a recording), keeps the
  * frames, and draws the selected one. See docs/design/dev-visualizer.md.
  */
+import { mindPanelShown, pageParams, shownLayers, shownShip } from "./eye.ts";
 import GUI from "lil-gui";
 import { Application } from "pixi.js";
 import { formatLat, formatLon, toLatLon } from "../../../src/core/geo.ts";
@@ -30,9 +31,10 @@ const dur = (t: number) => {
 const store = createStore();
 const layers: Layers = {
   grid: true, wind: true, objects: true, course: true, track: true, events: true, nav: true, deadAngle: true,
-  hull: true, rig: true, sailForces: false, rudder: true, motion: true, forces: false, intent: true, ghost: false, reckoning: true, board: true, station: true, signals: true, guns: true, shots: true, flight: true, watch: true,
+  hull: true, rig: true, sailForces: false, rudder: true, motion: true, forces: false, intent: true, ghost: false, reckoning: true, board: true, station: true, signals: true, guns: true, shots: true, flight: true, watch: true, mind: true,
 };
-const view: View = { scaleMode: "auto", headingUp: false, follow: true, forceScale: "log", forceGain: 26, pxPerKnot: 9, rudderExaggeration: 2 };
+const params = pageParams(location.search);
+const view: View = { scaleMode: "auto", headingUp: false, follow: true, forceScale: "log", forceGain: 26, pxPerKnot: 9, rudderExaggeration: 2, captainsEye: params.captainsEye };
 const replay = { playing: false, rate: 5 };
 const cam = { cx: 0, cy: 0, scale: 1.4, rotation: 0 };
 let ghost: { x: number; y: number; heading: number }[] | null = null;
@@ -47,6 +49,7 @@ let renders = 0;
 let fitted = false;
 
 async function boot(): Promise<void> {
+  if (params.bare) document.body.classList.add("bare"); // before the canvas takes its size from the map
   const mapEl = $("map");
   const app = new Application();
   await app.init({ resizeTo: mapEl, antialias: true, background: COLORS.sea, autoDensity: true, resolution: window.devicePixelRatio || 1, preserveDrawingBuffer: true });
@@ -57,6 +60,7 @@ async function boot(): Promise<void> {
   buildLegend();
   wireControls(app);
   wireMap(app);
+  if (params.recording) await openFromUrl(params.recording, params.t);
   connect();
 
   let last = performance.now(), lastPanels = 0, lastCharts = 0;
@@ -72,10 +76,10 @@ async function boot(): Promise<void> {
     const frame = store.current();
     if (!frame) return;
     const ship = frame.ships[0]!;
-    if (!fitted && frame.objects?.length) { fitted = true; fitView(app, frame); }
+    if (!fitted && (frame.objects?.length || frame.ships.length > 1)) { fitted = true; fitView(app, frame); }
     const camera = cameraFor(app, ship);
     draw(scene, {
-      frame, camera, layers, view,
+      frame, camera, layers: shownLayers(layers, !!view.captainsEye), view,
       track: store.track(),
       events: store.events().filter((e) => e.t <= frame.t),
       ghost: store.following ? ghost : null,
@@ -96,11 +100,22 @@ async function boot(): Promise<void> {
   };
 }
 
-/** Zoom out (never in past the usual close view) so the ship and every buoy and boat are on screen. */
+/** The one-frame mode (eye.ts): a god-view recording opened from its URL, shown at game time `t` (or its end). */
+async function openFromUrl(url: string, t: number | null): Promise<void> {
+  fileMode = true;
+  const text = await (await fetch(url)).text();
+  store.openRecording(text);
+  store.seek(t ?? store.span()?.to ?? 0);
+  $("meta").textContent = `${url} · ${store.meta.scenario ?? "?"} · seed ${store.meta.seed ?? "?"}`;
+  (window as unknown as { __vizReady?: boolean }).__vizReady = true;
+}
+
+/** Zoom out (never in past the usual close view) so the ship and every buoy, boat and other ship are on screen. */
 function fitView(app: Application, frame: Frame): void {
   const ship = frame.ships[0]!;
   const center = view.follow ? ship.pose : { x: cam.cx, y: cam.cy };
-  cam.scale = fitScale(center, (frame.objects ?? []).map((o) => o.pose), app.screen.width, app.screen.height, view.headingUp);
+  const points = [...(frame.objects ?? []).map((o) => o.pose), ...frame.ships.slice(1).map((v) => v.pose)];
+  cam.scale = fitScale(center, points, app.screen.width, app.screen.height, view.headingUp);
 }
 
 function cameraFor(app: Application, ship: ShipFrame): Camera {
@@ -165,12 +180,13 @@ function buildGui(): void {
   const names: Record<keyof Layers, string> = {
     grid: "lat/long grid", wind: "wind and current grid", objects: "buoys and boats", course: "course, rounding arrows", track: "track", events: "event flags", nav: "mark, lay lines, lane", deadAngle: "dead angle",
     hull: "hull and heel", rig: "yards and sails", sailForces: "force on each sail", rudder: "rudder", motion: "speed and wind vectors",
-    forces: "forces by source", intent: "helm target, phase", ghost: "prediction (2 min)", reckoning: "master's reckoning", board: "working-up stations", station: "station kept", signals: "signal flags", guns: "gun ports", shots: "fall of shot (table)", flight: "shot in flight", watch: "watch on vessels",
+    forces: "forces by source", intent: "helm target, phase", ghost: "prediction (2 min)", reckoning: "master's reckoning", board: "working-up stations", station: "station kept", signals: "signal flags", guns: "gun ports", shots: "fall of shot (table)", flight: "shot in flight", watch: "watch on vessels", mind: "her captain's mind (god view only)",
   };
   for (const k of Object.keys(names) as (keyof Layers)[]) {
     const c = L.add(layers, k).name(names[k]);
     if (k === "ghost") c.onChange(requestGhost);
   }
+  L.add(view, "captainsEye").name("captain's eye (no enemy mind)");
   const V = gui.addFolder("View");
   V.add(view, "scaleMode", ["auto", "true", "symbol"]).name("ship scale");
   V.add(view, "headingUp").name("heading up");
@@ -522,8 +538,41 @@ function panels(frame: Frame): void {
   (gunsBox.parentElement as HTMLElement).hidden = !s.guns && !p;
 
   officersPanel(frame);
+  mindPanel(frame);
+  damagePanel(frame);
 
-  if (selected) $("inspector").textContent = JSON.stringify(frame.ships.find((x) => x.id === selected) ?? null, (_k, v) => (typeof v === "number" ? Math.round(v * 1000) / 1000 : v), 1);
+  const picked = frame.ships.find((x) => x.id === selected);
+  if (selected) $("inspector").textContent = JSON.stringify(picked ? shownShip(picked, !!view.captainsEye) : null, (_k, v) => (typeof v === "number" ? Math.round(v * 1000) / 1000 : v), 1);
+}
+
+/** An opposing captain's mind (the-opposing-captain.md, P6): his plan and how it goes, the decision in hand, the last taken. */
+function mindPanel(frame: Frame): void {
+  const box = $("mind");
+  const minds = frame.ships.filter((x) => x.mind);
+  (box.parentElement as HTMLElement).hidden = !minds.length || !mindPanelShown(!!view.captainsEye);
+  const pct = (p: number) => `${Math.round(p * 100)}%`;
+  box.innerHTML = minds.map((v) => {
+    const m = v.mind!;
+    const plan = m.plan ? `<b>${esc(m.plan.kind)}</b> since ${clock(m.plan.since).slice(0, 5)}${m.plan.status ? `, ${esc(m.plan.status)}` : ""}${m.plan.range ? `, range ${Math.round(m.plan.range)} m` : ""}${m.plan.rake ? `, across her ${m.plan.rake}` : ""}` : "no plan";
+    const pending = m.pending ? `<div>thinking (${esc(m.pending.why)}), due ${clock(m.pending.due).slice(0, 8)}${m.pending.answered ? `, answered by ${esc(m.pending.answered)}` : ""}: ${m.pending.options.map(esc).join(", ")}</div>` : "";
+    const last = m.last ? `<div>last: ${esc(m.last.why)} at ${clock(m.last.at).slice(0, 5)} → <b>${esc(m.last.chosen)}</b> by ${esc(m.last.by)}<br><span class="dim">${Object.entries(m.last.probs).map(([k, p]) => `${esc(k)} ${pct(p)}`).join(", ")}</span></div>` : "";
+    return `<div class="finding"><b>${esc(v.name)}</b>: ${esc(m.temperament)}, believes the ${esc(m.enemy)} ${esc(m.believes)}${m.fighting ? "" : ", not fighting"}${m.strategy ? `; strategy ${esc(m.strategy)}` : ""}<br>plan: ${plan}${pending}${last}<span class="dim">orders ${m.orders}, inside the half cable ${m.fouls} looks</span></div>`;
+  }).join("");
+}
+
+/** The umpires' rulings on each ship (gunnery.md, D8). */
+function damagePanel(frame: Frame): void {
+  const box = $("damage");
+  const ruled = frame.ships.filter((x) => x.damage);
+  (box.parentElement as HTMLElement).hidden = !ruled.length;
+  box.innerHTML = ruled.map((v) => {
+    const d = v.damage!;
+    const groups = Object.entries(d.out).filter(([, n]) => n > 0).sort((a, b) => b[1] - a[1]).slice(0, 6).map(([g, n]) => `${esc(g)} ${n}`).join(", ");
+    const cut = d.cut.length ? `; cut: ${d.cut.map((x, i) => `${esc(x.group)}${i === 0 ? ` (knotted ${clock(x.done).slice(0, 5)})` : ""}`).join(", ")}` : "";
+    const wounded = Object.entries(d.wounded).map(([id, share]) => `${esc(id)} ${Math.round(share * 100)}%`).join(", ");
+    return `<div class="finding"><b>${esc(v.name)}</b>${d.beaten ? ` <b>beaten</b> (${esc(d.beaten.why)})` : ""}: ${d.menOut} of ${d.complement} out of action; guns dismounted ${d.dismounted.length}${cut}${d.wheel ? `; wheel shot away (tackles ${clock(d.wheel.tackles).slice(0, 5)})` : ""}${d.leaks ? `; leaks ${d.leaks}` : ""}${wounded ? `; wounded: ${wounded}` : ""}`
+      + `${groups ? `<br><span class="dim">${groups}</span>` : ""}</div>`;
+  }).join("");
 }
 
 /** What the officers have noticed: each finding's grace clock, its proposal and its state; the master's judgement of sail. */

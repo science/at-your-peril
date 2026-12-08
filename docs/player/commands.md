@@ -936,6 +936,10 @@ shows what the captain could not know.
 On the page: drag to pan, the wheel to zoom, double-click to follow the ship again; shift-drag
 measures range and bearing; click the ship to inspect her; click the water for a bearing line;
 layers on the right turn on and off. Orders can be typed in the page's order box too.
+
+In the sham fight it shows her captain's mind (his plan, the decision in hand, his reckoning of
+you) and the damage the umpires have ruled. The captain's eye, in the layer controls, hides his
+mind: fair to play from.
 More: docs/player/god-view.md
 ```
 

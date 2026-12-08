@@ -2,7 +2,7 @@
  * Browser smoke test of the god-view page against a real game. Slow and needs Chromium and a
  * built page, so it is skipped unless VIZ_E2E=1. Run it with ./scripts/test.sh viz.
  */
-import { existsSync, mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { createRequire } from "node:module";
 import { join } from "node:path";
@@ -579,4 +579,23 @@ describe.skipIf(!RUN)("the god-view page in the exercise of following the cutter
     if (SHOTS) { mkdirSync(SHOTS, { recursive: true }); await page.screenshot({ path: join(SHOTS, "follow-cutter.png") }); }
     expect(errors).toEqual([]);
   });
+});
+
+describe.skipIf(!RUN)("a picture of the moment (the-opposing-captain.md, P6)", () => {
+  it("captures the god view of a saved game at its end, under the captain's eye and without it", async () => {
+    const { newGame, moveGame } = await import("../../src/cli/play.ts");
+    const { capture, recordingOf } = await import("../../src/cli/picture.ts");
+    let log = newGame("sham-fight", 4, { par: false }).log;
+    log = moveGame(log, ["beat to quarters"], { par: false, minutes: 8 }).log;
+    const m = moveGame(log, ["keep station on her beam, two cables off"], { par: false, minutes: 20, frames: true });
+    expect(m.frames.at(-1)!.ships.find((s) => s.id === "circe")!.mind).toBeDefined();
+    const dir = mkdtempSync(join(tmpdir(), "ayp-picture-"));
+    const recording = recordingOf(m.frames, { scenario: "sham-fight", seed: 4 });
+    for (const eye of [true, false]) {
+      const png = join(dir, `${eye ? "eye" : "review"}.png`);
+      expect(await capture(recording, png, { captainsEye: eye })).toBeNull();
+      expect(existsSync(png)).toBe(true);
+      if (SHOTS) { mkdirSync(SHOTS, { recursive: true }); writeFileSync(join(SHOTS, `sham-fight-${eye ? "eye" : "review"}.png`), readFileSync(png)); }
+    }
+  }, 300_000);
 });

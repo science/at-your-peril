@@ -60,3 +60,9 @@ footer { background: var(--panel); border-top: 1px solid var(--line); }
 #officers .objective.at-risk { border-color: #ffa94d; }
 #officers .objective.failing { border-color: #ff6b6b; }
 #officers .objective.done { border-color: #868e96; opacity: 0.7; }
+
+/* The one-frame mode for pictures (eye.ts): the map alone. */
+body.bare #side, body.bare #timeline, body.bare #charts, body.bare header { display: none; }
+body.bare main { grid-template-columns: 1fr; }
+body.bare footer { display: none; }
+body.bare { grid-template-rows: 1fr; }

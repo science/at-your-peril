@@ -172,8 +172,10 @@ are fair game.
   line (for an agent, or UAT before the user plays). The game is its command log (`games/`,
   gitignored); each move replays it, gives the orders, runs on at most `--for` game minutes (10)
   stopping for whatever the auto-pause stops for, and prints what the player would read and the
-  status. Offline, the coded opposing captain; nothing of his mind is printed. Replay it in the
-  god view afterwards with `npm start -- --replay <game> --viz`.
+  status. Offline, the coded opposing captain; nothing of his mind is printed. With Playwright and
+  a built page each move also saves a picture, the god view under the captain's eye
+  (`<game>.<time>.png`), and the frames (`<game>.frames.jsonl`, opened by the page's Open).
+  Replay it in the god view afterwards with `npm start -- --replay <game> --viz`.
 - `npm run viz:build`, then `npm start -- --viz`: watch the game in the god view at
   `http://localhost:5174`. `record <file>` in the REPL writes a command log that `--replay`
   re-runs exactly.

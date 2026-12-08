@@ -1,0 +1,52 @@
+/**
+ * The god view of the opposing captain (the-opposing-captain.md, P6): the frame carries his mind (his
+ * plan and how it goes, the decision in hand and the last taken, his dead reckoning of our ship) and
+ * each ship's damage as the umpires rule it. Neither is for the player: the captain's-eye setting of
+ * the page leaves them out (test/viz/eye.test.ts).
+ */
+import { describe, expect, it } from "vitest";
+import { snapshot } from "../../src/inspect/frame.ts";
+import { PLANS } from "../../src/orders/captain.ts";
+import { rule } from "../../src/orders/rulings.ts";
+import { ours, type World } from "../../src/orders/world.ts";
+import { engaged, sail, shamFight } from "../orders/support.ts";
+
+const ship = (w: World, id: string) => snapshot(w).ships.find((s) => s.id === id)!;
+
+describe("his mind in the frame", () => {
+  it("carries his temperament, belief, plan, the last decision taken and by whom, and his reckoning of our ship", () => {
+    const { w } = shamFight();
+    sail(w, 60);
+    const m = ship(w, "circe").mind!;
+    expect(m).toMatchObject({ enemy: "apollo", temperament: "eager", believes: "smart", fighting: true });
+    expect(PLANS).toContain(m.plan!.kind);
+    expect(m.plan!.since).toBeLessThanOrEqual(w.t);
+    expect(m.last).toMatchObject({ by: "rules" });
+    expect(Object.keys(m.last!.probs).length).toBeGreaterThan(0);
+    expect(m.last!.probs[m.last!.chosen]).toBeGreaterThan(0);
+    // His reckoning of the Apollo: from where she is now, ahead on her course and speed.
+    expect(m.reckoning.length).toBeGreaterThan(2);
+    expect(Math.hypot(m.reckoning[0]!.x - ours(w).ship.x, m.reckoning[0]!.y - ours(w).ship.y)).toBeLessThan(1);
+  });
+
+  it("is absent for our own ship, and for a ship with no captain", () => {
+    const { w } = shamFight();
+    sail(w, 5);
+    expect(ship(w, "apollo").mind).toBeUndefined();
+    expect(snapshot(engaged()).ships.find((s) => s.id === "target")!.mind).toBeUndefined();
+  });
+});
+
+describe("the damage in the frame", () => {
+  it("carries the umpires' rulings on a ship: men out by group, guns dismounted, braces cut, beaten", () => {
+    const w = engaged({ south: 300 });
+    const v = w.ships.find((x) => x.id === "target")!;
+    for (let i = 0; i < 6; i++) rule(w, v, { by: ours(w).id, gun: "upper-starboard-7", target: "target", shot: "round", notional: true, speed: 450, from: { x: ours(w).ship.x, y: ours(w).ship.y }, pellets: 1, part: "hull", face: "side", side: "larboard", u: 0, z: 2.2, below: false, raking: false } as never);
+    const d = ship(w, "target").damage!;
+    expect(d.menOut).toBeGreaterThan(0);
+    expect(d.complement).toBe(v.cls.complement);
+    expect(Object.values(d.out).reduce((a, b) => a + b, 0)).toBe(d.menOut);
+    expect(d.beaten).toBeNull();
+    expect(ship(w, "apollo").damage).toBeUndefined();
+  });
+});

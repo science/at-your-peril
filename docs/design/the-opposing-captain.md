@@ -444,7 +444,16 @@ Each step follows the red/green cycle, ends with a green suite and lands.
   `status`, which is kept out of the log. Offline only: the lexicon reads the orders and the coded
   rules answer for the *Circe*'s captain (live play waits on P7's gate). Each move replays the game
   from the start, par included: some five seconds for a sham fight. Test `test/cli/play.test.ts`.
-- **P6, the god view: his mind and the picture.** His mind panel and chart layers; the page's
+- **P6, the god view: his mind and the picture.** **As built (2026-12-07):** `ShipFrame.mind`
+  (`MindFrame`: temperament, belief, plan with its status, the decision pending and the last taken
+  with its probabilities and who answered, his dead reckoning of our ship) and `ShipFrame.damage`
+  (`DamageFrame`, the umpires' rulings) in `src/inspect/frame.ts`; the page's "Her captain" and
+  "Damage" panels and `mind` layer; `tools/viz/src/eye.ts` (the captain's eye, the one-frame mode's
+  query: `recording`, `t`, `eye`, `bare`); `src/cli/picture.ts` (frames as a recording, a capture
+  in Chromium with our own small server); `play.ts move` saves a picture and the frames each move
+  (`--no-picture` to skip). Tests: `test/inspect/mind.test.ts`, `test/viz/eye.test.ts`, the
+  browser test's picture. Not built: the raking arcs on the chart, and the parse journal's record
+  of each decision (with P7, where the brief and the answers exist). His mind panel and chart layers; the page's
   one-frame mode; the captain's-eye setting; the PNG per move. Tests: the frame carries his plan
   and decisions; the captain's-eye setting leaves out every enemy layer (unit test on the page's
   store); the browser test captures a picture from a saved game.

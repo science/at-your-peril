@@ -30,6 +30,8 @@ export interface Layers {
   signals?: boolean;
   /** The watch on every vessel in sight: where it puts her and her way, or how long until it has a figure (absent in older saved settings: drawn). */
   watch?: boolean;
+  /** An opposing captain's mind: his plan, the range he keeps, his reckoning of the ship he fights (absent in older saved settings: drawn). */
+  mind?: boolean;
 }
 
 export interface View {
@@ -40,6 +42,8 @@ export interface View {
   forceGain: number;
   pxPerKnot: number;
   rudderExaggeration: number;
+  /** The captain's eye: nothing a player could not know (eye.ts). */
+  captainsEye?: boolean;
 }
 
 export const COLORS = {
@@ -50,7 +54,7 @@ export const COLORS = {
   water: 0x46c7ff, ground: 0x7ae582, current: 0x38d9a9, apparent: 0xffa94d, trueWind: 0xe8f1f5,
   forces: { sails: 0xffffff, windage: 0xb0b0b0, resistance: 0xff6b6b, hullLift: 0x4dabf7, crossflow: 0x9775fa, inducedDrag: 0xf783ac, rudder: 0xffd43b, yawDamping: 0x868e96 } as Record<string, number>,
   target: 0xffd166, mark: 0xff922b, dead: 0xff6b6b, ghost: 0xc0eb75, ruler: 0xffd166, bearing: 0x66d9e8,
-  can: 0xe03131, nun: 0x212529, boat: 0x8d6e4a, raft: 0xd9b26f, hoy: 0xe8a33d, flag: 0xfab005, touch: 0xff3b3b, inquiry: 0x4dabf7, reckoning: 0xb197fc,
+  can: 0xe03131, nun: 0x212529, boat: 0x8d6e4a, raft: 0xd9b26f, hoy: 0xe8a33d, flag: 0xfab005, touch: 0xff3b3b, inquiry: 0x4dabf7, reckoning: 0xb197fc, mind: 0xff6b6b,
   gunLoose: 0xffd166, gunOut: 0xff6b6b,
   start: 0x51cf66, finish: 0xff8787, gate: 0xfcc419, rounding: 0xff922b, done: 0x5c7c8a, aim: 0xe599f7, station: 0x63e6be,
 };
@@ -165,6 +169,7 @@ export function draw(s: Scene, d: DrawInput): void {
   if (L.deadAngle) drawDeadAngle(s.world, c, ship, frame.wind.dir);
   if (L.ghost && d.ghost?.length) drawGhost(s, c, ship, d.ghost, view);
   if (L.reckoning !== false && frame.officers?.reckoning) drawReckoning(s, c, frame.officers.reckoning, frame.t);
+  if (L.mind !== false) for (const v of frame.ships) if (v.mind) drawMind(s, c, v, frame);
   if (L.station !== false && ship.station) drawStation(s, c, ship, ship.station, view);
   // Steering her course: his reckoning of her, unless the station kept on the same vessel has drawn it.
   if (L.station !== false && ship.herCourse?.estimate && ship.station?.vessel !== ship.herCourse.vessel) drawEstimate(s, c, ship.herCourse.name, ship.herCourse.estimate, view);
@@ -609,6 +614,27 @@ function drawEstimate(s: Scene, c: Camera, name: string, est: NonNullable<NonNul
   s.world.circle(e.x, e.y, 10).stroke({ width: 1.2, color: col, alpha: 0.6 });
   arrow(s.world, e, compassToScreen(est.course, c.rotation), est.speedKn * view.pxPerKnot, col, 1.5, 0.7);
   label(s, `${whose}: ${name} ${est.speedKn.toFixed(1)} kn`, e.x + 12, e.y - 26, col, 10);
+}
+
+/**
+ * An opposing captain's mind (the-opposing-captain.md, P6): his dead reckoning of the ship he fights,
+ * dashed, three minutes ahead; a ring round her at the range his plan keeps; and beside his own ship
+ * his plan, how it goes, and the decision he is thinking over.
+ */
+function drawMind(s: Scene, c: Camera, v: ShipFrame, frame: Frame): void {
+  const m = v.mind!;
+  const pts = m.reckoning.map((p) => worldToScreen(c, p));
+  for (let i = 1; i < pts.length; i++) dashed(s.world, pts[i - 1]!, pts[i]!, COLORS.mind, 1.4, 0.85);
+  for (const p of pts.slice(1)) s.world.circle(p.x, p.y, 2.5).fill({ color: COLORS.mind, alpha: 0.85 });
+  const her = frame.ships.find((x) => x.id === m.enemy);
+  if (her && m.plan?.range) {
+    const at = worldToScreen(c, her.pose), r = m.plan.range * c.scale;
+    if (r > 4) s.world.circle(at.x, at.y, r).stroke({ width: 1, color: COLORS.mind, alpha: 0.45 });
+  }
+  const me = worldToScreen(c, v.pose);
+  const plan = m.plan ? `${m.plan.kind}${m.plan.status ? ` (${m.plan.status})` : ""}` : m.fighting ? "no plan" : "not fighting";
+  const thinking = m.pending ? `; thinking: ${m.pending.why}, due in ${Math.max(0, Math.round(m.pending.due - frame.t))} s` : "";
+  label(s, `${v.name}'s captain: ${plan}${thinking}`, me.x + 14, me.y + 14, COLORS.mind, 10);
 }
 
 /** The master's reckoning: a dashed track (his guess at the gusts, not the truth), and a ring where it puts her very close aboard something. */

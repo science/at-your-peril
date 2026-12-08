@@ -3,7 +3,7 @@
  * move at a time from the command line, so that an agent (or anyone) can play without the REPL.
  *
  *   npx tsx src/cli/play.ts new sham-fight [--seed 3] [--game games/mine.jsonl]
- *   npx tsx src/cli/play.ts move <game> "keep station on her lee beam, three cables off" [--for 6]
+ *   npx tsx src/cli/play.ts move <game> "keep station on her lee beam, three cables off" [--for 6] [--no-picture]
  *   npx tsx src/cli/play.ts look <game>
  *
  * - **The game is its command log** (record.ts): `new` writes one; each `move` replays it exactly, as
@@ -13,6 +13,9 @@
  * - **The player's view only:** what the REPL would have printed, and nothing else. Nothing of the
  *   enemy's commander (his plan, his tripwires, his decisions) is printed: that is the god view's,
  *   for afterwards.
+ * - **A picture with each move** (picture.ts): the god view at the move's end under the captain's eye,
+ *   saved beside the game as `<game>.<time>.png`, with the frames as `<game>.frames.jsonl` for the god
+ *   view afterwards. It needs Playwright and a built page; without them the move says so and goes on.
  * - **Offline:** orders are read by the lexicon alone, and the opposing captain is the coded one.
  *   The same log and seed give the same game, so a match can be replayed and looked at afterwards
  *   (`npm start -- --replay <game> --viz`).
@@ -22,6 +25,8 @@ import { dirname, join } from "node:path";
 import { startLevel } from "./game.ts";
 import { COMMAND_LOG_VERSION, readCommandLog, replayCommands, type CommandLog } from "./record.ts";
 import { execute, type Session } from "./session.ts";
+import { capture, keepFrames, recordingOf } from "./picture.ts";
+import type { Frame } from "../inspect/frame.ts";
 
 /** Where games are kept unless named (gitignored). */
 export const GAMES_DIR = "games";
@@ -54,8 +59,9 @@ export function newGame(level: string, seed: number, o: PlayOptions = {}): { log
 }
 
 /** A game played again to where its log ends: the session, and what was printed on the way (not for the player). */
-export function resumeGame(log: CommandLog, o: PlayOptions = {}): { session: Session; lines: string[] } {
+export function resumeGame(log: CommandLog, o: PlayOptions = {}, before?: (s: Session) => void): { session: Session; lines: string[] } {
   const { session } = start(log.header.scenario, log.header.seed, o, log);
+  before?.(session);
   const lines = replayCommands(session, log);
   return { session, lines };
 }
@@ -65,8 +71,9 @@ export function resumeGame(log: CommandLog, o: PlayOptions = {}): { session: Ses
  * at most `minutes` (stopping for anything the auto-pause stops for), then the status. Returns the log
  * with the move in it, and what the player would have read.
  */
-export function moveGame(log: CommandLog, orders: string[], o: PlayOptions & { minutes?: number } = {}): { log: CommandLog; lines: string[] } {
-  const { session } = resumeGame(log, o);
+export function moveGame(log: CommandLog, orders: string[], o: PlayOptions & { minutes?: number; frames?: boolean } = {}): { log: CommandLog; lines: string[]; frames: Frame[] } {
+  let frames: Frame[] = [];
+  const { session } = resumeGame(log, o, o.frames ? (s) => { frames = keepFrames(s); } : undefined);
   const lines: string[] = [];
   for (const order of orders) lines.push(`> ${order}`, ...execute(session, order));
   const minutes = o.minutes ?? MOVE_MINUTES;
@@ -74,7 +81,7 @@ export function moveGame(log: CommandLog, orders: string[], o: PlayOptions & { m
   const status = execute(session, "status");
   session.history = session.history.filter((e) => e.line !== "status"); // looking changes nothing: kept out of the log
   lines.push("", ...status);
-  return { log: logOf(session, log.header), lines };
+  return { log: logOf(session, log.header), lines, frames };
 }
 
 /** The status, without moving: what the player sees on deck now. */
@@ -94,7 +101,7 @@ export const readGame = readCommandLog;
 
 const USAGE = `Usage:
   npx tsx src/cli/play.ts new <level> [--seed N] [--game <file>]
-  npx tsx src/cli/play.ts move <game> "<order>" ["<order>" ...] [--for <minutes>]
+  npx tsx src/cli/play.ts move <game> "<order>" ["<order>" ...] [--for <minutes>] [--no-picture]
   npx tsx src/cli/play.ts look <game>`;
 
 function flag(args: string[], name: string): string | null {
@@ -110,8 +117,11 @@ function save(file: string, log: CommandLog): void {
   writeFileSync(file, writeGame(log));
 }
 
+/** "08:23" for a game time, as a file name allows. */
+const stamp = (t: number) => `${String(Math.floor(t / 3600) + 8).padStart(2, "0")}${String(Math.floor(t / 60) % 60).padStart(2, "0")}${String(Math.floor(t) % 60).padStart(2, "0")}`;
+
 /** The command line: `new`, `move` and `look`. Returns the lines to print. */
-export function main(argv: string[], root = process.cwd()): string[] {
+export async function main(argv: string[], root = process.cwd()): Promise<string[]> {
   const args = [...argv];
   const cmd = args.shift();
   if (cmd === "new") {
@@ -126,20 +136,28 @@ export function main(argv: string[], root = process.cwd()): string[] {
   }
   if (cmd === "move" || cmd === "look") {
     const minutes = flag(args, "--for");
+    const noPicture = args.includes("--no-picture");
+    if (noPicture) args.splice(args.indexOf("--no-picture"), 1);
     const file = args.shift();
     if (!file || !existsSync(file)) return [file ? `No game at ${file}.` : USAGE];
     const log = readGame(readFileSync(file, "utf8"));
     if (cmd === "look") return lookGame(log);
-    const m = moveGame(log, args, minutes !== null ? { minutes: Number(minutes) } : {});
+    const m = moveGame(log, args, { ...(minutes !== null ? { minutes: Number(minutes) } : {}), frames: !noPicture });
     save(file, m.log);
-    return m.lines;
+    if (noPicture) return m.lines;
+    const base = file.replace(/\.jsonl$/, "");
+    const recording = recordingOf(m.frames, { scenario: log.header.scenario, seed: log.header.seed });
+    writeFileSync(`${base}.frames.jsonl`, recording);
+    const png = `${base}.${stamp(m.log.end ?? 0)}.png`;
+    const why = await capture(recording, png);
+    return [...m.lines, "", why ?? `Picture: ${png}`];
   }
   return [USAGE];
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
   try {
-    console.log(main(process.argv.slice(2)).join("\n"));
+    console.log((await main(process.argv.slice(2))).join("\n"));
   } catch (err) {
     console.error((err as Error).message);
     process.exit(1);
