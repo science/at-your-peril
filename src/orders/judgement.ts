@@ -23,7 +23,7 @@ import { norm180, POINT } from "../core/angles.ts";
 import { toKnots } from "../core/units.ts";
 import { presetArea, presetNames, resolvePreset } from "../ship/ship.ts";
 import type { ShipClass } from "../ship/types.ts";
-import { measurePlan, tabledPlan } from "../trials/sail-table.ts";
+import { measurePlan, tabledLadder, tabledPlan } from "../trials/sail-table.ts";
 import { BEAUFORT, beaufortForce } from "../weather/beaufort.ts";
 import type { Vessel, World } from "./world.ts";
 import { ours } from "./world.ts";
@@ -163,24 +163,48 @@ export function stationLimits(world: World, v: Vessel = ours(world)): KeepLimits
  * speed at the top of each force; the present wind lies between the tops of two forces, and her
  * speed is taken in proportion between them (within a tenth of a knot of a steady trial). Null
  * when the class has no table, or it is stale: then he feels his way along the ladder.
+ *
+ * With each plan goes its ladder of spilled sails (the-con.md, K2), where the table has one: the
+ * ladder made at the top of the nearer force, its speeds scaled by what the plan gives in the
+ * present wind. Where a plan has ladders, its speed is taken from their first steps (every sail
+ * drawing), not from the table of plans: a ladder's trial is sailed with a helmsman at the wheel
+ * until her speed has stopped changing, while the table of plans holds her head by force for five
+ * minutes from six knots, which in light airs is not long enough for her to slow down (in force 1
+ * and 2 it reads a knot or more high for the frigate). The table of plans still judges what she
+ * can carry.
  */
 export function planSpeeds(world: World, floor: string): PlanSpeed[] | null {
   const { cls, crew } = ours(world);
-  const windKn = toKnots(world.wind.meanSpeed), force = beaufortForce(windKn);
-  const twa = pointOfSail(steeredTwa(world), crew.weatherliness.closeHauledTwa);
   const terms = sailTerms(world);
   const least = presetArea(cls, floor);
+  return tabledPlans(cls, toKnots(world.wind.meanSpeed), pointOfSail(steeredTwa(world), crew.weatherliness.closeHauledTwa),
+    (preset) => presetArea(cls, preset) >= least && (!terms || presetWithin(cls, preset, terms)));
+}
+
+/**
+ * The table read for a wind (kn) and a point of sail (deg, a whole number of half points, as
+ * `pointOfSail` gives it): of the plans `allowed`, each she can carry, with its speed and its
+ * ladder of spilled sails. Null when the class has no current table.
+ */
+export function tabledPlans(cls: ShipClass, windKn: number, twa: number, allowed: (preset: string) => boolean = () => true): PlanSpeed[] | null {
+  const force = beaufortForce(windKn);
   const top = BEAUFORT[force]!.maxKn, below = force > 0 ? BEAUFORT[force - 1]!.maxKn : 0;
   const share = top > below ? Math.max(0, Math.min(1, (windKn - below) / (top - below))) : 1;
   const out: PlanSpeed[] = [];
   for (const preset of presetNames(cls)) {
-    if (presetArea(cls, preset) < least || (terms && !presetWithin(cls, preset, terms))) continue;
+    if (!allowed(preset)) continue;
     const at = tabledPlan(cls, preset, force, twa);
     if (!at) return null;
     if (at[1] > 1) continue; // more than she can carry at the top of this force
     const under = force > 1 ? tabledPlan(cls, preset, force - 1, twa)?.[0] : 0;
     if (under === undefined) return null;
-    out.push({ preset, speedKn: under + (at[0] - under) * share });
+    // Where the plan has ladders, their first steps (every sail drawing) are its speed: see above.
+    const here = tabledLadder(cls, preset, force, twa), lower = force > 1 ? tabledLadder(cls, preset, force - 1, twa) : null;
+    const topKn = here?.[0]!.speedKn ?? at[0], underKn = force > 1 ? lower?.[0]!.speedKn ?? under : 0;
+    const speedKn = underKn + (topKn - underKn) * share;
+    const ladder = (share < 0.5 ? lower : null) ?? here ?? lower;
+    const scale = ladder && ladder[0]!.speedKn > 0 ? speedKn / ladder[0]!.speedKn : 1;
+    out.push({ preset, speedKn, ...(ladder ? { states: ladder.map((s) => ({ trim: s.trim, speedKn: s.speedKn * scale, helm: s.helm })) } : {}) });
   }
   return out.length ? out : null;
 }

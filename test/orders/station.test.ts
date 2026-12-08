@@ -157,6 +157,11 @@ describe("what the officers say, and what status shows", () => {
     expect(e("VesselJudged", { speedKn: 3.5, course: 90 })).toMatch(/^I make the hoy three and a half knots, sir, steering /);
     expect(e("SpeedBeyond", { why: "heels" })).toBe("The hoy has the heels of us, sir, under all the sail she'll bear.");
     expect(e("SpeedBeyond", { why: "overrun" })).toBe("We'll overrun the hoy, sir, even with every sail spilled.");
+    // By his table's ladder (the-con.md, K5): the slowest he can hold her with the helm in balance, to the half knot above.
+    expect(e("SpeedBeyond", { why: "handy", leastKn: 2.66 })).toBe("We'll overrun the hoy, sir: I cannot hold her under three knots on this course and keep her handy.");
+    const own = (data: Record<string, unknown>) => describeEvent({ t: 0, type: "SpeedBeyond", significance: 2, data }, w);
+    expect(own({ why: "handy", leastKn: 3.9, kn: 2 })).toBe("I cannot hold her under four knots on this course and keep her handy, sir.");
+    expect(own({ why: "handy", leastKn: 2.2, kn: 1 })).toBe("I cannot hold her under two and a half knots on this course and keep her handy, sir.");
   });
 
   it("a buoy is no vessel to keep station on", () => {

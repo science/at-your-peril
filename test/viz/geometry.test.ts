@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   flagParts,
   bodyToWorld, worldToScreen, screenToWorld, shipToScreen, hullOutline, shipDrawScale, yardEnds, studdingSailEnds, foreAftSail,
-  rudderBlade, compassToScreen, windBarbs, leewayArc, forceLength, scaleBar, deadAngle, layLines, laneEdges, rangeBearing, chartGrid, type Camera, stationSpan } from "../../tools/viz/src/geometry.ts";
+  rudderBlade, compassToScreen, windBarbs, leewayArc, forceLength, scaleBar, deadAngle, layLines, laneEdges, rangeBearing, chartGrid, type Camera, stationSpan, spillLine } from "../../tools/viz/src/geometry.ts";
 
 const cam = (o: Partial<Camera> = {}): Camera => ({ cx: 0, cy: 0, scale: 1, rotation: 0, width: 800, height: 600, ...o });
 const close = (a: { x: number; y: number }, b: { x: number; y: number }) => {
@@ -343,5 +343,20 @@ describe("the station on the boat's wake", () => {
   it("is empty while her wake is shorter than the least distance", () => {
     expect(stationSpan(wake.slice(0, 20), { x: 0, y: 190 }, 280, 460)).toEqual([]);
     expect(stationSpan([], { x: 0, y: 0 }, 280, 460)).toEqual([]);
+  });
+});
+
+describe("the speed keeper's line in the officers' panel", () => {
+  it("names the sails spilled, the step, and by his table the speed, the helm and his number", () => {
+    expect(spillLine({ rung: 3, of: 9, pending: false, sails: "the mizzen topsail shivered, the spanker spilled", tabledKn: 4.49, helm: -3, rho: 1.034 }))
+      .toBe("the mizzen topsail shivered, the spanker spilled (step 3 of 9); his table: 4.5 kn, 3° of helm; his number 1.03");
+    expect(spillLine({ rung: 0, of: 9, pending: true, sails: "every sail drawing", tabledKn: 6.31, helm: -7, rho: 1 }))
+      .toBe("every sail drawing; his table: 6.3 kn, 7° of helm; his number 1.00; hands going to the braces");
+  });
+
+  it("on his fixed ladder, or in a recording made before the table, the step alone", () => {
+    expect(spillLine({ rung: 2, of: 7, pending: false, sails: "the mizzen topsail aback" })).toBe("the mizzen topsail aback (step 2 of 7)");
+    expect(spillLine({ rung: 2, of: 7, pending: false })).toBe("spilled (step 2 of 7)");
+    expect(spillLine({ rung: 0, of: 7, pending: false })).toBe("every sail drawing");
   });
 });

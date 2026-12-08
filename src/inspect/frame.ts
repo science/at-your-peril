@@ -38,7 +38,8 @@ import {
 import { sightOf } from "../orders/midshipman.ts";
 import { boatWorkInHand, type BoatStage, type BoatWorkKind } from "../crew/boats.ts";
 import { isSet, mastStation, presetSet } from "../ship/ship.ts";
-import { describeOrder, perceive, type CaptainView } from "../present/view.ts";
+import { describeOrder, perceive, spilledWords, type CaptainView } from "../present/view.ts";
+import { spillOf, type SpeedKeeper } from "../crew/speed-keeper.ts";
 import { conOf, type Con } from "../orders/con.ts";
 import { conLine } from "../present/con.ts";
 import type { Hand } from "../core/marks.ts";
@@ -541,7 +542,7 @@ export interface AlongsideFrame {
   phase: AlongsidePhase;
   astern: number;
   gap: number;
-  spill: { rung: number; of: number; pending: boolean };
+  spill: SpillFrame;
 }
 
 type EstimateFrame = { x: number; y: number; east: number; north: number; speedKn: number; course: number };
@@ -574,8 +575,8 @@ export interface StationFrame {
   point: { x: number; y: number } | null;
   estimate: EstimateFrame | null;
   wantKn: number;
-  spill: { rung: number; of: number; pending: boolean };
-  cannot: "heels" | "overrun" | null;
+  spill: SpillFrame;
+  cannot: "heels" | "overrun" | "handy" | null;
   onStation: boolean;
   /** "Follow her motions" (added 2026-12-06): the officer of the watch cons her, this late with the helm (s). */
   lateS?: number;
@@ -584,7 +585,15 @@ export interface StationFrame {
 }
 
 /** A speed of our own that the master holds ("make four knots"): the speed (kn), his spill ladder, and what he has said he cannot do. */
-export interface SpeedKeptFrame { kn: number; spill: { rung: number; of: number; pending: boolean }; cannot: "heels" | "overrun" | null }
+export interface SpeedKeptFrame { kn: number; spill: SpillFrame; cannot: "heels" | "overrun" | "handy" | null }
+
+/**
+ * What the master has spilled to hold a speed: the step of his ladder he is on, of how many, and
+ * whether a change is in hand. From 2026-12-07 (the-con.md, K5; absent in older recordings) also
+ * the sails in words, and when he works by his table's ladder: the speed his table gives for the
+ * sails as they are (kn), the helm it costs (deg), and his number (how she compares with his table).
+ */
+export interface SpillFrame { rung: number; of: number; pending: boolean; sails?: string; tabledKn?: number; helm?: number; rho?: number }
 
 const MAST_ORDER: MastId[] = ["bowsprit", "fore", "main", "mizzen"];
 
@@ -858,7 +867,15 @@ function shipFrame(world: World, v: Vessel): ShipFrame {
     ...(isOurs(world, v) ? { con: { ...conOf(world, v), words: conLine(world) } } : {}),
     ...(crew.task?.kind === "alongside" ? { alongside: alongsideFrame(world, crew.task, ship) } : {}),
     ...mindAndDamage(world, v),
-    ...(crew.speed ? { speedKept: { kn: crew.speed.kn, spill: { rung: crew.speed.keeper.rung, of: crew.speed.keeper.ladder.length, pending: crew.speed.keeper.pending !== null }, cannot: crew.speed.keeper.cannot } } : {}),
+    ...(crew.speed ? { speedKept: { kn: crew.speed.kn, spill: spillFrame(crew.speed.keeper), cannot: crew.speed.keeper.cannot } } : {}),
+  };
+}
+
+function spillFrame(k: SpeedKeeper): SpillFrame {
+  const sp = spillOf(k);
+  return {
+    rung: sp.step, of: sp.of, pending: k.pending !== null, sails: spilledWords(k),
+    ...(sp.tabled ? { tabledKn: Math.round(sp.tabled.speedKn * 100) / 100, helm: sp.tabled.helm, rho: Math.round(sp.tabled.rho * 1000) / 1000 } : {}),
   };
 }
 
@@ -871,7 +888,7 @@ function alongsideFrame(world: World, task: AlongsideTask, ship: ShipState): Alo
     phase: st.phase,
     astern: st.astern,
     gap: st.gap,
-    spill: { rung: task.keeper.rung, of: task.keeper.ladder.length, pending: task.keeper.pending !== null },
+    spill: spillFrame(task.keeper),
   };
 }
 
@@ -914,7 +931,7 @@ function stationFrame(world: World, st: StationTask | null): StationFrame | null
     point: st.view.point ? { ...st.view.point } : null,
     estimate,
     wantKn: toKnots(st.view.want),
-    spill: { rung: st.keeper.rung, of: st.keeper.ladder.length, pending: st.keeper.pending !== null },
+    spill: spillFrame(st.keeper),
     cannot: st.keeper.cannot,
     onStation: st.reported,
     ...(st.late ? { lateS: st.late } : {}),

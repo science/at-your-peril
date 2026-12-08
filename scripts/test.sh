@@ -20,6 +20,10 @@
 #   ./scripts/test.sh bench [case...]
 #                                what one step of the world costs, in microseconds, and how long
 #                                par takes (scripts/bench.ts: before and after a change to the engine)
+#   ./scripts/test.sh keeper [course...] [--seeds 1,2] [--turns] [-v]
+#                                how the master holds a speed asked in steps: time to it, how far
+#                                past, how well held, words to the braces, helm (scripts/keeper-bench.ts:
+#                                before and after a change to the speed keeper or his tables)
 #   ./scripts/test.sh slow [pattern...]
 #                                run the tests and list the folders, files and tests that take
 #                                longest (scripts/slow.ts)
@@ -125,7 +129,7 @@ if [ "${1:-}" = "--quiet" ]; then quiet; exit; fi # for testing the cut on a sav
 
 mode="${1:-all}"
 case "$mode" in
-  golden | bench | slow | counts) ;;
+  golden | bench | keeper | slow | counts) ;;
   check)
     if [ $# -lt 2 ]; then
       echo "usage: ./scripts/test.sh check <test file>...   (the type check and the tests named, in one call)" >&2
@@ -163,6 +167,9 @@ case "$mode" in
     ;;
   bench)
     npx tsx scripts/bench.ts "${@:2}"
+    ;;
+  keeper)
+    npx tsx scripts/keeper-bench.ts "${@:2}"
     ;;
   slow)
     report="$(mktemp --suffix=.json)"

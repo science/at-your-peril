@@ -8,25 +8,26 @@ import { Rng } from "../../src/core/rng.ts";
 import { KNOT, knots, toKnots } from "../../src/core/units.ts";
 import type { CrewEvent } from "../../src/crew/events.ts";
 import { createCrew, makeSail, stepCrew, type CrewState } from "../../src/crew/master.ts";
-import { createKeeper, keepSpeed, STATION_LADDER, type KeepLimits, type SpeedKeeper, type SpillStep } from "../../src/crew/speed-keeper.ts";
+import { createKeeper, keepSpeed, MUCH_HELM, STATION_LADDER, type KeepLimits, type SpeedKeeper, type SpillState, type SpillStep } from "../../src/crew/speed-keeper.ts";
+import { tabledPlans } from "../../src/orders/judgement.ts";
 import { stepShip, type Env, type Telemetry } from "../../src/sailing/step.ts";
 import { APOLLO } from "../../src/ship/classes/apollo.ts";
-import { createShip, presetSet } from "../../src/ship/ship.ts";
+import { createShip, presetArea, presetSet } from "../../src/ship/ship.ts";
 import type { ShipState } from "../../src/ship/types.ts";
 
 const DT = 0.5;
 const env = (kn: number): Env => ({ wind: { dir: 0, speed: knots(kn) }, waveHeight: 0, current: { east: 0, north: 0 } });
 
-interface Run { ship: ShipState; crew: CrewState; keeper: SpeedKeeper; events: { t: number; e: CrewEvent }[]; speeds: number[]; tels: Telemetry[]; t: number }
+interface Run { ship: ShipState; crew: CrewState; keeper: SpeedKeeper; events: { t: number; e: CrewEvent }[]; speeds: number[]; rudders: number[]; tels: Telemetry[]; t: number }
 
 /** A frigate heading east, the wind on her beam, under `preset`, settled; then the master told to keep `wantKn` for `seconds`. */
-function keep(preset: string, wantKn: number | null, seconds: number, opts: { windKn?: number; limits?: Partial<KeepLimits>; ladder?: readonly SpillStep[] } = {}): Run {
-  const windKn = opts.windKn ?? 14, e = env(windKn), rng = new Rng(1);
-  const ship = createShip(APOLLO, { name: "Test", preset, heading: 90, speed: knots(5) });
-  const crew = createCrew({ closeHauledTwa: 62, madeGoodTwa: 68 }, { kind: "course", heading: 90 });
+function keep(preset: string, wantKn: number | null, seconds: number, opts: { windKn?: number; limits?: Partial<KeepLimits>; ladder?: readonly SpillStep[]; heading?: number } = {}): Run {
+  const windKn = opts.windKn ?? 14, e = env(windKn), rng = new Rng(1), heading = opts.heading ?? 90;
+  const ship = createShip(APOLLO, { name: "Test", preset, heading, speed: knots(5) });
+  const crew = createCrew({ closeHauledTwa: 62, madeGoodTwa: 68 }, { kind: "course", heading });
   const keeper = createKeeper(opts.ladder);
   const limits: KeepLimits = { ceiling: "all plain sail", floor: "close-reefed topsails", windKn, topKn: windKn * 1.1, ...opts.limits };
-  const run: Run = { ship, crew, keeper, events: [], speeds: [], tels: [], t: 0 };
+  const run: Run = { ship, crew, keeper, events: [], speeds: [], rudders: [], tels: [], t: 0 };
   const step = (keeping: boolean) => {
     if (keeping && wantKn !== null) for (const x of keepSpeed(keeper, crew, ship, APOLLO, e, wantKn * KNOT, DT, limits)) run.events.push({ t: run.t, e: x });
     for (const x of stepCrew(crew, ship, e, DT, rng)) run.events.push({ t: run.t, e: x });
@@ -35,7 +36,7 @@ function keep(preset: string, wantKn: number | null, seconds: number, opts: { wi
     return tel;
   };
   for (let t = 0; t < 240; t += DT) step(false);
-  for (let t = 0; t < seconds; t += DT) { const tel = step(true); run.speeds.push(toKnots(ship.u)); run.tels.push(tel); }
+  for (let t = 0; t < seconds; t += DT) { const tel = step(true); run.speeds.push(toKnots(ship.u)); run.rudders.push(ship.rudder); run.tels.push(tel); }
   return run;
 }
 const last = (r: Run, seconds: number) => r.speeds.slice(-seconds / DT);
@@ -205,5 +206,152 @@ describe("he chooses the sail by his table, not one step at a time", () => {
     const r = keep("bare poles", 4, 400);
     expect(chosen(r)).toEqual([]);
     expect(["storm staysails", "close-reefed topsails"]).toContain(r.crew.sails.target ?? presetSet(r.ship, APOLLO));
+  });
+});
+
+/**
+ * By his table's ladders (docs/design/the-con.md, K3 and K4): the table read as the world reads it
+ * for him, for a 14 knot wind on the beam, each plan with its ladder of spilled sails.
+ */
+const carried = (preset: string) => presetArea(APOLLO, preset) >= presetArea(APOLLO, "close-reefed topsails");
+const LADDERS = tabledPlans(APOLLO, 14, 90, carried)!;
+const ladderOf = (preset: string) => LADDERS.find((p) => p.preset === preset)!.states!;
+const tabled = (preset: string, wantKn: number, seconds: number, limits: Partial<KeepLimits> = {}) => keep(preset, wantKn, seconds, { limits: { plans: LADDERS, ...limits } });
+const spilled = (ship: ShipState) => Object.entries(ship.trim).filter(([, t]) => t.mode === "luff" || t.mode === "aback").map(([g, t]) => `${g} ${t.mode}`).sort();
+const stepSpilled = (st: SpillState) => Object.entries(st.trim).map(([g, m]) => `${g} ${m}`).sort();
+
+describe("he holds a speed by his table's ladders", () => {
+  it("his table has a ladder for every plan he may carry in this wind, the first step with every sail drawing", () => {
+    for (const p of LADDERS) {
+      expect(p.states?.length, p.preset).toBeGreaterThan(1);
+      expect(p.states![0]!.trim).toEqual({});
+      expect(p.states![0]!.speedKn).toBeCloseTo(p.speedKn, 5);
+    }
+  });
+
+  it("asked a speed two knots under what her sail gives, his first word to the braces is the whole step: several sails at once", () => {
+    const want = ladderOf("topsails")[0]!.speedKn - 2;
+    const r = tabled("topsails", want, 14);
+    // Far off the speed he overdoes it: the step he goes to gives less than the speed, by his table.
+    const at = ladderOf("topsails").find((st) => stepSpilled(st).join() === spilled(r.ship).join());
+    expect(at, spilled(r.ship).join()).toBeDefined();
+    expect(at!.speedKn).toBeLessThan(want);
+    expect(spilled(r.ship).length).toBeGreaterThan(1);
+    expect(r.keeper.state).toBe(at);
+  });
+
+  it("she comes to the speed in three minutes (a frigate carries her way) and is held within a quarter knot", () => {
+    const want = ladderOf("topsails")[0]!.speedKn - 2;
+    const r = tabled("topsails", want, 720);
+    const at = r.speeds.findIndex((u) => Math.abs(u - want) <= 0.25) * DT;
+    expect(at).toBeGreaterThan(0);
+    expect(at).toBeLessThan(180);
+    const s = last(r, 420);
+    expect(Math.max(...s.map((u) => Math.abs(u - want)))).toBeLessThan(0.4);
+    expect(Math.abs(mean(s) - want)).toBeLessThan(0.25);
+    expect(presetSet(r.ship, APOLLO)).toBe("topsails");
+  });
+
+  it("holding it, the helm stays in balance", () => {
+    const want = ladderOf("topsails")[0]!.speedKn - 2;
+    const r = tabled("topsails", want, 720, {});
+    expect(Math.abs(r.ship.rudder)).toBeLessThan(MUCH_HELM);
+    expect(r.keeper.state!.helm).toBeLessThanOrEqual(10);
+  });
+
+  it("canvas shaking is no reason to shorten sail: within the ladder's reach he keeps the plan", () => {
+    // Under plain sail, a speed four or five steps down its ladder: before, three rungs spilled for three minutes made him shorten.
+    const ladder = ladderOf("plain sail"), want = ladder[Math.min(4, ladder.length - 1)]!.speedKn;
+    const r = tabled("plain sail", want, 900);
+    expect(chosen(r)).toEqual([]);
+    expect(presetSet(r.ship, APOLLO)).toBe("plain sail");
+    expect(Math.abs(mean(last(r, 300)) - want)).toBeLessThan(0.3);
+  });
+
+  it("a speed under the ladder's reach: at once he shortens to a plan that gives it", () => {
+    const ladder = ladderOf("all plain sail"), want = ladder[ladder.length - 1]!.speedKn - 1.5;
+    const r = tabled("all plain sail", want, 60);
+    expect(chosen(r).length).toBe(1);
+    expect(chosen(r)[0]).toMatchObject({ type: "SailForSpeed", more: false });
+    expect(chosen(r)[0]!.after).toBeLessThan(5);
+  });
+
+  it("a turn does not enter his judgement: his number and his sails are as they were when she steadies", () => {
+    const want = ladderOf("topsails")[0]!.speedKn - 1.5;
+    const r = tabled("topsails", want, 600);
+    const before = spilled(r.ship).join();
+    let rho: number | null = null;
+    // Hard over for half a minute: she loses way in the turn.
+    const e = env(14), rng = new Rng(3), limits: KeepLimits = { ceiling: "all plain sail", floor: "close-reefed topsails", windKn: 14, topKn: 15.4, plans: LADDERS };
+    const words: string[] = [];
+    r.crew.helm.order = { kind: "course", heading: 130 };
+    let most = 0;
+    for (let t = 0; t < 45; t += DT) {
+      keepSpeed(r.keeper, r.crew, r.ship, APOLLO, e, want * KNOT, DT, limits);
+      stepCrew(r.crew, r.ship, e, DT, rng);
+      stepShip(r.ship, APOLLO, e, DT, rng);
+      most = Math.max(most, Math.abs(r.ship.rudder));
+      if (Math.abs(r.ship.rudder) < MUCH_HELM) rho = null;
+      else { rho ??= r.keeper.rho; expect(r.keeper.rho).toBe(rho); }
+      if (r.keeper.pending) words.push(`${t}`);
+    }
+    expect(most).toBeGreaterThan(MUCH_HELM); // the fixture did turn her
+    expect(spilled(r.ship).join()).toBe(before);
+    expect(words).toEqual([]);
+  });
+
+  it("slower than the last step under the least sail he may carry: he says how slow he can hold her and keep her handy, once", () => {
+    const ladder = ladderOf("close-reefed topsails"), least = ladder[ladder.length - 1]!.speedKn;
+    const r = tabled("close-reefed topsails", least - 1.2, 1500);
+    const said = r.events.filter((x) => x.e.type === "SpeedBeyond").map((x) => x.e);
+    expect(said.length).toBe(1);
+    expect(said[0]).toMatchObject({ type: "SpeedBeyond", why: "handy" });
+    expect(Math.abs((said[0] as { leastKn: number }).leastKn - least)).toBeLessThan(0.8);
+    expect(stepSpilled(ladder[ladder.length - 1]!).join()).toBe(spilled(r.ship).join());
+  });
+
+  it("no step that would shiver canvas past its limit: in a near gale the topsails are not shivered", () => {
+    const plans = tabledPlans(APOLLO, 31, 90, carried)!;
+    const ladder = plans.find((p) => p.preset === "close-reefed topsails")!.states!;
+    const r = keep("close-reefed topsails", ladder[0]!.speedKn - 1, 600, { windKn: 31, limits: { topKn: 33, plans } });
+    for (const tel of r.tels) for (const c of Object.values(tel.canvas)) if (c.flogging === "shivering") expect(c.ratio).toBeLessThan(1);
+  });
+});
+
+describe("a step of his table that proves heavy on the helm is given up", () => {
+  it("she carries more than fifteen degrees of helm on it for twenty seconds: he goes to another step, and does not come back to it on that course", () => {
+    // His table is made in steady trials; the sea is not steady. Here his table is wrong on purpose: with the wind two
+    // points abaft the beam it claims that the fore, main and spanker shivered with the mizzen topsail aback give
+    // three knots with two degrees of helm. They leave her nothing forward to balance the staysails.
+    const heavy: SpillState = { trim: { fore: "luff", main: "luff", mizzen: "aback", spanker: "luff" }, speedKn: 3, helm: 2 };
+    const plans = tabledPlans(APOLLO, 14, 112.5, carried)!.map((p) => (p.preset === "topsails" ? { ...p, states: [...p.states!.filter((st) => st.speedKn > 3.2), heavy, ...p.states!.filter((st) => st.speedKn < 2.8)] } : p));
+    const r = keep("topsails", 3, 900, { heading: 112.5, limits: { plans } });
+    expect(r.keeper.shunned?.steps).toEqual(["fore luff,main luff,mizzen aback,spanker luff"]);
+    expect(spilled(r.ship).join()).not.toBe(stepSpilled(heavy).join());
+    // She carried much helm on it for twenty seconds and the time the hands take, and in all the quarter hour for
+    // little more than that.
+    let run = 0, longest = 0, total = 0;
+    for (const rudder of r.rudders) {
+      run = Math.abs(rudder) > MUCH_HELM ? run + DT : 0;
+      if (run) total += DT;
+      longest = Math.max(longest, run);
+    }
+    expect(longest).toBeGreaterThan(20);
+    expect(longest).toBeLessThan(60);
+    expect(total).toBeLessThan(120);
+  });
+});
+
+describe("with no ladder for her sails he works his fixed one, and gives up a rung that costs much helm", () => {
+  it("a rung at which she carries more than fifteen degrees of helm for twenty seconds is filled, and not tried again on that course", () => {
+    // Under topsails with the wind two points abaft the beam, two knots wanted: his fifth rung (the fore topsail
+    // shivered with the main and mizzen) leaves her nothing forward to balance the staysails.
+    const r = keep("topsails", 2, 900, { heading: 110 });
+    expect(r.keeper.barred).not.toBeNull();
+    expect(r.keeper.rung).toBeLessThan(r.keeper.barred!.rung);
+    // From then on she is not left carrying it.
+    let run = 0, longest = 0;
+    for (const rudder of r.rudders.slice(-300 / DT)) { run = Math.abs(rudder) > MUCH_HELM ? run + DT : 0; longest = Math.max(longest, run); }
+    expect(longest).toBeLessThan(40);
   });
 });

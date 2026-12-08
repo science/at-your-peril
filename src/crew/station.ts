@@ -242,7 +242,7 @@ export function stepStation(crew: CrewState, task: StationTask, ship: ShipState,
     // Turning toward it, he keeps steerage way; on it, as slow as the sail allows.
     const u = off > 45 ? MIN_WAY_KN * KNOT : Math.max(0, (want.x * h.x + want.y * h.y) - (env.current.east * h.x + env.current.north * h.y));
     task.view = { point: { ...point }, want: u };
-    events.push(...keepSpeed(task.keeper, crew, ship, cls, env, u, dt, task.limits, holding(u)).filter((x) => !(x.type === "SpeedBeyond" && x.why === "overrun")));
+    events.push(...keepSpeed(task.keeper, crew, ship, cls, env, u, dt, task.limits, holding(u)).filter((x) => !(x.type === "SpeedBeyond" && (x.why === "overrun" || x.why === "handy"))));
     // There, he heaves to and lies by her: a ship cannot lie still under sail any other way.
     // Following a vessel that lowers her sails ahead of us, he heaves to at once, whatever way is on: it is
     // the quickest way to stop her, and the vessel lies in our path.

@@ -348,3 +348,15 @@ export function stationSpan(wake: Pt[], boat: Pt, min: number, max: number): Pt[
   }
   return out;
 }
+
+/**
+ * The speed keeper's line in the officers' panel (the-con.md, K5): the sails he has spilled, the
+ * step of his ladder that is and of how many, and when he works by his table the speed it gives
+ * for those sails, the helm it says they cost, and his own number (how she compares with his
+ * table: over 1, she is faster than it says). Older recordings carry the step alone.
+ */
+export function spillLine(sp: { rung: number; of: number; pending: boolean; sails?: string; tabledKn?: number; helm?: number; rho?: number }): string {
+  const sails = sp.rung > 0 ? `${sp.sails ?? "spilled"} (step ${sp.rung} of ${sp.of})` : "every sail drawing";
+  const table = sp.tabledKn === undefined ? "" : `; his table: ${sp.tabledKn.toFixed(1)} kn, ${Math.abs(sp.helm ?? 0)}° of helm; his number ${(sp.rho ?? 1).toFixed(2)}`;
+  return `${sails}${table}${sp.pending ? "; hands going to the braces" : ""}`;
+}

@@ -19,6 +19,7 @@ import { toKnots } from "../core/units.ts";
 import { trackedVessel } from "../orders/tracked.ts";
 import { ours, type World } from "../orders/world.ts";
 import { describeEvent } from "../present/text.ts";
+import { spillOf } from "../crew/speed-keeper.ts";
 import { describeOrder } from "../present/view.ts";
 import { interrupts, runTo } from "../time/controller.ts";
 import type { JournalRow } from "./journal.ts";
@@ -97,7 +98,7 @@ function stateLine(w: World): string {
   const tasks: string[] = [];
   if (crew.manoeuvre) tasks.push(`${crew.manoeuvre.kind} (${crew.manoeuvre.phase})`);
   if (crew.task) tasks.push(crew.task.kind);
-  if (crew.station) tasks.push(`station ${crew.station.mode}, spill ${crew.station.keeper.rung} of ${crew.station.keeper.ladder.length}`);
+  if (crew.station) tasks.push(`station ${crew.station.mode}, spill ${spillOf(crew.station.keeper).step} of ${spillOf(crew.station.keeper).of}`);
   if (crew.herCourse) tasks.push("her course");
   if (crew.sails.plan) tasks.push("sail work in hand");
   if (w.grapple) tasks.push("grapnels");

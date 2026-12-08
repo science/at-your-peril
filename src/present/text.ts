@@ -221,6 +221,10 @@ export function describeEvent(e: GameEvent, world: World): string | null {
       return `I must shorten sail ${her ? `not to overrun ${her}` : "to hold the speed"}, sir: ${d.preset}.`;
     }
     case "SpeedBeyond": {
+      // By his table's ladder there is no slower set of sails that leaves the helm in balance (the-con.md, K5):
+      // he says how slow he can hold her, to the half knot above.
+      const handy = d.why === "handy" ? `I cannot hold her under ${knotsWords(Math.ceil(Number(d.leastKn) * 2) / 2)} on this course and keep her handy` : null;
+      if (handy) return d.vessel === undefined ? `${handy}, sir.` : `We'll overrun ${vesselName(world, d.vessel)}, sir: ${handy}.`;
       // A speed of our own, with no vessel.
       if (d.vessel === undefined && d.kn !== undefined) {
         return d.why === "heels" ? `She'll not make ${knotsWords(Number(d.kn))}, sir, under all the sail she'll bear.` : `She'll not go as slow as ${knotsWords(Number(d.kn))}, sir, even with every sail spilled.`;

@@ -10,7 +10,7 @@ import { compassName, describeRelative, norm180 } from "../core/angles.ts";
 import { CABLE, toKnots, NAUTICAL_MILE } from "../core/units.ts";
 import type { StationAt } from "../crew/station.ts";
 import { alongsideStage, type AlongsideTask } from "../crew/alongside.ts";
-import type { SpeedKeeper } from "../crew/speed-keeper.ts";
+import { spillOf, type SpeedKeeper } from "../crew/speed-keeper.ts";
 import type { ShipState } from "../ship/types.ts";
 import { BOAT_HEIGHT, SHIP_HEIGHT, sightRange, trackedVessel } from "../orders/tracked.ts";
 import { isSet, presetSet, sectionName } from "../ship/ship.ts";
@@ -143,8 +143,7 @@ function yardsWords(m: number): string {
 
 /** The sails the master has spilled or backed to hold a speed: "the main and mizzen topsails shivered, the spanker spilled". */
 export function spilledWords(keeper: SpeedKeeper): string {
-  const mode = new Map<string, "luff" | "aback">();
-  for (const x of keeper.ladder.slice(0, keeper.rung)) mode.set(x.group, x.mode);
+  const mode = new Map<string, "luff" | "aback">(Object.entries(spillOf(keeper).trim));
   const parts: string[] = [];
   const shivered = (["fore", "main", "mizzen"] as const).filter((g) => mode.get(g) === "luff");
   if (shivered.length === 3) parts.push("all three topsails shivered");

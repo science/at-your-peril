@@ -8,7 +8,7 @@ import { Application } from "pixi.js";
 import { formatLat, formatLon, toLatLon } from "../../../src/core/geo.ts";
 import type { Frame, ShipFrame } from "../../../src/inspect/frame.ts";
 import { createCharts, clock } from "./charts.ts";
-import { fitScale, rangeBearing, screenToWorld, shipDrawScale, worldToScreen, type Camera, type Pt } from "./geometry.ts";
+import { fitScale, rangeBearing, screenToWorld, shipDrawScale, spillLine, worldToScreen, type Camera, type Pt } from "./geometry.ts";
 import { COLORS, createScene, draw, type Layers, type View } from "./render.ts";
 import { createStore, type PlacedEvent } from "./store.ts";
 import { armLeg, clearMarks, clickMark, createMarks, deleteMark, markAt, undoLeg } from "./bearings.ts";
@@ -602,23 +602,22 @@ function officersPanel(frame: Frame): void {
   const st = frame.ships[0]?.station;
   if (st) {
     const reckoned = st.estimate ? `makes her ${st.estimate.speedKn.toFixed(1)} kn, ${Math.round(st.estimate.course)}°` : "judging her";
-    const spill = st.spill.rung > 0 ? `spill ${st.spill.rung} of ${st.spill.of}` : "all drawing";
+    const spill = spillLine(st.spill);
     const gain = st.gainKn === undefined ? "" : ` (${Math.abs(st.gainKn)} kn ${st.gainKn > 0 ? "over" : "under"} her speed)`;
-    rows.push(`<div class="finding">${st.lateS ? `officer of the watch (${st.lateS} s late), following` : `master: ${st.mode} on`} ${esc(st.name)}${gain}${st.onStation ? ", on station" : ""}<br><span class="dim">${reckoned}; wants ${st.wantKn.toFixed(1)} kn; ${spill}${st.spill.pending ? ", changing" : ""}${st.cannot ? `; ${st.cannot === "heels" ? "she has the heels of us" : "we overrun her"}` : ""}</span></div>`);
+    rows.push(`<div class="finding">${st.lateS ? `officer of the watch (${st.lateS} s late), following` : `master: ${st.mode} on`} ${esc(st.name)}${gain}${st.onStation ? ", on station" : ""}<br><span class="dim">${reckoned}; wants ${st.wantKn.toFixed(1)} kn; ${spill}${st.cannot ? `; ${st.cannot === "heels" ? "she has the heels of us" : st.cannot === "handy" ? "no slower and handy: we overrun her" : "we overrun her"}` : ""}</span></div>`);
   }
   // A speed of our own (absent when he holds none, and in older recordings).
   const sk = frame.ships[0]?.speedKept;
   if (sk) {
-    const spill = sk.spill.rung > 0 ? `spill ${sk.spill.rung} of ${sk.spill.of}` : "all drawing";
-    rows.push(`<div class="finding">master: holding ${sk.kn} kn<br><span class="dim">${spill}${sk.spill.pending ? ", changing" : ""}${sk.cannot ? `; ${sk.cannot === "heels" ? "she will not make it" : "she will not go so slow"}` : ""}</span></div>`);
+    const spill = spillLine(sk.spill);
+    rows.push(`<div class="finding">master: holding ${sk.kn} kn<br><span class="dim">${spill}${sk.cannot ? `; ${sk.cannot === "heels" ? "she will not make it" : sk.cannot === "handy" ? "no slower and handy" : "she will not go so slow"}` : ""}</span></div>`);
   }
   // Laying a vessel aboard, or keeping her alongside (absent when he is not, and in older recordings).
   const al = frame.ships[0]?.alongside;
   if (al) {
     const stage = { chasing: "chasing for her quarter", crossing: "crossing under her stern", ranging: "ranging up", dropping: "dropping back", closing: "abreast, edging in", alongside: "alongside" }[al.phase];
     const where = al.phase === "chasing" || al.phase === "crossing" ? "" : `${Math.abs(al.astern).toFixed(0)} m ${al.astern >= 0 ? "astern" : "ahead"} of his place, ${al.gap.toFixed(0)} m rail to rail; `;
-    const spill = al.spill.rung > 0 ? `spill ${al.spill.rung} of ${al.spill.of}` : "all drawing";
-    rows.push(`<div class="finding">master: laying ${esc(al.name)} aboard, her ${al.side} side: ${stage}<br><span class="dim">${where}${spill}${al.spill.pending ? ", changing" : ""}</span></div>`);
+    rows.push(`<div class="finding">master: laying ${esc(al.name)} aboard, her ${al.side} side: ${stage}<br><span class="dim">${where}${spillLine(al.spill)}</span></div>`);
   }
   // Steering a vessel's course (absent in recordings before the order existed).
   const hc = frame.ships[0]?.herCourse;
