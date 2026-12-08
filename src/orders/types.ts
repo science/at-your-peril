@@ -88,7 +88,14 @@ export type OrderSpec =
    * the ship, or at once. Done as said, alongside the orders in force: the first lieutenant's question
    * answered (recovering-the-boat.md).
    */
-  | { kind: "hook-on"; boat: string; when: "way-off" | "now" };
+  | { kind: "hook-on"; boat: string; when: "way-off" | "now" }
+  /**
+   * The answer to the master's question before a mast is laid aback in too much wind
+   * (laying-aback.md, L2): "sail-in", the sails that endanger it come in first (`name`); "shiver",
+   * the yards shiver in place of being backed; "now", they are backed at once. Done at once,
+   * alongside the orders in force. Not an order the captain types.
+   */
+  | { kind: "back-sails"; groups: TrimGroupId[]; when: "sail-in" | "shiver" | "now"; name?: string };
 
 export type OrderStatus = "active" | "completed" | "belayed";
 

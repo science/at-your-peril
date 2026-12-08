@@ -17,7 +17,10 @@
 import { boatOfficerOf, TOO_MUCH_WAY } from "./boat-officer.ts";
 import { hookOnWhen, SAFE_WAY } from "../crew/boats.ts";
 import { norm180, norm360, POINT } from "../core/angles.ts";
-import { isSet, presetSet } from "../ship/ship.ts";
+import { isSet, presetSet, sectionName } from "../ship/ship.ts";
+import { abackStress } from "../sailing/rig-loads.ts";
+import type { TrimGroupId } from "../ship/types.ts";
+import { envOf } from "./world.ts";
 import { toKnots } from "../core/units.ts";
 import { makeSail } from "../crew/master.ts";
 import { chanceOfStaying } from "../crew/manoeuvres.ts";
@@ -326,6 +329,7 @@ export function stepOfficers(world: World, events: GameEvent[], tel: Telemetry, 
   if (o.inquiry?.offered && o.inquiry.kind === "run-out" && o.inquiry.proposal.kind === "guns" && wantedOut(ours(world), o.inquiry.proposal.side)) o.inquiry = null; // run out by order
   if (o.inquiry?.kind === "way-on-for-boat" && wayNoMatter(world)) o.inquiry = null; // heaving to, the way off her, or the boat on her rope
   if (o.inquiry?.kind === "hook-on-with-way" && !waitingToHookOn(world)) o.inquiry = null; // hooked on, or the hoisting given up
+  if (o.inquiry?.kind === "aback-strain" && !ours(world).backing) o.inquiry = null; // the yards backed, or the order given up
   if (o.inquiry) return said;
 
   const due = o.findings
@@ -510,6 +514,30 @@ export function askHookOn(world: World, boat: string): boolean {
     at: world.t, matter: `hoist in ${boat}`, orders: [{ kind: "hook-on", boat, when: "now" }],
   };
   return true;
+}
+
+/**
+ * The captain orders yards backed in a wind where a mast would not stand it from ahead
+ * (laying-aback.md, L2), and the master is already taking in what endangers it (`first`, the sails) or
+ * shivering the yards in their place (`over`, the sections that would not stand even the topsails). He
+ * says which mast, and asks whether that is the captain's wish: yes, or no answer, and he goes on;
+ * no, and the yards are backed at once. Returns what he says of it, and whether he asked.
+ */
+export function askAback(world: World, groups: readonly TrimGroupId[], need: { first?: string[]; over?: string[] }): { mast: string; name: string; asked: boolean } {
+  const me = ours(world), o = world.officers;
+  const stress = abackStress(me.cls, me.ship, envOf(world), groups);
+  const worst = need.over?.length ? need.over : Object.keys(stress);
+  const mast = sectionName(worst.reduce((a, b) => ((stress[b] ?? 0) > (stress[a] ?? 0) ? b : a)));
+  const names = (need.first ?? []).map((id) => `the ${me.cls.sails.find((x) => x.id === id)!.name}`);
+  const name = names.length > 1 ? `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}` : names[0] ?? "";
+  const over = !need.first?.length;
+  if (!o.enabled || o.silenced.includes("aback-strain")) return { mast, name, asked: false };
+  o.inquiry = {
+    ...ofKind("aback-strain"), facts: { mast, ...(over ? { over: "yes", many: groups.length > 1 ? "yes" : "" } : {}) },
+    proposal: { kind: "back-sails", groups: [...groups], when: over ? "shiver" : "sail-in", name },
+    at: world.t, matter: `back ${groups.join(" ")}`, orders: [{ kind: "back-sails", groups: [...groups], when: "now" }],
+  };
+  return { mast, name, asked: true };
 }
 
 /** The captain tells his officers they may speak freely again: every silenced kind is lifted. */

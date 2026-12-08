@@ -15,6 +15,12 @@ export interface SparSection {
   level: number;
   /** Apparent wind (kn) at which full sail on this section and above reaches its strength. */
   ratedWindKn: number;
+  /**
+   * The share of that strength it has against a load from ahead, a square sail aback: from astern
+   * and abeam a mast is held by its shrouds and backstays, from ahead only by its stays
+   * (docs/design/laying-aback.md, L2). Left out: as strong from ahead (a bowsprit, a boat's mast).
+   */
+  fromAhead?: number;
 }
 
 export interface SailSpec {

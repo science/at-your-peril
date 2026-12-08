@@ -13,6 +13,7 @@ import { stepGuns, type GunsState } from "./guns.ts";
 import { ceaseFiring, gunnerySeen, stepFiring } from "./firing.ts";
 import { stepShot, type Gunnery } from "./shot.ts";
 import { holdBoat, stepBoatWork, type BoatRope } from "./boats.ts";
+import { stepBacking, type Backing } from "./deck.ts";
 import { engageSeen, stepRulings, type Rulings } from "./rulings.ts";
 import { enemyOf, stepGunReports } from "./gun-reports.ts";
 import { standDown } from "./captain.ts";
@@ -127,6 +128,8 @@ export interface Vessel {
   tel: Telemetry | null;
   /** Square sails clewed up by "spill the sails" on a run, for "fill the sails" to set again (deck.ts). */
   spilled?: string[];
+  /** Yards waiting to be laid aback: sails coming in first, or shivering in their place (orders/deck.ts, laying-aback.md L2). */
+  backing?: Backing | null;
   /** The boats she carries, and the hoisting in hand (crew/boats.ts). A boat has none. */
   boats: BoatsState;
   /** A boat of hers held alongside by her boat rope (orders/boats.ts). */
@@ -406,6 +409,7 @@ export function stepWorld(world: World): GameEvent[] {
   // The officers at the guns report what they see of ours and of her (gunnery.md, D10).
   events.push(...stepGunReports(world, events, aboard.get(enemyOf(world)?.id ?? "") ?? []));
   events.push(...stepBoatWork(world));
+  events.push(...stepBacking(world));
   for (const e of hailed) events.push({ t, ...e });
   events.push(...signalled);
   const now = { x: me.ship.x, y: me.ship.y };

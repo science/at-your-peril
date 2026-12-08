@@ -5,12 +5,12 @@
  * order in force. The order parser reads them (src/command/deck-lexicon.ts and the tiers above, as
  * every order is: every-order-understood.md, O3); this file carries them out and answers.
  */
-import { back, fillAll, SHIVER_GROUPS, shiver, spill, type ShiverGroup } from "../orders/deck.ts";
+import { back, fillAll, SHIVER_GROUPS, shiver, spill, type BackGroup, type ShiverGroup } from "../orders/deck.ts";
 import { boardersAway, castOff, grapple, type DeckAnswer } from "../orders/grapnels.ts";
 import type { World } from "../orders/world.ts";
 import type { DeckIntent } from "../orders/directive.ts";
 import { atQuarters, beatRetreat, beatToQuarters, clearedForAction, clearingLeft, type QuartersAnswer } from "../orders/quarters.ts";
-import { askHookOn, offerQuarters, offerQuartersToFire, offerRunOut, wayAtRecall } from "../orders/officers.ts";
+import { askAback, askHookOn, offerQuarters, offerQuartersToFire, offerRunOut, wayAtRecall } from "../orders/officers.ts";
 import { boatAlongside, boatInPlace, boatName, hoistIn, hoistOut, type HoistAnswer } from "../orders/boats.ts";
 import { awayBoat, officerOf, recallBoat } from "../orders/boat-officer.ts";
 import { answerOrder, askRepeat } from "../orders/signals.ts";
@@ -43,6 +43,18 @@ function takeTheSail(world: World, groups: readonly TrimGroupId[]): void {
   stopStation(world, v);
   stopAlongside(v); // laying a vessel aboard, the sail was his: his work ends with it
   for (const [g, mode] of kept) v.ship.trim[g].mode = mode;
+}
+
+/**
+ * The master's line when yards ordered aback must wait (laying-aback.md, L2): he is taking in the
+ * sails that endanger a mast first, or shivering the yards in place of backing them, and asks
+ * whether that is the captain's wish. Nothing when they were backed at once.
+ */
+function abackWords(world: World, groups: readonly BackGroup[], r: { first?: string[]; over?: string[] }): string[] {
+  if (!r.first?.length && !r.over?.length) return [];
+  const a = askAback(world, groups, r);
+  if (a.asked) return [`${ROLE_NAMES.master}: ${inquiryWords(world.officers.inquiry!, world)}`];
+  return [`${ROLE_NAMES.master}: The ${a.mast} will not stand it aback in this, sir: ${r.over?.length ? "I'll shiver instead" : `I'll take in ${a.name} first`}.`];
 }
 
 /** The watch's answer about a vessel: how she bears and how far off, and her course and speed, or how long until it has them. */
@@ -305,8 +317,14 @@ function trimAnswer(world: World, order: Extract<DeckIntent, { kind: "trim-sail"
     return [`${capital(verb)} the topsails, aye aye, sir.`];
   }
   const g = order.groups[0]!, name = SAIL_NAME[g];
-  const r = verb === "back" ? back(world, g as Exclude<ShiverGroup, "spanker">) : shiver(world, g, verb === "shiver");
-  if (!r.ok) return [`${capital(name)} is ${verb === "shiver" ? "shivering" : verb === "back" ? "aback" : "drawing"} already, sir.`];
+  if (verb === "back") {
+    const r = back(world, [g as BackGroup]);
+    if (!r.ok) return [`${capital(name)} is aback already, sir.`];
+    takeTheSail(world, [g]);
+    return [`Back ${name}, aye aye, sir.`, ...abackWords(world, [g as BackGroup], r)];
+  }
+  const r = shiver(world, g, verb === "shiver");
+  if (!r.ok) return [`${capital(name)} is ${verb === "shiver" ? "shivering" : "drawing"} already, sir.`];
   takeTheSail(world, [g]);
   return [`${capital(verb)} ${name}, aye aye, sir.`];
 }

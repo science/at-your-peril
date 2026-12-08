@@ -113,6 +113,8 @@ export function stepShip(ship: ShipState, cls: ShipClass, env: Env, dt: number, 
   // Sail forces.
   const sailForce: Record<string, number> = {};
   const sailForces: Record<string, { x: number; y: number }> = {};
+  const aback: Record<string, boolean> = {};
+  let anyAback = false;
   const canvas: Record<string, CanvasStrain> = {};
   let X = 0, Y = 0, N = 0, heelMoment = 0, drawingDrive = 0;
   const cosHeel = Math.cos(toRad(ship.heel));
@@ -149,6 +151,8 @@ export function stepShip(ship: ShipState, cls: ShipClass, env: Env, dt: number, 
       const ny = Math.sign(n.y) * (Math.abs(n.y) * leadCos - n.x * leadSin);
       fx = fn * nx + d * flowX;
       fy = fn * ny + d * flowY;
+      // A square sail whose own force is sternward is aback: it presses its mast from ahead.
+      if (spec.kind === "square" && fn * nx < 0) { aback[spec.id] = true; anyAback = true; }
     }
     X += fx;
     Y += fy;
@@ -257,10 +261,11 @@ export function stepShip(ship: ShipState, cls: ShipClass, env: Env, dt: number, 
   ship.heel += (heelTarget - ship.heel) * (1 - Math.exp(-dt / HEEL_TAU));
 
   // Drawing canvas: rated at its spar section, it splits when the section is overpressed. The canvas
-  // is judged against the spar whole: a wounded mast, or one with a stay cut, is weaker; its sails are not.
+  // is judged against the spar whole: a wounded mast, or one with a stay cut, or one pressed from
+  // ahead by a sail aback, is weaker; its sails are not.
   const left = strengthLeft(cls, ship);
-  const stress = sectionStress(cls, sailForce, ship.sectionsLost, left);
-  const canvasStress = left ? sectionStress(cls, sailForce, ship.sectionsLost) : stress;
+  const stress = sectionStress(cls, sailForce, ship.sectionsLost, left, anyAback ? aback : undefined);
+  const canvasStress = left || anyAback ? sectionStress(cls, sailForce, ship.sectionsLost) : stress;
   for (const spec of cls.sails) {
     const st = ship.sails[spec.id]!;
     if (canvas[spec.id] || st.lost || st.split || st.stage === "furled") continue;

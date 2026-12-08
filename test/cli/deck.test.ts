@@ -348,6 +348,70 @@ describe("the boats (the-boat-ahead.md)", () => {
     });
   });
 
+  describe("laying a mast aback in too much wind (laying-aback.md, L2)", () => {
+    /** Close-hauled under plain sail with six knots on. */
+    const pressed = (windKn: number, preset = "plain sail") => {
+      const s = createSession(frigateAtSea({ heading: 60, windKn, preset, speedKn: 6 }));
+      return s;
+    };
+    const ASK = "Back the main topsail, aye aye, sir.\nMaster: The main topgallant mast will not stand it aback in this, sir. Shall I take in the main topgallant first?";
+
+    it("in force 5 with the topgallants set, the master takes in the topgallant first, and asks; with no answer the yard is backed when it is in", () => {
+      const s = pressed(19), world = s.clock.world, me = ours(world);
+      expect(say(s, "back the main topsail")).toBe(ASK);
+      expect(me.ship.trim.main.mode).not.toBe("aback");
+      expect(world.officers.inquiry).toMatchObject({ kind: "aback-strain", role: "master", proposal: { kind: "back-sails", when: "sail-in" } });
+      const heard = say(s, "wait 1.5");
+      expect(heard).toMatch(/The main topsail is aback, sir\./);
+      expect(me.ship.trim.main.mode).toBe("aback");
+      expect(me.ship.sails["main-topgallant"]!.stage).not.toBe("set");
+      expect(me.ship.sails["main-course"]!.stage).not.toBe("set");
+      expect(me.ship.sails["fore-topgallant"]!.stage).toBe("set");
+      expect(world.officers.inquiry).toBeNull();
+    });
+
+    it("yes is the same; no backs it at once, and the mast takes its chance", () => {
+      const yes = pressed(19);
+      say(yes, "back the main topsail");
+      expect(say(yes, "yes")).toBe("Aye aye, sir: the main topgallant first.");
+      expect(ours(yes.clock.world).ship.trim.main.mode).not.toBe("aback");
+
+      const no = pressed(19);
+      say(no, "back the main topsail");
+      expect(say(no, "no")).toBe("Aback at once, aye aye, sir.");
+      expect(ours(no.clock.world).ship.trim.main.mode).toBe("aback");
+      expect(no.clock.world.officers.inquiry).toBeNull();
+    });
+
+    it("in force 4 nothing is asked: the yard is backed and the mainsail hauled up", () => {
+      const s = pressed(13), me = ours(s.clock.world);
+      expect(say(s, "back the main topsail")).toBe("Back the main topsail, aye aye, sir.");
+      expect(me.ship.trim.main.mode).toBe("aback");
+      expect(s.clock.world.officers.inquiry).toBeNull();
+      say(s, "wait 1.5");
+      expect(me.ship.sails["main-course"]!.stage).not.toBe("set");
+      expect(me.ship.sails["main-topgallant"]!.stage).toBe("set");
+    });
+
+    it("where the topmast will not stand even the topsail, he shivers it and asks; no backs it", () => {
+      const s = pressed(27, "topsails"), me = ours(s.clock.world);
+      expect(say(s, "back the main topsail")).toBe(
+        "Back the main topsail, aye aye, sir.\nMaster: The main topmast will not stand her topsail aback in this, sir. Shall I shiver it instead?");
+      expect(me.ship.trim.main.mode).toBe("luff");
+      expect(say(s, "no")).toBe("Aback at once, aye aye, sir.");
+      expect(me.ship.trim.main.mode).toBe("aback");
+    });
+
+    it("filling the sail while he waits gives it up", () => {
+      const s = pressed(19), world = s.clock.world, me = ours(world);
+      say(s, "back the main topsail");
+      expect(say(s, "fill the main topsail")).toBe("Fill the main topsail, aye aye, sir.");
+      say(s, "wait 1.5");
+      expect(world.officers.inquiry).toBeNull();
+      expect(me.ship.trim.main.mode).toBe("auto");
+    });
+  });
+
   it("will not hoist a boat out in force 7, nor one that is not in use", () => {
     const s = createSession(frigateAtSea({ heading: 90, windKn: 30, preset: "close-reefed topsails" }));
     expect(say(s, "hoist out the cutter")).toBe("It's blowing too hard to hoist a boat, sir: I'd not answer for her.");

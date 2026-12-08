@@ -819,6 +819,7 @@ function acknowledge(spec: OrderSpec, world: World, canvas: number): string {
     case "keep-station": case "match-course": case "keep-speed": { const words = describeOrder(spec); return `${words.charAt(0).toUpperCase()}${words.slice(1)}, aye aye, sir.`; }
     case "quarters": return spec.beat === "to" ? `Beat to quarters, aye aye, sir! She'll be cleared for action in ${minutesWords(CLEAR_FOR_ACTION)}.` : "Beat the retreat, aye aye, sir.";
     case "hook-on": return spec.when === "now" ? "Hook on at once, aye aye, sir." : "Aye aye, sir: we'll hook on when the way is off her.";
+    case "back-sails": return spec.when === "now" ? "Aback at once, aye aye, sir." : spec.when === "shiver" ? "Aye aye, sir: shivering." : `Aye aye, sir: ${spec.name} first.`;
     case "guns": {
       const then = spec.then === "as-they-bear" ? ", and fire as they bear" : spec.then === "broadside" ? ", and fire a broadside when they are out" : "";
       return `Run out the ${spec.side} guns, aye aye, sir${then}. They'll be run out in ${secondsWords(gunsReadyIn(world, spec.side))}.`;

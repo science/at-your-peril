@@ -153,16 +153,19 @@ export const APOLLO: ShipClass = {
   // full and by at the top of each force (test/sailing/rig.test.ts). Lower masts and bowsprit
   // carry a 15% margin so that overpressing takes spars aloft first. "Rated wind" is a strength
   // scale (sail force at that apparent wind, see rig-loads.ts), not a literal wind limit.
+  // `fromAhead`: ESTIMATES (laying-aback.md, L2). No source gives a figure. They are mild because a
+  // sail aback already loads its mast two to three and a half times what it does drawing
+  // close-hauled (it stands square to the wind), and every tack lays the yards aback for a while.
   sections: [
-    { id: "fore-lower", mast: "fore", level: 0, ratedWindKn: 33.3 },
-    { id: "fore-top", mast: "fore", level: 1, ratedWindKn: 25.2 },
-    { id: "fore-topgallant", mast: "fore", level: 2, ratedWindKn: 21.4 },
-    { id: "main-lower", mast: "main", level: 0, ratedWindKn: 30.3 },
-    { id: "main-top", mast: "main", level: 1, ratedWindKn: 23.3 },
-    { id: "main-topgallant", mast: "main", level: 2, ratedWindKn: 21.4 },
-    { id: "mizzen-lower", mast: "mizzen", level: 0, ratedWindKn: 27.5 },
-    { id: "mizzen-top", mast: "mizzen", level: 1, ratedWindKn: 25.6 },
-    { id: "mizzen-topgallant", mast: "mizzen", level: 2, ratedWindKn: 24.7 },
+    { id: "fore-lower", mast: "fore", level: 0, ratedWindKn: 33.3, fromAhead: 0.95 },
+    { id: "fore-top", mast: "fore", level: 1, ratedWindKn: 25.2, fromAhead: 0.9 },
+    { id: "fore-topgallant", mast: "fore", level: 2, ratedWindKn: 21.4, fromAhead: 0.8 },
+    { id: "main-lower", mast: "main", level: 0, ratedWindKn: 30.3, fromAhead: 0.95 },
+    { id: "main-top", mast: "main", level: 1, ratedWindKn: 23.3, fromAhead: 0.9 },
+    { id: "main-topgallant", mast: "main", level: 2, ratedWindKn: 21.4, fromAhead: 0.8 },
+    { id: "mizzen-lower", mast: "mizzen", level: 0, ratedWindKn: 27.5, fromAhead: 0.95 },
+    { id: "mizzen-top", mast: "mizzen", level: 1, ratedWindKn: 25.6, fromAhead: 0.9 },
+    { id: "mizzen-topgallant", mast: "mizzen", level: 2, ratedWindKn: 24.7, fromAhead: 0.8 },
     { id: "bowsprit", mast: "bowsprit", level: 0, ratedWindKn: 43.2 },
     { id: "jibboom", mast: "bowsprit", level: 1, ratedWindKn: 33.4 },
   ],

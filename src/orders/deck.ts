@@ -7,9 +7,11 @@
 import { orderSailWork, sailsInHand } from "../crew/sail-handling.ts";
 import { toKnots } from "../core/units.ts";
 import { apparentWind } from "../sailing/apparent.ts";
-import { isSet } from "../ship/ship.ts";
+import { sailsToTakeIn } from "../sailing/rig-loads.ts";
+import { effectiveSailArea, isSet } from "../ship/ship.ts";
 import { TRIM_GROUPS, type TrimGroupId } from "../ship/types.ts";
-import { envOf, type World, ours } from "./world.ts";
+import type { GameEvent } from "./types.ts";
+import { envOf, type Vessel, type World, ours } from "./world.ts";
 
 /** The sails the captain may shiver by name: a mast's square sails together, or the spanker. */
 export type ShiverGroup = Extract<TrimGroupId, "fore" | "main" | "mizzen" | "spanker">;
@@ -17,17 +19,86 @@ export const SHIVER_GROUPS: readonly ShiverGroup[] = ["fore", "main", "mizzen", 
 
 export type DeckResult = { ok: true } | { ok: false; why: string };
 
+/** A mast's yards that may be backed by name. */
+export type BackGroup = Exclude<ShiverGroup, "spanker">;
+
 /**
- * Back a topsail: its yards braced round until the wind is on its forward side, so it pushes her
- * astern. With the mizzen topsail backed a faster ship keeps station on a slower one (Totten,
- * Naval Text-Book, 1862: docs/references/boarding-under-way.md). Filled again with `shiver(…, false)`.
+ * Yards waiting to be laid aback (docs/design/laying-aback.md, L2): `sails` are coming in first,
+ * because with them set a mast would not stand it; or (`instead`) the yards are shivering in
+ * place of being backed, because the topmast would not stand even the topsail.
  */
-export function back(world: World, group: Exclude<ShiverGroup, "spanker">): DeckResult {
-  if (ours(world).crew.manoeuvre) return { ok: false, why: "busy" };
-  const trim = ours(world).ship.trim[group];
-  if (trim.mode === "aback") return { ok: false, why: "already" };
-  trim.mode = "aback";
+export interface Backing { groups: BackGroup[]; sails: string[]; instead?: boolean }
+
+/** The course on each of these masts, if it is set: hauled up before the mast is backed, as the period did. */
+function coursesOf(v: Vessel, groups: readonly BackGroup[]): string[] {
+  return v.cls.sails
+    .filter((x) => x.kind === "square" && groups.includes(x.trim as BackGroup) && v.cls.sections.find((sec) => sec.id === x.section)!.level === 0 && isSet(v.ship.sails[x.id]!))
+    .map((x) => x.id);
+}
+
+/** Haul these sails up into their gear, kept ready: "fill the sails" sets them again. */
+function haulUp(world: World, ids: readonly string[]): void {
+  const v = ours(world);
+  if (!ids.length) return;
+  const target = sailsInHand(v.crew.sails, v.ship, v.cls);
+  for (const id of ids) target[id] = { stage: "gear", reef: target[id]!.reef };
+  orderSailWork(v.crew.sails, v.ship, v.cls, target, toKnots(envOf(world).wind.speed));
+  v.spilled = [...new Set([...(v.spilled ?? []), ...ids])];
+}
+
+/**
+ * Back a topsail, or several: the yards braced round until the wind is on the forward side, so
+ * they push her astern. With the mizzen topsail backed a faster ship keeps station on a slower one
+ * (Totten, Naval Text-Book, 1862: docs/references/boarding-under-way.md). Filled again with
+ * `shiver(…, false)`. The mast's course is hauled up.
+ *
+ * A mast is weaker against a load from ahead (laying-aback.md, L2). Where the sails above the
+ * topsail would put one over its limit, they are taken in first (`first`) and the yards backed
+ * when they are in (`stepBacking`); where the topmast would not stand even the topsail, the yards
+ * are shivered instead (`over`). `atOnce` backs them now, whatever is set.
+ */
+export function back(world: World, groups: readonly BackGroup[], atOnce = false): DeckResult & { first?: string[]; over?: string[] } {
+  const v = ours(world);
+  if (v.crew.manoeuvre) return { ok: false, why: "busy" };
+  const todo = groups.filter((g) => v.ship.trim[g].mode !== "aback" && (atOnce || !v.backing?.groups.includes(g)));
+  if (!todo.length) return { ok: false, why: "already" };
+  const need = atOnce ? { sails: [], over: [] } : sailsToTakeIn(v.cls, v.ship, envOf(world), todo);
+  haulUp(world, [...coursesOf(v, todo), ...need.sails]);
+  if (need.over.length) {
+    for (const g of todo) v.ship.trim[g].mode = "luff";
+    v.backing = { groups: [...todo], sails: [], instead: true };
+    return { ok: true, over: need.over };
+  }
+  if (need.sails.length) {
+    v.backing = { groups: [...todo], sails: need.sails };
+    return { ok: true, first: need.sails };
+  }
+  for (const g of todo) v.ship.trim[g].mode = "aback";
+  if (v.backing) notBacking(v, todo);
   return { ok: true };
+}
+
+/** These yards are no longer waiting to be backed. */
+function notBacking(v: Vessel, groups: readonly TrimGroupId[]): void {
+  if (!v.backing) return;
+  const left = v.backing.groups.filter((g) => !groups.includes(g));
+  v.backing = left.length ? { ...v.backing, groups: left } : null;
+}
+
+/** One step of the yards waiting to be backed: they are laid aback when the sails that had to come in draw no more. */
+export function stepBacking(world: World): GameEvent[] {
+  const v = ours(world), b = v.backing;
+  if (!b) return [];
+  if (v.crew.manoeuvre) { v.backing = null; return []; }
+  if (b.instead) {
+    // Shivering in place of aback: the matter is over when the captain fills them or backs them.
+    if (b.groups.some((g) => v.ship.trim[g].mode !== "luff")) v.backing = null;
+    return [];
+  }
+  if (b.sails.some((id) => effectiveSailArea(v.cls.sails.find((x) => x.id === id)!, v.ship.sails[id]!) > 0)) return [];
+  for (const g of b.groups) v.ship.trim[g].mode = "aback";
+  v.backing = null;
+  return [{ t: world.t, type: "LaidAback", significance: 1, data: { groups: b.groups } }];
 }
 
 /** Shiver a sail (`on`), or fill it again (from shivering or aback). Refused while a manoeuvre has the yards. */
@@ -35,8 +106,10 @@ export function shiver(world: World, group: ShiverGroup, on: boolean): DeckResul
   if (ours(world).crew.manoeuvre) return { ok: false, why: "busy" };
   const trim = ours(world).ship.trim[group];
   const want = on ? "luff" : "auto";
-  if (trim.mode === want) return { ok: false, why: "already" };
+  const waiting = ours(world).backing?.groups.includes(group as BackGroup) ?? false;
+  if (trim.mode === want && !(waiting && !on)) return { ok: false, why: "already" };
   trim.mode = want;
+  notBacking(ours(world), [group]); // a yard filled or shivered by order is no longer waiting to be backed
   return { ok: true };
 }
 
@@ -58,6 +131,7 @@ export function spill(world: World): DeckResult & { clewed?: string[] } {
   const toLuff = TRIM_GROUPS.filter((g) => !(running && ["fore", "main", "mizzen"].includes(g)) && ship.trim[g].mode !== "luff");
   const clewed = running ? set.filter((x) => x.kind === "square").map((x) => x.id) : [];
   if (!toLuff.length && !clewed.length) return { ok: false, why: "already" };
+  ours(world).backing = null;
   for (const g of toLuff) ship.trim[g].mode = "luff";
   if (clewed.length) {
     const target = sailsInHand(ours(world).crew.sails, ship, cls);
@@ -78,7 +152,8 @@ export function fillAll(world: World): DeckResult & { groups?: TrimGroupId[]; se
   const { ship, cls } = ours(world);
   const groups = TRIM_GROUPS.filter((g) => ship.trim[g].mode === "luff" || ship.trim[g].mode === "aback");
   const again = (ours(world).spilled ?? []).filter((id) => !ship.sails[id]!.split && !ship.sails[id]!.lost && ship.sails[id]!.stage !== "furled");
-  if (!groups.length && !again.length) return { ok: false, why: "already" };
+  if (!groups.length && !again.length && !ours(world).backing) return { ok: false, why: "already" };
+  ours(world).backing = null;
   for (const g of groups) ship.trim[g].mode = "auto";
   if (again.length) {
     const target = sailsInHand(ours(world).crew.sails, ship, cls);

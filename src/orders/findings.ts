@@ -85,6 +85,10 @@ export const FINDINGS = {
   // lying in irons, told the captain ten minutes after she missed stays.
   "will-miss-stays": { role: "master", nature: "harm", about: "handling", closedBy: "cause" },
   "in-irons": { role: "master", nature: "harm", about: "handling", closedBy: "cause" },
+  // The master's (laying-aback.md, L2), put when the captain orders a topsail backed in a wind where a
+  // mast would not stand it from ahead: he takes in what endangers it first, or shivers the yard in
+  // place of backing it, and asks. Closed when the yards are backed or the order given up.
+  "aback-strain": { role: "master", nature: "harm", about: "handling", closedBy: "cause" },
   // The ship's way and her boat (recovering-the-boat.md), both put when the captain's order is given, by
   // rule: the master's, that a boat recalled will not come alongside with this way on (he offers to heave
   // to); and the first lieutenant's, whose evolution hoisting is, that she may be stove if they hook on

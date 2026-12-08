@@ -1,8 +1,12 @@
 /** Spar section strengths and the stress the sails put on them. */
+import { norm180 } from "../core/angles.ts";
 import { RHO_AIR, knots } from "../core/units.ts";
 import type { Rng } from "../core/rng.ts";
-import { carryAway } from "../ship/ship.ts";
-import type { ShipClass, ShipState } from "../ship/types.ts";
+import { carryAway, effectiveSailArea } from "../ship/ship.ts";
+import type { ShipClass, ShipState, TrimGroupId } from "../ship/types.ts";
+import type { Current } from "../sea/effects.ts";
+import { apparentWind } from "./apparent.ts";
+import { abackBrace, cn } from "./trim.ts";
 
 export const CN_RATING = 1.2; // Cn assumed when rating a spar: full sail, wind square on the cloth
 const strengthCache = new WeakMap<ShipClass, Record<string, number>>();
@@ -38,8 +42,15 @@ export function strengthLeft(cls: ShipClass, ship: ShipState): Record<string, nu
   return out;
 }
 
-/** Stress ratio per section (1 = at its limit), from each sail's force magnitude (N). */
-export function sectionStress(cls: ShipClass, sailForce: Record<string, number>, lost: Record<string, boolean>, wounded?: Record<string, number>): Record<string, number> {
+/**
+ * Stress ratio per section (1 = at its limit), from each sail's force magnitude (N). `wounded` is each
+ * section's share of its strength left (`strengthLeft`). A sail named
+ * in `aback` presses its mast from ahead, and counts against each section at that section's
+ * share of its strength (`SparSection.fromAhead`).
+ */
+export function sectionStress(
+  cls: ShipClass, sailForce: Record<string, number>, lost: Record<string, boolean>, wounded?: Record<string, number>, aback?: Record<string, boolean>,
+): Record<string, number> {
   const strength = sectionStrengths(cls);
   const out: Record<string, number> = {};
   for (const sec of cls.sections) {
@@ -47,7 +58,7 @@ export function sectionStress(cls: ShipClass, sailForce: Record<string, number>,
     let load = 0;
     for (const sail of cls.sails) {
       const on = cls.sections.find((x) => x.id === sail.section)!;
-      if (on.mast === sec.mast && on.level >= sec.level) load += sailForce[sail.id] ?? 0;
+      if (on.mast === sec.mast && on.level >= sec.level) load += (sailForce[sail.id] ?? 0) / (aback?.[sail.id] ? sec.fromAhead ?? 1 : 1);
     }
     out[sec.id] = load / (strength[sec.id]! * Math.max(0.05, wounded?.[sec.id] ?? 1));
   }
@@ -83,4 +94,65 @@ export function rigCheck(ship: ShipState, cls: ShipClass, stress: Record<string,
     }
   }
   return out;
+}
+
+/** A mast is laid aback only if none of its sections would pass this stress (the master's margin). */
+export const ABACK_SAFE = 0.9;
+/** Hove to she lies about this far from the wind (degrees), where a sail aback stands squarer to it. */
+const LYING_TO = 62;
+
+/**
+ * The stress each section of these masts would bear with its square sails laid flat aback now
+ * (docs/design/laying-aback.md, L2): by the wind and her way as they are, on her heading and as
+ * she would lie brought to the wind, whichever is worse. The courses are left out, for they are
+ * hauled up before a mast is backed, and so are the sails named in `without`.
+ */
+export function abackStress(
+  cls: ShipClass, ship: ShipState, env: { wind: { dir: number; speed: number }; current: Current }, groups: readonly TrimGroupId[], without: readonly string[] = [],
+): Record<string, number> {
+  const force: Record<string, number> = {}, aback: Record<string, boolean> = {};
+  const twa = norm180(env.wind.dir - ship.heading);
+  const headings = [ship.heading, env.wind.dir - Math.sign(twa || 1) * LYING_TO];
+  for (const spec of cls.sails) {
+    if (spec.kind !== "square" || !groups.includes(spec.trim) || without.includes(spec.id)) continue;
+    if (cls.sections.find((x) => x.id === spec.section)!.level === 0) continue;
+    const area = effectiveSailArea(spec, ship.sails[spec.id]!);
+    if (area <= 0) continue;
+    const height = Math.pow(Math.max(spec.ceZ, 1) / 10, 1 / 7);
+    let most = 0;
+    for (const heading of headings) {
+      const aw = apparentWind({ ...ship, heading }, env.wind, env.current, height);
+      const brace = abackBrace(cls.rig, "square", aw.awa);
+      most = Math.max(most, 0.5 * RHO_AIR * aw.aws * aw.aws * area * Math.abs(cn(cls.rig.cnSquare, aw.awa - brace)) * cls.rig.efficiency);
+    }
+    force[spec.id] = most;
+    aback[spec.id] = true;
+  }
+  const all = sectionStress(cls, force, ship.sectionsLost, strengthLeft(cls, ship), aback);
+  const out: Record<string, number> = {};
+  for (const sec of cls.sections) if ((groups as readonly string[]).includes(sec.mast) && all[sec.id] !== undefined) out[sec.id] = all[sec.id]!;
+  return out;
+}
+
+/**
+ * What must come in before these masts are laid aback: the sails above the topsails, from the
+ * highest down, until no section would pass `ABACK_SAFE`. `over` names the sections that would
+ * pass it even then: her topsails alone are too much for the wind.
+ */
+export function sailsToTakeIn(
+  cls: ShipClass, ship: ShipState, env: { wind: { dir: number; speed: number }; current: Current }, groups: readonly TrimGroupId[],
+): { sails: string[]; over: string[] } {
+  const level = (section: string) => cls.sections.find((x) => x.id === section)!.level;
+  const sails: string[] = [];
+  for (;;) {
+    const stress = abackStress(cls, ship, env, groups, sails);
+    const over = cls.sections.filter((s) => (stress[s.id] ?? 0) > ABACK_SAFE);
+    if (!over.length) return { sails, over: [] };
+    const next = cls.sails
+      .filter((sp) => sp.kind === "square" && over.some((s) => s.mast === sp.mast) && groups.includes(sp.trim) && !sails.includes(sp.id)
+        && level(sp.section) >= 2 && effectiveSailArea(sp, ship.sails[sp.id]!) > 0)
+      .sort((a, b) => level(b.section) - level(a.section) || b.ceZ - a.ceZ)[0];
+    if (!next) return { sails, over: over.map((s) => s.id) };
+    sails.push(next.id);
+  }
 }
