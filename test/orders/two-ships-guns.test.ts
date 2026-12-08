@@ -8,7 +8,7 @@ import { describe, expect, it } from "vitest";
 import { createObject } from "../../src/objects/objects.ts";
 import { fireAsTheyBear, gunTarget, setGunTarget } from "../../src/orders/firing.ts";
 import { gunsOf, runOut } from "../../src/orders/guns.ts";
-import { atQuarters, beatToQuarters, clearedForAction, CLEAR_FOR_ACTION } from "../../src/orders/quarters.ts";
+import { atQuarters, beatToQuarters, clearedForAction, clearingTime } from "../../src/orders/quarters.ts";
 import { addVessel, ours, stepWorld, type GameEvent, type Vessel, type World } from "../../src/orders/world.ts";
 import { APOLLO } from "../../src/ship/classes/apollo.ts";
 import { atTheMark, F5_WEATHERLINESS, frigateAtSea } from "./support.ts";
@@ -39,7 +39,7 @@ function fightHer(w: World): void {
   const v = w.ships[1]!;
   beatToQuarters(w, v);
   setGunTarget(w, "her-cask", v);
-  run(w, CLEAR_FOR_ACTION + 1);
+  run(w, clearingTime(w, v) + 1);
   expect(clearedForAction(w, v)).toBe(true);
   expect(runOut(w, "starboard", v)).toMatchObject({ ok: true });
   expect(fireAsTheyBear(w, v)).toMatchObject({ ok: true });
@@ -57,7 +57,7 @@ describe("quarters and the guns belong to a ship", () => {
     setGunTarget(w, "her-cask", v);
     expect(gunTarget(w, v)?.id).toBe("her-cask");
     expect(gunTarget(w)).toBeNull();
-    const cleared = run(w, CLEAR_FOR_ACTION + 1);
+    const cleared = run(w, clearingTime(w, v) + 1);
     expect(types(cleared.hers)).toContain("ClearedForAction");
     expect(cleared.ours.flat().map((e) => e.type)).not.toContain("ClearedForAction");
     expect(runOut(w, "starboard", v)).toMatchObject({ ok: true });
@@ -75,7 +75,7 @@ describe("quarters and the guns belong to a ship", () => {
     const loud = frigateAtSea({ preset: "bare poles", windKn: 10, speedKn: 0, heading: 90 });
     another(quiet);
     another(loud);
-    run(quiet, CLEAR_FOR_ACTION + 1);
+    run(quiet, clearingTime(quiet, quiet.ships[1]!) + 1);
     fightHer(loud);
     const a = run(quiet, 600), b = run(loud, 600);
     expect(types(b.hers)).toContain("ShotsFired"); // she did fire
@@ -97,7 +97,7 @@ describe("quarters and the guns belong to a ship", () => {
       runOut(w, "starboard");
       fireAsTheyBear(w);
     }
-    run(quiet, CLEAR_FOR_ACTION + 1);
+    run(quiet, clearingTime(quiet, quiet.ships[1]!) + 1);
     fightHer(loud);
     const a = run(quiet, 600), b = run(loud, 600);
     expect(types(b.hers)).toContain("ShotsFired");
