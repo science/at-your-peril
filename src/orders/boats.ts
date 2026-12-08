@@ -12,6 +12,7 @@
  * - Stove against the side, she is lost for the day: hoisting out, no vessel ever appears;
  *   hoisting in, the vessel is gone.
  */
+import { boatOfficerOf } from "./boat-officer.ts";
 import { norm180 } from "../core/angles.ts";
 import { toKnots } from "../core/units.ts";
 import { boatWorkInHand, startHoistIn, startHoistOut, stepBoats, type BoatAnswer, type BoatEvent, type BoatWorkKind } from "../crew/boats.ts";
@@ -185,7 +186,7 @@ export function boatsReport(world: World, minutes: (seconds: number) => string):
     const name = boatName(me.cls, id);
     if (b.stage === "stove") return `The ${name} is stove`;
     if (b.stage !== "afloat") continue;
-    const duty = boatVessel(world, id)?.officer?.duty;
+    const duty = boatOfficerOf(boatVessel(world, id))?.duty;
     if (me.boatRope?.vessel === id && me.boatRope.to) return `The ${name} has our line, and is hauling alongside`;
     if (me.boatRope?.vessel === id) return `The ${name} lies alongside under our lee, ${duty === "making-sail" ? "making sail" : "manned"}`;
     if (duty === "returning") return `The ${name} is returning`;

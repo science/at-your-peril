@@ -4,6 +4,7 @@
  * she has done, and her signals with the ship's answers. The exercise judges from this alone
  * (exercise/exercise.ts, `BoatSeen`), so it can be tested without a world.
  */
+import { boatOfficerOf } from "./boat-officer.ts";
 import { HOIST_IN, HOIST_OUT } from "../crew/boats.ts";
 import type { BoatHappening, BoatSeen } from "../exercise/exercise.ts";
 import { boatVessel } from "./boats.ts";
@@ -29,8 +30,8 @@ export function boatSeen(world: World, events: readonly GameEvent[], id: string)
   return {
     id, happened,
     at: free ? { x: boat.ship.x, y: boat.ship.y } : null,
-    leading: !!free && boat.officer?.duty === "leading",
-    leg: boat?.officer?.leg ?? 0,
+    leading: !!free && boatOfficerOf(boat)?.duty === "leading",
+    leg: boatOfficerOf(boat)?.leg ?? 0,
     signals: boat ? hoistsOf(boat).filter((h) => h.kind === "signal").map((h) => {
       const a = answers.find((x) => x.answers!.serial === h.serial && x.up <= world.t);
       return { serial: h.serial, up: h.up, answered: a ? a.up : null };

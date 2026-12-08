@@ -1,0 +1,186 @@
+/**
+ * The captain's routines (the-opposing-captain.md, level 2): each plan carried out by code through
+ * the order system (`issueOrder`, the gun orders), with its own test of success and of the
+ * assumptions it rests on. A routine gives an order only when what it wants changes, so a plan held
+ * steady gives few orders. Where no order fits (raking, bringing the broadside to bear, hauling off)
+ * he steers for an aim point himself (decision 4).
+ */
+import { norm180, norm360 } from "../core/angles.ts";
+import { bearingTo, windwardOf } from "../core/relative.ts";
+import { CABLE } from "../core/units.ts";
+import type { Look, Plan } from "./captain.ts";
+import { bestRange } from "./captain-rules.ts";
+import { aimAt, ceaseFiring, fireAsTheyBear, setGunTarget, wantedOut, runOutAndFire } from "./firing.ts";
+import { gunsOf } from "./guns.ts";
+import { issueOrder, issueOrders } from "./orders.ts";
+import { atQuarters, beatToQuarters, clearedForAction } from "./quarters.ts";
+import { reachOf } from "./tactics.ts";
+import type { OrderSpec } from "./types.ts";
+
+export type RoutineStatus = "going" | "succeeded" | "failed";
+
+/** How long a plan is given before its assumptions are judged (s). */
+const GIVEN = 240;
+/** The steering wanted is given again only when it moves this far (deg). */
+const STEER_STEP = 5;
+
+/** Give the orders for a key, unless they are the ones given last for this plan. */
+function issue(l: Look, key: string, specs: OrderSpec[]): void {
+  const plan = l.c.plan!;
+  if (plan.issued === key) return;
+  plan.issued = key;
+  l.c.orders += specs.length;
+  if (specs.length === 1) issueOrder(l.world, specs[0]!, l.v);
+  else issueOrders(l.world, specs, l.v);
+}
+
+/** Her weather beam (90 her starboard, -90 her larboard). */
+function weatherBeam(l: Look): number {
+  return norm180(l.f.wind.from - l.her.heading) >= 0 ? 90 : -90;
+}
+
+/** The beam of hers he keeps: his strategy's side, or the side he is on. Chosen once for the plan. */
+function beamOf(l: Look): number {
+  const plan = l.c.plan!;
+  if (plan.beam === undefined) {
+    const s = l.c.strategy;
+    plan.beam = s === "weather-gauge" ? weatherBeam(l) : s === "leeward" ? -weatherBeam(l) : l.f.myAspect >= 0 ? 90 : -90;
+  }
+  return plan.beam;
+}
+
+function station(l: Look, bearing: number, range: number): void {
+  const r = Math.round(range / 10) * 10;
+  issue(l, `station:${bearing}:${r}`, [{ kind: "keep-station", target: l.enemy.id, name: l.enemy.ship.name, mode: "station", at: { bearing, range: r } }]);
+}
+
+/** The nearest heading to `want` she can steer: no nearer the wind than close-hauled. */
+export function sailable(l: Look, want: number): number {
+  const close = l.v.crew.weatherliness.closeHauledTwa + 3, from = l.f.wind.from;
+  const off = norm180(want - from);
+  if (Math.abs(off) >= close) return norm360(want);
+  return norm360(from + (off >= 0 ? close : -close));
+}
+
+/** Steer for a heading she can sail; tacking first if the shorter way round is through the wind. */
+function steer(l: Look, want: number, extra: OrderSpec[] = []): void {
+  if (l.v.crew.manoeuvre && !l.v.crew.manoeuvre.done) return;
+  const h = Math.round(sailable(l, want) / STEER_STEP) * STEER_STEP % 360;
+  const now = l.v.ship.heading, turn = norm180(h - now), eye = norm180(l.f.wind.from - now);
+  const throughWind = Math.sign(eye) === Math.sign(turn) && Math.abs(eye) < Math.abs(turn);
+  const specs: OrderSpec[] = throughWind ? [{ kind: "tack" }, { kind: "steer", heading: h }] : [{ kind: "steer", heading: h }];
+  issue(l, `steer:${h}`, specs);
+  for (const s of extra) issueOrder(l.world, s, l.v);
+}
+
+/** The canvas he fights under when he steers himself, by the wind (the Beaufort scale read down the ladder). */
+export function fightingSail(l: Look): string {
+  const kn = l.f.wind.kn, ladder = l.v.cls.sailLadder;
+  const plan = kn <= 16 ? "plain sail" : kn <= 21 ? "reefed topsails and topgallants" : kn <= 27 ? "reefed topsails" : "double-reefed topsails";
+  return ladder.includes(plan) ? plan : ladder[Math.min(ladder.length - 1, 2)]!;
+}
+
+/** Set his fighting canvas once for a plan he steers himself. */
+function sailFor(l: Look, plan: Plan): OrderSpec[] {
+  const key = fightingSail(l);
+  if (plan.sail === key) return [];
+  plan.sail = key;
+  return [{ kind: "make-sail", preset: fightingSail(l) }];
+}
+
+const age = (l: Look) => l.world.t - l.c.plan!.since;
+
+/**
+ * Where to steer to come up with her station `R` off her beam: the station as it will be when he
+ * could reach it at his present speed (no more than ten minutes ahead), her course and speed held.
+ */
+function intercept(l: Look, beam: number, R: number): { x: number; y: number } {
+  const h = ((l.her.heading + beam) * Math.PI) / 180;
+  const at = { x: l.her.x + R * Math.sin(h), y: l.her.y + R * Math.cos(h) };
+  const speed = Math.max(2, Math.hypot(l.me.east, l.me.north));
+  const s = Math.min(600, Math.hypot(at.x - l.me.x, at.y - l.me.y) / speed);
+  return { x: at.x + l.her.east * s, y: at.y + l.her.north * s };
+}
+
+/** Holding a success for `s` seconds. */
+function held(l: Look, ok: boolean, s: number): boolean {
+  const plan = l.c.plan!;
+  if (!ok) { delete plan.holding; return false; }
+  plan.holding ??= l.world.t;
+  return l.world.t - plan.holding >= s;
+}
+
+export function runRoutine(l: Look): RoutineStatus {
+  const plan = l.c.plan!, f = l.f;
+  switch (plan.kind) {
+    case "close":
+    case "engage-abeam":
+    case "stand-off": {
+      const R = plan.range ??= plan.kind === "stand-off" ? Math.min(5 * CABLE, 0.85 * reachOf(l.v.cls).long) : bestRange(l);
+      // Far off, he steers to cut her off under his fighting canvas: keeping station closes only slowly.
+      if (f.range > Math.max(3 * R, 6 * CABLE)) steer(l, bearingTo(l.me, intercept(l, beamOf(l), R)), sailFor(l, plan));
+      // Standing off with her inside his range, he opens it: away from her, as near as he can sail.
+      else if (plan.kind === "stand-off" && f.range < 0.75 * R) steer(l, bearingTo(l.her, l.me), sailFor(l, plan));
+      else station(l, beamOf(l), R);
+      if (plan.kind === "close") {
+        if (held(l, Math.abs(f.range - R) < 0.3 * R && !!f.mySide, 10)) return "succeeded";
+        // She outsails him: after a while the range has not come down by a tenth of what it had to.
+        if (age(l) > GIVEN && plan.range0 - f.range < 0.1 * Math.max(0, plan.range0 - R)) return "failed";
+        return "going";
+      }
+      if (plan.kind === "stand-off") return age(l) > GIVEN && f.range < 0.6 * R ? "failed" : "going";
+      return age(l) > GIVEN + 60 && f.range > 1.8 * R ? "failed" : "going";
+    }
+    case "weather-gauge": {
+      const R = plan.range ??= Math.min(6 * CABLE, Math.max(3 * CABLE, f.range * 0.8));
+      station(l, Math.sign(weatherBeam(l)) * 45, R);
+      if (f.gauge === "mine") return "succeeded";
+      return age(l) > GIVEN + 60 && windwardOf(l.me, l.her, f.wind.from) <= plan.windward0 + 50 ? "failed" : "going";
+    }
+    case "rake": {
+      plan.rake ??= f.iRake ?? f.iWillRake ?? (Math.abs(f.myAspect) > 90 ? "stern" : "bow");
+      if (f.iRake) plan.crossing = true;
+      if (plan.crossing) {
+        // Across her end: hold her abeam on the side that bears, and let the guns fire as they bear.
+        const side = f.mySide ?? (f.herBearing >= 0 ? "starboard" : "larboard");
+        steer(l, bearingTo(l.me, l.her) - (side === "starboard" ? 90 : -90), sailFor(l, plan));
+      } else {
+        const h = (l.her.heading * Math.PI) / 180, lead = plan.rake === "stern" ? -1.2 * CABLE : 1.5 * CABLE + 60 * Math.hypot(l.her.east, l.her.north);
+        const aim = { x: l.her.x + lead * Math.sin(h), y: l.her.y + lead * Math.cos(h) };
+        steer(l, bearingTo(l.me, aim), sailFor(l, plan));
+      }
+      if (held(l, !!f.iRake, 15)) return "succeeded";
+      if (age(l) > GIVEN || f.sheWillRake) return "failed";
+      return "going";
+    }
+    case "bring-to-bear": {
+      const to = bearingTo(l.me, l.her), now = l.v.ship.heading;
+      const a = sailable(l, to - 90), b = sailable(l, to + 90);
+      steer(l, Math.abs(norm180(a - now)) <= Math.abs(norm180(b - now)) ? a : b, sailFor(l, plan));
+      if (held(l, !!f.mySide, 10)) return "succeeded";
+      return age(l) > 120 ? "failed" : "going";
+    }
+    case "haul-off": {
+      steer(l, bearingTo(l.her, l.me), sailFor(l, plan));
+      if (f.range >= Math.max(3 * CABLE, plan.range0) && f.closingKn <= 0) return "succeeded";
+      return age(l) > 300 && f.range < plan.range0 ? "failed" : "going";
+    }
+  }
+}
+
+/**
+ * His guns: quarters beaten at once; the enemy named as the target; the side that bears run out and
+ * firing as they bear while she is within his long guns' reach; aimed at her hull if he is eager,
+ * at her rigging if careful (gunnery.md, section 6).
+ */
+export function workGuns(l: Look): void {
+  const { world, v, c, f } = l;
+  if (!atQuarters(world, v)) { beatToQuarters(world, v); return; }
+  if (!clearedForAction(world, v)) return;
+  const st = gunsOf(v);
+  if (st.target !== c.enemy) { setGunTarget(world, c.enemy, v); aimAt(world, c.temperament === "eager" ? "hull" : "rigging", v); }
+  if (f.mySide && !wantedOut(v, f.mySide)) runOutAndFire(world, f.mySide, "as-they-bear", v);
+  const inReach = f.range <= reachOf(v.cls).long;
+  if (inReach && wantedOut(v) && gunsOf(v).fire !== "as-they-bear") fireAsTheyBear(world, v);
+  if (!inReach && gunsOf(v).fire === "as-they-bear") ceaseFiring(world, v);
+}

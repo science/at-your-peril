@@ -28,7 +28,7 @@ import { recommendSail } from "../orders/judgement.ts";
 import { matterOf, reaskWait, type Raised } from "../orders/officers.ts";
 import { atQuarters, clearedForAction } from "../orders/quarters.ts";
 import { boatName } from "../orders/boats.ts";
-import { returnMarks, type BoatDuty } from "../orders/boat-officer.ts";
+import { boatOfficerOf, returnMarks, type BoatDuty } from "../orders/boat-officer.ts";
 import {
   answerTo, FLAGS, GLASS, hoistOf, hoistsOf, legible, signalFor, signalWords, type FlagId, type Hoist, type HoistKind, type HoistPlace, type Unreadable,
 } from "../orders/signals.ts";
@@ -627,7 +627,7 @@ function reckoningFrame(world: World): OfficersFrame["reckoning"] {
 function boatFrames(world: World, v: Vessel): BoatFrame[] {
   const work = boatWorkInHand(v.boats);
   return Object.entries(v.boats.boats).filter(([, b]) => b.stage !== "stowed").map(([id, b]): BoatFrame => {
-    const duty = world.ships.find((x) => x.id === id)?.officer?.duty;
+    const duty = boatOfficerOf(world.ships.find((x) => x.id === id))?.duty;
     return {
       id, name: boatName(v.cls, id), stage: b.stage,
       ...(v.boatRope?.vessel === id && !v.boatRope.to ? { alongside: true as const } : {}),
@@ -639,7 +639,7 @@ function boatFrames(world: World, v: Vessel): BoatFrame[] {
 }
 
 function officerFrame(world: World, v: Vessel): BoatOfficerFrame | null {
-  const o = v.officer;
+  const o = boatOfficerOf(v);
   if (!o) return null;
   const marks = returnMarks(world, v);
   return { duty: o.duty, plan: o.plan, course: o.course.map((p) => ({ x: p.x, y: p.y })), leg: o.leg, ...(marks ? { marks } : {}) };
@@ -675,7 +675,8 @@ function hoistFrames(world: World, v: Vessel): HoistFrame[] {
 }
 
 function sightFrame(world: World, v: Vessel): SightFrame | null {
-  if (v === ours(world) || !v.officer || v.officer.duty === "making-sail") return null;
+  const bo = boatOfficerOf(v);
+  if (v === ours(world) || !bo || bo.duty === "making-sail") return null;
   const l = legible(world, v, ours(world), GLASS), blind = world.officers.midshipman.blind;
   return {
     angle: l.angle, range: l.range, limit: l.limit,

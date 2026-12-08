@@ -24,6 +24,7 @@
  * signalling vessel's dice, not the world's: a boat sent away must leave the ship's own chance
  * and the weather's exactly as they would have been (test/orders/boat-officer.test.ts).
  */
+import { boatOfficerOf } from "./boat-officer.ts";
 import { norm180 } from "../core/angles.ts";
 import { CABLE } from "../core/units.ts";
 import { apparentWind } from "../sailing/apparent.ts";
@@ -141,7 +142,7 @@ export function stepMidshipman(world: World): GameEvent[] {
 
   // A blind place: a boat leading us, nothing of hers flying, and the ship where a hoist could not be read.
   // Once she is recalled her course is over, and what she might signal on it no longer matters.
-  const leader = world.ships.slice(1).find((v) => v.officer?.duty === "leading" && v.officer.clear);
+  const leader = world.ships.slice(1).find((v) => { const o = boatOfficerOf(v); return o?.duty === "leading" && o.clear; });
   const flying = leader ? hoistsOf(leader).some((h) => h.kind === "signal" && h.up <= t && h.down === undefined) : false;
   const recalled = hoistsOf(me).some((h) => h.kind === "recall" && h.down === undefined);
   if (!leader || flying || recalled) m.blind = null;
@@ -219,7 +220,8 @@ export function signalChecks(world: World): Seen[] {
   for (const r of hoistsOf(me)) {
     if (r.kind !== "recall" || r.down !== undefined || r.up > world.t) continue;
     for (const boat of world.ships.slice(1)) {
-      if (!boat.officer || boat.officer.duty === "returning") continue;
+      const bo = boatOfficerOf(boat);
+      if (!bo || bo.duty === "returning") continue;
       const why: Unreadable | null = !inSight(me, boat) ? "too-far" : legible(world, me, boat, GLASS).why ?? null;
       if (!why) continue; // she can read it: her answer is only a matter of seconds
       const facts: Record<string, string> = { name: nameOf(world, boat.id), why, ours: "yes" };

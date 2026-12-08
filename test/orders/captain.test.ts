@@ -1,0 +1,145 @@
+import { describe, expect, it } from "vitest";
+import { CABLE } from "../../src/core/units.ts";
+import { captainOf, createCaptain, drawChoice, openDecisions, planOptions } from "../../src/orders/captain.ts";
+import { issueOrder } from "../../src/orders/orders.ts";
+import { closestApproaches, runAhead } from "../../src/orders/reckoning.ts";
+import { beatToQuarters, clearingLeft } from "../../src/orders/quarters.ts";
+import { trackedVessel } from "../../src/orders/tracked.ts";
+import { ours, stepWorld, type World } from "../../src/orders/world.ts";
+import { shamFight } from "./support.ts";
+
+const range = (w: World) => Math.hypot(w.ships[1]!.ship.x - ours(w).ship.x, w.ships[1]!.ship.y - ours(w).ship.y);
+
+/** Step the world `seconds`, the least range seen. */
+function run(w: World, seconds: number): number {
+  let least = Infinity;
+  for (const end = w.t + seconds; w.t < end - 1e-9;) { stepWorld(w); least = Math.min(least, range(w)); }
+  return least;
+}
+
+describe("the opposing captain by the coded rules (the-opposing-captain.md, P2 and P3)", () => {
+  it("settles his strategy first, as doctrine, then his plan; each decision taken at its due time by the rules", () => {
+    const { w, captain } = shamFight();
+    run(w, 1);
+    expect(captain.pending?.about).toBe("strategy");
+    expect(captain.pending!.due).toBe(captain.pending!.raised + 30);
+    run(w, 45);
+    expect(captain.strategy).toBe("close"); // a raw crew under an eager captain, against a ship believed smart
+    expect(captain.decided[0]).toMatchObject({ about: "strategy", by: "rules", chosen: "close" });
+    expect(captain.decided[1]).toMatchObject({ about: "plan", why: "start", by: "rules" });
+    expect(captain.plan?.kind).toBe("close");
+  });
+
+  it("closes an Apollo held on her course, holds his range on her beam, fires, and never comes inside half a cable", () => {
+    const { w, circe, captain } = shamFight();
+    issueOrder(w, { kind: "steer", heading: 90 });
+    const least = run(w, 40 * 60);
+    expect(least).toBeGreaterThan(0.75 * CABLE);
+    expect(captain.fouls).toBe(0);
+    expect(range(w)).toBeLessThan(2.5 * CABLE);
+    expect(captain.plan?.kind).toBe("engage-abeam");
+    expect(Object.values(circe.guns!.state).filter((s) => s.fired).length).toBeGreaterThan(10);
+  }, 600_000);
+
+  it("turns when about to be raked: she will cross his stern inside a minute", () => {
+    // He heads north; the Apollo comes east, to pass under his stern.
+    const { w, captain } = shamFight({ x: 250, y: 150, heading: 0, speedKn: 3 });
+    issueOrder(w, { kind: "steer", heading: 90 });
+    captain.strategy = "close"; // decided already
+    run(w, 30);
+    const raked = captain.decided.find((d) => d.why === "raked");
+    expect(raked?.chosen).toBe("bring-to-bear");
+    expect(raked!.due - raked!.raised).toBe(10);
+  });
+
+  it("rakes when offered: her stern will lie under his broadside", () => {
+    const { w, captain } = shamFight({ x: -250, y: -300, heading: 0, speedKn: 5 });
+    issueOrder(w, { kind: "steer", heading: 90 });
+    captain.strategy = "close";
+    run(w, 30);
+    expect(captain.decided.some((d) => d.chosen === "rake")).toBe(true);
+  });
+
+  it("offers only the plans that make sense: no rake without a raking chance, no weather gauge when he holds it", () => {
+    const { w, captain } = shamFight();
+    run(w, 1);
+    const options = planOptions(captain.pending!.facts);
+    expect(options).not.toContain("rake");
+    expect(options).not.toContain("weather-gauge"); // he lies two miles to windward
+    expect(options).toContain("haul-off");
+    expect(options).toContain("engage-abeam");
+  });
+
+  it("is not himself in our master's forecast: in the copy sailed ahead he decides nothing and gives no orders", () => {
+    const { w, captain } = shamFight();
+    run(w, 1);
+    const before = JSON.stringify(captain);
+    const f = runAhead(w, 120, { stream: "own" });
+    expect(f.track.length).toBeGreaterThan(0);
+    expect(JSON.stringify(captain)).toBe(before); // the real one untouched
+    const copyCaptainAhead = captain.pending?.due ?? 0;
+    expect(copyCaptainAhead).toBeGreaterThan(w.t); // still pending in the real world
+  });
+
+  it("draws his choice from the answer's weights with his own dice: our ship goes on exactly the same whatever he decides", () => {
+    const a = shamFight(), b = shamFight();
+    for (const s of [a, b]) issueOrder(s.w, { kind: "steer", heading: 90 });
+    run(a.w, 1); run(b.w, 1);
+    // The same strategy question answered two ways.
+    a.captain.pending!.answer = { probs: { "weather-gauge": 1, leeward: 0, close: 0 }, by: "jev" };
+    b.captain.pending!.answer = { probs: { "weather-gauge": 0, leeward: 1, close: 0 }, by: "jev" };
+    for (let i = 0; i < 600; i++) {
+      stepWorld(a.w); stepWorld(b.w);
+      expect(ours(a.w).ship).toEqual(ours(b.w).ship);
+    }
+    expect(a.captain.strategy).toBe("weather-gauge");
+    expect(b.captain.strategy).toBe("leeward");
+    expect(a.captain.decided[0]!.by).toBe("jev");
+  });
+
+  it("counts an answer's weights as a draw, not the top answer: over many draws the weights show", () => {
+    const { w, circe, captain } = shamFight();
+    run(w, 1);
+    const d = captain.pending!;
+    const counts: Record<string, number> = {};
+    for (let i = 0; i < 400; i++) {
+      const c = drawChoice(w, circe, d, { probs: { "weather-gauge": 0.25, leeward: 0.25, close: 0.5 }, by: "jev" });
+      counts[c] = (counts[c] ?? 0) + 1;
+    }
+    expect(counts.close!).toBeGreaterThan(150);
+    expect(counts.leeward!).toBeGreaterThan(60);
+  });
+
+  it("lists the decisions waiting for an answer, for a provider", () => {
+    const { w, circe } = shamFight();
+    run(w, 1);
+    const open = openDecisions(w);
+    expect(open).toHaveLength(1);
+    expect(open[0]!.vessel).toBe(circe);
+    expect(captainOf(circe)).toBe(open[0]!.captain);
+  });
+
+  it("commanding the Apollo by the same rules, with a smart crew and 18-pounders, chooses to stand off to leeward", () => {
+    const { w } = shamFight();
+    const me = ours(w);
+    me.officer = createCaptain("circe", { believes: "raw" });
+    run(w, 60);
+    expect(captainOf(me)!.strategy).toBe("leeward");
+  });
+
+  it("reckons from his own ship: our frigate is a vessel he can keep station on, and closing him by dead reckoning", () => {
+    const { w, circe } = shamFight({ x: 0, y: 1500, heading: 180, speedKn: 6 });
+    expect(trackedVessel(w, "apollo", circe)?.name).toBe("Apollo");
+    expect(trackedVessel(w, "apollo")).toBeNull(); // ours, seen from ours
+    const cpa = closestApproaches(w, 600, circe);
+    expect(cpa.map((a) => a.object)).toContain("apollo");
+  });
+
+  it("clears for action as his company is drilled: a raw one in twelve minutes, ours in six", () => {
+    const { w, circe } = shamFight();
+    circe.quarters = null; ours(w).quarters = null;
+    beatToQuarters(w, circe); beatToQuarters(w);
+    expect(clearingLeft(w, circe)).toBe(720);
+    expect(clearingLeft(w)).toBe(360);
+  });
+});

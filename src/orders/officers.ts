@@ -14,6 +14,7 @@
  * and his judgement of sail is the master's (judgement.ts). Later, each officer's attributes will
  * lower this in specific places (the crew RPG, roadmap.md).
  */
+import { boatOfficerOf } from "./boat-officer.ts";
 import { norm180, norm360, POINT } from "../core/angles.ts";
 import { isSet, presetSet } from "../ship/ship.ts";
 import { toKnots } from "../core/units.ts";
@@ -301,7 +302,7 @@ export function stepOfficers(world: World, events: GameEvent[], tel: Telemetry, 
   // At quarters the captain's fighting sail is his own choice: more sail she could carry is not raised.
   // Nor with a boat in the tackles, lying alongside on her boat rope, or recalled and coming back: she is stopped on purpose.
   const inAction = atQuarters(world);
-  const boatsOut = !!ours(world).boats.work || !!ours(world).boatRope || world.ships.slice(1).some((v) => v.officer?.duty === "returning");
+  const boatsOut = !!ours(world).boats.work || !!ours(world).boatRope || world.ships.slice(1).some((v) => boatOfficerOf(v)?.duty === "returning");
   const seen = [...(m?.kind === "heave-to" ? [] : checks(world, twa)), ...canvasChecks(world, tel), ...lieutenantChecks(world, events), ...signalChecks(world), ...ironsChecks(world)]
     .filter((f) => !((inAction || boatsOut) && f.nature === "opportunity"));
   o.findings = seen.map(({ due, notBefore, grace: own, ...f }) => {

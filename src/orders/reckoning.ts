@@ -17,7 +17,7 @@
 import { Rng } from "../core/rng.ts";
 import { nearestOnSegment } from "../core/shapes.ts";
 import { footprintSegment, type SeaObject } from "../objects/objects.ts";
-import { cloneWorld, DT, stepWorld, type GameEvent, type World, ours } from "./world.ts";
+import { cloneWorld, DT, stepWorld, type GameEvent, type Vessel, type World, ours } from "./world.ts";
 import { closestApproach } from "../core/relative.ts";
 import { KNOT } from "../core/units.ts";
 import type { ShipState } from "../ship/types.ts";
@@ -47,6 +47,7 @@ export function runAhead(world: World, seconds: number, opts: { stream: "world" 
   const w = cloneWorld(world);
   if (opts.stream === "own") w.rng = new Rng(reckoningSeed(world));
   w.officers.enabled = false;
+  w.forecast = true;
   const track: TrackPoint[] = [];
   const events: GameEvent[] = [];
   // Where each object is at each track point: a vessel under way moves on in the copy, as the ship does.
@@ -164,12 +165,13 @@ export function overGround(ship: ShipState, current: { east: number; north: numb
  * Dead reckoning: every object she is closing, by her course and speed over the ground, and every
  * vessel or other ship closing her, by both their courses and speeds; nearest in time first.
  */
-export function closestApproaches(world: World, horizon = 600): Approach[] {
-  const { ship, cls } = ours(world), { current } = world;
+export function closestApproaches(world: World, horizon = 600, from: Vessel = ours(world)): Approach[] {
+  const { ship, cls } = from, { current } = world;
   const g = overGround(ship, current), vx = g.east, vy = g.north;
   const out: Approach[] = [];
   // Other ships move too: what counts is how the two close, whether or not she has way on herself.
-  for (const v of world.ships.slice(1)) {
+  for (const v of world.ships) {
+    if (v === from) continue;
     const other = overGround(v.ship, current);
     const cpa = closestApproach({ x: ship.x, y: ship.y, east: vx, north: vy }, { x: v.ship.x, y: v.ship.y, east: other.east, north: other.north });
     if (cpa.t <= 0 || cpa.t > horizon) continue;

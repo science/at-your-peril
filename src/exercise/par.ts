@@ -6,7 +6,7 @@
 import { boardersAway, grapple } from "../orders/grapnels.ts";
 import { issueOrder } from "../orders/orders.ts";
 import { boatInPlace, boatName, boatVessel, hoistIn, hoistOut } from "../orders/boats.ts";
-import { awayBoat, recallBoat } from "../orders/boat-officer.ts";
+import { awayBoat, boatOfficerOf, recallBoat } from "../orders/boat-officer.ts";
 import { atQuarters, beatToQuarters, clearedForAction } from "../orders/quarters.ts";
 import { fireAsTheyBear, gunTarget } from "../orders/firing.ts";
 import { gunsOf, runOut } from "../orders/guns.ts";
@@ -88,7 +88,7 @@ export function leadingOrders(w: World): void {
   const ex = w.exercise;
   if (ex?.kind !== "lead" || ex.progress.finished || ex.progress.lost) return;
   const me = ours(w), id = ex.leading.boat, p = ex.progress;
-  const stage = me.boats.boats[id]?.stage, boat = boatVessel(w, id), duty = boat?.officer?.duty;
+  const stage = me.boats.boats[id]?.stage, boat = boatVessel(w, id), duty = boatOfficerOf(boat)?.duty;
   if (me.boats.work) return; // the hands are at the tackles
   if (stage === "stowed") {
     if (p.started) return;

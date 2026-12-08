@@ -45,6 +45,12 @@ import type { GameEvent } from "./types.ts";
 // world.ts imports this module too; each uses the other only inside functions, so the cycle is safe.
 import { DT, ours, rngOf, type Vessel, type World } from "./world.ts";
 
+/** The officer of a boat, if she has one (a ship's captain is no boat's officer). */
+export function boatOfficerOf(v: Vessel | undefined | null): BoatOfficer | null {
+  const c = v?.officer;
+  return c?.kind === "boat" ? c : null;
+}
+
 export type BoatDuty = "making-sail" | "leading" | "lying-to" | "returning";
 
 export interface BoatOfficer {
@@ -312,7 +318,7 @@ function lead(world: World, boat: Vessel, o: BoatOfficer, env: Env, said: Said[]
 
 /** The officer of the boat while he has her away, or is taking her away or bringing her back; else null. */
 export function officerOf(world: World, id: string = FIRST_CUTTER): BoatOfficer | null {
-  return boatVessel(world, id)?.officer ?? null;
+  return boatOfficerOf(boatVessel(world, id));
 }
 
 const windKn = (world: World) => toKnots(world.wind.meanSpeed);
@@ -340,7 +346,7 @@ export function awayBoat(world: World, id: string = FIRST_CUTTER, course?: Pt[])
  * the recall is hoisted (the cutter's pendant over the weft), and she obeys it when her officer sees it.
  */
 export function recallBoat(world: World, id: string = FIRST_CUTTER): RecallAnswer {
-  const boat = boatVessel(world, id), o = boat?.officer;
+  const boat = boatVessel(world, id), o = boatOfficerOf(boat);
   if (!boat || !o) return { ok: false, why: "not away" };
   if (o.duty === "returning") return { ok: false, why: "returning" };
   if (o.duty === "making-sail") { // not yet cast off: her sails come down again, and she lies as she lay
@@ -389,12 +395,13 @@ function obeyRecall(world: World, boat: Vessel, o: BoatOfficer, recall: Hoist): 
 
 /** Whether a boat away from the ship is meant to be close to her just now: shoving off, or coming back. */
 export function meantClose(v: Vessel): boolean {
-  return !!v.officer && (!v.officer.clear || v.officer.duty === "returning");
+  const o = boatOfficerOf(v);
+  return !!o && (!o.clear || o.duty === "returning");
 }
 
 /** One step of the officer's command, before his boat is stepped. What he reports is for the captain. */
 export function commandBoat(world: World, boat: Vessel, env: Env): Said[] {
-  const o = boat.officer;
+  const o = boatOfficerOf(boat);
   if (!o) return [];
   const said = o.say.splice(0);
   const me = ours(world);
@@ -524,7 +531,7 @@ function lying(world: World): { lee: 1 | -1; shipTwa: number } {
 
 /** For the god view: where a boat recalled is steering, on the sea (m): her place under the lee and the gate she runs in from. */
 export function returnMarks(world: World, boat: Vessel): { place: Pt; gate: Pt; runIn: boolean } | null {
-  const o = boat.officer;
+  const o = boatOfficerOf(boat);
   if (o?.duty !== "returning") return null;
   const me = ours(world), { lee, shipTwa } = lying(world);
   const m = alongsideMarks(me.cls.hull.beam / 2 + boat.cls.hull.beam / 2, lee, shipTwa, o.wayIn);

@@ -131,7 +131,7 @@ export function issueOrder(world: World, spec: OrderSpec, v: Vessel = ours(world
     v.order = order;
     return order;
   }
-  const herCourse = spec.kind === "match-course" ? trackedVessel(world, spec.target) : null;
+  const herCourse = spec.kind === "match-course" ? trackedVessel(world, spec.target, v) : null;
   if (spec.kind === "match-course" && !herCourse) throw new Error(`${spec.target} is no vessel to steer the course of`);
   if (v.order) v.order.status = "belayed";
   v.order = order;
@@ -204,7 +204,7 @@ export const WATCH_LATE = 30;
 
 function keepStationOrder(world: World, v: Vessel, order: Order, spec: Extract<OrderSpec, { kind: "keep-station" }>, carried: SpeedKeeper | null = null): Order {
   const { crew, ship } = v;
-  const target = trackedVessel(world, spec.target);
+  const target = trackedVessel(world, spec.target, v);
   if (!target) throw new Error(`${spec.target} is no vessel to keep station on`);
   const st = crew.station;
   if (spec.mode === "match" && st && !st.conned && st.vessel === spec.target) {

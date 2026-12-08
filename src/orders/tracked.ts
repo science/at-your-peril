@@ -36,8 +36,8 @@ export interface TrackedVessel {
   lyingTo?: boolean;
 }
 
-/** The vessel with this id, as she is now, or null if there is none or it is no vessel. */
-export function trackedVessel(world: World, id: string): TrackedVessel | null {
+/** The vessel with this id, as she is now, or null if there is none, it is no vessel, or it is the ship looking (`from`, ours unless named). */
+export function trackedVessel(world: World, id: string, from: Vessel = ours(world)): TrackedVessel | null {
   const o = world.objects.find((x) => x.id === id);
   if (o) {
     if (!o.motion) return null;
@@ -46,7 +46,7 @@ export function trackedVessel(world: World, id: string): TrackedVessel | null {
     return { id, name: o.name, x: o.x, y: o.y, heading: o.heading, east: v.east + carried.east, north: v.north + carried.north, halfBeam: o.footprint.radius };
   }
   const s = world.ships.find((x) => x.id === id);
-  if (!s || s === ours(world)) return null;
+  if (!s || s === from) return null;
   const g = groundVelocity(s.ship, world.current);
   // A boat is spoken of by what she is ("the cutter"); a ship by her name.
   const name = s.cls.boat ? `the ${s.ship.name}` : s.ship.name;

@@ -62,8 +62,22 @@ export function engaged(world: World, v: Vessel = ours(world)): string | null {
 /** "Beat to quarters": at once, and how long until she is cleared for action. */
 export function beatToQuarters(world: World, v: Vessel = ours(world)): QuartersAnswer {
   if (v.quarters) return { ok: false, why: "at quarters" };
-  v.quarters = { since: world.t, readyAt: world.t + CLEAR_FOR_ACTION };
-  return { ok: true, seconds: CLEAR_FOR_ACTION };
+  const seconds = clearingTime(world, v);
+  v.quarters = { since: world.t, readyAt: world.t + seconds };
+  return { ok: true, seconds };
+}
+
+/**
+ * How long she takes to clear for action (s): ours `CLEAR_FOR_ACTION`; another ship by her
+ * company's drill, 12 minutes raw (training 0.15), 8 average (0.5), 6 skilled (0.8 and over),
+ * in proportion between.
+ */
+export function clearingTime(world: World, v: Vessel): number {
+  if (isOurs(world, v)) return CLEAR_FOR_ACTION;
+  const t = v.ship.crew.training;
+  if (t >= 0.8) return 360;
+  if (t >= 0.5) return Math.round(480 - ((t - 0.5) / 0.3) * 120);
+  return Math.round(720 - ((Math.max(0.15, t) - 0.15) / 0.35) * 240);
 }
 
 /** "Beat the retreat": not while the boarders are across (ours: boarding is ours alone, out of milestone 2). */

@@ -12,19 +12,20 @@
  *    pilot's code directly; he is left as he is.
  * 3. **In a forecast he is not himself.** In a copy of the world sailed ahead (our master's
  *    `runAhead`), another ship stands on under the orders she has, and her commander gives no new
- *    ones: otherwise the forecast would show what he is about to decide. `forecast` on the world
- *    says so.
+ *    ones: otherwise the forecast would show what he is about to decide. `world.forecast` says so;
+ *    a captain then does nothing (the boat's officer, written before the rule, still steers).
  * 4. **He reads other ships through one function** (`sightOf`, orders/sight.ts). Its first version
  *    returns the truth; when milestone 2 brings perception, that one function changes.
  * 5. **No findings pipeline.** `world.officers` and `world.watch` are our ship's. He calls the
  *    judgement functions directly (`judgeSail` takes a class, not the world).
  */
 import type { Env } from "../sailing/step.ts";
-import { commandBoat, type BoatOfficer, type Said } from "./boat-officer.ts";
+import { boatOfficerOf, commandBoat, type BoatOfficer, type Said } from "./boat-officer.ts";
+import { commandShip, type Captain } from "./captain.ts";
 import type { Vessel, World } from "./world.ts";
 
-/** Whoever commands a ship that is not ours. */
-export type Commander = BoatOfficer;
+/** Whoever commands a ship that is not ours: a boat's officer, or a ship's captain (captain.ts). */
+export type Commander = BoatOfficer | Captain;
 
 /** One step of her commander's work, before she is stepped. What he says is for our captain (a boat's officer hails the ship). */
 export function command(world: World, v: Vessel, env: Env): Said[] {
@@ -32,11 +33,8 @@ export function command(world: World, v: Vessel, env: Env): Said[] {
   if (!c) return [];
   switch (c.kind) {
     case "boat": return commandBoat(world, v, env);
+    case "captain": return commandShip(world, v, env);
   }
 }
 
-/** The officer of a boat, if she has one. */
-export function boatOfficerOf(v: Vessel | undefined | null): BoatOfficer | null {
-  const c = v?.officer;
-  return c?.kind === "boat" ? c : null;
-}
+export { boatOfficerOf };

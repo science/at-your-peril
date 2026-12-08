@@ -65,6 +65,8 @@ export const DT = 0.5; // s, the fixed simulation step
 export const DEFAULT_ORIGIN: LatLon = { lat: 50, lon: -(4 + 20 / 60) };
 
 export interface World {
+  /** A copy of the world sailed ahead for a forecast (reckoning.ts): other ships' commanders give no new orders in it. */
+  forecast?: boolean;
   t: number;
   /** The latitude and longitude of the world's (0, 0); positions are metres from here. */
   origin: LatLon;
@@ -331,6 +333,8 @@ export function stepWorld(world: World): GameEvent[] {
   followStation(world, me);
   followCourse(world, me);
   keepWatch(world, me);
+  // Our ship commanded by the coded captain: only in par, where the master and first lieutenant fight her by his rules.
+  if (me.officer?.kind === "captain") command(world, me, env);
   // Holding a speed of our own: the sail he may carry for it, as the wind and the course stand now.
   if (me.crew.speed && Math.floor(world.t / STATION_LIMITS_EVERY) !== Math.floor((world.t - DT) / STATION_LIMITS_EVERY)) me.crew.speed.limits = stationLimits(world, me);
   const crewEvents = stepCrew(me.crew, me.ship, env, DT, world.rng, me.cls);
@@ -343,6 +347,7 @@ export function stepWorld(world: World): GameEvent[] {
     followQuarry(world, v, env);
     followStation(world, v);
     followCourse(world, v);
+    if (v.officer?.kind === "captain") keepWatch(world, v);
     hailed.push(...command(world, v, env));
     const crew = stepCrew(v.crew, v.ship, env, DT, rngOf(world, v), v.cls);
     v.tel = stepShip(v.ship, v.cls, env, DT, rngOf(world, v));
@@ -441,7 +446,7 @@ function followStation(world: World, v: Vessel): void {
   const st = v.crew.station;
   if (!st) return;
   const o = world.objects.find((x) => x.id === st.vessel);
-  const target = o?.motion?.state === "lashed" ? null : trackedVessel(world, st.vessel);
+  const target = o?.motion?.state === "lashed" ? null : trackedVessel(world, st.vessel, v);
   if (!target) {
     const spec = (st.conned ? v.order : v.sailOrder);
     stopStation(world, v);
@@ -472,7 +477,7 @@ function followCourse(world: World, v: Vessel): void {
   const task = v.crew.herCourse;
   if (!task) return;
   const o = world.objects.find((x) => x.id === task.vessel);
-  const target = o?.motion?.state === "lashed" ? null : trackedVessel(world, task.vessel);
+  const target = o?.motion?.state === "lashed" ? null : trackedVessel(world, task.vessel, v);
   if (target) { task.target = target; return; }
   const helm = v.crew.helm.order;
   orderHelm(v.crew, { kind: "course", heading: helm.kind === "course" ? helm.heading : Math.round(v.ship.heading) });

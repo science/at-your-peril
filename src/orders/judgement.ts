@@ -138,9 +138,19 @@ export function steeredTwa(world: World): number {
  * to hold a speed (what he judges she can carry), the least (close-reefed topsails), and the wind
  * now and at the top of its force, for the canvas he may shiver.
  */
+/**
+ * The most a ship's captain lets her carry while she keeps station (the-opposing-captain.md): her
+ * ladder read by the Beaufort scale until her class has a master's table (gunnery.md, D7).
+ */
+function captainCeiling(v: Vessel, windKn: number): string {
+  const ladder = v.cls.sailLadder;
+  const plan = windKn <= 10 ? "all plain sail" : windKn <= 16 ? "plain sail" : windKn <= 21 ? "reefed topsails and topgallants" : windKn <= 27 ? "reefed topsails" : "double-reefed topsails";
+  return ladder.includes(plan) ? plan : ladder[0]!;
+}
+
 export function stationLimits(world: World, v: Vessel = ours(world)): KeepLimits {
   const meanKn = toKnots(world.wind.meanSpeed);
-  const ceiling = v === ours(world) ? recommendSail(world).preset : "all plain sail";
+  const ceiling = v === ours(world) ? recommendSail(world).preset : v.officer?.kind === "captain" ? captainCeiling(v, meanKn) : "all plain sail";
   const floor = v.cls.sailLadder.includes("close-reefed topsails") ? "close-reefed topsails" : v.cls.sailLadder[v.cls.sailLadder.length - 3] ?? ceiling;
   const plans = v === ours(world) ? planSpeeds(world, floor) : null;
   return { ceiling, floor, windKn: meanKn, topKn: designWindKn(meanKn), ...(plans ? { plans } : {}) };

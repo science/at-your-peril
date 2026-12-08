@@ -1,6 +1,9 @@
 /** Shared world fixtures for orders and time tests. */
 import { APOLLO } from "../../src/ship/classes/apollo.ts";
-import { addVessel, createWorld, ours, stepWorld, type GameEvent, type World } from "../../src/orders/world.ts";
+import { THAMES } from "../../src/ship/classes/thames.ts";
+import { RAW_CREW } from "../../src/ship/types.ts";
+import { createCaptain, type Captain } from "../../src/orders/captain.ts";
+import { addVessel, createWorld, ours, stepWorld, type GameEvent, type Vessel, type World } from "../../src/orders/world.ts";
 import { beatToQuarters, CLEAR_FOR_ACTION } from "../../src/orders/quarters.ts";
 import { setGunTarget } from "../../src/orders/firing.ts";
 import { KNOT } from "../../src/core/units.ts";
@@ -82,4 +85,20 @@ export function hold(w: World, seconds: number, o: { sea?: number; heel?: number
     events.push(...sail(w, 0.5));
   }
   return events;
+}
+
+/**
+ * Two frigates for the sham fight (the-opposing-captain.md): the Apollo (ours) heading east under
+ * topsails at quarters, cleared, and the Circe, a Thames with a raw company, `x`, `y` metres off
+ * (two miles to windward unless told), heading `heading`, commanded by the coded captain. The wind
+ * from the north, force 4 unless told. Neither ship has orders.
+ */
+export function shamFight(opts: { seed?: number; x?: number; y?: number; heading?: number; speedKn?: number; windKn?: number; captain?: Partial<Pick<Captain, "temperament" | "believes">> } = {}): { w: World; circe: Vessel; captain: Captain } {
+  const w = createWorld({ cls: APOLLO, name: "Apollo", preset: "topsails", heading: 90, speedKn: 6, wind: { from: 0, kn: opts.windKn ?? 13.5 }, seed: opts.seed ?? 1, weatherliness: F5_WEATHERLINESS });
+  const circe = addVessel(w, { id: "circe", cls: THAMES, name: "Circe", preset: "topsails", heading: opts.heading ?? 180, speedKn: opts.speedKn ?? 4, x: opts.x ?? 1500, y: opts.y ?? 3700, weatherliness: F5_WEATHERLINESS });
+  circe.ship.crew = { ...RAW_CREW };
+  const captain = createCaptain("apollo", { believes: "smart", ...opts.captain });
+  circe.officer = captain;
+  for (const v of [ours(w), circe]) { beatToQuarters(w, v); v.quarters!.readyAt = 0; }
+  return { w, circe, captain };
 }
