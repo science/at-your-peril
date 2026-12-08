@@ -57,7 +57,7 @@ describe("the sham fight, played through the REPL", () => {
     expect(has(log, /Umpire: .*of our people ruled out of action, sir, marked with red lead/)).toBe(true);
 
     // 5. She is ruled beaten and strikes: the master's remark on the time, the losses and the powder, against par.
-    expect(has(log, /The umpires rule the Circe beaten, sir\. She has hauled down her colours\./)).toBe(true);
+    expect(has(log, /The umpires rule the Circe beaten, sir\. She has hauled down her colours: cease firing!/)).toBe(true);
     expect(has(log, /The Circe has struck, sir: [\w ]+ from the start.*of our people.*ruled out of action, against [\w-]+ of hers; we fired \d+ rounds of blank\./)).toBe(true);
 
     expect(say(s, "course", log).join("\n")).toMatch(/result: accomplished, (satisfactory|creditable|highly creditable)/);
