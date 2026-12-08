@@ -11,10 +11,11 @@ import { CABLE } from "../core/units.ts";
 import type { Look, Plan } from "./captain.ts";
 import { bestRange } from "./captain-rules.ts";
 import { aimAt, ceaseFiring, fireAsTheyBear, setGunTarget, wantedOut, runOutAndFire } from "./firing.ts";
-import { gunsOf } from "./guns.ts";
+import { gunsOf, loadWith } from "./guns.ts";
+import type { ShotKind } from "../ship/guns.ts";
 import { issueOrder, issueOrders } from "./orders.ts";
 import { atQuarters, beatToQuarters, clearedForAction } from "./quarters.ts";
-import { reachOf } from "./tactics.ts";
+import { CLOSE, reachOf } from "./tactics.ts";
 import type { OrderSpec } from "./types.ts";
 
 export type RoutineStatus = "going" | "succeeded" | "failed";
@@ -211,18 +212,37 @@ export function runRoutine(l: Look): RoutineStatus {
   }
 }
 
+/** Chain shot is loaded for her rigging within this range (m; raking-fire.md, R5; ESTIMATE). */
+const CHAIN_REACH = 4 * CABLE;
+
+/**
+ * His shot and aim (raking-fire.md, R5): round shot to rake her, at any range (Douglas: single shot
+ * and full charges for raking fire); else grape inside a cable and a half, laid on her deck; else
+ * round at her hull if he is eager, or at her rigging if careful, with chain within its reach.
+ */
+export function shotAndAim(l: Look): { shot: ShotKind; aim: "hull" | "rigging" } {
+  const { c, f } = l;
+  if (f.iRake || f.iWillRake) return { shot: "round", aim: "hull" };
+  if (f.range <= CLOSE) return { shot: "grape", aim: "hull" };
+  if (c.temperament === "eager") return { shot: "round", aim: "hull" };
+  return { shot: f.range <= CHAIN_REACH ? "chain" : "round", aim: "rigging" };
+}
+
 /**
  * His guns: quarters beaten at once; the enemy named as the target; the side that bears run out and
- * firing as they bear while she is within his long guns' reach; aimed at her hull if he is eager,
- * at her rigging if careful (gunnery.md, section 6).
+ * firing as they bear while she is within his long guns' reach; the shot and aim as `shotAndAim`
+ * says (gunnery.md, section 6), each gun taking a new shot as it is next loaded.
  */
 export function workGuns(l: Look): void {
   const { world, v, c, f } = l;
   if (!atQuarters(world, v)) { beatToQuarters(world, v); return; }
   if (!clearedForAction(world, v)) return;
   const st = gunsOf(v);
-  if (st.target !== c.enemy) { setGunTarget(world, c.enemy, v); aimAt(world, c.temperament === "eager" ? "hull" : "rigging", v); }
+  if (st.target !== c.enemy) setGunTarget(world, c.enemy, v);
+  const want = shotAndAim(l);
+  if (st.aim !== want.aim) aimAt(world, want.aim, v);
   if (f.mySide && !wantedOut(v, f.mySide)) runOutAndFire(world, f.mySide, "as-they-bear", v);
+  if (f.mySide && (v.cls.armament ?? []).some((g) => g.side === f.mySide && st.state[g.id]?.shot !== want.shot)) loadWith(world, want.shot, f.mySide, v);
   const inReach = f.range <= reachOf(v.cls).long;
   if (inReach && wantedOut(v) && gunsOf(v).fire !== "as-they-bear") fireAsTheyBear(world, v);
   if (!inReach && gunsOf(v).fire === "as-they-bear") ceaseFiring(world, v);

@@ -17,6 +17,41 @@ function run(w: World, seconds: number): number {
   return least;
 }
 
+/** The shot her guns on a side are to load next, if all agree; else null. */
+function nextShot(v: World["ships"][number], side: "starboard" | "larboard"): string | null {
+  const shots = new Set(v.cls.armament!.filter((g) => g.side === side).map((g) => v.guns!.state[g.id]!.shot));
+  return shots.size === 1 ? [...shots][0]! : null;
+}
+
+describe("her choice of shot (raking-fire.md, R5)", () => {
+  // The Apollo heads east from the origin; the Circe lies to her north, heading east too, her starboard side toward her.
+  it("loads grape inside a cable and a half, and lays it on the deck, whatever his temperament", () => {
+    for (const temperament of ["eager", "careful"] as const) {
+      const { w, circe } = shamFight({ x: 0, y: 220, heading: 90, speedKn: 6, captain: { temperament } });
+      run(w, 8);
+      expect(nextShot(circe, "starboard")).toBe("grape");
+      expect(circe.guns!.aim).toBe("hull");
+    }
+  });
+
+  it("loads round shot beyond it if eager; chain at her rigging, within four cables, if careful", () => {
+    const eager = shamFight({ x: 0, y: 600, heading: 90, speedKn: 6, captain: { temperament: "eager" } });
+    run(eager.w, 8);
+    expect(nextShot(eager.circe, "starboard")).toBe("round");
+    const careful = shamFight({ x: 0, y: 600, heading: 90, speedKn: 6, captain: { temperament: "careful" } });
+    run(careful.w, 8);
+    expect(nextShot(careful.circe, "starboard")).toBe("chain");
+    expect(careful.circe.guns!.aim).toBe("rigging");
+  });
+
+  it("loads round shot to rake her, at any range (Douglas: single shot and full charges for raking fire)", () => {
+    // Across the Apollo's stern, heading north: her starboard broadside bears along the Apollo's length.
+    const { w, circe } = shamFight({ x: -240, y: 0, heading: 0, speedKn: 3, captain: { temperament: "eager" } });
+    run(w, 4);
+    expect(nextShot(circe, "starboard")).toBe("round");
+  });
+});
+
 describe("the opposing captain by the coded rules (the-opposing-captain.md, P2 and P3)", () => {
   it("settles his strategy first, as doctrine, then his plan; each decision taken at its due time by the rules", () => {
     const { w, captain } = shamFight();
