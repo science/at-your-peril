@@ -471,51 +471,44 @@ ${more("officers.md")}`,
 Apollo carries six boats on her booms, amidships. Only the first cutter is in use so far: you
 can hoist her out and in, send her away under her own officer, and recall her.
 
-  hoist out the cutter        (or out cutter, get the cutter out, lower the cutter). Six stages:
-                              clear away, hook on, sway up, sway out, lower, man the boat. Eight
-                              minutes for an average crew in a light breeze, and then "The
+  hoist out the cutter        (or out cutter, get the cutter out, lower the cutter). Six stages,
+                              eight minutes for an average crew in a light breeze, then "The
                               cutter's in the water, sir, manned and lying alongside under our
                               lee". She lies on her boat rope and goes where the ship goes
-  hoist in the cutter         (or in cutter, get the cutter in), when she lies alongside: hook
-                              on, sway up, sway in, lower into the chocks. Four and a quarter
-                              minutes: "The cutter's stowed, sir"
-  away the cutter             (or send the cutter away). Her midshipman makes sail, casts off
-                              ("The cutter's away, sir") and sails a course you are not told:
-                              four reaches of three to five cables, with a signal at her
-                              masthead a cable short of each turn (help signals). Then she lies to
+  hoist in the cutter         (or in cutter, get the cutter in), when she lies alongside. Four
+                              stages, four and a quarter minutes: "The cutter's stowed, sir"
+  away the cutter             (or send the cutter away). Her midshipman makes sail, casts off and
+                              sails a course you are not told: four reaches of three to five
+                              cables, a signal a cable before each turn (help signals), then lies to
   keep station two cables astern of the cutter
                               the master follows in her wake and heaves to astern of her when
                               she lowers her sails. "follow her motions": the officer of the
                               watch has the helm instead, a little late (help station)
-  recall the cutter           (or call the cutter back). The recall is hoisted at the main: her
-                              pendant over a weft, up in 20 to 40 seconds. When she sees it she
-                              answers and comes back to your lee side. Close under your lee a
-                              line is hove to her and she is hauled in: "The cutter's alongside,
-                              sir, on her boat rope". Then you can hoist her in. With more
-                              than two knots of way on the ship, the master offers to heave to;
-                              keeping station on her, he heaves to of himself and says so
+  recall the cutter           (or call the cutter back). Her pendant over a weft goes up at the
+                              main in 20 to 40 seconds. She answers, comes back to your lee side
+                              and is hauled in on a line: "The cutter's alongside, sir, on her
+                              boat rope". With over two knots of way on, the master offers to
+                              heave to; keeping station on her, he heaves to of himself
   status                      names the stage and the minutes left, or what the cutter is about
 
 Heave to first. The danger is the boat in the water alongside with a tackle on her: as she is
 lowered and unhooked, and as she is hooked on again.
-  - Under a knot and a half of way, in force 4 or less: no danger. Drifting sideways, as a ship
-    hove to does, is not way: only her speed ahead or astern counts.
+  - Under a knot and a half of way ahead or astern, in force 4 or less: no danger. Drifting
+    sideways, as a ship hove to does, is not way.
   - More way: she may be stove (her planking broken in) against the side. One chance in four at
-    two knots, nearly certain at four.
-  - Force 5: the sea alone may stove her, one time in ten; force 6, one in three.
-  - Hoisting out, the first lieutenant names the danger as he acknowledges the order.
-  - Hoisting in with too much way on, he makes ready and asks: "Shall I wait until the way is
-    off her?" Yes, or no answer: the hands hook on when it is. No: they hook on at once.
-  - A stove boat is lost for the day.
+    two knots, nearly certain at four. Force 5: the sea alone may do it, one time in ten; force
+    6, one in three. A stove boat is lost for the day.
+  - Hoisting out, the first lieutenant names the danger as he acknowledges the order. Hoisting
+    in with too much way on, he makes ready and asks: "Shall I wait until the way is off her?"
+    Yes, or no answer: the hands hook on when it is. No: they hook on at once.
 
 How it goes:
   - The work takes 1.3 times as long in force 4, 1.7 in force 5, 2.5 in force 6. In force 7 it
     is refused. A well-drilled crew is quicker, a poor one slower.
-  - One boat is in the tackles at a time, and the evolution runs to its end once begun.
-  - With a boat in the tackles, alongside or coming back, the master does not propose more sail.
-  - Lie to for her when you recall her. With more than two knots of way on you she will not come
-    alongside: "The cutter's standing by under our lee, sir". She comes in when it falls. She
-    comes to the lee side always: the ship drifts down onto her there and shelters her.
+  - One boat is in the tackles at a time, and the evolution runs to its end once begun. With a
+    boat in the tackles, alongside or coming back, the master does not propose more sail.
+  - With more than two knots of way on you she stands by under your lee and comes in when it
+    falls. She comes to the lee side always: the ship drifts down onto her and shelters her.
   - She reefs as the wind rises: a reef in the main lug in force 5, two reefs in force 6.
 ${more("boats.md")}`,
     examples: { commands: ["hoist out the cutter", "away the cutter", "recall the cutter", "hoist in the cutter", "status", "marks"] },
