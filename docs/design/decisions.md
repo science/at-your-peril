@@ -3,6 +3,23 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-07 (the con: the user's direction, ahead of the plan's go-ahead)
+
+`the-con.md`, proposed. Nothing built.
+
+- **The user's idea:** some orders give the master the con (he directs the hands at the sails
+  and the helm), others leave it with the captain. The master should say so each time it changes
+  hands, and that report does not stop the game.
+- **The user asked for one plan** for the speed keeper's faults 4 to 7 of
+  `the-watch-on-vessels.md` and for the slow gain of a higher speed after a hand-over. The plan
+  puts the con and the keeper together.
+- **Fault 7 was not the helmsman.** Measured, the sails the master spills put the ship out of
+  balance: with the wind abeam and four steps spilled she carries 24 degrees of helm and cannot
+  luff. A different set of sails suits each point of sail, so the plan proposes a table of them.
+- **Five decisions are open** at the end of the plan: `conOf` now and M4 of `people-aboard.md`
+  at its own time; the words; what "match her speed" holds; no stop under aggressive auto-pause;
+  the ladders as a committed table.
+
 ## 2026-12-07 (the watch on vessels, built: the user's four answers, and what building it settled)
 
 `the-watch-on-vessels.md`, V0 to V6, with its As built section.

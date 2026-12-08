@@ -94,9 +94,12 @@ entry there, and here change only the line it changes.
   frigate can keep 1¼ knots of way, so the recalled cutter is slow to come alongside (`npm start
   boat` at seed 1). Both are in the boat ahead's entry in the handoff log. Four faults of the
   master's speed keeper, found in the user's hoy session of 2026-12-07 (`the-watch-on-vessels.md`,
-  "What this plan does not mend", and a fifth under "Found and not mended"): they want a plan of
-  their own, not yet written.
-- **Proposed and not built** (no go-ahead): a second pass over the engine's speed, small savings
+  "What this plan does not mend", and a fifth under "Found and not mended"): their plan is
+  `the-con.md`, proposed.
+- **Proposed and not built** (no go-ahead): the con (`the-con.md`: the master says who has the
+  helm and who has the sails each time it changes hands, and keeps a speed by sets of spilled
+  sails that leave the helm in balance; it mends the speed keeper's faults listed above); a second
+  pass over the engine's speed, small savings
   in tests, and another look at the allowances made for a loaded machine (the entry "the test
   suite made quick"); every order understood (`every-order-understood.md`: the orders on deck and
   at the guns moved into the parser, the guns kept loaded at sea and cast loose at quarters,

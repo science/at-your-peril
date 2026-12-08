@@ -1,0 +1,432 @@
+# The Con: Who Has the Helm and the Sails, and How the Master Keeps a Speed
+
+**Status:** proposed 2026-12-07, no go-ahead yet, nothing built. It follows
+`the-watch-on-vessels.md`, which listed four faults of the master's speed keeping it did not mend
+(faults 4 to 7) and found a fifth (a higher speed asked after a hand-over is gained slowly). The
+user asked for a plan for those five, and added an idea of their own: some orders give the master
+the con, others leave it with the captain, and the master should say so each time it changes
+hands, without stopping the game. The steps are C1 to C3 (the con) and K0 to K6 (the keeper).
+
+Every figure below was measured on `main` at 83ad9b3. The mends were prototyped together, the
+measurements taken, and the prototype removed.
+
+## Why
+
+In the user's hoy session of 2026-12-07 the frigate would not hold the speed she was told to
+hold, and would not answer her helm when she was close to the hoy. The watch on vessels mended
+what the master *knows* of the other vessel. What is left is what he *does* with the sails once
+he knows it, and what the player can tell about who is doing what.
+
+Two matters, and they belong together:
+
+1. **The player cannot see who is working the helm and who is working the sails.** "Match speed
+   with the hoy" gives the master the sails and leaves the helm with the captain. "Match course
+   with the hoy" gives him the helm. "Larboard 4" a minute later takes the helm back, and nothing
+   says so. In that session the user gave twelve helm orders while the master held the sails, and
+   could not tell which of the ship's motions were the master's doing.
+2. **When the master has the sails, he works them badly in four ways** (the faults below).
+
+## The faults, measured
+
+All in a steady 13-knot wind unless said otherwise, under topsails, which is what the frigate
+carried in the session.
+
+### Fault 4: "match speed" is not her speed when the courses differ
+
+Today the master matches the hoy's speed *measured along our own heading*, then adds or takes off
+up to a knot to hold the distance between the ships as it was when he was told.
+
+- At 409.5 s the user said "match speed with the hoy". The frigate was heading 242°, the hoy
+  steering 281° at four knots.
+- From 430 s to 490 s the master wanted between 1.6 and 2.0 knots.
+- At 484 s, with the frigate at 4.0 knots, he spilled every sail he could.
+
+The captain meant four knots. With the captain steering, the master cannot know what distance is
+worth holding, and "her speed along our heading" is a figure nobody asked for.
+
+### Fault 5: he judges her by her acceleration, whatever caused it
+
+He judges where her speed is going as her speed now plus 90 seconds of her present acceleration.
+On a steady course with nothing else happening that is a fair guess. It goes wrong whenever
+something else is changing her speed.
+
+- **484 s.** 4.00 knots, gaining half a knot a minute while sail was still being set and a turn
+  had just begun. He judged 4.75.
+- **658 s.** 4.65 knots with 4.46 wanted, gaining a knot a minute. He judged 6.2 and spilled three
+  more sails. She peaked at 4.78, and by 742 s was at 4.33 with 4.8 wanted.
+- **813.5 s, "give me 5 knots from the sails".** 4.34 knots, gaining 0.74 knots a minute. He
+  judged 5.45 and *spilled* a sail, with her two thirds of a knot under the speed asked. She
+  reached 4.5.
+- **492 s, "a knot over the hoy".** She took 166 seconds to reach the 4.6 knots he wanted, from
+  4.1.
+
+He also takes every step of his ladder of spilled sails to be worth half a knot. Measured, with
+the wind on the quarter (127° off the bow):
+
+- all drawing: 6.35 knots
+- mizzen topsail shivering: 6.07 (a step of 0.28)
+- mizzen topsail aback: 5.82 (0.25)
+- main topsail shivering: 4.91 (0.91)
+- spanker spilled: 4.39 (0.52)
+- fore topsail shivering: 3.06 (1.33)
+- staysails let fly: 3.06 (none are set under topsails, so this step does nothing)
+- headsails let fly: she loses steerage way and falls 55° off her course
+
+So one step is worth anything from nothing to 1.3 knots, and the last one stops her.
+
+**How long she takes to answer** a change of spilled sail: 63 per cent of the change in 73 to 115
+seconds, 90 per cent in 150 to 280. She gains way faster than she loses it.
+
+### Fault 6: no room below the speed he is holding
+
+`the-watch-on-vessels.md` put this as "more sail than close work can bear". Measured, the trouble
+is narrower. Under topsails his ladder holds the helm in balance only down to 4.39 knots (next
+section). The hoy makes 4.0. So to hold her speed he must go one step further, to a state in which
+the frigate barely steers, and he has nothing left to slow her with if she overruns.
+
+The table of sail plans has nothing between topsails (6.4 knots on that course) and close-reefed
+topsails (4.7), which takes the topmen a quarter of an hour. So the mend cannot be "carry less
+sail". It has to be spilling that leaves her handy.
+
+### Fault 7: the spilled sails take the helm away
+
+The plan before this one guessed at a slow helmsman. That was wrong. The helmsman is doing what
+he can: the sails the master has spilled put the ship out of balance, and at four knots the
+rudder has not the force to overcome it.
+
+The rudder goes to 35° either way. Measured for each step of today's ladder: the helm she must
+carry just to hold her course, and how long a 15° alteration takes.
+
+- **Wind on the quarter (127°).** Down to the spanker spilled: 4° of helm at most, 15° either way
+  in 30 to 42 seconds. With the fore topsail also shivering: 23° of helm carried, and 94 seconds
+  to bear away 15°. With the headsails let fly: she will not steer.
+- **Wind abeam (90°).** With the spanker spilled (the fourth step): 24° of helm carried, and she
+  cannot luff 15° at all. One step more: 1.5 knots, and she answers neither way.
+- **Wind 60° off the bow.** With the mizzen topsail aback (the second step): 33° of helm carried,
+  and she cannot luff.
+- **Wind well aft (150°).** Every step is fine.
+
+At the moment the user paused, the master had the fore, main and mizzen topsails, the staysails
+and the spanker spilled: the sixth step. With the wind on the quarter that state needs 23° of
+helm to hold a steady course.
+
+One fixed order of spilling cannot be right on every point of sail. Trying every combination of
+"drawing, shivering or aback" for the six groups of sails (72 combinations under topsails) and
+keeping those that need no more than 10° of helm:
+
+- **Wind on the quarter:** 45 of the 72 are in balance. They make a ladder from 6.31 knots down to
+  2.48 in steps of 0.3 to 0.7. For example 4.37 knots with the main topsail, spanker and
+  headsails spilled (2° of helm), and 3.49 with the mizzen topsail aback as well (8°).
+- **Wind abeam:** 16 are in balance, from 5.98 knots down to 1.90.
+- **Wind 60° off the bow:** 6 are in balance: 3.84, 3.23, 2.29 and 1.68 knots.
+- **Wind well aft:** all 72, from 5.88 down to 2.59.
+
+So on every point of sail there is a way to slow her by steps and keep her handy. It is a
+different set of sails on each.
+
+### The fifth: a higher speed after a hand-over is gained slowly
+
+Found while building the watch. "Make five knots" given at 3.7 knots with five sails spilled
+reached 4.1 after 90 seconds and 4.8 at most. He fills one or two steps, waits 40 seconds, and
+judges again by her acceleration. It is fault 5 seen from the other side.
+
+## The idea: the con
+
+Two things can be held: **the helm** (what course she steers) and **the sails** (what canvas she
+carries and how it is trimmed). At any moment each is held by one of two people.
+
+- **The captain has it** when his last order about it stands as he gave it. The master carries it
+  out and adds nothing. "Set course 270" and "set topsails" are such orders.
+- **The master has it** when the captain has given him an aim and left the means to him. "Match
+  her speed" is an aim for the sails. "Match course with the hoy" is an aim for the helm. "Keep
+  station two cables astern of the cutter" is an aim for both.
+
+In the period, conning was giving the helmsman his orders, and the master or a quartermaster did
+it under the officer in charge of the deck (`docs/references/first-lieutenant-duties.md`, "Who
+conned the ship"). The game stretches the word to cover the sails as well, as the user did.
+
+**What each order does** (this is how the game already behaves; nothing here changes it):
+
+- **The helm to the captain:** steer a course, full and by, larboard or starboard so many
+  degrees, tack, wear, heave to.
+- **The sails to the captain:** make or shorten sail by name, set, furl or reef a sail, fill or
+  shiver a sail by hand, heave to.
+- **The sails to the master:** a speed of our own ("make five knots"), a vessel's speed ("match
+  her speed", "a knot over her"), and "all sail she'll bear".
+- **The helm to the master:** a vessel's course, a route round marks, beating to a mark.
+- **Both to the master:** a station he keeps on a vessel, closing or opening from her, following
+  her motions, laying her aboard.
+- **Neither:** quarters, the guns, the boats, questions.
+
+A tack or a wear that the master begins inside his own work (beating to a mark) stays his. One
+the captain orders takes the helm for the captain.
+
+### C1. He says so when it changes hands
+
+Whenever the holder of the helm or of the sails changes, the master says who has what. Only on a
+change of *holder*: going from one piece of his own sail work to another ("match her speed", then
+"make five knots") is already said by "I leave off matching the hoy's speed".
+
+Proposed words. Decision 2 below asks the user to settle them.
+
+- he takes the sails: "I have the sails, sir."
+- he takes the helm: "I have the helm, sir."
+- he takes both at once: "I have the con, sir."
+- he takes the second, holding the first already: "I have the helm too, sir: the con is mine."
+- he gives one back and keeps the other: "The helm is yours, sir; I keep the sails."
+- he gives back all he held: "You have the con, sir."
+
+Where it is said:
+
+- **In the reply to the order that caused it,** as its last sentence. "Match the hoy's speed, aye
+  aye, sir. I make her four knots, steering W by N. I have the sails, sir." And: "Aye aye, sir.
+  I leave off steering the hoy's course: the helm is yours, sir; I keep the sails."
+- **As a report of its own when no order caused it:** his route is finished, the vessel he kept
+  station on is gone, a sequence the captain gave moves to its next step. This report has no
+  significance for auto-pause. It is printed and the game runs on, under normal and under
+  aggressive auto-pause alike.
+
+It is one sentence, and it is not repeated while nothing changes.
+
+### C2. He can be asked, and the god view shows it
+
+- **The question:** "who has the con?" (also "who has the helm", "who has the sails"). "The helm
+  is yours, sir: W by N. I have the sails, matching the hoy's speed."
+- **The status line** the REPL prints gains the same two facts, briefly.
+- **The god view:** the Officers panel gains a line, "con: helm the captain (W by N); sails the
+  master (the hoy's speed, 4.0 kn)". The frame gains `ShipFrame.con`.
+
+### C3. Where it lives
+
+One function in the crew layer, `conOf(crew)`, reads who holds the helm and who holds the sails
+from the work in hand, and names that work. Nothing else decides it. The session compares it
+before and after each order, as it already does for "I leave off"; the world step compares it
+before and after each step for the report.
+
+`people-aboard.md` has a step M4 that turns the rules of `issueOrder` into two tables: what each
+piece of the master's work holds, and what each kind of order takes. M4 is put off until milestone
+2 step 5. `conOf` is the first of those tables, read-only. This plan does not move the rules of
+`issueOrder`; M4 still does that, at its time, and then `issueOrder` and `conOf` read one table.
+Decision 1 below.
+
+## The keeper
+
+### K1. With the sails only, "match her speed" is her speed
+
+- **Her speed through the water, as the watch has it.** Not her speed along our heading.
+- **He also holds our place along her side while our head is within two points of her course.**
+  That is the case the distance is worth holding in: the captain is edging in alongside by hand,
+  and the frigate should stay abreast of where she was. The distance is measured along *her*
+  course, and is the one he sees when our head first comes within two points. He adds or takes
+  off up to a knot for it, as now.
+- **Further off her course than two points he holds her speed and no distance.** When our head
+  comes back within two points he takes the distance afresh.
+- **With an amount over or under** ("a knot over her") no distance is held, as now.
+
+The other reading would tie the distance to who has the helm: held only when the master also
+steers her course. It is simpler to state. It would stop holding the distance the moment the
+captain says "larboard 4", and at a quarter of a knot of error in the figure the frigate then
+slides nearly eight metres a minute along the hoy's side while she edges in. Decision 3.
+
+### K2. His table says which sails to spill, and what each set gives
+
+The master's table of sail (`src/trials/sail-table.ts`) already says what speed each sail plan
+gives on each point of sail in each force of wind. It gains, for each of those cells, a **ladder
+of spilling**: sets of sails shivering or aback, each with the speed it gives and the helm it
+costs.
+
+- **How a ladder is made.** Every combination of drawing, shivering or aback for the groups of
+  sails the plan sets is sailed for five minutes with a helmsman. Those that need more than 10°
+  of helm, or leave her under a knot, are thrown out. From the rest a ladder is picked from the
+  fastest down: each step 0.3 to 0.7 knots slower than the last, and among those the one that
+  changes the fewest sails from the step before.
+- **What it costs.** A trial takes 13 ms and a cell up to 72 trials. For forces 2 to 8 and every
+  whole point of sail that is about a quarter of an hour to generate and roughly 200 KB in the
+  repository (an estimate from the count of cells). Between two forces he takes the nearer ladder and scales its speeds by what the
+  plan gives in the present wind, which the table already works out.
+- **A stale table is refused** by the class fingerprint, and a test compares sample cells with
+  live trials, both as for the table of plans today.
+- **Where there is no table:** sails set by name that make no plan, a sail torn or lost, another
+  ship. He uses today's fixed ladder with one new rule: a step at which he sees more than 15° of
+  helm carried for 20 seconds is given up, and not used again until the course or the wind has
+  changed by a point.
+
+This is fault 7's mend and most of fault 6's. He never spills her into a state she cannot be
+steered in, because no such state is on any ladder.
+
+### K3. He goes to the set of sails the speed needs, and corrects only from what she does when steady
+
+- **He keeps one number of his own: how she compares with his table.** It is the speed she is
+  settling to, divided by what the table says for the sails as they are. It starts at one. He
+  moves it only while she is steady: no sail being made or taken in, under 15° of helm on, and 25
+  seconds since his last change reached the braces. Then, and only then, he uses her speed plus
+  90 seconds of her acceleration as "what she is settling to". A turn, a change of sail and the
+  first seconds after his own change no longer enter his judgement. That is fault 5's mend.
+- **Asked a speed, he goes straight to the set of sails that gives it.** As many sails at once as
+  that takes, not a step at a time.
+- **Far from the speed he overdoes it and eases back.** Too slow, he fills more than holding the
+  speed needs, by up to a knot and a half of the table's speed, and spills again as she comes up
+  to it. Too fast, the reverse. He leads her by 40 seconds, using her acceleration only while she
+  is steady. That is the fifth fault's mend.
+- **He changes when another set would be nearer by 0.15 knots or more,** and not within 30
+  seconds of his last change unless she is more than a knot and a half off.
+- **A hand-over** from one speed order to the next goes on as built: the sails stay as they are
+  and the new speed is judged at once.
+
+### K4. When the sail plan is wrong for the speed
+
+- **The plan suits** while the ladder under it, corrected by his number, reaches from half a knot
+  under the speed wanted to the speed itself with all drawing. Then he changes no sail plan.
+- **At the slow end of the ladder and still too fast:** less sail, by his table, as now.
+- **At the fast end and too slow:** more sail, by his table, as now.
+- **The rule "three steps spilled for three minutes, so shorten sail" goes.** It was a guard
+  against canvas shaking uselessly. With ladders that keep her handy, spilled canvas is his fine
+  control, and the sail plan is right when the speed sits inside the ladder.
+
+### K5. What the player is told
+
+- "I have the sails, sir", by C1.
+- When a speed cannot be had with the helm in balance on the present course, he says so once, as
+  he does today for "she has the heels of us": "I cannot hold her under four knots on this
+  course and keep her handy, sir." It is rare: with the wind before the beam under topsails the
+  ladder has four steps.
+- The god view's keeper line shows the set of sails spilled, the speed his table gives for it,
+  his number, and the helm the table says it costs.
+
+### K6. What does not change
+
+- **Laying a vessel aboard** (`src/crew/alongside.ts`) keeps its own ladder, which spills the lee
+  side first for a reason of its own, and its own timing. It was settled by play in
+  `alongside-by-hand.md` and the hoy's par rests on it. It should get the new judgement in a
+  later step, measured against that par.
+- **The watch,** the figure, the hand-over between speed orders.
+- **The orders themselves.** No order is added or changed in meaning except "match her speed"
+  (K1) and the question in C2.
+
+## What the prototype measured
+
+The prototype searched the 72 combinations live (about a second each time the wind or course
+moved a notch) in place of a table, and judged as K3 and K4 say. K1 was in it. The con was not.
+
+**A bench of speed changes.** The hoy trial's own gusty wind, topsails, one course, and a speed of
+our own asked every five minutes: four knots, five, three and a half, four and a half, three.
+Eight seeds, forty changes.
+
+- **Time to come within a quarter of a knot:** 105 seconds on average. As built, 127.
+- **How far she ran past the speed:** 0.27 knots. As built, 0.21.
+- **How well she then held it** (root mean square error from 150 seconds after the order): 0.18
+  knots. As built, 0.28.
+- **Changes at the braces for each speed asked:** 6.6. As built, 5.3.
+
+**The same bench with the captain altering course 25° two minutes after each order:**
+
+- **Time to come within a quarter of a knot:** 114 seconds. As built, 135, and one change in
+  forty never got there.
+- **Past the speed:** 0.27 knots. As built, 0.25.
+- **Held to:** 0.27 knots. As built, 0.40.
+- **Changes at the braces:** 7.6. As built, 5.3.
+
+**A higher speed after a hand-over** (the short script of `test/cli/watch-demo.test.ts`, "make
+five knots" at 600 s while matching the hoy): from 4.03 knots she was at 4.78 after 45 seconds,
+5.03 after 60, and 5.05 and 5.08 at 75 and 90. As built, from 3.7 knots: 4.1 after 90 seconds.
+
+**The user's session** cannot be compared line for line. With the prototype the frigate did what
+the orders said: "match speed" at 409.5 s gave the hoy's speed and not 2 knots, and "a knot over
+the hoy" at 492 s was reached in 63 seconds where it took 166. She therefore came up with the hoy
+much sooner than in the session, the later helm orders (given for a slower ship) steered her into
+the hoy, and she struck her at 703 s. The master did warn at 683 s that she was coming up too
+fast. So the session's figures at the pause mean nothing under the new keeper, and the demo for
+this plan has to be a script written for it (K0).
+
+**Par.** The hoy's par was in the same range at seeds 1 to 8 (765 to 920 s): the master lays her
+aboard, which this plan does not touch. Following the cutter came to 41.7 to 53.5 minutes over
+the eight seeds, where it is 42 to 56 as built. The station astern of the cutter, listed in
+`CLAUDE.md` as kept loosely, uses this keeper; whether it is kept tighter was not measured.
+
+**What the prototype did not settle.**
+
+- **The overrun past a speed is no better** (0.27 knots against 0.21 to 0.25). The eagerness in
+  K3 buys the 20 seconds and costs this. The build should try a longer lead before accepting it.
+- **The hands are sent to the braces a quarter more often.** If that reads as fussy in play, the
+  0.15 knots in K3 is the number to raise.
+- **The helm in transitions.** The ladders are measured steady. While the yards are coming round
+  from one set to the next the helm was seen at 30° for a few seconds. Whether that matters in
+  play is for UAT.
+
+## Effects on what is built
+
+- **Golden hashes.** `ShipFrame.con` changes every hash, as the watch's field did. Before that
+  field is added, K1 to K4 should change none of the twelve scenarios: their scripts ask no speed
+  and name no vessel. K0 checks it.
+- **Par.** The hoy's should not move. The boat's will.
+- **Tests that will change, and why.** `test/crew/speed-keeper.test.ts` (it tests the judgement
+  by acceleration and the fixed steps); `test/orders/speed-handover.test.ts` and
+  `test/orders/relative-speed.test.ts` (they read the step he is on); `test/cli/watch-demo.test.ts`
+  (its figures); `test/cli/alongside-demo.test.ts` (edging in: the frigate will lie differently
+  when the script's helm orders come); `test/orders/station.test.ts` (tolerances, which should
+  tighten); every test of a reply to an order that changes who has the helm or the sails, which
+  gains a sentence.
+- **Help and the player guide.** A topic `con`; the station and speed topics; `station-keeping.md`
+  and `god-view.md`; `commands.md` regenerated.
+- **Other sessions.** `gunnery` and `gun-orders` are at work. This plan changes `src/crew/` and
+  `src/orders/orders.ts` only by adding `conOf` and its calls, and changes the keeper's own files.
+  It claims nothing exclusively.
+
+## Work breakdown (test-first, in order)
+
+- **K0, the baseline and the bench.** `./scripts/test.sh golden save`. The bench above as a
+  script in `scripts/` beside `bench.ts`, printing the four figures, so every later step is
+  measured the same way. A demo script for this plan: come up on the hoy's quarter, "match
+  course and speed", edge in by hand, "a knot over her", "match her speed", lie alongside.
+- **C1, the con said.** `conOf`. Tests: each order in the lists above leaves the helm and the
+  sails with the holder listed; the reply carries the sentence when a holder changes and not
+  otherwise; a route that ends gives the report, with no significance.
+- **C2, asked and shown.** The question, the status line, `ShipFrame.con` and the Officers
+  panel's line, with the frame's unit test and the browser test's line.
+- **K1, her speed.** Tests: 40° off her course he wants her speed; within two points he holds the
+  distance along her course; steered three points off and back, he takes a new distance.
+- **K2, the ladders.** The generator, the table, the staleness test. Tests: every state on every
+  ladder sampled needs no more than 10° of helm in a live trial, and a 15° alteration either way
+  is made within 60 seconds; the steps run from fastest to slowest.
+- **K3, the judgement.** Tests: asked a knot more with four sails spilled, he fills to the set
+  the table gives in one change; a 25° alteration while he holds a speed causes no change at the
+  braces during the turn; sail being set does not move his number; the bench's four figures, each
+  no worse than as built and the time and the holding better.
+- **K4, the sail plan.** Tests: holding four knots under topsails with the wind on the quarter he
+  orders no change of plan; with the ladder at its slow end and her still too fast he shortens.
+- **K5, the words and the god view's keeper line.**
+- **K6, the documents.** Help, the guide, `commands.md`, the decision log, the handoff log,
+  `CLAUDE.md` (the faults leave "Found and not yet mended"), As built here.
+
+## Decisions for the user
+
+1. **`conOf` now, M4's refactor at its own time.** Recommended. The con needs only to *read* who
+   holds what, which is fifteen lines. M4 moves the rules of `issueOrder` into tables and wants an
+   exclusive claim on `src/crew/` while two gunnery sessions are working. The other choice is to
+   build M4 now as this plan's first step: cleaner in the end, and it puts the rules and the
+   announcement in one table from the start.
+2. **The words.** Recommended: "the helm" and "the sails" for one, "the con" for both, as listed
+   in C1. The user's message used "the con" for the whole idea. The period used it for the helm
+   alone, so a stricter choice is "the con" for the helm and "the ship" for both ("I have the
+   ship, sir"). Either is a change to one list of strings.
+3. **What "match her speed" holds** (K1). Recommended: her speed, and our place along her side
+   while our head is within two points of her course. The other choice: the place is held only
+   while the master also has the helm.
+4. **Under aggressive auto-pause, the report of a change of hands does not stop the game.**
+   Recommended, and it is what the user's message says. It is the one report that setting would
+   not stop for.
+5. **The ladders as a committed table** (K2), a quarter of an hour to generate and about 200 KB.
+   Recommended. The other choice is to search when first needed and remember the answer: no file,
+   and a pause of about a second in the game each time the wind or the course moves a notch.
+
+## Out of scope
+
+- **Laying aboard on the new judgement** (K6).
+- **M4** of `people-aboard.md`, unless decision 1 goes the other way.
+- **A sail plan between topsails and close-reefed topsails** ("fore and main topsails", topsails
+  lowered on the cap). The ladders make it unnecessary for holding a speed. It may still be
+  wanted for its own sake.
+- **The officer of the watch and the first lieutenant taking the con.** Only the master does in
+  the game as it is. `people-aboard.md` M3 and M5.
+- **The lookouts as people** (`ships-company.md`), and the constants of K2 and K3 as the hooks of
+  the master's skill, which that plan will read.
