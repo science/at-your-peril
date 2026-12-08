@@ -622,17 +622,18 @@ well down the list.
     turned on a few metres: at one seed in eight, with the keeper as it now is, he passed his
     station wide with too little way on to turn back for it and took two hours; recalled with
     way on, the boat stood off and once ran foul of the bow coming in again.
-- **The sham fight** (landed by the gunnery work while this was built). Its demo script keeps
-  station on the *Circe*'s beam from two miles ahead of her. Measured at six seeds against the
-  old keeper: the approach takes the same time (42 to 49 minutes); the fight after it took 21 to
+- **The sham fight** (landed by the gunnery work while this was built). Its demo script, as it
+  first landed, kept station on the *Circe*'s beam at three cables from two miles ahead of her.
+  That script measured at six seeds against the old keeper: the approach takes the same time (42 to 49 minutes); the fight after it took 21 to
   76 minutes against 10 to 36, and the script ended inside the time allowed at two seeds of six
   against four. The fight's own par (the master and first lieutenant's fight) is unchanged: over
   ten seeds 39.8 minutes on average against 38.1, within the scatter. Two things differ in the
   script's fight. His table's speeds are now honest, so "she has the heels of us" is followed by
   more sail where the old table said no plan was faster, and the hands were at sail work for 0
   to 22 minutes of the fight against 0 to 10 (sail work takes no hands from the guns in the
-  engine). And a fight is decided by where each broadside happens to fall. The demo test was
-  moved from seed 2 to seed 3, where par allows an hour and a half and not an hour.
+  engine). And a fight is decided by where each broadside happens to fall. The gunnery work has
+  since changed its demo (seed 4, two cables, firing when the guns bear), and that test passes
+  with the keeper as built.
   **For the gunnery work to decide:** whether the master may make and shorten sail of himself
   while the ship is in action, or should fight under the sail she has.
 

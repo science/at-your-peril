@@ -53,10 +53,10 @@ settled questions.
 - **In his own run after the cutter, the master heaves to when she lies to, and recalls her once
   hove to.** It is the simple, sure way, and par is his time sailed that way. Left to work up to
   his station on a boat already recalled, the end of the run turned on a few metres.
-- **The sham fight's demo test plays seed 3, not seed 2.** Its script spends three quarters of an
-  hour on the approach, so where par allows an hour the result turns on how the fight happens to
-  go. Whether the master should change the sail plan of himself in action is the gunnery work's
-  to decide (`the-con.md`, "As built").
+- **Whether the master should change the sail plan of himself in action is the gunnery work's to
+  decide** (`the-con.md`, "As built", "The sham fight"). His table's speeds are now honest, so
+  against a ship with the heels of us he makes sail where the old table said no plan was faster,
+  and shortens again when she slows.
 - **No step is given up for helm while the master himself steers.** Keeping a station he cons,
   the helm she carries is his manoeuvring and says nothing about the sails.
 - **The Thames class has a table too,** generated with the others, as the gunnery work asked.
