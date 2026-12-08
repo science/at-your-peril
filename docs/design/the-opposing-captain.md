@@ -541,7 +541,10 @@ Each step follows the red/green cycle, ends with a green suite and lands.
   captain ruled worse hurt than she is (8% of his people out, and half again her share) stands off;
   an eager one presses on. His damage was already in the brief (P7), and the match reports already
   give each ship's men and guns ruled out. The corpus, regenerated, has 372 situations, 70 of them
-  raised by a ruling. The god view's panel and the guides needed nothing new.
+  raised by a ruling. The god view's panel and the guides needed nothing new. **Par moves** on the
+  days the dice make her captain careful: hurt, she stands off and draws the fight out (seed 3,
+  42 minutes to 59; seed 4, 46 to 62, so its time allowed is two hours). On eager days par is
+  within a few minutes of what it was. A careful *Circe* can now make the player fail on time.
 
 ## Cost
 
