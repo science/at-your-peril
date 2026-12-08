@@ -107,6 +107,7 @@ export function keepStation(crew: CrewState, order: StationOrder, target: Statio
   const conned = order.mode !== "match";
   if (conned) { crew.task = null; crew.route = null; crew.herCourse = null; }
   const task: StationTask = { ...order, target, limits, keeper: keeper ?? createKeeper(), conned, judged: false, reported: false, view: { point: null, want: 0 } };
+  task.keeper.steering = conned;
   crew.station = task;
   return task;
 }

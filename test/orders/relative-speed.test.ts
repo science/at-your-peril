@@ -60,15 +60,19 @@ describe("a knot on the hoy: her speed and a knot over, no distance held", () =>
     expect(r).toBeGreaterThan(-0.8);
   });
 
-  it("match her speed after it holds the distance reached", () => {
+  it("match her speed after it: she runs on less than a cable while the knot comes off, and from then the distance changes little", () => {
     const w = abeam();
     issueOrder(w, gain(1));
     sail(w, 420);
     issueOrder(w, { kind: "keep-station", target: "hoy", name: "the hoy", mode: "match" });
     const reached = ahead(w);
     sail(w, 600);
+    const settled = ahead(w);
+    expect(Math.abs(settled - reached)).toBeLessThan(185);
+    // No distance is held (the-con.md, K1): what is checked is that her speed is the hoy's, a quarter knot or less
+    // between them over four minutes.
     const kept = [0, 1, 2, 3].map(() => { sail(w, 60); return ahead(w); });
-    for (const at of kept) expect(Math.abs(at - reached)).toBeLessThan(60);
+    for (const at of kept) expect(Math.abs(at - settled)).toBeLessThan(30);
   });
 
   it("a change of the speed asked of the same vessel goes on from the sails as they are: she does not surge", () => {
@@ -224,6 +228,12 @@ describe("a speed of our own: make four knots", () => {
     expect(snapshot(w).ships[0]!).not.toHaveProperty("speedKept");
     issueOrder(w, own(4));
     sail(w, 120);
-    expect(snapshot(w).ships[0]!.speedKept).toMatchObject({ kn: 4, spill: { of: 7 } });
+    // By his table (the-con.md, K5): the sails spilled in words, the step, the speed and helm his table gives, his number.
+    const kept = snapshot(w).ships[0]!.speedKept!;
+    expect(kept).toMatchObject({ kn: 4, spill: { rung: expect.any(Number), of: expect.any(Number), pending: expect.any(Boolean), sails: expect.any(String), tabledKn: expect.any(Number), helm: expect.any(Number), rho: expect.any(Number) } });
+    expect(kept.spill.of).toBeGreaterThan(3);
+    expect(Math.abs(kept.spill.helm!)).toBeLessThanOrEqual(10);
+    expect(kept.spill.rho!).toBeGreaterThan(0.6);
+    expect(kept.spill.rho!).toBeLessThan(1.5);
   });
 });
