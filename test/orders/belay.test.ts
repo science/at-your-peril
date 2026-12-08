@@ -7,6 +7,7 @@ import { belayables, belayThing, type BelayKey } from "../../src/orders/belay.ts
 import { createTrial } from "../../src/exercise/trials.ts";
 import { underWay } from "../../src/objects/motion.ts";
 import { fireAsTheyBear } from "../../src/orders/firing.ts";
+import { runOut } from "../../src/orders/guns.ts";
 import { grapple } from "../../src/orders/grapnels.ts";
 import { issueOrder, issueOrders } from "../../src/orders/orders.ts";
 import { ours, type World } from "../../src/orders/world.ts";
@@ -87,6 +88,7 @@ describe("what can be belayed", () => {
     expect(keys(t)).toEqual([]);
 
     const w = engaged();
+    runOut(w, "starboard"); // an order to fire stands only with guns run out (every-order-understood.md, O1)
     expect(fireAsTheyBear(w)).toMatchObject({ ok: true });
     expect(belayables(w).map((b) => [b.key, b.label])).toContainEqual(["firing", "the firing"]);
   });
