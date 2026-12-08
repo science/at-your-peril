@@ -15,9 +15,9 @@ import { APOLLO } from "../ship/classes/apollo.ts";
 import { estimateWeatherliness, issueOrder } from "../orders/orders.ts";
 import { createOfficers } from "../orders/officers.ts";
 import { FIRST_CUTTER } from "../orders/boats.ts";
-import { addVessel, createWorld, stepWorld, type Vessel, type World, ours } from "../orders/world.ts";
+import { addVessel, createWorld, removeVessel, stepWorld, type Vessel, type World, ours } from "../orders/world.ts";
 import type { Course } from "./course.ts";
-import { boardingExercise, courseExercise, engageExercise, leadingExercise, markExercise, stationExercise, type Exercise } from "./exercise.ts";
+import { boardingExercise, courseExercise, engageExercise, leadingExercise, markExercise, stationExercise, type Berth, type Exercise } from "./exercise.ts";
 import { Rng } from "../core/rng.ts";
 import { THAMES } from "../ship/classes/thames.ts";
 import { RAW_CREW } from "../ship/types.ts";
@@ -86,18 +86,36 @@ function world(layout: Layout, seed: number): World {
   if (layout.current) w.current = { ...layout.current };
   if (layout.hoveTo) lieTo(w);
   w.exercise = layout.exercise;
-  if (layout.enemy) addEnemy(w, layout.enemy);
-  if (layout.exercise.kind === "engage") {
-    issuePowder(w, SHAM_ROUNDS, true);
-    setGunTarget(w, layout.exercise.engage.enemy); // the orders name her: the guns are pointed at her
-  }
-  if (layout.exercise.kind === "mark") {
-    // The special issue for the mark (gunnery.md, decision 8): three round shot for each gun of one broadside,
-    // besides the charge already in the guns: four broadsides in all (every-order-understood.md, section 3).
-    issuePowder(w, MARK_ROUNDS / 2, false);
-    setGunTarget(w, layout.exercise.mark.target);
-  }
+  if (layout.enemy && w.exercise.kind === "engage") w.exercise.engage.berth = berthOf(layout.enemy, windFrame(layout.enemy.across, layout.enemy.up), layout.enemy.heading);
+  readyFor(w, w.exercise);
   return w;
+}
+
+/** The layout's enemy berthed at `at`, heading `heading` (placed on the sea she is laid on). */
+export function berthOf(e: NonNullable<Layout["enemy"]>, at: { x: number; y: number }, heading: number): Berth {
+  return { x: at.x, y: at.y, heading, name: e.name, temperament: e.temperament };
+}
+
+/**
+ * Make ready for an exercise as it is begun (a single trial as it is made; a station on the board as
+ * it is begun): the special issue of shot for the mark (gunnery.md, decision 8: three round shot for
+ * each gun of one broadside, besides the charge already in the guns, four broadsides in all), or the
+ * sham fight's blank for both ships and the enemy put back at her berth, fresh; the guns pointed at
+ * what the orders name.
+ */
+export function readyFor(w: World, ex: Exercise): void {
+  if (ex.kind === "mark") {
+    issuePowder(w, MARK_ROUNDS / 2, false);
+    setGunTarget(w, ex.mark.target);
+  }
+  if (ex.kind === "engage") {
+    if (ex.engage.berth) {
+      removeVessel(w, ex.engage.enemy);
+      addEnemy(w, ex.engage.enemy, ex.engage.berth);
+    }
+    issuePowder(w, SHAM_ROUNDS, true);
+    setGunTarget(w, ex.engage.enemy); // the orders name her: the guns are pointed at her
+  }
 }
 
 /** The time allowed for the sham fight when it has no par (s). */
@@ -111,10 +129,11 @@ export const SHAM_ROUNDS = 10;
  * of blank and a coded captain who waits for the start (the-opposing-captain.md). Her people are raw
  * (D7, settled: the second lieutenant's rumour is true).
  */
-export function addEnemy(w: World, e: NonNullable<Layout["enemy"]>, at = windFrame(e.across, e.up)): Vessel {
+export function addEnemy(w: World, id: string, e: Berth): Vessel {
+  const at = { x: e.x, y: e.y };
   const scratch = createWorld({ cls: THAMES, name: e.name, preset: "topsails", heading: e.heading, speedKn: 4, wind: { from: w.wind.meanDir, kn: WIND_KN }, seed: 1, weatherliness: estimateWeatherliness(THAMES, "plain sail", WIND_KN) });
   lieTo(scratch);
-  const v = addVessel(w, { id: e.id, cls: THAMES, name: e.name, preset: "topsails", heading: e.heading, speedKn: 0, x: at.x, y: at.y, weatherliness: estimateWeatherliness(THAMES, "plain sail", WIND_KN) });
+  const v = addVessel(w, { id, cls: THAMES, name: e.name, preset: "topsails", heading: e.heading, speedKn: 0, x: at.x, y: at.y, weatherliness: estimateWeatherliness(THAMES, "plain sail", WIND_KN) });
   const settled = ours(scratch);
   v.ship = { ...structuredClone(settled.ship), x: at.x, y: at.y, crew: { ...RAW_CREW } };
   v.crew = structuredClone(settled.crew);

@@ -12,10 +12,13 @@ choose.
 - **The first part: the exercises under sail.** The five buoy trials.
 - **The second part: boarding, and working with her boats.** Two exercises: boarding the hoy
   (see [Boarding the hoy](boarding.md)) and following the cutter (see
-  [Follow the cutter](boat-ahead.md)). Gunnery will join it.
+  [Follow the cutter](boat-ahead.md)).
+- **The third part: exercising the great guns.** Two exercises: the great guns at a mark (see
+  [Firing at a mark](gunnery.md#firing-at-a-mark)) and the sham fight against HMS *Circe* (see
+  [The sham fight](gunnery.md#the-sham-fight)).
 
-Each day's board holds the first part with an exercise still wanting. The second part begins the
-day after the last exercise under sail is performed.
+Each day's board holds the first part with an exercise still wanting. Each part begins the day
+after the last exercise of the one before it is performed.
 
     npm start working-up
 
@@ -36,6 +39,16 @@ the wind shifts. Following the cutter: its mark boat lies two and a half miles a
 from the rendezvous and a little to windward, so that the cutter's reaches keep clear of the
 hoy's buoys. It has no start line: it begins when you hoist out the cutter within three cables
 of its mark boat, or after `begin boat`.
+
+The third part holds two exercises. The great guns at a mark: Broke's cask lies moored two miles
+across the wind from the rendezvous and a little to windward. It has no start line: `begin great
+guns`, and the special issue of powder and shot is made; the clock starts with the first gun.
+The sham fight: its start line lies a mile and a half across the wind the other way and a little
+to leeward, and the *Circe* lies hove to two miles beyond it all day, to windward or to leeward of
+it by the day. Crossing the line (or `begin sham fight`) issues the blank for both ships, and she
+fills and comes on. If the fight is begun again, she is back at her berth, fresh. When it ends,
+however it ends, her captain beats the retreat and heaves to; `beat the retreat` lifts every
+ruling aboard both ships.
 
 Every exercise of every part is required before the Port Admiral reports her ready for sea.
 
@@ -110,12 +123,13 @@ the day does not count: the next one is the same day again, in the same wind.
 When every exercise of the first part has been performed to his satisfaction, he says so and
 orders her to sea again the next day for the second part: "The exercises under sail having been
 performed to my satisfaction, you will put to sea again tomorrow and exercise your people at
-boarding the hoy and following the cutter". The next day's orders are for the second part.
+boarding the hoy and following the cutter". The next day's orders are for the second part, and
+when it too is done, for the third.
 
 When every exercise of every part has been performed, he reports her ready for sea, and a second
 letter comes from the Secretary of the Admiralty, directing her to join the Channel Fleet off
 Ushant. Working up is then complete. The fleet itself is not built yet. A save completed before
-the second part existed still sails it; the Admiralty does not write twice.
+the second or third part existed still sails it; the Admiralty does not write twice.
 
 The first lieutenant helps along the way:
 
@@ -165,7 +179,7 @@ often it has been tried.
 
 `npm start working-up -- --station narrows` starts her at that exercise's start, three cables
 short of the line, instead of at the rendezvous. A recording made this way replays from the
-same place. `--station hoy` and `--station boat` lay the second part's board, whatever the save
-says. `--station boat` starts her hove to by that exercise's mark boat.
+same place. `--station hoy` and `--station boat` lay the second part's board, and `--station
+great-guns` and `--station sham-fight` the third's, whatever the save says. `--station boat` starts her hove to by that exercise's mark boat.
 
 Next: [Reading the status line](status.md).

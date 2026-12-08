@@ -5,8 +5,9 @@ words, the way a captain would. Your officers and crew carry them out, report ba
 up when something needs your attention.
 
 The game is at an early stage: one ship, sailing alone, and sea trials round buoys, singly or
-all on one sea (working up), the hoy and the cutter. Gunnery is being built (the guns can be cast
-loose, loaded, run out and fired so far); a sham fight and the fog of war come later (`docs/design/roadmap.md`).
+all on one sea (working up), the hoy and the cutter, and the great guns: at a mark, and in a sham
+fight with blank powder against a lesser frigate, with umpires ruling on every shot. The fog of
+war comes later (`docs/design/roadmap.md`).
 
 Everything here is also in the game. Type `help` for a quick reference and the list of topics,
 and `help <topic>` (for example `help officers`) for one subject. Each topic names its page here.

@@ -823,7 +823,8 @@ How it works:
     exercise accomplished is not asked for again. Each game begins a new day. --save <name> keeps
     another captain's progress; --no-save keeps none. A replay saves nothing.
   - For testing: npm start working-up -- --station narrows starts her at that start line
-    (--station hoy or --station boat: the second part).
+    (--station hoy or --station boat: the second part; --station great-guns or --station
+    sham-fight: the third).
 More: docs/player/working-up.md
 ```
 

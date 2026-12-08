@@ -69,13 +69,28 @@ describe("the sham-fight trial", () => {
     expect(r.engage).toMatchObject({ menOut: 0, gunsOut: 0, fouls: 0 });
   });
 
-  it("is failed when the umpires rule us beaten", () => {
+  it("stands her captain down as she strikes: no more firing, the retreat beaten, hove to", () => {
+    const w = createTrial("sham-fight", 1, { par: false });
+    run(w, 600, (e) => e.some((x) => x.type === "StartCrossed"));
+    run(w, 60);
+    beat(circe(w));
+    run(w, 5, (e) => e.some((x) => x.type === "Finished"));
+    run(w, 5);
+    const c = circe(w);
+    expect(captainOf(c)!.fighting).toBe(false);
+    expect(c.quarters).toBeNull();
+    expect(gunsOf(c).fire ?? null).toBeNull();
+    expect(c.order?.spec.kind).toBe("heave-to");
+  });
+
+  it("is failed when the umpires rule us beaten, and she fights no more", () => {
     const w = createTrial("sham-fight", 1, { par: false });
     run(w, 600, (e) => e.some((x) => x.type === "StartCrossed"));
     beat(ours(w));
     const ev = run(w, 5, (e) => e.some((x) => x.type === "ExerciseFailed"));
     expect(ev.find((e) => e.type === "ExerciseFailed")?.data?.why).toBe("ruled beaten");
     expect(w.exercise!.result).toMatchObject({ accomplished: false, reason: "ruled beaten" });
+    expect(captainOf(circe(w))!.fighting).toBe(false);
   });
 
   it("is failed when both ships have spent their powder", () => {

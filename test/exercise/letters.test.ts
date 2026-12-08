@@ -143,10 +143,21 @@ describe("the letters between the parts of working up", () => {
     expect(text(ls[0]!.paragraphs)).toMatch(/You will exercise your ship's company further at following the cutter before I can report her ready for sea\./);
   });
 
-  it("the second part done, she is ready for sea, and the Admiralty writes", () => {
+  it("the second part done, the Port Admiral sends her on to the third, the great guns; the Admiralty does not write yet", () => {
     const w = board(only(...PART1));
     expect(w.board!.part).toBe(2);
     w.board!.results.push(result("hoy"), result("boat"));
+    const ls = dayLetters(w);
+    expect(ls.map((l) => l.from)).toEqual(["the Port Admiral"]);
+    const t = text(ls[0]!.paragraphs);
+    expect(t).toMatch(/the great guns at a mark and the sham fight/);
+    expect(t).not.toMatch(/ready for sea/);
+  });
+
+  it("the third part done, she is ready for sea, and the Admiralty writes", () => {
+    const w = board(only(...PART1, "hoy", "boat"));
+    expect(w.board!.part).toBe(3);
+    w.board!.results.push(result("great-guns"), result("sham-fight"));
     const ls = dayLetters(w);
     expect(ls.map((l) => l.from)).toEqual(["the Port Admiral", "the Admiralty"]);
     expect(text(ls[0]!.paragraphs)).toMatch(/ready for sea/);

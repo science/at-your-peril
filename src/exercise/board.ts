@@ -10,7 +10,7 @@
  * (bring to) begins by order. The day's results and any touches on passage are kept here.
  *
  * Working up comes in parts (the user's "days" of the shake-down): first the exercises under sail,
- * then boarding the hoy (gunnery to follow). Each day the board holds the first part with an
+ * then boarding the hoy and following the cutter, then the great guns at a mark and the sham fight. Each day the board holds the first part with an
  * exercise still wanting; when every part is done, the last is laid again for practice.
  */
 import { Rng } from "../core/rng.ts";
@@ -27,7 +27,7 @@ import { unfinishedResult, type TaskResult } from "./result.ts";
 import { newProgress, progressAfter, type Letter, type Progress } from "./progress.ts";
 import { BOARD_STATIONS, hoyOffWind, partFor } from "./parts.ts";
 import { dayLetters } from "./letters.ts";
-import { allowedFor, lieTo, startPose, TRIALS, WIND_FROM, WIND_KN } from "./trials.ts";
+import { addEnemy, allowedFor, berthOf, lieTo, readyFor, startPose, TRIALS, WIND_FROM, WIND_KN } from "./trials.ts";
 import { boatName } from "../orders/boats.ts";
 
 const CABLE = 185.2;
@@ -164,16 +164,23 @@ export function createBoard(seed = 1, opts: { day?: number; wind?: number; par?:
     const start = { ...place(s0, wind, at), heading: norm360(s0.heading + wind - WIND_FROM) };
     const exercise = namespaced(layout.exercise, st.trial);
     if (exercise.kind === "board") exercise.boarding.offWind = hoyOffWind(seed, day);
+    if (exercise.kind === "engage" && layout.enemy) {
+      const e = layout.enemy;
+      exercise.engage.berth = berthOf(e, place(inWind(WIND_FROM, e.across, e.up), wind, at), norm360(e.heading + wind - WIND_FROM));
+    }
     return { id: st.trial, title: spec.title, short: st.short, called: st.called, exercise, start };
   });
   const start = inWind(wind, 0, -2 * CABLE);
   const w = boardWorld(seed, wind, objects, { ...start, heading: norm360(wind + 90) });
   w.board = { seed, day, part, wind, rendezvous: { x: 0, y: 0 }, stations, results: [], passage: [], progress, ended: null, letters: [] };
+  // The sham fight's enemy lies hove to at her berth all day, waiting.
+  for (const s of stations) if (s.exercise.kind === "engage" && s.exercise.engage.berth) addEnemy(w, s.exercise.engage.enemy, s.exercise.engage.berth);
   if (opts.par !== false) {
     for (const s of stations) {
       const pw = boardWorld(seed, wind, objects, s.start);
       if (TRIALS[s.id]!.layout().hoveTo) lieTo(pw); // as placeAtStation leaves her
       pw.exercise = structuredClone(s.exercise);
+      readyFor(pw, pw.exercise);
       const par = computePar(pw).time;
       s.exercise.par = par;
       s.exercise.limit = allowedFor(par);
@@ -219,6 +226,7 @@ export function beginStation(world: World, id: string): string | null {
     return `The ${boatName(ours(world).cls, s.exercise.leading.boat)} is to be on the booms when the exercise begins, sir: the time runs from the order to hoist her out.`;
   }
   world.exercise = structuredClone(s.exercise);
+  readyFor(world, world.exercise);
   return null;
 }
 
@@ -265,6 +273,7 @@ export function stepBoard(world: World, p0: Pt, p1: Pt, touched: string[], hoist
   for (const s of b.stations) {
     if (crossesExerciseStart(s.exercise, world.objects, p0, p1) || (hoistingOut && liesBy(world, s.exercise, p1))) {
       world.exercise = structuredClone(s.exercise);
+      readyFor(world, world.exercise);
       return false;
     }
   }

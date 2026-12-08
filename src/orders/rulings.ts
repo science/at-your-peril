@@ -401,7 +401,17 @@ export function liftRulings(world: World, v: Vessel): boolean {
     s.lost = false;
     delete s.letFly;
   }
-  for (const id of r.touched.sections) delete v.ship.sectionsLost[id];
+  // A spar shot away, or wounded and carried away after in the wind, comes back with all above it on its mast.
+  for (const id of r.touched.sections) {
+    const sec = v.cls.sections.find((x) => x.id === id);
+    if (!sec) continue;
+    const above = v.cls.sections.filter((x) => x.mast === sec.mast && x.level >= sec.level).map((x) => x.id);
+    for (const a of above) delete v.ship.sectionsLost[a];
+    for (const sail of v.cls.sails) {
+      const st = v.ship.sails[sail.id];
+      if (above.includes(sail.section) && st?.lost) { st.lost = false; st.split = false; delete st.holes; delete st.letFly; }
+    }
+  }
   delete v.ship.wounded;
   delete v.ship.fouled;
   delete v.ship.steering;

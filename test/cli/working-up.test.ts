@@ -2,7 +2,8 @@
  * Working up, played as the captain types it (docs/design/working-up.md, demo script): two days in
  * one game, each exercise sailed by the master on the captain's orders, the Port Admiral's letters
  * at the close of each day; the exercises under sail done, the second part of working up the next
- * day, boarding the hoy; and the Admiralty's letter when every part has been performed.
+ * day, boarding the hoy; the third, the great guns, ending in the sham fight; and the Admiralty's
+ * letter when every part has been performed.
  *
  * The passages between stations are skipped by putting her at each start, as --station does;
  * par is left out (createBoard's par: false), so the time allowed is set by hand where it matters.
@@ -12,6 +13,7 @@ import { keepProgress, memoryStore } from "../../src/cli/saves.ts";
 import { createSession, execute, type Session } from "../../src/cli/session.ts";
 import { BOARD_STATIONS, createBoard, placeAtStation, trialInHand } from "../../src/exercise/board.ts";
 import { newProgress, progressAfter } from "../../src/exercise/progress.ts";
+import { captainOf } from "../../src/orders/captain.ts";
 import type { TaskResult } from "../../src/exercise/result.ts";
 
 const done = (trial: string): TaskResult => ({ trial, title: trial, accomplished: true, grade: "creditable", reason: null, elapsed: 3000, penalties: 0, total: 3000, touches: 0, par: null, limit: null, splits: [] });
@@ -100,7 +102,7 @@ describe("working up, the demo script", () => {
     expect(say(s, "board")).not.toMatch(/Windward and leeward/);
   });
 
-  it("the second part, the cutter followed the day before: the hoy laid aboard, grappled and boarded; at the rendezvous, ready for sea, and the Admiralty writes", async () => {
+  it("the second part, the cutter followed the day before: the hoy laid aboard, grappled and boarded; at the rendezvous, sent on to the great guns", async () => {
     const part1 = progressAfter(newProgress("Apollo"), 2, 45, [...BOARD_STATIONS.filter((x) => x.part === 1).map((x) => done(x.trial)), done("boat")]);
     const s = createSession(createBoard(1, { par: false, progress: part1 }), { scenario: "working-up", seed: 1 });
     const store = memoryStore();
@@ -129,13 +131,52 @@ describe("working up, the demo script", () => {
     }
     expect(say(s, "yes")).toMatch(/Make for the rendezvous/);
     const arrived = await arrive(s);
+    expect(arrived).toMatch(/exercise your people at the great guns at a mark and the sham fight/);
+    expect(arrived).not.toMatch(/A letter from the Admiralty/);
+    expect(store.saved.at(-1)).toMatchObject({ day: 3, complete: false });
+    const fourth = say(s, "tomorrow");
+    expect(fourth).toMatch(/third part: exercising the great guns/);
+    expect(say(s, "board")).toMatch(/\[ \] The sham fight/);
+  });
+
+  it("the third part, the mark fired the day before: the sham fight against the Circe at her berth; at the rendezvous, ready for sea, and the Admiralty writes", async () => {
+    const before = progressAfter(newProgress("Apollo"), 3, 45, [...BOARD_STATIONS.filter((x) => x.part < 3).map((x) => done(x.trial)), done("great-guns")]);
+    const s = createSession(createBoard(1, { par: false, progress: before }), { scenario: "working-up", seed: 1 });
+    const store = memoryStore();
+    keepProgress(s, store);
+    const w = () => s.clock.world;
+    const circe = () => w().ships.find((v) => v.id === "circe")!;
+    expect(circe().ship.name).toBe("Circe"); // lying at her berth all day
+    placeAtStation(w(), "sham-fight");
+    expect(say(s, "begin sham fight")).not.toMatch(/no such exercise/);
+    expect(say(s, "beat to quarters")).toMatch(/cleared for action in six minutes/);
+    say(s, "sail the course");
+    for (let i = 0; i < 20 && !trialInHand(w())?.progress.started; i++) { say(s, "next 1"); await breathe(); }
+    expect(captainOf(circe())?.fighting).toBe(true);
+    expect(say(s, "keep station on her beam, three cables off")).toMatch(/aye aye, sir/i);
+    for (let i = 0; i < 20 && !w().ships[0]!.quarters?.readyAt || w().t < w().ships[0]!.quarters!.readyAt!; i++) say(s, "next 1");
+    expect(say(s, "run out your guns")).toMatch(/aye aye/i);
+    expect(say(s, "fire as they bear")).toMatch(/aye aye/i);
+    let log = "";
+    for (let i = 0; i < 200 && !results(s).some((r) => r.trial === "sham-fight"); i++) { log += say(s, "next 1"); await breathe(); }
+    expect(log).toMatch(/The umpires rule the Circe beaten, sir/);
+    expect(results(s).at(-1)).toMatchObject({ trial: "sham-fight", accomplished: true });
+    expect(say(s, "beat the retreat")).toMatch(/aye aye/i);
+
+    let asked = "";
+    for (let i = 0; i < 10 && !asked.includes("every exercise the Port Admiral set us"); i++) {
+      if (w().officers.inquiry && w().officers.inquiry!.kind !== "board-done") say(s, "no");
+      asked = say(s, "wait 2");
+    }
+    expect(say(s, "yes")).toMatch(/Make for the rendezvous/);
+    const arrived = await arrive(s);
     expect(arrived).toMatch(/ready for sea/);
     expect(arrived).toMatch(/A letter from the Admiralty[\s\S]*off Ushant/);
     expect(arrived).toMatch(/We have no further orders yet, sir/);
-    expect(store.saved.at(-1)).toMatchObject({ day: 3, complete: true });
+    expect(store.saved.at(-1)).toMatchObject({ day: 4, complete: true });
     expect(say(s, "save and quit")).toMatch(/Very good, sir/);
     expect(s.quit).toBe(true);
-  });
+  }, 300_000);
 });
 
 describe("an old save", () => {

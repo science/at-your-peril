@@ -29,6 +29,9 @@ import type { GunSide } from "../ship/guns.ts";
 import type { CrewSkill } from "../ship/types.ts";
 import type { Said } from "./boat-officer.ts";
 import { codedAnswer } from "./captain-rules.ts";
+import { ceaseFiring } from "./firing.ts";
+import { issueOrder } from "./orders.ts";
+import { beatRetreat } from "./quarters.ts";
 import { runRoutine, workGuns, type RoutineStatus } from "./routines.ts";
 import { sightOf } from "./sight.ts";
 import { factsOf, TOO_CLOSE, type Facts, type ShipSeen } from "./tactics.ts";
@@ -237,10 +240,28 @@ export function alarmsOf(l: Look, status: RoutineStatus | undefined): Partial<Re
   };
 }
 
+/**
+ * The fight is over for him (struck, won, or the exercise ended): he ceases firing, beats the retreat,
+ * and heaves to where he is, his plan and any question put away.
+ */
+export function standDown(world: World, v: Vessel): void {
+  const c = captainOf(v);
+  if (!c?.fighting) return;
+  c.fighting = false;
+  c.plan = null;
+  c.pending = null;
+  ceaseFiring(world, v);
+  beatRetreat(world, v);
+  issueOrder(world, { kind: "heave-to" }, v);
+}
+
 /** One step of his command, before his ship is stepped. He says nothing to our captain. */
 export function commandShip(world: World, v: Vessel, _env: Env): Said[] {
   const c = captainOf(v)!;
   if (!c.fighting || world.forecast) return [];
+  // Either ship ruled beaten: he strikes, or he has won. He fights no more (gunnery.md, model 6).
+  const enemy = world.ships.find((x) => x.id === c.enemy);
+  if (v.rulings?.beaten || enemy?.rulings?.beaten) { standDown(world, v); return []; }
   if (world.t + 1e-9 < c.nextLook && !(c.pending && world.t + 1e-9 >= c.pending.due)) return [];
   const l = lookOf(world, v, c);
   if (!l) return [];

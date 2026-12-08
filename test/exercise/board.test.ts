@@ -8,6 +8,8 @@ import { abandonTrial, beginStation, endDay, placeAtStation, createBoard, dayWin
 import { waypoint } from "../../src/exercise/course.ts";
 import { newProgress, progressAfter } from "../../src/exercise/progress.ts";
 import { stepWorld, type GameEvent, type World, ours } from "../../src/orders/world.ts";
+import { captainOf } from "../../src/orders/captain.ts";
+import { gunsOf } from "../../src/orders/guns.ts";
 import { issueOrder } from "../../src/orders/orders.ts";
 import { contextFor } from "../../src/command/context.ts";
 import { findMark, parseMark } from "../../src/command/slots.ts";
@@ -340,5 +342,44 @@ describe("a station named for UAT", () => {
     expect(partOfStation("windward and leeward")).toBe(1);
     expect(partOfStation("nowhere")).toBeNull();
     expect(createBoard(1, { par: false, part: 2 }).board!.stations.map((s) => s.id)).toEqual(["hoy", "boat"]);
+    expect(partOfStation("sham fight")).toBe(3);
+    expect(partOfStation("great guns")).toBe(3);
   });
+});
+
+describe("the third part: the great guns (gunnery.md, D11)", () => {
+  const circe = (w: World) => w.ships.find((v) => v.id === "circe");
+
+  it("lays the mark and the sham fight, the Circe hove to at her berth two miles beyond its line all day", () => {
+    const w = createBoard(1, { par: false, part: 3 });
+    expect(w.board!.stations.map((s) => s.id)).toEqual(["great-guns", "sham-fight"]);
+    const c = circe(w)!, ex = w.board!.stations[1]!.exercise;
+    if (ex.kind !== "engage") throw new Error("a sham fight");
+    const [a, b] = ex.engage.start.map((id) => w.objects.find((o) => o.id === id)!);
+    const mid = { x: (a!.x + b!.x) / 2, y: (a!.y + b!.y) / 2 };
+    expect(Math.hypot(c.ship.x - mid.x, c.ship.y - mid.y) / 1852).toBeGreaterThan(1.9);
+    expect(captainOf(c)!.fighting).toBe(false);
+    for (let i = 0; i < 120; i++) stepWorld(w);
+    expect(Math.abs(c.ship.u)).toBeLessThan(0.6); // still lying to
+  });
+
+  it("issues the mark's shot as it is begun, and the sham fight's blank for both ships, the Circe put back at her berth, fresh", () => {
+    const w = createBoard(1, { par: false, part: 3 });
+    expect(beginStation(w, "great-guns")).toBeNull();
+    expect(gunsOf(ours(w)).powder).toMatchObject({ blank: false });
+    abandonTrial(w);
+    const c = circe(w)!, berth = { x: c.ship.x, y: c.ship.y };
+    c.ship.x += 500;
+    expect(beginStation(w, "sham-fight")).toBeNull();
+    expect(gunsOf(ours(w)).powder).toMatchObject({ blank: true });
+    const again = circe(w)!;
+    expect(again.ship.x).toBeCloseTo(berth.x, 0);
+    expect(gunsOf(again).powder).toMatchObject({ blank: true });
+    expect(gunsOf(ours(w)).target).toBe("circe");
+  });
+
+  it("works out the sham fight's par on the board, with the Circe in the master's own world", () => {
+    const w = createBoard(1, { part: 3 });
+    for (const s of w.board!.stations) expect(s.exercise.par, s.id).not.toBeNull();
+  }, 300_000);
 });

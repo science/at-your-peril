@@ -24,12 +24,18 @@ export const BOARD_STATIONS: readonly { trial: string; short: string; called: st
   // Following the cutter: its mark boat across the wind and a little to windward, so her reaches (two miles of
   // them at most, across the wind) keep half a mile clear of the rendezvous and of the hoy's buoys.
   { trial: "boat", short: "boat", called: "following the cutter", across: 4500, up: 800, part: 2 },
+  // The third part (docs/design/gunnery.md, decision 2): the mark across the wind and to windward, so she
+  // fires clear of the other stations; the sham fight's line across the wind and to leeward, the Circe two
+  // miles beyond it, so the fight has the open sea.
+  { trial: "great-guns", short: "great guns", called: "the great guns at a mark", across: -3500, up: 1500, part: 3 },
+  { trial: "sham-fight", short: "sham fight", called: "the sham fight", across: 2500, up: -1500, part: 3 },
 ];
 
 /** What each part of working up is, as the letters and orders name it. */
 export const PARTS: Record<number, { name: string; orders: string }> = {
   1: { name: "the exercises under sail", orders: "to be exercised under sail off this port before she joins the Channel Fleet, that her qualities may be known and her people exercised; and whereas the Master Attendant has laid buoys for the purpose" },
   2: { name: "boarding, and working with her boats", orders: "now to exercise her people at laying a vessel aboard under way and boarding her, and at working with her boats, before she joins the Channel Fleet; and whereas the Master Attendant has moored the dockyard hoy for the purpose, her people to slip and stand away as you come down on her, and has laid a mark boat by which your cutter is to be hoisted out" },
+  3: { name: "exercising the great guns", orders: "now to exercise her people at the great guns before she joins the Channel Fleet; and whereas the Master Attendant has moored a mark for the purpose, for which I have directed a special issue of powder and shot, and His Majesty's Ship Circe is directed to exercise with her in a sham fight with blank powder, a lieutenant of the flagship going aboard each ship as umpire" },
 };
 const LAST_PART = Math.max(...BOARD_STATIONS.map((s) => s.part));
 

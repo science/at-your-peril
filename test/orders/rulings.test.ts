@@ -6,6 +6,7 @@ import { beatRetreat, beatToQuarters } from "../../src/orders/quarters.ts";
 import { cloneWorld, ours, stepWorld, type GameEvent, type Vessel, type World } from "../../src/orders/world.ts";
 import { describeEvent } from "../../src/present/text.ts";
 import { APOLLO } from "../../src/ship/classes/apollo.ts";
+import { carryAway } from "../../src/ship/ship.ts";
 import { THAMES } from "../../src/ship/classes/thames.ts";
 import { engaged, sail } from "./support.ts";
 
@@ -132,6 +133,20 @@ describe("what a ball through her does", () => {
     const copy = cloneWorld(w);
     const a = rule(w, target(w), struck(w, side()) as never)!, b = rule(copy, target(copy), struck(copy, side()) as never)!;
     expect(b).toEqual(a);
+  });
+
+  it("restores at the retreat a mast wounded by shot and carried away after in the wind, with all above it", () => {
+    const w = engaged({ south: 300 }), v = target(w);
+    v.ship.sails["main-topsail"] = { stage: "set", reef: 0, lost: false, split: false };
+    rule(w, v, struck(w, { part: "mast", mast: "main", u: 0, z: 5 }) as never);
+    const lower = Object.keys(v.ship.wounded ?? {})[0]!;
+    expect(lower).toBeDefined();
+    carryAway(v.ship, v.cls, lower); // the wind does the rest
+    expect(v.ship.sails["main-topsail"]!.lost).toBe(true);
+    beatToQuarters(w); ours(w).quarters!.readyAt = w.t;
+    expect(beatRetreat(w)).toMatchObject({ ok: true });
+    expect(Object.keys(v.ship.sectionsLost).filter((id) => v.ship.sectionsLost[id])).toEqual([]);
+    expect(v.ship.sails["main-topsail"]!.lost).toBe(false);
   });
 
   it("does not lift the harm of real shot", () => {

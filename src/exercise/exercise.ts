@@ -160,7 +160,16 @@ export interface MarkProgress {
  * the `start` line and fills and comes on as she crosses it. The ships are not to close within
  * `foul` (m), half a cable: a closer approach is a foul, and costs as a hard blow does.
  */
-export interface Engage { enemy: string; start: [string, string]; foul: number }
+export interface Engage {
+  enemy: string;
+  start: [string, string];
+  foul: number;
+  /** Where she lies waiting, placed on this sea, and who she is: she is put back there each time the exercise is begun. */
+  berth?: Berth;
+}
+
+/** The enemy's berth for a sham fight: where she lies hove to, her heading, her name and her captain's temperament. */
+export interface Berth { x: number; y: number; heading: number; name: string; temperament: "eager" | "careful" }
 
 /** What the judges see of the fight in a step (the world gathers it from the rulings and the guns). */
 export interface EngageSeen {

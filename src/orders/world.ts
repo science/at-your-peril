@@ -14,6 +14,7 @@ import { gunnerySeen, stepFiring } from "./firing.ts";
 import { stepShot, type Gunnery } from "./shot.ts";
 import { holdBoat, stepBoatWork, type BoatRope } from "./boats.ts";
 import { engageSeen, stepRulings, type Rulings } from "./rulings.ts";
+import { standDown } from "./captain.ts";
 import { meantClose, type Said } from "./boat-officer.ts";
 import { command, type Commander } from "./commander.ts";
 import { createBoats, type BoatsState } from "../crew/boats.ts";
@@ -429,7 +430,13 @@ export function stepWorld(world: World): GameEvent[] {
       const her = world.ships.find((v) => v.id === (world.exercise as { engage: { enemy: string } }).engage.enemy);
       if (her?.officer?.kind === "captain") her.officer.fighting = true;
     }
-    if (judged.some((e) => e.type === "Finished" || e.type === "ExerciseFailed")) noteFinish(world);
+    if (judged.some((e) => e.type === "Finished" || e.type === "ExerciseFailed")) {
+      noteFinish(world);
+      // The sham fight over, however it ended: her captain stands down.
+      const ex = world.exercise;
+      const her = ex.kind === "engage" ? world.ships.find((v) => v.id === ex.engage.enemy) : undefined;
+      if (her) standDown(world, her);
+    }
   }
   events.push(...wearAndTear(world, me, tel));
   events.push(...watchFor(world, tel));
