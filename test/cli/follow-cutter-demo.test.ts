@@ -44,7 +44,9 @@ describe("following the cutter, played through the REPL", () => {
     expect(ours(w).crew.manoeuvre).toBeNull();
     until(s, "wait 1", () => has(log, /On station, sir: two cables astern of the cutter\./, from), log, 20);
     expect(has(log, /I make the cutter .* knots, sir, steering /, from)).toBe(true);
-    // Her signal for the first turn was seen, read and answered on the way, and its executive reported.
+    // Her signal for the first turn is seen, read and answered, and its executive reported (on the way to the
+    // station or, now that the master takes it up briskly, a minute or two after).
+    until(s, "wait 1", () => has(log, /The cutter's preparative is down, sir/, from), log, 10);
     expect(has(log, /Lookout: Deck there! The cutter's made a signal\./, from)).toBe(true);
     expect(has(log, /Signal midshipman: Signal from the cutter, sir: number \d\d, alter course in succession, \w+ points to (starboard|larboard)\. I have answered it\./, from)).toBe(true);
     expect(has(log, /Signal midshipman: The cutter's preparative is down, sir: she alters course\./, from)).toBe(true);

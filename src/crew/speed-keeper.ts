@@ -414,8 +414,10 @@ function sailAtAnEnd(k: SpeedKeeper, crew: CrewState, ship: ShipState, cls: Ship
     // By his table's ladders, at the slow end and still too fast: his table tells him at once what less sail would do.
     // The plan whose ladder has a step for the speed; and if no plan he may carry goes so slow, he says how slow he
     // can hold her, and stays as he is.
-    if (pinned < PINNED_FAR) return [];
+    // A reef is a quarter of an hour's work, in which the hands can do nothing else: he takes one only when she has been
+    // too fast at the end of his ladder for the full wait. Whole sails come in in a minute or two, and he does not wait long.
     const less = slowerPlan(k, cls, ship, table, toKnots(planFor), leastKn, canvas(sailsInHand(crew.sails, ship, cls), cls));
+    if (pinned < (less && !noReefing(cls, ship, less.preset) ? PINNED : PINNED_FAR)) return [];
     if (less) return shift(k, crew, ship, cls, limits, less.preset, false);
     if (k.cannot === "handy") return [];
     k.cannot = "handy";

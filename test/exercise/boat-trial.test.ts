@@ -98,7 +98,7 @@ describe("the trial: follow the cutter", () => {
     expect(m.offStation).toBeLessThan(m.led / 2);
     // The report at the finish: the time, what was added and why, and the account of the station.
     const said = describeEvent(done, w)!;
-    expect(said).toMatch(/^Finished, sir! \d+ minutes( \d+ seconds?)?, and \d+ minutes?( \d+ seconds?)? for the time out of her station: \d+ minutes( \d+ seconds?)?, inside the /);
+    expect(said).toMatch(/^Finished, sir! \d+ minutes( \d+ seconds?)?, and (\d+ minutes?( \d+ seconds?)?|\d+ seconds?) for the time out of her station: \d+ minutes( \d+ seconds?)?, inside the /);
     expect(said).toMatch(/She was in her station \d+ minutes( \d+ seconds?)? of the \d+ minutes( \d+ seconds?)? the boat led us; turned where she turned at each of her three turns; and answered each of her four signals, in \d+ seconds on the average, sir\.$/);
     expect(ev.some((e) => e.type === "ContactStarted")).toBe(false); // hauled in on her line, she touches the side: no collision
   });

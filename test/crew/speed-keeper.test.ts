@@ -347,17 +347,18 @@ describe("he holds a speed by his table's ladders", () => {
     expect(Math.abs(mean(last(r, 300)) - 4)).toBeLessThan(0.3);
   });
 
-  it("at the slow end of the ladder and still too fast, with less sail he may carry: he shortens, in half a minute or so", () => {
-    // She has been keeping a speed under plain sail (so his first look at the sail is past); then a speed under its ladder.
-    const ladder = ladderOf("plain sail");
-    const r = tabled("plain sail", ladder[2]!.speedKn, 300);
+  it("at the slow end of the ladder and still too fast, with less sail to be had by taking in whole sails: he shortens, in half a minute or so", () => {
+    // She has been keeping a speed under plain sail (so his first look at the sail is past); then a speed under its
+    // ladder, which whole topsails have a step for. (Plain sail's ladder is cut short here to make the case.)
+    const full = ladderOf("plain sail"), plans = LADDERS.map((p) => (p.preset === "plain sail" ? { ...p, states: full.slice(0, 5) } : p));
+    const r = tabled("plain sail", full[2]!.speedKn, 300, { plans });
     expect(chosen(r)).toEqual([]);
-    const e = env(14), rng = new Rng(6), limits: KeepLimits = { ceiling: "all plain sail", floor: "close-reefed topsails", windKn: 14, topKn: 15.4, plans: LADDERS };
-    const want = ladder[ladder.length - 1]!.speedKn - 1.2;
+    const e = env(14), rng = new Rng(6), limits: KeepLimits = { ceiling: "all plain sail", floor: "close-reefed topsails", windKn: 14, topKn: 15.4, plans };
+    const want = 4;
     let at: number | null = null;
     for (let t = 0; t < 300 && at === null; t += DT) {
       const said = keepSpeed(r.keeper, r.crew, r.ship, APOLLO, e, want * KNOT, DT, limits);
-      if (said.some((x) => x.type === "SailForSpeed" && !x.more)) at = t;
+      if (said.some((x) => x.type === "SailForSpeed" && !x.more && x.preset === "topsails")) at = t;
       stepCrew(r.crew, r.ship, e, DT, rng);
       stepShip(r.ship, APOLLO, e, DT, rng);
     }
@@ -417,15 +418,17 @@ describe("he holds a speed by his table's ladders", () => {
     expect(said.filter((x) => x.type === "SailForSpeed")).toEqual([]);
   });
 
-  it("a little under the ladder's slow end: in half a minute he shortens to the plan whose ladder has a step for the speed, though it means reefing", () => {
+  it("a little under the ladder's slow end, and only a reef will do: he waits two and a half minutes, then goes straight to the plan whose ladder has a step for the speed", () => {
     // Under whole topsails with the wind abeam the ladder stops near three and a half knots. Three knots is under it
-    // by half a knot: before, he waited two and a half minutes and then went down the sail plans one at a time.
+    // by half a knot. A reef is a quarter of an hour's work, and the hands can do nothing else meanwhile: found in a
+    // game, he reefed half a minute after closing on a vessel that then got under way, and was left a mile astern.
+    // Before this, he went down the sail plans one at a time.
     const ladder = ladderOf("topsails"), want = ladder[ladder.length - 1]!.speedKn - 0.5;
     const r = tabled("topsails", ladder[2]!.speedKn, 300);
     expect(chosen(r)).toEqual([]);
     const e = env(14), rng = new Rng(8), limits: KeepLimits = { ceiling: "all plain sail", floor: "close-reefed topsails", windKn: 14, topKn: 15.4, plans: LADDERS };
     const said: { t: number; e: CrewEvent }[] = [];
-    for (let t = 0; t < 240; t += DT) {
+    for (let t = 0; t < 300; t += DT) {
       for (const x of keepSpeed(r.keeper, r.crew, r.ship, APOLLO, e, want * KNOT, DT, limits)) said.push({ t, e: x });
       stepCrew(r.crew, r.ship, e, DT, rng);
       stepShip(r.ship, APOLLO, e, DT, rng);
@@ -433,7 +436,8 @@ describe("he holds a speed by his table's ladders", () => {
     const shortened = said.filter((x) => x.e.type === "SailForSpeed");
     expect(shortened.length).toBe(1);
     expect(shortened[0]!.e).toMatchObject({ more: false });
-    expect(shortened[0]!.t).toBeLessThan(120);
+    expect(shortened[0]!.t).toBeGreaterThan(120);
+    expect(shortened[0]!.t).toBeLessThan(200);
     const to = ladderOf((shortened[0]!.e as { preset: string }).preset);
     expect(Math.min(...to.map((st) => Math.abs(st.speedKn - want)))).toBeLessThan(0.4);
   });

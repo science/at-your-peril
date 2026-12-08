@@ -83,7 +83,7 @@ describe("alongside by hand, played through the REPL", () => {
 
     // 4. Abreast of her: her speed again. The master goes on from the sails as he has them.
     expect(until(() => lies().ahead >= -5, 600)).toBe(true);
-    expect(say("match her speed")).toMatch(/^Match the hoy's speed, aye aye, sir\.( I make her four knots, steering W by N\.)?$/);
+    expect(say("match her speed")).toMatch(/^Match the hoy's speed, aye aye, sir\.( I make her four( and a quarter)? knots, steering W by N\.)?$/);
 
     // 5. Grapple her when she is within reach. Refused, he says why, and the captain asks again.
     let away = false;
