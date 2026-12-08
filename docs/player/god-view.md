@@ -87,7 +87,12 @@ The layer controls turn each kind of drawing on and off:
   with the hoy") a line says so: what he makes her speed and course, whether the helm is on her
   course yet (or full and by, because she lies closer to the wind than the ship will), and the
   course he last named to you. On the map, with the "station kept" layer on, his reckoning of her
-  is a ring and an arrow beside her true place, as it is while he keeps station on her. While he
+  is a ring and an arrow beside her true place, as it is while he keeps station on her. A line
+  beginning "watch:" lists every vessel the watch is following, with or without an order about
+  her: the figure it has for her (speed and course), or the seconds it still wants before it has
+  one. With the "watch on vessels" layer on, each figure is drawn on the map as a ring and an
+  arrow labelled "watch", beside the vessel's true place, and a vessel with no figure yet has
+  the wait written beside her ([Keeping station](station-keeping.md)). While he
   lays a vessel aboard, or keeps her alongside, a line gives the side of her he takes and the
   stage he is at (chasing for her quarter, crossing under her stern, ranging up, dropping back,
   abreast and edging in, alongside), how many metres the ship lies astern or ahead of his place

@@ -114,6 +114,29 @@ describe("the god-view frame", () => {
     expect(JSON.parse(JSON.stringify(st))).toEqual(st);
   });
 
+  it("shows the watch on every vessel in sight, with no order about any: whether there is a fix, the time still wanted, and the figure against the truth (the-watch-on-vessels.md, V5)", () => {
+    const w = frigateAtSea({ preset: "topsails", windKn: 14, speedKn: 5 });
+    expect(snapshot(w).ships[0]!.watch).toEqual([]);
+    hoyUnderWay(w, { x: 4 * 185.2, y: 0, course: 90, kn: 4 });
+    hoyUnderWay(w, { x: 0, y: 3 * 1852, course: 180, kn: 4, id: "other" });
+    sail(w, 20);
+    const early = snapshot(w).ships[0]!.watch!;
+    expect(early.map((v) => v.vessel)).toEqual(["hoy", "other"]);
+    expect(early[0]).toMatchObject({ vessel: "hoy", name: "the hoy", fix: false, estimate: null });
+    expect(early[0]!.wait).toBeGreaterThan(15);
+    expect(early[0]!.wait).toBeLessThanOrEqual(30); // 45 s within seven cables
+    expect(early[1]!.wait).toBeGreaterThan(100); // three miles off: over two minutes
+    sail(w, 40);
+    const [near, far] = snapshot(w).ships[0]!.watch!;
+    expect(near).toMatchObject({ vessel: "hoy", fix: true, wait: 0 });
+    expect(near!.estimate!.speedKn).toBeCloseTo(4, 0);
+    expect(near!.estimate!.course).toBeCloseTo(90, 0);
+    const hoy = w.objects.find((o) => o.id === "hoy")!;
+    expect(Math.hypot(near!.estimate!.x - hoy.x, near!.estimate!.y - hoy.y)).toBeLessThan(15); // beside her true place
+    expect(far).toMatchObject({ vessel: "other", fix: false, estimate: null });
+    expect(JSON.parse(JSON.stringify(near))).toEqual(near);
+  });
+
   it("shows the vessel whose course the master steers: his reckoning of her, the course he has named and how the helm stands (alongside-by-hand.md, A5)", () => {
     const w = frigateAtSea({ preset: "topsails", windKn: 14, speedKn: 5 });
     hoyUnderWay(w, { x: 4 * 185.2, y: 0, course: 90, kn: 4 });

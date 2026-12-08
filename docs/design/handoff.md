@@ -152,6 +152,41 @@ order of work" below.
 
 ## Log (newest first)
 
+- **Done 2026-12-07 (the watch on vessels, `the-watch-on-vessels.md`, V0 to V6):** our crew keeps
+  a reckoning of every vessel in sight all the time, and the orders about a vessel read it.
+  **Where:** `src/crew/watch.ts` (`CrewState.watch`: a `Reckoning` for each vessel, stepped in
+  `stepCrew`, a sighting every 5 s); `vesselsInSight`, `watchFigure`, `figureWithOrder` and
+  `vesselNames` in `src/orders/tracked.ts` (`sightRange` moved there from `present/view.ts`);
+  `keepWatch` in `src/orders/world.ts`; the time to a first figure by range, `FIX_SPANS`,
+  `fixSpan`, `fixIn` in `src/crew/estimate.ts` (45 s within seven cables, 60 s at a mile, 145 s
+  at three miles). `StationTask` and `CourseTask` hold no estimate, clock or track of their own;
+  `keepStation` and `stepMatchCourse` lost those arguments; `FIRST_FIGURE` is gone.
+  **Words:** the reply to an order about a vessel carries her figure ("I make her four knots,
+  steering W by N.") or the wait ("I shall have her course and speed in half a minute."), from
+  `issueAndSay` in `src/cli/session.ts` and `figureWords` in `src/present/text.ts`; not said
+  twice within two minutes unless changed (`SAID_STANDS`, `toldLately` in `src/crew/station.ts`).
+  The question "what do you make of the hoy?" is a deck order of kind `make-of`
+  (`src/cli/deck.ts`; `isDeckOrder` now takes the world). Help topic `watch`; the guide's
+  `station-keeping.md`.
+  **The hand-over:** one speed order after another (keep-speed, keep-station in mode match) keeps
+  the master's `SpeedKeeper`: `takeKeeper` and `isSpeedOrder` in `src/orders/orders.ts`,
+  `askAnew` in `src/crew/speed-keeper.ts` (the new speed is judged at once; also used for a
+  change of the speed asked of the same vessel). `holdSpeed`, `keepStation`, `endStation` and
+  `stopStation` gained a last optional argument for it.
+  **God view:** `ShipFrame.watch` (`WatchFrame`: fix, wait, estimate), the layer "watch on
+  vessels" and the Officers panel's "watch:" line.
+  **Demo:** `test/cli/watch-demo.test.ts`, the user's session of 2026-12-07 at its game times
+  (4.59 kn at the pause where it was 5.93; no overrun where it was 70 m) and a short script.
+  **Found:** a first figure after 25 s close aboard had the master touch the cutter in his par
+  run, so 45 s is kept within seven cables. A higher speed asked after a hand-over is gained
+  slowly (in the short script 3.7 kn to 4.1 in 90 s with five knots asked): the keeper judges by
+  her acceleration, fault 5 of the plan, not mended. The plan's faults 4 to 7 want a speed
+  keeper's plan. Golden: the twelve scenarios were unchanged by V1 to V4; the frame's new field
+  then changes every hash. Par: the hoy's unchanged at seeds 1 to 8; the boat's 42 to 56 minutes
+  where it was 43 to 61. `alongside-demo.test.ts` now edges in with "larboard 4": the master
+  turns at once, and she ends the turn on the hoy's weather quarter. Only our own ship keeps a
+  standing watch on all vessels in sight.
+
 - **Done 2026-12-06 (landing without conflicts, at the user's request):** the test counts have
   left `CLAUDE.md`; `./scripts/test.sh counts [pattern...]` prints them, in all and by folder,
   from `vitest list` without running a test (`scripts/counts.ts`, `test/scripts/counts.test.ts`).

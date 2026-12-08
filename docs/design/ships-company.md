@@ -95,8 +95,13 @@ the list honest and testable. Proposed skills, with the model each one feeds:
   the others. Their numbers: how soon a vessel is first seen, and how soon her alteration is seen
   (she makes sail, bears up, heaves to). The deck's numbers, the officer who works her course and
   speed from bearings and the quadrant: how coarse a bearing and a range are, and so how long a
-  first figure takes and how good it is. Until this plan is built they are one fixed standard, as
-  skilled as is feasible and not perfect.
+  first figure takes and how good it is. The watch is built (2026-12-07), and until the company
+  is, these are one fixed standard, as skilled as is feasible and not perfect. Their hooks in
+  the code are the constants of `src/crew/estimate.ts`: `SIGHT_EVERY` (a sighting every 5 s),
+  `BEARING_TO` and `RANGE_SHARE` (a bearing to half a degree, a range to a hundredth of
+  itself), `SIGHT_WINDOW` (the 90 s a track is fitted through, which is how long an alteration
+  takes to show) and `FIX_SPANS` (the time to a first figure at each range). A vessel is first
+  seen at the range `sightRange` gives for her height (`src/orders/tracked.ts`).
 - **The master:** pilotage, judgement of sail (built), reckoning accuracy (milestone 5).
 - **The lieutenants:** watch-keeping (when to call the captain), leading a division, leading a
   party (boarding, cutting out, a landing).

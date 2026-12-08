@@ -30,7 +30,7 @@ const dur = (t: number) => {
 const store = createStore();
 const layers: Layers = {
   grid: true, wind: true, objects: true, course: true, track: true, events: true, nav: true, deadAngle: true,
-  hull: true, rig: true, sailForces: false, rudder: true, motion: true, forces: false, intent: true, ghost: false, reckoning: true, board: true, station: true, signals: true, guns: true, shots: true, flight: true,
+  hull: true, rig: true, sailForces: false, rudder: true, motion: true, forces: false, intent: true, ghost: false, reckoning: true, board: true, station: true, signals: true, guns: true, shots: true, flight: true, watch: true,
 };
 const view: View = { scaleMode: "auto", headingUp: false, follow: true, forceScale: "log", forceGain: 26, pxPerKnot: 9, rudderExaggeration: 2 };
 const replay = { playing: false, rate: 5 };
@@ -165,7 +165,7 @@ function buildGui(): void {
   const names: Record<keyof Layers, string> = {
     grid: "lat/long grid", wind: "wind and current grid", objects: "buoys and boats", course: "course, rounding arrows", track: "track", events: "event flags", nav: "mark, lay lines, lane", deadAngle: "dead angle",
     hull: "hull and heel", rig: "yards and sails", sailForces: "force on each sail", rudder: "rudder", motion: "speed and wind vectors",
-    forces: "forces by source", intent: "helm target, phase", ghost: "prediction (2 min)", reckoning: "master's reckoning", board: "working-up stations", station: "station kept", signals: "signal flags", guns: "gun ports", shots: "fall of shot (table)", flight: "shot in flight",
+    forces: "forces by source", intent: "helm target, phase", ghost: "prediction (2 min)", reckoning: "master's reckoning", board: "working-up stations", station: "station kept", signals: "signal flags", guns: "gun ports", shots: "fall of shot (table)", flight: "shot in flight", watch: "watch on vessels",
   };
   for (const k of Object.keys(names) as (keyof Layers)[]) {
     const c = L.add(layers, k).name(names[k]);
@@ -577,6 +577,12 @@ function officersPanel(frame: Frame): void {
     const reckoned = hc.estimate ? `makes her ${hc.estimate.speedKn.toFixed(1)} kn, ${Math.round(hc.estimate.course)}°` : "judging her";
     const helm = hc.helm === "full and by" ? "full and by: she lies closer to the wind than we can" : hc.helm === "her course" ? "the helm on her course" : "the helm as it was";
     rows.push(`<div class="finding">master: steering ${esc(hc.name)}'s course<br><span class="dim">${reckoned}; ${helm}${hc.named === null ? "" : `; named ${hc.named}°`}</span></div>`);
+  }
+  // The watch on every vessel in sight (absent in recordings before 2026-12-07): its figure, or the time still wanted for one.
+  const watched = frame.ships[0]?.watch ?? [];
+  if (watched.length) {
+    const each = watched.map((v) => `${esc(v.name)} ${v.estimate ? `${v.estimate.speedKn.toFixed(1)} kn, ${Math.round(v.estimate.course)}°` : `a figure in ${Math.ceil(v.wait)} s`}`);
+    rows.push(`<div class="finding">watch: <span class="dim">${each.join("; ")}</span></div>`);
   }
   if (o.inquiry) rows.push(`<div class="finding asked">asked at ${clock(o.inquiry.at)}: ${esc(o.inquiry.question)}</div>`);
   if (o.objectives?.length) {

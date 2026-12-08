@@ -1,7 +1,9 @@
 # The Watch on Vessels: Lookouts, and a Figure for Every Vessel in Sight
 
-**Status:** proposed 2026-12-07, not built. It waits for the user's go-ahead and the four
-decisions at the end. It follows the user's session of the hoy of that morning
+**Status:** built 2026-12-07 (V0 to V6), on the user's go-ahead and "yes" to the four
+recommendations at the end. [As built](#as-built) says how each step came out, what the user's
+session now measures, and what was not met as written. It follows the user's session of the hoy
+of that morning
 (`journal/2026-12-07T17-25-52-hoy.jsonl`), replayed at its recorded game times with the master's
 work printed every few seconds. The steps are V0 to V6.
 
@@ -237,6 +239,8 @@ Faults 4 to 6 are why.
 
 ## Decisions for the user
 
+**Answered 2026-12-07: yes to all four recommendations.**
+
 1. **Who holds the quadrant.** Recommended: the lookouts see and hail, the deck works the figure,
    and the master speaks it, as in the section on the period above. The mechanism is the user's:
    one standing watch on every vessel. The other choice is that the lookouts themselves call down
@@ -264,3 +268,102 @@ Faults 4 to 6 are why.
   matter and stays so.
 - **Lookouts as people** with skill, condition and willingness: `ships-company.md`.
 - **Faults 4 to 7** above.
+
+## As built
+
+Built 2026-12-07, V0 to V6, test-first. What each step came to, and what was not met as written.
+
+**Where it lives.**
+
+- **The watch:** `src/crew/watch.ts`. `CrewState.watch` holds a `Reckoning` for each vessel
+  (her `VesselEstimate`, her track for a station astern, and the figure the master last told the
+  captain). `stepWatch` runs inside `stepCrew`, on the watch's own clock, and takes a sighting of
+  every vessel every five seconds.
+- **Which vessels are in sight:** `vesselsInSight` in `src/orders/tracked.ts`. `sightRange`
+  moved there from `src/present/view.ts`, so the captain's view and the watch use one rule.
+  `keepWatch` in `src/orders/world.ts` refreshes the list when a sighting is due, and drops the
+  reckoning of a vessel no longer in sight that no order is about.
+- **The orders read it:** `StationTask` and `CourseTask` no longer hold an estimate, a clock or a
+  track. `keepStation` and `stepMatchCourse` lost the arguments that passed them.
+- **The time to a fix:** `FIX_SPANS`, `fixSpan` and `fixIn` in `src/crew/estimate.ts`.
+- **The words:** `watchFigure` and `figureWithOrder` (`tracked.ts`), `figureWords` and
+  `waitWords` (`src/present/text.ts`), the reply in `issueAndSay` (`src/cli/session.ts`), the
+  question in `src/cli/deck.ts` (`MAKE_OF_FRAMES`, `makeOf`).
+- **The hand-over:** `askAnew` in `src/crew/speed-keeper.ts`; `isSpeedOrder` and `takeKeeper` in
+  `src/orders/orders.ts`.
+- **The god view:** `WatchFrame` and `ShipFrame.watch` in `src/inspect/frame.ts`; the layer
+  "watch on vessels" and the "watch:" line of the Officers panel in `tools/viz`.
+- **Tests:** `test/orders/watch.test.ts`, `test/crew/estimate.test.ts`,
+  `test/cli/watch-words.test.ts`, `test/orders/speed-handover.test.ts`,
+  `test/cli/watch-demo.test.ts` (the user's session, and the short script),
+  `test/inspect/frame.test.ts`.
+
+**The user's session, replayed through the game as built** (`test/cli/watch-demo.test.ts`):
+
+- **Speed at 916 s, where the user paused:** 4.59 knots. As played, 5.93.
+- **Greatest speed after the second "match speed with the hoy" (876.5 s):** 4.95 knots, at
+  887 s. As played, 6.26.
+- **Overrun:** none. As played she ran 70 m past the hoy. As built, from the order to 1100 s, she
+  is never nearer than 35 m astern of the hoy's beam, and does not touch her.
+- **The reply at 876.5 s:** "Match the hoy's speed, aye aye, sir. I make her four knots, steering
+  W by N." The change of sail is at the braces by 888 s.
+- The plan expected a firm knock at about 905 s to remain. It did not happen in this replay. Faults
+  4 to 6 are still there, and are why she closes to 35 m astern when the order was to hold the
+  55 m she had.
+
+**Not met as written.**
+
+- **V2: close aboard the first figure takes 45 seconds, not about 20.** The rule "good to a
+  quarter of a knot, 19 times in 20" does allow about 25 seconds within a cable, and it was built
+  that way first. Acting on a figure that rough, the master touched the cutter in his own par run
+  of the boat trial, and three station tests ran outside their tolerances. So within seven cables
+  he takes the 45 seconds he always took. Beyond that the span grows with the range, as measured
+  over 1,620 pairs of courses, speeds and bearings at each range: 60 s at a mile, 105 s at two
+  miles, 145 s at three, 205 s at four.
+- **V3: the wait is worded differently.** "Match the hoy's speed, aye aye, sir. I shall have her
+  course and speed in half a minute." The plan's "as soon as I have her: half a minute more" read
+  badly after the longer acknowledgements ("And steer the hoy's course.").
+- **V3: he does not say a figure twice.** Not in the plan. A figure he gave within two minutes
+  (`SAID_STANDS`), unchanged by a quarter of a knot or a point, is left out of the next reply.
+  Without it "give us half a knot on her", "match her speed" in quick succession said the same
+  sentence each time.
+- **V3: the question is for vessels only.** A buoy or a mark boat has no course and speed;
+  `marks` already says where they bear.
+- **V4: the hand-over is between speed orders only:** a speed of our own, and matching a vessel
+  (with or without an amount over or under). A station the master cons (keep station, close,
+  separate, follow her motions) begins with a keeper of its own, as before.
+- **V5: the golden hashes of the hoy and the boat did not change** with V1 to V4, against the
+  plan's expectation: all twelve scenarios were unchanged. The golden script's hoy is laid aboard,
+  which steers by the vessel's true place and reads no reckoning, and its boat scenario is played
+  with the common sailing orders, which name no vessel. The frame's new `watch` field then
+  changes every hash, so a baseline saved before this landing no longer compares.
+- **Effects, pars:** the hoy's par is unchanged at seeds 1 to 8 (765 to 920 s). The boat's par
+  moved at seven of the eight, by a few seconds to five minutes either way: 42 to 56 minutes, where
+  `main` gave 43 to 61.
+
+**Tests that changed, and why.**
+
+- **`test/cli/alongside-demo.test.ts`** (alongside by hand's demo). "Match course and speed with
+  the hoy" at 463 s used to wait 45 seconds for a figure, and the frigate ran on under the hoy's
+  stern in that time and came round on her lee quarter. Now he has the figure and turns at once,
+  so she ends the turn on the hoy's weather quarter. The script's next line is therefore
+  "larboard 4", where it was "starboard 6". It finishes in 9 minutes 3 seconds against a par of
+  14 minutes 47.
+- **Replies that now carry the figure or the wait** in `test/cli/boat-ahead-demo.test.ts`,
+  `test/cli/follow-cutter-demo.test.ts`, `test/cli/match-course.test.ts` and
+  `test/orders/relative-speed.test.ts`.
+- **`test/cli/help.test.ts`** runs the example commands of the topic `watch` in the hoy
+  scenario, because its questions want a vessel.
+
+**Found and not mended.**
+
+- **A higher speed asked after a hand-over is gained slowly.** In the short script, "make five
+  knots" at 600 s finds the frigate at 3.7 knots with five rungs spilled. With the hand-over he
+  fills a rung at a time: 4.1 knots after 90 seconds, 4.8 at the most, after 135. Without it
+  (every sail filled, as before V4) she passed 5.0 knots in 50 seconds, ran on to 5.3, and he
+  then spilled six rungs and she fell to 4.4. Neither holds five knots. The cause is fault 5: he
+  judges her by her speed plus 90 seconds of her present acceleration, which at the moment of the
+  order still belongs to the sail change before it. It goes to the speed keeper's plan with
+  faults 4 to 7.
+- **Only our own ship keeps a standing watch.** Another ship's crew has a `watch` too, and it
+  holds only the vessel her own order names.

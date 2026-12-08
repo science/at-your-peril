@@ -2,7 +2,8 @@
 
 # Keeping station
 
-In the game: `help station` (or `help match`, `help chase`).
+In the game: `help station` (or `help match`, `help chase`), and `help watch` for what the watch
+makes of each vessel.
 
 A captain under way often wants one thing of another vessel: keep pace with her, keep a place on
 her, close on her, or open the distance from her. He says so in words, and the master works the
@@ -26,6 +27,49 @@ When the vessel is not plain, the master names the vessels he can see, so you ca
   asks which vessel; offline, the order is not taken.
 
 The same goes for laying a vessel aboard.
+
+## The watch on vessels
+
+The watch follows every vessel in sight from the moment she is seen. It does this whether or not
+you have given any order about her. The lookouts see her. The deck takes her bearing by compass
+and her range by the angle of her masthead every five seconds, and works her course and speed
+from those sightings. The master says the figure.
+
+So when you give an order about a vessel, the master usually has her figure already, and he says
+it in his answer: "Match the hoy's speed, aye aye, sir. I make her four knots, steering W by N."
+He begins his sail work in the same moment.
+
+**How long a first figure takes.** The further off she is, the coarser each sighting, and the
+longer the watch needs before the figure is good to a quarter of a knot:
+
+- within seven cables: 45 seconds
+- at a mile: a minute
+- at two miles: a minute and three quarters
+- at three miles: about two and a half minutes
+- at four miles: about three and a half minutes
+
+**An order given sooner than that is taken all the same.** He says how long he needs: "Match the
+hoy's speed, aye aye, sir. I shall have her course and speed in half a minute." He holds the sail
+as it is until then, and when he has her he says so ("I make the hoy four knots, sir, steering
+W by N.") and acts.
+
+**You can ask at any time.** `what do you make of the hoy?` is a question, not an order. The
+answer says how she bears, how far off she is, and the figure: "The hoy bears W by N, right
+ahead, 2 cables off, sir. I make her four knots, steering W by N." Before there is a figure the
+last sentence gives the wait. Other ways to ask: `where is the hoy`, `how does the hoy bear`,
+`how fast is she going`, `what is her course and speed`, `what is the hoy doing`. "Her" and "she"
+mean the vessel when only one could be meant.
+
+**He does not repeat himself.** If he gave you a figure for her within the last two minutes and
+it has not changed, a new order about her is answered without it. A change of more than a quarter
+of a knot, or of a point of course, has him say it again.
+
+**The figure lags.** It is a straight track through the last minute and a half of sightings
+(longer when she is far off). When she turns or changes speed, the figure follows over that time.
+A vessel that has just slipped and is gathering way reads slow for the first minute or two.
+
+**When the watch on her ends.** A vessel lost from sight, or made fast alongside, is dropped. If
+she comes in sight again the watch on her begins again from nothing.
 
 ## The orders
 
@@ -80,7 +124,8 @@ The same goes for laying a vessel aboard.
   wind when you give the order. No side named, the side you are on. No distance named, a cable.
   From the wrong side of her he passes under her stern, never across her bows.
   Changing the speed asked of the same vessel ("give us half a knot on her", then "match her
-  speed") does not begin his work again: he goes on from the sails as he has them spilled.
+  speed") does not begin his work again: he goes on from the sails as he has them spilled. See
+  "One speed order after another" below.
   `follow the hoy` (or `follow her`, `follow in her wake`) is this order with the station two
   cables astern: the master cons. Add a distance to change it: `follow the hoy a cable astern`.
 - **Follow her motions.** `follow her motions`, `follow the cutter's motions`, `follow the motions
@@ -123,10 +168,18 @@ knots".
 
 ## How the master does it
 
-- **He judges her first.** He takes her bearing and range by eye every few seconds and, after
-  about 45 seconds, tells you what he makes of her: "I make the hoy four knots, sir, steering W."
-  Until then he holds the sail as it is. His figure lags when she turns or changes speed. If she
-  is barely moving he says "The hoy is making next to no way, sir."
+- **He has her figure from the watch.** See "The watch on vessels" above. With a figure in hand
+  he acts on the order at once. Without one he holds the sail as it is until the watch has her,
+  then tells you what he makes of her: "I make the hoy four knots, sir, steering W." If she is
+  barely moving he says "The hoy is making next to no way, sir."
+- **One speed order after another.** Matching her speed, a knot over or under her speed, and a
+  speed of your own are all speed orders: the master holds a speed with the sails and the helm
+  stays yours. When one of them follows another, in any order, he does not begin again. The
+  sails stay spilled as he has them. He judges the new speed at once, without first waiting out
+  the half minute he allows after a change of sail. Before this, "match her speed" given after
+  "make five knots" filled every sail he had spilled and the ship ran on while he started over.
+  Your own sail order still takes the sails back: "set topsails" or "fill the sails" ends his
+  speed work and he fills what he spilled.
 - **He chooses the sail by his table.** The master has a table of the speed each sail plan gives
   her, for each strength of wind and each angle to it. Once he has the vessel's figure he compares
   the speed wanted with what the sail in hand gives. If the sail in hand gives too little, he
@@ -198,5 +251,7 @@ out if the hulls are about to touch.
 
 `status` shows the order, for example "Orders: keep station on the hoy's larboard beam, half a
 cable off". In the god view the station is drawn as a ring with a line from the ship, and the
-master's reckoning of the vessel as a ring and arrow beside her true place
+master's reckoning of the vessel as a ring and arrow beside her true place. The "watch on
+vessels" layer draws the same ring and arrow for every vessel the watch has a figure for, and
+beside a vessel it has no figure for yet, the seconds still wanted
 ([The god view](god-view.md)).

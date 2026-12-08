@@ -72,7 +72,10 @@ entry there, and here change only the line it changes.
   (`working-the-sails.md`); keeping station (`keeping-station.md`); quarters (`quarters.md`); the
   level menu (`level-menu.md`); out of irons (`out-of-irons.md`); the boat ahead and her signals
   (`the-boat-ahead.md`); alongside by hand (`alongside-by-hand.md`, whose "As built" section says
-  how each step came out and what was not met as written).
+  how each step came out and what was not met as written); the watch on vessels
+  (`the-watch-on-vessels.md`: a course and speed kept for every vessel in sight, said with each
+  order about her, and the master's sail work passed from one speed order to the next; its "As
+  built" likewise).
 - **Being built:** gunnery (`gunnery.md`): D1 to D6 are
   built (the roll, the guns and quarter bill, loading, laying and firing, the shot in flight,
   Broke's cask at a mark, `npm start great-guns`), and the fall of shot (`fall-of-shot.md`, F1 to
@@ -87,13 +90,13 @@ entry there, and here change only the line it changes.
   `docs/review/alongside-wording.txt` (neither blocking); their UAT journals under `journal/`
   are read with `npx tsx src/cli/journal.ts` after a session of play.
 - **Found and not yet mended:** the master keeps the station astern of the cutter loosely (par for
-  following her varies from 43 to 58 minutes over eight seeds); hove to astern of the cutter the
+  following her varies from 42 to 56 minutes over eight seeds); hove to astern of the cutter the
   frigate can keep 1¼ knots of way, so the recalled cutter is slow to come alongside (`npm start
-  boat` at seed 1). Both are in the boat ahead's entry in the handoff log.
-- **Proposed and not built** (no go-ahead): the watch on vessels (`the-watch-on-vessels.md`: a
-  course and speed kept for every vessel in sight, and the master's sail work passed from one
-  speed order to the next; it follows the user's hoy session of 2026-12-07 and lists four more
-  faults of the speed keeper it does not mend); a second pass over the engine's speed, small savings
+  boat` at seed 1). Both are in the boat ahead's entry in the handoff log. Four faults of the
+  master's speed keeper, found in the user's hoy session of 2026-12-07 (`the-watch-on-vessels.md`,
+  "What this plan does not mend", and a fifth under "Found and not mended"): they want a plan of
+  their own, not yet written.
+- **Proposed and not built** (no go-ahead): a second pass over the engine's speed, small savings
   in tests, and another look at the allowances made for a loaded machine (the entry "the test
   suite made quick").
 - **After that:** milestone 2, "two ships and the gun" (`roadmap.md`): settle the enemy's class

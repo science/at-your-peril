@@ -325,10 +325,10 @@ ${more("boarding.md")}`,
 
 Name the vessel (the hoy), or say "her": the vessel being boarded, else the one kept station on,
 else the only vessel in sight. If "her" could be more than one, or you name a vessel he cannot
-see, he names those in sight: "Which vessel, sir, the hoy or the cutter?" The master judges her
-course and speed by eye over a minute or so ("I make the hoy four knots, sir, steering W"), then
-makes or shortens sail by his table to the plan that gives the speed (whole sails before reefs,
-and he says so), and shivers topsails and lets fly sheets for the rest.
+see, he names those in sight: "Which vessel, sir, the hoy or the cutter?" The watch follows
+every vessel in sight (help watch), so as a rule he has her course and speed already and says
+them with the order ("I make her four knots, steering W"). He makes or shortens sail by his table
+to the plan that gives the speed (whole sails before reefs, and he says so), and spills the rest.
 
   match speed with the hoy    a sail order: he keeps her where she is, fore and aft, and the
                               helm stays yours. Steer toward her and you close on one bearing
@@ -370,6 +370,42 @@ ${more("station-keeping.md")}`,
       orders: ["match speed with the hoy", "match course with the hoy", "match course and speed with the hoy", "steer her course", "give us a knot on the hoy", "half a knot slower than her", "make four knots", "keep station two cables astern of the hoy", "follow the hoy", "follow her motions", "keep station on her lee beam, half a cable off",
         "close on the hoy at a knot until a cable off", "chase the hoy", "separate from the hoy at 1 knot until 3 cables off", "draw off from her"],
     },
+  },
+  {
+    id: "watch", title: "The watch on vessels", aliases: ["lookout", "lookouts", "vessel", "vessels", "figure", "fix", "reckoning"],
+    summary: "what the watch makes of each vessel in sight: her course and speed, and how soon",
+    guide: "station-keeping.md",
+    body: `THE WATCH ON VESSELS
+
+The watch follows every vessel in sight from the moment she is seen, whether or not any order is
+about her. The lookouts see her; the deck takes her bearing and range every few seconds and works
+her course and speed from them; the master says the figure.
+
+  what do you make of the hoy?
+                              a question, not an order: how she bears, how far off, and the
+                              figure. "The hoy bears W by N, right ahead, 2 cables off, sir. I
+                              make her four knots, steering W by N." Also "where is the hoy",
+                              "how does the hoy bear", "how fast is she going", "what is her
+                              course and speed"
+
+How it goes:
+  - A first figure takes 45 seconds of watching within seven cables, a minute at a mile, a
+    minute and three quarters at two miles, about two and a half minutes at three. Asked sooner,
+    he says how long: "I shall have her course and speed in half a minute."
+  - An order about a vessel (help station) is answered with her figure: "Match the hoy's speed,
+    aye aye, sir. I make her four knots, steering W by N." Before there is a figure the order is
+    taken all the same: he says the wait, and acts when he has her.
+  - He does not give the same figure twice within two minutes. Changed by more than a quarter of
+    a knot, or by a point of course, he says it again.
+  - The figure lags when she turns or changes speed: it is a straight track through the last
+    minute and a half of sightings, and more when she is far off.
+  - A vessel lost from sight, or made fast alongside, is dropped. Seen again, the watch on her
+    begins again from nothing.
+  - One speed order after another (her speed, a knot over it, a speed of our own, in any order):
+    he goes on from the sails as he has them spilled, and judges the new speed at once. Your own
+    sail order ("set topsails", "fill the sails") still takes the sails back: he fills them.
+${more("station-keeping.md")}`,
+    examples: { commands: ["what do you make of the hoy?", "where is the hoy", "how does the hoy bear", "how fast is she going", "what is her course and speed"] },
   },
   {
     id: "boats", title: "The ship's boats", aliases: ["boat", "cutter", "hoist", "hoisting", "stove", "away", "recall"],

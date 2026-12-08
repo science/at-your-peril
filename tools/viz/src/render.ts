@@ -28,6 +28,8 @@ export interface Layers {
   station?: boolean;
   /** Signal hoists: each vessel's flags beside her (absent in older saved settings: drawn). */
   signals?: boolean;
+  /** The watch on every vessel in sight: where it puts her and her way, or how long until it has a figure (absent in older saved settings: drawn). */
+  watch?: boolean;
 }
 
 export interface View {
@@ -166,6 +168,13 @@ export function draw(s: Scene, d: DrawInput): void {
   if (L.station !== false && ship.station) drawStation(s, c, ship, ship.station, view);
   // Steering her course: his reckoning of her, unless the station kept on the same vessel has drawn it.
   if (L.station !== false && ship.herCourse?.estimate && ship.station?.vessel !== ship.herCourse.vessel) drawEstimate(s, c, ship.herCourse.name, ship.herCourse.estimate, view);
+  // The watch on every vessel in sight: its figure for her beside her true place, unless an order about her has drawn it.
+  if (L.watch !== false) for (const v of ship.watch ?? []) {
+    const drawn = L.station !== false && (ship.station?.vessel === v.vessel || ship.herCourse?.vessel === v.vessel);
+    if (v.estimate) { if (!drawn) drawEstimate(s, c, v.name, v.estimate, view, "watch"); continue; }
+    const her = frame.objects?.find((o) => o.id === v.vessel)?.pose ?? frame.ships.find((o) => o.id === v.vessel)?.pose;
+    if (her) { const p = worldToScreen(c, her); label(s, `watch: a figure in ${Math.ceil(v.wait)} s`, p.x + 12, p.y - 26, COLORS.station, 10); }
+  }
   if (L.events) drawEvents(s.world, c, d.events);
 
   const ds = shipDrawScale(c.scale, ship.dims.lwl, view.scaleMode);
@@ -594,12 +603,12 @@ function drawStation(s: Scene, c: Camera, ship: ShipFrame, st: NonNullable<ShipF
   if (st.estimate) drawEstimate(s, c, st.name, st.estimate, view);
 }
 
-/** The master's reckoning of a vessel: a ring where he puts her, and her way as he makes it. */
-function drawEstimate(s: Scene, c: Camera, name: string, est: NonNullable<NonNullable<ShipFrame["station"]>["estimate"]>, view: View): void {
+/** The reckoning of a vessel (the master's, when an order is about her; otherwise the watch's): a ring where it puts her, and her way as it makes it. */
+function drawEstimate(s: Scene, c: Camera, name: string, est: NonNullable<NonNullable<ShipFrame["station"]>["estimate"]>, view: View, whose = "master"): void {
   const col = COLORS.station, e = worldToScreen(c, est);
   s.world.circle(e.x, e.y, 10).stroke({ width: 1.2, color: col, alpha: 0.6 });
   arrow(s.world, e, compassToScreen(est.course, c.rotation), est.speedKn * view.pxPerKnot, col, 1.5, 0.7);
-  label(s, `master: ${name} ${est.speedKn.toFixed(1)} kn`, e.x + 12, e.y - 26, col, 10);
+  label(s, `${whose}: ${name} ${est.speedKn.toFixed(1)} kn`, e.x + 12, e.y - 26, col, 10);
 }
 
 /** The master's reckoning: a dashed track (his guess at the gusts, not the truth), and a ring where it puts her very close aboard something. */

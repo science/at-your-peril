@@ -76,12 +76,37 @@ describe("the watch on vessels, in the user's session of the hoy", () => {
     expect(replies.get(409.5)).toMatch(/^Match the hoy's speed, aye aye, sir\. I make her .* knots?, steering /);
     // The second, after two orders for a speed of our own: he has her still.
     expect(replies.get(876.5)).toMatch(/^Match the hoy's speed, aye aye, sir\./);
-    expect(replies.get(876.5)).not.toMatch(/as soon as I have her/);
+    expect(replies.get(876.5)).not.toMatch(/I shall have her/);
     expect(ours(w).crew.watch.on.hoy?.est.ready).toBe(true);
 
     run(PAUSED);
     expect(kn()).toBeLessThan(5.0); // as played, 5.93
     run(1000);
     expect(most).toBeLessThan(5.3); // as played, 6.26
+  }, 120_000);
+
+  it("the short script: match her speed, a speed of our own, match her speed again; the second match is at the braces within 15 seconds", () => {
+    const s = createSession(SCENARIOS.hoy!.create(1), { autoPause: "off" });
+    const w = s.clock.world, me = ours(w);
+    const run = (t: number) => { while (w.t < t) { runTo(s.clock, Math.min(t, w.t + 1)); tick(s, 0); } };
+    const say = (line: string) => execute(s, line).join(" ");
+    // Up to the hoy as she slips, then down to topsails on her quarter.
+    for (const [t, line] of [[0, "beat to quarters"], [0, "set all sail she'll bear"], [3.5, "set course 240"], [378, "set course 225"], [408.5, "set topsails"]] as const) { run(t); say(line); }
+    run(463);
+    expect(say("match course and speed with the hoy")).toMatch(/I make her three and three quarters knots, steering W by N\.$/);
+    run(600);
+    const keeper = me.crew.station!.keeper;
+    // A speed of our own, a knot over hers: the same hands at the same braces.
+    expect(say("make five knots")).toMatch(/aye aye, sir/);
+    expect(me.crew.speed!.keeper).toBe(keeper);
+    run(720);
+    expect(toKnots(Math.hypot(me.ship.u, me.ship.v))).toBeGreaterThan(4.4); // she has gathered way on the hoy
+    // Her speed again. He has her figure and says it (she has gathered her way since he last did); he goes on from the sails as they are.
+    const rung = keeper.rung, spilled = JSON.stringify(me.ship.trim);
+    expect(say("match her speed")).toBe("Match the hoy's speed, aye aye, sir. I make her four knots, steering W by N.");
+    expect(me.crew.station!.keeper).toBe(keeper);
+    expect(JSON.stringify(me.ship.trim)).toBe(spilled);
+    run(w.t + 15);
+    expect(keeper.rung).toBeGreaterThan(rung); // more sail spilled, in the hands' ten seconds and a little
   }, 120_000);
 });

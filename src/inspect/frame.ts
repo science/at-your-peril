@@ -41,7 +41,7 @@ import type { Pt } from "../core/shapes.ts";
 import type { StationMode, StationTask } from "../crew/station.ts";
 import { alongsideStage, type AlongsidePhase, type AlongsideTask } from "../crew/alongside.ts";
 import type { CourseTask } from "../crew/match-course.ts";
-import type { VesselEstimate } from "../crew/estimate.ts";
+import { fixIn, type VesselEstimate } from "../crew/estimate.ts";
 import { trackedVessel } from "../orders/tracked.ts";
 import { legRay, waypoint } from "../exercise/course.ts";
 import { markStation, STATION } from "../exercise/exercise.ts";
@@ -465,6 +465,11 @@ export interface ShipFrame {
    */
   herCourse?: HerCourseFrame | null;
   /**
+   * The watch kept on every vessel in sight, whether or not any order is about her (added
+   * 2026-12-07; absent in older recordings): see `WatchFrame`.
+   */
+  watch?: WatchFrame[];
+  /**
    * Laying a vessel aboard, or keeping her alongside (added 2026-12-06; absent when he is not): the
    * side of her he takes, the stage he is at, how far the frigate lies astern of his place abreast of
    * her (m; less than 0, ahead), the gap rail to rail (m), and his spill ladder.
@@ -485,6 +490,19 @@ export interface AlongsideFrame {
 }
 
 type EstimateFrame = { x: number; y: number; east: number; north: number; speedKn: number; course: number };
+
+/**
+ * The watch on one vessel in sight (docs/design/the-watch-on-vessels.md): whether there is a figure
+ * for her yet, the time still wanted for one (s; 0 once there is), and the figure carried on to
+ * now: compare it with her true place and way in `objects` or `ships`.
+ */
+export interface WatchFrame {
+  vessel: string;
+  name: string;
+  fix: boolean;
+  wait: number;
+  estimate: EstimateFrame | null;
+}
 
 export interface HerCourseFrame {
   vessel: string;
@@ -746,6 +764,7 @@ function shipFrame(world: World, v: Vessel): ShipFrame {
     captain: isOurs(world, v) ? perceive(world) : null,
     station: stationFrame(world, crew.station),
     herCourse: herCourseFrame(world, crew.herCourse),
+    watch: watchFrame(world, v),
     ...(crew.task?.kind === "alongside" ? { alongside: alongsideFrame(world, crew.task, ship) } : {}),
     ...(crew.speed ? { speedKept: { kn: crew.speed.kn, spill: { rung: crew.speed.keeper.rung, of: crew.speed.keeper.ladder.length, pending: crew.speed.keeper.pending !== null }, cannot: crew.speed.keeper.cannot } } : {}),
   };
@@ -770,6 +789,16 @@ function estimateFrame(e: VesselEstimate | undefined, t: number): EstimateFrame 
   return e?.ready && last
     ? { x: e.x! + e.east! * (t - last.t), y: e.y! + e.north! * (t - last.t), east: e.east!, north: e.north!, speedKn: toKnots(e.speed!), course: e.course! }
     : null;
+}
+
+function watchFrame(world: World, v: Vessel): WatchFrame[] {
+  const watch = v.crew.watch;
+  return Object.values(watch.on).flatMap((r) => {
+    const her = trackedVessel(world, r.vessel);
+    if (!her) return [];
+    const estimate = estimateFrame(r.est, watch.t);
+    return [{ vessel: r.vessel, name: her.name, fix: estimate !== null, wait: fixIn(r.est, Math.hypot(her.x - v.ship.x, her.y - v.ship.y)), estimate }];
+  });
 }
 
 function herCourseFrame(world: World, task: CourseTask | null): HerCourseFrame | null {

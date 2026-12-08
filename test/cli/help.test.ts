@@ -73,7 +73,7 @@ describe("the help's examples work", () => {
 
   it("every example session command runs without 'I don't understand'", () => {
     for (const t of HELP_TOPICS) for (const c of t.examples.commands ?? []) {
-      const s = trial();
+      const s = t.id === "watch" ? createSession(SCENARIOS.hoy!.create(1, { par: false }), { scenario: "hoy", seed: 1 }) : trial(); // the questions about a vessel want a vessel
       if (t.id === "dev") execute(s, "dev on");
       const out = execute(s, c).join("\n");
       expect(out, `${t.id}: "${c}"`).not.toMatch(/I don't understand|No help on/);

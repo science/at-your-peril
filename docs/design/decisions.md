@@ -3,6 +3,35 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-07 (the watch on vessels, built: the user's four answers, and what building it settled)
+
+`the-watch-on-vessels.md`, V0 to V6, with its As built section.
+
+- **The user's answers, yes to all four recommendations:** the lookouts see and hail, the deck
+  works the figure and the master speaks it, by one standing watch; an order given before there
+  is a figure is taken and held, with the time said, not refused; a figure is given when it is
+  good to a quarter of a knot; the hand-over of the master's sail work from one speed order to
+  the next is part of this plan.
+- **Close aboard the first figure still takes 45 seconds.** "Good to a quarter of a knot, 19
+  times in 20" allows about 25 seconds within a cable. Built so, the master touched the cutter in
+  his own par run and three station tests left their tolerances: a quarter of a knot matters most
+  where the vessel is nearest. Within seven cables the span is 45 seconds; beyond, it grows with
+  the range (60 s at a mile, 145 s at three miles).
+- **He does not say the same figure twice within two minutes,** unless it has changed by a
+  quarter of a knot or a point. Orders about one vessel come in quick succession, and each reply
+  would otherwise carry the same sentence.
+- **The hand-over is for speed orders only** (a speed of our own; matching a vessel, with or
+  without an amount over or under). A station the master cons begins with a keeper of its own.
+  The captain's own sail order still fills every sail the master spilled.
+- **A hand-over costs speed gained when more is asked,** and that is accepted for now. Filling
+  everything, as before, reaches a higher speed sooner and then overshoots it; going on from the
+  sails as they are gains it a rung at a time. Neither holds the speed asked. The cause is the
+  keeper judging by her acceleration (fault 5 of the plan), which belongs to the speed keeper's
+  plan. The hand-over was kept because it is what stopped the run-on in the user's session:
+  5.93 knots at the pause became 4.59, and the overrun of 70 m became none.
+- **The watch has its own help topic,** `help watch`. The topic `station` is at the 45 lines a
+  topic may have.
+
 ## 2026-12-07 (the watch on vessels: the user's decisions, ahead of the plan's go-ahead)
 
 From the user's session of the hoy that morning, in which the frigate ran on at 5.93 knots under
