@@ -215,7 +215,6 @@ function keepStationOrder(world: World, v: Vessel, order: Order, spec: Extract<O
     v.sailOrder = order;
     if (spec.gainKn !== undefined) st.gainKn = spec.gainKn;
     else delete st.gainKn;
-    delete st.ahead; // the distance he holds is the one he sees now
     askAnew(st.keeper); // and he judges the speed now asked at once, and looks once more at whether her sail suits it
     return order;
   }

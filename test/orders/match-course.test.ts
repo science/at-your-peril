@@ -136,11 +136,15 @@ describe("the order as the captain gives it", () => {
     issueOrders(w, c.specs);
     expect(ours(w).sailOrder?.spec.kind).toBe("keep-station");
     expect(ours(w).order?.spec.kind).toBe("match-course");
-    sail(w, 900);
+    const H = (110 * Math.PI) / 180;
+    const aheadOfHer = () => { const dx = ours(w).ship.x - hoy(w).x, dy = ours(w).ship.y - hoy(w).y; return dx * Math.sin(H) + dy * Math.cos(H); };
+    sail(w, 300);
+    const lay = aheadOfHer();
+    sail(w, 600);
     expect(Math.abs(norm180(ours(w).ship.heading - 110))).toBeLessThan(5);
-    // Abeam of her at the order, on her course at her speed: she is still abeam a quarter of an hour later.
-    const H = (110 * Math.PI) / 180, dx = ours(w).ship.x - hoy(w).x, dy = ours(w).ship.y - hoy(w).y;
-    expect(Math.abs(dx * Math.sin(H) + dy * Math.cos(H))).toBeLessThan(60);
+    // On her course at her speed, with no place on her held (the-con.md, K1): over ten minutes she slides along
+    // her side by no more than the watch's figure is out, eight metres a minute.
+    expect(Math.abs(aheadOfHer() - lay)).toBeLessThan(80);
   });
 
   it("a mark that is no vessel, or none in sight, is refused in the officer's words", () => {

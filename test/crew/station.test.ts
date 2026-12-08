@@ -57,17 +57,25 @@ const said = (r: Run, type: string) => r.events.filter((x) => x.e.type === type)
 const relKn = (r: Run) => toKnots(Math.hypot(Math.sin(rad(r.ship.heading)) * r.ship.u - Math.sin(rad(r.her.heading)) * r.her.kn * KNOT, Math.cos(rad(r.ship.heading)) * r.ship.u - Math.cos(rad(r.her.heading)) * r.her.kn * KNOT));
 
 describe("match her speed, the captain at the helm", () => {
-  it("abeam of her on the same course, she stays abeam", () => {
+  // Her speed and nothing more (the-con.md, K1): no place on her is held. Once she has her speed she slides
+  // along her side only as fast as the watch's figure is out, a quarter of a knot (eight metres a minute) at most.
+  it("abeam of her on the same course, she takes her speed and keeps it; he never touches the helm", () => {
     const r = setup({ x: 0, y: -150, heading: 90, kn: 4 }, { mode: "match", vessel: "hoy" });
-    run(r, 900);
-    expect(Math.abs(fromHer(r).ahead)).toBeLessThan(40);
-    expect(r.crew.helm.order).toMatchObject({ kind: "course", heading: 90 }); // he never touched the helm
+    run(r, 300);
+    const at = fromHer(r).ahead;
+    run(r, 600);
+    expect(Math.abs(fromHer(r).ahead - at)).toBeLessThan(80);
+    expect(Math.abs(toKnots(r.ship.u) - 4)).toBeLessThan(0.35);
+    expect(r.crew.helm.order).toMatchObject({ kind: "course", heading: 90 });
   });
 
-  it("two cables astern of her, the distance holds", () => {
+  it("two cables astern of her, the same: her speed, and no distance made up or held", () => {
     const r = setup({ x: 2 * CABLE, y: 0, heading: 90, kn: 4 }, { mode: "match", vessel: "hoy" });
-    run(r, 900);
-    expect(Math.abs(fromHer(r).ahead + 2 * CABLE)).toBeLessThan(40);
+    run(r, 300);
+    const at = fromHer(r).ahead;
+    run(r, 600);
+    expect(Math.abs(fromHer(r).ahead - at)).toBeLessThan(80);
+    expect(Math.abs(toKnots(r.ship.u) - 4)).toBeLessThan(0.35);
   });
 
   it("he tells the captain her speed once he has it, and only once", () => {

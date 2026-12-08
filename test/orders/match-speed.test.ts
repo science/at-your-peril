@@ -52,16 +52,39 @@ describe("match her speed from bare poles at 2.3 knots", () => {
     expect(isRoutine(said)).toBe(true);
   });
 
-  it("within four minutes she has the hoy's speed; within eight she is back where she lay from her, at her speed; and no reef was taken", () => {
+  it("within four minutes she has the hoy's speed, and holds it; the distance she lost getting there is not made up; and no reef was taken", () => {
     const r = beside();
-    expect(r.until(240).kn).toBeGreaterThan(3.5);
+    const four = r.until(240);
+    expect(four.kn).toBeGreaterThan(3.5);
     // Her distance from the hoy and her speed, each half minute from the seventh minute to the tenth.
     const settled = [420, 450, 480, 510, 540, 570, 600].map((t) => r.until(t));
-    for (const at of settled) expect(Math.abs(at.off), "within half a cable of where she lay").toBeLessThan(93);
     const mean = settled.reduce((sum, at) => sum + at.kn, 0) / settled.length;
-    expect(Math.abs(mean - 4)).toBeLessThan(0.5);
+    expect(Math.abs(mean - 4)).toBeLessThan(0.3);
+    // "Match her speed" is her speed and nothing more (the-con.md, K1): he does not chase the place she lay in.
+    // She dropped astern while she gathered way, and from the seventh minute to the tenth she neither gains nor loses much.
+    expect(four.off).toBeGreaterThan(60);
+    expect(settled.at(-1)!.off).toBeGreaterThan(four.off - 40);
+    expect(Math.abs(settled.at(-1)!.off - settled[0]!.off)).toBeLessThan(40);
     expect(r.reefed).toEqual([]);
     expect(sailFor(r).length).toBe(1);
+  });
+});
+
+describe("match her speed is her speed through the water, whatever we steer (the-con.md, K1)", () => {
+  it("steering three points off her course, the frigate takes the hoy's four knots, not the part of them that lies along our heading", () => {
+    const w = frigateAtSea({ preset: "topsails", windKn: 14, speedKn: 5, heading: COURSE + 33.75 });
+    issueOrder(w, { kind: "steer", heading: COURSE + 33.75 });
+    const me = ours(w).ship;
+    hoyUnderWay(w, { x: me.x + FWD.x * 30 - STBD.x * 80, y: me.y + FWD.y * 30 - STBD.y * 80, course: COURSE, kn: 4 });
+    issueOrder(w, { kind: "keep-station", target: "hoy", name: "the hoy", mode: "match" });
+    sail(w, 360);
+    const kn: number[] = [];
+    for (let i = 0; i < 12; i++) { sail(w, 10); kn.push(toKnots(ours(w).ship.u)); }
+    const mean = kn.reduce((a, b) => a + b, 0) / kn.length;
+    // Along our heading her four knots are 3.3: the old rule held that.
+    expect(mean).toBeGreaterThan(3.7);
+    expect(mean).toBeLessThan(4.3);
+    expect(ours(w).crew.station!.view.want).toBeCloseTo(4 * KNOT, 1);
   });
 });
 
@@ -80,13 +103,16 @@ describe("match her speed with plain sail being made, at 4.4 knots", () => {
     expect(ours(r.w).crew.sails.target).toBe("topsails");
   });
 
-  it("within four minutes she is within three quarters of a knot of the hoy; she has overrun her by no more than a cable, and drops back to her place at a knot", () => {
+  it("within four minutes she is within three quarters of a knot of the hoy; she has overrun her by no more than a cable, and does not drop back to the place she lay in", () => {
     const r = beside(making);
     const four = r.until(240);
     expect(Math.abs(four.kn - 4)).toBeLessThan(0.75);
     expect(four.off).toBeGreaterThan(-200); // the way she carried while the sail came in
+    expect(four.off).toBeLessThan(0); // she has run ahead of where she lay from the hoy
     const later = r.until(840);
-    expect(Math.abs(later.off)).toBeLessThan(93);
+    // Her speed, held: over ten minutes more she has not come back to that place (K1).
+    expect(later.off).toBeLessThan(four.off + 60);
+    expect(Math.abs(later.kn - 4)).toBeLessThan(0.4);
     expect(r.reefed).toEqual([]);
   });
 });

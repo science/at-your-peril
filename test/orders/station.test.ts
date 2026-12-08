@@ -25,14 +25,17 @@ const keep = (mode: "match" | "station" | "close" | "separate", extra: Partial<E
 const ahead = (w: World) => w.objects.find((o) => o.id === "hoy")!.x - ours(w).ship.x;
 
 describe("match her speed: a sail order, the helm left to the captain", () => {
-  it("runs alongside the helm order, and she stays abeam", () => {
+  it("runs alongside the helm order, and she keeps the hoy's speed (no place on her is held: the-con.md, K1)", () => {
     const w = at(0, -150);
     const helm = issueOrder(w, { kind: "steer", heading: 90 });
     const o = issueOrder(w, keep("match"));
     expect(ours(w).sailOrder).toBe(o);
     expect(ours(w).order).toBe(helm);
-    sail(w, 900);
-    expect(Math.abs(ahead(w))).toBeLessThan(40);
+    sail(w, 300);
+    const lay = ahead(w);
+    sail(w, 600);
+    // Ten minutes at her speed: she slides along her side by no more than the watch's figure is out, eight metres a minute.
+    expect(Math.abs(ahead(w) - lay)).toBeLessThan(80);
     expect(o.status).toBe("active"); // a standing order
   });
 
