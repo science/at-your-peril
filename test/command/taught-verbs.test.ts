@@ -87,9 +87,9 @@ describe("the model's fields for the same orders", () => {
 
   const blank = { course_kind: null, degrees: null, tack: null, preset: null, sail_work: null, sails: null, bearing: null, distance_nm: null, mark: null, side: null,
     station_mode: null, rate_kn: null, until_words: null, station_part: null, station_side: null, station_range_words: null,
-    with_speed: false };
+    with_speed: false, detail_words: "" };
   const one = (o: Partial<ModelOutput["orders"][number]> & { kind: ModelOutput["orders"][number]["kind"] }) =>
-    toReply({ kind: "directive", clarify_about: null, words: "", orders: [{ ...blank, ...o }] });
+    toReply({ kind: "directive", clarify_about: null, reason: "none", words: "", orders: [{ ...blank, ...o }] });
   const intent = (i: unknown) => ({ kind: "directive", directive: { intent: i } });
 
   it("match-course, keep-speed, a gain, her side by the wind", () => {

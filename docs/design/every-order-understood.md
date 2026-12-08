@@ -501,3 +501,34 @@ lieutenant's inquiry (finding kind `run-out`), whose proposal is the `OrderSpec`
 - `test/command/deck-jev.test.ts` with stubbed answers; `coverage.test.ts` now checks a Jev verb
   for every kind (excepting `ask`, the con's questions, built for the lexicon alone, and
   `shift-sail`, which Jev names as `make_sail`).
+
+### O5 (2026-12-07)
+
+- **The model's kinds.** 25 deck kinds in the model's schema (`DECK_KEYS` in `src/command/model.ts`), one
+  for each of Jev's deck verbs, hyphenated (`beat-to-quarters`, `run-out-guns`, `fire-broadside`, ...);
+  `kindOf` maps each to its order (`quarters`, `guns`, `fire`, ...), and a `clarify_about` naming one
+  asks about that order.
+- **One new field, not nullable:** `detail_words`, the captain's own words for a side, a shot, fresh
+  powder, hull or rigging, a boat or the sails, read by the same slot finders as Jev's tier
+  (`deckIntent`). A target or vessel comes back in `mark`. The API's limit of 16 union-typed fields
+  is untouched.
+- **Refusals written in code.** The model returns a `reason` (`question`, `greeting`, `negated`,
+  `not-an-order`, `not-understood`, or `none`), and `refusal()` writes the officer's answer from
+  `REFUSALS`. A greeting may be returned in the model's words if they are short and hold no figure;
+  otherwise "Sir.". So no fact, officer or promise the model invents reaches the player in a
+  refusal. Its questions back (`clarify`) are still in its words.
+- **Prompt.** Gunnery, signals and the boarders are no longer named as not orders; a section lists
+  the orders on deck; spilling some sails and keeping others drawing is a sail plan; the guns never
+  fire on our own boats.
+- **Fixture.** Model lines for eight deck groups, two compounds (quarters, cast loose and run out
+  to starboard; heave to and hoist out the cutter) and two traps ("tell the gunner to look to his
+  breechings", "don't let a man fire until I give the word"). The model read "beat to quarters, and
+  once the guns are cast loose run them out to starboard" as three orders, the cast-loose step
+  included: the expectation was changed to match, as that reading is right.
+- **Live re-record** (Jev and the model together, as the new model lines go through Jev first):
+  lexicon 664 right; Jev 166 right, 5 asked, 0 wrong; model 27 right, 1 asked, 0 wrong.
+- **Dropped:** the trap "fire the cutter". Jev now knows the boat orders and asks "send the boat
+  away, or hoist out the boat?" instead of refusing it. The question is harmless, and a rule made
+  only to refuse it was not worth adding.
+- `test/command/model.test.ts` covers the deck kinds and the refusals; `coverage.test.ts` checks a
+  model kind for every order (`MODEL_INTENT_KINDS`), with the same two exceptions as Jev.

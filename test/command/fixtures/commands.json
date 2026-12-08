@@ -2453,11 +2453,13 @@
         "good morning, Mr Hale",
         "very well",
         "don't fire as they bear",
-        "do not run out the guns",
-        "fire the cutter"
+        "do not run out the guns"
       ],
       "jev": [],
-      "model": []
+      "model": [
+        "tell the gunner to look to his breechings",
+        "don't let a man fire until I give the word"
+      ]
     },
     {
       "id": "quarters-to",
@@ -2486,7 +2488,9 @@
         "send the hands to their quarters",
         "get the ship cleared for action"
       ],
-      "model": []
+      "model": [
+        "clear the decks, gentlemen, we may have a fight on our hands"
+      ]
     },
     {
       "id": "quarters-retreat",
@@ -2604,7 +2608,9 @@
       "jev": [
         "get the starboard guns out"
       ],
-      "model": []
+      "model": [
+        "open the starboard ports and haul the guns up to them"
+      ]
     },
     {
       "id": "guns-run-out-larboard",
@@ -2852,7 +2858,9 @@
         "the powder in the guns is damp, reload them",
         "change the charges for fresh ones"
       ],
-      "model": []
+      "model": [
+        "those charges have been in since the forenoon watch; draw them and give me new powder"
+      ]
     },
     {
       "id": "fire-as-they-bear",
@@ -2910,7 +2918,9 @@
       "jev": [
         "engage the hoy with the guns as they bear"
       ],
-      "model": []
+      "model": [
+        "as soon as the guns will reach the hoy, start firing, each in its turn"
+      ]
     },
     {
       "id": "fire-broadside",
@@ -2952,7 +2962,9 @@
         "give her the starboard broadside"
       ],
       "jev": [],
-      "model": []
+      "model": [
+        "give them the whole starboard battery at once"
+      ]
     },
     {
       "id": "fire-broadside-larboard",
@@ -3060,7 +3072,9 @@
       "jev": [
         "no more firing"
       ],
-      "model": []
+      "model": [
+        "hold your fire, all of you, that's enough"
+      ]
     },
     {
       "id": "grapple",
@@ -3280,7 +3294,9 @@
       "jev": [
         "signal the cutter to return to the ship"
       ],
-      "model": []
+      "model": [
+        "bring the cutter back to us"
+      ]
     },
     {
       "id": "signal-answer",
@@ -3357,7 +3373,9 @@
       "jev": [
         "how is the hoy getting on?"
       ],
-      "model": []
+      "model": [
+        "how far off is the hoy now, and which way is she heading?"
+      ]
     },
     {
       "id": "trim-shiver-main",
@@ -3557,6 +3575,61 @@
         "fire"
       ],
       "model": []
+    },
+    {
+      "id": "then-quarters-run-out-starboard",
+      "section": "compound",
+      "status": "active",
+      "canonical": "beat to quarters, cast loose, then run out the starboard guns",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "quarters",
+          "beat": "to"
+        },
+        "then": {
+          "intent": {
+            "kind": "guns",
+            "work": "cast-loose"
+          },
+          "then": {
+            "intent": {
+              "kind": "guns",
+              "work": "run-out",
+              "side": "starboard"
+            }
+          }
+        }
+      },
+      "lexicon": [],
+      "jev": [],
+      "model": [
+        "beat to quarters, and once the guns are cast loose run them out to starboard"
+      ]
+    },
+    {
+      "id": "then-heave-to-hoist-out",
+      "section": "compound",
+      "status": "active",
+      "canonical": "heave to, then hoist out the cutter",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "heave-to"
+        },
+        "then": {
+          "intent": {
+            "kind": "hoist",
+            "way": "out",
+            "boat": "first-cutter"
+          }
+        }
+      },
+      "lexicon": [],
+      "jev": [],
+      "model": [
+        "bring her to and get the cutter over the side"
+      ]
     }
   ]
 }

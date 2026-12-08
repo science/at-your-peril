@@ -7,7 +7,8 @@
  * it stays within what structured outputs accept and is easy to validate.
  */
 import { z } from "zod";
-import type { Intent, IntentKind } from "../orders/directive.ts";
+import type { DeckKind, Intent, IntentKind } from "../orders/directive.ts";
+import { findAim, findBoat, findFresh, findGunSide, findShot, findTrimGroups } from "./deck-lexicon.ts";
 import { herVessel, type ParseContext } from "./context.ts";
 import type { Reply } from "./reply.ts";
 import { canonicalSails } from "../ship/groups.ts";
@@ -18,8 +19,34 @@ export interface ModelInterpreter {
   interpret(line: string, ctx: ParseContext): Promise<Reply>;
 }
 
-const KINDS = ["steer", "full-and-by", "tack", "wear", "heave-to", "make-sail", "handle-sail", "carry-sail", "beat-to", "sail-course", "round", "make-for",
+const SAILING_KINDS = ["steer", "full-and-by", "tack", "wear", "heave-to", "make-sail", "handle-sail", "carry-sail", "beat-to", "sail-course", "round", "make-for",
   "bring-to", "keep-station", "match-course", "keep-speed", "lay-aboard", "belay"] as const satisfies readonly IntentKind[];
+/**
+ * The orders on deck (every-order-understood.md, O5), one kind for each closed value, as Jev's verbs
+ * are, so that no field is added for them: their open values (a side, a shot, a boat, the sails, fresh
+ * powder) come back in `detail_words`, in the captain's words, and are read by the deck reader's slot
+ * finders; a target or vessel in `mark`.
+ */
+const DECK_KEYS = ["beat-to-quarters", "beat-retreat", "cast-loose-guns", "run-out-guns", "secure-guns", "load-guns", "fire-as-they-bear", "fire-broadside",
+  "aim-guns", "cease-fire", "grapple", "cast-off-grapnels", "boarders-away", "muster-boarders", "hoist-out-boat", "hoist-in-boat", "send-boat-away",
+  "recall-boat", "answer-signal", "ask-repeat", "make-of", "shiver-sails", "fill-sails", "back-sails", "spill-sails"] as const;
+type DeckModelKind = (typeof DECK_KEYS)[number];
+const DECK_MODEL_KINDS: Record<DeckModelKind, DeckKind> = {
+  "beat-to-quarters": "quarters", "beat-retreat": "quarters", "cast-loose-guns": "guns", "run-out-guns": "guns", "secure-guns": "guns", "load-guns": "load",
+  "fire-as-they-bear": "fire", "fire-broadside": "fire", "aim-guns": "aim", "cease-fire": "cease-fire", grapple: "grapple", "cast-off-grapnels": "cast-off",
+  "boarders-away": "boarders", "muster-boarders": "boarders", "hoist-out-boat": "hoist", "hoist-in-boat": "hoist", "send-boat-away": "boat", "recall-boat": "boat",
+  "answer-signal": "signal", "ask-repeat": "signal", "make-of": "make-of", "shiver-sails": "trim-sail", "fill-sails": "trim-sail", "back-sails": "trim-sail",
+  "spill-sails": "trim-sail",
+};
+const KINDS = [...SAILING_KINDS, ...DECK_KEYS] as const;
+/** The order kind a model kind names: a sailing kind is its own, a deck kind the order it is one of. */
+const kindOf = (k: string): IntentKind => (DECK_MODEL_KINDS as Record<string, DeckKind>)[k] ?? (k as IntentKind);
+
+/** Every kind of order the model can name (test/command/coverage.test.ts). */
+export const MODEL_INTENT_KINDS: ReadonlySet<IntentKind> = new Set(KINDS.map(kindOf));
+
+/** Why the words are no order: the officer's answer is written in code from this (every-order-understood.md, section 2). */
+const REASONS = ["none", "question", "greeting", "negated", "not-an-order", "not-understood"] as const;
 const SIDE = z.enum(["larboard", "starboard"]).nullable();
 
 const OrderSchema = z.object({
@@ -44,12 +71,16 @@ const OrderSchema = z.object({
   // here already (test/command/taught-verbs.test.ts). So the newer orders share fields: rate_kn
   // holds a speed, station_side her side by the wind.
   with_speed: z.boolean(),
+  // The captain's own words for an order on deck's values ("starboard", "grape", "the launch", "fresh powder"), or "".
+  detail_words: z.string(),
 });
 
 export const ModelOutputSchema = z.object({
   kind: z.enum(["directive", "clarify", "no-order"]),
   orders: z.array(OrderSchema),
   clarify_about: z.enum(KINDS).nullable(),
+  // Not nullable: an enum with "none" is no union type, and adds nothing to the API's count.
+  reason: z.enum(REASONS),
   words: z.string(),
 });
 
@@ -62,10 +93,10 @@ export const SYSTEM_PROMPT = `You interpret orders given by the captain of a Roy
 Return one of:
 - kind "directive": the captain gave one or more orders. Put them in "orders" in the sequence they are to be carried out ("tack, then make for No. 1" is two orders).
 - kind "clarify": the captain gave an order but left out something the officers need (which mark, what course, what sail), or it could mean two different orders. Set "clarify_about" to the order kind, and put the officer's short question in "words".
-- kind "no-order": the words are not one of the orders below: a question, a greeting or remark, an order NOT to do something, or an order of a kind not listed (gunnery, attacking or engaging an enemy, the crew, signals, meals). "Attack her" or "engage her" is a "no-order", even with a vessel in sight.
-Always put the officer's short reply, in period voice, in "words". The officer knows nothing you are not told here: never state a fact about the ship, the wind, the sea, the enemy or the crew, and never say that anything will be done for a "no-order". For a "no-order", say only that it is not an order the officer can carry out, or for a question, that the captain should ask it of the officer who keeps that reckoning; for a greeting, return it.
+- kind "no-order": the words are not one of the orders below: a question, a greeting or remark, an order NOT to do something, or an order of a kind not listed (attacking or engaging an enemy as a whole, the crew, meals). "Attack her" or "engage her" is a "no-order", even with a vessel in sight. Set "reason": "question" (a question, but not "what do you make of her?", which is the order "make-of"), "greeting" (a greeting or remark), "negated" (an order not to do something), "not-an-order" (an order of a kind not listed), or "not-understood" (words you cannot make out). For every other kind, "reason" is "none".
+For a "clarify", put the officer's short question, in period voice, in "words". The officer knows nothing you are not told here: never state a fact about the ship, the wind, the sea, the enemy or the crew. For a "no-order", "words" is used only for a greeting: return it in kind, in a few words, and promise nothing; otherwise leave "words" empty.
 
-The order kinds and their fields (set every field not used to null, and with_speed to false):
+The order kinds and their fields (set every field not used to null, with_speed to false, and detail_words to ""):
 - "steer": course_kind and degrees, and distance_nm if the captain gives a distance to run on the course ("steer ESE for 9.3 cables"), else null. A cable is a tenth of a nautical mile, so 9.3 cables is 0.93.
   - course_kind "absolute": degrees true (0 = north, 90 = east). Compass points are 11.25 degrees each: NNE 22.5, NE 45, NW by N 326.25; "a quarter north" adds or subtracts 2.8125 towards north, "half" 5.625.
   - course_kind "relative": a turn from the present heading, + to starboard (right), - to larboard (port, left). "Two points to starboard" is +22.5.
@@ -88,8 +119,22 @@ The order kinds and their fields (set every field not used to null, and with_spe
   - "separate": open the distance, draw off, let her draw ahead; rate_kn and until_words as for "close".
 - "match-course": steer the same course as a vessel, parallel to her, as she alters it ("match course with the hoy", "sail parallel to her"); mark is the vessel's id; with_speed true if her speed is to be matched as well ("match her course and speed"). A compass course is "steer", not this.
 - "keep-speed": hold a speed of our own through the water, the officers making and shortening sail for it, with no vessel named ("make four knots", "slow to three knots"); rate_kn the knots.
-- "lay-aboard": bring the ship right alongside a vessel so that she can be grappled ("lay her aboard", "come alongside the hoy"); mark is the vessel's id; side is the side of HER that we come alongside, if said: "on her starboard side" is side "starboard"; "starboard side to" means our starboard side against her, so side "larboard". If her side is named by the wind ("on her weather side", "to leeward of her"), set station_side "weather" or "lee" and leave side null. Preparing, mustering or sending the boarders ("prepare boarders", "stand by to board") is not this order: it is a "no-order".
+- "lay-aboard": bring the ship right alongside a vessel so that she can be grappled ("lay her aboard", "come alongside the hoy"); mark is the vessel's id; side is the side of HER that we come alongside, if said: "on her starboard side" is side "starboard"; "starboard side to" means our starboard side against her, so side "larboard". If her side is named by the wind ("on her weather side", "to leeward of her"), set station_side "weather" or "lee" and leave side null. Preparing, mustering or sending the boarders ("prepare boarders", "stand by to board") is not this order: it is "muster-boarders" or "boarders-away".
 - "belay": cancel the last order.
+
+The orders on deck, carried out alongside the helm and sail orders. For these, put in detail_words the captain's own words for a side ("starboard", "larboard"), a shot ("grape", "double shot", "chain"), fresh powder ("fresh powder"), her hull or rigging, a boat ("the launch", "the cutter") or the sails ("the main topsail", "the topsails"), as he said them, or "" if he named none; mark is the target or vessel named, by its id, else null.
+- "beat-to-quarters" (beat to quarters, clear for action), "beat-retreat" (beat the retreat, stand the men down from quarters).
+- "cast-loose-guns", "run-out-guns" (open the ports and haul the guns out), "secure-guns" (run them in and lash them): a side in detail_words if named.
+- "load-guns": load the guns; a shot, a side, or fresh powder ("draw the charges and reload with fresh powder") in detail_words.
+- "fire-as-they-bear": each gun fires as it bears ("fire as they bear", "open fire", "fire on the cask"); mark is the target if named.
+- "fire-broadside": every ready gun of a side fires together, once; a side in detail_words; mark is the target if named.
+- "aim-guns": "hull" or "rigging" (her masts, spars, sails) in detail_words. "cease-fire": stop firing.
+- "grapple" (throw the grapnels), "cast-off-grapnels" (let go the grapnels), "boarders-away" (send the boarders across), "muster-boarders" (make the boarders ready, not yet sent).
+- "hoist-out-boat", "hoist-in-boat", "send-boat-away" (send a boat in the water away under her officer), "recall-boat": the boat in detail_words.
+- "answer-signal" (answer a boat's signal), "ask-repeat" (ask her to repeat a signal).
+- "make-of": the captain asks what the officers make of a vessel, her bearing, distance, course or speed ("what do you make of the hoy?"); mark is the vessel's id ("her" is the vessel the situation says for "her").
+- "shiver-sails", "fill-sails", "back-sails" (one topsail at a time), "spill-sails" (every sail at once): the sails in detail_words. Spilling some sails and keeping others drawing ("spill everything but the topsails") names a sail plan: it is "make-sail".
+The guns fire only on a vessel or mark listed in the situation, never on our own boats: "fire the cutter" is a "no-order" (reason "not-an-order").
 
 Only name marks and sail plans listed in the situation. If the captain names a mark that is not listed, or one that fits several, return "clarify".
 "Her", with no vessel named, means the vessel the situation says. If the situation says no vessel for "her", or the vessel named is not listed as a vessel in sight, return "clarify" with clarify_about the order kind, and in "words" ask which vessel, naming every vessel in sight by its name: "Which vessel, sir, the hoy or the cutter?", or with one in sight "Which vessel, sir? I see only the hoy."
@@ -161,16 +206,81 @@ function toIntent(o: Order): Intent | { missing: IntentKind } {
       if (!need(o.mark)) return { missing: "lay-aboard" };
       if (o.side) return { kind: "lay-aboard", target: o.mark, side: o.side };
       return o.station_side === "lee" || o.station_side === "weather" ? { kind: "lay-aboard", target: o.mark, of: o.station_side } : { kind: "lay-aboard", target: o.mark };
-    default: return { kind: o.kind };
+    case "tack": case "wear": case "heave-to": case "sail-course": case "carry-sail": case "belay": return { kind: o.kind };
+    default: return deckIntent(o);
   }
+}
+
+/** An order on deck from the model: its values read from detail_words by the deck reader's slot finders. */
+function deckIntent(o: Order): Intent | { missing: IntentKind } {
+  const words = normalise(o.detail_words ?? "").text;
+  const side = findGunSide(words);
+  const sided = <T extends Intent>(i: T): T => (side ? { ...i, side } : i);
+  const boat = findBoat(words) ?? "first-cutter";
+  const groups = findTrimGroups(words);
+  switch (o.kind as DeckModelKind) {
+    case "beat-to-quarters": return { kind: "quarters", beat: "to" };
+    case "beat-retreat": return { kind: "quarters", beat: "retreat" };
+    case "cast-loose-guns": return sided({ kind: "guns", work: "cast-loose" });
+    case "run-out-guns": return sided({ kind: "guns", work: "run-out" });
+    case "secure-guns": return sided({ kind: "guns", work: "secure" });
+    case "load-guns": {
+      if (findFresh(words)) return sided({ kind: "load", fresh: true });
+      const shot = findShot(words);
+      return sided(shot ? { kind: "load", shot } : { kind: "load" });
+    }
+    case "fire-as-they-bear": return o.mark ? { kind: "fire", how: "as-they-bear", target: o.mark } : { kind: "fire", how: "as-they-bear" };
+    case "fire-broadside": return sided(o.mark ? { kind: "fire", how: "broadside", target: o.mark } : { kind: "fire", how: "broadside" });
+    case "aim-guns": {
+      const aim = findAim(words);
+      return aim ? { kind: "aim", aim } : { missing: "aim" };
+    }
+    case "cease-fire": return { kind: "cease-fire" };
+    case "grapple": return { kind: "grapple" };
+    case "cast-off-grapnels": return { kind: "cast-off" };
+    case "boarders-away": return { kind: "boarders", what: "away" };
+    case "muster-boarders": return { kind: "boarders", what: "muster" };
+    case "hoist-out-boat": return { kind: "hoist", way: "out", boat };
+    case "hoist-in-boat": return { kind: "hoist", way: "in", boat };
+    case "send-boat-away": return { kind: "boat", what: "away", boat };
+    case "recall-boat": return { kind: "boat", what: "recall", boat };
+    case "answer-signal": return { kind: "signal", what: "answer" };
+    case "ask-repeat": return { kind: "signal", what: "repeat" };
+    case "make-of": return o.mark ? { kind: "make-of", vessel: o.mark } : { missing: "make-of" };
+    case "spill-sails": return { kind: "trim-sail", work: "spill" };
+    case "fill-sails": return groups ? { kind: "trim-sail", work: "fill", groups } : { kind: "trim-sail", work: "fill" };
+    case "shiver-sails": return groups ? { kind: "trim-sail", work: "shiver", groups } : { missing: "trim-sail" };
+    case "back-sails": {
+      const one = groups?.filter((g) => g !== "spanker");
+      return one?.length === 1 ? { kind: "trim-sail", work: "back", groups: one } : { missing: "trim-sail" };
+    }
+  }
+}
+
+/**
+ * The officer's answer to words that are no order, written in code from the model's reason, so that
+ * no officer, fact or promise the model invents reaches the player (every-order-understood.md,
+ * section 2). A greeting may be returned in kind, in a few words.
+ */
+const REFUSALS: Record<Exclude<(typeof REASONS)[number], "greeting">, string> = {
+  none: "Begging your pardon, sir, that is not an order I can carry out from the quarterdeck.",
+  question: "You'd best ask that of the officer who keeps that reckoning, sir.",
+  negated: "Very good, sir.",
+  "not-an-order": "Begging your pardon, sir, that is not an order I can carry out from the quarterdeck.",
+  "not-understood": "Beg pardon, sir? I don't follow.",
+};
+function refusal(out: ModelOutput): string {
+  if (out.reason !== "greeting") return REFUSALS[out.reason];
+  const words = out.words.trim();
+  return words && words.length <= 60 && !/\d/.test(words) ? words : "Sir.";
 }
 
 /** The model's output as a Reply. */
 export function toReply(out: ModelOutput): Reply {
-  if (out.kind === "no-order") return { kind: "no-order", message: out.words };
+  if (out.kind === "no-order") return { kind: "no-order", message: refusal(out) };
   if (out.kind === "clarify" || out.orders.length === 0) {
     const r: Reply = { kind: "clarify", question: out.words || "Beg pardon, sir?" };
-    if (out.clarify_about) r.verb = out.clarify_about;
+    if (out.clarify_about) r.verb = kindOf(out.clarify_about);
     return r;
   }
   const intents = out.orders.map(toIntent);

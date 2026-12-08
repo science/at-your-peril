@@ -8,6 +8,7 @@ import { describe, expect, it } from "vitest";
 import type { IntentKind } from "../../src/orders/directive.ts";
 import { loadCorpus } from "./corpus.ts";
 import { VERB_KIND } from "../../src/command/decide.ts";
+import { MODEL_INTENT_KINDS } from "../../src/command/model.ts";
 
 /**
  * Kinds Jev does not name yet, each with the plan that owes it: the questions to the master about the
@@ -32,5 +33,6 @@ describe("every kind of order is in the parser", () => {
       expect(groups.flatMap((g) => g.lexicon).length, kind).toBeGreaterThan(0);
     });
     if (!NO_JEV_VERB.has(kind)) it(`${kind}: Jev has a verb for it`, () => expect(Object.values(VERB_KIND)).toContain(kind));
+    if (!NO_JEV_VERB.has(kind)) it(`${kind}: the model has a kind for it`, () => expect(MODEL_INTENT_KINDS.has(kind)).toBe(true));
   }
 });

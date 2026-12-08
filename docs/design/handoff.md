@@ -161,6 +161,9 @@ it once after the rebase, because where both sides changed the same lines both v
   of two (quarters or retreat, muster or away, as they bear or broadside) settled by the words
   (`settleFamily`). Jev recordings re-recorded live: 0 wrong. Tests:
   `test/command/deck-jev.test.ts`.
+  O5, the model: 25 deck kinds (`DECK_KEYS`, `kindOf`), one string field `detail_words` read by
+  the slot finders (`deckIntent`), and a `reason` from which `refusal()` writes every no-order
+  answer in code. Both tiers re-recorded live: 0 wrong.
 
 Gunnery (Part D) is the other work in hand: its steps as built are in the first entry under "The
 order of work" below.
