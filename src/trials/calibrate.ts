@@ -1,14 +1,15 @@
 /**
  * Calibrate a ship class's hull and rig coefficients so that steady sea trials match the targets.
  * Nelder–Mead over log-parameters. Run with:  npx tsx src/trials/calibrate.ts [class] [iterations]
- * (the class is `apollo` unless named: `cutter`). Then copy the printed values into the class
+ * (the class is `apollo` unless named: `cutter`, `thames`). Then copy the printed values into the class
  * file (e.g. src/ship/classes/apollo.ts).
  */
 import type { ShipClass } from "../ship/types.ts";
 import { APOLLO } from "../ship/classes/apollo.ts";
 import { CUTTER } from "../ship/classes/cutter.ts";
+import { THAMES } from "../ship/classes/thames.ts";
 import { measureSteady, type SteadyResult } from "./sea-trials.ts";
-import { CUTTER_TARGETS, FRIGATE_TARGETS, type Target } from "./targets.ts";
+import { CUTTER_TARGETS, FRIGATE_TARGETS, THAMES_TARGETS, type Target } from "./targets.ts";
 
 interface Param {
   name: string;
@@ -94,6 +95,7 @@ export const CUTTER_PARAMS: Param[] = [
 export const CALIBRATIONS: Record<string, CalibrationSpec> = {
   apollo: { cls: APOLLO, targets: FRIGATE_TARGETS, params: PARAMS, startKn: CALIBRATION_START_KN },
   cutter: { cls: CUTTER, targets: CUTTER_TARGETS, params: CUTTER_PARAMS, startKn: 3 },
+  thames: { cls: THAMES, targets: THAMES_TARGETS, params: PARAMS, startKn: CALIBRATION_START_KN },
 };
 
 function applyVector(spec: CalibrationSpec, base: ShipClass, x: number[]): ShipClass {

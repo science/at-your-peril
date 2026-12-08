@@ -619,6 +619,14 @@ must not alter the existing game prove it with `./scripts/test.sh golden check`.
      quarterdeck and 4 on the forecastle. A test checks her quarter bill against her complement of
      215.
    - **Her boats:** a list in the Apollo's manner, smaller (ESTIMATE); none in use.
+   Built 2026-12-07 (all but her sail table): `src/ship/classes/thames.ts`, her hull and rig the
+   Apollo's scaled (lengths by 127/145, heights by 0.9, canvas by 0.78) and then fitted by
+   `calibrate.ts thames` to `THAMES_TARGETS` (every target met; windage at its lower bound);
+   `RAW_CREW` in `src/ship/types.ts`; the search, addendum D7 of `docs/references/gunnery.md`
+   (secondary sources give the class 9½ to 12 knots, nothing for one ship); tests
+   `test/ship/thames.test.ts` (the class, the guns, the quarter bill: 30 hands left for the sails)
+   and `test/trials/thames-calibration.test.ts`. Steel's spar tables for a 32 could not be read, so
+   her canvas is scaled from the Apollo's instead.
 9. **D8, the rulings (the damage model).** The damage tables; enforcing them in the groups' numbers, the sails, the
    spars, the rigging and the helm; repairs; lifted at the retreat; ruled beaten. The god view's
    damage panel and rulings log. Each ruling starts from a `ShotStruck` (D5); milestone 2 keeps

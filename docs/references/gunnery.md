@@ -985,3 +985,24 @@ apart, 28 in number.
 
 Not seen: Gardiner's frigate books, Lavery's *Arming and Fitting* and *Nelson's Navy*, Caruana,
 Harland, Inman, the 1817 exercise, Pipon's narrative in the *Naval Chronicle* vol. VII.
+
+## Addendum (D7): the Thames class's sailing
+
+Searched 2026-12-07 for the class's sailing qualities, to set the *Circe*'s targets.
+
+- **Found (secondary only):** Wikipedia's article on the Thames class, after Winfield, gives the
+  class between 9½ and 12 knots by the weather, half a knot to a knot slower than Bately's
+  Richmonds of 1757, of which it was a revival. It calls the ships still fairly weatherly, but
+  says the Richmonds' excellent heavy-weather qualities were mostly lost, and that they were
+  harder to handle when stored for a long voyage.
+- **Not found:** any log or sea-trial figure for a single ship of the class. The National
+  Maritime Museum holds Henslow's specifications for *Circe* and *Pallas* (1804); their contents
+  were not read.
+- **Used:** the Apollo's targets with every speed scaled by Froude's law of comparison to the
+  gundeck lengths, √(127/145), about 6% slower, with the same heel, leeway and pointing
+  (`THAMES_TARGETS`, `src/trials/targets.ts`). That gives 8.9 knots on a beam reach and 10.3 on a
+  broad reach in force 5, inside the 9½ to 12 the secondary sources give for the class in
+  stronger winds. The heavy-weather fault is not modelled.
+- **Sources:** https://en.wikipedia.org/wiki/Thames-class_frigate;
+  https://en.wikipedia.org/wiki/HMS_Circe_(1804);
+  https://www.rmg.co.uk/collections/objects/rmgc-object-461224 (the specifications, not read).

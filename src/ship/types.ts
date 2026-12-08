@@ -192,6 +192,13 @@ export interface CrewSkill {
 
 export const AVERAGE_CREW: CrewSkill = { seamanship: 0.5, master: 0.5, training: 0.5 };
 
+/**
+ * A raw company under capable officers: the Circe's in the sham fight (gunnery.md, D7). Her
+ * captain and master know their work; her people are lubbers at the sails and the guns
+ * (ESTIMATES).
+ */
+export const RAW_CREW: CrewSkill = { seamanship: 0.6, master: 0.5, training: 0.15, gunnery: 0.15 };
+
 export interface ShipState {
   classId: string;
   name: string;

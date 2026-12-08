@@ -80,3 +80,18 @@ export const CUTTER_TARGETS: readonly Target[] = [
   // her hull speed, 6.4 knots (1.34 × the square root of 22.5 ft on the waterline).
   { label: "F5 broad reach in smooth water, both lugs: hull speed", preset: "both lugs", windKn: F5, twa: 135, metric: "speedKn", value: 6.2, tolerance: 0.4, waveHeight: SMOOTH_WATER },
 ];
+
+/** Froude's law of comparison: speeds of like hulls go as the square root of their lengths. */
+const THAMES_SPEED = Math.sqrt(127 / 145);
+
+/**
+ * Calibration targets for the Thames class (the Circe, gunnery.md D7). No sea-trial figures for
+ * the class were found, so these are the heavy frigate's, with every speed scaled by Froude's law
+ * to her gundeck (127 ft against 145: about 6% slower). Heel and leeway are kept: she points no
+ * higher than the Apollo. The secondary sources' 9½ to 12 knots for the class agree with the beam
+ * and broad reach scaled here (8.9 and 10.3 knots in force 5, with more to come in force 6).
+ */
+export const THAMES_TARGETS: readonly Target[] = FRIGATE_TARGETS.map((t) =>
+  t.metric === "speedKn"
+    ? { ...t, value: Math.round(t.value * THAMES_SPEED * 100) / 100, tolerance: Math.round(t.tolerance * THAMES_SPEED * 100) / 100 }
+    : t);

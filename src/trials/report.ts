@@ -1,7 +1,7 @@
 /**
  * Print a class's calibration report and a polar table.
  *   npm run trials [-- [class] <windKn> <preset>]
- * The class is `apollo` unless named (`cutter`); the wind and the sail plan default to the
+ * The class is `apollo` unless named (`cutter`, `thames`); the wind and the sail plan default to the
  * middle of the class's working range.
  */
 import { CALIBRATIONS, report } from "./calibrate.ts";
@@ -11,6 +11,7 @@ import { bestUpwind, measurePolar } from "./sea-trials.ts";
 const DEFAULTS: Record<string, { windKn: number; preset: string }> = {
   apollo: { windKn: 19, preset: "plain sail" },
   cutter: { windKn: 13.5, preset: "both lugs" },
+  thames: { windKn: 19, preset: "plain sail" },
 };
 
 const args = process.argv.slice(2);
