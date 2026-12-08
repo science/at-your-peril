@@ -674,11 +674,46 @@ must not alter the existing game prove it with `./scripts/test.sh golden check`.
    - **The words:** our umpire reports each step's rulings against us and what he makes of our
      fire on her; a shot that lodges is reported as such, so the player learns the range at which
      his shot does nothing.
+   **As built (2026-12-07):** `src/orders/rulings.ts`, every figure above as a named constant there.
+   `stepRulings` rules each `ShotStruck` on a ship and enforces every ruling each step; each ship's
+   umpire draws from his own stream (`World.umpires`, seeded by `seedFor`, cloned with the world).
+   The umpire gathers a broadside's rulings for ten seconds (`REPORT_S`) and reports them in one
+   `Ruled` event; `RuledBeaten` when a ship is beaten. Found in the building: most of our
+   18-pounder shot that "lodged" were ricochets and carronade balls at 100 to 190 m/s, so the words
+   say "lodged without going through" and nothing about range. A mast wounded by shot and then
+   carried away in the wind is restored at the retreat with every spar above it. Not built: the
+   god view's damage panel and rulings log (D9's P6).
 10. **D9, the opposing captain.** Temperament, tactics, his gunnery, striking. Planned in
     `the-opposing-captain.md` (steps P0 to P8, proposed 2026-12-07).
 11. **D10, the officers.** The reports and findings of section 8.
+    **As built (2026-12-07):** `src/orders/gun-reports.ts`, for our ship only, stepped after the
+    rulings: `GunsBear` ("Starboard guns bear, sir", or that she bears on a side not run out; not
+    said while firing as they bear on that side, nor again until she has been out of the arc a
+    minute), `WillBear` (the first lieutenant's dead reckoning, two minutes ahead at most),
+    `LaidOff` (firing over, or short, from the shot laid at the carriage's limit), `HerSailsLetFly`
+    and `HerFireSlackens` (the officer of the watch). The master's two are findings he asks about
+    (`lieutenant.ts`): `rake-coming` (due at once, proposing the turn that brings her abeam) and
+    `heel-against` (proposing the next sail down the ladder). Two departures from the plan. "She
+    bears" is measured against what the guns carry at full elevation, not `reachOf`'s aimed range
+    (1,097 m for the Apollo): the guns fired as they bear reach her well beyond that, and the
+    report came too late to use. And "Guns run out, sir" is now said once for each order, and
+    again after ports awash, not after every round as the guns run out again; that was a fault
+    found here. Not built: the first lieutenant's "Guns cast loose, sir" in the demo's words
+    (clearing casts them loose already, every-order-understood.md O2).
 12. **D11, the sham fight.** `engage`, judging, par, the stations on the board as part 3, the orders
     and letters, the demo test above.
+    **As built (2026-12-07):** the exercise kind `engage` (`src/exercise/exercise.ts`), started by
+    crossing the line either way, finished when she is ruled beaten, failed when we are or both
+    ships have spent their powder; a foul within half a cable counted once until the range opens
+    again. Par (`src/exercise/par.ts`): our ship commanded in the copy by a coded captain, eager and
+    believing her "smart" (believing her raw lost one seed in four). The level `npm start
+    sham-fight`; on the board, part 3 after the great guns at a mark: the *Circe* lies hove to at
+    her berth all day, put back fresh whenever the fight is begun (`readyFor` in
+    `src/exercise/trials.ts`); the Admiralty writes when part 3 is done. Her captain stands down
+    (ceases fire, beats the retreat, heaves to) when either ship is ruled beaten or the exercise
+    ends. The demo test plays seed 4 at two cables: the plan's order (she bears, then fire as they
+    bear) runs over the hour on seeds 1, 2 and 5, because the master's keep-station from two miles
+    takes 35 to 55 minutes to bring her into the arc (handoff log).
 13. **D12, the words.** The gunnery orders read offline by the lexicon and as deck orders from D2
     on. Teaching Jev and Claude needs one paid re-record (decision 5).
 

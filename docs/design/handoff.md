@@ -165,8 +165,8 @@ it once after the rebase, because where both sides changed the same lines both v
   the slot finders (`deckIntent`), and a `reason` from which `refusal()` writes every no-order
   answer in code. Both tiers re-recorded live: 0 wrong.
 
-Gunnery (Part D) is the other work in hand: its steps as built are in the first entry under "The
-order of work" below.
+Gunnery (Part D) is the other work in hand: D1 to D6 are in the first entry under "The order of
+work" below, D7 to D11 in the log's entry of 2026-12-07.
 
 ## Waiting on the user
 
@@ -227,6 +227,42 @@ order of work" below.
   4. Step 2.1, `world.ship` → `world.ships[]`, is done (C1, 2026-12-05).
 
 ## Log (newest first)
+
+- **Done 2026-12-07 (gunnery D7 to D11: the *Circe*, the opposing captain's coded half, the
+  rulings, the officers at the guns, the sham fight as part 3 of working up):** `npm start
+  sham-fight`, and on the board after the great guns at a mark. Each step's "As built" is in
+  `gunnery.md` under its number; the opposing captain's steps are in `the-opposing-captain.md`.
+  **Where:** D7, the Thames class (`src/ship/classes/thames.ts`, `RAW_CREW`). P0 (people-aboard
+  M3), `src/orders/commander.ts`: `Vessel.officer` is a `Commander` (a boat officer or a captain)
+  and `command()` steps it. P1 to P3: `src/orders/tactics.ts` (the facts a captain weighs: range
+  band, closing, the weather gauge, rakes now and foreseen, what the heel does to each side),
+  `src/orders/sight.ts` (how one ship sees another: the truth for now), `src/orders/routines.ts`
+  (each plan carried out by code), `src/orders/captain.ts` (plans, tripwires, decisions raised and
+  resolved at their due time), `src/orders/captain-rules.ts` (the coded answers). P4,
+  `src/cli/captain-desk.ts`: the clock waits for a live answer (`Clock.waiting`), the console says
+  "[System alert: game paused, waiting for advanced AI decision-making]" while Claude thinks, and
+  each answer is kept in the command log. D8, `src/orders/rulings.ts`. D10,
+  `src/orders/gun-reports.ts` and two findings in `lieutenant.ts`. D11: the exercise kind
+  `engage`, `engageSeen` in `rulings.ts`, `readyFor`, `addEnemy` and `berthOf` in
+  `src/exercise/trials.ts`, part 3 in `src/exercise/parts.ts`.
+  **Tests:** `test/orders/rulings.test.ts`, `test/orders/gun-reports.test.ts`,
+  `test/exercise/sham-fight.test.ts`, `test/cli/sham-fight-demo.test.ts` (the acceptance test),
+  `test/cli/working-up.test.ts` (day 3 is the sham fight), `test/exercise/board.test.ts`.
+  **Found and not mended:**
+  - The master's keep-station toward a moving ship from two miles is slow and wanders: she first
+    bears 35 to 55 minutes after the start, so a player who leaves the closing to him uses most of
+    the hour allowed (par, the coded captain's own fight, takes 30 to 48). Steering for her by hand
+    is quicker. Whether the time allowed or the master changes is for the user.
+  - An eager *Circe* can beat a careless Apollo: lying where she rakes, at close range, her raw
+    gunners still hit.
+  - The start counts a crossing of the line in either direction.
+  - A sham fight begun again puts the *Circe* back at her berth at once, wherever she was.
+  - No warning when the side run out is not the side she will lie on, until she bears (then the
+    lieutenant says which side is run out).
+  **Not built yet:** D9's P5 (the play harness), P6 (the god view's mind and damage panels), P7
+  (Jev and Claude as the captain's mind; the corpus and the labels gate), P8 to P10 (matches; the
+  paid ones need the user's approval), P11; D12 (the words, one paid re-record); the *Circe*'s
+  sail table, after hoy-fixes' K2.
 
 - **Done 2026-12-07 (the watch on vessels, `the-watch-on-vessels.md`, V0 to V6):** our crew keeps
   a reckoning of every vessel in sight all the time, and the orders about a vessel read it.

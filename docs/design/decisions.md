@@ -3,6 +3,24 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-07 (gunnery D8, D10, D11 built: what was decided in the building)
+
+- **The sham fight is part 3 of working up,** after the hoy and the cutter: the great guns at a
+  mark, then the sham fight. The Admiralty writes when part 3 is done. The *Circe* lies at her
+  berth all day and is put back fresh whenever the fight is begun, so a day's fight can be tried
+  again.
+- **Her captain stands down when the fight ends,** however it ends (either ship ruled beaten, the
+  time or the powder gone): he ceases fire, beats the retreat and heaves to.
+- **"She bears" is measured against what the guns carry at full elevation,** not the aimed range
+  the captain's tactics use: the guns fired as they bear reach her from there, and a report at the
+  aimed range came too late to be of use.
+- **A stage of the guns is told once for each order** ("Guns run out, sir"), and again after the
+  sea has held them in, not each time they run out after a round.
+- **The master's warning of a rake is due at once,** not after the usual three minutes for a danger:
+  it is about the next minute. His warning of the heel waits twenty seconds.
+- **The par captain believes the *Circe* smart.** Believing her raw, as the rumour says, he lost
+  one fight in four; a par the player cannot be sure of beating is no par.
+
 ## 2026-12-07 (every order understood, built: the deck orders in Jev and Claude)
 
 - **Jev names an order on deck; code reads its values.** One verb for each order and for each

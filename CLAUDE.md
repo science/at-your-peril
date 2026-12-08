@@ -79,13 +79,14 @@ entry there, and here change only the line it changes.
   (`every-order-understood.md`: the orders on deck read by the lexicon, Jev and Claude, the
   model's refusals written in code, the guns loaded at sea and cast loose at quarters, run out in
   seconds, and the first lieutenant offering to run them out).
-- **Being built:** gunnery (`gunnery.md`): D1 to D6 are
+- **Being built:** gunnery (`gunnery.md`): D1 to D8, D10 and D11 are
   built (the roll, the guns and quarter bill, loading, laying and firing, the shot in flight,
-  Broke's cask at a mark, `npm start great-guns`), and the fall of shot (`fall-of-shot.md`, F1 to
-  F5); next D7, the *Circe*, then the rulings and a sham fight with blank powder as part 3 of
-  working up. All of it is approved (2026-12-07), with D9's plan, the opposing captain
-  (`the-opposing-captain.md`: one agent for the *Circe*, Jev choosing his plan, coded routines
-  carrying it out, coded rules offline and in par, and a play harness for agents). The con (`the-con.md`, approved 2026-12-07): the master says who has the helm, the
+  Broke's cask at a mark, the *Circe*, the umpires' rulings, the officers at the guns, and the
+  sham fight, `npm start sham-fight`, as part 3 of working up), and the fall of shot
+  (`fall-of-shot.md`, F1 to F5). D9, the opposing captain (`the-opposing-captain.md`): P0 to P4
+  built (commanders, his coded rules, plans and routines, the clock waiting for a live answer);
+  next P5 to P11 (the play harness, the god view's panels, Jev and Claude as his mind, matches;
+  the paid ones need the user's approval), then D12, the words. All of it is approved (2026-12-07). The con (`the-con.md`, approved 2026-12-07): the master says who has the helm, the
   sails or the ship each time it changes hands, answers "what are your intentions?", and keeps a
   speed by tabled sets of spilled sails that leave the helm in balance; C1 to C4 are built (who
   has the ship, `src/orders/con.ts`; the questions read offline, their Jev and model half waiting
