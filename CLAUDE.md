@@ -121,7 +121,9 @@ entry there, and here change only the line it changes.
   table has no ladder to speak of and he works by eye; in the sham fight's demo script the
   fight runs longer than it did, and the master makes and shortens sail in action (for the
   gunnery work to rule on).
-- **Proposed and not built** (no go-ahead): a second pass over the engine's speed, small savings
+- **Proposed and not built** (no go-ahead): raking fire (`raking-fire.md`: the ball's path through
+  her deck, guns and masts dismounted and wounded along it, masts by their real thickness, and the
+  *Circe* loading grape close and chain at the rigging), with four decisions for the user; a second pass over the engine's speed, small savings
   in tests, and another look at the allowances made for a loaded machine (the entry "the test
   suite made quick").
 - **After that:** milestone 2, "two ships and the gun" (`roadmap.md`): settle the enemy's class
