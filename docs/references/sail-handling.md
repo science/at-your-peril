@@ -293,3 +293,113 @@ Beaufort's 1806 version of the same scale.
 - **The regulation is to furl; the cunning captain backs and fills.** Both are period practice:
   Luce's "in preference to furling royals and top-gallant sails" is exactly the choice the plan
   gives the player.
+
+## 7. Laying sails aback to stop her, and what it risked
+
+Researched 2026-12-08 for `docs/design/laying-aback.md` (step L1). The question was the user's:
+was backing sails a way to stop a ship quickly, and what did it risk? Quotations are from the
+texts in `docs/references/sources/` except where marked.
+
+### What it was for
+
+- **Falconer (1780), ABACK:** sails "are laid aback, to effect an immediate retreat, without
+  turning to the right or left; or, in the sea-phrase, to give the ship stern-way, in order to
+  avoid some danger discovered before her in a narrow channel; or when she has advanced beyond
+  her station in the line of battle, or otherwise." They are laid so "by slackening their
+  lee-braces, and hauling in the weather ones; so that the whole effort of the wind is exerted
+  on the fore-part of their surface, which readily pushes the ship astern, unless she is
+  restrained by some counteracting force."
+- **Smyth (1867), ABACK:** "They are laid aback, when this is purposely effected to deaden her
+  way by rounding in the weather-braces; and taken aback, when brought to by an unexpected
+  change of wind, or by inattention in the helmsman."
+
+### In the line and in action
+
+- ***Culloden*, 1 June 1794** (*Logs*, vol. 1): "shot up on the starboard quarter of the
+  Invincible; backed mizen topsail, not to go ahead of her." Later, hailed by the *Barfleur*:
+  "hauled up the foresail and backed main and mizen topsails, to let him go ahead (he having his
+  mizen topsail aback)."
+- ***Caesar*, 1 June 1794,** her rudder jammed (Captain Molloy's report, *Logs*, vol. 1): "we
+  therefore continued with the three topsails aback, engaged with the two van ships, but at a
+  greater distance than I wished."
+- ***Monmouth* at Camperdown, 1797** (*Logs*, vol. 1): "we hove all aback to engage the ship
+  astern of her", and then "bore round up, ran athwart his hawse, raked him, and backing
+  alongside him to leeward engaged him very close for 40 minutes, when he struck".
+- **Hutchinson (1777),** attacking a ship that lies to: "run right down, and bring to with the
+  top-sails aback, close on the enemy's weather quarter", then go astern to rake her: "in making
+  the stern board with the helm a-weather and the after sails sharp aback, your ship rather gains
+  ground to windward, whilst the enemy with the maintop-sail only aback drives to leeward and
+  shoots a-head".
+- **The frigate actions of 1812 and 1813. Unverified:** from Roosevelt, *The Naval War of 1812*
+  (1882), read at Project Gutenberg and not held in `sources/`; he follows James and Brighton
+  for the *Shannon*. The quotations are his narration.
+  - *Guerriere*, waiting for the *Constitution*, 19 August 1812: "she hauled up her courses, took
+    in her top-gallant sails, and at 4.30 backed her main-top sail." Note the topgallants taken
+    in first.
+  - *United States* against the *Macedonian*, 25 October 1812: she "laid her main-topsail aback
+    and made heavy play with her long guns".
+  - *Shannon*, waiting for the *Chesapeake*, 1 June 1813: she "bore away with her foresail
+    brailed up, and her main top-sail braced flat and shivering", and later "to keep under
+    command and be able to wear if necessary, the Shannon filled her main top-sail and kept a
+    close luff, and then again let the sail shiver."
+  - *Chesapeake*, coming up: Lawrence "luffed up within 50 yards upon the Shannon's starboard
+    quarter, and squared his main-yard", which is the brake to keep from ranging past her.
+  - *Argus* against the *Pelican*, 14 August 1813: "Lieutenant Allen luffed into the wind and
+    threw the main-top-sail aback."
+
+### Out of action
+
+- **Coming to an anchor.** Boyd (1860): under topsails "you can then feel your way with the
+  topsails, deaden it with a check of the braces, freshen it with a small addition of canvas, or
+  stop it by throwing aback." Dana (*The Seaman's Friend*, 1841): "lay all flat aback, and the
+  moment the headway ceases, let go your first anchor".
+- **In narrow water.** Dana: "Fill away and shoot ahead, or throw all aback and force her
+  astern, as occasion may require." Boyd: shoals close ahead are avoided "by taking in the fore
+  and aft sails, throwing all aback, and making a stern board."
+- **Two ships speaking.** Lever (1808): "the Courses brailed up, the Top-Gallant Sails lowered,
+  and sometimes clewed up, the Helm put a-lee, and one of the Topsails laid aback." A weather
+  ship come too close "braces her Mizen Topsail sharp aback, squares the Head Yards, drops her
+  Mainsail", and "the Head Yards being square, drive her a-stern". Luce (1868): "on any sudden
+  emergency, as a squall, the weather one throws all aback and drops astern".
+- **A man overboard.** Luce: before the wind, "round her to immediately with the head yards
+  aback." Hall (1831): "the best authorities recommend that, if possible, the ship should not
+  merely be hove aback when a man falls overboard, but that she ought to be brought completely
+  round on the other tack." Brady (1848): handled wrongly "the ship will fly-to too much, gain
+  sternway, and risk the boat in lowering down."
+
+### What it risked
+
+- **The masts.** Luce, on heaving to: "If a vessel has a rapid headway when the necessity for
+  heaving to occurs, it would be advisable to settle down the top-gallant sails and royals, or
+  clew them up; for these sails, when thus thrown aback, receive the full impulse of the wind …
+  and the mast thus pressed has not a sufficient support from its stay." Luce, of a steamer
+  under sail: "if going very fast, slow down before luffing around, otherwise the sails as they
+  fetch aback may bring too great a strain on the fore-and-aft stays." Smyth, BROACH-TO: "In
+  extreme cases the sails are caught flat aback, when the masts would be likely to give way, or
+  the ship might go down stern foremost." Lever's and the *Guerriere*'s topgallants lowered or
+  taken in before the topsail was backed are the same care in practice.
+- **The rudder.** Boyd: "in stern-way, when the rudder is over to either side, much strain is
+  brought on the braces and pintles. Consequently when ships are taken aback in a squall or sea
+  way, it is usual to secure the helm amidships." Brady, of a ship struck aback while scudding:
+  "the ship might get too rapid sternway, which would be dangerous in a heavy sea."
+- **It is not instant.** Luce: "a vessel, with good headway on, will range ahead some distance
+  after the sails are all thrown flat aback."
+- **Weather.** Dana, of boxing her off with the head yards aback: it "can only be performed in
+  good weather and light winds, as it usually gives a vessel sternway."
+- **Taken aback by accident.** The logs after Trafalgar (*Logs*, vol. 2): "Taken aback in a hard
+  squall. Braced round." with no harm noted; and a ship in tow "cut off from the Conqueror in
+  consequence of her being taken aback. Carried away our jib boom."
+- **The canvas and the running rigging: nothing found.** No source read here has a sail split or
+  a rope parted by backing done on purpose.
+- **No figure anywhere** for how much weaker a mast is against a load from ahead, nor for the
+  speed of a sternboard. Both are estimates in the plan.
+
+### What this means for the game
+
+- Backing is the ordinary brake of a square-rigged ship, in three strengths: the mizzen topsail
+  aback to check her; one topsail aback against another full to stop and lie (heaving to); all
+  aback to stop as fast as she can.
+- The courses are hauled up, not backed. "Back the main yard" is the period's phrase.
+- The care taken was of the upper masts: topgallants lowered or clewed up first when she had
+  way on or the wind was fresh.
+- With sternway the helm goes amidships.
