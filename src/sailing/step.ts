@@ -10,7 +10,7 @@ import { effectiveSailArea, planSailArea } from "../ship/ship.ts";
 import type { SailKind, SailSpec, SailState, ShipClass, ShipState, TrimGroupId } from "../ship/types.ts";
 import { TRIM_GROUPS } from "../ship/types.ts";
 import { apparentWind, groundVelocity } from "./apparent.ts";
-import { CN_RATING, sectionStress } from "./rig-loads.ts";
+import { CN_RATING, sectionStress, strengthLeft } from "./rig-loads.ts";
 import { FLOGGING_LOAD, floggingLimit, floggingLoadShare, floggingOf, floggingRate, pressureRate, type CanvasStrain } from "./canvas.ts";
 import { handlingModifiers } from "./modifiers.ts";
 import { abackBrace, bestBrace, braceSide, clampBrace, cn, GROUP_KIND, LIFTED_DEG, liftBrace, sailNormal } from "./trim.ts";
@@ -256,12 +256,15 @@ export function stepShip(ship: ShipState, cls: ShipClass, env: Env, dt: number, 
   const heelTarget = toDeg(Math.asin(Math.max(-1, Math.min(1, ratio))));
   ship.heel += (heelTarget - ship.heel) * (1 - Math.exp(-dt / HEEL_TAU));
 
-  // Drawing canvas: rated at its spar section, it splits when the section is overpressed.
-  const stress = sectionStress(cls, sailForce, ship.sectionsLost, ship.wounded);
+  // Drawing canvas: rated at its spar section, it splits when the section is overpressed. The canvas
+  // is judged against the spar whole: a wounded mast, or one with a stay cut, is weaker; its sails are not.
+  const left = strengthLeft(cls, ship);
+  const stress = sectionStress(cls, sailForce, ship.sectionsLost, left);
+  const canvasStress = left ? sectionStress(cls, sailForce, ship.sectionsLost) : stress;
   for (const spec of cls.sails) {
     const st = ship.sails[spec.id]!;
     if (canvas[spec.id] || st.lost || st.split || st.stage === "furled") continue;
-    const ratio = stress[spec.section] ?? 0;
+    const ratio = canvasStress[spec.section] ?? 0;
     canvas[spec.id] = { flogging: null, ratio, rate: pressureRate(ratio) };
   }
 

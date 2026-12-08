@@ -24,7 +24,7 @@ import { mastStation } from "../ship/ship.ts";
 import { hullOutline } from "../ship/outline.ts";
 import { quarterBill } from "../crew/quarter-bill.ts";
 import { GUN_KINDS, type GunSide, type GunSpec, type ShotKind } from "../ship/guns.ts";
-import type { ShipClass, TrimGroupId } from "../ship/types.ts";
+import type { MastId, ShipClass, TrimGroupId } from "../ship/types.ts";
 import { ensureGuns } from "./guns.ts";
 import type { EngageSeen } from "../exercise/exercise.ts";
 import type { GameEvent } from "./types.ts";
@@ -119,8 +119,10 @@ const SHOT_WORK: Record<ShotKind, { mast: number; cut: number; holes: number }> 
 const MAST_WOUND = 0.5;
 /** A sail is shot away at this share of its canvas holed. */
 const SHOT_AWAY = 0.35;
-/** Repairs (s): a brace or sheet knotted; relieving tackles rigged; the wheel repaired (ESTIMATES). */
-export const KNOT_S = 180, TACKLES_S = 120, WHEEL_S = 600;
+/** Repairs (s): a brace or sheet knotted; a stay knotted; relieving tackles rigged; the wheel repaired (ESTIMATES). */
+export const KNOT_S = 180, STAY_S = 300, TACKLES_S = 120, WHEEL_S = 600;
+/** Of the cuts a shot through a mast's rigging makes, this share is a stay or shroud, the rest a brace or sheet of its sails (ESTIMATE). */
+const STAY_SHARE = 1 / 3;
 /** Steered by relieving tackles, the rudder moves at this share of its rate; with neither, at this. */
 const TACKLES_RATE = 0.4, NO_WHEEL_RATE = 0.1;
 /** The umpire reports his rulings this long (s) after the first of them, a broadside's balls being some seconds arriving. */
@@ -135,7 +137,9 @@ export interface Ruling {
   t: number;
   by: string;
   /** "lodged": it did not go through; "glanced": it struck the planks too slantingly to bite. */
-  kind: "through" | "lodged" | "glanced" | "sail" | "mast";
+  kind: "through" | "lodged" | "glanced" | "sail" | "mast" | "rigging";
+  /** A stay of this mast cut. */
+  stay?: MastId;
   raking?: boolean;
   men: number;
   /** The first gun it dismounted; `guns`, every one, in order along its sweep. */
@@ -155,6 +159,8 @@ export interface Rulings {
   dismounted: string[];
   /** Cut braces and sheets waiting for the boatswain's mates, the first being knotted now, done at `done`. */
   cut: { group: TrimGroupId; done: number }[];
+  /** Masts with a stay cut, waiting for the boatswain's mates, the first being knotted now (raking-fire.md, R4). */
+  stays?: { mast: MastId; done: number }[];
   /** The wheel shot away: when the relieving tackles are rigged, and when the wheel is repaired. */
   wheel?: { tackles: number; repaired: number };
   leaks: number;
@@ -436,10 +442,24 @@ export function rule(world: World, v: Vessel, s: Struck): Ruling | null {
     st.holes = Math.min(1, (st.holes ?? 0) + work.holes * share);
     const ruling: Ruling = { ...base, kind: "sail", sail: id };
     if (st.holes >= SHOT_AWAY && !st.split) { st.split = true; st.letFly = true; ruling.away = true; }
-    if (rng.chance(1 - Math.pow(1 - work.cut, share), "umpire.cut")) {
-      const g = spec.trim as TrimGroupId;
-      if (!r.cut.some((c) => c.group === g)) { r.cut.push({ group: g, done: 0 }); ruling.cut = g; }
+    r.log.push(ruling);
+    return ruling;
+  }
+  if (s.part === "rigging") {
+    // Through a mast's shrouds and stays (raking-fire.md, R4): a brace or sheet of its sails cut, or one of its stays.
+    const mast = String(s.mast) as MastId, work = SHOT_WORK[s.shot];
+    const ruling: Ruling = { ...base, kind: "rigging", mast };
+    if (rng.chance(1 - Math.pow(1 - work.cut, roundShare(s.shot, gunLb, pellets)), "umpire.cut")) {
+      if (rng.chance(STAY_SHARE, "umpire.stay")) {
+        r.stays ??= [];
+        if (!r.stays.some((x) => x.mast === mast)) { r.stays.push({ mast, done: 0 }); ruling.stay = mast; }
+      } else {
+        const groups = [...new Set(cls.sails.filter((x) => x.mast === mast).map((x) => x.trim as TrimGroupId))].filter((g) => !r.cut.some((c) => c.group === g));
+        if (groups.length) { const g = groups[Math.floor(rng.next() * groups.length)]!; r.cut.push({ group: g, done: 0 }); ruling.cut = g; }
+      }
     }
+    delete ruling.mast; // its rigging, not the mast itself
+    if (!ruling.cut && !ruling.stay) return null;
     r.log.push(ruling);
     return ruling;
   }
@@ -476,6 +496,7 @@ export function enforce(world: World, v: Vessel): void {
   else delete v.ship.crew.hands;
   const fouled = Object.fromEntries(r.cut.map((c) => [c.group, true])) as Partial<Record<TrimGroupId, boolean>>;
   if (r.cut.length) v.ship.fouled = fouled; else delete v.ship.fouled;
+  if (r.stays?.length) v.ship.unstayed = Object.fromEntries(r.stays.map((x) => [x.mast, true])); else delete v.ship.unstayed;
   if (r.wheel && world.t < r.wheel.repaired) v.ship.steering = world.t >= r.wheel.tackles ? TACKLES_RATE : NO_WHEEL_RATE;
   else delete v.ship.steering;
 }
@@ -488,6 +509,11 @@ function repair(world: World, v: Vessel): boolean {
   if (first) {
     if (!first.done) first.done = world.t + KNOT_S;
     else if (world.t >= first.done) { r.cut.shift(); changed = true; }
+  }
+  const stay = r.stays?.[0];
+  if (stay) {
+    if (!stay.done) stay.done = world.t + STAY_S;
+    else if (world.t >= stay.done) { r.stays!.shift(); changed = true; }
   }
   if (r.wheel) {
     if (world.t >= r.wheel.repaired) { delete r.wheel; changed = true; }
@@ -563,6 +589,7 @@ function rulingsEvent(world: World, v: Vessel, fresh: Ruling[]): GameEvent {
   const away = fresh.filter((x) => x.kind === "sail" && x.away).map((x) => x.sail!);
   const holed = fresh.filter((x) => x.kind === "sail" && !x.away).length;
   const cut = fresh.filter((x) => x.cut).map((x) => x.cut!);
+  const stays = fresh.filter((x) => x.stay).map((x) => x.stay!);
   const masts = fresh.filter((x) => x.mast).map((x) => ({ mast: x.mast!, away: !!x.away }));
   const wheel = fresh.some((x) => x.wheel), leaks = fresh.filter((x) => x.leak).length, raking = fresh.some((x) => x.raking && x.kind === "through");
   const ours = v === world.ships[0];
@@ -570,7 +597,7 @@ function rulingsEvent(world: World, v: Vessel, fresh: Ruling[]): GameEvent {
   const significance = ours ? (heavy ? 2 : 1) : 1;
   return {
     t: world.t, type: "Ruled", significance,
-    data: { on: v.id, name: v.ship.name, ours, through, lodged, glanced, men, guns, away, holed, cut, masts, wheel, leaks, raking, heavy, by: [...new Set(fresh.map((x) => x.by))] },
+    data: { on: v.id, name: v.ship.name, ours, through, lodged, glanced, men, guns, away, holed, cut, stays, masts, wheel, leaks, raking, heavy, by: [...new Set(fresh.map((x) => x.by))] },
   };
 }
 
@@ -599,6 +626,7 @@ export function liftRulings(world: World, v: Vessel): boolean {
   }
   delete v.ship.wounded;
   delete v.ship.fouled;
+  delete v.ship.unstayed;
   delete v.ship.steering;
   delete v.ship.crew.hands;
   if (v.guns) {

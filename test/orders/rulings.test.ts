@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ballDiameter, KNOT_S, liftRulings, meanMen, menOut, penetration, rule, scantlingsOf, stepRulings, sweepOf, TACKLES_S, WHEEL_S } from "../../src/orders/rulings.ts";
+import { ballDiameter, KNOT_S, STAY_S, liftRulings, meanMen, menOut, penetration, rule, scantlingsOf, stepRulings, sweepOf, TACKLES_S, WHEEL_S } from "../../src/orders/rulings.ts";
 import { fireAsTheyBear } from "../../src/orders/firing.ts";
 import { issuePowder, runOut } from "../../src/orders/guns.ts";
 import { beatRetreat, beatToQuarters } from "../../src/orders/quarters.ts";
@@ -8,7 +8,7 @@ import { describeEvent } from "../../src/present/text.ts";
 import { APOLLO } from "../../src/ship/classes/apollo.ts";
 import { carryAway } from "../../src/ship/ship.ts";
 import { THAMES } from "../../src/ship/classes/thames.ts";
-import { engaged, sail } from "./support.ts";
+import { engaged, frigateAtSea, sail } from "./support.ts";
 import { bodyOf, strikes } from "../../src/ballistics/strike.ts";
 
 /** A strike on the target as shot.ts reports it: from our ship's number-7 starboard gun unless told. */
@@ -211,6 +211,41 @@ describe("masts, and what each kind of shot does (raking-fire.md, R4)", () => {
   });
 });
 
+describe("the rigging, a target of its own (raking-fire.md, R4)", () => {
+  const rigging = (w: World, mast = "main", shot = "chain") => struck(w, { part: "rigging", mast, u: 0, z: 20 }, { shot });
+
+  it("cuts a brace or sheet of that mast's sails, or one of its stays, though no sail is set", () => {
+    const w = engaged({ south: 300 }), v = target(w);
+    for (let i = 0; i < 60; i++) rule(w, v, rigging(w) as never);
+    expect(v.rulings!.cut.length).toBeGreaterThan(0);
+    expect(v.rulings!.cut.every((c) => APOLLO.sails.some((s) => s.mast === "main" && s.trim === c.group))).toBe(true);
+    expect(v.rulings!.stays?.map((x) => x.mast)).toEqual(["main"]);
+  });
+
+  it("leaves a mast with a stay cut at half its strength until the boatswain's mates have knotted it", () => {
+    const w = engaged({ south: 300 }), v = target(w);
+    for (let i = 0; i < 60 && !v.rulings?.stays?.length; i++) rule(w, v, rigging(w) as never);
+    stepRulings(w, []);
+    expect(v.ship.unstayed?.main).toBe(true);
+    const words = describeEvent({ t: w.t, type: "Ruled", significance: 1, data: { ours: true, men: 0, through: 0, lodged: 0, stays: ["main"] } }, w);
+    expect(words).toBe("Umpire: Our mainstay ruled cut, sir: the boatswain's mates are knotting it.");
+    for (let t = 0; t < STAY_S + KNOT_S * 4 + 2; t += 0.5) { w.t += 0.5; stepRulings(w, []); }
+    expect(v.ship.unstayed).toBeUndefined();
+  });
+
+  it("brings down the mast with its stay gone under plain sail in a fresh breeze; under topsails it stands", () => {
+    const stands = (preset: string) => {
+      const w = frigateAtSea({ preset, windKn: 17, speedKn: 8, heading: 90, windFrom: 0, seed: 1 });
+      w.officers.enabled = false;
+      ours(w).ship.unstayed = { main: true };
+      for (let i = 0; i < 2 * 600 && !Object.entries(ours(w).ship.sectionsLost).some(([k, x]) => x && k.startsWith("main")); i++) stepWorld(w);
+      return !Object.entries(ours(w).ship.sectionsLost).some(([k, x]) => x && k.startsWith("main"));
+    };
+    expect(stands("plain sail")).toBe(false);
+    expect(stands("topsails")).toBe(true);
+  });
+});
+
 describe("what a ball through her does", () => {
   it("puts men out among the gun crews nearest the place struck, and thins their numbers", () => {
     const w = engaged({ south: 300 }), v = target(w);
@@ -253,12 +288,14 @@ describe("what a ball through her does", () => {
     const w = engaged({ south: 300 }), v = target(w);
     v.ship.sails["main-topsail"] = { stage: "set", reef: 0, lost: false, split: false };
     const s = (shot: string) => ({ t: w.t, type: "ShotStruck", significance: 0, data: struck(w, { part: "sail", sail: "main-topsail", mast: "main", u: 0, z: 20 }, { shot }) }) as GameEvent;
+    const rig = (shot: string) => ({ t: w.t, type: "ShotStruck", significance: 0, data: struck(w, { part: "rigging", mast: "main", u: 0, z: 20 }, { shot }) }) as GameEvent;
     let cut = false;
-    for (let i = 0; i < 12; i++) { stepRulings(w, [s("bar")]); cut ||= !!v.ship.fouled?.main; }
+    for (let i = 0; i < 12; i++) { stepRulings(w, [s("bar"), rig("bar")]); cut ||= !!v.ship.fouled?.main; }
     expect(v.ship.sails["main-topsail"]!.split).toBe(true);
     expect(v.ship.sails["main-topsail"]!.letFly).toBe(true);
     expect(cut).toBe(true);
-    for (let t = 0; t < KNOT_S + 2; t += 0.5) { w.t += 0.5; stepRulings(w, []); }
+    const knots = v.rulings!.cut.length; // the boatswain's mates knot each in turn
+    for (let t = 0; t < KNOT_S * knots + 2; t += 0.5) { w.t += 0.5; stepRulings(w, []); }
     expect(v.ship.fouled).toBeUndefined();
   });
 

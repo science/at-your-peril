@@ -60,15 +60,16 @@ describe("what a shot strikes", () => {
   it("passes through her sails above the rail, and strikes nothing above her rig", () => {
     const high = strikes(apollo(), { x: 60, y: mastStation(APOLLO, "main") + 1, z: 20 }, { x: -60, y: mastStation(APOLLO, "main") + 1, z: 20 }, ONE);
     expect(high.length).toBeGreaterThan(0);
-    expect(high.every((h) => h.part === "sail")).toBe(true);
+    expect(high.some((h) => h.part === "sail")).toBe(true);
+    expect(high.every((h) => h.part === "sail" || h.part === "rigging")).toBe(true);
     expect(strikes(apollo(), { x: 60, y: 0, z: 90 }, { x: -60, y: 0, z: 90 }, ONE)).toHaveLength(0);
   });
 
   it("strikes a mast in its way, and stops there", () => {
     const y = mastStation(APOLLO, "main");
     const hits = strikes(apollo("bare poles"), { x: 60, y, z: 15 }, { x: -60, y, z: 15 }, ONE);
-    expect(hits).toHaveLength(1);
-    expect(hits[0]).toMatchObject({ part: "mast", mast: "main" });
+    expect(hits.at(-1)).toMatchObject({ part: "mast", mast: "main" });
+    expect(hits.slice(0, -1).every((h) => h.part === "rigging")).toBe(true);
   });
 
   it("gives each section of a mast its own thickness: a topgallant mast is a narrower mark than the lower mast (raking-fire.md, R4)", () => {
@@ -77,13 +78,15 @@ describe("what a shot strikes", () => {
     expect(main[2]!.diameter).toBeLessThan(main[1]!.diameter);
     expect(main[1]!.diameter).toBeLessThan(main[0]!.diameter);
     const y = mastStation(APOLLO, "main") + 0.3, at = (z: number) => strikes(apollo("bare poles"), { x: 60, y, z }, { x: -60, y, z }, ONE);
-    expect(at((main[0]!.z0 + main[0]!.z1) / 2)[0]).toMatchObject({ part: "mast", mast: "main", section: main[0]!.id });
-    expect(at((main[2]!.z0 + main[2]!.z1) / 2)).toHaveLength(0);
+    expect(at((main[0]!.z0 + main[0]!.z1) / 2).at(-1)).toMatchObject({ part: "mast", mast: "main", section: main[0]!.id });
+    expect(at((main[2]!.z0 + main[2]!.z1) / 2).some((h) => h.part === "mast")).toBe(false);
   });
 
-  it("does not strike sails that are furled", () => {
+  it("does not strike sails that are furled, but strikes the rigging, the shrouds and stays, and flies on (raking-fire.md, R4)", () => {
     const y = mastStation(APOLLO, "main") + 1;
-    expect(strikes(apollo("bare poles"), { x: 60, y, z: 20 }, { x: -60, y, z: 20 }, ONE)).toHaveLength(0);
+    const hits = strikes(apollo("bare poles"), { x: 60, y, z: 20 }, { x: -60, y, z: 20 }, ONE);
+    expect(hits).toEqual([expect.objectContaining({ part: "rigging", mast: "main" })]);
+    expect(strikes(apollo("bare poles"), { x: 60, y: mastStation(APOLLO, "main") + 6, z: 20 }, { x: -60, y: mastStation(APOLLO, "main") + 6, z: 20 }, ONE)).toHaveLength(0);
   });
 
   it("strikes her bottom, below her waterline, when she is heeled away from the guns", () => {

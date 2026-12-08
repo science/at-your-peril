@@ -35,6 +35,12 @@ const BELLY = { square: 1.5, "fore-aft": 0.75 };
  * yard of length): 0.7 m, a topmast 0.45, a topgallant mast 0.25.
  */
 const LOWER_MAST = 0.7, SECTION_SHARE = [1, 0.64, 0.36], MIZZEN_SHARE = 0.8;
+/**
+ * Each mast's rigging, its shrouds, stays and backstays (raking-fire.md, R4; ESTIMATES): a box as
+ * broad as her channels (half her beam and this much more each side), this long fore and aft, from her
+ * rail to the head of the mast.
+ */
+const CHANNEL = 0.6, RIGGING_HALF_LENGTH = 3;
 const RAKING = 25;
 /** Edges of her plan whose middle lies forward of this share of her length are her bow. */
 const BOW_FROM = 0.25;
@@ -52,6 +58,16 @@ export interface Body {
   plan: [number, number][];
   sails: (Box & { id: string; mast: MastId })[];
   masts: (Box & { id: MastId; section: string })[];
+  /** Each standing mast's rigging. */
+  rigging: (Box & { id: MastId })[];
+}
+
+/** Each mast's rigging that still stands: up to the head of its highest section not lost. */
+function riggingOf(cls: ShipClass, ship: ShipState): Body["rigging"] {
+  const byMast = new Map<MastId, number>();
+  for (const s of mastSections(cls)) if (!ship.sectionsLost[s.id]) byMast.set(s.mast, Math.max(byMast.get(s.mast) ?? 0, s.z1));
+  const freeboard = FREEBOARD * cls.hull.lwl;
+  return [...byMast].map(([id, top]) => ({ id, u: mastStation(cls, id), w: 0, angle: 0, ha: RIGGING_HALF_LENGTH, hn: cls.hull.beam / 2 + CHANNEL, z0: freeboard, z1: top }));
 }
 
 /** One section of a mast: its heights (m above the water) and its diameter (m). */
@@ -89,7 +105,8 @@ export type Strike =
    */
   | { part: "hull"; face: "side" | "bow" | "stern" | "deck"; side: GunSide; u: number; w: number; z: number; dir: P3; below: boolean; raking: boolean; inc: number; pellets: number }
   | { part: "sail"; sail: string; mast: MastId; u: number; z: number; pellets: number }
-  | { part: "mast"; mast: MastId; section: string; u: number; z: number; pellets: number };
+  | { part: "mast"; mast: MastId; section: string; u: number; z: number; pellets: number }
+  | { part: "rigging"; mast: MastId; u: number; z: number; pellets: number };
 
 /** Her boxes as she lies now. */
 export function bodyOf(cls: ShipClass, ship: ShipState): Body {
@@ -109,7 +126,7 @@ export function bodyOf(cls: ShipClass, ship: ShipState): Body {
     x: ship.x, y: ship.y, heading: ship.heading, heel: ship.heel,
     hull: { u: 0, w: 0, angle: 0, ha: lwl / 2, hn: beam / 2, z0: -draught, z1: freeboard },
     plan: hullOutline(lwl, beam),
-    sails, masts,
+    sails, masts, rigging: riggingOf(cls, ship),
   };
 }
 
@@ -277,6 +294,13 @@ export function strikes(body: Body, from: P3, to: P3, cone: { radius: number; pe
     const p = lerp(a, b, e.s);
     const n = balls(share(p.y, p.z, r, -m.hn, m.hn, m.z0, m.z1));
     if (n > 0) found.push({ s: e.s, stops: true, strike: { part: "mast", mast: m.id, section: m.section, u: p.x, z: p.z, pellets: n } });
+  }
+  for (const rig of body.rigging) {
+    const e = entry(rig, a, b, r);
+    if (!e || !above(e.s)) continue;
+    const p = lerp(a, b, e.s);
+    const n = balls(share(p.y, p.z, r, -rig.hn, rig.hn, rig.z0, rig.z1));
+    if (n > 0) found.push({ s: e.s, stops: false, strike: { part: "rigging", mast: rig.id, u: p.x, z: p.z, pellets: n } });
   }
   for (const sail of body.sails) {
     const e = entry(sail, a, b, r);

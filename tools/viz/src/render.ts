@@ -771,7 +771,7 @@ function drawShots(s: Scene, c: Camera, ship: ShipFrame): void {
 
 /** What a strike struck, by colour: her hull red, a sail amber, a mast yellow. */
 /** A strike: red on her hull, amber in a sail, yellow on a mast; at a mark, white through the canvas, red in the cask. */
-const STRIKE_COLOR = { hull: 0xff6b6b, sail: 0xffa94d, mast: 0xffd43b, canvas: 0xffffff, cask: 0xff6b6b } as const;
+const STRIKE_COLOR = { hull: 0xff6b6b, sail: 0xffa94d, mast: 0xffd43b, rigging: 0xc0a080, canvas: 0xffffff, cask: 0xff6b6b } as const;
 
 /**
  * The shot in flight and where it fell (gunnery.md, D5): each ball a dot with a tail along its path

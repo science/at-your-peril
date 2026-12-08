@@ -80,7 +80,7 @@ export interface ShotEffect {
   y: number;
   t: number;
   /** For a strike: what it struck (the canvas or the cask at a mark). */
-  part?: "hull" | "sail" | "mast" | "canvas" | "cask";
+  part?: "hull" | "sail" | "mast" | "rigging" | "canvas" | "cask";
 }
 
 export interface Gunnery {
@@ -175,7 +175,7 @@ export function stepShot(world: World, dt: number): GameEvent[] {
       for (const st of hit?.strikes ?? []) {
         events.push({ t, type: "ShotStruck", significance: 0, data: { by: s.by, gun: s.gun, flight: s.id, from: { ...s.origin }, target: hit!.id, aimedAt: s.target, shot: s.shot, notional: s.notional, speed: Math.hypot(f.vx, f.vy, f.vz), ...st } });
         g.effects.push({ kind: "strike", x: f.x, y: f.y, t, part: st.part });
-        if (st.part !== "sail" && st.part !== "canvas") f.alive = false;
+        if (st.part !== "sail" && st.part !== "canvas" && st.part !== "rigging") f.alive = false;
       }
       if (!f.alive) break;
       const landing = meetWater(f, seg);

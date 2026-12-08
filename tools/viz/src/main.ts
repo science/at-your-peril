@@ -523,7 +523,7 @@ function panels(frame: Frame): void {
   const lastFired = fired.length ? `<div>fired in the last ${Math.ceil(Math.max(...fired.map((x) => x.age)))} s: ${fired.length}`
     + `${fired.some((x) => x.laid) ? ` (${fired.filter((x) => x.laid === "short").length} short, ${fired.filter((x) => x.laid === "over").length} over)` : ""}</div>` : "";
   const fx = frame.effects ?? [], hits = (part: string) => fx.filter((e) => e.kind === "strike" && e.part === part).length;
-  const fell = fx.length || frame.projectiles?.length ? `<div>in flight ${frame.projectiles?.length ?? 0}; in the last 10 s struck: hull ${hits("hull")}, sails ${hits("sail")}, masts ${hits("mast")}; `
+  const fell = fx.length || frame.projectiles?.length ? `<div>in flight ${frame.projectiles?.length ?? 0}; in the last 10 s struck: hull ${hits("hull")}, sails ${hits("sail")}, masts ${hits("mast")}, rigging ${hits("rigging")}; `
     + `fell in the sea ${fx.filter((e) => e.kind === "splash").length}, grazes ${fx.filter((e) => e.kind === "graze").length}</div>` : "";
   // Each side's gun captains' estimates (fall-of-shot.md): the middle of their errors in range and its spread, their line.
   const estimated = (s.guns ?? []).filter((g) => g.estimate);

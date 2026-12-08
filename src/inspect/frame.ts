@@ -120,8 +120,8 @@ export interface EffectFrame {
   y: number;
   /** Seconds since it happened. */
   age: number;
-  /** For a strike: hull, sail or mast; at a mark, its canvas or cask. */
-  part?: "hull" | "sail" | "mast" | "canvas" | "cask";
+  /** For a strike: hull, sail, mast or rigging; at a mark, its canvas or cask. */
+  part?: "hull" | "sail" | "mast" | "rigging" | "canvas" | "cask";
 }
 
 export interface OfficersFrame {
