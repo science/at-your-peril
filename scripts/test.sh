@@ -24,6 +24,10 @@
 #                                how the master holds a speed asked in steps: time to it, how far
 #                                past, how well held, words to the braces, helm (scripts/keeper-bench.ts:
 #                                before and after a change to the speed keeper or his tables)
+#   ./scripts/test.sh ways [trial...] [--seeds 1-8]
+#                                a trial sailed by the master the normal way (par) and by its
+#                                smart way or a candidate, side by side (scripts/ways.ts:
+#                                docs/design/the-smart-way.md)
 #   ./scripts/test.sh slow [pattern...]
 #                                run the tests and list the folders, files and tests that take
 #                                longest (scripts/slow.ts)
@@ -129,7 +133,7 @@ if [ "${1:-}" = "--quiet" ]; then quiet; exit; fi # for testing the cut on a sav
 
 mode="${1:-all}"
 case "$mode" in
-  golden | bench | keeper | slow | counts) ;;
+  golden | bench | keeper | ways | slow | counts) ;;
   check)
     if [ $# -lt 2 ]; then
       echo "usage: ./scripts/test.sh check <test file>...   (the type check and the tests named, in one call)" >&2
@@ -170,6 +174,9 @@ case "$mode" in
     ;;
   keeper)
     npx tsx scripts/keeper-bench.ts "${@:2}"
+    ;;
+  ways)
+    npx tsx scripts/ways.ts "${@:2}"
     ;;
   slow)
     report="$(mktemp --suffix=.json)"

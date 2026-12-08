@@ -2,7 +2,8 @@
 
 Status: **L1 to L5 built** (the user's go-ahead for L1 to L4, 2026-12-08, and the same day for
 the paid re-record, L5), with the helm rule for sternway that the user added with the go-ahead.
-L6 and L7 have the user's go-ahead (2026-12-08) and are next.
+L6 was tried and not landed: by the plan's own gate, it widened the spread of his close work.
+L7 is measured, and its figure is proposed and not made. Both are under "As built (L6 and L7)".
 "As built", near the end, says how each step came out and where it differs from the plan below.
 The user's answers to the plan's questions are under "Decided". Steps L1 to L7.
 
@@ -330,7 +331,8 @@ The master's quick stop never takes her astern. A captain who backs the after ya
 order and leaves them can still do it, and by the measurements she then goes astern faster than
 she went ahead. That is a fault in the model to find and mend: the likely causes are square
 yards flat aback pushing straight along the keel, and a hull that resists going astern only
-half as much again as going ahead. L7 measures it and proposes the figure. Whether a rudder
+half as much again as going ahead. L7 measures it and proposes the figure ("As built (L6 and
+L7)": the hull at four times, waiting on the user). Whether a rudder
 held over at speed astern can be damaged (Boyd, above) was not among the user's answers and is
 left out until asked for.
 
@@ -394,7 +396,8 @@ Each step lands green, with its entry in the handoff log.
    under the same sail, and a proposal for the hull figure. The tacking, box-hauling and
    out-of-irons tests are the ones a change there can move, so it is proposed before it is made.
 
-The order: L1 to L5 are built. L6 and L7 have the user's go-ahead (2026-12-08).
+The order: L1 to L5 are built. L6 and L7 had the user's go-ahead (2026-12-08): L6 did not pass
+its gate, and L7's figure waits on the user ("As built (L6 and L7)").
 
 ## Decided (the user, 2026-12-08)
 
@@ -616,6 +619,86 @@ right the first time.
 
 The scorecard of the run, with the gunnery lines added for D12 and the con's questions: lexicon
 692 right of 692; Jev 194 right, 7 asked back, none wrong; the model 35 right, 2 asked back.
+
+## As built (L6 and L7, 2026-12-08)
+
+### L6, the master's own brake: tried, and not landed
+
+The plan's gate was that it lands only if the spread of his close work narrows. It widened.
+
+- **Backing cannot act where his close work is done.** The hoy runs with the wind 120° on her
+  quarter, and the master ranges up on that course. With the wind there, yards braced aback do
+  not come aback: the wind is still behind them. Measured from 7.4 knots under topsails, a
+  minute with the after yards braced aback left her at 5.8 knots, and a minute with every sail
+  spilled left her at 5.3. Spilling is the stronger brake on that point of sail.
+- **So the brake was tried as spilling.** Ranging up, every sail spilled at once while she was
+  three quarters of a knot over the speed he wanted, and back to his ladder within a quarter.
+  Over eight seeds the hoy's par went from a mean of 14.0 minutes (12.8 to 16.2) to 15.3 (12.9
+  to 17.6). It was not kept.
+- **Why it does worse.** His close work is a loop that changes one thing at the braces, waits
+  twenty seconds to judge it, and changes the next. A brake cuts across that loop: she loses
+  more way than he meant, and he then feels his way back up a rung at a time.
+- **Where a brake by backing could still serve:** ranging up on a vessel with the wind before
+  the beam, where L3's figures hold. No trial does that today, so there is nothing to measure
+  it against. It belongs with the rebuilding of his close work proposed in `the-smart-way.md`.
+- **Found on the way, not mended:** "back the main and mizzen topsails" with the wind abaft the
+  beam is answered "aye aye" and the yards are braced round, though nothing lies aback. Only the
+  quick stop ("lay all aback") is refused there, with the master's offer to round to.
+
+### L7, sternway measured: the figure proposed, not made
+
+**The measure** is `test/sailing/sternway-speed.test.ts`. Her heading is held, so that the
+balance of the rig and the helmsman are out of it. Ahead, she runs before the wind with every
+sail drawing. Astern, she lies four points from the same wind under the same sail, square sails
+aback and the fore-and-aft sails spilled. Under topsails and under plain sail in 13 knots of
+wind, and under topsails in 19:
+
+- **All three masts aback:** she goes astern at 0.97 to 1.04 of her speed running (4.7 knots
+  against 4.8 under topsails; 6.0 against 5.8 under plain sail).
+- **The main and mizzen aback, the fore spilled:** 0.84 to 0.88 of it (4.0 knots under topsails).
+- **Against her speed close-hauled** under the same sail (3.7 knots under topsails, 4.2 under
+  plain sail), she goes astern faster than she sails ahead in every case.
+
+**Left to herself she does not keep sternway.** With a helmsman steering the course she had,
+six points from the wind, and the after yards backed at once, her head falls off until the wind
+is abeam and she lies there making 1 to 1¾ knots ahead (sampled each minute for a quarter of an
+hour). With all three masts backed she falls off further and makes a knot ahead. So the fault
+shows only when her head is held to the wind, as a captain working the helm and the head yards
+in a sternboard would hold it. The plan's finding 6 (3.7 knots astern) is that case.
+
+**Two causes.** The hull resists going astern only half as much again as going ahead
+(`STERN_RESISTANCE = 1.5` in `src/sailing/step.ts`). And a square sail flat aback pushes as hard
+as the same sail drawing, while running she loses drive to the sails on the after masts taking
+the wind of those forward, which no sail does with the wind ahead.
+
+**What each change does,** measured the same way (all aback; then the after yards alone):
+
+- The hull at 3 times: 0.74 to 0.80; 0.62 to 0.67. No test moves.
+- The hull at 4 times: 0.65 to 0.72; 0.55 to 0.59. No test moves. Astern she is then slower
+  than she sails close-hauled under the same sail, in every case measured.
+- The hull at 5 times: 0.59 to 0.66; 0.50 to 0.54. One test moves (the master judging his own
+  tacks with her canvas forward gone).
+- The hull at 3 times and a sail aback pushing 0.6 as hard: 0.61 to 0.67; 0.52 to 0.55. Eleven
+  tests move: the brake of L3, the keeper's ladders, keeping station and the sail tables, which
+  would need regenerating.
+- The hull at 4 times and a sail aback at half: 0.50 to 0.57; 0.43 to 0.46. Fifteen tests move.
+- The sails blanketing one another with the wind ahead as they do with it aft: it takes a
+  tenth off her sternway head to wind and nothing at four points off.
+
+"No test moves" is of the 430 tests of `test/sailing`, `test/crew`, `test/trials` and the
+heaving-to, sternway, irons and demo tests; the whole suite was not run on a candidate.
+
+**The proposal: the hull at 4 times** (`STERN_RESISTANCE = 4`). It is the smallest whole figure
+at which she never goes astern faster than she sails ahead under the same sail, which is all
+the sources support ("no source suggests a frigate went astern faster than ahead"). It touches
+the hull alone, so the brake of L3 and the sail tables stand. No period figure for the ratio
+was found, so the figure is a judgement and not a calibration.
+
+**What it would cost.** The hull figure acts whenever she has any sternway at all, in stays or
+hove to, so nearly every game moves a little: with the hull at 3 times, 11 of the 13 golden
+scenarios changed, the trials by half a second or so and the sham fight by a minute (its chance
+falls differently). Par for every trial would be computed afresh, as it always is. It is made
+when the user says so.
 
 ## Out of scope
 

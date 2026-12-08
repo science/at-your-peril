@@ -339,8 +339,16 @@ Options for later (not scheduled):
   to disable or take. It needs new orders, and so a paid re-record. What exists today, with no
   tow, is in `recovering-the-boat.md`.
 
+- **The normal way and the smart way (the user, 2026-12-08):
+  [`the-smart-way.md`](the-smart-way.md).** Par is the master's run by the normal way; a trial's
+  smart way is a second run of his that a test proves is a minute inside par, so the level is
+  known to be beatable. Built for out and back, the same in a tide, the triangle and bring to
+  (one idea, carrying all the sail she will bear). Owed: the hoy (the intercept, which waits on
+  the master's close work), windward and leeward, the narrows, following the cutter, the great
+  guns and the sham fight. Every new level names its smart way or the idea it is owed.
+
 - **Laying the sails aback (the user, 2026-12-08): [`laying-aback.md`](laying-aback.md), L1 to
-  L5 built; L6 and L7 have the go-ahead.** Backing sails was the square-rigged ship's brake, and it
+  L5 built; L6 tried and not landed; L7 measured, its figure proposed.** Backing sails was the square-rigged ship's brake, and it
   stops her in under half the time of spilling them. Seven steps:
   - L1, the sources written up; L2, a mast weaker against a load from ahead, with the master
     taking in the topgallants before he backs, the captain able to overrule him, and the master
@@ -349,8 +357,9 @@ Options for later (not scheduled):
     mast backed at a word.
   - L5, the paid re-record for the new words, run with the con's and gunnery's D12 as one run
     (done 2026-12-08).
-  - L6, the master braking of himself when about to overrun a ship he ranges alongside; L7,
-    her speed astern measured and mended.
+  - L6, the master braking of himself when about to overrun a ship he ranges alongside: tried
+    and not landed (it widened the spread of his close work). L7, her speed astern measured, and
+    a hull figure proposed for the user.
   - **When:** L1 to L4 need no paid run and belong to milestone 1.5, since L3 shortens the wait
     for a boat. L2 shares the mast sections with raking fire (`raking-fire.md`, R3) and follows
     it. The opposing captain's use of backing is milestone 2's.

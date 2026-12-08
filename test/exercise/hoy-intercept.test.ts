@@ -8,6 +8,7 @@
 import { describe, expect, it } from "vitest";
 import { createTrial } from "../../src/exercise/trials.ts";
 import { boardingOrders } from "../../src/exercise/par.ts";
+import { interceptOf } from "../../src/exercise/ways.ts";
 import { issueOrder } from "../../src/orders/orders.ts";
 import { ours, stepWorld, type World } from "../../src/orders/world.ts";
 
@@ -32,24 +33,14 @@ function chase(seed: number, after: (w: World) => void): number {
   throw new Error("never up with her");
 }
 
-/** The captain's way: every half minute, the course for where her weather quarter will be when the frigate gets there. */
+/** The captain's way: every half minute, the course for where her weather quarter (80 m astern of her and 60 m out) will be when the frigate gets there. */
 function steerTheIntercept(): (w: World) => void {
   let next = 0;
   return (w) => {
     if (w.t < next) return;
     next = w.t + 30;
-    const ex = w.exercise!;
-    if (ex.kind !== "board") return;
-    const me = ours(w).ship, hoy = hoyOf(w), h = (hoy.heading * Math.PI) / 180;
-    const fwd = { x: Math.sin(h), y: Math.cos(h) }, right = { x: Math.cos(h), y: -Math.sin(h) };
-    const weather = Math.sin(((w.wind.meanDir - hoy.heading) * Math.PI) / 180) > 0 ? 1 : -1;
-    // Her weather quarter: 80 m astern of her and 60 m out.
-    const dx = hoy.x - fwd.x * 80 + right.x * weather * 60 - me.x, dy = hoy.y - fwd.y * 80 + right.y * weather * 60 - me.y;
-    // The triangle: she goes on at her speed on her course, the frigate at the speed she has now.
-    const vx = ex.boarding.speed * fwd.x, vy = ex.boarding.speed * fwd.y, s = Math.max(me.u, ex.boarding.speed + 0.5);
-    const a = vx * vx + vy * vy - s * s, b = 2 * (dx * vx + dy * vy), c = dx * dx + dy * dy, disc = b * b - 4 * a * c;
-    const t = disc >= 0 ? (-b - Math.sqrt(disc)) / (2 * a) : 0;
-    issueOrder(w, { kind: "steer", heading: Math.round(((Math.atan2(dx + vx * t, dy + vy * t) * 180) / Math.PI + 360) % 360) });
+    const aim = interceptOf(w, 80, 60);
+    if (aim) issueOrder(w, { kind: "steer", heading: aim.heading });
   };
 }
 

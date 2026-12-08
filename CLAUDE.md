@@ -111,10 +111,13 @@ entry there, and here change only the line it changes.
   backed; heaving to braking hard, under two knots in about half the time; the helm amidships in
   sternway and the captain told; the orders "lay all aback" and several masts backed at a word,
   read by the lexicon, Jev and the model, `help aback`), its "As built" sections saying what
-  differs from the plan; L6 and L7 have the user's go-ahead and are next.
-- **Waiting on the user:** nothing blocks the work in hand. The user's direction for the hoy's par
-  (2026-12-08: the intercept should be the faster way; the master's "normal way" sets par and a
-  "smart way" must beat it, proved by tests, as a pattern for every level) is being built. The four defaults at the end of
+  differs from the plan; L6 was tried and not landed, and L7 is measured with its figure proposed.
+  The normal way and the smart way (`the-smart-way.md`, the user's direction 2026-12-08): par is
+  the master's run by the normal way, and `SMART_WAYS` (`src/exercise/ways.ts`) gives every trial
+  a smart way that a test proves beats par, or the idea it is owed; four trials have one.
+- **Waiting on the user:** nothing blocks the work in hand. The three questions at the end of
+  `the-smart-way.md` (the hoy's intercept does not yet beat par; what to do about it) and the
+  hull figure for sternway (`laying-aback.md`, "As built (L6 and L7)"). The four defaults at the end of
   `keeping-station.md`; `docs/review/lieutenant-labels.txt` (15 close calls) and
   `docs/review/alongside-wording.txt` (neither blocking); their UAT journals under `journal/`
   are read with `npx tsx src/cli/journal.ts` after a session of play.
@@ -247,6 +250,10 @@ are fair game.
   in `SHIP_CLASSES` or those named. About twelve minutes for a frigate, on every processor. A
   class whose hull, rig or sail plans change needs it again: `test/trials/sail-table.test.ts`
   fails on a stale or missing table.
+- `./scripts/test.sh ways [trial...] [--seeds 1-8]`: a trial sailed by the master the normal way
+  (par) and by its smart way or a candidate, side by side (`scripts/ways.ts`,
+  `docs/design/the-smart-way.md`). Run it on the hoy before and after a change to
+  `src/crew/alongside.ts`.
 - `./scripts/test.sh keeper [course...] [--seeds 1,2] [--turns] [-v]`: how well the master keeps
   a speed (`scripts/keeper-bench.ts`): the time to come within a quarter of a knot, how far she
   runs past, how well she holds it, the changes at the braces and the most helm. Run it before

@@ -1,7 +1,8 @@
 /**
  * Par: the master's own time for a trial. A copy of the world (with its own copy of the random
  * stream, so the player's game is untouched) is sailed by the master under the trial's sail
- * plan, from the same start, in the same wind.
+ * plan, from the same start, in the same wind. That is the normal way of sailing it; a trial may
+ * have a smart way as well, which beats it (ways.ts, docs/design/the-smart-way.md).
  */
 import { boardersAway, grapple } from "../orders/grapnels.ts";
 import { belay, issueOrder } from "../orders/orders.ts";
@@ -14,30 +15,67 @@ import { gunsOf, runOut } from "../orders/guns.ts";
 import { relativeBearing } from "../core/relative.ts";
 import { knots } from "../core/units.ts";
 import { cloneWorld, stepWorld, type World, ours } from "../orders/world.ts";
-import { LEAD_ASTERN, PENALTY_PER_TOUCH } from "./exercise.ts";
+import { LEAD_ASTERN, PENALTY_PER_TOUCH, type Exercise } from "./exercise.ts";
 
 const LIMIT = 3 * 3600; // s
 
-export function computePar(world: World): { time: number | null; touches: number; hits: number | null; engage: { menOut: number; powderUsed: number } | null } {
-  const ex0 = world.exercise;
-  if (!ex0) return { time: null, touches: 0, hits: null, engage: null };
+/**
+ * A way of sailing a trial by the master (docs/design/the-smart-way.md): the captain's orders, given
+ * at the start (`begin`) and looked at again after every step (`step`). The normal way sets par; a
+ * smart way (ways.ts) must beat it.
+ */
+export interface Way {
+  name: string;
+  /** The idea, in a sentence a player could act on. */
+  idea: string;
+  begin(w: World): void;
+  step?(w: World): void;
+}
+
+export interface Sailed { time: number | null; touches: number; hits: number | null; engage: { menOut: number; powderUsed: number } | null }
+
+/**
+ * The normal way: the trial's own sail plan and the plain orders for its kind. `carry`: the
+ * standing order to carry all the sail she will bear, in place of the trial's sail plan.
+ */
+export function normalWay(ex: Exercise, opts: { carry?: boolean } = {}): Way {
+  const sail = (w: World) => issueOrder(w, opts.carry ? { kind: "carry-sail" } : { kind: "make-sail", preset: w.exercise!.parSail });
+  const way = (begin: (w: World) => void, step?: (w: World) => void): Way => ({
+    name: "the normal way", idea: "The trial's own sail plan and the plain orders for it, as the master sails it for par.", begin, ...(step ? { step } : {}),
+  });
+  switch (ex.kind) {
+    case "lead": return way(leadingOrders, leadingOrders); // he chooses his own sail to keep station; his orders are given as the exercise goes
+    case "course": return way((w) => { sail(w); issueOrder(w, { kind: "sail-course" }); });
+    case "board": return way((w) => {
+      sail(w);
+      issueOrder(w, { kind: "sail-course" }); // to the start line; then boardingOrders
+      boardingOrders(w); // the drum beats at the start
+    }, boardingOrders);
+    case "mark": return way((w) => {
+      sail(w);
+      const mine = w.exercise!;
+      if (mine.kind === "mark") issueOrder(w, { kind: "bring-to", target: mine.mark.target, name: mine.mark.target });
+      markOrders(w);
+    }, markOrders);
+    case "engage": return way((w) => { sail(w); engageOrders(w); }, engageOrders);
+    default: return way((w) => {
+      sail(w);
+      const mine = w.exercise!;
+      if (mine.kind === "station") issueOrder(w, { kind: "bring-to", target: mine.station.object, name: mine.station.object });
+    });
+  }
+}
+
+/**
+ * Sail a trial by a way: a copy of the world (with its own copy of the random stream, so the
+ * player's game is untouched) is sailed by the master alone, from the same start, in the same wind.
+ */
+export function sailBy(world: World, way: Way): Sailed {
+  if (!world.exercise) return { time: null, touches: 0, hits: null, engage: null };
   const w = cloneWorld(world);
   const ex = w.exercise!;
   w.officers.enabled = false; // the master sails it alone: nobody to notice for
-  if (ex.kind === "lead") leadingOrders(w); // he chooses his own sail to keep station
-  else issueOrder(w, { kind: "make-sail", preset: ex.parSail });
-  if (ex.kind === "lead") { /* his orders are given as the exercise goes */ }
-  else if (ex.kind === "course") issueOrder(w, { kind: "sail-course" });
-  else if (ex.kind === "board") {
-    issueOrder(w, { kind: "sail-course" }); // to the start line; then boardingOrders
-    boardingOrders(w); // the drum beats at the start
-  }
-  else if (ex.kind === "mark") {
-    issueOrder(w, { kind: "bring-to", target: ex.mark.target, name: ex.mark.target });
-    markOrders(w);
-  }
-  else if (ex.kind === "engage") engageOrders(w);
-  else issueOrder(w, { kind: "bring-to", target: ex.station.object, name: ex.station.object });
+  way.begin(w);
   let finished: number | null = null;
   for (const end = w.t + LIMIT; w.t < end; ) {
     let failed = false;
@@ -46,16 +84,18 @@ export function computePar(world: World): { time: number | null; touches: number
       if (e.type === "ExerciseFailed") failed = true;
     }
     if (finished !== null || failed) break;
-    if (ex.kind === "board") boardingOrders(w);
-    if (ex.kind === "lead") leadingOrders(w);
-    if (ex.kind === "mark") markOrders(w);
-    if (ex.kind === "engage") engageOrders(w);
+    way.step?.(w);
   }
   return {
     time: finished, touches: ex.kind === "lead" ? ex.progress.touches : ex.progress.penalties / PENALTY_PER_TOUCH,
     hits: ex.kind === "mark" && finished !== null ? ex.progress.hits : null,
     engage: ex.kind === "engage" && finished !== null ? { menOut: ex.progress.menOut, powderUsed: ex.progress.powderUsed } : null,
   };
+}
+
+/** Par: the master's own run by the normal way. */
+export function computePar(world: World): Sailed {
+  return world.exercise ? sailBy(world, normalWay(world.exercise)) : { time: null, touches: 0, hits: null, engage: null };
 }
 
 /**

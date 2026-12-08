@@ -225,6 +225,11 @@ work" below, D7 to D11 in the log's entry of 2026-12-07.
 
 ## Waiting on the user
 
+- **The smart way (`the-smart-way.md`, "For the user to decide"):** what to do for the hoy
+  (rebuild the master's close work, change the chase, or leave it); whether carrying all sail
+  counts as a level's smart way; whether the player is told that par can be beaten.
+- **Sternway's figure (`laying-aback.md`, "As built (L6 and L7)"):** the hull at 4 times going
+  astern, proposed and not made.
 - **Labels and journals:** `docs/review/lieutenant-labels.txt`, now only the 15 close calls,
   nearly all the first lieutenant's "we gain nothing on the mark". `npx tsx
   src/cli/lieutenant-corpus.ts import` reads the labels back. Their UAT journals under
@@ -290,6 +295,30 @@ work" below, D7 to D11 in the log's entry of 2026-12-07.
   4. Step 2.1, `world.ship` → `world.ships[]`, is done (C1, 2026-12-05).
 
 ## Log (newest first)
+
+- **Done 2026-12-08 (the normal way and the smart way; L6 and L7 of laying aback):**
+  `the-smart-way.md` is the plan and the record.
+  - `src/exercise/par.ts`: `Way` (a name, the idea, `begin`, `step`), `normalWay(exercise, {
+    carry })` (par's orders for each kind of trial, as they were), `sailBy(world, way)` (the loop
+    that was inside `computePar`). `computePar` is `sailBy` with the normal way. No par changed
+    (the golden check).
+  - `src/exercise/ways.ts`: `SMART_WAYS` (every trial: a way, or `{ owed }`), `CANDIDATE_WAYS`
+    (the hoy's intercept; carrying sail on windward and leeward), `interceptOf` (the triangle,
+    shared with `test/exercise/hoy-intercept.test.ts`).
+  - `test/exercise/ways.test.ts` proves each smart way a minute inside par. It sails several trials
+    twice, so it is one of the slower files; the seeds are few for that reason.
+  - `./scripts/test.sh ways [trial...] [--seeds 1-8]` (`scripts/ways.ts`) prints par against a
+    way at each seed. Run it on the hoy before and after any change to `src/crew/alongside.ts`.
+  - **Found:** the hoy's intercept does not beat par (four seeds of eight), because the master's
+    close work is slow and slowest for a ship that arrives slowly; two changes to it (a brake, a
+    square-root speed) made par worse and were not kept. Windward and leeward varies by half an
+    hour either way under more sail. The narrows is unchanged by the order to carry sail.
+  - **L6** was not landed (above). **L7:** `test/sailing/sternway-speed.test.ts` fixes her speed
+    astern against her speed running, as the model stands; its bounds move when
+    `STERN_RESISTANCE` does. Left to herself she falls off and keeps headway; the fault shows
+    with her head held.
+  - **Waiting on the user:** the three questions at the end of `the-smart-way.md`, and the hull
+    figure for sternway (`laying-aback.md`, "As built (L6 and L7)").
 
 - **Done 2026-12-08 (the paid re-record: the con's questions, laying aback's words, gunnery's
   D12):** approved by the user that day and run once (`./scripts/test.sh live`).

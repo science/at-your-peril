@@ -3,6 +3,29 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-08 (the normal way and the smart way; L6 not landed; L7's figure proposed)
+
+- **Par is the master's run by the normal way, and a trial may have a smart way that a test
+  proves beats it** (the user's direction of the same day; `the-smart-way.md`). The game does not
+  use the smart way: it is a proof that par can be beaten, and how. `SMART_WAYS` lists every
+  trial with its smart way or the idea it is owed, and a test fails if a trial is missing.
+- **"Beats par" means a minute or more inside it at every seed tried, with no more touches.**
+  Why a minute: the trials' pars vary by tens of seconds from seed to seed, and a way that wins
+  by less is not one a player could count on.
+- **A way that was tried and does not beat par is kept as a candidate** (`CANDIDATE_WAYS`), not
+  deleted, so `./scripts/test.sh ways` can measure it again after a change.
+- **The hoy's intercept is a candidate, not a smart way.** It is up with her a minute or more
+  sooner at every seed and finishes the trial from 98 seconds outside par to 145 inside it.
+  Par was not bent to make it win. What it needs is the user's to choose (`the-smart-way.md`).
+- **"Carry all the sail she will bear" is the smart way of four trials** (out and back, the same
+  in a tide, the triangle, bring to). Whether one idea should serve four levels is put to the
+  user.
+- **L6 is not landed,** by the plan's own gate: the brake widened the spread of his close work
+  (`laying-aback.md`, "As built (L6 and L7)").
+- **L7's figure is proposed and not made:** the hull to resist going astern 4 times as much as
+  going ahead. The plan said it would be proposed first, because it moves nearly every game a
+  little.
+
 ## 2026-12-08 (the paid re-record approved and run; L6, L7 and the hoy's par given the go-ahead)
 
 - **The user approved the paid re-record** as one run for the con's two questions, gunnery's D12
