@@ -780,7 +780,7 @@ What the umpires rule:
   - A ball goes through her side only if it is fast enough for the oak, made thicker by the slant
     it strikes at: close in, long guns pierce; a carronade's ball, or one that has grazed the sea,
     may lodge and do nothing. Her bow is thick; her stern is thin. A ball meeting the planks at less
-    than about 20 degrees to their face glances off.
+    than about 20 degrees to their face glances off, except at her stern, where any ball goes in.
   - A ball through her runs on along her deck: the further it runs, the more men out by splinters,
     up to three times as many for a rake from ahead or astern as for a ball across her beam. Every
     gun in its path may be dismounted, one after another. It may wound a lower mast, start a leak,

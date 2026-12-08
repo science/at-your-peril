@@ -61,6 +61,15 @@ describe("where a ball enters, and whether it goes through (raking-fire.md, R1)"
     expect(rule(w, v, struck(w, { ...side(), inc: 60 }) as never)!.kind).toBe("through");
   });
 
+  it("never glances off her stern: a ball into it goes through at any slant, the oak no thicker for it", () => {
+    const w = engaged({ south: 300 }), v = target(w);
+    const stern = (inc: number, speed = 380) => rule(w, v, struck(w, { ...side(), face: "stern", u: -20, inc }, { speed }) as never)!;
+    for (const inc of [0, 45, 75, 85, 89]) expect(stern(inc).kind).toBe("through");
+    // Only a ball too slow for the stern's planks square on lodges there.
+    const square = penetration(ballDiameter(18), 120) >= scantlingsOf(v.cls).stern;
+    expect(stern(85, 120).kind).toBe(square ? "through" : "lodged");
+  });
+
   it("goes in at her thin, flat stern nearly always, and at her massive, rounded bow seldom", () => {
     const w = engaged({ south: 300 }), v = target(w);
     const body = bodyOf(v.cls, v.ship);

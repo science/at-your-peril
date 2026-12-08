@@ -359,7 +359,9 @@ built"). How each step came out, and what differs from the plan:
 
 - **R1.** As planned. The bow's oak is 0.60 m on the Apollo and 0.54 m on the *Circe*, half
   as much again as the side,, and the slant thickens it further. A ball meeting the face at
-  less than 20 degrees is ruled "glanced", and the umpire says so.
+  less than 20 degrees is ruled "glanced", and the umpire says so. Not at the stern (the user,
+  after R7): a ball into the transom goes in at any slant, and its 0.10 m is not thickened by the
+  slant; only a ball too slow for it lodges.
 - **R2.** As planned: the harm is the side figure times the sweep over her beam, held between 1
   and 3 times. The sweep is counted on the deck the ball came in at, within a band 2 m deep above
   it; on the spar deck only over the quarterdeck and forecastle, where men stand.

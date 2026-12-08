@@ -401,8 +401,10 @@ export function rule(world: World, v: Vessel, s: Struck): Ruling | null {
     // its line from where it was fired against the face's outward normal.
     const normal = face === "bow" ? v.ship.heading : face === "stern" ? v.ship.heading + 180 : v.ship.heading + (side === "starboard" ? 90 : -90);
     const inc = face === "deck" ? 0 : typeof s.inc === "number" ? s.inc : Math.abs(norm180(bearingTo(v.ship, s.from) - normal));
-    if (inc > 90 - GLANCE) { const x = { ...base, kind: "glanced" as const }; r.log.push(x); return x; }
-    const pen = penetration(d, s.speed), oak = thick / Math.cos((inc * Math.PI) / 180);
+    // Her stern is thin planking and glass: a ball goes in at any slant, and the slant makes it no thicker.
+    const stern = face === "stern";
+    if (!stern && inc > 90 - GLANCE) { const x = { ...base, kind: "glanced" as const }; r.log.push(x); return x; }
+    const pen = penetration(d, s.speed), oak = stern ? thick : thick / Math.cos((inc * Math.PI) / 180);
     const through = pen >= oak;
     // The share of its penetrating power a ball has left once through the planks: little after a
     // thick side at long range, nearly all after the thin stern.

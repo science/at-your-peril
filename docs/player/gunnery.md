@@ -158,7 +158,8 @@ loosely and the powder varies, so each leaves a little off its line and elevatio
   is rounded and massively built, so a shot from ahead mostly meets it at a slant, through thick
   timber.
 - A shot that meets her planks at a shallow slant, less than about 20 degrees to their face, glances
-  off and does no harm.
+  off and does no harm. Not at her stern: that is thin planking and glass, and a ball goes in there
+  at any slant.
 - Heeled away from the guns, she shows her bottom, and a shot there strikes below her waterline.
 - A shot that meets the sea at a low angle grazes it and skips on, slower; gunners counted on the
   ricochet. One that falls steeply, or has lost its way, sinks.

@@ -47,6 +47,11 @@ settled questions.
 
 ## 2026-12-08 (raking fire as built, `raking-fire.md`)
 
+- **A ball never glances off her stern** (the user). Any ball into the transom goes in at any
+  slant, and the slant does not thicken its planks; only a ball too slow for 0.10 m of oak lodges.
+  Why: the stern is thin planking and the great cabin's windows, with nothing to turn a ball. The
+  20-degree rule stands at the bow and the side.
+
 - **A mast's wound is halved, and a ball inside her wounds a lower mast only by the power it has
   left.** Why: once each section was measured by its own thickness and the lower masts could be
   struck inside her, the *Circe* lost a lower mast in 7 of 10 coded fights. Before the change it
