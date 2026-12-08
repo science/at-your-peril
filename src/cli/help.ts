@@ -87,7 +87,10 @@ Manoeuvres:
                               the master warns you first if he thinks she will, and gets her
                               out of irons himself if she does)
   wear | wear ship            turn away from the wind, stern through it (slower, always works)
-  heave to                    stop her, sails set against each other; making sail fills her again
+  heave to                    stop her, sails set against each other: the after yards are laid
+                              aback to take her way off (under two knots in about a minute),
+                              then she lies to under the main topsail. In a fresh breeze the
+                              topgallants come in first. Making sail fills her again
   belay                       stop what is in hand. With several things in hand he asks "Belay
                               which, sir: the sail, or the course?": name one, "the last", or
                               "all". Or name it outright: "belay the sail", "belay grappling"
@@ -97,7 +100,8 @@ and the order after it are given together: "make sail topsails, then steer 330" 
 
 She cannot sail closer than about six points (67°) to the wind. The helmsman steers the course
 you give even if it lies inside that, and she loses way with her sails shaking or aback: to work
-to windward, use full and by, or beat to.
+to windward, use full and by, or beat to. If she gathers sternway (half a knot astern) the helm is
+put amidships and you are told: "She has sternway, sir: the helm is amidships."
 
 Plain speech works too: "set a course ESE 9.3 cables", "bring her two points to starboard",
 "put her about". See help speech for how your words are understood.
@@ -307,7 +311,10 @@ range up alongside at her speed, grapple and board her. In working up she is the
   cast off                    let go the grapnels; not while the boarders are aboard her
   shiver the main topsail     spill a sail's wind to slow her; "shiver the topsails": all three
   spill the sails             spill every sail at once, kept set; "fill the sails" again
-  back the mizzen topsail     brace it aback to hold her back; "fill the mizzen topsail" again
+  back the mizzen topsail     brace it aback to hold her back; "fill the mizzen topsail" again.
+                              The mast's course is hauled up. A mast is weaker from ahead: in
+                              a fresh breeze the master takes in the topgallant above it first
+                              and asks; answer no and it is backed at once, at the mast's risk
 
 How it goes:
   - Laying her aboard, the master names the side and the way there, then each stage as he comes

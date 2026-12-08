@@ -1,8 +1,9 @@
 # Laying the sails aback: stopping her quickly
 
-Status: **reviewed and decided** (2026-12-08): the user's answers are under "Decided" at the end,
-and the plan below is written to them. It is on the roadmap (`roadmap.md`, "Options for later").
-Nothing is built, and building waits on the user's word. Steps L1 to L7.
+Status: **being built** (the user's go-ahead for L1 to L4, 2026-12-08). L1, L2 and L3 are built,
+and the helm rule for sternway that the user added with the go-ahead. L4 (the orders) is next.
+"As built", near the end, says how each step came out and where it differs from the plan below.
+The user's answers to the plan's questions are under "Decided". Steps L1 to L7.
 
 ## Why
 
@@ -392,8 +393,8 @@ Each step lands green, with its entry in the handoff log.
    under the same sail, and a proposal for the hull figure. The tacking, box-hauling and
    out-of-irons tests are the ones a change there can move, so it is proposed before it is made.
 
-The order: L1, then L2 once raking fire's R3 has landed, then L3 and L4. L5 when the user
-approves the paid run. L6 after L3. L7 whenever there is time.
+The order: L1, L2 and L3 (built), then L4. L5 when the user approves the paid run. L6 after L3.
+L7 whenever there is time.
 
 ## Decided (the user, 2026-12-08)
 
@@ -412,6 +413,112 @@ Settled by the recommendation, the user not having ruled, and open to change:
 - "Stop her" and "stop the ship" mean the quick stop, not heaving to.
 
 Not decided: damage to the rudder in sternway (L7).
+
+## As built (L1 to L3 and the sternway rule, 2026-12-08)
+
+**L1, the sources.** Written into `docs/references/sail-handling.md`, section 7. The quotations
+from Roosevelt's *Naval War of 1812* were taken through a web reader and are marked unverified
+there.
+
+**The sternway rule (the user, with the go-ahead).** "With sternway, the rudder should be centered
+before the ship gains much sternway and the captain informed." Outside a manoeuvre, when she is
+going astern at half a knot the helm is put amidships and the captain is told once: "She has
+sternway, sir: the helm is amidships." The helm stays amidships until she has headway again.
+Hove to, and in a tack or a wear, the evolution keeps the helm as before. It is in `stepCrew`
+(`src/crew/master.ts`, `HELM_AMIDSHIPS_KN`), with the crew event `HelmAmidships`.
+
+**L2, a mast weaker from ahead.** Three things differ from the plan.
+
+- *The shares are milder.* The plan's first estimate was 0.8, 0.65 and 0.5 of a section's
+  strength (lower mast, topmast, topgallant mast). As built they are 0.95, 0.9 and 0.8
+  (`SparSection.fromAhead`, set in `src/ship/classes/apollo.ts`). The reason is a measurement.
+  The sailing model already loads a sail aback at two to three and a half times its load when
+  drawing, because the sail stands nearly square to the wind. Heaving to under whole topsails in
+  24 knots put the main topmast at 1.14 of its limit before any share was applied; the plan's
+  share would have made that 1.75. The figures are estimates.
+- *It is not counted in stays.* While she is being tacked or worn the crew set `ShipState.inStays`,
+  and a sail caught aback presses its mast as it always did. The weakness is counted for a yard
+  braced aback and left so: hove to, or backed by order. The reason is again a measurement. With
+  the weakness counted in a tack, an ordinary tack under plain sail in force 5 took the topgallant
+  masts to 1.0 to 1.3 of their limit for ten seconds or more (0.8 to 1.06 without it), and a beat
+  to windward in a rising wind lost two of them. Beaufort's own scale has a frigate carrying
+  topgallants to force 6, and she tacked under them. This is a simplification, not physics: a
+  mast is no stronger for the hands being at the braces.
+- *The canvas is judged as before.* A sail aback is no likelier to split for its mast being
+  weak. The step works out the stress twice when a sail is aback, once for the spars and once
+  for the canvas.
+
+The master's part is as planned. `abackStress` and `sailsToTakeIn` (`src/sailing/rig-loads.ts`)
+say what each section would bear with its sails laid flat aback, and which sails above the
+topsails must come in for no section to pass nine tenths of its limit (`ABACK_SAFE`). On "back
+the main topsail":
+
+- The mast's course is hauled up, as the period did.
+- Where the topgallant would put its mast over the limit, the hands take it in first and the
+  yard is backed when it is in. The master says so and asks: "The main topgallant mast will not
+  stand it aback in this, sir. Shall I take in the main topgallant first?" Yes, or no answer,
+  and he goes on. No, and the yard is backed at once ("Aback at once, aye aye, sir.").
+- Where the topmast would not stand even its topsail, he shivers the yard in its place and asks
+  "Shall I shiver it instead?" No backs it at once.
+- "Fill the sails" sets again what was hauled up.
+
+The code: `back`, `stepBacking` and `Vessel.backing` in `src/orders/deck.ts`; the finding
+`aback-strain` and `askAback` in `src/orders/officers.ts`; the answer order `back-sails`.
+
+Not built from L2: the god view's rig layer does not mark a section as loaded from ahead (the
+stress figure it shows includes the share); the master's speed keeper does not yet leave out a
+rung of his ladder that would lay a yard aback in too much wind; the emergency in which he
+backs at once of himself comes with L4.
+
+**L3, heaving to brakes hard.** As planned, with these particulars.
+
+- The yards are backed as soon as the drive is off the courses (15 seconds), not when they are
+  clewed up (45 seconds). The hands finish clewing up while she brakes.
+- While she has more than two knots of way and the wind is within a point of the beam or
+  forward of it, the mizzen yards are laid aback with the main. The fore topsail is trimmed as
+  before. The plan had the headsails and spanker spilled throughout. As built they are tended:
+  when she falls off her mark by four degrees the headsails are spilled and the spanker hauled
+  flat, and when she comes up inside it the spanker is spilled and the headsails draw. Without
+  this she either flew up into the wind or fell off to the beam, for the rudder loses its hold
+  as the way comes off.
+- Under a knot and a half the mizzen topsail is filled and she is held by the main topsail as
+  before.
+- The sails that would put a mast over its limit come in first, and he says so once:
+  "Topgallants in before we back her, sir." The order `heave-to` takes `atOnce`, which backs the
+  yards with everything set; nothing gives it yet (L4).
+- The main yards are braced no further aback than the main topmast will bear, judged every two
+  seconds. If a gust would put the mizzen topmast over its limit while it is aback, the mizzen
+  yards are filled.
+- The master's estimate of the way she carries (`heaveToCarry`) is measured again and now takes
+  the wind: about ninety seconds at her speed in force 3, sixty in force 4, fifty in force 5.
+
+Measured at seeds 1 to 3, the time from the order to under two knots, with the old figure at
+seed 1:
+
+- Under topsails in force 4, close-hauled from 3½ knots: 40 to 44 seconds (was 96).
+- Under topsails in force 4, the wind abeam, from 6 knots: 43 to 58 seconds (was 130).
+- Under topsails in force 4, the wind on the quarter, from 6 knots: 59 to 60 seconds (was 114).
+- Under plain sail in force 5, close-hauled from 4½ knots: 46 to 50 seconds, the topgallants
+  coming in, no section over 0.91 of its limit.
+- Under whole topsails in 24 knots, close-hauled: 19 to 25 seconds, the main topmast at 0.99 to
+  1.03 of its limit. Backed at once it passes 1.05.
+
+After she stops she goes astern at a quarter to three quarters of a knot for a minute or so
+before the main yards are eased and she lies still.
+
+**What else it moved.**
+
+- Following a vessel that lies to ahead, the master used to heave to only once he was on his
+  station. Arriving a little late he stood on past it and could not work back. He now heaves to
+  when the way she will carry brings her to the station (`src/crew/station.ts`).
+- Three tests were tied to one seed's chance and were loosened: the milestone 1 demo expects her
+  round on the other tack, whichever she began on; the officers' demo makes its own wind shift;
+  hove to, her swing in five minutes is bounded at a point and a half, as its comment said.
+- In working up's test the captain heaves to when the *Circe* strikes. Left keeping station on a
+  ship lying to, the master works the braces for half an hour and the first lieutenant waits
+  for a quiet moment to say that every exercise is done. This was so before (16 minutes) and is
+  worse now that the *Circe* stops sooner (38 minutes). It is not mended.
+- Every scenario's golden hash changed, because every scenario begins hove to or heaves to.
 
 ## Out of scope
 

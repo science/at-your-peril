@@ -53,7 +53,15 @@ speed, and best within half a knot. Slow her without taking sail in:
 - `shiver the main topsail` (and the fore and mizzen topsails, and the spanker) spills a sail's
   wind. Each sail shivered takes off about half a knot to a knot. See [Sails](sails.md).
 - `back the mizzen topsail` braces it aback, so the wind presses on its forward side and holds
-  her back. This was the period way for a faster ship to keep station on a slower one.
+  her back. This was the period way for a faster ship to keep station on a slower one. The main
+  and fore topsails are backed the same way, and the mast's course is hauled up first. A mast is
+  stayed to bear a load from astern, and is weaker against a sail pressing it from ahead. So when
+  it blows fresh the master takes in the topgallant above the yard before he backs it, and asks:
+  "The main topgallant mast will not stand it aback in this, sir. Shall I take in the main
+  topgallant first?" Say yes, or nothing, and the yard is backed when the sail is in ("The main
+  topsail is aback, sir."). Say no and it is backed at once, at the mast's risk. In a strong
+  wind, where the topmast would not stand even its topsail aback, he shivers the yard and asks
+  "Shall I shiver it instead?"
 - `fill the main topsail`, or `fill the sails`, draws again.
 
 Steering a few degrees off her course also closes or opens the gap between the two hulls.

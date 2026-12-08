@@ -3,6 +3,30 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-08 (laying aback, L1 to L3 built: what was decided in the building)
+
+- **The helm is put amidships at half a knot of sternway, and the captain told** (the user, with
+  the go-ahead: "the rudder should be centered before the ship gains much sternway and the
+  captain informed"). Outside a manoeuvre only: hove to, tacking and wearing keep the helm as the
+  evolution wants it. Said once, until she has headway again.
+- **A mast's strength from ahead is 0.95, 0.9 and 0.8 of its strength** (lower mast, topmast,
+  topgallant mast), not the plan's 0.8, 0.65 and 0.5. Why: the model already loads a sail aback
+  at two to three and a half times its drawing load, and the plan's shares would have carried
+  away a topmast heaving to under whole topsails in force 5. Estimates.
+- **The weakness is not counted while she is tacked or worn** (`ShipState.inStays`). Why: counted
+  there, a tack under plain sail in force 5 took the topgallant masts to 1.0 to 1.3 of their
+  limit, where a frigate carried and tacked under topgallants to force 6. It is counted for a yard braced aback
+  and left so. A simplification, said as one in the plan's "As built".
+- **Heaving to, the yards are backed when the courses are spilled, not when they are clewed up,**
+  and her head is kept while she brakes by spilling the headsails or the spanker. Why: waiting
+  for the clew-up cost half a minute of the brake, and with either end's canvas left alone she
+  flew up into the wind or fell off to the beam.
+- **The master's estimate of the way she carries takes the wind.** Why: the yards aback stop her
+  by the wind's strength, so she carries half as far again in force 3 as in force 5.
+- **Tests tied to one seed's chance are loosened, not the game bent to them:** the demo's last
+  tack, the officers' demo's wind shift, the hove-to swing. Why: the brake changes how long she
+  lies to at the start of every scenario, and with it every later draw of chance.
+
 ## 2026-12-08 (laying the sails aback: the user's answers, plan in `laying-aback.md`)
 
 - **Heaving to brakes hard.** The master lays the main and mizzen yards aback and spills the rest

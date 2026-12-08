@@ -329,6 +329,42 @@ work" below, D7 to D11 in the log's entry of 2026-12-07.
     sweep is counted only from balls coming in below the rail. The coded captains seldom rake
     (once or twice in six fights), so this work matters most to a player caught in irons under
     her guns.
+- **Done 2026-12-08 (laying aback, L1 to L3, and the helm in sternway):**
+  `docs/design/laying-aback.md`, with its "As built" (the figures, and what differs from the
+  plan). L4, the orders, is next; L5 waits on the paid re-record.
+  - `docs/references/sail-handling.md`, section 7: the sources (L1).
+  - `src/crew/master.ts`: `HELM_AMIDSHIPS_KN` and the rule at the end of `stepCrew` (helm amidships
+    at half a knot astern outside a manoeuvre; the crew event `HelmAmidships`, significance 2).
+    It also sets `ShipState.inStays` through a tack or a wear.
+  - `src/ship/types.ts`: `SparSection.fromAhead` (the share of a section's strength against a load
+    from ahead) and `ShipState.inStays`. `src/ship/classes/apollo.ts` sets the shares. They are
+    left out of `classFingerprint` (`src/trials/sail-table.ts`), so the sail tables stay current.
+  - `src/sailing/rig-loads.ts`: `sectionStress` takes a fifth argument, the sails aback;
+    `ABACK_SAFE`, `abackStress` (what each section would bear with its sails laid flat aback now)
+    and `sailsToTakeIn` (which sails must come in first, and which sections would be over even
+    then). `src/sailing/step.ts` marks a square sail aback when its force is sternward and she is
+    not in stays, and judges the canvas against the spar whole.
+  - `src/orders/deck.ts`: `back(world, groups, atOnce)` takes several masts, hauls up their
+    courses and whatever `sailsToTakeIn` names, and waits (`Vessel.backing`, `stepBacking` in the
+    world's step, the event `LaidAback`); `BackGroup`.
+  - `src/orders/findings.ts`, `officers.ts`: the finding `aback-strain` (the master's) and
+    `askAback`. `src/orders/types.ts`, `orders.ts`: the answer order `back-sails`
+    (`"sail-in" | "shiver" | "now"`), done beside the orders in force as `hook-on` is.
+  - `src/crew/manoeuvres.ts`: the heave-to evolution. `ManoeuvreState` has `atOnce`, `haul`,
+    `hauling`, `braking`, `braked`, `noBrake`, `mostAback`, `roomAt`. The yards are backed after
+    `SPILL`; the brake (mizzen yards aback above two knots, her head kept by the headsails and
+    spanker) is in the phase "back the main topsail"; `keepHerQuiet` caps the main yards by
+    `abackAngle`; `heaveToCarry(ship, env)` is measured again. The crew event `TakenInToBack`.
+  - `src/crew/station.ts`: following a vessel that lies to, he heaves to when the way she will
+    carry brings her to the station.
+  - Tests: `test/orders/sternway.test.ts`, `test/sailing/aback-strength.test.ts`,
+    `test/orders/heave-to-brake.test.ts`, and the master's question in `test/cli/deck.test.ts`.
+  - **Found.** A suite run after L2 alone would have shown its fault (tacks losing topgallant
+    masts): the golden check does not show it, because no scenario tacks in force 5 under
+    topgallants. Run the whole suite after a change to the rig's loads. After the *Circe* strikes
+    in the sham fight the frigate goes on keeping station on her, and the first lieutenant's
+    question about the rendezvous waits half an hour for a quiet moment (not mended). Hove to,
+    she goes astern at up to three quarters of a knot for a minute after the brake.
 
 - **Done 2026-12-08 (recovering the boat: the officers speak of the ship's way):**
   `docs/design/recovering-the-boat.md`, with its "As built". No new order for the player.

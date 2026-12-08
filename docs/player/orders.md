@@ -67,12 +67,20 @@ built.)
     and again every ten to twenty minutes until she is round.
 - `wear` (or `wear ship`): turn the other way, the stern through the wind. It takes longer and
   loses ground to leeward, but it always works.
-- `heave to`: stop her by bracing some sails to drive and others to push back. The crew clew up
-  the courses first (most of a minute), then back the main topsail, and she luffs to close-hauled
-  as her way comes off. Hove to, she lies five to six points off the wind with almost no way on,
-  drifting about a knot to leeward; the crew trim the head yards to keep her there. It takes two
-  minutes or so from the order, so give it in good time: under all sail she runs on a good
-  distance first. Saying `heave to` again while she heaves to changes nothing. Any course or
+- Sternway. A rudder works backwards when she goes astern, and is strained by it. If she gathers
+  half a knot of sternway outside a tack or a wear (sails left aback, or pinched up into the
+  wind until she stops), the helm is put amidships and you are told: "She has sternway, sir: the
+  helm is amidships." It is steered again when she has headway.
+- `heave to`: stop her by bracing some sails to drive and others to push back. The crew spill
+  the courses and haul them up, and lay the main and mizzen yards aback while she has way on.
+  That takes her way off quickly: she is under two knots in about a minute from the order,
+  sooner in a fresh breeze and later in a light air. Then the mizzen topsail is filled and she
+  lies to under the main topsail aback, five to six points off the wind with almost no way on,
+  drifting about a knot to leeward; the crew trim the head yards to keep her there. A mast is
+  weaker against a sail pressing it from ahead, so in a fresh breeze the master takes in the
+  topgallants before he backs the yards and says so: "Topgallants in before we back her, sir."
+  In a strong wind he braces the main yards only as far aback as the topmast will bear. She
+  still runs on while she stops: a cable or a little more from six knots in a moderate breeze. Saying `heave to` again while she heaves to changes nothing. Any course or
   `full and by` gets her going again, and so does making sail: an order that sets sail she
   isn't carrying ("make all plain sail", "plain sail", "make all the sail she can carry") fills
   the main topsail, and she stands on full and by on the tack she lies on. Shortening sail

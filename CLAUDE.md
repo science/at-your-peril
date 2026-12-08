@@ -106,7 +106,12 @@ entry there, and here change only the line it changes.
   the game: M1 (one table of the officers' kinds of finding, `src/orders/findings.ts`) and M2
   (quarters and the guns belong to each ship: the orders take the ship last) are built; M3
   (commanders) comes with D9, M4 (the master's work) with milestone 2 step 5. Other ships have hands and a commander, and no officers
-  who notice.
+  who notice. Laying the sails aback (`laying-aback.md`, go-ahead 2026-12-08): L1 to L3 built
+  (the sources; a mast weaker from ahead, and the master taking in sail and asking before a yard is
+  backed; heaving to braking hard, under two knots in about half the time; the helm amidships in
+  sternway and the captain told), its "As built" saying what differs from the plan; L4, the
+  orders ("lay all aback", several masts backed at a word), is next, and L5 waits on the paid
+  re-record.
 - **Waiting on the user:** two things from the con (`the-con.md`, "As built"): leave for a paid
   re-record to teach Jev and the model the questions "who has the helm?" and "what are your
   intentions?" (the lexicon reads them now), and whether the hoy's trial should change so that
@@ -128,9 +133,7 @@ entry there, and here change only the line it changes.
   fight runs longer than it did, and the master makes and shortens sail in action (for the
   gunnery work to rule on).
 - **Proposed and not built** (no go-ahead): towing, of the cutter or of any vessel
-  (`towing.md`, a sketch; on the roadmap); laying the sails aback (`laying-aback.md`: heaving to made
-  to brake hard, "lay all aback", masts weaker from ahead; reviewed and decided by the user, on
-  the roadmap, not started); a second pass over the engine's speed, small savings
+  (`towing.md`, a sketch; on the roadmap); a second pass over the engine's speed, small savings
   in tests, and another look at the allowances made for a loaded machine (the entry "the test
   suite made quick").
 - **After that:** milestone 2, "two ships and the gun" (`roadmap.md`): settle the enemy's class
