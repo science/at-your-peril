@@ -229,8 +229,8 @@ work" below, D7 to D11 in the log's entry of 2026-12-07.
 - **Keeping station's four defaults,** at the end of `keeping-station.md` (close with no rate or
   distance, separate with no distance, conned against match, make for a vessel as close).
 - **The wording of alongside by hand's new lines,** `docs/review/alongside-wording.txt` (not blocking).
-- **The opposing captain's corpus (P7's gate):** approval for the paid Jev run over its 329
-  situations (`LIVE_JEV=1 npx tsx src/cli/captain-corpus.ts jev`, 658 requests, a few cents), and
+- **The opposing captain's corpus (P7's gate):** approval for the paid Jev run over its 317
+  situations (`LIVE_JEV=1 npx tsx src/cli/captain-corpus.ts jev`, 634 requests, a few cents), and
   perhaps Claude over the ones Jev is unsure of (a few dollars); then `review` writes the close
   calls to `docs/review/captain-labels.txt` for labelling. Jev commands the *Circe* live
   (`--live-captain`) only once the labels say it is good enough.
@@ -296,7 +296,7 @@ work" below, D7 to D11 in the log's entry of 2026-12-07.
   `main.ts`, `game.ts`); the corpus (`src/cli/captain-corpus.ts`,
   `test/fixtures/captain/situations.jsonl`). **Found:** the brief once called the broadsides
   "about equal" out of range, where neither carries; they are now weighed as at long range. The
-  corpus's coded choices lean heavily on close and engage-abeam (233 of 329): the coded rules seldom
+  corpus's coded choices lean heavily on close and engage-abeam (238 of 317): the coded rules seldom
   stand off, even for the Apollo with the longer guns, because the par captain is eager. Whether
   that is right is for the labels to say. Generating the corpus takes about a minute.
 
