@@ -56,7 +56,7 @@ describe("the boarders asked after", () => {
     sail(w, 30); // the question stands while the game runs
     expect(w.officers.inquiry?.kind).toBe("to-quarters");
     expect(execute(s, "yes")[0]).toMatch(/^Beat to quarters, aye aye, sir/);
-    expect(w.quarters).not.toBeNull();
+    expect(ours(w).quarters).not.toBeNull();
     expect(w.officers.inquiry).toBeNull();
   });
   it("the question is dropped if the drum beats by another order", () => {

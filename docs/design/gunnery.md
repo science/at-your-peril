@@ -344,6 +344,9 @@ A coded captain commands the *Circe*, as the boat's officer commands the cutter
 (`src/orders/boat-officer.ts`). No AI. He uses the same order system the player does. His ship
 has hands and a commander, and no officers who notice (decisions.md, 2026-12-07): he is a
 commander under the rules of `people-aboard.md`, M3, and its "Requirements this places on D9".
+Her quarters and guns are worked by the same code as ours (`people-aboard.md`, M2, built): every
+quarters, gun and firing order takes the ship last, and what happens aboard her is in her own
+`events`.
 
 - **His temperament** is drawn from the day's dice:
   - eager: he closes to a cable and fights broadside to broadside, firing at the hull, as Broke

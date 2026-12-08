@@ -137,7 +137,7 @@ describe("quarters (quarters.md)", () => {
     expect(say(s, "beat to quarters")).toBe("Beat to quarters, aye aye, sir! She'll be cleared for action in ten minutes.");
     expect(say(s, "status")).toMatch(/At quarters, clearing for action: ten minutes more\./);
     expect(say(s, "clear for action")).toBe("We're at quarters already, sir: cleared for action in ten minutes more.");
-    s.clock.world.quarters!.readyAt = s.clock.world.t;
+    ours(s.clock.world).quarters!.readyAt = s.clock.world.t;
     expect(say(s, "status")).toMatch(/At quarters, cleared for action\./);
     expect(say(s, "beat to quarters")).toBe("We're at quarters already, sir, and cleared for action.");
   });
@@ -155,7 +155,7 @@ describe("quarters (quarters.md)", () => {
     w.grapple = { target: "hoy", phase: "fast", thrown: 2, fore: 1, aft: 1, next: 0, lashed: { x: 0, y: -12, dh: 0 } };
     expect(say(s, "boarders away")).toBe("We're not at quarters, sir: the boarders aren't called.");
     say(s, "beat to quarters");
-    w.quarters!.readyAt = w.t + 210;
+    ours(w).quarters!.readyAt = w.t + 210;
     expect(say(s, "boarders away")).toBe("We're not cleared for action yet, sir: four minutes more.");
   });
 });

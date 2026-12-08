@@ -190,8 +190,8 @@ function standingIntoDanger(world: World, l: LieutenantState): Seen | null {
  * quarters is a new matter.
  */
 function quartersChecks(world: World): Seen[] {
-  const ex = trialInHand(world);
-  if (!world.quarters) {
+  const ex = trialInHand(world), q = ours(world).quarters;
+  if (!q) {
     // A vessel to board, or a mark for the great guns (gunnery.md, D6).
     const id = ex?.kind === "board" && !ex.progress.taken ? ex.boarding.vessel : ex?.kind === "mark" && !ex.progress.finished ? ex.mark.target : null;
     if (!ex || !id) return [];
@@ -200,7 +200,7 @@ function quartersChecks(world: World): Seen[] {
   }
   if (engaged(world) || world.grapple?.phase === "boarding") return [];
   const quarry = world.exercise?.kind === "board" && world.exercise.progress.taken ? world.objects.find((x) => x.id === (world.exercise as { boarding: { vessel: string } }).boarding.vessel) : null;
-  return [noticed("stand-down", { facts: quarry ? { taken: quarry.name } : {}, matter: String(world.quarters.since), proposal: { kind: "quarters", beat: "retreat" } })];
+  return [noticed("stand-down", { facts: quarry ? { taken: quarry.name } : {}, matter: String(q.since), proposal: { kind: "quarters", beat: "retreat" } })];
 }
 const TO_QUARTERS_GRACE = 60; // s
 

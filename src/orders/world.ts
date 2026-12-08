@@ -80,8 +80,6 @@ export interface World {
   board?: Board;
   /** Grappling and boarding a vessel alongside (orders/grapnels.ts). */
   grapple?: GrappleState | null;
-  /** At quarters: since the drum beat, and when she is cleared for action (orders/quarters.ts). */
-  quarters?: Quarters | null;
   /** Shot in flight, and the falls and strikes of the last seconds (orders/shot.ts; absent until a gun is fired). */
   gunnery?: Gunnery;
   /** Every ship in the world, ours first (`ours(world)`): each with her own crew and orders. */
@@ -125,6 +123,8 @@ export interface Vessel {
   boatRope?: BoatRope | null;
   /** A boat away from her ship: the officer who commands her (orders/boat-officer.ts). */
   officer?: BoatOfficer | null;
+  /** At quarters: since the drum beat, and when she is cleared for action (orders/quarters.ts). */
+  quarters?: Quarters | null;
   /** Her great guns: each secured, cast loose or run out (guns.ts); absent until she first works them. */
   guns?: GunsState;
   /** Every flag hoist she has made, oldest first (signals.ts); absent until she makes one. */
@@ -366,10 +366,17 @@ export function stepWorld(world: World): GameEvent[] {
     v.ship.y = b.y;
   }
   events.push(...stepGrapple(world));
-  events.push(...stepQuarters(world));
-  events.push(...stepGuns(world));
-  events.push(...stepFiring(world));
-  events.push(...stepShot(world, DT));
+  events.push(...stepQuarters(world, me));
+  events.push(...stepGuns(world, me));
+  events.push(...stepFiring(world, me));
+  // Quarters and the guns aboard the others, by the same code, each told to her own (people-aboard.md, M2).
+  const aboard = new Map(others.map(({ v }) => [v.id, [...stepQuarters(world, v), ...stepGuns(world, v), ...stepFiring(world, v)]]));
+  // Each shot's fall and strikes are told to the ship that fired it.
+  for (const e of stepShot(world, DT)) {
+    const by = String(e.data?.by ?? me.id);
+    if (by === me.id) events.push(e);
+    else aboard.get(by)?.push(e);
+  }
   events.push(...stepBoatWork(world));
   for (const e of hailed) events.push({ t, ...e });
   events.push(...signalled);
@@ -399,7 +406,7 @@ export function stepWorld(world: World): GameEvent[] {
   events.push(...updateOrders(world, me, crewEvents, tel));
   events.push(...stepOfficers(world, events, tel, DT));
   // What happened aboard the others is theirs, for whoever commands them: the captain hears none of it.
-  for (const o of others) o.v.events = [...o.crew.map((e) => fromCrew(t, e)), ...wearAndTear(world, o.v, o.tel), ...updateOrders(world, o.v, o.crew, o.tel)];
+  for (const o of others) o.v.events = [...o.crew.map((e) => fromCrew(t, e)), ...aboard.get(o.v.id)!, ...wearAndTear(world, o.v, o.tel), ...updateOrders(world, o.v, o.crew, o.tel)];
   return events;
 }
 

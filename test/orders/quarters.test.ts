@@ -103,7 +103,7 @@ describe("boarders away, at quarters", () => {
   it("goes once she is cleared for action", () => {
     const w = fastWorld();
     beatToQuarters(w);
-    w.quarters!.readyAt = w.t;
+    ours(w).quarters!.readyAt = w.t;
     expect(boardersAway(w)).toEqual({ ok: true });
   });
 });

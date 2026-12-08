@@ -29,24 +29,27 @@
  *   leaves a little off its line (0.5 degrees for an average crew), its elevation (0.3) and its
  *   velocity (2%), all ESTIMATES. Part of the line and elevation is the gun captain's pointing, which
  *   drill narrows (`shotSpread`, D6). Then it is loosed to fly (`shot.ts`). Each shot is recorded with where the gunner's
- *   table says it grazes (`Shot.reach`). Only our ship fires for now.
+ *   table says it grazes (`Shot.reach`).
+ *
+ * - **Every ship fires by this code** (people-aboard.md, M2): each order takes the ship last, and with
+ *   none it means ours. A ship's guns draw on her own chance (`rngOf`: the world's for ours), and what
+ *   happens aboard another ship is told to her, not to our captain.
  */
 import { norm180 } from "../core/angles.ts";
 import { bearingTo, rangeTo, relativeBearing, type Pt } from "../core/relative.ts";
-import { gunnerySkill } from "../crew/gun-drill.ts";
 import { aimHeight, correctionShare, fallScatter, firingLag, judgedMiss, judgedRange, judgingSpread, lay, shotSpread, type Aim } from "../crew/laying.ts";
 import { rollAt } from "../sailing/roll.ts";
 import { gunnersGraze } from "../ballistics/table.ts";
 import { CANVAS } from "../ballistics/strike.ts";
 import { GUN_KINDS, portSillAt, type GunSide, type GunSpec, type ShotKind } from "../ship/guns.ts";
-import { ensureGuns, gunsOf, type Estimate, type GunState, type GunsState, type Salvo, type SalvoFall } from "./guns.ts";
+import { ensureGuns, gunSkill, gunsOf, type Estimate, type GunState, type GunsState, type Salvo, type SalvoFall } from "./guns.ts";
 import { overGround } from "./reckoning.ts";
 import { loose, type Fall } from "./shot.ts";
 import { atQuarters, clearedForAction, clearingLeft } from "./quarters.ts";
 import type { GameEvent } from "./types.ts";
 import type { GunnerySeen } from "../exercise/exercise.ts";
 // world.ts imports this module too; each uses the other only inside functions, so the cycle is safe.
-import { DT, envOf, ours, type Vessel, type World } from "./world.ts";
+import { DT, envOf, ours, rngOf, type Vessel, type World } from "./world.ts";
 
 /** The gun's axis above its port's sill (m): about a foot (docs/references/gunnery.md, addendum 2.4). */
 const AXIS_ABOVE_SILL = 0.3;
@@ -117,8 +120,8 @@ export function targetOf(world: World, id: string): (Pt & { name: string }) | nu
 }
 
 /** Name what the guns are to be fired at (the mark, the ship engaged), or nothing. */
-export function setGunTarget(world: World, id: string | null): void {
-  const st = ensureGuns(ours(world));
+export function setGunTarget(world: World, id: string | null, v: Vessel = ours(world)): void {
+  const st = ensureGuns(v);
   if (id) st.target = id;
   else delete st.target;
 }
@@ -129,8 +132,8 @@ export function targetName(name: string): string {
 }
 
 /** The guns' target, if it is still there. */
-export function gunTarget(world: World): (Pt & { id: string; name: string }) | null {
-  const id = gunsOf(ours(world)).target;
+export function gunTarget(world: World, v: Vessel = ours(world)): (Pt & { id: string; name: string }) | null {
+  const id = gunsOf(v).target;
   const t = id ? targetOf(world, id) : null;
   return t && id ? { ...t, id } : null;
 }
@@ -157,31 +160,31 @@ function ready(st: GunsState, g: GunSpec, t: number): boolean {
 }
 
 /** The orders' gate: at quarters and cleared, with a target. */
-function gate(world: World): { ok: false; why: "not at quarters" | "no target" } | { ok: false; why: "clearing"; seconds: number } | null {
-  if (!atQuarters(world)) return { ok: false, why: "not at quarters" };
-  if (!clearedForAction(world)) return { ok: false, why: "clearing", seconds: clearingLeft(world) };
-  if (!gunTarget(world)) return { ok: false, why: "no target" };
+function gate(world: World, v: Vessel): { ok: false; why: "not at quarters" | "no target" } | { ok: false; why: "clearing"; seconds: number } | null {
+  if (!atQuarters(world, v)) return { ok: false, why: "not at quarters" };
+  if (!clearedForAction(world, v)) return { ok: false, why: "clearing", seconds: clearingLeft(world, v) };
+  if (!gunTarget(world, v)) return { ok: false, why: "no target" };
   return null;
 }
 
-const readyBearing = (world: World, side?: GunSide) => {
-  const v = ours(world), st = gunsOf(v), target = gunTarget(world)!;
+const readyBearing = (world: World, v: Vessel, side?: GunSide) => {
+  const st = gunsOf(v), target = gunTarget(world, v)!;
   return (v.cls.armament ?? []).filter((g) => (!side || g.side === side) && ready(st, g, world.t) && bears(v, g, target)).length;
 };
 
 /** "Fire as they bear": the standing order. */
-export function fireAsTheyBear(world: World): FireAnswer {
-  const no = gate(world);
+export function fireAsTheyBear(world: World, v: Vessel = ours(world)): FireAnswer {
+  const no = gate(world, v);
   if (no) return no;
-  ensureGuns(ours(world)).fire = "as-they-bear";
-  return { ok: true, ready: readyBearing(world) };
+  ensureGuns(v).fire = "as-they-bear";
+  return { ok: true, ready: readyBearing(world, v) };
 }
 
 /** "Fire a broadside": the side she lies on, unless named; every gun of it ready at the next moment in the roll. */
-export function fireBroadside(world: World, side?: GunSide): FireAnswer {
-  const no = gate(world);
+export function fireBroadside(world: World, side?: GunSide, v: Vessel = ours(world)): FireAnswer {
+  const no = gate(world, v);
   if (no) return no;
-  const v = ours(world), st = ensureGuns(v), target = gunTarget(world)!;
+  const st = ensureGuns(v), target = gunTarget(world, v)!;
   const s = side ?? (relativeBearing(v.ship, target) >= 0 ? "starboard" : "larboard");
   const out = (v.cls.armament ?? []).filter((g) => g.side === s && ready(st, g, world.t));
   if (!out.length) return { ok: false, why: "none run out", side: s };
@@ -192,14 +195,14 @@ export function fireBroadside(world: World, side?: GunSide): FireAnswer {
 }
 
 /** "Aim at her hull" or "aim at her rigging". */
-export function aimAt(world: World, aim: Aim): { ok: true } {
-  ensureGuns(ours(world)).aim = aim;
+export function aimAt(world: World, aim: Aim, v: Vessel = ours(world)): { ok: true } {
+  ensureGuns(v).aim = aim;
   return { ok: true };
 }
 
 /** "Cease firing". */
-export function ceaseFiring(world: World): { ok: true } | { ok: false; why: "not firing" } {
-  const st = ours(world).guns;
+export function ceaseFiring(world: World, v: Vessel = ours(world)): { ok: true } | { ok: false; why: "not firing" } {
+  const st = v.guns;
   if (!st?.fire && !st?.broadside) return { ok: false, why: "not firing" };
   st.fire = null;
   st.broadside = null;
@@ -227,10 +230,10 @@ function windowIn(world: World, v: Vessel, side: GunSide, aim: Aim): number | nu
 }
 
 /** The gun captain's estimate for this target: kept, or judged afresh. */
-function estimateFor(world: World, s: GunState, target: string, range: number, skill: number): Estimate {
+function estimateFor(world: World, v: Vessel, s: GunState, target: string, range: number, skill: number): Estimate {
   const e = s.estimate;
   if (e && e.target === target && world.t - e.t <= REJUDGE_S) return e;
-  return (s.estimate = { target, error: judgedRange(range, skill, world.rng.normal()) / range - 1, line: 0, t: world.t, seen: 0 });
+  return (s.estimate = { target, error: judgedRange(range, skill, rngOf(world, v).normal()) / range - 1, line: 0, t: world.t, seen: 0 });
 }
 
 /** The guns corrected together from a broadside's fall: the upper deck, and the quarterdeck with the forecastle. */
@@ -256,11 +259,11 @@ function correct(v: Vessel, gun: string, shot: ShotKind, est: Estimate, miss: { 
 }
 
 /**
- * Take in the first falls of our ship's shot: each gun firing as it bears corrects from its own; each
+ * Take in the first falls of a ship's shot: each gun firing as it bears corrects from its own; each
  * broadside's deck is judged as a whole once its shot have all fallen (or after half a minute).
  */
 function watchFalls(world: World, v: Vessel, st: GunsState, skill: number): GameEvent[] {
-  const g = world.gunnery, t = world.t, events: GameEvent[] = [];
+  const g = world.gunnery, t = world.t, events: GameEvent[] = [], rng = rngOf(world, v);
   if (g?.falls.length) {
     const mine = g.falls.filter((f) => f.by === v.id);
     g.falls = g.falls.filter((f) => f.by !== v.id);
@@ -273,7 +276,7 @@ function watchFalls(world: World, v: Vessel, st: GunsState, skill: number): Game
       }
       const est = st.state[f.gun]?.estimate;
       if (!est || est.target !== f.target || f.laid !== null || !fallSeen(world, f)) continue;
-      correct(v, f.gun, f.shot, est, judgedMiss(f.along, f.across, skill, world.rng.normal(), world.rng.normal()), f.range, skill);
+      correct(v, f.gun, f.shot, est, judgedMiss(f.along, f.across, skill, rng.normal(), rng.normal()), f.range, skill);
     }
   }
   for (const salvo of st.salvos ?? []) {
@@ -284,7 +287,7 @@ function watchFalls(world: World, v: Vessel, st: GunsState, skill: number): Game
       const seen = d.falls.filter((f) => f.laid === null && fallSeen(world, f));
       if (!seen.length) continue;
       const mid = (xs: number[]) => { const s = [...xs].sort((a, b) => a - b), n = s.length; return n % 2 ? s[(n - 1) / 2]! : (s[n / 2 - 1]! + s[n / 2]!) / 2; };
-      const miss = judgedMiss(mid(seen.map((f) => f.along)), mid(seen.map((f) => f.across)), skill, world.rng.normal(), world.rng.normal());
+      const miss = judgedMiss(mid(seen.map((f) => f.along)), mid(seen.map((f) => f.across)), skill, rng.normal(), rng.normal());
       const range = mid(seen.map((f) => f.range));
       for (const gun of d.guns) {
         const est = st.state[gun.id]?.estimate;
@@ -309,11 +312,11 @@ function aimedAt(world: World, id: string, aim: Aim, shot: ShotKind): number {
 
 /** Fire one gun at the moment `window`, `lag` seconds early or late: lay it, record the shot, and let it recoil. */
 function fire(world: World, v: Vessel, st: GunsState, g: GunSpec, target: Pt & { id: string }, window: number, lag: number, salvo?: number): Shot {
-  const s = st.state[g.id]!, kind = GUN_KINDS[g.kind]!, charge = s.loaded!, skill = gunnerySkill(v.ship.crew);
+  const s = st.state[g.id]!, kind = GUN_KINDS[g.kind]!, charge = s.loaded!, skill = gunSkill(v, g), rng = rngOf(world, v);
   const env = envOf(world), port = portAt(v, g), aim = st.aim ?? "hull";
   const range = rangeTo(port, target);
   const height = portSillAt(g, v.ship.heel, v.cls.hull.beam) + AXIS_ABOVE_SILL;
-  const est = estimateFor(world, s, target.id, range, skill);
+  const est = estimateFor(world, v, s, target.id, range, skill);
   est.t = world.t;
   const judged = Math.max(10, range * (1 + est.error));
   const above = aimedAt(world, target.id, aim, charge.shot);
@@ -321,8 +324,8 @@ function fire(world: World, v: Vessel, st: GunsState, g: GunSpec, target: Pt & {
   const side = (u: number) => raised(g.side, rollAt(u, v.cls, v.ship, env, v.id).angle);
   const rollError = side(window + lag) - side(window);
   const spread = shotSpread(skill);
-  const lineError = spread.line * world.rng.normal(), elevationError = spread.elevation * world.rng.normal();
-  const velocity = 1 + VELOCITY_ERROR * world.rng.normal();
+  const lineError = spread.line * rng.normal(), elevationError = spread.elevation * rng.normal();
+  const velocity = 1 + VELOCITY_ERROR * rng.normal();
   const elevation = l.elevation + side(window) + rollError + elevationError;
   const azimuth = bearingTo(port, target) + est.line + lineError;
   const shot: Shot = {
@@ -345,11 +348,12 @@ function fire(world: World, v: Vessel, st: GunsState, g: GunSpec, target: Pt & {
 }
 
 /**
- * What the judges at a mark see of our guns in a step (D6): the shot fired at `target`, what of it our
- * shot struck, our shot still flying, the cartridges left, and the guns holding a charge or being loaded.
+ * What the judges at a mark see of a ship's guns in a step (D6): the shot fired at `target`, what of it
+ * her shot struck, her shot still flying, the cartridges left, and the guns holding a charge or being
+ * loaded. `events` are what happened aboard her in the step (ours: what the world step returns).
  */
-export function gunnerySeen(world: World, events: readonly GameEvent[], target: string): GunnerySeen {
-  const v = ours(world), st = gunsOf(v);
+export function gunnerySeen(world: World, events: readonly GameEvent[], target: string, v: Vessel = ours(world)): GunnerySeen {
+  const st = gunsOf(v);
   const fired: number[] = [], struck: GunnerySeen["struck"] = [];
   const at = targetOf(world, target);
   for (const e of events) {
@@ -367,17 +371,17 @@ export function gunnerySeen(world: World, events: readonly GameEvent[], target: 
   };
 }
 
-/** One step: each gun that should fire now, fires. */
-export function stepFiring(world: World): GameEvent[] {
-  const v = ours(world), st = v.guns;
+/** One step aboard a ship: each gun that should fire now, fires. */
+export function stepFiring(world: World, v: Vessel = ours(world)): GameEvent[] {
+  const st = v.guns;
   if (!st) return [];
-  const t = world.t;
+  const t = world.t, rng = rngOf(world, v);
   if (st.shots) st.shots = st.shots.filter((x) => t - x.t < SHOT_MEMORY);
-  const skill = gunnerySkill(v.ship.crew);
+  const skill = gunSkill(v);
   const events: GameEvent[] = watchFalls(world, v, st, skill);
-  if (!atQuarters(world)) { st.fire = null; st.broadside = null; }
+  if (!atQuarters(world, v)) { st.fire = null; st.broadside = null; }
   if (!st.fire && !st.broadside) return events;
-  const target = gunTarget(world);
+  const target = gunTarget(world, v);
   if (!target) return events;
   const aim = st.aim ?? "hull", arm = v.cls.armament ?? [];
   const record = (side: GunSide, shots: Shot[], broadside: boolean) => {
@@ -392,7 +396,7 @@ export function stepFiring(world: World): GameEvent[] {
     const guns = arm.filter((g) => g.side === side && ready(st, g, t) && bears(v, g, target));
     if (!guns.length) continue;
     if (st.broadside === side) {
-      const lag = firingLag(skill) * world.rng.normal(); // one moment for them all
+      const lag = firingLag(skill) * rng.normal(); // one moment for them all
       const id = (st.salvoCount = (st.salvoCount ?? 0) + 1);
       const shots = guns.map((g) => fire(world, v, st, g, target, window, lag, id));
       const salvo: Salvo = { id, side, target: target.id, notional: shots.some((x) => x.blank), t, decks: {} };
@@ -401,7 +405,7 @@ export function stepFiring(world: World): GameEvent[] {
       record(side, shots, true);
       st.broadside = null;
     } else {
-      record(side, guns.map((g) => fire(world, v, st, g, target, window, firingLag(skill) * world.rng.normal())), false);
+      record(side, guns.map((g) => fire(world, v, st, g, target, window, firingLag(skill) * rng.normal())), false);
     }
   }
   return events;

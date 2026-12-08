@@ -49,6 +49,7 @@ export interface Laying {
 }
 
 export interface InFlight extends Laying {
+  /** Its number among the shot of the ship that fired it: each ship counts her own, so that one ship's firing renumbers none of another's. */
   id: number;
   /** The vessel that fired it. */
   by: string;
@@ -87,14 +88,17 @@ export interface Gunnery {
   effects: ShotEffect[];
   /** First falls not yet taken in by the guns that fired them. */
   falls: Fall[];
-  next: number;
+  /** The number of the next shot each ship fires, by her id (people-aboard.md, M2). */
+  next: Record<string, number>;
 }
 
 /** Loose a gun's shot from its muzzle. */
 export function loose(world: World, by: string, o: Laying & { kind: string; shot: ShotKind; notional: boolean; at: P3; azimuth: number; elevation: number; carrier: { east: number; north: number }; velocity: number }): InFlight {
-  const g = (world.gunnery ??= { flights: [], effects: [], falls: [], next: 1 });
+  const g = (world.gunnery ??= { flights: [], effects: [], falls: [], next: {} });
   const { kind, at, azimuth, elevation, carrier, velocity, ...rest } = o;
-  const f: InFlight = { ...rest, id: g.next++, by, flight: launch(GUN_KINDS[kind]!, o.shot, at, azimuth, elevation, carrier, velocity) };
+  const id = g.next[by] ?? 1;
+  g.next[by] = id + 1;
+  const f: InFlight = { ...rest, id, by, flight: launch(GUN_KINDS[kind]!, o.shot, at, azimuth, elevation, carrier, velocity) };
   g.flights.push(f);
   return f;
 }

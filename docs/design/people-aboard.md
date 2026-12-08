@@ -1,8 +1,9 @@
 # The people aboard: one way to add a duty, a role or a ship
 
 **Status:** approved 2026-12-07, with the recommendation on each of the four decisions below.
-**M0 and M1 are built** ([As built](#as-built) at the end). M2 to M4 are each built with the
-work that needs them, as the order below says; M5 with milestone 3. A refactor: it adds no order,
+**M0, M1 and M2 are built** ([As built](#as-built) at the end); M2 was built before gunnery's D7,
+so that the *Circe*'s guns are made on it. M3 and M4 are each built with the work that needs
+them, as the order below says; M5 with milestone 3. A refactor: it adds no order,
 no report and no rule, and the game must play exactly as it does now. It follows an examination
 of how the ship's people are built, made at the user's request.
 
@@ -451,3 +452,66 @@ bench hashes are the same.
 `noticed("the-kind", { facts, proposal, ... })`; its words in `inquiryWords` (the type check asks
 for them); and its row in the literals of `test/orders/findings.test.ts`, which fails until it is
 there.
+
+### M2, quarters and the guns belong to a ship (2026-12-07)
+
+Built before D7 rather than just before D8, by the user's go-ahead: D7 gives the *Circe* her
+guns, the first guns aboard a ship other than ours, and they are better made on this than
+reworked after it.
+
+What was built:
+
+- **Quarters are a ship's.** `Vessel.quarters` replaces `World.quarters`. `atQuarters`,
+  `clearedForAction`, `clearingLeft`, `engaged`, `beatToQuarters`, `beatRetreat` and
+  `stepQuarters` take the ship last, defaulting to ours. The readers of the world's quarters
+  (`lieutenant.ts`, `officers.ts`, `src/inspect/frame.ts`) read our ship's.
+- **The gun and firing orders take a ship the same way:** `castLoose`, `runOut`, `secureGuns`,
+  `loadWith`, `issuePowder`, `setGunTarget`, `gunTarget`, `fireAsTheyBear`, `fireBroadside`,
+  `aimAt`, `ceaseFiring`, `gunnerySeen`, and the steps `stepGuns` and `stepFiring`. The guns
+  themselves were already on each ship (`Vessel.guns`).
+- **The world step works every ship.** For each other ship it runs her quarters, guns and firing,
+  and puts what happened into her `events`, alongside her crew's. Each shot's fall and strikes
+  (`stepShot`) go to the ship that fired it, which each event names (`by`). Our captain hears
+  none of another ship's.
+- **Each ship draws on her own chance.** Every draw in `firing.ts` goes through `rngOf(world, v)`,
+  which is the world's dice for ours, exactly as before.
+- **The crew's skill at a gun is read in one function,** `gunSkill(v, g)` in `guns.ts`. It
+  returns the ship's one figure today. Skill by gun crew (`ships-company.md`, KR1) and D8's men
+  ruled out of action come in there.
+
+Differences from the plan:
+
+- **Each ship numbers her own shot.** The shot in flight were numbered by one count for the whole
+  world (`Gunnery.next`). Her firing would then have renumbered our later shot, and those
+  numbers are in our `ShotStruck` events and in how the judges count hits at a mark. Now
+  `Gunnery.next` keeps a count for each ship. Ours starts at 1 as before, so nothing of ours
+  changed. The plan did not foresee this; the new test found it (below).
+- **The steps work one ship each,** with the ship as an argument defaulting to ours, and the world
+  step calls them for every ship. The plan said they would loop over the ships themselves. The
+  per-ship form keeps every existing direct call working unchanged.
+- **Another ship engages nothing yet.** `engaged` answers from the exercise in hand, which is
+  ours, so for another ship it is null. Her commander will name what she fights (M3, D9).
+- **Boarding stays ours.** `beatRetreat` refuses while boarders are across only for our ship;
+  `world.grapple` stays on the world, as planned.
+
+The tests (`test/orders/two-ships-guns.test.ts`), written first and red until the change:
+
+- Another frigate beats to quarters, clears, runs out and fires as they bear at a mark of her
+  own, by the same orders with her named. Her "cleared for action", her shot fired and their
+  falls are in her events; none of them is in ours; our guns stay secured.
+- Two worlds, one where she fires and one where she lies idle: our ship, our crew, the wind and
+  everything our captain hears are the same, step by step.
+- The same with our ship firing at our own mark meanwhile: our events and our guns are the same
+  whether or not she fires at hers. With one shared count of shot this test fails (tried), so it
+  holds the per-ship count.
+
+Four existing test files changed, as the plan expected: five reads of `world.quarters` became
+`ours(world).quarters` (`grapnels.test.ts`, `quarters.test.ts`, `deck.test.ts`,
+`alongside-words.test.ts`). Nothing they check changed. The golden check passes on all twelve
+scenarios, and the three bench hashes are the same.
+
+**To give another ship's people an order at the guns now:** the same function as for ours, with
+the ship last, as `issueOrder` takes it: `beatToQuarters(world, v)`, `runOut(world, "starboard",
+v)`, `setGunTarget(world, id, v)`, `fireAsTheyBear(world, v)`. What happens aboard her is in
+`v.events` after each step.
+

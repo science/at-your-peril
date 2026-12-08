@@ -76,8 +76,16 @@ it once after the rebase, because where both sides changed the same lines both v
   drawn from it and exported from where they were. Tests: `test/orders/findings.test.ts`.
   **To add a kind of finding:** an entry in `FINDINGS`, a check that returns `noticed(kind, ...)`,
   its words in `inquiryWords`, and its row in that test's literals.
-  **Not yet built, each tied to the work that needs it:** M2, quarters and the guns kept by each
-  ship (before gunnery's D8); M3, commanders (first step of D9); M4, the master's work by who has
+  M2, quarters and the guns belong to a ship (built before D7): `Vessel.quarters` replaces
+  `World.quarters`; the quarters functions (`quarters.ts`), the gun orders (`guns.ts`) and the
+  firing orders (`firing.ts`), with `gunnerySeen`, `stepGuns` and `stepFiring`, take the ship
+  last, defaulting to ours. The world step works every ship's quarters, guns and firing and puts
+  what happened aboard another into her `events`; each shot's fall and strikes go to the ship that
+  fired it. Firing draws on `rngOf(world, v)`. Each ship numbers her own shot in flight
+  (`Gunnery.next` is a count by ship). The skill at a gun is read in `gunSkill(v, g)` (`guns.ts`).
+  Another ship engages nothing yet (`engaged` is null for her). Tests:
+  `test/orders/two-ships-guns.test.ts`.
+  **Not yet built, each tied to the work that needs it:** M3, commanders (first step of D9); M4, the master's work by who has
   the helm and the sails (first step of milestone 2 step 5's plan); M5, a record for each officer
   (milestone 3). The plan's "Requirements this places on D9" apply when D9 is planned in detail.
 

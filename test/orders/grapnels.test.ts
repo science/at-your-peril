@@ -194,7 +194,7 @@ describe("boarders away, and cast off", () => {
   function fast() {
     const g = lyingAlongside();
     beatToQuarters(g.w);
-    g.w.quarters!.readyAt = g.w.t; // cleared for action: the boarders are mustered
+    ours(g.w).quarters!.readyAt = g.w.t; // cleared for action: the boarders are mustered
     grapple(g.w);
     run(g.w, 300, (e) => e.type === "Fast");
     return g;

@@ -78,9 +78,9 @@ entry there, and here change only the line it changes.
   Broke's cask at a mark, `npm start great-guns`), and the fall of shot (`fall-of-shot.md`, F1 to
   F5); next D7, the *Circe*, then the rulings and a sham fight with blank powder as part 3 of
   working up. The people aboard (`people-aboard.md`), a refactor in steps that changes nothing in
-  the game: M1 is built (one table of the officers' kinds of finding, `src/orders/findings.ts`);
-  M2 (quarters and the guns kept by each ship) comes before D8, M3 (commanders) with D9, M4 (the
-  master's work) with milestone 2 step 5. Other ships have hands and a commander, and no officers
+  the game: M1 (one table of the officers' kinds of finding, `src/orders/findings.ts`) and M2
+  (quarters and the guns belong to each ship: the orders take the ship last) are built; M3
+  (commanders) comes with D9, M4 (the master's work) with milestone 2 step 5. Other ships have hands and a commander, and no officers
   who notice.
 - **Waiting on the user:** the four defaults at the end of
   `keeping-station.md`; `docs/review/lieutenant-labels.txt` (15 close calls) and

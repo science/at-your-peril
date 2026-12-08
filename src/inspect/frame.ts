@@ -575,8 +575,14 @@ function officersFrame(world: World): OfficersFrame {
     plan: presetSet(ours(world).ship, ours(world).cls),
     objectives: objectives(world),
     reckoning: reckoningFrame(world),
-    quarters: world.quarters ? { since: world.quarters.since, readyAt: world.quarters.readyAt, cleared: clearedForAction(world) } : null,
+    quarters: quartersFrame(world),
   };
+}
+
+/** Our ship's quarters, for the officers' panel. */
+function quartersFrame(world: World): OfficersFrame["quarters"] {
+  const q = ours(world).quarters;
+  return q ? { since: q.since, readyAt: q.readyAt, cleared: clearedForAction(world) } : null;
 }
 
 function reckoningFrame(world: World): OfficersFrame["reckoning"] {

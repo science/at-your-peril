@@ -311,7 +311,7 @@ export function stepOfficers(world: World, events: GameEvent[], tel: Telemetry, 
   keepMemory(o, t);
   // A question whose cause has gone (the captain saw to it himself) is dropped unasked-for.
   if (o.inquiry && !o.inquiry.orders && !o.inquiry.offered && !o.findings.some((f) => f.kind === o.inquiry!.kind)) o.inquiry = null;
-  if (o.inquiry?.offered && o.inquiry.kind === "to-quarters" && world.quarters) o.inquiry = null; // the drum has beaten
+  if (o.inquiry?.offered && o.inquiry.kind === "to-quarters" && ours(world).quarters) o.inquiry = null; // the drum has beaten
   if (o.inquiry) return said;
 
   const due = o.findings

@@ -30,6 +30,9 @@
  *
  * Laying and firing are `firing.ts` (D4): a gun fired recoils in, empty, and is loaded and run out
  * again by the machinery here while it is still wanted out.
+ *
+ * The guns belong to a ship (people-aboard.md, M2): every order takes the ship last, and with none it
+ * means ours, as `issueOrder` does. `stepGuns` works one ship's guns; the world step works every ship's.
  */
 import { CAST_LOOSE_S, LOAD_S, POINT_S, RUN_OUT_S, SECURE_S, crewPace, drillPace, gunnerySkill } from "../crew/gun-drill.ts";
 import type { Aim } from "../crew/laying.ts";
@@ -181,11 +184,20 @@ function billOf(cls: ShipClass): QuarterBill {
 /** The crew that serves a gun and its fellow across the deck. */
 const crewOf = (v: Vessel, g: GunSpec) => billOf(v.cls).crewOf[g.id]!;
 
+/**
+ * The skill of the crew at a gun: the one place it is read, for the pace of their drill here and for
+ * their laying and firing (firing.ts). Today the ship's one figure for every gun; skill by gun crew
+ * (ships-company.md, KR1) and the umpires' rulings (gunnery.md, D8) come in here.
+ */
+export function gunSkill(v: Vessel, _g?: GunSpec): number {
+  return gunnerySkill(v.ship.crew);
+}
+
 /** Time over a step at this gun against an average full crew's; null if too few men are left to work it. */
 export function gunPace(v: Vessel, st: GunsState, g: GunSpec): number | null {
   const crew = crewOf(v, g), full = billOf(v.cls).groups.find((x) => x.id === crew)!.men;
   const men = crewPace(st.men?.[crew] ?? full, full);
-  return men === null ? null : men * drillPace(gunnerySkill(v.ship.crew));
+  return men === null ? null : men * drillPace(gunSkill(v, g));
 }
 
 type Job = "cast-loose" | "load" | "run-out" | "secure";
@@ -239,8 +251,8 @@ function estimate(world: World, v: Vessel, st: GunsState, guns: readonly GunSpec
 function ready(world: World, v: Vessel, side?: GunSide): GunSpec[] | { ok: false; why: "no guns" | "not at quarters" } | { ok: false; why: "clearing"; seconds: number } {
   const guns = (v.cls.armament ?? []).filter((g) => onSide(g, side));
   if (!guns.length) return { ok: false, why: "no guns" };
-  if (!atQuarters(world)) return { ok: false, why: "not at quarters" };
-  if (!clearedForAction(world)) return { ok: false, why: "clearing", seconds: clearingLeft(world) };
+  if (!atQuarters(world, v)) return { ok: false, why: "not at quarters" };
+  if (!clearedForAction(world, v)) return { ok: false, why: "clearing", seconds: clearingLeft(world, v) };
   return guns;
 }
 
@@ -266,8 +278,7 @@ function order(world: World, v: Vessel, to: GunStage, side?: GunSide): GunsAnswe
 }
 
 /** "Cast loose your guns." */
-export function castLoose(world: World, side?: GunSide): GunsAnswer {
-  const v = ours(world);
+export function castLoose(world: World, side?: GunSide, v: Vessel = ours(world)): GunsAnswer {
   const guns = (v.cls.armament ?? []).filter((g) => onSide(g, side));
   if (guns.length && guns.every((g) => ORDER[gunsOf(v).state[g.id]!.want] >= 1 && ORDER[gunsOf(v).state[g.id]!.stage] >= 1)) return { ok: false, why: "done already" };
   // Guns already run out stay out.
@@ -277,21 +288,20 @@ export function castLoose(world: World, side?: GunSide): GunsAnswer {
 }
 
 /** "Run out your guns": cast loose first, if they are not. */
-export function runOut(world: World, side?: GunSide): GunsAnswer {
-  return order(world, ours(world), "run-out", side);
+export function runOut(world: World, side?: GunSide, v: Vessel = ours(world)): GunsAnswer {
+  return order(world, v, "run-out", side);
 }
 
 /** "Secure your guns" ("house your guns"). They are housed loaded, if loaded. */
-export function secureGuns(world: World, side?: GunSide): GunsAnswer {
-  return order(world, ours(world), "secured", side);
+export function secureGuns(world: World, side?: GunSide, v: Vessel = ours(world)): GunsAnswer {
+  return order(world, v, "secured", side);
 }
 
 /**
  * "Load with grape": cast loose if need be, and load with that shot; guns loaded already keep theirs.
  * "Load your guns", with no shot named, loads each with the shot last ordered for it.
  */
-export function loadWith(world: World, shot?: ShotKind, side?: GunSide): LoadAnswer {
-  const v = ours(world);
+export function loadWith(world: World, shot?: ShotKind, side?: GunSide, v: Vessel = ours(world)): LoadAnswer {
   const guns = ready(world, v, side);
   if (!Array.isArray(guns)) return guns;
   const st = ensureGuns(v);
@@ -313,8 +323,8 @@ export function loadWith(world: World, shot?: ShotKind, side?: GunSide): LoadAns
 }
 
 /** The day's allowance of powder: `rounds` a gun for every gun she carries, blank or filled. */
-export function issuePowder(world: World, rounds: number, blank: boolean): Powder {
-  const v = ours(world), st = ensureGuns(v);
+export function issuePowder(world: World, rounds: number, blank: boolean, v: Vessel = ours(world)): Powder {
+  const st = ensureGuns(v);
   const issued = Math.round(rounds * (v.cls.armament?.length ?? 0));
   return (st.powder = { blank, issued, left: issued, told: null });
 }
@@ -330,12 +340,11 @@ export function portAwash(world: World, v: Vessel, g: GunSpec): boolean {
  * Each gun's crew works toward what is wanted of it: one job at a time at each gun, and one loading at a
  * time for each pair's crew, turn about. Ports that go under are shut; powder is counted.
  */
-export function stepGuns(world: World): GameEvent[] {
-  const v = ours(world);
+export function stepGuns(world: World, v: Vessel = ours(world)): GameEvent[] {
   const st = v.guns;
   if (!st) return [];
   const t = world.t;
-  if (!atQuarters(world)) for (const s of Object.values(st.state)) { s.want = "secured"; s.load = false; }
+  if (!atQuarters(world, v)) for (const s of Object.values(st.state)) { s.want = "secured"; s.load = false; }
   const arm = v.cls.armament ?? [];
   const reached = new Set<GunStage>();
   let loadedNow = false;
