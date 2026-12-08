@@ -74,7 +74,9 @@ the grapnels, the boats, the signals, shivering and filling) were built as fixed
 `every-order-understood.md` O3 they are `Intent` kinds (`DeckIntent` in `src/orders/directive.ts`)
 read by the lexicon (`src/command/deck-lexicon.ts`, tried before the other frames, as they were
 read before the parser) and carried out at once by `carryOutDeck` in `src/cli/deck.ts`, which
-keeps only their answers. O4 and O5 teach them to Jev and Claude.
+keeps only their answers. O4 and O5 taught them to Jev and Claude, and no exception is left.
+`test/command/coverage.test.ts` fails if any `Intent` kind has no fixture group, lexicon line, Jev
+verb or model kind.
 
 A new order is not finished until it has all of these:
 
@@ -86,9 +88,16 @@ A new order is not finished until it has all of these:
    look alike and mean something else;
 4. a Jev verb option (`VERB_OPTIONS` in `src/command/jev.ts`), with its values read in code
    (`decide.ts`);
-5. its kind and fields in the model's schema and prompt (`src/command/model.ts`);
+5. its kind and fields in the model's schema and prompt (`src/command/model.ts`); an order on deck
+   takes one kind for each closed value, with its open values in `detail_words`, so that the schema
+   stays within the API's limit of union-typed fields;
 6. a live re-record of the recordings (`./scripts/test.sh live`);
 7. its help topic and player guide page.
+
+What an officer says when the words are no order is written in code, in every tier: the model
+returns only a reason (`question`, `greeting`, `negated`, `not-an-order`, `not-understood`), and
+`refusal()` in `src/command/model.ts` writes the answer, so no fact or promise it invents reaches
+the player.
 
 The game's own controls are not orders given in the game and stay typed commands (the user,
 2026-12-07): pause, resume and the time rates (x1 to x100), and with them help, status and the

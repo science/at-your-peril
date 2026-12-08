@@ -1,5 +1,11 @@
 # The Hoy: Chase Her, Lay Her Aboard and Board
 
+**Orders understood by the parser** (2026-12-07, `every-order-understood.md`): the orders on deck this
+plan names by their phrases are `Intent` kinds read by the layered parser (`command-system.md`, "Every
+order goes through the parser"). The phrases here are examples the lexicon reads, not a fixed list; Jev
+and Claude take other wordings. A new phrase or order goes in `src/command/deck-lexicon.ts` with lines
+in every tier of the commands fixture, never in `src/cli/deck.ts`.
+
 Status: **built** (2026-12-05; H1 to H6). This replaces `the-hulk.md`, which planned a drifting hulk,
 because the user proposed a quarry under sail (decision log, 2026-12-05). Where this file,
 `the-hulk.md` and `working-up.md` (model 5) differ, this file holds. Since 2026-12-06 the boarders

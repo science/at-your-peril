@@ -125,7 +125,7 @@ it once after the rebase, because where both sides changed the same lines both v
   the helm and the sails (first step of milestone 2 step 5's plan); M5, a record for each officer
   (milestone 3). The plan's "Requirements this places on D9" apply when D9 is planned in detail.
 
-- **Approved 2026-12-07 and being built (every order understood, O0 to O6):**
+- **Built 2026-12-07 (every order understood, O0 to O6):**
   `docs/design/every-order-understood.md`, from the user's great-guns session of 2026-12-07. Its
   "As built" section says how each step came out.
   **Built:** O0, the baseline (golden saved). O1, the first lieutenant's offer: an order to fire

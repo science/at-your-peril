@@ -3,6 +3,22 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-07 (every order understood, built: the deck orders in Jev and Claude)
+
+- **Jev names an order on deck; code reads its values.** One verb for each order and for each
+  closed value the words do not settle reliably (run out, cast loose and secure are three verbs);
+  sides, shot, boats, sails and targets are read by the deck reader's slot finders. So a new value
+  of an existing kind (a new shot, a new boat) needs no re-record.
+- **Within a family the words decide, not Jev.** Between quarters and the retreat, the boarders
+  made ready or sent away, and firing as they bear or a broadside, Jev's choice proved noisy in the
+  first live run. Code settles it from the words, and asks when they do not say ("fire" alone).
+- **The model never writes a refusal.** It returns a reason and code writes the officer's answer;
+  only a short greeting, with no figure in it, keeps the model's words. Its questions back stay in
+  its words, as they ask and promise nothing.
+- **The model's deck orders add one field.** Each closed value is a kind of its own, and the open
+  values come back as the captain's words in `detail_words`, read by the same slot finders. The
+  API refuses a schema with more than 16 union-typed fields, and the schema was at 15.
+
 ## 2026-12-07 (gunnery: the go-ahead for all of it, and Claude on alarms too)
 
 - **The whole of gunnery is approved to build:** D7 to D12, with `the-opposing-captain.md` (D9)

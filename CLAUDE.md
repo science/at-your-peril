@@ -75,7 +75,10 @@ entry there, and here change only the line it changes.
   how each step came out and what was not met as written); the watch on vessels
   (`the-watch-on-vessels.md`: a course and speed kept for every vessel in sight, said with each
   order about her, and the master's sail work passed from one speed order to the next; its "As
-  built" likewise).
+  built" likewise); every order understood
+  (`every-order-understood.md`: the orders on deck read by the lexicon, Jev and Claude, the
+  model's refusals written in code, the guns loaded at sea and cast loose at quarters, run out in
+  seconds, and the first lieutenant offering to run them out).
 - **Being built:** gunnery (`gunnery.md`): D1 to D6 are
   built (the roll, the guns and quarter bill, loading, laying and firing, the shot in flight,
   Broke's cask at a mark, `npm start great-guns`), and the fall of shot (`fall-of-shot.md`, F1 to
@@ -104,10 +107,7 @@ entry there, and here change only the line it changes.
   `the-con.md`, proposed.
 - **Proposed and not built** (no go-ahead): a second pass over the engine's speed, small savings
   in tests, and another look at the allowances made for a loaded machine (the entry "the test
-  suite made quick"); every order understood (`every-order-understood.md`: the orders on deck and
-  at the guns moved into the parser, the guns kept loaded at sea and cast loose at quarters,
-  running out on its own in seconds, and the first lieutenant offering to run them out; after the user's great-guns
-  session of 2026-12-07).
+  suite made quick").
 - **After that:** milestone 2, "two ships and the gun" (`roadmap.md`): settle the enemy's class
   and nation and whether boarding is in it, then write its plan in the milestone 1 format.
 - **How the work is done:** a plan in the repo, the user's go-ahead, then built test-first. The
@@ -117,9 +117,8 @@ entry there, and here change only the line it changes.
 - **Every order goes through the parser** (decided 2026-12-07): no order is matched by a fixed
   list of phrases. A new order needs an `Intent`, a lexicon frame, fixture lines in every tier, a
   Jev verb, the model's kind and a live re-record (`command-system.md`, "Every order goes through
-  the parser"). The deck orders in `src/cli/deck.ts` are the one exception until
-  `every-order-understood.md` is built; add no other. The game's own controls (help, status, time,
-  the board) stay typed commands.
+  the parser"); `test/command/coverage.test.ts` checks the first five. The game's own controls
+  (help, status, time, the board) stay typed commands.
 - **Help and the player guide:** every player-facing change (a new order, command, rule,
   officer behaviour or option) updates its topic in `src/cli/help.ts` and its page in
   `docs/player/`, then `npx tsx src/cli/help.ts --write` regenerates

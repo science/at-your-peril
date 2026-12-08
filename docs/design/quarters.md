@@ -1,5 +1,11 @@
 # Quarters: noticing in action
 
+**Orders understood by the parser** (2026-12-07, `every-order-understood.md`): the orders on deck this
+plan names by their phrases are `Intent` kinds read by the layered parser (`command-system.md`, "Every
+order goes through the parser"). The phrases here are examples the lexicon reads, not a fixed list; Jev
+and Claude take other wordings. A new phrase or order goes in `src/command/deck-lexicon.ts` with lines
+in every tier of the commands fixture, never in `src/cli/deck.ts`.
+
 **Status:** built (2026-12-06; Q1 to Q5), as approved 2026-12-05 (the user's decisions below).
 The demo is `test/cli/quarters-demo.test.ts`. Where the build differs from the plan below: the
 master's hard-blow warning reads the blow from his forecast's own `Struck` events rather than

@@ -1,5 +1,11 @@
 # The Great Guns: at a Mark, then a Sham Fight with a Lesser Frigate
 
+**Orders understood by the parser** (2026-12-07, `every-order-understood.md`): the orders on deck this
+plan names by their phrases are `Intent` kinds read by the layered parser (`command-system.md`, "Every
+order goes through the parser"). The phrases here are examples the lexicon reads, not a fixed list; Jev
+and Claude take other wordings. A new phrase or order goes in `src/command/deck-lexicon.ts` with lines
+in every tier of the commands fixture, never in `src/cli/deck.ts`.
+
 Status: **approved 2026-12-06, being built.** The user approved it with every recommended answer
 ("Decisions for the user" below). D7 was settled on 2026-12-07 (under D7 in the work breakdown);
 D9, the opposing captain, has its own plan, `the-opposing-captain.md` (proposed, no go-ahead);

@@ -1,9 +1,9 @@
 # Every order understood: the deck and the guns through the parser
 
-**Status:** proposed (2026-12-07), no go-ahead yet; nothing built. It follows the user's session
-of the great guns at a mark that evening (`journal/2026-12-08T01-48-58-great-guns.jsonl`) and the
-user's direction afterwards. The rule in "The rule" below is decided (decisions.md, 2026-12-07)
-and holds from now on; the rest waits for the go-ahead.
+**Status:** built (2026-12-07; O0 to O6), as approved by the user that day. It follows the user's
+session of the great guns at a mark that evening (`journal/2026-12-08T01-48-58-great-guns.jsonl`)
+and the user's direction afterwards. The rule in "The rule" below is decided (decisions.md,
+2026-12-07) and holds from now on. How each step came out is under "As built" at the end.
 
 ## The problem, from the journal
 
@@ -532,3 +532,13 @@ lieutenant's inquiry (finding kind `run-out`), whose proposal is the `OrderSpec`
   only to refuse it was not worth adding.
 - `test/command/model.test.ts` covers the deck kinds and the refusals; `coverage.test.ts` checks a
   model kind for every order (`MODEL_INTENT_KINDS`), with the same two exceptions as Jev.
+
+### O6 (2026-12-07)
+
+- The rule and its checklist in `command-system.md` now say that no exception is left, how an
+  order on deck fits the model's schema, and that refusals are written in code.
+- A note in `the-hoy.md`, `quarters.md`, `the-boat-ahead.md` and `gunnery.md`: their deck phrases
+  are examples the lexicon reads, and a new one goes in `deck-lexicon.ts` with fixture lines.
+- CLAUDE.md: this plan is under Built, and the `deck.ts` exception is gone from the rule.
+- The player guide and help needed no change in O4 to O6: they already gave the orders on deck as
+  examples of plain speech, and O3 brought them up to date.

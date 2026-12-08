@@ -1,5 +1,11 @@
 # The Boat Ahead: Hoist Out the Cutter, Follow Her Signals, Hoist Her In
 
+**Orders understood by the parser** (2026-12-07, `every-order-understood.md`): the orders on deck this
+plan names by their phrases are `Intent` kinds read by the layered parser (`command-system.md`, "Every
+order goes through the parser"). The phrases here are examples the lexicon reads, not a fixed list; Jev
+and Claude take other wordings. A new phrase or order goes in `src/command/deck-lexicon.ts` with lines
+in every tier of the commands fixture, never in `src/cli/deck.ts`.
+
 Status: **approved 2026-12-06, being built.** The user approved it with every recommended answer
 (see "The user's decisions" at the end) and added one requirement: someone aboard tells the
 captain when the cutter's flags cannot be read, and why (model 6, "When her flags cannot be
