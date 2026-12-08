@@ -125,6 +125,48 @@ describe("how far a ball sweeps her deck, and the harm by it (raking-fire.md, R2
   });
 });
 
+describe("guns dismounted along the sweep (raking-fire.md, R3)", () => {
+  /** A line this far to starboard of her centre line enters her transom and runs close by her starboard carriages. */
+  const alongGuns = 4.0;
+
+  it("can dismount several guns, one after another, with one ball from astern along her guns", () => {
+    let most = 0;
+    for (let seed = 1; seed <= 20 && most < 2; seed++) {
+      const w = engaged({ south: 300, seed }), v = target(w);
+      const s = hullStrike(v, [-200, alongGuns, 2.6], [200, alongGuns, 2.6]);
+      const r = rule(w, v, struck(w, s as never) as never)!;
+      most = Math.max(most, r.guns?.length ?? 0);
+      expect(v.rulings!.dismounted.every((id) => id.startsWith("upper-starboard-"))).toBe(true);
+    }
+    expect(most).toBeGreaterThanOrEqual(2);
+  });
+
+  it("dismounts with a side shot about as often as before: a gun at its own port, or the one beside it", () => {
+    let balls = 0, guns = 0;
+    for (let seed = 1; seed <= 4; seed++) {
+      const w = engaged({ south: 300, seed }), v = target(w);
+      for (let u = -14; u <= 14; u += 0.5) {
+        const s = hullStrike(v, [u, -60, 2.6], [u, 60, 2.6]);
+        const before = v.rulings?.dismounted.length ?? 0;
+        rule(w, v, struck(w, s as never) as never);
+        balls++;
+        guns += (v.rulings!.dismounted.length - before);
+        v.rulings!.dismounted = [];
+        v.rulings!.out = {};
+      }
+    }
+    expect(guns / balls).toBeGreaterThan(0.25);
+    expect(guns / balls).toBeLessThan(0.45);
+  });
+
+  it("dismounts nothing with grape", () => {
+    const w = engaged({ south: 300 }), v = target(w);
+    const s = hullStrike(v, [-200, alongGuns, 2.6], [200, alongGuns, 2.6]);
+    for (let i = 0; i < 20; i++) rule(w, v, struck(w, { ...s, pellets: 9 } as never, { shot: "grape" }) as never);
+    expect(v.rulings!.dismounted).toEqual([]);
+  });
+});
+
 describe("what a ball through her does", () => {
   it("puts men out among the gun crews nearest the place struck, and thins their numbers", () => {
     const w = engaged({ south: 300 }), v = target(w);
@@ -149,15 +191,16 @@ describe("what a ball through her does", () => {
     expect(raking).toBeGreaterThan(side * 2);
   });
 
-  it("dismounts guns near their ports, and a dismounted gun is not worked again until the retreat", () => {
+  it("dismounts the guns in its way across her deck, and a dismounted gun is not worked again until the retreat", () => {
     const w = engaged({ south: 300 }), v = target(w);
     for (let i = 0; i < 40 && !v.rulings?.dismounted.length; i++) rule(w, v, struck(w, side(APOLLO.armament!.find((g) => g.id === "upper-larboard-5")!.x)) as never);
     const id = v.rulings!.dismounted[0]!;
-    expect(id).toMatch(/larboard/);
+    expect(id).toMatch(/^upper-(larboard|starboard)-5$/); // the number five gun at the place struck, or across the deck from it
+    const gunSide = id.includes("larboard") ? "larboard" : "starboard";
     stepRulings(w, [{ t: w.t, type: "ShotStruck", significance: 0, data: struck(w, { part: "sail", sail: "main-topsail", mast: "main", u: 0, z: 20 }) }]);
     expect(v.guns!.state[id]!.dismounted).toBe(true);
     beatToQuarters(w, v); v.quarters!.readyAt = w.t;
-    expect(runOut(w, "larboard", v)).toMatchObject({ ok: true });
+    expect(runOut(w, gunSide, v)).toMatchObject({ ok: true });
     sail(w, 200);
     expect(v.guns!.state[id]!.stage).toBe("secured");
   });

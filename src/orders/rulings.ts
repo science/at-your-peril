@@ -86,8 +86,13 @@ function decks(cls: ShipClass): { upper: number; spar: number } {
 
 /** Men put out of action on average by one ball through her (ESTIMATES). */
 const SPLINTERS = { side: 2.5, low: 1.25, bulwark: 2.0, ball: 0.4 } as const;
-/** Chances (ESTIMATES): a gun dismounted by a ball entering near its port; the wheel shot away. */
-const DISMOUNT = 0.35, DISMOUNT_NEAR = 1.5, WHEEL = 0.15;
+/**
+ * Guns dismounted along a ball's sweep (raking-fire.md, R3; ESTIMATES): a carriage stands this far
+ * (m) inboard of her side, and lies in the sweep if the ball's line passes within NEAR_GUN of it;
+ * each such gun is dismounted with DISMOUNT, and a ball that dismounts one stops there with STOP_AT_GUN.
+ * The wheel is shot away with WHEEL.
+ */
+const CARRIAGE_IN = 1.5, NEAR_GUN = 0.8, DISMOUNT = 0.35, STOP_AT_GUN = 0.5, WHEEL = 0.15;
 /** Holes a ball makes in a sail, as a share of its canvas, by the shot (ESTIMATES); shot away at SHOT_AWAY. */
 const HOLES: Record<ShotKind, number> = { round: 0.03, double: 0.06, bar: 0.10, chain: 0.10, grape: 0.01, canister: 0.005 };
 const SHOT_AWAY = 0.35;
@@ -114,7 +119,9 @@ export interface Ruling {
   kind: "through" | "lodged" | "glanced" | "sail" | "mast";
   raking?: boolean;
   men: number;
+  /** The first gun it dismounted; `guns`, every one, in order along its sweep. */
   gun?: string;
+  guns?: string[];
   leak?: boolean;
   wheel?: boolean;
   sail?: string;
@@ -242,7 +249,7 @@ type HullStrike = Record<string, unknown>;
  * u0 and u1 the stretch of her length it swept. A strike with no line (one made by hand) is taken
  * square on to its face.
  */
-export function sweepOf(cls: ShipClass, s: HullStrike): { length: number; ratio: number; deck: Deck; u0: number; u1: number } {
+export function sweepOf(cls: ShipClass, s: HullStrike): { length: number; ratio: number; deck: Deck; u0: number; u1: number; from: { x: number; y: number }; to: { x: number; y: number } } {
   const u = Number(s.u), z = Number(s.z), face = String(s.face), half = cls.hull.beam / 2;
   const across = s.side === "starboard" ? half : -half;
   const w = typeof s.w === "number" ? s.w : face === "side" ? across : 0;
@@ -252,7 +259,33 @@ export function sweepOf(cls: ShipClass, s: HullStrike): { length: number; ratio:
   const line = sweepLine(hullOutline(cls.hull.lwl, cls.hull.beam), { x: u, y: w, z }, dir, lo, hi);
   const u0 = line.length > 0 ? line.from.x : u, u1 = line.length > 0 ? line.to.x : u;
   const length = deck === "spar" ? line.length * shareWithin(u0, u1, castles(cls)) : line.length;
-  return { length, ratio: Math.min(SWEEP_MAX, Math.max(SWEEP_MIN, length / cls.hull.beam)), deck, u0, u1 };
+  const from = line.length > 0 ? line.from : { x: u, y: w }, to = line.length > 0 ? line.to : { x: u, y: w };
+  return { length, ratio: Math.min(SWEEP_MAX, Math.max(SWEEP_MIN, length / cls.hull.beam)), deck, u0, u1, from: { x: from.x, y: from.y }, to: { x: to.x, y: to.y } };
+}
+
+/** Her half-breadth (m) at x forward of midships, from her waterline plan. */
+function halfBeamAt(cls: ShipClass, x: number): number {
+  const stbd = hullOutline(cls.hull.lwl, cls.hull.beam).filter(([, y]) => y >= 0).sort((a, b) => a[0] - b[0]);
+  if (x <= stbd[0]![0]) return stbd[0]![1];
+  for (let i = 1; i < stbd.length; i++) {
+    const [x0, y0] = stbd[i - 1]!, [x1, y1] = stbd[i]!;
+    if (x <= x1) return y0 + ((y1 - y0) * (x - x0)) / Math.max(1e-9, x1 - x0);
+  }
+  return stbd.at(-1)![1];
+}
+
+/** The guns on the deck a ball swept whose carriages lie in its sweep, in order along it (raking-fire.md, R3). */
+function gunsInSweep(cls: ShipClass, sw: ReturnType<typeof sweepOf>): GunSpec[] {
+  const ax = sw.from.x, ay = sw.from.y, dx = sw.to.x - ax, dy = sw.to.y - ay, len2 = dx * dx + dy * dy;
+  const found: { g: GunSpec; t: number }[] = [];
+  for (const g of cls.armament ?? []) {
+    const onDeck = sw.deck === "spar" ? g.deck !== "upper" : g.deck === "upper";
+    if (!onDeck) continue;
+    const gx = g.x, gy = (g.side === "starboard" ? 1 : -1) * (halfBeamAt(cls, g.x) - CARRIAGE_IN);
+    const t = len2 > 1e-9 ? Math.max(0, Math.min(1, ((gx - ax) * dx + (gy - ay) * dy) / len2)) : 0;
+    if (Math.hypot(ax + dx * t - gx, ay + dy * t - gy) <= NEAR_GUN) found.push({ g, t });
+  }
+  return found.sort((a, b) => a.t - b.t).map((f) => f.g);
 }
 
 /** The men a ball through her puts out on average: the side shot's figure for its deck and kind, times its sweep. */
@@ -302,13 +335,13 @@ export function rule(world: World, v: Vessel, s: Struck): Ruling | null {
     const sw = sweepOf(cls, s);
     const ruling: Ruling = { ...base, raking: raking || face === "stern" };
     ruling.men = putOut(rng, v, r, groupsNear(cls, sw.deck, sw.u0, sw.u1), poisson(rng, meanMen(cls, s, s.shot, pellets)));
-    if (!multi && face === "side" && deck !== "low") {
-      const near = (cls.armament ?? []).filter((g: GunSpec) => g.side === side && (deck === "spar" ? g.deck !== "upper" : g.deck === "upper")
-        && Math.abs(g.x - u) <= DISMOUNT_NEAR && !r.dismounted.includes(g.id));
-      if (near.length && rng.chance(DISMOUNT, "umpire.dismount")) {
-        const g = near[Math.floor(rng.next() * near.length)]!;
+    if (!multi && sw.deck !== "low") {
+      for (const g of gunsInSweep(cls, sw)) {
+        if (r.dismounted.includes(g.id) || !rng.chance(DISMOUNT, "umpire.dismount")) continue;
         r.dismounted.push(g.id);
-        ruling.gun = g.id;
+        (ruling.guns ??= []).push(g.id);
+        ruling.gun ??= g.id;
+        if (rng.chance(STOP_AT_GUN, "umpire.stop")) break;
       }
     }
     if (z < 0) { r.leaks++; ruling.leak = true; }
@@ -464,7 +497,7 @@ function rulingsEvent(world: World, v: Vessel, fresh: Ruling[]): GameEvent {
   const through = fresh.filter((x) => x.kind === "through").length, lodged = fresh.filter((x) => x.kind === "lodged").length;
   const glanced = fresh.filter((x) => x.kind === "glanced").length;
   const men = fresh.reduce((n, x) => n + x.men, 0);
-  const guns = fresh.filter((x) => x.gun).map((x) => x.gun!);
+  const guns = fresh.flatMap((x) => x.guns ?? (x.gun ? [x.gun] : []));
   const away = fresh.filter((x) => x.kind === "sail" && x.away).map((x) => x.sail!);
   const holed = fresh.filter((x) => x.kind === "sail" && !x.away).length;
   const cut = fresh.filter((x) => x.cut).map((x) => x.cut!);
