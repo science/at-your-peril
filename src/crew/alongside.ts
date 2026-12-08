@@ -3,7 +3,10 @@
  * Steel describes it (Seamanship, 1794, pp. 340–342): come up in her wake, range up on her
  * quarter, and close her side to side at her speed.
  *
- * Far off, he steers for where she will be. Close, he steers her course, edging in or out to put
+ * Far off, he steers for her as she is: a stern chase (docs/design/the-con.md, P1). It is not the
+ * shortest way, which is to steer for where she will be; it is the simple and sure one, it brings
+ * him up in her wake as Steel has it, and it is the measure par is taken by: a captain who steers
+ * to cut her off and then gives the order beats par. Close, he steers her course, edging in or out to put
  * the frigate's side a couple of metres off hers, abreast of her; and he matches her speed by
  * shivering topsails and filling them again, a sail at a time, waiting each time for the ship to
  * answer. The sail is his while he does it (alongside-by-hand.md, A4): given the sail he may
@@ -102,7 +105,12 @@ const CROSS_ANGLE = 22.5;
 const EASE = 40, EASE_WEATHER = 80, EASE_AHEAD = 20;
 const EDGE_DOWN = 0.5 * KNOT, EDGE_FROM = 20; // from 20 m off his place; further off, quicker
 const QUARTER_ASTERN = 80, QUARTER_OUT = 40; // m: the point on her quarter he chases for
-const FAR = 400; // m: beyond this he chases her; inside, he ranges up
+/**
+ * Beyond this (m) he chases her; inside, he ranges up. It was 400 m while he steered to cut her off.
+ * In a stern chase he keeps steering for her quarter until he is close astern of her: handing over
+ * at 400 m left him on her beam, a long way out, to edge in across two cables (the-con.md, P1).
+ */
+const FAR = 200;
 const CLOSE_GAP = 4, CLOSE_AT = 10, CLOSE_KN = 0.5; // alongside: within 4 m rail to rail, 10 m of abreast, half a knot
 /** The most he wants over her speed while ranging up, and so the speed he chases at when he has to make sail for it (kn). */
 const RANGE_UP_KN = 1.5;
@@ -186,12 +194,11 @@ export function stepAlongside(crew: CrewState, task: AlongsideTask, ship: ShipSt
 
   if (dist > FAR) {
     // The chase: every sail drawing, steering for her quarter on the side he means to lay her (astern of her and out
-    // to that side), as it will be when the frigate gets there, so that he comes up from astern and never across her wake.
+    // to that side), where it is now. He leads her by nothing: his course comes round into her wake as he closes her,
+    // so that he comes up from astern and never across it.
     if (task.keeper.rung || task.keeper.pending) release(ship, task.keeper);
     const quarter = { x: place.x + r.x * s * QUARTER_OUT - f.x * QUARTER_ASTERN, y: place.y + r.y * s * QUARTER_OUT - f.y * QUARTER_ASTERN };
-    const closing = Math.max(0.5, Math.hypot(gv.east, gv.north) - h.speed * 0.5);
-    const lead = Math.min(900, Math.hypot(quarter.x - ship.x, quarter.y - ship.y) / closing) * h.speed;
-    navigateTo(crew, ship, env, { x: quarter.x + f.x * lead, y: quarter.y + f.y * lead }, 1852);
+    navigateTo(crew, ship, env, quarter, 1852);
     // Far off: sail enough to gain on her. Nearly up with her: the sail he can hold her speed under, taken in before he ranges up.
     const gaining = Math.hypot(gv.east, gv.north) - h.speed;
     task.near = nearlyUp(task.near, dist - FAR, gaining);
