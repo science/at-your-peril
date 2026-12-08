@@ -1,0 +1,62 @@
+/**
+ * The con (docs/design/the-con.md): who has the helm and who has the sails.
+ *
+ * - **The captain has one** when his last order about it stands as he gave it, and the master
+ *   carries it out and adds nothing: "set course 270", "set topsails".
+ * - **The master has one** when the captain has given him an aim and left the means to him: a
+ *   vessel's course or a course round marks for the helm; a speed, a vessel's speed or "all sail
+ *   she'll bear" for the sails; a station on a vessel or laying her aboard for both (the ship).
+ *
+ * This only reads who holds what, from the work in hand. The rules that pass it from one to the
+ * other are those of `issueOrder`, which `people-aboard.md` M4 will turn into a table; this is the
+ * first half of that table.
+ */
+import type { GameEvent } from "./types.ts";
+import { ours, type Vessel, type World } from "./world.ts";
+
+export type Holder = "captain" | "master";
+/** A piece of the master's work that holds the helm, the sails or both. */
+export type ConWork = "route" | "beat" | "alongside" | "station" | "her-course" | "her-speed" | "own-speed" | "carry-sail";
+export interface Con {
+  helm: Holder;
+  sails: Holder;
+  /** The master's work that holds each (null when the captain has it). */
+  helmWork: ConWork | null;
+  sailWork: ConWork | null;
+}
+
+/** Who has the helm and the sails of a ship (ours unless another is named). */
+export function conOf(world: World, v: Vessel = ours(world)): Con {
+  const { crew } = v;
+  const alongside = crew.task?.kind === "alongside";
+  const helmWork: ConWork | null = alongside ? "alongside"
+    : crew.station?.conned ? "station"
+    : crew.route ? "route"
+    : crew.task?.kind === "beat" ? "beat"
+    : crew.herCourse ? "her-course"
+    : null;
+  const sailWork: ConWork | null = alongside ? "alongside"
+    : crew.station ? (crew.station.conned ? "station" : "her-speed")
+    : crew.speed ? "own-speed"
+    // Hove to, he shifts no sail under "all she'll bear" (officers.ts): the order waits until she fills.
+    : v.sailOrder?.spec.kind === "carry-sail" && v.sailOrder.status === "active" && crew.manoeuvre?.kind !== "heave-to" ? "carry-sail"
+    : null;
+  return { helm: helmWork ? "master" : "captain", sails: sailWork ? "master" : "captain", helmWork, sailWork };
+}
+
+/** Whether the same people hold the helm and the sails in both. */
+export const sameHands = (a: Con, b: Con): boolean => a.helm === b.helm && a.sails === b.sails;
+
+/**
+ * The helm or the sails changed hands during a step of the world, with no order of the captain's
+ * given in it. `step`: the next order of a sequence he gave was taken up, which is told and never
+ * stops the game. Otherwise the master has given something back because his task is done (or he
+ * could not go on with it), and the game stops for the captain's orders under normal auto-pause
+ * as under aggressive (the user, 2026-12-07); taking something up never stops it.
+ */
+export function handsChanged(t: number, was: Con, now: Con, events: GameEvent[]): GameEvent | null {
+  if (sameHands(was, now)) return null;
+  const step = events.some((e) => e.type === "OrderStepDone");
+  const gaveBack = (was.helm === "master" && now.helm === "captain") || (was.sails === "master" && now.sails === "captain");
+  return { t, type: "HandsChanged", significance: !step && gaveBack ? 2 : 0, data: { was, now, ...(step ? { step: true } : {}) } };
+}

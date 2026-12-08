@@ -8,6 +8,7 @@ In the game: `help status`.
 
     08:00 | NNW (343°) | 4.0 kn | leeway 0° | wind NE force 4, two points before the starboard beam | close-hauled on the starboard tack | topsails | heel 0° | sea slight | next: the start line, NNW 7 cables
     Orders: none
+    Con: helm the captain (steer NNW); sails the captain
     Paused, auto-pause normal.
 
 ## The parts, in order
@@ -35,6 +36,11 @@ In the game: `help status`.
 - **sea slight**: the state of the sea.
 - **next: the start line, NNW 7 cables**: in a sea trial, the next mark or line, its bearing
   and range.
+
+The line beginning "Con:" says who has the helm and who has the sails, you or the master, with the
+order of yours that stands or what the master means to do: "Con: helm the captain (steer SW by
+W); sails the master (hold the hoy's speed)", or "Con: the master has the ship (keep station a
+cable astern of the hoy)". See [Who has the ship](officers.md#who-has-the-ship).
 
 The second line gives the orders in force, what the crew are doing (a tack or wear and its
 stage, or "setting the fore topgallant"), and the mark she is making for. At quarters, a line

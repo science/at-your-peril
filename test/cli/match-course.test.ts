@@ -48,7 +48,7 @@ describe("match course with the hoy, played through the REPL", () => {
     expect(has(log, /Steady, sir/, from)).toBe(false);
 
     // Her speed as well: the sail order beside the helm order, on the reckoning he already has.
-    expect(say(s, "match course and speed with the hoy", log)[0]).toMatch(/^Match the hoy's speed, aye aye, sir\. And steer the hoy's course\. I make her [a-z ]+ knots, steering W by N\.$/);
+    expect(say(s, "match course and speed with the hoy", log)[0]).toMatch(/^Match the hoy's speed, aye aye, sir\. And steer the hoy's course\. I have the ship now, sir\. I make her [a-z ]+ knots, steering W by N\.$/);
     expect(say(s, "status", log).join("\n")).toMatch(/Orders: steer the hoy's course; match the hoy's speed/);
     expect(ours(w).crew.watch.on.hoy?.est.ready).toBe(true);
 

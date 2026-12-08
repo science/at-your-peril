@@ -42,6 +42,71 @@ decide.
 - **The officer of the watch**: cries out when she is about to touch something ("The Mewstone
   buoy close aboard, right ahead, sir! Her course will touch it.").
 
+## Who has the ship
+
+In the game: `help con`.
+
+Two things can be held: **the helm** (what course she steers) and **the sails** (what canvas she
+carries and how it is trimmed). Both together are **the ship**. At any moment each is held by you
+or by the master.
+
+- **You have one** when your last order about it stands as you gave it. The master carries it out
+  and adds nothing. "Set course 270" and "set topsails" are such orders.
+- **The master has one** when you gave him an aim and left the means to him. "Match her speed" is
+  an aim for the sails: he spills and fills sails, and makes or shortens sail, as he judges.
+  "Match course with the hoy" is an aim for the helm. "Keep station a cable astern of the hoy" is
+  an aim for both.
+
+Which order does what:
+
+- **The helm goes to the master:** a vessel's course, a course round marks ("sail the course",
+  "round No. 1"), beating to a mark.
+- **The sails go to the master:** a speed of our own ("make five knots"), a vessel's speed ("match
+  her speed", "a knot over her"), and "all sail she'll bear".
+- **The ship goes to the master:** a station on a vessel, closing or opening from her, following
+  her motions, laying her aboard.
+- **The helm comes back to you:** steer a course, full and by, so many points to larboard or
+  starboard, tack, wear, heave to. A tack or a wear of your own ends a course round marks: say
+  "sail the course" to give it back to him.
+- **The sails come back to you:** a sail plan by name, a sail set, furled or reefed, a sail
+  shivered or filled by hand, heave to. Hove to under "all sail she'll bear", the order waits:
+  he takes the sails again when she fills.
+
+**He says so each time one changes hands.**
+
+- He takes one: "I have the sails, sir." "I have the helm, sir."
+- He takes both, or the second when he held the first: "I have the ship now, sir." With it he
+  says what he means to do, unless the order he has just read back says it all: "Steer the hoy's
+  course, aye aye, sir. I have the ship now, sir. I intend to steer the hoy's course and hold her
+  speed with the sails."
+- He gives one back: "The helm is yours, sir; I keep the sails." "The sails are yours, sir." "You
+  have the ship, sir." When your order ended a piece of his work he joins the two: "I leave off
+  steering the hoy's course: the helm is yours, sir; I keep the sails."
+
+**When the game stops for it.**
+
+- Your own order caused the change: he says it in his reply, and the game runs on.
+- He gives something back because his task is done (the course is sailed, the mark is reached,
+  the distance is closed), or because he cannot go on with it: the game stops for your orders.
+  It stops under normal auto-pause as well as aggressive, because the ship now has nobody's aim
+  to follow but yours. With the helm he says how she steers: "The helm is yours, sir: she steers
+  NE by E."
+- The next order of a sequence you gave takes it up ("wear, then match course with the hoy"): he
+  says it, and the game runs on.
+
+**You can ask him.** These are questions, not orders. They cost no time and change nothing.
+
+- "Who has the helm?" (also "who has the con", "who has the sails", "who has the ship"): "The
+  helm is yours, sir; I have the sails. I intend to hold the hoy's speed with the sails." When
+  you have both: "You have the ship, sir. Your orders stand: steer SW by W; topsails."
+- "What are your intentions?" (also "what do you intend", "master, what are you about"): what he
+  means to do with what he holds, at the stage he has reached. Laying a vessel aboard: "Sir, I
+  intend to come up astern of the hoy, range up on her starboard side at her speed and lay her
+  aboard"; later, "Sir, I intend to close the hoy's starboard side and lay her aboard." When he
+  holds nothing: "I have no intentions of my own, sir: you have the ship."
+
+`status` shows the same in its line beginning "Con:" (see [Reading the status line](status.md)).
+
 ## When they speak
 
 An officer does not speak at the first sign. He gives a matter a little time, so that a single

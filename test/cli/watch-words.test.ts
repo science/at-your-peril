@@ -27,7 +27,7 @@ describe("the reply to an order about a vessel", () => {
   it("names her figure, when the watch has it", () => {
     const s = hoy();
     underWay(s);
-    expect(execute(s, "match speed with the hoy")).toEqual(["Match the hoy's speed, aye aye, sir. I make her four knots, steering W by N."]);
+    expect(execute(s, "match speed with the hoy")).toEqual(["Match the hoy's speed, aye aye, sir. I have the sails, sir. I make her four knots, steering W by N."]);
     // He has said it: no second telling a moment later.
     expect(run(s, 660).filter((l) => /I make the hoy/.test(l))).toEqual([]);
   });
@@ -45,19 +45,19 @@ describe("the reply to an order about a vessel", () => {
   it("of a vessel lying still, says so", () => {
     const s = hoy();
     run(s, 90);
-    expect(execute(s, "match speed with the hoy")).toEqual(["Match the hoy's speed, aye aye, sir. She is making next to no way."]);
+    expect(execute(s, "match speed with the hoy")).toEqual(["Match the hoy's speed, aye aye, sir. I have the sails, sir. She is making next to no way."]);
   });
 
   it("with her course and speed in one order, the figure comes after both", () => {
     const s = hoy();
     underWay(s);
-    expect(execute(s, "match course and speed with the hoy")).toEqual(["Match the hoy's speed, aye aye, sir. And steer the hoy's course. I make her four knots, steering W by N."]);
+    expect(execute(s, "match course and speed with the hoy")).toEqual(["Match the hoy's speed, aye aye, sir. And steer the hoy's course. I have the ship now, sir. I make her four knots, steering W by N."]);
   });
 
   it("before the watch has her figure, the order is taken and held, and he says how long; then he says her figure", () => {
     const s = hoy();
     run(s, 20);
-    expect(execute(s, "match speed with the hoy")).toEqual(["Match the hoy's speed, aye aye, sir. I shall have her course and speed in half a minute."]);
+    expect(execute(s, "match speed with the hoy")).toEqual(["Match the hoy's speed, aye aye, sir. I have the sails, sir. I shall have her course and speed in half a minute."]);
     expect(ours(s.clock.world).crew.station).not.toBeNull(); // taken
     expect(run(s, 60)).toContain("[08:00] The hoy is making next to no way, sir.");
   });

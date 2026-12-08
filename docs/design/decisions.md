@@ -60,6 +60,31 @@ under model 5; `the-opposing-captain.md`, proposed and not built).
   last broadside fell inside the 300 yards that does not count. Broke's 300 to 400 yards is still
   where she does most of her firing.
 - **Casting loose at quarters makes no report of its own;** "Cleared for action, sir" covers it.
+## 2026-12-07 (the con, as C1 to C4 were built)
+
+- **The two questions are parser intents, read offline for now.** "Who has the helm?" and "what
+  are your intentions?" are an `Intent` (`ask`) with lexicon frames and fixture lines, as the rule
+  "every order goes through the parser" requires, and not a phrase list in `deck.ts`. The Jev
+  verb, the model's kind and the live re-record are not done: a new verb changes every recorded
+  request, so the re-record is the whole fixture and costs money, and it needs the user's
+  approval. It should share one re-record with `every-order-understood.md` O4 and O5.
+- **What he takes is said straight after the order read back; the intention only when it adds
+  something.** "Match the hoy's speed, aye aye, sir. I have the sails, sir. I make her four
+  knots, steering W by N." After "I have the ship now, sir" he says what he means to do when he
+  has added the helm to the sails or the sails to the helm ("I intend to steer the hoy's course
+  and hold her speed with the sails"), and in a report with no order just read back. He leaves it
+  out when the order just read back is the whole of it ("Keep station a cable astern of the hoy,
+  aye aye, sir. I have the ship now, sir."), and for laying aboard, where his plan follows at once
+  in the words the reply already had. The user asked for the statement of what he will do; this
+  avoids saying the same thing twice in one reply.
+- **Any hand-back when his task is done stops the game, the helm alone included,** not only "the
+  ship": a course sailed gives back the helm, and the ship then follows nobody's aim.
+- **The captain's own tack, wear or heaving to ends a course round marks.** The plan said the
+  captain's manoeuvre takes the helm and that the game already behaved so; for a route it did
+  not. The route is now ended, as beating to a mark always was.
+- **Hove to under "all sail she'll bear", the sails are the captain's** until she fills: the
+  master shifts no sail while she lies to, so `conOf` does not count the standing order then.
+
 ## 2026-12-07 (the con: the user's go-ahead and six answers)
 
 `the-con.md`, approved, being built. Its section "The user's answers" has them in full.

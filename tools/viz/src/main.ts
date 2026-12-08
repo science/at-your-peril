@@ -578,6 +578,9 @@ function officersPanel(frame: Frame): void {
     const helm = hc.helm === "full and by" ? "full and by: she lies closer to the wind than we can" : hc.helm === "her course" ? "the helm on her course" : "the helm as it was";
     rows.push(`<div class="finding">master: steering ${esc(hc.name)}'s course<br><span class="dim">${reckoned}; ${helm}${hc.named === null ? "" : `; named ${hc.named}°`}</span></div>`);
   }
+  // The con (absent in recordings before the-con.md): who has the helm and the sails, and what the master means to do with his.
+  const con = frame.ships[0]?.con;
+  if (con) rows.push(`<div class="finding">con: <span class="dim">${esc(con.words)}</span></div>`);
   // The watch on every vessel in sight (absent in recordings before 2026-12-07): its figure, or the time still wanted for one.
   const watched = frame.ships[0]?.watch ?? [];
   if (watched.length) {

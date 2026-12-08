@@ -17,6 +17,42 @@ it once after the rebase, because where both sides changed the same lines both v
 
 ## Being built
 
+- **Approved 2026-12-07 and being built (the con, C1 to C4, K0 to K6, P1):** `docs/design/the-con.md`;
+  its "As built" section says how each step came out.
+  **Built: C1, C2, C3, C4 (who has the ship).** `conOf(world, vessel?)` in `src/orders/con.ts`
+  reads who has the helm and who has the sails (captain or master) from the work in hand, and
+  names the piece of the master's work that holds each (`ConWork`: route, beat, alongside,
+  station, her-course, her-speed, own-speed, carry-sail). It lives in the orders layer, not the
+  crew layer as the plan said, because "all sail she'll bear" is a standing sail order on the
+  vessel and not a slot of `CrewState`. The words are in `src/present/con.ts`: `handsWords` (what
+  he says on a change of holder), `replyWithHands` (placed in a reply: what he takes goes
+  straight after an order read back, before her figure or his plan; what he gives back is joined
+  to "I leave off ..." or ends the reply), `whoHasTheShip`, `intentions`, `conLine` (status and
+  the god view). The session compares `conOf` before and after an order, a deck order and a
+  belay (`issueAndAcknowledge`, `belayLine` in `src/cli/session.ts`). The world step compares it
+  before and after each step and emits `HandsChanged` (`handsChanged` in `con.ts`): significance
+  2 and not routine when the master gave something back with no order of the captain's in that
+  step, so the game stops under normal auto-pause; significance 0 when a step of a sequence took
+  it up (`OrderStepDone` in the same step), or when he took something. **The two questions go
+  through the parser:** `Intent` kind `ask` with `about: "con" | "intentions"`
+  (`src/orders/directive.ts`), two lexicon frames, `compileDirective` answers `{ ask }` (a
+  question inside a sequence is refused), fixture groups `ask-con` and `ask-intentions` with
+  lexicon lines only, journal kind `question`. **Not done, and it costs money:** the Jev verb, the
+  model's kind, `jev` and `model` fixture lines and the live re-record; adding a verb changes
+  every recorded request, so it is best done with `every-order-understood.md`'s O4 and O5 in one
+  re-record. Until then a wording the lexicon does not know goes to Jev as any question does and
+  is answered as no order. `ShipFrame.con` (our ship only), the Officers panel's "con:" line, the
+  status report's "Con:" line. Help topic `con`; guide `officers.md`, "Who has the ship". Tests:
+  `test/cli/con.test.ts`, `test/inspect/frame.test.ts`, the browser test. **Two changes to the
+  game came with it.** A tack, a wear or heaving to that the captain orders now ends a course
+  round marks (`crew.route = null` in `issueOrder`), as it always ended beating to a mark: before,
+  the route stayed and the master went on with it after the captain's tack, with no order
+  showing in status. And when a vessel is made fast, the master's work on her (her speed, her
+  course) ends in the step that reports "Fast" (`stepWorld` calls `followStation` and
+  `followCourse` again after `stepGrapple`), one step sooner than before, so that the hand-back
+  is told with it and the game stops once. **Found:** "set topsails" completes and leaves no
+  sail order, so the status line shows no plan beside "sails the captain" once the sail is set.
+
 - **Approved 2026-12-06 as amended and being built (alongside by hand, A0 to A11):**
   `docs/design/alongside-by-hand.md`, from replays of the user's four hoy journals; its "As built"
   section says how each step came out. The user's decisions are in it and in `decisions.md`.

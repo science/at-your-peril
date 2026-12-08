@@ -102,8 +102,8 @@ describe("whose the sail is", () => {
 
   it("the answer says so, for an order and for a sail worked by hand", () => {
     for (const [line, answer] of [
-      ["make sail plain sail", "Aye aye, sir: plain sail. All hands to make sail. I leave off laying the hoy aboard."],
-      ["shiver the main topsail", "Shiver the main topsail, aye aye, sir. I leave off laying the hoy aboard."],
+      ["make sail plain sail", "Aye aye, sir: plain sail. All hands to make sail. I leave off laying the hoy aboard: you have the ship, sir."],
+      ["shiver the main topsail", "Shiver the main topsail, aye aye, sir. I leave off laying the hoy aboard: you have the ship, sir."],
     ] as const) {
       const s = createSession(astern({ preset: "topsails", windKn: 14, speedKn: 5, ahead: 300 }), { autoPause: "off" });
       execute(s, "lay the hoy aboard");

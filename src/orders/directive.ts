@@ -77,7 +77,12 @@ export type Intent =
    * speed as well ("match course and speed with the hoy"): the two orders together.
    */
   | { kind: "match-course"; target: string; speed?: true }
-  | { kind: "belay" };
+  | { kind: "belay" }
+  /**
+   * A question to the master about who has the ship (docs/design/the-con.md, C2 and C4): "who has the
+   * helm?" (`con`) or "what are your intentions?" (`intentions`). Answered at once; it changes nothing.
+   */
+  | { kind: "ask"; about: "con" | "intentions" };
 
 export type IntentKind = Intent["kind"];
 

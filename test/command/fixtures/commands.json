@@ -2380,6 +2380,62 @@
       ]
     },
     {
+      "id": "ask-con",
+      "section": "questions",
+      "status": "active",
+      "canonical": "who has the helm?",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "ask",
+          "about": "con"
+        }
+      },
+      "lexicon": [
+        "who has the helm?",
+        "who has the con?",
+        "who has the sails?",
+        "who has the ship?",
+        "master, who has the helm?",
+        "who has the helm, master?",
+        "who is conning the ship?",
+        "who has the deck?",
+        "do I have the helm?",
+        "have you the ship?",
+        "who has the helm and the sails?"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "ask-intentions",
+      "section": "questions",
+      "status": "active",
+      "canonical": "what are your intentions?",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "ask",
+          "about": "intentions"
+        }
+      },
+      "lexicon": [
+        "what are your intentions?",
+        "master, what are your intentions?",
+        "what are your intentions, master?",
+        "what do you intend?",
+        "what do you intend to do?",
+        "your intentions, master?",
+        "what are you about?",
+        "master, what are you about?",
+        "what do you mean to do?",
+        "what is your plan?",
+        "state your intentions"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
       "id": "no-order",
       "section": "traps",
       "status": "active",

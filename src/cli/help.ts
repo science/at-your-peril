@@ -408,6 +408,48 @@ ${more("station-keeping.md")}`,
     examples: { commands: ["what do you make of the hoy?", "where is the hoy", "how does the hoy bear", "how fast is she going", "what is her course and speed"] },
   },
   {
+    id: "con", title: "Who has the ship", aliases: ["helm", "conning", "intentions", "intend", "hands", "who"],
+    summary: "who has the helm and the sails, you or the master; ask him what he intends",
+    guide: "officers.md",
+    body: `WHO HAS THE SHIP
+
+Two things can be held: the helm (what course she steers) and the sails (what canvas she carries
+and how it is trimmed). Both together are "the ship". You have one when your last order about it
+stands as you gave it. The master has one when you gave him an aim and left the means to him.
+
+  The helm goes to the master   a vessel's course, a course round marks, beating to a mark
+  The sails go to the master    a speed of our own, a vessel's speed, all sail she'll bear
+  The ship goes to the master   a station on a vessel, closing or opening from her, laying her
+                                aboard
+  The helm comes back to you    steer a course, full and by, so many points to larboard or
+                                starboard, tack, wear, heave to
+  The sails come back to you    a sail plan by name, a sail set, furled or reefed, a sail
+                                shivered or filled by hand, heave to
+
+He says so each time one changes hands:
+  - "I have the sails, sir." "I have the helm, sir." "I have the ship now, sir.", and with the
+    last what he means to do, unless the order he has just read back says it all.
+  - "The helm is yours, sir; I keep the sails." "The sails are yours, sir." "You have the ship,
+    sir."
+  - When your own order caused it, he says it in his reply and the game runs on.
+  - When he gives something back because his task is done (the course is sailed, the distance
+    is closed), the game stops for your orders, under normal auto-pause as under aggressive.
+  - When the next order of a sequence you gave takes it up ("wear, then match course with the
+    hoy"), he says it and the game runs on.
+
+  who has the helm?           a question, not an order: "The helm is yours, sir; I have the
+                              sails. I intend to hold the hoy's speed with the sails." Also
+                              "who has the con", "who has the sails", "who has the ship"
+  what are your intentions?   what the master means to do with what he holds, at the stage he
+                              has reached: "Sir, I intend to range up on the hoy's starboard
+                              side at her speed and lay her aboard." Also "what do you
+                              intend", "master, what are you about"
+
+status shows the same in a line beginning "Con:".
+${more("officers.md")}`,
+    examples: { orders: ["who has the helm?", "who has the con?", "who has the sails?", "who has the ship?", "what are your intentions?", "master, what are your intentions?", "what do you intend?", "master, what are you about?"] },
+  },
+  {
     id: "boats", title: "The ship's boats", aliases: ["boat", "cutter", "hoist", "hoisting", "stove", "away", "recall"],
     summary: "hoist the cutter out and in, send her away under her officer and recall her",
     guide: "boats.md",
@@ -745,8 +787,9 @@ ${more("working-up.md")}`,
   sea slight                  the state of the sea
   next: ...                   in a trial, the next mark, its bearing and range
 
-Then her orders and what the crew are doing, and the clock: paused or the rate, and the
-auto-pause setting. Lines in [hh:mm] are reports as they happen; ⚑ is a call for orders.
+Then her orders and what the crew are doing; a line beginning "Con:", who has the helm and the
+sails, you or the master (help con); and the clock: paused or the rate, and the auto-pause
+setting. Lines in [hh:mm] are reports as they happen; ⚑ is a call for orders.
 ${more("status.md")}`,
     examples: { commands: ["status", "s"] },
   },

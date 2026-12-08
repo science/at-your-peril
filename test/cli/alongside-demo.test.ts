@@ -66,7 +66,7 @@ describe("alongside by hand, played through the REPL", () => {
     // slipped four minutes since and is still gathering her way, and his figure is a little behind her.
     run(BY_HAND_AT);
     const byHand = log.length, stopsBefore = stops.length;
-    expect(say("match course and speed with the hoy")).toBe("Match the hoy's speed, aye aye, sir. And steer the hoy's course. I make her three and three quarters knots, steering W by N.");
+    expect(say("match course and speed with the hoy")).toBe("Match the hoy's speed, aye aye, sir. And steer the hoy's course. I have the ship now, sir. I make her three and three quarters knots, steering W by N.");
     expect(until(() => lies().heads < 8, 200)).toBe(true);
     expect(has(/Steering the hoy's course, sir: W by N\./, byHand)).toBe(true);
     // The watch had her figure when the order was given (the-watch-on-vessels.md), so he turned at once, and she
@@ -78,7 +78,7 @@ describe("alongside by hand, played through the REPL", () => {
 
     // 3. Half a knot over her speed, and the helm four degrees toward her: she gains and closes together.
     expect(say("give us half a knot on her")).toBe("Half a knot over the hoy's speed, aye aye, sir.");
-    expect(say("larboard 4")).toBe("Aye aye, sir. I leave off steering the hoy's course.");
+    expect(say("larboard 4")).toBe("Aye aye, sir. I leave off steering the hoy's course: the helm is yours, sir; I keep the sails.");
     expect(ours(w).crew.station?.gainKn).toBe(0.5);
 
     // 4. Abreast of her: her speed again. The master goes on from the sails as he has them.
@@ -111,6 +111,10 @@ describe("alongside by hand, played through the REPL", () => {
     expect(byHandStops.filter((x) => x === "ContactStarted" || x === "Struck" || x === "PenaltyTaken")).toEqual([]);
     expect(has(/struck the hoy hard|minutes added/i, byHand)).toBe(false);
     // What did stop it: the hoy made fast, boarded, and the finish; and at most the master's warnings.
-    expect(byHandStops.filter((x) => x !== "Inquiry")).toEqual(["Fast", "Boarded", "Finished"]);
+    // Made fast, the master gives back the sails he held to match her speed: said in the same step as "Fast", one stop.
+    expect(byHandStops.filter((x) => x !== "Inquiry")).toEqual(["Fast", "HandsChanged", "Boarded", "Finished"]);
+    const [fast, given] = stops.slice(stopsBefore).filter((e) => e.type === "Fast" || e.type === "HandsChanged");
+    expect(given!.t).toBe(fast!.t);
+    expect(has(/^\[\d\d:\d\d\] The sails are yours, sir\.$/, byHand)).toBe(true);
   }, 120_000);
 });

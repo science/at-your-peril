@@ -408,6 +408,7 @@ describe.skipIf(!RUN)("the god-view page in the hoy trial", () => {
     expect(officers).toMatch(/makes her \d+\.\d kn/);
     expect(officers).toMatch(/wants \d+\.\d kn/);
     expect(officers).toMatch(/watch: the hoy (\d+\.\d kn, \d+°|a figure in \d+ s)/); // the watch on vessels: kept with or without an order about her
+    expect(officers).toMatch(/con: the master has the ship \(close the hoy/); // the con: who has the helm and the sails
     if (SHOTS) await page.screenshot({ path: join(SHOTS, "station.png") });
     expect(errors).toEqual([]);
   });

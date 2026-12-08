@@ -17,10 +17,12 @@ import type { StationPart, StationPosition } from "./directive.ts";
 import { CABLE } from "../core/units.ts";
 import { bearingTo, rangeTo } from "../core/relative.ts";
 
-export type Compiled = { specs: OrderSpec[] } | { belay: true } | { error: string };
+export type Compiled = { specs: OrderSpec[] } | { belay: true } | { ask: "con" | "intentions" } | { error: string };
 
 export function compileDirective(world: World, d: Directive): Compiled {
   if (d.intent.kind === "belay") return d.then ? { error: BELAY_IN_SEQUENCE } : { belay: true };
+  // A question is answered now: it is no step of a sequence of orders.
+  if (d.intent.kind === "ask") return d.then ? { error: QUESTION_IN_SEQUENCE } : { ask: d.intent.about };
   const specs: OrderSpec[] = [];
   for (let step: Directive | undefined = d; step; step = step.then) {
     const spec = compileIntent(world, step.intent);
@@ -31,6 +33,7 @@ export function compileDirective(world: World, d: Directive): Compiled {
 }
 
 const BELAY_IN_SEQUENCE = "Belay what, sir? Give me the orders without it.";
+const QUESTION_IN_SEQUENCE = "One thing at a time, sir: ask me, or give me the orders.";
 
 /** One intent's order; or two given together (a sail order and the helm order it runs alongside); or the officer's refusal. */
 function compileIntent(world: World, i: Intent): OrderSpec | OrderSpec[] | string {
@@ -113,6 +116,7 @@ function compileIntent(world: World, i: Intent): OrderSpec | OrderSpec[] | strin
       return i.speed ? [{ kind: "keep-station", target: i.target, name: v.name, mode: "match" }, helm] : helm;
     }
     case "belay": return BELAY_IN_SEQUENCE;
+    case "ask": return QUESTION_IN_SEQUENCE;
   }
 }
 

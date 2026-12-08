@@ -88,6 +88,10 @@ The layer controls turn each kind of drawing on and off:
   course yet (or full and by, because she lies closer to the wind than the ship will), and the
   course he last named to you. On the map, with the "station kept" layer on, his reckoning of her
   is a ring and an arrow beside her true place, as it is while he keeps station on her. A line
+  beginning "con:" says who has the helm and who has the sails, the captain or the master, with
+  the captain's order that stands or what the master means to do ("con: helm the captain (steer
+  SW by W); sails the master (hold the hoy's speed)"); see
+  [Who has the ship](officers.md#who-has-the-ship). A line
   beginning "watch:" lists every vessel the watch is following, with or without an order about
   her: the figure it has for her (speed and course), or the seconds it still wants before it has
   one. With the "watch on vessels" layer on, each figure is drawn on the map as a ring and an

@@ -73,7 +73,7 @@ describe("the watch on vessels, in the user's session of the hoy", () => {
       replies.set(t, out);
     }
     // The first match, six and a half minutes in: he has watched her since the start, and says her figure with the order.
-    expect(replies.get(409.5)).toMatch(/^Match the hoy's speed, aye aye, sir\. I make her .* knots?, steering /);
+    expect(replies.get(409.5)).toMatch(/^Match the hoy's speed, aye aye, sir\. I have the sails, sir\. I make her .* knots?, steering /);
     // The second, after two orders for a speed of our own: he has her still.
     expect(replies.get(876.5)).toMatch(/^Match the hoy's speed, aye aye, sir\./);
     expect(replies.get(876.5)).not.toMatch(/I shall have her/);

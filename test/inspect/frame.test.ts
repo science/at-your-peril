@@ -114,6 +114,21 @@ describe("the god-view frame", () => {
     expect(JSON.parse(JSON.stringify(st))).toEqual(st);
   });
 
+  it("shows who has the helm and the sails of our ship, and what the master means to do with his (the-con.md, C2)", () => {
+    const w = frigateAtSea({ preset: "topsails", windKn: 14, speedKn: 5 });
+    expect(snapshot(w).ships[0]!.con).toEqual({ helm: "captain", sails: "captain", helmWork: null, sailWork: null, words: "helm the captain (steer E); sails the captain" });
+    hoyUnderWay(w, { x: 4 * 185.2, y: 0, course: 90, kn: 4 });
+    issueOrder(w, { kind: "keep-speed", kn: 4 });
+    expect(snapshot(w).ships[0]!.con).toEqual({ helm: "captain", sails: "master", helmWork: null, sailWork: "own-speed", words: "helm the captain (steer E); sails the master (hold four knots)" });
+    issueOrder(w, { kind: "lay-aboard", target: "hoy", name: "the hoy" });
+    const con = snapshot(w).ships[0]!.con!;
+    expect(con).toMatchObject({ helm: "master", sails: "master", helmWork: "alongside", sailWork: "alongside" });
+    expect(con.words).toMatch(/^the master has the ship \(.*lay her aboard\)$/);
+    expect(JSON.parse(JSON.stringify(con))).toEqual(con);
+    // Another ship has a commander, and no master who takes and gives back: nothing is shown for her.
+    expect(snapshot(w).ships.slice(1).every((v) => v.con === undefined)).toBe(true);
+  });
+
   it("shows the watch on every vessel in sight, with no order about any: whether there is a fix, the time still wanted, and the figure against the truth (the-watch-on-vessels.md, V5)", () => {
     const w = frigateAtSea({ preset: "topsails", windKn: 14, speedKn: 5 });
     expect(snapshot(w).ships[0]!.watch).toEqual([]);

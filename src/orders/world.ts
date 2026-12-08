@@ -49,6 +49,7 @@ import { createCrew, orderHelm, stepCrew, type CrewState, type Weatherliness } f
 import type { GameEvent, Order, OrderSpec } from "./types.ts";
 // orders.ts imports this module too; each uses the other only inside functions, so the cycle is safe.
 import { issueSteps } from "./orders.ts";
+import { conOf, handsChanged } from "./con.ts";
 import { createOfficers, stepOfficers, type Officers } from "./officers.ts";
 import { closestApproaches, type Approach } from "./reckoning.ts";
 
@@ -324,6 +325,7 @@ export function stepWorld(world: World): GameEvent[] {
   stepSea(world.sea, toKnots(world.wind.meanSpeed), DT);
   const env = envOf(world);
   const me = ours(world);
+  const hands = conOf(world, me); // who has the helm and the sails as the step begins
   followQuarry(world, me, env);
   followStation(world, me);
   followCourse(world, me);
@@ -368,6 +370,9 @@ export function stepWorld(world: World): GameEvent[] {
     v.ship.y = b.y;
   }
   events.push(...stepGrapple(world));
+  // Made fast: the master's work on her (her speed, her course) ends now, in the step that says "Fast", so
+  // that what he gives back is told with it and the game stops once, not again a step later (the-con.md, C1).
+  if (events.some((e) => e.type === "Fast")) { followStation(world, me); followCourse(world, me); }
   events.push(...stepQuarters(world, me));
   events.push(...stepGuns(world, me));
   events.push(...stepFiring(world, me));
@@ -406,6 +411,8 @@ export function stepWorld(world: World): GameEvent[] {
   events.push(...wearAndTear(world, me, tel));
   events.push(...watchFor(world, tel));
   events.push(...updateOrders(world, me, crewEvents, tel));
+  const changed = handsChanged(t, hands, conOf(world, me), events);
+  if (changed) events.push(changed);
   events.push(...stepOfficers(world, events, tel, DT));
   // What happened aboard the others is theirs, for whoever commands them: the captain hears none of it.
   for (const o of others) o.v.events = [...o.crew.map((e) => fromCrew(t, e)), ...aboard.get(o.v.id)!, ...wearAndTear(world, o.v, o.tel), ...updateOrders(world, o.v, o.crew, o.tel)];

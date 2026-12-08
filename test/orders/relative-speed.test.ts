@@ -99,7 +99,7 @@ describe("a knot on the hoy: her speed and a knot over, no distance held", () =>
     const world = abeam();
     sail(world, 60); // the watch has her figure, and the master says it with the first order about her
     const s = createSession(world, { autoPause: "off" });
-    expect(execute(s, "give us a knot on the hoy")).toEqual(["A knot over the hoy's speed, aye aye, sir. I make her four knots, steering E."]);
+    expect(execute(s, "give us a knot on the hoy")).toEqual(["A knot over the hoy's speed, aye aye, sir. I have the sails, sir. I make her four knots, steering E."]);
     expect(execute(s, "status").find((l) => l.startsWith("Orders:"))).toMatch(/^Orders: (steer E; )?a knot over the hoy's speed/);
     expect(execute(s, "half a knot slower than her")).toEqual(["Half a knot under the hoy's speed, aye aye, sir."]);
     expect(execute(s, "match her speed")).toEqual(["Match the hoy's speed, aye aye, sir."]);
@@ -200,9 +200,9 @@ describe("a speed of our own: make four knots", () => {
     expect(describeOrder(own(4))).toBe("make four knots");
     expect(describeOrder(own(3.5))).toBe("make three and a half knots");
     const s = createSession(alone(), { autoPause: "off" });
-    expect(execute(s, "make four knots")).toEqual(["Make four knots, aye aye, sir."]);
+    expect(execute(s, "make four knots")).toEqual(["Make four knots, aye aye, sir. I have the sails, sir."]);
     expect(execute(s, "status").find((l) => l.startsWith("Orders:"))).toMatch(/^Orders: steer E; make four knots/);
-    expect(execute(s, "heave to")).toEqual(["Heave to, aye aye, sir. I leave off keeping the speed."]);
+    expect(execute(s, "heave to")).toEqual(["Heave to, aye aye, sir. I leave off keeping the speed: the sails are yours, sir."]);
   });
 
   it("given while he matches a vessel's speed, it says that he leaves that off", () => {

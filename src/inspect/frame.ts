@@ -36,6 +36,8 @@ import { sightOf } from "../orders/midshipman.ts";
 import { boatWorkInHand, type BoatStage, type BoatWorkKind } from "../crew/boats.ts";
 import { isSet, mastStation, presetSet } from "../ship/ship.ts";
 import { describeOrder, perceive, type CaptainView } from "../present/view.ts";
+import { conOf, type Con } from "../orders/con.ts";
+import { conLine } from "../present/con.ts";
 import type { Hand } from "../core/marks.ts";
 import type { Pt } from "../core/shapes.ts";
 import type { StationMode, StationTask } from "../crew/station.ts";
@@ -470,6 +472,12 @@ export interface ShipFrame {
    */
   watch?: WatchFrame[];
   /**
+   * Who has the helm and who has the sails, the captain or the master, the piece of the master's
+   * work that holds each, and the same in words (added 2026-12-07, the-con.md C2; our ship only,
+   * and absent in older recordings).
+   */
+  con?: Con & { words: string };
+  /**
    * Laying a vessel aboard, or keeping her alongside (added 2026-12-06; absent when he is not): the
    * side of her he takes, the stage he is at, how far the frigate lies astern of his place abreast of
    * her (m; less than 0, ahead), the gap rail to rail (m), and his spill ladder.
@@ -765,6 +773,7 @@ function shipFrame(world: World, v: Vessel): ShipFrame {
     station: stationFrame(world, crew.station),
     herCourse: herCourseFrame(world, crew.herCourse),
     watch: watchFrame(world, v),
+    ...(isOurs(world, v) ? { con: { ...conOf(world, v), words: conLine(world) } } : {}),
     ...(crew.task?.kind === "alongside" ? { alongside: alongsideFrame(world, crew.task, ship) } : {}),
     ...(crew.speed ? { speedKept: { kn: crew.speed.kn, spill: { rung: crew.speed.keeper.rung, of: crew.speed.keeper.ladder.length, pending: crew.speed.keeper.pending !== null }, cannot: crew.speed.keeper.cannot } } : {}),
   };

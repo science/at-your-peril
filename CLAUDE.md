@@ -82,8 +82,9 @@ entry there, and here change only the line it changes.
   F5); next D7, the *Circe*, then the rulings and a sham fight with blank powder as part 3 of
   working up. The con (`the-con.md`, approved 2026-12-07): the master says who has the helm, the
   sails or the ship each time it changes hands, answers "what are your intentions?", and keeps a
-  speed by tabled sets of spilled sails that leave the helm in balance; steps C1 to C4, K0 to K6,
-  P1. The people aboard (`people-aboard.md`), a refactor in steps that changes nothing in
+  speed by tabled sets of spilled sails that leave the helm in balance; C1 to C4 are built (who
+  has the ship, `src/orders/con.ts`; the questions read offline, their Jev and model half waiting
+  on a paid re-record), next K0 to K6 and P1. The people aboard (`people-aboard.md`), a refactor in steps that changes nothing in
   the game: M1 (one table of the officers' kinds of finding, `src/orders/findings.ts`) and M2
   (quarters and the guns belong to each ship: the orders take the ship last) are built; M3
   (commanders) comes with D9, M4 (the master's work) with milestone 2 step 5. Other ships have hands and a commander, and no officers

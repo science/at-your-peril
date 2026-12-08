@@ -50,7 +50,7 @@ describe("the boat ahead, played through the REPL", () => {
     expect(say(s, "away the cutter, lead us", log)).toMatch(/^Away the cutter, aye aye, sir\./);
     expect(until(s, "wait 1", /The cutter's away, sir\./, log, 5)).toBe(true);
     let from = log.length;
-    expect(say(s, "keep station two cables astern of the cutter", log)).toBe("Keep station 2 cables astern of the cutter, aye aye, sir. I shall have her course and speed in a few seconds."); // she is only just away, and the watch has had her in sight under a minute
+    expect(say(s, "keep station two cables astern of the cutter", log)).toBe("Keep station 2 cables astern of the cutter, aye aye, sir. I have the ship now, sir. I shall have her course and speed in a few seconds."); // she is only just away, and the watch has had her in sight under a minute
 
     // 4. Her first signal: hailed by the lookout, read and answered by the signal midshipman, and carried out.
     expect(until(s, "wait 1", /preparative is down, sir: she alters course\./, log, 20)).toBe(true);

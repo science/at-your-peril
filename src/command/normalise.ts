@@ -20,7 +20,7 @@ const ROLES: Record<string, Role> = {
 /** "Master," at the start, or ", Mr Hale" at the end. Other names map to no particular role. */
 const ADDRESS = "(master|helmsman|quartermaster|officer of the watch|mr\\.? [a-z]+|mister [a-z]+)";
 const LEADING = new RegExp(`^${ADDRESS}\\s*,\\s*`, "i");
-const TRAILING = new RegExp(`\\s*,\\s*${ADDRESS}\\s*[.!]*$`, "i");
+const TRAILING = new RegExp(`\\s*,\\s*${ADDRESS}\\s*[.!?]*$`, "i");
 
 const POLITE = /\b(if you please|please|thank you|thankee|sir)\b/g;
 const OPENERS = /^(very well|now then|right then|well then|right)\b/;

@@ -491,6 +491,28 @@ well down the list.
 6. **Par for the hoy is a stern chase** (P1), so that a captain who steers the intercept beats
    it. Finding the like in other trials goes on the roadmap.
 
+## As built
+
+- **C1, C2, C3, C4 (landed 2026-12-07).** As planned, with these differences.
+  - `conOf` takes the world and a vessel and lives in `src/orders/con.ts`, not the crew layer:
+    "all sail she'll bear" is a standing order held on the vessel, which the crew layer cannot
+    see.
+  - What he takes is said straight after the order he reads back, before her figure or his plan.
+    The sentence of intention follows "I have the ship now, sir" only where it adds something
+    (see the decision log, "the con, as C1 to C4 were built").
+  - The questions are parser intents read by the offline lexicon. Jev and the language model do
+    not know them yet: that needs a paid re-record of every recorded answer.
+  - The answer to "who has the helm?" is "The helm is yours, sir; I have the sails. I intend to
+    hold the hoy's speed with the sails." The plan's example gave the compass course as well;
+    the course is in the status line beside it.
+  - The captain's own tack, wear or heaving to now ends a course round marks. Before, it did
+    not, and the list under "The idea: the con" was wrong about it.
+  - Made fast alongside, the master gives back what he held in the same step as "Fast", so the
+    game stops once.
+  - Each kind of work has one sentence of intention; only laying aboard changes with its stage.
+    A course round marks is said as the order was given ("sail the course", "round No. 1 to
+    larboard"), not leg by leg as the plan's example had it.
+
 ## Out of scope
 
 - **Laying aboard on the new judgement** (K6).

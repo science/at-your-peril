@@ -83,7 +83,7 @@ describe("the boarders asked after", () => {
 describe("the side of her named by the wind, and following her", () => {
   it("on her lee side: her starboard side here, the wind being north and her course east", () => {
     const s = withHoy();
-    expect(execute(s, "come alongside the hoy on her lee side")[0]).toMatch(/^Lay the hoy aboard, aye aye, sir\. Larboard side to, on her starboard side: /);
+    expect(execute(s, "come alongside the hoy on her lee side")[0]).toMatch(/^Lay the hoy aboard, aye aye, sir\. I have the ship now, sir\. Larboard side to, on her starboard side: /);
     const t = task(s);
     expect(t?.kind === "alongside" && t.side).toBe("starboard");
   });

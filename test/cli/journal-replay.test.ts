@@ -15,7 +15,7 @@ describe("replaying a journal", () => {
     const text = r.lines.join("\n");
     expect(text).toMatch(/^0 > sail the course$/m);
     expect(text).toMatch(/^95 > steer 240$/m);
-    expect(text).toMatch(/^95 > steer 240\n {6}Aye aye, sir\.$/m);
+    expect(text).toMatch(/^95 > steer 240\n {6}Aye aye, sir\. The helm is yours, sir\.$/m);
     // The clock's own commands are the journal's times already.
     expect(text).not.toMatch(/> x5|> quit/);
     // State every 30 s: heading, speed, sail, the orders in hand, and where she lies from the hoy.

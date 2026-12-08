@@ -40,7 +40,7 @@ describe("following the cutter, played through the REPL", () => {
 
     // 2. The master keeps station astern of her: he fills, judges her speed, and reports on station.
     let from = log.length;
-    expect(say(s, "keep station two cables astern of the cutter", log)).toBe("Keep station 2 cables astern of the cutter, aye aye, sir. I shall have her course and speed in a few seconds."); // she is only just away, and the watch has had her in sight under a minute
+    expect(say(s, "keep station two cables astern of the cutter", log)).toBe("Keep station 2 cables astern of the cutter, aye aye, sir. I have the ship now, sir. I shall have her course and speed in a few seconds."); // she is only just away, and the watch has had her in sight under a minute
     expect(ours(w).crew.manoeuvre).toBeNull();
     until(s, "wait 1", () => has(log, /On station, sir: two cables astern of the cutter\./, from), log, 20);
     expect(has(log, /I make the cutter .* knots, sir, steering /, from)).toBe(true);

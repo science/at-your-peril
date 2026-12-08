@@ -40,6 +40,8 @@ import { AUTO_PAUSE_MODES, MAX_RATE, MIN_RATE, advance, isRate, createClock, pau
 import { scheduleWindChange } from "../weather/wind.ts";
 import { COMMAND_LOG_VERSION, type CommandEntry, type CommandLogHeader } from "./record.ts";
 import { ours } from "../orders/world.ts";
+import { conOf } from "../orders/con.ts";
+import { conLine, handsWords, intentions, replyWithHands, whoHasTheShip } from "../present/con.ts";
 
 const PROGRESS_EVERY = 15 * 60; // game seconds between progress reports while compressing
 const NEXT_LIMIT = 240 * 60; // game seconds a bare "next" may run
@@ -369,6 +371,7 @@ function run(s: Session, typed: string, given: Reply | undefined, escalate: bool
     const compiled = compileDirective(world, reply.directive);
     if ("error" in compiled) { note(s, { kind: "refused" }); return [compiled.error]; }
     if ("belay" in compiled) { note(s, { kind: "belay" }); return belayLine(s, { what: "any" }); }
+    if ("ask" in compiled) { note(s, { kind: "question" }); return [compiled.ask === "con" ? whoHasTheShip(world) : intentions(world)]; }
     note(s, { kind: "order" });
     const specs = compiled.specs;
     closeInquiry(world); // an order of his own answers any question put to him
@@ -414,7 +417,7 @@ function answerOfficer(s: Session, answer: ReplyKind): string[] {
  * officer asks which; the next line answers him. Belaying anything answers a question he had open.
  */
 function belayLine(s: Session, ask: BelayAsk): string[] {
-  const world = s.clock.world;
+  const world = s.clock.world, was = conOf(world);
   const r = carryOutBelay(world, ask);
   if ("asked" in r) {
     s.askedBelay = r.among;
@@ -424,7 +427,8 @@ function belayLine(s: Session, ask: BelayAsk): string[] {
   if ("refused" in r) return drain(s, [r.refused]);
   closeInquiry(world);
   resume(s.clock);
-  return drain(s, [r.done]);
+  const hands = handsWords(was, conOf(world), world);
+  return drain(s, [`${r.done}${hands ? ` ${hands.lead ?? hands.tail}` : ""}`]);
 }
 
 /** What the officer says to a line he could not place, naming the order he did recognise. */
@@ -469,9 +473,9 @@ function sessionCommand(s: Session, cmd: string, rest: string[], arg: string, as
   const day = endsTheDay(cmd, rest);
   if ((cmd === "board" || cmd === "begin" || cmd === "abandon" || cmd === "letters" || day) && !world.board) return ["There's no working-up board in these orders, sir. (npm start working-up)"];
   if (day) return endTheDay(s);
-  const work = vesselWork(world);
+  const work = vesselWork(world), was = conOf(world);
   const deck = deckOrder(world, [cmd, ...rest].join(" "));
-  if (deck) return deck.length ? [`${deck[0]}${leftOff(work, world)}`, ...deck.slice(1)] : deck;
+  if (deck) return deck.length ? [replyWithHands(deck[0]!, leftOff(work, world), was, world), ...deck.slice(1)] : deck;
   if (cmd === "letters") return letters(s, rest[0] === "all");
   if (cmd === "board") return boardList(s);
   if (cmd === "begin") return begin(s, arg);
@@ -539,6 +543,8 @@ function status(s: Session): string[] {
   const helm = !v.alongside ? v.order : v.order ? `${v.order} (${v.alongside.words})` : `keep ${v.alongside.name} alongside (${v.alongside.words})`;
   const orders = [helm, v.sailOrder].filter(Boolean).join("; ");
   lines.push(`Orders: ${orders || "none"}${v.activity ? ` | crew: ${v.activity}` : ""}${v.mark ? ` | mark ${v.mark.bearingName}, ${v.mark.distanceNm} mi` : ""}`);
+  const con = conLine(s.clock.world);
+  lines.push(`Con: ${con}`);
   if (v.quarters) lines.push(`${v.quarters}.`);
   if (v.boats) lines.push(`${v.boats}.`);
   lines.push(`${s.clock.paused ? "Paused" : `Time ×${s.clock.rate}`}, auto-pause ${s.clock.autoPause}.`);
@@ -680,8 +686,9 @@ function canvasInHand(world: World): number {
  * sail order ("all plain sail ..., and steer E"). The rest of a sequence is read back by the caller.
  */
 function issueAndAcknowledge(world: World, specs: OrderSpec[]): string {
-  const before = vesselWork(world);
-  return `${issueAndSay(world, specs)}${leftOff(before, world, specs)}`;
+  const before = vesselWork(world), was = conOf(world);
+  const said = issueAndSay(world, specs);
+  return replyWithHands(said, leftOff(before, world, specs), was, world);
 }
 
 const ON_A_VESSEL = new Set<OrderSpec["kind"]>(["lay-aboard", "keep-station", "match-course"]);

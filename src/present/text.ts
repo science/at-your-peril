@@ -20,6 +20,8 @@ import { trackedVessel } from "../orders/tracked.ts";
 import type { StationAt } from "../crew/station.ts";
 import { CABLE } from "../core/units.ts";
 import type { OrderSpec } from "../orders/types.ts";
+import type { Con } from "../orders/con.ts";
+import { handsWords } from "./con.ts";
 import type { FindingKind, Inquiry, OfficerRole, PointOfSail } from "../orders/officers.ts";
 import { isSet, presetSet, resolvePreset } from "../ship/ship.ts";
 import { ROLE_OF } from "../orders/lieutenant.ts";
@@ -173,6 +175,11 @@ export function describeEvent(e: GameEvent, world: World): string | null {
     case "ManoeuvreCompleted":
       return d.kind === "heave-to" ? "Hove to, sir." : null;
     case "OrderCompleted": return orderDone(e, world);
+    case "HandsChanged": {
+      // In a sequence the line before has said what comes next: he says only who has what.
+      const h = handsWords(d.was as Con, d.now as Con, world, d.step ? "step" : "report");
+      return h ? h.lead ?? h.tail ?? null : null;
+    }
     case "OrderStepDone": return `${orderDone(e, world) ?? "Done, sir."} Now ${describeOrder(d.then as OrderSpec)}.`;
     case "SailPlanSet": return null; // reported through the order
     case "VesselJudged": {

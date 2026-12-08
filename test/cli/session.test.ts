@@ -54,7 +54,7 @@ describe("the REPL session", () => {
     expect(execute(s, "make all plain sail, then steer W")).toEqual(["Aye aye, sir: all plain sail. All hands to make sail. Fill away, and steer W."]);
     expect(ours(s.clock.world).crew.manoeuvre).toBeNull();
     const t = createSession(demo(1));
-    expect(execute(t, "make all the sail she can carry")).toEqual(["Aye aye, sir. I'll carry all the sail she'll bear, and shift it as the wind serves. Fill away: full and by, starboard tack."]);
+    expect(execute(t, "make all the sail she can carry")).toEqual(["Aye aye, sir. I'll carry all the sail she'll bear, and shift it as the wind serves. Fill away: full and by, starboard tack. I have the sails, sir."]);
   });
 
   it("sails: the plans, then any canvas out but not set (working-the-sails.md, R2)", () => {
@@ -322,7 +322,7 @@ describe("orders the offline parser cannot place", () => {
   it("lines the offline parser understands never call the model", async () => {
     const s = createSession(frigateAtSea(), { providers: { model: { interpret: async () => { throw new Error("called"); } } } });
     expect(await submit(s, "steer 330")).toEqual(["Aye aye, sir."]);
-    expect(await submit(s, "status")).toHaveLength(3);
+    expect(await submit(s, "status")).toHaveLength(4);
   });
 
   it("lines are taken in the order typed, even while one is with the model", async () => {
@@ -357,7 +357,7 @@ describe("the REPL in a sea trial", () => {
 
   it("takes orders about the marks", async () => {
     const s = await trialSession();
-    expect(execute(s, "round no. 1")).toEqual(["Round No. 1. Aye aye, sir."]);
+    expect(execute(s, "round no. 1")).toEqual(["Round No. 1. Aye aye, sir. I have the helm, sir."]);
     expect(ours(s.clock.world).order?.spec).toMatchObject({ kind: "round", mark: "1" });
     execute(s, "round 1 to starboard");
     expect(ours(s.clock.world).order?.spec).toMatchObject({ kind: "round", mark: "1", side: "starboard" });

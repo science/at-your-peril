@@ -26,7 +26,9 @@ export type JournalKind =
   /** No tier could place it: "I don't understand, sir." */
   | "not-understood"
   /** Understood as not an order (a greeting, a question), or an order the ship could not take. */
-  | "no-order" | "refused" | "error";
+  | "no-order" | "refused" | "error"
+  /** A question to the master about the ship ("who has the helm?", "what are your intentions?"), answered at once. */
+  | "question";
 
 export interface JournalRow {
   v: 1;

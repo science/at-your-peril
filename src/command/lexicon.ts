@@ -341,6 +341,21 @@ const FRAMES: Frame[] = [
     phrases: ["belay", "belay that", "belay that order", "belay the last order", "cancel that", "cancel that order", "as you were"],
     read: nothing({ kind: "belay" }),
   },
+  {
+    // Who has the helm, the sails or the ship (docs/design/the-con.md, C2).
+    verb: "ask",
+    phrases: ["who has the helm", "who has the con", "who has the sails", "who has the ship", "who has the deck", "who has her", "who is conning", "who is conning the ship",
+      "who cons the ship", "who cons her", "who has the helm and the sails", "who has the helm and sails", "have i the helm", "have i the ship", "have you the helm", "have you the ship",
+      "do i have the helm", "do i have the ship", "do you have the helm", "do you have the ship", "do you have the sails", "do i have the sails"],
+    read: nothing({ kind: "ask", about: "con" }),
+  },
+  {
+    // What the master means to do with what he holds (C4).
+    verb: "ask",
+    phrases: ["what are your intentions", "what is your intention", "your intentions", "what do you intend", "what do you intend to do", "what do you mean to do", "what are you about",
+      "what are you doing", "what are you up to", "what is your plan", "what do you plan", "what do you plan to do", "how do you mean to do it", "state your intentions"],
+    read: nothing({ kind: "ask", about: "intentions" }),
+  },
 ];
 
 /**

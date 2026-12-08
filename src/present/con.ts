@@ -1,0 +1,168 @@
+/**
+ * The con, in words (docs/design/the-con.md, C1, C2, C4): what the master says when the helm, the
+ * sails or the ship changes hands, his answer to "who has the helm?", and his answer to "what are
+ * your intentions?". The words are the period's: the helm (conning is directing it), the sails,
+ * and the ship for both together.
+ */
+import { compassName } from "../core/angles.ts";
+import { alongsideStage } from "../crew/alongside.ts";
+import { conOf, sameHands, type Con } from "../orders/con.ts";
+import { trackedVessel } from "../orders/tracked.ts";
+import { ours, type World } from "../orders/world.ts";
+import { describeOrder } from "./view.ts";
+
+const possessive = (name: string) => `${name}'s`;
+const lower = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
+
+/** A vessel's name, as the order named her or as she is known. */
+function named(world: World, id: string): string {
+  return trackedVessel(world, id)?.name ?? world.objects.find((o) => o.id === id)?.name ?? id;
+}
+
+/**
+ * What the master means to do with what he holds: one phrase for the helm's work and one for the
+ * sails' (one, when they are one piece of work). `brief`, for a line of status: each phrase stands
+ * alone ("hold the hoy's speed").
+ */
+function aims(world: World, con: Con, brief = false): string[] {
+  const v = ours(world), { crew } = v;
+  const out: string[] = [];
+  let her: string | null = null; // the vessel the first phrase named: the second says "her"
+  if (con.helmWork === "alongside" && crew.task?.kind === "alongside") {
+    const task = crew.task, name = named(world, task.vessel), side = task.side;
+    const phase = task.reported ? "alongside" : alongsideStage(task, v.ship).phase;
+    out.push(phase === "chasing" ? `come up astern of ${name}, range up on her ${side} side at her speed and lay her aboard`
+      : phase === "crossing" ? `pass under ${possessive(name)} stern, range up on her ${side} side at her speed and lay her aboard`
+      : phase === "ranging" ? `range up on ${possessive(name)} ${side} side at her speed and lay her aboard`
+      : phase === "dropping" ? `drop back until ${name} is abreast of us on her ${side} side, and lay her aboard`
+      : phase === "closing" ? `close ${possessive(name)} ${side} side and lay her aboard`
+      : `keep ${name} alongside until she is grappled`);
+    return out;
+  }
+  if (con.helmWork === "her-course" && crew.herCourse) {
+    her = crew.herCourse.vessel;
+    out.push(`steer ${possessive(named(world, her))} course`);
+  } else if (con.helmWork && v.order) out.push(describeOrder(v.order.spec));
+  else if (con.helmWork === "station" && crew.station) out.push(`keep station on ${named(world, crew.station.vessel)}`);
+  else if (con.helmWork) out.push(con.helmWork === "beat" ? "beat up to the mark" : "sail the course");
+  if (con.sailWork === "station" || con.sailWork === null) return out;
+  if (con.sailWork === "her-speed" && crew.station) {
+    const name = named(world, crew.station.vessel);
+    const spec = v.sailOrder?.spec;
+    const words = (spec?.kind === "keep-station" ? describeOrder(spec) : `match ${possessive(name)} speed`).replace(/^match /, "");
+    out.push(`hold ${her === crew.station.vessel && !brief ? words.replace(possessive(name), "her") : words}${brief ? "" : " with the sails"}`);
+  } else if (con.sailWork === "own-speed" && v.sailOrder) out.push(`${describeOrder(v.sailOrder.spec).replace(/^make /, "hold ")}${brief ? "" : " with the sails"}`);
+  else if (con.sailWork === "carry-sail") out.push("carry all the sail she will bear");
+  return out;
+}
+
+const join = (parts: string[]) => (parts.length > 1 ? `${parts.slice(0, -1).join(", ")} and ${parts.at(-1)}` : parts[0] ?? "");
+
+/** "I intend to steer the hoy's course and hold her speed with the sails." */
+function intend(world: World, con: Con): string {
+  return `I intend to ${join(aims(world, con))}.`;
+}
+
+/** The captain's own order that stands for the helm and for the sails (null where none does, or the master has it). */
+function captains(world: World, con: Con): { helm: string | null; sails: string | null } {
+  const v = ours(world), sail = v.sailOrder?.spec, steered = v.crew.helm.order;
+  // His order done (a course steadied on), the helm goes on as it left her.
+  const asLeft = v.crew.manoeuvre?.kind === "heave-to" ? "hove to" : steered.kind === "course" ? `steer ${compassName(steered.heading)}` : steered.kind === "wind" ? "full and by" : null;
+  return {
+    helm: con.helm !== "captain" ? null : v.order ? describeOrder(v.order.spec) : asLeft,
+    sails: con.sails === "captain" && sail ? (sail.kind === "make-sail" ? sail.preset : describeOrder(sail)) : null,
+  };
+}
+
+/** The captain's own orders that stand: "Your orders stand: steer SW by W; topsails." (nothing, if none do). */
+function standing(world: World, con: Con): string {
+  const mine = captains(world, con), parts = [mine.helm, mine.sails].filter(Boolean);
+  return parts.length ? ` Your orders stand: ${parts.join("; ")}.` : "";
+}
+
+/**
+ * Who has the helm and the sails, in a line for the status report and the god view: "helm the
+ * captain (steer SW by W); sails the master (hold the hoy's speed)", "the master has the ship (keep
+ * station a cable astern of the hoy)".
+ */
+export function conLine(world: World): string {
+  const con = conOf(world);
+  const his = aims(world, con, true);
+  if (con.helm === "master" && con.sails === "master") return `the master has the ship (${his.join("; ")})`;
+  const mine = captains(world, con);
+  const part = (what: "helm" | "sails") => {
+    const words = con[what] === "master" ? his[0] : mine[what];
+    return `${what} the ${con[what]}${words ? ` (${words})` : ""}`;
+  };
+  return `${part("helm")}; ${part("sails")}`;
+}
+
+/** The master's answer to "what are your intentions?". */
+export function intentions(world: World): string {
+  const con = conOf(world);
+  if (con.helm === "captain" && con.sails === "captain") return `I have no intentions of my own, sir: you have the ship.${standing(world, con)}`;
+  const rest = con.helm === "captain" ? " The helm is yours." : con.sails === "captain" ? " The sails are yours." : "";
+  return `Sir, ${intend(world, con)}${rest}`;
+}
+
+/** The master's answer to "who has the helm?" (the con, the sails, the ship). */
+export function whoHasTheShip(world: World): string {
+  const con = conOf(world);
+  if (con.helm === "captain" && con.sails === "captain") return `You have the ship, sir.${standing(world, con)}`;
+  const who = con.helm === "master" && con.sails === "master" ? "I have the ship, sir."
+    : con.sails === "master" ? "The helm is yours, sir; I have the sails."
+    : "I have the helm, sir; the sails are yours.";
+  return `${who} ${intend(world, con)}`;
+}
+
+/** How she is steered when the helm comes back to the captain: ": she steers W by N". */
+function steering(world: World): string {
+  const o = ours(world).crew.helm.order;
+  return o.kind === "course" ? `: she steers ${compassName(o.heading)}` : o.kind === "wind" ? ": she is full and by" : "";
+}
+
+/**
+ * What the master says when the helm or the sails change hands. In the reply to an order: `lead`
+ * follows the acknowledgement's first sentence (he takes the ship), `tail` ends the reply. Null
+ * when no holder changed. `how`: "report", said by itself with no order just acknowledged, so he
+ * also says what he means to do with what he takes, and how she steers when he gives the helm
+ * back; "step", the same as a sequence goes on, when the line before has said what comes next.
+ */
+export function handsWords(was: Con, now: Con, world: World, how: "reply" | "report" | "step" | "both-read-back" = "reply"): { lead?: string; tail?: string } | null {
+  if (sameHands(was, now)) return null;
+  const gotHelm = was.helm === "captain" && now.helm === "master", gotSails = was.sails === "captain" && now.sails === "master";
+  const lostHelm = was.helm === "master" && now.helm === "captain", lostSails = was.sails === "master" && now.sails === "captain";
+  const report = how !== "reply";
+  if (now.helm === "master" && now.sails === "master") {
+    // The ship is his: he says what he means to do with her, unless the order just acknowledged (or told, in a sequence) was the whole of it.
+    const added = (gotHelm ? 1 : 0) + (gotSails ? 1 : 0) === 1 && now.helmWork !== now.sailWork && how !== "both-read-back";
+    return { lead: `I have the ship now, sir.${how === "report" || added ? ` ${intend(world, now)}` : ""}` };
+  }
+  const meaning = how === "report" ? ` ${intend(world, now)}` : "";
+  if (gotHelm) return { tail: `I have the helm, sir${lostSails ? "; the sails are yours" : ""}.${meaning}` };
+  if (gotSails) return { tail: `I have the sails, sir${lostHelm ? "; the helm is yours" : ""}.${meaning}` };
+  const she = report && lostHelm ? steering(world) : "";
+  if (lostHelm && lostSails) return { tail: `You have the ship, sir${she}.` };
+  if (lostHelm) return { tail: `The helm is yours, sir${she}${now.sails === "master" ? "; I keep the sails" : ""}.` };
+  return { tail: `The sails are yours, sir${now.helm === "master" ? "; I keep the helm" : ""}.` };
+}
+
+/**
+ * The reply to an order, with the change of hands it caused. What he takes is said straight after
+ * the order read back ("Lay the hoy aboard, aye aye, sir.", and the one given with it), before her
+ * figure or his plan; after any other acknowledgement it ends the reply. What he gives back ends
+ * the reply, joined to "I leave off ..." when the order ended a piece of his work.
+ */
+export function replyWithHands(said: string, left: string, was: Con, world: World): string {
+  const first = /^[^.!]*, aye aye, sir\.(?: And [^.]*\.)?/.exec(said);
+  // A helm order and a sail order read back together ("Match the hoy's speed, aye aye, sir. And steer the hoy's course.") say all he means to do.
+  const h = handsWords(was, conOf(world), world, first?.[0].includes(". And ") ? "both-read-back" : "reply");
+  if (!h) return said + left;
+  const words = h.lead ?? h.tail!;
+  if (words.startsWith("I have")) {
+    const at = first ? first[0].length : said.length;
+    return `${said.slice(0, at)} ${words}${said.slice(at)}${left}`;
+  }
+  if (left) return `${said}${left.replace(/\.$/, "")}: ${lower(words)}`;
+  return `${said} ${words}`;
+}
