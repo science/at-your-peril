@@ -48,6 +48,8 @@ import { DT, ours, rngOf, type Vessel, type World } from "./world.ts";
 export type BoatDuty = "making-sail" | "leading" | "lying-to" | "returning";
 
 export interface BoatOfficer {
+  /** His kind of commander (orders/commander.ts). */
+  kind: "boat";
   duty: BoatDuty;
   /** When the duty began (s). */
   since: number;
@@ -327,7 +329,7 @@ export function awayBoat(world: World, id: string = FIRST_CUTTER, course?: Pt[])
   if (me.boatRope?.vessel === id && me.boatRope.to) return { ok: false, why: "hauling in" }; // she has the line, and is not yet in her place
   if (boat.officer || me.boatRope?.vessel !== id) return { ok: false, why: "away" };
   const plan = planFor(windKn(world));
-  boat.officer = { duty: "making-sail", since: world.t, course: [], leg: 0, plan, clear: false, sheer: 0, standingOff: false, runIn: false, say: [] };
+  boat.officer = { kind: "boat", duty: "making-sail", since: world.t, course: [], leg: 0, plan, clear: false, sheer: 0, standingOff: false, runIn: false, say: [] };
   if (course) boat.officer.given = course;
   setSail(world, boat, plan);
   return { ok: true };

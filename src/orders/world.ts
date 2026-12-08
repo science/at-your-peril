@@ -13,7 +13,8 @@ import { stepGuns, type GunsState } from "./guns.ts";
 import { gunnerySeen, stepFiring } from "./firing.ts";
 import { stepShot, type Gunnery } from "./shot.ts";
 import { holdBoat, stepBoatWork, type BoatRope } from "./boats.ts";
-import { commandBoat, meantClose, type BoatOfficer, type Said } from "./boat-officer.ts";
+import { meantClose, type Said } from "./boat-officer.ts";
+import { command, type Commander } from "./commander.ts";
 import { createBoats, type BoatsState } from "../crew/boats.ts";
 import { GENTLE_KN, HARD_KN } from "../exercise/exercise.ts";
 import { sideToLay, stopStation, targetOf } from "./orders.ts";
@@ -123,8 +124,8 @@ export interface Vessel {
   boats: BoatsState;
   /** A boat of hers held alongside by her boat rope (orders/boats.ts). */
   boatRope?: BoatRope | null;
-  /** A boat away from her ship: the officer who commands her (orders/boat-officer.ts). */
-  officer?: BoatOfficer | null;
+  /** Her commander, if she is not ours and anyone commands her: a boat's officer (orders/commander.ts). */
+  officer?: Commander | null;
   /** At quarters: since the drum beat, and when she is cleared for action (orders/quarters.ts). */
   quarters?: Quarters | null;
   /** Her great guns: each secured, cast loose or run out (guns.ts); absent until she first works them. */
@@ -342,7 +343,7 @@ export function stepWorld(world: World): GameEvent[] {
     followQuarry(world, v, env);
     followStation(world, v);
     followCourse(world, v);
-    hailed.push(...commandBoat(world, v, env));
+    hailed.push(...command(world, v, env));
     const crew = stepCrew(v.crew, v.ship, env, DT, rngOf(world, v), v.cls);
     v.tel = stepShip(v.ship, v.cls, env, DT, rngOf(world, v));
     return { v, crew, tel: v.tel };
