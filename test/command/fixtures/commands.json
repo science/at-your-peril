@@ -2452,15 +2452,11 @@
         "pipe the hands to dinner",
         "good morning, Mr Hale",
         "very well",
-        "fire",
         "don't fire as they bear",
         "do not run out the guns",
         "fire the cutter"
       ],
-      "jev": [
-        "have the boarders stand by",
-        "get the boarders ready to go over"
-      ],
+      "jev": [],
       "model": []
     },
     {
@@ -3163,7 +3159,10 @@
         "boarders make ready",
         "boarders ready"
       ],
-      "jev": [],
+      "jev": [
+        "have the boarders stand by",
+        "get the boarders ready to go over"
+      ],
       "model": []
     },
     {
@@ -3541,6 +3540,21 @@
       ],
       "jev": [
         "let go the sheets and spill the wind"
+      ],
+      "model": []
+    },
+    {
+      "id": "fire-which",
+      "section": "deck",
+      "status": "active",
+      "canonical": "fire",
+      "expect": {
+        "kind": "clarify",
+        "verb": "fire"
+      },
+      "lexicon": [],
+      "jev": [
+        "fire"
       ],
       "model": []
     }

@@ -468,3 +468,36 @@ lieutenant's inquiry (finding kind `run-out`), whose proposal is the `OrderSpec`
 - `test/command/coverage.test.ts`: every `IntentKind` has active fixture groups with lexicon lines;
   the type checker keeps its list complete. `test/cli/deck-orders-parsed.test.ts`: the user's
   three lines, the wrong target, fresh powder, a sequence, "stop firing". Golden: all 12 unchanged.
+
+### O4 (2026-12-07)
+
+- **Jev's verbs.** 25 new options in `VERB_OPTIONS` (`src/command/jev.ts`), one for each order on
+  deck and for each closed value code cannot read reliably from the words (cast loose, run out and
+  secure are three verbs; so are hoisting out, hoisting in, sending away and recalling a boat):
+  `beat_to_quarters`, `beat_retreat`, `cast_loose_guns`, `run_out_guns`, `secure_guns`,
+  `load_guns`, `fire_as_they_bear`, `fire_broadside`, `aim_guns`, `cease_fire`, `grapple`,
+  `cast_off_grapnels`, `boarders_away`, `muster_boarders`, `hoist_out_boat`, `hoist_in_boat`,
+  `send_boat_away`, `recall_boat`, `answer_signal`, `ask_repeat`, `make_of`, `shiver_sails`,
+  `fill_sails`, `back_sails`, `spill_sails`. 47 options in all.
+- **Not about sailing** now leaves out the guns, quarters, the grapnels and boarders, the boats and
+  the signals: what is left is greetings and remarks, the crew's meals, drink and rest, and
+  attacking or engaging an enemy as a whole.
+- **Values are read in code** (`deckValues` in `decide.ts`) with slot finders in
+  `deck-lexicon.ts` (`findGunSide`, `findShot`, `findFresh`, `findAim`, `findBoat`,
+  `findTrimGroups`, `findVessel`). A boat not named is the cutter, the only boat in use. Backing
+  needs one topsail named, shivering at least one; otherwise the officer asks.
+- **The words settle a family** (`FAMILIES`, `settleFamily`): quarters or the retreat, the
+  boarders made ready or sent away, firing as they bear or a broadside. The first live run showed
+  Jev's choice between the two noisy: "send the hands to their quarters" was read as the retreat,
+  "get the boarders ready to go over" as boarders away. A quarters order with no word of quarters,
+  action, the retreat or the drum is sent up ("pipe the hands to dinner"). "Fire" alone is asked
+  about: a broadside, or as they bear (a new `clarify` group, `fire-which`).
+- **A question about a vessel** is the order `make_of` when Jev names it with confidence; other
+  questions are sent up as before.
+- **Live re-record** (Jev only; the model replayed): lexicon 662 right; Jev 158 right, 6 asked, 0
+  wrong; 11 lines go to the model and have no recording yet (O5). The first run had 5 wrong,
+  mended as above; "take the way off her" (heave to) was read as spilling the sails until the
+  spill option stopped saying it takes her way off.
+- `test/command/deck-jev.test.ts` with stubbed answers; `coverage.test.ts` now checks a Jev verb
+  for every kind (excepting `ask`, the con's questions, built for the lexicon alone, and
+  `shift-sail`, which Jev names as `make_sail`).

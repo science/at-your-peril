@@ -157,6 +157,10 @@ it once after the rebase, because where both sides changed the same lines both v
   ("tell the gunner to"), `ParseContext.gunTarget` and `.watch`. Tests:
   `test/cli/deck-orders-parsed.test.ts`, `test/command/coverage.test.ts`, 47 deck groups in the
   fixture. Golden unchanged.
+  O4, Jev: 25 deck verbs in `VERB_OPTIONS`, values read by `deckValues` in `decide.ts`, a family
+  of two (quarters or retreat, muster or away, as they bear or broadside) settled by the words
+  (`settleFamily`). Jev recordings re-recorded live: 0 wrong. Tests:
+  `test/command/deck-jev.test.ts`.
 
 Gunnery (Part D) is the other work in hand: its steps as built are in the first entry under "The
 order of work" below.

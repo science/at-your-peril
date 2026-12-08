@@ -7,6 +7,13 @@
 import { describe, expect, it } from "vitest";
 import type { IntentKind } from "../../src/orders/directive.ts";
 import { loadCorpus } from "./corpus.ts";
+import { VERB_KIND } from "../../src/command/decide.ts";
+
+/**
+ * Kinds Jev does not name yet, each with the plan that owes it: the questions to the master about the
+ * con (the-con.md, C2 and C4) were built for the lexicon alone.
+ */
+const NO_JEV_VERB = new Set<IntentKind>(["ask", "shift-sail" /* named make_sail: the step is read from the words */]);
 
 const KINDS: Record<IntentKind, true> = {
   steer: true, "full-and-by": true, tack: true, wear: true, "heave-to": true, "make-sail": true, "carry-sail": true, "shift-sail": true,
@@ -24,5 +31,6 @@ describe("every kind of order is in the parser", () => {
       const groups = corpus.groups.filter((g) => g.status === "active" && g.expect.kind === "directive" && g.expect.intent.kind === kind);
       expect(groups.flatMap((g) => g.lexicon).length, kind).toBeGreaterThan(0);
     });
+    if (!NO_JEV_VERB.has(kind)) it(`${kind}: Jev has a verb for it`, () => expect(Object.values(VERB_KIND)).toContain(kind));
   }
 });

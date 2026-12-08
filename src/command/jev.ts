@@ -31,6 +31,32 @@ export const VERB_OPTIONS = {
   keep_speed: "Hold a stated speed of our own through the water, a number of knots, the officers making and shortening sail to keep it; no other vessel is named and no sail plan: 'make four knots', 'keep her at five knots', 'slow to three knots'.",
   lay_aboard: "Bring the ship right alongside another vessel, side against side, so that she can be grappled, perhaps on a named side of her: 'lay her aboard', 'lay alongside the hoy', 'range up alongside her', 'come alongside the hoy on her weather side'. An order to the helm, not to the boarders.",
   belay: "Cancel or take back the order just given: 'belay that', 'cancel that order', 'as you were'.",
+  // The orders on deck (every-order-understood.md, O4): carried out alongside the helm and sail orders.
+  beat_to_quarters: "Beat to quarters: send every man to his station for action and clear the ship for action: 'beat to quarters', 'clear for action', 'drum the men to quarters'.",
+  beat_retreat: "Stand the ship's company down from quarters: 'beat the retreat', 'secure from quarters', 'stand the men down'.",
+  cast_loose_guns: "Cast loose the great guns: take off the lashings that hold them for sea, ready to load and run out: 'cast loose your guns', 'unlash the guns'.",
+  run_out_guns: "Run out the great guns: open the gunports and haul the guns out until the muzzles stand outside the side, perhaps one side only: 'run out the guns', 'run out the starboard battery', 'haul the guns out'.",
+  secure_guns: "Run the great guns in, shut the ports and lash them for sea: 'secure your guns', 'house the guns', 'lash the guns down'.",
+  load_guns: "Load the great guns, perhaps with a named shot (round, double, grape, canister, chain, bar) or with fresh powder, perhaps one side only: 'load with grape', 'double shot your guns', 'reload with fresh powder', 'draw the charges and reload'.",
+  fire_as_they_bear: "Open fire with the great guns, each gun firing as soon as it bears on the target, perhaps naming the target: 'fire as they bear', 'open fire', 'fire on the cask as they bear', 'let them have it as the guns come to bear'.",
+  fire_broadside: "Fire a broadside: every ready gun of one side fired together, once: 'fire a broadside', 'give her the starboard broadside', 'let her have a full broadside'.",
+  aim_guns: "Aim the great guns at a part of the target: her hull, or her rigging, masts and sails: 'aim at her rigging', 'aim low', 'go for her spars'.",
+  cease_fire: "Stop firing the great guns: 'cease firing', 'hold your fire', 'no more firing'.",
+  grapple: "Throw the grapnels to hold a vessel alongside: 'grapple her', 'grapnels away', 'get the grappling irons across'.",
+  cast_off_grapnels: "Let go the grapnels and lines holding a vessel alongside: 'cast off', 'let go the grapnels', 'let her go'.",
+  boarders_away: "Send the boarders across onto the vessel alongside: 'boarders away', 'away boarders', 'over you go, boarders'.",
+  muster_boarders: "Have the boarders made ready and mustered, not yet sent across: 'prepare boarders', 'stand by to board', 'have the boarders stand by'.",
+  hoist_out_boat: "Hoist a ship's boat out over the side into the water: 'hoist out the cutter', 'lower the launch', 'put the cutter in the water'.",
+  hoist_in_boat: "Hoist a ship's boat in from the water and stow her aboard: 'hoist in the cutter', 'recover the cutter', 'get the cutter aboard'.",
+  send_boat_away: "Send a boat in the water away under her own officer, to sail ahead or on her errand: 'away the cutter', 'send the cutter on ahead'.",
+  recall_boat: "Call a boat that is away back to the ship: 'recall the cutter', 'call the cutter back', 'signal the cutter to return'.",
+  answer_signal: "Answer a signal a boat or vessel has made to us, with the answering pendant: 'answer her signal', 'acknowledge it'.",
+  ask_repeat: "Ask a boat or vessel to repeat a signal not understood: 'ask her to repeat it', 'make the interrogative', 'we didn't read her signal'.",
+  make_of: "Ask the officers what they make of another vessel: how she bears, how far off, her course and speed: 'what do you make of the hoy?', 'how is the hoy getting on?', 'where away is she?'.",
+  shiver_sails: "Shiver a topsail or the topsails: brace the yards so the wind spills from them and they lift, to check her way: 'shiver the main topsail', 'let the main topsail lift'.",
+  fill_sails: "Fill sails that were shivered, spilled or aback, so they draw again: 'fill the sails', 'fill the main topsail', 'let her sails draw again'.",
+  back_sails: "Back a topsail: brace its yard so the wind presses on its fore side, to stop her or make sternway: 'back the main topsail', 'lay the main topsail to the mast'.",
+  spill_sails: "Spill the wind from every sail at once, letting go the sheets and bracing the yards round: 'spill the sails', 'spill everything', 'let go the sheets and spill the wind'.",
 } as const;
 
 export type Verb = keyof typeof VERB_OPTIONS;
@@ -42,7 +68,8 @@ export const VERBS = Object.keys(VERB_OPTIONS) as Verb[];
  */
 const QUESTION = "The captain is asking a question rather than giving an order.";
 const NEGATED = "The captain tells the officers not to do something, or not to do it yet.";
-const OFF_TOPIC = "The captain's words are not about steering the ship, sailing her or handling her sails. They are a greeting or remark, or concern something else: the guns and firing, battle stations (beating to quarters, clearing for action), the boarders (preparing, mustering or sending them), the crew, meals, drink or signals.";
+// Since every-order-understood.md O4 the guns, quarters, boarders, boats and signals are orders the game carries out, and not here.
+const OFF_TOPIC = "The captain's words are not an order about steering the ship, sailing her, handling her sails, working her great guns, quarters, the grapnels and boarders, her boats or her signals. They are a greeting or remark, or concern something else: the crew's meals, drink or rest, or attacking or engaging an enemy as a whole.";
 const SEVERAL = "The captain gives two or more separate orders to be carried out one after the other.";
 
 /** Plain descriptions of the sail plans, where the name alone may not say enough. */

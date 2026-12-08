@@ -63,8 +63,9 @@ function validIntent(i: Intent, ctx: ParseContext): boolean {
     case "trim-sail":
       if (i.work === "spill") return i.groups === undefined;
       if (i.groups === undefined) return i.work === "fill";
-      return ["shiver", "fill", "back"].includes(i.work) && i.groups.length > 0
-        && i.groups.every((g) => TRIM.has(g) && !(i.work === "back" && g === "spanker"));
+      // One topsail is backed at a time; the spanker is never backed.
+      if (i.work === "back") return i.groups.length === 1 && TRIM.has(i.groups[0]!) && i.groups[0] !== "spanker";
+      return ["shiver", "fill"].includes(i.work) && i.groups.length > 0 && i.groups.every((g) => TRIM.has(g));
   }
 }
 

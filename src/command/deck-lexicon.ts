@@ -279,6 +279,49 @@ export function readDeck(text: string, ctx: ParseContext): DeckIntent | null {
   return readTrim(words);
 }
 
+// ---- Values found among the words (decide.ts, once Jev has named the order) ----
+
+const has = (clause: string, phrase: string) => new RegExp(`(?:^|\\s)${phrase}(?=\\s|$|')`).test(clause);
+
+/** A side named anywhere in the words: "the starboard battery", "port guns". */
+export function findGunSide(clause: string): GunSide | undefined {
+  const m = /\b(starboard|larboard|port)\b(?! side to)/.exec(clause);
+  return m ? GUN_SIDES[m[1]!] : undefined;
+}
+/** A shot named anywhere in the words, the longest name first ("grape shot" before "grape"). */
+export function findShot(clause: string): ShotKind | undefined {
+  const name = Object.keys(SHOT_WORDS).sort((a, b) => b.length - a.length).find((n) => has(clause, n));
+  return name ? SHOT_WORDS[name] : undefined;
+}
+/** Fresh powder asked for: "fresh", "damp", "stale", "draw the charges". */
+export const findFresh = (clause: string) => /\b(?:fresh|damp|stale|draw|drawn)\b/.test(clause);
+/** Her hull or her rigging. */
+export function findAim(clause: string): Aim | undefined {
+  if (/\bhull\b/.test(clause)) return "hull";
+  const name = Object.keys(AIM_WORDS).find((n) => has(clause, n));
+  return name ? AIM_WORDS[name] : undefined;
+}
+/** A boat named anywhere in the words, the longest name first ("first cutter" before "cutter"). */
+export function findBoat(clause: string): string | undefined {
+  const name = Object.keys(BOAT_WORDS).sort((a, b) => b.length - a.length).find((n) => has(clause, n));
+  return name ? BOAT_WORDS[name] : undefined;
+}
+/** The topsails named: "the topsails" all three, or the fore, main, mizzen topsail or the spanker. */
+export function findTrimGroups(clause: string): ShiverGroup[] | undefined {
+  if (/\btopsails\b/.test(clause)) return TOPSAILS;
+  const named = SHIVER_GROUPS.filter((g) => new RegExp(`\\b${g}\\b`).test(clause));
+  return named.length ? named : undefined;
+}
+/** A vessel or mark named anywhere in the words: a mark in sight, or a vessel the watch knows. */
+export function findVessel(clause: string, ctx: ParseContext, find: (c: string, x: ParseContext) => string | null): string | undefined {
+  const mark = find(clause, ctx);
+  if (mark) return mark;
+  const name = Object.keys(watchNames(ctx)).sort((a, b) => b.length - a.length).find((n) => has(clause, n));
+  return name ? watchNames(ctx)[name] : undefined;
+}
+/** "Her" in a question about a vessel: the one in hand, else the only one known. */
+export const askedHer = (ctx: ParseContext) => (ctx.watch ? ctx.watch.her : herVessel(ctx));
+
 /** The boats' ids, for checking a directive (reply.ts). */
 export const BOAT_IDS = new Set(Object.values(BOAT_WORDS));
 
