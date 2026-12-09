@@ -225,8 +225,8 @@ work" below, D7 to D11 in the log's entry of 2026-12-07.
 
 ## Waiting on the user
 
-- **Recalling the boat** (`recalling-the-boat.md`, proposed 2026-12-08): the go-ahead and its four
-  questions; and approval for the re-record of Jev and the model with "what was her signal?".
+- **Recalling the boat** (`recalling-the-boat.md`): R1 to R3 approved 2026-12-08; R4 to R7 (the hail,
+  the line, the touch, the answers) proposed; and approval for the re-record of Jev and the model.
 
 - **Whether par should be hidden where it is shown today** (`course`, the master's words at the
   finish, the guide's page on the trials). The user said par "can be an undisclosed number for

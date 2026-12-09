@@ -128,9 +128,9 @@ entry there, and here change only the line it changes.
   seed drawn for each new game; the *Circe*'s character drawn by it, the rules' choice 3 in 4, her
   plan held while nothing changes, and what she learns of the player; the coded Apollo loses about
   one fight in forty, by "unmanageable").
-- **Waiting on the user:** recalling the boat (`recalling-the-boat.md`, proposed: the cutter is
-  said to wait for our recall, the first lieutenant offers to make it), and approval to re-record
-  Jev and the model with "what was her signal?". The hoy's intercept: the master's
+- **Waiting on the user:** recalling the boat (`recalling-the-boat.md`: R1 to R3 approved; R4
+  to R7, a hail within a cable, a line to a boat already under the lee, and a recovery touch not
+  a fouling, proposed), and approval to re-record Jev and the model with "what was her signal?". The hoy's intercept: the master's
   close work was rebuilt eleven ways (2026-12-08) and none landed; which of three ways on is
   the user's to choose (`the-smart-way.md`, "The close work: tried, and not landed"). Whether par should be hidden where it
   is shown today (the user, 2026-12-08: par "can be an undisclosed number for now"; nothing new
