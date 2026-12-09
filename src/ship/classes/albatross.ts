@@ -118,23 +118,23 @@ export const ALBATROSS: ShipClass = {
     beam: feet(30.5),
     draught: 3.3, // estimate, mean at sea (stored, she floated deeper than Pelican's 5 ft 4 in and 11 ft as fitted)
     displacement: 400_000, // estimate, kg: by her form (block 0.45 to 0.5) and by the French brigs' ratio to burthen
-    gm: 1.0, // calibration
-    resistanceCoeff: 1082, // calibration (start: the Apollo's by the square of the length)
-    waveCoeff: 50.93,
-    lateralCoeff: 40_700,
-    inducedDrag: 2.012,
-    crossflowCoeff: 53_600,
+    gm: 1.098, // calibration (heel about 13° close-hauled in force 5: tender)
+    resistanceCoeff: 2016, // calibration
+    waveCoeff: 32.86,
+    lateralCoeff: 80_020,
+    inducedDrag: 2.561,
+    crossflowCoeff: 157_200,
     clrX: 1.65, // her plain sail's centre (0.78 m) plus 0.033 of her waterline, as in both frigates: slight weather helm
     addedMassSurge: 0.06,
     addedMassSway: 0.8,
     yawGyration: 8, // the Apollo's by length
     foulFactor: 1.35,
-    seawayCoeff: 467.9,
+    seawayCoeff: 183.1,
   },
   // The Apollo's rudder scaled as the Thames's was: its moment by length × draught × length, the yaw
   // damping by the fourth power of the length.
   rudder: { maxAngle: 35, rate: 4, coeff: 19_060, yawDamping: 1_030_000, yawDampingQuad: 49_100_000 },
-  rig: { ...APOLLO.rig, windageArea: 40 },
+  rig: { ...APOLLO.rig, windageArea: 21.93 }, // windage: calibration
   // The Apollo's strengths for her fore and main masts, bowsprit and jib-boom: each spar's rating is a
   // wind at which its own sails load it, so smaller spars carry smaller sails to the same winds.
   sections: APOLLO.sections.filter((s) => s.mast !== "mizzen"),
