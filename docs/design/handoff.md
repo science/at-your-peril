@@ -225,6 +225,9 @@ work" below, D7 to D11 in the log's entry of 2026-12-07.
 
 ## Waiting on the user
 
+- **The mark scored** (`the-mark-scored.md`, proposed 2026-12-09 from the user's direction): shot
+  through a frigate's outline set on the cask passes the trial, par is 4 on the cask (the master's
+  90th percentile). Five questions at its end.
 - **Whether par should be hidden where it is shown today** (`course`, the master's words at the
   finish, the guide's page on the trials). The user said par "can be an undisclosed number for
   now"; nothing new discloses it, and what was there was left.
