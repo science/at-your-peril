@@ -77,6 +77,8 @@ A class is one TypeScript file in `src/ship/classes/`, exporting a `ShipClass`
 
 ## Still to come
 
-- **S8, armament variants:** a class with more than one armament (a refit), and the guns' weight in
-  her stability.
+- **S8, armament variants** (built 2026-12-09): each gun kind's weight (`GunKind.weightCwt`), and
+  `refit(cls, guns, named)` in `src/ship/refit.ts`, which re-arms a class and moves her
+  displacement and stability by the guns' weight and height. A refitted class has no sail table of
+  her own yet: the master keeps her speed by eye.
 - **S6, the crew for any rig:** sails named by their role, so the crew can work a brig or a lugger.

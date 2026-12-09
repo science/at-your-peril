@@ -324,6 +324,31 @@ be quicker. Not tried.
   91%. (2) Hove to with the cask well forward of the beam, she drifts until it no longer bears and
   the last rounds sit in the guns; the trial then waits for the captain (12 of 96 runs of the
   user's way, 2 of 96 of par's). Scripts that made these figures were not kept.
+- **Built 2026-12-09 (the first command, phase 1 steps 1 to 4: the shipyard, gun weights, the
+  Albatross, the S6 audit; `the-first-command.md`):** **The class sheet** is
+  `docs/design/shipyard.md`; `validateClass` (`src/ship/validate.ts`) checks hull figures, sails on
+  their own mast and over the hull, guns of known kinds with fellows and ports in her length, and
+  men enough to fight one side; `test/ship/classes.test.ts` runs it on every class.
+  `CalibrationSpec.polar` (`src/trials/calibrate.ts`) gives each class her report's wind and plan;
+  `test/trials/shipyard.test.ts` holds every class in `SHIP_CLASSES` to a calibration entry.
+  **Gun weights (S8):** `GunKind.weightCwt`, `CWT`, `armamentMass` and `gunMass`
+  (`src/ship/guns.ts`); the long 6-pounder; `refit(cls, guns, named)` (`src/ship/refit.ts`) moves
+  displacement and `gm` by the guns' weight and height (G taken at the waterline, the guns 0.3 m
+  above their sills). The French long 8 and 6, with `nominalLb` to name a gun by its own pounds
+  (`brief.ts` uses it). **The Albatross** (`src/ship/classes/albatross.ts`): the brig rig, her
+  boom mainsail carrying the spanker's id and trim group until S6; her plans are the Apollo's
+  less the mizzen (`brigPlan`), the boom mainsail reefed with the topsails and once more without
+  courses, and a flying jib with the jib until the topsails are double-reefed. Calibrated to
+  `ALBATROSS_TARGETS` (`src/trials/targets.ts`, the frigate's by Froude's law, heel 13°) with
+  `SLOOP_PARAMS`; her table is `src/trials/sail-tables/albatross.ts`. **Found:** the calibration
+  holds her head, so it cannot see balance. Calibrated with the frigate's proportions she flew up
+  into the wind with the helm hard over and went astern in 293 cells of her table's ladders. Her
+  balance is now set by `test/trials/albatross-calibration.test.ts` (2° of weather helm under plain
+  sail in force 5, held under the smaller plans), with her lift centre at 1.3 m and a 34,000 rudder
+  (her raked keel); every ladder makes headway. A refitted class finds her table ignored (the
+  fingerprint changes). **The audit** is "The S6 audit" in the plan: she cannot heave to, the
+  master hunts keeping her speed, the hands are timed by complement, and the code's frigate
+  assumptions with their places.
 
 - **Built 2026-12-08 (par fought again and the rematch, `captain-by-the-labels.md`, its third "As
   built"):** `computePar` and `sailBy(world, way, again)` with `PAR_TRIES` in

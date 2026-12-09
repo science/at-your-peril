@@ -449,7 +449,7 @@ turns that craft job into a process.
   master's whole repertoire (the speed keeper, laying a vessel aboard, his advice); the gun-brig
   needs only the hands' work, because French vessels have no officers who notice. Until the UAT's
   fixes land, the new classes run through the existing crew tests and the failures are written
-  down, so S6 is a known list.
+  down, so S6 is a known list. The list is "The S6 audit" below (step 4, done 2026-12-09).
 - **S8. Armament variants and the weight of the guns:** a class may carry more than one armament
   (the Albatross with 32s, and with 24s after a refit). Each gun's weight is in the gun table; the
   guns' total weight and height go into the hull's displacement and stability (`gm`), so a heavier
@@ -458,6 +458,69 @@ turns that craft job into a process.
 - **The classes:** the Albatross brig-sloop; the French gun-brig (a scaled stand-in first, so the
   fight can be played early); the armed lugger (from the *Bon Marcel*'s museum plans); the
   chasse-marée.
+
+### The S6 audit (step 4, 2026-12-09)
+
+What breaks when the brig takes the frigate's place, found two ways: by reading the code for the
+frigate's masts and sails, and by running the crew tests (`test/crew/`) with the Albatross put in
+for the Apollo, in a copy that was not kept. Nothing here is mended yet; S6 mends it after the UAT.
+
+**What the crew tests found** (34 of 228 failed; the Apollo passes them all):
+
+- **She cannot heave to.** Heaving to backs the mizzen yards, and a brig has none: she lies 24° off
+  the wind and does not stop (the test wants her between 30° and 115°, under 2½ knots). A brig
+  heaves to with the main topsail aback and the fore drawing.
+- **She missed stays once in six tacks** in a fresh breeze and a moderate sea (seed 4), where the
+  frigate never does. This may be true of a brig, which has no mizzen to help her through the wind;
+  it wants a source before it is called a fault.
+- **The master hunts when he keeps her speed.** Matching a vessel at 4 knots she drifts about a knot
+  off it (300 to 360 m in ten minutes, against 80 allowed); keeping a speed by spilling, her speed
+  swings 2.9 knots once settled (half a knot allowed); keeping station she takes longer to get there
+  and closes and separates at the wrong rates. His fixed ladder spills the mizzen first; his
+  table's ladders work, but are tuned to a heavy ship. The brig is a third of the frigate's mass and
+  answers sooner, so his patience and his steps are too long for her.
+- **The hands are timed by her complement, not her sails.** A topsail set from furled takes 280 s
+  against the frigate's 100 to 150: she has 121 men to 264, and the work is timed as if her topsails
+  were as large as the frigate's.
+- **Her weather helm at 67½° in force 5 is 0.9°** (the test wants more than 1°): a matter of balance,
+  near enough.
+- **Not findings:** the tests that count the Apollo's six boats or her 22 crews at the guns, or that
+  work the mizzen topgallant by name, fail because they describe the frigate. About half of the
+  speed keeper's seventeen failures compare with the Apollo's own table (the plan he picks, the
+  sails named on a rung) and need reading one by one when S6 is built.
+
+**Where the code assumes a frigate's rig** (read from the code):
+
+- **Heaving to and its brake work the mizzen** (`src/crew/manoeuvres.ts`, about lines 473 to 532).
+- **The master's fixed ladders and the close work start with the mizzen** (`src/crew/speed-keeper.ts`,
+  line 54; `src/crew/alongside.ts`, lines 80 to 87, which also back the mizzen to brake).
+- **The spanker and the mizzen are luffed together** when she gripes, misses stays or tacks
+  (`src/crew/manoeuvres.ts`, lines 318 to 326 and 623 to 692). In the brig the boom mainsail carries
+  the spanker's id, so this works; nothing stands in for the mizzen.
+- **The trim groups are the frigate's six** (`fore`, `main`, `mizzen`, `head`, `stay`, `spanker`, in
+  `src/ship/types.ts`, used as fixed lists in `src/crew/under-way.ts:54`, `src/crew/manoeuvres.ts:161`,
+  `src/orders/rulings.ts:533` and `src/orders/world.ts:702`). A three-masted lugger's lugs must be put
+  into these groups, which gives two of her lugs one sheet between them.
+- **The first lieutenant offers to shiver "the main, else the fore, else the mizzen"**
+  (`src/orders/lieutenant.ts:281`): right for a brig, wrong for a lugger, which has no yards.
+- **Fixed words for the spanker:** "Shall I brail up the spanker" (`src/orders/officers.ts:778`,
+  `src/present/text.ts:637`), "the spanker spilled" (`src/present/view.ts:151`), "Brail up the
+  spanker!" (`text.ts:93`), "spanker sheet" (`text.ts:848`). In the brig they should name the boom
+  mainsail, as her sail's `name` already does.
+- **"Mainsail" is read as the main course** (`src/ship/groups.ts:47`). In a brig the mainsail is the
+  boom mainsail, so "brail up the mainsail" would haul up the wrong sail.
+- **"Back the topsails" means the main and mizzen** (`src/command/deck-lexicon.ts:31`,
+  `src/orders/deck.ts:84`): in a brig, the main alone.
+- **The answering pendant is hoisted at the mizzen topgallant** (`src/orders/signals.ts:249`).
+- **Fore-and-aft tacking is keyed to `cls.boat`** (`src/crew/manoeuvres.ts:612` and `646`): a decked
+  lugger is not a boat, but must tack as one.
+- **Plans chosen by name** (`src/orders/routines.ts:116`, the opposing captain's sail;
+  `src/orders/judgement.ts:147`, the master's advice; `src/orders/orders.ts:272`, "topsails" when
+  getting under way). The brig carries the frigate's plan names, so these work for her; a lugger,
+  whose plans are named for her lugs, will not find them.
+- **A refitted class loses her sail table.** A table is matched to its class by a fingerprint of
+  hull and rig; `refit()` changes displacement and stability, so the brig with 24-pounder carronades
+  finds her table ignored and the master keeps a speed by eye. A refit needs its own table.
 
 ### V. Fog and visibility (independent)
 
@@ -536,11 +599,13 @@ In order, test-first, each step landed green. **Phase 1 needs nothing from the u
 
 ### Phase 1: the shipyard, the fog and the story (begun 2026-12-09)
 
-1. **S1, S3:** the class sheet, the class checks, sea trials for any class.
-2. **S8:** gun weights and the armament's weight in the hull's stability.
+1. **S1, S3:** the class sheet, the class checks, sea trials for any class. *Built.*
+2. **S8:** gun weights and the armament's weight in the hull's stability. *Built.*
 3. **The Albatross brig-sloop** (S2, S4): class data from the ships note and threedecks, targets,
-   calibration, sail tables, sea trials for both armaments, her guns and quarter bill.
+   calibration, sail tables, sea trials for both armaments, her guns and quarter bill. *Built*, with
+   her balance set by test (the handoff log, 2026-12-09).
 4. **The audit for S6:** the crew tests run against the brig; the failures listed, not mended.
+   *Done:* "The S6 audit", above.
 5. **S5:** the decked lug rig; the lugger and the chasse-marée.
 6. **The gun-brig,** first as the scaled stand-in, then from a documented class.
 7. **G2, first part:** pitch in the sea state.

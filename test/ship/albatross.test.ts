@@ -3,6 +3,7 @@
  * brig-sloop of 1795–96, sixteen 32-pounder carronades and two long 6-pounder bow chasers.
  */
 import { describe, expect, it } from "vitest";
+import { quarterBill } from "../../src/crew/quarter-bill.ts";
 import { ALBATROSS } from "../../src/ship/classes/albatross.ts";
 import { APOLLO } from "../../src/ship/classes/apollo.ts";
 import { THAMES } from "../../src/ship/classes/thames.ts";
@@ -51,6 +52,18 @@ describe("the Albatross class (18-gun brig-sloop, 1795)", () => {
     for (const c of chasers) expect(c.x).toBeGreaterThan(Math.max(...guns.filter((g) => g.kind !== "long-6").map((g) => g.x)));
     const broadside = guns.filter((g) => g.side === "starboard").reduce((lb, g) => lb + GUN_KINDS[g.kind]!.shotLb, 0);
     expect(broadside).toBe(8 * 32 + 6);
+  });
+
+  it("has a quarter bill of nine crews and a third of her people at the guns (first-command-ships.md, 1.3)", () => {
+    const bill = quarterBill(ALBATROSS);
+    expect(bill.groups.reduce((n, g) => n + g.men, 0)).toBe(ALBATROSS.complement);
+    const crews = bill.groups.filter((g) => g.kind === "gun-crew");
+    expect(crews).toHaveLength(9);
+    const at = (kind: string) => bill.groups.filter((g) => g.kind === kind).reduce((n, g) => n + g.men, 0);
+    // With one side manned, 8 carronades at 4 men and a long 6 at 5: the note's "40 to 60" at its low end.
+    expect(at("gun-crew") / ALBATROSS.complement).toBeGreaterThan(0.3);
+    expect(at("gun-crew") / ALBATROSS.complement).toBeLessThan(0.5);
+    expect(at("sail-trimmers")).toBeGreaterThanOrEqual(20);
   });
 
   it("refitted with 24-pounder carronades is lighter by 64 hundredweight and stiffer", () => {
