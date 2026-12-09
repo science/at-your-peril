@@ -26,6 +26,7 @@ Read this list first; each item says where the change is.
    in 1797–98). Recommended instead: the **Albatross class**, eight brig-sloops of 1795–96 by the
    Cruizer's designer, with her beam, depth of hold, rig and guns, four feet shorter. The
    alternative is a Cormorant-class ship-sloop, which is quicker to build. Open question 1.
+Answer: Let's use Albatross class and the ship "Pelican" https://threedecks.org/index.php?display_type=show_ship&id=5730 16x 32 lbs carronades (we'll need bow chasers logic for this scenario too). The 32 lbrs were reportedly too heavy so that makes this fight harder, and if the captain does well, he might be rewarded by being able to swap in 24 lb carronades after the mission. The ship will presumably not handle quite as well with the heavier guns (or adjust as suitable for the consequence and reason why 32 lbrs were swapped out later for 24's)
 3. **The fight is the user's scattered convoy in open water.** There is no coast, no rocks and no
    battery, so the coast, depths and grounding are gone from the work. See "The fight".
 4. **False colours are the centre of the level** (the user). New engine work: the colours each
@@ -35,6 +36,7 @@ Read this list first; each item says where the change is.
    built now (item V).
 6. **The boat sent to take a merchant** (the user's cutter with ten men) can take only a merchant
    that cannot run: one damaged in the gale, or lying to. See "Pushback", 3.
+Answer: A boat can "strike" under threat as well, and while it can try to escape later, there are potential consequences for striking and then retreating.
 7. **Par is the user's:** both escorts beaten and one merchant taken. Worse brings disrepute,
    better brings accolades, and the first level is generous with accolades. Whether "sinking"
    means sinking is open question 4.
@@ -43,8 +45,10 @@ Read this list first; each item says where the change is.
    colours is a worse stain.
 9. **Working up becomes a prologue with a different captain,** a post captain who is never the
    player's character.
+Answer: yes, and the narrative should make that clear (by not naming the post captain) and making clear that this is a mini-game designed to familiarize the player, and the "real" game happens after. Otherwise the player can become invested in the frigate and the captain, which we don't want. We want the player salivating at getting promoted to a frigate - as in O'Brian, it's a dream beyond wild imagination.
 10. **The career is a game of reputation, wealth and interest** (patrons at the Admiralty), never a
     score. Later, a sound reputation brings Admiralty orders and special service.
+Answer: Yes, and of course, the heart of the game, which I forgot to mention: it's a game about ship "unit cohesion" -- getting to know the officers and crew, developing mutual loyalty and respect, and becoming an effective team. O'Brian has the "Sophies" mostly dispersed which hits Aubrey hard, and then he slowly recovers them and builds a new crew on Surprise.
 11. **From the 1790s research** (the setting note's addendum): the gun-brig fights hard, because a
     French decree made her officers liable to death for striking to less than double their force;
     ransoming a prize was forbidden, so it is not offered; the prize shares and the £5 head money
@@ -195,7 +199,7 @@ documented cases).
 - **Believing her French, the merchants come to her** for protection, and the escorts let her
   close. Believing her British, the merchants run for the fog and the escorts stand off at the
   range their guns favour. The ruse is worth what it gains before it is seen through.
-- **The officers notice.** If the French have not made her out, an officer offers the ruse: "They
+- **The officers notice.** If the French have not made her out, an officer offers the ruse: "[The two nearest merchants have altered course towards us. I believe] they
   take us for one of their own, sir. Shall we show them French colours?" (who says it is open
   question 3). Before any gun is fired under false colours, the first lieutenant asks: "Our own
   colours first, sir?" A yes hoists them at once, and the guns fire after. The captain can still
@@ -240,6 +244,8 @@ sailing, so her target is one that cannot run: damaged, or lying to. She takes p
 boat's crew becomes the prize crew, and the prize sails in company or lies to for the sloop. The
 sloop is ten men short at her guns while they are away.
 
+Answer: Yes, and this creates a dilemma. Two french merchants close to the ship, believing it French. So it would be easy money to take them immediately. But it would make the fight with the warships harder because they will try to keep range from the ship and use their long guns. I think it's important that the captain's ship be faster or the level can't really be completed, but it should be a harder fight and maybe a long range ball can damage sails, rigging, mast or rudder, changing the fight itself. If the captain ignores the merchants, he can close to the enemy warships much closer without detection, which makes that part of the fight easier, but makes it harder to capture merchants (but not impossible - there's one merchant following one of the warships, so that one should be easy to capture in all scenarios).
+
 ### Outcomes, and what each is worth
 
 Prize law of the 1790s from the setting note's addendum. All of it is told in letters.
@@ -278,6 +284,8 @@ playthrough reaches par on most seeds. Ideas left for a player to find beyond it
 where the escorts will be slowest to see through the ruse; send the boat to the merchant the
 escorts cannot cover; take the escorts rather than sink them (more money, more credit, more prize
 crews to find); keep a merchant believing the sloop is French until the boat is alongside her.
+
+Answer: The "normal way" would be to remain under false colors and close to the warships and open fire within carronade range, which is a pretty easy fight. The "smart way" would be to capture the two merchants who approach: simply firing 32 lbr ahead of them will cause them to strike and the cutter can send enough men to take both (5 men for each merchant) while the ship then sets sail towards the warships. Then having to beat the warships and capture the merchant there. The fourth merchant may be almost impossible to capture before it reaches the fog.
 
 ## What the game needs for it
 
@@ -455,9 +463,13 @@ Each is short; the question it leads to is in the next section.
    it does not have. Recommended: par says "beaten: taken, sunk or burned", and a simple flooding
    model is built so a holed lugger can founder.
 
+Answer: no - it's fine to be so damaged that the ship cannot function. We do need a damage model that causes a ship to be ineffective: rigging or sails cut; or taking on water such that it sails too slow and turns very poorly.
+
 5. **The boatswain proposing the ruse.** A warrant officer offering the captain a ruse on the
    quarterdeck would be unusual; a first lieutenant or the master would. The boatswain's character
    can still show: he brings up the French colours from the flag locker with a grin and a word.
+
+Answer: agree
 
 ## Open questions for the user
 
@@ -467,15 +479,23 @@ Each with a recommendation; a one-word answer is enough.
    (recommended: the ruse and the carronades fit, and the Cruizer research carries over), or a
    Cormorant-class ship-sloop in 1795 (the quickest build and the research's best year; long guns,
    so the ruse is worth less).
+Answered above. 
+
 2. **The weather:** the gale, then the calm, then the fog (recommended), or fog in a gale as first
    written.
+Answer: Yes, gale, becalmed, fog, the light airs which causes the ship to steer to the north, when the fog breaks up at day break, yielding the sighting.
 3. **Who offers the ruse:** the first lieutenant, with the boatswain's line as he brings up the
    colours (recommended), or the boatswain himself.
+Answer: The boatswain becomes a named NPC and someone who will follow the captain as Bonden or Killick followed Aubrey.
 4. **Sinking:** "beaten: taken, sunk or burned" as par, with a simple flooding model so small
    vessels can founder (recommended), or no sinking at all.
+Answer: yes - foundering is enough. I think once a vessel is foundered, the FL could comment that the ship is inoperable and further firing is unneeded. For now that's enough; for the future roadmap, further firing would be inhumane. The crew must be rescued before the ship is burned.
+
 5. **The boat's target:** only a merchant that cannot run, damaged or lying to (recommended).
+Answer: or struck
 6. **Firing under false colours:** possible only if the captain insists past the first
    lieutenant, and then a stain of perfidy (recommended), or not possible at all.
+Answer: I think firing under colors is possible but means the scenario is unwinnable. No matter the outcome, the captain is discharged from the navy.
 7. **The sloop's name,** once the class is settled: invented and checked against the novels and the
    Navy List. Candidates: *Whimbrel*, *Shearwater*, *Turnstone*.
 
