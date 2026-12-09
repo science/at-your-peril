@@ -1,114 +1,57 @@
 {
- "01803f92b5a869fb": {
-  "input": "topgallants to be clewed up, not furled",
+ "0baabc0b34556aaa": {
+  "input": "creep up on the hoy, a knot quicker than she goes, and stop gaining a cable short of her",
   "answer": {
    "kind": "directive",
    "directive": {
     "intent": {
-     "kind": "handle-sail",
-     "work": "clew-up",
-     "sails": "topgallants"
+     "kind": "keep-station",
+     "target": "hoy",
+     "mode": "close",
+     "rateKn": 1,
+     "until": 185.2
     }
    }
   }
  },
- "072bf2a0a921e631": {
-  "input": "do not wear yet",
-  "answer": {
-   "kind": "no-order",
-   "message": "Very good, sir."
-  }
- },
- "0763116e5d58d8da": {
-  "input": "clear the decks, gentlemen, we may have a fight on our hands",
+ "1397c007fa29f8c9": {
+  "input": "get us up to No. 1",
   "answer": {
    "kind": "directive",
    "directive": {
     "intent": {
-     "kind": "quarters",
-     "beat": "to"
+     "kind": "make-for",
+     "target": "1"
     }
    }
   }
  },
- "0ac7f9d8379b67e4": {
-  "input": "attack her",
-  "answer": {
-   "kind": "no-order",
-   "message": "Begging your pardon, sir, that is not an order I can carry out from the quarterdeck."
-  }
- },
- "0b7d04d1a0481ff7": {
-  "input": "open the ports and run the guns out",
+ "212a247e3f1e8c3c": {
+  "input": "master, am I conning her or are you?",
   "answer": {
    "kind": "directive",
    "directive": {
     "intent": {
-     "kind": "guns",
-     "work": "run-out"
-    }
+     "kind": "ask",
+     "about": "con"
+    },
+    "to": "master"
    }
   }
  },
- "15844ba3b319f5c0": {
-  "input": "take No. 1 on our larboard hand",
+ "2e495d65cdb2e2ba": {
+  "input": "I want her stopped where she is, brace all aback",
   "answer": {
    "kind": "directive",
    "directive": {
     "intent": {
-     "kind": "round",
-     "mark": "1",
-     "side": "larboard"
+     "kind": "trim-sail",
+     "work": "stop"
     }
    }
   }
  },
- "1be57e06d37e8c06": {
-  "input": "don't tack",
-  "answer": {
-   "kind": "no-order",
-   "message": "Very good, sir."
-  }
- },
- "1fd9675c734ab56d": {
-  "input": "do not run out the guns",
-  "answer": {
-   "kind": "no-order",
-   "message": "Very good, sir."
-  }
- },
- "24b2daf70ed17c32": {
-  "input": "hull her",
-  "answer": {
-   "kind": "directive",
-   "directive": {
-    "intent": {
-     "kind": "aim",
-     "aim": "hull"
-    }
-   }
-  }
- },
- "30ef5f6dfca69d57": {
-  "input": "no more firing",
-  "answer": {
-   "kind": "directive",
-   "directive": {
-    "intent": {
-     "kind": "cease-fire"
-    }
-   }
-  }
- },
- "3fd4ca4386c10a29": {
-  "input": "steer ESE for twenty minutes",
-  "answer": {
-   "kind": "clarify",
-   "question": "East-sou'-east, sir, aye, but I cannot hold a time on her course. How far shall we run it, sir?",
-   "verb": "steer"
-  }
- },
- "46800c1118bea0c3": {
+ "300cc95855a60371": {
   "input": "open the starboard ports and haul the guns up to them",
   "answer": {
    "kind": "directive",
@@ -121,14 +64,80 @@
    }
   }
  },
- "536c6678835cb9a5": {
-  "input": "splice the mainbrace",
+ "359e47a4c2642dbc": {
+  "input": "open the ports and run the guns out",
   "answer": {
-   "kind": "no-order",
-   "message": "Begging your pardon, sir, that is not an order I can carry out from the quarterdeck."
+   "kind": "directive",
+   "directive": {
+    "intent": {
+     "kind": "guns",
+     "work": "run-out"
+    }
+   }
   }
  },
- "5cc806d8052428f0": {
+ "3c29a63b0649efb1": {
+  "input": "scratch that",
+  "answer": {
+   "kind": "directive",
+   "directive": {
+    "intent": {
+     "kind": "belay"
+    }
+   }
+  }
+ },
+ "3d3325e9cacb39d7": {
+  "input": "don't let a man fire until I give the word",
+  "answer": {
+   "kind": "no-order",
+   "message": "Very good, sir."
+  }
+ },
+ "47cfcd23cc311fd0": {
+  "input": "hull her",
+  "answer": {
+   "kind": "directive",
+   "directive": {
+    "intent": {
+     "kind": "aim",
+     "aim": "hull"
+    }
+   }
+  }
+ },
+ "49e4ff21ccd56b5f": {
+  "input": "clear the decks, gentlemen, we may have a fight on our hands",
+  "answer": {
+   "kind": "directive",
+   "directive": {
+    "intent": {
+     "kind": "quarters",
+     "beat": "to"
+    }
+   }
+  }
+ },
+ "4b7c56f96f39e293": {
+  "input": "hold your fire, all of you, that's enough",
+  "answer": {
+   "kind": "directive",
+   "directive": {
+    "intent": {
+     "kind": "cease-fire"
+    }
+   }
+  }
+ },
+ "5c7024e1b9dbe2ed": {
+  "input": "shadow that lugger off the bow, a cable or so astern of her",
+  "answer": {
+   "kind": "clarify",
+   "question": "Which vessel, sir? I see only the hoy.",
+   "verb": "keep-station"
+  }
+ },
+ "654c824619c0bdd3": {
   "input": "shape a course for number one",
   "answer": {
    "kind": "directive",
@@ -140,7 +149,175 @@
    }
   }
  },
- "67efaa60fd5266c5": {
+ "65798eb19dffebef": {
+  "input": "don't tack",
+  "answer": {
+   "kind": "no-order",
+   "message": "Very good, sir."
+  }
+ },
+ "660801f4c1bb58ae": {
+  "input": "what's our heading?",
+  "answer": {
+   "kind": "no-order",
+   "message": "You'd best ask that of the officer who keeps that reckoning, sir."
+  }
+ },
+ "66dc918e970fd987": {
+  "input": "starboard guns, two shot apiece",
+  "answer": {
+   "kind": "directive",
+   "directive": {
+    "intent": {
+     "kind": "load",
+     "shot": "double",
+     "side": "starboard"
+    }
+   }
+  }
+ },
+ "6dc1fe50ecba5491": {
+  "input": "never mind the topgallants, lay her all aback this minute",
+  "answer": {
+   "kind": "directive",
+   "directive": {
+    "intent": {
+     "kind": "trim-sail",
+     "work": "stop",
+     "atOnce": true
+    }
+   }
+  }
+ },
+ "74167f6022ff172a": {
+  "input": "don't fire as they bear",
+  "answer": {
+   "kind": "no-order",
+   "message": "Very good, sir."
+  }
+ },
+ "7a9ddce4051b34ce": {
+  "input": "how would you handle her now?",
+  "answer": {
+   "kind": "directive",
+   "directive": {
+    "intent": {
+     "kind": "ask",
+     "about": "advice"
+    }
+   }
+  }
+ },
+ "7b404c95cff7c1ae": {
+  "input": "good morning, Mr Hale",
+  "answer": {
+   "kind": "no-order",
+   "message": "Good morning, sir."
+  }
+ },
+ "7cd576f51b33b582": {
+  "input": "let her fall off a little",
+  "answer": {
+   "kind": "directive",
+   "directive": {
+    "intent": {
+     "kind": "steer",
+     "course": {
+      "kind": "wind",
+      "deg": -11.25
+     }
+    }
+   }
+  }
+ },
+ "7e362e9c7b9cc801": {
+  "input": "run us in on the hoy's lee side",
+  "answer": {
+   "kind": "directive",
+   "directive": {
+    "intent": {
+     "kind": "lay-aboard",
+     "target": "hoy",
+     "of": "lee"
+    }
+   }
+  }
+ },
+ "871af22bb28f9285": {
+  "input": "topgallants to be clewed up, not furled",
+  "answer": {
+   "kind": "directive",
+   "directive": {
+    "intent": {
+     "kind": "handle-sail",
+     "work": "clew-up",
+     "sails": "topgallants"
+    }
+   }
+  }
+ },
+ "8dcf1a3ca0fd6096": {
+  "input": "get the main and mizzen yards round aback, and keep the fore drawing",
+  "answer": {
+   "kind": "directive",
+   "directive": {
+    "intent": {
+     "kind": "trim-sail",
+     "work": "back",
+     "groups": [
+      "main",
+      "mizzen"
+     ]
+    }
+   }
+  }
+ },
+ "921ba944b4618d2c": {
+  "input": "steer ESE for twenty minutes",
+  "answer": {
+   "kind": "clarify",
+   "question": "East-sou'-east, sir, but I cannot hold a course by the clock. How far shall we run on it, sir?",
+   "verb": "steer"
+  }
+ },
+ "9cd68dc425744f61": {
+  "input": "tuck in behind the hoy, a couple of cables back",
+  "answer": {
+   "kind": "directive",
+   "directive": {
+    "intent": {
+     "kind": "keep-station",
+     "target": "hoy",
+     "mode": "station",
+     "position": {
+      "part": "astern",
+      "range": 370.4
+     }
+    }
+   }
+  }
+ },
+ "9db17c1629c94d6a": {
+  "input": "what do you propose to do, master?",
+  "answer": {
+   "kind": "directive",
+   "directive": {
+    "intent": {
+     "kind": "ask",
+     "about": "intentions"
+    },
+    "to": "master"
+   }
+  }
+ },
+ "a056cc8a6ea065c0": {
+  "input": "splice the mainbrace",
+  "answer": {
+   "kind": "no-order",
+   "message": "Begging your pardon, sir, that is not an order I can carry out from the quarterdeck."
+  }
+ },
+ "a5059f8cb9075049": {
   "input": "bring her to and get the cutter over the side",
   "answer": {
    "kind": "directive",
@@ -158,260 +335,14 @@
    }
   }
  },
- "68c3359370f0c25c": {
-  "input": "rig out the studding sail booms and set everything",
-  "answer": {
-   "kind": "directive",
-   "directive": {
-    "intent": {
-     "kind": "make-sail",
-     "preset": "all sail"
-    }
-   }
-  }
- },
- "68f278259003f5bb": {
-  "input": "what's our heading?",
-  "answer": {
-   "kind": "no-order",
-   "message": "You'd best ask that of the officer who keeps that reckoning, sir."
-  }
- },
- "6b6dd95ecd3151d7": {
-  "input": "don't fire as they bear",
+ "a7214c40502c2a49": {
+  "input": "do not wear yet",
   "answer": {
    "kind": "no-order",
    "message": "Very good, sir."
   }
  },
- "6c3af96ee5deeb23": {
-  "input": "how's the wind?",
-  "answer": {
-   "kind": "no-order",
-   "message": "You'd best ask that of the officer who keeps that reckoning, sir."
-  }
- },
- "7037927a4e928b25": {
-  "input": "good morning, Mr Hale",
-  "answer": {
-   "kind": "no-order",
-   "message": "Good morning, sir."
-  }
- },
- "77be6bed4adafb54": {
-  "input": "tuck in behind the hoy, a couple of cables back",
-  "answer": {
-   "kind": "directive",
-   "directive": {
-    "intent": {
-     "kind": "keep-station",
-     "target": "hoy",
-     "mode": "station",
-     "position": {
-      "part": "astern",
-      "range": 370.4
-     }
-    }
-   }
-  }
- },
- "7839256ab70681fd": {
-  "input": "don't let a man fire until I give the word",
-  "answer": {
-   "kind": "no-order",
-   "message": "Very good, sir."
-  }
- },
- "85cee7db3e79ec99": {
-  "input": "steer 330 at 4 knots",
-  "answer": {
-   "kind": "clarify",
-   "question": "Steer three-three-zero, aye, sir, but I cannot steer a speed. Shall I steer the course and leave the sail as it stands, or do you wish her held at four knots as a separate order?",
-   "verb": "steer"
-  }
- },
- "876fbdf75af29c1f": {
-  "input": "go about, and once she's round head for No. 1",
-  "answer": {
-   "kind": "directive",
-   "directive": {
-    "intent": {
-     "kind": "tack"
-    },
-    "then": {
-     "intent": {
-      "kind": "make-for",
-      "target": "1"
-     }
-    }
-   }
-  }
- },
- "88910345d84ba63a": {
-  "input": "run the guns in and secure them",
-  "answer": {
-   "kind": "directive",
-   "directive": {
-    "intent": {
-     "kind": "guns",
-     "work": "secure"
-    }
-   }
-  }
- },
- "908dd3e0566b36bd": {
-  "input": "take the way off her",
-  "answer": {
-   "kind": "clarify",
-   "question": "Shall I heave her to, sir, or throw all aback to check her?",
-   "verb": "heave-to"
-  }
- },
- "91e72363ded8a3f0": {
-  "input": "get us up to No. 1",
-  "answer": {
-   "kind": "directive",
-   "directive": {
-    "intent": {
-     "kind": "make-for",
-     "target": "1"
-    }
-   }
-  }
- },
- "a086c6a960062a82": {
-  "input": "get the main and mizzen yards round aback, and keep the fore drawing",
-  "answer": {
-   "kind": "directive",
-   "directive": {
-    "intent": {
-     "kind": "trim-sail",
-     "work": "back",
-     "groups": [
-      "main",
-      "mizzen"
-     ]
-    }
-   }
-  }
- },
- "a99422025d9f5524": {
-  "input": "I want her stopped where she is, brace all aback",
-  "answer": {
-   "kind": "directive",
-   "directive": {
-    "intent": {
-     "kind": "trim-sail",
-     "work": "stop"
-    }
-   }
-  }
- },
- "adc84a673ce3f117": {
-  "input": "tell the gunner to look to his breechings",
-  "answer": {
-   "kind": "no-order",
-   "message": "Begging your pardon, sir, that is not an order I can carry out from the quarterdeck."
-  }
- },
- "b6bdbe6e9da09289": {
-  "input": "creep up on the hoy, a knot quicker than she goes, and stop gaining a cable short of her",
-  "answer": {
-   "kind": "directive",
-   "directive": {
-    "intent": {
-     "kind": "keep-station",
-     "target": "hoy",
-     "mode": "close",
-     "rateKn": 1,
-     "until": 185.2
-    }
-   }
-  }
- },
- "b83dc3f404cf1d9b": {
-  "input": "let the hoy draw ahead of us, a knot or so, till there's three cables between us",
-  "answer": {
-   "kind": "directive",
-   "directive": {
-    "intent": {
-     "kind": "keep-station",
-     "target": "hoy",
-     "mode": "separate",
-     "rateKn": 1,
-     "until": 555.6
-    }
-   }
-  }
- },
- "be3412d321b6c1c0": {
-  "input": "hold your fire, all of you, that's enough",
-  "answer": {
-   "kind": "directive",
-   "directive": {
-    "intent": {
-     "kind": "cease-fire"
-    }
-   }
-  }
- },
- "c22bf9d50e878bd9": {
-  "input": "let go the sheets and spill the wind",
-  "answer": {
-   "kind": "directive",
-   "directive": {
-    "intent": {
-     "kind": "trim-sail",
-     "work": "spill"
-    }
-   }
-  }
- },
- "c6f776195f7e80a3": {
-  "input": "let her fall off a little",
-  "answer": {
-   "kind": "directive",
-   "directive": {
-    "intent": {
-     "kind": "steer",
-     "course": {
-      "kind": "wind",
-      "deg": -11.25
-     }
-    }
-   }
-  }
- },
- "c82b5cf74978a324": {
-  "input": "hold her on 330 for a couple of miles",
-  "answer": {
-   "kind": "directive",
-   "directive": {
-    "intent": {
-     "kind": "steer",
-     "course": {
-      "kind": "absolute",
-      "deg": 330
-     },
-     "distanceNm": 2
-    }
-   }
-  }
- },
- "c8e5521a4e3aedf1": {
-  "input": "never mind the topgallants, lay her all aback this minute",
-  "answer": {
-   "kind": "directive",
-   "directive": {
-    "intent": {
-     "kind": "trim-sail",
-     "work": "stop",
-     "atOnce": true
-    }
-   }
-  }
- },
- "ca7c41dda9a18274": {
+ "b6048d07b97b39cc": {
   "input": "spill everything and leave only the topsails drawing",
   "answer": {
    "kind": "directive",
@@ -423,46 +354,58 @@
    }
   }
  },
- "e1cc3e0e602722ff": {
-  "input": "pipe the hands to dinner",
-  "answer": {
-   "kind": "no-order",
-   "message": "Begging your pardon, sir, that is not an order I can carry out from the quarterdeck."
-  }
- },
- "e37706397b0de0f4": {
-  "input": "master, am I conning her or are you?",
+ "b65bf53591bac78c": {
+  "input": "run the guns in and secure them",
   "answer": {
    "kind": "directive",
    "directive": {
     "intent": {
-     "kind": "ask",
-     "about": "con"
-    },
-    "to": "master"
-   }
-  }
- },
- "e4548205400e10c6": {
-  "input": "shadow that lugger off the bow, a cable or so astern of her",
-  "answer": {
-   "kind": "clarify",
-   "question": "Which vessel, sir? I see only the hoy.",
-   "verb": "keep-station"
-  }
- },
- "eb74b899c252f4d0": {
-  "input": "scratch that",
-  "answer": {
-   "kind": "directive",
-   "directive": {
-    "intent": {
-     "kind": "belay"
+     "kind": "guns",
+     "work": "secure"
     }
    }
   }
  },
- "ed8872d0e10f0a12": {
+ "bf348fc6d4dc7ea4": {
+  "input": "how's the wind?",
+  "answer": {
+   "kind": "no-order",
+   "message": "You'd best ask that of the officer who keeps that reckoning, sir."
+  }
+ },
+ "c3dc06a5d0e8f98f": {
+  "input": "get way on her again and lay her on a westerly course",
+  "answer": {
+   "kind": "directive",
+   "directive": {
+    "intent": {
+     "kind": "under-way"
+    },
+    "then": {
+     "intent": {
+      "kind": "steer",
+      "course": {
+       "kind": "absolute",
+       "deg": 270
+      }
+     }
+    }
+   }
+  }
+ },
+ "c582f0cc94a0b003": {
+  "input": "rig out the studding sail booms and set everything",
+  "answer": {
+   "kind": "directive",
+   "directive": {
+    "intent": {
+     "kind": "make-sail",
+     "preset": "all sail"
+    }
+   }
+  }
+ },
+ "cbdab6ab953fffee": {
   "input": "beat to quarters, and once the guns are cast loose run them out to starboard",
   "answer": {
    "kind": "directive",
@@ -487,7 +430,94 @@
    }
   }
  },
- "fd93b7c3c3e78bed": {
+ "cd17cf495880f83b": {
+  "input": "attack her",
+  "answer": {
+   "kind": "no-order",
+   "message": "Begging your pardon, sir, that is not an order I can carry out from the quarterdeck."
+  }
+ },
+ "cdb5307b9ff0d732": {
+  "input": "take the way off her",
+  "answer": {
+   "kind": "directive",
+   "directive": {
+    "intent": {
+     "kind": "trim-sail",
+     "work": "stop"
+    }
+   }
+  }
+ },
+ "d545d7ec9f556fee": {
+  "input": "tell the gunner to look to his breechings",
+  "answer": {
+   "kind": "no-order",
+   "message": "Begging your pardon, sir, that is not an order I can carry out from the quarterdeck."
+  }
+ },
+ "e245b548cb1f0eb1": {
+  "input": "no more firing",
+  "answer": {
+   "kind": "directive",
+   "directive": {
+    "intent": {
+     "kind": "cease-fire"
+    }
+   }
+  }
+ },
+ "ec9b99eff427987f": {
+  "input": "steer 330 at 4 knots",
+  "answer": {
+   "kind": "clarify",
+   "question": "Steer three-three-zero, aye sir, but I cannot answer for the knots on a course order. Shall I hold her at four knots by the sail, or simply steer the course?",
+   "verb": "steer"
+  }
+ },
+ "f2fd35955dc58abf": {
+  "input": "do not run out the guns",
+  "answer": {
+   "kind": "no-order",
+   "message": "Very good, sir."
+  }
+ },
+ "f35b58a9d340400e": {
+  "input": "let the hoy draw ahead of us, a knot or so, till there's three cables between us",
+  "answer": {
+   "kind": "directive",
+   "directive": {
+    "intent": {
+     "kind": "keep-station",
+     "target": "hoy",
+     "mode": "separate",
+     "rateKn": 1,
+     "until": 555.6
+    }
+   }
+  }
+ },
+ "f6c0522bbee38592": {
+  "input": "pipe the hands to dinner",
+  "answer": {
+   "kind": "no-order",
+   "message": "Begging your pardon, sir, that is not an order I can carry out from the quarterdeck."
+  }
+ },
+ "fb35763eb625bcee": {
+  "input": "what's your counsel, master?",
+  "answer": {
+   "kind": "directive",
+   "directive": {
+    "intent": {
+     "kind": "ask",
+     "about": "advice"
+    },
+    "to": "master"
+   }
+  }
+ },
+ "fc62938221d9e233": {
   "input": "get all the canvas off her",
   "answer": {
    "kind": "directive",
@@ -495,6 +525,39 @@
     "intent": {
      "kind": "make-sail",
      "preset": "bare poles"
+    }
+   }
+  }
+ },
+ "fcd28113a2745568": {
+  "input": "hold her on 330 for a couple of miles",
+  "answer": {
+   "kind": "directive",
+   "directive": {
+    "intent": {
+     "kind": "steer",
+     "course": {
+      "kind": "absolute",
+      "deg": 330
+     },
+     "distanceNm": 2
+    }
+   }
+  }
+ },
+ "ff5f4d863ff31c93": {
+  "input": "go about, and once she's round head for No. 1",
+  "answer": {
+   "kind": "directive",
+   "directive": {
+    "intent": {
+     "kind": "tack"
+    },
+    "then": {
+     "intent": {
+      "kind": "make-for",
+      "target": "1"
+     }
     }
    }
   }

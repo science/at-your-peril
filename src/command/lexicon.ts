@@ -123,7 +123,7 @@ const FRAMES: Frame[] = [
   },
   {
     verb: "heave-to",
-    phrases: ["heave to", "heave her to", "lie to", "lay to", "bring her to", "stop her heave to"],
+    phrases: ["heave to", "heave her to", "lie to", "lay to", "bring her to", "stop her heave to", "take the way off her", "take the way off"],
     read: nothing({ kind: "heave-to" }),
   },
   { verb: "beat-to", phrases: ["beat to", "beat up", "beat"], read: (rest) => beat(rest) },
