@@ -149,30 +149,84 @@ Each step is a red test first, then the code, then `./scripts/test.sh check`, th
   - The dance: a ship that keeps the range opens it to her long guns' range, not beyond, and then
     engages abeam there. Test: in a coded match the Apollo spends no more than a few minutes in all
     hauling off.
-  - Targets, for the user to confirm (question 3): the Apollo wins all eight coded matches; no
-    fouls; none unfinished; the mean fight no longer than about an hour.
-- **L6. Par and the exercise.** Par is the coded fight, so it changes with the rules: its time, its
-  losses, and so the time allowed (half as long again as par, rounded up to the half hour). Also
+  - Targets (the user, 2026-12-08: "Apollo should never lose"): the Apollo wins every coded
+    match, over twenty seeds once V2 makes the *Circe* vary; no fouls; none unfinished; the mean
+    fight no longer than about an hour.
+- **L6. Par and the exercise.** Par is the coded fight, so it changes with the rules (the user:
+  par is that the Apollo wins by a certain time on the clock; the exercise is failed by losing, or
+  by not beating the *Circe* within the longer time allowed). Its time and losses change, and so
+  the time allowed (half as long again as par, rounded up to the half hour). The sham fight is not
+  to be made harder: the time on the clock is the pressure to be aggressive and win, as the service
+  wanted. Also
   the sham fight's demo test (`test/cli/`), the working-up test, the golden hashes, and the coded
   matches in `docs/review/`. `docs/player/gunnery.md` and the help say how the *Circe* fights (she
   hauls off when badly hurt).
 - **L7. The record.** The decision log, the handoff entry, "As built" here, and `CLAUDE.md`.
 
+## A captain who cannot be learned by rote
+
+The user, 2026-12-08: a coded captain must not be one the player learns by trial and error and then
+exploits ("a helpless algorithm"). He should adapt, and not always make the same choice. He should
+also be committed to a strategy and a plan, not re-choosing at random and failing by it.
+
+**What exists now:**
+- **Commitment, yes.** His strategy is decided once, at the start, and not asked again. His plan is
+  reconsidered only on a review every three minutes or on an alarm (she is about to rake him, a
+  raking chance, she alters course, the plan succeeded or failed, a heavy ruling); an alarm of one
+  kind is not raised again within a minute. Jev and Claude are told the plan in hand and may answer
+  that it is still the right one.
+- **Variety only from Jev and Claude.** Their answers are probabilities, and his choice is drawn
+  from them with his own seeded dice (`drawChoice`). The coded rules put all the weight on one
+  option. Offline, in par, and whenever no answer has come in time, the same situation always gets
+  the same choice.
+- **Every game is the same game by default.** A game starts at seed 1 unless `--seed` is given: the
+  same wind, the same gusts, the same coded choices. A trick that worked once works every time.
+- **No adaptation.** He keeps no memory of what the player has done.
+
+**The work:**
+- **V1. A new seed for every new game.** Drawn once at the start (the only use of the clock in the
+  game) and shown, written to the command log and the journal, so that any game can be replayed;
+  `--seed` keeps a game fixed, and tests always fix it.
+- **V2. The coded rules answer with weights, not one choice.** The rules' choice carries most of the
+  weight (about three in four; more when the situation is clear-cut, as judged by how far the facts
+  lie from the rules' thresholds); the other sound options share the rest. Unsound options carry
+  none: no hauling off from a raking chance, no closing inside the half-cable limit. The reflexes
+  stay certain: too close, and being raked. Drawn with his own dice, as Jev's and Claude's answers
+  are. The labels test (L1) then asks that the labelled option carries the most weight. The
+  Apollo's own coded fight, for par, takes the rules' choice plainly: par is the doctrine.
+- **V3. Commitment by weight.** On a routine review the plan in hand carries extra weight, so he
+  seldom changes it without cause; on an alarm it carries none. His strategy is reconsidered only
+  on a great change: the weather gauge won or lost, a heavy ruling against him, half his powder
+  gone. Test: over twenty seeds he changes plan on a routine review in no more than one review in
+  five.
+- **V4. Each captain his own man.** At the start of each game a few figures of his character are
+  drawn, within bounds: the range he likes to fight at (a quarter either way), how soon he takes
+  alarm at a ship standing to cross his bow or stern (the minute now, between 40 and 90 s), how long
+  he thinks (between half as long and half as long again), and how strongly his plan holds him. The
+  god view shows them.
+- **V5. He learns the player, within the fight.** He counts what she has tried: each time she has
+  stood to cross his bow or stern, he watches for it sooner (V4's alarm time lengthens) and weighs
+  bringing his broadside to bear higher; raked once, he does not offer the same end again for a
+  while. Across games he remembers nothing, for now (below).
+- **The acceptance test for all of it:** one fixed set of the player's orders, the play harness's,
+  that rakes the coded *Circe* at a given moment in one game, does so in no more than half of twenty
+  games at other seeds. And the coded *Circe* still never beats the coded Apollo.
+
+## Answered by the user (2026-12-08)
+
+1. **The careful *Circe* closes:** her raw crew decides it, not her temperament.
+2. **Par follows the new rules:** par is the Apollo beating the *Circe* by a time on the clock; the
+   exercise is failed by losing, or by not beating her within the longer time allowed. The sham
+   fight is not to be made harder: the clock is the pressure to be aggressive and win.
+3. **The Apollo never loses** a coded match.
+4. **A captain who cannot be learned by rote** (the section above): wanted.
+
 ## Questions for the user
 
-1. **The careful *Circe*: by her crew, or by her temperament?** In the labels she closes like the
-   eager captain, because her crew is raw (principle 1). Temperament then only decides the eager
-   Apollo's engage-abeam against a careful captain's stand-off at long range. This decides 81 of
-   the careful *Circe*'s 118 situations. Recommended: by her crew, as labelled.
-2. **Par follows the new rules.** The master and first lieutenant fight the sham fight as the coded
-   Apollo does, so par becomes the labelled doctrine: as measured, about half as long again, with
-   more men lost. The time allowed grows with it, from an hour or an hour and a half to about two.
-   The player's grade compares losses and powder with par's, so all three marks become easier
-   unless L5 shortens the fight. Recommended: par follows the rules (it is meant to be the fight a
-   capable officer would make), and the sham fight's difficulty is settled with the separate
-   question already open (whether the sham fight should be harder).
-3. **L5's targets:** the Apollo wins all eight coded matches, with no fouls, none unfinished, and
-   a mean fight of about an hour or less. Recommended as written.
+1. **V1: a new seed for every new game, by default,** for every level, the sea trials included
+   (their winds and gusts vary too; par is worked out for each game, as now). Recommended.
+2. **V2: about three in four on the rules' choice,** the rest shared among the sound options.
+   Recommended as a start, to be tuned by the acceptance test.
 
 ## Out of scope
 
@@ -180,3 +234,5 @@ Each step is a red test first, then the code, then `./scripts/test.sh check`, th
   labelled file.
 - The *Circe*'s shot and aim (`shotAndAim`, raking fire R5): unchanged.
 - Loadouts, and the first lieutenant recommending them: milestone 2.
+- A captain who remembers the player from one game to the next (a reputation kept in the save:
+  "he has heard of you"): proposed for the roadmap, not this plan.

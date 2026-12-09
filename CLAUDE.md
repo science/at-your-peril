@@ -141,7 +141,8 @@ entry there, and here change only the line it changes.
   gunnery work to rule on).
 - **Proposed and not built** (no go-ahead): the coded captain by the labels
   (`captain-by-the-labels.md`: the coded rules rewritten to follow the labelled corpus, which they
-  match 47%; three questions for the user); towing, of the cutter or of any vessel
+  match 47%; with a captain who varies and learns the player within a fight, V1 to V5; two
+  questions for the user); towing, of the cutter or of any vessel
   (`towing.md`, a sketch; on the roadmap); a second pass over the engine's speed, small savings
   in tests, and another look at the allowances made for a loaded machine (the entry "the test
   suite made quick").
