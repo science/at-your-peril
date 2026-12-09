@@ -1,6 +1,6 @@
 # The coded captain by the labels
 
-Proposed 2026-12-08, not built. The coded rules that command both ships in a sham fight
+Proposed 2026-12-08; the user's go-ahead the same day. Being built. The coded rules that command both ships in a sham fight
 (`src/orders/captain-rules.ts`) are rewritten to follow the user's labels on the opposing
 captain's corpus (`test/fixtures/captain/situations.jsonl`, 364 situations). Those rules play the
 *Circe* offline, decide whenever Jev or Claude has not answered, and fight the coded matches. They
@@ -190,8 +190,9 @@ also be committed to a strategy and a plan, not re-choosing at random and failin
 - **V2. The coded rules answer with weights, not one choice.** The rules' choice carries most of the
   weight (about three in four; more when the situation is clear-cut, as judged by how far the facts
   lie from the rules' thresholds); the other sound options share the rest. Unsound options carry
-  none: no hauling off from a raking chance, no closing inside the half-cable limit. The reflexes
-  stay certain: too close, and being raked. Drawn with his own dice, as Jev's and Claude's answers
+  none: no hauling off from a raking chance, no closing inside the half-cable limit. Rules 1 to 3
+  are reflexes and stay certain, for every captain: too close, he hauls off; a raking chance, he
+  takes it; she rakes him or is about to, he brings his broadside to bear or hauls off. Drawn with his own dice, as Jev's and Claude's answers
   are. The labels test (L1) then asks that the labelled option carries the most weight. The
   Apollo's own coded fight, for par, takes the rules' choice plainly: par is the doctrine.
 - **V3. Commitment by weight.** On a routine review the plan in hand carries extra weight, so he
@@ -223,17 +224,10 @@ also be committed to a strategy and a plan, not re-choosing at random and failin
 5. **V1, the seed:** random for every new game the player or UAT starts, at every level; fixed
    seeds for testing (the tests, the corpus, the matches, the golden hashes and the benches always
    name theirs).
-
-## Questions for the user
-
-1. **V2: how often he takes the rules' choice.** Today the coded captain always does exactly what
-   the rules say: in the same situation he makes the same choice every time. Proposed: he takes the
-   rules' choice about three times in four, and the fourth time he takes another sensible option,
-   drawn with his seeded dice. Example: the rules say "close". Three games in four he closes; in
-   the fourth he engages abeam where he lies, or stands off. He never takes an unsound option (he
-   never hauls off from a raking chance), and the reflexes stay certain (too close, he hauls off;
-   raked, he turns his broadside to bear). Recommended as a start, to be tuned by the acceptance
-   test.
+6. **V2, how often he takes the rules' choice:** about three times in four, as a start, and only
+   in his choices of strategy and plan. The reflexes are certain for every captain: too close, he
+   hauls off; she stands to cross his stern or bow with her broadside, he turns to avoid it or
+   bring his own to bear. With that, the go-ahead to build.
 
 ## Out of scope
 

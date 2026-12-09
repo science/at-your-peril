@@ -117,6 +117,9 @@ entry there, and here change only the line it changes.
   The normal way and the smart way (`the-smart-way.md`, the user's direction 2026-12-08): par is
   the master's run by the normal way, and `SMART_WAYS` (`src/exercise/ways.ts`) gives every trial
   a smart way that a test proves beats par, or the idea it is owed; four trials have one.
+  The coded captain by the labels (`captain-by-the-labels.md`, go-ahead 2026-12-08): the coded
+  rules rewritten to follow the labelled corpus (L1 to L7), and a captain who varies and learns the
+  player within a fight (V1 to V5).
 - **Waiting on the user:** under way (`under-way.md`, proposed 2026-12-08): "get her under way" hands the master the ship until she is under command, and he offers it when she is stalled under the captain's orders; six questions at its end, then the go-ahead. The hoy's intercept: the master's
   close work was rebuilt eleven ways (2026-12-08) and none landed; which of three ways on is
   the user's to choose (`the-smart-way.md`, "The close work: tried, and not landed"). Whether par should be hidden where it
@@ -139,10 +142,7 @@ entry there, and here change only the line it changes.
   table has no ladder to speak of and he works by eye; in the sham fight's demo script the
   fight runs longer than it did, and the master makes and shortens sail in action (for the
   gunnery work to rule on).
-- **Proposed and not built** (no go-ahead): the coded captain by the labels
-  (`captain-by-the-labels.md`: the coded rules rewritten to follow the labelled corpus, which they
-  match 47%; with a captain who varies and learns the player within a fight, V1 to V5; a random
-  seed per game decided; one question for the user, how often he takes the rules' choice); towing, of the cutter or of any vessel
+- **Proposed and not built** (no go-ahead): towing, of the cutter or of any vessel
   (`towing.md`, a sketch; on the roadmap); a second pass over the engine's speed, small savings
   in tests, and another look at the allowances made for a loaded machine (the entry "the test
   suite made quick").
