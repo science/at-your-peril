@@ -91,13 +91,14 @@ export function gradeFor(total: number, touches: number, par: number | null, lim
 /**
  * The grade at the mark (D6, ESTIMATES): no better than satisfactory under three quarters of par's
  * hits; highly creditable with par's hits or more inside par's time and a sixth; not accomplished
- * outside the time allowed, or with fewer than half par's hits.
+ * outside the time allowed, or with fewer than half par's hits. With rounds left in the guns (`kept`)
+ * the time is quick only because they were not fired, so it is never highly creditable.
  */
-export function markGrade(hits: number, total: number, parHits: number | null, par: number | null, limit: number | null): { grade: Grade | null; reason: NotDone | null } {
+export function markGrade(hits: number, total: number, parHits: number | null, par: number | null, limit: number | null, kept = 0): { grade: Grade | null; reason: NotDone | null } {
   if (limit !== null && total > limit) return { grade: null, reason: "outside the time" };
   if (parHits === null) return { grade: hits > 0 ? "satisfactory" : null, reason: hits > 0 ? null : "too few hits" };
   if (hits < Math.max(1, parHits / 2)) return { grade: null, reason: "too few hits" };
-  if (hits >= parHits && (par === null || total <= par * MARK_CREDITABLE)) return { grade: "highly creditable", reason: null };
+  if (hits >= parHits && !kept && (par === null || total <= par * MARK_CREDITABLE)) return { grade: "highly creditable", reason: null };
   return { grade: hits >= 0.75 * parHits ? "creditable" : "satisfactory", reason: null };
 }
 /** At the mark, highly creditable within this much of par's time. */
@@ -155,7 +156,7 @@ export function finishedResult(ex: Exercise): TaskResult {
   const elapsed = ex.kind === "station" ? p.finishT - ex.station.hold - p.startT : p.finishT - p.startT;
   const total = elapsed + p.penalties;
   if (ex.kind === "mark") {
-    const { grade, reason } = markGrade(ex.progress.hits, total, ex.parHits, ex.par, ex.limit);
+    const { grade, reason } = markGrade(ex.progress.hits, total, ex.parHits, ex.par, ex.limit, ex.progress.kept);
     return { ...b, accomplished: grade !== null, grade, reason, elapsed, total };
   }
   if (ex.kind === "engage") {

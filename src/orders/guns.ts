@@ -127,6 +127,8 @@ export interface GunsState {
   target?: string;
   /** The standing order to fire as they bear. */
   fire?: "as-they-bear" | null;
+  /** The captain has ceased fire and not ordered it again: once the powder is gone, the rounds left in the guns are given up. */
+  ceased?: boolean;
   /** A broadside ordered, to be fired at the next moment in the roll. */
   broadside?: GunSide | null;
   /** A broadside to be fired once every gun of this side wanted out is run out and ready. */
@@ -503,7 +505,9 @@ export function stepGuns(world: World, v: Vessel = ours(world)): GameEvent[] {
   const p = st.powder;
   if (p && p.left <= 0 && p.told !== "out") {
     p.told = "out";
-    events.push({ t, type: "PowderOut", significance: 2, data: { issued: p.issued, blank: p.blank } });
+    // The last cartridges went into the guns as they were loaded: those that have fired hold them still.
+    const inGuns = arm.filter((g) => { const s = st.state[g.id]!; return s.fired && (s.loaded || s.busy?.load); }).length;
+    events.push({ t, type: "PowderOut", significance: 2, data: { issued: p.issued, blank: p.blank, inGuns } });
   } else if (p && p.left > 0 && p.left <= p.issued / 4 && p.told === null) {
     p.told = "low";
     events.push({ t, type: "PowderLow", significance: 2, data: { left: p.left, issued: p.issued, blank: p.blank } });

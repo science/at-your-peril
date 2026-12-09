@@ -808,6 +808,9 @@ gunner draws the damp sea charges and loads fresh as she clears for action.
 The rules:
   - The clock runs from the first gun fired at the cask to the fall of the last shot, once every
     cartridge has been fired. Loading the other side too means firing those as well.
+  - "That's the last of the powder served out": each gun that fired still has a round in it. Keep
+    firing; or cease fire, secure the guns or beat the retreat to end it with them unfired (then
+    never highly creditable).
   - Each shot through the canvas or into the cask counts once; none fired from nearer than 300
     yards. Hove to she drifts down on the cask at nearly a knot: be quick.
   - Par is the master and the gunner's own run: their time and their hits. Accomplished when every

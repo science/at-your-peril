@@ -3,6 +3,22 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-09 (the last rounds at the mark, from the user's UAT)
+
+- **The mark ends when the captain gives up the rounds left in the guns.** The day's last cartridge
+  goes into a gun as it is loaded, so the gunner's "powder's all gone" came while each gun that had
+  fired still held a round. The user ceased fire at that report, and the trial could never end: it
+  waited for those rounds, and the first lieutenant later offered to beat to quarters again. Now,
+  with the powder gone, ceasing fire, securing the guns or beating the retreat gives those rounds up
+  and the trial ends when the last shot fired has fallen; the tally says how many were left in the
+  guns. The gunner's report says they are in the guns ("That's the last of the powder served out,
+  sir: twenty-two guns have a round in them still").
+- **Rounds left in the guns rule out "highly creditable".** The time is quick only because they
+  were not fired. The hits still count as they are; no other grade changes.
+- **Not decided (put to the user):** par's hits are one run of the master's on the same seed, 0 to 6
+  of 88, so the hit threshold is mostly luck: the master's own way passes his own par 77% of the
+  time. A study of 96 runs is in the handoff log.
+
 ## 2026-12-08 (recalling the boat: R1 to R7)
 
 - **A boat is recovered as the period did it: the ship heaves to and the boat comes to her lee

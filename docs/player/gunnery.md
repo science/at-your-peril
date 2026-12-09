@@ -217,6 +217,13 @@ three shot a gun at 300 to 400 yards, and his men "always cut it to pieces". The
 - The clock starts with the first gun fired at the cask ("First gun, sir. I have noted the time")
   and stops when every cartridge has been fired and the last shot has fallen. The other side's guns
   are loaded too, but are not counted unless you fire them.
+- The last cartridges go into the guns as they are loaded, so when the gunner reports "That's the
+  last of the powder served out, sir: twenty-two guns have a round in them still", there is one
+  more round to come from each gun that has fired. Keep firing as they bear and the exercise ends
+  when the last of them falls. If you would rather not fire them (the cask no longer bears, or she
+  has drifted too close), `cease fire`, `secure the guns` or `beat the retreat`: the exercise ends
+  there, and the tally says how many were left in the guns. The time is then quick only because
+  they were not fired, so it is never highly creditable.
 - Each shot that goes through the canvas or into the cask counts once. Shot fired from nearer than
   300 yards does not count, though it is fired: be quick, before she drifts too close, or fill and
   stand off and come again.

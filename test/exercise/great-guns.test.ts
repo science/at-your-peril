@@ -51,7 +51,7 @@ describe("the great-guns trial", () => {
 
 const cask = createObject("cask", { id: "cask", name: "the cask", x: 0, y: 0 });
 const here = { x: 0, y: 600 };
-const seen = (o: Partial<GunnerySeen> = {}): GunnerySeen => ({ target: "cask", fired: [], struck: [], inFlight: 0, powderLeft: 66, loaded: 0, ...o });
+const seen = (o: Partial<GunnerySeen> = {}): GunnerySeen => ({ target: "cask", fired: [], struck: [], inFlight: 0, powderLeft: 66, loaded: 0, kept: 0, ...o });
 const at = (n: number, range = 350) => Array.from({ length: n }, () => range);
 const step = (ex: ReturnType<typeof markExercise>, t: number, g: GunnerySeen) => stepExercise(ex, [cask], here, here, 0, 0.5, t, [], [], null, g);
 

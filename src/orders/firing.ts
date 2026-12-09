@@ -193,7 +193,9 @@ export function fireAsTheyBear(world: World, v: Vessel = ours(world)): FireAnswe
   const no = gate(world, v);
   if (no) return no;
   if (!wantedOut(v)) return { ok: false, why: "none out", side: sideToFight(world, v) };
-  ensureGuns(v).fire = "as-they-bear";
+  const st = ensureGuns(v);
+  st.fire = "as-they-bear";
+  st.ceased = false;
   return { ok: true, ready: readyBearing(world, v) };
 }
 
@@ -209,6 +211,7 @@ export function fireBroadside(world: World, side?: GunSide, v: Vessel = ours(wor
   const n = out.filter((g) => bears(v, g, target)).length;
   if (!n) return { ok: false, why: "none bear", side: s };
   st.broadside = s;
+  st.ceased = false;
   return { ok: true, ready: n, side: s };
 }
 
@@ -240,6 +243,7 @@ export function runOutAndFire(world: World, side: GunSide, then: "as-they-bear" 
   const st = ensureGuns(v);
   if (then === "as-they-bear") st.fire = "as-they-bear";
   else st.broadsideWhenOut = side;
+  st.ceased = false;
 }
 
 /** "Aim at her hull" or "aim at her rigging". */
@@ -254,6 +258,7 @@ export function ceaseFiring(world: World, v: Vessel = ours(world)): { ok: true }
   if (!st?.fire && !st?.broadside) return { ok: false, why: "not firing" };
   st.fire = null;
   st.broadside = null;
+  st.ceased = true;
   return { ok: true };
 }
 
@@ -412,12 +417,17 @@ export function gunnerySeen(world: World, events: readonly GameEvent[], target: 
       struck.push({ flight: Number(e.data!.flight), part: String(e.data!.part), range: Math.hypot(at.x - from.x, at.y - from.y) });
     }
   }
+  // Guns fired since she cleared for action, still holding a charge or loading: those not fired keep theirs.
+  const holding = Object.values(st.state).filter((s) => s.fired && (s.loaded || s.busy?.load));
+  // The powder gone, the captain gives up the rounds in the guns by ceasing fire, securing them or beating the retreat.
+  const givenUp = st.powder?.left === 0 && (st.ceased === true || !atQuarters(world, v));
+  const kept = holding.filter((s) => givenUp || (st.powder?.left === 0 && s.want === "secured")).length;
   return {
     target, fired, struck,
     inFlight: world.gunnery?.flights.filter((f) => f.by === v.id).length ?? 0,
     powderLeft: st.powder?.left ?? null,
-    // Guns fired since she cleared for action, still holding a charge or loading: those not fired keep theirs.
-    loaded: Object.values(st.state).filter((s) => s.fired && (s.loaded || s.busy?.load)).length,
+    loaded: holding.length - kept,
+    kept,
   };
 }
 

@@ -347,7 +347,9 @@ export function describeEvent(e: GameEvent, world: World): string | null {
     case "HerSailsLetFly": return `The ${d.name}'s ${String(d.sails).replace(/^the /, "")} ${d.plural ? "are" : "is"} flying loose, sir: she has let fly the sheets.`;
     case "HerFireSlackens": return `The ${d.name}'s fire is slackening, sir.`;
     case "PowderLow": return `The gunner reports a quarter of the powder left, sir: ${countWords(Number(d.left))} rounds${d.blank ? " of blank" : ""}.`;
-    case "PowderOut": return `The powder's all gone, sir: the gunner has no more ${d.blank ? "blank" : "filled"} cartridges.`;
+    case "PowderOut": return Number(d.inGuns ?? 0) > 0
+      ? `That's the last of the powder served out, sir: ${countWords(Number(d.inGuns))} guns have a round in them still.`
+      : `The powder's all gone, sir: the gunner has no more ${d.blank ? "blank" : "filled"} cartridges.`;
     case "PortsAwash": return `The ${d.side} ports are under at every roll, sir: we cannot open them. ${cap(countWords(Number(d.guns)))} guns of the ${d.side} battery are in.`;
     case "BoatStage": case "BoatInWater": case "BoatOutOfWater": return null; // for the log; `status` names the stage
     case "BoatHoistedOut": return `The ${d.name}'s in the water, sir, manned and lying alongside under our lee.`;
@@ -447,7 +449,8 @@ function markFinished(ex: Exercise & { kind: "mark" }, elapsed: number, within: 
   const near = p.near ? `; ${p.near} fired from nearer than ${Math.round(ex.mark.minRange / 0.9144 / 50) * 50} yards, and not counted` : "";
   const tally = `${p.hits} on the mark, ${p.canvas} through the canvas and ${p.cask} in the cask${near}`;
   const par = ex.par !== null && ex.parHits !== null ? ` The gunner and I made ${ex.parHits} in ${duration(ex.par)}.` : "";
-  return `The last shot's fallen, sir: ${p.fired} rounds in ${duration(elapsed)}${limit}; ${tally}.${par}`;
+  const kept = p.kept ? `, and ${p.kept} left in the guns` : "";
+  return `The last shot's fallen, sir: ${p.fired} rounds in ${duration(elapsed)}${kept}${limit}; ${tally}.${par}`;
 }
 
 /** "fore, main and mizzen topgallant masts"; "jib-boom and main topmast". */

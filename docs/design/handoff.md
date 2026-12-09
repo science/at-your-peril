@@ -294,6 +294,21 @@ work" below, D7 to D11 in the log's entry of 2026-12-07.
 
 ## Log (newest first)
 
+- **Built 2026-12-09 (the last rounds at the mark, from the user's great-guns UAT, seed 37671):**
+  `GunsState.ceased` (set by `ceaseFiring`, cleared by `fireAsTheyBear`, `fireBroadside` and
+  `runOutAndFire`); `gunnerySeen` now splits the guns holding a charge after firing into `loaded`
+  (still to be fired) and `kept` (given up: the powder gone and the fire ceased, the guns secured or
+  the retreat beaten); `judgeMark` finishes on `loaded === 0` and records `MarkProgress.kept`;
+  `PowderOut` carries `inGuns` and its words name them; `markFinished` says "and N left in the
+  guns"; `markGrade` takes `kept` and is never highly creditable with any. Test:
+  `test/exercise/last-rounds.test.ts`. **Found, not mended:** (1) par's hits are a single run, and
+  over 12 seeds and 8 fresh-dice runs each the master's own way scored 1.9 hits of 88 on average
+  (0 to 6 on one seed), passing his own par's half-hits threshold 77% of the time; the user's way
+  (heave to some 650 yards off) 2.2 and 79%; holding fire until the cask is within 420 m, 3.25 and
+  91%. (2) Hove to with the cask well forward of the beam, she drifts until it no longer bears and
+  the last rounds sit in the guns; the trial then waits for the captain (12 of 96 runs of the
+  user's way, 2 of 96 of par's). Scripts that made these figures were not kept.
+
 - **Built 2026-12-08 (par fought again and the rematch, `captain-by-the-labels.md`, its third "As
   built"):** `computePar` and `sailBy(world, way, again)` with `PAR_TRIES` in
   `src/exercise/par.ts`; `rematchWords` in `src/present/text.ts`, said on `ExerciseFailed` (ruled

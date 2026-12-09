@@ -132,10 +132,15 @@ export interface GunnerySeen {
   fired: number[];
   /** What our shot struck of the target in this step: each by its flight, with the range it was fired from (m). */
   struck: { flight: number; part: string; range: number }[];
-  /** Our shot still flying, the cartridges left (null if none were issued), and our guns holding a charge or being loaded. */
+  /**
+   * Our shot still flying, the cartridges left (null if none were issued), our guns holding a charge
+   * or being loaded that are still to be fired, and those whose charge the captain has given up (the
+   * powder gone, he has ceased fire, secured the guns or beaten the retreat).
+   */
   inFlight: number;
   powderLeft: number | null;
   loaded: number;
+  kept: number;
 }
 
 export interface MarkProgress {
@@ -153,6 +158,8 @@ export interface MarkProgress {
   cask: number;
   /** The flights that have struck it, and through which part. */
   struck: { flight: number; part: string }[];
+  /** Rounds left in the guns at the end, given up by the captain once the powder was gone. */
+  kept: number;
 }
 
 /**
@@ -280,7 +287,7 @@ export function leadingExercise(trial: string, title: string, leading: Leading, 
 export function markExercise(trial: string, title: string, mark: Mark, parSail = "topsails"): Exercise {
   return {
     trial, title, par: null, parSail, limit: null, expired: false, result: null, kind: "mark", mark, parHits: null,
-    progress: { started: false, startT: null, finished: false, finishT: null, penalties: 0, fired: 0, near: 0, hits: 0, canvas: 0, cask: 0, struck: [] },
+    progress: { started: false, startT: null, finished: false, finishT: null, penalties: 0, fired: 0, near: 0, hits: 0, canvas: 0, cask: 0, struck: [], kept: 0 },
   };
 }
 
@@ -427,8 +434,8 @@ function judge(ex: Exercise, objects: readonly SeaObject[], p0: Pt, p1: Pt, spee
 
 /**
  * At the mark, one step: the clock from the first gun fired at it; each shot fired from far enough that
- * strikes the canvas or the cask, counted once; finished when every cartridge issued is fired and the
- * last shot has fallen.
+ * strikes the canvas or the cask, counted once; finished when every cartridge issued is fired, or the
+ * rounds left in the guns are given up once the powder is gone, and the last shot fired has fallen.
  */
 function judgeMark(m: Mark, p: MarkProgress, t: number, guns: GunnerySeen | null): ExerciseEvent[] {
   const events: ExerciseEvent[] = [];
@@ -451,6 +458,7 @@ function judgeMark(m: Mark, p: MarkProgress, t: number, guns: GunnerySeen | null
   if (guns.powderLeft === 0 && guns.loaded === 0 && guns.inFlight === 0) {
     p.finished = true;
     p.finishT = t;
+    p.kept = guns.kept;
     const elapsed = t - p.startT!;
     events.push({ t, type: "Finished", elapsed, penalties: p.penalties, total: elapsed + p.penalties });
   }
