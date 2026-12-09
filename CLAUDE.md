@@ -156,10 +156,12 @@ entry there, and here change only the line it changes.
   table has no ladder to speak of and he works by eye; in the sham fight's demo script the
   fight runs longer than it did, and the master makes and shortens sail in action (for the
   gunnery work to rule on).
-- **Proposed and not built** (no go-ahead): the first command (`the-first-command.md`, revision 2,
-  2026-12-09: milestone 2's target, decided by the user; a commander's sloop in 1796 closing a
-  scattered French convoy under false colours, its intro, and the shipyard for new classes; eight
-  open questions at its end; phase 1 needs nothing from the UAT); towing, of the cutter or of any vessel
+- **Being built: the first command** (`the-first-command.md`, revision 3, 2026-12-09), milestone
+  2's target: a commander in an Albatross-class brig-sloop in 1796, closing a scattered French
+  convoy under false colours; the intro, the career save, and the shipyard for new classes. Phase 1
+  (the shipyard, fog, colours as state, the career save) is approved and needs nothing from the
+  UAT; phase 2 (the fight) waits for the UAT's fixes. Three questions open, none blocking.
+- **Proposed and not built** (no go-ahead): towing, of the cutter or of any vessel
   (`towing.md`, a sketch; on the roadmap); a second pass over the engine's speed, small savings
   in tests, and another look at the allowances made for a loaded machine (the entry "the test
   suite made quick").

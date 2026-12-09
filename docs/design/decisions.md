@@ -58,6 +58,19 @@ settled questions.
 - **This scenario becomes milestone 2's target,** replacing the French-frigate demo.
 - **Earlier than the novels** (the user): the year is to be in the French Revolutionary War; 1796
   is proposed, with the ship class to suit (the Cruizer class is too late), both open in the plan.
+- **Revision 3 (the user's answers to revision 2):** an Albatross-class brig-sloop in 1796, sixteen
+  32-pounder carronades and two long 6-pounder bow chasers; the 32s too heavy for her, a refit to
+  24s earned by doing well; bow chasers laid on the pitch. Beaten means struck or disabled
+  (foundered: too cut up or too full of water to sail or fight); nothing sinks in this level.
+  Firing under false colours, a warning shot included, gets the captain dismissed the service and
+  the level cannot be won. The two merchants that close the sloop are the dilemma: the normal way
+  (par) keeps the ruse and fights the escorts at carronade range; the smart way takes the two
+  merchants first and beats the escorts at range. The sloop is faster than both escorts. A merchant
+  may strike to a boat. Working up is framed as a training game for an unnamed post captain.
+  **Unit cohesion is the heart of the game:** knowing the officers and people, mutual loyalty and
+  respect, an effective team; the boatswain is a named man who may follow the captain. The sloop's
+  name (*Pelican*'s real 1796 was in the West Indies), the follower's rating, and bringing unit
+  cohesion forward on the roadmap are open in the plan; none blocks its phase 1, which is approved.
 
 ## 2026-12-08 (recalling the boat: R1 to R7)
 
