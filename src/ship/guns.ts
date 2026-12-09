@@ -29,7 +29,12 @@ export interface GunKind {
   train: number;
   /** Time over a round against a long 18-pounder's, the same crew's skill (ESTIMATE). */
   drill: number;
+  /** The gun's weight in hundredweight (112 lb), without its carriage (the-first-command.md, S8). */
+  weightCwt: number;
 }
+
+/** A hundredweight in kilograms: 112 lb. */
+export const CWT = 112 * 0.45359237;
 
 /*
  * Crews (docs/references/gunnery.md, addendum section 6): Falconer's 9 men to an 18-pounder, 7 to a
@@ -43,13 +48,20 @@ export interface GunKind {
  * Douglas's reforms made four points possible; 25, an inference. The carronade the same, unsourced.
  * Drill: a lighter shot and cartridge are handled quicker, and a carronade quickest of all (its quick
  * service was its selling point); the factors are ESTIMATES, the 18-pounder's rates sourced (gun-drill.ts).
+ * Weights (docs/references/first-command-ships.md, section 6): the carronades from Adye, 17 cwt the
+ * 32-pounder and 13 the 24-pounder; the long 9-pounder 26 cwt and the long 6-pounder of 6 ft 16 cwt 2 qr
+ * (Adye 1804, p. 155); the long 18- and 12-pounders 42 and 34 cwt, the usual weights of 9 ft guns of
+ * Blomefield's pattern (ESTIMATE: not in the notes read).
+ * The long 6-pounder (section 6.1): a brig-sloop's bow chaser; five men (Falconer); its drill an
+ * ESTIMATE between the 9-pounder's and a carronade's.
  */
 export const GUN_KINDS: Record<string, GunKind> = {
-  "long-18": { id: "long-18", name: "long 18-pounder", shotLb: 18, carronade: false, crew: 10, elevation: { up: 9, down: 4 }, train: 25, drill: 1 },
-  "long-12": { id: "long-12", name: "long 12-pounder", shotLb: 12, carronade: false, crew: 8, elevation: { up: 9, down: 4 }, train: 25, drill: 0.9 },
-  "long-9": { id: "long-9", name: "long 9-pounder", shotLb: 9, carronade: false, crew: 7, elevation: { up: 9, down: 4 }, train: 25, drill: 0.85 },
-  "carronade-32": { id: "carronade-32", name: "32-pounder carronade", shotLb: 32, carronade: true, crew: 4, elevation: { up: 9, down: 4 }, train: 25, drill: 0.75 },
-  "carronade-24": { id: "carronade-24", name: "24-pounder carronade", shotLb: 24, carronade: true, crew: 4, elevation: { up: 9, down: 4 }, train: 25, drill: 0.7 },
+  "long-18": { id: "long-18", name: "long 18-pounder", shotLb: 18, carronade: false, crew: 10, elevation: { up: 9, down: 4 }, train: 25, drill: 1, weightCwt: 42 },
+  "long-12": { id: "long-12", name: "long 12-pounder", shotLb: 12, carronade: false, crew: 8, elevation: { up: 9, down: 4 }, train: 25, drill: 0.9, weightCwt: 34 },
+  "long-9": { id: "long-9", name: "long 9-pounder", shotLb: 9, carronade: false, crew: 7, elevation: { up: 9, down: 4 }, train: 25, drill: 0.85, weightCwt: 26 },
+  "long-6": { id: "long-6", name: "long 6-pounder", shotLb: 6, carronade: false, crew: 5, elevation: { up: 9, down: 4 }, train: 25, drill: 0.8, weightCwt: 16.5 },
+  "carronade-32": { id: "carronade-32", name: "32-pounder carronade", shotLb: 32, carronade: true, crew: 4, elevation: { up: 9, down: 4 }, train: 25, drill: 0.75, weightCwt: 17 },
+  "carronade-24": { id: "carronade-24", name: "24-pounder carronade", shotLb: 24, carronade: true, crew: 4, elevation: { up: 9, down: 4 }, train: 25, drill: 0.7, weightCwt: 13 },
 };
 
 export interface GunSpec {
@@ -97,6 +109,18 @@ export function armament(runs: readonly GunRun[]): GunSpec[] {
   return out;
 }
 
+/** The weight of a battery (kg), the guns without their carriages. */
+export function armamentMass(guns: readonly GunSpec[]): number {
+  return guns.reduce((sum, g) => sum + gunMass(g), 0);
+}
+
+/** One gun's weight (kg). */
+export function gunMass(g: GunSpec): number {
+  const kind = GUN_KINDS[g.kind];
+  if (!kind) throw new Error(`unknown kind of gun ${g.kind}`);
+  return kind.weightCwt * CWT;
+}
+
 /**
  * The height of a port's sill above the water when she lists `list` degrees (+ to starboard), turning
  * about her centre line at the waterline, with the port at her side (`beam` her breadth, m).
@@ -130,6 +154,9 @@ export const SHOT_NAMES: Record<ShotKind, string> = {
  *   last step is carried on. The 12- and 9-pounder have no figures: the 18-pounder's, a little shorter
  *   for the lighter ball's drag (ESTIMATE).
  * - Carronades: Adye's "Ranges with Carronades, 1798", a twelfth charge, point blank to 5 degrees.
+ * - The long 6-pounder: Griffiths (1856, p. 75) for a 17 cwt gun with 2 lb, point blank to 6 degrees
+ *   (docs/references/first-command-ships.md, 6.1), an upper bound for the 1790s; past 6 degrees the last
+ *   step carried on.
  * - Other shot (Adye's ratios to single round shot at the same elevation and charge): double shot 0.5,
  *   bar or chain 0.8, grape 0.67; canister 0.4 (ESTIMATE).
  * Below the level a gun's shot grazes where its line meets the water, from the gun's height.
@@ -139,6 +166,7 @@ const RANGE_TABLES: Record<string, { points: readonly [number, number][]; scale:
   "long-18": { points: LONG_GRAZE, scale: 1 },
   "long-12": { points: LONG_GRAZE, scale: 0.95 },
   "long-9": { points: LONG_GRAZE, scale: 0.9 },
+  "long-6": { points: [[0, 320], [1, 655], [2, 985], [3, 1238], [4, 1400], [5, 1520], [6, 1610], [10, 1970]], scale: 1 },
   "carronade-32": { points: [[0, 330], [1, 560], [2, 830], [3, 900], [4, 970], [5, 1087], [10, 1672]], scale: 1 },
   "carronade-24": { points: [[0, 300], [1, 500], [2, 780], [3, 870], [4, 920], [5, 1050], [10, 1700]], scale: 1 },
 };
