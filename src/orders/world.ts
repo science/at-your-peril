@@ -705,7 +705,7 @@ const SQUARE_GROUPS = ["fore", "main", "mizzen"] as const;
  * under the master's pilotage, the start crossed, the station taken. Normal auto-pause lets these
  * pass; aggressive auto-pause stops for them as for anything else.
  */
-const ROUTINE_EVENTS = new Set(["SailPlanSet", "ManoeuvreCompleted", "MarkRounded", "GatePassed", "StartCrossed", "StationTaken", "SailShifted", "ClearedForAction", "GunsCastLoose", "GunsRunOut", "GunsSecured", "GunsLoaded", "ShotsFired", "ShotStruck", "BroadsideFell", "CourseMatched", "VesselJudged", "GrapnelThrown", "AlongsidePhase", "SailForSpeed"]);
+const ROUTINE_EVENTS = new Set(["SailPlanSet", "ManoeuvreCompleted", "MarkRounded", "GatePassed", "StartCrossed", "StationTaken", "SailShifted", "ClearedForAction", "GunsCastLoose", "GunsRunOut", "GunsSecured", "GunsLoaded", "ShotsFired", "ShotStruck", "BroadsideFell", "CourseMatched", "VesselJudged", "GrapnelThrown", "AlongsidePhase", "SailForSpeed", "SignalSeen", "RecallAnswered"]);
 /**
  * Orders that end in a settled state the ship simply keeps: sail set, a course steadied on, a tack
  * or wear done, hove to. Orders with an objective (a mark, a distance, the course) end in a decision,
@@ -718,6 +718,9 @@ export function isRoutine(e: GameEvent): boolean {
   if (ROUTINE_EVENTS.has(e.type)) return true;
   // The umpire's view of our fire on her: reported, and the game runs on (gunnery.md, D8).
   if (e.type === "Ruled") return e.data?.ours !== true;
+  // A boat's preparative down: routine while the master or the watch keeps station on her, for they turn where she
+  // turned; with the captain conning, it is the moment he acts on.
+  if (e.type === "SignalExecuted") return e.data?.kept === true;
   // A touch of a vessel meant to be close, short of a hard blow.
   if (e.type === "ContactStarted") return e.data?.meant === true && e.data.how !== "hard";
   if (e.type !== "OrderCompleted") return false;

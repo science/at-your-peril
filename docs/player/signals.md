@@ -52,14 +52,18 @@ anyway, and the rest of his course moves with him.
 
 - **The masthead lookout** sees that a hoist is flying. He does not read it. He hails the deck
   5 to 20 seconds after it flies: "Deck there! The cutter's made a signal." With a glass kept
-  on her he will see a boat's hoist out to about four and a half miles.
+  on her he will see a boat's hoist out to about four and a half miles. His hail does not stop
+  the game under normal auto-pause: the reading follows in seconds.
 - **The signal midshipman** puts his glass on it and reads it, which takes him 10 to 30 seconds
   more. He hoists the answering pendant on his own authority and then reports to you: "Signal
   from the cutter, sir: number 33, alter course in succession, three points to larboard. I have
   answered it." The game stops for this report under normal auto-pause, because you may want to
   act on it.
 - When the preparative comes down he tells you: "The cutter's preparative is down, sir: she
-  alters course." This report does not stop the game.
+  alters course." Under normal auto-pause this report stops the game only when you are conning
+  the ship yourself, because then it is the moment you act on. With the master keeping station
+  on her, or the officer of the watch following her motions, it is printed and the game runs on.
+  Aggressive auto-pause stops for the lookout's hail and the preparative as well.
 
 If the master is keeping station astern of her, or the officer of the watch is following her
 motions, the ship turns where she turned without a word from you. If you are conning the ship

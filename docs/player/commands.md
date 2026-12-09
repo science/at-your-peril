@@ -611,6 +611,8 @@ What you hear:
                               10 to 30 seconds later. He hoists the answering pendant himself.
                               Answered, she turns at her point; if not, she stands on a minute
   Signal midshipman: The cutter's preparative is down, sir: she alters course.
+Under normal auto-pause only the reading stops the game; the preparative stops it too when
+you are conning her yourself. Aggressive auto-pause stops for all three.
 
 When he cannot read her flags he tells you, and why:
   - "her flags blow straight toward us" (or "away from us"). A flag streams down the wind its

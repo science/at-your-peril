@@ -127,7 +127,8 @@ export function stepMidshipman(world: World): GameEvent[] {
       if (h.executed !== undefined && !s.executedSaid) {
         s.executedSaid = true;
         if (signalFor(h.number!)?.kind === "alter-course") {
-          speak("SignalExecuted", 1, { role: "signal-midshipman", vessel: v.id, name: nameOf(world, v.id), read: s.readAt !== undefined });
+          const st = me.crew.station, kept = st?.vessel === v.id && st.mode === "station";
+          speak("SignalExecuted", 1, { role: "signal-midshipman", vessel: v.id, name: nameOf(world, v.id), read: s.readAt !== undefined, ...(kept ? { kept: true } : {}) });
         }
       }
     }

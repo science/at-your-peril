@@ -92,6 +92,20 @@ describe("time controller", () => {
     expect(interrupts(ev("OrderCompleted", 2, { kind: "steer", distanceNm: 3 }), 20, "normal")).toBe(true);
   });
 
+  it("a boat's signal stops normal play once, at the midshipman's reading, not at the lookout's cry or the preparative", () => {
+    for (const rate of [1, 5]) {
+      expect(interrupts(ev("SignalSeen", 1, { role: "lookout" }), rate, "normal")).toBe(false);
+      expect(interrupts(ev("SignalRead", 2, { role: "signal-midshipman" }), rate, "normal")).toBe(true);
+      expect(interrupts(ev("RecallAnswered", 1, { role: "signal-midshipman" }), rate, "normal")).toBe(false);
+      // The preparative down, the master keeping station on her: he turns where she turned, and nothing is asked of the captain.
+      expect(interrupts(ev("SignalExecuted", 1, { kept: true }), rate, "normal")).toBe(false);
+      // The captain conning: it is the moment he acts on.
+      expect(interrupts(ev("SignalExecuted", 1, {}), rate, "normal")).toBe(true);
+      // Aggressive stops for them all.
+      for (const type of ["SignalSeen", "RecallAnswered", "SignalExecuted"]) expect(interrupts(ev(type, 1, { kept: true }), rate, "aggressive"), type).toBe(true);
+    }
+  });
+
   it("aggressive stops after everything worth a line, as auto-pause always did", () => {
     expect(interrupts(ev("SailPlanSet", 1), 1, "aggressive")).toBe(true);
     expect(interrupts(ev("OrderCompleted", 2, { kind: "tack" }), 100, "aggressive")).toBe(true);
