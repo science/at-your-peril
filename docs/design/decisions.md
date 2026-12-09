@@ -34,6 +34,30 @@ settled questions.
 - **Not decided (put to the user):** par's hits are one run of the master's on the same seed, 0 to 6
   of 88, so the hit threshold is mostly luck: the master's own way passes his own par 77% of the
   time. A study of 96 runs is in the handoff log.
+## 2026-12-09 (the first command: the career's first level)
+
+- **The career starts as a commander in a sloop,** the Royal Navy's real first command, not a
+  rated ship (a sixth rate was a post captain's). The ladder is the Navy's; nothing of O'Brian's
+  story is used (`the-first-command.md`).
+- **The first level is a scattered French convoy in open water,** after a gale and in fog, written
+  by the user: a naval gun-brig, an armed lugger and four chasse-marées. No coast, rocks or
+  batteries, which makes it easier to build.
+- **False colours are the level's centre** (the user): the sloop may close under French colours,
+  must hoist her own before firing, and the first lieutenant notices.
+- **Par is both escorts beaten and one merchant taken** (the user). Worse brings disrepute by
+  degrees; better brings accolades, and the first level is generous with them. Taking merchants
+  while leaving the escorts unfought is a stain on reputation, washed out by a later gazetted
+  action.
+- **It is a game of reputation, personal wealth and interest, never a score** (the user). Money is
+  read in pounds in letters; reputation in letters and the *Gazette*.
+- **Working up is a prologue played by another captain,** a post captain who is not the player's
+  character (the user).
+- **The orders come from an invented commander-in-chief of the Channel Fleet,** who takes a share
+  of each prize; Admiralty orders and special service come later with a sound reputation.
+- **The player's name is asked for at the start,** with an invented default.
+- **This scenario becomes milestone 2's target,** replacing the French-frigate demo.
+- **Earlier than the novels** (the user): the year is to be in the French Revolutionary War; 1796
+  is proposed, with the ship class to suit (the Cruizer class is too late), both open in the plan.
 
 ## 2026-12-08 (recalling the boat: R1 to R7)
 

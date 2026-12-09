@@ -97,6 +97,13 @@ Two side threads must finish before the milestone they feed:
 
 ## Milestone 2: two ships and the gun
 
+**Revised 2026-12-09 (the user): milestone 2's target is the career's first level,**
+[`the-first-command.md`](the-first-command.md): a newly made commander in a sloop, 1790s, closing
+a scattered French convoy under false colours in open water, its intro and letters, and the
+shipyard for new vessel classes. It replaces the demo below (a French frigate sighted and fought).
+The work breakdown below is kept for the steps it still names (perception, real damage, the coded
+enemy); the plan is the authority where they differ.
+
 The engine plan's first playable target, engine-plan phase 4, with no AI: a frigate sights a
 stranger, identifies her, manoeuvres for the gauge and fights a gunnery action that ends when
 one side strikes, escapes or loses the light.
