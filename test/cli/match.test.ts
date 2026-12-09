@@ -7,7 +7,7 @@ describe("matches between the captains (the-opposing-captain.md, P8)", () => {
 
   it("plays the coded pairing to its end, with no fouls, and the same each time", () => {
     expect(a.pairing).toBe("coded Apollo v coded Circe");
-    expect(a.ended).not.toBe("unfinished");
+    expect(a.ended).toBe("circe beaten"); // the coded Apollo never loses: seeds 2 to 8 in match-seeds-*.test.ts
     expect(a.fouls).toBe(0);
     expect(a.touches).toBe(0);
     expect(a.sides.every((s) => s.decisions > 0)).toBe(true);
@@ -39,16 +39,4 @@ describe("matches between the captains (the-opposing-captain.md, P8)", () => {
     expect(circe.by.jev).toBeGreaterThan(0);
     expect(apollo.by.jev).toBe(0);
   }, 600_000);
-});
-
-describe("the coded Apollo never loses (captain-by-the-labels.md, L5; the user, 2026-12-08)", () => {
-  // Over twenty seeds she won all twenty, in 58 minutes on average; eight are kept here, one test each.
-  for (let seed = 1; seed <= 8; seed++) {
-    it(`beats the coded Circe at seed ${seed}, with no fouls, inside two hours`, () => {
-      const r = codedMatch({ seed });
-      expect(r.ended).toBe("circe beaten");
-      expect(r.fouls).toBe(0);
-      expect(r.t).toBeLessThan(2 * 3600);
-    }, 600_000);
-  }
 });
