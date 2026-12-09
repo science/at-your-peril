@@ -102,8 +102,15 @@ answers it and reports it to you. When he cannot read her flags he tells you why
 what to do. All of that is on the [Signals](signals.md) page.
 
 At the end of the course he lowers his sails and you are told: "The cutter has lowered her
-sails, sir: she lies to." Her crew hold her with the oars, so she makes no way ahead or astern
-and only drifts slowly to leeward, as your ship does when hove to.
+sails, sir: she lies to, waiting for our signal to come alongside and be hoisted in." Her crew
+hold her with the oars, so she makes no way ahead or astern and only drifts slowly to leeward,
+as your ship does when hove to. She stays there until you recall her.
+
+**The first lieutenant reminds you.** If she has lain waiting for three minutes, in sight and not
+recalled, he says: "The cutter has finished her course and lies waiting for our signal, sir.
+Shall I make her recall?" (within a cable of the ship: "Shall I hail her alongside?"). Answer
+`yes` and the recall is made, exactly as if you had ordered it. Answer `no` and he asks again
+after three minutes, then six, then every twelve.
 
 Once she has cast off she is a vessel in sight: `marks` lists her ("the cutter (our own cutter,
 under sail)") with her bearing and range, and you can name her in an order.
@@ -146,6 +153,11 @@ helm with you and has the master keep her speed. He holds no distance from her: 
 
 - `recall the cutter` (or `call the cutter back`, `call her back`, `recall the boat`).
 
+**Within hail.** If she lies within a cable (about 185 metres) of the ship, no flag is needed. The
+officer of the watch hails her through his speaking trumpet, and she answers at once: "Recall the
+cutter, aye aye, sir. “Cutter ahoy! Come alongside!” She answers the hail, sir." Farther off, the
+recall is a flag signal, as follows.
+
 The recall is a signal like any other. Your signalmen hoist the cutter's own pendant (a long
 tapering flag that stands for her) over a weft (a flag tied in the middle so that it hangs in a
 knot) at the main topgallant masthead, and you hear "Recall the cutter, aye aye, sir. Her
@@ -164,7 +176,14 @@ is, the signal midshipman tells you why.
 A cutter still on her boat rope making sail is within hail, so she is told by voice: her sails
 come down again and no flags are used.
 
-Recalled, she leaves her course, or makes sail again if she was lying to, and comes back to you. A boat
+**A line, when she is close under your lee already.** If, when you recall her, she lies within a
+heaving line's throw (about 25 metres of clear water) of your lee side, abreast of the hull, with
+your ship making no more than two knots, she does not make sail at all. A line is hove to her,
+her bowman takes a turn, and the hands haul her in: "She's close under our lee, sir: they're
+heaving her a line." This is the easy way to recover a boat: heave to just to windward of her and
+let the ship drift down onto her, then recall her.
+
+Otherwise, recalled, she leaves her course, or makes sail again if she was lying to, and comes back to you. A boat
 comes alongside on the lee side, the side sheltered from the wind, and she cannot sail closer
 than about 62 degrees to the wind, so how she comes in depends on how your ship lies:
 
@@ -204,8 +223,11 @@ The master tells you so when you give the order, and what he does depends on who
 - **Hove to already, or with two knots or less.** He says nothing.
 
 If you keep your way on regardless, she stands by about fifty metres out on your lee quarter,
-and you are told once: "The cutter's standing by under our lee, sir: she'll not come alongside
-while we have this way on." She comes in when your way has fallen to a knot and a half.
+and you are told: "The cutter's standing by under our lee, sir: she'll not come alongside
+while we have this way on." She comes in when your way has fallen to a knot and a half. Three
+minutes after she began to stand by the master asks again: "The cutter's still standing by under
+our lee, sir: we have three knots of way on. Shall we heave to, sir?" A `no` puts it off for
+three minutes, then six, then twelve.
 
 Only your speed ahead or astern counts as way. A ship hove to drifts sideways, to leeward, and
 that does no harm: the cutter's officer steers for where you will be.
@@ -213,6 +235,16 @@ It is also why she always comes to your lee side. The ship has far more side for
 push on than the boat has, so she drifts down onto a boat under her lee, holds her against the
 side and shelters her from the sea. A boat on the windward side would be left behind, with the
 waves breaking on her.
+
+**She comes to you.** A boat away is not hoisted in, laid aboard or grappled where she lies. If you
+order `hoist in the cutter` while she is away, the first lieutenant says "The cutter's not
+alongside, sir. Shall I make her recall?". To `lay us alongside the cutter` or `grapple the
+cutter` he says "We don't lay our own boat aboard, sir: she comes to us." and offers the same.
+`yes` makes the recall.
+
+**A gentle touch is no foul.** From the moment you order the recall, a touch between the ship and
+the boat at a knot and a half or less is part of recovering her, even before she has read the
+signal, and costs nothing in an exercise. A harder blow is still running foul of her.
 
 Recalled from a cable or two off she is alongside in two to five minutes. From three or four
 cables to leeward it takes her five to seventeen minutes, most of it beating back up to you.

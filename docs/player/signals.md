@@ -166,8 +166,10 @@ masthead and take the hands 10 to 20 seconds to send up.
 
 ## The recall
 
-`recall the cutter` hoists her pendant over the weft at your main topgallant masthead. Her
-midshipman reads your flags by the same rules, from his side:
+`recall the cutter` hoists her pendant over the weft at your main topgallant masthead. Within a
+cable of the ship no flag goes up: she is hailed and answers at once (see
+[The ship's boats](boats.md)). Farther off, her midshipman reads your flags by the same rules,
+from his side:
 
 - He sees the hoist 5 to 20 seconds after it flies, if he is within about 1.7 nautical miles
   (the distance at which a ship's six-foot flag is noticed by eye).

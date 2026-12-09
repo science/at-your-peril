@@ -181,7 +181,7 @@ describe("away the cutter", () => {
     const lying = of(events, "BoatLyingTo");
     expect(lying).toHaveLength(1);
     expect(lying[0]!.significance).toBe(2);
-    expect(eventText(lying[0]!, w)).toBe("The cutter has lowered her sails, sir: she lies to.");
+    expect(eventText(lying[0]!, w)).toBe("The cutter has lowered her sails, sir: she lies to, waiting for our signal to come alongside and be hoisted in.");
     sail(w, 60);
     const boat = boatVessel(w)!;
     expect(Object.values(boat.ship.sails).some((s) => isSet(s))).toBe(false);

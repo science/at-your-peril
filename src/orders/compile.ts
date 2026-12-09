@@ -16,8 +16,11 @@ import type { StationAt } from "../crew/station.ts";
 import type { StationPart, StationPosition } from "./directive.ts";
 import { CABLE } from "../core/units.ts";
 import { bearingTo, rangeTo } from "../core/relative.ts";
+import { boatOfficerOf } from "./boat-officer.ts";
+import { offerRecall } from "./officers.ts";
 
-export type Compiled = { specs: OrderSpec[] } | { belay: true } | { ask: AskAbout } | { error: string };
+/** `offered`: an officer has put a question to the captain in place of the order (world.officers.inquiry). */
+export type Compiled = { specs: OrderSpec[] } | { belay: true } | { ask: AskAbout } | { error: string } | { offered: true };
 
 export function compileDirective(world: World, d: Directive): Compiled {
   if (d.intent.kind === "belay") return d.then ? { error: BELAY_IN_SEQUENCE } : { belay: true };
@@ -27,18 +30,20 @@ export function compileDirective(world: World, d: Directive): Compiled {
   for (let step: Directive | undefined = d; step; step = step.then) {
     const spec = compileIntent(world, step.intent);
     if (typeof spec === "string") return { error: spec };
+    if ("offered" in spec) return spec;
     specs.push(...(Array.isArray(spec) ? spec : [spec]));
   }
   return { specs };
 }
 
 const BELAY_IN_SEQUENCE = "Belay what, sir? Give me the orders without it.";
+export const OWN_BOAT = "We don't lay our own boat aboard, sir: she comes to us.";
 const QUESTION_IN_SEQUENCE = "One thing at a time, sir: ask me, or give me the orders.";
 
 /** One intent's order; or two given together (a sail order and the helm order it runs alongside); or the officer's refusal. */
-function compileIntent(world: World, i: Intent): OrderSpec | OrderSpec[] | string {
+function compileIntent(world: World, i: Intent): OrderSpec | OrderSpec[] | string | { offered: true } {
   const named = (id: string) => world.objects.find((o) => o.id === id)?.name ?? trackedVessel(world, id)?.name ?? null;
-  const unseen = (id: string) => `I see no ${id} hereabouts, sir.`;
+  const unseen = (id: string) => `I see no ${id.replace(/-/g, " ")} hereabouts, sir.`; // an id in words: "first-cutter" is the first cutter
   switch (i.kind) {
     case "steer": {
       const heading = resolveCourse(world, i.course);
@@ -99,6 +104,8 @@ function compileIntent(world: World, i: Intent): OrderSpec | OrderSpec[] | strin
     }
     case "lay-aboard": {
       const o = world.objects.find((x) => x.id === i.target);
+      // Our own boat is not laid aboard: she comes to us, and the first lieutenant offers to recall her (recalling-the-boat.md, R7).
+      if (!o && boatOfficerOf(world.ships.find((v) => v.id === i.target))) return offerRecall(world, i.target, "own-boat") ? { offered: true } : OWN_BOAT;
       if (!o) return unseen(i.target);
       if (!o.motion) return `${o.name.charAt(0).toUpperCase()}${o.name.slice(1)} is no vessel to lay aboard, sir.`;
       // "On her weather side": hers by the wind as it blows now on the course she steers.

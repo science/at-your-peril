@@ -11,7 +11,8 @@ import { boardersAway, castOff, grapple, type DeckAnswer } from "../orders/grapn
 import type { World } from "../orders/world.ts";
 import type { DeckIntent } from "../orders/directive.ts";
 import { atQuarters, beatRetreat, beatToQuarters, clearedForAction, clearingLeft, type QuartersAnswer } from "../orders/quarters.ts";
-import { askAback, askHookOn, offerRoundTo, offerQuarters, offerQuartersToFire, offerRunOut, wayAtRecall } from "../orders/officers.ts";
+import { askAback, askHookOn, offerRecall, offerRoundTo, offerQuarters, offerQuartersToFire, offerRunOut, wayAtRecall } from "../orders/officers.ts";
+import { OWN_BOAT } from "../orders/compile.ts";
 import { boatAlongside, boatInPlace, boatName, hoistIn, hoistOut, type HoistAnswer } from "../orders/boats.ts";
 import { awayBoat, officerOf, recallBoat } from "../orders/boat-officer.ts";
 import { answerOrder, askRepeat } from "../orders/signals.ts";
@@ -73,6 +74,8 @@ function makeOf(world: World, id: string): string {
 }
 
 export const list = (names: string[]) => (names.length > 1 ? `${names.slice(0, -1).join(", ")} and ${names.at(-1)}` : names[0]!);
+/** The first lieutenant's question, just put (world.officers.inquiry), with his name. */
+const lieutenantAsks = (world: World) => `${ROLE_NAMES["first-lieutenant"]}: ${inquiryWords(world.officers.inquiry!, world)}`;
 const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 const GRAPPLE_SAYS: Record<string, string> = {
@@ -126,7 +129,8 @@ function hoistAnswer(world: World, way: "out" | "in", id: string): string[] {
       case "in hand": return ["The hands are at the tackles already, sir."];
       case "not stowed": return [`The ${name}'s in the water already, sir.`];
       case "not afloat": return [`The ${name}'s on the booms, sir.`];
-      case "not alongside": return [`The ${name}'s not alongside, sir.`];
+      // Away from the ship: the first lieutenant offers to recall her (recalling-the-boat.md, R7).
+      case "not alongside": return [offerRecall(world, id, "not-alongside") ? lieutenantAsks(world) : `The ${name}'s not alongside, sir.`];
       case "making sail": return [`The ${name}'s making sail to go away, sir: recall her first.`];
       case "blowing too hard": return ["It's blowing too hard to hoist a boat, sir: I'd not answer for her."];
     }
@@ -269,6 +273,8 @@ function fireAnswer(world: World, how: "as-they-bear" | "broadside", side?: GunS
 /** Carry out an order on deck and answer it (docs/design/every-order-understood.md, O3: read by the parser, answered here). */
 export function carryOutDeck(world: World, order: DeckIntent): string[] {
   if (order.kind === "make-of") return [makeOf(world, order.vessel)];
+  // Our own boat is not grappled: she comes to us (recalling-the-boat.md, R7).
+  if (order.kind === "grapple" && order.boat) return [offerRecall(world, order.boat, "own-boat") ? lieutenantAsks(world) : OWN_BOAT];
   if (order.kind === "grapple") return answer(grapple(world), "Grapnels away, sir!", GRAPPLE_SAYS);
   if (order.kind === "boarders" && order.what === "away") {
     const r = boardersAway(world);

@@ -225,9 +225,6 @@ work" below, D7 to D11 in the log's entry of 2026-12-07.
 
 ## Waiting on the user
 
-- **Recalling the boat** (`recalling-the-boat.md`): R1 to R3 approved 2026-12-08; R4 to R7 (the hail,
-  the line, the touch, the answers) proposed; and approval for the re-record of Jev and the model.
-
 - **Whether par should be hidden where it is shown today** (`course`, the master's words at the
   finish, the guide's page on the trials). The user said par "can be an undisclosed number for
   now"; nothing new discloses it, and what was there was left.
@@ -304,6 +301,23 @@ work" below, D7 to D11 in the log's entry of 2026-12-07.
   character by the day on the board. Tests: `test/exercise/par-again.test.ts` (seed 13),
   `sham-fight.test.ts`.
 
+- **Built 2026-12-08 (recalling the boat, `recalling-the-boat.md`, R1 to R7; its "As built" says
+  how each came out):** `BoatLyingTo`'s words (`src/present/text.ts`); the first lieutenant's
+  `boat-waiting` and the master's `way-on-for-boat` seen again while she stands by, both in
+  `boatChecks` (`src/orders/officers.ts`, `BOAT_WAITING`), with a kind's own `reask` in
+  `FindingSpec` (`src/orders/findings.ts`); `offerRecall` for R7; the `recall-boat` order
+  (`src/orders/types.ts`, done at once in `issueOrder`, carried out by the session as the deck
+  order); the hail (`HAIL`, `recalled`, `RecallAnswer.hailed`), the line (`inReachOfALine`,
+  `takeLine`), `meantClose` from the order and `standingSince`, all in
+  `src/orders/boat-officer.ts`; a meant touch at or under `HARD_KN` passed over in `judgeLead`
+  (`src/exercise/exercise.ts`, `Blow.meant`); `Compiled`'s `offered` and `OWN_BOAT`
+  (`src/orders/compile.ts`); the grapple intent's `boat` and `GRAPPLE_FRAMES`, and "take in" for
+  hoisting in (`src/command/deck-lexicon.ts`). Tests: `test/cli/recalling-the-boat.test.ts`,
+  `test/orders/recalling-the-boat.test.ts`, `test/exercise/leading.test.ts`; the fixture
+  `cutterLyingBy` in `test/orders/support.ts`. **The re-record** of Jev and the model with "what
+  was her signal?" was made first (approved; about 33 cents by the call counts). **Found:** R6
+  forgives a firm touch too (up to a knot and a half), not only a gentle one, by the meant-touch
+  rule as it stood; the user asked for gentle and has been told.
 - **Built 2026-12-08 (following the cutter, from the user's UAT):** **The stops:** `SignalSeen`
   and `RecallAnswered` are in `ROUTINE_EVENTS` (`src/orders/world.ts`); `SignalExecuted` carries
   `kept: true` when our ship keeps station on that vessel (`src/orders/midshipman.ts`) and
@@ -318,7 +332,7 @@ work" below, D7 to D11 in the log's entry of 2026-12-07.
   `src/command/deck-lexicon.ts`. **Not done:** the live re-record of Jev and the model for the
   new lines (waiting on the user's approval; offline the lexicon reads every new wording).
   **Found:** the cutter, at the end of her course, waits silently for a recall the captain may not
-  know of; the plan is `recalling-the-boat.md` (proposed). The master hove to still lists "keep
+  know of; the plan is `recalling-the-boat.md` (built since, the entry above). The master hove to still lists "keep
   station" as his order in force, and hove to under fourteen sails at seed 1 (not looked into).
 - **Built 2026-12-08 (V1 to V5, `captain-by-the-labels.md`):** its second "As built" says how each
   came out. **The code:** `src/cli/args.ts` (`drawSeed`, `gameSeed`, `seedLine`; `Args.seed` may be

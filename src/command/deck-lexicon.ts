@@ -50,7 +50,9 @@ const BOAT_WORDS: Record<string, string> = {
 };
 /** The ways of ordering a boat out or in, with `*` where her name goes. */
 const HOIST_OUT_FRAMES = ["hoist out *", "hoist * out", "out *", "get * out", "get out *", "lower *", "lower away *", "hoist * over side"];
-const HOIST_IN_FRAMES = ["hoist in *", "hoist * in", "in *", "get * in", "get in *", "hoist * aboard", "hoist * inboard", "recover *"];
+const HOIST_IN_FRAMES = ["hoist in *", "hoist * in", "in *", "get * in", "get in *", "hoist * aboard", "hoist * inboard", "recover *", "take in *", "take * in", "take * aboard"];
+/** Grappling one of our own boats (recalling-the-boat.md, R7): understood, so that the first lieutenant can say she comes to us. */
+const GRAPPLE_FRAMES = ["grapple *", "throw grapnels into *", "heave grapnels into *"];
 /** Sending a boat away under her own officer, and calling her back. */
 const AWAY_FRAMES = ["away *", "* away", "away * lead us", "away * and lead us", "* lead us", "send * away", "send away *", "send * ahead", "send * on ahead", "cast off *"];
 const RECALL_FRAMES = ["recall *", "call * back", "call back *", "bring * back", "bring back *", "* return", "* come back", "* come alongside"];
@@ -299,6 +301,8 @@ export function readDeck(text: string, ctx: ParseContext): DeckIntent | null {
   if (asked) return { kind: "make-of", vessel: asked };
   const words = wordsOf(text), said = words.join(" ");
   if (GRAPPLE_WORDS.includes(said)) return { kind: "grapple" };
+  const grappled = boatIn(said, GRAPPLE_FRAMES);
+  if (grappled) return { kind: "grapple", boat: grappled };
   if (BOARD_WORDS.includes(said)) return { kind: "boarders", what: "away" };
   if (MUSTER_WORDS.includes(said)) return { kind: "boarders", what: "muster" };
   if (CAST_OFF_WORDS.includes(said)) return { kind: "cast-off" };

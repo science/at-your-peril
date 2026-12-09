@@ -79,14 +79,16 @@ describe("R3: the master asks again while she stands by for our way", () => {
     const s = createSession(cutterLyingBy(0, 600));
     say(s, "set topsails");
     say(s, "steer east");
-    until(s, /^$/, 4);
+    expect(say(s, "wait 10")).toMatch(/Shall I make her recall\?/); // R2, and no to it here
+    say(s, "no");
+    say(s, "wait 5");
     expect(toKnots(ours(s.clock.world).ship.u)).toBeGreaterThan(2);
     const offer = say(s, "recall the cutter");
-    expect(offer).toMatch(/will not come alongside with more than two\. Shall we heave to\?/);
+    expect(offer).toMatch(/will not come alongside with more than two\. Shall we heave to, sir\?/);
     say(s, "no");
     expect(until(s, /standing by under our lee/, 15)).toMatch(/The cutter's standing by under our lee, sir/);
     expect(officerOf(s.clock.world)!.standingOff).toBe(true);
-    expect(until(s, /still standing by/, 5)).toMatch(/The cutter's still standing by under our lee, sir: we have [\w ]+ knots? of way on\. Shall we heave to\?/);
+    expect(until(s, /still standing by/, 5)).toMatch(/The cutter's still standing by under our lee, sir: we have [\w ]+ knots? of way on\. Shall we heave to, sir\?/);
   });
 });
 

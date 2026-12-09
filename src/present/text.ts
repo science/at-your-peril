@@ -358,7 +358,7 @@ export function describeEvent(e: GameEvent, world: World): string | null {
     }
     case "BoatHeld": return `The tackles are overhauled, sir: we'll hook on the ${d.name} when the way is off her.`;
     case "BoatAway": return `The ${d.name}'s away, sir.`;
-    case "BoatLyingTo": return `The ${d.name} has lowered her sails, sir: she lies to.`;
+    case "BoatLyingTo": return `The ${d.name} has lowered her sails, sir: she lies to, waiting for our signal to come alongside and be hoisted in.`; // at the end of her course alone (recalling-the-boat.md, R1)
     case "SignalSeen": return `${ROLE_NAMES.lookout}: Deck there! ${cap(String(d.name))}'s made a signal.`;
     case "SignalRead":
       return d.late

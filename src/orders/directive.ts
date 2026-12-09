@@ -114,7 +114,7 @@ export type DeckIntent =
   | { kind: "fire"; how: "as-they-bear" | "broadside"; side?: GunSide; target?: string }
   | { kind: "aim"; aim: Aim }
   | { kind: "cease-fire" }
-  | { kind: "grapple" }
+  | { kind: "grapple"; boat?: string } // `boat`: one of our own boats, named ("grapple the cutter"): not done, and the recall offered (recalling-the-boat.md, R7)
   /** Let go the grapnels. */
   | { kind: "cast-off" }
   /** Boarders away, or the question whether they are mustered ("prepare boarders"). */

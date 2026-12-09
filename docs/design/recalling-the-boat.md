@@ -1,7 +1,8 @@
 # Recalling the boat: the cutter waits for the ship's signal, and the first lieutenant notices
 
-**Status:** R1 to R3 approved (2026-12-08, the user's answers at the end). R4 to R7, added after
-the user's second report the same day, proposed and waiting on the go-ahead.
+**Status:** built (2026-12-08). R1 to R3 approved first, R4 to R7 the same day after the user's
+second report, with R6 narrowed to the user's choice (the answers at the end). "As built" at the
+end says how it came out.
 It follows [`recovering-the-boat.md`](recovering-the-boat.md) (built), which made the officers
 speak of the ship's way when a boat is recalled and hoisted in.
 
@@ -163,12 +164,12 @@ in from there as she does now.
 ### R6. A touch while recovering her is not running foul of her
 
 The boat is "meant to be close" (a gentle or firm touch is told once and the game runs on; a hard
-blow is still running foul, with its 15 minutes) in two more cases:
+blow is still running foul, with its 15 minutes) from the moment the captain orders the recall,
+whether or not her officer has seen it yet, until she is hoisted in. Before, it was only from
+when her officer had read it.
 
-- once our recall or hail has been made, until she is hoisted in (today only from when her
-  officer has read it);
-- while she lies to at the end of her course and our ship is hove to within a cable of her: the
-  captain is plainly recovering her, as the user was.
+Proposed too, and not chosen by the user: the same while she lies to at the end of her course
+and the ship is hove to within a cable of her, with no recall made.
 
 ### R7. The orders a captain reaches for, answered with the way to do it
 
@@ -231,11 +232,57 @@ These are answers to orders already read by the parser, so no new order and no r
    Put as "she lies to, waiting for our signal to come alongside and be hoisted in" ("lies to" is
    the period's phrase for a vessel stopped with her sails down or balanced).
 
-## Questions for the user (R4 to R7)
+## The user's answers on R4 to R7 (2026-12-08)
 
-1. **Go-ahead for R4 to R7?** Recommended: yes, all four, built with R1 to R3.
-2. **The hail's reach (R4):** recommended one cable. Two would cover a ship hove to a little
-   further off, but a trumpet against a force 4 wind is doubtful at that range.
-3. **R6's second case** (a touch with no recall made, the ship hove to within a cable of the
-   boat lying to): recommended yes, as in your game. The stricter choice counts it as meant only
-   once the recall or hail is made.
+"Yes to all points and questions." So R4 to R7 are approved, and the hail reaches one cable.
+On R6: "once the order to recall the cutter is given, regardless of whether the cutter has seen
+it, a touch of gentle force would not count as a foul." So the touch is forgiven from the order
+to recall her, and the second case (hove to near her with no recall made) is not built. The
+re-record with "what was her signal?" was approved in the same message and made before this work.
+
+## As built (2026-12-08)
+
+All seven, test-first. The session tests are `test/cli/recalling-the-boat.test.ts` (what the
+captain hears and what his answers do) and `test/orders/recalling-the-boat.test.ts` (the boat's
+behaviour); the shared fixture `cutterLyingBy(along, out)` in `test/orders/support.ts` puts the
+frigate hove to with the cutter lying to at a given place off her side, the wind from the north,
+her lee side to starboard.
+
+- **R1.** `BoatLyingTo` is said "The cutter has lowered her sails, sir: she lies to, waiting for
+  our signal to come alongside and be hoisted in." The duty `lying-to` is set only at the end of
+  her course, so no second test was needed for a boat lying to for another reason: there is none.
+- **R2.** A new kind of finding, `boat-waiting` (the first lieutenant's, an objective), seen by
+  `boatChecks` in `src/orders/officers.ts`: she lies to, in sight, with no recall ordered
+  (`BoatOfficer.recalled`), for `BOAT_WAITING` (180 s). He offers "Shall I make her recall?", or
+  within hail "Shall I hail her alongside?". A finding's spec may now carry its own `reask`
+  (`FindingSpec.reask` in `src/orders/findings.ts`), read by `reaskWait`: this one and R3's are
+  asked again after 3, 6 and then every 12 minutes, where an objective otherwise is asked once.
+  Yes is a new `OrderSpec`, `recall-boat`, done at once and leaving the orders in force alone;
+  the session carries it out as the deck order "recall the cutter", so the captain hears the same
+  words and the master's offer to heave to as if he had said it.
+- **R3.** `way-on-for-boat` is seen again while she stands by (`BoatOfficer.standingSince`), due
+  three minutes after she began, and said "The cutter's still standing by under our lee, sir: we
+  have N knots of way on. Shall we heave to, sir?".
+- **R4.** `HAIL` is one cable (`src/orders/boat-officer.ts`). Within it `recallBoat` makes no hoist
+  and she obeys at once; the deck says "Recall the cutter, aye aye, sir. “Cutter ahoy! Come
+  alongside!” She answers the hail, sir."
+- **R5.** `inReachOfALine`: clear water to her side between 0 and 25 m (`HEAVE`), abreast the
+  hull, her speed over the ship's under the heaving limit, the ship's way two knots or less. Then
+  `takeLine` puts her on the boat rope under bare poles and she is hauled in; the deck adds
+  "She's close under our lee, sir: they're heaving her a line." The user's case (11 m off the lee
+  side, abreast) is alongside within a minute without making sail.
+- **R6.** `meantClose` is true from `recalled`; the exercise's `judgeLead` passes over a meant
+  touch at or under `HARD_KN` (1.5 knots). Note that this forgives a firm touch as well as a
+  gentle one, as the meant-touch rule already did alongside: the user asked for gentle. A blow
+  over a knot and a half is still running foul, with its fifteen minutes.
+- **R7.** "hoist in the cutter" (and the new "take in the cutter", "take the cutter aboard") while
+  she is away: "The cutter's not alongside, sir. Shall I make her recall?". "lay us alongside the
+  cutter" (compiled, `OWN_BOAT` in `src/orders/compile.ts`, a new `Compiled` result `offered`) and
+  "grapple the cutter" (the grapple intent may now name a boat; the deck lexicon's
+  `GRAPPLE_FRAMES`): "We don't lay our own boat aboard, sir: she comes to us." with the same offer.
+  No offer once she is recalled or returning. An unseen target is said in words: "I see no first
+  cutter hereabouts", not the id. The new phrases are read by the lexicon alone; Jev and the
+  model were not re-recorded for them.
+
+Not done as the breakdown wrote it: no play-through was added to the boat-ahead demo; the session
+tests play the forgotten recall and the yes instead.

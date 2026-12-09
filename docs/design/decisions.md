@@ -3,6 +3,24 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-08 (recalling the boat: R1 to R7)
+
+- **A boat is recovered as the period did it: the ship heaves to and the boat comes to her lee
+  side.** The user asked whether the ship should have to drift down on the boat; it should not,
+  and does not: recalled, the boat sails to the lee side and is hauled in on a line. What was
+  missing was the captain knowing she waited (R1, R2), a hail within a cable (R4), and a line to
+  a boat already under the lee (R5), which is what the user's own recovery needed.
+- **From the order to recall her, a touch is no foul unless it is a hard blow.** The user: "once
+  the order to recall the cutter is given, regardless of whether the cutter has seen it, a touch
+  of gentle force would not count as a foul." Built through the meant-touch rule, which forgives a
+  firm touch too (a knot and a half or less); a touch with no recall made is still a fouling.
+- **The first lieutenant offers the recall after three minutes, and asks again after 3, 6 and 12
+  minutes** (the user: the first lieutenant, three minutes). A kind of finding may now have its own
+  re-ask timing, where its nature would otherwise ask once.
+- **A boat of ours is not laid aboard or grappled, and is not hoisted in where she lies:** each
+  such order is answered "she comes to us" with the offer to recall her, so the captain learns the
+  way to do it from the answer.
+
 ## 2026-12-08 (following the cutter: the user's UAT)
 
 - **A boat's signal stops normal play once, at the midshipman's reading.** The lookout's hail

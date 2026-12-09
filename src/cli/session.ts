@@ -407,6 +407,7 @@ function run(s: Session, typed: string, given: Reply | undefined, escalate: bool
     const directive = others ?? reply.directive;
     const compiled = compileDirective(world, directive);
     if ("error" in compiled) { note(s, { kind: "refused" }); return [...deckSaid, compiled.error]; }
+    if ("offered" in compiled) { note(s, { kind: "refused" }); return [...deckSaid, `${ROLE_NAMES[world.officers.inquiry!.role]}: ${inquiryWords(world.officers.inquiry!, world)}`]; }
     if ("belay" in compiled) { note(s, { kind: "belay" }); return [...deckSaid, ...belayLine(s, { what: "any" })]; }
     if ("ask" in compiled) {
       note(s, { kind: "question" });

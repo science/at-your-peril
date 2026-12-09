@@ -91,7 +91,11 @@ entry there, and here change only the line it changes.
   (`under-way.md`: "get her under way" hands the master the ship until she is under command; a
   course ordered in irons does the same; he offers it when she is stalled under the captain's
   orders, questions a course she cannot lie, asks to brail up the spanker when she gripes, and
-  answers "what would you advise?"; its "As built" has what a re-record costs).
+  answers "what would you advise?"; its "As built" has what a re-record costs); recalling the boat
+  (`recalling-the-boat.md`: the cutter said to wait for our signal, the first lieutenant offering
+  the recall after three minutes, a hail within a cable, a line to a boat already under the lee,
+  a touch from the recall order no foul, and "hoist in", "lay aboard" and "grapple" of our own
+  boat answered with the offer).
 - **Being built:** gunnery (`gunnery.md`): D1 to D8, D10 and D11 are
   built (the roll, the guns and quarter bill, loading, laying and firing, the shot in flight,
   Broke's cask at a mark, the *Circe*, the umpires' rulings, the officers at the guns, and the
@@ -129,9 +133,7 @@ entry there, and here change only the line it changes.
   plan held while nothing changes, and what she learns of the player; the coded Apollo loses about
   one fight in forty, by "unmanageable", which the user keeps as luck: par's fight is then fought
   again with fresh dice, and a lost sham fight offers a rematch).
-- **Waiting on the user:** recalling the boat (`recalling-the-boat.md`: R1 to R3 approved; R4
-  to R7, a hail within a cable, a line to a boat already under the lee, and a recovery touch not
-  a fouling, proposed), and approval to re-record Jev and the model with "what was her signal?". The hoy's intercept: the master's
+- **Waiting on the user:** the hoy's intercept: the master's
   close work was rebuilt eleven ways (2026-12-08) and none landed; which of three ways on is
   the user's to choose (`the-smart-way.md`, "The close work: tried, and not landed"). Whether par should be hidden where it
   is shown today (the user, 2026-12-08: par "can be an undisclosed number for now"; nothing new

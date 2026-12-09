@@ -41,7 +41,9 @@ mark boat, the cutter on the booms, and the Port Admiral's orders on the screen.
    she lowers her sails. If the master has the station he heaves to of his own accord: astern of
    her when he sees her lie to, or where he is when you recall her. If you have the ship and
    more than two knots of way on, he tells you she will not come alongside and offers to heave
-   to.
+   to. If you leave her lying to for three minutes the first lieutenant offers to recall her.
+   Within a cable she is hailed instead of signalled, and lying close under your lee she is hove
+   a line and hauled in without making sail.
 6. **`hoist in the cutter`** when she is reported alongside on her boat rope. With more than a
    knot and a half of way on, the first lieutenant asks whether to wait until it is off her. When "The cutter's
    stowed, sir" comes, the clock stops and the exercise is finished.
@@ -85,8 +87,9 @@ signals. A ship that turns at the same moment as the cutter cuts the corner and 
 - **Running foul of the cutter** while she is away adds fifteen minutes, and it is counted as a
   touch, so the exercise can no longer be highly creditable. The Port Admiral's letter calls it
   the gravest fault. The officer of the watch cries out before a collision as he does for any
-  other. Touching her while she lies alongside on her boat rope, or as she is hauled in, is
-  nothing. Touching the mark boat adds fifteen minutes too.
+  other. From the order to recall her, a touch at a knot and a half or less is part of
+  recovering her and is nothing, even before she has read the recall. Touching her while she
+  lies alongside on her boat rope, or as she is hauled in, is nothing too. Touching the mark boat adds fifteen minutes too.
 - **A signal not answered** costs you the minute she stands on waiting for the answer, and her
   later turning points move with her.
 - **Par is the master's own run** of the whole exercise, from the same start, in the same wind,

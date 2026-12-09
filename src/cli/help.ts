@@ -534,8 +534,7 @@ ${more("officers.md")}`,
     guide: "boats.md",
     body: `THE SHIP'S BOATS
 
-Apollo carries six boats on her booms, amidships. Only the first cutter is in use so far: you
-can hoist her out and in, send her away under her own officer, and recall her.
+Apollo carries six boats on her booms, amidships. Only the first cutter is in use so far.
 
   hoist out the cutter        (or out cutter, get the cutter out, lower the cutter). Six stages,
                               eight minutes for an average crew in a light breeze, then "The
@@ -548,17 +547,16 @@ can hoist her out and in, send her away under her own officer, and recall her.
                               cables, a signal a cable before each turn (help signals), then lies to
   keep station two cables astern of the cutter
                               the master follows in her wake and heaves to astern of her when
-                              she lowers her sails. "follow her motions": the officer of the
-                              watch has the helm instead, a little late (help station)
-  recall the cutter           (or call her back). Her pendant over a weft goes up at the
-                              main in 20 to 40 seconds. She answers, comes back to your lee side
-                              and is hauled in on a line: "The cutter's alongside, sir, on her
-                              boat rope". With over two knots of way on, the master offers to
-                              heave to; keeping station on her, he heaves to of himself
+                              she lowers her sails; or follow her motions (help station)
+  recall the cutter           (or call her back). Within a cable she is hailed and answers at
+                              once; farther off her pendant over a weft goes up at the main.
+                              She sails to your lee side and is hauled in on a line: "The
+                              cutter's alongside, sir, on her boat rope". Lying within a line's
+                              throw of your lee side already, she is hove a line and hauled in.
+                              With over two knots of way on, the master offers to heave to
   status                      names the stage and the minutes left, or what the cutter is about
 
-Heave to first. The danger is the boat in the water alongside with a tackle on her: as she is
-lowered and unhooked, and as she is hooked on again.
+Heave to first: the danger is the boat alongside with a tackle on her, lowered or hooked on.
   - Under a knot and a half of way ahead or astern, in force 4 or less: no danger. Drifting
     sideways, as a ship hove to does, is not way.
   - More way: she may be stove (her planking broken in) against the side. One chance in four at
@@ -573,9 +571,11 @@ How it goes:
     is refused. A well-drilled crew is quicker, a poor one slower.
   - One boat is in the tackles at a time, and the evolution runs to its end once begun. With a
     boat in the tackles, alongside or coming back, the master does not propose more sail.
-  - With more than two knots of way on you she stands by under your lee and comes in when it
-    falls. She comes to the lee side always: the ship drifts down onto her and shelters her.
-  - She reefs as the wind rises: a reef in the main lug in force 5, two reefs in force 6.
+  - With more than two knots of way on she stands by under your lee and comes in when it
+    falls; the master asks again after three minutes. She comes to the lee side always.
+  - She waits for your signal: three minutes lying to at the end of her course and the first
+    lieutenant offers to recall her, again after 3, 6 and 12 minutes. Ordered hoisted in, laid
+    aboard or grappled while away, she comes to us: he offers the same.
 ${more("boats.md")}`,
     examples: { commands: ["hoist out the cutter", "away the cutter", "recall the cutter", "hoist in the cutter", "status", "marks"] },
   },
@@ -625,7 +625,7 @@ Your own signals to her:
 The recall (recall the cutter) is your signal to her: her pendant over a weft, at the main.
   - Her officer sees it 5 to 20 seconds after it flies, within about 1.7 miles, and has read it
     10 to 30 seconds later unless your flags are end-on to him. Then he answers and turns back:
-    "The cutter answers our recall, sir."
+    "The cutter answers our recall, sir." Within a cable no flag goes up: she is hailed.
   - Unanswered after a minute and a half, the midshipman tells you why she cannot read it.
 ${more("signals.md")}`,
     examples: { commands: ["away the cutter", "answer it", "repeat", "what was her signal?", "recall the cutter", "status"], replies: [["yes", "yes"], ["no", "no"]] },
@@ -658,8 +658,9 @@ How it is judged:
     cables of it. It follows her wake round each turn: turn where she turned, not when.
   - Every second out of station while she leads is added to your time. The count begins when
     she has drawn a cable and a half ahead of you, and stops when she lowers her sails.
-  - Running foul of her while she is away adds fifteen minutes: the gravest fault. Touching
-    her alongside on her boat rope is nothing. Touching the mark boat adds fifteen minutes.
+  - Running foul of her while she is away adds fifteen minutes: the gravest fault. From the
+    order to recall her, a touch at a knot and a half or less is nothing, and so is touching
+    her alongside on her boat rope. Touching the mark boat adds fifteen minutes.
   - A signal not answered costs the minute she stands on waiting for it.
   - Par is the master's own run, his own time out of station included. Grades as in help
     trials: at or inside par with nothing touched, highly creditable; within 15 per cent,

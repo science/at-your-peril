@@ -3296,6 +3296,25 @@
       "model": []
     },
     {
+      "id": "grapple-boat",
+      "section": "deck",
+      "status": "active",
+      "canonical": "grapple the cutter",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "grapple",
+          "boat": "first-cutter"
+        }
+      },
+      "lexicon": [
+        "grapple the cutter",
+        "throw the grapnels into the cutter"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
       "id": "cast-off",
       "section": "deck",
       "status": "active",
@@ -3424,6 +3443,8 @@
         "hoist in the cutter",
         "hoist the cutter in",
         "recover the cutter",
+        "take in the cutter",
+        "take the cutter aboard",
         "hoist the cutter aboard",
         "hoist the cutter inboard",
         "get the cutter in",
