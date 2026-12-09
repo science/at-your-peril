@@ -1,0 +1,144 @@
+/**
+ * Albatross class: 18-gun brig-sloop, Sir William Rule's design of 1795; eight built 1795–96 (Pelican,
+ * Kite, Star, Sylph, Swallow, Dispatch, Albatross, Raven). The player's first command
+ * (docs/design/the-first-command.md): a commander's sloop of 1796, armed as built with sixteen
+ * 32-pounder carronades and two long 6-pounder bow chasers.
+ *
+ * Historical figures (threedecks after Winfield, the class and HMS Pelican): gundeck 96 ft 0 in
+ * (Pelican 96 ft 2 in), keel 73 ft 9½ in, breadth 30 ft 6 in (Pelican 30 ft 7¾ in), depth in hold
+ * 12 ft 9 in, 365 to 369 tons burthen; Pelican drew 5 ft 4 in forward and 11 ft 0 in aft as fitted;
+ * complement 121. She is the Cruizer class's forerunner by the same designer: the same breadth,
+ * depth, rig and guns, four feet shorter, so the Cruizer's figures in
+ * docs/references/first-command-ships.md (section 1) are taken for her, scaled by 96/100 in length.
+ *
+ * ESTIMATES (marked where they stand): waterline, draught at sea, displacement, the spars by Steel's
+ * brig rule, every sail's area and centre, the ports' places, the boats. Hydrodynamic and rig
+ * coefficients are CALIBRATION values (src/trials/calibrate.ts `albatross`, ALBATROSS_TARGETS);
+ * change them only by calibrating again.
+ *
+ * Her boom mainsail (Steel: "the main sail ... set in the plane of her keel, and ... extended by a gaff
+ * at the head and a boom at the foot") plays the part a ship's spanker plays, and until the crew name
+ * sails by their role (the-first-command.md, S6) it carries the spanker's id and trim group.
+ */
+import { feet } from "../../core/units.ts";
+import { armament } from "../guns.ts";
+import type { PresetEntry, SailSpec, ShipClass } from "../types.ts";
+import { APOLLO } from "./apollo.ts";
+
+const TOPSAIL_REEFS = [1, 0.85, 0.7, 0.55] as const; // three reef bands, then close-reefed (the Apollo's)
+const COURSE_REEFS = [1, 0.85] as const;
+const NO_REEFS = [1] as const;
+/** Steel's brig's mainsail: three reef bands parallel to the foot, the upper nearly half way up (ESTIMATE as shares). */
+const BOOM_REEFS = [1, 0.8, 0.62, 0.45] as const;
+
+/*
+ * Sails (ESTIMATES, first-command-ships.md, 1.5): the Cruizer's areas by her scaled spars, times 0.95
+ * for the Albatross's shorter hull and masts (Steel's rule gives her main mast 69.6 ft against the
+ * Cruizer's 71.6). Centres fore and aft from Steel's mast positions (the fore mast three twentieths of
+ * her length abaft the stem, the main two thirds), heights from the masts' lengths. Studding sails in
+ * the Apollo's proportions to the sails they extend.
+ */
+const sails: SailSpec[] = [
+  // Fore mast (≈10.3 m forward of midships)
+  { id: "fore-course", name: "fore course", mast: "fore", section: "fore-lower", kind: "square", trim: "fore", area: 119, ceX: 10.3, ceZ: 8.7, reefFactors: COURSE_REEFS },
+  { id: "fore-topsail", name: "fore topsail", mast: "fore", section: "fore-top", kind: "square", trim: "fore", area: 109, ceX: 10.3, ceZ: 17, reefFactors: TOPSAIL_REEFS },
+  { id: "fore-topgallant", name: "fore topgallant", mast: "fore", section: "fore-topgallant", kind: "square", trim: "fore", area: 55, ceX: 10.3, ceZ: 24.3, reefFactors: NO_REEFS },
+  { id: "fore-royal", name: "fore royal", mast: "fore", section: "fore-topgallant", kind: "square", trim: "fore", area: 19, ceX: 10.3, ceZ: 29.2, reefFactors: NO_REEFS },
+  // Main mast (≈4.9 m abaft midships)
+  { id: "main-course", name: "main course", mast: "main", section: "main-lower", kind: "square", trim: "main", area: 128, ceX: -4.9, ceZ: 10.7, reefFactors: COURSE_REEFS },
+  { id: "main-topsail", name: "main topsail", mast: "main", section: "main-top", kind: "square", trim: "main", area: 109, ceX: -4.9, ceZ: 19, reefFactors: TOPSAIL_REEFS },
+  { id: "main-topgallant", name: "main topgallant", mast: "main", section: "main-topgallant", kind: "square", trim: "main", area: 55, ceX: -4.9, ceZ: 26.2, reefFactors: NO_REEFS },
+  { id: "main-royal", name: "main royal", mast: "main", section: "main-topgallant", kind: "square", trim: "main", area: 19, ceX: -4.9, ceZ: 31.1, reefFactors: NO_REEFS },
+  // The boom mainsail, its centre about 6.5 m abaft the main mast
+  { id: "spanker", name: "boom mainsail", mast: "main", section: "main-lower", kind: "fore-aft", trim: "spanker", area: 190, ceX: -11.5, ceZ: 10.2, reefFactors: BOOM_REEFS },
+  // Head sails and staysails
+  { id: "jib", name: "jib", mast: "bowsprit", section: "jibboom", kind: "fore-aft", trim: "head", area: 50, ceX: 17.5, ceZ: 10.5, reefFactors: NO_REEFS },
+  { id: "fore-topmast-staysail", name: "fore topmast staysail", mast: "bowsprit", section: "bowsprit", kind: "fore-aft", trim: "head", area: 35, ceX: 14, ceZ: 9.5, reefFactors: NO_REEFS },
+  { id: "main-staysail", name: "main staysail", mast: "main", section: "main-lower", kind: "fore-aft", trim: "stay", area: 38, ceX: 2.9, ceZ: 9, reefFactors: NO_REEFS },
+  { id: "main-topmast-staysail", name: "main topmast staysail", mast: "main", section: "main-top", kind: "fore-aft", trim: "stay", area: 33, ceX: 2.5, ceZ: 16, reefFactors: NO_REEFS },
+  // Studding sails, each entry the pair
+  { id: "fore-lower-studding", name: "fore lower studding sails", mast: "fore", section: "fore-lower", kind: "square", trim: "fore", area: 85, ceX: 10.3, ceZ: 7.5, reefFactors: NO_REEFS, studding: true },
+  { id: "fore-topmast-studding", name: "fore topmast studding sails", mast: "fore", section: "fore-top", kind: "square", trim: "fore", area: 71, ceX: 10.3, ceZ: 17, reefFactors: NO_REEFS, studding: true },
+  { id: "fore-topgallant-studding", name: "fore topgallant studding sails", mast: "fore", section: "fore-topgallant", kind: "square", trim: "fore", area: 32, ceX: 10.3, ceZ: 24.3, reefFactors: NO_REEFS, studding: true },
+  { id: "main-topmast-studding", name: "main topmast studding sails", mast: "main", section: "main-top", kind: "square", trim: "main", area: 69, ceX: -4.9, ceZ: 19, reefFactors: NO_REEFS, studding: true },
+  { id: "main-topgallant-studding", name: "main topgallant studding sails", mast: "main", section: "main-topgallant", kind: "square", trim: "main", area: 31, ceX: -4.9, ceZ: 26.2, reefFactors: NO_REEFS, studding: true },
+];
+
+const ids = new Set(sails.map((s) => s.id));
+/**
+ * Her sail plans are the Apollo's without the mizzen, so the crew's orders name the same plans: a
+ * brig shortens sail in the same steps (Beaufort's scale), less the mizzen topsail, topgallant and
+ * staysail she does not have.
+ */
+const presets: Record<string, readonly PresetEntry[]> = Object.fromEntries(
+  Object.entries(APOLLO.presets).map(([name, entries]) => [name, entries.filter((e) => ids.has(e.sail))]),
+);
+
+export const ALBATROSS: ShipClass = {
+  id: "albatross",
+  name: "Albatross class (18-gun brig-sloop)",
+  notes: "Sir William Rule, 1795; eight brigs built 1795–96, three of them of fir. A commander's sloop.",
+  sources: [
+    "https://threedecks.org/index.php?display_type=show_class&id=91",
+    "https://threedecks.org/index.php?display_type=show_ship&id=5730 (HMS Pelican, 1795)",
+    "https://en.wikipedia.org/wiki/Albatross-class_brig-sloop",
+    "docs/references/first-command-ships.md (section 1, the Cruizer class, her successor)",
+  ],
+  historical: {
+    designer: "Sir William Rule",
+    designed: 1795,
+    shipsBuilt: 8,
+    gundeckFt: 96,
+    keel: "73 ft 9½ in",
+    beam: "30 ft 6 in",
+    depthInHold: "12 ft 9 in",
+    burthen: "365–369 bm",
+    armament: "16 × 32-pdr carronades; 2 × 6-pdr bow chasers",
+  },
+  guns: 18,
+  complement: 121,
+  // Sixteen 32-pounder carronades on her one flush deck and two long 6-pounders forward (threedecks,
+  // after Winfield). The ports' places are the Cruizer plan's (ten a side, about 9 ft apart, from 6 ft
+  // abaft the stem to 12 ft from the stern) scaled to 96 ft; the long sixes in the foremost ports, as
+  // chasers; the sills 4½ ft above the water, Steel's rule for sloops (ESTIMATES).
+  armament: armament([
+    { deck: "upper", kind: "long-6", each: 1, fore: 12.9, aft: 12.9, sill: feet(4.5) },
+    { deck: "upper", kind: "carronade-32", each: 8, fore: 10.4, aft: -11.1, sill: feet(4.5) },
+  ]),
+  // ESTIMATE (first-command-ships.md, 1.6): a launch on the booms, two cutters at the quarter davits,
+  // a jolly boat. The first cutter sails as the 25 ft cutter class until a smaller boat is built.
+  boats: [
+    { id: "launch", name: "launch", lengthFt: 22 },
+    { id: "first-cutter", name: "first cutter", lengthFt: 21, vessel: "cutter" },
+    { id: "second-cutter", name: "second cutter", lengthFt: 18 },
+    { id: "jolly-boat", name: "jolly boat", lengthFt: 16 },
+  ],
+  hull: {
+    lwl: 26.4, // estimate: the Cruizer's 90 ft waterline for her 100 ft gundeck, scaled to 96
+    beam: feet(30.5),
+    draught: 3.3, // estimate, mean at sea (stored, she floated deeper than Pelican's 5 ft 4 in and 11 ft as fitted)
+    displacement: 400_000, // estimate, kg: by her form (block 0.45 to 0.5) and by the French brigs' ratio to burthen
+    gm: 1.0, // calibration
+    resistanceCoeff: 1082, // calibration (start: the Apollo's by the square of the length)
+    waveCoeff: 50.93,
+    lateralCoeff: 40_700,
+    inducedDrag: 2.012,
+    crossflowCoeff: 53_600,
+    clrX: 1.65, // her plain sail's centre (0.78 m) plus 0.033 of her waterline, as in both frigates: slight weather helm
+    addedMassSurge: 0.06,
+    addedMassSway: 0.8,
+    yawGyration: 8, // the Apollo's by length
+    foulFactor: 1.35,
+    seawayCoeff: 467.9,
+  },
+  // The Apollo's rudder scaled as the Thames's was: its moment by length × draught × length, the yaw
+  // damping by the fourth power of the length.
+  rudder: { maxAngle: 35, rate: 4, coeff: 19_060, yawDamping: 1_030_000, yawDampingQuad: 49_100_000 },
+  rig: { ...APOLLO.rig, windageArea: 40 },
+  // The Apollo's strengths for her fore and main masts, bowsprit and jib-boom: each spar's rating is a
+  // wind at which its own sails load it, so smaller spars carry smaller sails to the same winds.
+  sections: APOLLO.sections.filter((s) => s.mast !== "mizzen"),
+  sails,
+  presets,
+  sailLadder: APOLLO.sailLadder,
+};

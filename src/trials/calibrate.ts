@@ -5,11 +5,12 @@
  * file (e.g. src/ship/classes/apollo.ts).
  */
 import type { ShipClass } from "../ship/types.ts";
+import { ALBATROSS } from "../ship/classes/albatross.ts";
 import { APOLLO } from "../ship/classes/apollo.ts";
 import { CUTTER } from "../ship/classes/cutter.ts";
 import { THAMES } from "../ship/classes/thames.ts";
 import { measureSteady, type SteadyResult } from "./sea-trials.ts";
-import { CUTTER_TARGETS, FRIGATE_TARGETS, THAMES_TARGETS, type Target } from "./targets.ts";
+import { ALBATROSS_TARGETS, CUTTER_TARGETS, FRIGATE_TARGETS, THAMES_TARGETS, type Target } from "./targets.ts";
 
 interface Param {
   name: string;
@@ -97,10 +98,28 @@ export const CUTTER_PARAMS: Param[] = [
   hullParam("crossflowCoeff", 500, 40_000),
 ];
 
+/**
+ * A brig-sloop's fitted figures: the frigate's, with bounds for a hull a third the size. Her windage
+ * and her resistance can go lower than a frigate's floor, and her stability may be that of a tender
+ * vessel (a metacentric height under a metre).
+ */
+export const SLOOP_PARAMS: Param[] = [
+  PARAMS[0]!,
+  { name: "rig.windageArea", min: 15, max: 300, get: (c) => c.rig.windageArea, set: (c, v) => ({ ...c, rig: { ...c.rig, windageArea: v } }) },
+  hullParam("resistanceCoeff", 300, 4000),
+  hullParam("waveCoeff", 1, 600),
+  hullParam("lateralCoeff", 5_000, 300_000),
+  hullParam("inducedDrag", 0.05, 4),
+  hullParam("gm", 0.5, 2),
+  hullParam("seawayCoeff", 20, 2000),
+  hullParam("crossflowCoeff", 5_000, 300_000),
+];
+
 export const CALIBRATIONS: Record<string, CalibrationSpec> = {
   apollo: { cls: APOLLO, targets: FRIGATE_TARGETS, params: PARAMS, startKn: CALIBRATION_START_KN, polar: { windKn: 19, preset: "plain sail" } },
   cutter: { cls: CUTTER, targets: CUTTER_TARGETS, params: CUTTER_PARAMS, startKn: 3, polar: { windKn: 13.5, preset: "both lugs" } },
   thames: { cls: THAMES, targets: THAMES_TARGETS, params: PARAMS, startKn: CALIBRATION_START_KN, polar: { windKn: 19, preset: "plain sail" } },
+  albatross: { cls: ALBATROSS, targets: ALBATROSS_TARGETS, params: SLOOP_PARAMS, startKn: 5, polar: { windKn: 19, preset: "plain sail" } },
 };
 
 function applyVector(spec: CalibrationSpec, base: ShipClass, x: number[]): ShipClass {

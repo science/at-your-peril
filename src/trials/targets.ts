@@ -95,3 +95,22 @@ export const THAMES_TARGETS: readonly Target[] = FRIGATE_TARGETS.map((t) =>
   t.metric === "speedKn"
     ? { ...t, value: Math.round(t.value * THAMES_SPEED * 100) / 100, tolerance: Math.round(t.tolerance * THAMES_SPEED * 100) / 100 }
     : t);
+
+/** Froude's law again: the Albatross's 96 ft gundeck against the Apollo's 145 ft (about 19% slower). */
+const ALBATROSS_SPEED = Math.sqrt(96 / 145);
+
+/**
+ * Calibration targets for the Albatross class, the player's brig-sloop (the-first-command.md). No
+ * sailing trial of the class survives (docs/references/first-command-ships.md, 1.7), so these are the
+ * heavy frigate's, speeds scaled by Froude's law to her gundeck, as the Thames's were. The note calls
+ * them a floor: the class's successor was reputed a fast sailer, and a brig carried more canvas for
+ * her size than a frigate. Heel is the one figure changed: she was tender (a sharp floor and a large
+ * rig), 13° ± 3 close-hauled in force 5 against the frigate's 11 (ESTIMATE). Leeway is kept.
+ */
+export const ALBATROSS_TARGETS: readonly Target[] = FRIGATE_TARGETS.map((t) => {
+  if (t.metric === "speedKn") {
+    return { ...t, value: Math.round(t.value * ALBATROSS_SPEED * 100) / 100, tolerance: Math.round(t.tolerance * ALBATROSS_SPEED * 100) / 100 };
+  }
+  if (t.metric === "heelDeg") return { ...t, label: "F5 close-hauled heel (tender: a sharp floor, a large rig)", value: 13 };
+  return t;
+});
