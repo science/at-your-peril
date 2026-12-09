@@ -31,7 +31,15 @@ export interface GunKind {
   drill: number;
   /** The gun's weight in hundredweight (112 lb), without its carriage (the-first-command.md, S8). */
   weightCwt: number;
+  /**
+   * The pounds she is named by, in her own nation's pounds, where they differ from `shotLb`: a French
+   * 8-pounder throws a ball of 8 livres, 8 lb 10 oz English (first-command-ships.md, 6.4).
+   */
+  nominalLb?: number;
 }
+
+/** The figure a gun is named by: "a long 8-pounder". */
+export const nominalLb = (kind: GunKind): number => kind.nominalLb ?? kind.shotLb;
 
 /** A hundredweight in kilograms: 112 lb. */
 export const CWT = 112 * 0.45359237;
@@ -60,6 +68,12 @@ export const GUN_KINDS: Record<string, GunKind> = {
   "long-12": { id: "long-12", name: "long 12-pounder", shotLb: 12, carronade: false, crew: 8, elevation: { up: 9, down: 4 }, train: 25, drill: 0.9, weightCwt: 34 },
   "long-9": { id: "long-9", name: "long 9-pounder", shotLb: 9, carronade: false, crew: 7, elevation: { up: 9, down: 4 }, train: 25, drill: 0.85, weightCwt: 26 },
   "long-6": { id: "long-6", name: "long 6-pounder", shotLb: 6, carronade: false, crew: 5, elevation: { up: 9, down: 4 }, train: 25, drill: 0.8, weightCwt: 16.5 },
+  // French long guns (first-command-ships.md, 6.2 and 6.4): balls in English weight by James, "8 lb
+  // 10 oz" and "6 lb 7½ oz"; the long 8 weighs 24 cwt 1 qr (Adye, "French Iron Guns, in English
+  // Weights"). The French 6 was not found: its weight is the 8's by the ball, 18 cwt (ESTIMATE).
+  // Crews, elevation, training and drill as the British guns nearest them.
+  "french-long-8": { id: "french-long-8", name: "French long 8-pounder", shotLb: 8 + 10 / 16, nominalLb: 8, carronade: false, crew: 7, elevation: { up: 9, down: 4 }, train: 25, drill: 0.85, weightCwt: 24.25 },
+  "french-long-6": { id: "french-long-6", name: "French long 6-pounder", shotLb: 6 + 7.5 / 16, nominalLb: 6, carronade: false, crew: 5, elevation: { up: 9, down: 4 }, train: 25, drill: 0.8, weightCwt: 18 },
   "carronade-32": { id: "carronade-32", name: "32-pounder carronade", shotLb: 32, carronade: true, crew: 4, elevation: { up: 9, down: 4 }, train: 25, drill: 0.75, weightCwt: 17 },
   "carronade-24": { id: "carronade-24", name: "24-pounder carronade", shotLb: 24, carronade: true, crew: 4, elevation: { up: 9, down: 4 }, train: 25, drill: 0.7, weightCwt: 13 },
 };
@@ -162,11 +176,16 @@ export const SHOT_NAMES: Record<ShotKind, string> = {
  * Below the level a gun's shot grazes where its line meets the water, from the gun's height.
  */
 const LONG_GRAZE: readonly [number, number][] = [[0, 400], [2, 1200], [4, 1600], [7, 2150], [10, 2700]];
+const LONG_6_GRAZE: readonly [number, number][] = [[0, 320], [1, 655], [2, 985], [3, 1238], [4, 1400], [5, 1520], [6, 1610], [10, 1970]];
 const RANGE_TABLES: Record<string, { points: readonly [number, number][]; scale: number }> = {
   "long-18": { points: LONG_GRAZE, scale: 1 },
   "long-12": { points: LONG_GRAZE, scale: 0.95 },
   "long-9": { points: LONG_GRAZE, scale: 0.9 },
-  "long-6": { points: [[0, 320], [1, 655], [2, 985], [3, 1238], [4, 1400], [5, 1520], [6, 1610], [10, 1970]], scale: 1 },
+  "long-6": { points: LONG_6_GRAZE, scale: 1 },
+  // No French navy table was found (first-command-ships.md, 6.2): the 8 ranges as the British long 9,
+  // its ball 8.6 lb against 9; the 6 as the British long 6 (INFERENCE).
+  "french-long-8": { points: LONG_GRAZE, scale: 0.9 },
+  "french-long-6": { points: LONG_6_GRAZE, scale: 1 },
   "carronade-32": { points: [[0, 330], [1, 560], [2, 830], [3, 900], [4, 970], [5, 1087], [10, 1672]], scale: 1 },
   "carronade-24": { points: [[0, 300], [1, 500], [2, 780], [3, 870], [4, 920], [5, 1050], [10, 1700]], scale: 1 },
 };

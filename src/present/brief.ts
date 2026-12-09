@@ -17,7 +17,7 @@ import { lookOf, type Captain, type Decision, type Look, type PlanKind, type Str
 import { gunsOf } from "../orders/guns.ts";
 import { menOut, rulingsOf } from "../orders/rulings.ts";
 import { broadsideAt, reachOf, type RangeBand } from "../orders/tactics.ts";
-import { GUN_KINDS } from "../ship/guns.ts";
+import { GUN_KINDS, nominalLb } from "../ship/guns.ts";
 import { presetSet } from "../ship/ship.ts";
 import type { ShipClass } from "../ship/types.ts";
 import type { Vessel, World } from "../orders/world.ts";
@@ -97,7 +97,7 @@ const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 function longGuns(cls: ShipClass): string {
   const kinds = (cls.armament ?? []).map((g) => GUN_KINDS[g.kind]!).filter((k) => !k.carronade);
   const top = kinds.sort((a, b) => b.shotLb - a.shotLb)[0];
-  return top ? `${numberWords(top.shotLb)}-pounders` : "guns";
+  return top ? `${numberWords(nominalLb(top))}-pounders` : "guns";
 }
 const hasCarronades = (cls: ShipClass) => (cls.armament ?? []).some((g) => GUN_KINDS[g.kind]!.carronade);
 
