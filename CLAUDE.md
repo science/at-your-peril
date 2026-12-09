@@ -139,7 +139,9 @@ entry there, and here change only the line it changes.
   table has no ladder to speak of and he works by eye; in the sham fight's demo script the
   fight runs longer than it did, and the master makes and shortens sail in action (for the
   gunnery work to rule on).
-- **Proposed and not built** (no go-ahead): towing, of the cutter or of any vessel
+- **Proposed and not built** (no go-ahead): the coded captain by the labels
+  (`captain-by-the-labels.md`: the coded rules rewritten to follow the labelled corpus, which they
+  match 47%; three questions for the user); towing, of the cutter or of any vessel
   (`towing.md`, a sketch; on the roadmap); a second pass over the engine's speed, small savings
   in tests, and another look at the allowances made for a loaded machine (the entry "the test
   suite made quick").

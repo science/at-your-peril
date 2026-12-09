@@ -1,0 +1,182 @@
+# The coded captain by the labels
+
+Proposed 2026-12-08, not built. The coded rules that command both ships in a sham fight
+(`src/orders/captain-rules.ts`) are rewritten to follow the user's labels on the opposing
+captain's corpus (`test/fixtures/captain/situations.jsonl`, 364 situations). Those rules play the
+*Circe* offline, decide whenever Jev or Claude has not answered, and fight the coded matches. They
+also fight par: the master and first lieutenant's own sham fight is the coded Apollo against the
+coded *Circe*.
+
+## Why
+
+The user labelled nine situations and gave three principles for the rest:
+
+1. A ship whose gun crews are worse than the enemy's closes, to reduce her disadvantage.
+   1b. The other way about: the better-gunned ship opens the range, to keep her advantage.
+2. With equal or better odds, keep the weather gauge and the distance, to keep control of the
+   engagement.
+3. Trade the weather gauge for a rake when the chance comes, and for coming in close on the lee
+   side with planking still healthy.
+
+From the principles and four answers on the doubtful groups (2026-12-08), Claude labelled the
+other 355. Each of those labels carries a note saying so and why. The answers were these:
+- The Apollo to leeward or level keeps the distance and engages at long range.
+- At long range with the gauge, an eager captain engages abeam and a careful one stands off.
+- A *Circe* badly hurt, with the Apollo hardly touched, hauls off.
+- An Apollo within carronade range of a *Circe* that is nearly beaten stays and finishes her.
+
+The coded rules agree with only 171 of the 364 labels (47%).
+
+## What the rules do now, and why they disagree
+
+- **The Apollo closes.** `wantsClose` asks whether a ship does better close in or at long range.
+  Believing the *Circe*'s people smart, the Apollo works out that she does better close in (1.44
+  against 1.26), because her carronades add to her broadside there: 476 lb against the *Circe*'s
+  300 lb. So she closes, though she is already ahead at long range. The labels keep the range.
+  This one function accounts for most of the disagreement, 63 situations, because the routines
+  steer `close` and `engage-abeam` to the range it chooses (`bestRange`).
+- **At long range the Apollo stands off** (33 situations). The labels say engage-abeam, for an
+  eager captain.
+- **Inside carronade range the Apollo stays** (22 situations). The labels haul off.
+- **The careful *Circe* plays by temperament.** She takes the weather gauge as her strategy, works
+  to windward, and stands off when hurt (about 50 situations). The labels have her close, like the
+  eager captain, because her crew is raw. That was Claude's judgement, not yet confirmed by the
+  user (question 1).
+- **"She is raking us" by the reason alone.** A decision raised because she is raking us (or a
+  raking chance) is sometimes answered as if she were not, because the alarm and the rules test it
+  differently. The labels read the reason.
+
+## The rules proposed
+
+Each reads the same facts the rules read now. In order, the first that applies decides:
+
+1. **Too close, or about to be,** inside the half-cable limit: haul off (as now).
+2. **A raking chance,** by the facts or by the reason the decision was raised: rake.
+3. **She rakes us or is about to,** by the facts or by the reason: bring the broadside to bear,
+   else haul off.
+4. **Whether to fight close** is decided by the odds at long range alone: each broadside that
+   carries at 900 m, weighed by how well its people lay their guns (his own, and what he believes
+   of hers). Under 1, he is the worse off at long range and closes (principle 1). At 1 or over, he
+   keeps the range (1b and 2). The *Circe* scores 0.24 to 0.62, whatever she believes; the Apollo
+   1.26 believing her smart, 3.23 believing her raw.
+5. **A ship that closes:**
+   - badly hurt (a fifth of her people out of action, the "great part" of the brief) with the
+     enemy hardly touched (under 8%): haul off;
+   - within carronade range: engage abeam;
+   - else: close.
+6. **A ship that keeps the range:**
+   - within carronade range: haul off, unless the enemy is nearly beaten (a fifth of her people
+     out), when he engages abeam to finish her;
+   - else: engage abeam if eager, stand off if careful.
+7. **His strategy:** close, if he means to close. Otherwise the weather gauge if he holds it, and
+   if he does not, fight from leeward. Temperament no longer decides it.
+
+What goes: choosing the weather-gauge plan at all (no label asks for it), and the careful captain
+standing off when worse hurt (replaced by 5).
+
+## What a prototype measured (2026-12-08)
+
+The rules above were written into the code temporarily, measured, and taken out again. Nothing of
+it is committed.
+
+- **Against the labels:** 363 of 364 agree. The one that differs is the user's own block 6 (the
+  Apollo hauls off; block 8, nearly the same, engages abeam). For Claude's 355 this agreement is
+  circular: the labels were written from the same principles, so it shows that the principles can
+  be put into code from the facts a captain sees, not that they are right. The independent check
+  is the user's nine: eight agree.
+- **The coded matches** (the coded Apollo against the coded *Circe*, eight seeds; par's fight):
+  - Now: the *Circe* beaten in all 8, in 45 minutes on average; the Apollo loses 21 men on
+    average, the *Circe* 76.
+  - The prototype: the *Circe* beaten in 7, in 73 minutes on average. The Apollo is beaten once,
+    in seed 3, with only 17 men out: not by her losses in men, so most likely by her wheel and
+    braces (to be confirmed in L5). She loses 34 men on average,
+    the *Circe* 72. No fouls, and none unfinished.
+- **The swapped matches** (the crews exchanged): the *Circe* beaten in all 8 (now 6 of 8). With the
+  smart crew she now keeps the range, as principle 1b says she should.
+
+**What the prototype showed, to mend in the building:**
+- **Hauling off can cost a rake.** In seed 3 the Apollo hauled off twice from carronade range; the
+  *Circe* took up raking twice in the last minutes, and the Apollo was ruled beaten with few men
+  lost. The haul-off routine opens the range with the enemy held abaft the beam. Against a ship
+  that closes, that may offer her the stern.
+- **The dance.** The *Circe* closes and the Apollo hauls off, again and again: in seed 1 the Apollo
+  spent 22 minutes hauling off. That is why the fights run half as long again.
+
+## Found while planning, and part of the plan
+
+- **The labels can no longer be replayed in the game.** The corpus was generated before the
+  laying-aback work landed (hoy-fixes, 2026-12-08), and that work changed how every ship heaves to
+  and stops. The same seeds now play different fights from the first time a ship heaves to: of the
+  364 situations, only 89, the early ones, replay in the current game. All 364 replay on the source
+  as it stood at commit `ba93f74`, where the corpus was generated.
+- **Regenerating the corpus would move the labels onto other situations.** `writeSituations`
+  carries a label by the situation's name (such as `sham-s3-circe-12`), and keeps it if the label
+  is still one of the options. After a change to the game, that name may mark a different moment of
+  a different fight. Regenerating it now would attach most labels to the wrong situations, with no
+  warning.
+- **The corpus records the rules' answer when a decision is raised;** the fight acts on their
+  answer when it falls due, 10 or 30 seconds later, and the two can differ.
+
+## Work breakdown (test-first)
+
+Each step is a red test first, then the code, then `./scripts/test.sh check`, then a landing.
+
+- **L1. The labels kept as a test that does not depend on replaying the game.**
+  - The rules read a plain record of the facts (`RuleFacts`: the range band and range, the gauge,
+    the closest approach, the raking facts, why the decision was raised, the options, his
+    temperament and belief, both ships' long-range odds, both shares of men out of action), made
+    from the captain's look by one function. `codedAnswer` takes that record.
+  - The labelled situations move to a file of their own, `test/fixtures/captain/labelled.jsonl`:
+    each with its brief, its options, its label and note, and its facts. The facts for the present
+    364 are taken once from the source at `ba93f74`, where they replay exactly. The live corpus
+    (`situations.jsonl`, regenerated whenever the game changes) carries no labels.
+  - A test scores the coded rules against `labelled.jsonl` and fails below a floor. At first the
+    floor is the present 47%. L2 to L4 raise it.
+  - `captain-corpus.ts score` prints the score and each disagreement. The paid Jev and Claude runs
+    are over the labelled file, so their answers can be compared with the labels.
+  - `writeSituations` keeps no labels by name any more.
+- **L2. Fight close by the odds at long range.** Tests: the *Circe* against the Apollo closes,
+  whatever she believes; the Apollo keeps the range believing her smart or raw; two equal ships
+  keep the range. `bestRange` follows.
+- **L3. His strategy.** Tests: a ship that closes takes "close" whatever her temperament; one that
+  keeps the range takes the weather gauge when she holds it, and leeward when she does not.
+- **L4. His plan by the seven rules.** One test for each rule. The floor in L1 goes up to 99%.
+- **L5. What play shows.** Measured by the coded and swapped matches over eight seeds, before and
+  after:
+  - Hauling off without offering a rake: open the range with the enemy on the quarter only when she
+    cannot cross the stern within the minute; else bring the broadside to bear first. Test: the
+    seed 3 situation, where she now rakes the Apollo.
+  - The dance: a ship that keeps the range opens it to her long guns' range, not beyond, and then
+    engages abeam there. Test: in a coded match the Apollo spends no more than a few minutes in all
+    hauling off.
+  - Targets, for the user to confirm (question 3): the Apollo wins all eight coded matches; no
+    fouls; none unfinished; the mean fight no longer than about an hour.
+- **L6. Par and the exercise.** Par is the coded fight, so it changes with the rules: its time, its
+  losses, and so the time allowed (half as long again as par, rounded up to the half hour). Also
+  the sham fight's demo test (`test/cli/`), the working-up test, the golden hashes, and the coded
+  matches in `docs/review/`. `docs/player/gunnery.md` and the help say how the *Circe* fights (she
+  hauls off when badly hurt).
+- **L7. The record.** The decision log, the handoff entry, "As built" here, and `CLAUDE.md`.
+
+## Questions for the user
+
+1. **The careful *Circe*: by her crew, or by her temperament?** In the labels she closes like the
+   eager captain, because her crew is raw (principle 1). Temperament then only decides the eager
+   Apollo's engage-abeam against a careful captain's stand-off at long range. This decides 81 of
+   the careful *Circe*'s 118 situations. Recommended: by her crew, as labelled.
+2. **Par follows the new rules.** The master and first lieutenant fight the sham fight as the coded
+   Apollo does, so par becomes the labelled doctrine: as measured, about half as long again, with
+   more men lost. The time allowed grows with it, from an hour or an hour and a half to about two.
+   The player's grade compares losses and powder with par's, so all three marks become easier
+   unless L5 shortens the fight. Recommended: par follows the rules (it is meant to be the fight a
+   capable officer would make), and the sham fight's difficulty is settled with the separate
+   question already open (whether the sham fight should be harder).
+3. **L5's targets:** the Apollo wins all eight coded matches, with no fouls, none unfinished, and
+   a mean fight of about an hour or less. Recommended as written.
+
+## Out of scope
+
+- Jev and Claude as the captain's mind: unchanged, though their paid runs would be made over the
+  labelled file.
+- The *Circe*'s shot and aim (`shotAndAim`, raking fire R5): unchanged.
+- Loadouts, and the first lieutenant recommending them: milestone 2.
