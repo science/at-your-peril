@@ -87,7 +87,11 @@ entry there, and here change only the line it changes.
   "As built" says what differs from the plan and what was not met); recovering the boat
   (`recovering-the-boat.md`: recalled with way on the ship the master offers to heave to, or
   heaves to of himself if he was keeping station on her; ordered in with more than a knot and a
-  half on, the first lieutenant asks whether to wait for the way to come off).
+  half on, the first lieutenant asks whether to wait for the way to come off); under way
+  (`under-way.md`: "get her under way" hands the master the ship until she is under command; a
+  course ordered in irons does the same; he offers it when she is stalled under the captain's
+  orders, questions a course she cannot lie, asks to brail up the spanker when she gripes, and
+  answers "what would you advise?"; its "As built" has what a re-record costs).
 - **Being built:** gunnery (`gunnery.md`): D1 to D8, D10 and D11 are
   built (the roll, the guns and quarter bill, loading, laying and firing, the shot in flight,
   Broke's cask at a mark, the *Circe*, the umpires' rulings, the officers at the guns, and the
@@ -120,7 +124,7 @@ entry there, and here change only the line it changes.
   The coded captain by the labels (`captain-by-the-labels.md`, go-ahead 2026-12-08): the coded
   rules rewritten to follow the labelled corpus (L1 to L7), and a captain who varies and learns the
   player within a fight (V1 to V5).
-- **Waiting on the user:** under way (`under-way.md`, proposed 2026-12-08): "get her under way" hands the master the ship until she is under command, and he offers it when she is stalled under the captain's orders; six questions at its end, then the go-ahead. The hoy's intercept: the master's
+- **Waiting on the user:** the hoy's intercept: the master's
   close work was rebuilt eleven ways (2026-12-08) and none landed; which of three ways on is
   the user's to choose (`the-smart-way.md`, "The close work: tried, and not landed"). Whether par should be hidden where it
   is shown today (the user, 2026-12-08: par "can be an undisclosed number for now"; nothing new
@@ -128,9 +132,7 @@ entry there, and here change only the line it changes.
   `keeping-station.md`; `docs/review/lieutenant-labels.txt` (15 close calls) and
   `docs/review/alongside-wording.txt` (neither blocking); their UAT journals under `journal/`
   are read with `npx tsx src/cli/journal.ts` after a session of play.
-- **Found and not yet mended:** with her jib gone and hard pressed (force 6) she will not keep a
-  close-hauled course: the master boxes her off each time she flies up into the wind, and she
-  makes nothing to windward (`out-of-irons.md`, the last section, with the remedy proposed). Par for following the cutter still varies widely (43 to 55
+- **Found and not yet mended:** par for following the cutter still varies widely (43 to 55
   minutes over eight seeds; the master's own run heaves to when she lies to and recalls her once
   hove to); hove to
   astern of the cutter the frigate can keep 1¼ knots of way, so the recalled cutter is slow to

@@ -1,7 +1,8 @@
 # Under way: the master as the captain's resource when she is stalled
 
-**Status:** proposed (2026-12-08), not built. Waiting on the user's answers to the questions at
-the end and the go-ahead. The paid live re-record in U7 needs the user's approval when it comes.
+**Status:** built (2026-12-08), U1 to U7 and the help and guide of U8, on the user's answers and
+go-ahead (the section "The user's answers" below). "As built", at the end, says how each step
+came out and what differs from the plan.
 
 ## The idea (the user, 2026-12-08)
 
@@ -271,6 +272,20 @@ order goes through the parser". For this plan:
 6. **The paid live re-record** at the end of U7 (Jev and the model, a few dollars): to be asked
    for when the offline work is green.
 
+## The user's answers (2026-12-08)
+
+1. Keep "fill the sails" as it is (the yards trimmed to draw): "Yes - you can keep current
+   meaning."
+2. Where she is left: as recommended, "and it can be simple for a captain so call for a course
+   bearing while in irons and the master takes control of helm and sail to accomplish it."
+3. The offer unasked: "Agree, but it's a noticing, and the captain might be in irons for a
+   reason, so continually bugging him every minute is a problem in some circumstances. I think
+   the noticing system already handles this so this notice event should be in that system."
+4. The jib-gone remedy with the sails the captain's: "Yes, asks first."
+5. "What would you advise?": "Yes build U6 now."
+6. The paid re-record: approved. The user asked what one really costs (the answer is in "As
+   built", U7).
+
 ## Work breakdown (test-first, in order; land after each)
 
 1. **U2's core, offline:** the `under-way` order in the engine, from head to wind and from hove
@@ -287,3 +302,86 @@ order goes through the parser". For this plan:
    then the paid re-record when the user approves it.
 8. **U8:** the help, the player guide, the demo script and its test, the god view's con line.
    The handoff log's entry, this plan's "As built", and the CLAUDE.md line.
+
+## As built (2026-12-08)
+
+**U1 and U2, the order.** `src/crew/under-way.ts` is the master's task (`UnderWayTask` on
+`CrewState.underWay`), stepped from `stepCrew` after any manoeuvre. Its plan each step
+(`planOf`): in irons (her head more than 5° inside close-hauled with no headway, or within 30° of
+the wind: `inIrons`, the one rule used by his work, his offer and a course ordered as she lies) he
+boxes her off onto the chosen tack (`startBoxOff`, which now takes the tack); on the wrong tack he
+wears her once she has a metre a second of way; otherwise he fills every sail and steers. Two
+minutes of boxing off with no progress and he box-hauls her (`startBoxHaul`), once. She is under
+command after thirty seconds held within 10° of her course at a knot and a half or more with less
+than 18° of weather helm (`UnderCommand`); at ten minutes he gives up (`UnderWayFailed`), every
+sail filled and the helm on her heading. The order (`underWayOrder` in `src/orders/orders.ts`)
+refuses at once with a reason (`Order.why`) in a calm (under a knot of wind), fast alongside, with
+a manoeuvre out of irons already in hand, or when she is under command already; otherwise it
+stops the master's other work, sets topsails if no topsail or course is set, and starts the task.
+The tack (`chooseCourse`): the one named; else that of the course named; else the side her head is
+falling toward. Every other order but quarters, the guns and hooking on takes the ship back.
+- The answer to question 2, a course ordered in irons: `underWayOnto` turns "get her under way"
+  followed by a steer into one order with the heading, and turns a plain steer she can lie, given
+  while she is stalled (in irons or with sternway, no manoeuvre, not hove to, not calm), into the
+  same: "W, aye aye, sir. She'll not answer her helm as she lies: I'll box her off onto the
+  starboard tack and fill away and steer W." Ordered when she is already under command, the course
+  is simply steered.
+- The con (`src/orders/con.ts`): both helm and sails are the master's ("under-way") while the
+  task runs; the hand-back stops the game as any other. `underWayAim` (`src/present/con.ts`) says
+  what he will do.
+- Measured: from head to wind in 9 and 18 knots at four seeds each, under command within seven
+  minutes (light air is the slow case); with her jib gone at four seeds, within eleven.
+
+**U3, the offer.** A finding of the master's, `stalled` (`src/orders/findings.ts`), raised in
+`handlingChecks` (`src/orders/officers.ts`) when the captain has the helm and steers a course or
+by the wind, the master has no work in hand, and she is in irons, held inside the wind by a course
+she could not lie when given, or has under a quarter of a knot of way. It waits a minute (its own
+grace) and then follows the noticing system's rules, as the user asked: after a no it is not asked
+again for ten minutes, longer each time. Not raised when she was stopped on purpose: hove to,
+every sail lifting, no topsail or course set (bare poles), a yard aback by order or waiting to be
+backed, a boat of hers away. "Headed" is no longer said of a course that was inside the wind when
+the captain gave it (`Officers.courseLay`); the wind heading her is still "headed".
+
+**U4, a course she cannot lie.** `questionCourse` in `questionOrders`, a finding `cannot-lie`:
+"She'll not lie N, sir: the wind's dead ahead. Full and by on the starboard tack, NW by W, is as
+near as she'll go. Shall I keep her so, sir?" Yes gives full and by on that tack; any other answer
+steers the course as ordered (`regardless`, so it is not asked again). Judged in the mean wind.
+
+**U5, the jib gone.** While the master has the ship he eases her by her helm (`easeHer`): over 18°
+of weather helm for ten seconds the spanker lifts, thirty seconds more and the mizzen topsail; each
+fills again after a minute under 6°, four times sooner with lee helm. With the sails the
+captain's, the finding `griping` asks first (the user's answer 4): "She's griping up, sir, and
+carries her helm hard a-weather. Shall I brail up the spanker, sir?", with a grace of fifteen
+seconds, since she flies up into the wind within the minute. The fault at the end of
+`out-of-irons.md` is mended this way under the master; with the sails the captain's it is his to
+accept.
+
+**U6, "what would you advise?".** A question, not an order (`ask: "advice"`). `adviseCaptain`
+gives the question already put, or the master's most pressing matter with a proposal, asked at
+once without its grace and left open so that "yes" (or "make it so") does it; the game waits on
+it. With the work his, he says what he is about; otherwise "She's doing very well as she is,
+sir."
+
+**U7, the parser.** The intent `under-way` (with a tack) and the question `ask advice` in every
+tier: lexicon frames (`get her under way`, `get us out of irons`, `fill away`, `get way on her`,
+`pay her off`...; `what would you advise`, `what would serve`, `what do you recommend`), Jev's
+verbs `under_way` and `ask_advice`, the model's kinds, fixture lines in each tier. The live
+re-record ran 2026-12-08: 2565 of 2566 lines right. The one wrong was an old line, "take the way
+off her": Jev was already unsure of it, and the model, which before had asked "heave to, or throw
+all aback?", now chose laying all aback. It is now read by the lexicon as heave to.
+- **What the re-record cost,** measured from each answer's token counts (a temporary log, not
+  kept) and the published prices: Claude Opus 5.5, 48 calls, 13,484 input tokens, 6,273 written
+  to the cache, 294,831 read from it, 7,732 output: about $0.30 (output $0.15, cache reads $0.06,
+  input $0.05, cache writes $0.03). Jev, 263 calls, 985,500 input tokens at $0.042 a million,
+  output free: about $0.04. **The whole re-record: about 34 cents.** Most of Claude's input is
+  read from the cache, since the system prompt is the same for every line.
+
+**U8.** The help (`help orders`, `help con`, `help officers`) and the guide (`orders.md`,
+`officers.md`) are written. **Not done:** a REPL demo script of its own (the words are tested
+through the REPL in `test/cli/under-way-words.test.ts`), and nothing new in the god view beyond
+the con line it already shows.
+
+**Tests:** `test/orders/under-way.test.ts` (the order, U1, U2, U5), `test/orders/stalled.test.ts`
+(U3, U4, U5's finding), `test/cli/under-way-words.test.ts` (the words at the REPL, U6).
+Old tests that steered into the wind by chance, to test the parser or the clock, were moved to
+courses she can lie, since the master now questions such a course.

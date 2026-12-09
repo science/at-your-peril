@@ -3,6 +3,22 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-08 (under way: built, on the user's answers)
+
+- **A course ordered while she lies in irons hands the ship to the master to put her on it**
+  (the user: "call for a course bearing while in irons and the master takes control of helm and
+  sail to accomplish it"). Ordered when she can sail, a course inside the wind is questioned
+  first, and "no" steers it as ordered.
+- **His offer when she is stalled is a finding, under the noticing system's rules** (the user:
+  "the captain might be in irons for a reason, so continually bugging him every minute is a
+  problem"): a minute's grace, then ten minutes after a no, doubling. Never when she was stopped
+  on purpose.
+- **With the sails the captain's, the master asks before he brails up the spanker** (the user:
+  "Yes, asks first"); with the ship his, he does it.
+- **"Fill the sails" keeps its meaning** (the yards trimmed to draw); "fill away" is the new order.
+- **A re-record of Jev and the model costs about 34 cents** (measured 2026-12-08, 311 calls):
+  Claude about 30 cents, mostly output and cache reads; Jev about 4.
+
 ## 2026-12-08 (the master as the captain's resource when she is stalled: proposed)
 
 - **The captain stays in charge of what the ship is for; the master is the resource that gets

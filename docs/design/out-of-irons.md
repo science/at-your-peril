@@ -204,7 +204,11 @@ Tests: `test/crew/out-of-irons.test.ts` ("thrown back through the wind", "round 
 sails are left drawing") and `test/orders/sternway.test.ts` ("taken aback with sternway while
 the master has the work").
 
-**Found and not mended: with her jib gone and hard pressed she will not keep a close-hauled
+**Mended 2026-12-08 under the master (`under-way.md`, U5):** while he has the ship he eases her
+by her helm, and with the sails the captain's he asks to brail up the spanker (the finding
+`griping`). The note below is as it was found.
+
+**Found: with her jib gone and hard pressed she will not keep a close-hauled
 course.** In force 6 under topsails, her jib split, the helm hard a-weather does not hold her:
 she flies up into the wind within a minute of coming to, is taken aback, is boxed off, and does
 it again. She is never stuck, and she makes nothing to windward. Before, her fast sternboard

@@ -294,6 +294,21 @@ work" below, D7 to D11 in the log's entry of 2026-12-07.
 
 ## Log (newest first)
 
+- **Built 2026-12-08 (under way, `under-way.md`, U1 to U7 and U8's help):** its "As built" says
+  how each step came out. **The order:** `src/crew/under-way.ts` (`UnderWayTask` on
+  `CrewState.underWay`, `planOf`, `chooseCourse`, `inIrons`, `easeHer`), `startBoxOff(.., onto)`
+  and `startBoxHaul` in `src/crew/manoeuvres.ts`, the events `UnderCommand` and `UnderWayFailed`;
+  `underWayOrder`, `underWayOnto` (a course ordered while stalled becomes the order) and `stalled`
+  in `src/orders/orders.ts`; the con's work "under-way"; `underWayAim` and `underWayReply` for the
+  words. **The officers:** findings `stalled`, `griping` and `cannot-lie`; `handlingChecks`,
+  `questionCourse`, `adviseCaptain` and `Officers.courseLay`/`weatherHelm` in
+  `src/orders/officers.ts`; the REPL's answer to "what would you advise?" (`advice` in
+  `src/cli/session.ts`). **Found:** many tests had steered into the wind by chance; with the
+  master now questioning such a course they were moved to courses she can lie, so a new test
+  that steers inside the wind should expect his question (answer "no" to insist). Light air is
+  the slow case for getting her under way (up to about seven minutes in 9 knots). A re-record
+  of Jev and the model costs about 34 cents (measured). Not done: a demo script of its own.
+
 - **Tried and not landed 2026-12-08 (the master's close work rebuilt, for the hoy's intercept):**
   `the-smart-way.md`, "The close work: tried, and not landed". Eleven variants of
   `src/crew/alongside.ts` (steering by the course made good, his table's ladders, a floor on
