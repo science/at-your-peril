@@ -65,8 +65,18 @@ built.)
     rest of the way round. With her fore topsail and jib split in a light air this takes
     twenty minutes or more. Ten minutes after she missed stays he tells you what he is doing,
     and again every ten to twenty minutes until she is round.
+  - **Through the wind, and coming up into it again.** With her jib gone, or hard pressed, she
+    may pass the wind, be braced round, and then come up into it again going astern. The master
+    boxes her off on the new tack: "Back the head yards! Brail up the spanker! Box her off!" The
+    head yards aback throw her bow off, the main topsail keeps drawing to stop her going astern,
+    and the after sails lift until she is on her course.
 - `wear` (or `wear ship`): turn the other way, the stern through the wind. It takes longer and
   loses ground to leeward, but it always works.
+- Taken aback while the master has the work (sailing the course, beating to a mark), he boxes
+  her off in the same way. When you are conning her yourself he does not: you are told she has
+  sternway, and getting her off the wind is yours to order (`wear` will do it).
+- Sternway is slow. Laid aback she goes astern at under half her speed close-hauled, and never
+  much over three knots.
 - Sternway. A rudder works backwards when she goes astern, and is strained by it. If she gathers
   half a knot of sternway outside a tack or a wear (sails left aback, or pinched up into the
   wind until she stops), the helm is put amidships and you are told: "She has sternway, sir: the

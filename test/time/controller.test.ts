@@ -47,8 +47,11 @@ describe("time controller", () => {
   it("with auto-pause off the clock runs on through events, which are still reported", () => {
     const clock = createClock(frigateAtSea({ heading: 360 - 61.875, speedKn: 6 }), { rate: 1, autoPause: false });
     issueOrder(clock.world, { kind: "beat-to", bearing: 0, distanceNm: 3 });
-    issueOrder(clock.world, { kind: "make-sail", preset: "reefed topsails and topgallants" });
-    scheduleWindChange(clock.world.wind, { at: 1200, over: 120, toSpeed: knots(26) });
+    // Topsails, and the wind rising only to the bottom of force 6: sail she can carry. (Under more, or in
+    // more wind, her jib splits, and with her jib gone she will not keep a close-hauled course: she flies up
+    // into the wind and is boxed off, again and again. Her old, fast sternway hid that; the handoff log has it.)
+    issueOrder(clock.world, { kind: "make-sail", preset: "topsails" });
+    scheduleWindChange(clock.world.wind, { at: 1200, over: 120, toSpeed: knots(22) });
     const r = runUntil(clock, { maxSeconds: 5 * 3600, stopOnCompletion: false, until: () => ours(clock.world).order === null });
     expect(r.reason).toBe("completed");
     expect(r.events.some((e) => e.type === "WindRising")).toBe(true);

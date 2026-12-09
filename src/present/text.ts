@@ -83,6 +83,7 @@ const CALLS: Record<string, string> = {
   "mainsail haul": "Mainsail haul!",
   "let go and haul": "Let go and haul!",
   "pay off": "Back the head yards! Square the after yards! Let her pay off!",
+  "box off": "Back the head yards! Brail up the spanker! Box her off!",
   "fill away": "Brace up the after yards! Sharp up all!",
   "box-haul": "Hard a-lee! Haul off all! Brace all aback!",
   "up helm": "Hands wear ship! Up helm!",

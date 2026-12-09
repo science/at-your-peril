@@ -123,7 +123,9 @@ entry there, and here change only the line it changes.
   `keeping-station.md`; `docs/review/lieutenant-labels.txt` (15 close calls) and
   `docs/review/alongside-wording.txt` (neither blocking); their UAT journals under `journal/`
   are read with `npx tsx src/cli/journal.ts` after a session of play.
-- **Found and not yet mended:** par for following the cutter still varies widely (43 to 55
+- **Found and not yet mended:** with her jib gone and hard pressed (force 6) she will not keep a
+  close-hauled course: the master boxes her off each time she flies up into the wind, and she
+  makes nothing to windward (`out-of-irons.md`, the last section, with the remedy proposed). Par for following the cutter still varies widely (43 to 55
   minutes over eight seeds; the master's own run heaves to when she lies to and recalls her once
   hove to); hove to
   astern of the cutter the frigate can keep 1¼ knots of way, so the recalled cutter is slow to

@@ -48,6 +48,50 @@ describe("with her fore topsail and jib split, in a light air and a swell", () =
   }
 });
 
+describe("thrown back through the wind after \"let go and haul\"", () => {
+  // Found 2026-12-08 when sternway was made slow (laying-aback.md, L7): in force 6 with her jib split, she
+  // passed the wind, was braced round, and came up into it again with sternway. That phase had no way out,
+  // and she swung to and fro across the wind, going astern, for as long as the game ran. (Her old, fast
+  // sternway gave the shifted helm the force to throw her round.) She is now boxed off on the new tack.
+  for (const [windKn, seed] of [[22, 1], [22, 4], [26, 1], [26, 3], [26, 4], [30, 1], [30, 2]] as const) {
+    it(`${windKn} knots of wind, seed ${seed}: under topsails with her jib gone, a tack ends within twenty minutes, with headway and the wind off her bow`, () => {
+      const s = closeHauled({ preset: "topsails", windKn, seed });
+      s.ship.sails.jib!.split = true;
+      s.ship.sails.jib!.stage = "furled";
+      runScenario(s, 120);
+      const m = startTack(s.ship, envOf(s), CLOSE_HAULED);
+      const { events } = runScenario(s, 1200, { manoeuvre: m, until: completed });
+      expect(completed(events), `phases: ${phases(events).join(", ")}; now ${m.phase}`).toBe(true);
+      expect(s.ship.u).toBeGreaterThan(0);
+      expect(Math.abs(twaOf(s))).toBeGreaterThan(CLOSE_HAULED - 20);
+    }, 60_000);
+  }
+});
+
+describe("round at last, her sails are left drawing", () => {
+  // Found 2026-12-08: coming to after lying in irons, the after sails are lifted while she gripes inside her
+  // course. She could be judged round while they still lifted, and they were left so: she then carried the
+  // helm hard over and made nothing to windward for hours.
+  it("whatever the manoeuvre did to get her out of irons, when it is done no sail is left shivering or aback", () => {
+    let seen = 0;
+    for (const [preset, windKn] of [["topsails", 7], ["topsails", 22], ["topsails", 26], ["reefed topsails and topgallants", 26]] as const) {
+      for (let seed = 1; seed <= 6; seed++) {
+        const s = closeHauled({ preset, windKn, seed, ...(windKn === 7 ? { waveHeight: 2.6 } : {}) });
+        s.ship.sails.jib!.split = true;
+        s.ship.sails.jib!.stage = "furled";
+        runScenario(s, 120);
+        const m = startTack(s.ship, envOf(s), CLOSE_HAULED);
+        const { events } = runScenario(s, 2400, { manoeuvre: m, until: completed });
+        if (!completed(events) || !events.some((e) => e.type === "MissedStays")) continue;
+        seen++;
+        const modes = Object.fromEntries(Object.entries(s.ship.trim).map(([g, t]) => [g, t.mode]));
+        expect(modes, `${preset}, ${windKn} knots, seed ${seed}: ${phases(events).join(", ")}`).toEqual({ fore: "auto", main: "auto", mizzen: "auto", head: "auto", stay: "auto", spanker: "auto" });
+      }
+    }
+    expect(seen).toBeGreaterThan(5); // the cases do miss stays
+  }, 120_000);
+});
+
 describe("box-hauling (I3, Hutchinson)", () => {
   it("when she makes no way toward her old tack for two minutes, she is box-hauled: everything aback, a sternboard with the helm a-lee, and round", () => {
     const s = crippled();

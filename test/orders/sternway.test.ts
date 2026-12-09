@@ -3,6 +3,7 @@
  * (the user, 2026-12-08; Boyd: "it is usual to secure the helm amidships").
  */
 import { describe, expect, it } from "vitest";
+import { norm180 } from "../../src/core/angles.ts";
 import { toKnots } from "../../src/core/units.ts";
 import { HELM_AMIDSHIPS_KN } from "../../src/crew/master.ts";
 import { issueOrder } from "../../src/orders/orders.ts";
@@ -58,5 +59,36 @@ describe("the helm in sternway", () => {
     issueOrder(w, { kind: "heave-to" });
     const events = sail(w, 600);
     expect(events.some((e) => e.type === "HelmAmidships")).toBe(false);
+  });
+});
+
+describe("taken aback with sternway while the master has the work", () => {
+  // Found 2026-12-08 when sternway was made slow (laying-aback.md, L7): head to wind, going astern at two
+  // knots with the helm amidships, she lies so for hours. Her old, fast sternway threw her round of itself.
+  /** Head to wind with her jib gone, in a fresh breeze, going astern. */
+  function inIrons() {
+    const w = frigateAtSea({ preset: "topsails", heading: 5, windKn: 22, speedKn: 0 });
+    const me = ours(w);
+    me.ship.sails.jib!.split = true;
+    me.ship.sails.jib!.stage = "furled";
+    me.ship.u = -1;
+    return w;
+  }
+  const sailing = (w: ReturnType<typeof inIrons>) => toKnots(ours(w).ship.u) > 2 && Math.abs(norm180(w.wind.meanDir - ours(w).ship.heading)) > 45;
+
+  it("beating to a mark, he boxes her off, and within ten minutes she is sailing again with the wind off her bow", () => {
+    const w = inIrons();
+    issueOrder(w, { kind: "beat-to", bearing: 0, distanceNm: 3 });
+    const events = sail(w, 600, () => sailing(w));
+    expect(events.some((e) => e.type === "ManoeuvrePhase" && e.data?.phase === "box off")).toBe(true);
+    expect(sailing(w)).toBe(true);
+  });
+
+  it("the captain conning her himself, nothing is done for him: the helm is amidships and he is told", () => {
+    const w = inIrons();
+    issueOrder(w, { kind: "steer", heading: 300 });
+    const events = sail(w, 300);
+    expect(events.some((e) => e.type === "HelmAmidships")).toBe(true);
+    expect(events.some((e) => e.type === "ManoeuvrePhase")).toBe(false);
   });
 });

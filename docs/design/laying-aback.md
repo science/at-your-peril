@@ -681,6 +681,11 @@ number:
   master tacking with her canvas forward gone, where a little sternway in stays helps her head
   round. A ship in stays has under a knot of sternway. There the new rule is within a factor of
   two of the old, and none of the 430 tests of sailing, the crew and the trials moved.
+- **What it uncovered.** Her old sternway of four or five knots had been getting her out of
+  irons by the helm alone. With it slow, a tack with her jib gone could hang for ever, and a
+  ship taken aback lay head to wind for hours. Both are mended (`out-of-irons.md`, "Boxed off
+  on the new tack"). One thing is not: with her jib gone and hard pressed she will not keep a
+  close-hauled course (the same section).
 - **The golden hashes** of all 13 scenarios changed, most by nothing a player would see (a trial
   ends half a second sooner or later); the sham fight ends ten seconds later.
 - **Steering in sternway** (the user's question). The sources above say the rudder works the

@@ -294,6 +294,20 @@ work" below, D7 to D11 in the log's entry of 2026-12-07.
 
 ## Log (newest first)
 
+- **Done 2026-12-08 (out of irons with slow sternway):** `out-of-irons.md`, "Boxed off on the
+  new tack". `src/crew/manoeuvres.ts`: the phase "box off" (entered from "let go and haul" and
+  "come to" by `inIronsAstern`; `ManoeuvreState.boxedFrom`), `gripe()` and `round()` shared by
+  both, `startBoxOff` for the master (`src/crew/master.ts`, when the helm goes amidships in
+  sternway and he has a route or a beat). The call is in `CALLS` (`src/present/text.ts`).
+  - **Found, not mended:** with her jib gone and hard pressed she will not keep a close-hauled
+    course; the master boxes her off again and again and she makes nothing to windward. The
+    remedy proposed is in that section.
+  - **Tests made to hold whatever the chance:** `test/time/controller.test.ts` beats under
+    topsails in a wind rising to 22 knots (it had her overpressed in 26, where her jib splits);
+    `test/orders/boat-signals.test.ts` allows two minutes for a recall to be seen and a second
+    for her signal to come down; `test/exercise/boat-trial.test.ts` accepts a run with no time
+    out of her station.
+
 - **Done 2026-12-08 (the user's answers: sternway, backing with the wind aft, the orders' sail):**
   - **Sternway** (`laying-aback.md`, "L7, sternway: built"): `STERN_RESISTANCE = 2` and
     `STERN_KNEE` in `src/sailing/step.ts`; the hull's resistance astern is

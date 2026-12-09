@@ -7,6 +7,7 @@
  * far across the wind from the mark (a lane either side of the wind's line through it). Once
  * the mark can be fetched on the present tack, steer for it.
  */
+import { norm180 } from "../core/angles.ts";
 import { stepAlongside, type AlongsideTask } from "./alongside.ts";
 import { stepStation, type StationTask } from "./station.ts";
 import { stepMatchCourse, type CourseTask } from "./match-course.ts";
@@ -18,7 +19,7 @@ import type { Env } from "../sailing/step.ts";
 import type { ShipClass, ShipState } from "../ship/types.ts";
 import type { CrewEvent, ManoeuvreKind } from "./events.ts";
 import { createHelm, setHelmOrder, steer, type HelmOrder, type HelmState } from "./helmsman.ts";
-import { startHeaveTo, startTack, startWear, stepManoeuvre, type ManoeuvreState } from "./manoeuvres.ts";
+import { startBoxOff, startHeaveTo, startTack, startWear, stepManoeuvre, type ManoeuvreState } from "./manoeuvres.ts";
 import { stepRoute, windward, type RouteTask } from "./pilot.ts";
 import { createSailHandling, orderSailPlan, stepSailHandling, type SailHandling } from "./sail-handling.ts";
 
@@ -149,6 +150,11 @@ export function stepCrew(crew: CrewState, ship: ShipState, env: Env, dt: number,
     ship.rudderCmd = 0;
     if (!crew.helmAmidships) events.push({ type: "HelmAmidships" });
     crew.helmAmidships = true;
+    // With the work his (a route, or a beat to a mark), the master boxes her off: left so she lies
+    // head to wind going astern, and at a knot or two the helm will not throw her round. Further
+    // off the wind than close-hauled her sails will fill of themselves.
+    const close = crew.weatherliness.closeHauledTwa;
+    if ((crew.route || crew.task?.kind === "beat") && Math.abs(norm180(env.wind.dir - ship.heading)) < close) crew.manoeuvre = startBoxOff(ship, env, close);
   } else crew.helmAmidships = false;
   return events;
 }

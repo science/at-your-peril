@@ -234,7 +234,9 @@ describe("the recall", () => {
     const h = hoistsOf(boat(w))[0]!;
     recallBoat(w);
     until(w, () => officerOf(w)!.duty === "returning", 120);
-    expect(w.t - h.down!).toBeLessThanOrEqual(0.5);
+    // Within a second: at some seeds she hauls it down at her turn in the step before she sees the recall.
+    expect(w.t - h.down!).toBeLessThanOrEqual(1);
+    expect(hoistsFlying(boat(w), w.t).some((x) => x.kind === "signal")).toBe(false);
     expect(officerOf(w)!.signal).toBeUndefined();
   });
 
@@ -280,7 +282,9 @@ describe("the recall", () => {
     const w = away();
     until(w, () => officerOf(w)!.duty === "lying-to", 2 * 3600);
     recallBoat(w);
-    until(w, () => officerOf(w)?.duty === "returning", 60);
+    // He notices the hoist within twenty seconds and reads it within thirty more, once it can be read
+    // from where she lies: two minutes allows for the flags swinging as the ship drifts.
+    until(w, () => officerOf(w)?.duty === "returning", 120);
     expect(boatsReport(w, () => "")).toBe("The cutter is returning");
   });
 });

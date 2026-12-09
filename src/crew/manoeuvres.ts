@@ -8,6 +8,9 @@
  *   yards round, head sheets aft) → steady on the new tack.
  *   If she stops turning short of the wind she has missed stays: back the head yards and
  *   headsails, pay her off on the old tack, and wear instead.
+ *   If, through the wind and braced round, she lies near it with sternway, she is boxed off on
+ *   the new tack (box off): the head yards aback, the main drawing, the after sails lifting. The
+ *   same coming to at the end of a wear, if she flies up into the wind and is taken aback.
  * Wear: up helm (spanker brailed up, mizzen shivered) → gybe as the wind crosses the stern →
  *   come to on the new tack.
  * A boat (a class marked `boat`: fore-and-aft sails, no yards) is tacked and worn more simply:
@@ -79,6 +82,8 @@ export interface ManoeuvreState {
    * was first box-hauled. Undefined in an ordinary manoeuvre.
    */
   inIrons?: number;
+  /** Boxed off on the new tack ("box off"): the phase she was in, to go back to. */
+  boxedFrom?: string;
   /**
    * Heaving to (laying-aback.md, L3). `atOnce`: the yards are backed with everything set, in an
    * emergency or on the captain's word. `haul`: the sails hauled up for it, the courses and whatever
@@ -101,6 +106,8 @@ const READY_ABOUT = 30; // s for an average crew to reach stations for stays
 const HELM_ALEE = 25; // degrees of rudder
 const MAINSAIL_HAUL_AT = 15; // apparent wind this close to the bow (degrees, still on the old side)
 const LET_GO_AT = 20; // apparent wind this far round on the new side
+const BOX_OFF_INSIDE = 35; // degrees off the wind: nearer than this coming to her new course, with sternway, she is boxed off
+const BOXED_CLEAR = 5, BOXED_HOLD = 20; // boxed off: this far (degrees) outside that, and falling off no further for this long (s), she is filled
 const STALL_RATE = 0.1; // deg/s: turning toward the wind slower than this counts as stalled
 const STALL_GRACE = 20; // s into helm's a-lee before the watch starts
 const STALL_LIMIT = 12; // s stalled = missed stays
@@ -180,6 +187,16 @@ export function startTack(ship: ShipState, env: Env, closeHauledTwa: number, boa
 export function goAbout(ship: ShipState, helm: HelmState, cls: ShipClass | undefined, env: Env, closeHauledTwa: number, boat = false): ManoeuvreState {
   if (!cls || chanceOfStaying(ship, helm, cls, env, closeHauledTwa, judgeSeed(ship), boat) >= 0.5) return startTack(ship, env, closeHauledTwa, boat);
   return { ...startWear(ship, env, closeHauledTwa, boat), insteadOfTack: true };
+}
+
+/**
+ * In irons with sternway and no manoeuvre in hand (taken aback, or griping up into the wind with
+ * her head sails gone): she is boxed off onto the tack she lies on, and comes to on it
+ * (laying-aback.md, L7). Thrown onto the other tack meanwhile, she is worn round from there.
+ */
+export function startBoxOff(ship: ShipState, env: Env, closeHauledTwa: number): ManoeuvreState {
+  const lies = sideOf(ship, env);
+  return { ...begin("wear", "box off", ship, env, closeHauledTwa), side: -lies as 1 | -1, targetTwa: lies * closeHauledTwa, boxedFrom: "come to", inIrons: 0 };
 }
 
 /** Begin wearing. `boat`: she is a boat, worn as a boat is. */
@@ -269,6 +286,37 @@ export function stepManoeuvre(m: ManoeuvreState, ship: ShipState, helm: HelmStat
   } else m.settledFor += dt;
 
   const boat = m.boat === true;
+  /** How far off the wind she lies on the tack she is to end on (degrees; negative on the other). */
+  const offNew = twa * Math.sign(m.targetTwa);
+  /**
+   * Coming to her new course she lies near the wind with sternway, and her head is not falling off:
+   * sharp up she will not fill, and the shifted helm has little force at a knot or two astern
+   * (laying-aback.md, L7). She is boxed off on the new tack.
+   */
+  const inIronsAstern = ship.u < -STERNWAY && Math.abs(twa) < BOX_OFF_INSIDE && toDeg(ship.r) * Math.sign(m.targetTwa) >= 0;
+  const boxOff = () => {
+    m.boxedFrom = m.phase;
+    m.inIrons ??= 0;
+    to("box off");
+  };
+  /**
+   * Out of irons, with too little canvas forward to check her, she gripes up inside her course:
+   * the after sails lifted until she falls off to it again.
+   */
+  const gripe = () => {
+    if (m.inIrons === undefined) return;
+    const inside = Math.abs(m.targetTwa) - offNew; // + when she lies closer to the wind than her course
+    if (inside > GRIPE_IN) trim(ship, ["spanker", "mizzen"], "luff");
+    else if (inside < GRIPE_OUT) trim(ship, ["spanker", "mizzen"], "auto");
+  };
+  /**
+   * Round, on her new course: the after sails, if they were lifting, are filled. (Left lifting,
+   * she carried the helm hard over ever after and made nothing to windward.)
+   */
+  const round = () => {
+    if (!boat && m.inIrons !== undefined) trim(ship, ["spanker", "mizzen"], "auto");
+    finish(m, events);
+  };
   /** The phase that ends a tack: her sails trimmed for the new tack. */
   const filling = boat ? "let draw" : "let go and haul";
   switch (m.phase) {
@@ -313,7 +361,30 @@ export function stepManoeuvre(m: ManoeuvreState, ship: ShipState, helm: HelmStat
     }
     case "let go and haul":
     case "let draw":
-      if (settled && (ship.u > Math.min(1, SETTLED_SPEED_FRACTION * m.startSpeed) || m.settledFor >= (boat ? BOAT_SETTLED_HOLD : SETTLED_HOLD))) finish(m, events);
+      if (settled && (ship.u > Math.min(1, SETTLED_SPEED_FRACTION * m.startSpeed) || m.settledFor >= (boat ? BOAT_SETTLED_HOLD : SETTLED_HOLD))) round();
+      else if (!boat && !inIronsAstern) gripe();
+      // Through the wind and braced round, she has come up into it again with sternway (her head sails
+      // gone, or hard pressed): sharp up she will not fill, and the shifted helm has little force at a
+      // knot or two astern. Box her off on the new tack.
+      else if (!boat && inIronsAstern) boxOff();
+      break;
+    case "box off":
+      // Fallen off to her course on the new tack: sharp up and fill, as she was doing. The after
+      // sails stay lifting until she is on her course with way on (`gripe`).
+      // Or she has fallen off as far as the backed head yards will take her, short of her course: filled
+      // there, the fore and main topsails give her headway, and she falls off the rest with it.
+      if (offNew > Math.abs(m.targetTwa) || (offNew > BOX_OFF_INSIDE + BOXED_CLEAR && noProgress(m, offNew, PROGRESS_DEG, dt, BOXED_HOLD))) {
+        trim(ship, ["fore", "head", "main", "stay"], "auto");
+        to(m.boxedFrom ?? "let go and haul");
+      }
+      // Thrown back onto her old tack. Tacking, she has missed stays after all; wearing, she is worn again.
+      else if (offNew < -LET_GO_AT) {
+        if (m.kind === "tack") {
+          events.push({ type: "MissedStays" });
+          m.inIrons ??= 0;
+          to("pay off");
+        } else to("up helm");
+      }
       break;
     case "pay off":
       // She has fallen round onto the new tack after all: trim for it as in a tack.
@@ -381,15 +452,11 @@ export function stepManoeuvre(m: ManoeuvreState, ship: ShipState, helm: HelmStat
     case "gybe":
       if (twa * s < 0 && Math.abs(twa) < 150) to("come to");
       break;
-    case "come to": {
-      if (settled) finish(m, events);
-      // Out of irons, with too little canvas forward to check her, she gripes up inside her
-      // course: the after sails lifted until she falls off to it again.
-      const inside = Math.abs(m.targetTwa) + s * twa; // + when she lies closer to the wind than her course
-      if (!boat && m.inIrons !== undefined && inside > GRIPE_IN) trim(ship, ["spanker", "mizzen"], "luff");
-      else if (!boat && m.inIrons !== undefined && inside < GRIPE_OUT) trim(ship, ["spanker", "mizzen"], "auto");
+    case "come to":
+      if (!boat && inIronsAstern) boxOff();
+      else if (settled) round();
+      else if (!boat) gripe();
       break;
-    }
     case "haul up the courses": {
       if (!m.haul) {
         // What comes in: the courses, and whatever would put a mast he backs over its limit (Luce:
@@ -551,6 +618,20 @@ function enter(m: ManoeuvreState, ship: ShipState, helm: HelmState): void {
     case "let draw":
       trim(ship, ALL, "auto");
       setHelmOrder(helm, { kind: "wind", twa: m.targetTwa });
+      break;
+    case "box off":
+      // The head yards and headsails aback to throw her bow off, the after sails lifting so that they
+      // do not hold her stern up to the wind, and the main topsail kept drawing to take the sternway off her.
+      // (The main aback as well, as she is paid off on her old tack, kept her going astern: filled at
+      // her course she came up into the wind again, and so round and round.)
+      trim(ship, ["head"], "aback");
+      // The head yards braced sharp up as for the other tack (the yard goes to its stop): aback so, they
+      // throw her bow toward the tack she is to end on. Squared to a wind dead ahead they throw it neither way.
+      ship.trim.fore.mode = "hold";
+      ship.trim.fore.brace = m.targetTwa > 0 ? 180 : 0;
+      trim(ship, ["main"], "auto");
+      trim(ship, ["spanker", "mizzen", "stay"], "luff");
+      setHelmOrder(helm, { kind: "wind", twa: Math.sign(m.targetTwa) * (Math.abs(m.targetTwa) + 25) });
       break;
     case "pay off":
       if (m.boat) {

@@ -162,3 +162,54 @@ Par is his run, so par never contains a missed tack. In the wind and sea of ever
 the board (force 4 or more) he judges every tack will succeed, so no par and no golden hash
 changed. He judges in the wind of the moment, gust and all, since the crew layer does not know
 the mean; the captain's tack is judged in the mean wind by the officers.
+
+## Boxed off on the new tack (added 2026-12-08, with slow sternway)
+
+When sternway was made slow (`laying-aback.md`, L7: three knots at most), three faults showed
+that her old, fast sternway had hidden. At four or five knots astern the shifted helm threw her
+round whatever the sails were doing. At a knot or two it does not.
+
+1. **A tack had no way out of its last phase.** Through the wind and braced round ("let go and
+   haul"), with her jib gone or hard pressed, she came up into the wind again with sternway and
+   swung to and fro across it for as long as the game ran. **Now she is boxed off on the new
+   tack** (the phase "box off", the call "Back the head yards! Brail up the spanker! Box her
+   off!"): the head yards braced sharp up as for the other tack, so that aback they throw her bow
+   the right way; the headsails aback; the main topsail kept drawing, to take the sternway off
+   her; the spanker, mizzen topsail and staysails lifting. It begins when she lies within 35° of
+   the wind with sternway and her head is no longer falling off. It ends when she has fallen off
+   to her course, or as far as the backed yards will take her (beyond 40° and no further for
+   twenty seconds): then she is filled, and the after sails stay lifting until she is on her
+   course (the rule for griping, below). Thrown back onto her old tack, she has missed stays
+   after all, and is paid off as before. The same serves a wear that flies up into the wind as
+   she comes to.
+   - Tried and rejected: the main topsail aback as well, as Dana has it for paying off (she
+     kept her sternway and came up again when filled, round and round); the head yards squared
+     (head to wind they throw her neither way, and she lay so for three hours).
+2. **A manoeuvre could end with the after sails still lifting.** Coming to after lying in irons
+   they are lifted while she gripes inside her course. She could be judged round in that state,
+   and they were left so: she then carried the helm hard over and made nothing to windward. Now
+   they are filled when she is round. The rule for griping (lift them more than 8° inside her
+   course, fill them within 2°) is one function, used coming to and after "let go and haul".
+3. **Taken aback outside a manoeuvre, nobody got her out.** The helm goes amidships in sternway
+   and the captain is told (the rule of `laying-aback.md`, L3). With the work the master's (a
+   route, or a beat to a mark) he now boxes her off onto the tack she lies on (`startBoxOff`).
+   When the captain is conning her himself nothing is done for him.
+
+Measured with her jib gone, eight seeds each, a tack from close-hauled: under topsails in 22 to
+30 knots of wind, where five to eight of eight hung, every one ends, in 2 to 8 minutes; under
+plain sail and under reefed topsails and topgallants in 13 to 30 knots every one ends in 1 to 8
+minutes (before: up to 16). With her jib whole nothing changed that was measured.
+
+Tests: `test/crew/out-of-irons.test.ts` ("thrown back through the wind", "round at last, her
+sails are left drawing") and `test/orders/sternway.test.ts` ("taken aback with sternway while
+the master has the work").
+
+**Found and not mended: with her jib gone and hard pressed she will not keep a close-hauled
+course.** In force 6 under topsails, her jib split, the helm hard a-weather does not hold her:
+she flies up into the wind within a minute of coming to, is taken aback, is boxed off, and does
+it again. She is never stuck, and she makes nothing to windward. Before, her fast sternboard
+threw her far enough off that she made ground between times. The remedy is the master easing
+her by the helm he sees: the spanker brailed up while she carries much weather helm, the mizzen
+topsail lifted after it, and filled again when the helm comes back. He already does this for a
+speed he is keeping (`byLadder`). It is not built. A captain can do it now by hand: `shiver the
+spanker`, or less sail.
