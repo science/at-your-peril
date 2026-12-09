@@ -5,8 +5,9 @@
  * A new class is added here.
  */
 import type { ShipClass } from "../types.ts";
+import { ALBATROSS } from "./albatross.ts";
 import { APOLLO } from "./apollo.ts";
 import { CUTTER } from "./cutter.ts";
 import { THAMES } from "./thames.ts";
 
-export const SHIP_CLASSES: readonly ShipClass[] = [APOLLO, CUTTER, THAMES];
+export const SHIP_CLASSES: readonly ShipClass[] = [APOLLO, CUTTER, THAMES, ALBATROSS];

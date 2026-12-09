@@ -53,6 +53,11 @@ const sails: SailSpec[] = [
   { id: "spanker", name: "boom mainsail", mast: "main", section: "main-lower", kind: "fore-aft", trim: "spanker", area: 190, ceX: -11.5, ceZ: 10.2, reefFactors: BOOM_REEFS },
   // Head sails and staysails
   { id: "jib", name: "jib", mast: "bowsprit", section: "jibboom", kind: "fore-aft", trim: "head", area: 50, ceX: 17.5, ceZ: 10.5, reefFactors: NO_REEFS },
+  // "Probably a flying jib on the jib boom" (first-command-ships.md, 1.5, an estimate). A brig needs
+  // it more than a ship: close-hauled her square sails draw little and her boom mainsail much, and
+  // without a large spread of head sail she flies up into the wind faster than her rudder can bear
+  // her away (test/trials/albatross-calibration.test.ts).
+  { id: "flying-jib", name: "flying jib", mast: "bowsprit", section: "jibboom", kind: "fore-aft", trim: "head", area: 35, ceX: 20.5, ceZ: 13, reefFactors: NO_REEFS },
   { id: "fore-topmast-staysail", name: "fore topmast staysail", mast: "bowsprit", section: "bowsprit", kind: "fore-aft", trim: "head", area: 35, ceX: 14, ceZ: 9.5, reefFactors: NO_REEFS },
   { id: "main-staysail", name: "main staysail", mast: "main", section: "main-lower", kind: "fore-aft", trim: "stay", area: 38, ceX: 2.9, ceZ: 9, reefFactors: NO_REEFS },
   { id: "main-topmast-staysail", name: "main topmast staysail", mast: "main", section: "main-top", kind: "fore-aft", trim: "stay", area: 33, ceX: 2.5, ceZ: 16, reefFactors: NO_REEFS },
@@ -68,10 +73,22 @@ const ids = new Set(sails.map((s) => s.id));
 /**
  * Her sail plans are the Apollo's without the mizzen, so the crew's orders name the same plans: a
  * brig shortens sail in the same steps (Beaufort's scale), less the mizzen topsail, topgallant and
- * staysail she does not have.
+ * staysail she does not have. One difference: the boom mainsail is reefed with the topsails, band for
+ * band. It is near two fifths of her canvas under topsails, where a frigate's spanker is a tenth, and
+ * left full it gives her more weather helm than her rudder can hold; it is reefed once more where no
+ * courses are set, since her fore course is the sail that balances it forward. The other: the flying jib is set with
+ * the jib until the topsails are double-reefed.
  */
+function brigPlan(entries: readonly PresetEntry[]): PresetEntry[] {
+  const topsailReef = entries.find((e) => e.sail === "main-topsail")?.reef ?? 0;
+  const courses = entries.some((e) => e.sail === "fore-course");
+  return entries.filter((e) => ids.has(e.sail)).flatMap((e) =>
+    e.sail === "spanker" ? [{ sail: e.sail, reef: Math.min(BOOM_REEFS.length - 1, Math.max(e.reef ?? 0, topsailReef, courses ? 0 : 1)) }]
+    : e.sail === "jib" && topsailReef < 2 ? [e, { sail: "flying-jib" }]
+    : [e]);
+}
 const presets: Record<string, readonly PresetEntry[]> = Object.fromEntries(
-  Object.entries(APOLLO.presets).map(([name, entries]) => [name, entries.filter((e) => ids.has(e.sail))]),
+  Object.entries(APOLLO.presets).map(([name, entries]) => [name, brigPlan(entries)]),
 );
 
 export const ALBATROSS: ShipClass = {
@@ -118,23 +135,27 @@ export const ALBATROSS: ShipClass = {
     beam: feet(30.5),
     draught: 3.3, // estimate, mean at sea (stored, she floated deeper than Pelican's 5 ft 4 in and 11 ft as fitted)
     displacement: 400_000, // estimate, kg: by her form (block 0.45 to 0.5) and by the French brigs' ratio to burthen
-    gm: 1.098, // calibration (heel about 13° close-hauled in force 5: tender)
-    resistanceCoeff: 2016, // calibration
-    waveCoeff: 32.86,
-    lateralCoeff: 80_020,
-    inducedDrag: 2.561,
-    crossflowCoeff: 157_200,
-    clrX: 1.65, // her plain sail's centre (0.78 m) plus 0.033 of her waterline, as in both frigates: slight weather helm
+    gm: 1.119, // calibration (heel about 13° close-hauled in force 5: tender)
+    resistanceCoeff: 1961, // calibration
+    waveCoeff: 29.75,
+    lateralCoeff: 77_540,
+    inducedDrag: 2.751,
+    crossflowCoeff: 185_800,
+    // Her keel is deeply raked (Pelican drew 11 ft aft, 5 ft 4 in forward), so her lateral plane lies
+    // aft and its centre nearer midships than in the frigates. Set so that she carries about
+    // 2° of weather helm close-hauled in force 5 under plain sail, 5° under topsails (test/trials/albatross-calibration.test.ts).
+    clrX: 1.3,
     addedMassSurge: 0.06,
     addedMassSway: 0.8,
     yawGyration: 8, // the Apollo's by length
     foulFactor: 1.35,
-    seawayCoeff: 183.1,
+    seawayCoeff: 190.9,
   },
-  // The Apollo's rudder scaled as the Thames's was: its moment by length × draught × length, the yaw
-  // damping by the fourth power of the length.
-  rudder: { maxAngle: 35, rate: 4, coeff: 19_060, yawDamping: 1_030_000, yawDampingQuad: 49_100_000 },
-  rig: { ...APOLLO.rig, windageArea: 21.93 }, // windage: calibration
+  // Rudder about 3 m² (as deep as her sternpost, which the raked keel makes deep: about 3.4 m by 0.9)
+  // some 13 m abaft her centre: by the Apollo's figure (4 m² at 20 m, 70,000) about 34,000. The yaw
+  // damping is the Apollo's by the fourth power of the length.
+  rudder: { maxAngle: 35, rate: 4, coeff: 34_000, yawDamping: 1_030_000, yawDampingQuad: 49_100_000 },
+  rig: { ...APOLLO.rig, windageArea: 23.99 }, // windage: calibration
   // The Apollo's strengths for her fore and main masts, bowsprit and jib-boom: each spar's rating is a
   // wind at which its own sails load it, so smaller spars carry smaller sails to the same winds.
   sections: APOLLO.sections.filter((s) => s.mast !== "mizzen"),
