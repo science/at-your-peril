@@ -546,6 +546,8 @@ export function wayAtRecall(world: World, boat: string, name: string): "heave-to
   if (me.crew.station?.conned && me.crew.station.target.id === boat) return "heave-to";
   const way = Math.abs(toKnots(me.ship.u));
   if (!o.enabled || way <= TOO_MUCH_WAY || o.silenced.includes("way-on-for-boat")) return null;
+  // Asked now, the first lieutenant's own question about heaving to for her waits its re-ask time (R8).
+  o.memory[`boat-coming-back|coming ${boat}`] = { kind: "boat-coming-back", nature: "objective", raises: 1, at: world.t, level: 0, goneSince: null };
   o.inquiry = {
     ...ofKind("way-on-for-boat"), facts: { way: way.toFixed(2), name }, proposal: { kind: "heave-to" },
     at: world.t, matter: `recall ${boat}`, offered: true,
@@ -555,13 +557,32 @@ export function wayAtRecall(world: World, boat: string, name: string): "heave-to
 
 /** A boat lies waiting at the end of her course this long (s) before the first lieutenant offers to recall her (R2). */
 export const BOAT_WAITING = 180;
+/** From the recall this long (s), time for her to answer it and turn, before he asks to heave to for her (R8). */
+export const COMING_BACK = 60;
+/** Under this way (knots) the ship is as good as lying to for her boat: nothing to ask (R8). */
+const LYING_STILL_KN = 0.5;
+
+/** The ship hove to or heaving to, laid aback to stop her, or every sail spilled, or with next to no way on her. */
+function lyingToForHer(world: World): boolean {
+  const me = ours(world);
+  return me.crew.manoeuvre?.kind === "heave-to" || !!me.stopping || TRIM_GROUPS.every((g) => me.ship.trim[g].mode === "luff")
+    || Math.abs(toKnots(me.ship.u)) <= LYING_STILL_KN;
+}
+
+/** The tack she would heave to on as she heads now (the heave-to keeps her side to the wind), and her lee side then. */
+function heaveToSide(world: World): { tack: "starboard" | "larboard"; lee: "starboard" | "larboard" } {
+  const fromStarboard = norm180(envOf(world).wind.dir - ours(world).ship.heading) >= 0;
+  return fromStarboard ? { tack: "starboard", lee: "larboard" } : { tack: "larboard", lee: "starboard" };
+}
 
 /**
  * The boat and the ship waiting on each other (recalling-the-boat.md):
  * - the first lieutenant's: a boat lying to at the end of her course, in sight and not recalled, for
  *   BOAT_WAITING (R2). He offers to hail her alongside within hail, else to make her recall;
  * - the master's: a boat recalled, standing by under the lee for our way (R3), asked again three minutes
- *   after she began to (his first offer is at the recall: `wayAtRecall`).
+ *   after she began to (his first offer is at the recall: `wayAtRecall`);
+ * - the first lieutenant's: a boat recalled, coming back, and the ship not lying to for her (R8). He says
+ *   the side she will come to if we heave to as we head, and offers it. Not once she stands by: that is R3.
  */
 function boatChecks(world: World): Seen[] {
   const me = ours(world), out: Seen[] = [];
@@ -572,6 +593,9 @@ function boatChecks(world: World): Seen[] {
     if (bo.duty === "lying-to" && bo.recalled === undefined && inSight(me, boat)) {
       const hail = Math.hypot(boat.ship.x - me.ship.x, boat.ship.y - me.ship.y) <= HAIL ? "yes" : "no";
       out.push(noticed("boat-waiting", { matter: `waiting ${boat.id}`, due: bo.since + BOAT_WAITING, facts: { name, hail }, proposal: { kind: "recall-boat", boat: boat.id } }));
+    }
+    if (bo.recalled !== undefined && !bo.standingOff && !lyingToForHer(world)) {
+      out.push(noticed("boat-coming-back", { matter: `coming ${boat.id}`, due: bo.recalled + COMING_BACK, facts: { name, ...heaveToSide(world) }, proposal: { kind: "heave-to" } }));
     }
     if (bo.duty === "returning" && bo.standingOff && bo.standingSince !== undefined && !wayNoMatter(world)) {
       const way = Math.abs(toKnots(me.ship.u));

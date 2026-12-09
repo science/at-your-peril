@@ -92,6 +92,57 @@ describe("R3: the master asks again while she stands by for our way", () => {
   });
 });
 
+describe("R8: the first lieutenant asks to heave to for her, naming the side she will come to", () => {
+  const ask = /First lieutenant: The cutter's coming back to us, sir, and we're not hove to\. Hove to on the larboard tack she'll come to our starboard side, and I'll have the boat rope ready there\. Shall we heave to, sir\?/;
+  /** Under topsails, making a knot or so to the east with the wind from the north, the cutter 800 m off. */
+  const underWay = () => {
+    const s = createSession(cutterLyingBy(0, 800));
+    say(s, "set topsails");
+    say(s, "steer east");
+    expect(say(s, "wait 10")).toMatch(/Shall I make her recall\?/); // R2, left unanswered: the recall is the answer
+    return s;
+  };
+
+  it("recalled with a knot or so on, the master says nothing; a minute on the first lieutenant asks, and yes heaves her to", () => {
+    const s = underWay();
+    const way = toKnots(ours(s.clock.world).ship.u);
+    expect(way).toBeGreaterThan(0.5);
+    expect(way).toBeLessThanOrEqual(2);
+    expect(say(s, "recall the cutter")).not.toMatch(/Master:/);
+    expect(until(s, ask, 3)).toMatch(ask);
+    say(s, "yes");
+    expect(ours(s.clock.world).crew.manoeuvre?.kind).toBe("heave-to");
+    expect(until(s, /coming back to us/, 6)).not.toMatch(/coming back to us/);
+  });
+
+  it("no, and he asks again after three minutes", () => {
+    const s = underWay();
+    say(s, "recall the cutter");
+    expect(until(s, ask, 3)).toMatch(ask);
+    say(s, "no");
+    expect(until(s, ask, 2)).not.toMatch(ask);
+    expect(until(s, ask, 2)).toMatch(ask);
+  });
+
+  it("the master asked at the recall and was told no: the first lieutenant waits three minutes", () => {
+    const s = underWay();
+    say(s, "wait 6");
+    expect(toKnots(ours(s.clock.world).ship.u)).toBeGreaterThan(2);
+    expect(say(s, "recall the cutter")).toMatch(/Master: .*Shall we heave to, sir\?/);
+    say(s, "no");
+    expect(until(s, ask, 2)).not.toMatch(ask);
+    expect(until(s, ask, 2)).toMatch(ask);
+  });
+
+  it("nothing asked when she is hove to", () => {
+    const s = underWay();
+    say(s, "heave to");
+    say(s, "wait 3");
+    say(s, "recall the cutter");
+    expect(until(s, /coming back to us/, 5)).not.toMatch(/coming back to us/);
+  });
+});
+
 describe("R7: the orders a captain reaches for", () => {
   it("hoist in the cutter, she not alongside: the first lieutenant offers the recall, and yes makes it", () => {
     const s = createSession(cutterLyingBy(0, 400));

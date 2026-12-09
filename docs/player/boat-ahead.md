@@ -41,7 +41,8 @@ mark boat, the cutter on the booms, and the Port Admiral's orders on the screen.
    she lowers her sails. If the master has the station he heaves to of his own accord: astern of
    her when he sees her lie to, or where he is when you recall her. If you have the ship and
    more than two knots of way on, he tells you she will not come alongside and offers to heave
-   to. If you leave her lying to for three minutes the first lieutenant offers to recall her.
+   to. If you leave her lying to for three minutes the first lieutenant offers to recall her;
+   recalled with the ship not hove to, he names the side she will come to and offers to heave to.
    Within a cable she is hailed instead of signalled, and lying close under your lee she is hove
    a line and hauled in without making sail.
 6. **`hoist in the cutter`** when she is reported alongside on her boat rope. With more than a

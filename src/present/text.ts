@@ -560,7 +560,7 @@ export const FINDING_NAMES: Record<FindingKind, string> = {
   "signal-unread": "a signal he cannot read", "signals-blind": "lying where her signals cannot be read",
   "recall-unanswered": "the recall unanswered",
   "will-miss-stays": "a tack she will not stay through", "in-irons": "lying in irons",
-  "way-on-for-boat": "too much way on for the boat", "hook-on-with-way": "hooking on with way on", "boat-waiting": "the boat waiting for our signal",
+  "way-on-for-boat": "too much way on for the boat", "hook-on-with-way": "hooking on with way on", "boat-waiting": "the boat waiting for our signal", "boat-coming-back": "the boat coming back, the ship not hove to",
   "aback-strain": "a mast that will not stand its sails aback", "nothing-aback": "nothing will lie aback with the wind aft",
   stalled: "lying stalled", griping: "griping up", "cannot-lie": "a course she will not lie",
 };
@@ -771,6 +771,8 @@ export function inquiryWords(q: Pick<Inquiry, "kind" | "facts"> & { proposal?: O
     case "way-on-for-boat":
       if (f.standing === "yes") return end(`The ${f.name ?? "boat"}'s still standing by under our lee, sir: we have ${knotsWords(Number(f.way))} of way on.`);
       return end(`We've ${knotsWords(Number(f.way))} of way on, sir: the ${f.name ?? "boat"} will not come alongside with more than two.`);
+    case "boat-coming-back":
+      return end(`The ${f.name ?? "boat"}'s coming back to us, sir, and we're not hove to. Hove to on the ${f.tack} tack she'll come to our ${f.lee} side, and I'll have the boat rope ready there.`);
     case "boat-waiting":
       // Waiting at the end of her course; or the captain ordered her hoisted in, or laid aboard or grappled (R7).
       if (f.why === "not-alongside") return end(`The ${f.name ?? "boat"}'s not alongside, sir.`);

@@ -106,6 +106,9 @@ export const FINDINGS = {
   // has not been recalled; he offers to recall her. Offered too when the captain orders her hoisted in, laid
   // aboard or grappled while she is away (R7).
   "boat-waiting": { role: "first-lieutenant", nature: "objective", about: "boats", closedBy: "cause", reask: BOAT_REASK },
+  // The first lieutenant's (recalling-the-boat.md, R8): the boat recalled and the ship not hove to for her. He
+  // names the side she will come to, where he must have the boat rope ready, and offers to heave to.
+  "boat-coming-back": { role: "first-lieutenant", nature: "objective", about: "boats", closedBy: "cause", reask: BOAT_REASK },
   // The master's (under-way.md, U3 and U5), the captain conning her: she lies stalled under orders that
   // mean her to sail, and he offers to get her under way; or, the sails the captain's, she gripes up and
   // carries her helm hard a-weather, and he asks to brail up the spanker.

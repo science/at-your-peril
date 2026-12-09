@@ -17,6 +17,11 @@ settled questions.
 - **The first lieutenant offers the recall after three minutes, and asks again after 3, 6 and 12
   minutes** (the user: the first lieutenant, three minutes). A kind of finding may now have its own
   re-ask timing, where its nature would otherwise ask once.
+- **The first lieutenant asks to heave to for a recalled boat, and names the side she will come to**
+  (the user's request after R1 to R7, R8). She picks the lee side herself; he says it because he
+  must rig the boat rope there. He waits three minutes after the master's own offer at the recall
+  was declined, and leaves it to the master once she stands by, so that two officers do not ask
+  the same thing at once.
 - **A boat of ours is not laid aboard or grappled, and is not hoisted in where she lies:** each
   such order is answered "she comes to us" with the offer to recall her, so the captain learns the
   way to do it from the answer.

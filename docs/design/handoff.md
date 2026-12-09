@@ -317,7 +317,10 @@ work" below, D7 to D11 in the log's entry of 2026-12-07.
   `cutterLyingBy` in `test/orders/support.ts`. **The re-record** of Jev and the model with "what
   was her signal?" was made first (approved; about 33 cents by the call counts). **Found:** R6
   forgives a firm touch too (up to a knot and a half), not only a gentle one, by the meant-touch
-  rule as it stood; the user asked for gentle and has been told.
+  rule as it stood; the user asked for gentle and has been told. **R8**, added after: the first
+  lieutenant's `boat-coming-back` (heave to for her, naming the lee side), in `boatChecks` with
+  `lyingToForHer` and `heaveToSide`; `wayAtRecall` records his matter so he waits after the
+  master's declined offer.
 - **Built 2026-12-08 (following the cutter, from the user's UAT):** **The stops:** `SignalSeen`
   and `RecallAnswered` are in `ROUTINE_EVENTS` (`src/orders/world.ts`); `SignalExecuted` carries
   `kept: true` when our ship keeps station on that vessel (`src/orders/midshipman.ts`) and

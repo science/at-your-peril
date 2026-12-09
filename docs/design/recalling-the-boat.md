@@ -184,6 +184,24 @@ first lieutenant's offer:
 
 These are answers to orders already read by the parser, so no new order and no re-record.
 
+### R8. The first lieutenant asks to heave to for her (added 2026-12-08, the user's request after R1 to R7)
+
+The user: "if the cutter is recalled but the ship is not hove to, the FL might ask about if or when
+the ship will be hove to, perhaps inquiring about which side will be lee, so as to direct the
+cutter there". The cutter picks the lee side herself, so the first lieutenant does not direct her;
+his reason to know the side is his own work, the boat rope and the tackles rigged on it. A minute
+after the recall (time for her to answer and turn), with the ship not lying to for her, he says:
+"The cutter's coming back to us, sir, and we're not hove to. Hove to on the larboard tack she'll
+come to our starboard side, and I'll have the boat rope ready there. Shall we heave to, sir?"
+
+- The side is the lee side if she heaves to as she heads now: the heave-to keeps her side to the
+  wind.
+- Not lying to for her: no heave-to under way or done, not laid aback to stop, not every sail
+  spilled, and over half a knot of way.
+- If the master offered to heave to at the recall and was told no, he waits his re-ask time
+  (three minutes) before he asks; after a no he asks again at 3, 6 and 12 minutes, as R2.
+- Once she stands by under the lee for our way he says nothing more: the master's R3 has it.
+
 ### Not changed
 
 - **The boat's approach** to the lee side, the boat rope, the limits on the ship's way and the
@@ -283,6 +301,13 @@ her lee side to starboard.
   No offer once she is recalled or returning. An unseen target is said in words: "I see no first
   cutter hereabouts", not the id. The new phrases are read by the lexicon alone; Jev and the
   model were not re-recorded for them.
+
+- **R8.** Built as written above: the kind `boat-coming-back` (the first lieutenant's), seen in
+  `boatChecks` (`COMING_BACK`, `lyingToForHer`, `heaveToSide` in `src/orders/officers.ts`); the
+  master's offer at the recall (`wayAtRecall`) records the first lieutenant's matter as raised, so
+  his question waits three minutes after it. Tests: the "R8" block of
+  `test/cli/recalling-the-boat.test.ts` (a knot on and the master silent, yes heaves her to; the no
+  and its re-ask; after the master's no; nothing hove to).
 
 Not done as the breakdown wrote it: no play-through was added to the boat-ahead demo; the session
 tests play the forgotten recall and the yes instead.

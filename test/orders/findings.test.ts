@@ -18,7 +18,7 @@ const KINDS: FindingKind[] = [
   "coming-up-hard", "to-quarters", "stand-down", "run-out", "rake-coming", "heel-against",
   "signal-unread", "signals-blind", "recall-unanswered",
   "will-miss-stays", "in-irons", "aback-strain", "nothing-aback",
-  "way-on-for-boat", "boat-waiting", "hook-on-with-way",
+  "way-on-for-boat", "boat-waiting", "boat-coming-back", "hook-on-with-way",
   "stalled", "griping", "cannot-lie",
 ];
 
@@ -30,7 +30,7 @@ describe("an open question and a change of the wind", () => {
   // The two about the ship's way and her boat are dropped whenever their cause is gone (no boat recalled with
   // way on, none waiting to be hooked on), as it is in this world: test/cli/deck.test.ts has them.
   // "aback-strain" likewise: dropped when no yards wait to be backed.
-  const BOATS: FindingKind[] = ["way-on-for-boat", "boat-waiting", "hook-on-with-way", "aback-strain", "nothing-aback"];
+  const BOATS: FindingKind[] = ["way-on-for-boat", "boat-waiting", "boat-coming-back", "hook-on-with-way", "aback-strain", "nothing-aback"];
   for (const kind of KINDS.filter((k) => k !== "in-irons" && !BOATS.includes(k))) {
     const closes = CLOSED_BY_CONDITIONS.includes(kind);
     it(`${kind}: ${closes ? "closed by it" : "still open after it"}`, () => {
@@ -63,7 +63,7 @@ const ROLES: Record<FindingKind, OfficerRole> = {
   "will-miss-stays": "master", "in-irons": "master", "aback-strain": "master", "nothing-aback": "master",
   "way-on-for-boat": "master", "hook-on-with-way": "first-lieutenant", // new with recovering-the-boat.md
   stalled: "master", griping: "master", "cannot-lie": "master", // new with under-way.md
-  "boat-waiting": "first-lieutenant", // new with recalling-the-boat.md
+  "boat-waiting": "first-lieutenant", "boat-coming-back": "first-lieutenant", // new with recalling-the-boat.md
 };
 const NATURES: Record<FindingKind, Nature> = {
   "studding-forward-of-beam": "harm", headed: "harm", "could-carry-more": "opportunity", "pressed-hard": "strain",
@@ -76,7 +76,7 @@ const NATURES: Record<FindingKind, Nature> = {
   "signal-unread": "objective", "signals-blind": "objective", "recall-unanswered": "objective",
   "will-miss-stays": "harm", "in-irons": "harm", "aback-strain": "harm", "nothing-aback": "objective",
   "way-on-for-boat": "objective", "hook-on-with-way": "harm", stalled: "harm", griping: "harm", "cannot-lie": "harm",
-  "boat-waiting": "objective",
+  "boat-waiting": "objective", "boat-coming-back": "objective",
 };
 
 describe("the table of the kinds of finding", () => {
@@ -101,7 +101,7 @@ describe("the table of the kinds of finding", () => {
     expect(QUARTERS_KINDS).toEqual(["to-quarters", "stand-down", "coming-up-hard", "run-out", "rake-coming", "heel-against"]);
     expect(SIGNAL_KINDS).toEqual(["signal-unread", "signals-blind", "recall-unanswered"]);
     expect(kindsAbout("handling")).toEqual(["will-miss-stays", "in-irons", "aback-strain", "nothing-aback", "stalled", "cannot-lie", "griping"]);
-    expect(kindsAbout("boats")).toEqual(["way-on-for-boat", "boat-waiting", "hook-on-with-way"]);
+    expect(kindsAbout("boats")).toEqual(["way-on-for-boat", "boat-waiting", "boat-coming-back", "hook-on-with-way"]);
     // Every kind is about one thing, so the lists together are all of them.
     expect((["sail", "canvas", "course", "board", "quarters", "signals", "handling", "boats"] as const).flatMap(kindsAbout).sort()).toEqual([...KINDS].sort());
   });

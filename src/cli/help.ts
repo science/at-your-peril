@@ -571,8 +571,8 @@ How it goes:
     is refused. A well-drilled crew is quicker, a poor one slower.
   - One boat is in the tackles at a time, and the evolution runs to its end once begun. With a
     boat in the tackles, alongside or coming back, the master does not propose more sail.
-  - With more than two knots of way on she stands by under your lee and comes in when it
-    falls; the master asks again after three minutes. She comes to the lee side always.
+  - She comes to your lee side. Recalled with the ship not hove to, the first lieutenant names
+    the side and offers to heave to. Over two knots on she stands by till the way falls.
   - She waits for your signal: three minutes lying to at the end of her course and the first
     lieutenant offers to recall her, again after 3, 6 and 12 minutes. Ordered hoisted in, laid
     aboard or grappled while away, she comes to us: he offers the same.

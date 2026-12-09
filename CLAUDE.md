@@ -94,8 +94,9 @@ entry there, and here change only the line it changes.
   answers "what would you advise?"; its "As built" has what a re-record costs); recalling the boat
   (`recalling-the-boat.md`: the cutter said to wait for our signal, the first lieutenant offering
   the recall after three minutes, a hail within a cable, a line to a boat already under the lee,
-  a touch from the recall order no foul, and "hoist in", "lay aboard" and "grapple" of our own
-  boat answered with the offer).
+  a touch from the recall order no foul, "hoist in", "lay aboard" and "grapple" of our own
+  boat answered with the offer, and the first lieutenant asking to heave to for her, naming the
+  side she will come to).
 - **Being built:** gunnery (`gunnery.md`): D1 to D8, D10 and D11 are
   built (the roll, the guns and quarter bill, loading, laying and firing, the shot in flight,
   Broke's cask at a mark, the *Circe*, the umpires' rulings, the officers at the guns, and the

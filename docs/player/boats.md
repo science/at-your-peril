@@ -208,6 +208,17 @@ and is hauling alongside". When she lies in her place you are told: "The cutter'
 sir, on her boat rope." Then you can hoist her in. If she comes in too fast, or misses, she bears
 away to leeward and comes round again.
 
+**The first lieutenant asks you to heave to.** A minute after you recall her, if the ship is
+not hove to (nor heaving to, laid aback, every sail spilled, or all but stopped), he says which
+side she will come to: "The cutter's coming back to us, sir, and we're not hove to. Hove to on
+the larboard tack she'll come to our starboard side, and I'll have the boat rope ready there.
+Shall we heave to, sir?" The side is the lee side if the ship heaves to as she heads now. The
+cutter picks it herself; he must know it to have the boat rope and the tackles ready there.
+Answer `yes` and the ship heaves to. A `no` puts it off for three minutes, then six, then twelve.
+If the master has just asked you the same at the recall (below) and you said no, the first
+lieutenant waits three minutes before he asks. Once she is standing by under your lee he leaves
+it to the master.
+
 **Lie to for her.** With more than two knots of way on your ship she will not come alongside.
 The master tells you so when you give the order, and what he does depends on who has the ship:
 

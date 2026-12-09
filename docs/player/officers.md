@@ -49,8 +49,9 @@ decide.
   an order to hoist a boat in with more than a knot and a half of way on the ship, whether to
   wait until the way is off her (see [The ship's boats](boats.md#heave-to-first)). With the
   cutter lying waiting at the end of her course for three minutes, unrecalled, whether to recall
-  her; and the same when you order her hoisted in, laid aboard or grappled while she is away (see
-  [The ship's boats](boats.md#recall-the-cutter)).
+  her; and the same when you order her hoisted in, laid aboard or grappled while she is away.
+  With her recalled and the ship not hove to, whether to heave to, and the side she will come to
+  (see [The ship's boats](boats.md#recall-the-cutter)).
 - **The signal midshipman**: the cutter's flag signals. He reads and answers them himself and
   reports each one. When he cannot read her flags he says so and why ("her flags blow straight
   toward us", "she is too far off for my glass"), and asks whether to take a station from which
