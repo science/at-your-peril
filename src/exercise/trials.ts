@@ -352,6 +352,17 @@ export const HOY_SPEED_KN = 4;
 /** Her course in the single trial: a broad reach, to the right of the wind looking downwind (deg off the wind). */
 const HOY_OFF_WIND = -120;
 
+/**
+ * At the mark the time allowed is the trial's own, not par's (the-mark-scored.md, K2, K5): long enough
+ * for the smart way's second approach, as the time no longer grades.
+ */
+export const MARK_ALLOWED = 3600;
+
+/** A trial's time allowed from par's time: the mark's own; otherwise `allowedFor`. */
+export function limitFor(ex: Exercise, par: number | null): number | null {
+  return ex.kind === "mark" ? MARK_ALLOWED : allowedFor(par);
+}
+
 /** The time allowed: half as long again as the master takes, rounded up to the next half hour. */
 export function allowedFor(par: number | null): number | null {
   return par === null ? null : Math.ceil((par * 1.5) / 1800) * 1800;
@@ -371,8 +382,7 @@ export function createTrial(name: string, seed = 1, opts: { par?: boolean } = {}
     const par = computePar(w);
     w.exercise!.par = par.time;
     // The sham fight: if the master and first lieutenant's own fight is lost, the Port Admiral allows two hours.
-    w.exercise!.limit = allowedFor(par.time) ?? (w.exercise!.kind === "engage" ? SHAM_ALLOWED : null);
-    if (w.exercise!.kind === "mark") w.exercise!.parHits = par.hits;
+    w.exercise!.limit = limitFor(w.exercise!, par.time) ?? (w.exercise!.kind === "engage" ? SHAM_ALLOWED : null);
     if (w.exercise!.kind === "engage") w.exercise!.parEngage = par.engage;
   }
   return w;

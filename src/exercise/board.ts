@@ -27,7 +27,7 @@ import { unfinishedResult, type TaskResult } from "./result.ts";
 import { newProgress, progressAfter, type Letter, type Progress } from "./progress.ts";
 import { BOARD_STATIONS, hoyOffWind, partFor } from "./parts.ts";
 import { dayLetters } from "./letters.ts";
-import { addEnemy, allowedFor, berthOf, lieTo, readyFor, startPose, TRIALS, WIND_FROM, WIND_KN } from "./trials.ts";
+import { addEnemy, berthOf, limitFor, lieTo, readyFor, startPose, TRIALS, WIND_FROM, WIND_KN } from "./trials.ts";
 import { boatName } from "../orders/boats.ts";
 
 const CABLE = 185.2;
@@ -183,7 +183,7 @@ export function createBoard(seed = 1, opts: { day?: number; wind?: number; par?:
       readyFor(pw, pw.exercise);
       const par = computePar(pw).time;
       s.exercise.par = par;
-      s.exercise.limit = allowedFor(par);
+      s.exercise.limit = limitFor(s.exercise, par);
     }
   }
   return w;

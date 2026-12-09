@@ -708,6 +708,7 @@ function trialPanel(frame: Frame): void {
     rows.push(`<div>clock: ${p.started ? "running since the first gun" : "<i>starts with the first gun at the cask</i>"}</div>`);
     rows.push(`<div>firing station ${Math.round(m.range)} m off the cask; shot from within ${Math.round(m.nearest)} m not counted</div>`);
     rows.push(`<div>fired: ${m.fired}${m.near ? ` (${m.near} from too near)` : ""}</div>`);
+    rows.push(`<div><b>effective: ${m.effective}</b> (through a frigate's hull set on the cask; ${m.pass} pass)</div>`);
     rows.push(`<div><b>on the mark: ${m.hits}</b> (through the canvas ${m.canvas}, in the cask ${m.cask})${m.parHits !== null ? ` · par ${m.parHits}` : ""}</div>`);
   } else if (ex.station) {
     rows.push(`<div>station: within ${Math.round(ex.station.within)} m, under ${ex.station.maxSpeed} m/s, for ${ex.station.hold} s</div>`);

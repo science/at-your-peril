@@ -224,16 +224,21 @@ three shot a gun at 300 to 400 yards, and his men "always cut it to pieces". The
   has drifted too close), `cease fire`, `secure the guns` or `beat the retreat`: the exercise ends
   there, and the tally says how many were left in the guns. The time is then quick only because
   they were not fired, so it is never highly creditable.
-- Each shot that goes through the canvas or into the cask counts once. Shot fired from nearer than
-  300 yards does not count, though it is fired: be quick, before she drifts too close, or fill and
-  stand off and come again.
-- The tally: "The last shot's fallen, sir: 88 rounds in 6 minutes 35 seconds, inside the half an
-  hour allowed; 4 on the mark, 1 through the canvas and 3 in the cask. The gunner and I made 3 in 6
-  minutes 10 seconds." `course` and `status` show it as it goes.
-- Par is the master and the gunner's own run on the same day: their time and their hits.
-  Accomplished when every round is fired inside the time allowed with at least half their hits.
-  Highly creditable with as many hits as theirs or more, inside their time and a sixth; creditable
-  with three quarters of their hits; otherwise satisfactory.
+- **Close enough to be called effective.** Broke's people did not always sink the cask, "but the
+  shot always went close enough to be called effective". Every shot that would have struck the hull
+  of a frigate lying where the cask lies, broadside on to you, is counted so. Nothing marks her out
+  on the water: lay for the canvas, and the shot that miss it narrowly count. A quarter of your
+  rounds (22) close enough passes the exercise.
+- **On the mark.** Each shot through the canvas or into the cask counts besides: 2 is creditable,
+  and 4 (par, what the master and the gunner reach about one day in ten) highly creditable. Shot
+  fired from nearer than 300 yards counts for nothing, though it is fired.
+- **The time** does not grade: the exercise has an hour, from the first gun to the last shot's
+  fall. You need not fire all the rounds in one approach. Broke's distance was 300 to 400 yards, and
+  the nearer she is the more shot go home: hold your fire until she drifts within 400 yards, cease
+  fire as she comes to 300, fill and stand off to windward, and come down again.
+- The tally: "The last shot's fallen, sir: 88 rounds in 6 minutes 40 seconds, inside the 1 hour
+  allowed; 41 close enough to be called effective; 2 on the mark, 1 through the canvas and 1 in the
+  cask." `course` and `status` show it as it goes ("the mark: 44 fired, 23 effective, 2 on it").
 
 **Pointing.** Close aboard, where a misjudged range hardly moves the shot, what counts is how
 closely each gun captain points his gun, and a well-drilled crew points closer: part of each shot's

@@ -408,13 +408,16 @@ function fire(world: World, v: Vessel, st: GunsState, g: GunSpec, target: Pt & {
  */
 export function gunnerySeen(world: World, events: readonly GameEvent[], target: string, v: Vessel = ours(world)): GunnerySeen {
   const st = gunsOf(v);
-  const fired: number[] = [], struck: GunnerySeen["struck"] = [];
+  const fired: number[] = [], struck: GunnerySeen["struck"] = [], effective: GunnerySeen["effective"] = [];
   const at = targetOf(world, target);
   for (const e of events) {
     if (e.type === "ShotsFired") fired.push(...(e.data!.shots as Shot[]).filter((s) => s.target === target).map((s) => s.range));
     else if (e.type === "ShotStruck" && e.data!.by === v.id && e.data!.target === target && at) {
       const from = e.data!.from as Pt;
       struck.push({ flight: Number(e.data!.flight), part: String(e.data!.part), range: Math.hypot(at.x - from.x, at.y - from.y) });
+    } else if (e.type === "ShotEffective" && e.data!.by === v.id && e.data!.target === target && at) {
+      const from = e.data!.from as Pt;
+      effective.push({ flight: Number(e.data!.flight), range: Math.hypot(at.x - from.x, at.y - from.y) });
     }
   }
   // Guns fired since she cleared for action, still holding a charge or loading: those not fired keep theirs.
@@ -423,7 +426,7 @@ export function gunnerySeen(world: World, events: readonly GameEvent[], target: 
   const givenUp = st.powder?.left === 0 && (st.ceased === true || !atQuarters(world, v));
   const kept = holding.filter((s) => givenUp || (st.powder?.left === 0 && s.want === "secured")).length;
   return {
-    target, fired, struck,
+    target, fired, struck, effective,
     inFlight: world.gunnery?.flights.filter((f) => f.by === v.id).length ?? 0,
     powderLeft: st.powder?.left ?? null,
     loaded: holding.length - kept,

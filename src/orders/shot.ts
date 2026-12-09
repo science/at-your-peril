@@ -17,7 +17,7 @@
  * Nothing draws on chance here: the errors were drawn when the gun fired.
  */
 import { advance, FLIGHT_STEP, launch, meetWater, type Flight, type P3 } from "../ballistics/flight.ts";
-import { bodyOf, markStrikes, strikes, type MarkStrike, type Strike } from "../ballistics/strike.ts";
+import { bodyOf, effectiveCrossing, markStrikes, strikes, type MarkStrike, type Strike } from "../ballistics/strike.ts";
 import { norm180 } from "../core/angles.ts";
 import { bearingTo } from "../core/relative.ts";
 import { GUN_KINDS, type GunSide, type ShotKind } from "../ship/guns.ts";
@@ -58,6 +58,8 @@ export interface InFlight extends Laying {
   flight: Flight;
   /** Its first fall has been recorded. */
   fell?: boolean;
+  /** At a mark: it has been judged effective or not (the-mark-scored.md, K1). */
+  crossed?: boolean;
 }
 
 export interface Fall extends Laying {
@@ -120,7 +122,7 @@ function heightToRange(f: Flight, dz: number, range: number): number {
 /** Record a shot's first fall. */
 function fall(world: World, s: InFlight, kind: Fall["kind"], at: { x: number; y: number }, along: number, range: number, target: { x: number; y: number }): GameEvent {
   s.fell = true;
-  const { id: _id, flight: _flight, fell: _fell, ...laying } = s;
+  const { id: _id, flight: _flight, fell: _fell, crossed: _crossed, ...laying } = s;
   const across = norm180(bearingTo(s.origin, at) - bearingTo(s.origin, target));
   const f: Fall = { ...laying, kind, along, across, range, x: at.x, y: at.y, t: world.t };
   world.gunnery!.falls.push(f);
@@ -170,6 +172,16 @@ export function stepShot(world: World, dt: number): GameEvent[] {
           const u = (range - d0) / (d1 - d0), z = seg.from.z + (seg.to.z - seg.from.z) * u;
           const at = { x: seg.from.x + (seg.to.x - seg.from.x) * u, y: seg.from.y + (seg.to.y - seg.from.y) * u };
           if (z >= 0) events.push(fall(world, s, "passed", at, heightToRange(f, z - s.aimHeight, range), range, tp));
+        }
+      }
+      // At a mark: is it close enough to be called effective (the-mark-scored.md, K1)? Judged once, as it
+      // crosses the line through the mark, or as it strikes the mark short of that line.
+      const mark = s.crossed ? undefined : marks.find((m) => m.id === s.target);
+      if (mark) {
+        const inside = hit?.id === mark.id ? true : effectiveCrossing(mark, s.origin, seg.from, seg.to);
+        if (inside !== null) {
+          s.crossed = true;
+          if (inside) events.push({ t, type: "ShotEffective", significance: 0, data: { by: s.by, gun: s.gun, flight: s.id, target: mark.id, from: { ...s.origin } } });
         }
       }
       for (const st of hit?.strikes ?? []) {

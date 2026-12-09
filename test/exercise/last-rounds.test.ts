@@ -72,7 +72,7 @@ describe("the last rounds in the guns", () => {
 describe("the trial at the mark, the last rounds given up", () => {
   const cask = createObject("cask", { id: "cask", name: "the cask", x: 0, y: 0 });
   const here = { x: 0, y: 600 };
-  const seen = (o: Partial<GunnerySeen> = {}): GunnerySeen => ({ target: "cask", fired: [], struck: [], inFlight: 0, powderLeft: 66, loaded: 0, kept: 0, ...o });
+  const seen = (o: Partial<GunnerySeen> = {}): GunnerySeen => ({ target: "cask", fired: [], struck: [], effective: [], inFlight: 0, powderLeft: 66, loaded: 0, kept: 0, ...o });
 
   it("finishes once the last shot fired has fallen, and keeps the count of rounds left in the guns", () => {
     const ex = markExercise("great-guns", "The great guns at a mark", { target: "cask", range: 410, off: -30, minRange: 274 });
@@ -89,12 +89,12 @@ describe("the trial at the mark, the last rounds given up", () => {
       const ex = markExercise("great-guns", "The great guns at a mark", { target: "cask", range: 410, off: -30, minRange: 274 });
       if (ex.kind !== "mark") throw new Error("not a mark");
       Object.assign(ex, { par: 300, parHits: 4, limit: 1800 });
-      Object.assign(ex.progress, { started: true, startT: 0, finished: true, finishT: 200, fired: 66, hits, kept });
+      Object.assign(ex.progress, { started: true, startT: 0, finished: true, finishT: 200, fired: 66, hits, kept, effective: 30 });
       return finishedResult(ex);
     };
     expect(run(4, 0)).toMatchObject({ accomplished: true, grade: "highly creditable" });
     expect(run(4, 22)).toMatchObject({ accomplished: true, grade: "creditable" });
-    expect(run(1, 22)).toMatchObject({ accomplished: false, reason: "too few hits" });
+    expect(run(1, 22)).toMatchObject({ accomplished: true, grade: "satisfactory" });
   });
 
   it("says in the first lieutenant's report how many rounds were left in the guns", () => {

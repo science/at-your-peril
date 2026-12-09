@@ -168,6 +168,32 @@ export function markStrikes(mark: { x: number; y: number; heading: number }, fro
   return out;
 }
 
+/**
+ * A frigate's hull set on the mark (the-mark-scored.md, K1; ESTIMATES, the *Circe*'s size): half her
+ * length (m) and her hull's height above the water (m). A ball through it is "close enough to be
+ * called effective" (Broke's exercise, docs/references/gunnery.md, pp. 149-50). It is not drawn for
+ * the player.
+ */
+export const EFFECTIVE = { half: 19.5, top: 5.5 };
+
+/**
+ * Whether a ball fired from `origin` passes through the frigate's outline on the mark, broadside on to
+ * its line: judged where the piece of its flight from→to crosses the line through the mark square to
+ * the line from `origin`. Null if this piece does not cross it.
+ */
+export function effectiveCrossing(mark: { x: number; y: number }, origin: { x: number; y: number }, from: P3, to: P3): boolean | null {
+  const d = Math.hypot(mark.x - origin.x, mark.y - origin.y);
+  if (d < 1e-6) return null;
+  const ux = (mark.x - origin.x) / d, uy = (mark.y - origin.y) / d;
+  const along = (p: P3) => (p.x - origin.x) * ux + (p.y - origin.y) * uy;
+  const a0 = along(from), a1 = along(to);
+  if (!(a0 < d && a1 >= d)) return null;
+  const s = (d - a0) / (a1 - a0);
+  const x = from.x + (to.x - from.x) * s, y = from.y + (to.y - from.y) * s, z = from.z + (to.z - from.z) * s;
+  const across = (x - mark.x) * uy - (y - mark.y) * ux;
+  return Math.abs(across) <= EFFECTIVE.half && z >= 0 && z <= EFFECTIVE.top;
+}
+
 /** A point in her frame: forward, to starboard, and up from her waterline, heeled. */
 function toLocal(b: Body, p: P3): P3 {
   const h = b.heading * RAD, dx = p.x - b.x, dy = p.y - b.y;

@@ -687,7 +687,12 @@ function boardList(s: Session): string[] {
   return out;
 }
 
-const NOT_DONE: Record<NotDone, string> = { "outside the time": "outside the time allowed", "mark missed": "a mark missed", abandoned: "given up", "day ended": "unfinished at the close of the day", "boat stove": "the boat stove", "too few hits": "too few shot on the mark", "ruled beaten": "ruled beaten by the umpires", "powder spent": "the powder spent on both sides" };
+/** Why a trial was not accomplished, in words. */
+export function notDoneWords(r: NotDone): string {
+  return NOT_DONE[r];
+}
+
+const NOT_DONE: Record<NotDone, string> = { "outside the time": "outside the time allowed", "mark missed": "a mark missed", abandoned: "given up", "day ended": "unfinished at the close of the day", "boat stove": "the boat stove", "too few hits": "too few shot close enough to be called effective", "ruled beaten": "ruled beaten by the umpires", "powder spent": "the powder spent on both sides" };
 
 /** `course`: the trial, its legs and how far she has got. */
 function course(s: Session): string[] {
@@ -712,7 +717,7 @@ function course(s: Session): string[] {
     const p = ex.progress;
     out.push(`  bring to with ${name(ex.mark.target)} on your lee beam, some ${Math.round(ex.mark.range / 0.9144 / 50) * 50} yards off`);
     const nearest = Math.round(ex.mark.minRange / 0.9144 / 50) * 50;
-    out.push(`  fire four rounds for every gun of one broadside, the charge in the guns and three issued, from no nearer than ${nearest} yards: ${p.fired} fired${p.started ? `, ${p.hits} on the mark (${p.canvas} through the canvas, ${p.cask} in the cask)` : ""}${p.near ? `, ${p.near} from too near` : ""}`);
+    out.push(`  fire four rounds for every gun of one broadside, the charge in the guns and three issued, from no nearer than ${nearest} yards: ${p.fired} fired${p.started ? `, ${p.effective} effective, ${p.hits} on the mark (${p.canvas} through the canvas, ${p.cask} in the cask)` : ""}${p.near ? `, ${p.near} from too near` : ""}`);
   } else if (ex.kind === "lead") {
     const p = ex.progress, t = w.t;
     const out1 = p.outT !== null ? ` (${duration(p.outT - p.startT!)})` : p.started ? " (in hand)" : "";
@@ -732,8 +737,9 @@ function course(s: Session): string[] {
     out.push(`  heave to within ${Math.round(ex.station.within / 185.2 * 10) / 10} cables of ${name(ex.station.object)} and hold her there ${duration(ex.station.hold)}`);
   }
   if (v.elapsed !== null) out.push(`  time: ${duration(v.elapsed)}${v.penalties ? `, ${duration(v.penalties)} in penalties` : ""}`);
-  const parHits = ex.kind === "mark" && ex.parHits !== null ? `, ${ex.parHits} ${ex.parHits === 1 ? "hit" : "hits"}` : "";
-  out.push(`  par: ${v.par !== null ? `${duration(v.par)}${parHits}` : "not worked out"}`);
+  // At the mark par is hits on it, not time (the-mark-scored.md, K3).
+  if (ex.kind === "mark") out.push(`  par: ${ex.parHits} ${ex.parHits === 1 ? "hit" : "hits"} on the mark`);
+  else out.push(`  par: ${v.par !== null ? duration(v.par) : "not worked out"}`);
   const r = ex.result;
   if (r) out.push(`  result: ${r.accomplished ? `accomplished, ${r.grade}` : `not accomplished, ${r.reason}`}`);
   return out;

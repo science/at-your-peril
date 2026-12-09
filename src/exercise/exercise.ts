@@ -132,6 +132,8 @@ export interface GunnerySeen {
   fired: number[];
   /** What our shot struck of the target in this step: each by its flight, with the range it was fired from (m). */
   struck: { flight: number; part: string; range: number }[];
+  /** Our shot judged close enough to be called effective in this step (the-mark-scored.md, K1), with the range it was fired from (m). */
+  effective: { flight: number; range: number }[];
   /**
    * Our shot still flying, the cartridges left (null if none were issued), our guns holding a charge
    * or being loaded that are still to be fired, and those whose charge the captain has given up (the
@@ -160,6 +162,8 @@ export interface MarkProgress {
   struck: { flight: number; part: string }[];
   /** Rounds left in the guns at the end, given up by the captain once the powder was gone. */
   kept: number;
+  /** Shot fired from far enough, close enough to be called effective: through a frigate's outline set on the mark (the-mark-scored.md, K1). */
+  effective: number;
 }
 
 /**
@@ -284,10 +288,17 @@ export function leadingExercise(trial: string, title: string, leading: Leading, 
   };
 }
 
+/**
+ * Par at the mark (the-mark-scored.md, K3): hits on the canvas or the cask, the 90th percentile of the
+ * master and gunner's own way over many days and dice. One number for the trial, the same every day;
+ * `test/exercise/mark-par.test.ts` fails if the master's runs have moved from it.
+ */
+export const MARK_PAR_HITS = 4;
+
 export function markExercise(trial: string, title: string, mark: Mark, parSail = "topsails"): Exercise {
   return {
-    trial, title, par: null, parSail, limit: null, expired: false, result: null, kind: "mark", mark, parHits: null,
-    progress: { started: false, startT: null, finished: false, finishT: null, penalties: 0, fired: 0, near: 0, hits: 0, canvas: 0, cask: 0, struck: [], kept: 0 },
+    trial, title, par: null, parSail, limit: null, expired: false, result: null, kind: "mark", mark, parHits: MARK_PAR_HITS,
+    progress: { started: false, startT: null, finished: false, finishT: null, penalties: 0, fired: 0, near: 0, hits: 0, canvas: 0, cask: 0, struck: [], kept: 0, effective: 0 },
   };
 }
 
@@ -448,6 +459,7 @@ function judgeMark(m: Mark, p: MarkProgress, t: number, guns: GunnerySeen | null
   if (!p.started) return events;
   p.fired += guns.fired.length;
   p.near += guns.fired.filter((r) => r < m.minRange).length;
+  p.effective += guns.effective.filter((e) => e.range >= m.minRange).length;
   for (const s of guns.struck) {
     if (s.range < m.minRange || p.struck.some((x) => x.flight === s.flight && x.part === s.part)) continue;
     if (!p.struck.some((x) => x.flight === s.flight)) p.hits++;

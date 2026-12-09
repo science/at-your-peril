@@ -35,7 +35,7 @@ Type help <topic> for any of these:
   follow     the exercise: hoist out the cutter, follow her and her signals, recall and hoist her in
   gunnery    cast loose, load, run out and secure the guns; shot, powder, ports awash
   firing     fire as they bear, a broadside, aim at hull or rigging; heel and roll
-  mark       Broke's cask: four rounds a gun of one broadside, timed and scored against par
+  mark       Broke's cask: four rounds a gun, shot close enough to be called effective
   sham-fight against HMS Circe with blank powder: umpires rule on every shot until one is beaten
   working-up every trial on one sea, in the order you choose: begin, give up, the day's results
   status     what each part of the status line and the reports means
@@ -811,11 +811,12 @@ The rules:
   - "That's the last of the powder served out": each gun that fired still has a round in it. Keep
     firing; or cease fire, secure the guns or beat the retreat to end it with them unfired (then
     never highly creditable).
-  - Each shot through the canvas or into the cask counts once; none fired from nearer than 300
-    yards. Hove to she drifts down on the cask at nearly a knot: be quick.
-  - Par is the master and the gunner's own run: their time and their hits. Accomplished when every
-    round is fired inside the time allowed with half their hits or more; highly creditable with
-    their hits inside their time and a sixth; creditable with three quarters of their hits.
+  - A shot that would have struck the hull of a frigate lying where the cask lies is "close
+    enough to be called effective". A quarter of the rounds (22) so passes the exercise.
+  - Each shot through the canvas or into the cask counts besides: 2 creditable, 4 (par) highly
+    creditable. None fired from nearer than 300 yards counts.
+  - The time does not grade, only the hour allowed: hold fire until she drifts within 400 yards,
+    then fill, stand off and come down again, as often as the powder and the hour allow.
 
 Close aboard a gun captain's pointing counts more than his judgement of the range, and a
 well-drilled crew points closer. In a seaway the roll throws more shot high or low.

@@ -161,7 +161,7 @@ export function draw(s: Scene, d: DrawInput): void {
   if (L.board !== false && frame.board) drawBoard(s, c, frame.board);
   if (L.course && frame.exercise) drawCourse(s, c, frame.exercise);
   if (L.course && frame.exercise?.leading) drawLeading(s, c, frame.exercise.leading, frame.ships?.find((v) => v.id === frame.exercise!.leading!.boat)?.pose ?? null);
-  if (L.course && frame.exercise?.mark) drawMark(s, c, frame.exercise.mark);
+  if (L.course && frame.exercise?.mark) drawMark(s, c, frame.exercise.mark, ship.pose);
   if (L.nav && ship.nav.aim) drawAim(s, c, ship.nav.aim);
   if (L.objects && frame.objects?.length) for (const o of frame.objects) drawObject(s, c, o);
   if (L.track) drawTrack(s.world, c, d.track);
@@ -380,9 +380,19 @@ function drawBoard(s: Scene, c: Camera, b: NonNullable<Frame["board"]>): void {
  * cables behind her, drawn as wide as the station: green when the ship is in it, red when she is out), and
  * each point where she turned, ringed at the station's width and ticked once the ship has passed inside it.
  */
-/** At the mark: her firing station, a dashed line from it to the cask, and the ring within which shot is not counted. */
-function drawMark(s: Scene, c: Camera, m: NonNullable<ExerciseFrame["mark"]>): void {
+/**
+ * At the mark: her firing station, a dashed line from it to the cask, the ring within which shot is not
+ * counted, and the frigate's outline set on the cask broadside on to her (the-mark-scored.md, K1: not
+ * shown to the player), within which a ball is close enough to be called effective.
+ */
+function drawMark(s: Scene, c: Camera, m: NonNullable<ExerciseFrame["mark"]>, from: { x: number; y: number }): void {
   const g = s.world, at = worldToScreen(c, m.at), st = worldToScreen(c, m.station);
+  const d = Math.hypot(m.at.x - from.x, m.at.y - from.y);
+  if (d > 1) {
+    const ax = (m.at.y - from.y) / d * m.outline.half, ay = -(m.at.x - from.x) / d * m.outline.half;
+    const e1 = worldToScreen(c, { x: m.at.x + ax, y: m.at.y + ay }), e2 = worldToScreen(c, { x: m.at.x - ax, y: m.at.y - ay });
+    dashed(g, e1, e2, COLORS.done, 2, 0.8);
+  }
   g.circle(at.x, at.y, Math.max(4, m.nearest * c.scale)).stroke({ width: 1, color: COLORS.flag, alpha: 0.5 });
   dashed(g, st, at, COLORS.flag, 1, 0.6);
   g.circle(st.x, st.y, 5).stroke({ width: 1.5, color: COLORS.flag, alpha: 0.9 });

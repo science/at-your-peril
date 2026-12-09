@@ -6,6 +6,7 @@
  * The frame is a contract. Viewers and recordings depend on it, not on World, so it is versioned
  * and only grows by adding fields.
  */
+import { EFFECTIVE } from "../ballistics/strike.ts";
 import { toDeg } from "../core/angles.ts";
 import type { LatLon } from "../core/geo.ts";
 import { NAUTICAL_MILE, toKnots } from "../core/units.ts";
@@ -52,7 +53,7 @@ import { trackedVessel } from "../orders/tracked.ts";
 import { legRay, waypoint } from "../exercise/course.ts";
 import { markStation, STATION } from "../exercise/exercise.ts";
 import { boardOrders, stationPoint, trialOrders } from "../exercise/orders.ts";
-import { bestResult, type Grade, type TaskResult } from "../exercise/result.ts";
+import { bestResult, MARK_PASS, type Grade, type TaskResult } from "../exercise/result.ts";
 import { PARTS, trialInHand } from "../exercise/board.ts";
 import { accomplishedTasks } from "../exercise/progress.ts";
 
@@ -241,7 +242,7 @@ export interface ExerciseFrame {
    * shot is not counted (m), the shot fired and those from too near, those that struck it (each once),
    * through the canvas and into the cask, and par's hits.
    */
-  mark?: { target: string; at: Pt; station: Pt; range: number; nearest: number; fired: number; near: number; hits: number; canvas: number; cask: number; parHits: number | null };
+  mark?: { target: string; at: Pt; station: Pt; range: number; nearest: number; fired: number; near: number; hits: number; canvas: number; cask: number; parHits: number | null; /** Shot close enough to be called effective, and the frigate's outline set on the cask (half her length, her hull's height, m): the-mark-scored.md, K1. */ effective: number; outline: { half: number; top: number }; /** Effective shot to pass. */ pass: number };
   progress: {
     started: boolean;
     /** The leg in hand (index into legs; legs.length once all are done). */
@@ -1040,7 +1041,7 @@ function exerciseFrame(world: World): ExerciseFrame | null {
     const station = leg.kind === "heave-to" ? leg.point : at(ex.mark.target);
     return {
       ...base, kind: "mark", start: null, finish: null, legs: [], clearance: 0, path: [station, at(ex.mark.target)], station: null,
-      mark: { target: ex.mark.target, at: at(ex.mark.target), station, range: ex.mark.range, nearest: ex.mark.minRange, fired: mp.fired, near: mp.near, hits: mp.hits, canvas: mp.canvas, cask: mp.cask, parHits: ex.parHits },
+      mark: { target: ex.mark.target, at: at(ex.mark.target), station, range: ex.mark.range, nearest: ex.mark.minRange, fired: mp.fired, near: mp.near, hits: mp.hits, canvas: mp.canvas, cask: mp.cask, parHits: ex.parHits, effective: mp.effective, outline: { ...EFFECTIVE }, pass: MARK_PASS },
       progress: { started: p.started, leg: 0, elapsed, penalties: p.penalties, finished: p.finished, total, splits: [], held: null },
     };
   }

@@ -7,7 +7,7 @@ import { describe, expect, it } from "vitest";
 import { createObject } from "../../src/objects/objects.ts";
 import { markExercise, stepExercise, type GunnerySeen } from "../../src/exercise/exercise.ts";
 import { finishedResult } from "../../src/exercise/result.ts";
-import { allowedFor, createTrial } from "../../src/exercise/trials.ts";
+import { createTrial, MARK_ALLOWED } from "../../src/exercise/trials.ts";
 import { issueOrder } from "../../src/orders/orders.ts";
 import { gunsOf } from "../../src/orders/guns.ts";
 import { relativeBearing } from "../../src/core/relative.ts";
@@ -44,14 +44,14 @@ describe("the great-guns trial", () => {
     expect(ex.par!).toBeGreaterThan(120);
     expect(ex.par!).toBeLessThan(900);
     expect(ex.parHits!).toBeGreaterThan(0);
-    expect(ex.limit).toBe(allowedFor(ex.par));
+    expect(ex.limit).toBe(MARK_ALLOWED); // the trial's own (the-mark-scored.md)
     expect(ex.progress.started).toBe(false); // the player's game is untouched
   });
 });
 
 const cask = createObject("cask", { id: "cask", name: "the cask", x: 0, y: 0 });
 const here = { x: 0, y: 600 };
-const seen = (o: Partial<GunnerySeen> = {}): GunnerySeen => ({ target: "cask", fired: [], struck: [], inFlight: 0, powderLeft: 66, loaded: 0, kept: 0, ...o });
+const seen = (o: Partial<GunnerySeen> = {}): GunnerySeen => ({ target: "cask", fired: [], struck: [], effective: [], inFlight: 0, powderLeft: 66, loaded: 0, kept: 0, ...o });
 const at = (n: number, range = 350) => Array.from({ length: n }, () => range);
 const step = (ex: ReturnType<typeof markExercise>, t: number, g: GunnerySeen) => stepExercise(ex, [cask], here, here, 0, 0.5, t, [], [], null, g);
 
@@ -86,24 +86,6 @@ describe("the great guns at a mark", () => {
     expect(step(ex, 300, seen({ fired: at(1), powderLeft: 0, loaded: 0, inFlight: 1 }))).toEqual([]); // the last shot still flying
     const events = step(ex, 301, seen({ powderLeft: 0, loaded: 0 }));
     expect(events).toEqual([expect.objectContaining({ type: "Finished", elapsed: 281, total: 281, penalties: 0 })]);
-    expect(ex.result).toMatchObject({ accomplished: true, mark: { fired: 2, hits: 1, canvas: 1, cask: 0 } });
-  });
-
-  it("grades the hits against the master and gunner's, and the time against theirs", () => {
-    const run = (hits: number, seconds: number) => {
-      const ex = markExercise("great-guns", "The great guns at a mark", { target: "cask", range: 410, off: -30, minRange: 274 });
-      if (ex.kind !== "mark") throw new Error("not a mark");
-      ex.par = 300;
-      ex.parHits = 8;
-      ex.limit = 1800;
-      Object.assign(ex.progress, { started: true, startT: 0, finished: true, finishT: seconds, fired: 66, hits });
-      return finishedResult(ex);
-    };
-    expect(run(8, 340)).toMatchObject({ accomplished: true, grade: "highly creditable" });
-    expect(run(9, 400)).toMatchObject({ accomplished: true, grade: "creditable" }); // more than a sixth over par's time
-    expect(run(6, 300)).toMatchObject({ accomplished: true, grade: "creditable" });
-    expect(run(5, 300)).toMatchObject({ accomplished: true, grade: "satisfactory" });
-    expect(run(3, 300)).toMatchObject({ accomplished: false, grade: null, reason: "too few hits" });
-    expect(run(8, 1900)).toMatchObject({ accomplished: false, reason: "outside the time" });
+    expect(ex.result).toMatchObject({ mark: { fired: 2, hits: 1, canvas: 1, cask: 0 } }); // graded in mark-scored.test.ts
   });
 });

@@ -4,7 +4,7 @@
  * flies on; one into her hull or a mast is stopped there.
  */
 import { describe, expect, it } from "vitest";
-import { bodyOf, CANVAS, markStrikes, mastSections, strikes } from "../../src/ballistics/strike.ts";
+import { bodyOf, CANVAS, EFFECTIVE, effectiveCrossing, markStrikes, mastSections, strikes } from "../../src/ballistics/strike.ts";
 import { APOLLO } from "../../src/ship/classes/apollo.ts";
 import { createShip, mastStation } from "../../src/ship/ship.ts";
 import type { Strike } from "../../src/ballistics/strike.ts";
@@ -131,5 +131,36 @@ describe("what a shot strikes at the mark", () => {
 
   it("shows the canvas edge-on to a shot along its face", () => {
     expect(markStrikes(mark, { x: 0.3, y: 300, z: mid }, { x: 0.3, y: -300, z: mid }, ONE)).toHaveLength(0);
+  });
+});
+
+/**
+ * Close enough to be called effective (the-mark-scored.md, K1): a ball that would have struck a
+ * frigate's hull lying where the mark lies, broadside on to the ball's line. It is judged where the
+ * ball crosses the line through the mark square to its flight, whatever the mark's own heading.
+ */
+describe("a shot close enough to be called effective", () => {
+  const mark = { x: 0, y: 0 }, origin = { x: 500, y: 0 };
+  const piece = (y: number, z: number, x0 = 20, x1 = -20) => effectiveCrossing(mark, origin, { x: x0, y, z }, { x: x1, y, z });
+
+  it("is effective within her length and her hull's height above the water", () => {
+    expect(piece(0, 2)).toBe(true);
+    expect(piece(EFFECTIVE.half - 1, 0.5)).toBe(true);
+    expect(piece(-(EFFECTIVE.half - 1), EFFECTIVE.top - 0.2)).toBe(true);
+  });
+
+  it("is not, wide of her ends or over her hull", () => {
+    expect(piece(EFFECTIVE.half + 1, 2)).toBe(false);
+    expect(piece(0, EFFECTIVE.top + 0.5)).toBe(false);
+  });
+
+  it("is judged once, in the piece of the flight that crosses the line through the mark", () => {
+    expect(piece(0, 2, 120, 30)).toBeNull(); // short of it still
+    expect(piece(0, 2, -30, -120)).toBeNull(); // past it
+  });
+
+  it("is judged square to the ball's own line: a shot from the north is effective east and west of the mark", () => {
+    expect(effectiveCrossing(mark, { x: 0, y: 500 }, { x: 15, y: 10, z: 2 }, { x: 15, y: -10, z: 2 })).toBe(true);
+    expect(effectiveCrossing(mark, { x: 0, y: 500 }, { x: 25, y: 10, z: 2 }, { x: 25, y: -10, z: 2 })).toBe(false);
   });
 });

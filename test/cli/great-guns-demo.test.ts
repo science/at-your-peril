@@ -27,7 +27,7 @@ describe("the great guns at a mark, played through the REPL", () => {
 
     // 1. The orders: the cask, the range, four rounds a gun counting the charge in the guns; par from the master and gunner's own run.
     expect(say(s, "orders", log).join("\n")).toMatch(/the cask, a beef cask moored, with a four-foot square of canvas[\s\S]*four rounds for every gun of one broadside[\s\S]*first gun to the fall of your last shot/);
-    expect(say(s, "course", log).join("\n")).toMatch(/the cask on your lee beam, some 550 yards off[\s\S]*0 fired[\s\S]*par: \d+ minutes?.*\d+ hits?/);
+    expect(say(s, "course", log).join("\n")).toMatch(/the cask on your lee beam, some 550 yards off[\s\S]*0 fired[\s\S]*par: 4 hits on the mark/);
 
     // 2. Beat to quarters, and bring to by the cask; once cleared, run out the lee guns on the way.
     expect(say(s, "beat to quarters", log).join("\n")).toMatch(/cleared for action in six minutes/);
@@ -43,14 +43,14 @@ describe("the great guns at a mark, played through the REPL", () => {
     expect(say(s, "fire as they bear", log).join("\n")).toMatch(/aye aye/i);
     until(s, "next 1", () => ex.progress.started, log);
     expect(has(log, /First gun, sir/)).toBe(true);
-    expect(say(s, "status", log).join("\n")).toMatch(/the mark: \d+ fired, \d+ on it/);
+    expect(say(s, "status", log).join("\n")).toMatch(/the mark: \d+ fired, \d+ effective, \d+ on it/);
 
     // 4. The last shot falls: the tally, against par. Fired promptly from her station, few are from too near.
     until(s, "next 1", () => ex.progress.finished, log, 30);
     expect(ex.progress.fired).toBe(88); // the charge in each gun of the broadside and the 66 issued
     expect(ex.progress.near).toBeLessThan(10);
-    expect(has(log, /The last shot's fallen, sir: 88 rounds in \d+ minutes?.*\d+ on the mark, \d+ through the canvas and \d+ in the cask(; \d+ fired from nearer than 300 yards, and not counted)?\. The gunner and I made \d+/)).toBe(true);
+    expect(has(log, /The last shot's fallen, sir: 88 rounds in \d+ minutes?.*; \d+ close enough to be called effective; \d+ on the mark, \d+ through the canvas and \d+ in the cask(; \d+ fired from nearer than 300 yards, and not counted)?\.$/m)).toBe(true);
     expect(has(log, /We gain nothing on the cask/)).toBe(false);
-    expect(say(s, "course", log).join("\n")).toMatch(/88 fired, \d+ on the mark[\s\S]*result: (accomplished|not accomplished)/);
+    expect(say(s, "course", log).join("\n")).toMatch(/88 fired, \d+ effective, \d+ on the mark[\s\S]*result: accomplished/); // the master's way always passes (mark-par.test.ts)
   }, 120_000);
 });

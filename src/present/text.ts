@@ -79,7 +79,7 @@ export function statusLine(v: CaptainView): string {
   const n = v.trial?.next;
   if (n) parts.push(`next: ${n.name}${n.side ? ` to ${n.side}` : ""}, ${n.bearingName} ${n.rangeCables} cables`);
   const m = v.trial?.mark;
-  if (m) parts.push(`the mark: ${m.fired} fired, ${m.hits} on it`);
+  if (m) parts.push(`the mark: ${m.fired} fired, ${m.effective} effective, ${m.hits} on it`);
   return parts.join(" | ");
 }
 
@@ -428,11 +428,6 @@ export function describeEvent(e: GameEvent, world: World): string | null {
   }
 }
 
-/**
- * At the mark (D6): the master's tally when the last shot has fallen, against his and the gunner's own:
- * "The last shot's fallen, sir: 66 rounds in 4 minutes 20 seconds, inside the half hour allowed; 9 on
- * the mark, 6 through the canvas and 4 in the cask. The gunner and I made 7 in 4 minutes 7 seconds."
- */
 /** The master's remark as the enemy strikes (gunnery.md, demo step 7): the time, the losses ruled on both sides, the powder. */
 function engageFinished(world: World, ex: Exercise & { kind: "engage" }, total: number, within: boolean): string {
   const p = ex.progress, her = world.ships.find((v) => v.id === ex.engage.enemy)?.ship.name ?? "enemy";
@@ -443,14 +438,18 @@ function engageFinished(world: World, ex: Exercise & { kind: "engage" }, total: 
   return `The ${her} has struck, sir: ${duration(total)} from the start${limit}${fouls}. ${cap(ours)}, against ${countWords(p.herMen)} of hers; we fired ${countWords(p.powderUsed)} rounds of blank.${par}`;
 }
 
+/**
+ * At the mark (D6; the-mark-scored.md, K4): the first lieutenant's tally when the last shot has fallen:
+ * "The last shot's fallen, sir: 88 rounds in 6 minutes 40 seconds, inside the 1 hour allowed; 41 close
+ * enough to be called effective; 2 on the mark, 1 through the canvas and 1 in the cask." Par is not told.
+ */
 function markFinished(ex: Exercise & { kind: "mark" }, elapsed: number, within: boolean): string {
   const p = ex.progress;
   const limit = ex.limit === null ? "" : `, ${within ? "inside" : "outside"} the ${allowedWords(ex.limit)} allowed`;
   const near = p.near ? `; ${p.near} fired from nearer than ${Math.round(ex.mark.minRange / 0.9144 / 50) * 50} yards, and not counted` : "";
-  const tally = `${p.hits} on the mark, ${p.canvas} through the canvas and ${p.cask} in the cask${near}`;
-  const par = ex.par !== null && ex.parHits !== null ? ` The gunner and I made ${ex.parHits} in ${duration(ex.par)}.` : "";
+  const tally = `${p.effective} close enough to be called effective; ${p.hits} on the mark, ${p.canvas} through the canvas and ${p.cask} in the cask${near}`;
   const kept = p.kept ? `, and ${p.kept} left in the guns` : "";
-  return `The last shot's fallen, sir: ${p.fired} rounds in ${duration(elapsed)}${kept}${limit}; ${tally}.${par}`;
+  return `The last shot's fallen, sir: ${p.fired} rounds in ${duration(elapsed)}${kept}${limit}; ${tally}.`;
 }
 
 /** "fore, main and mizzen topgallant masts"; "jib-boom and main topmast". */

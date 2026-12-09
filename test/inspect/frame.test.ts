@@ -419,10 +419,10 @@ describe("a sea trial in the frame", () => {
     const w = createTrial("great-guns", 1, { par: false });
     const ex = w.exercise!;
     if (ex.kind !== "mark") throw new Error("a mark");
-    Object.assign(ex.progress, { started: true, startT: 0, fired: 30, near: 2, hits: 4, canvas: 3, cask: 2 });
+    Object.assign(ex.progress, { started: true, startT: 0, fired: 30, near: 2, hits: 4, canvas: 3, cask: 2, effective: 14 });
     const f = snapshot(w);
     const cask = w.objects.find((o) => o.kind === "cask")!;
-    expect(f.exercise).toMatchObject({ kind: "mark", mark: { target: cask.id, at: { x: cask.x, y: cask.y }, range: MARK_RANGE, nearest: 274, fired: 30, near: 2, hits: 4, canvas: 3, cask: 2, parHits: null } });
+    expect(f.exercise).toMatchObject({ kind: "mark", mark: { target: cask.id, at: { x: cask.x, y: cask.y }, range: MARK_RANGE, nearest: 274, fired: 30, near: 2, hits: 4, canvas: 3, cask: 2, parHits: 4, effective: 14, outline: { half: 19.5, top: 5.5 }, pass: 22 } });
     const st = f.exercise!.mark!.station;
     expect(Math.hypot(st.x - cask.x, st.y - cask.y)).toBeCloseTo(MARK_RANGE, 6);
     expect(f.objects?.find((o) => o.id === cask.id)?.kind).toBe("cask");

@@ -146,7 +146,8 @@ export function trialOrders(world: World, ex = world.exercise): string[] {
   else terms.push(DISPATCH);
   if (ex.kind === "mark") {
     terms.push(`Your time runs from your first gun to the fall of your last shot${ex.limit !== null ? `, and is to be under ${allowedWords(ex.limit)}` : ""}.`);
-    terms.push(`Every shot through the canvas or into the cask will be counted to your credit, but none fired from nearer than ${Math.round(ex.mark.minRange / 0.9144 / 50) * 50} yards.`);
+    terms.push("Every shot that would have struck the hull of a frigate lying where the cask lies, broadside to you, is close enough to be called effective; a quarter of your rounds so will pass the exercise.");
+    terms.push(`Every shot through the canvas or into the cask will be counted to your credit besides, as Captain Broke's people cut theirs to pieces; but none fired from nearer than ${Math.round(ex.mark.minRange / 0.9144 / 50) * 50} yards.`);
   } else if (ex.kind === "engage") {
     terms.push(`Your time runs from crossing the start until she strikes${ex.limit !== null ? `, and is to be under ${allowedWords(ex.limit)}` : ""}.`);
     terms.push(`The ships are not to close within ${Math.abs(ex.engage.foul - CABLE / 2) < 1 ? "half a cable" : distanceWords(ex.engage.foul)} of each other: the umpires will count every closer approach a foul, adding ${PENALTY_PER_TOUCH / 60} minutes to your time.`);

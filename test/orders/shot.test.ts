@@ -133,3 +133,25 @@ describe("the shot at the mark", () => {
     expect(crack / 3).toBeGreaterThanOrEqual(8); // of 66 rounds: enough to cut a four-foot square of canvas to pieces
   });
 });
+
+/** Close enough to be called effective (the-mark-scored.md, K1): balls through a frigate's outline set on the cask. */
+describe("the shot at the mark, close enough to be called effective", () => {
+  const effective = (events: GameEvent[]) => events.filter((e) => e.type === "ShotEffective").map((e) => e.data!);
+
+  it("names each ball through the outline once, with where it was fired from: most of a broadside at 350 yards, every ball on the mark among them", () => {
+    const w = atTheMark({ south: 320 });
+    runOut(w, "starboard");
+    fireAsTheyBear(w);
+    const events = hold(w, 200);
+    const fired = events.filter((e) => e.type === "ShotsFired").reduce((n, e) => n + (e.data!.shots as unknown[]).length, 0);
+    const eff = effective(events);
+    expect(fired).toBeGreaterThan(20);
+    expect(eff.length).toBeGreaterThan(fired / 3);
+    expect(eff.length).toBeLessThanOrEqual(fired);
+    expect(new Set(eff.map((e) => e.flight)).size).toBe(eff.length);
+    expect(eff.every((e) => e.by === ours(w).id && e.target === "cask" && typeof (e.from as { x: number }).x === "number")).toBe(true);
+    const onMark = new Set(struck(events).filter((h) => h.target === "cask").map((h) => h.flight));
+    for (const f of onMark) expect(eff.some((e) => e.flight === f)).toBe(true);
+    expect(events.filter((e) => e.type === "ShotEffective").every((e) => e.significance === 0)).toBe(true);
+  });
+});

@@ -33,7 +33,7 @@ export interface Way {
   step?(w: World): void;
 }
 
-export interface Sailed { time: number | null; touches: number; hits: number | null; engage: { menOut: number; powderUsed: number } | null }
+export interface Sailed { time: number | null; touches: number; hits: number | null; effective?: number | null; engage: { menOut: number; powderUsed: number } | null }
 
 /**
  * The normal way: the trial's own sail plan and the plain orders for its kind. `carry`: the
@@ -95,6 +95,7 @@ export function sailBy(world: World, way: Way, again = 0): Sailed {
   return {
     time: finished, touches: ex.kind === "lead" ? ex.progress.touches : ex.progress.penalties / PENALTY_PER_TOUCH,
     hits: ex.kind === "mark" && finished !== null ? ex.progress.hits : null,
+    effective: ex.kind === "mark" && finished !== null ? ex.progress.effective : null,
     engage: ex.kind === "engage" && finished !== null ? { menOut: ex.progress.menOut, powderUsed: ex.progress.powderUsed } : null,
   };
 }

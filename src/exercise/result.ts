@@ -3,7 +3,7 @@
  * when she finishes inside the time allowed with every mark rounded. The grade compares her time
  * (penalties included) with par, the master's own time, in the Port Admiral's words.
  */
-import { STATION, type Exercise } from "./exercise.ts";
+import { MARK_PAR_HITS, STATION, type Exercise } from "./exercise.ts";
 
 /** Seconds added for each touch of a buoy or boat. */
 export const PENALTY_PER_TOUCH = 15 * 60;
@@ -94,15 +94,16 @@ export function gradeFor(total: number, touches: number, par: number | null, lim
  * outside the time allowed, or with fewer than half par's hits. With rounds left in the guns (`kept`)
  * the time is quick only because they were not fired, so it is never highly creditable.
  */
-export function markGrade(hits: number, total: number, parHits: number | null, par: number | null, limit: number | null, kept = 0): { grade: Grade | null; reason: NotDone | null } {
+export function markGrade(m: { effective: number; hits: number; kept: number }, total: number, parHits: number, limit: number | null): { grade: Grade | null; reason: NotDone | null } {
   if (limit !== null && total > limit) return { grade: null, reason: "outside the time" };
-  if (parHits === null) return { grade: hits > 0 ? "satisfactory" : null, reason: hits > 0 ? null : "too few hits" };
-  if (hits < Math.max(1, parHits / 2)) return { grade: null, reason: "too few hits" };
-  if (hits >= parHits && !kept && (par === null || total <= par * MARK_CREDITABLE)) return { grade: "highly creditable", reason: null };
-  return { grade: hits >= 0.75 * parHits ? "creditable" : "satisfactory", reason: null };
+  if (m.effective < MARK_PASS) return { grade: null, reason: "too few hits" };
+  if (m.hits >= parHits && !m.kept) return { grade: "highly creditable", reason: null };
+  return { grade: m.hits >= MARK_CREDITABLE_HITS ? "creditable" : "satisfactory", reason: null };
 }
-/** At the mark, highly creditable within this much of par's time. */
-export const MARK_CREDITABLE = 7 / 6;
+/** At the mark, shot close enough to be called effective to pass: a quarter of the 88 rounds (the user, 2026-12-09). */
+export const MARK_PASS = 22;
+/** At the mark, hits on it for creditable: the master and gunner's middling run. */
+export const MARK_CREDITABLE_HITS = 2;
 
 /**
  * The grade of a sham fight won (D11, ESTIMATES): her time against par's, as any trial's, then one
@@ -156,7 +157,7 @@ export function finishedResult(ex: Exercise): TaskResult {
   const elapsed = ex.kind === "station" ? p.finishT - ex.station.hold - p.startT : p.finishT - p.startT;
   const total = elapsed + p.penalties;
   if (ex.kind === "mark") {
-    const { grade, reason } = markGrade(ex.progress.hits, total, ex.parHits, ex.par, ex.limit, ex.progress.kept);
+    const { grade, reason } = markGrade(ex.progress, total, ex.parHits ?? MARK_PAR_HITS, ex.limit);
     return { ...b, accomplished: grade !== null, grade, reason, elapsed, total };
   }
   if (ex.kind === "engage") {
