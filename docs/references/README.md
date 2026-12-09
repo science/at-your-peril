@@ -37,6 +37,11 @@ were deliberately left out.
   fouling, by running aboard, by boats cutting out), how often boarding decided an action (no
   tally exists; Falconer: "rarely attempted in the royal navy"), and the drill; for the boarding
   that will come with fighting ships (researched 2026-12-05)
+- `first-command-setting.md`: the first career level's setting: the rank of commander and the
+  words of his commission, a real cruising order to a sloop (Cornwallis, 1804), the Brest coasting
+  trade and its escorted convoys on the Breton coast with four documented sloop and brig actions,
+  the prize proclamations of 1803 and 1808 (shares, the flag eighth, head money, delays), and the
+  Gazette letter, Patriotic Fund swords and courts martial (researched 2026-12-09)
 - `sail-handling.md`: taking sail in as two jobs (spilling it from the deck, furling it aloft),
   how fast the drive comes off, evolution times from 1756 to 1869, when canvas that is let fly,
   shivering, clewed up or set splits, and backing and filling instead of furling; for
@@ -59,6 +64,13 @@ were deliberately left out.
   lesser frigate's armament (the Thames, Amazon and Druid 32s), rates of fire, one crew to a pair
   of guns, Adye's range tables with Douglas's corrections, firing on the roll, shot, and
   Falconer's words of command; for `docs/design/gunnery.md` (researched 2026-12-06)
+- `first-command-ships.md`: the ships of the first career level, a brig-sloop against a Breton
+  coastal convoy, 1805 to 1808: the Cruizer-class brig-sloop (the 1797 plan's dimensions, Steel's
+  navy brig spar table scaled to her, estimated sails, draughts, ports), the French Abeille- and
+  Palinure-class brigs, the Affronteur-class and privateer luggers, the chasse-marée and how the
+  convoys were escorted, the 1805 post ships, and gun figures gunnery.md lacks (the long 6, the
+  French 8, French carronades, the French pound, corrected carronade ranges) (researched
+  2026-12-09)
 - `sources/`: full texts of the period sources (Falconer, Steel, Hutchinson, Lever, Hall,
   Glascock, Dana, Luce, the Navy Records Society's logs and others), searchable offline; its
   README says where each came from
