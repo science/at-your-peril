@@ -28,6 +28,11 @@
 #                                a trial sailed by the master the normal way (par) and by its
 #                                smart way or a candidate, side by side (scripts/ways.ts:
 #                                docs/design/the-smart-way.md)
+#   ./scripts/test.sh stages [--seeds 1-8] [-v]
+#                                the hoy's trial by the normal way and by the intercept, stage by
+#                                stage: up with her, the close work, the grapnels; touches counted
+#                                (scripts/hoy-stages.ts: before and after a change to
+#                                src/crew/alongside.ts)
 #   ./scripts/test.sh slow [pattern...]
 #                                run the tests and list the folders, files and tests that take
 #                                longest (scripts/slow.ts)
@@ -133,7 +138,7 @@ if [ "${1:-}" = "--quiet" ]; then quiet; exit; fi # for testing the cut on a sav
 
 mode="${1:-all}"
 case "$mode" in
-  golden | bench | keeper | ways | slow | counts) ;;
+  golden | bench | keeper | ways | stages | slow | counts) ;;
   check)
     if [ $# -lt 2 ]; then
       echo "usage: ./scripts/test.sh check <test file>...   (the type check and the tests named, in one call)" >&2
@@ -177,6 +182,9 @@ case "$mode" in
     ;;
   ways)
     npx tsx scripts/ways.ts "${@:2}"
+    ;;
+  stages)
+    npx tsx scripts/hoy-stages.ts "${@:2}"
     ;;
   slow)
     report="$(mktemp --suffix=.json)"

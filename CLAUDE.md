@@ -117,7 +117,9 @@ entry there, and here change only the line it changes.
   The normal way and the smart way (`the-smart-way.md`, the user's direction 2026-12-08): par is
   the master's run by the normal way, and `SMART_WAYS` (`src/exercise/ways.ts`) gives every trial
   a smart way that a test proves beats par, or the idea it is owed; four trials have one.
-- **Waiting on the user:** nothing blocks the work in hand. Whether par should be hidden where it
+- **Waiting on the user:** nothing blocks the work in hand. The hoy's intercept: the master's
+  close work was rebuilt eleven ways (2026-12-08) and none landed; which of three ways on is
+  the user's to choose (`the-smart-way.md`, "The close work: tried, and not landed"). Whether par should be hidden where it
   is shown today (the user, 2026-12-08: par "can be an undisclosed number for now"; nothing new
   discloses it). The four defaults at the end of
   `keeping-station.md`; `docs/review/lieutenant-labels.txt` (15 close calls) and
@@ -258,6 +260,11 @@ are fair game.
   (par) and by its smart way or a candidate, side by side (`scripts/ways.ts`,
   `docs/design/the-smart-way.md`). Run it on the hoy before and after a change to
   `src/crew/alongside.ts`.
+- `./scripts/test.sh stages [--seeds 1-8] [-v]`: the hoy's trial by the normal way and by the
+  intercept, stage by stage (`scripts/hoy-stages.ts`): when she is up with the hoy, the close
+  work, the grapnels, and whether she touched the hoy before she was fast. Run it before and
+  after a change to `src/crew/alongside.ts`; the whole trial's time at a few seeds is mostly the
+  grapnels' dice.
 - `./scripts/test.sh keeper [course...] [--seeds 1,2] [--turns] [-v]`: how well the master keeps
   a speed (`scripts/keeper-bench.ts`): the time to come within a quarter of a knot, how far she
   runs past, how well she holds it, the changes at the braces and the most helm. Run it before

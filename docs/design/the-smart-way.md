@@ -145,7 +145,9 @@ or lost in the last two cables by chance.
 
 ## Decided (the user, 2026-12-08)
 
-1. **The hoy: rebuild the master's close work** on his sail table. Its plan is the next section.
+1. **The hoy: rebuild the master's close work** on his sail table. It was tried eleven ways the
+   same day and none was landed: "The close work: tried, and not landed" below says what was
+   measured and what it would take.
 2. **Running her as hard as she will go counts** as a level's smart way. The user added that
    orders naming a sail would make more sail insubordinate, and that the Admiralty's way was
    vaguer, leaving the blame with the captain whether he was too cautious or too bold. So the
@@ -155,6 +157,118 @@ or lost in the last two cables by chance.
 3. **The player is not told.** "Par can be an undisclosed number for now, and the failure time
    is the one the player should try to beat." Nothing was added; what shows par today was left,
    and whether it should go is asked.
+
+## The close work: tried, and not landed (2026-12-08)
+
+The user's go-ahead was to rebuild the master's close work on his sail table, so that the minute
+the intercept gains in the chase is kept to the end. Eleven variants were built and measured over
+seeds 1 to 8, both ways, with `./scripts/test.sh stages` (new: `scripts/hoy-stages.ts`). None is
+landed. `src/crew/alongside.ts` and `src/crew/speed-keeper.ts` are as they were.
+
+**Why none is landed.** Every variant that made the intercept faster also made the frigate rub
+the hoy's side before she was made fast, in a third to nine tenths of the runs, and in some the
+grapnels parted. The landed code touches her in none of sixteen runs. A gentle touch costs
+nothing by the trial's rules, but these were not chosen: she was sliding onto the hoy with the
+helm over the other way.
+
+**The measure as landed** (seconds from the start line, seeds 1 to 8):
+
+- The normal way: 765 to 971 in all (mean 841). Close work, from 200 m off to "Alongside": 272
+  to 387. After "Alongside", the grapnels and the boarders: 110 to 185.
+- The intercept: 750 to 929 in all. It is within 200 m of her 60 to 110 s sooner. Its close
+  work takes 339 to 415.
+- The intercept saves −99 to +145 (mean 11). She touched the hoy in no run.
+
+**The variants** (what the intercept saves, seeds 1 to 8; touches are before she is fast):
+
+1. Steering by the course that makes good the speed across he wants; her speed kept by his
+   table's ladders; half a knot over her kept to the last few metres. Saves 0 to 148 (mean 90).
+   Par 740 to 904. Touches were not yet being counted.
+2. As 1, closing the last six metres twice as briskly, "Alongside" only within 2.5 m of his
+   place. Saves −108 to 278 (mean 128). At seed 3 she struck the hoy's side, sheered off,
+   parted the grapnels and came back onto her with the bow.
+3. As 2, with a little helm for her speed across. Saves 8 to 258 (mean 110). Touched in 14 of
+   16 runs.
+4. As 3 without the brisk closing. Saves 6 to 121 (mean 80), par 769 to 862: the tightest par
+   of any. Touched in 9 of 16.
+5. As 4, the helm for her speed across as stiff as the landed rule, his aim 3 m off her rail.
+   Saves −38 to 182 (mean 73). Touched in 6 of 16.
+6. As 4, his aim 4 m off her rail. Saves −16 to 271 (mean 119). Par 747 to 1034. Touched in 6
+   of 16.
+7. As 4 with that work's own ladder in place of his table's. Saves −104 to 341 (mean 92). Par
+   741 to 1244. Touched in 5 of 16.
+8. The new steering alone, on the landed ladder and the landed approach. Saves −729 to 532
+   (mean −56). The grapnels parted in 4 runs.
+9. As 8, closing his place at half the rate. Saves −332 to 595 (mean −3).
+10. As 4, going back to the side's own ladder for two minutes whenever she carried helm away
+    from the hoy and still set down on her. Saves −103 to 304 (mean 109). Touched in 6 of 16.
+11. The landed steering kept, and the new course used only to bring her round onto the hoy's
+    course when handed over more than 27° off it. Par unchanged (the golden hashes too). Saves
+    −235 to 232 (mean −22): worse than as landed.
+
+**What was found.** Each of these is a fact about the model that the next attempt can start from.
+
+1. **Handed over on her beam with way on, the landed steering throws the helm from side to
+   side.** It puts the helm over by how far her speed across falls short of what he wants.
+   Measured in a hand-over 60 m astern of the hoy and 110 m out, standing in at 40° with six
+   knots on: the helm is hard over for 68 to 205 seconds, and he is alongside in 352 to 707.
+   Steering the course that makes the speed across good, the helm is hard over for a second at
+   most and he is alongside in 150 to 180. This part is sound, and is the gain.
+2. **The landed rule makes good about half the speed across it is written for, and to windward
+   it lies three or four metres outside its aim.** It aims 2 m off her rail and lies 5 or 6 off.
+   That, and not design, is what keeps her off the hoy's side. A rule that keeps its aim has to
+   aim further off, and to be as stiff against a sheer as the landed rule is.
+3. **His table's steps hold her speed more steadily than that work's own ladder.** With them
+   the time after "Alongside" evened out (110 to 185 became 110 to 155 in the best variants),
+   because each step leaves the helm near balance and a change at the braces does not sheer her.
+4. **But to windward of the hoy several of his table's steps leave her unable to luff away.**
+   The step with the main topsail shivering and the mizzen topsail aback leaves little but her
+   forward sails drawing. His table gives it no helm, measured on a steady course. Edging in
+   with the way coming off her she carried 28° of helm away from the hoy and still slid onto
+   her. That is the reason this work has a ladder of its own for each side (`the-con.md`, K6),
+   and it stands.
+5. **His number never moves in the close work.** He corrects his table by what she does when
+   she is steady (`rho`), and ranging up he is never steady by that rule: a change every twenty
+   seconds. So an error of half a knot in the table stays. At one seed he lay 20 m astern of
+   his place for five minutes, wanting a quarter of a knot more and believing he had it.
+6. **She loses way slowly:** about a knot in a minute and a half with nearly everything
+   spilled. Carrying his speed to the last and braking, he ran 15 m past his place. The landed
+   approach (a knot and a half over her, eased from 60 m) is already near what she can do, and
+   from 200 m it is four minutes and a half by itself. "Three minutes from two cables", which
+   this plan gave as the aim, cannot be had without ranging up faster than that.
+7. **The grapnels' dice are larger than the intercept's gain.** A grapnel goes over every 15
+   seconds and holds six times in ten at best, less across more than four metres. The time
+   after "Alongside" is 110 to 185 s by par for that reason alone. The intercept gains 60 to
+   110 s in the chase. So a difference of one throw's timing between the two ways decides
+   whether it "beats par by a minute" at a seed, whatever the close work does.
+
+**What it would take.** Three ways on, for the user to choose between; none is begun.
+
+1. **Make the chase's gain larger than the dice** (the "different chase" of the section above:
+   the hoy running across the bows from further off). In the light of finding 7 this is now my
+   recommendation: it is a change to one trial's start, and it makes the intercept win by more
+   than the grapnels can take back. It changes the hoy's par, its place on the working-up
+   board and its guide page.
+2. **The close work rebuilt properly.** Finding 4 says what "on his sail table" has to mean:
+   the table must hold, for each sail plan, a ladder for each side of a vessel (to windward of
+   her the after sails kept drawing, to leeward the forward sails), measured with her edging
+   and losing way, not on a steady course. That is a change to the table's generator
+   (`src/trials/spill.ts`, `sail-table.ts`: about twelve minutes a class to regenerate), then
+   variant 4 on those ladders, his number allowed to learn in the close work (finding 5), and
+   his aim and stiffness set by finding 2. Its test is the hand-over described below, and no
+   touch in sixteen runs of `./scripts/test.sh stages`. It is several days' work, and by
+   finding 7 it would still not make the intercept beat par at every seed.
+3. **Fewer dice in the grapnels** (a design question: for instance the first two thrown
+   together when she is steady alongside). It would narrow every boarding's time, par's too.
+
+**The test that was written for it** (not in the suite: the landed code fails it). The hoy's
+trial is sailed as par sails it for five minutes from the start line. The frigate is then put
+at one of three places by the hoy, with the way she has: 200 m astern and 40 m out, on her
+course; 120 m astern and 150 m out, standing in at 30°; 60 m astern and 110 m out, standing in
+at 40°. From each: "Alongside" within 330 s, the helm hard over for less than 20 s in all, no
+more than 12 m run past his place, and no contact. As landed, at seeds 1, 2, 3 and 5: from
+astern 286 to 409 s; from her quarter 327 to 402 s; from her beam 352 to 707 s with the helm
+hard over for 68 to 205 s, and 15 m run past his place at two seeds.
 
 ## For the user to decide (as it was put, 2026-12-08)
 

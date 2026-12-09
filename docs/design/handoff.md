@@ -294,6 +294,20 @@ work" below, D7 to D11 in the log's entry of 2026-12-07.
 
 ## Log (newest first)
 
+- **Tried and not landed 2026-12-08 (the master's close work rebuilt, for the hoy's intercept):**
+  `the-smart-way.md`, "The close work: tried, and not landed". Eleven variants of
+  `src/crew/alongside.ts` (steering by the course made good, his table's ladders, a floor on
+  his approach, his aim and when he reports) were measured over eight seeds. Each that helped
+  the intercept made her rub the hoy's side, which the landed code never does. Seven findings
+  are recorded there, among them: the landed steering lies three or four metres outside its
+  aim to windward, and that is what keeps her off the hoy; his table's steps to windward can
+  leave her unable to luff away; the grapnels' dice are larger than the intercept's gain.
+  - **New tool:** `./scripts/test.sh stages [--seeds 1-8] [-v]` (`scripts/hoy-stages.ts`): the
+    hoy's trial both ways, split into the chase, the close work and the grapnels, with touches
+    counted. Run it before and after any change to `src/crew/alongside.ts`.
+  - **For the user:** which of three ways on (a longer chase, the table given a ladder for
+    each side of a vessel, fewer dice in the grapnels).
+
 - **Done 2026-12-08 (out of irons with slow sternway):** `out-of-irons.md`, "Boxed off on the
   new tack". `src/crew/manoeuvres.ts`: the phase "box off" (entered from "let go and haul" and
   "come to" by `inIronsAstern`; `ManoeuvreState.boxedFrom`), `gripe()` and `round()` shared by

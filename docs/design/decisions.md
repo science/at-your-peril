@@ -3,6 +3,26 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-08 (the master's close work rebuilt for the hoy's intercept: tried, not landed)
+
+- **Not landed.** The user's go-ahead was to rebuild the master's close work on his sail table.
+  Eleven variants were measured over eight seeds (`the-smart-way.md`, "The close work: tried,
+  and not landed"). Each that helped the intercept made the frigate rub the hoy's side before
+  she was fast, in 5 to 14 of 16 runs; the landed code does so in none. A change to the
+  master's work that has him sliding onto the vessel he is laying aboard is not one to land
+  for the sake of a faster time, though a gentle touch costs nothing by the trial's rules.
+- **Why the plan's premise was wrong.** His table's ladders are measured on a steady course
+  with the helm in balance. To windward of a vessel he needs the after sails drawing, to luff
+  away from her, and several of the table's steps spill exactly those. The ladder that work
+  keeps for each side (`the-con.md`, K6) is there for that reason.
+- **What decides the hoy's trial is the grapnels.** The time after "Alongside" spans 110 to
+  185 s by par, from the throws that miss; the intercept gains 60 to 110 s in the chase. So no
+  close work, however steady, makes the intercept beat par by a minute at every seed.
+- **Kept:** `./scripts/test.sh stages`, the hoy's trial both ways stage by stage with touches
+  counted, for the next attempt.
+- **For the user:** a longer chase (recommended now), the table given a ladder for each side
+  of a vessel, or fewer dice in the grapnels.
+
 ## 2026-12-08 (the user's answers on the smart way, the orders' sail, par and sternway)
 
 - **Running her as hard as she will go counts as a level's smart way** (the user: "That's fine
