@@ -9,6 +9,32 @@ import { setGunTarget } from "../../src/orders/firing.ts";
 import { KNOT } from "../../src/core/units.ts";
 import { createObject, type SeaObject } from "../../src/objects/objects.ts";
 import { underWay } from "../../src/objects/motion.ts";
+import { awayBoat } from "../../src/orders/boat-officer.ts";
+import { boatVessel, hoistOut } from "../../src/orders/boats.ts";
+import { bodyToWorld } from "../../src/ship/outline.ts";
+
+/**
+ * The cutter at the end of her course, lying to, and the frigate (bare poles, heading east, the wind from the
+ * north: her lee side the starboard) moved so that the boat lies at (`along`, `out`) in her body axes (m:
+ * ahead, to starboard). Recalling the boat (recalling-the-boat.md).
+ */
+export function cutterLyingBy(along: number, out: number): World {
+  const w = frigateAtSea({ preset: "bare poles", speedKn: 0, windKn: 8.5, heading: 90, seed: 1 });
+  if (!hoistOut(w).ok) throw new Error("the cutter would not hoist out");
+  sail(w, 2400, (t) => t.includes("BoatHoistedOut"));
+  if (!awayBoat(w).ok) throw new Error("the cutter would not go away");
+  sail(w, 2 * 3600, (t) => t.includes("BoatLyingTo"));
+  const me = ours(w).ship, b = boatVessel(w)!.ship;
+  const at = bodyToWorld({ x: 0, y: 0, heading: me.heading }, along, out);
+  me.x = b.x - at.x;
+  me.y = b.y - at.y;
+  // She lies under bare poles on purpose: the master's question about more sail, asked while she waited, is put
+  // by; so is any signal of the cutter's that cannot be read from where the frigate is put.
+  w.officers.inquiry = null;
+  w.officers.silenced.push("could-carry-more");
+  for (const s of w.officers.midshipman.sightings) s.done = true;
+  return w;
+}
 
 /**
  * A dockyard hoy under way near the frigate (keeping station, K2): `x`, `y` metres from where the

@@ -68,8 +68,9 @@ export interface BoatOfficer {
   /** He has got clear of the ship's side since casting off; until then he sheers off on `sheer` (deg true). */
   clear: boolean;
   sheer: number;
-  /** Recalled with way on the ship: he stands by, and has told the captain so. */
+  /** Recalled with way on the ship: he stands by, and has told the captain so; since when (s). */
   standingOff: boolean;
+  standingSince?: number;
   /** Coming alongside: he has made his gate and is running in to his place. */
   runIn: boolean;
   /** The way in he has chosen (kept unless the other becomes much the better). */
@@ -603,6 +604,7 @@ function comeAlongside(world: World, boat: Vessel, o: BoatOfficer, env: Env): Sa
   const way = toKnots(Math.abs(T.u));
   if (!o.standingOff && way > TOO_MUCH_WAY) {
     o.standingOff = true;
+    o.standingSince = world.t;
     said.push({ type: "BoatStandingOff", significance: 2, data: { ...named(world, boat.id), wayKn: way } });
   } else if (o.standingOff && way < WAY_OFF) o.standingOff = false;
 

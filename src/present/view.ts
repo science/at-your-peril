@@ -359,6 +359,7 @@ export function describeOrder(spec: OrderSpec): string {
     case "keep-speed": return `make ${knotsWords(spec.kn)}`;
     case "match-course": return `steer ${possessive(spec.name)} course`;
     case "hook-on": return spec.when === "now" ? "hook on at once" : "hook on when the way is off her";
+    case "recall-boat": return "recall the boat";
     case "under-way": return `get her under way${spec.tack ? ` on the ${spec.tack} tack` : ""}${spec.heading !== undefined ? `, steering ${compassName(spec.heading)}` : ""}`;
     case "back-sails": return spec.when === "now" ? "lay the yards aback at once" : spec.when === "shiver" ? "shiver the yards in place of backing them" : `take in ${spec.name} before the yards are backed`;
   }

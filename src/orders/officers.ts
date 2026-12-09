@@ -14,7 +14,9 @@
  * and his judgement of sail is the master's (judgement.ts). Later, each officer's attributes will
  * lower this in specific places (the crew RPG, roadmap.md).
  */
-import { boatOfficerOf, TOO_MUCH_WAY } from "./boat-officer.ts";
+import { boatOfficerOf, HAIL, TOO_MUCH_WAY } from "./boat-officer.ts";
+import { boatName } from "./boats.ts";
+import { inSight } from "./signals.ts";
 import { hookOnWhen, SAFE_WAY } from "../crew/boats.ts";
 import { norm180, norm360, POINT } from "../core/angles.ts";
 import { isSet, presetSet, sectionName } from "../ship/ship.ts";
@@ -131,11 +133,11 @@ export const matterOf = (f: Pick<Finding, "kind" | "facts" | "matter">): string 
   `${f.kind}|${f.matter ?? f.facts.object ?? f.facts.proposed ?? f.facts.tack ?? ""}`;
 
 /** How long after he last raised it he may raise it again, if it has not grown worse (s). Infinity: not by time. */
-export function reaskWait(r: Pick<Raised, "nature" | "raises" | "noted" | "silenced">, inAction = false): number {
+export function reaskWait(r: Pick<Raised, "nature" | "raises" | "noted" | "silenced"> & { kind?: FindingKind }, inAction = false): number {
   if (r.silenced) return Infinity;
   // At quarters he says a thing once, unless it grows worse; only danger to the ship is said again (quarters.md).
   if (inAction && r.nature !== "danger") return Infinity;
-  const p = REASK[r.nature];
+  const p = (r.kind && specOf(r.kind).reask) || REASK[r.nature];
   return Math.min(p.cap, p.after * p.factor ** Math.max(0, r.raises - 1)) * (r.noted ? NOTED_WAIT : 1);
 }
 
@@ -327,7 +329,7 @@ export function stepOfficers(world: World, events: GameEvent[], tel: Telemetry, 
   // Nor laid aback to stop her, nor with every sail spilled by order: she is slowed on purpose.
   const stopped = !!ours(world).stopping || TRIM_GROUPS.every((g) => ours(world).ship.trim[g].mode === "luff");
   const boatsOut = !!ours(world).boats.work || !!ours(world).boatRope || world.ships.slice(1).some((v) => boatOfficerOf(v)?.duty === "returning");
-  const seen = [...(m?.kind === "heave-to" ? [] : checks(world, twa)), ...canvasChecks(world, tel), ...lieutenantChecks(world, events), ...signalChecks(world), ...ironsChecks(world),
+  const seen = [...(m?.kind === "heave-to" ? [] : checks(world, twa)), ...canvasChecks(world, tel), ...lieutenantChecks(world, events), ...signalChecks(world), ...ironsChecks(world), ...boatChecks(world),
     ...(stopped || boatsOut ? [] : handlingChecks(world))]
     .filter((f) => !((inAction || boatsOut || stopped) && f.nature === "opportunity"));
   o.findings = seen.map(({ due, notBefore, grace: own, ...f }) => {
@@ -549,6 +551,50 @@ export function wayAtRecall(world: World, boat: string, name: string): "heave-to
     at: world.t, matter: `recall ${boat}`, offered: true,
   };
   return "asked";
+}
+
+/** A boat lies waiting at the end of her course this long (s) before the first lieutenant offers to recall her (R2). */
+export const BOAT_WAITING = 180;
+
+/**
+ * The boat and the ship waiting on each other (recalling-the-boat.md):
+ * - the first lieutenant's: a boat lying to at the end of her course, in sight and not recalled, for
+ *   BOAT_WAITING (R2). He offers to hail her alongside within hail, else to make her recall;
+ * - the master's: a boat recalled, standing by under the lee for our way (R3), asked again three minutes
+ *   after she began to (his first offer is at the recall: `wayAtRecall`).
+ */
+function boatChecks(world: World): Seen[] {
+  const me = ours(world), out: Seen[] = [];
+  for (const boat of world.ships.slice(1)) {
+    const bo = boatOfficerOf(boat);
+    if (!bo) continue;
+    const name = boatName(me.cls, boat.id);
+    if (bo.duty === "lying-to" && bo.recalled === undefined && inSight(me, boat)) {
+      const hail = Math.hypot(boat.ship.x - me.ship.x, boat.ship.y - me.ship.y) <= HAIL ? "yes" : "no";
+      out.push(noticed("boat-waiting", { matter: `waiting ${boat.id}`, due: bo.since + BOAT_WAITING, facts: { name, hail }, proposal: { kind: "recall-boat", boat: boat.id } }));
+    }
+    if (bo.duty === "returning" && bo.standingOff && bo.standingSince !== undefined && !wayNoMatter(world)) {
+      const way = Math.abs(toKnots(me.ship.u));
+      out.push(noticed("way-on-for-boat", { matter: `standing ${boat.id}`, due: bo.standingSince + BOAT_WAITING, facts: { way: way.toFixed(2), name, standing: "yes" }, proposal: { kind: "heave-to" } }));
+    }
+  }
+  return out;
+}
+
+/**
+ * The captain orders a boat away from the ship hoisted in, laid aboard or grappled (recalling-the-boat.md,
+ * R7): the first lieutenant says she is not alongside, or that she comes to us, and offers to recall her.
+ * Nothing is offered if she is on her way back already, or our recall is flying. Returns whether he offered.
+ */
+export function offerRecall(world: World, boat: string, why: "not-alongside" | "own-boat"): boolean {
+  const me = ours(world), v = world.ships.find((x) => x.id === boat), bo = boatOfficerOf(v);
+  if (!v || !bo || bo.duty === "returning" || bo.duty === "making-sail" || bo.recalled !== undefined) return false;
+  const hail = Math.hypot(v.ship.x - me.ship.x, v.ship.y - me.ship.y) <= HAIL ? "yes" : "no";
+  world.officers.inquiry = {
+    ...ofKind("boat-waiting"), facts: { name: boatName(me.cls, boat), hail, why }, proposal: { kind: "recall-boat", boat },
+    at: world.t, matter: `offered ${boat}`, offered: true,
+  };
+  return true;
 }
 
 /**

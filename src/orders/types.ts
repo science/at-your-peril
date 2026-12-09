@@ -93,6 +93,12 @@ export type OrderSpec =
    */
   | { kind: "hook-on"; boat: string; when: "way-off" | "now" }
   /**
+   * Recall a boat away (orders/boat-officer.ts, recallBoat): by flag, or within hail by trumpet. Done at once,
+   * alongside the orders in force: the first lieutenant's offer accepted (recalling-the-boat.md, R2 and R7).
+   * Not an order the captain types: he says "recall the cutter", an order on deck.
+   */
+  | { kind: "recall-boat"; boat: string }
+  /**
    * The answer to the master's question before a mast is laid aback in too much wind
    * (laying-aback.md, L2): "sail-in", the sails that endanger it come in first (`name`); "shiver",
    * the yards shiver in place of being backed; "now", they are backed at once. Done at once,

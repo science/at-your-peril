@@ -1,0 +1,109 @@
+/**
+ * Recalling the boat, played through the REPL (docs/design/recalling-the-boat.md): what the captain
+ * hears and what his answers do. R1, she is said to wait for our signal; R2, the first lieutenant
+ * offers to make it after three minutes; R3, the master asks again while she stands by for our way;
+ * R4, within hail the recall is a hail; R5, a boat close under the lee takes a line; R7, the orders a
+ * captain reaches for (hoist her in, lay her aboard, grapple her) answered with the way to do it.
+ */
+import { describe, expect, it } from "vitest";
+import { createSession, execute, type Session } from "../../src/cli/session.ts";
+import { officerOf } from "../../src/orders/boat-officer.ts";
+import { hoistsOf } from "../../src/orders/signals.ts";
+import { ours } from "../../src/orders/world.ts";
+import { toKnots } from "../../src/core/units.ts";
+import { cutterLyingBy } from "../orders/support.ts";
+
+const say = (s: Session, line: string) => execute(s, line).join("\n");
+const recallFlying = (s: Session) => hoistsOf(ours(s.clock.world)).some((h) => h.kind === "recall" && h.down === undefined);
+/** Run on a minute at a time, up to `minutes`, until a line matches; all that was said. */
+const until = (s: Session, re: RegExp, minutes: number): string => {
+  let all = "";
+  for (let i = 0; i < minutes && !re.test(all); i++) all += `${say(s, "wait 1")}\n`;
+  return all;
+};
+
+describe("R4 and R5: the recall's words, by flag, by hail, and with a line", () => {
+  it("out of hail the flag goes up", () => {
+    const s = createSession(cutterLyingBy(0, 400));
+    expect(say(s, "recall the cutter")).toMatch(/^Recall the cutter, aye aye, sir\. Her pendant over the weft, at the main\./);
+  });
+
+  it("within a cable she is hailed and answers", () => {
+    const s = createSession(cutterLyingBy(-40, 90));
+    const said = say(s, "recall the cutter");
+    expect(said).toMatch(/^Recall the cutter, aye aye, sir\. “Cutter ahoy! Come alongside!” She answers the hail, sir\./);
+    expect(said).not.toMatch(/weft/);
+    expect(recallFlying(s)).toBe(false);
+  });
+
+  it("close under the lee a line is hove to her", () => {
+    const s = createSession(cutterLyingBy(0, 18));
+    expect(say(s, "call her back")).toMatch(/“Cutter ahoy! Come alongside!” She's close under our lee, sir: they're heaving her a line\./);
+    expect(until(s, /The cutter's alongside, sir, on her boat rope\./, 3)).toMatch(/on her boat rope/);
+  });
+});
+
+describe("R2: the first lieutenant offers the recall when she has waited three minutes", () => {
+  it("not before three minutes; then he asks, and yes makes the recall", () => {
+    const s = createSession(cutterLyingBy(0, 400));
+    const ask = /First lieutenant: The cutter has finished her course and lies waiting for our signal, sir\. Shall I make her recall\?/;
+    expect(until(s, ask, 2)).not.toMatch(ask);
+    expect(until(s, ask, 3)).toMatch(ask);
+    expect(say(s, "yes")).toMatch(/Recall the cutter, aye aye, sir\. Her pendant over the weft, at the main\./);
+    expect(recallFlying(s)).toBe(true);
+  });
+
+  it("no, and he waits three minutes before he asks again", () => {
+    const s = createSession(cutterLyingBy(0, 400));
+    const ask = /lies waiting for our signal, sir\. Shall I make her recall\?/;
+    expect(until(s, ask, 5)).toMatch(ask);
+    say(s, "no");
+    expect(until(s, ask, 2)).not.toMatch(ask);
+    expect(until(s, ask, 3)).toMatch(ask);
+  });
+
+  it("within hail he offers to hail her", () => {
+    const s = createSession(cutterLyingBy(0, 120));
+    expect(until(s, /Shall I hail her alongside\?/, 5)).toMatch(/lies waiting for our signal, sir\. Shall I hail her alongside\?/);
+  });
+
+  it("nothing is asked once she is recalled", () => {
+    const s = createSession(cutterLyingBy(0, 400));
+    say(s, "recall the cutter");
+    expect(until(s, /lies waiting/, 5)).not.toMatch(/lies waiting/);
+  });
+});
+
+describe("R3: the master asks again while she stands by for our way", () => {
+  it("no to his offer at the recall, and while she stands by he asks again three minutes later", () => {
+    const s = createSession(cutterLyingBy(0, 600));
+    say(s, "set topsails");
+    say(s, "steer east");
+    until(s, /^$/, 4);
+    expect(toKnots(ours(s.clock.world).ship.u)).toBeGreaterThan(2);
+    const offer = say(s, "recall the cutter");
+    expect(offer).toMatch(/will not come alongside with more than two\. Shall we heave to\?/);
+    say(s, "no");
+    expect(until(s, /standing by under our lee/, 15)).toMatch(/The cutter's standing by under our lee, sir/);
+    expect(officerOf(s.clock.world)!.standingOff).toBe(true);
+    expect(until(s, /still standing by/, 5)).toMatch(/The cutter's still standing by under our lee, sir: we have [\w ]+ knots? of way on\. Shall we heave to\?/);
+  });
+});
+
+describe("R7: the orders a captain reaches for", () => {
+  it("hoist in the cutter, she not alongside: the first lieutenant offers the recall, and yes makes it", () => {
+    const s = createSession(cutterLyingBy(0, 400));
+    expect(say(s, "hoist in the cutter")).toBe("First lieutenant: The cutter's not alongside, sir. Shall I make her recall?");
+    expect(say(s, "yes")).toMatch(/Her pendant over the weft/);
+    expect(recallFlying(s)).toBe(true);
+  });
+
+  it("lay us alongside the cutter, and grapple the cutter: we don't lay our own boat aboard; within hail, shall I hail her", () => {
+    for (const line of ["lay us alongside the cutter", "grapple the cutter"]) {
+      const s = createSession(cutterLyingBy(0, 120));
+      const said = say(s, line);
+      expect(said, line).toBe("First lieutenant: We don't lay our own boat aboard, sir: she comes to us. Shall I hail her alongside?");
+      expect(said).not.toMatch(/first-cutter/);
+    }
+  });
+});

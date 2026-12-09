@@ -63,6 +63,7 @@ const ROLES: Record<FindingKind, OfficerRole> = {
   "will-miss-stays": "master", "in-irons": "master", "aback-strain": "master", "nothing-aback": "master",
   "way-on-for-boat": "master", "hook-on-with-way": "first-lieutenant", // new with recovering-the-boat.md
   stalled: "master", griping: "master", "cannot-lie": "master", // new with under-way.md
+  "boat-waiting": "first-lieutenant", // new with recalling-the-boat.md
 };
 const NATURES: Record<FindingKind, Nature> = {
   "studding-forward-of-beam": "harm", headed: "harm", "could-carry-more": "opportunity", "pressed-hard": "strain",
@@ -75,6 +76,7 @@ const NATURES: Record<FindingKind, Nature> = {
   "signal-unread": "objective", "signals-blind": "objective", "recall-unanswered": "objective",
   "will-miss-stays": "harm", "in-irons": "harm", "aback-strain": "harm", "nothing-aback": "objective",
   "way-on-for-boat": "objective", "hook-on-with-way": "harm", stalled: "harm", griping: "harm", "cannot-lie": "harm",
+  "boat-waiting": "objective",
 };
 
 describe("the table of the kinds of finding", () => {

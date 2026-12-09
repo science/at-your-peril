@@ -560,7 +560,7 @@ export const FINDING_NAMES: Record<FindingKind, string> = {
   "signal-unread": "a signal he cannot read", "signals-blind": "lying where her signals cannot be read",
   "recall-unanswered": "the recall unanswered",
   "will-miss-stays": "a tack she will not stay through", "in-irons": "lying in irons",
-  "way-on-for-boat": "too much way on for the boat", "hook-on-with-way": "hooking on with way on",
+  "way-on-for-boat": "too much way on for the boat", "hook-on-with-way": "hooking on with way on", "boat-waiting": "the boat waiting for our signal",
   "aback-strain": "a mast that will not stand its sails aback", "nothing-aback": "nothing will lie aback with the wind aft",
   stalled: "lying stalled", griping: "griping up", "cannot-lie": "a course she will not lie",
 };
@@ -642,6 +642,7 @@ function asks(p: OrderSpec | null | undefined, f: Record<string, string>, role: 
     case "quarters": return q(p.beat === "to" ? "Shall I beat to quarters" : "Shall I beat the retreat");
     case "guns": return [`Shall I run out the ${p.side} guns?`, `Shall I run out the ${p.side} guns?`];
     case "hook-on": return ["Shall I wait until the way is off her?", "Shall I wait until the way is off her?"];
+    case "recall-boat": { const ask = f.hail === "yes" ? "Shall I hail her alongside?" : "Shall I make her recall?"; return [ask, ask]; }
     case "back-sails": {
       const ask = p.when === "shiver" ? `Shall I shiver ${f.many ? "them" : "it"} instead?` : `Shall I take in ${p.name} first?`;
       return [ask, ask];
@@ -768,7 +769,13 @@ export function inquiryWords(q: Pick<Inquiry, "kind" | "facts"> & { proposal?: O
     case "in-irons":
       return ironsWords(f.phase ?? "", Number(f.minutes ?? 10));
     case "way-on-for-boat":
+      if (f.standing === "yes") return end(`The ${f.name ?? "boat"}'s still standing by under our lee, sir: we have ${knotsWords(Number(f.way))} of way on.`);
       return end(`We've ${knotsWords(Number(f.way))} of way on, sir: the ${f.name ?? "boat"} will not come alongside with more than two.`);
+    case "boat-waiting":
+      // Waiting at the end of her course; or the captain ordered her hoisted in, or laid aboard or grappled (R7).
+      if (f.why === "not-alongside") return end(`The ${f.name ?? "boat"}'s not alongside, sir.`);
+      if (f.why === "own-boat") return end("We don't lay our own boat aboard, sir: she comes to us.");
+      return end(`The ${f.name ?? "boat"} has finished her course and lies waiting for our signal, sir.`);
     case "hook-on-with-way":
       return end(`We've ${knotsWords(Number(f.way))} of way on, sir: she may be stove against the side as we hook on.`);
     case "nothing-aback":

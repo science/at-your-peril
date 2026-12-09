@@ -35,7 +35,12 @@ export interface FindingSpec {
   closedBy: "conditions" | "cause";
   /** Gone this long (s) it is forgotten, and new if it comes back; where that differs from its nature's (REASK). */
   forget?: number;
+  /** When he may raise it again after a no, where that differs from its nature's (REASK): first `after` (s), then `factor` times as long each time, up to `cap`. */
+  reask?: { after: number; factor: number; cap: number };
 }
+
+/** Raised again 3, 6 and then every 12 minutes: a boat waiting on the ship (recalling-the-boat.md, R2 and R3). */
+const BOAT_REASK = { after: 180, factor: 2, cap: 720 };
 
 export const FINDINGS = {
   // The master's: how she is sailing, and his judgement of the sail she should carry (judgement.ts).
@@ -96,7 +101,11 @@ export const FINDINGS = {
   // rule: the master's, that a boat recalled will not come alongside with this way on (he offers to heave
   // to); and the first lieutenant's, whose evolution hoisting is, that she may be stove if they hook on
   // with this way on (he asks whether to wait for it to come off).
-  "way-on-for-boat": { role: "master", nature: "objective", about: "boats", closedBy: "cause" },
+  "way-on-for-boat": { role: "master", nature: "objective", about: "boats", closedBy: "cause", reask: BOAT_REASK },
+  // The first lieutenant's (recalling-the-boat.md, R2): the boat lies waiting at the end of her course and
+  // has not been recalled; he offers to recall her. Offered too when the captain orders her hoisted in, laid
+  // aboard or grappled while she is away (R7).
+  "boat-waiting": { role: "first-lieutenant", nature: "objective", about: "boats", closedBy: "cause", reask: BOAT_REASK },
   // The master's (under-way.md, U3 and U5), the captain conning her: she lies stalled under orders that
   // mean her to sail, and he offers to get her under way; or, the sails the captain's, she gripes up and
   // carries her helm hard a-weather, and he asks to brail up the spanker.

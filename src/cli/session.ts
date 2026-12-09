@@ -465,6 +465,9 @@ function answerOfficer(s: Session, answer: ReplyKind): string[] {
   const specs = answerQuestion(world, answer);
   resume(s.clock);
   if (!specs) return drain(s, [ANSWERED[answer === "yes" ? "no" : answer]]);
+  // Yes to the first lieutenant's offer to recall the boat: the captain's order on deck, said as it is (recalling-the-boat.md, R2).
+  const recall = specs.length === 1 && specs[0]!.kind === "recall-boat" ? specs[0]! : null;
+  if (recall?.kind === "recall-boat") return drain(s, carryOutDeck(world, { kind: "boat", what: "recall", boat: recall.boat }));
   if (specs.some((x) => WINDWARD_ORDERS.includes(x.kind))) refreshWeatherliness(world);
   // His question was about the captain's own orders: carried out regardless, he says so as he is told to.
   const told = asked?.orders && answer !== "yes" && answer !== "no" ? `${ANSWERED[answer]} ` : "";
@@ -825,6 +828,7 @@ function acknowledge(spec: OrderSpec, world: World, canvas: number): string {
     case "keep-station": case "match-course": case "keep-speed": { const words = describeOrder(spec); return `${words.charAt(0).toUpperCase()}${words.slice(1)}, aye aye, sir.`; }
     case "quarters": return spec.beat === "to" ? `Beat to quarters, aye aye, sir! She'll be cleared for action in ${minutesWords(CLEAR_FOR_ACTION)}.` : "Beat the retreat, aye aye, sir.";
     case "hook-on": return spec.when === "now" ? "Hook on at once, aye aye, sir." : "Aye aye, sir: we'll hook on when the way is off her.";
+    case "recall-boat": return "Aye aye, sir.";
     case "under-way": return underWayReply(world);
     case "back-sails": return spec.when === "now" ? "Aback at once, aye aye, sir." : spec.when === "shiver" ? "Aye aye, sir: shivering." : `Aye aye, sir: ${spec.name} first.`;
     case "guns": {

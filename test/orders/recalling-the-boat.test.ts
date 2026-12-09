@@ -9,32 +9,12 @@
  * she is meant to be close, and a touch short of a hard blow is not running foul of her.
  */
 import { describe, expect, it } from "vitest";
-import { awayBoat, officerOf, recallBoat } from "../../src/orders/boat-officer.ts";
-import { boatAlongside, boatVessel, FIRST_CUTTER, hoistOut } from "../../src/orders/boats.ts";
+import { officerOf, recallBoat } from "../../src/orders/boat-officer.ts";
+import { boatAlongside, boatVessel, FIRST_CUTTER } from "../../src/orders/boats.ts";
 import { hoistsOf } from "../../src/orders/signals.ts";
 import { meantVessels, ours, stepWorld, type World } from "../../src/orders/world.ts";
 import { isSet } from "../../src/ship/ship.ts";
-import { bodyToWorld } from "../../src/ship/outline.ts";
-import { frigateAtSea, sail } from "./support.ts";
-
-/** A frigate lying nearly stopped under bare poles, heading east, the wind from the north: her lee side is the starboard. */
-const lyingTo = (): World => frigateAtSea({ preset: "bare poles", speedKn: 0, windKn: 8.5, heading: 90, seed: 1 });
-
-/** The cutter at the end of her course, lying to, and the ship brought to lie so that the boat is at (`along`, `out`) in her body axes (m: ahead, to starboard). */
-function boatAt(along: number, out: number): World {
-  const w = lyingTo();
-  expect(hoistOut(w).ok).toBe(true);
-  sail(w, 2400, (t) => t.includes("BoatHoistedOut"));
-  expect(awayBoat(w).ok).toBe(true);
-  sail(w, 2 * 3600, (t) => t.includes("BoatLyingTo"));
-  expect(officerOf(w)!.duty).toBe("lying-to");
-  const me = ours(w).ship, b = boatVessel(w)!.ship;
-  // Move the ship (not the boat) so that the boat lies where it is wanted from her.
-  const at = bodyToWorld({ x: 0, y: 0, heading: me.heading }, along, out);
-  me.x = b.x - at.x;
-  me.y = b.y - at.y;
-  return w;
-}
+import { cutterLyingBy as boatAt, sail } from "./support.ts";
 
 const recallFlying = (w: World) => hoistsOf(ours(w)).some((h) => h.kind === "recall" && h.down === undefined);
 const sailSet = (w: World) => Object.values(boatVessel(w)!.ship.sails).some((s) => isSet(s));

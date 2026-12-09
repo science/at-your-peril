@@ -162,7 +162,11 @@ function boatAnswer(world: World, what: "away" | "recall", id: string): string[]
   if (r.ok && makingSail) return [`The ${name}'s to lie alongside, aye aye, sir.`];
   if (r.ok) {
     // The ship's way is the master's: keeping station on her he heaves to of himself; else, with too much on, he offers to.
-    const said = [`Recall the ${name}, aye aye, sir. Her pendant over the weft, at the main.`];
+    // Within hail she is called by trumpet and answers; close under the lee a line is hove to her (recalling-the-boat.md, R4, R5).
+    const how = !r.hailed ? "Her pendant over the weft, at the main."
+      : ours(world).boatRope?.vessel === id ? `“${capital(name)} ahoy! Come alongside!” She's close under our lee, sir: they're heaving her a line.`
+      : `“${capital(name)} ahoy! Come alongside!” She answers the hail, sir.`;
+    const said = [`Recall the ${name}, aye aye, sir. ${how}`];
     const his = wayAtRecall(world, id, name);
     if (his === "heave-to") {
       issueOrder(world, { kind: "heave-to" });
