@@ -966,3 +966,396 @@ inshore would be tried under it.
   pay figure, marked unverified): https://hmspsyche.squarespace.com/library/seamanship
 - Napoleon Guide, "Royal Navy pay" (unsourced; marked unverified):
   https://napoleonguide.com/navy_rnpay.htm
+- William James, *The Naval History of Great Britain* (1902 printing), vol. 1 (1793–1796):
+  https://archive.org/details/navalhistoryofgr01jameuoft
+- The same, vol. 2 (1797–1800): https://archive.org/details/navalhistoryofgr02jameuoft
+- The same, vol. 3 (1800–1805): https://archive.org/details/navalhistoryofgr03jameuoft
+- London Gazette, issue 13520 (16–20 April 1793), pp. 305–307, prize proclamation of 17 April
+  1793: https://www.thegazette.co.uk/London/issue/13520/page/305/data.pdf (and pages 306, 307)
+- *The Statutes at Large* (30–34 Geo. III, 1794), containing 33 Geo. III c. 66 (17 June 1793):
+  https://archive.org/details/bim_eighteenth-century_the-statutes-at-large-f_great-britain_1794
+- Wikipedia, *List of acts of the Parliament of Great Britain from 1793*:
+  https://en.wikipedia.org/wiki/List_of_acts_of_the_Parliament_of_Great_Britain_from_1793
+- Emer de Vattel, *The Law of Nations* (1758; Chitty's 1834 English edition), Book III:
+  https://constitution.org/2-Authors/vattel/vattel_03.htm
+- William Falconer, *An Universal Dictionary of the Marine* (1780), local copy in `sources/`
+- Wikipedia, *Glorious First of June*: https://en.wikipedia.org/wiki/Glorious_First_of_June
+- Wikipedia, *John Jervis, 1st Earl of St Vincent*:
+  https://en.wikipedia.org/wiki/John_Jervis,_1st_Earl_of_St_Vincent
+- Wikipedia, *Alexander Hood, 1st Viscount Bridport*:
+  https://en.wikipedia.org/wiki/Alexander_Hood,_1st_Viscount_Bridport
+- Wikipedia, *Edward Pellew, 1st Viscount Exmouth*:
+  https://en.wikipedia.org/wiki/Edward_Pellew,_1st_Viscount_Exmouth
+- Wikipedia, *Action of 6 November 1794*: https://en.wikipedia.org/wiki/Action_of_6_November_1794
+- Wikipedia, *Richard Howe, 1st Earl Howe* (read; nothing on the blockade):
+  https://en.wikipedia.org/wiki/Richard_Howe,_1st_Earl_Howe
+- Wikipedia, *French ensigns*: https://en.wikipedia.org/wiki/French_ensigns
+- Wikipedia, *Red Ensign*: https://en.wikipedia.org/wiki/Red_Ensign
+- Wikipedia, *Union Jack*: https://en.wikipedia.org/wiki/Union_Jack
+- Wikipedia, *False flag*: https://en.wikipedia.org/wiki/False_flag
+- Royal Museums Greenwich, James Gillray, *A French Hail Storm* (10 December 1793), catalogue note:
+  https://www.rmg.co.uk/collections/objects/rmgc-object-128061
+- Met Office, "What is fog?":
+  https://weather.metoffice.gov.uk/learn-about/weather/types-of-weather/fog
+- Frank Singleton, "Fog de-mystified", Frank Singleton's Weather and Sailing Pages:
+  https://weather.mailasail.com/Franks-Weather/How-Fog-Forms-And-Why
+- WMO International Cloud Atlas, image 5076, sea fog at Plémont Bay, Jersey (Frank Le Blancq):
+  https://cloudatlas.wmo.int/en/imgviewer-5076.txt
+- Tried and not read: Met Office "Coastal fog" (404), RNLI "Sea fog: clearing up a grey area"
+  (403), History Today, Saxby, "The Western Squadron and the Blockade of Brest" (403), the US
+  Navy's "Laws of Naval Warfare in the 18th and 19th Centuries" (host unreachable), Mary T. Hall,
+  "False Colors and Dummy Ships" (*International Law Studies* vol. 68; no full text online), and
+  J. Hattendorf, "Eyes of the Admiralty" (*Naval War College Review* 63:1; the PDF was refused).
+
+## Addendum (2026-12-09): the 1790s, false colours and the scattered convoy
+
+Researched 2026-12-09. The designer has moved the first career level back to the French
+Revolutionary War, about 1794–1799, and changed the fight. A south-easterly gale of three days
+has scattered a small French coastal convoy (a naval gun-brig, an armed lugger and four
+chasse-marées) out into open water in the western Channel or off north Brittany. Fog lifts, and
+the player's newly commissioned sloop finds them. He closes under false French colours, sends his
+boat to take a merchantman, then hoists British colours at close range and fights the two escorts.
+There is no coast in the level.
+
+Most of what follows comes from three primary sources read in full for the passages cited:
+William James's *Naval History* (vols 1–3, the 1902 printing, archive.org), the *London Gazette*
+of April 1793 (the prize proclamation), and the Act of 17 June 1793 (33 Geo. III c. 66) in *The
+Statutes at Large*. Page numbers for James are the printed ones.
+
+### A.1 The war's dates and the Channel, 1793–1800
+
+- **The declaration.** The National Convention declared war on Great Britain and the United
+  Netherlands on 1 February 1793; the news reached London on the 4th, and orders went out at once
+  to detain French ships in British ports (James, vol. 1, p. 50). The Order in Council of 11
+  February 1793 granted "General Reprizals" against French ships, goods and subjects (Gazette
+  13520, p. 305), and the Act of 1793 dates head money from "the eleventh Day of February" (33 Geo.
+  III c. 66, s. 40).
+- **How the Channel Fleet worked under Howe and Bridport.** The main fleet did not keep a close
+  watch on Brest. Howe "favoured an open blockade, deploying smaller ships to patrol the Channel
+  within view of French ships" while the line-of-battle ships stayed in port (Royal Museums
+  Greenwich, catalogue note to Gillray's caricature of 10 December 1793, which mocks the policy).
+  In late October 1794 Howe "retired with his fleet to the anchorage in Torbay", so no British
+  fleet was at sea when a French squadron sailed from Brest (Wikipedia, *Action of 6 November
+  1794*, citing Gardiner, *Fleet Battle and Blockade*, p. 44). Bridport commanded from 1795 to
+  1800; in 1796 and 1797 he "rarely" hoisted his flag afloat, and only from 1798 did he
+  personally direct a blockade of Brest "which grew stricter and stricter as time went on"
+  (Wikipedia, *Alexander Hood, 1st Viscount Bridport*, citing the 1911 *Britannica* and the
+  *ODNB*). The sources call the policy "open" or "distant"; they agree on the substance.
+- **The frigate squadrons.** The inshore work fell to squadrons of frigates. In 1794 Pellew's
+  *Arethusa* "was part of the western squadron of frigates based at Falmouth under Sir John Borlase
+  Warren", which fought a French squadron off Guernsey on 23 April 1794 and "also captured many
+  vessels from French coastal convoys" (Wikipedia, *Edward Pellew*). James records Warren's,
+  Pellew's and Sidney Smith's squadrons working the Breton and Norman coasts throughout 1794–1797
+  (for example vol. 1, pp. 260, 354–357; vol. 2, pp. 95–96). Saumarez and Strachan, named in the
+  brief, are not covered here: I did not look up their actions.
+- **The close blockade.** St Vincent took command of the Channel Fleet in April 1800 (James, vol.
+  2, p. 427, has his flag hoisted at Spithead "two days" after 24 April; Wikipedia gives 26 April)
+  "and took up a close blockade of Brest" (Wikipedia, *John Jervis*, citing Tucker's 1844 *Memoirs*,
+  vol. 2, p. 6). **Inference for the scenario:** before 1800, and especially in 1794–1797, a sloop
+  or frigate meeting a French coaster alone in the western Channel is what the system expected;
+  the battle fleet was usually in Torbay or at Spithead.
+- **The French navy after the Revolution.** After the mutiny of the Brest fleet in 1793, "those
+  officers and seamen who belonged, or were suspected to belong, to the disaffected party, were
+  sacrificed": the captain and two lieutenants of the *Côte-d'Or* and the captain of the
+  *Jean-Bart* were condemned to death, a rear-admiral and others imprisoned, and many petty
+  officers and seamen guillotined, imprisoned or sent to the armies (James, vol. 1, pp. 135–136).
+  Wikipedia (*Glorious First of June*, citing James and Padfield) adds that junior officers,
+  merchant captains and even civilians of revolutionary zeal took their places. The sources
+  disagree on how much this mattered:
+  - Edward Brenton, a British officer writing later, said the French captains of 1794 "had been,
+    with few exceptions, masters of merchantmen, and knew nothing of the signal-book or the mode
+    of conducting a ship of war", and that most seamen had been sent to the armies and replaced by
+    "wretched conscripts and fishermen" (quoted by James, vol. 1, p. 196).
+  - James disagreed: there were "not so many" former merchant masters as Brenton said, and "the
+    French crews, those in the captured ships especially, did behave in a very gallant manner, and
+    certainly betrayed no want of skill in manoeuvring their ships" (vol. 1, p. 197).
+  - A decree proposed by Jeanbon Saint-André and adopted by the Convention made the captain and
+    officers of a frigate, corvette or smaller vessel who surrendered "to a force double their
+    own", unless she was sinking, liable to death as traitors (James, vol. 1, pp. 136–137). James
+    adds that the French officers never needed the threat.
+  - **Inference for the game:** a French gun-brig of 1794–1799 should be brave and stubborn but
+    clumsier than a British sloop at handling and gunnery. A sloop is not "double" the force of a
+    gun-brig, so under the decree her commander could not lawfully strike to the player without
+    first being shot to pieces. That is a period reason for the escort to fight hard.
+
+### A.2 How a lieutenant was made commander in these years
+
+- **After the Glorious First of June (1 June 1794).** "The first-lieutenant of every
+  line-of-battle ship in the action, and of the *Audacious* also, was made a commander; and
+  several other lieutenants belonging to the different flag-ships, as has since been the general
+  practice, were promoted to the same rank" (James, vol. 1, p. 199, who then lists the first
+  lieutenants by ship). Wikipedia agrees: "All first lieutenants were promoted to commander"
+  (*Glorious First of June*, citing Gardiner 2001, p. 39).
+- **After Cape St Vincent (14 February 1797; James, vol. 2, appendix).** James lists the first
+  lieutenants of the line of battle and says "the whole of these, we believe, were promoted to the rank of commanders". He
+  speaks "doubtfully" because of "the strange custom, prevalent in those days, of omitting to make
+  public the promotion of any naval officer unless it be to the rank of admiral" (vol. 2, p. 58).
+- **After Camperdown (11 October 1797).** "As on all similar occasions, the first-lieutenant of
+  every ship present in this battle received a step in his rank" (James, vol. 2, p. 88, with the
+  list). Camperdown was fought by the North Sea fleet under Duncan, not the Channel Fleet.
+- **The scale.** In 1794 the Navy List held 167 "commanders, or sloop-captains" against 1,382
+  lieutenants (James, vol. 1, p. 135). The note above gives 586 commanders against 168 vessels in
+  1812. **Inference:** in 1794–1795, with the navy expanding and commanders few, a newly made
+  commander had a much better chance of a sloop than he would after 1805.
+- **For the intro.** An invented first lieutenant of one of Howe's ships of the line, made
+  commander after 1 June 1794, fits the record exactly. His promotion would not appear in the
+  *Gazette* (James, vol. 2, p. 58, above); he would learn of it by an Admiralty letter. A
+  Camperdown man would come from the North Sea fleet and need an appointment to the Channel.
+  Bridport's action off Groix (23 June 1795) was a Channel Fleet victory too, but I found no
+  statement that its first lieutenants were promoted.
+- **A constraint from the ships note.** The *Cruizer*-class brig-sloop did not exist before
+  December 1797, and was built in numbers only from 1803 (`first-command-ships.md`, 1.1).
+  **Inference:** a sloop in 1794–1797 would more likely be ship-rigged, or a brig of an older or
+  captured design. The ships note should be checked before the level fixes the year.
+
+### A.3 French coastal convoys and their escorts, 1793–1800
+
+In these years the Brest convoys were often escorted by frigates and corvettes, not only by
+gun-brigs, because the French still had cruisers to spare. Four documented actions, all from
+James:
+
+- **Herqui, 18 March 1796.** Sidney Smith in the frigate *Diamond* (38), with the 14-gun brig
+  *Liberty* and the hired lugger *Aristocrat*, attacked "a French corvette and six smaller vessels,
+  which had previously been chased into" Herqui (Erquy) near Cap Fréhel. A party stormed the
+  battery; the *Liberty*, "profiting by [her] light draught of water, followed the corvette closely".
+  The corvette *Étourdie*, four brigs, two sloops and one of two armed luggers were burned. British
+  loss: two killed, Lieutenant Carter of the marines mortally wounded, Lieutenant Pine and five
+  seamen wounded (vol. 1, pp. 354–355; Smith's letter is in the *Gazette*, issue 13877, pp.
+  277–278, found but not read).
+- **Off the Bec du Raz, 20 March 1796, in open water.** Warren's frigates *Anson*, *Pomone*,
+  *Artois* and *Galatea* met a convoy "counted at 60 sail" escorted by four frigates, the corvette
+  *Cigogne*, the armed store-ship *Étoile* and the gun-brig *Mouche*. The escorts "were now drawn
+  up in line to leeward of their convoy". Four merchantmen were taken in the morning; after a
+  passing fight the *Étoile* struck, the frigates escaped through the Raz at nightfall, and the rest
+  of the convoy, "left under the charge of the *Mouche*, two other gun-brigs, and a lugger, had
+  taken shelter among the Penmarck rocks" (vol. 1, pp. 355–357). This is the closest documented
+  case to the scenario: a convoy at sea, escorts placing themselves between the enemy and the
+  merchantmen, and gun-brigs and a lugger shepherding the merchantmen away.
+- **Audierne Bay, 16–17 July 1797.** Warren's squadron, with the 18-gun brig-sloop *Sylph*, found
+  "a convoy of fourteen French vessels" escorted by the frigate *Calliope* and two corvettes. The
+  corvettes escaped round the Penmarcks; the *Calliope* ran ashore, and the *Sylph* "gallantly ran
+  in and anchored ... within 150 yards" of her and wrecked her. "One transport ship, three brigs,
+  and four chasse-marées were taken, and one timber-ship and one brig were run on shore and burnt"
+  (vol. 2, pp. 95–96).
+- **St Croix, within the Penmarcks, 10–11 June 1800.** The boats of Warren's squadron attacked "a
+  convoy of brigs and chasse-marées ... laden with wine and provisions for the Brest fleet", and
+  took the gun-boat *Nochette* (two long 24-pounders), "two chasse-marées, one of six, the other
+  of 10 guns, and eight merchant-vessels"; 20 more escaped by running on the rocks (vol. 3, pp.
+  15–16). Note that two of the chasse-marées were armed escorts, not merchantmen.
+
+I found no documented case of a convoy scattered by a gale and then attacked in the open; that
+part of the scenario is invention, and plausible.
+
+### A.4 Prize law, 1793–1801
+
+- **The proclamation.** "Given at Our Court at St. James's, the Seventeenth Day of April" 1793,
+  "For granting the Distribution of Prizes during the present Hostilities" (Gazette 13520, pp.
+  305–307). The net proceeds were divided into eight parts:
+  - **the captain** "actually on Board at the Taking": three eighths, of which a flag officer "being
+    actually on Board, or directing and assisting in the Capture" took one;
+  - **captains of marines and land forces, sea lieutenants and the master**: one eighth, equally
+    (a fleet physician on board shared with them);
+  - **lieutenants and quartermasters of marines, admirals' secretaries, the boatswain, gunner,
+    purser, carpenter, master's mates, surgeon, pilot and chaplain**: one eighth, equally;
+  - **midshipmen, captain's clerk, the mates of the warrant officers, master-at-arms, coxswain,
+    quartermasters, surgeon's mates, sergeants of marines and others**: one eighth, equally;
+  - **everyone else** (quarter gunners, carpenter's crew, cooks, able and ordinary seamen, marines
+    and soldiers, "and all other Persons doing Duty"): two eighths, equally.
+- **The same flag rules as later.** A sole commander-in-chief took the whole flag eighth; a flag
+  officer sent to command in a home port had "no Share of the Prizes taken by Ships or Vessels,
+  which have sailed from that Port by Order from the Admiralty"; commodores counted as flag
+  officers; armed vessels under a lieutenant shared like ships when a King's ship was "present, or
+  in Sight" (Gazette 13520, pp. 306–307). These are the rules the 1803 proclamation repeated
+  (section 4 above), so **nothing changed in the shares between 1793 and June 1808**. The player's
+  share is three eighths under Admiralty orders, two eighths under an admiral's.
+- **Head money.** The Act of 17 June 1793, "An Act for the Encouragement of Seamen, and for the
+  better and more effectually manning His Majesty's Navy" (33 Geo. III c. 66), section 40, paid
+  "five Pounds for every Man who was living on Board any Ship or Vessel so taken, sunk, burnt, or
+  otherwise destroyed, at the Beginning of the Attack or Engagement", for enemy ships of war and
+  privateers taken since 11 February 1793, the number proved by the oaths of three or more of
+  their chief officers or men (*Statutes at Large*, 1794 volume; OCR text read). So £5 a man is
+  confirmed for this war, as it was assumed (not verified) for 1805 above.
+- **No ransoms.** The same Act made contracts to ransom an enemy ship or her goods "absolutely null
+  and void" and fined anyone who ransomed one £500 (ss. 38–39). **Inference:** the player cannot
+  let a chasse-marée buy her freedom; he must take, burn or let her go.
+- **Inference for the scenario:** the gun-brig earns head money as a ship of war. The armed lugger
+  earns it if she is a naval vessel or a privateer (a privateer is a "Ship of War or Privateer"
+  in the Act); an armed merchantman would not. The four chasse-marées earn prize money only.
+
+### A.5 False colours
+
+**The law and custom.**
+
+- Smyth (1867), FALSE COLOURS: "To sail under false colours and chase is an allowable stratagem
+  of war, but firing under them is not permitted by the maritime law of England." The dictionary
+  was published in 1867, so this is a later statement of the rule; the cases below show it kept
+  in the 1790s.
+- Vattel (1758), the standard law-of-nations text of the period, does not mention flags, but sets
+  the principle: deceiving an enemy "by words or actions, but without perfidy" is a lawful
+  stratagem, while perfidy is never lawful. His one naval example condemns an English frigate that
+  "made signals of distress" off Calais to decoy a boat that came to help her: "that unworthy
+  stratagem deserves a severe punishment" (Book III, §178). **Inference:** colours were a lawful
+  deception; a false signal of distress was not.
+- Modern summaries agree: in naval war "such a deception is considered permissible, provided the
+  false flag is lowered and the true flag raised before engaging in battle" (Wikipedia, *False
+  flag*, citing Thomas 1993). I found no Admiralty regulation that states the rule in words.
+
+**How it was done, from documented cases.**
+
+- **The *Diamond* at Brest, 3–4 January 1795.** Sidney Smith took the frigate into the approaches
+  to Brest to see whether the fleet was in. When the Château de Bertheaume "made several signals",
+  the *Diamond* "hoisted French national colours". A corvette, not satisfied, "evinced her
+  suspicion ... by hoisting several signals, and hauling close under the lee of the castle". The
+  *Diamond* nevertheless "passed within hail" of the dismasted ship of the line *Nestor*, and Smith
+  asked in French whether she needed help; "whose disguised appearance, aided by Sir Sidney's
+  excellent French, had completely deceived the French captain" (James, vol. 1, pp. 260–261). So
+  colours, a disguised appearance and a French-speaking officer passed at hailing range with one
+  ship, while another grew suspicious when her signals went unanswered.
+- **The *Boston* and the *Embuscade*, 31 July 1793, off New York.** The British frigate *Boston*
+  hoisted French colours to answer a strange frigate under French colours; "whereupon the stranger
+  ran up at her peak a blue flag with a white cross, and thus made herself known as the
+  *Embuscade*". The *Boston*, having no answer to that signal, "hauled down the French, and hoisted
+  English colours" before the action (James, vol. 1, p. 111). The disguise failed at about three
+  and a half miles, at night, because of a recognition signal.
+- **The sloop *Wolverine* off Boulogne, 4 January 1799, in fog.** Commander Lewis Mortlock's
+  "bark-rigged sloop" of 12 guns and 70 men, "in very foggy weather, discovered two large French
+  luggers close to her windward", privateers of about 70 and 80 men. "Judging that, if the
+  privateersmen suspected the *Wolverine* to be a ship of war, they would make off", he "approached them under Danish colours", and when hailed
+  said he was "from Plymouth bound to Copenhagen". The lugger *Furet* came so close that her
+  bowsprit lay between the *Wolverine*'s mizen chains and her side. "The *Wolverine* instantly
+  hoisted English colours, and opened a fire of great guns and musketry." Both luggers tried to
+  board and were beaten off; they set the sloop on fire with bags of combustibles thrown into her
+  cabin windows and escaped while the fire was put out. Mortlock was mortally wounded (James, vol.
+  2, pp. 352–353). This is the closest documented case to the scenario: a Channel sloop, fog, two
+  armed luggers, a neutral flag to close to contact range, the true colours hoisted at the instant
+  of firing, and the luggers' numbers nearly winning the fight.
+- **The brig-sloop *Speedy*, 1801, Mediterranean.** Cochrane, decoyed within hail by the Spanish
+  xebec-frigate *Gamo* and unable to outsail her, "passed for a Danish brig of war, and, in
+  addition to the colours at her gaff-end, exhibited on the gangway a man dressed in a Danish officer's uniform", who answered the hail in
+  what passed for Danish. The *Gamo*'s boat was turned away with a story of plague in a Barbary
+  port (James, vol. 3, pp. 102–103). This was used to escape, not to attack.
+- **Other cases, briefly.** The frigates *Seahorse* and *Terpsichore* reconnoitred Alexandria on
+  21 July 1798 under French colours, the *Seahorse* making "some of the private signals, obtained
+  out of the French frigate *Sensible*", and the *Terpsichore* flying "French colours over English,
+  to make it appear that his frigate had been captured" (vol. 2, p. 180). The *Sibylle* and *Fox*
+  entered Manila Bay in January 1798 disguised as two French frigates and hoisted "their proper
+  colours" before opening fire on a fort at Samboangan (vol. 2, pp. 237–238, 241). At the
+  Diamond Rock on 16 May 1805 a Spanish 80 was decoyed close under the rock by French colours, which were replaced by
+  English colours before the rock fired (vol. 3, pp. 343–344).
+
+**Could a British-built sloop pass as French?**
+
+- Period seamen did recognise a ship's nation by her build. Falconer (1780), BUILT: "the
+  particular form or structure of a ship, by which she is distinguished from others of a different
+  class or nation ... English-built, French-built, American-built". Smyth's "cut of the jib" is "a
+  phrase for the aspect of a vessel" (1867).
+- The cases above show what overcame it: a "disguised appearance" (James does not say what Smith
+  changed), a convincing hail in the right language, a neutral rather than an enemy flag (Danish,
+  in two of the cases), fog, and an enemy who did not expect a warship. James also thought rig
+  mattered: had the brig *Mutine* "been rigged with three masts instead of two, and approached
+  somewhat nearer", a French 74 "in all probability, would have fled" (vol. 2, pp. 265–266).
+- **Not found:** any source saying at what range British-cut sails or hull gave a ship away.
+  **Inference:** in clear weather a French captain looking for trouble would doubt a British-built
+  sloop at a mile or two, and would test her with a private signal; in thick weather, or against
+  coasters, she could come within hail. A French-built prize sloop, of which the Royal Navy had
+  many, would pass more easily.
+
+**Recognition signals.**
+
+- A private signal was "understood by captains having the key, but totally incomprehensible to
+  other persons" (Smyth 1867). They were kept from capture: when the mutineers of the *Danaë* carried
+  her into Brest in 1800, Lord Proby "had thrown out of the cabin-window and sunk, with lead attached
+  to it, the box containing the private signals" (James, vol. 3, p. 10).
+- **What an unanswered challenge meant.** The brig-sloop *Penguin* in 1801, "finding the private
+  signal not answered, ... cleared for action" (James, vol. 3, p. 125). Off the Sept Îles in 1800
+  the sloops *Fairy* and *Harpy* made the private signal to the British frigates *Loire* and *Danaë*
+  and were not answered. James calls it "apparent remissness" and says there was "no excuse for
+  not answering the private signal"; the sloop's captain was "tolerably satisfied" the ships were
+  friends and stood on (vol. 3, p. 5). In 1795 the frigate *Phaeton* made
+  the private signal to an imaginary fleet as a ruse, then told her own admiral by the "tabular
+  signals, with which the French were well acquainted" that the fleet was friendly; Villaret, the
+  French admiral, held back, and James credits the ruse with his "extraordinary forbearance"
+  (vol. 1, pp. 267–268). **Inference:** a French escort that
+  made her own private signal to the disguised sloop and got no answer, or the wrong one, would
+  treat her as an enemy at once. The game can use that as the moment the ruse fails.
+- **Not found:** how often the private signals were changed, or what the French equivalents
+  looked like in 1794–1799, beyond the *Embuscade*'s blue flag with a white cross.
+
+**The flags themselves.**
+
+- **French, before February 1794.** From 1790 the naval ensign was "the white flag with a canton
+  of three equal columns of red, white, and blue", set by a decree of 24 October 1790 (Wikipedia,
+  *French ensigns*). Before 1790 it was plain white.
+- **French, from February 1794.** "On 27 pluviôse year II ... (15 February 1794), the flag and the
+  ensign were changed to the design of the current flag of France: three columns of equal width,
+  of blue, white, and red" (Wikipedia, *French ensigns*). James puts the formal adoption at Brest
+  slightly earlier, at the renaming of the fleet under Villaret late in 1793 (vol. 1, p. 136).
+  **The sources disagree on practice:** Loutherbourg's painting of 1 June 1794 shows the
+  *Montagne* still flying the white ensign with the tricolour canton, and a portrait of the frigate
+  *Incorruptible* (launched 1795) shows the same (both reproduced in the Wikipedia article).
+  **Inference:** in 1794 and perhaps 1795 either ensign could be seen at sea; from 1796 the
+  vertical tricolour.
+- **British.** The Royal Navy had three ensigns, red, white and blue, by the squadron of the admiral
+  under whose command a ship served: "the ships of the red squadron wear an ensign, whose union is
+  displayed on a red field; the ensigns of the white squadron have a white field; and those of the
+  blue squadron, a blue field" (Falconer 1780, FLEET). A ship under no admiral wore the red
+  (Wikipedia, *Red Ensign*). The ship of war also wore a pennant, "a long narrow banner with St.
+  George's cross in the head, and hoisted at the main. It is the badge of a ship-of-war" (Smyth,
+  PENNANT).
+- **The Union before 1801.** Until 1 January 1801 the Union in the canton of every British ensign
+  combined only the crosses of St George and St Andrew; St Patrick's saltire was "brought in in
+  1801" (Smyth, UNION; Wikipedia, *Union Jack*, the proclamation in Gazette 15325, 3 January 1801).
+  A scene set in the 1790s should show the older Union, without the red diagonal cross.
+
+### A.6 Weather: fog, wind and the south-easterly
+
+- **Fog and strong wind together.** Mostly not, as the designer suspects, but not never. Sea fog
+  is advection fog: "moist, warm air passes over a colder surface and is cooled"; it is "common at
+  sea when moist tropical air moves over cooler waters", and wind that is "too strong" mixes the
+  moisture through the air (Met Office, "What is fog?"; the last remark is made of fog in general).
+  Frank Singleton, writing for sailors: "sea fog can occur at any time of day and with quite
+  strong winds. With winds, over about F 4-5, the result may be low cloud and poor visibility
+  rather than fog." In the Channel, "stronger winds in January will lift the fog into low cloud".
+  So a gale does not carry fog; a moderate breeze can.
+- **The season.** "In the English Channel, sea fog can occur at any time of the year but seems to
+  be more common in the late Spring and early to mid-Summer when the water inshore is still fairly
+  cold." Around the Channel Islands it is likelier in late spring with a west wind, and "later in
+  the year it will also occur with an E wind" because the water near the French coast warms
+  (Singleton). A WMO photograph shows thick sea fog off Jersey on 4 September 2013 in "a slack
+  pressure gradient" (WMO Cloud Atlas, image 5076).
+- **After a south-easterly blow.** I found no source that describes the sequence directly.
+  **Inference, from the mechanism above:** a south-easterly gale in the western Channel is usually
+  the front of an Atlantic depression. When it falls light and the wind backs or veers into the
+  south or south-west, warm moist air comes over the colder Channel water, and sea fog in late
+  spring or summer is the expected result; it lifts or thins as the wind freshens again or shifts
+  into drier air. A three-day south-easterly ending in a calm or light southerly with fog, which
+  then lifts on a light to moderate breeze, is consistent with all of this. A south-easterly is also
+  an offshore wind on the north coast of Brittany, which would carry scattered coasters out into
+  open water (inference from the coast's orientation).
+
+### What this means for the scenario
+
+- **The best year: the late spring or summer of 1795.** Reasons: the hero can have been a first
+  lieutenant at the Glorious First of June and been made commander with all the others (James,
+  vol. 1, p. 199); commanders were still few, so a sloop by 1795 is plausible; the battle fleet lay
+  in Torbay and at Spithead, so lone sloops and frigate squadrons did the inshore work; fog is
+  commonest from late spring to midsummer; the French navy was at its post-purge worst, with the
+  surrender decree in force. 1796 is as good for the convoys (Herqui, the Raz) and has the settled
+  tricolour. The one strong objection is the ship: no *Cruizer*-class brig before 1798.
+- **Prize money then:** three eighths to the captain under Admiralty orders, two under an admiral,
+  with the lieutenants and master sharing one eighth and the crew two; head money £5 a man for the
+  gun-brig and for the lugger if she is naval or a privateer; no ransoms.
+- **False colours:** lawful to close under, and the true colours must go up before the first gun.
+  The *Wolverine* case (1799) shows it done at contact range in Channel fog against two luggers; the
+  *Boston* case (1793) shows it failing at three miles to a recognition signal; the *Diamond* case
+  (1795) shows a hail in good French doing what the flag alone could not.
+
+### Not verified
+
+- The exact dates of the post-1 June 1794 promotions, and whether Bridport's action off Groix
+  (1795) brought a general promotion.
+- The French private signals of the 1790s, and how often British private signals were changed.
+- At what range a British-built hull or British-cut sails gave a ship away.
+- Any first-hand account of a convoy scattered by a gale and attacked at sea.
+- Smith's Herqui letter (Gazette 13877, pp. 277–278) and Warren's letters, found but not read.
+- The fog sequence after a south-easterly gale, which is inference from the physics of sea fog.

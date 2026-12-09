@@ -19,7 +19,9 @@ Read this list first; each item says where the change is.
 
 1. **The year moves to 1796,** in the French Revolutionary War (the user: start earlier than the
    novels). The player is a first lieutenant promoted commander after the Glorious First of June
-   (1794), appointed to a sloop two years later. See "The narrative intro".
+   (1794), when the first lieutenant of every ship of the line in the action was made commander,
+   and is appointed to a sloop two years later. The research prefers 1795; the year goes with the
+   ship (open question 1). See "The narrative intro".
 2. **The ship changes, because the Cruizer class barely existed before 1798** (three were launched
    in 1797–98). Recommended instead: the **Albatross class**, eight brig-sloops of 1795–96 by the
    Cruizer's designer, with her beam, depth of hold, rig and guns, four feet shorter. The
@@ -35,7 +37,7 @@ Read this list first; each item says where the change is.
    that cannot run: one damaged in the gale, or lying to. See "Pushback", 3.
 7. **Par is the user's:** both escorts beaten and one merchant taken. Worse brings disrepute,
    better brings accolades, and the first level is generous with accolades. Whether "sinking"
-   means sinking is open question 5.
+   means sinking is open question 4.
 8. **Reputation can be stained.** Taking merchants while leaving the escorts unfought marks the
    captain a prize-hunter, which only a later gazetted action washes out. Firing under false
    colours is a worse stain.
@@ -43,7 +45,13 @@ Read this list first; each item says where the change is.
    player's character.
 10. **The career is a game of reputation, wealth and interest** (patrons at the Admiralty), never a
     score. Later, a sound reputation brings Admiralty orders and special service.
-11. **The decisions taken are recorded** in `decisions.md` (2026-12-09).
+11. **From the 1790s research** (the setting note's addendum): the gun-brig fights hard, because a
+    French decree made her officers liable to death for striking to less than double their force;
+    ransoming a prize was forbidden, so it is not offered; the prize shares and the £5 head money
+    of 1793 are the same as revision 1 used; and three documented cases show false colours working
+    to contact range in fog, failing at three miles to a recognition signal, and helped by a hail
+    answered in good French. See "False colours" and "What each French vessel does".
+12. **The decisions taken are recorded** in `decisions.md` (2026-12-09).
 
 ## The user's direction (2026-12-09)
 
@@ -189,10 +197,19 @@ documented cases).
   range their guns favour. The ruse is worth what it gains before it is seen through.
 - **The officers notice.** If the French have not made her out, an officer offers the ruse: "They
   take us for one of their own, sir. Shall we show them French colours?" (who says it is open
-  question 4). Before any gun is fired under false colours, the first lieutenant asks: "Our own
+  question 3). Before any gun is fired under false colours, the first lieutenant asks: "Our own
   colours first, sir?" A yes hoists them at once, and the guns fire after. The captain can still
   insist on firing under French colours, and it is recorded against him as perfidy, the worst stain
-  of all (open question 7).
+  of all (open question 6).
+- **A hail in French.** A French master who hails the sloop is answered in French by an officer who
+  speaks it well, which can hold the ruse a little longer; badly answered, it gives her away.
+- **What the record shows** (the setting note's addendum, A.5): the sloop *Wolverine* closed two
+  French luggers in Channel fog in 1799 under Danish colours, hoisted her own only when a lugger's
+  bowsprit was in her rigging, and nearly lost the fight that followed; the frigate *Boston*'s
+  French colours were seen through at three and a half miles in 1793, when she could not answer a
+  recognition signal; the frigate *Diamond* in 1795 passed where the flag alone would not have
+  done because she was hailed and answered in good French. So the ruse can work to contact range,
+  or fail at miles, and the challenge is what decides it.
 - **The moment of the change is the player's choice.** Too early and the escorts open the range;
   too late and the French see through it first, or he is too close to hoist and fire in time.
 
@@ -207,8 +224,11 @@ the convoy's common aim of gathering at the rendezvous and going on to Brest.
   and fired on in earnest, or reached by an armed boat, a master heaves to and strikes. The one with
   soldiers aboard strikes only to the sloop, not to a boat.
 - **The gun-brig** gathers the convoy. Seeing an enemy, she stands between the sloop and the
-  nearest merchants and fights at the range her guns favour. Beaten, she strikes, or runs for the
-  fog, by the odds and her commander's nerve.
+  nearest merchants and fights at the range her guns favour. She fights hard: a decree of the
+  Convention made the officers of a small warship who struck to less than double their force,
+  unless she was sinking, liable to death as traitors (the addendum, A.1). A sloop is not double a
+  gun-brig, so her commander strikes only when she is shot to pieces, or runs for the fog. Her
+  people are brave and less practised than the sloop's at the sails and the guns.
 - **The lugger** keeps with the gun-brig and out of the sloop's reach. If the gun-brig is beaten,
   she runs; a bold character tries to retake a prize while the sloop's boat is away.
 
@@ -242,12 +262,13 @@ Prize law of the 1790s from the setting note's addendum. All of it is told in le
 - **Worse than par:** disrepute by degrees. One escort escaped: a cool letter. Merchants taken and
   the escorts never engaged: the prize-hunter's stain, kept in the career until a later gazetted
   action washes it out. Everything escaped: a dry letter, and no court martial.
-- **Fired under false colours:** the stain of perfidy, whatever else was won (open question 7).
+- **Fired under false colours:** the stain of perfidy, whatever else was won (open question 6).
 - **The sloop lost** (struck to the escorts): a court martial, its verdict depending on the conduct
   shown. Losing is part of the career, not the end of the game.
 
 Every prize crew weakens the sloop and every prisoner must be guarded. Burning keeps the men and
-throws the money away. That is the decision behind "capture, sink, burn or destroy".
+throws the money away. Ransoming a prize back to her master, once common, was forbidden by the
+prize act of 1793, so it is not offered. That is the decision behind "capture, sink, burn or destroy".
 
 ### The smart way
 
@@ -315,7 +336,7 @@ The sham fight's umpires already rule where each ball strikes, how far it sweeps
 it hits (`src/orders/rulings.ts`, `raking-fire.md`). Real fire turns those rulings into real harm:
 men killed and wounded by station, guns dismounted, the hull holed. Striking becomes the
 commander's decision by damage, casualties, the odds and his character, in place of "ruled
-beaten". If sinking is in (open question 5), shot holes at the waterline admit water, the pumps
+beaten". If sinking is in (open question 4), shot holes at the waterline admit water, the pumps
 fight it, and a small vessel can founder.
 
 ### E. A scattered convoy (after the UAT)
@@ -404,14 +425,22 @@ Each is short; the question it leads to is in the next section.
    - The others of those years were few (the Pylades, Hound, Hawk, Bittern and Diligence classes,
      two to eight ships each) or experimental (the Dart class).
 
+   **The year goes with the ship.** The research's best year is the late spring or summer of
+   1795: the promotion fresh, commanders still few (167 in 1794), the battle fleet lying in Torbay
+   while sloops and frigates worked the coast, fog commonest. But an Albatross brig in 1795 would be
+   new from the builder with a new company, which loses the strong crew; in 1796 she has been worked
+   up for a year. A Cormorant in 1795 has had a year already.
+
    **The ruse favours the carronade brig.** Carronades hit hard close in and barely reach beyond
    about 500 yards, so closing under false colours is the very thing that makes her fight winnable.
    With long 6-pounders the sloop can fight at a distance, and the ruse is worth less. On the user's
    question: "sloop" was the commander's rating, not a rig. A sloop could be ship-rigged or
    brig-rigged; ship-sloops were the commoner in the 1790s, brig-sloops after 1803.
 
-2. **Fog and a hard wind rarely go together.** Sea fog forms in light winds; a gale blows it away.
-   Recommended sequence: three days of hard south-easter, which blew the convoy out to sea and
+2. **Fog and a hard wind rarely go together.** Sea fog forms in light winds; above about force 4
+   or 5 the result is low cloud, not fog (the addendum, A.6). That fog follows as the south-easter
+   falls light is inferred from how sea fog forms; no source describes the sequence. Recommended
+   sequence: three days of hard south-easter, which blew the convoy out to sea and
    scattered it; then the wind falls and the fog comes down in the calm after; then it lifts with a
    light breeze. The officer's line and the strong start stay.
 
@@ -434,21 +463,20 @@ Each is short; the question it leads to is in the next section.
 
 Each with a recommendation; a one-word answer is enough.
 
-1. **The player's sloop:** the Albatross-class brig-sloop, 1796 (recommended: the ruse and the
-   carronades fit, and the Cruizer research carries over), or the Cormorant-class ship-sloop (the
-   quickest build, long guns, the ruse worth less).
-2. **The year:** 1796, promoted after the Glorious First of June (recommended), or another year of
-   1793–1801.
-3. **The weather:** the gale, then the calm, then the fog (recommended), or fog in a gale as first
+1. **The player's sloop and the year, as a pair:** an Albatross-class brig-sloop in 1796
+   (recommended: the ruse and the carronades fit, and the Cruizer research carries over), or a
+   Cormorant-class ship-sloop in 1795 (the quickest build and the research's best year; long guns,
+   so the ruse is worth less).
+2. **The weather:** the gale, then the calm, then the fog (recommended), or fog in a gale as first
    written.
-4. **Who offers the ruse:** the first lieutenant, with the boatswain's line as he brings up the
+3. **Who offers the ruse:** the first lieutenant, with the boatswain's line as he brings up the
    colours (recommended), or the boatswain himself.
-5. **Sinking:** "beaten: taken, sunk or burned" as par, with a simple flooding model so small
+4. **Sinking:** "beaten: taken, sunk or burned" as par, with a simple flooding model so small
    vessels can founder (recommended), or no sinking at all.
-6. **The boat's target:** only a merchant that cannot run, damaged or lying to (recommended).
-7. **Firing under false colours:** possible only if the captain insists past the first
+5. **The boat's target:** only a merchant that cannot run, damaged or lying to (recommended).
+6. **Firing under false colours:** possible only if the captain insists past the first
    lieutenant, and then a stain of perfidy (recommended), or not possible at all.
-8. **The sloop's name,** once the class is settled: invented and checked against the novels and the
+7. **The sloop's name,** once the class is settled: invented and checked against the novels and the
    Navy List. Candidates: *Whimbrel*, *Shearwater*, *Turnstone*.
 
 ## Out of scope
