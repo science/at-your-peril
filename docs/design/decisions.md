@@ -3,6 +3,18 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-08 (the master as the captain's resource when she is stalled: proposed)
+
+- **The captain stays in charge of what the ship is for; the master is the resource that gets
+  her working** (the user: "the goal is to have the captain remain strategically in charge, and
+  have the master as a resource to get the ship functioning if taken aback or otherwise
+  stalled"). The novels' captain giving every sail order is hard on a new player and not how
+  most ships were worked.
+- **Proposed in `under-way.md`, not built:** the order "get her under way" (the master takes the
+  ship, gets her under command by the pieces that exist, and gives her back); his offer of it
+  when she is stalled under the captain's orders; a course she cannot lie questioned when given;
+  the remedy for the jib gone; and "what would you advise?". Six questions for the user.
+
 ## 2026-12-08 (the master's close work rebuilt for the hoy's intercept: tried, not landed)
 
 - **Not landed.** The user's go-ahead was to rebuild the master's close work on his sail table.

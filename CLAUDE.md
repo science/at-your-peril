@@ -117,7 +117,7 @@ entry there, and here change only the line it changes.
   The normal way and the smart way (`the-smart-way.md`, the user's direction 2026-12-08): par is
   the master's run by the normal way, and `SMART_WAYS` (`src/exercise/ways.ts`) gives every trial
   a smart way that a test proves beats par, or the idea it is owed; four trials have one.
-- **Waiting on the user:** nothing blocks the work in hand. The hoy's intercept: the master's
+- **Waiting on the user:** under way (`under-way.md`, proposed 2026-12-08): "get her under way" hands the master the ship until she is under command, and he offers it when she is stalled under the captain's orders; six questions at its end, then the go-ahead. The hoy's intercept: the master's
   close work was rebuilt eleven ways (2026-12-08) and none landed; which of three ways on is
   the user's to choose (`the-smart-way.md`, "The close work: tried, and not landed"). Whether par should be hidden where it
   is shown today (the user, 2026-12-08: par "can be an undisclosed number for now"; nothing new
