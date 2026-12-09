@@ -1475,12 +1475,11 @@
       "lexicon": [
         "spill the sails and set topsails",
         "spill everything but the topsails",
-        "spill the sails and set topsails only"
+        "spill the sails and set topsails only",
+        "spill everything and leave only the topsails drawing"
       ],
       "jev": [],
-      "model": [
-        "spill everything and leave only the topsails drawing"
-      ]
+      "model": []
     },
     {
       "id": "beat-ne-5",

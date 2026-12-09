@@ -190,9 +190,10 @@ const FRAMES: Frame[] = [
     // Every taking-in begins with a spill, so "spill the sails and set topsails" is the plan alone.
     verb: "make-sail",
     phrases: ["spill the sails and set", "spill the sails and make sail", "spill everything and set", "spill everything but",
-      "spill all but", "spill everything except", "spill the sails but", "spill all the sails but"],
+      "spill all but", "spill everything except", "spill the sails but", "spill all the sails but",
+      "spill everything and leave only", "spill the sails and leave only", "spill everything and leave", "spill the sails and leave"],
     read: (rest, ctx) => {
-      const preset = parsePreset(rest.replace(/ only$/, ""), ctx);
+      const preset = parsePreset(rest.replace(/ only$/, "").replace(/ (?:drawing|set|standing)$/, ""), ctx);
       return preset ? { kind: "make-sail", preset } : null;
     },
   },
