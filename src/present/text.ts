@@ -28,6 +28,9 @@ import { ROLE_OF } from "../orders/lieutenant.ts";
 import { ours } from "../orders/world.ts";
 import { relativeBearing } from "../core/relative.ts";
 
+/** The master, when a yard is ordered aback with the wind abaft the beam: what will not serve, and what would. */
+export const NOTHING_ABACK = "Nothing will lie aback with the wind abaft the beam, sir: to check her way we must shorten sail, or come to the wind.";
+
 const START_HOUR = 8; // the game opens at eight bells in the morning watch
 const WATCHES: [number, number, string][] = [
   [0, 4, "middle watch"], [4, 8, "morning watch"], [8, 12, "forenoon watch"], [12, 16, "afternoon watch"],
@@ -708,7 +711,7 @@ export function inquiryWords(q: Pick<Inquiry, "kind" | "facts"> & { proposal?: O
     case "hook-on-with-way":
       return end(`We've ${knotsWords(Number(f.way))} of way on, sir: she may be stove against the side as we hook on.`);
     case "nothing-aback":
-      return end("Nothing will lie aback with the wind there, sir.");
+      return end(NOTHING_ABACK);
     case "aback-strain":
       return end(`The ${f.mast} will not stand ${f.over ? `her topsail${f.many ? "s" : ""}` : "it"} aback in this, sir.`);
   }

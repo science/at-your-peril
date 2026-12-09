@@ -261,9 +261,11 @@ about half the time that spilling the sails does.
   gets her under way again, and sets again anything that was taken in for the stop. To stop and
   lie to under control, `heave to` instead (see [Orders](orders.md)).
 - With the wind abaft the beam no yard will lie aback, because the yards cannot be braced far
-  enough round. The master says so and offers to round to: "Nothing will lie aback with the wind
-  there, sir. Shall I round to?" Yes heaves her to, which brings her up to the wind and stops
-  her.
+  enough round. That is so for one yard (`back the main topsail`) as for all of them. No yard is
+  braced, and the master says what would serve: "Nothing will lie aback with the wind abaft the
+  beam, sir: to check her way we must shorten sail, or come to the wind. Shall I round to?" Yes
+  heaves her to, which brings her up to the wind and stops her. Or take in sail yourself
+  (`shorten sail`, `make sail topsails`), or steer nearer the wind and give the order again.
 - `back the main topsail` backs one mast's yards, to slow her while the rest draw. Several
   masts can be backed at a word: `back the main and mizzen topsails`. `back the topsails` means
   those two, the after yards; the fore topsail is backed by name. `back the main yard` and `back

@@ -152,7 +152,11 @@ H2. A sail order of the captain's ends his work.
 YOUR CALL:
 
 H3. The boarding trial's orders, in place of "You are to sail it under topsails."
-    The sail you carry is left to your judgement.
+    You are to use all possible dispatch in this service, having at the same time a due regard
+    for the safety of His Majesty's ship, her masts, her sails and her people, for all which
+    you will answer.
+    (Changed 2026-12-08 on the user's direction, from "The sail you carry is left to your
+    judgement." It is now the clause of every trial that names no sail.)
 YOUR CALL:
 
 H4. "Shorten sail" and "make more sail" under topsails, and the reports when done.

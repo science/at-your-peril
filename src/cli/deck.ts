@@ -22,7 +22,7 @@ import { SHOT_NAMES, type GunSide, type ShotKind } from "../ship/guns.ts";
 import { countWords } from "../present/view.ts";
 import { SAFE_WAY, stoveChance } from "../crew/boats.ts";
 import { toKnots } from "../core/units.ts";
-import { figureWords, inquiryWords, knotsWords, ROLE_NAMES } from "../present/text.ts";
+import { figureWords, inquiryWords, knotsWords, NOTHING_ABACK, ROLE_NAMES } from "../present/text.ts";
 import { minutesWords, perceive, secondsWords } from "../present/view.ts";
 import { trackedVessel, vesselNames, watchFigure } from "../orders/tracked.ts";
 import { TRIM_GROUPS, type TrimGroupId } from "../ship/types.ts";
@@ -294,6 +294,15 @@ export function carryOutDeck(world: World, order: DeckIntent): string[] {
   return trimAnswer(world, order);
 }
 
+/**
+ * A yard ordered aback, or all of them, with the wind abaft the beam: nothing would lie aback, so
+ * no yard is braced. The master says so, with what would check her way (less sail, or coming to
+ * the wind), and offers to round to.
+ */
+function nothingAback(world: World): string[] {
+  return [offerRoundTo(world) ? `${ROLE_NAMES.master}: ${inquiryWords(world.officers.inquiry!, world)}` : NOTHING_ABACK];
+}
+
 /** The sails worked by hand: shiver, fill, back, or spill them all. */
 function trimAnswer(world: World, order: Extract<DeckIntent, { kind: "trim-sail" }>): string[] {
   const busy = ours(world).crew.manoeuvre;
@@ -310,7 +319,7 @@ function trimAnswer(world: World, order: Extract<DeckIntent, { kind: "trim-sail"
     const pressed = !order.atOnce && noTimeToShorten(world) && needsSailIn(world, ["main", "mizzen"]);
     const r = stop(world, !!order.atOnce || pressed);
     if (!r.ok) {
-      if (r.why === "abaft") return [offerRoundTo(world) ? `${ROLE_NAMES.master}: ${inquiryWords(world.officers.inquiry!, world)}` : "Nothing will lie aback with the wind there, sir."];
+      if (r.why === "abaft") return nothingAback(world);
       return [r.why === "nothing" ? "There's no sail set to lay aback, sir." : "She is laid aback already, sir."];
     }
     takeTheSail(world, TRIM_GROUPS);
@@ -323,6 +332,7 @@ function trimAnswer(world: World, order: Extract<DeckIntent, { kind: "trim-sail"
     const name = groups.length > 1 ? `the ${list(groups)} topsails` : SAIL_NAME[groups[0]!];
     const pressed = !order.atOnce && noTimeToShorten(world) && needsSailIn(world, groups);
     const r = back(world, groups, !!order.atOnce || pressed);
+    if (!r.ok && r.why === "abaft") return nothingAback(world);
     if (!r.ok) return [`${capital(name)} ${groups.length > 1 ? "are" : "is"} aback already, sir.`];
     takeTheSail(world, groups);
     return [`Back ${name}${order.atOnce ? " at once" : ""}, aye aye, sir.`,

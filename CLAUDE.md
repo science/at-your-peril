@@ -111,13 +111,15 @@ entry there, and here change only the line it changes.
   backed; heaving to braking hard, under two knots in about half the time; the helm amidships in
   sternway and the captain told; the orders "lay all aback" and several masts backed at a word,
   read by the lexicon, Jev and the model, `help aback`), its "As built" sections saying what
-  differs from the plan; L6 was tried and not landed, and L7 is measured with its figure proposed.
+  differs from the plan; L6 was tried and not landed; L7 is built (sternway under half her speed
+  close-hauled, three knots at most), and a yard ordered aback with the wind abaft the beam is
+  not braced, the master saying what would serve.
   The normal way and the smart way (`the-smart-way.md`, the user's direction 2026-12-08): par is
   the master's run by the normal way, and `SMART_WAYS` (`src/exercise/ways.ts`) gives every trial
   a smart way that a test proves beats par, or the idea it is owed; four trials have one.
-- **Waiting on the user:** nothing blocks the work in hand. The three questions at the end of
-  `the-smart-way.md` (the hoy's intercept does not yet beat par; what to do about it) and the
-  hull figure for sternway (`laying-aback.md`, "As built (L6 and L7)"). The four defaults at the end of
+- **Waiting on the user:** nothing blocks the work in hand. Whether par should be hidden where it
+  is shown today (the user, 2026-12-08: par "can be an undisclosed number for now"; nothing new
+  discloses it). The four defaults at the end of
   `keeping-station.md`; `docs/review/lieutenant-labels.txt` (15 close calls) and
   `docs/review/alongside-wording.txt` (neither blocking); their UAT journals under `journal/`
   are read with `npx tsx src/cli/journal.ts` after a session of play.

@@ -3,6 +3,33 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-08 (the user's answers on the smart way, the orders' sail, par and sternway)
+
+- **Running her as hard as she will go counts as a level's smart way** (the user: "That's fine
+  if just running the vessel as hard as possible wins"). The four trials that have it are done.
+- **The orders leave the sail to the captain in the Admiralty's way, and the blame with him.**
+  The user: orders that said "topsails only" would make more sail insubordinate; better the
+  vague language by which "the admiralty wanted to shift blame to the captain if he was too
+  cautious or too aggressive". So every trial that does not name a sail says: "You are to use
+  all possible dispatch in this service, having at the same time a due regard for the safety of
+  His Majesty's ship, her masts, her sails and her people, for all which you will answer." It
+  replaces "The sail you carry is left to your judgement." in the hoy's, the great guns' and the
+  sham fight's orders, and is new in the buoy trials', which said nothing. The narrows still
+  says "You are to sail it under topsails.", and the master is still kept to that there.
+- **The player is not told that par is the plain way and can be beaten** (the user: "par can be
+  an undisclosed number for now, and the failure time is the one the player should try to
+  beat"). Nothing was added. Par is still shown where it was (`course`, the master's words at
+  the finish, the guide's page on the trials): whether those should go is asked of the user.
+- **Sternway is dramatically worse than sailing close-hauled and tops out at about three knots**
+  (the user). The hull's resistance astern grows with her sternway (`laying-aback.md`, "L7,
+  sternway: built"). Why not one larger figure: it would have to be above ten, and it spoils
+  the little sternway that helps a ship round in stays.
+- **A yard ordered aback with the wind abaft the beam is not braced,** and the master says it
+  would do nothing and advises shortening sail or coming to the wind (the user). The same line
+  now answers "lay all aback" there.
+- **The master's close work is to be rebuilt on his sail table** (the user: "Yes"), so that the
+  hoy's intercept can beat par. Its plan is in `the-smart-way.md`.
+
 ## 2026-12-08 (the normal way and the smart way; L6 not landed; L7's figure proposed)
 
 - **Par is the master's run by the normal way, and a trial may have a smart way that a test

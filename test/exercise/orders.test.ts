@@ -64,6 +64,31 @@ describe("the orders for a sea trial", () => {
   });
 });
 
+describe("the sail she carries is the captain's to answer for", () => {
+  const DISPATCH = "You are to use all possible dispatch in this service, having at the same time a due regard for the safety of His Majesty's ship, her masts, her sails and her people, for all which you will answer.";
+
+  it("every trial that names no sail says so in the Admiralty's way: dispatch, and due regard for the ship, and the blame his either way", () => {
+    for (const name of Object.keys(TRIALS)) {
+      const t = text(name);
+      if (/You are to sail it under/.test(t)) continue;
+      expect(t, name).toContain(DISPATCH);
+      expect(t, name).not.toMatch(/left to your judgement/);
+    }
+  });
+
+  it("the hoy is one of them: nothing in her orders keeps the captain to topsails", () => {
+    const t = text("hoy");
+    expect(t).toContain(DISPATCH);
+    expect(t).not.toMatch(/topsails/);
+  });
+
+  it("a trial that names its sail keeps to the plain rule, and is not told to use dispatch against it", () => {
+    const t = text("narrows");
+    expect(t).toMatch(/You are to sail it under topsails\./);
+    expect(t).not.toContain(DISPATCH);
+  });
+});
+
 describe("the orders for boarding the hoy", () => {
   it("the single trial: the hoy moored for the purpose, not buoys laid", () => {
     const t = text("hoy");

@@ -4,7 +4,7 @@
  */
 import { norm360, toDeg, toRad } from "../core/angles.ts";
 import type { Rng } from "../core/rng.ts";
-import { G, RHO_AIR, toKnots } from "../core/units.ts";
+import { G, knots, RHO_AIR, toKnots } from "../core/units.ts";
 import { addedResistanceFactor, seaYawSpectrum, type Current } from "../sea/effects.ts";
 import { effectiveSailArea, planSailArea } from "../ship/ship.ts";
 import type { SailKind, SailSpec, SailState, ShipClass, ShipState, TrimGroupId } from "../ship/types.ts";
@@ -68,7 +68,12 @@ function looseCanvas(spec: SailSpec, st: SailState): number {
 }
 const HEEL_TAU = 4; // s
 const SEA_YAW_AMP_PERIODS = 4; // the sea's yaw amplitude changes over a few wave periods
-const STERN_RESISTANCE = 1.5;
+// Going astern the hull resists more than going ahead, and the more the faster she goes: a bluff
+// stern and the rudder go first. Twice as much with bare sternway, 4 times at one knot, 10 at
+// two and 20 at three, so that no sail she could carry aback sends her astern at much over
+// three knots, and under half her speed close-hauled (laying-aback.md, L7; the user, 2026-12-08).
+const STERN_RESISTANCE = 2;
+const STERN_KNEE = knots(1); // m/s
 const BLANKETING = 1.0; // fraction of a sail's drive lost when fully in the lee of the sails abaft it
 const YAW_DAMPING_SPEED_FLOOR = 0.3; // m/s: the hull still resists turning at rest
 
@@ -203,7 +208,7 @@ export function stepShip(ship: ShipState, cls: ShipClass, env: Env, dt: number, 
     (1 + (hull.foulFactor - 1) * ship.fouling) *
     addedResistanceFactor(env.waveHeight, hull.lwl, headSea, hull.seawayCoeff) *
     (1 + 1.5 * Math.sin(heelRad) ** 2) *
-    (u < 0 ? STERN_RESISTANCE : 1),
+    (u < 0 ? STERN_RESISTANCE * (1 + (u / STERN_KNEE) ** 2) : 1),
     mx, u, dt);
   X -= Math.sign(u) * resistance;
   const resist: Force = { x: -Math.sign(u) * resistance, y: 0, n: 0 };

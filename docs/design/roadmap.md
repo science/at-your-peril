@@ -348,7 +348,7 @@ Options for later (not scheduled):
   guns and the sham fight. Every new level names its smart way or the idea it is owed.
 
 - **Laying the sails aback (the user, 2026-12-08): [`laying-aback.md`](laying-aback.md), L1 to
-  L5 built; L6 tried and not landed; L7 measured, its figure proposed.** Backing sails was the square-rigged ship's brake, and it
+  L5 and L7 built; L6 tried and not landed.** Backing sails was the square-rigged ship's brake, and it
   stops her in under half the time of spilling them. Seven steps:
   - L1, the sources written up; L2, a mast weaker against a load from ahead, with the master
     taking in the topgallants before he backs, the captain able to overrule him, and the master
@@ -358,8 +358,8 @@ Options for later (not scheduled):
   - L5, the paid re-record for the new words, run with the con's and gunnery's D12 as one run
     (done 2026-12-08).
   - L6, the master braking of himself when about to overrun a ship he ranges alongside: tried
-    and not landed (it widened the spread of his close work). L7, her speed astern measured, and
-    a hull figure proposed for the user.
+    and not landed (it widened the spread of his close work). L7, her speed astern measured and
+    mended: under half her speed close-hauled, three knots at most.
   - **When:** L1 to L4 need no paid run and belong to milestone 1.5, since L3 shortens the wait
     for a boat. L2 shares the mast sections with raking fire (`raking-fire.md`, R3) and follows
     it. The opposing captain's use of backing is milestone 2's.

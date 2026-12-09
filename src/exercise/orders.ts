@@ -56,6 +56,9 @@ export function allowedWords(s: number): string {
   return `${whole}${half ? "½" : ""} ${whole === 1 && !half ? "hour" : "hours"}`;
 }
 
+/** The clause that leaves the sail to the captain, and the blame with him either way. */
+const DISPATCH = "You are to use all possible dispatch in this service, having at the same time a due regard for the safety of His Majesty's ship, her masts, her sails and her people, for all which you will answer.";
+
 export function trialOrders(world: World, ex = world.exercise): string[] {
   if (!ex) return [];
   const spec = TRIALS[ex.trial];
@@ -135,9 +138,12 @@ export function trialOrders(world: World, ex = world.exercise): string[] {
   out.push([`You are hereby required and directed, for ${trial}, to:`, ...steps.map((x, i) => `  ${i + 1}. ${x}`)].join("\n"));
 
   const terms: string[] = [];
-  // A boarding names the sail the master's own run begins under: no rule for the captain, who lays her aboard under what serves.
-  if (ex.kind === "board" || ex.kind === "mark" || ex.kind === "engage") terms.push("The sail you carry is left to your judgement.");
-  else if (ex.parSail !== "plain sail") terms.push(`You are to sail it under ${ex.parSail}.`);
+  // A trial that keeps the master to a sail plan (`sailTerms`) says so. Every other leaves the sail to the
+  // captain in the Admiralty's way (the user, 2026-12-08): dispatch is required of him and care of the ship
+  // too, so that he answers for it whether he carried too little or too much. The sail the master's own
+  // run is made under (par's) is not named, and is no rule for the captain.
+  if (ex.kind !== "board" && ex.kind !== "mark" && ex.kind !== "engage" && ex.parSail !== "plain sail") terms.push(`You are to sail it under ${ex.parSail}.`);
+  else terms.push(DISPATCH);
   if (ex.kind === "mark") {
     terms.push(`Your time runs from your first gun to the fall of your last shot${ex.limit !== null ? `, and is to be under ${allowedWords(ex.limit)}` : ""}.`);
     terms.push(`Every shot through the canvas or into the cask will be counted to your credit, but none fired from nearer than ${Math.round(ex.mark.minRange / 0.9144 / 50) * 50} yards.`);

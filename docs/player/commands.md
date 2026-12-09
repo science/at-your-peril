@@ -194,7 +194,9 @@ square-rigged ship's brake, and takes her way off in half the time of spilling t
   fill the main topsail       draw again; "fill the sails" fills every one, and sets again what
                               was taken in for the stop
 
-With the wind abaft the beam nothing will lie aback, and the master offers to round to (heave to).
+With the wind abaft the beam nothing will lie aback, one yard or all: no yard is braced, and the
+master says so. To check her way there, shorten sail or come to the wind; he offers to round to
+(heave to).
 
 A mast is weaker against a sail pressing it from ahead, the topgallant masts most. So where the
 sails above the topsail would put a mast over its limit aback, the master takes them in first and

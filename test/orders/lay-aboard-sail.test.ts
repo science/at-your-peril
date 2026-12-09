@@ -128,7 +128,7 @@ describe("the trial names par's sail, not a rule", () => {
     expect(sailTerms(w)).toBeNull();
     const orders = trialOrders(w).join("\n");
     expect(orders).not.toMatch(/You are to sail it under/);
-    expect(orders).toMatch(/The sail you carry is left to your judgement\./);
+    expect(orders).toMatch(/You are to use all possible dispatch in this service, having at the same time a due regard for the safety of His Majesty's ship/);
     expect(sailTerms(createTrial("narrows", 1, { par: false }))).toBe("topsails"); // a trial that does name its sail keeps him to it
   });
 });

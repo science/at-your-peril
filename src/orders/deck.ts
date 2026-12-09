@@ -63,6 +63,7 @@ export function back(world: World, groups: readonly BackGroup[], atOnce = false)
   if (v.crew.manoeuvre) return { ok: false, why: "busy" };
   const todo = groups.filter((g) => v.ship.trim[g].mode !== "aback" && (atOnce || !v.backing?.groups.includes(g)));
   if (!todo.length) return { ok: false, why: "already" };
+  if (windAbaft(world)) return { ok: false, why: "abaft" }; // braced round, the wind would still be behind them
   const need = atOnce ? { sails: [], over: [] } : sailsToTakeIn(v.cls, v.ship, envOf(world), todo);
   haulUp(world, [...coursesOf(v, todo), ...need.sails]);
   if (need.over.length) {
@@ -86,6 +87,11 @@ export const ABACK_TWA = 100;
 /** Her way is off her: under half a knot. */
 const WAY_OFF_KN = 0.5;
 
+/** The wind is too far aft for any yard to lie aback: she must shorten sail to slow, or come to the wind. */
+export function windAbaft(world: World): boolean {
+  return Math.abs(norm180(envOf(world).wind.dir - ours(world).ship.heading)) > ABACK_TWA;
+}
+
 /** What would have to come in before these yards were laid aback, as she is now (`sailsToTakeIn`). */
 export function abackNeeds(world: World, groups: readonly BackGroup[]): { sails: string[]; over: string[] } {
   const v = ours(world);
@@ -100,15 +106,15 @@ export function abackNeeds(world: World, groups: readonly BackGroup[]): { sails:
  *
  * The after yards are backed as `back` backs them: where a mast would not stand it, the sails above
  * the topsails come in first, and the yards shiver until they are in. With the wind abaft the beam
- * nothing will lie aback (`why: "abaft"`): she must round to, which is heaving to.
+ * nothing will lie aback (`why: "abaft"`, from `back` as well): she must shorten sail, or round
+ * to, which is heaving to.
  */
 export function stop(world: World, atOnce = false): DeckResult & { first?: string[]; over?: string[] } {
   const v = ours(world);
   if (v.crew.manoeuvre) return { ok: false, why: "busy" };
   if (v.stopping) return { ok: false, why: "already" };
   if (!v.cls.sails.some((x) => isSet(v.ship.sails[x.id]!))) return { ok: false, why: "nothing" };
-  const env = envOf(world);
-  if (Math.abs(norm180(env.wind.dir - v.ship.heading)) > ABACK_TWA) return { ok: false, why: "abaft" };
+  if (windAbaft(world)) return { ok: false, why: "abaft" };
   const r = back(world, AFTER, atOnce);
   for (const g of TRIM_GROUPS) if (!AFTER.includes(g as BackGroup)) v.ship.trim[g].mode = "luff";
   // Waiting for sail to come in, the after yards shiver: she is slowed by that meanwhile.

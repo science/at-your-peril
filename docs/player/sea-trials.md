@@ -98,6 +98,11 @@ one mark, he asks which.
 - **Gates and lines** count when she passes between their two buoys in the right direction.
 - **Touching** a buoy or boat adds 15 minutes to her time. The officer of the watch cries out
   just before.
+- **The sail you carry** is yours to judge, unless the orders name one ("You are to sail it
+  under topsails."). Otherwise they say only: "You are to use all possible dispatch in this
+  service, having at the same time a due regard for the safety of His Majesty's ship, her masts,
+  her sails and her people, for all which you will answer." Carrying all she will bear is
+  within such orders, and so is the blame if a spar goes.
 - **The time allowed** is in the orders, penalties included. The first lieutenant warns you if
   you are likely to go over it.
 - **Finishing with a mark not rounded** does not count. She is told which mark she missed.

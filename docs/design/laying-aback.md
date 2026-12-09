@@ -3,7 +3,10 @@
 Status: **L1 to L5 built** (the user's go-ahead for L1 to L4, 2026-12-08, and the same day for
 the paid re-record, L5), with the helm rule for sternway that the user added with the go-ahead.
 L6 was tried and not landed: by the plan's own gate, it widened the spread of his close work.
-L7 is measured, and its figure is proposed and not made. Both are under "As built (L6 and L7)".
+L7 is built on the user's word (2026-12-08): sternway is under half her speed close-hauled and
+tops out at about three knots. A yard ordered aback with the wind abaft the beam is no longer
+braced: the master says it would do nothing and what would serve. All under "As built (L6 and
+L7)".
 "As built", near the end, says how each step came out and where it differs from the plan below.
 The user's answers to the plan's questions are under "Decided". Steps L1 to L7.
 
@@ -317,7 +320,9 @@ her own heading, and it leaves her ready to fill and go. It does not hold her. H
 a little longer and leaves her balanced, which is what a boat alongside needs.
 
 With the wind abaft the beam nothing will lie aback on her heading. He says so and offers the
-remedy: "Nothing will lie aback with the wind there, sir. Shall I round to?" Yes heaves to. On
+remedy: "Nothing will lie aback with the wind abaft the beam, sir: to check her way we must
+shorten sail, or come to the wind. Shall I round to?" (the words as mended 2026-12-08, when the
+same was made the answer to one yard ordered aback there). Yes heaves to. On
 no he spills only, which on a run clews up the square sails as "spill the sails" does now, and
 is slow.
 
@@ -331,8 +336,7 @@ The master's quick stop never takes her astern. A captain who backs the after ya
 order and leaves them can still do it, and by the measurements she then goes astern faster than
 she went ahead. That is a fault in the model to find and mend: the likely causes are square
 yards flat aback pushing straight along the keel, and a hull that resists going astern only
-half as much again as going ahead. L7 measures it and proposes the figure ("As built (L6 and
-L7)": the hull at four times, waiting on the user). Whether a rudder
+half as much again as going ahead. L7 measured it and mended it ("As built (L6 and L7)"). Whether a rudder
 held over at speed astern can be damaged (Boyd, above) was not among the user's answers and is
 left out until asked for.
 
@@ -397,7 +401,7 @@ Each step lands green, with its entry in the handoff log.
    out-of-irons tests are the ones a change there can move, so it is proposed before it is made.
 
 The order: L1 to L5 are built. L6 and L7 had the user's go-ahead (2026-12-08): L6 did not pass
-its gate, and L7's figure waits on the user ("As built (L6 and L7)").
+its gate, and L7 is built ("As built (L6 and L7)").
 
 ## Decided (the user, 2026-12-08)
 
@@ -435,8 +439,10 @@ force when the script reaches it.
    at the word, and the way is off her inside a hundred seconds. `fill the sails`, `full and
    by`. Then `back the main and mizzen topsails`: she loses a knot or more with the fore topsail
    and headsails still drawing. `fill the sails`.
-5. `steer SW`, the wind on the quarter. `lay all aback`: "Master: Nothing will lie aback with the
-   wind there, sir. Shall I round to?" `yes`, and she heaves to: "Hove to, sir."
+5. `steer SW`, the wind on the quarter. `back the main topsail`, then `lay all aback`: to each,
+   "Master: Nothing will lie aback with the wind abaft the beam, sir: to check her way we must
+   shorten sail, or come to the wind. Shall I round to?" and no yard is braced. `yes`, and she
+   heaves to: "Hove to, sir."
 6. The wind is set to force 5. `make sail all plain sail`, `full and by`. `stop her`: the same
    question as in step 2. `no`: "Aback at once, aye aye, sir." The yards are backed with
    everything set, and the way is off her.
@@ -641,13 +647,57 @@ The plan's gate was that it lands only if the spread of his close work narrows. 
 - **Where a brake by backing could still serve:** ranging up on a vessel with the wind before
   the beam, where L3's figures hold. No trial does that today, so there is nothing to measure
   it against. It belongs with the rebuilding of his close work proposed in `the-smart-way.md`.
-- **Found on the way, not mended:** "back the main and mizzen topsails" with the wind abaft the
-  beam is answered "aye aye" and the yards are braced round, though nothing lies aback. Only the
-  quick stop ("lay all aback") is refused there, with the master's offer to round to.
+- **Found on the way, and mended on the user's word (2026-12-08):** "back the main and mizzen
+  topsails" with the wind abaft the beam was answered "aye aye" and the yards were braced round,
+  though nothing lay aback. Now no yard is braced, for one yard or several as for "lay all
+  aback", and the master says what the user asked for, that it does nothing and what would
+  serve: "Nothing will lie aback with the wind abaft the beam, sir: to check her way we must
+  shorten sail, or come to the wind. Shall I round to?" Yes heaves her to. `back` in
+  `src/orders/deck.ts` answers `why: "abaft"` (`windAbaft`, more than 100° off the wind);
+  `nothingAback` in `src/cli/deck.ts` gives the line. Tests in `test/cli/deck.test.ts`; step 5
+  of the demo script gives both orders.
 
-### L7, sternway measured: the figure proposed, not made
+### L7, sternway: built (the user, 2026-12-08)
 
-**The measure** is `test/sailing/sternway-speed.test.ts`. Her heading is held, so that the
+The user's answer to the proposal below: "Yes, sternway should be dramatically worse than
+sailing close hauled. Ships going in reverse both steer terribly (or not at all for fear of
+damaging the rudder) and probably top out at 3 knots?" That is more than the proposal of a hull
+four times as hard to drive astern, which left her at 3 to 4½ knots. So the figure is not one
+number:
+
+- **The hull's resistance astern grows with her sternway** (`STERN_RESISTANCE = 2` and
+  `STERN_KNEE`, one knot, in `src/sailing/step.ts`): twice the resistance ahead with bare
+  sternway, 4 times at one knot, 10 at two, 20 at three.
+- **What she then does,** her head held four points from the wind (`test/sailing/sternway-speed.test.ts`):
+  - topsails in 13 knots of wind: 2.0 knots astern all aback, 1.8 with the after yards alone,
+    against 4.2 close-hauled;
+  - plain sail in 13 knots: 2.4 and 2.1, against 4.9;
+  - topsails in 19 knots: 2.5 and 2.3, against 6.1;
+  - plain sail in 19 knots: 2.9 and 2.6, against 7.1;
+  - topsails in 27 knots: 3.0 and 2.7, against 8.3.
+  So she is under half her speed close-hauled in every case, and three knots is the top.
+- **Why a figure that grows, and not a larger fixed one.** A fixed figure large enough to hold
+  her to three knots in a strong wind is above ten, and at five times a test already moved: the
+  master tacking with her canvas forward gone, where a little sternway in stays helps her head
+  round. A ship in stays has under a knot of sternway. There the new rule is within a factor of
+  two of the old, and none of the 430 tests of sailing, the crew and the trials moved.
+- **The golden hashes** of all 13 scenarios changed, most by nothing a player would see (a trial
+  ends half a second sooner or later); the sham fight ends ten seconds later.
+- **Steering in sternway** (the user's question). The sources above say the rudder works the
+  other way round in sternway and is strained by it (Boyd: "it is usual to secure the helm
+  amidships"), and that her head is thrown round by the yards (Dana, boxing her off with the
+  head yards aback). So a ship going astern is steered by her sails more than her helm: the
+  head yards and headsails throw her bow off the wind, the after sails bring her stern up to it.
+  In the game the helm goes amidships in sternway outside a manoeuvre and the captain is told
+  (the rule of L3), and the captain can back, shiver and fill each mast by the orders of L4.
+  Going astern on purpose as an order of its own stays out of scope, below.
+
+What follows is the measure and the proposal as they were put to the user.
+
+### L7 as proposed: sternway measured
+
+**The measure** was the first form of `test/sailing/sternway-speed.test.ts`, which compared her
+speed astern with her speed running. Her heading is held, so that the
 balance of the rig and the helmsman are out of it. Ahead, she runs before the wind with every
 sail drawing. Astern, she lies four points from the same wind under the same sail, square sails
 aback and the fore-and-aft sails spilled. Under topsails and under plain sail in 13 knots of

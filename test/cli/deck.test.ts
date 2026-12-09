@@ -399,11 +399,33 @@ describe("the boats (the-boat-ahead.md)", () => {
 
     it("with the wind on the quarter nothing will lie aback: the master offers to round to, and heaves to on a yes", () => {
       const s = under(150), world = s.clock.world, before = modes(s);
-      expect(say(s, "lay all aback")).toBe("Master: Nothing will lie aback with the wind there, sir. Shall I round to?");
+      expect(say(s, "lay all aback")).toBe("Master: Nothing will lie aback with the wind abaft the beam, sir: to check her way we must shorten sail, or come to the wind. Shall I round to?");
       expect(world.officers.inquiry).toMatchObject({ kind: "nothing-aback", role: "master", proposal: { kind: "heave-to" } });
       expect(modes(s)).toEqual(before);
       expect(say(s, "yes")).toMatch(/heave to|Heave to/);
       expect(ours(world).crew.manoeuvre?.kind).toBe("heave-to");
+    });
+
+    it("with the wind on the quarter a yard ordered aback would do nothing: no yard is braced, and the master says so, advises shortening sail or coming to the wind, and offers to round to", () => {
+      for (const order of ["back the main topsail", "back the main and mizzen topsails", "back the main topsail at once"]) {
+        const s = under(150), world = s.clock.world, before = modes(s);
+        expect(say(s, order), order).toBe("Master: Nothing will lie aback with the wind abaft the beam, sir: to check her way we must shorten sail, or come to the wind. Shall I round to?");
+        expect(world.officers.inquiry).toMatchObject({ kind: "nothing-aback", role: "master", proposal: { kind: "heave-to" } });
+        expect(modes(s), order).toEqual(before);
+      }
+    });
+
+    it("the same with the officers told to hold their peace: the yard is not braced, and the answer says why", () => {
+      const s = under(150), before = modes(s);
+      s.clock.world.officers.enabled = false;
+      expect(say(s, "back the main topsail")).toBe("Nothing will lie aback with the wind abaft the beam, sir: to check her way we must shorten sail, or come to the wind.");
+      expect(modes(s)).toEqual(before);
+    });
+
+    it("a point abaft the beam a yard still comes aback: the order is carried out", () => {
+      const s = under(95);
+      expect(say(s, "back the main topsail")).toMatch(/^Back the main topsail, aye aye, sir\./);
+      expect(ours(s.clock.world).ship.trim.main.mode).toBe("aback");
     });
 
     it("in force 5 under plain sail the topgallants come in first: the rest is spilled meanwhile, and he asks", () => {

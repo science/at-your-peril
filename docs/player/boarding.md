@@ -143,9 +143,12 @@ does not ask leave, and his reports of it do not stop the game:
 - **A standing order to carry sail ends when you give "lay her aboard",** since two cannot have
   the sail. Sail work already in hand goes on until he orders otherwise.
 
-The trial's orders used to say "You are to sail it under topsails." They now say "The sail you
-carry is left to your judgement." The master's own run, which sets par, begins under topsails
-and changes sail by the rules above.
+The trial's orders do not keep you to topsails. They say what the Admiralty says of most
+services: "You are to use all possible dispatch in this service, having at the same time a due
+regard for the safety of His Majesty's ship, her masts, her sails and her people, for all which
+you will answer." The sail is yours to judge, and you answer for it whether you carried too
+little or too much. The master's own run begins under topsails and changes sail by the rules
+above.
 
 What he tells you as he goes:
 

@@ -143,7 +143,20 @@ figures, and neither is begun.
 My recommendation is the first. It mends the cause, and the second leaves a trial that is won
 or lost in the last two cables by chance.
 
-## For the user to decide
+## Decided (the user, 2026-12-08)
+
+1. **The hoy: rebuild the master's close work** on his sail table. Its plan is the next section.
+2. **Running her as hard as she will go counts** as a level's smart way. The user added that
+   orders naming a sail would make more sail insubordinate, and that the Admiralty's way was
+   vaguer, leaving the blame with the captain whether he was too cautious or too bold. So the
+   orders of every trial that names no sail now require "all possible dispatch" with "a due
+   regard for the safety of His Majesty's ship, her masts, her sails and her people, for all
+   which you will answer" (`src/exercise/orders.ts`).
+3. **The player is not told.** "Par can be an undisclosed number for now, and the failure time
+   is the one the player should try to beat." Nothing was added; what shows par today was left,
+   and whether it should go is asked.
+
+## For the user to decide (as it was put, 2026-12-08)
 
 1. **The hoy:** whether to plan the rebuilding of the master's close work (1 above), change the
    chase (2), or leave the hoy without a smart way for now.

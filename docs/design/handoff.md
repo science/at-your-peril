@@ -225,11 +225,9 @@ work" below, D7 to D11 in the log's entry of 2026-12-07.
 
 ## Waiting on the user
 
-- **The smart way (`the-smart-way.md`, "For the user to decide"):** what to do for the hoy
-  (rebuild the master's close work, change the chase, or leave it); whether carrying all sail
-  counts as a level's smart way; whether the player is told that par can be beaten.
-- **Sternway's figure (`laying-aback.md`, "As built (L6 and L7)"):** the hull at 4 times going
-  astern, proposed and not made.
+- **Whether par should be hidden where it is shown today** (`course`, the master's words at the
+  finish, the guide's page on the trials). The user said par "can be an undisclosed number for
+  now"; nothing new discloses it, and what was there was left.
 - **Labels and journals:** `docs/review/lieutenant-labels.txt`, now only the 15 close calls,
   nearly all the first lieutenant's "we gain nothing on the mark". `npx tsx
   src/cli/lieutenant-corpus.ts import` reads the labels back. Their UAT journals under
@@ -295,6 +293,20 @@ work" below, D7 to D11 in the log's entry of 2026-12-07.
   4. Step 2.1, `world.ship` → `world.ships[]`, is done (C1, 2026-12-05).
 
 ## Log (newest first)
+
+- **Done 2026-12-08 (the user's answers: sternway, backing with the wind aft, the orders' sail):**
+  - **Sternway** (`laying-aback.md`, "L7, sternway: built"): `STERN_RESISTANCE = 2` and
+    `STERN_KNEE` in `src/sailing/step.ts`; the hull's resistance astern is
+    `STERN_RESISTANCE × (1 + (u / STERN_KNEE)²)` of its resistance ahead.
+    `test/sailing/sternway-speed.test.ts` holds her under half her speed close-hauled and under
+    3.1 knots. Every golden hash changed: save the baseline again.
+  - **Backing with the wind abaft the beam:** `back` (`src/orders/deck.ts`) returns `why:
+    "abaft"` and braces nothing; `windAbaft(world)` is the test, shared with `stop`.
+    `nothingAback` (`src/cli/deck.ts`) answers both orders with the master's line
+    (`NOTHING_ABACK` in `src/present/text.ts`) and his offer to round to.
+  - **The orders' sail:** `DISPATCH` in `src/exercise/orders.ts`, the clause of every trial
+    that names no sail. `sailTerms` (what the master is kept to) is unchanged.
+  - Help topic `aback`; the guide's `sails.md`, `boarding.md`, `sea-trials.md`.
 
 - **Done 2026-12-08 (the normal way and the smart way; L6 and L7 of laying aback):**
   `the-smart-way.md` is the plan and the record.

@@ -100,11 +100,14 @@ describe("laying the sails aback, played through the REPL", () => {
     expect(say(s, "fill the sails", log)).toMatch(/^Fill /);
     pass(s, 4, log);
 
-    // 5. With the wind on the quarter nothing will lie aback: the master offers to round to.
+    // 5. With the wind on the quarter nothing will lie aback, one yard or all: the master says what would check her, and offers to round to.
     say(s, "steer SW", log);
     pass(s, 4, log);
     expect(perceive(world).pointOfSail).toMatch(/quarter|large|before the wind/);
-    expect(say(s, "lay all aback", log)).toMatch(/Master: Nothing will lie aback with the wind there, sir\. Shall I round to\?/);
+    const advice = "Master: Nothing will lie aback with the wind abaft the beam, sir: to check her way we must shorten sail, or come to the wind. Shall I round to?";
+    expect(say(s, "back the main topsail", log)).toBe(advice);
+    expect(ours(world).ship.trim.main.mode).not.toBe("aback");
+    expect(say(s, "lay all aback", log)).toBe(advice);
     from = log.length;
     say(s, "yes", log);
     until(s, () => has(/Hove to, sir\./, from), log, 5);
