@@ -195,6 +195,12 @@ period-style, never as copies.
   long guns reach further, and their draught lets them go where she cannot. Winnable, not easy.
 - **The time limit.** The convoy reaching the anchorage, or nightfall.
 
+User input: I'd make a suggestion to make this an easier level to build. 
+
+> A strong ( unusual?) southeastern wind has been blowing hard for 3 days, along with fog to the deck; an inauspicious start to your new command. "How are we going to find something to fight or capture, if we can't see the bowsprit?" [Color from an officer to build characters] Suddenly the fog lifts to the north and a lookout calls out a contact 3 miles northeast.
+
+That's the "strong start" and the fight is in open water: the convoy has been scattered and is trying to assemble itself. There's an opportunity here to hoist french colors and try to get closer before attacking, which might be suggested/noticed by the crafty bosun if the captain doesn't try it. It's vital to strike those colors and hoist Navy ones before attacking, and the FL will notice that. The fog continues to clear, and begins to show the scattered convoy. The prize money and the armed vessels are not clustered in convoy, so it's possible to sink or capture merchants possibly without fighting the armed vessels, but a loss of reputation ("money grubber") might attach to the captain as a stain needing washing out in the press. But the fight is relatively easy in the sense that the two armed french ships are together but neither is a match at close range, so if they are closed or scared off, the convoy should be relatively easy to take. It's possible to lower a cutter with 10 men to take a merchant ship, to increase the prize money without distracting from the necessary fight. The normalized playthrough would be: sneak in close to the scatter of ships with false colors. Drop the cutter in the water to sail towards one of the merchants. Move towards the two armed ships, drop colors at close range and fight, with a faily easy victory if those tactics work. Then try to catch as many merchants as possible, with some escaping into the fog as the means to end the episode.
+
 ### What each French vessel does
 
 Each vessel has her own commander from the coded opposing captain (`the-opposing-captain.md`),
@@ -244,6 +250,8 @@ proves some plan of the coded captain's wins on most seeds. Ideas the level leav
 to find: use the gauge to get between the convoy and the anchorage; let the gun-brig come out to
 you and leave the coasters uncovered; drive the escorts ashore rather than close their long guns
 in shoal water; burn what cannot be sent in; send the boats into water the sloop cannot enter.
+
+User: Par would be sinking the two enemy ships and capturing one merchant. Doing worse is disrepute of varying degrees, and doing better is accoldades. We prefer the play gain accolades earlier in the campaign.
 
 ## What the game needs for it
 
@@ -395,28 +403,40 @@ In order, test-first, each step landed green. **Phase 1 needs nothing from the u
 
 1. **The first command:** a commander in an 18-gun brig-sloop of the Cruizer class
    (recommended), or a post captain in a sixth rate of 20 to 24 guns.
+Answer: Yes
 2. **Place and year:** the north coast of Brittany between the Île de Batz and the Passage du
    Four, spring 1807 (recommended).
+Answer: Let's go earlier. Patrick O'Brian's one expressed regret was not starting his story earlier, and ended up writing 1821-1822 year over and over at the end of the series (iirc). So can we start late 18th century? Does that work for historical conflict with the French?
 3. **The enemy:** a naval gun-brig, a privateer lugger and four chasse-marées (recommended, the
    documented kind of convoy); the brig-corvette kept for a later, harder fight.
+Answer: Agree.
 4. **Boarding against resistance, the battery's guns, and tides left out of the first build**
    (recommended): vessels are taken when they strike, possession is taken by boat, the battery is
    a line the convoy runs for. The battery and tides come back if the play-test asks for them;
    boarding in milestone 4.
+Answer: My earlier answers lead to no batteries, no shoreline or rocks. Which makes this scenario easier.
 5. **Working up stays outside the career** until the player is made post (recommended).
+Answer: yes. Working up where/if it happens first in the game would not be with our character. It would be a pre-scenario with a captain made post. 
 6. **The player's name** is asked for at the start, with an invented default (recommended).
+Answer: yes.
 7. **This scenario becomes milestone 2's target**, replacing the French-frigate demo
    (recommended), with the roadmap revised to match.
+Answer: yes
 8. **The sloop's name:** invented, period in style, checked against the novels and the Navy List.
    Candidates: *Whimbrel*, *Shearwater*, *Turnstone*.
+Answer: Take a look here: https://en.wikipedia.org/wiki/List_of_corvette_and_sloop_classes_of_the_Royal_Navy -- I think a "ship-rigged sloop" is what we're talking about or something else? Give me a list of classes of ships from this page that would be suitable for our master and commander rank in the Channel during this late 18th century time frame.
 9. **Who signs the orders, and so the player's share:** the commander-in-chief of the Channel
    Fleet (two eighths; the admiral takes one of the captain's three) or the Admiralty (three eighths).
    Recommended: the commander-in-chief, which is what the documented sloops sailed under, and
    which lets the admiral's share be a fact of the career the player learns. The admiral is
    invented, not a historical commander-in-chief putting words he never wrote.
+Answer: Agree to start. Later in the career progression, the captain might get special assignments that come from admirality if their reputation is sound enough.
+
 10. **Money and reputation are read, not scored:** pounds in the prize agent's letter, because the
     period counted them; reputation only through letters, the *Gazette* and what follows
     (recommended).
+Answer: Yes. It's not a high score game. It's a reputation and personal wealth game, plus career promotion due to reputation and favorable contacts in the admirality.
+
 
 ## Out of scope
 
@@ -425,5 +445,6 @@ In order, test-first, each step landed green. **Phase 1 needs nothing from the u
 - Officers with attributes other than par: milestone 3.
 - False colours (legal for closing an enemy, if one's own were shown before firing): with
   milestone 2's perception step, since the French reading of the sloop is not modelled.
+Answer: I'm proposing to make central the idea of false colors for this first mission.
 - The career beyond the first command, promotion and the next ship: in its own plan after this
   level.
