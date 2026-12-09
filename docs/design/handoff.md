@@ -297,6 +297,13 @@ work" below, D7 to D11 in the log's entry of 2026-12-07.
 
 ## Log (newest first)
 
+- **Built 2026-12-08 (par fought again and the rematch, `captain-by-the-labels.md`, its third "As
+  built"):** `computePar` and `sailBy(world, way, again)` with `PAR_TRIES` in
+  `src/exercise/par.ts`; `rematchWords` in `src/present/text.ts`, said on `ExerciseFailed` (ruled
+  beaten, powder spent) and on `TimeExpired` in the sham fight; `addEnemy` draws the *Circe*'s
+  character by the day on the board. Tests: `test/exercise/par-again.test.ts` (seed 13),
+  `sham-fight.test.ts`.
+
 - **Built 2026-12-08 (following the cutter, from the user's UAT):** **The stops:** `SignalSeen`
   and `RecallAnswered` are in `ROUTINE_EVENTS` (`src/orders/world.ts`); `SignalExecuted` carries
   `kept: true` when our ship keeps station on that vessel (`src/orders/midshipman.ts`) and

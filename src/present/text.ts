@@ -392,9 +392,9 @@ export function describeEvent(e: GameEvent, world: World): string | null {
     case "FiringBegun": return "First gun, sir. I have noted the time: it runs until the last shot falls.";
     case "BoatFouled": return `We have run foul of our own ${world.ships.find((v) => v.id === d.object)?.ship.name ?? "boat"}, sir!`;
     case "ExerciseFailed": return d.why === "ruled beaten"
-      ? "The exercise is lost, sir: the umpires have ruled against us."
+      ? `The exercise is lost, sir: the umpires have ruled against us. ${rematchWords(world)}`
       : d.why === "powder spent"
-      ? "Both ships have fired away all their blank, sir, and neither is ruled beaten. The exercise is over."
+      ? `Both ships have fired away all their blank, sir, and neither is ruled beaten. The exercise is over. ${rematchWords(world)}`
       : "Without her the exercise cannot be performed, sir.";
     case "Fouled": return `We're inside half a cable of the ${world.ships.find((v) => v.id === d.object)?.ship.name ?? "enemy"}, sir! The umpires will count it a foul.`;
     case "PenaltyTaken": {
@@ -404,7 +404,7 @@ export function describeEvent(e: GameEvent, world: World): string | null {
       const vessel = !!world.objects.find((o) => o.id === d.object)?.motion; // the quarry is struck, not touched
       return `${cap(minutesWords(Number(d.seconds)))} added for ${vessel ? "striking" : "touching"} ${objectName(world, d.object)}, sir.`;
     }
-    case "TimeExpired": return `The time allowed is run out, sir: ${allowedWords(Number(d.limit ?? world.exercise?.limit))}.`;
+    case "TimeExpired": return `The time allowed is run out, sir: ${allowedWords(Number(d.limit ?? world.exercise?.limit))}.${world.exercise?.kind === "engage" ? ` ${rematchWords(world)}` : ""}`;
     case "StationTaken": return "Hove to by our station, sir. Holding her here.";
     case "StationLost": return "She's drifted off her station, sir.";
     case "Finished": {
@@ -472,6 +472,18 @@ function objectName(world: World, id: unknown): string {
 }
 
 /** "1 hour 18 minutes", "18 minutes 30 seconds", "45 seconds". */
+/**
+ * The offer of a rematch when the sham fight is lost (the user, 2026-12-08: "mildly ahistorical"). The
+ * level begun again draws a new seed: another day, another wind, and another captain in the Circe. In
+ * working up the board lays the fight again the next day.
+ */
+export function rematchWords(world: World): string {
+  const how = world.board
+    ? "end the day, and she will be waiting for us tomorrow, in another wind and under another captain"
+    : "quit, and start the sham fight again: another day, another wind, another captain";
+  return `We have lost this round, sir. If you want a rematch, the Admiralty will likely grant it (${how}).`;
+}
+
 export function duration(seconds: number): string {
   const s = Math.round(seconds);
   const h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, r = s % 60;

@@ -6,6 +6,7 @@
  */
 import { describe, expect, it } from "vitest";
 import { allowedFor, createTrial } from "../../src/exercise/trials.ts";
+import { createBoard } from "../../src/exercise/board.ts";
 import { finishedResult } from "../../src/exercise/result.ts";
 import { trialOrders } from "../../src/exercise/orders.ts";
 import { captainOf } from "../../src/orders/captain.ts";
@@ -128,6 +129,10 @@ describe("the sham-fight trial", () => {
     expect(ev.find((e) => e.type === "ExerciseFailed")?.data?.why).toBe("ruled beaten");
     expect(w.exercise!.result).toMatchObject({ accomplished: false, reason: "ruled beaten" });
     expect(captainOf(circe(w))!.fighting).toBe(false);
+    // The user, 2026-12-08: a lost round, and the offer of a rematch: the level begun again is a new seed, a new fight.
+    const said = describeEvent(ev.find((e) => e.type === "ExerciseFailed")!, w)!;
+    expect(said).toMatch(/We have lost this round, sir\. If you want a rematch, the Admiralty will likely grant it/);
+    expect(said).toMatch(/quit, and start the sham fight again: another day, another wind, another captain/);
   });
 
   it("is failed when both ships have spent their powder", () => {
@@ -136,6 +141,20 @@ describe("the sham-fight trial", () => {
     for (const v of [ours(w), circe(w)]) { gunsOf(v).powder!.left = 0; for (const s of Object.values(gunsOf(v).state)) s.loaded = null; }
     const ev = run(w, 5, (e) => e.some((x) => x.type === "ExerciseFailed"));
     expect(ev.find((e) => e.type === "ExerciseFailed")?.data?.why).toBe("powder spent");
+    expect(describeEvent(ev.find((e) => e.type === "ExerciseFailed")!, w)).toMatch(/rematch/);
+  });
+
+  it("run out of time, the rematch is offered too", () => {
+    const w = createTrial("sham-fight", 1, { par: false });
+    expect(describeEvent({ t: 7200, type: "TimeExpired", significance: 3, data: { limit: 7200 } } as GameEvent, w)).toMatch(/time allowed is run out[\s\S]*rematch/);
+  });
+
+  it("in working up the rematch is the next day's: a new wind, and another captain", () => {
+    const w = createBoard(1, { part: 3, par: false });
+    expect(describeEvent({ t: 0, type: "ExerciseFailed", significance: 3, data: { why: "ruled beaten" } } as GameEvent, w)).toMatch(/rematch[\s\S]*end the day[\s\S]*tomorrow/);
+    const circeOn = (day: number) => captainOf(createBoard(1, { part: 3, day, par: false }).ships.find((v) => v.id.endsWith("circe")))!.character;
+    expect(circeOn(1)).toBeDefined();
+    expect(circeOn(2)).not.toEqual(circeOn(1));
   });
 
   it("counts a closer approach than half a cable a foul, once each time, at fifteen minutes", () => {

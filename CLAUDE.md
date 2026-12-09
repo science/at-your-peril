@@ -127,7 +127,8 @@ entry there, and here change only the line it changes.
   on the quarter, a broadside turned to her after 30 s unborne, buoys kept clear); V1 to V5 built (a
   seed drawn for each new game; the *Circe*'s character drawn by it, the rules' choice 3 in 4, her
   plan held while nothing changes, and what she learns of the player; the coded Apollo loses about
-  one fight in forty, by "unmanageable").
+  one fight in forty, by "unmanageable", which the user keeps as luck: par's fight is then fought
+  again with fresh dice, and a lost sham fight offers a rematch).
 - **Waiting on the user:** recalling the boat (`recalling-the-boat.md`: R1 to R3 approved; R4
   to R7, a hail within a cable, a line to a boat already under the lee, and a recovery touch not
   a fouling, proposed), and approval to re-record Jev and the model with "what was her signal?". The hoy's intercept: the master's

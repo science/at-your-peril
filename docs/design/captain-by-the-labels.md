@@ -251,6 +251,21 @@ Each step is a red test first, then the code, then `./scripts/test.sh check`, th
     demo's orders, never ordering it again, fell far astern of a *Circe* hauling off in 5 games of
     21 (2 of 21 before V2). The guide now says to order it again.
 
+## As built (2026-12-08): luck, par fought again, and the rematch
+
+The user, on the one fight in forty the coded Apollo loses: "Doesn't losing one in 40 make
+historical sense? Superior ships should win, but sometimes a lucky ball damages the rudder or takes
+a mast." So the luck stays. What changed:
+- **Par fought again.** When the master and first lieutenant's own sham fight is lost, par is worked
+  out again from the same start and wind with fresh dice (`sailBy`'s `again`, `PAR_TRIES` 5 in
+  `src/exercise/par.ts`): at seeds 13 and 29, which had no par, it is now 46 and 49 minutes.
+- **The rematch.** A lost sham fight (ruled beaten, the powder spent, or the time run out) ends with
+  "We have lost this round, sir. If you want a rematch, the Admiralty will likely grant it", and
+  how: in a single level, quit and start it again (a new seed, so another day, wind and captain,
+  V1); in working up, end the day (`rematchWords` in `src/present/text.ts`). On the board, whose
+  dice are the same every day, the *Circe*'s character is now drawn by the day as well, so the
+  next day's rematch meets another captain.
+
 ## A captain who cannot be learned by rote
 
 The user, 2026-12-08: a coded captain must not be one the player learns by trial and error and then

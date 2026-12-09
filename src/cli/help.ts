@@ -847,7 +847,7 @@ What the umpires rule:
 The rules of the exercise:
   - The clock runs from crossing the start until she is ruled beaten. Accomplished when she strikes
     inside the time allowed; lost if the umpires rule us beaten, or both ships fire away all their
-    blank.
+    blank. A rematch: start the level again, for another day, wind and captain.
   - The ships are not to close within half a cable: each closer approach is a foul, 15 minutes.
   - No chase guns: the broadsides alone are to be fought (her guns bear only abeam, as ours do).
   - Par is the master and first lieutenant's own fight on the same day: their time, their losses and

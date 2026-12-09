@@ -14,7 +14,8 @@ import { fireAsTheyBear, gunTarget } from "../orders/firing.ts";
 import { gunsOf, runOut } from "../orders/guns.ts";
 import { relativeBearing } from "../core/relative.ts";
 import { knots } from "../core/units.ts";
-import { cloneWorld, stepWorld, type World, ours } from "../orders/world.ts";
+import { cloneWorld, seedFor, stepWorld, type World, ours } from "../orders/world.ts";
+import { Rng } from "../core/rng.ts";
 import { LEAD_ASTERN, PENALTY_PER_TOUCH, type Exercise } from "./exercise.ts";
 
 const LIMIT = 3 * 3600; // s
@@ -70,9 +71,14 @@ export function normalWay(ex: Exercise, opts: { carry?: boolean } = {}): Way {
  * Sail a trial by a way: a copy of the world (with its own copy of the random stream, so the
  * player's game is untouched) is sailed by the master alone, from the same start, in the same wind.
  */
-export function sailBy(world: World, way: Way): Sailed {
+export function sailBy(world: World, way: Way, again = 0): Sailed {
   if (!world.exercise) return { time: null, touches: 0, hits: null, engage: null };
   const w = cloneWorld(world);
+  // Sailed again: the same start and wind, with fresh dice drawn by name (the world's own untouched).
+  if (again > 0) {
+    w.rng = new Rng(seedFor(world.rng, `par-again:${again}`));
+    for (const v of w.ships) if (v.rng) v.rng = new Rng(seedFor(world.rng, `par-again:${again}:${v.id}`));
+  }
   const ex = w.exercise!;
   w.officers.enabled = false; // the master sails it alone: nobody to notice for
   way.begin(w);
@@ -93,9 +99,21 @@ export function sailBy(world: World, way: Way): Sailed {
   };
 }
 
-/** Par: the master's own run by the normal way. */
+/** How often the sham fight's par is fought again with fresh dice when the master's own fight is lost. */
+export const PAR_TRIES = 5;
+
+/**
+ * Par: the master's own run by the normal way. In the sham fight a lucky ball may lose it, as it may
+ * lose the player's (the user, 2026-12-08: "sometimes a lucky ball damages the rudder or takes a mast
+ * and the superior ship loses"): it is then fought again with fresh dice, so that par is a winning
+ * time by the doctrine.
+ */
 export function computePar(world: World): Sailed {
-  return world.exercise ? sailBy(world, normalWay(world.exercise)) : { time: null, touches: 0, hits: null, engage: null };
+  const ex = world.exercise;
+  if (!ex) return { time: null, touches: 0, hits: null, engage: null };
+  let sailed = sailBy(world, normalWay(ex));
+  for (let again = 1; ex.kind === "engage" && sailed.time === null && again < PAR_TRIES; again++) sailed = sailBy(world, normalWay(ex), again);
+  return sailed;
 }
 
 /**

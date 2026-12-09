@@ -20,6 +20,16 @@ settled questions.
 - **Recovering the boat is the period's already, once the recall is made** (the boat sails to the
   lee side and is hauled in); what is missing is anyone telling the captain she waits for it. The
   plan is `recalling-the-boat.md`, proposed.
+## 2026-12-08 (a lucky ball may lose the sham fight; par fought again; the rematch)
+
+- **The better ship may lose to a lucky ball** (the user: "sometimes a lucky ball damages the rudder
+  or takes a mast and the superior ship loses"): the coded Apollo's one loss in forty stays.
+- **Par is fought again with fresh dice when its fight is lost** (the user chose this of three), so
+  par is always a winning time.
+- **A lost sham fight offers a rematch** (the user: "mildly ahistorical" is fine): start the level
+  again, which draws a new seed and so a new fight; in working up, the next day, under another
+  captain.
+
 ## 2026-12-08 (V1 to V5 built: a captain who cannot be learned by rote)
 
 - **Each new game draws its seed** (the user: random for players and UAT, fixed for tests): shown as

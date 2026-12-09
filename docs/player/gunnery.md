@@ -309,6 +309,11 @@ and how fast it was going, so that what you do decides the result.
     firing!" Our guns cease firing then, whatever the standing order was.
 - **Judging.** The clock runs from the start line until she is ruled beaten, inside the time
   allowed. If we are ruled beaten, or both ships fire away all their blank, the exercise is lost.
+  A lucky ball can lose it even for the better ship: a wheel shot away, braces cut, a mast gone.
+  "If you want a rematch, the Admiralty will likely grant it": quit and start the sham fight
+  again, and you meet her on another day, in another wind, under another captain (in working up,
+  end the day: she is laid again tomorrow). The master's own fight, which sets par, can be lost
+  the same way; it is then fought again, so par is always a winning time.
   The ships are not to close within half a cable: every closer approach is a foul, 15 minutes on
   your time. No guns are shifted to the bow or stern ports for chasing: the Port Admiral wants to
   see the ships fight with their broadsides, so neither ship can fire dead ahead or astern. Par is

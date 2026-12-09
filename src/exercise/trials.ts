@@ -137,8 +137,9 @@ export function addEnemy(w: World, id: string, e: Berth): Vessel {
   const settled = ours(scratch);
   v.ship = { ...structuredClone(settled.ship), x: at.x, y: at.y, crew: { ...RAW_CREW } };
   v.crew = structuredClone(settled.crew);
-  // His character is drawn for the game (V4) from the world's dice by name, drawing nothing from them.
-  const character = drawCharacter(new Rng(seedFor(w.rng, `${id}:character`)));
+  // His character is drawn for the game (V4) from the world's dice by name, drawing nothing from them; on the
+  // working-up board, whose dice are the same each day, by the day too: a rematch meets another captain.
+  const character = drawCharacter(new Rng(seedFor(w.rng, w.board ? `${id}:character:day ${w.board.day}` : `${id}:character`)));
   v.officer = createCaptain(ours(w).id, { temperament: e.temperament, believes: "smart", fighting: false, character });
   beatToQuarters(w, v);
   v.quarters!.readyAt = 0;
