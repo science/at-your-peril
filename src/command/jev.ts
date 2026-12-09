@@ -30,6 +30,7 @@ export const VERB_OPTIONS = {
   match_course: "Steer the same course as another vessel, parallel to her, whatever she steers and as she alters it, perhaps keeping her speed as well; no compass course is given: 'match course with the hoy', 'steer the same course as her', 'sail parallel to the hoy', 'match her course and speed'.",
   keep_speed: "Hold a stated speed of our own through the water, a number of knots, the officers making and shortening sail to keep it; no other vessel is named and no sail plan: 'make four knots', 'keep her at five knots', 'slow to three knots'.",
   lay_aboard: "Bring the ship right alongside another vessel, side against side, so that she can be grappled, perhaps on a named side of her: 'lay her aboard', 'lay alongside the hoy', 'range up alongside her', 'come alongside the hoy on her weather side'. An order to the helm, not to the boarders.",
+  under_way: "Get the ship moving again when she is stalled: in irons, taken aback, going astern or lying stopped; the master takes the helm and the sails until she has way on her and answers her helm, perhaps on a named tack: 'get her under way', 'get us out of irons', 'fill away', 'get some way on her', 'pay her off'. Not the trimming of particular sails.",
   belay: "Cancel or take back the order just given: 'belay that', 'cancel that order', 'as you were'.",
   // The orders on deck (every-order-understood.md, O4): carried out alongside the helm and sail orders.
   beat_to_quarters: "Beat to quarters: send every man to his station for action and clear the ship for action: 'beat to quarters', 'clear for action', 'drum the men to quarters'.",
@@ -54,6 +55,7 @@ export const VERB_OPTIONS = {
   ask_repeat: "Ask a boat or vessel to repeat a signal not understood: 'ask her to repeat it', 'make the interrogative', 'we didn't read her signal'.",
   ask_con: "Ask the sailing master who has the helm and who has the sails at this moment, the captain or the master: who is conning our own ship: 'who has the helm?', 'who has the con?', 'is the helm mine or yours?', 'who is steering her?'.",
   ask_intentions: "Ask the sailing master what he himself means to do next with our own ship, his plan or intentions: 'what are your intentions?', 'what do you intend?', 'what will you do next, master?'.",
+  ask_advice: "Ask the sailing master what he would advise or recommend doing now, his counsel on how she lies: 'what would you advise?', 'what would serve?', 'what do you recommend, master?'.",
   make_of: "Ask the officers what they make of another vessel: how she bears, how far off, her course and speed: 'what do you make of the hoy?', 'how is the hoy getting on?', 'where away is she?'.",
   shiver_sails: "Shiver a topsail or the topsails: brace the yards so the wind spills from them and they lift, to check her way: 'shiver the main topsail', 'let the main topsail lift'.",
   fill_sails: "Fill sails that were shivered, spilled or aback, so they draw again: 'fill the sails', 'fill the main topsail', 'let her sails draw again'.",

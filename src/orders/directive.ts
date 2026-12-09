@@ -83,9 +83,15 @@ export type Intent =
   | { kind: "belay" }
   /**
    * A question to the master about who has the ship (docs/design/the-con.md, C2 and C4): "who has the
-   * helm?" (`con`) or "what are your intentions?" (`intentions`). Answered at once; it changes nothing.
+   * helm?" (`con`) or "what are your intentions?" (`intentions`); or what he would advise (`advice`,
+   * under-way.md, U6). Answered at once; it changes nothing.
    */
-  | { kind: "ask"; about: "con" | "intentions" }
+  | { kind: "ask"; about: "con" | "intentions" | "advice" }
+  /**
+   * Get her under way (docs/design/under-way.md, U1): the master has the ship until she is under
+   * command, on the tack named if one is. "Get her under way and steer west" is this and a course.
+   */
+  | { kind: "under-way"; tack?: Hand }
   | DeckIntent;
 
 /**

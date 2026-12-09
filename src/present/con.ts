@@ -6,6 +6,8 @@
  */
 import { compassName } from "../core/angles.ts";
 import { alongsideStage } from "../crew/alongside.ts";
+import { planOf } from "../crew/under-way.ts";
+import { envOf } from "../orders/world.ts";
 import { conOf, sameHands, type Con } from "../orders/con.ts";
 import { trackedVessel } from "../orders/tracked.ts";
 import { ours, type World } from "../orders/world.ts";
@@ -39,6 +41,10 @@ function aims(world: World, con: Con, brief = false): string[] {
       : `keep ${name} alongside until she is grappled`);
     return out;
   }
+  if (con.helmWork === "under-way" && crew.underWay) {
+    out.push(underWayAim(world) ?? "get her under way");
+    return out;
+  }
   if (con.helmWork === "her-course" && crew.herCourse) {
     her = crew.herCourse.vessel;
     out.push(`steer ${possessive(named(world, her))} course`);
@@ -54,6 +60,37 @@ function aims(world: World, con: Con, brief = false): string[] {
   } else if (con.sailWork === "own-speed" && v.sailOrder) out.push(`${describeOrder(v.sailOrder.spec).replace(/^make /, "hold ")}${brief ? "" : " with the sails"}`);
   else if (con.sailWork === "carry-sail") out.push("carry all the sail she will bear");
   return out;
+}
+
+const TACK = (t: 1 | -1) => (t > 0 ? "starboard" : "larboard");
+
+/**
+ * What the master means to do to get her under way, from how she lies now (under-way.md, U1): "box
+ * her off onto the larboard tack and sail her full and by", "fill away and steer W". Null when he is
+ * not getting her under way.
+ */
+export function underWayAim(world: World): string | null {
+  const v = ours(world), task = v.crew.underWay;
+  if (!task) return null;
+  const env = envOf(world);
+  const m = v.crew.manoeuvre;
+  const plan = planOf(task, v.ship, env, v.crew.weatherliness.closeHauledTwa);
+  const first = task.madeSail && task.t === 0 ? "set the topsails, " : "";
+  const working = !!m && !m.done && m.kind !== "heave-to";
+  // The tack a manoeuvre in hand puts her on, or the one his plan does.
+  const onto: 1 | -1 = working ? (m.targetTwa >= 0 ? 1 : -1) : plan.onto;
+  // The tack she ends on is said once: with the box-off or the wear when it is the same tack.
+  const ends = plan.aim.kind === "wind" && plan.aim.twa < 0 ? -1 : 1;
+  const said = (working || plan.first !== "fill") && ends === onto;
+  const after = plan.aim.kind === "course" ? `steer ${compassName(plan.aim.heading)}` : `sail her full and by${said ? "" : ` on the ${TACK(ends)} tack`}`;
+  if (working) {
+    const doing = m.phase === "box-haul" ? "box-haul her round" : m.phase === "box off" ? `box her off onto the ${TACK(onto)} tack` : task.doing === "wear" ? `wear her round onto the ${TACK(onto)} tack` : "bring her round";
+    return `${doing} and ${after}`;
+  }
+  if (m?.kind === "heave-to") return `${first}fill away and ${after}`;
+  if (plan.first === "box off") return `${first}box her off onto the ${TACK(onto)} tack and ${after}`;
+  if (plan.first === "wear") return `${first}fill on this tack and wear her round onto the ${TACK(onto)} tack${plan.aim.kind === "course" ? ` to ${after}` : ""}`;
+  return `${first}fill and ${after}`;
 }
 
 const join = (parts: string[]) => (parts.length > 1 ? `${parts.slice(0, -1).join(", ")} and ${parts.at(-1)}` : parts[0] ?? "");

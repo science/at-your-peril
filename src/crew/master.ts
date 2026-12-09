@@ -19,6 +19,7 @@ import type { Env } from "../sailing/step.ts";
 import type { ShipClass, ShipState } from "../ship/types.ts";
 import type { CrewEvent, ManoeuvreKind } from "./events.ts";
 import { createHelm, setHelmOrder, steer, type HelmOrder, type HelmState } from "./helmsman.ts";
+import { stepUnderWay, type UnderWayTask } from "./under-way.ts";
 import { startBoxOff, startHeaveTo, startTack, startWear, stepManoeuvre, type ManoeuvreState } from "./manoeuvres.ts";
 import { stepRoute, windward, type RouteTask } from "./pilot.ts";
 import { createSailHandling, orderSailPlan, stepSailHandling, type SailHandling } from "./sail-handling.ts";
@@ -60,6 +61,8 @@ export interface CrewState {
   boat?: boolean;
   /** She has sternway and the helm is held amidships for it (said once, when it is put there). */
   helmAmidships?: boolean;
+  /** Getting her under way, "get her under way" (crew/under-way.ts): the master has the ship until she is under command. */
+  underWay: UnderWayTask | null;
 }
 
 /**
@@ -88,7 +91,7 @@ export function endSpeed(crew: CrewState, ship: ShipState): void {
 
 export function createCrew(weatherliness: Weatherliness, order: HelmOrder, opts: { boat?: boolean } = {}): CrewState {
   return {
-    helm: createHelm(order), sails: createSailHandling(), manoeuvre: null, task: null, route: null, station: null, herCourse: null, speed: null, watch: createWatch(), weatherliness,
+    helm: createHelm(order), sails: createSailHandling(), manoeuvre: null, task: null, route: null, station: null, herCourse: null, speed: null, underWay: null, watch: createWatch(), weatherliness,
     ...(opts.boat ? { boat: true } : {}),
   };
 }
@@ -99,6 +102,7 @@ export function orderHelm(crew: CrewState, order: HelmOrder): void {
   crew.task = null;
   crew.route = null;
   crew.herCourse = null;
+  crew.underWay = null;
   setHelmOrder(crew.helm, order);
 }
 
@@ -127,6 +131,8 @@ export function stepCrew(crew: CrewState, ship: ShipState, env: Env, dt: number,
     events.push(...stepManoeuvre(crew.manoeuvre, ship, crew.helm, env, dt, cls));
     if (crew.manoeuvre.done && crew.manoeuvre.kind !== "heave-to") crew.manoeuvre = null;
   }
+  // Getting her under way, he starts and watches the manoeuvres that get her out (under-way.md, U2).
+  if (crew.underWay) events.push(...stepUnderWay(crew, crew.underWay, ship, env, dt));
   // Tacking or wearing, the braces are in hand: the sailing model does not count the masts weaker from ahead (ShipState.inStays).
   const working = !!crew.manoeuvre && crew.manoeuvre.kind !== "heave-to";
   if (working) ship.inStays = true;

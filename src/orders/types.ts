@@ -96,7 +96,12 @@ export type OrderSpec =
    * the yards shiver in place of being backed; "now", they are backed at once. Done at once,
    * alongside the orders in force. Not an order the captain types.
    */
-  | { kind: "back-sails"; groups: TrimGroupId[]; when: "sail-in" | "shiver" | "now"; name?: string };
+  | { kind: "back-sails"; groups: TrimGroupId[]; when: "sail-in" | "shiver" | "now"; name?: string }
+  /**
+   * Get her under way (docs/design/under-way.md): the master has the ship until she is under command,
+   * on the tack named, or onto the course given, or close-hauled on the tack he chooses.
+   */
+  | { kind: "under-way"; tack?: Hand; heading?: number };
 
 export type OrderStatus = "active" | "completed" | "belayed";
 
@@ -105,6 +110,8 @@ export interface Order {
   spec: OrderSpec;
   issuedAt: number;
   status: OrderStatus;
+  /** Why an order was done as soon as given, with nothing to do: "under-command", "calm", "fast", "about-it" (get her under way). */
+  why?: string;
 }
 
 /**

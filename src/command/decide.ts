@@ -50,28 +50,28 @@ export const VERB_KIND: Record<Verb, IntentKind> = {
   steer_course: "steer", alter_course: "steer", luff: "steer", bear_away: "steer", steady: "steer",
   full_and_by: "full-and-by", tack: "tack", wear: "wear", heave_to: "heave-to", make_sail: "make-sail", handle_sail: "handle-sail", carry_sail: "carry-sail",
   beat_to: "beat-to", sail_course: "sail-course", round_mark: "round", make_for: "make-for", bring_to: "bring-to",
-  keep_station: "keep-station", match_course: "match-course", keep_speed: "keep-speed", lay_aboard: "lay-aboard", belay: "belay",
+  keep_station: "keep-station", match_course: "match-course", keep_speed: "keep-speed", lay_aboard: "lay-aboard", under_way: "under-way", belay: "belay",
   beat_to_quarters: "quarters", beat_retreat: "quarters", cast_loose_guns: "guns", run_out_guns: "guns", secure_guns: "guns", load_guns: "load",
   fire_as_they_bear: "fire", fire_broadside: "fire", aim_guns: "aim", cease_fire: "cease-fire", grapple: "grapple", cast_off_grapnels: "cast-off",
   boarders_away: "boarders", muster_boarders: "boarders", hoist_out_boat: "hoist", hoist_in_boat: "hoist", send_boat_away: "boat", recall_boat: "boat",
-  answer_signal: "signal", ask_repeat: "signal", ask_con: "ask", ask_intentions: "ask", make_of: "make-of",
+  answer_signal: "signal", ask_repeat: "signal", ask_con: "ask", ask_intentions: "ask", ask_advice: "ask", make_of: "make-of",
   shiver_sails: "trim-sail", fill_sails: "trim-sail", back_sails: "trim-sail", spill_sails: "trim-sail",
 };
 /** The verbs that are questions the officers answer: a question is sent up the tiers only when it is none of these. */
-const QUESTION_VERBS: readonly Verb[] = ["make_of", "ask_con", "ask_intentions"];
+const QUESTION_VERBS: readonly Verb[] = ["make_of", "ask_con", "ask_intentions", "ask_advice"];
 
 const SAY: Record<Verb, string> = {
   steer_course: "steer a course", alter_course: "alter course", luff: "luff", bear_away: "bear away", steady: "steady her",
   full_and_by: "full and by", tack: "tack", wear: "wear", heave_to: "heave to", make_sail: "make sail", handle_sail: "work the sails named", carry_sail: "carry all the sail she can",
   beat_to: "beat to windward", sail_course: "sail the course", round_mark: "round the mark", make_for: "make for the mark",
   bring_to: "bring to by the mark", keep_station: "keep station on her", match_course: "steer her course", keep_speed: "hold a speed of our own",
-  lay_aboard: "lay her aboard", belay: "belay",
+  lay_aboard: "lay her aboard", under_way: "get her under way", belay: "belay",
   beat_to_quarters: "beat to quarters", beat_retreat: "beat the retreat", cast_loose_guns: "cast loose the guns", run_out_guns: "run out the guns",
   secure_guns: "secure the guns", load_guns: "load the guns", fire_as_they_bear: "fire as they bear", fire_broadside: "fire a broadside",
   aim_guns: "aim the guns", cease_fire: "cease firing", grapple: "grapple her", cast_off_grapnels: "cast off the grapnels", boarders_away: "send the boarders away",
   muster_boarders: "muster the boarders", hoist_out_boat: "hoist out the boat", hoist_in_boat: "hoist in the boat", send_boat_away: "send the boat away",
   recall_boat: "recall the boat", answer_signal: "answer her signal", ask_repeat: "ask her to repeat it", make_of: "tell you what I make of her",
-  ask_con: "tell you who has the helm", ask_intentions: "tell you what I intend",
+  ask_con: "tell you who has the helm", ask_intentions: "tell you what I intend", ask_advice: "tell you what I'd advise",
   shiver_sails: "shiver the topsails", fill_sails: "fill the sails", back_sails: "lay the yards aback", spill_sails: "spill the sails",
 };
 
@@ -368,6 +368,11 @@ function deckValues(verb: Verb, clause: string, ctx: ParseContext, ok: (i: Inten
     }
     case "ask_con": return ok({ kind: "ask", about: "con" });
     case "ask_intentions": return ok({ kind: "ask", about: "intentions" });
+    case "ask_advice": return ok({ kind: "ask", about: "advice" });
+    case "under_way": {
+      const tack = findSide(clause);
+      return ok(tack ? { kind: "under-way", tack } : { kind: "under-way" });
+    }
     case "back_sails": {
       // One mast or several, or the quick stop when the words name every sail (laying-aback.md, L5).
       const backing = findBacking(clause), hurry = findAtOnce(clause) ? { atOnce: true as const } : {};

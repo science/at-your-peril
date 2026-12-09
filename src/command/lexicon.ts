@@ -357,6 +357,25 @@ const FRAMES: Frame[] = [
       "what are you doing", "what are you up to", "what is your plan", "what do you plan", "what do you plan to do", "how do you mean to do it", "state your intentions"],
     read: nothing({ kind: "ask", about: "intentions" }),
   },
+  {
+    // What the master would advise (under-way.md, U6).
+    verb: "ask",
+    phrases: ["what would you advise", "what do you advise", "your advice", "what is your advice", "what would serve", "what will serve", "what do you recommend",
+      "what would you recommend", "what would you do", "what should we do", "what do you suggest", "what would you suggest", "advise me"],
+    read: nothing({ kind: "ask", about: "advice" }),
+  },
+  {
+    // Get her under way (under-way.md, U1): "get under way", "get her under way", "get us under way", and so on.
+    verb: "under-way",
+    phrases: [...["under way", "underway", "moving", "going", "sailing", "out of irons", "under command"].flatMap((w) => [`get ${w}`, `get her ${w}`, `get us ${w}`]),
+      "bring her under command",
+      "get way on", "get some way on", "out of irons", "pay off", "pay her off", "fill away"],
+    read: (rest) => {
+      if (rest === "") return { kind: "under-way" };
+      const tack = parseTack(rest);
+      return tack ? { kind: "under-way", tack } : null;
+    },
+  },
 ];
 
 /**

@@ -16,7 +16,7 @@ import { ours, type Vessel, type World } from "./world.ts";
 
 export type Holder = "captain" | "master";
 /** A piece of the master's work that holds the helm, the sails or both. */
-export type ConWork = "route" | "beat" | "alongside" | "station" | "her-course" | "her-speed" | "own-speed" | "carry-sail";
+export type ConWork = "route" | "beat" | "alongside" | "station" | "her-course" | "her-speed" | "own-speed" | "carry-sail" | "under-way";
 export interface Con {
   helm: Holder;
   sails: Holder;
@@ -29,13 +29,15 @@ export interface Con {
 export function conOf(world: World, v: Vessel = ours(world)): Con {
   const { crew } = v;
   const alongside = crew.task?.kind === "alongside";
-  const helmWork: ConWork | null = alongside ? "alongside"
+  const helmWork: ConWork | null = crew.underWay ? "under-way"
+    : alongside ? "alongside"
     : crew.station?.conned ? "station"
     : crew.route ? "route"
     : crew.task?.kind === "beat" ? "beat"
     : crew.herCourse ? "her-course"
     : null;
-  const sailWork: ConWork | null = alongside ? "alongside"
+  const sailWork: ConWork | null = crew.underWay ? "under-way"
+    : alongside ? "alongside"
     : crew.station ? (crew.station.conned ? "station" : "her-speed")
     : crew.speed ? "own-speed"
     // Hove to, he shifts no sail under "all she'll bear" (officers.ts): the order waits until she fills.

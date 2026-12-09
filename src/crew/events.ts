@@ -39,5 +39,8 @@ export type CrewEvent =
   | { type: "CourseMatched"; course: number; first: boolean; change?: "up" | "away" }
   /** Her course lies closer to the wind than the frigate will: he keeps her full and by on that side, `steering` as the wind now stands. */
   | { type: "CourseBeyond"; course: number; steering: number }
+  /** Getting her under way (crew/under-way.ts): she is under command, or he has given up. */
+  | { type: "UnderCommand" }
+  | { type: "UnderWayFailed" }
   | { type: "RouteLegDone"; index: number }
   | { type: "RouteDone" };

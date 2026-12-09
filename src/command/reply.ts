@@ -46,7 +46,8 @@ function validIntent(i: Intent, ctx: ParseContext): boolean {
         && (i.position === undefined || (["astern", "ahead", "bow", "beam", "quarter"].includes(i.position.part)
           && (i.position.side === undefined || ["larboard", "starboard", "lee", "weather"].includes(i.position.side))
           && (i.position.range === undefined || i.position.range > 0)));
-    case "ask": return i.about === "con" || i.about === "intentions";
+    case "ask": return i.about === "con" || i.about === "intentions" || i.about === "advice";
+    case "under-way": return i.tack === undefined || i.tack === "larboard" || i.tack === "starboard";
     case "tack": case "wear": case "heave-to": case "sail-course": case "carry-sail": case "belay": return true;
     // The orders on deck (every-order-understood.md, O3).
     case "quarters": return i.beat === "to" || i.beat === "retreat";

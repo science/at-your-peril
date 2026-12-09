@@ -193,10 +193,19 @@ export function goAbout(ship: ShipState, helm: HelmState, cls: ShipClass | undef
  * In irons with sternway and no manoeuvre in hand (taken aback, or griping up into the wind with
  * her head sails gone): she is boxed off onto the tack she lies on, and comes to on it
  * (laying-aback.md, L7). Thrown onto the other tack meanwhile, she is worn round from there.
+ * `onto`: the tack to box her off onto, when the master has chosen one (under-way.md, U2): +1 with the
+ * wind on her starboard side.
  */
-export function startBoxOff(ship: ShipState, env: Env, closeHauledTwa: number): ManoeuvreState {
-  const lies = sideOf(ship, env);
-  return { ...begin("wear", "box off", ship, env, closeHauledTwa), side: -lies as 1 | -1, targetTwa: lies * closeHauledTwa, boxedFrom: "come to", inIrons: 0 };
+export function startBoxOff(ship: ShipState, env: Env, closeHauledTwa: number, onto: 1 | -1 = sideOf(ship, env)): ManoeuvreState {
+  return { ...begin("wear", "box off", ship, env, closeHauledTwa), side: -onto as 1 | -1, targetTwa: onto * closeHauledTwa, boxedFrom: "come to", inIrons: 0 };
+}
+
+/**
+ * Box-haul her from where she lies (under-way.md, U2: boxing her off has made no progress): every
+ * yard aback and a sternboard, then worn round onto the other tack with the wind aft.
+ */
+export function startBoxHaul(ship: ShipState, env: Env, closeHauledTwa: number): ManoeuvreState {
+  return { ...begin("wear", "box-haul", ship, env, closeHauledTwa), inIrons: 0 };
 }
 
 /** Begin wearing. `boat`: she is a boat, worn as a boat is. */

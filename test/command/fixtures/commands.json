@@ -909,6 +909,67 @@
       "model": []
     },
     {
+      "id": "under-way",
+      "section": "manoeuvres",
+      "status": "active",
+      "canonical": "get her under way",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "under-way"
+        }
+      },
+      "lexicon": [
+        "get her under way",
+        "get us under way",
+        "get underway",
+        "get her underway",
+        "get us moving",
+        "get her moving",
+        "get way on her",
+        "get some way on her",
+        "get us out of irons",
+        "get her out of irons",
+        "pay her off",
+        "fill away",
+        "master, get her under way",
+        "get her under command"
+      ],
+      "jev": [
+        "get her going again",
+        "she's stalled, get her sailing",
+        "see what you can do to get her moving, master"
+      ],
+      "model": [
+        "we're in irons, master: do whatever she needs to sail again"
+      ]
+    },
+    {
+      "id": "under-way-tack",
+      "section": "manoeuvres",
+      "status": "active",
+      "canonical": "get her under way on the larboard tack",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "under-way",
+          "tack": "larboard"
+        }
+      },
+      "lexicon": [
+        "get her under way on the larboard tack",
+        "fill away on the larboard tack",
+        "get us out of irons on the larboard tack",
+        "pay her off on the larboard tack"
+      ],
+      "jev": [
+        "get her going again on the larboard tack"
+      ],
+      "model": [
+        "get some way on her with the wind on the larboard side"
+      ]
+    },
+    {
       "id": "sail-topsails",
       "section": "sails",
       "status": "active",
@@ -1727,6 +1788,36 @@
       ]
     },
     {
+      "id": "then-under-way-steer",
+      "section": "compound",
+      "status": "active",
+      "canonical": "get her under way, then steer west",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "under-way"
+        },
+        "then": {
+          "intent": {
+            "kind": "steer",
+            "course": {
+              "kind": "absolute",
+              "deg": 270
+            }
+          }
+        }
+      },
+      "lexicon": [
+        "get her under way, then steer west",
+        "get us out of irons and steer west",
+        "fill away, then steer west"
+      ],
+      "jev": [],
+      "model": [
+        "get way on her again and lay her on a westerly course"
+      ]
+    },
+    {
       "id": "then-topsails-steer-330",
       "section": "compound",
       "status": "active",
@@ -2444,6 +2535,36 @@
       ],
       "model": [
         "master, how do you mean to go about this?"
+      ]
+    },
+    {
+      "id": "ask-advice",
+      "section": "questions",
+      "status": "active",
+      "canonical": "what would you advise?",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "ask",
+          "about": "advice"
+        }
+      },
+      "lexicon": [
+        "what would you advise?",
+        "what do you advise, master?",
+        "master, what would you advise?",
+        "your advice, master?",
+        "what would serve?",
+        "what do you recommend?",
+        "what would you do, master?",
+        "what do you suggest?"
+      ],
+      "jev": [
+        "what's your counsel, master?",
+        "how would you handle her now?"
+      ],
+      "model": [
+        "master, I'd value your opinion on what to do with her"
       ]
     },
     {

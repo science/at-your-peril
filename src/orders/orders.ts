@@ -6,11 +6,12 @@
 import { CROSS_ASTERN, layAboard, type AlongsideTask } from "../crew/alongside.ts";
 import type { Hand } from "../core/marks.ts";
 import type { SeaObject } from "../objects/objects.ts";
-import { norm180, toRad } from "../core/angles.ts";
-import { NAUTICAL_MILE, toKnots } from "../core/units.ts";
+import { norm180, toDeg, toRad } from "../core/angles.ts";
+import { KNOT, NAUTICAL_MILE, toKnots } from "../core/units.ts";
+import { startUnderWay, UNDER_COMMAND, type Tack } from "../crew/under-way.ts";
 import type { ShipClass } from "../ship/types.ts";
 import { bestUpwind, measurePolar } from "../trials/sea-trials.ts";
-import { beatTo, endSpeed, holdSpeed, makeSail, orderHelm, orderManoeuvre, type Weatherliness } from "../crew/master.ts";
+import { beatTo, endSpeed, HELM_AMIDSHIPS_KN, holdSpeed, makeSail, orderHelm, orderManoeuvre, type Weatherliness } from "../crew/master.ts";
 import { endStation, keepStation, type StationOrder } from "../crew/station.ts";
 import { askAnew, type SpeedKeeper } from "../crew/speed-keeper.ts";
 import { matchCourse } from "../crew/match-course.ts";
@@ -18,6 +19,7 @@ import { trackedVessel, weatherSide } from "./tracked.ts";
 import { stationLimits } from "./judgement.ts";
 import { followRoute, type RouteLeg } from "../crew/pilot.ts";
 import { COURSES, makingSail, type ManoeuvreState } from "../crew/manoeuvres.ts";
+import { isSet } from "../ship/ship.ts";
 import { leaveSails, orderSailWork, sailsInHand } from "../crew/sail-handling.ts";
 import { roundingRay } from "../core/marks.ts";
 import { legRay } from "../exercise/course.ts";
@@ -43,11 +45,14 @@ export function issueOrder(world: World, spec: OrderSpec, v: Vessel = ours(world
   const { crew, ship, cls } = v;
   const mine = isOurs(world, v);
   const env = envOf(world);
+  // Getting her under way, any order of the captain's but the drum, the guns and the boat's falls takes the ship back from the master.
+  if (crew.underWay && spec.kind !== "quarters" && spec.kind !== "guns" && spec.kind !== "hook-on") crew.underWay = null;
   // One speed order after another (a speed of our own, or matching a vessel's): the master's sail work passes from the
   // one to the next, the sails as he has them spilled, and he judges the new speed at once (the-watch-on-vessels.md, V4).
   const carried = isSpeedOrder(spec) ? takeKeeper(world, v, spec) : null;
   // A speed of our own ends with any sail order, and with whatever works the sails itself (a station, laying aboard, heaving to).
-  const endsSpeed = isSailOrder(spec) || spec.kind === "keep-station" || spec.kind === "lay-aboard" || spec.kind === "heave-to";
+  const endsSpeed = isSailOrder(spec) || spec.kind === "keep-station" || spec.kind === "lay-aboard" || spec.kind === "heave-to" || spec.kind === "under-way";
+  if (spec.kind === "under-way") return underWayOrder(world, v, order, spec);
   if (crew.speed && endsSpeed) stopSpeed(v);
   if (spec.kind === "keep-station") return keepStationOrder(world, v, order, spec, carried);
   // Any sail order ends a station (filling or shivering a sail by hand too): the sail is the captain's again. A helm
@@ -207,6 +212,81 @@ export function issueOrder(world: World, spec: OrderSpec, v: Vessel = ours(world
   }
   return order;
 }
+
+/** Under this much wind (m/s, a knot: Beaufort's calm) there is nothing to fill her (under-way.md, U2). */
+const CALM = KNOT;
+
+/** Whether she is under command now: headway on a course she can lie, nothing aback or lifting, no manoeuvre in hand. */
+export function underCommand(v: Vessel, env: ReturnType<typeof envOf>): boolean {
+  const { crew, ship } = v;
+  const twa = Math.abs(norm180(env.wind.dir - ship.heading));
+  const handled = crew.manoeuvre && crew.manoeuvre.kind !== "heave-to" && !crew.manoeuvre.done;
+  const lying = crew.manoeuvre?.kind === "heave-to";
+  const trimmed = TRIM_GROUPS.every((g) => ship.trim[g].mode !== "aback" && ship.trim[g].mode !== "luff");
+  return !handled && !lying && trimmed && ship.u >= UNDER_COMMAND && twa >= crew.weatherliness.closeHauledTwa - 5;
+}
+
+/**
+ * Get her under way (under-way.md, U1 and U2): the master takes the ship until she is under command.
+ * Done at once, with the reason in `why`, where there is nothing to do: she is under command already
+ * (with a course given, it is steered as ordered), there is no wind, she is fast to a vessel, or a
+ * manoeuvre of his is already getting her out of irons.
+ */
+function underWayOrder(world: World, v: Vessel, order: Order, spec: Extract<OrderSpec, { kind: "under-way" }>): Order {
+  const { crew, ship } = v;
+  const env = envOf(world);
+  const done = (why: string) => { order.status = "completed"; order.why = why; return order; };
+  if (world.wind.meanSpeed < CALM) return done("calm");
+  if (world.grapple?.lashed || world.grapple?.phase === "fast" || world.objects.some((o) => o.motion?.state === "lashed")) return done("fast");
+  const m = crew.manoeuvre;
+  if (m && !m.done && m.inIrons !== undefined) return done("about-it");
+  if (underCommand(v, env)) {
+    if (spec.heading === undefined) return done("under-command");
+    const steer = issueOrder(world, { kind: "steer", heading: spec.heading }, v);
+    order.status = "completed";
+    order.why = "under-command";
+    void steer;
+    return order;
+  }
+  if (crew.speed) stopSpeed(v);
+  if (crew.station) stopStation(world, v);
+  if (crew.task?.kind === "alongside") stopAlongside(v);
+  if (v.order) v.order.status = "belayed";
+  v.order = order;
+  v.steadyFor = 0;
+  crew.task = null;
+  crew.route = null;
+  crew.herCourse = null;
+  // A manoeuvre in hand ends, its yards trimmed to draw; lying hove to, he fills away from there himself.
+  if (m && m.kind !== "heave-to") { crew.manoeuvre = null; for (const g of TRIM_GROUPS) ship.trim[g].mode = "auto"; }
+  crew.underWay = startUnderWay(tackFor(v, env, spec), spec.heading ?? null);
+  // No square sail drawing to drive her: the topsails are set first (under-way.md, U2).
+  if (!v.cls.sails.some((s) => (s.id.endsWith("-topsail") || s.id.endsWith("-course")) && isSet(ship.sails[s.id]!))) {
+    makeSail(crew, ship, v.cls, "topsails", toKnots(env.wind.speed));
+    crew.underWay.madeSail = true;
+  }
+  return order;
+}
+
+/**
+ * The tack to get her under way on: the one named; that of the course given; that of the captain's
+ * last course, if she can lie it; otherwise the one her head is falling toward.
+ */
+function tackFor(v: Vessel, env: ReturnType<typeof envOf>, spec: Extract<OrderSpec, { kind: "under-way" }>): Tack {
+  if (spec.tack) return spec.tack === "starboard" ? 1 : -1;
+  const close = v.crew.weatherliness.closeHauledTwa;
+  const side = (heading: number): Tack => (norm180(env.wind.dir - heading) >= 0 ? 1 : -1);
+  if (spec.heading !== undefined) return side(spec.heading);
+  const helm = v.crew.helm.order;
+  if (helm.kind === "course" && Math.abs(norm180(env.wind.dir - helm.heading)) >= close) {
+    if (spec.heading === undefined) spec.heading = helm.heading;
+    return side(helm.heading);
+  }
+  // Where her head will be in ten seconds, at the rate it is turning.
+  const ahead = norm180(env.wind.dir - (v.ship.heading + toDeg(v.ship.r) * FALLING_AHEAD));
+  return ahead >= 0 ? 1 : -1;
+}
+const FALLING_AHEAD = 10; // s
 
 /**
  * Keep station on a vessel. Matching her speed is a sail order: the helm stays as it is. Keeping
@@ -392,14 +472,46 @@ export function issueOrders(world: World, specs: OrderSpec[], v: Vessel = ours(w
  * does not mean "once the sail is set". Returns the last order issued.
  */
 export function issueSteps(world: World, specs: OrderSpec[], v: Vessel = ours(world)): Order {
+  specs = underWayOnto(world, specs, v);
   const together = stepsTogether(specs);
   let order: Order | undefined;
   for (const spec of specs.slice(0, together)) order = issueOrder(world, spec, v);
   if (!order) throw new Error("no orders");
   const rest = specs.slice(together);
+  // Getting her under way with nothing to do (she is under command already, or cannot be), what follows is put in hand at once.
+  if (rest.length && order.spec.kind === "under-way" && order.status === "completed") return issueSteps(world, rest, v);
   if (rest.length) v.queue = { after: order.id, specs: rest };
   return order;
 }
+
+/**
+ * Getting her under way onto a course (under-way.md, U1; the user, 2026-12-08): "get her under way,
+ * then steer west" is one order, the master getting her onto west; and a course ordered while she
+ * lies in irons, or goes astern, is the same, the master taking the ship to put her on it. Only a
+ * course she can lie, and only our own ship.
+ */
+function underWayOnto(world: World, specs: OrderSpec[], v: Vessel): OrderSpec[] {
+  const [first, second, ...rest] = specs;
+  const env = envOf(world), close = v.crew.weatherliness.closeHauledTwa;
+  const lies = (heading: number) => Math.abs(norm180(env.wind.dir - heading)) >= close;
+  if (first?.kind === "under-way" && first.heading === undefined && first.tack === undefined && second?.kind === "steer" && second.distanceNm === undefined && lies(second.heading)) {
+    return [{ kind: "under-way", heading: second.heading }, ...rest];
+  }
+  if (first?.kind === "steer" && first.distanceNm === undefined && isOurs(world, v) && lies(first.heading) && stalled(v, env)) {
+    return [{ kind: "under-way", heading: first.heading }, ...specs.slice(1)];
+  }
+  return specs;
+}
+
+/** She lies in irons, or goes astern, with no manoeuvre in hand and wind to fill her: the helm alone will not answer. */
+function stalled(v: Vessel, env: ReturnType<typeof envOf>): boolean {
+  const { crew, ship } = v;
+  if (crew.manoeuvre && !crew.manoeuvre.done) return false;
+  if (crew.manoeuvre?.kind === "heave-to" || env.wind.speed < CALM) return false;
+  const twa = Math.abs(norm180(env.wind.dir - ship.heading));
+  return twa < crew.weatherliness.closeHauledTwa - IN_IRONS_INSIDE || ship.u < -HELM_AMIDSHIPS_KN * KNOT;
+}
+const IN_IRONS_INSIDE = 5; // degrees inside close-hauled
 
 /** How many orders at the head of a sequence are issued together: a sail order brings the next with it. */
 export function stepsTogether(specs: OrderSpec[]): 1 | 2 {
@@ -478,6 +590,7 @@ export function endsDefinitely(spec: OrderSpec): boolean {
     case "make-for":
     case "bring-to":
     case "lay-aboard": // when she lies alongside
+    case "under-way": // when she is under command, or he gives up
       return true;
     case "steer":
       return spec.distanceNm !== undefined;

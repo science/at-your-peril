@@ -17,7 +17,7 @@ import { carryOutBelay, readBelay, readBelayAnswer, type BelayAsk } from "./bela
 import { compileDirective } from "../orders/compile.ts";
 import type { GameEvent, World } from "../orders/world.ts";
 import type { OrderSpec } from "../orders/types.ts";
-import { describeEvent, duration, figureWords, FINDING_NAMES, inquiryQuestion, inquiryWords, progressReport, ROLE_NAMES, shipsTime, statusLine } from "../present/text.ts";
+import { describeEvent, duration, figureWords, FINDING_NAMES, inquiryQuestion, inquiryWords, progressReport, ROLE_NAMES, shipsTime, statusLine, underWayReply } from "../present/text.ts";
 import { figureWithOrder } from "../orders/tracked.ts";
 import { answerQuestion, closeInquiry, questionOrders, REPLY_KINDS, speakFreely, type ReplyKind } from "../orders/officers.ts";
 import { interpretReply, isSpeakFreely, replyOffline } from "../command/replies.ts";
@@ -771,8 +771,8 @@ function issueAndSay(world: World, specs: OrderSpec[]): string {
   const alongside = stepsTogether(specs) === 2 ? describeOrder(specs[1]!) : null;
   const canvas = canvasInHand(world);
   const lying = ours(world).crew.manoeuvre?.kind === "heave-to";
-  issueOrders(world, specs);
-  const acknowledged = acknowledge(first, world, canvas);
+  const issued = issueOrders(world, specs);
+  const acknowledged = issued.spec.kind === "under-way" ? underWayReply(world, issued.why, first.kind === "steer") : acknowledge(first, world, canvas);
   // An order about a vessel: the master says what the watch makes of her, or how long until it has her figure.
   const about = specs.slice(0, alongside ? 2 : 1).find((x) => x.kind === "keep-station" || x.kind === "match-course");
   const figure = about && (about.kind === "keep-station" || about.kind === "match-course") ? figureWithOrder(world, about.target) : null;
@@ -819,6 +819,7 @@ function acknowledge(spec: OrderSpec, world: World, canvas: number): string {
     case "keep-station": case "match-course": case "keep-speed": { const words = describeOrder(spec); return `${words.charAt(0).toUpperCase()}${words.slice(1)}, aye aye, sir.`; }
     case "quarters": return spec.beat === "to" ? `Beat to quarters, aye aye, sir! She'll be cleared for action in ${minutesWords(CLEAR_FOR_ACTION)}.` : "Beat the retreat, aye aye, sir.";
     case "hook-on": return spec.when === "now" ? "Hook on at once, aye aye, sir." : "Aye aye, sir: we'll hook on when the way is off her.";
+    case "under-way": return underWayReply(world);
     case "back-sails": return spec.when === "now" ? "Aback at once, aye aye, sir." : spec.when === "shiver" ? "Aye aye, sir: shivering." : `Aye aye, sir: ${spec.name} first.`;
     case "guns": {
       const then = spec.then === "as-they-bear" ? ", and fire as they bear" : spec.then === "broadside" ? ", and fire a broadside when they are out" : "";

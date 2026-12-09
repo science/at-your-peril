@@ -20,7 +20,7 @@ export interface ModelInterpreter {
 }
 
 const SAILING_KINDS = ["steer", "full-and-by", "tack", "wear", "heave-to", "make-sail", "handle-sail", "carry-sail", "beat-to", "sail-course", "round", "make-for",
-  "bring-to", "keep-station", "match-course", "keep-speed", "lay-aboard", "belay"] as const satisfies readonly IntentKind[];
+  "bring-to", "keep-station", "match-course", "keep-speed", "lay-aboard", "under-way", "belay"] as const satisfies readonly IntentKind[];
 /**
  * The orders on deck (every-order-understood.md, O5), one kind for each closed value, as Jev's verbs
  * are, so that no field is added for them: their open values (a side, a shot, a boat, the sails, fresh
@@ -29,14 +29,14 @@ const SAILING_KINDS = ["steer", "full-and-by", "tack", "wear", "heave-to", "make
  */
 const DECK_KEYS = ["beat-to-quarters", "beat-retreat", "cast-loose-guns", "run-out-guns", "secure-guns", "load-guns", "fire-as-they-bear", "fire-broadside",
   "aim-guns", "cease-fire", "grapple", "cast-off-grapnels", "boarders-away", "muster-boarders", "hoist-out-boat", "hoist-in-boat", "send-boat-away",
-  "recall-boat", "answer-signal", "ask-repeat", "make-of", "shiver-sails", "fill-sails", "back-sails", "spill-sails", "ask-con", "ask-intentions"] as const;
+  "recall-boat", "answer-signal", "ask-repeat", "make-of", "shiver-sails", "fill-sails", "back-sails", "spill-sails", "ask-con", "ask-intentions", "ask-advice"] as const;
 type DeckModelKind = (typeof DECK_KEYS)[number];
 const DECK_MODEL_KINDS: Record<DeckModelKind, DeckKind | "ask"> = {
   "beat-to-quarters": "quarters", "beat-retreat": "quarters", "cast-loose-guns": "guns", "run-out-guns": "guns", "secure-guns": "guns", "load-guns": "load",
   "fire-as-they-bear": "fire", "fire-broadside": "fire", "aim-guns": "aim", "cease-fire": "cease-fire", grapple: "grapple", "cast-off-grapnels": "cast-off",
   "boarders-away": "boarders", "muster-boarders": "boarders", "hoist-out-boat": "hoist", "hoist-in-boat": "hoist", "send-boat-away": "boat", "recall-boat": "boat",
   "answer-signal": "signal", "ask-repeat": "signal", "make-of": "make-of", "shiver-sails": "trim-sail", "fill-sails": "trim-sail", "back-sails": "trim-sail",
-  "spill-sails": "trim-sail", "ask-con": "ask", "ask-intentions": "ask",
+  "spill-sails": "trim-sail", "ask-con": "ask", "ask-intentions": "ask", "ask-advice": "ask",
 };
 const KINDS = [...SAILING_KINDS, ...DECK_KEYS] as const;
 /** The order kind a model kind names: a sailing kind is its own, a deck kind the order it is one of. */
@@ -93,7 +93,7 @@ export const SYSTEM_PROMPT = `You interpret orders given by the captain of a Roy
 Return one of:
 - kind "directive": the captain gave one or more orders. Put them in "orders" in the sequence they are to be carried out ("tack, then make for No. 1" is two orders).
 - kind "clarify": the captain gave an order but left out something the officers need (which mark, what course, what sail), or it could mean two different orders. Set "clarify_about" to the order kind, and put the officer's short question in "words".
-- kind "no-order": the words are not one of the orders below: a question, a greeting or remark, an order NOT to do something, or an order of a kind not listed (attacking or engaging an enemy as a whole, the crew, meals). "Attack her" or "engage her" is a "no-order", even with a vessel in sight. Set "reason": "question" (a question, but not "what do you make of her?", which is the order "make-of", nor a question to the master about who has the helm or what he intends, which are "ask-con" and "ask-intentions"), "greeting" (a greeting or remark), "negated" (an order not to do something), "not-an-order" (an order of a kind not listed), or "not-understood" (words you cannot make out). For every other kind, "reason" is "none".
+- kind "no-order": the words are not one of the orders below: a question, a greeting or remark, an order NOT to do something, or an order of a kind not listed (attacking or engaging an enemy as a whole, the crew, meals). "Attack her" or "engage her" is a "no-order", even with a vessel in sight. Set "reason": "question" (a question, but not "what do you make of her?", which is the order "make-of", nor a question to the master about who has the helm, what he intends or what he would advise, which are "ask-con", "ask-intentions" and "ask-advice"), "greeting" (a greeting or remark), "negated" (an order not to do something), "not-an-order" (an order of a kind not listed), or "not-understood" (words you cannot make out). For every other kind, "reason" is "none".
 For a "clarify", put the officer's short question, in period voice, in "words". The officer knows nothing you are not told here: never state a fact about the ship, the wind, the sea, the enemy or the crew. For a "no-order", "words" is used only for a greeting: return it in kind, in a few words, and promise nothing; otherwise leave "words" empty.
 
 The order kinds and their fields (set every field not used to null, with_speed to false, and detail_words to ""):
@@ -104,6 +104,7 @@ The order kinds and their fields (set every field not used to null, with_speed t
   - "Steady", "keep her so": relative 0.
 - "full-and-by": sail close-hauled; tack "larboard" or "starboard" if a tack is named, else null.
 - "tack" (bow through the wind: come about, go about), "wear" (stern through the wind, also gybe or veer), "heave-to" (stop by backing sails; also lie to, bring her to).
+- "under-way": get her moving again when she is stalled (in irons, taken aback, going astern, lying stopped): the master takes the helm and the sails until she answers her helm ("get her under way", "get us out of irons", "fill away", "pay her off"); tack "larboard" or "starboard" if one is named, else null. Not the trimming of particular sails ("fill the main topsail" is "fill-sails"). A course to steer afterwards is a second order: "steer".
 - "make-sail": preset, which must be exactly one of the sail plans listed in the situation.
 - "handle-sail": work on particular sails, named singly or by kind, leaving the others as they are (not a whole sail plan). sail_work: "clew-up" (clew up, haul up, brail up, haul down: gathered up into its gear, not furled), "furl" (furl, hand, stow), "set" (set, sheet home), "let-fly" (let fly or let go its sheets or halyards), or "reef" (take a reef in one sail). sails: one of "royals", "topgallants", "topsails", "courses", "headsails", "staysails", "spanker", "jib", "everything", or a single sail such as "fore topsail", "main topgallant", "main course" (the mainsail), "fore course" (the foresail), "main staysail".
 - "carry-sail": a standing order to carry as much sail as she safely can, the master choosing the sail and changing it as the wind changes ("make all sail she can carry", "crack on"). It names no sail plan.
@@ -133,7 +134,7 @@ The orders on deck, carried out alongside the helm and sail orders. For these, p
 - "hoist-out-boat", "hoist-in-boat", "send-boat-away" (send a boat in the water away under her officer), "recall-boat": the boat in detail_words.
 - "answer-signal" (answer a boat's signal), "ask-repeat" (ask her to repeat a signal).
 - "make-of": the captain asks what the officers make of a vessel, her bearing, distance, course or speed ("what do you make of the hoy?"); mark is the vessel's id ("her" is the vessel the situation says for "her").
-- "ask-con": the captain asks the master who has the helm and the sails, he or the master ("who has the helm?", "am I conning her or are you?"). "ask-intentions": he asks the master what he means to do next with the ship ("what are your intentions?", "how do you mean to go about it?"). Both are orders, answered at once.
+- "ask-con": the captain asks the master who has the helm and the sails, he or the master ("who has the helm?", "am I conning her or are you?"). "ask-intentions": he asks the master what he means to do next with the ship ("what are your intentions?", "how do you mean to go about it?"). "ask-advice": he asks the master what he would advise doing now ("what would you advise?", "what would serve?"). All are orders, answered at once.
 - "shiver-sails", "fill-sails", "spill-sails" (every sail at once): the sails in detail_words. Spilling some sails and keeping others drawing ("spill everything but the topsails") names a sail plan: it is "make-sail".
 - "back-sails": brace yards aback, so the wind presses on the fore side of the sails, to check her way or stop her quickly, without heaving to. The topsails or yards named go in detail_words, one or several ("the main topsail", "the main and mizzen topsails"). With every sail named or none ("lay all aback", "all aback", "throw everything aback", "stop her with the yards aback") put "all" in detail_words. If the captain says it is to be done at once, now or this instant, or without first taking in sail, add "at once" to detail_words ("the main topsail, at once"; "all, at once").
 The guns fire only on a vessel or mark listed in the situation, never on our own boats: "fire the cutter" is a "no-order" (reason "not-an-order").
@@ -209,6 +210,7 @@ function toIntent(o: Order): Intent | { missing: IntentKind } {
       if (o.side) return { kind: "lay-aboard", target: o.mark, side: o.side };
       return o.station_side === "lee" || o.station_side === "weather" ? { kind: "lay-aboard", target: o.mark, of: o.station_side } : { kind: "lay-aboard", target: o.mark };
     case "tack": case "wear": case "heave-to": case "sail-course": case "carry-sail": case "belay": return { kind: o.kind };
+    case "under-way": return o.tack ? { kind: "under-way", tack: o.tack } : { kind: "under-way" };
     default: return deckIntent(o);
   }
 }
@@ -259,6 +261,7 @@ function deckIntent(o: Order): Intent | { missing: IntentKind } {
     }
     case "ask-con": return { kind: "ask", about: "con" };
     case "ask-intentions": return { kind: "ask", about: "intentions" };
+    case "ask-advice": return { kind: "ask", about: "advice" };
   }
 }
 

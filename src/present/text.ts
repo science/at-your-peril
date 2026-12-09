@@ -18,10 +18,10 @@ import type { LeadMeasures } from "../exercise/result.ts";
 import { cablesWords, countWords, describeOrder, fallVerdict, knotsWords, minutesWords, sectionName, stationWords, trainWay, type CaptainView } from "./view.ts";
 import { trackedVessel } from "../orders/tracked.ts";
 import type { StationAt } from "../crew/station.ts";
-import { CABLE } from "../core/units.ts";
+import { CABLE, toKnots } from "../core/units.ts";
 import type { OrderSpec } from "../orders/types.ts";
 import type { Con } from "../orders/con.ts";
-import { handsWords } from "./con.ts";
+import { handsWords, underWayAim } from "./con.ts";
 import type { FindingKind, Inquiry, OfficerRole, PointOfSail } from "../orders/officers.ts";
 import { isSet, presetSet, resolvePreset } from "../ship/ship.ts";
 import { ROLE_OF } from "../orders/lieutenant.ts";
@@ -119,11 +119,34 @@ function orderDone(e: GameEvent, world: World): string | null {
     if (d.work === "shake-out") return `A reef shaken out of ${name}, sir.`;
     return `${bare.charAt(0).toUpperCase()}${bare.slice(1)} ${sailWorkWords(d.work as SailWork, name).done}, sir.`;
   }
+  if (kind === "under-way") {
+    if (d.failed) return "She'll not come round under the canvas she has, sir.";
+    return `She's under command, sir, on the ${tackOf(world)} tack: ${compassName(v.heading)}, ${knotsWords(Math.round(toKnots(v.u) * 2) / 2)}.`;
+  }
   if (kind === "make-sail") { const plan = presetSet(ours(world).ship, ours(world).cls); return plan ? `She's under ${plan}, sir.` : "Sail set as ordered, sir."; }
   return null;
 }
 
 const capital = (x: string) => x.charAt(0).toUpperCase() + x.slice(1);
+
+/**
+ * The master's reply to "get her under way" (under-way.md, U1, U2): what he will do, or why there is
+ * nothing to do (`why`, from the order done as soon as given).
+ */
+export function underWayReply(world: World, why?: string, fromCourse = false): string {
+  if (why === "calm") return "There's not a breath to fill her, sir.";
+  if (why === "fast") return "Not while she's fast alongside, sir.";
+  if (why === "about-it") return "I'm about it already, sir: getting her out of irons.";
+  if (why === "under-command") {
+    const o = ours(world).order?.spec;
+    return `She's under command now, sir.${o?.kind === "steer" ? ` Aye aye: ${compassName(o.heading)}.` : ""}`;
+  }
+  const aim = underWayAim(world);
+  // A course ordered as she lies in irons: the master takes the ship to put her on it (the user, 2026-12-08).
+  const course = ours(world).crew.underWay?.heading;
+  if (fromCourse && course !== null && course !== undefined) return `${compassName(course)}, aye aye, sir. She'll not answer her helm as she lies${aim ? `: I'll ${aim}` : ""}.`;
+  return `Get her under way, aye aye, sir.${aim ? ` I'll ${aim}.` : ""}`;
+}
 
 /** A vessel as the officers name her ("the hoy"). */
 function vesselName(world: World, id: unknown): string {
