@@ -240,11 +240,16 @@ are fair game.
   calibration corpus. `jev` asks Jev (paid, very cheap, `LIVE_JEV=1`; approved as part of the
   suite); `review` writes `docs/review/lieutenant-labels.txt` with the close calls only (`--all`
   for every situation); `import` reads the user's labels back.
-- `npx tsx src/cli/captain-corpus.ts generate|jev|claude [--unsure]|report|review [--all]|import`: the
+- `npx tsx src/cli/captain-corpus.ts generate|score|jev|claude [--unsure]|report|review [--all]|import`: the
   opposing captain's corpus (`the-opposing-captain.md`, P7): every decision of nine seeded sham
-  fights, coded captain against coded captain, in `test/fixtures/captain/situations.jsonl`. `jev`
-  (`LIVE_JEV=1`) and `claude` (`LIVE_GM=1`) are paid and need the user's approval; `review` writes
-  `docs/review/captain-labels.txt`. `npm start sham-fight -- --live-captain` has Jev and Claude
+  fights, coded captain against coded captain, in `test/fixtures/captain/situations.jsonl`, each
+  with the facts the coded rules read. It carries no labels and is regenerated whenever the game
+  changes. The labelled situations are kept apart, with their facts, in `labelled.jsonl`
+  (`captain-by-the-labels.md`, L1); `score` prints how many labels the coded rules agree with and
+  each that they do not, and `test/cli/captain-labels.test.ts` holds a floor. `jev`
+  (`LIVE_JEV=1`) and `claude` (`LIVE_GM=1`) ask about the labelled situations, are paid and need
+  the user's approval; `review` writes `docs/review/captain-labels.txt` from the live corpus, and
+  `import` adds its labels to `labelled.jsonl`. `npm start sham-fight -- --live-captain` has Jev and Claude
   command the *Circe* (paid; gated on the labels).
 - `npx tsx src/cli/match.ts [--pairing coded|swapped] [--seeds 1-8] [--write]`: sham fights between
   the captains (`the-opposing-captain.md`, P8), each ship coded or live, reported side by side;

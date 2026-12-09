@@ -9,12 +9,19 @@
  * the user's judgement. The corpus also sets Jev's confidence threshold (`JEV_SURE`) and tunes the
  * coded rules.
  *
+ * **Two files** (captain-by-the-labels.md, L1). `situations.jsonl` is the live corpus, played again
+ * whenever the game changes, and carries no labels. `labelled.jsonl` keeps each situation the user
+ * (or Claude, by the user's principles) has labelled, with the facts the coded rules read
+ * (`RuleFacts`), so the rules can be scored against the labels without replaying the fight it came
+ * from. The first 364 were taken from the source at commit ba93f74, where they were generated.
+ *
  *   npx tsx src/cli/captain-corpus.ts generate           write test/fixtures/captain/situations.jsonl (free)
- *   LIVE_JEV=1 npx tsx src/cli/captain-corpus.ts jev     ask Jev both ways what is not yet recorded (paid: user approval)
- *   LIVE_GM=1 npx tsx src/cli/captain-corpus.ts claude [--unsure]   ask Claude (paid: user approval)
+ *   npx tsx src/cli/captain-corpus.ts score              the coded rules against the labels, and each disagreement
+ *   LIVE_JEV=1 npx tsx src/cli/captain-corpus.ts jev     ask Jev both ways about the labelled situations not yet recorded (paid: user approval)
+ *   LIVE_GM=1 npx tsx src/cli/captain-corpus.ts claude [--unsure]   ask Claude about them (paid: user approval)
  *   npx tsx src/cli/captain-corpus.ts report             agreement between the rules, Jev, Claude and the labels
- *   npx tsx src/cli/captain-corpus.ts review [--all]     write docs/review/captain-labels.txt for the user
- *   npx tsx src/cli/captain-corpus.ts import             read the labels and notes back into situations.jsonl
+ *   npx tsx src/cli/captain-corpus.ts review [--all]     write docs/review/captain-labels.txt from the live corpus, for the user
+ *   npx tsx src/cli/captain-corpus.ts import             read the labels and notes into labelled.jsonl
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
@@ -27,13 +34,14 @@ import { Recording } from "../command/recorded.ts";
 import { engageOrders } from "../exercise/par.ts";
 import { createTrial } from "../exercise/trials.ts";
 import { captainOf, lookOf, type Captain, type Decision } from "../orders/captain.ts";
-import { codedAnswer } from "../orders/captain-rules.ts";
+import { ruleFactsOf, rulesAnswer, type RuleFacts } from "../orders/captain-rules.ts";
 import { stepWorld, type World } from "../orders/world.ts";
 import { PLAN_NOTES, STRATEGY_NOTES } from "../present/brief.ts";
 import { shipsTime } from "../present/text.ts";
 
 export const CORPUS_DIR = "test/fixtures/captain";
 export const SITUATIONS_FILE = `${CORPUS_DIR}/situations.jsonl`;
+export const LABELLED_FILE = `${CORPUS_DIR}/labelled.jsonl`;
 export const JEV_FILE = `${CORPUS_DIR}/jev.json`;
 export const CLAUDE_FILE = `${CORPUS_DIR}/claude.json`;
 export const REVIEW_FILE = "docs/review/captain-labels.txt";
@@ -57,7 +65,7 @@ export const FIGHTS: CorpusFight[] = [
   ...[1, 2, 3].map((seed) => ({ id: `careful-s${seed}`, describe: "a careful Circe; an Apollo that believes her raw", seed, seconds: HOUR, circe: { temperament: "careful" as const }, apollo: { believes: "raw" as const } })),
 ];
 
-/** One decision, as he was asked it, with the coded rules' choice and the user's label. */
+/** One decision, as he was asked it, with the facts the coded rules read; a label and note once labelled. */
 export interface CaptainSituation extends Asked {
   id: string;
   fight: string;
@@ -65,10 +73,16 @@ export interface CaptainSituation extends Asked {
   t: number;
   vessel: string;
   why: Decision["why"];
-  coded: string;
+  facts: RuleFacts;
   label?: string;
   note?: string;
 }
+
+/** A situation labelled: kept in `labelled.jsonl`. */
+export type LabelledSituation = CaptainSituation & { label: string };
+
+/** The coded rules' choice on a situation's facts, as the rules stand now. */
+export const codedChoice = (s: Pick<CaptainSituation, "facts">): string => top(rulesAnswer(s.facts).probs);
 
 /** Play one fight coded against coded, keeping every decision either captain raises as it is raised. */
 export function runFight(f: CorpusFight): CaptainSituation[] {
@@ -89,9 +103,7 @@ export function runFight(f: CorpusFight): CaptainSituation[] {
       seen.add(`${v.id}#${d.id}`);
       const l = lookOf(w, v, c);
       if (!l) continue;
-      const answer = codedAnswer(l, d);
-      const coded = d.options.find((o) => (answer.probs[o] ?? 0) > 0) ?? d.options[0]!;
-      out.push({ id: `${f.id}-${v.id}-${d.id}`, fight: f.id, seed: f.seed, t: w.t, vessel: v.id, why: d.why, ...askedOf(w, v, c, d), coded });
+      out.push({ id: `${f.id}-${v.id}-${d.id}`, fight: f.id, seed: f.seed, t: w.t, vessel: v.id, why: d.why, ...askedOf(w, v, c, d), facts: ruleFactsOf(l, d) });
     }
   }
   return out;
@@ -106,15 +118,50 @@ export function readSituations(file = SITUATIONS_FILE): CaptainSituation[] {
   return readFileSync(file, "utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l) as CaptainSituation);
 }
 
-/** Write the corpus, keeping the labels and notes on situations still there. */
+/**
+ * Write the live corpus. It keeps no labels: after a change to the game a situation's name may mark
+ * another moment of another fight, so a label kept by name would land on the wrong one.
+ */
 export function writeSituations(situations: CaptainSituation[], file = SITUATIONS_FILE): void {
-  const kept = new Map(readSituations(file).filter((s) => s.label || s.note).map((s) => [s.id, { label: s.label, note: s.note }]));
   mkdirSync(dirname(file), { recursive: true });
-  const merged = situations.map((s) => {
-    const k = kept.get(s.id);
-    return k ? { ...s, ...(k.label && s.options.includes(k.label) ? { label: k.label } : {}), ...(k.note ? { note: k.note } : {}) } : s;
+  writeFileSync(file, situations.map(({ label: _l, note: _n, ...s }) => JSON.stringify(s)).join("\n") + "\n");
+}
+
+export function readLabelled(file = LABELLED_FILE): LabelledSituation[] {
+  return readSituations(file).filter((s): s is LabelledSituation => !!s.label);
+}
+
+/** The same situation: its name, its moment and the words he was given. */
+const sameSituation = (a: CaptainSituation, b: CaptainSituation): boolean => a.id === b.id && a.t === b.t && JSON.stringify(a.brief) === JSON.stringify(b.brief);
+
+/**
+ * Add labelled situations to the labelled file: one already there (the same situation) is replaced;
+ * one whose name is taken by another situation, from a game since changed, is kept under a new name.
+ */
+export function mergeLabelled(kept: LabelledSituation[], added: LabelledSituation[]): LabelledSituation[] {
+  const out = [...kept];
+  for (const s of added) {
+    const i = out.findIndex((k) => sameSituation(k, s));
+    if (i >= 0) { out[i] = s; continue; }
+    let id = s.id;
+    for (let n = 2; out.some((k) => k.id === id); n++) id = `${s.id}~${n}`;
+    out.push({ ...s, id });
+  }
+  return out;
+}
+
+/** The labels shown on the live corpus: each from the labelled file where it is the same situation. */
+export function withLabels(situations: CaptainSituation[], labelled: LabelledSituation[]): CaptainSituation[] {
+  return situations.map((s) => {
+    const k = labelled.find((x) => sameSituation(x, s));
+    return k ? { ...s, label: k.label, ...(k.note ? { note: k.note } : {}) } : s;
   });
-  writeFileSync(file, merged.map((s) => JSON.stringify(s)).join("\n") + "\n");
+}
+
+/** The coded rules scored against the labels: how many agree, and each that does not. */
+export function score(labelled: LabelledSituation[]): { n: number; agree: number; misses: { id: string; coded: string; label: string; note?: string }[] } {
+  const misses = labelled.map((s) => ({ id: s.id, coded: codedChoice(s), label: s.label, note: s.note })).filter((m) => m.coded !== m.label);
+  return { n: labelled.length, agree: labelled.length - misses.length, misses };
 }
 
 /** Jev's answer to a situation put one way, read as play reads it: its choice, how sure, and whether it would go on to Claude. */
@@ -151,12 +198,12 @@ export function agreement(situations: CaptainSituation[], jev: Recording, claude
   const asked = (r: (typeof rows)[number]) => (DEFAULT_WAY[r.s.about] === "doctrine" ? r.doctrine : r.situation);
   return {
     rows,
-    codedVsLabel: tally(rows.map((r) => [r.s.coded, r.s.label])),
+    codedVsLabel: tally(rows.map((r) => [codedChoice(r.s), r.s.label])),
     jevSituationVsLabel: tally(rows.map((r) => [r.situation?.choice, r.s.label])),
     jevDoctrineVsLabel: tally(rows.map((r) => [r.doctrine?.choice, r.s.label])),
     claudeVsLabel: tally(rows.map((r) => [r.claude?.choice, r.s.label])),
-    codedVsJev: tally(rows.map((r) => [r.s.coded, asked(r)?.choice])),
-    codedVsClaude: tally(rows.map((r) => [r.s.coded, r.claude?.choice])),
+    codedVsJev: tally(rows.map((r) => [codedChoice(r.s), asked(r)?.choice])),
+    codedVsClaude: tally(rows.map((r) => [codedChoice(r.s), r.claude?.choice])),
     /** Each labelled answer's confidence and whether it agreed: where JEV_SURE should lie. */
     confidence: rows.filter((r) => asked(r) && r.s.label).map((r) => ({ id: r.s.id, confidence: asked(r)!.confidence, agrees: asked(r)!.choice === r.s.label })),
     unsure: rows.filter((r) => asked(r)?.unsure).length,
@@ -182,7 +229,7 @@ export function reviewText(situations: CaptainSituation[], jev: Recording, claud
   const why = (r: (typeof rows)[number]): string | null => {
     const j = DEFAULT_WAY[r.s.about] === "doctrine" ? r.doctrine : r.situation;
     if (!j) return "Jev has not been asked about it.";
-    const choices = new Set([r.s.coded, j.choice, r.claude?.choice].filter(Boolean));
+    const choices = new Set([codedChoice(r.s), j.choice, r.claude?.choice].filter(Boolean));
     if (choices.size > 1) return "The minds disagree.";
     if (j.unsure) return "Jev is unsure.";
     return null;
@@ -217,7 +264,7 @@ export function reviewText(situations: CaptainSituation[], jev: Recording, claud
       `As the books would put it: ${s.doctrine}`,
       `Options: ${s.options.join(", ")}`,
       ...s.options.map((o) => `  - ${o}: ${(notes as Record<string, string>)[o] ?? o}`),
-      `The coded rules: ${s.coded}`,
+      `The coded rules: ${codedChoice(s)}`,
       `Jev, as the situation: ${jevWords(r.situation)}`,
       `Jev, as doctrine: ${jevWords(r.doctrine)}`,
       `Claude: ${r.claude ? `${r.claude.choice ?? "none fits"}${r.claude.raw.reason ? ` (${r.claude.raw.reason})` : ""}` : "not asked"}`,
@@ -288,14 +335,20 @@ async function main(argv: string[]): Promise<void> {
     const s = generate();
     writeSituations(s);
     console.log(`wrote ${s.length} situations to ${SITUATIONS_FILE}`);
+  } else if (cmd === "score") {
+    const r = score(readLabelled());
+    console.log(`the coded rules agree with ${r.agree} of ${r.n} labels (${Math.round((100 * r.agree) / r.n)}%)`);
+    const groups = new Map<string, string[]>();
+    for (const m of r.misses) groups.set(`${m.coded} -> labelled ${m.label}`, [...(groups.get(`${m.coded} -> labelled ${m.label}`) ?? []), m.id]);
+    for (const [k, ids] of [...groups].sort((a, b) => b[1].length - a[1].length)) console.log(`${String(ids.length).padStart(4)}  ${k}: ${ids.join(", ")}`);
   } else if (cmd === "jev") {
-    const r = await askJev(readSituations());
+    const r = await askJev(readLabelled());
     console.log(`asked Jev ${r.asked} questions; ${r.had} were recorded already`);
   } else if (cmd === "claude") {
-    const r = await askClaude(readSituations(), { unsureOnly: argv.includes("--unsure") });
+    const r = await askClaude(readLabelled(), { unsureOnly: argv.includes("--unsure") });
     console.log(`asked Claude about ${r.asked} situations; ${r.had} were recorded already`);
   } else if (cmd === "report") {
-    const s = readSituations();
+    const s = readLabelled();
     const a = agreement(s, new Recording(JEV_FILE), new Recording(CLAUDE_FILE));
     const p = (t: Tally) => (t.n ? `${t.agree} of ${t.n} (${Math.round((100 * t.agree) / t.n)}%)` : "none to compare");
     console.log(`${s.length} situations, ${s.filter((x) => x.label).length} labelled`);
@@ -309,22 +362,23 @@ async function main(argv: string[]): Promise<void> {
     for (const c of [...a.confidence].sort((x, y) => x.confidence - y.confidence)) console.log(`  ${c.agrees ? "agrees  " : "DIFFERS "} ${pct(c.confidence).padStart(4)}  ${c.id}`);
   } else if (cmd === "review") {
     mkdirSync(dirname(REVIEW_FILE), { recursive: true });
-    writeFileSync(REVIEW_FILE, reviewText(readSituations(), new Recording(JEV_FILE), new Recording(CLAUDE_FILE), { all: argv.includes("--all") }));
+    writeFileSync(REVIEW_FILE, reviewText(withLabels(readSituations(), readLabelled()), new Recording(JEV_FILE), new Recording(CLAUDE_FILE), { all: argv.includes("--all") }));
     console.log(`wrote ${REVIEW_FILE}`);
   } else if (cmd === "import") {
     const all = readSituations();
     const read = readReview(readFileSync(REVIEW_FILE, "utf8"), all);
-    const s = all.map((x) => {
+    const added: LabelledSituation[] = all.flatMap((x) => {
       const r = read.get(x.id);
-      if (!r) return x;
+      if (!r?.label) return [];
       const { label: _l, note: _n, ...rest } = x;
-      return { ...rest, ...(r.label ? { label: r.label } : {}), ...(r.note ? { note: r.note } : {}) };
+      return [{ ...rest, label: r.label, ...(r.note ? { note: r.note } : {}) }];
     });
-    mkdirSync(dirname(SITUATIONS_FILE), { recursive: true });
-    writeFileSync(SITUATIONS_FILE, s.map((x) => JSON.stringify(x)).join("\n") + "\n");
-    console.log(`read ${read.size} labelled or annotated situations from ${REVIEW_FILE}`);
+    const merged = mergeLabelled(readLabelled(), added);
+    mkdirSync(dirname(LABELLED_FILE), { recursive: true });
+    writeFileSync(LABELLED_FILE, merged.map((x) => JSON.stringify(x)).join("\n") + "\n");
+    console.log(`read ${added.length} labelled situations from ${REVIEW_FILE} into ${LABELLED_FILE}`);
   } else {
-    console.log("usage: npx tsx src/cli/captain-corpus.ts generate | jev | claude [--unsure] | report | review [--all] | import");
+    console.log("usage: npx tsx src/cli/captain-corpus.ts generate | score | jev | claude [--unsure] | report | review [--all] | import");
   }
 }
 
