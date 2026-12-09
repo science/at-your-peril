@@ -76,7 +76,8 @@ A first voyage (npm run game, then 1 for the demo):
 Levels: npm run game shows the menu of levels, with those completed marked [x]; type a number
 or a name. npm run game <level> starts one at once: demo, sail-drill, working-up or a sea trial
 (help trials). npm start takes the same. quit at the menu, or Ctrl-D, ends the program.
-Useful flags: --seed N, --viz (watch in the browser: help viz), --offline (help speech).
+Useful flags: --seed N (each game draws its own otherwise, and says it), --viz (help viz),
+--offline (help speech).
 
 Topics: help orders, sails, aback, time, officers, trials, status, speech, record, viz, dev, terms.
 More: docs/player/getting-started.md

@@ -1,10 +1,12 @@
+import { randomInt } from "node:crypto";
 import { AUTO_PAUSE_MODES, type AutoPause } from "../time/controller.ts";
 
 /** `npm run game [level] [--seed N] [--autopause normal|aggressive|off] [--no-autopause] [--dev] [--viz [port]] [--replay file] [--offline] [--no-journal] [--station exercise] [--save name] [--no-save] [--live-captain]` (npm start takes the same). With no level, the level menu. */
 export interface Args {
   /** The level to start at once; null shows the level menu (docs/design/level-menu.md). */
   scenario: string | null;
-  seed: number;
+  /** The seed every game in this run starts from (--seed); null draws a new one for each game (V1). */
+  seed: number | null;
   autoPause: AutoPause;
   dev: boolean;
   viz: { port: number } | null;
@@ -28,10 +30,14 @@ export interface Args {
 export const DEFAULT_VIZ_PORT = 5174;
 
 export function parseArgs(argv: string[]): Args {
-  const args: Args = { scenario: null, seed: 1, autoPause: "normal", dev: false, viz: null, replay: null, offline: false, journal: true, station: null, save: "captain", liveCaptain: false };
+  const args: Args = { scenario: null, seed: null, autoPause: "normal", dev: false, viz: null, replay: null, offline: false, journal: true, station: null, save: "captain", liveCaptain: false };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i]!;
-    if (a === "--seed") args.seed = Number(argv[++i]);
+    if (a === "--seed") {
+      const n = Number(argv[++i]);
+      if (!Number.isInteger(n) || n < 1) throw new Error("--seed takes a whole number from 1 up");
+      args.seed = n;
+    }
     else if (a === "--no-autopause") args.autoPause = "off";
     else if (a === "--autopause") {
       const mode = argv[++i] as AutoPause;
@@ -52,3 +58,20 @@ export function parseArgs(argv: string[]): Args {
   }
   return args;
 }
+
+/**
+ * A new seed for every new game (captain-by-the-labels.md, V1; the user, 2026-12-08): for the player and
+ * for UAT, each game the player starts draws its own, so the wind, the gusts and the other captain's dice
+ * differ from game to game. This is the one place the game draws on anything but its own seeded `Rng`;
+ * the tests, the corpus, the matches, the golden hashes and the benches always name their seed.
+ */
+export const SEED_MAX = 99_999;
+export const drawSeed = (): number => randomInt(1, SEED_MAX + 1);
+
+/** The seed a game starts from: the one given, or one drawn. */
+export function gameSeed(fixed: number | null, draw: () => number = drawSeed): { seed: number; drawn: boolean } {
+  return fixed !== null ? { seed: fixed, drawn: false } : { seed: draw(), drawn: true };
+}
+
+/** What is said of a drawn seed as the game opens, so that the game can be played again. */
+export const seedLine = (level: string, seed: number): string => `Seed ${seed}: npm start ${level} -- --seed ${seed} plays this game again.`;

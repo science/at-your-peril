@@ -14,7 +14,7 @@
 import { existsSync, mkdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { createInterface } from "node:readline";
-import { parseArgs } from "./args.ts";
+import { gameSeed, parseArgs, seedLine } from "./args.ts";
 import { readCommandLog, replayCommands, type CommandLog } from "./record.ts";
 import { JOURNAL_DIR } from "./journal.ts";
 import { readMenu } from "./saves.ts";
@@ -78,7 +78,9 @@ async function main(argv: string[]): Promise<void> {
     const replay = firstLevel ? log : null, station = firstLevel ? args.station : null;
     firstLevel = false;
     const journal = args.journal ? journalFile(name) : null;
-    const started = startLevel(name, { seed: args.seed, autoPause: args.autoPause, station, save: args.save, replay, providers, journal, captainMind: replay ? null : captainMind });
+    // A new seed for every new game (V1), unless --seed or a replay fixed it for the run.
+    const { seed, drawn } = gameSeed(args.seed);
+    const started = startLevel(name, { seed, autoPause: args.autoPause, station, save: args.save, replay, providers, journal, captainMind: replay ? null : captainMind });
     if ("error" in started) {
       print([started.error, ""]);
       return false;
@@ -97,12 +99,12 @@ async function main(argv: string[]): Promise<void> {
       });
     } else viz?.use(session);
 
-    console.log(["", ...started.lines].join("\n"));
+    console.log(["", ...started.lines, ...(drawn ? [seedLine(name, seed)] : [])].join("\n"));
     if (viz) console.log(`Dev visualizer: ${viz.url}`);
     if (journal) console.log(`Journal: ${journal} (every line typed; npx tsx src/cli/journal.ts reports on them)`);
     rl.setPrompt(GAME_PROMPT);
     if (replay) {
-      console.log(`Replaying ${replay.entries.length} orders from ${args.replay} (seed ${args.seed})...`);
+      console.log(`Replaying ${replay.entries.length} orders from ${args.replay} (seed ${seed})...`);
       print(replayCommands(session, replay));
       execute(session, "pause");
       print([...execute(session, "status"), "", "Replay done. The game waits here: carry on with any order (or resume)."]);

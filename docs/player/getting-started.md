@@ -120,7 +120,10 @@ The levels:
 
 ## Options
 
-- `--seed N`: a different seed, so the gusts and wind shifts differ. The default is 1.
+- `--seed N`: play the game that seed gives. Without it every new game draws its own seed, so the
+  wind, the gusts and the other captain's choices differ from game to game; the seed drawn is
+  shown as the game opens ("Seed 81274: npm start out-and-back -- --seed 81274 plays this game
+  again"), and is kept in the journal and in any recording.
 - `--autopause normal|aggressive|off` (or `--no-autopause`): what stops the clock. See
   [Time and pausing](time.md).
 - `--viz [port]`: serve the god view, a browser view of everything true, at

@@ -4,8 +4,11 @@
  * one REPL session; nothing of the enemy's commander is printed.
  */
 import { createHash } from "node:crypto";
+import { mkdtempSync, readFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { moveGame, newGame, readGame, resumeGame, writeGame } from "../../src/cli/play.ts";
+import { main, moveGame, newGame, readGame, resumeGame, writeGame } from "../../src/cli/play.ts";
 import { startLevel } from "../../src/cli/game.ts";
 import { execute, type Session } from "../../src/cli/session.ts";
 import { snapshot } from "../../src/inspect/frame.ts";
@@ -61,4 +64,14 @@ describe("the play harness", () => {
     log = m.log;
     expect(log.entries.map((e) => e.line)).toContain("fire as they bear");
   });
+});
+
+describe("a new game at the command line draws its own seed (captain-by-the-labels.md, V1)", () => {
+  it("with no --seed, the seed drawn names the file, is said, and is kept in the game", async () => {
+    const root = mkdtempSync(join(tmpdir(), "play-"));
+    const out = (await main(["new", "out-and-back"], root, () => 4242)).join("\n");
+    expect(out).toMatch(/Seed 4242: npm start out-and-back -- --seed 4242 plays this game again\./);
+    const file = join(root, "games", "out-and-back-4242.jsonl");
+    expect(readGame(readFileSync(file, "utf8")).header.seed).toBe(4242);
+  }, 600_000);
 });

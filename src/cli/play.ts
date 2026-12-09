@@ -2,7 +2,7 @@
  * The play harness (docs/design/the-opposing-captain.md, P5): a game kept in a file and played one
  * move at a time from the command line, so that an agent (or anyone) can play without the REPL.
  *
- *   npx tsx src/cli/play.ts new sham-fight [--seed 3] [--game games/mine.jsonl]
+ *   npx tsx src/cli/play.ts new sham-fight [--seed 3] [--game games/mine.jsonl]   (with no --seed, one is drawn)
  *   npx tsx src/cli/play.ts move <game> "keep station on her lee beam, three cables off" [--for 6] [--no-picture]
  *   npx tsx src/cli/play.ts look <game>
  *
@@ -22,6 +22,7 @@
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
+import { drawSeed, gameSeed, seedLine } from "./args.ts";
 import { startLevel } from "./game.ts";
 import { COMMAND_LOG_VERSION, readCommandLog, replayCommands, type CommandLog } from "./record.ts";
 import { execute, interruptPrompt, type Session } from "./session.ts";
@@ -123,18 +124,20 @@ function save(file: string, log: CommandLog): void {
 const stamp = (t: number) => `${String(Math.floor(t / 3600) + 8).padStart(2, "0")}${String(Math.floor(t / 60) % 60).padStart(2, "0")}${String(Math.floor(t) % 60).padStart(2, "0")}`;
 
 /** The command line: `new`, `move` and `look`. Returns the lines to print. */
-export async function main(argv: string[], root = process.cwd()): Promise<string[]> {
+export async function main(argv: string[], root = process.cwd(), draw: () => number = drawSeed): Promise<string[]> {
   const args = [...argv];
   const cmd = args.shift();
   if (cmd === "new") {
-    const seed = Number(flag(args, "--seed") ?? 1);
+    const given = flag(args, "--seed");
     const named = flag(args, "--game");
     const level = args[0];
-    if (!level || !Number.isFinite(seed)) return [USAGE];
+    const fixed = given === null ? null : Number(given);
+    if (!level || (fixed !== null && (!Number.isInteger(fixed) || fixed < 1))) return [USAGE];
+    const { seed, drawn } = gameSeed(fixed, draw);
     const file = named ?? join(root, GAMES_DIR, `${level}-${seed}.jsonl`);
     const g = newGame(level, seed);
     save(file, g.log);
-    return [...g.lines, "", `Game saved to ${file}. Next: npx tsx src/cli/play.ts move ${file} "<order>"`];
+    return [...g.lines, "", ...(drawn ? [seedLine(level, seed)] : []), `Game saved to ${file}. Next: npx tsx src/cli/play.ts move ${file} "<order>"`];
   }
   if (cmd === "move" || cmd === "look") {
     const minutes = flag(args, "--for");

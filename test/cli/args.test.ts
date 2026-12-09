@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { parseArgs } from "../../src/cli/args.ts";
+import { drawSeed, gameSeed, parseArgs, seedLine, SEED_MAX } from "../../src/cli/args.ts";
 
 describe("command-line arguments", () => {
-  it("with no level named, none (the level menu), seed 1, auto-pause on, no viewer", () => {
-    expect(parseArgs([])).toEqual({ scenario: null, seed: 1, autoPause: "normal", dev: false, viz: null, replay: null, offline: false, journal: true, station: null, save: "captain", liveCaptain: false });
+  it("with no level named, none (the level menu), no seed (each game draws one), auto-pause on, no viewer", () => {
+    expect(parseArgs([])).toEqual({ scenario: null, seed: null, autoPause: "normal", dev: false, viz: null, replay: null, offline: false, journal: true, station: null, save: "captain", liveCaptain: false });
   });
 
   it("reads the scenario, seed and flags in any order", () => {
@@ -44,5 +44,35 @@ describe("command-line arguments", () => {
     expect(parseArgs(["--autopause", "aggressive"]).autoPause).toBe("aggressive");
     expect(parseArgs(["--autopause", "off"]).autoPause).toBe("off");
     expect(() => parseArgs(["--autopause", "sometimes"])).toThrow(/normal, aggressive or off/);
+  });
+
+  it("--seed must be a whole number from 1 up", () => {
+    expect(() => parseArgs(["--seed", "abc"])).toThrow(/--seed takes a whole number/);
+    expect(() => parseArgs(["--seed"])).toThrow(/--seed takes a whole number/);
+    expect(() => parseArgs(["--seed", "2.5"])).toThrow(/--seed takes a whole number/);
+  });
+});
+
+describe("a new seed for every new game (captain-by-the-labels.md, V1; the user, 2026-12-08)", () => {
+  it("a seed given is kept; with none, each game draws its own", () => {
+    expect(gameSeed(7)).toEqual({ seed: 7, drawn: false });
+    expect(gameSeed(null, () => 4242)).toEqual({ seed: 4242, drawn: true });
+  });
+
+  it("draws whole numbers from 1 to SEED_MAX, short enough to type, and not the same each time", () => {
+    const seen = new Set<number>();
+    for (let i = 0; i < 50; i++) {
+      const s = drawSeed();
+      expect(Number.isInteger(s)).toBe(true);
+      expect(s).toBeGreaterThanOrEqual(1);
+      expect(s).toBeLessThanOrEqual(SEED_MAX);
+      seen.add(s);
+    }
+    expect(seen.size).toBeGreaterThan(40);
+    expect(SEED_MAX).toBeLessThan(1_000_000);
+  });
+
+  it("a drawn seed is shown, with how to play the same game again", () => {
+    expect(seedLine("sham-fight", 4242)).toBe("Seed 4242: npm start sham-fight -- --seed 4242 plays this game again.");
   });
 });
