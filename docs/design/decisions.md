@@ -20,6 +20,18 @@ settled questions.
 - **Recovering the boat is the period's already, once the recall is made** (the boat sails to the
   lee side and is hauled in); what is missing is anyone telling the captain she waits for it. The
   plan is `recalling-the-boat.md`, proposed.
+## 2026-12-08 (V1 to V5 built: a captain who cannot be learned by rote)
+
+- **Each new game draws its seed** (the user: random for players and UAT, fixed for tests): shown as
+  the game opens, with how to play it again.
+- **A captain who varies takes the rules' choice three times in four,** in strategy and plan only;
+  the reflexes are certain (the user). Par's Apollo has no character and takes it plainly.
+- **A ship that closes never stands off by choice:** held by her commitment it dragged fights past
+  the time allowed, and a raw crew at long range can hardly hit.
+- **A plan holds on review while nothing has changed:** the rules choosing otherwise than when he
+  took it is cause, and then it gains nothing.
+- **Chase guns are not allowed in the sham fight** (the user): the service would see the ships
+  fight with their broadsides. Chasers, laid on the pitch, go on the roadmap.
 
 ## 2026-12-08 (the coded captain by the labels: L1 to L5 built)
 

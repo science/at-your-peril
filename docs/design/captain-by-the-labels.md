@@ -204,6 +204,53 @@ Each step is a red test first, then the code, then `./scripts/test.sh check`, th
   fights) are updated; `docs/review/matches-*.txt` rewritten. Test: the coded Apollo beats the
   coded *Circe* at seeds 1 to 8 (`test/cli/match.test.ts`).
 
+## As built (2026-12-08): V1 to V5
+
+- **V1, as planned.** Without `--seed`, each game the player starts (`npm start`, `play.ts new`)
+  draws a seed from 1 to 99,999 (`drawSeed`, `gameSeed` in `src/cli/args.ts`) and prints "Seed N:
+  npm start <level> -- --seed N plays this game again." It is kept in the journal and any recording.
+- **V2.** A captain with a character answers from the rules with weights (`weighedAnswer` in
+  `captain-rules.ts`): the rules' choice 3 in 4 (`DOCTRINE`), the other sound options the rest. The
+  reflexes (rules 1 to 3, `reflexOn`) stay certain. *Sound*, as built: closing or engaging abeam;
+  standing off only for a ship that keeps the range; hauling off only with cause (hurt by a heavy
+  ruling's share, or a ship that keeps the range inside carronade range); never the weather-gauge
+  plan, and raking and bringing the broadside to bear only as reflexes. Standing off was first
+  allowed the *Circe* too: held by V3, it dragged fights past the time allowed, and a raw crew
+  standing off is contrary to principle 1, so it was barred. The weights are flat: the plan's "more
+  when the situation is clear-cut" was not built. Strategy varies the same way.
+- **V3.** On a routine review the plan in hand gains the captain's `hold` (drawn 2 to 4), but only
+  while the rules still choose what they chose when he took it (`Plan.then`); once they choose
+  otherwise he has cause, and the plan gains nothing. Strategy is thought over again on a great
+  change (the gauge changed hands for two minutes, `GAUGE_HELD`; a heavy ruling's share more out;
+  half his powder gone) and leaves the plan in hand. Over twenty seeds the *Circe* changes plan on
+  15% of routine reviews, half of them with cause (the plain doctrine: 11%, all with cause). The
+  seed tests hold her to a quarter over their few seeds.
+- **V4, as planned,** with the hold's bounds raised (above): `Character` and `drawCharacter` in
+  `captain.ts`, the range a figure on `bestRange`, the alarm the horizon `factsOf` looks ahead for
+  her standing to cross him (`foreseeOf`), the time to think a figure in `raise`. The *Circe*'s is
+  drawn in `addEnemy` from the world's dice by name (`seedFor`), drawing nothing from them. The god
+  view shows it, and what he has learned, under his mind.
+- **V5.** Each time she stands to cross him (`Learnt.crossings`) he looks 15 s further ahead, to two
+  minutes at most, and leans to engaging abeam among the other options; raked at an end within ten
+  minutes, he looks the full two minutes ahead and does not choose a plan that offers that end
+  (hauling off or standing off after the stern, closing after the bow).
+- **The acceptance test, changed.** The plan's measure (the demo's orders, which rake her at a
+  given minute in one game, do so at that minute in no more than half of twenty others) holds, at
+  2 of 20, but it held before V2 as well (1 of 20): a new seed's wind changes the fight by itself.
+  The test kept is of the captain alone: on the same day and the same start, two characters fight
+  differently, and a plain captain the same every time (`test/orders/captain-character.test.ts`).
+- **Found:**
+  - *The coded Apollo now loses about one fight in forty.* Over seeds 1 to 40 she won 38, lost 1
+    (seed 13) and left 1 unfinished (seed 29); before V2, 40 of 40. Both losses seen were
+    "unmanageable": her wheel shot away by a ball through the stern quarter, two sets of braces cut
+    before it was mended ten minutes later. At such a seed par is "not worked out" and the two-hour
+    allowance applies. Seeds 1 to 8, which the suite plays, are all won.
+  - *The swapped pairing* (smart *Circe*, raw Apollo; for review): 17 won, 1 lost, 2 unfinished of
+    20, against 19 of 20 before.
+  - *A yes to the master's raking warning ends keeping station:* his course replaces the order. The
+    demo's orders, never ordering it again, fell far astern of a *Circe* hauling off in 5 games of
+    21 (2 of 21 before V2). The guide now says to order it again.
+
 ## A captain who cannot be learned by rote
 
 The user, 2026-12-08: a coded captain must not be one the player learns by trial and error and then
@@ -272,6 +319,8 @@ also be committed to a strategy and a plan, not re-choosing at random and failin
 7. **Going in to finish her:** by the labels alone the coded Apollo lost or ran out of powder in a
    few fights in twenty; the user chose to add the finishing rule (As built, L5) over keeping to
    the labels exactly or going back to closing.
+8. **The chase guns:** not allowed in the sham fight; the Port Admiral would see the ships fight
+   with their broadsides (the user, 2026-12-08). Chasers, laid on the pitch, are on the roadmap.
 
 ## Out of scope
 

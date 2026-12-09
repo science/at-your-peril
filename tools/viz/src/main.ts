@@ -557,7 +557,10 @@ function mindPanel(frame: Frame): void {
     const plan = m.plan ? `<b>${esc(m.plan.kind)}</b> since ${clock(m.plan.since).slice(0, 5)}${m.plan.status ? `, ${esc(m.plan.status)}` : ""}${m.plan.range ? `, range ${Math.round(m.plan.range)} m` : ""}${m.plan.rake ? `, across her ${m.plan.rake}` : ""}` : "no plan";
     const pending = m.pending ? `<div>thinking (${esc(m.pending.why)}), due ${clock(m.pending.due).slice(0, 8)}${m.pending.answered ? `, answered by ${esc(m.pending.answered)}` : ""}: ${m.pending.options.map(esc).join(", ")}</div>` : "";
     const last = m.last ? `<div>last: ${esc(m.last.why)} at ${clock(m.last.at).slice(0, 5)} → <b>${esc(m.last.chosen)}</b> by ${esc(m.last.by)}<br><span class="dim">${Object.entries(m.last.probs).map(([k, p]) => `${esc(k)} ${pct(p)}`).join(", ")}</span></div>` : "";
-    return `<div class="finding"><b>${esc(v.name)}</b>: ${esc(m.temperament)}, believes the ${esc(m.enemy)} ${esc(m.believes)}${m.fighting ? "" : ", not fighting"}${m.strategy ? `; strategy ${esc(m.strategy)}` : ""}<br>plan: ${plan}${pending}${last}<span class="dim">orders ${m.orders}, inside the half cable ${m.fouls} looks</span></div>`;
+    const ch = m.character, k = m.learnt;
+    const character = ch ? `<div class="dim">character: the rules' choice ${pct(ch.doctrine)}, range ×${ch.range.toFixed(2)}, alarm ${Math.round(ch.alarm)} s ahead, thinks ×${ch.think.toFixed(2)}, his plan holds ${ch.hold.toFixed(1)}</div>` : "";
+    const learnt = k ? `<div class="dim">learned: she stood to cross him ${k.crossings}×${k.rakedBow !== null ? `, raked his bow ${clock(k.rakedBow).slice(0, 5)}` : ""}${k.rakedStern !== null ? `, raked his stern ${clock(k.rakedStern).slice(0, 5)}` : ""}; looks ${Math.round(k.foresee)} s ahead</div>` : "";
+    return `<div class="finding"><b>${esc(v.name)}</b>: ${esc(m.temperament)}, believes the ${esc(m.enemy)} ${esc(m.believes)}${m.fighting ? "" : ", not fighting"}${m.strategy ? `; strategy ${esc(m.strategy)}` : ""}${character || learnt ? character + learnt : "<br>"}plan: ${plan}${pending}${last}<span class="dim">orders ${m.orders}, inside the half cable ${m.fouls} looks</span></div>`;
   }).join("");
 }
 

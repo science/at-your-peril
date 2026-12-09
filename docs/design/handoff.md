@@ -313,6 +313,18 @@ work" below, D7 to D11 in the log's entry of 2026-12-07.
   **Found:** the cutter, at the end of her course, waits silently for a recall the captain may not
   know of; the plan is `recalling-the-boat.md` (proposed). The master hove to still lists "keep
   station" as his order in force, and hove to under fourteen sails at seed 1 (not looked into).
+- **Built 2026-12-08 (V1 to V5, `captain-by-the-labels.md`):** its second "As built" says how each
+  came out. **The code:** `src/cli/args.ts` (`drawSeed`, `gameSeed`, `seedLine`; `Args.seed` may be
+  null), `main.ts` and `play.ts` draw one per new game; `captain-rules.ts` (`reflexOn`,
+  `weighedAnswer`, `Leaning`, `DOCTRINE`, `CROSSING_LEAN`); `captain.ts` (`Character`,
+  `CHARACTER_BOUNDS`, `drawCharacter`, `Learnt`, `foreseeOf`, `answerFor`, `GAUGE_HELD`,
+  `Plan.then`, `Captain.character`, `learnt`, `basis`); `tactics.ts` (`factsOf`'s look-ahead);
+  `trials.ts` (`addEnemy` draws the *Circe*'s character); `frame.ts` and the page (his character
+  and what he has learned); `match.ts` (`SideReport.reviews`). **Tests:**
+  `test/orders/captain-character.test.ts`, the weights in `captain-rules.test.ts`, the reviews in
+  `match-seeds-*.test.ts`, `args.test.ts`, `play.test.ts`, `mind.test.ts`. **Found:** the coded
+  Apollo loses about one fight in forty (unmanageable); a yes to the raking warning ends keeping
+  station.
 
 - **Built 2026-12-08 (the coded captain by the labels, `captain-by-the-labels.md`, L1 to L5):**
   its "As built" says how each step came out. **The rules:** `src/orders/captain-rules.ts` reads

@@ -124,8 +124,10 @@ entry there, and here change only the line it changes.
   The coded captain by the labels (`captain-by-the-labels.md`, go-ahead 2026-12-08): L1 to L5
   built (the rules read `RuleFacts`; the labels in `labelled.jsonl`, 328 of 364 agreeing, the
   departure the user's "going in to finish her"; the coded Apollo wins 20 of 20 seeds; hauling off
-  on the quarter, a broadside turned to her after 30 s unborne, buoys kept clear); next V1 to V5, a
-  captain who varies and learns the player within a fight.
+  on the quarter, a broadside turned to her after 30 s unborne, buoys kept clear); V1 to V5 built (a
+  seed drawn for each new game; the *Circe*'s character drawn by it, the rules' choice 3 in 4, her
+  plan held while nothing changes, and what she learns of the player; the coded Apollo loses about
+  one fight in forty, by "unmanageable").
 - **Waiting on the user:** recalling the boat (`recalling-the-boat.md`, proposed: the cutter is
   said to wait for our recall, the first lieutenant offers to make it), and approval to re-record
   Jev and the model with "what was her signal?". The hoy's intercept: the master's

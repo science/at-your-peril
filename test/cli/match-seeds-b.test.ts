@@ -7,12 +7,23 @@ import { codedMatch } from "../../src/cli/match.ts";
  * files so that they run side by side, each fight taking ten to twenty seconds.
  */
 describe("the coded Apollo never loses (seeds 6 to 8)", () => {
+  let reviews = 0, changed = 0;
   for (const seed of [6, 7, 8]) {
     it(`beats the coded Circe at seed ${seed}, with no fouls, inside two hours`, () => {
       const r = codedMatch({ seed });
       expect(r.ended).toBe("circe beaten");
       expect(r.fouls).toBe(0);
       expect(r.t).toBeLessThan(2 * 3600);
+      reviews += r.sides[1]!.reviews.held + r.sides[1]!.reviews.changed;
+      changed += r.sides[1]!.reviews.changed;
     }, 600_000);
   }
+
+  // V3: committed to his plan, the Circe changes it on a routine review in about one review in six or seven
+  // (15% over twenty seeds, half of it with cause: the rules come to choose otherwise), though she varies
+  // (V2). Over these few seeds and their twenty-odd reviews, no more than one in four.
+  it("the Circe seldom changes her plan on a routine review", () => {
+    expect(reviews).toBeGreaterThan(10);
+    expect(changed / reviews).toBeLessThanOrEqual(0.25);
+  });
 });

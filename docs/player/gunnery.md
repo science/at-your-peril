@@ -258,6 +258,16 @@ and how fast it was going, so that what you do decides the result.
   raked when she turns. Badly hurt (a fifth of her people out of action) with you hardly touched,
   she hauls off with you on her quarter, her guns still bearing: go after her, or the clock runs on.
   She keeps clear of the marks.
+- **She is not the same captain twice.** Each game draws a new seed (shown as the game opens), and
+  with it her captain's character: the range he likes, how soon he sees you standing to cross his
+  bow or stern, how long he thinks, how firmly he keeps to a plan. He fights by the doctrine above
+  about three times in four, and otherwise by another sound plan, keeping to it a while. Within the
+  fight he learns: each time you stand to cross him he watches for it sooner, and raked once at an
+  end he will not offer it you again for a while. His reflexes never vary: too close, he hauls off;
+  given a raking chance, he takes it; raked, he turns his broadside to you. A trick that worked
+  once may not work again. (`--seed N` plays the same game again, the same man included.)
+- **After you answer yes to the master's raking warning,** he steers the new course: keeping
+  station is ended. Order it again when you are clear.
 - The second lieutenant comes aft as the orders are read: a prime seaman drinking with the
   *Circe*'s people learned that they are lubbers to a man. It is true: her gunnery is raw. You
   should outsail and outgun her, so long as you do not close where even they can hardly miss.

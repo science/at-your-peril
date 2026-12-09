@@ -28,14 +28,16 @@ import type { Env } from "../sailing/step.ts";
 import type { GunSide } from "../ship/guns.ts";
 import type { CrewSkill } from "../ship/types.ts";
 import type { Said } from "./boat-officer.ts";
-import { codedAnswer } from "./captain-rules.ts";
+import { DOCTRINE, planOn, rulesAnswer, ruleFactsOf, weighedAnswer, type Leaning } from "./captain-rules.ts";
+import type { Rng } from "../core/rng.ts";
+import { ensureGuns } from "./guns.ts";
 import { ceaseFiring } from "./firing.ts";
 import { issueOrder } from "./orders.ts";
 import { beatRetreat } from "./quarters.ts";
 import { BRACED, menOut } from "./rulings.ts";
 import { runRoutine, workGuns, type RoutineStatus } from "./routines.ts";
 import { sightOf } from "./sight.ts";
-import { factsOf, TOO_CLOSE, type Facts, type ShipSeen } from "./tactics.ts";
+import { factsOf, FORESEE_S, TOO_CLOSE, type Facts, type ShipSeen } from "./tactics.ts";
 import { DT, rngOf, type Vessel, type World } from "./world.ts";
 
 export const PLANS = ["close", "engage-abeam", "stand-off", "weather-gauge", "rake", "bring-to-bear", "haul-off"] as const;
@@ -87,6 +89,8 @@ export interface Plan {
   harm0?: Harm;
   /** He took in canvas for this plan because his heel held his guns from her (routines.ts, `fightingSail`). */
   shortened?: boolean;
+  /** The coded rules' choice when he took it or last kept it (V3): while they choose the same, he has no cause to change. */
+  then?: string;
 }
 
 /** A probability for each option, and who gave them. */
@@ -131,6 +135,12 @@ export interface Captain {
   plan: Plan | null;
   pending: Decision | null;
   decided: Decided[];
+  /** His character, if he varies (V4); none for par's Apollo, who takes the rules' choice plainly. */
+  character?: Character;
+  /** What he has learned of the player this fight (V5). */
+  learnt: Learnt;
+  /** What his strategy was chosen on, to know a great change (V3). */
+  basis?: Basis;
   nextLook: number;
   nextReview: number;
   /** The alarms whose condition held at his last look: one is raised as it comes on, not while it lasts. */
@@ -145,10 +155,11 @@ export interface Captain {
   nextId: number;
 }
 
-export function createCaptain(enemy: string, opts: { temperament?: Captain["temperament"]; believes?: Belief; fighting?: boolean } = {}): Captain {
+export function createCaptain(enemy: string, opts: { temperament?: Captain["temperament"]; believes?: Belief; fighting?: boolean; character?: Character } = {}): Captain {
   return {
     kind: "captain", enemy, temperament: opts.temperament ?? "eager", believes: opts.believes ?? "unknown", fighting: opts.fighting ?? true,
     strategy: null, plan: null, pending: null, decided: [], nextLook: 0, nextReview: Infinity, alarmed: {}, lastRaised: {}, orders: 0, fouls: 0, nextId: 1,
+    ...(opts.character ? { character: opts.character } : {}), learnt: { crossings: 0, standing: false, raked: { bow: -Infinity, stern: -Infinity } },
   };
 }
 
@@ -174,7 +185,7 @@ export function lookOf(world: World, v: Vessel, c: Captain): Look | null {
   const enemy = world.ships.find((s) => s.id === c.enemy);
   if (!enemy) return null;
   const me = sightOf(world, v, v), her = sightOf(world, v, enemy);
-  const f = factsOf(me, her, { from: world.wind.meanDir, kn: toKnots(world.wind.meanSpeed) }, world.t);
+  const f = factsOf(me, her, { from: world.wind.meanDir, kn: toKnots(world.wind.meanSpeed) }, world.t, foreseeOf(c, world.t));
   return { world, v, c, enemy, me, her, f, skill: v.ship.crew };
 }
 
@@ -224,7 +235,97 @@ export function startPlan(l: Look, kind: PlanKind): Plan {
 
 function raise(l: Look, about: Decision["about"], why: Why, options: string[], think: number): void {
   const c = l.c;
-  c.pending = { id: c.nextId++, about, why, raised: l.world.t, due: l.world.t + think, options, facts: l.f };
+  c.pending = { id: c.nextId++, about, why, raised: l.world.t, due: l.world.t + think * (c.character?.think ?? 1), options, facts: l.f };
+}
+
+/**
+ * His character, drawn for each game (captain-by-the-labels.md, V4): a captain who varies has one; par's
+ * Apollo, and the captains of most tests, have none and take the rules' choice plainly.
+ */
+export interface Character {
+  /** The weight on the rules' choice of strategy and plan (V2). */
+  doctrine: number;
+  /** The range he likes to fight at: a figure on the rules' range. */
+  range: number;
+  /** How far ahead he takes alarm at a ship standing to cross his bow or stern (s). */
+  alarm: number;
+  /** How long he thinks: a figure on the time to think. */
+  think: number;
+  /** How strongly the plan in hand holds him on a routine review (V3): its extra weight. */
+  hold: number;
+}
+
+/** The bounds his figures are drawn within (the plan: a quarter either way; 40 to 90 s; half as long to half as long again). */
+export const CHARACTER_BOUNDS = { range: [0.75, 1.25], alarm: [40, 90], think: [0.5, 1.5], hold: [2, 4] } as const;
+
+/** His character, drawn evenly within its bounds. */
+export function drawCharacter(rng: Rng): Character {
+  const between = ([a, b]: readonly [number, number]) => a + (b - a) * rng.next();
+  return { doctrine: DOCTRINE, range: between(CHARACTER_BOUNDS.range), alarm: Math.round(between(CHARACTER_BOUNDS.alarm)), think: between(CHARACTER_BOUNDS.think), hold: between(CHARACTER_BOUNDS.hold) };
+}
+
+/** What he has learned of the player this fight (V5). */
+export interface Learnt {
+  /** How often she has stood to cross his bow or stern, and whether she was doing so at his last look. */
+  crossings: number;
+  standing: boolean;
+  /** When she last raked him at his bow and at his stern (s). */
+  raked: { bow: number; stern: number };
+}
+
+/** Each time she has stood to cross him, he looks this much further ahead for it (s), up to FORESEE_MAX; raked within RAKED_MEMORY (s), he looks as far as he can. ESTIMATES. */
+export const CROSSING_ALARM = 15, FORESEE_MAX = 120, RAKED_MEMORY = 600;
+
+/** How far ahead he looks for her standing to cross his bow or stern (s): his figure, lengthened by what he has learned (V4, V5). */
+export function foreseeOf(c: Pick<Captain, "character" | "learnt">, t: number): number {
+  const ch = c.character;
+  if (!ch) return FORESEE_S;
+  const lately = Math.max(c.learnt.raked.bow, c.learnt.raked.stern);
+  if (t - lately < RAKED_MEMORY) return FORESEE_MAX;
+  return Math.min(FORESEE_MAX, ch.alarm + CROSSING_ALARM * c.learnt.crossings);
+}
+
+/** What bends his answer from the rules' plain choice now (V2, V3, V5). */
+function leaningOf(c: Captain, ch: Character, t: number): Leaning {
+  return {
+    doctrine: ch.doctrine, hold: ch.hold, crossings: c.learnt.crossings, raked: { bow: t - c.learnt.raked.bow < RAKED_MEMORY, stern: t - c.learnt.raked.stern < RAKED_MEMORY },
+    ...(c.plan?.then !== undefined ? { then: c.plan.then } : {}),
+  };
+}
+
+/** The answer a decision is drawn from: the live one given, or the coded rules', with weights if he has a character. */
+export function answerFor(l: Look, d: Decision): Answer {
+  if (d.answer && Object.values(d.answer.probs).some((p) => p > 0)) return d.answer;
+  const r = ruleFactsOf(l, d);
+  return l.c.character ? weighedAnswer(r, leaningOf(l.c, l.c.character, l.world.t)) : rulesAnswer(r);
+}
+
+/** He counts her standing to cross him, once each time it comes on, and the end she rakes (V5). */
+function learn(l: Look): void {
+  const k = l.c.learnt, standing = !!(l.f.sheWillRake || l.f.sheRakes);
+  if (standing && !k.standing) k.crossings++;
+  k.standing = standing;
+  if (l.f.sheRakes) k.raked[l.f.sheRakes] = l.world.t;
+}
+
+/** What his strategy was chosen on: who held the gauge, his share out of action, whether half his powder was gone (V3); since when the gauge has been the other's. */
+interface Basis { gauge: Facts["gauge"]; out: number; halfSpent: boolean; flipped?: number }
+
+/** The gauge counts as won or lost once it has changed hands for this long (s): ships abeam pass it back and forth. ESTIMATE. */
+export const GAUGE_HELD = 120;
+
+function basisOf(l: Look): Basis {
+  const p = ensureGuns(l.v).powder;
+  return { gauge: l.f.gauge, out: harmOf(l.v).men / l.v.cls.complement, halfSpent: !!p && p.left <= p.issued / 2 };
+}
+
+/** A great change since his strategy was chosen: the gauge won or lost, a heavy part of his people out, half his powder gone (V3). */
+function greatChange(l: Look, b: Basis): boolean {
+  const now = basisOf(l);
+  const flipped = (b.gauge === "mine" && now.gauge === "hers") || (b.gauge === "hers" && now.gauge === "mine");
+  if (flipped) b.flipped ??= l.world.t; else delete b.flipped;
+  const gauge = b.flipped !== undefined && l.world.t - b.flipped >= GAUGE_HELD;
+  return gauge || now.out - b.out >= HEAVY.men || (now.halfSpent && !b.halfSpent);
 }
 
 /** Draw the choice from the answer's probabilities, with his own dice. */
@@ -238,13 +339,15 @@ export function drawChoice(world: World, v: Vessel, d: Decision, a: Answer): str
 /** Resolve the decision due: the answer given, or the coded rules'; drawn; acted on. */
 function resolve(l: Look): void {
   const c = l.c, d = c.pending!;
-  const answer = d.answer && Object.values(d.answer.probs).some((p) => p > 0) ? d.answer : codedAnswer(l, d);
+  const answer = answerFor(l, d);
   const chosen = drawChoice(l.world, l.v, d, answer);
   c.decided.push({ ...d, answer, chosen, by: answer.by });
   c.pending = null;
   if (d.about === "strategy") {
     c.strategy = chosen as Strategy;
-    raise(l, "plan", "start", planOptions(l.f), THINK_ALARM);
+    c.basis = basisOf(l);
+    // A strategy thought over again (V3) leaves the plan in hand: it chooses the beam of the plans to come.
+    if (!c.plan) raise(l, "plan", "start", planOptions(l.f), THINK_ALARM);
     return;
   }
   // Still the plan in hand: it goes on as it was, its clock of success and assumptions started again.
@@ -255,6 +358,7 @@ function resolve(l: Look): void {
     c.plan.since = l.world.t;
     c.plan.harm0 = harmOf(l.v);
   } else startPlan(l, chosen as PlanKind);
+  if (c.character) c.plan!.then = planOn(ruleFactsOf(l, d));
   c.nextReview = l.world.t + REVIEW_EVERY;
 }
 
@@ -298,6 +402,7 @@ export function commandShip(world: World, v: Vessel, _env: Env): Said[] {
   const l = lookOf(world, v, c);
   if (!l) return [];
   c.nextLook = world.t + LOOK_EVERY - DT / 2;
+  learn(l);
   if (l.f.range <= 0.5 * CABLE) c.fouls++;
   // Reflex: inside the limit, or about to be. He hauls off at once, and thinks again after.
   const closing = l.f.cpa.inSeconds > 0 && l.f.cpa.inSeconds < 60 && l.f.cpa.distance < TOO_CLOSE;
@@ -313,6 +418,8 @@ export function commandShip(world: World, v: Vessel, _env: Env): Said[] {
   if (c.pending && world.t + 1e-9 >= c.pending.due) resolve(l);
   if (!c.pending) {
     if (!c.strategy) raise(l, "strategy", "start", [...STRATEGIES], THINK_REVIEW);
+    // A captain who varies thinks his strategy over again on a great change (V3); a plain one keeps it.
+    else if (c.character && c.basis && greatChange(l, c.basis)) { c.basis = basisOf(l); raise(l, "strategy", "assumption", [...STRATEGIES], THINK_REVIEW); }
     else {
       const now = alarmsOf(l, c.status);
       const quiet = (w: Why) => w !== "raked" && world.t - (c.lastRaised[w] ?? -Infinity) < ALARM_QUIET;

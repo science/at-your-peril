@@ -114,8 +114,8 @@ export function heelAgainst(cls: ShipClass, heel: number, side: GunSide, range: 
 const ahead = (v: ShipSeen, s: number) => ({ x: v.x + v.east * s, y: v.y + v.north * s, heading: v.heading });
 
 /** The first rake dead reckoning foresees within the horizon, by `a` of `b`, and in how long (s); or null. */
-function foreseeRake(a: ShipSeen, b: ShipSeen): { rake: Rake; inSeconds: number } | null {
-  for (let s = FORESEE_STEP; s <= FORESEE_S; s += FORESEE_STEP) {
+function foreseeRake(a: ShipSeen, b: ShipSeen, horizon = FORESEE_S): { rake: Rake; inSeconds: number } | null {
+  for (let s = FORESEE_STEP; s <= horizon; s += FORESEE_STEP) {
     const r = rakeOf(ahead(a, s), ahead(b, s));
     if (r && rangeTo(ahead(a, s), ahead(b, s)) <= reachOf(a.cls).long) return { rake: r, inSeconds: s };
   }
@@ -158,10 +158,11 @@ export interface Facts {
 /** The side that bears on her now, or the side she would lie on were she brought abeam. */
 const sideToward = (me: ShipSeen, at: Pt): GunSide => sideBearing(me, at) ?? (relativeBearing(me, at) >= 0 ? "starboard" : "larboard");
 
-export function factsOf(me: ShipSeen, her: ShipSeen, wind: { from: number; kn: number }, _t: number): Facts {
+/** `foresee`: how far ahead (s) I look for her standing to cross my bow or stern (a captain's figure, V4). */
+export function factsOf(me: ShipSeen, her: ShipSeen, wind: { from: number; kn: number }, _t: number, foresee = FORESEE_S): Facts {
   const range = rangeTo(me, her);
   const cpa = closestApproach(me, her);
-  const iWill = foreseeRake(me, her), sheWill = foreseeRake(her, me);
+  const iWill = foreseeRake(me, her), sheWill = foreseeRake(her, me, foresee);
   return {
     range,
     band: bandOf(range, me.cls, her.cls),

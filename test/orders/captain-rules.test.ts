@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { captainOf, createCaptain, lookOf } from "../../src/orders/captain.ts";
 import { CABLE } from "../../src/core/units.ts";
-import { bestRange, codedAnswer, oddsOf, planOn, rangeFor, rulesAnswer, ruleFactsOf, strategyOn, wantsClose, type RuleFacts } from "../../src/orders/captain-rules.ts";
+import { bestRange, codedAnswer, DOCTRINE, oddsOf, planOn, rangeFor, reflexOn, rulesAnswer, ruleFactsOf, strategyOn, wantsClose, weighedAnswer, type Leaning, type RuleFacts } from "../../src/orders/captain-rules.ts";
 import { ours, stepWorld } from "../../src/orders/world.ts";
 import { APOLLO } from "../../src/ship/classes/apollo.ts";
 import { shamFight } from "./support.ts";
@@ -162,5 +162,86 @@ describe("going in to finish her (captain-by-the-labels.md, the user's choice 20
     expect(planOn(facts({ ...o, out: { mine: 0.06, hers: 0.1 } }))).toBe("engage-abeam");
     expect(planOn(facts({ ...o, band: "carronade", range: 2.5 * CABLE, out: { mine: 0.06, hers: 0.1 } }))).toBe("haul-off");
     expect(rangeFor({ odds: RANGER, temperament: "eager", reach: 1100, out: { mine: 0.06, hers: 0.1 } })).toBeCloseTo(3.5 * CABLE);
+  });
+});
+
+describe("the coded rules answer with weights (captain-by-the-labels.md, V2 and V3)", () => {
+  const PLAIN: Leaning = { doctrine: DOCTRINE, hold: 0, crossings: 0, raked: { bow: false, stern: false } };
+  const top = (probs: Record<string, number>) => Object.entries(probs).sort((a, b) => b[1] - a[1])[0]![0];
+  const total = (probs: Record<string, number>) => Object.values(probs).reduce((a, b) => a + b, 0);
+
+  it("the rules' choice carries about three in four; the other sound plans share the rest", () => {
+    const r = facts({ odds: CLOSER }); // a closer at long range: the rules say close
+    const a = weighedAnswer(r, PLAIN);
+    expect(a.by).toBe("rules");
+    expect(top(a.probs)).toBe(planOn(r));
+    expect(a.probs.close! / total(a.probs)).toBeCloseTo(0.75);
+    expect(a.probs["engage-abeam"]).toBeGreaterThan(0);
+  });
+
+  it("a ship that closes never stands off by choice (her raw crew can hardly hit at long range); one that keeps the range may close or stand off", () => {
+    expect(weighedAnswer(facts({ odds: CLOSER }), PLAIN).probs["stand-off"] ?? 0).toBe(0);
+    const ranger = weighedAnswer(facts({ odds: RANGER }), PLAIN); // the rules: engage abeam
+    expect(ranger.probs["engage-abeam"]! / total(ranger.probs)).toBeCloseTo(0.75);
+    expect(ranger.probs["stand-off"]).toBeGreaterThan(0);
+    expect(ranger.probs.close).toBeGreaterThan(0);
+  });
+
+  it("unsound options carry none: no weather-gauge plan, and no hauling off when he is unhurt and has no cause", () => {
+    const a = weighedAnswer(facts({ odds: CLOSER }), PLAIN);
+    expect(a.probs["weather-gauge"] ?? 0).toBe(0);
+    expect(a.probs["haul-off"] ?? 0).toBe(0);
+    const hurt = weighedAnswer(facts({ odds: CLOSER, out: { mine: 0.1, hers: 0.05 } }), PLAIN);
+    expect(hurt.probs["haul-off"]).toBeGreaterThan(0);
+  });
+
+  it("the reflexes are certain for every captain: too close, a raking chance, raked", () => {
+    const cases = [
+      facts({ band: "too-close", range: 0.5 * CABLE }),
+      facts({ iRake: true, options: ["close", "engage-abeam", "stand-off", "rake", "haul-off"] }),
+      facts({ sheWillRake: true, options: ["close", "engage-abeam", "stand-off", "bring-to-bear", "haul-off"] }),
+    ];
+    for (const r of cases) {
+      expect(reflexOn(r)).toBe(true);
+      expect(weighedAnswer(r, PLAIN)).toEqual(rulesAnswer(r));
+    }
+    expect(reflexOn(facts())).toBe(false);
+  });
+
+  it("his strategy varies too: the rules' choice three in four", () => {
+    const r = facts({ about: "strategy", why: "start", options: ["weather-gauge", "leeward", "close"], odds: CLOSER });
+    const a = weighedAnswer(r, PLAIN);
+    expect(a.probs.close! / total(a.probs)).toBeCloseTo(0.75);
+    expect(a.probs.leeward).toBeGreaterThan(0);
+  });
+
+  it("V3: on a routine review the plan in hand carries extra weight; on an alarm none", () => {
+    const held = facts({ odds: CLOSER, held: "engage-abeam" });
+    const review = weighedAnswer(held, { ...PLAIN, hold: 1 });
+    expect(top(review.probs)).toBe("engage-abeam");
+    const alarm = weighedAnswer({ ...held, why: "she-altered" }, { ...PLAIN, hold: 1 });
+    expect(top(alarm.probs)).toBe("close");
+  });
+
+  it("V3: the plan holds only while nothing has changed: once the rules choose otherwise than when he took it, it gains nothing", () => {
+    const held = facts({ odds: CLOSER, held: "engage-abeam" }); // the rules now say close
+    expect(top(weighedAnswer(held, { ...PLAIN, hold: 1, then: "close" }).probs)).toBe("engage-abeam"); // they said close then too
+    expect(top(weighedAnswer(held, { ...PLAIN, hold: 1, then: "engage-abeam" }).probs)).toBe("close"); // they have changed
+  });
+
+  it("V5: having watched her stand to cross him, he leans to keeping his broadside on her", () => {
+    const r = facts({ odds: CLOSER, out: { mine: 0.1, hers: 0.05 } }); // the rules: close; engaging abeam and hauling off share the rest
+    const once = weighedAnswer(r, PLAIN), thrice = weighedAnswer(r, { ...PLAIN, crossings: 3 });
+    expect(thrice.probs["engage-abeam"]! / total(thrice.probs)).toBeGreaterThan(once.probs["engage-abeam"]! / total(once.probs));
+    expect(thrice.probs.close! / total(thrice.probs)).toBeCloseTo(0.75); // the rules' choice keeps its share
+  });
+
+  it("V5: raked at the stern lately, he does not turn it to her by choice; raked at the bow, he does not close bows-on", () => {
+    const r = facts({ odds: CLOSER, out: { mine: 0.1, hers: 0.05 }, band: "close", range: 1.2 * CABLE }); // rules: engage-abeam
+    const stern = weighedAnswer(r, { ...PLAIN, raked: { bow: false, stern: true } });
+    expect(weighedAnswer(r, PLAIN).probs["haul-off"]).toBeGreaterThan(0);
+    expect(stern.probs["haul-off"] ?? 0).toBe(0);
+    const bow = weighedAnswer(r, { ...PLAIN, raked: { bow: true, stern: false } });
+    expect(bow.probs.close ?? 0).toBe(0);
   });
 });

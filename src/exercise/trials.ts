@@ -15,13 +15,13 @@ import { APOLLO } from "../ship/classes/apollo.ts";
 import { estimateWeatherliness, issueOrder } from "../orders/orders.ts";
 import { createOfficers } from "../orders/officers.ts";
 import { FIRST_CUTTER } from "../orders/boats.ts";
-import { addVessel, createWorld, removeVessel, stepWorld, type Vessel, type World, ours } from "../orders/world.ts";
+import { addVessel, createWorld, removeVessel, seedFor, stepWorld, type Vessel, type World, ours } from "../orders/world.ts";
 import type { Course } from "./course.ts";
 import { boardingExercise, courseExercise, engageExercise, leadingExercise, markExercise, stationExercise, type Berth, type Exercise } from "./exercise.ts";
 import { Rng } from "../core/rng.ts";
 import { THAMES } from "../ship/classes/thames.ts";
 import { RAW_CREW } from "../ship/types.ts";
-import { createCaptain } from "../orders/captain.ts";
+import { createCaptain, drawCharacter } from "../orders/captain.ts";
 import { beatToQuarters } from "../orders/quarters.ts";
 import { issuePowder } from "../orders/guns.ts";
 import { setGunTarget } from "../orders/firing.ts";
@@ -137,7 +137,9 @@ export function addEnemy(w: World, id: string, e: Berth): Vessel {
   const settled = ours(scratch);
   v.ship = { ...structuredClone(settled.ship), x: at.x, y: at.y, crew: { ...RAW_CREW } };
   v.crew = structuredClone(settled.crew);
-  v.officer = createCaptain(ours(w).id, { temperament: e.temperament, believes: "smart", fighting: false });
+  // His character is drawn for the game (V4) from the world's dice by name, drawing nothing from them.
+  const character = drawCharacter(new Rng(seedFor(w.rng, `${id}:character`)));
+  v.officer = createCaptain(ours(w).id, { temperament: e.temperament, believes: "smart", fighting: false, character });
   beatToQuarters(w, v);
   v.quarters!.readyAt = 0;
   issuePowder(w, SHAM_ROUNDS, true, v);

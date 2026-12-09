@@ -93,7 +93,7 @@ export function hold(w: World, seconds: number, o: { sea?: number; heel?: number
  * (two miles to windward unless told), heading `heading`, commanded by the coded captain. The wind
  * from the north, force 4 unless told. Neither ship has orders.
  */
-export function shamFight(opts: { seed?: number; x?: number; y?: number; heading?: number; speedKn?: number; windKn?: number; captain?: Partial<Pick<Captain, "temperament" | "believes">> } = {}): { w: World; circe: Vessel; captain: Captain } {
+export function shamFight(opts: { seed?: number; x?: number; y?: number; heading?: number; speedKn?: number; windKn?: number; captain?: Partial<Pick<Captain, "temperament" | "believes" | "character">> } = {}): { w: World; circe: Vessel; captain: Captain } {
   const w = createWorld({ cls: APOLLO, name: "Apollo", preset: "topsails", heading: 90, speedKn: 6, wind: { from: 0, kn: opts.windKn ?? 13.5 }, seed: opts.seed ?? 1, weatherliness: F5_WEATHERLINESS });
   const circe = addVessel(w, { id: "circe", cls: THAMES, name: "Circe", preset: "topsails", heading: opts.heading ?? 180, speedKn: opts.speedKn ?? 4, x: opts.x ?? 1500, y: opts.y ?? 3700, weatherliness: F5_WEATHERLINESS });
   circe.ship.crew = { ...RAW_CREW };

@@ -29,6 +29,16 @@ describe("his mind in the frame", () => {
     expect(Math.hypot(m.reckoning[0]!.x - ours(w).ship.x, m.reckoning[0]!.y - ours(w).ship.y)).toBeLessThan(1);
   });
 
+  it("carries his character and what he has learned of us, when he has one (captain-by-the-labels.md, V4 and V5)", () => {
+    const character = { doctrine: 0.75, range: 0.9, alarm: 70, think: 1.2, hold: 3 };
+    const { w } = shamFight({ captain: { character } });
+    sail(w, 30);
+    const m = ship(w, "circe").mind!;
+    expect(m.character).toEqual(character);
+    expect(m.learnt).toMatchObject({ crossings: expect.any(Number), foresee: 70 });
+    expect(ship(shamFight().w, "circe").mind!.character).toBeUndefined();
+  });
+
   it("is absent for our own ship, and for a ship with no captain", () => {
     const { w } = shamFight();
     sail(w, 5);

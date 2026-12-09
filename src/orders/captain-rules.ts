@@ -103,7 +103,8 @@ export function rangeFor(r: Ranging): number {
   if (finishing(r)) return 1.75 * CABLE;
   return r.temperament === "eager" ? ENGAGE_OUTSIDE : Math.min(5 * CABLE, 0.85 * r.reach);
 }
-export const bestRange = (l: Look): number => rangeFor({ odds: oddsOf(l), temperament: l.c.temperament, reach: reachOf(l.v.cls).long, out: outOf(l) });
+/** The range he means to fight at: the rules', by the figure of his character (V4). */
+export const bestRange = (l: Look): number => rangeFor({ odds: oddsOf(l), temperament: l.c.temperament, reach: reachOf(l.v.cls).long, out: outOf(l) }) * (l.c.character?.range ?? 1);
 
 /** The share of each company ruled out of action (`RuleFacts.out`). */
 function outOf(l: Look): RuleFacts["out"] {
@@ -129,15 +130,24 @@ export const GREAT_PART = 0.2;
  * he takes it; raked, he brings his broadside to bear. Rule 4 is `closes`; 5 and 6 follow from it.
  * The weather-gauge plan is never chosen: he keeps the gauge he holds by his strategy's beam.
  */
+/** Rule 1's condition: inside the half-cable limit, or about to be. */
+const tooClose = (r: RuleFacts): boolean => r.band === "too-close" || (r.cpa.inSeconds > 0 && r.cpa.inSeconds < 60 && r.cpa.distance < 0.75 * CABLE);
+/** Rule 2's: a raking chance, by what he sees or by why he was asked, with raking among his options. */
+const rakeChance = (r: RuleFacts): boolean => (r.iRake || r.iWillRake || r.why === "rake-chance") && r.options.includes("rake");
+/** Rule 3's: she rakes him, or will within the minute. */
+const beingRaked = (r: RuleFacts): boolean => r.sheRakes || r.sheWillRake || r.why === "raked";
+
+/** Whether one of rules 1 to 3, his reflexes, decides: certain for every captain (the user, 2026-12-08). */
+export const reflexOn = (r: RuleFacts): boolean => r.about === "plan" && (tooClose(r) || rakeChance(r) || beingRaked(r));
+
 export function planOn(r: RuleFacts): PlanKind {
   const pick = (...ps: PlanKind[]): PlanKind | null => ps.find((p) => r.options.includes(p)) ?? null;
-  const cpaClosing = r.cpa.inSeconds > 0 && r.cpa.inSeconds < 60 && r.cpa.distance < 0.75 * CABLE;
   // 1. Inside the half-cable limit, or about to be.
-  if (r.band === "too-close" || cpaClosing) return pick("haul-off") ?? "haul-off";
-  // 2. A raking chance, by what he sees or by why he was asked.
-  if (r.iRake || r.iWillRake || r.why === "rake-chance") { const p = pick("rake"); if (p) return p; }
+  if (tooClose(r)) return pick("haul-off") ?? "haul-off";
+  // 2. A raking chance.
+  if (rakeChance(r)) return "rake";
   // 3. She rakes him, or will within the minute.
-  if (r.sheRakes || r.sheWillRake || r.why === "raked") return pick("bring-to-bear", "haul-off") ?? "engage-abeam";
+  if (beingRaked(r)) return pick("bring-to-bear", "haul-off") ?? "engage-abeam";
   const within = r.band === "carronade" || r.band === "close";
   // 5. He closes: unless badly hurt with her hardly touched, when he hauls off rather than be beaten.
   if (closes(r)) {
@@ -162,3 +172,61 @@ export function rulesAnswer(r: RuleFacts): Answer {
 
 /** The coded rules' answer to a decision, from his look. */
 export const codedAnswer = (l: Look, d: Decision): Answer => rulesAnswer(ruleFactsOf(l, d));
+
+/** The weight on the rules' choice of strategy and plan, for a captain who varies (V2; the user: "about three in four, as a start"). */
+export const DOCTRINE = 0.75;
+/** How much more each time she has stood to cross him he leans to keeping his broadside on her (V5): ESTIMATE. */
+export const CROSSING_LEAN = 0.5;
+
+/** What bends a varying captain's answer from the rules' plain choice (V2, V3, V5). */
+export interface Leaning {
+  /** The weight on the rules' choice. */
+  doctrine: number;
+  /** The extra weight of the plan in hand, on a routine review (V3). */
+  hold: number;
+  /** How often she has stood to cross his bow or stern this fight (V5). */
+  crossings: number;
+  /** Raked lately at his bow or his stern (V5): he does not offer the same end by choice. */
+  raked: { bow: boolean; stern: boolean };
+  /** The rules' choice when the plan in hand was taken: while they still choose it, nothing has changed, and the plan holds (V3). */
+  then?: string;
+}
+
+/**
+ * The plans that are sound in the situation besides the rules' choice: closing or engaging abeam, and
+ * standing off only for a ship that keeps the range (a raw crew can hardly hit at long range: standing
+ * off, the Circe dragged fights past the time allowed); hauling off only with cause (hurt, or a ship
+ * that keeps the range within her carronades). Raking and bringing the broadside to bear belong to
+ * the reflexes; the weather-gauge plan is never chosen.
+ */
+function soundPlans(r: RuleFacts): string[] {
+  const within = r.band === "carronade" || r.band === "close";
+  const sound = closes(r) ? ["close", "engage-abeam"] : ["close", "engage-abeam", "stand-off"];
+  if (r.out.mine >= HEAVY.men || (!closes(r) && within)) sound.push("haul-off");
+  return sound.filter((o) => r.options.includes(o));
+}
+
+/**
+ * The coded rules' answer, with weights, for a captain who varies (captain-by-the-labels.md, V2): the
+ * rules' choice carries `doctrine`, the other sound options share the rest, more of it to keeping his
+ * broadside on her the more often she has stood to cross him (V5), none to turning to her an end she
+ * raked lately (V5). The reflexes stay certain. On a routine review the plan in hand gains `hold` (V3),
+ * unless the rules have come to choose otherwise since it was taken: that is cause to change it.
+ */
+export function weighedAnswer(r: RuleFacts, k: Leaning): Answer {
+  const plain = rulesAnswer(r);
+  if (reflexOn(r)) return plain;
+  const chosen = r.about === "strategy" ? strategyOn(r) : planOn(r);
+  const barred = (o: string) => (k.raked.stern && (o === "haul-off" || o === "stand-off")) || (k.raked.bow && o === "close");
+  const others = (r.about === "strategy" ? r.options : soundPlans(r)).filter((o) => o !== chosen && !barred(o));
+  const lean = (o: string) => (o === "engage-abeam" ? 1 + CROSSING_LEAN * k.crossings : 1);
+  const spread = others.reduce((t, o) => t + lean(o), 0);
+  const probs: Record<string, number> = Object.fromEntries(r.options.map((o) => [o, 0]));
+  probs[chosen] = others.length ? k.doctrine : 1;
+  for (const o of others) probs[o] = ((1 - k.doctrine) * lean(o)) / spread;
+  const unchanged = k.then === undefined || k.then === chosen;
+  if (r.about === "plan" && r.why === "review" && unchanged && r.held && r.options.includes(r.held)) probs[r.held] = (probs[r.held] ?? 0) + k.hold;
+  const total = Object.values(probs).reduce((t, p) => t + p, 0);
+  for (const o of Object.keys(probs)) probs[o] = probs[o]! / total;
+  return { probs, by: "rules" };
+}

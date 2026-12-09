@@ -49,6 +49,8 @@ export interface SideReport {
   plans: { kind: string; seconds: number }[];
   /** How often he took a plan other than the one in hand. */
   changes: number;
+  /** His routine reviews: how many kept the plan in hand, and how many changed it (captain-by-the-labels.md, V3). */
+  reviews: { held: number; changed: number };
   decisions: number;
   by: { rules: number; jev: number; claude: number };
   /** Looks inside the half cable his routines made (the foul guard). */
@@ -105,11 +107,13 @@ function sideOf(w: World, v: Vessel, commander: Commander, end: number): SideRep
     if (plans.length && plans[plans.length - 1]!.kind === d.chosen) plans[plans.length - 1]!.seconds += to - from;
     else { if (plans.length) changes++; plans.push({ kind: d.chosen, seconds: to - from }); }
   }
+  const reviews = { held: 0, changed: 0 };
+  planned.forEach((d, i) => { if (d.why === "review") reviews[i > 0 && planned[i - 1]!.chosen !== d.chosen ? "changed" : "held"]++; });
   const by = { rules: 0, jev: 0, claude: 0 };
   for (const d of decided) by[d.by]++;
   return {
     id: v.id, name: v.ship.name, commander, menOut: menOut(v), complement: v.cls.complement, dismounted: rulingsOf(v).dismounted.length,
-    powderSpent: powder ? powder.issued - powder.left : 0, plans: plans.map((p) => ({ ...p, seconds: Math.round(p.seconds) })), changes, decisions: decided.length, by,
+    powderSpent: powder ? powder.issued - powder.left : 0, plans: plans.map((p) => ({ ...p, seconds: Math.round(p.seconds) })), changes, reviews, decisions: decided.length, by,
     insideLooks: (c as Captain | null)?.fouls ?? 0,
   };
 }
