@@ -1,7 +1,7 @@
 /**
  * Calibrate a ship class's hull and rig coefficients so that steady sea trials match the targets.
  * Nelder–Mead over log-parameters. Run with:  npx tsx src/trials/calibrate.ts [class] [iterations]
- * (the class is `apollo` unless named: `cutter`, `thames`). Then copy the printed values into the class
+ * (the class is `apollo` unless named: any class in `CALIBRATIONS`). Then copy the printed values into the class
  * file (e.g. src/ship/classes/apollo.ts).
  */
 import type { ShipClass } from "../ship/types.ts";
@@ -67,12 +67,17 @@ export function evaluate(cls: ShipClass, targets: readonly Target[] = FRIGATE_TA
   return { score, rows };
 }
 
-/** What calibrating one class needs: her targets, the figures fitted with their bounds, and the speed each trial starts from. */
+/**
+ * A class's sea trials (docs/design/the-first-command.md, S3): her targets, the figures fitted with
+ * their bounds, the speed each trial starts from, and the wind and sail plan her polar is drawn for
+ * (`npm run trials -- <class>`). Every class in `SHIP_CLASSES` has one (test/trials/shipyard.test.ts).
+ */
 export interface CalibrationSpec {
   cls: ShipClass;
   targets: readonly Target[];
   params: Param[];
   startKn: number;
+  polar: { windKn: number; preset: string };
 }
 
 /**
@@ -93,9 +98,9 @@ export const CUTTER_PARAMS: Param[] = [
 ];
 
 export const CALIBRATIONS: Record<string, CalibrationSpec> = {
-  apollo: { cls: APOLLO, targets: FRIGATE_TARGETS, params: PARAMS, startKn: CALIBRATION_START_KN },
-  cutter: { cls: CUTTER, targets: CUTTER_TARGETS, params: CUTTER_PARAMS, startKn: 3 },
-  thames: { cls: THAMES, targets: THAMES_TARGETS, params: PARAMS, startKn: CALIBRATION_START_KN },
+  apollo: { cls: APOLLO, targets: FRIGATE_TARGETS, params: PARAMS, startKn: CALIBRATION_START_KN, polar: { windKn: 19, preset: "plain sail" } },
+  cutter: { cls: CUTTER, targets: CUTTER_TARGETS, params: CUTTER_PARAMS, startKn: 3, polar: { windKn: 13.5, preset: "both lugs" } },
+  thames: { cls: THAMES, targets: THAMES_TARGETS, params: PARAMS, startKn: CALIBRATION_START_KN, polar: { windKn: 19, preset: "plain sail" } },
 };
 
 function applyVector(spec: CalibrationSpec, base: ShipClass, x: number[]): ShipClass {
