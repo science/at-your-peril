@@ -54,11 +54,11 @@ export const VERB_KIND: Record<Verb, IntentKind> = {
   beat_to_quarters: "quarters", beat_retreat: "quarters", cast_loose_guns: "guns", run_out_guns: "guns", secure_guns: "guns", load_guns: "load",
   fire_as_they_bear: "fire", fire_broadside: "fire", aim_guns: "aim", cease_fire: "cease-fire", grapple: "grapple", cast_off_grapnels: "cast-off",
   boarders_away: "boarders", muster_boarders: "boarders", hoist_out_boat: "hoist", hoist_in_boat: "hoist", send_boat_away: "boat", recall_boat: "boat",
-  answer_signal: "signal", ask_repeat: "signal", ask_con: "ask", ask_intentions: "ask", ask_advice: "ask", make_of: "make-of",
+  answer_signal: "signal", ask_repeat: "signal", ask_con: "ask", ask_intentions: "ask", ask_advice: "ask", ask_signal: "ask", make_of: "make-of",
   shiver_sails: "trim-sail", fill_sails: "trim-sail", back_sails: "trim-sail", spill_sails: "trim-sail",
 };
 /** The verbs that are questions the officers answer: a question is sent up the tiers only when it is none of these. */
-const QUESTION_VERBS: readonly Verb[] = ["make_of", "ask_con", "ask_intentions", "ask_advice"];
+const QUESTION_VERBS: readonly Verb[] = ["make_of", "ask_con", "ask_intentions", "ask_advice", "ask_signal"];
 
 const SAY: Record<Verb, string> = {
   steer_course: "steer a course", alter_course: "alter course", luff: "luff", bear_away: "bear away", steady: "steady her",
@@ -72,6 +72,7 @@ const SAY: Record<Verb, string> = {
   muster_boarders: "muster the boarders", hoist_out_boat: "hoist out the boat", hoist_in_boat: "hoist in the boat", send_boat_away: "send the boat away",
   recall_boat: "recall the boat", answer_signal: "answer her signal", ask_repeat: "ask her to repeat it", make_of: "tell you what I make of her",
   ask_con: "tell you who has the helm", ask_intentions: "tell you what I intend", ask_advice: "tell you what I'd advise",
+  ask_signal: "tell you her last signal",
   shiver_sails: "shiver the topsails", fill_sails: "fill the sails", back_sails: "lay the yards aback", spill_sails: "spill the sails",
 };
 
@@ -369,6 +370,7 @@ function deckValues(verb: Verb, clause: string, ctx: ParseContext, ok: (i: Inten
     case "ask_con": return ok({ kind: "ask", about: "con" });
     case "ask_intentions": return ok({ kind: "ask", about: "intentions" });
     case "ask_advice": return ok({ kind: "ask", about: "advice" });
+    case "ask_signal": return ok({ kind: "ask", about: "signal" });
     case "under_way": {
       const tack = findSide(clause);
       return ok(tack ? { kind: "under-way", tack } : { kind: "under-way" });

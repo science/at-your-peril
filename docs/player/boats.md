@@ -7,7 +7,8 @@ In the game: `help boats` (or `help cutter`).
 Apollo carries six boats, stowed on her booms. The booms are the spare spars lashed amidships
 between the fore and main masts, and the boats sit on them in chocks (shaped wooden cradles),
 one inside another where they will nest. She has a launch, a barge, a pinnace, two cutters and
-a jolly boat. Only the first cutter is in use so far: a 25 ft clinker-built boat with eight oars
+a jolly boat. Only the first cutter is in use so far (so "her" and "the boat" in a boat order mean
+her): a 25 ft clinker-built boat with eight oars
 and two lug sails, and a crew of ten.
 
 You can hoist the cutter out, send her away under her own officer, recall her, and hoist her in
@@ -52,7 +53,7 @@ are passed again. About four and a quarter minutes, and then: "The cutter's stow
 
 ## Away the cutter
 
-- `away the cutter` (or `send the cutter away`, `away the cutter, lead us`).
+- `away the cutter` (or `send the cutter away`, `away the cutter, lead us`, `send her away`, `send the boat away`).
 
 She must be lying manned on her boat rope. A midshipman commands her. Still on the boat rope he
 hoists her two lugs, which takes about half a minute; when they draw he casts off, and you hear
@@ -143,7 +144,7 @@ helm with you and has the master keep her speed. He holds no distance from her: 
 
 ## Recall the cutter
 
-- `recall the cutter` (or `call the cutter back`).
+- `recall the cutter` (or `call the cutter back`, `call her back`, `recall the boat`).
 
 The recall is a signal like any other. Your signalmen hoist the cutter's own pendant (a long
 tapering flag that stands for her) over a weft (a flag tied in the middle so that it hangs in a

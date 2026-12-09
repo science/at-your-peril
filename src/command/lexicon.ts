@@ -365,6 +365,16 @@ const FRAMES: Frame[] = [
     read: nothing({ kind: "ask", about: "advice" }),
   },
   {
+    // The last signal read, said again by the signal midshipman (the user's UAT, 2026-12-08). Not "repeat the
+    // signal", which asks her to make it again.
+    verb: "ask",
+    phrases: [...["what is", "what's", "what was"].flatMap((w) => [`${w} the signal`, `${w} her signal`, `${w} her last signal`, `${w} the last signal`,
+      `${w} the cutter's signal`, `${w} the cutter signalling`, `${w} she signalling`]),
+      "what does the signal say", "what did the signal say", "what signal is flying", "what signal is that", "what signal was that",
+      "what did she signal", "what did the cutter signal", "read me the signal", "read me her signal"],
+    read: nothing({ kind: "ask", about: "signal" }),
+  },
+  {
     // Get her under way (under-way.md, U1): "get under way", "get her under way", "get us under way", and so on.
     verb: "under-way",
     phrases: [...["under way", "underway", "moving", "going", "sailing", "out of irons", "under command"].flatMap((w) => [`get ${w}`, `get her ${w}`, `get us ${w}`]),

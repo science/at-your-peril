@@ -23,7 +23,7 @@ const ROLES: Record<string, Role> = {
  * at the start (every-order-understood.md: the order goes to whoever carries it out). Other names
  * map to no particular role. The longer names come first, so that "master gunner" is not "master".
  */
-const ADDRESS = "(master gunner|gunnery officer|gunnery lieutenant|first lieutenant|officer of the watch|master|helmsman|quartermaster|lieutenant|gunner|boatswain|bosun|mr\\.? [a-z]+|mister [a-z]+)";
+const ADDRESS = "(master gunner|gunnery officer|gunnery lieutenant|first lieutenant|officer of the watch|signal midshipman|midshipman|master|helmsman|quartermaster|lieutenant|gunner|boatswain|bosun|mr\\.? [a-z]+|mister [a-z]+)";
 const LEADING = new RegExp(`^${ADDRESS}\\s*,\\s*`, "i");
 const TRAILING = new RegExp(`\\s*,\\s*${ADDRESS}\\s*[.!?]*$`, "i");
 const TOLD = new RegExp(`^(?:tell|order|have|ask|get|pass the word to)\\s+(?:the\\s+)?${ADDRESS}\\s+(?:to\\s+)?`, "i");

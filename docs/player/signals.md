@@ -8,8 +8,8 @@ A boat away from the ship cannot be hailed. She speaks to the ship with flags, a
 answers with flags. This page covers what the cutter signals, who aboard your ship deals with
 it, what they tell you, and what happens when her flags cannot be read.
 
-The orders are `answer it`, `repeat` and `recall the cutter`. Everything else on this page is
-what your people do and say without being told.
+The orders are `answer it`, `repeat` and `recall the cutter`, and the one question is `what was
+her signal?`. Everything else on this page is what your people do and say without being told.
 
 So far the signals belong to one exercise: the cutter sent away to lead the ship round a course
 (see [The ship's boats](boats.md), and [Follow the cutter](boat-ahead.md) for the exercise and
@@ -69,6 +69,13 @@ If the master is keeping station astern of her, or the officer of the watch is f
 motions, the ship turns where she turned without a word from you. If you are conning the ship
 yourself, the signal tells you which way she will turn and how far, and the executive tells you
 when.
+
+To hear a signal again, ask `what was her signal?` (or `what's the signal?`, `what did the
+cutter signal?`). The signal midshipman answers with the last one he read, its number, its words
+and the time: "The cutter's last signal, sir, at 08:34: number 34, alter course in succession,
+four points to larboard. She has turned." For an alteration he says whether her preparative is
+still up or she has turned. If a hoist is flying that he has not made out, he says so, and why
+if he has looked. Do not say `repeat the signal` for this: that asks the cutter to make it again.
 
 ## How far, and at what angle, a flag can be read
 

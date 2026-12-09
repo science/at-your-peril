@@ -5,7 +5,7 @@
  * captain knows them. A sequence ("wear, then steer south") becomes its orders in turn.
  */
 import { norm180, norm360 } from "../core/angles.ts";
-import type { Course, Directive, Intent } from "./directive.ts";
+import type { AskAbout, Course, Directive, Intent } from "./directive.ts";
 import type { OrderSpec } from "./types.ts";
 import { nextPlan, reefStep, type Refusal, type SailMap } from "../ship/plans.ts";
 import { isSet, presetSet, resolvePreset } from "../ship/ship.ts";
@@ -17,7 +17,7 @@ import type { StationPart, StationPosition } from "./directive.ts";
 import { CABLE } from "../core/units.ts";
 import { bearingTo, rangeTo } from "../core/relative.ts";
 
-export type Compiled = { specs: OrderSpec[] } | { belay: true } | { ask: "con" | "intentions" | "advice" } | { error: string };
+export type Compiled = { specs: OrderSpec[] } | { belay: true } | { ask: AskAbout } | { error: string };
 
 export function compileDirective(world: World, d: Directive): Compiled {
   if (d.intent.kind === "belay") return d.then ? { error: BELAY_IN_SEQUENCE } : { belay: true };

@@ -29,14 +29,14 @@ const SAILING_KINDS = ["steer", "full-and-by", "tack", "wear", "heave-to", "make
  */
 const DECK_KEYS = ["beat-to-quarters", "beat-retreat", "cast-loose-guns", "run-out-guns", "secure-guns", "load-guns", "fire-as-they-bear", "fire-broadside",
   "aim-guns", "cease-fire", "grapple", "cast-off-grapnels", "boarders-away", "muster-boarders", "hoist-out-boat", "hoist-in-boat", "send-boat-away",
-  "recall-boat", "answer-signal", "ask-repeat", "make-of", "shiver-sails", "fill-sails", "back-sails", "spill-sails", "ask-con", "ask-intentions", "ask-advice"] as const;
+  "recall-boat", "answer-signal", "ask-repeat", "make-of", "shiver-sails", "fill-sails", "back-sails", "spill-sails", "ask-con", "ask-intentions", "ask-advice", "ask-signal"] as const;
 type DeckModelKind = (typeof DECK_KEYS)[number];
 const DECK_MODEL_KINDS: Record<DeckModelKind, DeckKind | "ask"> = {
   "beat-to-quarters": "quarters", "beat-retreat": "quarters", "cast-loose-guns": "guns", "run-out-guns": "guns", "secure-guns": "guns", "load-guns": "load",
   "fire-as-they-bear": "fire", "fire-broadside": "fire", "aim-guns": "aim", "cease-fire": "cease-fire", grapple: "grapple", "cast-off-grapnels": "cast-off",
   "boarders-away": "boarders", "muster-boarders": "boarders", "hoist-out-boat": "hoist", "hoist-in-boat": "hoist", "send-boat-away": "boat", "recall-boat": "boat",
   "answer-signal": "signal", "ask-repeat": "signal", "make-of": "make-of", "shiver-sails": "trim-sail", "fill-sails": "trim-sail", "back-sails": "trim-sail",
-  "spill-sails": "trim-sail", "ask-con": "ask", "ask-intentions": "ask", "ask-advice": "ask",
+  "spill-sails": "trim-sail", "ask-con": "ask", "ask-intentions": "ask", "ask-advice": "ask", "ask-signal": "ask",
 };
 const KINDS = [...SAILING_KINDS, ...DECK_KEYS] as const;
 /** The order kind a model kind names: a sailing kind is its own, a deck kind the order it is one of. */
@@ -93,7 +93,7 @@ export const SYSTEM_PROMPT = `You interpret orders given by the captain of a Roy
 Return one of:
 - kind "directive": the captain gave one or more orders. Put them in "orders" in the sequence they are to be carried out ("tack, then make for No. 1" is two orders).
 - kind "clarify": the captain gave an order but left out something the officers need (which mark, what course, what sail), or it could mean two different orders. Set "clarify_about" to the order kind, and put the officer's short question in "words".
-- kind "no-order": the words are not one of the orders below: a question, a greeting or remark, an order NOT to do something, or an order of a kind not listed (attacking or engaging an enemy as a whole, the crew, meals). "Attack her" or "engage her" is a "no-order", even with a vessel in sight. Set "reason": "question" (a question, but not "what do you make of her?", which is the order "make-of", nor a question to the master about who has the helm, what he intends or what he would advise, which are "ask-con", "ask-intentions" and "ask-advice"), "greeting" (a greeting or remark), "negated" (an order not to do something), "not-an-order" (an order of a kind not listed), or "not-understood" (words you cannot make out). For every other kind, "reason" is "none".
+- kind "no-order": the words are not one of the orders below: a question, a greeting or remark, an order NOT to do something, or an order of a kind not listed (attacking or engaging an enemy as a whole, the crew, meals). "Attack her" or "engage her" is a "no-order", even with a vessel in sight. Set "reason": "question" (a question, but not "what do you make of her?", which is the order "make-of", nor a question to the master about who has the helm, what he intends or what he would advise, which are "ask-con", "ask-intentions" and "ask-advice", nor "what was her signal?", which is "ask-signal"), "greeting" (a greeting or remark), "negated" (an order not to do something), "not-an-order" (an order of a kind not listed), or "not-understood" (words you cannot make out). For every other kind, "reason" is "none".
 For a "clarify", put the officer's short question, in period voice, in "words". The officer knows nothing you are not told here: never state a fact about the ship, the wind, the sea, the enemy or the crew. For a "no-order", "words" is used only for a greeting: return it in kind, in a few words, and promise nothing; otherwise leave "words" empty.
 
 The order kinds and their fields (set every field not used to null, with_speed to false, and detail_words to ""):
@@ -134,7 +134,7 @@ The orders on deck, carried out alongside the helm and sail orders. For these, p
 - "hoist-out-boat", "hoist-in-boat", "send-boat-away" (send a boat in the water away under her officer), "recall-boat": the boat in detail_words.
 - "answer-signal" (answer a boat's signal), "ask-repeat" (ask her to repeat a signal).
 - "make-of": the captain asks what the officers make of a vessel, her bearing, distance, course or speed ("what do you make of the hoy?"); mark is the vessel's id ("her" is the vessel the situation says for "her").
-- "ask-con": the captain asks the master who has the helm and the sails, he or the master ("who has the helm?", "am I conning her or are you?"). "ask-intentions": he asks the master what he means to do next with the ship ("what are your intentions?", "how do you mean to go about it?"). "ask-advice": he asks the master what he would advise doing now ("what would you advise?", "what would serve?"). All are orders, answered at once.
+- "ask-con": the captain asks the master who has the helm and the sails, he or the master ("who has the helm?", "am I conning her or are you?"). "ask-intentions": he asks the master what he means to do next with the ship ("what are your intentions?", "how do you mean to go about it?"). "ask-advice": he asks the master what he would advise doing now ("what would you advise?", "what would serve?"). "ask-signal": he asks the signal midshipman what the last signal made to us was ("what was her signal?", "what did the cutter signal?"), not to have her make it again, which is "ask-repeat". All are orders, answered at once.
 - "shiver-sails", "fill-sails", "spill-sails" (every sail at once): the sails in detail_words. Spilling some sails and keeping others drawing ("spill everything but the topsails") names a sail plan: it is "make-sail".
 - "back-sails": brace yards aback, so the wind presses on the fore side of the sails, to check her way or stop her quickly, without heaving to. The topsails or yards named go in detail_words, one or several ("the main topsail", "the main and mizzen topsails"). With every sail named or none ("lay all aback", "all aback", "throw everything aback", "stop her with the yards aback") put "all" in detail_words. If the captain says it is to be done at once, now or this instant, or without first taking in sail, add "at once" to detail_words ("the main topsail, at once"; "all, at once").
 The guns fire only on a vessel or mark listed in the situation, never on our own boats: "fire the cutter" is a "no-order" (reason "not-an-order").
@@ -262,6 +262,7 @@ function deckIntent(o: Order): Intent | { missing: IntentKind } {
     case "ask-con": return { kind: "ask", about: "con" };
     case "ask-intentions": return { kind: "ask", about: "intentions" };
     case "ask-advice": return { kind: "ask", about: "advice" };
+    case "ask-signal": return { kind: "ask", about: "signal" };
   }
 }
 

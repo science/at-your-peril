@@ -60,9 +60,19 @@ const ANSWER_WORDS = ["answer it", "answer her", "answer her signal", "answer si
 const REPEAT_WORDS = ["repeat", "repeat it", "repeat signal", "ask her to repeat", "ask her to repeat it", "ask cutter to repeat", "ask cutter to repeat it", "make her repeat it",
   "have her repeat it", "ask for signal again", "ask her for signal again", "signal not understood", "make interrogative", "hoist interrogative"];
 
+/**
+ * "Her" and "the boat" for the one boat in use (the first cutter), in frames whose verb is a boat's
+ * alone: "send her away", "hoist the boat in", "call her back". Not in "out *", "get * out" and the
+ * like, where "her" would be the ship ("get her out of irons").
+ */
+const BOAT_PRONOUNS: Record<string, string> = { her: "first-cutter", boat: "first-cutter" };
+const PRONOUN_FRAMES = new Set(["hoist out *", "hoist * out", "hoist * in", "hoist in *", "hoist * aboard", "hoist * inboard", "recover *",
+  "away *", "send * away", "send away *", "send * ahead", "send * on ahead", "recall *", "call * back", "bring * back"]);
+
 /** "hoist the cutter out" (its words, without "the") → the cutter's id, if the words fit one of the frames. */
 function boatIn(said: string, frames: string[]): string | null {
   for (const [name, id] of Object.entries(BOAT_WORDS)) if (frames.some((f) => f.replace("*", name) === said)) return id;
+  for (const [name, id] of Object.entries(BOAT_PRONOUNS)) if (frames.some((f) => PRONOUN_FRAMES.has(f) && f.replace("*", name) === said)) return id;
   return null;
 }
 

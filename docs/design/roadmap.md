@@ -1,5 +1,13 @@
 # Roadmap after Milestone 1
 
+**Decided 2026-12-08 (the user): no working-up level is mandatory.** When this becomes a game,
+every training level of working up (the buoy trials, the hoy, following the cutter, the gunnery
+exercises and the sham fight) can be skipped: a player may go straight to the first commission
+and come back to them, or never play them. Nothing later may depend on a trial being passed,
+only on what the player chooses to learn there. Following the cutter stays a playable level,
+though the master can sail most of it for the captain once he is told to keep station on her
+(the user's UAT, 2026-12-08).
+
 **Revised 2026-12-04:** sea trials become one training level, "working up"
 (`working-up.md`): every task on one board, progress saved between sessions, grades, the Port
 Admiral's letters and, at the end, the Admiralty's letter that sends her to the Channel Fleet.

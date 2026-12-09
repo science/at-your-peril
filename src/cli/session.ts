@@ -17,9 +17,10 @@ import { carryOutBelay, readBelay, readBelayAnswer, type BelayAsk } from "./bela
 import { compileDirective } from "../orders/compile.ts";
 import type { GameEvent, World } from "../orders/world.ts";
 import type { OrderSpec } from "../orders/types.ts";
-import { describeEvent, duration, figureWords, FINDING_NAMES, inquiryQuestion, inquiryWords, progressReport, ROLE_NAMES, shipsTime, statusLine, underWayReply } from "../present/text.ts";
+import { describeEvent, duration, figureWords, FINDING_NAMES, inquiryQuestion, inquiryWords, lastSignalWords, progressReport, ROLE_NAMES, shipsTime, statusLine, underWayReply } from "../present/text.ts";
 import { figureWithOrder } from "../orders/tracked.ts";
 import { adviseCaptain, answerQuestion, closeInquiry, questionOrders, REPLY_KINDS, speakFreely, type ReplyKind } from "../orders/officers.ts";
+import { lastSignal } from "../orders/midshipman.ts";
 import { interpretReply, isSpeakFreely, replyOffline } from "../command/replies.ts";
 import type { JournalRow } from "./journal.ts";
 import { helpFor } from "./help.ts";
@@ -410,6 +411,7 @@ function run(s: Session, typed: string, given: Reply | undefined, escalate: bool
     if ("ask" in compiled) {
       note(s, { kind: "question" });
       if (compiled.ask === "advice") return [...deckSaid, advice(s)];
+      if (compiled.ask === "signal") return [...deckSaid, lastSignalWords(lastSignal(world))];
       return [...deckSaid, compiled.ask === "con" ? whoHasTheShip(world) : intentions(world)];
     }
     note(s, { kind: "order" });

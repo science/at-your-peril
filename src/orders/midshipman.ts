@@ -47,8 +47,9 @@ export interface Sighting {
   /** When he hailed it, and when the midshipman will have had his look. */
   noticedAt?: number;
   lookAt?: number;
-  /** Read, and whether only after a look that failed. */
+  /** Read, and whether only after a look that failed; and its number, read (said again if he is asked). */
   readAt?: number;
+  number?: number;
   late?: boolean;
   /** He has looked and cannot read it: why, as things stand now. */
   failed?: Unreadable;
@@ -113,6 +114,7 @@ export function stepMidshipman(world: World): GameEvent[] {
         const l = legible(world, v, me, GLASS);
         if (l.ok) {
           s.readAt = t;
+          s.number = h.number;
           s.late = s.failed !== undefined;
           delete s.failed;
           if (!answered(world, h)) makeHoist(world, me, { kind: "answer", answers: h, dice: v }); // unless the captain had it answered already
@@ -156,6 +158,29 @@ export function stepMidshipman(world: World): GameEvent[] {
     else if (m.blind?.vessel !== leader.id) m.blind = null;
   }
   return said;
+}
+
+/**
+ * What the signal midshipman knows of the last signal made to us, for "what was her signal?": none
+ * made; one flying that he has noticed and not made out (and why, if he has looked); or the last he
+ * read, with its number and when, and for an alteration whether she has hauled down the preparative.
+ */
+export type LastSignal =
+  | { state: "none" }
+  | { state: "unread"; name: string; why?: Unreadable }
+  | { state: "read"; name: string; number: number; words: string; at: number; turn?: "pending" | "done" };
+
+export function lastSignal(world: World): LastSignal {
+  const seen = world.officers.midshipman.sightings.filter((s) => s.noticedAt !== undefined);
+  const unread = seen.filter((s) => !s.done && s.readAt === undefined).at(-1);
+  if (unread) return { state: "unread", name: nameOf(world, unread.vessel), ...(unread.failed ? { why: unread.failed } : {}) };
+  const read = seen.filter((s) => s.readAt !== undefined && s.number !== undefined).sort((a, b) => a.readAt! - b.readAt!).at(-1);
+  if (!read) return { state: "none" };
+  const signal = signalFor(read.number!);
+  const v = world.ships.find((x) => x.id === read.vessel);
+  const h = v ? hoistsOf(v).find((x) => x.serial === read.serial) : undefined;
+  const turn = signal?.kind !== "alter-course" ? undefined : h?.executed !== undefined || !h || h.down !== undefined ? "done" as const : "pending" as const;
+  return { state: "read", name: nameOf(world, read.vessel), number: read.number!, words: signal ? signalWords(signal) : "not in the book", at: read.readAt!, ...(turn ? { turn } : {}) };
 }
 
 /** Whether her flags, edge-on to us, blow toward us (we lie down her apparent wind) or away. */

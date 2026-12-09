@@ -543,14 +543,14 @@ can hoist her out and in, send her away under her own officer, and recall her.
                               lee". She lies on her boat rope and goes where the ship goes
   hoist in the cutter         (or in cutter, get the cutter in), when she lies alongside. Four
                               stages, four and a quarter minutes: "The cutter's stowed, sir"
-  away the cutter             (or send the cutter away). Her midshipman makes sail, casts off and
+  away the cutter             (or send her away). Her midshipman makes sail, casts off and
                               sails a course you are not told: four reaches of three to five
                               cables, a signal a cable before each turn (help signals), then lies to
   keep station two cables astern of the cutter
                               the master follows in her wake and heaves to astern of her when
                               she lowers her sails. "follow her motions": the officer of the
                               watch has the helm instead, a little late (help station)
-  recall the cutter           (or call the cutter back). Her pendant over a weft goes up at the
+  recall the cutter           (or call her back). Her pendant over a weft goes up at the
                               main in 20 to 40 seconds. She answers, comes back to your lee side
                               and is hauled in on a line: "The cutter's alongside, sir, on her
                               boat rope". With over two knots of way on, the master offers to
@@ -602,8 +602,7 @@ What you hear:
                               10 to 30 seconds later. He hoists the answering pendant himself.
                               Answered, she turns at her point; if not, she stands on a minute
   Signal midshipman: The cutter's preparative is down, sir: she alters course.
-Under normal auto-pause only the reading stops the game; the preparative stops it too when
-you are conning her yourself. Aggressive auto-pause stops for all three.
+Normal auto-pause stops for the reading, and for the preparative only if you are conning.
 
 When he cannot read her flags he tells you, and why:
   - "her flags blow straight toward us" (or "away from us"). A flag streams down the wind its
@@ -614,6 +613,9 @@ When he cannot read her flags he tells you, and why:
   - If the flags come readable while they fly he reads them then: "Answered, though late."
   - With nothing flying, a minute where he could not read a hoist brings a warning: "Should
     the cutter signal now, sir, I could not read it".
+
+  what was her signal?        (or what's the signal?) the midshipman says the last one again: its
+                              number, its words and when he read it, and whether she has turned
 
 Your own signals to her:
   answer it                   hoist the answering pendant yourself, for a signal he cannot read
@@ -626,7 +628,7 @@ The recall (recall the cutter) is your signal to her: her pendant over a weft, a
     "The cutter answers our recall, sir."
   - Unanswered after a minute and a half, the midshipman tells you why she cannot read it.
 ${more("signals.md")}`,
-    examples: { commands: ["away the cutter", "answer it", "repeat", "recall the cutter", "status"], replies: [["yes", "yes"], ["no", "no"]] },
+    examples: { commands: ["away the cutter", "answer it", "repeat", "what was her signal?", "recall the cutter", "status"], replies: [["yes", "yes"], ["no", "no"]] },
   },
   {
     id: "follow", title: "Follow the cutter", aliases: ["boat-ahead", "ahead", "lead", "leading", "wake", "succession"],

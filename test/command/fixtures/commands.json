@@ -2568,6 +2568,38 @@
       ]
     },
     {
+      "id": "ask-signal",
+      "section": "questions",
+      "status": "active",
+      "canonical": "what was her signal?",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "ask",
+          "about": "signal"
+        }
+      },
+      "lexicon": [
+        "what's the signal?",
+        "what was the signal?",
+        "what was her signal?",
+        "what's her signal?",
+        "what was her last signal?",
+        "what does the signal say?",
+        "what signal is flying?",
+        "what's the cutter signalling?",
+        "midshipman, what was the signal?",
+        "read me the signal"
+      ],
+      "jev": [
+        "remind me what the cutter signalled",
+        "which signal did she make?"
+      ],
+      "model": [
+        "tell me again what the cutter's flags said, would you"
+      ]
+    },
+    {
       "id": "no-order",
       "section": "traps",
       "status": "active",
@@ -3366,7 +3398,10 @@
         "lower the cutter",
         "lower away the cutter",
         "get the cutter out",
-        "hoist the cutter over the side"
+        "hoist the cutter over the side",
+        "hoist the boat out",
+        "hoist out the boat",
+        "hoist her out"
       ],
       "jev": [
         "put the cutter in the water"
@@ -3392,7 +3427,11 @@
         "recover the cutter",
         "hoist the cutter aboard",
         "hoist the cutter inboard",
-        "get the cutter in"
+        "get the cutter in",
+        "hoist her in",
+        "hoist the boat in",
+        "recover the boat",
+        "hoist her aboard"
       ],
       "jev": [],
       "model": []
@@ -3434,7 +3473,11 @@
         "send the cutter away",
         "away the cutter, lead us",
         "send the cutter on ahead",
-        "the cutter lead us"
+        "the cutter lead us",
+        "send her away",
+        "send the boat away",
+        "away the boat",
+        "send her on ahead"
       ],
       "jev": [],
       "model": []
@@ -3456,7 +3499,11 @@
         "recall the cutter",
         "call the cutter back",
         "bring back the cutter",
-        "cutter, come back"
+        "cutter, come back",
+        "recall her",
+        "recall the boat",
+        "call her back",
+        "bring her back"
       ],
       "jev": [
         "signal the cutter to return to the ship"

@@ -21,6 +21,7 @@ import type { StationAt } from "../crew/station.ts";
 import { CABLE, toKnots } from "../core/units.ts";
 import type { OrderSpec } from "../orders/types.ts";
 import type { Con } from "../orders/con.ts";
+import type { LastSignal } from "../orders/midshipman.ts";
 import { handsWords, underWayAim } from "./con.ts";
 import type { FindingKind, Inquiry, OfficerRole, PointOfSail } from "../orders/officers.ts";
 import { isSet, presetSet, resolvePreset } from "../ship/ship.ts";
@@ -38,11 +39,17 @@ const WATCHES: [number, number, string][] = [
 ];
 const BELL_WORDS = ["", "one bell", "two bells", "three bells", "four bells", "five bells", "six bells", "seven bells", "eight bells"];
 
+/** "09:30". */
+export function clockTime(t: number): string {
+  const minutes = Math.floor(t / 60) + START_HOUR * 60;
+  return `${String(Math.floor(minutes / 60) % 24).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`;
+}
+
 /** "09:30, three bells in the forenoon watch". */
 export function shipsTime(t: number): string {
   const minutes = Math.floor(t / 60) + START_HOUR * 60;
   const h = Math.floor(minutes / 60) % 24, min = minutes % 60;
-  const clock = `${String(h).padStart(2, "0")}:${String(min).padStart(2, "0")}`;
+  const clock = clockTime(t);
   const dayMin = h * 60 + min;
   let i = WATCHES.findIndex(([a, b]) => dayMin >= a * 60 && dayMin < b * 60);
   let bells = Math.floor((dayMin - WATCHES[i]![0] * 60) / 30);
@@ -550,6 +557,19 @@ export const ROLE_NAMES: Record<OfficerRole, string> = {
   master: "Master", "officer-of-the-watch": "Officer of the watch", "first-lieutenant": "First lieutenant",
   "signal-midshipman": "Signal midshipman", lookout: "Lookout",
 };
+
+/** The signal midshipman's answer to "what was her signal?" (midshipman.ts, `lastSignal`). */
+export function lastSignalWords(ls: LastSignal): string {
+  const mid = `${ROLE_NAMES["signal-midshipman"]}: `;
+  switch (ls.state) {
+    case "none": return `${mid}No signal has been made to us, sir.`;
+    case "unread": return `${mid}${cap(ls.name)} has a signal flying, sir, but I have not made it out${ls.why ? `: ${unreadWords({ why: ls.why })}` : " yet"}.`;
+    case "read": {
+      const turn = ls.turn === "pending" ? " Her preparative is still up: she has not turned yet." : ls.turn === "done" ? " She has turned." : "";
+      return `${mid}${cap(ls.name)}'s last signal, sir, at ${clockTime(ls.at)}: number ${ls.number}, ${ls.words}.${turn}`;
+    }
+  }
+}
 
 /** Why a hoist cannot be read, in the midshipman's words (midshipman.ts: the facts of his matters). */
 function unreadWords(f: Record<string, string>): string {

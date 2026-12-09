@@ -56,6 +56,7 @@ export const VERB_OPTIONS = {
   ask_con: "Ask the sailing master who has the helm and who has the sails at this moment, the captain or the master: who is conning our own ship: 'who has the helm?', 'who has the con?', 'is the helm mine or yours?', 'who is steering her?'.",
   ask_intentions: "Ask the sailing master what he himself means to do next with our own ship, his plan or intentions: 'what are your intentions?', 'what do you intend?', 'what will you do next, master?'.",
   ask_advice: "Ask the sailing master what he would advise or recommend doing now, his counsel on how she lies: 'what would you advise?', 'what would serve?', 'what do you recommend, master?'.",
+  ask_signal: "Ask the signal midshipman to say again the last signal a boat or vessel made to us, what her flags said: 'what was her signal?', 'what's the signal?', 'what did the cutter signal?'. Not asking her to make it again.",
   make_of: "Ask the officers what they make of another vessel: how she bears, how far off, her course and speed: 'what do you make of the hoy?', 'how is the hoy getting on?', 'where away is she?'.",
   shiver_sails: "Shiver a topsail or the topsails: brace the yards so the wind spills from them and they lift, to check her way: 'shiver the main topsail', 'let the main topsail lift'.",
   fill_sails: "Fill sails that were shivered, spilled or aback, so they draw again: 'fill the sails', 'fill the main topsail', 'let her sails draw again'.",
