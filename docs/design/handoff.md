@@ -225,6 +225,9 @@ work" below, D7 to D11 in the log's entry of 2026-12-07.
 
 ## Waiting on the user
 
+- **Recalling the boat** (`recalling-the-boat.md`, proposed 2026-12-08): the go-ahead and its four
+  questions; and approval for the re-record of Jev and the model with "what was her signal?".
+
 - **Whether par should be hidden where it is shown today** (`course`, the master's words at the
   finish, the guide's page on the trials). The user said par "can be an undisclosed number for
   now"; nothing new discloses it, and what was there was left.
@@ -293,6 +296,23 @@ work" below, D7 to D11 in the log's entry of 2026-12-07.
   4. Step 2.1, `world.ship` → `world.ships[]`, is done (C1, 2026-12-05).
 
 ## Log (newest first)
+
+- **Built 2026-12-08 (following the cutter, from the user's UAT):** **The stops:** `SignalSeen`
+  and `RecallAnswered` are in `ROUTINE_EVENTS` (`src/orders/world.ts`); `SignalExecuted` carries
+  `kept: true` when our ship keeps station on that vessel (`src/orders/midshipman.ts`) and
+  `isRoutine` lets it pass then. Tests: `test/time/controller.test.ts`,
+  `test/orders/signal-stops.test.ts` (each signal stops once, at x1, the master keeping station).
+  **The question:** `ASK_ABOUT` in `src/orders/directive.ts` (one list for `ask`); `ask: signal`
+  in the lexicon (`src/command/lexicon.ts`), Jev's `ask_signal` (`jev.ts`, `decide.ts`), the
+  model's `ask-signal` (`model.ts`), the fixture group `ask-signal`; `lastSignal` in
+  `midshipman.ts` (a `Sighting` keeps the `number` it read), `lastSignalWords` and `clockTime` in
+  `src/present/text.ts`; test `test/cli/signal-question.test.ts`. "Midshipman," is an address
+  (`normalise.ts`). **The boat orders:** `BOAT_PRONOUNS` and `PRONOUN_FRAMES` in
+  `src/command/deck-lexicon.ts`. **Not done:** the live re-record of Jev and the model for the
+  new lines (waiting on the user's approval; offline the lexicon reads every new wording).
+  **Found:** the cutter, at the end of her course, waits silently for a recall the captain may not
+  know of; the plan is `recalling-the-boat.md` (proposed). The master hove to still lists "keep
+  station" as his order in force, and hove to under fourteen sails at seed 1 (not looked into).
 
 - **Built 2026-12-08 (the coded captain by the labels, `captain-by-the-labels.md`, L1 to L5):**
   its "As built" says how each step came out. **The rules:** `src/orders/captain-rules.ts` reads

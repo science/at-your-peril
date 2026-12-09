@@ -3,6 +3,24 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-08 (following the cutter: the user's UAT)
+
+- **A boat's signal stops normal play once, at the midshipman's reading.** The lookout's hail
+  and our recall answered are routine reports. The preparative coming down is routine while the
+  master or the officer of the watch keeps station on her, because they turn where she turned,
+  and still stops the game when the captain cons, because then it is the moment he acts on. The
+  user: "it interrupts 3 times on every flag but only the midshipman's info needs to pause".
+- **Following the cutter stays a playable level,** though the master sails most of it once told
+  to keep station on her. No balance pass to make the captain give the turns.
+- **No working-up level is mandatory** when this becomes a game (roadmap, top).
+- **"What was her signal?" is a question to the signal midshipman** (`ask: signal`), read by
+  every tier. "Repeat the signal" stays the interrogative to the cutter.
+- **"Her" and "the boat" mean the first cutter in the boat orders** whose verb is a boat's alone
+  ("send her away", "call her back"), not in "out *" or "get * out", where "her" is the ship.
+- **Recovering the boat is the period's already, once the recall is made** (the boat sails to the
+  lee side and is hauled in); what is missing is anyone telling the captain she waits for it. The
+  plan is `recalling-the-boat.md`, proposed.
+
 ## 2026-12-08 (the coded captain by the labels: L1 to L5 built)
 
 - **The coded rules follow the labelled corpus,** with one departure the user chose: a ship that

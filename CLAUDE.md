@@ -126,7 +126,9 @@ entry there, and here change only the line it changes.
   departure the user's "going in to finish her"; the coded Apollo wins 20 of 20 seeds; hauling off
   on the quarter, a broadside turned to her after 30 s unborne, buoys kept clear); next V1 to V5, a
   captain who varies and learns the player within a fight.
-- **Waiting on the user:** the hoy's intercept: the master's
+- **Waiting on the user:** recalling the boat (`recalling-the-boat.md`, proposed: the cutter is
+  said to wait for our recall, the first lieutenant offers to make it), and approval to re-record
+  Jev and the model with "what was her signal?". The hoy's intercept: the master's
   close work was rebuilt eleven ways (2026-12-08) and none landed; which of three ways on is
   the user's to choose (`the-smart-way.md`, "The close work: tried, and not landed"). Whether par should be hidden where it
   is shown today (the user, 2026-12-08: par "can be an undisclosed number for now"; nothing new
