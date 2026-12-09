@@ -300,10 +300,12 @@ and how fast it was going, so that what you do decides the result.
 - **Judging.** The clock runs from the start line until she is ruled beaten, inside the time
   allowed. If we are ruled beaten, or both ships fire away all their blank, the exercise is lost.
   The ships are not to close within half a cable: every closer approach is a foul, 15 minutes on
-  your time. Par is the master and first lieutenant's own fight on the same day, by the same coded
-  tactics her captain uses (with the better guns and people they keep the range, outside her
-  carronades, until she is clearly the worse hurt, then go in to finish her); a grade is lowered for losses half as many again as theirs, or for
-  using half as much powder again. The master's remark as she strikes gives the time, the men and
+  your time. No guns are shifted to the bow or stern ports for chasing: the Port Admiral wants to
+  see the ships fight with their broadsides, so neither ship can fire dead ahead or astern. Par is
+  the master and first lieutenant's own fight on the same day, by the same coded tactics her
+  captain uses (with the better guns and people they keep the range, outside her carronades,
+  until she is clearly the worse hurt, then go in to finish her); a grade is lowered for losses
+  half as many again as theirs, or for using half as much powder again. The master's remark as she strikes gives the time, the men and
   guns ruled out of action on both sides, and the rounds fired. `course` shows it all as it goes.
 - `beat the retreat` afterwards lifts every ruling: the men marked with red lead come up again,
   and the guns, sails and spars are as they were.

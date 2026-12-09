@@ -166,6 +166,7 @@ describe("the sham-fight trial", () => {
     expect(text).toMatch(/blank/);
     expect(text).toMatch(/umpire/);
     expect(text).toMatch(/half a cable/);
+    expect(text).toMatch(/No guns are to be shifted to the bow or stern ports.*broadsides/); // the user, 2026-12-08
     expect(text).toMatch(/Circe/);
   });
 });

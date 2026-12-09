@@ -388,6 +388,26 @@ Options for later (not scheduled):
     anchor; and heavy weather for the sea anchor. It sits with the sea area and the landfall of
     a commission (milestone 5), and shares its boat work with towing (`towing.md`).
 
+- **Bow and stern chasers, laid on the pitch (the user, 2026-12-08).** Not planned yet. Every gun
+  today is a broadside gun, training about 25° either side of the beam, so no ship can fire
+  ahead or astern. In the period a frigate in a chase shifted guns to ports at the bow (bridle
+  ports) and the stern (the stern windows of the cabins), and fired them along her length.
+  - **The guns:** which guns each class could shift, where to, how long it takes and how many
+    hands, wants a research note in `docs/references/` first; an arc about the bow or the stern in
+    place of the beam; the quarter bill for their crews.
+  - **Laying on the pitch:** a chase gun points along the ship, so it rises and falls with her
+    pitch, not her roll. The guns are now laid on the roll (`firing.ts`, `windowIn`, the moment
+    in the roll chosen); chasers need the pitch modelled in the sea state (`gunnery.md`, "Out of
+    scope": pitching) and the moment chosen in it, with its own error.
+  - **The rulings need nothing new:** shot already enters at the bow or stern and rakes
+    (`raking-fire.md`).
+  - **The coded captain:** using them in a chase, the chased ship firing astern as she hauls off
+    and the chaser firing ahead to cut up her rigging (the stern chase and the haul-off found in
+    `captain-by-the-labels.md`, As built, are where they would tell).
+  - **Not in the sham fight:** the Port Admiral's orders forbid chase guns, the service wanting
+    to see the ships fight with their broadsides (in the guide and the help today). They belong to
+    chases at sea: milestone 2 or after.
+
 - **An "ultra realism" setting (the user, 2026-12-04).** Period helm orders were given in the
   tiller's sense, even on ships steered by a wheel, until the 1930s: "starboard the helm" put the
   tiller to starboard, the rudder to port, and turned her head to port. That would confuse a

@@ -844,6 +844,7 @@ The rules of the exercise:
     inside the time allowed; lost if the umpires rule us beaten, or both ships fire away all their
     blank.
   - The ships are not to close within half a cable: each closer approach is a foul, 15 minutes.
+  - No chase guns: the broadsides alone are to be fought (her guns bear only abeam, as ours do).
   - Par is the master and first lieutenant's own fight on the same day: their time, their losses and
     their powder. A grade is lowered for losses half as many again as theirs, and for powder half
     as much again.

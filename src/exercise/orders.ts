@@ -150,6 +150,9 @@ export function trialOrders(world: World, ex = world.exercise): string[] {
   } else if (ex.kind === "engage") {
     terms.push(`Your time runs from crossing the start until she strikes${ex.limit !== null ? `, and is to be under ${allowedWords(ex.limit)}` : ""}.`);
     terms.push(`The ships are not to close within ${Math.abs(ex.engage.foul - CABLE / 2) < 1 ? "half a cable" : distanceWords(ex.engage.foul)} of each other: the umpires will count every closer approach a foul, adding ${PENALTY_PER_TOUCH / 60} minutes to your time.`);
+    // The user, 2026-12-08: no chase guns in the sham fight; the service would see the ships fight
+    // with their broadsides (chasers are on the roadmap, "Bow and stern chasers").
+    terms.push("No guns are to be shifted to the bow or stern ports for chasing: their Lordships would see the ships fight with their broadsides.");
     terms.push("Every ruling is lifted when your people are dismissed from quarters.");
   } else if (ex.kind === "lead") {
     terms.push(`Your time runs from the order to hoist her out until she is stowed again${ex.limit !== null ? `, and is to be under ${allowedWords(ex.limit)}` : ""}.`);
