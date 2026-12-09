@@ -163,6 +163,47 @@ Each step is a red test first, then the code, then `./scripts/test.sh check`, th
   hauls off when badly hurt).
 - **L7. The record.** The decision log, the handoff entry, "As built" here, and `CLAUDE.md`.
 
+## As built (2026-12-08): L1 to L5
+
+- **L1, as planned.** The rules read `RuleFacts` (made by `ruleFactsOf`); on the record they decide
+  exactly as before (a test plays a fight and compares every decision). The 364 labelled
+  situations are in `labelled.jsonl` with their facts, taken from the source at `ba93f74`: all 364
+  replayed there, and the rules on each record gave the choice recorded then. `situations.jsonl`
+  was regenerated from the present game, with no labels. `captain-corpus.ts score` prints the
+  agreement and each disagreement, grouped.
+- **L2 to L4, as planned:** 171 agreeing became 196 with L2 and 363 with L3 and L4, the one left
+  being the user's own block 6, as the prototype found.
+- **L5: what the matches showed, and what was mended.**
+  - *Hauling off* now opens the range on `openingCourse`, her held on his quarter where his guns
+    bear (straight away only inside the too-close margin). That alone took seed 3 from lost to won
+    and cut the dance: the Apollo's time hauling off over eight seeds fell from about an hour to 39
+    minutes.
+  - *The stern chase.* The sham fight demo (the player keeping station on her beam, two cables off)
+    at seed 4 fought fifty minutes with neither ship's broadside bearing: each kept station on the
+    other's beam. Engaging, a captain now turns his broadside to her after 30 seconds unborne
+    (`UNBORNE_S`), but not while closing bows-on until nearly at his range. She then rakes a player
+    who follows her dead astern, so the demo answers the master's raking warnings yes, as the guide
+    says.
+  - *The mark boat.* Par's fight, keeping station on the *Circe*'s beam, passed within 30 metres
+    of the mark boat, and our master warned of it (the first lieutenant's test of par's run). A
+    coded captain now keeps 60 metres clear of buoys and boats, looking four minutes ahead
+    (`clearHeading`): 87 metres in that fight, and nothing said.
+  - *The range a ranger keeps.* At five cables, over twenty seeds, the Apollo won 17 and fired away
+    all her blank in 3; at three and a half cables (`ENGAGE_OUTSIDE`, just outside carronade range)
+    17 won, 1 lost (ruled unmanageable: her wheel and two sets of braces), 2 unfinished; the old
+    closing rules won 20 of 20 in 49 minutes.
+  - *Going in to finish her* (the user's choice, 2026-12-08): a ship that keeps the range closes once
+    the enemy has a tenth of her people out and twice his share (`finishing`). Twenty of twenty won,
+    58 minutes on average, the Apollo losing 26 men and the *Circe* 77; the swapped pairing 19 of 20.
+    The rules then agree with 328 of the 364 labels: 35 where the Apollo kept the range against a
+    *Circe* already clearly the worse hurt. The floor in the labels test is 328.
+  - *Not mended:* a haul-off that the closer keeps pace with never opens the range (seed 1, about
+    ten minutes): a fighting withdrawal with his guns bearing, left as it is.
+- **L6, partly:** par is the coded fight and follows the rules; at seed 4 it is 50 minutes (it was 97
+  under the old rules). The demo test, the help's sham fight topic and the guide (how her captain
+  fights) are updated; `docs/review/matches-*.txt` rewritten. Test: the coded Apollo beats the
+  coded *Circe* at seeds 1 to 8 (`test/cli/match.test.ts`).
+
 ## A captain who cannot be learned by rote
 
 The user, 2026-12-08: a coded captain must not be one the player learns by trial and error and then
@@ -228,6 +269,9 @@ also be committed to a strategy and a plan, not re-choosing at random and failin
    in his choices of strategy and plan. The reflexes are certain for every captain: too close, he
    hauls off; she stands to cross his stern or bow with her broadside, he turns to avoid it or
    bring his own to bear. With that, the go-ahead to build.
+7. **Going in to finish her:** by the labels alone the coded Apollo lost or ran out of powder in a
+   few fights in twenty; the user chose to add the finishing rule (As built, L5) over keeping to
+   the labels exactly or going back to closing.
 
 ## Out of scope
 

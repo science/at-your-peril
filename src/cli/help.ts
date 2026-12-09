@@ -811,7 +811,8 @@ The Port Admiral's experiment, after the sham fight off Plymouth before the King
 HMS Circe, a 32-gun frigate with long 12-pounders, lies hove to two miles beyond a start line, to
 windward or to leeward by the day. As you cross the line she fills and comes on. Each ship has ten
 rounds of blank a gun, and an umpire aboard who rules on every shot by where it struck and how fast
-it was going. The second lieutenant has heard that her people are raw.
+it was going. The second lieutenant has heard that her people are raw: so she closes, and tries to
+cross your bow or stern to rake you (the master asks to turn to her: yes). Badly hurt she hauls off.
 
   beat to quarters                 six minutes to clear for action
   keep station on her lee beam, two cables off

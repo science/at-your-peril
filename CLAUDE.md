@@ -121,9 +121,11 @@ entry there, and here change only the line it changes.
   The normal way and the smart way (`the-smart-way.md`, the user's direction 2026-12-08): par is
   the master's run by the normal way, and `SMART_WAYS` (`src/exercise/ways.ts`) gives every trial
   a smart way that a test proves beats par, or the idea it is owed; four trials have one.
-  The coded captain by the labels (`captain-by-the-labels.md`, go-ahead 2026-12-08): the coded
-  rules rewritten to follow the labelled corpus (L1 to L7), and a captain who varies and learns the
-  player within a fight (V1 to V5).
+  The coded captain by the labels (`captain-by-the-labels.md`, go-ahead 2026-12-08): L1 to L5
+  built (the rules read `RuleFacts`; the labels in `labelled.jsonl`, 328 of 364 agreeing, the
+  departure the user's "going in to finish her"; the coded Apollo wins 20 of 20 seeds; hauling off
+  on the quarter, a broadside turned to her after 30 s unborne, buoys kept clear); next V1 to V5, a
+  captain who varies and learns the player within a fight.
 - **Waiting on the user:** the hoy's intercept: the master's
   close work was rebuilt eleven ways (2026-12-08) and none landed; which of three ways on is
   the user's to choose (`the-smart-way.md`, "The close work: tried, and not landed"). Whether par should be hidden where it

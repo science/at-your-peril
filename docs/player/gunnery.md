@@ -250,6 +250,14 @@ and how fast it was going, so that what you do decides the result.
   and Claude when Jev is unsure; while the game waits on Claude it says
   `[System alert: game paused, waiting for advanced AI decision-making]`. That mind is not yet
   calibrated against the game's own judges, so it may fight oddly.
+- **How her captain fights.** Her people are raw, so she closes, whether her captain is eager or
+  careful, to fight where even a raw crew can hardly miss. Close in she tries to cross your bow or
+  stern and rake you; the master asks to turn your broadside to her ("She's raking us across the
+  bow, sir! Shall we alter course eight points to starboard, sir?"), and `yes` does it. A ship
+  that follows dead astern of her, keeping station on her beam while she keeps station on yours, is
+  raked when she turns. Badly hurt (a fifth of her people out of action) with you hardly touched,
+  she hauls off with you on her quarter, her guns still bearing: go after her, or the clock runs on.
+  She keeps clear of the marks.
 - The second lieutenant comes aft as the orders are read: a prime seaman drinking with the
   *Circe*'s people learned that they are lubbers to a man. It is true: her gunnery is raw. You
   should outsail and outgun her, so long as you do not close where even they can hardly miss.
@@ -293,7 +301,8 @@ and how fast it was going, so that what you do decides the result.
   allowed. If we are ruled beaten, or both ships fire away all their blank, the exercise is lost.
   The ships are not to close within half a cable: every closer approach is a foul, 15 minutes on
   your time. Par is the master and first lieutenant's own fight on the same day, by the same coded
-  tactics her captain uses; a grade is lowered for losses half as many again as theirs, or for
+  tactics her captain uses (with the better guns and people they keep the range, outside her
+  carronades, until she is clearly the worse hurt, then go in to finish her); a grade is lowered for losses half as many again as theirs, or for
   using half as much powder again. The master's remark as she strikes gives the time, the men and
   guns ruled out of action on both sides, and the rounds fired. `course` shows it all as it goes.
 - `beat the retreat` afterwards lifts every ruling: the men marked with red lead come up again,

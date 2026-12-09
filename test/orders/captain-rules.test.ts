@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { captainOf, createCaptain, lookOf } from "../../src/orders/captain.ts";
 import { CABLE } from "../../src/core/units.ts";
-import { bestRange, codedAnswer, oddsOf, planOn, rulesAnswer, ruleFactsOf, strategyOn, wantsClose, type RuleFacts } from "../../src/orders/captain-rules.ts";
+import { bestRange, codedAnswer, oddsOf, planOn, rangeFor, rulesAnswer, ruleFactsOf, strategyOn, wantsClose, type RuleFacts } from "../../src/orders/captain-rules.ts";
 import { ours, stepWorld } from "../../src/orders/world.ts";
 import { APOLLO } from "../../src/ship/classes/apollo.ts";
 import { shamFight } from "./support.ts";
@@ -143,5 +143,24 @@ describe("his plan by the seven rules (captain-by-the-labels.md, L4)", () => {
     for (const odds of [CLOSER, RANGER]) for (const temperament of ["eager", "careful"] as const) {
       expect(planOn(facts({ options: ALL, odds, temperament, gauge: "hers", strategy: "weather-gauge" }))).not.toBe("weather-gauge");
     }
+  });
+});
+
+describe("going in to finish her (captain-by-the-labels.md, the user's choice 2026-12-08)", () => {
+  const ALL = ["close", "engage-abeam", "stand-off", "weather-gauge", "haul-off"];
+  const o = { options: ALL, odds: RANGER, strategy: "weather-gauge" as const };
+
+  it("a ship that keeps the range closes once she has a tenth of her people out and twice his share", () => {
+    expect(planOn(facts({ ...o, out: { mine: 0.04, hers: 0.1 } }))).toBe("close");
+    expect(planOn(facts({ ...o, temperament: "careful", out: { mine: 0, hers: 0.12 } }))).toBe("close");
+    expect(planOn(facts({ ...o, band: "carronade", range: 2.5 * CABLE, out: { mine: 0.04, hers: 0.1 } }))).toBe("engage-abeam");
+    expect(rangeFor({ odds: RANGER, temperament: "eager", reach: 1100, out: { mine: 0.04, hers: 0.1 } })).toBeCloseTo(1.75 * CABLE);
+  });
+
+  it("not before: under a tenth, or not twice as hurt as he is", () => {
+    expect(planOn(facts({ ...o, out: { mine: 0, hers: 0.08 } }))).toBe("engage-abeam");
+    expect(planOn(facts({ ...o, out: { mine: 0.06, hers: 0.1 } }))).toBe("engage-abeam");
+    expect(planOn(facts({ ...o, band: "carronade", range: 2.5 * CABLE, out: { mine: 0.06, hers: 0.1 } }))).toBe("haul-off");
+    expect(rangeFor({ odds: RANGER, temperament: "eager", reach: 1100, out: { mine: 0.06, hers: 0.1 } })).toBeCloseTo(3.5 * CABLE);
   });
 });

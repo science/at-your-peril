@@ -64,12 +64,23 @@ export function ruleFactsOf(l: Look, d: Pick<Decision, "about" | "why" | "option
     range: f.range, band: f.band, gauge: f.gauge, cpa: { inSeconds: f.cpa.inSeconds, distance: f.cpa.distance },
     iRake: !!f.iRake, iWillRake: !!f.iWillRake, sheRakes: !!f.sheRakes, sheWillRake: !!f.sheWillRake,
     odds: oddsOf(l), reach: reachOf(l.v.cls).long,
-    out: { mine: harmOf(l.v).men / l.v.cls.complement, hers: harmOf(l.enemy).men / l.enemy.cls.complement },
+    out: outOf(l),
   };
 }
 
 type Wants = Pick<RuleFacts, "odds">;
-type Ranging = Pick<RuleFacts, "odds" | "temperament" | "reach">;
+type Ranging = Pick<RuleFacts, "odds" | "temperament" | "reach"> & Partial<Pick<RuleFacts, "out">>;
+
+/** She has this share of her people out of action, and this many times his share: she is clearly the worse hurt. */
+export const FINISH_SHARE = 0.1, FINISH_RATIO = 2;
+
+/**
+ * He goes in to finish her (the user's choice, 2026-12-08): a ship that keeps the range closes once
+ * the enemy is clearly the worse hurt, her planking taking the worst of it (principle 3). Without it
+ * the coded Apollo, keeping the range, lost one fight in twenty and fired away all her blank in two;
+ * with it she won twenty of twenty, in 58 minutes on average.
+ */
+export const finishing = (r: Partial<Pick<RuleFacts, "out">>): boolean => !!r.out && r.out.hers >= FINISH_SHARE && r.out.hers >= FINISH_RATIO * r.out.mine;
 
 /**
  * Whether he means to fight close, by the odds at long range alone (captain-by-the-labels.md, L2):
@@ -89,9 +100,15 @@ export const ENGAGE_OUTSIDE = 3.5 * CABLE;
 /** The range he means to fight at (m): close in for a captain who wants it (nearer if eager), or long, within his long guns' reach. */
 export function rangeFor(r: Ranging): number {
   if (closes(r)) return r.temperament === "eager" ? 1.75 * CABLE : 3 * CABLE;
+  if (finishing(r)) return 1.75 * CABLE;
   return r.temperament === "eager" ? ENGAGE_OUTSIDE : Math.min(5 * CABLE, 0.85 * r.reach);
 }
-export const bestRange = (l: Look): number => rangeFor({ odds: oddsOf(l), temperament: l.c.temperament, reach: reachOf(l.v.cls).long });
+export const bestRange = (l: Look): number => rangeFor({ odds: oddsOf(l), temperament: l.c.temperament, reach: reachOf(l.v.cls).long, out: outOf(l) });
+
+/** The share of each company ruled out of action (`RuleFacts.out`). */
+function outOf(l: Look): RuleFacts["out"] {
+  return { mine: harmOf(l.v).men / l.v.cls.complement, hers: harmOf(l.enemy).men / l.enemy.cls.complement };
+}
 
 /**
  * His strategy (L3): close, if he means to fight close. Otherwise he keeps the weather gauge if he
@@ -127,7 +144,9 @@ export function planOn(r: RuleFacts): PlanKind {
     if (r.out.mine >= GREAT_PART && r.out.hers < HEAVY.men) return pick("haul-off", "engage-abeam") ?? "engage-abeam";
     return (within ? pick("engage-abeam", "close") : pick("close", "engage-abeam")) ?? "engage-abeam";
   }
-  // 6. He keeps the range: inside carronade range he opens it, unless she is nearly beaten and he can finish her.
+  // 6. He keeps the range, until she is clearly the worse hurt and he goes in to finish her; inside carronade
+  // range he opens it, unless she is nearly beaten.
+  if (finishing(r)) return (within ? pick("engage-abeam", "close") : pick("close", "engage-abeam")) ?? "engage-abeam";
   if (within) return (r.out.hers >= GREAT_PART ? pick("engage-abeam", "close") : pick("haul-off", "stand-off")) ?? "engage-abeam";
   return (r.temperament === "eager" ? pick("engage-abeam", "stand-off") : pick("stand-off", "engage-abeam")) ?? "engage-abeam";
 }

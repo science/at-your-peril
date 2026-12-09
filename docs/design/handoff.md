@@ -235,10 +235,10 @@ work" below, D7 to D11 in the log's entry of 2026-12-07.
 - **Keeping station's four defaults,** at the end of `keeping-station.md` (close with no rate or
   distance, separate with no distance, conned against match, make for a vessel as close).
 - **The wording of alongside by hand's new lines,** `docs/review/alongside-wording.txt` (not blocking).
-- **The opposing captain's corpus (P7's gate):** approval for the paid Jev run over its 372
-  situations (`LIVE_JEV=1 npx tsx src/cli/captain-corpus.ts jev`, 744 requests, a few cents), and
-  perhaps Claude over the ones Jev is unsure of (a few dollars); then `review` writes the close
-  calls to `docs/review/captain-labels.txt` for labelling. And the matches with the crews swapped
+- **The opposing captain's corpus (P7's gate):** labelled (364, in `labelled.jsonl`). Approval
+  for the paid Jev run over the labelled situations (`LIVE_JEV=1 npx tsx
+  src/cli/captain-corpus.ts jev`, 728 requests, a few cents), and perhaps Claude over the ones Jev
+  is unsure of (a few dollars), to compare their choices with the labels. And the matches with the crews swapped
   (`docs/review/matches-swapped.txt`): the smart *Circe* loses eight of eight, partly because
   "ruled beaten" is a share of each complement; and Claude Code's eleven games, all won careful
   or rash (`docs/review/claude-code-matches.md`): whether the sham fight should be harder, and how. Jev commands the *Circe* live
@@ -293,6 +293,29 @@ work" below, D7 to D11 in the log's entry of 2026-12-07.
   4. Step 2.1, `world.ship` → `world.ships[]`, is done (C1, 2026-12-05).
 
 ## Log (newest first)
+
+- **Built 2026-12-08 (the coded captain by the labels, `captain-by-the-labels.md`, L1 to L5):**
+  its "As built" says how each step came out. **The rules:** `src/orders/captain-rules.ts` reads
+  a plain record (`RuleFacts`, `ruleFactsOf`, `rulesAnswer`; `codedAnswer` is the two together);
+  `closes` (the odds at long range under 1), `strategyOn`, `planOn` (the seven rules),
+  `finishing` (the user's departure), `rangeFor` and `ENGAGE_OUTSIDE`. **The corpus:**
+  `test/fixtures/captain/labelled.jsonl` (the labels, with their facts, taken at ba93f74);
+  `situations.jsonl` regenerated, no labels; `captain-corpus.ts score`, `mergeLabelled`,
+  `withLabels`; `jev`, `claude` and `report` read the labelled file. **Tests:**
+  `test/orders/captain-rules.test.ts`, `test/cli/captain-labels.test.ts` (floor 328),
+  `test/cli/match.test.ts` (the coded Apollo wins seeds 1 to 8). **The routines**
+  (`src/orders/routines.ts`): hauling off on `openingCourse`; `broadsideOn` and `UNBORNE_S`
+  (`Plan.unborne`); `clearHeading`, `CLEAR_BY`, `CLEAR_AHEAD` (`Plan.clear`). **Found:**
+  - by the labels alone the coded Apollo loses or runs out of powder in a few fights in twenty
+    (the decision log, this date);
+  - "unmanageable" (the wheel and two sets of braces at once) decides most of the fights the
+    Apollo loses: a lottery that grows with the time under fire;
+  - two ships each keeping station on the other's beam can chase stern to stem with neither
+    bearing (the player's master and the coded captain both do it);
+  - a haul-off that the closer keeps pace with never opens the range: a fighting withdrawal
+    with guns bearing, left as it is (seed 1, about ten minutes).
+  **Next:** L6 and L7 are mostly done with this (par follows the rules; the demo, the help and the
+  guide); then V1 to V5.
 
 - **Built 2026-12-08 (under way, `under-way.md`, U1 to U7 and U8's help):** its "As built" says
   how each step came out. **The order:** `src/crew/under-way.ts` (`UnderWayTask` on

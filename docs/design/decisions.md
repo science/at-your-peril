@@ -3,6 +3,32 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-08 (the coded captain by the labels: L1 to L5 built)
+
+- **The coded rules follow the labelled corpus,** with one departure the user chose: a ship that
+  keeps the range goes in to finish the enemy once she is clearly the worse hurt (a tenth of her
+  people out of action, and twice his share). By the labels alone (363 of 364 agreeing) the coded
+  Apollo, keeping the range, won 17 of 20 seeded fights, lost one (ruled unmanageable) and fired
+  away all her blank in two; the old closing rules had won 20 of 20 in 49 minutes. With the
+  departure she wins 20 of 20 in 58 minutes, and the rules agree with 328 of the labels (the user:
+  "Add the finishing rule", over keeping to the labels exactly or going back to closing).
+- **An eager ship that keeps the range engages at three and a half cables,** just outside
+  carronade range: at five cables (the old stand-off range) the Apollo fired away her blank before
+  the *Circe* was beaten in three fights of twenty.
+- **The labels live in `labelled.jsonl` with the facts the rules read,** so they are scored
+  without replaying the fight they came from; the live corpus carries none (a label kept by a
+  situation's name lands on another situation once the game changes).
+- **Hauling off opens the range with her on the quarter,** guns bearing, not dead away (seed 3:
+  hauling off twice gave the *Circe* the Apollo's stern); straight away only inside the too-close
+  margin.
+- **Engaging, a captain turns his broadside to her after 30 s unborne,** within reach (the demo
+  at seed 4: the player keeping station on her beam and she on his chased stern to stem for fifty
+  minutes, neither bearing); not while closing bows-on until nearly at his range.
+- **A coded captain keeps 60 m clear of buoys and boats,** four minutes ahead (par's fight sailed
+  over the mark boat, and our master rightly warned of it).
+- **The sham fight demo answers the master's raking warnings yes,** as the guide tells a player
+  to; a player who follows her dead astern is raked when she turns.
+
 ## 2026-12-08 (under way: built, on the user's answers)
 
 - **A course ordered while she lies in irons hands the ship to the master to put her on it**

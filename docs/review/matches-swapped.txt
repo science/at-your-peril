@@ -1,45 +1,45 @@
 MATCHES: coded Apollo v coded Circe, crews swapped
 
 8 matches: the Circe ruled beaten 8, the Apollo 0; time 0, powder spent 0, unfinished 0
-men out of action on average: the Apollo 38, the Circe 75; fouls 0, touches 0
+men out of action on average: the Apollo 47, the Circe 69; fouls 0, touches 0
 
-Seed 1: coded Apollo v coded Circe, crews swapped: circe beaten at 08:34; fouls 0, touches 0
-  Apollo: 21 of 264 men out of action, 0 guns dismounted, 188 rounds fired; 11 decisions (rules 11, Jev 0, Claude 0), 1 changes of plan
-    plans: close 23m, engage-abeam 8m
-  Circe: 75 of 215 men out of action, 5 guns dismounted, 82 rounds fired; 15 decisions (rules 15, Jev 0, Claude 0), 1 changes of plan
-    plans: close 22m, engage-abeam 8m
-Seed 2: coded Apollo v coded Circe, crews swapped: circe beaten at 08:47; fouls 0, touches 0
-  Apollo: 52 of 264 men out of action, 3 guns dismounted, 213 rounds fired; 21 decisions (rules 21, Jev 0, Claude 0), 5 changes of plan
-    plans: close 21m, bring-to-bear 1m, close 5m, engage-abeam 11m, close 1m, engage-abeam 5m
-  Circe: 79 of 215 men out of action, 4 guns dismounted, 248 rounds fired; 19 decisions (rules 19, Jev 0, Claude 0), 4 changes of plan
-    plans: close 21m, engage-abeam 0m, rake 1m, close 5m, engage-abeam 17m
-Seed 3: coded Apollo v coded Circe, crews swapped: circe beaten at 09:10; fouls 0, touches 0
-  Apollo: 16 of 264 men out of action, 1 guns dismounted, 187 rounds fired; 30 decisions (rules 30, Jev 0, Claude 0), 9 changes of plan
-    plans: close 18m, bring-to-bear 2m, close 14m, rake 1m, close 7m, engage-abeam 2m, rake 3m, engage-abeam 0m, rake 3m, engage-abeam 17m
-  Circe: 77 of 215 men out of action, 7 guns dismounted, 171 rounds fired; 31 decisions (rules 31, Jev 0, Claude 0), 10 changes of plan
-    plans: close 18m, rake 2m, weather-gauge 14m, bring-to-bear 1m, weather-gauge 7m, engage-abeam 1m, bring-to-bear 2m, engage-abeam 0m, haul-off 2m, engage-abeam 8m, stand-off 10m
-Seed 4: coded Apollo v coded Circe, crews swapped: circe beaten at 08:58; fouls 0, touches 0
-  Apollo: 18 of 264 men out of action, 1 guns dismounted, 191 rounds fired; 27 decisions (rules 27, Jev 0, Claude 0), 7 changes of plan
-    plans: close 31m, engage-abeam 3m, bring-to-bear 2m, engage-abeam 15m, rake 1m, close 1m, engage-abeam 0m, rake 1m
-  Circe: 72 of 215 men out of action, 3 guns dismounted, 147 rounds fired; 25 decisions (rules 25, Jev 0, Claude 0), 9 changes of plan
-    plans: close 25m, engage-abeam 4m, weather-gauge 4m, engage-abeam 2m, rake 0m, engage-abeam 8m, stand-off 9m, bring-to-bear 1m, stand-off 2m, bring-to-bear 1m
-Seed 5: coded Apollo v coded Circe, crews swapped: circe beaten at 08:46; fouls 0, touches 0
-  Apollo: 63 of 264 men out of action, 3 guns dismounted, 254 rounds fired; 21 decisions (rules 21, Jev 0, Claude 0), 3 changes of plan
-    plans: close 23m, engage-abeam 15m, close 1m, engage-abeam 3m
-  Circe: 72 of 215 men out of action, 6 guns dismounted, 230 rounds fired; 21 decisions (rules 21, Jev 0, Claude 0), 3 changes of plan
-    plans: close 23m, engage-abeam 15m, close 1m, engage-abeam 3m
-Seed 6: coded Apollo v coded Circe, crews swapped: circe beaten at 08:37; fouls 0, touches 0
-  Apollo: 20 of 264 men out of action, 1 guns dismounted, 206 rounds fired; 13 decisions (rules 13, Jev 0, Claude 0), 3 changes of plan
-    plans: close 20m, rake 1m, close 2m, engage-abeam 10m
-  Circe: 78 of 215 men out of action, 3 guns dismounted, 125 rounds fired; 15 decisions (rules 15, Jev 0, Claude 0), 3 changes of plan
-    plans: close 20m, bring-to-bear 1m, close 2m, engage-abeam 10m
-Seed 7: coded Apollo v coded Circe, crews swapped: circe beaten at 08:42; fouls 0, touches 0
-  Apollo: 66 of 264 men out of action, 5 guns dismounted, 183 rounds fired; 23 decisions (rules 23, Jev 0, Claude 0), 6 changes of plan
-    plans: close 21m, bring-to-bear 1m, close 4m, engage-abeam 7m, rake 2m, close 1m, engage-abeam 4m
-  Circe: 75 of 215 men out of action, 1 guns dismounted, 235 rounds fired; 21 decisions (rules 21, Jev 0, Claude 0), 6 changes of plan
-    plans: close 21m, rake 1m, close 3m, engage-abeam 7m, bring-to-bear 1m, close 2m, engage-abeam 4m
-Seed 8: coded Apollo v coded Circe, crews swapped: circe beaten at 08:47; fouls 0, touches 0
-  Apollo: 51 of 264 men out of action, 2 guns dismounted, 223 rounds fired; 21 decisions (rules 21, Jev 0, Claude 0), 1 changes of plan
-    plans: close 24m, engage-abeam 20m
-  Circe: 73 of 215 men out of action, 5 guns dismounted, 290 rounds fired; 17 decisions (rules 17, Jev 0, Claude 0), 1 changes of plan
-    plans: close 24m, engage-abeam 20m
+Seed 1: coded Apollo v coded Circe, crews swapped: circe beaten at 08:42; fouls 0, touches 0
+  Apollo: 44 of 264 men out of action, 0 guns dismounted, 242 rounds fired; 14 decisions (rules 14, Jev 0, Claude 0), 1 changes of plan
+    plans: close 23m, engage-abeam 15m
+  Circe: 72 of 215 men out of action, 6 guns dismounted, 119 rounds fired; 17 decisions (rules 17, Jev 0, Claude 0), 1 changes of plan
+    plans: close 22m, engage-abeam 16m
+Seed 2: coded Apollo v coded Circe, crews swapped: circe beaten at 08:46; fouls 0, touches 0
+  Apollo: 65 of 264 men out of action, 4 guns dismounted, 220 rounds fired; 23 decisions (rules 23, Jev 0, Claude 0), 5 changes of plan
+    plans: close 14m, bring-to-bear 1m, close 12m, engage-abeam 9m, bring-to-bear 0m, engage-abeam 7m
+  Circe: 72 of 215 men out of action, 4 guns dismounted, 267 rounds fired; 19 decisions (rules 19, Jev 0, Claude 0), 3 changes of plan
+    plans: close 26m, engage-abeam 10m, rake 1m, engage-abeam 6m
+Seed 3: coded Apollo v coded Circe, crews swapped: circe beaten at 09:11; fouls 0, touches 0
+  Apollo: 7 of 264 men out of action, 0 guns dismounted, 311 rounds fired; 43 decisions (rules 43, Jev 0, Claude 0), 16 changes of plan
+    plans: close 18m, bring-to-bear 1m, close 0m, rake 0m, close 9m, rake 2m, close 5m, rake 2m, close 3m, rake 1m, bring-to-bear 4m, engage-abeam 1m, rake 1m, engage-abeam 12m, bring-to-bear 4m, engage-abeam 2m, rake 0m
+  Circe: 73 of 215 men out of action, 5 guns dismounted, 308 rounds fired; 39 decisions (rules 39, Jev 0, Claude 0), 17 changes of plan
+    plans: close 18m, rake 2m, bring-to-bear 1m, close 9m, bring-to-bear 1m, engage-abeam 4m, close 3m, bring-to-bear 1m, close 5m, bring-to-bear 1m, close 0m, rake 4m, engage-abeam 1m, bring-to-bear 1m, engage-abeam 4m, haul-off 8m, rake 6m, bring-to-bear 0m
+Seed 4: coded Apollo v coded Circe, crews swapped: circe beaten at 09:03; fouls 0, touches 0
+  Apollo: 13 of 264 men out of action, 1 guns dismounted, 218 rounds fired; 37 decisions (rules 37, Jev 0, Claude 0), 17 changes of plan
+    plans: close 25m, bring-to-bear 2m, engage-abeam 1m, rake 1m, close 5m, engage-abeam 0m, rake 0m, engage-abeam 2m, close 2m, rake 1m, close 4m, rake 1m, close 1m, rake 2m, close 2m, rake 4m, engage-abeam 4m, rake 0m
+  Circe: 41 of 215 men out of action, 3 guns dismounted, 217 rounds fired; 36 decisions (rules 36, Jev 0, Claude 0), 16 changes of plan
+    plans: close 25m, rake 2m, engage-abeam 1m, bring-to-bear 1m, close 4m, engage-abeam 1m, bring-to-bear 1m, close 4m, bring-to-bear 1m, close 4m, bring-to-bear 1m, close 1m, bring-to-bear 1m, close 3m, bring-to-bear 4m, engage-abeam 5m, bring-to-bear 0m
+Seed 5: coded Apollo v coded Circe, crews swapped: circe beaten at 08:43; fouls 0, touches 0
+  Apollo: 51 of 264 men out of action, 3 guns dismounted, 243 rounds fired; 18 decisions (rules 18, Jev 0, Claude 0), 1 changes of plan
+    plans: close 22m, engage-abeam 17m
+  Circe: 73 of 215 men out of action, 5 guns dismounted, 209 rounds fired; 18 decisions (rules 18, Jev 0, Claude 0), 1 changes of plan
+    plans: close 21m, engage-abeam 18m
+Seed 6: coded Apollo v coded Circe, crews swapped: circe beaten at 08:40; fouls 0, touches 0
+  Apollo: 39 of 264 men out of action, 2 guns dismounted, 215 rounds fired; 13 decisions (rules 13, Jev 0, Claude 0), 1 changes of plan
+    plans: close 21m, engage-abeam 15m
+  Circe: 75 of 215 men out of action, 5 guns dismounted, 131 rounds fired; 15 decisions (rules 15, Jev 0, Claude 0), 3 changes of plan
+    plans: close 22m, engage-abeam 4m, haul-off 5m, engage-abeam 6m
+Seed 7: coded Apollo v coded Circe, crews swapped: circe beaten at 08:48; fouls 0, touches 0
+  Apollo: 77 of 264 men out of action, 2 guns dismounted, 162 rounds fired; 23 decisions (rules 23, Jev 0, Claude 0), 5 changes of plan
+    plans: close 26m, engage-abeam 2m, bring-to-bear 0m, engage-abeam 4m, bring-to-bear 2m, engage-abeam 11m
+  Circe: 72 of 215 men out of action, 4 guns dismounted, 222 rounds fired; 20 decisions (rules 20, Jev 0, Claude 0), 3 changes of plan
+    plans: close 26m, engage-abeam 6m, rake 2m, engage-abeam 11m
+Seed 8: coded Apollo v coded Circe, crews swapped: circe beaten at 08:45; fouls 0, touches 0
+  Apollo: 81 of 264 men out of action, 5 guns dismounted, 177 rounds fired; 21 decisions (rules 21, Jev 0, Claude 0), 3 changes of plan
+    plans: close 23m, engage-abeam 15m, rake 1m, engage-abeam 3m
+  Circe: 74 of 215 men out of action, 6 guns dismounted, 275 rounds fired; 19 decisions (rules 19, Jev 0, Claude 0), 3 changes of plan
+    plans: close 22m, engage-abeam 15m, bring-to-bear 1m, engage-abeam 3m
