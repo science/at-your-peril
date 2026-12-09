@@ -86,6 +86,11 @@ export interface BoatOfficer {
   standOn?: number;
   /** His answering pendant for the ship's recall (a serial). */
   answer?: number;
+  /**
+   * When the captain ordered him back (s), by flag or hail: from then she is meant to be close to the
+   * ship, whether or not he has read it yet (recalling-the-boat.md, R6).
+   */
+  recalled?: number;
   /** The ship's recall as he has seen it flying: its serial, and when he will have had his look at it with the glass (s). */
   recall?: { serial: number; lookAt: number };
   /** The ship's interrogative likewise, and whether he has done with it. */
@@ -100,7 +105,8 @@ export interface BoatOfficer {
 export type Said = Omit<GameEvent, "t">;
 
 export type AwayAnswer = { ok: true } | { ok: false; why: "not afloat" | "in hand" | "stove" | "away" | "hauling in" };
-export type RecallAnswer = { ok: true } | { ok: false; why: "not away" | "returning" | "hoisted" };
+/** `hailed`: she was within hail, called back by speaking trumpet, and has answered (recalling-the-boat.md, R4). */
+export type RecallAnswer = { ok: true; hailed?: true } | { ok: false; why: "not away" | "returning" | "hoisted" };
 
 /** The reaching band: how far off the wind every leg lies (deg). ships-boats.md: she is at her best on a reach. */
 const BAND: [number, number] = [70, 140];
@@ -145,6 +151,11 @@ const SHAKE_OUT_UNDER = 2;
  */
 const HEAVE = 25;
 const HEAVE_SPEED = 1.5;
+/**
+ * Within this of the ship (m) she is hailed by speaking trumpet instead of signalled to, and answers at once:
+ * a cable, cautious for a trumpet in force 3 or 4 (recalling-the-boat.md, R4; the project's estimate).
+ */
+export const HAIL = CABLE;
 /**
  * The way he allows himself (m/s over the ship's) by the distance still to go: this much at his place, and
  * more by this factor for each metre further off. With her sheets flying a boat's way falls off by about
@@ -355,6 +366,12 @@ export function recallBoat(world: World, id: string = FIRST_CUTTER): RecallAnswe
     return { ok: true };
   }
   if (hoistsOf(ours(world)).some((h) => h.kind === "recall" && h.down === undefined)) return { ok: false, why: "hoisted" };
+  o.recalled = world.t;
+  const me = ours(world).ship;
+  if (Math.hypot(boat.ship.x - me.x, boat.ship.y - me.y) <= HAIL) {
+    obeyRecall(world, boat, o, null);
+    return { ok: true, hailed: true };
+  }
   makeHoist(world, ours(world), { kind: "recall", dice: boat });
   return { ok: true };
 }
@@ -376,13 +393,18 @@ function repeatSignal(world: World, boat: Vessel, o: BoatOfficer): void {
   } else if (last.down !== undefined) makeHoist(world, boat, { kind: "signal", number: last.number!, repeat: true });
 }
 
-/** He has seen the recall: his answering pendant goes up, his own signal comes down, and he comes back. */
-function obeyRecall(world: World, boat: Vessel, o: BoatOfficer, recall: Hoist): void {
-  o.answer = makeHoist(world, boat, { kind: "answer", answers: recall }).serial;
+/**
+ * He has seen the recall, or been hailed (`recall` null): his answering pendant goes up for a flag, his own
+ * signal comes down, and he comes back. Lying already within a heaving line's throw of her lee side, he
+ * makes no sail: a line is hove to him and he is hauled in (recalling-the-boat.md, R5).
+ */
+function obeyRecall(world: World, boat: Vessel, o: BoatOfficer, recall: Hoist | null): void {
+  if (recall) o.answer = makeHoist(world, boat, { kind: "answer", answers: recall }).serial;
   for (const h of hoistsOf(boat)) if (h.kind === "signal") haulDown(world, h);
   delete o.signal;
   delete o.reached;
   delete o.recall;
+  if (inReachOfALine(world, boat)) { takeLine(world, boat); return; }
   if (o.duty === "lying-to") setSail(world, boat, o.plan);
   o.duty = "returning";
   o.since = world.t;
@@ -393,10 +415,41 @@ function obeyRecall(world: World, boat: Vessel, o: BoatOfficer, recall: Hoist): 
   boat.crew.route = null;
 }
 
-/** Whether a boat away from the ship is meant to be close to her just now: shoving off, or coming back. */
+/** Whether a boat away from the ship is meant to be close to her just now: shoving off, recalled, or coming back. */
 export function meantClose(v: Vessel): boolean {
   const o = boatOfficerOf(v);
-  return !!o && (!o.clear || o.duty === "returning");
+  return !!o && (!o.clear || o.recalled !== undefined || o.duty === "returning");
+}
+
+/** Where she lies from the ship, for coming alongside: her body axes, the ship's lee side, and her place under it. */
+function besideHer(world: World, boat: Vessel, prefer?: WayIn) {
+  const me = ours(world), { lee, shipTwa } = lying(world); // from the mean wind: a gust that veers must not move his marks
+  const marks = alongsideMarks(me.cls.hull.beam / 2 + boat.cls.hull.beam / 2, lee, shipTwa, prefer);
+  return { b: worldToBody(me.ship, boat.ship), lee, marks, half: me.cls.hull.lwl / 2, beam: me.cls.hull.beam / 2 };
+}
+
+/**
+ * Whether she lies where a line can be hove to her as she is: under the lee, clear of the side by no more
+ * than a heaving line's throw, abreast of the hull between stem and stern, nearly still beside her, and the
+ * ship with no more way on than a boat may come alongside at.
+ */
+function inReachOfALine(world: World, boat: Vessel): boolean {
+  const me = ours(world), { b, lee, half, beam } = besideHer(world, boat);
+  const out = b.y * lee, clear = out - beam - boat.cls.hull.beam / 2;
+  const mine = groundVelocity(boat.ship, world.current), hers = groundVelocity(me.ship, world.current);
+  const over = Math.hypot(mine.east - hers.east, mine.north - hers.north);
+  return clear > 0 && clear <= HEAVE && Math.abs(b.x) <= half && over < HEAVE_SPEED && toKnots(Math.abs(me.ship.u)) <= TOO_MUCH_WAY;
+}
+
+/** The line is hove and caught: she is hauled in from where she lies to her place, and her sails come down. */
+function takeLine(world: World, boat: Vessel, prefer?: WayIn): void {
+  const me = ours(world), { b, marks } = besideHer(world, boat, prefer);
+  me.boatRope = { vessel: boat.id, x: b.x, y: b.y, to: marks.place, yaw: norm180(boat.ship.heading - me.ship.heading) };
+  boat.officer = null;
+  boat.crew.manoeuvre = null;
+  boat.crew.route = null;
+  for (const g of TRIM_GROUPS) boat.ship.trim[g].mode = "auto";
+  setSail(world, boat, "bare poles");
 }
 
 /** One step of the officer's command, before his boat is stepped. What he reports is for the captain. */
@@ -584,13 +637,7 @@ function comeAlongside(world: World, boat: Vessel, o: BoatOfficer, env: Env): Sa
   const closing = r > 0 ? -(dx * ve + dy * vn) / r : 0;
 
   if (o.runIn && toPlace < HEAVE && out > beam + 1 && over < HEAVE_SPEED) {
-    // The line is hove and caught: she is hauled in from where she lies, and her sails come down.
-    me.boatRope = { vessel: boat.id, x: b.x, y: b.y, to: place, yaw: norm180(boat.ship.heading - T.heading) };
-    boat.officer = null;
-    boat.crew.manoeuvre = null;
-    boat.crew.route = null;
-    for (const g of TRIM_GROUPS) boat.ship.trim[g].mode = "auto";
-    setSail(world, boat, "bare poles");
+    takeLine(world, boat, o.wayIn);
     return said;
   }
 

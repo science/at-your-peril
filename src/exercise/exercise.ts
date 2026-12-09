@@ -249,6 +249,12 @@ export type ExerciseEvent = CourseEvent | ({ t: number } & (
 /** Relative speeds (knots) that part a gentle touch from a firm one, and a firm one from a hard blow (docs/references/hulk-drift-and-boarding.md). */
 export const GENTLE_KN = 0.5, HARD_KN = 1.5;
 
+/**
+ * A contact with a vessel begun this step: its closing speed (kn), and whether she was meant to be close
+ * (laid aboard, kept station on, our boat recalled: `meantVessels` in orders/world.ts).
+ */
+export interface Blow { object: string; speedKn: number; meant?: boolean }
+
 export function courseExercise(trial: string, title: string, course: Course, parSail = "plain sail"): Exercise {
   return { trial, title, par: null, parSail, limit: null, expired: false, result: null, kind: "course", course, progress: createProgress() };
 }
@@ -332,7 +338,7 @@ export function crossesExerciseStart(ex: Exercise, objects: readonly SeaObject[]
 }
 
 /** One step: her track from p0 to p1, her speed through the water, and the objects she began touching. */
-export function stepExercise(ex: Exercise, objects: readonly SeaObject[], p0: Pt, p1: Pt, speed: number, dt: number, t: number, touched: string[], blows: readonly { object: string; speedKn: number }[] = [], boat: BoatSeen | null = null, guns: GunnerySeen | null = null, engage: EngageSeen | null = null): ExerciseEvent[] {
+export function stepExercise(ex: Exercise, objects: readonly SeaObject[], p0: Pt, p1: Pt, speed: number, dt: number, t: number, touched: string[], blows: readonly Blow[] = [], boat: BoatSeen | null = null, guns: GunnerySeen | null = null, engage: EngageSeen | null = null): ExerciseEvent[] {
   const events = judge(ex, objects, p0, p1, speed, dt, t, touched, blows, boat, guns, engage);
   const p = ex.progress;
   for (const e of events) if (e.type === "ExerciseFailed") ex.result = unfinishedResult(ex, e.why);
@@ -349,7 +355,7 @@ export function stepExercise(ex: Exercise, objects: readonly SeaObject[], p0: Pt
   return events;
 }
 
-function judge(ex: Exercise, objects: readonly SeaObject[], p0: Pt, p1: Pt, speed: number, dt: number, t: number, touched: string[], blows: readonly { object: string; speedKn: number }[], boat: BoatSeen | null, guns: GunnerySeen | null, engage: EngageSeen | null): ExerciseEvent[] {
+function judge(ex: Exercise, objects: readonly SeaObject[], p0: Pt, p1: Pt, speed: number, dt: number, t: number, touched: string[], blows: readonly Blow[], boat: BoatSeen | null, guns: GunnerySeen | null, engage: EngageSeen | null): ExerciseEvent[] {
   const events: ExerciseEvent[] = [];
   const p = ex.progress;
   if (p.started && !p.finished && !(ex.kind === "lead" && ex.progress.lost)) {
@@ -480,7 +486,7 @@ function judgeEngage(ex: Exercise & { kind: "engage" }, objects: readonly SeaObj
 }
 
 /** Following the boat, one step: the clock, her wake and the ship's station on it, her turns and signals, blows, and the finish. */
-function judgeLead(l: Leading, p: LeadingProgress, ship: Pt, dt: number, t: number, blows: readonly { object: string; speedKn: number }[], boat: BoatSeen | null): ExerciseEvent[] {
+function judgeLead(l: Leading, p: LeadingProgress, ship: Pt, dt: number, t: number, blows: readonly Blow[], boat: BoatSeen | null): ExerciseEvent[] {
   const events: ExerciseEvent[] = [];
   if (!boat || boat.id !== l.boat || p.finished || p.lost) return events;
   const did = (h: BoatHappening) => boat.happened.includes(h);
@@ -499,9 +505,11 @@ function judgeLead(l: Leading, p: LeadingProgress, ship: Pt, dt: number, t: numb
   if (did("away") && p.awayT === null) p.awayT = t;
   if (did("hoisting-in") && p.inT === null) p.inT = t;
   if (boat.signals.length) p.signals = boat.signals.map((s) => ({ ...s }));
-  // Running foul of her while she is away: on her boat rope alongside she is meant to touch.
+  // Running foul of her while she is away: on her boat rope alongside she is meant to touch, and once
+  // recalled she is meant to be close, so that only a hard blow is a fouling (recalling-the-boat.md, R6).
   for (const b of blows) {
     if (b.object !== l.boat || !boat.at) continue;
+    if (b.meant && b.speedKn <= HARD_KN) continue;
     p.blows++;
     p.touches++;
     p.penalties += PENALTY_PER_TOUCH;

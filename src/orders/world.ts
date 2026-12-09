@@ -423,7 +423,7 @@ export function stepWorld(world: World): GameEvent[] {
   }
   if (world.exercise) {
     // How hard a blow is: the closing speed straight into her side, not the hulls sliding past each other.
-    const blows = started.map((e) => ({ object: String(e.data!.object), speedKn: Number(e.data!.closingKn ?? e.data!.speedKn) }));
+    const blows = started.map((e) => ({ object: String(e.data!.object), speedKn: Number(e.data!.closingKn ?? e.data!.speedKn), ...(e.data!.meant ? { meant: true } : {}) }));
     const boat = world.exercise.kind === "lead" ? boatSeen(world, events, world.exercise.leading.boat) : null;
     const guns = world.exercise.kind === "mark" ? gunnerySeen(world, events, world.exercise.mark.target) : null;
     const fight = world.exercise.kind === "engage" ? engageSeen(world, world.exercise.engage.enemy) : null;

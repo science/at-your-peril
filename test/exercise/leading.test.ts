@@ -6,7 +6,7 @@
  */
 import { describe, expect, it } from "vitest";
 import { CABLE } from "../../src/core/units.ts";
-import { inStation, leadingExercise, PENALTY_PER_TOUCH, STATION, stepExercise, type BoatHappening, type BoatSeen, type Exercise } from "../../src/exercise/exercise.ts";
+import { inStation, leadingExercise, PENALTY_PER_TOUCH, STATION, stepExercise, type Blow, type BoatHappening, type BoatSeen, type Exercise } from "../../src/exercise/exercise.ts";
 import { gradeFor } from "../../src/exercise/result.ts";
 
 type Lead = Exercise & { kind: "lead" };
@@ -14,7 +14,7 @@ const DT = 0.5;
 const fresh = () => leadingExercise("boat", "Follow the cutter", { boat: "first-cutter", mark: "boat", within: 3 * CABLE }) as Lead;
 
 /** One step of the judge: the ship at `ship`, and the boat as seen. */
-function step(ex: Lead, t: number, ship: { x: number; y: number }, boat: Partial<BoatSeen> & { happened?: BoatHappening[] }, blows: { object: string; speedKn: number }[] = []) {
+function step(ex: Lead, t: number, ship: { x: number; y: number }, boat: Partial<BoatSeen> & { happened?: BoatHappening[] }, blows: Blow[] = []) {
   const seen: BoatSeen = { id: "first-cutter", happened: [], at: null, leading: false, leg: 0, signals: [], ...boat };
   return stepExercise(ex, [], ship, ship, 0, DT, t, [], blows, seen);
 }
@@ -162,6 +162,15 @@ describe("following the boat: her signals and blows", () => {
     expect(ex.result).toMatchObject({ touches: 1, lead: { blows: 1 } });
     // With a touch she cannot be highly creditable, whatever her time.
     expect(gradeFor(1000, ex.result!.touches, 5000, null)).toBe("creditable");
+  });
+
+  it("recalled, she is meant to be close: a gentle or firm touch costs nothing, a hard blow still does (recalling-the-boat.md, R6)", () => {
+    const ex = fresh();
+    step(ex, 0.5, { x: 0, y: 0 }, { happened: ["hoisting-out", "away"] });
+    expect(step(ex, 1, { x: 0, y: 0 }, { at: { x: 5, y: 5 } }, [{ object: "first-cutter", speedKn: 1.0, meant: true }])).toEqual([]);
+    expect(ex.progress).toMatchObject({ blows: 0, touches: 0, penalties: 0 });
+    const ev = step(ex, 2, { x: 0, y: 0 }, { at: { x: 5, y: 5 } }, [{ object: "first-cutter", speedKn: 3, meant: true }]);
+    expect(ev.map((e) => e.type)).toEqual(["BoatFouled", "PenaltyTaken"]);
   });
 
   it("touching the mark boat she lies by costs as any mark does", () => {
