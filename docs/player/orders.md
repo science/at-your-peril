@@ -41,10 +41,17 @@ lose their drive.
   chooses when to tack, and where he judges she will not stay (a light air, a heavy sea, her
   canvas forward gone) he wears instead: "She'll not stay in this, sir: I'll wear her round."
 
-The helmsman steers the course you give even if it lies inside the wind. She then loses way,
-with her sails shaking or pressed back against the masts. To work to windward, use `full and by`
-or `beat to`. (An officer who appraises such orders before they are carried out is planned, not
-built.)
+A course inside the closest she will lie (about six points, 67°, from the wind) the master
+questions when you give it: "She'll not lie N, sir: the wind's dead ahead. Full and by on the
+larboard tack, NE by E, is as near as she'll go. Shall I keep her so?" Yes, and she sails full
+and by on that tack. No, or "I know it", and he answers "We'll try her, sir"; the helmsman steers
+the course, and she loses way with her sails shaking or pressed back against the masts. To work
+to windward, use `full and by` or `beat to`.
+
+A course ordered while she already lies in irons, or has sternway, she cannot steer: the master
+takes the ship to put her on it, as `get her under way, then steer` would (below), and says so:
+"W, aye aye, sir. She'll not answer her helm as she lies: I'll box her off onto the starboard
+tack and fill away and steer W."
 
 ## Manoeuvres
 
@@ -74,7 +81,8 @@ built.)
   loses ground to leeward, but it always works.
 - Taken aback while the master has the work (sailing the course, beating to a mark), he boxes
   her off in the same way. When you are conning her yourself he does not: you are told she has
-  sternway, and getting her off the wind is yours to order (`wear` will do it).
+  sternway, and getting her off the wind is yours to order (`get her under way` or `wear` will do
+  it). After a minute so the master offers to get her under way.
 - Sternway is slow. Laid aback she goes astern at under half her speed close-hauled, and never
   much over three knots.
 - Sternway. A rudder works backwards when she goes astern, and is strained by it. If she gathers
@@ -96,6 +104,29 @@ built.)
   the main topsail, and she stands on full and by on the tack she lies on. Shortening sail
   does not: "reef topsails" or "close-reefed topsails" is done as she lies, with the courses
   kept hauled up, as a ship heaves to in a rising wind in order to reef.
+- `get her under way` (or `get us out of irons`, `get way on her`, `fill away`, `get us
+  moving`): the master takes the ship, helm and sails, until she is under command, and then
+  gives it back. Use it when she is in irons, taken aback, hove to, or lying still, and you want
+  her sailing without ordering every yard. He says what he will do: "Get her under way, aye aye,
+  sir. I'll box her off onto the larboard tack and sail her full and by." Under command means
+  sailing on her course at a knot and a half or more with the helm not hard over, for half a
+  minute; then the game stops and he says "She's under command, sir, on the larboard tack: NE by
+  E, three knots. You have the ship, sir."
+  - **What he does**, by what he finds: with no topsails or courses set he sets the topsails
+    first; in irons he boxes her off (head yards aback to throw her bow off the wind) and, if
+    that makes no progress in two minutes, box-hauls her; on the wrong tack he wears her round;
+    otherwise he fills every sail and steers. With her jib gone she gripes up into the wind, so
+    he brails up the spanker, and the mizzen too if he must, and sets them again once she
+    carries an easy helm.
+  - **Which tack.** Name one ("get her under way on the starboard tack"), or give a course
+    ("get her under way, then steer W", which he puts her on). Otherwise he takes the tack her
+    head is falling toward.
+  - **When he will not:** with less than a knot of wind ("There's not a breath to fill her,
+    sir"), fast alongside a vessel, already at it, or already under command ("She's under
+    command now, sir").
+  - If she is not under command after ten minutes he gives her back and says so: "She'll not
+    come round under the canvas she has, sir."
+  - Any other order about the helm or the sails takes the ship back from him.
 - `belay` (or `belay that`, `cancel that`, `as you were`, `avast`): stop what is in hand. It also
   answers any open question from an officer.
   - **One thing in hand:** it is stopped, and he names it: "Belay the course, aye aye, sir.

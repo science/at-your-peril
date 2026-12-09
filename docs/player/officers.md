@@ -24,6 +24,16 @@ decide.
     the hands are called (see [Manoeuvres](orders.md#manoeuvres)). If you insist he tacks, and if
     she then lies in irons he tells you, ten minutes after she missed stays, what he is doing to
     get her out;
+  - a course you order that she will not lie, inside the wind: he names the nearest she will go
+    and asks to keep her full and by there (see [Courses](orders.md));
+  - lying stalled under your orders, a minute in irons or with no way on her while you steer a
+    course: "She's in irons, sir, and won't answer her helm. Shall I box her off onto the
+    larboard tack and get her under way, sir?" Yes is [`get her under way`](orders.md#manoeuvres).
+    He does not ask when you stopped her on purpose (hove to, under bare poles, a yard laid
+    aback, a boat away), and after a no he waits ten minutes before asking again, longer each
+    time (see [How long he waits after a no](#how-long-he-waits-after-a-no));
+  - griping up close-hauled with the sails yours and the helm hard a-weather (as she does with
+    her jib gone): he asks to brail up the spanker, quickly, before she flies up into the wind;
   - dangers on the course, in a sea trial: a buoy or boat she is standing toward, a mark she
     will pass on the wrong hand, crossing the finish with a mark still to round, standing on
     past the point where she could fetch the mark on the other tack, and losing her station
@@ -68,13 +78,19 @@ Which order does what:
 - **The sails go to the master:** a speed of our own ("make five knots"), a vessel's speed ("match
   her speed", "a knot over her"), and "all sail she'll bear".
 - **The ship goes to the master:** a station on a vessel, closing or opening from her, following
-  her motions, laying her aboard.
+  her motions, laying her aboard, getting her under way (until she is under command).
 - **The helm comes back to you:** steer a course, full and by, so many points to larboard or
   starboard, tack, wear, heave to. A tack or a wear of your own ends a course round marks: say
   "sail the course" to give it back to him.
 - **The sails come back to you:** a sail plan by name, a sail set, furled or reefed, a sail
   shivered or filled by hand, heave to. Hove to under "all sail she'll bear", the order waits:
   he takes the sails again when she fills.
+
+**Ask him what he would advise** ("what would you advise?", "what would serve?", "what do you
+recommend?"). He puts the question he would have put to you, at once, without waiting out his
+usual time, and yes does it: stalled, "Shall I box her off onto the larboard tack and get her
+under way, sir?". With the work already his, he says what he is about. With nothing to advise:
+"She's doing very well as she is, sir."
 
 **He says so each time one changes hands.**
 

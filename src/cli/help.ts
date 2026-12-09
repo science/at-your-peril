@@ -91,6 +91,10 @@ Manoeuvres:
                               aback to take her way off (under two knots in about a minute),
                               then she lies to under the main topsail. In a fresh breeze the
                               topgallants come in first. Making sail fills her again
+  get her under way           the master takes the ship until she sails: out of irons, aback, hove
+                              to or lying still. He says how, and gives her back under command.
+                              "... on the starboard tack", "..., then steer W". Also "get us out
+                              of irons", "fill away", "get way on her"
   belay                       stop what is in hand. With several things in hand he asks "Belay
                               which, sir: the sail, or the course?": name one, "the last", or
                               "all". Or name it outright: "belay the sail", "belay grappling"
@@ -98,10 +102,13 @@ Two orders in one: "tack, then make for No. 1", or "wear and steer SE" (the seco
 is done). A sail order
 and the order after it are given together: "make sail topsails, then steer 330" does both at once.
 
-She cannot sail closer than about six points (67°) to the wind. The helmsman steers the course
-you give even if it lies inside that, and she loses way with her sails shaking or aback: to work
-to windward, use full and by, or beat to. If she gathers sternway (half a knot astern) the helm is
-put amidships and you are told: "She has sternway, sir: the helm is amidships."
+She cannot sail closer than about six points (67°) to the wind. Order a course inside that and the
+master says so first: "She'll not lie N, sir: the wind's dead ahead. Full and by on the larboard
+tack, NE by E, is as near as she'll go. Shall I keep her so?" Yes, and she sails full and by; no,
+and the helmsman steers it, and she loses way with her sails shaking or aback. If she gathers
+sternway (half a knot astern) the helm is put amidships and you are told: "She has sternway, sir:
+the helm is amidships." A course ordered while she lies in irons or has sternway hands her to the
+master to get her onto it, as "get her under way, then steer" would.
 
 Plain speech works too: "set a course ESE 9.3 cables", "bring her two points to starboard",
 "put her about". See help speech for how your words are understood.
@@ -109,7 +116,7 @@ ${more("orders.md")}`,
     examples: {
       orders: ["steer SW by W", "steer 225", "steer NW by N ¼ N", "steer ESE 9.3 cables", "steer 330 for 2 miles", "two points to starboard",
         "ten degrees to port", "port 15", "steer starboard 10", "fall off the wind 10", "head up 5 degrees", "luff a point", "bear away two points", "steady", "full and by starboard", "beat to NE 5", "tack", "come about",
-        "wear", "wear ship", "heave to", "belay", "make sail topsails, then steer 330", "tack, then make for No. 1", "set a course ESE 9.3 cables", "set course 285",
+        "wear", "wear ship", "heave to", "get her under way", "get us out of irons", "fill away", "get her under way on the starboard tack", "get her under way, then steer W", "belay", "make sail topsails, then steer 330", "tack, then make for No. 1", "set a course ESE 9.3 cables", "set course 285",
         "bring her two points to starboard", "put her about"],
       commands: ["belay the sail", "belay the course", "belay everything", "belay the last order"],
     },
@@ -245,7 +252,10 @@ ${more("time.md")}`,
 
   The master          sail (too much, too little, studding sails forward of the beam, headed,
                       canvas flogging in a wind that will split it), a tack she will not
-                      stay through (asked when you order it), lying in irons, and dangers on the
+                      stay through (asked when you order it), a course she will not lie (asked
+                      when you order it), lying in irons or stalled under your orders (he offers
+                      to get her under way), griping up with her helm hard over (he offers to
+                      brail up the spanker), and dangers on the
                       course: a buoy ahead, a mark on the wrong hand, finishing early,
                       standing on too far, losing the station
   The first lieutenant  your aims: ground made toward the mark, the time allowed; beating to
@@ -507,10 +517,15 @@ He says so each time one changes hands:
                               has reached: "Sir, I intend to range up on the hoy's starboard
                               side at her speed and lay her aboard." Also "what do you
                               intend", "master, what are you about"
+  what would you advise?      what would serve, as the master sees it: the question he would
+                              have put to you, asked now ("She's in irons, sir... Shall I box
+                              her off and get her under way?"), and yes does it; or "She's
+                              doing very well as she is, sir." Also "what would serve",
+                              "what do you recommend"
 
 status shows the same in a line beginning "Con:".
 ${more("officers.md")}`,
-    examples: { orders: ["who has the helm?", "who has the con?", "who has the sails?", "who has the ship?", "what are your intentions?", "master, what are your intentions?", "what do you intend?", "master, what are you about?"] },
+    examples: { orders: ["who has the helm?", "who has the con?", "who has the sails?", "who has the ship?", "what are your intentions?", "master, what are your intentions?", "what do you intend?", "master, what are you about?", "what would you advise?", "master, what would serve?", "what do you recommend?"] },
   },
   {
     id: "boats", title: "The ship's boats", aliases: ["boat", "cutter", "hoist", "hoisting", "stove", "away", "recall"],
