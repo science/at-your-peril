@@ -220,13 +220,20 @@ also be committed to a strategy and a plan, not re-choosing at random and failin
    fight is not to be made harder: the clock is the pressure to be aggressive and win.
 3. **The Apollo never loses** a coded match.
 4. **A captain who cannot be learned by rote** (the section above): wanted.
+5. **V1, the seed:** random for every new game the player or UAT starts, at every level; fixed
+   seeds for testing (the tests, the corpus, the matches, the golden hashes and the benches always
+   name theirs).
 
 ## Questions for the user
 
-1. **V1: a new seed for every new game, by default,** for every level, the sea trials included
-   (their winds and gusts vary too; par is worked out for each game, as now). Recommended.
-2. **V2: about three in four on the rules' choice,** the rest shared among the sound options.
-   Recommended as a start, to be tuned by the acceptance test.
+1. **V2: how often he takes the rules' choice.** Today the coded captain always does exactly what
+   the rules say: in the same situation he makes the same choice every time. Proposed: he takes the
+   rules' choice about three times in four, and the fourth time he takes another sensible option,
+   drawn with his seeded dice. Example: the rules say "close". Three games in four he closes; in
+   the fourth he engages abeam where he lies, or stands off. He never takes an unsound option (he
+   never hauls off from a raking chance), and the reflexes stay certain (too close, he hauls off;
+   raked, he turns his broadside to bear). Recommended as a start, to be tuned by the acceptance
+   test.
 
 ## Out of scope
 
