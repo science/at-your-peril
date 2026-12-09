@@ -58,6 +58,8 @@ describe("the cutter as a vessel to keep station on", () => {
     expect(trackedVessel(w, FIRST_CUTTER)!.lyingTo).toBeUndefined();
     recallBoat(w);
     sail(w, 1800, (t) => t.includes("BoatAlongside"));
+    // Just cast off, she is close under the lee and takes a line at once (recalling-the-boat.md, R5): her lugs come down as she is hauled in.
+    sail(w, 60);
     expect(trackedVessel(w, FIRST_CUTTER)!.lyingTo).toBe(true);
   });
 
@@ -116,7 +118,7 @@ describe("keep station two cables astern of the cutter", () => {
     expect(range(w)).toBeLessThan(2.5 * CABLE);
     expect(order.status).toBe("active");
     // Recalled, she comes alongside the ship lying to; hoisted in, the master's station is at an end.
-    expect(recallBoat(w)).toEqual({ ok: true });
+    expect(recallBoat(w)).toMatchObject({ ok: true }); // within a cable she is hailed (recalling-the-boat.md, R4)
     const back = sail(w, 1900, (t) => t.includes("BoatAlongside"));
     expect(boatInPlace(w)).toBe(FIRST_CUTTER);
     for (const e of of(back, "ContactStarted")) expect(Number(e.data!.closingKn ?? 0)).toBeLessThan(1);

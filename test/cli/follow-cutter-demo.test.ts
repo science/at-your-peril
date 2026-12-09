@@ -62,7 +62,7 @@ describe("following the cutter, played through the REPL", () => {
     expect(say(s, "status", log)).toMatch(/follow the cutter's motions, 2 cables astern of her/);
 
     // 4. At the end of her course she lowers her sails; we heave to astern of her.
-    until(s, "wait 1", () => has(log, /The cutter has lowered her sails, sir: she lies to\./, from), log, 40);
+    until(s, "wait 1", () => has(log, /The cutter has lowered her sails, sir: she lies to, waiting for our signal/, from), log, 40);
     expect(has(log, /Signal midshipman: Signal from the cutter, sir: number 70, my course is completed: prepare to hoist me in\. I have answered it\./, from)).toBe(true);
     expect(has(log, /cannot make it out|could not read it/)).toBe(false); // in her wake on a reach her flags show well
     until(s, "wait 1", () => has(log, /Hove to, sir\./, from), log, 10);

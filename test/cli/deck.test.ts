@@ -194,7 +194,9 @@ describe("the boats (the-boat-ahead.md)", () => {
     expect(say(s, "wait 1")).toMatch(/The cutter's away, sir\./);
     expect(say(s, "status")).toMatch(/The cutter is away, standing on her course\./);
     expect(say(s, "send the cutter away")).toBe("The cutter's away already, sir.");
-    expect(say(s, "hoist in the cutter")).toBe("The cutter's not alongside, sir.");
+    // Away, she comes to us: the first lieutenant offers her recall (recalling-the-boat.md, R7); no to it here.
+    expect(say(s, "hoist in the cutter")).toBe("First lieutenant: The cutter's not alongside, sir. Shall I hail her alongside?"); // within a cable yet
+    say(s, "no");
     say(s, "wait 2");
     // The captain's own signals (G4): nothing of hers is flying yet, and she has made no signal to repeat.
     expect(say(s, "answer it")).toBe("There's no signal flying to answer, sir.");

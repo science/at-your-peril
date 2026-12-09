@@ -64,7 +64,7 @@ describe("the boat ahead, played through the REPL", () => {
     // 5. Her course completed: number 70, and she lowers her sails. Recall her; the ship lies to astern of her.
     from = log.length;
     expect(until(s, "wait 1", /number 70, my course is completed: prepare to hoist me in\. I have answered it\./, log, 40)).toBe(true);
-    expect(until(s, "wait 1", /The cutter has lowered her sails, sir: she lies to\./, log, 5)).toBe(true);
+    expect(until(s, "wait 1", /The cutter has lowered her sails, sir: she lies to, waiting for our signal/, log, 5)).toBe(true);
     // Recalled before he has come up to his station astern of her, the master gives the station up and heaves to for her.
     expect(say(s, "recall the cutter", log)).toBe(
       "Recall the cutter, aye aye, sir. Her pendant over the weft, at the main.\nMaster: I'll heave to for her here, sir. I leave off keeping station on the cutter: you have the ship, sir.");
