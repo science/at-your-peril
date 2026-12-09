@@ -721,8 +721,11 @@ must not alter the existing game prove it with `./scripts/test.sh golden check`.
     two orders joined by "and" alone ("wear and steer SE", "run out the starboard guns and fire as
     they bear") are read as a sequence when each part is an order the lexicon reads whole
     (`ordersJoinedByAnd` in `src/command/interpret.ts`); "and" inside one order ("three hundred and
-    thirty") is left alone. **Waiting on the user:** the paid re-record that teaches Jev and Claude
-    the gunnery orders (`./scripts/test.sh live`), with the con's two questions in the same run.
+    thirty") is left alone. **The paid half (2026-12-08):** the re-record that teaches Jev and Claude
+    the gunnery orders was approved by the user and run once, with the con's two questions and
+    laying aback's words (the handoff log's entry for it). Every gunnery line asked for is read
+    right except "clear us away from her", which Jev took for opening the distance and was dropped;
+    "two round shot to every gun" now reads as double shot. D12 is built.
 
 ## Decisions for the user
 
