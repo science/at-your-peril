@@ -1,11 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { CABLE } from "../../src/core/units.ts";
 import { captainOf, createCaptain, drawChoice, openDecisions, planOptions } from "../../src/orders/captain.ts";
+import { createObject } from "../../src/objects/objects.ts";
 import { issueOrder } from "../../src/orders/orders.ts";
 import { closestApproaches, runAhead } from "../../src/orders/reckoning.ts";
 import { beatToQuarters, clearingLeft } from "../../src/orders/quarters.ts";
 import { trackedVessel } from "../../src/orders/tracked.ts";
-import { ours, stepWorld, type World } from "../../src/orders/world.ts";
+import { cloneWorld, ours, stepWorld, type World } from "../../src/orders/world.ts";
+import { THAMES } from "../../src/ship/classes/thames.ts";
 import { shamFight } from "./support.ts";
 
 const range = (w: World) => Math.hypot(w.ships[1]!.ship.x - ours(w).ship.x, w.ships[1]!.ship.y - ours(w).ship.y);
@@ -103,19 +105,84 @@ describe("the opposing captain by the coded rules (the-opposing-captain.md, P2 a
     expect(captain.decided.filter((d) => d.why === "ruling").length).toBe(before + 2);
   });
 
-  it("weighs the damage ruled: a careful captain worse hurt than she is stands off; an eager one presses on (P11)", async () => {
+  it("weighs the damage ruled: badly hurt, with her hardly touched, he hauls off, eager or careful (captain-by-the-labels.md, rule 5)", async () => {
     const { codedPlan } = await import("../../src/orders/captain-rules.ts");
     const { lookOf } = await import("../../src/orders/captain.ts");
+    const hurt = (share: number) => ({ out: { marines: Math.ceil(share * THAMES.complement) }, dismounted: [], cut: [], leaks: 0, log: [], touched: { sails: [], sections: [] } });
     for (const temperament of ["careful", "eager"] as const) {
       const { w, circe, captain } = shamFight({ x: 0, y: -500, heading: 90, speedKn: 4, captain: { temperament } });
-      captain.strategy = temperament === "careful" ? "weather-gauge" : "close";
+      captain.strategy = "close";
       const options = planOptions(lookOf(w, circe, captain)!.f);
       const unhurt = codedPlan(lookOf(w, circe, captain)!, options);
-      circe.rulings = { out: { marines: Math.ceil(0.15 * circe.cls.complement) }, dismounted: [], cut: [], leaks: 0, log: [], touched: { sails: [], sections: [] } };
-      const hurt = codedPlan(lookOf(w, circe, captain)!, options);
-      if (temperament === "careful") expect(hurt, `careful, unhurt ${unhurt}`).toBe("stand-off");
-      else expect(hurt).toBe(unhurt);
+      expect(unhurt, temperament).not.toBe("haul-off");
+      circe.rulings = hurt(0.15);
+      expect(codedPlan(lookOf(w, circe, captain)!, options), `${temperament}, a few out`).toBe(unhurt);
+      circe.rulings = hurt(0.21);
+      expect(codedPlan(lookOf(w, circe, captain)!, options), `${temperament}, a great part out`).toBe("haul-off");
+      ours(w).rulings = hurt(0.1);
+      expect(codedPlan(lookOf(w, circe, captain)!, options), `${temperament}, both hurt`).toBe(unhurt);
     }
+  });
+
+  it("hauls off with her on his quarter, his guns still bearing: he does not show her his stern (captain-by-the-labels.md, L5)", async () => {
+    const { lookOf, startPlan } = await import("../../src/orders/captain.ts");
+    // The Circe two cables to leeward of the Apollo, both standing east; she hauls off, and could run dead before the wind.
+    const { w, circe, captain } = shamFight({ x: 0, y: -400, heading: 90, speedKn: 5 });
+    captain.strategy = "close";
+    run(w, 2);
+    startPlan(lookOf(w, circe, captain)!, "haul-off");
+    captain.pending = null;
+    captain.nextReview = Infinity;
+    let most = 0;
+    const r0 = range(w);
+    for (const end = w.t + 120; w.t < end && captain.plan?.kind === "haul-off";) {
+      stepWorld(w);
+      most = Math.max(most, Math.abs(lookOf(w, circe, captain)!.f.herBearing));
+    }
+    expect(most).toBeLessThan(135);
+    expect(range(w)).toBeGreaterThan(r0);
+  });
+
+  it("engaging abeam, turns his broadside to her when it has not borne for a while: two ships keeping station on each other's beam need not chase stern to stem (L5)", async () => {
+    const { lookOf, startPlan } = await import("../../src/orders/captain.ts");
+    // Our ship keeps station two cables off her beam while she keeps station on ours (the sham fight demo at seed 4 chased so for fifty minutes).
+    const { w, circe, captain } = shamFight({ x: 0, y: -450, heading: 90, speedKn: 5 });
+    captain.strategy = "close";
+    stepWorld(w);
+    startPlan(lookOf(w, circe, captain)!, "engage-abeam");
+    captain.pending = null;
+    issueOrder(w, { kind: "keep-station", target: "circe", name: "the Circe", mode: "station", at: { bearing: 90, range: 370 } });
+    let unborne = 0, longest = 0;
+    for (const end = w.t + 1800; w.t < end;) {
+      stepWorld(w);
+      const f = lookOf(w, circe, captain)!.f;
+      unborne = f.mySide ? 0 : unborne + 0.5;
+      if (captain.plan?.kind === "engage-abeam") longest = Math.max(longest, unborne);
+    }
+    expect(longest).toBeLessThan(90);
+  });
+
+  it("keeps his ship clear of a buoy on his track, as a master would (par's fight passed the mark boat at thirty metres; L5)", async () => {
+    const { lookOf, startPlan } = await import("../../src/orders/captain.ts");
+    const { w, circe, captain } = shamFight();
+    captain.strategy = "close";
+    stepWorld(w);
+    startPlan(lookOf(w, circe, captain)!, "close");
+    captain.pending = null;
+    captain.nextReview = Infinity;
+    run(w, 60);
+    // A buoy where she will be in three minutes, as a copy of the world sailed ahead finds her.
+    const ahead = cloneWorld(w);
+    for (const end = ahead.t + 180; ahead.t < end;) stepWorld(ahead);
+    const there = ahead.ships.find((v) => v.id === "circe")!.ship;
+    w.objects.push(createObject("can", { id: "b", name: "the buoy", x: there.x, y: there.y }));
+    const b = w.objects.at(-1)!;
+    let least = Infinity;
+    for (const end = w.t + 300; w.t < end;) {
+      stepWorld(w);
+      least = Math.min(least, Math.hypot(b.x - circe.ship.x, b.y - circe.ship.y));
+    }
+    expect(least).toBeGreaterThan(40);
   });
 
   it("rakes when offered: her stern will lie under his broadside", () => {

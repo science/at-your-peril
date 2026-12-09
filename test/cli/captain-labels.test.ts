@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { readLabelled, score } from "../../src/cli/captain-corpus.ts";
 
 /** How many of the labels the coded rules must agree with: raised as the rules are rewritten by them (captain-by-the-labels.md). */
-const FLOOR = 171;
+const FLOOR = 363;
 
 describe("the coded rules against the user's labels (captain-by-the-labels.md, L1)", () => {
   const labelled = readLabelled();

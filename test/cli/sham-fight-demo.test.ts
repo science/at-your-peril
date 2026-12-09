@@ -2,7 +2,8 @@
  * The sham fight, played through the REPL as a player would type it (docs/design/gunnery.md, demo
  * script; D11): the Port Admiral's orders and the second lieutenant's rumour; beat to quarters; cross
  * the start, and the Circe fills and comes on; keep station on her beam; run out; "Starboard guns bear,
- * sir", and fire as they bear; the umpires' reports both ways; she is ruled beaten and strikes; the master's remark against
+ * sir", and fire as they bear; the umpires' reports both ways; the master's word when she would rake us, answered
+ * yes; she is ruled beaten and strikes; the master's remark against
  * par; beat the retreat and every ruling is lifted.
  */
 import { describe, expect, it } from "vitest";
@@ -52,7 +53,11 @@ describe("the sham fight, played through the REPL", () => {
     expect(say(s, "fire as they bear", log).join("\n")).toMatch(/aye aye/i);
 
     // 4. The fight: our umpire's view of our fire on her, and her umpire's rulings on us through ours.
-    until(s, "next 1", () => ex.result !== null || ex.progress.finished, log, 200);
+    // When she is about to rake us, or rakes us, the master asks to turn our broadside to her: yes.
+    for (let i = 0; i < 200 && !(ex.result !== null || ex.progress.finished); i++) {
+      if (say(s, "next 1", log).some((l) => /rak(e|ing) us.*Shall we alter course/.test(l))) say(s, "yes", log);
+    }
+    expect(has(log, /^> yes$/)).toBe(true); // she tried to rake us (captain-by-the-labels.md)
     expect(has(log, /Umpire: I make it \w+ shot through the Circe's side/)).toBe(true);
     expect(has(log, /Umpire: .*of our people ruled out of action, sir, marked with red lead/)).toBe(true);
 

@@ -77,6 +77,10 @@ export interface Plan {
   issued?: string;
   /** Since when its success has held (s), for those that must hold a while. */
   holding?: number;
+  /** Since when his broadside has not borne on her, within reach, while he engages (s): he turns it to her (routines.ts). */
+  unborne?: number;
+  /** A buoy or boat he is bearing away to pass clear of, until it is abaft his beam (routines.ts, `clearHeading`). */
+  clear?: string;
   /** The canvas he set for a plan he steers himself, by a key. */
   sail?: string;
   /** His harm as ruled when the plan began or was last reconsidered: a heavy ruling since raises an alarm. */

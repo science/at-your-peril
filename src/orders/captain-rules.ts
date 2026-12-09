@@ -71,41 +71,65 @@ export function ruleFactsOf(l: Look, d: Pick<Decision, "about" | "why" | "option
 type Wants = Pick<RuleFacts, "odds">;
 type Ranging = Pick<RuleFacts, "odds" | "temperament" | "reach">;
 
-/** Whether his guns do better close in than at long range, against hers. */
-export const closes = (r: Wants): boolean => r.odds.close > r.odds.long;
+/**
+ * Whether he means to fight close, by the odds at long range alone (captain-by-the-labels.md, L2):
+ * the worse off there closes, to reduce his disadvantage; the better off, or the equal, keeps the
+ * range and his advantage with it (the user's principles 1, 1b and 2).
+ */
+export const closes = (r: Wants): boolean => r.odds.long < 1;
 export const wantsClose = (l: Look): boolean => closes({ odds: oddsOf(l) });
+
+/**
+ * An eager captain who keeps the range engages abeam just outside carronade range (m): near enough
+ * to hit with his long guns, far enough that he need not haul off (L5: at five cables the coded Apollo
+ * fired away all her blank before the Circe was beaten): ESTIMATE.
+ */
+export const ENGAGE_OUTSIDE = 3.5 * CABLE;
 
 /** The range he means to fight at (m): close in for a captain who wants it (nearer if eager), or long, within his long guns' reach. */
 export function rangeFor(r: Ranging): number {
   if (closes(r)) return r.temperament === "eager" ? 1.75 * CABLE : 3 * CABLE;
-  return Math.min(5 * CABLE, 0.85 * r.reach);
+  return r.temperament === "eager" ? ENGAGE_OUTSIDE : Math.min(5 * CABLE, 0.85 * r.reach);
 }
 export const bestRange = (l: Look): number => rangeFor({ odds: oddsOf(l), temperament: l.c.temperament, reach: reachOf(l.v.cls).long });
 
-/** Worse hurt than her by this much, as shares of each company out of action (ESTIMATE). */
-const WORSE_HURT = 1.5;
-
-/** The umpires have ruled him worse hurt than her: a heavy share of his people out, and half again hers. */
-export const worseHurt = (r: Pick<RuleFacts, "out">): boolean => r.out.mine >= HEAVY.men && r.out.mine >= WORSE_HURT * r.out.hers;
-
+/**
+ * His strategy (L3): close, if he means to fight close. Otherwise he keeps the weather gauge if he
+ * holds it, for the control of the engagement it gives (principle 2), and fights from leeward if he
+ * does not. Temperament does not decide it: a raw crew closes whether its captain is eager or careful.
+ */
 export function strategyOn(r: RuleFacts): Strategy {
-  if (!closes(r)) return "leeward";
-  return r.temperament === "eager" ? "close" : "weather-gauge";
+  if (closes(r)) return "close";
+  return r.gauge === "mine" ? "weather-gauge" : "leeward";
 }
 
+/** "A great part" of a company out of action, as the brief says it (a fifth); under HEAVY.men (8%) is "a few". */
+export const GREAT_PART = 0.2;
+
+/**
+ * His plan, by the seven rules of captain-by-the-labels.md (L4); the first that applies decides.
+ * 1 to 3 are his reflexes, the same for every captain (V2): too close, he hauls off; a raking chance,
+ * he takes it; raked, he brings his broadside to bear. Rule 4 is `closes`; 5 and 6 follow from it.
+ * The weather-gauge plan is never chosen: he keeps the gauge he holds by his strategy's beam.
+ */
 export function planOn(r: RuleFacts): PlanKind {
-  const pick = (p: PlanKind): PlanKind | null => (r.options.includes(p) ? p : null);
-  const close = closes(r), R = rangeFor(r);
+  const pick = (...ps: PlanKind[]): PlanKind | null => ps.find((p) => r.options.includes(p)) ?? null;
   const cpaClosing = r.cpa.inSeconds > 0 && r.cpa.inSeconds < 60 && r.cpa.distance < 0.75 * CABLE;
+  // 1. Inside the half-cable limit, or about to be.
   if (r.band === "too-close" || cpaClosing) return pick("haul-off") ?? "haul-off";
-  if (r.sheRakes || r.sheWillRake) return pick("bring-to-bear") ?? pick("haul-off") ?? "engage-abeam";
-  if (r.iRake || r.iWillRake) return pick("rake") ?? "engage-abeam";
-  // Worse hurt than she is, a careful captain stands off to his long guns' range; an eager one presses on (P11).
-  if (r.temperament === "careful" && worseHurt(r)) { const p = pick("stand-off"); if (p) return p; }
-  if (r.strategy === "weather-gauge" && r.gauge !== "mine" && r.range > 2.5 * CABLE) { const p = pick("weather-gauge"); if (p) return p; }
-  if (r.range > R * 1.4) return (close ? pick("close") : null) ?? "engage-abeam";
-  if (!close) return pick("stand-off") ?? "engage-abeam";
-  return "engage-abeam";
+  // 2. A raking chance, by what he sees or by why he was asked.
+  if (r.iRake || r.iWillRake || r.why === "rake-chance") { const p = pick("rake"); if (p) return p; }
+  // 3. She rakes him, or will within the minute.
+  if (r.sheRakes || r.sheWillRake || r.why === "raked") return pick("bring-to-bear", "haul-off") ?? "engage-abeam";
+  const within = r.band === "carronade" || r.band === "close";
+  // 5. He closes: unless badly hurt with her hardly touched, when he hauls off rather than be beaten.
+  if (closes(r)) {
+    if (r.out.mine >= GREAT_PART && r.out.hers < HEAVY.men) return pick("haul-off", "engage-abeam") ?? "engage-abeam";
+    return (within ? pick("engage-abeam", "close") : pick("close", "engage-abeam")) ?? "engage-abeam";
+  }
+  // 6. He keeps the range: inside carronade range he opens it, unless she is nearly beaten and he can finish her.
+  if (within) return (r.out.hers >= GREAT_PART ? pick("engage-abeam", "close") : pick("haul-off", "stand-off")) ?? "engage-abeam";
+  return (r.temperament === "eager" ? pick("engage-abeam", "stand-off") : pick("stand-off", "engage-abeam")) ?? "engage-abeam";
 }
 
 export const codedStrategy = (l: Look): Strategy => strategyOn(ruleFactsOf(l, { about: "strategy", why: "start", options: [] }));

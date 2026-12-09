@@ -6,7 +6,7 @@
  * he steers for an aim point himself (decision 4).
  */
 import { norm180, norm360 } from "../core/angles.ts";
-import { bearingTo, windwardOf } from "../core/relative.ts";
+import { bearingTo, relativeBearing, windwardOf } from "../core/relative.ts";
 import { CABLE } from "../core/units.ts";
 import type { Look, Plan } from "./captain.ts";
 import { bestRange } from "./captain-rules.ts";
@@ -14,8 +14,9 @@ import { aimAt, ceaseFiring, fireAsTheyBear, setGunTarget, wantedOut, runOutAndF
 import { gunsOf, loadWith } from "./guns.ts";
 import type { ShotKind } from "../ship/guns.ts";
 import { issueOrder, issueOrders } from "./orders.ts";
+import { closestApproaches } from "./reckoning.ts";
 import { atQuarters, beatToQuarters, clearedForAction } from "./quarters.ts";
-import { CLOSE, reachOf } from "./tactics.ts";
+import { CLOSE, reachOf, TOO_CLOSE } from "./tactics.ts";
 import type { OrderSpec } from "./types.ts";
 
 export type RoutineStatus = "going" | "succeeded" | "failed";
@@ -50,7 +51,32 @@ function beamOf(l: Look): number {
   return plan.beam;
 }
 
+/** He keeps his ship this far clear of a buoy or a boat (m), looking this far ahead by dead reckoning (s): ESTIMATES, ahead of our master's warning (three minutes). */
+export const CLEAR_BY = 60, CLEAR_AHEAD = 240;
+
+/**
+ * A heading that takes his ship clear of a buoy or boat her track would pass too near, or null: he
+ * bears away to pass it on the side it lies, and holds to that until it is abaft his beam (par's
+ * fight sailed over the mark boat, keeping station on the Circe's beam).
+ */
+export function clearHeading(l: Look): number | null {
+  const plan = l.c.plan, { world, v } = l;
+  let o = plan?.clear ? world.objects.find((x) => x.id === plan.clear) : undefined;
+  if (o && (Math.abs(relativeBearing(v.ship, o)) > 100 || Math.hypot(o.x - v.ship.x, o.y - v.ship.y) > 4 * CLEAR_BY + 300)) o = undefined;
+  if (!o) {
+    const near = closestApproaches(world, CLEAR_AHEAD, v).find((a) => a.distance < CLEAR_BY && world.objects.some((x) => x.id === a.object));
+    o = near ? world.objects.find((x) => x.id === near.object) : undefined;
+  }
+  if (plan) { if (o) plan.clear = o.id; else delete plan.clear; }
+  if (!o) return null;
+  const to = bearingTo(l.me, o), d = Math.max(1, Math.hypot(o.x - v.ship.x, o.y - v.ship.y));
+  const off = Math.min(90, (Math.asin(Math.min(1, CLEAR_BY / d)) * 180) / Math.PI + 10);
+  return norm360(to + (relativeBearing(v.ship, o) >= 0 ? -off : off));
+}
+
 function station(l: Look, bearing: number, range: number): void {
+  const clear = clearHeading(l);
+  if (clear !== null) { steer(l, clear); return; }
   const r = Math.round(range / 10) * 10;
   issue(l, `station:${bearing}:${r}`, [{ kind: "keep-station", target: l.enemy.id, name: l.enemy.ship.name, mode: "station", at: { bearing, range: r } }]);
 }
@@ -66,6 +92,7 @@ export function sailable(l: Look, want: number): number {
 /** Steer for a heading she can sail; tacking first if the shorter way round is through the wind. */
 function steer(l: Look, want: number, extra: OrderSpec[] = []): void {
   if (l.v.crew.manoeuvre && !l.v.crew.manoeuvre.done) return;
+  if (l.c.plan?.kind !== "haul-off" || l.f.range >= TOO_CLOSE) want = clearHeading(l) ?? want;
   const h = Math.round(sailable(l, want) / STEER_STEP) * STEER_STEP % 360;
   const now = l.v.ship.heading, turn = norm180(h - now), eye = norm180(l.f.wind.from - now);
   const throughWind = Math.sign(eye) === Math.sign(turn) && Math.abs(eye) < Math.abs(turn);
@@ -145,6 +172,20 @@ function engagedSideOf(l: Look): "larboard" | "starboard" | null {
   return sides.size === 1 ? ([...sides][0] ?? null) : null;
 }
 
+/** The heading nearer his own that puts her abeam, his broadside to her. */
+function broadsideOn(l: Look): number {
+  const to = bearingTo(l.me, l.her), now = l.v.ship.heading;
+  const a = sailable(l, to - 90), b = sailable(l, to + 90);
+  return Math.abs(norm180(a - now)) <= Math.abs(norm180(b - now)) ? a : b;
+}
+
+/**
+ * Engaging within reach, his broadside has not borne on her for this long (s): he turns it to her
+ * rather than keep on for his station. Two ships each keeping station on the other's beam can end in
+ * a stern chase where neither bears (the sham fight demo at seed 4: fifty minutes): ESTIMATE.
+ */
+export const UNBORNE_S = 30;
+
 /** Holding a success for `s` seconds. */
 function held(l: Look, ok: boolean, s: number): boolean {
   const plan = l.c.plan!;
@@ -160,8 +201,13 @@ export function runRoutine(l: Look): RoutineStatus {
     case "engage-abeam":
     case "stand-off": {
       const R = plan.range ??= plan.kind === "stand-off" ? Math.min(5 * CABLE, 0.85 * reachOf(l.v.cls).long) : bestRange(l);
+      // Closing, she comes on bows-on and her broadside is not meant to bear until she is nearly there.
+      const engaging = (plan.kind === "engage-abeam" || (plan.kind === "close" && f.range <= 1.4 * R)) && f.range <= reachOf(l.v.cls).long;
+      if (engaging && !f.mySide) plan.unborne ??= l.world.t;
+      else delete plan.unborne;
       // Far off, he steers to cut her off under his fighting canvas: keeping station closes only slowly.
       if (f.range > Math.max(3 * R, 6 * CABLE)) steer(l, bearingTo(l.me, intercept(l, beamOf(l), R)), sailFor(l, plan));
+      else if (plan.unborne !== undefined && l.world.t - plan.unborne >= UNBORNE_S) steer(l, broadsideOn(l), sailFor(l, plan));
       // Standing off with her inside his range, he opens it on a slant, her bearing held well abaft his beam
       // but inside his broadside's arc, so that his guns still bear and he never shows her his stern.
       else if (plan.kind === "stand-off" && f.range < 0.75 * R) steer(l, openingCourse(l), sailFor(l, plan));
@@ -198,14 +244,15 @@ export function runRoutine(l: Look): RoutineStatus {
       return "going";
     }
     case "bring-to-bear": {
-      const to = bearingTo(l.me, l.her), now = l.v.ship.heading;
-      const a = sailable(l, to - 90), b = sailable(l, to + 90);
-      steer(l, Math.abs(norm180(a - now)) <= Math.abs(norm180(b - now)) ? a : b, sailFor(l, plan));
+      steer(l, broadsideOn(l), sailFor(l, plan));
       if (held(l, !!f.mySide, 10)) return "succeeded";
       return age(l) > 120 ? "failed" : "going";
     }
     case "haul-off": {
-      steer(l, bearingTo(l.her, l.me), sailFor(l, plan));
+      // Inside the half-cable limit's margin he opens the range the quickest way, straight away from her.
+      // Further off he opens it on a slant, her held on his quarter where his guns still bear, and does
+      // not show her his stern to be raked (captain-by-the-labels.md, L5: seed 3 of the coded matches).
+      steer(l, f.range < TOO_CLOSE ? bearingTo(l.her, l.me) : openingCourse(l), sailFor(l, plan));
       if (f.range >= Math.max(3 * CABLE, plan.range0) && f.closingKn <= 0) return "succeeded";
       return age(l) > 300 && f.range < plan.range0 ? "failed" : "going";
     }
