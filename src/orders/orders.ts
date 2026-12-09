@@ -8,7 +8,7 @@ import type { Hand } from "../core/marks.ts";
 import type { SeaObject } from "../objects/objects.ts";
 import { norm180, toDeg, toRad } from "../core/angles.ts";
 import { KNOT, NAUTICAL_MILE, toKnots } from "../core/units.ts";
-import { startUnderWay, UNDER_COMMAND, type Tack } from "../crew/under-way.ts";
+import { chooseCourse, inIrons, startUnderWay, UNDER_COMMAND } from "../crew/under-way.ts";
 import type { ShipClass } from "../ship/types.ts";
 import { bestUpwind, measurePolar } from "../trials/sea-trials.ts";
 import { beatTo, endSpeed, HELM_AMIDSHIPS_KN, holdSpeed, makeSail, orderHelm, orderManoeuvre, type Weatherliness } from "../crew/master.ts";
@@ -259,7 +259,8 @@ function underWayOrder(world: World, v: Vessel, order: Order, spec: Extract<Orde
   crew.herCourse = null;
   // A manoeuvre in hand ends, its yards trimmed to draw; lying hove to, he fills away from there himself.
   if (m && m.kind !== "heave-to") { crew.manoeuvre = null; for (const g of TRIM_GROUPS) ship.trim[g].mode = "auto"; }
-  crew.underWay = startUnderWay(tackFor(v, env, spec), spec.heading ?? null);
+  const onto = chooseCourse(ship, crew.helm.order, env, crew.weatherliness.closeHauledTwa, spec.tack, spec.heading);
+  crew.underWay = startUnderWay(onto.tack, onto.heading);
   // No square sail drawing to drive her: the topsails are set first (under-way.md, U2).
   if (!v.cls.sails.some((s) => (s.id.endsWith("-topsail") || s.id.endsWith("-course")) && isSet(ship.sails[s.id]!))) {
     makeSail(crew, ship, v.cls, "topsails", toKnots(env.wind.speed));
@@ -268,25 +269,6 @@ function underWayOrder(world: World, v: Vessel, order: Order, spec: Extract<Orde
   return order;
 }
 
-/**
- * The tack to get her under way on: the one named; that of the course given; that of the captain's
- * last course, if she can lie it; otherwise the one her head is falling toward.
- */
-function tackFor(v: Vessel, env: ReturnType<typeof envOf>, spec: Extract<OrderSpec, { kind: "under-way" }>): Tack {
-  if (spec.tack) return spec.tack === "starboard" ? 1 : -1;
-  const close = v.crew.weatherliness.closeHauledTwa;
-  const side = (heading: number): Tack => (norm180(env.wind.dir - heading) >= 0 ? 1 : -1);
-  if (spec.heading !== undefined) return side(spec.heading);
-  const helm = v.crew.helm.order;
-  if (helm.kind === "course" && Math.abs(norm180(env.wind.dir - helm.heading)) >= close) {
-    if (spec.heading === undefined) spec.heading = helm.heading;
-    return side(helm.heading);
-  }
-  // Where her head will be in ten seconds, at the rate it is turning.
-  const ahead = norm180(env.wind.dir - (v.ship.heading + toDeg(v.ship.r) * FALLING_AHEAD));
-  return ahead >= 0 ? 1 : -1;
-}
-const FALLING_AHEAD = 10; // s
 
 /**
  * Keep station on a vessel. Matching her speed is a sail order: the helm stays as it is. Keeping
@@ -508,10 +490,8 @@ function stalled(v: Vessel, env: ReturnType<typeof envOf>): boolean {
   const { crew, ship } = v;
   if (crew.manoeuvre && !crew.manoeuvre.done) return false;
   if (crew.manoeuvre?.kind === "heave-to" || env.wind.speed < CALM) return false;
-  const twa = Math.abs(norm180(env.wind.dir - ship.heading));
-  return twa < crew.weatherliness.closeHauledTwa - IN_IRONS_INSIDE || ship.u < -HELM_AMIDSHIPS_KN * KNOT;
+  return inIrons(ship, env, crew.weatherliness.closeHauledTwa) || ship.u < -HELM_AMIDSHIPS_KN * KNOT;
 }
-const IN_IRONS_INSIDE = 5; // degrees inside close-hauled
 
 /** How many orders at the head of a sequence are issued together: a sail order brings the next with it. */
 export function stepsTogether(specs: OrderSpec[]): 1 | 2 {

@@ -13,7 +13,9 @@ import { runTo } from "../../src/time/controller.ts";
 /** The sail drill at seed 1, steered into the wind's eye and taken aback, the game stopped for it. */
 function aback(): Session {
   const s = createSession(SCENARIOS["sail-drill"]!.create(1), { autoPause: "normal" });
-  execute(s, "steer north");
+  // The master doubts the course (U4); the captain insists.
+  expect(execute(s, "steer north").join(" ")).toMatch(/She'll not lie N, sir: the wind's dead ahead\./);
+  execute(s, "no");
   run(s, 600, () => ours(s.clock.world).ship.u < 0);
   return s;
 }
@@ -48,6 +50,20 @@ describe("get her under way, at the REPL", () => {
     const s = aback();
     const reply = execute(s, "steer west").join(" ");
     expect(reply).toMatch(/^W, aye aye, sir\. I have the ship now, sir\. She'll not answer her helm as she lies: I'll .* and steer W\.$/);
+  });
+
+  it("what would you advise? Stalled, he offers to get her under way at once, and yes does it (U6)", () => {
+    const s = aback();
+    const advice = execute(s, "what would you advise, master?").join(" ");
+    expect(advice).toMatch(/^She's in irons, sir, and won't answer her helm\. Shall I box her off onto the (larboard|starboard) tack and get her under way, sir\?$/);
+    const yes = execute(s, "make it so").join(" ");
+    expect(yes).toMatch(/I have the ship now, sir\./);
+    expect(ours(s.clock.world).crew.underWay).not.toBeNull();
+  });
+
+  it("what would you advise? Sailing well, nothing to advise", () => {
+    const s = createSession(SCENARIOS["sail-drill"]!.create(1), { autoPause: "off" });
+    expect(execute(s, "what would you advise?").join(" ")).toBe("She's doing very well as she is, sir.");
   });
 
   it("asked when she is sailing well, he says so and takes nothing", () => {

@@ -543,6 +543,7 @@ export const FINDING_NAMES: Record<FindingKind, string> = {
   "will-miss-stays": "a tack she will not stay through", "in-irons": "lying in irons",
   "way-on-for-boat": "too much way on for the boat", "hook-on-with-way": "hooking on with way on",
   "aback-strain": "a mast that will not stand its sails aback", "nothing-aback": "nothing will lie aback with the wind aft",
+  stalled: "lying stalled", griping: "griping up", "cannot-lie": "a course she will not lie",
 };
 
 export const ROLE_NAMES: Record<OfficerRole, string> = {
@@ -601,7 +602,12 @@ function asks(p: OrderSpec | null | undefined, f: Record<string, string>, role: 
     case "bring-to": return q(`Shall we bring her to again by ${p.name}`);
     case "tack": return q("Shall we go about");
     case "heave-to": return f.roundTo ? ["Shall I round to?", "Shall I round to?"] : q("Shall we heave to");
-    case "shiver": return q(`Shall I shiver ${p.name}`);
+    case "shiver": return p.groups.length === 1 && p.groups[0] === "spanker" ? q("Shall I brail up the spanker") : q(`Shall I shiver ${p.name}`);
+    case "under-way": {
+      const tack = p.tack ?? f.tack;
+      return q(f.how === "bare" ? "Shall I set the topsails and get her under way"
+        : f.how === "irons" && tack ? `Shall I box her off onto the ${tack} tack and get her under way` : "Shall I get her under way");
+    }
     case "quarters": return q(p.beat === "to" ? "Shall I beat to quarters" : "Shall I beat the retreat");
     case "guns": return [`Shall I run out the ${p.side} guns?`, `Shall I run out the ${p.side} guns?`];
     case "hook-on": return ["Shall I wait until the way is off her?", "Shall I wait until the way is off her?"];
@@ -736,6 +742,12 @@ export function inquiryWords(q: Pick<Inquiry, "kind" | "facts"> & { proposal?: O
       return end(`We've ${knotsWords(Number(f.way))} of way on, sir: she may be stove against the side as we hook on.`);
     case "nothing-aback":
       return end(NOTHING_ABACK);
+    case "stalled":
+      return end(f.how === "bare" ? "She's no canvas to drive her, sir." : f.how === "irons" ? "She's in irons, sir, and won't answer her helm." : "She has no way on her, sir.");
+    case "griping":
+      return end("She's griping up, sir, and carries her helm hard a-weather.");
+    case "cannot-lie":
+      return `She'll not lie ${compassName(Number(f.course))}, sir: ${f.ahead === "yes" ? "the wind's dead ahead" : "that's inside the wind"}. Full and by on the ${f.tack} tack, ${compassName(Number(f.nearest))}, is as near as she'll go. Shall I keep her so, sir?`;
     case "aback-strain":
       return end(`The ${f.mast} will not stand ${f.over ? `her topsail${f.many ? "s" : ""}` : "it"} aback in this, sir.`);
   }
@@ -764,6 +776,7 @@ export function inquiryQuestion(q: Pick<Inquiry, "kind" | "facts" | "role"> & { 
     case "shaking-canvas": return `Shall I fill ${q.facts.sails}?`;
     case "flogging-in-gear": return `Shall I furl ${q.facts.sails}?`;
     case "will-miss-stays": return "Shall I wear her instead?";
+    case "cannot-lie": return `Shall I keep her full and by on the ${q.facts.tack} tack?`;
     case "could-carry-more":
       return studdingIn(world, proposed) && !studdingSetNow(world) ? "Shall I set the studding sails?" : `Shall I make sail: ${proposed}?`;
     case "pressed-hard":

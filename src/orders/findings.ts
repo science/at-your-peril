@@ -97,6 +97,13 @@ export const FINDINGS = {
   // to); and the first lieutenant's, whose evolution hoisting is, that she may be stove if they hook on
   // with this way on (he asks whether to wait for it to come off).
   "way-on-for-boat": { role: "master", nature: "objective", about: "boats", closedBy: "cause" },
+  // The master's (under-way.md, U3 and U5), the captain conning her: she lies stalled under orders that
+  // mean her to sail, and he offers to get her under way; or, the sails the captain's, she gripes up and
+  // carries her helm hard a-weather, and he asks to brail up the spanker.
+  stalled: { role: "master", nature: "harm", about: "handling", closedBy: "cause" },
+  // The master's (U4): a course the captain orders inside the closest she will lie, asked when it is given.
+  "cannot-lie": { role: "master", nature: "harm", about: "handling", closedBy: "cause" },
+  griping: { role: "master", nature: "harm", about: "handling", closedBy: "cause" },
   "hook-on-with-way": { role: "first-lieutenant", nature: "harm", about: "boats", closedBy: "cause" },
 } as const satisfies Record<string, FindingSpec>;
 

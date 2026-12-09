@@ -5,7 +5,7 @@
  * chooses, and box-hauls her if that makes no progress; on the wrong tack he fills on it and wears;
  * otherwise he fills every sail and steers for her course. He gives up after ten minutes and says so.
  */
-import { norm180 } from "../core/angles.ts";
+import { norm180, toDeg } from "../core/angles.ts";
 import { KNOT } from "../core/units.ts";
 import type { Env } from "../sailing/step.ts";
 import type { ShipState, TrimGroupId } from "../ship/types.ts";
@@ -55,6 +55,31 @@ const ALL: TrimGroupId[] = ["fore", "main", "mizzen", "head", "stay", "spanker"]
 
 export function startUnderWay(tack: Tack, heading: number | null): UnderWayTask {
   return { tack, heading, t: 0, heldFor: 0, doing: "steady", best: 0, stuck: 0, boxHauled: false };
+}
+
+/**
+ * The tack and course to get her under way onto (under-way.md, U1, the user's answer 2): the tack
+ * named; else the course given; else the captain's last course, if she can lie it; otherwise the tack
+ * her head is falling toward, close-hauled.
+ */
+export function chooseCourse(ship: ShipState, helm: HelmOrder, env: Env, close: number, named?: "larboard" | "starboard", heading?: number): { tack: Tack; heading: number | null } {
+  const side = (h: number): Tack => (norm180(env.wind.dir - h) >= 0 ? 1 : -1);
+  if (named) return { tack: named === "starboard" ? 1 : -1, heading: heading ?? null };
+  if (heading !== undefined) return { tack: side(heading), heading };
+  if (helm.kind === "course" && Math.abs(norm180(env.wind.dir - helm.heading)) >= close) return { tack: side(helm.heading), heading: helm.heading };
+  // Where her head will be in ten seconds, at the rate it is turning.
+  return { tack: side(ship.heading + toDeg(ship.r) * FALLING_AHEAD), heading: null };
+}
+const FALLING_AHEAD = 10; // s
+
+/**
+ * In irons, or nearly: her head inside the close-hauled angle with no headway, or the wind near dead
+ * ahead. Pinching with headway on her is not in irons: the helm, and the after sails eased, bring her
+ * off (U5). The one rule for the master's work, his offer and a course ordered as she lies (U1 to U3).
+ */
+export function inIrons(ship: ShipState, env: Env, close: number): boolean {
+  const off = Math.abs(norm180(env.wind.dir - ship.heading));
+  return off < close - IRONS_INSIDE && (ship.u < HEADWAY || off < WIND_AHEAD);
 }
 
 /** The side the wind is on: +1 on her starboard side. */
@@ -176,9 +201,7 @@ export function planOf(task: UnderWayTask, ship: ShipState, env: Env, close: num
   const lies: Tack = twa >= 0 ? 1 : -1;
   const tack = tackOf(task, env), aim = aimOf(task, env, close);
   // In irons, or nearly: boxed off onto her tack if the wind is on that side or near dead ahead, else onto the side it is on.
-  // Pinching with headway on her is not in irons: the helm, and the after sails eased, bring her off (U5).
-  const irons = Math.abs(twa) < close - IRONS_INSIDE && (ship.u < HEADWAY || Math.abs(twa) < WIND_AHEAD);
-  if (irons) return { first: "box off", onto: lies === tack || Math.abs(twa) < DEAD_AHEAD ? tack : lies, aim };
+  if (inIrons(ship, env, close)) return { first: "box off", onto: lies === tack || Math.abs(twa) < DEAD_AHEAD ? tack : lies, aim };
   if (lies !== tack) return { first: "wear", onto: tack, aim };
   return { first: "fill", onto: tack, aim };
 }

@@ -19,7 +19,7 @@ import type { GameEvent, World } from "../orders/world.ts";
 import type { OrderSpec } from "../orders/types.ts";
 import { describeEvent, duration, figureWords, FINDING_NAMES, inquiryQuestion, inquiryWords, progressReport, ROLE_NAMES, shipsTime, statusLine, underWayReply } from "../present/text.ts";
 import { figureWithOrder } from "../orders/tracked.ts";
-import { answerQuestion, closeInquiry, questionOrders, REPLY_KINDS, speakFreely, type ReplyKind } from "../orders/officers.ts";
+import { adviseCaptain, answerQuestion, closeInquiry, questionOrders, REPLY_KINDS, speakFreely, type ReplyKind } from "../orders/officers.ts";
 import { interpretReply, isSpeakFreely, replyOffline } from "../command/replies.ts";
 import type { JournalRow } from "./journal.ts";
 import { helpFor } from "./help.ts";
@@ -45,7 +45,7 @@ import { scheduleWindChange } from "../weather/wind.ts";
 import { COMMAND_LOG_VERSION, type CommandEntry, type CommandLogHeader } from "./record.ts";
 import { ours } from "../orders/world.ts";
 import { conOf } from "../orders/con.ts";
-import { conLine, handsWords, intentions, replyWithHands, whoHasTheShip } from "../present/con.ts";
+import { conLine, handsWords, intentions, replyWithHands, underWayAim, whoHasTheShip } from "../present/con.ts";
 
 const PROGRESS_EVERY = 15 * 60; // game seconds between progress reports while compressing
 const NEXT_LIMIT = 240 * 60; // game seconds a bare "next" may run
@@ -407,7 +407,11 @@ function run(s: Session, typed: string, given: Reply | undefined, escalate: bool
     const compiled = compileDirective(world, directive);
     if ("error" in compiled) { note(s, { kind: "refused" }); return [...deckSaid, compiled.error]; }
     if ("belay" in compiled) { note(s, { kind: "belay" }); return [...deckSaid, ...belayLine(s, { what: "any" })]; }
-    if ("ask" in compiled) { note(s, { kind: "question" }); return [...deckSaid, compiled.ask === "con" ? whoHasTheShip(world) : intentions(world)]; }
+    if ("ask" in compiled) {
+      note(s, { kind: "question" });
+      if (compiled.ask === "advice") return [...deckSaid, advice(s)];
+      return [...deckSaid, compiled.ask === "con" ? whoHasTheShip(world) : intentions(world)];
+    }
     note(s, { kind: "order" });
     const specs = compiled.specs;
     closeInquiry(world); // an order of his own answers any question put to him
@@ -826,6 +830,22 @@ function acknowledge(spec: OrderSpec, world: World, canvas: number): string {
       return `Run out the ${spec.side} guns, aye aye, sir${then}. They'll be run out in ${secondsWords(gunsReadyIn(world, spec.side))}.`;
     }
   }
+}
+
+/**
+ * The master's answer to "what would you advise?" (under-way.md, U6): the question he puts, left open
+ * for the captain's yes, and the game waits on it; what he is about, if he has the work in hand; or
+ * that she does very well as she is.
+ */
+function advice(s: Session): string {
+  const world = s.clock.world;
+  const q = adviseCaptain(world);
+  if (q) { pause(s.clock); return inquiryWords(q, world); }
+  const aim = underWayAim(world);
+  if (aim) return `I'm getting her under way, sir: I'll ${aim}.`;
+  const con = conOf(world);
+  if (con.helm === "master" || con.sails === "master") return intentions(world);
+  return "She's doing very well as she is, sir.";
 }
 
 /** "That will do for today", and the like: the captain ends the day of working up. */

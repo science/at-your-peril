@@ -65,7 +65,9 @@ describe("officers who notice: findings and their clocks", () => {
   it("the master notices she is headed: a course inside the closest she will lie", () => {
     const w = frigateAtSea({ heading: 90, windKn: 13 });
     sail(w, 30);
-    issueOrder(w, { kind: "steer", heading: 30 }); // wind from the north: 30° off it, wind on the larboard bow
+    issueOrder(w, { kind: "steer", heading: 90, distanceNm: 5 }); // a run, so the order stands while she is headed
+    sail(w, 1);
+    w.wind.meanDir = 60; // the wind heads her: 30° off it, on the larboard bow (a course ordered so would be no heading, under-way.md, U3)
     const changed = w.t;
     sail(w, 30);
     const f = finding(w, "headed");
@@ -76,7 +78,9 @@ describe("officers who notice: findings and their clocks", () => {
   it("no clock runs while a sail order is in hand; it starts when the sail is set", () => {
     const w = frigateAtSea({ heading: 90, windKn: 13 });
     sail(w, 30);
-    issueOrder(w, { kind: "steer", heading: 30 });
+    issueOrder(w, { kind: "steer", heading: 90, distanceNm: 5 }); // a run, so the order stands while she is headed
+    sail(w, 1);
+    w.wind.meanDir = 60; // headed
     sail(w, 30);
     issueOrder(w, { kind: "make-sail", preset: "topsails" });
     let set: number | null = null;
@@ -194,7 +198,9 @@ describe("officers who notice: the inquiry", () => {
 
   it("asks one thing at a time", () => {
     const w = frigateAtSea({ preset: "all sail", heading: 90, windKn: 13 });
-    issueOrder(w, { kind: "steer", heading: 30 }); // headed, and studding sails forward of the beam
+    issueOrder(w, { kind: "steer", heading: 90, distanceNm: 5 }); // a run, so the order stands while she is headed
+    sail(w, 1);
+    w.wind.meanDir = 60; // headed, and studding sails forward of the beam
     const events = sail(w, 400, (types) => types.includes("Inquiry"));
     expect(inquiries(events)).toHaveLength(1);
     const more = inquiries(sail(w, 300));

@@ -10,7 +10,9 @@ export type OrderSpec =
    * Steer a compass course (degrees true). With a distance, hold it until the log shows that
    * distance run, then report and wait for orders, holding the course.
    */
-  | { kind: "steer"; heading: number; distanceNm?: number }
+  | { kind: "steer"; heading: number; distanceNm?: number;
+      /** The captain has heard the master say she will not lie it (under-way.md, U4), and means it: not questioned again. */
+      regardless?: boolean }
   /** Close-hauled on the present tack, or the one named. */
   | { kind: "full-and-by"; tack?: "starboard" | "larboard" }
   /**

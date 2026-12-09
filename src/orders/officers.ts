@@ -25,6 +25,8 @@ import { ABACK_TWA } from "./deck.ts";
 import { toKnots } from "../core/units.ts";
 import { makeSail } from "../crew/master.ts";
 import { chanceOfStaying } from "../crew/manoeuvres.ts";
+import { chooseCourse, inIrons, MUCH_WEATHER_HELM } from "../crew/under-way.ts";
+import { conOf } from "./con.ts";
 import { reckoningSeed } from "./reckoning.ts";
 import { sailsInHand } from "../crew/sail-handling.ts";
 import type { Telemetry } from "../sailing/step.ts";
@@ -184,6 +186,10 @@ export interface Officers {
   memory: Record<string, Raised>;
   /** Kinds of finding the captain will hear no more of, until he says the officers may speak freely. */
   silenced: FindingKind[];
+  /** The captain's course order as the master first saw it, and whether she could lie it then: if not, she was never headed on it (under-way.md, U3). */
+  courseLay: { order: number; inside: boolean } | null;
+  /** Weather helm she carries (degrees of rudder turning her from the wind), smoothed over the yaws (U5). */
+  weatherHelm: number | null;
   /** Under "all the sail she can carry": when the master last judged the sail (he judges again only after a material change). */
   carrying: { judgedAt: number } | null;
   /** The first lieutenant's reckoning and memory (lieutenant.ts). */
@@ -242,7 +248,7 @@ export function createOfficers(world: World): Officers {
   return {
     enabled: true, changedAt: world.t, conditionsAt: world.t, captainSailAt: -Infinity,
     course, windDir: meanWindDir(world), pointOfSail: pointOfSailOf(Math.abs(steeredTwa(world)), ours(world).crew.weatherliness.closeHauledTwa, null),
-    awa: null, stress: null, findings: [], inquiry: null, memory: {}, silenced: [], carrying: null,
+    awa: null, stress: null, findings: [], inquiry: null, memory: {}, silenced: [], carrying: null, courseLay: null, weatherHelm: null,
     lieutenant: createLieutenant(world),
     midshipman: createMidshipman(),
   };
@@ -278,6 +284,10 @@ export function stepOfficers(world: World, events: GameEvent[], tel: Telemetry, 
   const a = (k: number | null, x: number) => (k === null ? x : k + (x - k) * Math.min(1, dt / SMOOTHING));
   o.awa = a(o.awa, Math.abs(tel.awa));
   o.stress = a(o.stress, Math.max(0, ...Object.values(tel.sectionStress)));
+  {
+    const me = ours(world).ship, side = norm180(world.wind.meanDir + world.wind.veer - me.heading) >= 0 ? 1 : -1;
+    o.weatherHelm = a(o.weatherHelm, -me.rudder * side);
+  }
 
   // Material changes restart every clock.
   const course = intendedCourse(world);
@@ -317,7 +327,8 @@ export function stepOfficers(world: World, events: GameEvent[], tel: Telemetry, 
   // Nor laid aback to stop her, nor with every sail spilled by order: she is slowed on purpose.
   const stopped = !!ours(world).stopping || TRIM_GROUPS.every((g) => ours(world).ship.trim[g].mode === "luff");
   const boatsOut = !!ours(world).boats.work || !!ours(world).boatRope || world.ships.slice(1).some((v) => boatOfficerOf(v)?.duty === "returning");
-  const seen = [...(m?.kind === "heave-to" ? [] : checks(world, twa)), ...canvasChecks(world, tel), ...lieutenantChecks(world, events), ...signalChecks(world), ...ironsChecks(world)]
+  const seen = [...(m?.kind === "heave-to" ? [] : checks(world, twa)), ...canvasChecks(world, tel), ...lieutenantChecks(world, events), ...signalChecks(world), ...ironsChecks(world),
+    ...(stopped || boatsOut ? [] : handlingChecks(world))]
     .filter((f) => !((inAction || boatsOut || stopped) && f.nature === "opportunity"));
   o.findings = seen.map(({ due, notBefore, grace: own, ...f }) => {
     const since = o.findings.find((x) => x.kind === f.kind)?.since ?? t;
@@ -348,6 +359,22 @@ export function stepOfficers(world: World, events: GameEvent[], tel: Telemetry, 
   if (!f.proposal) return [...said, { t, type: "Remark", significance: 1, data: { kind: f.kind, role: f.role, nature: f.nature, facts: f.facts } }];
   o.inquiry = { kind: f.kind, role: f.role, nature: f.nature, facts: f.facts, proposal: f.proposal, at: t, matter };
   return [...said, { t, type: "Inquiry", significance: 2, data: { kind: f.kind, role: f.role, nature: f.nature, facts: f.facts, proposal: f.proposal } }];
+}
+
+/**
+ * The captain asks the master what he would advise (under-way.md, U6). The question already put to
+ * the captain stands, whoever put it; otherwise the master's own matter that matters most, asked now
+ * without waiting out its grace, as though it had come due; otherwise null: he has nothing to advise.
+ */
+export function adviseCaptain(world: World): Inquiry | null {
+  const o = world.officers, t = world.t;
+  if (o.inquiry) return o.inquiry;
+  const f = o.findings.filter((x) => x.role === "master" && x.proposal).sort((p, q) => PRIORITY[p.nature] - PRIORITY[q.nature])[0];
+  if (!f?.proposal) return null;
+  const matter = matterOf(f), before = o.memory[matter];
+  o.memory[matter] = { kind: f.kind, nature: f.nature, raises: (before?.raises ?? 0) + 1, at: t, level: f.level ?? 0, goneSince: null };
+  o.inquiry = { kind: f.kind, role: f.role, nature: f.nature, facts: f.facts, proposal: f.proposal, at: t, matter };
+  return o.inquiry;
 }
 
 const carryingSail = (world: World) => ours(world).sailOrder?.spec.kind === "carry-sail";
@@ -408,6 +435,7 @@ export function answerQuestion(world: World, reply: boolean | ReplyKind): OrderS
  */
 export function questionOrders(world: World, specs: OrderSpec[]): GameEvent | null {
   const o = world.officers, first = specs[0], v = ours(world);
+  if (first?.kind === "steer") return questionCourse(world, first, specs);
   if (!o.enabled || first?.kind !== "tack" || first.regardless || o.silenced.includes("will-miss-stays")) return null;
   if (v.crew.manoeuvre && !v.crew.manoeuvre.done) return null;
   const env = { wind: { dir: meanWindDir(world), speed: world.wind.meanSpeed }, waveHeight: world.sea.waveHeight, current: world.current };
@@ -420,6 +448,27 @@ export function questionOrders(world: World, specs: OrderSpec[]): GameEvent | nu
     ...his, facts, proposal, at: world.t, matter: matterOf({ kind: his.kind, facts }),
     orders: [{ kind: "tack", regardless: true }, ...specs.slice(1)],
   };
+  return { t: world.t, type: "Inquiry", significance: 2, data: { ...his, facts, proposal } };
+}
+
+/**
+ * A course ordered inside the closest she will lie (under-way.md, U4): the master names the nearest she
+ * will go and offers it, full and by on that tack. Yes gives that; any other answer steers the course
+ * as ordered, and he does not ask again of it. Judged in the mean wind.
+ */
+function questionCourse(world: World, first: Extract<OrderSpec, { kind: "steer" }>, specs: OrderSpec[]): GameEvent | null {
+  const o = world.officers, v = ours(world);
+  if (!o.enabled || first.regardless || o.silenced.includes("cannot-lie")) return null;
+  if (v.crew.manoeuvre && !v.crew.manoeuvre.done) return null;
+  const close = v.crew.weatherliness.closeHauledTwa, wind = meanWindDir(world);
+  const off = norm180(wind - first.heading);
+  if (Math.abs(off) >= close) return null;
+  const side = off > 0 || (off === 0 && norm180(wind - v.ship.heading) >= 0) ? 1 : -1;
+  const tack = side > 0 ? "starboard" : "larboard";
+  const facts = { course: String(first.heading), nearest: String(norm360(wind - side * close)), tack, ahead: Math.abs(off) < POINT ? "yes" : "no" };
+  const proposal: OrderSpec = { kind: "full-and-by", tack };
+  const his = ofKind("cannot-lie");
+  o.inquiry = { ...his, facts, proposal, at: world.t, matter: matterOf({ kind: his.kind, facts }), orders: [{ ...first, regardless: true }, ...specs.slice(1)] };
   return { t: world.t, type: "Inquiry", significance: 2, data: { ...his, facts, proposal } };
 }
 
@@ -617,6 +666,52 @@ function canvasChecks(world: World, tel: Telemetry): Seen[] {
   return out;
 }
 
+/** Under this much wind (m/s, a knot) nothing will fill her: no use offering to get her under way. */
+const BECALMED = 0.514444;
+/** Under this much headway (m/s, half a knot) she has no way on her. */
+const NO_WAY = 0.25;
+/** He gives the captain a minute before he offers to get her under way (s). */
+const STALLED_GRACE = 60;
+
+/**
+ * The master on how she handles, the captain conning her (under-way.md, U3 and U5): she lies stalled
+ * under orders that mean her to sail, and he offers to get her under way; or the sails are the
+ * captain's, she is close-hauled and gripes up with her helm hard a-weather, and he asks to brail up
+ * the spanker. Not while a manoeuvre is in hand, nor while he is getting her under way already.
+ */
+function handlingChecks(world: World): Seen[] {
+  const v = ours(world), { crew, ship } = v, o = world.officers;
+  const con = conOf(world);
+  const m = crew.manoeuvre;
+  if (con.helm !== "captain" || crew.underWay || (m && !m.done) || m?.kind === "heave-to") return [];
+  const helm = crew.helm.order;
+  if (helm.kind !== "course" && helm.kind !== "wind") return [];
+  const env = envOf(world), close = crew.weatherliness.closeHauledTwa;
+  if (env.wind.speed < BECALMED) return [];
+  const twa = norm180(env.wind.dir - ship.heading);
+  // In irons, or held inside the wind by a course she cannot lie: she will not sail so, whatever way she carries for a moment.
+  // (A course she could lie when it was given, and the wind has headed her, is "headed", with its own proposal.)
+  const cannotLie = helm.kind === "course" && o.courseLay?.inside === true && Math.abs(norm180(env.wind.dir - helm.heading)) < close - IRONS_MARGIN && Math.abs(twa) < close - IRONS_MARGIN;
+  const irons = inIrons(ship, env, close) || cannotLie;
+  const canvas = v.cls.sails.some((s) => (s.id.endsWith("-topsail") || s.id.endsWith("-course")) && isSet(ship.sails[s.id]!));
+  if (irons || ship.u < NO_WAY) {
+    const onto = chooseCourse(ship, helm, env, close);
+    const tack = onto.tack > 0 ? "starboard" : "larboard";
+    const how = !canvas ? "bare" : irons ? "irons" : "still";
+    return [noticed("stalled", { grace: STALLED_GRACE, facts: { how, tack }, proposal: { kind: "under-way", tack } })];
+  }
+  // Griping: close-hauled with the sails the captain's, the spanker drawing, and her helm hard a-weather.
+  const spanker = v.cls.sails.find((s) => s.id === "spanker");
+  const drawing = spanker && isSet(ship.sails.spanker!) && ship.trim.spanker.mode === "auto";
+  if (con.sails === "captain" && drawing && Math.abs(twa) < close + POINT && (o.weatherHelm ?? 0) > MUCH_WEATHER_HELM) {
+    return [noticed("griping", { grace: GRIPING_GRACE, facts: { tack: twa >= 0 ? "starboard" : "larboard" }, proposal: { kind: "shiver", groups: ["spanker"], name: "the spanker" } })];
+  }
+  return [];
+}
+const IRONS_MARGIN = 5; // degrees inside close-hauled
+/** Griping up with her helm hard over, she will fly up into the wind within the minute: he asks quickly (s). */
+const GRIPING_GRACE = 15;
+
 /** What the competent master sees now. */
 function checks(world: World, twa: number): Seen[] {
   const o = world.officers, { ship, cls } = ours(world);
@@ -626,10 +721,13 @@ function checks(world: World, twa: number): Seen[] {
   const tack = twa >= 0 ? "starboard" : "larboard";
   const facts = { pointOfSail: o.pointOfSail, tack };
 
-  // Headed: under a course order, the wind has come inside the closest she will lie.
-  if (ours(world).order?.spec.kind === "steer") {
+  // Headed: under a course order, the wind has come inside the closest she will lie. A course she could
+  // not lie when it was given was never headed: if she is stalled on it, that is another matter (U3).
+  const order = ours(world).order;
+  if (order?.spec.kind === "steer") {
+    if (o.courseLay?.order !== order.id) o.courseLay = { order: order.id, inside: Math.abs(twa) < close };
     const inside = Math.abs(twa) < close - (was("headed") ? POINT / 4 : POINT / 2);
-    if (inside) out.push(noticed("headed", { facts, proposal: { kind: "full-and-by", tack } }));
+    if (inside && !o.courseLay.inside) out.push(noticed("headed", { facts, proposal: { kind: "full-and-by", tack } }));
   }
 
   // The sail plan: under "all she can carry" the master sees to it himself; the captain's own plan,
