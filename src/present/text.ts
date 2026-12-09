@@ -605,8 +605,7 @@ function asks(p: OrderSpec | null | undefined, f: Record<string, string>, role: 
     case "shiver": return p.groups.length === 1 && p.groups[0] === "spanker" ? q("Shall I brail up the spanker") : q(`Shall I shiver ${p.name}`);
     case "under-way": {
       const tack = p.tack ?? f.tack;
-      return q(f.how === "bare" ? "Shall I set the topsails and get her under way"
-        : f.how === "irons" && tack ? `Shall I box her off onto the ${tack} tack and get her under way` : "Shall I get her under way");
+      return q(f.how === "irons" && tack ? `Shall I box her off onto the ${tack} tack and get her under way` : "Shall I get her under way");
     }
     case "quarters": return q(p.beat === "to" ? "Shall I beat to quarters" : "Shall I beat the retreat");
     case "guns": return [`Shall I run out the ${p.side} guns?`, `Shall I run out the ${p.side} guns?`];
@@ -743,7 +742,7 @@ export function inquiryWords(q: Pick<Inquiry, "kind" | "facts"> & { proposal?: O
     case "nothing-aback":
       return end(NOTHING_ABACK);
     case "stalled":
-      return end(f.how === "bare" ? "She's no canvas to drive her, sir." : f.how === "irons" ? "She's in irons, sir, and won't answer her helm." : "She has no way on her, sir.");
+      return end(f.how === "irons" ? "She's in irons, sir, and won't answer her helm." : "She has no way on her, sir.");
     case "griping":
       return end("She's griping up, sir, and carries her helm hard a-weather.");
     case "cannot-lie":

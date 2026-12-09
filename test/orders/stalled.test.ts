@@ -30,6 +30,15 @@ describe("stalled under the captain's orders (U3)", () => {
     expect(describeEvent(q[0]!, w)).toMatch(/^Master: She's in irons, sir.* Shall I box her off onto the (larboard|starboard) tack and get her under way, sir\?$/);
   });
 
+  it("stopped on purpose, he says nothing of it: under bare poles, or with a yard laid aback by order", () => {
+    const bare = frigateAtSea({ preset: "bare poles", heading: 30, windKn: 13, speedKn: 0 });
+    issueOrder(bare, { kind: "steer", heading: 0 });
+    expect(asked(sail(bare, 300), "stalled")).toEqual([]);
+    const backed = steeredIntoTheWind();
+    ours(backed).ship.trim.fore.mode = "aback";
+    expect(asked(sail(backed, 300), "stalled")).toEqual([]);
+  });
+
   it("yes gets her under way", () => {
     const w = steeredIntoTheWind();
     sail(w, 180, (types) => types.includes("Inquiry"));

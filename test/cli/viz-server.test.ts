@@ -186,7 +186,7 @@ describe("the visualizer across the level menu (docs/design/level-menu.md)", () 
     expect((told.lines as string[]).join("\n")).toMatch(/choose a level in the terminal/i);
 
     const n = page.msgs.length;
-    const next = createSession(frigateAtSea({ heading: 0 }), { scenario: "narrows", seed: 2 });
+    const next = createSession(frigateAtSea({ heading: 180 }), { scenario: "narrows", seed: 2 });
     server.use(next);
     const hello = await page.waitFor((m) => page.msgs.indexOf(m) >= n && m.type === "hello");
     expect(hello).toMatchObject({ scenario: "narrows", seed: 2 });

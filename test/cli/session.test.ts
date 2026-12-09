@@ -171,10 +171,11 @@ describe("the REPL session", () => {
     const s = session();
     expect(execute(s, "steer ESE 9.3 cables")).toEqual(["Aye aye, sir: ESE for 9.3 cables."]);
     expect(ours(s.clock.world).order?.spec).toEqual({ kind: "steer", heading: 112.5, distanceNm: 0.93 });
-    execute(s, "steer 330 for 2 miles");
-    expect(ours(s.clock.world).order?.spec).toEqual({ kind: "steer", heading: 330, distanceNm: 2 });
-    execute(s, "steer N a mile");
-    expect(ours(s.clock.world).order?.spec).toEqual({ kind: "steer", heading: 0, distanceNm: 1 });
+    // (Courses she can lie, the wind being north: one inside it the master questions first, under-way.md, U4.)
+    execute(s, "steer 230 for 2 miles");
+    expect(ours(s.clock.world).order?.spec).toEqual({ kind: "steer", heading: 230, distanceNm: 2 });
+    execute(s, "steer S a mile");
+    expect(ours(s.clock.world).order?.spec).toEqual({ kind: "steer", heading: 180, distanceNm: 1 });
     execute(s, "beat to NE 5 cables");
     expect(ours(s.clock.world).order?.spec).toEqual({ kind: "beat-to", bearing: 45, distanceNm: 0.5 });
     execute(s, "beat to NE 2 miles");
@@ -197,10 +198,10 @@ describe("the REPL session", () => {
     const s = session();
     expect(execute(s, "set a course ESE 9.3 cables")).toEqual(["Aye aye, sir: ESE for 9.3 cables."]);
     expect(ours(s.clock.world).order?.spec).toEqual({ kind: "steer", heading: 112.5, distanceNm: 0.93 });
-    execute(s, "Master, bring her round to three-thirty if you please");
-    expect(ours(s.clock.world).order?.spec).toEqual({ kind: "steer", heading: 330 });
+    execute(s, "Master, bring her round to two-thirty if you please");
+    expect(ours(s.clock.world).order?.spec).toEqual({ kind: "steer", heading: 230 });
     execute(s, "two points to starboard");
-    expect(ours(s.clock.world).order?.spec).toEqual({ kind: "steer", heading: 352.5 });
+    expect(ours(s.clock.world).order?.spec).toEqual({ kind: "steer", heading: 252.5 });
     execute(s, "course 090");
     expect(ours(s.clock.world).order?.spec).toEqual({ kind: "steer", heading: 90 });
     execute(s, "pause");
@@ -321,7 +322,7 @@ describe("orders the offline parser cannot place", () => {
 
   it("lines the offline parser understands never call the model", async () => {
     const s = createSession(frigateAtSea(), { providers: { model: { interpret: async () => { throw new Error("called"); } } } });
-    expect(await submit(s, "steer 330")).toEqual(["Aye aye, sir."]);
+    expect(await submit(s, "steer 200")).toEqual(["Aye aye, sir."]);
     expect(await submit(s, "status")).toHaveLength(4);
   });
 
@@ -386,22 +387,22 @@ describe("'next' only runs unasked when there is a definite end to wait for", ()
 
   it("a course with no distance has no end: 'next' asks first, and time stands still", () => {
     const s = session();
-    execute(s, "steer 351");
+    execute(s, "steer 191");
     const out = execute(s, "next");
     expect(out.join("\n")).toMatch(yes);
-    expect(out.join("\n")).toMatch(/steer N by W/);
+    expect(out.join("\n")).toMatch(/steer S by W/);
     expect(s.clock.world.t).toBe(0);
   });
 
   it("'yes' runs on as 'next' would, stopping as it always does", () => {
     const s = session();
-    execute(s, "steer 351");
+    execute(s, "steer 191");
     execute(s, "next");
     const out = execute(s, "yes");
     expect(s.clock.world.t).toBeGreaterThan(0);
     expect(s.clock.world.t).toBeLessThanOrEqual(240 * 60);
     expect(s.clock.paused).toBe(true);
-    expect(out.some((l) => /\| N/.test(l))).toBe(true); // the status line
+    expect(out.some((l) => /\| S/.test(l))).toBe(true); // the status line
   });
 
   it("typing 'next' again is not an answer: it asks again", () => {
@@ -414,7 +415,7 @@ describe("'next' only runs unasked when there is a definite end to wait for", ()
 
   it("'no', or any other command, lets the question drop", () => {
     const s = session();
-    execute(s, "steer 351");
+    execute(s, "steer 191");
     execute(s, "next");
     expect(execute(s, "no")).toEqual(["Very good, sir."]);
     execute(s, "yes");
@@ -432,8 +433,8 @@ describe("'next' only runs unasked when there is a definite end to wait for", ()
   });
 
   it("'next <minutes>' and 'wait' are bounded by the captain, so they never ask", () => {
-    const s = session({ autoPause: false }); // in the wind's eye, the master would speak up and stop the clock
-    execute(s, "steer 351");
+    const s = session({ autoPause: false }); // the master would speak up and stop the clock
+    execute(s, "steer 191");
     execute(s, "next 3");
     expect(s.clock.world.t).toBeGreaterThan(0);
     expect(s.clock.world.t).toBeLessThanOrEqual(180);
@@ -444,7 +445,7 @@ describe("'next' only runs unasked when there is a definite end to wait for", ()
 
   it("a sail order in hand is something definite to wait for", () => {
     const s = session();
-    execute(s, "steer 351");
+    execute(s, "steer 191");
     execute(s, "make sail topsails");
     expect(execute(s, "next").join("\n")).not.toMatch(yes);
     expect(s.clock.world.t).toBeGreaterThan(0);

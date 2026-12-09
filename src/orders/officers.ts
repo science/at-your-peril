@@ -693,11 +693,15 @@ function handlingChecks(world: World): Seen[] {
   // (A course she could lie when it was given, and the wind has headed her, is "headed", with its own proposal.)
   const cannotLie = helm.kind === "course" && o.courseLay?.inside === true && Math.abs(norm180(env.wind.dir - helm.heading)) < close - IRONS_MARGIN && Math.abs(twa) < close - IRONS_MARGIN;
   const irons = inIrons(ship, env, close) || cannotLie;
+  // Stopped on purpose, he says nothing of it (under-way.md, U3): no canvas set to drive her, a yard laid aback
+  // or waiting to be, or a boat of hers away (lying to for it).
   const canvas = v.cls.sails.some((s) => (s.id.endsWith("-topsail") || s.id.endsWith("-course")) && isSet(ship.sails[s.id]!));
+  const onPurpose = !canvas || !!v.backing || TRIM_GROUPS.some((g) => ship.trim[g].mode === "aback") || world.ships.slice(1).some((x) => boatOfficerOf(x) !== null);
+  if (onPurpose) return [];
   if (irons || ship.u < NO_WAY) {
     const onto = chooseCourse(ship, helm, env, close);
     const tack = onto.tack > 0 ? "starboard" : "larboard";
-    const how = !canvas ? "bare" : irons ? "irons" : "still";
+    const how = irons ? "irons" : "still";
     return [noticed("stalled", { grace: STALLED_GRACE, facts: { how, tack }, proposal: { kind: "under-way", tack } })];
   }
   // Griping: close-hauled with the sails the captain's, the spanker drawing, and her helm hard a-weather.
