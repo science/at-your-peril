@@ -136,7 +136,8 @@ entry there, and here change only the line it changes.
   plan held while nothing changes, and what she learns of the player; the coded Apollo loses about
   one fight in forty, by "unmanageable", which the user keeps as luck: par's fight is then fought
   again with fresh dice, and a lost sham fight offers a rematch).
-- **Waiting on the user:** the hoy's intercept: the master's
+- **Waiting on the user:** the paid re-record, with what waits for it in `docs/review/rerecord-queue.md`
+  (the guns question's Jev verb and model kind). The hoy's intercept: the master's
   close work was rebuilt eleven ways (2026-12-08) and none landed; which of three ways on is
   the user's to choose (`the-smart-way.md`, "The close work: tried, and not landed"). Whether par should be hidden where it
   is shown today (the user, 2026-12-08: par "can be an undisclosed number for now"; nothing new

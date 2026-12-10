@@ -1,0 +1,42 @@
+# Waiting for the paid re-record
+
+Orders and questions read by the lexicon now, whose Jev verb and model kind wait for the next paid
+re-record (`./scripts/test.sh live`, which calls Jev and Claude and costs money; the user approves
+each run). Adding a Jev verb or a model kind changes the request every recorded answer is keyed by,
+so until the run every recorded Jev and model line in the suite would be skipped as unrecorded. So
+the verb and the kind are written here, and added just before the run, all of them together.
+
+Before the run: add each item's Jev verb and model kind as below, run `./scripts/test.sh live`
+(credentials from `credentials/env.production`; from a worktree see the memory note on linking the
+main checkout's credentials folder), check `./scripts/test.sh command` is green offline from the new
+recordings, and move the item to "Done" with the date.
+
+## Queued
+
+### "Which guns are loaded?" (the user's UAT, 2026-12-10)
+
+The first lieutenant answers what each side's guns hold, the powder left, and at the mark the shot
+fired of those allowed (`gunsInHand`, `src/present/guns-state.ts`). Intent `{ kind: "ask", about:
+"guns", side?: "starboard" | "larboard" | "lee" | "weather" }`. Read by the lexicon now
+(`readGunsQuestion`, `src/command/deck-lexicon.ts`).
+
+- Fixture groups `ask-guns` and `ask-guns-side` in `test/command/fixtures/commands.json`: their
+  `jev` and `model` lines are skipped as unrecorded until the run.
+- Jev (`src/command/jev.ts`, `VERB_OPTIONS`): a verb `ask_guns`, "Ask the first lieutenant what our
+  own guns hold: which are loaded, on which side, and how much powder is left: 'which guns are
+  loaded?', 'is there anything left to fire on the larboard side?', 'how much powder have we
+  left?'." In `src/command/decide.ts`: `ask_guns: "ask"` in `VERB_KIND`, add it to `QUESTION_VERBS`,
+  its words in the list beside them ("tell you what the guns hold"), and in the switch
+  `case "ask_guns": return ok({ kind: "ask", about: "guns", ...(side ? { side } : {}) })`, the side
+  read from the clause with `findGunSide` (and "lee" or "weather" if said).
+- The model (`src/command/model.ts`): the kind `ask-guns` in the list of kinds, mapped to "ask", with
+  a field `side` ("starboard", "larboard", "lee", "weather" or "none"); in the prompt beside
+  "ask-signal": "ask-guns": he asks the first lieutenant what our guns hold or how much powder is
+  left ("which guns are loaded?", "are the larboard guns still charged?"), with the side if one is
+  named. Add it to the "no-order" reason's list of questions that are orders. In the switch,
+  `case "ask-guns": return { kind: "ask", about: "guns", ...side }`.
+- `test/command/coverage.test.ts` needs nothing: `ask` has its verbs already.
+
+## Done
+
+(none yet)

@@ -3,6 +3,19 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-10 (what the guns hold, asked)
+
+- **The first lieutenant answers "which guns are loaded?"**, asked by the user in play and left
+  unanswered: what each side's guns hold, the side named first, the powder left, and at the mark the
+  shot fired of the 88 allowed. A new `about` of the `ask` intent, with an optional side.
+- **The lexicon reads it now; its Jev verb and model kind wait in a queue for the paid re-record**
+  (`docs/review/rerecord-queue.md`, the user's direction). A new verb or kind changes the key of every
+  recorded answer, so wiring them before the run would leave every recorded Jev and model line of the
+  suite skipped. Questions the lexicon cannot place go to Jev and the model as before, and are
+  answered as a question not understood until the run.
+- **"Have", "has", "tell" and "report" open such a question only before "we" or "me"**: "have the
+  guns loaded, if you please" is an order to load, and the fixture's trap caught it.
+
 ## 2026-12-10 (the mark: four broadsides and no more)
 
 - **Only the first 88 shot fired at the mark count, and its fall ends the exercise.** The user asked

@@ -235,7 +235,11 @@ within 400 yards and brings to again at 300. The master's route to the station c
 first (`markApproach`, `src/exercise/exercise.ts`). The first lieutenant says when the cask no longer
 bears (`stepMarkBearing`, `src/orders/gun-reports.ts`), and when a side is out of powder
 (`GunsFiredOut`, `src/orders/guns.ts`). Rounds left in the guns no longer bar highly creditable, and
-the orders say it is a trial of accuracy, not speed (the user's second UAT, 2026-12-10).
+the orders say it is a trial of accuracy, not speed (the user's second UAT, 2026-12-10). Only the
+first 88 shot count (`GunnerySeen.allowed`, `shotAllowed` in `src/orders/firing.ts`). The first
+lieutenant answers "which guns are loaded?" (`gunsInHand`, `src/present/guns-state.ts`; read by
+`readGunsQuestion` in `src/command/deck-lexicon.ts`); its Jev verb and model kind wait in
+`docs/review/rerecord-queue.md` for the paid re-record.
 
 Found: the second approach takes the master a quarter of an hour to over twenty minutes, standing off
 to leeward of the cask and beating back; a way that filled and reached up to windward at once might

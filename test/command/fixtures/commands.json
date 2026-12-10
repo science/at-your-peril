@@ -2599,6 +2599,70 @@
       ]
     },
     {
+      "id": "ask-guns",
+      "section": "questions",
+      "status": "active",
+      "canonical": "which guns are loaded?",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "ask",
+          "about": "guns"
+        }
+      },
+      "lexicon": [
+        "which guns are loaded?",
+        "are the guns loaded?",
+        "how many guns are loaded?",
+        "any guns still loaded?",
+        "what's left in the guns?",
+        "report the state of the guns",
+        "what is the state of the guns?",
+        "how much powder have we left?",
+        "is the powder all gone?",
+        "how many rounds are left?",
+        "have we any powder left?",
+        "Mr Pullings, which guns have a round in them?"
+      ],
+      "jev": [
+        "is there a charge in any of our guns still",
+        "tell me whether we've anything left to fire"
+      ],
+      "model": [
+        "before we go about I want to know which of our guns are still charged"
+      ]
+    },
+    {
+      "id": "ask-guns-side",
+      "section": "questions",
+      "status": "active",
+      "canonical": "are any guns still loaded on the larboard side?",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "ask",
+          "about": "guns",
+          "side": "larboard"
+        }
+      },
+      "lexicon": [
+        "are any guns still with shot and powder on the larboard side?",
+        "are the larboard guns loaded?",
+        "how many guns are still loaded on the port side?",
+        "do the larboard guns have a round in them?",
+        "is the larboard battery loaded?",
+        "what's left in the larboard guns?",
+        "any rounds left in the port guns?"
+      ],
+      "jev": [
+        "is there anything left to fire on the larboard side",
+        "has the larboard battery fired its last"
+      ],
+      "model": [
+        "I'd like to know whether the guns to larboard still hold any charges, if you please"
+      ]
+    },
+    {
       "id": "no-order",
       "section": "traps",
       "status": "active",

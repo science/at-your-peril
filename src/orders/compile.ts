@@ -18,14 +18,15 @@ import { CABLE } from "../core/units.ts";
 import { bearingTo, rangeTo } from "../core/relative.ts";
 import { boatOfficerOf } from "./boat-officer.ts";
 import { offerRecall } from "./officers.ts";
+import type { GunSide } from "../ship/guns.ts";
 
 /** `offered`: an officer has put a question to the captain in place of the order (world.officers.inquiry). */
-export type Compiled = { specs: OrderSpec[] } | { belay: true } | { ask: AskAbout } | { error: string } | { offered: true };
+export type Compiled = { specs: OrderSpec[] } | { belay: true } | { ask: AskAbout; side?: GunSide | "lee" | "weather" } | { error: string } | { offered: true };
 
 export function compileDirective(world: World, d: Directive): Compiled {
   if (d.intent.kind === "belay") return d.then ? { error: BELAY_IN_SEQUENCE } : { belay: true };
   // A question is answered now: it is no step of a sequence of orders.
-  if (d.intent.kind === "ask") return d.then ? { error: QUESTION_IN_SEQUENCE } : { ask: d.intent.about };
+  if (d.intent.kind === "ask") return d.then ? { error: QUESTION_IN_SEQUENCE } : { ask: d.intent.about, ...(d.intent.side ? { side: d.intent.side } : {}) };
   const specs: OrderSpec[] = [];
   for (let step: Directive | undefined = d; step; step = step.then) {
     const spec = compileIntent(world, step.intent);

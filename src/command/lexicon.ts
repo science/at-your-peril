@@ -16,7 +16,7 @@ import { POINT } from "../core/angles.ts";
 import type { Hand } from "../core/marks.ts";
 import type { SailChange } from "../ship/plans.ts";
 import { canonicalSails, isSailGroup, type SailWork } from "../ship/groups.ts";
-import { deckLexiconWords, readDeck } from "./deck-lexicon.ts";
+import { deckLexiconWords, readDeck, readGunsQuestion } from "./deck-lexicon.ts";
 
 export type ClauseParse =
   | { status: "exact"; intent: Intent }
@@ -350,6 +350,13 @@ const FRAMES: Frame[] = [
       "who cons the ship", "who cons her", "who has the helm and the sails", "who has the helm and sails", "have i the helm", "have i the ship", "have you the helm", "have you the ship",
       "do i have the helm", "do i have the ship", "do you have the helm", "do you have the ship", "do you have the sails", "do i have the sails"],
     read: nothing({ kind: "ask", about: "con" }),
+  },
+  {
+    // What the guns hold, of the first lieutenant (the user's UAT, 2026-12-10): read whole.
+    verb: "ask",
+    phrases: [""],
+    whole: true,
+    read: (rest) => readGunsQuestion(rest),
   },
   {
     // What the master means to do with what he holds (C4).

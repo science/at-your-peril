@@ -403,6 +403,13 @@ function fire(world: World, v: Vessel, st: GunsState, g: GunSpec, target: Pt & {
   return shot;
 }
 
+/** The shot an exercise allows: the powder issued and the charge in each gun of one broadside (four broadsides at the mark); null with no issue. */
+export function shotAllowed(v: Vessel): number | null {
+  const p = gunsOf(v).powder;
+  if (!p) return null;
+  return p.issued + Math.max(...(["starboard", "larboard"] as const).map((side) => (v.cls.armament ?? []).filter((g) => g.side === side).length));
+}
+
 /**
  * What the judges at a mark see of a ship's guns in a step (D6): the shot fired at `target`, what of it
  * her shot struck, her shot still flying, the cartridges left, and the guns holding a charge or being
@@ -428,15 +435,13 @@ export function gunnerySeen(world: World, events: readonly GameEvent[], target: 
   const givenUp = st.powder?.left === 0 && (st.ceased === true || !atQuarters(world, v));
   const kept = holding.filter((s) => givenUp || (st.powder?.left === 0 && s.want === "secured")).length;
   const flying = (world.gunnery?.flights ?? []).filter((f) => f.by === v.id).map((f) => f.id);
-  // Four rounds for every gun of one broadside: the powder issued, and the charge in each gun of a side.
-  const broadside = Math.max(...(["starboard", "larboard"] as const).map((side) => (v.cls.armament ?? []).filter((g) => g.side === side).length));
   return {
     target, fired, struck, effective,
     inFlight: flying.length,
     powderLeft: st.powder?.left ?? null,
     loaded: holding.length - kept,
     kept,
-    allowed: st.powder ? st.powder.issued + broadside : null,
+    allowed: shotAllowed(v),
     flights, flying,
   };
 }

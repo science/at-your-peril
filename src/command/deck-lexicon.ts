@@ -387,11 +387,40 @@ export const askedHer = (ctx: ParseContext) => (ctx.watch ? ctx.watch.her : herV
 /** The boats' ids, for checking a directive (reply.ts). */
 export const BOAT_IDS = new Set(Object.values(BOAT_WORDS));
 
+/**
+ * "Which guns are loaded?", "are any guns still with shot and powder on the larboard side?", "how much
+ * powder have we left?" (the user's UAT, 2026-12-10): the question to the first lieutenant of what the
+ * guns hold. Read whole: it opens as a question, every word is one of these, it names the guns or the
+ * powder, and it asks what they hold. A side, if one is named.
+ */
+const ASK_OPENERS = new Set(["are", "is", "which", "how", "what", "what's", "whats", "do", "does", "have", "has", "any", "report", "tell"]);
+/** Openers that begin orders too ("have the guns loaded", "tell the guns to load"): a question only so. */
+const ASK_OPENS_SO: Record<string, string[]> = { have: ["we"], has: ["we"], tell: ["me", "us"], report: ["the", "me", "us"] };
+const ASK_HOLD = new Set(["loaded", "load", "round", "rounds", "charge", "charges", "charged", "shot", "powder", "cartridge", "cartridges", "empty", "state", "ammunition", "fired", "left"]);
+const ASK_GUNS = new Set(["guns", "gun", "battery", "broadside", "side", "powder", "cartridge", "cartridges", "rounds", "ammunition", "charges"]);
+const ASK_FILL = new Set(["the", "any", "still", "with", "and", "on", "in", "them", "it", "there", "a", "an", "many", "much", "remaining", "of", "our", "we", "us", "me",
+  "sir", "all", "yet", "gone", "have", "has", "got", "holding", "hold", "are", "is", "do", "does", "which", "what", "how", "great", "to", "serve", "served", "be", "been",
+  "fire", "out"]);
+const ASK_SIDES: Record<string, GunSide | "lee" | "weather"> = { ...GUN_SIDES, lee: "lee", weather: "weather" };
+
+export function readGunsQuestion(text: string): { kind: "ask"; about: "guns"; side?: GunSide | "lee" | "weather" } | null {
+  const words = text.split(" ").filter(Boolean);
+  if (!words.length || !ASK_OPENERS.has(words[0]!)) return null;
+  const so = ASK_OPENS_SO[words[0]!];
+  if (so && !so.includes(words[1] ?? "")) return null;
+  if (!words.every((w) => ASK_OPENERS.has(w) || ASK_HOLD.has(w) || ASK_GUNS.has(w) || ASK_FILL.has(w) || ASK_SIDES[w])) return null;
+  if (!words.some((w) => ASK_HOLD.has(w)) || !words.some((w) => ASK_GUNS.has(w))) return null;
+  const sides = new Set(words.filter((w) => ASK_SIDES[w]).map((w) => ASK_SIDES[w]!));
+  if (sides.size > 1) return null;
+  const side = [...sides][0];
+  return side ? { kind: "ask", about: "guns", side } : { kind: "ask", about: "guns" };
+}
+
 /** Every word the deck orders are made of (for slips of the pen, slips.ts). */
 export function deckLexiconWords(): string[] {
   const lists = [GRAPPLE_WORDS, BOARD_WORDS, MUSTER_WORDS, TOPSAILS_WORDS, CAST_OFF_WORDS, QUARTERS_WORDS, RETREAT_WORDS, HOIST_OUT_FRAMES, HOIST_IN_FRAMES,
     AWAY_FRAMES, ANSWER_WORDS, REPEAT_WORDS, RECALL_FRAMES, EVERY_SAIL, CEASE_WORDS, Object.keys(BOAT_WORDS), SHIVER_GROUPS, Object.keys(SHOT_WORDS),
-    STOP_WORDS, AFTER_WORDS, AT_ONCE, ["mainsail", "yard", "and"],
+    STOP_WORDS, AFTER_WORDS, AT_ONCE, ["mainsail", "yard", "and"], [...ASK_OPENERS, ...ASK_HOLD, ...ASK_GUNS, ...ASK_FILL, ...Object.keys(ASK_SIDES)],
     ["shiver", "spill", "fill", "back", "topsail", "yards", "sail", "cast", "loose", "run", "out", "secure", "house", "guns", "battery", "load", "reload",
       "fire", "broadside", "aim", "as", "they", "bear", "bears", "great", "fresh", "powder", "charges", "draw", "open", "commence", "firing"]];
   return lists.flat().flatMap((p) => p.split(" ")).filter((w) => /^[a-z]+$/.test(w));

@@ -32,8 +32,8 @@ export type Course =
   | { kind: "relative"; deg: number }
   | { kind: "wind"; deg: number };
 
-/** The questions answered at once ("ask"): who has the ship, the master's intentions and advice, the last signal. */
-export const ASK_ABOUT = ["con", "intentions", "advice", "signal"] as const;
+/** The questions answered at once ("ask"): who has the ship, the master's intentions and advice, the last signal, what the guns hold. */
+export const ASK_ABOUT = ["con", "intentions", "advice", "signal", "guns"] as const;
 export type AskAbout = (typeof ASK_ABOUT)[number];
 
 export type Intent =
@@ -88,10 +88,11 @@ export type Intent =
   /**
    * A question to the master about who has the ship (docs/design/the-con.md, C2 and C4): "who has the
    * helm?" (`con`) or "what are your intentions?" (`intentions`); or what he would advise (`advice`,
-   * under-way.md, U6); or, of the signal midshipman, what the last signal was (`signal`). Answered at
-   * once; it changes nothing.
+   * under-way.md, U6); or, of the signal midshipman, what the last signal was (`signal`); or, of the first
+   * lieutenant, what the guns hold and the powder left (`guns`, one side if named). Answered at once; it
+   * changes nothing.
    */
-  | { kind: "ask"; about: AskAbout }
+  | { kind: "ask"; about: AskAbout; side?: GunSide | "lee" | "weather" }
   /**
    * Get her under way (docs/design/under-way.md, U1): the master has the ship until she is under
    * command, on the tack named if one is. "Get her under way and steer west" is this and a course.

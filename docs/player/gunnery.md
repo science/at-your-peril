@@ -360,6 +360,14 @@ a sham fight or filled cartridges for firing at a mark. Every gun loaded takes o
 - And when it is gone: "The powder's all gone, sir: the gunner has no more filled cartridges." After
   that, guns ordered out are run out empty, and `load` is answered "We've no powder left, sir."
 - `status` shows what is left: "blank powder for 11 rounds of 55".
+- With the powder gone, when every gun run out on a side has fired its last round, the first
+  lieutenant says so: "The larboard guns are out of powder, sir: each has fired its last round. The
+  starboard guns have twenty-two rounds in them still."
+- Ask him at any time: `which guns are loaded?`, `are the larboard guns loaded?`, `how much powder
+  have we left?`. He answers for the side you name first, then the other, then the powder: "None of
+  the larboard guns has a round in it, sir; all twenty-two starboard guns have. The gunner has no
+  more powder to serve." At the mark he adds how many of the 88 shot allowed have been fired. "The
+  lee guns" and "the weather guns" are taken by the wind as it blows.
 
 Outside an exercise the powder is not counted.
 

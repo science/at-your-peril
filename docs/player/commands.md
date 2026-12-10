@@ -689,9 +689,8 @@ Also found by: guns, gun, cannon, battery, loose, run, ports, awash, carronade, 
 ```text
 THE GREAT GUNS
 
-Apollo carries 44 guns: 26 long 18-pounders on the upper deck, 13 a side, and on the quarterdeck
-and forecastle 4 long 9-pounders and 14 32-pounder carronades. So far they can be cast loose,
-loaded, run out and secured; help firing for firing them.
+Apollo carries 44 guns: 26 long 18-pounders on the upper deck, 13 a side, and 4 long 9-pounders
+and 14 32-pounder carronades on the quarterdeck and forecastle. help firing for firing them.
 
   run out your guns           (or run out the larboard battery, run out). The ports triced up
                               and the guns hauled out, in seconds once she is cleared: "Starboard
@@ -707,6 +706,8 @@ loaded, run out and secured; help firing for firing them.
                               Clearing for action does it already: "All the guns are loaded
                               with fresh powder already, sir"
   status                      names the guns once they are worked
+  which guns are loaded?      (or how much powder have we left?) the first lieutenant says what
+                              each side's guns hold and the powder left; name a side to ask of it
 
 Name a side (starboard, larboard, or port) to work only that side; without one, both.
 
@@ -726,11 +727,10 @@ stale sea charges and load fresh. Run out your guns then hauls them out: some fi
 level deck, five more to trice up the ports, and longer to windward as she heels. Beating the
 retreat secures the guns, housed loaded.
 
-Ports awash: as she heels and rolls, a port on the low side whose sill goes under at the bottom of
-her roll cannot be opened. "The starboard ports are under at every roll, sir: we cannot open them."
-A gun run out through it is run in, and runs out again of its own accord when the port is clear.
+Ports awash: as she heels and rolls, a low-side port whose sill goes under as she rolls cannot be
+opened ("The starboard ports are under at every roll, sir"); its gun is run in until it is clear.
 The upper-deck sills stand 7 ft 6 in above the water, under at about 21 degrees of heel and roll:
-under a press of sail in a fresh breeze with a sea running, shorten sail to bring her upright.
+in a fresh breeze with a sea running, shorten sail to bring her upright.
 More: docs/player/gunnery.md
 ```
 
