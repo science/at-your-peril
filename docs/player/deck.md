@@ -45,6 +45,10 @@ You see only what you could see from the deck, and nothing more.
   to the lee side, the taffrail and the forecastle, and back.
 - **Tab**: raise or lower the glass. It comes up level on the horizon, on the bearing you were
   looking, magnifies eight times and sways with the ship. Lowered, your eye looks where it did.
+- **Hold the left button** with the glass up to steady it. It settles over a couple of seconds and
+  stays steady until about ten seconds after you pressed; then your arms tire and it sways again,
+  though you still hold it. Let go and rest about half as long as you held it before it will
+  steady fully again. You can still drag to look round while you hold it.
 - **F2**: the ribbon of bearings on or off. **F3**: names on what the ship knows on or off. Both
   start on, because orders are typed with bearings.
 - **F1**: the keys.

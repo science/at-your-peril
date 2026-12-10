@@ -8,7 +8,7 @@ import * as THREE from "three";
 import type { PovFrame, SeenThing, Ghost } from "../../../src/present/captain-frame.ts";
 import type { ShipShape } from "../../../src/ship/shape.ts";
 import { createFeed } from "./feed.ts";
-import { fogDensity, horizonDip, lowerGlass, offsetToScene, raiseGlass, relativeBearing, trueBearing, yawOf } from "./geometry.ts";
+import { fogDensity, horizonDip, lowerGlass, offsetToScene, raiseGlass, relativeBearing, steadyStep, swayFactor, trueBearing, yawOf, type Steadying } from "./geometry.ts";
 import { buildShip, type RigState, type SailLook, type ShipModel } from "./ship3d.ts";
 import { buildSea } from "./sea.ts";
 import { buildFogWall } from "./fog.ts";
@@ -54,6 +54,10 @@ let run = { east: 0, north: 0, t: -1 };
 
 // --- Looking -----------------------------------------------------------------------------------
 const look = { yaw: 0, pitch: -2, glass: false, eyePitch: -2, station: 0, ribbon: true, names: true };
+/** The left button held on the picture, and the glass's steadying (geometry.ts, `STEADY`), last stepped at `steadyAt` (wall s). */
+let buttonDown = false;
+let steady: Steadying = { heldFor: 0, effort: 0 };
+let steadyAt = 0;
 /** Set when the captain moves with the glass up, so the next picture levels it from the new height of eye. */
 let relevel = false;
 const STATIONS = ["the weather side of the quarterdeck", "the lee side of the quarterdeck", "the taffrail", "the forecastle"];
@@ -164,7 +168,11 @@ function drawFrame(f: PovFrame, wall: number): void {
   camera.position.copy(eye);
   // Gone to another station with the glass up: level it again on the horizon from the new height of eye.
   if (relevel) { look.pitch = -horizonDip(eye.y); relevel = false; }
-  const sway = look.glass ? { y: 0.35 * Math.sin(wall * 1.1) + 0.04 * f.own.roll, p: 0.25 * Math.sin(wall * 1.7 + 1) } : { y: 0, p: 0 };
+  // The left button held with the glass up steadies it for a while (swayFactor), until the arms tire.
+  steady = steadyStep(steady, buttonDown && look.glass, Math.max(0, Math.min(0.25, wall - steadyAt)));
+  steadyAt = wall;
+  const k = swayFactor(steady);
+  const sway = look.glass ? { y: k * (0.35 * Math.sin(wall * 1.1) + 0.04 * f.own.roll), p: k * 0.25 * Math.sin(wall * 1.7 + 1) } : { y: 0, p: 0 };
   camera.rotation.set((look.pitch + sway.p) * RAD, yawOf(f.own.heading) - (90 + look.yaw + sway.y) * RAD, 0);
   const fov = look.glass ? FOV / GLASS_GAIN : FOV;
   if (camera.fov !== fov) { camera.fov = fov; camera.updateProjectionMatrix(); }
@@ -374,8 +382,9 @@ function wireInput(): void {
     input.value = "";
   });
   let drag: { x: number; y: number } | null = null;
-  canvas.addEventListener("pointerdown", (e) => { drag = { x: e.clientX, y: e.clientY }; canvas.setPointerCapture(e.pointerId); });
-  canvas.addEventListener("pointerup", () => { drag = null; input.focus(); });
+  canvas.addEventListener("pointerdown", (e) => { drag = { x: e.clientX, y: e.clientY }; buttonDown = e.button === 0; canvas.setPointerCapture(e.pointerId); });
+  canvas.addEventListener("pointerup", () => { drag = null; buttonDown = false; input.focus(); });
+  canvas.addEventListener("pointercancel", () => { drag = null; buttonDown = false; });
   canvas.addEventListener("pointermove", (e) => {
     if (!drag) return;
     const k = camera.fov / window.innerHeight;
@@ -470,6 +479,7 @@ feed.push = (frame, rate, paused) => { latestRate = rate; latestPaused = paused;
   words: () => [...words],
   send,
   look,
+  steadiness: () => swayFactor(steady),
   vessels: () => [...vessels.keys()],
   marks: () => [...marks.keys()],
   ghosts: () => [...ghosts.keys()],

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { clipOutline, wallRadius, fogDensity, lerpAngle, offsetToScene, reefSail, relativeBearing, swingForeAft, swingSquare, yawOf, bodyToScene, horizonDip, raiseGlass, lowerGlass } from "../../tools/deck/src/geometry.ts";
+import { clipOutline, wallRadius, fogDensity, lerpAngle, offsetToScene, reefSail, relativeBearing, swingForeAft, swingSquare, yawOf, bodyToScene, horizonDip, raiseGlass, lowerGlass, steadyStep, swayFactor, STEADY, type Steadying } from "../../tools/deck/src/geometry.ts";
 import { curvatureDrop, horizonDistance } from "../../src/core/horizon.ts";
 
 const close = (a: number[], b: number[]) => a.forEach((v, i) => expect(v).toBeCloseTo(b[i]!, 6));
@@ -30,6 +30,35 @@ describe("the deck page's geometry (the-captains-view.md, the page)", () => {
     expect(up.pitch).toBeCloseTo(-horizonDip(6), 9);
     const down = lowerGlass({ ...up, yaw: 55, pitch: 3 });
     expect(down).toMatchObject({ yaw: 55, pitch: -25, glass: false });
+  });
+
+  it("steadies the glass while the button is held: settling over two seconds, steady to ten, then the arms tire", () => {
+    let s: Steadying = { heldFor: 0, effort: 0 };
+    const hold = (seconds: number, held = true) => { for (let t = 0; t < seconds - 1e-9; t += 0.05) s = steadyStep(s, held, 0.05); };
+    expect(swayFactor(s)).toBe(1);
+    hold(1);
+    expect(swayFactor(s)).toBeLessThan(1);
+    expect(swayFactor(s)).toBeGreaterThan(STEADY.least);
+    hold(1.5);
+    expect(swayFactor(s)).toBeCloseTo(STEADY.least, 6);
+    hold(6.5); // 9 s
+    expect(swayFactor(s)).toBeCloseTo(STEADY.least, 6);
+    hold(4); // 13 s: tired, swaying as before though still held
+    expect(swayFactor(s)).toBe(1);
+    // Let go: it sways at once. Pressed again straight away, the arms are still tired.
+    hold(0.1, false);
+    expect(swayFactor(s)).toBe(1);
+    hold(3);
+    expect(swayFactor(s)).toBe(1);
+  });
+
+  it("steadies again after a rest as long as half the time it was held", () => {
+    let s: Steadying = { heldFor: 0, effort: 0 };
+    const hold = (seconds: number, held = true) => { for (let t = 0; t < seconds - 1e-9; t += 0.05) s = steadyStep(s, held, 0.05); };
+    hold(12);
+    hold(6.5, false);
+    hold(3);
+    expect(swayFactor(s)).toBeCloseTo(STEADY.least, 6);
   });
 
   it("turns a ship's body axes to her heading: her bow east when she heads east, her starboard side south", () => {

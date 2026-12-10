@@ -28,6 +28,7 @@ interface Page {
   press(sel: string, key: string): Promise<void>;
   screenshot(opts: { path: string }): Promise<unknown>;
   keyboard: { press(key: string): Promise<void> };
+  mouse: { move(x: number, y: number): Promise<void>; down(): Promise<void>; up(): Promise<void> };
 }
 interface Browser { newPage(opts: object): Promise<Page>; close(): Promise<void> }
 interface PW { chromium: { launch(opts: object): Promise<Browser> } }
@@ -36,6 +37,7 @@ interface DeckHandle {
   latest(): { t: number; things: { id: string }[]; ghosts: { id: string }[] } | null;
   words(): string[]; send(line: string): void;
   look: { yaw: number; pitch: number; glass: boolean; station: number; ribbon: boolean; names: boolean };
+  steadiness(): number;
   vessels(): string[]; marks(): string[]; ghosts(): string[];
   bearingOf(id: string): { true: number; relative: number } | null;
 }
@@ -128,6 +130,19 @@ describe.skipIf(!RUN)("the captain's view in the browser", () => {
     await shot("6-taffrail");
     await page.keyboard.press("PageDown");
     await page.keyboard.press("PageDown");
+    expect(errors).toEqual([]);
+  });
+
+  it("steadies the glass while the left button is held on the picture, and lets it sway when let go", async () => {
+    await page.keyboard.press("Tab");
+    const steadiness = () => deck(() => (window as unknown as { __deck: DeckHandle }).__deck.steadiness());
+    expect(await steadiness()).toBe(1);
+    await page.mouse.move(700, 300);
+    await page.mouse.down();
+    await page.waitForFunction(() => (window as unknown as { __deck: DeckHandle }).__deck.steadiness() < 0.2, undefined, { timeout: 8000 });
+    await page.mouse.up();
+    await page.waitForFunction(() => (window as unknown as { __deck: DeckHandle }).__deck.steadiness() === 1, undefined, { timeout: 2000 });
+    await page.keyboard.press("Tab");
     expect(errors).toEqual([]);
   });
 

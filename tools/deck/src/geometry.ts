@@ -120,3 +120,29 @@ export function raiseGlass<G extends Gaze>(g: G, eye: number): G {
 export function lowerGlass<G extends Gaze>(g: G): G {
   return { ...g, glass: false, pitch: g.eyePitch };
 }
+
+/**
+ * The glass held steady (the user, 2026-12-10): with the left button held, the captain braces and
+ * steadies the glass. Its sway settles to a small share over `settle` seconds and stays there while
+ * the effort lasts (`hold` seconds of holding in all), then the arms tire and it sways as before
+ * over `tire` seconds, though the button is still held. Effort comes back with rest, `recover`
+ * seconds of it for each second at rest, so a quick press and press again does not reset it.
+ */
+export const STEADY = { settle: 2, hold: 10, tire: 2, least: 0.15, recover: 2 };
+
+/** How long the button has been held this time (0: not held), and the effort spent, less what rest has given back (s). */
+export interface Steadying { heldFor: number; effort: number }
+
+/** The steadying `dt` seconds on, the button held or not. */
+export function steadyStep(s: Steadying, held: boolean, dt: number): Steadying {
+  return held ? { heldFor: s.heldFor + dt, effort: s.effort + dt } : { heldFor: 0, effort: Math.max(0, s.effort - STEADY.recover * dt) };
+}
+
+/** What the glass's sway is multiplied by: 1 swaying freely, `STEADY.least` held steady. */
+export function swayFactor(s: Steadying): number {
+  if (s.heldFor <= 0) return 1;
+  const smooth = (x: number) => { const c = Math.min(1, Math.max(0, x)); return c * c * (3 - 2 * c); };
+  const settling = 1 - (1 - STEADY.least) * smooth(s.heldFor / STEADY.settle);
+  const tiring = STEADY.least + (1 - STEADY.least) * smooth((s.effort - STEADY.hold) / STEADY.tire);
+  return Math.max(settling, tiring);
+}
