@@ -1,0 +1,64 @@
+[Player guide](README.md) › The captain's view
+
+# The captain's view: the game from the quarterdeck
+
+The captain's view shows the game as you would see it standing on your own quarterdeck. It is a
+page in the browser, beside the terminal and the god view. Every order still goes through the
+same order line, and the officers answer as they do at the terminal.
+
+## Opening it
+
+1. Build the page once: `npm run deck:build`.
+2. Start any level with `--viz`, for example `npm start thick-weather -- --viz`.
+3. The game prints the address of the god view (`http://localhost:5174/`). Open the same address
+   with `/deck/` on the end: `http://localhost:5174/deck/`.
+
+The god view, at the plain address, shows the truth: every ship where she really is, the fog
+banks, and what your ship has seen. Keep it open beside the deck to compare.
+
+## What you see
+
+You see only what you could see from the deck, and nothing more.
+
+- **The curve of the sea.** The horizon is about five miles off from the quarterdeck. A ship
+  beyond it shows her upper sails and hides her hull, exactly as the lookout reckons it.
+- **The air.** Far things fade. In fog a thing fades out and is gone, and a fog bank you are not
+  in stands as a grey wall on the sea.
+- **A strange sail.** A sail nobody aboard has made out is a plain grey shape: no rig, no name,
+  no flags. Once she is known by name she is drawn as she is.
+- **Things lost.** A buoy or a ship lost in fog is a faint outline where she was last seen,
+  labelled with how long ago, and the water she may be on by now is shaded green. The longer she
+  is lost, the wider the shading.
+- **The masthead's reports.** A sail the lookout has and the deck has not is marked on the ribbon
+  of bearings at the top, at her bearing.
+
+## The keys
+
+- **Drag the picture**, or use the **arrow keys** while the order line is empty: look round, up
+  and down.
+- **Home**: look ahead again.
+- **Page Up** and **Page Down**: cross the deck. You go from the weather side of the quarterdeck
+  to the lee side, the taffrail and the forecastle, and back.
+- **Tab**: raise or lower the glass. It magnifies eight times and sways with the ship.
+- **F2**: the ribbon of bearings on or off. **F3**: names on what the ship knows on or off. Both
+  start on, because orders are typed with bearings.
+- **F1**: the keys.
+
+## The instruments
+
+- **The order line**, at the foot: every order and every command of the game, typed as at the
+  terminal ("make for number one", "time 20", "next", "marks").
+- **The officers' words**, on the right: what you typed, and every answer and report.
+- **The slate**, on the left: what you are told. Her head by the compass, the speed by the log,
+  the wind, her point of sailing and heel, the sail she carries, and the orders in force.
+- **The binnacle**, above the order line: the compass card round her head.
+- **The clock**, at the top right: the time of the day's run, and the rate, or "stopped".
+
+## Thick weather
+
+`npm start thick-weather -- --viz` is the level made for the deck. A fog bank drifts across a
+short buoy course, and a strange brig comes out of the fog to the westward. Steer for No. 1 and
+watch it fade into the bank; the lookout hails a sail from the masthead long before the deck can
+see her.
+
+See also: [What can be seen](sight.md), [Getting started](getting-started.md).

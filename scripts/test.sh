@@ -8,6 +8,7 @@
 #   ./scripts/test.sh typecheck  TypeScript type check only
 #   ./scripts/test.sh trials     sea-trial / calibration tests only
 #   ./scripts/test.sh viz        build the god-view page and run its browser smoke test
+#   ./scripts/test.sh deck       build the captain's view and run its browser smoke test
 #   ./scripts/test.sh command    the order parser against the commands fixture (offline, recorded)
 #   ./scripts/test.sh live       the same with live Jev and Claude calls, re-recording their
 #                                answers, and Jev on the first lieutenant's corpus (costs money;
@@ -103,11 +104,12 @@ quiet() {
   '
 }
 
-# The type check, of the game and of the god view's page: both, whatever the first finds.
+# The type check, of the game and of the two pages (the god view, the deck): all, whatever the first finds.
 typecheck() {
   local status=0
   npx tsc --noEmit || status=1
   npx tsc -p tools/viz || status=1
+  npx tsc -p tools/deck || status=1
   if [ "$status" -eq 0 ]; then echo "Types: no errors"; else echo "Types: errors, above"; fi
   return "$status"
 }
@@ -164,6 +166,10 @@ case "$mode" in
   viz)
     npx vite build --config tools/viz/vite.config.ts --logLevel warn
     VIZ_E2E=1 vitest test/viz/e2e.test.ts
+    ;;
+  deck)
+    npx vite build --config tools/deck/vite.config.ts --logLevel warn
+    DECK_E2E=1 vitest test/deck/e2e.test.ts
     ;;
   trials)
     vitest test/trials

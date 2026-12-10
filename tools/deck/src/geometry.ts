@@ -90,3 +90,10 @@ export function relativeBearing(dx: number, dy: number, heading: number): number
 export function trueBearing(dx: number, dy: number): number {
   return ((Math.atan2(dx, dy) / RAD) + 360) % 360;
 }
+
+/** How far one sees on `bearing` (deg true), blended between the frame's evenly spaced bearings from north (`seeTo`). */
+export function wallRadius(seeTo: readonly number[], bearing: number): number {
+  const n = seeTo.length, step = 360 / n, b = ((bearing % 360) + 360) % 360;
+  const i = Math.floor(b / step), s = b / step - i;
+  return seeTo[i % n]! * (1 - s) + seeTo[(i + 1) % n]! * s;
+}

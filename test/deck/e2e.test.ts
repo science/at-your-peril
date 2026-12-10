@@ -1,0 +1,148 @@
+/**
+ * Browser smoke test of the captain's view against a real game (the-captains-view.md, CV7 to CV9).
+ * Slow, and needs Chromium and a built page, so it is skipped unless DECK_E2E=1. Run it with
+ * ./scripts/test.sh deck. DECK_SHOTS=<folder> saves a picture at each step.
+ */
+import { existsSync, mkdirSync } from "node:fs";
+import { createRequire } from "node:module";
+import { join } from "node:path";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { thickWeather } from "../../src/cli/thick-weather.ts";
+import { createSession, execute, type Session } from "../../src/cli/session.ts";
+import { startVizServer, type VizServer } from "../../src/cli/viz-server.ts";
+import { ours } from "../../src/orders/world.ts";
+
+const RUN = process.env.DECK_E2E === "1";
+const PAGE = join(import.meta.dirname, "../../tools/deck/dist");
+const SHOTS = process.env.DECK_SHOTS ?? "";
+
+interface Page {
+  on(ev: "pageerror", fn: (e: Error) => void): void;
+  on(ev: "console", fn: (m: { type(): string; text(): string }) => void): void;
+  goto(url: string): Promise<unknown>;
+  waitForFunction<A>(fn: (arg: A) => unknown, arg?: A, opts?: { timeout: number }): Promise<unknown>;
+  waitForTimeout(ms: number): Promise<void>;
+  evaluate<T, A = undefined>(fn: (arg: A) => T, arg?: A): Promise<T>;
+  textContent(sel: string): Promise<string | null>;
+  fill(sel: string, text: string): Promise<void>;
+  press(sel: string, key: string): Promise<void>;
+  screenshot(opts: { path: string }): Promise<unknown>;
+  keyboard: { press(key: string): Promise<void> };
+}
+interface Browser { newPage(opts: object): Promise<Page>; close(): Promise<void> }
+interface PW { chromium: { launch(opts: object): Promise<Browser> } }
+interface DeckHandle {
+  connected: boolean; renders: number; framesIn: number; shapes: string[];
+  latest(): { t: number; things: { id: string }[]; ghosts: { id: string }[] } | null;
+  words(): string[]; send(line: string): void;
+  look: { yaw: number; pitch: number; glass: boolean; station: number; ribbon: boolean; names: boolean };
+  vessels(): string[]; marks(): string[]; ghosts(): string[];
+  bearingOf(id: string): { true: number; relative: number } | null;
+}
+
+function loadPlaywright(): PW {
+  const req = createRequire(import.meta.url);
+  for (const p of ["playwright", "/opt/node-tools/node_modules/playwright"]) {
+    try { return req(p) as PW; } catch { /* the next */ }
+  }
+  throw new Error("Playwright not found");
+}
+
+describe.skipIf(!RUN)("the captain's view in the browser", () => {
+  let browser: Browser, page: Page, server: VizServer, session: Session;
+  const errors: string[] = [];
+
+  beforeAll(async () => {
+    if (!existsSync(join(PAGE, "index.html"))) throw new Error("build the page first: npm run deck:build");
+    session = createSession(thickWeather(1), { scenario: "thick-weather", seed: 1, autoPause: false });
+    execute(session, "wait 2");
+    server = await startVizServer(session, { port: 0, deckDir: PAGE, liveHz: 10 });
+    const { chromium } = loadPlaywright();
+    browser = await chromium.launch({ args: ["--use-gl=swiftshader", "--enable-unsafe-swiftshader"] });
+    page = await browser.newPage({ viewport: { width: 1400, height: 860 }, deviceScaleFactor: 1 });
+    page.on("pageerror", (e) => errors.push(String(e)));
+    page.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
+    await page.goto(`${server.url}deck/`);
+    await page.waitForFunction(() => {
+      const d = (window as unknown as { __deck?: DeckHandle }).__deck;
+      return !!d && d.connected && d.framesIn > 0 && d.renders > 5 && d.shapes.length > 3;
+    }, undefined, { timeout: 30_000 });
+  }, 60_000);
+
+  afterAll(async () => {
+    await browser?.close();
+    await server?.close();
+  });
+
+  const deck = <T, A = undefined>(fn: (arg: A) => T, arg?: A) => page.evaluate(fn, arg);
+  const shot = async (name: string) => {
+    if (!SHOTS) return;
+    mkdirSync(SHOTS, { recursive: true });
+    await page.waitForTimeout(400);
+    await page.screenshot({ path: join(SHOTS, `${name}.png`) });
+  };
+
+  it("stands on her quarterdeck with No. 1 in sight, the slate and the binnacle filled, and no errors", async () => {
+    await page.waitForTimeout(600);
+    expect(await deck(() => (window as unknown as { __deck: DeckHandle }).__deck.marks())).toContain("no1");
+    expect(await page.textContent("#slate")).toMatch(/Head W/);
+    expect(await page.textContent("#heading")).toMatch(/W/);
+    await shot("1-ahead");
+    expect(errors).toEqual([]);
+  });
+
+  it("looks round: to the buoy, and astern", async () => {
+    const rel = await deck(() => (window as unknown as { __deck: DeckHandle }).__deck.bearingOf("no1")!.relative);
+    await deck((r: number) => { (window as unknown as { __deck: DeckHandle }).__deck.look.yaw = r; }, rel);
+    await shot("2-the-buoy");
+    await deck(() => { (window as unknown as { __deck: DeckHandle }).__deck.look.yaw = 180; });
+    await shot("3-astern");
+    await deck(() => { (window as unknown as { __deck: DeckHandle }).__deck.look.yaw = 0; });
+    expect(errors).toEqual([]);
+  });
+
+  it("takes an order typed in the order line, and shows the master's answer", async () => {
+    await page.fill("#cmd-input", "make for number one");
+    await page.press("#cmd-input", "Enter");
+    await page.waitForFunction(() => /make for number one/.test(document.querySelector("#words")!.textContent ?? ""), undefined, { timeout: 5000 });
+    expect(ours(session.clock.world).order?.spec.kind).toBe("make-for");
+    await shot("4-ordered");
+    expect(errors).toEqual([]);
+  });
+
+  it("raises the glass, and goes to the taffrail", async () => {
+    await page.keyboard.press("Tab");
+    expect(await deck(() => (window as unknown as { __deck: DeckHandle }).__deck.look.glass)).toBe(true);
+    await shot("5-glass");
+    await page.keyboard.press("Tab");
+    await page.keyboard.press("PageDown");
+    await page.keyboard.press("PageDown");
+    expect(await deck(() => (window as unknown as { __deck: DeckHandle }).__deck.look.station)).toBe(2);
+    await shot("6-taffrail");
+    await page.keyboard.press("PageDown");
+    await page.keyboard.press("PageDown");
+    expect(errors).toEqual([]);
+  });
+
+  it("follows the game into the fog: No. 1 lost, its ghost drawn", async () => {
+    execute(session, "wait 3");
+    await page.waitForFunction(() => {
+      const d = (window as unknown as { __deck: DeckHandle }).__deck;
+      return d.ghosts().includes("no1");
+    }, undefined, { timeout: 10_000 });
+    await shot("7-lost-in-fog");
+    expect(errors).toEqual([]);
+  });
+
+  it("sees the brig come out of the fog, drawn as a plain sail", async () => {
+    execute(session, "wait 40");
+    await page.waitForFunction(() => (window as unknown as { __deck: DeckHandle }).__deck.vessels().includes("sylphe"), undefined, { timeout: 10_000 });
+    const rel = await deck(() => (window as unknown as { __deck: DeckHandle }).__deck.bearingOf("sylphe")!.relative);
+    await deck((r: number) => { (window as unknown as { __deck: DeckHandle }).__deck.look.yaw = r; }, rel);
+    await shot("8-the-strange-sail");
+    await page.keyboard.press("Tab");
+    await shot("9-the-strange-sail-in-the-glass");
+    await page.keyboard.press("Tab");
+    expect(errors).toEqual([]);
+  });
+});

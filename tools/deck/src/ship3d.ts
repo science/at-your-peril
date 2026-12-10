@@ -38,7 +38,7 @@ export interface ShipModel {
 }
 
 const COLORS = {
-  hull: 0x22201c, band: 0xc9a54a, bottom: 0x6b4a2b, deck: 0xb59c74, mast: 0x8a6a42, yard: 0x3a2c1c, sail: 0xf1ead8, rope: 0x2a2018,
+  hull: 0x22201c, inside: 0x8a4a32, band: 0xc9a54a, bottom: 0x6b4a2b, deck: 0xb59c74, mast: 0x8a6a42, yard: 0x3a2c1c, sail: 0xf1ead8, rope: 0x2a2018,
 };
 
 interface SailMesh { shape: SailShape; meshes: THREE.Mesh[]; yard?: THREE.Mesh; }
@@ -52,14 +52,15 @@ export function buildShip(shape: ShipShape): ShipModel {
     materials.push({ m, base: m.color.clone() });
     return m;
   };
-  const hullMat = mat(COLORS.hull, THREE.DoubleSide, true);
+  const hullMat = mat(COLORS.hull, THREE.BackSide, true);
+  const insideMat = mat(COLORS.inside, THREE.FrontSide);
   const deckMat = mat(COLORS.deck);
   const mastMat = mat(COLORS.mast);
   const yardMat = mat(COLORS.yard);
   const sailMat = mat(COLORS.sail, THREE.DoubleSide);
 
   const h = shape.hull;
-  const sheer = (x: number) => (h.open ? 0 : 0.7 * (2 * x / h.lwl) ** 2);
+  const sheer = (x: number) => (h.open ? 0 : 0.35 * (2 * x / h.lwl) ** 2); // kept below the eye on the quarterdeck
   // Sides: from below the water to the rail, rising at the ends by the sheer.
   {
     const pts = h.outline, n = pts.length, pos: number[] = [], col: number[] = [];
@@ -85,7 +86,9 @@ export function buildShip(shape: ShipShape): ShipModel {
     g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
     g.setAttribute("color", new THREE.Float32BufferAttribute(col, 3));
     g.computeVertexNormals();
-    root.add(new THREE.Mesh(g, hullMat));
+    // The sides are wound with their front faces inward: the outside is drawn from their backs in
+    // the hull's colours, the inside of the bulwarks in red ochre, as the navy painted them.
+    root.add(new THREE.Mesh(g, hullMat), new THREE.Mesh(g, insideMat));
   }
   // Decks: the waist, and a raised quarterdeck and forecastle where she has them.
   const deck = (outline: [number, number][], z: number) => {

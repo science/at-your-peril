@@ -1062,6 +1062,34 @@ ${more("sight.md")}`,
     examples: { commands: ["status", "marks"] },
   },
   {
+    id: "deck", title: "The captain's view: the game from the quarterdeck", aliases: ["quarterdeck", "3d", "first person", "pov", "view"],
+    summary: "play from your own quarterdeck in the browser, seeing only what you could see",
+    guide: "deck.md",
+    body: `THE CAPTAIN'S VIEW
+
+Start any level with --viz (npm start thick-weather -- --viz) and open the address it prints,
+with /deck/ on the end. You stand on your own quarterdeck. You see what you could see from there
+and nothing more: the sea curves away and hides a far ship's hull, fog fades things and walls
+them off, and a sail nobody has made out is a plain grey shape with no name.
+
+  drag, or the arrow keys     look round, up and down (the arrows while the order line is empty)
+  Home                        look ahead again
+  Page Up / Page Down         cross the deck: weather side, lee side, the taffrail, the forecastle
+  Tab                         raise or lower the glass (eight times)
+  F2, F3                      the ribbon of bearings; names on what the ship knows
+  F1                          the keys
+
+Every order and command is typed in the order line, as at the terminal; the officers' answers
+appear on the right. The slate on the left is what you are told: her head, the log, the wind,
+the sail, your orders. The ribbon across the top gives bearings, her head, and marks a sail the
+masthead reports that the deck cannot see. A thing lost in fog is a faint outline where it was
+last seen, with how long ago, and the water it may now be on shaded.
+
+The god view (the same address without /deck/) shows the truth beside it.
+${more("deck.md")}`,
+    examples: { commands: ["status"] },
+  },
+  {
     id: "record", title: "Recording, replay and the journal", aliases: ["replay", "journal", "log", "save"],
     summary: "keep the orders to replay a game exactly; the journal of what you typed",
     guide: "recording.md",

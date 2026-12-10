@@ -171,11 +171,14 @@ entry there, and here change only the line it changes.
   by colours and range, merchants striking and taken by lying by, the first lieutenant asking before
   firing under false colours, and the letter to the admiral (`src/orders/convoy.ts`,
   `src/exercise/first-command.ts`); its stand-ins and seven questions are in the overnight record.
-- **Planned, waiting for the go-ahead: the captain's view** (`the-captains-view.md`, CV0 to CV12;
-  the user's direction 2026-12-09, in the `captains-view` worktree): one rule of sight
-  (`clarity()`), fog, what each ship knows of each vessel, sighting in stages, the captain's frame
-  with no truth in it, and a 3D view from the quarterdeck served at `/deck/`. Fog and sighting in
-  stages (the first command's steps 8 and 15) are built there.
+- **Being built: the captain's view** (`the-captains-view.md`, CV0 to CV12; go-ahead 2026-12-09,
+  in the `captains-view` worktree): CV0 to CV9 built: one rule of sight (`clarity()`), fog
+  (`src/weather/visibility.ts`, the `thick-weather` level), what each ship knows
+  (`src/orders/known.ts`), the captain's frame with no truth in it
+  (`src/present/captain-frame.ts`, channel `/pov`), ships' shapes (`src/ship/shape.ts`), and the
+  3D view from the quarterdeck (`tools/deck`, `npm run deck:build`, served at `/deck/` with
+  `--viz`; `./scripts/test.sh deck`). Next: sighting in stages, the glass and ghosts refined,
+  acceptance. Questions for the user: `docs/review/captains-view-questions.md`.
 - **Proposed and not built** (no go-ahead): towing, of the cutter or of any vessel
   (`towing.md`, a sketch; on the roadmap); a second pass over the engine's speed, small savings
   in tests, and another look at the allowances made for a loaded machine (the entry "the test

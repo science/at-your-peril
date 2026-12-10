@@ -1,0 +1,49 @@
+/**
+ * The deck page's words: the compass card's points, the slate, the clock. Pure, so they are unit
+ * tested (test/deck/words.test.ts).
+ */
+import { compassName } from "../../../src/core/angles.ts";
+import type { CaptainView } from "../../../src/present/view.ts";
+
+/** The nearest of the 32 points, short as a compass card writes it ("NbE"). */
+export function compassPoint(deg: number): string {
+  return compassName(deg).replace(" by ", "b");
+}
+
+/** The slate: what the captain is told of his own ship and his orders, line by line. */
+export function slateLines(v: CaptainView): string[] {
+  const lines = [
+    `Head ${v.headingName}`,
+    `Log ${fmt(v.speedKn)} kn`,
+    `Wind ${v.wind.dirName}, ${v.wind.forceName} (force ${v.wind.force}), ${v.wind.relative}`,
+    `${capital(v.pointOfSail)}; heel ${Math.round(Math.abs(v.heelDeg))}°`,
+    `Sail: ${v.sails}`,
+  ];
+  if (v.order) lines.push(`Order: ${v.order}`);
+  if (v.sailOrder) lines.push(`Sail order: ${v.sailOrder}`);
+  if (v.activity) lines.push(`Doing: ${v.activity}`);
+  if (v.quarters) lines.push(v.quarters);
+  if (v.colours) lines.push(`Colours: ${v.colours}`);
+  if (v.boats) lines.push(v.boats);
+  if (v.alongside) lines.push(`${v.alongside.name}: ${v.alongside.words}`);
+  if (v.trial) {
+    const n = v.trial.next;
+    lines.push(`${v.trial.title}${v.trial.elapsed !== null ? `, ${clock(v.trial.elapsed)}` : ""}${v.trial.penalties ? `, ${v.trial.penalties} penalty` : ""}`);
+    if (n) lines.push(`  next: ${n.name}${n.side ? ` to ${n.side}` : ""}, ${n.bearingName}, ${n.rangeCables} cables`);
+  }
+  for (const d of v.damage) lines.push(`Damage: ${d}`);
+  return lines;
+}
+
+/** The clock: the game's time as h:mm:ss, and its rate or that it is stopped. */
+export function clockLine(t: number, rate: number, paused: boolean): string {
+  return `${clock(t)}  ${paused ? "stopped" : `×${rate}`}`;
+}
+
+function clock(t: number): string {
+  const s = Math.max(0, Math.round(t)), h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60;
+  return `${h}:${String(m).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
+}
+
+const fmt = (kn: number) => (Number.isInteger(kn) ? String(kn) : kn.toFixed(1));
+const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);

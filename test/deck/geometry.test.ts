@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { clipOutline, fogDensity, lerpAngle, offsetToScene, reefSail, relativeBearing, swingForeAft, swingSquare, yawOf, bodyToScene } from "../../tools/deck/src/geometry.ts";
+import { clipOutline, wallRadius, fogDensity, lerpAngle, offsetToScene, reefSail, relativeBearing, swingForeAft, swingSquare, yawOf, bodyToScene } from "../../tools/deck/src/geometry.ts";
 import { curvatureDrop } from "../../src/core/horizon.ts";
 
 const close = (a: number[], b: number[]) => a.forEach((v, i) => expect(v).toBeCloseTo(b[i]!, 6));
@@ -60,5 +60,13 @@ describe("the deck page's geometry (the-captains-view.md, the page)", () => {
     expect(relativeBearing(100, 0, 0)).toBeCloseTo(90, 6);
     expect(Math.abs(relativeBearing(-100, 0, 90))).toBeCloseTo(180, 6);
     expect(relativeBearing(0, 100, 90)).toBeCloseTo(-90, 6);
+  });
+
+  it("gives how far one sees on any bearing, between the frame's sixteen, round through north", () => {
+    const seeTo = Array.from({ length: 16 }, (_, i) => (i === 0 ? 1000 : i === 15 ? 3000 : 5000));
+    expect(wallRadius(seeTo, 0)).toBe(1000);
+    expect(wallRadius(seeTo, 11.25)).toBeCloseTo(3000, 6);
+    expect(wallRadius(seeTo, 360 - 11.25)).toBeCloseTo(2000, 6);
+    expect(wallRadius(seeTo, 90)).toBe(5000);
   });
 });

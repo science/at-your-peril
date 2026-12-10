@@ -46,10 +46,12 @@ and `help <topic>` (for example `help officers`) for one subject. Each topic nam
 17. [Recording, replay and the journal](recording.md): replaying a game exactly, and the journal
    of everything you typed.
 18. [What can be seen](sight.md): the horizon, the masthead and the deck, fog banks.
-19. [The god view](god-view.md): watching the whole truth in the browser while you play.
-20. [Dev mode](dev-mode.md): direct control of rudder, sails and wind, for testing.
-21. [Sea terms](glossary.md): larboard, points, cables, close-hauled and the rest.
-22. [Command reference](commands.md): the in-game help, every topic, word for word.
+19. [The captain's view](deck.md): playing from your own quarterdeck in the browser, seeing only
+   what you could see.
+20. [The god view](god-view.md): watching the whole truth in the browser while you play.
+21. [Dev mode](dev-mode.md): direct control of rudder, sails and wind, for testing.
+22. [Sea terms](glossary.md): larboard, points, cables, close-hauled and the rest.
+23. [Command reference](commands.md): the in-game help, every topic, word for word.
 
 ## The shortest possible start
 

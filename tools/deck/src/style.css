@@ -1,0 +1,36 @@
+:root {
+  --ink: #1c1610; --paper: rgba(236, 226, 200, 0.9); --slate: rgba(28, 34, 38, 0.82); --chalk: #e9e6dc; --dim: #a9b0aa; --brass: #d8b45a;
+  font: 14px/1.4 Georgia, "Iowan Old Style", "Palatino Linotype", serif; color: var(--chalk);
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: #8fa5b5; }
+#view { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; cursor: grab; }
+#view:active { cursor: grabbing; }
+
+#ribbon { position: fixed; top: 0; left: 0; right: 0; height: 34px; pointer-events: none; }
+#ribbon canvas { width: 100%; height: 100%; display: block; }
+#labels { position: fixed; inset: 0; pointer-events: none; }
+.label { position: absolute; transform: translate(-50%, -100%); padding: 1px 6px; border-radius: 3px; background: rgba(20, 24, 26, 0.55); color: var(--chalk); font-size: 12px; white-space: nowrap; }
+.label.ghost { color: #c9f5d0; background: rgba(20, 40, 30, 0.45); font-style: italic; }
+.label small { color: var(--dim); }
+
+#slate { position: fixed; top: 44px; left: 10px; width: 300px; padding: 8px 11px; background: var(--slate); border: 1px solid #44504f; border-radius: 4px; font: 13px/1.45 ui-monospace, Menlo, Consolas, monospace; white-space: pre-wrap; pointer-events: none; }
+#clock { position: fixed; top: 44px; right: 10px; padding: 4px 10px; background: var(--slate); border-radius: 4px; font: 13px ui-monospace, Menlo, Consolas, monospace; }
+#conn.ok { color: #b9f0c8; } #conn.bad { color: #ffb4b4; }
+#words { position: fixed; right: 10px; top: 80px; width: 420px; max-height: 42vh; overflow-y: auto; padding: 8px 11px; background: var(--slate); border-radius: 4px; font-size: 13px; }
+#words p { margin: 0 0 4px; }
+#words p.typed { color: var(--brass); }
+
+#binnacle { position: fixed; bottom: 52px; left: 50%; transform: translateX(-50%); text-align: center; pointer-events: none; }
+#card { background: rgba(240, 232, 210, 0.92); border: 2px solid var(--brass); border-radius: 6px; }
+#heading { font: 15px ui-monospace, Menlo, Consolas, monospace; color: var(--chalk); text-shadow: 0 0 3px #000; }
+
+#cmd { position: fixed; bottom: 10px; left: 50%; transform: translateX(-50%); width: min(720px, 90vw); }
+#cmd-input { width: 100%; padding: 7px 11px; font: 15px Georgia, serif; color: var(--ink); background: var(--paper); border: 1px solid var(--brass); border-radius: 4px; }
+
+#glass-ring { position: fixed; inset: 0; pointer-events: none; background: radial-gradient(circle at 50% 50%, transparent 0, transparent 38vh, rgba(0, 0, 0, 0.96) 40vh); }
+
+#keys { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); width: min(560px, 92vw); padding: 14px 20px; background: var(--paper); color: var(--ink); border: 2px solid var(--brass); border-radius: 6px; }
+#keys h3 { margin: 0 0 8px; }
+#keys li { margin-bottom: 4px; }
+[hidden] { display: none !important; }

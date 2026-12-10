@@ -1,0 +1,455 @@
+/**
+ * The captain's view (docs/design/the-captains-view.md): the game seen from the quarterdeck of his
+ * own ship. It reads only the captain's frame from the /pov channel, which holds nothing he could
+ * not see or be told, and the ships' shapes. Orders are typed in the order line and go to the game
+ * as if typed at the terminal.
+ */
+import * as THREE from "three";
+import type { PovFrame, SeenThing, Ghost } from "../../../src/present/captain-frame.ts";
+import type { ShipShape } from "../../../src/ship/shape.ts";
+import { createFeed } from "./feed.ts";
+import { fogDensity, offsetToScene, relativeBearing, trueBearing, yawOf } from "./geometry.ts";
+import { buildShip, type RigState, type SailLook, type ShipModel } from "./ship3d.ts";
+import { buildSea } from "./sea.ts";
+import { buildFogWall } from "./fog.ts";
+import { buildGhost, buildMark, buildShot, buildSplash, splashAt, type Fadeable } from "./things.ts";
+import { compassPoint, slateLines, clockLine } from "./words.ts";
+
+const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+const RAD = Math.PI / 180;
+const FOV = 60, GLASS_GAIN = 8;
+
+// --- The scene ---------------------------------------------------------------------------------
+const canvas = $<HTMLCanvasElement>("view");
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, logarithmicDepthBuffer: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(FOV, 1, 0.3, 120_000);
+camera.rotation.order = "YXZ";
+const hemi = new THREE.HemisphereLight(0xdfe9f2, 0x2a3a44, 1.6);
+const sun = new THREE.DirectionalLight(0xfff3dc, 1.6);
+sun.position.set(-0.4, 0.8, -0.45);
+scene.add(hemi, sun);
+const sea = buildSea();
+scene.add(sea.sky, sea.mesh);
+const fogWall = buildFogWall();
+scene.add(fogWall.root);
+scene.fog = new THREE.FogExp2(0xbac8d1, fogDensity(7400));
+const fogColour = new THREE.Color(0xbac8d1);
+
+// --- What the page holds -----------------------------------------------------------------------
+const feed = createFeed();
+let shapes: Record<string, ShipShape> = {};
+let own: ShipModel | null = null;
+const vessels = new Map<string, { model: ShipModel; shape: string; scale: number }>();
+const marks = new Map<string, { model: Fadeable; shape: string }>();
+const ghosts = new Map<string, ReturnType<typeof buildGhost>>();
+const shots: THREE.Mesh[] = [], splashes: THREE.Mesh[] = [];
+const words: string[] = [];
+let connected = false, renders = 0, framesIn = 0;
+let ws: WebSocket | null = null;
+/** Where the ship has run through the water since the page opened (m east, m north): for the waves' phase only. */
+let run = { east: 0, north: 0, t: -1 };
+
+// --- Looking -----------------------------------------------------------------------------------
+const look = { yaw: 0, pitch: -2, glass: false, station: 0, ribbon: true, names: true };
+const STATIONS = ["the weather side of the quarterdeck", "the lee side of the quarterdeck", "the taffrail", "the forecastle"];
+
+function stationPoint(shape: ShipShape, frame: PovFrame): THREE.Vector3 {
+  const L = shape.hull.lwl, B = shape.hull.beam, weather = frame.wind.apparentAngle >= 0 ? 1 : -1;
+  const qd = frame.own.eye;
+  // The quarterdeck: abaft the aftmost mast, between it and the taffrail.
+  const aftMast = Math.min(...shape.masts.map((m) => m.x));
+  const quarterdeck = Math.max(-0.44 * L, Math.min(-0.36 * L, aftMast - 0.12 * L));
+  switch (look.station) {
+    case 1: return new THREE.Vector3(quarterdeck, qd, -weather * 0.3 * B);
+    case 2: return new THREE.Vector3(-0.47 * L, qd, 0);
+    case 3: return new THREE.Vector3(0.37 * L, (shape.hull.raised?.deck ?? shape.hull.deck) + 1.7, 0.15 * B);
+    default: return new THREE.Vector3(quarterdeck, qd, weather * 0.3 * B);
+  }
+}
+
+// --- The game's messages -----------------------------------------------------------------------
+function connect(): void {
+  const url = `${location.protocol === "https:" ? "wss" : "ws"}://${location.host}/pov`;
+  ws = new WebSocket(url);
+  ws.onopen = () => { connected = true; status(); };
+  ws.onclose = () => { connected = false; status(); setTimeout(connect, 1500); };
+  ws.onmessage = (ev) => {
+    const msg = JSON.parse(String(ev.data)) as { type: string; [k: string]: unknown };
+    if (msg.type === "shapes") shapes = msg.shapes as Record<string, ShipShape>;
+    else if (msg.type === "pov") { framesIn++; feed.push(msg.frame as PovFrame, msg.rate as number, msg.paused as boolean); }
+    else if (msg.type === "log") addWords(msg.lines as string[]);
+    else if (msg.type === "hello") { clearWorld(); }
+  };
+}
+
+function send(line: string): void {
+  if (ws?.readyState === WebSocket.OPEN) ws.send(JSON.stringify({ type: "command", line }));
+}
+
+function status(): void {
+  const el = $("conn");
+  el.textContent = connected ? "on deck" : "no game: start it with --viz";
+  el.className = connected ? "ok" : "bad";
+}
+
+function addWords(lines: string[]): void {
+  const box = $("words");
+  for (const l of lines) {
+    if (!l.trim()) continue;
+    words.push(l);
+    const p = document.createElement("p");
+    p.textContent = l;
+    if (l.startsWith("> ")) p.className = "typed";
+    box.appendChild(p);
+  }
+  while (box.childElementCount > 200) box.firstElementChild!.remove();
+  box.hidden = box.childElementCount === 0;
+  box.scrollTop = box.scrollHeight;
+}
+
+function clearWorld(): void {
+  for (const v of vessels.values()) { scene.remove(v.model.root); v.model.dispose(); }
+  for (const m of marks.values()) { scene.remove(m.model.root); m.model.dispose(); }
+  for (const g of ghosts.values()) scene.remove(g.root);
+  vessels.clear(); marks.clear(); ghosts.clear();
+  if (own) { scene.remove(own.root); own.dispose(); own = null; }
+  run = { east: 0, north: 0, t: -1 };
+}
+
+// --- Drawing a frame ---------------------------------------------------------------------------
+function drawFrame(f: PovFrame, wall: number): void {
+  const shape = shapes[f.own.shape];
+  if (!shape) return;
+  if (!own || own.shape.id !== shape.id) {
+    if (own) { scene.remove(own.root); own.dispose(); }
+    own = buildShip(shape);
+    scene.add(own.root);
+  }
+  // The air: clear haze or fog, from how far one can see round her.
+  const seen = [...f.seeTo].sort((a, b) => a - b)[Math.floor(f.seeTo.length / 2)]!;
+  const fogginess = Math.max(0, Math.min(1, 1 - seen / 7400));
+  fogColour.set(0xbac8d1).lerp(new THREE.Color(0xc7cbcc), fogginess);
+  (scene.fog as THREE.FogExp2).color.copy(fogColour);
+  (scene.fog as THREE.FogExp2).density = fogDensity(seen);
+  sea.colour(fogColour, new THREE.Color(0x5b87b0).lerp(new THREE.Color(0xb9bfc2), fogginess), new THREE.Color(0x1d3b4f).lerp(new THREE.Color(0x52626a), fogginess));
+  renderer.setClearColor(fogColour);
+  fogWall.update(f.seeTo, Math.max(...f.seeTo), fogColour);
+
+  // Her own run through the water, for the waves.
+  if (run.t >= 0 && f.t > run.t) {
+    const dt = f.t - run.t;
+    run.east += f.own.speed * dt * Math.sin(f.own.heading * RAD);
+    run.north += f.own.speed * dt * Math.cos(f.own.heading * RAD);
+  }
+  run.t = f.t;
+  sea.update(f.t, f.sea.waveHeight, f.sea.period, f.sea.from, run.east, run.north);
+
+  // Her own ship, from her heading, heel and roll.
+  own.root.rotation.set((f.own.heel + f.own.roll) * RAD, yawOf(f.own.heading), 0);
+  own.root.position.set(0, 0, 0);
+  own.update(ownRig(f, wall));
+  own.root.updateMatrixWorld(true);
+
+  // The eye: at its station, looking where the captain looks, the glass swaying with her.
+  const eye = own.root.localToWorld(stationPoint(shape, f));
+  camera.position.copy(eye);
+  const sway = look.glass ? { y: 0.35 * Math.sin(wall * 1.1) + 0.04 * f.own.roll, p: 0.25 * Math.sin(wall * 1.7 + 1) } : { y: 0, p: 0 };
+  camera.rotation.set((look.pitch + sway.p) * RAD, yawOf(f.own.heading) - (90 + look.yaw + sway.y) * RAD, 0);
+  const fov = look.glass ? FOV / GLASS_GAIN : FOV;
+  if (camera.fov !== fov) { camera.fov = fov; camera.updateProjectionMatrix(); }
+
+  drawThings(f, wall);
+  drawGhosts(f.ghosts);
+  drawShot(f);
+}
+
+function ownRig(f: PovFrame, wall: number): RigState {
+  const sails: Record<string, SailLook> = {};
+  for (const s of f.own.sails) {
+    const shown = !s.lost && !s.split && (s.stage === "set" || s.stage === "flying");
+    sails[s.id] = { shown, reef: s.reef, gear: !s.lost && !s.split && s.stage === "gear", flogging: s.flogging };
+  }
+  return { braces: Object.fromEntries(Object.entries(f.own.trim).map(([g, t]) => [g, t.brace])), sails, lost: f.own.lost, windFrom: f.wind.apparentAngle, time: wall };
+}
+
+function drawThings(f: PovFrame, wall: number): void {
+  const here = new Set<string>();
+  for (const t of f.things) {
+    here.add(t.id);
+    const at = offsetToScene(t.dx, t.dy);
+    const y = at[1] + (Math.hypot(t.dx, t.dy) < 1400 ? sea.heightAt(at[0], at[2]) - at[1] : 0);
+    if (t.kind === "vessel" && shapes[t.shape]) drawVessel(t, at[0], y, at[2], f, wall);
+    else drawMark(t, at[0], y, at[2]);
+  }
+  for (const [id, v] of vessels) if (!here.has(id)) { scene.remove(v.model.root); v.model.dispose(); vessels.delete(id); }
+  for (const [id, m] of marks) if (!here.has(id)) { scene.remove(m.model.root); m.model.dispose(); marks.delete(id); }
+}
+
+function drawVessel(t: SeenThing, x: number, y: number, z: number, f: PovFrame, wall: number): void {
+  let v = vessels.get(t.id);
+  if (!v || v.shape !== t.shape) {
+    if (v) { scene.remove(v.model.root); v.model.dispose(); }
+    const shape = shapes[t.shape]!;
+    // A sail not made out is drawn from the plain shape, as tall as what is seen of her.
+    const scale = t.shape === "sail" ? t.height / Math.max(...shape.masts.map((m) => m.tops.at(-1)!)) : 1;
+    v = { model: buildShip(shape), shape: t.shape, scale };
+    v.model.root.scale.setScalar(scale);
+    scene.add(v.model.root);
+    vessels.set(t.id, v);
+  }
+  const model = v.model;
+  model.root.position.set(x, y, z);
+  model.root.rotation.set((t.heel ?? 0) * RAD, yawOf(t.heading), 0);
+  const sails: Record<string, SailLook> = {};
+  const set = new Set(t.set ?? model.shape.sails.map((s) => s.id));
+  for (const s of model.shape.sails) sails[s.id] = { shown: set.has(s.id), reef: 0, gear: false, flogging: false };
+  const braces: Record<string, number> = {};
+  if (t.trim) for (const [g, b] of Object.entries(t.trim)) if (b !== undefined) braces[g] = b;
+  model.update({ braces, sails, lost: [], windFrom: ((f.wind.from - t.heading + 540) % 360) - 180, time: wall });
+  model.fade(Math.sqrt(t.air), fogColour);
+}
+
+function drawMark(t: SeenThing, x: number, y: number, z: number): void {
+  let m = marks.get(t.id);
+  if (!m || m.shape !== t.shape) {
+    if (m) { scene.remove(m.model.root); m.model.dispose(); }
+    m = { model: buildMark(t.shape, t.height), shape: t.shape };
+    scene.add(m.model.root);
+    marks.set(t.id, m);
+  }
+  m.model.root.position.set(x, y, z);
+  m.model.root.rotation.set(0, yawOf(t.heading), 0);
+  m.model.fade(Math.sqrt(t.air), fogColour);
+}
+
+function drawGhosts(list: Ghost[]): void {
+  const here = new Set<string>();
+  for (const g of list) {
+    here.add(g.id);
+    let gh = ghosts.get(g.id);
+    if (!gh) { gh = buildGhost(); scene.add(gh.root); ghosts.set(g.id, gh); }
+    const at = offsetToScene(g.dx, g.dy);
+    gh.outline.position.set(at[0], at[1] + 2, at[2]);
+    gh.outline.lookAt(camera.position.x, at[1] + 2, camera.position.z);
+    const c = offsetToScene(g.cx, g.cy);
+    gh.region.position.set(c[0], c[1] + 0.3, c[2]);
+    gh.region.scale.set(2 * g.across, 2 * g.along, 1);
+    gh.region.rotation.set(-Math.PI / 2, 0, g.course === null ? 0 : -(g.course * RAD));
+    (gh.outline.material as THREE.MeshBasicMaterial).opacity = Math.max(0.08, 0.3 * Math.exp(-g.ago / 1800));
+  }
+  for (const [id, gh] of ghosts) if (!here.has(id)) { scene.remove(gh.root); ghosts.delete(id); }
+}
+
+function drawShot(f: PovFrame): void {
+  while (shots.length < f.shot.length) { const m = buildShot(); shots.push(m); scene.add(m); }
+  shots.forEach((m, i) => {
+    const s = f.shot[i];
+    m.visible = !!s;
+    if (s) { const at = offsetToScene(s.dx, s.dy); m.position.set(at[0], at[1] + s.z, at[2]); }
+  });
+  while (splashes.length < f.falls.length) { const m = buildSplash(); splashes.push(m); scene.add(m); }
+  splashes.forEach((m, i) => {
+    const e = f.falls[i];
+    m.visible = !!e && e.kind !== "strike";
+    if (!e || !m.visible) return;
+    const { height, opacity } = splashAt(e.age);
+    const at = offsetToScene(e.dx, e.dy);
+    m.scale.set(1, Math.max(0.01, height), 1);
+    m.position.set(at[0], at[1] + height / 2, at[2]);
+    (m.material as THREE.MeshBasicMaterial).opacity = opacity;
+  });
+}
+
+// --- The instruments and assists ---------------------------------------------------------------
+const labels = new Map<string, HTMLDivElement>();
+function drawLabels(f: PovFrame): void {
+  const box = $("labels"), w = window.innerWidth, h = window.innerHeight, used = new Set<string>();
+  const place = (key: string, x: number, y: number, z: number, html: string, cls: string) => {
+    const p = new THREE.Vector3(x, y, z).project(camera);
+    if (p.z > 1 || p.x < -1.1 || p.x > 1.1 || p.y < -1.1 || p.y > 1.1) return;
+    let el = labels.get(key);
+    if (!el) { el = document.createElement("div"); box.appendChild(el); labels.set(key, el); }
+    el.className = `label ${cls}`;
+    el.innerHTML = html;
+    el.style.left = `${((p.x + 1) / 2) * w}px`;
+    el.style.top = `${((1 - p.y) / 2) * h - 6}px`;
+    used.add(key);
+  };
+  if (look.names) {
+    for (const t of f.things) {
+      const at = offsetToScene(t.dx, t.dy), range = Math.hypot(t.dx, t.dy);
+      const top = Math.max(t.height, 3) + 2;
+      place(t.id, at[0], at[1] + top, at[2], `${esc(capital(t.name))} <small>${cables(range)}</small>`, "");
+    }
+    for (const g of f.ghosts) {
+      const at = offsetToScene(g.dx, g.dy);
+      place(`ghost:${g.id}`, at[0], at[1] + 30, at[2], `${esc(capital(g.name))} <small>last seen ${minutes(g.ago)} ago</small>`, "ghost");
+    }
+  }
+  for (const [k, el] of labels) if (!used.has(k)) { el.remove(); labels.delete(k); }
+}
+
+function drawRibbon(f: PovFrame): void {
+  const c = $<HTMLCanvasElement>("ribbon-canvas");
+  c.parentElement!.hidden = !look.ribbon;
+  if (!look.ribbon) return;
+  const w = c.clientWidth, h = c.clientHeight;
+  if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
+  const g = c.getContext("2d")!;
+  g.clearRect(0, 0, w, h);
+  g.fillStyle = "rgba(20, 26, 30, 0.55)";
+  g.fillRect(0, 0, w, h);
+  const centre = f.own.heading + look.yaw;
+  const hfov = 2 * Math.atan(Math.tan((camera.fov * RAD) / 2) * camera.aspect) / RAD;
+  const xOf = (bearing: number) => w / 2 + ((((bearing - centre) % 360) + 540) % 360 - 180) * (w / hfov);
+  const step = hfov > 30 ? 11.25 : 2.8125;
+  g.font = "12px Georgia, serif";
+  g.textAlign = "center";
+  for (let b = Math.floor((centre - hfov / 2) / step) * step; b <= centre + hfov / 2; b += step) {
+    const x = xOf(b), major = Math.abs(b / 45 - Math.round(b / 45)) < 1e-6;
+    g.strokeStyle = "#e9e6dc";
+    g.beginPath(); g.moveTo(x, 0); g.lineTo(x, major ? 12 : 6); g.stroke();
+    if (step === 11.25 || major) { g.fillStyle = major ? "#ffd98a" : "#e9e6dc"; g.fillText(compassPoint(b), x, 25); }
+  }
+  // Her head, and what the masthead reports.
+  g.fillStyle = "#ffd98a";
+  const hx = xOf(f.own.heading);
+  g.beginPath(); g.moveTo(hx - 6, h); g.lineTo(hx + 6, h); g.lineTo(hx, h - 8); g.fill();
+  g.fillStyle = "#9fe8b0";
+  for (const r of f.reported) {
+    const x = xOf(r.bearing);
+    g.beginPath(); g.moveTo(x - 5, 0); g.lineTo(x + 5, 0); g.lineTo(x, 9); g.fill();
+    g.fillText(`masthead: ${r.name}`, x, h - 2);
+  }
+}
+
+function drawInstruments(f: PovFrame): void {
+  // The binnacle: the compass card round her head.
+  const c = $<HTMLCanvasElement>("card"), g = c.getContext("2d")!;
+  g.clearRect(0, 0, c.width, c.height);
+  g.fillStyle = "#2b2216"; g.strokeStyle = "#2b2216"; g.font = "bold 13px Georgia, serif"; g.textAlign = "center";
+  const span = 60, px = c.width / span;
+  for (let b = Math.floor((f.own.heading - span / 2) / 11.25) * 11.25; b <= f.own.heading + span / 2; b += 11.25) {
+    const x = c.width / 2 + (((b - f.own.heading + 540) % 360) - 180) * px;
+    const major = Math.abs(b / 45 - Math.round(b / 45)) < 1e-6;
+    g.beginPath(); g.moveTo(x, 0); g.lineTo(x, major ? 18 : 10); g.stroke();
+    g.fillText(compassPoint(b), x, 36);
+  }
+  g.strokeStyle = "#b3261e"; g.lineWidth = 2;
+  g.beginPath(); g.moveTo(c.width / 2, 0); g.lineTo(c.width / 2, c.height); g.stroke();
+  g.lineWidth = 1;
+  $("heading").textContent = `${compassPoint(f.own.heading)}  ${String(Math.round(f.own.heading) % 360).padStart(3, "0")}°`;
+}
+
+// --- Input -------------------------------------------------------------------------------------
+function wireInput(): void {
+  const input = $<HTMLInputElement>("cmd-input");
+  $<HTMLFormElement>("cmd").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const line = input.value.trim();
+    if (line) send(line);
+    input.value = "";
+  });
+  let drag: { x: number; y: number } | null = null;
+  canvas.addEventListener("pointerdown", (e) => { drag = { x: e.clientX, y: e.clientY }; canvas.setPointerCapture(e.pointerId); });
+  canvas.addEventListener("pointerup", () => { drag = null; input.focus(); });
+  canvas.addEventListener("pointermove", (e) => {
+    if (!drag) return;
+    const k = camera.fov / window.innerHeight;
+    look.yaw = norm(look.yaw - (e.clientX - drag.x) * k);
+    look.pitch = Math.max(-60, Math.min(70, look.pitch + (e.clientY - drag.y) * k));
+    drag = { x: e.clientX, y: e.clientY };
+  });
+  window.addEventListener("keydown", (e) => {
+    const typing = document.activeElement === input && input.value.length > 0;
+    const step = look.glass ? 1 : 5;
+    if (e.key === "Tab") { e.preventDefault(); look.glass = !look.glass; $("glass-ring").hidden = !look.glass; return; }
+    if (e.key === "F1" || (e.key === "Escape" && !$("keys").hidden)) { e.preventDefault(); $("keys").hidden = !$("keys").hidden; return; }
+    if (e.key === "F2") { e.preventDefault(); look.ribbon = !look.ribbon; return; }
+    if (e.key === "F3") { e.preventDefault(); look.names = !look.names; return; }
+    if (e.key === "PageUp" || e.key === "PageDown") {
+      e.preventDefault();
+      look.station = (look.station + (e.key === "PageDown" ? 1 : STATIONS.length - 1)) % STATIONS.length;
+      addWords([`(You go to ${STATIONS[look.station]}.)`]);
+      return;
+    }
+    if (typing) return;
+    if (e.key === "ArrowLeft") { look.yaw = norm(look.yaw - step); e.preventDefault(); }
+    else if (e.key === "ArrowRight") { look.yaw = norm(look.yaw + step); e.preventDefault(); }
+    else if (e.key === "ArrowUp") { look.pitch = Math.min(70, look.pitch + step); e.preventDefault(); }
+    else if (e.key === "ArrowDown") { look.pitch = Math.max(-60, look.pitch - step); e.preventDefault(); }
+    else if (e.key === "Home") { look.yaw = 0; look.pitch = -2; e.preventDefault(); }
+  });
+  input.focus();
+}
+
+function resize(): void {
+  const w = window.innerWidth, h = window.innerHeight;
+  renderer.setSize(w, h, false);
+  camera.aspect = w / h;
+  camera.updateProjectionMatrix();
+}
+
+// --- Helpers -----------------------------------------------------------------------------------
+const norm = (d: number) => ((d + 540) % 360) - 180;
+const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
+const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+const cables = (m: number) => (m < 1852 ? `${(m / 185.2).toFixed(m < 926 ? 1 : 0)} cables` : `${(m / 1852).toFixed(1)} miles`);
+const minutes = (s: number) => (s < 90 ? `${Math.round(s)} s` : `${Math.round(s / 60)} min`);
+
+// --- The loop ----------------------------------------------------------------------------------
+function boot(): void {
+  resize();
+  window.addEventListener("resize", resize);
+  wireInput();
+  $("words").hidden = true;
+  status();
+  connect();
+  let lastSlate = 0;
+  const start = performance.now();
+  renderer.setAnimationLoop(() => {
+    const wall = (performance.now() - start) / 1000;
+    const f = feed.at(wall);
+    if (f && shapes[f.own.shape]) {
+      drawFrame(f, wall);
+      drawLabels(f);
+      drawRibbon(f);
+      drawInstruments(f);
+      if (wall - lastSlate > 0.25) {
+        lastSlate = wall;
+        const latest = feed.latest()!;
+        $("slate").textContent = slateLines(latest.told).join("\n");
+        $("time").textContent = clockLine(latest.t, latestRate, latestPaused);
+      }
+    }
+    renderer.render(scene, camera);
+    renders++;
+  });
+}
+
+let latestRate = 1, latestPaused = false;
+const push = feed.push.bind(feed);
+feed.push = (frame, rate, paused) => { latestRate = rate; latestPaused = paused; push(frame, rate, paused); };
+
+/** For the browser test (test/deck/e2e.test.ts). */
+(window as unknown as { __deck: object }).__deck = {
+  get connected() { return connected; },
+  get renders() { return renders; },
+  get framesIn() { return framesIn; },
+  get shapes() { return Object.keys(shapes); },
+  latest: () => feed.latest(),
+  words: () => [...words],
+  send,
+  look,
+  vessels: () => [...vessels.keys()],
+  marks: () => [...marks.keys()],
+  ghosts: () => [...ghosts.keys()],
+  bearingOf: (id: string) => {
+    const t = feed.latest()?.things.find((x) => x.id === id);
+    return t ? { true: trueBearing(t.dx, t.dy), relative: relativeBearing(t.dx, t.dy, feed.latest()!.own.heading) } : null;
+  },
+};
+
+boot();

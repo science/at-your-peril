@@ -89,3 +89,21 @@ and what you might want to change. Newest at the bottom.
   `docs/review/shapes/brig-and-luggers.png` shows the brig against the merchant brig *Joachim
   Allwordt* (ours is taller-masted, as a navy brig should be), and the lugger, the chasse-marée and
   the gun-brig.
+- **CV7: far things are faded by the square root of their clarity, not the clarity itself.** The
+  rule of sight says a thing is in sight down to 2% of its contrast. A monitor cannot show a few
+  pixels at 7% contrast, so the brig at fifteen miles was in the frame and invisible in the
+  picture. With the square root she is a faint smudge. If the deck should be harder than that,
+  say so.
+- **CV7: the eye stands still and level.** The camera rides on the ship (it rises and falls as
+  she heels) but does not tilt with her, so the horizon stays level and the deck tilts under it.
+  That is easier to look at; tilting it with her would be truer to the motion. Your call at UAT.
+- **CV8: a fog bank is drawn from the frame's sixteen bearings.** Where sight ends short of the
+  clear distance, a pale wall stands at that distance. It is coarse: a bank's edge between two
+  of the bearings is blended. Enough for the thick-weather level; a finer frame is cheap if you
+  want sharper banks.
+- **CV9: the keys.** Arrows look round only while the order line is empty, because the order
+  line holds the keyboard. Tab is the glass, Page Up and Page Down cross the deck, F2 and F3 the
+  two assists. Say if you would rather have others.
+- **CV9: the waves are modest.** The sea moves within a mile of the ship from the frame's height
+  and period, but it is a smooth dark surface, with no foam or wake. It is the first thing I
+  would spend more time on if the view is to feel like the sea.

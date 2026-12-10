@@ -43,6 +43,7 @@ Type help <topic> for any of these:
   status     what each part of the status line and the reports means
   speech     plain speech, the three tiers, keys, 'I don't understand'
   sight      how far off things are seen, from the deck and from the masthead; fog banks
+  deck       play from your own quarterdeck in the browser, seeing only what you could see
   record     keep the orders to replay a game exactly; the journal of what you typed
   viz        watch the whole truth in the browser while you play
   dev        direct control of rudder, sails and wind, for testing
@@ -1082,6 +1083,35 @@ on the larboard bow"); a thing lost in fog is reported, and reported again when 
 A sail whose name nobody aboard knows is "the strange sail" (or "the sail"). An order about a
 vessel out of sight is answered with where she was last seen.
 More: docs/player/sight.md
+```
+
+## help deck: The captain's view: the game from the quarterdeck
+
+Also found by: quarterdeck, 3d, first person, pov, view. The guide's page: [The captain's view: the game from the quarterdeck](deck.md).
+
+```text
+THE CAPTAIN'S VIEW
+
+Start any level with --viz (npm start thick-weather -- --viz) and open the address it prints,
+with /deck/ on the end. You stand on your own quarterdeck. You see what you could see from there
+and nothing more: the sea curves away and hides a far ship's hull, fog fades things and walls
+them off, and a sail nobody has made out is a plain grey shape with no name.
+
+  drag, or the arrow keys     look round, up and down (the arrows while the order line is empty)
+  Home                        look ahead again
+  Page Up / Page Down         cross the deck: weather side, lee side, the taffrail, the forecastle
+  Tab                         raise or lower the glass (eight times)
+  F2, F3                      the ribbon of bearings; names on what the ship knows
+  F1                          the keys
+
+Every order and command is typed in the order line, as at the terminal; the officers' answers
+appear on the right. The slate on the left is what you are told: her head, the log, the wind,
+the sail, your orders. The ribbon across the top gives bearings, her head, and marks a sail the
+masthead reports that the deck cannot see. A thing lost in fog is a faint outline where it was
+last seen, with how long ago, and the water it may now be on shaded.
+
+The god view (the same address without /deck/) shows the truth beside it.
+More: docs/player/deck.md
 ```
 
 ## help record: Recording, replay and the journal

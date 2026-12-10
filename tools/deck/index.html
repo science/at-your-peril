@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The Quarterdeck</title>
+  <link rel="stylesheet" href="./src/style.css">
+</head>
+<body>
+  <canvas id="view"></canvas>
+  <div id="glass-ring" hidden></div>
+  <div id="ribbon"><canvas id="ribbon-canvas"></canvas></div>
+  <div id="labels"></div>
+  <div id="slate"></div>
+  <div id="clock"><span id="conn">connecting…</span> <span id="time"></span></div>
+  <div id="words"></div>
+  <div id="binnacle"><canvas id="card" width="220" height="64"></canvas><div id="heading"></div></div>
+  <form id="cmd"><input id="cmd-input" autocomplete="off" spellcheck="false" placeholder="Give an order, sir (Enter). Drag to look round; F1 for the keys."></form>
+  <div id="keys" hidden>
+    <h3>On the quarterdeck</h3>
+    <ul>
+      <li><b>Drag</b>, or the <b>arrow keys</b> with the order line empty: look round, up and down.</li>
+      <li><b>Home</b>: look ahead again.</li>
+      <li><b>Page Up / Page Down</b>: cross the deck: the weather and lee side of the quarterdeck, the taffrail, the forecastle.</li>
+      <li><b>Tab</b>: raise or lower the glass.</li>
+      <li><b>F2</b>: the ribbon of bearings. <b>F3</b>: names on what the ship knows.</li>
+      <li><b>F1</b> or <b>Esc</b>: this card.</li>
+      <li>Every order and command of the game is typed in the order line: <i>steer for number one</i>, <i>time 20</i>, <i>next</i>, <i>marks</i>.</li>
+    </ul>
+  </div>
+  <script type="module" src="./src/main.ts"></script>
+</body>
+</html>

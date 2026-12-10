@@ -109,6 +109,7 @@ async function main(argv: string[]): Promise<void> {
     const { session } = started;
     if (args.viz && !viz) {
       if (!existsSync(join(PAGE_DIR, "index.html"))) console.log("(The visualizer page is not built yet: npm run viz:build)");
+      if (!existsSync(join(DECK_DIR, "index.html"))) console.log("(The captain's view is not built yet: npm run deck:build)");
       viz = await startVizServer(session, {
         port: args.viz.port,
         staticDir: PAGE_DIR,

@@ -14,7 +14,9 @@
     "game": "tsx src/cli/main.ts",
     "trials": "tsx src/trials/report.ts",
     "viz": "vite --config tools/viz/vite.config.ts",
-    "viz:build": "vite build --config tools/viz/vite.config.ts"
+    "viz:build": "vite build --config tools/viz/vite.config.ts",
+    "deck": "vite --config tools/deck/vite.config.ts",
+    "deck:build": "vite build --config tools/deck/vite.config.ts"
   },
   "devDependencies": {
     "@types/node": "^22.20.7",

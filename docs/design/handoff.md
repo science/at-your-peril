@@ -98,6 +98,28 @@ it once after the rebase, because where both sides changed the same lines both v
   area within 5%, masts above their sails and in order, the frigate within Steel's proportions,
   the brig taller for her length. The comparison sheets against the reference models are in
   `docs/review/shapes/`; the masts are bunched toward midships against them (the questions file).
+  **CV7 to CV9, the deck page (built).** `tools/deck` (Vite, TypeScript, Three.js 0.187 as a
+  development dependency): `npm run deck:build`, served at `/deck/` by `npm start -- --viz`;
+  `npm run deck` is a dev server on 5175 proxying `/pov`. Pure, unit tested in `test/deck`:
+  `geometry.ts` (scene axes x east, y up, z south; `offsetToScene` lowers by `curvatureDrop`;
+  `swingSquare`/`swingForeAft` as the god view swings sails; `reefSail`; `clipOutline`;
+  `fogDensity`; `wallRadius`), `feed.ts` (the last two frames, game time run on at the clock's
+  rate from the older, never past the newer: smooth at every rate), `words.ts` (compass points,
+  the slate, the clock). Three.js: `ship3d.ts` (hull sides wound front-inward, so the outside is
+  their back face in the hull's colours and the inside red ochre; decks clipped for the
+  quarterdeck and forecastle; masts in sections so a lost section goes; sails as 6×6 grids
+  bellied away from the wind over her deck, shaking when they flog, reefed from the head, a
+  furled yard drawn thick), `sea.ts` (a disc to 60 km on rings spaced wider outward, lowered by
+  `curvatureDrop`, so the horizon and hulls going under it come from geometry; waves within
+  1.5 km from the frame's sea; a sky dome), `fog.ts` (three walls where `seeTo` falls short of
+  the clear distance), `things.ts` (buoys, mark boats, raft, cask, hoy, shot, splashes, ghosts),
+  `main.ts` (the `/pov` link, stations, looking, the glass at gain 8, labels, the ribbon with the
+  masthead's reports, the binnacle, the slate, the words, the order line; `window.__deck` for the
+  test). Things fade toward the air's colour by √air, not air: at a few pixels a monitor cannot
+  show the 7% contrast the rule leaves a thing at the edge of sight. The browser test
+  (`./scripts/test.sh deck`, `test/deck/e2e.test.ts`, `DECK_SHOTS=<folder>` for pictures):
+  thick-weather from the quarterdeck, looking round, an order typed, the glass, the taffrail, No. 1
+  lost and its ghost, the brig as a plain sail. `./scripts/test.sh typecheck` checks the page too.
 
 - **Built 2026-12-07 (the con, K0 to K6 and P1: the keeper by his table, and the stern chase):**
   `docs/design/the-con.md`; its "As built" section says how each step came out, with the figures.
