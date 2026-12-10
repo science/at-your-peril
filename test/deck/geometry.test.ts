@@ -1,0 +1,64 @@
+import { describe, expect, it } from "vitest";
+import { clipOutline, fogDensity, lerpAngle, offsetToScene, reefSail, relativeBearing, swingForeAft, swingSquare, yawOf, bodyToScene } from "../../tools/deck/src/geometry.ts";
+import { curvatureDrop } from "../../src/core/horizon.ts";
+
+const close = (a: number[], b: number[]) => a.forEach((v, i) => expect(v).toBeCloseTo(b[i]!, 6));
+
+describe("the deck page's geometry (the-captains-view.md, the page)", () => {
+  it("puts a thing east and north of the ship east and north in the scene, lowered by the curve of the sea", () => {
+    close(offsetToScene(1000, 0), [1000, -curvatureDrop(1000), 0]);
+    close(offsetToScene(0, 9000), [0, -curvatureDrop(9000), -9000]);
+  });
+
+  it("turns a ship's body axes to her heading: her bow east when she heads east, her starboard side south", () => {
+    const yaw = yawOf(90);
+    close(bodyToScene(10, 0, 0, yaw), [10, 0, 0]);
+    close(bodyToScene(0, 5, 0, yaw), [0, 0, 5]);
+    close(bodyToScene(10, 0, 3, yawOf(0)), [0, 3, -10]);
+  });
+
+  it("swings a square sail about its mast by its brace, as the god view does (90° square across)", () => {
+    const sail: [number, number, number][] = [[2, -5, 10], [2, 5, 10]];
+    close(swingSquare(sail, 2, 90).flat(), sail.flat());
+    // Braced round to 60°: the starboard yardarm forward.
+    const [l, r] = swingSquare(sail, 2, 60);
+    close(r!, [2 + 5 * Math.cos(Math.PI / 3), 5 * Math.sin(Math.PI / 3), 10]);
+    close(l!, [2 - 5 * Math.cos(Math.PI / 3), -5 * Math.sin(Math.PI / 3), 10]);
+  });
+
+  it("swings a fore-and-aft sail about its tack: sheeted to larboard for a positive brace", () => {
+    const sail: [number, number, number][] = [[0, 0, 2], [0, 0, 12], [-8, 0, 2]];
+    const [, , clew] = swingForeAft(sail, 30);
+    close(clew!, [-8 * Math.cos(Math.PI / 6), -8 * Math.sin(Math.PI / 6), 2]);
+  });
+
+  it("takes a reef off the head of a sail", () => {
+    const sail: [number, number, number][] = [[0, -5, 20], [0, 5, 20], [0, 6, 10], [0, -6, 10]];
+    const reefed = reefSail(sail, 2);
+    expect(Math.max(...reefed.map((p) => p[2]))).toBeLessThan(20);
+    expect(Math.min(...reefed.map((p) => p[2]))).toBe(10);
+  });
+
+  it("clips a deck's outline to a part of her length", () => {
+    const square: [number, number][] = [[5, 0], [5, 2], [-5, 2], [-5, 0]];
+    const aft = clipOutline(square, -Infinity, 1);
+    expect(Math.max(...aft.map((p) => p[0]))).toBeCloseTo(1, 9);
+    expect(Math.min(...aft.map((p) => p[0]))).toBeCloseTo(-5, 9);
+  });
+
+  it("gives the fog a density that leaves 2% of a thing's contrast at the visible distance", () => {
+    const d = fogDensity(1000);
+    expect(Math.exp(-((d * 1000) ** 2))).toBeCloseTo(0.02, 6);
+  });
+
+  it("blends angles the short way round", () => {
+    expect(lerpAngle(350, 10, 0.5)).toBeCloseTo(0, 6);
+    expect(lerpAngle(10, 350, 0.25)).toBeCloseTo(5, 6);
+  });
+
+  it("gives a thing's bearing off the bow, + to starboard", () => {
+    expect(relativeBearing(100, 0, 0)).toBeCloseTo(90, 6);
+    expect(Math.abs(relativeBearing(-100, 0, 90))).toBeCloseTo(180, 6);
+    expect(relativeBearing(0, 100, 90)).toBeCloseTo(-90, 6);
+  });
+});

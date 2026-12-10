@@ -19,6 +19,7 @@
  * The captain's view (the-captains-view.md, CV5) is served at /deck/ from its own built page, and
  * has its own channel, /pov, which is never sent the god view's frames:
  *   hello   { v, scenario, seed }                 on connect and on a new day or level
+ *   shapes  { shapes }                             on connect: every class's shape, and "sail", by id
  *   pov     { frame, rate, paused }               the captain's frame, up to liveHz per wall second
  *   log     { lines }                              the REPL's output, as on /ws
  * From the deck page: command { line }, as from the god view.
@@ -32,6 +33,8 @@ import { FRAME_VERSION, snapshot, type Frame } from "../inspect/frame.ts";
 import { predict } from "../inspect/predict.ts";
 import { submit, type Session } from "./session.ts";
 import { captainFrame, POV_VERSION } from "../present/captain-frame.ts";
+import { PLAIN_SAIL, shapeOf, type ShipShape } from "../ship/shape.ts";
+import { SHIP_CLASSES } from "../ship/classes/index.ts";
 
 export const KEEP_EVERY = 4; // steps: a kept frame every 2 s of game time
 const MAX_KEPT = 4 * 3600 / 2; // about four hours of game time
@@ -130,6 +133,7 @@ export async function startVizServer(first: Session, opts: VizOptions = {}): Pro
 
   pov.on("connection", (ws) => {
     send(ws, hello());
+    send(ws, { type: "shapes", shapes: allShapes() });
     send(ws, povMessage());
     ws.on("message", (data) => {
       let msg: { type?: string; line?: string };
@@ -225,4 +229,9 @@ async function serve(url: string, dir: string | undefined, res: import("node:htt
   } catch {
     res.writeHead(404).end();
   }
+}
+
+/** Every class's shape for the deck page, and the plain sail's, by id (src/ship/shape.ts). */
+function allShapes(): Record<string, ShipShape> {
+  return Object.fromEntries([...SHIP_CLASSES.map((c) => [c.id, shapeOf(c)] as const), [PLAIN_SAIL.id, PLAIN_SAIL] as const]);
 }

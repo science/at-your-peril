@@ -7,6 +7,7 @@ import { createSession, execute, tick } from "../../src/cli/session.ts";
 import { startVizServer, type VizServer } from "../../src/cli/viz-server.ts";
 import type { Frame } from "../../src/inspect/frame.ts";
 import type { PovFrame } from "../../src/present/captain-frame.ts";
+import type { ShipShape } from "../../src/ship/shape.ts";
 import { frigateAtSea } from "../orders/support.ts";
 import { ours } from "../../src/orders/world.ts";
 
@@ -205,6 +206,9 @@ describe("the captain's view's channel (the-captains-view.md, CV5)", () => {
     server = await startVizServer(s, { port: 0, liveHz: 20 });
     const deck = await connect(server.wsUrl.replace(/\/ws$/, "/pov"));
     expect(await deck.waitFor((m) => m.type === "hello")).toMatchObject({ scenario: "test", seed: 1 });
+    const shapes = (await deck.waitFor((m) => m.type === "shapes")).shapes as Record<string, ShipShape>;
+    expect(Object.keys(shapes)).toEqual(expect.arrayContaining(["apollo", "albatross", "sail"]));
+    expect(shapes.apollo!.sails.length).toBeGreaterThan(10);
     const first = await deck.waitFor((m) => m.type === "pov");
     const frame = first.frame as PovFrame;
     expect(frame.own.shape).toBe("apollo");
