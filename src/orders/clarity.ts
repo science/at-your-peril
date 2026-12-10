@@ -1,0 +1,95 @@
+/**
+ * One rule of sight (docs/design/the-captains-view.md, model 1): how clearly an observer on a ship
+ * sees a thing, from 0 (not seen) to 1 (plain). The watch, the lookouts, the signal midshipman, the
+ * captain's view and every other ship read it, and nothing else decides what is seen.
+ *
+ * It is the least of three things:
+ * - the air: how plain a thing so far off stands out through the weather (`src/weather/visibility.ts`);
+ * - its size: a thing under 5 m high (a buoy, a raft) is lost beyond 2½ miles, as it was before;
+ * - the horizon: how much of it stands above the horizon from the observer's height of eye
+ *   (`src/core/horizon.ts`), so a far ship shows her topsails and not her hull.
+ *
+ * Two observers stand on each ship: her deck and her masthead lookout (`src/ship/heights.ts`). The
+ * ship knows what either sees; the captain sees what the deck sees.
+ */
+import { hiddenHeight } from "../core/horizon.ts";
+import { NAUTICAL_MILE } from "../core/units.ts";
+import { heightsOf } from "../ship/heights.ts";
+import { airClarity, visibleDistance } from "../weather/visibility.ts";
+import type { SeaObject } from "../objects/objects.ts";
+import type { Vessel, World } from "./world.ts";
+
+/** Where on a ship the observer stands. */
+export type Post = "deck" | "masthead";
+export const POSTS: readonly Post[] = ["deck", "masthead"];
+
+/** A thing that can be seen: where it is (m) and how high it stands above the water (m). */
+export interface Target {
+  id: string;
+  x: number;
+  y: number;
+  height: number;
+}
+
+/** What one observer makes of one thing. */
+export interface Seeing {
+  /** How clearly it is seen: 0 not at all, 1 plainly. */
+  clarity: number;
+  /** How plain it stands out through the air and for its size, the horizon apart (0 to 1): what a picture fades it by. */
+  air: number;
+  /** How much of it, from the waterline up, is below the horizon (m). */
+  hidden: number;
+}
+
+/** A thing lower than this (m) is small, and is lost sooner. */
+export const SMALL = 5;
+/** How far off a small thing can be made out at best (m). */
+export const SMALL_SIGHT = 2.5 * NAUTICAL_MILE;
+/** The share of a thing's height that must stand over the horizon for it to be seen plainly (its upper sails). */
+const PLAIN_ABOVE = 0.25;
+
+export function vesselTarget(v: Vessel): Target {
+  return { id: v.id, x: v.ship.x, y: v.ship.y, height: heightsOf(v.cls).truck };
+}
+
+export function objectTarget(o: SeaObject): Target {
+  return { id: o.id, x: o.x, y: o.y, height: o.height };
+}
+
+/** The thing with this id, a ship or a sea object, or null. */
+export function targetOf(world: World, id: string): Target | null {
+  const v = world.ships.find((s) => s.id === id);
+  if (v) return vesselTarget(v);
+  const o = world.objects.find((s) => s.id === id);
+  return o ? objectTarget(o) : null;
+}
+
+/** How high an observer at this post on this ship has his eye (m). */
+export function eyeOf(from: Vessel, post: Post): number {
+  const h = heightsOf(from.cls);
+  return post === "deck" ? h.eye : h.masthead;
+}
+
+/** What an observer at `post` on `from` makes of `target`. */
+export function seeing(world: World, from: Vessel, post: Post, target: Target): Seeing {
+  const d = Math.hypot(target.x - from.ship.x, target.y - from.ship.y);
+  const air = Math.min(airClarity(d, visibleDistance(world.visibility)), target.height < SMALL ? sizeClarity(d) : 1);
+  const hidden = Math.min(target.height, hiddenHeight(d, eyeOf(from, post)));
+  const above = target.height > 0 ? Math.min(1, (target.height - hidden) / (target.height * PLAIN_ABOVE)) : 0;
+  return { clarity: Math.max(0, Math.min(air, above)), air, hidden };
+}
+
+/** How clearly an observer at `post` on `from` sees `target`, from 0 to 1. */
+export function clarity(world: World, from: Vessel, post: Post, target: Target): number {
+  return seeing(world, from, post, target).clarity;
+}
+
+/** Whether anyone aboard `from` sees `target`: her deck or her masthead. */
+export function shipSees(world: World, from: Vessel, target: Target): boolean {
+  return POSTS.some((p) => clarity(world, from, p, target) > 0);
+}
+
+/** A small thing fades as it nears the furthest it can be made out. */
+function sizeClarity(d: number): number {
+  return d >= SMALL_SIGHT ? 0 : 1 - d / SMALL_SIGHT;
+}

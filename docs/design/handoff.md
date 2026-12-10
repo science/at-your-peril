@@ -17,6 +17,24 @@ it once after the rebase, because where both sides changed the same lines both v
 
 ## Being built
 
+- **Being built 2026-12-09 (the captain's view, `the-captains-view.md`; worktree `captains-view`):**
+  **CV2, one rule of sight (built).** `src/core/horizon.ts`: `horizonDistance(eye)` (2.08 √h
+  nautical miles), `seenOver`, `hiddenHeight(d, eye)` (how much of a thing is below the horizon)
+  and `curvatureDrop(d)` (what the deck view lowers the sea by, so its horizon is the rule's).
+  `src/ship/heights.ts`: `heightsOf(cls)`, the officer of the watch's eye, the masthead lookout's
+  and the truck, worked out from the sails' centres and the waterline length until rig geometry
+  (CV6). `src/weather/visibility.ts`: `Visibility { clear }` on `World.visibility` (left out, 4
+  miles, the old rule's distance), `airClarity(d, visible)` (Koschmieder's law: the contrast of a
+  dark thing falls exponentially and it is lost at the visible distance). `src/orders/clarity.ts`:
+  `clarity(world, from, post, target)` with `post` "deck" or "masthead", `seeing()` for its parts
+  (`air`, what a picture fades by; `hidden`, metres below the horizon), `shipSees()` (either post),
+  `vesselTarget`, `objectTarget`, `targetOf`. It is the least of the air, a small thing's 2½ miles
+  (under 5 m) and the share above the horizon. `sightRange`, `BOAT_HEIGHT` and `SHIP_HEIGHT` are
+  gone: `vesselsInSight` (the watch) reads `shipSees`, the captain's `sightedMarks` the deck's
+  clarity. The golden check showed all 13 scenarios unchanged. **Not yet reading it:** the
+  opposing captain's `sightOf` (`src/orders/sight.ts`, the truth), the signals' `inSight` (a fixed
+  notice range by flag height); both come under it with fog (CV3), when it first matters.
+
 - **Built 2026-12-07 (the con, K0 to K6 and P1: the keeper by his table, and the stern chase):**
   `docs/design/the-con.md`; its "As built" section says how each step came out, with the figures.
   **The tables.** `src/trials/spill.ts` measures one state of the sails (`measureSpilled`: a

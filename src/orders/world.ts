@@ -23,6 +23,7 @@ import { createBoats, type BoatsState } from "../crew/boats.ts";
 import { GENTLE_KN, HARD_KN } from "../exercise/exercise.ts";
 import { sideToLay, stopStation, targetOf } from "./orders.ts";
 import { trackedVessel, vesselsInSight } from "./tracked.ts";
+import type { Visibility } from "../weather/visibility.ts";
 import { dropReckoning, sightingDue } from "../crew/watch.ts";
 import { endStation } from "../crew/station.ts";
 import { stepSignals, type Hoist } from "./signals.ts";
@@ -106,6 +107,8 @@ export interface World {
   watch: Watch;
   /** Our officers, who notice how she is sailing, and speak up (officers.ts). */
   officers: Officers;
+  /** How far one can see (weather/visibility.ts). Left out, the usual 4 miles. */
+  visibility?: Visibility;
 }
 
 /** A ship in the world, with her own people, her orders and what happened aboard her. */

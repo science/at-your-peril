@@ -12,7 +12,8 @@ import type { StationAt } from "../crew/station.ts";
 import { alongsideStage, type AlongsideTask } from "../crew/alongside.ts";
 import { spillOf, type SpeedKeeper } from "../crew/speed-keeper.ts";
 import type { ShipState } from "../ship/types.ts";
-import { BOAT_HEIGHT, SHIP_HEIGHT, sightRange, trackedVessel } from "../orders/tracked.ts";
+import { trackedVessel } from "../orders/tracked.ts";
+import { clarity, objectTarget, vesselTarget, type Target } from "../orders/clarity.ts";
 import { isSet, presetSet, sectionName } from "../ship/ship.ts";
 import { beaufortForce, beaufortName } from "../weather/beaufort.ts";
 import { seaDescription } from "../weather/sea-state.ts";
@@ -252,20 +253,22 @@ function gunsWords(world: World): string {
 
 /**
  * What is in sight, nearest first: the buoys and moored craft, and every other ship (our own boat away
- * from us; on her boat rope she is alongside, and no sail in sight).
+ * from us; on her boat rope she is alongside, and no sail in sight) that the captain sees from his deck
+ * (`src/orders/clarity.ts`).
  */
 function sightedMarks(world: World): SightedMark[] {
   const me = ours(world), { ship } = me;
-  const things = world.objects.map((o) => ({ id: o.id, name: o.name, describe: OBJECT_KINDS[o.kind].describe, height: o.height, x: o.x, y: o.y }));
+  const things: { id: string; name: string; describe: string; target: Target; x: number; y: number }[] =
+    world.objects.map((o) => ({ id: o.id, name: o.name, describe: OBJECT_KINDS[o.kind].describe, target: objectTarget(o), x: o.x, y: o.y }));
   for (const v of world.ships.slice(1)) {
     if (me.boatRope?.vessel === v.id) continue;
     const seen = trackedVessel(world, v.id)!;
     const describe = v.cls.boat ? `our own ${v.ship.name}, ${seen.lyingTo ? "her sails lowered" : "under sail"}` : seen.lyingTo ? "a ship lying to" : "a ship under sail";
-    things.push({ id: v.id, name: seen.name, describe, height: v.cls.boat ? BOAT_HEIGHT : SHIP_HEIGHT, x: v.ship.x, y: v.ship.y });
+    things.push({ id: v.id, name: seen.name, describe, target: vesselTarget(v), x: v.ship.x, y: v.ship.y });
   }
   return things
     .map((o) => ({ o, d: rangeTo(ship, o), b: bearingTo(ship, o) }))
-    .filter(({ o, d }) => d <= sightRange(o.height))
+    .filter(({ o }) => clarity(world, me, "deck", o.target) > 0)
     .sort((a, b) => a.d - b.d)
     .map(({ o, d, b }) => ({
       id: o.id, name: o.name, describe: o.describe,

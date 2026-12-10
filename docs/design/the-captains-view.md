@@ -1,7 +1,8 @@
 # The Captain's View: the First Build
 
-Status: **plan written 2026-12-09, waiting for the user's go-ahead.** The user's direction and
-five answers of 2026-12-09 are recorded below. Nothing is built.
+Status: **go-ahead given 2026-12-09; being built.** The user's direction and five answers of
+2026-12-09 are recorded below, and his answers to the three open questions at the end. Built:
+CV0, CV2. The handoff log's entry "the captain's view" says where each step lives in the code.
 
 This is the milestone plan that `first-person-view.md` asked for in its step P0, for a first build
 narrower than that document's "minimum playable version". `first-person-view.md` stays the design
@@ -104,8 +105,10 @@ These carry over from `first-person-view.md` unless marked new.
 - **The text game and the picture show the same beliefs.** `perceive()` is built from the same
   record of contacts as the frame. A line of `status` and a ship in the picture cannot disagree.
 - **The fixed step stays, and the page draws between steps.** The page keeps the last two frames
-  and draws between them, half a second behind the simulation. Above ×5 it draws each frame as
-  it comes.
+  and draws between them, one frame behind the simulation, at every rate (the user's answer to
+  open question 3: smooth the picture at high rates too). The frames carry poses (where each
+  thing lies, its heading, heel and the yards' angles), so drawing between them costs the
+  simulation nothing.
 - **The deck's motion is read where the simulation has it.** Heel and roll come from the frame.
   Pitch and heave are drawn by the page as a pure function of game time and the sea until the
   simulation has pitch, and read from the frame after.

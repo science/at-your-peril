@@ -11,7 +11,7 @@ import { groundVelocity } from "../sailing/apparent.ts";
 import { velocityOf } from "../objects/motion.ts";
 import { isSet } from "../ship/ship.ts";
 import { ours, type Vessel, type World } from "./world.ts";
-import { NAUTICAL_MILE } from "../core/units.ts";
+import { objectTarget, shipSees, vesselTarget } from "./clarity.ts";
 import { reckoningOf, type Sighted } from "../crew/watch.ts";
 import { fixIn } from "../crew/estimate.ts";
 import { toldLately } from "../crew/station.ts";
@@ -54,24 +54,18 @@ export function trackedVessel(world: World, id: string, from: Vessel = ours(worl
   return { id, name, x: s.ship.x, y: s.ship.y, heading: s.ship.heading, east: g.east, north: g.north, halfBeam: s.cls.hull.beam / 2, ...(bare ? { lyingTo: true } : {}) };
 }
 
-/** How far off a buoy, a boat or a ship can be made out in clear weather (m), by its height above the water (m). */
-export const sightRange = (height: number) => (height >= 5 ? 4 : 2.5) * NAUTICAL_MILE;
-/** A boat's masthead and a ship's, above the water (m), for how far off they are seen. */
-export const BOAT_HEIGHT = 6, SHIP_HEIGHT = 40;
-
 /**
  * The vessels in sight from `from`, for her watch (`src/crew/watch.ts`): every sea object with a
  * motion of her own that is not made fast alongside, and every other ship (her own boat on the
- * boat rope is alongside, and no sail in sight), within the range her height can be made out at.
- * The same rule as the captain's view (`sightedMarks` in `src/present/view.ts`).
+ * boat rope is alongside, and no sail in sight), that anyone aboard her sees, by the one rule of
+ * sight (`src/orders/clarity.ts`).
  */
 export function vesselsInSight(world: World, from: Vessel): Sighted[] {
-  const seen: Sighted[] = [], us = from.ship;
-  const near = (x: number, y: number, height: number) => Math.hypot(x - us.x, y - us.y) <= sightRange(height);
-  for (const o of world.objects) if (o.motion && o.motion.state !== "lashed" && near(o.x, o.y, o.height)) seen.push({ id: o.id, x: o.x, y: o.y });
+  const seen: Sighted[] = [];
+  for (const o of world.objects) if (o.motion && o.motion.state !== "lashed" && shipSees(world, from, objectTarget(o))) seen.push({ id: o.id, x: o.x, y: o.y });
   for (const v of world.ships) {
     if (v === from || from.boatRope?.vessel === v.id) continue;
-    if (near(v.ship.x, v.ship.y, v.cls.boat ? BOAT_HEIGHT : SHIP_HEIGHT)) seen.push({ id: v.id, x: v.ship.x, y: v.ship.y });
+    if (shipSees(world, from, vesselTarget(v))) seen.push({ id: v.id, x: v.ship.x, y: v.ship.y });
   }
   return seen;
 }
