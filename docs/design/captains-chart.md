@@ -185,6 +185,30 @@ describe. Errors, late reports and plain mistakes all carry through to the chart
   - events and the officers' inquiries, as flags (which `officers-who-notice.md` asked for)
   - the captain's own pencil work: planned legs, notes, clearing bearings
 
+### The captain's orders and how they stand (the user, 2026-12-10)
+
+From the captain's view's UAT: "we probably need a goals/progress tracking, which exists in god
+mode. This should probably be part of the chart view."
+
+The god view shows each trial's progress (its legs and splits, the start and the finish, the hoy
+taken, the cutter led) and the officers' objectives (`objectives.ts`, each with its state). The
+deck page shows none of it: the captain at the con has only the briefing in the words and the
+`status` command. On the chart table this belongs beside the chart, as the captain's written orders
+and his notes on them:
+
+- **The orders in hand,** as the briefing gave them: the level's or the day's objectives, in the
+  captain's words ("Make for the buoys, and keep a lookout").
+- **How each stands, as the captain knows it,** not the truth: a mark rounded when the master
+  reported it rounded, a time when the log was read, the hoy "taken" when the boarding officer
+  said so. Like the plot, it is fed by reports and kept with their times; a trial judged by the
+  umpires shows their rulings when they are given.
+- **The course drawn on the chart:** the marks of a trial in hand, each with its side to leave it
+  and whether it has been passed, so the chart itself shows the progress.
+- **No par.** Par stays undisclosed (decisions.md, 2026-12-08), on the chart as everywhere.
+
+The captain's frame (`src/present/captain-frame.ts`) would carry it as told, under the same rule
+as the rest: nothing in it that the captain has not been told.
+
 ### The tools
 
 - **Parallel rules:** two rulers joined by hinged arms, so a line's direction can be walked across

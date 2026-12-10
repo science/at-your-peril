@@ -448,6 +448,57 @@ The architecture test gains ranks for new folders as they appear (for example pe
 `sailing`, gunnery and damage beside `crew`). Presentation and the god view never draw from the
 RNG.
 
+## Tickets: found and not yet mended
+
+Bugs found in play, written up so a session can take one up without the conversation that found
+it. Each says what happens, how to see it, where the cause lies, and what "mended" means. When one
+is mended, move its summary to the handoff log and delete it here.
+
+### T1. "Full and by on the other tack" luffs her up into the wind instead of going about
+
+**Found:** the user's UAT of the captain's view, 2026-12-10 (journal
+`journal/2026-12-10T22-06-30-thick-weather.jsonl` in the main checkout, at 407 s).
+
+**What happens.** HMS Apollo is sailing large on the starboard tack, heading 249° at 8.9 knots,
+wind north, force 4, with all sail set (royals and studding-sail weather). The captain orders
+"full and by on the larboard tack". The master answers "Full and by, sir." The helm then luffs
+her straight up toward the wind: 249° at 410 s, 275° at 430 s, 314° at 450 s, the speed falling
+from 8.9 to 4.4 knots. At 452 s: "Master: She's taken aback, sir!" She never goes about. Getting
+onto the larboard tack means passing the wind across her bow (tacking) or across her stern (wearing).
+She does neither.
+
+**To see it:** `npx tsx src/cli/journal.ts replay <that journal> --from 400 --every 5`.
+
+**Where the cause lies.** `issueOrder` in `src/orders/orders.ts` (the `"full-and-by"` case, about
+line 190) turns the order straight into a helm order, `{ kind: "wind", twa: s * close }`: keep the
+wind close on the named side. When she is on the other tack, the helmsman steers for that wind
+angle by the shortest turn, which here is up through the wind with no tack manoeuvre: no helm put
+hard over at speed, no yards swung at the right moment. So she stalls head to wind, and all sail is
+laid aback.
+
+**What "mended" means.**
+
+- Ordered full and by on the tack she is not on, the master brings her round first, then holds her
+  full and by on the new tack. He chooses the manoeuvre as a master would: he tacks if she has the
+  way and the wind for it, and wears her (the safe choice, losing ground to leeward) if not, or if
+  she is sailing large. Sailing large with the wind on the quarter, as here, wearing is the shorter
+  turn as well.
+- He says so: "Full and by on the larboard tack, sir: I'll wear her round." The words should follow
+  the master's other answers in `src/present/text.ts`.
+- The order stays one order for the captain. It needs no new intent, because "full-and-by" with a
+  `tack` already exists; the change is in how it is carried out. The crew's manoeuvres (`tack`,
+  `wear` in `src/crew/`, started by `orderManoeuvre`) do the turn, and the standing full-and-by
+  helm order follows once she is round.
+- The same question for "steer" a course on the other tack that lies across the wind: under-way.md
+  already has the master question a course she cannot lie; check that a course she can lie, but
+  only on the other tack, is reached by a tack or a wear and not by a luff through the wind.
+- Tests: a frigate sailing large on the starboard tack, ordered full and by on the larboard tack,
+  is on the larboard tack within a few minutes and is never taken aback. The same from close-hauled
+  (where tacking is the master's choice), and in a light wind (where she may miss stays, and he
+  wears).
+- The golden hashes move only for the levels whose scripts give this order; say which in the
+  landing.
+
 ## Decisions needed
 
 | Decision | Recommendation | Needed by |
