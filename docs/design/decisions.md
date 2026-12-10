@@ -36,10 +36,15 @@ settled questions.
   time. A study of 96 runs is in the handoff log.
 ## 2026-12-09 (missing stays, the user's question)
 
-- **The hands ease the spanker's sheet as her head comes within 6° of the wind,** in every ship
-  (Dana, "Missing Stays"). A sail far aft taken on its wrong side turns her back; the brig's boom
-  mainsail held her in stays one tack in two in force 4. Eased at 10°, the frigate lost the push
-  it gives her earlier in the turn, so 6° it is.
+- **The spanker boom is hauled amidships as the helm goes down, and its sheet eased once her head
+  is past the wind,** in every ship (the user's suggestion; Luce and Boyd's order for tacking
+  ship). A sail far aft, trimmed for the old tack, is taken on its wrong side near the wind and turns
+  her back; the brig's boom mainsail held her in stays one tack in two in force 4. This replaces the
+  first mend of the same day (easing the sheet once the wind was within 6° of the bow): amidships is
+  the period's routine, and was as good or a little better in every condition measured. Left
+  amidships after the wind, it held her head up: hence the ease.
+- **A boom may be hauled to the centreline;** `foreAftLimit` (12°) stays the limit for every other
+  fore-and-aft sheet.
 - **The master judges a tack the captain orders allowing for the wind's gusts and shifts,** in
   ten tries. In a steady wind he thought certain some tacks that missed one in three.
 - **A tack he cannot promise goes ahead with a word, not a question** (the user: "I can't

@@ -108,7 +108,8 @@ export function stepShip(ship: ShipState, cls: ShipClass, env: Env, dt: number, 
     else if (t.mode === "aback") target = abackBrace(rig, kind, ref.awa);
     // Shivering: the yard braced to the wind until the sail lifts (keeping-station.md, K1).
     else if (t.mode === "luff") target = liftBrace(rig, kind, ref.awa, t.brace);
-    target = clampBrace(rig, kind, target);
+    if (t.mode === "amidships") target = 0; // a boom on the centreline, inside the headsails' limit
+    else target = clampBrace(rig, kind, target);
     const rate = ship.fouled?.[g] ? 0 : (kind === "square" ? rig.braceRate : rig.sheetRate) * handling * dt;
     t.brace += Math.max(-rate, Math.min(rate, target - t.brace));
     // Square yards cannot pass their stops (fore-and-aft sheets cross the gap between tacks).

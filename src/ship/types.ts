@@ -178,7 +178,12 @@ export interface SailState {
   holes?: number;
 }
 
-export type TrimMode = "auto" | "hold" | "luff" | "aback";
+/**
+ * How a trim group is worked. `amidships`: a boom hauled to the centreline, as the spanker is in stays
+ * (Luce, "Tacking"); the closest a sheet is otherwise hauled (`foreAftLimit`) is a headsail's, whose
+ * sheet leads to the ship's side.
+ */
+export type TrimMode = "auto" | "hold" | "luff" | "aback" | "amidships";
 
 export interface TrimState {
   /** Chord angle from the centreline (deg), signed: + = sheeted to larboard (wind from starboard). */

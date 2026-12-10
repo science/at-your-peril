@@ -60,8 +60,10 @@ tack and fill away and steer W."
   swell, with little way on her or with her canvas forward gone, she may fail to get round
   ("she's missed stays") and lie head to wind, "in irons". A gust or a shift of wind just as her
   head comes up to it can be enough. A ship carrying a large sail far aft, such as a brig's
-  boom mainsail, is the more likely to hang in stays; the hands ease its sheet as her head
-  comes to the wind, as the seamanship books direct.
+  boom mainsail, is the more likely to hang in stays. As the helm goes down the hands haul its
+  boom amidships, so that it lies edge-on to the wind when she is head to it, as the seamanship
+  books direct; once her head is past the wind they ease its sheet, so that it does not hold her
+  head up against paying off.
   - **Before the hands are called**, the master judges whether she will stay. If he thinks not,
     he says so instead of "Ready about": "She hasn't the way on her to stay, sir. I think we'll
     end up in irons if we tack now. Shall I wear her instead?" Yes, and she wears. No (or

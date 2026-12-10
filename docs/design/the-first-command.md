@@ -639,17 +639,34 @@ sails aft resist. Within a few degrees of the wind's eye every sail is shaking o
 carries her turn through depends on the way she has left, and on what is still pushing:
 
 1. **A large sail far aft.** The brig's boom mainsail is her largest sail, and it stands well abaft
-   her middle. Within about 8° of the wind it is taken on the wrong side, and turns her back harder
-   than the fore yards turn her on (up to 158 kN·m against 140). She stopped 1° to 3° short of the
-   wind one tack in two in force 4, and three in twenty in force 5. A frigate's spanker is a tenth of
-   her canvas, so she was hardly touched by it. **Mended:** the hands ease the spanker's sheet once
-   the wind is within 6° of the bow, and haul it out again at "let go and haul". This is Dana's
-   instruction in *The Seaman's Friend*, "Missing Stays": "also ease off spanker sheet, or brail up
-   the spanker, if necessary". The brig now stays in 16 tacks out of 16 in forces 4 and 5. Eased
-   sooner, at 10°, the frigate lost the push the spanker gives her earlier in the turn and hung.
+   her middle. Left trimmed for the old tack, it stood at least 12° to leeward: the model let no
+   fore-and-aft sheet come nearer the centreline than that (`foreAftLimit`), which is right for a
+   headsail, whose sheet leads to the ship's side, and wrong for a boom. Once the wind was within
+   that angle of the bow it struck the sail's wrong side, and turned her back harder than the fore
+   yards turned her on (up to 158 kN·m against 140). She stopped 1° to 3° short of the wind one tack
+   in two in force 4, and three in twenty in force 5. A frigate's spanker is a tenth of her canvas,
+   so she was hardly touched by it.
+
+   **Mended, by the user's suggestion** (from handling a modern sloop's mainsail): the spanker boom
+   is hauled amidships as the helm goes down, which is the period's standing order. Luce,
+   *Seamanship* (1868), "Tacking": "Ready! Ready! Ease down the helm! Haul the spanker boom
+   amidships — and the helm being down, order — Helm's a-lee!"; Boyd (1860) gives the same. On the
+   centreline the sail draws as she comes up, which helps her round, and lies edge-on to the wind
+   when she is head to it. Once her head is past the wind its sheet is eased, and it is hauled out on
+   the new side at "let go and haul". Easing it there is ours, from Dana's remedy for a ship hanging
+   in stays ("ease off spanker sheet, or brail up the spanker, if necessary"). Left amidships, the
+   sail filled on the new side and held her head up against paying off: the brig under topsails in a
+   10-knot breeze and a 2 m swell took 377 s to come round, against 215 s with it eased.
+   Compared in 16 tacks for each condition with the first mend (the sheet eased once the wind was
+   within 6° of the bow): none missed in ordinary seas either way; amidships is a little quicker in
+   nearly every case (the frigate in force 4 224 s against 233 s, the brig in force 3 229 s against
+   238 s); in a 3 m swell the frigate missed 6 tacks of 16 against 7, and under all plain sail in
+   5 knots 5 against 6. The new trim mode is `amidships` (`TrimMode`, `src/sailing/step.ts`); the
+   god view shows it as a held yard.
 2. **A heavy swell in a light breeze**, such as a gale leaves behind it. Each sea knocks her bow
    back and takes her way off. In a 3 m swell and a 10-knot breeze the frigate under plain sail
-   missed 7 tacks in 16, and the brig 15 in 16. In the sea that breeze raises by itself, neither
+   missed 7 tacks in 16 (6 with the boom amidships), and the brig 15 in 16 (16). In the sea that
+   breeze raises by itself, neither
    missed.
 3. **A gust or a shift of wind** as her head nears the wind. In those same heavy-swell conditions,
    half the misses went away when the wind was held steady.

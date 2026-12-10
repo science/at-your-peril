@@ -350,11 +350,17 @@ be quicker. Not tried.
   master hunts keeping her speed, the hands are timed by complement, and the code's frigate
   assumptions with their places.
 - **Built 2026-12-09 (missing stays, the user's question; "Missing stays" in
-  `the-first-command.md`):** **The spanker eased in stays:** `SPANKER_EASE_AT` (6°) in
-  `src/crew/manoeuvres.ts`, set to luff in `stepManoeuvre` and hauled out with every group at "let
-  go and haul". Test `test/crew/brig-stays.test.ts`; `closeHauled` (`test/crew/support.ts`) takes a
-  `cls`. The I2 test in `test/crew/out-of-irons.test.ts` moved to plain sail, because under all plain
-  sail the frigate now pays off onto the new tack after hanging. **The master allows for the wind's
+  `the-first-command.md`):** **The spanker boom amidships in stays:** the trim mode `amidships`
+  (`TrimMode` in `src/ship/types.ts`; target 0 and no `clampBrace` in `src/sailing/step.ts`; the god
+  view's colour in `tools/viz/src/render.ts`). `enter` in `src/crew/manoeuvres.ts` sets it at "helm's
+  a-lee" and leaves the spanker out of "mainsail haul"; `stepManoeuvre` sets it to luff once the
+  apparent wind is on the new bow; "let go and haul" sets every group to auto. Test
+  `test/crew/brig-stays.test.ts`; `closeHauled` (`test/crew/support.ts`) takes a `cls`. Because she
+  now misses less in light airs, three tests moved: the light-air misses in
+  `test/crew/manoeuvres.test.ts` take 16 seeds; I2 in `test/crew/out-of-irons.test.ts` is in a 3.5 m
+  swell and 6 knots under plain sail; the doubt tests use seed 3. The auto-pause test in
+  `test/cli/session.test.ts` uses seed 2: with topgallants in force 5 a spar carries away about one
+  tack in eight, by chance, under either handling. **The master allows for the wind's
   flukes:** `chanceOfStaying(..., { wind, samples })` steps a `WindState` of his own with the world's
   `WindParams` in each try. `questionOrders` (`src/orders/officers.ts`) judges ten tries with them
   and returns a `Remark` of kind `will-miss-stays` (facts `doubt: "yes"`, `why` from

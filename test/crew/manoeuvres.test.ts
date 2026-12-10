@@ -50,7 +50,8 @@ describe("tacking", () => {
 
   it("misses stays now and then in light air and a lumpy sea, and recovers by wearing or falling round", () => {
     let missed = 0;
-    for (let seed = 1; seed <= 8; seed++) {
+    // Sixteen tries: with the spanker boom hauled amidships in stays she misses about one in three.
+    for (let seed = 1; seed <= 16; seed++) {
       const s = closeHauled({ preset: "all plain sail", windKn: 5, waveHeight: 3, seed });
       const { events } = tack(s, 1500);
       if (events.some((e) => e.type === "MissedStays")) {

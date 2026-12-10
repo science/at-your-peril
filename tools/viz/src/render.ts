@@ -49,7 +49,7 @@ export interface View {
 export const COLORS = {
   boardRemaining: 0x9fb8c8, boardInHand: 0xffd166, boardDone: 0x7ae582, boatCourse: 0xf7a8d8,
   sea: 0x0b2233, grid: 0x2a5370, chart: 0x4f86a8, chartLabel: 0x8fb3c9, hull: 0xb98b52, hullEdge: 0xf1d3a4, lee: 0x3b2410,
-  yard: { auto: 0xffffff, hold: 0x6ee7ff, luff: 0xffd166, aback: 0xff6b6b } as Record<string, number>,
+  yard: { auto: 0xffffff, hold: 0x6ee7ff, amidships: 0x6ee7ff, luff: 0xffd166, aback: 0xff6b6b } as Record<string, number>,
   furled: 0x6f7f8a, reefed: 0x9ecbff, lost: 0xa33c3c, gear: 0xc9b37e, flying: 0xff9f43, split: 0xe8590c,
   water: 0x46c7ff, ground: 0x7ae582, current: 0x38d9a9, apparent: 0xffa94d, trueWind: 0xe8f1f5,
   forces: { sails: 0xffffff, windage: 0xb0b0b0, resistance: 0xff6b6b, hullLift: 0x4dabf7, crossflow: 0x9775fa, inducedDrag: 0xf783ac, rudder: 0xffd43b, yawDamping: 0x868e96 } as Record<string, number>,

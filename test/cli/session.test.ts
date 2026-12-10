@@ -148,7 +148,8 @@ describe("the REPL session", () => {
   });
 
   it("normal auto-pause: sail set and a tack done in real time leave the clock running", () => {
-    const s = createSession(frigateAtSea({ heading: 360 - 61.875, speedKn: 6 }));
+    // Seed 2: topgallants in force 5, a spar carries away about one tack in eight, which would stop the clock.
+    const s = createSession(frigateAtSea({ heading: 360 - 61.875, speedKn: 6, seed: 2 }));
     execute(s, "make sail reefed topsails and topgallants");
     execute(s, "come about");
     execute(s, "x5");
@@ -483,7 +484,7 @@ describe("'next' only runs unasked when there is a definite end to wait for", ()
 
 describe("a tack the master cannot promise (the-first-command.md, 'Missing stays')", () => {
   it("the tack is put in hand, and he says his doubt after the order is acknowledged; nothing waits on the captain", () => {
-    const world = createWorld({ cls: APOLLO, name: "Apollo", preset: "topsails", heading: 62, speedKn: 4, wind: { from: 0, kn: 10 }, waveHeight: 3, seed: 1, weatherliness: F5_WEATHERLINESS });
+    const world = createWorld({ cls: APOLLO, name: "Apollo", preset: "topsails", heading: 62, speedKn: 4, wind: { from: 0, kn: 10 }, waveHeight: 3, seed: 3, weatherliness: F5_WEATHERLINESS });
     issueOrder(world, { kind: "full-and-by" });
     sail(world, 240);
     const s = createSession(world);
