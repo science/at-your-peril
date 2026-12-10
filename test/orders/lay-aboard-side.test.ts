@@ -102,15 +102,15 @@ describe("the side he chooses", () => {
   it("he says which, and why when it is the lee side", () => {
     const weather = createSession(lying(-300, 60), { autoPause: "off" });
     // A cable and a half astern of her is a chase now (the-con.md, P1: he chases until he is within a cable of her).
-    expect(execute(weather, "lay the hoy aboard")).toEqual(["Lay the hoy aboard, aye aye, sir. I have the ship now, sir. Her weather side: I'll come up astern of her and range up on her larboard quarter."]);
+    expect(execute(weather, "lay the hoy aboard")).toEqual(["Master: Lay the hoy aboard, aye aye, sir. I have the ship now, sir. Her weather side: I'll come up astern of her and range up on her larboard quarter."]);
     const near = createSession(lying(-150, 60), { autoPause: "off" });
-    expect(execute(near, "lay the hoy aboard")).toEqual(["Lay the hoy aboard, aye aye, sir. I have the ship now, sir. Her weather side: I'll range up on her larboard quarter."]);
+    expect(execute(near, "lay the hoy aboard")).toEqual(["Master: Lay the hoy aboard, aye aye, sir. I have the ship now, sir. Her weather side: I'll range up on her larboard quarter."]);
     const lee = createSession(lying(-50, -100), { autoPause: "off" });
-    expect(execute(lee, "lay the hoy aboard")).toEqual(["Lay the hoy aboard, aye aye, sir. I have the ship now, sir. She's to windward of us: I'll take her lee side, and range up on her starboard quarter."]);
+    expect(execute(lee, "lay the hoy aboard")).toEqual(["Master: Lay the hoy aboard, aye aye, sir. I have the ship now, sir. She's to windward of us: I'll take her lee side, and range up on her starboard quarter."]);
     const quarter = createSession(lying(-150, -100), { autoPause: "off" });
-    expect(execute(quarter, "lay the hoy aboard")).toEqual(["Lay the hoy aboard, aye aye, sir. I have the ship now, sir. Her weather side: I'll pass under her stern and range up on her larboard quarter."]);
+    expect(execute(quarter, "lay the hoy aboard")).toEqual(["Master: Lay the hoy aboard, aye aye, sir. I have the ship now, sir. Her weather side: I'll pass under her stern and range up on her larboard quarter."]);
     const named = createSession(lying(-150, -100), { autoPause: "off" });
-    expect(execute(named, "lay her aboard, starboard side to")[0]).toMatch(/^Lay the hoy aboard, aye aye, sir\. I have the ship now, sir\. Starboard side to, on her larboard side: I'll pass under her stern/);
+    expect(execute(named, "lay her aboard, starboard side to")[0]).toMatch(/^Master: Lay the hoy aboard, aye aye, sir\. I have the ship now, sir\. Starboard side to, on her larboard side: I'll pass under her stern/);
   });
 });
 

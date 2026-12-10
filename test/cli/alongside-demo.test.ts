@@ -66,7 +66,7 @@ describe("alongside by hand, played through the REPL", () => {
     // slipped four minutes since and is still gathering her way, and his figure is a little behind her.
     run(BY_HAND_AT);
     const byHand = log.length, stopsBefore = stops.length;
-    expect(say("match course and speed with the hoy")).toBe("Match the hoy's speed, aye aye, sir. And steer the hoy's course. I have the ship now, sir. I make her three and three quarters knots, steering W by N.");
+    expect(say("match course and speed with the hoy")).toBe("Master: Match the hoy's speed, aye aye, sir. And steer the hoy's course. I have the ship now, sir. I make her three and three quarters knots, steering W by N.");
     expect(until(() => lies().heads < 8, 200)).toBe(true);
     expect(has(/Steering the hoy's course, sir: W by N\./, byHand)).toBe(true);
     // The watch had her figure when the order was given (the-watch-on-vessels.md), so he turned at once, and she
@@ -77,13 +77,13 @@ describe("alongside by hand, played through the REPL", () => {
     expect((me.x - her.x) * Math.cos(h) - (me.y - her.y) * Math.sin(h)).toBeGreaterThan(10); // to starboard of her: she is on our larboard hand
 
     // 3. Half a knot over her speed, and the helm four degrees toward her: she gains and closes together.
-    expect(say("give us half a knot on her")).toBe("Half a knot over the hoy's speed, aye aye, sir.");
-    expect(say("larboard 4")).toBe("Aye aye, sir. I leave off steering the hoy's course: the helm is yours, sir; I keep the sails.");
+    expect(say("give us half a knot on her")).toBe("Master: Half a knot over the hoy's speed, aye aye, sir.");
+    expect(say("larboard 4")).toBe("Master: Aye aye, sir. I leave off steering the hoy's course: the helm is yours, sir; I keep the sails.");
     expect(ours(w).crew.station?.gainKn).toBe(0.5);
 
     // 4. Abreast of her: her speed again. The master goes on from the sails as he has them.
     expect(until(() => lies().ahead >= -5, 600)).toBe(true);
-    expect(say("match her speed")).toMatch(/^Match the hoy's speed, aye aye, sir\.( I make her four( and a quarter)? knots, steering W by N\.)?$/);
+    expect(say("match her speed")).toMatch(/^Master: Match the hoy's speed, aye aye, sir\.( I make her four( and a quarter)? knots, steering W by N\.)?$/);
 
     // 5. Grapple her when she is within reach. Refused, he says why, and the captain asks again.
     let away = false;
@@ -99,7 +99,7 @@ describe("alongside by hand, played through the REPL", () => {
     expect(has(/Fast, sir, fore and aft\. She's lashed alongside\./, byHand)).toBe(true);
 
     // 6. Boarders away, and she is taken inside the master's own time.
-    expect(say("boarders away")).toBe("Away boarders, aye aye, sir!");
+    expect(say("boarders away")).toBe("First lieutenant: Away boarders, aye aye, sir!");
     expect(until(() => ex.progress.finished, 120)).toBe(true);
     expect(ex.progress.taken).toBe(true);
     expect(ex.progress.penalties).toBe(0);
@@ -115,6 +115,6 @@ describe("alongside by hand, played through the REPL", () => {
     expect(byHandStops.filter((x) => x !== "Inquiry")).toEqual(["Fast", "HandsChanged", "Boarded", "Finished"]);
     const [fast, given] = stops.slice(stopsBefore).filter((e) => e.type === "Fast" || e.type === "HandsChanged");
     expect(given!.t).toBe(fast!.t);
-    expect(has(/^\[\d\d:\d\d\] The sails are yours, sir\.$/, byHand)).toBe(true);
+    expect(has(/^\[\d\d:\d\d\] Master: The sails are yours, sir\.$/, byHand)).toBe(true);
   }, 120_000);
 });

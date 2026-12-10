@@ -14,9 +14,10 @@ import { orderHelm } from "../crew/master.ts";
 import { estimateWeatherliness, isSailOrder, issueOrders, objectiveInHand, stepsTogether } from "../orders/orders.ts";
 import { vesselWork, type Belayable, type VesselWork } from "../orders/belay.ts";
 import { carryOutBelay, readBelay, readBelayAnswer, type BelayAsk } from "./belay.ts";
-import { compileDirective } from "../orders/compile.ts";
+import { compileDirective, OWN_BOAT } from "../orders/compile.ts";
 import type { GameEvent, World } from "../orders/world.ts";
 import type { OrderSpec } from "../orders/types.ts";
+import { orderSpeaker, SPEAKER_NAMES, spoken } from "../present/speaker.ts";
 import { describeEvent, duration, figureWords, FINDING_NAMES, inquiryQuestion, inquiryWords, lastSignalWords, progressReport, ROLE_NAMES, shipsTime, statusLine, underWayReply } from "../present/text.ts";
 import { figureWithOrder } from "../orders/tracked.ts";
 import { adviseCaptain, answerQuestion, closeInquiry, questionOrders, REPLY_KINDS, speakFreely, type ReplyKind } from "../orders/officers.ts";
@@ -187,8 +188,8 @@ export function tick(s: Session, wallSeconds: number): string[] {
 /** The call for orders; "next" is offered only when there is an order with a definite end to see through. */
 export const interruptPrompt = (s: Session) => {
   const q = s.clock.world.officers.inquiry;
-  if (q) return `⚑ ${inquiryQuestion(q, s.clock.world)} (yes; no; or a new order)`;
-  return `⚑ Your orders, sir? (resume${objectiveInHand(s.clock.world) ? " or next" : ""} to stay the course; belay; or a new order)`;
+  if (q) return `⚑ ${spoken(q.role, inquiryQuestion(q, s.clock.world))} (yes; no; or a new order)`;
+  return `⚑ ${SPEAKER_NAMES["officer-of-the-watch"]}: Your orders, sir? (resume${objectiveInHand(s.clock.world) ? " or next" : ""} to stay the course; belay; or a new order)`;
 };
 
 
@@ -355,7 +356,7 @@ function run(s: Session, typed: string, given: Reply | undefined, escalate: bool
       s.quit = true;
       if (s.trace) flushTrace(s.trace);
       if (s.record) record(s, null);
-      return ["Very good, sir."];
+      return [spoken("first-lieutenant", "Very good, sir.")];
     }
     if (s.dayEnded) return afterTheDay(s, text, cmd, rest, arg);
     // An officer's question is answered before the line is read as an order. A reply Jev read
@@ -374,7 +375,7 @@ function run(s: Session, typed: string, given: Reply | undefined, escalate: bool
       if (s.record) appendFileSync(s.record, JSON.stringify(entry) + "\n");
       speakFreely(world);
       note(s, { kind: "speak-freely", tier: "lexicon" });
-      return ["Aye aye, sir."];
+      return [spoken("first-lieutenant", "Aye aye, sir.")];
     }
     // An order is understood before it is logged: one the paid tiers must read is logged with their reply.
     const command = given === undefined && isCommand(s, cmd, rest, arg, asked);
@@ -387,10 +388,10 @@ function run(s: Session, typed: string, given: Reply | undefined, escalate: bool
 
     const reply = given ?? understood!.reply;
     if (understood) note(s, understood.unresolved ? { tier: null } : { tier: "lexicon", reply });
-    if (reply.kind === "clarify") { note(s, { kind: "clarify" }); return [reply.question]; }
+    if (reply.kind === "clarify") { note(s, { kind: "clarify" }); return [spoken("officer-of-the-watch", reply.question)]; }
     if (reply.kind === "no-order") {
       note(s, { kind: understood?.unresolved ? "not-understood" : "no-order" });
-      return [understood?.unresolved ? notUnderstood(s, text, understood.verbs) : reply.message];
+      return [spoken("officer-of-the-watch", understood?.unresolved ? notUnderstood(s, text, understood.verbs) : reply.message)];
     }
     // The orders on deck are carried out at once, alongside the orders in force, and answered by those who carry them
     // out (every-order-understood.md, O3); the rest of a sequence is compiled as before.
@@ -399,23 +400,27 @@ function run(s: Session, typed: string, given: Reply | undefined, escalate: bool
     if (acts.length) {
       const work = vesselWork(world), was = conOf(world);
       deckSaid.push(...acts.flatMap((a) => carryOutDeck(world, a)));
-      // What the master leaves off and who has the ship now are his to say: on his own line of the answer, if he has one.
-      const his = Math.max(0, deckSaid.findIndex((l) => l.startsWith(`${ROLE_NAMES.master}: `)));
-      if (deckSaid.length) deckSaid[his] = replyWithHands(deckSaid[his]!, leftOff(work, world), was, world);
+      // What the master leaves off and who has the ship now are his to say: on his own line of the answer, or a line of his own.
+      const his = deckSaid.findIndex((l) => l.startsWith(`${ROLE_NAMES.master}: `));
+      if (his >= 0) deckSaid[his] = replyWithHands(deckSaid[his]!, leftOff(work, world), was, world);
+      else {
+        const hands = replyWithHands("", leftOff(work, world), was, world).trim();
+        if (hands) deckSaid.push(spoken("master", hands));
+      }
       note(s, { kind: "order" });
       if (!others) return deckSaid;
     }
     const directive = others ?? reply.directive;
     const compiled = compileDirective(world, directive);
-    if ("error" in compiled) { note(s, { kind: "refused" }); return [...deckSaid, compiled.error]; }
+    if ("error" in compiled) { note(s, { kind: "refused" }); return [...deckSaid, spoken(compiled.error === OWN_BOAT ? "first-lieutenant" : "master", compiled.error)]; }
     if ("offered" in compiled) { note(s, { kind: "refused" }); return [...deckSaid, `${ROLE_NAMES[world.officers.inquiry!.role]}: ${inquiryWords(world.officers.inquiry!, world)}`]; }
     if ("belay" in compiled) { note(s, { kind: "belay" }); return [...deckSaid, ...belayLine(s, { what: "any" })]; }
     if ("ask" in compiled) {
       note(s, { kind: "question" });
-      if (compiled.ask === "advice") return [...deckSaid, advice(s)];
+      if (compiled.ask === "advice") return [...deckSaid, spoken("master", advice(s))];
       if (compiled.ask === "signal") return [...deckSaid, lastSignalWords(lastSignal(world))];
       if (compiled.ask === "guns") return [...deckSaid, gunsInHand(world, compiled.side)];
-      return [...deckSaid, compiled.ask === "con" ? whoHasTheShip(world) : intentions(world)];
+      return [...deckSaid, spoken("master", compiled.ask === "con" ? whoHasTheShip(world) : intentions(world))];
     }
     note(s, { kind: "order" });
     const specs = compiled.specs;
@@ -424,15 +429,15 @@ function run(s: Session, typed: string, given: Reply | undefined, escalate: bool
     // The master may question it first (a tack she will not stay through): the question waits on the captain.
     // A tack he cannot promise goes ahead, and he says so after the order is acknowledged.
     const heard = questionOrders(world, specs);
-    if (heard?.type === "Inquiry") { pause(s.clock); return [...deckSaid, ...drain(s, [inquiryWords(world.officers.inquiry!, world)])]; }
+    if (heard?.type === "Inquiry") { pause(s.clock); return [...deckSaid, ...drain(s, [spoken(world.officers.inquiry!.role, inquiryWords(world.officers.inquiry!, world))])]; }
     const said = issueAndAcknowledge(world, specs);
     resume(s.clock); // an order answers the call for orders
     const then = specs.slice(stepsTogether(specs)).map((x) => describeOrder(x)).join(", then ");
     const doubt = heard ? describeEvent(heard, world) : null;
-    return [...deckSaid, ...drain(s, [said + (then ? ` Then ${then}.` : ""), ...(doubt ? [doubt] : [])])];
+    return [...deckSaid, ...drain(s, [spoken(orderSpeaker(specs[0]!), said + (then ? ` Then ${then}.` : "")), ...(doubt ? [doubt] : [])])];
   } catch (err) {
     note(s, { kind: "error" });
-    return [`I don't understand, sir: ${(err as Error).message}`];
+    return [spoken("officer-of-the-watch", `I don't understand, sir: ${(err as Error).message}`)];
   }
 }
 
@@ -470,14 +475,16 @@ function answerOfficer(s: Session, answer: ReplyKind): string[] {
   const asked = world.officers.inquiry;
   const specs = answerQuestion(world, answer);
   resume(s.clock);
-  if (!specs) return drain(s, [ANSWERED[answer === "yes" ? "no" : answer]]);
+  // The officer who asked answers, and carries out what he proposed.
+  const who = asked?.role ?? "master";
+  if (!specs) return drain(s, [spoken(who, ANSWERED[answer === "yes" ? "no" : answer])]);
   // Yes to the first lieutenant's offer to recall the boat: the captain's order on deck, said as it is (recalling-the-boat.md, R2).
   const recall = specs.length === 1 && specs[0]!.kind === "recall-boat" ? specs[0]! : null;
   if (recall?.kind === "recall-boat") return drain(s, carryOutDeck(world, { kind: "boat", what: "recall", boat: recall.boat }));
   if (specs.some((x) => WINDWARD_ORDERS.includes(x.kind))) refreshWeatherliness(world);
   // His question was about the captain's own orders: carried out regardless, he says so as he is told to.
   const told = asked?.orders && answer !== "yes" && answer !== "no" ? `${ANSWERED[answer]} ` : "";
-  return drain(s, [told + issueAndAcknowledge(world, specs)]);
+  return drain(s, [spoken(who, told + issueAndAcknowledge(world, specs))]);
 }
 
 /**
@@ -487,16 +494,18 @@ function answerOfficer(s: Session, answer: ReplyKind): string[] {
 function belayLine(s: Session, ask: BelayAsk): string[] {
   const world = s.clock.world, was = conOf(world);
   const r = carryOutBelay(world, ask);
+  // The guns and the grapnels are the first lieutenant's; the course and the sail the master's.
+  const who = ask.what === "firing" || ask.what === "grapnels" ? "first-lieutenant" : "master";
   if ("asked" in r) {
     s.askedBelay = r.among;
     pause(s.clock);
-    return drain(s, [r.asked]);
+    return drain(s, [spoken(who, r.asked)]);
   }
-  if ("refused" in r) return drain(s, [r.refused]);
+  if ("refused" in r) return drain(s, [spoken(who, r.refused)]);
   closeInquiry(world);
   resume(s.clock);
   const hands = handsWords(was, conOf(world), world);
-  return drain(s, [`${r.done}${hands ? ` ${hands.lead ?? hands.tail}` : ""}`]);
+  return drain(s, [spoken(who, `${r.done}${hands ? ` ${hands.lead ?? hands.tail}` : ""}`)]);
 }
 
 /** What the officer says to a line he could not place, naming the order he did recognise. */
@@ -527,27 +536,27 @@ function isCommand(s: Session, cmd: string, rest: string[], arg: string, asked: 
 
 function sessionCommand(s: Session, cmd: string, rest: string[], arg: string, asked: boolean): string[] | null {
   const world = s.clock.world;
-  if (asked && YES_NO.includes(cmd)) return cmd.startsWith("y") ? compress(s, NEXT_LIMIT, true) : ["Very good, sir."];
+  if (asked && YES_NO.includes(cmd)) return cmd.startsWith("y") ? compress(s, NEXT_LIMIT, true) : [spoken("master", "Very good, sir.")];
   if (cmd === "help" || cmd === "?") return [helpFor(arg)];
   if (cmd === "status" || cmd === "s") return status(s);
   if (cmd === "sails") return [Object.keys(ours(world).cls.presets).join("; "), ...canvasOut(world)];
   if (cmd === "marks") return marks(s);
   if (cmd === "orders") {
     const text = world.exercise && (!world.board || trialInHand(world)) ? trialOrders(world) : boardOrders(world, world.board ? accomplishedTasks(world.board.progress) : []);
-    return text.length ? text.flatMap((p, i) => (i ? ["", p] : [p])) : ["There are no written orders, sir."];
+    return text.length ? text.flatMap((p, i) => (i ? ["", p] : [p])) : [spoken("first-lieutenant", "There are no written orders, sir.")];
   }
   if (cmd === "course") return course(s);
   const day = endsTheDay(cmd, rest);
-  if ((cmd === "board" || cmd === "begin" || cmd === "abandon" || cmd === "letters" || day) && !world.board) return ["There's no working-up board in these orders, sir. (npm start working-up)"];
+  if ((cmd === "board" || cmd === "begin" || cmd === "abandon" || cmd === "letters" || day) && !world.board) return [spoken("first-lieutenant", "There's no working-up board in these orders, sir. (npm start working-up)")];
   if (day) return endTheDay(s);
   if (cmd === "letters") return letters(s, rest[0] === "all");
   if (cmd === "board") return boardList(s);
   if (cmd === "begin") return begin(s, arg);
   if (cmd === "abandon") {
     const ex = trialInHand(world);
-    if (!ex) return ["We have no exercise in hand, sir."];
+    if (!ex) return [spoken("first-lieutenant", "We have no exercise in hand, sir.")];
     abandonTrial(world);
-    return [`Very good, sir. We give up ${lowerFirst(ex.title)}.`];
+    return [spoken("first-lieutenant", `Very good, sir. We give up ${lowerFirst(ex.title)}.`)];
   }
   if (cmd === "pause") { pause(s.clock); return ["Paused."]; }
   if (cmd === "resume" || cmd === "go") { resume(s.clock); return [`Carry on (×${s.clock.rate}).`]; }
@@ -566,7 +575,7 @@ function sessionCommand(s: Session, cmd: string, rest: string[], arg: string, as
   if (cmd === "next") {
     if (rest[0] !== undefined || objectiveInHand(world)) return compress(s, rest[0] !== undefined ? Number(rest[0]) * 60 : NEXT_LIMIT, true);
     s.askedNext = true;
-    return [nextQuestion(world)];
+    return [spoken("master", nextQuestion(world))];
   }
   if (cmd === "wait") return compress(s, Number(rest[0] ?? 10) * 60, false);
   const ask = readBelay([cmd, ...rest].join(" "));
@@ -656,7 +665,7 @@ function compress(s: Session, maxSeconds: number, stopOnCompletion: boolean): st
 /** `marks`: the buoys and boats in sight, nearest first. */
 function marks(s: Session): string[] {
   const v = perceive(s.clock.world);
-  if (!v.marks.length) return ["Nothing in sight, sir."];
+  if (!v.marks.length) return [spoken("master", "Nothing in sight, sir.")];
   return v.marks.map((m) => `${m.name} (${m.describe}): ${m.bearingName}, ${m.relative}, ${m.rangeCables} cables`);
 }
 
@@ -666,10 +675,10 @@ const lowerFirst = (t: string) => t.charAt(0).toLowerCase() + t.slice(1);
 function begin(s: Session, name: string): string[] {
   const world = s.clock.world;
   const st = findStation(world.board!, name);
-  if (!st) return ["There's no such exercise in our orders, sir. Type board for the list."];
+  if (!st) return [spoken("first-lieutenant", "There's no such exercise in our orders, sir. Type board for the list.")];
   const refused = beginStation(world, st.id);
-  if (refused) return [refused];
-  return [`Very good, sir: ${lowerFirst(st.title)}. The clock starts as she crosses the start line.`];
+  if (refused) return [spoken("first-lieutenant", refused)];
+  return [spoken("first-lieutenant", `Very good, sir: ${lowerFirst(st.title)}. The clock starts as she crosses the start line.`)];
 }
 
 /** `board`: every exercise on the working-up board, where it lies, and how it has gone today. */
@@ -702,7 +711,7 @@ const NOT_DONE: Record<NotDone, string> = { "outside the time": "outside the tim
 /** `course`: the trial, its legs and how far she has got. */
 function course(s: Session): string[] {
   const w = s.clock.world, ex = w.exercise;
-  if (!ex) return ["There's no course laid out, sir."];
+  if (!ex) return [spoken("master", "There's no course laid out, sir.")];
   const name = (id: string) => w.objects.find((o) => o.id === id)?.name ?? id;
   const v = perceive(w).trial!;
   const out = [`${ex.title}.`];
@@ -892,13 +901,17 @@ function closeOfDay(s: Session): string[] {
   closeInquiry(s.clock.world);
   if (b.results.length) s.saveProgress?.();
   const out: string[] = [];
-  if (!b.letters.length) out.push("Nothing was performed today, sir: there is nothing to report to the Port Admiral.");
+  if (!b.letters.length) out.push(spoken("first-lieutenant", "Nothing was performed today, sir: there is nothing to report to the Port Admiral."));
   for (const l of b.letters) out.push("", ...letterLines(l));
   out.push("", dayEndQuestion(s));
   return out;
 }
 
 function dayEndQuestion(s: Session): string {
+  return spoken("first-lieutenant", dayEndWords(s));
+}
+
+function dayEndWords(s: Session): string {
   return allPartsDone(progressNow(s.clock.world))
     ? "We have no further orders yet, sir. Another day's exercise, or shall I see her secured? (tomorrow; or save and quit)"
     : "Shall we stand out again tomorrow, sir, or shall I see her secured? (tomorrow; or save and quit)";
@@ -913,7 +926,7 @@ function letterLines(l: Letter): string[] {
 function letters(s: Session, all: boolean): string[] {
   const b = s.clock.world.board!;
   const ls = [...b.progress.letters, ...b.letters];
-  if (!ls.length) return ["No letters yet, sir."];
+  if (!ls.length) return [spoken("first-lieutenant", "No letters yet, sir.")];
   const last = Math.max(...ls.map((l) => l.day));
   return (all ? ls : ls.filter((l) => l.day === last)).flatMap((l, i) => [...(i ? [""] : []), ...letterLines(l)]);
 }
@@ -936,13 +949,13 @@ function afterTheDay(s: Session, text: string, cmd: string, rest: string[], arg:
     s.quit = true;
     if (s.trace) flushTrace(s.trace);
     if (s.record) record(s, null);
-    return ["Very good, sir. I'll see her secured."];
+    return [spoken("first-lieutenant", "Very good, sir. I'll see her secured.")];
   }
   const alone = rest.length === 0;
   if (AFTER_THE_DAY.includes(cmd) && (alone || cmd === "help" || cmd === "?" || (cmd === "letters" && rest[0] === "all"))) {
     return sessionCommand(s, cmd, rest, arg, false)!;
   }
-  return [`The day is done, sir. ${dayEndQuestion(s)}`];
+  return [spoken("first-lieutenant", `The day is done, sir. ${dayEndWords(s)}`)];
 }
 
 /**
@@ -965,7 +978,7 @@ function newDay(s: Session): string[] {
   const nb = world.board!;
   const orders = boardOrders(world, accomplishedTasks(nb.progress));
   return [
-    `Very good, sir. The ${ordinal(nb.day)} day of working up${nb.part > b.part ? `, and the first of its ${ordinal(nb.part)} part: ${PARTS[nb.part]!.name}` : ""}: the wind is from the ${compassName(nb.wind)}, and she lies under topsails by the rendezvous.`,
+    spoken("first-lieutenant", `Very good, sir. The ${ordinal(nb.day)} day of working up${nb.part > b.part ? `, and the first of its ${ordinal(nb.part)} part: ${PARTS[nb.part]!.name}` : ""}: the wind is from the ${compassName(nb.wind)}, and she lies under topsails by the rendezvous.`),
     "", ...orders.flatMap((p, i) => (i ? ["", p] : [p])), "", ...status(s),
   ];
 }

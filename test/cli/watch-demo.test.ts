@@ -73,9 +73,9 @@ describe("the watch on vessels, in the user's session of the hoy", () => {
       replies.set(t, out);
     }
     // The first match, six and a half minutes in: he has watched her since the start, and says her figure with the order.
-    expect(replies.get(409.5)).toMatch(/^Match the hoy's speed, aye aye, sir\. I have the sails, sir\. I make her .* knots?, steering /);
+    expect(replies.get(409.5)).toMatch(/^Master: Match the hoy's speed, aye aye, sir\. I have the sails, sir\. I make her .* knots?, steering /);
     // The second, after two orders for a speed of our own: he has her still.
-    expect(replies.get(876.5)).toMatch(/^Match the hoy's speed, aye aye, sir\./);
+    expect(replies.get(876.5)).toMatch(/^Master: Match the hoy's speed, aye aye, sir\./);
     expect(replies.get(876.5)).not.toMatch(/I shall have her/);
     expect(ours(w).crew.watch.on.hoy?.est.ready).toBe(true);
 
@@ -103,7 +103,7 @@ describe("the watch on vessels, in the user's session of the hoy", () => {
     expect(toKnots(Math.hypot(me.ship.u, me.ship.v))).toBeGreaterThan(4.4); // she has gathered way on the hoy
     // Her speed again. He has her figure and says it (she has gathered her way since he last did); he goes on from the sails as they are.
     const rung = keeper.rung, spilled = JSON.stringify(me.ship.trim);
-    expect(say("match her speed")).toBe("Match the hoy's speed, aye aye, sir. I make her four knots, steering W by N.");
+    expect(say("match her speed")).toBe("Master: Match the hoy's speed, aye aye, sir. I make her four knots, steering W by N.");
     expect(me.crew.station!.keeper).toBe(keeper);
     expect(JSON.stringify(me.ship.trim)).toBe(spilled);
     run(w.t + 15);

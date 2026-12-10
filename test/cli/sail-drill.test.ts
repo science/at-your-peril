@@ -57,12 +57,12 @@ describe("the sail drill, played through the REPL", () => {
 
     // 2. Spill the sails: every sail lifts, nothing is taken in, she loses way. Fill: she gathers way again.
     const set = ours(world).cls.sails.filter((x) => stage(x.id) === "set").map((x) => x.id);
-    expect(say(s, "spill the sails", log)).toMatch(/^Spill the sails, aye aye, sir\./);
+    expect(say(s, "spill the sails", log)).toMatch(/^Master: Spill the sails, aye aye, sir\./);
     pass(s, 1.5, log);
     const spilled = speed();
     expect(spilled).toBeLessThan(start.speedKn - 1.5);
     for (const id of set) expect(stage(id)).toBe("set");
-    expect(say(s, "fill the sails", log)).toMatch(/^Fill the sails, aye aye, sir\./);
+    expect(say(s, "fill the sails", log)).toMatch(/^Master: Fill the sails, aye aye, sir\./);
     pass(s, 3, log);
     expect(speed()).toBeGreaterThan(spilled + 1);
 
@@ -130,7 +130,7 @@ describe("the sail drill, played through the REPL", () => {
     // 8. Shiver the main topsail in a near gale, to hold her back. A minute later the master asks to
     //    fill it; the captain says no, and within minutes it splits. The god view marks it torn.
     blow(28);
-    expect(say(s, "shiver the main topsail", log)).toMatch(/^Shiver the main topsail, aye aye, sir\./);
+    expect(say(s, "shiver the main topsail", log)).toMatch(/^Master: Shiver the main topsail, aye aye, sir\./);
     expect(until(s, () => world.officers.inquiry?.kind === "shaking-canvas", log, 3))
       .toMatch(/Master: The main topsail is shaking itself to pieces, sir\. Shall I fill it\?/);
     say(s, "no", log);

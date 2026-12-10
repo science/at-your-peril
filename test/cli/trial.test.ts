@@ -55,7 +55,7 @@ describe("sea trials, played through the REPL", () => {
     until(s, "next 20", () => ex.progress.finished, log);
     expect(has(log, /No\. 1 rounded, sir/, mend)).toBe(true);
     expect(has(log, /Through the gate/, mend)).toBe(true);
-    expect(has(log, /\] Finished, sir. .*(inside|outside) the 2½ hours allowed/, mend)).toBe(true);
+    expect(has(log, /\] Master: Finished, sir. .*(inside|outside) the 2½ hours allowed/, mend)).toBe(true);
     expect(ex.progress.splits.map((x) => x.leg)).toEqual([0, 1, 2]);
     expect(ex.progress.penalties).toBe(0); // the master touched nothing
     expect(say(s, "course", log).join("\n")).toMatch(/finish: .*\(finished\)/);

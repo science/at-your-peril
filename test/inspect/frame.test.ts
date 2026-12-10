@@ -263,7 +263,7 @@ describe("the god-view frame", () => {
     const events = stepWorld(w);
     const f = snapshot(w, events);
     expect(f.events).toHaveLength(events.length);
-    expect(f.events[0]).toMatchObject({ ...events[0], text: "“Hands about ship!”" });
+    expect(f.events[0]).toMatchObject({ ...events[0], text: "Master: “Hands about ship!”" });
     expect(snapshot(w).events).toEqual([]);
   });
 

@@ -76,7 +76,7 @@ describe("text", () => {
 
   it("gives the period calls and officers' reports for events", () => {
     const w = frigateAtSea();
-    expect(describeEvent({ t: 0, type: "ManoeuvrePhase", significance: 0, data: { kind: "tack", phase: "helm's a-lee" } }, w)).toBe("“Helm's a-lee! Off tacks and sheets!”");
+    expect(describeEvent({ t: 0, type: "ManoeuvrePhase", significance: 0, data: { kind: "tack", phase: "helm's a-lee" } }, w)).toBe("Master: “Helm's a-lee! Off tacks and sheets!”");
     expect(describeEvent({ t: 0, type: "SparCarriedAway", significance: 3, data: { section: "fore-topgallant" } }, w))
       .toMatch(/fore topgallant mast has carried away/i);
     expect(describeEvent({ t: 0, type: "SailHandled", significance: 0, data: {} }, w)).toBeNull();
@@ -85,33 +85,33 @@ describe("text", () => {
   it("reports a step of a sequence done and the order that follows it", () => {
     const w = frigateAtSea({ heading: 90 });
     const step = (data: Record<string, unknown>) => describeEvent({ t: 0, type: "OrderStepDone", significance: 0, data }, w);
-    expect(step({ kind: "wear", next: "steer", then: { kind: "steer", heading: 180 } })).toBe("She's round, sir, on the larboard tack. Now steer S.");
-    expect(step({ kind: "make-sail", next: "tack", then: { kind: "tack" } })).toBe("She's under plain sail, sir. Now come about.");
-    expect(step({ kind: "round", next: "make-for", then: { kind: "make-for", target: "1", name: "No. 1" } })).toBe("Done, sir. Now make for No. 1.");
+    expect(step({ kind: "wear", next: "steer", then: { kind: "steer", heading: 180 } })).toBe("Master: She's round, sir, on the larboard tack. Now steer S.");
+    expect(step({ kind: "make-sail", next: "tack", then: { kind: "tack" } })).toBe("Master: She's under plain sail, sir. Now come about.");
+    expect(step({ kind: "round", next: "make-for", then: { kind: "make-for", target: "1", name: "No. 1" } })).toBe("Master: Done, sir. Now make for No. 1.");
   });
 
   it("reports spars over-pressed together in one breath", () => {
     const w = frigateAtSea();
     const say = (sections: string[]) => describeEvent({ t: 0, type: "Overpressed", significance: 2, data: { sections } }, w);
-    expect(say(["main-topgallant"])).toBe("I'm afraid of the main topgallant mast, sir. She's over-pressed.");
-    expect(say(["fore-topgallant", "main-topgallant", "mizzen-topgallant"])).toMatch(/^I'm afraid of the fore, main and mizzen topgallant masts, sir/);
-    expect(say(["jibboom", "main-top"])).toMatch(/^I'm afraid of the jib-boom and main topmast, sir/);
+    expect(say(["main-topgallant"])).toBe("Master: I'm afraid of the main topgallant mast, sir. She's over-pressed.");
+    expect(say(["fore-topgallant", "main-topgallant", "mizzen-topgallant"])).toMatch(/^Master: I'm afraid of the fore, main and mizzen topgallant masts, sir/);
+    expect(say(["jibboom", "main-top"])).toMatch(/^Master: I'm afraid of the jib-boom and main topmast, sir/);
   });
 
   it("speaks in the period's words (docs/references/period-language.md)", () => {
     const w = frigateAtSea({ heading: 225 });
     const say = (type: string, data: Record<string, unknown> = {}) => describeEvent({ t: 0, type, significance: 2, data }, w);
-    expect(say("OrderCompleted", { kind: "steer" })).toBe("Steady, sir: SW.");
-    expect(say("MissedStays")).toBe("She's missed stays, sir! She's falling off on her former tack.");
-    expect(say("WindShift", { to: 258.75, forward: true })).toBe("The wind's hauling forward, sir: W by S now.");
-    expect(say("WindShift", { to: 315, forward: false })).toBe("The wind's come aft, sir: NW now.");
-    expect(say("StartCrossed")).toBe("We're across the line, sir, and I've noted the time.");
+    expect(say("OrderCompleted", { kind: "steer" })).toBe("Master: Steady, sir: SW.");
+    expect(say("MissedStays")).toBe("Master: She's missed stays, sir! She's falling off on her former tack.");
+    expect(say("WindShift", { to: 258.75, forward: true })).toBe("Master: The wind's hauling forward, sir: W by S now.");
+    expect(say("WindShift", { to: 315, forward: false })).toBe("Master: The wind's come aft, sir: NW now.");
+    expect(say("StartCrossed")).toBe("Master: We're across the line, sir, and I've noted the time.");
     const call = (phase: string) => say("ManoeuvrePhase", { phase });
-    expect(call("ready about")).toBe("“Hands about ship!”");
-    expect(call("helm's a-lee")).toBe("“Helm's a-lee! Off tacks and sheets!”");
-    expect(call("up helm")).toBe("“Hands wear ship! Up helm!”");
-    expect(call("gybe")).toBe("“Square the after yards!”");
-    expect(call("back the main topsail")).toBe("“Back the main topsail!”");
+    expect(call("ready about")).toBe("Master: “Hands about ship!”");
+    expect(call("helm's a-lee")).toBe("Master: “Helm's a-lee! Off tacks and sheets!”");
+    expect(call("up helm")).toBe("Master: “Hands wear ship! Up helm!”");
+    expect(call("gybe")).toBe("Master: “Square the after yards!”");
+    expect(call("back the main topsail")).toBe("Master: “Back the main topsail!”");
   });
 
   it("speaks of knots and sternway as a seaman would", () => {
@@ -134,20 +134,20 @@ describe("the fall of a broadside, as the officer of the quarters reports it (fa
     describeEvent({ t: 0, type: "BroadsideFell", significance: 1, data: { side, notional, t: 0, decks: decks.map((d) => ({ ...d, n: 10 })) } }, w);
 
   it("says short, over or fair on her, and what he has told the guns", () => {
-    expect(fell([{ deck: "upper", along: -80, across: 0, range: 900 }])).toBe("Short, sir. I've told them to give it more elevation.");
-    expect(fell([{ deck: "upper", along: 60, across: 0, range: 900 }])).toBe("Over, sir. They're to lay them lower.");
-    expect(fell([{ deck: "upper", along: 12, across: 0, range: 900 }])).toBe("Fair on her, sir.");
+    expect(fell([{ deck: "upper", along: -80, across: 0, range: 900 }])).toBe("Lieutenant of the main deck: Short, sir. I've told them to give it more elevation.");
+    expect(fell([{ deck: "upper", along: 60, across: 0, range: 900 }])).toBe("Lieutenant of the main deck: Over, sir. They're to lay them lower.");
+    expect(fell([{ deck: "upper", along: 12, across: 0, range: 900 }])).toBe("Lieutenant of the main deck: Fair on her, sir.");
   });
 
   it("tells the guns to train forward or aft when the shot fell to one side of her", () => {
     // Looking out to starboard, his right hand is aft: shot that fell to the right is laid further forward.
-    expect(fell([{ deck: "upper", along: -80, across: 0.5, range: 900 }])).toBe("Short, sir. I've told them to give it more elevation, and to train further forward.");
-    expect(fell([{ deck: "upper", along: 5, across: 0.5, range: 900 }], false, "larboard")).toBe("Fair for range, sir. They're to train further aft.");
+    expect(fell([{ deck: "upper", along: -80, across: 0.5, range: 900 }])).toBe("Lieutenant of the main deck: Short, sir. I've told them to give it more elevation, and to train further forward.");
+    expect(fell([{ deck: "upper", along: 5, across: 0.5, range: 900 }], false, "larboard")).toBe("Lieutenant of the main deck: Fair for range, sir. They're to train further aft.");
   });
 
   it("names the decks when they fell differently, and the umpire when the powder is blank", () => {
-    expect(fell([{ deck: "upper", along: -80, across: 0, range: 900 }, { deck: "quarterdeck", along: 70, across: 0, range: 900 }])).toBe("The main deck's short and the quarterdeck's over, sir. I've told them.");
-    expect(fell([{ deck: "upper", along: -80, across: 0, range: 900 }], true)).toBe("The umpire calls it short, sir. I've told them to give it more elevation.");
-    expect(fell([{ deck: "upper", along: 0, across: 0, range: 900 }], true)).toBe("The umpire calls it fair on her, sir.");
+    expect(fell([{ deck: "upper", along: -80, across: 0, range: 900 }, { deck: "quarterdeck", along: 70, across: 0, range: 900 }])).toBe("Lieutenant of the main deck: The main deck's short and the quarterdeck's over, sir. I've told them.");
+    expect(fell([{ deck: "upper", along: -80, across: 0, range: 900 }], true)).toBe("Lieutenant of the main deck: The umpire calls it short, sir. I've told them to give it more elevation.");
+    expect(fell([{ deck: "upper", along: 0, across: 0, range: 900 }], true)).toBe("Lieutenant of the main deck: The umpire calls it fair on her, sir.");
   });
 });

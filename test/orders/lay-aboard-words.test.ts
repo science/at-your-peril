@@ -78,7 +78,7 @@ describe("a word at each stage", () => {
     lay(w);
     const es = sail(w, 1500, (types) => types.includes("Alongside"));
     expect(es.some((e) => e.type === "Alongside")).toBe(true);
-    expect(told(w, es)).toEqual(["Abreast of her, sir: edging in."]);
+    expect(told(w, es)).toEqual(["Master: Abreast of her, sir: edging in."]);
     expect(es.filter((e) => e.type === "AlongsidePhase").every(isRoutine)).toBe(true);
     expect(stage(w).phase).toBe("alongside");
   });
@@ -87,21 +87,21 @@ describe("a word at each stage", () => {
     const w = near(150, -40);
     lay(w);
     const es = sail(w, 1500, (types) => types.includes("Alongside"));
-    expect(told(w, es)).toEqual(["Under her stern, sir, and ranging up on her starboard quarter.", "Abreast of her, sir: edging in."]);
+    expect(told(w, es)).toEqual(["Master: Under her stern, sir, and ranging up on her starboard quarter.", "Master: Abreast of her, sir: edging in."]);
   });
 
   it("from far off: he says when he ranges up", () => {
     const w = near(700, 40);
     lay(w);
     const es = sail(w, 1500, (types) => types.includes("AlongsidePhase"));
-    expect(told(w, es)).toEqual(["Ranging up on her starboard quarter, sir."]);
+    expect(told(w, es)).toEqual(["Master: Ranging up on her starboard quarter, sir."]);
   });
 
   it("from ahead of her: nothing more until she is abreast", () => {
     const w = near(-80, 40);
     lay(w);
     const es = sail(w, 1500, (types) => types.includes("Alongside"));
-    expect(told(w, es)).toEqual(["Abreast of her, sir: edging in."]);
+    expect(told(w, es)).toEqual(["Master: Abreast of her, sir: edging in."]);
   });
 });
 

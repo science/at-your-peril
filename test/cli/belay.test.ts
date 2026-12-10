@@ -36,14 +36,14 @@ describe("belay, with one thing in hand", () => {
     const s = session();
     execute(s, "steer 240");
     execute(s, "pause");
-    expect(execute(s, "belay")).toEqual(["Belay the course, aye aye, sir. Steady as she goes."]);
+    expect(execute(s, "belay")).toEqual(["Master: Belay the course, aye aye, sir. Steady as she goes."]);
     expect(ours(s.clock.world).order).toBeNull();
     expect(s.clock.paused).toBe(false);
   });
 
   it("with nothing in hand, says so", () => {
     const s = session();
-    expect(execute(s, "belay")).toEqual(["There's nothing in hand to belay, sir."]);
+    expect(execute(s, "belay")).toEqual(["Master: There's nothing in hand to belay, sir."]);
   });
 });
 
@@ -58,7 +58,7 @@ describe("belay, with several things in hand", () => {
 
   it("pauses the game and asks which, the last given first", () => {
     const s = busy();
-    expect(execute(s, "belay")).toEqual(["Belay which, sir: the sail, or the course? (name one; \"the last\"; or \"all\")"]);
+    expect(execute(s, "belay")).toEqual(["Master: Belay which, sir: the sail, or the course? (name one; \"the last\"; or \"all\")"]);
     expect(s.clock.paused).toBe(true);
     expect(ours(s.clock.world).order?.spec.kind).toBe("steer");
     expect(ours(s.clock.world).sailOrder?.spec.kind).toBe("make-sail");
@@ -67,7 +67,7 @@ describe("belay, with several things in hand", () => {
   it("the answer names one: that one is stopped, and the other stands", () => {
     const s = busy();
     execute(s, "belay");
-    expect(execute(s, "the sail")).toEqual(["Belay the sail, aye aye, sir. The sails stay as they are."]);
+    expect(execute(s, "the sail")).toEqual(["Master: Belay the sail, aye aye, sir. The sails stay as they are."]);
     expect(ours(s.clock.world).sailOrder).toBeNull();
     expect(ours(s.clock.world).order?.spec.kind).toBe("steer");
     expect(s.clock.paused).toBe(false);
@@ -76,10 +76,10 @@ describe("belay, with several things in hand", () => {
   it("\"the last\" is the last given; \"all\" is every one", () => {
     const a = busy();
     execute(a, "belay");
-    expect(execute(a, "the last")).toEqual(["Belay the sail, aye aye, sir. The sails stay as they are."]);
+    expect(execute(a, "the last")).toEqual(["Master: Belay the sail, aye aye, sir. The sails stay as they are."]);
     const b = busy();
     execute(b, "belay that");
-    expect(execute(b, "all")).toEqual(["Belay the sail and the course, aye aye, sir. Steady as she goes."]);
+    expect(execute(b, "all")).toEqual(["Master: Belay the sail and the course, aye aye, sir. Steady as she goes."]);
     expect(ours(b.clock.world).sailOrder).toBeNull();
     expect(ours(b.clock.world).order).toBeNull();
   });
@@ -97,20 +97,20 @@ describe("belay, with several things in hand", () => {
 
   it("a thing named outright is stopped without a question", () => {
     const s = busy();
-    expect(execute(s, "belay the sail")).toEqual(["Belay the sail, aye aye, sir. The sails stay as they are."]);
-    expect(execute(s, "belay the last order")).toEqual(["Belay the course, aye aye, sir. Steady as she goes."]);
+    expect(execute(s, "belay the sail")).toEqual(["Master: Belay the sail, aye aye, sir. The sails stay as they are."]);
+    expect(execute(s, "belay the last order")).toEqual(["Master: Belay the course, aye aye, sir. Steady as she goes."]);
     const b = busy();
-    expect(execute(b, "belay everything")).toEqual(["Belay the sail and the course, aye aye, sir. Steady as she goes."]);
+    expect(execute(b, "belay everything")).toEqual(["Master: Belay the sail and the course, aye aye, sir. Steady as she goes."]);
   });
 
   it("a thing named that is not in hand: he says so, and belays nothing", () => {
     const s = busy();
-    expect(execute(s, "belay grappling")).toEqual(["There are no grapnels going across, sir."]);
-    expect(execute(s, "belay the firing")).toEqual(["The guns are not firing, sir."]);
+    expect(execute(s, "belay grappling")).toEqual(["First lieutenant: There are no grapnels going across, sir."]);
+    expect(execute(s, "belay the firing")).toEqual(["First lieutenant: The guns are not firing, sir."]);
     expect(ours(s.clock.world).order?.spec.kind).toBe("steer");
     const t = session();
     execute(t, "steer 240");
-    expect(execute(t, "belay the sail")).toEqual(["There's no sail order in hand, sir."]);
+    expect(execute(t, "belay the sail")).toEqual(["Master: There's no sail order in hand, sir."]);
   });
 
   it("replays from its command log: the question and its answer are lines like any other", () => {

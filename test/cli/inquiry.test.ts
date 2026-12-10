@@ -27,6 +27,9 @@ function replyJev(label: ReplyLabel) {
 const running = () => createSession(frigateAtSea({ preset: "all sail", heading: 180, windKn: 13, speedKn: 7 }));
 
 /** Bring her to a beam reach and run on until the master asks about the studding sails. */
+/** The master asks: every line of his names him, and a question ends so. */
+const asks = (l: string) => l.includes("Master:") && l.endsWith("?");
+
 function untilAsked(s: Session): string[] {
   execute(s, "steer east");
   return execute(s, "wait 15");
@@ -36,17 +39,17 @@ describe("the master's inquiry, in the game", () => {
   it("he asks, by name of office, and the call for orders names his question", () => {
     const s = running();
     const out = untilAsked(s);
-    const said = out.find((l) => l.includes("Master:"));
+    const said = out.find((l) => asks(l));
     expect(said).toMatch(/studding sails/);
     expect(said).toMatch(/Shall I take them in/);
-    expect(out.at(-1)).toBe("⚑ Shall I take in the studding sails? (yes; no; or a new order)");
+    expect(out.at(-1)).toBe("⚑ Master: Shall I take in the studding sails? (yes; no; or a new order)");
     expect(s.clock.paused).toBe(true);
   });
 
   it("make it so: he carries out his proposal, as the captain's order", () => {
     const s = running();
     untilAsked(s);
-    expect(execute(s, "make it so")[0]).toMatch(/^Aye aye, sir: all plain sail/);
+    expect(execute(s, "make it so")[0]).toMatch(/^Master: Aye aye, sir: all plain sail/);
     expect(ours(s.clock.world).sailOrder?.spec).toEqual({ kind: "make-sail", preset: "all plain sail" });
     expect(s.clock.world.officers.inquiry).toBeNull();
     expect(s.clock.paused).toBe(false);
@@ -64,10 +67,10 @@ describe("the master's inquiry, in the game", () => {
   it("no: he leaves her as she is, and does not ask again for ten minutes", () => {
     const s = running();
     untilAsked(s);
-    expect(execute(s, "no, leave them")).toEqual(["Aye aye, sir."]);
+    expect(execute(s, "no, leave them")).toEqual(["Master: Aye aye, sir."]);
     expect(ours(s.clock.world).sailOrder).toBeNull();
-    expect(execute(s, "wait 9").some((l) => l.includes("Master:"))).toBe(false);
-    expect(execute(s, "wait 2").some((l) => l.includes("Master:"))).toBe(true);
+    expect(execute(s, "wait 9").some((l) => asks(l))).toBe(false);
+    expect(execute(s, "wait 2").some((l) => asks(l))).toBe(true);
   });
 
   it("a new order instead closes the question", () => {
@@ -87,7 +90,7 @@ describe("the master's inquiry, in the game", () => {
     execute(a, "next");
     execute(a, "steer SE"); // the wind abeam: the studding sails no longer draw
     const asked = execute(a, "wait 15");
-    expect(asked.some((l) => l.includes("Master:"))).toBe(true);
+    expect(asked.some((l) => asks(l))).toBe(true);
     const at = a.clock.world.t;
     execute(a, "make it so");
     execute(a, "wait 5");
@@ -108,14 +111,14 @@ describe("the master's inquiry, in the game", () => {
     w.objects.push(createObject("can", { id: "7", name: "the Mewstone buoy", x: ours(w).ship.x, y: ours(w).ship.y - 1600 }));
     execute(s, "steer south");
     const out = execute(s, "wait 15");
-    expect(out.find((l) => l.includes("Master:"))).toMatch(/The Mewstone buoy is right ahead, sir\. As she lies, I fear/);
-    expect(out.at(-1)).toMatch(/^⚑ Shall we alter course a point to (larboard|starboard)\? \(yes; no; or a new order\)$/);
+    expect(out.find((l) => asks(l))).toMatch(/The Mewstone buoy is right ahead, sir\. As she lies, I fear/);
+    expect(out.at(-1)).toMatch(/^⚑ Master: Shall we alter course a point to (larboard|starboard)\? \(yes; no; or a new order\)$/);
     // "I know" is noted: he does not warn again as it nears.
-    expect(execute(s, "I know, sir")).toEqual(["Very good, sir."]);
+    expect(execute(s, "I know, sir")).toEqual(["Master: Very good, sir."]);
     const cry = execute(s, "wait 15");
-    expect(cry.some((l) => l.includes("Master:"))).toBe(false);
+    expect(cry.some((l) => asks(l))).toBe(false);
     expect(cry.some((l) => /The Mewstone buoy close aboard, right ahead, sir!/.test(l))).toBe(true);
-    expect(cry.at(-1)).toMatch(/^⚑ Your orders, sir\?/);
+    expect(cry.at(-1)).toMatch(/^⚑ Officer of the watch: Your orders, sir\?/);
   });
 });
 
@@ -123,16 +126,16 @@ describe("the captain's reply, in the game", () => {
   it("'say no more': he answers that he will, and does not raise it again", () => {
     const s = running();
     untilAsked(s);
-    expect(execute(s, "Say no more of it")).toEqual(["Aye aye, sir. I'll say no more of it."]);
-    expect(execute(s, "wait 60").some((l) => l.includes("Master:"))).toBe(false);
+    expect(execute(s, "Say no more of it")).toEqual(["Master: Aye aye, sir. I'll say no more of it."]);
+    expect(execute(s, "wait 60").some((l) => asks(l))).toBe(false);
   });
 
   it("'don't trouble me with such things': none of that kind until 'speak freely'; status says who is silenced", () => {
     const s = running();
     untilAsked(s);
-    expect(execute(s, "Don't trouble me with such things")).toEqual(["Aye aye, sir. I'll not trouble you with such things again."]);
+    expect(execute(s, "Don't trouble me with such things")).toEqual(["Master: Aye aye, sir. I'll not trouble you with such things again."]);
     expect(execute(s, "status").join("\n")).toMatch(/Silenced: studding sails forward of the beam/);
-    expect(execute(s, "You may speak freely")).toEqual(["Aye aye, sir."]);
+    expect(execute(s, "You may speak freely")).toEqual(["First lieutenant: Aye aye, sir."]);
     expect(execute(s, "status").join("\n")).not.toMatch(/Silenced/);
   });
 
@@ -146,8 +149,8 @@ describe("the captain's reply, in the game", () => {
     execute(a, "next"); // she is steady full and by
     execute(a, "next"); // all sail set, close-hauled: the studding sails do her no good
     const asked = execute(a, "wait 15");
-    expect(asked.some((l) => l.includes("Master:"))).toBe(true);
-    expect(await submit(a, "Leave off about the studding sails, will you")).toEqual(["Aye aye, sir. I'll say no more of it."]);
+    expect(asked.some((l) => asks(l))).toBe(true);
+    expect(await submit(a, "Leave off about the studding sails, will you")).toEqual(["Master: Aye aye, sir. I'll say no more of it."]);
     expect(calls).toEqual(["Leave off about the studding sails, will you"]);
     execute(a, "record off");
     const log = readCommandLog(readFileSync(file, "utf8"));
@@ -162,7 +165,7 @@ describe("the captain's reply, in the game", () => {
     const { jev } = replyJev("order");
     const s = createSession(frigateAtSea({ preset: "all sail", heading: 180, windKn: 13, speedKn: 7 }), { providers: { jev } });
     untilAsked(s);
-    expect(await submit(s, "heave to")).toEqual(expect.arrayContaining(["Heave to, aye aye, sir."]));
+    expect(await submit(s, "heave to")).toEqual(expect.arrayContaining(["Master: Heave to, aye aye, sir."]));
     expect(s.clock.world.officers.inquiry).toBeNull();
   });
 });

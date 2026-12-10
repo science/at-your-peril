@@ -50,7 +50,7 @@ describe("hoist out the cutter", () => {
     for (const e of boatEvents(events)) {
       if (e.type === "BoatHoistedOut") {
         expect(e.significance).toBe(2);
-        expect(eventText(e, w)).toBe("The cutter's in the water, sir, manned and lying alongside under our lee.");
+        expect(eventText(e, w)).toBe("First lieutenant: The cutter's in the water, sir, manned and lying alongside under our lee.");
       } else {
         expect(e.significance).toBe(0);
         expect(eventText(e, w)).toBeNull();
@@ -169,7 +169,7 @@ describe("hoist in the cutter", () => {
     expect(meantVessels(w).has(FIRST_CUTTER)).toBe(false);
     const stowed = events.find((e) => e.type === "BoatStowed")!;
     expect(stowed.significance).toBe(2);
-    expect(eventText(stowed, w)).toBe("The cutter's stowed, sir.");
+    expect(eventText(stowed, w)).toBe("First lieutenant: The cutter's stowed, sir.");
     expect(ours(w).boats.boats[FIRST_CUTTER]!.stage).toBe("stowed");
     expect(perceive(w).boats).toBeUndefined();
   });
@@ -212,7 +212,7 @@ describe("the boat stove", () => {
       stove++;
       expect(end.significance).toBe(3);
       expect(end.data).toMatchObject({ boat: FIRST_CUTTER, cause: "way", kind: "hoist-out" });
-      expect(eventText(end, w)).toBe("The cutter's stove, sir! She was dashed against the side as she took the water: we have too much way on.");
+      expect(eventText(end, w)).toBe("First lieutenant: The cutter's stove, sir! She was dashed against the side as she took the water: we have too much way on.");
       expect(w.ships).toHaveLength(1);
       expect(ours(w).boats.boats[FIRST_CUTTER]!.stage).toBe("stove");
       expect(perceive(w).boats).toBe("The cutter is stove");
@@ -233,7 +233,7 @@ describe("the boat stove", () => {
       if (end.type !== "BoatStove") continue;
       stove++;
       expect(end.data).toMatchObject({ cause: "way", kind: "hoist-in" });
-      expect(eventText(end, w)).toBe("The cutter's stove, sir! She was dashed against the side as we hooked on: we have too much way on.");
+      expect(eventText(end, w)).toBe("First lieutenant: The cutter's stove, sir! She was dashed against the side as we hooked on: we have too much way on.");
       expect(w.ships).toHaveLength(1);
       expect(boatAlongside(w)).toBeNull();
     }
@@ -246,7 +246,7 @@ describe("the boat stove", () => {
       const { events } = hoistedOut(w);
       const end = events.at(-1)!;
       if (end.type !== "BoatStove") continue;
-      expect(eventText(end, w)).toBe("The cutter's stove, sir! The sea threw her against the side as she took the water.");
+      expect(eventText(end, w)).toBe("First lieutenant: The cutter's stove, sir! The sea threw her against the side as she took the water.");
       return;
     }
     expect.fail("no seed in twelve stove her in force 6");

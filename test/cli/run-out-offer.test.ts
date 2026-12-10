@@ -31,10 +31,10 @@ const wantedOut = (s: Session, side: "starboard" | "larboard") => {
 describe("the first lieutenant offers to run out the guns", () => {
   it("fire as they bear with no gun run out: he asks, and yes runs out the lee guns and keeps the order to fire", () => {
     const s = cleared(), w = s.clock.world;
-    expect(say(s, "fire as they bear")).toBe("The guns are not run out, sir. Shall I run out the starboard guns?");
+    expect(say(s, "fire as they bear")).toBe("First lieutenant: The guns are not run out, sir. Shall I run out the starboard guns?");
     expect(w.officers.inquiry?.kind).toBe("run-out");
     expect(gunsOf(ours(w)).fire ?? null).toBeNull(); // not carried out until he is answered
-    expect(say(s, "yes")).toMatch(/^Run out the starboard guns, aye aye, sir, and fire as they bear\./);
+    expect(say(s, "yes")).toMatch(/^First lieutenant: Run out the starboard guns, aye aye, sir, and fire as they bear\./);
     expect(wantedOut(s, "starboard")).toBe(22);
     expect(gunsOf(ours(w)).fire).toBe("as-they-bear");
     expect(say(s, "status")).toMatch(/firing as they bear at the cask/);
@@ -56,8 +56,8 @@ describe("the first lieutenant offers to run out the guns", () => {
     const me = ours(w).ship, h = (me.heading * Math.PI) / 180;
     addVessel(w, { id: "target", cls: APOLLO, name: "Target", preset: "bare poles", heading: me.heading, speedKn: 0, x: me.x + 800 * Math.cos(h), y: me.y - 800 * Math.sin(h), weatherliness: F5_WEATHERLINESS });
     setGunTarget(w, "target");
-    expect(say(s, "fire a broadside")).toBe("The guns are not run out, sir. Shall I run out the starboard guns?");
-    expect(say(s, "yes")).toMatch(/^Run out the starboard guns, aye aye, sir, and fire a broadside when they are out\./);
+    expect(say(s, "fire a broadside")).toBe("First lieutenant: The guns are not run out, sir. Shall I run out the starboard guns?");
+    expect(say(s, "yes")).toMatch(/^First lieutenant: Run out the starboard guns, aye aye, sir, and fire a broadside when they are out\./);
     let out = "";
     for (let i = 0; i < 10 && !/broadside fired/.test(out); i++) out += say(s, "wait 1");
     expect(out).toMatch(/Starboard broadside fired, sir: [\w-]+ guns\./);
@@ -65,14 +65,14 @@ describe("the first lieutenant offers to run out the guns", () => {
 
   it("not at quarters: he offers to beat to quarters, and yes beats to quarters", () => {
     const s = createSession(SCENARIOS["great-guns"]!.create(1)), w = s.clock.world;
-    expect(say(s, "fire as they bear")).toBe("We're not at quarters, sir. Shall I beat to quarters?");
+    expect(say(s, "fire as they bear")).toBe("First lieutenant: We're not at quarters, sir. Shall I beat to quarters?");
     expect(w.officers.inquiry?.kind).toBe("to-quarters");
-    expect(say(s, "yes")).toMatch(/^Beat to quarters, aye aye, sir/);
+    expect(say(s, "yes")).toMatch(/^First lieutenant: Beat to quarters, aye aye, sir/);
   });
 
   it("with guns run out and none bearing, he says no gun bears yet", () => {
     const s = cleared();
     say(s, "run out the starboard guns");
-    expect(say(s, "fire as they bear")).toMatch(/^Fire as they bear, aye aye, sir\. No gun bears on her yet\.$/);
+    expect(say(s, "fire as they bear")).toMatch(/^First lieutenant: Fire as they bear, aye aye, sir\. No gun bears on her yet\.$/);
   });
 });

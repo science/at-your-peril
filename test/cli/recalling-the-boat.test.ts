@@ -25,13 +25,13 @@ const until = (s: Session, re: RegExp, minutes: number): string => {
 describe("R4 and R5: the recall's words, by flag, by hail, and with a line", () => {
   it("out of hail the flag goes up", () => {
     const s = createSession(cutterLyingBy(0, 400));
-    expect(say(s, "recall the cutter")).toMatch(/^Recall the cutter, aye aye, sir\. Her pendant over the weft, at the main\./);
+    expect(say(s, "recall the cutter")).toMatch(/^First lieutenant: Recall the cutter, aye aye, sir\. Her pendant over the weft, at the main\./);
   });
 
   it("within a cable she is hailed and answers", () => {
     const s = createSession(cutterLyingBy(-40, 90));
     const said = say(s, "recall the cutter");
-    expect(said).toMatch(/^Recall the cutter, aye aye, sir\. “Cutter ahoy! Come alongside!” She answers the hail, sir\./);
+    expect(said).toMatch(/^First lieutenant: Recall the cutter, aye aye, sir\. “Cutter ahoy! Come alongside!” She answers the hail, sir\./);
     expect(said).not.toMatch(/weft/);
     expect(recallFlying(s)).toBe(false);
   });

@@ -52,7 +52,7 @@ describe("boarding the hoy, played through the REPL", () => {
     expect(say(s, "boarders away", log).join("\n")).toMatch(/Away boarders, aye aye, sir!/);
     until(s, "next 1", () => ex.progress.finished, log);
     expect(ex.progress.taken).toBe(true);
-    expect(has(log, /\] Finished, sir/)).toBe(true);
+    expect(has(log, /\] Master: Finished, sir/)).toBe(true);
     expect(say(s, "course", log).join("\n")).toMatch(/\(taken\)[\s\S]*result: accomplished/);
   }, 120_000);
 });

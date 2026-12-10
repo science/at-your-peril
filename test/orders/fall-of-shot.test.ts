@@ -168,7 +168,7 @@ describe("the broadside's fall reported (F4)", () => {
     const fell = events.filter((e) => e.type === "BroadsideFell");
     expect(fell).toHaveLength(1);
     expect(isRoutine(fell[0]!)).toBe(true);
-    expect(describeEvent(fell[0]!, w)).toMatch(/^(Short|Over|Fair|The main deck)/);
+    expect(describeEvent(fell[0]!, w)).toMatch(/^Lieutenant of the main deck: (Short|Over|Fair|The main deck)/);
     expect(perceive(w).quarters).toMatch(/the last broadside fell (short|over|fair on her)/);
   });
 });

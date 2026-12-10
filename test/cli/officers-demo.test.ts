@@ -13,7 +13,7 @@ describe("the officers-who-notice demo", () => {
   it("the master asks to take in the studding sails on a reach, offers them on a run, and takes no for an answer", () => {
     const s = createSession(demo(1), { scenario: "demo", seed: 1 });
     const say = (line: string) => execute(s, line).join("\n");
-    const master = (out: string) => out.split("\n").filter((l) => l.includes("Master:"));
+    const master = (out: string) => out.split("\n").filter((l) => l.includes("Master:") && l.endsWith("?")); // his questions: every line of his names him
 
     // Running before the wind under all sail: nothing to remark.
     say("make sail all sail");
@@ -27,11 +27,11 @@ describe("the officers-who-notice demo", () => {
     const reach = say("wait 15");
     expect(master(reach)).toHaveLength(1);
     expect(master(reach)[0]).toMatch(/The wind's on the beam now, sir\. The studding sails are doing no good.*Shall I take them in and leave her under all plain sail\?/);
-    expect(reach).toMatch(/⚑ Shall I take in the studding sails\? \(yes; no; or a new order\)$/);
+    expect(reach).toMatch(/⚑ Master: Shall I take in the studding sails\? \(yes; no; or a new order\)$/);
     expect(s.clock.world.t - t0).toBeGreaterThanOrEqual(120);
     expect(s.clock.world.t - t0).toBeLessThan(300);
 
-    expect(say("make it so")).toMatch(/^Aye aye, sir: all plain sail/);
+    expect(say("make it so")).toMatch(/^Master: Aye aye, sir: all plain sail/);
     say("next"); // the sail set
 
     // Bearing away onto a run under plain sail: five minutes, then he offers the studding sails.
@@ -39,11 +39,11 @@ describe("the officers-who-notice demo", () => {
     const t1 = s.clock.world.t;
     const run = say("wait 15");
     expect(master(run)[0]).toMatch(/She'd carry her studding sails, sir, with the wind aft.*Shall I set them\?/);
-    expect(run).toMatch(/⚑ Shall I set the studding sails\?/);
+    expect(run).toMatch(/⚑ Master: Shall I set the studding sails\?/);
     expect(s.clock.world.t - t1).toBeGreaterThanOrEqual(300);
 
     // No: he lets it be. The wind veers a point, which the officer of the watch reports; not enough to ask again.
-    expect(say("no")).toBe("Aye aye, sir.");
+    expect(say("no")).toBe("Master: Aye aye, sir.");
     // (The shift is made here, so that the test does not wait on the chance of one.)
     const wind = s.clock.world.wind;
     scheduleWindChange(wind, { at: s.clock.world.t + 120, over: 120, toDir: norm360(wind.meanDir + 14) });
@@ -62,7 +62,7 @@ describe("the officers-who-notice demo", () => {
     say("steer SE");
     const reach = say("wait 10");
     expect(reach).toMatch(/Master: Taking in the studding sails, sir, now we've the wind on the beam/);
-    expect(reach).not.toMatch(/⚑ Shall I/);
+    expect(reach).not.toMatch(/⚑ Master: Shall I/);
     say("wait 10");
     expect(ours(s.clock.world).ship.sails["main-topmast-studding"]!.stage).not.toBe("set");
     expect(ours(s.clock.world).sailOrder?.spec).toEqual({ kind: "carry-sail" }); // it stands

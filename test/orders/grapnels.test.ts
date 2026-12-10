@@ -125,7 +125,7 @@ describe("the grapnels, when it cannot be done (alongside-by-hand.md, A6)", () =
       expect(interrupts(e, 1, "aggressive")).toBe(false);
     }
     const held = { t: 0, type: "GrapnelThrown", significance: 1 as const, data: { object: "hoy", held: true, forward: true, thrown: 1 } };
-    expect(describeEvent(held, w)).toBe("A grapnel holds forward, sir.");
+    expect(describeEvent(held, w)).toBe("First lieutenant: A grapnel holds forward, sir.");
     expect(isRoutine(held)).toBe(true);
     expect(interrupts(held, 1, "normal")).toBe(false);
   });
@@ -143,7 +143,7 @@ describe("the grapnels, when it cannot be done (alongside-by-hand.md, A6)", () =
     const gave = seen.find((e) => e.type === "GrapnelsGivenUp")!;
     expect(gave.t).toBe(20); // the throws at 5 s and 20 s could not be made
     expect(gave.data).toEqual({ object: "hoy", why: "too far" });
-    expect(describeEvent(gave, w)).toBe("We've left off heaving the grapnels, sir: she's too far off.");
+    expect(describeEvent(gave, w)).toBe("First lieutenant: We've left off heaving the grapnels, sir: she's too far off.");
     expect(interrupts(gave, 1, "normal")).toBe(true);
     expect(w.grapple).toBeNull();
     expect(seen.some((e) => e.type === "GrapnelThrown" || e.type === "GrapnelsParted")).toBe(false);
@@ -171,10 +171,10 @@ describe("the grapnels, when it cannot be done (alongside-by-hand.md, A6)", () =
     const says = (why: string | null) => (why ? describeEvent({ t: 0, type: "GrapnelsGivenUp", significance: 2, data: { object: "hoy", why } }, w) : null);
     const lying = { gap: 2, relKn: 0.3, along: 0, abreast: true };
     expect(outOfReach(lying)).toBeNull();
-    expect(says(outOfReach({ ...lying, relKn: 1.2 }))).toBe("We've left off heaving the grapnels, sir: there's too much way between us.");
-    expect(says(outOfReach({ ...lying, along: 20, abreast: false }))).toBe("We've left off heaving the grapnels, sir: she's drawn ahead of us.");
-    expect(says(outOfReach({ ...lying, along: -20, abreast: false }))).toBe("We've left off heaving the grapnels, sir: she's dropped astern.");
-    expect(says(outOfReach({ ...lying, gap: 13 }))).toBe("We've left off heaving the grapnels, sir: she's too far off.");
+    expect(says(outOfReach({ ...lying, relKn: 1.2 }))).toBe("First lieutenant: We've left off heaving the grapnels, sir: there's too much way between us.");
+    expect(says(outOfReach({ ...lying, along: 20, abreast: false }))).toBe("First lieutenant: We've left off heaving the grapnels, sir: she's drawn ahead of us.");
+    expect(says(outOfReach({ ...lying, along: -20, abreast: false }))).toBe("First lieutenant: We've left off heaving the grapnels, sir: she's dropped astern.");
+    expect(says(outOfReach({ ...lying, gap: 13 }))).toBe("First lieutenant: We've left off heaving the grapnels, sir: she's too far off.");
     // Between the grapnels' reach and where lines part, they go on throwing: she may yet come in.
     expect(outOfReach({ ...lying, gap: 10 })).toBeNull();
   });
@@ -234,12 +234,12 @@ describe("the grapnels and boarders, as the officers report them", () => {
     const { describeEvent } = await import("../../src/present/text.ts");
     const w = createTrial("hoy", 1, { par: false });
     const ev = (type: string, data: Record<string, unknown>) => describeEvent({ t: 0, type, significance: 2, data }, w);
-    expect(ev("GrapnelThrown", { object: "hoy", held: true, forward: true })).toBe("A grapnel holds forward, sir.");
-    expect(ev("GrapnelThrown", { object: "hoy", held: true, forward: false })).toBe("A grapnel holds aft, sir.");
+    expect(ev("GrapnelThrown", { object: "hoy", held: true, forward: true })).toBe("First lieutenant: A grapnel holds forward, sir.");
+    expect(ev("GrapnelThrown", { object: "hoy", held: true, forward: false })).toBe("First lieutenant: A grapnel holds aft, sir.");
     expect(ev("GrapnelThrown", { object: "hoy", held: false, forward: true })).toBeNull(); // thrown again without a word
-    expect(ev("Fast", { object: "hoy" })).toBe("Fast, sir, fore and aft. She's lashed alongside.");
-    expect(ev("GrapnelsParted", { object: "hoy", held: 1 })).toBe("The grapnel line has parted, sir! She's away from us.");
-    expect(ev("GrapnelsParted", { object: "hoy", held: 2 })).toBe("The grapnel lines have parted, sir! She's away from us.");
-    expect(ev("Boarded", { object: "hoy", name: "the hoy" })).toBe("Boarders aboard her, sir. The hoy is ours.");
+    expect(ev("Fast", { object: "hoy" })).toBe("First lieutenant: Fast, sir, fore and aft. She's lashed alongside.");
+    expect(ev("GrapnelsParted", { object: "hoy", held: 1 })).toBe("First lieutenant: The grapnel line has parted, sir! She's away from us.");
+    expect(ev("GrapnelsParted", { object: "hoy", held: 2 })).toBe("First lieutenant: The grapnel lines have parted, sir! She's away from us.");
+    expect(ev("Boarded", { object: "hoy", name: "the hoy" })).toBe("First lieutenant: Boarders aboard her, sir. The hoy is ours.");
   });
 });

@@ -86,7 +86,7 @@ describe("after the day has ended", () => {
     const { s } = game({ did: ["windward-leeward"] });
     say(s, "that will do for today");
     const t = s.clock.world.t;
-    for (const line of ["steer east", "next", "resume", "x10", "wait 5"]) expect(say(s, line), line).toMatch(/^The day is done, sir\./);
+    for (const line of ["steer east", "next", "resume", "x10", "wait 5"]) expect(say(s, line), line).toMatch(/^First lieutenant: The day is done, sir\./);
     expect(s.clock.world.t).toBe(t);
     expect(say(s, "board")).toMatch(/\[x\] Windward and leeward/);
     expect(say(s, "letters")).toMatch(/A letter from the Port Admiral/);

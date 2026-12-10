@@ -73,7 +73,7 @@ describe("the great guns, through the REPL", () => {
     addVessel(w, { id: "target", cls: APOLLO, name: "Target", preset: "bare poles", heading: me.heading, speedKn: 0, x: me.x + 800 * Math.cos(h), y: me.y - 800 * Math.sin(h), weatherliness: F5_WEATHERLINESS });
     setGunTarget(w, "target");
     // No gun run out: the first lieutenant offers to run them out (every-order-understood.md, O1).
-    expect(say(s, "fire a broadside")).toBe("The guns are not run out, sir. Shall I run out the starboard guns?");
+    expect(say(s, "fire a broadside")).toBe("First lieutenant: The guns are not run out, sir. Shall I run out the starboard guns?");
     expect(say(s, "no")).toMatch(/Aye aye, sir/);
     say(s, "run out the larboard guns"); // a side that does not bear: the order stands, and none bears yet
     expect(say(s, "fire as they bear")).toMatch(/Fire as they bear, aye aye, sir\. No gun bears on her yet\./);
@@ -95,7 +95,7 @@ describe("the great guns, through the REPL", () => {
     for (const line of ["fire as they bear", "fire as you bear", "fire as the guns bear", "fire a broadside", "fire the starboard broadside", "fire broadside", "give her a broadside", "give her the larboard broadside"]) {
       expect(say(s, line), line).toMatch(/not at quarters/);
     }
-    for (const line of ["aim at her hull", "aim for the hull", "aim at her rigging", "aim high", "aim low", "aim at her masts"]) expect(say(s, line), line).toMatch(/^Aim at her (hull|rigging), aye aye, sir\./);
+    for (const line of ["aim at her hull", "aim for the hull", "aim at her rigging", "aim high", "aim low", "aim at her masts"]) expect(say(s, line), line).toMatch(/^First lieutenant: Aim at her (hull|rigging), aye aye, sir\./);
     for (const line of ["cease firing", "cease fire", "hold your fire", "stop firing"]) expect(say(s, line), line).toMatch(/We're not firing, sir\./);
   });
 

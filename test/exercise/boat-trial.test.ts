@@ -57,7 +57,7 @@ describe("the trial: follow the cutter", () => {
     const ev = stepWorld(w);
     const begun = ev.find((e) => e.type === "LeadBegun")!;
     expect(begun).toMatchObject({ significance: 1 });
-    expect(describeEvent(begun, w)).toBe("I have noted the time, sir: it runs until she is stowed again.");
+    expect(describeEvent(begun, w)).toBe("Master: I have noted the time, sir: it runs until she is stowed again.");
     expect(lead(w).progress).toMatchObject({ started: true, startT: w.t });
   });
 
@@ -99,8 +99,8 @@ describe("the trial: follow the cutter", () => {
     // The report at the finish: the time, what was added and why, and the account of the station.
     const said = describeEvent(done, w)!;
     // (Nothing is added, and nothing said of it, when she was never out of her station.)
-    if (m.offStation > 0) expect(said).toMatch(/^Finished, sir! \d+ minutes( \d+ seconds?)?, and (\d+ minutes?( \d+ seconds?)?|\d+ seconds?) for the time out of her station: \d+ minutes( \d+ seconds?)?, inside the /);
-    else expect(said).toMatch(/^Finished, sir! \d+ minutes( \d+ seconds?)?, inside the /);
+    if (m.offStation > 0) expect(said).toMatch(/^Master: Finished, sir! \d+ minutes( \d+ seconds?)?, and (\d+ minutes?( \d+ seconds?)?|\d+ seconds?) for the time out of her station: \d+ minutes( \d+ seconds?)?, inside the /);
+    else expect(said).toMatch(/^Master: Finished, sir! \d+ minutes( \d+ seconds?)?, inside the /);
     expect(said).toMatch(/She was in her station \d+ minutes( \d+ seconds?)? of the \d+ minutes( \d+ seconds?)? the boat led us; turned where she turned at each of her three turns; and answered each of her four signals, in \d+ seconds on the average, sir\.$/);
     expect(ev.some((e) => e.type === "ContactStarted")).toBe(false); // hauled in on her line, she touches the side: no collision
   });
@@ -115,8 +115,8 @@ describe("the trial: follow the cutter", () => {
     const ev = stepWorld(w);
     const foul = ev.find((e) => e.type === "BoatFouled")!;
     expect(foul).toMatchObject({ significance: 3 });
-    expect(describeEvent(foul, w)).toBe("We have run foul of our own cutter, sir!");
-    expect(describeEvent(ev.find((e) => e.type === "PenaltyTaken")!, w)).toBe("Fifteen minutes added for running foul of the cutter, sir.");
+    expect(describeEvent(foul, w)).toBe("Officer of the watch: We have run foul of our own cutter, sir!");
+    expect(describeEvent(ev.find((e) => e.type === "PenaltyTaken")!, w)).toBe("Master: Fifteen minutes added for running foul of the cutter, sir.");
     expect(describeEvent(ev.find((e) => e.type === "ContactStarted")!, w)).toMatch(/the cutter/i);
     expect(lead(w).progress).toMatchObject({ blows: 1, touches: 1 });
   });

@@ -43,12 +43,12 @@ describe("the officers' words for a trial", () => {
 
   it("reports the start, each mark, the gate and the finish against par", () => {
     expect(say("StartCrossed")).toMatch(/across the line/i);
-    expect(say("MarkRounded", { mark: "1", elapsed: 18 * 60 + 30 })).toBe("No. 1 rounded, sir: 18 minutes 30 seconds.");
+    expect(say("MarkRounded", { mark: "1", elapsed: 18 * 60 + 30 })).toBe("Master: No. 1 rounded, sir: 18 minutes 30 seconds.");
     expect(say("GatePassed", { elapsed: 31 * 60 + 5 })).toMatch(/gate.*31 minutes 5 seconds/);
     expect(say("Finished", { elapsed: 78 * 60, penalties: 900, total: 93 * 60, withinLimit: true })).toBe(
-      "Finished, sir! 1 hour 18 minutes, and 15 minutes for touching marks: 1 hour 33 minutes, inside the 2½ hours allowed. That's thirteen minutes over my own time.");
+      "Master: Finished, sir! 1 hour 18 minutes, and 15 minutes for touching marks: 1 hour 33 minutes, inside the 2½ hours allowed. That's thirteen minutes over my own time.");
     expect(say("Finished", { elapsed: 160 * 60, penalties: 0, total: 160 * 60, withinLimit: false })).toBe(
-      "Finished, sir: 2 hours 40 minutes, outside the 2½ hours allowed. That's 1 hour 20 minutes over my own time.");
+      "Master: Finished, sir: 2 hours 40 minutes, outside the 2½ hours allowed. That's 1 hour 20 minutes over my own time.");
   });
 
   it("the master's remarks set her time against his own", () => {
@@ -57,13 +57,13 @@ describe("the officers' words for a trial", () => {
     const unworked = trial();
     unworked.exercise!.par = null;
     unworked.exercise!.limit = null;
-    expect(describeEvent({ t: 600, type: "Finished", significance: 3, data: { elapsed: 600, penalties: 0, total: 600 } } as GameEvent, unworked)).toBe("Finished, sir! 10 minutes.");
+    expect(describeEvent({ t: 600, type: "Finished", significance: 3, data: { elapsed: 600, penalties: 0, total: 600 } } as GameEvent, unworked)).toBe("Master: Finished, sir! 10 minutes.");
   });
 
   it("warns of a mark left on the wrong side, and of a finish crossed too soon", () => {
     expect(say("WrongSide", { mark: "1", side: "larboard" })).toMatch(/wrong side.*No\. 1.*larboard/);
     expect(say("FinishEarly", { next: "1" })).toMatch(/No\. 1 is still to round/);
-    expect(say("PenaltyTaken", { object: "pin", seconds: 900 })).toBe("Fifteen minutes added for touching the pin buoy, sir.");
-    expect(say("TimeExpired")).toBe("The time allowed is run out, sir: 2½ hours.");
+    expect(say("PenaltyTaken", { object: "pin", seconds: 900 })).toBe("Master: Fifteen minutes added for touching the pin buoy, sir.");
+    expect(say("TimeExpired")).toBe("Master: The time allowed is run out, sir: 2½ hours.");
   });
 });

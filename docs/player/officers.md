@@ -9,6 +9,36 @@ obeys. The game's officers work the same way. They watch the ship, the wind and 
 when something deserves your attention they put it to you as a question with a proposal. You
 decide.
 
+## Who is speaking
+
+Every line said to you begins with the name of the officer who says it:
+
+```
+captain> steer ESE
+Master: Aye aye, sir.
+[08:02] Master: Steady, sir: ESE.
+[08:14] First lieutenant: Guns cast loose, sir.
+⚑ Master: Shall I take in the studding sails? (yes; no; or a new order)
+```
+
+- **The master** answers your orders for the ship's sailing (courses, sail, manoeuvres, laying a
+  vessel aboard, keeping station) and reports how she sails: her course and sail, the wind, the
+  vessels she keeps station on, the marks and the trial's clock. He answers "who has the ship?",
+  "what are your intentions?" and "what would you advise?".
+- **The first lieutenant** answers your orders for quarters, the guns, the boats, the grapnels
+  and the boarders, and reports them. He keeps the tally at the mark, the working-up board and
+  the close of the day.
+- **The signal midshipman** answers the orders to the flags and reports every signal.
+- **The officer of the watch** asks "Beg pardon, sir?" when he cannot make out an order, calls
+  for your orders when the clock stops ("⚑ Officer of the watch: Your orders, sir?"), and cries
+  out when she touches something or is about to.
+- **The lookout** hails the deck when another vessel makes a signal.
+- **The lieutenant of the main deck** reports his guns: bearing, loaded, falling short or over,
+  the fall of each broadside, and ports awash.
+- **The umpire** gives his rulings in the sham fight.
+
+When you answer an officer's question, he is the one who replies and carries it out.
+
 ## Who speaks of what
 
 - **The master** (the sailing master, responsible for her navigation and sailing):
@@ -143,7 +173,7 @@ When he speaks, the clock stops (unless auto-pause is off) and he puts his quest
 
     [08:31] Master: The wind's on the beam now, sir. The studding sails are doing no good, and
     the booms won't stand it long. Shall I take them in and leave her under all plain sail?
-    ⚑ Shall I take in the studding sails? (yes; no; or a new order)
+    ⚑ Master: Shall I take in the studding sails? (yes; no; or a new order)
 
 A danger on the course reads like this:
 

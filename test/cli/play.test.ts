@@ -43,7 +43,7 @@ describe("the play harness", () => {
     const opening = moveGame(newGame("sham-fight", 4, OPTS).log, ["heave to"], { ...OPTS, minutes: 3 }).log;
     const before = resumeGame(opening, OPTS).session.clock.world.t;
     const m = moveGame(opening, ["tack"], { ...OPTS, minutes: 3 });
-    expect(m.lines.join("\n")).toMatch(/Shall I wear her instead\?[\s\S]*⚑ Shall I wear her instead\? \(yes; no; or a new order\)/);
+    expect(m.lines.join("\n")).toMatch(/Shall I wear her instead\?[\s\S]*⚑ Master: Shall I wear her instead\? \(yes; no; or a new order\)/);
     expect(resumeGame(m.log, OPTS).session.clock.world.t).toBe(before);
   }, 300_000);
 

@@ -42,6 +42,26 @@ Plan: `the-captains-view.md` (CV0 to CV12), waiting for his go-ahead.
 - **A standing cost, accepted:** from CV5, a feature that adds something the captain could see or be
   told lands with its entry in the captain's frame as well as its god-view layer, and all sight is
   asked of one function, `clarity()`.
+## 2026-12-09 (who is speaking)
+
+- **Every line said to the captain begins with its speaker's name** ("Master: Steady, sir: ESE."),
+  the user's request: the officers' questions and the signals named their speaker, but most reports
+  and every acknowledgement did not, so the captain could not tell the master from the first
+  lieutenant. One module, `src/present/speaker.ts`, says who speaks: `eventSpeaker` for each event
+  (a table by event type, the master by default), `orderSpeaker` for an order's acknowledgement, and
+  `spoken(who, line)`, which puts the name first unless one is there already.
+- **Who says what.** The master: the ship's sailing, its orders and reports, the wind, the marks
+  and the trial's clock. The first lieutenant: quarters, the guns, the powder, the boats, the
+  grapnels and boarders, the board and the close of the day, the tally at the mark. The officer of
+  the watch: "Beg pardon, sir?" and the call for orders ("⚑ Officer of the watch: Your orders,
+  sir?"), touching or about to touch, and what he sees of the enemy. Two speakers the gunnery plan
+  named are now shown (gunnery.md, section 8): the lieutenant of the main deck (his guns bear, are
+  loaded, fall short or over, the fall of a broadside, ports awash) and the umpire. The gunner is not
+  given his own name: the first lieutenant says "The gunner reports...". An officer whose question
+  is answered replies himself, whatever the order he then carries out.
+- **A test holds it:** `test/cli/speakers.test.ts` plays every scenario through the golden check's
+  orders, and fails on any printed line that says "sir" without a speaker. A new event's report goes
+  to the master unless `EVENT_SPEAKERS` names another.
 
 ## 2026-12-10 (what the guns hold, asked)
 

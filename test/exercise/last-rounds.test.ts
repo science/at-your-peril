@@ -64,8 +64,8 @@ describe("the last rounds in the guns", () => {
     gunsOf(ours(w)).powder!.told = null;
     const out = sail(w, 0.5).find((e) => e.type === "PowderOut")!;
     expect(out.data).toMatchObject({ inGuns: 22 });
-    expect(describeEvent(out, w)).toBe("That's the last of the powder served out, sir: twenty-two guns have a round in them still.");
-    expect(describeEvent({ ...out, data: { issued: 66, blank: false, inGuns: 0 } }, w)).toBe("The powder's all gone, sir: the gunner has no more filled cartridges.");
+    expect(describeEvent(out, w)).toBe("First lieutenant: That's the last of the powder served out, sir: twenty-two guns have a round in them still.");
+    expect(describeEvent({ ...out, data: { issued: 66, blank: false, inGuns: 0 } }, w)).toBe("First lieutenant: The powder's all gone, sir: the gunner has no more filled cartridges.");
   });
 });
 
@@ -104,6 +104,6 @@ describe("the trial at the mark, the last rounds given up", () => {
     if (ex.kind !== "mark") throw new Error("not a mark");
     Object.assign(ex.progress, { started: true, startT: 0, finished: true, finishT: 300, fired: 66, hits: 1, canvas: 1, kept: 22 });
     const text = describeEvent({ t: 300, type: "Finished", significance: 3, data: { elapsed: 300, penalties: 0, total: 300 } }, w)!;
-    expect(text).toMatch(/^The last shot's fallen, sir: 66 rounds in 5 minutes, and 22 left in the guns;/);
+    expect(text).toMatch(/^First lieutenant: The last shot's fallen, sir: 66 rounds in 5 minutes, and 22 left in the guns;/);
   });
 });

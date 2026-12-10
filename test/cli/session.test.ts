@@ -23,7 +23,7 @@ describe("the REPL session", () => {
 
   it("takes orders in a seaman's words, and acknowledges them", () => {
     const s = session();
-    expect(execute(s, "steer SE by S")).toEqual(["Aye aye, sir."]);
+    expect(execute(s, "steer SE by S")).toEqual(["Master: Aye aye, sir."]);
     expect(ours(s.clock.world).order?.spec).toEqual({ kind: "steer", heading: 146.25 });
     expect(execute(s, "make sail topsails")[0]).toMatch(/topsails/);
     expect(ours(s.clock.world).sailOrder?.spec).toEqual({ kind: "make-sail", preset: "topsails" });
@@ -34,30 +34,30 @@ describe("the REPL session", () => {
     execute(s, "come about");
     expect(ours(s.clock.world).order?.spec.kind).toBe("tack");
     // Sail is still being made from the order before, so there are two things to belay: he asks which.
-    expect(execute(s, "belay")[0]).toMatch(/^Belay which, sir: the tack, or the sail\?/);
-    expect(execute(s, "the tack")).toEqual(["Belay the tack, aye aye, sir. Steady as she goes."]);
+    expect(execute(s, "belay")[0]).toMatch(/^Master: Belay which, sir: the tack, or the sail\?/);
+    expect(execute(s, "the tack")).toEqual(["Master: Belay the tack, aye aye, sir. Steady as she goes."]);
     expect(ours(s.clock.world).order).toBeNull();
     expect(ours(s.clock.world).sailOrder?.spec).toEqual({ kind: "make-sail", preset: "topsails" });
   });
 
   it("shortens sail or makes more a step from what she carries, and names the plan", () => {
     const s = session(); // under plain sail
-    expect(execute(s, "shorten sail")).toEqual(["Aye aye, sir: reefed topsails and topgallants. All hands to shorten sail."]);
+    expect(execute(s, "shorten sail")).toEqual(["Master: Aye aye, sir: reefed topsails and topgallants. All hands to shorten sail."]);
     expect(ours(s.clock.world).sailOrder?.spec).toEqual({ kind: "make-sail", preset: "reefed topsails and topgallants" });
-    expect(execute(s, "shorten sail again")).toEqual(["Aye aye, sir: reefed topsails. All hands to shorten sail."]);
-    expect(execute(s, "shake out a reef")).toEqual(["Aye aye, sir: plain sail. All hands to make sail."]);
+    expect(execute(s, "shorten sail again")).toEqual(["Master: Aye aye, sir: reefed topsails. All hands to shorten sail."]);
+    expect(execute(s, "shake out a reef")).toEqual(["Master: Aye aye, sir: plain sail. All hands to make sail."]);
     const bare = createSession(frigateAtSea({ preset: "bare poles" }));
-    expect(execute(bare, "shorten sail")).toEqual(["She has no sail left to shorten, sir."]);
+    expect(execute(bare, "shorten sail")).toEqual(["Master: She has no sail left to shorten, sir."]);
   });
 
   it("hove to, making sail fills her, and shortening sail is done as she lies", () => {
     const s = createSession(demo(1)); // hove to under topsails, wind NE: on her starboard side
-    expect(execute(s, "reef topsails")).toEqual(["Aye aye, sir: reefed topsails. All hands to shorten sail; the courses stay hauled up while she lies to."]);
+    expect(execute(s, "reef topsails")).toEqual(["Master: Aye aye, sir: reefed topsails. All hands to shorten sail; the courses stay hauled up while she lies to."]);
     expect(ours(s.clock.world).crew.manoeuvre?.phase).toBe("hove to");
-    expect(execute(s, "make all plain sail, then steer W")).toEqual(["Aye aye, sir: all plain sail. All hands to make sail. Fill away, and steer W."]);
+    expect(execute(s, "make all plain sail, then steer W")).toEqual(["Master: Aye aye, sir: all plain sail. All hands to make sail. Fill away, and steer W."]);
     expect(ours(s.clock.world).crew.manoeuvre).toBeNull();
     const t = createSession(demo(1));
-    expect(execute(t, "make all the sail she can carry")).toEqual(["Aye aye, sir. I'll carry all the sail she'll bear, and shift it as the wind serves. Fill away: full and by, starboard tack. I have the sails, sir."]);
+    expect(execute(t, "make all the sail she can carry")).toEqual(["Master: Aye aye, sir. I'll carry all the sail she'll bear, and shift it as the wind serves. Fill away: full and by, starboard tack. I have the sails, sir."]);
   });
 
   it("sails: the plans, then any canvas out but not set (working-the-sails.md, R2)", () => {
@@ -173,7 +173,7 @@ describe("the REPL session", () => {
 
   it("takes a course for a distance, in cables or miles", () => {
     const s = session();
-    expect(execute(s, "steer ESE 9.3 cables")).toEqual(["Aye aye, sir: ESE for 9.3 cables."]);
+    expect(execute(s, "steer ESE 9.3 cables")).toEqual(["Master: Aye aye, sir: ESE for 9.3 cables."]);
     expect(ours(s.clock.world).order?.spec).toEqual({ kind: "steer", heading: 112.5, distanceNm: 0.93 });
     // (Courses she can lie, the wind being north: one inside it the master questions first, under-way.md, U4.)
     execute(s, "steer 230 for 2 miles");
@@ -200,7 +200,7 @@ describe("the REPL session", () => {
 
   it("understands orders in plain speech, not only the canonical words", () => {
     const s = session();
-    expect(execute(s, "set a course ESE 9.3 cables")).toEqual(["Aye aye, sir: ESE for 9.3 cables."]);
+    expect(execute(s, "set a course ESE 9.3 cables")).toEqual(["Master: Aye aye, sir: ESE for 9.3 cables."]);
     expect(ours(s.clock.world).order?.spec).toEqual({ kind: "steer", heading: 112.5, distanceNm: 0.93 });
     execute(s, "Master, bring her round to two-thirty if you please");
     expect(ours(s.clock.world).order?.spec).toEqual({ kind: "steer", heading: 230 });
@@ -211,20 +211,20 @@ describe("the REPL session", () => {
     execute(s, "pause");
     execute(s, "go about");
     expect(ours(s.clock.world).order?.spec.kind).toBe("tack");
-    expect(execute(s, "belay that")).toEqual(["Belay the tack, aye aye, sir. Steady as she goes."]);
+    expect(execute(s, "belay that")).toEqual(["Master: Belay the tack, aye aye, sir. Steady as she goes."]);
     expect(ours(s.clock.world).order).toBeNull();
   });
 
   it("asks when an order lacks something, and does nothing until told", () => {
     const s = session();
-    expect(execute(s, "steer")).toEqual(["What course, sir?"]);
+    expect(execute(s, "steer")).toEqual(["Officer of the watch: What course, sir?"]);
     expect(ours(s.clock.world).order).toBeNull();
     expect(s.clock.paused).toBe(true);
   });
 
   it("carries out a sequence from one order, reporting each step", () => {
     const s = session();
-    expect(execute(s, "wear ship and then steer south")).toEqual(["Wear ship, aye aye, sir. Then steer S."]);
+    expect(execute(s, "wear ship and then steer south")).toEqual(["Master: Wear ship, aye aye, sir. Then steer S."]);
     expect(ours(s.clock.world).queue?.specs).toEqual([{ kind: "steer", heading: 180 }]);
     const out: string[] = [];
     // "next" sees the wear through; the open course after it is run on only when the captain says yes.
@@ -236,7 +236,7 @@ describe("the REPL session", () => {
   it("in dev mode, an order that starts like a dev command is still an order", () => {
     const s = session();
     execute(s, "dev on");
-    expect(execute(s, "set a course ESE 9.3 cables")).toEqual(["Aye aye, sir: ESE for 9.3 cables."]);
+    expect(execute(s, "set a course ESE 9.3 cables")).toEqual(["Master: Aye aye, sir: ESE for 9.3 cables."]);
     expect(execute(s, "set fore-course")[0]).toMatch(/fore course set/);
   });
 
@@ -298,7 +298,7 @@ describe("orders the offline parser cannot place", () => {
     tick(s, 5);
     expect(s.clock.world.t).toBe(t0); // stopped while the order is being understood
     release();
-    expect(await pending).toEqual(["Aye aye, sir: topsails. All hands to shorten sail, and steer NW by N."]); // plain sail before
+    expect(await pending).toEqual(["Master: Aye aye, sir: topsails. All hands to shorten sail, and steer NW by N."]); // plain sail before
     expect(s.history.at(-1)).toMatchObject({ t: t0, line: "make sail topsails while you steer 330", reply: { kind: "directive" } });
     tick(s, 5);
     expect(s.clock.world.t).toBeGreaterThan(t0);
@@ -309,7 +309,7 @@ describe("orders the offline parser cannot place", () => {
     const directive = { intent: { kind: "make-sail", preset: "all plain sail" }, then: { intent: { kind: "steer", course: { kind: "absolute", deg: 90 } } } } as const;
     const world = SCENARIOS["working-up"]!.create(1);
     const s = createSession(world, { providers: { model: stub({ kind: "directive", directive }) } });
-    expect(await submit(s, "set all plain sail and set course east")).toEqual(["Aye aye, sir: all plain sail. All hands to make sail, and steer E."]);
+    expect(await submit(s, "set all plain sail and set course east")).toEqual(["Master: Aye aye, sir: all plain sail. All hands to make sail, and steer E."]);
     expect(ours(world).crew.helm.order).toEqual({ kind: "course", heading: 90 });
     tick(s, 9.5);
     execute(s, "make all sail she can carry"); // Jev read the captain's own words as this order
@@ -321,12 +321,12 @@ describe("orders the offline parser cannot place", () => {
 
   it("without a key, the officer says he does not understand", async () => {
     const s = session();
-    expect(await submit(s, "make sail topsails while you steer 330")).toEqual(["I don't understand, sir. (help lists the orders)"]);
+    expect(await submit(s, "make sail topsails while you steer 330")).toEqual(["Officer of the watch: I don't understand, sir. (help lists the orders)"]);
   });
 
   it("lines the offline parser understands never call the model", async () => {
     const s = createSession(frigateAtSea(), { providers: { model: { interpret: async () => { throw new Error("called"); } } } });
-    expect(await submit(s, "steer 200")).toEqual(["Aye aye, sir."]);
+    expect(await submit(s, "steer 200")).toEqual(["Master: Aye aye, sir."]);
     expect(await submit(s, "status")).toHaveLength(4);
   });
 
@@ -334,8 +334,8 @@ describe("orders the offline parser cannot place", () => {
     const s = createSession(frigateAtSea(), { providers: { model: stub({ kind: "directive", directive: { intent: { kind: "tack" } } }) } });
     const a = submit(s, "put her about smartly like a good fellow");
     const b = submit(s, "steer 330");
-    expect(await a).toEqual(["Ready about, sir. Aye aye."]);
-    expect(await b).toEqual(["Aye aye, sir."]);
+    expect(await a).toEqual(["Master: Ready about, sir. Aye aye."]);
+    expect(await b).toEqual(["Master: Aye aye, sir."]);
     expect(s.history.map((h) => h.line)).toEqual(["put her about smartly like a good fellow", "steer 330"]);
   });
 
@@ -362,13 +362,13 @@ describe("the REPL in a sea trial", () => {
 
   it("takes orders about the marks", async () => {
     const s = await trialSession();
-    expect(execute(s, "round no. 1")).toEqual(["Round No. 1. Aye aye, sir. I have the helm, sir."]);
+    expect(execute(s, "round no. 1")).toEqual(["Master: Round No. 1. Aye aye, sir. I have the helm, sir."]);
     expect(ours(s.clock.world).order?.spec).toMatchObject({ kind: "round", mark: "1" });
     execute(s, "round 1 to starboard");
     expect(ours(s.clock.world).order?.spec).toMatchObject({ kind: "round", mark: "1", side: "starboard" });
-    expect(execute(s, "make for the mark boat")).toEqual(["Make for the mark boat, aye aye, sir."]);
+    expect(execute(s, "make for the mark boat")).toEqual(["Master: Make for the mark boat, aye aye, sir."]);
     expect(execute(s, "beat to no 1")[0]).toMatch(/Make for No\. 1/);
-    expect(execute(s, "sail the course")).toEqual(["Sail the course, aye aye, sir."]);
+    expect(execute(s, "sail the course")).toEqual(["Master: Sail the course, aye aye, sir."]);
     expect(execute(s, "bring to by the mark boat")[0]).toMatch(/Bring to by the mark boat/);
     expect(execute(s, "round no. 9")[0]).toMatch(/no\. 9/i);
   });
@@ -421,7 +421,7 @@ describe("'next' only runs unasked when there is a definite end to wait for", ()
     const s = session();
     execute(s, "steer 191");
     execute(s, "next");
-    expect(execute(s, "no")).toEqual(["Very good, sir."]);
+    expect(execute(s, "no")).toEqual(["Master: Very good, sir."]);
     execute(s, "yes");
     expect(s.clock.world.t).toBe(0);
     execute(s, "next");

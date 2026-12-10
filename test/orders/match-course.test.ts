@@ -45,12 +45,12 @@ describe("steer her course: a standing helm order", () => {
     issueOrder(w, HER_COURSE);
     const first = sail(w, 240).filter((e) => e.type === "CourseMatched");
     expect(first).toHaveLength(1);
-    expect(describeEvent(first[0]!, w)).toMatch(/^Steering the hoy's course, sir: E(SE| by S)\.$/);
+    expect(describeEvent(first[0]!, w)).toMatch(/^Master: Steering the hoy's course, sir: E(SE| by S)\.$/);
     expect(isRoutine(first[0]!)).toBe(true);
     underWay(hoy(w), 150, 4 * KNOT);
     const later = sail(w, 600).filter((e) => e.type === "CourseMatched");
     expect(later).toHaveLength(1);
-    expect(describeEvent(later[0]!, w)).toMatch(/^The hoy bears away, sir\. I follow her: S(SE| by E|E by S)\.$/);
+    expect(describeEvent(later[0]!, w)).toMatch(/^Master: The hoy bears away, sir\. I follow her: S(SE| by E|E by S)\.$/);
     expect(isRoutine(later[0]!)).toBe(true);
     expect(Math.abs(norm180(helm(w) - 150))).toBeLessThanOrEqual(3);
   });
@@ -60,7 +60,7 @@ describe("steer her course: a standing helm order", () => {
     issueOrder(w, HER_COURSE);
     const said = sail(w, 300).filter((e) => e.type === "CourseBeyond");
     expect(said).toHaveLength(1);
-    expect(describeEvent(said[0]!, w)).toMatch(/^The hoy lies closer to the wind than we can, sir\. Full and by: /);
+    expect(describeEvent(said[0]!, w)).toMatch(/^Master: The hoy lies closer to the wind than we can, sir\. Full and by: /);
     expect(ours(w).crew.helm.order).toEqual({ kind: "wind", twa: -61.875 }); // by the wind, on the side her course has it
     expect(Math.abs(norm180(ours(w).ship.heading - 62))).toBeLessThan(12); // as the wind stands now
   });

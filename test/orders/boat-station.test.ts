@@ -69,7 +69,7 @@ describe("the cutter as a vessel to keep station on", () => {
       .toEqual({ specs: [astern(2)] });
     issueOrder(w, astern(2));
     const judged = of(sail(w, 120, (t) => t.includes("VesselJudged")), "VesselJudged");
-    expect(describeEvent(judged[0]!, w)).toMatch(/^I make the cutter .* knots, sir, steering /);
+    expect(describeEvent(judged[0]!, w)).toMatch(/^Master: I make the cutter .* knots, sir, steering /);
   });
 });
 
@@ -90,7 +90,7 @@ describe("keep station two cables astern of the cutter", () => {
     issueOrder(w, astern(2));
     const a = follow(w, 1200, (e) => e.type === "OnStation");
     expect(of(a.events, "OnStation")).toHaveLength(1);
-    expect(describeEvent(of(a.events, "OnStation")[0]!, w)).toBe("On station, sir: two cables astern of the cutter.");
+    expect(describeEvent(of(a.events, "OnStation")[0]!, w)).toBe("Master: On station, sir: two cables astern of the cutter.");
     const legThen = officerOf(w)!.leg;
     const b = follow(w, 3600, (e) => e.type === "BoatLyingTo", a.wake);
     expect(of(b.events, "BoatLyingTo")).toHaveLength(1);
@@ -110,7 +110,7 @@ describe("keep station two cables astern of the cutter", () => {
     const events = sail(w, 15 * 60);
     const said = of(events, "OnStation");
     expect(said).toHaveLength(1);
-    expect(describeEvent(said[0]!, w)).toBe("The cutter lies to, sir: I'll heave to here, astern of her.");
+    expect(describeEvent(said[0]!, w)).toBe("Master: The cutter lies to, sir: I'll heave to here, astern of her.");
     expect(ours(w).crew.manoeuvre).toMatchObject({ kind: "heave-to", done: true });
     expect(events.some((e) => e.type === "ManoeuvreCompleted" && e.data?.kind === "heave-to")).toBe(true);
     expect(of(events, "ContactStarted")).toEqual([]);

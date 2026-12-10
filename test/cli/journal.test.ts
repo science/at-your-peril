@@ -39,7 +39,7 @@ describe("the journal", () => {
       ["flibber the jib", "not-understood", null],
       ["status", "command", null],
     ]);
-    expect(rows[1]!.out).toEqual(["I don't understand, sir. (help lists the orders)"]);
+    expect(rows[1]!.out).toEqual(["Officer of the watch: I don't understand, sir. (help lists the orders)"]);
     expect(rows[0]).toMatchObject({ scenario: "test", seed: 1, t: 0, wall: "2026-12-04T09:00:05.000Z" });
   });
 
@@ -69,7 +69,7 @@ describe("the journal", () => {
   it("writes nothing when the session has no journal", async () => {
     const s = createSession(frigateAtSea());
     expect(s.journal).toBeNull();
-    expect(await submit(s, "steer south")).toEqual(["Aye aye, sir."]);
+    expect(await submit(s, "steer south")).toEqual(["Master: Aye aye, sir."]);
   });
 });
 

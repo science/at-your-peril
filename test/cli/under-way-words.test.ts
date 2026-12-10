@@ -36,7 +36,7 @@ describe("get her under way, at the REPL", () => {
   it("the master takes the ship, says what he will do, and gives her back with the game stopped", () => {
     const s = aback();
     const reply = execute(s, "get her under way").join(" ");
-    expect(reply).toMatch(/^Get her under way, aye aye, sir\. I have the ship now, sir\. I'll box her off onto the (starboard|larboard) tack and sail her full and by\.$/);
+    expect(reply).toMatch(/^Master: Get her under way, aye aye, sir\. I have the ship now, sir\. I'll box her off onto the (starboard|larboard) tack and sail her full and by\.$/);
     expect(conOf(s.clock.world).helm).toBe("master");
     s.clock.paused = false;
     const said = run(s, s.clock.world.t + 600).join(" ");
@@ -49,13 +49,13 @@ describe("get her under way, at the REPL", () => {
   it("a course ordered as she lies in irons: the master takes the ship to put her on it", () => {
     const s = aback();
     const reply = execute(s, "steer west").join(" ");
-    expect(reply).toMatch(/^W, aye aye, sir\. I have the ship now, sir\. She'll not answer her helm as she lies: I'll .* and steer W\.$/);
+    expect(reply).toMatch(/^Master: W, aye aye, sir\. I have the ship now, sir\. She'll not answer her helm as she lies: I'll .* and steer W\.$/);
   });
 
   it("what would you advise? Stalled, he offers to get her under way at once, and yes does it (U6)", () => {
     const s = aback();
     const advice = execute(s, "what would you advise, master?").join(" ");
-    expect(advice).toMatch(/^She's in irons, sir, and won't answer her helm\. Shall I box her off onto the (larboard|starboard) tack and get her under way, sir\?$/);
+    expect(advice).toMatch(/^Master: She's in irons, sir, and won't answer her helm\. Shall I box her off onto the (larboard|starboard) tack and get her under way, sir\?$/);
     const yes = execute(s, "make it so").join(" ");
     expect(yes).toMatch(/I have the ship now, sir\./);
     expect(ours(s.clock.world).crew.underWay).not.toBeNull();
@@ -63,12 +63,12 @@ describe("get her under way, at the REPL", () => {
 
   it("what would you advise? Sailing well, nothing to advise", () => {
     const s = createSession(SCENARIOS["sail-drill"]!.create(1), { autoPause: "off" });
-    expect(execute(s, "what would you advise?").join(" ")).toBe("She's doing very well as she is, sir.");
+    expect(execute(s, "what would you advise?").join(" ")).toBe("Master: She's doing very well as she is, sir.");
   });
 
   it("asked when she is sailing well, he says so and takes nothing", () => {
     const s = createSession(SCENARIOS["sail-drill"]!.create(1), { autoPause: "off" });
-    expect(execute(s, "get her under way").join(" ")).toBe("She's under command now, sir.");
+    expect(execute(s, "get her under way").join(" ")).toBe("Master: She's under command now, sir.");
     expect(conOf(s.clock.world).helm).toBe("captain");
   });
 });

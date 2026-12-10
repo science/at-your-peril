@@ -37,15 +37,15 @@ same orders always give the same result.
 3. **The game stops when it needs you.** An officer's question, a danger, an objective met or
    at risk: the clock pauses and you see a call for orders, marked with a flag:
 
-       ⚑ Your orders, sir? (resume or next to stay the course; belay; or a new order)
+       ⚑ Officer of the watch: Your orders, sir? (resume or next to stay the course; belay; or a new order)
 
    or, when an officer has asked something:
 
-       ⚑ Shall I take in the studding sails? (yes; no; or a new order)
+       ⚑ Master: Shall I take in the studding sails? (yes; no; or a new order)
 
 4. **You answer**, and time runs on.
 
-Reports appear as they happen, stamped with ship's time: `[08:04] She's under plain sail, sir.`
+Reports appear as they happen, stamped with ship's time: `[08:04] Master: She's under plain sail, sir.`
 
 ## A first voyage
 

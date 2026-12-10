@@ -28,14 +28,14 @@ describe("the lieutenant of the main deck: she bears", () => {
     const w = engaged({ south: 900 });
     runOut(w, "starboard");
     const e = sail(w, 2);
-    expect(words(w, e, "GunsBear")).toEqual(["Starboard guns bear, sir."]);
+    expect(words(w, e, "GunsBear")).toEqual(["Lieutenant of the main deck: Starboard guns bear, sir."]);
     expect(of(sail(w, 30), "GunsBear")).toEqual([]);
   });
 
   it("says too when she bears on the side not run out, and which side is", () => {
     const w = engaged({ south: 900 });
     runOut(w, "larboard");
-    expect(words(w, sail(w, 2), "GunsBear")).toEqual(["The Target bears to starboard, sir, and our guns are run out to larboard."]);
+    expect(words(w, sail(w, 2), "GunsBear")).toEqual(["Lieutenant of the main deck: The Target bears to starboard, sir, and our guns are run out to larboard."]);
   });
 
   it("is silent when the guns fire as they bear on that side: the guns say it", () => {
@@ -78,7 +78,7 @@ describe("the first lieutenant: she will bear", () => {
     her.u = 3; // crossing toward our beam
     const e = wait(w, 1);
     expect(of(e, "GunsBear")).toEqual([]);
-    expect(words(w, e, "WillBear")).toEqual([expect.stringMatching(/^She'll bear on our starboard side in (a minute|two minutes), sir, and those guns are not run out\.$/)]);
+    expect(words(w, e, "WillBear")).toEqual([expect.stringMatching(/^First lieutenant: She'll bear on our starboard side in (a minute|two minutes), sir, and those guns are not run out\.$/)]);
     expect(of(wait(w, 5), "WillBear")).toEqual([]);
   });
 });
@@ -90,7 +90,7 @@ describe("the lieutenant of the deck: what the heel does to his guns", () => {
     const w = engaged({ south: 900 });
     wait(w, 1);
     const e = wait(w, 1, undefined, (i) => (i === 0 ? [fired(3, 0)] : []));
-    expect(words(w, e, "LaidOff")).toEqual(["We're firing over her, sir: with this heel the starboard guns won't depress enough to bear on her hull."]);
+    expect(words(w, e, "LaidOff")).toEqual(["Lieutenant of the main deck: We're firing over her, sir: with this heel the starboard guns won't depress enough to bear on her hull."]);
     expect(of(wait(w, 1, undefined, (i) => (i === 0 ? [fired(3, 2)] : [])), "LaidOff").map((x) => x.data!.how)).toEqual(["short"]);
     expect(of(wait(w, 1, undefined, (i) => (i === 0 ? [fired(3, 2)] : [])), "LaidOff")).toEqual([]);
     wait(w, LAID_OFF_AGAIN);
@@ -117,7 +117,7 @@ describe("the officer of the watch: what can be seen of her", () => {
     const w = engaged({ south: 900 });
     wait(w, 1);
     target(w).ship.sails["fore-topsail"] = { stage: "set", reef: 0, lost: false, split: true, letFly: true };
-    expect(words(w, wait(w, 1), "HerSailsLetFly")).toEqual(["The Target's fore topsail is flying loose, sir: she has let fly the sheets."]);
+    expect(words(w, wait(w, 1), "HerSailsLetFly")).toEqual(["Officer of the watch: The Target's fore topsail is flying loose, sir: she has let fly the sheets."]);
     expect(of(wait(w, 5), "HerSailsLetFly")).toEqual([]);
   });
 
@@ -127,7 +127,7 @@ describe("the officer of the watch: what can be seen of her", () => {
     expect(of(wait(w, SLACK_WINDOW + 1, shots(2)), "HerFireSlackens")).toEqual([]);
     expect(of(wait(w, SLACK_WINDOW, shots(2)), "HerFireSlackens")).toEqual([]);
     const e = wait(w, SLACK_WINDOW, shots(0.5));
-    expect(words(w, e, "HerFireSlackens")).toEqual(["The Target's fire is slackening, sir."]);
+    expect(words(w, e, "HerFireSlackens")).toEqual(["Officer of the watch: The Target's fire is slackening, sir."]);
     expect(of(wait(w, SLACK_WINDOW, shots(0.25)), "HerFireSlackens")).toEqual([]);
   });
 

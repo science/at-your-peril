@@ -25,17 +25,17 @@ const task = (s: ReturnType<typeof withHoy>) => ours(s.clock.world).crew.task;
 describe("shiver the topsails", () => {
   it("spills all three, and fills them again at a word", () => {
     const s = withHoy(), trim = ours(s.clock.world).ship.trim;
-    expect(execute(s, "shiver the topsails")).toEqual(["Shiver the topsails, aye aye, sir."]);
+    expect(execute(s, "shiver the topsails")).toEqual(["Master: Shiver the topsails, aye aye, sir."]);
     expect([trim.fore.mode, trim.main.mode, trim.mizzen.mode]).toEqual(["luff", "luff", "luff"]);
     expect(trim.spanker.mode).toBe("auto");
-    expect(execute(s, "shiver the topsails")).toEqual(["The topsails are shivering already, sir."]);
-    expect(execute(s, "fill the topsails")).toEqual(["Fill the topsails, aye aye, sir."]);
+    expect(execute(s, "shiver the topsails")).toEqual(["Master: The topsails are shivering already, sir."]);
+    expect(execute(s, "fill the topsails")).toEqual(["Master: Fill the topsails, aye aye, sir."]);
     expect([trim.fore.mode, trim.main.mode, trim.mizzen.mode]).toEqual(["auto", "auto", "auto"]);
   });
   it("with one shivering already, the other two", () => {
     const s = withHoy(), trim = ours(s.clock.world).ship.trim;
     execute(s, "shiver the main topsail");
-    expect(execute(s, "shiver topsails")).toEqual(["Shiver the topsails, aye aye, sir."]);
+    expect(execute(s, "shiver topsails")).toEqual(["Master: Shiver the topsails, aye aye, sir."]);
     expect([trim.fore.mode, trim.main.mode, trim.mizzen.mode]).toEqual(["luff", "luff", "luff"]);
   });
 });
@@ -45,7 +45,7 @@ describe("the boarders asked after", () => {
     it(`"${line}" is no order to lay her aboard, nor boarders away`, () => {
       const s = withHoy();
       const out = execute(s, line);
-      expect(out).toEqual(["We're not at quarters, sir, and the boarders are mustered when the drum beats. Shall I beat to quarters?"]);
+      expect(out).toEqual(["First lieutenant: We're not at quarters, sir, and the boarders are mustered when the drum beats. Shall I beat to quarters?"]);
       expect(task(s)).toBeNull();
     });
   }
@@ -55,7 +55,7 @@ describe("the boarders asked after", () => {
     expect(w.officers.inquiry?.kind).toBe("to-quarters");
     sail(w, 30); // the question stands while the game runs
     expect(w.officers.inquiry?.kind).toBe("to-quarters");
-    expect(execute(s, "yes")[0]).toMatch(/^Beat to quarters, aye aye, sir/);
+    expect(execute(s, "yes")[0]).toMatch(/^First lieutenant: Beat to quarters, aye aye, sir/);
     expect(ours(w).quarters).not.toBeNull();
     expect(w.officers.inquiry).toBeNull();
   });
@@ -70,20 +70,20 @@ describe("the boarders asked after", () => {
     const s = withHoy(), w = s.clock.world;
     beatToQuarters(w);
     sail(w, CLEAR_FOR_ACTION - 200);
-    expect(execute(s, "muster the boarders")).toEqual(["The boarders will be mustered as she clears for action, sir: four minutes more."]);
+    expect(execute(s, "muster the boarders")).toEqual(["First lieutenant: The boarders will be mustered as she clears for action, sir: four minutes more."]);
   });
   it("cleared for action: they are mustered", () => {
     const s = withHoy(), w = s.clock.world;
     beatToQuarters(w);
     sail(w, CLEAR_FOR_ACTION + 5);
-    expect(execute(s, "stand by to board")).toEqual(["The boarders are mustered, sir."]);
+    expect(execute(s, "stand by to board")).toEqual(["First lieutenant: The boarders are mustered, sir."]);
   });
 });
 
 describe("the side of her named by the wind, and following her", () => {
   it("on her lee side: her starboard side here, the wind being north and her course east", () => {
     const s = withHoy();
-    expect(execute(s, "come alongside the hoy on her lee side")[0]).toMatch(/^Lay the hoy aboard, aye aye, sir\. I have the ship now, sir\. Larboard side to, on her starboard side: /);
+    expect(execute(s, "come alongside the hoy on her lee side")[0]).toMatch(/^Master: Lay the hoy aboard, aye aye, sir\. I have the ship now, sir\. Larboard side to, on her starboard side: /);
     const t = task(s);
     expect(t?.kind === "alongside" && t.side).toBe("starboard");
   });
@@ -95,7 +95,7 @@ describe("the side of her named by the wind, and following her", () => {
   });
   it("follow the hoy: the master keeps station two cables astern of her", () => {
     const s = withHoy();
-    expect(execute(s, "follow the hoy")[0]).toMatch(/^Keep station 2 cables astern of the hoy, aye aye, sir/);
+    expect(execute(s, "follow the hoy")[0]).toMatch(/^Master: Keep station 2 cables astern of the hoy, aye aye, sir/);
     const st = ours(s.clock.world).crew.station;
     expect(st?.late).toBeFalsy(); // the master cons her: no officer of the watch following her helm
   });
@@ -120,12 +120,12 @@ describe("slips of the pen", () => {
 
   it("the session takes the corrected line, and the answer names the order as he took it", () => {
     const s = withHoy();
-    expect(execute(s, "lay the hoy alonside")[0]).toMatch(/^Lay the hoy aboard, aye aye, sir\./);
+    expect(execute(s, "lay the hoy alonside")[0]).toMatch(/^Master: Lay the hoy aboard, aye aye, sir\./);
     expect(task(s)?.kind).toBe("alongside");
   });
   it("a deck order and a session command are corrected too", () => {
     const s = withHoy(), trim = ours(s.clock.world).ship.trim;
-    expect(execute(s, "shiver the topsials")).toEqual(["Shiver the topsails, aye aye, sir."]);
+    expect(execute(s, "shiver the topsials")).toEqual(["Master: Shiver the topsails, aye aye, sir."]);
     expect(trim.main.mode).toBe("luff");
     execute(s, "pause");
     expect(execute(s, "resme")).toEqual(execute(withHoy(), "resume"));

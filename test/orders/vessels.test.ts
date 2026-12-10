@@ -112,7 +112,7 @@ describe("ships touching ships", () => {
     const events = sail(w, 120, (t) => t.includes("CloseQuarters"));
     const cry = events.find((e) => e.type === "CloseQuarters");
     expect(cry?.data!.object).toBe("consort");
-    expect(describeEvent(cry!, w)).toMatch(/^Consort close aboard/);
+    expect(describeEvent(cry!, w)).toMatch(/^Officer of the watch: Consort close aboard/);
   });
 
   it("does not cry out for a ship she will pass well clear of", () => {

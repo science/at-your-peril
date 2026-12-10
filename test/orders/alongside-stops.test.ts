@@ -27,7 +27,7 @@ describe("touching a vessel that is not meant to be close", () => {
     const hits = touches(sail(w, 80));
     expect(hits.length).toBeGreaterThanOrEqual(3);
     expect(stops(hits)).toHaveLength(hits.length);
-    expect(describeEvent(hits[0]!, w)).toBe("The hoy has scraped down our larboard side, sir.");
+    expect(describeEvent(hits[0]!, w)).toBe("Officer of the watch: The hoy has scraped down our larboard side, sir.");
   });
 });
 
@@ -37,7 +37,7 @@ describe("touching a vessel meant to be close", () => {
     const hits = touches(sail(w, 40));
     expect(hits).toHaveLength(1);
     expect(hits[0]!.data).toMatchObject({ object: "hoy", meant: true, how: "gentle" });
-    expect(describeEvent(hits[0]!, w)).toBe("The hoy is against our larboard side, sir.");
+    expect(describeEvent(hits[0]!, w)).toBe("Officer of the watch: The hoy is against our larboard side, sir.");
     expect(isRoutine(hits[0]!)).toBe(true);
     expect(stops(hits)).toEqual([]);
     expect(stops(hits, "aggressive")).toHaveLength(1);
@@ -77,7 +77,7 @@ describe("touching a vessel meant to be close", () => {
     const hits = touches(sail(w, 60));
     expect(hits[0]!.data).toMatchObject({ meant: true, how: "hard" });
     expect(stops(hits).length).toBeGreaterThanOrEqual(1);
-    expect(describeEvent(hits[0]!, w)).toMatch(/^We've (struck|run down) the hoy/);
+    expect(describeEvent(hits[0]!, w)).toMatch(/^Officer of the watch: We've (struck|run down) the hoy/);
   });
 });
 
@@ -85,7 +85,7 @@ describe("the master's first figure for a vessel", () => {
   it("is a routine report: normal auto-pause runs on", () => {
     const w = edgingDown(0, true);
     const judged = sail(w, 90).find((e) => e.type === "VesselJudged")!;
-    expect(describeEvent(judged, w)).toMatch(/^I make the hoy /);
+    expect(describeEvent(judged, w)).toMatch(/^Master: I make the hoy /);
     expect(interrupts(judged, 1, "normal")).toBe(false);
     expect(interrupts(judged, 1, "aggressive")).toBe(true);
   });

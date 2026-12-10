@@ -148,7 +148,7 @@ describe("away the cutter", () => {
     const away = of(events, "BoatAway");
     expect(away).toHaveLength(1);
     expect(away[0]!.significance).toBe(1);
-    expect(eventText(away[0]!, w)).toBe("The cutter's away, sir.");
+    expect(eventText(away[0]!, w)).toBe("First lieutenant: The cutter's away, sir.");
     expect(boatsReport(w, () => "")).toBe("The cutter is away, standing on her course");
   });
 
@@ -181,7 +181,7 @@ describe("away the cutter", () => {
     const lying = of(events, "BoatLyingTo");
     expect(lying).toHaveLength(1);
     expect(lying[0]!.significance).toBe(2);
-    expect(eventText(lying[0]!, w)).toBe("The cutter has lowered her sails, sir: she lies to, waiting for our signal to come alongside and be hoisted in.");
+    expect(eventText(lying[0]!, w)).toBe("First lieutenant: The cutter has lowered her sails, sir: she lies to, waiting for our signal to come alongside and be hoisted in.");
     sail(w, 60);
     const boat = boatVessel(w)!;
     expect(Object.values(boat.ship.sails).some((s) => isSet(s))).toBe(false);
@@ -317,7 +317,7 @@ describe("recall the cutter", () => {
     const back = of(events, "BoatAlongside");
     expect(back).toHaveLength(1);
     expect(back[0]!.significance).toBe(2);
-    expect(eventText(back[0]!, w)).toBe("The cutter's alongside, sir, on her boat rope.");
+    expect(eventText(back[0]!, w)).toBe("First lieutenant: The cutter's alongside, sir, on her boat rope.");
     expect(boatAlongside(w)).toBe(FIRST_CUTTER);
     expect(officerOf(w)).toBeNull();
     expect(worldToBody(ours(w).ship, boatVessel(w)!.ship).y).toBeGreaterThan(0); // under the lee
@@ -403,7 +403,7 @@ describe("recall the cutter", () => {
     const told = of(events, "BoatStandingOff");
     expect(told).toHaveLength(1);
     expect(told[0]!.significance).toBe(2);
-    expect(eventText(told[0]!, w)).toBe("The cutter's standing by under our lee, sir: she'll not come alongside while we have this way on.");
+    expect(eventText(told[0]!, w)).toBe("First lieutenant: The cutter's standing by under our lee, sir: she'll not come alongside while we have this way on.");
     issueOrder(w, { kind: "heave-to" });
     sail(w, 1800, (t) => t.includes("BoatAlongside"));
     expect(boatAlongside(w)).toBe(FIRST_CUTTER);

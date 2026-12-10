@@ -56,7 +56,7 @@ describe("shorten sail and make more sail, under topsails", () => {
     const reef: OrderSpec = { kind: "handle-sail", work: "reef", sails: TOPSAILS, name: "the topsails" };
     expect(shift(w, "less")).toEqual({ specs: [reef] });
     const s = createSession(w, { autoPause: "off" });
-    expect(execute(s, "shorten sail")).toEqual(["Take a reef in the topsails, aye aye, sir."]);
+    expect(execute(s, "shorten sail")).toEqual(["Master: Take a reef in the topsails, aye aye, sir."]);
   });
 
   it("the topsails are reefed once, and every other sail stays as it was", () => {
@@ -67,7 +67,7 @@ describe("shorten sail and make more sail, under topsails", () => {
     expect(reefs(w)).toEqual([1, 1, 1]);
     expect(set(w)).toEqual(before);
     expect(o.status).toBe("completed");
-    expect(es.filter((e) => e.type === "OrderCompleted").map((e) => describeEvent(e, w))).toContain("Topsails reefed, sir.");
+    expect(es.filter((e) => e.type === "OrderCompleted").map((e) => describeEvent(e, w))).toContain("Master: Topsails reefed, sir.");
   });
 
   it("again takes the second reef; make more sail shakes one out, and says so", () => {
@@ -79,10 +79,10 @@ describe("shorten sail and make more sail, under topsails", () => {
     expect(reefs(w)).toEqual([2, 2, 2]);
     expect(shift(w, "more")).toEqual({ specs: [{ kind: "handle-sail", work: "shake-out", sails: TOPSAILS, name: "the topsails" }] });
     const s = createSession(w, { autoPause: "off" });
-    expect(execute(s, "make more sail")).toEqual(["Shake a reef out of the topsails, aye aye, sir."]);
+    expect(execute(s, "make more sail")).toEqual(["Master: Shake a reef out of the topsails, aye aye, sir."]);
     const es = sail(w, 1200);
     expect(reefs(w)).toEqual([1, 1, 1]);
-    expect(es.filter((e) => e.type === "OrderCompleted").map((e) => describeEvent(e, w))).toContain("A reef shaken out of the topsails, sir.");
+    expect(es.filter((e) => e.type === "OrderCompleted").map((e) => describeEvent(e, w))).toContain("Master: A reef shaken out of the topsails, sir.");
   });
 
   it("given twice running, the second reef is counted from the work in hand", () => {

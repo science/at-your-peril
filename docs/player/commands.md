@@ -61,7 +61,7 @@ them out, report back, and speak up when something needs your attention.
 The game waits when it starts: the clock begins with your first order (or resume). After that,
 time runs at x1 (real time) unless you speed it up, and the game pauses itself when something
 needs you. The call for orders looks like:
-  ⚑ Your orders, sir? (resume or next to stay the course; belay; or a new order)
+⚑ Officer of the watch: Your orders, sir? (resume or next to stay the course; belay; or a new order)
 
 A first voyage (npm run game, then 1 for the demo):
   status                      where she is, her heading, speed and the wind
@@ -259,9 +259,9 @@ More: docs/player/time.md
 Also found by: officer, answer, answers, reply, master, lieutenant, silence, questions, inquiry. The guide's page: [Officers and their questions](officers.md).
 
 ```text
-OFFICERS
+OFFICERS (every line said to you begins with who says it: "Master: Steady, sir: ESE.")
 
-  The master          sail (too much, too little, studding sails forward of the beam, headed,
+  The master         sail (too much, too little, studding sails forward of the beam, headed,
                       canvas flogging in a wind that will split it), a tack she will not
                       stay through (asked when you order it), a course she will not lie (asked
                       when you order it), lying in irons or stalled under your orders (he offers
@@ -275,7 +275,7 @@ OFFICERS
 
 An officer gives a matter a little time before he speaks (a gust is not a reason), then puts a
 question with a proposal, and the clock stops:
-  ⚑ Shall I take in the studding sails? (yes; no; or a new order)
+  ⚑ Master: Shall I take in the studding sails? (yes; no; or a new order)
 
 Your answer:
   yes | aye | make it so      he carries out his proposal as your order

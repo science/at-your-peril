@@ -47,7 +47,7 @@ describe("the signal midshipman, played through the REPL", () => {
     expect(has(log, asked)).toBe(true);
     const range = Math.hypot(boatVessel(w)!.ship.x - ours(w).ship.x, boatVessel(w)!.ship.y - ours(w).ship.y);
     expect(range).toBeGreaterThan(5 * CABLE);
-    expect(log[log.length - 1]).toBe("⚑ Shall we close her? (yes; no; or a new order)"); // the game has stopped for his question
+    expect(log[log.length - 1]).toBe("⚑ Signal midshipman: Shall we close her? (yes; no; or a new order)"); // the game has stopped for his question
 
     // 4. Yes: the master takes station two cables astern of her.
     const from = log.length;

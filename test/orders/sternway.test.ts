@@ -30,7 +30,7 @@ describe("the helm in sternway", () => {
     const said = events.filter((e) => e.type === "HelmAmidships");
     expect(said).toHaveLength(1);
     expect(said[0]!.significance).toBe(2);
-    expect(describeEvent(said[0]!, w)).toBe("She has sternway, sir: the helm is amidships.");
+    expect(describeEvent(said[0]!, w)).toBe("Master: She has sternway, sir: the helm is amidships.");
     const me = ours(w);
     expect(toKnots(me.ship.u)).toBeLessThan(-HELM_AMIDSHIPS_KN);
     expect(me.ship.rudderCmd).toBe(0);

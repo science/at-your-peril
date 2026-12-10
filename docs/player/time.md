@@ -50,7 +50,7 @@ Start the game with a setting: `npm start -- --autopause aggressive`, or `--no-a
 
 When the clock stops for you, the game asks for orders, marked with a flag:
 
-    ⚑ Your orders, sir? (resume or next to stay the course; belay; or a new order)
+    ⚑ Officer of the watch: Your orders, sir? (resume or next to stay the course; belay; or a new order)
 
 - `resume` carries on at the rate set; `next` jumps ahead. ("next" is offered only when the
   order in hand has a definite end.)

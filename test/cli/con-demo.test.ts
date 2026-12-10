@@ -58,14 +58,14 @@ describe("the con, played through the REPL", () => {
 
     // 2. Her course and her speed in one order: the master has the ship, and says so.
     const mine = log.length;
-    expect(say("match course and speed with the hoy")).toBe("Match the hoy's speed, aye aye, sir. And steer the hoy's course. I have the ship now, sir. I make her three and three quarters knots, steering W by N.");
+    expect(say("match course and speed with the hoy")).toBe("Master: Match the hoy's speed, aye aye, sir. And steer the hoy's course. I have the ship now, sir. I make her three and three quarters knots, steering W by N.");
     expect(until(() => lies().heads < 8, 200)).toBe(true);
     expect(lies().ahead).toBeLessThan(-10); // on her quarter
     expect(lies().off).toBeGreaterThan(8);
 
     // 3. Who has the ship, and what he intends.
-    expect(say("who has the ship?")).toBe("I have the ship, sir. I intend to steer the hoy's course and hold her speed with the sails.");
-    expect(say("what are your intentions?")).toBe("Sir, I intend to steer the hoy's course and hold her speed with the sails.");
+    expect(say("who has the ship?")).toBe("Master: I have the ship, sir. I intend to steer the hoy's course and hold her speed with the sails.");
+    expect(say("what are your intentions?")).toBe("Master: Sir, I intend to steer the hoy's course and hold her speed with the sails.");
     expect(say("status")).toMatch(/^Con: the master has the ship \(steer the hoy's course; hold the hoy's speed\)$/m);
 
     // 4. Two minutes at her speed. He holds it with sails spilled, by a step of his table: the god view's keeper line has it.
@@ -77,7 +77,7 @@ describe("the con, played through the REPL", () => {
     expect(Math.abs(kept.spill!.helm!)).toBeLessThanOrEqual(10);
 
     // 5. A knot over her, to come abreast. (He may warn that she comes up fast on the hoy: the captain says no.)
-    expect(say("give us a knot on her")).toMatch(/^A knot over the hoy's speed, aye aye, sir\./);
+    expect(say("give us a knot on her")).toMatch(/^Master: A knot over the hoy's speed, aye aye, sir\./);
     const from = lies().ahead, t0 = w.t;
     expect(until(() => { if (w.officers.inquiry) say("no"); return lies().ahead >= -5; }, 300)).toBe(true);
     expect(lies().kn).toBeGreaterThan(HER_KN + 0.5);
@@ -85,7 +85,7 @@ describe("the con, played through the REPL", () => {
     expect((lies().ahead - from) / (w.t - t0)).toBeGreaterThan(0.1); // m/s: she gained on her all the while
 
     // 6. Abreast: her speed again. He goes straight to the step for it; no distance is held, and she slides little.
-    expect(say("match her speed")).toMatch(/^Match the hoy's speed, aye aye, sir\./);
+    expect(say("match her speed")).toMatch(/^Master: Match the hoy's speed, aye aye, sir\./);
     run(w.t + 90); // the knot comes off
     const abreast = lies().ahead;
     const minutes = [1, 2, 3, 4, 5].map(() => { run(w.t + 60); if (w.officers.inquiry) say("no"); return lies(); });
@@ -99,6 +99,6 @@ describe("the con, played through the REPL", () => {
     expect(has(/I must (shorten|make) sail/, mine)).toBe(false);
     expect(has(/I cannot hold her/, mine)).toBe(false);
     expect(log.slice(mine).filter((l) => /struck the hoy hard|minutes added/i.test(l))).toEqual([]);
-    expect(say("who has the ship?")).toBe("I have the ship, sir. I intend to steer the hoy's course and hold her speed with the sails.");
+    expect(say("who has the ship?")).toBe("Master: I have the ship, sir. I intend to steer the hoy's course and hold her speed with the sails.");
   }, 120_000);
 });

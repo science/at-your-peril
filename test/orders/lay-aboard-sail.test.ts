@@ -37,7 +37,7 @@ describe("he makes the sail to come up with her", () => {
       const es = sail(w, 90);
       const said = told(es, "SailForSpeed");
       expect(said).toHaveLength(1);
-      expect(describeEvent(said[0]!, w)).toMatch(/^Making sail to come up with the hoy, sir: \w/);
+      expect(describeEvent(said[0]!, w)).toMatch(/^Master: Making sail to come up with the hoy, sir: \w/);
       expect(isRoutine(said[0]!)).toBe(true);
       expect(ours(w).crew.sails.target).not.toBeNull();
       expect(presetArea(ours(w).cls, ours(w).crew.sails.target!)).toBeGreaterThan(presetArea(ours(w).cls, "storm staysails"));
@@ -61,7 +61,7 @@ describe("he shortens sail not to overrun her", () => {
     const es = sail(w, 2400, (types) => types.includes("OrderCompleted"));
     const said = told(es, "SailForSpeed").filter((e) => e.data!.more === false);
     expect(said.length).toBeGreaterThan(0);
-    expect(describeEvent(said[0]!, w)).toMatch(/^Shortening sail not to overrun the hoy, sir: \w/);
+    expect(describeEvent(said[0]!, w)).toMatch(/^Master: Shortening sail not to overrun the hoy, sir: \w/);
     expect(canvas(w)).toBeLessThan(before);
     expect(o.status).toBe("completed");
     expect(told(es, "Struck").map((e) => e.data!.how)).not.toContain("hard");
@@ -74,7 +74,7 @@ describe("he shortens sail not to overrun her", () => {
     issueOrder(w, LAY);
     const said = told(sail(w, 900), "SpeedBeyond");
     expect(said).toHaveLength(1);
-    expect(describeEvent(said[0]!, w)).toBe("The hoy has the heels of us, sir, under all the sail she'll bear.");
+    expect(describeEvent(said[0]!, w)).toBe("Master: The hoy has the heels of us, sir, under all the sail she'll bear.");
   });
 });
 
@@ -102,8 +102,8 @@ describe("whose the sail is", () => {
 
   it("the answer says so, for an order and for a sail worked by hand", () => {
     for (const [line, answer] of [
-      ["make sail plain sail", "Aye aye, sir: plain sail. All hands to make sail. I leave off laying the hoy aboard: you have the ship, sir."],
-      ["shiver the main topsail", "Shiver the main topsail, aye aye, sir. I leave off laying the hoy aboard: you have the ship, sir."],
+      ["make sail plain sail", "Master: Aye aye, sir: plain sail. All hands to make sail. I leave off laying the hoy aboard: you have the ship, sir."],
+      ["shiver the main topsail", "Master: Shiver the main topsail, aye aye, sir. I leave off laying the hoy aboard: you have the ship, sir."],
     ] as const) {
       const s = createSession(astern({ preset: "topsails", windKn: 14, speedKn: 5, ahead: 300 }), { autoPause: "off" });
       execute(s, "lay the hoy aboard");

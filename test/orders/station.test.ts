@@ -77,9 +77,9 @@ describe("keep station, close, separate: the master cons", () => {
     expect(ours(w).order).toBe(o);
     const events = sail(w, 2400);
     const judged = events.find((e) => e.type === "VesselJudged")!;
-    expect(describeEvent(judged, w)).toMatch(/^I make the hoy four knots, sir, steering (east|E)/);
+    expect(describeEvent(judged, w)).toMatch(/^Master: I make the hoy four knots, sir, steering (east|E)/);
     const on = events.find((e) => e.type === "OnStation")!;
-    expect(describeEvent(on, w)).toBe("Closed to a cable of the hoy, sir.");
+    expect(describeEvent(on, w)).toBe("Master: Closed to a cable of the hoy, sir.");
     expect(o.status).toBe("active");
   });
 
@@ -151,17 +151,17 @@ describe("what the officers say, and what status shows", () => {
     const w = at(4 * CABLE, 0);
     issueOrder(w, keep("station", { at: { bearing: -135, range: CABLE } }));
     const e = (type: string, data: Record<string, unknown>) => describeEvent({ t: 0, type, significance: 1, data: { vessel: "hoy", ...data } }, w);
-    expect(e("OnStation", { mode: "station", range: 185 })).toBe("On station, sir: a cable on the hoy's larboard quarter.");
-    expect(e("OnStation", { mode: "separate", range: 555 })).toBe("Three cables off the hoy, sir.");
-    expect(e("VesselJudged", { speedKn: 0.25, course: 350 })).toBe("The hoy is making next to no way, sir.");
-    expect(e("VesselJudged", { speedKn: 3.5, course: 90 })).toMatch(/^I make the hoy three and a half knots, sir, steering /);
-    expect(e("SpeedBeyond", { why: "heels" })).toBe("The hoy has the heels of us, sir, under all the sail she'll bear.");
-    expect(e("SpeedBeyond", { why: "overrun" })).toBe("We'll overrun the hoy, sir, even with every sail spilled.");
+    expect(e("OnStation", { mode: "station", range: 185 })).toBe("Master: On station, sir: a cable on the hoy's larboard quarter.");
+    expect(e("OnStation", { mode: "separate", range: 555 })).toBe("Master: Three cables off the hoy, sir.");
+    expect(e("VesselJudged", { speedKn: 0.25, course: 350 })).toBe("Master: The hoy is making next to no way, sir.");
+    expect(e("VesselJudged", { speedKn: 3.5, course: 90 })).toMatch(/^Master: I make the hoy three and a half knots, sir, steering /);
+    expect(e("SpeedBeyond", { why: "heels" })).toBe("Master: The hoy has the heels of us, sir, under all the sail she'll bear.");
+    expect(e("SpeedBeyond", { why: "overrun" })).toBe("Master: We'll overrun the hoy, sir, even with every sail spilled.");
     // By his table's ladder (the-con.md, K5): the slowest he can hold her with the helm in balance, to the half knot above.
-    expect(e("SpeedBeyond", { why: "handy", leastKn: 2.66 })).toBe("We'll overrun the hoy, sir: I cannot hold her under three knots on this course and keep her handy.");
+    expect(e("SpeedBeyond", { why: "handy", leastKn: 2.66 })).toBe("Master: We'll overrun the hoy, sir: I cannot hold her under three knots on this course and keep her handy.");
     const own = (data: Record<string, unknown>) => describeEvent({ t: 0, type: "SpeedBeyond", significance: 2, data }, w);
-    expect(own({ why: "handy", leastKn: 3.9, kn: 2 })).toBe("I cannot hold her under four knots on this course and keep her handy, sir.");
-    expect(own({ why: "handy", leastKn: 2.2, kn: 1 })).toBe("I cannot hold her under two and a half knots on this course and keep her handy, sir.");
+    expect(own({ why: "handy", leastKn: 3.9, kn: 2 })).toBe("Master: I cannot hold her under four knots on this course and keep her handy, sir.");
+    expect(own({ why: "handy", leastKn: 2.2, kn: 1 })).toBe("Master: I cannot hold her under two and a half knots on this course and keep her handy, sir.");
   });
 
   it("a buoy is no vessel to keep station on", () => {

@@ -15,7 +15,7 @@ describe("replaying a journal", () => {
     const text = r.lines.join("\n");
     expect(text).toMatch(/^0 > sail the course$/m);
     expect(text).toMatch(/^95 > steer 240$/m);
-    expect(text).toMatch(/^95 > steer 240\n {6}Aye aye, sir\. The helm is yours, sir\.$/m);
+    expect(text).toMatch(/^95 > steer 240\n {6}Master: Aye aye, sir\. The helm is yours, sir\.$/m);
     // The clock's own commands are the journal's times already.
     expect(text).not.toMatch(/> x5|> quit/);
     // State every 30 s: heading, speed, sail, the orders in hand, and where she lies from the hoy.
@@ -37,7 +37,7 @@ describe("replaying a journal", () => {
     // Before every-order-understood, the model refused this; the stored refusal must not hide that it is read now.
     const reply = { kind: "no-order", message: "Begging your pardon, sir, that is not an order I can carry out from the quarterdeck." } as JournalRow["reply"];
     const r = replayJournal([row(0, "steer 240", { tier: "model", reply })], { every: 30 });
-    expect(r.lines.join("\n")).toMatch(/^0 > steer 240\n {6}Aye aye, sir\./m);
+    expect(r.lines.join("\n")).toMatch(/^0 > steer 240\n {6}Master: Aye aye, sir\./m);
   });
 
   it("lists what would have stopped the game in normal auto-pause, and runs on after the last line", () => {

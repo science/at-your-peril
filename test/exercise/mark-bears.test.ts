@@ -58,7 +58,7 @@ describe("the cask no longer bears", () => {
     const loaded = Object.values(gunsOf(ours(w)).state).filter((s) => s.fired && s.loaded).length;
     expect(loaded).toBeGreaterThan(0);
     expect(e[0]!.data).toMatchObject({ name: "the cask", guns: loaded });
-    expect(describeEvent(e[0]!, w)).toBe(`The cask no longer bears, sir: ${loaded === 22 ? "twenty-two" : loaded} guns have a round in them.`);
+    expect(describeEvent(e[0]!, w)).toBe(`First lieutenant: The cask no longer bears, sir: ${loaded === 22 ? "twenty-two" : loaded} guns have a round in them.`);
     expect(told(sail(w, 180))).toHaveLength(0); // once
   });
 
@@ -99,7 +99,7 @@ describe("a side fired out", () => {
     expect(larboard).toBeGreaterThan(0);
     expect(e[0]!.data).toMatchObject({ side: "starboard", other: "larboard", inOther: larboard });
     expect(Object.entries(st.state).filter(([id, s]) => id.includes("starboard") && (s.loaded || s.busy?.load))).toHaveLength(0);
-    expect(describeEvent(e[0]!, w)).toBe(`The starboard guns are out of powder, sir: each has fired its last round. The larboard guns have ${larboard === 22 ? "twenty-two" : larboard} rounds in them still.`);
+    expect(describeEvent(e[0]!, w)).toBe(`First lieutenant: The starboard guns are out of powder, sir: each has fired its last round. The larboard guns have ${larboard === 22 ? "twenty-two" : larboard} rounds in them still.`);
     expect(firedOut(sail(w, 120))).toHaveLength(0); // once
   });
 
@@ -111,7 +111,7 @@ describe("a side fired out", () => {
     st.powder!.told = "out";
     const e = firedOut(sail(w, 120));
     expect(e).toHaveLength(1);
-    expect(describeEvent(e[0]!, w)).toBe("The starboard guns are out of powder, sir: each has fired its last round.");
+    expect(describeEvent(e[0]!, w)).toBe("First lieutenant: The starboard guns are out of powder, sir: each has fired its last round.");
   });
 
   it("is not told while there is powder to serve", () => {

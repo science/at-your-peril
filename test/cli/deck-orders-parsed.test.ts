@@ -27,8 +27,8 @@ describe("the orders on deck, through the parser", () => {
   it("understands the user's three lines from the great-guns journal: the first lieutenant offers to run out the guns", () => {
     for (const line of ["fire greatguns on the cask as they bear", "fire on the cask as they bear", "tell the gunnery officer to fire on the cask as the guns bear"]) {
       const s = cleared();
-      expect(say(s, line), line).toBe("The guns are not run out, sir. Shall I run out the starboard guns?");
-      expect(say(s, "yes"), line).toMatch(/^Run out the starboard guns, aye aye, sir, and fire as they bear\./);
+      expect(say(s, line), line).toBe("First lieutenant: The guns are not run out, sir. Shall I run out the starboard guns?");
+      expect(say(s, "yes"), line).toMatch(/^First lieutenant: Run out the starboard guns, aye aye, sir, and fire as they bear\./);
       expect(gunsOf(ours(s.clock.world)).fire, line).toBe("as-they-bear");
     }
   });
@@ -37,7 +37,7 @@ describe("the orders on deck, through the parser", () => {
     const s = cleared();
     say(s, "run out the starboard guns");
     say(s, "wait 1");
-    expect(say(s, "fire greatguns on the cask as they bear")).toMatch(/^Fire as they bear, aye aye, sir\./);
+    expect(say(s, "fire greatguns on the cask as they bear")).toMatch(/^First lieutenant: Fire as they bear, aye aye, sir\./);
     expect(say(s, "status")).toMatch(/firing as they bear at the cask/);
   });
 
@@ -45,21 +45,21 @@ describe("the orders on deck, through the parser", () => {
     const s = cleared(), w = s.clock.world, me = ours(w).ship;
     addVessel(w, { id: "brig", cls: APOLLO, name: "the brig", preset: "bare poles", heading: me.heading, speedKn: 0, x: me.x + 900, y: me.y, weatherliness: F5_WEATHERLINESS });
     say(s, "run out the starboard guns");
-    expect(say(s, "fire on the brig as they bear")).toBe("We're laid on the cask, sir.");
+    expect(say(s, "fire on the brig as they bear")).toBe("First lieutenant: We're laid on the cask, sir.");
     expect(gunsOf(ours(w)).fire ?? null).toBeNull();
   });
 
   it("draws the charges and loads fresh: done already by clearing for action, refused before quarters, and done for a stale charge", () => {
     const s = createSession(SCENARIOS["great-guns"]!.create(1));
-    expect(say(s, "draw the charges and reload")).toBe("We're not at quarters, sir. The gunner draws the sea charges and loads fresh as she clears for action.");
+    expect(say(s, "draw the charges and reload")).toBe("First lieutenant: We're not at quarters, sir. The gunner draws the sea charges and loads fresh as she clears for action.");
     say(s, "beat to quarters");
-    expect(say(s, "reload with fresh powder")).toMatch(/^The gunner is drawing the sea charges as she clears for action, sir: \w+ minutes? more\.$/);
+    expect(say(s, "reload with fresh powder")).toMatch(/^First lieutenant: The gunner is drawing the sea charges as she clears for action, sir: \w+ minutes? more\.$/);
     for (let i = 0; i < 20 && !/cleared for action/.test(say(s, "status")); i++) say(s, "wait 2");
-    expect(say(s, "reload the guns with fresh powder")).toBe("All the guns are loaded with fresh powder already, sir.");
-    expect(say(s, "reload the starboard guns with fresh powder")).toBe("The starboard guns are loaded with fresh powder already, sir.");
+    expect(say(s, "reload the guns with fresh powder")).toBe("First lieutenant: All the guns are loaded with fresh powder already, sir.");
+    expect(say(s, "reload the starboard guns with fresh powder")).toBe("First lieutenant: The starboard guns are loaded with fresh powder already, sir.");
     const g = gunsOf(ours(s.clock.world)).state["upper-starboard-1"]!;
     g.loaded = { ...g.loaded!, fresh: false };
-    expect(say(s, "draw the stale charges and load fresh")).toMatch(/^Draw the charges and load fresh, aye aye, sir\. One gun to draw: they'll be loaded fresh in (a|\w+) minutes?\.$/);
+    expect(say(s, "draw the stale charges and load fresh")).toMatch(/^First lieutenant: Draw the charges and load fresh, aye aye, sir\. One gun to draw: they'll be loaded fresh in (a|\w+) minutes?\.$/);
     for (let i = 0; i < 10 && !g.loaded; i++) say(s, "wait 1");
     say(s, "wait 1");
     expect(g.loaded?.fresh).toBe(true);
@@ -75,6 +75,6 @@ describe("the orders on deck, through the parser", () => {
 
   it("reads stop firing as the guns' order, not a belay", () => {
     const s = cleared();
-    expect(say(s, "stop firing")).toBe("We're not firing, sir.");
+    expect(say(s, "stop firing")).toBe("First lieutenant: We're not firing, sir.");
   });
 });

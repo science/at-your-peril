@@ -112,7 +112,7 @@ describe("standing into danger", () => {
     expect(hit?.significance).toBe(3);
     expect(hit?.data).toMatchObject({ object: "7" });
     expect(Number(hit!.data!.inSeconds)).toBeLessThan(50);
-    expect(describeEvent(hit!, w)).toMatch(/^The Mewstone buoy close aboard, right ahead, sir!/);
+    expect(describeEvent(hit!, w)).toMatch(/^Officer of the watch: The Mewstone buoy close aboard, right ahead, sir!/);
   });
 
   it("'I know it, I mean to pass close': he does not warn again; the officer of the watch still cries out", () => {

@@ -54,10 +54,10 @@ describe("laying the sails aback, played through the REPL", () => {
     //    yards are backed when they are in, and when the way is off her every sail is left spilled.
     let from = log.length;
     expect(say(s, "lay all aback", log)).toBe(
-      "Lay all aback, aye aye, sir. Main and mizzen topsails aback, and spill the rest!\n"
+      "Master: Lay all aback, aye aye, sir. Main and mizzen topsails aback, and spill the rest!\n"
       + "Master: The topgallant masts will not stand it aback in this, sir. Shall I take in the royal and the topgallants first?");
     expect(mode("main")).toBe("luff");
-    expect(say(s, "yes", log)).toBe("Aye aye, sir: the royal and the topgallants first.");
+    expect(say(s, "yes", log)).toBe("Master: Aye aye, sir: the royal and the topgallants first.");
     until(s, () => has(/The way is off her, sir: every sail spilled\./, from), log, 4);
     expect(has(/The way is off her, sir: every sail spilled\./, from), log.slice(from).join("\n")).toBe(true);
     expect(me.ship.sails["main-topgallant"]!.stage).not.toBe("set");
@@ -65,7 +65,7 @@ describe("laying the sails aback, played through the REPL", () => {
     expect(Math.abs(speed())).toBeLessThan(1);
 
     // 3. Fill the sails: what was taken in is set again, and she gathers way.
-    expect(say(s, "fill the sails", log)).toMatch(/^Fill the sails, aye aye, sir\. Sheet home and hoist away!/);
+    expect(say(s, "fill the sails", log)).toMatch(/^Master: Fill the sails, aye aye, sir\. Sheet home and hoist away!/);
     say(s, "full and by", log);
     pass(s, 5, log);
     expect(speed()).toBeGreaterThan(4);
@@ -79,25 +79,25 @@ describe("laying the sails aback, played through the REPL", () => {
     expect(under).toBeGreaterThan(3);
     from = log.length;
     const t0 = world.t;
-    expect(say(s, "lay all aback", log)).toBe("Lay all aback, aye aye, sir. Main and mizzen topsails aback, and spill the rest!");
+    expect(say(s, "lay all aback", log)).toBe("Master: Lay all aback, aye aye, sir. Main and mizzen topsails aback, and spill the rest!");
     expect(mode("main")).toBe("aback");
     expect(mode("fore")).toBe("luff");
     until(s, () => has(/The way is off her, sir: every sail spilled\./, from), log, 3);
     expect(has(/The way is off her, sir: every sail spilled\./, from), log.slice(from).join("\n")).toBe(true);
     expect(world.t - t0).toBeLessThanOrEqual(100);
-    expect(say(s, "fill the sails", log)).toMatch(/^Fill the sails, aye aye, sir\./);
+    expect(say(s, "fill the sails", log)).toMatch(/^Master: Fill the sails, aye aye, sir\./);
     say(s, "full and by", log);
     pass(s, 6, log);
 
     // Two masts at a word, to slow her without stopping: the main and mizzen topsails aback, the
     // fore topsail and the headsails drawing. Filled again.
     const before = speed();
-    expect(say(s, "back the main and mizzen topsails", log)).toBe("Back the main and mizzen topsails, aye aye, sir.");
+    expect(say(s, "back the main and mizzen topsails", log)).toBe("Master: Back the main and mizzen topsails, aye aye, sir.");
     pass(s, 1.5, log);
     expect(before).toBeGreaterThanOrEqual(3);
     expect(speed()).toBeLessThanOrEqual(before - 1);
     expect(mode("fore")).toBe("auto");
-    expect(say(s, "fill the sails", log)).toMatch(/^Fill /);
+    expect(say(s, "fill the sails", log)).toMatch(/^Master: Fill /);
     pass(s, 4, log);
 
     // 5. With the wind on the quarter nothing will lie aback, one yard or all: the master says what would check her, and offers to round to.
@@ -121,10 +121,10 @@ describe("laying the sails aback, played through the REPL", () => {
     pass(s, 6, log);
     expect(speed()).toBeGreaterThan(4);
     expect(say(s, "stop her", log)).toBe(
-      "Lay all aback, aye aye, sir. Main and mizzen topsails aback, and spill the rest!\n"
+      "Master: Lay all aback, aye aye, sir. Main and mizzen topsails aback, and spill the rest!\n"
       + "Master: The topgallant masts will not stand it aback in this, sir. Shall I take in the royal and the topgallants first?");
     expect(mode("main")).toBe("luff");
-    expect(say(s, "no", log)).toBe("Aback at once, aye aye, sir.");
+    expect(say(s, "no", log)).toBe("Master: Aback at once, aye aye, sir.");
     expect(mode("main")).toBe("aback");
     expect(mode("mizzen")).toBe("aback");
     from = log.length;

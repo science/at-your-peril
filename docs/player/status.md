@@ -59,8 +59,8 @@ clock: paused, or the rate (x5), and the auto-pause setting. If you have silence
 
 Reports appear as things happen, stamped with ship's time:
 
-    [08:04] She's under plain sail, sir.
-    [08:12] The wind's hauling forward, sir: NE by E now.
+    [08:04] Master: She's under plain sail, sir.
+    [08:12] Master: The wind's hauling forward, sir: NE by E now.
 
 An officer's report starts with his office: `Master: ...`. While time is jumping ahead with
 `next` or `wait`, a progress report comes every 15 game minutes, saying how far she has gone and

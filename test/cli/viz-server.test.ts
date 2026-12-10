@@ -86,9 +86,9 @@ describe("the visualizer's live link", () => {
     await page.waitFor((m) => m.type === "hello");
     page.ws.send(JSON.stringify({ type: "command", line: "steer SW" }));
     const reply = await page.waitFor((m) => m.type === "log");
-    expect(reply.lines).toEqual(["> steer SW", "Aye aye, sir."]);
+    expect(reply.lines).toEqual(["> steer SW", "Master: Aye aye, sir."]);
     expect(ours(s.clock.world).order?.spec).toEqual({ kind: "steer", heading: 225 });
-    expect(heard).toEqual(["steer SW", "Aye aye, sir."]);
+    expect(heard).toEqual(["steer SW", "Master: Aye aye, sir."]);
     page.ws.close();
   });
 

@@ -24,6 +24,7 @@ import { countWords } from "../present/view.ts";
 import { SAFE_WAY, stoveChance } from "../crew/boats.ts";
 import { toKnots } from "../core/units.ts";
 import { figureWords, inquiryWords, knotsWords, NOTHING_ABACK, ROLE_NAMES } from "../present/text.ts";
+import { spokenAll, type Speaker } from "../present/speaker.ts";
 import { minutesWords, perceive, secondsWords } from "../present/view.ts";
 import { trackedVessel, vesselNames, watchFigure } from "../orders/tracked.ts";
 import { TRIM_GROUPS, type TrimGroupId } from "../ship/types.ts";
@@ -270,8 +271,25 @@ function fireAnswer(world: World, how: "as-they-bear" | "broadside", side?: GunS
   }
 }
 
-/** Carry out an order on deck and answer it (docs/design/every-order-understood.md, O3: read by the parser, answered here). */
+/**
+ * Who answers an order on deck: the master the sails and what the watch makes of a vessel, the signal
+ * midshipman the flags, the first lieutenant quarters, the guns, the boats, the grapnels and the boarders.
+ */
+function deckSpeaker(order: DeckIntent): Speaker {
+  if (order.kind === "make-of" || order.kind === "trim-sail") return "master";
+  if (order.kind === "signal") return "signal-midshipman";
+  return "first-lieutenant";
+}
+
+/**
+ * Carry out an order on deck and answer it (docs/design/every-order-understood.md, O3: read by the
+ * parser, answered here), each line with its speaker's name (another officer's line names him).
+ */
 export function carryOutDeck(world: World, order: DeckIntent): string[] {
+  return spokenAll(deckSpeaker(order), deckAnswer(world, order));
+}
+
+function deckAnswer(world: World, order: DeckIntent): string[] {
   if (order.kind === "make-of") return [makeOf(world, order.vessel)];
   // Our own boat is not grappled: she comes to us (recalling-the-boat.md, R7).
   if (order.kind === "grapple" && order.boat) return [offerRecall(world, order.boat, "own-boat") ? lieutenantAsks(world) : OWN_BOAT];

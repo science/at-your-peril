@@ -28,6 +28,7 @@ import { isSet, presetSet, resolvePreset } from "../ship/ship.ts";
 import { ROLE_OF } from "../orders/lieutenant.ts";
 import { ours } from "../orders/world.ts";
 import { relativeBearing } from "../core/relative.ts";
+import { eventSpeaker, ROLE_NAMES, spoken } from "./speaker.ts";
 
 /** The master, when a yard is ordered aback with the wind abaft the beam: what will not serve, and what would. */
 export const NOTHING_ABACK = "Nothing will lie aback with the wind abaft the beam, sir: to check her way we must shorten sail, or come to the wind.";
@@ -102,7 +103,6 @@ const CALLS: Record<string, string> = {
 
 const pick = (t: number, variants: string[]) => variants[Math.floor(t / 0.5) % variants.length]!;
 
-/** The call or report for an event, or null for events that go unremarked. */
 /** The officer's report of an order done (null where other reports cover it, as for a route). */
 function orderDone(e: GameEvent, world: World): string | null {
   const d = e.data ?? {};
@@ -197,7 +197,13 @@ function broadsideFallWords(f: SalvoFall): string {
   return trained ? `${head("fair for range")} They're to ${trained}.` : head("fair on her");
 }
 
+/** The report of an event, or null for events that go unremarked, with its speaker's name first (speaker.ts). */
 export function describeEvent(e: GameEvent, world: World): string | null {
+  const words = eventWords(e, world);
+  return words === null ? null : spoken(eventSpeaker(e, world), words);
+}
+
+function eventWords(e: GameEvent, world: World): string | null {
   const d = e.data ?? {};
   switch (e.type) {
     case "ManoeuvrePhase": {
@@ -569,10 +575,7 @@ export const FINDING_NAMES: Record<FindingKind, string> = {
   stalled: "lying stalled", griping: "griping up", "cannot-lie": "a course she will not lie",
 };
 
-export const ROLE_NAMES: Record<OfficerRole, string> = {
-  master: "Master", "officer-of-the-watch": "Officer of the watch", "first-lieutenant": "First lieutenant",
-  "signal-midshipman": "Signal midshipman", lookout: "Lookout",
-};
+export { ROLE_NAMES };
 
 /** The signal midshipman's answer to "what was her signal?" (midshipman.ts, `lastSignal`). */
 export function lastSignalWords(ls: LastSignal): string {

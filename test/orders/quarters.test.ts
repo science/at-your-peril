@@ -44,7 +44,7 @@ describe("beating to quarters", () => {
 
   it("is reported by the first lieutenant", async () => {
     const { describeEvent } = await import("../../src/present/text.ts");
-    expect(describeEvent({ t: 600, type: "ClearedForAction", significance: 1 }, frigateAtSea())).toBe("Cleared for action, sir.");
+    expect(describeEvent({ t: 600, type: "ClearedForAction", significance: 1 }, frigateAtSea())).toBe("First lieutenant: Cleared for action, sir.");
   });
 });
 

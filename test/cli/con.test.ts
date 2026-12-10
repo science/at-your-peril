@@ -80,19 +80,19 @@ describe("who has the helm and the sails", () => {
 describe("the master says so when it changes hands", () => {
   it("in the reply to the order that caused it, and not when no holder changes", () => {
     const s = hoy();
-    expect(execute(s, "set all sail she'll bear")).toEqual(["Aye aye, sir. I'll carry all the sail she'll bear, and shift it as the wind serves. I have the sails, sir."]);
-    expect(execute(s, "set course 240")).toEqual(["Aye aye, sir."]);
-    expect(execute(s, "set topsails")).toEqual(["Aye aye, sir: topsails. All hands to shorten sail. The sails are yours, sir."]);
+    expect(execute(s, "set all sail she'll bear")).toEqual(["Master: Aye aye, sir. I'll carry all the sail she'll bear, and shift it as the wind serves. I have the sails, sir."]);
+    expect(execute(s, "set course 240")).toEqual(["Master: Aye aye, sir."]);
+    expect(execute(s, "set topsails")).toEqual(["Master: Aye aye, sir: topsails. All hands to shorten sail. The sails are yours, sir."]);
     run(s, 600);
-    expect(execute(s, "match speed with the hoy")).toEqual(["Match the hoy's speed, aye aye, sir. I have the sails, sir. I make her four knots, steering W by N."]);
+    expect(execute(s, "match speed with the hoy")).toEqual(["Master: Match the hoy's speed, aye aye, sir. I have the sails, sir. I make her four knots, steering W by N."]);
     // He takes the helm as well: the ship is his, and he says what he means to do with her.
-    expect(execute(s, "match course with the hoy")).toEqual(["Steer the hoy's course, aye aye, sir. I have the ship now, sir. I intend to steer the hoy's course and hold her speed with the sails."]);
-    expect(execute(s, "larboard 4")).toEqual(["Aye aye, sir. I leave off steering the hoy's course: the helm is yours, sir; I keep the sails."]);
+    expect(execute(s, "match course with the hoy")).toEqual(["Master: Steer the hoy's course, aye aye, sir. I have the ship now, sir. I intend to steer the hoy's course and hold her speed with the sails."]);
+    expect(execute(s, "larboard 4")).toEqual(["Master: Aye aye, sir. I leave off steering the hoy's course: the helm is yours, sir; I keep the sails."]);
     // From one piece of his sail work to another: no holder changes.
-    expect(execute(s, "make five knots")).toEqual(["Make five knots, aye aye, sir. I leave off matching the hoy's speed."]);
-    expect(execute(s, "keep station a cable astern of the hoy")).toEqual(["Keep station a cable astern of the hoy, aye aye, sir. I have the ship now, sir."]);
-    expect(execute(s, "set course 270")).toEqual(["Aye aye, sir. I leave off keeping station on the hoy: you have the ship, sir."]);
-    expect(execute(s, "lay the hoy aboard")[0]).toMatch(/^Lay the hoy aboard, aye aye, sir\. I have the ship now, sir\. Her weather side: /);
+    expect(execute(s, "make five knots")).toEqual(["Master: Make five knots, aye aye, sir. I leave off matching the hoy's speed."]);
+    expect(execute(s, "keep station a cable astern of the hoy")).toEqual(["Master: Keep station a cable astern of the hoy, aye aye, sir. I have the ship now, sir."]);
+    expect(execute(s, "set course 270")).toEqual(["Master: Aye aye, sir. I leave off keeping station on the hoy: you have the ship, sir."]);
+    expect(execute(s, "lay the hoy aboard")[0]).toMatch(/^Master: Lay the hoy aboard, aye aye, sir\. I have the ship now, sir\. Her weather side: /);
   });
 
   it("taking the ship is said after an order read back, and at the end of any other reply", () => {
@@ -101,9 +101,9 @@ describe("the master says so when it changes hands", () => {
     execute(s, "set topsails");
     run(s, 600);
     // Both at once: the orders read back are the whole of it.
-    expect(execute(s, "match course and speed with the hoy")).toEqual(["Match the hoy's speed, aye aye, sir. And steer the hoy's course. I have the ship now, sir. I make her four knots, steering W by N."]);
+    expect(execute(s, "match course and speed with the hoy")).toEqual(["Master: Match the hoy's speed, aye aye, sir. And steer the hoy's course. I have the ship now, sir. I make her four knots, steering W by N."]);
     execute(s, "set topsails");
-    expect(execute(s, "set all sail she'll bear")).toEqual(["Aye aye, sir. I'll carry all the sail she'll bear, and shift it as the wind serves. I have the ship now, sir. I intend to steer the hoy's course and carry all the sail she will bear."]);
+    expect(execute(s, "set all sail she'll bear")).toEqual(["Master: Aye aye, sir. I'll carry all the sail she'll bear, and shift it as the wind serves. I have the ship now, sir. I intend to steer the hoy's course and carry all the sail she will bear."]);
     expect(execute(s, "belay carrying sail")[0]).toMatch(/The sails are yours, sir; I keep the helm\.$/);
   });
 
@@ -138,12 +138,12 @@ describe("the captain asks", () => {
     const s = hoy();
     execute(s, "set course 240");
     execute(s, "set topsails");
-    expect(execute(s, "who has the helm?")).toEqual(["You have the ship, sir. Your orders stand: steer SW by W; topsails."]);
+    expect(execute(s, "who has the helm?")).toEqual(["Master: You have the ship, sir. Your orders stand: steer SW by W; topsails."]);
     run(s, 600);
     execute(s, "match speed with the hoy");
-    expect(execute(s, "who has the con")).toEqual(["The helm is yours, sir; I have the sails. I intend to hold the hoy's speed with the sails."]);
+    expect(execute(s, "who has the con")).toEqual(["Master: The helm is yours, sir; I have the sails. I intend to hold the hoy's speed with the sails."]);
     execute(s, "match course with the hoy");
-    expect(execute(s, "who has the ship?")).toEqual(["I have the ship, sir. I intend to steer the hoy's course and hold her speed with the sails."]);
+    expect(execute(s, "who has the ship?")).toEqual(["Master: I have the ship, sir. I intend to steer the hoy's course and hold her speed with the sails."]);
   });
 
   it("the status report says it in a line", () => {
@@ -161,16 +161,16 @@ describe("the captain asks", () => {
   it("what the master intends", () => {
     const s = hoy();
     execute(s, "set course 240");
-    expect(execute(s, "master, what are your intentions?")).toEqual(["I have no intentions of my own, sir: you have the ship. Your orders stand: steer SW by W."]);
+    expect(execute(s, "master, what are your intentions?")).toEqual(["Master: I have no intentions of my own, sir: you have the ship. Your orders stand: steer SW by W."]);
     execute(s, "set topsails");
     run(s, 600);
     execute(s, "give us a knot on the hoy");
-    expect(execute(s, "what do you intend")).toEqual(["Sir, I intend to hold a knot over the hoy's speed with the sails. The helm is yours."]);
+    expect(execute(s, "what do you intend")).toEqual(["Master: Sir, I intend to hold a knot over the hoy's speed with the sails. The helm is yours."]);
     execute(s, "make five knots");
-    expect(execute(s, "what are your intentions")).toEqual(["Sir, I intend to hold five knots with the sails. The helm is yours."]);
+    expect(execute(s, "what are your intentions")).toEqual(["Master: Sir, I intend to hold five knots with the sails. The helm is yours."]);
     execute(s, "keep station a cable astern of the hoy");
-    expect(execute(s, "your intentions, master?")).toEqual(["Sir, I intend to keep station a cable astern of the hoy."]);
+    expect(execute(s, "your intentions, master?")).toEqual(["Master: Sir, I intend to keep station a cable astern of the hoy."]);
     execute(s, "lay the hoy aboard");
-    expect(execute(s, "what are you about, master")[0]).toMatch(/^Sir, I intend to .*lay her aboard\.$/);
+    expect(execute(s, "what are you about, master")[0]).toMatch(/^Master: Sir, I intend to .*lay her aboard\.$/);
   });
 });

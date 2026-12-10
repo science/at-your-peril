@@ -48,7 +48,7 @@ describe("match her speed from bare poles at 2.3 knots", () => {
     const judged = r.events.find((e) => e.type === "VesselJudged")!;
     expect(sailFor(r)).toEqual([{ preset: "topsails", more: true, after: judged.t - r.t0 }]);
     const said = r.events.find((e) => e.type === "SailForSpeed")!;
-    expect(describeEvent(said, r.w)).toBe("I must make sail to keep pace with the hoy, sir: topsails.");
+    expect(describeEvent(said, r.w)).toBe("Master: I must make sail to keep pace with the hoy, sir: topsails.");
     expect(isRoutine(said)).toBe(true);
   });
 
@@ -99,7 +99,7 @@ describe("match her speed with plain sail being made, at 4.4 knots", () => {
     expect(ours(r.w).crew.sails.target).toBe("plain sail");
     r.until(90);
     expect(sailFor(r)).toEqual([{ preset: "topsails", more: false, after: expect.any(Number) }]);
-    expect(describeEvent(r.events.find((e) => e.type === "SailForSpeed")!, r.w)).toBe("I must shorten sail not to overrun the hoy, sir: topsails.");
+    expect(describeEvent(r.events.find((e) => e.type === "SailForSpeed")!, r.w)).toBe("Master: I must shorten sail not to overrun the hoy, sir: topsails.");
     expect(ours(r.w).crew.sails.target).toBe("topsails");
   });
 

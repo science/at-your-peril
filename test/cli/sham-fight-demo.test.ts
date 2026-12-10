@@ -51,7 +51,7 @@ describe("the sham fight, played through the REPL", () => {
     expect(say(s, "run out your guns", log).join("\n")).toMatch(/aye aye/i);
     const ranOut = log.length;
     until(s, "next 1", () => has(log, /guns bear, sir/, ranOut), log, 70);
-    expect(has(log, /^(\[[\d:]+\] )?(Starboard|Larboard) guns bear, sir\.$/, ranOut)).toBe(true);
+    expect(has(log, /^(\[[\d:]+\] )?Lieutenant of the main deck: (Starboard|Larboard) guns bear, sir\.$/, ranOut)).toBe(true);
     expect(say(s, "fire as they bear", log).join("\n")).toMatch(/aye aye/i);
 
     // 4. The fight: our umpire's view of our fire on her, and her umpire's rulings on us through ours.

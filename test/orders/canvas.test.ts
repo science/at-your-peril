@@ -17,7 +17,7 @@ describe("a sail split at sea", () => {
     expect(split?.significance).toBe(3);
     expect(split?.data?.sail).toBeDefined();
     const said = describeEvent(split!, world);
-    expect(said).toMatch(/^The .+ has split, sir!$/);
+    expect(said).toMatch(/^Master: The .+ has split, sir!$/);
   });
 
   it("is not set again: the crew drops a job to set it, and furls what is left of it", () => {

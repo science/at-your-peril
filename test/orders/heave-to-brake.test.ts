@@ -65,7 +65,7 @@ describe("heaving to brakes hard", () => {
     const r = heaveTo(60, 19, "plain sail");
     const said = r.events.filter((e) => e.type === "TakenInToBack");
     expect(said).toHaveLength(1);
-    expect(describeEvent(said[0]!, r.w)).toBe("Topgallants in before we back her, sir.");
+    expect(describeEvent(said[0]!, r.w)).toBe("Master: Topgallants in before we back her, sir.");
     for (const id of ["main-topgallant", "mizzen-topgallant", "main-course", "fore-course"]) expect(r.me.ship.sails[id]!.stage, id).not.toBe("set");
     for (const [id, s] of Object.entries(r.most)) expect(s, id).toBeLessThanOrEqual(1);
     expect(r.events.some((e) => e.type === "SparCarriedAway")).toBe(false);
@@ -100,7 +100,7 @@ describe("heaving to brakes hard", () => {
     expect(events.some((e) => e.type === "TakenInToBack")).toBe(false);
     const said = events.filter((e) => e.type === "BackedAtOnce");
     expect(said).toHaveLength(1);
-    expect(describeEvent(said[0]!, w)).toBe("No time to shorten sail, sir: aback as she is!");
+    expect(describeEvent(said[0]!, w)).toBe("Master: No time to shorten sail, sir: aback as she is!");
     expect(me.crew.manoeuvre).toMatchObject({ kind: "heave-to", atOnce: true });
   });
 

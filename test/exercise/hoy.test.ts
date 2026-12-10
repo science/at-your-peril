@@ -84,7 +84,7 @@ describe("the hoy, as the officers report her", () => {
     issueOrder(w, { kind: "sail-course" });
     let said: string | null = null;
     for (let i = 0; i < 1800 && !said; i++) for (const e of stepWorld(w)) if (e.type === "QuarrySlipped") said = describeEvent(e, w);
-    expect(said).toMatch(/^The hoy has slipped her buoy, sir, and is making sail\. She bears away to the [A-Z]+/);
+    expect(said).toMatch(/^Master: The hoy has slipped her buoy, sir, and is making sail\. She bears away to the [A-Z]+/);
   });
 });
 
@@ -144,10 +144,10 @@ describe("the blows, as the officers report them", () => {
     const { describeEvent } = await import("../../src/present/text.ts");
     const w = createTrial("hoy", 1, { par: false });
     const ev = (type: string, data: Record<string, unknown>) => describeEvent({ t: 0, type, significance: 2, data }, w);
-    expect(ev("Struck", { object: "hoy", how: "hard", speedKn: 3 })).toBe("We've struck the hoy hard, sir!");
-    expect(ev("PenaltyTaken", { object: "hoy", seconds: 900 })).toBe("Fifteen minutes added for striking the hoy, sir.");
-    expect(ev("PenaltyTaken", { object: "buoy", seconds: 900 })).toBe("Fifteen minutes added for touching the hoy's buoy, sir.");
-    expect(ev("Struck", { object: "hoy", how: "firm", speedKn: 1 })).toMatch(/^We've come against the hoy, sir/);
-    expect(ev("Struck", { object: "hoy", how: "gentle", speedKn: 0.3 })).toBe("We're touching the hoy, sir: gently.");
+    expect(ev("Struck", { object: "hoy", how: "hard", speedKn: 3 })).toBe("Officer of the watch: We've struck the hoy hard, sir!");
+    expect(ev("PenaltyTaken", { object: "hoy", seconds: 900 })).toBe("Master: Fifteen minutes added for striking the hoy, sir.");
+    expect(ev("PenaltyTaken", { object: "buoy", seconds: 900 })).toBe("Master: Fifteen minutes added for touching the hoy's buoy, sir.");
+    expect(ev("Struck", { object: "hoy", how: "firm", speedKn: 1 })).toMatch(/^Officer of the watch: We've come against the hoy, sir/);
+    expect(ev("Struck", { object: "hoy", how: "gentle", speedKn: 0.3 })).toBe("Officer of the watch: We're touching the hoy, sir: gently.");
   });
 });
