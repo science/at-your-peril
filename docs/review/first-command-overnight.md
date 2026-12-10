@@ -124,6 +124,19 @@ that there is something to play and react to; nothing here closes a decision in 
   playable state overnight; the tests were written after, against the behaviour played through.
   They pass, but they were never seen red.
 
+### 5. Played through to the end, and what that mended
+
+A scripted game (French colours, quarters, closing the gun-brig, our colours at 8 cables, then
+keeping station on her beam half a cable off) beat the gun-brig in about 20 minutes and the
+lugger in about 15 more, with a quarter of the sloop's powder left. Close in, the carronades
+tell. On the way:
+
+- **The guns went on firing into a struck escort.** In the sham fight the trial's end stops them.
+  Now an escort ruled beaten has the guns laid on her ceased and unlaid at once.
+- **A struck escort sailed on,** and the master's "close her" order dragged the sloop miles to
+  the east, away from her own struck merchants, which the fog then took. A struck escort now lies
+  to under bare poles, and is a prize, taken as a merchant is.
+
 ## Questions for the user
 
 1. **The gun-brig's guns.** Twelve French long 6-pounders (what is built), or no. 93's own ten
@@ -146,9 +159,10 @@ that there is something to play and react to; nothing here closes a decision in 
 6. **The umpire speaks in a real fight** ("Umpire: Our foremast ruled wounded"). The plan's G1
    (real damage) replaces the rulings; until then, should these lines be the gunner's and the
    carpenter's, without "ruled"?
-7. **Par:** both escorts beaten and one merchant taken (as you wrote). The sloop's carronades
-   against the gun-brig's long sixes make the escorts hard: in my plays the gun-brig hurt the
-   sloop more than she was hurt. Keep par there, or start at "one escort and one merchant"?
+7. **Par:** both escorts beaten and one merchant taken (as you wrote). Chased from astern at
+   range, the gun-brig's long sixes hurt the sloop more than she was hurt. Laid alongside at half
+   a cable, the carronades beat both escorts within the hour. Par looks reachable by a player who
+   closes; is that the lesson you want the level to teach?
 
 ## Issues found
 

@@ -79,7 +79,8 @@ with the way off the sloop, for a minute: the boat is sent and a prize crew put 
 (The boat itself is not yet drawn.)
 
 An escort strikes when the umpires' rulings say she is beaten, as in the sham fight
-([The great guns](gunnery.md)). Her colours come down.
+([The great guns](gunnery.md)). Her colours come down, your guns cease firing on her, and she
+lies to under bare poles: she is a prize, taken in the same way as a merchant.
 
 To lay the guns on a vessel, name her: `fire at the Vigilante as they bear`. With none named and
 none laid on, the first lieutenant asks which.
@@ -98,7 +99,7 @@ with the Admiral's answer. Par is both escorts beaten and one merchant taken.
 - **Belief** is a few coded rules by distance and colours, not yet what each master can see by
   the captain's view (fog, haze, the masthead).
 - **Possession** stands in for the boat: lying by her for a minute is enough.
-- `status` ends with the count: prizes taken and struck, escorts struck, and the time until the
-  evening fog.
+- `status` ends with the count: prizes taken, vessels struck and not yet boarded, escorts
+  struck, and the time until the evening fog.
 - **Damage** is the sham fight's umpires' rulings, spoken by "the umpire", on real shot.
 - The seed changes the wind and the escorts' characters, but not where the French lie.

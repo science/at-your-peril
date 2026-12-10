@@ -101,7 +101,8 @@ const listed = (xs: string[]) => (xs.length <= 1 ? xs.join("") : `${xs.slice(0, 
 export function convoyStatus(w: World): string {
   const c = w.convoy!, n = convoyCount(w);
   const left = Math.max(0, c.endsAt - w.t), h = Math.floor(left / 3600), m = Math.floor((left % 3600) / 60);
-  const prizes = [n.taken ? `${count(n.taken, "prize")} taken` : "", n.struck ? `${count(n.struck, "merchant")} struck, not yet boarded` : ""].filter(Boolean).join(", ") || "no prizes";
+  const taken = c.vessels.filter((x) => x.state === "taken").length, struck = c.vessels.filter((x) => x.state === "struck").length;
+  const prizes = [taken ? `${count(taken, "prize")} taken` : "", struck ? `${count(struck, "vessel")} struck, not yet boarded` : ""].filter(Boolean).join(", ") || "no prizes";
   const day = c.ended ? "the day is done" : `${h ? `${h} h ` : ""}${m} min until the evening fog`;
   return `The convoy: ${prizes}; ${n.escortsBeaten} of ${n.escorts} escorts struck; ${day}.`;
 }

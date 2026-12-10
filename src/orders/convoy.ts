@@ -19,7 +19,8 @@ import { norm180 } from "../core/angles.ts";
 import { CABLE, KNOT, NAUTICAL_MILE } from "../core/units.ts";
 import { captainOf } from "./captain.ts";
 import { colours, falseColours, nationOf, showColours } from "./colours.ts";
-import { issuePowder } from "./guns.ts";
+import { gunsOf, issuePowder } from "./guns.ts";
+import { ceaseFiring, setGunTarget } from "./firing.ts";
 import { issueOrder } from "./orders.ts";
 import { beatToQuarters } from "./quarters.ts";
 import type { GameEvent } from "./types.ts";
@@ -162,6 +163,20 @@ export function stepConvoy(w: World, events: readonly GameEvent[]): GameEvent[] 
     if (fired && range <= HEARD) knowEnemy(w, cv, v, "a gun", out);
     if (cv.role === "merchant" && cv.state !== "struck" && cv.state !== "taken" && cv.state !== "escaped" && near(v)) strike(w, cv, v, "fired on", out);
   }
+  // An escort beaten: her colours come down, and our guns cease firing on her, at once (the umpires'
+  // ruling stands in for real harm, G1). Firing on in a sham fight is stopped by the trial's end; here, by this.
+  for (const cv of c.vessels.filter((x) => x.role === "escort")) {
+    const v = vesselOf(w, cv.id);
+    if (!v?.rulings?.beaten) continue;
+    // Struck: her colours down, and she lies to, a prize to be taken possession of like a merchant.
+    if (cv.state === undefined) {
+      cv.state = "struck";
+      cv.byUsSince = null;
+      showColours(v, "none");
+      issueOrder(w, { kind: "make-sail", preset: "bare poles" }, v);
+    }
+    if (gunsOf(us).target === v.id) { ceaseFiring(w, us); setGunTarget(w, null, us); }
+  }
   if (w.t + 1e-9 < c.nextLook) return out;
   c.nextLook = w.t + LOOK_EVERY;
   const flying = colours(us), british = flying === nationOf(us);
@@ -173,7 +188,7 @@ export function stepConvoy(w: World, events: readonly GameEvent[]): GameEvent[] 
       if (british && range <= COLOURS_READ) knowEnemy(w, cv, v, "colours", out);
       else if (range <= (flying === null ? SEEN_THROUGH_NONE : cv.role === "merchant" ? SEEN_THROUGH_MERCHANT : SEEN_THROUGH)) knowEnemy(w, cv, v, "seen through", out);
     }
-    if (cv.role === "escort") continue;
+    if (cv.role === "escort" && cv.state !== "struck") continue;
     switch (cv.state) {
       case "lying-to":
       case "in-company":
@@ -211,11 +226,6 @@ export function stepConvoy(w: World, events: readonly GameEvent[]): GameEvent[] 
     }
     // Overhauled and under the sloop's guns, a merchant that knows her an enemy strikes.
     if (cv.believes === "enemy" && (cv.state === "running" || cv.state === "closing" || cv.state === "lying-to" || cv.state === "in-company") && range <= STRIKE_RANGE) strike(w, cv, v, "under our guns", out);
-  }
-  // The escorts beaten: their colours come down (the umpires' ruling stands in for real harm, G1).
-  for (const cv of c.vessels.filter((x) => x.role === "escort")) {
-    const v = vesselOf(w, cv.id);
-    if (v?.rulings?.beaten && colours(v) !== null) showColours(v, "none");
   }
   const n = convoyCount(w);
   const merchantsDone = c.vessels.filter((x) => x.role === "merchant").every((x) => x.state === "taken" || x.state === "escaped");

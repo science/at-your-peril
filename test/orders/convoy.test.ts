@@ -7,6 +7,7 @@
 import { describe, expect, it } from "vitest";
 import { CABLE, KNOT, NAUTICAL_MILE } from "../../src/core/units.ts";
 import { captainOf } from "../../src/orders/captain.ts";
+import { gunTarget, setGunTarget } from "../../src/orders/firing.ts";
 import { colours, showColours } from "../../src/orders/colours.ts";
 import {
   COLOURS_READ, convoyCount, LOOK_EVERY, parMet, POSSESSION, POSSESSION_TIME, SEEN_THROUGH, SEEN_THROUGH_MERCHANT, STRIKE_RANGE, stepConvoy,
@@ -168,6 +169,36 @@ describe("the merchants", () => {
     expect(cv(w, "marie-jeanne").state).toBe("taken");
     expect(types(out)).toContain("PrizeTaken");
     expect(convoyCount(w).taken).toBe(1);
+  });
+});
+
+describe("an escort beaten", () => {
+  it("her colours come down at once, and our guns, laid on her, are no longer laid on her", () => {
+    const w = createFirstCommand(1);
+    setGunTarget(w, "vigilante");
+    const v = vessel(w, "vigilante");
+    v.rulings = { ...(v.rulings ?? {}), beaten: { t: 0, why: "men" } } as Vessel["rulings"];
+    w.convoy!.nextLook = w.t + 5; // not a look: it is done at once all the same
+    stepConvoy(w, []);
+    expect(colours(v)).toBeNull();
+    expect(gunTarget(w)).toBeNull();
+  });
+
+  it("struck, she lies to under bare poles, and is a prize once the sloop has lain by her for a minute", () => {
+    const w = createFirstCommand(1);
+    const v = vessel(w, "furet");
+    v.rulings = { ...(v.rulings ?? {}), beaten: { t: 0, why: "men" } } as Vessel["rulings"];
+    stepConvoy(w, []);
+    expect(cv(w, "furet").state).toBe("struck");
+    expect(v.sailOrder?.spec).toMatchObject({ kind: "make-sail", preset: "bare poles" });
+    place(w, "furet", 90, POSSESSION - 20);
+    ours(w).ship.u = 0;
+    look(w);
+    w.t += POSSESSION_TIME;
+    const out = look(w);
+    expect(cv(w, "furet").state).toBe("taken");
+    expect(types(out)).toContain("PrizeTaken");
+    expect(firstCommandReport(w).join("\n")).toContain("Furet, was taken possession of");
   });
 });
 
