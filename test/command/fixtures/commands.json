@@ -2721,6 +2721,32 @@
       ]
     },
     {
+      "id": "quarters-quietly",
+      "section": "deck",
+      "status": "active",
+      "canonical": "beat to quarters, quietly",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "quarters",
+          "beat": "to",
+          "quietly": true
+        }
+      },
+      "lexicon": [
+        "beat to quarters, quietly",
+        "clear for action quietly",
+        "beat to quarters without the drum",
+        "quietly beat to quarters"
+      ],
+      "jev": [
+        "send the men to their quarters, but no drumming"
+      ],
+      "model": [
+        "get the hands to quarters quietly, I don't want the drum heard across the water"
+      ]
+    },
+    {
       "id": "quarters-retreat",
       "section": "deck",
       "status": "active",

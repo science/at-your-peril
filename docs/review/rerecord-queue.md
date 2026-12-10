@@ -40,6 +40,15 @@ order (no order of the game yet).
   now reads any of our, own, true, British, English, navy, naval, national, King's, royal, and the
   red, white and blue ensigns. Jev's verb and the model's prompt should give these names too.
 
+### "Beat to quarters, quietly" (the user's UAT, 2026-12-10)
+
+Intent `{ kind: "quarters", beat: "to", quietly: true }`, read by the lexicon now (`readQuiet`,
+`src/command/deck-lexicon.ts`). Jev's verb is the same (`beat_to_quarters`) and `decide.ts` reads
+the quiet words from the clause (`QUIET`); the model's kind is the same and `model.ts` reads them
+from `detail_words`. So nothing in the schema changes. At the run: Jev's verb description and the
+model's prompt should mention "quietly, without the drum"; the fixture group `quarters-quietly` has
+its `jev` and `model` lines skipped as unrecorded until then.
+
 ### "Which guns are loaded?" (the user's UAT, 2026-12-10)
 
 The first lieutenant answers what each side's guns hold, the powder left, and at the mark the shot

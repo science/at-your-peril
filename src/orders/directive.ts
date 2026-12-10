@@ -107,7 +107,8 @@ export type Intent =
  * sequence. Each is answered by the officer who carries it out (src/cli/deck.ts).
  */
 export type DeckIntent =
-  | { kind: "quarters"; beat: "to" | "retreat" }
+  /** `quietly`: without the drum and fife, the word passed (the-convoy-and-the-summons.md, 3b). */
+  | { kind: "quarters"; beat: "to" | "retreat"; quietly?: true }
   /** Cast loose, run out, or house and secure the guns; one side if named. */
   | { kind: "guns"; work: "cast-loose" | "run-out" | "secure"; side?: GunSide }
   /** Load with a shot if named; one side if named. `fresh`: draw any stale charge and load fresh powder. */

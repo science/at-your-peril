@@ -15,7 +15,7 @@ import { markOfLabel, type JevAnswers, type Verb } from "./jev.ts";
 import { isSailGroup } from "../ship/groups.ts";
 import { findAmount, findDistance, findKnots, findMark, findPreset, findRelative, findSailStep, findSailWork, findSide, FOLLOW_ASTERN, readGain, readStationWords, type StationWords } from "./slots.ts";
 import type { StationMode } from "../crew/station.ts";
-import { askedHer, findAim, findAtOnce, findBacking, findBoat, findFresh, findGunSide, findShot, findTrimGroups, findVessel } from "./deck-lexicon.ts";
+import { askedHer, findAim, findAtOnce, findBacking, findBoat, findFresh, findGunSide, findShot, findTrimGroups, findVessel, QUIET } from "./deck-lexicon.ts";
 
 /**
  * Thresholds, tuned on the commands fixture's recorded answers (jev-1.14.0, 2026-12-03). Each
@@ -321,7 +321,7 @@ function deckValues(verb: Verb, clause: string, ctx: ParseContext, ok: (i: Inten
   const boat = findBoat(clause) ?? "first-cutter";
   const vessel = () => findVessel(clause, ctx, findMark);
   switch (verb) {
-    case "beat_to_quarters": return ok({ kind: "quarters", beat: "to" });
+    case "beat_to_quarters": return ok(QUIET.test(clause) ? { kind: "quarters", beat: "to", quietly: true } : { kind: "quarters", beat: "to" });
     case "beat_retreat": return ok({ kind: "quarters", beat: "retreat" });
     case "cast_loose_guns": return ok(sided({ kind: "guns", work: "cast-loose" }));
     case "run_out_guns": return ok(sided({ kind: "guns", work: "run-out" }));

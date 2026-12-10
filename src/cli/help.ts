@@ -349,8 +349,8 @@ As you cross the line she slips her buoy, makes sail, and after two or three min
 at four knots, 80 to 150 degrees off the wind, keeping that angle as the wind shifts. Catch her,
 range up alongside at her speed, grapple and board her. In working up she is the second part.
 
-  beat to quarters            the drum beats (or clear for action): every man to his station at
-                              once, and the ship cleared for action in six minutes
+  beat to quarters            the drum beats (or clear for action; add "quietly": no drum): every
+                              man to his station at once, cleared for action in six minutes
   beat the retreat            stand down from quarters (or secure from quarters)
   lay her aboard              the master chases her, comes up on her quarter and lays the ship
                               alongside at her speed ("come alongside the hoy"). "starboard side

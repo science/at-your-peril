@@ -8,7 +8,7 @@
  */
 import { z } from "zod";
 import type { DeckKind, Intent, IntentKind } from "../orders/directive.ts";
-import { findAim, findAtOnce, findBacking, findBoat, findFresh, findGunSide, findShot, findTrimGroups } from "./deck-lexicon.ts";
+import { findAim, findAtOnce, findBacking, findBoat, findFresh, findGunSide, findShot, findTrimGroups, QUIET } from "./deck-lexicon.ts";
 import { herVessel, type ParseContext } from "./context.ts";
 import type { Reply } from "./reply.ts";
 import { canonicalSails } from "../ship/groups.ts";
@@ -223,7 +223,7 @@ function deckIntent(o: Order): Intent | { missing: IntentKind } {
   const boat = findBoat(words) ?? "first-cutter";
   const groups = findTrimGroups(words);
   switch (o.kind as DeckModelKind) {
-    case "beat-to-quarters": return { kind: "quarters", beat: "to" };
+    case "beat-to-quarters": return QUIET.test(words) ? { kind: "quarters", beat: "to", quietly: true } : { kind: "quarters", beat: "to" };
     case "beat-retreat": return { kind: "quarters", beat: "retreat" };
     case "cast-loose-guns": return sided({ kind: "guns", work: "cast-loose" });
     case "run-out-guns": return sided({ kind: "guns", work: "run-out" });

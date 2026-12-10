@@ -41,6 +41,17 @@ const AT_ONCE = ["at once", "now", "instantly", "this instant"];
 /** What may follow the masts named in an order to shiver, fill or back. */
 const YARD_WORDS = ["", "topsail", "topsails", "top sail", "top sails", "yards", "yard", "sail", "topsail yard", "topsail yards"];
 const CAST_OFF_WORDS = ["cast off", "cast her off", "let go grapnels", "cast off grapnels", "let her go"];
+/** Said with quarters: without the drum (the-convoy-and-the-summons.md, 3b). Before or after the order. */
+const QUIET_BEFORE = ["quietly"];
+const QUIET_AFTER = ["quietly", "and quietly", "but quietly", "without the drum", "without drum", "without the drums", "no drum", "and no drum"];
+/** Quarters without the drum, in Jev's clause or the model's detail words. */
+export const QUIET = /\bquiet(?:ly)?\b|\bwithout (?:the )?drums?\b|\bno drums?\b/;
+/** "Beat to quarters, quietly": the quarters order, without the drum. */
+function readQuiet(said: string): DeckIntent | null {
+  for (const q of QUIET_BEFORE) if (said.startsWith(`${q} `) && QUARTERS_WORDS.includes(said.slice(q.length + 1))) return { kind: "quarters", beat: "to", quietly: true };
+  for (const q of QUIET_AFTER) if (said.endsWith(` ${q}`) && QUARTERS_WORDS.includes(said.slice(0, -q.length - 1))) return { kind: "quarters", beat: "to", quietly: true };
+  return null;
+}
 const QUARTERS_WORDS = ["beat to quarters", "clear for action", "clear ship for action", "beat to quarters and clear for action", "clear for action and beat to quarters", "all hands to quarters", "to quarters"];
 const RETREAT_WORDS = ["beat retreat", "secure from quarters", "stand down from quarters", "beat retreat and secure from quarters"];
 
@@ -359,6 +370,8 @@ export function readDeck(text: string, ctx: ParseContext): DeckIntent | null {
   if (MUSTER_WORDS.includes(said)) return { kind: "boarders", what: "muster" };
   if (CAST_OFF_WORDS.includes(said)) return { kind: "cast-off" };
   if (QUARTERS_WORDS.includes(said)) return { kind: "quarters", beat: "to" };
+  const quiet = readQuiet(said);
+  if (quiet) return quiet;
   if (RETREAT_WORDS.includes(said)) return { kind: "quarters", beat: "retreat" };
   if (ANSWER_WORDS.includes(said)) return { kind: "signal", what: "answer" };
   if (REPEAT_WORDS.includes(said)) return { kind: "signal", what: "repeat" };
@@ -474,7 +487,7 @@ export function readGunsQuestion(text: string): { kind: "ask"; about: "guns"; si
 export function deckLexiconWords(): string[] {
   const lists = [GRAPPLE_WORDS, BOARD_WORDS, MUSTER_WORDS, TOPSAILS_WORDS, CAST_OFF_WORDS, QUARTERS_WORDS, RETREAT_WORDS, HOIST_OUT_FRAMES, HOIST_IN_FRAMES,
     AWAY_FRAMES, ANSWER_WORDS, REPEAT_WORDS, RECALL_FRAMES, EVERY_SAIL, CEASE_WORDS, Object.keys(BOAT_WORDS), SHIVER_GROUPS, Object.keys(SHOT_WORDS),
-    STOP_WORDS, AFTER_WORDS, AT_ONCE, COLOURS_WORDS, ["mainsail", "yard", "and"], [...ASK_OPENERS, ...ASK_HOLD, ...ASK_GUNS, ...ASK_FILL, ...Object.keys(ASK_SIDES)],
+    STOP_WORDS, AFTER_WORDS, AT_ONCE, COLOURS_WORDS, QUIET_AFTER, ["mainsail", "yard", "and"], [...ASK_OPENERS, ...ASK_HOLD, ...ASK_GUNS, ...ASK_FILL, ...Object.keys(ASK_SIDES)],
     ["shiver", "spill", "fill", "back", "topsail", "yards", "sail", "cast", "loose", "run", "out", "secure", "house", "guns", "battery", "load", "reload",
       "fire", "broadside", "aim", "as", "they", "bear", "bears", "great", "fresh", "powder", "charges", "draw", "open", "commence", "firing"]];
   return lists.flat().flatMap((p) => p.split(" ")).filter((w) => /^[a-z]+$/.test(w));

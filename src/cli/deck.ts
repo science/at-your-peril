@@ -140,8 +140,9 @@ const answer = (r: DeckAnswer, yes: string, no: Record<string, string>) => [r.ok
 /** The time still to clear for action, in whole minutes rounded up: "four minutes". */
 const clearingWords = (world: World) => minutesWords(Math.max(1, Math.ceil(clearingLeft(world) / 60)) * 60);
 
-function quartersAnswer(world: World, r: QuartersAnswer): string[] {
-  if (r.ok) return [r.seconds ? `Beat to quarters, aye aye, sir! She'll be cleared for action in ${minutesWords(r.seconds)}.` : "Beat the retreat, aye aye, sir."];
+function quartersAnswer(world: World, r: QuartersAnswer, quietly?: true): string[] {
+  const beat = quietly ? "Quietly, aye aye, sir: no drum. Pass the word to quarters!" : "Beat to quarters, aye aye, sir!";
+  if (r.ok) return [r.seconds ? `${beat} She'll be cleared for action in ${minutesWords(r.seconds)}.` : "Beat the retreat, aye aye, sir."];
   if (r.why === "at quarters") return [clearedForAction(world) ? "We're at quarters already, sir, and cleared for action." : `We're at quarters already, sir: cleared for action in ${clearingWords(world)} more.`];
   return [r.why === "boarders across" ? "The boarders are still across, sir." : "We're not at quarters, sir."];
 }
@@ -347,7 +348,7 @@ function deckAnswer(world: World, order: DeckIntent): string[] {
   if (order.kind === "fire") return fireAnswer(world, order.how, order.side, order.target);
   if (order.kind === "aim") { aimAt(world, order.aim); return [`Aim at her ${order.aim}, aye aye, sir.`]; }
   if (order.kind === "cease-fire") return [ceaseFiring(world).ok ? "Cease firing, aye aye, sir." : "We're not firing, sir."];
-  if (order.kind === "quarters") return quartersAnswer(world, order.beat === "to" ? beatToQuarters(world) : beatRetreat(world));
+  if (order.kind === "quarters") return quartersAnswer(world, order.beat === "to" ? beatToQuarters(world) : beatRetreat(world), order.quietly);
   if (order.kind === "cast-off") return answer(castOff(world), "Cast off, aye aye, sir. Let go the grapnels.", CAST_OFF_SAYS);
   if (order.kind === "hoist") return hoistAnswer(world, order.way, order.boat);
   if (order.kind === "boat") return boatAnswer(world, order.what, order.boat);

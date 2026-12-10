@@ -29,6 +29,9 @@ her.
 - `beat to quarters` (or `clear for action`): the drum beats and every man goes to his station
   at once. Clearing the ship for action takes six minutes for this well-drilled company, and the
   first lieutenant says so: "She'll be cleared for action in six minutes." He reports "Cleared for action, sir" when it is done.
+- `beat to quarters, quietly` (or `clear for action quietly`, `beat to quarters without the drum`):
+  the same, without the drum and fife. The boatswain's mates pass the word along the decks instead,
+  and clearing for action takes the same time. No other ship hears the drum either way.
   `status` says how long is left.
 - The boarders are armed and mustered as she clears, so `boarders away` waits for it. Before the
   drum: "We're not at quarters, sir: the boarders aren't called." While clearing: "We're not
