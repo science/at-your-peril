@@ -60,6 +60,11 @@ In `src/orders/convoy.ts` and `src/exercise/first-command.ts`:
   (`stepShot` in `src/orders/shot.ts`). So a French gun can hit a French merchant today. No gun,
   French or British, checks what lies along its line before it fires.
 
+**Sections 1, 2 and 4 are replaced by `the-merchant-masters.md`** (the user, 2026-12-10, after
+playing the level): a decision model for each merchant master, the alarm signal, the first
+lieutenant's offer to hoist our colours when it is made, and where runners go. Section 1b (the
+escorts covering the convoy) and the rest of this plan stand.
+
 ## The model
 
 ### 1. The convoy gathers, and keeps under its escorts' guns
