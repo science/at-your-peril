@@ -56,14 +56,23 @@ tack and fill away and steer W."
 ## Manoeuvres
 
 - `tack` (or `come about`, `go about`, `put her about`): turn the bow through the wind, so the
-  wind comes over the other side. It is quick and loses little ground. In light air, in a lumpy
-  sea, with little way on her or with her canvas forward gone, she may fail to get round
-  ("she's missed stays") and lie head to wind, "in irons".
+  wind comes over the other side. It is quick and loses little ground. In light air, in a heavy
+  swell, with little way on her or with her canvas forward gone, she may fail to get round
+  ("she's missed stays") and lie head to wind, "in irons". A gust or a shift of wind just as her
+  head comes up to it can be enough. A ship carrying a large sail far aft, such as a brig's
+  boom mainsail, is the more likely to hang in stays; the hands ease its sheet as her head
+  comes to the wind, as the seamanship books direct.
   - **Before the hands are called**, the master judges whether she will stay. If he thinks not,
     he says so instead of "Ready about": "She hasn't the way on her to stay, sir. I think we'll
     end up in irons if we tack now. Shall I wear her instead?" Yes, and she wears. No (or
     "I know it"), and he answers "We'll try her, sir. Ready about!" and tacks. Tell him "don't
     trouble me with such things" and he stops questioning tacks until you say "speak freely".
+  - **A tack he cannot promise.** If he thinks she will more likely stay than not, but is not
+    sure, the hands are called as ordered and he says so after the order: "I can't promise
+    she'll stay, sir, in this swell." He names what tells against her: little way on her, a
+    swell that will stop her, or a light air. Nothing waits on your answer; wear her instead if
+    you would rather not risk it. He judges allowing for the wind's gusts and shifts, so in a
+    steady breeze and an ordinary sea he says nothing.
   - **Out of irons**, the master gets her round himself. He squares the after yards and backs the
     head yards to pay her head off. Lying on her old tack again he fills her and gathers way,
     then tries the tack once more if he judges she will stay this time, and otherwise wears.

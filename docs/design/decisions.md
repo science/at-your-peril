@@ -34,6 +34,20 @@ settled questions.
 - **Not decided (put to the user):** par's hits are one run of the master's on the same seed, 0 to 6
   of 88, so the hit threshold is mostly luck: the master's own way passes his own par 77% of the
   time. A study of 96 runs is in the handoff log.
+## 2026-12-09 (missing stays, the user's question)
+
+- **The hands ease the spanker's sheet as her head comes within 6° of the wind,** in every ship
+  (Dana, "Missing Stays"). A sail far aft taken on its wrong side turns her back; the brig's boom
+  mainsail held her in stays one tack in two in force 4. Eased at 10°, the frigate lost the push
+  it gives her earlier in the turn, so 6° it is.
+- **The master judges a tack the captain orders allowing for the wind's gusts and shifts,** in
+  ten tries. In a steady wind he thought certain some tacks that missed one in three.
+- **A tack he cannot promise goes ahead with a word, not a question** (the user: "I can't
+  guarantee we can make stays under these conditions"). From an even chance up to 0.8 he says
+  "I can't promise she'll stay, sir", naming the cause; below an even chance he still asks to wear.
+- **Not decided:** the master's own tacks on a route keep the old judgement until par is next
+  moved anyway.
+
 ## 2026-12-09 (the first command: the career's first level)
 
 - **The career starts as a commander in a sloop,** the Royal Navy's real first command, not a

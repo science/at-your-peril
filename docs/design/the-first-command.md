@@ -628,6 +628,51 @@ In order, test-first, each step landed green. **Phase 1 needs nothing from the u
     it, a demo script played through the REPL as its acceptance test, the god view's layers (fog,
     colours, each French master's belief, prizes, water in the hull), the help and the player guide.
 
+### Missing stays (the user's question; built 2026-12-09)
+
+The user asked what makes her miss stays, and whether the master could say beforehand that he
+cannot promise she will stay. Both ships were tacked many times in the engine, recording each
+force's turning moment through the tack (`scratchpad` experiments, not kept).
+
+**What makes her miss.** As the bow turns toward the wind, the sails forward push her round and the
+sails aft resist. Within a few degrees of the wind's eye every sail is shaking or aback. Whether she
+carries her turn through depends on the way she has left, and on what is still pushing:
+
+1. **A large sail far aft.** The brig's boom mainsail is her largest sail, and it stands well abaft
+   her middle. Within about 8° of the wind it is taken on the wrong side, and turns her back harder
+   than the fore yards turn her on (up to 158 kN·m against 140). She stopped 1° to 3° short of the
+   wind one tack in two in force 4, and three in twenty in force 5. A frigate's spanker is a tenth of
+   her canvas, so she was hardly touched by it. **Mended:** the hands ease the spanker's sheet once
+   the wind is within 6° of the bow, and haul it out again at "let go and haul". This is Dana's
+   instruction in *The Seaman's Friend*, "Missing Stays": "also ease off spanker sheet, or brail up
+   the spanker, if necessary". The brig now stays in 16 tacks out of 16 in forces 4 and 5. Eased
+   sooner, at 10°, the frigate lost the push the spanker gives her earlier in the turn and hung.
+2. **A heavy swell in a light breeze**, such as a gale leaves behind it. Each sea knocks her bow
+   back and takes her way off. In a 3 m swell and a 10-knot breeze the frigate under plain sail
+   missed 7 tacks in 16, and the brig 15 in 16. In the sea that breeze raises by itself, neither
+   missed.
+3. **A gust or a shift of wind** as her head nears the wind. In those same heavy-swell conditions,
+   half the misses went away when the wind was held steady.
+4. **Too little way, too light an air, or canvas forward lost** (the milestone 1 demo's split fore
+   topsail and jib). The master already judged these.
+
+**What the master says.** He judged a tack by sailing it five times in his head in a steady wind,
+so he thought nearly certain some tacks that missed one time in three. Now he allows for gusts and
+shifts like the real wind's, drawn from his own random stream, in ten tries
+(`chanceOfStaying`'s `wind` and `samples`). Judged so, tacks he called certain missed 2 times in 15;
+those he put at 0.8 or 0.9 missed about one in four; those at 0.5 to 0.7 about one in three.
+- **Below an even chance** he asks to wear instead, as before.
+- **From an even chance up to 0.8** the tack goes ahead, and after the order he says: "I can't
+  promise she'll stay, sir, in this swell." He names what tells most against her: "with so little
+  way on her", "in this swell", "in so light an air", or nothing when it is only the wind's flukes.
+  Nothing waits on the captain. It is the same finding as the question (`will-miss-stays`), so
+  "don't trouble me with such things" silences both.
+- **In a steady breeze and an ordinary sea** he says nothing, as before.
+
+**Not changed:** the master's own tacks on a route (`goAbout`) still judge five tries in a steady
+wind, because judging them the new way would change par in every trial that beats to windward.
+That is worth doing with the next change that moves par anyway.
+
 ## Pushback on the user's answers
 
 Short; each is applied as written unless the user says otherwise, and the questions they leave are

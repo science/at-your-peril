@@ -25,6 +25,7 @@ import { TRIM_GROUPS, type TrimGroupId } from "../ship/types.ts";
 import { envOf } from "./world.ts";
 import { ABACK_TWA } from "./deck.ts";
 import { toKnots } from "../core/units.ts";
+import { probableWaveHeight } from "../weather/beaufort.ts";
 import { makeSail } from "../crew/master.ts";
 import { chanceOfStaying } from "../crew/manoeuvres.ts";
 import { chooseCourse, inIrons, MUCH_WEATHER_HELM } from "../crew/under-way.ts";
@@ -431,21 +432,50 @@ export function answerQuestion(world: World, reply: boolean | ReplyKind): OrderS
 /**
  * The master hears the captain's orders before they are put in hand, and questions a tack he
  * judges she will not stay through (out-of-irons.md, the user's input): "I think we'll end up in
- * irons if we tack now." He judges it in the mean wind (chanceOfStaying), as he judges the sail.
- * Returns the question, now open, or null: carry the orders out. Not asked of a tack the captain
- * has insisted on, nor while a manoeuvre is in hand, nor once he has been told not to.
+ * irons if we tack now." He judges it from the mean wind, allowing for its gusts and shifts
+ * (chanceOfStaying, ten tries). A tack she will more likely stay through than not, but that he
+ * cannot promise, he lets go ahead and says so (the-first-command.md, "Missing stays"): "I can't
+ * promise she'll stay, sir, in this swell."
+ * Returns the question, now open; or his doubt, a Remark to be said as the orders are carried out;
+ * or null. Neither is said of a tack the captain has insisted on, nor while a manoeuvre is in hand,
+ * nor once he has been told not to.
  */
+/** How many times the master sails a tack the captain orders through in his head (chanceOfStaying). */
+const TACK_TRIES = 10;
+/**
+ * Below this chance he cannot promise she will stay, and says so. Judged in ten tries, it is two
+ * misses or more: in a heavy swell, tacks he judged at 0.8 or 0.9 missed about one in four, and
+ * those he judged certain about one in eight (the-first-command.md, "Missing stays").
+ */
+const DOUBT_BELOW = 0.85;
+/** A sea this many times the height the wind would raise is a swell left by other weather (a head sea that stops her). */
+const SWELL_OVER = 2, SWELL_LEAST = 1.5;
+const LIGHT_AIR_KN = 7, LITTLE_WAY_KN = 2;
+
+/**
+ * What tells most against her staying, as the master would name it: little way on her, a swell that
+ * will stop her, or a light air. Empty when it is none of these, only the wind's flukes.
+ */
+function stayingAgainst(world: World): "way" | "sea" | "light" | "" {
+  const kn = toKnots(world.wind.meanSpeed), h = world.sea.waveHeight;
+  if (toKnots(ours(world).ship.u) < LITTLE_WAY_KN) return "way";
+  if (h >= SWELL_LEAST && h > SWELL_OVER * probableWaveHeight(kn)) return "sea";
+  return kn < LIGHT_AIR_KN ? "light" : "";
+}
+
 export function questionOrders(world: World, specs: OrderSpec[]): GameEvent | null {
   const o = world.officers, first = specs[0], v = ours(world);
   if (first?.kind === "steer") return questionCourse(world, first, specs);
   if (!o.enabled || first?.kind !== "tack" || first.regardless || o.silenced.includes("will-miss-stays")) return null;
   if (v.crew.manoeuvre && !v.crew.manoeuvre.done) return null;
   const env = { wind: { dir: meanWindDir(world), speed: world.wind.meanSpeed }, waveHeight: world.sea.waveHeight, current: world.current };
-  const chance = chanceOfStaying(v.ship, v.crew.helm, v.cls, env, v.crew.weatherliness.closeHauledTwa, reckoningSeed(world), v.crew.boat);
-  if (chance >= 0.5) return null;
+  const chance = chanceOfStaying(v.ship, v.crew.helm, v.cls, env, v.crew.weatherliness.closeHauledTwa, reckoningSeed(world), v.crew.boat,
+    { wind: world.wind.params, samples: TACK_TRIES });
+  if (chance >= DOUBT_BELOW) return null;
   const facts = { chance: chance.toFixed(1), way: toKnots(v.ship.u) < 2 ? "little" : "some" };
-  const proposal: OrderSpec = { kind: "wear" };
   const his = ofKind("will-miss-stays");
+  if (chance >= 0.5) return { t: world.t, type: "Remark", significance: 1, data: { ...his, facts: { ...facts, doubt: "yes", why: stayingAgainst(world) } } };
+  const proposal: OrderSpec = { kind: "wear" };
   o.inquiry = {
     ...his, facts, proposal, at: world.t, matter: matterOf({ kind: his.kind, facts }),
     orders: [{ kind: "tack", regardless: true }, ...specs.slice(1)],

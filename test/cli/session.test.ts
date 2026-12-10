@@ -5,7 +5,10 @@ import { describe, expect, it } from "vitest";
 import { createSession, execute, submit, tick } from "../../src/cli/session.ts";
 import type { ModelInterpreter } from "../../src/command/model.ts";
 import type { Reply } from "../../src/command/reply.ts";
-import { frigateAtSea } from "../orders/support.ts";
+import { F5_WEATHERLINESS, frigateAtSea, sail } from "../orders/support.ts";
+import { APOLLO } from "../../src/ship/classes/apollo.ts";
+import { createWorld } from "../../src/orders/world.ts";
+import { issueOrder } from "../../src/orders/orders.ts";
 import { demo, SCENARIOS } from "../../src/cli/scenarios.ts";
 import { ours } from "../../src/orders/world.ts";
 
@@ -475,5 +478,20 @@ describe("'next' only runs unasked when there is a definite end to wait for", ()
     for (let i = 0; i < 60 && !s.clock.interrupt; i++) out = tick(s, 10);
     expect(ours(s.clock.world).order?.spec.kind).toBe("beat-to");
     expect(out.at(-1)).toMatch(/Your orders, sir\?.*next/);
+  });
+});
+
+describe("a tack the master cannot promise (the-first-command.md, 'Missing stays')", () => {
+  it("the tack is put in hand, and he says his doubt after the order is acknowledged; nothing waits on the captain", () => {
+    const world = createWorld({ cls: APOLLO, name: "Apollo", preset: "topsails", heading: 62, speedKn: 4, wind: { from: 0, kn: 10 }, waveHeight: 3, seed: 1, weatherliness: F5_WEATHERLINESS });
+    issueOrder(world, { kind: "full-and-by" });
+    sail(world, 240);
+    const s = createSession(world);
+    const out = execute(s, "tack");
+    const doubt = out.findIndex((l) => l === "Master: I can't promise she'll stay, sir, in this swell.");
+    expect(doubt, out.join("\n")).toBeGreaterThan(0);
+    expect(ours(world).crew.manoeuvre?.kind).toBe("tack");
+    expect(world.officers.inquiry).toBeNull();
+    expect(s.clock.paused).toBe(false);
   });
 });

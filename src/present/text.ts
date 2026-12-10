@@ -702,6 +702,9 @@ const studdingSetNow = (world: World): boolean =>
   ours(world).cls.sails.some((x) => x.studding && isSet(ours(world).ship.sails[x.id]!));
 
 /** What the officer says when he asks (or, with no proposal, only mentions it). */
+/** What the master names as telling against a tack he cannot promise (stayingAgainst in officers.ts). */
+const STAYING_AGAINST: Record<string, string> = { way: ", with so little way on her", sea: ", in this swell", light: ", in so light an air" };
+
 export function inquiryWords(q: Pick<Inquiry, "kind" | "facts"> & { proposal?: OrderSpec | null }, world: World): string {
   const f = q.facts, pos = f.pointOfSail as PointOfSail, proposed = f.proposed ?? "";
   const [ask] = asks(q.proposal, f, roleOf(q.kind));
@@ -764,6 +767,7 @@ export function inquiryWords(q: Pick<Inquiry, "kind" | "facts"> & { proposal?: O
     case "pressed-hard":
       return `${f.why === "straining" ? "She's over-pressed, sir, and I'm afraid of the spars." : "She's carrying more sail than she'll bear if it freshens, sir."} Shall I shorten sail to ${proposed}?`;
     case "will-miss-stays": {
+      if (f.doubt === "yes") return `I can't promise she'll stay, sir${STAYING_AGAINST[f.why ?? ""] ?? ""}.`;
       const doubt = Number(f.chance) > 0 ? "I doubt she'll stay, sir: we may well end up in irons if we tack now."
         : f.way === "little" ? "She hasn't the way on her to stay, sir. I think we'll end up in irons if we tack now."
         : "She'll not stay in this, sir. I think we'll end up in irons if we tack now.";

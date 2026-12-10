@@ -349,6 +349,21 @@ be quicker. Not tried.
   fingerprint changes). **The audit** is "The S6 audit" in the plan: she cannot heave to, the
   master hunts keeping her speed, the hands are timed by complement, and the code's frigate
   assumptions with their places.
+- **Built 2026-12-09 (missing stays, the user's question; "Missing stays" in
+  `the-first-command.md`):** **The spanker eased in stays:** `SPANKER_EASE_AT` (6°) in
+  `src/crew/manoeuvres.ts`, set to luff in `stepManoeuvre` and hauled out with every group at "let
+  go and haul". Test `test/crew/brig-stays.test.ts`; `closeHauled` (`test/crew/support.ts`) takes a
+  `cls`. The I2 test in `test/crew/out-of-irons.test.ts` moved to plain sail, because under all plain
+  sail the frigate now pays off onto the new tack after hanging. **The master allows for the wind's
+  flukes:** `chanceOfStaying(..., { wind, samples })` steps a `WindState` of his own with the world's
+  `WindParams` in each try. `questionOrders` (`src/orders/officers.ts`) judges ten tries with them
+  and returns a `Remark` of kind `will-miss-stays` (facts `doubt: "yes"`, `why` from
+  `stayingAgainst`) from 0.5 up to `DOUBT_BELOW` (0.85). `src/cli/session.ts` says it after the
+  acknowledgement; its words are `STAYING_AGAINST` in `src/present/text.ts`. Tests:
+  `test/crew/stays.test.ts` (the fluky judgement against what happens),
+  `test/orders/irons-noticing.test.ts`, `test/cli/session.test.ts`. **Found and not mended:**
+  `goAbout` and the retry after a miss still judge five tries in a steady wind, so the master's own
+  tacks on a route sometimes miss where he thought them certain; changing it moves par.
 
 - **Built 2026-12-08 (par fought again and the rematch, `captain-by-the-labels.md`, its third "As
   built"):** `computePar` and `sailBy(world, way, again)` with `PAR_TRIES` in

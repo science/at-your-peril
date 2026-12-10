@@ -420,11 +420,14 @@ function run(s: Session, typed: string, given: Reply | undefined, escalate: bool
     closeInquiry(world); // an order of his own answers any question put to him
     if (specs.some((x) => WINDWARD_ORDERS.includes(x.kind))) refreshWeatherliness(world);
     // The master may question it first (a tack she will not stay through): the question waits on the captain.
-    if (questionOrders(world, specs)) { pause(s.clock); return [...deckSaid, ...drain(s, [inquiryWords(world.officers.inquiry!, world)])]; }
+    // A tack he cannot promise goes ahead, and he says so after the order is acknowledged.
+    const heard = questionOrders(world, specs);
+    if (heard?.type === "Inquiry") { pause(s.clock); return [...deckSaid, ...drain(s, [inquiryWords(world.officers.inquiry!, world)])]; }
     const said = issueAndAcknowledge(world, specs);
     resume(s.clock); // an order answers the call for orders
     const then = specs.slice(stepsTogether(specs)).map((x) => describeOrder(x)).join(", then ");
-    return [...deckSaid, ...drain(s, [said + (then ? ` Then ${then}.` : "")])];
+    const doubt = heard ? describeEvent(heard, world) : null;
+    return [...deckSaid, ...drain(s, [said + (then ? ` Then ${then}.` : ""), ...(doubt ? [doubt] : [])])];
   } catch (err) {
     note(s, { kind: "error" });
     return [`I don't understand, sir: ${(err as Error).message}`];

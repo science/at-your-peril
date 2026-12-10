@@ -35,6 +35,7 @@ import { ABACK_SAFE, abackStress, sailsToTakeIn } from "../sailing/rig-loads.ts"
 import { abackBrace, cn } from "../sailing/trim.ts";
 import { stepShip, type Env } from "../sailing/step.ts";
 import { isSet, resolvePreset } from "../ship/ship.ts";
+import { createWind, currentWind, stepWind, type WindParams } from "../weather/wind.ts";
 import type { ShipClass, ShipState, TrimMode, TrimGroupId } from "../ship/types.ts";
 import type { CrewEvent, ManoeuvreKind } from "./events.ts";
 import { setHelmOrder, steer, type HelmState } from "./helmsman.ts";
@@ -726,7 +727,10 @@ function enter(m: ManoeuvreState, ship: ShipState, helm: HelmState): void {
  * He sails her through the tack in his head: a copy of the ship and her helm, in the wind and sea
  * he is given (the mean wind: he does not know the next gust), with his own random stream for the
  * sea, so the ship's stream is never drawn from. He does it a few times over: the share of tries
- * in which she stayed is his judgement of her chance. Every master here is the competent
+ * in which she stayed is his judgement of her chance. Given the wind's character (`opts.wind`: how
+ * it gusts and shifts), he allows for gusts and shifts like it in each try, drawn from his own
+ * stream: a gust or a header as her head nears the wind is half the tacks missed in a light breeze
+ * and a heavy swell (the-first-command.md, "Missing stays"). Without it, the wind holds steady. Every master here is the competent
  * baseline; a lesser one will misjudge it later (ships-company.md).
  */
 const JUDGE_DT = 0.5; // s, the world's step
@@ -737,10 +741,12 @@ export const judgeSeed = (ship: ShipState): number => (Math.floor(Math.abs(ship.
 const SAMPLES = 5, LIMIT = 300;
 
 /** As the master judges it, the chance that she would come round (0 to 1): the share of his tries in which she stayed. */
-export function chanceOfStaying(ship: ShipState, helm: HelmState, cls: ShipClass, env: Env, closeHauledTwa: number, seed: number, boat = false): number {
+export function chanceOfStaying(ship: ShipState, helm: HelmState, cls: ShipClass, env: Env, closeHauledTwa: number, seed: number, boat = false,
+  opts: { wind?: WindParams; samples?: number } = {}): number {
+  const samples = opts.samples ?? SAMPLES;
   let stays = 0;
-  for (let k = 0; k < SAMPLES; k++) if (staysOnce(ship, helm, cls, env, closeHauledTwa, new Rng(seed + k * 7919), boat)) stays++;
-  return stays / SAMPLES;
+  for (let k = 0; k < samples; k++) if (staysOnce(ship, helm, cls, env, closeHauledTwa, new Rng(seed + k * 7919), boat, opts.wind)) stays++;
+  return stays / samples;
 }
 
 /** True if, as the master judges, she would more likely come round than miss stays. */
@@ -748,10 +754,13 @@ export function willStay(ship: ShipState, helm: HelmState, cls: ShipClass, env: 
   return chanceOfStaying(ship, helm, cls, env, closeHauledTwa, seed, boat) > 0.5;
 }
 
-function staysOnce(ship0: ShipState, helm0: HelmState, cls: ShipClass, env: Env, closeHauledTwa: number, rng: Rng, boat: boolean): boolean {
+function staysOnce(ship0: ShipState, helm0: HelmState, cls: ShipClass, env0: Env, closeHauledTwa: number, rng: Rng, boat: boolean, params?: WindParams): boolean {
   const ship = structuredClone(ship0), helm = structuredClone(helm0);
+  const wind = params && createWind({ dirFrom: env0.wind.dir, speed: env0.wind.speed }, params);
+  let env = env0;
   const m = startTack(ship, env, closeHauledTwa, boat);
   for (let t = 0; t < LIMIT; t += JUDGE_DT) {
+    if (wind) { stepWind(wind, t, JUDGE_DT, rng); env = { ...env0, wind: currentWind(wind) }; }
     for (const e of stepManoeuvre(m, ship, helm, env, JUDGE_DT)) {
       if (e.type === "MissedStays") return false;
       // Her head through the wind and the sails trimmed for the new tack: she has stayed.

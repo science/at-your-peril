@@ -72,6 +72,38 @@ describe("the master questions a tack he judges she will not stay through", () =
   });
 });
 
+/** Close-hauled under topsails in a light breeze, with the heavy swell an old gale leaves: some tacks stay, some miss. */
+function swellAtSea(seed: number): World {
+  const world = createWorld({ cls: APOLLO, name: "Apollo", preset: "topsails", heading: 62, speedKn: 4, wind: { from: 0, kn: 10 }, waveHeight: 3, seed, weatherliness: F5_WEATHERLINESS });
+  issueOrder(world, { kind: "full-and-by" });
+  sail(world, 240);
+  return world;
+}
+
+describe("the master doubts a tack he cannot promise (the-first-command.md, 'Missing stays')", () => {
+  it("more likely to stay than not, but not sure: he says so, names the swell, and asks nothing", () => {
+    const world = swellAtSea(1);
+    const said = questionOrders(world, [TACK]);
+    expect(said?.type).toBe("Remark");
+    expect(said?.data).toMatchObject({ kind: "will-miss-stays", role: "master", facts: { doubt: "yes", why: "sea" } });
+    expect(world.officers.inquiry).toBeNull();
+    expect(describeEvent(said!, world)).toBe("Master: I can't promise she'll stay, sir, in this swell.");
+  });
+
+  it("in the same swell, where she will more likely miss, he asks to wear instead", () => {
+    const world = swellAtSea(2);
+    expect(questionOrders(world, [TACK])?.type).toBe("Inquiry");
+    expect(world.officers.inquiry?.kind).toBe("will-miss-stays");
+  });
+
+  it("insisted on, or told not to trouble the captain, he says nothing of it", () => {
+    expect(questionOrders(swellAtSea(1), [{ kind: "tack", regardless: true }])).toBeNull();
+    const world = swellAtSea(1);
+    world.officers.silenced.push("will-miss-stays");
+    expect(questionOrders(world, [TACK])).toBeNull();
+  });
+});
+
 describe("the master judges his own tacks", () => {
   it("beating to a mark on the other tack with her canvas forward gone, he wears instead of tacking, and says why", () => {
     const world = crippledAtSea();

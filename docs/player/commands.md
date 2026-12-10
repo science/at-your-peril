@@ -102,9 +102,10 @@ Close to the wind:
   full and by [starboard|larboard]   as close to the wind as she will sail and keep her sails full
   beat to NE 5                beat to windward, tacking as needed, 5 miles to the NE (or 5 cables)
 Manoeuvres:
-  tack | come about           turn through the wind (quick, but she can miss stays in light air;
-                              the master warns you first if he thinks she will, and gets her
-                              out of irons himself if she does)
+  tack | come about           turn through the wind (quick, but she can miss stays in light air or
+                              a heavy swell; the master warns you first if he thinks she will,
+                              says so if he can't promise she'll stay, and gets her out of irons
+                              himself if she does)
   wear | wear ship            turn away from the wind, stern through it (slower, always works)
   heave to                    stop her, sails set against each other: the after yards are laid
                               aback to take her way off (under two knots in about a minute),

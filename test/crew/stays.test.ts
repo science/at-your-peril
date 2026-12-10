@@ -47,6 +47,24 @@ describe("the master's judgement whether she will stay", () => {
     }
     expect(right).toBeGreaterThanOrEqual(7);
   }, 60_000);
+
+  // A heavy swell left by a gale in a light breeze (the-first-command.md, "Missing stays"): the frigate
+  // misses about one tack in two, half of them from a gust or a shift of wind as her head nears it. In
+  // the mean wind he thinks her nearly certain; allowing for the wind's gusts and shifts, as he knows
+  // them, his chance is near the truth.
+  it("in a fluky wind he allows for its gusts and shifts, and his chance comes near what happens", () => {
+    const n = 16, mean = { wind: { dir: 0, speed: 0 }, waveHeight: 3, current: { east: 0, north: 0 } };
+    let steady = 0, fluky = 0, stayed = 0;
+    for (let seed = 1; seed <= n; seed++) {
+      const s = closeHauled({ preset: "plain sail", windKn: 10, waveHeight: 3, seed });
+      const env = { ...mean, wind: { dir: s.wind.meanDir, speed: s.wind.meanSpeed } };
+      steady += chanceOfStaying(s.ship, s.helm, APOLLO, env, CLOSE_HAULED, seed);
+      fluky += chanceOfStaying(s.ship, s.helm, APOLLO, env, CLOSE_HAULED, seed, false, { wind: s.wind.params, samples: 10 });
+      stayed += Number(!missesInFact(s));
+    }
+    expect(steady / n - stayed / n).toBeGreaterThan(0.15);
+    expect(Math.abs(fluky / n - stayed / n)).toBeLessThan(0.15);
+  }, 120_000);
 });
 
 describe("the master's own tacks (goAbout)", () => {
