@@ -35,6 +35,21 @@ Answer: No, the ship should tilt, and sailors bend their legs to keep their eyes
 5. **The opposing captain still sees through fog** (CV3 below): left to the session that owns him.
 Answer: this should be fixed somewhere, so add it as a work ticket for the roadmap.
 
+What was done with these answers (2026-12-10):
+
+1. **Masts:** left as they are.
+2. **"Make for" and "intercept" a ship:** written up as ticket T3 in `roadmap.md` ("Tickets").
+   "Make for" exists for marks and for objects lying still; for a ship under way it is refused.
+   "Intercept" does not exist. Both are new orders and need the paid re-record, so the ticket waits
+   for your go-ahead.
+3. **Faint sails:** already as you describe. Once the ship sights a sail, it is in the captain's
+   frame and gets a label, with its name or "a sail" and the range by eye.
+4. **The level horizon:** this is how it is built. The eye stays level and the deck tilts under it.
+   Nothing to change.
+5. **The opposing captain in fog:** written up as ticket T2 in `roadmap.md`. It touches the
+   opposing captain's rules and the first command's commanders, so it should be agreed with the
+   sessions that own them.
+
 The comparison sheets against the free reference models are `docs/review/shapes/frigate.png` and
 `docs/review/shapes/brig-and-luggers.png`.
 
