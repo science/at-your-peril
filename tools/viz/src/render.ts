@@ -237,6 +237,11 @@ export function draw(s: Scene, d: DrawInput): void {
     label(s, other.name, left ? at.x - off - other.name.length * 5.5 : at.x + off, at.y - 6, COLORS.hullEdge, 10);
     const flies = coloursText(other);
     if (flies) label(s, flies, left ? at.x - off - flies.length * 5.5 : at.x + off, at.y + 7, COLOURS_COLOR[other.colours!] ?? COLORS.hullEdge, 10);
+    // The first command: what she takes us for, and what she is doing.
+    if (other.convoy) {
+      const mind = `takes us for ${other.convoy.believes === "friend" ? "a friend" : "an enemy"}${other.convoy.state ? `; ${other.convoy.state}` : ""}`;
+      label(s, mind, left ? at.x - off - mind.length * 5.5 : at.x + off, at.y + 20, other.convoy.believes === "enemy" ? 0xe07a5f : 0x9ec5a8, 10);
+    }
     if (L.nav && other.officer) drawBoatOfficer(s, c, other, other.officer);
     if (L.signals !== false && other.sight) drawSight(s, worldToScreen(c, ship.pose), worldToScreen(c, pose), other.sight);
     if (L.signals !== false && other.hoists) drawHoists(s, worldToScreen(c, pose), (other.dims.lwl / 2) * dso, other.hoists);

@@ -9,6 +9,7 @@ import { startLevel } from "../../src/cli/game.ts";
 import { execute, type Session } from "../../src/cli/session.ts";
 import { colours } from "../../src/orders/colours.ts";
 import { ours } from "../../src/orders/world.ts";
+import { snapshot } from "../../src/inspect/frame.ts";
 
 function play(): { s: Session; opening: string } {
   const r = startLevel("first-command", { seed: 1, autoPause: "off", station: null, save: null, replay: null });
@@ -34,6 +35,14 @@ describe("the first command, played", () => {
     expect(say(s, "status")).toMatch(/The convoy: one prize taken; 0 of 2 escorts struck; \d h \d+ min until the evening fog\./);
   });
 
+  it("the god view's frame carries each French vessel's belief and state, and nothing for our own", () => {
+    const { s } = play();
+    const f = snapshot(s.clock.world);
+    expect(f.ships[0]!.convoy).toBeUndefined();
+    expect(f.ships.find((o) => o.id === "marie-jeanne")?.convoy).toEqual({ believes: "friend", state: "lying-to" });
+    expect(f.ships.find((o) => o.id === "vigilante")?.convoy).toEqual({ believes: "friend" });
+  });
+
   it("the status line counts the prizes and the daylight left", () => {
     const { s } = play();
     expect(say(s, "status")).toContain("The convoy: no prizes; 0 of 2 escorts struck; 6 h 0 min until the evening fog.");
@@ -43,8 +52,21 @@ describe("the first command, played", () => {
     const { s } = play();
     say(s, "hoist French colours");
     expect(say(s, "fire at the Vigilante as they bear")).toContain("First lieutenant: We're under French colours, sir. To fire under them is a ruse no court will pardon. Shall I hoist our own colours first?");
-    say(s, "yes");
+    const yes = say(s, "yes");
     expect(colours(ours(s.clock.world))).toBe("british");
+    // Then the fire order as given, answered as any is: here she is not at quarters.
+    expect(yes).toContain("First lieutenant: Hoist our colours!");
+    expect(yes).toContain("We're not at quarters, sir.");
+  });
+
+  it("told no, he keeps the French colours and goes on with the fire order; asked once, he does not ask again within ten minutes", () => {
+    const { s } = play();
+    say(s, "hoist French colours");
+    say(s, "fire at the Vigilante as they bear");
+    const no = say(s, "no");
+    expect(colours(ours(s.clock.world))).toBe("french");
+    expect(no).toContain("We're not at quarters, sir.");
+    expect(say(s, "fire at the Vigilante as they bear")).not.toContain("Shall I hoist our own colours first?");
   });
 
   it("the names of French vessels are understood without their accents", () => {

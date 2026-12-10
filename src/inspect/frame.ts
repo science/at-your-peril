@@ -543,6 +543,8 @@ export interface ShipFrame {
   nation?: Nation;
   /** The colours she shows, null when hauled down (added 2026-12-10; absent until she first hoists any). */
   colours?: Nation | null;
+  /** In the first command, what she believes of our sloop and what she is doing (orders/convoy.ts; added 2026-12-10, absent elsewhere). */
+  convoy?: { believes: "friend" | "enemy"; state?: string };
 }
 
 /** An opposing captain's mind, for the god view and review afterwards (the-opposing-captain.md, "The god view"). */
@@ -955,7 +957,14 @@ function shipFrame(world: World, v: Vessel): ShipFrame {
     ...(crew.speed ? { speedKept: { kn: crew.speed.kn, spill: spillFrame(crew.speed.keeper), cannot: crew.speed.keeper.cannot } } : {}),
     ...(v.nation ? { nation: v.nation } : {}),
     ...(v.colours !== undefined ? { colours: v.colours } : {}),
+    ...convoyFrame(world, v),
   };
+}
+
+/** Her belief and doing in the first command's convoy; nothing for a vessel not in one. */
+function convoyFrame(world: World, v: Vessel): { convoy?: NonNullable<ShipFrame["convoy"]> } {
+  const x = world.convoy?.vessels.find((c) => c.id === v.id);
+  return x ? { convoy: { believes: x.believes, ...(x.state ? { state: x.state } : {}) } } : {};
 }
 
 function spillFrame(k: SpeedKeeper): SpillFrame {

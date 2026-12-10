@@ -111,6 +111,9 @@ that there is something to play and react to; nothing here closes a decision in 
   letter to the admiral is read out, from the log, and the admiral's answer by a verdict:
   superseded, par (both escorts beaten and one merchant taken: creditable, for the Gazette), some,
   or nothing (disappointed).
+- **The god view** writes under each French vessel what she takes us for and what she is doing
+  ("takes us for a friend; lying-to"), in green, or red once she knows us an enemy
+  (`ShipFrame.convoy`).
 - **French names without accents:** "Deux Freres" and "Marie-Jeanne" are understood (the
   normaliser strips accents; the watch's names are matched normalised).
 - **Played through** (`play.ts` and a scripted driver): the ruse takes *Marie-Jeanne* in about
@@ -152,8 +155,16 @@ that there is something to play and react to; nothing here closes a decision in 
 - **The master's sail when closing a vessel lying still** goes "all sail" then "plain sail, not
   to overrun her" a minute apart, and closes at about two knots: 1.7 miles in nearly an hour in
   force 2. From the con's code, not the convoy's.
-- **"Yes" to the false-colours question when not at quarters** hoists the colours and then the
-  fire order fails silently, where the ordinary fire order would say "We're not at quarters, sir."
+- **Mended: "yes" to the false-colours question** used to hoist the colours and then fail the fire
+  order silently. Now the fire order is answered as any fire order is ("We're not at quarters,
+  sir. Shall I beat to quarters?"), after "Hoist our colours!".
+- **Found, reported, and mended by the captain's-view session (9f20ab1):** from that session's
+  CV4 landing (900a9fa) on, `test/inspect/frame.test.ts` failed when run alone. Then, once my
+  changes altered the order modules load in, the whole suite failed too, and my landing was held
+  up. The cause was an import cycle: `src/orders/midshipman.ts` copied constants from
+  `src/orders/signals.ts` while the module was loading, and took them before `signals.ts` had
+  set them. The two import each other through `boat-officer.ts`. They are now read where they
+  are used.
 - **Golden not checked** for the existing levels: this worktree had no baseline saved before the
   work. The changes that could reach them (the accent-stripping normaliser, `engaged()`, fire
   naming a vessel) touch only what has no English or trial form, and the full suite passed.

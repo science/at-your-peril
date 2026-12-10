@@ -5,6 +5,7 @@
 import { createDesk, deskWaiting, poll, waitingAlert, type CaptainMind, type Desk } from "./captain-desk.ts";
 import { sailWorkWords } from "../ship/groups.ts";
 import { carryOutDeck, list } from "./deck.ts";
+import { showColours } from "../orders/colours.ts";
 import { isDeckIntent, type DeckIntent, type Directive } from "../orders/directive.ts";
 import { appendFileSync, writeFileSync } from "node:fs";
 import { compassName, parseCompass } from "../core/angles.ts";
@@ -483,6 +484,14 @@ function answerOfficer(s: Session, answer: ReplyKind): string[] {
   // Yes to the first lieutenant's offer to recall the boat: the captain's order on deck, said as it is (recalling-the-boat.md, R2).
   const recall = specs.length === 1 && specs[0]!.kind === "recall-boat" ? specs[0]! : null;
   if (recall?.kind === "recall-boat") return drain(s, carryOutDeck(world, { kind: "boat", what: "recall", boat: recall.boat }));
+  // His question before firing under false colours (the-first-command.md): the colours as answered, then
+  // the fire order as the captain gave it, answered as any fire order is (not at quarters, none bear...).
+  const hoist = specs.length === 1 && specs[0]!.kind === "colours" && specs[0]!.then ? specs[0]! : null;
+  if (hoist?.kind === "colours" && hoist.then) {
+    showColours(ours(world), hoist.show);
+    const said = hoist.show === "own" ? [spoken("first-lieutenant", "Hoist our colours!")] : [];
+    return drain(s, [...said, ...carryOutDeck(world, { kind: "fire", how: hoist.then.how, ...(hoist.then.side ? { side: hoist.then.side } : {}) })]);
+  }
   if (specs.some((x) => WINDWARD_ORDERS.includes(x.kind))) refreshWeatherliness(world);
   // His question was about the captain's own orders: carried out regardless, he says so as he is told to.
   const told = asked?.orders && answer !== "yes" && answer !== "no" ? `${ANSWERED[answer]} ` : "";
