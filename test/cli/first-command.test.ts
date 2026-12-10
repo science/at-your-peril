@@ -33,8 +33,12 @@ describe("the first command, played", () => {
     const { s } = play();
     expect(say(s, "hoist French colours")).toContain("French colours, aye aye, sir.");
     say(s, "close the Marie-Jeanne");
-    const out = say(s, "next 75");
-    expect(out).toContain("Marie-Jeanne has struck, sir!");
+    // She strikes to us under French colours: she is taken under ours (the user's UAT, 2026-12-10).
+    const struck = say(s, "next 75");
+    expect(struck).toContain("Marie-Jeanne has struck to us, sir. We must show our own colours before we take possession of her. Shall I hoist them?");
+    expect(say(s, "yes")).toContain("Hoist our colours! Aye aye, sir.");
+    expect(say(s, "status")).toMatch(/Orders: close Marie-Jeanne/); // the colours are hoisted alongside the order in force
+    const out = struck + say(s, "next 20");
     expect(out).toContain("Marie-Jeanne is ours, sir");
     expect(say(s, "status")).toMatch(/The convoy: one prize taken; 0 of 2 escorts struck; \d h \d+ min until the evening fog\./);
   });
@@ -57,6 +61,19 @@ describe("the first command, played", () => {
     expect(c?.name).toBe("James Darrow");
     expect(c?.record).toEqual([]); // nothing was done this day
     expect(c?.gazetted).toEqual([]);
+  });
+
+  it("a merchant strikes to us under French colours: yes to the first lieutenant hoists our own", () => {
+    const r = startLevel("first-command", { seed: 1, autoPause: "off", station: null, save: null, replay: null });
+    if ("error" in r) throw new Error(r.error);
+    const s = r.session, w = s.clock.world, us = ours(w).ship, mj = w.ships.find((v) => v.id === "marie-jeanne")!.ship;
+    execute(s, "hoist French colours");
+    mj.x = us.x + 100;
+    mj.y = us.y + 100;
+    const said = execute(s, "wait 1").join("\n");
+    expect(said).toContain("Marie-Jeanne has struck to us, sir. We must show our own colours before we take possession of her. Shall I hoist them?");
+    expect(execute(s, "yes").join("\n")).toContain("First lieutenant: Hoist our colours! Aye aye, sir.");
+    expect(colours(ours(w))).toBe("british");
   });
 
   it("the status line counts the prizes and the daylight left", () => {

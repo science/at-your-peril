@@ -364,7 +364,7 @@ function eventWords(e: GameEvent, world: World): string | null {
     case "MerchantCloses": return `${d.name} has made sail and is standing towards us, sir. She takes us for a friend.`;
     case "MerchantRuns": return `${d.name} has made all sail and is running, sir.${d.why === "seen through" ? " She has seen what we are." : d.why === "colours" ? " She has made out our colours." : ""}`;
     case "MerchantEscaped": return `We've lost ${d.name}, sir: she's away into the fog.`;
-    case "MerchantStruck": return `${d.name} has struck, sir! Lie by her, within a cable and the way off, and I'll send a boat to take possession.`;
+    case "MerchantStruck": return d.unowned ? null : `${d.name} has struck, sir! Lie by her, within a cable and the way off, and I'll send a boat to take possession.`;
     case "PrizeTaken": return `${d.name} is ours, sir: the prize crew is aboard her.`;
     case "FiredUnderFalseColours": return "We have fired under French colours, sir. It will be known; there's no undoing it.";
     case "ConvoyEnded": return null; // the session closes the day (cli/session.ts)
@@ -665,7 +665,7 @@ function asks(p: OrderSpec | null | undefined, f: Record<string, string>, role: 
     case "quarters": return q(p.beat === "to" ? "Shall I beat to quarters" : "Shall I beat the retreat");
     case "guns": return [`Shall I run out the ${p.side} guns?`, `Shall I run out the ${p.side} guns?`];
     case "cease-fire": return ["Shall I cease firing?", "Shall I cease firing?"];
-    case "colours": return ["Shall I hoist our own colours first?", "Shall I hoist our own colours first?"];
+    case "colours": return p.then ? ["Shall I hoist our own colours first?", "Shall I hoist our own colours first?"] : ["Shall I hoist them?", "Shall I hoist them?"];
     case "hook-on": return ["Shall I wait until the way is off her?", "Shall I wait until the way is off her?"];
     case "recall-boat": { const ask = f.hail === "yes" ? "Shall I hail her alongside?" : "Shall I make her recall?"; return [ask, ask]; }
     case "back-sails": {
@@ -777,6 +777,7 @@ export function inquiryWords(q: Pick<Inquiry, "kind" | "facts"> & { proposal?: O
     case "run-out":
       return end("The guns are not run out, sir.");
     case "false-colours":
+      if (f.struck) return end(`${f.struck} has struck to us, sir. We must show our own colours before we take possession of her.`);
       return end(`We're under ${f.colours ?? "false"} colours, sir. To fire under them is a ruse no court will pardon.`);
     case "allowance-fired":
       return end(`That's the ${countWords(Number(f.shot))} shot allowed fired, sir: no more will be counted.`);

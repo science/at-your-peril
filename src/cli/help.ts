@@ -913,9 +913,10 @@ What the French make of you (help colours for the orders):
     east-north-east, unless she is within two cables of your guns, when she strikes.
 
 Prizes: a merchant also strikes to a shot falling close by her. Struck, she is yours once you
-lie by her within a cable, the way off, for a minute (the boat is not yet drawn). An escort
-strikes when she is ruled beaten, as in the sham fight: your guns cease firing on her, she lies
-to, and she is taken as a merchant is.
+lie by her within a cable, the way off, for a minute (the boat is not yet drawn), under your
+own colours: she struck to a King's ship. Under French colours the first lieutenant says so and
+offers to hoist ours. An escort strikes when she is ruled beaten, as in the sham fight: your
+guns cease firing on her, she lies to, and she is taken as a merchant is.
 
   fire at the Vigilante as they bear      names the vessel the guns are laid on
   status                                  the colours, the prizes, the daylight left

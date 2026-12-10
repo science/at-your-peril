@@ -41,9 +41,12 @@ describe("the first command's demo script", () => {
     // The ruse: French colours, and down to the nearest merchant.
     expect(say(s, "hoist French colours", log)).toContain("French colours, aye aye, sir.");
     say(s, "close the Marie-Jeanne", log);
-    const ruse = until(s, (w) => state(w, "marie-jeanne") === "taken", log, 90);
-    expect(ruse).toContain("Marie-Jeanne has struck, sir!");
-    expect(ruse).toContain("Marie-Jeanne is ours, sir");
+    const ruse = until(s, (w) => state(w, "marie-jeanne") === "struck", log, 90);
+    expect(ruse).toContain("Marie-Jeanne has struck to us, sir. We must show our own colours before we take possession of her. Shall I hoist them?");
+    // She is taken under our colours; then French colours again to close the escorts.
+    expect(say(s, "yes", log)).toContain("Hoist our colours! Aye aye, sir.");
+    expect(until(s, (w) => state(w, "marie-jeanne") === "taken", log, 15)).toContain("Marie-Jeanne is ours, sir");
+    say(s, "hoist French colours", log);
 
     // The escorts: cleared for action, still under French colours, closing the gun-brig.
     say(s, "beat to quarters", log);

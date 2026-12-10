@@ -76,7 +76,9 @@ A merchant strikes (hauls down her colours) when she knows you within two cables
 you overhaul her as she runs, or when a shot of yours falls close by her: a gun across her bows.
 The first lieutenant tells you so. Struck, she is yours once you lie by her, within a cable and
 with the way off the sloop, for a minute: the boat is sent and a prize crew put aboard her.
-(The boat itself is not yet drawn.)
+(The boat itself is not yet drawn.) She struck to a King's ship, so she is taken only under
+your own colours. If she strikes while you show French colours, or none, the first lieutenant
+says so and asks "Shall I hoist them?"; until ours fly, no prize crew goes.
 
 An escort strikes when the umpires' rulings say she is beaten, as in the sham fight
 ([The great guns](gunnery.md)). Her colours come down, your guns cease firing on her, and she

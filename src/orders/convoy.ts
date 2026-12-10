@@ -21,6 +21,7 @@ import { captainOf } from "./captain.ts";
 import { colours, falseColours, nationOf, showColours } from "./colours.ts";
 import { gunsOf, issuePowder } from "./guns.ts";
 import { ceaseFiring, setGunTarget } from "./firing.ts";
+import { offerColoursToTakeHer } from "./officers.ts";
 import { issueOrder } from "./orders.ts";
 import { beatToQuarters } from "./quarters.ts";
 import type { GameEvent } from "./types.ts";
@@ -129,13 +130,26 @@ function run(w: World, v: Vessel): void {
   issueOrder(w, { kind: "steer", heading: Math.round(bearingTo(v.ship, c.fog)) }, v);
 }
 
-/** A merchant strikes: her colours down, and she lies to. */
+/** Whether the sloop shows her own colours, under which alone a vessel struck to her is taken possession of. */
+const underOurColours = (w: World): boolean => colours(ours(w)) === nationOf(ours(w));
+
+/**
+ * A merchant strikes: her colours down, and she lies to. Under colours not our own, or none, the first
+ * lieutenant says she cannot be taken until ours are shown, and offers to hoist them (the user's UAT,
+ * 2026-12-10), in place of the order to lie by her.
+ */
 function strike(w: World, cv: ConvoyVessel, v: Vessel, why: string, out: GameEvent[]): void {
   cv.state = "struck";
   cv.byUsSince = null;
   showColours(v, "none");
   issueOrder(w, { kind: "make-sail", preset: "bare poles" }, v);
-  out.push(ev(w, "MerchantStruck", 2, { vessel: v.id, name: v.ship.name, why }));
+  if (underOurColours(w)) {
+    out.push(ev(w, "MerchantStruck", 2, { vessel: v.id, name: v.ship.name, why }));
+    return;
+  }
+  out.push(ev(w, "MerchantStruck", 0, { vessel: v.id, name: v.ship.name, why, unowned: true }));
+  const asked = offerColoursToTakeHer(w, v.ship.name);
+  if (asked) out.push(asked);
 }
 
 /** One step of the convoy: every LOOK_EVERY seconds, what each French master makes of the sloop, and what he does. */
@@ -213,7 +227,7 @@ export function stepConvoy(w: World, events: readonly GameEvent[]): GameEvent[] 
         } else issueOrder(w, { kind: "steer", heading: Math.round(bearingTo(v.ship, c.fog)) }, v);
         break;
       case "struck":
-        if (range <= POSSESSION && Math.abs(us.ship.u) <= POSSESSION_WAY) {
+        if (range <= POSSESSION && Math.abs(us.ship.u) <= POSSESSION_WAY && underOurColours(w)) {
           cv.byUsSince ??= w.t;
           if (w.t - cv.byUsSince >= POSSESSION_TIME) {
             cv.state = "taken";

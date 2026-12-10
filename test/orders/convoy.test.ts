@@ -16,6 +16,7 @@ import { ours, stepWorld, type Vessel, type World } from "../../src/orders/world
 import type { GameEvent } from "../../src/orders/types.ts";
 import { createFirstCommand, DAY_LENGTH, firstCommandReport, firstCommandVerdict, FRENCH, recordFirstCommand } from "../../src/exercise/first-command.ts";
 import { newCareer } from "../../src/exercise/career.ts";
+import { describeEvent } from "../../src/present/text.ts";
 
 const vessel = (w: World, id: string): Vessel => w.ships.find((v) => v.id === id)!;
 const cv = (w: World, id: string) => w.convoy!.vessels.find((x) => x.id === id)!;
@@ -171,6 +172,47 @@ describe("the merchants", () => {
     expect(types(out)).toContain("PrizeTaken");
     expect(convoyCount(w).taken).toBe(1);
   });
+
+  it("possession is taken only under our own colours (the user's UAT, 2026-12-10): she struck to a King's ship", () => {
+    const w = createFirstCommand(1);
+    showColours(ours(w), "own");
+    place(w, "marie-jeanne", 20, STRIKE_RANGE - 50);
+    look(w);
+    expect(cv(w, "marie-jeanne").state).toBe("struck");
+    place(w, "marie-jeanne", 20, POSSESSION - 20);
+    ours(w).ship.u = 0;
+    for (const flying of ["french", "none"] as const) {
+      showColours(ours(w), flying);
+      look(w);
+      w.t += POSSESSION_TIME;
+      look(w);
+      expect(cv(w, "marie-jeanne").state, flying).toBe("struck");
+    }
+    showColours(ours(w), "own");
+    look(w);
+    w.t += POSSESSION_TIME;
+    look(w);
+    expect(cv(w, "marie-jeanne").state).toBe("taken");
+  });
+
+  it("a merchant striking to us under French colours: the first lieutenant asks to hoist our own before we take her", () => {
+    const w = createFirstCommand(1);
+    showColours(ours(w), "french");
+    place(w, "marie-jeanne", 20, SEEN_THROUGH_MERCHANT - 20);
+    const out = look(w);
+    expect(cv(w, "marie-jeanne").state).toBe("struck");
+    const asked = out.find((e) => e.type === "Inquiry");
+    expect(asked?.data).toMatchObject({ kind: "false-colours", facts: { struck: "Marie-Jeanne" }, proposal: { kind: "colours", show: "own" } });
+    expect(describeEvent(asked!, w)).toBe("First lieutenant: Marie-Jeanne has struck to us, sir. We must show our own colours before we take possession of her. Shall I hoist them?");
+    expect(w.officers.inquiry?.proposal).toEqual({ kind: "colours", show: "own" });
+  });
+
+  it("under our own colours, a merchant striking raises no question", () => {
+    const w = createFirstCommand(1);
+    showColours(ours(w), "own");
+    place(w, "marie-jeanne", 20, STRIKE_RANGE - 50);
+    expect(types(look(w))).not.toContain("Inquiry");
+  });
 });
 
 describe("an escort beaten", () => {
@@ -194,6 +236,7 @@ describe("an escort beaten", () => {
     expect(v.sailOrder?.spec).toMatchObject({ kind: "make-sail", preset: "bare poles" });
     place(w, "furet", 90, POSSESSION - 20);
     ours(w).ship.u = 0;
+    showColours(ours(w), "own");
     look(w);
     w.t += POSSESSION_TIME;
     const out = look(w);

@@ -871,7 +871,7 @@ function acknowledge(spec: OrderSpec, world: World, canvas: number): string {
     case "hook-on": return spec.when === "now" ? "Hook on at once, aye aye, sir." : "Aye aye, sir: we'll hook on when the way is off her.";
     case "recall-boat": return "Aye aye, sir.";
     case "cease-fire": return "Cease firing, aye aye, sir.";
-    case "colours": return !spec.then ? "Aye aye, sir." : spec.show === "own" ? "Hoist our colours! Aye aye, sir, and fire as you ordered." : "Aye aye, sir. Fire!";
+    case "colours": return !spec.then ? (spec.show === "own" ? "Hoist our colours! Aye aye, sir." : "Aye aye, sir.") : spec.show === "own" ? "Hoist our colours! Aye aye, sir, and fire as you ordered." : "Aye aye, sir. Fire!";
     case "under-way": return underWayReply(world);
     case "back-sails": return spec.when === "now" ? "Aback at once, aye aye, sir." : spec.when === "shiver" ? "Aye aye, sir: shivering." : `Aye aye, sir: ${spec.name} first.`;
     case "guns": {

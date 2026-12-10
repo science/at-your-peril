@@ -43,7 +43,7 @@ import type { World } from "./world.ts";
 import { ours } from "./world.ts";
 import { atQuarters } from "./quarters.ts";
 import { wantedOut } from "./firing.ts";
-import { NATION_NAMES, type Nation } from "./colours.ts";
+import { colours, nationOf, NATION_NAMES, type Nation } from "./colours.ts";
 import type { GunSide } from "../ship/guns.ts";
 
 /** The kinds of finding, who speaks of each and what is at stake in it: one table, findings.ts. */
@@ -346,6 +346,7 @@ export function stepOfficers(world: World, events: GameEvent[], tel: Telemetry, 
   // A question whose cause has gone (the captain saw to it himself) is dropped unasked-for.
   if (o.inquiry && !o.inquiry.orders && !o.inquiry.offered && !o.findings.some((f) => f.kind === o.inquiry!.kind)) o.inquiry = null;
   if (o.inquiry?.offered && o.inquiry.kind === "to-quarters" && ours(world).quarters) o.inquiry = null; // the drum has beaten
+  if (o.inquiry?.offered && o.inquiry.kind === "false-colours" && o.inquiry.facts.struck && colours(ours(world)) === nationOf(ours(world))) o.inquiry = null; // ours hoisted by order
   if (o.inquiry?.offered && o.inquiry.kind === "run-out" && o.inquiry.proposal.kind === "guns" && wantedOut(ours(world), o.inquiry.proposal.side)) o.inquiry = null; // run out by order
   if (o.inquiry?.kind === "way-on-for-boat" && wayNoMatter(world)) o.inquiry = null; // heaving to, the way off her, or the boat on her rope
   if (o.inquiry?.kind === "hook-on-with-way" && !waitingToHookOn(world)) o.inquiry = null; // hooked on, or the hoisting given up
@@ -562,6 +563,20 @@ export function offerOwnColours(world: World, flying: string, then: { how: "as-t
     orders: [{ kind: "colours", show, then }], at: world.t, matter: "fire under false colours", offered: true,
   };
   return true;
+}
+
+/**
+ * A vessel has struck to us while we show colours not our own, or none (the user's UAT, 2026-12-10): she
+ * surrendered to a King's ship, and is taken possession of under the King's colours. The first lieutenant
+ * says so and offers to hoist ours. No answer but yes hoists them; until they fly she is not taken.
+ */
+export function offerColoursToTakeHer(world: World, name: string): GameEvent | null {
+  const o = world.officers;
+  if (!o.enabled) return null;
+  const his = ofKind("false-colours"), facts = { struck: name };
+  const proposal: OrderSpec = { kind: "colours", show: "own" };
+  o.inquiry = { ...his, facts, proposal, at: world.t, matter: matterOf({ kind: his.kind, facts }), offered: true };
+  return { t: world.t, type: "Inquiry", significance: 2, data: { ...his, facts, proposal } };
 }
 
 /** The captain ordered fire before beating to quarters: the first lieutenant offers to beat to quarters. */
