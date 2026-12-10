@@ -15,6 +15,13 @@
  * From the page:
  *   command { line }                               run as if typed at the terminal
  *   ghost   { seconds }                            run her ahead this far (0 stops it)
+ *
+ * The captain's view (the-captains-view.md, CV5) is served at /deck/ from its own built page, and
+ * has its own channel, /pov, which is never sent the god view's frames:
+ *   hello   { v, scenario, seed }                 on connect and on a new day or level
+ *   pov     { frame, rate, paused }               the captain's frame, up to liveHz per wall second
+ *   log     { lines }                              the REPL's output, as on /ws
+ * From the deck page: command { line }, as from the god view.
  */
 import { readFile } from "node:fs/promises";
 import { createServer, type Server } from "node:http";
@@ -24,6 +31,7 @@ import { WebSocketServer, type WebSocket } from "ws";
 import { FRAME_VERSION, snapshot, type Frame } from "../inspect/frame.ts";
 import { predict } from "../inspect/predict.ts";
 import { submit, type Session } from "./session.ts";
+import { captainFrame, POV_VERSION } from "../present/captain-frame.ts";
 
 export const KEEP_EVERY = 4; // steps: a kept frame every 2 s of game time
 const MAX_KEPT = 4 * 3600 / 2; // about four hours of game time
@@ -45,6 +53,8 @@ export interface VizOptions {
   port?: number;
   /** Built page to serve (tools/viz/dist). */
   staticDir?: string;
+  /** The captain's view's built page, served at /deck/ (tools/deck/dist). */
+  deckDir?: string;
   liveHz?: number;
   /** Told of every command a page sends, with the reply (so the terminal can show it). */
   onCommand?: (line: string, out: string[]) => void;
@@ -83,10 +93,50 @@ export async function startVizServer(first: Session, opts: VizOptions = {}): Pro
   };
   session.observers.push(watch);
 
-  const http: Server = createServer((req, res) => void serve(req.url ?? "/", opts.staticDir, res));
-  const wss = new WebSocketServer({ server: http, path: "/ws" });
+  const http: Server = createServer((req, res) => {
+    const url = req.url ?? "/";
+    if (url === "/deck") { res.writeHead(301, { location: "/deck/" }).end(); return; }
+    if (url.startsWith("/deck/")) void serve(url.slice("/deck".length), opts.deckDir, res, "npm run deck:build");
+    else void serve(url, opts.staticDir, res);
+  });
+  // Two channels on one server: the god view's (/ws) and the captain's view's (/pov).
+  const wss = new WebSocketServer({ noServer: true });
+  const pov = new WebSocketServer({ noServer: true });
+  http.on("upgrade", (req, socket, head) => {
+    const path = (req.url ?? "").split("?")[0];
+    const to = path === "/ws" ? wss : path === "/pov" ? pov : null;
+    if (!to) { socket.destroy(); return; }
+    to.handleUpgrade(req, socket, head, (ws) => to.emit("connection", ws, req));
+  });
   const send = (ws: WebSocket, msg: object) => { if (ws.readyState === ws.OPEN) ws.send(encode(msg)); };
-  const broadcast = (msg: object) => { const data = encode(msg); for (const ws of wss.clients) if (ws.readyState === ws.OPEN) ws.send(data); };
+  const toAll = (server: WebSocketServer, msg: object) => { const data = encode(msg); for (const ws of server.clients) if (ws.readyState === ws.OPEN) ws.send(data); };
+  const broadcast = (msg: object) => toAll(wss, msg);
+  /** The officers' words and the REPL's replies go to both pages. */
+  const logAll = (lines: string[]) => { toAll(wss, { type: "log", lines }); toAll(pov, { type: "log", lines }); };
+  const povMessage = () => ({ type: "pov", frame: captainFrame(session.clock.world), rate: session.clock.rate, paused: session.clock.paused });
+  const hello = () => ({ type: "hello", v: POV_VERSION, scenario: session.meta.scenario, seed: session.meta.seed });
+  /** A line typed in either page: run as if typed at the terminal. */
+  const command = (line: string) => {
+    if (session.quit) {
+      logAll([`> ${line}`, "That game is over: choose a level in the terminal."]);
+      return;
+    }
+    void submit(session, line).then((out) => {
+      opts.onCommand?.(line, out);
+      logAll([`> ${line}`, ...out]);
+      flush();
+    });
+  };
+
+  pov.on("connection", (ws) => {
+    send(ws, hello());
+    send(ws, povMessage());
+    ws.on("message", (data) => {
+      let msg: { type?: string; line?: string };
+      try { msg = JSON.parse(String(data)) as typeof msg; } catch { return; }
+      if (msg.type === "command" && typeof msg.line === "string") command(msg.line);
+    });
+  });
 
   wss.on("connection", (ws) => {
     send(ws, { type: "hello", v: FRAME_VERSION, scenario: session.meta.scenario, seed: session.meta.seed });
@@ -95,18 +145,8 @@ export async function startVizServer(first: Session, opts: VizOptions = {}): Pro
     ws.on("message", (data) => {
       let msg: { type?: string; line?: string; seconds?: number };
       try { msg = JSON.parse(String(data)) as typeof msg; } catch { return; }
-      if (msg.type === "command" && typeof msg.line === "string") {
-        const line = msg.line;
-        if (session.quit) {
-          broadcast({ type: "log", lines: [`> ${line}`, "That game is over: choose a level in the terminal."] });
-          return;
-        }
-        void submit(session, line).then((out) => {
-          opts.onCommand?.(line, out);
-          broadcast({ type: "log", lines: [`> ${line}`, ...out] });
-          flush();
-        });
-      } else if (msg.type === "ghost" && typeof msg.seconds === "number") {
+      if (msg.type === "command" && typeof msg.line === "string") command(msg.line);
+      else if (msg.type === "ghost" && typeof msg.seconds === "number") {
         ghostSeconds = Math.max(0, Math.min(600, msg.seconds));
         ghostT = -1;
         ghostAt = 0;
@@ -121,10 +161,15 @@ export async function startVizServer(first: Session, opts: VizOptions = {}): Pro
       greet = false;
       broadcast({ type: "hello", v: FRAME_VERSION, scenario: session.meta.scenario, seed: session.meta.seed });
       broadcast({ type: "frames", frames: kept });
+      toAll(pov, hello());
       pending = [];
     }
     if (pending.length) { broadcast({ type: "frames", frames: pending }); pending = []; }
-    if (dirty) { broadcast({ type: "live", frame: snapshot(session.clock.world) }); dirty = false; }
+    if (dirty) {
+      broadcast({ type: "live", frame: snapshot(session.clock.world) });
+      if (pov.clients.size) toAll(pov, povMessage());
+      dirty = false;
+    }
     const world = session.clock.world, now = Date.now();
     if (ghostSeconds > 0 && world.t !== ghostT && now - ghostAt >= GHOST_EVERY_MS) {
       ghostT = world.t;
@@ -143,7 +188,7 @@ export async function startVizServer(first: Session, opts: VizOptions = {}): Pro
     url: `http://localhost:${port}/`,
     wsUrl: `ws://localhost:${port}/ws`,
     port,
-    log: (lines) => { if (lines.length) broadcast({ type: "log", lines }); },
+    log: (lines) => { if (lines.length) logAll(lines); },
     use: (next) => {
       if (next === session) return;
       session.observers = session.observers.filter((w) => w !== watch);
@@ -154,16 +199,17 @@ export async function startVizServer(first: Session, opts: VizOptions = {}): Pro
     },
     close: async () => {
       clearInterval(timer);
-      for (const ws of wss.clients) ws.terminate();
+      for (const ws of [...wss.clients, ...pov.clients]) ws.terminate();
       await new Promise<void>((ok) => wss.close(() => ok()));
+      await new Promise<void>((ok) => pov.close(() => ok()));
       await new Promise<void>((ok) => http.close(() => ok()));
     },
   };
 }
 
-async function serve(url: string, dir: string | undefined, res: import("node:http").ServerResponse): Promise<void> {
+async function serve(url: string, dir: string | undefined, res: import("node:http").ServerResponse, build = "npm run viz:build"): Promise<void> {
   if (!dir) {
-    res.writeHead(404, { "content-type": "text/plain" }).end("The page is not built: run npm run viz:build");
+    res.writeHead(404, { "content-type": "text/plain" }).end(`The page is not built: run ${build}`);
     return;
   }
   const root = resolve(dir);

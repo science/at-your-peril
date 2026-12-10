@@ -1,0 +1,92 @@
+import { describe, expect, it } from "vitest";
+import { captainFrame } from "../../src/present/captain-frame.ts";
+import { thickWeather } from "../../src/cli/thick-weather.ts";
+import { createTrial } from "../../src/exercise/trials.ts";
+import { addVessel, ours, stepWorld, type World } from "../../src/orders/world.ts";
+import { ALBATROSS } from "../../src/ship/classes/albatross.ts";
+import { snapshot } from "../../src/inspect/frame.ts";
+import { estimateWeatherliness } from "../../src/orders/orders.ts";
+import { NAUTICAL_MILE } from "../../src/core/units.ts";
+
+const json = (w: World) => JSON.stringify(captainFrame(w));
+const run = (w: World, seconds: number) => { for (const end = w.t + seconds; w.t < end;) stepWorld(w); return w; };
+
+/** A brig 30 miles off on the far side of ours, beyond anyone's sight. */
+function farBrig(w: World, id = "far") {
+  const me = ours(w).ship;
+  return addVessel(w, { id, cls: ALBATROSS, name: "Far", preset: "plain sail", heading: 0, speedKn: 5, x: me.x + 30 * NAUTICAL_MILE, y: me.y - 5 * NAUTICAL_MILE, weatherliness: estimateWeatherliness(ALBATROSS, "plain sail", 13) });
+}
+
+/** Every position in the world moved by (ex, ey) metres: ships, objects, fog, shot. */
+function shift(w: World, ex: number, ey: number) {
+  for (const v of w.ships) { v.ship.x += ex; v.ship.y += ey; }
+  for (const o of w.objects) { o.x += ex; o.y += ey; }
+  for (const b of w.visibility?.fog?.banks ?? []) { b.x += ex; b.y += ey; }
+  for (const f of w.gunnery?.flights ?? []) { f.flight.x += ex; f.flight.y += ey; }
+  for (const e of w.gunnery?.effects ?? []) { e.x += ex; e.y += ey; }
+  for (const v of w.ships) for (const k of Object.values(v.known?.list ?? {})) { k.last.x += ex; k.last.y += ey; }
+}
+
+describe("the captain's frame (the-captains-view.md, model 5)", () => {
+  const worlds: [string, () => World][] = [
+    ["thick weather at the start", () => thickWeather(1)],
+    ["thick weather after twenty minutes", () => run(thickWeather(2), 1200)],
+    ["thick weather after an hour", () => run(thickWeather(3), 3600)],
+    ["the sham fight under way", () => run(createTrial("sham-fight", 4, { par: false }), 600)],
+  ];
+
+  for (const [name, make] of worlds) {
+    it(`is unchanged by anything the ship neither sees nor has seen: ${name}`, () => {
+      const w = make();
+      const before = json(w);
+      // Add a vessel far beyond sight, move her, take her away again.
+      const far = farBrig(w);
+      expect(json(w)).toBe(before);
+      far.ship.x += 5000; far.ship.heading = 123;
+      expect(json(w)).toBe(before);
+      w.ships.splice(w.ships.indexOf(far), 1);
+      expect(json(w)).toBe(before);
+      // The thick-weather brig, while nobody aboard has seen her.
+      const brig = w.ships.find((v) => v.id === "sylphe");
+      if (brig && !ours(w).known?.list.sylphe && !json(w).includes("sylphe")) {
+        brig.ship.x -= 3000; brig.ship.y += 2000;
+        expect(json(w)).toBe(before);
+      }
+    });
+
+    it(`holds no position on the earth: the whole world moved, the frame is the same: ${name}`, () => {
+      const w = make();
+      const before = json(w);
+      shift(w, 12345.5, -6789.25);
+      expect(json(w)).toBe(before);
+    });
+  }
+
+  it("gives a sail not known by name as a plain shape, with no name and no rig", () => {
+    const w = run(thickWeather(1), 2400);
+    const f = captainFrame(w);
+    const brig = f.things.find((t) => t.id === "sylphe");
+    expect(brig, JSON.stringify(f.things)).toBeDefined();
+    expect(brig).toMatchObject({ shape: "sail", name: "the strange sail" });
+    expect(brig!.set).toBeUndefined();
+    expect(brig!.trim).toBeUndefined();
+    expect(JSON.stringify(f)).not.toMatch(/Sylphe|albatross/);
+  });
+
+  it("gives a ghost for a vessel lost in the fog, with a region that grows", () => {
+    const w = run(thickWeather(1), 3700);
+    const g1 = captainFrame(w).ghosts.find((g) => g.id === "sylphe");
+    expect(g1).toBeDefined();
+    run(w, 300);
+    const g2 = captainFrame(w).ghosts.find((g) => g.id === "sylphe");
+    expect(g2!.ago).toBeGreaterThan(g1!.ago);
+    expect(g2!.across).toBeGreaterThan(g1!.across);
+  });
+
+  it("changes nothing in the game: built every step, the god view's frames are the same", () => {
+    const a = thickWeather(5), b = thickWeather(5);
+    for (let i = 0; i < 600; i++) { stepWorld(a); stepWorld(b); captainFrame(b); }
+    expect(JSON.stringify(snapshot(b))).toBe(JSON.stringify(snapshot(a)));
+    expect(b.rng.getState()).toEqual(a.rng.getState());
+  });
+});

@@ -31,6 +31,8 @@ import { startVizServer, type VizServer } from "./viz-server.ts";
 
 const TICK_MS = 200;
 const PAGE_DIR = join(import.meta.dirname, "..", "..", "tools", "viz", "dist");
+/** The captain's view's built page, served at /deck/ (the-captains-view.md). */
+const DECK_DIR = join(import.meta.dirname, "..", "..", "tools", "deck", "dist");
 const MENU_PROMPT = "level> ", GAME_PROMPT = "captain> ";
 
 async function main(argv: string[]): Promise<void> {
@@ -91,6 +93,7 @@ async function main(argv: string[]): Promise<void> {
       viz = await startVizServer(session, {
         port: args.viz.port,
         staticDir: PAGE_DIR,
+        deckDir: DECK_DIR,
         onCommand: (line, out) => {
           if (process.stdout.isTTY) process.stdout.write("\r\x1b[K");
           for (const l of [`> ${line} (from the visualizer)`, ...out]) console.log(l);
@@ -100,7 +103,7 @@ async function main(argv: string[]): Promise<void> {
     } else viz?.use(session);
 
     console.log(["", ...started.lines, ...(drawn ? [seedLine(name, seed)] : [])].join("\n"));
-    if (viz) console.log(`Dev visualizer: ${viz.url}`);
+    if (viz) console.log(`Dev visualizer: ${viz.url}  The captain's view: ${viz.url}deck/`);
     if (journal) console.log(`Journal: ${journal} (every line typed; npx tsx src/cli/journal.ts reports on them)`);
     rl.setPrompt(GAME_PROMPT);
     if (replay) {

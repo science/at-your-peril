@@ -1,0 +1,291 @@
+/**
+ * The captain's frame (docs/design/the-captains-view.md, model 5; requirement R6 of
+ * first-person-view.md): what the deck view draws, built from the world for one ship, holding no
+ * truth the captain could not have.
+ *
+ * - **His own ship as she is:** he stands on her. Her heading by the compass, her speed through the
+ *   water, her heel and roll, the helm, every sail and how it stands, the yards' angles, what has
+ *   carried away, her flags.
+ * - **The wind as it is felt on deck, the sea, and how far one can see** in each direction.
+ * - **What is in sight from the deck,** each thing as an offset from the ship (east and north, in
+ *   metres), with how clearly it is seen and how much of it is below the horizon. A sail not known
+ *   by name comes as a plain shape with no name and no rig.
+ * - **What the masthead reports** that the deck cannot see: a bearing.
+ * - **What was seen and is not now** (ghosts): where it was last seen, as an offset from where the
+ *   ship is now (her reckoning of her own run is perfect for now), how long ago, and the region she
+ *   may now be in (first-person-view.md's σ formula).
+ * - **Shot in flight and its fall,** where seen.
+ * - **What the captain is told** (`perceive()`): the same beliefs the text game shows.
+ *
+ * Never in it: the ship's position on the earth, the current, anything out of sight and not
+ * remembered, another captain's mind. Moving, adding or removing anything the ship neither sees
+ * nor has seen leaves the frame the same, byte for byte (test/present/captain-frame.test.ts).
+ */
+// The world first: its modules load in the order the game itself loads them (signals before the officers who read them).
+import { envOf, ours, type Vessel, type World } from "../orders/world.ts";
+import { compassName } from "../core/angles.ts";
+import { KNOT } from "../core/units.ts";
+import { clarity, POSTS, seeing, vesselTarget, objectTarget, type Target } from "../orders/clarity.ts";
+import { knownByName, nameOf, type Known } from "../orders/known.ts";
+import { hoistsFlying } from "../orders/signals.ts";
+import { apparentWind } from "../sailing/apparent.ts";
+import { rollAt } from "../sailing/roll.ts";
+import { isSet } from "../ship/ship.ts";
+import { heightsOf } from "../ship/heights.ts";
+import { LOST, veil } from "../weather/visibility.ts";
+import type { ObjectKind } from "../objects/objects.ts";
+import type { SailStage, TrimGroupId, TrimMode } from "../ship/types.ts";
+import { perceive, type CaptainView } from "./view.ts";
+
+export const POV_VERSION = 1;
+
+export interface PovFrame {
+  v: typeof POV_VERSION;
+  /** Game time (s). */
+  t: number;
+  own: OwnShip;
+  /** The wind as felt on deck: from (deg true, by the compass), speed (m/s) and force; and over the deck as she moves (deg off the bow, + starboard; m/s). */
+  wind: { from: number; speed: number; force: number; apparentAngle: number; apparentSpeed: number };
+  /** The sea: wave height (m), period (s), running from (deg true). */
+  sea: { waveHeight: number; period: number; from: number };
+  /** How far one can see in each of 16 directions from north, clockwise (m): the day's clear distance, or less through fog. */
+  seeTo: number[];
+  /** What is in sight from the deck, nearest first. */
+  things: SeenThing[];
+  /** What the masthead reports that the deck cannot see. */
+  reported: { id: string; name: string; bearing: number }[];
+  /** What was seen and is not now. */
+  ghosts: Ghost[];
+  /** Shot in flight, where seen: offset (m) and height above the sea (m). */
+  shot: { dx: number; dy: number; z: number }[];
+  /** Where shot fell or struck in the last seconds, where seen. */
+  falls: { dx: number; dy: number; age: number; kind: "graze" | "splash" | "strike" }[];
+  /** What the captain is told: the text game's view of the same beliefs. */
+  told: CaptainView;
+}
+
+export interface OwnShip {
+  /** The shape the page draws her from (`src/ship/shape.ts`): her class. */
+  shape: string;
+  name: string;
+  /** Heading by the compass (deg), speed through the water (m/s), turning (deg/s). */
+  heading: number;
+  speed: number;
+  turning: number;
+  /** Heel (deg, + to starboard) and her roll about it in a seaway (deg). */
+  heel: number;
+  roll: number;
+  /** Rudder (deg, + turns her to starboard). */
+  rudder: number;
+  /** Height of eye on her quarterdeck and at her masthead (m). */
+  eye: number;
+  masthead: number;
+  trim: Record<TrimGroupId, { brace: number; mode: TrimMode }>;
+  sails: OwnSail[];
+  /** Spars carried away, by section id. */
+  lost: string[];
+  /** Her own hoists flying: their place and flags. */
+  hoists: HoistSeen[];
+}
+
+export interface OwnSail {
+  id: string;
+  stage: SailStage;
+  reef: number;
+  lost: boolean;
+  split: boolean;
+  /** Its sheets let go, or it is shaking: canvas flogging. */
+  flogging: boolean;
+}
+
+export interface HoistSeen {
+  place: string;
+  flags: string[];
+}
+
+export interface SeenThing {
+  id: string;
+  /** A vessel (a ship, or anything under way of her own), a boat of ours, or a mark. */
+  kind: "vessel" | "mark";
+  /** As our people speak of it; a sail not known by name is "a strange sail". */
+  name: string;
+  /** What to draw: a class's shape, a sea object's kind, or "sail" for a sail not made out. */
+  shape: string;
+  /** Offset from our ship (m east, m north), and its heading (deg true). */
+  dx: number;
+  dy: number;
+  heading: number;
+  /** Its height (m): her truck, or the object's. */
+  height: number;
+  /** How clearly the deck sees it (0 to 1), how plain through the air (what the picture fades by), and metres of it below the horizon. */
+  clarity: number;
+  air: number;
+  hidden: number;
+  /** A vessel known by name: her heel, her yards and which sails are set (by sail id); her flags. */
+  heel?: number;
+  trim?: Partial<Record<TrimGroupId, number>>;
+  set?: string[];
+  hoists?: HoistSeen[];
+}
+
+export interface Ghost {
+  id: string;
+  name: string;
+  kind: "vessel" | "mark";
+  shape: string;
+  /** Where it was last seen, from where the ship is now (m east, m north), and how long ago (s). */
+  dx: number;
+  dy: number;
+  ago: number;
+  /** The centre of the region she may be in now, by the watch's last figure (m east, m north from the ship), and its spread along and across her course (m, one standard deviation). */
+  cx: number;
+  cy: number;
+  course: number | null;
+  along: number;
+  across: number;
+}
+
+/** The watch's precision (estimate.ts): a range to 1%, a speed to a quarter knot, a course to a degree. */
+const RANGE_PRECISION = 0.01, SPEED_PRECISION = 0.25 * KNOT, COURSE_PRECISION = Math.PI / 180;
+/** A vessel with no figure may be going any way at up to this (m/s). */
+const UNKNOWN_SPEED = 4;
+/** Directions in which the frame says how far one can see. */
+const RAYS = 16;
+
+export function captainFrame(world: World, me: Vessel = ours(world)): PovFrame {
+  const env = envOf(world), ship = me.ship;
+  const app = apparentWind(ship, env.wind, world.current); // the wind felt on deck, as she moves over the ground
+  return tidy({
+    v: POV_VERSION,
+    t: world.t,
+    own: ownShip(world, me),
+    wind: { from: env.wind.dir, speed: env.wind.speed, force: perceive(world).wind.force, apparentAngle: app.awa, apparentSpeed: app.aws },
+    sea: { waveHeight: world.sea.waveHeight, period: wavePeriod(world.sea.waveHeight), from: world.wind.meanDir },
+    seeTo: Array.from({ length: RAYS }, (_, i) => seeTo(world, me, (i * 360) / RAYS)),
+    ...sightOf(world, me),
+    told: perceive(world),
+  });
+}
+
+/**
+ * Every number to four decimals (a tenth of a millimetre, a ten-thousandth of a degree): so the
+ * frame is the same wherever on the sea the ship lies, not only to the last bit of a float.
+ */
+function tidy<T>(x: T): T {
+  if (typeof x === "number") return (Number.isInteger(x) ? x : Math.round(x * 1e4) / 1e4) as T;
+  if (Array.isArray(x)) return x.map(tidy) as T;
+  if (x && typeof x === "object") return Object.fromEntries(Object.entries(x).map(([k, v]) => [k, tidy(v)])) as T;
+  return x;
+}
+
+function ownShip(world: World, me: Vessel): OwnShip {
+  const { ship, cls } = me, h = heightsOf(cls);
+  const roll = rollAt(world.t, cls, ship, envOf(world), me.id);
+  return {
+    shape: cls.id, name: ship.name,
+    heading: ship.heading, speed: ship.u, turning: (ship.r * 180) / Math.PI,
+    heel: ship.heel, roll: roll.amplitude ? roll.angle : 0,
+    rudder: ship.rudder,
+    eye: h.eye, masthead: h.masthead,
+    trim: Object.fromEntries(Object.entries(ship.trim).map(([g, t]) => [g, { brace: t.brace, mode: t.mode }])) as OwnShip["trim"],
+    sails: cls.sails.map((s) => {
+      const st = ship.sails[s.id]!;
+      return { id: s.id, stage: st.stage, reef: st.reef, lost: st.lost, split: st.split, flogging: st.stage === "flying" || !!st.letFly };
+    }),
+    lost: Object.entries(ship.sectionsLost).filter(([, l]) => l).map(([id]) => id),
+    hoists: hoistsOf(world, me),
+  };
+}
+
+function hoistsOf(world: World, v: Vessel): HoistSeen[] {
+  return hoistsFlying(v, world.t).map((x) => ({ place: x.place, flags: [...x.flags] }));
+}
+
+/** What the ship sees and knows, as the deck view needs it. */
+function sightOf(world: World, me: Vessel): Pick<PovFrame, "things" | "reported" | "ghosts" | "shot" | "falls"> {
+  const things: SeenThing[] = [], reported: PovFrame["reported"] = [], ghosts: Ghost[] = [];
+  const at = me.ship;
+  for (const o of world.objects) {
+    if (o.motion?.state === "lashed") continue;
+    const target = objectTarget(o), s = seeing(world, me, "deck", target);
+    if (s.clarity <= 0) continue;
+    things.push({ id: o.id, kind: o.motion ? "vessel" : "mark", name: o.name, shape: o.kind satisfies ObjectKind, dx: o.x - at.x, dy: o.y - at.y, heading: o.heading, height: o.height, clarity: s.clarity, air: s.air, hidden: s.hidden });
+  }
+  for (const v of world.ships) {
+    if (v === me || me.boatRope?.vessel === v.id) continue;
+    const target = vesselTarget(v), s = seeing(world, me, "deck", target);
+    if (s.clarity <= 0) continue;
+    const named = knownByName(world, me, v.id);
+    const k = me.known?.list[v.id];
+    const base: SeenThing = {
+      id: v.id, kind: "vessel", name: named ? (k ? nameOf(world, k) : v.cls.boat ? `the ${v.ship.name}` : v.ship.name) : k ? nameOf(world, k) : "a strange sail",
+      shape: named ? v.cls.id : "sail", dx: v.ship.x - at.x, dy: v.ship.y - at.y, heading: v.ship.heading, height: target.height,
+      clarity: s.clarity, air: s.air, hidden: s.hidden,
+    };
+    if (named) {
+      base.heel = v.ship.heel;
+      base.trim = Object.fromEntries(Object.entries(v.ship.trim).map(([g, t]) => [g, t.brace]));
+      base.set = v.cls.sails.filter((x) => isSet(v.ship.sails[x.id]!)).map((x) => x.id);
+      const flying = hoistsOf(world, v);
+      if (flying.length) base.hoists = flying;
+    }
+    things.push(base);
+  }
+  things.sort((a, b) => Math.hypot(a.dx, a.dy) - Math.hypot(b.dx, b.dy) || (a.id < b.id ? -1 : 1));
+  const seenIds = new Set(things.map((t) => t.id));
+  for (const k of Object.values(me.known?.list ?? {}).sort((a, b) => (a.id < b.id ? -1 : 1))) {
+    if (seenIds.has(k.id)) continue;
+    if (k.masthead) { reported.push({ id: k.id, name: nameOf(world, k), bearing: k.last.bearing }); continue; }
+    if (k.kind === "mark" && k.lostAt === undefined) continue;
+    ghosts.push(ghostOf(world, me, k));
+  }
+  const seenPoint = (x: number, y: number, z: number) => clarity(world, me, "deck", { id: "", x, y, height: Math.max(1, z) }) > 0;
+  const shot = (world.gunnery?.flights ?? []).filter((f) => seenPoint(f.flight.x, f.flight.y, f.flight.z)).map((f) => ({ dx: f.flight.x - at.x, dy: f.flight.y - at.y, z: f.flight.z }));
+  const falls = (world.gunnery?.effects ?? []).filter((e) => seenPoint(e.x, e.y, 3)).map((e) => ({ dx: e.x - at.x, dy: e.y - at.y, age: world.t - e.t, kind: e.kind }));
+  return { things, reported, ghosts, shot, falls };
+}
+
+function ghostOf(world: World, me: Vessel, k: Known): Ghost {
+  const ago = world.t - k.last.t, s0 = Math.max(10, RANGE_PRECISION * k.last.range);
+  const dx = k.last.x - me.ship.x, dy = k.last.y - me.ship.y;
+  const v = world.ships.find((x) => x.id === k.id);
+  const shape = k.kind === "mark" ? (world.objects.find((o) => o.id === k.id)?.kind ?? "can") : v && knownByName(world, me, k.id) ? v.cls.id : "sail";
+  const base = { id: k.id, name: nameOf(world, k), kind: k.kind, shape, dx, dy, ago };
+  if (k.kind === "mark") return { ...base, cx: dx, cy: dy, course: null, along: s0, across: s0 };
+  if (!k.figure) {
+    const spread = Math.hypot(s0, UNKNOWN_SPEED * ago);
+    return { ...base, cx: dx, cy: dy, course: null, along: spread, across: spread };
+  }
+  const run = k.figure.speedKn * KNOT * (world.t - k.figure.t), c = (k.figure.course * Math.PI) / 180;
+  return {
+    ...base,
+    cx: dx + Math.sin(c) * run, cy: dy + Math.cos(c) * run, course: k.figure.course,
+    along: Math.hypot(s0, SPEED_PRECISION * ago), across: Math.hypot(s0, k.figure.speedKn * KNOT * COURSE_PRECISION * ago),
+  };
+}
+
+/** How far one can see from `me` along a bearing (m): where the veil reaches the eye's threshold, searched by halves. */
+function seeTo(world: World, me: Vessel, bearing: number): number {
+  const vis = world.visibility, clear = vis?.clear ?? 4 * 1852;
+  if (!vis?.fog) return clear;
+  const ux = Math.sin((bearing * Math.PI) / 180), uy = Math.cos((bearing * Math.PI) / 180), { x, y } = me.ship;
+  const tau = (d: number) => veil(vis, world.t, x, y, x + ux * d, y + uy * d);
+  if (tau(clear) < LOST) return clear;
+  let lo = 0, hi = clear;
+  for (let i = 0; i < 14; i++) {
+    const mid = (lo + hi) / 2;
+    if (tau(mid) < LOST) lo = mid; else hi = mid;
+  }
+  return lo;
+}
+
+/** The period of the sea for a wave height (s): as the god view gives it (a fully developed sea). */
+function wavePeriod(h: number): number {
+  return Math.max(2, 3.6 * Math.sqrt(Math.max(0.1, h)));
+}
+
+/** For tests and the page: the compass name of a bearing, as the frame's numbers are read. */
+export const bearingName = compassName;
+/** The posts the frame's sight is taken from. */
+export const FRAME_POSTS = POSTS;
+export type { Target };

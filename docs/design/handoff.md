@@ -66,6 +66,23 @@ it once after the rebase, because where both sides changed the same lines both v
   match-course about a vessel out of sight with where she was last seen, and one never seen with
   "I see no such sail, sir." The god view: `Frame.belief` (absent when the deck sees all the ship
   knows) and its drawing. The golden check: only `thick-weather` changed (its new reports).
+  **CV5, the captain's frame and its channel (built).** `src/present/captain-frame.ts`:
+  `captainFrame(world, me?)` → `PovFrame` (`POV_VERSION` 1): `own` (shape = class id, heading,
+  speed through the water, turning, heel, roll, rudder, eye heights, trim, every sail's stage,
+  spars lost, hoists), `wind` (true and over the deck), `sea`, `seeTo` (how far one sees in 16
+  directions, by halving along the veil), `things` (what the deck sees, as offsets from the ship,
+  with clarity, `air` and `hidden`; a sail not known by name has shape "sail" and no name, rig or
+  flags), `reported` (the masthead's bearings), `ghosts` (last seen offset from where the ship is
+  now, age, and the σ region: σ₀ 1% of the range, a quarter knot and a degree of the watch's
+  figure, or 4 m/s any way with none), `shot`, `falls`, and `told` (`perceive()`). Every field
+  is whitelisted; numbers are rounded to four decimals (`tidy`), so the frame is the same wherever
+  on the sea she lies. It imports `world.ts` first: loaded before it, `signals.ts` meets a
+  circular import. `test/present/captain-frame.test.ts`: unchanged by anything unseen (added,
+  moved, removed) and by moving the whole world, over four worlds; a strange sail gives nothing
+  away; a ghost's region grows; building it every step changes no god-view frame. The server
+  (`src/cli/viz-server.ts`): both WebSocket servers are `noServer`, dispatched on upgrade by path;
+  `/pov` sends `hello`, `pov { frame, rate, paused }` and `log`, and takes `command`; `/deck/` is
+  served from `deckDir` (`tools/deck/dist`, `DECK_DIR` in `main.ts`).
 
 - **Built 2026-12-07 (the con, K0 to K6 and P1: the keeper by his table, and the stern chase):**
   `docs/design/the-con.md`; its "As built" section says how each step came out, with the figures.

@@ -6,6 +6,7 @@ import { WebSocket } from "ws";
 import { createSession, execute, tick } from "../../src/cli/session.ts";
 import { startVizServer, type VizServer } from "../../src/cli/viz-server.ts";
 import type { Frame } from "../../src/inspect/frame.ts";
+import type { PovFrame } from "../../src/present/captain-frame.ts";
 import { frigateAtSea } from "../orders/support.ts";
 import { ours } from "../../src/orders/world.ts";
 
@@ -195,5 +196,49 @@ describe("the visualizer across the level menu (docs/design/level-menu.md)", () 
     expect(ours(next.clock.world).order?.spec).toEqual({ kind: "steer", heading: 225 });
     expect(first.observers).toHaveLength(0); // the old game is no longer watched
     page.ws.close();
+  });
+});
+
+describe("the captain's view's channel (the-captains-view.md, CV5)", () => {
+  it("greets the deck page and sends it the captain's frame, never the god view's", async () => {
+    const s = createSession(frigateAtSea({ heading: 90 }), { scenario: "test", seed: 1 });
+    server = await startVizServer(s, { port: 0, liveHz: 20 });
+    const deck = await connect(server.wsUrl.replace(/\/ws$/, "/pov"));
+    expect(await deck.waitFor((m) => m.type === "hello")).toMatchObject({ scenario: "test", seed: 1 });
+    const first = await deck.waitFor((m) => m.type === "pov");
+    const frame = first.frame as PovFrame;
+    expect(frame.own.shape).toBe("apollo");
+    expect(typeof first.rate).toBe("number");
+    expect(typeof first.paused).toBe("boolean");
+    // No god-view message ever reaches it, and its frames carry no position on the earth.
+    execute(s, "wait 1");
+    tick(s, 1);
+    await deck.waitFor((m) => m.type === "pov" && (m.frame as PovFrame).t > 0);
+    expect(deck.msgs.some((m) => m.type === "frames" || m.type === "live")).toBe(false);
+    expect(JSON.stringify(deck.msgs)).not.toMatch(/"pose"|"origin"|"current"/);
+    deck.ws.close();
+  });
+
+  it("takes orders typed in the deck page, and tells both pages the reply", async () => {
+    const s = createSession(frigateAtSea({ heading: 90 }));
+    server = await startVizServer(s, { port: 0, liveHz: 20 });
+    const god = await connect(server.wsUrl);
+    const deck = await connect(server.wsUrl.replace(/\/ws$/, "/pov"));
+    await deck.waitFor((m) => m.type === "hello");
+    deck.ws.send(JSON.stringify({ type: "command", line: "steer S" }));
+    await deck.waitFor((m) => m.type === "log" && (m.lines as string[])[0] === "> steer S");
+    await god.waitFor((m) => m.type === "log" && (m.lines as string[])[0] === "> steer S");
+    expect(ours(s.clock.world).order?.spec).toEqual({ kind: "steer", heading: 180 });
+    god.ws.close();
+    deck.ws.close();
+  });
+
+  it("serves the deck page at /deck/ and the god view at /", async () => {
+    const god = mkdtempSync(join(tmpdir(), "viz-")), deckDir = mkdtempSync(join(tmpdir(), "deck-"));
+    writeFileSync(join(god, "index.html"), "<p>god view</p>");
+    writeFileSync(join(deckDir, "index.html"), "<p>the deck</p>");
+    server = await startVizServer(createSession(frigateAtSea()), { port: 0, staticDir: god, deckDir });
+    expect(await (await fetch(server.url)).text()).toBe("<p>god view</p>");
+    expect(await (await fetch(`${server.url}deck/`)).text()).toBe("<p>the deck</p>");
   });
 });
