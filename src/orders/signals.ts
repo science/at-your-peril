@@ -14,6 +14,7 @@
  *
  * Who looks, and when, is the lookout's and the signal midshipman's affair (midshipman.ts).
  */
+import { clearEquivalent, vesselTarget } from "./clarity.ts";
 import { boatOfficerOf } from "./boat-officer.ts";
 import { norm180 } from "../core/angles.ts";
 import type { Hand } from "../core/marks.ts";
@@ -187,8 +188,8 @@ export function readRange(height: number, gain = 1): number {
 }
 
 /**
- * Why a hoist cannot be read. Only the first two can happen yet: the weather has no visibility. The others
- * are named so that the day it has, the report already has its words.
+ * Why a hoist cannot be read: edge-on, too far, or veiled by fog (thick weather). Smoke and the dark are
+ * named so that the day they exist, the report already has its words.
  */
 export type Unreadable = "edge-on" | "too-far" | "thick-weather" | "smoke" | "dark";
 
@@ -216,6 +217,8 @@ export function legible(world: World, maker: Vessel, viewer: Vessel, gain = 1): 
   const limit = readRange(flagHeight(maker), gain) * Math.sin((angle * Math.PI) / 180);
   if (angle < EDGE_ON) return { ok: false, why: "edge-on", angle, range, limit: 0 };
   if (range > limit) return { ok: false, why: "too-far", angle, range, limit };
+  // Near enough in clear air, but the fog between veils the flags as a greater distance would.
+  if (clearEquivalent(world, viewer, vesselTarget(maker)) > limit) return { ok: false, why: "thick-weather", angle, range, limit };
   return { ok: true, angle, range, limit };
 }
 
@@ -271,9 +274,13 @@ export function haulDown(world: World, h: Hoist): void {
   if (h.down === undefined) h.down = world.t;
 }
 
-/** Whether a hoist of `maker`'s is near enough to `viewer` to be noticed at all: by eye, or with a glass of this gain. */
-export function inSight(maker: Vessel, viewer: Vessel, gain = 1): boolean {
-  return Math.hypot(maker.ship.x - viewer.ship.x, maker.ship.y - viewer.ship.y) <= noticeRange(flagHeight(maker), gain);
+/**
+ * Whether a hoist of `maker`'s is near enough to `viewer` to be noticed at all: by eye, or with a
+ * glass of this gain. Fog between them counts as the distance the usual weather would veil her by
+ * (`clearEquivalent`, orders/clarity.ts).
+ */
+export function inSight(world: World, maker: Vessel, viewer: Vessel, gain = 1): boolean {
+  return clearEquivalent(world, viewer, vesselTarget(maker)) <= noticeRange(flagHeight(maker), gain);
 }
 
 /** The hoist a vessel made with this serial. */
@@ -366,7 +373,7 @@ export function stepSignals(world: World): void {
     if (r.kind !== "recall" || r.down !== undefined || r.up > world.t) continue;
     const a = answerTo(world, r);
     const boat = a && world.ships.find((v) => v.id === a.vessel);
-    if (boat && inSight(boat, me, GLASS)) haulDown(world, r);
+    if (boat && inSight(world, boat, me, GLASS)) haulDown(world, r);
   }
 }
 

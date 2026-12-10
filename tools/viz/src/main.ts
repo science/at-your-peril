@@ -31,7 +31,7 @@ const dur = (t: number) => {
 const store = createStore();
 const layers: Layers = {
   grid: true, wind: true, objects: true, course: true, track: true, events: true, nav: true, deadAngle: true,
-  hull: true, rig: true, sailForces: false, rudder: true, motion: true, forces: false, intent: true, ghost: false, reckoning: true, board: true, station: true, signals: true, guns: true, shots: true, flight: true, watch: true, mind: true,
+  hull: true, rig: true, sailForces: false, rudder: true, motion: true, forces: false, intent: true, ghost: false, reckoning: true, board: true, station: true, signals: true, guns: true, shots: true, flight: true, watch: true, mind: true, fog: true,
 };
 const params = pageParams(location.search);
 const view: View = { scaleMode: "auto", headingUp: false, follow: true, forceScale: "log", forceGain: 26, pxPerKnot: 9, rudderExaggeration: 2, captainsEye: params.captainsEye };
@@ -180,7 +180,7 @@ function buildGui(): void {
   const names: Record<keyof Layers, string> = {
     grid: "lat/long grid", wind: "wind and current grid", objects: "buoys and boats", course: "course, rounding arrows", track: "track", events: "event flags", nav: "mark, lay lines, lane", deadAngle: "dead angle",
     hull: "hull and heel", rig: "yards and sails", sailForces: "force on each sail", rudder: "rudder", motion: "speed and wind vectors",
-    forces: "forces by source", intent: "helm target, phase", ghost: "prediction (2 min)", reckoning: "master's reckoning", board: "working-up stations", station: "station kept", signals: "signal flags", guns: "gun ports", shots: "fall of shot (table)", flight: "shot in flight", watch: "watch on vessels", mind: "her captain's mind (god view only)",
+    forces: "forces by source", intent: "helm target, phase", ghost: "prediction (2 min)", reckoning: "master's reckoning", board: "working-up stations", station: "station kept", signals: "signal flags", guns: "gun ports", shots: "fall of shot (table)", flight: "shot in flight", watch: "watch on vessels", mind: "her captain's mind (god view only)", fog: "fog banks and horizons",
   };
   for (const k of Object.keys(names) as (keyof Layers)[]) {
     const c = L.add(layers, k).name(names[k]);

@@ -620,7 +620,7 @@ function boatChecks(world: World): Seen[] {
     const bo = boatOfficerOf(boat);
     if (!bo) continue;
     const name = boatName(me.cls, boat.id);
-    if (bo.duty === "lying-to" && bo.recalled === undefined && inSight(me, boat)) {
+    if (bo.duty === "lying-to" && bo.recalled === undefined && inSight(world, me, boat)) {
       const hail = Math.hypot(boat.ship.x - me.ship.x, boat.ship.y - me.ship.y) <= HAIL ? "yes" : "no";
       out.push(noticed("boat-waiting", { matter: `waiting ${boat.id}`, due: bo.since + BOAT_WAITING, facts: { name, hail }, proposal: { kind: "recall-boat", boat: boat.id } }));
     }

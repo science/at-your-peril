@@ -98,7 +98,7 @@ export function stepMidshipman(world: World): GameEvent[] {
       const flying = h.up <= t && h.down === undefined;
       let s = sightingOf(m, h);
       if (!s) {
-        if (!flying || !inSight(v, me, GLASS)) continue;
+        if (!flying || !inSight(world, v, me, GLASS)) continue;
         s = { vessel: v.id, serial: h.serial, noticeAt: t + Math.round(rngOf(world, v).range(NOTICE[0], NOTICE[1])) };
         m.sightings.push(s);
       }
@@ -248,7 +248,7 @@ export function signalChecks(world: World): Seen[] {
     for (const boat of world.ships.slice(1)) {
       const bo = boatOfficerOf(boat);
       if (!bo || bo.duty === "returning") continue;
-      const why: Unreadable | null = !inSight(me, boat) ? "too-far" : legible(world, me, boat, GLASS).why ?? null;
+      const why: Unreadable | null = !inSight(world, me, boat) ? "too-far" : legible(world, me, boat, GLASS).why ?? null;
       if (!why) continue; // she can read it: her answer is only a matter of seconds
       const facts: Record<string, string> = { name: nameOf(world, boat.id), why, ours: "yes" };
       if (why === "edge-on") facts.toward = blowsToward(world, me, boat) ? "yes" : "no";

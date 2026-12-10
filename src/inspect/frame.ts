@@ -7,6 +7,9 @@
  * and only grows by adding fields.
  */
 import type { Nation } from "../orders/colours.ts";
+import { bankAt, type Visibility } from "../weather/visibility.ts";
+import { horizonDistance } from "../core/horizon.ts";
+import { eyeOf } from "../orders/clarity.ts";
 import { EFFECTIVE } from "../ballistics/strike.ts";
 import { toDeg } from "../core/angles.ts";
 import type { LatLon } from "../core/geo.ts";
@@ -97,6 +100,21 @@ export interface Frame {
   projectiles: ProjectileFrame[];
   /** Where shot grazed, sank or struck in the last ten seconds (D5). */
   effects: EffectFrame[];
+  /**
+   * The weather's visibility, for a world that names one (the-captains-view.md, CV3; absent for the
+   * usual 4 miles, and in older recordings): the day's clear distance, the fog banks where they lie
+   * now, and how far off our ship's horizon lies from her deck and from her masthead.
+   */
+  visibility?: VisibilityFrame;
+}
+
+export interface VisibilityFrame {
+  /** The day's visible distance in clear air (m). */
+  clear: number;
+  /** The banks now: centre and radius (m), the visible distance in their heart and the width of their edge (m). */
+  fog?: { banks: { x: number; y: number; radius: number }[]; thick: number; edge: number };
+  /** How far off the horizon lies from our ship's deck and from her masthead (m). */
+  horizon: { deck: number; masthead: number };
 }
 
 export interface ProjectileFrame {
@@ -646,6 +664,16 @@ export function snapshot(world: World, events: GameEvent[] = []): Frame {
       east: s.flight.vx, north: s.flight.vy, speed: Math.hypot(s.flight.vx, s.flight.vy, s.flight.vz), pellets: s.flight.pellets,
     })),
     effects: (world.gunnery?.effects ?? []).map((e): EffectFrame => ({ kind: e.kind, x: e.x, y: e.y, age: world.t - e.t, ...(e.part ? { part: e.part } : {}) })),
+    ...(world.visibility ? { visibility: visibilityFrame(world, world.visibility) } : {}),
+  };
+}
+
+function visibilityFrame(world: World, vis: Visibility): VisibilityFrame {
+  const fog = vis.fog, me = ours(world);
+  return {
+    clear: vis.clear,
+    ...(fog ? { fog: { banks: fog.banks.map((b) => bankAt(fog, b, world.t)).filter((b) => b.radius > 0), thick: fog.thick, edge: fog.edge } } : {}),
+    horizon: { deck: horizonDistance(eyeOf(me, "deck")), masthead: horizonDistance(eyeOf(me, "masthead")) },
   };
 }
 

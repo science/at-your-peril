@@ -304,7 +304,7 @@ function lead(world: World, boat: Vessel, o: BoatOfficer, env: Env, said: Said[]
     o.standOn = Math.round(boat.ship.heading);
   }
   const up = !!signal && signal.up <= world.t;
-  const answered = up && !!answerTo(world, signal!) && inSight(me, boat);
+  const answered = up && !!answerTo(world, signal!) && inSight(world, me, boat);
   if (signal && !answered && !(up && world.t - Math.max(o.reached, signal.up) >= WAIT_FOR_ANSWER)) {
     const close = boat.crew.weatherliness.closeHauledTwa, off = norm180(env.wind.dir - o.standOn!);
     if (Math.abs(off) < close) keep(boat.crew, { kind: "wind", twa: Math.sign(off || 1) * close });
@@ -498,7 +498,7 @@ export function commandBoat(world: World, boat: Vessel, env: Env): Said[] {
     if (!recall) delete o.recall;
     else if (o.recall?.serial !== recall.serial) {
       const dice = rngOf(world, boat);
-      if (inSight(me, boat)) o.recall = { serial: recall.serial, lookAt: world.t + Math.round(dice.range(NOTICE_TIME[0], NOTICE_TIME[1])) + Math.round(dice.range(READ_TIME[0], READ_TIME[1])) };
+      if (inSight(world, me, boat)) o.recall = { serial: recall.serial, lookAt: world.t + Math.round(dice.range(NOTICE_TIME[0], NOTICE_TIME[1])) + Math.round(dice.range(READ_TIME[0], READ_TIME[1])) };
     } else if (world.t >= o.recall.lookAt && legible(world, me, boat, GLASS).ok) obeyRecall(world, boat, o, recall);
   }
   // "Repeat": the ship's interrogative, seen and read as the recall is. He makes his signal again.
@@ -507,7 +507,7 @@ export function commandBoat(world: World, boat: Vessel, env: Env): Said[] {
     if (!ask) delete o.asked;
     else if (o.asked?.serial !== ask.serial) {
       const dice = rngOf(world, boat);
-      if (inSight(me, boat)) o.asked = { serial: ask.serial, lookAt: world.t + Math.round(dice.range(NOTICE_TIME[0], NOTICE_TIME[1])) + Math.round(dice.range(READ_TIME[0], READ_TIME[1])) };
+      if (inSight(world, me, boat)) o.asked = { serial: ask.serial, lookAt: world.t + Math.round(dice.range(NOTICE_TIME[0], NOTICE_TIME[1])) + Math.round(dice.range(READ_TIME[0], READ_TIME[1])) };
     } else if (!o.asked.done && world.t >= o.asked.lookAt && legible(world, me, boat, GLASS).ok) {
       o.asked.done = true;
       repeatSignal(world, boat, o);

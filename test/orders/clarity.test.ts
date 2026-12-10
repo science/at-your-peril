@@ -6,6 +6,9 @@ import { APOLLO } from "../../src/ship/classes/apollo.ts";
 import { createObject } from "../../src/objects/objects.ts";
 import { NAUTICAL_MILE } from "../../src/core/units.ts";
 import { heightsOf } from "../../src/ship/heights.ts";
+import { clearEquivalent } from "../../src/orders/clarity.ts";
+import { vesselsInSight } from "../../src/orders/tracked.ts";
+import { USUAL_VISIBILITY } from "../../src/weather/visibility.ts";
 
 const miles = (n: number) => n * NAUTICAL_MILE;
 
@@ -74,5 +77,40 @@ describe("one rule of sight (the-captains-view.md, model 1)", () => {
     const before = w.rng.getState();
     seeing(w, ours(w), "deck", vesselTarget(v));
     expect(w.rng.getState()).toEqual(before);
+  });
+
+  describe("in fog (model 2)", () => {
+    /** A bank half a mile across, a mile north of ours, lying still. */
+    const fogNorth = (w: World) => {
+      const me = ours(w).ship;
+      w.visibility = { clear: miles(8), fog: { banks: [{ x: me.x, y: me.y + miles(1), radius: miles(0.4) }], thick: 150, edge: 200, drift: { east: 0, north: 0 } } };
+    };
+
+    it("hides two ships from each other across a bank, though both stand in clear air", () => {
+      const w = frigateAtSea();
+      fogNorth(w);
+      const v = frigateNorth(w, 2);
+      expect(shipSees(w, ours(w), vesselTarget(v))).toBe(false);
+      expect(shipSees(w, v, vesselTarget(ours(w)))).toBe(false);
+      // Moved a mile to the east, clear of the bank, she is seen.
+      v.ship.x += miles(1);
+      expect(shipSees(w, ours(w), vesselTarget(v))).toBe(true);
+    });
+
+    it("loses her from the watch", () => {
+      const w = frigateAtSea();
+      const v = frigateNorth(w, 2);
+      expect(vesselsInSight(w, ours(w)).map((s) => s.id)).toContain(v.id);
+      fogNorth(w);
+      expect(vesselsInSight(w, ours(w)).map((s) => s.id)).not.toContain(v.id);
+    });
+
+    it("gives the distance at which the usual weather would veil her as much: her own in the usual weather, more in fog", () => {
+      const w = frigateAtSea();
+      const v = frigateNorth(w, 2);
+      expect(clearEquivalent(w, ours(w), vesselTarget(v))).toBeCloseTo(miles(2), 3);
+      fogNorth(w);
+      expect(clearEquivalent(w, ours(w), vesselTarget(v))).toBeGreaterThan(USUAL_VISIBILITY);
+    });
   });
 });

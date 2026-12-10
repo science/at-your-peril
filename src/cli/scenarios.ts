@@ -8,6 +8,7 @@ import { createBoard } from "../exercise/board.ts";
 import type { Progress } from "../exercise/progress.ts";
 import { scheduleWindChange } from "../weather/wind.ts";
 import { knots } from "../core/units.ts";
+import { thickWeather } from "./thick-weather.ts";
 
 /**
  * The milestone 1 demo: HMS Apollo hove to under topsails in a moderate breeze (force 4) from
@@ -74,6 +75,12 @@ export const SCENARIOS: Record<string, Scenario> = {
     kind: "sailing",
     describe: "The sail drill: HMS Apollo full and by under all plain sail, wind north, a moderate breeze rising to a near gale within the hour.\nSpill and fill the sails, clew up, set and furl them by name, let fly, and see what the canvas will bear. Type help sails for the orders.",
     create: sailDrill,
+  },
+  "thick-weather": {
+    title: "Thick weather: fog about, and a strange sail",
+    kind: "sailing",
+    describe: "Thick weather: HMS Apollo under topsails off the Start, on a clear day with fog banks drifting down on a moderate breeze from the north. No. 1 buoy lies on the larboard bow and No. 2 beyond it.\nMake for the buoys, and keep a lookout: what the masthead sees, the deck may not. A level for the captain's view; there is no judging.",
+    create: thickWeather,
   },
   "working-up": {
     title: "Working up: every exercise on one board",

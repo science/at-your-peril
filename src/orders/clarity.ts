@@ -15,7 +15,7 @@
 import { hiddenHeight } from "../core/horizon.ts";
 import { NAUTICAL_MILE } from "../core/units.ts";
 import { heightsOf } from "../ship/heights.ts";
-import { airClarity, visibleDistance } from "../weather/visibility.ts";
+import { LOST, USUAL_VISIBILITY, veil, veilClarity } from "../weather/visibility.ts";
 import type { SeaObject } from "../objects/objects.ts";
 import type { Vessel, World } from "./world.ts";
 
@@ -73,7 +73,7 @@ export function eyeOf(from: Vessel, post: Post): number {
 /** What an observer at `post` on `from` makes of `target`. */
 export function seeing(world: World, from: Vessel, post: Post, target: Target): Seeing {
   const d = Math.hypot(target.x - from.ship.x, target.y - from.ship.y);
-  const air = Math.min(airClarity(d, visibleDistance(world.visibility)), target.height < SMALL ? sizeClarity(d) : 1);
+  const air = Math.min(veilClarity(veilTo(world, from, target)), target.height < SMALL ? sizeClarity(d) : 1);
   const hidden = Math.min(target.height, hiddenHeight(d, eyeOf(from, post)));
   const above = target.height > 0 ? Math.min(1, (target.height - hidden) / (target.height * PLAIN_ABOVE)) : 0;
   return { clarity: Math.max(0, Math.min(air, above)), air, hidden };
@@ -87,6 +87,22 @@ export function clarity(world: World, from: Vessel, post: Post, target: Target):
 /** Whether anyone aboard `from` sees `target`: her deck or her masthead. */
 export function shipSees(world: World, from: Vessel, target: Target): boolean {
   return POSTS.some((p) => clarity(world, from, p, target) > 0);
+}
+
+/** The veil of air and fog between `from` and `target` now (weather/visibility.ts). */
+function veilTo(world: World, from: Vessel, target: Target): number {
+  return veil(world.visibility, world.t, from.ship.x, from.ship.y, target.x, target.y);
+}
+
+/**
+ * How far off `target` would have to be in the usual weather (4 miles' visibility) to be veiled as
+ * much as it is now (m), and never less than how far off it is. Rules measured in clear weather
+ * (how far a flag is read, `signals.ts`) read this in place of the distance, so fog cuts them short
+ * and the usual weather leaves them as they were.
+ */
+export function clearEquivalent(world: World, from: Vessel, target: Target): number {
+  const d = Math.hypot(target.x - from.ship.x, target.y - from.ship.y);
+  return Math.max(d, (veilTo(world, from, target) * USUAL_VISIBILITY) / LOST);
 }
 
 /** A small thing fades as it nears the furthest it can be made out. */
