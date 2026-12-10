@@ -170,6 +170,37 @@ deed for each escort that struck and each vessel taken, the action gazetted at p
 Pelican's action with the Vigilante and Furet, off the Breton coast, 1796"), and the stain "fired
 under false colours". Prize money stays at nothing (question 8).
 
+## The user's first UAT (2026-12-10, evening): fixed, and queued
+
+Fixed and landed, each with a test that failed first:
+- **"Strike french colors" left them flying.** The haul-down answer had no branch for French colours
+  actually flying. It hauls them down now.
+- **"Run up our english colors", "navy colors"** were not read. The lexicon now takes any of our,
+  own, true, British, English, navy, naval, national, King's, royal, the red, white and blue
+  ensigns, and the union jack. Jev and the model learn them at the re-record (queue noted).
+- **Hove to, the Pelican lay head to wind going astern** at 0.6 to 0.7 kn. Her boom mainsail, far
+  aft and her largest sail, was held flat. The master now spills it when she comes up inside her
+  mark (Lever: one topsail aback, the helm a-lee). She lies about five points off, nearly still,
+  drifting a quarter knot to leeward. Every level that heaves to moved a little: the frigate's half
+  knot of sternway hove to is gone, the cutter's par moved within its known 43 to 55 minutes, and
+  three tests that leaned on the old drift were mended.
+- **A vessel struck to us is taken only under our own colours.** Under French colours or none, the
+  first lieutenant says so and asks "Shall I hoist them?". Answering yes no longer ends the master's
+  order in force (colours and cease-fire are now done alongside it, as the drum is).
+- **The escorts "sat in irons" when they came to attack.** Replayed on the old code: the gun-brig,
+  keeping station on the sloop by her captain's order, lay head to wind going astern for a quarter of
+  an hour. The master boxed a ship off only on a route or a beat; keeping a station he does now.
+  The heave-to fix also stops them starting the fight from irons.
+
+Queued, all in `docs/design/the-convoy-and-the-summons.md`:
+- "Beat to quarters, quietly" (section 3b): begun, not landed.
+- The warning shot (section 3).
+- The cutter: she sailed past the *Deux Frères* on the follow-the-cutter exercise's course from
+  working up, the only task a boat has yet. Section 5: she goes to the vessel named, and waits for
+  the ship's signal before taking a second.
+- The convoy gathering under its escorts' guns, the escorts covering it, the surrender decision,
+  the escorts turning hostile, and holding fire for a friend in the line (sections 1, 1b, 4, 6, 7).
+
 ## Questions for the user
 
 1. **The gun-brig's guns.** Twelve French long 6-pounders (what is built), or no. 93's own ten
