@@ -316,6 +316,21 @@ be quicker. Not tried.
 
 ## Log (newest first)
 
+- **Built 2026-12-09 (who is speaking; `decisions.md`, that date):** every line said to the
+  captain begins with its speaker's name. `src/present/speaker.ts`: `SPEAKER_NAMES` (the officers'
+  roles plus "Lieutenant of the main deck" and "Umpire"; `ROLE_NAMES` is now defined here and
+  re-exported by `text.ts`), `spoken(who, line)` (idempotent: a line already named is left),
+  `eventSpeaker` (`EVENT_SPEAKERS`, by event type, the master by default) and `orderSpeaker`.
+  `describeEvent` wraps the old switch, now `eventWords`. `carryOutDeck` (`src/cli/deck.ts`) names
+  the speaker of each order on deck by its kind (`deckSpeaker`); `src/cli/session.ts` names the
+  rest: acknowledgements, "Beg pardon" and the call for orders (the officer of the watch),
+  answers to an officer (he who asked), belay, the board and the close of the day. A change of
+  hands after an order on deck answered by another officer goes on a master's line of its own.
+  `test/cli/speakers.test.ts` and `speakers-action.test.ts` play every scenario through the golden
+  orders and fail on a line that says "sir" with no speaker. Tests that found the officers'
+  questions by "Master:" now look for his line ending in "?". Not named: the boatswain, the
+  gunner and the officers of the quarters, whose reports the master or first lieutenant relay.
+
 - **Built 2026-12-09 (the first command, phase 1 step 5: the lugger and the chasse-marée;
   `the-first-command.md`, "The lug vessels"):** `LUGGER` (`src/ship/classes/lugger.ts`) and
   `CHASSE_MAREE` (`chasse-maree.ts`), in `SHIP_CLASSES` with their sail tables. The same sail ids
