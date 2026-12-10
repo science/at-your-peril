@@ -3,6 +3,7 @@
  * presentation sees the world, so fog of war slots in here when there are other ships.
  * No true position: at sea without sights there is only dead reckoning.
  */
+import { colours, NATION_NAMES } from "../orders/colours.ts";
 import { sailWorkWords } from "../ship/groups.ts";
 import { SHOT_NAMES } from "../ship/guns.ts";
 import { distanceWords } from "../core/distance.ts";
@@ -57,6 +58,8 @@ export interface CaptainView {
    * "The cutter lies alongside under our lee, manned". Absent when all are on the booms.
    */
   boats?: string;
+  /** The colours she is flying, by nation ("French"); absent when she shows none (the-first-command.md, F). */
+  colours?: string;
   /**
    * Laying a vessel aboard, or keeping her alongside: her name, and the stage, where the frigate
    * lies and the sails the master has spilled ("ranging up on her larboard quarter, 40 yards
@@ -131,6 +134,7 @@ export function perceive(world: World): CaptainView {
     trial: trialView(world),
     quarters: quartersWords(world),
     ...(boats ? { boats } : {}),
+    ...(colours(ours(world)) ? { colours: NATION_NAMES[colours(ours(world))!] } : {}),
     ...(alongside ? { alongside } : {}),
   };
 }

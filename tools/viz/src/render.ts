@@ -79,6 +79,14 @@ export function createScene(app: Application): Scene {
   return { app, bg, world, ship, overlay, labels, pool: [], used: 0 };
 }
 
+/** The colours a vessel flies, as the god view writes them under her name (the-first-command.md, F); empty when she shows none. */
+function coloursText(f: { colours?: "british" | "french" | null; nation?: "british" | "french" }): string {
+  if (!f.colours) return "";
+  const own = (f.nation ?? "british") === f.colours;
+  return `${f.colours === "french" ? "French" : "British"} colours${own ? "" : " (false)"}`;
+}
+const COLOURS_COLOR: Record<string, number> = { french: 0x7aa7ff, british: 0xff7a7a };
+
 function label(s: Scene, text: string, x: number, y: number, color = 0xd7e3ea, size = 11): void {
   let t = s.pool[s.used];
   if (!t) {
@@ -184,6 +192,8 @@ export function draw(s: Scene, d: DrawInput): void {
 
   const ds = shipDrawScale(c.scale, ship.dims.lwl, view.scaleMode);
   const P = (bx: number, by: number) => shipToScreen(c, ship.pose, ds, bx, by);
+  const ours = coloursText(ship);
+  if (ours) { const q = P(-ship.dims.lwl * 0.6, 0); label(s, ours, q.x - ours.length * 2.8, q.y + 10, COLOURS_COLOR[ship.colours!] ?? COLORS.hullEdge, 10); }
   if (L.hull) {
     drawHull(s.ship, ship, P);
     if (Math.abs(ship.pose.heel) >= 0.5) {
@@ -221,6 +231,8 @@ export function draw(s: Scene, d: DrawInput): void {
     const at = worldToScreen(c, pose), from = worldToScreen(c, ship.pose);
     const off = (other.dims.lwl / 2) * dso + 6, left = at.x < from.x;
     label(s, other.name, left ? at.x - off - other.name.length * 5.5 : at.x + off, at.y - 6, COLORS.hullEdge, 10);
+    const flies = coloursText(other);
+    if (flies) label(s, flies, left ? at.x - off - flies.length * 5.5 : at.x + off, at.y + 7, COLOURS_COLOR[other.colours!] ?? COLORS.hullEdge, 10);
     if (L.nav && other.officer) drawBoatOfficer(s, c, other, other.officer);
     if (L.signals !== false && other.sight) drawSight(s, worldToScreen(c, ship.pose), worldToScreen(c, pose), other.sight);
     if (L.signals !== false && other.hoists) drawHoists(s, worldToScreen(c, pose), (other.dims.lwl / 2) * dso, other.hoists);

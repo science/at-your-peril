@@ -184,6 +184,23 @@ signal midshipman tells you why: "The cutter has not answered our recall, sir: o
 straight toward her", or "...she is too far off to read it." He has no remedy to propose. She
 is moving, so the angle usually changes of itself; if she is too far, go after her.
 
+## Colours
+
+Colours are the national flag a ship flies. Yours shows none until you hoist them, and the status
+line then says which she is flying ("Colours: French."). The signal midshipman answers.
+
+- `hoist French colours` (or `show French colours`, `hoist the tricolour`): the French colours
+  from the flag locker.
+- `hoist our colours` (or `show our colours`, `hoist the ensign`): your own.
+- `haul down the French colours`: none.
+
+Showing another nation's colours to close an enemy was a lawful ruse of war, provided a ship
+hoisted her own before she fired a gun. Firing under false colours was perfidy. Hauling down your
+own colours is to strike, to surrender, and is not an order the game reads.
+
+What the French make of your colours, and when you can make out theirs, come with the first
+command's fight.
+
 ## In the god view
 
 The Signals panel lists every hoist with its flags, its meaning, whether the hands are still

@@ -109,6 +109,18 @@ Plan: `the-captains-view.md` (CV0 to CV12), waiting for his go-ahead.
   sir: each has fired its last round. The starboard guns have twenty-two rounds in them still."),
   once each run-out gun of the side has fired its last with the allowance gone. The user asked for it:
   they had asked the ship which guns still held a round, and no officer could answer.
+## 2026-12-10 (colours)
+
+- **Colours are plain state on each vessel:** her nation (absent: British) and the colours she shows
+  (absent or null: none). Ships show none until they hoist them, so no existing level changes.
+- **Hoisting colours is an order on deck, answered by the signal midshipman.** Hauling down our own
+  colours is surrender and is deliberately not read as an order: the game has no surrender yet.
+- **An order kind read by the lexicon may wait for the paid re-record for its Jev verb and model
+  kind:** `test/command/coverage.test.ts` lists such kinds in `WAITING_FOR_RERECORD` and checks each
+  is written in `docs/review/rerecord-queue.md`. Adding a verb or kind changes every recorded answer's
+  key, so they are added together before the run (the gunnery session's practice for questions,
+  extended to a new kind of order).
+
 ## 2026-12-10 (the gun-brig)
 
 - **The gun-brig is the gunboat no. 93 of 1811,** the one Breton gun vessel whose figures were

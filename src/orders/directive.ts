@@ -5,6 +5,7 @@
  *
  * Only things the captain perceives can be referred to: marks are named by their object id.
  */
+import type { ColoursOrder } from "./colours.ts";
 import type { Hand } from "../core/marks.ts";
 import type { SailChange } from "../ship/plans.ts";
 import type { SailWork } from "../ship/groups.ts";
@@ -133,10 +134,15 @@ export type DeckIntent =
    * aback and the rest spilled until the way is off her; laying-aback.md, L4). No `groups`: every sail
    * (fill, spill, stop). `atOnce` (back, stop): with everything set, the master not waiting to take in sail.
    */
-  | { kind: "trim-sail"; work: "shiver" | "fill" | "back" | "spill" | "stop"; groups?: ShiverGroup[]; atOnce?: boolean };
+  | { kind: "trim-sail"; work: "shiver" | "fill" | "back" | "spill" | "stop"; groups?: ShiverGroup[]; atOnce?: boolean }
+  /**
+   * Hoist colours (the-first-command.md, F): a nation's, our own, or haul a nation's down ("none").
+   * Hauling down our own colours is surrender, and is no order read here.
+   */
+  | { kind: "colours"; show: ColoursOrder };
 
 export type DeckKind = DeckIntent["kind"];
-export const DECK_KINDS: readonly DeckKind[] = ["quarters", "guns", "load", "fire", "aim", "cease-fire", "grapple", "cast-off", "boarders", "hoist", "boat", "signal", "make-of", "trim-sail"];
+export const DECK_KINDS: readonly DeckKind[] = ["quarters", "guns", "load", "fire", "aim", "cease-fire", "grapple", "cast-off", "boarders", "hoist", "boat", "signal", "make-of", "trim-sail", "colours"];
 export const isDeckIntent = (i: Intent): i is DeckIntent => (DECK_KINDS as readonly string[]).includes(i.kind);
 
 export type IntentKind = Intent["kind"];

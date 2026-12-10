@@ -623,7 +623,10 @@ In order, test-first, each step landed green. **Phase 1 needs nothing from the u
 8. **V:** fog and visibility, and sighting limited by it. *Moved to `the-captains-view.md`, CV2 and
    CV3.*
 9. **F, first part:** colours as ship state, in the frame and the god view. *How the captain makes
-   them out (the perceived view) is `the-captains-view.md`, CV10.*
+   them out (the perceived view) is `the-captains-view.md`, CV10.* *Built* 2026-12-10: each vessel's
+   nation and the colours she shows (`src/orders/colours.ts`), the orders "hoist French colours",
+   "hoist our colours" and "haul down the French colours" (read by the lexicon; Jev and the model
+   queued for the paid re-record), the status line, the frame and the god view.
 10. **K:** the career save, the people, and the intro's letters, playable as a chain that ends at
     "a sail, three miles to the north-east".
 

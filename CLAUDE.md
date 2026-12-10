@@ -162,8 +162,10 @@ entry there, and here change only the line it changes.
   2's target: a commander in an Albatross-class brig-sloop in 1796, closing a scattered French
   convoy under false colours; the intro, the career save, and the shipyard for new classes. Phase 1
   (the shipyard, fog, colours as state, the career save) is approved and needs nothing from the
-  UAT; its steps 1 to 5 are built (the shipyard, the Albatross brig-sloop, the lugger and the
-  chasse-marée, every decked class's hull friction held to the frigates' per square metre); phase 2 (the fight) waits for the UAT's fixes. Three questions open, none blocking.
+  UAT; its steps 1 to 6 and 9 are built (the shipyard, the Albatross brig-sloop, the lugger, the
+  chasse-marée and the gun-brig, every decked class's hull friction held to the frigates' per
+  square metre, and colours as ship state with the orders to hoist them); the overnight record of
+  2026-12-10 is `docs/review/first-command-overnight.md`; phase 2 (the fight) waits for the UAT's fixes. Three questions open, none blocking.
 - **Planned, waiting for the go-ahead: the captain's view** (`the-captains-view.md`, CV0 to CV12;
   the user's direction 2026-12-09, in the `captains-view` worktree): one rule of sight
   (`clarity()`), fog, what each ship knows of each vessel, sighting in stages, the captain's frame

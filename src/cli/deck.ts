@@ -5,6 +5,7 @@
  * order in force. The order parser reads them (src/command/deck-lexicon.ts and the tiers above, as
  * every order is: every-order-understood.md, O3); this file carries them out and answers.
  */
+import { colours, NATION_NAMES, nationOf, showColours, type ColoursOrder, type Nation } from "../orders/colours.ts";
 import { abackNeeds, back, fillAll, SHIVER_GROUPS, shiver, spill, stop, type BackGroup, type ShiverGroup } from "../orders/deck.ts";
 import { noTimeToShorten } from "../orders/reckoning.ts";
 import { boardersAway, castOff, grapple, type DeckAnswer } from "../orders/grapnels.ts";
@@ -277,7 +278,7 @@ function fireAnswer(world: World, how: "as-they-bear" | "broadside", side?: GunS
  */
 function deckSpeaker(order: DeckIntent): Speaker {
   if (order.kind === "make-of" || order.kind === "trim-sail") return "master";
-  if (order.kind === "signal") return "signal-midshipman";
+  if (order.kind === "signal" || order.kind === "colours") return "signal-midshipman";
   return "first-lieutenant";
 }
 
@@ -319,7 +320,23 @@ function deckAnswer(world: World, order: DeckIntent): string[] {
     if (order.what === "answer") return answer(answerOrder(world), "Answer it, aye aye, sir: the answering pendant, at the mizzen.", ANSWER_SAYS);
     return answer(askRepeat(world), "Ask her to repeat it, aye aye, sir: the interrogative, at the mizzen.", REPEAT_SAYS);
   }
+  if (order.kind === "colours") return [coloursAnswer(world, order.show)];
   return trimAnswer(world, order);
+}
+
+/** Hoist colours, or haul a nation's down (the-first-command.md, F): done at once, or said to be so already. */
+function coloursAnswer(world: World, show: ColoursOrder): string {
+  const us = ours(world), flying = colours(us);
+  const wanted: Nation | null = show === "none" ? null : show === "own" ? nationOf(us) : show;
+  const name = (n: Nation) => (n === nationOf(us) ? "Our colours" : `${NATION_NAMES[n]} colours`);
+  if (show === "none") {
+    if (flying === null) return "We're showing no colours, sir.";
+    // "Haul down the French colours" with our own flying: they are not ours to haul down this way.
+    return "We're not showing French colours, sir.";
+  }
+  if (flying === wanted) return `${name(wanted!)} are flying already, sir.`;
+  showColours(us, show);
+  return `${name(wanted!)}, aye aye, sir.`;
 }
 
 /**

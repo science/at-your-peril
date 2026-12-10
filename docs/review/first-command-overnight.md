@@ -38,6 +38,22 @@ gathered at the end, each with what was done meanwhile so nothing waits on them.
 - **Fit at its bounds:** her induced drag is held at the sloop's figure or more (left free it fell
   to its floor and she outpointed the sloop); wave-making, crossflow and windage sit at bounds.
 
+### 2. Colours as ship state (phase 1, step 9)
+
+- Each vessel has a nation (British unless set) and the colours she shows (none until she hoists
+  any). So no existing level changes.
+- The orders: `hoist French colours` (or `show French colours`, `hoist the tricolour`), `hoist our
+  colours` (or `hoist the ensign`), `haul down the French colours`. The signal midshipman answers.
+  The status line says "Colours: French." The god view writes "French colours (false)" under a
+  vessel's name.
+- **Hauling down our own colours is surrender,** so "strike our colours" is deliberately not read as
+  an order about colours. The game has no surrender yet.
+- **The paid re-record.** The lexicon reads the orders now. Their Jev verb and model kind are
+  written in `docs/review/rerecord-queue.md`, beside the gunnery session's queued question, to be
+  added just before the next paid run. To let that happen for a new *kind* of order (the gunnery
+  session's was a question, an existing kind), the parser's coverage test now has a list of kinds
+  waiting for the run, each checked against the queue.
+
 ## Questions for the user
 
 1. **The gun-brig's guns.** Twelve French long 6-pounders (what is built), or no. 93's own ten
@@ -46,3 +62,8 @@ gathered at the end, each with what was done meanwhile so nothing waits on them.
    threat. The lugger's eight long 6s are unchanged.
 
 ## Issues found
+
+- **An O'Brian name in the parser fixtures:** the `ask-guns` group (added by the gunnery session)
+  has the line "Mr Pullings, which guns have a round in them?". Pullings is one of O'Brian's
+  characters; the originality rule says not to use them. Not mine to change in their file; worth a
+  word to that session.

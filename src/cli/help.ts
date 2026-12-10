@@ -632,6 +632,27 @@ ${more("signals.md")}`,
     examples: { commands: ["away the cutter", "answer it", "repeat", "what was her signal?", "recall the cutter", "status"], replies: [["yes", "yes"], ["no", "no"]] },
   },
   {
+    id: "colours", title: "Colours", aliases: ["ensign", "ruse", "tricolour", "false", "nation"],
+    summary: "the national flag she flies: French colours as a ruse, and your own before you fire",
+    guide: "signals.md",
+    body: `COLOURS
+
+Colours are the national flag a ship flies. Yours shows none until you hoist them, and the
+status line then says which she is flying ("Colours: French."). The signal midshipman answers.
+
+  hoist French colours        (or show French colours, hoist the tricolour): the French
+                              colours from the flag locker
+  hoist our colours           (or show our colours, hoist the ensign): your own
+  haul down the French colours
+
+Showing another nation's colours to close an enemy was a lawful ruse of war, provided a ship
+hoisted her own before she fired a gun. Firing under false colours was perfidy.
+
+Hauling down your own colours is to strike, to surrender: it is not an order the game reads.
+${more("signals.md")}`,
+    examples: { orders: ["hoist French colours", "hoist our colours", "haul down the French colours"], commands: ["status"] },
+  },
+  {
     id: "follow", title: "Follow the cutter", aliases: ["boat-ahead", "ahead", "lead", "leading", "wake", "succession"],
     summary: "the exercise: hoist out the cutter, follow her and her signals, recall and hoist her in",
     guide: "boat-ahead.md",

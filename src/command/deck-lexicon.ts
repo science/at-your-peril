@@ -165,6 +165,28 @@ function drawWords(words: string[]): DeckIntent | null {
 /** "as they bear", and the other ways of saying it, after the order to fire. */
 const AS_THEY_BEAR = /^as (?:they|you|we|guns|your guns|our guns|she|it|each gun|they come to|you come to) (?:bear|bears)$/;
 const CEASE_WORDS = ["cease firing", "cease fire", "hold your fire", "hold fire", "stop firing", "check your fire"];
+
+/*
+ * Colours (the-first-command.md, F): "hoist French colours", "show our colours", "hoist the ensign", "haul
+ * down the French colours". Hauling down our own is surrender, and is not read: no order of the game.
+ */
+const COLOURS_UP = /^(?:(?:hoist|show|run up|fly|put up|hoist up|show them|let them see|up)\s+)?(?:(our own|our true|our|own|british|english|french)\s+)?(colours|colors|ensign|flag|tricolour|tricolor)$/;
+const COLOURS_DOWN = /^(?:haul down|strike|take down|lower|down)\s+(french|british|english|our own|our)\s+(?:colours|colors|ensign|flag)$/;
+const COLOURS_WORDS = ["hoist", "show", "run", "up", "fly", "put", "them", "let", "see", "our", "own", "true", "british", "english", "french", "colours", "colors",
+  "ensign", "flag", "tricolour", "tricolor", "haul", "down", "strike", "take", "lower"];
+
+function readColours(said: string): DeckIntent | null {
+  const down = COLOURS_DOWN.exec(said);
+  if (down) return down[1] === "french" ? { kind: "colours", show: "none" } : null;
+  const up = COLOURS_UP.exec(said);
+  if (!up) return null;
+  const [, whose, flag] = up;
+  if (flag === "tricolour" || flag === "tricolor") return whose === undefined || whose === "french" ? { kind: "colours", show: "french" } : null;
+  if (whose === "french") return { kind: "colours", show: "french" };
+  if (whose !== undefined) return { kind: "colours", show: "own" };
+  // "hoist the ensign": ours. A bare "colours" or "hoist the colours" names no nation, and is ours too when a verb is said.
+  return flag === "ensign" || said !== flag ? { kind: "colours", show: "own" } : null;
+}
 const AIM_WORDS: Record<string, Aim> = { hull: "hull", low: "hull", rigging: "rigging", rig: "rigging", masts: "rigging", spars: "rigging", sails: "rigging", high: "rigging" };
 const HER = new Set(["her", "she", "it", "them", "target"]);
 
@@ -310,6 +332,8 @@ export function readDeck(text: string, ctx: ParseContext): DeckIntent | null {
   if (RETREAT_WORDS.includes(said)) return { kind: "quarters", beat: "retreat" };
   if (ANSWER_WORDS.includes(said)) return { kind: "signal", what: "answer" };
   if (REPEAT_WORDS.includes(said)) return { kind: "signal", what: "repeat" };
+  const flag = readColours(said);
+  if (flag) return flag;
   const guns = readGuns(words) ?? readLoad(words) ?? readFire(words, ctx);
   if (guns) return guns;
   const out = boatIn(said, HOIST_OUT_FRAMES), inboard = out ? null : boatIn(said, HOIST_IN_FRAMES);
@@ -420,7 +444,7 @@ export function readGunsQuestion(text: string): { kind: "ask"; about: "guns"; si
 export function deckLexiconWords(): string[] {
   const lists = [GRAPPLE_WORDS, BOARD_WORDS, MUSTER_WORDS, TOPSAILS_WORDS, CAST_OFF_WORDS, QUARTERS_WORDS, RETREAT_WORDS, HOIST_OUT_FRAMES, HOIST_IN_FRAMES,
     AWAY_FRAMES, ANSWER_WORDS, REPEAT_WORDS, RECALL_FRAMES, EVERY_SAIL, CEASE_WORDS, Object.keys(BOAT_WORDS), SHIVER_GROUPS, Object.keys(SHOT_WORDS),
-    STOP_WORDS, AFTER_WORDS, AT_ONCE, ["mainsail", "yard", "and"], [...ASK_OPENERS, ...ASK_HOLD, ...ASK_GUNS, ...ASK_FILL, ...Object.keys(ASK_SIDES)],
+    STOP_WORDS, AFTER_WORDS, AT_ONCE, COLOURS_WORDS, ["mainsail", "yard", "and"], [...ASK_OPENERS, ...ASK_HOLD, ...ASK_GUNS, ...ASK_FILL, ...Object.keys(ASK_SIDES)],
     ["shiver", "spill", "fill", "back", "topsail", "yards", "sail", "cast", "loose", "run", "out", "secure", "house", "guns", "battery", "load", "reload",
       "fire", "broadside", "aim", "as", "they", "bear", "bears", "great", "fresh", "powder", "charges", "draw", "open", "commence", "firing"]];
   return lists.flat().flatMap((p) => p.split(" ")).filter((w) => /^[a-z]+$/.test(w));

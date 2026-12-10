@@ -4097,6 +4097,88 @@
       "model": [
         "bring her to and get the cutter over the side"
       ]
+    },
+    {
+      "id": "colours-french",
+      "section": "deck",
+      "status": "active",
+      "canonical": "hoist French colours",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "colours",
+          "show": "french"
+        }
+      },
+      "lexicon": [
+        "hoist French colours",
+        "hoist the French colours",
+        "show French colours",
+        "run up French colours",
+        "French colours",
+        "hoist the tricolour",
+        "show them French colours"
+      ],
+      "jev": [
+        "let's fly the French flag and see if they take us for one of theirs"
+      ],
+      "model": [
+        "get the Frenchman's flag up so they think we're one of their own"
+      ]
+    },
+    {
+      "id": "colours-own",
+      "section": "deck",
+      "status": "active",
+      "canonical": "hoist our colours",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "colours",
+          "show": "own"
+        }
+      },
+      "lexicon": [
+        "hoist our colours",
+        "show our colours",
+        "hoist British colours",
+        "hoist English colours",
+        "hoist the ensign",
+        "run up our colours",
+        "our own colours",
+        "hoist our own colours",
+        "show our true colours"
+      ],
+      "jev": [
+        "time to show them who we really are, up with our own flag"
+      ],
+      "model": [
+        "get the French rag down and our own ensign up before we fire"
+      ]
+    },
+    {
+      "id": "colours-down",
+      "section": "deck",
+      "status": "active",
+      "canonical": "haul down the French colours",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "colours",
+          "show": "none"
+        }
+      },
+      "lexicon": [
+        "haul down the French colours",
+        "strike the French colours",
+        "take down the French colours"
+      ],
+      "jev": [
+        "get that French flag down from aloft"
+      ],
+      "model": [
+        "we've no more need of the French flag, take it down"
+      ]
     }
   ]
 }

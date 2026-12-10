@@ -6,6 +6,7 @@
  * The frame is a contract. Viewers and recordings depend on it, not on World, so it is versioned
  * and only grows by adding fields.
  */
+import type { Nation } from "../orders/colours.ts";
 import { EFFECTIVE } from "../ballistics/strike.ts";
 import { toDeg } from "../core/angles.ts";
 import type { LatLon } from "../core/geo.ts";
@@ -500,6 +501,10 @@ export interface ShipFrame {
   mind?: MindFrame;
   /** The umpires' rulings on her (gunnery.md, D8; absent when none). */
   damage?: DamageFrame;
+  /** Her own nation, when set (added 2026-12-10, the-first-command.md, F; absent: British). */
+  nation?: Nation;
+  /** The colours she shows, null when hauled down (added 2026-12-10; absent until she first hoists any). */
+  colours?: Nation | null;
 }
 
 /** An opposing captain's mind, for the god view and review afterwards (the-opposing-captain.md, "The god view"). */
@@ -893,6 +898,8 @@ function shipFrame(world: World, v: Vessel): ShipFrame {
     ...(crew.task?.kind === "alongside" ? { alongside: alongsideFrame(world, crew.task, ship) } : {}),
     ...mindAndDamage(world, v),
     ...(crew.speed ? { speedKept: { kn: crew.speed.kn, spill: spillFrame(crew.speed.keeper), cannot: crew.speed.keeper.cannot } } : {}),
+    ...(v.nation ? { nation: v.nation } : {}),
+    ...(v.colours !== undefined ? { colours: v.colours } : {}),
   };
 }
 

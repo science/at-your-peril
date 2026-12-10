@@ -27,6 +27,7 @@ import type { Visibility } from "../weather/visibility.ts";
 import { dropReckoning, sightingDue } from "../crew/watch.ts";
 import { endStation } from "../crew/station.ts";
 import { stepSignals, type Hoist } from "./signals.ts";
+import type { Nation } from "./colours.ts";
 import { stepMidshipman } from "./midshipman.ts";
 import { stationLimits } from "./judgement.ts";
 import { norm180, norm360, POINT } from "../core/angles.ts";
@@ -149,6 +150,10 @@ export interface Vessel {
   guns?: GunsState;
   /** Every flag hoist she has made, oldest first (signals.ts); absent until she makes one. */
   hoists?: Hoist[];
+  /** Her own nation (colours.ts); absent, British. */
+  nation?: Nation;
+  /** The colours she shows (colours.ts): absent or null, none. */
+  colours?: Nation | null;
   /** Her own chance, so that a ship coming or going changes nothing else; ours has none and uses the world's. */
   rng?: Rng;
   /** What happened aboard her in the last step (ours: the world step returns it instead). */

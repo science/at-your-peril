@@ -620,6 +620,7 @@ function status(s: Session): string[] {
   lines.push(`Con: ${con}`);
   if (v.quarters) lines.push(`${v.quarters}.`);
   if (v.boats) lines.push(`${v.boats}.`);
+  if (v.colours) lines.push(`Colours: ${v.colours}.`);
   lines.push(`${s.clock.paused ? "Paused" : `Time ×${s.clock.rate}`}, auto-pause ${s.clock.autoPause}.`);
   const silenced = s.clock.world.officers.silenced;
   if (silenced.length) lines.push(`Silenced: ${silenced.map((k) => FINDING_NAMES[k]).join(", ")} (speak freely to lift)`);

@@ -336,6 +336,18 @@ be quicker. Not tried.
 
 ## Log (newest first)
 
+- **Built 2026-12-10 (the first command, phase 1 step 9: colours as ship state):**
+  `src/orders/colours.ts` (`Nation`, `nationOf`, `colours`, `falseColours`, `showColours`);
+  `Vessel.nation` and `Vessel.colours` (`src/orders/world.ts`). Deck intent `{ kind: "colours", show }`
+  (`src/orders/directive.ts`), read by `readColours` in `src/command/deck-lexicon.ts`, answered by
+  `coloursAnswer` in `src/cli/deck.ts` (signal midshipman). `CaptainView.colours` and the status
+  line's "Colours: French."; `ShipFrame.nation` and `ShipFrame.colours` (optional, absent until set);
+  the god view writes the colours under each vessel's name, "(false)" when not her own. Fixture
+  groups `colours-french`, `colours-own`, `colours-down`; the Jev verb and model kind are in
+  `docs/review/rerecord-queue.md`, and `WAITING_FOR_RERECORD` in `test/command/coverage.test.ts`
+  holds the kind until the run. Help topic `colours`; `docs/player/signals.md`, "Colours". Test:
+  `test/cli/colours.test.ts`.
+
 - **Built 2026-12-10 (the first command, phase 1 step 6: the gun-brig):** `GUN_BRIG`
   (`src/ship/classes/gun-brig.ts`) in `SHIP_CLASSES` with her sail table; the brig-sloop's sails
   (areas by displacement to the two-thirds, heights unscaled), presets and ladder; twelve French

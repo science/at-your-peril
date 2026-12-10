@@ -13,6 +13,30 @@ recordings, and move the item to "Done" with the date.
 
 ## Queued
 
+### Colours: "hoist French colours", "hoist our colours" (the first command, 2026-12-10)
+
+The signal midshipman hoists French colours, our own, or hauls the French down (`coloursAnswer`,
+`src/cli/deck.ts`; the state in `src/orders/colours.ts`). Intent `{ kind: "colours", show: "french" |
+"british" | "own" | "none" }`, an order on deck. Read by the lexicon now (`readColours`,
+`src/command/deck-lexicon.ts`). Hauling down our own colours is surrender and must not be read as this
+order (no order of the game yet).
+
+- Fixture groups `colours-french`, `colours-own` and `colours-down` in
+  `test/command/fixtures/commands.json`: their `jev` and `model` lines are skipped as unrecorded until
+  the run.
+- Jev (`src/command/jev.ts`, `VERB_OPTIONS`): a verb `hoist_colours`, "Hoist or haul down the national
+  colours: French colours as a ruse ('hoist French colours', 'show them the tricolour'), our own
+  ('hoist our colours', 'show our true colours'), or haul the French down ('haul down the French
+  colours'). Never our own hauled down: that is surrender." In `src/command/decide.ts`:
+  `hoist_colours: "colours"` in `VERB_KIND`, and in the switch read the nation from the clause: French
+  (or tricolour) → `show: "french"`; "haul down", "strike" or "take down" with French →
+  `show: "none"`; otherwise `show: "own"`.
+- The model (`src/command/model.ts`): the kind `hoist-colours`, mapped to "colours", with a field
+  `show` ("french", "own", "none"); in the prompt: "hoist-colours": he orders colours hoisted, French as
+  a ruse or our own, or the French hauled down; hauling down our own is surrender, never this kind.
+  In the switch, `case "hoist-colours": return { kind: "colours", show }`.
+- `test/command/coverage.test.ts`: remove `colours` from `WAITING_FOR_RERECORD`.
+
 ### "Which guns are loaded?" (the user's UAT, 2026-12-10)
 
 The first lieutenant answers what each side's guns hold, the powder left, and at the mark the shot
