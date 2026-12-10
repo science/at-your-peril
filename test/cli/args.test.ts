@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { drawSeed, gameSeed, parseArgs, seedLine, SEED_MAX } from "../../src/cli/args.ts";
+import { drawSeed, gameSeed, npmKept, parseArgs, seedLine, SEED_MAX } from "../../src/cli/args.ts";
 
 describe("command-line arguments", () => {
   it("with no level named, none (the level menu), no seed (each game draws one), auto-pause on, no viewer", () => {
@@ -74,5 +74,14 @@ describe("a new seed for every new game (captain-by-the-labels.md, V1; the user,
 
   it("a drawn seed is shown, with how to play the same game again", () => {
     expect(seedLine("sham-fight", 4242)).toBe("Seed 4242: npm start sham-fight -- --seed 4242 plays this game again.");
+  });
+
+  it("names the game's options npm kept for itself when they came before --", () => {
+    // npm start thick-weather --viz --seed 3: npm takes both, and hands the game only "thick-weather" and "3".
+    expect(npmKept({ npm_config_viz: "true", npm_config_seed: "true", npm_config_cache: "/x" }, "thick-weather")).toBe(
+      "npm kept --viz and --seed for itself, so the game did not get them. Put -- before the game's options: npm start -- thick-weather --viz",
+    );
+    expect(npmKept({ npm_config_viz: "true" }, null)).toMatch(/npm start -- <level> --viz$/);
+    expect(npmKept({ npm_config_cache: "/x" }, null)).toBeNull();
   });
 });

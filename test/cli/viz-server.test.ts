@@ -245,4 +245,13 @@ describe("the captain's view's channel (the-captains-view.md, CV5)", () => {
     expect(await (await fetch(server.url)).text()).toBe("<p>god view</p>");
     expect(await (await fetch(`${server.url}deck/`)).text()).toBe("<p>the deck</p>");
   });
+
+  it("says how to build a page that is not built, rather than a bare 404", async () => {
+    const god = mkdtempSync(join(tmpdir(), "viz-")), deckDir = mkdtempSync(join(tmpdir(), "deck-"));
+    server = await startVizServer(createSession(frigateAtSea()), { port: 0, staticDir: god, deckDir });
+    const deck = await fetch(`${server.url}deck`);
+    expect(deck.status).toBe(404);
+    expect(await deck.text()).toMatch(/not built: run npm run deck:build/);
+    expect(await (await fetch(server.url)).text()).toMatch(/not built: run npm run viz:build/);
+  });
 });

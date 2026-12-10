@@ -14,7 +14,7 @@
 import { existsSync, mkdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { createInterface } from "node:readline";
-import { gameSeed, parseArgs, seedLine } from "./args.ts";
+import { gameSeed, npmKept, parseArgs, seedLine } from "./args.ts";
 import { readCommandLog, replayCommands, type CommandLog } from "./record.ts";
 import { JOURNAL_DIR } from "./journal.ts";
 import { careerStore, readMenu } from "./saves.ts";
@@ -39,6 +39,8 @@ const MENU_PROMPT = "level> ", GAME_PROMPT = "captain> ";
 
 async function main(argv: string[]): Promise<void> {
   const args = parseArgs(argv);
+  const kept = npmKept(process.env, args.scenario);
+  if (kept) console.log(kept);
   let log: CommandLog | null = null;
   if (args.replay) {
     log = readCommandLog(readFileSync(args.replay, "utf8"));

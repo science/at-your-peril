@@ -1070,7 +1070,7 @@ ${more("sight.md")}`,
     guide: "deck.md",
     body: `THE CAPTAIN'S VIEW
 
-Start any level with --viz (npm start thick-weather -- --viz) and open the address it prints,
+Start any level with --viz (npm start -- thick-weather --viz) and open the address it prints,
 with /deck/ on the end. You stand on your own quarterdeck. You see what you could see from there
 and nothing more: the sea curves away and hides a far ship's hull, fog fades things and walls
 them off, and a sail nobody has made out is a plain grey shape with no name.

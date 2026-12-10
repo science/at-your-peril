@@ -24,6 +24,7 @@
  *   log     { lines }                              the REPL's output, as on /ws
  * From the deck page: command { line }, as from the god view.
  */
+import { existsSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { createServer, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
@@ -212,8 +213,8 @@ export async function startVizServer(first: Session, opts: VizOptions = {}): Pro
 }
 
 async function serve(url: string, dir: string | undefined, res: import("node:http").ServerResponse, build = "npm run viz:build"): Promise<void> {
-  if (!dir) {
-    res.writeHead(404, { "content-type": "text/plain" }).end(`The page is not built: run ${build}`);
+  if (!dir || !existsSync(join(dir, "index.html"))) {
+    res.writeHead(404, { "content-type": "text/plain; charset=utf-8" }).end(`The page is not built: run ${build}, then load this page again.`);
     return;
   }
   const root = resolve(dir);

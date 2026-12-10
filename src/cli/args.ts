@@ -60,6 +60,21 @@ export function parseArgs(argv: string[]): Args {
 }
 
 /**
+ * The game's options npm took for itself (`npm start thick-weather --viz`: npm reads options before
+ * `--` as its own, sets them as npm_config_* in the environment, and passes the game only the
+ * rest), as a warning saying how to type it; null if none. Only options npm has no use for are
+ * looked for, so a setting in the user's .npmrc (offline, save) is not mistaken for one.
+ */
+export function npmKept(env: Record<string, string | undefined>, scenario: string | null): string | null {
+  const kept = ["viz", "seed", "autopause", "station", "replay", "live_captain", "journal"]
+    .filter((k) => env[`npm_config_${k}`] !== undefined)
+    .map((k) => (k === "journal" ? "--no-journal" : `--${k.replace("_", "-")}`));
+  if (kept.length === 0) return null;
+  const list = kept.length === 1 ? kept[0]! : `${kept.slice(0, -1).join(", ")} and ${kept.at(-1)}`;
+  return `npm kept ${list} for itself, so the game did not get ${kept.length === 1 ? "it" : "them"}. Put -- before the game's options: npm start -- ${scenario ?? "<level>"} --viz`;
+}
+
+/**
  * A new seed for every new game (captain-by-the-labels.md, V1; the user, 2026-12-08): for the player and
  * for UAT, each game the player starts draws its own, so the wind, the gusts and the other captain's dice
  * differ from game to game. This is the one place the game draws on anything but its own seeded `Rng`;

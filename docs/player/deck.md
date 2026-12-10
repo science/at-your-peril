@@ -9,7 +9,7 @@ same order line, and the officers answer as they do at the terminal.
 ## Opening it
 
 1. Build the page once: `npm run deck:build`.
-2. Start any level with `--viz`, for example `npm start thick-weather -- --viz`.
+2. Start any level with `--viz`, for example `npm start -- thick-weather --viz`.
 3. The game prints the address of the god view (`http://localhost:5174/`). Open the same address
    with `/deck/` on the end: `http://localhost:5174/deck/`.
 
@@ -57,7 +57,7 @@ You see only what you could see from the deck, and nothing more.
 
 ## Thick weather
 
-`npm start thick-weather -- --viz` is the level made for the deck. A fog bank drifts across a
+`npm start -- thick-weather --viz` is the level made for the deck. A fog bank drifts across a
 short buoy course, and a strange brig comes out of the fog to the westward. Steer for No. 1 and
 watch it fade into the bank; the lookout hails a sail from the masthead long before the deck can
 see her.

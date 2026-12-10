@@ -14,7 +14,7 @@ To try it:
 
 1. `npm install` (Three.js is a new development dependency), then `npm run deck:build` and
    `npm run viz:build`.
-2. `npm start thick-weather -- --viz`, and open the address it prints with `/deck/` on the end.
+2. `npm start -- thick-weather --viz`, and open the address it prints with `/deck/` on the end.
    The god view at the plain address shows the truth beside it.
 3. F1 on the deck page lists the keys. Orders are typed in the order line at the foot.
 
