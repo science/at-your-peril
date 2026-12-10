@@ -96,6 +96,47 @@ export const THAMES_TARGETS: readonly Target[] = FRIGATE_TARGETS.map((t) =>
     ? { ...t, value: Math.round(t.value * THAMES_SPEED * 100) / 100, tolerance: Math.round(t.tolerance * THAMES_SPEED * 100) / 100 }
     : t);
 
+/**
+ * A lug-rigged vessel's targets from the cutter's, by Froude's law to her waterline (the cutter's is
+ * 22.5 ft), in force 4 and above only. Froude's law compares the speeds of like hulls where each is
+ * held back by the waves she makes; in a light air it is the friction on her bottom, and a longer hull
+ * is not faster in proportion (scaled, the cutter's force-3 figures made the lugger a flyer). Her
+ * light-air speed follows from her sail and her hull, as the frigates' does. Her own plans for the
+ * cutter's: `full` for both lugs, `reefed` for the reef in the
+ * main in force 5. Leeway is a decked vessel's with a deep keel, the frigate's (6° in force 5), not an
+ * open boat's: 6° in force 4 and 8° in force 5 (ESTIMATE). Heel is the cutter's.
+ */
+function scaledFromCutter(lwlFt: number, full: string, reefed: string, slower = 1): Target[] {
+  const k = Math.sqrt(lwlFt / 22.5) * slower, r = (v: number) => Math.round(v * 100) / 100;
+  return CUTTER_TARGETS.filter((t) => t.windKn > F3).map((t) => {
+    const preset = t.preset === "both lugs" ? full : reefed;
+    // Her hull speed is her waterline's, laden or not.
+    const kk = t.waveHeight === SMOOTH_WATER ? k / slower : k;
+    if (t.metric === "speedKn") return { ...t, label: t.label.replace(/both lugs|a reef in the main/, preset), preset, value: r(t.value * kk), tolerance: r(t.tolerance * kk) };
+    if (t.metric === "leewayDeg") {
+      const f5 = t.windKn > F4;
+      return { ...t, label: `F${f5 ? 5 : 4} close-hauled leeway (a decked vessel's keel, ESTIMATE)`, preset, value: f5 ? 8 : 6, tolerance: f5 ? 3 : 2.5 };
+    }
+    return { ...t, preset };
+  });
+}
+
+/**
+ * Calibration targets for the armed lugger (first-command-ships.md, 3.4): no speed of a lugger in
+ * knots was found, only "very fast and able to sail close to the wind" and chases of nine and eleven
+ * hours. So the cutter's, scaled to her 60.7 ft waterline (Froude's factor 1.64), her topsails handed
+ * in force 5 where the cutter reefs. That makes her faster than the brig-sloop close-hauled and on a
+ * reach, as every remark found says. She points as the cutter does, five and a half points.
+ */
+export const LUGGER_TARGETS: readonly Target[] = scaledFromCutter(60.7, "plain sail", "lugs");
+
+/**
+ * Calibration targets for the chasse-marée (first-command-ships.md, 4.3): "It required a smart
+ * vessel to overtake, or escape from, a chasse-marée in a breeze." The cutter's, scaled to a 46 ft
+ * waterline (factor 1.43), and a tenth slower for her cargo (ESTIMATE), except her hull speed.
+ */
+export const CHASSE_MAREE_TARGETS: readonly Target[] = scaledFromCutter(46, "plain sail", "lugs", 0.9);
+
 /** Froude's law again: the Albatross's 96 ft gundeck against the Apollo's 145 ft (about 19% slower). */
 const ALBATROSS_SPEED = Math.sqrt(96 / 145);
 

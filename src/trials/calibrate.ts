@@ -6,11 +6,14 @@
  */
 import type { ShipClass } from "../ship/types.ts";
 import { ALBATROSS } from "../ship/classes/albatross.ts";
+import { LUGGER } from "../ship/classes/lugger.ts";
+import { CHASSE_MAREE } from "../ship/classes/chasse-maree.ts";
+import { wettedSurface } from "../ship/hull.ts";
 import { APOLLO } from "../ship/classes/apollo.ts";
 import { CUTTER } from "../ship/classes/cutter.ts";
 import { THAMES } from "../ship/classes/thames.ts";
 import { measureSteady, type SteadyResult } from "./sea-trials.ts";
-import { ALBATROSS_TARGETS, CUTTER_TARGETS, FRIGATE_TARGETS, THAMES_TARGETS, type Target } from "./targets.ts";
+import { ALBATROSS_TARGETS, CHASSE_MAREE_TARGETS, CUTTER_TARGETS, FRIGATE_TARGETS, LUGGER_TARGETS, THAMES_TARGETS, type Target } from "./targets.ts";
 
 interface Param {
   name: string;
@@ -104,7 +107,7 @@ export const CUTTER_PARAMS: Param[] = [
  * vessel (a metacentric height under a metre).
  */
 export const SLOOP_PARAMS: Param[] = [
-  PARAMS[0]!,
+  // No rig.efficiency: her square sails are the frigate's cloth and cut, so she keeps the frigate's 1.5.
   { name: "rig.windageArea", min: 15, max: 300, get: (c) => c.rig.windageArea, set: (c, v) => ({ ...c, rig: { ...c.rig, windageArea: v } }) },
   hullParam("resistanceCoeff", 300, 4000),
   hullParam("waveCoeff", 1, 600),
@@ -115,11 +118,44 @@ export const SLOOP_PARAMS: Param[] = [
   hullParam("crossflowCoeff", 5_000, 300_000),
 ];
 
+/**
+ * Hull friction per square metre of wetted surface (`resistanceCoeff` over `wettedSurface`): the two
+ * frigates, fitted to the 1828 report, came to 4.35 and 4.40. Skin friction is the water on her bottom,
+ * the same for every ship of the period, and it governs her speed in a light air, where she makes no
+ * waves to speak of. Every class fitted since is held within a tenth of it (`withFriction`), so that her
+ * light-air speed follows from her sail and her hull, not from what a fit to stronger winds left over.
+ */
+export const FRICTION_PER_M2 = 4.4;
+
+/** `params` with the hull's friction bounded to within a tenth of `FRICTION_PER_M2` on her wetted surface. */
+export function withFriction(params: Param[], cls: ShipClass): Param[] {
+  const wetted = wettedSurface(cls.hull);
+  return params.map((p) => (p.name === "hull.resistanceCoeff" ? hullParam("resistanceCoeff", FRICTION_PER_M2 * 0.92 * wetted, FRICTION_PER_M2 * 1.08 * wetted) : p));
+}
+
+/**
+ * A decked lug-rigged vessel's fitted figures (the lugger, the chasse-marée): bounds between the
+ * cutter's and the brig-sloop's, for hulls of 60 to 120 tonnes.
+ */
+export const LUG_PARAMS: Param[] = [
+  CUTTER_PARAMS[0]!,
+  { name: "rig.windageArea", min: 3, max: 60, get: (c) => c.rig.windageArea, set: (c, v) => ({ ...c, rig: { ...c.rig, windageArea: v } }) },
+  hullParam("resistanceCoeff", 50, 1500),
+  hullParam("waveCoeff", 1, 1000),
+  hullParam("lateralCoeff", 5_000, 150_000), // at 2,000 the chasse-marée had a quarter of the cutter's grip per m² and carried 10° of lee helm
+  hullParam("inducedDrag", 0.05, 4),
+  hullParam("gm", 0.5, 1.5),
+  hullParam("seawayCoeff", 10, 600),
+  hullParam("crossflowCoeff", 2_000, 150_000),
+];
+
 export const CALIBRATIONS: Record<string, CalibrationSpec> = {
   apollo: { cls: APOLLO, targets: FRIGATE_TARGETS, params: PARAMS, startKn: CALIBRATION_START_KN, polar: { windKn: 19, preset: "plain sail" } },
   cutter: { cls: CUTTER, targets: CUTTER_TARGETS, params: CUTTER_PARAMS, startKn: 3, polar: { windKn: 13.5, preset: "both lugs" } },
   thames: { cls: THAMES, targets: THAMES_TARGETS, params: PARAMS, startKn: CALIBRATION_START_KN, polar: { windKn: 19, preset: "plain sail" } },
-  albatross: { cls: ALBATROSS, targets: ALBATROSS_TARGETS, params: SLOOP_PARAMS, startKn: 5, polar: { windKn: 19, preset: "plain sail" } },
+  albatross: { cls: ALBATROSS, targets: ALBATROSS_TARGETS, params: withFriction(SLOOP_PARAMS, ALBATROSS), startKn: 5, polar: { windKn: 19, preset: "plain sail" } },
+  lugger: { cls: LUGGER, targets: LUGGER_TARGETS, params: withFriction(LUG_PARAMS, LUGGER), startKn: 5, polar: { windKn: 13.5, preset: "plain sail" } },
+  "chasse-maree": { cls: CHASSE_MAREE, targets: CHASSE_MAREE_TARGETS, params: withFriction(LUG_PARAMS, CHASSE_MAREE), startKn: 4, polar: { windKn: 13.5, preset: "plain sail" } },
 };
 
 function applyVector(spec: CalibrationSpec, base: ShipClass, x: number[]): ShipClass {

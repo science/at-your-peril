@@ -513,7 +513,8 @@ for the Apollo, in a copy that was not kept. Nothing here is mended yet; S6 mend
   `src/orders/deck.ts:84`): in a brig, the main alone.
 - **The answering pendant is hoisted at the mizzen topgallant** (`src/orders/signals.ts:249`).
 - **Fore-and-aft tacking is keyed to `cls.boat`** (`src/crew/manoeuvres.ts:612` and `646`): a decked
-  lugger is not a boat, but must tack as one.
+  lugger is not a boat. Measured at step 5, the lugger and the chasse-marée stay every time by the
+  ship's tack, so this is no fault for them ("The lug vessels", below).
 - **Plans chosen by name** (`src/orders/routines.ts:116`, the opposing captain's sail;
   `src/orders/judgement.ts:147`, the master's advice; `src/orders/orders.ts:272`, "topsails" when
   getting under way). The brig carries the frigate's plan names, so these work for her; a lugger,
@@ -606,7 +607,8 @@ In order, test-first, each step landed green. **Phase 1 needs nothing from the u
    her balance set by test (the handoff log, 2026-12-09).
 4. **The audit for S6:** the crew tests run against the brig; the failures listed, not mended.
    *Done:* "The S6 audit", above.
-5. **S5:** the decked lug rig; the lugger and the chasse-marée.
+5. **S5:** the decked lug rig; the lugger and the chasse-marée. *Built:* "The lug vessels",
+   below, with hull friction now held to one figure for every class and the brig refitted to it.
 6. **The gun-brig,** first as the scaled stand-in, then from a documented class.
 7. **G2, first part:** pitch in the sea state.
 8. **V:** fog and visibility, and sighting limited by it.
@@ -689,6 +691,64 @@ those he put at 0.8 or 0.9 missed about one in four; those at 0.5 to 0.7 about o
 **Not changed:** the master's own tacks on a route (`goAbout`) still judge five tries in a steady
 wind, because judging them the new way would change par in every trial that beats to windward.
 That is worth doing with the next change that moves par anyway.
+
+### The lug vessels (step 5, built 2026-12-09)
+
+**The two classes.** `LUGGER` (`src/ship/classes/lugger.ts`) is the armed privateer, after the
+*Bon Marcel*'s museum plans: 18.5 m on the waterline, 5 m in beam, about 120 tonnes, three lug
+masts with a topsail over the fore and main lugs, a jib on a running bowsprit, eight French long
+6-pounders and fifty men. `CHASSE_MAREE` (`chasse-maree.ts`) is a Breton coaster of about 40
+tonneaux: 14 m, 65 tonnes laden, the same rig at 180 m², six men and no guns. Both carry the same
+sail ids and plan names, so whatever learns one learns the other. A lug is set from the deck and
+stays on one side of its mast (a standing lug), so nothing is braced round in a tack; the lugs are
+put in the head, stay and spanker trim groups, two to a group, as the S6 audit expected.
+
+**Their targets** are the cutter's, scaled to each waterline by Froude's law, which compares the
+speeds of like hulls where each is held back by the waves she makes. They are used in force 4 and
+above only. In a light air it is the friction of the water on her bottom that holds a vessel back,
+and a longer hull is not faster in proportion: scaled, the cutter's force-3 figures made the lugger
+a flyer. The chasse-marée's speeds are taken a tenth lower, for a coaster laden. Every target is
+met for both; the leeway figures are estimates, marked so.
+
+**Friction held to one figure.** The first fits left the lugger with a fifth of the friction per
+square metre of wetted surface that the frigates have, and the brig with nearly twice it. That made
+the lugger and even the chasse-marée faster than the brig in the level's force 2 and 3, and the brig
+a slug in any light air. Skin friction is the same water on every bottom of the period, so it is now
+one figure: the frigates' 4.4 per square metre (`FRICTION_PER_M2`, `src/trials/calibrate.ts`), with
+wetted surface by Denny and Mumford's rule (`src/ship/hull.ts`). Every class fitted since is held
+within a tenth of it, and `test/trials/shipyard.test.ts` checks every decked class. The cutter, an
+open boat, is left out.
+
+**The brig refitted.** The brig was refitted under that rule, every target still met. Her sail
+efficiency is no longer fitted: her square sails are the frigate's cloth and cut, so she keeps the
+frigate's 1.5 (fitted freely it fell to 1.2, and she then went astern in two cells of her sail
+table, pinching at 45°). Her balance tests pass at the same centre of lateral resistance. No level
+uses her yet, so nothing played changes.
+
+**How they compare in the level's weather** (each steady on her course, the brig under all plain
+sail close-hauled and all sail off the wind, the others under plain sail):
+
+- Force 2 (5 knots), beam reach: the brig 3.5 knots, the lugger 3.6, the chasse-marée 2.9.
+- Force 3 (8.5 knots), close-hauled at 68°: the brig 4.4, the lugger 4.8, the chasse-marée 3.9.
+- Force 3, beam reach: 5.6, 6.0, 4.7.
+- Force 3, broad reach: 5.3, 5.5, 4.4.
+- Force 3, running: 4.4, 4.1, 3.4.
+- Force 4 (13.5 knots), close-hauled: 6.2, 7.1, 5.7.
+
+So the sloop runs down a chasse-marée on any point, by about a knot in force 3, and a sound
+lugger outsails the sloop by a few tenths except before the wind. That is the record's judgement,
+and it is why the scenario springs the lugger's mainmast in the gale (pushback 2). Tests hold both
+orders: the chasse-marée slower than the brig on every point in force 3, the lugger faster
+close-hauled and reaching and slower running.
+
+**Their balance** is set by test, as the brig's was: across their sail ladders in 8.5, 13.5 and 19
+knots, close-hauled, the helm held within a few degrees. The lugger's mizzen lug and jib had to be
+re-proportioned from the first split of the canvas, and her jib comes off at the second reef.
+
+**In stays** they tack by the ship's tack, since neither is a boat (`cls.boat` unset), and they
+stayed every time: twelve tacks in each of five winds, from 5 knots under plain sail to 25 under
+reefed lugs, coming round in about a minute and a half in force 4 (`test/crew/lug-stays.test.ts`).
+The audit's item on `cls.boat` is therefore not a fault for them.
 
 ## Pushback on the user's answers
 

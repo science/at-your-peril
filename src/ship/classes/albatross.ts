@@ -135,27 +135,27 @@ export const ALBATROSS: ShipClass = {
     beam: feet(30.5),
     draught: 3.3, // estimate, mean at sea (stored, she floated deeper than Pelican's 5 ft 4 in and 11 ft as fitted)
     displacement: 400_000, // estimate, kg: by her form (block 0.45 to 0.5) and by the French brigs' ratio to burthen
-    gm: 1.119, // calibration (heel about 13° close-hauled in force 5: tender)
-    resistanceCoeff: 1961, // calibration
-    waveCoeff: 29.75,
-    lateralCoeff: 77_540,
-    inducedDrag: 2.751,
-    crossflowCoeff: 185_800,
+    gm: 1.151, // calibration (heel about 13° close-hauled in force 5: tender)
+    resistanceCoeff: 1266, // calibration, held to FRICTION_PER_M2 on her wetted surface
+    waveCoeff: 6.286,
+    lateralCoeff: 71_920,
+    inducedDrag: 2.001,
+    crossflowCoeff: 235_500,
     // Her keel is deeply raked (Pelican drew 11 ft aft, 5 ft 4 in forward), so her lateral plane lies
     // aft and its centre nearer midships than in the frigates. Set so that she carries about
-    // 2° of weather helm close-hauled in force 5 under plain sail, 5° under topsails (test/trials/albatross-calibration.test.ts).
+    // A little weather helm close-hauled in force 5, more under topsails (test/trials/albatross-calibration.test.ts holds it).
     clrX: 1.3,
     addedMassSurge: 0.06,
     addedMassSway: 0.8,
     yawGyration: 8, // the Apollo's by length
     foulFactor: 1.35,
-    seawayCoeff: 190.9,
+    seawayCoeff: 684.1,
   },
   // Rudder about 3 m² (as deep as her sternpost, which the raked keel makes deep: about 3.4 m by 0.9)
   // some 13 m abaft her centre: by the Apollo's figure (4 m² at 20 m, 70,000) about 34,000. The yaw
   // damping is the Apollo's by the fourth power of the length.
   rudder: { maxAngle: 35, rate: 4, coeff: 34_000, yawDamping: 1_030_000, yawDampingQuad: 49_100_000 },
-  rig: { ...APOLLO.rig, windageArea: 23.99 }, // windage: calibration
+  rig: { ...APOLLO.rig, windageArea: 15 }, // windage: calibration 2026-12-09 (score 1.40), at its lower bound; efficiency the frigate's
   // The Apollo's strengths for her fore and main masts, bowsprit and jib-boom: each spar's rating is a
   // wind at which its own sails load it, so smaller spars carry smaller sails to the same winds.
   sections: APOLLO.sections.filter((s) => s.mast !== "mizzen"),

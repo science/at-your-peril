@@ -161,7 +161,8 @@ entry there, and here change only the line it changes.
   2's target: a commander in an Albatross-class brig-sloop in 1796, closing a scattered French
   convoy under false colours; the intro, the career save, and the shipyard for new classes. Phase 1
   (the shipyard, fog, colours as state, the career save) is approved and needs nothing from the
-  UAT; phase 2 (the fight) waits for the UAT's fixes. Three questions open, none blocking.
+  UAT; its steps 1 to 5 are built (the shipyard, the Albatross brig-sloop, the lugger and the
+  chasse-marée, every decked class's hull friction held to the frigates' per square metre); phase 2 (the fight) waits for the UAT's fixes. Three questions open, none blocking.
 - **Proposed and not built** (no go-ahead): towing, of the cutter or of any vessel
   (`towing.md`, a sketch; on the roadmap); a second pass over the engine's speed, small savings
   in tests, and another look at the allowances made for a loaded machine (the entry "the test

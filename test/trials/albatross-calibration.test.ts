@@ -1,16 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { norm180 } from "../../src/core/angles.ts";
-import { Rng } from "../../src/core/rng.ts";
-import { knots } from "../../src/core/units.ts";
-import { createHelm, steer } from "../../src/crew/helmsman.ts";
-import { stepShip } from "../../src/sailing/step.ts";
-import { createShip } from "../../src/ship/ship.ts";
 import { ALBATROSS } from "../../src/ship/classes/albatross.ts";
 import { THAMES } from "../../src/ship/classes/thames.ts";
 import { CALIBRATIONS, evaluate } from "../../src/trials/calibrate.ts";
 import { refit } from "../../src/ship/refit.ts";
 import { measureSteady } from "../../src/trials/sea-trials.ts";
 import { ALBATROSS_TARGETS } from "../../src/trials/targets.ts";
+import { helmUnder as helmOf } from "./helm.ts";
 
 describe("the Albatross class's calibration: the frigate's figures scaled by Froude's law, tender (the-first-command.md)", () => {
   const spec = CALIBRATIONS.albatross!;
@@ -40,20 +35,7 @@ describe("the Albatross class's calibration: the frigate's figures scaled by Fro
   });
 });
 
-/** Her helmsman holds her `twa` off the wind for five minutes; the mean rudder angle of the last two (negative is weather helm). */
-function helmUnder(preset: string, twa: number, windKn: number): { helm: number; twaHeld: number; speedKn: number } {
-  const ship = createShip(ALBATROSS, { name: "trial", preset, heading: 0, speed: knots(5) });
-  const helm = createHelm({ kind: "wind", twa });
-  const rng = new Rng(1);
-  const env = { wind: { dir: twa, speed: knots(windKn) }, waveHeight: 0, current: { east: 0, north: 0 } };
-  let rudder = 0, n = 0, speedKn = 0;
-  for (let t = 0; t < 300; t += 0.5) {
-    steer(helm, ship, env, 0.5, rng);
-    speedKn = stepShip(ship, ALBATROSS, env, 0.5, rng).speedKn;
-    if (t >= 180) { rudder += ship.rudder; n++; }
-  }
-  return { helm: rudder / n, twaHeld: norm180(twa - ship.heading), speedKn };
-}
+const helmUnder = (preset: string, twa: number, windKn: number) => helmOf(ALBATROSS, preset, twa, windKn);
 
 describe("the Albatross under her helmsman: a brig's balance (her table's ladders need it)", () => {
   it("carries a little weather helm close-hauled in force 5 under plain sail, as the frigates do", () => {

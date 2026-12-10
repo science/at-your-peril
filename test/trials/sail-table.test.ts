@@ -66,8 +66,8 @@ describe("the master's sail table", () => {
 // Every class that sails has her tables before she is put into service (docs/design/the-con.md, K2; the user, 2026-12-07).
 // If these fail for a new class, or after a change to a class or the sailing model: npx tsx src/trials/sail-table.ts
 describe("every class has her tables before she is put into service", () => {
-  it("the list of classes holds every class that sails: the two frigates, the cutter and the brig-sloop", () => {
-    expect(SHIP_CLASSES.map((c) => c.id)).toEqual([APOLLO.id, CUTTER.id, "thames", "albatross"]);
+  it("the list of classes holds every class that sails: the two frigates, the cutter, the brig-sloop, the lugger and the chasse-marée", () => {
+    expect(SHIP_CLASSES.map((c) => c.id)).toEqual([APOLLO.id, CUTTER.id, "thames", "albatross", "lugger", "chasse-maree"]);
   });
 
   for (const cls of SHIP_CLASSES) {

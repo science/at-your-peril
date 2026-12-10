@@ -7,7 +7,9 @@
 import type { ShipClass } from "../types.ts";
 import { ALBATROSS } from "./albatross.ts";
 import { APOLLO } from "./apollo.ts";
+import { CHASSE_MAREE } from "./chasse-maree.ts";
 import { CUTTER } from "./cutter.ts";
+import { LUGGER } from "./lugger.ts";
 import { THAMES } from "./thames.ts";
 
-export const SHIP_CLASSES: readonly ShipClass[] = [APOLLO, CUTTER, THAMES, ALBATROSS];
+export const SHIP_CLASSES: readonly ShipClass[] = [APOLLO, CUTTER, THAMES, ALBATROSS, LUGGER, CHASSE_MAREE];

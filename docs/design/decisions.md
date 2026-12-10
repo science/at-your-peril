@@ -39,6 +39,25 @@ settled questions.
   sir: each has fired its last round. The starboard guns have twenty-two rounds in them still."),
   once each run-out gun of the side has fired its last with the allowance gone. The user asked for it:
   they had asked the ship which guns still held a round, and no officer could answer.
+## 2026-12-09 (the lugger and the chasse-marée)
+
+- **Hull friction is one figure per square metre of wetted surface for every decked class:** the
+  frigates' 4.4, each class held within a tenth of it in calibration (`FRICTION_PER_M2`). Skin
+  friction is the same water on every bottom of the period, and it sets a vessel's speed in a
+  light air, which the level's force 2 and 3 are. Fitted freely to force 4 and 5 targets, the brig
+  came to nearly twice it and the lugger to a fifth, so the chasse-marée outran the sloop in the
+  level's weather. The cutter, an open boat, is left out.
+- **The brig keeps the frigate's sail efficiency (1.5):** her square sails are the same cloth and
+  cut. Fitted freely it fell to 1.2 and she could not hold way pinching at 45° in two cells of her
+  table. The brig is refitted under both rules; every target is met and no level uses her yet.
+- **The lug vessels' targets are the cutter's scaled by Froude's law, in force 4 and above only.**
+  Froude's law holds where wave-making limits speed; in light airs it overstates a longer hull.
+  The chasse-marée's speeds are a tenth lower, laden.
+- **The decked luggers tack by the ship's tack,** not the boat's (`cls.boat` unset): they stayed
+  every time in every wind measured.
+- **What the speeds give, in force 3:** the sloop outsails a chasse-marée by about a knot on every
+  point; a sound lugger outsails the sloop by a few tenths except running. The record agrees, and
+  the scenario's sprung mainmast (pushback 2 in the plan) stands.
 
 ## 2026-12-09 (the mark scored)
 

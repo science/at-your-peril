@@ -316,6 +316,26 @@ be quicker. Not tried.
 
 ## Log (newest first)
 
+- **Built 2026-12-09 (the first command, phase 1 step 5: the lugger and the chasse-marée;
+  `the-first-command.md`, "The lug vessels"):** `LUGGER` (`src/ship/classes/lugger.ts`) and
+  `CHASSE_MAREE` (`chasse-maree.ts`), in `SHIP_CLASSES` with their sail tables. The same sail ids
+  and plan names in both (`fore-lug`, `main-lug`, `mizzen-lug`, two lug topsails, `jib`; plans from
+  "plain sail" down to "bare poles"); the lugs are `lug: true`, two to a trim group (head, stay,
+  spanker). Targets: `scaledFromCutter` in `src/trials/targets.ts` (force 4 and up), `LUG_PARAMS`
+  in `src/trials/calibrate.ts`. **Friction:** `wettedSurface` (`src/ship/hull.ts`, Denny and
+  Mumford), `FRICTION_PER_M2` and `withFriction` (`calibrate.ts`); the brig, the lugger and the
+  chasse-marée are fitted under it, and `test/trials/shipyard.test.ts` checks every decked class.
+  The brig's `SLOOP_PARAMS` no longer fit efficiency (the frigate's 1.5); her hull figures and
+  windage changed, her table was regenerated, her balance tests pass at the same `clrX`. The
+  lug vessels' `lateralCoeff` lower bound is 5,000 (at 2,000 the chasse-marée carried 10° of lee
+  helm); her `clrX` is 2.4, set by her helm test. Tests: `test/ship/{lugger,chasse-maree}.test.ts`,
+  `test/trials/{lugger,chasse-maree}-calibration.test.ts` (targets, balance across the ladder,
+  the speed order against the brig in force 3 and 4), `test/crew/lug-stays.test.ts`;
+  `helmUnder` moved to `test/trials/helm.ts` for every class's balance test. **Found:** the
+  lug vessels' lift (`lateralCoeff`) and the chasse-marée's sail efficiency and windage sit at
+  their bounds; every target is met, but the fit is leaning on the bounds, and sea trials of a
+  real lugger would be worth more than another fit. Neither is used by a level yet.
+
 - **Built 2026-12-09 (the last rounds at the mark, from the user's great-guns UAT, seed 37671):**
   `GunsState.ceased` (set by `ceaseFiring`, cleared by `fireAsTheyBear`, `fireBroadside` and
   `runOutAndFire`); `gunnerySeen` now splits the guns holding a charge after firing into `loaded`

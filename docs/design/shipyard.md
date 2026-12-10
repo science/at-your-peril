@@ -64,9 +64,18 @@ A class is one TypeScript file in `src/ship/classes/`, exporting a `ShipClass`
    came from.
 5. **Her sea trials** in `CALIBRATIONS` (`src/trials/calibrate.ts`): her targets, the coefficients
    to fit with their bounds, the speed each trial starts from, and the wind and sail plan her polar
-   is drawn for. `test/trials/shipyard.test.ts` fails for a class in service without them.
+   is drawn for. `test/trials/shipyard.test.ts` fails for a class in service without them. Wrap her
+   coefficients in `withFriction(params, cls)`: it bounds her hull friction to within a tenth of
+   the frigates' figure per square metre of wetted surface (`FRICTION_PER_M2`, wetted surface by
+   `wettedSurface` in `src/ship/hull.ts`), which the same test checks for every decked class.
+   Skin friction is the same for every bottom of the period, and it is what sets her speed in a
+   light air; left free, a fit to force 4 and 5 sets it by accident. Fit sail efficiency only for a
+   rig unlike the frigate's: square sails keep her 1.5.
 6. **Calibrate:** `npx tsx src/trials/calibrate.ts <class>`, then copy the fitted figures into the
-   class file with the date and the score. A calibration test in `test/trials/` holds the fit.
+   class file with the date and the score. A calibration test in `test/trials/` holds the fit, and
+   her balance: the calibration holds her head and cannot see it, so the test steers her
+   close-hauled across her sail ladder (`helmUnder` in `test/trials/helm.ts`) and her centre of
+   lateral resistance (`clrX`) is set until the helm is within a few degrees.
 7. **Into service:** add her to `SHIP_CLASSES` (`src/ship/classes/index.ts`).
 8. **Her sail tables:** `npx tsx src/trials/sail-table.ts <class>` (about twelve minutes for a
    frigate). `test/trials/sail-table.test.ts` fails for a class in service without a current table.
