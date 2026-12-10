@@ -102,6 +102,8 @@ export interface Shot {
   judged: number;
   /** Where his table says a shot so laid, and fired on the roll, first grazes (m): before the gun's own errors. */
   reach: number;
+  /** Its flight's number among the shot this ship has fired (shot.ts). */
+  flight?: number;
   /** Where it first fell, and its miss against the point aimed at (fall-of-shot.md, F3), once it has. */
   fell?: { x: number; y: number; along: number; across: number };
 }
@@ -388,11 +390,11 @@ function fire(world: World, v: Vessel, st: GunsState, g: GunSpec, target: Pt & {
     rollError, range, judged, reach: gunnersGraze(kind, charge.shot, elevation - elevationError, height),
   };
   const muzzle = portAt(v, g, MUZZLE_OUT);
-  loose(world, v.id, {
+  shot.flight = loose(world, v.id, {
     gun: g.id, side: g.side, deck: deckOf(g), target: target.id, rigging: aim === "rigging", aimHeight: above, laid: l.laid,
     ...(salvo !== undefined ? { salvo } : {}), origin: { x: muzzle.x, y: muzzle.y },
     kind: g.kind, shot: charge.shot, notional: charge.blank, at: { ...muzzle, z: height }, azimuth, elevation, carrier: overGround(v.ship, world.current), velocity,
-  });
+  }).id;
   s.stage = "cast-loose"; // recoiled in, the port empty
   s.loaded = null;
   s.fired = true;
@@ -408,10 +410,10 @@ function fire(world: World, v: Vessel, st: GunsState, g: GunSpec, target: Pt & {
  */
 export function gunnerySeen(world: World, events: readonly GameEvent[], target: string, v: Vessel = ours(world)): GunnerySeen {
   const st = gunsOf(v);
-  const fired: number[] = [], struck: GunnerySeen["struck"] = [], effective: GunnerySeen["effective"] = [];
+  const fired: number[] = [], flights: number[] = [], struck: GunnerySeen["struck"] = [], effective: GunnerySeen["effective"] = [];
   const at = targetOf(world, target);
   for (const e of events) {
-    if (e.type === "ShotsFired") fired.push(...(e.data!.shots as Shot[]).filter((s) => s.target === target).map((s) => s.range));
+    if (e.type === "ShotsFired") for (const s of (e.data!.shots as Shot[]).filter((x) => x.target === target)) { fired.push(s.range); flights.push(s.flight ?? 0); }
     else if (e.type === "ShotStruck" && e.data!.by === v.id && e.data!.target === target && at) {
       const from = e.data!.from as Pt;
       struck.push({ flight: Number(e.data!.flight), part: String(e.data!.part), range: Math.hypot(at.x - from.x, at.y - from.y) });
@@ -425,12 +427,17 @@ export function gunnerySeen(world: World, events: readonly GameEvent[], target: 
   // The powder gone, the captain gives up the rounds in the guns by ceasing fire, securing them or beating the retreat.
   const givenUp = st.powder?.left === 0 && (st.ceased === true || !atQuarters(world, v));
   const kept = holding.filter((s) => givenUp || (st.powder?.left === 0 && s.want === "secured")).length;
+  const flying = (world.gunnery?.flights ?? []).filter((f) => f.by === v.id).map((f) => f.id);
+  // Four rounds for every gun of one broadside: the powder issued, and the charge in each gun of a side.
+  const broadside = Math.max(...(["starboard", "larboard"] as const).map((side) => (v.cls.armament ?? []).filter((g) => g.side === side).length));
   return {
     target, fired, struck, effective,
-    inFlight: world.gunnery?.flights.filter((f) => f.by === v.id).length ?? 0,
+    inFlight: flying.length,
     powderLeft: st.powder?.left ?? null,
     loaded: holding.length - kept,
     kept,
+    allowed: st.powder ? st.powder.issued + broadside : null,
+    flights, flying,
   };
 }
 

@@ -9,8 +9,9 @@ import { createObject } from "../../src/objects/objects.ts";
 import { markExercise, MARK_PAR_HITS, stepExercise, type GunnerySeen } from "../../src/exercise/exercise.ts";
 import { finishedResult, MARK_CREDITABLE_HITS, MARK_PASS } from "../../src/exercise/result.ts";
 import { createTrial, MARK_ALLOWED } from "../../src/exercise/trials.ts";
-import { gunnerySeen } from "../../src/orders/firing.ts";
-import { ours, type GameEvent } from "../../src/orders/world.ts";
+import { gunnerySeen, runOutAndFire } from "../../src/orders/firing.ts";
+import { beatToQuarters, CLEAR_FOR_ACTION } from "../../src/orders/quarters.ts";
+import { ours, stepWorld, type GameEvent } from "../../src/orders/world.ts";
 import { describeEvent, statusLine } from "../../src/present/text.ts";
 import { perceive } from "../../src/present/view.ts";
 import { trialOrders } from "../../src/exercise/orders.ts";
@@ -111,5 +112,65 @@ describe("the words at the mark", () => {
 
   it("not accomplished, the reason is in the same words", () => {
     expect(notDoneWords("too few hits")).toBe("too few shot close enough to be called effective");
+  });
+});
+
+/**
+ * Four broadsides and no more (the user's UAT, 2026-12-10): both sides' guns hold a fresh charge as she
+ * clears for action, so firing both sides gave 110 rounds at the cask against one side's 88. Only the
+ * first 88 shot fired at it count, the allowance the orders name, and the exercise ends at the fall of
+ * the last of them.
+ */
+describe("the allowance of shot at the mark", () => {
+  it("counts only the shot within the allowance: the struck and the effective of later shot are not counted", () => {
+    const ex = mark();
+    const step = (t: number, g: Partial<GunnerySeen>) => stepExercise(ex, [cask], here, here, 0, 0.5, t, [], [], null, seen({ allowed: 4, ...g }));
+    step(10, { fired: [400, 400, 400], flights: [1, 2, 3], flying: [1, 2, 3], loaded: 30 });
+    step(11, { fired: [400, 400, 400], flights: [4, 5, 6], flying: [1, 2, 3, 4, 5, 6], loaded: 30 });
+    step(12, {
+      struck: [{ flight: 4, part: "cask", range: 400 }, { flight: 5, part: "cask", range: 400 }],
+      effective: [{ flight: 4, range: 400 }, { flight: 6, range: 400 }],
+      flying: [1, 2, 3, 5, 6], loaded: 30,
+    });
+    if (ex.kind !== "mark") throw new Error("not a mark");
+    expect(ex.progress).toMatchObject({ fired: 4, hits: 1, cask: 1, effective: 1, finished: false });
+  });
+
+  it("ends at the fall of the allowance's last shot, though guns are loaded, shot is flying and powder is left", () => {
+    const ex = mark();
+    const step = (t: number, g: Partial<GunnerySeen>) => stepExercise(ex, [cask], here, here, 0, 0.5, t, [], [], null, seen({ allowed: 4, ...g }));
+    step(10, { fired: [400, 400, 400, 400, 400], flights: [1, 2, 3, 4, 5], flying: [1, 2, 3, 4, 5], loaded: 30 });
+    expect(step(12, { flying: [4, 5], loaded: 30 })).toEqual([]);
+    expect(step(13, { flying: [5], loaded: 30, kept: 3 })).toEqual([expect.objectContaining({ type: "Finished", elapsed: 3 })]);
+    if (ex.kind !== "mark") throw new Error("not a mark");
+    expect(ex.progress).toMatchObject({ fired: 4, kept: 0 });
+  });
+
+  it("is gathered from the guns: four rounds for every gun of one broadside, each shot by its number, those still flying", () => {
+    const w = createTrial("great-guns", 1, { par: false });
+    const c = w.objects.find((o) => o.kind === "cask")!;
+    const shot = (flight: number, target = c.id) => ({ target, range: 400, flight });
+    const fired: GameEvent = { t: 0, type: "ShotsFired", significance: 0, data: { side: "starboard", shots: [shot(7), shot(8), shot(9, "elsewhere")] } };
+    const g = gunnerySeen(w, [fired], c.id);
+    expect(g.allowed).toBe(88);
+    expect(g.fired).toEqual([400, 400]);
+    expect(g.flights).toEqual([7, 8]);
+    expect(g.flying).toEqual([]);
+  });
+
+  it("gives each shot fired its flight's number", () => {
+    const w = createTrial("great-guns", 1, { par: false });
+    w.officers.enabled = false;
+    beatToQuarters(w);
+    for (let i = 0; i < 2 * (CLEAR_FOR_ACTION + 1); i++) stepWorld(w);
+    const me = ours(w), c = w.objects.find((o) => o.kind === "cask")!;
+    c.x = me.ship.x + 350 * Math.sin(((me.ship.heading + 90) * Math.PI) / 180);
+    c.y = me.ship.y + 350 * Math.cos(((me.ship.heading + 90) * Math.PI) / 180);
+    runOutAndFire(w, "starboard", "as-they-bear");
+    const shots: { flight?: number }[] = [];
+    for (let i = 0; i < 2 * 180 && !shots.length; i++) for (const e of stepWorld(w)) if (e.type === "ShotsFired") shots.push(...(e.data!.shots as { flight?: number }[]));
+    expect(shots.length).toBeGreaterThan(0);
+    expect(shots.map((x) => x.flight)).toEqual(shots.map((_, i) => i + 1));
+    expect(gunnerySeen(w, [], c.id).flying?.length).toBe(shots.length);
   });
 });

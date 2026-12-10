@@ -143,6 +143,11 @@ export interface GunnerySeen {
   powderLeft: number | null;
   loaded: number;
   kept: number;
+  /** The shot the orders allow at the mark, four rounds for every gun of one broadside (null if no powder was issued). */
+  allowed?: number | null;
+  /** Each shot in `fired`, by its flight's number; and the numbers of our shot still flying. */
+  flights?: number[];
+  flying?: number[];
 }
 
 export interface MarkProgress {
@@ -164,6 +169,8 @@ export interface MarkProgress {
   kept: number;
   /** Shot fired from far enough, close enough to be called effective: through a frigate's outline set on the mark (the-mark-scored.md, K1). */
   effective: number;
+  /** The flight number of the allowance's last shot, once it is fired: no later shot is counted. */
+  lastFlight?: number;
 }
 
 /**
@@ -447,6 +454,8 @@ function judge(ex: Exercise, objects: readonly SeaObject[], p0: Pt, p1: Pt, spee
  * At the mark, one step: the clock from the first gun fired at it; each shot fired from far enough that
  * strikes the canvas or the cask, counted once; finished when every cartridge issued is fired, or the
  * rounds left in the guns are given up once the powder is gone, and the last shot fired has fallen.
+ * Only the allowance counts, four rounds for every gun of one broadside: both sides' guns hold a charge,
+ * and firing both would give more (the user's UAT, 2026-12-10). It ends at the fall of the allowance's last.
  */
 function judgeMark(m: Mark, p: MarkProgress, t: number, guns: GunnerySeen | null): ExerciseEvent[] {
   const events: ExerciseEvent[] = [];
@@ -457,20 +466,27 @@ function judgeMark(m: Mark, p: MarkProgress, t: number, guns: GunnerySeen | null
     events.push({ t, type: "FiringBegun" });
   }
   if (!p.started) return events;
-  p.fired += guns.fired.length;
-  p.near += guns.fired.filter((r) => r < m.minRange).length;
-  p.effective += guns.effective.filter((e) => e.range >= m.minRange).length;
+  guns.fired.forEach((r, i) => {
+    if (p.lastFlight !== undefined) return; // the allowance is fired
+    p.fired++;
+    if (r < m.minRange) p.near++;
+    const flight = guns.flights?.[i];
+    if (guns.allowed && p.fired >= guns.allowed && flight !== undefined) p.lastFlight = flight;
+  });
+  const counted = (flight: number) => p.lastFlight === undefined || flight <= p.lastFlight;
+  p.effective += guns.effective.filter((e) => e.range >= m.minRange && counted(e.flight)).length;
   for (const s of guns.struck) {
-    if (s.range < m.minRange || p.struck.some((x) => x.flight === s.flight && x.part === s.part)) continue;
+    if (s.range < m.minRange || !counted(s.flight) || p.struck.some((x) => x.flight === s.flight && x.part === s.part)) continue;
     if (!p.struck.some((x) => x.flight === s.flight)) p.hits++;
     p.struck.push({ flight: s.flight, part: s.part });
     if (s.part === "canvas") p.canvas++;
     else if (s.part === "cask") p.cask++;
   }
-  if (guns.powderLeft === 0 && guns.loaded === 0 && guns.inFlight === 0) {
+  const allowanceDone = p.lastFlight !== undefined && !(guns.flying ?? []).some((f) => f <= p.lastFlight!);
+  if (allowanceDone || (guns.powderLeft === 0 && guns.loaded === 0 && guns.inFlight === 0)) {
     p.finished = true;
     p.finishT = t;
-    p.kept = guns.kept;
+    p.kept = allowanceDone ? 0 : guns.kept; // the allowance all fired, what the guns hold is the ship's own
     const elapsed = t - p.startT!;
     events.push({ t, type: "Finished", elapsed, penalties: p.penalties, total: elapsed + p.penalties });
   }

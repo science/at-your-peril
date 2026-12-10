@@ -3,6 +3,16 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-10 (the mark: four broadsides and no more)
+
+- **Only the first 88 shot fired at the mark count, and its fall ends the exercise.** The user asked
+  whether loading both sides was a cheat: it was. Both sides' guns hold a fresh charge once cleared,
+  so firing both gave 110 rounds against 88, and once the time stopped grading the old answer
+  (the clock waits for those rounds too) no longer cost anything. The cap follows the orders' "four
+  rounds for every gun of one broadside", which now add "no shot beyond these will be counted".
+  The other ways considered: drawing the charges of the side not fought (the side is not known as
+  she clears), or issuing less powder (it would cut a one-sided captain's rounds).
+
 ## 2026-12-10 (the mark, from the user's second UAT)
 
 - **Rounds left in the guns no longer bar "highly creditable".** The user put 6 on the mark and was

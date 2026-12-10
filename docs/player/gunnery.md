@@ -217,8 +217,10 @@ to fire all your rounds from one station.
   nearly a knot, so run the lee guns out on the way (`run out the starboard guns`, once cleared
   for action) and `fire as they bear` as soon as she lies to.
 - The clock starts with the first gun fired at the cask ("First gun, sir. I have noted the time")
-  and stops when every cartridge has been fired and the last shot has fallen. The other side's guns
-  are loaded too, but are not counted unless you fire them.
+  and stops when the last shot has fallen. Only the first 88 shot fired at the cask count, the four
+  broadsides of the orders. Both sides' guns hold a fresh charge once she is cleared, so firing both
+  sides would give 110: the exercise ends at the fall of the 88th, and whatever is left in the guns
+  is the ship's own.
 - The last cartridges go into the guns as they are loaded, so when the gunner reports "That's the
   last of the powder served out, sir: twenty-two guns have a round in them still", there is one
   more round to come from each gun that has fired. Keep firing as they bear and the exercise ends
@@ -230,8 +232,8 @@ to fire all your rounds from one station.
   but the hits they might have made.
 - When every gun run out on a side has fired its last round, the first lieutenant says so, and what
   the other side holds: "The larboard guns are out of powder, sir: each has fired its last round.
-  The starboard guns have twenty-two rounds in them still." Bring the cask onto that side's beam to
-  fire them, or give them up.
+  The starboard guns have twenty-two rounds in them still." Short of the 88, bring the cask onto
+  that side's beam to fire them, or give them up.
 - **Close enough to be called effective.** Broke's people did not always sink the cask, "but the
   shot always went close enough to be called effective". Every shot that would have struck the hull
   of a frigate lying where the cask lies, broadside on to you, is counted so. Nothing marks her out

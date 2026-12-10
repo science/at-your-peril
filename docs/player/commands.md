@@ -808,12 +808,13 @@ accuracy, not speed: the time is not judged, and the rounds need not all be fire
   course                      the tally so far, par and the result; status shows it too
 
 The rules:
-  - The clock runs from the first gun fired at the cask to the fall of the last shot, once every
-    cartridge has been fired. Loading the other side too means firing those as well.
+  - The clock runs from the first gun fired at the cask to the fall of the last shot. Only the
+    first 88 shot count, four broadsides, though both sides' guns hold a charge: the 88th's fall
+    ends the exercise, whatever is left in the guns.
   - "That's the last of the powder served out": each gun that fired still has a round in it. Keep
     firing; or cease fire, secure the guns or beat the retreat to end it with them unfired.
   - "The starboard guns are out of powder, sir": every gun run out on that side has fired its last
-    round. He says what the other side's guns hold still: turn them to the cask to fire those too.
+    round. He says what the other side's guns hold still: short of the 88, fire those too.
   - A shot that would have struck the hull of a frigate lying where the cask lies is "close
     enough to be called effective". A quarter of the rounds (22) so passes the exercise.
   - Each shot through the canvas or into the cask counts besides: 2 creditable, 4 (par) highly

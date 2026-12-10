@@ -165,3 +165,9 @@ allowed; par a fixed 4 on the cask; the gunnery model left as it is.
   every gun run out on a side has fired its last, the first lieutenant says the side is out of powder
   and how many rounds the other side holds. Once a side, for each issue of powder. It applies to any
   issue, the sham fight's blank too.
+- **Four broadsides and no more.** Both sides' guns hold a fresh charge once she is cleared, so a
+  captain who fired both sides had 110 rounds at the cask against one side's 88: 22 more chances on
+  the mark and the outline (found by the user, 2026-12-10). Only the first 88 shot fired at the mark
+  count (`GunnerySeen.allowed`: the powder issued and one broadside's guns), and the exercise ends at
+  the fall of the 88th (`MarkProgress.lastFlight`); a shot's flight number now rides on it
+  (`Shot.flight`).

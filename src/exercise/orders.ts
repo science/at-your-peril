@@ -124,7 +124,7 @@ export function trialOrders(world: World, ex = world.exercise): string[] {
     const cask = obj(ex.mark.target);
     steps.push(`go to ${cask.name}, ${OBJECT_KINDS[cask.kind].describe}, ${where(ours(world).ship, cask, "you")};`);
     steps.push(`bring to with it on your lee beam, some ${Math.round(ex.mark.range / 0.9144 / 50) * 50} yards off, where you will drift down upon it as you fire, or as you judge fit;`);
-    steps.push(`and fire at it four rounds for every gun of one broadside, the charge in her guns and the powder issued for the purpose.`);
+    steps.push(`and fire at it four rounds for every gun of one broadside, the charge in her guns and the powder issued for the purpose; no shot beyond these will be counted.`);
   } else {
     const s = ex.station, o = obj(s.object), hold = Math.round(s.hold / 60);
     if (s.start) {
