@@ -171,3 +171,7 @@ allowed; par a fixed 4 on the cask; the gunnery model left as it is.
   count (`GunnerySeen.allowed`: the powder issued and one broadside's guns), and the exercise ends at
   the fall of the 88th (`MarkProgress.lastFlight`); a shot's flight number now rides on it
   (`Shot.flight`).
+- **The shot allowed fired** (the user, 2026-12-10). At the 88th shot the first lieutenant says
+  "That's the eighty-eight shot allowed fired, sir: no more will be counted." With the guns still
+  firing he adds "Shall I cease firing?", and yes ceases fire (`allowanceFired` in
+  `src/orders/lieutenant.ts`, the order `cease-fire`). The retreat is offered once they have ceased.

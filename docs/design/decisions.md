@@ -63,6 +63,16 @@ Plan: `the-captains-view.md` (CV0 to CV12), waiting for his go-ahead.
   orders, and fails on any printed line that says "sir" without a speaker. A new event's report goes
   to the master unless `EVENT_SPEAKERS` names another.
 
+## 2026-12-10 (the shot allowed fired: the first lieutenant offers to cease fire)
+
+- **When the 88th shot is fired at the mark, the first lieutenant says so, and with the guns still
+  firing he offers to cease fire** (the user, after the cap: "This would make the level nicer to play
+  with fewer mistakes"). Firing as they bear, the guns went on after the exercise ended, spending the
+  powder on rounds that count for nothing. A finding of his (`allowance-fired`), raised at once; its
+  proposal is a new order, `cease-fire`, which the captain's "yes" carries out. With nothing firing
+  (the 88th fired in a broadside) he says it and asks nothing. The offer to beat the retreat waits
+  until the guns have ceased.
+
 ## 2026-12-10 (what the guns hold, asked)
 
 - **The first lieutenant answers "which guns are loaded?"**, asked by the user in play and left

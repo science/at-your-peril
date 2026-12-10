@@ -31,7 +31,7 @@ import { startCarrying } from "./officers.ts";
 import { beatRetreat, beatToQuarters } from "./quarters.ts";
 import { back, shiver, type BackGroup } from "./deck.ts";
 import { noTimeToShorten } from "./reckoning.ts";
-import { runOutAndFire } from "./firing.ts";
+import { ceaseFiring, runOutAndFire } from "./firing.ts";
 import { runOut } from "./guns.ts";
 import { recallBoat } from "./boat-officer.ts";
 import { hookOnWhen } from "../crew/boats.ts";
@@ -109,6 +109,11 @@ export function issueOrder(world: World, spec: OrderSpec, v: Vessel = ours(world
     // Done at once, alongside the orders in force, as the drum is.
     if (spec.then) runOutAndFire(world, spec.side, spec.then, v);
     else runOut(world, spec.side, v);
+    order.status = "completed";
+    return order;
+  }
+  if (spec.kind === "cease-fire") {
+    ceaseFiring(world, v);
     order.status = "completed";
     return order;
   }
@@ -567,6 +572,7 @@ export function endsDefinitely(spec: OrderSpec): boolean {
     case "fill": // done as soon as given
     case "quarters":
     case "guns":
+    case "cease-fire":
     case "hook-on":
     case "recall-boat":
     case "back-sails":

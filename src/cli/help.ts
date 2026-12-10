@@ -797,7 +797,8 @@ accuracy, not speed: the time is not judged, and the rounds need not all be fire
 The rules:
   - The clock runs from the first gun fired at the cask to the fall of the last shot. Only the
     first 88 shot count, four broadsides, though both sides' guns hold a charge: the 88th's fall
-    ends the exercise, whatever is left in the guns.
+    ends the exercise. At the 88th: "That's the eighty-eight shot allowed fired, sir: no more will
+    be counted." With the guns still firing he asks "Shall I cease firing?", and yes ceases fire.
   - "That's the last of the powder served out": each gun that fired still has a round in it. Keep
     firing; or cease fire, secure the guns or beat the retreat to end it with them unfired.
   - "The starboard guns are out of powder, sir": every gun run out on that side has fired its last

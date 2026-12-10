@@ -26,6 +26,7 @@ import { cloneWorld, meantVessels, type World, ours } from "./world.ts";
 import { clearedForAction, engaged } from "./quarters.ts";
 import { enemyOf } from "./gun-reports.ts";
 import { gunsOf } from "./guns.ts";
+import { shotAllowed } from "./firing.ts";
 import { factsOf, heelAgainst, reachOf, sideBearing } from "./tactics.ts";
 import { sightOf } from "./sight.ts";
 import { presetSet } from "../ship/ship.ts";
@@ -204,12 +205,31 @@ function quartersChecks(world: World): Seen[] {
     return [noticed("to-quarters", { grace: TO_QUARTERS_GRACE, facts: { object: id, name: o?.name ?? id }, matter: ex.trial, proposal: { kind: "quarters", beat: "to" } })];
   }
   const fight = clearedForAction(world) ? [rakeComing(world), heelAgainstGuns(world)].filter((x): x is Seen => x !== null) : [];
+  const allowance = allowanceFired(world);
+  if (allowance) fight.push(allowance);
   if (engaged(world) || world.grapple?.phase === "boarding") return fight;
-  if (fight.length) return fight;
+  // Still firing, the retreat waits until the guns have ceased.
+  if (allowance?.proposal || fight.some((x) => x !== allowance)) return fight;
   const quarry = world.exercise?.kind === "board" && world.exercise.progress.taken ? world.objects.find((x) => x.id === (world.exercise as { boarding: { vessel: string } }).boarding.vessel) : null;
-  return [noticed("stand-down", { facts: quarry ? { taken: quarry.name } : {}, matter: String(q.since), proposal: { kind: "quarters", beat: "retreat" } })];
+  return [...fight, noticed("stand-down", { facts: quarry ? { taken: quarry.name } : {}, matter: String(q.since), proposal: { kind: "quarters", beat: "retreat" } })];
 }
 const TO_QUARTERS_GRACE = 60; // s
+
+/**
+ * At the mark, the last shot allowed fired (the user's UAT, 2026-12-10): no shot after it is counted. He
+ * says so at once; with the guns still firing he offers to cease fire, and with none firing he only says it.
+ */
+function allowanceFired(world: World): Seen | null {
+  const ex = world.exercise;
+  if (ex?.kind !== "mark" || ex.progress.lastFlight === undefined) return null;
+  const me = ours(world), st = gunsOf(me);
+  return noticed("allowance-fired", {
+    due: world.t,
+    facts: { shot: String(shotAllowed(me) ?? ex.progress.fired) },
+    matter: `${ex.trial} allowance`,
+    proposal: st.fire || st.broadside ? { kind: "cease-fire" } : null,
+  });
+}
 
 /** He waits this long (s) to see the heel is steady before he speaks of it: a fight moves faster than the sail's usual matters. */
 const HEEL_GRACE = 20;

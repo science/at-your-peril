@@ -220,7 +220,10 @@ to fire all your rounds from one station.
   and stops when the last shot has fallen. Only the first 88 shot fired at the cask count, the four
   broadsides of the orders. Both sides' guns hold a fresh charge once she is cleared, so firing both
   sides would give 110: the exercise ends at the fall of the 88th, and whatever is left in the guns
-  is the ship's own.
+  is the ship's own. When the 88th is fired the first lieutenant says so: "That's the eighty-eight
+  shot allowed fired, sir: no more will be counted." If the guns are still firing as they bear he
+  adds "Shall I cease firing?", and `yes` ceases fire, so the rounds left are not thrown after the
+  cask for nothing. The retreat is offered once they have ceased.
 - The last cartridges go into the guns as they are loaded, so when the gunner reports "That's the
   last of the powder served out, sir: twenty-two guns have a round in them still", there is one
   more round to come from each gun that has fired. Keep firing as they bear and the exercise ends

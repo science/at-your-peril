@@ -15,7 +15,7 @@ const KINDS: FindingKind[] = [
   "shaking-canvas", "flogging-in-gear",
   "standing-into-danger", "wrong-side", "finish-early", "overstood", "not-making-ground", "time-at-risk", "losing-station",
   "board-done", "next-station",
-  "coming-up-hard", "to-quarters", "stand-down", "run-out", "rake-coming", "heel-against",
+  "coming-up-hard", "to-quarters", "stand-down", "run-out", "allowance-fired", "rake-coming", "heel-against",
   "signal-unread", "signals-blind", "recall-unanswered",
   "will-miss-stays", "in-irons", "aback-strain", "nothing-aback",
   "way-on-for-boat", "boat-waiting", "boat-coming-back", "hook-on-with-way",
@@ -57,7 +57,7 @@ const ROLES: Record<FindingKind, OfficerRole> = {
   "standing-into-danger": "master", "wrong-side": "master", "finish-early": "master", overstood: "master", "losing-station": "master",
   "not-making-ground": "first-lieutenant", "time-at-risk": "first-lieutenant",
   "board-done": "first-lieutenant", "next-station": "first-lieutenant",
-  "coming-up-hard": "master", "to-quarters": "first-lieutenant", "stand-down": "first-lieutenant", "run-out": "first-lieutenant",
+  "coming-up-hard": "master", "to-quarters": "first-lieutenant", "stand-down": "first-lieutenant", "run-out": "first-lieutenant", "allowance-fired": "first-lieutenant",
   "rake-coming": "master", "heel-against": "master",
   "signal-unread": "signal-midshipman", "signals-blind": "signal-midshipman", "recall-unanswered": "signal-midshipman",
   "will-miss-stays": "master", "in-irons": "master", "aback-strain": "master", "nothing-aback": "master",
@@ -71,7 +71,7 @@ const NATURES: Record<FindingKind, Nature> = {
   "standing-into-danger": "danger", "wrong-side": "objective", "finish-early": "objective", overstood: "objective", "losing-station": "objective",
   "not-making-ground": "objective", "time-at-risk": "objective",
   "board-done": "objective", "next-station": "objective",
-  "coming-up-hard": "danger", "to-quarters": "objective", "stand-down": "objective", "run-out": "objective",
+  "coming-up-hard": "danger", "to-quarters": "objective", "stand-down": "objective", "run-out": "objective", "allowance-fired": "objective",
   "rake-coming": "danger", "heel-against": "harm",
   "signal-unread": "objective", "signals-blind": "objective", "recall-unanswered": "objective",
   "will-miss-stays": "harm", "in-irons": "harm", "aback-strain": "harm", "nothing-aback": "objective",
@@ -98,7 +98,7 @@ describe("the table of the kinds of finding", () => {
     expect(kindsAbout("canvas")).toEqual(["shaking-canvas", "flogging-in-gear"]);
     expect(COURSE_KINDS).toEqual(["standing-into-danger", "wrong-side", "finish-early", "overstood", "not-making-ground", "time-at-risk", "losing-station"]);
     expect(BOARD_KINDS).toEqual(["board-done", "next-station"]);
-    expect(QUARTERS_KINDS).toEqual(["to-quarters", "stand-down", "coming-up-hard", "run-out", "rake-coming", "heel-against"]);
+    expect(QUARTERS_KINDS).toEqual(["to-quarters", "stand-down", "coming-up-hard", "run-out", "allowance-fired", "rake-coming", "heel-against"]);
     expect(SIGNAL_KINDS).toEqual(["signal-unread", "signals-blind", "recall-unanswered"]);
     expect(kindsAbout("handling")).toEqual(["will-miss-stays", "in-irons", "aback-strain", "nothing-aback", "stalled", "cannot-lie", "griping"]);
     expect(kindsAbout("boats")).toEqual(["way-on-for-boat", "boat-waiting", "boat-coming-back", "hook-on-with-way"]);
@@ -111,7 +111,7 @@ describe("the table of the kinds of finding", () => {
       "standing-into-danger": "master", "wrong-side": "master", "finish-early": "master", overstood: "master", "losing-station": "master",
       "not-making-ground": "first-lieutenant", "time-at-risk": "first-lieutenant",
       "board-done": "first-lieutenant", "next-station": "first-lieutenant",
-      "coming-up-hard": "master", "to-quarters": "first-lieutenant", "stand-down": "first-lieutenant", "run-out": "first-lieutenant",
+      "coming-up-hard": "master", "to-quarters": "first-lieutenant", "stand-down": "first-lieutenant", "run-out": "first-lieutenant", "allowance-fired": "first-lieutenant",
       "rake-coming": "master", "heel-against": "master",
     });
   });

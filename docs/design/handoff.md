@@ -236,7 +236,9 @@ first (`markApproach`, `src/exercise/exercise.ts`). The first lieutenant says wh
 bears (`stepMarkBearing`, `src/orders/gun-reports.ts`), and when a side is out of powder
 (`GunsFiredOut`, `src/orders/guns.ts`). Rounds left in the guns no longer bar highly creditable, and
 the orders say it is a trial of accuracy, not speed (the user's second UAT, 2026-12-10). Only the
-first 88 shot count (`GunnerySeen.allowed`, `shotAllowed` in `src/orders/firing.ts`). The first
+first 88 shot count (`GunnerySeen.allowed`, `shotAllowed` in `src/orders/firing.ts`); at the 88th the
+first lieutenant says so and, the guns still firing, offers to cease fire (`allowanceFired` in
+`src/orders/lieutenant.ts`, the order `cease-fire`). The first
 lieutenant answers "which guns are loaded?" (`gunsInHand`, `src/present/guns-state.ts`; read by
 `readGunsQuestion` in `src/command/deck-lexicon.ts`); its Jev verb and model kind wait in
 `docs/review/rerecord-queue.md` for the paid re-record.

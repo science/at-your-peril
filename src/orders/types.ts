@@ -87,6 +87,12 @@ export type OrderSpec =
    */
   | { kind: "guns"; work: "run-out"; side: GunSide; then?: "as-they-bear" | "broadside" }
   /**
+   * Cease firing (orders/firing.ts, ceaseFiring), done at once alongside the orders in force: the first
+   * lieutenant's offer accepted when the shot allowed at the mark have been fired. The captain's own
+   * "cease firing" is an order on deck (cli/deck.ts).
+   */
+  | { kind: "cease-fire" }
+  /**
    * When the hands hook on to a boat being hoisted in (crew/boats.ts, BoatWork.hookOn): once the way is off
    * the ship, or at once. Done as said, alongside the orders in force: the first lieutenant's question
    * answered (recovering-the-boat.md).

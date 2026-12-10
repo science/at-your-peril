@@ -65,7 +65,7 @@ const EVENT_SPEAKERS: Record<string, Speaker> = {
 };
 
 /** Orders the first lieutenant answers: quarters, the guns and the boats. The master answers the rest, the ship's sailing. */
-const LIEUTENANT_ORDERS = new Set<OrderSpec["kind"]>(["quarters", "hook-on", "recall-boat", "guns"]);
+const LIEUTENANT_ORDERS = new Set<OrderSpec["kind"]>(["quarters", "hook-on", "recall-boat", "guns", "cease-fire"]);
 
 /** Who answers an order of the captain's. */
 export const orderSpeaker = (spec: OrderSpec): Speaker => (LIEUTENANT_ORDERS.has(spec.kind) ? "first-lieutenant" : "master");
