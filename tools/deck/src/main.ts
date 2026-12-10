@@ -332,7 +332,7 @@ function drawRibbon(f: PovFrame): void {
   for (const r of f.reported) {
     const x = xOf(r.bearing);
     g.beginPath(); g.moveTo(x - 5, 0); g.lineTo(x + 5, 0); g.lineTo(x, 9); g.fill();
-    g.fillText(`masthead: ${r.name}`, x, h - 2);
+    g.fillText(`masthead: ${r.name}, ${minutes(r.ago)} ago`, x, h - 2);
   }
 }
 

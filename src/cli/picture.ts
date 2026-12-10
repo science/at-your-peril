@@ -14,10 +14,12 @@ import { createRequire } from "node:module";
 import { extname, join, normalize, resolve, sep } from "node:path";
 import { FRAME_VERSION, snapshot, type Frame } from "../inspect/frame.ts";
 import type { Session } from "./session.ts";
-import { KEEP_EVERY } from "./viz-server.ts";
+import { KEEP_EVERY, startVizServer } from "./viz-server.ts";
 
 /** The built page. */
 export const PAGE_DIR = join(import.meta.dirname, "..", "..", "tools", "viz", "dist");
+/** The captain's view's built page (the-captains-view.md). */
+export const DECK_DIR = join(import.meta.dirname, "..", "..", "tools", "deck", "dist");
 
 /** Keep the god view's frames of a session from now on, as the viz server keeps them: every 2 s of game time, and at every event. */
 export function keepFrames(s: Session): Frame[] {
@@ -38,6 +40,7 @@ export function recordingOf(frames: Frame[], meta: { scenario: string | null; se
 /** The few Playwright calls used here. */
 interface Page {
   goto(url: string): Promise<unknown>;
+  evaluate(fn: string): Promise<unknown>;
   waitForFunction(fn: string, arg?: unknown, opts?: { timeout: number }): Promise<unknown>;
   waitForTimeout(ms: number): Promise<void>;
   screenshot(opts: { path: string }): Promise<unknown>;
@@ -97,4 +100,32 @@ export async function capture(recording: string, png: string, o: { t?: number; c
 /** Write a recording beside a game, for the god view afterwards. */
 export function saveRecording(file: string, recording: string): void {
   writeFileSync(file, recording);
+}
+
+/**
+ * Capture the captain's view of a session as it stands, as a PNG at `png` (the-captains-view.md,
+ * CV12): the game's own server is started on it, the deck page opened headless on its /pov
+ * channel, and the picture taken once the frame is drawn. The clock does not run. Returns null when
+ * done, or why no picture was taken.
+ */
+export async function captureDeck(session: Session, png: string, o: { width?: number; height?: number } = {}): Promise<string | null> {
+  if (!existsSync(join(DECK_DIR, "index.html"))) return "No deck picture: the captain's view is not built (npm run deck:build).";
+  const pw = playwright();
+  if (!pw) return "No deck picture: Playwright is not installed.";
+  const server = await startVizServer(session, { port: 0, deckDir: DECK_DIR, liveHz: 10 });
+  const browser = await pw.chromium.launch({ headless: true, args: ["--use-gl=swiftshader", "--enable-unsafe-swiftshader"] }).catch((err: Error) => err);
+  if (browser instanceof Error) { await server.close(); return `No deck picture: ${browser.message.split("\n")[0]}.`; }
+  try {
+    const page = await browser.newPage({ viewport: { width: o.width ?? 1400, height: o.height ?? 860 } });
+    await page.goto(`${server.url}deck/`);
+    await page.waitForFunction("window.__deck && window.__deck.framesIn > 0 && window.__deck.renders > 5 && window.__deck.shapes.length > 0", undefined, { timeout: 30_000 });
+    await page.waitForTimeout(500);
+    await page.screenshot({ path: png });
+    return null;
+  } catch (err) {
+    return `No deck picture: ${(err as Error).message.split("\n")[0]}. The move was made and saved.`;
+  } finally {
+    await browser.close();
+    await server.close();
+  }
 }

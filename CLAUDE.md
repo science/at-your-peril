@@ -173,13 +173,14 @@ entry there, and here change only the line it changes.
   `src/exercise/first-command.ts`), the day written into the career, and a demo script to par
   (`test/cli/first-command-demo.test.ts`); its stand-ins and eight questions are in the overnight record.
 - **Being built: the captain's view** (`the-captains-view.md`, CV0 to CV12; go-ahead 2026-12-09,
-  in the `captains-view` worktree): CV0 to CV9 built: one rule of sight (`clarity()`), fog
+  in the `captains-view` worktree): one rule of sight (`clarity()`), fog
   (`src/weather/visibility.ts`, the `thick-weather` level), what each ship knows
   (`src/orders/known.ts`), the captain's frame with no truth in it
   (`src/present/captain-frame.ts`, channel `/pov`), ships' shapes (`src/ship/shape.ts`), and the
   3D view from the quarterdeck (`tools/deck`, `npm run deck:build`, served at `/deck/` with
-  `--viz`; `./scripts/test.sh deck`). Next: sighting in stages, the glass and ghosts refined,
-  acceptance. Questions for the user: `docs/review/captains-view-questions.md`.
+  `--viz`; `./scripts/test.sh deck`), sighting in stages (`src/orders/stages.ts`), and the
+  acceptance test (`test/cli/thick-weather.test.ts`): CV0 to CV12 built, waiting on the user's
+  UAT. Questions for the user: `docs/review/captains-view-questions.md`.
 - **Proposed and not built** (no go-ahead): towing, of the cutter or of any vessel
   (`towing.md`, a sketch; on the roadmap); a second pass over the engine's speed, small savings
   in tests, and another look at the allowances made for a loaded machine (the entry "the test
@@ -250,7 +251,9 @@ are fair game.
   stopping for whatever the auto-pause stops for, and prints what the player would read and the
   status. Offline, the coded opposing captain; nothing of his mind is printed. With Playwright and
   a built page each move also saves a picture, the god view under the captain's eye
-  (`<game>.<time>.png`), and the frames (`<game>.frames.jsonl`, opened by the page's Open).
+  (`<game>.<time>.png`), and the frames (`<game>.frames.jsonl`, opened by the page's Open); with
+  the captain's view built (`npm run deck:build`), the same moment from the quarterdeck
+  (`<game>.<time>.deck.png`).
   Replay it in the god view afterwards with `npm start -- --replay <game> --viz`.
 - `npm run viz:build`, then `npm start -- --viz`: watch the game in the god view at
   `http://localhost:5174`. `record <file>` in the REPL writes a command log that `--replay`

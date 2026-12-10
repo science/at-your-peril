@@ -26,7 +26,7 @@ import { drawSeed, gameSeed, seedLine } from "./args.ts";
 import { startLevel } from "./game.ts";
 import { COMMAND_LOG_VERSION, readCommandLog, replayCommands, type CommandLog } from "./record.ts";
 import { execute, interruptPrompt, type Session } from "./session.ts";
-import { capture, keepFrames, recordingOf } from "./picture.ts";
+import { capture, captureDeck, DECK_DIR, keepFrames, recordingOf } from "./picture.ts";
 import type { Frame } from "../inspect/frame.ts";
 
 /** Where games are kept unless named (gitignored). */
@@ -72,7 +72,7 @@ export function resumeGame(log: CommandLog, o: PlayOptions = {}, before?: (s: Se
  * at most `minutes` (stopping for anything the auto-pause stops for), then the status. Returns the log
  * with the move in it, and what the player would have read.
  */
-export function moveGame(log: CommandLog, orders: string[], o: PlayOptions & { minutes?: number; frames?: boolean } = {}): { log: CommandLog; lines: string[]; frames: Frame[] } {
+export function moveGame(log: CommandLog, orders: string[], o: PlayOptions & { minutes?: number; frames?: boolean } = {}): { log: CommandLog; lines: string[]; frames: Frame[]; session: Session } {
   let frames: Frame[] = [];
   const { session } = resumeGame(log, o, o.frames ? (s) => { frames = keepFrames(s); } : undefined);
   const lines: string[] = [];
@@ -84,7 +84,7 @@ export function moveGame(log: CommandLog, orders: string[], o: PlayOptions & { m
   const status = execute(session, "status");
   session.history = session.history.filter((e) => e.line !== "status"); // looking changes nothing: kept out of the log
   lines.push("", ...status);
-  return { log: logOf(session, log.header), lines, frames };
+  return { log: logOf(session, log.header), lines, frames, session };
 }
 
 /** The status, without moving: what the player sees on deck now. */
@@ -155,7 +155,10 @@ export async function main(argv: string[], root = process.cwd(), draw: () => num
     writeFileSync(`${base}.frames.jsonl`, recording);
     const png = `${base}.${stamp(m.log.end ?? 0)}.png`;
     const why = await capture(recording, png);
-    return [...m.lines, "", why ?? `Picture: ${png}`];
+    // And the same moment from the quarterdeck, when the captain's view is built (the-captains-view.md, CV12).
+    const deckPng = `${base}.${stamp(m.log.end ?? 0)}.deck.png`;
+    const deckWhy = existsSync(join(DECK_DIR, "index.html")) ? await captureDeck(m.session, deckPng) : null;
+    return [...m.lines, "", why ?? `Picture: ${png}`, ...(existsSync(join(DECK_DIR, "index.html")) ? [deckWhy ?? `From the deck: ${deckPng}`] : [])];
   }
   return [USAGE];
 }

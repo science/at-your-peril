@@ -121,3 +121,13 @@ and what you might want to change. Newest at the bottom.
 - **CV10: the first command's convoy will be made out in stages.** Any vessel not in sight when
   its level begins is a strange sail and is read by stages, the French convoy included. That is
   what the first command's W asked for; the first-command session has been told.
+- **CV12: "make for" a ship is refused, as it always was, but now in words.** The master's routes
+  work to sea objects (buoys, mark boats, the hoy), not to ships. Before, "make for the Circe" or
+  "make for the brig" reached the order code, which failed, and the player read "I don't
+  understand, sir: there is no sylphe in sight", giving away her name. The master now says "I make
+  for a mark, sir, not a ship under way. I can keep station on her, lay her aboard, or steer as
+  you give me." Should "make for" a ship be an order of its own (steer to close her, as a chase)?
+  It would want a Jev verb and the paid re-record, so I have not made it.
+- **CV12: the sham fight from the deck is playable but not tested in the browser.** The demo
+  script's last step. The Circe is known by name from the start, so she is drawn as she is, with
+  her colours when they can be read; shot in flight and splashes are drawn. Worth trying at UAT.

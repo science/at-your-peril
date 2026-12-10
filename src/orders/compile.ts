@@ -43,6 +43,7 @@ export function compileDirective(world: World, d: Directive): Compiled {
 const BELAY_IN_SEQUENCE = "Belay what, sir? Give me the orders without it.";
 export const OWN_BOAT = "We don't lay our own boat aboard, sir: she comes to us.";
 const QUESTION_IN_SEQUENCE = "One thing at a time, sir: ask me, or give me the orders.";
+export const MAKE_FOR_A_SHIP = "I make for a mark, sir, not a ship under way. I can keep station on her, lay her aboard, or steer as you give me.";
 
 /** One intent's order; or two given together (a sail order and the helm order it runs alongside); or the officer's refusal. */
 function compileIntent(world: World, i: Intent): OrderSpec | OrderSpec[] | string | { offered: true } {
@@ -54,6 +55,8 @@ function compileIntent(world: World, i: Intent): OrderSpec | OrderSpec[] | strin
     const lost = outOfSight(world, target);
     if (lost) return lost;
   }
+  // "Make for" is worked to a mark, not to a ship under way: said in his words, never with her name (the-captains-view.md, CV12).
+  if (target && i.kind === "make-for" && world.ships.some((v) => v.id === target && v !== ours(world))) return MAKE_FOR_A_SHIP;
   switch (i.kind) {
     case "steer": {
       const heading = resolveCourse(world, i.course);

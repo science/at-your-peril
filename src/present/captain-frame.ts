@@ -55,8 +55,8 @@ export interface PovFrame {
   seeTo: number[];
   /** What is in sight from the deck, nearest first. */
   things: SeenThing[];
-  /** What the masthead reports that the deck cannot see. */
-  reported: { id: string; name: string; bearing: number }[];
+  /** What the masthead reports that the deck cannot see: her bearing (deg true), and how long since she was first reported (s). */
+  reported: { id: string; name: string; bearing: number; ago: number }[];
   /** What was seen and is not now. */
   ghosts: Ghost[];
   /** Shot in flight, where seen: offset (m) and height above the sea (m). */
@@ -245,7 +245,7 @@ function sightOf(world: World, me: Vessel): Pick<PovFrame, "things" | "reported"
   const seenIds = new Set(things.map((t) => t.id));
   for (const k of Object.values(me.known?.list ?? {}).sort((a, b) => (a.id < b.id ? -1 : 1))) {
     if (seenIds.has(k.id)) continue;
-    if (k.masthead) { reported.push({ id: k.id, name: nameOf(world, k), bearing: k.last.bearing }); continue; }
+    if (k.masthead) { reported.push({ id: k.id, name: nameOf(world, k), bearing: k.last.bearing, ago: Math.max(0, world.t - k.first.t) }); continue; }
     if (k.kind === "mark" && k.lostAt === undefined) continue;
     ghosts.push(ghostOf(world, me, k));
   }

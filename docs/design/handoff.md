@@ -137,6 +137,20 @@ it once after the rebase, because where both sides changed the same lines both v
   thick-weather brig is French under French colours (its golden moved, frames only). The module
   sits in the import cycle world → known → stages → signals → world and reads no imported value
   at load.
+  **CV11 and CV12, the glass, the ghosts and acceptance (built).** The glass (Tab, gain 8, swaying
+  with her roll), ghosts (an outline where last seen, labelled with its age, and the σ region
+  shaded) and the masthead's reports on the ribbon (now with how long since first reported:
+  `reported[].ago`) were built with the page. `test/cli/thick-weather.test.ts` plays the demo
+  script's steps 2 to 8 through the REPL and checks the frame at each: No. 1 in sight and made for,
+  lost with its ghost, the masthead's hail with no truth in the frame, `next`, the brig made out
+  as a brig, her colours, her force, never her name. It found that "make for" a ship (any ship,
+  in any level) reached the order code, which throws for anything not a sea object, and the
+  error's text with the vessel's id reached the officer's words: `compile.ts` now answers it with
+  `MAKE_FOR_A_SHIP` ("I make for a mark, sir, not a ship under way..."). `play.ts move` saves a
+  picture from the deck beside the god view's (`<game>.<time>.deck.png`, `captureDeck` in
+  `picture.ts`: the game's own server on the session, the page headless, the clock not run) when
+  the deck page is built. Not done: the sham fight played start to end from the deck (the plan's
+  step 10); it is playable there, untested in the browser.
 
 - **Built 2026-12-07 (the con, K0 to K6 and P1: the keeper by his table, and the stern chase):**
   `docs/design/the-con.md`; its "As built" section says how each step came out, with the figures.
