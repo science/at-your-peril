@@ -2,8 +2,9 @@
 
 A plan for fixing what the user's first UAT of the first command (`npm start first-command`,
 2026-12-10) found, in the user's words and with the refinements below. It refines phase 2 of
-`the-first-command.md` (steps E, B and O, and the fire of G) for this level. Nothing in it is built.
-It waits on the user's answers to the questions at the end and their go-ahead.
+`the-first-command.md` (steps E, B and O, and the fire of G) for this level. The user answered its
+questions and gave the go-ahead on 2026-12-10 ("so you can fix while I find new stuff"); their
+answers are written into the sections below and listed at the end.
 
 Phase 2 was to wait for the sham fight's UAT. The user is now playing this level and directing its
 fixes, so this plan comes from their direction and does not wait for that gate.
@@ -61,9 +62,12 @@ In `src/orders/convoy.ts` and `src/exercise/first-command.ts`:
 
 ## The model
 
-### 1. The convoy gathers
+### 1. The convoy gathers, and keeps under its escorts' guns
 
-The gale scattered a convoy that is trying to come together again. The gun-brig commands it.
+The gale scattered a convoy that is trying to come together again. The gun-brig commands it. It is
+a real convoy, the user's answer 3: slow merchants afraid of exactly a ship like the *Pelican*, in
+fog where she could be anywhere. A merchant does not want to run. She wants to be under the guns
+of her escorts.
 
 - **The rendezvous is the gun-brig.**
   - She and the lugger lie to under easy sail at the start, as now, waiting for the merchants.
@@ -85,8 +89,42 @@ The gale scattered a convoy that is trying to come together again. The gun-brig 
     the merchant's commander sails close-hauled legs to the station first.
   - This is the plan's main technical risk. The master's close work has been hard before (the hoy,
     `the-smart-way.md`).
-- **Once gathered** (question 3): the convoy sails on for Brest at the slowest vessel's speed, in
-  line astern of the gun-brig. That gives the player a clock besides the evening fog.
+- **Once gathered:** the convoy sails on for Brest at the slowest vessel's speed, in line astern of
+  the gun-brig. That gives the player a clock besides the evening fog.
+- **Once an enemy is known,** each merchant that knows it makes for cover (the user's answer 3):
+  - Her place is on the far side of the escorts from the *Pelican*: the escorts between her and
+    the enemy. She keeps there, a cable or two beyond them (ESTIMATE), and keeps her distance from
+    the *Pelican* as the escorts move.
+  - She makes for it only if she can get there without passing near the *Pelican*. A merchant that
+    cannot, the far *Jeune Adèle* among them, runs for the fog, as today.
+  - If the fight goes badly for the escorts (one of them struck or ruled beaten, or the *Pelican*
+    between her and them), she gives up the cover and runs for the fog.
+  - Running or under cover, the surrender decision (section 4) is still weighed at each look: under
+    the *Pelican*'s guns, she strikes.
+
+### 1b. The escorts cover the convoy
+
+The user's point: slow merchants and fast warships are the escort's real problem. An escort that
+stands off at the range her long guns favour leaves the merchants to be picked off.
+
+- **The coded captain gains a duty to cover** (the "escort's choice between covering a merchant and
+  engaging" that step E of `the-first-command.md` foresaw). He weighs:
+  - where the merchants under his care are;
+  - where the *Pelican* is;
+  - the range his guns favour, which he already chooses (`bestRange`).
+- **His position** is between the *Pelican* and the merchants, no farther from them than a
+  covering distance (ESTIMATE: about half a mile). Within that limit he fights at the range he
+  likes. Where that range would take him beyond it, he gives up range to stay near them.
+- **So the *Pelican* can force a close fight** by going for the merchants: to cover them, the
+  escorts must come to her.
+- **The lugger** covers too, on the merchants' other flank. A bold lugger captain may leave the
+  convoy to engage, by character.
+- **When covering is lost** (every merchant struck, escaped or run), the escort fights as the coded
+  captain does today.
+- **Where it lives.** The captain's plans and routines (`src/orders/captain.ts`,
+  `captain-rules.ts`, `routines.ts`) are shared with the sham fight. The duty to cover is only
+  active when the captain has a convoy in his care, so the sham fight and its labels do not move.
+  The golden check proves it.
 
 ### 2. Two merchants join the sloop
 
@@ -103,7 +141,6 @@ The gale scattered a convoy that is trying to come together again. The gun-brig 
   - So she sees through the ruse as she comes up, and then the surrender decision (section 4)
     decides what she does. That matches the user's "they will strike when they get close enough to
     realise the deceit".
-  - Question 4 asks whether some masters should be fooled longer.
 - **A struck vessel heaves to** (backs a topsail and lies still in the water), as a struck escort
   does today. She waits there to be taken.
 
@@ -129,17 +166,19 @@ Until that re-record, the offline lexicon reads it. Jev and the model refuse it.
   - A warning shot can still hit her. If it does, it does.
   - A shot that falls ahead of her counts as one fallen near her. Today that alone makes her
     strike. After step 4 it weighs in her master's decision.
-- *Not at quarters* (question 5):
-  - One gun's crew casts loose, loads and fires a single gun, in about two minutes (ESTIMATE).
-  - With that side's guns loaded and run out at quarters, it takes the time to train and lay one
-    gun, under half a minute.
+- *Not at quarters* (the user's answer 4): only the two long 6-pounders can fire one. One gun's
+  crew casts loose, loads and fires it, in about two minutes (ESTIMATE). If neither long gun bears,
+  the first lieutenant says so: "Only the long sixes can be fired without beating to quarters, sir,
+  and neither bears."
+- *At quarters* any loaded gun on the side facing her can fire it, a long six preferred. With that
+  side loaded and run out, it takes the time to train and lay one gun, under half a minute.
 
 **When no gun bears.**
 - Today the guns train no further forward than about 25 degrees before the beam. From dead astern
   of her, the aim point a cable ahead of her lies almost along the keel line, so no gun bears.
 - The first lieutenant says so and says what would serve: "No gun of ours will bear ahead of her,
   sir. Bring her on our bow, a point or two off, and the foremost gun will bear."
-- True bow chasers come with G2 (question 8). Then the long sixes shift to ports in the bows and
+- True bow chasers come with G2 (the user's answer 5: later). Then the long sixes shift to ports in the bows and
   fire forward, laid on the ship's pitch. G2 changes the engine under every level, so it is not
   part of this plan.
 
@@ -150,7 +189,21 @@ Until that re-record, the offline lexicon reads it. Jev and the model refuse it.
 - In the period, a gun fired with your colours flying "affirmed" them: it vouched that they were
   true.
 
-**Heard.** The gun is heard within 5 miles, like any gun. What the escorts make of it is section 6.
+**Heard.** The gun is heard within 5 miles, like any gun, and every escort that hears it knows the
+sloop for an enemy (section 6).
+
+### 3b. Beat to quarters, quietly
+
+The user ordered "beat to quarters, quietly", and it was not understood.
+
+- **The order.** "Beat to quarters, quietly", "clear for action quietly", "go to quarters without
+  the drum". It is the quarters order with one more word, so it rides the same intent and the same
+  Jev verb; the language model's kind gains the word. In the re-record queue.
+- **What it does.** The drum and fife do not beat. The first lieutenant answers "Quietly, aye aye,
+  sir: no drum. Pass the word to quarters." The boatswain's mates pass the word along the decks
+  instead. Clearing for action takes the same time.
+- **What it does not do** (the user's answer 4a): no French vessel hears the drum in either case.
+  It is the period's colour only.
 
 ### 4. The surrender decision
 
@@ -224,7 +277,7 @@ same re-record.
   - Then he makes the boat fast astern of the last prize and waits there until the sloop recalls
     her or comes for her.
   - Recalling the boat is built (`recalling-the-boat.md`).
-- **The prize** lies to under her prize crew (question 7) until the sloop comes back.
+- **The prize** lies to under her prize crew until the sloop comes back.
 - **Men away.**
   - While the boat and the prize crews are away, the sloop is ten men short at her guns.
   - The quarter bill has stations for a full company (`src/crew/quarter-bill.ts`). Step 5 finds out
@@ -247,17 +300,20 @@ lies off her and the first lieutenant says why.
   escort. That distance depends on the fog (`src/weather/visibility.ts`, from the captain's-view
   worktree).
 - **A boat pulling from her to a merchant.**
-- **A gun heard.** This now makes an escort suspicious rather than sure (question 2): she clears for
-  action and stands towards the gun, to look. A gun to bring a merchant to tells the escorts
-  something is wrong, but not who fired it.
-- **Sure** comes from the colours read, the ruse seen through, a strike seen, or a boat seen.
+- **A gun heard** within 5 miles, as today (the user's answer 2: "Gun: definitely").
+- **Any colours they can see** (the user's answer 2): her British colours read, and a merchant's
+  French colours seen to come down as she strikes to the sloop. Both are read at the colours
+  distance, 2 miles in clear weather and less in fog.
+- **Each makes the escort sure,** and she fights. So a warning shot at a merchant tells every escort
+  within 5 miles: the player's dilemma between the near merchants and the escorts is the gun.
 
-**Once sure, an escort fights.**
+**Once sure, an escort fights,** covering the convoy (section 1b).
 - The coded captain chooses his range by his guns and hers. Long 6-pounders against carronades
-  favour the long range, a mile or less, so he stands off and fires from there.
+  favour the long range, a mile or less, so he stands off and fires from there, as far as covering
+  the merchants allows.
 - Step 6 checks in play that the escorts really do open fire at long range against the *Pelican*'s
-  carronades. If they do not, it finds out why and mends it.
-- The UAT may have found that they did not (question 9).
+  carronades. If they do not, it finds out why and mends it. The user's UAT had not reached the
+  fight (answer 6).
 
 ### 7. Holding fire for fear of hitting a friend
 
@@ -285,8 +341,8 @@ gun would fire.
 and the gun-brig, is sheltered from the gun-brig's fire. The escorts must work round for a clear
 line. That gives the player something real to decide about where to place the ship.
 
-**A moderate chance.** The user's "moderate chance" becomes the margin. Question 6 asks whether a
-captain's character should move it.
+**A moderate chance.** The user's "moderate chance" becomes the margin, the same for every
+captain.
 
 ### 8. The level, played to par again
 
@@ -319,18 +375,21 @@ other.
    - What is known of escorts holding fire for fear of hitting their own convoy.
    - Written to `docs/references/`. Where no source gives a figure, the figure is marked ESTIMATE.
 1. **The convoy gathers** (section 1): station in line astern of the gun-brig, the lugger's station,
-   working to windward, the gathered convoy sailing on. Risk: working to windward.
+   working to windward, the gathered convoy sailing on, and each merchant's place under cover once
+   an enemy is known. Risk: working to windward.
+1b. **The escorts cover the convoy** (section 1b): the duty to cover in the coded captain, active
+   only with a convoy in his care; the golden check proves the sham fight unmoved. After step 1.
 2. **Joining the sloop** (section 2): line astern of her under French colours, seeing through on
    arrival, a struck merchant heaving to. Needs step 1's station-keeping.
-3. **The warning shot** (section 3): choosing the gun, one gun loaded without quarters, the aim
-   ahead, "no gun will bear", colours first, the order through the lexicon, and the re-record
-   queue.
+3. **The warning shot** (section 3) and **beating to quarters quietly** (3b): choosing the gun, the
+   long sixes alone without quarters, the aim ahead, "no gun will bear", colours first, the orders
+   through the lexicon, and the re-record queue.
 4. **The surrender decision** (section 4): the master's weighing, his character, running and giving
    up, and the officers' reports. Replaces the 2-cable rule. Needs step 3 for the shot near him.
 5. **Possession by boat** (section 5): the boat's officer going alongside, prize crews, the boat made
    fast astern, men away from the guns, and the order. Replaces the stand-in.
-6. **The escorts turn hostile** (section 6): seeing a strike or a boat, suspicion on a gun heard, and
-   the fight at long range checked in play. Needs steps 2 and 5.
+6. **The escorts turn hostile** (section 6): a strike seen by its colours coming down, and the fight
+   at long range checked in play. Needs steps 1b and 2.
 7. **Holding fire** (section 7): the check at each gun for both sides, the first lieutenant's
    report, and the god view's fouled line.
 8. **The level and its demo script** (section 8): par proven by a test, the letter, the help and
@@ -346,31 +405,21 @@ other.
 - the escort's private signal (the secret recognition signal of the day);
 - running ashore or taking to the boats.
 
-## Questions for the user
+## The user's answers (2026-12-10)
 
-Each has the answer this plan assumes unless you say otherwise.
+1. **The ship** is the *Pelican*.
+2. **The escorts turn hostile** on a gun heard ("definitely") and on colours they can see
+   ("definitely"): section 6. A boat seen was not answered and is left out.
+3. **A real convoy,** afraid of the *Pelican* in the fog. Merchants keep under the escorts' guns,
+   on the far side from her if they can; they may run for the fog if the fight goes badly; the
+   escorts cannot keep to long range without exposing them: sections 1 and 1b. The gathered convoy
+   sails on.
+4. **A warning shot without quarters,** but only from the two long sixes: section 3.
+   4a. **"Beat to quarters, quietly"** should be understood, as colour; the French do not hear the
+   drum: section 3b.
+5. **The foremost guns as chasers** for this ship; true chaser physics later: section 3.
+6. **The escorts at long range:** the UAT had not reached the fight; step 6 checks it.
 
-1. **The ship's name.** The plan reads "Apollo" in your direction as the *Pelican*. Right?
-2. **What turns the escorts hostile.** Assumed:
-   - A gun heard makes them suspicious: they clear for action and stand towards it.
-   - They are sure, and fight, once they read the British colours, see through the French ones, or
-     see a merchant strike to her or her boat pull to a merchant.
-   - Today a gun heard makes them sure at once.
-3. **The convoy once gathered.** Assumed: it sails on for Brest at the slowest vessel's speed,
-   which puts a clock on the player besides the fog. Or should it lie at the rendezvous all day?
-4. **Fooled longer?** A merchant keeping station a cable astern of the sloop sees through French
-   colours as she arrives (1½ cables). Assumed: every master, for now. Should a trusting master be
-   fooled for longer, by character?
-5. **A warning shot without quarters.** Assumed: allowed. One gun's crew loads and fires it in about
-   two minutes. Or must the ship be at quarters?
-6. **The margin for a friend in the line of fire.** Assumed: the same for every captain, French and
-   British. Should an eager French captain take more risk, and a careful one less?
-7. **The prize after possession.** Assumed: she lies to under her prize crew until the sloop comes
-   back. An order for the prizes to follow her could come later.
-8. **The bow chasers.** Assumed: the warning shot uses the foremost broadside gun that bears, and
-   says so when none does; true chasers wait for G2. Or do you want G2 built now, with the
-   before-and-after check of every level that comes with it?
-9. **What you saw of the escorts.** Did the gun-brig and the lugger fail to fire on you at long
-   range in your UAT, or had you not reached the fight? (Step 6 checks it either way.)
-10. **The gun-brig's guns** (still open from the overnight record): twelve French long 6-pounders as
-    now, or the ten 4-pounders of gunboat no. 93?
+Not answered, and built as assumed: every merchant master sees through French colours at 1½
+cables; the margin for a friend in the line of fire is the same for every captain; a prize lies to
+under her prize crew; the gun-brig keeps twelve French long 6-pounders.

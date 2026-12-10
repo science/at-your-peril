@@ -11,8 +11,14 @@ settled questions.
   striking when they see through it; the cutter sent to take possession; the escorts turning
   hostile on that and firing from long range, while holding fire when a French ship is in the line.
   Planned in `the-convoy-and-the-summons.md`, which refines phase 2 of `the-first-command.md` for
-  this level. It waits on the user's answers and go-ahead. The user is playing this level and
-  directing its fixes, so it does not wait for the sham fight's UAT gate.
+  this level. The user is playing this level and directing its fixes, so it does not wait for the
+  sham fight's UAT gate.
+- **The user's answers and go-ahead** (same day): the escorts turn hostile on any gun heard and any
+  colours they can see; a real convoy whose merchants keep the escorts between themselves and the
+  *Pelican*, so the escorts must cover them and cannot keep to long range (the slow-merchant,
+  fast-warship problem of real convoys); a warning shot without quarters only from the two long
+  sixes; "beat to quarters, quietly" understood, as colour only; the foremost guns serve as chasers
+  and true chaser physics wait. Written into the plan's sections 1, 1b, 3, 3b and 6.
 
 ## 2026-12-10 (the captain's view, UAT)
 
