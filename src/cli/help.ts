@@ -995,6 +995,27 @@ ${more("understanding.md")}`,
     examples: {},
   },
   {
+    id: "sight", title: "What can be seen: the horizon and fog", aliases: ["fog", "visibility", "horizon", "lookout", "weather"],
+    summary: "how far off things are seen, from the deck and from the masthead; fog banks",
+    guide: "sight.md",
+    body: `WHAT CAN BE SEEN
+
+The sea curves away. From the quarterdeck the horizon lies about five miles off; from the
+masthead about twelve. A ship beyond your horizon shows her topsails above it and hides her
+hull, and the masthead sees a sail long before the deck does.
+
+The air veils what is far off. On most days of the levels so far you see four miles; thick
+weather (npm start thick-weather) has twenty-five miles in the clear and fog banks on the sea.
+A bank drifts with the wind, and inside it you see a cable or so. A bank between two ships hides
+each from the other, though both stand in clear air. Small things (buoys, a raft) are lost
+beyond two and a half miles in any weather.
+
+In fog the watch loses a vessel's course and speed, and a signal cannot be read for the thick
+weather.
+${more("sight.md")}`,
+    examples: { commands: ["status"] },
+  },
+  {
     id: "record", title: "Recording, replay and the journal", aliases: ["replay", "journal", "log", "save"],
     summary: "keep the orders to replay a game exactly; the journal of what you typed",
     guide: "recording.md",

@@ -121,7 +121,7 @@ describe("the player guide", () => {
 
   it("the trials page names every sea trial scenario", () => {
     const text = readFileSync(join(PLAYER, "sea-trials.md"), "utf8");
-    for (const name of Object.keys(SCENARIOS).filter((n) => n !== "demo" && n !== "sail-drill")) expect(text, name).toContain(`npm start ${name}`);
+    for (const name of Object.keys(SCENARIOS).filter((n) => SCENARIOS[n]!.kind !== "sailing")) expect(text, name).toContain(`npm start ${name}`);
   });
 
   it("getting started and the sails page name the sail drill", () => {

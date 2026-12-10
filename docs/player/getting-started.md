@@ -113,6 +113,8 @@ The levels:
 - `demo`: the open sea, no course, no time limit.
 - `sail-drill` (`npm run game sail-drill`): under all plain sail in a moderate breeze that
   rises to a near gale within the hour, to try every way of working the sails. See [Sails](sails.md#the-sail-drill).
+- `thick-weather` (`npm run game thick-weather`): a clear day with fog banks drifting across a
+  short buoy course, and a strange sail far off. See [What can be seen](sight.md).
 - The sea trials: timed courses round buoys, with written orders, such as `windward-leeward`.
   See [Sea trials](sea-trials.md) for them all.
 - `working-up`: every trial as a station on one sea, sailed over several days, with the Port

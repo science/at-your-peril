@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { heightsOf } from "../../src/ship/heights.ts";
 import { APOLLO } from "../../src/ship/classes/apollo.ts";
 import { CUTTER } from "../../src/ship/classes/cutter.ts";
+import { ALBATROSS } from "../../src/ship/classes/albatross.ts";
 import { SHIP_CLASSES } from "../../src/ship/classes/index.ts";
 
 describe("a class's heights for the rule of sight (the-captains-view.md, model 1)", () => {
@@ -13,6 +14,18 @@ describe("a class's heights for the rule of sight (the-captains-view.md, model 1
     expect(h.masthead).toBeLessThan(36);
     expect(h.truck).toBeGreaterThan(42);
     expect(h.truck).toBeLessThan(56);
+  });
+
+  it("stands a brig-sloop's officer on her flush deck, a metre above the water", () => {
+    const h = heightsOf(ALBATROSS);
+    expect(h.eye).toBeLessThan(3);
+    expect(h.truck).toBeLessThan(heightsOf(APOLLO).truck);
+  });
+
+  it("works the heights out for a class not measured", () => {
+    const h = heightsOf({ ...APOLLO, id: "unmeasured" });
+    expect(h.truck).toBeGreaterThan(42);
+    expect(h.masthead).toBeGreaterThan(25);
   });
 
   it("gives a boat a man sitting in her and a mast of 5 m or more, so she is seen as far as she was", () => {

@@ -32,8 +32,23 @@ it once after the rebase, because where both sides changed the same lines both v
   (under 5 m) and the share above the horizon. `sightRange`, `BOAT_HEIGHT` and `SHIP_HEIGHT` are
   gone: `vesselsInSight` (the watch) reads `shipSees`, the captain's `sightedMarks` the deck's
   clarity. The golden check showed all 13 scenarios unchanged. **Not yet reading it:** the
-  opposing captain's `sightOf` (`src/orders/sight.ts`, the truth), the signals' `inSight` (a fixed
-  notice range by flag height); both come under it with fog (CV3), when it first matters.
+  opposing captain's `sightOf` (`src/orders/sight.ts`, the truth); no level yet puts him in fog.
+  **CV3, fog (built).** `src/weather/visibility.ts`: `Fog` (banks with a centre and radius at
+  time 0, `thick` and `edge`, a `drift`, and optional `breaks` and `closes` times), `bankAt`,
+  `visibleAt`, `veil(vis, t, a, b)` (the optical depth along a line: clear air plus each bank's
+  chord, sampled 16 times), `veilClarity`, and `scatterBanks(seed, how)` on a seed of its own.
+  `clarity()` reads the veil. `clearEquivalent()` (`clarity.ts`) is the distance at which the usual
+  weather would veil a thing as much; the signals read it in place of the distance, so
+  `inSight(world, maker, viewer, gain)` (it now takes the world) and `legible()` are cut short by
+  fog, `legible` saying "thick-weather". The heights are now the research note's for the classes
+  in service (`MEASURED` in `src/ship/heights.ts`: a brig-sloop's deck eye 2.7 m, flush-decked),
+  worked out for any other. The god view: `Frame.visibility` (absent for the usual weather, so no
+  recording changes) with the banks now and our ship's two horizons; the layer "fog banks and
+  horizons". The level `thick-weather` (`src/cli/thick-weather.ts`, kind "sailing"): 25 miles in
+  the clear, three banks drifting south at 5 knots, No. 1 lost in the first at 4 to 12 minutes,
+  the brig *Sylphe* (Albatross class) from 24.6 miles off, seen from the masthead at 1½ minutes,
+  from the deck at about 35, lost in the second bank and out of it hull up at about 74. Help topic
+  `sight`, page `docs/player/sight.md`. The research note is `docs/references/sighting.md`.
 
 - **Built 2026-12-07 (the con, K0 to K6 and P1: the keeper by his table, and the stern chase):**
   `docs/design/the-con.md`; its "As built" section says how each step came out, with the figures.

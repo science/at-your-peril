@@ -41,6 +41,7 @@ Type help <topic> for any of these:
   working-up every trial on one sea, in the order you choose: begin, give up, the day's results
   status     what each part of the status line and the reports means
   speech     plain speech, the three tiers, keys, 'I don't understand'
+  sight      how far off things are seen, from the deck and from the masthead; fog banks
   record     keep the orders to replay a game exactly; the journal of what you typed
   viz        watch the whole truth in the browser while you play
   dev        direct control of rudder, sails and wind, for testing
@@ -1011,6 +1012,28 @@ as it was taken, so read it; a figure, a short word or a doubtful word is never 
 Every line you type is written to a journal under journal/ (help record), so misreadings can be
 found and the lexicon taught new phrasings.
 More: docs/player/understanding.md
+```
+
+## help sight: What can be seen: the horizon and fog
+
+Also found by: fog, visibility, horizon, lookout, weather. The guide's page: [What can be seen: the horizon and fog](sight.md).
+
+```text
+WHAT CAN BE SEEN
+
+The sea curves away. From the quarterdeck the horizon lies about five miles off; from the
+masthead about twelve. A ship beyond your horizon shows her topsails above it and hides her
+hull, and the masthead sees a sail long before the deck does.
+
+The air veils what is far off. On most days of the levels so far you see four miles; thick
+weather (npm start thick-weather) has twenty-five miles in the clear and fog banks on the sea.
+A bank drifts with the wind, and inside it you see a cable or so. A bank between two ships hides
+each from the other, though both stand in clear air. Small things (buoys, a raft) are lost
+beyond two and a half miles in any weather.
+
+In fog the watch loses a vessel's course and speed, and a signal cannot be read for the thick
+weather.
+More: docs/player/sight.md
 ```
 
 ## help record: Recording, replay and the journal

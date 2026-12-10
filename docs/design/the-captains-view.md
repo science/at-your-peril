@@ -2,7 +2,7 @@
 
 Status: **go-ahead given 2026-12-09; being built.** The user's direction and five answers of
 2026-12-09 are recorded below, and his answers to the three open questions at the end. Built:
-CV0, CV2. The handoff log's entry "the captain's view" says where each step lives in the code.
+CV0 to CV3. The handoff log's entry "the captain's view" says where each step lives in the code.
 
 This is the milestone plan that `first-person-view.md` asked for in its step P0, for a first build
 narrower than that document's "minimum playable version". `first-person-view.md` stays the design
@@ -159,8 +159,10 @@ gunnery and signals figures did.
 
 - **Fog banks.** Each bank is a patch with an edge, drifting with the wind. Inside it the visible
   distance is short. Between banks it is the day's clear distance.
-- **The day.** A level may say when the fog breaks up and when it closes in: banks thin and
-  shrink towards daybreak and grow towards evening. The first command needs exactly this.
+- **The day.** A level may say when the fog breaks up and when it closes in: the banks shrink to
+  nothing between two times, or grow from nothing. Sea fog is thickest at dawn and breaks up in the
+  forenoon, and comes in again towards evening (`sighting.md`, section 4). The first command needs
+  exactly this.
 - **Chance.** Where the banks lie is drawn from the seed on a derived stream, as
   `reckoningSeed()` does it (`src/orders/reckoning.ts`), never on the world's random-number
   generator. A level with no fog draws nothing.

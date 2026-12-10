@@ -30,3 +30,19 @@ and what you might want to change. Newest at the bottom.
   Apollo). The masthead lookout is at 65% of the truck's height (about 31 m). The truck is 1.2
   times the highest sail's centre (about 48 m). The research note and the rig geometry (CV6) will
   replace these.
+
+- **CV3: fog thickest at dawn.** The plan said banks "thin towards daybreak and grow towards
+  evening". The research note says sea fog is thickest at dawn and breaks up in the forenoon. The
+  plan now says so. A level gives the two times; nothing is tied to a sun.
+- **CV3: fog drifts at two fifths of the wind's speed.** No period source gives the figure. It is
+  an estimate, and it sets how fast a bank crosses the thick-weather course (5 knots in a force 4).
+- **CV3: a brig-sloop's officer stands 2.7 m above the water,** not the 4.3 m first estimated: she
+  is flush-decked. Her deck horizon is about 3.4 miles, the frigate's 4.9. In fog this matters
+  little; on a clear day the frigate sees a brig's topsails some way before the brig sees hers.
+- **CV3: the opposing captain still sees the truth.** His `sightOf` returns where the other ship
+  is, in any weather. No level puts him in fog yet. When the first command's fight does, his
+  facts must ask `clarity()` and fall back on his reckoning. That is a change to his rules and
+  their labels, so I have left it to the session that owns him rather than do it unasked.
+- **The thick-weather level is slow on purpose.** The brig is first seen from the masthead at 1½
+  minutes, from the deck at about 35, and comes out of the second bank hull up at about 74. At
+  ×20 that is under four minutes of your time.
