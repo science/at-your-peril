@@ -110,11 +110,18 @@ describe.skipIf(!RUN)("the captain's view in the browser", () => {
     expect(errors).toEqual([]);
   });
 
-  it("raises the glass, and goes to the taffrail", async () => {
+  it("raises the glass level on the horizon wherever the eye was looking, and goes to the taffrail", async () => {
+    await deck(() => { (window as unknown as { __deck: DeckHandle }).__deck.look.pitch = -30; });
     await page.keyboard.press("Tab");
-    expect(await deck(() => (window as unknown as { __deck: DeckHandle }).__deck.look.glass)).toBe(true);
+    const up = await deck(() => ({ ...(window as unknown as { __deck: DeckHandle }).__deck.look }));
+    expect(up.glass).toBe(true);
+    // A twentieth of a degree below level from the quarterdeck: the horizon in the middle of the glass.
+    expect(up.pitch).toBeLessThan(0);
+    expect(up.pitch).toBeGreaterThan(-0.15);
     await shot("5-glass");
     await page.keyboard.press("Tab");
+    expect(await deck(() => (window as unknown as { __deck: DeckHandle }).__deck.look.pitch)).toBe(-30);
+    await deck(() => { (window as unknown as { __deck: DeckHandle }).__deck.look.pitch = -2; });
     await page.keyboard.press("PageDown");
     await page.keyboard.press("PageDown");
     expect(await deck(() => (window as unknown as { __deck: DeckHandle }).__deck.look.station)).toBe(2);

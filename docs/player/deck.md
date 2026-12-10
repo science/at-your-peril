@@ -40,7 +40,8 @@ You see only what you could see from the deck, and nothing more.
 - **Home**: look ahead again.
 - **Page Up** and **Page Down**: cross the deck. You go from the weather side of the quarterdeck
   to the lee side, the taffrail and the forecastle, and back.
-- **Tab**: raise or lower the glass. It magnifies eight times and sways with the ship.
+- **Tab**: raise or lower the glass. It comes up level on the horizon, on the bearing you were
+  looking, magnifies eight times and sways with the ship. Lowered, your eye looks where it did.
 - **F2**: the ribbon of bearings on or off. **F3**: names on what the ship knows on or off. Both
   start on, because orders are typed with bearings.
 - **F1**: the keys.

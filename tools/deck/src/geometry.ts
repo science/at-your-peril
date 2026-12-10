@@ -6,7 +6,7 @@
  * at the origin. A ship's body axes, as `src/ship/shape.ts` gives her: x forward, y to starboard,
  * z up.
  */
-import { curvatureDrop } from "../../../src/core/horizon.ts";
+import { curvatureDrop, HORIZON_K } from "../../../src/core/horizon.ts";
 
 export type P3 = [number, number, number];
 const RAD = Math.PI / 180;
@@ -96,4 +96,27 @@ export function wallRadius(seeTo: readonly number[], bearing: number): number {
   const n = seeTo.length, step = 360 / n, b = ((bearing % 360) + 360) % 360;
   const i = Math.floor(b / step), s = b / step - i;
   return seeTo[i % n]! * (1 - s) + seeTo[(i + 1) % n]! * s;
+}
+
+/**
+ * How far below level the sea's horizon lies from an eye `eye` metres above her waterline (deg).
+ * The picture lowers the sea by `curvatureDrop`, so the line of sight that grazes it touches at the
+ * rule of sight's horizon distance, K√h, and dips 2√h / K below level: about a twentieth of a degree
+ * from the quarterdeck.
+ */
+export function horizonDip(eye: number): number {
+  return ((2 * Math.sqrt(Math.max(0, eye))) / HORIZON_K) / RAD;
+}
+
+/** Where the captain looks (deg): `yaw` from the bow, to starboard; `pitch` above level; the eye's own pitch kept while the glass is up. */
+export interface Gaze { yaw: number; pitch: number; glass: boolean; eyePitch: number }
+
+/** The glass raised: on the bearing the eye was looking, level on the horizon from an eye `eye` m up; the eye's pitch kept for lowering it. */
+export function raiseGlass<G extends Gaze>(g: G, eye: number): G {
+  return { ...g, glass: true, eyePitch: g.pitch, pitch: -horizonDip(eye) };
+}
+
+/** The glass lowered: the eye back where it was looking above or below level, on the bearing the glass was last turned to. */
+export function lowerGlass<G extends Gaze>(g: G): G {
+  return { ...g, glass: false, pitch: g.eyePitch };
 }

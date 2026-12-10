@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { clipOutline, wallRadius, fogDensity, lerpAngle, offsetToScene, reefSail, relativeBearing, swingForeAft, swingSquare, yawOf, bodyToScene } from "../../tools/deck/src/geometry.ts";
-import { curvatureDrop } from "../../src/core/horizon.ts";
+import { clipOutline, wallRadius, fogDensity, lerpAngle, offsetToScene, reefSail, relativeBearing, swingForeAft, swingSquare, yawOf, bodyToScene, horizonDip, raiseGlass, lowerGlass } from "../../tools/deck/src/geometry.ts";
+import { curvatureDrop, horizonDistance } from "../../src/core/horizon.ts";
 
 const close = (a: number[], b: number[]) => a.forEach((v, i) => expect(v).toBeCloseTo(b[i]!, 6));
 
@@ -8,6 +8,28 @@ describe("the deck page's geometry (the-captains-view.md, the page)", () => {
   it("puts a thing east and north of the ship east and north in the scene, lowered by the curve of the sea", () => {
     close(offsetToScene(1000, 0), [1000, -curvatureDrop(1000), 0]);
     close(offsetToScene(0, 9000), [0, -curvatureDrop(9000), -9000]);
+  });
+
+  it("puts the sea's horizon where the picture draws it: the least angle below level to the lowered sea", () => {
+    for (const eye of [4, 6, 30]) {
+      let least = Infinity;
+      for (let d = 100; d < 60_000; d += 10) least = Math.min(least, Math.atan2(eye + curvatureDrop(d), d));
+      expect(horizonDip(eye)).toBeCloseTo(least / (Math.PI / 180), 4);
+    }
+    // It lies where the rule of sight puts the horizon, a little below level: under a tenth of a degree from the quarterdeck.
+    const d = horizonDistance(6);
+    expect(Math.atan2(6 + curvatureDrop(d), d) / (Math.PI / 180)).toBeCloseTo(horizonDip(6), 6);
+    expect(horizonDip(6)).toBeGreaterThan(0.05);
+    expect(horizonDip(6)).toBeLessThan(0.1);
+  });
+
+  it("raises the glass level on the horizon, on the bearing the eye was looking, and lowers it to where the eye was", () => {
+    const eye = { yaw: 40, pitch: -25, glass: false, eyePitch: -25 };
+    const up = raiseGlass(eye, 6);
+    expect(up).toMatchObject({ yaw: 40, glass: true, eyePitch: -25 });
+    expect(up.pitch).toBeCloseTo(-horizonDip(6), 9);
+    const down = lowerGlass({ ...up, yaw: 55, pitch: 3 });
+    expect(down).toMatchObject({ yaw: 55, pitch: -25, glass: false });
   });
 
   it("turns a ship's body axes to her heading: her bow east when she heads east, her starboard side south", () => {

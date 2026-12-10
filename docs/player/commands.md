@@ -1103,7 +1103,7 @@ them off, and a sail nobody has made out is a plain grey shape with no name.
   drag, or the arrow keys     look round, up and down (the arrows while the order line is empty)
   Home                        look ahead again
   Page Up / Page Down         cross the deck: weather side, lee side, the taffrail, the forecastle
-  Tab                         raise or lower the glass (eight times)
+  Tab                         raise the glass, level on the horizon (eight times); lower it
   F2, F3                      the ribbon of bearings; names on what the ship knows
   F1                          the keys
 

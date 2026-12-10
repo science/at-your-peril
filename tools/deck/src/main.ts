@@ -8,7 +8,7 @@ import * as THREE from "three";
 import type { PovFrame, SeenThing, Ghost } from "../../../src/present/captain-frame.ts";
 import type { ShipShape } from "../../../src/ship/shape.ts";
 import { createFeed } from "./feed.ts";
-import { fogDensity, offsetToScene, relativeBearing, trueBearing, yawOf } from "./geometry.ts";
+import { fogDensity, horizonDip, lowerGlass, offsetToScene, raiseGlass, relativeBearing, trueBearing, yawOf } from "./geometry.ts";
 import { buildShip, type RigState, type SailLook, type ShipModel } from "./ship3d.ts";
 import { buildSea } from "./sea.ts";
 import { buildFogWall } from "./fog.ts";
@@ -52,7 +52,9 @@ let ws: WebSocket | null = null;
 let run = { east: 0, north: 0, t: -1 };
 
 // --- Looking -----------------------------------------------------------------------------------
-const look = { yaw: 0, pitch: -2, glass: false, station: 0, ribbon: true, names: true };
+const look = { yaw: 0, pitch: -2, glass: false, eyePitch: -2, station: 0, ribbon: true, names: true };
+/** Set when the captain moves with the glass up, so the next picture levels it from the new height of eye. */
+let relevel = false;
 const STATIONS = ["the weather side of the quarterdeck", "the lee side of the quarterdeck", "the taffrail", "the forecastle"];
 
 function stationPoint(shape: ShipShape, frame: PovFrame): THREE.Vector3 {
@@ -155,6 +157,8 @@ function drawFrame(f: PovFrame, wall: number): void {
   // The eye: at its station, looking where the captain looks, the glass swaying with her.
   const eye = own.root.localToWorld(stationPoint(shape, f));
   camera.position.copy(eye);
+  // Gone to another station with the glass up: level it again on the horizon from the new height of eye.
+  if (relevel) { look.pitch = -horizonDip(eye.y); relevel = false; }
   const sway = look.glass ? { y: 0.35 * Math.sin(wall * 1.1) + 0.04 * f.own.roll, p: 0.25 * Math.sin(wall * 1.7 + 1) } : { y: 0, p: 0 };
   camera.rotation.set((look.pitch + sway.p) * RAD, yawOf(f.own.heading) - (90 + look.yaw + sway.y) * RAD, 0);
   const fov = look.glass ? FOV / GLASS_GAIN : FOV;
@@ -376,7 +380,13 @@ function wireInput(): void {
   window.addEventListener("keydown", (e) => {
     const typing = document.activeElement === input && input.value.length > 0;
     const step = look.glass ? 1 : 5;
-    if (e.key === "Tab") { e.preventDefault(); look.glass = !look.glass; $("glass-ring").hidden = !look.glass; return; }
+    if (e.key === "Tab") {
+      // The glass comes up level on the horizon, on the bearing the eye was looking; lowered, the eye looks where it did.
+      e.preventDefault();
+      Object.assign(look, look.glass ? lowerGlass(look) : raiseGlass(look, camera.position.y));
+      $("glass-ring").hidden = !look.glass;
+      return;
+    }
     if (e.key === "F1" || (e.key === "Escape" && !$("keys").hidden)) { e.preventDefault(); $("keys").hidden = !$("keys").hidden; return; }
     if (e.key === "F2") { e.preventDefault(); look.ribbon = !look.ribbon; return; }
     if (e.key === "F3") { e.preventDefault(); look.names = !look.names; return; }
@@ -384,6 +394,7 @@ function wireInput(): void {
       e.preventDefault();
       look.station = (look.station + (e.key === "PageDown" ? 1 : STATIONS.length - 1)) % STATIONS.length;
       addWords([`(You go to ${STATIONS[look.station]}.)`]);
+      relevel = look.glass;
       return;
     }
     if (typing) return;
@@ -391,7 +402,7 @@ function wireInput(): void {
     else if (e.key === "ArrowRight") { look.yaw = norm(look.yaw + step); e.preventDefault(); }
     else if (e.key === "ArrowUp") { look.pitch = Math.min(70, look.pitch + step); e.preventDefault(); }
     else if (e.key === "ArrowDown") { look.pitch = Math.max(-60, look.pitch - step); e.preventDefault(); }
-    else if (e.key === "Home") { look.yaw = 0; look.pitch = -2; e.preventDefault(); }
+    else if (e.key === "Home") { look.yaw = 0; look.pitch = look.glass ? -horizonDip(camera.position.y) : -2; e.preventDefault(); }
   });
   input.focus();
 }

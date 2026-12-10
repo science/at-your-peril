@@ -151,6 +151,12 @@ it once after the rebase, because where both sides changed the same lines both v
   `picture.ts`: the game's own server on the session, the page headless, the clock not run) when
   the deck page is built. Not done: the sham fight played start to end from the deck (the plan's
   step 10); it is playable there, untested in the browser.
+  **UAT fixes (2026-12-10).** `npm start <level> --viz` without `--` lost `--viz` to npm: the game
+  now says so (`npmKept` in `src/cli/args.ts`), and an unbuilt page answers "The page is not built:
+  run npm run deck:build" instead of an empty 404. The glass comes up level on the horizon
+  (`horizonDip(eye)` in `tools/deck/src/geometry.ts`: 2√h / K below level, where the line of sight
+  grazes the lowered sea), on the bearing the eye was looking; lowered, the eye looks where it did
+  (`raiseGlass`, `lowerGlass`); going to another station with it up levels it again.
 
 - **Built 2026-12-07 (the con, K0 to K6 and P1: the keeper by his table, and the stern chase):**
   `docs/design/the-con.md`; its "As built" section says how each step came out, with the figures.
