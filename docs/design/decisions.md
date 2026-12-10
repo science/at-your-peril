@@ -3,6 +3,17 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-10 (the first command: the user's UAT direction for the convoy)
+
+- **The first UAT of the first command set six things to fix** (the user): warning shots, one gun
+  aimed ahead of her; a surrender model for merchants; every merchant gathering in line with the
+  escorts; the two near merchants joining the sloop in line astern under French colours and
+  striking when they see through it; the cutter sent to take possession; the escorts turning
+  hostile on that and firing from long range, while holding fire when a French ship is in the line.
+  Planned in `the-convoy-and-the-summons.md`, which refines phase 2 of `the-first-command.md` for
+  this level. It waits on the user's answers and go-ahead. The user is playing this level and
+  directing its fixes, so it does not wait for the sham fight's UAT gate.
+
 ## 2026-12-10 (the captain's view, UAT)
 
 - **Playwright is a dev dependency** (the user, in UAT). It was installed with `--no-save` so as not

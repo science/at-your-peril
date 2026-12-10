@@ -632,6 +632,9 @@ In order, test-first, each step landed green. **Phase 1 needs nothing from the u
 
 ### Phase 2: the fight (after the UAT's fixes land)
 
+**Refined for this level by `the-convoy-and-the-summons.md`** (the user's UAT, 2026-12-10): steps
+13, 16 and 17 below, and the warning shot of 12, are planned there in detail.
+
 11. **S6:** the crew by role, from the audit's list.
 12. **G1, G2's chasers, G3:** real fire, the bow chasers, water in the hull and foundering.
 13. **E:** the scattered convoy.
