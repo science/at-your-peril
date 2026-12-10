@@ -120,6 +120,23 @@ it once after the rebase, because where both sides changed the same lines both v
   (`./scripts/test.sh deck`, `test/deck/e2e.test.ts`, `DECK_SHOTS=<folder>` for pictures):
   thick-weather from the quarterdeck, looking round, an order typed, the glass, the taffrail, No. 1
   lost and its ghost, the brig as a plain sail. `./scripts/test.sh typecheck` checks the page too.
+  **CV10, sighting in stages (built).** `src/orders/stages.ts`: `canMakeOut(world, from, post,
+  target, detail)` for "rig", "colours" and "force" by the research note's figures (her truck
+  half above the horizon, the mast gap filling 4′ of arc, 10% contrast, not within 20° of end-on;
+  the ensign's hoist filling 8′ and 20% contrast, `flagAngle` not edge-on; the ports' 1.5 m gaps
+  filling 3′, her sills above the horizon, 20% contrast, within 60° of her beam). The deck has the
+  glass (`GLASS`, 8), the masthead the eye. `readStages` keeps `Known.made` (`MadeOut`: when the
+  rig and force were read, the colours last read): each must hold `READING` seconds (60, 20,
+  120), the rig before the others, colours read again when changed or hauled down. Only a vessel
+  not known by name is read, so no level built before gains a line. `keepKnown` raises
+  `MadeOut` events (significance 1; words in `text.ts`, the lookout or the officer of the watch
+  speaking). `nameOf` gives "the brig" once her rig is read; `madeWords` adds "brig" and
+  "brig-sloop" to the order line's names; `perceive()` describes her as "a brig". The captain's
+  frame draws her class's shape once her rig is read and carries `colours` once read (for a
+  vessel known by name, when they can be read now); the deck page flies her ensign. The
+  thick-weather brig is French under French colours (its golden moved, frames only). The module
+  sits in the import cycle world → known → stages → signals → world and reads no imported value
+  at load.
 
 - **Built 2026-12-07 (the con, K0 to K6 and P1: the keeper by his table, and the stern chase):**
   `docs/design/the-con.md`; its "As built" section says how each step came out, with the figures.

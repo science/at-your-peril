@@ -25,6 +25,7 @@ import { reckoningOf } from "../crew/watch.ts";
 import { toKnots } from "../core/units.ts";
 import { norm180 } from "../core/angles.ts";
 import { isOurs, type GameEvent, type Vessel, type World } from "./world.ts";
+import { kindWord, readStages, rigWord, stageWords, type MadeOut } from "./stages.ts";
 
 export interface Known {
   id: string;
@@ -46,6 +47,8 @@ export interface Known {
   lostAt?: number;
   /** Known by name from the start (in sight when the book was first kept, or our own boat); otherwise "a strange sail". */
   named: boolean;
+  /** What has been made out of a strange sail: her rig, colours and force (stages.ts). Absent for one known by name. */
+  made?: MadeOut;
 }
 
 export interface KnownBook {
@@ -103,6 +106,16 @@ export function keepKnown(world: World, v: Vessel): GameEvent[] {
     if (by) {
       k.last = lastSeen(world, v, target, by);
       takeFigure(v, k, world.t);
+      const ship = !k.named ? world.ships.find((x) => x.id === k!.id) : undefined;
+      if (ship) {
+        const name = nameOf(world, k);
+        for (const r of readStages(world, v, ship, (k.made ??= {}))) {
+          if (!ours) continue;
+          const data: Record<string, unknown> = { id: k.id, detail: r.detail, by: r.by, name: r.detail === "rig" ? name : nameOf(world, k), words: stageWords(ship.cls, r.detail, r.nation) };
+          if (r.detail === "colours") { data.nation = r.nation ?? null; if (r.was !== undefined) data.was = r.was; }
+          events.push({ t: world.t, type: "MadeOut", significance: 1, data });
+        }
+      }
       if (k.lostAt !== undefined) {
         delete k.lostAt;
         if (ours) events.push({ t: world.t, type: "SightedAgain", significance: 1, data: { id: k.id, kind: k.kind, by, rel: relative(v, target), name: nameOf(world, k) } });
@@ -128,7 +141,10 @@ export function knownByName(world: World, v: Vessel, id: string): boolean {
 /** How our people speak of a thing they know: by its name if they know it, or as a strange sail. */
 export function nameOf(world: World, k: Known): string {
   if (k.kind === "mark") return world.objects.find((o) => o.id === k.id)?.name ?? k.id;
-  if (!k.named) return "the strange sail";
+  if (!k.named) {
+    const s = k.made?.rig !== undefined ? world.ships.find((x) => x.id === k.id) : undefined;
+    return s ? `the ${rigWord(s.cls)}` : "the strange sail";
+  }
   const s = world.ships.find((x) => x.id === k.id);
   if (s) return s.cls.boat ? `the ${s.ship.name}` : s.ship.name;
   return world.objects.find((o) => o.id === k.id)?.name ?? k.id;
@@ -187,4 +203,14 @@ function relative(v: Vessel, target: Target): number {
 
 function sightedEvent(world: World, v: Vessel, target: Target, by: Post): GameEvent {
   return { t: world.t, type: "Sighted", significance: 2, data: { id: target.id, by, rel: relative(v, target), range: Math.hypot(target.x - v.ship.x, target.y - v.ship.y) } };
+}
+
+/** The words a strange sail answers to as she is made out: "brig", then "brig-sloop" (the-captains-view.md, model 4). */
+export function madeWords(world: World, k: Known): string[] {
+  const s = world.ships.find((x) => x.id === k.id);
+  if (!s || k.named) return [];
+  const words: string[] = [];
+  if (k.made?.rig !== undefined) words.push(rigWord(s.cls));
+  if (k.made?.force !== undefined && kindWord(s.cls) !== rigWord(s.cls)) words.push(kindWord(s.cls));
+  return words;
 }

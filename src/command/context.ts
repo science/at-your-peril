@@ -2,7 +2,7 @@
  * What the parser may refer to: the sail plans the ship's class has, and the marks the captain
  * can see. Built from the captain's perceived situation, never from the truth.
  */
-import { knownByName, nameOf } from "../orders/known.ts";
+import { knownByName, knownOf, madeWords, nameOf } from "../orders/known.ts";
 import type { World } from "../orders/world.ts";
 import { perceive } from "../present/view.ts";
 import { exerciseObjects } from "../exercise/exercise.ts";
@@ -47,7 +47,8 @@ export function contextFor(world: World): ParseContext {
   // A sail whose name the ship does not know answers to "the sail" and "the stranger", never to her name (the-captains-view.md, model 3).
   const me = ours(world), book = me.known;
   const strange = (id: string) => !knownByName(world, me, id) && world.ships.some((v) => v.id === id);
-  const aliases = (id: string) => strange(id) ? ["sail", "strange sail", "stranger"]
+  const made = (id: string) => { const k = knownOf(me, id); return k ? madeWords(world, k) : []; };
+  const aliases = (id: string) => strange(id) ? ["sail", "strange sail", "stranger", ...made(id)]
     : world.objects.find((o) => o.id === id)?.aliases ?? world.ships.slice(1).filter((v) => v.id === id).map((v) => v.ship.name);
   const ex = world.exercise;
   const inHand = new Set(ex && !ex.result ? exerciseObjects(ex) : []);

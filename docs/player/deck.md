@@ -25,7 +25,8 @@ You see only what you could see from the deck, and nothing more.
 - **The air.** Far things fade. In fog a thing fades out and is gone, and a fog bank you are not
   in stands as a grey wall on the sea.
 - **A strange sail.** A sail nobody aboard has made out is a plain grey shape: no rig, no name,
-  no flags. Once she is known by name she is drawn as she is.
+  no flags. Once her rig is made out she is drawn as she is, masts, yards and sails, still with
+  no name; once her colours are read, her ensign flies at her stern.
 - **Things lost.** A buoy or a ship lost in fog is a faint outline where she was last seen,
   labelled with how long ago, and the water she may be on by now is shaded green. The longer she
   is lost, the wider the shading.

@@ -107,3 +107,17 @@ and what you might want to change. Newest at the bottom.
 - **CV9: the waves are modest.** The sea moves within a mile of the ship from the frame's height
   and period, but it is a smooth dark surface, with no foam or wake. It is the first thing I
   would spend more time on if the view is to feel like the sea.
+- **CV10: a strange sail's rig is read before her colours and her force.** The reading times
+  from the research (colours twenty seconds, rig a minute) would otherwise have the colours
+  reported first, while she was still "the strange sail". The plan orders the stages sail, rig,
+  colours, force, and so does the code now.
+- **CV10: nothing is read while she is end-on.** In thick-weather the brig and the frigate close
+  nearly bow to bow, so her rig is not made out until 5 miles, when the bearing has opened, though
+  she is plain to see from 10. That is the research's rule (no rig within 20° of end-on). A player
+  who wants her rig sooner alters course to open the bearing, which seems the right lesson.
+- **CV10: the masthead lookout has no glass.** He makes out a rig by eye, so in practice the deck's
+  officer with his glass reads every stage first. An officer sent aloft with a glass (two or three
+  minutes, by the research) would be an order of its own; it is not built.
+- **CV10: the first command's convoy will be made out in stages.** Any vessel not in sight when
+  its level begins is a strange sail and is read by stages, the French convoy included. That is
+  what the first command's W asked for; the first-command session has been told.

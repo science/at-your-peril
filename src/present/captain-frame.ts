@@ -9,7 +9,8 @@
  * - **The wind as it is felt on deck, the sea, and how far one can see** in each direction.
  * - **What is in sight from the deck,** each thing as an offset from the ship (east and north, in
  *   metres), with how clearly it is seen and how much of it is below the horizon. A sail not known
- *   by name comes as a plain shape with no name and no rig.
+ *   by name comes as a plain shape with no name and no rig until her rig is made out, then as her
+ *   class's shape, still with no name; her colours once they are read.
  * - **What the masthead reports** that the deck cannot see: a bearing.
  * - **What was seen and is not now** (ghosts): where it was last seen, as an offset from where the
  *   ship is now (her reckoning of her own run is perfect for now), how long ago, and the region she
@@ -28,6 +29,8 @@ import { KNOT } from "../core/units.ts";
 import { clarity, POSTS, seeing, vesselTarget, objectTarget, type Target } from "../orders/clarity.ts";
 import { knownByName, nameOf, type Known } from "../orders/known.ts";
 import { hoistsFlying } from "../orders/signals.ts";
+import { canMakeOut } from "../orders/stages.ts";
+import { colours, type Nation } from "../orders/colours.ts";
 import { apparentWind } from "../sailing/apparent.ts";
 import { rollAt } from "../sailing/roll.ts";
 import { isSet } from "../ship/ship.ts";
@@ -121,7 +124,9 @@ export interface SeenThing {
   clarity: number;
   air: number;
   hidden: number;
-  /** A vessel known by name: her heel, her yards and which sails are set (by sail id); her flags. */
+  /** The colours she shows, when made out (model 4). */
+  colours?: Nation;
+  /** A vessel whose rig is made out: her heel, her yards and which sails are set (by sail id); her flags. */
   heel?: number;
   trim?: Partial<Record<TrimGroupId, number>>;
   set?: string[];
@@ -217,12 +222,17 @@ function sightOf(world: World, me: Vessel): Pick<PovFrame, "things" | "reported"
     if (s.clarity <= 0) continue;
     const named = knownByName(world, me, v.id);
     const k = me.known?.list[v.id];
+    // A strange sail is drawn as far as she is made out (model 4): a plain sail, then her rig.
+    const rig = named || k?.made?.rig !== undefined;
     const base: SeenThing = {
       id: v.id, kind: "vessel", name: named ? (k ? nameOf(world, k) : v.cls.boat ? `the ${v.ship.name}` : v.ship.name) : k ? nameOf(world, k) : "a strange sail",
-      shape: named ? v.cls.id : "sail", dx: v.ship.x - at.x, dy: v.ship.y - at.y, heading: v.ship.heading, height: target.height,
+      shape: rig ? v.cls.id : "sail", dx: v.ship.x - at.x, dy: v.ship.y - at.y, heading: v.ship.heading, height: target.height,
       clarity: s.clarity, air: s.air, hidden: s.hidden,
     };
-    if (named) {
+    // Her colours: as last read of a strange sail; of one known by name, when they can be read now.
+    const flown = named ? (colours(v) !== null && canMakeOut(world, me, "deck", v, "colours") ? colours(v) : null) : (k?.made?.colours?.nation ?? null);
+    if (flown) base.colours = flown;
+    if (rig) {
       base.heel = v.ship.heel;
       base.trim = Object.fromEntries(Object.entries(v.ship.trim).map(([g, t]) => [g, t.brace]));
       base.set = v.cls.sails.filter((x) => isSet(v.ship.sails[x.id]!)).map((x) => x.id);

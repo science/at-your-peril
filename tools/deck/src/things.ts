@@ -87,3 +87,28 @@ export function buildGhost(): { root: THREE.Group; outline: THREE.Mesh; region: 
   root.add(outline, region);
   return { root, outline, region };
 }
+
+/**
+ * An ensign: the French tricolour (blue, white, red from the hoist, as since 1794), or the British red
+ * ensign with the union in the canton. `hoist` metres high, twice as long, its hoist on the staff.
+ */
+export function buildEnsign(nation: string, hoist: number): THREE.Mesh {
+  const c = document.createElement("canvas");
+  c.width = 96; c.height = 48;
+  const g = c.getContext("2d")!;
+  if (nation === "french") {
+    ["#1d2f7a", "#f4f1ea", "#c8102e"].forEach((col, i) => { g.fillStyle = col; g.fillRect(i * 32, 0, 32, 48); });
+  } else {
+    g.fillStyle = "#c8102e"; g.fillRect(0, 0, 96, 48);
+    g.fillStyle = "#1d2f7a"; g.fillRect(0, 0, 44, 24);
+    g.strokeStyle = "#f4f1ea"; g.lineWidth = 6;
+    g.beginPath(); g.moveTo(0, 0); g.lineTo(44, 24); g.moveTo(44, 0); g.lineTo(0, 24); g.moveTo(22, 0); g.lineTo(22, 24); g.moveTo(0, 12); g.lineTo(44, 12); g.stroke();
+    g.strokeStyle = "#c8102e"; g.lineWidth = 3;
+    g.beginPath(); g.moveTo(22, 0); g.lineTo(22, 24); g.moveTo(0, 12); g.lineTo(44, 12); g.stroke();
+  }
+  const geo = new THREE.PlaneGeometry(2 * hoist, hoist, 6, 1);
+  geo.translate(-hoist, 0, 0); // the hoist at the staff, the fly streaming aft
+  const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), side: THREE.DoubleSide, fog: false }));
+  m.userData.nation = nation;
+  return m;
+}

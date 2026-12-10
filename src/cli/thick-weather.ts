@@ -8,6 +8,7 @@
  */
 import { APOLLO } from "../ship/classes/apollo.ts";
 import { ALBATROSS } from "../ship/classes/albatross.ts";
+import { showColours } from "../orders/colours.ts";
 import { addVessel, createWorld, ours, type World } from "../orders/world.ts";
 import { estimateWeatherliness, issueOrder } from "../orders/orders.ts";
 import { createObject } from "../objects/objects.ts";
@@ -52,6 +53,9 @@ export function thickWeather(seed = 1): World {
     id: "sylphe", cls: ALBATROSS, name: "Sylphe", preset: "plain sail", heading: 70, speedKn: 6, ...at(250, 24.6),
     weatherliness: estimateWeatherliness(ALBATROSS, "plain sail", WIND_KN),
   });
+  // A French brig under her own colours: as she closes, her rig, colours and force are made out (model 4).
+  brig.nation = "french";
+  showColours(brig, "french");
   issueOrder(world, { kind: "steer", heading: 70 }, brig);
   issueOrder(world, { kind: "steer", heading: 260 }, ours(world));
   return world;

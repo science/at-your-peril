@@ -72,6 +72,28 @@ speed. The officers speak from it.
   off, twelve minutes ago, sir. I cannot work on her till she is in sight again." A buoy lost in
   the fog is still on the master's chart, and he will make for it.
 
+## Making out a strange sail
+
+A strange sail is made out by stages as she closes. Each stage is reported once, and from then on
+your people call her by what they know.
+
+1. **A sail.** Something is there, on a bearing: the hail.
+2. **Her rig:** "Officer of the watch: The strange sail is a brig, sir." From then on she is "the
+   brig", and you may call her that. Her rig cannot be read while she is end-on to you, within
+   about two points of bow or stern on.
+3. **Her colours,** if she shows any: "The brig is showing French colours, sir." If she changes
+   them, or hauls them down, you are told.
+4. **Her force:** "The brig is a brig-sloop of 18 guns, sir." Her ports must be above the horizon
+   and in view, so not when she is end-on. She then answers to "the brig-sloop" as well.
+
+The officer of the watch reads her with his glass, so the deck makes her out at about eight
+times the range the eye alone would allow; the masthead lookout sees by eye. The air limits both
+alike: in haze or near fog, her rig is read only well inside the distance she is seen at, and her
+colours and ports nearer still. Each stage takes a while to read with the glass on her: her rig
+about a minute, her colours twenty seconds, her ports two minutes.
+
+A vessel known by name from the start of a level is not made out in stages: you know her already.
+
 The god view draws what your ship knows and her deck cannot see over the truth: a thing lost in
 the fog as a dashed ring where it was last seen, with how long ago, and a thing the masthead
 reports with a faint line of bearing from the ship (the "fog banks and horizons" layer).

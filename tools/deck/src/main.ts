@@ -12,7 +12,7 @@ import { fogDensity, offsetToScene, relativeBearing, trueBearing, yawOf } from "
 import { buildShip, type RigState, type SailLook, type ShipModel } from "./ship3d.ts";
 import { buildSea } from "./sea.ts";
 import { buildFogWall } from "./fog.ts";
-import { buildGhost, buildMark, buildShot, buildSplash, splashAt, type Fadeable } from "./things.ts";
+import { buildEnsign, buildGhost, buildMark, buildShot, buildSplash, splashAt, type Fadeable } from "./things.ts";
 import { compassPoint, slateLines, clockLine } from "./words.ts";
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -41,7 +41,7 @@ const fogColour = new THREE.Color(0xbac8d1);
 const feed = createFeed();
 let shapes: Record<string, ShipShape> = {};
 let own: ShipModel | null = null;
-const vessels = new Map<string, { model: ShipModel; shape: string; scale: number }>();
+const vessels = new Map<string, { model: ShipModel; shape: string; scale: number; ensign?: THREE.Mesh }>();
 const marks = new Map<string, { model: Fadeable; shape: string }>();
 const ghosts = new Map<string, ReturnType<typeof buildGhost>>();
 const shots: THREE.Mesh[] = [], splashes: THREE.Mesh[] = [];
@@ -209,6 +209,17 @@ function drawVessel(t: SeenThing, x: number, y: number, z: number, f: PovFrame, 
   if (t.trim) for (const [g, b] of Object.entries(t.trim)) if (b !== undefined) braces[g] = b;
   model.update({ braces, sails, lost: [], windFrom: ((f.wind.from - t.heading + 540) % 360) - 180, time: wall });
   model.fade(Math.sqrt(t.air), fogColour);
+  // Her colours, once read: an ensign at her stern, streaming to leeward.
+  if (v.ensign && v.ensign.userData.nation !== t.colours) { model.root.remove(v.ensign); v.ensign.geometry.dispose(); delete v.ensign; }
+  if (t.colours && !v.ensign) {
+    const sh = model.shape, truck = Math.max(...sh.masts.map((m) => m.tops.at(-1)!));
+    const hoist = truck >= 40 ? 2.9 : truck >= 30 ? 2 : 1.4;
+    v.ensign = buildEnsign(t.colours, hoist);
+    v.ensign.position.set(-sh.hull.lwl / 2, sh.hull.rail + 2.5 + hoist / 2, 0);
+    model.root.add(v.ensign);
+  }
+  // The fly (local −x) turned to leeward: downwind lies φ off her bow, and −x turned by π − φ points there.
+  if (v.ensign) v.ensign.rotation.y = Math.PI - ((f.wind.from - t.heading + 180) * Math.PI) / 180 + 0.15 * Math.sin(wall * 3);
 }
 
 function drawMark(t: SeenThing, x: number, y: number, z: number): void {

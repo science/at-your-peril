@@ -1080,8 +1080,11 @@ What the ship knows: a new sail is hailed once the lookout is sure of her ("Sail
 on the larboard bow"); a thing lost in fog is reported, and reported again when it is seen.
   marks                       what is in sight, what the masthead reports that the deck cannot
                               see, and what was lost in fog: where it was last seen, how long ago
-A sail whose name nobody aboard knows is "the strange sail" (or "the sail"). An order about a
-vessel out of sight is answered with where she was last seen.
+A sail whose name nobody aboard knows is "the strange sail" (or "the sail"). As she closes she is
+made out by stages, each reported once: her rig ("the strange sail is a brig, sir"; she is then
+"the brig"), her colours if she shows any, and her force ("a brig-sloop of 18 guns"). Her rig is
+not read while she is end-on. An order about a vessel out of sight is answered with where she
+was last seen.
 More: docs/player/sight.md
 ```
 

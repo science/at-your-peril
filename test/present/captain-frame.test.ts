@@ -7,6 +7,7 @@ import { ALBATROSS } from "../../src/ship/classes/albatross.ts";
 import { snapshot } from "../../src/inspect/frame.ts";
 import { estimateWeatherliness } from "../../src/orders/orders.ts";
 import { NAUTICAL_MILE } from "../../src/core/units.ts";
+import { showColours } from "../../src/orders/colours.ts";
 
 const json = (w: World) => JSON.stringify(captainFrame(w));
 const run = (w: World, seconds: number) => { for (const end = w.t + seconds; w.t < end;) stepWorld(w); return w; };
@@ -71,6 +72,20 @@ describe("the captain's frame (the-captains-view.md, model 5)", () => {
     expect(brig!.set).toBeUndefined();
     expect(brig!.trim).toBeUndefined();
     expect(JSON.stringify(f)).not.toMatch(/Sylphe|albatross/);
+  });
+
+  it("draws a strange sail's rig once it is made out, and her colours once read, still with no name (model 4)", () => {
+    const w = thickWeather(1);
+    w.visibility = { clear: 20 * NAUTICAL_MILE };
+    run(w, 10);
+    const brig = w.ships.find((v) => v.id === "sylphe")!, me = ours(w).ship;
+    showColours(brig, "french");
+    brig.ship.x = me.x + 2.5 * NAUTICAL_MILE; brig.ship.y = me.y; brig.ship.heading = 0;
+    run(w, 400);
+    const seen = captainFrame(w).things.find((t) => t.id === "sylphe")!;
+    expect(seen).toMatchObject({ shape: "albatross", name: "the brig", colours: "french" });
+    expect(seen.set).toBeDefined();
+    expect(JSON.stringify(captainFrame(w))).not.toMatch(/Sylphe/);
   });
 
   it("gives a ghost for a vessel lost in the fog, with a region that grows", () => {
