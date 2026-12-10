@@ -29,6 +29,7 @@ interface Page {
   screenshot(opts: { path: string }): Promise<unknown>;
   keyboard: { press(key: string): Promise<void> };
   mouse: { move(x: number, y: number): Promise<void>; down(): Promise<void>; up(): Promise<void> };
+  click(sel: string): Promise<void>;
 }
 interface Browser { newPage(opts: object): Promise<Page>; close(): Promise<void> }
 interface PW { chromium: { launch(opts: object): Promise<Browser> } }
@@ -38,6 +39,7 @@ interface DeckHandle {
   words(): string[]; send(line: string): void;
   look: { yaw: number; pitch: number; glass: boolean; station: number; ribbon: boolean; names: boolean };
   steadiness(): number;
+  shownWords(): string[];
   vessels(): string[]; marks(): string[]; ghosts(): string[];
   bearingOf(id: string): { true: number; relative: number } | null;
 }
@@ -109,6 +111,22 @@ describe.skipIf(!RUN)("the captain's view in the browser", () => {
     await page.waitForFunction(() => /make for number one/.test(document.querySelector("#words")!.textContent ?? ""), undefined, { timeout: 5000 });
     expect(ours(session.clock.world).order?.spec.kind).toBe("make-for");
     await shot("4-ordered");
+    expect(errors).toEqual([]);
+  });
+
+  it("filters the officers' words: the captain's orders alone, the officers and crew, or all", async () => {
+    const shown = () => deck(() => (window as unknown as { __deck: DeckHandle }).__deck.shownWords());
+    await page.click('#log-tabs button[data-filter="captain"]');
+    const captain = await shown();
+    expect(captain).toContain("> make for number one");
+    expect(captain.every((l) => l.startsWith("> "))).toBe(true);
+    await page.click('#log-tabs button[data-filter="officers"]');
+    const officers = await shown();
+    expect(officers.some((l) => /^Master: Make for No\. 1 buoy/.test(l))).toBe(true);
+    expect(officers.some((l) => l.startsWith("> "))).toBe(false);
+    await shot("4b-officers-only");
+    await page.click('#log-tabs button[data-filter="all"]');
+    expect((await shown()).length).toBeGreaterThan(officers.length);
     expect(errors).toEqual([]);
   });
 

@@ -47,3 +47,27 @@ function clock(t: number): string {
 
 const fmt = (kn: number) => (Number.isInteger(kn) ? String(kn) : kn.toFixed(1));
 const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+
+/** Who a line in the officers' words is from, as the server sends it (`LineKind` in src/cli/viz-server.ts). */
+export type WordsKind = "captain" | "officer" | "officer-reply" | "ship" | "ship-reply";
+
+/** The filters on the officers' words (the user, 2026-12-10), in the order the bar shows them. */
+export const WORDS_FILTERS = [
+  { id: "all", label: "All" },
+  { id: "orders", label: "Orders" },
+  { id: "captain", label: "Captain" },
+  { id: "officers", label: "Officers and crew" },
+  { id: "ship", label: "Ship" },
+] as const;
+export type WordsFilter = (typeof WORDS_FILTERS)[number]["id"];
+
+/** Whether a line of this kind shows under this filter: "orders" is the captain's orders and the answers to them. */
+export function shownIn(filter: WordsFilter, kind: string | undefined): boolean {
+  switch (filter) {
+    case "all": return true;
+    case "orders": return kind === "captain" || kind === "officer-reply" || kind === "ship-reply";
+    case "captain": return kind === "captain";
+    case "officers": return kind === "officer" || kind === "officer-reply";
+    case "ship": return kind === "ship" || kind === "ship-reply";
+  }
+}

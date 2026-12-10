@@ -67,11 +67,12 @@ async function main(argv: string[]): Promise<void> {
   let queue: Promise<unknown> = Promise.resolve();
 
   const prompt = (preserve?: boolean) => { if (!closed) rl.prompt(preserve); };
-  const print = (lines: string[]) => {
+  /** Lines to the terminal and the pages; `reply` when they answer the line just typed. */
+  const print = (lines: string[], reply = false) => {
     if (!lines.length) return;
     if (process.stdout.isTTY) process.stdout.write("\r\x1b[K"); // clear the prompt line first
     for (const l of lines) console.log(l);
-    viz?.log(lines);
+    viz?.log(lines, reply);
     prompt(true);
   };
 
@@ -170,7 +171,7 @@ async function main(argv: string[]): Promise<void> {
       level = null;
       for (const l of out) console.log(l);
       showMenu([""]);
-    } else if (out.length) print(out);
+    } else if (out.length) print(out, true);
     else prompt();
   };
 

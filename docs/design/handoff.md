@@ -165,7 +165,12 @@ it once after the rebase, because where both sides changed the same lines both v
   horizon), `byEye` and `rangeWords` in `core/distance.ts`; `SeenThing.range`;
   `SightedMark.rangeCables` is null hull down; the master's `makeOf` in `cli/deck.ts` answers of a
   buoy too, and out of sight with his reckoning; the deck lexicon's make-of frames name every mark
-  in the context. The normaliser reads "SWbW" as "sw by w".
+  in the context. The normaliser reads "SWbW" as "sw by w". The glass steadied while the left
+  button is held (`STEADY`, `steadyStep`, `swayFactor` in `tools/deck/src/geometry.ts`: settles
+  over 2 s, steady to 10 s of effort, tires over 2 s; effort recovers at 2 s per second of rest).
+  The words' filters: the server labels each line (`lineKinds` in `viz-server.ts`: captain,
+  officer, ship, "-reply" when it answers the line typed; `log(lines, reply)`), the page filters
+  by `shownIn` in `tools/deck/src/words.ts` (All, Orders, Captain, Officers and crew, Ship; F4).
 
 - **Built 2026-12-07 (the con, K0 to K6 and P1: the keeper by his table, and the stern chase):**
   `docs/design/the-con.md`; its "As built" section says how each step came out, with the figures.

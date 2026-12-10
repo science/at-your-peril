@@ -21,10 +21,11 @@
  *   hello   { v, scenario, seed }                 on connect and on a new day or level
  *   shapes  { shapes }                             on connect: every class's shape, and "sail", by id
  *   pov     { frame, rate, paused }               the captain's frame, up to liveHz per wall second
- *   log     { lines }                              the REPL's output, as on /ws
- *   log     { lines, backlog: true }               on connecting: what was said before the page came
+ *   log     { lines, kinds }                       the REPL's output, as on /ws, and who each line is from (LineKind)
+ *   log     { lines, kinds, backlog: true }        on connecting: what was said before the page came
  * From the deck page: command { line }, as from the god view.
  */
+import { attributed } from "../present/speaker.ts";
 import { existsSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { createServer, type Server } from "node:http";
@@ -47,8 +48,8 @@ export interface VizServer {
   url: string;
   wsUrl: string;
   port: number;
-  /** Pass lines (the terminal's output) on to every page. */
-  log(lines: string[]): void;
+  /** Pass lines (the terminal's output) on to every page; `reply` when they answer the line just typed. */
+  log(lines: string[], reply?: boolean): void;
   /** Watch another game from now on (the next level chosen from the menu): the page is greeted afresh. */
   use(session: Session): void;
   close(): Promise<void>;
@@ -76,6 +77,21 @@ const encode = (msg: object) => JSON.stringify(msg, round);
 
 /** How many lines said the deck page is told on connecting. */
 const SAID_KEPT = 500;
+
+/**
+ * Who each line is from, for the deck page's filters: the captain's own (typed, "> ..."), an
+ * officer's or a hand's (his name first, after its time or a question's flag), or the ship's (her
+ * state, the clock, the briefing). "-reply" when it answers the line just typed.
+ */
+export type LineKind = "captain" | "officer" | "officer-reply" | "ship" | "ship-reply";
+
+export function lineKinds(lines: readonly string[], reply = false): LineKind[] {
+  return lines.map((l) => {
+    if (l.startsWith("> ")) return "captain";
+    const who = attributed(l.replace(/^[⚑■]\s*/, "")) ? "officer" : "ship";
+    return reply ? (`${who}-reply` as const) : who;
+  });
+}
 
 export async function startVizServer(first: Session, opts: VizOptions = {}): Promise<VizServer> {
   // The game being watched: `use` moves the server on to the next level's session (the level menu).
@@ -119,14 +135,16 @@ export async function startVizServer(first: Session, opts: VizOptions = {}): Pro
   const send = (ws: WebSocket, msg: object) => { if (ws.readyState === ws.OPEN) ws.send(encode(msg)); };
   const toAll = (server: WebSocketServer, msg: object) => { const data = encode(msg); for (const ws of server.clients) if (ws.readyState === ws.OPEN) ws.send(data); };
   const broadcast = (msg: object) => toAll(wss, msg);
-  /** Everything said, kept so a deck page opened late or reloaded is told it (the last SAID_KEPT lines). */
-  const said: string[] = [];
+  /** Everything said, with who it was from, kept so a deck page opened late or reloaded is told it (the last SAID_KEPT lines). */
+  const said: string[] = [], saidKinds: LineKind[] = [];
   /** The officers' words and the REPL's replies go to both pages. */
-  const logAll = (lines: string[]) => {
+  const logAll = (lines: string[], reply = false) => {
+    const kinds = lineKinds(lines, reply);
     said.push(...lines);
-    if (said.length > SAID_KEPT) said.splice(0, said.length - SAID_KEPT);
+    saidKinds.push(...kinds);
+    if (said.length > SAID_KEPT) { said.splice(0, said.length - SAID_KEPT); saidKinds.splice(0, saidKinds.length - SAID_KEPT); }
     toAll(wss, { type: "log", lines });
-    toAll(pov, { type: "log", lines });
+    toAll(pov, { type: "log", lines, kinds });
   };
   const povMessage = () => ({ type: "pov", frame: captainFrame(session.clock.world), rate: session.clock.rate, paused: session.clock.paused });
   const hello = () => ({ type: "hello", v: POV_VERSION, scenario: session.meta.scenario, seed: session.meta.seed });
@@ -138,7 +156,7 @@ export async function startVizServer(first: Session, opts: VizOptions = {}): Pro
     }
     void submit(session, line).then((out) => {
       opts.onCommand?.(line, out);
-      logAll([`> ${line}`, ...out]);
+      logAll([`> ${line}`, ...out], true);
       flush();
     });
   };
@@ -147,7 +165,7 @@ export async function startVizServer(first: Session, opts: VizOptions = {}): Pro
     send(ws, hello());
     send(ws, { type: "shapes", shapes: allShapes() });
     send(ws, povMessage());
-    if (said.length) send(ws, { type: "log", lines: [...said], backlog: true });
+    if (said.length) send(ws, { type: "log", lines: [...said], kinds: [...saidKinds], backlog: true });
     ws.on("message", (data) => {
       let msg: { type?: string; line?: string };
       try { msg = JSON.parse(String(data)) as typeof msg; } catch { return; }
@@ -205,7 +223,7 @@ export async function startVizServer(first: Session, opts: VizOptions = {}): Pro
     url: `http://localhost:${port}/`,
     wsUrl: `ws://localhost:${port}/ws`,
     port,
-    log: (lines) => { if (lines.length) logAll(lines); },
+    log: (lines, reply) => { if (lines.length) logAll(lines, reply); },
     use: (next) => {
       if (next === session) return;
       session.observers = session.observers.filter((w) => w !== watch);

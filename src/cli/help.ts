@@ -1089,6 +1089,7 @@ them off, and a sail nobody has made out is a plain grey shape with no name.
   Tab                         raise the glass, level on the horizon (eight times); lower it
   hold the left button        with the glass up: steady it for some seconds, until your arms tire
   F2, F3                      the ribbon of bearings; names on what the ship knows
+  F4, or the bar over words   filter the words: all, orders, captain, officers and crew, ship
   F1                          the keys
 
 Every order and command is typed in the order line, as at the terminal; everything the terminal

@@ -49,6 +49,7 @@ You see only what you could see from the deck, and nothing more.
   stays steady until about ten seconds after you pressed; then your arms tire and it sways again,
   though you still hold it. Let go and rest about half as long as you held it before it will
   steady fully again. You can still drag to look round while you hold it.
+- **F4**: the next filter on the officers' words (or click the bar above them).
 - **F2**: the ribbon of bearings on or off. **F3**: names on what the ship knows on or off. Both
   start on, because orders are typed with bearings.
 - **F1**: the keys.
@@ -59,6 +60,9 @@ You see only what you could see from the deck, and nothing more.
   terminal ("make for number one", "time 20", "next", "marks").
 - **The officers' words**, on the right: everything the terminal says, from the level's opening
   on: what you typed, and every answer and report. A page opened late, or reloaded, is told it all.
+  The bar above them filters what is shown: **All**; **Orders**, your orders and the answers to
+  them; **Captain**, your orders alone; **Officers and crew**, everything said by anyone aboard;
+  **Ship**, the rest (the ship's state, the clock, the briefing).
 - **The slate**, on the left: what you are told. Her head by the compass, the speed by the log,
   the wind, her point of sailing and heel, the sail she carries, and the orders in force.
 - **The binnacle**, above the order line: the compass card round her head.

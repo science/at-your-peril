@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { clockLine, compassPoint, slateLines } from "../../tools/deck/src/words.ts";
+import { clockLine, compassPoint, shownIn, slateLines, WORDS_FILTERS } from "../../tools/deck/src/words.ts";
 import { captainFrame } from "../../src/present/captain-frame.ts";
 import { thickWeather } from "../../src/cli/thick-weather.ts";
 
@@ -23,5 +23,24 @@ describe("the deck page's words (the-captains-view.md, CV9)", () => {
   it("gives the clock as the hour of the day's run, its rate, and whether it is stopped", () => {
     expect(clockLine(3725, 20, false)).toBe("1:02:05  ×20");
     expect(clockLine(65, 1, true)).toBe("0:01:05  stopped");
+  });
+});
+
+describe("the filters on the officers' words", () => {
+  const kinds = ["captain", "officer", "officer-reply", "ship", "ship-reply"] as const;
+  const shown = (f: (typeof WORDS_FILTERS)[number]["id"]) => kinds.filter((k) => shownIn(f, k));
+
+  it("shows everything, the orders and their answers, the captain's own, the officers and crew, or the ship", () => {
+    expect(WORDS_FILTERS.map((f) => f.id)).toEqual(["all", "orders", "captain", "officers", "ship"]);
+    expect(shown("all")).toEqual([...kinds]);
+    expect(shown("orders")).toEqual(["captain", "officer-reply", "ship-reply"]);
+    expect(shown("captain")).toEqual(["captain"]);
+    expect(shown("officers")).toEqual(["officer", "officer-reply"]);
+    expect(shown("ship")).toEqual(["ship", "ship-reply"]);
+  });
+
+  it("shows a line of no known kind only under all", () => {
+    expect(shownIn("all", undefined)).toBe(true);
+    expect(shownIn("ship", undefined)).toBe(false);
   });
 });

@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { WebSocket } from "ws";
 import { createSession, execute, tick } from "../../src/cli/session.ts";
-import { startVizServer, type VizServer } from "../../src/cli/viz-server.ts";
+import { lineKinds, startVizServer, type VizServer } from "../../src/cli/viz-server.ts";
 import type { Frame } from "../../src/inspect/frame.ts";
 import type { PovFrame } from "../../src/present/captain-frame.ts";
 import type { ShipShape } from "../../src/ship/shape.ts";
@@ -246,6 +246,29 @@ describe("the captain's view's channel (the-captains-view.md, CV5)", () => {
     const said = await deck.waitFor((m) => m.type === "log");
     expect(said).toMatchObject({ backlog: true, lines: ["Thick weather: HMS Apollo under topsails off the Start.", "[08:05] Officer of the watch: We have lost No. 1 buoy in the fog, sir."] });
     deck.ws.close();
+  });
+
+  it("says of each line who it is from, the captain, an officer or the ship, and whether it answers an order", () => {
+    expect(lineKinds(["> steer S", "Master: Aye aye, sir.", "08:00 | S (180°) | 4.0 kn", "Orders: steer S"], true))
+      .toEqual(["captain", "officer-reply", "ship-reply", "ship-reply"]);
+    expect(lineKinds(["[08:05] Officer of the watch: We have lost No. 1 buoy in the fog, sir.", "⚑ Master: Shall I set the studding sails? (yes; no; or a new order)", "Time ×100.", "Thick weather: HMS Apollo under topsails."], false))
+      .toEqual(["officer", "officer", "ship", "ship"]);
+  });
+
+  it("sends each line's kind with it, to the deck page and in what it tells a page that comes late", async () => {
+    const s = createSession(frigateAtSea({ heading: 90 }));
+    server = await startVizServer(s, { port: 0, liveHz: 20 });
+    const early = await connect(server.wsUrl.replace(/\/ws$/, "/pov"));
+    await early.waitFor((m) => m.type === "hello");
+    server.log(["> wait 1"]);
+    server.log(["Officer of the watch: Aye aye, sir.", "Time ×1."], true);
+    const told = await early.waitFor((m) => m.type === "log" && (m.lines as string[])[0] === "Officer of the watch: Aye aye, sir.");
+    expect(told.kinds).toEqual(["officer-reply", "ship-reply"]);
+    const late = await connect(server.wsUrl.replace(/\/ws$/, "/pov"));
+    const said = await late.waitFor((m) => m.type === "log");
+    expect(said).toMatchObject({ backlog: true, kinds: ["captain", "officer-reply", "ship-reply"] });
+    early.ws.close();
+    late.ws.close();
   });
 
   it("serves the deck page at /deck/ and the god view at /", async () => {

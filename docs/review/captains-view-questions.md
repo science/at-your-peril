@@ -199,3 +199,27 @@ Found on the way, from your journal of the session:
 - **"What's our bearing and distance from No. 1 buoy?"** went to Jev and was answered "She is not
   in sight, sir." It now gets the master's reckoning (item 4). Offline, the lexicon reads "what do
   you make of number one?" and its kin; your exact words still need Jev or Claude.
+
+## UAT, 2026-12-10, the second round
+
+1. **The wear onto the other tack.** Written up as ticket T1 in `roadmap.md` ("Tickets"), with the
+   replay that shows it, where the cause lies (`issueOrder`'s full-and-by case sends the helm
+   straight to the new wind angle, so she luffs through the wind with no tack), and what "mended"
+   means. GitHub issues are not used in this repository, so it is in the roadmap; CLAUDE.md's
+   "Found and not yet mended" points to it.
+2. **Steadying the glass.** Built: hold the left button with the glass up. Choices made, for you to
+   tune by feel: it settles to 15% of its sway over 2 seconds, stays there until 10 seconds after
+   the press, then tires back to full sway over 2 seconds though still held. Rest gives the effort
+   back at two seconds for each second at rest, so pressing again at once does not reset it. You
+   can still drag to look round while holding. The figures are `STEADY` in
+   `tools/deck/src/geometry.ts`.
+3. **The briefing in the deck's words.** Done in the first round (it reaches the page when the
+   level starts, and a page opened later is told it with everything else); it needs the game
+   restarted after `npm install` and `npm run deck:build`.
+4. **Filters on the words.** Built as five: All; Orders (your orders and the answers to them);
+   Captain (your orders alone); Officers and crew (everything anyone aboard says); Ship (the rest:
+   the ship's state, the clock, the briefing). Your list had "orders" and "captain orders" both, so I
+   read the first as the orders with their answers. Click the bar above the words, or F4.
+5. **Goals and progress.** Noted in `captains-chart.md`, "The captain's orders and how they stand":
+   the orders in hand, how each stands as reported (not the truth), the course drawn on the chart,
+   and no par. Not built.

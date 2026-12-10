@@ -13,7 +13,7 @@ import { buildShip, type RigState, type SailLook, type ShipModel } from "./ship3
 import { buildSea } from "./sea.ts";
 import { buildFogWall } from "./fog.ts";
 import { buildEnsign, buildGhost, buildMark, buildShot, buildSplash, splashAt, type Fadeable } from "./things.ts";
-import { compassPoint, slateLines, clockLine } from "./words.ts";
+import { compassPoint, slateLines, clockLine, shownIn, WORDS_FILTERS, type WordsFilter } from "./words.ts";
 import { rangeWords } from "../../../src/core/distance.ts";
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -89,7 +89,7 @@ function connect(): void {
     else if (msg.type === "log") {
       // On connecting the server tells the page everything said so far: it replaces what the page had.
       if (msg.backlog) { words.length = 0; $("words").replaceChildren(); }
-      addWords(msg.lines as string[]);
+      addWords(msg.lines as string[], msg.kinds as string[] | undefined);
     }
     else if (msg.type === "hello") { clearWorld(); }
   };
@@ -105,19 +105,44 @@ function status(): void {
   el.className = connected ? "ok" : "bad";
 }
 
-function addWords(lines: string[]): void {
+/** Lines for the officers' words, each with who it is from (the server's kinds; the page's own notes are the ship's). */
+function addWords(lines: string[], kinds?: string[]): void {
   const box = $("words");
-  for (const l of lines) {
-    if (!l.trim()) continue;
+  lines.forEach((l, i) => {
+    if (!l.trim()) return;
     words.push(l);
     const p = document.createElement("p");
     p.textContent = l;
+    p.dataset.kind = kinds?.[i] ?? "ship";
     if (l.startsWith("> ")) p.className = "typed";
+    p.hidden = !shownIn(wordsFilter, p.dataset.kind);
     box.appendChild(p);
-  }
-  while (box.childElementCount > 200) box.firstElementChild!.remove();
-  box.hidden = box.childElementCount === 0;
+  });
+  while (box.childElementCount > 500) box.firstElementChild!.remove();
+  $("log").hidden = box.childElementCount === 0;
   box.scrollTop = box.scrollHeight;
+}
+
+/** The filter on the officers' words (the user, 2026-12-10): the bar above them, or F4 for the next. */
+let wordsFilter: WordsFilter = "all";
+function setWordsFilter(f: WordsFilter): void {
+  wordsFilter = f;
+  for (const b of $("log-tabs").querySelectorAll("button")) b.classList.toggle("on", b.dataset.filter === f);
+  const box = $("words");
+  for (const p of box.querySelectorAll("p")) p.hidden = !shownIn(f, p.dataset.kind);
+  box.scrollTop = box.scrollHeight;
+}
+function buildWordsTabs(): void {
+  const bar = $("log-tabs");
+  for (const f of WORDS_FILTERS) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.textContent = f.label;
+    b.dataset.filter = f.id;
+    b.addEventListener("click", () => { setWordsFilter(f.id); $<HTMLInputElement>("cmd-input").focus(); });
+    bar.appendChild(b);
+  }
+  setWordsFilter(wordsFilter);
 }
 
 function clearWorld(): void {
@@ -405,6 +430,12 @@ function wireInput(): void {
     if (e.key === "F1" || (e.key === "Escape" && !$("keys").hidden)) { e.preventDefault(); $("keys").hidden = !$("keys").hidden; return; }
     if (e.key === "F2") { e.preventDefault(); look.ribbon = !look.ribbon; return; }
     if (e.key === "F3") { e.preventDefault(); look.names = !look.names; return; }
+    if (e.key === "F4") {
+      e.preventDefault();
+      const i = WORDS_FILTERS.findIndex((f) => f.id === wordsFilter);
+      setWordsFilter(WORDS_FILTERS[(i + 1) % WORDS_FILTERS.length]!.id);
+      return;
+    }
     if (e.key === "PageUp" || e.key === "PageDown") {
       e.preventDefault();
       look.station = (look.station + (e.key === "PageDown" ? 1 : STATIONS.length - 1)) % STATIONS.length;
@@ -440,7 +471,8 @@ function boot(): void {
   resize();
   window.addEventListener("resize", resize);
   wireInput();
-  $("words").hidden = true;
+  buildWordsTabs();
+  $("log").hidden = true;
   status();
   connect();
   let lastSlate = 0;
@@ -477,6 +509,8 @@ feed.push = (frame, rate, paused) => { latestRate = rate; latestPaused = paused;
   get shapes() { return Object.keys(shapes); },
   latest: () => feed.latest(),
   words: () => [...words],
+  /** The lines shown under the filter now. */
+  shownWords: () => [...$("words").querySelectorAll("p")].filter((p) => !p.hidden).map((p) => p.textContent ?? ""),
   send,
   look,
   steadiness: () => swayFactor(steady),
