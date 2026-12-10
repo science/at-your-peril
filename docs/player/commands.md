@@ -656,8 +656,9 @@ status line then says which she is flying ("Colours: French."). The signal midsh
 
   hoist French colours        (or show French colours, hoist the tricolour): the French
                               colours from the flag locker
-  hoist our colours           (or show our colours, hoist the ensign): your own
-  haul down the French colours
+  hoist our colours           (or show our colours, hoist the ensign, run up our English
+                              colours, the navy colours, the red ensign): your own
+  haul down the French colours  (or strike French colours): none
 
 Showing another nation's colours to close an enemy was a lawful ruse of war, provided a ship
 hoisted her own before she fired a gun. Firing under false colours was perfidy.

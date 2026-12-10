@@ -58,6 +58,19 @@ describe("the orders to hoist colours", () => {
     }
   });
 
+  it("our own colours by any of the names a captain gives them (the user's UAT, 2026-12-10)", () => {
+    const w = session().clock.world;
+    for (const line of ["run up our english colors", "run up our English colours", "hoist our British colours", "run up navy colors",
+      "hoist our navy colours", "hoist the naval colours", "show our national colours", "hoist the King's colours", "hoist the red ensign",
+      "hoist the white ensign", "hoist the blue ensign", "hoist the British ensign", "run up our true English colours", "hoist the union jack"]) {
+      expect(intentOf(w, line), line).toEqual({ kind: "colours", show: "own" });
+    }
+    for (const line of ["hoist the French ensign", "hoist the French flag", "run up the French flag"]) {
+      expect(intentOf(w, line), line).toEqual({ kind: "colours", show: "french" });
+    }
+    expect(intentOf(w, "hoist our French English colours"), "two nations").not.toMatchObject({ kind: "colours" });
+  });
+
   it("striking our own colours is surrender, and is not read as an order about colours", () => {
     const w = session().clock.world;
     for (const line of ["haul down our colours", "strike our colours", "strike"]) {
@@ -74,6 +87,17 @@ describe("the orders to hoist colours", () => {
     expect(execute(s, "hoist our colours").join("\n")).toContain("Signal midshipman: Our colours, aye aye, sir.");
     expect(colours(ours(s.clock.world))).toBe("british");
     expect(execute(s, "haul down the French colours").join("\n")).toContain("We're not showing French colours, sir.");
+  });
+
+  it("French colours flying are hauled down when ordered (the user's UAT, 2026-12-10: they stayed up)", () => {
+    const s = session();
+    execute(s, "run up french colors");
+    expect(execute(s, "strike french colors").join("\n")).toContain("Signal midshipman: French colours hauled down, aye aye, sir.");
+    expect(colours(ours(s.clock.world))).toBeNull();
+    expect(execute(s, "haul down the French colours").join("\n")).toContain("We're showing no colours, sir.");
+    execute(s, "hoist French colours");
+    expect(execute(s, "run up our english colors").join("\n")).toContain("Signal midshipman: Our colours, aye aye, sir.");
+    expect(colours(ours(s.clock.world))).toBe("british");
   });
 
   it("the status shows the colours she is flying", () => {

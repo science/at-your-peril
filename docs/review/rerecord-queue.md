@@ -36,6 +36,9 @@ order (no order of the game yet).
   a ruse or our own, or the French hauled down; hauling down our own is surrender, never this kind.
   In the switch, `case "hoist-colours": return { kind: "colours", show }`.
 - `test/command/coverage.test.ts`: remove `colours` from `WAITING_FOR_RERECORD`.
+- The user's UAT (2026-12-10) named our colours "our english colors" and "navy colors"; the lexicon
+  now reads any of our, own, true, British, English, navy, naval, national, King's, royal, and the
+  red, white and blue ensigns. Jev's verb and the model's prompt should give these names too.
 
 ### "Which guns are loaded?" (the user's UAT, 2026-12-10)
 

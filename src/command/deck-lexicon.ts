@@ -171,20 +171,38 @@ const CEASE_WORDS = ["cease firing", "cease fire", "hold your fire", "hold fire"
  * Colours (the-first-command.md, F): "hoist French colours", "show our colours", "hoist the ensign", "haul
  * down the French colours". Hauling down our own is surrender, and is not read: no order of the game.
  */
-const COLOURS_UP = /^(?:(?:hoist|show|run up|fly|put up|hoist up|show them|let them see|up)\s+)?(?:(our own|our true|our|own|british|english|french)\s+)?(colours|colors|ensign|flag|tricolour|tricolor)$/;
-const COLOURS_DOWN = /^(?:haul down|strike|take down|lower|down)\s+(french|british|english|our own|our)\s+(?:colours|colors|ensign|flag)$/;
-const COLOURS_WORDS = ["hoist", "show", "run", "up", "fly", "put", "them", "let", "see", "our", "own", "true", "british", "english", "french", "colours", "colors",
-  "ensign", "flag", "tricolour", "tricolor", "haul", "down", "strike", "take", "lower"];
+const COLOURS_UP = /^(?:(?:show them|let them see|hoist up|run up|put up|break out|hoist|show|fly|up|raise)\s+)?((?:[\w']+\s+)*?)(colours|colors|ensign|flag|tricolour|tricolor|jack)$/;
+const COLOURS_DOWN = /^(?:haul down|strike|take down|lower|down)\s+((?:[\w']+\s+)*?)(colours|colors|ensign|flag|tricolour|tricolor)$/;
+/**
+ * The words naming whose colours (the user's UAT, 2026-12-10: "run up our english colors", "run up navy
+ * colors"): any of ours, in any order, or French. Red, white and blue are the three ensigns of the King's
+ * ships in the period, by the squadron's colour; the union jack is ours too.
+ */
+const OWN_COLOURS = new Set(["our", "own", "true", "proper", "british", "english", "navy", "naval", "national", "king's", "kings", "royal", "red", "white", "blue", "union"]);
+const COLOURS_WORDS = ["hoist", "show", "run", "up", "fly", "put", "them", "let", "see", "raise", "break", "out", ...OWN_COLOURS, "french", "colours", "colors",
+  "ensign", "flag", "tricolour", "tricolor", "jack", "haul", "down", "strike", "take", "lower"];
+
+/** Whose colours the words name: "own", "french", "unsaid" (none named), or null (words not of colours, or both nations). */
+function whoseColours(words: string, flag: string): "own" | "french" | "unsaid" | null {
+  const ws = words.trim() ? words.trim().split(/\s+/) : [];
+  if (ws.some((x) => x !== "french" && !OWN_COLOURS.has(x))) return null;
+  const french = ws.includes("french") || flag === "tricolour" || flag === "tricolor";
+  const own = ws.some((x) => OWN_COLOURS.has(x));
+  if (french && own) return null;
+  if (flag === "jack" && !ws.includes("union")) return null;
+  return french ? "french" : own ? "own" : "unsaid";
+}
 
 function readColours(said: string): DeckIntent | null {
   const down = COLOURS_DOWN.exec(said);
-  if (down) return down[1] === "french" ? { kind: "colours", show: "none" } : null;
+  // Hauling down the French. Our own hauled down is surrender: no order of the game.
+  if (down) return whoseColours(down[1]!, down[2]!) === "french" ? { kind: "colours", show: "none" } : null;
   const up = COLOURS_UP.exec(said);
   if (!up) return null;
-  const [, whose, flag] = up;
-  if (flag === "tricolour" || flag === "tricolor") return whose === undefined || whose === "french" ? { kind: "colours", show: "french" } : null;
-  if (whose === "french") return { kind: "colours", show: "french" };
-  if (whose !== undefined) return { kind: "colours", show: "own" };
+  const [, words, flag] = up;
+  const whose = whoseColours(words!, flag!);
+  if (whose === null) return null;
+  if (whose !== "unsaid") return { kind: "colours", show: whose };
   // "hoist the ensign": ours. A bare "colours" or "hoist the colours" names no nation, and is ours too when a verb is said.
   return flag === "ensign" || said !== flag ? { kind: "colours", show: "own" } : null;
 }

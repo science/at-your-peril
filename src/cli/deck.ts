@@ -367,7 +367,9 @@ function coloursAnswer(world: World, show: ColoursOrder): string {
   if (show === "none") {
     if (flying === null) return "We're showing no colours, sir.";
     // "Haul down the French colours" with our own flying: they are not ours to haul down this way.
-    return "We're not showing French colours, sir.";
+    if (flying === nationOf(us)) return "We're not showing French colours, sir.";
+    showColours(us, "none");
+    return `${NATION_NAMES[flying]} colours hauled down, aye aye, sir.`;
   }
   if (flying === wanted) return `${name(wanted!)} are flying already, sir.`;
   showColours(us, show);
