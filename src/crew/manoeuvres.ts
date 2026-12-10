@@ -544,6 +544,14 @@ function keepHerQuiet(ship: ShipState, m: ManoeuvreState, twa: number, awa: numb
   // own angle on the starboard side, and that angle plus 180 on the larboard side.
   const shiver = s > 0 ? awa : awa + 180;
   const [lo, hi] = s > 0 ? [shiver - HEAD_YARD_FULL, shiver] : [shiver, shiver + HEAD_YARD_FULL];
+  // The spanker, hauled flat, holds her head up; in a brig it is her boom mainsail, her largest sail,
+  // far aft, and flat it holds her head to the wind with sternway (the user's UAT, 2026-12-10). So, as
+  // while her way comes off, coming up inside her mark it is spilled, and hauled flat again once she
+  // lies at her mark or further off.
+  if (!m.braking) {
+    if (off < -BRAKE_OFF && ship.trim.spanker.mode === "hold") trim(ship, ["spanker"], "luff");
+    else if (off >= 0 && ship.trim.spanker.mode === "luff") { ship.trim.spanker.mode = "hold"; ship.trim.spanker.brace = s * SPANKER_FLAT; }
+  }
   ship.trim.fore.mode = "hold";
   const rate = s * (HEAD_YARD_GAIN * off + HEAD_YARD_DAMP * fallingOff);
   ship.trim.fore.brace = Math.min(hi, Math.max(lo, ship.trim.fore.brace + rate * dt));
