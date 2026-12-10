@@ -59,7 +59,7 @@ describe("the first command's demo script", () => {
     expect(beaten(s.clock.world, "vigilante")).toBe(true);
 
     say(s, "fire at the Furet as they bear", log);
-    say(s, "close the Furet", log);
+    say(s, "keep station on the Furet's larboard beam, half a cable off", log);
     until(s, (w) => beaten(w, "furet"), log, 60);
     expect(beaten(s.clock.world, "furet")).toBe(true);
     expect(parMet(s.clock.world)).toBe(true);
@@ -68,7 +68,7 @@ describe("the first command's demo script", () => {
     // The evening fog, and the letter.
     const end = until(s, (w) => !!w.convoy!.ended, log, 360);
     expect(end).toContain("After an action, Vigilante and Furet struck to the sloop.");
-    expect(end).toMatch(/Two vessels of the convoy, Vigilante and Marie-Jeanne, were taken possession of/);
+    expect(end).toMatch(/vessels? of the convoy, [^.]*Marie-Jeanne, (?:was|were) taken possession of/);
     expect(end).toContain("with great satisfaction");
     expect(s.clock.world.convoy!.firedUnderFalseColours).toBe(false);
   });

@@ -27,7 +27,7 @@ between them for each thing to happen:
     fire at the Vigilante as they bear
     keep station on the Vigilante's larboard beam, half a cable off
     fire at the Furet as they bear           # once the Vigilante has struck
-    close the Furet
+    keep station on the Furet's larboard beam, half a cable off
 
 `status` shows the count and the daylight left; `help first-command` and
 `docs/player/first-command.md` give the rules. The god view writes under each French vessel what

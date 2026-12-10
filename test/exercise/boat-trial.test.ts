@@ -4,7 +4,7 @@
  * the boat, the station on the working-up board, and the orders and letters that name it.
  */
 import { describe, expect, it } from "vitest";
-import { CABLE } from "../../src/core/units.ts";
+import { CABLE, knots } from "../../src/core/units.ts";
 import { beginStation, createBoard, placeAtStation, trialInHand } from "../../src/exercise/board.ts";
 import { trialOrders, boardOrders } from "../../src/exercise/orders.ts";
 import { computePar, leadingOrders } from "../../src/exercise/par.ts";
@@ -109,10 +109,24 @@ describe("the trial: follow the cutter", () => {
     const w = createTrial("boat", 1);
     follow(w, () => lead(w).progress.led > 60);
     const boat = boatVessel(w)!;
-    // The ship is put down across her.
-    ours(w).ship.x = boat.ship.x;
-    ours(w).ship.y = boat.ship.y;
-    const ev = stepWorld(w);
+    // The ship is put down 40 m off her beam (her stem some 20 m ahead of that), heading for her with five knots on: a hard blow. (Put down
+    // on top of her, the touch is as soft as her way across the boat happens to be, and a touch no harder
+    // than firm is taken for meant while the master keeps his station on the boat.)
+    const me = ours(w).ship, across = (boat.ship.heading + 90) * (Math.PI / 180);
+    me.x = boat.ship.x - 40 * Math.sin(across);
+    me.y = boat.ship.y - 40 * Math.cos(across);
+    me.heading = (boat.ship.heading + 90) % 360;
+    // Each step until they touch, she is held at that speed and the boat still, so that the stem takes
+    // the boat square on her beam whatever the master and the boat's officer do meanwhile.
+    let ev: GameEvent[] = [];
+    for (let i = 0; i < 60 && !ev.some((e) => e.type === "ContactStarted"); i++) {
+      me.u = knots(5);
+      me.v = 0;
+      me.r = 0;
+      boat.ship.u = 0;
+      boat.ship.v = 0;
+      ev = stepWorld(w);
+    }
     const foul = ev.find((e) => e.type === "BoatFouled")!;
     expect(foul).toMatchObject({ significance: 3 });
     expect(describeEvent(foul, w)).toBe("Officer of the watch: We have run foul of our own cutter, sir!");

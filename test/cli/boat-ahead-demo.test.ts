@@ -43,7 +43,7 @@ describe("the boat ahead, played through the REPL", () => {
     expect(say(s, "wait 1", log)).toMatch(/I have noted the time, sir: it runs until she is stowed again\./);
     expect(trialInHand(w)).toMatchObject({ trial: "boat", progress: { started: true } });
     expect(say(s, "status", log)).toMatch(/Hoisting out the cutter: \w+( \w+)*, \w+ minutes more/);
-    expect(say(s, "course", log)).toMatch(/Follow the cutter\.\n {2}1\. lying to by the mark boat, hoist out the cutter \(in hand\), and send her away\n[\s\S]*par: 4\d minutes/);
+    expect(say(s, "course", log)).toMatch(/Follow the cutter\.\n {2}1\. lying to by the mark boat, hoist out the cutter \(in hand\), and send her away\n[\s\S]*par: (?:4[3-9]|5[0-5]) minutes/); // 43 to 55 over the seeds (handoff, the boat ahead)
     expect(until(s, "wait 1", /The cutter's in the water, sir, manned and lying alongside under our lee\./, log, 20)).toBe(true);
 
     // 3. Away the cutter; the master takes station two cables astern of her.

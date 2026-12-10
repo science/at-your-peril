@@ -285,6 +285,27 @@ same re-record.
     crew by role) lands.
 - **The letter** counts a vessel taken only once possession has been taken.
 
+**The user's UAT of the cutter today** (2026-12-10). Hoisted out with a good point of sail for the
+*Deux Frères*, the cutter sailed past her and on round a course of numbered turning points. Those
+are the follow-the-cutter exercise's legs from working up: a boat sent away has no other task yet.
+This section replaces that in this level:
+- **She goes to the vessel named,** and to nothing else. Sent away with no vessel named, the first
+  lieutenant asks which.
+- **The second prize waits for the ship's signal** (the user). Having put her first prize crew aboard,
+  the boat's officer lies by that prize and does not go on to the next until the sloop signals him
+  to. The flag signals to a boat are built (`recalling-the-boat.md`, `the-boat-ahead.md`); a new
+  signal, "take possession of the vessel indicated", is added beside the recall, with the order
+  "signal the cutter to take the Marie-Jeanne".
+- **Our colours first** (the user). A vessel that strikes has surrendered to a King's ship, and she
+  is taken possession of under the King's colours. So the *Pelican* must show her own colours before
+  the boat goes, or before she takes possession in any other way:
+  - When a vessel strikes to her under French colours, the first lieutenant says so at once and
+    offers to hoist ours: "The Deux Frères has struck to us, sir. We must show our own colours
+    before we take possession of her. Shall I hoist them?"
+  - An order to send the boat under French colours is answered the same way, as the warning shot
+    is (section 3).
+  - Until then, possession is not taken. The stand-in of lying by for a minute already obeys this.
+
 **A boat cannot catch a vessel under sail.** Sent to one that has not struck, the boat's officer
 lies off her and the first lieutenant says why.
 
