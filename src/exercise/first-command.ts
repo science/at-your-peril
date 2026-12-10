@@ -19,7 +19,7 @@ import { LUGGER } from "../ship/classes/lugger.ts";
 import type { ShipClass } from "../ship/types.ts";
 import { createCaptain, drawCharacter } from "../orders/captain.ts";
 import { seedFor } from "../orders/world.ts";
-import { createConvoy, type ConvoyVessel } from "../orders/convoy.ts";
+import { convoyCount, createConvoy, parMet, type ConvoyVessel } from "../orders/convoy.ts";
 import { issuePowder } from "../orders/guns.ts";
 import { createOfficers } from "../orders/officers.ts";
 import { estimateWeatherliness, issueOrder } from "../orders/orders.ts";
@@ -43,11 +43,15 @@ function at(deg: number, nm: number): { x: number; y: number } {
 
 interface Berth { id: string; cls: ShipClass; name: string; bearing: number; nm: number; heading: number; preset: string; speedKn: number }
 
-/** The French, laid out (the seed moves none of it yet: the plan's "the seed moves the details" is for E). */
+/**
+ * The French, laid out (the seed moves none of it yet: the plan's "the seed moves the details" is for E).
+ * The gun-brig lies to, gathering the convoy, with the lugger and Sainte-Anne by her; two merchants lie
+ * to where the gale left them; Jeune Adèle sails on to the eastward, for the fog.
+ */
 export const FRENCH: readonly Berth[] = [
-  { id: "vigilante", cls: GUN_BRIG, name: "Vigilante", bearing: 45, nm: 3.5, heading: 100, preset: "topsails", speedKn: 2 },
-  { id: "furet", cls: LUGGER, name: "Furet", bearing: 41, nm: 3.6, heading: 100, preset: "fore lug and mizzen", speedKn: 2 },
-  { id: "sainte-anne", cls: CHASSE_MAREE, name: "Sainte-Anne", bearing: 47, nm: 3.8, heading: 100, preset: "reefed lugs", speedKn: 2 },
+  { id: "vigilante", cls: GUN_BRIG, name: "Vigilante", bearing: 45, nm: 3.5, heading: 110, preset: "topsails", speedKn: 1 },
+  { id: "furet", cls: LUGGER, name: "Furet", bearing: 41, nm: 3.6, heading: 110, preset: "fore lug and mizzen", speedKn: 1 },
+  { id: "sainte-anne", cls: CHASSE_MAREE, name: "Sainte-Anne", bearing: 47, nm: 3.8, heading: 120, preset: "bare poles", speedKn: 0 },
   { id: "marie-jeanne", cls: CHASSE_MAREE, name: "Marie-Jeanne", bearing: 15, nm: 1.7, heading: 120, preset: "bare poles", speedKn: 0 },
   { id: "deux-freres", cls: CHASSE_MAREE, name: "Deux Frères", bearing: 68, nm: 1.9, heading: 120, preset: "bare poles", speedKn: 0 },
   { id: "jeune-adele", cls: CHASSE_MAREE, name: "Jeune Adèle", bearing: 78, nm: 5.5, heading: 95, preset: "plain sail", speedKn: 3 },
@@ -72,15 +76,14 @@ export function createFirstCommand(seed = 1): World {
       weatherliness: estimateWeatherliness(b.cls, b.cls.sailLadder[0]!, wind.kn) });
     v.nation = "french";
     showColours(v, "own");
-    issueOrder(world, { kind: "steer", heading: b.heading }, v);
     const escort = b.cls === GUN_BRIG || b.cls === LUGGER;
+    issueOrder(world, escort ? { kind: "heave-to" } : { kind: "steer", heading: b.heading }, v);
     if (escort) {
       const character = drawCharacter(new Rng(seedFor(world.rng, `${b.id}:character`)));
       v.officer = createCaptain(ours(world).id, { temperament: b.cls === GUN_BRIG ? "eager" : "careful", believes: "unknown", fighting: false, character });
     }
     vessels.push(escort ? { id: b.id, role: "escort", believes: "friend" }
-      : { id: b.id, role: "merchant", believes: "friend", state: b.id === "sainte-anne" ? "in-company" : b.speedKn === 0 ? "lying-to" : "running",
-        ...(b.id === "sainte-anne" ? { follows: "vigilante" } : {}) });
+      : { id: b.id, role: "merchant", believes: "friend", state: b.speedKn === 0 ? "lying-to" : "in-company" });
   }
   // The lugger's mainmast sprung in the gale: she cannot set her main lug or its topsail (the plan's pushback 2).
   const furet = world.ships.find((v) => v.id === "furet")!;
@@ -88,4 +91,58 @@ export function createFirstCommand(seed = 1): World {
   world.convoy = createConvoy(vessels, FOG_BANK, DAY_LENGTH);
   world.officers = createOfficers(world);
   return world;
+}
+
+const NUMBER_WORDS = ["no", "one", "two", "three", "four", "five", "six"];
+const count = (n: number, one: string, many = `${one}s`) => `${NUMBER_WORDS[n] ?? n} ${n === 1 ? one : many}`;
+const listed = (xs: string[]) => (xs.length <= 1 ? xs.join("") : `${xs.slice(0, -1).join(", ")} and ${xs.at(-1)}`);
+
+export type FirstCommandVerdict = "superseded" | "par" | "some" | "nothing";
+
+/** How the day went, for the letter and the career: par (the user's) is both escorts beaten and a merchant taken. */
+export function firstCommandVerdict(w: World): FirstCommandVerdict {
+  const c = w.convoy!;
+  if (c.firedUnderFalseColours) return "superseded";
+  if (parMet(w)) return "par";
+  const n = convoyCount(w);
+  return n.escortsBeaten + n.taken > 0 ? "some" : "nothing";
+}
+
+/**
+ * The day's end: the captain's letter to the admiral, as his clerk wrote it from the log, and the
+ * admiral's answer. Said once, when the convoy step ends (orders/convoy.ts, ConvoyEnded).
+ */
+export function firstCommandReport(w: World): string[] {
+  const c = w.convoy!;
+  const named = (pred: (x: ConvoyVessel) => boolean) =>
+    c.vessels.filter(pred).map((x) => w.ships.find((v) => v.id === x.id)?.ship.name ?? x.id);
+  const beaten = named((x) => x.role === "escort" && !!w.ships.find((v) => v.id === x.id)?.rulings?.beaten);
+  const taken = named((x) => x.state === "taken"), struck = named((x) => x.state === "struck"), escaped = named((x) => x.state === "escaped");
+  const lines: string[] = [c.ended === "fog" ? "The evening fog comes down over the sea, and the day is done." : "The work of the day is done."];
+  lines.push("", "Your letter to Admiral Sir Edmund Carrow, as your clerk wrote it from the log:", "");
+  const p: string[] = ["Sir, I have the honour to acquaint you that His Majesty's sloop under my command, at daybreak this morning, the fog breaking, fell in with a French convoy scattered by the late gale."];
+  if (beaten.length) p.push(`After an action, ${listed(beaten)} struck to the sloop.`);
+  if (taken.length) p.push(`${count(taken.length, "vessel")} of the convoy, ${listed(taken)}, ${taken.length === 1 ? "was" : "were"} taken possession of and sent in under a prize crew.`);
+  if (struck.length) p.push(`${listed(struck)} struck, but made off in the fog before ${struck.length === 1 ? "she" : "they"} could be taken possession of.`);
+  if (escaped.length) p.push(`${listed(escaped)} escaped into the fog.`);
+  if (!beaten.length && !taken.length) p.push("I regret that I was unable to bring any of them to action, or to take possession of any.");
+  if (c.firedUnderFalseColours) p.push("I must also acquaint you that the sloop's guns were fired while French colours were flying.");
+  p.push("I have the honour to be, Sir, your most obedient humble servant.");
+  for (const x of p) lines.push(`  ${x}`);
+  lines.push("");
+  switch (firstCommandVerdict(w)) {
+    case "superseded":
+      lines.push("The Admiral's answer: you are superseded in the command, and are to strike your pennant and come ashore. To fire under false colours is a thing the service will not forgive, whatever else was done. (The career ends here; a new one may be begun.)");
+      break;
+    case "par":
+      lines.push("The Admiral's answer: he has read your letter with great satisfaction, and sends it to the Admiralty for the Gazette. A creditable first command.");
+      break;
+    case "some":
+      lines.push("The Admiral's answer: he notes your letter. Something has been done; but a convoy scattered and its escort crippled offered more.");
+      break;
+    case "nothing":
+      lines.push("The Admiral's answer: he has read your letter, and is disappointed. A French convoy lay scattered before you in daylight.");
+      break;
+  }
+  return lines;
 }

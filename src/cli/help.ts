@@ -891,6 +891,44 @@ ${more("gunnery.md")}`,
     examples: { commands: ["course", "status"] },
   },
   {
+    id: "first-command", title: "The first command", aliases: ["convoy", "pelican", "career", "prize", "prizes", "merchant"],
+    summary: "1796: HMS Pelican, brig-sloop, and a French convoy scattered by a gale",
+    guide: "first-command.md",
+    body: `THE FIRST COMMAND
+
+Your first command, in its first playable form:
+  npm start first-command
+HMS Pelican, brig-sloop, sixteen 32-pounder carronades, steering north at daybreak in light
+airs, the fog breaking up. A French convoy lies scattered over the sea: the gun-brig Vigilante,
+gathering it, with the armed lugger Furet (her mainmast sprung) and Sainte-Anne; Marie-Jeanne
+and Deux Frères lying to where the gale left them; Jeune Adèle far off to the east.
+
+What the French make of you (help colours for the orders):
+  - Under your own colours they know you within two miles; under none, within a mile.
+  - Under French colours they take you for a friend: an escort's officers see through you within
+    three cables, a merchant's master only within hail. A merchant to windward runs down to you.
+  - A gun fired is heard five miles off, under any colours.
+  - An escort that knows you clears for action and fights. A merchant runs for the fog to the
+    east-north-east, unless she is within two cables of your guns, when she strikes.
+
+Prizes: a merchant also strikes to a shot falling close by her. Struck, she is yours once you
+lie by her within a cable, the way off, for a minute (the boat is not yet drawn). An escort
+strikes when she is ruled beaten, as in the sham fight.
+
+  fire at the Vigilante as they bear      names the vessel the guns are laid on
+  status                                  the colours flying
+
+Under French colours, ordered to fire, the first lieutenant asks to hoist your own first: yes
+hoists them and fires; no fires under the French colours. To fire under false colours is
+perfidy: the Admiral will supersede you whatever else is done.
+
+The day ends when both escorts have struck and every merchant is taken or gone, or when the
+evening fog comes down six hours on. Your clerk's letter to the Admiral is read, with his answer.
+Par is both escorts beaten and one merchant taken.
+${more("first-command.md")}`,
+    examples: { orders: ["hoist French colours", "close the Marie-Jeanne", "fire at the Vigilante as they bear"], commands: ["status"] },
+  },
+  {
     id: "working-up", title: "Working up", aliases: ["board", "begin", "abandon", "stations", "exercises", "work"],
     summary: "every trial on one sea, in the order you choose: begin, give up, the day's results",
     guide: "working-up.md",

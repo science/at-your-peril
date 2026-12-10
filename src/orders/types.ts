@@ -3,6 +3,7 @@ import type { Hand } from "../core/marks.ts";
 import type { SailWork } from "../ship/groups.ts";
 import type { TrimGroupId } from "../ship/types.ts";
 import type { GunSide } from "../ship/guns.ts";
+import type { ColoursOrder } from "./colours.ts";
 import type { StationAt, StationMode } from "../crew/station.ts";
 
 export type OrderSpec =
@@ -92,6 +93,11 @@ export type OrderSpec =
    * "cease firing" is an order on deck (cli/deck.ts).
    */
   | { kind: "cease-fire" }
+  /**
+   * Show these colours, done at once (orders/colours.ts), and then fire as ordered: the first lieutenant's
+   * offer when the captain orders fire under false colours (the-first-command.md, "False colours").
+   */
+  | { kind: "colours"; show: ColoursOrder; then?: { how: "as-they-bear" | "broadside"; side?: GunSide } }
   /**
    * When the hands hook on to a boat being hoisted in (crew/boats.ts, BoatWork.hookOn): once the way is off
    * the ship, or at once. Done as said, alongside the orders in force: the first lieutenant's question

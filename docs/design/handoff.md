@@ -385,6 +385,32 @@ be quicker. Not tried.
 
 ## Log (newest first)
 
+- **Built 2026-12-10 (the first command: a first playable form, `npm start first-command`;
+  phase 2 work begun on the user's overnight direction, ahead of the plan's UAT gate):**
+  - The world: `createFirstCommand(seed)` in `src/exercise/first-command.ts` (`FRENCH`, the
+    layout; `FOG_BANK`; `DAY_LENGTH`, six hours), registered in `SCENARIOS` with the new kind
+    `career` (menu heading "The career", `src/cli/levels.ts`). The day's verdict and the captain's
+    letter: `firstCommandVerdict`, `firstCommandReport`, printed by the session on `ConvoyEnded`.
+  - The convoy: `src/orders/convoy.ts`, `World.convoy`, `stepConvoy` called in `stepWorld` after
+    the exercise. Coded belief by range and colours (constants at the top), merchants' states
+    (`lying-to`, `in-company`, `closing`, `running`, `struck`, `taken`, `escaped`), possession by
+    lying by (the boat stood in), `convoyCount`, `parMet`. Events `EscortAlerted`,
+    `MerchantCloses`, `MerchantRuns`, `MerchantStruck`, `PrizeTaken`, `MerchantEscaped`,
+    `FiredUnderFalseColours`, `ConvoyEnded` (words in `src/present/text.ts`, speakers in
+    `src/present/speaker.ts`).
+  - False colours: OrderSpec `{ kind: "colours"; show; then? }` (`src/orders/types.ts`, carried
+    out in `src/orders/orders.ts`); finding `false-colours` (first lieutenant) and
+    `offerOwnColours` in `src/orders/officers.ts`, asked from `fireAnswer` in `src/cli/deck.ts`.
+  - Out of a trial, a fire order naming a vessel lays the guns on her (`fireAnswer`); with none
+    laid and none named he asks which. `engaged()` (`src/orders/quarters.ts`) returns the
+    nearest convoy escort that knows us and is not beaten.
+  - The normaliser strips accents (`src/command/normalise.ts`); `readMakeOf` matches the watch's
+    names normalised, so "Deux Freres" and "Marie-Jeanne" are understood.
+  - Help topic `first-command`; `docs/player/first-command.md`. Tests:
+    `test/orders/convoy.test.ts`, `test/cli/first-command.test.ts`.
+  - **Found:** written ahead of its tests (they were added after, never seen red); the stand-ins,
+    open questions and issues are in `docs/review/first-command-overnight.md`.
+
 - **Built 2026-12-10 (the first command, phase 1 step 9: colours as ship state):**
   `src/orders/colours.ts` (`Nation`, `nationOf`, `colours`, `falseColours`, `showColours`);
   `Vessel.nation` and `Vessel.colours` (`src/orders/world.ts`). Deck intent `{ kind: "colours", show }`

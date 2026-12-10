@@ -57,11 +57,12 @@ describe("help in the game", () => {
 });
 
 describe("the help's examples work", () => {
-  it("every example order is understood offline, in a sea trial with its marks (boarding and keeping station: in the hoy trial)", () => {
+  it("every example order is understood offline, in a sea trial with its marks (boarding and keeping station: in the hoy trial; the first command: in its own level)", () => {
     const world = trial().clock.world;
     const hoy = createSession(SCENARIOS.hoy!.create(1, { par: false }), { scenario: "hoy", seed: 1 }).clock.world;
+    const convoy = createSession(SCENARIOS["first-command"]!.create(1), { scenario: "first-command", seed: 1 }).clock.world;
     for (const t of HELP_TOPICS) for (const e of t.examples.orders ?? []) {
-      const it = interpretOffline(e, contextFor(t.id === "boarding" || t.id === "station" ? hoy : world));
+      const it = interpretOffline(e, contextFor(t.id === "boarding" || t.id === "station" ? hoy : t.id === "first-command" ? convoy : world));
       expect(it.unresolved, `${t.id}: "${e}"`).toBe(false);
       expect(it.reply.kind, `${t.id}: "${e}"`).toBe("directive");
     }
@@ -121,7 +122,11 @@ describe("the player guide", () => {
 
   it("the trials page names every sea trial scenario", () => {
     const text = readFileSync(join(PLAYER, "sea-trials.md"), "utf8");
-    for (const name of Object.keys(SCENARIOS).filter((n) => SCENARIOS[n]!.kind !== "sailing")) expect(text, name).toContain(`npm start ${name}`);
+    for (const name of Object.keys(SCENARIOS).filter((n) => SCENARIOS[n]!.kind === "trial" || SCENARIOS[n]!.kind === "working-up")) expect(text, name).toContain(`npm start ${name}`);
+  });
+
+  it("the first command's page names its level", () => {
+    expect(readFileSync(join(PLAYER, "first-command.md"), "utf8")).toContain("npm start first-command");
   });
 
   it("getting started and the sails page name the sail drill", () => {

@@ -3,6 +3,23 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-10 (the first command: a first playable form overnight)
+
+The user, going away for the night: "try to work through as much of this scenario-level as you can
+overnight ... Maybe you'll have something playable by tomorrow!" The plan gates phase 2 (the
+convoy, belief, boats, prizes) on the UAT's fixes; this is read as leave to build a first form of
+it now, with every stand-in said, and nothing in the plan closed by it.
+
+- **A first form, not the plan's phase 2.** Belief is coded by range and colours; possession is
+  lying by for a minute (no boat); damage is the umpires' rulings. Each is replaced by its plan step
+  when that is built. The open questions are in `docs/review/first-command-overnight.md`.
+- **The first lieutenant asks before the guns fire under false colours,** rather than the game
+  refusing the order or firing silently: the period required a ship to hoist her own colours before
+  firing, and an officer would say so. Told no, he fires; it is remembered, and the captain is
+  superseded at the day's end (the plan: firing under false colours ends the career).
+- **A fire order naming a vessel lays the guns on her, out of a trial.** In a trial the orders name
+  the target and a different one is refused, as before.
+
 ## 2026-12-09 (the captain's view brought forward: the user's direction and five answers)
 
 The user asked whether the playable view should move up the roadmap: he does UAT in the god view,

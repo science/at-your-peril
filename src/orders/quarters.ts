@@ -58,6 +58,14 @@ export function engaged(world: World, v: Vessel = ours(world)): string | null {
   const ex = world.exercise;
   if (ex?.kind === "mark" && !ex.progress.finished) return ex.mark.target; // the mark is engaged until the last shot falls
   if (ex?.kind === "engage" && !ex.progress.finished && !ex.result) return ex.engage.enemy;
+  // The first command (orders/convoy.ts): the nearest escort that knows us an enemy and has not struck.
+  const c = world.convoy;
+  if (c && !c.ended) {
+    const foes = c.vessels.filter((x) => x.role === "escort" && x.believes === "enemy")
+      .map((x) => world.ships.find((s) => s.id === x.id)).filter((s): s is Vessel => !!s && !s.rulings?.beaten)
+      .sort((a, b) => Math.hypot(a.ship.x - v.ship.x, a.ship.y - v.ship.y) - Math.hypot(b.ship.x - v.ship.x, b.ship.y - v.ship.y));
+    if (foes[0]) return foes[0].id;
+  }
   return ex?.kind === "board" && !ex.progress.taken ? ex.boarding.vessel : null;
 }
 

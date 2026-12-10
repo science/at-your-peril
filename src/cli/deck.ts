@@ -12,13 +12,13 @@ import { boardersAway, castOff, grapple, type DeckAnswer } from "../orders/grapn
 import type { World } from "../orders/world.ts";
 import type { DeckIntent } from "../orders/directive.ts";
 import { atQuarters, beatRetreat, beatToQuarters, clearedForAction, clearingLeft, type QuartersAnswer } from "../orders/quarters.ts";
-import { askAback, askHookOn, offerRecall, offerRoundTo, offerQuarters, offerQuartersToFire, offerRunOut, wayAtRecall } from "../orders/officers.ts";
+import { askAback, askHookOn, offerOwnColours, offerRecall, offerRoundTo, offerQuarters, offerQuartersToFire, offerRunOut, wayAtRecall } from "../orders/officers.ts";
 import { OWN_BOAT } from "../orders/compile.ts";
 import { boatAlongside, boatInPlace, boatName, hoistIn, hoistOut, type HoistAnswer } from "../orders/boats.ts";
 import { awayBoat, officerOf, recallBoat } from "../orders/boat-officer.ts";
 import { answerOrder, askRepeat } from "../orders/signals.ts";
 import { castLoose, loadWith, reloadFresh, runOut, secureGuns, type GunsAnswer } from "../orders/guns.ts";
-import { aimAt, ceaseFiring, fireAsTheyBear, fireBroadside, gunTarget, type FireAnswer } from "../orders/firing.ts";
+import { aimAt, ceaseFiring, fireAsTheyBear, fireBroadside, gunTarget, setGunTarget, type FireAnswer } from "../orders/firing.ts";
 import type { Aim } from "../crew/laying.ts";
 import { SHOT_NAMES, type GunSide, type ShotKind } from "../ship/guns.ts";
 import { countWords } from "../present/view.ts";
@@ -250,9 +250,17 @@ function freshAnswer(world: World, side?: GunSide): string[] {
 
 /** The answer to "fire as they bear" or "fire a broadside"; with a target named, it must be the one the guns are laid on. */
 function fireAnswer(world: World, how: "as-they-bear" | "broadside", side?: GunSide, target?: string): string[] {
+  // Out of a trial (whose orders name the target), a vessel named is the one the guns are laid on (the-first-command.md).
+  const named = target && !world.exercise ? trackedVessel(world, target) : null;
+  if (named && target) setGunTarget(world, target);
   const laid = target ? gunTarget(world) : null;
   if (target && laid && laid.id !== target) return [`We're laid on ${laid.name}, sir.`];
   if (target && !laid) return [`The guns have no orders to engage ${trackedVessel(world, target)?.name ?? world.objects.find((o) => o.id === target)?.name ?? "her"}, sir.`];
+  // Under false colours the first lieutenant asks first (the-first-command.md, "False colours").
+  const us = ours(world), flying = colours(us);
+  if (flying !== null && flying !== nationOf(us) && offerOwnColours(world, flying, { how, ...(side ? { side } : {}) })) {
+    return [inquiryWords(world.officers.inquiry!, world)];
+  }
   const r: FireAnswer = how === "broadside" ? fireBroadside(world, side) : fireAsTheyBear(world);
   if (r.ok) {
     if (how === "broadside") return [side ? `Fire the ${side} broadside, aye aye, sir!` : "Fire a broadside, aye aye, sir!"];
@@ -266,7 +274,7 @@ function fireAnswer(world: World, how: "as-they-bear" | "broadside", side?: GunS
       offerRunOut(world, r.side, how);
       return [`The guns are not run out, sir. Shall I run out the ${r.side} guns?`];
     case "clearing": return [`We're not cleared for action yet, sir: ${clearingWords(world)} more.`];
-    case "no target": return ["There's nothing to fire at, sir."];
+    case "no target": return [!world.exercise && Object.keys(vesselNames(world)).length ? "At which vessel, sir? Name her, and the guns will be laid on her." : "There's nothing to fire at, sir."];
     case "none run out": return [`The ${r.side} guns aren't loaded and run out, sir.`];
     case "none bear": return [`No gun of the ${r.side} side bears on her, sir.`];
   }

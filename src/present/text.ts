@@ -357,6 +357,17 @@ function eventWords(e: GameEvent, world: World): string | null {
     case "PowderOut": return Number(d.inGuns ?? 0) > 0
       ? `That's the last of the powder served out, sir: ${countWords(Number(d.inGuns))} guns have a round in them still.`
       : `The powder's all gone, sir: the gunner has no more ${d.blank ? "blank" : "filled"} cartridges.`;
+    case "EscortAlerted": {
+      const why = d.why === "colours" ? "She has made out our colours." : d.why === "a gun" ? "She heard our guns." : "She has seen what we are.";
+      return `${d.name} has hoisted her colours and is clearing for action, sir. ${why}`;
+    }
+    case "MerchantCloses": return `${d.name} has made sail and is standing towards us, sir. She takes us for a friend.`;
+    case "MerchantRuns": return `${d.name} has made all sail and is running, sir.${d.why === "seen through" ? " She has seen what we are." : d.why === "colours" ? " She has made out our colours." : ""}`;
+    case "MerchantEscaped": return `We've lost ${d.name}, sir: she's away into the fog.`;
+    case "MerchantStruck": return `${d.name} has struck, sir! Lie by her, within a cable and the way off, and I'll send a boat to take possession.`;
+    case "PrizeTaken": return `${d.name} is ours, sir: the prize crew is aboard her.`;
+    case "FiredUnderFalseColours": return "We have fired under French colours, sir. It will be known; there's no undoing it.";
+    case "ConvoyEnded": return null; // the session closes the day (cli/session.ts)
     case "GunsFiredOut": return `The ${d.side} guns are out of powder, sir: each has fired its last round.${Number(d.inOther) > 0 ? ` The ${d.other} guns have ${countWords(Number(d.inOther))} round${Number(d.inOther) === 1 ? "" : "s"} in them still.` : ""}`;
     case "PortsAwash": return `The ${d.side} ports are under at every roll, sir: we cannot open them. ${cap(countWords(Number(d.guns)))} guns of the ${d.side} battery are in.`;
     case "BoatStage": case "BoatInWater": case "BoatOutOfWater": return null; // for the log; `status` names the stage
@@ -570,7 +581,7 @@ export const FINDING_NAMES: Record<FindingKind, string> = {
   "board-done": "every exercise performed", "next-station": "the next station",
   "shaking-canvas": "canvas shaking itself to pieces", "flogging-in-gear": "canvas flogging in its gear",
   "coming-up-hard": "coming up on her too fast", "to-quarters": "beating to quarters", "stand-down": "beating the retreat",
-  "run-out": "running out the guns", "allowance-fired": "the shot allowed fired", "rake-coming": "being raked", "heel-against": "the heel against the guns",
+  "run-out": "running out the guns", "allowance-fired": "the shot allowed fired", "false-colours": "firing under false colours", "rake-coming": "being raked", "heel-against": "the heel against the guns",
   "signal-unread": "a signal he cannot read", "signals-blind": "lying where her signals cannot be read",
   "recall-unanswered": "the recall unanswered",
   "will-miss-stays": "a tack she will not stay through", "in-irons": "lying in irons",
@@ -653,6 +664,7 @@ function asks(p: OrderSpec | null | undefined, f: Record<string, string>, role: 
     case "quarters": return q(p.beat === "to" ? "Shall I beat to quarters" : "Shall I beat the retreat");
     case "guns": return [`Shall I run out the ${p.side} guns?`, `Shall I run out the ${p.side} guns?`];
     case "cease-fire": return ["Shall I cease firing?", "Shall I cease firing?"];
+    case "colours": return ["Shall I hoist our own colours first?", "Shall I hoist our own colours first?"];
     case "hook-on": return ["Shall I wait until the way is off her?", "Shall I wait until the way is off her?"];
     case "recall-boat": { const ask = f.hail === "yes" ? "Shall I hail her alongside?" : "Shall I make her recall?"; return [ask, ask]; }
     case "back-sails": {
@@ -763,6 +775,8 @@ export function inquiryWords(q: Pick<Inquiry, "kind" | "facts"> & { proposal?: O
       return end(`We shall be closing ${f.name ?? "her"}, sir.`);
     case "run-out":
       return end("The guns are not run out, sir.");
+    case "false-colours":
+      return end(`We're under ${f.colours ?? "false"} colours, sir. To fire under them is a ruse no court will pardon.`);
     case "allowance-fired":
       return end(`That's the ${countWords(Number(f.shot))} shot allowed fired, sir: no more will be counted.`);
     case "stand-down":

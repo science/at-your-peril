@@ -43,6 +43,7 @@ import type { World } from "./world.ts";
 import { ours } from "./world.ts";
 import { atQuarters } from "./quarters.ts";
 import { wantedOut } from "./firing.ts";
+import { NATION_NAMES, type Nation } from "./colours.ts";
 import type { GunSide } from "../ship/guns.ts";
 
 /** The kinds of finding, who speaks of each and what is at stake in it: one table, findings.ts. */
@@ -175,6 +176,8 @@ export interface Officers {
   conditionsAt: number;
   /** When the captain last ordered a sail plan: under the same conditions it is his choice. */
   captainSailAt: number;
+  /** When the first lieutenant last asked whether to hoist our own colours before firing (the-first-command.md): told no, he fires. */
+  coloursAskedAt?: number;
   /** The course he last saw her steered on (deg true), and its point of sail; the mean wind's direction then. */
   course: number;
   windDir: number;
@@ -539,6 +542,26 @@ export function offerRunOut(world: World, side: GunSide, then: "as-they-bear" | 
     ...ofKind("run-out"), facts: { side }, proposal: { kind: "guns", work: "run-out", side, then },
     at: world.t, matter: "fire with none run out", offered: true,
   };
+}
+
+/** Asked once, he does not ask again for this long (s): the captain knows what colours fly. */
+export const COLOURS_ASK_AGAIN = 600;
+
+/**
+ * The captain ordered fire under false colours (the-first-command.md, "False colours"): the first
+ * lieutenant asks whether to hoist our own first. Yes hoists them and fires; no fires under the
+ * colours flying. Asked within COLOURS_ASK_AGAIN, he does not ask: returns false and the guns fire.
+ */
+export function offerOwnColours(world: World, flying: string, then: { how: "as-they-bear" | "broadside"; side?: GunSide }): boolean {
+  const o = world.officers;
+  if (o.coloursAskedAt !== undefined && world.t - o.coloursAskedAt < COLOURS_ASK_AGAIN) return false;
+  o.coloursAskedAt = world.t;
+  const show = flying as Nation;
+  o.inquiry = {
+    ...ofKind("false-colours"), facts: { colours: NATION_NAMES[show] }, proposal: { kind: "colours", show: "own", then },
+    orders: [{ kind: "colours", show, then }], at: world.t, matter: "fire under false colours", offered: true,
+  };
+  return true;
 }
 
 /** The captain ordered fire before beating to quarters: the first lieutenant offers to beat to quarters. */

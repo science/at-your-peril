@@ -28,6 +28,7 @@ import { helpFor } from "./help.ts";
 import { allowedWords, bearingFrom, boardOrders, distanceWords as distanceInWords, stationPoint, trialOrders } from "../exercise/orders.ts";
 import { abandonTrial, allPartsDone, beginStation, createBoard, endDay, findStation, PARTS, progressNow, trialInHand } from "../exercise/board.ts";
 import { bestResult, type NotDone } from "../exercise/result.ts";
+import { firstCommandReport } from "../exercise/first-command.ts";
 import { accomplishedTasks, type Letter, type Progress } from "../exercise/progress.ts";
 import { beaufortForce } from "../weather/beaufort.ts";
 import { planSailArea, presetArea, resolvePreset, setSailArea } from "../ship/ship.ts";
@@ -143,6 +144,7 @@ function attach(s: Session, clock: Clock): void {
 function onEvent(s: Session, e: GameEvent): void {
   const text = describeEvent(e, s.clock.world);
   if (text) s.pending.push(`[${shipsTime(e.t).slice(0, 5)}] ${text}`);
+  if (e.type === "ConvoyEnded") s.pending.push("", ...firstCommandReport(s.clock.world), "", "(The level is over: quit to leave it, or sail on as you please.)");
   if (e.type === "DayEnded") s.pending.push(`[${shipsTime(e.t).slice(0, 5)}] Master: The rendezvous, sir. We're come to the end of the day.`, ...closeOfDay(s));
 }
 
@@ -863,6 +865,7 @@ function acknowledge(spec: OrderSpec, world: World, canvas: number): string {
     case "hook-on": return spec.when === "now" ? "Hook on at once, aye aye, sir." : "Aye aye, sir: we'll hook on when the way is off her.";
     case "recall-boat": return "Aye aye, sir.";
     case "cease-fire": return "Cease firing, aye aye, sir.";
+    case "colours": return !spec.then ? "Aye aye, sir." : spec.show === "own" ? "Hoist our colours! Aye aye, sir, and fire as you ordered." : "Aye aye, sir. Fire!";
     case "under-way": return underWayReply(world);
     case "back-sails": return spec.when === "now" ? "Aback at once, aye aye, sir." : spec.when === "shiver" ? "Aye aye, sir: shivering." : `Aye aye, sir: ${spec.name} first.`;
     case "guns": {

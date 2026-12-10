@@ -54,15 +54,106 @@ gathered at the end, each with what was done meanwhile so nothing waits on them.
   session's was a question, an existing kind), the parser's coverage test now has a list of kinds
   waiting for the run, each checked against the queue.
 
+### 3. The career save and the narrative pages (phase 1, step 10, in part)
+
+- `src/exercise/career.ts`: the career save, in `saves/<name>.career.json` (`careerStore` in
+  `src/cli/saves.ts`), with a version and a migration like the other saves. It holds the
+  captain's name, rank and seniority, his ship, her people, money, the Gazette, stains, patrons and
+  a record of deeds. Not yet written to by any level.
+- The *Pelican*'s people, all invented: Mr Robert Ashby (first lieutenant, Devon), Mr Henry Lisle
+  (second lieutenant, speaks French), Mr Josiah Penhallow (master, Cornish, knows the Breton
+  shore), Mr Alexander Rennie (surgeon), Mr Samuel Grigg (purser), Mr Abel Coombe (boatswain), Mr
+  Walter Tilley (gunner) and Joseph Brand (the captain's coxswain, who follows him from ship to
+  ship, as the user chose).
+- `src/exercise/intro.ts`: four pages before the level (the commission, joining her, the orders
+  from Admiral Sir Edmund Carrow, and the gale, the calm and the fog), ending on the lookout's
+  hail. **Not yet shown:** the pager in `src/cli/main.ts` that asks the name, writes the career
+  and turns the pages is the next step. The level starts straight into the fight for now.
+
+### 4. The level itself, playable: `npm start first-command`
+
+**This is phase 2 work, begun on the user's overnight direction.** The plan puts phase 2 after
+the UAT's fixes. What is built is a first form, with several stand-ins said plainly below, so
+that there is something to play and react to; nothing here closes a decision in the plan.
+
+- **The world** (`src/exercise/first-command.ts`): the *Pelican* steering north at 2½ knots at
+  daybreak, light airs from the south-south-west (force 2) freshening to force 3 over the morning,
+  an old sea of 1.6 m. The French as the user laid them out: the gun-brig *Vigilante* and the
+  lugger *Furet* (main lug and its topsail lost: the sprung mainmast) lying to 3½ miles
+  north-east with *Sainte-Anne*; *Marie-Jeanne* and *Deux Frères* lying to within two miles;
+  *Jeune Adèle* sailing east, 5½ miles off. Every French vessel flies French colours. A new
+  menu heading, "The career", holds the level (scenario kind `career`).
+- **Belief** (`src/orders/convoy.ts`), coded and simple: own colours made out at 2 miles; none,
+  at a mile; under French colours an escort sees through at 3 cables and a merchant at 1½ (within
+  hail); a gun heard at 5 miles. An escort that knows us beats to quarters, draws powder, and her
+  coded captain (the *Circe*'s, `captain.ts`) fights. A merchant runs for a fog bank 8 miles
+  east-north-east, or strikes if she is found out within 2 cables, overhauled within 2 cables, or
+  a shot of ours falls within 1½ cables of her. A merchant that takes us for a friend and lies to
+  windward of us closes us by the master's own "close her" order; to leeward she waits.
+- **Prizes:** a struck merchant is taken after the sloop has lain within a cable of her, with
+  under 2 knots of way, for a minute. The boat is not drawn (stand-in for steps B and P).
+- **False colours:** ordered to fire under French colours, the first lieutenant asks "Shall I
+  hoist our own colours first?" Yes hoists them and fires; no fires under the French colours (a
+  new `colours` order with an optional fire to follow, and a new finding `false-colours`). He asks
+  once in ten minutes. A gun fired under false colours is remembered; the day ends with the
+  captain superseded.
+- **Laying the guns on a vessel** out of a trial: `fire at the Vigilante as they bear` now lays
+  the guns on her. (In every trial the orders still name the target, as before.) With nothing
+  laid and nothing named, the first lieutenant asks which vessel.
+- **The fight** is the sham fight's machinery on real shot: the coded captain, the guns, and the
+  umpires' rulings as the damage. `engaged()` now knows the convoy's escorts, so the first
+  lieutenant no longer offers to beat the retreat mid-fight.
+- **The end:** when both escorts are beaten and every merchant taken or gone, or when the fog
+  comes down six hours on. Whatever is neither taken nor struck is lost in it. The captain's
+  letter to the admiral is read out, from the log, and the admiral's answer by a verdict:
+  superseded, par (both escorts beaten and one merchant taken: creditable, for the Gazette), some,
+  or nothing (disappointed).
+- **French names without accents:** "Deux Freres" and "Marie-Jeanne" are understood (the
+  normaliser strips accents; the watch's names are matched normalised).
+- **Played through** (`play.ts` and a scripted driver): the ruse takes *Marie-Jeanne* in about
+  an hour; *Deux Frères* comes down to the sloop and strikes; hoisting our colours at 8 cables
+  alerts both escorts, and the gun-brig fights, raking the sloop when the master chases her from
+  astern. Tests: `test/orders/convoy.test.ts` (16) and `test/cli/first-command.test.ts` (5).
+- **Not test-first.** The convoy and the level were written ahead of their tests to get to a
+  playable state overnight; the tests were written after, against the behaviour played through.
+  They pass, but they were never seen red.
+
 ## Questions for the user
 
 1. **The gun-brig's guns.** Twelve French long 6-pounders (what is built), or no. 93's own ten
    4-pounders? The 4-pounders make her weaker at range, and the "harder fight" of the dilemma (the
    escorts keeping their distance and using their long guns) weaker with it. The 6s keep it a real
    threat. The lugger's eight long 6s are unchanged.
+2. **How close is "seen through"?** An escort's officers at 3 cables, a merchant's master at 1½,
+   under French colours. At 4 cables for both (my first figure) every merchant ran before the
+   sloop was close enough to make her strike, and the ruse never paid. These want the captain's
+   view's sight (CV) when it lands: what each master can make out of her build and sail.
+3. **Merchants to windward close; to leeward they wait.** I judged that a merchant master would
+   run down to a friend but not beat up to one. With the user's layout (the sloop south, the wind
+   from the south) every merchant is to leeward, so they all wait, and the sloop must go to them.
+   Is that the game you want, or should they come to her?
+4. **The escorts lie to.** First they steered east at 2 knots, as laid out, and were out of sight
+   of the deck within the hour. Now they lie to, "gathering the convoy". Should they instead work
+   towards the stragglers, or wait for them to come down?
+5. **"No" to the false-colours question fires at once,** under the French colours. The other
+   reading is "no, don't hoist them, and don't fire". Which?
+6. **The umpire speaks in a real fight** ("Umpire: Our foremast ruled wounded"). The plan's G1
+   (real damage) replaces the rulings; until then, should these lines be the gunner's and the
+   carpenter's, without "ruled"?
+7. **Par:** both escorts beaten and one merchant taken (as you wrote). The sloop's carronades
+   against the gun-brig's long sixes make the escorts hard: in my plays the gun-brig hurt the
+   sloop more than she was hurt. Keep par there, or start at "one escort and one merchant"?
 
 ## Issues found
 
+- **The master's sail when closing a vessel lying still** goes "all sail" then "plain sail, not
+  to overrun her" a minute apart, and closes at about two knots: 1.7 miles in nearly an hour in
+  force 2. From the con's code, not the convoy's.
+- **"Yes" to the false-colours question when not at quarters** hoists the colours and then the
+  fire order fails silently, where the ordinary fire order would say "We're not at quarters, sir."
+- **Golden not checked** for the existing levels: this worktree had no baseline saved before the
+  work. The changes that could reach them (the accent-stripping normaliser, `engaged()`, fire
+  naming a vessel) touch only what has no English or trial form, and the full suite passed.
 - **An O'Brian name in the parser fixtures:** the `ask-guns` group (added by the gunnery session)
   has the line "Mr Pullings, which guns have a round in them?". Pullings is one of O'Brian's
   characters; the originality rule says not to use them. Not mine to change in their file; worth a

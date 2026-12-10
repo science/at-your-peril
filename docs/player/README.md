@@ -37,17 +37,19 @@ and `help <topic>` (for example `help officers`) for one subject. Each topic nam
    quarters; firing at a mark; the shot, the day's powder, the heel and the roll, and ports that go
    under.
 13. [Working up](working-up.md): every trial on one sea, sailed in the order you choose.
-14. [Reading the status line](status.md): what each part of the status line and the reports
+14. [The first command](first-command.md): 1796, a brig-sloop and a scattered French convoy: the
+   colours, the ruse, prizes and the letter to the Admiral (a first playable form).
+15. [Reading the status line](status.md): what each part of the status line and the reports
    means.
-15. [How your orders are understood](understanding.md): plain speech, the lexicon, Jev and
+16. [How your orders are understood](understanding.md): plain speech, the lexicon, Jev and
    Claude, and what "I don't understand" means.
-16. [Recording, replay and the journal](recording.md): replaying a game exactly, and the journal
+17. [Recording, replay and the journal](recording.md): replaying a game exactly, and the journal
    of everything you typed.
-17. [What can be seen](sight.md): the horizon, the masthead and the deck, fog banks.
-18. [The god view](god-view.md): watching the whole truth in the browser while you play.
-19. [Dev mode](dev-mode.md): direct control of rudder, sails and wind, for testing.
-20. [Sea terms](glossary.md): larboard, points, cables, close-hauled and the rest.
-21. [Command reference](commands.md): the in-game help, every topic, word for word.
+18. [What can be seen](sight.md): the horizon, the masthead and the deck, fog banks.
+19. [The god view](god-view.md): watching the whole truth in the browser while you play.
+20. [Dev mode](dev-mode.md): direct control of rudder, sails and wind, for testing.
+21. [Sea terms](glossary.md): larboard, points, cables, close-hauled and the rest.
+22. [Command reference](commands.md): the in-game help, every topic, word for word.
 
 ## The shortest possible start
 

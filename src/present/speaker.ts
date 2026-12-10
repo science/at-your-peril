@@ -60,12 +60,16 @@ const EVENT_SPEAKERS: Record<string, Speaker> = {
   GunsBear: "deck-lieutenant", GunsLoaded: "deck-lieutenant", LaidOff: "deck-lieutenant", PortsAwash: "deck-lieutenant",
   BroadsideFell: "deck-lieutenant",
   Ruled: "umpire",
+  // The convoy (the-first-command.md): the officer of the watch sees what the French do; the first lieutenant has the prizes.
+  EscortAlerted: "officer-of-the-watch", MerchantCloses: "officer-of-the-watch", MerchantRuns: "officer-of-the-watch",
+  MerchantEscaped: "officer-of-the-watch", MerchantStruck: "first-lieutenant", PrizeTaken: "first-lieutenant",
+  FiredUnderFalseColours: "first-lieutenant",
   // The flags: the masthead sees a hoist, the signal midshipman reads it.
   SignalSeen: "lookout", SignalRead: "signal-midshipman", RecallAnswered: "signal-midshipman", SignalExecuted: "signal-midshipman",
 };
 
 /** Orders the first lieutenant answers: quarters, the guns and the boats. The master answers the rest, the ship's sailing. */
-const LIEUTENANT_ORDERS = new Set<OrderSpec["kind"]>(["quarters", "hook-on", "recall-boat", "guns", "cease-fire"]);
+const LIEUTENANT_ORDERS = new Set<OrderSpec["kind"]>(["quarters", "hook-on", "recall-boat", "guns", "cease-fire", "colours"]);
 
 /** Who answers an order of the captain's. */
 export const orderSpeaker = (spec: OrderSpec): Speaker => (LIEUTENANT_ORDERS.has(spec.kind) ? "first-lieutenant" : "master");

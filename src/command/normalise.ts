@@ -43,6 +43,8 @@ export function normalise(line: string): Normalised {
   }
   s = s.toLowerCase()
     .replace(/°/g, " degrees ")
+    // A French name said without its accents is the same name: "Deux Frères", "deux freres".
+    .normalize("NFD").replace(/[̀-ͯ]/g, "")
     .replace(/\bdegs?\b\.?/g, "degrees").replace(/\bpts?\b\.?/g, "points")
     .replace(/\b1\/4\b/g, "¼").replace(/\b1\/2\b/g, "½").replace(/\b3\/4\b/g, "¾")
     .replace(/\bno\.\s*(\d)/g, "no $1")

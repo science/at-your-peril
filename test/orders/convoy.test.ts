@@ -1,0 +1,214 @@
+/**
+ * The scattered convoy of the first command (the-first-command.md; orders/convoy.ts): a first, coded
+ * form of what each French master believes of the sloop and does about it, the merchants striking and
+ * being taken, and the end of the day. A stand-in for phase 2's convoy, belief and prizes, begun on the
+ * user's overnight direction (docs/review/first-command-overnight.md).
+ */
+import { describe, expect, it } from "vitest";
+import { CABLE, KNOT, NAUTICAL_MILE } from "../../src/core/units.ts";
+import { captainOf } from "../../src/orders/captain.ts";
+import { colours, showColours } from "../../src/orders/colours.ts";
+import {
+  COLOURS_READ, convoyCount, LOOK_EVERY, parMet, POSSESSION, POSSESSION_TIME, SEEN_THROUGH, SEEN_THROUGH_MERCHANT, STRIKE_RANGE, stepConvoy,
+} from "../../src/orders/convoy.ts";
+import { ours, stepWorld, type Vessel, type World } from "../../src/orders/world.ts";
+import type { GameEvent } from "../../src/orders/types.ts";
+import { createFirstCommand, DAY_LENGTH, firstCommandReport, firstCommandVerdict, FRENCH } from "../../src/exercise/first-command.ts";
+
+const vessel = (w: World, id: string): Vessel => w.ships.find((v) => v.id === id)!;
+const cv = (w: World, id: string) => w.convoy!.vessels.find((x) => x.id === id)!;
+/** Put a vessel `m` metres from the sloop on bearing `deg`. */
+function place(w: World, id: string, deg: number, m: number): void {
+  const us = ours(w).ship, v = vessel(w, id).ship, r = (deg * Math.PI) / 180;
+  v.x = us.x + Math.sin(r) * m;
+  v.y = us.y + Math.cos(r) * m;
+}
+/** One look of the convoy, now: the events it gives. */
+function look(w: World, events: GameEvent[] = []): GameEvent[] {
+  w.convoy!.nextLook = w.t;
+  return stepConvoy(w, events);
+}
+const types = (es: GameEvent[]) => es.map((e) => e.type);
+
+describe("the first command's world", () => {
+  it("lays out six French vessels flying French colours: two escorts whose captains wait, and four merchants", () => {
+    const w = createFirstCommand(1);
+    expect(w.ships.slice(1).map((v) => v.id)).toEqual(FRENCH.map((b) => b.id));
+    for (const v of w.ships.slice(1)) {
+      expect(v.nation).toBe("french");
+      expect(colours(v)).toBe("french");
+    }
+    const escorts = w.convoy!.vessels.filter((x) => x.role === "escort").map((x) => x.id);
+    expect(escorts).toEqual(["vigilante", "furet"]);
+    for (const id of escorts) expect(captainOf(vessel(w, id))?.fighting).toBe(false);
+    expect(w.convoy!.vessels.every((x) => x.believes === "friend")).toBe(true);
+    expect(ours(w).ship.name).toBe("Pelican");
+  });
+
+  it("the lugger's mainmast is sprung: her main lug and its topsail are lost", () => {
+    const furet = vessel(createFirstCommand(1), "furet");
+    expect(furet.ship.sails["main-lug"]!.lost).toBe(true);
+    expect(furet.ship.sails["main-lug-topsail"]!.lost).toBe(true);
+    expect(furet.ship.sails["fore-lug"]!.lost).toBe(false);
+  });
+});
+
+describe("what the French believe of the sloop", () => {
+  it("British colours made out within two miles: the escort clears for action and her captain fights", () => {
+    const w = createFirstCommand(1);
+    showColours(ours(w), "own");
+    place(w, "vigilante", 45, COLOURS_READ - CABLE);
+    const out = look(w);
+    expect(cv(w, "vigilante").believes).toBe("enemy");
+    expect(vessel(w, "vigilante").quarters).toBeTruthy();
+    expect(captainOf(vessel(w, "vigilante"))?.fighting).toBe(true);
+    expect(out.find((e) => e.type === "EscortAlerted")?.data).toMatchObject({ vessel: "vigilante", why: "colours" });
+  });
+
+  it("British colours beyond two miles are not made out", () => {
+    const w = createFirstCommand(1);
+    showColours(ours(w), "own");
+    place(w, "vigilante", 45, COLOURS_READ + CABLE);
+    look(w);
+    expect(cv(w, "vigilante").believes).toBe("friend");
+  });
+
+  it("under French colours an escort's officers see through her only within three cables, a merchant's master within hail", () => {
+    const w = createFirstCommand(1);
+    showColours(ours(w), "french");
+    place(w, "vigilante", 45, SEEN_THROUGH + 50);
+    place(w, "marie-jeanne", 10, SEEN_THROUGH_MERCHANT + 50);
+    look(w);
+    expect(cv(w, "vigilante").believes).toBe("friend");
+    expect(cv(w, "marie-jeanne").believes).toBe("friend");
+    place(w, "vigilante", 45, SEEN_THROUGH - 50);
+    place(w, "marie-jeanne", 10, SEEN_THROUGH_MERCHANT - 50);
+    const out = look(w);
+    expect(cv(w, "vigilante").believes).toBe("enemy");
+    expect(out.find((e) => e.type === "EscortAlerted")?.data?.why).toBe("seen through");
+    expect(cv(w, "marie-jeanne").believes).toBe("enemy");
+  });
+
+  it("with no colours shown, a stranger is looked at harder: seen through within a mile", () => {
+    const w = createFirstCommand(1);
+    showColours(ours(w), "none");
+    place(w, "vigilante", 45, NAUTICAL_MILE - CABLE);
+    look(w);
+    expect(cv(w, "vigilante").believes).toBe("enemy");
+  });
+
+  it("a gun fired is heard: every vessel within five miles knows her an enemy, whatever colours fly", () => {
+    const w = createFirstCommand(1);
+    showColours(ours(w), "own");
+    const out = stepConvoy(w, [{ t: w.t, type: "ShotsFired", significance: 1, data: {} }]);
+    expect(cv(w, "vigilante").believes).toBe("enemy");
+    expect(cv(w, "furet").believes).toBe("enemy");
+    expect(types(out)).toContain("EscortAlerted");
+  });
+});
+
+describe("the merchants", () => {
+  it("a merchant to leeward of the sloop that takes her for a friend lies to and waits; one to windward of her comes down to her", () => {
+    const w = createFirstCommand(1); // the wind from the south-south-west
+    showColours(ours(w), "french");
+    place(w, "marie-jeanne", 20, NAUTICAL_MILE); // to leeward of the sloop: she would have to beat up
+    place(w, "deux-freres", 200, NAUTICAL_MILE); // to windward: she runs down
+    const out = look(w);
+    expect(cv(w, "marie-jeanne").state).toBe("lying-to");
+    expect(cv(w, "deux-freres").state).toBe("closing");
+    expect(out.find((e) => e.type === "MerchantCloses")?.data?.vessel).toBe("deux-freres");
+  });
+
+  it("found out within two cables a merchant strikes; further off she runs", () => {
+    const w = createFirstCommand(1);
+    showColours(ours(w), "own");
+    place(w, "marie-jeanne", 20, STRIKE_RANGE - 50);
+    place(w, "deux-freres", 70, STRIKE_RANGE + 3 * CABLE);
+    const out = look(w);
+    expect(cv(w, "marie-jeanne").state).toBe("struck");
+    expect(colours(vessel(w, "marie-jeanne"))).toBeNull();
+    expect(cv(w, "deux-freres").state).toBe("running");
+    expect(types(out)).toEqual(expect.arrayContaining(["MerchantStruck", "MerchantRuns"]));
+  });
+
+  it("a running merchant overhauled within two cables strikes", () => {
+    const w = createFirstCommand(1);
+    showColours(ours(w), "own");
+    place(w, "deux-freres", 70, STRIKE_RANGE + 3 * CABLE);
+    look(w);
+    expect(cv(w, "deux-freres").state).toBe("running");
+    place(w, "deux-freres", 70, STRIKE_RANGE - 50);
+    look(w);
+    expect(cv(w, "deux-freres").state).toBe("struck");
+  });
+
+  it("a shot of ours falling close by a merchant is a gun across her bows: she strikes", () => {
+    const w = createFirstCommand(1);
+    const v = vessel(w, "marie-jeanne").ship;
+    const out = stepConvoy(w, [{ t: w.t, type: "ShotFell", significance: 0, data: { by: ours(w).id, x: v.x + 100, y: v.y } }]);
+    expect(cv(w, "marie-jeanne").state).toBe("struck");
+    expect(out.find((e) => e.type === "MerchantStruck")?.data?.why).toBe("fired on");
+  });
+
+  it("struck, she is taken once the sloop has lain by her within a cable, the way off, for a minute", () => {
+    const w = createFirstCommand(1);
+    showColours(ours(w), "own");
+    place(w, "marie-jeanne", 20, STRIKE_RANGE - 50);
+    look(w);
+    place(w, "marie-jeanne", 20, POSSESSION - 20);
+    ours(w).ship.u = 3 * KNOT; // too much way on to send a boat
+    look(w);
+    w.t += POSSESSION_TIME;
+    look(w);
+    expect(cv(w, "marie-jeanne").state).toBe("struck");
+    ours(w).ship.u = 0.5 * KNOT;
+    look(w);
+    w.t += POSSESSION_TIME;
+    const out = look(w);
+    expect(cv(w, "marie-jeanne").state).toBe("taken");
+    expect(types(out)).toContain("PrizeTaken");
+    expect(convoyCount(w).taken).toBe(1);
+  });
+});
+
+describe("false colours and the end of the day", () => {
+  it("a gun fired under French colours is told once, and the day's verdict is to be superseded", () => {
+    const w = createFirstCommand(1);
+    showColours(ours(w), "french");
+    const fired = [{ t: w.t, type: "ShotsFired", significance: 1 as const, data: {} }];
+    expect(types(stepConvoy(w, fired))).toContain("FiredUnderFalseColours");
+    expect(types(stepConvoy(w, fired))).not.toContain("FiredUnderFalseColours");
+    expect(firstCommandVerdict(w)).toBe("superseded");
+  });
+
+  it("the evening fog ends the day: whatever was not taken or struck is lost in it, and the letter says so", () => {
+    const w = createFirstCommand(1);
+    w.t = DAY_LENGTH;
+    const out = look(w);
+    expect(out.find((e) => e.type === "ConvoyEnded")?.data?.how).toBe("fog");
+    expect(w.convoy!.vessels.filter((x) => x.role === "merchant").every((x) => x.state === "escaped")).toBe(true);
+    expect(firstCommandVerdict(w)).toBe("nothing");
+    const letter = firstCommandReport(w).join("\n");
+    expect(letter).toContain("The evening fog comes down");
+    expect(letter).toContain("I regret that I was unable to bring any of them to action");
+    expect(letter).toContain("disappointed");
+    expect(look(w)).toEqual([]); // ended, the convoy does no more
+  });
+
+  it("par (the user's) is both escorts beaten and one merchant taken", () => {
+    const w = createFirstCommand(1);
+    expect(parMet(w)).toBe(false);
+    cv(w, "marie-jeanne").state = "taken";
+    for (const id of ["vigilante", "furet"]) vessel(w, id).rulings = { ...(vessel(w, id).rulings ?? {}), beaten: { t: 0, why: "men" } } as Vessel["rulings"];
+    expect(parMet(w)).toBe(true);
+    expect(firstCommandVerdict(w)).toBe("par");
+    expect(firstCommandReport(w).join("\n")).toContain("Vigilante and Furet struck to the sloop");
+  });
+
+  it("an hour of the world runs with every vessel sailing and nothing thrown", () => {
+    const w = createFirstCommand(1);
+    for (let i = 0; i < (3600 / 0.5); i++) stepWorld(w);
+    expect(w.t).toBeCloseTo(3600, 5);
+    expect(LOOK_EVERY).toBeGreaterThan(0);
+  });
+});

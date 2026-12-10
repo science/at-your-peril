@@ -111,4 +111,4 @@ export function whichVessel(ctx: ParseContext, sir = true): string {
  * Kinds of vessel the captain might name ("go after the ketch"): in words read only after Jev, one
  * of these with no vessel in sight answering to it is a vessel not seen, and he asks which.
  */
-export const VESSEL_KINDS = /\b(?:ketch|brig|brigantine|schooner|sloop|cutter|lugger|hoy|yawl|snow|barque|bark|xebec|felucca|polacre|corvette|frigate|privateer|merchantman|indiaman|galliot|galley|pinnace|smack|prize|chasse marée)\b/;
+export const VESSEL_KINDS = /\b(?:ketch|brig|brigantine|schooner|sloop|cutter|lugger|hoy|yawl|snow|barque|bark|xebec|felucca|polacre|corvette|frigate|privateer|merchantman|indiaman|galliot|galley|pinnace|smack|prize|chasse maree)\b/;

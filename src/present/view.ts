@@ -386,6 +386,7 @@ export function describeOrder(spec: OrderSpec): string {
     case "quarters": return spec.beat === "to" ? "beat to quarters" : "beat the retreat";
     case "guns": return `run out the ${spec.side} guns${spec.then === "as-they-bear" ? " and fire as they bear" : spec.then === "broadside" ? " and fire a broadside" : ""}`;
     case "cease-fire": return "cease firing";
+    case "colours": return spec.show === "none" ? "haul down the colours" : `hoist ${spec.show === "own" ? "our own" : spec.show} colours${spec.then ? " and fire" : ""}`;
     case "shiver": return `shiver ${spec.name}`;
     case "keep-station": return stationOrderWords(spec);
     case "keep-speed": return `make ${knotsWords(spec.kn)}`;

@@ -1,0 +1,56 @@
+/**
+ * The first command played through the REPL as a player types it (the-first-command.md; a first playable
+ * form, docs/review/first-command-overnight.md): the ruse under French colours takes a merchant, the
+ * first lieutenant asks before the guns fire under false colours, and the day ends in the fog with the
+ * captain's letter.
+ */
+import { describe, expect, it } from "vitest";
+import { startLevel } from "../../src/cli/game.ts";
+import { execute, type Session } from "../../src/cli/session.ts";
+import { colours } from "../../src/orders/colours.ts";
+import { ours } from "../../src/orders/world.ts";
+
+function play(): { s: Session; opening: string } {
+  const r = startLevel("first-command", { seed: 1, autoPause: "off", station: null, save: null, replay: null });
+  if ("error" in r) throw new Error(r.error);
+  return { s: r.session, opening: r.lines.join("\n") };
+}
+const say = (s: Session, line: string) => execute(s, line).join("\n");
+
+describe("the first command, played", () => {
+  it("opens at daybreak with the sloop steering north and a sail to the north-east", () => {
+    const { s, opening } = play();
+    expect(opening).toContain("HMS Pelican");
+    expect(say(s, "what do you make of the Vigilante?")).toMatch(/Vigilante bears NE/);
+  });
+
+  it("the ruse: under French colours Marie-Jeanne lets the sloop come down to her, strikes at hail, and is taken", () => {
+    const { s } = play();
+    expect(say(s, "hoist French colours")).toContain("French colours, aye aye, sir.");
+    say(s, "close the Marie-Jeanne");
+    const out = say(s, "next 75");
+    expect(out).toContain("Marie-Jeanne has struck, sir!");
+    expect(out).toContain("Marie-Jeanne is ours, sir");
+  });
+
+  it("ordered to fire under French colours, the first lieutenant asks to hoist our own first; yes hoists them", () => {
+    const { s } = play();
+    say(s, "hoist French colours");
+    expect(say(s, "fire at the Vigilante as they bear")).toContain("First lieutenant: We're under French colours, sir. To fire under them is a ruse no court will pardon. Shall I hoist our own colours first?");
+    say(s, "yes");
+    expect(colours(ours(s.clock.world))).toBe("british");
+  });
+
+  it("the names of French vessels are understood without their accents", () => {
+    const { s } = play();
+    expect(say(s, "what do you make of Deux Freres?")).toMatch(/^Master: Deux Frères bears/);
+  });
+
+  it("the evening fog ends the day, and the captain's letter to the admiral is read", () => {
+    const { s } = play();
+    const out = say(s, "wait 370");
+    expect(out).toContain("The evening fog comes down over the sea");
+    expect(out).toContain("Your letter to Admiral Sir Edmund Carrow");
+    expect(out).toContain("The Admiral's answer");
+  });
+});

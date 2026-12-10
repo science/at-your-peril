@@ -15,6 +15,7 @@ import type { Aim } from "../crew/laying.ts";
 import type { ShiverGroup } from "../orders/deck.ts";
 import { herVessel, type ParseContext } from "./context.ts";
 import { parseMark } from "./slots.ts";
+import { normalise } from "./normalise.ts";
 
 const SHIVER_GROUPS: readonly ShiverGroup[] = ["fore", "main", "mizzen", "spanker"];
 
@@ -277,7 +278,7 @@ function readMakeOf(text: string, ctx: ParseContext): string | null {
   const names = watchNames(ctx);
   const her = ctx.watch ? ctx.watch.her : herVessel(ctx);
   for (const f of MAKE_OF_FRAMES) {
-    for (const [name, id] of Object.entries(names)) if (f.replace("*", name) === said) return id;
+    for (const [name, id] of Object.entries(names)) if (f.replace("*", normalise(name).text.replace(/^the /, "")) === said) return id;
     if (her) for (const w of HER_WORDS) if (f.replace("*'s", w === "her" ? "her" : `${w}'s`).replace("*", w) === said) return her;
   }
   return null;

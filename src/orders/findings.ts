@@ -79,6 +79,9 @@ export const FINDINGS = {
   // The first lieutenant's at the mark (the user's UAT, 2026-12-10): the last shot allowed is fired; with
   // the guns still firing he offers to cease fire. Closed once they have ceased.
   "allowance-fired": { role: "first-lieutenant", nature: "objective", about: "quarters", closedBy: "cause" },
+  // The first lieutenant's, when the captain orders fire under false colours (the-first-command.md, "False
+  // colours"): our own colours first? Told no, he fires as ordered.
+  "false-colours": { role: "first-lieutenant", nature: "objective", about: "quarters", closedBy: "cause" },
   // The master's, in a fight (gunnery.md, section 8; D10): the ship we fight will rake us, or rakes us
   // now; and her heel keeps the guns of the side engaged from reaching her.
   "rake-coming": { role: "master", nature: "danger", about: "quarters", closedBy: "cause" },

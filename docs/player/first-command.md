@@ -1,0 +1,93 @@
+[Player guide](README.md) › The first command
+
+# The first command
+
+    npm start first-command
+
+or choose it from the level menu, under "The career". This is the first playable form of the
+career's opening level (`docs/design/the-first-command.md`). Some of it is drawn in full and some
+is stood in for; the list at the end says which.
+
+## The situation
+
+It is 1796. You are a commander, and HMS *Pelican*, an Albatross-class brig-sloop of sixteen
+32-pounder carronades and two long sixes, is your first command. For three days a south-easterly
+gale has driven you out into the Channel, away from your station off the Breton coast. At
+daybreak the wind has died to light airs from the south-south-west, freshening through the
+morning, and the fog is breaking up.
+
+A French convoy lies scattered over the sea before you:
+
+- **Vigilante**, a gun-brig of twelve long 6-pounders, about three and a half miles to the
+  north-east, lying to and gathering the convoy.
+- **Furet**, an armed lugger, in company with her. Her mainmast was sprung in the gale, so she
+  cannot set her main lug or its topsail.
+- **Sainte-Anne**, a chasse-marée (a three-masted Breton coaster under lug sails), with them.
+- **Marie-Jeanne** and **Deux Frères**, chasse-marées lying to where the gale left them, within
+  two miles of you.
+- **Jeune Adèle**, a chasse-marée far off to the east, sailing on towards a fog bank.
+
+Your guns are carronades: short guns that smash at close range but carry little beyond a few
+cables. The gun-brig's long sixes reach further. How you close her matters.
+
+## What the French make of you
+
+Each French master believes you a friend until something shows him otherwise. The colours you
+fly decide most of it (the orders are in [Signals](signals.md#colours)):
+
+- **Your own colours** are made out within two miles.
+- **No colours** draw a harder look: you are known for what you are within a mile.
+- **French colours** pass at a distance. An escort's officers see through your British build
+  and cut of sail within three cables; a merchant's master only within hail (a cable and a half).
+- **A gun fired** is heard five miles off, whatever colours fly.
+
+An escort that knows you an enemy hoists her colours, clears for action and fights, commanded
+by the same coded captain as HMS *Circe* in the sham fight. A merchant that knows you runs for
+the fog bank to the east-north-east under all she can carry, unless she is already within two
+cables of your guns, when she strikes. A merchant that takes you for a friend and lies to
+windward of you runs down to you for news and company; one to leeward waits for you to come to
+her.
+
+## False colours
+
+Showing another nation's colours to close an enemy was a lawful ruse of war, provided a ship
+hoisted her own before she fired a gun. Firing under false colours was perfidy. If you order the
+guns to fire while French colours fly, the first lieutenant asks first:
+
+    First lieutenant: We're under French colours, sir. To fire under them is a ruse no court
+    will pardon. Shall I hoist our own colours first?
+
+`yes` hoists your own and fires as you ordered. `no` fires under the French colours. He asks
+once in ten minutes. If a gun of yours is fired under false colours, it is known: the Admiral
+supersedes you at the day's end, whatever else you did.
+
+## Taking prizes
+
+A merchant strikes (hauls down her colours) when she knows you within two cables of her, when
+you overhaul her as she runs, or when a shot of yours falls close by her: a gun across her bows.
+The first lieutenant tells you so. Struck, she is yours once you lie by her, within a cable and
+with the way off the sloop, for a minute: the boat is sent and a prize crew put aboard her.
+(The boat itself is not yet drawn.)
+
+An escort strikes when the umpires' rulings say she is beaten, as in the sham fight
+([The great guns](gunnery.md)). Her colours come down.
+
+To lay the guns on a vessel, name her: `fire at the Vigilante as they bear`. With none named and
+none laid on, the first lieutenant asks which.
+
+## The end of the day
+
+The day ends when both escorts have struck and every merchant is taken or gone, or when the
+evening fog comes down, six hours after daybreak. Whatever is neither taken nor struck by then
+is lost in the fog. Your clerk's letter to Admiral Sir Edmund Carrow is read out, from the log,
+with the Admiral's answer. Par is both escorts beaten and one merchant taken.
+
+## Stood in for, in this first form
+
+- The **career save and the narrative pages** are written (`src/exercise/career.ts`,
+  `src/exercise/intro.ts`) but not yet shown before the level.
+- **Belief** is a few coded rules by distance and colours, not yet what each master can see by
+  the captain's view (fog, haze, the masthead).
+- **Possession** stands in for the boat: lying by her for a minute is enough.
+- **Damage** is the sham fight's umpires' rulings, spoken by "the umpire", on real shot.
+- The seed changes the wind and the escorts' characters, but not where the French lie.
