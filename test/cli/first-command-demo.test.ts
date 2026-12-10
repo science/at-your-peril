@@ -1,0 +1,75 @@
+/**
+ * The first command's demo script (a first playable form; docs/review/first-command-overnight.md),
+ * played through the REPL as a player would type it, at seed 1: the ruse under French colours takes
+ * Marie-Jeanne; our colours hoisted within a mile of the escorts, the sloop lays herself on the
+ * gun-brig's beam half a cable off and beats her, then the lugger; the evening fog ends the day, and
+ * the Admiral, par met, sends the letter to the Gazette. Typed into `npm start first-command` (with
+ * --viz for the god view), the same lines play the same game at seed 1.
+ */
+import { describe, expect, it } from "vitest";
+import { startLevel } from "../../src/cli/game.ts";
+import { execute, type Session } from "../../src/cli/session.ts";
+import { parMet } from "../../src/orders/convoy.ts";
+import type { World } from "../../src/orders/world.ts";
+
+const say = (s: Session, line: string, log: string[]) => {
+  const out = execute(s, line);
+  log.push(`> ${line}`, ...out);
+  return out.join("\n");
+};
+
+/** "wait 1" until `done`, up to `limit` minutes; what was printed meanwhile. */
+const until = (s: Session, done: (w: World) => boolean, log: string[], limit: number) => {
+  const from = log.length, end = s.clock.world.t + limit * 60;
+  while (!done(s.clock.world) && s.clock.world.t < end) say(s, "wait 1", log);
+  return log.slice(from).join("\n");
+};
+
+const state = (w: World, id: string) => w.convoy!.vessels.find((x) => x.id === id)!.state;
+const beaten = (w: World, id: string) => !!w.ships.find((v) => v.id === id)?.rulings?.beaten;
+const range = (w: World, id: string) => {
+  const a = w.ships[0]!.ship, b = w.ships.find((v) => v.id === id)!.ship;
+  return Math.hypot(a.x - b.x, a.y - b.y);
+};
+
+describe("the first command's demo script", () => {
+  it("plays through to par and the Gazette", () => {
+    const r = startLevel("first-command", { seed: 1, autoPause: "off", station: null, save: null, replay: null });
+    if ("error" in r) throw new Error(r.error);
+    const s = r.session, log: string[] = [];
+
+    // The ruse: French colours, and down to the nearest merchant.
+    expect(say(s, "hoist French colours", log)).toContain("French colours, aye aye, sir.");
+    say(s, "close the Marie-Jeanne", log);
+    const ruse = until(s, (w) => state(w, "marie-jeanne") === "taken", log, 90);
+    expect(ruse).toContain("Marie-Jeanne has struck, sir!");
+    expect(ruse).toContain("Marie-Jeanne is ours, sir");
+
+    // The escorts: cleared for action, still under French colours, closing the gun-brig.
+    say(s, "beat to quarters", log);
+    say(s, "close the Vigilante", log);
+    until(s, (w) => range(w, "vigilante") < 1852 / 2 || w.convoy!.vessels.find((x) => x.id === "vigilante")!.believes === "enemy", log, 60);
+    say(s, "run out the starboard guns", log);
+    say(s, "run out the larboard guns", log);
+    expect(say(s, "hoist our colours", log)).toContain("Our colours, aye aye, sir.");
+    say(s, "fire at the Vigilante as they bear", log);
+    say(s, "keep station on the Vigilante's larboard beam, half a cable off", log);
+    const first = until(s, (w) => beaten(w, "vigilante"), log, 60);
+    expect(first).toContain("Vigilante has hoisted her colours and is clearing for action");
+    expect(beaten(s.clock.world, "vigilante")).toBe(true);
+
+    say(s, "fire at the Furet as they bear", log);
+    say(s, "close the Furet", log);
+    until(s, (w) => beaten(w, "furet"), log, 60);
+    expect(beaten(s.clock.world, "furet")).toBe(true);
+    expect(parMet(s.clock.world)).toBe(true);
+    expect(say(s, "status", log)).toMatch(/2 of 2 escorts struck/);
+
+    // The evening fog, and the letter.
+    const end = until(s, (w) => !!w.convoy!.ended, log, 360);
+    expect(end).toContain("After an action, Vigilante and Furet struck to the sloop.");
+    expect(end).toMatch(/Two vessels of the convoy, Vigilante and Marie-Jeanne, were taken possession of/);
+    expect(end).toContain("with great satisfaction");
+    expect(s.clock.world.convoy!.firedUnderFalseColours).toBe(false);
+  });
+});

@@ -8,6 +8,31 @@ have something playable by tomorrow!"
 This file is that record. Newest work at the bottom of "What was done"; questions and issues are
 gathered at the end, each with what was done meanwhile so nothing waits on them.
 
+## How to try it
+
+    npm start first-command                  # or the level menu, under "The career"
+    npm run viz:build && npm start first-command -- --viz    # with the god view
+
+You are asked your name, then four pages (Enter turns them, `skip` goes on deck). The demo script
+(`test/cli/first-command-demo.test.ts`) reaches par at `--seed 1` with these lines, waiting
+between them for each thing to happen:
+
+    hoist French colours
+    close the Marie-Jeanne                   # she lets you come down; strikes at hail; taken
+    beat to quarters
+    close the Vigilante                      # until within half a mile, or she sees through you
+    run out the starboard guns
+    run out the larboard guns
+    hoist our colours                        # both escorts clear for action
+    fire at the Vigilante as they bear
+    keep station on the Vigilante's larboard beam, half a cable off
+    fire at the Furet as they bear           # once the Vigilante has struck
+    close the Furet
+
+`status` shows the count and the daylight left; `help first-command` and
+`docs/player/first-command.md` give the rules. The god view writes under each French vessel what
+she takes you for and what she is doing.
+
 ## What was done
 
 ### 1. The gun-brig (phase 1, step 6)

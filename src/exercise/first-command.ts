@@ -96,6 +96,7 @@ export function createFirstCommand(seed = 1): World {
 
 const NUMBER_WORDS = ["no", "one", "two", "three", "four", "five", "six"];
 const count = (n: number, one: string, many = `${one}s`) => `${NUMBER_WORDS[n] ?? n} ${n === 1 ? one : many}`;
+const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 const listed = (xs: string[]) => (xs.length <= 1 ? xs.join("") : `${xs.slice(0, -1).join(", ")} and ${xs.at(-1)}`);
 
 /** The status line's count: prizes, the escorts and the daylight left before the evening fog. */
@@ -152,7 +153,7 @@ export function firstCommandReport(w: World): string[] {
   lines.push("", "Your letter to Admiral Sir Edmund Carrow, as your clerk wrote it from the log:", "");
   const p: string[] = ["Sir, I have the honour to acquaint you that His Majesty's sloop under my command, at daybreak this morning, the fog breaking, fell in with a French convoy scattered by the late gale."];
   if (beaten.length) p.push(`After an action, ${listed(beaten)} struck to the sloop.`);
-  if (taken.length) p.push(`${count(taken.length, "vessel")} of the convoy, ${listed(taken)}, ${taken.length === 1 ? "was" : "were"} taken possession of and sent in under a prize crew.`);
+  if (taken.length) p.push(`${capital(count(taken.length, "vessel"))} of the convoy, ${listed(taken)}, ${taken.length === 1 ? "was" : "were"} taken possession of and sent in under a prize crew.`);
   if (struck.length) p.push(`${listed(struck)} struck, but made off in the fog before ${struck.length === 1 ? "she" : "they"} could be taken possession of.`);
   if (escaped.length) p.push(`${listed(escaped)} escaped into the fog.`);
   if (!beaten.length && !taken.length) p.push("I regret that I was unable to bring any of them to action, or to take possession of any.");
