@@ -69,13 +69,13 @@ export function createMidshipman(): MidshipmanState {
   return { sightings: [], blind: null };
 }
 
-const NOTICE = NOTICE_TIME, READ = READ_TIME;
+// NOTICE_TIME and READ_TIME are read where they are used, not copied here at load: signals.ts and this module import each other through boat-officer.ts, and a copy taken while signals.ts is still loading is undefined.
 /** Our recall unanswered this long after it flew (s), he tells the captain so. */
 export const RECALL_UNANSWERED = 90;
 /** He warns of a blind place when the ship has lain in it this long (s). */
 export const BLIND_AFTER = 60;
-/** A blind place is left when a hoist could be read with this much in hand: degrees clear of edge-on, and the share of the reading range. */
-const CLEAR_ANGLE = EDGE_ON + 5, CLEAR_RANGE = 0.9;
+/** A blind hoist is clear once the flag stands five degrees past edge-on (EDGE_ON + CLEAR_MARGIN, read at use: see NOTICE_TIME above) and well inside its range. */
+const CLEAR_MARGIN = 5, CLEAR_RANGE = 0.9;
 /** A station he proposes must show him her flags at this angle or better (deg). */
 const REMEDY_ANGLE = 30;
 /** The station he proposes when none is in force (m), and how far off her wake a quarter station lies (deg): three points. */
@@ -99,7 +99,7 @@ export function stepMidshipman(world: World): GameEvent[] {
       let s = sightingOf(m, h);
       if (!s) {
         if (!flying || !inSight(world, v, me, GLASS)) continue;
-        s = { vessel: v.id, serial: h.serial, noticeAt: t + Math.round(rngOf(world, v).range(NOTICE[0], NOTICE[1])) };
+        s = { vessel: v.id, serial: h.serial, noticeAt: t + Math.round(rngOf(world, v).range(NOTICE_TIME[0], NOTICE_TIME[1])) };
         m.sightings.push(s);
       }
       if (s.done) continue;
@@ -107,7 +107,7 @@ export function stepMidshipman(world: World): GameEvent[] {
       if (s.noticedAt === undefined) {
         if (t < s.noticeAt) continue;
         s.noticedAt = t;
-        s.lookAt = t + Math.round(rngOf(world, v).range(READ[0], READ[1]));
+        s.lookAt = t + Math.round(rngOf(world, v).range(READ_TIME[0], READ_TIME[1]));
         speak("SignalSeen", 1, { role: "lookout", vessel: v.id, name: nameOf(world, v.id) });
       }
       if (s.readAt === undefined && t >= s.lookAt!) {
@@ -154,7 +154,7 @@ export function stepMidshipman(world: World): GameEvent[] {
     if (!l.ok) {
       if (m.blind?.vessel === leader.id) m.blind.why = l.why!;
       else m.blind = { vessel: leader.id, since: t, why: l.why! };
-    } else if (m.blind && l.angle >= CLEAR_ANGLE && l.range <= CLEAR_RANGE * l.limit) m.blind = null;
+    } else if (m.blind && l.angle >= EDGE_ON + CLEAR_MARGIN && l.range <= CLEAR_RANGE * l.limit) m.blind = null;
     else if (m.blind?.vessel !== leader.id) m.blind = null;
   }
   return said;
