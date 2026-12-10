@@ -33,6 +33,8 @@ export interface ReplayOptions {
   from?: number;
   /** Seconds to run on after the last line. */
   extra?: number;
+  /** More lines of state at each interval, for a probe of some other vessel or system (UAT). */
+  observe?: (w: World) => string[];
 }
 
 export interface Replay {
@@ -59,7 +61,7 @@ export function replayJournal(rows: JournalRow[], opts: ReplayOptions = {}): Rep
   let next = Math.ceil(from / every) * every;
   const runOn = (t: number) => {
     for (;;) {
-      if (w.t >= next - 1e-9) { say(stateLine(w)); say(sailLine(w)); next += every; }
+      if (w.t >= next - 1e-9) { say(stateLine(w)); say(sailLine(w)); for (const l of opts.observe?.(w) ?? []) say(`        ${l}`); next += every; }
       if (w.t >= t - 1e-9) break;
       const events = runTo(s.clock, Math.min(t, next));
       const stopped = new Set<string>();

@@ -158,9 +158,11 @@ export function stepCrew(crew: CrewState, ship: ShipState, env: Env, dt: number,
     crew.helmAmidships = true;
     // With the work his (a route, or a beat to a mark), the master boxes her off: left so she lies
     // head to wind going astern, and at a knot or two the helm will not throw her round. Further
-    // off the wind than close-hauled her sails will fill of themselves.
+    // off the wind than close-hauled her sails will fill of themselves. Keeping a station he cons
+    // her as well: a French captain fights by keeping station on the sloop, and left in irons she
+    // lay there a quarter of an hour (the user's UAT, 2026-12-10).
     const close = crew.weatherliness.closeHauledTwa;
-    if ((crew.route || crew.task?.kind === "beat") && Math.abs(norm180(env.wind.dir - ship.heading)) < close) crew.manoeuvre = startBoxOff(ship, env, close);
+    if ((crew.route || crew.task?.kind === "beat" || crew.station?.conned) && Math.abs(norm180(env.wind.dir - ship.heading)) < close) crew.manoeuvre = startBoxOff(ship, env, close);
   } else crew.helmAmidships = false;
   return events;
 }
