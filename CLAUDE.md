@@ -147,7 +147,8 @@ entry there, and here change only the line it changes.
   `docs/review/alongside-wording.txt` (neither blocking); their UAT journals under `journal/`
   are read with `npx tsx src/cli/journal.ts` after a session of play.
 - **Found and not yet mended:** the tickets in `roadmap.md` ("Tickets": T1, full and by on the
-  other tack luffs her up instead of going about); par for following the cutter still varies widely (43 to 55
+  other tack luffs her up instead of going about, being mended by the first-command session; T2, other ships' commanders see through fog; T3,
+  "make for" and "intercept" a ship, asked for by the user); par for following the cutter still varies widely (43 to 55
   minutes over eight seeds; the master's own run heaves to when she lies to and recalls her once
   hove to); hove to
   astern of the cutter the frigate can keep 1¼ knots of way, so the recalled cutter is slow to

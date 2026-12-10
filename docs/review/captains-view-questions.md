@@ -22,13 +22,18 @@ What most wants your decision, most important first:
 
 1. **Where the masts stand** (CV6 below): drawn where the physics puts them, which is bunched
    toward midships against the reference models. Moving them means re-fitting every class.
+Answer: it's fine to leave the model alone for now. the polygon system is so basic, it doesn't need accuracy.
 2. **"Make for" a ship** (CV12 below): refused, as it always was, now in the master's words.
    Should it become an order of its own? It needs the paid re-record.
+Answer: Yes - make for a ship should work, but it's a simple command I thought we already had one for this. But if not, yes, we need a "make for" which is head directly towards the ship or object by bearing. There should also be a "intercept [ship/object]" and that would calculate current speed and direction, and project an interception.
 3. **How faint a far sail looks** (CV7 below): faded by the square root of its clarity, so a sail
    at the edge of sight is a faint smudge rather than invisible.
+Answer; That's fine, but once a lookout spots it, it should get a label, so it won't matter much.
 4. **The level horizon** (CV7 below): the deck tilts under a level eye. Tilting the eye with the
    ship would be truer and harder to look at.
+Answer: No, the ship should tilt, and sailors bend their legs to keep their eyes level.
 5. **The opposing captain still sees through fog** (CV3 below): left to the session that owns him.
+Answer: this should be fixed somewhere, so add it as a work ticket for the roadmap.
 
 The comparison sheets against the free reference models are `docs/review/shapes/frigate.png` and
 `docs/review/shapes/brig-and-luggers.png`.

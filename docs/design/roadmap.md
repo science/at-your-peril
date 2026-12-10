@@ -499,6 +499,71 @@ laid aback.
 - The golden hashes move only for the levels whose scripts give this order; say which in the
   landing.
 
+**Related:** the first command's convoy plan (`the-convoy-and-the-summons.md`, "To windward") has
+merchants steering into the wind's eye and stopping, and station-keeping that cannot get to
+windward. It looks like the same family: a heading on the far side of the wind reached by the
+helm, not by a tack or a wear. **Taken by the first-command session (2026-12-10)** with step MM2
+of `the-merchant-masters.md`: any helm order or station that needs the other tack goes through a
+tack or a wear the master chooses and names. Leave `issueOrder`'s full-and-by case and the helm
+code to that session until it lands.
+
+### T2. Other ships' commanders see through fog
+
+**Found:** while building the captain's view (CV3, 2026-12-09); the user asked for a ticket on
+2026-12-10 (`docs/review/captains-view-questions.md`, item 5).
+
+**What happens.** Our ship now sees only what `clarity()` (`src/orders/clarity.ts`) allows: fog,
+the height of eye, the horizon. Every other ship's commander still sees the truth.
+`sightOf(world, observer, target)` in `src/orders/sight.ts` returns where the target is, her
+heading, speed and heel, in any weather. The opposing captain (`src/orders/captain.ts`), the
+commanders (`src/orders/commander.ts`) and the first lieutenant's facts about the enemy
+(`src/orders/lieutenant.ts`) all read it. In `thick-weather` or the first command's fog, the
+*Circe* or a French escort steers for the player's ship while she is hidden from them.
+
+**What "mended" means.**
+
+- `sightOf` asks `clarity()` from the observer's height of eye. When the target is out of sight it
+  returns nothing new. The commander falls back on what that ship last saw of her, as our ship's
+  contacts do (`src/orders/known.ts`, which keeps a record of what each ship knows).
+- The opposing captain's rules and plans work from that record. With no sight of her, he holds his
+  plan or searches; he does not steer for her true position.
+- The captain's labels (`labelled.jsonl`) and the coded matches are checked again. In clear
+  weather nothing should move, because every ship is in sight. Only fog levels change.
+- Tests: in thick weather the *Circe*, out of sight, does not turn toward the Apollo; she turns once
+  the Apollo is sighted. The golden hashes of the clear-weather levels do not move.
+- It touches the opposing captain and the first command's commanders. Agree it with the sessions
+  that own them before starting.
+
+### T3. "Make for" a ship, and "intercept" a ship or object
+
+**Asked for:** the user, 2026-12-10 (`docs/review/captains-view-questions.md`, item 2).
+
+**Today.** "Make for" works for marks and for an object lying still. For a ship under way the
+master refuses: "I make for a mark, sir, not a ship under way" (`MAKE_FOR_A_SHIP` in
+`src/orders/compile.ts`). There is no "intercept" order.
+
+**What the user asked for.**
+
+- **"Make for her":** head straight for the ship or object by its bearing, and keep turning onto
+  its bearing as it moves. This is a pursuit: simple, and slow against a ship crossing ahead.
+- **"Intercept her":** from her course and speed, as the watch has them, steer for the point where
+  the two ships would meet. The heading is recomputed as her course or speed changes.
+
+**What "mended" means.**
+
+- Both are read from what the ship knows of the target, never its true position. "Make for" uses
+  the target's bearing as last seen. "Intercept" uses the watch's course and speed
+  (`the-watch-on-vessels.md`). Out of sight, the master steers on the last figures and says so.
+- If she is too fast to be caught, or the meeting point lies dead to windward, the master says so
+  and offers the nearest he can do.
+- Each is a new order. Each needs an `Intent`, a lexicon frame, fixture lines in every tier, a Jev
+  verb, the model's kind, and the paid live re-record (`command-system.md`, "Every order goes
+  through the parser").
+- The help and the player guide gain both orders.
+- Tests: chasing a ship from astern, "make for" closes the range. With a ship crossing ahead,
+  "intercept" meets her sooner than "make for" does. Against a ship faster than ours, "intercept"
+  is answered that she cannot be caught.
+
 ## Decisions needed
 
 | Decision | Recommendation | Needed by |
