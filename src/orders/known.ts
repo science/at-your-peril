@@ -1,0 +1,181 @@
+/**
+ * What a ship knows of each vessel and mark her people have seen (docs/design/the-captains-view.md,
+ * model 3; requirement R5 of first-person-view.md). The plan called it "contacts"; in the code
+ * a contact is a hull touching, so this is "what is known".
+ *
+ * Every ship keeps a book. For each thing: when it was first seen and by whom (her deck or her
+ * masthead), when and where it was last seen, the watch's last figure for its course and speed
+ * (kept when she is lost, where the watch itself lets it go), whether it is in sight now from
+ * either post, and whether it has been reported lost.
+ *
+ * Our ship's book speaks (`keepKnown`'s events):
+ * - **Sighted:** a vessel first seen, once the lookout has had her long enough to be sure ("Sail
+ *   ho!"). The research note gives a minute or two for the masthead and twice that for the deck,
+ *   and five times as long for a thing at the very edge of sight (sighting.md, section 7).
+ * - **LostToSight:** a thing in sight lost in fog: one the clear air would still show. A thing
+ *   that drops astern beyond sight is not reported.
+ * - **SightedAgain:** a thing reported lost, seen again.
+ *
+ * What is in sight when the book is first kept is known from the start, and is not hailed, so the
+ * levels built before it gain no new reports. Our own boats are known. No chance is drawn.
+ */
+import { boatVessel } from "./boats.ts";
+import { clarity, objectTarget, POSTS, vesselTarget, type Post, type Target } from "./clarity.ts";
+import { reckoningOf } from "../crew/watch.ts";
+import { toKnots } from "../core/units.ts";
+import { norm180 } from "../core/angles.ts";
+import { isOurs, type GameEvent, type Vessel, type World } from "./world.ts";
+
+export interface Known {
+  id: string;
+  /** A vessel (a ship, or anything under way of her own) or a mark (a buoy, a moored boat). */
+  kind: "vessel" | "mark";
+  first: { t: number; by: Post };
+  /**
+   * When she was last seen, by whom, and where she lay then: in the world's frame (m; the ship's
+   * reckoning of her own run is perfect for now), and as the bearing (deg true) and range (m) she
+   * lay at from the ship.
+   */
+  last: { t: number; by: Post; x: number; y: number; bearing: number; range: number };
+  /** The watch's last figure for her course (deg true) and speed (kn), and when it had it. */
+  figure?: { course: number; speedKn: number; t: number };
+  /** In sight now, from the deck and from the masthead. */
+  deck: boolean;
+  masthead: boolean;
+  /** When she was reported lost; cleared when she is seen again. */
+  lostAt?: number;
+  /** Known by name from the start (in sight when the book was first kept, or our own boat); otherwise "a strange sail". */
+  named: boolean;
+}
+
+export interface KnownBook {
+  /** When it was last brought up to date (s). */
+  t: number;
+  list: Record<string, Known>;
+  /** Things in sight not yet reported: since when each post has had them. */
+  noticing: Record<string, Partial<Record<Post, number>>>;
+}
+
+/** How often the book is brought up to date (s): with the watch's sightings. */
+export const KNOWN_EVERY = 5;
+/** How long a lookout has a new sail before he hails (s): the masthead, and the deck (sighting.md, section 7). */
+export const NOTICE: Readonly<Record<Post, number>> = { masthead: 60, deck: 120 };
+/** A thing this faint is at the edge of sight, and is noticed five times as slowly. */
+const FAINT = 0.02, FAINT_SLOWER = 5;
+
+/** The ship's book, begun if she has none. */
+export function bookOf(v: Vessel): KnownBook {
+  return (v.known ??= { t: -Infinity, list: {}, noticing: {} });
+}
+
+/** What `v` knows of the thing with this id, or null if she has never seen it. */
+export function knownOf(v: Vessel, id: string): Known | null {
+  return v.known?.list[id] ?? null;
+}
+
+/** Whether the book is due to be brought up to date at this time. */
+export function knownDue(world: World, dt: number): boolean {
+  return Math.floor(world.t / KNOWN_EVERY) !== Math.floor((world.t - dt) / KNOWN_EVERY);
+}
+
+/** Bring `v`'s book up to date; the reports, for our ship. */
+export function keepKnown(world: World, v: Vessel): GameEvent[] {
+  const book = bookOf(v), events: GameEvent[] = [], first = book.t === -Infinity, ours = isOurs(world, v);
+  const ourBoat = ours ? boatVessel(world)?.id : undefined;
+  for (const [target, kind] of targets(world, v)) {
+    const seen = { deck: clarity(world, v, "deck", target) , masthead: clarity(world, v, "masthead", target) };
+    const by: Post | null = seen.deck > 0 ? "deck" : seen.masthead > 0 ? "masthead" : null;
+    let k = book.list[target.id];
+    if (!k) {
+      if (!by) { delete book.noticing[target.id]; continue; }
+      if (first || target.id === ourBoat || kind === "mark") {
+        k = book.list[target.id] = record(world, v, target, kind, by, first || target.id === ourBoat);
+      } else {
+        const noticed = notice(world, book, target.id, seen);
+        if (!noticed) continue;
+        k = book.list[target.id] = record(world, v, target, kind, noticed, false);
+        if (ours) events.push(sightedEvent(world, v, target, noticed));
+      }
+    }
+    const was = k.deck || k.masthead;
+    k.deck = seen.deck > 0;
+    k.masthead = seen.masthead > 0;
+    if (by) {
+      k.last = lastSeen(world, v, target, by);
+      takeFigure(v, k, world.t);
+      if (k.lostAt !== undefined) {
+        delete k.lostAt;
+        if (ours) events.push({ t: world.t, type: "SightedAgain", significance: 1, data: { id: k.id, kind: k.kind, by, rel: relative(v, target), name: nameOf(world, k) } });
+      }
+    } else if (was && k.lostAt === undefined && clearAirShows(world, v, target)) {
+      k.lostAt = world.t;
+      if (ours) events.push({ t: world.t, type: "LostToSight", significance: 1, data: { id: k.id, kind: k.kind, fog: true, name: nameOf(world, k) } });
+    }
+  }
+  book.t = world.t;
+  return events;
+}
+
+/** How our people speak of a thing they know: by its name if they know it, or as a strange sail. */
+export function nameOf(world: World, k: Known): string {
+  if (k.kind === "mark") return world.objects.find((o) => o.id === k.id)?.name ?? k.id;
+  if (!k.named) return "the strange sail";
+  const s = world.ships.find((x) => x.id === k.id);
+  if (s) return s.cls.boat ? `the ${s.ship.name}` : s.ship.name;
+  return world.objects.find((o) => o.id === k.id)?.name ?? k.id;
+}
+
+/** Every thing `v` might see: the sea objects (a vessel if it moves of itself) and every other ship but her boat on its rope. */
+function targets(world: World, v: Vessel): [Target, Known["kind"]][] {
+  const out: [Target, Known["kind"]][] = [];
+  for (const o of world.objects) {
+    if (o.motion?.state === "lashed") continue;
+    out.push([objectTarget(o), o.motion ? "vessel" : "mark"]);
+  }
+  for (const s of world.ships) if (s !== v && v.boatRope?.vessel !== s.id) out.push([vesselTarget(s), "vessel"]);
+  return out;
+}
+
+function record(world: World, v: Vessel, target: Target, kind: Known["kind"], by: Post, named: boolean): Known {
+  return { id: target.id, kind, first: { t: world.t, by }, last: lastSeen(world, v, target, by), deck: false, masthead: false, named };
+}
+
+function lastSeen(world: World, v: Vessel, target: Target, by: Post): Known["last"] {
+  const dx = target.x - v.ship.x, dy = target.y - v.ship.y;
+  return { t: world.t, by, x: target.x, y: target.y, bearing: (Math.atan2(dx, dy) * 180 / Math.PI + 360) % 360, range: Math.hypot(dx, dy) };
+}
+
+/** Whether a lookout has had this new thing long enough to hail it, and which: the post that has. */
+function notice(world: World, book: KnownBook, id: string, seen: Record<Post, number>): Post | null {
+  const since = (book.noticing[id] ??= {});
+  for (const p of POSTS) {
+    if (seen[p] <= 0) { delete since[p]; continue; }
+    since[p] ??= world.t;
+    const wait = NOTICE[p] * (seen[p] < FAINT ? FAINT_SLOWER : 1);
+    if (world.t - since[p]! >= wait) { delete book.noticing[id]; return p; }
+  }
+  return null;
+}
+
+/** The watch's figure for her, if it has one now. */
+function takeFigure(v: Vessel, k: Known, t: number): void {
+  const est = v.crew.watch.on[k.id] ? reckoningOf(v.crew.watch, k.id).est : null;
+  if (est?.ready && est.course !== undefined && est.speed !== undefined) k.figure = { course: est.course, speedKn: toKnots(est.speed), t };
+}
+
+/** Whether she would be seen but for the fog. */
+function clearAirShows(world: World, v: Vessel, target: Target): boolean {
+  if (!world.visibility?.fog) return false;
+  const clear = { ...world, visibility: { clear: world.visibility.clear } } as World;
+  return POSTS.some((p) => clarity(clear, v, p, target) > 0);
+}
+
+/** Where she bears from the ship's head (deg, + to starboard). */
+function relative(v: Vessel, target: Target): number {
+  const b = (Math.atan2(target.x - v.ship.x, target.y - v.ship.y) * 180) / Math.PI;
+  return norm180(b - v.ship.heading);
+}
+
+function sightedEvent(world: World, v: Vessel, target: Target, by: Post): GameEvent {
+  return { t: world.t, type: "Sighted", significance: 2, data: { id: target.id, by, rel: relative(v, target), range: Math.hypot(target.x - v.ship.x, target.y - v.ship.y) } };
+}

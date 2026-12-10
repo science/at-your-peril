@@ -57,7 +57,7 @@ export const COLORS = {
   forces: { sails: 0xffffff, windage: 0xb0b0b0, resistance: 0xff6b6b, hullLift: 0x4dabf7, crossflow: 0x9775fa, inducedDrag: 0xf783ac, rudder: 0xffd43b, yawDamping: 0x868e96 } as Record<string, number>,
   target: 0xffd166, mark: 0xff922b, dead: 0xff6b6b, ghost: 0xc0eb75, ruler: 0xffd166, bearing: 0x66d9e8,
   can: 0xe03131, nun: 0x212529, boat: 0x8d6e4a, raft: 0xd9b26f, hoy: 0xe8a33d, flag: 0xfab005, touch: 0xff3b3b, inquiry: 0x4dabf7, reckoning: 0xb197fc, mind: 0xff6b6b,
-  gunLoose: 0xffd166, gunOut: 0xff6b6b, fog: 0xd8dee4,
+  gunLoose: 0xffd166, gunOut: 0xff6b6b, fog: 0xd8dee4, belief: 0xb2f2bb,
   start: 0x51cf66, finish: 0xff8787, gate: 0xfcc419, rounding: 0xff922b, done: 0x5c7c8a, aim: 0xe599f7, station: 0x63e6be,
 };
 
@@ -168,6 +168,7 @@ export function draw(s: Scene, d: DrawInput): void {
   if (L.wind) windGrid(s.bg, c, frame.wind.dir, frame.wind.speed);
   if (L.wind && frame.current && Math.hypot(frame.current.east, frame.current.north) > 0.05) currentGrid(s.bg, c, frame.current);
   if (L.fog !== false && frame.visibility) drawVisibility(s, c, frame.visibility, ship.pose);
+  if (L.fog !== false && frame.belief) drawBelief(s, c, frame.belief, ship.pose);
   // Recordings made before trials were added have no exercise or objects.
   if (L.board !== false && frame.board) drawBoard(s, c, frame.board);
   if (L.course && frame.exercise) drawCourse(s, c, frame.exercise);
@@ -351,6 +352,25 @@ function drawVisibility(s: Scene, c: Camera, vis: NonNullable<Frame["visibility"
   const p = worldToScreen(c, at);
   s.bg.circle(p.x, p.y, vis.horizon.deck * c.scale).stroke({ width: 1, color: COLORS.fog, alpha: 0.45 });
   s.bg.circle(p.x, p.y, vis.horizon.masthead * c.scale).stroke({ width: 1, color: COLORS.fog, alpha: 0.2 });
+}
+
+/**
+ * What our ship believes and her deck cannot see (the-captains-view.md, CV4): a thing lost in fog as a
+ * dashed ring where it was last seen, with how long ago; a thing the masthead reports, with a faint
+ * line of bearing from the ship.
+ */
+function drawBelief(s: Scene, c: Camera, belief: NonNullable<Frame["belief"]>, at: Pt): void {
+  const from = worldToScreen(c, at);
+  for (const b of belief) {
+    const p = worldToScreen(c, b), r = 9;
+    if (b.masthead) {
+      dashed(s.world, from, p, COLORS.belief, 1, 0.45);
+      label(s, `${b.name}: masthead`, p.x + 12, p.y - 10, COLORS.belief, 10);
+    } else {
+      for (let i = 0; i < 12; i += 2) s.world.arc(p.x, p.y, r, (i * Math.PI) / 6, ((i + 1) * Math.PI) / 6).stroke({ width: 1.5, color: COLORS.belief, alpha: 0.9 });
+      label(s, `${b.name}: lost ${Math.round(b.ago / 60)} min`, p.x + 12, p.y - 10, COLORS.belief, 10);
+    }
+  }
 }
 
 function drawObject(s: Scene, c: Camera, o: ObjectFrame): void {

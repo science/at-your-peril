@@ -15,6 +15,7 @@ import { spillOf, type SpeedKeeper } from "../crew/speed-keeper.ts";
 import type { ShipState } from "../ship/types.ts";
 import { trackedVessel } from "../orders/tracked.ts";
 import { clarity, objectTarget, vesselTarget, type Target } from "../orders/clarity.ts";
+import { knownOf, nameOf } from "../orders/known.ts";
 import { isSet, presetSet, sectionName } from "../ship/ship.ts";
 import { beaufortForce, beaufortName } from "../weather/beaufort.ts";
 import { seaDescription } from "../weather/sea-state.ts";
@@ -66,6 +67,10 @@ export interface CaptainView {
    * astern; the main topsail shivered"). Absent otherwise.
    */
   alongside?: { name: string; words: string };
+  /** What the masthead reports that the deck cannot see: its name and bearing (the-captains-view.md, model 3). */
+  reported?: { name: string; bearingName: string; relative: string }[];
+  /** What was lost to sight in fog: its name, its bearing and range when last seen, and how long ago (s). */
+  lost?: { name: string; bearingName: string; rangeCables: number; ago: number }[];
 }
 
 export interface SightedMark {
@@ -136,7 +141,23 @@ export function perceive(world: World): CaptainView {
     ...(boats ? { boats } : {}),
     ...(colours(ours(world)) ? { colours: NATION_NAMES[colours(ours(world))!] } : {}),
     ...(alongside ? { alongside } : {}),
+    ...knownView(world),
   };
+}
+
+/**
+ * What the ship knows and the deck does not see (the-captains-view.md, model 3): what the masthead
+ * reports, and what was lost to sight in fog, where and how long ago. Absent when there is none.
+ */
+function knownView(world: World): Pick<CaptainView, "reported" | "lost"> {
+  const me = ours(world), { ship } = me, list = Object.values(me.known?.list ?? {});
+  const reported = list.filter((k) => k.masthead && !k.deck).map((k) => ({
+    name: nameOf(world, k), bearingName: compassName(k.last.bearing), relative: describeRelative(norm180(k.last.bearing - ship.heading)),
+  }));
+  const lost = list.filter((k) => k.lostAt !== undefined).map((k) => ({
+    name: nameOf(world, k), bearingName: compassName(k.last.bearing), rangeCables: byEye(k.last.range), ago: Math.round(world.t - k.last.t),
+  }));
+  return { ...(reported.length ? { reported } : {}), ...(lost.length ? { lost } : {}) };
 }
 
 const YARD = 0.9144;
@@ -267,6 +288,9 @@ function sightedMarks(world: World): SightedMark[] {
   for (const v of world.ships.slice(1)) {
     if (me.boatRope?.vessel === v.id) continue;
     const seen = trackedVessel(world, v.id)!;
+    // A sail not known by name is "the strange sail" until she is made out (the-captains-view.md, model 4).
+    const k = knownOf(me, v.id);
+    if (me.known && !k?.named) { things.push({ id: v.id, name: k ? nameOf(world, k) : "a strange sail", describe: "a sail", target: vesselTarget(v), x: v.ship.x, y: v.ship.y }); continue; }
     const describe = v.cls.boat ? `our own ${v.ship.name}, ${seen.lyingTo ? "her sails lowered" : "under sail"}` : seen.lyingTo ? "a ship lying to" : "a ship under sail";
     things.push({ id: v.id, name: seen.name, describe, target: vesselTarget(v), x: v.ship.x, y: v.ship.y });
   }

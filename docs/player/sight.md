@@ -44,6 +44,38 @@ When fog hides a vessel, the watch loses her course and speed, as it does for an
 sight. A signal she makes through fog cannot be read: the signal midshipman reports that the
 weather is too thick.
 
+## What the ship knows
+
+Your ship keeps a record of everything her people have seen: when each thing was first seen and
+by whom, when and where it was last seen, and the watch's last figure for a vessel's course and
+speed. The officers speak from it.
+
+- **A new sail is hailed** once the lookout is sure of her: "Lookout: Sail ho! Two points on the
+  larboard bow." The masthead takes about a minute to be sure, the deck about two, and a sail at
+  the very edge of sight five times as long. The game stops for it.
+- **A thing lost in fog is reported:** "Officer of the watch: We have lost No. 1 buoy in the fog,
+  sir." A thing that drops astern out of sight is not.
+- **Seen again, it is reported again:** "No. 1 buoy again, sir, two points abaft the larboard
+  beam."
+- **What was in sight when the level began is known from the start,** and is not hailed.
+- **`marks`** lists what is in sight from the deck, then what the masthead reports that the
+  deck cannot see, then what was lost in the fog, with where it was last seen and how long ago:
+
+      No. 1 buoy (a red can buoy): WSW, two points on the larboard bow, 9 cables
+      The strange sail: reported from the masthead, WSW by W, a point on the larboard bow
+      No. 2 buoy: lost in the fog 3 minutes ago, last seen W by S, 18 cables
+
+- **A sail whose name nobody aboard knows** is "the strange sail". You may call her that, "the
+  sail" or "the stranger"; her own name means nothing to your people until they know it.
+- **An order about a vessel out of sight** ("make for the strange sail", "keep station on her")
+  is answered by the master with what he has: "The strange sail was last seen WSW, three miles
+  off, twelve minutes ago, sir. I cannot work on her till she is in sight again." A buoy lost in
+  the fog is still on the master's chart, and he will make for it.
+
+The god view draws what your ship knows and her deck cannot see over the truth: a thing lost in
+the fog as a dashed ring where it was last seen, with how long ago, and a thing the masthead
+reports with a faint line of bearing from the ship (the "fog banks and horizons" layer).
+
 ## The thick-weather level
 
 `npm start thick-weather`: HMS Apollo under topsails on a clear day, with No. 1 buoy on the

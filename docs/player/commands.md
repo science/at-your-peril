@@ -1033,6 +1033,13 @@ beyond two and a half miles in any weather.
 
 In fog the watch loses a vessel's course and speed, and a signal cannot be read for the thick
 weather.
+
+What the ship knows: a new sail is hailed once the lookout is sure of her ("Sail ho! Two points
+on the larboard bow"); a thing lost in fog is reported, and reported again when it is seen.
+  marks                       what is in sight, what the masthead reports that the deck cannot
+                              see, and what was lost in fog: where it was last seen, how long ago
+A sail whose name nobody aboard knows is "the strange sail" (or "the sail"). An order about a
+vessel out of sight is answered with where she was last seen.
 More: docs/player/sight.md
 ```
 

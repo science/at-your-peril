@@ -368,6 +368,10 @@ function eventWords(e: GameEvent, world: World): string | null {
     }
     case "BoatHeld": return `The tackles are overhauled, sir: we'll hook on the ${d.name} when the way is off her.`;
     case "BoatAway": return `The ${d.name}'s away, sir.`;
+    // What the ship sees (the-captains-view.md, model 3): a new sail hailed, a thing lost in fog and found again.
+    case "Sighted": return d.by === "masthead" ? `Sail ho! ${cap(describeRelative(Number(d.rel)))}.` : `A sail, sir, ${describeRelative(Number(d.rel))}.`;
+    case "LostToSight": return `We have lost ${d.name} in the fog, sir.`;
+    case "SightedAgain": return d.by === "masthead" ? `Deck there! ${cap(String(d.name))} again, ${describeRelative(Number(d.rel))}.` : `${cap(String(d.name))} again, sir, ${describeRelative(Number(d.rel))}.`;
     case "BoatLyingTo": return `The ${d.name} has lowered her sails, sir: she lies to, waiting for our signal to come alongside and be hoisted in.`; // at the end of her course alone (recalling-the-boat.md, R1)
     case "SignalSeen": return `${ROLE_NAMES.lookout}: Deck there! ${cap(String(d.name))}'s made a signal.`;
     case "SignalRead":

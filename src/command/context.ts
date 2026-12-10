@@ -2,6 +2,7 @@
  * What the parser may refer to: the sail plans the ship's class has, and the marks the captain
  * can see. Built from the captain's perceived situation, never from the truth.
  */
+import { knownOf, nameOf } from "../orders/known.ts";
 import type { World } from "../orders/world.ts";
 import { perceive } from "../present/view.ts";
 import { exerciseObjects } from "../exercise/exercise.ts";
@@ -43,7 +44,11 @@ export interface ParseContext {
  */
 export function contextFor(world: World): ParseContext {
   // A sea object's other names; another ship answers to her bare name too ("the cutter", "cutter").
-  const aliases = (id: string) => world.objects.find((o) => o.id === id)?.aliases ?? world.ships.slice(1).filter((v) => v.id === id).map((v) => v.ship.name);
+  // A sail whose name the ship does not know answers to "the sail" and "the stranger", never to her name (the-captains-view.md, model 3).
+  const me = ours(world), book = me.known;
+  const strange = (id: string) => !!book && !knownOf(me, id)?.named && world.ships.some((v) => v.id === id);
+  const aliases = (id: string) => strange(id) ? ["sail", "strange sail", "stranger"]
+    : world.objects.find((o) => o.id === id)?.aliases ?? world.ships.slice(1).filter((v) => v.id === id).map((v) => v.ship.name);
   const ex = world.exercise;
   const inHand = new Set(ex && !ex.result ? exerciseObjects(ex) : []);
   const seen = perceive(world).marks;
@@ -56,6 +61,14 @@ export function contextFor(world: World): ParseContext {
     const [name, ...rest] = own.length ? own : names;
     return { id: m.id, name: name!, aliases: rest };
   });
+  // What the ship knows and the deck cannot see now (the masthead's reports, what was lost in fog) can be named too, so
+  // that an order about it is answered with what is known of it (the-captains-view.md, model 3).
+  for (const k of Object.values(book?.list ?? {})) {
+    if (k.deck || marks.some((m) => m.id === k.id) || (k.lostAt === undefined && !k.masthead)) continue;
+    const names = [nameOf(world, k), ...aliases(k.id)].filter((n) => !claimed.has(nameKey(n)));
+    for (const n of names) claimed.add(nameKey(n));
+    if (names.length) marks.push({ id: k.id, name: names[0]!, aliases: names.slice(1) });
+  }
   // Working up: the rendezvous is in the captain's orders, so it can be named out of sight.
   const rv = world.board && !marks.some((m) => m.id === "rendezvous") ? world.objects.find((o) => o.id === "rendezvous") : undefined;
   if (rv) {

@@ -49,6 +49,23 @@ it once after the rebase, because where both sides changed the same lines both v
   the brig *Sylphe* (Albatross class) from 24.6 miles off, seen from the masthead at 1½ minutes,
   from the deck at about 35, lost in the second bank and out of it hull up at about 74. Help topic
   `sight`, page `docs/player/sight.md`. The research note is `docs/references/sighting.md`.
+  **CV4, what the ship knows (built; the plan's "contacts", renamed because a contact is a hull
+  touching).** `src/orders/known.ts`: `Vessel.known?: KnownBook`, kept for every ship every 5 s
+  (`keepKnown`, called in `stepWorld` after the step's touches; the first time at once, so what is
+  in sight at the start is known by name and never hailed); `Known` (kind vessel or mark, `first`,
+  `last` with the world position, bearing and range, the watch's `figure` kept when she is lost,
+  `deck`, `masthead`, `lostAt`, `named`); `knownOf`, `bookOf`, `nameOf` ("the strange sail" until
+  named). Events, ours only: `Sighted` (significance 2: "Lookout: Sail ho! ..." or the officer of
+  the watch's "A sail, sir, ..."; after `NOTICE` 60 s at the masthead, 120 s on deck, five times
+  that below clarity 0.02), `LostToSight` (only when the clear air would still show it: fog),
+  `SightedAgain`; words in `text.ts`, speakers in `speaker.ts`. `perceive()` gains `reported` and
+  `lost`; `marks` prints them. `sightedMarks` calls a vessel not known by name "a strange sail"
+  ("a sail"); `contextFor` gives such a sail the names "sail", "strange sail" and "stranger" and
+  not her own, and adds what is known and out of the deck's sight so it can be named.
+  `compile.ts`: `outOfSight()` answers make-for, bring-to, keep-station, lay-aboard and
+  match-course about a vessel out of sight with where she was last seen, and one never seen with
+  "I see no such sail, sir." The god view: `Frame.belief` (absent when the deck sees all the ship
+  knows) and its drawing. The golden check: only `thick-weather` changed (its new reports).
 
 - **Built 2026-12-07 (the con, K0 to K6 and P1: the keeper by his table, and the stern chase):**
   `docs/design/the-con.md`; its "As built" section says how each step came out, with the figures.

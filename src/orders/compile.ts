@@ -4,7 +4,10 @@
  * resolved here, against the ship as she is when the order is given; marks are named as the
  * captain knows them. A sequence ("wear, then steer south") becomes its orders in turn.
  */
-import { norm180, norm360 } from "../core/angles.ts";
+import { compassName, norm180, norm360 } from "../core/angles.ts";
+import { distanceWords } from "../core/distance.ts";
+import { knownOf, nameOf } from "./known.ts";
+import { shipSees, targetOf } from "./clarity.ts";
 import type { AskAbout, Course, Directive, Intent } from "./directive.ts";
 import type { OrderSpec } from "./types.ts";
 import { nextPlan, reefStep, type Refusal, type SailMap } from "../ship/plans.ts";
@@ -14,7 +17,7 @@ import { envOf, type World, ours } from "./world.ts";
 import { trackedVessel, weatherSide, type TrackedVessel } from "./tracked.ts";
 import type { StationAt } from "../crew/station.ts";
 import type { StationPart, StationPosition } from "./directive.ts";
-import { CABLE } from "../core/units.ts";
+import { CABLE, NAUTICAL_MILE } from "../core/units.ts";
 import { bearingTo, rangeTo } from "../core/relative.ts";
 import { boatOfficerOf } from "./boat-officer.ts";
 import { offerRecall } from "./officers.ts";
@@ -45,6 +48,12 @@ const QUESTION_IN_SEQUENCE = "One thing at a time, sir: ask me, or give me the o
 function compileIntent(world: World, i: Intent): OrderSpec | OrderSpec[] | string | { offered: true } {
   const named = (id: string) => world.objects.find((o) => o.id === id)?.name ?? trackedVessel(world, id)?.name ?? null;
   const unseen = (id: string) => `I see no ${id.replace(/-/g, " ")} hereabouts, sir.`; // an id in words: "first-cutter" is the first cutter
+  // An order about a vessel the ship knows and cannot see now: the master says what he has of her (the-captains-view.md, model 3).
+  const target = "target" in i && typeof i.target === "string" ? i.target : null;
+  if (target && (i.kind === "make-for" || i.kind === "bring-to" || i.kind === "keep-station" || i.kind === "lay-aboard" || i.kind === "match-course")) {
+    const lost = outOfSight(world, target);
+    if (lost) return lost;
+  }
   switch (i.kind) {
     case "steer": {
       const heading = resolveCourse(world, i.course);
@@ -237,4 +246,23 @@ function resolveCourse(world: World, c: Course): number {
   if (c.kind === "relative") return norm360(base + c.deg);
   const windSide = norm180(envOf(world).wind.dir - ours(world).ship.heading) >= 0 ? 1 : -1; // +1: wind on the starboard side
   return norm360(base + windSide * c.deg);
+}
+
+/**
+ * What the master says of an order about a vessel out of sight (the-captains-view.md, model 3):
+ * where she was last seen and how long ago, for he cannot work on her till she is seen again; or
+ * null if she is in sight, is no vessel, or the ship keeps no book yet.
+ */
+function outOfSight(world: World, id: string): string | null {
+  const me = ours(world);
+  if (!me.known) return null;
+  const vessel = world.ships.some((v) => v.id === id && v !== me) || !!world.objects.find((o) => o.id === id)?.motion;
+  if (!vessel) return null;
+  const k = knownOf(me, id);
+  if (!k) { const t = targetOf(world, id); return t && shipSees(world, me, t) ? null : "I see no such sail, sir."; }
+  if (k.deck || k.masthead) return null;
+  const mins = Math.round((world.t - k.last.t) / 60);
+  const ago = mins < 1 ? "a moment ago" : mins === 1 ? "a minute ago" : `${mins} minutes ago`;
+  const name = nameOf(world, k);
+  return `${name.charAt(0).toUpperCase()}${name.slice(1)} was last seen ${compassName(k.last.bearing)}, ${distanceWords(k.last.range / NAUTICAL_MILE)} off, ${ago}, sir. I cannot work on her till she is in sight again.`;
 }

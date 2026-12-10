@@ -46,3 +46,16 @@ and what you might want to change. Newest at the bottom.
 - **The thick-weather level is slow on purpose.** The brig is first seen from the masthead at 1½
   minutes, from the deck at about 35, and comes out of the second bank hull up at about 74. At
   ×20 that is under four minutes of your time.
+- **CV4: noticing takes a fixed time, no dice.** The lookout hails a new sail after he has had her
+  for 60 s at the masthead or 120 s on deck, five times that at the very edge of sight. The
+  research gives one to three minutes. With no random error at the baseline (your answer 5), I
+  made it fixed. In thick-weather this puts the hail at about 15 minutes, after No. 1 is lost and
+  found, which is the demo script's order.
+- **CV4: a vessel dropping out of sight by distance is not reported,** only one lost in fog. A
+  sail going hull down and then lost over the horizon would be reported by a real lookout. I held
+  back because existing levels (the cutter, the hoy) would gain new lines. Say if you want it.
+- **CV4: an order about a lost vessel is refused with what is known,** not carried out on her last
+  seen place. "Make for where she was last seen" or "steer to intercept her last course" would be
+  the next step; neither is an order the parser knows yet.
+- **CV4: a lost buoy is still made for.** Buoys are on the master's chart, so "make for No. 1" in
+  fog works as before. That is how I read the period (he knows where he laid it).

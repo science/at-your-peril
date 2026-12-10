@@ -24,6 +24,7 @@ import { GENTLE_KN, HARD_KN } from "../exercise/exercise.ts";
 import { sideToLay, stopStation, targetOf } from "./orders.ts";
 import { trackedVessel, vesselsInSight } from "./tracked.ts";
 import type { Visibility } from "../weather/visibility.ts";
+import { keepKnown, knownDue, type KnownBook } from "./known.ts";
 import { dropReckoning, sightingDue } from "../crew/watch.ts";
 import { endStation } from "../crew/station.ts";
 import { stepSignals, type Hoist } from "./signals.ts";
@@ -132,6 +133,8 @@ export interface Vessel {
   tel: Telemetry | null;
   /** Square sails clewed up by "spill the sails" on a run, for "fill the sails" to set again (deck.ts). */
   spilled?: string[];
+  /** What she knows of each vessel and mark her people have seen (known.ts); begun when first kept. */
+  known?: KnownBook;
   /** Yards waiting to be laid aback: sails coming in first, or shivering in their place (orders/deck.ts, laying-aback.md L2). */
   backing?: Backing | null;
   /** "Lay all aback" is doing: the after yards aback and the rest spilled, until her way is off her (orders/deck.ts, laying-aback.md L4). */
@@ -384,6 +387,12 @@ export function stepWorld(world: World): GameEvent[] {
 
   const events: GameEvent[] = crewEvents.map((e) => stationNamed(me, fromCrew(t, e)));
   if (world.objects.length || others.length) events.push(...meantTouches(world, contactEvents(world, prev)));
+  // What each ship knows of what she sees (known.ts), kept with the watch's sightings; our ship reports it.
+  if (!world.forecast) for (const v of world.ships) {
+    if (v.known && !knownDue(world, DT)) continue;
+    const said = keepKnown(world, v);
+    if (v === me) events.push(...said);
+  }
   const started = events.filter((e) => e.type === "ContactStarted");
   const touched = started.map((e) => String(e.data!.object));
   // A vessel pressed by the hull gives way: she is pushed clear, never through.

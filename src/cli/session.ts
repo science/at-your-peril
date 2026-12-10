@@ -666,8 +666,19 @@ function compress(s: Session, maxSeconds: number, stopOnCompletion: boolean): st
 /** `marks`: the buoys and boats in sight, nearest first. */
 function marks(s: Session): string[] {
   const v = perceive(s.clock.world);
-  if (!v.marks.length) return [spoken("master", "Nothing in sight, sir.")];
-  return v.marks.map((m) => `${m.name} (${m.describe}): ${m.bearingName}, ${m.relative}, ${m.rangeCables} cables`);
+  const lines = v.marks.map((m) => `${m.name} (${m.describe}): ${m.bearingName}, ${m.relative}, ${m.rangeCables} cables`);
+  // What the masthead has and the deck has not, and what was lost in fog (the-captains-view.md, model 3).
+  for (const r of v.reported ?? []) lines.push(`${capitalFirst(r.name)}: reported from the masthead, ${r.bearingName}, ${r.relative}`);
+  for (const l of v.lost ?? []) lines.push(`${capitalFirst(l.name)}: lost in the fog ${agoWords(l.ago)}, last seen ${l.bearingName}, ${l.rangeCables} cables`);
+  if (!lines.length) return [spoken("master", "Nothing in sight, sir.")];
+  return lines;
+}
+
+const capitalFirst = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
+/** How long ago, as a captain would hear it: "a minute ago", "12 minutes ago", "just now". */
+function agoWords(s: number): string {
+  const m = Math.round(s / 60);
+  return m < 1 ? "just now" : m === 1 ? "a minute ago" : `${m} minutes ago`;
 }
 
 const lowerFirst = (t: string) => t.charAt(0).toLowerCase() + t.slice(1);

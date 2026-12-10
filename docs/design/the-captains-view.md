@@ -2,7 +2,7 @@
 
 Status: **go-ahead given 2026-12-09; being built.** The user's direction and five answers of
 2026-12-09 are recorded below, and his answers to the three open questions at the end. Built:
-CV0 to CV3. The handoff log's entry "the captain's view" says where each step lives in the code.
+CV0 to CV4. The handoff log's entry "the captain's view" says where each step lives in the code.
 
 This is the milestone plan that `first-person-view.md` asked for in its step P0, for a first build
 narrower than that document's "minimum playable version". `first-person-view.md` stays the design
@@ -172,7 +172,8 @@ masters and the boat's officer all read the same clarity.
 
 ### 3. Contacts: what the ship knows of each thing
 
-Each ship keeps a record of every vessel and mark her people have seen (`src/orders/contacts.ts`).
+Each ship keeps a record of every vessel and mark her people have seen (`src/orders/known.ts`;
+"contacts" in the code already means hulls touching, so the record is "what is known").
 It is requirement R5 of `first-person-view.md`.
 
 - **First seen:** when, and by which observer.

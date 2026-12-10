@@ -10,6 +10,7 @@ import type { Nation } from "../orders/colours.ts";
 import { bankAt, type Visibility } from "../weather/visibility.ts";
 import { horizonDistance } from "../core/horizon.ts";
 import { eyeOf } from "../orders/clarity.ts";
+import { nameOf } from "../orders/known.ts";
 import { EFFECTIVE } from "../ballistics/strike.ts";
 import { toDeg } from "../core/angles.ts";
 import type { LatLon } from "../core/geo.ts";
@@ -106,6 +107,25 @@ export interface Frame {
    * now, and how far off our ship's horizon lies from her deck and from her masthead.
    */
   visibility?: VisibilityFrame;
+  /**
+   * What our ship knows and her deck cannot see now (the-captains-view.md, CV4): each thing the
+   * masthead reports, and each lost in fog, where it was last seen (m) and how long ago (s). Absent
+   * when there is none, so the levels before it record as they did.
+   */
+  belief?: BeliefFrame[];
+}
+
+export interface BeliefFrame {
+  id: string;
+  /** As our people speak of it ("the strange sail"). */
+  name: string;
+  /** Where it was last seen (m), by whom, and how long ago (s). */
+  x: number;
+  y: number;
+  by: "deck" | "masthead";
+  ago: number;
+  /** In sight from the masthead now; otherwise lost. */
+  masthead: boolean;
 }
 
 export interface VisibilityFrame {
@@ -665,7 +685,14 @@ export function snapshot(world: World, events: GameEvent[] = []): Frame {
     })),
     effects: (world.gunnery?.effects ?? []).map((e): EffectFrame => ({ kind: e.kind, x: e.x, y: e.y, age: world.t - e.t, ...(e.part ? { part: e.part } : {}) })),
     ...(world.visibility ? { visibility: visibilityFrame(world, world.visibility) } : {}),
+    ...beliefFrame(world),
   };
+}
+
+function beliefFrame(world: World): { belief?: BeliefFrame[] } {
+  const list = Object.values(ours(world).known?.list ?? {}).filter((k) => !k.deck && (k.masthead || k.lostAt !== undefined));
+  if (!list.length) return {};
+  return { belief: list.map((k) => ({ id: k.id, name: nameOf(world, k), x: k.last.x, y: k.last.y, by: k.last.by, ago: world.t - k.last.t, masthead: k.masthead })) };
 }
 
 function visibilityFrame(world: World, vis: Visibility): VisibilityFrame {
