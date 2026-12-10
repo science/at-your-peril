@@ -14,7 +14,8 @@ import {
 } from "../../src/orders/convoy.ts";
 import { ours, stepWorld, type Vessel, type World } from "../../src/orders/world.ts";
 import type { GameEvent } from "../../src/orders/types.ts";
-import { createFirstCommand, DAY_LENGTH, firstCommandReport, firstCommandVerdict, FRENCH } from "../../src/exercise/first-command.ts";
+import { createFirstCommand, DAY_LENGTH, firstCommandReport, firstCommandVerdict, FRENCH, recordFirstCommand } from "../../src/exercise/first-command.ts";
+import { newCareer } from "../../src/exercise/career.ts";
 
 const vessel = (w: World, id: string): Vessel => w.ships.find((v) => v.id === id)!;
 const cv = (w: World, id: string) => w.convoy!.vessels.find((x) => x.id === id)!;
@@ -234,6 +235,22 @@ describe("false colours and the end of the day", () => {
     expect(parMet(w)).toBe(true);
     expect(firstCommandVerdict(w)).toBe("par");
     expect(firstCommandReport(w).join("\n")).toContain("Vigilante and Furet struck to the sloop");
+  });
+
+  it("the day is written into the career: a deed for each vessel beaten or taken, the Gazette at par, a stain for false colours", () => {
+    const w = createFirstCommand(1);
+    cv(w, "marie-jeanne").state = "taken";
+    for (const id of ["vigilante", "furet"]) vessel(w, id).rulings = { ...(vessel(w, id).rulings ?? {}), beaten: { t: 600, why: "men" } } as Vessel["rulings"];
+    w.t = 3600;
+    const c = recordFirstCommand(newCareer("Thomas Hale"), w);
+    expect(c.record.map((d) => d.what)).toEqual(["Vigilante struck to the Pelican", "Furet struck to the Pelican", "Marie-Jeanne taken possession of"]);
+    expect(c.record.every((d) => d.level === "first-command" && d.who === "captain")).toBe(true);
+    expect(c.gazetted).toEqual(["The Pelican's action with the Vigilante and Furet, off the Breton coast, 1796"]);
+    expect(c.stains).toEqual([]);
+    w.convoy!.firedUnderFalseColours = true;
+    const d = recordFirstCommand(newCareer("Thomas Hale"), w);
+    expect(d.gazetted).toEqual([]);
+    expect(d.stains).toEqual(["fired under false colours"]);
   });
 
   it("an hour of the world runs with every vessel sailing and nothing thrown", () => {

@@ -11,7 +11,7 @@ import type { Providers } from "../command/interpret.ts";
 import type { CommandLog } from "./record.ts";
 import { findStation, partOfStation, placeAtStation } from "../exercise/board.ts";
 import { SCENARIOS } from "./scenarios.ts";
-import { keepLevelRecord, keepProgress, levelStore, progressSource, SAVES_DIR } from "./saves.ts";
+import { careerStore, keepCareer, keepLevelRecord, keepProgress, levelStore, progressSource, SAVES_DIR } from "./saves.ts";
 import { createSession, execute, type Session } from "./session.ts";
 
 export interface LevelOptions {
@@ -75,6 +75,8 @@ export function startLevel(name: string, o: LevelOptions): { session: Session; l
   });
   if (source.store) keepProgress(session, source.store);
   if (levels) keepLevelRecord(session, name, levels);
+  const career = scenario.kind === "career" && o.save !== null && !replay ? careerStore(o.save, dir) : null;
+  if (career) keepCareer(session, career);
 
   const lines = [scenario.describe];
   if (world.exercise || world.board) lines.push("", ...execute(session, "orders"), "");
@@ -83,5 +85,6 @@ export function startLevel(name: string, o: LevelOptions): { session: Session; l
   if (source.store) lines.push(`Progress: ${source.store.where} (saved after each exercise; --no-save keeps none)`);
   else if (levels) lines.push(`Progress: ${levels.where} (the menu marks the trial done once accomplished; --no-save keeps none)`);
   else if (replay && world.board) lines.push("Progress: from the recording; a replay saves nothing.");
+  if (career) lines.push(`Career: ${career.where} (the day is written to it when it ends; --no-save keeps none)`);
   return { session, lines };
 }

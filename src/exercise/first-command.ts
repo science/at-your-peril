@@ -26,6 +26,7 @@ import { estimateWeatherliness, issueOrder } from "../orders/orders.ts";
 import { addVessel, createWorld, ours, type World } from "../orders/world.ts";
 import { scheduleWindChange } from "../weather/wind.ts";
 import { showColours } from "../orders/colours.ts";
+import type { Career } from "./career.ts";
 
 /** Light airs from the southward (force 2), freshening to a light breeze (force 3) over the morning. */
 export const FIRST_COMMAND_WIND = { from: 200, kn: 6 };
@@ -105,6 +106,25 @@ export function convoyStatus(w: World): string {
   const prizes = [taken ? `${count(taken, "prize")} taken` : "", struck ? `${count(struck, "vessel")} struck, not yet boarded` : ""].filter(Boolean).join(", ") || "no prizes";
   const day = c.ended ? "the day is done" : `${h ? `${h} h ` : ""}${m} min until the evening fog`;
   return `The convoy: ${prizes}; ${n.escortsBeaten} of ${n.escorts} escorts struck; ${day}.`;
+}
+
+/**
+ * The day written into the career (the-first-command.md, K): a deed for each escort beaten and each
+ * vessel taken, the action gazetted at par, and a stain for firing under false colours. Prize money
+ * is left at nothing until it is researched (the overnight record).
+ */
+export function recordFirstCommand(career: Career, w: World): Career {
+  const c = w.convoy!, ship = ours(w).ship.name;
+  const shipOf = (id: string) => w.ships.find((v) => v.id === id);
+  const record = [...career.record];
+  const deed = (t: number, what: string) => record.push({ level: "first-command", t, who: "captain", what });
+  const escorts = c.vessels.filter((x) => x.role === "escort").map((x) => shipOf(x.id)).filter((v): v is NonNullable<typeof v> => !!v?.rulings?.beaten);
+  for (const v of escorts) deed(v.rulings!.beaten!.t, `${v.ship.name} struck to the ${ship}`);
+  for (const x of c.vessels.filter((y) => y.state === "taken")) deed(w.t, `${shipOf(x.id)?.ship.name ?? x.id} taken possession of`);
+  const verdict = firstCommandVerdict(w);
+  const gazetted = verdict === "par" ? [...career.gazetted, `The ${ship}'s action with the ${listed(escorts.map((v) => v.ship.name))}, off the Breton coast, 1796`] : [...career.gazetted];
+  const stains = verdict === "superseded" ? [...career.stains, "fired under false colours"] : [...career.stains];
+  return { ...career, record, gazetted, stains };
 }
 
 export type FirstCommandVerdict ="superseded" | "par" | "some" | "nothing";

@@ -12,7 +12,8 @@ import type { Session } from "./session.ts";
 import type { CommandLog } from "./record.ts";
 import { menuLines, migrateLevelRecord, newLevelRecord, recordResult, type LevelRecord } from "./levels.ts";
 import { SCENARIOS } from "./scenarios.ts";
-import { migrateCareer, type Career } from "../exercise/career.ts";
+import { DEFAULT_NAME, migrateCareer, newCareer, type Career } from "../exercise/career.ts";
+import { recordFirstCommand } from "../exercise/first-command.ts";
 
 export const SAVES_DIR = join(import.meta.dirname, "..", "..", "saves");
 
@@ -100,6 +101,19 @@ export function keepLevelRecord(s: Session, scenario: string, store: LevelStore)
     if (!r || r === seen) return;
     seen = r;
     store.save(recordResult(store.load(), r));
+  });
+}
+
+/**
+ * The career kept by a career level (the-first-command.md, K): when the convoy's day ends, what was
+ * done is written into it (recordFirstCommand), the career begun first if the opening did not begin one.
+ */
+export function keepCareer(s: Session, store: CareerStore): void {
+  let written = false;
+  s.observers.push((w) => {
+    if (written || !w.convoy?.ended) return;
+    written = true;
+    store.save(recordFirstCommand(store.load() ?? newCareer(DEFAULT_NAME), w));
   });
 }
 

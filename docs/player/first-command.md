@@ -94,8 +94,10 @@ with the Admiral's answer. Par is both escorts beaten and one merchant taken.
 
 ## Stood in for, in this first form
 
-- The **career** holds your name, ship and people, but nothing done in the level is written to
-  it yet: no prize money, no Gazette, no record of the day.
+- The **career** is written at the day's end: a line in its record for each escort that struck
+  and each vessel taken, the action in the Gazette at par, and a stain on your name for firing
+  under false colours. Prize money is not reckoned yet, and nothing reads the career back but the
+  pages.
 - **Belief** is a few coded rules by distance and colours, not yet what each master can see by
   the captain's view (fog, haze, the masthead).
 - **Possession** stands in for the boat: lying by her for a minute is enough.

@@ -5,7 +5,11 @@
  * captain's letter.
  */
 import { describe, expect, it } from "vitest";
+import { mkdtempSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { startLevel } from "../../src/cli/game.ts";
+import { careerStore } from "../../src/cli/saves.ts";
 import { execute, type Session } from "../../src/cli/session.ts";
 import { colours } from "../../src/orders/colours.ts";
 import { ours } from "../../src/orders/world.ts";
@@ -41,6 +45,18 @@ describe("the first command, played", () => {
     expect(f.ships[0]!.convoy).toBeUndefined();
     expect(f.ships.find((o) => o.id === "marie-jeanne")?.convoy).toEqual({ believes: "friend", state: "lying-to" });
     expect(f.ships.find((o) => o.id === "vigilante")?.convoy).toEqual({ believes: "friend" });
+  });
+
+  it("with a save, the day's end is written into the career, begun if there was none", () => {
+    const dir = mkdtempSync(join(tmpdir(), "ayp-career-"));
+    const r = startLevel("first-command", { seed: 1, autoPause: "off", station: null, save: "hale", replay: null, dir });
+    if ("error" in r) throw new Error(r.error);
+    expect(r.lines.join("\n")).toContain("hale.career.json");
+    execute(r.session, "wait 370");
+    const c = careerStore("hale", dir).load();
+    expect(c?.name).toBe("James Darrow");
+    expect(c?.record).toEqual([]); // nothing was done this day
+    expect(c?.gazetted).toEqual([]);
   });
 
   it("the status line counts the prizes and the daylight left", () => {

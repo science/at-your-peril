@@ -137,6 +137,14 @@ tell. On the way:
   the east, away from her own struck merchants, which the fog then took. A struck escort now lies
   to under bare poles, and is a prize, taken as a merchant is.
 
+### 6. The day written into the career
+
+When the convoy's day ends, a level with a save writes into `saves/<save>.career.json`
+(`recordFirstCommand` in `src/exercise/first-command.ts`, `keepCareer` in `src/cli/saves.ts`): a
+deed for each escort that struck and each vessel taken, the action gazetted at par ("The
+Pelican's action with the Vigilante and Furet, off the Breton coast, 1796"), and the stain "fired
+under false colours". Prize money stays at nothing (question 8).
+
 ## Questions for the user
 
 1. **The gun-brig's guns.** Twelve French long 6-pounders (what is built), or no. 93's own ten
@@ -163,6 +171,9 @@ tell. On the way:
    range, the gun-brig's long sixes hurt the sloop more than she was hurt. Laid alongside at half
    a cable, the carronades beat both escorts within the hour. Par looks reachable by a player who
    closes; is that the lesson you want the level to teach?
+8. **Prize and head money** are not reckoned. The 1793 proclamation's shares (a commander's
+   share of a prize, head money for an armed vessel's crew) need research before figures go in.
+   Shall I research them next, or leave money for after the UAT?
 
 ## Issues found
 
