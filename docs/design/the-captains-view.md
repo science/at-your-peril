@@ -1,0 +1,401 @@
+# The Captain's View: the First Build
+
+Status: **plan written 2026-12-09, waiting for the user's go-ahead.** The user's direction and
+five answers of 2026-12-09 are recorded below. Nothing is built.
+
+This is the milestone plan that `first-person-view.md` asked for in its step P0, for a first build
+narrower than that document's "minimum playable version". `first-person-view.md` stays the design
+of the whole view, and `captains-chart.md` the design of the chart. Where this plan differs from
+either, this plan is the authority for the first build.
+
+## Why now
+
+The design put the view after milestone 6, because it "needs stable engine interfaces". The user
+moved it up (2026-12-09) for this reason: he does UAT in the god view, which shows the truth, and
+levels are now being built that the player will meet without the truth.
+
+- **What god-view UAT settles for good:** the physics, the rules, the officers' words. That is the
+  simulation, and it is the same in any view.
+- **What it cannot settle:** anything tuned to what the player knows. Par, the smart ways and how
+  hard the opposing captain is to beat were all tuned with true positions on the screen. Whether
+  the officers tell the captain enough is never felt while the truth is in front of him.
+- **The first command makes it urgent.** That level is fog lifting, a sail made out by stages, and
+  false colours (`the-first-command.md`). A top-down map of the truth cannot test it at all.
+- **The interfaces that were not stable are the ones this plan builds.** The engine now has what
+  the view must draw: several vessels, boats, guns, shot in flight, signals, the roll. What it
+  lacks is perception: visibility, sighting and what the ship knows of each vessel. The first
+  command was about to build those for the text game alone. Built here, to the view's
+  requirements, they are built once.
+
+## What the user settled (2026-12-09)
+
+1. **The view is built now,** in its own worktree (`captains-view`), beside the first command and
+   gunnery.
+2. **A narrow first build.** In it:
+   - the captain's frame: a record of what the captain knows and can see, holding no truth;
+   - visibility and sighting, decided once in the simulation;
+   - a 3D view from the quarterdeck, with free look;
+   - the glass;
+   - ghosts for what has gone out of sight;
+   - a small period set of instruments;
+   - the command line and the officers' words in the page, so the game is played in one window.
+3. **Left for later,** as `first-person-view.md` and `captains-chart.md` design them: going aloft
+   and every station off the quarterdeck, with their delayed orders; the captain's station as
+   world state; the captain's eye as a skill; rapport; wrong reports; the paper chart; giving
+   orders by pointing; the order wheel; sound; the assist presets.
+   - Going aloft is left out on purpose. Without the cost of leaving the deck it would be a free
+     advantage, taken away later.
+4. **Visibility and sighting move here from the first command.** That plan's step 8 (V, fog and
+   visibility), step 15 (W, sighting in stages) and the perceived half of step 9 (F, a vessel's
+   colours as the captain makes them out) are built in this worktree. The first command keeps
+   colours as ship state and the orders to hoist them.
+5. **No random error at the competent baseline.** A report is limited three ways only: by what is
+   out of sight, by how old the sighting is, and by period precision (a range by eye to the half
+   cable, a bearing to half a degree). Error by chance, and reports that are plainly wrong, come
+   with the officers' skill in milestone 3. The cost is a second pass over the balance then.
+6. **Art direction: procedural, flat-shaded, in the palette of a period print.** The ships, the
+   sea and the sky are generated from the class data. No hand-made art, and no attempt at
+   realistic water. It can be changed later without touching the simulation.
+7. **The chart is not in this build.** The god view gains a layer that draws what the ship
+   believes over the truth, for UAT. It is a comparison for the developer. It is not a play
+   surface: `captains-chart.md` rejected a live map with a fog filter, and that stands.
+
+## What exists today (2026-12-09)
+
+- **Sight is one fixed range.** `sightRange()` in `src/orders/tracked.ts`: anything 5 m high or
+  more is seen within 4 miles, anything lower within 2½. `sightedMarks()` in
+  `src/present/view.ts` and `vesselsInSight()` in `tracked.ts` both use it. There is no horizon,
+  no fog and no height of eye.
+- **`perceive(world)` has no observer.** It hides the ship's true position and nothing else
+  (`src/present/view.ts`).
+- **The watch keeps a course and speed for every vessel in sight** (`src/crew/watch.ts`,
+  `src/crew/estimate.ts`), from a bearing and a range taken every five seconds. Its error is
+  rounding and lag, with no chance drawn. When a vessel is lost to sight her reckoning is dropped
+  (`dropReckoning`), so the ship remembers nothing of her.
+- **Flags are read by a rule of their own** (`legible()` in `src/orders/signals.ts`): the flag's
+  height, the angle it streams at, and the gain of a glass. Its reasons a hoist cannot be read
+  already name "thick weather", "smoke" and "dark", which cannot yet happen.
+- **The god view's page already plays the game.** It sends typed orders to the game and receives
+  the officers' words (`command` and `log` in `src/cli/viz-server.ts`).
+- **The roll is modelled** (`src/sailing/roll.ts`), as a pure function of time, ship and sea. Pitch
+  is the first command's step 7.
+- **A class has no rig geometry.** A sail has an area and a centre of effort (`ceX`, `ceZ`). There
+  are no mast heights, yards or sail outlines. The hull has a waterline outline (`hullOutline()`).
+- **There is no gunsmoke.** A shot has its flight and its fall, and nothing hangs in the air.
+
+## Positions the build rests on
+
+These carry over from `first-person-view.md` unless marked new.
+
+- **Visibility is decided once, in the simulation.** One function says how clearly an observer
+  sees a thing, from 0 to 1. The lookouts, the watch, the signal midshipman, the opposing captain
+  and the picture all read it. The picture never hides or shows anything by its own judgement.
+- **The view is never fed the truth.** It has its own frame, built in `src/present`, and its own
+  channel. The god view's `Frame` is not reused.
+- **The frame is relative to the ship** (new). It holds no position on the earth, the ship's or
+  anyone's. A thing in sight is given as an offset from the ship, because the captain can see
+  where it lies from him. That is what lets it be drawn.
+- **A remembered vessel is placed by a perfect reckoning, for now** (new). A ghost stands where
+  the vessel was last seen. To draw it, the frame needs that place as an offset from where the
+  ship is now, which takes a reckoning of the ship's own run since. At the baseline the master's
+  reckoning has no error, so the true run is used. When his reckoning gains its error
+  (`captains-chart.md`, CR1, milestone 5), the frame reads his reckoning and nothing else here
+  changes.
+- **The text game and the picture show the same beliefs.** `perceive()` is built from the same
+  record of contacts as the frame. A line of `status` and a ship in the picture cannot disagree.
+- **The fixed step stays, and the page draws between steps.** The page keeps the last two frames
+  and draws between them, half a second behind the simulation. Above ×5 it draws each frame as
+  it comes.
+- **The deck's motion is read where the simulation has it.** Heel and roll come from the frame.
+  Pitch and heave are drawn by the page as a pure function of game time and the sea until the
+  simulation has pitch, and read from the frame after.
+- **Where the captain stands on the quarterdeck is his own affair** (new). He may cross from the
+  weather side to the lee side or walk aft to the taffrail at a keystroke. It costs no game time,
+  is not world state and is not in the command log. The simulation asks only what can be seen
+  from the quarterdeck. His own sails will hide things in the picture that the simulation counts
+  as in sight; he steps across to look, as a captain did. The stations that do cost time (the
+  tops, the forecastle) come with `first-person-view.md`'s P3.
+- **The glass is a magnified picture, and no more** (new). What is known of a vessel is the ship's
+  knowledge, worked out in the simulation, with the officers' glasses allowed for. Raising the
+  glass magnifies what the frame already holds. Identifying a ship by the player's own eye is the
+  captain's eye, P4, later.
+- **Attaching the view never changes history.** The frame is built from the world and draws on no
+  chance. A game played with the page open and the same game played without it have the same
+  frame hashes (`test/cli/record.test.ts`).
+
+## The models
+
+### 1. Sight
+
+One function, `clarity(world, observer, target)`, from 0 (not seen) to 1 (plain). It is the least
+of three things.
+
+- **The horizon.** How much of the target stands above the horizon, from the observer's height of
+  eye. The distance to the horizon is d ≈ 2.08 √h nautical miles, with h in metres. A target
+  shows when the two horizons meet: d ≈ 2.08 (√h₁ + √h₂). A ship beyond the observer's own
+  horizon shows her topsails and not her hull.
+- **The weather.** How far one can see along the line between them. Clear weather has a visible
+  distance; a fog bank has a short one. The line is sampled, so a bank lying between two ships
+  hides them from each other though both stand in clear air.
+- **Size.** A small thing is lost sooner than a large one. This is today's rule (2½ miles for
+  what stands under 5 m), kept.
+
+Two observers stand on each ship: the deck, and the masthead lookout. Their heights of eye come
+from the class. The ship knows what either sees. The captain sees what the deck sees.
+
+**Existing levels do not change.** Each is given the weather that reproduces today's rule: a
+visible distance of 4 miles. The golden hashes prove it (`./scripts/test.sh golden check`).
+
+The figures (how far off a sail, a rig, a hull, colours and gun ports were made out, by eye and
+with a glass) come from a research note written first, `docs/references/sighting.md`, as the
+gunnery and signals figures did.
+
+### 2. Fog
+
+`src/weather/visibility.ts`: the visible distance at a place and a time.
+
+- **Fog banks.** Each bank is a patch with an edge, drifting with the wind. Inside it the visible
+  distance is short. Between banks it is the day's clear distance.
+- **The day.** A level may say when the fog breaks up and when it closes in: banks thin and
+  shrink towards daybreak and grow towards evening. The first command needs exactly this.
+- **Chance.** Where the banks lie is drawn from the seed on a derived stream, as
+  `reckoningSeed()` does it (`src/orders/reckoning.ts`), never on the world's random-number
+  generator. A level with no fog draws nothing.
+
+Fog limits every vessel's sight, not only ours. The opposing captain's facts, the convoy's
+masters and the boat's officer all read the same clarity.
+
+### 3. Contacts: what the ship knows of each thing
+
+Each ship keeps a record of every vessel and mark her people have seen (`src/orders/contacts.ts`).
+It is requirement R5 of `first-person-view.md`.
+
+- **First seen:** when, and by which observer.
+- **Last seen:** when, by whom, and where she lay from the ship then, to the precision of the
+  observation.
+- **Her course and speed** as the watch last had them. The watch's reckoning is no longer thrown
+  away when she is lost. It is kept, with its time.
+- **How far she is known** (model 4).
+- **In sight now,** from the deck, from the masthead, or neither.
+
+What the record drives:
+
+- **The lookout's hail.** A vessel first seen is hailed: "Sail ho! Two points on the larboard
+  bow." This is an event, with the officer's words, and it can stop the clock.
+- **Lost and found.** "We have lost her in the fog, sir." "The lugger again, sir, broad on the
+  starboard beam."
+- **`status` and `look`.** They list what is in sight, what the masthead reports that the deck
+  cannot see, and what was lost and when.
+- **Orders about a vessel.** An order may name only a vessel the ship knows. An order about one
+  out of sight is answered by the master with what he has: where she was last seen and how long
+  ago.
+- **Things in sight at the start of an existing level are known from the start,** so the levels
+  built so far gain no new hails.
+
+### 4. Sighting in stages
+
+A vessel is known by stages as she closes. It is the first command's W.
+
+1. **A sail.** Something is there, on a bearing.
+2. **Her rig.** A ship, a brig, a lugger; whether she is under sail or lying to.
+3. **Her colours.** Read by the rule flags are read by now (`legible()`), so a flag streaming
+   end-on is not read.
+4. **Her force.** Her ports and her guns; her class if it is one the officers would know.
+
+Each stage has a range, by eye and with a glass, from the research note, cut short by the
+clarity. Each stage reached is reported once, in the officer's words. The ship speaks of a
+vessel by what is known of her ("the strange sail", "the brig", then her name), and an order
+names her the same way.
+
+### 5. The captain's frame
+
+`src/present/captain-frame.ts` builds it, from the world, for one ship. It is what the page
+draws, and it is requirement R6.
+
+**In it:**
+
+- **The captain's own ship, as she is.** He stands on her. Her heading by the compass, her heel
+  and roll, every sail and how it is set, the yards' angles, the wheel, the guns, the boats,
+  what has carried away.
+- **The wind as it is felt on deck,** and the sea: its height, its direction, and how far one
+  can see.
+- **What is in sight from the deck.** Each thing as an offset from the ship, with its clarity,
+  and with only the detail its stage allows. At "a sail" there is no class and no colours in
+  the frame, so the page cannot draw them.
+- **What is known and not in sight from the deck.** The masthead's reports. The vessels lost:
+  where each was last seen, how long ago, and the size of the region she may now be in.
+- **Shot in flight and where it falls,** when in sight.
+- **Signals flying,** on any vessel whose hoists can be made out.
+- **What the captain is told:** everything `perceive()` gives today (the orders in force, the
+  log's speed, the sails, the trial in hand), and the officers' words as they are spoken.
+
+**Never in it:** the ship's position on the earth, the current, anything out of sight and not
+remembered, another captain's mind, the prediction ghost.
+
+**The region a lost vessel may be in** grows by formula, as `first-person-view.md` gives it:
+along her course σ = √(σ₀² + (σᵥ t)²), across it σ = √(σ₀² + (v σθ t)²). At the baseline σ₀, σᵥ
+and σθ are the precision of the watch's figure. They are the hooks for skill later.
+
+**The test that it holds no truth.** Move, add or remove anything the ship cannot see and has not
+seen: the frame must come out the same, byte for byte. Run over many seeded worlds, this is what
+keeps every later feature honest.
+
+### 6. Shapes for the picture
+
+The page draws a ship from a shape the game sends it, not from the class data. So a vessel
+known only as "a sail" is drawn from a plain shape that gives nothing away.
+
+- **Rig geometry** (`src/ship/rig-geometry.ts`, requirement R7): for each mast its height, for
+  each yard its height and length, for each sail its outline. It is worked out from what a class
+  already has: each sail's area and the height of its centre. The physics reads none of it and
+  does not change. A class sheet may give a measured spar where the shipyard has one.
+- **The hull:** the waterline outline, raised to her freeboard with a sheer.
+- **Every class in `SHIP_CLASSES` must yield a shape,** square rig and lug rig, checked by test.
+
+### 7. The page
+
+`tools/deck`: Vite, TypeScript and Three.js, built and served as the god view's page is. It
+imports only the frame's types and pure helpers from `src/core`.
+
+- **The scene.** Sea and sky. The captain's own ship seen from her quarterdeck: deck, bulwarks,
+  masts, yards braced as the frame says, sails set, reefed, furled, aback or shivering, the wheel,
+  the pennant. Other vessels, boats, buoys, flags, shot and its splashes. Her own guns' flash and
+  puff are drawn; they hide nothing (see "Out of scope").
+- **The curve of the sea.** The page lowers far things by the same horizon formula the simulation
+  uses (one function in `src/core`). A ship beyond the horizon then shows her topsails and hides
+  her hull by geometry, and the picture agrees with the lookout.
+- **Fog and haze** fade each thing by the clarity the frame gives it.
+- **Looking.** Drag, or the arrow keys, to look round. Keys to cross the deck and go to the
+  taffrail.
+- **The glass.** Held up with a key: a narrow, magnified view that sways with the ship.
+- **Ghosts.** A lost vessel is a faint outline where she was last seen, labelled with how long
+  ago, with her region shaded on the water. Sighted again, the outline is sharp.
+- **The masthead's reports.** A vessel the lookout has and the deck has not is marked by her
+  bearing, with who reported her and when.
+- **The instruments.** The binnacle compass. The slate: the last speed by the log, the orders in
+  force, the sail she carries. The officers' words, scrolling. The command line. The clock and its
+  rate.
+- **Two assists, each switched with a key, both on to begin with.** A ribbon of bearings across
+  the top of the view, and names on the things the ship knows. Typed orders need bearings, and
+  pointing is not built. The presets come later.
+- **Served by the game.** `npm start -- --viz` serves the god view at `/` as now and the captain's
+  view at `/deck/`. The frames go on their own channel, `/pov`.
+
+## Demo script (the acceptance test)
+
+A new level, `thick-weather`, for UAT until the first command exists: the frigate, a short buoy
+course with a fog bank drifting across it, and a brig that comes out of the fog.
+
+1. `npm start thick-weather -- --viz`. The captain's view is open in one window and the god view
+   in another.
+2. The captain stands on the quarterdeck. He looks round. No. 1 buoy is in sight on the larboard
+   bow, and the ribbon gives its bearing.
+3. He types "steer for number one" in the page. The master answers in the page, the yards are
+   braced round in the picture, and she heels.
+4. The fog bank drifts across. The buoy fades. "We have lost number one in the fog, sir." Its
+   ghost stays where it was, with its age and a region.
+5. "Sail ho!" from the masthead: a sail the deck cannot see. Her bearing is marked.
+6. She lifts above the horizon: topsails first, then her hull. "A brig, sir." Then her colours.
+7. The captain raises the glass on her.
+8. ×20 for a while with the deck view running. `next` stops at the next hail.
+9. The god view, beside it, draws the truth, the fog, what the ship has seen and what reached the
+   picture.
+10. Then the sham fight, played start to end from the deck with typed orders.
+
+`test/cli/thick-weather.test.ts` plays steps 2 to 8 through the REPL and checks the words and
+the frame. The browser test plays them in the page.
+
+## Work breakdown (test-first, in order)
+
+Each step is red and green, ends with a green suite and is landed with `coord land`. Each brings
+its tests, its god-view layer, its help topic and player-guide page where the player meets it,
+and its entry in the handoff log. A step that touches the simulation runs
+`./scripts/test.sh golden save` before and `golden check` after, and says which hashes moved and
+why.
+
+- **CV0. This plan,** the roadmap, the decision log, and the first command's plan.
+- **CV1. The research note,** `docs/references/sighting.md`: the horizon; how far off a sail, a
+  rig, a hull, colours and ports were made out, by eye and by glass; the glasses of the period;
+  Channel fog. It sets the constants of models 1, 2 and 4.
+- **CV2. One rule of sight** (model 1). The horizon in `src/core`; `clarity()` with the deck and
+  the masthead as observers; `sightRange()` gone, and every caller reading `clarity()`. Tests:
+  the horizon figures; a hull hidden and topsails showing; existing levels unchanged (golden).
+- **CV3. Fog** (model 2; the first command's V). Banks, their drift, the day's breaking and
+  closing; the line of sight sampled; the watch losing a vessel; a hoist unreadable for thick
+  weather. The `thick-weather` level. The god view's layer: the banks, and each ship's horizon.
+  Tests: a bank between two ships hides each from the other; no draw on the world's generator;
+  the same seed gives the same banks.
+- **CV4. Contacts** (model 3). The record on every ship; the watch's figure kept when she is
+  lost; the hail, lost and found, as events with words and auto-pause; `status` and `look`;
+  orders about a vessel out of sight. The god view's belief layer: what the ship has seen, drawn
+  over the truth. Help and the player guide.
+- **CV5. The captain's frame and its channel** (model 5). Tests: the frame is unchanged by
+  anything unseen; it holds no position on the earth; the record hashes are the same with a page
+  attached.
+- **CV6. Shapes** (model 6). Rig geometry and the hull for every class. Tests: each mast stands
+  above its highest sail; each sail's outline has its area; every class yields a shape.
+- **CV7. The page: her own deck.** Sea, sky, the ship from the quarterdeck, her sails and yards
+  from the frame, heel and roll, drawing between frames, looking round. Unit tests for the pure
+  parts (`test/deck`); a browser smoke test, `./scripts/test.sh deck`.
+- **CV8. The page: the world round her.** Vessels, boats, marks, flags, shot and splashes; the
+  curve of the sea; fog by clarity.
+- **CV9. The page: instruments, words and the command line.** The binnacle, the slate, the
+  officers' words, typed orders, the clock, the two assists. **From here the levels built so far
+  can be played from the deck,** and the user's UAT of the view begins.
+- **CV10. Sighting in stages, and colours made out** (model 4; the first command's W, and F's
+  perceived half). The stages, their reports, the names the ship uses, the detail the frame
+  allows at each. It follows the first command's colours as ship state.
+- **CV11. The glass and the ghosts.** The magnified view; lost vessels' outlines, ages and
+  regions; the masthead's reports marked.
+- **CV12. Acceptance.** The demo script as a test and in the browser; the sham fight played from
+  the deck; the play harness (`src/cli/play.ts`) saving a picture from the deck with each move;
+  the player guide's page on the deck; `CLAUDE.md`.
+
+What the first command waits for: CV3 gives it fog, CV4 the hail its intro ends on, CV10 sighting
+in stages. CV3 and CV4 are placed early for that reason.
+
+## What this asks of the other sessions
+
+- **From CV5, a feature that adds something the captain could see or be told lands with its entry
+  in the captain's frame,** as it lands with its god-view layer now. From CV8 it lands with its
+  drawing too, or says that it is not seen from the deck.
+- **Sight is asked of `clarity()` and nothing else.** No new fixed range, and no reading another
+  vessel's position without asking whether she is seen.
+- **The first command:** its steps 8 and 15 are built here. Colours as ship state stays there;
+  whichever session reaches it first adds the field, and the other builds on it.
+- **Gunnery:** gunsmoke as a thing in the simulation (R8) stays with the gun work. When it
+  exists, `clarity()` reads it and the page draws it.
+
+## Decisions (taken as recommended unless the user says otherwise)
+
+1. The captain's view is served at `/deck/` by the same `--viz` server as the god view. A player's
+   build that serves the deck alone comes when there is a game to ship.
+2. The first build has two assists, the bearing ribbon and names, both on.
+3. Moving about the quarterdeck is free and is not world state.
+4. The glass magnifies and identifies nothing. The ship's officers identify.
+5. Existing levels keep a 4-mile visible distance, so nothing in them moves.
+6. Three.js is a development dependency, as PixiJS is. The game never imports it.
+7. The browser test draws with software rendering in headless Chromium. The frame rate is judged
+   on the user's own browser, with 60 frames a second the aim on an ordinary laptop.
+8. `thick-weather` is a UAT level. It joins the level menu, and is not part of working up.
+
+## Out of scope
+
+- Everything listed under "Left for later" above.
+- Gunsmoke that hides anything. The page draws a puff at the muzzle; it is decoration until the
+  simulation has smoke.
+- Night, and a model of daylight. The fog's "daybreak" and "evening" are times in a level, not a
+  sun.
+- Occlusion by the ship's own sails in the simulation's rule of sight.
+- Changing par, the smart ways or the opposing captain for a player who sees less. That is the
+  balance pass the view exists to make possible, and it follows the user's UAT from the deck.
+
+## Open questions (none blocks the build)
+
+1. **The balance pass.** Once the levels can be played from the deck (CV9), should par and the
+   grades be judged again from there, level by level, or left until the first command is played?
+2. **The glass's power.** The signals work gives a day glass a useful gain of eight on a moving
+   deck (`GLASS` in `src/orders/signals.ts`). The plan is for the player's glass to magnify the
+   same, so that what he reads through it is what the midshipman reads. Should it be more?
+3. **Above ×5** the picture jumps from frame to frame. Is that acceptable on deck, or should the
+   view dim to the slate alone at high rates?

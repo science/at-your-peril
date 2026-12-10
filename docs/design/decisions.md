@@ -3,6 +3,46 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-09 (the captain's view brought forward: the user's direction and five answers)
+
+The user asked whether the playable view should move up the roadmap: he does UAT in the god view,
+levels are now being built, and each would have to be judged again for a player under fog of war.
+Plan: `the-captains-view.md` (CV0 to CV12), waiting for his go-ahead.
+
+- **A first build of the captain's view is built now,** in its own worktree, not after milestone 6.
+  God-view UAT of the simulation (physics, rules, the officers' words) holds in any view. What must
+  be judged again is whatever was tuned to what the player knows: par, the smart ways, how hard the
+  opposing captain is, and whether the officers tell the captain enough. The first command (fog, a
+  sail made out by stages, false colours) cannot be judged in the god view at all.
+- **"It needs stable engine interfaces" no longer holds it back.** The engine has what the view
+  draws. What it lacks is perception, which the first command was about to build for the text game
+  alone; built to the view's requirements, it is built once.
+- **The first build is narrow** (the user took the recommendation): the captain's frame, visibility
+  and sighting, the quarterdeck with free look, the glass, ghosts, a few period instruments, and the
+  command line and the officers' words in the page. Left as designed for after milestone 6: the
+  stations off the quarterdeck and their delayed orders, the captain's eye, rapport, wrong reports,
+  the chart, pointing, the order wheel, sound. Going aloft is left out on purpose: without its cost
+  it would be a free advantage taken away later.
+- **Fog and sighting in stages move from the first command to this work** (its steps 8 and 15, and
+  how the captain makes out a vessel's colours from step 9). Colours as ship state and the orders
+  to hoist them stay with the first command.
+- **No error by chance at the competent baseline.** A report is limited by what is out of sight, by
+  its age and by period precision. Chance and wrong reports come with the officers' skill in
+  milestone 3, at the cost of a second pass over the balance then.
+- **Procedural, flat-shaded art in a period print's palette.** No hand-made art, no realistic water.
+- **No chart in this build.** The god view gains a layer of what the ship believes, over the truth,
+  for UAT. It is not a play surface: a live map with a fog filter was rejected in
+  `captains-chart.md` and stays rejected.
+- **Decided in writing the plan** (the user may overrule any): the frame is relative to the ship and
+  holds no position on the earth; a lost vessel is placed by the master's reckoning, which has no
+  error until milestone 5 gives it one; where the captain stands on the quarterdeck costs nothing
+  and is not world state; the glass magnifies and identifies nothing, the ship's officers identify;
+  existing levels keep a 4-mile visible distance so that no golden hash or par moves; the view is
+  served at `/deck/` by the `--viz` server.
+- **A standing cost, accepted:** from CV5, a feature that adds something the captain could see or be
+  told lands with its entry in the captain's frame as well as its god-view layer, and all sight is
+  asked of one function, `clarity()`.
+
 ## 2026-12-10 (what the guns hold, asked)
 
 - **The first lieutenant answers "which guns are loaded?"**, asked by the user in play and left

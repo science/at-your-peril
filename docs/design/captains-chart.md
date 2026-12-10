@@ -1,6 +1,9 @@
 # The captain's chart
 
-Status: **designed, built after milestone 6** with the first-person view (design discussion with
+Status: **designed, built after milestone 6.** A first build of the first-person view is brought
+forward (the user, 2026-12-09, `the-captains-view.md`); the chart is not in it. That build gives
+the god view a layer of what the ship believes, drawn over the truth, for UAT; it is not a chart
+to play from, and the rules below stand. Designed with the first-person view (design discussion with
 the user, 2026-12-05; rapport added the same day). This records what the user settled, the positions it rests on, the
 requirements it puts on earlier milestones, and a first work breakdown. Before building, expand it
 into a milestone plan in the format of `working-up.md` and get the user's go-ahead. It replaces

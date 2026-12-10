@@ -1,6 +1,10 @@
 # The first-person captain's view
 
-Status: **parked until after milestone 6** (design interview with the user, 2026-12-05). This is
+Status: **a first build is brought forward** (the user, 2026-12-09): the quarterdeck, visibility and
+sighting, the captain's frame, the glass and ghosts, planned in `the-captains-view.md` (steps CV0 to
+CV12), which is the authority for that build where it differs from this document. The rest (the
+stations off the quarterdeck, the captain's eye, wrong reports, pointing, sound, the chart) is
+**parked until after milestone 6** (design interview with the user, 2026-12-05). This is
 the plan to take up in earnest then. It is not yet a full design: it records what the user
 settled, the positions it rests on, the requirements it puts on earlier work, and a first work
 breakdown (the captain's chart has its own design, `captains-chart.md`). Before building,

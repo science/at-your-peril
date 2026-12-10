@@ -53,7 +53,7 @@ Gaps against the game concept, largest first:
 | Game master: free-text orders, sitreps, adjudication | Not started |
 | Orders and accountability: commissions, sealed orders, court-martial | Not started |
 | Shipboard and strategic layers, career | Not started |
-| First-person deck view | Deferred by design until after milestone 6; planned in `first-person-view.md` |
+| First-person deck view | Brought forward (the user, 2026-12-09): a first build from the quarterdeck, with visibility and sighting, planned in `the-captains-view.md`; the rest of `first-person-view.md` stays after milestone 6 |
 
 ## How to order the work
 
@@ -263,17 +263,30 @@ skilled, average or raw company; skilled for now); and the officers of the quart
 damp sea charges and loading fresh at quarters, where an unskilled officer would fire them and
 risk misfires (skilled for now, so no misfire model yet; `every-order-understood.md`).
 
-### After milestone 6: the first-person captain's view
+### The captain's view: a first build now, the rest after milestone 6
 
-The first-person quarterdeck view stays after milestone 6; it needs stable engine interfaces.
-Its plan is `first-person-view.md` (design interview, 2026-12-05): the captain moves between
+**Revised 2026-12-09 (the user): a first build of the captain's view is brought forward,** to be
+built beside the first command and gunnery. Its plan is
+[`the-captains-view.md`](the-captains-view.md), steps CV0 to CV12: one rule of sight, fog, what the
+ship knows of each vessel, sighting in stages, the captain's frame (what he knows and sees, with no
+truth in it), and a 3D view from the quarterdeck with the glass, ghosts for what is lost to sight,
+a few period instruments and the command line in the page. The reason is the user's UAT: levels
+judged in the god view, with the truth on the screen, must be judged again for a player who sees
+less, and the first command (fog, a sail made out by stages, false colours) cannot be judged
+there at all. Fog and sighting in stages move to it from the first command's plan. Of the
+requirements below it builds R3, R5, R6 and R7, and R1 as far as the deck and the masthead.
+
+The rest stays after milestone 6, as planned: the stations off the quarterdeck and their costs,
+the captain's eye, rapport, wrong reports, pointing, sound, and the chart.
+The whole view's design is `first-person-view.md` (design interview, 2026-12-05): the captain moves between
 stations about the deck and aloft, sees through smoke and weather only what the simulation says
 he can, and reads a period-first HUD of what he has been told, with ghosts for what is out of
-sight. Take it up in earnest after milestone 6, starting with its step P0. Its requirements R1 to
+sight. Take the rest up in earnest after milestone 6. Its requirements R1 to
 R10 apply earlier: to milestone 2's detection (step 2.4) and smoke (step 2.9), to working up's
 lookout and signal midshipman (G2, G3), and to milestone 3's attributes.
 
-The captain's chart is built with it: `captains-chart.md` (2026-12-05), steps CH1 to CH8. The
+The captain's chart is built with the rest of it, after milestone 6: `captains-chart.md`
+(2026-12-05), steps CH1 to CH8. The
 chart is paper, not a live map. It shows only what has been plotted, each mark with its age, and
 it is refreshed after a dwell on deck, by the master's reckoning each glass, and by reports sent
 below. Skill decides what is spotted; the officers' rapport with the captain decides how fast and

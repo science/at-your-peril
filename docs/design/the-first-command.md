@@ -525,6 +525,10 @@ for the Apollo, in a copy that was not kept. Nothing here is mended yet; S6 mend
 
 ### V. Fog and visibility (independent)
 
+**Moved 2026-12-09 (the user): built in the `captains-view` worktree,** as steps CV2 and CV3 of
+[`the-captains-view.md`](the-captains-view.md), to the requirements of the captain's view. What
+this level needs of it is below and is that plan's to meet.
+
 A visibility model in `src/weather/`: fog banks whose edges drift with the wind, how far a lookout
 can see at a place and time, the fog breaking up at daybreak and closing in at evening. Sighting
 reads it: a vessel beyond the visible distance is not seen, and the watch on vessels
@@ -570,6 +574,9 @@ guarded; head money counted at the start of the action.
 
 ### W. Sighting in stages (with V)
 
+**Moved 2026-12-09 (the user): built in the `captains-view` worktree,** as steps CV4 (the lookout's
+hail, a vessel lost and found) and CV10 (the stages) of `the-captains-view.md`.
+
 Inside the visible distance, a vessel is known in stages as she closes: a sail; a brig, a lugger;
 her colours; her guns. The watch on vessels keeps her course and speed, as now.
 
@@ -611,8 +618,10 @@ In order, test-first, each step landed green. **Phase 1 needs nothing from the u
    below, with hull friction now held to one figure for every class and the brig refitted to it.
 6. **The gun-brig,** first as the scaled stand-in, then from a documented class.
 7. **G2, first part:** pitch in the sea state.
-8. **V:** fog and visibility, and sighting limited by it.
-9. **F, first part:** colours as ship state, in the frame, the perceived view and the god view.
+8. **V:** fog and visibility, and sighting limited by it. *Moved to `the-captains-view.md`, CV2 and
+   CV3.*
+9. **F, first part:** colours as ship state, in the frame and the god view. *How the captain makes
+   them out (the perceived view) is `the-captains-view.md`, CV10.*
 10. **K:** the career save, the people, and the intro's letters, playable as a chain that ends at
     "a sail, three miles to the north-east".
 
@@ -622,7 +631,7 @@ In order, test-first, each step landed green. **Phase 1 needs nothing from the u
 12. **G1, G2's chasers, G3:** real fire, the bow chasers, water in the hull and foundering.
 13. **E:** the scattered convoy.
 14. **F, second part:** belief, the challenge, the hail, the officers' notices, dismissal.
-15. **W:** sighting in stages.
+15. **W:** sighting in stages. *Moved to `the-captains-view.md`, CV4 and CV10.*
 16. **B, P:** the boat, prizes and prisoners.
 17. **O:** the new orders, then one paid re-record.
 18. **Working up's frame:** the training game, the unnamed post captain.

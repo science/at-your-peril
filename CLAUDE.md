@@ -35,7 +35,8 @@ All plans and references live in the repo. There is no outside context. Read in 
 3. `docs/design/engine-plan.md`: engine architecture and build phases
 4. `docs/design/officer-agents.md`: officer and crew agents, the decision stack, fog of war
 5. `docs/design/roadmap.md`: **what to build next and in what order** (milestones 2 to 6)
-   and, after milestone 6, the first-person view (`first-person-view.md`), the captain's
+   and, after milestone 6, the rest of the first-person view (`first-person-view.md`; its first
+   build is `the-captains-view.md`), the captain's
    chart (`captains-chart.md`) and the ship's company in full (`ships-company.md`: skills,
    rapport, named hands, cutting out and scenes), whose requirements on the engine apply earlier
 6. `docs/design/working-up.md`: **what is being built now**: the training board, saved
@@ -163,6 +164,11 @@ entry there, and here change only the line it changes.
   (the shipyard, fog, colours as state, the career save) is approved and needs nothing from the
   UAT; its steps 1 to 5 are built (the shipyard, the Albatross brig-sloop, the lugger and the
   chasse-marée, every decked class's hull friction held to the frigates' per square metre); phase 2 (the fight) waits for the UAT's fixes. Three questions open, none blocking.
+- **Planned, waiting for the go-ahead: the captain's view** (`the-captains-view.md`, CV0 to CV12;
+  the user's direction 2026-12-09, in the `captains-view` worktree): one rule of sight
+  (`clarity()`), fog, what each ship knows of each vessel, sighting in stages, the captain's frame
+  with no truth in it, and a 3D view from the quarterdeck served at `/deck/`. Fog and sighting in
+  stages (the first command's steps 8 and 15) are built there.
 - **Proposed and not built** (no go-ahead): towing, of the cutter or of any vessel
   (`towing.md`, a sketch; on the roadmap); a second pass over the engine's speed, small savings
   in tests, and another look at the allowances made for a loaded machine (the entry "the test
