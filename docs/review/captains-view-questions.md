@@ -59,3 +59,33 @@ and what you might want to change. Newest at the bottom.
   the next step; neither is an order the parser knows yet.
 - **CV4: a lost buoy is still made for.** Buoys are on the master's chart, so "make for No. 1" in
   fog works as before. That is how I read the period (he knows where he laid it).
+- **CV5: the captain's frame rounds every number to four decimals.** Without it, moving the
+  whole world by a few kilometres changed the last digit of a float, and the test that the frame
+  holds no position on the earth could not be exact. A tenth of a millimetre is far below
+  anything the page draws.
+- **CV6: the masts stand where the physics puts them, not where Steel does.** This one wants your
+  call. Each mast is drawn at its sails' centre of effort (`mastStation`, the same place the god
+  view draws it). Held up against the reference models (`docs/review/shapes/frigate.png`: the
+  *Bounty* and the Aleksandr frigate above, ours below), our masts are bunched toward midships.
+  The Apollo's fore mast is about 0.18 of her length aft of the stem, where Steel and both models
+  put it at about 0.11 to 0.13, and her mizzen is too far forward by about as much. Moving the
+  masts in the picture alone would make the picture disagree with the god view and with where the
+  wind pushes her. Moving them in the class data moves the centre of effort and so the
+  calibration (her helm balance, her pointing), a re-fit of every class. I have left them, and
+  recommend leaving them until a class is next re-fitted for some other reason.
+- **CV6: Steel's topgallant mast leaves out the royal pole.** By Steel alone the Apollo's main
+  truck is 42.5 m above the water. The research height that sighting uses is 47 m. I ran the
+  topgallant mast and pole from the crosstrees up to the research height, so the mast drawn is as
+  tall as the mast the lookout's sums use. Without that the royal was squeezed into under 2 m of
+  height and drawn absurdly wide.
+- **CV6: a jib is drawn part way up its stay.** Its full stay, from the jib-boom's end to the fore
+  topmast head, makes a triangle far bigger than the class's jib (115 m² for the Apollo). The
+  sail is drawn the right size and shape, starting at the jib-boom's end and running only part
+  way up. A real jib set on a stay that long would be bigger; the class data is what the physics
+  sails by, so the picture follows the class.
+- **CV6: lug sails are drawn at least as tall as they are wide.** The luggers' centres of effort
+  are low, and taken literally they made long low sails (16 m along the foot, 11 m high). Period
+  luggers' sails stood tall. The picture uses the taller shape; the physics is unchanged.
+  `docs/review/shapes/brig-and-luggers.png` shows the brig against the merchant brig *Joachim
+  Allwordt* (ours is taller-masted, as a navy brig should be), and the lugger, the chasse-marée and
+  the gun-brig.

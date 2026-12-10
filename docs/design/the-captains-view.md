@@ -2,7 +2,7 @@
 
 Status: **go-ahead given 2026-12-09; being built.** The user's direction and five answers of
 2026-12-09 are recorded below, and his answers to the three open questions at the end. Built:
-CV0 to CV5. The handoff log's entry "the captain's view" says where each step lives in the code.
+CV0 to CV6. The handoff log's entry "the captain's view" says where each step lives in the code.
 
 This is the milestone plan that `first-person-view.md` asked for in its step P0, for a first build
 narrower than that document's "minimum playable version". `first-person-view.md` stays the design
@@ -251,7 +251,7 @@ keeps every later feature honest.
 The page draws a ship from a shape the game sends it, not from the class data. So a vessel
 known only as "a sail" is drawn from a plain shape that gives nothing away.
 
-- **Rig geometry** (`src/ship/rig-geometry.ts`, requirement R7): for each mast its height, for
+- **Rig geometry** (`src/ship/shape.ts`, requirement R7): for each mast its height, for
   each yard its height and length, for each sail its outline. It is worked out from what a class
   already has: each sail's area and the height of its centre. The physics reads none of it and
   does not change. A class sheet may give a measured spar where the shipyard has one.

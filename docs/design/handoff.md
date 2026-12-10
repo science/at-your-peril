@@ -83,6 +83,21 @@ it once after the rebase, because where both sides changed the same lines both v
   (`src/cli/viz-server.ts`): both WebSocket servers are `noServer`, dispatched on upgrade by path;
   `/pov` sends `hello`, `pov { frame, rate, paused }` and `log`, and takes `command`; `/deck/` is
   served from `deckDir` (`tools/deck/dist`, `DECK_DIR` in `main.ts`).
+  **CV6, ships' shapes (built).** `src/ship/shape.ts`: `shapeOf(cls)` (memoised by class in a
+  `WeakMap`) → `ShipShape {hull, masts, bowsprit?, sails}`, body axes x forward, y starboard, z up.
+  Masts stand at `mastStation` (as the god view draws them). A square-rigged class gets Steel's
+  lower masts, topmasts and yards (`STEEL`, ship-shapes.md 4.2), and its topgallant mast and pole
+  run up to `heightsOf(cls).truck`, the other masts in proportion. Each square sail spans its yard
+  to the yard below and is widened or narrowed to the class's area; a yard is drawn at least as
+  long as its sail's head. Studding sails hang outboard of their plain sail. Fore-and-aft sails:
+  headsails on the bowsprit (shrunk about the tack when the full stay is too big), staysails under
+  the stay to the mast ahead, the spanker or boom mainsail as a gaff sail found by halves, and on
+  masts with no square sail (luggers, boats) lug sails stacked from the rail, at least as tall as
+  wide. `PLAIN_SAIL` is the shape of a sail not made out. `drawnArea` and `polygonArea` measure
+  outlines. `test/ship/shape.test.ts`: every class in `SHIP_CLASSES` has every sail, each at its
+  area within 5%, masts above their sails and in order, the frigate within Steel's proportions,
+  the brig taller for her length. The comparison sheets against the reference models are in
+  `docs/review/shapes/`; the masts are bunched toward midships against them (the questions file).
 
 - **Built 2026-12-07 (the con, K0 to K6 and P1: the keeper by his table, and the stern chase):**
   `docs/design/the-con.md`; its "As built" section says how each step came out, with the figures.
