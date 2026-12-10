@@ -36,6 +36,31 @@ describe("the great-guns trial", () => {
     expect(Math.abs(relativeBearing(me, mark) - 90)).toBeLessThan(25); // in the arc of her starboard guns, her lee side
   });
 
+  it("is brought to at her firing station from close under the cask's lee too, on the tack that puts it on her lee beam", () => {
+    // After a run of firing she lies hove to some 285 m north of the cask, where the smart way ceased fire
+    // (the-mark-scored.md, K5). Brought to from there the master once hove her to on the other tack, the
+    // cask on her quarter where no gun bears; now he comes down the reach to the station.
+    const w = createTrial("great-guns", 1, { par: false });
+    const mark = w.objects.find((o) => o.kind === "cask")!, me = ours(w);
+    const r = (3 * Math.PI) / 180; // north of the cask, where the smart way ceased fire at seed 1
+    me.ship.x = mark.x + 285 * Math.sin(r);
+    me.ship.y = mark.y + 285 * Math.cos(r);
+    me.ship.heading = 110;
+    me.ship.u = 0.5;
+    me.ship.v = 0;
+    const hove = () => ours(w).crew.manoeuvre?.kind === "heave-to" && ours(w).crew.manoeuvre?.phase === "hove to";
+    issueOrder(w, { kind: "heave-to" });
+    for (let i = 0; i < 600 && !hove(); i++) stepWorld(w);
+    expect(hove()).toBe(true);
+    issueOrder(w, { kind: "bring-to", target: mark.id, name: mark.name });
+    for (let i = 0; i < 2 * 3600 * 2 && (ours(w).order || !hove()); i++) stepWorld(w);
+    expect(hove()).toBe(true);
+    const d = Math.hypot(me.ship.x - mark.x, me.ship.y - mark.y);
+    expect(d).toBeGreaterThan(400);
+    expect(d).toBeLessThan(620);
+    expect(Math.abs(relativeBearing(me.ship, mark) - 90)).toBeLessThan(30);
+  });
+
   it("has a par: the master and gunner's own run brings her to, fires every round and hits the mark", () => {
     const w = createTrial("great-guns", 1);
     const ex = w.exercise!;

@@ -22,6 +22,7 @@ import type { Pt } from "../core/shapes.ts";
 import { groundVelocity } from "../sailing/apparent.ts";
 import { GUN_KINDS, printedGraze, type GunSide } from "../ship/guns.ts";
 import { nameOfSails } from "../ship/groups.ts";
+import { bears, targetName } from "./firing.ts";
 import { gunsOf } from "./guns.ts";
 import { clearedForAction, engaged } from "./quarters.ts";
 import { DT, ours, type GameEvent, type Vessel, type World } from "./world.ts";
@@ -56,6 +57,9 @@ const SLACK_MIN_SHOTS = 6;
 const SLACK_BORE = 0.8;
 
 const SIDES = ["starboard", "larboard"] as const;
+
+/** The mark out of every run-out gun's arc this long (s), with rounds in the guns, before the first lieutenant says so. */
+export const MARK_GONE = 60;
 
 /** The ship our guns are to fight: their target if it is a ship, else the one engaged at quarters. */
 export function enemyOf(world: World): Vessel | null {
@@ -105,6 +109,27 @@ function willBear(world: World, me: Vessel, her: Vessel, arc: Partial<Record<Gun
     if (side) return { side, inSeconds: s };
   }
   return null;
+}
+
+/**
+ * Firing as they bear at the mark of a gunnery exercise, she may drift until it lies out of every gun's
+ * arc, and the guns wait with a round in each. A minute after it went out of the arcs of the guns run
+ * out the first lieutenant says so, once, until it bears again (the-mark-scored.md, K6).
+ */
+export function stepMarkBearing(world: World): GameEvent[] {
+  const me = ours(world), st = me.guns, ex = world.exercise;
+  if (!st) return [];
+  const firing = ex?.kind === "mark" && !ex.progress.finished && st.fire === "as-they-bear" && st.target === ex.mark.target && clearedForAction(world, me);
+  const mark = firing ? world.objects.find((o) => o.id === st.target) : undefined;
+  if (!mark) { delete st.markGone; return []; }
+  const out = (me.cls.armament ?? []).filter((g) => !st.state[g.id]?.dismounted && st.state[g.id]?.want === "run-out");
+  if (out.some((g) => bears(me, g, mark))) { delete st.markGone; return []; }
+  const gone = (st.markGone ??= { since: world.t, told: false });
+  if (gone.told || world.t - gone.since < MARK_GONE) return [];
+  const guns = Object.values(st.state).filter((s) => s.fired && (s.loaded || s.busy?.load)).length; // the rounds the exercise waits for
+  if (!guns) return [];
+  gone.told = true;
+  return [{ t: world.t, type: "MarkNoLongerBears", significance: 2, data: { name: targetName(mark.name), guns } }];
 }
 
 /**

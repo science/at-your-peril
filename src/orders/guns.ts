@@ -146,6 +146,8 @@ export interface GunsState {
   told?: Partial<Record<GunSide, string>>;
   /** What the officers have told the captain of his guns and of her (gun-reports.ts, D10). */
   reports?: GunReports;
+  /** Firing at a mark: since when it has been out of every run-out gun's arc, and whether that was told (the-mark-scored.md, K6). */
+  markGone?: { since: number; told: boolean };
 }
 
 /** A broadside fired: its guns by deck, and the first falls seen so far. */

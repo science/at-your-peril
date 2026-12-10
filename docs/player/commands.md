@@ -815,8 +815,11 @@ The rules:
     enough to be called effective". A quarter of the rounds (22) so passes the exercise.
   - Each shot through the canvas or into the cask counts besides: 2 creditable, 4 (par) highly
     creditable. None fired from nearer than 300 yards counts.
-  - The time does not grade, only the hour allowed: hold fire until she drifts within 400 yards,
-    then fill, stand off and come down again, as often as the powder and the hour allow.
+  - The time does not grade, only the hour and a half allowed: hold fire until she drifts within
+    400 yards, cease fire at 300, and "bring to by the cask" again: the master stands off, comes
+    down on the reach once more and heaves to at the station. Come again while the powder lasts.
+  - "The cask no longer bears, sir": a minute after it drifts out of every run-out gun's arc,
+    with rounds in the guns. Bring her to by it again, or cease fire to give those rounds up.
 
 Close aboard a gun captain's pointing counts more than his judgement of the range, and a
 well-drilled crew points closer. In a seaway the roll throws more shot high or low.

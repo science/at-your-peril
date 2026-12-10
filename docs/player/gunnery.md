@@ -220,8 +220,10 @@ three shot a gun at 300 to 400 yards, and his men "always cut it to pieces". The
 - The last cartridges go into the guns as they are loaded, so when the gunner reports "That's the
   last of the powder served out, sir: twenty-two guns have a round in them still", there is one
   more round to come from each gun that has fired. Keep firing as they bear and the exercise ends
-  when the last of them falls. If you would rather not fire them (the cask no longer bears, or she
-  has drifted too close), `cease fire`, `secure the guns` or `beat the retreat`: the exercise ends
+  when the last of them falls. If the cask drifts out of every run-out gun's arc, the first
+  lieutenant says so after a minute: "The cask no longer bears, sir: twenty-two guns have a round
+  in them." If you would rather not fire them (the cask no longer bears, or she has drifted too
+  close), `cease fire`, `secure the guns` or `beat the retreat`: the exercise ends
   there, and the tally says how many were left in the guns. The time is then quick only because
   they were not fired, so it is never highly creditable.
 - **Close enough to be called effective.** Broke's people did not always sink the cask, "but the
@@ -232,11 +234,14 @@ three shot a gun at 300 to 400 yards, and his men "always cut it to pieces". The
 - **On the mark.** Each shot through the canvas or into the cask counts besides: 2 is creditable,
   and 4 (par, what the master and the gunner reach about one day in ten) highly creditable. Shot
   fired from nearer than 300 yards counts for nothing, though it is fired.
-- **The time** does not grade: the exercise has an hour, from the first gun to the last shot's
-  fall. You need not fire all the rounds in one approach. Broke's distance was 300 to 400 yards, and
-  the nearer she is the more shot go home: hold your fire until she drifts within 400 yards, cease
-  fire as she comes to 300, fill and stand off to windward, and come down again.
-- The tally: "The last shot's fallen, sir: 88 rounds in 6 minutes 40 seconds, inside the 1 hour
+- **The time** does not grade: the exercise has an hour and a half, from the first gun to the last
+  shot's fall. You need not fire all the rounds in one approach. Broke's distance was 300 to 400
+  yards, and the nearer she is the more shot go home: hold your fire until she drifts within 400
+  yards, `cease fire` as she comes to 300, and `bring to by the cask` again. From close under its
+  lee the master stands off, comes round onto the reach a little short of the station and heaves to
+  there once more, the cask on the lee beam: a quarter of an hour or more. Come down again, and again
+  while the powder lasts. Fired so, the master's own gunners reach par about two days in three.
+- The tally: "The last shot's fallen, sir: 88 rounds in 6 minutes 40 seconds, inside the 1½ hours
   allowed; 41 close enough to be called effective; 2 on the mark, 1 through the canvas and 1 in the
   cask." `course` and `status` show it as it goes ("the mark: 44 fired, 23 effective, 2 on it").
 

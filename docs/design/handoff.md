@@ -223,11 +223,24 @@ it once after the rebase, because where both sides changed the same lines both v
 Gunnery (Part D) is the other work in hand: D1 to D6 are in the first entry under "The order of
 work" below, D7 to D11 in the log's entry of 2026-12-07.
 
+## The mark scored (2026-12-09)
+
+`the-mark-scored.md`, K1 to K6, all built; its "As built" says what differs from the plan. The great
+guns at a mark is passed by 22 shot close enough to be called effective (through a frigate's hull set
+on the cask: `effectiveCrossing` in `src/ballistics/strike.ts`, the `ShotEffective` event in
+`src/orders/shot.ts`), graded by hits on the cask (`markGrade` in `src/exercise/result.ts`, par
+`MARK_PAR_HITS` 4), with an hour and a half allowed (`MARK_ALLOWED`, `limitFor` in
+`src/exercise/trials.ts`). The smart way (`approaches`, `src/exercise/ways.ts`) holds fire until
+within 400 yards and brings to again at 300. The master's route to the station comes down the reach
+first (`markApproach`, `src/exercise/exercise.ts`). The first lieutenant says when the cask no longer
+bears (`stepMarkBearing`, `src/orders/gun-reports.ts`).
+
+Found: the second approach takes the master a quarter of an hour to over twenty minutes, standing off
+to leeward of the cask and beating back; a way that filled and reached up to windward at once might
+be quicker. Not tried.
+
 ## Waiting on the user
 
-- **The mark scored** (`the-mark-scored.md`, proposed 2026-12-09 from the user's direction): shot
-  through a frigate's outline set on the cask passes the trial, par is 4 on the cask (the master's
-  90th percentile). Five questions at its end.
 - **Whether par should be hidden where it is shown today** (`course`, the master's words at the
   finish, the guide's page on the trials). The user said par "can be an undisclosed number for
   now"; nothing new discloses it, and what was there was left.

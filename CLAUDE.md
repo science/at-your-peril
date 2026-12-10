@@ -101,7 +101,8 @@ entry there, and here change only the line it changes.
   built (the roll, the guns and quarter bill, loading, laying and firing, the shot in flight,
   Broke's cask at a mark, the *Circe*, the umpires' rulings, the officers at the guns, and the
   sham fight, `npm start sham-fight`, as part 3 of working up), and the fall of shot
-  (`fall-of-shot.md`, F1 to F5). D9, the opposing captain (`the-opposing-captain.md`): P0 to P9
+  (`fall-of-shot.md`, F1 to F5), and the mark scored (`the-mark-scored.md`, K1 to K6: 22 shot
+  close enough to be called effective to pass, par 4 on the cask, the cask no longer bearing told). D9, the opposing captain (`the-opposing-captain.md`): P0 to P9
   and P11 built (commanders, his coded rules, plans and routines, the clock waiting for a live
   answer, the play harness, the god view of his mind, Jev and Claude as his mind with the corpus
   generated, the coded matches, Claude Code's games in `docs/review/claude-code-matches.md` and
@@ -125,7 +126,8 @@ entry there, and here change only the line it changes.
   not braced, the master saying what would serve.
   The normal way and the smart way (`the-smart-way.md`, the user's direction 2026-12-08): par is
   the master's run by the normal way, and `SMART_WAYS` (`src/exercise/ways.ts`) gives every trial
-  a smart way that a test proves beats par, or the idea it is owed; four trials have one.
+  a smart way that a test proves beats par, or the idea it is owed; five trials have one (at the
+  mark it beats par on hits, not time).
   The coded captain by the labels (`captain-by-the-labels.md`, go-ahead 2026-12-08): L1 to L5
   built (the rules read `RuleFacts`; the labels in `labelled.jsonl`, 328 of 364 agreeing, the
   departure the user's "going in to finish her"; the coded Apollo wins 20 of 20 seeds; hauling off
@@ -134,7 +136,7 @@ entry there, and here change only the line it changes.
   plan held while nothing changes, and what she learns of the player; the coded Apollo loses about
   one fight in forty, by "unmanageable", which the user keeps as luck: par's fight is then fought
   again with fresh dice, and a lost sham fight offers a rematch).
-- **Waiting on the user:** the mark scored (`the-mark-scored.md`: a frigate's outline on the cask to pass, par 4 on the cask; five questions). The hoy's intercept: the master's
+- **Waiting on the user:** the hoy's intercept: the master's
   close work was rebuilt eleven ways (2026-12-08) and none landed; which of three ways on is
   the user's to choose (`the-smart-way.md`, "The close work: tried, and not landed"). Whether par should be hidden where it
   is shown today (the user, 2026-12-08: par "can be an undisclosed number for now"; nothing new

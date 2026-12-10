@@ -93,7 +93,7 @@ describe("the words at the mark", () => {
     const { w, ex } = trial();
     Object.assign(ex.progress, { started: true, startT: 0, finished: true, finishT: 400, fired: 88, hits: 2, canvas: 1, cask: 1, effective: 41 });
     const text = describeEvent({ t: 400, type: "Finished", significance: 3, data: { elapsed: 400, penalties: 0, total: 400 } }, w);
-    expect(text).toBe("The last shot's fallen, sir: 88 rounds in 6 minutes 40 seconds, inside the 1 hour allowed; 41 close enough to be called effective; 2 on the mark, 1 through the canvas and 1 in the cask.");
+    expect(text).toBe("The last shot's fallen, sir: 88 rounds in 6 minutes 40 seconds, inside the 1½ hours allowed; 41 close enough to be called effective; 2 on the mark, 1 through the canvas and 1 in the cask.");
   });
 
   it("the Port Admiral's orders say what is counted, and how many close enough are wanted", () => {

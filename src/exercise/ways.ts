@@ -10,7 +10,10 @@
  */
 import { norm180, norm360, toDeg, toRad } from "../core/angles.ts";
 import { issueOrder } from "../orders/orders.ts";
-import { atQuarters, beatToQuarters } from "../orders/quarters.ts";
+import { atQuarters, beatToQuarters, clearedForAction } from "../orders/quarters.ts";
+import { ceaseFiring, fireAsTheyBear, gunTarget } from "../orders/firing.ts";
+import { gunsOf, runOut } from "../orders/guns.ts";
+import { relativeBearing } from "../core/relative.ts";
 import { ours, type World } from "../orders/world.ts";
 import { boardingOrders, normalWay, type Way } from "./par.ts";
 
@@ -89,6 +92,63 @@ function steerTheIntercept(w: World): void {
   issueOrder(w, { kind: "steer", heading: aim.heading });
 }
 
+/** At the mark: open fire within this range of the cask (400 yards, Broke's farthest), and cease as she comes to this (just outside the 300 yards within which no shot counts). */
+export const MARK_OPEN = 366, MARK_CLOSE = 290;
+/** Hove to and drifting no nearer the cask in this long (s), she fires from where she is. */
+const MARK_NOT_CLOSING = 180;
+/** Firing as they bear and no gun fired in this long (s): the cask has gone out of their arc. */
+const MARK_IDLE = 180;
+
+/**
+ * The mark by approaches (the-mark-scored.md, K5; the user's idea, 2026-12-09): bring to at the firing
+ * station as the master does, but hold fire until she has drifted within 400 yards; fire as they bear
+ * down to 300; then cease fire, bring to at the station again and come down once more, while the
+ * powder lasts. With the powder all served out the guns keep firing, so as not to give up the rounds
+ * left in them; but if no gun has fired for three minutes, the cask out of their arc, she ceases fire
+ * (giving up those rounds when the powder is gone) and comes again.
+ */
+export function approaches(): Way {
+  let watch: { t: number; range: number } | null = null, lastShot: { t: number; fired: number } | null = null;
+  const bringTo = (w: World) => { const ex = w.exercise; if (ex?.kind === "mark") issueOrder(w, { kind: "bring-to", target: ex.mark.target, name: ex.mark.target }); };
+  return {
+    name: "hold fire until within 400 yards, and come again",
+    idea: "The master fires from his station some 550 yards off as she drifts down. Hold fire until she is within 400 yards, cease fire at 300, bring to at the station again and come down once more: Broke's distance, and the time does not grade.",
+    begin: (w) => {
+      watch = null;
+      lastShot = null;
+      issueOrder(w, { kind: "make-sail", preset: w.exercise!.parSail });
+      bringTo(w);
+      beatToQuarters(w);
+    },
+    step: (w) => {
+      const ex = w.exercise;
+      if (ex?.kind !== "mark" || ex.progress.finished) return;
+      if (!atQuarters(w)) beatToQuarters(w);
+      if (!clearedForAction(w)) return;
+      const me = ours(w), st = gunsOf(me), target = gunTarget(w);
+      if (!target) return;
+      if (!Object.values(st.state).some((s) => s.want === "run-out")) {
+        const from = (w.wind.meanDir * Math.PI) / 180;
+        runOut(w, relativeBearing(me.ship, { x: me.ship.x + Math.sin(from), y: me.ship.y + Math.cos(from) }) < 0 ? "starboard" : "larboard"); // the lee side
+      }
+      const range = Math.hypot(target.x - me.ship.x, target.y - me.ship.y);
+      if (st.fire) {
+        if (!lastShot || ex.progress.fired !== lastShot.fired) lastShot = { t: w.t, fired: ex.progress.fired };
+        const idle = w.t - lastShot.t > MARK_IDLE;
+        if ((range < MARK_CLOSE && st.powder?.left !== 0) || idle) { ceaseFiring(w); bringTo(w); watch = null; lastShot = null; }
+        return;
+      }
+      const hove = me.crew.manoeuvre?.kind === "heave-to" && me.crew.manoeuvre.phase === "hove to";
+      if (!hove || me.order) { watch = null; return; }
+      if (range < MARK_CLOSE) { bringTo(w); return; }
+      if (range <= MARK_OPEN) { fireAsTheyBear(w); return; }
+      // Drifting down on it: if she comes no nearer, she fires from where she is.
+      if (!watch || range < watch.range - 10) watch = { t: w.t, range };
+      else if (w.t - watch.t > MARK_NOT_CLOSING) fireAsTheyBear(w);
+    },
+  };
+}
+
 /**
  * Ways tried that do not yet beat par at every seed: kept so that each can be measured again as the
  * game changes (`./scripts/test.sh ways`). When one does, it moves to `SMART_WAYS`.
@@ -108,6 +168,6 @@ export const SMART_WAYS: Record<string, Way | { owed: string }> = {
   narrows: { owed: "The trial is sailed under topsails by its orders, and the standing order to carry sail changes nothing in it. Owed: an idea of pilotage in the channel (the tide, or the side of it)." },
   hoy: { owed: "Steering for where she will be (the intercept) and then laying her aboard: it is up with her a minute or more sooner, and the master's close work then loses more than that about half the time. Owed: his close work made quick and steady from any quarter of her, or the hoy started so that the stern chase is plainly the long way." },
   boat: { owed: "None tried. Par itself varies from 43 to 55 minutes (the handoff log). Owed: par made steady; then an idea in recalling and recovering the cutter." },
-  "great-guns": { owed: "None tried: the trial is judged on hits as well as time. Owed: an idea of the station or the roll to fire on." },
+  "great-guns": approaches(),
   "sham-fight": { owed: "None tried: par is the master and first lieutenant's own fight by the coded tactics. Owed: a tactic that beats them (raking her, the weather gauge), proved against the coded captain." },
 };

@@ -345,6 +345,7 @@ export function describeEvent(e: GameEvent, world: World): string | null {
       ? `We're firing over her, sir: with this heel the ${d.side} guns won't depress enough to bear on her hull.`
       : `Our ${d.side} guns are falling short, sir: with this heel they won't elevate enough to reach her.`;
     case "HerSailsLetFly": return `The ${d.name}'s ${String(d.sails).replace(/^the /, "")} ${d.plural ? "are" : "is"} flying loose, sir: she has let fly the sheets.`;
+    case "MarkNoLongerBears": return `${cap(String(d.name))} no longer bears, sir: ${countWords(Number(d.guns))} gun${Number(d.guns) === 1 ? " has" : "s have"} a round in ${Number(d.guns) === 1 ? "it" : "them"}.`;
     case "HerFireSlackens": return `The ${d.name}'s fire is slackening, sir.`;
     case "PowderLow": return `The gunner reports a quarter of the powder left, sir: ${countWords(Number(d.left))} rounds${d.blank ? " of blank" : ""}.`;
     case "PowderOut": return Number(d.inGuns ?? 0) > 0

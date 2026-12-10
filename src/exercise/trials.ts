@@ -356,7 +356,7 @@ const HOY_OFF_WIND = -120;
  * At the mark the time allowed is the trial's own, not par's (the-mark-scored.md, K2, K5): long enough
  * for the smart way's second approach, as the time no longer grades.
  */
-export const MARK_ALLOWED = 3600;
+export const MARK_ALLOWED = 5400;
 
 /** A trial's time allowed from par's time: the mark's own; otherwise `allowedFor`. */
 export function limitFor(ex: Exercise, par: number | null): number | null {

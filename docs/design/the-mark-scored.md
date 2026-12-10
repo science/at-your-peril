@@ -99,7 +99,7 @@ exercise was training for.
   trial waited.)
 - **Help and the guide:** the `mark` topic and "Firing at a mark" in `docs/player/gunnery.md`.
 
-Each step is built test-first, the scoring (K1 to K3) first and landed alone.
+Each step is built test-first, the scoring (K1 to K3) first and landed alone. All built 2026-12-09: see "As built" below.
 
 ## Questions for the user
 
@@ -118,3 +118,39 @@ Each step is built test-first, the scoring (K1 to K3) first and landed alone.
 5. **Hove to against under way, as they bear against broadsides:** leave the gunnery as it is (my
    recommendation: the sources do not say which was the more accurate, and both ways measure the
    same), or look for sources first and plan a change after?
+
+## The user's answers (2026-12-09)
+
+"Agree with all recs": 22 effective to pass; the hull only; the time does not grade, only the time
+allowed; par a fixed 4 on the cask; the gunnery model left as it is.
+
+## As built (2026-12-09)
+
+- **K1 to K4** as planned: `EFFECTIVE` and `effectiveCrossing` (`src/ballistics/strike.ts`), the
+  `ShotEffective` event (`src/orders/shot.ts`), `MARK_PASS`, `MARK_CREDITABLE_HITS` and
+  `markGrade` (`src/exercise/result.ts`), `MARK_PAR_HITS` (`src/exercise/exercise.ts`), the orders,
+  the tally, `course`, `status` and the god view's dashed outline. `test/exercise/mark-par.test.ts`
+  holds the master's way to reaching par between one run in twenty-five and one in four.
+- **K5, the smart way** (`approaches` in `src/exercise/ways.ts`, `SMART_WAYS["great-guns"]`): bring
+  to by the cask, hold fire until within 400 yards (366 m), fire as they bear, cease fire at 290 m
+  and bring to again; with the powder gone, keep firing. If no gun has fired for three minutes (the
+  cask out of their arc) it ceases fire and comes again, and hove to and drifting no nearer for three
+  minutes it fires from where it is. Over 8 seeds and 3 sets of dice: the master's way 2.0 hits on
+  the cask on average and par in 2 of 24; the smart way 4.0 hits, 61 effective, par in 16 of 24, all
+  finished, the longest in 71 minutes and most in 35 to 40. `test/exercise/ways.test.ts` proves it at
+  four seeds, two sets of dice each, by hits and not by time.
+- **Not as planned: the master's second approach.** Ordered to bring to by the cask from close
+  under its lee, he hove her to on the other tack, with the cask on her quarter where no gun bears.
+  The station serves on one tack only, so the route to it now begins with a point 400 m back along
+  the reach she comes down on (`markApproach` in `src/exercise/exercise.ts`), left out when she is
+  already on that reach short of the station, as at the trial's start. The master's own run is
+  unchanged.
+- **Not as planned: the time allowed.** An hour fitted two approaches in 23 of 24 runs of the smart
+  way; one took 71 minutes, and a player is slower than a script. `MARK_ALLOWED` is 5400 s, an hour
+  and a half.
+- **K6** (`stepMarkBearing` in `src/orders/gun-reports.ts`, `GunsState.markGone`): firing as they
+  bear at the mark of a gunnery exercise still in progress, with the cask out of every run-out gun's
+  arc for `MARK_GONE` (60 s) and guns that have fired holding a round, the first lieutenant says
+  "The cask no longer bears, sir: twenty-two guns have a round in them." (the `MarkNoLongerBears`
+  event, significance 2). Once, until it bears again. The count is the rounds the exercise waits for,
+  the same as the gunner's at "the last of the powder".

@@ -15,7 +15,7 @@ import { stepShot, type Gunnery } from "./shot.ts";
 import { holdBoat, stepBoatWork, type BoatRope } from "./boats.ts";
 import { stepBacking, stepStopping, type Backing } from "./deck.ts";
 import { engageSeen, stepRulings, type Rulings } from "./rulings.ts";
-import { enemyOf, stepGunReports } from "./gun-reports.ts";
+import { enemyOf, stepGunReports, stepMarkBearing } from "./gun-reports.ts";
 import { standDown } from "./captain.ts";
 import { meantClose, type Said } from "./boat-officer.ts";
 import { command, type Commander } from "./commander.ts";
@@ -410,6 +410,7 @@ export function stepWorld(world: World): GameEvent[] {
   for (const [id, list] of ruled.aboard) aboard.get(id)?.push(...list);
   // The officers at the guns report what they see of ours and of her (gunnery.md, D10).
   events.push(...stepGunReports(world, events, aboard.get(enemyOf(world)?.id ?? "") ?? []));
+  events.push(...stepMarkBearing(world));
   events.push(...stepBoatWork(world));
   events.push(...stepBacking(world));
   events.push(...stepStopping(world));

@@ -3,6 +3,22 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-09 (the mark scored)
+
+- **The mark is passed by shot close enough to be called effective, and par is hits on the cask.**
+  The user's UAT found the cask too small to grade by: the master's own run put 0 to 6 on it, so a
+  well-fought run could fail. Now a shot through a frigate's hull set broadside on the cask counts as
+  effective, and 22 of 88 pass (the master never made fewer than 28). Par is a fixed 4 on the cask,
+  2 is creditable. The time does not grade; the trial has an hour and a half. The user agreed every
+  recommendation of `the-mark-scored.md`, including leaving the gunnery as it is (hove to and under
+  way, broadsides and as they bear, measure the same per shot).
+- **The smart way at the mark is Broke's distance, by approaches.** Hold fire until within 400
+  yards, cease at 300 and bring to again: par two runs in three, against one in twelve for the
+  master's way. Its test compares hits, not time. To make it work the master's route to the station
+  now comes down the reach, so he never heaves to on the tack that puts the cask on her quarter.
+- **The first lieutenant says when the cask no longer bears**, a minute after it leaves every
+  run-out gun's arc with rounds in the guns: in 12 of 96 of the user's runs the trial waited silent.
+
 ## 2026-12-09 (the last rounds at the mark, from the user's UAT)
 
 - **The mark ends when the captain gives up the rounds left in the guns.** The day's last cartridge

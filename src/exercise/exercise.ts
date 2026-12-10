@@ -590,7 +590,7 @@ export function routeFor(ex: Exercise, objects: readonly SeaObject[], windDir: n
   }
   if (ex.kind === "lead") return []; // the boat is followed, not a course of marks
   if (ex.kind === "engage") return ex.progress.started ? [] : [line(ex.engage.start, ship ?? pos(objects, ex.engage.start[0]))]; // across the line; then she is fought, not sailed to
-  if (ex.kind === "mark") return [markStation(ex.mark, objects, windDir)];
+  if (ex.kind === "mark") return [...markApproach(ex.mark, objects, windDir, ship), markStation(ex.mark, objects, windDir)];
   if (ex.kind === "station") {
     const st = ex.station;
     const start = st.start && !ex.progress.started ? [line(st.start, pos(objects, st.object), true)] : [];
@@ -614,6 +614,27 @@ export function routeFor(ex: Exercise, objects: readonly SeaObject[], windDir: n
 export function markStation(m: Mark, objects: readonly SeaObject[], windDir: number): RouteLeg {
   const o = pos(objects, m.target), r = ((windDir + m.off) * Math.PI) / 180;
   return { kind: "heave-to", point: { x: o.x + m.range * Math.sin(r), y: o.y + m.range * Math.cos(r) }, within: m.range / 6 };
+}
+
+/** How far back along her line of approach (m) the master comes onto it, and how near that line she may be to come straight down it. */
+export const MARK_APPROACH = 400, MARK_ON_LINE = 120;
+
+/**
+ * The firing station serves on one tack only: hove to on the other, the mark lies on her quarter, where
+ * no gun bears. So the master comes down to it on a reach with the wind on the side the station wants
+ * (the trial starts on that reach): first to a point `MARK_APPROACH` back along it, unless she is
+ * already on that line short of the station (the-mark-scored.md, K5).
+ */
+export function markApproach(m: Mark, objects: readonly SeaObject[], windDir: number, ship?: Pt): RouteLeg[] {
+  const station = (markStation(m, objects, windDir) as Extract<RouteLeg, { kind: "heave-to" }>).point;
+  const heading = ((windDir + (m.off < 0 ? 90 : -90)) * Math.PI) / 180; // the reach she comes down on
+  const ux = Math.sin(heading), uy = Math.cos(heading);
+  if (ship) {
+    const dx = station.x - ship.x, dy = station.y - ship.y;
+    const ahead = dx * ux + dy * uy, off = Math.abs(dx * uy - dy * ux);
+    if (ahead > 0 && off <= MARK_ON_LINE) return [];
+  }
+  return [{ kind: "reach", point: { x: station.x - MARK_APPROACH * ux, y: station.y - MARK_APPROACH * uy }, arrival: MARK_ON_LINE }];
 }
 
 /** Heave to a little to windward of the station, so she drifts down onto it. */

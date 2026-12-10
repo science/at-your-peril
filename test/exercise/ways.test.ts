@@ -7,12 +7,14 @@
  */
 import { describe, expect, it } from "vitest";
 import { computePar } from "../../src/exercise/par.ts";
-import { createTrial, TRIALS } from "../../src/exercise/trials.ts";
+import { createTrial, MARK_ALLOWED, TRIALS } from "../../src/exercise/trials.ts";
+import { MARK_PAR_HITS } from "../../src/exercise/exercise.ts";
+import { MARK_PASS } from "../../src/exercise/result.ts";
 import { CANDIDATE_WAYS, normalWay, sailBy, SMART_WAYS, type Way } from "../../src/exercise/ways.ts";
 import { seedsOf } from "../../scripts/ways.ts";
 
 /** Seeds each smart way is proved at. The long trials at one seed, for the suite's time. */
-const SEEDS: Record<string, number[]> = { "out-and-back": [1, 2], "out-and-back-tide": [1], "bring-to": [1], triangle: [1] };
+const SEEDS: Record<string, number[]> = { "out-and-back": [1, 2], "out-and-back-tide": [1], "bring-to": [1], triangle: [1], "great-guns": [1, 2, 3, 4] };
 
 const isWay = (x: Way | { owed: string }): x is Way => "begin" in x;
 
@@ -58,7 +60,7 @@ describe("par is the normal way", () => {
 
 describe("the smart way beats par", () => {
   for (const [trial, way] of Object.entries(SMART_WAYS)) {
-    if (!isWay(way)) continue;
+    if (!isWay(way) || trial === "great-guns") continue; // judged on hits, below
     for (const seed of SEEDS[trial] ?? []) {
       it(`${trial}, seed ${seed}: "${way.name}" is a minute or more inside par, with no more touches`, () => {
         const w = createTrial(trial, seed, { par: false });
@@ -70,4 +72,31 @@ describe("the smart way beats par", () => {
       });
     }
   }
+});
+
+/**
+ * At the mark par is hits on the cask, not time (the-mark-scored.md, K3, K5): the smart way, holding
+ * fire until within 400 yards and coming again, must reach par far more often than the master's way,
+ * pass every time, and finish inside the time allowed.
+ */
+describe("the smart way at the mark beats par on the cask", () => {
+  it(`"${(SMART_WAYS["great-guns"] as Way).name}": more hits than the master's way, par reached far more often, inside the time allowed`, () => {
+    const way = SMART_WAYS["great-guns"] as Way;
+    const runs = { normal: [] as number[], smart: [] as number[] };
+    for (const seed of SEEDS["great-guns"]!) {
+      const w = createTrial("great-guns", seed, { par: false });
+      for (const again of [0, 1]) {
+        const normal = sailBy(w, normalWay(w.exercise!), again), smart = sailBy(w, way, again);
+        expect(smart.time, `seed ${seed}, again ${again}: the smart way finishes`).not.toBeNull();
+        expect(smart.time!).toBeLessThanOrEqual(MARK_ALLOWED);
+        expect(smart.effective!).toBeGreaterThanOrEqual(MARK_PASS);
+        runs.normal.push(normal.hits ?? 0);
+        runs.smart.push(smart.hits!);
+      }
+    }
+    const mean = (xs: number[]) => xs.reduce((a, b) => a + b, 0) / xs.length;
+    const reach = (xs: number[]) => xs.filter((h) => h >= MARK_PAR_HITS).length;
+    expect(mean(runs.smart)).toBeGreaterThanOrEqual(mean(runs.normal) + 1);
+    expect(reach(runs.smart)).toBeGreaterThanOrEqual(reach(runs.normal) + 3);
+  });
 });
