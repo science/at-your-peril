@@ -170,7 +170,8 @@ entry there, and here change only the line it changes.
   first-command`, was built overnight on the user's direction ahead of phase 2's UAT gate: coded belief
   by colours and range, merchants striking and taken by lying by, the first lieutenant asking before
   firing under false colours, and the letter to the admiral (`src/orders/convoy.ts`,
-  `src/exercise/first-command.ts`); its stand-ins and seven questions are in the overnight record.
+  `src/exercise/first-command.ts`), the day written into the career, and a demo script to par
+  (`test/cli/first-command-demo.test.ts`); its stand-ins and eight questions are in the overnight record.
 - **Being built: the captain's view** (`the-captains-view.md`, CV0 to CV12; go-ahead 2026-12-09,
   in the `captains-view` worktree): CV0 to CV9 built: one rule of sight (`clarity()`), fog
   (`src/weather/visibility.ts`, the `thick-weather` level), what each ship knows

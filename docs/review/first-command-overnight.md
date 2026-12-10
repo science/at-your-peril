@@ -215,6 +215,14 @@ under false colours". Prize money stays at nothing (question 8).
   `src/orders/signals.ts` while the module was loading, and took them before `signals.ts` had
   set them. The two import each other through `boat-officer.ts`. They are now read where they
   are used.
+- **The master's close work ignores vessels in the way:** closing the gun-brig in the demo, he
+  ran the sloop down the side of *Marie-Jeanne*, struck and lying to, and touched her ("The
+  Marie-Jeanne has scraped down our starboard side"). From the con's code; with several vessels
+  about it will come up again.
+- **"She's taken aback, sir!" three or four times** when the master gets her under way from hove
+  to to close a vessel. Also the con's.
+- **Not started: step 7 (G2, pitch).** It changes the engine under every level, so I left it
+  for a session when you can watch the golden check move.
 - **Golden not checked** for the existing levels: this worktree had no baseline saved before the
   work. The changes that could reach them (the accent-stripping normaliser, `engaged()`, fire
   naming a vessel) touch only what has no English or trial form, and the full suite passed.
