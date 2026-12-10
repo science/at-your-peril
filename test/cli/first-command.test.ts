@@ -31,6 +31,12 @@ describe("the first command, played", () => {
     const out = say(s, "next 75");
     expect(out).toContain("Marie-Jeanne has struck, sir!");
     expect(out).toContain("Marie-Jeanne is ours, sir");
+    expect(say(s, "status")).toMatch(/The convoy: one prize taken; 0 of 2 escorts struck; \d h \d+ min until the evening fog\./);
+  });
+
+  it("the status line counts the prizes and the daylight left", () => {
+    const { s } = play();
+    expect(say(s, "status")).toContain("The convoy: no prizes; 0 of 2 escorts struck; 6 h 0 min until the evening fog.");
   });
 
   it("ordered to fire under French colours, the first lieutenant asks to hoist our own first; yes hoists them", () => {

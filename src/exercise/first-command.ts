@@ -97,7 +97,16 @@ const NUMBER_WORDS = ["no", "one", "two", "three", "four", "five", "six"];
 const count = (n: number, one: string, many = `${one}s`) => `${NUMBER_WORDS[n] ?? n} ${n === 1 ? one : many}`;
 const listed = (xs: string[]) => (xs.length <= 1 ? xs.join("") : `${xs.slice(0, -1).join(", ")} and ${xs.at(-1)}`);
 
-export type FirstCommandVerdict = "superseded" | "par" | "some" | "nothing";
+/** The status line's count: prizes, the escorts and the daylight left before the evening fog. */
+export function convoyStatus(w: World): string {
+  const c = w.convoy!, n = convoyCount(w);
+  const left = Math.max(0, c.endsAt - w.t), h = Math.floor(left / 3600), m = Math.floor((left % 3600) / 60);
+  const prizes = [n.taken ? `${count(n.taken, "prize")} taken` : "", n.struck ? `${count(n.struck, "merchant")} struck, not yet boarded` : ""].filter(Boolean).join(", ") || "no prizes";
+  const day = c.ended ? "the day is done" : `${h ? `${h} h ` : ""}${m} min until the evening fog`;
+  return `The convoy: ${prizes}; ${n.escortsBeaten} of ${n.escorts} escorts struck; ${day}.`;
+}
+
+export type FirstCommandVerdict ="superseded" | "par" | "some" | "nothing";
 
 /** How the day went, for the letter and the career: par (the user's) is both escorts beaten and a merchant taken. */
 export function firstCommandVerdict(w: World): FirstCommandVerdict {

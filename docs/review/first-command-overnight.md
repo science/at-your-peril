@@ -67,8 +67,11 @@ gathered at the end, each with what was done meanwhile so nothing waits on them.
   ship, as the user chose).
 - `src/exercise/intro.ts`: four pages before the level (the commission, joining her, the orders
   from Admiral Sir Edmund Carrow, and the gale, the calm and the fog), ending on the lookout's
-  hail. **Not yet shown:** the pager in `src/cli/main.ts` that asks the name, writes the career
-  and turns the pages is the next step. The level starts straight into the fight for now.
+  hail.
+- **Shown before the level** (`src/cli/intro-pager.ts`, wired into `src/cli/main.ts`): with no
+  career saved the name is asked (Enter for James Darrow) and the career saved; then the pages,
+  Enter for the next, `skip` to go on deck. A replay goes straight to sea. Nothing the level does
+  is written to the career yet.
 
 ### 4. The level itself, playable: `npm start first-command`
 

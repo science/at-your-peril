@@ -28,7 +28,7 @@ import { helpFor } from "./help.ts";
 import { allowedWords, bearingFrom, boardOrders, distanceWords as distanceInWords, stationPoint, trialOrders } from "../exercise/orders.ts";
 import { abandonTrial, allPartsDone, beginStation, createBoard, endDay, findStation, PARTS, progressNow, trialInHand } from "../exercise/board.ts";
 import { bestResult, type NotDone } from "../exercise/result.ts";
-import { firstCommandReport } from "../exercise/first-command.ts";
+import { convoyStatus, firstCommandReport } from "../exercise/first-command.ts";
 import { accomplishedTasks, type Letter, type Progress } from "../exercise/progress.ts";
 import { beaufortForce } from "../weather/beaufort.ts";
 import { planSailArea, presetArea, resolvePreset, setSailArea } from "../ship/ship.ts";
@@ -623,6 +623,7 @@ function status(s: Session): string[] {
   if (v.quarters) lines.push(`${v.quarters}.`);
   if (v.boats) lines.push(`${v.boats}.`);
   if (v.colours) lines.push(`Colours: ${v.colours}.`);
+  if (s.clock.world.convoy) lines.push(convoyStatus(s.clock.world));
   lines.push(`${s.clock.paused ? "Paused" : `Time ×${s.clock.rate}`}, auto-pause ${s.clock.autoPause}.`);
   const silenced = s.clock.world.officers.silenced;
   if (silenced.length) lines.push(`Silenced: ${silenced.map((k) => FINDING_NAMES[k]).join(", ")} (speak freely to lift)`);

@@ -915,7 +915,7 @@ Also found by: convoy, pelican, career, prize, prizes, merchant. The guide's pag
 ```text
 THE FIRST COMMAND
 
-Your first command, in its first playable form:
+Your first command, in its first playable form, after your name and four pages of your career:
   npm start first-command
 HMS Pelican, brig-sloop, sixteen 32-pounder carronades, steering north at daybreak in light
 airs, the fog breaking up. A French convoy lies scattered over the sea: the gun-brig Vigilante,
@@ -935,7 +935,7 @@ lie by her within a cable, the way off, for a minute (the boat is not yet drawn)
 strikes when she is ruled beaten, as in the sham fight.
 
   fire at the Vigilante as they bear      names the vessel the guns are laid on
-  status                                  the colours flying
+  status                                  the colours, the prizes, the daylight left
 
 Under French colours, ordered to fire, the first lieutenant asks to hoist your own first: yes
 hoists them and fires; no fires under the French colours. To fire under false colours is

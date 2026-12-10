@@ -400,6 +400,15 @@ be quicker. Not tried.
 
 ## Log (newest first)
 
+- **Built 2026-12-10 (the first command, step 10: the career's opening shown):**
+  `src/cli/intro-pager.ts` (`openPager`, `pagerLine`): the name asked when no career is saved
+  (`careerStore` in `src/cli/saves.ts`), the career begun and saved, the four pages of
+  `introPages` (`src/exercise/intro.ts`) one at a time, `skip` to go to sea. `main.ts`'s `go()`
+  opens it for any scenario of kind `career` unless the first level is a replay. The status line's
+  convoy count: `convoyStatus` (`src/exercise/first-command.ts`). Tests:
+  `test/cli/intro-pager.test.ts`, `test/exercise/career.test.ts`. Nothing the level does is
+  written to the career yet.
+
 - **Built 2026-12-10 (the first command: a first playable form, `npm start first-command`;
   phase 2 work begun on the user's overnight direction, ahead of the plan's UAT gate):**
   - The world: `createFirstCommand(seed)` in `src/exercise/first-command.ts` (`FRENCH`, the

@@ -94,7 +94,8 @@ export const SCENARIOS: Record<string, Scenario> = {
     kind: "career",
     describe: "The first command (a first playable form; docs/review/first-command-overnight.md says what is stood in).\n"
       + "HMS Pelican, 18, brig-sloop, steering north in light airs at daybreak. The fog is breaking up: a sail three miles to the north-east, "
-      + "and more beyond. Type watch for the vessels in sight, help colours for the ruse, status for the count.",
+      + "and more beyond. Ask what you make of her (what do you make of the Vigilante?); help first-command for how the French "
+      + "judge you, help colours for the ruse; status for the prizes and the daylight left.",
     create: (seed?: number) => createFirstCommand(seed ?? 1),
   },
   // Sea trials (src/exercise/trials.ts): off Plymouth, wind north-east force 4.

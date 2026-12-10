@@ -8,6 +8,15 @@ or choose it from the level menu, under "The career". This is the first playable
 career's opening level (`docs/design/the-first-command.md`). Some of it is drawn in full and some
 is stood in for; the list at the end says which.
 
+## Your career and the pages before the level
+
+The first time, you are asked your name as it stands on your commission (Enter for James
+Darrow). Your career is begun and kept in `saves/<save>.career.json` (`--save name`; `--no-save`
+keeps none). Then four pages are read, one at a time: your commission, joining the *Pelican*
+and her officers, your orders from Admiral Sir Edmund Carrow, and the gale, the calm and the
+fog. Enter turns the page; `skip` goes straight on deck. Next time your career is read back and
+the pages begin at once. A replayed game (`--replay`) goes straight to sea.
+
 ## The situation
 
 It is 1796. You are a commander, and HMS *Pelican*, an Albatross-class brig-sloop of sixteen
@@ -84,10 +93,12 @@ with the Admiral's answer. Par is both escorts beaten and one merchant taken.
 
 ## Stood in for, in this first form
 
-- The **career save and the narrative pages** are written (`src/exercise/career.ts`,
-  `src/exercise/intro.ts`) but not yet shown before the level.
+- The **career** holds your name, ship and people, but nothing done in the level is written to
+  it yet: no prize money, no Gazette, no record of the day.
 - **Belief** is a few coded rules by distance and colours, not yet what each master can see by
   the captain's view (fog, haze, the masthead).
 - **Possession** stands in for the boat: lying by her for a minute is enough.
+- `status` ends with the count: prizes taken and struck, escorts struck, and the time until the
+  evening fog.
 - **Damage** is the sham fight's umpires' rulings, spoken by "the umpire", on real shot.
 - The seed changes the wind and the escorts' characters, but not where the French lie.

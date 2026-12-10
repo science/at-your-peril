@@ -17,7 +17,9 @@ import { createInterface } from "node:readline";
 import { gameSeed, parseArgs, seedLine } from "./args.ts";
 import { readCommandLog, replayCommands, type CommandLog } from "./record.ts";
 import { JOURNAL_DIR } from "./journal.ts";
-import { readMenu } from "./saves.ts";
+import { careerStore, readMenu } from "./saves.ts";
+import { openPager, pagerLine, type Pager } from "./intro-pager.ts";
+import { SCENARIOS } from "./scenarios.ts";
 import { chooseLevel } from "./levels.ts";
 import { startLevel } from "./game.ts";
 import { ClaudeInterpreter } from "../command/model.ts";
@@ -54,6 +56,8 @@ async function main(argv: string[]): Promise<void> {
   let closed = false; // input ended (Ctrl-D, or the end of piped input): no more prompts
   // The level being played, and the timer that runs its clock; null at the menu.
   let level: { session: Session; timer: ReturnType<typeof setInterval> } | null = null;
+  // A career level's opening being read (intro-pager.ts): its pages, then the level named.
+  let opening: { pager: Pager; name: string } | null = null;
   // The replay and --station belong to the level named on the command line, not to later ones.
   let firstLevel = true;
   // Every line is taken in turn, after the one before it is done, so a line typed after "quit"
@@ -73,6 +77,21 @@ async function main(argv: string[]): Promise<void> {
     rl.setPrompt(MENU_PROMPT);
     const { lines, problems } = readMenu(args.save);
     print([...before, ...problems.map((p) => `(Could not read ${p})`), ...lines]);
+  };
+
+  /**
+   * Go to the level `name`: a career level not being replayed first reads the career's opening (the
+   * name asked, the pages), and begins once it is done. True once it has begun or its opening is open.
+   */
+  const go = async (name: string): Promise<boolean> => {
+    if (SCENARIOS[name]?.kind === "career" && !(firstLevel && log)) {
+      const { pager, lines } = openPager(args.save ? careerStore(args.save) : null);
+      opening = { pager, name };
+      rl.setPrompt("> ");
+      print(lines);
+      return true;
+    }
+    return begin(name);
   };
 
   /** Start the level `name`; false (with the reason printed) if it cannot be. */
@@ -123,10 +142,18 @@ async function main(argv: string[]): Promise<void> {
       print([viz ? `Dev visualizer: ${viz.url}` : "The visualizer is off (start with --viz)."]);
       return;
     }
+    if (opening) {
+      const r = pagerLine(opening.pager, line);
+      if (!r.done) { print(r.lines); return; }
+      const name = opening.name;
+      opening = null;
+      if (!(await begin(name))) showMenu();
+      return;
+    }
     if (!level) {
       const choice = chooseLevel(line);
       if ("quit" in choice) rl.close();
-      else if ("level" in choice) { if (!(await begin(choice.level.name))) showMenu(); }
+      else if ("level" in choice) { if (!(await go(choice.level.name))) showMenu(); }
       else if (choice.error) print([choice.error]);
       else prompt();
       return;
@@ -163,7 +190,7 @@ async function main(argv: string[]): Promise<void> {
   if (args.scenario) {
     const name = args.scenario;
     queue = queue.then(async () => {
-      if (await begin(name)) return;
+      if (await go(name)) return;
       if (log) process.exit(1); // a recording that cannot be replayed: nothing to choose instead
       showMenu();
     });
