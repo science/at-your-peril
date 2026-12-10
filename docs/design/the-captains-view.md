@@ -394,8 +394,11 @@ in stages. CV3 and CV4 are placed early for that reason.
 
 1. **The balance pass.** Once the levels can be played from the deck (CV9), should par and the
    grades be judged again from there, level by level, or left until the first command is played?
+Answer: let's leave par alone for now, and let UAT playtesting determine how much harder the game is from the deck view.
 2. **The glass's power.** The signals work gives a day glass a useful gain of eight on a moving
    deck (`GLASS` in `src/orders/signals.ts`). The plan is for the player's glass to magnify the
    same, so that what he reads through it is what the midshipman reads. Should it be more?
+Answer: Let's start with that mag level, and possibly with prize money the captain can upgrade his glass, or maybe compass or other (charting?) artifacts to improve performance. This could be the RPG aspect for the captain who doesn't gain skill (the player does) but maybe does gain tools?
 3. **Above ×5** the picture jumps from frame to frame. Is that acceptable on deck, or should the
    view dim to the slate alone at high rates?
+Answer: I'm not sure I understand the question: If I do understand, I wonder if we can't smooth or interpolate frames to fake a smooth picture when viewed at high mag? Maybe three.js can't support that? I would imagine we could interpolate frames on the backend engine and feed three.js smooth frames pretty easily without having to fully calculate those intermediate image position data?
