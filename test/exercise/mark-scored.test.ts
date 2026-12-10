@@ -62,8 +62,8 @@ describe("the grades at the mark", () => {
     expect(run({ effective: 40, hits: 4, seconds: MARK_ALLOWED + 1 })).toMatchObject({ accomplished: false, reason: "outside the time" });
   });
 
-  it("are never highly creditable with rounds left in the guns", () => {
-    expect(run({ effective: 40, hits: 4, kept: 22 })).toMatchObject({ accomplished: true, grade: "creditable" });
+  it("may be highly creditable with rounds left in the guns: unfired, they gain nothing when the time does not grade", () => {
+    expect(run({ effective: 40, hits: 4, kept: 22 })).toMatchObject({ accomplished: true, grade: "highly creditable" });
   });
 });
 

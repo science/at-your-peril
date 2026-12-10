@@ -784,7 +784,8 @@ Broke's practice: a beef cask with a four-foot square of canvas, moored a mile a
   npm start great-guns
 Four broadsides are allowed, counting the charge already in the guns: three round shot are issued
 for every gun of one broadside, 66 filled cartridges. The guns are kept loaded at sea, and the
-gunner draws the damp sea charges and loads fresh as she clears for action.
+gunner draws the damp sea charges and loads fresh as she clears for action. It is a trial of
+accuracy, not speed: the time is not judged, and the rounds need not all be fired from one station.
 
   beat to quarters            six minutes to clear for action; the guns are cast loose and
                               loaded fresh as she clears
@@ -797,8 +798,9 @@ The rules:
   - The clock runs from the first gun fired at the cask to the fall of the last shot, once every
     cartridge has been fired. Loading the other side too means firing those as well.
   - "That's the last of the powder served out": each gun that fired still has a round in it. Keep
-    firing; or cease fire, secure the guns or beat the retreat to end it with them unfired (then
-    never highly creditable).
+    firing; or cease fire, secure the guns or beat the retreat to end it with them unfired.
+  - "The starboard guns are out of powder, sir": every gun run out on that side has fired its last
+    round. He says what the other side's guns hold still: turn them to the cask to fire those too.
   - A shot that would have struck the hull of a frigate lying where the cask lies is "close
     enough to be called effective". A quarter of the rounds (22) so passes the exercise.
   - Each shot through the canvas or into the cask counts besides: 2 creditable, 4 (par) highly

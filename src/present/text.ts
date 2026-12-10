@@ -351,6 +351,7 @@ export function describeEvent(e: GameEvent, world: World): string | null {
     case "PowderOut": return Number(d.inGuns ?? 0) > 0
       ? `That's the last of the powder served out, sir: ${countWords(Number(d.inGuns))} guns have a round in them still.`
       : `The powder's all gone, sir: the gunner has no more ${d.blank ? "blank" : "filled"} cartridges.`;
+    case "GunsFiredOut": return `The ${d.side} guns are out of powder, sir: each has fired its last round.${Number(d.inOther) > 0 ? ` The ${d.other} guns have ${countWords(Number(d.inOther))} round${Number(d.inOther) === 1 ? "" : "s"} in them still.` : ""}`;
     case "PortsAwash": return `The ${d.side} ports are under at every roll, sir: we cannot open them. ${cap(countWords(Number(d.guns)))} guns of the ${d.side} battery are in.`;
     case "BoatStage": case "BoatInWater": case "BoatOutOfWater": return null; // for the log; `status` names the stage
     case "BoatHoistedOut": return `The ${d.name}'s in the water, sir, manned and lying alongside under our lee.`;

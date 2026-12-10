@@ -110,6 +110,8 @@ export interface Powder {
   left: number;
   /** What the gunner has reported of it. */
   told: "low" | "out" | null;
+  /** The sides the first lieutenant has said are out of powder, every gun run out on them fired its last. */
+  dry?: GunSide[];
 }
 
 export interface GunsState {
@@ -513,6 +515,20 @@ export function stepGuns(world: World, v: Vessel = ours(world)): GameEvent[] {
   } else if (p && p.left > 0 && p.left <= p.issued / 4 && p.told === null) {
     p.told = "low";
     events.push({ t, type: "PowderLow", significance: 2, data: { left: p.left, issued: p.issued, blank: p.blank } });
+  }
+  // With the powder gone, a side whose guns run out have each fired their last round (the user's UAT, 2026-12-10):
+  // the first lieutenant says so, and what the other side's guns hold still.
+  if (p && p.left <= 0) {
+    const holds = (s: GunState) => !!(s.loaded || s.busy?.load);
+    for (const side of ["starboard", "larboard"] as const) {
+      if (p.dry?.includes(side)) continue;
+      const out = arm.filter((g) => g.side === side && !st.state[g.id]!.dismounted && st.state[g.id]!.want === "run-out");
+      if (!out.length || !out.some((g) => st.state[g.id]!.fired) || out.some((g) => holds(st.state[g.id]!))) continue;
+      (p.dry ??= []).push(side);
+      const other = side === "starboard" ? "larboard" : "starboard";
+      const inOther = arm.filter((g) => g.side === other && !st.state[g.id]!.dismounted && holds(st.state[g.id]!)).length;
+      events.push({ t, type: "GunsFiredOut", significance: 2, data: { side, other, inOther, blank: p.blank } });
+    }
   }
   return events;
 }

@@ -143,9 +143,11 @@ export function trialOrders(world: World, ex = world.exercise): string[] {
   // too, so that he answers for it whether he carried too little or too much. The sail the master's own
   // run is made under (par's) is not named, and is no rule for the captain.
   if (ex.kind !== "board" && ex.kind !== "mark" && ex.kind !== "engage" && ex.parSail !== "plain sail") terms.push(`You are to sail it under ${ex.parSail}.`);
-  else terms.push(DISPATCH);
+  else if (ex.kind !== "mark") terms.push(DISPATCH);
   if (ex.kind === "mark") {
-    terms.push(`Your time runs from your first gun to the fall of your last shot${ex.limit !== null ? `, and is to be under ${allowedWords(ex.limit)}` : ""}.`);
+    // A trial of aim, not of speed (the user's UAT, 2026-12-10): no call for dispatch, which would urge the opposite.
+    terms.push(`This is a trial of the accuracy of your fire, not of its speed: your time, from your first gun to the fall of your last shot, is not judged${ex.limit !== null ? `, only that it be under ${allowedWords(ex.limit)}` : ""}; nor are you bound to fire all your rounds from the one station.`);
+    terms.push("You will have at the same time a due regard for the safety of His Majesty's ship, her masts, her sails and her people, for all which you will answer.");
     terms.push("Every shot that would have struck the hull of a frigate lying where the cask lies, broadside to you, is close enough to be called effective; a quarter of your rounds so will pass the exercise.");
     terms.push(`Every shot through the canvas or into the cask will be counted to your credit besides, as Captain Broke's people cut theirs to pieces; but none fired from nearer than ${Math.round(ex.mark.minRange / 0.9144 / 50) * 50} yards.`);
   } else if (ex.kind === "engage") {

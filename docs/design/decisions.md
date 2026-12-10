@@ -3,6 +3,20 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-10 (the mark, from the user's second UAT)
+
+- **Rounds left in the guns no longer bar "highly creditable".** The user put 6 on the mark and was
+  graded creditable, because they ran the guns in with 22 starboard rounds unfired. That rule stopped
+  a player finishing quicker by not firing; once the time stopped grading, unfired rounds only cost
+  the hits they might have made.
+- **The mark's orders say it is a trial of accuracy, not speed**, and that the rounds need not all
+  be fired from one station: the user's direction, to hint at the smart way. They no longer carry
+  the Admiralty's "all possible dispatch", which urged the opposite; the due regard for the ship stays.
+- **The first lieutenant says when a side is out of powder** ("The larboard guns are out of powder,
+  sir: each has fired its last round. The starboard guns have twenty-two rounds in them still."),
+  once each run-out gun of the side has fired its last with the allowance gone. The user asked for it:
+  they had asked the ship which guns still held a round, and no officer could answer.
+
 ## 2026-12-09 (the mark scored)
 
 - **The mark is passed by shot close enough to be called effective, and par is hits on the cask.**

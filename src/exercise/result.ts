@@ -97,7 +97,8 @@ export function gradeFor(total: number, touches: number, par: number | null, lim
 export function markGrade(m: { effective: number; hits: number; kept: number }, total: number, parHits: number, limit: number | null): { grade: Grade | null; reason: NotDone | null } {
   if (limit !== null && total > limit) return { grade: null, reason: "outside the time" };
   if (m.effective < MARK_PASS) return { grade: null, reason: "too few hits" };
-  if (m.hits >= parHits && !m.kept) return { grade: "highly creditable", reason: null };
+  // Rounds left in the guns do not count against it: the time does not grade, so leaving them unfired gains nothing.
+  if (m.hits >= parHits) return { grade: "highly creditable", reason: null };
   return { grade: m.hits >= MARK_CREDITABLE_HITS ? "creditable" : "satisfactory", reason: null };
 }
 /** At the mark, shot close enough to be called effective to pass: a quarter of the 88 rounds (the user, 2026-12-09). */

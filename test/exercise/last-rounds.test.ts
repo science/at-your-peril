@@ -84,7 +84,7 @@ describe("the trial at the mark, the last rounds given up", () => {
     expect(ex.kind === "mark" && ex.progress.kept).toBe(22);
   });
 
-  it("is not highly creditable with rounds left in the guns: the time is quick only because they were not fired", () => {
+  it("may be highly creditable with rounds left in the guns: the time does not grade, so leaving them unfired gains nothing (the user's UAT, 2026-12-10)", () => {
     const run = (hits: number, kept: number) => {
       const ex = markExercise("great-guns", "The great guns at a mark", { target: "cask", range: 410, off: -30, minRange: 274 });
       if (ex.kind !== "mark") throw new Error("not a mark");
@@ -93,7 +93,8 @@ describe("the trial at the mark, the last rounds given up", () => {
       return finishedResult(ex);
     };
     expect(run(4, 0)).toMatchObject({ accomplished: true, grade: "highly creditable" });
-    expect(run(4, 22)).toMatchObject({ accomplished: true, grade: "creditable" });
+    expect(run(4, 22)).toMatchObject({ accomplished: true, grade: "highly creditable" });
+    expect(run(2, 22)).toMatchObject({ accomplished: true, grade: "creditable" });
     expect(run(1, 22)).toMatchObject({ accomplished: true, grade: "satisfactory" });
   });
 

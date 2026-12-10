@@ -200,7 +200,9 @@ about 2% of the range in six rounds; a raw crew takes longer.
 
 `npm start great-guns`, or "The great guns at a mark" in the level menu. Captain Broke of the
 *Shannon* exercised his people by firing at a beef cask with a four-foot square of canvas on it,
-three shot a gun at 300 to 400 yards, and his men "always cut it to pieces". The exercise is his:
+three shot a gun at 300 to 400 yards, and his men "always cut it to pieces". The exercise is his,
+and like his it is a trial of accuracy, not of speed: the orders say so, and that you are not bound
+to fire all your rounds from one station.
 
 - The cask lies moored a mile and a half off, with Apollo under topsails on a beam reach. Held on,
   her course passes it on her lee beam. The orders name it as the guns' target, and the Port Admiral
@@ -224,8 +226,12 @@ three shot a gun at 300 to 400 yards, and his men "always cut it to pieces". The
   lieutenant says so after a minute: "The cask no longer bears, sir: twenty-two guns have a round
   in them." If you would rather not fire them (the cask no longer bears, or she has drifted too
   close), `cease fire`, `secure the guns` or `beat the retreat`: the exercise ends
-  there, and the tally says how many were left in the guns. The time is then quick only because
-  they were not fired, so it is never highly creditable.
+  there, and the tally says how many were left in the guns. Leaving them unfired costs nothing
+  but the hits they might have made.
+- When every gun run out on a side has fired its last round, the first lieutenant says so, and what
+  the other side holds: "The larboard guns are out of powder, sir: each has fired its last round.
+  The starboard guns have twenty-two rounds in them still." Bring the cask onto that side's beam to
+  fire them, or give them up.
 - **Close enough to be called effective.** Broke's people did not always sink the cask, "but the
   shot always went close enough to be called effective". Every shot that would have struck the hull
   of a frigate lying where the cask lies, broadside on to you, is counted so. Nothing marks her out

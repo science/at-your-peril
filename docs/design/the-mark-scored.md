@@ -154,3 +154,14 @@ allowed; par a fixed 4 on the cask; the gunnery model left as it is.
   "The cask no longer bears, sir: twenty-two guns have a round in them." (the `MarkNoLongerBears`
   event, significance 2). Once, until it bears again. The count is the rounds the exercise waits for,
   the same as the gunner's at "the last of the powder".
+
+## From the user's second UAT (2026-12-10)
+
+- 6 on the mark graded only creditable: the 22 starboard rounds were left unfired, which barred
+  highly creditable. That rule is gone (`markGrade`), since the time no longer grades.
+- The orders say "a trial of the accuracy of your fire, not of its speed", and that the rounds need
+  not be fired from one station; the call for dispatch is left out of them.
+- `GunsFiredOut` (`stepGuns` in `src/orders/guns.ts`, `Powder.dry`): with the powder gone, when
+  every gun run out on a side has fired its last, the first lieutenant says the side is out of powder
+  and how many rounds the other side holds. Once a side, for each issue of powder. It applies to any
+  issue, the sham fight's blank too.

@@ -3,6 +3,10 @@
  * the cask is out of every gun's arc, and the guns then wait with a round in each: in 12 of 96 runs of
  * the user's way the trial waited so. With the cask out of every run-out gun's arc for a minute and
  * rounds in the guns, the first lieutenant says so, once, until it bears again.
+ *
+ * A side fired out (the user's UAT, 2026-12-10): with the powder gone, once every run-out gun of a side
+ * has fired its last round the first lieutenant says the side is out of powder, and how many rounds the
+ * other side's guns hold still.
  */
 import { describe, expect, it } from "vitest";
 import { createTrial } from "../../src/exercise/trials.ts";
@@ -77,5 +81,40 @@ describe("the cask no longer bears", () => {
     done.exercise!.progress.finished = true;
     place(done, 0);
     expect(told(sail(done, MARK_GONE + 30))).toHaveLength(0);
+  });
+});
+
+const firedOut = (events: GameEvent[]) => events.filter((e) => e.type === "GunsFiredOut");
+
+describe("a side fired out", () => {
+  it("is told by the first lieutenant once every run-out gun of the side has fired its last round, with the rounds the other side holds", () => {
+    const w = firing();
+    const st = gunsOf(ours(w));
+    st.powder!.left = 0; // the last served out, into the guns as they loaded
+    st.powder!.told = "out";
+    const events = sail(w, 120);
+    const e = firedOut(events);
+    expect(e).toHaveLength(1);
+    const larboard = Object.entries(st.state).filter(([id, s]) => id.includes("larboard") && s.loaded).length;
+    expect(larboard).toBeGreaterThan(0);
+    expect(e[0]!.data).toMatchObject({ side: "starboard", other: "larboard", inOther: larboard });
+    expect(Object.entries(st.state).filter(([id, s]) => id.includes("starboard") && (s.loaded || s.busy?.load))).toHaveLength(0);
+    expect(describeEvent(e[0]!, w)).toBe(`The starboard guns are out of powder, sir: each has fired its last round. The larboard guns have ${larboard === 22 ? "twenty-two" : larboard} rounds in them still.`);
+    expect(firedOut(sail(w, 120))).toHaveLength(0); // once
+  });
+
+  it("says nothing of the other side when its guns hold no round", () => {
+    const w = firing();
+    const st = gunsOf(ours(w));
+    for (const [id, s] of Object.entries(st.state)) if (id.includes("larboard")) { s.loaded = null; s.busy = null; }
+    st.powder!.left = 0;
+    st.powder!.told = "out";
+    const e = firedOut(sail(w, 120));
+    expect(e).toHaveLength(1);
+    expect(describeEvent(e[0]!, w)).toBe("The starboard guns are out of powder, sir: each has fired its last round.");
+  });
+
+  it("is not told while there is powder to serve", () => {
+    expect(firedOut(sail(firing(), 180))).toHaveLength(0);
   });
 });

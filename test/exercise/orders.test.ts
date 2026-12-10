@@ -70,7 +70,7 @@ describe("the sail she carries is the captain's to answer for", () => {
   it("every trial that names no sail says so in the Admiralty's way: dispatch, and due regard for the ship, and the blame his either way", () => {
     for (const name of Object.keys(TRIALS)) {
       const t = text(name);
-      if (/You are to sail it under/.test(t)) continue;
+      if (/You are to sail it under/.test(t) || name === "great-guns") continue;
       expect(t, name).toContain(DISPATCH);
       expect(t, name).not.toMatch(/left to your judgement/);
     }
@@ -86,6 +86,17 @@ describe("the sail she carries is the captain's to answer for", () => {
     const t = text("narrows");
     expect(t).toMatch(/You are to sail it under topsails\./);
     expect(t).not.toContain(DISPATCH);
+  });
+});
+
+describe("the orders for the great guns at a mark", () => {
+  it("say it is a trial of accuracy, not of speed, and that the rounds need not all be fired from one station; no call for dispatch", () => {
+    const t = text("great-guns");
+    expect(t).toMatch(/a trial of the accuracy of your fire, not of its speed/);
+    expect(t).toMatch(/your time, from your first gun to the fall of your last shot, is not judged, only that it be under/);
+    expect(t).toMatch(/nor are you bound to fire all your rounds from the one station/);
+    expect(t).toMatch(/due regard for the safety of His Majesty's ship/);
+    expect(t).not.toMatch(/all possible dispatch/);
   });
 });
 
