@@ -116,6 +116,15 @@ export function keepKnown(world: World, v: Vessel): GameEvent[] {
   return events;
 }
 
+/**
+ * Whether `v`'s people know the vessel with this id by name: she keeps no book yet (the level has
+ * just begun), the book names her, or she is our own boat.
+ */
+export function knownByName(world: World, v: Vessel, id: string): boolean {
+  if (!v.known || knownOf(v, id)?.named) return true;
+  return isOurs(world, v) && boatVessel(world)?.id === id;
+}
+
 /** How our people speak of a thing they know: by its name if they know it, or as a strange sail. */
 export function nameOf(world: World, k: Known): string {
   if (k.kind === "mark") return world.objects.find((o) => o.id === k.id)?.name ?? k.id;

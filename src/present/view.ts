@@ -15,7 +15,7 @@ import { spillOf, type SpeedKeeper } from "../crew/speed-keeper.ts";
 import type { ShipState } from "../ship/types.ts";
 import { trackedVessel } from "../orders/tracked.ts";
 import { clarity, objectTarget, vesselTarget, type Target } from "../orders/clarity.ts";
-import { knownOf, nameOf } from "../orders/known.ts";
+import { knownByName, knownOf, nameOf } from "../orders/known.ts";
 import { isSet, presetSet, sectionName } from "../ship/ship.ts";
 import { beaufortForce, beaufortName } from "../weather/beaufort.ts";
 import { seaDescription } from "../weather/sea-state.ts";
@@ -290,7 +290,7 @@ function sightedMarks(world: World): SightedMark[] {
     const seen = trackedVessel(world, v.id)!;
     // A sail not known by name is "the strange sail" until she is made out (the-captains-view.md, model 4).
     const k = knownOf(me, v.id);
-    if (me.known && !k?.named) { things.push({ id: v.id, name: k ? nameOf(world, k) : "a strange sail", describe: "a sail", target: vesselTarget(v), x: v.ship.x, y: v.ship.y }); continue; }
+    if (!knownByName(world, me, v.id)) { things.push({ id: v.id, name: k ? nameOf(world, k) : "a strange sail", describe: "a sail", target: vesselTarget(v), x: v.ship.x, y: v.ship.y }); continue; }
     const describe = v.cls.boat ? `our own ${v.ship.name}, ${seen.lyingTo ? "her sails lowered" : "under sail"}` : seen.lyingTo ? "a ship lying to" : "a ship under sail";
     things.push({ id: v.id, name: seen.name, describe, target: vesselTarget(v), x: v.ship.x, y: v.ship.y });
   }
