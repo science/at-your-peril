@@ -91,7 +91,8 @@ function orders(c: Career): IntroPage {
         + "weeks, intercepting the enemy's armed vessels and coasting trade bound for Brest, which you are to take, sink, burn or "
         + "otherwise destroy. You are to gather what intelligence you can of the enemy's ships in Brest and the movements of his "
         + "convoys, and to rejoin me at the rendezvous off Ushant at the end of that time, or sooner should you learn anything "
-        + "of consequence.",
+        + "of consequence. Hereof you are not to fail, as you will answer the contrary at your peril. For which this shall "
+        + "be your order.",
       `To ${c.name}, Esquire, Commander of His Majesty's Sloop the ${c.ship.name}. Given under my hand in Plymouth Sound, `
         + "the 18th of April, 1796.",
     ),

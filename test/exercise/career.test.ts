@@ -85,6 +85,13 @@ describe("the intro", () => {
     expect(text[2]).toMatch(/coast/);
   });
 
+  it("the orders close with the same warning, and 'this shall be your order', before his hand and date", () => {
+    const close = "Hereof you are not to fail, as you will answer the contrary at your peril. For which this shall be your order.";
+    const page = text[2]!.replace(/\s+/g, " ");
+    expect(page).toContain(close);
+    expect(page.indexOf(close)).toBeLessThan(page.indexOf("Given under my hand"));
+  });
+
   it("ends at daybreak with a sail three miles to the north-east", () => {
     expect(text[3]).toMatch(/south-east/);
     expect(text[3]).toMatch(/jib-boom/);
