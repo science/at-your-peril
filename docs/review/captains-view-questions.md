@@ -160,3 +160,42 @@ The comparison sheets against the free reference models are `docs/review/shapes/
 - **CV12: the sham fight from the deck is playable but not tested in the browser.** The demo
   script's last step. The Circe is known by name from the start, so she is drawn as she is, with
   her colours when they can be read; shot in flight and splashes are drawn. Worth trying at UAT.
+
+## UAT, 2026-12-10
+
+Your UAT items, and what was done with each:
+
+1. **The glass comes up on the horizon.** Done: raised, it is levelled on the sea's horizon on the
+   bearing you were looking; lowered, your eye looks where it did. Crossing the deck with it up
+   levels it again. It still sways a quarter of a degree with the ship.
+2. **Labels hard to read on fog.** Done: a darker ground, near-white letters, and the smaller
+   words ("last seen 25 s ago", the range) a size larger.
+3. **The officers' words on the deck page.** In a fresh game every line already reached the page;
+   what was missing was everything said before the page connected (opened late, or reloaded after
+   a rebuild), and the level's opening, which only went to the terminal. Both now reach it: the
+   server keeps the last 500 lines and tells a page all of them when it connects. If you still see
+   a line at the terminal that the deck does not show, tell me which; I could not find one.
+4. **Ranges by eye.** Done as `the-captains-view.md`, "Range by eye". Three choices for you:
+   - **How coarse.** Half a cable inside five cables, a cable inside two miles, half a mile inside
+     five, a mile beyond. Rounding is the only error: the figure is never off by more than half a
+     step. A random error of judgement could be added (seeded from the thing and the minute, so it
+     holds steady while you look), if you want the captain to doubt the figure.
+   - **When a range can be judged.** While any of her hull shows above the horizon, with the deck's
+     glass. A frigate's hull goes down from the quarterdeck at about ten miles. Past that she is
+     "hull down", with a bearing and no range, as period logs give it.
+   - **The master's reckoning of a lost buoy is exact**, because the ship's reckoning of her own
+     run is perfect for now. A dead-reckoning error that grows with time and the tide would make
+     it honest; it belongs with the captain's chart (`captains-chart.md`).
+5. **Playwright.** Now a development dependency: `npm install` keeps it. Run
+   `npx playwright install chromium` once in the main checkout for the browser itself.
+
+Found on the way, from your journal of the session:
+
+- **"course swbw" was not understood** ("What course, sir?"), though the deck's ribbon writes
+  points that way. Mended: "SWbW", "nbe" and the like are read as SW by W, N by E.
+- **"full and by on the larboard tack" from the starboard tack** put her aback ("She's taken aback,
+  sir!") rather than tacking or wearing her round first. Not looked at yet: it is the master's work
+  in `src/crew/`, outside the captain's view. Worth a look when you want it.
+- **"What's our bearing and distance from No. 1 buoy?"** went to Jev and was answered "She is not
+  in sight, sir." It now gets the master's reckoning (item 4). Offline, the lexicon reads "what do
+  you make of number one?" and its kin; your exact words still need Jev or Claude.

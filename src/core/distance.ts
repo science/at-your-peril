@@ -44,3 +44,22 @@ export function distanceWords(nm: number): string {
   const m = round(nm, 2);
   return `${m} mile${m === 1 ? "" : "s"}`;
 }
+
+/**
+ * A range as the eye judges it (nm): the coarser the further off (the-captains-view.md, "Range by
+ * eye"). To the half cable inside five cables, the cable inside two miles, the half mile inside
+ * five, the mile beyond.
+ */
+export function byEye(nm: number): number {
+  const c = nm * 10;
+  if (c < 5) return Math.round(c * 2) / 2 / 10;
+  if (c < 20) return Math.round(c) / 10;
+  return nm < 5 ? Math.round(nm * 2) / 2 : Math.round(nm);
+}
+
+/** A range in words as the deck gives it: cables under two miles, miles from two up ("4.5 cables", "a cable", "2.5 miles"). */
+export function rangeWords(nm: number): string {
+  if (nm >= 2) return `${round(nm, 2)} miles`;
+  const c = round(nm * 10, 2);
+  return c === 0.5 ? "half a cable" : c === 1 ? "a cable" : `${c} cables`;
+}

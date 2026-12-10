@@ -94,6 +94,31 @@ about a minute, her colours twenty seconds, her ports two minutes.
 
 A vessel known by name from the start of a level is not made out in stages: you know her already.
 
+## Ranges by eye
+
+Every range you are told is judged by eye, with the officer of the watch's glass, and is given as
+a seaman would give it, the coarser the further off:
+
+- inside five cables, to the half cable ("4.5 cables", "half a cable");
+- inside two miles, to the cable ("12 cables");
+- inside five miles, to the half mile ("2.5 miles");
+- beyond, to the mile ("8 miles").
+
+A range is judged while some of her hull shows above the horizon. Once only her sails show she is
+**hull down**: her bearing is known, her range is not. A frigate's hull goes down from your
+quarterdeck at about ten miles.
+
+**Ask the master.** `what do you make of number one?` (or of the brig, or of the hoy) is answered
+with the best bearing and range he has:
+
+- In sight: "No. 1 buoy bears WSW, two points on the larboard bow, 6 cables off, sir." For a
+  vessel he adds her course and speed, or how long until he has them; for one hull down, "hull
+  down, sir: too far off to judge her distance."
+- A buoy out of sight: "No. 1 buoy is out of sight, sir. By my reckoning it bears WSW, a point on
+  the larboard bow, 4 cables off." A buoy does not move, so he reckons it from your own run.
+- A vessel out of sight: where she was last seen and how long ago, and, if the watch had her course
+  and speed, where she would be now if she held them.
+
 The god view draws what your ship knows and her deck cannot see over the truth: a thing lost in
 the fog as a dashed ring where it was last seen, with how long ago, and a thing the masthead
 reports with a faint line of bearing from the ship (the "fog banks and horizons" layer).

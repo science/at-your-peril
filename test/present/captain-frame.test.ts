@@ -88,6 +88,19 @@ describe("the captain's frame (the-captains-view.md, model 5)", () => {
     expect(JSON.stringify(captainFrame(w))).not.toMatch(/Sylphe/);
   });
 
+  it("gives each thing the range the deck judges it at, and none for a sail hull down (range by eye)", () => {
+    const w = thickWeather(1);
+    w.visibility = { clear: 30 * NAUTICAL_MILE };
+    const me = ours(w).ship;
+    addVessel(w, { id: "far", cls: ALBATROSS, name: "Far", preset: "plain sail", heading: 0, speedKn: 0, x: me.x, y: me.y + 11 * NAUTICAL_MILE, weatherliness: estimateWeatherliness(ALBATROSS, "plain sail", 13) });
+    const f = captainFrame(w);
+    const buoy = f.things.find((t) => t.id === "no1")!;
+    expect(buoy.range).toBeCloseTo(Math.round(Math.hypot(buoy.dx, buoy.dy) / 185.2) / 10, 6);
+    const far = f.things.find((t) => t.id === "far");
+    expect(far, JSON.stringify(f.things.map((t) => t.id))).toBeDefined();
+    expect(far!.range).toBeNull();
+  });
+
   it("gives a ghost for a vessel lost in the fog, with a region that grows", () => {
     const w = run(thickWeather(1), 3700);
     const g1 = captainFrame(w).ghosts.find((g) => g.id === "sylphe");

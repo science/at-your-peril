@@ -34,7 +34,8 @@ import { accomplishedTasks, type Letter, type Progress } from "../exercise/progr
 import { beaufortForce } from "../weather/beaufort.ts";
 import { planSailArea, presetArea, resolvePreset, setSailArea } from "../ship/ship.ts";
 import { COURSES } from "../crew/manoeuvres.ts";
-import { canvasOut, describeOrder, layAboardPlan, minutesWords, perceive, secondsWords, type CaptainView } from "../present/view.ts";
+import { agoWords, canvasOut, describeOrder, layAboardPlan, minutesWords, perceive, secondsWords, type CaptainView } from "../present/view.ts";
+import { rangeWords } from "../core/distance.ts";
 import { gunsReadyIn } from "../orders/guns.ts";
 import { CLEAR_FOR_ACTION } from "../orders/quarters.ts";
 import { contextFor } from "../command/context.ts";
@@ -678,20 +679,15 @@ function compress(s: Session, maxSeconds: number, stopOnCompletion: boolean): st
 /** `marks`: the buoys and boats in sight, nearest first. */
 function marks(s: Session): string[] {
   const v = perceive(s.clock.world);
-  const lines = v.marks.map((m) => `${m.name} (${m.describe}): ${m.bearingName}, ${m.relative}, ${m.rangeCables} cables`);
+  const lines = v.marks.map((m) => `${m.name} (${m.describe}): ${m.bearingName}, ${m.relative}, ${m.rangeCables === null ? "hull down" : rangeWords(m.rangeCables / 10)}`);
   // What the masthead has and the deck has not, and what was lost in fog (the-captains-view.md, model 3).
   for (const r of v.reported ?? []) lines.push(`${capitalFirst(r.name)}: reported from the masthead, ${r.bearingName}, ${r.relative}`);
-  for (const l of v.lost ?? []) lines.push(`${capitalFirst(l.name)}: lost in the fog ${agoWords(l.ago)}, last seen ${l.bearingName}, ${l.rangeCables} cables`);
+  for (const l of v.lost ?? []) lines.push(`${capitalFirst(l.name)}: lost in the fog ${agoWords(l.ago)}, last seen ${l.bearingName}, ${rangeWords(l.rangeCables / 10)}`);
   if (!lines.length) return [spoken("master", "Nothing in sight, sir.")];
   return lines;
 }
 
 const capitalFirst = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
-/** How long ago, as a captain would hear it: "a minute ago", "12 minutes ago", "just now". */
-function agoWords(s: number): string {
-  const m = Math.round(s / 60);
-  return m < 1 ? "just now" : m === 1 ? "a minute ago" : `${m} minutes ago`;
-}
 
 const lowerFirst = (t: string) => t.charAt(0).toLowerCase() + t.slice(1);
 

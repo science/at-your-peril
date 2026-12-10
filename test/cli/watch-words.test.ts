@@ -67,7 +67,7 @@ describe("the captain's question to the watch", () => {
   it("is answered with how she bears, how far off, and her course and speed", () => {
     const s = hoy();
     underWay(s);
-    expect(execute(s, "what do you make of the hoy?")[0]).toMatch(/^Master: The hoy bears [NSEW][A-Za-z ]*, [a-z ]+, [\d.]+ cables off, sir\. I make her four knots, steering W by N\.$/);
+    expect(execute(s, "what do you make of the hoy?")[0]).toMatch(/^Master: The hoy bears [NSEW][A-Za-z ]*, [a-z ]+, (half a cable|a cable|[\d.]+ cables|[\d.]+ miles) off, sir\. I make her four knots, steering W by N\.$/);
     for (const line of ["where is the hoy", "how does the hoy bear?", "what's the hoy doing", "how fast is she going", "what is her course and speed"])
       expect(execute(s, line)[0], line).toMatch(/^Master: The hoy bears .* off, sir\. I make her four knots, steering W by N\.$/);
   });

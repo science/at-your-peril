@@ -261,6 +261,13 @@ const MAKE_OF_FRAMES = ["what do you make of *", "what do you make *", "what mak
 /** "Her", when one vessel is the matter in hand. */
 const HER_WORDS = ["her", "she", "that vessel", "vessel"];
 
+/** Every mark the captain can name, by each of its names. */
+function markNames(ctx: ParseContext): Record<string, string> {
+  const names: Record<string, string> = {};
+  for (const m of ctx.marks) for (const n of [m.name, ...m.aliases]) names[n.toLowerCase().replace(/^the /, "")] = m.id;
+  return names;
+}
+
 /** The vessels the watch knows by name: from the context's watch, else the vessels in sight. */
 function watchNames(ctx: ParseContext): Record<string, string> {
   if (ctx.watch) return ctx.watch.names;
@@ -272,10 +279,14 @@ function watchNames(ctx: ParseContext): Record<string, string> {
   return names;
 }
 
-/** "what do you make of the hoy" → the hoy's id, if the words fit a frame and name a vessel the watch knows (or "her", when one is in hand). */
+/**
+ * "what do you make of the hoy" → the hoy's id, if the words fit a frame and name a vessel the watch
+ * knows, or a mark the captain can name (a buoy, in sight or lost: the master gives its bearing and
+ * range as best he has them), or "her", when one vessel is in hand.
+ */
 function readMakeOf(text: string, ctx: ParseContext): string | null {
   const said = wordsOf(text.replace(/\bwhat's\b/g, "what is").replace(/\bwhere's\b/g, "where is").replace(/\bhow's\b/g, "how is")).join(" ");
-  const names = watchNames(ctx);
+  const names = { ...markNames(ctx), ...watchNames(ctx) };
   const her = ctx.watch ? ctx.watch.her : herVessel(ctx);
   for (const f of MAKE_OF_FRAMES) {
     for (const [name, id] of Object.entries(names)) if (f.replace("*", normalise(name).text.replace(/^the /, "")) === said) return id;

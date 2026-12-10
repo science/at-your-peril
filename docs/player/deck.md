@@ -27,6 +27,9 @@ You see only what you could see from the deck, and nothing more.
 - **A strange sail.** A sail nobody aboard has made out is a plain grey shape: no rig, no name,
   no flags. Once her rig is made out she is drawn as she is, masts, yards and sails, still with
   no name; once her colours are read, her ensign flies at her stern.
+- **Names and ranges.** What the ship knows is labelled with its name and its range as the deck
+  judges it, rounded the coarser the further off (sight.md, "Ranges by eye"). A ship whose hull
+  is below the horizon is labelled "hull down": her range cannot be judged.
 - **Things lost.** A buoy or a ship lost in fog is a faint outline where she was last seen,
   labelled with how long ago, and the water she may be on by now is shaded green. The longer she
   is lost, the wider the shading.

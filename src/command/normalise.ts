@@ -52,6 +52,8 @@ export function normalise(line: string): Normalised {
     .replace(/(\d)\.(\d)/g, "$1<dot>$2")
     .replace(/-/g, " ")
     .replace(/\bnor'\s*/g, "north ").replace(/\bsou'\s*/g, "south ")
+    // A point as charts and the deck's ribbon write it: "SWbW" is SW by W.
+    .replace(/\b([nsew]{1,2})b([nsew])\b/g, "$1 by $2")
     .replace(/\bstu'?n'?s'?(?:ai)?ls\b|\bstuddingsails\b/g, "studding sails")
     .replace(/[^a-z0-9'¼½¾<> ]+/g, " ")
     .replace(/<dot>/g, ".")

@@ -14,6 +14,7 @@ import { buildSea } from "./sea.ts";
 import { buildFogWall } from "./fog.ts";
 import { buildEnsign, buildGhost, buildMark, buildShot, buildSplash, splashAt, type Fadeable } from "./things.ts";
 import { compassPoint, slateLines, clockLine } from "./words.ts";
+import { rangeWords } from "../../../src/core/distance.ts";
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const RAD = Math.PI / 180;
@@ -298,9 +299,10 @@ function drawLabels(f: PovFrame): void {
   };
   if (look.names) {
     for (const t of f.things) {
-      const at = offsetToScene(t.dx, t.dy), range = Math.hypot(t.dx, t.dy);
+      // The range as the deck judges it, never the true one; none when she is hull down.
+      const at = offsetToScene(t.dx, t.dy), range = t.range === null ? "hull down" : rangeWords(t.range);
       const top = Math.max(t.height, 3) + 2;
-      place(t.id, at[0], at[1] + top, at[2], `${esc(capital(t.name))} <small>${cables(range)}</small>`, "");
+      place(t.id, at[0], at[1] + top, at[2], `${esc(capital(t.name))} <small>${range}</small>`, "");
     }
     for (const g of f.ghosts) {
       const at = offsetToScene(g.dx, g.dy);
@@ -422,7 +424,6 @@ function resize(): void {
 const norm = (d: number) => ((d + 540) % 360) - 180;
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
 const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
-const cables = (m: number) => (m < 1852 ? `${(m / 185.2).toFixed(m < 926 ? 1 : 0)} cables` : `${(m / 1852).toFixed(1)} miles`);
 const minutes = (s: number) => (s < 90 ? `${Math.round(s)} s` : `${Math.round(s / 60)} min`);
 
 // --- The loop ----------------------------------------------------------------------------------

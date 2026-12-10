@@ -156,7 +156,16 @@ it once after the rebase, because where both sides changed the same lines both v
   run npm run deck:build" instead of an empty 404. The glass comes up level on the horizon
   (`horizonDip(eye)` in `tools/deck/src/geometry.ts`: 2√h / K below level, where the line of sight
   grazes the lowered sea), on the bearing the eye was looking; lowered, the eye looks where it did
-  (`raiseGlass`, `lowerGlass`); going to another station with it up levels it again.
+  (`raiseGlass`, `lowerGlass`); going to another station with it up levels it again. The viz
+  server keeps the last 500 lines said (`said` in `viz-server.ts`) and sends them to a deck page as
+  it connects (`{ type: "log", lines, backlog: true }`; the page replaces its words with them);
+  `main.ts` sends the level's opening to the pages. Labels: a dark ground, near-white letters.
+  Playwright is a dev dependency (decisions.md). Range by eye (`the-captains-view.md`, its section):
+  `judgedRange` in `clarity.ts` (null hull down: her rail, `heightsOf(cls).eye`, below the deck's
+  horizon), `byEye` and `rangeWords` in `core/distance.ts`; `SeenThing.range`;
+  `SightedMark.rangeCables` is null hull down; the master's `makeOf` in `cli/deck.ts` answers of a
+  buoy too, and out of sight with his reckoning; the deck lexicon's make-of frames name every mark
+  in the context. The normaliser reads "SWbW" as "sw by w".
 
 - **Built 2026-12-07 (the con, K0 to K6 and P1: the keeper by his table, and the stern chase):**
   `docs/design/the-con.md`; its "As built" section says how each step came out, with the figures.

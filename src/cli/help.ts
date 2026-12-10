@@ -457,7 +457,7 @@ her course and speed from them; the master says the figure.
                               figure. "The hoy bears W by N, right ahead, 2 cables off, sir. I
                               make her four knots, steering W by N." Also "where is the hoy",
                               "how does the hoy bear", "how fast is she going", "what is her
-                              course and speed"
+                              course and speed". A buoy may be asked of too (help sight)
 
 How it goes:
   - A first figure takes 45 seconds of watching within seven cables, a minute at a mile, a
@@ -1061,6 +1061,14 @@ made out by stages, each reported once: her rig ("the strange sail is a brig, si
 "the brig"), her colours if she shows any, and her force ("a brig-sloop of 18 guns"). Her rig is
 not read while she is end-on. An order about a vessel out of sight is answered with where she
 was last seen.
+
+Ranges are judged by eye and the glass, so they are rounded: to the half cable inside five
+cables, the cable inside two miles, the half mile inside five miles, the mile beyond. A ship
+whose hull is below the horizon is "hull down": her bearing is known, her range is not.
+  what do you make of number one?
+                              the best bearing and range the master has: in sight, as judged;
+                              a buoy out of sight, where he reckons it; a vessel, where she was
+                              last seen and where she would be now on her course
 ${more("sight.md")}`,
     examples: { commands: ["status", "marks"] },
   },

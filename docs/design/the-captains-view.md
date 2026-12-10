@@ -408,3 +408,32 @@ Answer: Let's start with that mag level, and possibly with prize money the capta
 3. **Above ×5** the picture jumps from frame to frame. Is that acceptable on deck, or should the
    view dim to the slate alone at high rates?
 Answer: I'm not sure I understand the question: If I do understand, I wonder if we can't smooth or interpolate frames to fake a smooth picture when viewed at high mag? Maybe three.js can't support that? I would imagine we could interpolate frames on the backend engine and feed three.js smooth frames pretty easily without having to fully calculate those intermediate image position data?
+
+## Range by eye (the user's UAT, 2026-12-10)
+
+The user, seeing "15.7 miles" on a strange sail hull down: "distances given in the glass should
+be limited in accuracy ... the game should give range and bearing on items by eye when close
+enough in range to realistically offer it (if the master or lookouts know it, the label can display
+it). This info may still be inaccurate, but it should be usable or best available info. The master
+may also know the range and bearing (if the master has the info) if asked."
+
+As built:
+
+- **One rule** (`judgedRange` in `src/orders/clarity.ts`): the deck judges a thing's range while it
+  is seen and some of its hull shows over the deck's horizon. A ship's hull is taken to her rail,
+  about the height of her quarterdeck eye (`heightsOf(cls).eye`); a buoy's or a boat's at most 2 m.
+  Hull down, there is no range. The glass is in it already: the deck sees with the officer of the
+  watch's glass (stages.ts), and the horizon, not the glass, ends the judging.
+- **Rounded the coarser the further off** (`byEye` in `src/core/distance.ts`): the half cable inside
+  five cables, the cable inside two miles, the half mile inside five, the mile beyond. There is no
+  error drawn: rounding is the whole of the inaccuracy, so the figure is usable and never wrong by
+  more than half a step. (Presentation may not draw from the world's `Rng`.)
+- **Where it is used:** the captain's frame (`SeenThing.range`, null when hull down), the deck's
+  labels, `perceive().marks[].rangeCables` (so `marks` and the master), and the master's answer to
+  "what do you make of ...", which now takes a buoy as well as a vessel.
+- **The master's best information** (`makeOf` in `src/cli/deck.ts`): in sight, as judged; a fixed
+  mark out of sight, reckoned from where it was last seen and the ship's own run (the reckoning of
+  her own run is perfect for now, as in `known.ts`); a vessel out of sight, where she was last seen
+  and how long ago, and where she would be on the watch's last course and speed.
+- **Not changed:** a trial's next mark is still given from the chart, to the half cable inside five
+  cables and the cable beyond, since a laid mark's place is known.

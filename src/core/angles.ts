@@ -40,11 +40,11 @@ export function compassName(deg: number): string {
   return POINT_NAMES[Math.round(norm360(deg) / POINT) % 32]!;
 }
 
-/** Degrees for a compass point name ("SE by E", any case) or a number of degrees; null if neither. */
+/** Degrees for a compass point name ("SE by E", or as charts write it, "SEbE"; any case) or a number of degrees; null if neither. */
 export function parseCompass(text: string): number | null {
-  const t = text.trim();
+  const t = text.trim().toLowerCase();
   if (/^-?\d+(\.\d+)?$/.test(t)) return norm360(Number(t));
-  const i = POINT_NAMES.findIndex((n) => n.toLowerCase() === t.toLowerCase());
+  const i = POINT_NAMES.findIndex((n) => n.toLowerCase() === t || n.toLowerCase().replace(" by ", "b") === t);
   return i < 0 ? null : i * POINT;
 }
 

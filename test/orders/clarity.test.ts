@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { F5_WEATHERLINESS, frigateAtSea } from "./support.ts";
-import { clarity, objectTarget, seeing, shipSees, vesselTarget, type Target } from "../../src/orders/clarity.ts";
+import { clarity, judgedRange, objectTarget, seeing, shipSees, vesselTarget, type Target } from "../../src/orders/clarity.ts";
 import { addVessel, ours, type World } from "../../src/orders/world.ts";
 import { APOLLO } from "../../src/ship/classes/apollo.ts";
 import { createObject } from "../../src/objects/objects.ts";
@@ -112,5 +112,35 @@ describe("one rule of sight (the-captains-view.md, model 1)", () => {
       fogNorth(w);
       expect(clearEquivalent(w, ours(w), vesselTarget(v))).toBeGreaterThan(USUAL_VISIBILITY);
     });
+  });
+});
+
+describe("a range judged from the deck (the-captains-view.md, range by eye)", () => {
+  it("is judged while any of her hull shows over the horizon, rounded the coarser the further off", () => {
+    const w = frigateAtSea();
+    w.visibility = { clear: miles(30) };
+    const v = frigateNorth(w, 0.43);
+    expect(judgedRange(w, ours(w), "circe")).toBe(0.45);
+    v.ship.y = ours(w).ship.y + miles(3.3);
+    expect(judgedRange(w, ours(w), "circe")).toBe(3.5);
+    v.ship.y = ours(w).ship.y + miles(8.7);
+    expect(judgedRange(w, ours(w), "circe")).toBe(9);
+  });
+
+  it("is not judged when she is hull down, though her sails are seen, nor when she is out of sight", () => {
+    const w = frigateAtSea();
+    w.visibility = { clear: miles(30) };
+    const v = frigateNorth(w, 12);
+    expect(clarity(w, ours(w), "deck", vesselTarget(v))).toBeGreaterThan(0);
+    expect(judgedRange(w, ours(w), "circe")).toBeNull();
+    v.ship.y = ours(w).ship.y + miles(25);
+    expect(judgedRange(w, ours(w), "circe")).toBeNull();
+    expect(judgedRange(w, ours(w), "nobody")).toBeNull();
+  });
+
+  it("judges a buoy in sight", () => {
+    const w = frigateAtSea();
+    buoyNorth(w, 1.26);
+    expect(judgedRange(w, ours(w), "b1")).toBe(1.3);
   });
 });

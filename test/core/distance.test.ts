@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { distanceWords, findDistance, parseDistance } from "../../src/core/distance.ts";
+import { byEye, distanceWords, findDistance, parseDistance, rangeWords } from "../../src/core/distance.ts";
 
 describe("distances in cables and miles", () => {
   it.each([
@@ -24,5 +24,26 @@ describe("distances in cables and miles", () => {
     expect(distanceWords(1)).toBe("1 mile");
     expect(distanceWords(2)).toBe("2 miles");
     expect(distanceWords(1.25)).toBe("1.25 miles");
+  });
+});
+
+describe("a range judged by eye (the-captains-view.md, range by eye)", () => {
+  it("is rounded the coarser the further off: half cables inside five, cables inside two miles, half miles inside five, miles beyond", () => {
+    expect(byEye(0.23)).toBe(0.25);
+    expect(byEye(0.47)).toBe(0.45);
+    expect(byEye(0.74)).toBe(0.7);
+    expect(byEye(1.96)).toBe(2);
+    expect(byEye(2.3)).toBe(2.5);
+    expect(byEye(4.6)).toBe(4.5);
+    expect(byEye(15.7)).toBe(16);
+  });
+
+  it("is said as a seaman says it: cables under two miles, miles from two up", () => {
+    expect(rangeWords(0.05)).toBe("half a cable");
+    expect(rangeWords(0.1)).toBe("a cable");
+    expect(rangeWords(0.45)).toBe("4.5 cables");
+    expect(rangeWords(1.2)).toBe("12 cables");
+    expect(rangeWords(2.5)).toBe("2.5 miles");
+    expect(rangeWords(16)).toBe("16 miles");
   });
 });

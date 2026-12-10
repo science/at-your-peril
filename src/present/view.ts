@@ -6,7 +6,7 @@
 import { colours, NATION_NAMES } from "../orders/colours.ts";
 import { sailWorkWords } from "../ship/groups.ts";
 import { SHOT_NAMES } from "../ship/guns.ts";
-import { distanceWords } from "../core/distance.ts";
+import { byEye as eyeNm, distanceWords } from "../core/distance.ts";
 import { compassName, describeRelative, norm180 } from "../core/angles.ts";
 import { CABLE, toKnots, NAUTICAL_MILE } from "../core/units.ts";
 import type { StationAt } from "../crew/station.ts";
@@ -14,13 +14,13 @@ import { alongsideStage, type AlongsideTask } from "../crew/alongside.ts";
 import { spillOf, type SpeedKeeper } from "../crew/speed-keeper.ts";
 import type { ShipState } from "../ship/types.ts";
 import { trackedVessel } from "../orders/tracked.ts";
-import { clarity, objectTarget, vesselTarget, type Target } from "../orders/clarity.ts";
+import { clarity, judgedRange, objectTarget, vesselTarget, type Target } from "../orders/clarity.ts";
 import { knownByName, knownOf, nameOf } from "../orders/known.ts";
 import { rigWord } from "../orders/stages.ts";
 import { isSet, presetSet, sectionName } from "../ship/ship.ts";
 import { beaufortForce, beaufortName } from "../weather/beaufort.ts";
 import { seaDescription } from "../weather/sea-state.ts";
-import { envOf, type World, ours } from "../orders/world.ts";
+import { envOf, type Vessel, type World, ours } from "../orders/world.ts";
 import type { OrderSpec } from "../orders/types.ts";
 import { OBJECT_KINDS } from "../objects/objects.ts";
 import { nextTarget } from "../exercise/exercise.ts";
@@ -82,8 +82,12 @@ export interface SightedMark {
   bearingName: string;
   /** "two points on the starboard bow". */
   relative: string;
-  /** By eye: to the nearest half cable inside five cables, the nearest cable beyond. */
-  rangeCables: number;
+  /**
+   * As the deck judges it by eye and glass (`judgedRange`): to the half cable inside five cables,
+   * the cable inside two miles, the half mile inside five, the mile beyond. Null when she is hull
+   * down: too far off to judge.
+   */
+  rangeCables: number | null;
 }
 
 export interface TrialView {
@@ -101,7 +105,14 @@ export interface TrialView {
   mark?: { fired: number; hits: number; effective: number };
 }
 
+/** The range the deck judges a thing at, in cables, or null when it is hull down. */
+function judgedCables(world: World, me: Vessel, id: string): number | null {
+  const nm = judgedRange(world, me, id);
+  return nm === null ? null : Math.round(nm * 100) / 10;
+}
+
 const CABLE_M = NAUTICAL_MILE / 10;
+/** A laid mark's range from the chart (a trial's next mark): to the half cable inside five cables, the cable beyond. */
 const byEye = (m: number) => {
   const c = m / CABLE_M;
   return c < 5 ? Math.round(c * 2) / 2 : Math.round(c);
@@ -156,7 +167,7 @@ function knownView(world: World): Pick<CaptainView, "reported" | "lost"> {
     name: nameOf(world, k), bearingName: compassName(k.last.bearing), relative: describeRelative(norm180(k.last.bearing - ship.heading)),
   }));
   const lost = list.filter((k) => k.lostAt !== undefined).map((k) => ({
-    name: nameOf(world, k), bearingName: compassName(k.last.bearing), rangeCables: byEye(k.last.range), ago: Math.round(world.t - k.last.t),
+    name: nameOf(world, k), bearingName: compassName(k.last.bearing), rangeCables: Math.round(eyeNm(k.last.range / NAUTICAL_MILE) * 100) / 10, ago: Math.round(world.t - k.last.t),
   }));
   return { ...(reported.length ? { reported } : {}), ...(lost.length ? { lost } : {}) };
 }
@@ -223,6 +234,11 @@ export const secondsWords = (seconds: number) => {
   const s = Math.max(5, Math.round(seconds / 5) * 5);
   return s < 60 ? `${countWords(s)} seconds` : minutesWords(Math.max(60, seconds)).replace(/^one minute$/, "a minute");
 };
+/** How long ago, as a captain would hear it: "a minute ago", "12 minutes ago", "just now". */
+export function agoWords(s: number): string {
+  const m = Math.round(s / 60);
+  return m < 1 ? "just now" : m === 1 ? "a minute ago" : `${m} minutes ago`;
+}
 export const minutesWords = (seconds: number) => { const m = Math.round(seconds / 60); return `${NUMBER_WORDS[m] ?? m} ${m === 1 ? "minute" : "minutes"}`; };
 
 function quartersWords(world: World): string | null {
@@ -303,9 +319,9 @@ function sightedMarks(world: World): SightedMark[] {
     .map((o) => ({ o, d: rangeTo(ship, o), b: bearingTo(ship, o) }))
     .filter(({ o }) => clarity(world, me, "deck", o.target) > 0)
     .sort((a, b) => a.d - b.d)
-    .map(({ o, d, b }) => ({
+    .map(({ o, b }) => ({
       id: o.id, name: o.name, describe: o.describe,
-      bearing: Math.round((b + 360) % 360), bearingName: compassName(b), relative: describeRelative(norm180(b - ship.heading)), rangeCables: byEye(d),
+      bearing: Math.round((b + 360) % 360), bearingName: compassName(b), relative: describeRelative(norm180(b - ship.heading)), rangeCables: judgedCables(world, me, o.id),
     }));
 }
 

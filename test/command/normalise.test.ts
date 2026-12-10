@@ -38,6 +38,8 @@ describe("normalise", () => {
     ["steer 330°", "steer 330 degrees", undefined],
     ["steer N.N.W.", "steer nnw", undefined],
     ["steer S.W. by W.", "steer sw by w", undefined],
+    ["course SWbW", "course sw by w", undefined],
+    ["steer nbe", "steer n by e", undefined],
     ["I'll have her on nor'-nor'-east", "i'll have her on north north east", undefined],
     ["course west-sou'west", "course west south west", undefined],
     ["course NW by N 1/4 N", "course nw by n ¼ n", undefined],

@@ -61,4 +61,12 @@ describe("parsing compass points", () => {
     expect(parseCompass("135")).toBe(135);
     expect(parseCompass("nonsense")).toBeNull();
   });
+
+  it("reads the short form the charts and the deck's ribbon write: SWbW, nbe", async () => {
+    const { parseCompass } = await import("../../src/core/angles.ts");
+    expect(parseCompass("SWbW")).toBe(236.25);
+    expect(parseCompass("swbw")).toBe(236.25);
+    expect(parseCompass("nbe")).toBe(11.25);
+    expect(parseCompass("wb")).toBeNull();
+  });
 });

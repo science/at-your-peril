@@ -26,7 +26,7 @@
 import { envOf, ours, type Vessel, type World } from "../orders/world.ts";
 import { compassName } from "../core/angles.ts";
 import { KNOT } from "../core/units.ts";
-import { clarity, POSTS, seeing, vesselTarget, objectTarget, type Target } from "../orders/clarity.ts";
+import { clarity, judgedRange, POSTS, seeing, vesselTarget, objectTarget, type Target } from "../orders/clarity.ts";
 import { knownByName, nameOf, type Known } from "../orders/known.ts";
 import { hoistsFlying } from "../orders/signals.ts";
 import { canMakeOut } from "../orders/stages.ts";
@@ -124,6 +124,8 @@ export interface SeenThing {
   clarity: number;
   air: number;
   hidden: number;
+  /** The range the deck judges it at (nm, rounded the coarser the further off: `judgedRange`), or null when hull down. Never the true range. */
+  range: number | null;
   /** The colours she shows, when made out (model 4). */
   colours?: Nation;
   /** A vessel whose rig is made out: her heel, her yards and which sails are set (by sail id); her flags. */
@@ -214,7 +216,7 @@ function sightOf(world: World, me: Vessel): Pick<PovFrame, "things" | "reported"
     if (o.motion?.state === "lashed") continue;
     const target = objectTarget(o), s = seeing(world, me, "deck", target);
     if (s.clarity <= 0) continue;
-    things.push({ id: o.id, kind: o.motion ? "vessel" : "mark", name: o.name, shape: o.kind satisfies ObjectKind, dx: o.x - at.x, dy: o.y - at.y, heading: o.heading, height: o.height, clarity: s.clarity, air: s.air, hidden: s.hidden });
+    things.push({ id: o.id, kind: o.motion ? "vessel" : "mark", name: o.name, shape: o.kind satisfies ObjectKind, dx: o.x - at.x, dy: o.y - at.y, heading: o.heading, height: o.height, clarity: s.clarity, air: s.air, hidden: s.hidden, range: judgedRange(world, me, o.id) });
   }
   for (const v of world.ships) {
     if (v === me || me.boatRope?.vessel === v.id) continue;
@@ -227,7 +229,7 @@ function sightOf(world: World, me: Vessel): Pick<PovFrame, "things" | "reported"
     const base: SeenThing = {
       id: v.id, kind: "vessel", name: named ? (k ? nameOf(world, k) : v.cls.boat ? `the ${v.ship.name}` : v.ship.name) : k ? nameOf(world, k) : "a strange sail",
       shape: rig ? v.cls.id : "sail", dx: v.ship.x - at.x, dy: v.ship.y - at.y, heading: v.ship.heading, height: target.height,
-      clarity: s.clarity, air: s.air, hidden: s.hidden,
+      clarity: s.clarity, air: s.air, hidden: s.hidden, range: judgedRange(world, me, v.id),
     };
     // Her colours: as last read of a strange sail; of one known by name, when they can be read now.
     const flown = named ? (colours(v) !== null && canMakeOut(world, me, "deck", v, "colours") ? colours(v) : null) : (k?.made?.colours?.nation ?? null);

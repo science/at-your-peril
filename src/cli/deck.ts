@@ -23,10 +23,13 @@ import type { Aim } from "../crew/laying.ts";
 import { SHOT_NAMES, type GunSide, type ShotKind } from "../ship/guns.ts";
 import { countWords } from "../present/view.ts";
 import { SAFE_WAY, stoveChance } from "../crew/boats.ts";
-import { toKnots } from "../core/units.ts";
+import { KNOT, NAUTICAL_MILE, toKnots } from "../core/units.ts";
+import { compassName, describeRelative, norm180 } from "../core/angles.ts";
+import { byEye, rangeWords } from "../core/distance.ts";
+import { knownOf, nameOf } from "../orders/known.ts";
 import { figureWords, inquiryWords, knotsWords, NOTHING_ABACK, ROLE_NAMES } from "../present/text.ts";
 import { spokenAll, type Speaker } from "../present/speaker.ts";
-import { minutesWords, perceive, secondsWords } from "../present/view.ts";
+import { agoWords, minutesWords, perceive, secondsWords } from "../present/view.ts";
 import { trackedVessel, vesselNames, watchFigure } from "../orders/tracked.ts";
 import { TRIM_GROUPS, type TrimGroupId } from "../ship/types.ts";
 import { issueOrder, stopAlongside, stopStation } from "../orders/orders.ts";
@@ -67,12 +70,36 @@ function abackWords(world: World, groups: readonly BackGroup[], r: { first?: str
   return [`${ROLE_NAMES.master}: The ${a.mast} will not stand it aback in this, sir: ${r.over?.length ? "I'll shiver instead" : `I'll take in ${a.name} first`}.`];
 }
 
-/** The watch's answer about a vessel: how she bears and how far off, and her course and speed, or how long until it has them. */
+/**
+ * The master's answer about a thing, with the best bearing and range he has (the-captains-view.md,
+ * "Range by eye"). In sight: how it bears and how far off as the deck judges it, or hull down and
+ * too far to judge; of a vessel, her course and speed or how long until the watch has them. Out of
+ * sight: a fixed mark where he reckons it lies now; a vessel where she was last seen, and where she
+ * would be on the course and speed he had for her.
+ */
 function makeOf(world: World, id: string): string {
-  const seen = perceive(world).marks.find((m) => m.id === id), figure = watchFigure(world, id);
-  const name = capital(trackedVessel(world, id)?.name ?? "she");
-  if (!seen || !figure) return `${name} is not in sight, sir.`;
-  return `${name} bears ${seen.bearingName}, ${seen.relative}, ${seen.rangeCables === 1 ? "a cable" : `${seen.rangeCables} cables`} off, sir. ${figureWords(figure)}`;
+  const me = ours(world), { ship } = me;
+  const seen = perceive(world).marks.find((m) => m.id === id), k = knownOf(me, id);
+  const fixed = world.objects.some((o) => o.id === id && !o.motion);
+  const name = capital(seen?.name ?? (k ? nameOf(world, k) : trackedVessel(world, id)?.name ?? "she"));
+  /** How a point `dx`, `dy` m from her bears and how far off, as reckoned: "WSW, two points on the larboard bow, 6 cables off". */
+  const reckoned = (dx: number, dy: number, about = "") => {
+    const b = (Math.atan2(dx, dy) * 180) / Math.PI;
+    return `${compassName(b)}, ${describeRelative(norm180(b - ship.heading))}, ${about}${rangeWords(byEye(Math.hypot(dx, dy) / NAUTICAL_MILE))} off`;
+  };
+  if (seen) {
+    const range = seen.rangeCables === null ? `hull down, sir: too far off to judge ${fixed ? "its" : "her"} distance.` : `${rangeWords(seen.rangeCables / 10)} off, sir.`;
+    const said = `${name} bears ${seen.bearingName}, ${seen.relative}, ${range}`;
+    const figure = fixed ? null : watchFigure(world, id);
+    return figure ? `${said} ${figureWords(figure)}` : said;
+  }
+  if (!k) return `${name} is not in sight, sir.`;
+  const away = `${name} is out of sight, sir`;
+  if (fixed) return `${away}. By my reckoning it bears ${reckoned(k.last.x - ship.x, k.last.y - ship.y)}.`;
+  const last = `${away}: last seen bearing ${compassName(k.last.bearing)}, ${rangeWords(byEye(k.last.range / NAUTICAL_MILE))} off, ${agoWords(world.t - k.last.t)}.`;
+  if (!k.figure || k.figure.speedKn < 0.75) return last;
+  const run = k.figure.speedKn * KNOT * (world.t - k.figure.t), c = (k.figure.course * Math.PI) / 180;
+  return `${last} On the course and speed I had for her she would bear ${reckoned(k.last.x + Math.sin(c) * run - ship.x, k.last.y + Math.cos(c) * run - ship.y, "about ")} now.`;
 }
 
 export const list = (names: string[]) => (names.length > 1 ? `${names.slice(0, -1).join(", ")} and ${names.at(-1)}` : names[0]!);

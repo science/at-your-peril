@@ -12,6 +12,7 @@
  * Two observers stand on each ship: her deck and her masthead lookout (`src/ship/heights.ts`). The
  * ship knows what either sees; the captain sees what the deck sees.
  */
+import { byEye } from "../core/distance.ts";
 import { hiddenHeight } from "../core/horizon.ts";
 import { NAUTICAL_MILE } from "../core/units.ts";
 import { heightsOf } from "../ship/heights.ts";
@@ -62,6 +63,25 @@ export function targetOf(world: World, id: string): Target | null {
   if (v) return vesselTarget(v);
   const o = world.objects.find((s) => s.id === id);
   return o ? objectTarget(o) : null;
+}
+
+/** A buoy's or a boat's hull above the water, at most (m). A ship's is her rail, about as high as her quarterdeck eye. */
+const HULL_OF_A_SMALL_THING = 2;
+
+/**
+ * The range the deck judges a thing at (nm), by eye and the officer of the watch's glass
+ * (the-captains-view.md, "Range by eye"): while it is seen and some of its hull shows over the
+ * horizon, rounded the coarser the further off (`byEye`). Null when it is out of sight, or hull
+ * down: her sails over the horizon and nothing of her below them to judge by.
+ */
+export function judgedRange(world: World, from: Vessel, id: string): number | null {
+  const target = targetOf(world, id);
+  if (!target) return null;
+  const s = seeing(world, from, "deck", target);
+  const v = world.ships.find((x) => x.id === id);
+  const hull = v ? heightsOf(v.cls).eye : Math.min(target.height, HULL_OF_A_SMALL_THING);
+  if (s.clarity <= 0 || s.hidden >= hull) return null;
+  return byEye(Math.hypot(target.x - from.ship.x, target.y - from.ship.y) / NAUTICAL_MILE);
 }
 
 /** How high an observer at this post on this ship has his eye (m). */
