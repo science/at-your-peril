@@ -1,0 +1,214 @@
+/**
+ * The scattered convoy of the first command (the-first-command.md, "The fight"): a first, coded form
+ * of what each French vessel believes of the sloop and does about it, the merchants striking and being
+ * taken, and the count kept for the end. It stands in for phase 2's steps E (the convoy), F's belief and
+ * B, P (boats and prizes), which the plan puts after the user's UAT; the user asked for something
+ * playable overnight (docs/review/first-command-overnight.md says what is stood in and how).
+ *
+ * Belief, by coded rules: a French master takes the sloop for a friend until something shows her an
+ * enemy. Her British colours read within COLOURS_READ; any gun she fires, heard within HEARD; or her
+ * British build seen through at close range: SEEN_THROUGH under French colours, and further with none
+ * shown. An escort that knows her an enemy beats to quarters and her captain fights (captain.ts). A
+ * merchant that takes her for a friend and lies within COME_TO closes her; one that knows her an enemy
+ * runs for the fog. Under her guns (within STRIKE_RANGE, or a shot falling within ACROSS_BOWS of her, or
+ * struck) a merchant strikes. A struck merchant with the sloop within POSSESSION for POSSESSION_TIME is
+ * taken: possession by boat is stood in by the sloop lying by her.
+ */
+import { bearingTo, rangeTo } from "../core/relative.ts";
+import { CABLE, NAUTICAL_MILE } from "../core/units.ts";
+import { captainOf } from "./captain.ts";
+import { colours, falseColours, nationOf, showColours } from "./colours.ts";
+import { issuePowder } from "./guns.ts";
+import { issueOrder } from "./orders.ts";
+import { beatToQuarters } from "./quarters.ts";
+import type { GameEvent } from "./types.ts";
+import { ours, type Vessel, type World } from "./world.ts";
+
+export const COLOURS_READ = 2 * NAUTICAL_MILE; // an ensign made out by glass in daylight (ESTIMATE)
+export const HEARD = 5 * NAUTICAL_MILE; // a gun heard over a quiet sea (ESTIMATE)
+export const SEEN_THROUGH = 4 * CABLE; // under French colours, her British build and cut of sail (ESTIMATE)
+export const SEEN_THROUGH_NONE = 1 * NAUTICAL_MILE; // with no colours shown, a stranger is looked at harder (ESTIMATE)
+export const COME_TO = 2.5 * NAUTICAL_MILE; // a merchant taking her for a friend closes her for news and protection
+export const STRIKE_RANGE = 2 * CABLE;
+export const ACROSS_BOWS = 1.5 * CABLE;
+export const POSSESSION = 1 * CABLE;
+export const POSSESSION_TIME = 60; // s lying by her: the boat away and five men aboard (stood in)
+export const ESCAPED = 9 * NAUTICAL_MILE; // beyond sight, among the fog banks
+export const LOOK_EVERY = 10; // s
+
+export type Belief = "friend" | "enemy";
+export type MerchantState = "lying-to" | "in-company" | "closing" | "running" | "struck" | "taken" | "escaped";
+
+export interface ConvoyVessel {
+  id: string;
+  role: "escort" | "merchant";
+  believes: Belief;
+  /** Merchants: what she is doing. */
+  state?: MerchantState;
+  /** The escort she keeps company with (the merchant in company). */
+  follows?: string;
+  /** Possession: since when the sloop has lain by her, struck. */
+  byUsSince?: number | null;
+}
+
+export interface Convoy {
+  vessels: ConvoyVessel[];
+  /** Where the merchants run to: the fog bank (world m). */
+  fog: { x: number; y: number };
+  /** When the evening fog closes and the day ends (game s). */
+  endsAt: number;
+  nextLook: number;
+  /** The sloop fired under false colours: the career ends, whatever follows (the plan, "False colours"). */
+  firedUnderFalseColours: boolean;
+  /** The end, once it has come: why. */
+  ended: null | "all-done" | "fog";
+}
+
+export function createConvoy(vessels: ConvoyVessel[], fog: { x: number; y: number }, endsAt: number): Convoy {
+  return { vessels, fog, endsAt, nextLook: 0, firedUnderFalseColours: false, ended: null };
+}
+
+const vesselOf = (w: World, id: string) => w.ships.find((v) => v.id === id);
+
+/** What the French have to show for it so far: escorts beaten, merchants taken, struck and escaped. */
+export function convoyCount(w: World): { escortsBeaten: number; escorts: number; taken: number; struck: number; escaped: number; merchants: number } {
+  const c = w.convoy!;
+  const escorts = c.vessels.filter((x) => x.role === "escort"), merchants = c.vessels.filter((x) => x.role === "merchant");
+  return {
+    escorts: escorts.length,
+    escortsBeaten: escorts.filter((x) => vesselOf(w, x.id)?.rulings?.beaten).length,
+    merchants: merchants.length,
+    taken: merchants.filter((x) => x.state === "taken").length,
+    struck: merchants.filter((x) => x.state === "struck").length,
+    escaped: merchants.filter((x) => x.state === "escaped").length,
+  };
+}
+
+/** Par (the user's): both escorts beaten and one merchant taken. */
+export function parMet(w: World): boolean {
+  const n = convoyCount(w);
+  return n.escortsBeaten === n.escorts && n.taken >= 1;
+}
+
+function ev(w: World, type: string, significance: GameEvent["significance"], data: Record<string, unknown>): GameEvent {
+  return { t: w.t, type, significance, data };
+}
+
+/** She learns the sloop is an enemy: an escort clears for action and fights; a merchant runs. */
+function knowEnemy(w: World, cv: ConvoyVessel, v: Vessel, why: string, out: GameEvent[]): void {
+  if (cv.believes === "enemy") return;
+  cv.believes = "enemy";
+  showColours(v, "own");
+  if (cv.role === "escort") {
+    beatToQuarters(w, v);
+    issuePowder(w, 6, false, v);
+    const c = captainOf(v);
+    if (c) c.fighting = true;
+    out.push(ev(w, "EscortAlerted", 2, { vessel: v.id, name: v.ship.name, why }));
+  } else if (cv.state !== "struck" && cv.state !== "taken") {
+    cv.state = "running";
+    run(w, v);
+  }
+}
+
+/** A merchant runs for the fog under all she can carry. */
+function run(w: World, v: Vessel): void {
+  const c = w.convoy!;
+  issueOrder(w, { kind: "make-sail", preset: v.cls.sailLadder[0]! }, v);
+  issueOrder(w, { kind: "steer", heading: Math.round(bearingTo(v.ship, c.fog)) }, v);
+}
+
+/** A merchant strikes: her colours down, and she lies to. */
+function strike(w: World, cv: ConvoyVessel, v: Vessel, why: string, out: GameEvent[]): void {
+  cv.state = "struck";
+  cv.byUsSince = null;
+  showColours(v, "none");
+  issueOrder(w, { kind: "make-sail", preset: "bare poles" }, v);
+  out.push(ev(w, "MerchantStruck", 2, { vessel: v.id, name: v.ship.name, why }));
+}
+
+/** One step of the convoy: every LOOK_EVERY seconds, what each French master makes of the sloop, and what he does. */
+export function stepConvoy(w: World, events: readonly GameEvent[]): GameEvent[] {
+  const c = w.convoy;
+  if (!c || c.ended) return [];
+  const out: GameEvent[] = [];
+  const us = ours(w);
+  // Any gun of ours fired: heard far off. Under false colours it is perfidy (the plan: dismissed the service).
+  const fired = events.some((e) => e.type === "ShotsFired" || e.type === "BroadsideFell");
+  if (fired && falseColours(us) && !c.firedUnderFalseColours) {
+    c.firedUnderFalseColours = true;
+    out.push(ev(w, "FiredUnderFalseColours", 3, {}));
+  }
+  // Shot of ours that fell close by a merchant, or struck her: a gun across her bows.
+  const near = (v: Vessel) => events.some((e) => {
+    if (e.type === "ShotStruck") return e.data?.target === v.id && (e.data?.by ?? us.id) === us.id;
+    if (e.type !== "ShotFell" || (e.data?.by ?? us.id) !== us.id) return false;
+    return Math.hypot(Number(e.data!.x) - v.ship.x, Number(e.data!.y) - v.ship.y) <= ACROSS_BOWS;
+  });
+  for (const cv of c.vessels) {
+    const v = vesselOf(w, cv.id);
+    if (!v) continue;
+    const range = rangeTo(us.ship, v.ship);
+    if (fired && range <= HEARD) knowEnemy(w, cv, v, "a gun", out);
+    if (cv.role === "merchant" && cv.state !== "struck" && cv.state !== "taken" && cv.state !== "escaped" && near(v)) strike(w, cv, v, "fired on", out);
+  }
+  if (w.t + 1e-9 < c.nextLook) return out;
+  c.nextLook = w.t + LOOK_EVERY;
+  const flying = colours(us), british = flying === nationOf(us);
+  for (const cv of c.vessels) {
+    const v = vesselOf(w, cv.id);
+    if (!v) continue;
+    const range = rangeTo(us.ship, v.ship);
+    if (cv.believes === "friend") {
+      if (british && range <= COLOURS_READ) knowEnemy(w, cv, v, "colours", out);
+      else if (range <= (flying === null ? SEEN_THROUGH_NONE : SEEN_THROUGH)) knowEnemy(w, cv, v, "seen through", out);
+    }
+    if (cv.role === "escort") continue;
+    switch (cv.state) {
+      case "lying-to":
+      case "in-company":
+        if (cv.believes === "friend" && range <= COME_TO) {
+          cv.state = "closing";
+          issueOrder(w, { kind: "make-sail", preset: "lugs" in v.cls.presets ? "lugs" : v.cls.sailLadder[0]! }, v);
+          out.push(ev(w, "MerchantCloses", 1, { vessel: v.id, name: v.ship.name }));
+        } else if (cv.state === "in-company" && cv.follows) {
+          const lead = vesselOf(w, cv.follows);
+          if (lead && !lead.rulings?.beaten) issueOrder(w, { kind: "steer", heading: Math.round(bearingTo(v.ship, lead.ship)) }, v);
+        }
+        break;
+      case "closing":
+        issueOrder(w, { kind: "steer", heading: Math.round(bearingTo(v.ship, us.ship)) }, v);
+        break;
+      case "running":
+        if (rangeTo(v.ship, c.fog) < CABLE * 3 || range >= ESCAPED) {
+          cv.state = "escaped";
+          out.push(ev(w, "MerchantEscaped", 1, { vessel: v.id, name: v.ship.name }));
+        } else issueOrder(w, { kind: "steer", heading: Math.round(bearingTo(v.ship, c.fog)) }, v);
+        break;
+      case "struck":
+        if (range <= POSSESSION) {
+          cv.byUsSince ??= w.t;
+          if (w.t - cv.byUsSince >= POSSESSION_TIME) {
+            cv.state = "taken";
+            out.push(ev(w, "PrizeTaken", 2, { vessel: v.id, name: v.ship.name }));
+          }
+        } else cv.byUsSince = null;
+        break;
+      default:
+        break;
+    }
+    if (cv.believes === "enemy" && (cv.state === "closing" || cv.state === "lying-to" || cv.state === "in-company") && range <= STRIKE_RANGE) strike(w, cv, v, "under our guns", out);
+    else if (cv.believes === "enemy" && (cv.state === "closing" || cv.state === "lying-to" || cv.state === "in-company")) { cv.state = "running"; run(w, v); }
+  }
+  // The escorts beaten: their colours come down (the umpires' ruling stands in for real harm, G1).
+  for (const cv of c.vessels.filter((x) => x.role === "escort")) {
+    const v = vesselOf(w, cv.id);
+    if (v?.rulings?.beaten && colours(v) !== null) showColours(v, "none");
+  }
+  const n = convoyCount(w);
+  const merchantsDone = c.vessels.filter((x) => x.role === "merchant").every((x) => x.state === "taken" || x.state === "escaped");
+  if (n.escortsBeaten === n.escorts && merchantsDone) c.ended = "all-done";
+  else if (w.t >= c.endsAt) c.ended = "fog";
+  if (c.ended) out.push(ev(w, "ConvoyEnded", 3, { how: c.ended, ...n }));
+  return out;
+}

@@ -5,6 +5,7 @@ import { estimateWeatherliness, issueOrder } from "../orders/orders.ts";
 import { createOfficers } from "../orders/officers.ts";
 import { createTrial, TRIALS } from "../exercise/trials.ts";
 import { createBoard } from "../exercise/board.ts";
+import { createFirstCommand } from "../exercise/first-command.ts";
 import type { Progress } from "../exercise/progress.ts";
 import { scheduleWindChange } from "../weather/wind.ts";
 import { knots } from "../core/units.ts";
@@ -53,7 +54,7 @@ export interface ScenarioOptions { progress?: Progress; par?: boolean; part?: nu
  * What kind of level a scenario is, for the level menu (cli/levels.ts): free sailing has no
  * objective; a trial is completed when accomplished; working up when the Admiralty has written.
  */
-export type ScenarioKind = "sailing" | "trial" | "working-up";
+export type ScenarioKind = "sailing" | "trial" | "working-up" | "career";
 
 export interface Scenario {
   /** Its name in the level menu. */
@@ -87,6 +88,14 @@ export const SCENARIOS: Record<string, Scenario> = {
     kind: "working-up",
     describe: "Working up: every sea trial laid out as a station on one sea off Plymouth, to be sailed in the order you choose.\nHMS Apollo under topsails by the rendezvous. Your orders follow; type board for the exercises and where they lie, begin <exercise> to take one, abandon to give it up.",
     create: (seed?: number, opts: ScenarioOptions = {}) => createBoard(seed ?? 1, opts),
+  },
+  "first-command": {
+    title: "The first command: a sloop and a scattered convoy, 1796",
+    kind: "career",
+    describe: "The first command (a first playable form; docs/review/first-command-overnight.md says what is stood in).\n"
+      + "HMS Pelican, 18, brig-sloop, steering north in light airs at daybreak. The fog is breaking up: a sail three miles to the north-east, "
+      + "and more beyond. Type watch for the vessels in sight, help colours for the ruse, status for the count.",
+    create: (seed?: number) => createFirstCommand(seed ?? 1),
   },
   // Sea trials (src/exercise/trials.ts): off Plymouth, wind north-east force 4.
   ...Object.fromEntries(Object.entries(TRIALS).map(([name, t]): [string, Scenario] => [name, {

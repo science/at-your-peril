@@ -15,8 +15,8 @@ import { duration } from "../present/text.ts";
 
 export interface Level { name: string; title: string; kind: ScenarioKind }
 
-const KIND_ORDER: readonly ScenarioKind[] = ["sailing", "trial", "working-up"];
-const HEADINGS: Record<ScenarioKind, string> = { sailing: "Free sailing", trial: "Sea trials", "working-up": "Working up" };
+const KIND_ORDER: readonly ScenarioKind[] = ["sailing", "trial", "working-up", "career"];
+const HEADINGS: Record<ScenarioKind, string> = { sailing: "Free sailing", trial: "Sea trials", "working-up": "Working up", career: "The career" };
 
 /** Every scenario, in the menu's order: free sailing, the sea trials, working up; within each, as SCENARIOS lists them. */
 export const LEVELS: readonly Level[] = KIND_ORDER.flatMap((kind) =>
@@ -79,7 +79,7 @@ const plural = (n: number, one: string) => `${n} ${one}${n === 1 ? "" : "s"}`;
 
 /** How a level stands, from the record of trials played alone and the working-up save (null when there is none). */
 export function levelStatus(level: Level, record: LevelRecord, progress: Progress | null): LevelStatus {
-  if (level.kind === "sailing") return { done: false, grade: null, total: null };
+  if (level.kind === "sailing" || level.kind === "career") return { done: false, grade: null, total: null };
   if (level.kind === "working-up") {
     if (!progress) return { done: false, grade: null, total: null, note: undefined };
     if (progress.complete) return { done: true, grade: null, total: null, note: "complete: the Admiralty has written" };

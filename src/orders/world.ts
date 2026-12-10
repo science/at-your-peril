@@ -29,6 +29,7 @@ import { dropReckoning, sightingDue } from "../crew/watch.ts";
 import { endStation } from "../crew/station.ts";
 import { stepSignals, type Hoist } from "./signals.ts";
 import type { Nation } from "./colours.ts";
+import { stepConvoy, type Convoy } from "./convoy.ts";
 import { stepMidshipman } from "./midshipman.ts";
 import { stationLimits } from "./judgement.ts";
 import { norm180, norm360, POINT } from "../core/angles.ts";
@@ -92,6 +93,8 @@ export interface World {
   exercise: Exercise | null;
   /** Working up: every trial as a station on one sea, and the day's results (exercise/board.ts). */
   board?: Board;
+  /** The first command's scattered convoy: what each French master believes and does (orders/convoy.ts). */
+  convoy?: Convoy;
   /** Grappling and boarding a vessel alongside (orders/grapnels.ts). */
   grapple?: GrappleState | null;
   /** Shot in flight, and the falls and strikes of the last seconds (orders/shot.ts; absent until a gun is fired). */
@@ -467,6 +470,7 @@ export function stepWorld(world: World): GameEvent[] {
       if (her) ceaseFiring(world, ours(world)); // and ours: the guns are not fired on a ship that has struck, nor after the fight
     }
   }
+  if (world.convoy) events.push(...stepConvoy(world, events));
   events.push(...wearAndTear(world, me, tel));
   events.push(...watchFor(world, tel));
   events.push(...updateOrders(world, me, crewEvents, tel));

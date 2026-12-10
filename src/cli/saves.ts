@@ -12,6 +12,7 @@ import type { Session } from "./session.ts";
 import type { CommandLog } from "./record.ts";
 import { menuLines, migrateLevelRecord, newLevelRecord, recordResult, type LevelRecord } from "./levels.ts";
 import { SCENARIOS } from "./scenarios.ts";
+import { migrateCareer, type Career } from "../exercise/career.ts";
 
 export const SAVES_DIR = join(import.meta.dirname, "..", "..", "saves");
 
@@ -63,6 +64,17 @@ export interface LevelStore {
 export function levelStore(name: string, dir = SAVES_DIR): LevelStore {
   const f = jsonFile(name, ".levels.json", dir, migrateLevelRecord);
   return { where: f.where, load: () => f.load() ?? newLevelRecord(), save: f.save };
+}
+
+/** The career (the-first-command.md, K): `<name>.career.json` beside the other saves; null until one is begun. */
+export interface CareerStore {
+  where: string;
+  load(): Career | null;
+  save(c: Career): void;
+}
+
+export function careerStore(name: string, dir = SAVES_DIR): CareerStore {
+  return jsonFile(name, ".career.json", dir, migrateCareer);
 }
 
 /** A record of levels in memory, for tests: every save is kept in `saved`. */
