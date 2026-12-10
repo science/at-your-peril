@@ -35,15 +35,15 @@ export interface Scenario {
 
 /**
  * A frigate close-hauled on the starboard tack (wind from 067½°, heading north), settled for
- * three minutes under the helmsman. Gusts and veering on unless `steadyWind`.
+ * three minutes under the helmsman. Gusts and veering on unless `steadyWind`. Another class if `cls`.
  */
-export function closeHauled(opts: { preset: string; windKn: number; waveHeight?: number; seed?: number; steadyWind?: boolean; training?: number }): Scenario {
-  const ship = createShip(APOLLO, { name: "Test", preset: opts.preset, heading: 0, speed: knots(5) });
+export function closeHauled(opts: { preset: string; windKn: number; waveHeight?: number; seed?: number; steadyWind?: boolean; training?: number; cls?: ShipClass }): Scenario {
+  const ship = createShip(opts.cls ?? APOLLO, { name: "Test", preset: opts.preset, heading: 0, speed: knots(5) });
   if (opts.training !== undefined) ship.crew = { ...ship.crew, training: opts.training };
   const wind = createWind({ dirFrom: CLOSE_HAULED, speed: knots(opts.windKn) },
     opts.steadyWind ? { gustFraction: 0, gustTau: 25, veerSd: 0, veerTau: 900 } : undefined);
   const s: Scenario = {
-    ship, wind, helm: createHelm({ kind: "wind", twa: CLOSE_HAULED }),
+    ...(opts.cls ? { cls: opts.cls } : {}), ship, wind, helm: createHelm({ kind: "wind", twa: CLOSE_HAULED }),
     waveHeight: opts.waveHeight ?? probableWaveHeight(opts.windKn), rng: new Rng(opts.seed ?? 1), t: 0,
   };
   runScenario(s, 180);

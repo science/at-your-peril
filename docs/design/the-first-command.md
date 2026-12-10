@@ -661,18 +661,20 @@ in the next section.
 
 ## Open questions for the user
 
-None blocks phase 1.
+None open. The user's answers of 2026-12-09 to the three left after revision 3:
 
-1. **The sloop's name:** *Pelican*, accepting that her real 1796 is rewritten; or an invented sister
-   of the Albatross class (recommended), with a name to be checked against the novels and the Navy
-   List. Candidates: *Whimbrel*, *Shearwater*, *Turnstone*.
-2. **The named follower:** the boatswain, who follows only by the captain's interest (as the period
-   allowed); or the captain's coxswain, who may follow freely (recommended: the coxswain, who also
-   commands the captain's boat, so he leads the cutter to the merchants).
-3. **Unit cohesion on the roadmap:** the user calls it the heart of the game, and `ships-company.md`
-   puts it after milestone 6. Recommended: once phase 1 is done, a plan that brings its first
-   working parts (the treatment ledger, rapport with the officers, followers between commands)
-   forward to milestone 3, which is "officers who decide" and already holds officer profiles.
+1. **The sloop's name: *Pelican*** (the user: "Let's use the Pelican ship name"). The real *Pelican*
+   was in the West Indies in 1796; the game rewrites her year, as it may with a historical ship.
+2. **The named follower: the captain's coxswain.** The user left it to the period, for the man in
+   closer contact with the captain. "Bosun" is only the spoken form of boatswain, a standing warrant
+   officer who belonged to the ship and stayed with her. The coxswain was a petty officer chosen by
+   the captain, who steered and commanded his boat and went with him from ship to ship. He leads
+   the cutter to the merchants.
+3. **Unit cohesion stays where `ships-company.md` puts it,** after milestone 6 (the user: it "goes
+   further down the roadmap than the level we are building"). Nothing in this plan brings it forward.
+4. **Missing stays:** the user asked what makes her miss stays or fail to tack, and whether the master
+   can say beforehand that he cannot promise she will stay in these conditions. See "Missing stays",
+   below the work breakdown.
 
 ## Out of scope
 

@@ -106,6 +106,16 @@ const READY_ABOUT = 30; // s for an average crew to reach stations for stays
 const HELM_ALEE = 25; // degrees of rudder
 const MAINSAIL_HAUL_AT = 15; // apparent wind this close to the bow (degrees, still on the old side)
 const LET_GO_AT = 20; // apparent wind this far round on the new side
+/**
+ * The spanker's sheet is eased once the apparent wind is this near the bow (degrees, still on the old
+ * side), and the sail hauled out again at "let go and haul". Dana, "Missing Stays": "also ease off
+ * spanker sheet, or brail up the spanker, if necessary". Until then it helps her up; nearer the wind it
+ * is taken on its wrong face and pushes her back. Little in a frigate, whose spanker is a tenth of her
+ * canvas; in a brig, whose boom mainsail is her largest sail, it held her in stays one tack in two in
+ * force 4 (the-first-command.md, "Missing stays"). Eased sooner, at 10°, the frigate lost the push it
+ * gives her and hung in the wind.
+ */
+const SPANKER_EASE_AT = 6;
 const BOX_OFF_INSIDE = 35; // degrees off the wind: nearer than this coming to her new course, with sternway, she is boxed off
 const BOXED_CLEAR = 5, BOXED_HOLD = 20; // boxed off: this far (degrees) outside that, and falling off no further for this long (s), she is filled
 const STALL_RATE = 0.1; // deg/s: turning toward the wind slower than this counts as stalled
@@ -354,6 +364,7 @@ export function stepManoeuvre(m: ManoeuvreState, ship: ShipState, helm: HelmStat
         }
         break;
       }
+      if (awa * s < SPANKER_EASE_AT && ship.trim.spanker.mode === "auto") trim(ship, ["spanker"], "luff");
       if (m.phase === "helm's a-lee" && awa * s < MAINSAIL_HAUL_AT) to("mainsail haul");
       else if (awa * s < -LET_GO_AT) to("let go and haul");
       else if (awa * s > 0 && (m.phase === "mainsail haul" || m.phaseT > STALL_GRACE)) {

@@ -122,8 +122,10 @@ describe("box-hauling (I3, Hutchinson)", () => {
 describe("filling on the old tack (I2)", () => {
   it("with a whole rig in a light air, having missed stays she fills on her old tack and gathers way before she is worn or tacked again", () => {
     let seen = 0;
+    // Under plain sail: under all plain sail she now pays off onto the new tack after hanging, the spanker
+    // eased as her head comes to the wind (SPANKER_EASE_AT in src/crew/manoeuvres.ts).
     for (let seed = 1; seed <= 8; seed++) {
-      const s = closeHauled({ preset: "all plain sail", windKn: 5, waveHeight: 3, seed });
+      const s = closeHauled({ preset: "plain sail", windKn: 5, waveHeight: 3, seed });
       const m = startTack(s.ship, envOf(s), CLOSE_HAULED);
       const { events } = runScenario(s, 1800, { manoeuvre: m, until: completed });
       expect(completed(events), `seed ${seed}`).toBe(true);
