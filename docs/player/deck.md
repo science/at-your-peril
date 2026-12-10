@@ -50,7 +50,8 @@ You see only what you could see from the deck, and nothing more.
 
 - **The order line**, at the foot: every order and every command of the game, typed as at the
   terminal ("make for number one", "time 20", "next", "marks").
-- **The officers' words**, on the right: what you typed, and every answer and report.
+- **The officers' words**, on the right: everything the terminal says, from the level's opening
+  on: what you typed, and every answer and report. A page opened late, or reloaded, is told it all.
 - **The slate**, on the left: what you are told. Her head by the compass, the speed by the log,
   the wind, her point of sailing and heel, the sail she carries, and the orders in force.
 - **The binnacle**, above the order line: the compass card round her head.

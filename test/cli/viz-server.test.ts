@@ -237,6 +237,17 @@ describe("the captain's view's channel (the-captains-view.md, CV5)", () => {
     deck.ws.close();
   });
 
+  it("tells a deck page opened late, or reloaded, everything said before it came", async () => {
+    const s = createSession(frigateAtSea({ heading: 90 }));
+    server = await startVizServer(s, { port: 0, liveHz: 20 });
+    server.log(["Thick weather: HMS Apollo under topsails off the Start."]);
+    server.log(["[08:05] Officer of the watch: We have lost No. 1 buoy in the fog, sir."]);
+    const deck = await connect(server.wsUrl.replace(/\/ws$/, "/pov"));
+    const said = await deck.waitFor((m) => m.type === "log");
+    expect(said).toMatchObject({ backlog: true, lines: ["Thick weather: HMS Apollo under topsails off the Start.", "[08:05] Officer of the watch: We have lost No. 1 buoy in the fog, sir."] });
+    deck.ws.close();
+  });
+
   it("serves the deck page at /deck/ and the god view at /", async () => {
     const god = mkdtempSync(join(tmpdir(), "viz-")), deckDir = mkdtempSync(join(tmpdir(), "deck-"));
     writeFileSync(join(god, "index.html"), "<p>god view</p>");

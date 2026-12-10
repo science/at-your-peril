@@ -22,6 +22,7 @@
  *   shapes  { shapes }                             on connect: every class's shape, and "sail", by id
  *   pov     { frame, rate, paused }               the captain's frame, up to liveHz per wall second
  *   log     { lines }                              the REPL's output, as on /ws
+ *   log     { lines, backlog: true }               on connecting: what was said before the page came
  * From the deck page: command { line }, as from the god view.
  */
 import { existsSync } from "node:fs";
@@ -73,6 +74,9 @@ const TYPES: Record<string, string> = {
 const round = (_k: string, v: unknown) => (typeof v === "number" && !Number.isInteger(v) ? Math.round(v * 1e4) / 1e4 : v);
 const encode = (msg: object) => JSON.stringify(msg, round);
 
+/** How many lines said the deck page is told on connecting. */
+const SAID_KEPT = 500;
+
 export async function startVizServer(first: Session, opts: VizOptions = {}): Promise<VizServer> {
   // The game being watched: `use` moves the server on to the next level's session (the level menu).
   let session = first;
@@ -115,8 +119,15 @@ export async function startVizServer(first: Session, opts: VizOptions = {}): Pro
   const send = (ws: WebSocket, msg: object) => { if (ws.readyState === ws.OPEN) ws.send(encode(msg)); };
   const toAll = (server: WebSocketServer, msg: object) => { const data = encode(msg); for (const ws of server.clients) if (ws.readyState === ws.OPEN) ws.send(data); };
   const broadcast = (msg: object) => toAll(wss, msg);
+  /** Everything said, kept so a deck page opened late or reloaded is told it (the last SAID_KEPT lines). */
+  const said: string[] = [];
   /** The officers' words and the REPL's replies go to both pages. */
-  const logAll = (lines: string[]) => { toAll(wss, { type: "log", lines }); toAll(pov, { type: "log", lines }); };
+  const logAll = (lines: string[]) => {
+    said.push(...lines);
+    if (said.length > SAID_KEPT) said.splice(0, said.length - SAID_KEPT);
+    toAll(wss, { type: "log", lines });
+    toAll(pov, { type: "log", lines });
+  };
   const povMessage = () => ({ type: "pov", frame: captainFrame(session.clock.world), rate: session.clock.rate, paused: session.clock.paused });
   const hello = () => ({ type: "hello", v: POV_VERSION, scenario: session.meta.scenario, seed: session.meta.seed });
   /** A line typed in either page: run as if typed at the terminal. */
@@ -136,6 +147,7 @@ export async function startVizServer(first: Session, opts: VizOptions = {}): Pro
     send(ws, hello());
     send(ws, { type: "shapes", shapes: allShapes() });
     send(ws, povMessage());
+    if (said.length) send(ws, { type: "log", lines: [...said], backlog: true });
     ws.on("message", (data) => {
       let msg: { type?: string; line?: string };
       try { msg = JSON.parse(String(data)) as typeof msg; } catch { return; }

@@ -125,6 +125,7 @@ async function main(argv: string[]): Promise<void> {
     } else viz?.use(session);
 
     console.log(["", ...started.lines, ...(drawn ? [seedLine(name, seed)] : [])].join("\n"));
+    viz?.log(started.lines); // the level's opening, on the deck too
     if (viz) console.log(`Dev visualizer: ${viz.url}  The captain's view: ${viz.url}deck/`);
     if (journal) console.log(`Journal: ${journal} (every line typed; npx tsx src/cli/journal.ts reports on them)`);
     rl.setPrompt(GAME_PROMPT);

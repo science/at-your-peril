@@ -4,8 +4,8 @@
  * The game's frames are written as a god-view recording; the built page (tools/viz/dist) is served
  * with it by a small server of our own and opened in its one-frame mode (`?recording=...&t=...`,
  * `tools/viz/src/eye.ts`), under the captain's eye unless told otherwise, the map alone; Chromium
- * captures it as a PNG. Playwright is not a project dependency (as for the browser test): without it,
- * or without a built page, no picture is taken and the reason is returned.
+ * captures it as a PNG. Playwright is a dev dependency; without it, its Chromium, or a built page, no
+ * picture is taken and the reason is returned.
  */
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
@@ -65,7 +65,7 @@ const TYPES: Record<string, string> = { ".html": "text/html; charset=utf-8", ".j
 export async function capture(recording: string, png: string, o: { t?: number; captainsEye?: boolean; width?: number; height?: number } = {}): Promise<string | null> {
   if (!existsSync(join(PAGE_DIR, "index.html"))) return "No picture: the god view is not built (npm run viz:build).";
   const pw = playwright();
-  if (!pw) return "No picture: Playwright is not installed (npm install --no-save playwright && npx playwright install chromium).";
+  if (!pw) return "No picture: Playwright is not installed (npm install, then npx playwright install chromium).";
   const root = resolve(PAGE_DIR);
   const http = createServer((req, res) => {
     const path = (req.url ?? "/").split("?")[0]!;

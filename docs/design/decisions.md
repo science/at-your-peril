@@ -3,6 +3,15 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-10 (the captain's view, UAT)
+
+- **Playwright is a dev dependency** (the user, in UAT). It was installed with `--no-save` so as not
+  to be a dependency, and every `npm install` then removed it, breaking the browser tests and the
+  pictures until it was put back by hand. Dev dependencies are what `npm install` brings on a
+  development machine and what `npm install --omit=dev` leaves out, so it costs nothing where the
+  game alone is wanted. The npm package fetches no browser: `npx playwright install chromium` is
+  still run once, and again after an upgrade.
+
 ## 2026-12-10 (the first command: a first playable form overnight)
 
 The user, going away for the night: "try to work through as much of this scenario-level as you can

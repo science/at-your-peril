@@ -81,7 +81,11 @@ function connect(): void {
     const msg = JSON.parse(String(ev.data)) as { type: string; [k: string]: unknown };
     if (msg.type === "shapes") shapes = msg.shapes as Record<string, ShipShape>;
     else if (msg.type === "pov") { framesIn++; feed.push(msg.frame as PovFrame, msg.rate as number, msg.paused as boolean); }
-    else if (msg.type === "log") addWords(msg.lines as string[]);
+    else if (msg.type === "log") {
+      // On connecting the server tells the page everything said so far: it replaces what the page had.
+      if (msg.backlog) { words.length = 0; $("words").replaceChildren(); }
+      addWords(msg.lines as string[]);
+    }
     else if (msg.type === "hello") { clearWorld(); }
   };
 }

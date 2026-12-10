@@ -1082,11 +1082,12 @@ them off, and a sail nobody has made out is a plain grey shape with no name.
   F2, F3                      the ribbon of bearings; names on what the ship knows
   F1                          the keys
 
-Every order and command is typed in the order line, as at the terminal; the officers' answers
-appear on the right. The slate on the left is what you are told: her head, the log, the wind,
-the sail, your orders. The ribbon across the top gives bearings, her head, and marks a sail the
-masthead reports that the deck cannot see. A thing lost in fog is a faint outline where it was
-last seen, with how long ago, and the water it may now be on shaded.
+Every order and command is typed in the order line, as at the terminal; everything the terminal
+says appears on the right, from the level's opening on, and a page opened late is told it all.
+The slate on the left is what you are told: her head, the log, the wind, the sail, your orders.
+The ribbon across the top gives bearings, her head, and marks a sail the masthead reports
+that the deck cannot see. A thing lost in fog is a faint outline where it was last seen, with
+how long ago, and the water it may now be on shaded.
 
 The god view (the same address without /deck/) shows the truth beside it.
 ${more("deck.md")}`,

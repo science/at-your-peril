@@ -210,9 +210,9 @@ entry there, and here change only the line it changes.
 
 - Node 22 or later, then `npm install` and `./scripts/test.sh` (expect it all green).
 - The god view: `npm run viz:build`, then `npm start -- --viz` and open http://localhost:5174.
-- The browser smoke test needs Playwright, which is deliberately not a project dependency:
-  `npm install --no-save playwright && npx playwright install chromium`, then
-  `./scripts/test.sh viz`.
+- The browser tests and the pictures need Chromium: Playwright is a dev dependency (2026-12-10),
+  so `npm install` brings it, and `npx playwright install chromium` fetches the browser once
+  (again after Playwright is upgraded). Then `./scripts/test.sh viz` and `./scripts/test.sh deck`.
 
 ### Originality
 
