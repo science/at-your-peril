@@ -109,6 +109,19 @@ Plan: `the-captains-view.md` (CV0 to CV12), waiting for his go-ahead.
   sir: each has fired its last round. The starboard guns have twenty-two rounds in them still."),
   once each run-out gun of the side has fired its last with the allowance gone. The user asked for it:
   they had asked the ship which guns still held a round, and no officer could answer.
+## 2026-12-10 (the gun-brig)
+
+- **The gun-brig is the gunboat no. 93 of 1811,** the one Breton gun vessel whose figures were
+  found (24.7 m on the waterline, 50 to 77 men, "crank and over-rigged"), armed for 1796 with twelve
+  French long 6-pounders and 80 men. Long guns, because French carronades were not a navy gun until
+  1804 and the level needs escorts whose guns tell at range. The user may prefer her own ten
+  4-pounders (`docs/review/first-command-overnight.md`, question 1).
+- **"Over-rigged" means masts too tall, not more canvas for her size:** she carries the brig-sloop's
+  canvas for her displacement on masts as tall as the sloop's. Read the other way she outsailed the
+  sloop in light airs, against the record of a slow sailer and the plan's need of a faster sloop.
+- **Her targets are a tenth slower than Froude's law gives, except running,** where heel costs a
+  crank vessel nothing.
+
 ## 2026-12-09 (the lugger and the chasse-marée)
 
 - **Hull friction is one figure per square metre of wetted surface for every decked class:** the

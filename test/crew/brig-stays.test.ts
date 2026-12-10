@@ -10,6 +10,7 @@ import { describe, expect, it } from "vitest";
 import type { CrewEvent } from "../../src/crew/events.ts";
 import { startTack } from "../../src/crew/manoeuvres.ts";
 import { ALBATROSS } from "../../src/ship/classes/albatross.ts";
+import { GUN_BRIG } from "../../src/ship/classes/gun-brig.ts";
 import { CLOSE_HAULED, closeHauled, envOf, runScenario } from "./support.ts";
 
 const completed = (events: CrewEvent[]) => events.some((e) => e.type === "ManoeuvreCompleted");
@@ -20,6 +21,20 @@ function tack(windKn: number, seed: number, preset = "plain sail") {
   const m = startTack(s.ship, envOf(s), CLOSE_HAULED);
   return { s, ...runScenario(s, 600, { manoeuvre: m, until: completed }) };
 }
+
+describe("the French gun-brig in stays (the brig-sloop's rig on a crank hull)", () => {
+  it("stays in the level's light breeze and in a moderate one, under plain sail", () => {
+    for (const windKn of [8.5, 13.5]) {
+      for (let seed = 1; seed <= 4; seed++) {
+        const s = closeHauled({ cls: GUN_BRIG, preset: "plain sail", windKn, seed });
+        const m = startTack(s.ship, envOf(s), CLOSE_HAULED);
+        const { events } = runScenario(s, 600, { manoeuvre: m, until: completed });
+        expect(missed(events), `${windKn} kn, seed ${seed}`).toBe(false);
+        expect(completed(events), `${windKn} kn, seed ${seed}`).toBe(true);
+      }
+    }
+  }, 120_000);
+});
 
 describe("the brig in stays", () => {
   it("never misses stays in a moderate or fresh breeze under plain sail", () => {

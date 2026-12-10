@@ -155,3 +155,23 @@ export const ALBATROSS_TARGETS: readonly Target[] = FRIGATE_TARGETS.map((t) => {
   if (t.metric === "heelDeg") return { ...t, label: "F5 close-hauled heel (tender: a sharp floor, a large rig)", value: 13 };
   return t;
 });
+
+/** The gun-brig against the brig-sloop: Froude's law by waterline, and a tenth slower for "a slow sailer" (ESTIMATE). */
+const GUN_BRIG_SPEED = Math.sqrt(24.7 / 26.4) * 0.9;
+/** Running, by Froude's law alone: a crank vessel is slow on a wind, where she heels and must shorten sail; before it her large rig drives her. */
+const GUN_BRIG_RUNNING = Math.sqrt(24.7 / 26.4);
+
+/**
+ * Calibration targets for the French gun-brig (the-first-command.md, "The situation"): no trial of
+ * such a vessel survives. The brig-sloop's targets, speeds scaled by GUN_BRIG_SPEED (running by
+ * GUN_BRIG_RUNNING); heel 16° ± 3 close-hauled in
+ * force 5 for "crank and over-rigged" (ESTIMATE). Leeway kept.
+ */
+export const GUN_BRIG_TARGETS: readonly Target[] = ALBATROSS_TARGETS.map((t) => {
+  if (t.metric === "speedKn") {
+    const k = t.twa > 150 ? GUN_BRIG_RUNNING : GUN_BRIG_SPEED;
+    return { ...t, value: Math.round(t.value * k * 100) / 100, tolerance: Math.round(t.tolerance * k * 100) / 100 };
+  }
+  if (t.metric === "heelDeg") return { ...t, label: "F5 close-hauled heel (crank and over-rigged)", value: 16 };
+  return t;
+});

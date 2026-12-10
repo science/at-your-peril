@@ -616,7 +616,9 @@ In order, test-first, each step landed green. **Phase 1 needs nothing from the u
    *Done:* "The S6 audit", above.
 5. **S5:** the decked lug rig; the lugger and the chasse-marée. *Built:* "The lug vessels",
    below, with hull friction now held to one figure for every class and the brig refitted to it.
-6. **The gun-brig,** first as the scaled stand-in, then from a documented class.
+6. **The gun-brig,** first as the scaled stand-in, then from a documented class. *Built* from the
+   gunboat no. 93 (24.7 m, "crank and over-rigged"), with twelve French long 6-pounders and 80 men:
+   `src/ship/classes/gun-brig.ts`, and the handoff log, 2026-12-10.
 7. **G2, first part:** pitch in the sea state.
 8. **V:** fog and visibility, and sighting limited by it. *Moved to `the-captains-view.md`, CV2 and
    CV3.*

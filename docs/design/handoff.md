@@ -336,6 +336,15 @@ be quicker. Not tried.
 
 ## Log (newest first)
 
+- **Built 2026-12-10 (the first command, phase 1 step 6: the gun-brig):** `GUN_BRIG`
+  (`src/ship/classes/gun-brig.ts`) in `SHIP_CLASSES` with her sail table; the brig-sloop's sails
+  (areas by displacement to the two-thirds, heights unscaled), presets and ladder; twelve French
+  long 6s; `GUN_BRIG_TARGETS` in `src/trials/targets.ts`; her calibration entry bounds induced drag
+  below by the sloop's. Tests: `test/ship/gun-brig.test.ts`, `test/trials/gun-brig-calibration.test.ts`
+  (targets, crank, the sloop faster on every point in 5, 8.5 and 13.5 knots, balance),
+  `test/crew/brig-stays.test.ts` (she stays). The overnight record of this and what follows is
+  `docs/review/first-command-overnight.md`.
+
 - **Built 2026-12-09 (who is speaking; `decisions.md`, that date):** every line said to the
   captain begins with its speaker's name. `src/present/speaker.ts`: `SPEAKER_NAMES` (the officers'
   roles plus "Lieutenant of the main deck" and "Umpire"; `ROLE_NAMES` is now defined here and
