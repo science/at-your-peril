@@ -4,6 +4,35 @@ Kept by the `captains-view` session while it builds `docs/design/the-captains-vi
 (from 2026-12-09). Each item says what was decided in your absence, so the work did not stop,
 and what you might want to change. Newest at the bottom.
 
+## In the morning: where it stands
+
+All of the plan, CV0 to CV12, is built and on `main`, each step landed with the full suite
+green. The levels built before are unchanged (the golden hashes), except `thick-weather`, which
+is new.
+
+To try it:
+
+1. `npm install` (Three.js is a new development dependency), then `npm run deck:build` and
+   `npm run viz:build`.
+2. `npm start thick-weather -- --viz`, and open the address it prints with `/deck/` on the end.
+   The god view at the plain address shows the truth beside it.
+3. F1 on the deck page lists the keys. Orders are typed in the order line at the foot.
+
+What most wants your decision, most important first:
+
+1. **Where the masts stand** (CV6 below): drawn where the physics puts them, which is bunched
+   toward midships against the reference models. Moving them means re-fitting every class.
+2. **"Make for" a ship** (CV12 below): refused, as it always was, now in the master's words.
+   Should it become an order of its own? It needs the paid re-record.
+3. **How faint a far sail looks** (CV7 below): faded by the square root of its clarity, so a sail
+   at the edge of sight is a faint smudge rather than invisible.
+4. **The level horizon** (CV7 below): the deck tilts under a level eye. Tilting the eye with the
+   ship would be truer and harder to look at.
+5. **The opposing captain still sees through fog** (CV3 below): left to the session that owns him.
+
+The comparison sheets against the free reference models are `docs/review/shapes/frigate.png` and
+`docs/review/shapes/brig-and-luggers.png`.
+
 ## Your answers to the plan's open questions, and what was done with them
 
 1. **Par left alone.** Done: nothing in this build changes par, the smart ways or the opposing
