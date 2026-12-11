@@ -14,7 +14,7 @@ import { exerciseObjects, type Exercise } from "../exercise/exercise.ts";
 import { compassName, describeRelative } from "../core/angles.ts";
 import { beaufortName } from "../weather/beaufort.ts";
 import type { GameEvent, Vessel, World } from "../orders/world.ts";
-import type { LeadMeasures } from "../exercise/result.ts";
+import { CREDITABLE, type LeadMeasures } from "../exercise/result.ts";
 import { cablesWords, countWords, describeOrder, fallVerdict, knotsWords, minutesWords, sectionName, stationWords, trainWay, type CaptainView } from "./view.ts";
 import { trackedVessel } from "../orders/tracked.ts";
 import type { StationAt } from "../crew/station.ts";
@@ -576,7 +576,7 @@ export function duration(seconds: number): string {
 
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
-/** The master sets her time against his own: "That's four minutes inside my own time." */
+/** The master sets her time against his own, in words: "Smartly done, sir." */
 /** Following the boat: what the seconds added were for. */
 function leadPenaltyWords(m: LeadMeasures, penalties: number): string {
   const off = Math.round(m.offStation), touches = Math.round(penalties - m.offStation);
@@ -602,11 +602,14 @@ export function leadRemark(m: LeadMeasures): string {
 const SMALL_NUMBERS = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"];
 const numberWord = (n: number) => SMALL_NUMBERS[n] ?? String(n);
 
+/**
+ * Her time against his own, in words: par itself is never told (the user, 2026-12-11). Inside it, "smartly
+ * done"; within the creditable margin, a fair time; beyond it, slow.
+ */
 function againstPar(total: number, par: number): string {
-  const m = Math.round(Math.abs(total - par) / 60);
-  if (m === 0) return "That's my own time, to the minute.";
-  const by = m >= 60 ? duration(m * 60) : minutesWords(m * 60);
-  return `That's ${by} ${total < par ? "inside" : "over"} my own time.`;
+  if (total <= par) return "Smartly done, sir.";
+  if (total <= par * CREDITABLE) return "A fair time, sir, though it can be done quicker.";
+  return "Slow, sir.";
 }
 
 const andList = (xs: string[]) => xs.length <= 1 ? xs.join("") : `${xs.slice(0, -1).join(", ")} and ${xs.at(-1)}`;

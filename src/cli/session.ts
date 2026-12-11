@@ -932,9 +932,7 @@ function course(s: Session): string[] {
     out.push(`  heave to within ${Math.round(ex.station.within / 185.2 * 10) / 10} cables of ${name(ex.station.object)} and hold her there ${duration(ex.station.hold)}`);
   }
   if (v.elapsed !== null) out.push(`  time: ${duration(v.elapsed)}${v.penalties ? `, ${duration(v.penalties)} in penalties` : ""}`);
-  // At the mark par is hits on it, not time (the-mark-scored.md, K3).
-  if (ex.kind === "mark") out.push(`  par: ${ex.parHits} ${ex.parHits === 1 ? "hit" : "hits"} on the mark`);
-  else out.push(`  par: ${v.par !== null ? duration(v.par) : "not worked out"}`);
+  // Par is never shown (the user, 2026-12-11): it grades the trial, and the master says how it went in words.
   const r = ex.result;
   if (r) out.push(`  result: ${r.accomplished ? `accomplished, ${r.grade}` : `not accomplished, ${r.reason}`}`);
   return out;

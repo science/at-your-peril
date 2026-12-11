@@ -27,7 +27,7 @@ describe("the great guns at a mark, played through the REPL", () => {
 
     // 1. The orders: the cask, the range, four rounds a gun counting the charge in the guns; par from the master and gunner's own run.
     expect(say(s, "orders", log).join("\n")).toMatch(/the cask, a beef cask moored, with a four-foot square of canvas[\s\S]*four rounds for every gun of one broadside[\s\S]*first gun to the fall of your last shot/);
-    expect(say(s, "course", log).join("\n")).toMatch(/the cask on your lee beam, some 550 yards off[\s\S]*0 fired[\s\S]*par: 4 hits on the mark/);
+    expect(say(s, "course", log).join("\n")).toMatch(/the cask on your lee beam, some 550 yards off[\s\S]*0 fired/);
 
     // 2. Beat to quarters, and bring to by the cask; once cleared, run out the lee guns on the way.
     expect(say(s, "beat to quarters", log).join("\n")).toMatch(/cleared for action in six minutes/);

@@ -238,14 +238,14 @@ describe.skipIf(!RUN)("the god-view page in a sea trial", () => {
     await server?.close();
   });
 
-  it("draws the buoys and the course, and shows the trial's progress against par", async () => {
+  it("draws the buoys and the course, and shows the trial's progress, never par (the user, 2026-12-11)", async () => {
     await page.waitForTimeout(500);
     const trial = (await page.textContent("#trial")) ?? "";
     expect(trial).toMatch(/Windward and leeward/);
     expect(trial).toMatch(/1\. the gate: \d+:\d\d/);
     expect(trial).toMatch(/2\. mark 1, leave to larboard: \d+:\d\d/);
     expect(trial).toMatch(/allowed: 2:30:00/);
-    expect(trial).toMatch(/par: \d/);
+    expect(trial).not.toMatch(/\bpar\b/);
     expect(await page.textContent("#orders")).toMatch(/at your peril\./);
     expect(await page.textContent("#hud")).toMatch(/Windward and leeward: next the gate/);
     expect(await page.textContent("#log")).toMatch(/No\. 1 rounded, sir/);

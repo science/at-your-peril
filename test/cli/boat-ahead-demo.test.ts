@@ -43,7 +43,7 @@ describe("the boat ahead, played through the REPL", () => {
     expect(say(s, "wait 1", log)).toMatch(/I have noted the time, sir: it runs until she is stowed again\./);
     expect(trialInHand(w)).toMatchObject({ trial: "boat", progress: { started: true } });
     expect(say(s, "status", log)).toMatch(/Hoisting out the cutter: \w+( \w+)*, \w+ minutes more/);
-    expect(say(s, "course", log)).toMatch(/Follow the cutter\.\n {2}1\. lying to by the mark boat, hoist out the cutter \(in hand\), and send her away\n[\s\S]*par: (?:4[3-9]|5[0-5]) minutes/); // 43 to 55 over the seeds (handoff, the boat ahead)
+    expect(say(s, "course", log)).toMatch(/Follow the cutter\.\n {2}1\. lying to by the mark boat, hoist out the cutter \(in hand\), and send her away\n/);
     expect(until(s, "wait 1", /The cutter's in the water, sir, manned and lying alongside under our lee\./, log, 20)).toBe(true);
 
     // 3. Away the cutter; the master takes station two cables astern of her.
@@ -77,7 +77,7 @@ describe("the boat ahead, played through the REPL", () => {
     expect(until(s, "wait 1", /\] Master: Finished, sir!/, log, 12)).toBe(true);
     expect(has(log, /The cutter's stowed, sir\./, from)).toBe(true);
     const finished = log.find((l) => /\] Master: Finished, sir!/.test(l))!;
-    expect(finished).toMatch(/Finished, sir! 4\d minutes \d+ seconds?, and \d+ minutes? \d+ seconds? for the time out of her station: \d+ minutes \d+ seconds?, inside the 1½ hours allowed\. That's \w+ minutes? (over|inside) my own time\./);
+    expect(finished).toMatch(/Finished, sir! 4\d minutes \d+ seconds?, and \d+ minutes? \d+ seconds? for the time out of her station: \d+ minutes \d+ seconds?, inside the 1½ hours allowed\. (Smartly done|A fair time|Slow), sir/);
     expect(finished).toMatch(/She was in her station \d+ minutes \d+ seconds? of the \d+ minutes \d+ seconds? the boat led us; turned where she turned at each of her three turns; and answered each of her four signals, in \d+ seconds on the average, sir\.$/);
     expect(has(log, /run foul|We've struck|run down|scraped/i)).toBe(false);
     expect(has(log, /cannot make it out|could not read it/)).toBe(false); // in her wake on her reaches her flags show well

@@ -32,9 +32,9 @@ describe("the sham fight, played through the REPL", () => {
     if (ex.kind !== "engage") throw new Error("a sham fight");
     const log: string[] = [];
 
-    // 1. The orders: blank powder, the umpires, the half cable; par from the master and first lieutenant's own fight. The rumour.
+    // 1. The orders: blank powder, the umpires, the half cable (par, the master and first lieutenant's own fight, is never shown). The rumour.
     expect(say(s, "orders", log).join("\n")).toMatch(/sham fight with blank powder[\s\S]*1789[\s\S]*Circe[\s\S]*umpire[\s\S]*fill and come on as you cross the start[\s\S]*half a cable/);
-    expect(say(s, "course", log).join("\n")).toMatch(/engage the Circe until the umpires rule her beaten[\s\S]*par: \d+ (hours?|minutes)/);
+    expect(say(s, "course", log).join("\n")).toMatch(/engage the Circe until the umpires rule her beaten/);
     expect(trialOpening(w).join(" ")).toMatch(/second lieutenant[\s\S]*lubbers/);
 
     // 2. Beat to quarters; across the start, she fills and comes on.

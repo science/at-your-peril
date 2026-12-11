@@ -336,7 +336,7 @@ are trials too: help boarding, help follow, help mark. Once a trial is accomplis
 on the working-up board, the menu marks it [x] with its best grade and time.
 
   orders                      the written orders again, and how each part stands
-  course                      the legs, your progress, splits, par and the result
+  course                      the legs, your progress, splits and the result
   marks                       each buoy and boat in sight: bearing and range by eye
 
 Con her yourself with the usual orders, or let the master do it:
@@ -353,7 +353,7 @@ The rules:
     round it ("unwinding"); the master will warn you before it happens.
   - Touching a buoy or boat adds 15 minutes.
   - Each trial has a time allowed. Finishing with a mark not rounded does not count.
-  - Par is the master's own time for the same trial, wind and seed. Beat it if you can.
+  - Par is the master's own time for the same trial, wind and seed. It is never shown: beat it.
   - Finished inside the time allowed, a trial is accomplished, and graded: highly creditable
     (at or inside par, no touches), creditable (within 15% of par), or satisfactory.
     The course command gives the result once she has finished.
@@ -969,7 +969,7 @@ accuracy, not speed: the time is not judged, and the rounds need not all be fire
   bring to by the cask        the master heaves her to with it on her lee beam, some 550 yards off
   run out the starboard guns  the lee guns, once cleared, on the way in
   fire as they bear           "First gun, sir. I have noted the time"
-  course                      the tally so far, par and the result; status shows it too
+  course                      the tally so far and the result; status shows it too
 
 The rules:
   - The clock runs from the first gun fired at the cask to the fall of the last shot. Only the
@@ -982,7 +982,7 @@ The rules:
     round. He says what the other side's guns hold still: short of the 88, fire those too.
   - A shot that would have struck the hull of a frigate lying where the cask lies is "close
     enough to be called effective". A quarter of the rounds (22) so passes the exercise.
-  - Each shot through the canvas or into the cask counts besides: 2 creditable, 4 (par) highly
+  - Each shot through the canvas or into the cask counts besides: 2 creditable, 4 highly
     creditable. None fired from nearer than 300 yards counts.
   - The time does not grade, only the hour and a half allowed: hold fire until she drifts within
     400 yards, cease fire at 300, and "bring to by the cask" again: the master stands off, comes

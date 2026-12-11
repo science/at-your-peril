@@ -70,7 +70,7 @@ first day's wind is north-east, force 4, as in the single trials.
 - `orders`: the Port Admiral's orders: those for the exercise in hand, or for the whole board
   when none is in hand. Then how they stand: each exercise on the board, and each part of the one
   in hand, as you have been told it (see [the chart table](chart.md)).
-- `course`: the legs of the exercise in hand, the splits, par and the result.
+- `course`: the legs of the exercise in hand, the splits and the result.
 - `letters`: the letters of the latest day; `letters all` for every one received.
 - `that will do for today` (or `end the day`): end the day where she is. See below.
 
@@ -102,7 +102,7 @@ being sailed there, but it is noted.
 Each exercise is judged as in [Sea trials](sea-trials.md#the-result-and-the-grade):
 accomplished if finished inside the time allowed with every mark rounded, and graded highly
 creditable, creditable or satisfactory against par. Par is the master's own time from that
-station's start, in the day's wind. `board` shows the best result of the day for each exercise,
+station's start, in the day's wind; it is never shown as a time. `board` shows the best result of the day for each exercise,
 and the best ever for one accomplished on an earlier day.
 
 ## Ending the day and the letters

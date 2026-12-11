@@ -86,7 +86,7 @@ ghost. With it the page is fair to play from; without it, it is for looking back
 
 - **The HUD** (top left): time, position, heading, speed through the water and over the ground,
   leeway, heel, rudder (as ordered and as it is), the wind true and apparent, the helmsman's
-  order, and in a trial the next mark, the time, penalties and par.
+  order, and in a trial the next mark, the time and penalties (par is never shown).
 - **Officers**: the objectives at the top (each with its state: on track, at risk, failing, and
   the estimated finish against the time allowed), then each officer's findings as they form,
   with their state (watching, asked, declined, silenced) and when he may speak again. Kinds of
@@ -115,7 +115,7 @@ ghost. With it the page is fair to play from; without it, it is for looking back
   abreast and edging in, alongside), how many metres the ship lies astern or ahead of his place
   abreast of her, the gap rail to rail, and how many of his seven steps of spilling sail are in
   force.
-- **Trial**: the current leg, time, splits, penalties, and the time against par.
+- **Trial**: the current leg, time, splits, penalties, and the result once finished.
 - **Boats**: shown when a boat is not on the booms: the stage of the hoisting and the time it
   has left, or that she is afloat alongside on her boat rope, away (and which leg of her course
   she is on), returning, hauling alongside on the ship's line, or stove. While the ship follows her, the officers

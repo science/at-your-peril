@@ -26,7 +26,8 @@ describe("sea trials, played through the REPL", () => {
     const log: string[] = [];
 
     // 1. The course and the marks, before the clock starts.
-    expect(say(s, "course", log).join("\n")).toMatch(/No\. 1, to larboard[\s\S]*par: \d/);
+    expect(say(s, "course", log).join("\n")).toMatch(/No\. 1, to larboard/);
+    expect(say(s, "course", log).join("\n")).not.toMatch(/\bpar\b/); // never shown (the user, 2026-12-11)
     expect(say(s, "marks", log).join("\n")).toMatch(/No\. 1 \(a red can buoy\)/);
 
     // 2. Plain sail; the master takes her over the line and up through the gate; then up to No. 1.

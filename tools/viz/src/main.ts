@@ -427,7 +427,7 @@ function panels(frame: Frame): void {
   if (ex) {
     const p = ex.progress;
     hud.push(`${ex.title}: ${p.finished ? `finished ${dur(p.total ?? 0)}` : `next ${ex.next ?? "—"}`}`
-      + `${p.elapsed !== null && !p.finished ? `  ·  ${dur(p.elapsed)}` : ""}${p.penalties ? `  +${dur(p.penalties)}` : ""}${ex.par ? `  ·  par ${dur(ex.par)}` : ""}`);
+      + `${p.elapsed !== null && !p.finished ? `  ·  ${dur(p.elapsed)}` : ""}${p.penalties ? `  +${dur(p.penalties)}` : ""}`);
   }
   $("hud").textContent = hud.join("\n");
   trialPanel(frame);
@@ -657,7 +657,7 @@ function officersPanel(frame: Frame): void {
 
 let ordersShown = "";
 
-/** The trial in hand: its written orders, the legs, the time on each, penalties and par. */
+/** The trial in hand: its written orders, the legs, the time on each and penalties (par is never shown, the user 2026-12-11). */
 /** Working up: each exercise, how it stands today, and today's results. */
 function boardPanel(frame: Frame): void {
   const box = $("board"), b = frame.board; // absent in recordings before 2026-12-04
@@ -668,7 +668,7 @@ function boardPanel(frame: Frame): void {
   for (const st of b.stations) {
     const mark = st.state === "done today" || st.state === "done" ? "✓" : st.state === "in hand" ? "▶" : "·";
     const best = b.results.filter((r) => r.trial === st.id && r.accomplished).sort((x, y) => (x.total ?? 0) - (y.total ?? 0))[0];
-    rows.push(`<div>${mark} ${st.title}${st.grade ? `: ${st.grade}${best ? ` (${dur(best.total ?? 0)})` : ""}` : ""}${st.limit ? ` · allowed ${dur(st.limit)}` : ""}${st.par ? ` · par ${dur(st.par)}` : ""}</div>`);
+    rows.push(`<div>${mark} ${st.title}${st.grade ? `: ${st.grade}${best ? ` (${dur(best.total ?? 0)})` : ""}` : ""}${st.limit ? ` · allowed ${dur(st.limit)}` : ""}</div>`);
   }
   for (const r of b.results) if (!r.accomplished) rows.push(`<div class="dim">${r.title}: not accomplished, ${r.reason}</div>`);
   if (b.passage.length) rows.push(`<div class="dim">touched on passage: ${b.passage.join(", ")}</div>`);
@@ -717,7 +717,7 @@ function trialPanel(frame: Frame): void {
     rows.push(`<div>firing station ${Math.round(m.range)} m off the cask; shot from within ${Math.round(m.nearest)} m not counted</div>`);
     rows.push(`<div>fired: ${m.fired}${m.near ? ` (${m.near} from too near)` : ""}</div>`);
     rows.push(`<div><b>effective: ${m.effective}</b> (through a frigate's hull set on the cask; ${m.pass} pass)</div>`);
-    rows.push(`<div><b>on the mark: ${m.hits}</b> (through the canvas ${m.canvas}, in the cask ${m.cask})${m.parHits !== null ? ` · par ${m.parHits}` : ""}</div>`);
+    rows.push(`<div><b>on the mark: ${m.hits}</b> (through the canvas ${m.canvas}, in the cask ${m.cask})</div>`);
   } else if (ex.station) {
     rows.push(`<div>station: within ${Math.round(ex.station.within)} m, under ${ex.station.maxSpeed} m/s, for ${ex.station.hold} s</div>`);
     rows.push(`<div>held: ${Math.round(p.held ?? 0)} s</div>`);
@@ -725,7 +725,6 @@ function trialPanel(frame: Frame): void {
   rows.push(`<div>time: ${p.elapsed !== null ? t(p.elapsed) : "not started"}${p.penalties ? `, penalties ${t(p.penalties)}` : ""}</div>`);
   if (p.finished && p.total !== null) rows.push(`<div><b>total ${t(p.total)}</b></div>`);
   if (ex.limit !== null && ex.limit !== undefined) rows.push(`<div>allowed: ${t(ex.limit)}${p.elapsed !== null && !p.finished ? `, ${t(Math.max(0, ex.limit - p.elapsed - p.penalties))} left` : ""}</div>`);
-  rows.push(`<div>par: ${ex.par !== null ? t(ex.par) : "not worked out"}${p.total !== null && ex.par ? ` (${p.total <= ex.par ? "inside by" : "outside by"} ${t(Math.abs(p.total - ex.par))})` : ""}</div>`);
   const r = ex.result; // absent in recordings before 2026-12-04
   if (r) rows.push(`<div><b>${r.accomplished ? `accomplished: ${r.grade}` : `not accomplished: ${r.reason}`}</b></div>`);
   box.innerHTML = rows.join("");

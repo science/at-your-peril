@@ -98,7 +98,7 @@ signals. A ship that turns at the same moment as the cutter cuts the corner and 
   in the same way, so par already contains it.
 - **The grade** is as for every exercise: at or inside par with nothing touched is highly
   creditable; within 15 per cent of par is creditable; inside the time allowed is satisfactory.
-  The time allowed is half as long again as par, rounded up to the half hour.
+  Par is never shown as a time.
 - **If the cutter is stove** in hoisting her out, the exercise cannot be performed, and the day's
   letter says so.
 

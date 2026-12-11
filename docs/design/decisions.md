@@ -3,6 +3,16 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-11 (par hidden everywhere)
+
+- **Par is never shown as a number** (the user, 2026-12-11, after "can be an undisclosed number for now"
+  on 12-08). Gone: the status and `course` line ("par: ..."), the master's "That's four minutes inside my
+  own time", and the god view's par in the HUD, the board and the trial panel. Par still sets the time
+  allowed, the grades and the letters. At the finish the master says it in words: "Smartly done, sir"
+  inside par, "A fair time, sir, though it can be done quicker" within the creditable 15 per cent, "Slow,
+  sir" beyond. The frame still carries par for tests and tools (`ways`, `stages`, the match reports),
+  which are the developers' and not the player's.
+
 ## 2026-12-11 (fewer dice in the grapnels)
 
 - **The grapnels' dice are narrowed, every boarding's and par's** (the user's choice of the three ways

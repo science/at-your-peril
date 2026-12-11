@@ -62,8 +62,7 @@ To sail them all on one sea, in the order you choose, with the day's results kep
   they stand: each part (the start, each mark, the finish, the time allowed), not begun, in
   hand, done or failed, with the time and the words that told you. A part changes only when
   someone tells you: a mark you passed that nobody reported is not ticked.
-- `course`: the legs, which are done, the splits so far, par, and the result once she has
-  finished.
+- `course`: the legs, which are done, the splits so far, and the result once she has finished.
 - `marks`: each buoy and boat in sight, nearest first, with its compass bearing, its bearing
   relative to her head ("two points on the starboard bow") and its range by eye in cables.
 - `status`: the last part of the status line names the next mark, its bearing and range.
@@ -113,10 +112,12 @@ one mark, he asks which.
   is worked out when the trial loads, by letting him sail a copy of the world. It is careful
   seamanship at a moderate pace, not perfection: he sails under the trial's set sail plan, keeps
   clear of the marks, and never risks a tack he judges she will not stay through, wearing
-  instead. Beat it, and you have conned her better than he would.
+  instead. Beat it, and you have conned her better than he would. Par is never shown as a
+  time: it grades the trial, and the master says how her time stood against it in words.
 
 When she finishes, the master gives the result: the time, the penalties, whether she was inside
-the time allowed, and her time against his own ("That's four minutes inside my own time.").
+the time allowed, and her time against his own in words: "Smartly done, sir" inside it, "A fair
+time, sir, though it can be done quicker" within 15 per cent, "Slow, sir" beyond.
 
 ## The result and the grade
 

@@ -139,10 +139,11 @@ entry there, and here change only the line it changes.
   again with fresh dice, and a lost sham fight offers a rematch).
 - **Waiting on the user:** the paid re-record, with what waits for it in `docs/review/rerecord-queue.md`
   (the guns question's Jev verb and model kind). The hoy's intercept: the master's
-  close work was rebuilt eleven ways (2026-12-08) and none landed; which of three ways on is
-  the user's to choose (`the-smart-way.md`, "The close work: tried, and not landed"). Whether par should be hidden where it
-  is shown today (the user, 2026-12-08: par "can be an undisclosed number for now"; nothing new
-  discloses it). The four defaults at the end of
+  close work was rebuilt eleven ways (2026-12-08) and none landed; the user chose fewer dice in the
+  grapnels (built 2026-12-11), which narrowed par but left the intercept short of beating it at every
+  seed; a different chase or the close work rebuilt is still the user's to choose (`the-smart-way.md`). Par is hidden everywhere (the user, 2026-12-11): no trial, report,
+  letter, status or god view shows it as a number; the master says "smartly done", "a fair time" or
+  "slow". The four defaults at the end of
   `keeping-station.md`; `docs/review/lieutenant-labels.txt` (15 close calls) and
   `docs/review/alongside-wording.txt` (neither blocking); their UAT journals under `journal/`
   are read with `npx tsx src/cli/journal.ts` after a session of play.
