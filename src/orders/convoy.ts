@@ -533,6 +533,8 @@ export function stepConvoy(w: World, events: readonly GameEvent[]): GameEvent[] 
   c.nextLook = w.t + LOOK_EVERY;
   commodore(w, out);
   const flying = colours(us), british = flying === nationOf(us);
+  /** The merchants that turn to us at this look: told in one line, after the loop (UAT: one line each read as the same thing said twice). */
+  const closers: Vessel[] = [];
   for (const cv of c.vessels) {
     const v = vesselOf(w, cv.id);
     if (!v) continue;
@@ -554,11 +556,7 @@ export function stepConvoy(w: World, events: readonly GameEvent[]): GameEvent[] 
           issueOrder(w, { kind: "make-sail", preset: "lugs" in v.cls.presets ? "lugs" : v.cls.sailLadder[0]! }, v);
           // Her master takes station astern of the sloop, in line, beating up to it if he must.
           issueOrder(w, { kind: "keep-station", target: us.id, name: us.ship.name, mode: "station", at: { bearing: 180, range: CABLE } }, v);
-          out.push(ev(w, "MerchantCloses", 1, { vessel: v.id, name: v.ship.name }));
-          if (!c.remarked) {
-            c.remarked = true;
-            out.push(ev(w, "MerchantsComeToUs", 2, { vessel: v.id, name: v.ship.name }));
-          }
+          closers.push(v);
         } else if (cv.state !== "gathering" && cv.believes === "friend") gather(w, cv, v);
         break;
       case "closing":
@@ -591,6 +589,15 @@ export function stepConvoy(w: World, events: readonly GameEvent[]): GameEvent[] 
     }
     // Overhauled, under the sloop's guns run out and bearing, a merchant that knows her an enemy strikes.
     if (cv.role === "merchant" && cv.believes === "enemy" && free(cv) && underOurGuns(w, v)) strike(w, cv, v, "under our guns", out);
+  }
+  if (closers.length) {
+    const names = closers.map((v) => v.ship.name);
+    const name = names.length > 1 ? `${names.slice(0, -1).join(", ")} and ${names.at(-1)}` : names[0]!;
+    out.push(ev(w, "MerchantCloses", 1, { vessel: closers[0]!.id, vessels: closers.map((v) => v.id), name }));
+    if (!c.remarked) {
+      c.remarked = true;
+      out.push(ev(w, "MerchantsComeToUs", 2, { vessel: closers[0]!.id, name: names[0]! }));
+    }
   }
   passTheAlarm(w, out);
   const n = convoyCount(w);

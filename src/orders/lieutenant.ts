@@ -23,7 +23,7 @@ import type { Seen } from "./officers.ts";
 import { issueOrder } from "./orders.ts";
 import { reckon, type Forecast } from "./reckoning.ts";
 import { cloneWorld, meantVessels, type World, ours } from "./world.ts";
-import { clearedForAction, engaged } from "./quarters.ts";
+import { clearedForAction, enemyInSight, engaged } from "./quarters.ts";
 import { enemyOf } from "./gun-reports.ts";
 import { gunsOf } from "./guns.ts";
 import { shotAllowed } from "./firing.ts";
@@ -207,7 +207,7 @@ function quartersChecks(world: World): Seen[] {
   const fight = clearedForAction(world) ? [rakeComing(world), heelAgainstGuns(world)].filter((x): x is Seen => x !== null) : [];
   const allowance = allowanceFired(world);
   if (allowance) fight.push(allowance);
-  if (engaged(world) || world.grapple?.phase === "boarding") return fight;
+  if (engaged(world) || world.grapple?.phase === "boarding" || enemyInSight(world)) return fight;
   // Still firing, the retreat waits until the guns have ceased.
   if (allowance?.proposal || fight.some((x) => x !== allowance)) return fight;
   const quarry = world.exercise?.kind === "board" && world.exercise.progress.taken ? world.objects.find((x) => x.id === (world.exercise as { boarding: { vessel: string } }).boarding.vessel) : null;

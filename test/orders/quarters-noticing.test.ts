@@ -188,3 +188,28 @@ describe("the first lieutenant's prompts (Q4)", () => {
       .toBe("There's nothing to engage, sir. Shall I beat the retreat, sir?");
   });
 });
+
+describe("no retreat with an enemy in sight (UAT, the first command)", () => {
+  const asked = (events: GameEvent[], kind: string) => events.filter((e) => e.type === "Inquiry" && e.data!.kind === kind);
+
+  it("at quarters under French colours, the convoy in sight and none of it fighting yet, he does not ask to beat the retreat; with every French sail out of sight, he does", async () => {
+    const { createFirstCommand } = await import("../../src/exercise/first-command.ts");
+    const { showColours } = await import("../../src/orders/colours.ts");
+    const w = createFirstCommand(1);
+    showColours(ours(w), "french");
+    beatToQuarters(w);
+    expect(asked(sail(w, 200), "stand-down")).toHaveLength(0);
+    for (const v of w.ships.slice(1)) v.ship.x += 80000;
+    expect(asked(sail(w, 200), "stand-down")).toHaveLength(1);
+  });
+
+  it("a French vessel struck or taken does not hold him at quarters", async () => {
+    const { createFirstCommand } = await import("../../src/exercise/first-command.ts");
+    const { enemyInSight } = await import("../../src/orders/quarters.ts");
+    const w = createFirstCommand(1);
+    sail(w, 10);
+    expect(enemyInSight(w)).toBe(true);
+    for (const x of w.convoy!.vessels) x.state = "struck";
+    expect(enemyInSight(w)).toBe(false);
+  });
+});

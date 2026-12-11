@@ -74,7 +74,8 @@ When you answer an officer's question, he is the one who replies and carries it 
 - **The first lieutenant** (the captain's second in command): your aims. Whether she is making
   ground toward the mark, and whether she will finish inside the time allowed. With a vessel to
   board and the ship not at quarters, whether to beat to quarters; at quarters with nothing left
-  to engage, whether to beat the retreat (see [In action](#in-action-at-quarters)). Given an order
+  to engage and no enemy sail in sight (a French vessel that has not struck), whether to beat
+  the retreat (see [In action](#in-action-at-quarters)). Given an order
   to fire with no gun run out, whether to run them out (see [Gunnery](gunnery.md#firing)). Given
   an order to hoist a boat in with more than a knot and a half of way on the ship, whether to
   wait until the way is off her (see [The ship's boats](boats.md#heave-to-first)). With the

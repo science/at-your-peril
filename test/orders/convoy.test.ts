@@ -342,3 +342,19 @@ describe("false colours and the end of the day", () => {
     expect(LOOK_EVERY).toBeGreaterThan(0);
   });
 });
+
+describe("merchants coming to us, told once (UAT)", () => {
+  it("two merchants that turn to us in the same look are one line, the master's remark after it", async () => {
+    const { sail } = await import("./support.ts");
+    const { showColours } = await import("../../src/orders/colours.ts");
+    const { describeEvent } = await import("../../src/present/text.ts");
+    const w = createFirstCommand(1);
+    showColours(ours(w), "french");
+    const said = sail(w, 120).filter((e) => e.type === "MerchantCloses" || e.type === "MerchantsComeToUs");
+    const closes = said.filter((e) => e.type === "MerchantCloses");
+    expect(new Set(closes.map((e) => e.t)).size).toBe(closes.length);
+    const both = closes.find((e) => (e.data!.vessels as string[]).length > 1)!;
+    expect(describeEvent(both, w)).toBe("Officer of the watch: Marie-Jeanne and Deux Frères have made sail and are standing towards us, sir. They take us for a friend.");
+    expect(said.indexOf(said.find((e) => e.type === "MerchantsComeToUs")!)).toBe(said.indexOf(closes[0]!) + 1);
+  });
+});
