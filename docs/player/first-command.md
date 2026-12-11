@@ -142,6 +142,14 @@ An escort strikes when the umpires' rulings say she is beaten, as in the sham fi
 ([The great guns](gunnery.md)). Her colours come down, your guns cease firing on her, and she
 lies to under bare poles: she is a prize, taken in the same way as a merchant.
 
+**The brig's signals to her convoy.** The gun-brig is the convoy's commodore. Once she knows you
+for an enemy she signals "close on me"; when the lugger is beaten, "make for the fog"; as she
+strikes, "every man for himself". Your lookout reports each hoist ("Deck there! Vigilante has made
+a signal to her convoy!"), but you have no French signal book: what it meant is seen in what the
+merchants do. Each master who sees a signal obeys it three times in four. Told to close on her, he
+makes for her even where his own judgement would have him run; told to make for the fog, he runs,
+or stays under her guns if he does not obey.
+
 **Holding fire.** A gun does not fire while a vessel it must not hit lies in its line of fire:
 nearer than the target, or no more than two cables beyond her, close enough to the line that a shot
 might strike her. Your guns hold for your own boats and your prizes; a French gun holds for any

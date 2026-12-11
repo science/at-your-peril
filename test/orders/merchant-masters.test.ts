@@ -383,6 +383,8 @@ describe("where a runner goes (MM6)", () => {
     w.convoy!.fog = { x: 20 * NAUTICAL_MILE, y: 0 };
     cvOf(w, "vigilante").believes = "enemy";
     captainOf(ship(w, "vigilante"))!.fighting = true;
+    // Each master's own judgement, here: none obeys the brig's signals but the last (escort-signals.test.ts has them).
+    for (const x of w.convoy!.vessels) if (x.role === "merchant") x.obeys = { "close-on-me": false, "make-for-fog": true };
     return w;
   }
   /** The true bearing from the brig of the merchant's station on her. */
@@ -434,7 +436,7 @@ describe("where a runner goes (MM6)", () => {
     furet.rulings = { ...(furet.rulings ?? {}), beaten: { t: 0, why: "men" } } as typeof furet.rulings;
     const out = look(w);
     expect(cvOf(w, "sainte-anne").state).toBe("running");
-    expect(describeEvent(out.find((e) => e.type === "MerchantRuns")!, w)).toBe("Officer of the watch: Sainte-Anne has made all sail and is running, sir. She has given up the escort's protection.");
+    expect(describeEvent(out.find((e) => e.type === "MerchantRuns")!, w)).toBe("Officer of the watch: Sainte-Anne has made all sail and is running, sir. She's obeying the brig's signal, I think.");
   });
 
   it("on her way to the brig, with the sloop come between, she gives it up and runs for the fog", () => {

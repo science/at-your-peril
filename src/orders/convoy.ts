@@ -85,6 +85,8 @@ export interface ConvoyVessel {
   shotsNear?: number;
   /** Merchants: our masthead has reported her alarm (MM5). */
   alarmTold?: boolean;
+  /** Whether her master obeys each of the commodore's signals: drawn when he first sees it. */
+  obeys?: Partial<Record<ConvoySignal, boolean>>;
 }
 
 export interface Convoy {
@@ -104,7 +106,21 @@ export interface Convoy {
   dice?: Record<string, Rng>;
   /** The first lieutenant has offered our colours on seeing the alarm (once a level; MM5). */
   alarmOffered?: boolean;
+  /** The commodore's signals to the convoy, each made once (the escort's signals; see `signal`). */
+  signals?: { kind: ConvoySignal; at: number; by: string }[];
 }
+
+/**
+ * The gun-brig's signals to her convoy, as commodore (research SOURCED, 1796: "follow me", "take refuge
+ * in the nearest port", "every man for himself"; here with no port, the fog): "close on me" once she
+ * knows the sloop an enemy, "make for the fog" when the lugger is beaten, "every man for himself" as
+ * she strikes.
+ */
+export type ConvoySignal = "close-on-me" | "make-for-fog" | "every-man";
+/** Each master who sees a signal obeys it this often, by his own dice (SOURCED that not all obeyed; the figure an ESTIMATE). */
+export const OBEYS = 0.75;
+/** One master's draw, whether he obeys a signal. */
+export const obeys = (dice: Rng): boolean => dice.next() < OBEYS;
 
 export function createConvoy(vessels: ConvoyVessel[], fog: { x: number; y: number }, endsAt: number): Convoy {
   return { vessels, fog, endsAt, nextLook: 0, firedUnderFalseColours: false, ended: null };
@@ -257,6 +273,11 @@ function knowEnemy(w: World, cv: ConvoyVessel, v: Vessel, why: string, out: Game
   if (cv.believes === "enemy") return;
   cv.believes = "enemy";
   showColours(v, "own");
+  // Told by the commodore's signal, the convoy knows already: no alarm of her own.
+  if (cv.role === "merchant" && why === "the signal" && free(cv)) {
+    if (underOurGuns(w, v)) return strike(w, cv, v, "under our guns", out);
+    return flee(w, cv, v, why, out);
+  }
   if (cv.role === "escort") {
     beatToQuarters(w, v);
     issuePowder(w, 6, false, v);
@@ -278,7 +299,7 @@ function knowEnemy(w: World, cv: ConvoyVessel, v: Vessel, why: string, out: Game
  */
 function flee(w: World, cv: ConvoyVessel, v: Vessel, why: string, out: GameEvent[]): void {
   const brig = vesselOf(w, GATHER_ON);
-  if (brig && coverOpen(w, v, brig)) {
+  if (brig && coverOpen(w, cv, v, brig)) {
     if (cv.state === "covering") return;
     cv.state = "covering";
     issueOrder(w, { kind: "make-sail", preset: v.cls.sailLadder[0]! }, v);
@@ -306,15 +327,23 @@ function nearestToWay(w: World, a: { x: number; y: number }, b: { x: number; y: 
 }
 
 /**
- * Whether a merchant can take cover under the gun-brig (MM6): the brig fights on and no escort has
- * struck; she is nearer the brig than the sloop is; her way there passes no nearer the sloop than
- * SHUN; and the brig is nearer her than the fog is. Once arrived, only an escort struck ends it.
+ * Whether a merchant can take cover under the gun-brig (MM6): the brig fights on; she is nearer the brig
+ * than the sloop is; her way there passes no nearer the sloop than SHUN; and the brig is nearer her than
+ * the fog is. The commodore's signals (`signal`) weigh with a master who obeys them: "close on me" sends
+ * him to the brig whatever his own judgement, "make for the fog" sends him away. An escort struck ends
+ * the cover for a master who has not seen the brig's signal since (MM6, before the signals).
  */
-function coverOpen(w: World, v: Vessel, brig: Vessel): boolean {
+function coverOpen(w: World, cv: ConvoyVessel, v: Vessel, brig: Vessel): boolean {
   const c = w.convoy!, us = ours(w);
-  if (c.vessels.some((x) => x.role === "escort" && vesselOf(w, x.id)?.rulings?.beaten)) return false;
+  if (brig.rulings?.beaten) return false;
+  const lost = c.vessels.some((x) => x.role === "escort" && vesselOf(w, x.id)?.rulings?.beaten);
+  if (lost) {
+    const fog = signalSeen(w, cv, v, "make-for-fog");
+    if (fog === null || fog) return false;
+  }
   const there = rangeTo(v.ship, brig.ship) <= 2 * COVER;
   if (there) return true;
+  if (!lost && signalSeen(w, cv, v, "close-on-me")) return true;
   return rangeTo(v.ship, brig.ship) < rangeTo(us.ship, brig.ship)
     && nearestToWay(w, v.ship, brig.ship) > SHUN
     && rangeTo(v.ship, brig.ship) < rangeTo(v.ship, c.fog);
@@ -343,6 +372,45 @@ function gather(w: World, cv: ConvoyVessel, v: Vessel): void {
   cv.state = "gathering";
   issueOrder(w, { kind: "make-sail", preset: "lugs" in v.cls.presets ? "lugs" : v.cls.sailLadder[0]! }, v);
   issueOrder(w, { kind: "keep-station", target: brig.id, name: brig.ship.name, mode: "station", at: { bearing: 180, range: place * CABLE } }, v);
+}
+
+/**
+ * The commodore makes a signal to the convoy, once: told to the captain if our lookout can make out her
+ * flags. A master sees it within COLOURS_READ of her, through the fog.
+ */
+function signal(w: World, kind: ConvoySignal, brig: Vessel, out: GameEvent[]): void {
+  const c = w.convoy!;
+  if (c.signals?.some((x) => x.kind === kind)) return;
+  (c.signals ??= []).push({ kind, at: w.t, by: brig.id });
+  const seen = clearEquivalent(w, ours(w), vesselTarget(brig)) <= COLOURS_READ;
+  out.push(ev(w, "EscortSignal", seen ? 1 : 0, { vessel: brig.id, name: brig.ship.name, kind }));
+}
+
+/** Whether her master has seen the commodore's signal and obeys it (his draw made when he first sees it); null if unseen or unmade. */
+function signalSeen(w: World, cv: ConvoyVessel, v: Vessel, kind: ConvoySignal): boolean | null {
+  const made = w.convoy!.signals?.find((x) => x.kind === kind), by = made && vesselOf(w, made.by);
+  if (!by) return null;
+  if (cv.obeys?.[kind] === undefined && clearEquivalent(w, v, vesselTarget(by)) > COLOURS_READ) return null;
+  cv.obeys ??= {};
+  return (cv.obeys[kind] ??= obeys(diceOf(w, cv)));
+}
+
+/**
+ * The commodore's signals, at each look: "close on me" once she knows the sloop an enemy, telling every
+ * master who sees it; "make for the fog" when the lugger is beaten; "every man for himself" as she strikes.
+ */
+function commodore(w: World, out: GameEvent[]): void {
+  const c = w.convoy!, brig = vesselOf(w, GATHER_ON), mine = c.vessels.find((x) => x.id === GATHER_ON);
+  if (!brig || !mine) return;
+  if (brig.rulings?.beaten) { signal(w, "every-man", brig, out); return; }
+  if (mine.believes !== "enemy") return;
+  signal(w, "close-on-me", brig, out);
+  if (c.vessels.some((x) => x.role === "escort" && x.id !== GATHER_ON && vesselOf(w, x.id)?.rulings?.beaten)) signal(w, "make-for-fog", brig, out);
+  for (const cv of c.vessels) {
+    const v = vesselOf(w, cv.id);
+    if (!v || cv.role !== "merchant" || !free(cv) || cv.believes === "enemy") continue;
+    if (signalSeen(w, cv, v, "close-on-me") !== null) knowEnemy(w, cv, v, "the signal", out);
+  }
 }
 
 /** A merchant runs for the fog under all she can carry. */
@@ -430,6 +498,7 @@ export function stepConvoy(w: World, events: readonly GameEvent[]): GameEvent[] 
   }
   if (w.t + 1e-9 < c.nextLook) return out;
   c.nextLook = w.t + LOOK_EVERY;
+  commodore(w, out);
   const flying = colours(us), british = flying === nationOf(us);
   for (const cv of c.vessels) {
     const v = vesselOf(w, cv.id);
@@ -465,10 +534,11 @@ export function stepConvoy(w: World, events: readonly GameEvent[]): GameEvent[] 
         break;
       case "covering": {
         const brig = vesselOf(w, GATHER_ON);
-        if (!brig || !coverOpen(w, v, brig)) {
+        if (!brig || !coverOpen(w, cv, v, brig)) {
           cv.state = "running";
           run(w, v);
-          out.push(ev(w, "MerchantRuns", 1, { vessel: v.id, name: v.ship.name, why: "cover lost" }));
+          const why = brig?.rulings?.beaten && signalSeen(w, cv, v, "every-man") !== null ? "every man" : signalSeen(w, cv, v, "make-for-fog") ? "the fog signal" : "cover lost";
+          out.push(ev(w, "MerchantRuns", 1, { vessel: v.id, name: v.ship.name, why }));
           break;
         }
         // The brig kept between her and the sloop as they move.

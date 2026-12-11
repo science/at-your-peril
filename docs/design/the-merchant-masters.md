@@ -277,6 +277,16 @@ little until merchants come to the escorts for cover. Two things from the resear
 - **The escort's signals to the convoy** (SOURCED, 1796: "follow me", "take refuge in the nearest
   port", "every man for himself"; here "close on me", "make for the fog", "every man for himself"),
   obeyed by each master three times in four (SOURCED that not all obeyed; the figure an ESTIMATE).
+  Built 2026-12-10 (`commodore`, `signal` and `signalSeen` in `src/orders/convoy.ts`; test
+  `test/orders/escort-signals.test.ts`). The gun-brig is commodore. "Close on me" is made once she
+  knows the sloop an enemy: every master who sees it (her flags within two miles through fog) knows the
+  sloop too, without an alarm of his own, and one who obeys makes for the brig even where `coverOpen`'s
+  own tests would send him to the fog. "Make for the fog" is made when the lugger is beaten: an
+  obeying master leaves the brig, one who does not stays under her guns (before the signals, any escort
+  struck ended all cover). "Every man for himself" is made as the brig strikes: every master runs, as
+  before. Each master's draw, three in four, is made from his own dice when he first sees the signal,
+  and kept. Our lookout reports the hoist (`EscortSignal`) when he can make out her flags; the god view
+  labels the brig with her last signal.
 - **The escort's recognition signal** (SOURCED: a French escort tested a stranger with a pendant
   and a gun, and fired when it was not answered; a British disguise failed to a private signal). The
   gun-brig, seeing a stranger close her convoy, makes the private signal; the sloop cannot answer it,

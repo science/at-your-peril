@@ -956,8 +956,8 @@ only once the way is off you; she then lies by her prize until you signal her to
   send the cutter to take possession of the Marie-Jeanne   (or take possession of her)
   fire at the Vigilante as they bear      names the vessel the guns are laid on
   status                                  the colours, the prizes, the daylight left
-A gun holds its fire while a friend lies in its line: ours for our boats and prizes, theirs for
-any French vessel.
+Guns hold fire for a friend in the line (ours: our boats and prizes; theirs: any French vessel).
+The brig signals her convoy; each master obeys three times in four.
 
 Under French colours, ordered to fire, the first lieutenant asks to hoist your own first: yes
 hoists them and fires; no fires under the French colours. To fire under false colours is

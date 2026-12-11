@@ -242,7 +242,7 @@ export function draw(s: Scene, d: DrawInput): void {
     if (other.convoy) {
       const c = other.convoy;
       const sure = c.master && c.sure !== undefined ? ` (${c.master} master, ${Math.round(c.sure * 100)}% sure we're French)` : "";
-      const doing = c.doing ?? c.state;
+      const doing = [c.doing ?? c.state, c.signal].filter(Boolean).join("; ");
       const mind = `takes us for ${c.believes === "friend" ? "a friend" : "an enemy"}${sure}${doing ? `; ${doing}` : ""}`;
       label(s, mind, left ? at.x - off - mind.length * 5.5 : at.x + off, at.y + 20, other.convoy.believes === "enemy" ? 0xe07a5f : 0x9ec5a8, 10);
     }
