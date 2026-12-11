@@ -207,7 +207,7 @@ function hoistAnswer(world: World, way: "out" | "in", id: string): string[] {
   if (!r.ok) {
     switch (r.why) {
       case "no such boat": return [`We carry no ${name}, sir.`];
-      case "not in use": return ["Only the cutter is in use, sir."];
+      case "not in use": return [`Only the ${inUse(me.cls)} ${me.cls.boats?.filter((b) => b.vessel).length === 1 ? "is" : "are"} in use, sir.`];
       case "stove": return [`The ${name}'s stove, sir: she'll not swim again today.`];
       case "in hand": return ["The hands are at the tackles already, sir."];
       case "not stowed": return [`The ${name}'s in the water already, sir.`];
@@ -215,6 +215,7 @@ function hoistAnswer(world: World, way: "out" | "in", id: string): string[] {
       // Away from the ship: the first lieutenant offers to recall her (recalling-the-boat.md, R7).
       case "not alongside": return [offerRecall(world, id, "not-alongside") ? lieutenantAsks(world) : `The ${name}'s not alongside, sir.`];
       case "making sail": return [`The ${name}'s making sail to go away, sir: recall her first.`];
+      case "rope taken": return [`The ${boatName(me.cls, me.boatRope!.vessel)} lies on the boat rope, sir: she must go away or come in first.`];
       case "blowing too hard": return ["It's blowing too hard to hoist a boat, sir: I'd not answer for her."];
     }
   }
@@ -228,6 +229,12 @@ function hoistAnswer(world: World, way: "out" | "in", id: string): string[] {
   const when = way === "out" ? "as she takes the water" : "as we hook on";
   const danger = stoveChance(windKn, 0) < stoveChance(windKn, wayKn) ? `We've ${knotsWords(wayKn)} of way on` : "There's a sea running";
   return [`${aye} ${danger}, sir: she may be stove against the side ${when}.`];
+}
+
+/** The boats in use, in words: "the cutter and the jolly boat". */
+function inUse(cls: World["ships"][number]["cls"]): string {
+  const names = (cls.boats ?? []).filter((b) => b.vessel).map((b) => boatName(cls, b.id));
+  return names.length > 1 ? `${names.slice(0, -1).join(", ")} and ${names.at(-1)}` : names[0] ?? "cutter";
 }
 
 /** The struck vessels not yet taken: prizes for the boat. */

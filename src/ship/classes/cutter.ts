@@ -28,6 +28,16 @@ const sails: SailSpec[] = [
   { id: "main-lug", name: "main lug", mast: "main", section: "main-mast", kind: "fore-aft", trim: "spanker", area: 12.5, ceX: -0.5, ceZ: 2.2, reefFactors: LUG_REEFS, lug: true },
 ];
 
+/**
+ * The jolly boat sails as this class with a drag at her middle (m², area times coefficient) that slows her on
+ * every point of sail and leaves her pointing as high: "a small sea anchor dragging to make her an inferior
+ * boat" (the user, 2026-12-11). It drags along her keel only (`Drag.keel`): a drag against her leeway as
+ * well left her sagging 40° to leeward close-hauled. ESTIMATE, set so that she makes 80 to 90 percent of the
+ * cutter's speed (test/orders/jolly-boat.test.ts); being slower she makes a few degrees more leeway
+ * close-hauled. Until a 16 ft boat of her own is built in the shipyard.
+ */
+export const JOLLY_DRAG = 0.05;
+
 export const CUTTER: ShipClass = {
   id: "cutter",
   name: "25 ft cutter (a frigate's first cutter, two lug sails)",

@@ -30,7 +30,7 @@ Type help <topic> for any of these:
   station    match a vessel's speed or course, gain on her, keep station, close, open; hold a speed
   watch      what the watch makes of each vessel in sight: her course and speed, and how soon
   con        who has the helm and the sails, you or the master; ask him what he intends
-  boats      hoist the cutter out and in, send her away under her officer and recall her
+  boats      hoist the cutter or the jolly boat out and in, send her away and recall her
   signals    the cutter's flag signals, who reads them, and what happens when they cannot be read
   colours    the national flag she flies: French colours as a ruse, and your own before you fire
   prize-signals flag signals to prizes of ours: heave to, close, follow, a course and distance, port
@@ -555,12 +555,12 @@ More: docs/player/officers.md
 
 ## help boats: The ship's boats
 
-Also found by: boat, cutter, hoist, hoisting, stove, away, recall. The guide's page: [The ship's boats](boats.md).
+Also found by: boat, cutter, jolly, hoist, hoisting, stove, away, recall. The guide's page: [The ship's boats](boats.md).
 
 ```text
 THE SHIP'S BOATS
 
-Apollo carries six boats on her booms, amidships. Only the first cutter is in use so far.
+In use: the cutter, and the jolly boat if named (slower, one prize crew of three). One at a time.
 
   hoist out the cutter        (or out cutter, get the cutter out, lower the cutter). Six stages,
                               eight minutes for an average crew in a light breeze, then "The

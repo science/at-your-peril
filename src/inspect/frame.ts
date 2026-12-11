@@ -977,7 +977,8 @@ function shipFrame(world: World, v: Vessel): ShipFrame {
     name: ship.name,
     classId: cls.id,
     className: cls.name,
-    dims: { lwl: cls.hull.lwl, beam: cls.hull.beam, clrX: cls.hull.clrX },
+    // A smaller boat sailing as a larger one's class is drawn at her own size (the-convoy-orders.md, 5).
+    dims: { lwl: cls.hull.lwl * (v.drawn ?? 1), beam: cls.hull.beam * (v.drawn ?? 1), clrX: cls.hull.clrX * (v.drawn ?? 1) },
     masts,
     ...(boats.length ? { boats } : {}),
     ...(officer ? { officer } : {}),

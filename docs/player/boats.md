@@ -7,9 +7,14 @@ In the game: `help boats` (or `help cutter`).
 Apollo carries six boats, stowed on her booms. The booms are the spare spars lashed amidships
 between the fore and main masts, and the boats sit on them in chocks (shaped wooden cradles),
 one inside another where they will nest. She has a launch, a barge, a pinnace, two cutters and
-a jolly boat. Only the first cutter is in use so far (so "her" and "the boat" in a boat order mean
-her): a 25 ft clinker-built boat with eight oars
-and two lug sails, and a crew of ten.
+a jolly boat. The first cutter and the jolly boat are in use ("her" and "the boat" in a boat
+order mean the cutter). The cutter is a 25 ft clinker-built boat with eight oars and two lug sails,
+and a crew of ten. The jolly boat is a 16 ft boat with a coxswain and four oars: she sails as the
+cutter does, pointing as high, but slower on every point (about four fifths of the cutter's speed),
+and she can carry one prize crew of three. Name her in the order: "hoist out the jolly boat", "send
+the jolly boat to the Marie-Jeanne". Only one boat at a time lies alongside on the boat rope: hoist
+the other out once the first has gone away or come in.
+The brig-sloop *Pelican* has a launch, two cutters and a jolly boat, with the same two in use.
 
 You can hoist the cutter out, send her away under her own officer, recall her, and hoist her in
 again. She signals each turn of her course with flags, and your lookout and signal midshipman

@@ -22,6 +22,16 @@ given through the interviewing session; the plan is `the-convoy-orders.md`.
   false colours. Under French colours it tells the French nothing, and against the private signal it is a
   fourth ruse (a minute, the same halves and chance of being seen through; the midshipman's "gain time"
   never chooses it). To windward, or under our own colours or none, it is heard as any gun.
+- **The jolly boat sails as the cutter, slowed by a drag** (question 14 and the user's answer): her own
+  class waits for the shipyard. She is drawn at her size (16 of 25 ft), carries five men and one prize
+  crew of three, and the drag acts along her keel only, so she points as high (a drag against her leeway as
+  well made her sag far to leeward). In use in the Albatross and the Apollo.
+- **Being taken is a defeat with a court martial** (the user's answer): he writes from a French prison;
+  honourably acquitted if she fought (the career goes on, with the stain "lost his ship"), dismissed if
+  she was taken without a fight (the career ends).
+- **Two more steps from the user:** coded captains use the chase guns when chasing or chased (not in the
+  exercises), and orders for the wreck of a fallen mast ("save the wreck", "cut away the wreck" with more
+  hands; cutting away unasked stays the default).
 - **The user added two steps** the same day: the convoy judges the sloop by what each vessel sees, in fog
   too (as T2 did for other commanders), and escorts may retake prizes (moved forward from the roadmap's
   later realism).

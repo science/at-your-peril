@@ -187,6 +187,10 @@ export interface Vessel {
   prize?: PrizeMaster;
   /** Nobody aboard: no helm and no sail (towing.md); a hulk in tow sheers. */
   hulk?: true;
+  /** Drawn at this share of her class's size: a boat sailing as a larger boat's class (BoatSpec.drawn). */
+  drawn?: number;
+  /** The shape the deck page draws her by, where it is not her class's (a smaller boat's: `boatShapeId`). */
+  shape?: string;
   /** The wrecks of masts fallen over her side, not yet cut away (wreck.ts, the-wreck.md): absent when none. */
   wrecks?: Wreck[];
   /** At quarters: since the drum beat, and when she is cleared for action (orders/quarters.ts). */

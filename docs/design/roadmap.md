@@ -104,6 +104,10 @@ shipyard for new vessel classes. It replaces the demo below (a French frigate si
 The work breakdown below is kept for the steps it still names (perception, real damage, the coded
 enemy); the plan is the authority where they differ.
 
+**The shipyard's craft to come** (the user, 2026-12-11): a jolly boat of her own, a 16 ft boat built
+and tested in the shipyard with the other craft. Until then she sails as the 25 ft cutter's class with a
+drag along her keel and is drawn at her size (`the-convoy-orders.md`, step 5).
+
 The engine plan's first playable target, engine-plan phase 4, with no AI: a frigate sights a
 stranger, identifies her, manoeuvres for the gauge and fights a gunnery action that ends when
 one side strikes, escapes or loses the light.

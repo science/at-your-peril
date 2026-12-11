@@ -145,6 +145,9 @@ her" when only one vessel has struck.
   then "recall the cutter" (or "recover", "collect", "get the cutter back", "hoist in the
   cutter"): the prize crew veer her down on her painter, we take her line and haul her alongside,
   and she can be hoisted in. Farther off, the first lieutenant says what is wanted.
+- **The jolly boat.** Name her ("send the jolly boat to the Sainte-Anne") and she goes as the cutter
+  does, under the master's mate. She is slower and carries one prize crew of three, so with it
+  aboard her prize she is taken in tow at once.
 - **Only a vessel that has struck.** "Deux Frères has not struck, sir. A boat cannot catch a
   vessel under sail."
 - **Under your own colours.** She struck to a King's ship, so she is taken only under your own

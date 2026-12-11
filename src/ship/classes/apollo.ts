@@ -12,6 +12,7 @@
  */
 import { feet } from "../../core/units.ts";
 import { armament } from "../guns.ts";
+import { JOLLY_DRAG } from "./cutter.ts";
 import type { SailSpec, ShipClass } from "../types.ts";
 
 const TOPSAIL_REEFS = [1, 0.85, 0.7, 0.55] as const; // three reef bands, then close-reefed
@@ -118,9 +119,9 @@ export const APOLLO: ShipClass = {
     { id: "launch", name: "launch", lengthFt: 30 },
     { id: "barge", name: "barge", lengthFt: 28 },
     { id: "pinnace", name: "pinnace", lengthFt: 25 },
-    { id: "first-cutter", name: "first cutter", lengthFt: 25, vessel: "cutter" },
+    { id: "first-cutter", name: "first cutter", lengthFt: 25, vessel: "cutter", crew: 10, prizeCrews: 2, prizeCrew: 5, officer: "Mr Lisle" },
     { id: "second-cutter", name: "second cutter", lengthFt: 21 },
-    { id: "jolly-boat", name: "jolly boat", lengthFt: 16 },
+    { id: "jolly-boat", name: "jolly boat", lengthFt: 16, vessel: "cutter", crew: 5, prizeCrews: 1, prizeCrew: 3, officer: "the master's mate", drag: JOLLY_DRAG, drawn: 16 / 25 },
   ],
   hull: {
     lwl: 41.5, // estimate (gundeck 44.2 m)

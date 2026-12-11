@@ -402,9 +402,12 @@ function eventWords(e: GameEvent, world: World): string | null {
     case "MerchantEscaped": return `We've lost ${d.name}, sir: she's away into the fog.`;
     case "MerchantStruck": return d.unowned ? null : `${d.name} has struck, sir! Send the cutter, and Mr Lisle will take possession of her.`;
     case "BoatTakesSignal": return `The ${d.name ?? "cutter"} answers our signal, sir: she's going to the ${d.prize ?? "vessel indicated"}.`;
-    case "PrizeTaken": return d.tow
-      ? `${d.name} is ours, sir. Mr Lisle has gone aboard her with the last five men, and taken the cutter in tow astern. He has his orders: to keep two miles from the enemy.`
-      : `${d.name} is ours, sir. Mr Lisle has put five men aboard her, and our colours fly over hers. Her prize master has his orders: to keep two miles from the enemy.`;
+    case "PrizeTaken": {
+      const who = String(d.officer ?? "Mr Lisle"), Who = who.charAt(0).toUpperCase() + who.slice(1), men = countWords(Number(d.men ?? 5)), boat = String(d.boatName ?? "cutter");
+      return d.tow
+        ? `${d.name} is ours, sir. ${Who} has gone aboard her with the last ${men} men, and taken the ${boat} in tow astern. He has his orders: to keep two miles from the enemy.`
+        : `${d.name} is ours, sir. ${Who} has put ${men} men aboard her, and our colours fly over hers. Her prize master has his orders: to keep two miles from the enemy.`;
+    }
     case "PrizeAnswers": return `The ${d.name} answers, sir: our jack at her main.`;
     case "PrizeSignalUnread": return `The ${d.name} has not answered our signal, sir: ${unreadWords({ ours: "yes", why: String(d.why ?? "too-far") })}.`;
     case "PrizeHoveTo": return `The ${d.name} has run her distance and hove to, sir.`;

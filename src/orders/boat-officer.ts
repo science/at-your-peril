@@ -36,7 +36,7 @@ import type { Env } from "../sailing/step.ts";
 import { bodyToWorld, worldToBody } from "../ship/outline.ts";
 import { isSet } from "../ship/ship.ts";
 import { TRIM_GROUPS } from "../ship/types.ts";
-import { ALONGSIDE_GAP, boatName, boatVessel, FIRST_CUTTER } from "./boats.ts";
+import { ALONGSIDE_GAP, boatName, boatOfficerName, boatVessel, FIRST_CUTTER, prizeCrewsOf } from "./boats.ts";
 import {
   answerTo, executeHoist, GLASS, haulDown, hoistsFlying, hoistsOf, inSight, legible, makeHoist, MOST_POINTS, NOTICE_TIME, numberFor, READ_TIME,
   signalFor, type Hoist, type Signal,
@@ -105,7 +105,7 @@ export interface BoatOfficer {
   repeatedLeg?: number;
   /** The vessel he is going to take possession of, or lies by having taken her. */
   prize?: string;
-  /** Prize crews of five still in the boat (PRIZE_CREWS when she goes away to take one). */
+  /** Prize crews still in the boat (her `prizeCrewsOf` when she goes away to take one). */
   crews?: number;
   /** In tow: the prize she is towed astern of. */
   towedBy?: string;
@@ -115,7 +115,7 @@ export interface BoatOfficer {
   say: Said[];
 }
 
-/** The boat's crew of ten makes two prize crews of five (the-first-command.md, "The boat"). */
+/** The cutter's crew of ten makes two prize crews of five (the-first-command.md, "The boat"); other boats by `prizeCrewsOf`. */
 export const PRIZE_CREWS = 2;
 /** Prize crews go aboard within this of her side's point (m): the boat is alongside. */
 const ALONGSIDE_PRIZE = 15;
@@ -404,7 +404,7 @@ export function possess(world: World, prize: string, id: string = FIRST_CUTTER):
   if (!r.ok) return r;
   const n = boatVessel(world, id)!.officer as BoatOfficer;
   n.prize = prize;
-  n.crews = PRIZE_CREWS;
+  n.crews = prizeCrewsOf(ours(world).cls, id).crews;
   return { ok: true, how: "away" };
 }
 
@@ -422,7 +422,8 @@ function goToPrize(world: World, boat: Vessel, o: BoatOfficer, env: Env, said: S
   if (off <= ALONGSIDE_PRIZE) {
     o.crews = Math.max(0, (o.crews ?? PRIZE_CREWS) - 1);
     const last = o.crews === 0;
-    said.push({ type: "PrizeBoarded", significance: 0, data: { ...named(world, boat.id), vessel: her.id, ...(last ? { last: true } : {}) } });
+    const men = prizeCrewsOf(ours(world).cls, boat.id).men;
+    said.push({ type: "PrizeBoarded", significance: 0, data: { ...named(world, boat.id), vessel: her.id, men, officer: boatOfficerName(ours(world).cls, boat.id), ...(last ? { last: true } : {}) } });
     if (last) takeInTow(world, boat, o, her);
     else lieBy(world, boat, o);
     return;

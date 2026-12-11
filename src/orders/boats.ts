@@ -56,7 +56,7 @@ export interface BoatRope {
 const HAUL_IN = 1;
 const HAUL_SLEW = 8;
 
-export type HoistAnswer = BoatAnswer | { ok: false; why: "not alongside" | "making sail" };
+export type HoistAnswer = BoatAnswer | { ok: false; why: "not alongside" | "making sail" | "rope taken" };
 
 /** What the boat is called on deck: the first cutter is "the cutter". */
 export function boatName(cls: ShipClass, id: string): string {
@@ -75,11 +75,27 @@ export function boatAlongside(world: World): string | null {
 
 const windKn = (world: World) => toKnots(world.wind.meanSpeed);
 
-/** "Hoist out the cutter": begin, or say why not. With way on the ship she may be stove (crew/boats.ts). */
+/** The deck page's shape for a boat drawn smaller than the class she sails as (`allShapes` in viz-server.ts). */
+export const boatShapeId = (cls: string, drawn: number): string => `${cls}@${drawn.toFixed(2)}`;
+
+/**
+ * "Hoist out the cutter": begin, or say why not. With way on the ship she may be stove (crew/boats.ts). Only one
+ * boat lies on the boat rope at a time: another is not hoisted out while one lies there (the-convoy-orders.md, 5).
+ */
 export function hoistOut(world: World, id: string = FIRST_CUTTER): HoistAnswer {
   const me = ours(world);
+  if (me.boatRope && me.boatRope.vessel !== id && me.boats.boats[id]?.stage === "stowed") return { ok: false, why: "rope taken" };
   return startHoistOut(me.boats, id, windKn(world), me.ship.crew);
 }
+
+/** The prize crews a boat carries, and the men in each (BoatSpec; the cutter's two of five when left out). */
+export function prizeCrewsOf(cls: ShipClass, id: string): { crews: number; men: number } {
+  const b = cls.boats?.find((x) => x.id === id);
+  return { crews: b?.prizeCrews ?? 2, men: b?.prizeCrew ?? 5 };
+}
+
+/** Who commands the boat away, in the officers' words. */
+export const boatOfficerName = (cls: ShipClass, id: string): string => cls.boats?.find((x) => x.id === id)?.officer ?? "Mr Lisle";
 
 /** "Hoist in the cutter": only when she lies alongside on her boat rope. */
 export function hoistIn(world: World, id: string = FIRST_CUTTER): HoistAnswer {
@@ -132,6 +148,10 @@ function launch(world: World, id: string): void {
     id, cls, name: boatName(me.cls, id), preset: "bare poles", heading: me.ship.heading, speedKn: toKnots(me.ship.u),
     x: at.x, y: at.y, weatherliness: CUTTER_WEATHERLINESS,
   });
+  // A smaller boat sailing as this class: her drag in the water, and drawn at her size (the-convoy-orders.md, 5).
+  const spec = me.cls.boats?.find((b) => b.id === id), v = boatVessel(world, id)!;
+  if (spec?.drag) (v.ship.dragging ??= []).push({ id: "small-boat", x: 0, y: 0, cdA: spec.drag, keel: true });
+  if (spec?.drawn) { v.drawn = spec.drawn; v.shape = boatShapeId(cls.id, spec.drawn); }
   me.boatRope = rope;
   holdBoat(world);
 }

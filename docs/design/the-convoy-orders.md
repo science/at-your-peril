@@ -4,11 +4,12 @@
 interviewing him in place of the questions files. It settles questions 11 to 17, 19 and 21 of
 `docs/review/overnight-2026-12-11-questions.md`. Built step by step in the `convoy-orders` worktree.
 
-**What:** ten changes to the first command (`the-first-command.md`), each found by the automated
+**What:** twelve changes to the first command (`the-first-command.md`), each found by the automated
 playtest of 2026-12-11 or asked for by the user: firing with no colours, the second ruse against the
 private signal, the bell in the progress reports, boarding a struck merchant from the sloop, the jolly
 boat, a gun to leeward, repairs by order, the escorts pressing a beaten sloop, the convoy judging by
-what it sees in fog, and the escorts retaking prizes (the last two added by the user the same day).
+what it sees in fog, the escorts retaking prizes, the coded captains using their chase guns, and orders
+for the wreck of a fallen mast (the last four added by the user the same day).
 
 **Why:** players tried each of these orders and were refused, or met a rule that read as wrong. The
 last makes the level losable: today a captain who steers away and never fires cannot be beaten.
@@ -90,9 +91,10 @@ merchant, to take possession without the cutter.
 
 A brig-sloop carried a cutter and a jolly boat. Only the cutter can carry a prize crew today.
 
-- Every class whose boats include a jolly boat (the Albatross, the Apollo and the Thames) has her in use.
-  She sails as the cutter's class until a smaller boat is built (a stand-in, said so in the plan's "As
-  built"), but her crew is a coxswain and four oars, and she carries one prize crew of three.
+- The Albatross and the Apollo have her in use (the Thames has no boat in use). She sails as the cutter's
+  class with the cutter's sail handling, as the user directed: drawn at her size, fewer men (a coxswain and
+  four oars, one prize crew of three), and a drag that slows her on every point while she points as high.
+  A boat of her own waits for the shipyard (the roadmap).
 - `BoatSpec` gains her crew and prize crews (`crew`, `prizeCrews`, `prizeCrew`); the cutter's are the
   present figures (ten, two crews of five).
 - "Send the jolly boat to the Marie-Jeanne", "hoist out the jolly boat", "recall the jolly boat": the
@@ -190,6 +192,23 @@ standing order to keep two miles from the enemy (`src/orders/prizes.ts`) then ma
 - **Shows:** the god view labels the escort "retaking the Marie-Jeanne"; the lookout reports her
   making for the prize; the guide's "Taking prizes".
 
+### 11. Coded captains use the chase guns
+
+Added by the user (2026-12-11, "yes, with this batch"; `chasers.md`, question 5). The escorts and the
+opposing captain shift guns to their chase ports and fire them when chasing or chased: a ship fleeing
+fires astern at the chaser's rigging, a chaser fires ahead. Chasers stay forbidden in the exercises, so
+the sham fight and working up come out as they do now.
+
+### 12. Orders for the wreck of a fallen mast
+
+Added by the user (2026-12-11; `the-wreck.md`), with the repairs:
+- "Save the wreck" (or "get the spars aboard"): in place of cutting it away, the boatswain's party gets the
+  spars and sails aboard: an hour or more with the wreck dragging, and the spars and sails are kept.
+- "Cut away the wreck" with more hands: the cutting is hastened, the men drawn through the work parties as
+  in step 7.
+- The default stays: cut away at once, unasked, in action and out of it. Both orders are queued for the
+  paid re-record.
+
 ## Work breakdown
 
 Each step built test-first and landed on its own, with help, guide and handoff entry:
@@ -200,6 +219,7 @@ Each step built test-first and landed on its own, with help, guide and handoff e
 4. Step 5: the jolly boat.
 5. Step 4: board a struck merchant (after agreeing the lookup with the first-command worktree).
 6. Step 7: repairs by order.
-7. Step 9: the convoy judges by sight.
+7. Step 9: the convoy judges by sight. Step 12 with step 7 (the repairs).
+   Step 11 after step 8.
 8. Steps 8 and 10: the escorts press a beaten sloop, or retake a prize.
 9. The first command's demo and strategies tests gain the new orders where they belong.

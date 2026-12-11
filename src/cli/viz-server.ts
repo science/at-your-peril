@@ -37,7 +37,8 @@ import { predict } from "../inspect/predict.ts";
 import { submit, type Session } from "./session.ts";
 import { captainFrame, POV_VERSION } from "../present/captain-frame.ts";
 import { chartFrame } from "../present/chart-frame.ts";
-import { PLAIN_SAIL, shapeOf, type ShipShape } from "../ship/shape.ts";
+import { PLAIN_SAIL, scaledShape, shapeOf, type ShipShape } from "../ship/shape.ts";
+import { boatShapeId } from "../orders/boats.ts";
 import { SHIP_CLASSES } from "../ship/classes/index.ts";
 
 export const KEEP_EVERY = 4; // steps: a kept frame every 2 s of game time
@@ -281,7 +282,12 @@ async function serve(url: string, dir: string | undefined, res: import("node:htt
 
 /** Every class's shape for the deck page, and the plain sail's, by id (src/ship/shape.ts). */
 function allShapes(): Record<string, ShipShape> {
-  return Object.fromEntries([...SHIP_CLASSES.map((c) => [c.id, shapeOf(c)] as const), [PLAIN_SAIL.id, PLAIN_SAIL] as const]);
+  // The boats drawn smaller than the class they sail as (the jolly boat: the-convoy-orders.md, 5).
+  const small = SHIP_CLASSES.flatMap((c) => c.boats ?? []).flatMap((b) => {
+    const as = b.drawn && SHIP_CLASSES.find((c) => c.id === b.vessel);
+    return as ? [[boatShapeId(as.id, b.drawn!), scaledShape(shapeOf(as), b.drawn!, boatShapeId(as.id, b.drawn!))] as const] : [];
+  });
+  return Object.fromEntries([...SHIP_CLASSES.map((c) => [c.id, shapeOf(c)] as const), ...small, [PLAIN_SAIL.id, PLAIN_SAIL] as const]);
 }
 
 /** The most a bench result may be (bytes): a few hundred cases with their numbers is far less. */

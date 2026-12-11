@@ -234,7 +234,7 @@ export function stepShip(ship: ShipState, cls: ShipClass, env: Env, dt: number, 
   // Things dragging over the side (the wreck of a fallen mast): each against the water's flow past
   // its point of her hull, and the moment that makes about her centre. Counted with her resistance.
   for (const d of ship.dragging ?? []) {
-    const wx = u - ship.r * d.y, wy = v + ship.r * d.x, w = Math.hypot(wx, wy);
+    const wx = u - ship.r * d.y, wy = d.keel ? 0 : v + ship.r * d.x, w = Math.hypot(wx, wy);
     if (w < 1e-9) continue;
     const f = toRest(0.5 * RHO_SEA * d.cdA * w * w, Math.min(mx, my), w, dt);
     const fx = -f * wx / w, fy = -f * wy / w;

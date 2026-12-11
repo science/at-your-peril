@@ -126,6 +126,19 @@ export interface BoatSpec {
   lengthFt: number;
   /** The id of the vessel class she sails as when hoisted out. Left out, the boat is not in use. */
   vessel?: string;
+  /** Her crew, and the prize crews she carries and their men (the-convoy-orders.md, 5). Left out: ten, two of five. */
+  crew?: number;
+  prizeCrews?: number;
+  prizeCrew?: number;
+  /** Who commands her away, in the officers' words ("Mr Lisle"). Left out: Mr Lisle. */
+  officer?: string;
+  /**
+   * A smaller boat sailing as a larger one's class (the jolly boat as the cutter, until a class of her own is
+   * built: the user, 2026-12-11): a drag in the water at her middle that slows her on every point (m², the
+   * area times its coefficient), and the share of that class's size she is drawn at.
+   */
+  drag?: number;
+  drawn?: number;
 }
 
 /** A captain's cabin: how far it is from the quarterdeck, and whether it is within hail of it. */
@@ -317,6 +330,8 @@ export interface Drag {
   y: number;
   /** Its drag area: drag coefficient times area (m²). */
   cdA: number;
+  /** It drags only against her way along her keel, not against her leeway (a small boat's own drag: BoatSpec.drag). */
+  keel?: true;
 }
 
 /** A gun she may shift to a chase port: its id in her armament, and the port, at the bow or the stern (docs/design/chasers.md). */

@@ -404,3 +404,15 @@ export function drawnArea(s: SailShape): number {
   if (s.kind === "studding") return polygonArea(s.points.slice(0, 4)) + polygonArea(s.points.slice(4));
   return polygonArea(s.points);
 }
+
+/**
+ * A shape drawn at `k` of its size, under another id: a smaller boat sailing as a larger one's class (the
+ * jolly boat as the cutter, the-convoy-orders.md, 5). Every number in a shape is a length or a place in
+ * metres but a mast's rake (degrees, kept) and a sail's area (square metres, by k²).
+ */
+export function scaledShape(shape: ShipShape, k: number, id: string): ShipShape {
+  const scale = (x: unknown, key = ""): unknown => (typeof x === "number" ? (key === "rake" ? x : key === "area" ? x * k * k : x * k)
+    : Array.isArray(x) ? x.map((y) => scale(y))
+    : x && typeof x === "object" ? Object.fromEntries(Object.entries(x).map(([key2, y]) => [key2, scale(y, key2)])) : x);
+  return { ...(scale(shape) as ShipShape), id };
+}

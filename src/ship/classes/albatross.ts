@@ -22,6 +22,7 @@
  */
 import { feet } from "../../core/units.ts";
 import { armament } from "../guns.ts";
+import { JOLLY_DRAG } from "./cutter.ts";
 import type { PresetEntry, SailSpec, ShipClass } from "../types.ts";
 import { APOLLO } from "./apollo.ts";
 
@@ -130,9 +131,11 @@ export const ALBATROSS: ShipClass = {
   // a jolly boat. The first cutter sails as the 25 ft cutter class until a smaller boat is built.
   boats: [
     { id: "launch", name: "launch", lengthFt: 22 },
-    { id: "first-cutter", name: "first cutter", lengthFt: 21, vessel: "cutter" },
+    { id: "first-cutter", name: "first cutter", lengthFt: 21, vessel: "cutter", crew: 10, prizeCrews: 2, prizeCrew: 5, officer: "Mr Lisle" },
     { id: "second-cutter", name: "second cutter", lengthFt: 18 },
-    { id: "jolly-boat", name: "jolly boat", lengthFt: 16 },
+    // The jolly boat (the-convoy-orders.md, 5): a coxswain and four oars, one prize crew of three. She sails as
+    // the cutter with a drag that slows her on every point and is drawn at her length, 16 ft of the cutter's 25.
+    { id: "jolly-boat", name: "jolly boat", lengthFt: 16, vessel: "cutter", crew: 5, prizeCrews: 1, prizeCrew: 3, officer: "the master's mate", drag: JOLLY_DRAG, drawn: 16 / 25 },
   ],
   hull: {
     lwl: 26.4, // estimate: the Cruizer's 90 ft waterline for her 100 ft gundeck, scaled to 96

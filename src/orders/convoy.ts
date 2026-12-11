@@ -505,7 +505,7 @@ export function stepConvoy(w: World, events: readonly GameEvent[]): GameEvent[] 
     cv.state = "taken";
     showColours(v, nationOf(us));
     takePrize(w, v);
-    out.push(ev(w, "PrizeTaken", 2, { vessel: v.id, name: v.ship.name, boat: e.data?.boat, ...(e.data?.last ? { tow: true } : {}) }));
+    out.push(ev(w, "PrizeTaken", 2, { vessel: v.id, name: v.ship.name, boat: e.data?.boat, boatName: e.data?.name, men: e.data?.men, officer: e.data?.officer, ...(e.data?.last ? { tow: true } : {}) }));
   }
   // A gun of ours fired with no shot (the-convoy-orders.md, 6): to leeward under French colours a friend's sign,
   // and while the private signal stands a ruse that buys time; otherwise heard as any gun.

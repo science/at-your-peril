@@ -640,6 +640,24 @@ keeper bench for any class (`./scripts/test.sh keeper --class albatross [--wind 
 - **Tests:** `test/cli/brig-close.test.ts`, `test/crew/brig-keeper.test.ts`, `test/orders/brig-match.test.ts`,
   `test/crew/brig-sails.test.ts`, `test/present/brig-words.test.ts`.
 
+### The convoy orders, step 5: the jolly boat (2026-12-11, convoy-orders worktree)
+
+- `BoatSpec` gains `crew`, `prizeCrews`, `prizeCrew`, `officer`, `drag`, `drawn` (`src/ship/types.ts`). The
+  Albatross and the Apollo have the jolly boat in use (`vessel: "cutter"`, five men, one prize crew of three,
+  "the master's mate"); their first cutters carry the old figures explicitly. The Thames has no boat in use.
+- The user's direction: the cutter's class and sail handling, slowed by a drag. `JOLLY_DRAG` (0.05 m², in
+  `src/ship/classes/cutter.ts`) is pushed onto her `ShipState.dragging` at launch with `Drag.keel` (new: it
+  drags against her way along her keel only, `src/sailing/step.ts`); a drag against leeway too left her 40° to
+  leeward close-hauled. She makes 80 to 90% of the cutter's speed, a few degrees more leeway close-hauled.
+- Drawn smaller: `Vessel.drawn` and `Vessel.shape` (`boatShapeId`, "cutter@0.64"); the god view's `dims` are
+  scaled (`frame.ts`); the deck's shape is `scaledShape` (`src/ship/shape.ts`), served by `allShapes`.
+- `prizeCrewsOf` and `boatOfficerName` in `src/orders/boats.ts`; `PrizeBoarded`/`PrizeTaken` carry `men`,
+  `officer`, `boatName`, and the words use them. `hoistOut` refuses another boat while one is on the boat
+  rope (`"rope taken"`).
+- Not done: an unnamed boat ("recall the boat") still means the cutter, even with only the jolly boat away.
+- Golden unchanged. Tests: `test/orders/jolly-boat.test.ts`. Help `boats`; guide `boats.md`, `first-command.md`.
+  Roadmap: a jolly boat of her own in the shipyard.
+
 ### The convoy orders, step 6: a gun to leeward (2026-12-11, convoy-orders worktree)
 
 - `src/orders/signal-gun.ts`: `fireSignalGun(world, to)` sets `GunsState.signalGun` (fired in

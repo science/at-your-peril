@@ -238,7 +238,7 @@ function sightOf(world: World, me: Vessel): Pick<PovFrame, "things" | "reported"
     const rig = named || k?.made?.rig !== undefined;
     const base: SeenThing = {
       id: v.id, kind: "vessel", name: named ? (k ? nameOf(world, k) : v.cls.boat ? `the ${v.ship.name}` : v.ship.name) : k ? nameOf(world, k) : "a strange sail",
-      shape: rig ? v.cls.id : "sail", dx: v.ship.x - at.x, dy: v.ship.y - at.y, heading: v.ship.heading, height: target.height,
+      shape: rig ? v.shape ?? v.cls.id : "sail", dx: v.ship.x - at.x, dy: v.ship.y - at.y, heading: v.ship.heading, height: target.height,
       clarity: s.clarity, air: s.air, hidden: s.hidden, range: judgedRange(world, me, v.id),
     };
     // Her colours: as last read of a strange sail; of one known by name, when they can be read now.
@@ -273,7 +273,7 @@ function ghostOf(world: World, me: Vessel, k: Known): Ghost {
   const here = me === ours(world) ? reckonedOf(world) : { x: me.ship.x, y: me.ship.y };
   const dx = k.last.x - here.x, dy = k.last.y - here.y;
   const v = world.ships.find((x) => x.id === k.id);
-  const shape = k.kind === "mark" ? (world.objects.find((o) => o.id === k.id)?.kind ?? "can") : v && knownByName(world, me, k.id) ? v.cls.id : "sail";
+  const shape = k.kind === "mark" ? (world.objects.find((o) => o.id === k.id)?.kind ?? "can") : v && knownByName(world, me, k.id) ? v.shape ?? v.cls.id : "sail";
   const base = { id: k.id, name: nameOf(world, k), kind: k.kind, shape, dx, dy, ago };
   const { along, across } = spread(k.last.range, ago, k.figure?.speedKn ?? null, k.kind === "mark");
   if (k.kind === "mark" || !k.figure) return { ...base, cx: dx, cy: dy, course: null, along, across };

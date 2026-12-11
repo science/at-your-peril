@@ -538,12 +538,12 @@ ${more("officers.md")}`,
     examples: { orders: ["who has the helm?", "who has the con?", "who has the sails?", "who has the ship?", "what are your intentions?", "master, what are your intentions?", "what do you intend?", "master, what are you about?", "what would you advise?", "master, what would serve?", "what do you recommend?"] },
   },
   {
-    id: "boats", title: "The ship's boats", aliases: ["boat", "cutter", "hoist", "hoisting", "stove", "away", "recall"],
-    summary: "hoist the cutter out and in, send her away under her officer and recall her",
+    id: "boats", title: "The ship's boats", aliases: ["boat", "cutter", "jolly", "hoist", "hoisting", "stove", "away", "recall"],
+    summary: "hoist the cutter or the jolly boat out and in, send her away and recall her",
     guide: "boats.md",
     body: `THE SHIP'S BOATS
 
-Apollo carries six boats on her booms, amidships. Only the first cutter is in use so far.
+In use: the cutter, and the jolly boat if named (slower, one prize crew of three). One at a time.
 
   hoist out the cutter        (or out cutter, get the cutter out, lower the cutter). Six stages,
                               eight minutes for an average crew in a light breeze, then "The
