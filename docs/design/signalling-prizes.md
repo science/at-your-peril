@@ -1,7 +1,7 @@
 # Signalling the prizes, and signals to more ships
 
-**Status:** a plan, for the user's go-ahead and answers (2026-12-11). Nothing in it is built. The
-research is `docs/references/prize-signals.md`.
+**Status:** a plan, revised with the user's answers (2026-12-11, "The user's answers" below); for the
+user's go-ahead. Nothing in it is built. The research is `docs/references/prize-signals.md`.
 
 ## The user's direction (2026-12-11)
 
@@ -57,26 +57,39 @@ research is `docs/references/prize-signals.md`.
   when he has her", "orders for the prize: keep company"), heard while the boat is alongside the ship or
   by hail. Otherwise the standing orders hold.
 
-### PS2. The signals a prize can read
+### PS2. The signals a prize crew knows by heart
 
-Each is a hoist at the sloop's main with the prize's pendant above it (a numbered pendant given each prize
-as she is taken: the first prize "pendant one", the second "pendant two"; "all prizes" is the
-Rendezvous flag above). From the 1796 book, with the meaning written into the prize master's list:
-- **92, heave to:** she heaves to where she is.
-- **66, make sail:** she makes sail and stands on as she lay, or on the course last given.
-- **87 with a compass signal, steer the course:** to the nearest of the 32 points (the signal midshipman
-  says so: "West is the nearest point, sir: the west quarter flag, no pendant").
-- **The same with a number, "for so many miles":** the numeral flags with the "number only" pendant, by
-  the private agreement in her orders; then she heaves to (a course and a distance end hove to unless
-  another order follows).
-- **88, keep in my wake:** she follows the sloop, a cable or two astern, as far as her sail lets her.
-- **102, close:** she makes for the sloop and heaves to within hail.
-- **76 with the port's number, make for port:** she makes sail for the port in her orders (Plymouth,
-  unless the captain named another), and is gone from the action: when out of sight she is "sent in" and
-  counted taken.
-- **96, rejoin:** the prize crew leaves her in the boat when the boat comes for them (a later piece; see
-  Not in this plan).
-- **Annul:** the last signal is withdrawn; she does as she did before it.
+The user's list (2026-12-11): the signals a prize crew would know by heart, written into the prize master's
+orders before he goes. Each is a hoist at the sloop's main under the prize's pendant (PS2a), made from the
+1796 book's flags; what is not in the book is agreed privately in the orders, as captains did for those
+without the book.
+- **Close me** (102): she makes for the sloop and heaves to within hail.
+- **Heave to** (92): she heaves to where she is.
+- **Follow me** (88, keep in my wake): she follows the sloop, a cable or two astern, as far as her sail
+  lets her.
+- **Sail a course and distance** (87 with a compass signal, then a number under the "number only"
+  pendant): she steers the nearest of the 32 points for that many miles, then heaves to. The number after
+  the course is agreed in her orders to mean miles; **with no number, three miles.** The signal midshipman
+  says what he hoists: "West is the nearest point, sir: her pendant, eighty-seven and the west quarter flag,
+  three with the number pendant."
+- **Sail to port** (76 with the port's number): she makes sail for the port and is gone from the action;
+  when out of sight she is "sent in", and counted taken. **With no port named, Plymouth**; Falmouth and
+  Portsmouth may be named. She makes it home: recapture is not modelled (the user; on the roadmap, far
+  down).
+- **Keep distance from a vessel** (agreed in her orders: a private number, the vessel denoted, then the
+  distance under the number pendant): she keeps at least that far from the vessel named, friend or enemy,
+  bearing away from her when nearer and lying to when clear. **With no distance, one mile.** The vessel is
+  denoted by her pendant if she is ours (the sloop, another prize), or else by the compass signal of her
+  bearing from the sloop (the signal midshipman works it out and says so: "The Vigilante bears east-north-
+  east of us, sir: I'll denote her by that").
+- **Annul** (the Annul flag): the last signal is withdrawn; she does as she did before it.
+
+### PS2a. Pendants, out of the captain's sight
+
+Each prize is given a numbered pendant in her orders as she is taken (the first prize "pendant one", the
+second "pendant two"; "all prizes" is the Rendezvous flag above the signal). The captain names her by her
+name; the name becomes her pendant without his seeing it (the user, 2026-12-11). The god view shows which
+pendant each prize carries.
 
 ### PS3. Sequences
 
@@ -94,9 +107,10 @@ She'll heave to at the end of it by her orders."
   midshipman says why: "Her flags blow straight toward us", "She is too far off for my glass".
 - **The answer:** the British jack at her main, for a minute; the signal midshipman reports it ("The
   Marie-Jeanne answers, sir"), and the hoist comes down.
-- **Obeyed** with what a prize crew of five can do: one sail plan at a time, set slowly (ESTIMATE: three
-  times as long as a full crew), and nothing larger than topsails and courses in a merchant brig. She
-  steers by the pilot's code as the cutter does (`navigateTo`).
+- **Obeyed** as her own crew would have sailed her. The level's merchants are chasse-marées, whose
+  complement is six (`src/ship/classes/chasse-maree.ts`): a prize crew of five is near enough her own
+  people, and a lugger's two or three sails need few hands (the user, 2026-12-11). She sets her sail plans
+  at her class's own rate, and steers by the pilot's code as the cutter does (`navigateTo`).
 
 ### PS5. Signals to more ships
 
@@ -111,11 +125,13 @@ orders, sir: she'd not know it."
 ### PS6. The order through the parser
 
 - A new intent `{ kind: "signal-vessel"; to: string | "prizes"; steps: SignalStep[] }`, `SignalStep` one of
-  `heave-to`, `make-sail`, `course` (degrees, or a point, and miles), `wake`, `close`, `port` (a port's
-  name), `annul`. The addressee guard (`addressee.ts`) passes it.
+  `close`, `heave-to`, `follow`, `course` (degrees or a point; miles, three if left out), `port` (a port's
+  name; Plymouth if left out), `keep-from` (a vessel; miles, one if left out), `annul`. The addressee guard
+  (`addressee.ts`) passes it.
 - The lexicon reads the plain forms ("signal the Marie-Jeanne to heave to", "signal the prizes to make
-  for Plymouth", "signal Marie-Jeanne steer 270 for 3 miles then heave to"); Jev and the model read the
-  rest at the re-record: a verb `signal_vessel` and a kind, with its steps in the details.
+  for Plymouth", "signal Marie-Jeanne steer 270 for 3 miles", "signal the Deux Frères to keep two miles
+  from the Vigilante", "signal the prizes to follow me"); Jev and the model read the rest at the
+  re-record: a verb `signal_vessel` and a kind, with its steps in the details.
 
 ### PS7. What shows
 
@@ -126,8 +142,8 @@ signals topic and the player guide's first-command page tell the player what the
 ## Work breakdown
 
 1. PS1 and PS2's model: the prize master (an officer for a taken vessel, like the boat officer), his
-   standing orders, his list, and the duties: hove to, steering a course for a distance, keeping in the
-   wake, closing, making for port (sent in).
+   standing orders, his list, PS2a's pendants, and the duties: hove to, closing, following, steering a
+   course for a distance, making for port (sent in), keeping distance from a vessel.
 2. PS5's general signal: the hoist as an addressee and steps; the lists; the cutter's existing hoists moved
    onto it with the golden check unchanged.
 3. PS4: seen, read, answered, obeyed; the prize crew's slow sail handling.
@@ -136,7 +152,8 @@ signals topic and the player guide's first-command page tell the player what the
 
 ## Not in this plan
 
-- Recapture of a prize by her own people or by a French ship.
+- Recapture of a prize by her own people or by a French ship (the user: assumed not to happen for now; on
+  the roadmap as later realism).
 - The prize crew rejoining (signal 96 and the boat sent to fetch them), and burning or scuttling a prize
   (signal 22).
 - Night and fog signals (guns, lights).
@@ -145,18 +162,27 @@ signals topic and the player guide's first-command page tell the player what the
 
 ## Questions for the user
 
-1. **Distance.** The 1796 book has no signal for a distance. Proposed: the prize master's written orders
-   agree that a number under the "number only" pendant, after a course, means miles. Is that acceptable,
-   or should a distance be left out and the course held until the next signal?
-2. **Ports.** Proposed: Plymouth by default, and Falmouth or Portsmouth if the captain names them, each
-   only as a bearing to steer and "sent in" when out of sight. Recapture on the way is not modelled. Is
-   that enough for now?
-3. **Orders to the prize master.** Proposed: standing orders by default, and the captain may change them
+Two are still open (the user's answers to the rest are below):
+1. **Orders to the prize master.** Proposed: standing orders by default, and the captain may change them
    while the boat is alongside or within hail ("tell Mr Lisle to make for Plymouth"). Wanted now, or the
    standing orders alone at first?
-4. **Pendants.** Proposed: each prize is given a numbered pendant as she is taken, and the player names
-   her by her name; the signal midshipman picks the pendant. Agreed?
-5. **More ships.** Proposed: build the general signal now, with the cutter's and the prizes' lists, and
+2. **More ships.** Proposed: build the general signal now, with the cutter's and the prizes' lists, and
    the full 1796 book for consorts when a level has a King's ship in company. Agreed?
-6. **Five men.** Proposed: a prize crew sets one sail plan at a time, three times slower than her own
-   crew, nothing above topsails and courses. Too harsh, or too kind?
+
+## The user's answers (2026-12-11)
+
+1. **Distance:** yes, the number after a course is agreed in her orders to mean miles; with none given,
+   three miles.
+2. **Ports:** as proposed; the prizes make port without recapture for the game's purposes. Recapture goes on
+   the roadmap as later realism, far down the road.
+3. **Orders to the prize master:** not answered; the proposal stands (standing orders by default, changed
+   while the boat is alongside or within hail).
+4. **Pendants:** yes; the name becomes the agreed pendant automatically, out of the captain's sight.
+5. **More ships:** not answered; the proposal stands (the general signal now, the cutter's and the prizes'
+   lists; consorts with the full book later).
+6. **Five men:** too harsh. The merchants of this era were rigged to need few hands, and these have a crew
+   of about five themselves; a prize crew sails her as her own crew did.
+7. **The signals** (the user's list): close me, heave to, follow me, sail course and distance (three miles
+   if not given), sail to port (a default port), keep distance from a vessel, friend or enemy (one mile if
+   not given). Written into PS2.
+

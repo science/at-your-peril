@@ -335,6 +335,14 @@ grow.
   each attribute's effect is tested on both sides of it.
 - **The full design:** `ships-company.md`, built after milestone 6.
 
+## Later realism (far down the road)
+
+Things the game assumes away for now, to be modelled once the rest is in place:
+- **Prizes recaptured** (the user, 2026-12-11): a prize sent in under a prize crew of five may be retaken
+  on her way, by her own people rising or by an enemy cruiser, as the period's records show often happened
+  (`docs/references/prize-signals.md`, section 2). Today a prize sent to port always arrives
+  (`signalling-prizes.md`).
+
 ## Cross-cutting work
 
 | Thread | What to do | Needed by |
