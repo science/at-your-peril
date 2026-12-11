@@ -186,8 +186,13 @@ officer whose matter it is, when he would know it:
   thirds. Harm done out of sight is told when she is near enough to make out. Never her killed and
   wounded.
 
-An escort strikes when she is beaten (a third of her men down, half a side's guns dismounted, or
-unmanageable), for now; she will come to decide it for herself. "Vigilante has struck her colours,
+An escort's captain decides for himself when to strike, from what his own officers have told him
+of his damage (with the same delays as yours), not from the truth. He starts from the sham fight's
+umpires (a third of his men down, or half a side's guns dismounted) and is moved by his temper: the
+gun-brig's eager captain holds on to about two men in five, the lugger's careful one gives in a
+little sooner, and either gives in sooner once his consort has struck. Disabled, by six feet of
+water in her hold or unmanageable (no wheel and two masts' braces cut), she strikes whatever her
+captain's temper. "Vigilante has struck her colours,
 sir! Cease firing!" Her colours come down, your guns cease firing on her, and she lies to under bare
 poles: she is a prize, taken in the same way as a merchant. Your own ship is never ruled beaten:
 striking is yours, and not an order the game reads.
@@ -279,6 +284,5 @@ with the Admiral's answer. Par is both escorts beaten and one merchant taken.
 - **Men away.** The ten men of the boat and her prize crews are not yet missed at the guns.
 - `status` ends with the count: prizes taken, vessels struck and not yet boarded, escorts
   struck, and the time until the evening fog.
-- **Damage** is being built (`docs/design/real-damage.md`): the French do not yet man their pumps,
-  or strike by their own decision.
+- **Damage** is being built (`docs/design/real-damage.md`): the French do not yet man their pumps.
 - The seed changes the wind and the escorts' characters, but not where the French lie.

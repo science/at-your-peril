@@ -87,6 +87,8 @@ describe("real damage: what is known, and when", () => {
     const w = createFirstCommand(1);
     const brig = w.ships.find((v) => v.id === "vigilante")!;
     rulingsOf(brig).out = { "gun-crews": brig.cls.complement };
+    // She strikes by her captain's decision, from what he has been told (strike.ts).
+    rulingsOf(brig).told = [{ t: 0, items: [{ what: "men", by: "first-lieutenant", after: 0, men: brig.cls.complement }] }];
     const told = stepRulings(w, []);
     const e = told.ours.find((x) => x.type === "RuledBeaten")!;
     expect(describeEvent(e, w)).toBe("First lieutenant: Vigilante has struck her colours, sir! Cease firing!");

@@ -362,3 +362,18 @@ with how long since the last report.
 - Not built: her heel or trim changing short of lying low; her colours coming down is the strike's own report.
   The god view's "told beside truth" is step 7.
 
+### Step 6, striking by decision (2026-12-11)
+
+- `src/orders/strike.ts`, `strikesWhy(world, v)`, takes the place of the umpires' `beatenWhy` in real mode for
+  every vessel but ours (`stepRulings`); our ship is still never beaten by rule.
+- **What he knows:** the findings told aboard her (`Rulings.told`, with damage.ts's delays): the men down by
+  the first lieutenant's words, the guns dismounted. Not the truth in `Rulings.out`.
+- **His resolve** (`resolveOf`): `RESOLVE` by temperament (eager 1.25, careful 0.9, ESTIMATES) times `ALONE`
+  (0.85) when a consort of his nation has struck. It multiplies the umpires' thresholds (`BEATEN_MEN`,
+  `BEATEN_GUNS`), capped at three in five of his men and every gun of a side.
+- **Disabled** (the truth, which nobody aboard can miss): water past `DISABLED_FEET`, or no wheel and two masts'
+  braces cut. She strikes whatever her resolve.
+- Told by the same `RuledBeaten` event and words ("has struck her colours, sir! Cease firing!").
+- Not built: what he sees of our harm, and the odds, moving his resolve; "further firing is needless" (a
+  disabled vessel strikes at once, so there is nothing to say it of). The merchants decide as before.
+

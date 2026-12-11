@@ -16,6 +16,7 @@
  * the umpire's label (roadmap.md, step 7). Every figure marked ESTIMATE is a design figure.
  */
 import { lookAtHer, type SeenOfHer } from "./seen.ts";
+import { strikesWhy } from "./strike.ts";
 import { menAway } from "./parties.ts";
 import { norm180 } from "../core/angles.ts";
 import { bearingTo } from "../core/relative.ts";
@@ -597,7 +598,8 @@ export function stepRulings(world: World, struck: readonly GameEvent[]): { ours:
     // The umpire gathers a broadside's rulings, whose balls strike over some seconds, and reports them together.
     else if (fresh.length) (r.unsaid ??= []).push(...fresh);
     // Real damage: our ship is never ruled beaten; striking is the captain's, and not an order the game reads.
-    const why = r.beaten || (world.damage === "real" && v === world.ships[0]) ? null : beatenWhy(v);
+    // Real damage: our ship is never ruled beaten; any other strikes by her captain's decision (strike.ts).
+    const why = r.beaten ? null : world.damage !== "real" ? beatenWhy(v) : v === world.ships[0] ? null : strikesWhy(world, v);
     if (r.unsaid?.length && (world.t - r.unsaid[0]!.t >= REPORT_S - 1e-9 || why)) {
       const e = rulingsEvent(world, v, r.unsaid);
       const firers = new Set(r.unsaid.map((x) => x.by));

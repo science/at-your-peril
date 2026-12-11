@@ -1045,8 +1045,8 @@ What the French make of you (help colours for the orders):
     east-north-east; she leaves the brig for the fog when an escort strikes.
 
 Prizes: a shot near a merchant may make her strike: a timid master at once, an ordinary one at
-one in two, a stubborn one only when hit; a broadside about her always. An escort strikes when
-ruled beaten, as in the sham fight. Struck, she is yours when your cutter puts five men aboard
+one in two, a stubborn one only when hit; a broadside about her always. An escort strikes by
+her captain's own decision. Struck, she is yours when your cutter puts five men aboard
 her, under your own colours (under French ones he offers to hoist ours). The cutter is lowered
 only once the way is off you; she then lies by her prize until you signal her to the next.
 

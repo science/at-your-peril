@@ -1,0 +1,52 @@
+/**
+ * Real damage, step 6 (real-damage.md, "Striking by decision"): with no umpire, nobody is ruled beaten.
+ * Each captain but ours decides to strike from what he has been told of his own harm (the findings told
+ * aboard her, damage.ts, with their delays), moved by his resolve: his temperament, and his consort struck.
+ * The umpires' thresholds are the starting points. A disabled vessel strikes whatever her captain's
+ * resolve: the water in her past disabled, or unmanageable (no wheel and two
+ * masts' braces cut, which nobody aboard can fail to know).
+ */
+import { BEATEN_GUNS, BEATEN_MEN, BRACED, type Rulings } from "./rulings.ts";
+import { DISABLED_FEET, wellFeet } from "./water.ts";
+import type { Vessel, World } from "./world.ts";
+import type { GunSide } from "../ship/guns.ts";
+
+/** His resolve by temperament: the umpires' thresholds are multiplied by it (ESTIMATES). */
+export const RESOLVE = { eager: 1.25, careful: 0.9 } as const;
+/** His consort has struck: his resolve is this much less (ESTIMATE). */
+export const ALONE = 0.85;
+/** No captain fights on past this share of his men down, nor every gun of a side gone. */
+const MOST_MEN = 0.6;
+
+/** His resolve: his temperament's, less if a consort of his has struck. */
+export function resolveOf(world: World, v: Vessel): number {
+  const temper = v.officer?.kind === "captain" ? RESOLVE[v.officer.temperament] : 1;
+  const nation = v.colours ?? null;
+  const consortStruck = world.ships.some((o) => o !== v && o !== world.ships[0] && !o.cls.boat && !!o.rulings?.beaten && (o.colours ?? null) === nation
+    && (o.cls.armament?.length ?? 0) > 0);
+  return temper * (consortStruck ? ALONE : 1);
+}
+
+/** What he has been told of his own harm: men down, and the guns dismounted. */
+export function toldOf(r: Rulings): { men: number; gunIds: string[] } {
+  const items = (r.told ?? []).flatMap((x) => x.items);
+  const gunIds = items.filter((f) => f.what === "gun" && f.gun).map((f) => f.gun!);
+  return { men: items.filter((f) => f.what === "men").reduce((n, f) => n + (f.men ?? 0), 0), gunIds };
+}
+
+/** Whether, and why, he strikes now: by what he knows and his resolve. Null to fight on. */
+export function strikesWhy(world: World, v: Vessel): NonNullable<Rulings["beaten"]>["why"] | null {
+  const r = v.rulings;
+  if (!r) return null;
+  // Disabled: he knows it, and strikes whatever his resolve.
+  if (v.ship.water && wellFeet(v) >= DISABLED_FEET) return "water";
+  if (r.wheel && new Set(r.cut.map((c) => c.group).filter((g) => BRACED.has(g))).size >= 2) return "unmanageable";
+  const resolve = resolveOf(world, v), told = toldOf(r);
+  if (told.men >= Math.min(MOST_MEN, BEATEN_MEN * resolve) * v.cls.complement) return "men";
+  const arm = v.cls.armament ?? [], perSide = arm.filter((g) => g.side === "starboard").length;
+  if (perSide) {
+    const bySide = (side: GunSide) => told.gunIds.filter((id) => arm.find((g) => g.id === id)?.side === side).length;
+    if (Math.max(bySide("starboard"), bySide("larboard")) >= Math.min(perSide, BEATEN_GUNS * resolve * perSide)) return "guns";
+  }
+  return null;
+}
