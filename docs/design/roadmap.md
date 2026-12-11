@@ -474,7 +474,490 @@ Bugs found in play, written up so a session can take one up without the conversa
 it. Each says what happens, how to see it, where the cause lies, and what "mended" means. When one
 is mended, move its summary to the handoff log and delete it here.
 
-(None open: T3 was built 2026-12-11, `make-for-and-intercept.md`.)
+(T1 to T3 are mended; T3 was built 2026-12-11, `make-for-and-intercept.md`.)
+
+**T4 to T15 come from the repo monitor** and were approved by the user to be written on
+2026-12-11. They are written for the coding sessions that will take them up. Each gives its source,
+the evidence and the reasoning behind it (commits, files, functions), acceptance criteria, and the
+other tickets it depends on. The full evidence is in the report,
+`docs/review/monitor/2026-12-11.md`. T4 to T7 are bugs found by reading the code, not in play: start
+each with a failing test that shows the bug. T8 is the planning documents. T9 to T15 are refactors
+that must not change the game: run `./scripts/test.sh golden save` before and `golden check` after,
+and say in the landing which hashes moved and why. When you take one, mark it taken here, as T1
+was.
+
+### T4. Orders given to another ship act on ours
+
+**Source:** the repo monitor (Claude, through Claude Duet), review of 2026-12-11 over
+fece7dd..fb066c6; report section 3.1.1 (and 3.3.3).
+
+**What is wrong.** Several order handlers and world-step paths act on the player's ship even when
+another ship is meant.
+
+**Evidence.**
+- `issueOrder(world, spec, v)` in `src/orders/orders.ts:93-94` calls `beatToQuarters(world)` and
+  `beatRetreat(world)` without `v`. Both are declared `(world, v: Vessel = ours(world))` in
+  `src/orders/quarters.ts:96,117`. So a quarters order compiled for another ship beats our drum.
+  The handler dates from ab1734e (Quarters Q2, 2026-12-06), before quarters belonged to each ship;
+  people-aboard M2 (30f9e97) gave quarters a ship argument but left this call alone.
+- `stepWorld` in `src/orders/world.ts` calls `followChase(world, me)` for our ship only (line 399);
+  the loop over the other ships never calls it. So a chase order (139dc41, T3) given to another ship
+  never updates its leg.
+- `shiver` and `back` in `src/orders/deck.ts:42,62` take no ship and use `ours(world)`;
+  `possess(world, target, boat)` takes none either.
+- Hull-against-hull contact and separation in `world.ts` are worked for our hull against the rest
+  only, so two other ships can pass through each other.
+- Reasoning: there are 41 parameters of the form `v: Vessel = ours(world)` (most in firing.ts,
+  quarters.ts and guns.ts) and 367 calls to `ours(world)` in `src/`. The pattern began in 61cc58e
+  (C1: many ships in one world) as a bridge. Since other ships gained commanders (add0d50,
+  people-aboard M3), a forgotten argument quietly acts on the player's ship. This is the
+  unfinished M4 of `docs/design/people-aboard.md`.
+
+**Acceptance criteria.**
+- Tests first: a quarters order, a chase order and a deck order given to a non-player ship change
+  nothing aboard ours, and change the right things aboard her.
+- No `= ours(world)` defaults remain in `src/orders`: each function takes its ship explicitly, and
+  the callers pass it.
+- `stepWorld` steps every ship's chase, station and quarters the same way; contact is checked for
+  every pair of hulls.
+- The golden hashes move only where a scenario had another ship give one of these orders; say which.
+
+**Depends on:** nothing. T9 builds on it. T7 is related (the boats' mother ship).
+
+### T5. "Get her under way" can throw for a lug-rigged ship
+
+**Source:** the repo monitor (Claude, through Claude Duet), review of 2026-12-11; report section
+3.1.2.
+
+**What is wrong.** The under-way order assumes a square rig.
+
+**Evidence.**
+- `issueOrder`'s under-way case (`src/orders/orders.ts:311-312`, from ee540d2, under-way U2)
+  checks for a set sail whose id ends in `-topsail` or `-course`. If there is none, it calls
+  `makeSail(crew, ship, v.cls, "topsails", ...)`.
+- The lugger and chasse-marée (e5df090, first command step 5) have presets named "bare poles",
+  "fore lug and mizzen", "reefed lugs", "plain sail" and so on, but no `topsails`.
+  `resolvePreset` in `src/ship/ship.ts:41` throws `unknown sail plan`.
+- So a lugger under her lugs alone (her lug topsails furled) throws when ordered under way. The code
+  path is verified; whether any commander reaches it in play today was not checked.
+- Reasoning: the same square-rig assumption is spread through the code. `"spanker"` and the id-suffix
+  tests are hard-coded in `src/orders/officers.ts` (around 884 and 903), and
+  `src/crew/manoeuvres.ts` branches on the `boat` flag 46 times, so lug-rigged decked classes take
+  the square-rig tacking and wearing phases. The rig's abilities belong on `ShipClass`.
+
+**Acceptance criteria.**
+- Test first: every class in `SHIP_CLASSES`, from bare poles and from its lowest working plan, is
+  ordered under way without throwing and is under command within a set time.
+- The sails that drive her, the plan to get her under way and how she heaves to come from fields on
+  `ShipClass`, not from sail-id suffixes or preset names written into `orders.ts` and
+  `officers.ts`.
+- The square-rig classes behave as before (golden hashes unchanged for them).
+
+**Depends on:** nothing.
+
+### T6. The officers' words and the trial view leak the truth
+
+**Source:** the repo monitor (Claude, through Claude Duet), review of 2026-12-11; report section
+3.1.3.
+
+**What is wrong.** Some words to the captain use true names and true positions that the captain's
+view should not have.
+
+**Evidence.**
+- `objectName` in `src/present/text.ts:534-536` (from 4257cd1, working up W2) falls back to
+  `world.ships.find(...).ship.name`, the true name. It names ships in `CloseQuarters`, `Struck` and
+  penalties. `ContactStarted`, `BoatFouled` and `Fouled` also use true names. By contrast,
+  `vesselName` in the same file goes through `trackedVessel`. So a sail not yet made out can be
+  named.
+- `perceive()` in `src/present/view.ts` gives the beat mark's distance from the true position
+  (around line 147, `Math.hypot(task.mark.x - ship.x, ...)`), and `trialView` gives the next mark's
+  range the same way (around line 337), not from `reckonedOf`.
+- Reasoning: CLAUDE.md says presentation reads the world only through `perceive()`, but `text.ts`
+  has 21 functions taking `World`. Only `test/present/captain-frame.test.ts` proves a frame holds no
+  truth ("is unchanged by anything the ship neither sees nor has seen"). Since the captain's view
+  (CV0 to CV12) and fog for every ship (55b1490), the words to the captain are the other place
+  where truth can reach the player.
+- `tools/viz/src/geometry.ts:89` imports runtime code from `src/ship/outline.ts`, against the
+  tools' rule (Frame types and pure core helpers only). `test/architecture.test.ts` does not look
+  at `tools/`.
+
+**Acceptance criteria.**
+- Tests first: in thick weather, a strange sail at close quarters, struck or fouled is described
+  without her true name until she is known by name.
+- A test in the manner of `captain-frame.test.ts`: moving or renaming a ship that ours has neither
+  seen nor been told of changes no event words and no `perceive()` field.
+- Ranges to marks in `perceive()` and `trialView` come from the reckoned position (exact on a
+  clear day, so the trials do not change in clear weather).
+- `test/architecture.test.ts` covers `tools/**`: only `import type` from `src`, apart from
+  `src/core`. `geometry.ts` takes the outline from the frame or from core.
+
+**Depends on:** nothing. Related: T10 (typed events make it easier to find every event that names
+a ship).
+
+### T7. Two towing models
+
+**Source:** the repo monitor (Claude, through Claude Duet), review of 2026-12-11; report section
+3.1.4.
+
+**What is wrong.** A boat in tow and a ship in tow follow different physics, kept in different
+state.
+
+**Evidence.**
+- 5596ec4 and 88bab24 (first-command worktree, 2026-12-10) added the "in-tow" duty: with her last
+  prize crew gone, the empty cutter is held a painter's length astern of the prize, on its heading
+  and speed (`takeInTow` and `holdInTow` in `src/orders/boat-officer.ts:436-475`, state
+  `o.towedBy`). Their comment says "until towing is built (towing.md)".
+- 5699ee9 (fog-sight worktree, 2026-12-11) built towing: a damped-spring hawser in
+  `src/orders/tow.ts`, state `world.tows`, stepped by `stepTows`.
+- Reasoning: the stand-in was written in one worktree to wait for the other, and nobody moved it
+  over once the second landed. The comment in `boat-officer.ts` (around lines 58 and 441) is now
+  false.
+
+**Acceptance criteria.**
+- The boat taken in tow by a prize uses a `tow.ts` hawser (its length the painter's, from
+  `TOW_PAINTER`).
+- `holdInTow`, `o.towedBy` and the stand-in comment are gone; status still says where the cutter
+  is and that she cannot be recalled.
+- `test/cli/first-command-demo.test.ts` and `first-command-real.test.ts` still play to par.
+
+**Depends on:** nothing. Related: T4 (boats belonging to a mother ship).
+
+### T8. The planning documents describe the game of 2026-12-03
+
+**Source:** the repo monitor (Claude, through Claude Duet), review of 2026-12-11; report sections
+4 and 5.
+
+**What is wrong.** The documents sessions read first disagree with the code and with each other.
+
+**Evidence.**
+- `roadmap.md`: line 24 says "Status: proposed (2026-12-03)". "Where the game stands" says "215
+  tests" and "Tactical layer … Not started". Milestone 2's nine steps are all built or replaced
+  (report section 1 has a table, step by step). "Decisions needed" lists choices already made (the
+  first command's classes and nation, boarding, Jev access). "Immediate next actions" names
+  `milestone-2-two-ships-and-the-gun.md`, which was never written. Milestone 2 was retargeted in
+  80082f2 (2026-12-09), but these sections were not updated.
+- CLAUDE.md repeats several of these: the overview's "Next is working up", "Start here" calling
+  `working-up.md` the current work, "After that: milestone 2 … settle the enemy's class",
+  "Credentials: none are needed", gunnery as "being built", people-aboard M3 "comes with D9" (built
+  in add0d50), and the opposing captain "waiting on the labels" (labelled: 328 of 364 agree). It
+  names `docs/review/captain-labels.txt` (not in the tree), `coord land` (not in the repo) and a
+  `DecisionProvider` interface (never in `src/`; the seams are `CaptainMind` in
+  `src/command/captain-mind.ts` and `Providers`). It is 541 lines and was edited in 206 of 470
+  commits.
+- `docs/design/README.md` (last edited in 3cd1fbb) indexes 18 of 57 plans, with at least eight
+  wrong statuses. Nine plans' own status lines disagree with their "As built" sections (listed in
+  report section 4).
+- CLAUDE.md lists six bugs as "found and not yet mended", but none is a ticket.
+- Reasoning: sessions plan from CLAUDE.md and the roadmap. When those describe 2026-12-03, a
+  session can redo or contradict built work.
+
+**Acceptance criteria.**
+- Milestone 2 in `roadmap.md` is the first command and its phases, with the old steps 2.1 to 2.9
+  marked built or replaced. This is the user's decision: propose the text and land it only with
+  their go-ahead.
+- "Where the game stands", "Decisions needed", "Risks" and "Immediate next actions" are true at the
+  commit that changes them.
+- CLAUDE.md "State and next" has one line per area, pointing at its `handoff.md` entry, and no
+  stale statement from the list above. CLAUDE.md names no file or interface that does not exist.
+- `docs/design/README.md` lists every plan in `docs/design/` with a status that matches the plan's
+  own status line, and each plan's status line matches its body.
+- The six "found and not yet mended" bugs are written up as tickets in this section, in the T1
+  format.
+
+**Depends on:** nothing. It should list T4 to T15 among the open work.
+
+### T9. One order registry, carried out in the orders layer
+
+**Source:** the repo monitor (Claude, through Claude Duet), review of 2026-12-11; report sections
+3.3.1 and 3.3.3.
+
+**What is wrong.** Orders are read and carried out in two ways, and adding one order touches about
+13 files.
+
+**Evidence.**
+- Orders on deck (`DeckIntent`, fe35533, "every order understood" O3) are read by
+  `src/command/deck-lexicon.ts`. `readDeck` is a chain of `includes` tests, and `parseClause` runs
+  it before any lexicon frame, so deck orders skip the frames' exact, partial and clarify statuses.
+  They are carried out from the CLI layer, in `src/cli/deck.ts` (around 456-520, e.g. `towAnswer`
+  and `chasersAnswer`). Order-book orders go through `src/orders/compile.ts` and `issueOrder`.
+- Which side an author picks is chance. Towing (5699ee9) went into the deck lexicon and touched 13
+  source files. Intercept (139dc41) went into the frames and touched 12.
+- The split has already caused a bug. The hand-kept `DECK_KINDS` list lacked chasers (2f3c645,
+  0f0ee04) and tow (5699ee9), so those orders never reached the deck from the session until 3a36aa3
+  rebuilt the list as a `Record`.
+- `test/orders/chasers.test.ts:17` has to import `src/cli/deck.ts` to test an order.
+- `issueOrder` (211 lines, `src/orders/orders.ts:50`) keeps two hand-written lists of orders that
+  leave the helm and sails alone (around lines 56 and 67). They already differ: back-sails is in
+  only one.
+- Switches on the order kind are spread over at least 8 files (view.ts `describeOrder`, text.ts,
+  session.ts `acknowledge`, orders.ts, reply.ts, compile.ts, world.ts, command/model.ts).
+
+**Acceptance criteria.**
+- Each order kind is defined once: its intent, its lexicon frame (the deck readers folded into
+  frames), its execution in `src/orders`, its words (describe, acknowledge, answer) and its help
+  topic.
+- compile.ts, reply.ts, view.ts, session.ts and text.ts take what they need from the registry, so
+  a missing entry is a type error.
+- Nothing in `src/cli` changes the world for an order. Tests of an order import no CLI module.
+- `issueOrder`'s two lists are one property of each kind.
+- `test/command/coverage.test.ts` and the commands fixture pass unchanged; golden hashes unchanged.
+- A short note in `command-system.md` says how to add an order (the files it now takes, which
+  should be two or three).
+
+**Depends on:** T4 (handlers take their ship explicitly). T15 builds on it.
+
+### T10. Typed events
+
+**Source:** the repo monitor (Claude, through Claude Duet), review of 2026-12-11; report section
+3.3.2.
+
+**What is wrong.** Event types are plain strings, so a missing speaker or missing words cannot be
+caught.
+
+**Evidence.**
+- `GameEvent.type: string` with `data: Record<string, unknown>` (`src/orders/types.ts:155`, from
+  f5d6447, milestone 1.9).
+- Three tables keyed by that string are kept in step by hand: `eventWords` in
+  `src/present/text.ts` (233 `case` labels), `EVENT_SPEAKERS` in `src/present/speaker.ts:46`
+  (1b09626) and `ROUTINE_EVENTS` in `src/orders/world.ts:788` (ebca372).
+- Events are created three ways: string literals, `ev(w, "MerchantStruck", ...)` in
+  `src/orders/convoy.ts`, and a lookup record (`TYPE` in `src/orders/guns.ts`). Even grep cannot
+  list every event type reliably.
+- Reasoning: this is the same kind of fault as `DECK_KINDS` in T9. Only the crew's events have a
+  typed union (`src/crew/events.ts`), and that pattern can be followed.
+
+**Acceptance criteria.**
+- One registry or union of event types, each with its data shape, significance, speaker and routine
+  flag.
+- `EVENT_SPEAKERS` and `ROUTINE_EVENTS` become `Record<EventType, ...>`, and the words switch is
+  checked for exhaustiveness, so a new event without words or speaker fails the type check.
+- Golden hashes unchanged.
+
+**Depends on:** nothing. Helps T6 and T15.
+
+### T11. No runtime import cycles
+
+**Source:** the repo monitor (Claude, through Claude Duet), review of 2026-12-11; report section
+3.1.5.
+
+**What is wrong.** 52 modules of `src/orders` and `src/exercise` form one runtime import cycle,
+and it has already caused a load-order bug.
+
+**Evidence.**
+- Following non-type imports, 52 modules form one strongly connected group: nearly every
+  `src/orders` module plus `src/exercise` board, letters, orders, par and trials.
+- b16d6dd (2026-12-10) worked around a constant read as `undefined` at load, because `signals.ts`
+  and `midshipman.ts` import each other through `boat-officer.ts` (the comment at
+  `src/orders/midshipman.ts:72`).
+- The edges from orders to exercise are few. `lieutenant.ts` imports `bearingFrom` (an alias of
+  `bearingTo`), `stationPoint` and `distanceWords` from `exercise/orders.ts`, and `world.ts` imports
+  board and exercise to step them.
+- Reasoning: `test/architecture.test.ts` allows any import within a rank, so nothing stops the
+  cycle growing.
+
+**Acceptance criteria.**
+- The geometry and wording helpers move down (core, or a present-layer words module; see T12).
+- Exercise registers its per-step hooks with the world when the world is created, instead of
+  `world.ts` importing it.
+- The signals, boat-officer and midshipman loop is split. The workaround in `midshipman.ts` can go,
+  and its comment with it.
+- An architecture test fails on any runtime import cycle in `src/` (type-only imports allowed).
+- Golden hashes unchanged.
+
+**Depends on:** works best with T12 (the helpers' new home). Related: T13 (`watchHoist` in
+`signals.ts`).
+
+### T12. One set of units, thresholds and phrasing helpers
+
+**Source:** the repo monitor (Claude, through Claude Duet), review of 2026-12-11; report sections
+3.2.1 and 3.2.2.
+
+**What is wrong.** The same judgement or unit is written in several places, with different values,
+so the officers can disagree with each other.
+
+**Evidence.**
+- **No way on her:**
+  - `NO_WAY = 0.25` m/s and `BECALMED = 0.514444` (a knot written out) in `src/orders/officers.ts`
+    (a97ef33), while `orders.ts` uses `CALM = KNOT`;
+  - `LYING_STILL_KN = 0.5` (62dfe47) and `HELM_AMIDSHIPS_KN = 0.5` in `src/crew/master.ts`
+    (a6388f1);
+  - in `src/orders/boat-officer.ts` (0848654), `HEAVE_SPEED = 1.5` is m/s and `WAY_OFF = 1.5` is
+    knots: the same number in two units.
+- **Stalled:** judged by different rules in `orders.ts` (around 535-540, with
+  `closeHauledTwa - 5`) and `officers.ts` (around 868-887, with its own `IRONS_MARGIN = 5`).
+- **Hail range:** one cable as `HAIL` (boat-officer.ts) and `MUSKET_SHOT` (convoy.ts); a cable and
+  a half as `HAIL` (prizes.ts) and `PLAIN_RANGE` (merchant-master.ts, d73b772), with convoy.ts
+  copying the value rather than importing it.
+- **The wind-to-sail-plan ladder** appears in `routines.ts` and `judgement.ts` with different
+  fallbacks.
+- **Units:**
+  - `185.2` in about 10 places, `0.9144` in 6, `1852` in 3;
+  - local `CABLE` and `MILE` in `exercise/orders.ts`, `board.ts` and `trials.ts`;
+  - `POINT = 11.25` in boat-officer.ts although core exports `POINT`;
+  - `const RAD` in 6 files although core has `toRad`;
+  - 57 inline `Math.hypot` ranges instead of `rangeTo`;
+  - core exports two different `relativeBearing` functions (`core/angles.ts:52`,
+    `core/relative.ts:27`).
+- **Phrasing:** number words are written 9 times with different ranges (to twenty, ten, eight,
+  six), so one message can say "eleven" and the next "11". "a, b and c" joining appears about 14
+  times, and capitalising a first letter is in about 16 files.
+- Reasoning: CLAUDE.md's DRY section names unit conversion and geometry as concerns to keep in one
+  place. Each copy was written by a separate session that did not find the last.
+
+**Acceptance criteria.**
+- `YARD` and the other units live in `src/core/units.ts`, and the local copies are gone.
+- One crew-level module of named seamanship thresholds, each name carrying its unit (`_MS`, `_KN`),
+  used by officers, master, boat officer, convoy and prizes.
+- One words module (`countWords`, `andList`, `orList`, `capitalise`), used everywhere the copies
+  were.
+- One `relativeBearing`; the other renamed for what it does.
+- An architecture-test rule fails on the literals `185.2` and `0.9144` and on local number-word
+  arrays in `src/`.
+- Golden hashes move only where a threshold is unified. Name each change and the behaviour it
+  alters.
+
+**Depends on:** nothing. T11 and T13 use its new homes.
+
+### T13. Shared solvers: intercept, hoist watching, steering for a point
+
+**Source:** the repo monitor (Claude, through Claude Duet), review of 2026-12-11; report sections
+3.2.3 and 3.2.4.
+
+**What is wrong.** The same problems are solved separately in several modules.
+
+**Evidence.**
+- **Three intercept solvers:** `intercept()` in `src/orders/routines.ts:141` (a886967, the opposing
+  captain's D9 work, an approximation); `interceptOf()` in `src/exercise/ways.ts:61` (159ccb5, an
+  inline quadratic); and the shared `interceptTime()` in `src/core/relative.ts:73` (d0778ca, T3),
+  used only by `chase.ts`.
+- **Noticing and reading a flag hoist** is written five times:
+  - three near-identical blocks in `commandBoat` (`src/orders/boat-officer.ts`, around 641-683),
+    for the possess signal, the recall and the interrogative;
+  - once in `src/orders/prizes.ts` (around 289);
+  - once in `src/orders/midshipman.ts` (around 102-110).
+
+  The flag-streaming geometry is in both `signals.ts` (around 231-236) and `midshipman.ts` (around
+  186-191). One reads the wind with `currentWind(world.wind)`, the other with `envOf(world)`.
+- **Steering for a point**, or close-hauled when she cannot lie it, is re-solved in
+  `boat-officer.ts` (`steerFor`), `src/crew/alongside.ts`, `src/crew/station.ts` and `routines.ts`.
+  `src/crew/pilot.ts` already routes to windward. Whether their behaviours match exactly was not
+  checked.
+- Reasoning: each was written by a different plan's session (D9, the smart way, T3; the boat ahead,
+  the prizes, the midshipman). None found the earlier copy.
+
+**Acceptance criteria.**
+- `interceptTime` (or a thin wrapper over it) is the only intercept solver. The opposing captain's
+  and the smart way's results are compared before and after; any change is explained.
+- One `watchHoist` helper and one flag-streaming function in `signals.ts`, reading the wind through
+  `envOf`, used by all five places.
+- One steer-for-a-point helper for the cases whose behaviour matches. Where it does not match, a
+  comment says why the case is kept apart.
+- Golden hashes unchanged, or each move explained.
+
+**Depends on:** T12 (shared units and thresholds). Related: T11.
+
+### T14. Shared test and script harnesses
+
+**Source:** the repo monitor (Claude, through Claude Duet), review of 2026-12-11; report sections
+3.2.6 and 3.4.
+
+**What is wrong.** Test and script helpers are copied and have drifted. Some tests are fragile
+on a loaded machine, and one large fixture is checked by nothing.
+
+**Evidence.**
+- **The REPL helpers** `say`, `until` and `has` are rewritten in about 37 files under `test/cli`
+  (e.g. `demo.test.ts:17-26`, `trial.test.ts:11-19`, `sham-fight-demo.test.ts:16-24`). The copies
+  differ: return types, looping by commands or by game minutes, limits of 12, 40 or 60.
+  `startLevel(name, { seed, autoPause: "off", station: null, save: null, replay: null })` is
+  written out 19 times.
+- **Split pairs:**
+  - `match-seeds-a.test.ts` and `match-seeds-b.test.ts` are one file split by seed list. They keep
+    describe-level counters that a later test depends on, and both claim the coded Apollo "never
+    loses", though `captain-by-the-labels.md` V5 says it loses about one fight in forty.
+  - `first-command-demo`, `-real` and `-strategies` share their opening word for word.
+- **Pinned numbers:** fab1224 edited 16 test files to change "ten minutes" to "six minutes".
+  12910ba moved tests to other seeds because a spar carried away. `escort-signals.test.ts:45`
+  (974d4a3) asserts a constant's value.
+- **Wall-clock assertions:** `test/orders/judgement.test.ts:75-77` (under 20 ms) and
+  `test/contact/contact.test.ts:124-128`. Fixed sleeps in `test/cli/viz-server.test.ts` (around
+  146 and 234).
+- **Scripts:**
+  - frame hashing is implemented four times (`scripts/golden.ts`, `scripts/bench.ts`,
+    `test/cli/record.test.ts`, `test/cli/play.test.ts`);
+  - `seedsOf` exists twice with different defaults (`src/cli/match.ts`, `scripts/ways.ts`), and
+    `scripts/keeper-bench.ts` splits `--seeds` on commas only, so `--seeds 1-8` gives `[NaN]`;
+  - `scripts/test.sh` lacks `balance` in its usage and no-verdict list, and has no deck-bench entry.
+- **The captain corpus:** no test reads `test/fixtures/captain/situations.jsonl` (916K, last
+  regenerated in 30161a4 on 2026-12-08), though CLAUDE.md says it is regenerated whenever the game
+  changes.
+- **The isolation guard** in `test/support/shared.ts` protects only APOLLO and CUTTER, not the
+  five newer classes.
+- **No direct tests:** the newest step functions are reached only through long world runs (no test
+  imports `src/orders/chase.ts`; `damage.ts`, `seen.ts`, `strike.ts`, `stepTows`, `stepPrizes`).
+
+**Acceptance criteria.**
+- `test/cli/support.ts` with `say`, `until` (by commands and by minutes), `has` and a
+  `startedLevel(name, opts)` helper, used by every `test/cli` file that had a copy.
+- The match seeds in one parameterised file with no shared counters, the claim about losses matching
+  V5. The first-command demos table-driven over `damage`.
+- No test asserts on wall-clock time unless it is gated like the benches. Sleeps are replaced by
+  waiting on the event.
+- `scripts/support.ts` with `seedsOf`, an argument helper and one frame hash, used by the scripts and
+  tests above. `keeper-bench --seeds 1-8` works, and `test.sh` lists `balance` and the deck bench.
+- A cheap test fails when `situations.jsonl` no longer matches the game, for instance by recording
+  the game hash it was generated from.
+- The isolation guard covers every class in `SHIP_CLASSES`.
+- Direct unit tests for `chase.ts` (`meetingPoint`, `quarryOf`), `damage.ts`, `seen.ts`
+  (`lookAtHer`), `strike.ts`, `stepTows` and `hawserStrength`, and `prizeWords`.
+
+**Depends on:** nothing. Do it before T9 and T15, which will move many of these tests.
+
+### T15. Split the hub files by feature
+
+**Source:** the repo monitor (Claude, through Claude Duet), review of 2026-12-11; report sections
+3.1.6 and 3.3.4.
+
+**What is wrong.** A few files are edited by nearly every feature, which slows parallel worktrees,
+and the help drifts from the code.
+
+**Evidence.**
+- Commits touching each file:
+  - `src/cli/help.ts` 139: one array of 34 topics, about 1350 lines;
+  - `src/present/text.ts` 121;
+  - `src/cli/session.ts` 88;
+  - `src/inspect/frame.ts` 81: each feature adds a field to a 150-line `ShipFrame` and a builder.
+- Of the 223 commits that touch any of the presentation hubs (help, text, session, frame, speaker,
+  cli/deck, view), 93 touch three or more.
+- The help repeats figures that live in constants. Towing's help says "200 m", "a cable and a
+  half" and "ten minutes", which are `TOW_LENGTH`, `PASS_RANGE` and `PASS_S` in
+  `src/orders/tow.ts`. The help test cannot catch the drift.
+- `session.ts` has two parallel command ladders, `isCommand` and `sessionCommand` (both from
+  f1d96cc), that must agree. `SESSION_COMMANDS` (from a3c02b4) still lists shiver, spill, fill,
+  back, grapple, boarders, cast, beat, clear and secure, which are deck orders now; the list also
+  feeds slip correction and the help test.
+- Exports with no caller anywhere in src, test, tools or scripts:
+  - `BELAY_KEYS` (belay.ts, f6312cb);
+  - `codedStrategy`, `engagedSide`, `rangeOf` (captain-rules.ts and captain.ts, a886967);
+  - `chasePortOf` (chasers.ts);
+  - `NATIONS` (colours.ts, b598a6a);
+  - `prizeByPendant` (prizes.ts);
+  - `clewUpTime`, `spillTime` (sail-handling.ts);
+  - `generateLadders` (sail-table.ts).
+
+**Acceptance criteria.**
+- Help topics in their own modules with an index. Figures that come from code constants are
+  interpolated, not written out. `npx tsx src/cli/help.ts --write` produces the same
+  `docs/player/commands.md` apart from those figures.
+- The god-view frame is built from per-domain contributors that `snapshot()` composes. Frame hashes
+  are unchanged.
+- One session command table (matcher, handler, documented words) replaces `isCommand`,
+  `sessionCommand` and `SESSION_COMMANDS`. The stale deck words are gone from it, and
+  `test/cli/help.test.ts` still passes.
+- The dead exports are removed.
+- Golden hashes unchanged.
+
+**Depends on:** T9 (the order registry supplies each order's help and words) and T10 (event words
+by type). Do T14 first.
 
 ## Decisions needed
 
