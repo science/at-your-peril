@@ -22,6 +22,19 @@ settled questions.
   of three suits of each is question 5.
 - **Hove to, the work aloft goes a fifth quicker, not twice as fast** (the research's estimate: no
   source measures it; the user guessed twice). Question 4.
+## 2026-12-10 (the deck drawn, overnight: choices made for the user's review)
+
+- **The deck page may draw richly, but only from the frame** (`the-deck-drawn.md`). The sea, the
+  ship, her people, the wakes and the sounds are the page's alone: they read the captain's frame
+  and the ship's shape, never draw from the world's chance, and change nothing in the game. The
+  game's side gains only what the picture needs to be true (the guns at their ports, her boats, her
+  nation and colours). The page's sea does not move the ship; her motion stays the game's.
+- **Play wins over the period where they conflict on deck.** The hammock nettings are left off the
+  after quarterdeck and the captain's place is held well inboard, because drawn true they hid the
+  sea abeam from his eye. Two men are drawn at each gun, not the full crew. Both are in the
+  questions file for the user to overrule.
+- **"A green-screen type ocean" read as the cinematic grey-green sea**, not a chroma key; asked back
+  in `docs/review/captains-view-questions.md`.
 
 ## 2026-12-10 (real damage and the private signal: the user's answers)
 

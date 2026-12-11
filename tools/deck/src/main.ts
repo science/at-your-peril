@@ -12,12 +12,19 @@ import { fogDensity, horizonDip, lowerGlass, offsetToScene, raiseGlass, relative
 import { buildShip, type RigState, type SailLook, type ShipModel } from "./ship3d.ts";
 import { buildSea, SUN } from "./sea.ts";
 import { buildFogWall } from "./fog.ts";
-import { buildGhost, buildMark, buildShot, buildSplash, splashAt, type Fadeable } from "./things.ts";
+import { buildGhost, buildShot, buildSplash, splashAt, type Fadeable } from "./things.ts";
 import { compassPoint, slateLines, clockLine, shownIn, gunsOut, WORDS_FILTERS, type WordsFilter } from "./words.ts";
 import { rangeWords } from "../../../src/core/distance.ts";
 import type { ChartFrame } from "../../../src/present/chart-frame.ts";
 import { ChartPage } from "./chart-view.ts";
-import { STATIONS, nextStation, stationForKey, weatherSide } from "./stations.ts";
+import { STATIONS, nextStation, stationAt, stationForKey, weatherSide } from "./stations.ts";
+import { buildCrew, type Crew } from "./figures.ts";
+import { asideOf, dwellStep } from "./crew.ts";
+import { BowMesh, Track, WakeMesh, wakeMaterial } from "./wake.ts";
+import { DeckSound } from "./sound.ts";
+import { WHEEL, wheelChoice } from "./wheel.ts";
+import { bodyToScene } from "./geometry.ts";
+import { buildMarkModel, floatOn } from "./marks3d.ts";
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const RAD = Math.PI / 180;
@@ -56,7 +63,7 @@ const fogColour = new THREE.Color(0xbac8d1);
 const feed = createFeed();
 let shapes: Record<string, ShipShape> = {};
 let own: ShipModel | null = null;
-const vessels = new Map<string, { model: ShipModel; shape: string; scale: number }>();
+const vessels = new Map<string, { model: ShipModel; shape: string; scale: number; bow: BowMesh }>();
 const marks = new Map<string, { model: Fadeable; shape: string }>();
 const ghosts = new Map<string, ReturnType<typeof buildGhost>>();
 const shots: THREE.Mesh[] = [], splashes: THREE.Mesh[] = [];
@@ -65,6 +72,19 @@ let connected = false, renders = 0, framesIn = 0;
 let ws: WebSocket | null = null;
 /** Where the ship has run through the water since the page opened (m east, m north): for the waves' phase only. */
 let run = { east: 0, north: 0, t: -1 };
+
+/** Her people, the wakes (ours and each vessel's, kept in the water), and the deck's sounds (the-deck-drawn.md). */
+let crew: Crew | null = null;
+let dwell = { gaze: 0, held: 0 };
+/** The captain's eye last drawn, in her body axes (x forward, y starboard). */
+let eyeAt = { x: 0, y: 0 };
+let lastWall = 0;
+const wakeMat = wakeMaterial();
+let ownWake: { track: Track; mesh: WakeMesh } | null = null;
+let ownBow: BowMesh | null = null;
+const wakes = new Map<string, { track: Track; mesh: WakeMesh }>();
+const sound = new DeckSound();
+let lastShot: PovFrame["shot"] = [];
 
 // --- Looking -----------------------------------------------------------------------------------
 const look = { yaw: 0, pitch: -2, glass: false, eyePitch: -2, station: 0, ribbon: true, names: true };
@@ -78,18 +98,9 @@ let relevel = false;
 let stationChosen = false;
 
 function stationPoint(shape: ShipShape, frame: PovFrame): THREE.Vector3 {
-  const L = shape.hull.lwl, B = shape.hull.beam;
-  const qd = frame.own.eye;
-  // The quarterdeck: abaft the aftmost mast, between it and the taffrail.
-  const aftMast = Math.min(...shape.masts.map((m) => m.x));
-  const quarterdeck = Math.max(-0.44 * L, Math.min(-0.36 * L, aftMast - 0.12 * L));
-  switch (look.station) {
-    // Local z is to starboard (ship3d.ts).
-    case 0: return new THREE.Vector3(quarterdeck, qd, -0.3 * B);
-    case 2: return new THREE.Vector3(-0.47 * L, qd, 0);
-    case 3: return new THREE.Vector3(0.37 * L, (shape.hull.raised?.deck ?? shape.hull.deck) + 1.7, 0.15 * B);
-    default: return new THREE.Vector3(quarterdeck, qd, 0.3 * B);
-  }
+  // Body axes to the ship's local: x forward, y up, z starboard (ship3d.ts).
+  const p = stationAt(shape, look.station, frame.own.eye);
+  return new THREE.Vector3(p.x, p.z, p.y);
 }
 
 // --- The game's messages -----------------------------------------------------------------------
@@ -107,6 +118,12 @@ function connect(): void {
       // He comes on deck on the weather side of the quarterdeck.
       if (!stationChosen) { look.station = weatherSide(frame.wind.apparentAngle); stationChosen = true; }
       feed.push(frame, msg.rate as number, msg.paused as boolean);
+      // A ball newly in flight is a gun fired where it first appears: heard when its sound has crossed the water.
+      for (const sh of frame.shot) {
+        if (lastShot.some((p) => Math.hypot(p.dx - sh.dx, p.dy - sh.dy) < 600)) continue;
+        sound.gun(`${Math.round(frame.t)}:${Math.round(sh.dx / 25)}:${Math.round(sh.dy / 25)}`, Math.hypot(sh.dx, sh.dy), (msg.rate as number) || 1);
+      }
+      lastShot = frame.shot;
     }
     else if (msg.type === "log") {
       // On connecting the server tells the page everything said so far: it replaces what the page had.
@@ -169,11 +186,14 @@ function buildWordsTabs(): void {
 }
 
 function clearWorld(): void {
-  for (const v of vessels.values()) { scene.remove(v.model.root); v.model.dispose(); }
+  for (const v of vessels.values()) { scene.remove(v.model.root); v.model.dispose(); v.bow.dispose(); }
   for (const m of marks.values()) { scene.remove(m.model.root); m.model.dispose(); }
   for (const g of ghosts.values()) scene.remove(g.root);
   vessels.clear(); marks.clear(); ghosts.clear();
-  if (own) { scene.remove(own.root); own.dispose(); own = null; }
+  if (own) { scene.remove(own.root); own.dispose(); own = null; ownBow?.dispose(); ownBow = null; }
+  if (crew) { crew.dispose(); crew = null; }
+  for (const w of [...wakes.values(), ...(ownWake ? [ownWake] : [])]) { scene.remove(w.mesh.mesh); w.mesh.dispose(); }
+  wakes.clear(); ownWake = null;
   run = { east: 0, north: 0, t: -1 };
 }
 
@@ -182,8 +202,13 @@ function drawFrame(f: PovFrame, wall: number): void {
   const shape = shapes[f.own.shape];
   if (!shape) return;
   if (!own || own.shape.id !== shape.id) {
-    if (own) { scene.remove(own.root); own.dispose(); }
+    if (own) { scene.remove(own.root); own.dispose(); ownBow?.dispose(); }
+    if (crew) crew.dispose();
     own = buildShip(shape, { own: true });
+    ownBow = new BowMesh(wakeMat, shape.hull.outline, shape.hull.lwl);
+    own.root.add(ownBow.mesh);
+    crew = buildCrew(shape, { shadows: true });
+    own.root.add(crew.root);
     scene.add(own.root);
   }
   // The air: clear haze or fog, from how far one can see round her.
@@ -194,6 +219,8 @@ function drawFrame(f: PovFrame, wall: number): void {
   (scene.fog as THREE.FogExp2).density = fogDensity(seen);
   sea.colour(fogColour, new THREE.Color(0x4f7fae).lerp(new THREE.Color(0xb9bfc2), fogginess), new THREE.Color(0x1b4541).lerp(new THREE.Color(0x4b5a5c), fogginess), fogginess);
   sea.fog(fogColour, fogDensity(seen));
+  wakeMat.uniforms.uFogColour!.value.copy(fogColour);
+  wakeMat.uniforms.uFogDensity!.value = fogDensity(seen);
   renderer.setClearColor(fogColour);
   fogWall.update(f.seeTo, Math.max(...f.seeTo), fogColour);
 
@@ -205,6 +232,13 @@ function drawFrame(f: PovFrame, wall: number): void {
   }
   run.t = f.t;
   sea.update(f.t, f.sea.waveHeight, f.sea.period, f.sea.from, run.east, run.north, f.wind.force);
+  // Her wake, laid in the water from her stern.
+  if (!ownWake) { ownWake = { track: new Track(), mesh: new WakeMesh(wakeMat) }; scene.add(ownWake.mesh.mesh); }
+  const water = { x: run.east, z: -run.north };
+  const stern = bodyToScene(-shape.hull.lwl / 2, 0, 0, yawOf(f.own.heading));
+  ownWake.track.add(stern[0] + water.x, stern[2] + water.z, f.t);
+  ownBow?.update(f.own.speed);
+  ownWake.mesh.update(ownWake.track, { x: stern[0] + water.x, z: stern[2] + water.z }, shape.hull.beam, f.t, water, waterLine);
 
   // Her own ship, from her heading, heel and roll, and her pitch (bow up turns her body's forward x toward y).
   own.root.rotation.set((f.own.heel + f.own.roll) * RAD, yawOf(f.own.heading), (f.own.pitch ?? 0) * RAD);
@@ -213,12 +247,23 @@ function drawFrame(f: PovFrame, wall: number): void {
   own.root.updateMatrixWorld(true);
 
   // The eye: at its station, looking where the captain looks, the glass swaying with her.
-  const eye = own.root.localToWorld(stationPoint(shape, f));
+  const station = stationPoint(shape, f);
+  const eye = own.root.localToWorld(station.clone());
   camera.position.copy(eye);
+  // Her people: anyone in the captain's way steps aside once his eye has rested a moment.
+  const dt = Math.max(0, Math.min(1, wall - lastWall));
+  lastWall = wall;
+  dwell = dwellStep(dwell, look.yaw, dt);
+  eyeAt = { x: station.x, y: station.z };
+  crew?.update({
+    weather: f.wind.apparentAngle >= 0 ? 1 : -1, quarters: !!f.told.quarters, time: wall, dt,
+    eye: { x: station.x, y: station.z }, gaze: look.yaw, held: dwell.held, onDeck: f.captain?.at !== "below",
+  });
   // Gone to another station with the glass up: level it again on the horizon from the new height of eye.
   if (relevel) { look.pitch = -horizonDip(eye.y); relevel = false; }
   // The left button held with the glass up steadies it for a while (swayFactor), until the arms tire.
-  steady = steadyStep(steady, buttonDown && look.glass, Math.max(0, Math.min(0.25, wall - steadyAt)));
+  // Up to a second a picture, so a slow page steadies and tires at the same pace as a quick one.
+  steady = steadyStep(steady, buttonDown && look.glass, Math.max(0, Math.min(1, wall - steadyAt)));
   steadyAt = wall;
   const k = swayFactor(steady);
   const sway = look.glass ? { y: k * (0.35 * Math.sin(wall * 1.1) + 0.04 * f.own.roll), p: k * 0.25 * Math.sin(wall * 1.7 + 1) } : { y: 0, p: 0 };
@@ -253,18 +298,20 @@ function drawThings(f: PovFrame, wall: number): void {
     if (t.kind === "vessel" && shapes[t.shape]) drawVessel(t, at[0], y, at[2], f, wall);
     else drawMark(t, at[0], y, at[2]);
   }
-  for (const [id, v] of vessels) if (!here.has(id)) { scene.remove(v.model.root); v.model.dispose(); vessels.delete(id); }
+  for (const [id, v] of vessels) if (!here.has(id)) { scene.remove(v.model.root); v.model.dispose(); v.bow.dispose(); vessels.delete(id); }
+  for (const [id, w] of wakes) if (!here.has(id)) { scene.remove(w.mesh.mesh); w.mesh.dispose(); wakes.delete(id); }
   for (const [id, m] of marks) if (!here.has(id)) { scene.remove(m.model.root); m.model.dispose(); marks.delete(id); }
 }
 
 function drawVessel(t: SeenThing, x: number, y: number, z: number, f: PovFrame, wall: number): void {
   let v = vessels.get(t.id);
   if (!v || v.shape !== t.shape) {
-    if (v) { scene.remove(v.model.root); v.model.dispose(); }
+    if (v) { scene.remove(v.model.root); v.model.dispose(); v.bow.dispose(); }
     const shape = shapes[t.shape]!;
     // A sail not made out is drawn from the plain shape, as tall as what is seen of her.
     const scale = t.shape === "sail" ? t.height / Math.max(...shape.masts.map((m) => m.tops.at(-1)!)) : 1;
-    v = { model: buildShip(shape), shape: t.shape, scale };
+    v = { model: buildShip(shape), shape: t.shape, scale, bow: new BowMesh(wakeMat, shape.hull.outline, shape.hull.lwl) };
+    v.model.root.add(v.bow.mesh);
     v.model.root.scale.setScalar(scale);
     scene.add(v.model.root);
     vessels.set(t.id, v);
@@ -272,6 +319,16 @@ function drawVessel(t: SeenThing, x: number, y: number, z: number, f: PovFrame, 
   const model = v.model;
   model.root.position.set(x, y, z);
   model.root.rotation.set((t.heel ?? 0) * RAD, yawOf(t.heading), 0);
+  // Her wake, from her stern, kept in the water; none for a sail too far off to show one.
+  let w = wakes.get(t.id);
+  if (!w) { w = { track: new Track(), mesh: new WakeMesh(wakeMat) }; wakes.set(t.id, w); scene.add(w.mesh.mesh); }
+  const water = { x: run.east, z: -run.north };
+  const sternAt = bodyToScene(-(model.shape.hull.lwl / 2) * v.scale, 0, 0, yawOf(t.heading));
+  const sx = x + sternAt[0] + water.x, sz = z + sternAt[2] + water.z;
+  w.track.add(sx, sz, f.t);
+  v.bow.update(t.shape === "sail" ? 0 : w.track.speed());
+  w.mesh.mesh.visible = Math.hypot(t.dx, t.dy) < 9000;
+  if (w.mesh.mesh.visible) w.mesh.update(w.track, { x: sx, z: sz }, model.shape.hull.beam * v.scale, f.t, water, waterLine);
   const sails: Record<string, SailLook> = {};
   const set = new Set(t.set ?? model.shape.sails.map((s) => s.id));
   for (const s of model.shape.sails) sails[s.id] = { shown: set.has(s.id), reef: 0, gear: false, flogging: false };
@@ -286,12 +343,14 @@ function drawMark(t: SeenThing, x: number, y: number, z: number): void {
   let m = marks.get(t.id);
   if (!m || m.shape !== t.shape) {
     if (m) { scene.remove(m.model.root); m.model.dispose(); }
-    m = { model: buildMark(t.shape, t.height), shape: t.shape };
+    m = { model: buildMarkModel(t.shape, t.height), shape: t.shape };
     scene.add(m.model.root);
     marks.set(t.id, m);
   }
   m.model.root.position.set(x, y, z);
-  m.model.root.rotation.set(0, yawOf(t.heading), 0);
+  // Near enough to see it, it rides the waves and tilts with their slope.
+  const lie = Math.hypot(t.dx, t.dy) < 1400 ? floatOn(sea.heightAt, x, z, t.shape === "hoy" ? 5 : 1.2) : { y: 0, rx: 0, rz: 0 };
+  m.model.root.rotation.set(lie.rx, yawOf(t.heading), lie.rz);
   m.model.fade(Math.sqrt(t.air), fogColour);
 }
 
@@ -425,18 +484,63 @@ function wireInput(): void {
     input.value = "";
   });
   let drag: { x: number; y: number } | null = null;
-  canvas.addEventListener("pointerdown", (e) => { drag = { x: e.clientX, y: e.clientY }; buttonDown = e.button === 0; canvas.setPointerCapture(e.pointerId); });
-  canvas.addEventListener("pointerup", () => { drag = null; buttonDown = false; input.focus(); });
-  canvas.addEventListener("pointercancel", () => { drag = null; buttonDown = false; });
+  let pressed: { x: number; y: number; moved: number } | null = null;
+  // The quick-order wheel: the right button held on the picture opens it where the pointer is.
+  const wheelEl = $("wheel");
+  let wheel: { x: number; y: number; on: number | null } | null = null;
+  const drawWheel = () => {
+    if (!wheel) { wheelEl.hidden = true; return; }
+    wheelEl.hidden = false;
+    wheelEl.style.left = `${wheel.x}px`; wheelEl.style.top = `${wheel.y}px`;
+    if (!wheelEl.childElementCount) {
+      WHEEL.forEach((o, i) => {
+        const a = (i / WHEEL.length) * 2 * Math.PI, s = document.createElement("span");
+        s.textContent = o.label;
+        s.style.left = `${150 + 92 * Math.sin(a)}px`; s.style.top = `${150 - 92 * Math.cos(a)}px`;
+        wheelEl.appendChild(s);
+      });
+    }
+    [...wheelEl.children].forEach((c, i) => c.classList.toggle("on", i === wheel!.on));
+  };
+  canvas.addEventListener("contextmenu", (e) => e.preventDefault());
+  canvas.addEventListener("pointerdown", (e) => {
+    sound.start();
+    if (e.button === 2) {
+      wheel = { x: e.clientX, y: e.clientY, on: null };
+      canvas.setPointerCapture(e.pointerId);
+      drawWheel();
+      return;
+    }
+    drag = { x: e.clientX, y: e.clientY }; pressed = { x: e.clientX, y: e.clientY, moved: 0 };
+    buttonDown = e.button === 0; canvas.setPointerCapture(e.pointerId);
+  });
+  canvas.addEventListener("pointerup", (e) => {
+    if (wheel) {
+      const chosen = wheelChoice(e.clientX - wheel.x, e.clientY - wheel.y);
+      wheel = null;
+      drawWheel();
+      if (chosen !== null) send(WHEEL[chosen]!.order);
+      input.focus();
+      return;
+    }
+    // A click on a thing, not a drag: its name goes into the order line (first-person-view.md, P9).
+    if (pressed && pressed.moved < 5 && e.button === 0) { const name = pick(e.clientX, e.clientY); if (name) nameInOrder(input, name); }
+    drag = null; pressed = null; buttonDown = false; input.focus();
+  });
+  canvas.addEventListener("pointercancel", () => { drag = null; buttonDown = false; wheel = null; drawWheel(); });
   canvas.addEventListener("pointermove", (e) => {
+    if (wheel) { wheel.on = wheelChoice(e.clientX - wheel.x, e.clientY - wheel.y); drawWheel(); return; }
     if (!drag) return;
+    if (pressed) pressed.moved += Math.abs(e.clientX - drag.x) + Math.abs(e.clientY - drag.y);
     const k = camera.fov / window.innerHeight;
     look.yaw = norm(look.yaw - (e.clientX - drag.x) * k);
     look.pitch = Math.max(-60, Math.min(70, look.pitch + (e.clientY - drag.y) * k));
     drag = { x: e.clientX, y: e.clientY };
   });
   window.addEventListener("keydown", (e) => {
+    sound.start();
     const typing = document.activeElement === input && input.value.length > 0;
+    if (e.key === "F9") { e.preventDefault(); sound.setMuted(!sound.muted); addWords([sound.muted ? "(The deck's sounds silenced: F9 for them again.)" : "(The deck's sounds again.)"]); return; }
     const step = look.glass ? 1 : 5;
     if (e.key === "Tab") {
       // The glass comes up level on the horizon, on the bearing the eye was looking; lowered, the eye looks where it did.
@@ -485,6 +589,41 @@ function resize(): void {
   camera.updateProjectionMatrix();
 }
 
+/** The sea's surface at a point of the scene: the waves near her, lowered by the curve of the sea as everything is. */
+function waterLine(x: number, z: number): number {
+  const d = Math.hypot(x, z), drop = offsetToScene(x, -z)[1];
+  return d < 1400 ? sea.heightAt(x, z) : drop;
+}
+
+/** The name of the thing nearest a point of the picture, within a little of it, as our people speak of it. */
+function pick(px: number, py: number): string | null {
+  const f = feed.latest();
+  if (!f) return null;
+  let best: { d: number; name: string } | null = null;
+  for (const t of f.things) {
+    const at = offsetToScene(t.dx, t.dy);
+    for (const h of [0.3, 0.6, 0.9]) {
+      const p = new THREE.Vector3(at[0], at[1] + Math.max(t.height, 3) * h, at[2]).project(camera);
+      if (p.z > 1) continue;
+      const sx = ((p.x + 1) / 2) * window.innerWidth, sy = ((1 - p.y) / 2) * window.innerHeight;
+      const d = Math.hypot(sx - px, sy - py);
+      // "A strange sail" is "the strange sail" in an order.
+      if (d < 36 && (!best || d < best.d)) best = { d, name: t.name.replace(/^a /, "the ") };
+    }
+  }
+  return best?.name ?? null;
+}
+
+/** Put a name into the order line where the caret is, spaced from the words about it. */
+function nameInOrder(input: HTMLInputElement, name: string): void {
+  const at = input.selectionStart ?? input.value.length;
+  const before = input.value.slice(0, at), after = input.value.slice(at);
+  const text = (before && !before.endsWith(" ") ? " " : "") + name + (after.startsWith(" ") ? "" : " ");
+  input.value = before + text + after;
+  const caret = before.length + text.length;
+  input.setSelectionRange(caret, caret);
+}
+
 // --- Helpers -----------------------------------------------------------------------------------
 const norm = (d: number) => ((d + 540) % 360) - 180;
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
@@ -507,6 +646,10 @@ function boot(): void {
     const f = feed.at(wall);
     if (f && shapes[f.own.shape]) {
       drawFrame(f, wall);
+      sound.update({
+        wind: f.wind.apparentSpeed, speed: f.own.speed, waveHeight: f.sea.waveHeight, period: f.sea.period,
+        flogging: f.own.sails.some((x) => x.flogging), t: f.t, running: !latestPaused, below: f.captain?.at === "below", wall, roll: f.own.roll,
+      });
       drawLabels(f);
       drawRibbon(f);
       drawInstruments(f);
@@ -562,6 +705,39 @@ feed.push = (frame, rate, paused) => { latestRate = rate; latestPaused = paused;
   chartScreen: (id: string) => chartPage.screenOf(id),
   get chartLegs() { return chartPage.legs.length; },
   words: () => [...words],
+  /** Where each of her people stands now (body x, y), and how long the captain's eye has rested. */
+  crew: () => crew?.where() ?? {},
+  get dwell() { return dwell.held; },
+  /** Her people standing in the captain's line of sight now, by id (their posts, not where they have stepped to). */
+  inTheWay: () => {
+    const f = feed.latest(), shape = f && shapes[f.own.shape];
+    if (!f || !shape || !crew) return [];
+    const where = crew.where();
+    return crew.posts().filter((p) => !p.fixed && asideOf(shape, { ...p, ...where[p.id]! }, eyeAt.x, eyeAt.y, look.yaw) !== null).map((p) => p.id);
+  },
+  /** Where a thing the deck sees is in the picture (px), or null when behind the eye. */
+  screenOfThing: (id: string) => {
+    const t = feed.latest()?.things.find((x) => x.id === id);
+    if (!t) return null;
+    const at = offsetToScene(t.dx, t.dy);
+    const p = new THREE.Vector3(at[0], at[1] + Math.max(t.height, 3) * 0.6, at[2]).project(camera);
+    return p.z > 1 ? null : { x: ((p.x + 1) / 2) * window.innerWidth, y: ((1 - p.y) / 2) * window.innerHeight };
+  },
+  /** The name a click at a point of the picture would put in the order line. */
+  pick: (x: number, y: number) => pick(x, y),
+  /** How many points each wake has, ours first. */
+  wakes: () => ({ own: ownWake?.track.points.length ?? 0, ...Object.fromEntries([...wakes].map(([id, w]) => [id, w.track.points.length])) }),
+  /** What of her own ship is at a point of the picture: the point in her body axes (x forward, y starboard, z up) and the colour of its stuff. */
+  hitAt: (px: number, py: number) => {
+    if (!own) return null;
+    const ray = new THREE.Raycaster();
+    ray.setFromCamera(new THREE.Vector2((px / window.innerWidth) * 2 - 1, 1 - (py / window.innerHeight) * 2), camera);
+    const hit = ray.intersectObject(own.root, true)[0];
+    if (!hit) return null;
+    const p = own.root.worldToLocal(hit.point.clone());
+    const m = (hit.object as THREE.Mesh).material as THREE.MeshLambertMaterial;
+    return { x: p.x, y: p.z, z: p.y, colour: m?.color?.getHexString?.() ?? null, kind: hit.object.type };
+  },
   /** The lines shown under the filter now. */
   shownWords: () => [...$("words").querySelectorAll("p")].filter((p) => !p.hidden).map((p) => p.textContent ?? ""),
   send,

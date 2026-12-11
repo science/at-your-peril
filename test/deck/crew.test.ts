@@ -1,0 +1,84 @@
+/**
+ * The people on deck (docs/design/the-deck-drawn.md, model 8): who stands where, and the user's bonus:
+ * when the captain's eye rests on one bearing, the men in his way step aside so he can see the sea.
+ */
+import { describe, expect, it } from "vitest";
+import { shapeOf } from "../../src/ship/shape.ts";
+import { APOLLO } from "../../src/ship/classes/apollo.ts";
+import { ALBATROSS } from "../../src/ship/classes/albatross.ts";
+import { CUTTER } from "../../src/ship/classes/cutter.ts";
+import { asideOf, crewPosts, deckAt, dwellStep, offGaze, roomAt, walk, DWELL, GAZE_HALF, STEP_SPEED } from "../../tools/deck/src/crew.ts";
+
+describe("the people on deck", () => {
+  const frigate = shapeOf(APOLLO), brig = shapeOf(ALBATROSS);
+
+  it("mans the wheel with two helmsmen who keep their places, and puts the officer of the watch on the weather side", () => {
+    for (const weather of [1, -1] as const) {
+      const posts = crewPosts(frigate, weather, false);
+      const helm = posts.filter((p) => p.role === "helmsman");
+      expect(helm).toHaveLength(2);
+      expect(helm.every((p) => p.fixed)).toBe(true);
+      expect(Math.sign(posts.find((p) => p.role === "officer")!.y)).toBe(weather);
+    }
+  });
+
+  it("stands everyone on a deck inside her bulwarks, and the lookouts aloft", () => {
+    for (const shape of [frigate, brig]) {
+      for (const p of crewPosts(shape, 1, true)) {
+        if (p.role === "lookout") { expect(p.z).toBeGreaterThan(20); continue; }
+        expect(Math.abs(p.y), p.id).toBeLessThanOrEqual(roomAt(shape, p.x) + 1e-9);
+        expect(p.z, p.id).toBeCloseTo(p.role === "gunner" ? shape.guns[Number(p.id.split("-")[1])]!.deck : deckAt(shape, p.x), 6);
+      }
+    }
+  });
+
+  it("brings the guns' crews to quarters, and carries no one in an open boat", () => {
+    expect(crewPosts(frigate, 1, true).filter((p) => p.role === "gunner")).toHaveLength(2 * frigate.guns.length);
+    expect(crewPosts(frigate, 1, false).filter((p) => p.role === "gunner")).toHaveLength(0);
+    expect(crewPosts(shapeOf(CUTTER), 1, false)).toHaveLength(0);
+  });
+
+  it("measures a man's angle off the gaze", () => {
+    expect(offGaze(0, 0, 0, 10, 0)).toEqual({ angle: 0, dist: 10 });
+    expect(offGaze(0, 0, 90, 0, 10).angle).toBeCloseTo(0, 9);
+    expect(offGaze(0, 0, 0, 10, 10).angle).toBeCloseTo(45, 9);
+  });
+
+  it("moves a man in the captain's way square across his gaze, clear of it, to the nearer side", () => {
+    const p = { id: "x", role: "hand" as const, x: 0, y: 0.3, z: frigate.hull.deck, facing: 0, fixed: false };
+    const to = asideOf(frigate, p, -15, 0, 0)!;
+    expect(to).not.toBeNull();
+    expect(to.y).toBeGreaterThan(0.3);
+    expect(offGaze(-15, 0, 0, to.x, to.y).angle).toBeGreaterThan(GAZE_HALF);
+    expect(Math.abs(to.y)).toBeLessThanOrEqual(roomAt(frigate, to.x));
+    // Not in the way: abaft the eye, or well off the gaze.
+    expect(asideOf(frigate, { ...p, x: -20 }, -15, 0, 0)).toBeNull();
+    expect(asideOf(frigate, { ...p, y: 5 }, -15, 0, 0)).toBeNull();
+  });
+
+  it("steps to the far side when the near bulwark leaves no room", () => {
+    const room = roomAt(frigate, 0);
+    const p = { id: "x", role: "hand" as const, x: 0, y: room - 0.2, z: frigate.hull.deck, facing: 0, fixed: false };
+    // Looking along her side from aft, close to it: the man between him and the bow.
+    const to = asideOf(frigate, p, -10, room - 0.3, 0)!;
+    expect(Math.abs(to.y)).toBeLessThanOrEqual(room + 1e-9);
+    expect(to.y).toBeLessThan(p.y);
+  });
+
+  it("walks a man at a steady pace, and stops when he is there", () => {
+    const a = walk({ x: 0, y: 0 }, { x: 0, y: 3 }, 1);
+    expect(a.y).toBeCloseTo(STEP_SPEED, 9);
+    expect(a.moving).toBe(true);
+    expect(walk({ x: 0, y: 0 }, { x: 0, y: 0.1 }, 1)).toEqual({ x: 0, y: 0.1, moving: false });
+  });
+
+  it("counts how long the gaze has rested: a small drift keeps the count, a look elsewhere starts it again", () => {
+    let s = { gaze: 10, held: 0 };
+    s = dwellStep(s, 11, 1);
+    s = dwellStep(s, 9.5, 1);
+    expect(s.held).toBe(2);
+    expect(s.held).toBeGreaterThan(DWELL);
+    s = dwellStep(s, 40, 0.1);
+    expect(s).toEqual({ gaze: 40, held: 0 });
+  });
+});

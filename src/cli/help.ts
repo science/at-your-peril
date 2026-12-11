@@ -1217,6 +1217,9 @@ them off, and a sail nobody has made out is a plain grey shape with no name.
   hold the left button        with the glass up: steady it for some seconds, until your arms tire
   F2, F3                      the ribbon of bearings; names on what the ship knows
   F4, or the bar over words   filter the words: all, orders, captain, officers and crew, ship
+  click a ship, boat or buoy  its name goes into the order line, to finish the order with
+  hold the right button       the wheel of common orders: let go over one to give it
+  F9                          the deck's sounds off and on
   F1                          the keys
 
 Every order and command is typed in the order line, as at the terminal; everything the terminal
@@ -1225,6 +1228,11 @@ The slate on the left is what you are told: her head, the log, the wind, the sai
 The ribbon across the top gives bearings, her head, and marks a sail the masthead reports
 that the deck cannot see. A thing lost in fog is a faint outline where it was last seen, with
 how long ago, and the water it may now be on shaded.
+
+Her people stand at their posts; rest your eye on one bearing a moment and anyone in your way
+steps aside. The masthead pennant streams with the wind over the deck. The deck's sounds (wind,
+sea, canvas, guns heard late across the water, the bell each half hour) begin at your first key or
+click.
 
 The god view (the same address without /deck/) shows the truth beside it.
 ${more("deck.md")}`,

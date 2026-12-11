@@ -1,0 +1,153 @@
+/**
+ * The people on deck drawn (docs/design/the-deck-drawn.md, model 8): simple figures of a few shapes in
+ * the colours of the period, at their posts (crew.ts), swaying with the ship, and stepping out of the
+ * captain's line of sight when his eye rests on one bearing.
+ */
+import * as THREE from "three";
+import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
+import type { ShipShape } from "../../../src/ship/shape.ts";
+import { asideOf, crewPosts, walk, DWELL, type Post, type Role } from "./crew.ts";
+
+const SKIN = [0xd9a77e, 0xc98f68, 0xe2b48f, 0xa8704a, 0xd29a74];
+const SHIRTS = [0x5b6f8c, 0xdedad0, 0x9a3b2e, 0x4d5a48, 0xc9c2ae, 0x7a8ca6];
+const TROUSERS = [0xd8d2c0, 0x5a6270, 0xcfc8b4, 0x3f4656];
+
+/** A small fixed hash of a post's id, for its colours: the same man looks the same every time. */
+function hash(s: string): number {
+  let h = 2166136261;
+  for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619);
+  return h >>> 0;
+}
+
+function part(g: THREE.BufferGeometry, color: number, x: number, y: number, z: number): THREE.BufferGeometry {
+  const n = g.index ? g.toNonIndexed() : g;
+  if (n !== g) g.dispose();
+  n.translate(x, y, z);
+  const c = new THREE.Color(color), col = new Float32Array(n.getAttribute("position").count * 3);
+  for (let i = 0; i < col.length; i += 3) { col[i] = c.r; col[i + 1] = c.g; col[i + 2] = c.b; }
+  n.setAttribute("color", new THREE.BufferAttribute(col, 3));
+  n.deleteAttribute("uv");
+  return n;
+}
+
+/** One man: legs, body, arms, head and hat, facing local +x, his feet at the origin. */
+export function figure(role: Role, id: string): THREE.BufferGeometry {
+  const h = hash(id);
+  const skin = SKIN[h % SKIN.length]!;
+  const officer = role === "officer" || role === "master" || role === "midshipman";
+  const coat = officer ? 0x1c2541 : role === "marine" ? 0xa82420 : SHIRTS[(h >>> 3) % SHIRTS.length]!;
+  const legs = officer || role === "marine" ? 0xe6e1d3 : TROUSERS[(h >>> 7) % TROUSERS.length]!;
+  const tall = 0.94 + ((h >>> 11) % 13) / 100;
+  const parts: THREE.BufferGeometry[] = [];
+  for (const z of [-0.1, 0.1]) parts.push(part(new THREE.CylinderGeometry(0.075, 0.065, 0.86, 6), legs, 0, 0.43, z));
+  // The body: an officer's coat skirted below the waist.
+  parts.push(part(new THREE.CylinderGeometry(0.19, officer ? 0.24 : 0.17, officer ? 0.78 : 0.62, 8), coat, 0, officer ? 1.13 : 1.16, 0));
+  for (const z of [-0.25, 0.25]) parts.push(part(new THREE.CylinderGeometry(0.055, 0.05, 0.6, 6), officer || role === "marine" ? coat : skin, 0, 1.17, z));
+  parts.push(part(new THREE.SphereGeometry(0.115, 10, 8), skin, 0.01, 1.6, 0));
+  if (officer) {
+    // A cocked hat, worn athwartships: a flattened disc standing on edge, its lower half in the head.
+    const hat = new THREE.CylinderGeometry(0.2, 0.2, 0.07, 14);
+    hat.rotateX(Math.PI / 2);
+    hat.scale(1, 0.55, 1);
+    hat.rotateY(Math.PI / 2);
+    parts.push(part(hat, 0x141414, 0, 1.7, 0));
+  } else if (role === "marine") {
+    parts.push(part(new THREE.CylinderGeometry(0.12, 0.13, 0.16, 8), 0x141414, 0, 1.75, 0));
+    // His musket, shouldered.
+    const musket = new THREE.CylinderGeometry(0.02, 0.025, 1.5, 4);
+    parts.push(part(musket, 0x3a2a1b, 0.05, 1.3, 0.29));
+  } else if (h % 3 !== 0) {
+    // A tarred round hat with its brim, or a kerchief.
+    if (h % 2) { parts.push(part(new THREE.CylinderGeometry(0.115, 0.12, 0.1, 8), 0x1a1a1a, 0, 1.7, 0)); parts.push(part(new THREE.CylinderGeometry(0.17, 0.17, 0.015, 10), 0x1a1a1a, 0, 1.66, 0)); }
+    else parts.push(part(new THREE.SphereGeometry(0.12, 8, 4, 0, Math.PI * 2, 0, Math.PI / 2), 0xa13028, 0, 1.63, 0));
+  }
+  const g = mergeGeometries(parts, false)!;
+  for (const p of parts) p.dispose();
+  g.scale(tall, tall, tall);
+  g.computeVertexNormals();
+  return g;
+}
+
+export interface CrewState {
+  /** The weather side (+1 starboard), at quarters or not. */
+  weather: 1 | -1;
+  quarters: boolean;
+  /** Wall seconds, and the seconds since the last picture. */
+  time: number;
+  dt: number;
+  /** The captain's eye (body x, y) and where he looks (deg off the bow, + starboard), and whether he is on deck to look. */
+  eye: { x: number; y: number };
+  gaze: number;
+  /** How long his gaze has rested there (s). */
+  held: number;
+  onDeck: boolean;
+}
+
+export interface Crew {
+  root: THREE.Group;
+  update(s: CrewState): void;
+  /** Where each man stands now (body x, y), by his post's id: for the browser test. */
+  where(): Record<string, { x: number; y: number }>;
+  /** Each man's post. */
+  posts(): Post[];
+  fade(air: number, toward: THREE.Color): void;
+  dispose(): void;
+}
+
+/** The ship's people, for her shape. */
+export function buildCrew(shape: ShipShape, o: { shadows?: boolean } = {}): Crew {
+  const root = new THREE.Group();
+  const mat = new THREE.MeshLambertMaterial({ vertexColors: true, fog: false });
+  const base = mat.color.clone();
+  const men = new Map<string, { post: Post; mesh: THREE.Mesh; x: number; y: number; aside: boolean }>();
+  let key = "";
+  const ensure = (weather: 1 | -1, quarters: boolean) => {
+    const k = `${weather}:${quarters}`;
+    if (k === key) return;
+    key = k;
+    const posts = crewPosts(shape, weather, quarters);
+    const ids = new Set(posts.map((p) => p.id));
+    for (const [id, m] of men) if (!ids.has(id)) { root.remove(m.mesh); m.mesh.geometry.dispose(); men.delete(id); }
+    for (const p of posts) {
+      const m = men.get(p.id);
+      if (m) { m.post = p; continue; }
+      const mesh = new THREE.Mesh(figure(p.role, p.id), mat);
+      mesh.castShadow = !!o.shadows;
+      root.add(mesh);
+      men.set(p.id, { post: p, mesh, x: p.x, y: p.y, aside: false });
+    }
+  };
+  return {
+    root,
+    update(s) {
+      ensure(s.weather, s.quarters);
+      let i = 0;
+      for (const m of men.values()) {
+        const p = m.post;
+        let to: { x: number; y: number } = { x: p.x, y: p.y };
+        if (!p.fixed && s.onDeck && s.held >= DWELL) {
+          const aside = asideOf(shape, p, s.eye.x, s.eye.y, s.gaze);
+          if (aside) to = aside;
+        } else if (!p.fixed && s.onDeck && m.aside) {
+          // Still in the way of a gaze that has not yet rested: he stays where he went until the captain looks elsewhere.
+          const aside = asideOf(shape, p, s.eye.x, s.eye.y, s.gaze);
+          if (aside) to = { x: m.x, y: m.y };
+        }
+        const w = walk({ x: m.x, y: m.y }, to, s.dt);
+        m.aside = Math.hypot(w.x - p.x, w.y - p.y) > 0.05;
+        const turned = w.moving ? Math.atan2(to.y - m.y, to.x - m.x) : (p.facing * Math.PI) / 180;
+        m.x = w.x; m.y = w.y;
+        const bob = w.moving ? 0.04 * Math.abs(Math.sin(s.time * 7 + i)) : 0;
+        m.mesh.position.set(m.x, p.z + bob, m.y);
+        m.mesh.rotation.set(0.025 * Math.sin(s.time * 0.6 + i * 1.7), -turned, 0.02 * Math.sin(s.time * 0.45 + i), "YXZ");
+        i++;
+      }
+    },
+    posts() { return [...men.values()].map((m) => m.post); },
+    where() {
+      return Object.fromEntries([...men].map(([id, m]) => [id, { x: m.x, y: m.y }]));
+    },
+    fade(air, toward) { mat.color.copy(base).lerp(toward, 1 - Math.max(0, Math.min(1, air))); },
+    dispose() { for (const m of men.values()) m.mesh.geometry.dispose(); mat.dispose(); },
+  };
+}

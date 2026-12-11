@@ -243,3 +243,67 @@ Found on the way, from your journal of the session:
 5. **Goals and progress.** Noted in `captains-chart.md`, "The captain's orders and how they stand":
    the orders in hand, how each stands as reported (not the truth), the course drawn on the chart,
    and no par. Not built.
+
+## Overnight, 2026-12-10: the deck drawn
+
+The plan is `docs/design/the-deck-drawn.md`. Everything in it is the page's alone: nothing in the
+game changes, and every golden line agrees. What was built, and what I chose where you had not
+said:
+
+1. **"A nice green-screen type ocean."** I read this as the grey-green, cinematic sea of a period
+   film (the colour of the Channel under cloud), not a chroma-key green for compositing. The deep
+   water is a dark bottle green, lit greener through the crests, and the sky is reflected in it
+   more at a low angle (Fresnel's law), which turns it silver toward the horizon. If you meant
+   something else (a brighter blue-green, a chroma key for video), say so: the colours are three
+   numbers in `tools/deck/src/main.ts` (`sea.colour`).
+2. **The waves** are a sum of six long waves from the wind's quarter, as high as the frame's sea
+   state, with fine ripples over them. The same sum is worked out in TypeScript
+   (`tools/deck/src/waves.ts`), so what floats (ships, marks, the wake) rides the same water the
+   graphics card draws. White water comes on the crests from about force 4. The page's sea does not
+   move the ship: her roll and pitch are still the game's (`roll.ts`, `pitch.ts`), so a big wave
+   under her and her roll will not always agree. Making them agree is a game change (the
+   seakeeping), not the page's, and is left out on purpose.
+3. **The ship** is drawn from her shape alone: the hull smoothed, with tumblehome and the black
+   side with a yellow band along her ports; planked decks; the guns at their real ports, run out
+   when the quarters line says so; the wheel turning with the helm; boats on the booms; tops,
+   crosstrees, standing and running rigging; the ensign and a masthead pennant streaming with the
+   wind over the deck. No art was drawn by hand: every class in `SHIP_CLASSES` gets the same
+   treatment from its numbers. The colours (black and yellow, the "Nelson chequer") are the
+   British fashion of about 1805; earlier and French ships were often painted otherwise. Question:
+   do you want a ship's paint by nation and year?
+   One departure from the period, for play: the hammock nettings are left off the after part of
+   the quarterdeck and the fore part of the forecastle, and your place on its sides is held well inboard. Drawn as they were, with her
+   sheer lifting the rail aft, they stood at your eye and hid the sea abeam.
+4. **The people on deck.** Two helmsmen (who never leave the wheel), the master by the binnacle,
+   the officer of the watch on the weather side, a midshipman, marines along a frigate's
+   quarterdeck, hands in the waist and on the forecastle, a lookout at each crosstrees, and at
+   quarters two men at each gun (a gun's real crew is six to fourteen; two keeps the deck readable
+   and the page quick). They are plain figures in the period's colours, not characters. **Your
+   bonus is built:** when your eye rests on one bearing for 1½ seconds, anyone standing within 9°
+   of it, between you and the sea, walks square across your line of sight to clear it, to the
+   nearer side if the bulwark leaves room; they drift back when you look away. Questions: is 1½
+   seconds right (`DWELL` in `tools/deck/src/crew.ts`)? Should they also step aside when the glass
+   is up and you are not dwelling?
+5. **Wakes.** Each ship leaves a ribbon of foam from her stern, as broad as her beam there and
+   widening behind her, whiter the faster she went, kept where she made it in the water and gone
+   after 2½ minutes. A bow wave stands white at her stem when she has way on, longer and whiter the
+   faster she goes. There is no quarter wave.
+6. **The marks.** The can buoy has staves and iron hoops, the cask its staff and flag, the target
+   raft a screen with a black bull, the mark boat two men in her and a red flag, and the hoy a gaff
+   sail. They ride the waves.
+7. **Sound (first-person-view.md, P10).** The wind in the rigging, whistling above a fresh
+   breeze; the sea along her side, with a hiss when she is going fast; canvas flogging when a sail
+   shakes; the ship working as she rolls; guns, heard as late as sound takes to cross the water;
+   the bell at each half hour. All made in the browser from noise and tones, nothing recorded. It
+   starts when you first press a key or click (browsers allow nothing before) and **F9** silences
+   it. Question: should it start silenced?
+8. **Clicking a thing names it in the order line (first-person-view.md, P9).** Type "steer for ",
+   click the buoy, and its name follows. It names what the ship knows by name; a strange sail is
+   named as the deck calls it.
+9. **The quick-order wheel (first-person-view.md, P9).** Hold the right button on the picture: a
+   ring of eight orders (tack, make more sail, bear away, shorten sail, heave to, beat to quarters,
+   wear, "what are your intentions?"); let go over one to give it. The eight are my choice: which
+   would you rather have on it?
+10. **Not done, for your choice:** the quarter wave; smoke from the guns (the plan leaves it out until
+   gunnery's smoke is a game matter, since smoke hides things and so belongs to the rule of sight);
+   night; damage drawn (shot holes, a mast gone by the board). Each is a few hours.

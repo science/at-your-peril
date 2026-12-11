@@ -58,6 +58,10 @@ body.at-chart #words { max-height: 24vh; }
 
 #glass-ring { position: fixed; inset: 0; pointer-events: none; background: radial-gradient(circle at 50% 50%, transparent 0, transparent 38vh, rgba(0, 0, 0, 0.96) 40vh); }
 
+#wheel { position: fixed; width: 300px; height: 300px; margin: -150px 0 0 -150px; border-radius: 50%; pointer-events: none; background: radial-gradient(circle, transparent 0, transparent 26px, rgba(233, 225, 204, 0.9) 28px, rgba(233, 225, 204, 0.9) 148px, transparent 150px); border: 2px solid var(--brass); box-sizing: border-box; }
+#wheel span { position: absolute; transform: translate(-50%, -50%); font: 13px Georgia, serif; color: var(--ink); white-space: nowrap; padding: 3px 6px; border-radius: 4px; }
+#wheel span.on { background: var(--brass); color: #fff; }
+
 #keys { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); width: min(560px, 92vw); padding: 14px 20px; background: var(--paper); color: var(--ink); border: 2px solid var(--brass); border-radius: 6px; }
 #keys h3 { margin: 0 0 8px; }
 #keys li { margin-bottom: 4px; }

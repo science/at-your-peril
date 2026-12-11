@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { STATIONS, stationForKey, weatherSide, nextStation } from "../../tools/deck/src/stations.ts";
+import { STATIONS, stationForKey, weatherSide, nextStation, stationAt } from "../../tools/deck/src/stations.ts";
+import { SHIP_CLASSES } from "../../src/ship/classes/index.ts";
+import { shapeOf } from "../../src/ship/shape.ts";
+import { halfBreadthAt } from "../../src/core/shapes.ts";
+import { heightsOf } from "../../src/ship/heights.ts";
 
 const key = (code: string, mods: Partial<{ altKey: boolean; ctrlKey: boolean; metaKey: boolean; shiftKey: boolean }> = {}) =>
   ({ code, altKey: false, ctrlKey: false, metaKey: false, shiftKey: false, ...mods });
@@ -45,5 +49,18 @@ describe("the captain's places on deck and the keys that take him there", () => 
     expect(nextStation(0, 1)).toBe(1);
     expect(nextStation(3, 1)).toBe(0);
     expect(nextStation(0, -1)).toBe(3);
+  });
+
+  it("stands the captain's eye well inboard of her side (in a narrow vessel, more than half her half-breadth) at every place, on every class, the quarterdeck's sides each on their own side", () => {
+    for (const cls of SHIP_CLASSES.filter((c) => !c.boat)) {
+      const shape = shapeOf(cls), eye = heightsOf(cls).eye;
+      for (let st = 0; st < STATIONS.length; st++) {
+        const p = stationAt(shape, st, eye);
+        const half = halfBreadthAt(shape.hull.outline, p.x), room = half - Math.abs(p.y);
+        expect(room, `${cls.id} at ${STATIONS[st]}`).toBeGreaterThanOrEqual(Math.min(1.5, 0.55 * half));
+      }
+      expect(stationAt(shape, 0, eye).y).toBeLessThan(0);
+      expect(stationAt(shape, 1, eye).y).toBeGreaterThan(0);
+    }
   });
 });

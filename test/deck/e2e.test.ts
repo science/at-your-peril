@@ -29,7 +29,7 @@ interface Page {
   screenshot(opts: { path: string }): Promise<unknown>;
   keyboard: { press(key: string): Promise<void>; type(text: string): Promise<void> };
   inputValue(sel: string): Promise<string>;
-  mouse: { move(x: number, y: number): Promise<void>; down(): Promise<void>; up(): Promise<void> };
+  mouse: { move(x: number, y: number): Promise<void>; down(opts?: { button?: "left" | "right" }): Promise<void>; up(opts?: { button?: "left" | "right" }): Promise<void> };
   click(sel: string): Promise<void>;
 }
 interface Browser { newPage(opts: object): Promise<Page>; close(): Promise<void> }
@@ -43,6 +43,11 @@ interface DeckHandle {
   shownWords(): string[];
   vessels(): string[]; marks(): string[]; ghosts(): string[];
   bearingOf(id: string): { true: number; relative: number } | null;
+  crew(): Record<string, { x: number; y: number }>;
+  inTheWay(): string[];
+  dwell: number;
+  screenOfThing(id: string): { x: number; y: number } | null;
+  wakes(): { own: number } & Record<string, number>;
 }
 
 function loadPlaywright(): PW {
@@ -115,6 +120,60 @@ describe.skipIf(!RUN)("the captain's view in the browser", () => {
     expect(errors).toEqual([]);
   });
 
+  it("puts her people at their posts, and when the captain's eye rests on them they step out of his line of sight (the-deck-drawn.md, model 8)", async () => {
+    type W = { __deck: DeckHandle };
+    expect(Object.keys(await deck(() => (window as unknown as W).__deck.crew())).length).toBeGreaterThan(10);
+    // Look round until someone stands in the way, then hold the eye there.
+    let found: { yaw: number; ids: string[] } | null = null;
+    for (let yaw = -60; yaw <= 60 && !found; yaw += 6) {
+      await deck((y: number) => { const d = (window as unknown as W).__deck; d.look.yaw = y; d.look.pitch = -4; }, yaw);
+      await page.waitForTimeout(150);
+      const ids = await deck(() => (window as unknown as W).__deck.inTheWay());
+      if (ids.length) found = { yaw, ids };
+    }
+    expect(found).not.toBeNull();
+    const before = await deck(() => (window as unknown as W).__deck.crew());
+    await shot("4a-in-the-way");
+    await page.waitForFunction(() => (window as unknown as W).__deck.inTheWay().length === 0, undefined, { timeout: 15_000 });
+    const after = await deck(() => (window as unknown as W).__deck.crew());
+    const moved = found!.ids.map((id) => Math.hypot(after[id]!.x - before[id]!.x, after[id]!.y - before[id]!.y));
+    // Each steps only as far as clears the line of sight: a man near its edge, a few inches.
+    expect(Math.max(...moved)).toBeGreaterThan(0.05);
+    await shot("4a-stepped-aside");
+    await deck(() => { const d = (window as unknown as W).__deck; d.look.yaw = 0; d.look.pitch = 0; });
+    expect(errors).toEqual([]);
+  });
+
+  it("puts the name of a thing clicked in the picture into the order line (first-person-view.md, P9)", async () => {
+    type W = { __deck: DeckHandle };
+    const rel = await deck(() => (window as unknown as W).__deck.bearingOf("no1")!.relative);
+    await deck((r: number) => { (window as unknown as W).__deck.look.yaw = r; }, rel);
+    await page.waitForTimeout(300);
+    const at = await deck(() => (window as unknown as W).__deck.screenOfThing("no1"));
+    expect(at).not.toBeNull();
+    await page.fill("#cmd-input", "steer for");
+    await page.mouse.move(at!.x, at!.y);
+    await page.mouse.down();
+    await page.mouse.up();
+    expect(await page.inputValue("#cmd-input")).toMatch(/^steer for No\. 1/);
+    await page.fill("#cmd-input", "");
+    await deck(() => { (window as unknown as W).__deck.look.yaw = 0; });
+    expect(errors).toEqual([]);
+  });
+
+  it("gives an order from the wheel: the right button held opens it, let go over an order to give it (first-person-view.md, P9)", async () => {
+    await page.mouse.move(700, 400);
+    await page.mouse.down({ button: "right" });
+    expect(await page.evaluate(() => !(document.querySelector("#wheel") as HTMLElement).hidden)).toBe(true);
+    await shot("4c-the-wheel");
+    // Up and to the left: the last of the eight, "Your intentions?".
+    await page.mouse.move(640, 340);
+    await page.mouse.up({ button: "right" });
+    expect(await page.evaluate(() => (document.querySelector("#wheel") as HTMLElement).hidden)).toBe(true);
+    await page.waitForFunction(() => /> what are your intentions\?/.test(document.querySelector("#words")!.textContent ?? ""), undefined, { timeout: 5000 });
+    expect(errors).toEqual([]);
+  });
+
   it("filters the officers' words: the captain's orders alone, the officers and crew, or all", async () => {
     const shown = () => deck(() => (window as unknown as { __deck: DeckHandle }).__deck.shownWords());
     await page.click('#log-tabs button[data-filter="captain"]');
@@ -179,8 +238,15 @@ describe.skipIf(!RUN)("the captain's view in the browser", () => {
     expect(errors).toEqual([]);
   });
 
-  it("follows the game into the fog: No. 1 lost, its ghost drawn", async () => {
-    execute(session, "wait 3");
+  it("follows the game into the fog: No. 1 lost, its ghost drawn; her wake laid behind her as she goes (the-deck-drawn.md, model 3)", async () => {
+    // Three minutes a minute at a time, so the page sees her at each and lays her wake.
+    for (let i = 0; i < 3; i++) {
+      const t = await deck(() => (window as unknown as { __deck: DeckHandle }).__deck.latest()!.t);
+      execute(session, "wait 1");
+      await page.waitForFunction((t0) => (window as unknown as { __deck: DeckHandle }).__deck.latest()!.t > t0 + 30, t, { timeout: 10_000 });
+      await page.waitForTimeout(200);
+    }
+    expect((await deck(() => (window as unknown as { __deck: DeckHandle }).__deck.wakes())).own).toBeGreaterThanOrEqual(3);
     await page.waitForFunction(() => {
       const d = (window as unknown as { __deck: DeckHandle }).__deck;
       return d.ghosts().includes("no1");

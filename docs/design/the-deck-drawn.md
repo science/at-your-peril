@@ -150,3 +150,46 @@ browser test `./scripts/test.sh deck`, which must stay green and error-free).
 - Night, lanterns lit, the moon.
 - Smoke that hides anything (R8); the muzzle's puff stays decoration.
 - Damage drawn on the hull (shot holes, splintered bulwarks).
+
+## As built (2026-12-10, overnight)
+
+DD0 to DD8 are built, with two pieces of the first-person view's own plan taken in on the way
+(`first-person-view.md`): sound (P10) and naming a thing by clicking it (P9). What differs from
+the plan above:
+
+- **DD2, wakes:** the ribbon of foam is built (`tools/deck/src/wake.ts`: `Track` keeps her stern's
+  points in the water, `foamAt` the foam's breadth and whiteness by its age, her beam and speed;
+  `WakeMesh` draws it on the waves, lowered by the curve of the sea far off). Foam lasts 150 s.
+  A far ship (over 9 km) draws none. The bow wave (`bowWave`, `BowMesh`) is a strip of white water
+  each side from her stem, standing off her side as it runs aft at the Kelvin angle, longer and
+  whiter the faster she goes, none under half a metre a second; it is drawn in her own axes, so it
+  heels with her. **No quarter wave.**
+- **DD3, hammock nettings:** left off the after part of the quarterdeck and the fore part of the
+  forecastle, where the captain stands. Drawn there, with her
+  sheer lifting the rail aft, they stood at the captain's eye and hid the sea abeam. His place on
+  the quarterdeck's side is now held at least 1.8 m inboard of her side (three fifths of her
+  half-breadth in a narrow vessel): `stationAt` in `tools/deck/src/stations.ts`, tested on every class.
+- **DD7, people** (`tools/deck/src/crew.ts`, pure and tested; `figures.ts` draws them): two men
+  at each gun at quarters, not the full crew, to keep the deck readable and the page quick. A man
+  in the way steps square across the gaze just far enough to clear it, his body's breadth and a
+  little more, to the nearer side if the bulwark leaves room, else the other; he keeps where he
+  went while the captain's eye stays on that bearing, and walks back at a man's pace when it moves
+  on. The browser test finds a man in the way and sees him step clear.
+- **DD8, marks** (`tools/deck/src/marks3d.ts`): the can buoy with staves, hoops, staff and ball; the
+  nun buoy banded; the cask, swelled, hooped, with staff and flag; the target raft with its screen
+  and black bull; the mark boat with two men and a red flag; the hoy with a gaff sail. Within
+  1400 m each rides the waves and tilts with their slope (`floatOn`).
+- **Sound** (`tools/deck/src/sound.ts`): made in the browser from noise and tones; `windLevel`,
+  `seaLevel`, `bellsAt` and `soundDelay` are pure and tested. Wind (roar and, above about 9 m/s
+  over the deck, the rigging's whistle), the sea along her side, canvas flogging, the timbers
+  working as she rolls, guns heard after the sound has crossed the water (at the clock's rate, so
+  at ×20 a far gun comes twenty times sooner), and the bell each half hour of game time. It starts
+  at the first key or click and F9 silences it.
+- **The quick-order wheel** (`tools/deck/src/wheel.ts`, P9's second half): the right button held
+  on the picture opens a ring of eight common orders; let go over one to send its words through the
+  order line. Every one is in words the lexicon reads offline (`test/deck/wheel.test.ts`), so the
+  wheel adds no order to the parser.
+- **Naming by clicking:** a click (a press that does not drag) within 36 pixels of a thing the
+  deck sees puts its name into the order line at the caret; "a strange sail" goes in as "the
+  strange sail".
+

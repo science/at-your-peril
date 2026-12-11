@@ -194,7 +194,12 @@ entry there, and here change only the line it changes.
   the captain's orders and how they stand (`src/orders/order-book.ts`, read by `orders`); CT6, the
   chart frame sent on `/pov` when it changes (`src/present/chart-frame.ts`); CT7 and CT8, the chart
   drawn in the deck page below with its rule, eraser and orders panel (`tools/deck/src/chart-view.ts`,
-  `chart.ts`).
+  `chart.ts`). The deck drawn (`the-deck-drawn.md`, DD0 to DD8, the user's overnight go-ahead
+  2026-12-10; the page's alone, nothing in the game changes): the sea as waves with sky and sun
+  (`tools/deck/src/waves.ts`, `sea.ts`), the ship in full from her shape (guns at their ports,
+  rigging, flags), wakes (`wake.ts`), her people at their posts stepping out of the captain's line
+  of sight (`crew.ts`, `figures.ts`), the marks (`marks3d.ts`), sound (`sound.ts`, F9), and a click
+  naming a thing in the order line; its "As built" and the questions file say what was chosen.
 - **Built 2026-12-10, fog for every ship** (`fog-for-every-ship.md`, ticket T2): other ships'
   commanders see only what their own book holds (`sightOf`); the opposing captain searches for a
   ship lost in fog and thinks again when she is sighted.

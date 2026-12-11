@@ -459,9 +459,11 @@ function buildHull(shape: ShipShape, outline: [number, number][], root: THREE.Gr
     const za = top + sheer(a[0]), zb = top + sheer(b[0]);
     const pa = at(a, za), pb = at(b, zb);
     rod(fit, "darkWood", 0.11, pa, pb, 5);
-    // Hammocks stowed in the nettings along the rail, from the forecastle to the quarterdeck's after end.
+    // Hammocks stowed in the nettings along the rail through the waist, from the after part of the
+    // forecastle to the fore part of the quarterdeck. Beyond them, where the captain stands and her
+    // sheer lifts the rail toward his eye, the rail is left bare so he sees the sea over it.
     const mid = (a[0] + b[0]) / 2;
-    if (mid < 0.42 * L && mid > -0.44 * L) {
+    if (mid < 0.28 * L && mid > -0.3 * L) {
       const ha = pa.slice() as P3, hb = pb.slice() as P3;
       ha[2] += 0.3; hb[2] += 0.3;
       ha[1] -= Math.sign(ha[1]) * 0.05; hb[1] -= Math.sign(hb[1]) * 0.05;

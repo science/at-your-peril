@@ -614,6 +614,33 @@ Plan: `the-wreck.md` (milestone 2, step 7).
 - **God view:** `ShipFrame.wrecks`; a brown line along her side and "clear in N min".
 - Help (`sails`, `sham-fight`) and `docs/player/gunnery.md` say so. Golden: only the sham fight's
   frames changed. Questions in `docs/review/evening-questions.md`, "The wreck".
+### The deck drawn (2026-12-10 overnight, captains-view worktree)
+
+Plan: `the-deck-drawn.md` (its "As built" lists what differs). All of it is the deck page's
+(`tools/deck`); the game's side gained only what the picture needs: `ShipShape.guns` and `.boats`
+(`src/ship/shape.ts`, `gunsOf`), `halfBreadthAt` moved to `src/core/shapes.ts`, and the captain's
+frame's `own.nation` and `own.colours`. Golden lines all agree.
+
+- The sea: `waves.ts` (`waveSet`, `phasesAt`, `displace`, `heightAt`; six Gerstner waves from the
+  sea state, phases worked in double precision on the CPU so the shader's floats stay exact) and
+  `sea.ts` (the water and sky shaders). Things that float read `sea.heightAt`.
+- The ship: `ship3d.ts` (`buildShip(shape, { own })`, `detail(distance)` leaving off fine work
+  far off), `fittings.ts` (a `Kit` merging geometry by material; guns, wheel, binnacle, capstan,
+  boats, lantern), `rigging.ts` (tops, crosstrees, shrouds, ratlines, braces; tested),
+  `textures.ts` (seeded canvas textures), `flags.ts` (ensign and masthead pennant).
+- Wakes: `wake.ts` (`Track` in the water's frame, `foamAt`, `WakeMesh`; the bow wave `bowWave`,
+  `BowMesh`, in her own axes); tested.
+- People: `crew.ts` (`crewPosts`, `asideOf`, `walk`, `dwellStep`; tested) and `figures.ts`.
+- The captain's places: `stationAt` in `stations.ts` (moved from `main.ts`), at least 1.8 m inboard.
+- Marks: `marks3d.ts` (`buildMarkModel`, `floatOn`); `things.ts`'s `buildMark` is no longer used.
+- Sound: `sound.ts` (`DeckSound`; the pure `windLevel`, `seaLevel`, `bellsAt`, `soundDelay` tested).
+- Test hooks on `window.__deck`: `crew`, `dwell`, `inTheWay`, `screenOfThing`, `pick`, `wakes`,
+  `hitAt` (what of her own ship is at a pixel, in body axes, for finding what blocks the view).
+  The browser test (`./scripts/test.sh deck`) checks a man in the way steps clear, a click names
+  No. 1 in the order line, and her wake is laid.
+- **Found:** the play harness's pictures come from a game whose clock does not run, so a wake shows
+  only after `wait` or `next` moves the game on. Headless Chromium draws the page at 2 or 3 frames a
+  second under SwiftShader; a real graphics card is needed to judge its pace.
 
 ### Pitch in the sea state (2026-12-10, fog-sight worktree)
 

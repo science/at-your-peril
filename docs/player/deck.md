@@ -36,6 +36,32 @@ You see only what you could see from the deck, and nothing more.
 - **The masthead's reports.** A sail the lookout has and the deck has not is marked on the ribbon
   of bearings at the top, at her bearing.
 
+## The ship and the sea
+
+The deck is drawn as a King's ship's was: her black side with the yellow band along her ports,
+the planked deck, the guns on their carriages (run out when the quarters line says so), the
+wheel turning as the helm goes over, the boats on the booms, the shrouds and ratlines, the yards
+with their braces. Nothing of it is decoration you must read past: it is where the officers and
+the hands stand and work.
+
+- **The masthead pennant** at the main truck streams to leeward with the wind over the deck, and
+  droops in a light air. It is the period's own wind instrument: look up at it to read the wind.
+  Your ensign flies from the staff at the taffrail when your colours are hoisted.
+- **The sea** runs in waves from the wind's quarter, as high as the slate's sea state, with white
+  water on the crests as the wind rises. A ship under way throws white water at her bow and
+  leaves a **wake** of foam where she has been, whiter the faster she went, which stays in the
+  water where she made it.
+- **Her people** stand at their posts: two men at the wheel, the master by the binnacle, the
+  officer of the watch on the weather side, marines along the quarterdeck, the watch in the waist,
+  a lookout at each crosstrees; at quarters, a crew at every gun. **Rest your eye on one bearing
+  for a moment and anyone in your way steps aside**, so you can see the sea past them; they drift
+  back to their posts when you look elsewhere. The helmsmen never leave the wheel.
+- **The sounds**: the wind in the rigging, rising and whistling as it freshens; the sea along her
+  side; canvas flogging when a sail shakes; the ship working as she rolls; guns, heard as late as
+  sound takes to cross the water (a gun two miles off is heard eleven seconds after its flash);
+  and the bell at each turn of the half-hour glass. They begin when you first press a key or click
+  (browsers allow nothing before), and **F9** silences them.
+
 ## The keys
 
 - **Drag the picture**, or use the **arrow keys** while the order line is empty: look round, up
@@ -55,7 +81,14 @@ You see only what you could see from the deck, and nothing more.
   stays steady until about ten seconds after you pressed; then your arms tire and it sways again,
   though you still hold it. Let go and rest about half as long as you held it before it will
   steady fully again. You can still drag to look round while you hold it.
+- **Click** a ship, a boat or a buoy: its name goes into the order line where the caret is, so
+  typing "steer for " and clicking the buoy puts the buoy's name after it.
+- **Hold the right button** on the picture: the wheel of common orders opens round the pointer
+  (tack, make more sail, bear away, shorten sail, heave to, beat to quarters, wear, and "what are
+  your intentions?"). Move onto one and let go to give it; let go in the middle for none. The
+  order is sent in its words, exactly as if you had typed it.
 - **F4**: the next filter on the officers' words (or click the bar above them).
+- **F9**: the deck's sounds off and on.
 - **F2**: the ribbon of bearings on or off. **F3**: names on what the ship knows on or off. Both
   start on, because orders are typed with bearings.
 - **F1**: the keys.
@@ -63,7 +96,7 @@ You see only what you could see from the deck, and nothing more.
 ## The instruments
 
 - **The order line**, at the foot: every order and every command of the game, typed as at the
-  terminal ("make for number one", "time 20", "next", "marks").
+  terminal ("make for number one", "x20", "next", "marks").
 - **The officers' words**, on the right: everything the terminal says, from the level's opening
   on: what you typed, and every answer and report. A page opened late, or reloaded, is told it all.
   The bar above them filters what is shown: **All**; **Orders**, your orders and the answers to
