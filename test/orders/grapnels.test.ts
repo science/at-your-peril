@@ -79,6 +79,26 @@ describe("grapple her", () => {
     expect(Math.hypot(later.x - at.x, later.y - at.y)).toBeLessThan(0.5);
   });
 
+  it("lying steady alongside, the forecastle and the quarterdeck throw together, and an end that holds throws no more (the user, 2026-12-11)", () => {
+    const { w } = lyingAlongside({ gap: 1 });
+    grapple(w);
+    const thrown = run(w, 240, (e) => e.type === "Fast").filter((e) => e.type === "GrapnelThrown");
+    expect(thrown.filter((e) => e.t === thrown[0]!.t).map((e) => e.data!.forward)).toEqual([true, false]);
+    for (const end of [true, false]) {
+      const i = thrown.findIndex((e) => e.data!.forward === end && e.data!.held === true);
+      expect(i).toBeGreaterThanOrEqual(0);
+      expect(thrown.slice(i + 1).some((e) => e.data!.forward === end)).toBe(false);
+    }
+  });
+
+  it("not steady (the gap more than half the reach), one grapnel at a time, forecastle and quarterdeck in turn", () => {
+    const { w } = lyingAlongside({ gap: 6 });
+    grapple(w);
+    const thrown = run(w, 60).filter((e) => e.type === "GrapnelThrown");
+    expect(new Set(thrown.map((e) => e.t)).size).toBe(thrown.length);
+    expect(thrown.slice(0, 2).map((e) => e.data!.forward)).toEqual([true, false]);
+  });
+
   it("the throws are the same every time, and draw nothing from the world's own stream", () => {
     const a = lyingAlongside(), b = lyingAlongside(), c = lyingAlongside();
     grapple(a.w);

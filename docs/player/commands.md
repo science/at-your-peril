@@ -401,7 +401,7 @@ How it goes:
   - The sail is his while he does it: he makes sail to come up with her and shortens it before
     he ranges up, saying so and not asking. A helm order or a sail order of yours (a sail worked
     by hand too) ends his work, and says so: "I leave off laying the hoy aboard."
-  - The grapnels go across one about every 15 seconds. A miss is thrown again without a word.
+  - The grapnels go across every 15 seconds, fore and aft together when she lies close and steady.
     When one holds forward and one aft, she is hauled in and lashed: "Fast, sir, fore and aft."
   - Out of reach for two throws running, the men leave off and say why: too far off, too much
     way between you, drawn ahead or dropped astern. A line that held is torn away.

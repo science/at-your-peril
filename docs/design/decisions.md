@@ -3,6 +3,17 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-11 (fewer dice in the grapnels)
+
+- **The grapnels' dice are narrowed, every boarding's and par's** (the user's choice of the three ways
+  on in `the-smart-way.md`, "The close work: tried, and not landed"). Lying steady alongside, the
+  forecastle and the quarterdeck throw together, each until its grapnel holds; otherwise one at a time,
+  as before. Par's time after "Alongside" fell from 110 to 185 s to 110 to 170 s. The intercept still
+  does not beat par at every seed: its long boardings are spent lying off or with way between the
+  hulls, which is the close work's, not the dice. Pairs whenever in reach, and two from each end, were
+  measured and not kept (the-smart-way.md). The merchant boarding (`board-prize.ts`) draws no dice and
+  is unchanged.
+
 ## 2026-12-11 (balance and spare sails: the user's answers)
 
 The user's answers to `docs/review/balance-and-spares-questions.md`, given through the interviewing

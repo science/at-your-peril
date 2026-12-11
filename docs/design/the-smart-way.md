@@ -260,6 +260,27 @@ helm over the other way.
    finding 7 it would still not make the intercept beat par at every seed.
 3. **Fewer dice in the grapnels** (a design question: for instance the first two thrown
    together when she is steady alongside). It would narrow every boarding's time, par's too.
+   **Chosen by the user and built (2026-12-11).** See "Fewer dice in the grapnels" below.
+
+**Fewer dice in the grapnels (built 2026-12-11, the user's choice of the three).** Lying steady
+alongside (the gap within half the grapnels' reach, 4 m, and under half a knot between the hulls),
+the forecastle and the quarterdeck now throw together, each end until its grapnel holds
+(`src/orders/grapnels.ts`). Otherwise one grapnel goes at a time, in turn, as before. Measured with
+`./scripts/test.sh stages --seeds 1-8` and `ways hoy --seeds 1-8`, before and after:
+
+- The normal way (par): the time after "Alongside" went from 110 to 185 s (mean 148) to 110 to 170 s
+  (mean 133). The whole trial: 765 to 971 s (mean 841) before, 750 to 971 s (mean 826) after.
+- The intercept: after "Alongside", 110 to 245 s (mean 159) before, 110 to 230 s (mean 155) after.
+- What the intercept saves against par: −99 to 145 s (mean 11) before, −84 to 115 s (mean −1) after.
+  It still does not beat par by a minute at every seed (`ways`: −83 to 115 s).
+- Two probes were measured and not kept. Pairs thrown whenever she is within reach, steady or not,
+  spread the time more (95 to 275 s for the intercept). Two grapnels from each end at once when steady
+  changed nearly nothing (110 to 170 and 110 to 245).
+- **What is left is the close work, not the dice.** The intercept's long boardings (200 to 230 s at
+  seeds 4, 5 and 8) are spent lying more than 4 m off or with way between the hulls. There the throws
+  are single, and each has less chance of holding. Steady alongside, the dice now cost a throw or
+  two at most. So of the three ways on, the first (a different chase) or the second (the close work
+  rebuilt) is still owed before the intercept can be the hoy's smart way.
 
 **The test that was written for it** (not in the suite: the landed code fails it). The hoy's
 trial is sailed as par sails it for five minutes from the start line. The frigate is then put

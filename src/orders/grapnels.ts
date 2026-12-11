@@ -3,7 +3,8 @@
  * docs/references/hulk-drift-and-boarding.md and boarding-under-way.md).
  *
  * Lying alongside the quarry, the grapnels are thrown by hand from the forecastle and the
- * quarterdeck, one about every 15 seconds. Each holds with a chance that falls off with the gap
+ * quarterdeck, one about every 15 seconds; lying steady alongside, one from each together, each end
+ * throwing until its grapnel holds. Each holds with a chance that falls off with the gap
  * between the rails and the speed between the hulls. When one holds forward and one aft, the lines
  * are hauled taut and she is lashed alongside: fast. If the gap opens or the hulls part company
  * before then, the lines that hold are torn away. When fast, boarders away: a minute later she is
@@ -179,14 +180,19 @@ export function stepGrapple(world: World): GameEvent[] {
     } else if (g.phase === "throwing" && t >= g.next) {
       g.next = t + GRAPPLE.throwEvery;
       g.out = 0;
-      const forward = g.thrown % 2 === 0; // forecastle and quarterdeck in turn
-      g.thrown++;
       const close = Math.min(1, Math.max(0, (GRAPPLE.reach - a.gap) / (GRAPPLE.reach / 2)));
       const still = Math.min(1, Math.max(0, (GRAPPLE.maxRelKn - a.relKn) / (GRAPPLE.maxRelKn / 2)));
-      const held = throwRng(world, g.thrown).next() < GRAPPLE.hold * close * still;
-      if (held) { if (forward) g.fore++; else g.aft++; }
-      // A miss is thrown again without a word.
-      events.push({ t, type: "GrapnelThrown", significance: held ? 1 : 0, data: { object: o.id, held, forward, thrown: g.thrown } });
+      // Lying steady alongside, the forecastle and the quarterdeck throw together, each until its grapnel
+      // holds (the user, 2026-12-11: fewer dice in the boarding; the-smart-way.md). Otherwise one at a time, in turn.
+      const steady = close >= 1 && still >= 1;
+      const ends = steady ? [true, false].filter((fwd) => !(fwd ? g.fore : g.aft)) : [g.thrown % 2 === 0];
+      for (const forward of ends) {
+        g.thrown++;
+        const held = throwRng(world, g.thrown).next() < GRAPPLE.hold * close * still;
+        if (held) { if (forward) g.fore++; else g.aft++; }
+        // A miss is thrown again without a word.
+        events.push({ t, type: "GrapnelThrown", significance: held ? 1 : 0, data: { object: o.id, held, forward, thrown: g.thrown } });
+      }
       if (g.fore && g.aft) {
         g.phase = "hauling";
         g.next = t + GRAPPLE.haul;

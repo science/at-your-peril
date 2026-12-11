@@ -232,8 +232,10 @@ as it always did.
   sir": her middle must lie between your forecastle and your quarterdeck, where the grapnels are
   thrown from), if there is more than a knot between your speeds, or if your heads are more than
   30 degrees apart, and says which.
-- The grapnels are thrown by hand, one about every 15 seconds, from the forecastle and the
-  quarterdeck in turn. Each holds or misses: more often the closer and the steadier you lie. A
+- The grapnels are thrown by hand about every 15 seconds. Lying close and steady alongside
+  (within about 4 m, and under half a knot between you), the forecastle and the quarterdeck throw
+  together, each until its grapnel holds; otherwise one goes at a time, from each end in turn. Each
+  holds or misses: more often the closer and the steadier you lie. A
   miss is hauled in and thrown again without a word. A grapnel that holds is reported ("A grapnel
   holds forward, sir") and the game runs on.
 - If she cannot be reached for two throws running, the men leave off by themselves and the game
