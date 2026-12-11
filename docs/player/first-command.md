@@ -284,5 +284,6 @@ with the Admiral's answer. Par is both escorts beaten and one merchant taken.
 - **Men away.** The ten men of the boat and her prize crews are not yet missed at the guns.
 - `status` ends with the count: prizes taken, vessels struck and not yet boarded, escorts
   struck, and the time until the evening fog.
-- **Damage** is being built (`docs/design/real-damage.md`): the French do not yet man their pumps.
+- **Damage:** the French do not man their pumps, and what they see of your harm does not move their
+  resolve to fight on (`docs/design/real-damage.md`).
 - The seed changes the wind and the escorts' characters, but not where the French lie.

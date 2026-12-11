@@ -140,10 +140,11 @@ export type DeckIntent =
    */
   | { kind: "trim-sail"; work: "shiver" | "fill" | "back" | "spill" | "stop"; groups?: ShiverGroup[]; atOnce?: boolean }
   /**
-   * Hoist colours (the-first-command.md, F): a nation's, our own, or haul a nation's down ("none").
-   * Hauling down our own colours is surrender, and is no order read here.
+   * Hoist colours (the-first-command.md, F): a nation's, our own, or haul the French down ("none"). With `any`,
+   * whatever colours fly are hauled down ("show no colours", "haul down our colours"): our own, in sight of an
+   * enemy, is to strike, and is refused on deck (playtest 2026-12-11).
    */
-  | { kind: "colours"; show: ColoursOrder }
+  | { kind: "colours"; show: ColoursOrder; any?: true }
   /** Men to the pumps (real-damage.md, step 4b): so many, or enough to work them all; from the guns or the sail trimmers; or secure them. */
   | { kind: "pumps"; men?: number; from?: "guns" | "trimmers"; stop?: true }
   /** Take a vessel in tow, or cast off the tow (towing.md). */

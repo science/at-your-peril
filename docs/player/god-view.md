@@ -160,7 +160,10 @@ ghost. With it the page is fair to play from; without it, it is for looking back
   answered, and the chance each option had.
 - **Damage (the umpires)**: for each ship the umpires have ruled on, the men out of action of her
   complement and the quarter-bill groups that lost most, the guns dismounted, the braces cut and
-  the one being knotted, the wheel, leaks and wounded masts, and whether she is ruled beaten.
+  the one being knotted, the wheel, leaks and wounded masts, and whether she is ruled beaten. In
+  the first command (real damage, no umpires) it is the truth of her harm, and below it what her
+  captain has been told: the men down and the guns dismounted as reported to him, the findings not
+  yet told, and, for a French ship, how many men told down would make him strike.
 - **Strip charts**: speed (by log and over the ground, with the wind for scale); heading,
   with the helmsman's target and the wind direction; rudder, heel and leeway; and the drive and
   side forces with the spars' strain.

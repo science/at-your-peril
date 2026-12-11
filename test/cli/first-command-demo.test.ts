@@ -76,7 +76,7 @@ describe("the first command's demo script", () => {
     // The evening fog, and the letter.
     // The merchants not taken have reached the fog by now, so the Furet's colours coming down may end the day.
     const end = second + until(s, (w) => !!w.convoy!.ended, log, 360);
-    expect(end).toContain("After an action, Vigilante and Furet struck to the sloop.");
+    expect(end).toContain("After an action, Vigilante and Furet struck to the sloop, but the fog came down before I could take possession of them.");
     expect(end).toMatch(/vessels? of the convoy, [^.]*Marie-Jeanne, (?:was|were) taken possession of/);
     expect(end).toContain("with great satisfaction");
     expect(s.clock.world.convoy!.firedUnderFalseColours).toBe(false);

@@ -71,11 +71,13 @@ describe("the orders to hoist colours", () => {
     expect(intentOf(w, "hoist our French English colours"), "two nations").not.toMatchObject({ kind: "colours" });
   });
 
-  it("striking our own colours is surrender, and is not read as an order about colours", () => {
+  it("our own colours hauled down are read as whatever colours fly, and a bare 'strike' is no order about colours", () => {
     const w = session().clock.world;
-    for (const line of ["haul down our colours", "strike our colours", "strike"]) {
-      expect(intentOf(w, line), line).not.toMatchObject({ kind: "colours" });
+    for (const line of ["haul down our colours", "strike our colours"]) {
+      expect(intentOf(w, line), line).toMatchObject({ kind: "colours", show: "none", any: true });
     }
+    expect(intentOf(w, "strike"), "strike").not.toMatchObject({ kind: "colours" });
+    expect(intentOf(w, "haul down the French colours")).toEqual({ kind: "colours", show: "none" });
   });
 
   it("are carried out at once and answered by the signal midshipman", () => {

@@ -377,3 +377,20 @@ with how long since the last report.
 - Not built: what he sees of our harm, and the odds, moving his resolve; "further firing is needless" (a
   disabled vessel strikes at once, so there is nothing to say it of). The merchants decide as before.
 
+### Step 7, the first command in real mode (2026-12-11)
+
+- **The demo to par:** `test/cli/first-command-real.test.ts` plays the demo script's orders at seed 1 in real
+  damage. The ruse takes the Marie-Jeanne; the Vigilante strikes at 10:32 and the Furet at 10:49, each by
+  "men" from what his first lieutenant told him; par is met; our loss (9 killed and 20 wounded on the run that
+  set it) is told by the surgeon and in the letter. The umpires' demo (`first-command-demo.test.ts`) is
+  unchanged but for the letter.
+- **The letter** named a beaten escort twice: once as struck to the sloop and again as "struck, but could not
+  be boarded". It is now named once: "After an action, Vigilante and Furet struck to the sloop, but the fog came
+  down before I could take possession of them" (`firstCommandReport`).
+- **The god view:** `DamageFrame.told` (real damage only) gives what her captain has been told beside the
+  truth: men down and guns dismounted as reported (`toldOf`), findings not yet told, and the men told that
+  make him strike (`strikeAtMen`, null for ours). The damage panel shows it under the truth.
+- **Help and guide:** the first command's guide already describes real damage; its stand-ins line now
+  names what is not built (the French pumps, their resolve moved by what they see). The god view's guide
+  describes the panel.
+

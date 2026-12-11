@@ -458,7 +458,7 @@ function deckAnswer(world: World, order: DeckIntent): string[] {
     if (order.what === "answer") return answer(answerOrder(world), "Answer it, aye aye, sir: the answering pendant, at the mizzen.", ANSWER_SAYS);
     return answer(askRepeat(world), "Ask her to repeat it, aye aye, sir: the interrogative, at the mizzen.", REPEAT_SAYS);
   }
-  if (order.kind === "colours") return [coloursAnswer(world, order.show)];
+  if (order.kind === "colours") return [coloursAnswer(world, order.show, !!order.any)];
   if (order.kind === "signal-vessel") return [prizeSignalAnswer(world, order.to, order.steps)];
   if (order.kind === "bend") {
     const me = ours(world);
@@ -514,7 +514,7 @@ function stallAnswer(world: World, ruse?: Ruse): string[] {
 }
 
 /** Hoist colours, or haul a nation's down (the-first-command.md, F): done at once, or said to be so already. */
-function coloursAnswer(world: World, show: ColoursOrder): string {
+function coloursAnswer(world: World, show: ColoursOrder, any = false): string {
   const us = ours(world), flying = colours(us);
   const wanted: Nation | null = show === "none" ? null : show === "own" ? nationOf(us) : show;
   const name = (n: Nation) => (n === nationOf(us) ? "Our colours" : `${NATION_NAMES[n]} colours`);
@@ -523,6 +523,8 @@ function coloursAnswer(world: World, show: ColoursOrder): string {
     // Our own hauled down: in sight of an enemy that is to strike (playtest 2026-12-11), and he will not; out of
     // sight, they are taken in.
     if (flying === nationOf(us)) {
+      // "Haul down the French colours" with our own flying: they are not ours to haul down this way.
+      if (!any) return "We're not showing French colours, sir.";
       if (enemyInSight(world)) return "Haul down our colours, sir? With the enemy in sight they'll take it that we strike. I'll not do it without your plain order to surrender, and the game gives none.";
       showColours(us, "none");
       return "Our colours taken in, aye aye, sir.";

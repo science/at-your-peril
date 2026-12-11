@@ -4955,10 +4955,7 @@
         "haul down the French colours",
         "strike the French colours",
         "take down the French colours",
-        "strike french colors",
-        "show no colours",
-        "take in the colours",
-        "haul down the colours"
+        "strike french colors"
       ],
       "jev": [
         "get that French flag down from aloft"
@@ -4966,6 +4963,27 @@
       "model": [
         "we've no more need of the French flag, take it down"
       ]
+    },
+    {
+      "id": "colours-none",
+      "section": "deck",
+      "status": "active",
+      "canonical": "show no colours",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "colours",
+          "show": "none",
+          "any": true
+        }
+      },
+      "lexicon": [
+        "show no colours",
+        "take in the colours",
+        "haul down the colours"
+      ],
+      "jev": [],
+      "model": []
     },
     {
       "id": "chasers-bow",

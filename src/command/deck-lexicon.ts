@@ -404,10 +404,10 @@ function whoseColours(words: string, flag: string): "own" | "french" | "unsaid" 
 
 function readColours(said: string): DeckIntent | null {
   // "Show no colours", "take in the colours" (playtest 2026-12-11): none shown; the first lieutenant answers for ours.
-  if (/^(?:show|fly|hoist) no (?:colours|colors|ensign|flag)$|^take in (?:the |our )?(?:colours|colors|ensign)$/.test(said)) return { kind: "colours", show: "none" };
+  if (/^(?:show|fly|hoist) no (?:colours|colors|ensign|flag)$|^take in (?:the |our )?(?:colours|colors|ensign)$/.test(said)) return { kind: "colours", show: "none", any: true };
   const down = COLOURS_DOWN.exec(said);
   // Hauling down the French; our own hauled down is answered on deck (refused in sight of an enemy: it is to strike).
-  if (down) { const whose = whoseColours(down[1]!, down[2]!); return whose === null ? null : { kind: "colours", show: "none" }; }
+  if (down) { const whose = whoseColours(down[1]!, down[2]!); return whose === null ? null : whose === "french" ? { kind: "colours", show: "none" } : { kind: "colours", show: "none", any: true }; }
   const up = COLOURS_UP.exec(said);
   if (!up) return null;
   const [, words, flag] = up;

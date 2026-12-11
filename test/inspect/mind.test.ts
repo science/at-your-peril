@@ -60,6 +60,19 @@ describe("the damage in the frame", () => {
     expect(ship(w, "apollo").damage).toBeUndefined();
   });
 
+  it("in real damage, carries what her captain has been told beside the truth, and the men told that make him strike (real-damage.md, step 7)", () => {
+    const w = engaged({ south: 300 });
+    const v = w.ships.find((x) => x.id === "target")!;
+    expect(ship(w, "target").damage?.told).toBeUndefined();
+    w.damage = "real";
+    for (let i = 0; i < 6; i++) rule(w, v, { by: ours(w).id, gun: "upper-starboard-7", target: "target", shot: "round", notional: true, speed: 450, from: { x: ours(w).ship.x, y: ours(w).ship.y }, pellets: 1, part: "hull", face: "side", side: "larboard", u: 0, z: 2.2, below: false, raking: false } as never);
+    const d = ship(w, "target").damage!;
+    expect(d.told).toBeDefined();
+    expect(d.told!.men).toBeLessThanOrEqual(d.menOut);
+    expect(d.told!.pending).toBeGreaterThanOrEqual(0);
+    expect(d.told!.strikeAtMen).toBeGreaterThan(0);
+  });
+
   it("carries each ball's sweep through her for a few seconds, in her own frame, to draw on her hull (raking-fire.md, R6)", () => {
     const w = engaged({ south: 300 });
     const v = w.ships.find((x) => x.id === "target")!;

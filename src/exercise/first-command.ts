@@ -151,7 +151,10 @@ export function firstCommandReport(w: World): string[] {
   const named = (pred: (x: ConvoyVessel) => boolean) =>
     c.vessels.filter(pred).map((x) => w.ships.find((v) => v.id === x.id)?.ship.name ?? x.id);
   const beaten = named((x) => x.role === "escort" && !!w.ships.find((v) => v.id === x.id)?.rulings?.beaten);
-  const taken = named((x) => x.state === "taken"), struck = named((x) => x.state === "struck"), escaped = named((x) => x.state === "escaped");
+  // A beaten escort is told once, in the action's sentence (step 7: she was named again as struck and not boarded).
+  const escortBeaten = (x: ConvoyVessel) => x.role === "escort" && !!w.ships.find((v) => v.id === x.id)?.rulings?.beaten;
+  const taken = named((x) => x.state === "taken"), struck = named((x) => x.state === "struck" && !escortBeaten(x)), escaped = named((x) => x.state === "escaped");
+  const unboarded = c.vessels.filter((x) => escortBeaten(x) && x.state !== "taken").length;
   // An escort neither beaten nor struck is named too (playtest 2026-12-11: the Furet was left out).
   const unbeaten = named((x) => x.role === "escort" && x.state === undefined && !w.ships.find((v) => v.id === x.id)?.rulings?.beaten);
   const us = ours(w).rulings, killed = us?.killed ?? 0, wounded = us?.wounded ?? 0;
@@ -159,7 +162,7 @@ export function firstCommandReport(w: World): string[] {
   const lines: string[] = [c.ended === "fog" ? "The evening fog comes down over the sea, and the day is done." : "The work of the day is done."];
   lines.push("", "Your letter to Admiral Sir Edmund Carrow, as your clerk wrote it from the log:", "");
   const p: string[] = ["Sir, I have the honour to acquaint you that His Majesty's sloop under my command, at daybreak this morning, the fog breaking, fell in with a French convoy scattered by the late gale."];
-  if (beaten.length) p.push(`After an action, ${listed(beaten)} struck to the sloop.`);
+  if (beaten.length) p.push(`After an action, ${listed(beaten)} struck to the sloop${unboarded ? `, but the fog came down before I could take possession of ${unboarded === 1 && beaten.length === 1 ? "her" : unboarded === beaten.length ? "them" : "all of them"}` : ""}.`);
   if (taken.length) p.push(`${capital(count(taken.length, "vessel"))} of the convoy, ${listed(taken)}, ${taken.length === 1 ? "was" : "were"} taken possession of and sent in under a prize crew.`);
   if (struck.length) p.push(`${listed(struck)} struck, but could not be boarded before the fog came down.`);
   if (unbeaten.length) p.push(`${listed(unbeaten)} did not strike, and ${unbeaten.length === 1 ? "was" : "were"} lost to sight in the fog.`);

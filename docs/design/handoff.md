@@ -813,6 +813,11 @@ Questions for the user: `docs/review/balance-and-spares-questions.md`.
     missing too); colours: "show no colours", "hoist false colours", our own hauled down refused in sight of
     an enemy; `ParseContext.sighted` (the last sail sighted) answers "what do you make of her?"; session
     words without punctuation; many more phrasings (the re-record queue's second batch).
+  - **Real damage, step 7:** the demo's orders played in real damage to par (`first-command-real.test.ts`);
+    a beaten escort named once in the letter; `DamageFrame.told` and the god view's panel show what each
+    captain has been told beside the truth. Real damage is now built, steps 0 to 7.
+  - **Colours:** an intent `{ kind: "colours", show: "none", any: true }` hauls down whatever flies ("show no
+    colours", "haul down our colours"); without `any` only the French are hauled down, as before.
   - **Acceptance tests** (the user's "AAT"): `test/cli/first-command-strategies.test.ts` plays the warning
     shot and possession with a prize signal (seed 3) and the straight fight in real damage (seed 2);
     `test/cli/player-words.test.ts` holds the phrasings now read. The scripts that played the playtest are

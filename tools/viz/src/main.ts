@@ -577,8 +577,10 @@ function damagePanel(frame: Frame): void {
     const groups = Object.entries(d.out).filter(([, n]) => n > 0).sort((a, b) => b[1] - a[1]).slice(0, 6).map(([g, n]) => `${esc(g)} ${n}`).join(", ");
     const cut = d.cut.length ? `; cut: ${d.cut.map((x, i) => `${esc(x.group)}${i === 0 ? ` (knotted ${clock(x.done).slice(0, 5)})` : ""}`).join(", ")}` : "";
     const wounded = Object.entries(d.wounded).map(([id, share]) => `${esc(id)} ${Math.round(share * 100)}%`).join(", ");
-    return `<div class="finding"><b>${esc(v.name)}</b>${d.beaten ? ` <b>beaten</b> (${esc(d.beaten.why)})` : ""}: ${d.menOut} of ${d.complement} out of action; guns dismounted ${d.dismounted.length}${cut}${d.wheel ? `; wheel shot away (tackles ${clock(d.wheel.tackles).slice(0, 5)})` : ""}${d.leaks ? `; leaks ${d.leaks}` : ""}${wounded ? `; wounded: ${wounded}` : ""}`
-      + `${groups ? `<br><span class="dim">${groups}</span>` : ""}</div>`;
+    // Real damage: what her captain has been told, beside the truth (absent in the umpires' game and older recordings).
+    const told = d.told ? `<br>told her captain: ${d.told.men} men down, ${d.told.guns} guns dismounted${d.told.pending ? `; ${d.told.pending} not yet told` : ""}${d.told.strikeAtMen !== null ? `; strikes at ${d.told.strikeAtMen} men told` : ""}` : "";
+    return `<div class="finding"><b>${esc(v.name)}</b>${d.beaten ? ` <b>${d.told ? "struck" : "beaten"}</b> (${esc(d.beaten.why)})` : ""}: ${d.menOut} of ${d.complement} out of action; guns dismounted ${d.dismounted.length}${cut}${d.wheel ? `; wheel shot away (tackles ${clock(d.wheel.tackles).slice(0, 5)})` : ""}${d.leaks ? `; leaks ${d.leaks}` : ""}${wounded ? `; wounded: ${wounded}` : ""}`
+      + told + `${groups ? `<br><span class="dim">${groups}</span>` : ""}</div>`;
   }).join("");
 }
 

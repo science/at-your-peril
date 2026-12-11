@@ -42,7 +42,8 @@ import { atQuarters, clearedForAction } from "../orders/quarters.ts";
 import { boatName } from "../orders/boats.ts";
 import { boatOfficerOf, returnMarks, type BoatDuty } from "../orders/boat-officer.ts";
 import { captainOf, foreseeOf } from "../orders/captain.ts";
-import { menOut } from "../orders/rulings.ts";
+import { menOut, BEATEN_MEN } from "../orders/rulings.ts";
+import { resolveOf, toldOf, MOST_MEN } from "../orders/strike.ts";
 import { sightOf as shipSeen } from "../orders/sight.ts";
 import {
   answerTo, FLAGS, GLASS, hoistOf, hoistsOf, legible, signalFor, signalWords, type FlagId, type Hoist, type HoistKind, type HoistPlace, type Unreadable,
@@ -635,6 +636,12 @@ export interface DamageFrame {
   /** Masts wounded, by section, the share of the spar shot through. */
   wounded: Record<string, number>;
   beaten: { t: number; why: string } | null;
+  /**
+   * Real damage (real-damage.md, step 7): what her captain has been told beside the truth above: the men down and
+   * the guns dismounted as reported to him, the findings noted and not yet told, and the men told that would make
+   * him strike, by his resolve (strike.ts; null for our own ship, which strikes by no rule). Absent in the umpires' game.
+   */
+  told?: { men: number; guns: number; pending: number; strikeAtMen: number | null };
   /** The last few rulings. */
   log: { t: number; kind: string; men: number; gun?: string; sail?: string; away?: boolean; cut?: string; mast?: string; raking?: boolean }[];
   /** Each ball through her in the last SWEEP_SHOWN seconds: its sweep along her deck, in her frame (raking-fire.md, R6). */
@@ -925,11 +932,19 @@ function mindAndDamage(world: World, v: Vessel): Pick<ShipFrame, "mind" | "damag
       menOut: menOut(v), complement: v.cls.complement, out: { ...r.out }, dismounted: [...r.dismounted],
       cut: r.cut.map((x) => ({ group: x.group, done: x.done })), wheel: r.wheel ? { ...r.wheel } : null, leaks: r.leaks,
       wounded: { ...(v.ship.wounded ?? {}) }, beaten: r.beaten ? { ...r.beaten } : null,
+      ...(world.damage === "real" ? { told: toldFrame(world, v) } : {}),
       sweeps: r.log.filter((x) => x.sweep && world.t - x.t <= SWEEP_SHOWN).map((x) => ({ age: world.t - x.t, from: { ...x.sweep!.from }, to: { ...x.sweep!.to }, raking: !!x.raking })),
       log: r.log.slice(-DAMAGE_LOG).map((x) => ({ t: x.t, kind: x.kind, men: x.men, ...(x.gun ? { gun: x.gun } : {}), ...(x.sail ? { sail: x.sail } : {}), ...(x.away ? { away: true } : {}), ...(x.cut ? { cut: x.cut } : {}), ...(x.mast ? { mast: x.mast } : {}), ...(x.raking ? { raking: true } : {}) })),
     };
   }
   return out;
+}
+
+/** Real damage: what her captain knows of her harm, beside the truth (DamageFrame.told). */
+function toldFrame(world: World, v: Vessel): NonNullable<DamageFrame["told"]> {
+  const r = v.rulings!, t = toldOf(r);
+  const strikeAtMen = v === ours(world) ? null : Math.ceil(Math.min(MOST_MEN, BEATEN_MEN * resolveOf(world, v)) * v.cls.complement);
+  return { men: t.men, guns: t.gunIds.length, pending: r.found?.length ?? 0, strikeAtMen };
 }
 
 /** What the master is doing about a sail because she is damaged aloft: nothing in a frame of a sound ship. */

@@ -16,7 +16,7 @@ export const RESOLVE = { eager: 1.25, careful: 0.9 } as const;
 /** His consort has struck: his resolve is this much less (ESTIMATE). */
 export const ALONE = 0.85;
 /** No captain fights on past this share of his men down, nor every gun of a side gone. */
-const MOST_MEN = 0.6;
+export const MOST_MEN = 0.6;
 
 /** His resolve: his temperament's, less if a consort of his has struck. */
 export function resolveOf(world: World, v: Vessel): number {
