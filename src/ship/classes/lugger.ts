@@ -41,6 +41,8 @@ const sails: SailSpec[] = [
 export const LUGGER: ShipClass = {
   id: "lugger",
   name: "armed lugger (a Channel privateer, three lug masts)",
+  // Her cabin, aft under her deck: an ESTIMATE (the-chart-table.md, model 1).
+  cabin: { seconds: 8, withinHail: true },
   notes: "After the Boulogne privateer Bon Marcel (1809, later HMS Defender). A privateer of 8 to 10 guns and some 50 men.",
   sources: [
     "docs/references/first-command-ships.md (section 3: Demerliac 2003, p. 247; Winfield 2008, p. 366; RMG ZAZ4734)",

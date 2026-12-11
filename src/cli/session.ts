@@ -9,6 +9,7 @@ import { showColours } from "../orders/colours.ts";
 import { isDeckIntent, type DeckIntent, type Directive } from "../orders/directive.ts";
 import { appendFileSync, writeFileSync } from "node:fs";
 import { compassName, norm180, parseCompass } from "../core/angles.ts";
+import { goTo, onDeck, stationOf, type Where } from "../orders/cabin.ts";
 import { distanceWords } from "../core/distance.ts";
 import { knots, toKnots } from "../core/units.ts";
 import { orderHelm } from "../crew/master.ts";
@@ -19,7 +20,7 @@ import { compileDirective, OWN_BOAT } from "../orders/compile.ts";
 import type { GameEvent, World } from "../orders/world.ts";
 import type { OrderSpec } from "../orders/types.ts";
 import { orderSpeaker, SPEAKER_NAMES, spoken } from "../present/speaker.ts";
-import { describeEvent, duration, figureWords, FINDING_NAMES, inquiryQuestion, inquiryWords, lastSignalWords, progressReport, ROLE_NAMES, shipsTime, statusLine, underWayReply } from "../present/text.ts";
+import { clockTime, describeEvent, duration, figureWords, FINDING_NAMES, inquiryQuestion, inquiryWords, lastSignalWords, progressReport, ROLE_NAMES, shipsTime, statusLine, underWayReply } from "../present/text.ts";
 import { figureWithOrder } from "../orders/tracked.ts";
 import { adviseCaptain, answerQuestion, closeInquiry, questionOrders, REPLY_KINDS, speakFreely, type ReplyKind } from "../orders/officers.ts";
 import { lastSignal } from "../orders/midshipman.ts";
@@ -201,7 +202,7 @@ export const interruptPrompt = (s: Session) => {
  * The session's own command words (time, reports, the log), as opposed to orders to the ship.
  * The help documents every one (test/cli/help.test.ts); rates (x5) and dev mode's are apart.
  */
-export const SESSION_COMMANDS = ["help", "?", "status", "s", "sails", "marks", "orders", "course", "board", "begin", "abandon", "letters", "shiver", "spill", "fill", "back", "grapple", "boarders", "cast", "beat", "clear", "secure", "pause", "resume", "go", "belay",
+export const SESSION_COMMANDS = ["help", "?", "below", "status", "s", "sails", "marks", "orders", "course", "board", "begin", "abandon", "letters", "shiver", "spill", "fill", "back", "grapple", "boarders", "cast", "beat", "clear", "secure", "pause", "resume", "go", "belay",
   "next", "wait", "autopause", "record", "dev", "quit", "exit"];
 
 /**
@@ -535,6 +536,7 @@ function isCommand(s: Session, cmd: string, rest: string[], arg: string, asked: 
   const count = rest.length <= 1 && (alone || /^\d+(?:\.\d+)?$/.test(rest[0]!));
   if (cmd === "help" || cmd === "?") return true;
   if (alone && ["status", "s", "sails", "marks", "orders", "course", "pause", "resume", "go"].includes(cmd)) return true;
+  if (stationWord(cmd, rest)) return true;
   if (readBelay([cmd, ...rest].join(" ")) && !readsAsDeck(s, arg ? `${cmd} ${arg}` : cmd)) return true;
   if ((alone && (cmd === "board" || cmd === "abandon")) || (cmd === "begin" && !alone)) return true;
   if (cmd === "letters" && (alone || (rest.length === 1 && rest[0] === "all"))) return true;
@@ -550,6 +552,8 @@ function sessionCommand(s: Session, cmd: string, rest: string[], arg: string, as
   const world = s.clock.world;
   if (asked && YES_NO.includes(cmd)) return cmd.startsWith("y") ? compress(s, NEXT_LIMIT, true) : [spoken("master", "Very good, sir.")];
   if (cmd === "help" || cmd === "?") return [helpFor(arg)];
+  const to = stationWord(cmd, rest);
+  if (to) return goToStation(s, to);
   if (cmd === "status" || cmd === "s") return status(s);
   if (cmd === "sails") return [Object.keys(ours(world).cls.presets).join("; "), ...canvasOut(world)];
   if (cmd === "marks") return marks(s);
@@ -621,7 +625,36 @@ const AUTO_PAUSE_WORDS: Record<AutoPause, string> = {
   off: "Auto-pause off.",
 };
 
+/** "go below", "below", "go on deck", "on deck": where the captain is to go (the-chart-table.md, model 1). */
+function stationWord(cmd: string, rest: string[]): Where | null {
+  const words = [cmd, ...rest].join(" ");
+  if (words === "go below" || words === "below") return "below";
+  if (words === "go on deck" || words === "on deck") return "deck";
+  return null;
+}
+
+/** The captain goes below to the chart, or up on deck. The officer of the watch has the deck while he is below. */
+function goToStation(s: Session, to: Where): string[] {
+  const world = s.clock.world, was = stationOf(world);
+  const went = goTo(world, to);
+  if (!went.ok) return [was.moving ? `(You are on your way ${to === "below" ? "below" : "on deck"}.)` : `(You are ${to === "below" ? "below" : "on deck"}.)`];
+  return to === "below" ? [spoken("officer-of-the-watch", "Aye aye, sir. I have the deck.")] : ["(Going on deck.)"];
+}
+
+/** Below, `status` gives only what the cabin knows: the tell-tale compass, the log as he left the deck, the orders he gave. */
+function statusBelow(s: Session): string[] {
+  const world = s.clock.world, c = stationOf(world), v = perceive(world);
+  const where = c.moving ? `On the ladder, going ${c.moving.to === "below" ? "below" : "on deck"}.` : "Below, at the chart table.";
+  const log = c.log ? ` The log gave ${c.log.kn} knots at ${clockTime(c.log.t)}.` : "";
+  const lines = [`${where} ${clockTime(world.t)}. Heading ${compassName(ours(world).ship.heading)} by the tell-tale compass.${log}`];
+  const orders = [v.order, v.sailOrder].filter(Boolean).join("; ");
+  lines.push(`Orders: ${orders || "none"}`);
+  lines.push(`${s.clock.paused ? "Paused" : `Time ×${s.clock.rate}`}, auto-pause ${s.clock.autoPause}.`);
+  return lines;
+}
+
 function status(s: Session): string[] {
+  if (!onDeck(s.clock.world)) return statusBelow(s);
   const v = perceive(s.clock.world);
   const lines = [statusLine(v)];
   // Laying her aboard, the stage he is at; alongside with the order done, he goes on keeping her there.

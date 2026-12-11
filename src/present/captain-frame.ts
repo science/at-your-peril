@@ -39,6 +39,7 @@ import { LOST, veil } from "../weather/visibility.ts";
 import type { ObjectKind } from "../objects/objects.ts";
 import type { SailStage, TrimGroupId, TrimMode } from "../ship/types.ts";
 import { perceive, type CaptainView } from "./view.ts";
+import { stationOf, type Where } from "../orders/cabin.ts";
 
 export const POV_VERSION = 1;
 
@@ -65,6 +66,8 @@ export interface PovFrame {
   falls: { dx: number; dy: number; age: number; kind: "graze" | "splash" | "strike" }[];
   /** What the captain is told: the text game's view of the same beliefs. */
   told: CaptainView;
+  /** Where he is (the-chart-table.md, model 1): on deck or below, and where he is going if he is on the ladder. */
+  captain: { at: Where; to: Where | null };
 }
 
 export interface OwnShip {
@@ -171,6 +174,7 @@ export function captainFrame(world: World, me: Vessel = ours(world)): PovFrame {
     seeTo: Array.from({ length: RAYS }, (_, i) => seeTo(world, me, (i * 360) / RAYS)),
     ...sightOf(world, me),
     told: perceive(world),
+    captain: { at: stationOf(world).at, to: stationOf(world).moving?.to ?? null },
   });
 }
 

@@ -202,6 +202,8 @@ export interface OfficersFrame {
   reckoning: { at: number; seconds: number; track: { x: number; y: number }[]; danger: { object: string; name: string; x: number; y: number; t: number; distance: number } | null } | null;
   /** At quarters: when the drum beat, when she is cleared for action, and whether she is; null when not (added 2026-12-06, docs/design/quarters.md). */
   quarters?: { since: number; readyAt: number; cleared: boolean } | null;
+  /** Where our captain is, once he has moved (the-chart-table.md, model 1): on deck or below, and where to on the ladder. */
+  captain?: { at: "deck" | "below"; to: "deck" | "below" | null };
 }
 
 export interface ObjectFrame {
@@ -732,6 +734,7 @@ function officersFrame(world: World): OfficersFrame {
     objectives: objectives(world),
     reckoning: reckoningFrame(world),
     quarters: quartersFrame(world),
+    ...(world.cabin ? { captain: { at: world.cabin.at, to: world.cabin.moving?.to ?? null } } : {}),
   };
 }
 

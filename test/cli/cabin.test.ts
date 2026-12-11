@@ -1,0 +1,87 @@
+/**
+ * Going below and coming on deck in the text game (docs/design/the-chart-table.md, model 1, CT2):
+ * the commands, what is said, `status` below, and a replay that puts him in the same places.
+ */
+import { describe, expect, it } from "vitest";
+import { SCENARIOS } from "../../src/cli/scenarios.ts";
+import { createSession, execute, tick, type Session } from "../../src/cli/session.ts";
+import { onDeck, stationOf } from "../../src/orders/cabin.ts";
+import { runTo } from "../../src/time/controller.ts";
+
+const run = (s: Session, seconds: number) => {
+  const said: string[] = [];
+  const end = s.clock.world.t + seconds;
+  while (s.clock.world.t < end - 1e-9) { runTo(s.clock, Math.min(end, s.clock.world.t + 5)); said.push(...tick(s, 0)); }
+  return said;
+};
+const fresh = () => createSession(SCENARIOS["out-and-back"]!.create(1), { scenario: "out-and-back", seed: 1, autoPause: "off" });
+
+describe("going below and coming on deck", () => {
+  it("'go below': the officer of the watch takes the deck, and the captain is at the chart in the frigate's 15 s", () => {
+    const s = fresh();
+    expect(execute(s, "go below")).toEqual(["Officer of the watch: Aye aye, sir. I have the deck."]);
+    expect(onDeck(s.clock.world)).toBe(false);
+    const said = run(s, 16);
+    expect(said.join("\n")).toContain("(Below, at the chart table.)");
+    expect(stationOf(s.clock.world).at).toBe("below");
+  });
+
+  it("'go on deck' brings him up; 'below' and 'on deck' do the same", () => {
+    const s = fresh();
+    execute(s, "below");
+    run(s, 16);
+    expect(execute(s, "on deck")).toEqual(["(Going on deck.)"]);
+    expect(run(s, 16).join("\n")).toContain("(On deck.)");
+    expect(onDeck(s.clock.world)).toBe(true);
+    execute(s, "go below");
+    run(s, 16);
+    execute(s, "go on deck");
+    run(s, 16);
+    expect(onDeck(s.clock.world)).toBe(true);
+  });
+
+  it("says so when he is already there", () => {
+    const s = fresh();
+    expect(execute(s, "go on deck")).toEqual(["(You are on deck.)"]);
+    execute(s, "go below");
+    expect(execute(s, "go below")).toEqual(["(You are on your way below.)"]);
+    run(s, 16);
+    expect(execute(s, "go below")).toEqual(["(You are below.)"]);
+  });
+
+  it("'go' alone still resumes the clock", () => {
+    const s = fresh();
+    execute(s, "pause");
+    expect(execute(s, "go")).toEqual([`Carry on (×${s.clock.rate}).`]);
+  });
+
+  it("status below gives only what the cabin knows: the tell-tale compass, the log as he left the deck, the orders he gave", () => {
+    const s = fresh();
+    execute(s, "steer south");
+    run(s, 60);
+    execute(s, "go below");
+    run(s, 16);
+    const lines = execute(s, "status");
+    expect(lines[0]).toMatch(/^Below, at the chart table\. \d\d:\d\d\. Heading [A-Z][A-Za-z ]* by the tell-tale compass\. The log gave [\d.]+ knots at \d\d:\d\d\.$/);
+    expect(lines.join("\n")).toMatch(/^Orders: steer S/m);
+    expect(lines.join("\n")).not.toMatch(/leeway|heel|wind .* force/);
+  });
+
+  it("an order given below is shouted up and answered at once", () => {
+    const s = fresh();
+    execute(s, "go below");
+    run(s, 16);
+    expect(execute(s, "steer west").join(" ")).toMatch(/Aye aye, sir/);
+    expect(s.clock.world.ships[0]!.order?.spec.kind).toBe("steer");
+  });
+
+  it("is in the command log: a replay puts him in the same places at the same times", () => {
+    const s = fresh();
+    execute(s, "go below");
+    run(s, 30);
+    execute(s, "go on deck");
+    run(s, 5);
+    expect(s.history.map((h) => h.line)).toEqual(["go below", "go on deck"]);
+    expect(stationOf(s.clock.world).moving?.to).toBe("deck");
+  });
+});

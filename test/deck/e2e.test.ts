@@ -185,4 +185,18 @@ describe.skipIf(!RUN)("the captain's view in the browser", () => {
     await page.keyboard.press("Tab");
     expect(errors).toEqual([]);
   });
+
+  it("goes below, where the sea gives way to the cabin, and comes back on deck (the-chart-table.md, CT2)", async () => {
+    const below = () => page.evaluate(() => !(document.querySelector("#below") as HTMLElement).hidden);
+    execute(session, "go below");
+    execute(session, "wait 1");
+    await page.waitForFunction(() => /chart table/.test(document.querySelector("#below-words")?.textContent ?? "")
+      && !(document.querySelector("#below") as HTMLElement).hidden, undefined, { timeout: 5000 });
+    await shot("10-below");
+    execute(session, "go on deck");
+    execute(session, "wait 1");
+    await page.waitForFunction(() => (document.querySelector("#below") as HTMLElement).hidden, undefined, { timeout: 5000 });
+    expect(await below()).toBe(false);
+    expect(errors).toEqual([]);
+  });
 });

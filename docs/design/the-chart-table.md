@@ -1,7 +1,8 @@
 # The Chart Table: the First Build of the Captain's Chart
 
-Status: **proposed 2026-12-10, revised the same day with the user's direction and answers;
-waiting on the user's go-ahead.** Nothing here is built. The user's direction is recorded under
+Status: **go-ahead given 2026-12-10 ("Implement the chart plan"); being built.** Proposed and
+revised the same day with the user's direction and answers. The handoff log's entry "the chart
+table" says what is built and where. The user's direction is recorded under
 "What the user settled", and the answers under "Open questions". The decisions at the end are taken
 as recommended unless the user says otherwise.
 

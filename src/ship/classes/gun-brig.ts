@@ -43,6 +43,8 @@ const sails: SailSpec[] = ALBATROSS.sails.map((s) => ({
 export const GUN_BRIG: ShipClass = {
   id: "gun-brig",
   name: "French gun-brig (12 guns)",
+  // Her cabin, aft under her flush deck: an ESTIMATE (the-chart-table.md, model 1).
+  cabin: { seconds: 8, withinHail: true },
   notes: "A naval gun-brig of the Breton coast, after the gunboat no. 93 taken by HMS Scylla in 1811. Crank and over-rigged; a slow sailer.",
   sources: [
     "docs/references/first-command-ships.md (section 4.4: histoiremaritimebretagnenord.fr after Corbière 1833 and Girard and Lecomte 1837)",

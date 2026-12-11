@@ -128,6 +128,14 @@ export interface BoatSpec {
   vessel?: string;
 }
 
+/** A captain's cabin: how far it is from the quarterdeck, and whether it is within hail of it. */
+export interface CabinSpec {
+  /** Seconds between the quarterdeck and the chart table, either way. */
+  seconds: number;
+  /** An order given in the cabin is heard on deck (shouted up through the skylight). */
+  withinHail: boolean;
+}
+
 export interface ShipClass {
   id: string;
   name: string;
@@ -144,6 +152,12 @@ export interface ShipClass {
    * and she has no yards to brace. She is tacked and worn as a boat is (crew/manoeuvres.ts).
    */
   boat?: boolean;
+  /**
+   * Her captain's cabin (the-chart-table.md, model 1): the seconds to go between the quarterdeck and
+   * the chart table in the cabin, either way, and whether an order shouted below is heard on deck.
+   * Every decked class has one; a boat has none.
+   */
+  cabin?: CabinSpec;
   /** The boats she carries. Left out, none. */
   boats?: readonly BoatSpec[];
   hull: HullSpec;

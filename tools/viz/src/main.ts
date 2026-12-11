@@ -633,6 +633,9 @@ function officersPanel(frame: Frame): void {
   // The con (absent in recordings before the-con.md): who has the helm and the sails, and what the master means to do with his.
   const con = frame.ships[0]?.con;
   if (con) rows.push(`<div class="finding">con: <span class="dim">${esc(con.words)}</span></div>`);
+  // Where the captain is (absent until he first goes below, the-chart-table.md): below, the officer of the watch has the deck.
+  const cap = o.captain;
+  if (cap && (cap.at === "below" || cap.to)) rows.push(`<div class="finding">captain: <span class="dim">${cap.to ? `on the ladder, going ${cap.to === "below" ? "below" : "on deck"}` : "below at the chart; the officer of the watch has the deck"}</span></div>`);
   // The watch on every vessel in sight (absent in recordings before 2026-12-07): its figure, or the time still wanted for one.
   const watched = frame.ships[0]?.watch ?? [];
   if (watched.length) {

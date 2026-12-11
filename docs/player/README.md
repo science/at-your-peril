@@ -48,10 +48,12 @@ and `help <topic>` (for example `help officers`) for one subject. Each topic nam
 18. [What can be seen](sight.md): the horizon, the masthead and the deck, fog banks.
 19. [The captain's view](deck.md): playing from your own quarterdeck in the browser, seeing only
    what you could see.
-20. [The god view](god-view.md): watching the whole truth in the browser while you play.
-21. [Dev mode](dev-mode.md): direct control of rudder, sails and wind, for testing.
-22. [Sea terms](glossary.md): larboard, points, cables, close-hauled and the rest.
-23. [Command reference](commands.md): the in-game help, every topic, word for word.
+20. [Below at the chart table](chart.md): going below to your cabin and back on deck, and what you
+   know below.
+21. [The god view](god-view.md): watching the whole truth in the browser while you play.
+22. [Dev mode](dev-mode.md): direct control of rudder, sails and wind, for testing.
+23. [Sea terms](glossary.md): larboard, points, cables, close-hauled and the rest.
+24. [Command reference](commands.md): the in-game help, every topic, word for word.
 
 ## The shortest possible start
 

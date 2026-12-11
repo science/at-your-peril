@@ -1075,6 +1075,28 @@ ${more("sight.md")}`,
     examples: { commands: ["status", "marks"] },
   },
   {
+    id: "chart", title: "Below at the chart table", aliases: ["below", "cabin", "chart table", "go below", "on deck"],
+    summary: "go below to the chart in your cabin, and back on deck; what you know below",
+    guide: "chart.md",
+    body: `BELOW AT THE CHART TABLE
+
+  go below                    go down to the chart table in your cabin (also: below)
+  go on deck                  come back up (also: on deck)
+The way takes your ship's time between the quarterdeck and the cabin, each way: about 8
+seconds in the brig-sloop, 15 in a frigate. You leave the deck as you start down, and are on
+deck again only when you get there. Turned back on the ladder, you take the time you had spent.
+
+While you are below, the officer of the watch has the deck. He cons her under the orders in
+force and calls you as he does now. Your cabin lies under the deck, so an order given below is
+shouted up through the skylight and heard at once, and you hear what is said on deck.
+
+Below you see nothing of the sea. status gives only what the cabin knows: the heading by the
+tell-tale compass (a compass hung face down from the deckhead), the log as you last had it on
+deck, and the orders you have given.
+${more("chart.md")}`,
+    examples: { commands: ["go below", "status", "go on deck"] },
+  },
+  {
     id: "deck", title: "The captain's view: the game from the quarterdeck", aliases: ["quarterdeck", "3d", "first person", "pov", "view"],
     summary: "play from your own quarterdeck in the browser, seeing only what you could see",
     guide: "deck.md",

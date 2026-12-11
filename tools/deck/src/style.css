@@ -17,9 +17,12 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #8fa5b5; }
 .label.ghost small { color: #cdeed3; }
 
 #slate { position: fixed; top: 44px; left: 10px; width: 300px; padding: 8px 11px; background: var(--slate); border: 1px solid #44504f; border-radius: 4px; font: 13px/1.45 ui-monospace, Menlo, Consolas, monospace; white-space: pre-wrap; pointer-events: none; }
-#clock { position: fixed; top: 44px; right: 10px; padding: 4px 10px; background: var(--slate); border-radius: 4px; font: 13px ui-monospace, Menlo, Consolas, monospace; }
+#clock { position: fixed; top: 44px; right: 10px; z-index: 2; padding: 4px 10px; background: var(--slate); border-radius: 4px; font: 13px ui-monospace, Menlo, Consolas, monospace; }
 #conn.ok { color: #b9f0c8; } #conn.bad { color: #ffb4b4; }
-#log { position: fixed; right: 10px; top: 80px; width: 420px; }
+#log { position: fixed; right: 10px; top: 80px; width: 420px; z-index: 2; }
+#below { position: fixed; inset: 0; z-index: 1; display: flex; align-items: center; justify-content: center; background: #2a2219; }
+#below[hidden] { display: none; }
+#below-words { max-width: 460px; padding: 18px 24px; background: var(--paper); color: var(--ink); border: 2px solid var(--brass); border-radius: 6px; font: 16px/1.5 Georgia, serif; text-align: center; }
 #log-tabs { display: flex; gap: 2px; margin-bottom: 2px; }
 #log-tabs button { flex: 1 1 auto; padding: 3px 6px; border: 0; border-radius: 4px 4px 0 0; background: rgba(28, 34, 38, 0.6); color: var(--dim); font: 12px Georgia, serif; cursor: pointer; }
 #log-tabs button.on { background: var(--slate); color: var(--brass); }
@@ -31,7 +34,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #8fa5b5; }
 #card { background: rgba(240, 232, 210, 0.92); border: 2px solid var(--brass); border-radius: 6px; }
 #heading { font: 15px ui-monospace, Menlo, Consolas, monospace; color: var(--chalk); text-shadow: 0 0 3px #000; }
 
-#cmd { position: fixed; bottom: 10px; left: 50%; transform: translateX(-50%); width: min(720px, 90vw); }
+#cmd { position: fixed; bottom: 10px; left: 50%; transform: translateX(-50%); width: min(720px, 90vw); z-index: 2; }
 #cmd-input { width: 100%; padding: 7px 11px; font: 15px Georgia, serif; color: var(--ink); background: var(--paper); border: 1px solid var(--brass); border-radius: 4px; }
 
 #glass-ring { position: fixed; inset: 0; pointer-events: none; background: radial-gradient(circle at 50% 50%, transparent 0, transparent 38vh, rgba(0, 0, 0, 0.96) 40vh); }

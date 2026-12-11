@@ -32,6 +32,7 @@ import type { Nation } from "./colours.ts";
 import { stepConvoy, type Convoy } from "./convoy.ts";
 import { stepMidshipman } from "./midshipman.ts";
 import { stationLimits } from "./judgement.ts";
+import { stepCabin, type CabinState } from "./cabin.ts";
 import { norm180, norm360, POINT } from "../core/angles.ts";
 import type { LatLon } from "../core/geo.ts";
 import { Rng } from "../core/rng.ts";
@@ -114,6 +115,8 @@ export interface World {
   officers: Officers;
   /** How far one can see (weather/visibility.ts). Left out, the usual 4 miles. */
   visibility?: Visibility;
+  /** Where our captain is: on deck or below at the chart (cabin.ts). Absent, on deck. */
+  cabin?: CabinState;
 }
 
 /** A ship in the world, with her own people, her orders and what happened aboard her. */
@@ -389,6 +392,7 @@ export function stepWorld(world: World): GameEvent[] {
   const signalled = stepMidshipman(world);
 
   const events: GameEvent[] = crewEvents.map((e) => stationNamed(me, fromCrew(t, e)));
+  if (world.cabin) events.push(...stepCabin(world));
   if (world.objects.length || others.length) events.push(...meantTouches(world, contactEvents(world, prev)));
   // What each ship knows of what she sees (known.ts), kept with the watch's sightings; our ship reports it.
   if (!world.forecast) for (const v of world.ships) {

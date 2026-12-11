@@ -8,6 +8,7 @@ import { issuePowder, loadWith, runOut } from "../../src/orders/guns.ts";
 import { fireBroadside, setGunTarget } from "../../src/orders/firing.ts";
 import { beatToQuarters, CLEAR_FOR_ACTION } from "../../src/orders/quarters.ts";
 import { createObject } from "../../src/objects/objects.ts";
+import { goTo } from "../../src/orders/cabin.ts";
 import { APOLLO } from "../../src/ship/classes/apollo.ts";
 import { engaged, F5_WEATHERLINESS, frigateAtSea, hold, hoyUnderWay, sail } from "../orders/support.ts";
 import { hoistOut } from "../../src/orders/boats.ts";
@@ -695,5 +696,14 @@ describe("following the boat in the frame", () => {
     expect(f.leading!.led).toBeGreaterThan(60);
     expect(f.leading!).toMatchObject({ signals: 1, answered: 1 });
     expect(f.leading!.wake).not.toBe(ex.progress.wake); // a copy: the frame does not alias the world
+  });
+});
+
+describe("where the captain is, in the god view (the-chart-table.md, CT2)", () => {
+  it("is left out until he moves, so the frames of a game where he never moves are as they were", () => {
+    const w = frigateAtSea({ seed: 1 });
+    expect(snapshot(w).officers!.captain).toBeUndefined();
+    goTo(w, "below");
+    expect(snapshot(w).officers!.captain).toEqual({ at: "deck", to: "below" });
   });
 });

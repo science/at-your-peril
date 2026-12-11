@@ -38,6 +38,8 @@ const sails: SailSpec[] = [
 export const CHASSE_MAREE: ShipClass = {
   id: "chasse-maree",
   name: "chasse-marée (a Breton coaster of about 40 tonneaux, three lug masts)",
+  // Her cabin, aft under her deck: an ESTIMATE (the-chart-table.md, model 1).
+  cabin: { seconds: 8, withinHail: true },
   notes: "A decked merchant coaster of southern Brittany: wine and brandy, wheat and flour, salt, canvas and naval stores for Brest. Five or six men; unarmed.",
   sources: [
     "docs/references/first-command-ships.md (section 4: the coasting trade's tonnages and crews; the Corentin and Adolphe as proxies)",

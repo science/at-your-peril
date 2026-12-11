@@ -199,6 +199,8 @@ function broadsideFallWords(f: SalvoFall): string {
 
 /** The report of an event, or null for events that go unremarked, with its speaker's name first (speaker.ts). */
 export function describeEvent(e: GameEvent, world: World): string | null {
+  // The captain arriving where he went is no one's report (the-chart-table.md, model 1).
+  if (e.type === "CaptainArrived") return e.data?.at === "below" ? "(Below, at the chart table.)" : "(On deck.)";
   const words = eventWords(e, world);
   return words === null ? null : spoken(eventSpeaker(e, world), words);
 }

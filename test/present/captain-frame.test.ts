@@ -8,6 +8,7 @@ import { snapshot } from "../../src/inspect/frame.ts";
 import { estimateWeatherliness } from "../../src/orders/orders.ts";
 import { NAUTICAL_MILE } from "../../src/core/units.ts";
 import { showColours } from "../../src/orders/colours.ts";
+import { goTo } from "../../src/orders/cabin.ts";
 
 const json = (w: World) => JSON.stringify(captainFrame(w));
 const run = (w: World, seconds: number) => { for (const end = w.t + seconds; w.t < end;) stepWorld(w); return w; };
@@ -116,5 +117,16 @@ describe("the captain's frame (the-captains-view.md, model 5)", () => {
     for (let i = 0; i < 600; i++) { stepWorld(a); stepWorld(b); captainFrame(b); }
     expect(JSON.stringify(snapshot(b))).toBe(JSON.stringify(snapshot(a)));
     expect(b.rng.getState()).toEqual(a.rng.getState());
+  });
+});
+
+describe("where the captain is, in his frame (the-chart-table.md, model 1)", () => {
+  it("on deck, on the ladder, and below", () => {
+    const w = thickWeather(1);
+    expect(captainFrame(w).captain).toEqual({ at: "deck", to: null });
+    goTo(w, "below");
+    expect(captainFrame(w).captain).toEqual({ at: "deck", to: "below" });
+    run(w, 20);
+    expect(captainFrame(w).captain).toEqual({ at: "below", to: null });
   });
 });

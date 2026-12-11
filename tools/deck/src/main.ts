@@ -488,6 +488,7 @@ function boot(): void {
       if (wall - lastSlate > 0.25) {
         lastSlate = wall;
         const latest = feed.latest()!;
+        showStation(latest.captain);
         $("slate").textContent = slateLines(latest.told).join("\n");
         $("time").textContent = clockLine(latest.t, latestRate, latestPaused);
       }
@@ -498,6 +499,15 @@ function boot(): void {
 }
 
 let latestRate = 1, latestPaused = false;
+
+/** Off the deck, the sea gives way to the cabin (the-chart-table.md, model 1); the chart itself comes with CT7. */
+function showStation(c: PovFrame["captain"] | undefined): void {
+  const below = !!c && (c.at === "below" || c.to !== null);
+  $("below").hidden = !below;
+  if (!below) return;
+  $("below-words").textContent = c!.to === "below" ? "Going below…" : c!.to === "deck" ? "Going on deck…"
+    : "Below, at the chart table. You see nothing of the sea from here. Type status for what the cabin knows, and go on deck to go up.";
+}
 const push = feed.push.bind(feed);
 feed.push = (frame, rate, paused) => { latestRate = rate; latestPaused = paused; push(frame, rate, paused); };
 

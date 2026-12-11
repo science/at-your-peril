@@ -3,6 +3,22 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-10 (the chart table: a first build of the captain's chart)
+
+- **The chart is brought forward and built now** (the user: "Implement the chart plan"), as
+  `the-chart-table.md`, steps CT0 to CT9. The reason is the captain's view's UAT: the deck shows
+  no goals or progress, and no picture of where the ship is, both of which the god view gives as
+  truth. The rest of `captains-chart.md` (rapport, the period instruments by hand, fixes by the
+  player, the master laying off a course) stays after milestone 6.
+- **The user's direction on the first draft:** marks are pencil and are rubbed out by the captain
+  (one at a time, or all older than a chosen time), not faded; at the baseline there is no dwell,
+  so the chart is as fresh as the deck each time he leaves it; the time between the quarterdeck
+  and the cabin is a figure on each class (8 s in a brig-sloop, 15 s in a frigate), so bigger ships
+  are harder to command from below; orders given below are shouted up and heard at once. Only the
+  captain rubs out; bearings stay true; the first lieutenant's warnings show on the orders panel.
+- **Going below is a session command, not an order through the parser:** it moves the captain,
+  not the ship's company, and needs no re-record. So are the eraser's commands.
+
 ## 2026-12-10 (the first command: the user's UAT direction for the convoy)
 
 - **The first UAT of the first command set six things to fix** (the user): warning shots, one gun

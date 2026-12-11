@@ -43,6 +43,7 @@ Type help <topic> for any of these:
   status     what each part of the status line and the reports means
   speech     plain speech, the three tiers, keys, 'I don't understand'
   sight      how far off things are seen, from the deck and from the masthead; fog banks
+  chart      go below to the chart in your cabin, and back on deck; what you know below
   deck       play from your own quarterdeck in the browser, seeing only what you could see
   record     keep the orders to replay a game exactly; the journal of what you typed
   viz        watch the whole truth in the browser while you play
@@ -1096,6 +1097,29 @@ whose hull is below the horizon is "hull down": her bearing is known, her range 
                               a buoy out of sight, where he reckons it; a vessel, where she was
                               last seen and where she would be now on her course
 More: docs/player/sight.md
+```
+
+## help chart: Below at the chart table
+
+Also found by: below, cabin, chart table, go below, on deck. The guide's page: [Below at the chart table](chart.md).
+
+```text
+BELOW AT THE CHART TABLE
+
+  go below                    go down to the chart table in your cabin (also: below)
+  go on deck                  come back up (also: on deck)
+The way takes your ship's time between the quarterdeck and the cabin, each way: about 8
+seconds in the brig-sloop, 15 in a frigate. You leave the deck as you start down, and are on
+deck again only when you get there. Turned back on the ladder, you take the time you had spent.
+
+While you are below, the officer of the watch has the deck. He cons her under the orders in
+force and calls you as he does now. Your cabin lies under the deck, so an order given below is
+shouted up through the skylight and heard at once, and you hear what is said on deck.
+
+Below you see nothing of the sea. status gives only what the cabin knows: the heading by the
+tell-tale compass (a compass hung face down from the deckhead), the log as you last had it on
+deck, and the orders you have given.
+More: docs/player/chart.md
 ```
 
 ## help deck: The captain's view: the game from the quarterdeck

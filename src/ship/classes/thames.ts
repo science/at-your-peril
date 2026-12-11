@@ -37,6 +37,8 @@ const sails: SailSpec[] = APOLLO.sails.map((s) => ({
 export const THAMES: ShipClass = {
   id: "thames",
   name: "Thames class (32-gun, 12-pounder frigate)",
+  // Her cabin, under the quarterdeck, reached by the companion ladder: an ESTIMATE (the-chart-table.md, model 1).
+  cabin: { seconds: 15, withinHail: true },
   notes: "A revival of Bately's Richmond class of 1757; seven ships, 1804 to 1806. Fifth rate.",
   sources: [
     "https://en.wikipedia.org/wiki/Thames-class_frigate",

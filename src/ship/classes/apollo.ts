@@ -73,6 +73,8 @@ const studdingSails = sails.filter((s) => s.studding).map((s) => ({ sail: s.id }
 export const APOLLO: ShipClass = {
   id: "apollo",
   name: "Apollo class (36-gun, 18-pounder frigate)",
+  // Her cabin, under the quarterdeck, reached by the companion ladder: an ESTIMATE (the-chart-table.md, model 1).
+  cabin: { seconds: 15, withinHail: true },
   notes: "Sir William Rule, 1798; 27 ships. Fifth rate.",
   sources: [
     "https://en.wikipedia.org/wiki/Apollo-class_frigate",

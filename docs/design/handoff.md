@@ -17,6 +17,24 @@ it once after the rebase, because where both sides changed the same lines both v
 
 ## Being built
 
+- **Being built 2026-12-10 (the chart table, `the-chart-table.md`; worktree `captains-view`):**
+  **CT2, the captain's station (built).** `src/orders/cabin.ts`: `CabinState` on `World.cabin`
+  (left out, he is on deck and the world is as before), `stationOf`, `onDeck` (on deck and not on
+  the ladder), `goTo(world, "below" | "deck")` (the class's cabin time, or the time already spent
+  when turned back on the ladder; leaving the deck he keeps the log reading, to the half knot),
+  `stepCabin` (the `CaptainArrived` event, significance 0, said as "(Below, at the chart table.)" or
+  "(On deck.)" in `describeEvent`). `CabinSpec` (`seconds`, `withinHail`) on every decked class
+  in `SHIP_CLASSES` (8 s the brig-sloop, gun-brig, lugger and chasse-maree; 15 s the frigates; all
+  within hail; ESTIMATES until the research note); `classFingerprint` leaves `cabin` out, so the
+  sail tables are not stale. The session commands `go below`, `below`, `go on deck`, `on deck`
+  (`stationWord`, `goToStation` in `src/cli/session.ts`; "go" alone still resumes), and `status`
+  below (`statusBelow`: the tell-tale compass, the log as he left the deck, the orders). Orders
+  given below go through as on deck (shouted up). `PovFrame.captain` (`at`, `to`); the deck page
+  shows a plain cabin screen off the deck (`#below`, `showStation` in `tools/deck/src/main.ts`)
+  until CT7; the god view's officers panel says where he is (`officers.captain`, only once he has
+  moved). Help topic `chart`, `docs/player/chart.md`. Tests: `test/orders/cabin.test.ts`,
+  `test/cli/cabin.test.ts`, the frame tests, the deck browser test.
+
 - **Being built 2026-12-09 (the captain's view, `the-captains-view.md`; worktree `captains-view`):**
   **CV2, one rule of sight (built).** `src/core/horizon.ts`: `horizonDistance(eye)` (2.08 √h
   nautical miles), `seenOver`, `hiddenHeight(d, eye)` (how much of a thing is below the horizon)
