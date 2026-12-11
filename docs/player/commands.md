@@ -38,6 +38,7 @@ Type help <topic> for any of these:
   follow     the exercise: hoist out the cutter, follow her and her signals, recall and hoist her in
   gunnery    cast loose, load, run out and secure the guns; shot, powder, ports awash
   firing     fire as they bear, a broadside, aim at hull or rigging; heel and roll
+  chasers    shift guns to the bow or stern ports to fire ahead or astern
   mark       Broke's cask: four rounds a gun, shot close enough to be called effective
   sham-fight against HMS Circe with blank powder: umpires rule on every shot until one is beaten
   first-command 1796: HMS Pelican, brig-sloop, and a French convoy scattered by a gale
@@ -887,6 +888,32 @@ status names the target and the standing order. In the god view, the "fall of sh
 layer draws each shot to where the table says it grazes: red as laid, amber when the heel left
 it short, violet when it flew over, and a line to where it fell. The "shot in flight" layer draws
 the balls, a ring where one grazed or sank, and a cross where one struck.
+More: docs/player/gunnery.md
+```
+
+## help chasers: Bow and stern chasers
+
+Also found by: chaser, chase-guns, bow-chasers, stern-chasers, pitch. The guide's page: [Bow and stern chasers](gunnery.md).
+
+```text
+BOW AND STERN CHASERS
+
+Every gun bears on the beam. To fire ahead in a chase, or astern when chased, shift guns to the
+chase ports at the bow or the stern:
+  shift guns to the bow ports        (or man the bow chasers, run out the bow chasers)
+  man the stern chasers              (or shift guns to the stern ports, shift the chase guns aft)
+  return the chasers                 back to their broadside ports (or house the chase guns)
+
+Which guns: the Apollo's long 9s, the forecastle's to the bow and the quarterdeck's to the stern;
+the Thames's end pairs of long 12s; the brig-sloop's two long 6s, to the bow only. Carronades are
+not shifted. At quarters and cleared for action, each is run in, hauled to its new port by its
+crew (about 3½ minutes for a long 9, quicker for a well-drilled crew), then loaded and run out
+there. The first lieutenant says how long, and "The bow chasers are run out, sir" when they are.
+
+A chase gun bears within about 25 degrees of right ahead (or astern). It fires under "fire as
+they bear", never in a broadside. Pointing along her, it rises and falls with her pitch, not her
+roll: the gun captain fires as the bow passes level for her hull, or as it rises for her rigging.
+Not in the sham fight: the Port Admiral would see the ships fight with their broadsides.
 More: docs/player/gunnery.md
 ```
 

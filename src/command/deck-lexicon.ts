@@ -227,6 +227,27 @@ const BEND_FRAMES = [
 const BEND_WORDS = ["bend", "new", "fresh", "spare", "replacement", "shift", "replace", "sway", "rouse", "sailroom", "room", "ones", "split", "bent"];
 const ANY_SAILS = /^(?:sails?|ones?|1|split (?:sails?|ones?)|sails? that (?:are|is) split|canvas)$/;
 
+// ---- The chase guns (chasers.md) ----
+
+const CHASE_GUNS = "(?:(?:two |2 |some |our |your |a pair of |pair of )?(?:long )?(?:guns?|nines|9s|nine pounders|9 pounders|long 9s|chase guns|chasers) )?";
+const BROADSIDE = "(?: to (?:their |her )?broadsides?(?: ports?)?)?";
+const CHASE_FRAMES: [RegExp, (m: RegExpMatchArray) => "bow" | "stern" | "back"][] = [
+  [new RegExp(`^(?:shift|move|bring|get) ${CHASE_GUNS}(?:in)?to (bow|stern) ports?(?: for chasing)?$`), (m) => m[1] as "bow" | "stern"],
+  [/^(?:man|run out|rig|clear away|get up|ship|mount|shift|ready) (bow|stern) chasers?$/, (m) => m[1] as "bow" | "stern"],
+  [/^(?:shift|move) (?:guns?|chasers|chase guns) (forward|aft)(?: for chasing)?$/, (m) => (m[1] === "forward" ? "bow" : "stern")],
+  [new RegExp(`^(?:return|house|run in|unship) (?:chasers?|chase guns)${BROADSIDE}$`), () => "back"],
+  [new RegExp(`^(?:shift|move|put) (?:chasers?|chase guns) back${BROADSIDE}$`), () => "back"],
+];
+
+/** "Shift guns to the bow ports", "man the stern chasers", "return the chasers to their broadside ports". */
+function readChasers(said: string): DeckIntent | null {
+  for (const [re, port] of CHASE_FRAMES) {
+    const m = said.match(re);
+    if (m) return { kind: "chasers", port: port(m) };
+  }
+  return null;
+}
+
 function readBend(said: string): DeckIntent | null {
   for (const f of BEND_FRAMES) {
     const m = said.match(f);
@@ -587,6 +608,8 @@ export function readDeck(text: string, ctx: ParseContext): DeckIntent | null {
   if (pumps) return pumps;
   const toPrizes = readSignalVessel(said, ctx);
   if (toPrizes) return toPrizes;
+  const chase = readChasers(said);
+  if (chase) return chase;
   const bend = readBend(said);
   if (bend) return bend;
   if (ANSWER_WORDS.includes(said)) return { kind: "signal", what: "answer" };

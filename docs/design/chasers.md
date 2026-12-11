@@ -1,6 +1,6 @@
 # Bow and stern chasers, laid on the pitch
 
-**Status:** the user's go-ahead in the evening run of 2026-12-10 ("bow/stern chasers are important
+**Status:** built 2026-12-11 (see "As built" at the end). The user's go-ahead in the evening run of 2026-12-10 ("bow/stern chasers are important
 for the long term play so we need those to work eventually ... try to keep it simple"). The roadmap's
 entry "Bow and stern chasers, laid on the pitch" is the brief; the pitch is built (`pitch.md`).
 Questions for the user: `docs/review/evening-questions.md`, "Chasers".
@@ -59,3 +59,33 @@ and is laid on the roll (`windowIn`). No ship can fire ahead or astern. The brig
 4. Laid on the pitch and fired: under "fire as they bear", a ship right ahead is fired at by the bow
    chasers only, at moments when the bow passes level; in a smooth sea at once; its shots fly ahead.
 5. The words, the help and the guide; the queue for the re-record.
+
+## As built (2026-12-11)
+
+All five steps are built, test-first (`test/ship/chasers.test.ts`, `test/orders/chasers.test.ts`).
+What differs from the plan, and what was found:
+
+- **Where it lives:** `src/orders/chasers.ts` (`chasersFor`, `chasePortAt`, `chaseBears`,
+  `pitchRaised`, `shiftChasers`, `stepChasers`); `GunState.chase` and `GunState.shifting`;
+  `ShipClass.chasers` (`ChaseMount`), left out of the sail table's fingerprint so no table goes
+  stale. `stepGuns` calls `stepChasers` first and skips a gun being shifted; a chase gun's port is
+  never awash and no wreck masks it (both questions).
+- **Firing** (`firing.ts`): `portAt` and `bears` read the chase port; `ready` waits for a shift;
+  broadsides and the side loop leave chase guns out; a new loop under "fire as they bear" fires each
+  port's guns at the moment found by `pitchWindowIn`, the roll's search applied to the pitch. In
+  `fire`, a chase gun's sill is its deck's, its tilt is 0 (the heel left out), and its moment error
+  is read from the pitch. Each chase gun's shot is recorded as its own `ShotsFired`, with its side.
+- **Refusals:** in any exercise (the sham fight and the rest of working up), not at quarters, not
+  yet cleared, no guns listed for that port, and the guns there already. "None" is checked before
+  quarters, so a ship with no stern chasers says so whatever her state.
+- **Measured:** the Apollo's long 9s are 26 hundredweight, so 208 seconds (3½ minutes) to shift at
+  an average crew's pace, scaled by the gun drill's pace; the tests then allow two minutes for
+  loading and running out, which was enough (not timed closer). In a sea of 3 metres every chase
+  shot in the test was fired within 0.3° of the bow passing level.
+- **The god view:** a chase gun is drawn at the bow or the stern, its muzzle along the ship, with
+  a ring while it is being shifted (`GunFrame.chase`, `GunFrame.shifting`).
+- **Not built:** the coded captain does not shift or use chasers; beating the retreat leaves a
+  shifted gun at its chase port (secured there); "fire the bow chasers" as an order of its own is
+  not read (they fire under "fire as they bear"); the lugger, chasse-marée and gun-brig have none.
+- **The re-record:** the `chasers` intent's Jev verb and model kind are queued in
+  `docs/review/rerecord-queue.md`.

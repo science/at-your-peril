@@ -591,6 +591,25 @@ be quicker. Not tried.
 
 ## Log (newest first)
 
+### Bow and stern chasers (2026-12-11, fog-sight worktree)
+
+Plan, research and "As built": `chasers.md`, `docs/references/chase-guns.md`. Each class lists the
+guns it may shift (`ShipClass.chasers`): the Apollo's four long 9s, the Thames's end pairs of long
+12s, the brig-sloop's long 6s to the bow. `shiftChasers` (`src/orders/chasers.ts`) runs them in and
+hauls them across in 8 s a hundredweight at the crew's pace; `stepChasers` (called from `stepGuns`)
+lands them, wants them loaded and run out, and tells `ChasersRunOut` once.
+
+- **Firing:** `firing.ts` reads `GunState.chase` in `portAt`, `bears` and `fire` (pitch, not roll;
+  no heel), and fires chase guns only under "fire as they bear" in a loop of their own
+  (`pitchWindowIn`). Broadsides and side reports leave them out.
+- **The order:** `DeckIntent` `chasers` (`port: "bow" | "stern" | "back"`), read in
+  `deck-lexicon.ts` (`readChasers`, before the bend frames, which also start with "shift"),
+  answered in `cli/deck.ts` (`chasersAnswer`); in `WAITING_FOR_RERECORD`.
+- **The god view:** `GunFrame.chase`, `GunFrame.shifting`; `drawGuns` places them.
+- **Tests:** `test/ship/chasers.test.ts`, `test/orders/chasers.test.ts`.
+- **Not done:** the coded captain's use of them; questions in `docs/review/evening-questions.md`,
+  "Chasers".
+
 ### Make for and intercept a ship, ticket T3 (2026-12-11, fog-sight worktree)
 
 Plan and "As built": `make-for-and-intercept.md`. "Make for" a ship under way is now a chase

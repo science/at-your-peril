@@ -146,6 +146,8 @@ export type DeckIntent =
   | { kind: "colours"; show: ColoursOrder }
   /** Men to the pumps (real-damage.md, step 4b): so many, or enough to work them all; from the guns or the sail trimmers; or secure them. */
   | { kind: "pumps"; men?: number; from?: "guns" | "trimmers"; stop?: true }
+  /** Shift the chase guns to the bow or stern ports, or back to their broadside ports (chasers.md). */
+  | { kind: "chasers"; port: "bow" | "stern" | "back" }
   /**
    * A flag signal to prizes of ours (signalling-prizes.md, PS6): to the vessels named (by id) or to all
    * prizes, the steps they know by heart. A `keep-from` vessel "us" is our own ship.

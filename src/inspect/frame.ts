@@ -395,6 +395,10 @@ export interface GunFrame {
   to: GunStage | null;
   /** Its port goes under at the bottom of her roll. */
   awash: boolean;
+  /** Shifted to a chase port, at the bow or the stern (chasers.md); absent at its broadside port. */
+  chase?: "bow" | "stern";
+  /** Being hauled to another port. */
+  shifting?: true;
   /** What it holds (absent when empty; D3). */
   loaded?: ShotKind;
   /** Its charge is blank powder. */
@@ -862,7 +866,8 @@ function gunFrames(world: World, v: Vessel): GunFrame[] | null {
     const s = st[g.id]!, loading = !!s.busy?.load;
     return {
       id: g.id, kind: g.kind, side: g.side, deck: g.deck, number: g.number, x: g.x,
-      stage: s.stage, to: loading ? null : s.busy?.to ?? null, awash: portAwash(world, v, g),
+      stage: s.stage, to: loading ? null : s.busy?.to ?? null, awash: !s.chase && portAwash(world, v, g),
+      ...(s.chase ? { chase: s.chase } : {}), ...(s.shifting ? { shifting: true as const } : {}),
       ...(s.loaded ? { loaded: s.loaded.shot } : {}), ...(s.loaded?.blank ? { blank: true as const } : {}), ...(loading ? { loading: true as const } : {}),
       ...(s.stage === "run-out" && s.loaded && !s.busy && (s.readyAt ?? 0) <= world.t + 1e-9 ? { ready: true as const } : {}),
       ...(s.estimate ? { estimate: { error: s.estimate.error, line: s.estimate.line, seen: s.estimate.seen } } : {}),

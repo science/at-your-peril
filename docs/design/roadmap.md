@@ -432,7 +432,9 @@ Options for later (not scheduled):
     anchor; and heavy weather for the sea anchor. It sits with the sea area and the landfall of
     a commission (milestone 5), and shares its boat work with towing (`towing.md`).
 
-- **Bow and stern chasers, laid on the pitch (the user, 2026-12-08).** Not planned yet. Every gun
+- **Bow and stern chasers, laid on the pitch (the user, 2026-12-08).** Built 2026-12-11
+  (`chasers.md`): the guns, shifting, the arcs and laying on the pitch, for our ship and any other;
+  the coded captain's use of them is still to come. The original note follows. Every gun
   today is a broadside gun, training about 25° either side of the beam, so no ship can fire
   ahead or astern. In the period a frigate in a chase shifted guns to ports at the bow (bridle
   ports) and the stern (the stern windows of the cabins), and fired them along her length.

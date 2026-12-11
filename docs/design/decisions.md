@@ -3,6 +3,15 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-11 (bow and stern chasers: built on the user's direction)
+
+- **Chase guns are shifted, not mounted** (the user, 2026-12-10: "keep it simple but bow/stern chasers
+  are important for the long term play"). Each class lists which long guns go to which chase port; a
+  shift takes minutes, by the gun's weight. They bear about right ahead or astern and are laid on the
+  pitch, by the same search for the moment as the roll's.
+- **Fired at will only:** never in a broadside, so the broadside logic and its reports are unchanged.
+- **Forbidden in every exercise of working up**, as the sham fight's orders already said.
+
 ## 2026-12-11 (make for and intercept a ship, ticket T3: built on the user's direction)
 
 - **"Make for" a ship is a chase, and "intercept" is a new order** (the user, 2026-12-10: "a very

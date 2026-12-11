@@ -29,6 +29,8 @@ import { aimAt, ceaseFiring, fireAsTheyBear, fireBroadside, fireWarningShot, gun
 import type { Aim } from "../crew/laying.ts";
 import { SHOT_NAMES, type GunSide, type ShotKind } from "../ship/guns.ts";
 import { countWords } from "../present/view.ts";
+import { shiftChasers } from "../orders/chasers.ts";
+import { GUN_KINDS } from "../ship/guns.ts";
 import { SAFE_WAY, stoveChance } from "../crew/boats.ts";
 import { KNOT, NAUTICAL_MILE, toKnots } from "../core/units.ts";
 import { compassName, describeRelative, norm180 } from "../core/angles.ts";
@@ -462,6 +464,7 @@ function deckAnswer(world: World, order: DeckIntent): string[] {
     issueOrder(world, { kind: "bend", ...(ids ? { sails: ids, name: nameOfSails(me.cls, ids).name } : {}) });
     return [bendWords(world, me.crew.bending?.last ?? [])];
   }
+  if (order.kind === "chasers") return [chasersAnswer(world, order.port)];
   if (order.kind === "pumps") {
     const me = ours(world);
     if (order.stop) { const n = stopPumps(world, me); enforce(world, me); return [stopPumpsWords(n)]; }
@@ -637,3 +640,23 @@ function prizeSignalAnswer(world: World, to: string[] | "prizes", given: PrizeSt
   return `${note}Aye aye, sir: ${whom}, and ${words}.${end}`;
 }
 
+
+/** The first lieutenant's answer to shifting the chase guns (chasers.md, model 7). */
+function chasersAnswer(world: World, port: "bow" | "stern" | "back"): string {
+  const r = shiftChasers(world, port === "back" ? null : port);
+  const where = port === "back" ? "the chase guns" : `the ${port} chasers`;
+  if (!r.ok) {
+    if (r.why === "forbidden") return "The Port Admiral's orders are that we fight with our broadsides, sir: no guns are to be shifted for chasing.";
+    if (r.why === "none") return port === "back" ? "No guns are shifted, sir." : `We've no guns to shift to the ${port} ports, sir.`;
+    if (r.why === "already") return port === "back" ? "The chase guns are at their broadside ports, sir." : `The ${port} chasers are there already, sir.`;
+    if (r.why === "clearing") return `We're not cleared for action yet, sir: ${clearingWords(world)} more.`;
+    return "We're not at quarters, sir: the guns are shifted with the ship cleared for action.";
+  }
+  const kind = (ours(world).cls.chasers ?? []).map((c) => ours(world).cls.armament!.find((g) => g.id === c.gun)!).find((g) => port === "back" || ours(world).cls.chasers!.some((c) => c.gun === g.id && c.port === port));
+  const name = kind ? GUN_KINDS[kind.kind]!.name : "guns";
+  const mins = Math.max(1, Math.round(r.seconds / 60));
+  const time = mins === 1 ? "about a minute" : `about ${countWords(mins)} minutes`;
+  return port === "back"
+    ? `Return ${where} to their broadside ports, aye aye, sir: ${time}.`
+    : `Shift ${where}, aye aye, sir: the ${name}s to the ${port} ports, ${time}, then load and run out.`;
+}

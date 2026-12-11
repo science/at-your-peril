@@ -869,6 +869,31 @@ ${more("gunnery.md")}`,
     examples: { commands: ["fire as they bear", "fire a broadside", "aim at her rigging", "cease firing"] },
   },
   {
+    id: "chasers", title: "Bow and stern chasers", aliases: ["chaser", "chase-guns", "bow-chasers", "stern-chasers", "pitch"],
+    summary: "shift guns to the bow or stern ports to fire ahead or astern",
+    guide: "gunnery.md",
+    body: `BOW AND STERN CHASERS
+
+Every gun bears on the beam. To fire ahead in a chase, or astern when chased, shift guns to the
+chase ports at the bow or the stern:
+  shift guns to the bow ports        (or man the bow chasers, run out the bow chasers)
+  man the stern chasers              (or shift guns to the stern ports, shift the chase guns aft)
+  return the chasers                 back to their broadside ports (or house the chase guns)
+
+Which guns: the Apollo's long 9s, the forecastle's to the bow and the quarterdeck's to the stern;
+the Thames's end pairs of long 12s; the brig-sloop's two long 6s, to the bow only. Carronades are
+not shifted. At quarters and cleared for action, each is run in, hauled to its new port by its
+crew (about 3½ minutes for a long 9, quicker for a well-drilled crew), then loaded and run out
+there. The first lieutenant says how long, and "The bow chasers are run out, sir" when they are.
+
+A chase gun bears within about 25 degrees of right ahead (or astern). It fires under "fire as
+they bear", never in a broadside. Pointing along her, it rises and falls with her pitch, not her
+roll: the gun captain fires as the bow passes level for her hull, or as it rises for her rigging.
+Not in the sham fight: the Port Admiral would see the ships fight with their broadsides.
+${more("gunnery.md")}`,
+    examples: { commands: ["shift guns to the bow ports", "man the stern chasers", "return the chasers"] },
+  },
+  {
     id: "mark", title: "The great guns at a mark", aliases: ["cask", "great-guns", "target", "broke", "practice"],
     summary: "Broke's cask: four rounds a gun, shot close enough to be called effective",
     guide: "gunnery.md",

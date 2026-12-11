@@ -4914,6 +4914,71 @@
       "model": [
         "we've no more need of the French flag, take it down"
       ]
+    },
+    {
+      "id": "chasers-bow",
+      "section": "deck",
+      "status": "active",
+      "canonical": "shift guns to the bow ports",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "chasers",
+          "port": "bow"
+        }
+      },
+      "lexicon": [
+        "shift guns to the bow ports",
+        "man the bow chasers",
+        "run out the bow chasers",
+        "shift two guns into the bow ports",
+        "shift the long nines to the bow ports",
+        "move the guns forward for chasing"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "chasers-stern",
+      "section": "deck",
+      "status": "active",
+      "canonical": "man the stern chasers",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "chasers",
+          "port": "stern"
+        }
+      },
+      "lexicon": [
+        "man the stern chasers",
+        "shift guns to the stern ports",
+        "rig the stern chasers",
+        "shift the chase guns aft"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "chasers-back",
+      "section": "deck",
+      "status": "active",
+      "canonical": "return the chasers to their broadside ports",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "chasers",
+          "port": "back"
+        }
+      },
+      "lexicon": [
+        "return the chasers to their broadside ports",
+        "shift the chasers back",
+        "house the chase guns",
+        "return the chase guns"
+      ],
+      "jev": [],
+      "model": []
     }
   ]
 }

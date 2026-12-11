@@ -196,6 +196,36 @@ by it.
 On a target moored 900 metres off, a crack crew firing as they bear brings its estimates within
 about 2% of the range in six rounds; a raw crew takes longer.
 
+## Bow and stern chasers
+
+Every gun bears on the beam, within about 25 degrees of it. To fire ahead in a chase, or astern
+when you are chased, guns are shifted to the chase ports at the bow or the stern.
+
+- **The orders:** `shift guns to the bow ports` (or `man the bow chasers`, `run out the bow
+  chasers`, `move the guns forward for chasing`); `man the stern chasers` (or `shift guns to the
+  stern ports`, `shift the chase guns aft`); `return the chasers to their broadside ports` (or
+  `house the chase guns`). The first lieutenant answers.
+- **Which guns:** each class has its own. The Apollo shifts her two forecastle long 9-pounders to
+  the bow and her two quarterdeck long 9s to the stern. The Thames shifts the foremost and
+  aftermost pairs of her long 12s. The brig-sloop shifts her two long 6-pounders to the bow only.
+  A carronade is never shifted, and the smaller French vessels have none listed.
+- **How long:** at quarters and cleared for action, each gun is run in and hauled to its new port
+  by its own crew, about 8 seconds for every hundredweight of gun (3½ minutes for a long 9, a
+  little over 2 for a long 6), less for a well-drilled crew. Then it is loaded and run out there.
+  The first lieutenant gives the time when you order it, and says "The bow chasers are run out,
+  sir: two long 9-pounders" when they are ready.
+- **What they bear on:** right ahead (or right astern), about 25 degrees either way. A shifted gun
+  no longer bears on the beam, and a broadside never includes it.
+- **Firing:** under `fire as they bear` a chase gun fires when it is ready, the chase lies in its
+  arc and within reach. Pointing along the ship, it rises and falls with her pitch, not her roll.
+  The gun captain fires as the bow (or stern) passes level for her hull, or as it rises for her
+  rigging. Fired early or late, the pitch throws the shot high or low, as the roll does a
+  broadside gun's. A shot fired into a chase from astern enters her stern and rakes her.
+- **Not in the sham fight:** the Port Admiral's orders forbid it ("The Port Admiral's orders are
+  that we fight with our broadsides, sir"), and at the other exercises of working up as well.
+- **In the god view** a chase gun is drawn at the bow or the stern, its muzzle along the ship, with
+  a ring while it is being shifted.
+
 ## The warning shot
 
 One gun fired across a vessel's bows tells her to heave to. "Fire a warning shot at the Deux

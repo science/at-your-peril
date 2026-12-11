@@ -199,6 +199,10 @@ entry there, and here change only the line it changes.
   rigging, flags), wakes (`wake.ts`), her people at their posts stepping out of the captain's line
   of sight (`crew.ts`, `figures.ts`), the marks (`marks3d.ts`), sound (`sound.ts`, F9), and a click
   naming a thing in the order line; its "As built" and the questions file say what was chosen.
+- **Built 2026-12-11, bow and stern chasers** (`chasers.md`): each class's chase guns
+  (`ShipClass.chasers`) shifted to the bow or stern ports by "shift guns to the bow ports"
+  (`src/orders/chasers.ts`), bearing ahead or astern and laid on the pitch under "fire as they
+  bear"; forbidden in the exercises; the `chasers` intent waits for the paid re-record.
 - **Built 2026-12-11, make for and intercept a ship** (`make-for-and-intercept.md`, ticket T3):
   "make for the brig" chases her by her bearing; "intercept the brig" steers for where the two
   would meet by the watch's figure (`src/orders/chase.ts`, `interceptTime` in `core/relative.ts`);

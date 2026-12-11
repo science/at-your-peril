@@ -78,3 +78,22 @@ built; your answer can change it later.
    should build that?
 5. **Re-record.** `intercept` waits for the paid re-record with the colours, pumps, bend and the
    prize signals (`docs/review/rerecord-queue.md`).
+
+## Chasers (`docs/design/chasers.md`)
+
+1. **Which guns.** Built from general knowledge, not a sourced search (`docs/references/chase-guns.md`
+   says so): the Apollo's four long 9s, the Thames's end pairs of long 12s, the brig-sloop's long 6s
+   to the bow. Should the lugger, the chasse-marée and the gun-brig have chase guns? (A gun-brig often
+   carried a long gun forward.) Should a frigate shift main-deck 18s as well as her 9s?
+2. **Shifting time.** 8 seconds a hundredweight (3½ minutes a long 9) is an estimate. A source, or your
+   feel for it?
+3. **Their arc.** 25° either side of right ahead for both bow guns. A bridle port probably let each
+   gun train more toward its own bow than across the stem. Worth modelling?
+4. **Ports awash and the wreck** do not touch a chase port. A bow port in a head sea would ship water;
+   should a chase gun be run in when she pitches her bow under?
+5. **The coded captain** does not use them yet. The roadmap pictures the chased ship firing astern as
+   she hauls off, and the chaser firing ahead at her rigging. That is the next step if you want it.
+6. **Fire orders.** Chase guns fire only under "fire as they bear". Do you want "fire the bow chasers"
+   as an order of its own (fire them alone, the broadside guns holding)?
+7. **The retreat** leaves the guns at their chase ports, secured. Should beating the retreat return
+   them to their broadside ports?

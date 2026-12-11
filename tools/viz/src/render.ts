@@ -851,16 +851,19 @@ function drawSailForces(g: Graphics, c: Camera, ship: ShipFrame, P: (bx: number,
  */
 function drawGuns(g: Graphics, ship: ShipFrame, P: (bx: number, by: number) => Pt): void {
   for (const gun of ship.guns ?? []) {
-    if (gun.stage === "secured" && !gun.to) continue;
+    if (gun.stage === "secured" && !gun.to && !gun.shifting) continue;
     const side = gun.side === "starboard" ? 1 : -1, y = (ship.dims.beam / 2) * side;
     const color = gun.awash ? COLORS.water : gun.stage === "run-out" ? COLORS.gunOut : COLORS.gunLoose;
-    const port = P(gun.x, y);
+    // A chase gun stands at the bow or the stern and points along her (chasers.md).
+    const half = ship.dims.lwl / 2, ahead = gun.chase === "bow" ? 1 : -1;
+    const at = gun.chase ? { x: ahead * (gun.chase === "bow" ? half - 1 : half - 0.5), y: (gun.chase === "bow" ? 0.8 : 1.2) * side } : { x: gun.x, y };
+    const port = P(at.x, at.y);
     if (gun.stage === "run-out") {
-      const muzzle = P(gun.x, y + 1.6 * side);
+      const muzzle = gun.chase ? P(at.x + 1.6 * ahead, at.y) : P(gun.x, y + 1.6 * side);
       g.moveTo(port.x, port.y).lineTo(muzzle.x, muzzle.y).stroke({ width: 2.5, color });
     }
-    // A ring while its crew is at work (loading included); else a dot, filled if loaded, hollow if empty.
-    if (gun.to || gun.loading) g.circle(port.x, port.y, 3).stroke({ width: 1, color });
+    // A ring while its crew is at work (loading or shifting included); else a dot, filled if loaded, hollow if empty.
+    if (gun.to || gun.loading || gun.shifting) g.circle(port.x, port.y, 3).stroke({ width: 1, color });
     else if (gun.loaded) g.circle(port.x, port.y, 1.8).fill({ color });
     else g.circle(port.x, port.y, 1.8).stroke({ width: 1, color });
   }

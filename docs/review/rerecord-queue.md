@@ -193,6 +193,16 @@ decide.ts as for `make_for`. The model: a kind `intercept` with `mark`. "Make fo
 verb: the make-for intent is now compiled to a chase when its target is a ship. Listed in
 `WAITING_FOR_RERECORD` in `test/command/coverage.test.ts` until the run.
 
+### The chase guns (chasers.md, 2026-12-11)
+
+Intent `{ kind: "chasers"; port: "bow" | "stern" | "back" }`, an order on deck answered by the first
+lieutenant (`src/cli/deck.ts`, `shiftChasers` in `src/orders/chasers.ts`): the class's chase guns shifted
+to the bow or stern ports, or back to their broadside ports. The lexicon reads the plain phrasings
+(fixture groups `chasers-bow`, `chasers-stern`, `chasers-back`). Jev: a verb `shift_chasers` ("shift
+guns to the bow or stern ports to fire ahead or astern, or back to the broadside"), the port read from
+the words by decide.ts ("bow"/"forward", "stern"/"aft", "back"/"return"/"house"). The model: a kind
+`chasers` with `port`. Listed in `WAITING_FOR_RERECORD` in `test/command/coverage.test.ts` until the run.
+
 ## Done
 
 (none yet)

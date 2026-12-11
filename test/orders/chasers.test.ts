@@ -13,6 +13,8 @@ import { beatToQuarters } from "../../src/orders/quarters.ts";
 import { addVessel, envOf, ours, type World } from "../../src/orders/world.ts";
 import { pitchAt } from "../../src/sailing/pitch.ts";
 import { describeEvent } from "../../src/present/text.ts";
+import { snapshot } from "../../src/inspect/frame.ts";
+import { carryOutDeck } from "../../src/cli/deck.ts";
 import { engaged, F5_WEATHERLINESS, frigateAtSea, hold, sail } from "./support.ts";
 
 /** Our frigate lying heading east, at quarters and cleared, a target `ahead` m right ahead (east) of her. */
@@ -111,10 +113,34 @@ describe("laid on the pitch and fired", () => {
   });
 });
 
+describe("the god view", () => {
+  it("shows each chase gun at its port, and shifting while it is hauled there", () => {
+    const w = chaseAhead();
+    shiftChasers(w, "bow");
+    sail(w, 1);
+    const moving = snapshot(w).ships[0]!.guns!.filter((g) => g.shifting);
+    expect(moving.map((g) => g.id).sort()).toEqual(["forecastle-larboard-1", "forecastle-starboard-1"]);
+    sail(w, 400);
+    const at = snapshot(w).ships[0]!.guns!.filter((g) => g.chase === "bow");
+    expect(at).toHaveLength(2);
+    expect(at.every((g) => g.stage === "run-out" && !g.shifting)).toBe(true);
+  });
+});
+
 describe("the other ship's quarter bill is untouched", () => {
   it("beating to quarters in a ship with no chasers listed shifts nothing", () => {
     const w = frigateAtSea();
     beatToQuarters(w);
     expect(Object.values(gunsOf(ours(w)).state).some((s) => s.chase || s.shifting)).toBe(false);
+  });
+});
+
+describe("the order on deck", () => {
+  it("the first lieutenant answers it: shifting, how long, and the refusals", () => {
+    const w = chaseAhead();
+    expect(carryOutDeck(w, { kind: "chasers", port: "bow" }).join(" ")).toMatch(/First lieutenant: Shift the bow chasers, aye aye, sir: the long 9-pounders to the bow ports, about (three|four) minutes/);
+    expect(carryOutDeck(w, { kind: "chasers", port: "bow" }).join(" ")).toMatch(/there already/);
+    expect(carryOutDeck(createTrial("sham-fight", 1, { par: false }), { kind: "chasers", port: "stern" }).join(" ")).toMatch(/fight with our broadsides/);
+    expect(carryOutDeck(frigateAtSea(), { kind: "chasers", port: "back" }).join(" ")).toMatch(/No guns are shifted/);
   });
 });
