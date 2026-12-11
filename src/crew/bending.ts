@@ -71,11 +71,14 @@ export function lightSail(spec: SailSpec): boolean {
   return !!spec.studding || spec.id.includes("royal");
 }
 
-/** Spares of this sail in the locker. A ship's locker is filled lazily: one of every sail but the light ones. */
+/** Spares of this sail in the locker. A ship's locker is filled lazily: one of every sail but the light ones, or for a small locker only of the small sails (C2). */
 export function sparesOf(cls: ShipClass, ship: ShipState, id: string): number {
   const spec = cls.sails.find((s) => s.id === id);
   if (!spec) return 0;
-  return ship.locker?.[id] ?? (lightSail(spec) ? 0 : 1);
+  if (ship.locker?.[id] !== undefined) return ship.locker[id]!;
+  if (lightSail(spec)) return 0;
+  if (cls.locker === "few") return spec.area <= Math.max(...cls.sails.map((s) => s.area)) / 3 ? 1 : 0;
+  return 1;
 }
 
 function takeSpare(cls: ShipClass, ship: ShipState, id: string): void {

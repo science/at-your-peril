@@ -204,6 +204,12 @@ export interface ShipClass {
    * deck and the boom, so the main topsail does not wait behind it (the-first-command.md, S6 step 5).
    */
   lanes?: Readonly<Record<string, string>>;
+  /**
+   * Her sail room (balance-and-spares.md, C2): left out, one spare of every sail but the royals and
+   * studding sails; "few", a spare only of the sails no larger than a third of her largest (a privateer's
+   * or coaster's small locker: the lugger's jib, lug topsails and mizzen lug).
+   */
+  locker?: "few";
 }
 
 /**

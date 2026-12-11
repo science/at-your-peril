@@ -61,7 +61,7 @@ export const TABLE_TWAS = Array.from({ length: 25 }, (_, i) => (8 + i) * (POINT 
  * table's strains are of plans with every sail drawing, and its ladders hold speeds and helm.
  */
 export function classFingerprint(cls: ShipClass): string {
-  const { sailLadder: _, boats: __, armament: ___, cabin: ____, chasers: _____, spillLadder: ______, answers: _______, lanes: ________, ...sailing } = cls;
+  const { sailLadder: _, boats: __, armament: ___, cabin: ____, chasers: _____, spillLadder: ______, answers: _______, lanes: ________, locker: _________, ...sailing } = cls;
   const s = JSON.stringify({ ...sailing, sections: cls.sections.map(({ fromAhead: _ahead, ...sec }) => sec) });
   let h = 0x811c9dc5;
   for (let i = 0; i < s.length; i++) {

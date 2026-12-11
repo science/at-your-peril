@@ -13,6 +13,7 @@ import { describeEvent } from "../../src/present/text.ts";
 import { outOfAction } from "../../src/trials/damaged.ts";
 import { snapshot } from "../../src/inspect/frame.ts";
 import { frigateAtSea, sail } from "./support.ts";
+import { createFirstCommand } from "../../src/exercise/first-command.ts";
 
 const said = (events: GameEvent[], type: string, w: Parameters<typeof describeEvent>[1]) => events.filter((e) => e.type === type).map((e) => describeEvent(e, w));
 const asked = (events: GameEvent[], kind: string) => events.filter((e) => e.type === "Inquiry" && e.data?.kind === kind);
@@ -113,5 +114,20 @@ describe("the god view (S7)", () => {
     expect(top.bending).toBeGreaterThan(600);
     expect(top.spares).toBe(0);
     expect("bending" in jib || "spares" in jib || "balance" in jib).toBe(false);
+  });
+});
+
+describe("the merchants carry no spares (C2, the user's answer to Q9)", () => {
+  it("a merchant's split sail stays split; an escort's with a spare is shifted", () => {
+    const w = createFirstCommand(1);
+    const merchant = w.ships.find((v) => w.convoy!.vessels.some((x) => x.id === v.id && x.role === "merchant"))!;
+    const brig = w.ships.find((v) => v.cls.id === "gun-brig")!;
+    const ms = "jib", bs = "fore-topsail";
+    outOfAction(merchant.ship, [ms]);
+    outOfAction(brig.ship, [bs]);
+    sail(w, 60);
+    expect(merchant.crew.bending?.jobs ?? []).toEqual([]);
+    expect(merchant.ship.locker?.[ms]).toBe(0);
+    expect(brig.crew.bending?.jobs.map((j) => j.sail)).toEqual([bs]);
   });
 });

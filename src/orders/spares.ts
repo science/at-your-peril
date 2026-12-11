@@ -6,7 +6,7 @@
  *   and says so: the topmen and the watch on deck have nothing better to do.
  * - At quarters, or with the sails the captain's, he asks first (the finding `spare-wanted`), for
  *   the topmen of that mast come off the sails for a quarter of an hour.
- * - Other ships' crews shift what they can, at once, when not at quarters.
+ * - Other ships' crews shift what they can, at once, when not at quarters. A merchant carries no spares.
  *
  * A new sail is set when bent if it was drawing when it split, or if the plan in hand wants it.
  */
@@ -62,6 +62,8 @@ const partyId = (sail: string) => `bend:${sail}`;
 /** Step the work on spare sails for one ship; events only for ours. */
 export function keepSpares(world: World, v: Vessel, env: Env, dt: number): GameEvent[] {
   if (v.crew.boat) return [];
+  // A merchant carries no spare canvas (C2, the user's answer to Q9).
+  if (!v.ship.locker && world.convoy?.vessels.some((x) => x.id === v.id && x.role === "merchant")) v.ship.locker = Object.fromEntries(v.cls.sails.map((s) => [s.id, 0]));
   const mine = v === world.ships[0];
   const out: GameEvent[] = [];
   const free = shiftable(v);

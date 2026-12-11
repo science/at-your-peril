@@ -36,6 +36,7 @@ const sails: SailSpec[] = [
 ];
 
 export const CHASSE_MAREE: ShipClass = {
+  locker: "few",
   id: "chasse-maree",
   name: "chasse-marée (a Breton coaster of about 40 tonneaux, three lug masts)",
   // Her cabin, aft under her deck: an ESTIMATE from the deck plans (docs/references/chart-work.md).

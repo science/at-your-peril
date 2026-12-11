@@ -39,6 +39,7 @@ const sails: SailSpec[] = [
 ];
 
 export const LUGGER: ShipClass = {
+  locker: "few",
   id: "lugger",
   name: "armed lugger (a Channel privateer, three lug masts)",
   // Her cabin, aft under her deck: an ESTIMATE from the deck plans (docs/references/chart-work.md).

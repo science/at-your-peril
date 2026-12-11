@@ -5,6 +5,8 @@
 import { describe, expect, it } from "vitest";
 import { APOLLO } from "../../src/ship/classes/apollo.ts";
 import { ALBATROSS } from "../../src/ship/classes/albatross.ts";
+import { LUGGER } from "../../src/ship/classes/lugger.ts";
+import { CHASSE_MAREE } from "../../src/ship/classes/chasse-maree.ts";
 import { createShip } from "../../src/ship/ship.ts";
 import { KNOT } from "../../src/core/units.ts";
 import { bendTimes, createBending, orderBend, sparesOf, stepBending, type BendEvent, type Bending } from "../../src/crew/bending.ts";
@@ -38,6 +40,14 @@ describe("the locker (S1)", () => {
     expect(orderBend(createBending(), ship, APOLLO, "fore-topsail", 9, true)).toBeNull();
     expect(sparesOf(APOLLO, ship, "fore-topsail")).toBe(0);
     expect(ship.locker).toEqual({ "fore-topsail": 0 });
+  });
+
+  it("the lugger and chasse-marée carry fewer: a spare of the jib, the lug topsails and the mizzen lug, none of the fore and main lugs (C2)", () => {
+    for (const cls of [LUGGER, CHASSE_MAREE]) {
+      const ship = createShip(cls, { name: "x", preset: cls.sailLadder[0]!, heading: 90, speed: 3 });
+      const spared = cls.sails.filter((s) => sparesOf(cls, ship, s.id) > 0).map((s) => s.id).sort();
+      expect(spared).toEqual(["fore-lug-topsail", "jib", "main-lug-topsail", "mizzen-lug"]);
+    }
   });
 
   it("refuses a sound sail, one carried away, one already in hand, and one with no spare", () => {
