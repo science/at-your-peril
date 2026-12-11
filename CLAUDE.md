@@ -146,8 +146,8 @@ entry there, and here change only the line it changes.
   `keeping-station.md`; `docs/review/lieutenant-labels.txt` (15 close calls) and
   `docs/review/alongside-wording.txt` (neither blocking); their UAT journals under `journal/`
   are read with `npx tsx src/cli/journal.ts` after a session of play.
-- **Found and not yet mended:** the tickets in `roadmap.md` ("Tickets": T1, full and by on the
-  other tack luffs her up instead of going about, being mended by the first-command session; T2, other ships' commanders see through fog; T3,
+- **Found and not yet mended:** the tickets in `roadmap.md` ("Tickets": T2, other ships'
+  commanders see through fog; T3,
   "make for" and "intercept" a ship, asked for by the user); par for following the cutter still varies widely (43 to 55
   minutes over eight seeds; the master's own run heaves to when she lies to and recalls her once
   hove to); hove to
@@ -175,7 +175,7 @@ entry there, and here change only the line it changes.
   `src/exercise/first-command.ts`), the day written into the career, and a demo script to par
   (`test/cli/first-command-demo.test.ts`); its stand-ins and eight questions are in the overnight record.
   The user's first UAT of it is planned for in `the-convoy-and-the-summons.md` (warning shots, the
-  surrender decision, the convoy gathering, possession by boat, holding fire): go-ahead 2026-12-10, being built; its merchants replaced by `the-merchant-masters.md` (a decision model for each master, the alarm signal, ticket T1).
+  surrender decision, the convoy gathering, possession by boat, holding fire): go-ahead 2026-12-10, being built; its merchants replaced by `the-merchant-masters.md` (a decision model for each master, the alarm signal, ticket T1): MM1 to MM7 built 2026-12-10.
 - **Being built: the captain's view** (`the-captains-view.md`, CV0 to CV12; go-ahead 2026-12-09,
   in the `captains-view` worktree): one rule of sight (`clarity()`), fog
   (`src/weather/visibility.ts`, the `thick-weather` level), what each ship knows

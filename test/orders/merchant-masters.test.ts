@@ -52,6 +52,25 @@ describe("the merchant masters", () => {
     expect(belief(w, m)).toBe(0);
   });
 
+  it("the god view says what each merchant is doing, in words: making for the brig, joining us, the alarm given and where she runs", () => {
+    const w = createFirstCommand(1);
+    const cv = (id: string) => w.convoy!.vessels.find((x) => x.id === id)!;
+    const doing = (id: string) => snapshot(w).ships.find((s) => s.id === id)?.convoy?.doing;
+    cv("sainte-anne").state = "gathering";
+    expect(doing("sainte-anne")).toBe("making for the Vigilante");
+    cv("marie-jeanne").state = "closing";
+    expect(doing("marie-jeanne")).toBe("joining us");
+    cv("deux-freres").state = "running";
+    cv("deux-freres").alarmAt = 0;
+    expect(doing("deux-freres")).toBe("alarm given; running for the fog");
+    cv("jeune-adele").state = "covering";
+    cv("jeune-adele").alarmAt = 0;
+    expect(doing("jeune-adele")).toBe("alarm given; under the Vigilante's guns");
+    cv("jeune-adele").state = "struck";
+    expect(doing("jeune-adele")).toBe("struck");
+    expect(doing("vigilante")).toBeUndefined();
+  });
+
   it("the god view shows each master's character and how sure he is of her", () => {
     const w = createFirstCommand(1);
     showColours(ours(w), "french");

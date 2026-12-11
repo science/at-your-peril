@@ -28,6 +28,7 @@ import type { MastId, SailKind, SailStage, ShipState, TrimGroupId, TrimMode } fr
 import { beaufortForce } from "../weather/beaufort.ts";
 import { envOf, isOurs, meantVessels, ours, type GameEvent, type Vessel, type World } from "../orders/world.ts";
 import { belief } from "../orders/merchant-master.ts";
+import { GATHER_ON } from "../orders/convoy.ts";
 import { describeEvent, inquiryQuestion } from "../present/text.ts";
 import { objectives } from "../orders/objectives.ts";
 import { DANGER_CLEARANCE } from "../orders/lieutenant.ts";
@@ -553,7 +554,11 @@ export interface ShipFrame {
   /** The colours she shows, null when hauled down (added 2026-12-10; absent until she first hoists any). */
   colours?: Nation | null;
   /** In the first command, what she believes of our sloop and what she is doing (orders/convoy.ts; added 2026-12-10, absent elsewhere). */
-  convoy?: { believes: "friend" | "enemy"; state?: string; /** A merchant's master: his character, and how sure he is that we are French (0 to 1; the-merchant-masters.md). */ master?: string; sure?: number };
+  convoy?: {
+    believes: "friend" | "enemy"; state?: string;
+    /** A merchant's master: his character, and how sure he is that we are French (0 to 1; the-merchant-masters.md). */ master?: string; sure?: number;
+    /** A merchant: what she is doing, in words ("alarm given; running for the fog"). */ doing?: string;
+  };
 }
 
 /** An opposing captain's mind, for the god view and review afterwards (the-opposing-captain.md, "The god view"). */
@@ -977,7 +982,23 @@ function convoyFrame(world: World, v: Vessel): { convoy?: NonNullable<ShipFrame[
   const x = world.convoy?.vessels.find((c) => c.id === v.id);
   if (!x) return {};
   const master = x.master ? { master: x.master.kind, sure: Math.round(belief(world, x.master) * 100) / 100 } : {};
-  return { convoy: { believes: x.believes, ...(x.state ? { state: x.state } : {}), ...master } };
+  const doing = x.role === "merchant" && x.state ? { doing: doingWords(world, x.state, x.alarmAt !== undefined) } : {};
+  return { convoy: { believes: x.believes, ...(x.state ? { state: x.state } : {}), ...master, ...doing } };
+}
+
+/** What a merchant is doing, as the god view writes it under her (the-merchant-masters.md, "The god view and the words"). */
+function doingWords(world: World, state: string, alarmed: boolean): string {
+  const brig = world.ships.find((s) => s.id === GATHER_ON)?.ship.name ?? "the gun-brig";
+  const alarm = alarmed ? "alarm given; " : "";
+  switch (state) {
+    case "gathering": return `making for the ${brig}`;
+    case "closing": return "joining us";
+    case "running": return `${alarm}running for the fog`;
+    case "covering": return `${alarm}under the ${brig}'s guns`;
+    case "lying-to": return "lying to";
+    case "in-company": return "in company";
+    default: return state;
+  }
 }
 
 function spillFrame(k: SpeedKeeper): SpillFrame {

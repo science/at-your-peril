@@ -265,6 +265,12 @@ Each step is built test-first and lands on its own.
   - In the demo at seed 1 the Sainte-Anne takes cover under the brig at 08:43 and strikes at 09:58
     when the sloop comes alongside the brig, her guns run out: two of the four merchants are ours
     and two reach the fog, the research's outcome for a sloop played well.
+- **MM7** (2026-12-10): the demo script reaches par at seed 1 by the new rules (the play script is
+  in `docs/review/first-command-overnight.md`, whose merchant stand-ins are marked retired); the help
+  and the player guide were updated at each step; the god view writes what each merchant is doing
+  ("making for the Vigilante", "joining us", "alarm given; running for the fog", "alarm given; under
+  the Vigilante's guns"), as `doing` in the frame. Next: the escorts covering the convoy, with the
+  escort's signals and the recognition signal (below, for the user's word).
 
 The escorts covering the convoy (the summons plan's step 1b) follows MM6, because covering means
 little until merchants come to the escorts for cover. Two things from the research go with it:

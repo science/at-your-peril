@@ -581,6 +581,23 @@ be quicker. Not tried.
 
 ## Log (newest first)
 
+- **Built 2026-12-10 (the merchant masters, MM2's second half to MM7):** every merchant of the first
+  command's convoy now follows `docs/design/the-merchant-masters.md` (its "As built" has each step).
+  Where it lives: `src/orders/convoy.ts` (`gather`, `joinsUs`, `knowEnemy`, `weighStriking`,
+  `strikeModifier`, `underOurGuns`, `passTheAlarm`, `alarmReaches`, `tellAlarm`, `flee`, `coverOpen`,
+  `coverAt`); `src/orders/merchant-master.ts` (`seesThrough`, `strikeChance`); the first lieutenant's
+  `offerColoursOnAlarm` (`src/orders/officers.ts`); the god view's `doing` words (`src/inspect/frame.ts`).
+  In short: merchants gather on the gun-brig; under French colours those nearer the sloop come to
+  her (the master's remark); each master sees through her by his character and his own dice
+  (`Convoy.dice`, seeded like the umpires', so they draw nothing from the world's chance); a master
+  who finds her out gives the alarm, which runs down the convoy to the escorts; he strikes only under
+  her guns run out and bearing, or by the odds of her shot near him; otherwise he makes for the
+  brig's far side or the fog. Found, not mended: the chasse-marée does not haul her wind when
+  running; the demo's escort fights now take up to two and a half hours in the light air, the
+  escorts being two miles off when the alarm reaches them. Only `first-command` can move in the
+  golden check: nothing here runs without a convoy. Tests: `test/orders/merchant-masters.test.ts`,
+  `test/orders/convoy.test.ts`, the level's REPL tests and its demo.
+
 - **Built 2026-12-10 (the merchant masters, MM1 and the first half of MM2):** the masters'
   characters and belief (`src/orders/merchant-master.ts`); a station far to windward beaten up to,
   the station's helm never through the wind, and lug-rigged decked vessels heaving to

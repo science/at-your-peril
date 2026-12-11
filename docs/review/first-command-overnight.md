@@ -18,16 +18,24 @@ You are asked your name, then four pages (Enter turns them, `skip` goes on deck)
 between them for each thing to happen:
 
     hoist French colours
-    close the Marie-Jeanne                   # she lets you come down; strikes at hail; taken
     beat to quarters
-    close the Vigilante                      # until within half a mile, or she sees through you
-    run out the starboard guns
-    run out the larboard guns
-    hoist our colours                        # both escorts clear for action
+    close the Marie-Jeanne                   # she and the Deux Frères come to you (the master remarks)
+    next 20
+    run out the guns
+    keep station on the Marie-Jeanne's larboard beam, half a cable off
+                                             # the Deux Frères sees through you and gives the alarm;
+                                             # the Marie-Jeanne, under your guns, strikes
+    yes                                      # hoist our colours: she is taken
+    close the Vigilante                      # the alarm has reached the escorts: they fight
     fire at the Vigilante as they bear
     keep station on the Vigilante's larboard beam, half a cable off
+                                             # the Sainte-Anne, under the brig's guns, strikes too
     fire at the Furet as they bear           # once the Vigilante has struck
     keep station on the Furet's larboard beam, half a cable off
+
+(The merchants' part of this record is out of date: they follow the merchant masters now,
+`docs/design/the-merchant-masters.md`, MM1 to MM7, built 2026-12-10. The play script above is
+the current demo.)
 
 `status` shows the count and the daylight left; `help first-command` and
 `docs/player/first-command.md` give the rules. The god view writes under each French vessel what
@@ -118,6 +126,10 @@ that there is something to play and react to; nothing here closes a decision in 
   east-north-east, or strikes if she is found out within 2 cables, overhauled within 2 cables, or
   a shot of ours falls within 1½ cables of her. A merchant that takes us for a friend and lies to
   windward of us closes us by the master's own "close her" order; to leeward she waits.
+  **Retired** (2026-12-10): the merchants' rules are now the merchant masters'
+  (`the-merchant-masters.md`): gathering on the gun-brig, coming to the sloop under French colours,
+  each master's character and dice, the alarm, striking only under our guns or by the odds of a
+  shot near him, and cover under the brig.
 - **Prizes:** a struck merchant is taken after the sloop has lain within a cable of her, with
   under 2 knots of way, for a minute. The boat is not drawn (stand-in for steps B and P).
 - **False colours:** ordered to fire under French colours, the first lieutenant asks "Shall I
@@ -192,7 +204,7 @@ Fixed and landed, each with a test that failed first:
   an hour. The master boxed a ship off only on a route or a beat; keeping a station he does now.
   The heave-to fix also stops them starting the fight from irons.
 
-Queued after the merchant masters (`docs/design/the-merchant-masters.md`, being built):
+Queued after the merchant masters (`docs/design/the-merchant-masters.md`, built 2026-12-10):
 - **Real damage, not the umpires'** (the user, 2026-12-10): a toggle from umpires' rulings to real
   damage, which the first command uses. Real damage is not known at once: what is on deck and seen
   from the quarterdeck is reported at once; guns dismounted, water in the hold, shot below the
@@ -205,8 +217,9 @@ Queued, all in `docs/design/the-convoy-and-the-summons.md`:
 - The cutter: she sailed past the *Deux Frères* on the follow-the-cutter exercise's course from
   working up, the only task a boat has yet. Section 5: she goes to the vessel named, and waits for
   the ship's signal before taking a second.
-- The convoy gathering under its escorts' guns, the escorts covering it, the surrender decision,
-  the escorts turning hostile, and holding fire for a friend in the line (sections 1, 1b, 4, 6, 7).
+- The escorts covering the convoy, and holding fire for a friend in the line (sections 1b and 7).
+  The convoy gathering, the surrender decision and the escorts turning hostile (sections 1, 4, 6)
+  are the merchant masters' now, built.
 
 ## Questions for the user
 
@@ -214,11 +227,13 @@ Queued, all in `docs/design/the-convoy-and-the-summons.md`:
    4-pounders? The 4-pounders make her weaker at range, and the "harder fight" of the dilemma (the
    escorts keeping their distance and using their long guns) weaker with it. The 6s keep it a real
    threat. The lugger's eight long 6s are unchanged.
-2. **How close is "seen through"?** An escort's officers at 3 cables, a merchant's master at 1½,
+2. **How close is "seen through"?** (For the merchants, answered by the merchant masters: within
+   hail, or a doubt at 2% a minute inside half a mile, and never for a stubborn master.) An escort's officers at 3 cables, a merchant's master at 1½,
    under French colours. At 4 cables for both (my first figure) every merchant ran before the
    sloop was close enough to make her strike, and the ruse never paid. These want the captain's
    view's sight (CV) when it lands: what each master can make out of her build and sail.
-3. **Merchants to windward close; to leeward they wait.** I judged that a merchant master would
+3. **(Answered by the user: merchants under French colours come to the sloop, beating up if they
+   must; built as MM3.)** Merchants to windward close; to leeward they wait. I judged that a merchant master would
    run down to a friend but not beat up to one. With the user's layout (the sloop south, the wind
    from the south) every merchant is to leeward, so they all wait, and the sloop must go to them.
    Is that the game you want, or should they come to her?
