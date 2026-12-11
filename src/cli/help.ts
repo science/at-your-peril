@@ -155,9 +155,7 @@ Taking sail in, a sail stops drawing within 15 seconds (spilled) and is clewed u
 minute; furling aloft takes minutes more. A sail in its gear is ready at once but, like any canvas
 that flogs (shivering, let fly), may split in a strong wind. Overpressed, a sail usually splits
 before its spar carries away. Studding sails draw only with the wind abaft the beam. The master
-watches the strain and will ask to shorten sail. A topmast or lower mast that carries away goes
-over the lee side and drags, slowing her, pulling her head toward it and masking the guns it lies
-across, until the boatswain's party cuts it away (five minutes a topmast, ten a lower mast).
+watches the strain and will ask to shorten sail. A mast carried away drags alongside till cut away.
 
 A split sail draws no more until a new one is bent: one spare of each but royals and studding sails.
   bend a new fore topsail     about a quarter of an hour, quicker hove to ("shift the jib")
