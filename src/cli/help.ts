@@ -440,10 +440,10 @@ How it goes:
   - Each order stands until another ends it. A helm order ends the ones he cons and his steering
     of her course; a sail order the rest, but a close goes on under it (the sail is then yours).
   - He sets no more sail than she can carry: "The hoy has the heels of us, sir" if he cannot.
-  - On station by a vessel lying still, he heaves to by her; and at once if the vessel you follow
-    lowers her sails ahead of you. Given while hove to, an order he cons gets her under way.
+  - By a vessel lying still, or lowering her sails ahead, he heaves to; a conned order gets way on.
   - Closing her when she is abaft our beam and coming on: with the weather gauge he lies slow for
     her, else he stands toward her. On station he is silent about sail; the cry for touching stands.
+  - A ship lost in fog: "I've lost her in the fog, sir"; he keeps station where she would be.
 ${more("station-keeping.md")}`,
     examples: {
       orders: ["match speed with the hoy", "match course with the hoy", "match course and speed with the hoy", "steer her course", "give us a knot on the hoy", "half a knot slower than her", "make four knots", "keep station two cables astern of the hoy", "follow the hoy", "follow her motions", "keep station on her lee beam, half a cable off",

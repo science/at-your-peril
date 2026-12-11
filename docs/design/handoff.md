@@ -624,6 +624,11 @@ golden check, `stages`, `ways` and `keeper`: all unchanged by Q8.
   **Found:** in the first command's straight fight in real damage ("close the Vigilante", "fire at the Vigilante as
   they bear"), the gun-brig seldom strikes: over seeds 1 to 6, in two games within 200 minutes before Q6 and one
   after, the rest fought at a cable or two for two hours. The strategies test moved from seed 2 to seed 1.
+- **Keeping station on a ship lost in fog** (the user, 2026-12-11; `stationSight` and `followStation` in
+  `src/orders/world.ts`): a ship the keeper's book (`sightOf`, `src/orders/known.ts`) has lost is kept on by her
+  last sighting, moved on by her last course and speed; `StationTask.lostTold`; events `StationLost` and
+  `StationSighted`, the master's, said once each. A ship not yet in the book is still taken as she is. Other
+  ships keep station the same way, silently. Test `test/orders/station-fog.test.ts`. Golden unchanged.
 - **Found:** on her lee quarter he keeps station about 130 degrees from her bow, not 160: working up would
   point his bow at her. Keeping station there he may luff and show her his bow a few seconds. A close at a
   rate from astern of her cuts the corner of the swing to her beam: the range falls at 1.6 knots for 1.

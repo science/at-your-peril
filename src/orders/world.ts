@@ -29,7 +29,8 @@ import { command, type Commander } from "./commander.ts";
 import { createBoats, type BoatsState } from "../crew/boats.ts";
 import { GENTLE_KN, HARD_KN } from "../exercise/exercise.ts";
 import { sideToLay, stopStation, targetOf } from "./orders.ts";
-import { trackedVessel, vesselsInSight } from "./tracked.ts";
+import { trackedVessel, vesselsInSight, type TrackedVessel } from "./tracked.ts";
+import { sightOf } from "./sight.ts";
 import type { Visibility } from "../weather/visibility.ts";
 import { keepKnown, knownDue, type KnownBook } from "./known.ts";
 import { dropReckoning, sightingDue } from "../crew/watch.ts";
@@ -409,7 +410,7 @@ export function stepWorld(world: World): GameEvent[] {
   const hands = conOf(world, me); // who has the helm and the sails as the step begins
   followQuarry(world, me, env);
   const chased = followChase(world, me);
-  followStation(world, me);
+  const kept = followStation(world, me);
   followCourse(world, me);
   keepWatch(world, me);
   // Our ship commanded by the coded captain: only in par, where the master and first lieutenant fight her by his rules.
@@ -449,7 +450,7 @@ export function stepWorld(world: World): GameEvent[] {
   stepSignals(world);
   const signalled = stepMidshipman(world);
 
-  const events: GameEvent[] = [...balanced.map((e) => ({ ...e, t })), ...chased.map((e) => ({ ...e, t })), ...towing.map((e) => ({ ...e, t })), ...crewEvents.map((e) => stationNamed(me, fromCrew(t, e)))];
+  const events: GameEvent[] = [...balanced.map((e) => ({ ...e, t })), ...chased.map((e) => ({ ...e, t })), ...kept.map((e) => ({ ...e, t })), ...towing.map((e) => ({ ...e, t })), ...crewEvents.map((e) => stationNamed(me, fromCrew(t, e)))];
   if (world.cabin) events.push(...stepCabin(world));
   if (world.objects.length || others.length) events.push(...meantTouches(world, contactEvents(world, prev)));
   // What each ship knows of what she sees (known.ts), kept with the watch's sightings; our ship reports it.
@@ -572,20 +573,42 @@ function wearAndTear(world: World, v: Vessel, tel: Telemetry): GameEvent[] {
 /** How often (s) the master looks again at the most sail she can carry while keeping station. */
 const STATION_LIMITS_EVERY = 10;
 
-/** Keeping station: the master watches the vessel as she goes; lashed alongside or lost, his work is done. */
-function followStation(world: World, v: Vessel): void {
+/**
+ * The vessel kept station on, as the ship knows her: a ship lost to sight (in fog) where she would be by her last
+ * course and speed (the ship's book, `src/orders/known.ts`), and `lost`; a sea object, or a ship in sight, as she is.
+ */
+function stationSight(world: World, v: Vessel, id: string): { at: TrackedVessel; lost: boolean } | null {
+  const at = trackedVessel(world, id, v);
+  if (!at) return null;
+  const ship = world.ships.find((s) => s.id === id);
+  const seen = ship ? sightOf(world, v, ship) : null;
+  if (!ship || !seen || seen.lost === undefined) return { at, lost: false }; // (not yet in her book: as before)
+  const dt = world.t - seen.lost;
+  const { lyingTo: _, ...rest } = at;
+  void _;
+  return { at: { ...rest, x: seen.x + seen.east * dt, y: seen.y + seen.north * dt, heading: seen.heading, east: seen.east, north: seen.north }, lost: true };
+}
+
+/**
+ * Keeping station: the master watches the vessel as she goes; lashed alongside or never known, his work is done.
+ * Lost to sight he keeps station on where she would be, and says so once, and again when she is seen (as the chase).
+ */
+function followStation(world: World, v: Vessel): GameEvent[] {
   const st = v.crew.station;
-  if (!st) return;
+  if (!st) return [];
   const o = world.objects.find((x) => x.id === st.vessel);
-  const target = o?.motion?.state === "lashed" ? null : trackedVessel(world, st.vessel, v);
-  if (!target) {
+  const seen = o?.motion?.state === "lashed" ? null : stationSight(world, v, st.vessel);
+  if (!seen) {
     const spec = (st.conned ? v.order : v.sailOrder);
     stopStation(world, v);
     if (spec?.spec.kind === "keep-station") spec.status = "completed";
-    return;
+    return [];
   }
-  st.target = target;
+  st.target = seen.at;
   if (Math.floor(world.t / STATION_LIMITS_EVERY) !== Math.floor((world.t - DT) / STATION_LIMITS_EVERY)) st.limits = stationLimits(world, v);
+  if (seen.lost === !!st.lostTold) return [];
+  st.lostTold = seen.lost;
+  return [{ t: world.t, type: seen.lost ? "StationLost" : "StationSighted", significance: 2, data: { vessel: st.vessel, name: seen.at.name } }];
 }
 
 /**

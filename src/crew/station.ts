@@ -66,6 +66,8 @@ export interface StationOrder {
 export interface StationTarget { id: string; x: number; y: number; heading: number; east: number; north: number; halfBeam: number; lyingTo?: boolean }
 
 export interface StationTask extends StationOrder {
+  /** Lost to sight (in fog), and said so: he keeps station on where she would be by her last course and speed. */
+  lostTold?: boolean;
   target: StationTarget;
   limits: KeepLimits;
   keeper: SpeedKeeper;

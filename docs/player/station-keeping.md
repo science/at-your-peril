@@ -291,6 +291,14 @@ He closes her as usual once she is within a cable and a half of the distance he 
 longer coming on. This is for your own close only: station keeping, and the other ships' masters,
 go on as before.
 
+## Lost in fog
+
+If the ship you keep station on is lost to sight, the master says "I've lost the Vigilante in the fog,
+sir", and keeps his station on where she would be if she held her last course and speed. He knows no
+more than the ship's book: if she turns away unseen, he does not turn with her. When she is seen
+again he says "The Vigilante in sight again, sir", and keeps station on her as she is. (The same as a
+chase: "make for" or "intercept" a ship lost in fog.)
+
 ## What ends it
 
 Each order stands until another ends it. A helm order (a course, a turn, tack, wear) ends the
