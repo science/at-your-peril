@@ -75,7 +75,7 @@ describe("the god-view frame", () => {
     const w = frigateAtSea({ preset: "topsails", windKn: 12, heading: 90, speedKn: 6 });
     beatToQuarters(w);
     sail(w, CLEAR_FOR_ACTION + 1);
-    expect(snapshot(w).ships[0]!.powder).toBeUndefined();
+    expect(snapshot(w).ships[0]!.powder).toEqual({ left: 3520, issued: 3520, blank: false }); // her magazine, 80 rounds a gun
     issuePowder(w, 2, true);
     loadWith(w, "grape");
     sail(w, 100); // cast loose, and one gun of each pair loading

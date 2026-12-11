@@ -447,7 +447,7 @@ export interface ShotFrame {
   fell?: { x: number; y: number; along: number; across: number };
 }
 
-/** The day's allowance of powder, in rounds (D3). */
+/** Her powder, in rounds (D3): her magazine of 80 a gun, or an exercise's allowance in its place. */
 export interface PowderFrame { left: number; issued: number; blank: boolean }
 
 export interface ShipFrame {
@@ -469,7 +469,7 @@ export interface ShipFrame {
    * D2; absent while every gun is secured, and in older recordings).
    */
   guns?: GunFrame[];
-  /** The day's powder, once an allowance is issued (added 2026-12-06, gunnery.md D3). */
+  /** Her powder, once her guns are worked: the magazine or an exercise's allowance (added 2026-12-06, gunnery.md D3; the magazine 2026-12-11). */
   powder?: PowderFrame;
   /** The shot she fired in the last few seconds (added 2026-12-06, gunnery.md D4; absent when none). */
   shots?: ShotFrame[];

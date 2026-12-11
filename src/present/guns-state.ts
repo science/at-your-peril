@@ -38,7 +38,7 @@ export function gunsInHand(world: World, asked?: GunSide | "lee" | "weather"): s
   const parts = [`${cap(said(counts[0]!, true))}, sir; ${said(counts[1]!, false)}.`];
 
   const p = st.powder, more: string[] = [];
-  if (p) more.push(p.left > 0 ? `the gunner has ${countWords(p.left)} rounds${p.blank ? " of blank" : ""} of the allowance left to serve` : "the gunner has no more powder to serve");
+  if (p) more.push(p.left > 0 ? `the gunner has ${countWords(p.left)} rounds${p.blank ? " of blank" : ""} ${p.magazine ? "in the magazine" : "of the allowance left to serve"}` : "the gunner has no more powder to serve");
   const ex = world.exercise, allowed = shotAllowed(v);
   if (ex?.kind === "mark" && ex.progress.started && !ex.progress.finished && allowed) {
     const mark = world.objects.find((o) => o.id === ex.mark.target);

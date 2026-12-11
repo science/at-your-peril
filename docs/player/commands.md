@@ -825,9 +825,9 @@ is quicker, a carronade quickest. One crew serves each pair of guns, one on eith
 deck, and loads one at a time: loading both broadsides takes twice as long. Guns are housed
 loaded. With men missing a gun is slower, and with fewer than half its crew it cannot be worked.
 
-The powder: in an exercise the Port Admiral issues so many rounds a gun, blank or filled. Each
-gun loaded takes a cartridge; the gunner reports when a quarter is left and when it is gone, and
-then guns ordered out are run out empty. status shows what is left.
+The powder: 80 rounds a gun in every ship (an exercise's allowance in its place); shot uncounted.
+Each gun loaded takes a cartridge; the gunner reports a quarter left and none, and then guns
+ordered out are run out empty. status shows what is left.
 
 The guns are kept loaded at sea, housed and lashed for sea. Beating to quarters casts them loose
 as she clears for action (six minutes; help boarding), and the officers of the quarters draw the

@@ -3,6 +3,19 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-11 (powder: 80 rounds a gun, the user's rule)
+
+- **Every ship holds filled powder for 80 rounds of each gun aboard, and shot of every kind
+  (round, grape, chain) for as many** (the user, 2026-12-11, answering overnight question 10). The
+  shot is not tracked at all; only the powder is counted, and it can run out. The figure is
+  `MAGAZINE_ROUNDS` in `src/orders/guns.ts`, given to every armed ship's guns as they are first
+  worked (`freshGuns`): ours, the escorts, any armed vessel. A vessel without guns has none.
+- **The first command's 8 a gun and the escorts' 6 are gone.** They were stand-ins; the sloop's
+  powder ran out at 12:39 at seed 2 with the *Furet* still fighting.
+- **The exercises' allowances stay** (the mark's `MARK_ROUNDS`, the sham fight's `SHAM_ROUNDS` of
+  blank): they are the Port Admiral's limits for an exercise, not the magazine, and take its place
+  when issued. Whether they should change is asked of the user.
+
 ## 2026-12-11 (towing: built on the user's direction)
 
 - **Ships towing ships with real forces** (the user, 2026-12-10). The hawser is a damped spring

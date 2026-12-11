@@ -6,10 +6,10 @@
 import { describe, expect, it } from "vitest";
 import { LOAD_S, PORTS_S, RUN_OUT_S } from "../../src/crew/gun-drill.ts";
 import { quarterBill } from "../../src/crew/quarter-bill.ts";
-import { castLoose, gunsOf, issuePowder, loadWith, runOut, secureGuns, type GunState } from "../../src/orders/guns.ts";
+import { castLoose, ensureGuns, gunsOf, issuePowder, loadWith, MAGAZINE_ROUNDS, runOut, secureGuns, type GunState } from "../../src/orders/guns.ts";
 import { beatToQuarters, CLEAR_FOR_ACTION } from "../../src/orders/quarters.ts";
-import { isRoutine, ours, type World } from "../../src/orders/world.ts";
-import { frigateAtSea, sail } from "./support.ts";
+import { addVessel, isRoutine, ours, type World } from "../../src/orders/world.ts";
+import { F5_WEATHERLINESS, frigateAtSea, sail } from "./support.ts";
 
 function cleared(gunnery?: number): World {
   const w = frigateAtSea({ preset: "topsails", windKn: 10, speedKn: 4 });
@@ -96,6 +96,28 @@ describe("loading the great guns", () => {
     expect(loaded.data).toMatchObject({ side: "larboard", guns: 22, shot: "double" });
     expect(isRoutine(loaded)).toBe(true);
     expect(isRoutine({ t: 0, type: "PowderLow", significance: 2, data: {} })).toBe(false);
+  });
+
+  describe("the magazine: 80 rounds a gun (the user's rule, 2026-12-11)", () => {
+    it("every armed ship holds filled powder for 80 rounds of each gun, counted as her guns are loaded", () => {
+      const w = cleared();
+      expect(MAGAZINE_ROUNDS).toBe(80);
+      expect(gunsOf(ours(w)).powder).toMatchObject({ issued: 80 * 44, left: 80 * 44, blank: false, magazine: true });
+      sail(w, seconds(runOut(w)) + 1);
+      expect(gunsOf(ours(w)).powder!.left).toBe(80 * 44 - 44);
+    });
+
+    it("a vessel without guns has no magazine, and nothing is reported of it", () => {
+      const w = cleared();
+      const hoy = addVessel(w, { id: "hoy", cls: { ...ours(w).cls, armament: [] }, name: "Hoy", preset: "bare poles", heading: 0, speedKn: 0, x: 5000, y: 5000, weatherliness: F5_WEATHERLINESS });
+      expect(ensureGuns(hoy).powder).toBeUndefined();
+    });
+
+    it("an exercise's allowance takes the magazine's place", () => {
+      const w = cleared();
+      issuePowder(w, 2, false);
+      expect(gunsOf(ours(w)).powder).toEqual({ issued: 88, left: 88, blank: false, told: null });
+    });
   });
 
   describe("the day's powder", () => {

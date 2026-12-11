@@ -23,7 +23,7 @@ import { Rng } from "../core/rng.ts";
 import { CABLE, KNOT, NAUTICAL_MILE } from "../core/units.ts";
 import { captainOf } from "./captain.ts";
 import { colours, falseColours, nationOf, showColours } from "./colours.ts";
-import { gunsOf, issuePowder } from "./guns.ts";
+import { gunsOf } from "./guns.ts";
 import { bears, ceaseFiring, setGunTarget } from "./firing.ts";
 import { seesThrough, strikeChance, type Master, type StrikeCause } from "./merchant-master.ts";
 import { offerColoursOnAlarm, offerColoursToTakeHer } from "./officers.ts";
@@ -288,7 +288,6 @@ function knowEnemy(w: World, cv: ConvoyVessel, v: Vessel, why: string, out: Game
   }
   if (cv.role === "escort") {
     beatToQuarters(w, v);
-    issuePowder(w, 6, false, v);
     const c = captainOf(v);
     if (c) c.fighting = true;
     out.push(ev(w, "EscortAlerted", 2, { vessel: v.id, name: v.ship.name, why, ...(struck ? { struck } : {}) }));

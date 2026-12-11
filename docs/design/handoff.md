@@ -591,6 +591,23 @@ be quicker. Not tried.
 
 ## Log (newest first)
 
+### Powder: 80 rounds a gun (2026-12-11, first-command worktree)
+
+The user's rule (decisions.md, 2026-12-11): every armed ship's magazine holds filled powder for
+`MAGAZINE_ROUNDS` (80) rounds a gun; shot is not counted. `freshGuns` in `src/orders/guns.ts` gives
+`GunsState.powder` as `{ issued: 80 × guns, magazine: true }`; `issuePowder` (the exercises'
+allowances) replaces it. The first command's issue of 8 a gun (`first-command.ts`) and the escorts'
+6 (`convoy.ts`, `knowEnemy`) are removed.
+
+- **Words:** `status` gives the magazine once she is at quarters or has drawn on it
+  (`gunsWords`, `view.ts`), an allowance always; the first lieutenant says "rounds in the magazine"
+  (`guns-state.ts`). The god view's `PowderFrame` now appears for every ship whose guns are worked,
+  so the frame hashes of the first command and the hoy changed (the printed lines did not).
+- **The fights:** no first-command test depended on the powder running out: the demo to par, the
+  strategies and real damage played as before. The opposing captain's "half his powder gone"
+  (`captain.ts`, V3) now reads the magazine in a real fight, where it will rarely come.
+- **Tests:** `test/orders/loading.test.ts`, "the magazine".
+
 ### Towing (2026-12-11, fog-sight worktree)
 
 Plan and "As built": `towing.md`. A hawser from the tower's stern to the tow's bow is a damped

@@ -124,10 +124,11 @@ ghost. With it the page is fair to play from; without it, it is for looking back
   her officer intends and the captain is not told: the legs of her course still to sail and its
   numbered turning points, and when she is recalled, the gate she makes for and her run in from
   it to her place under your lee. See [The ship's boats](boats.md).
-- **Guns**: shown once the guns are worked or powder is issued. For each side, how many guns are
+- **Guns**: shown once the guns are worked. For each side, how many guns are
   run out, cast loose and secured; what they are loaded with; how many are being loaded and how many
   are ready to fire; how many are held in because their ports are awash. Then the shot fired in the
-  last seconds (how many fell short or flew over) and the day's powder left. See [The great
+  last seconds (how many fell short or flew over) and the powder left: the magazine's 80 rounds a
+  gun, or an exercise's allowance. See [The great
   guns](gunnery.md).
 - **Signals**: shown when any vessel has a hoist on her halyards. Each line names whose it is,
   where it flies (the cutter's masthead; the ship's main topgallant masthead for a signal, her

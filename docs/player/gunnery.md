@@ -417,24 +417,27 @@ and how fast it was going, so that what you do decides the result.
 
 ## The powder
 
-In an exercise the Port Admiral issues a day's allowance of powder: so many rounds a gun, blank for
-a sham fight or filled cartridges for firing at a mark. Every gun loaded takes one cartridge.
+Every ship, ours and the enemy's, carries filled powder for 80 rounds of each gun aboard, and shot
+of every kind (round, grape, chain) for as many. The shot is never counted; the powder is, and it
+can run out. In an exercise the Port Admiral issues a day's allowance in its place: so many rounds a
+gun, blank for a sham fight or filled cartridges for firing at a mark. Every gun loaded takes one
+cartridge.
 
 - The gunner reports when a quarter is left: "The gunner reports a quarter of the powder left, sir:
   eleven rounds of blank."
 - And when it is gone: "The powder's all gone, sir: the gunner has no more filled cartridges." After
   that, guns ordered out are run out empty, and `load` is answered "We've no powder left, sir."
-- `status` shows what is left: "blank powder for 11 rounds of 55".
+- `status` shows what is left: "blank powder for 11 rounds of 55". Her own magazine is shown once
+  she is at quarters or has fired: "powder for 1404 rounds of 1440".
 - With the powder gone, when every gun run out on a side has fired its last round, the first
   lieutenant says so: "The larboard guns are out of powder, sir: each has fired its last round. The
   starboard guns have twenty-two rounds in them still."
 - Ask him at any time: `which guns are loaded?`, `are the larboard guns loaded?`, `how much powder
   have we left?`. He answers for the side you name first, then the other, then the powder: "None of
   the larboard guns has a round in it, sir; all twenty-two starboard guns have. The gunner has no
-  more powder to serve." At the mark he adds how many of the 88 shot allowed have been fired. "The
+  more powder to serve." In a real fight he says what is in the magazine: "The gunner has 1404
+  rounds in the magazine." At the mark he adds how many of the 88 shot allowed have been fired. "The
   lee guns" and "the weather guns" are taken by the wind as it blows.
-
-Outside an exercise the powder is not counted.
 
 ## Cleared for action first
 

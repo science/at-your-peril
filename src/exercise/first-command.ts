@@ -21,7 +21,6 @@ import { createCaptain, drawCharacter } from "../orders/captain.ts";
 import { seedFor } from "../orders/world.ts";
 import { convoyCount, createConvoy, parMet, type ConvoyVessel } from "../orders/convoy.ts";
 import { drawMaster } from "../orders/merchant-master.ts";
-import { issuePowder } from "../orders/guns.ts";
 import { createOfficers } from "../orders/officers.ts";
 import { estimateWeatherliness, issueOrder } from "../orders/orders.ts";
 import { addVessel, createWorld, ours, type World } from "../orders/world.ts";
@@ -71,7 +70,6 @@ export function createFirstCommand(seed = 1): World {
   issueOrder(world, { kind: "steer", heading: 0 });
   world.damage = "real"; // no umpires aboard: a King's ship against the enemy (real-damage.md)
   scheduleWindChange(world.wind, { at: 1800, over: 7200, toSpeed: knots(RISES_TO_KN) });
-  issuePowder(world, 8, false); // shot and powder for eight rounds a gun: a cruising sloop's ready issue (ESTIMATE)
   const vessels: ConvoyVessel[] = [];
   for (const b of FRENCH) {
     const p = at(b.bearing, b.nm);

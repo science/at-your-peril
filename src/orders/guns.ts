@@ -25,10 +25,11 @@
  * - **The pace** is the gun drill's (`src/crew/gun-drill.ts`): the crew's skill at the guns, the kind
  *   of gun, and the men at the gun (`GunsState.men`, set by the umpires in D8). With fewer than half
  *   its crew a pair cannot be worked at all.
- * - **The day's powder.** When an allowance is issued (`issuePowder`, by an exercise), every gun
- *   loaded takes a cartridge from it, blank or filled as issued. The gunner reports when a quarter is
- *   left and when it is gone; then guns ordered out are run out empty. Without an allowance the
- *   magazine is not counted (stores are out of scope).
+ * - **The powder.** Every armed ship holds filled powder for `MAGAZINE_ROUNDS` (80) rounds of each gun
+ *   aboard, and shot of every kind enough for as many: the shot is not counted, the powder is (the
+ *   user's rule, 2026-12-11). An exercise's allowance (`issuePowder`, the Port Admiral's limit) takes
+ *   the magazine's place. Every gun loaded takes a cartridge, blank or filled as issued. The gunner
+ *   reports when a quarter is left and when it is gone; then guns ordered out are run out empty.
  *
  * Laying and firing are `firing.ts` (D4): a gun fired recoils in, empty, and is loaded and run out
  * again by the machinery here while it is still wanted out.
@@ -109,13 +110,18 @@ export interface Estimate {
   seen: number;
 }
 
-/** The day's allowance of powder, in cartridges (one a round). */
+/** Rounds of filled powder a ship holds for each gun aboard; shot of every kind for as many, uncounted (the user's rule, 2026-12-11). */
+export const MAGAZINE_ROUNDS = 80;
+
+/** Her powder, in cartridges (one a round): her own magazine, or an exercise's allowance in its place. */
 export interface Powder {
   blank: boolean;
   issued: number;
   left: number;
   /** What the gunner has reported of it. */
   told: "low" | "out" | null;
+  /** Her own magazine, not an exercise's allowance. */
+  magazine?: true;
   /** The sides the first lieutenant has said are out of powder, every gun run out on them fired its last. */
   dry?: GunSide[];
 }
@@ -125,7 +131,7 @@ export interface GunsState {
   state: Record<string, GunState>;
   /** Guns held in because their ports are awash, by side, as last told to the captain. */
   awash: Record<GunSide, number>;
-  /** The day's powder, if an allowance was issued; uncounted otherwise. */
+  /** Her powder: the magazine, or an exercise's allowance; none in a ship without guns. */
   powder?: Powder;
   /** Men at each gun crew's station where fewer than the quarter bill's, by crew id. */
   men?: Record<string, number>;
@@ -204,7 +210,8 @@ function freshGuns(v: Vessel): GunsState {
   const state: Record<string, GunState> = {};
   // Housed loaded, as a ship kept her guns at sea, the charge gone stale (every-order-understood.md, section 3).
   for (const g of v.cls.armament ?? []) state[g.id] = { stage: "secured", want: "secured", load: false, shot: "round", loaded: { shot: "round", blank: false, fresh: false }, busy: null };
-  return { state, awash: { larboard: 0, starboard: 0 } };
+  const issued = MAGAZINE_ROUNDS * (v.cls.armament?.length ?? 0);
+  return { state, awash: { larboard: 0, starboard: 0 }, ...(issued > 0 ? { powder: { blank: false, issued, left: issued, told: null, magazine: true as const } } : {}) };
 }
 
 export function ensureGuns(v: Vessel): GunsState {
@@ -412,7 +419,7 @@ export function clearGuns(v: Vessel): number {
 }
 
 /**
- * The day's allowance of powder: `rounds` a gun for every gun she carries, blank or filled. Blank
+ * An exercise's allowance of powder in place of her magazine: `rounds` a gun for every gun she carries, blank or filled. Blank
  * issued for an exercise has the live charges drawn from the guns, so that no shot is fired by
  * mistake: they are loaded with blank as they are next loaded.
  */

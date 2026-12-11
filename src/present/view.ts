@@ -251,7 +251,7 @@ const STAGE_WORDS: Record<GunStage, string> = { secured: "secured", "cast-loose"
 
 /**
  * "; starboard guns run out, larboard cast loose", "; guns run out, loaded with grape", or nothing while
- * they are housed and secured (kept loaded at sea, as they are); then the day's powder, if an allowance was issued.
+ * they are housed and secured (kept loaded at sea, as they are); then the powder: an exercise's allowance, or her magazine at quarters.
  */
 /** A deck's fall: within 3% of her range (or 10 m) is fair on her (ESTIMATE). */
 export function fallVerdict(d: { along: number; range: number }): "short" | "over" | "fair" {
@@ -288,8 +288,9 @@ function gunsWords(world: World): string {
     const verdict = fallVerdict(fell);
     out += `; the last broadside ${verdict === "fair" ? "fell fair on her" : `fell ${verdict}`}`;
   }
+  // Her own magazine is said once she is at her guns or has drawn on it; an exercise's allowance always.
   const p = guns.powder;
-  if (p) out += p.left > 0 ? `; ${p.blank ? "blank " : ""}powder for ${p.left} rounds of ${p.issued}` : `; no ${p.blank ? "blank " : ""}powder left`;
+  if (p && (!p.magazine || out || p.left < p.issued)) out += p.left > 0 ? `; ${p.blank ? "blank " : ""}powder for ${p.left} rounds of ${p.issued}` : `; no ${p.blank ? "blank " : ""}powder left`;
   return out;
 }
 
