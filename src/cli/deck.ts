@@ -249,6 +249,7 @@ function boatAnswer(world: World, what: "away" | "recall" | "possess", id: strin
     }
   }
   const r = recallBoat(world, id);
+  if (r.ok && r.veered) return [`Aye aye, sir: the ${world.ships.find((v) => v.id === r.veered)?.ship.name ?? "prize"}'s people are veering the ${name} down to us on her painter. We'll take her line and haul her alongside.`];
   if (r.ok && makingSail) return [`The ${name}'s to lie alongside, aye aye, sir.`];
   if (r.ok) {
     // The ship's way is the master's: keeping station on her he heaves to of himself; else, with too much on, he offers to.
@@ -267,7 +268,7 @@ function boatAnswer(world: World, what: "away" | "recall" | "possess", id: strin
   if (r.why === "returning") return ["She's on her way back to us already, sir."];
   if (r.why === "in tow") {
     const o = officerOf(world, id), prize = world.ships.find((v) => v.id === o?.towedBy)?.ship.name ?? "her prize";
-    return [`There's nobody in the ${name} to answer it, sir: her people are all prize crews, and she's in tow astern of the ${prize}.`];
+    return [`There's nobody in the ${name} to answer a signal, sir: her people are all prize crews, and she's in tow astern of the ${prize}, with nobody in her. Lay us within hail of the ${prize}, with the way off both, and her people will veer the ${name} down to us; or signal her to close.`];
   }
   if (r.why === "hoisted") return ["The recall's flying, sir: she has not answered it yet."];
   if (boatAlongside(world) !== id) return [`The ${name}'s not away, sir.`];
@@ -436,6 +437,8 @@ function deckAnswer(world: World, order: DeckIntent): string[] {
   if (order.kind === "cease-fire") return [ceaseFiring(world).ok ? "Cease firing, aye aye, sir." : "We're not firing, sir."];
   if (order.kind === "quarters") return quartersAnswer(world, order.beat === "to" ? beatToQuarters(world) : beatRetreat(world), order.quietly);
   if (order.kind === "cast-off") return answer(castOff(world), "Cast off, aye aye, sir. Let go the grapnels.", CAST_OFF_SAYS);
+  // A boat in tow astern of a prize is got back first: the recall veers her down to us, or says how (the user, 2026-12-11).
+  if (order.kind === "hoist" && order.way === "in" && officerOf(world, order.boat)?.duty === "in-tow") return boatAnswer(world, "recall", order.boat);
   if (order.kind === "hoist") return hoistAnswer(world, order.way, order.boat);
   if (order.kind === "boat") return boatAnswer(world, order.what, order.boat, order.vessel);
   if (order.kind === "signal") {

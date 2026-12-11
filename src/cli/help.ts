@@ -693,6 +693,8 @@ prize has a pendant of her own; name her by her name and the signal midshipman h
     answers with the jack at her main. Too far, or our flags end-on to her, the signal
     midshipman says why after a minute and a half.
   - Only these signals are in her orders. A prize sent in still counts as taken.
+  - The cutter in tow astern of a prize: lay us within a cable of her with the way off both,
+    then recall the cutter (or hoist her in): the prize crew veer her down to us.
 ${more("first-command.md")}`,
     examples: { orders: ["signal the prizes to make for Plymouth", "signal the prizes to follow me"], commands: [] },
   },

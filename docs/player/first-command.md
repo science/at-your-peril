@@ -130,8 +130,12 @@ her" when only one vessel has struck.
   order for another struck vessel, and the signal is made: the cutter's pendant over 80, "take
   possession of the vessel indicated", at the main. Mr Lisle answers it when he has read it and
   goes to her. The boat's ten men make two prize crews. With the second aboard nobody is left to
-  sail her: Mr Lisle takes the empty cutter in tow astern of his prize, and she cannot be recalled
-  (`status`: "The cutter is in tow astern of the Deux Frères").
+  sail her: Mr Lisle takes the empty cutter in tow astern of his prize, and she answers no signal
+  (`status`: "The cutter is in tow astern of the Deux Frères"). To get her back, lay the sloop
+  within a cable of that prize with the way off both (heave to by her, or signal her to close),
+  then "recall the cutter" (or "recover", "collect", "get the cutter back", "hoist in the
+  cutter"): the prize crew veer her down on her painter, we take her line and haul her alongside,
+  and she can be hoisted in. Farther off, the first lieutenant says what is wanted.
 - **Only a vessel that has struck.** "Deux Frères has not struck, sir. A boat cannot catch a
   vessel under sail."
 - **Under your own colours.** She struck to a King's ship, so she is taken only under your own

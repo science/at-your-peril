@@ -133,7 +133,7 @@ export type Said = Omit<GameEvent, "t">;
 
 export type AwayAnswer = { ok: true } | { ok: false; why: "not afloat" | "in hand" | "stove" | "away" | "hauling in" };
 /** `hailed`: she was within hail, called back by speaking trumpet, and has answered (recalling-the-boat.md, R4). */
-export type RecallAnswer = { ok: true; hailed?: true } | { ok: false; why: "not away" | "returning" | "hoisted" | "in tow" };
+export type RecallAnswer = { ok: true; hailed?: true; veered?: string } | { ok: false; why: "not away" | "returning" | "hoisted" | "in tow" };
 
 /** The reaching band: how far off the wind every leg lies (deg). ships-boats.md: she is at her best on a reach. */
 const BAND: [number, number] = [70, 140];
@@ -473,6 +473,10 @@ export function holdInTow(world: World): void {
   }
 }
 
+/** Within this of the prize that tows her (m; hail), and with this little way between the two (m/s), her painter can be veered down to us. */
+export const VEER_RANGE = CABLE;
+const VEER_SPEED = 0.8;
+
 /** He lowers his sails and lies by her, his crew holding the boat with the oars. */
 function lieBy(world: World, boat: Vessel, o: BoatOfficer): void {
   o.duty = "lying-by";
@@ -490,7 +494,16 @@ export function recallBoat(world: World, id: string = FIRST_CUTTER): RecallAnswe
   const boat = boatVessel(world, id), o = boatOfficerOf(boat);
   if (!boat || !o) return { ok: false, why: "not away" };
   if (o.duty === "returning") return { ok: false, why: "returning" };
-  if (o.duty === "in-tow") return { ok: false, why: "in tow" };
+  if (o.duty === "in-tow") {
+    // Laid within hail of her prize with the way off both, the prize crew veer her down to us on her painter
+    // (the user, 2026-12-11): we take her line as we do a returning boat's.
+    const her = world.ships.find((v) => v.id === o.towedBy), me = ours(world);
+    if (!her || Math.hypot(her.ship.x - me.ship.x, her.ship.y - me.ship.y) > VEER_RANGE) return { ok: false, why: "in tow" };
+    const a = groundVelocity(her.ship, world.current), b = groundVelocity(me.ship, world.current);
+    if (Math.hypot(a.east - b.east, a.north - b.north) > VEER_SPEED || toKnots(Math.abs(me.ship.u)) > TOO_MUCH_WAY) return { ok: false, why: "in tow" };
+    takeLine(world, boat);
+    return { ok: true, veered: her.id };
+  }
   if (o.duty === "making-sail") { // not yet cast off: her sails come down again, and she lies as she lay
     boat.officer = null;
     setSail(world, boat, "bare poles");
