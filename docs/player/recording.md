@@ -49,6 +49,17 @@ scenario, for example `journal/2026-12-04T22-04-31-triangle.jsonl`. Each entry h
 - Jev's answers and how sure it was;
 - what the game said back.
 
+Beside the lines typed, the journal keeps a record of the game itself:
+
+- a **start** row: the scenario, the seed, and every vessel as the game began;
+- an **event** row for everything the game raised (damage reported, a vessel striking, a prize
+  taken, a signal answered, the well sounded, an order carried out), with the words it was
+  told in and what it named;
+- each game minute, a **state** row: the wind, and for every vessel her position, heading, speed
+  and sail plan, her colours, what a merchant of the convoy is doing and what she takes you for,
+  whether she is at quarters or beaten, the water in her and her holes, her killed and wounded,
+  the men away in work parties, a prize's orders and the boat's duty.
+
 The folder is not committed to the repository. `--no-journal` turns the journal off.
 
 ## Reading the journal
@@ -67,6 +78,9 @@ The report gives:
 - **belayed within 30 s**: orders you cancelled at once, which may have been misread;
 - **for the lexicon to learn**: lines Jev or Claude understood and you did not cancel. These
   are candidates to add to the lexicon, so that next time they are understood offline. A person
-  reviews each one; nothing is added automatically.
+  reviews each one; nothing is added automatically;
+- **events**, by kind, and the **major events** in order: damage, strikes, prizes, signals,
+  boats, colours and the like, with the words they were told in;
+- **at the end**: every vessel as she stood at the last minute recorded.
 
 Next: [The god view](god-view.md).

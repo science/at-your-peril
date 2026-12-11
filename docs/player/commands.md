@@ -1287,7 +1287,8 @@ The journal: npm start writes every line you type to journal/<time>-<scenario>.j
 the game took it for and what it said back (--no-journal turns this off). To read it:
   npx tsx src/cli/journal.ts  lines not understood and what you typed next, questions asked
                               back, answers to officers, orders belayed at once, and phrasings
-                              the lexicon could learn
+                              the lexicon could learn; the game's major events, and every
+                              vessel's state at the end (it keeps both, each game minute)
 More: docs/player/recording.md
 ```
 

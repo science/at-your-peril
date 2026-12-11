@@ -29,6 +29,7 @@ import { adviseCaptain, answerQuestion, closeInquiry, questionOrders, REPLY_KIND
 import { lastSignal } from "../orders/midshipman.ts";
 import { interpretReply, isSpeakFreely, replyOffline } from "../command/replies.ts";
 import type { JournalRow } from "./journal.ts";
+import { eventRecord, startRecord, stateRecord, STATE_EVERY } from "./journal-record.ts";
 import { helpFor } from "./help.ts";
 import { allowedWords, bearingFrom, boardOrders, distanceWords as distanceInWords, stationPoint, trialOrders } from "../exercise/orders.ts";
 import { abandonTrial, allPartsDone, beginStation, createBoard, endDay, findStation, PARTS, progressNow, trialInHand } from "../exercise/board.ts";
@@ -101,7 +102,7 @@ export interface Session {
   /** "Belay which, sir?" was asked, of these things: the next line may answer it; any other line drops it (belay.ts). */
   askedBelay: Belayable[] | null;
   /** Where the parse journal goes (journal.ts), and the wall clock it is stamped with; null for none. */
-  journal: { file: string; now: () => number } | null;
+  journal: { file: string; now: () => number; nextState?: number } | null;
   /** What is being learnt about the line now being taken, for its journal row. */
   note: Partial<JournalRow> | null;
   /** Working up: the progress the game began with, for the command log's header (a game may sail several days). */
@@ -131,6 +132,10 @@ export function createSession(world: World, opts: { autoPause?: AutoPause | bool
     startProgress: world.board ? structuredClone(world.board.progress) : null, dayEnded: false, saveProgress: null, desk: null, resume: null };
   attach(s, clock);
   if (opts.captainMind) attachMind(s, opts.captainMind);
+  if (s.journal) {
+    appendFileSync(s.journal.file, JSON.stringify(startRecord(world, s.meta.scenario, s.meta.seed)) + "\n");
+    s.journal.nextState = world.t + STATE_EVERY;
+  }
   return s;
 }
 
@@ -159,6 +164,7 @@ function onEvent(s: Session, e: GameEvent): void {
 
 function onStep(s: Session, w: World, events: GameEvent[]): void {
   for (const watch of s.observers) watch(w, events);
+  if (s.journal) journalStep(s.journal, w, events);
   if (s.desk) poll(s.desk, w); // a decision raised in this step is sent at once
   if (s.trace) {
     const sh = ours(w).ship, tel = ours(w).tel!;
@@ -277,6 +283,16 @@ async function understand(s: Session, line: string): Promise<string[]> {
   if (unresolved) note(s, { kind: "not-understood" });
   if (failed) note(s, { kind: "error" });
   return out;
+}
+
+/** The journal's record of the game (journal-record.ts): each event, and every game minute the vessels' state. */
+function journalStep(j: NonNullable<Session["journal"]>, w: World, events: GameEvent[]): void {
+  const rows = events.map((e) => JSON.stringify(eventRecord(w, e)));
+  if (w.t >= (j.nextState ?? 0) - 1e-9) {
+    rows.push(JSON.stringify(stateRecord(w)));
+    j.nextState = w.t + STATE_EVERY;
+  }
+  if (rows.length) appendFileSync(j.file, rows.join("\n") + "\n");
 }
 
 /** One row of the parse journal for a line the captain typed (none for a blank line). */

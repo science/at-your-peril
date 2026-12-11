@@ -11,6 +11,7 @@
  *   npx tsx src/cli/journal.ts replay <file> [--every 30] [--from 0] [--extra 0]
  *                                             one journal played again (journal-replay.ts)
  */
+import type { JournalRecord } from "./journal-record.ts";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { Reply } from "../command/reply.ts";
@@ -62,8 +63,46 @@ export interface JournalRow {
 
 export const JOURNAL_DIR = "journal";
 
+/** Events of this significance or more, and of these kinds whatever their significance, are the game's major events. */
+const MAJOR_SIG = 2;
+const MAJOR_TYPES = /Damage|Struck|Strike|Prize|Hole|Well|Pump|Wreck|Beaten|Killed|Wounded|Boat|Signal|Colours|Convoy|Challenge|Alarm|Escaped|Shot|Hit/;
+
+const clock = (t: number) => `${String(Math.floor(t / 3600)).padStart(2, "0")}:${String(Math.floor((t % 3600) / 60)).padStart(2, "0")}:${String(Math.floor(t % 60)).padStart(2, "0")}`;
+
+/** The report's part on the game itself: the major events in order, and every vessel at the last minute recorded. */
+function gameReport(recs: JournalRecord[], n: number | null): string[] {
+  const out: string[] = [];
+  const start = recs.find((r) => r.rec === "start");
+  const head = n === null ? "" : ` (game ${n}${start?.scenario ? `, ${start.scenario}` : ""})`;
+  const events = recs.filter((r): r is Extract<JournalRecord, { rec: "event" }> => r.rec === "event");
+  const major = events.filter((e) => e.sig >= MAJOR_SIG || MAJOR_TYPES.test(e.type));
+  const kinds = new Map<string, number>();
+  for (const e of events) kinds.set(e.type, (kinds.get(e.type) ?? 0) + 1);
+  out.push("", `Events${head}: ${events.length}, ${[...kinds].sort((a, b) => b[1] - a[1]).map(([k, c]) => `${k} ${c}`).join(", ") || "none"}.`);
+  out.push("", `Major events${head} (${major.length}):`);
+  for (const e of major) out.push(`  ${clock(e.t)} ${e.type}: ${e.text ?? JSON.stringify(e.data ?? {})}`);
+  const last = recs.filter((r): r is Extract<JournalRecord, { rec: "state" }> => r.rec === "state").at(-1);
+  if (last) {
+    out.push("", `At the end${head} (${clock(last.t)}; wind from ${last.wind.from}°, ${last.wind.kn} kn):`);
+    for (const v of last.ships) {
+      const bits = [`${v.kn} kn on ${v.hdg}°`, v.plan ?? "sails not a plan", v.convoy ? `${v.convoy.role}${v.convoy.state ? ` ${v.convoy.state}` : ""}, takes us for ${v.convoy.believes}` : null,
+        v.beaten ? `beaten (${v.beaten})` : null, v.water ? `${v.water} t of water` : null, v.holes ? `holes ${v.holes.open} open of ${v.holes.all}` : null,
+        v.killed || v.wounded ? `${v.killed ?? 0} killed, ${v.wounded ?? 0} wounded` : null, v.prize ? `prize: ${v.prize}` : null, v.boat ? `boat: ${v.boat}` : null,
+        v.parties ? `parties ${Object.entries(v.parties).map(([k, m]) => `${k} ${m}`).join(", ")}` : null, v.wrecks ? `${v.wrecks} wreck over the side` : null].filter(Boolean);
+      out.push(`  ${v.name}: ${bits.join("; ")}`);
+    }
+  }
+  return out;
+}
+
+/** The lines the captain typed, from a journal (the rows of the game itself are left out: `readRecords`). */
 export function readJournal(text: string): JournalRow[] {
-  return text.split("\n").filter((l) => l.trim()).map((l) => JSON.parse(l) as JournalRow);
+  return text.split("\n").filter((l) => l.trim()).map((l) => JSON.parse(l) as JournalRow & { rec?: string }).filter((r) => r.rec === undefined);
+}
+
+/** The journal's record of the game (journal-record.ts): the start, the events, and the vessels' state each minute. */
+export function readRecords(text: string): JournalRecord[] {
+  return text.split("\n").filter((l) => l.trim()).map((l) => JSON.parse(l) as JournalRecord & { rec?: string }).filter((r) => r.rec !== undefined);
 }
 
 const secs = (a: JournalRow, b: JournalRow) => Math.round((Date.parse(b.wall) - Date.parse(a.wall)) / 1000);
@@ -73,7 +112,7 @@ const how = (r: JournalRow) => `(${r.kind}${r.tier ? `, ${r.tier}` : ""})`;
 const BELAYED_SOON = 30;
 
 /** The report on one or more journals (one array of rows per game). */
-export function journalReport(sessions: JournalRow[][]): string {
+export function journalReport(sessions: JournalRow[][], records: JournalRecord[][] = []): string {
   const all = sessions.flat();
   const out: string[] = [];
   const by = <K extends string>(key: (r: JournalRow) => K) => {
@@ -134,6 +173,7 @@ export function journalReport(sessions: JournalRow[][]): string {
   for (const { r, n } of [...learnt.values()].sort((a, b) => b.n - a.n)) {
     out.push(`  ${quote(r)} (${r.tier}, ${r.kind === "answer" ? `answer ${r.answer}` : "order"})${n > 1 ? ` x${n}` : ""}`);
   }
+  for (const [n, recs] of records.entries()) out.push(...gameReport(recs, records.length > 1 ? n + 1 : null));
   return out.join("\n");
 }
 
@@ -172,6 +212,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     console.log(`\nEnded at ${Math.round(r.end)} s. Stops in normal auto-pause: ${r.stops.length}.`);
   } else {
     const sessions = files.length ? files.map((f) => readJournal(readFileSync(f, "utf8"))) : readJournals();
-    console.log(sessions.length ? journalReport(sessions) : `No journals in ${JOURNAL_DIR}/ yet: play with npm start.`);
+    const records = files.map((f) => readRecords(readFileSync(f, "utf8")));
+    console.log(sessions.length ? journalReport(sessions, records) : `No journals in ${JOURNAL_DIR}/ yet: play with npm start.`);
   }
 }
