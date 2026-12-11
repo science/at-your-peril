@@ -95,6 +95,24 @@ it once after the rebase, because where both sides changed the same lines both v
   it until CT7. Tests: `test/present/chart-frame.test.ts` (unchanged by an unseen vessel, by where
   the ship truly is, and from step to step with nothing reported; changes nothing in the game),
   `test/cli/viz-server.test.ts`.
+  **CT7, the chart page (built).** `tools/deck/src/chart.ts` (pure, `test/deck/chart.test.ts`): the
+  sheet as a plane in miles from its middle (`local`), `fit` (keeping the orders panel's strip
+  clear), `toScreen`/`fromScreen`, `zoomAt` the pointer, `panBy`, `gridStep` and `gridLines` (whole
+  and half minutes, labels "49°58½′N"), `scaleBar` (80 to 200 px), `regionMiles`, `alongBearing`.
+  `tools/deck/src/chart-view.ts` (`ChartPage`): a 2D canvas, redrawn only when the chart, the view
+  or the game second changes: paper, grid and neat line, the course dashed with "to larboard" and
+  a tick when reported passed, printed buoys in ink (can a square, nun a triangle), her track and
+  positions in pencil (a circle fixed, a cross reckoned) with times, vessels with course arrows and
+  a dashed region of doubt after two minutes unseen, bearing lines, all clipped to the neat line;
+  the rose and the scale. The orders panel is HTML (`#chart-orders`). `main.ts` shows the chart at
+  the table and the words "Going below…" on the ladder; at the chart the officers' words move to
+  the lower right (`body.at-chart`) and the clock's label says "below". The ghosts' region formula
+  moved to `src/core/regions.ts` (`spread`), read by the captain's frame and the page. Two fixes
+  found on the page: a sail seen from the deck hull down (`judgedRange` null) is pencilled as a
+  bearing line, not a point; the chart frame gives each mark its written time (`when`) and a vessel
+  the range she was seen at. Browser test: `test/deck/e2e.test.ts`, test 10 (the chart drawn,
+  its buoys, the aims, a drag redraws). Not yet: the rule, pencilled legs and the eraser's buttons
+  (CT8).
 
 - **Being built 2026-12-09 (the captain's view, `the-captains-view.md`; worktree `captains-view`):**
   **CV2, one rule of sight (built).** `src/core/horizon.ts`: `horizonDistance(eye)` (2.08 √h

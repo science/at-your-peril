@@ -186,13 +186,31 @@ describe.skipIf(!RUN)("the captain's view in the browser", () => {
     expect(errors).toEqual([]);
   });
 
-  it("goes below, where the sea gives way to the cabin, and comes back on deck (the-chart-table.md, CT2)", async () => {
+  it("goes below to the chart: the sheet drawn with its buoys and pencil, the orders beside it; and comes back on deck (the-chart-table.md, CT2, CT7)", async () => {
     const below = () => page.evaluate(() => !(document.querySelector("#below") as HTMLElement).hidden);
     execute(session, "go below");
     execute(session, "wait 1");
-    await page.waitForFunction(() => /chart table/.test(document.querySelector("#below-words")?.textContent ?? "")
-      && !(document.querySelector("#below") as HTMLElement).hidden, undefined, { timeout: 5000 });
-    await shot("10-below");
+    await page.waitForFunction(() => {
+      const d = (window as unknown as { __deck: { chart: () => { printed: unknown[]; pencil: unknown[] } | null; chartDraws: number } }).__deck;
+      return !(document.querySelector("#chart") as HTMLElement).hidden && (d.chart()?.pencil.length ?? 0) > 0 && d.chartDraws > 0;
+    }, undefined, { timeout: 5000 });
+    const chart = await page.evaluate(() => (window as unknown as { __deck: { chart: () => { printed: { id: string }[] } } }).__deck.chart());
+    expect(chart.printed.map((p) => p.id)).toEqual(["no1", "no2"]);
+    expect(await page.textContent("#chart-orders")).toContain("Make for the buoys");
+    // The sheet is drawn: the canvas is no longer bare paper.
+    const inked = await page.evaluate(() => {
+      const c = document.querySelector("#chart") as HTMLCanvasElement, g = c.getContext("2d")!;
+      const d = g.getImageData(0, 0, c.width, c.height).data;
+      let dark = 0;
+      for (let i = 0; i < d.length; i += 4) if (d[i]! < 120) dark++;
+      return dark;
+    });
+    expect(inked).toBeGreaterThan(200);
+    await shot("10-chart");
+    // Dragging moves the sheet.
+    const draws = await page.evaluate(() => (window as unknown as { __deck: { chartDraws: number } }).__deck.chartDraws);
+    await page.mouse.move(600, 400); await page.mouse.down(); for (const k of [1, 2, 3, 4]) await page.mouse.move(600 + 25 * k, 400 + 12 * k); await page.mouse.up();
+    await page.waitForFunction((n) => (window as unknown as { __deck: { chartDraws: number } }).__deck.chartDraws > n, draws, { timeout: 5000 });
     execute(session, "go on deck");
     execute(session, "wait 1");
     await page.waitForFunction(() => (document.querySelector("#below") as HTMLElement).hidden, undefined, { timeout: 5000 });

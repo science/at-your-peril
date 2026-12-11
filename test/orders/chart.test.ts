@@ -7,7 +7,8 @@ import { thickWeather } from "../../src/cli/thick-weather.ts";
 import { chartOf, eraseMark, eraseOlderThan } from "../../src/orders/chart.ts";
 import { goTo } from "../../src/orders/cabin.ts";
 import { GLASS } from "../../src/orders/dead-reckoning.ts";
-import { stepWorld, type World } from "../../src/orders/world.ts";
+import { ours, stepWorld, type World } from "../../src/orders/world.ts";
+import { judgedRange } from "../../src/orders/clarity.ts";
 import { frigateAtSea } from "./support.ts";
 
 const run = (w: World, seconds: number) => { for (const end = w.t + seconds; w.t < end - 1e-9;) stepWorld(w); return w; };
@@ -26,6 +27,15 @@ describe("the deck brief: everything the ship knows, plotted as the captain leav
     const brig = of(w, "sylphe");
     expect(brig).toHaveLength(1);
     expect(brig[0]).toMatchObject({ kind: "bearing", t, by: "brief" }); // the masthead's report: a bearing, no range
+  });
+
+  it("a sail the deck sees hull down, too far to judge her distance, is pencilled as a bearing line", () => {
+    const w = run(thickWeather(1), 2700);
+    const k = ours(w).known!.list.sylphe!;
+    expect(k.deck).toBe(true);
+    expect(judgedRange(w, ours(w), "sylphe")).toBeNull();
+    goTo(w, "below");
+    expect(of(w, "sylphe")[0]).toMatchObject({ kind: "bearing", by: "brief" });
   });
 
   it("plots nothing the ship has not seen", () => {

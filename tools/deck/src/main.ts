@@ -15,6 +15,8 @@ import { buildFogWall } from "./fog.ts";
 import { buildEnsign, buildGhost, buildMark, buildShot, buildSplash, splashAt, type Fadeable } from "./things.ts";
 import { compassPoint, slateLines, clockLine, shownIn, WORDS_FILTERS, type WordsFilter } from "./words.ts";
 import { rangeWords } from "../../../src/core/distance.ts";
+import type { ChartFrame } from "../../../src/present/chart-frame.ts";
+import { ChartPage } from "./chart-view.ts";
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const RAD = Math.PI / 180;
@@ -91,6 +93,7 @@ function connect(): void {
       if (msg.backlog) { words.length = 0; $("words").replaceChildren(); }
       addWords(msg.lines as string[], msg.kinds as string[] | undefined);
     }
+    else if (msg.type === "chart") chartPage.set(msg.chart as ChartFrame);
     else if (msg.type === "hello") { clearWorld(); }
   };
 }
@@ -489,10 +492,12 @@ function boot(): void {
         lastSlate = wall;
         const latest = feed.latest()!;
         showStation(latest.captain);
+        chartPage.setTime(latest.t);
         $("slate").textContent = slateLines(latest.told).join("\n");
         $("time").textContent = clockLine(latest.t, latestRate, latestPaused);
       }
     }
+    if (!$("chart").hidden && !$("below").hidden) chartPage.draw();
     renderer.render(scene, camera);
     renders++;
   });
@@ -500,13 +505,19 @@ function boot(): void {
 
 let latestRate = 1, latestPaused = false;
 
-/** Off the deck, the sea gives way to the cabin (the-chart-table.md, model 1); the chart itself comes with CT7. */
+/** Off the deck, the sea gives way to the cabin, and at the table the chart (the-chart-table.md, models 1 and 7). */
+const chartPage = new ChartPage($<HTMLCanvasElement>("chart"), $("chart-orders"));
 function showStation(c: PovFrame["captain"] | undefined): void {
-  const below = !!c && (c.at === "below" || c.to !== null);
+  const below = !!c && (c.at === "below" || c.to !== null), atTable = !!c && c.at === "below" && c.to === null;
   $("below").hidden = !below;
+  if (!below && connected) $("conn").textContent = "on deck";
+  document.body.classList.toggle("at-chart", atTable);
+  if (connected) $("conn").textContent = below ? "below" : "on deck";
   if (!below) return;
-  $("below-words").textContent = c!.to === "below" ? "Going below…" : c!.to === "deck" ? "Going on deck…"
-    : "Below, at the chart table. You see nothing of the sea from here. Type status for what the cabin knows, and go on deck to go up.";
+  $("chart").hidden = !atTable;
+  $("chart-orders").hidden = !atTable;
+  $("below-words").hidden = atTable;
+  $("below-words").textContent = c!.to === "below" ? "Going below…" : "Going on deck…";
 }
 const push = feed.push.bind(feed);
 feed.push = (frame, rate, paused) => { latestRate = rate; latestPaused = paused; push(frame, rate, paused); };
@@ -518,6 +529,9 @@ feed.push = (frame, rate, paused) => { latestRate = rate; latestPaused = paused;
   get framesIn() { return framesIn; },
   get shapes() { return Object.keys(shapes); },
   latest: () => feed.latest(),
+  /** The chart as the page last had it, and how many times it has drawn the sheet. */
+  chart: () => chartPage.chart,
+  get chartDraws() { return chartPage.draws; },
   words: () => [...words],
   /** The lines shown under the filter now. */
   shownWords: () => [...$("words").querySelectorAll("p")].filter((p) => !p.hidden).map((p) => p.textContent ?? ""),

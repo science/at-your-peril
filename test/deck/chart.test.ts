@@ -1,0 +1,79 @@
+/**
+ * The chart page's geometry (docs/design/the-chart-table.md, model 7, CT7): the pure parts of
+ * drawing the sheet, unit tested here; the drawing itself is tried in the browser test.
+ */
+import { describe, expect, it } from "vitest";
+import { alongBearing, fit, fromScreen, gridLines, gridStep, latLabel, local, lonLabel, panBy, regionMiles, scaleBar, toScreen, zoomAt } from "../../tools/deck/src/chart.ts";
+
+const sheet = { south: 50.2, north: 50.3, west: -4.2, east: -4.0 };
+
+describe("the chart's geometry", () => {
+  it("measures the sheet in miles from its middle: a minute of latitude is a mile, a minute of longitude shorter", () => {
+    expect(local(sheet, { lat: 50.25, lon: -4.1 })).toEqual({ e: 0, n: 0 });
+    expect(local(sheet, { lat: 50.25 + 1 / 60, lon: -4.1 }).n).toBeCloseTo(1, 9);
+    expect(local(sheet, { lat: 50.25, lon: -4.1 + 1 / 60 }).e).toBeCloseTo(Math.cos((50.25 * Math.PI) / 180), 9);
+  });
+
+  it("fits the whole sheet on the canvas, and screen and sheet convert both ways", () => {
+    const v = fit(sheet, 800, 600);
+    for (const [lat, lon] of [[sheet.south, sheet.west], [sheet.north, sheet.east]] as const) {
+      const p = toScreen(v, 800, 600, local(sheet, { lat, lon }));
+      expect(p.px).toBeGreaterThanOrEqual(0); expect(p.px).toBeLessThanOrEqual(800);
+      expect(p.py).toBeGreaterThanOrEqual(0); expect(p.py).toBeLessThanOrEqual(600);
+    }
+    const q = fromScreen(v, 800, 600, toScreen(v, 800, 600, { e: 1.5, n: -2 }));
+    expect(q.e).toBeCloseTo(1.5, 9); expect(q.n).toBeCloseTo(-2, 9);
+    // North is up.
+    expect(toScreen(v, 800, 600, { e: 0, n: 1 }).py).toBeLessThan(toScreen(v, 800, 600, { e: 0, n: 0 }).py);
+  });
+
+  it("keeps the orders panel's strip clear when it fits the sheet", () => {
+    const v = fit(sheet, 1400, 860, 40, 370);
+    const sw = toScreen(v, 1400, 860, local(sheet, { lat: sheet.south, lon: sheet.west }));
+    const ne = toScreen(v, 1400, 860, local(sheet, { lat: sheet.north, lon: sheet.east }));
+    expect(sw.px).toBeGreaterThanOrEqual(370 + 40 - 1e-6);
+    expect(ne.px).toBeLessThanOrEqual(1400 - 40 + 1e-6);
+  });
+
+  it("zooms about the pointer: the point under it stays under it; dragging pans", () => {
+    const v = fit(sheet, 800, 600), under = fromScreen(v, 800, 600, { px: 200, py: 150 });
+    const z = zoomAt(v, 800, 600, 2, 200, 150);
+    expect(z.pxPerMile).toBeCloseTo(v.pxPerMile * 2, 9);
+    const p = toScreen(z, 800, 600, under);
+    expect(p.px).toBeCloseTo(200, 6); expect(p.py).toBeCloseTo(150, 6);
+    const moved = panBy(v, 50, -20), a = toScreen(moved, 800, 600, under), b = toScreen(v, 800, 600, under);
+    expect(a.px - b.px).toBeCloseTo(50, 6); expect(a.py - b.py).toBeCloseTo(-20, 6);
+  });
+
+  it("draws the grid at a step that keeps its lines apart, on whole minutes", () => {
+    expect(gridStep(200)).toBe(0.5);
+    expect(gridStep(80)).toBe(1);
+    expect(gridStep(10)).toBe(10);
+    const g = gridLines(sheet, 1);
+    expect(g.lats[0]).toBeCloseTo(50.2, 9);
+    expect(g.lats).toHaveLength(7);
+    expect(g.lons).toHaveLength(13);
+    expect(latLabel(50.2)).toBe("50°12′N");
+    expect(lonLabel(-4.25)).toBe("4°15′W");
+    expect(latLabel(49 + 58.5 / 60)).toBe("49°58½′N");
+  });
+
+  it("chooses a scale of miles between 80 and 200 pixels long", () => {
+    for (const ppm of [40, 100, 300, 900, 3000]) {
+      const s = scaleBar(ppm);
+      expect(s.px).toBeGreaterThanOrEqual(80); expect(s.px).toBeLessThanOrEqual(200);
+      expect(s.px).toBeCloseTo(s.miles * ppm, 6);
+    }
+    expect(scaleBar(100).label).toBe("1 mile");
+    expect(scaleBar(300).label).toBe("½ mile");
+    expect(scaleBar(900).label).toBe("1 cable");
+  });
+
+  it("a region of doubt that grows with the time since she was seen; a bearing line's far end", () => {
+    expect(regionMiles(3000, 600, null)).toBeGreaterThan(regionMiles(3000, 60, null));
+    expect(regionMiles(3000, 600, 6)).toBeLessThan(regionMiles(3000, 600, null));
+    const far = alongBearing({ lat: 50.25, lon: -4.1 }, 90, 2);
+    expect(local(sheet, far).e).toBeCloseTo(2, 3);
+    expect(local(sheet, far).n).toBeCloseTo(0, 3);
+  });
+});

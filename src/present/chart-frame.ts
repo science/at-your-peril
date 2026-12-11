@@ -15,15 +15,16 @@ import { stationOf, type Where } from "../orders/cabin.ts";
 import { chartOf, type PencilBy } from "../orders/chart.ts";
 import { orderBookOf, type PartState } from "../orders/order-book.ts";
 import type { World } from "../orders/world.ts";
-import { describeEvent } from "./text.ts";
+import { clockTime, describeEvent } from "./text.ts";
 
 export const CHART_VERSION = 1;
 
 export interface ChartSheet { south: number; north: number; west: number; east: number }
 
-export type ChartPencil = { id: string; of: string; name: string; t: number; seen: number; by: PencilBy } & (
+/** Each mark carries the time written beside it ("08:16"), as a master wrote it. */
+export type ChartPencil = { id: string; of: string; name: string; t: number; when: string; seen: number; by: PencilBy } & (
   | { kind: "position"; lat: number; lon: number; fixed: boolean }
-  | { kind: "vessel"; lat: number; lon: number; course: number | null; speedKn: number | null }
+  | { kind: "vessel"; lat: number; lon: number; course: number | null; speedKn: number | null; range: number }
   | { kind: "bearing"; from: LatLon; bearing: number }
 );
 
@@ -37,7 +38,7 @@ export interface ChartFrame {
   /** A trial's course: each mark with its side, and whether it has been reported passed. */
   course: { start: [string, string] | null; legs: (({ kind: "mark"; mark: string; side: string } | { kind: "gate"; ends: [string, string] }) & { passed: boolean })[]; finish: [string, string] | null } | null;
   /** The orders and how they stand, with the line that told each part. */
-  orders: { key: string; parts: { id: string; words: string; state: PartState; t: number | null; line: string | null; warnings: { t: number; line: string }[] }[] }[];
+  orders: { key: string; parts: { id: string; words: string; state: PartState; t: number | null; when: string | null; line: string | null; warnings: { t: number; when: string; line: string }[] }[] }[];
   captain: { at: Where; to: Where | null };
 }
 
@@ -57,9 +58,9 @@ function sheetOf(points: LatLon[]): ChartSheet | null {
 export function chartFrame(world: World): ChartFrame {
   const printed = world.objects.filter((o) => !o.motion).map((o) => ({ id: o.id, name: o.name, kind: o.kind, ...at(world, o) }));
   const pencil = chartOf(world).marks.map((m): ChartPencil => {
-    const base = { id: m.id, of: m.of, name: m.name, t: m.t, seen: m.seen, by: m.by };
+    const base = { id: m.id, of: m.of, name: m.name, t: m.t, when: clockTime(m.t), seen: m.seen, by: m.by };
     if (m.kind === "position") return { ...base, kind: "position", ...at(world, m), fixed: m.fixed };
-    if (m.kind === "vessel") return { ...base, kind: "vessel", ...at(world, m), course: m.course, speedKn: m.speedKn };
+    if (m.kind === "vessel") return { ...base, kind: "vessel", ...at(world, m), course: m.course, speedKn: m.speedKn, range: Math.round(m.range) };
     return { ...base, kind: "bearing", from: at(world, m.from), bearing: m.bearing };
   });
   const points = [...printed, ...pencil.map((p) => (p.kind === "bearing" ? p.from : p))];
@@ -76,8 +77,8 @@ export function chartFrame(world: World): ChartFrame {
   const orders = book.map((s) => ({
     key: s.key,
     parts: s.parts.map((p) => ({
-      id: p.id, words: p.words, state: p.state, t: p.told?.t ?? null, line: p.told ? line(p.told.event) : null,
-      warnings: p.warnings.map((w) => ({ t: w.t, line: line(w.event) ?? "" })),
+      id: p.id, words: p.words, state: p.state, t: p.told?.t ?? null, when: p.told ? clockTime(p.told.t) : null, line: p.told ? line(p.told.event) : null,
+      warnings: p.warnings.map((w) => ({ t: w.t, when: clockTime(w.t), line: line(w.event) ?? "" })),
     })),
   }));
   const c = stationOf(world);

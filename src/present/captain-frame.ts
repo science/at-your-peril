@@ -41,6 +41,7 @@ import type { SailStage, TrimGroupId, TrimMode } from "../ship/types.ts";
 import { perceive, type CaptainView } from "./view.ts";
 import { stationOf, type Where } from "../orders/cabin.ts";
 import { reckonedOf } from "../orders/dead-reckoning.ts";
+import { spread } from "../core/regions.ts";
 
 export const POV_VERSION = 1;
 
@@ -156,10 +157,6 @@ export interface Ghost {
   across: number;
 }
 
-/** The watch's precision (estimate.ts): a range to 1%, a speed to a quarter knot, a course to a degree. */
-const RANGE_PRECISION = 0.01, SPEED_PRECISION = 0.25 * KNOT, COURSE_PRECISION = Math.PI / 180;
-/** A vessel with no figure may be going any way at up to this (m/s). */
-const UNKNOWN_SPEED = 4;
 /** Directions in which the frame says how far one can see. */
 const RAYS = 16;
 
@@ -263,24 +260,17 @@ function sightOf(world: World, me: Vessel): Pick<PovFrame, "things" | "reported"
 }
 
 function ghostOf(world: World, me: Vessel, k: Known): Ghost {
-  const ago = world.t - k.last.t, s0 = Math.max(10, RANGE_PRECISION * k.last.range);
+  const ago = world.t - k.last.t;
   // From where the master reckons she is now: the same reckoning placed it when it was last seen.
   const here = me === ours(world) ? reckonedOf(world) : { x: me.ship.x, y: me.ship.y };
   const dx = k.last.x - here.x, dy = k.last.y - here.y;
   const v = world.ships.find((x) => x.id === k.id);
   const shape = k.kind === "mark" ? (world.objects.find((o) => o.id === k.id)?.kind ?? "can") : v && knownByName(world, me, k.id) ? v.cls.id : "sail";
   const base = { id: k.id, name: nameOf(world, k), kind: k.kind, shape, dx, dy, ago };
-  if (k.kind === "mark") return { ...base, cx: dx, cy: dy, course: null, along: s0, across: s0 };
-  if (!k.figure) {
-    const spread = Math.hypot(s0, UNKNOWN_SPEED * ago);
-    return { ...base, cx: dx, cy: dy, course: null, along: spread, across: spread };
-  }
+  const { along, across } = spread(k.last.range, ago, k.figure?.speedKn ?? null, k.kind === "mark");
+  if (k.kind === "mark" || !k.figure) return { ...base, cx: dx, cy: dy, course: null, along, across };
   const run = k.figure.speedKn * KNOT * (world.t - k.figure.t), c = (k.figure.course * Math.PI) / 180;
-  return {
-    ...base,
-    cx: dx + Math.sin(c) * run, cy: dy + Math.cos(c) * run, course: k.figure.course,
-    along: Math.hypot(s0, SPEED_PRECISION * ago), across: Math.hypot(s0, k.figure.speedKn * KNOT * COURSE_PRECISION * ago),
-  };
+  return { ...base, cx: dx + Math.sin(c) * run, cy: dy + Math.cos(c) * run, course: k.figure.course, along, across };
 }
 
 /** How far one can see from `me` along a bearing (m): where the veil reaches the eye's threshold, searched by halves. */

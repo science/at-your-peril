@@ -1,0 +1,103 @@
+/**
+ * The chart page's geometry (docs/design/the-chart-table.md, model 7): where a latitude and
+ * longitude falls on the canvas, fitting the sheet, zooming about the pointer, the grid, the scale
+ * of miles and the regions of doubt. Pure: unit tested in test/deck/chart.test.ts.
+ *
+ * The sheet is small (a few miles), so it is drawn as a plane: a minute of latitude is a mile, a
+ * minute of longitude a mile times the cosine of the sheet's middle latitude, north up.
+ */
+import { spread } from "../../../src/core/regions.ts";
+import type { ChartSheet } from "../../../src/present/chart-frame.ts";
+
+export interface LatLon { lat: number; lon: number }
+/** Miles east and north of the sheet's middle. */
+export interface En { e: number; n: number }
+/** What the canvas shows: the point at its middle (miles from the sheet's middle) and its scale. */
+export interface ChartView { e: number; n: number; pxPerMile: number }
+
+const MID = (s: ChartSheet) => ({ lat: (s.south + s.north) / 2, lon: (s.west + s.east) / 2 });
+const RAD = Math.PI / 180;
+
+export function local(sheet: ChartSheet, p: LatLon): En {
+  const m = MID(sheet);
+  return { e: (p.lon - m.lon) * 60 * Math.cos(m.lat * RAD), n: (p.lat - m.lat) * 60 };
+}
+
+/**
+ * The whole sheet on a canvas `w` by `h`, a margin of `pad` pixels round it, and besides that
+ * `left` pixels kept clear at the left for the orders panel.
+ */
+export function fit(sheet: ChartSheet, w: number, h: number, pad = 24, left = 0): ChartView {
+  const a = local(sheet, { lat: sheet.north, lon: sheet.east });
+  const pxPerMile = Math.min((w - left - 2 * pad) / (2 * a.e), (h - 2 * pad) / (2 * a.n));
+  // The sheet's middle sits in the middle of the clear part of the canvas.
+  return { e: -left / 2 / pxPerMile, n: 0, pxPerMile };
+}
+
+export function toScreen(v: ChartView, w: number, h: number, p: En): { px: number; py: number } {
+  return { px: w / 2 + (p.e - v.e) * v.pxPerMile, py: h / 2 - (p.n - v.n) * v.pxPerMile };
+}
+
+export function fromScreen(v: ChartView, w: number, h: number, p: { px: number; py: number }): En {
+  return { e: v.e + (p.px - w / 2) / v.pxPerMile, n: v.n - (p.py - h / 2) / v.pxPerMile };
+}
+
+const MIN_PPM = 5, MAX_PPM = 20000;
+
+/** Zoom by `factor`, keeping the point under the pointer (`px`, `py`) where it is. */
+export function zoomAt(v: ChartView, w: number, h: number, factor: number, px: number, py: number): ChartView {
+  const under = fromScreen(v, w, h, { px, py });
+  const pxPerMile = Math.min(MAX_PPM, Math.max(MIN_PPM, v.pxPerMile * factor));
+  return { pxPerMile, e: under.e - (px - w / 2) / pxPerMile, n: under.n + (py - h / 2) / pxPerMile };
+}
+
+/** The sheet dragged by (`dx`, `dy`) pixels. */
+export function panBy(v: ChartView, dx: number, dy: number): ChartView {
+  return { ...v, e: v.e - dx / v.pxPerMile, n: v.n + dy / v.pxPerMile };
+}
+
+const STEPS = [0.5, 1, 2, 5, 10, 15, 30, 60];
+
+/** Minutes of arc between grid lines: the finest that keeps them 60 pixels apart. */
+export function gridStep(pxPerMile: number): number {
+  return STEPS.find((s) => s * pxPerMile >= 60) ?? 60;
+}
+
+/** The latitudes and longitudes (deg) of the grid's lines within the sheet, on whole multiples of `step` minutes. */
+export function gridLines(sheet: ChartSheet, step: number): { lats: number[]; lons: number[] } {
+  const on = (lo: number, hi: number) => {
+    const out: number[] = [];
+    for (let k = Math.ceil((lo * 60) / step - 1e-9); k * step <= hi * 60 + 1e-9; k++) out.push((k * step) / 60);
+    return out;
+  };
+  return { lats: on(sheet.south, sheet.north), lons: on(sheet.west, sheet.east) };
+}
+
+/** Degrees and minutes, to the half minute: "49°58′N", "49°58½′N". */
+const dm = (deg: number, pos: string, neg: string) => {
+  const halves = Math.round(Math.abs(deg) * 120), d = Math.floor(halves / 120), m = halves % 120;
+  return `${d}°${String(Math.floor(m / 2)).padStart(2, "0")}${m % 2 ? "½" : ""}′${deg < 0 ? neg : pos}`;
+};
+export const latLabel = (deg: number) => dm(deg, "N", "S");
+export const lonLabel = (deg: number) => dm(deg, "E", "W");
+
+const BARS: [number, string][] = [[0.05, "½ cable"], [0.1, "1 cable"], [0.2, "2 cables"], [0.25, "¼ mile"], [0.5, "½ mile"], [1, "1 mile"], [2, "2 miles"], [5, "5 miles"], [10, "10 miles"], [20, "20 miles"]];
+
+/** A scale of miles 80 to 200 pixels long. */
+export function scaleBar(pxPerMile: number): { miles: number; px: number; label: string } {
+  const [miles, label] = BARS.find(([m]) => m * pxPerMile >= 80 && m * pxPerMile <= 200)
+    ?? BARS.reduce((a, b) => (Math.abs(b[0] * pxPerMile - 140) < Math.abs(a[0] * pxPerMile - 140) ? b : a));
+  return { miles, px: miles * pxPerMile, label };
+}
+
+/** How far she may now be from where she was pencilled (miles): the deck ghosts' formula (src/core/regions.ts). */
+export function regionMiles(rangeM: number, agoS: number, speedKn: number | null): number {
+  const s = spread(rangeM, agoS, speedKn);
+  return Math.max(s.along, s.across) / 1852;
+}
+
+/** The point `miles` along a bearing (deg true) from a point: a bearing line's far end. */
+export function alongBearing(from: LatLon, bearing: number, miles: number): LatLon {
+  const b = bearing * RAD;
+  return { lat: from.lat + (miles * Math.cos(b)) / 60, lon: from.lon + (miles * Math.sin(b)) / (60 * Math.cos(from.lat * RAD)) };
+}

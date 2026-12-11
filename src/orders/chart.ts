@@ -10,8 +10,9 @@
  * - **The master's glass:** at each turn of the half-hour glass he plots her position, below or not.
  * - **Reports sent below:** while the captain is off the deck, a sail sighted, made out, lost or seen
  *   again is plotted as reported.
- * - A vessel reported by the masthead alone is plotted as a bearing line from where the ship was,
- *   since the masthead gives a bearing and no range.
+ * - A vessel reported by the masthead alone, or seen from the deck hull down, is plotted as a
+ *   bearing line from where the ship was, since neither gives her distance. A vessel lost from sight
+ *   keeps the point where she was last seen.
  * - **Nothing is taken off by the ship.** A new report adds a mark, and her earlier marks stay. A mark
  *   is added only when the ship knows something newer of the thing than the chart has held, so a
  *   mark the captain has rubbed out is not put back unless the thing has been seen since.
@@ -23,6 +24,7 @@
 import { onDeck } from "./cabin.ts";
 import { GLASS, reckonedOf, takeFix } from "./dead-reckoning.ts";
 import { nameOf, type Known } from "./known.ts";
+import { judgedRange } from "./clarity.ts";
 import type { GameEvent } from "./types.ts";
 import { ours, type World } from "./world.ts";
 
@@ -42,7 +44,7 @@ export type PencilMark = {
   by: PencilBy;
 } & (
   | { kind: "position"; x: number; y: number; fixed: boolean }
-  | { kind: "vessel"; x: number; y: number; course: number | null; speedKn: number | null }
+  | { kind: "vessel"; x: number; y: number; course: number | null; speedKn: number | null; /** The range she was seen at (m). */ range: number }
   | { kind: "bearing"; from: { x: number; y: number }; bearing: number }
 );
 
@@ -87,11 +89,14 @@ function plotVessel(world: World, k: Known, by: PencilBy): void {
   const held = chartOf(world).held[k.id];
   if (held !== undefined && k.last.t <= held + 1e-9) return;
   const base = { of: k.id, name: nameOf(world, k), t: world.t, seen: k.last.t, by };
-  if (k.last.by === "masthead") {
+  // A bearing with no range: from the masthead, or from the deck while she is hull down and her
+  // distance cannot be judged (the rule the officers' answers use, clarity.ts).
+  const unjudged = k.last.by === "masthead" || (k.deck && judgedRange(world, ours(world), k.id) === null);
+  if (unjudged) {
     const b = (k.last.bearing * Math.PI) / 180;
     add(world, { ...base, kind: "bearing", from: { x: k.last.x - Math.sin(b) * k.last.range, y: k.last.y - Math.cos(b) * k.last.range }, bearing: k.last.bearing });
   } else {
-    add(world, { ...base, kind: "vessel", x: k.last.x, y: k.last.y, course: k.figure?.course ?? null, speedKn: k.figure?.speedKn ?? null });
+    add(world, { ...base, kind: "vessel", x: k.last.x, y: k.last.y, course: k.figure?.course ?? null, speedKn: k.figure?.speedKn ?? null, range: k.last.range });
   }
 }
 

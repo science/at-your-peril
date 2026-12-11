@@ -192,7 +192,8 @@ entry there, and here change only the line it changes.
   (`src/orders/dead-reckoning.ts`), which the ship's book and the deck's ghosts now read, and the
   chart's pencil marks with the eraser (`src/orders/chart.ts`; `chart`, `erase ...` below); CT5,
   the captain's orders and how they stand (`src/orders/order-book.ts`, read by `orders`); CT6, the
-  chart frame sent on `/pov` when it changes (`src/present/chart-frame.ts`).
+  chart frame sent on `/pov` when it changes (`src/present/chart-frame.ts`); CT7, the chart drawn
+  in the deck page below (`tools/deck/src/chart-view.ts`, `chart.ts`).
 - **Proposed and not built** (no go-ahead): towing, of the cutter or of any vessel
   (`towing.md`, a sketch; on the roadmap); a second pass over the engine's speed, small savings
   in tests, and another look at the allowances made for a loaded machine (the entry "the test

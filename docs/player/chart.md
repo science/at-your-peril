@@ -21,8 +21,9 @@ you get there. If you turn back on the ladder, you take the time you had already
   calls you as he does when you are on deck.
 - **Your orders are shouted up.** The cabin lies under the deck, so an order given below is heard
   through the skylight and carried out at once, and you hear what is said on deck.
-- **You see nothing.** In the captain's view (`deck.md`) the picture of the sea gives way to the
-  cabin.
+- **You see nothing of the sea.** In the captain's view (`deck.md`) the picture of the sea gives
+  way to the chart on its table, with your orders and how they stand beside it. Drag to move the
+  sheet and use the wheel to zoom. While you are on the ladder the page says where you are going.
 - **`status` gives only what the cabin knows:** the ship's heading by the tell-tale compass (a
   compass hung face down from the deckhead, so it can be read from below), her speed by the log
   as you last had it on deck, and the orders you have given.
@@ -31,14 +32,20 @@ The time is not stopped below. The auto-pause stops the clock for the same thing
 
 ## The chart in pencil
 
-The chart is a printed sheet: the buoys are in ink. Everything else on it is pencil, with the
+The chart is a printed sheet: the buoys, a grid of latitude and longitude, a compass rose and a
+scale of miles are in ink, and so is a trial's course, each mark with the side to leave it on
+(ticked once it is reported passed). Everything else on it is pencil, with the
 time written beside each mark, and nothing in pencil is the truth: it is what the ship knew, when
 she knew it.
 
 - **As you leave the deck,** everything the ship knows is pencilled in at that moment: her
   position, and every vessel where she was last seen, with her course and speed if the watch had
-  them. A sail hailed from the masthead is pencilled as a bearing line from where the ship was,
-  since the masthead gives a bearing and no range. Going up and straight back down gives you a
+  them. A sail hailed from the masthead, or seen from the deck hull down, is pencilled as a
+  bearing line from where the ship was, since neither gives her distance.
+- **Her positions** are a small circle where she was fixed by cross bearings, and a cross where
+  she was only reckoned; her track joins them.
+- **A vessel not seen for a while** has a dashed ring round her mark: how far she may have gone
+  since, by the same rule as the deck's ghosts. Going up and straight back down gives you a
   fresh chart.
 - **The master pencils her position** at each turn of the half-hour glass, whether you are below
   or not: fixed by cross bearings when he could take them, otherwise by his reckoning.

@@ -1,0 +1,245 @@
+/**
+ * The chart page (docs/design/the-chart-table.md, model 7): the chart frame drawn on paper, shown
+ * while the captain is below. Ink for what is printed (the buoys, the grid, the rose, the scale and
+ * the trial's course); pencil for what the ship has plotted, each mark with the time written beside
+ * it. Drag to pan, the wheel to zoom. The orders and how they stand are an HTML list beside it.
+ */
+import type { ChartFrame, ChartPencil } from "../../../src/present/chart-frame.ts";
+import { alongBearing, fit, gridLines, gridStep, latLabel, local, lonLabel, panBy, regionMiles, scaleBar, toScreen, zoomAt, type ChartView, type LatLon } from "./chart.ts";
+
+const PAPER = "#efe4c4", INK = "#2b2118", PENCIL = "#4f4c47", GRID = "rgba(60, 85, 110, 0.32)", WARN = "#8a2b1a";
+const SERIF = "Georgia, 'Times New Roman', serif";
+/** The orders panel's width and margin (style.css): the sheet is fitted clear of it. */
+const ORDERS_WIDTH = 370;
+/** A vessel's region of doubt is drawn once she has gone unseen this long (s). */
+const REGION_AFTER = 120;
+
+const STATE_MARK: Record<string, string> = { "not begun": "○", "in hand": "◐", done: "✓", failed: "✗", standing: "•" };
+const SECTION_TITLE: Record<string, string> = { board: "The Port Admiral's exercises", convoy: "The convoy", aims: "Your aims" };
+
+export class ChartPage {
+  chart: ChartFrame | null = null;
+  /** How many times the sheet has been drawn: for the browser test. */
+  draws = 0;
+  private view: ChartView | null = null;
+  private moved = false;
+  private now = 0;
+  private dirty = true;
+  private sheetKey = "";
+
+  constructor(private readonly canvas: HTMLCanvasElement, private readonly panel: HTMLElement) {
+    let drag: { x: number; y: number } | null = null;
+    canvas.addEventListener("pointerdown", (e) => { drag = { x: e.clientX, y: e.clientY }; canvas.setPointerCapture(e.pointerId); });
+    canvas.addEventListener("pointermove", (e) => {
+      if (!drag || !this.view) return;
+      this.view = panBy(this.view, e.clientX - drag.x, e.clientY - drag.y);
+      drag = { x: e.clientX, y: e.clientY };
+      this.moved = true; this.dirty = true;
+    });
+    canvas.addEventListener("pointerup", () => { drag = null; });
+    canvas.addEventListener("wheel", (e) => {
+      if (!this.view) return;
+      e.preventDefault();
+      const r = canvas.getBoundingClientRect();
+      this.view = zoomAt(this.view, r.width, r.height, Math.pow(1.15, -e.deltaY / 100), e.clientX - r.left, e.clientY - r.top);
+      this.moved = true; this.dirty = true;
+    }, { passive: false });
+  }
+
+  /** A new chart from the server. The view is fitted to the sheet again when the sheet changes, unless the captain has moved it. */
+  set(chart: ChartFrame): void {
+    this.chart = chart;
+    const key = JSON.stringify(chart.sheet);
+    if (key !== this.sheetKey) { this.sheetKey = key; if (!this.moved) this.view = null; }
+    this.panel.replaceChildren(...ordersList(chart));
+    this.dirty = true;
+  }
+
+  /** The game's time, so the regions of doubt grow: redrawn each game second at most. */
+  setTime(t: number): void {
+    if (Math.floor(t) !== Math.floor(this.now)) { this.now = t; this.dirty = true; }
+  }
+
+  draw(): void {
+    const c = this.canvas, dpr = window.devicePixelRatio || 1, w = c.clientWidth, h = c.clientHeight;
+    if (!w || !h) return;
+    if (c.width !== Math.round(w * dpr) || c.height !== Math.round(h * dpr)) { c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); this.dirty = true; }
+    if (!this.dirty) return;
+    this.dirty = false;
+    this.draws++;
+    const g = c.getContext("2d")!;
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    g.fillStyle = PAPER;
+    g.fillRect(0, 0, w, h);
+    const chart = this.chart, sheet = chart?.sheet;
+    if (!chart || !sheet) {
+      g.fillStyle = INK; g.font = `italic 18px ${SERIF}`; g.textAlign = "center";
+      g.fillText("The chart is blank.", w / 2, h / 2);
+      return;
+    }
+    const v = (this.view ??= fit(sheet, w, h, 60, ORDERS_WIDTH));
+    const at = (p: LatLon) => toScreen(v, w, h, local(sheet, p));
+    drawGrid(g, sheet, v, w, h, at);
+    // What is drawn on the sheet stays within its neat line.
+    const sw = at({ lat: sheet.south, lon: sheet.west }), ne = at({ lat: sheet.north, lon: sheet.east });
+    g.save();
+    g.beginPath(); g.rect(sw.px, ne.py, ne.px - sw.px, sw.py - ne.py); g.clip();
+    drawCourse(g, chart, at);
+    for (const m of chart.printed) drawPrinted(g, m, at(m));
+    drawPencil(g, chart.pencil, at, v.pxPerMile, this.now);
+    g.restore();
+    drawRose(g, w - 80, 150, 48);
+    drawScale(g, v.pxPerMile, 20, h - 74);
+  }
+}
+
+function drawGrid(g: CanvasRenderingContext2D, sheet: NonNullable<ChartFrame["sheet"]>, v: ChartView, w: number, h: number, at: (p: LatLon) => { px: number; py: number }): void {
+  const lines = gridLines(sheet, gridStep(v.pxPerMile));
+  g.strokeStyle = GRID; g.lineWidth = 1; g.fillStyle = INK; g.font = `11px ${SERIF}`;
+  const sw = at({ lat: sheet.south, lon: sheet.west }), ne = at({ lat: sheet.north, lon: sheet.east });
+  for (const lat of lines.lats) {
+    const y = at({ lat, lon: sheet.west }).py;
+    g.beginPath(); g.moveTo(sw.px, y); g.lineTo(ne.px, y); g.stroke();
+    g.textAlign = "left"; g.fillText(latLabel(lat), Math.max(4, sw.px + 3), y - 3);
+  }
+  for (const lon of lines.lons) {
+    const x = at({ lat: sheet.south, lon }).px;
+    g.beginPath(); g.moveTo(x, sw.py); g.lineTo(x, ne.py); g.stroke();
+    g.textAlign = "center"; g.fillText(lonLabel(lon), x, Math.min(h - 4, sw.py + 13));
+  }
+  // The neat line round the sheet.
+  g.strokeStyle = INK; g.lineWidth = 1.5;
+  g.strokeRect(sw.px, ne.py, ne.px - sw.px, sw.py - ne.py);
+  void w;
+}
+
+function drawCourse(g: CanvasRenderingContext2D, chart: ChartFrame, at: (p: LatLon) => { px: number; py: number }): void {
+  const c = chart.course;
+  if (!c) return;
+  const mark = (id: string) => chart.printed.find((p) => p.id === id);
+  const mid = (ends: readonly [string, string] | null) => {
+    const a = ends && mark(ends[0]), b = ends && mark(ends[1]);
+    return a && b ? { lat: (a.lat + b.lat) / 2, lon: (a.lon + b.lon) / 2 } : null;
+  };
+  const points = [mid(c.start), ...c.legs.map((l) => (l.kind === "mark" ? mark(l.mark) ?? null : mid(l.ends))), mid(c.finish)].filter((p): p is LatLon => !!p);
+  g.save();
+  g.strokeStyle = INK; g.lineWidth = 1; g.setLineDash([6, 5]);
+  g.beginPath();
+  points.forEach((p, i) => { const s = at(p); if (i) g.lineTo(s.px, s.py); else g.moveTo(s.px, s.py); });
+  g.stroke();
+  g.restore();
+  g.font = `italic 12px ${SERIF}`; g.textAlign = "left";
+  for (const l of c.legs) {
+    if (l.kind !== "mark") continue;
+    const m = mark(l.mark);
+    if (!m) continue;
+    const s = at(m);
+    g.fillStyle = l.passed ? INK : WARN;
+    g.fillText(`${l.passed ? "✓ " : ""}to ${l.side}`, s.px + 10, s.py + 16);
+  }
+}
+
+function drawPrinted(g: CanvasRenderingContext2D, m: ChartFrame["printed"][number], s: { px: number; py: number }): void {
+  g.fillStyle = INK; g.strokeStyle = INK; g.lineWidth = 1.5;
+  g.beginPath();
+  if (m.kind === "can") g.rect(s.px - 4, s.py - 4, 8, 8);
+  else if (m.kind === "nun") { g.moveTo(s.px, s.py - 6); g.lineTo(s.px + 5, s.py + 4); g.lineTo(s.px - 5, s.py + 4); g.closePath(); }
+  else g.arc(s.px, s.py, 4, 0, 2 * Math.PI);
+  g.fill();
+  g.font = `italic 13px ${SERIF}`; g.textAlign = "left";
+  g.fillText(m.name, s.px + 9, s.py - 6);
+}
+
+function drawPencil(g: CanvasRenderingContext2D, pencil: ChartPencil[], at: (p: LatLon) => { px: number; py: number }, ppm: number, now: number): void {
+  g.strokeStyle = PENCIL; g.fillStyle = PENCIL; g.lineWidth = 1.2; g.font = `12px ${SERIF}`;
+  // Her track, through her plotted positions in the order they were plotted.
+  const own = pencil.filter((m): m is Extract<ChartPencil, { kind: "position" }> => m.kind === "position").sort((a, b) => a.t - b.t);
+  if (own.length > 1) {
+    g.beginPath();
+    own.forEach((m, i) => { const s = at(m); if (i) g.lineTo(s.px, s.py); else g.moveTo(s.px, s.py); });
+    g.stroke();
+  }
+  for (const m of pencil) {
+    g.textAlign = "left";
+    if (m.kind === "position") {
+      const s = at(m);
+      g.beginPath();
+      if (m.fixed) { g.arc(s.px, s.py, 5, 0, 2 * Math.PI); g.stroke(); g.beginPath(); g.arc(s.px, s.py, 1.5, 0, 2 * Math.PI); g.fill(); }
+      else { g.moveTo(s.px - 4, s.py - 4); g.lineTo(s.px + 4, s.py + 4); g.moveTo(s.px - 4, s.py + 4); g.lineTo(s.px + 4, s.py - 4); g.stroke(); }
+      g.fillText(m.when, s.px + 8, s.py + 14);
+    } else if (m.kind === "vessel") {
+      const s = at(m), ago = now - m.seen;
+      if (ago > REGION_AFTER) {
+        g.save(); g.setLineDash([3, 4]); g.globalAlpha = 0.6;
+        g.beginPath(); g.arc(s.px, s.py, regionMiles(m.range, ago, m.speedKn) * ppm, 0, 2 * Math.PI); g.stroke();
+        g.restore();
+      }
+      g.beginPath(); g.arc(s.px, s.py, 3.5, 0, 2 * Math.PI); g.fill();
+      if (m.course !== null) {
+        const b = (m.course * Math.PI) / 180, len = 26;
+        g.beginPath(); g.moveTo(s.px, s.py); g.lineTo(s.px + Math.sin(b) * len, s.py - Math.cos(b) * len); g.stroke();
+      }
+      g.fillText(`${m.name}, ${m.when}`, s.px + 8, s.py - 6);
+    } else {
+      const a = at(m.from), b = at(alongBearing(m.from, m.bearing, 12));
+      g.save(); g.setLineDash([8, 4]);
+      g.beginPath(); g.moveTo(a.px, a.py); g.lineTo(b.px, b.py); g.stroke();
+      g.restore();
+      const t = at(alongBearing(m.from, m.bearing, Math.min(12, 160 / ppm)));
+      g.fillText(`${m.name}, ${String(Math.round(m.bearing) % 360).padStart(3, "0")}°, ${m.when}`, t.px + 6, t.py - 6);
+    }
+  }
+}
+
+/** A plain compass rose of 32 points, north marked. */
+function drawRose(g: CanvasRenderingContext2D, x: number, y: number, r: number): void {
+  g.save();
+  g.strokeStyle = INK; g.fillStyle = INK; g.lineWidth = 1;
+  g.beginPath(); g.arc(x, y, r, 0, 2 * Math.PI); g.stroke();
+  for (let i = 0; i < 32; i++) {
+    const a = (i * Math.PI) / 16, k = i % 8 === 0 ? 0.55 : i % 4 === 0 ? 0.75 : 0.88;
+    g.beginPath(); g.moveTo(x + Math.sin(a) * r * k, y - Math.cos(a) * r * k); g.lineTo(x + Math.sin(a) * r, y - Math.cos(a) * r); g.stroke();
+  }
+  g.beginPath(); g.moveTo(x, y - r * 0.95); g.lineTo(x + 6, y); g.lineTo(x - 6, y); g.closePath(); g.fill();
+  g.font = `bold 12px ${SERIF}`; g.textAlign = "center";
+  g.fillText("N", x, y - r - 5);
+  g.restore();
+}
+
+function drawScale(g: CanvasRenderingContext2D, ppm: number, x: number, y: number): void {
+  const s = scaleBar(ppm), parts = 4;
+  g.save();
+  g.strokeStyle = INK; g.lineWidth = 1;
+  for (let i = 0; i < parts; i++) {
+    g.fillStyle = i % 2 ? PAPER : INK;
+    g.fillRect(x + (i * s.px) / parts, y, s.px / parts, 5);
+  }
+  g.strokeRect(x, y, s.px, 5);
+  g.fillStyle = INK; g.font = `12px ${SERIF}`; g.textAlign = "left";
+  g.fillText(s.label, x, y - 4);
+  g.restore();
+}
+
+/** The orders and how they stand, as a list beside the chart. */
+function ordersList(chart: ChartFrame): HTMLElement[] {
+  if (!chart.orders.length) { const p = document.createElement("p"); p.className = "none"; p.textContent = "No written orders."; return [p]; }
+  return chart.orders.map((s) => {
+    const box = document.createElement("section");
+    const head = document.createElement("h4");
+    head.textContent = SECTION_TITLE[s.key] ?? "Your orders";
+    const list = document.createElement("ul");
+    for (const p of s.parts) {
+      const li = document.createElement("li");
+      li.className = p.state.replace(" ", "-");
+      li.dataset.part = p.id;
+      const top = document.createElement("div");
+      top.textContent = `${STATE_MARK[p.state] ?? ""} ${p.words}${p.state === "standing" ? "" : `: ${p.state}`}${p.when ? `, ${p.when}` : ""}`;
+      li.append(top);
+      if (p.line) { const d = document.createElement("div"); d.className = "told"; d.textContent = p.line; li.append(d); }
+      for (const w of p.warnings) { const d = document.createElement("div"); d.className = "warning"; d.textContent = `${w.when}: ${w.line}`; li.append(d); }
+      list.append(li);
+    }
+    box.append(head, list);
+    return box;
+  });
+}
