@@ -13,6 +13,9 @@ same order line, and the officers answer as they do at the terminal.
 3. The game prints the address of the god view (`http://localhost:5174/`). Open the same address
    with `/deck/` on the end: `http://localhost:5174/deck/`.
 
+If the picture is slow, open `/deck/?bench`: the page measures how fast it draws, view by view
+and part by part, and reports it (`docs/design/the-deck-drawn.md`, "The graphics bench").
+
 The god view, at the plain address, shows the truth: every ship where she really is, the fog
 banks, and what your ship has seen. Keep it open beside the deck to compare.
 

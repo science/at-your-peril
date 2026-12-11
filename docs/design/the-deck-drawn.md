@@ -203,3 +203,55 @@ the plan above:
   deck sees puts its name into the order line at the caret; "a strange sail" goes in as "the
   strange sail".
 
+## The graphics bench (2026-12-11, the user's request)
+
+The user asked for a way to measure the page's frame rate in a real browser, over many views and
+activities, without trying each by hand. The page measures itself:
+
+1. `npm run deck:build`, then start the game on the bench's scene:
+   `npm start -- --replay tools/deck/bench/sham-close.jsonl --viz`. It replays twelve orders of the
+   sham fight at seed 1 and stops with the *Circe* 4½ cables off the larboard bow and our larboard
+   guns run out, the game paused. `test/cli/deck-bench-scene.test.ts` fails if the game changes
+   so it no longer does; record it again then (its orders are in the file). Any other game can be
+   benched too, but only runs on the same scene compare.
+2. Open `http://localhost:5174/deck/?bench`, in the browser and window size to be measured. The
+   page waits until the deck has been drawn, then runs every case: 45, 4 s each, so about 3
+   minutes. `?bench=quick` halves each case; `&only=glass,layers` runs some groups. Esc stops it,
+   with a report of the cases measured so far.
+3. The report shows over the picture (Copy, Download JSON) and is sent to the game, which keeps it
+   as `bench/deck-bench-<time>.json` in the folder the game was started from (gitignored).
+   `npx tsx scripts/deck-bench.ts` prints the newest; with two files, or `--last 2`, it compares
+   them case by case.
+
+The cases (`benchCases` in `tools/deck/src/bench.ts`):
+
+- **Views:** the eight points of the compass round her at the horizon, toward the nearest ship, up
+  into the sails ahead, abeam and astern, and down at the deck.
+- **Stations:** each of the captain's four places on deck, looking ahead and toward the nearest ship.
+- **Glass:** on the nearest ship, ahead, abeam, astern.
+- **Motion:** the eye turning at 30° and 120° a second, and the glass sweeping at 10° a second.
+- **Load:** 20 and 60 puffs of smoke by the nearest ship.
+- **Layers:** looking toward the nearest ship, a baseline, then each part of the picture hidden
+  alone (the sea, the sky, the fog wall, our ship, our people, the other ships, the wakes and bow
+  waves, the marks, the smoke), the shadows off, pixel ratio 1 and 0.5, and everything hidden. The
+  report gives each one's saving against the baseline. Everything hidden is the ceiling: about the
+  display's refresh when the page is not the limit.
+
+For each case: frames a second, the median, 95th-percentile and worst frame interval, the share of
+frames under 30 fps, the page's own work a frame (the scene brought up to the game's frame) and the
+render call's CPU time, the GPU's time where the browser offers WebGL's timer query
+(`EXT_disjoint_timer_query_webgl2`: Chrome on most desktops; Firefox only with
+`webgl.enable-privileged-extensions`), and the draw calls and triangles. The render call's CPU time
+is small because WebGL works asynchronously: a slow GPU shows in the frame interval and the GPU time.
+
+How it is done (`tools/deck/src/bench-run.ts`): each case settles 1 s (the first 3 s more, while
+shaders compile) and is measured 3 s. The eye is set every frame, so a glass on the nearest ship
+follows her if the game runs. A hidden layer is hidden only for the render call and put back after,
+so nothing the page keeps is changed. The eye, the glass, the shadows and the resolution are put back
+when the bench ends. The page draws from no RNG; the smoke's puffs are placed the same each run.
+
+**Found:** a frame rate held at the display's refresh cannot show what a layer costs (every case
+reads 16.7 ms). The report says so when the baseline is within 10% of the ceiling; Chrome started
+with `--disable-gpu-vsync --disable-frame-rate-limit` runs uncapped. In headless SwiftShader (no GPU,
+so its figures say nothing of a real machine's) the sea's shader was by far the dearest part of the
+picture, then the resolution, as a fill-bound page would be.

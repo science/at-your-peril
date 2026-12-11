@@ -26,6 +26,8 @@ import { WHEEL, wheelChoice } from "./wheel.ts";
 import { muzzleOf, Puffs } from "./puffs.ts";
 import { bodyToScene, sailLook } from "./geometry.ts";
 import { buildMarkModel, floatOn } from "./marks3d.ts";
+import { reportLines, type BenchReport, type Layer } from "./bench.ts";
+import { BenchRun, type BenchOptions } from "./bench-run.ts";
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const RAD = Math.PI / 180;
@@ -72,6 +74,8 @@ const ghosts = new Map<string, ReturnType<typeof buildGhost>>();
 const shots: THREE.Mesh[] = [], splashes: THREE.Mesh[] = [];
 const words: string[] = [];
 let connected = false, renders = 0, framesIn = 0;
+/** The level the game is in, from its greeting (for the graphics bench's report). */
+let scenario: string | undefined;
 let ws: WebSocket | null = null;
 /** Where the ship has run through the water since the page opened (m east, m north): for the waves' phase only. */
 let run = { east: 0, north: 0, t: -1 };
@@ -142,7 +146,7 @@ function connect(): void {
       addWords(msg.lines as string[], msg.kinds as string[] | undefined);
     }
     else if (msg.type === "chart") chartPage.set(msg.chart as ChartFrame);
-    else if (msg.type === "hello") { clearWorld(); }
+    else if (msg.type === "hello") { scenario = msg.scenario as string | undefined; clearWorld(); }
   };
 }
 
@@ -563,6 +567,7 @@ function wireInput(): void {
     drag = { x: e.clientX, y: e.clientY };
   });
   window.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && bench?.running) { e.preventDefault(); bench.stop(); return; }
     sound.start();
     const typing = document.activeElement === input && input.value.length > 0;
     if (e.key === "F9") { e.preventDefault(); sound.setMuted(!sound.muted); addWords([sound.muted ? "(The deck's sounds silenced: F9 for them again.)" : "(The deck's sounds again.)"]); return; }
@@ -667,9 +672,12 @@ function boot(): void {
   let lastSlate = 0;
   const start = performance.now();
   renderer.setAnimationLoop(() => {
-    const wall = (performance.now() - start) / 1000;
+    const now = performance.now();
+    const wall = (now - start) / 1000;
     const f = feed.at(wall);
-    if (f && shapes[f.own.shape]) {
+    const drawing = !!f && !!shapes[f.own.shape];
+    if (drawing) bench?.frame(now);
+    if (f && drawing) {
       drawFrame(f, wall);
       sound.update({
         wind: f.wind.apparentSpeed, speed: f.own.speed, waveHeight: f.sea.waveHeight, period: f.sea.period,
@@ -688,9 +696,110 @@ function boot(): void {
       }
     }
     if (!$("chart").hidden && !$("below").hidden) chartPage.draw();
+    const renderAt = performance.now();
+    if (drawing) bench?.beforeRender();
     renderer.render(scene, camera);
+    if (drawing) bench?.afterRender(now, renderAt, performance.now());
     renders++;
   });
+  // The graphics bench, asked for in the address: ?bench, ?bench=quick, &only=glass,layers.
+  const q = new URLSearchParams(location.search);
+  if (q.has("bench")) {
+    const opts: BenchOptions = { quick: q.get("bench") === "quick", ...(q.get("only") ? { only: q.get("only")!.split(",") } : {}) };
+    const wait = setInterval(() => {
+      // Once the deck has been drawn a while: her shape, the ships in sight and their wakes all there.
+      if (!own || renders < 10 || !feed.latest()) { benchProgress("Graphics bench: waiting for the game…"); return; }
+      clearInterval(wait);
+      benchProgress("Graphics bench: starting in 3 s…");
+      setTimeout(() => void runBench(opts), 3000);
+    }, 500);
+  }
+}
+
+// --- The graphics bench (bench.ts, bench-run.ts) -----------------------------------------------
+let bench: BenchRun | null = null;
+function benchProgress(line: string): void {
+  $("bench-progress").textContent = line;
+  $("bench-progress").hidden = !line;
+}
+const benchHost = {
+  look,
+  stations: STATIONS,
+  targetBearing: () => {
+    const f = feed.latest();
+    const near = f?.things.filter((t) => t.kind === "vessel").sort((a, b) => Math.hypot(a.dx, a.dy) - Math.hypot(b.dx, b.dy))[0];
+    return f && near ? relativeBearing(near.dx, near.dy, f.own.heading) : null;
+  },
+  horizon: () => -horizonDip(camera.position.y),
+  layer: (l: Layer): THREE.Object3D[] => {
+    switch (l) {
+      case "sea": return [sea.mesh];
+      case "sky": return [sea.sky];
+      case "fog-wall": return [fogWall.root];
+      case "own-ship": return own ? [own.root] : [];
+      case "own-people": return crew ? [crew.root] : [];
+      case "other-ships": return [...vessels.values()].map((v) => v.model.root);
+      case "wakes": return [...[...wakes.values(), ...(ownWake ? [ownWake] : [])].map((w) => w.mesh.mesh), ...(ownBow ? [ownBow.mesh] : []), ...[...vessels.values()].map((v) => v.bow.mesh)];
+      case "marks": return [...marks.values()].map((m) => m.model.root);
+      case "smoke": return puffs.meshes();
+    }
+  },
+  shadows: () => sun.castShadow,
+  setShadows: (on: boolean) => { sun.castShadow = on; },
+  pixelRatio: () => renderer.getPixelRatio(),
+  setPixelRatio: (r: number) => { renderer.setPixelRatio(r); resize(); },
+  setGlass: (on: boolean) => { $("glass-ring").hidden = !on; },
+  smoke: (n: number) => {
+    const f = feed.latest();
+    if (!f) return;
+    const near = f.things.filter((t) => t.kind === "vessel").sort((a, b) => Math.hypot(a.dx, a.dy) - Math.hypot(b.dx, b.dy))[0];
+    const head = f.own.heading * RAD;
+    const at = near ?? { dx: 300 * Math.sin(head), dy: 300 * Math.cos(head) };
+    // Spread along her side and at all ages, the same each run.
+    for (let i = 0; i < n; i++) puffs.fire({ dx: at.dx + 40 * Math.sin(i * 2.4) + run.east, dy: at.dy + 15 * Math.cos(i * 1.7) + run.north, z: 3 }, f.t - (i % 9));
+  },
+  clearSmoke: () => puffs.clear(),
+  info: () => ({ calls: renderer.info.render.calls, triangles: renderer.info.render.triangles }),
+  gl: renderer.getContext(),
+  game: (): BenchReport["game"] => {
+    const f = feed.latest();
+    return { scenario, t: f?.t ?? 0, paused: latestPaused, rate: latestRate, vessels: f?.things.filter((t) => t.kind === "vessel").length ?? 0, marks: f?.things.filter((t) => t.kind !== "vessel").length ?? 0 };
+  },
+  gpuName: () => {
+    const gl = renderer.getContext(), ext = gl.getExtension("WEBGL_debug_renderer_info");
+    return ext ? String(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL)) : null;
+  },
+  size: () => ({ width: window.innerWidth, height: window.innerHeight, devicePixelRatio: window.devicePixelRatio || 1 }),
+};
+
+/** Run the bench, show its report, and send it to the game to keep (bench/deck-bench-<time>.json where the game runs). */
+async function runBench(opts: BenchOptions): Promise<BenchReport & { saved: string | null }> {
+  if (bench?.running) throw new Error("the bench is already running");
+  if (feed.latest()?.captain?.at === "below") { benchProgress("Graphics bench: go on deck first."); throw new Error("below"); }
+  $("bench-report").hidden = true;
+  bench = new BenchRun(benchHost, opts, benchProgress);
+  const report = await bench.done;
+  const text = reportLines(report).join("\n");
+  $("bench-text").textContent = text;
+  $("bench-saved").textContent = "Sending it to the game…";
+  $("bench-report").hidden = false;
+  let saved: string | null = null;
+  try {
+    const res = await fetch("/deck/bench", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(report) });
+    saved = res.ok ? ((await res.json()) as { saved: string }).saved : null;
+    $("bench-saved").textContent = saved ? `Kept where the game runs: ${saved}` : `The game did not keep it (${res.status}): copy or download it.`;
+  } catch {
+    $("bench-saved").textContent = "The game could not be reached: copy or download it.";
+  }
+  $("bench-copy").onclick = () => void navigator.clipboard.writeText(text);
+  $("bench-download").onclick = () => {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(report, null, 2)], { type: "application/json" }));
+    a.download = `deck-bench-${report.at.replace(/[:.]/g, "-")}.json`;
+    a.click();
+  };
+  $("bench-close").onclick = () => { $("bench-report").hidden = true; $<HTMLInputElement>("cmd-input").focus(); };
+  return { ...report, saved };
 }
 
 let latestRate = 1, latestPaused = false;
@@ -769,6 +878,8 @@ feed.push = (frame, rate, paused) => { latestRate = rate; latestPaused = paused;
     const m = (hit.object as THREE.Mesh).material as THREE.MeshLambertMaterial;
     return { x: p.x, y: p.z, z: p.y, colour: m?.color?.getHexString?.() ?? null, kind: hit.object.type };
   },
+  /** Run the graphics bench (bench.ts): the report, with where the game kept it. */
+  bench: (opts: BenchOptions) => runBench(opts),
   /** The lines shown under the filter now. */
   shownWords: () => [...$("words").querySelectorAll("p")].filter((p) => !p.hidden).map((p) => p.textContent ?? ""),
   send,

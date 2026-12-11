@@ -27,10 +27,10 @@
  */
 import { attributed } from "../present/speaker.ts";
 import { existsSync } from "node:fs";
-import { readFile } from "node:fs/promises";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { createServer, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
-import { extname, join, normalize, resolve, sep } from "node:path";
+import { dirname, extname, join, normalize, resolve, sep } from "node:path";
 import { WebSocketServer, type WebSocket } from "ws";
 import { FRAME_VERSION, snapshot, type Frame } from "../inspect/frame.ts";
 import { predict } from "../inspect/predict.ts";
@@ -63,6 +63,8 @@ export interface VizOptions {
   /** The captain's view's built page, served at /deck/ (tools/deck/dist). */
   deckDir?: string;
   liveHz?: number;
+  /** Where the deck page's graphics bench results are kept (POST /deck/bench; tools/deck/src/bench.ts). Default `bench` in the working folder. */
+  benchDir?: string;
   /** Told of every command a page sends, with the reply (so the terminal can show it). */
   onCommand?: (line: string, out: string[]) => void;
 }
@@ -121,6 +123,7 @@ export async function startVizServer(first: Session, opts: VizOptions = {}): Pro
   const http: Server = createServer((req, res) => {
     const url = req.url ?? "/";
     if (url === "/deck") { res.writeHead(301, { location: "/deck/" }).end(); return; }
+    if (url === "/deck/bench" && req.method === "POST") { void keepBench(req, res, opts.benchDir ?? "bench"); return; }
     if (url.startsWith("/deck/")) void serve(url.slice("/deck".length), opts.deckDir, res, "npm run deck:build");
     else void serve(url, opts.staticDir, res);
   });
@@ -280,3 +283,28 @@ async function serve(url: string, dir: string | undefined, res: import("node:htt
 function allShapes(): Record<string, ShipShape> {
   return Object.fromEntries([...SHIP_CLASSES.map((c) => [c.id, shapeOf(c)] as const), [PLAIN_SAIL.id, PLAIN_SAIL] as const]);
 }
+
+/** The most a bench result may be (bytes): a few hundred cases with their numbers is far less. */
+const BENCH_MAX = 4 << 20;
+
+/**
+ * Keep the deck page's graphics bench results (tools/deck/src/bench.ts) as
+ * `<dir>/deck-bench-<time>.json`, so they can be read where the game runs, and answer with the
+ * file's path. Anything that is not JSON is refused.
+ */
+async function keepBench(req: import("node:http").IncomingMessage, res: import("node:http").ServerResponse, dir: string): Promise<void> {
+  const chunks: Buffer[] = [];
+  let size = 0;
+  for await (const c of req) {
+    size += (c as Buffer).length;
+    if (size > BENCH_MAX) { res.writeHead(413).end("too large"); return; }
+    chunks.push(c as Buffer);
+  }
+  let body: unknown;
+  try { body = JSON.parse(Buffer.concat(chunks).toString("utf8")); } catch { res.writeHead(400).end("not JSON"); return; }
+  const saved = resolve(dir, `deck-bench-${new Date().toISOString().replace(/[:.]/g, "-")}.json`);
+  await mkdir(dirname(saved), { recursive: true });
+  await writeFile(saved, JSON.stringify(body, null, 2) + "\n");
+  res.writeHead(200, { "content-type": "application/json" }).end(JSON.stringify({ saved }));
+}
+

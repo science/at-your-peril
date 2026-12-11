@@ -300,6 +300,10 @@ are fair game.
   the captain's view built (`npm run deck:build`), the same moment from the quarterdeck
   (`<game>.<time>.deck.png`), or, with the captain below, the chart (`<game>.<time>.chart.png`).
   Replay it in the god view afterwards with `npm start -- --replay <game> --viz`.
+- The deck's graphics bench (`the-deck-drawn.md`, "The graphics bench"): `npm start -- --replay
+  tools/deck/bench/sham-close.jsonl --viz`, then open `/deck/?bench` (or `?bench=quick`,
+  `&only=glass,layers`) in the browser to be measured; the report is kept in `bench/`, and
+  `npx tsx scripts/deck-bench.ts [file] [file]` prints one or compares two (`--last 2`).
 - `npm run viz:build`, then `npm start -- --viz`: watch the game in the god view at
   `http://localhost:5174`. `record <file>` in the REPL writes a command log that `--replay`
   re-runs exactly.

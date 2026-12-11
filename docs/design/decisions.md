@@ -14,6 +14,16 @@ settled questions.
 - **The sea's surge comes in groups of waves**, so that a hulk's rope parts in a gale and holds in
   a strong breeze.
 - **The boat's tow is left as the first-command session built it** (held at a point astern).
+## 2026-12-11 (the deck's graphics bench, on the user's request)
+
+- **The page measures itself in the user's own browser** (`?bench`), not a script driving a
+  browser: Playwright's Chromium on this VM has no GPU, so only the user's browser can say how the
+  page runs. The report goes back to the game over HTTP and is kept in `bench/` where the game runs,
+  so it can be read without copying it from the page.
+- **Layers are hidden only for the render call**, then put back, so the bench changes nothing the
+  page keeps and needs no switch in each part of the page.
+- **One scene to compare on:** a recorded command log of the sham fight, checked by a test so it stays
+  a ship close on the bow with the guns out.
 
 ## 2026-12-11 (bow and stern chasers: built on the user's direction)
 

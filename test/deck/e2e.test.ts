@@ -3,7 +3,8 @@
  * Slow, and needs Chromium and a built page, so it is skipped unless DECK_E2E=1. Run it with
  * ./scripts/test.sh deck. DECK_SHOTS=<folder> saves a picture at each step.
  */
-import { existsSync, mkdirSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { createRequire } from "node:module";
 import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
@@ -48,6 +49,7 @@ interface DeckHandle {
   dwell: number;
   screenOfThing(id: string): { x: number; y: number } | null;
   wakes(): { own: number } & Record<string, number>;
+  bench(opts: { names?: string[]; settle?: number; measure?: number }): Promise<{ complete: boolean; saved: string | null; cases: { name: string; frames: number; fps: number; calls: number }[] }>;
 }
 
 function loadPlaywright(): PW {
@@ -60,13 +62,14 @@ function loadPlaywright(): PW {
 
 describe.skipIf(!RUN)("the captain's view in the browser", () => {
   let browser: Browser, page: Page, server: VizServer, session: Session;
+  const benchDir = mkdtempSync(join(tmpdir(), "deck-bench-"));
   const errors: string[] = [];
 
   beforeAll(async () => {
     if (!existsSync(join(PAGE, "index.html"))) throw new Error("build the page first: npm run deck:build");
     session = createSession(thickWeather(1), { scenario: "thick-weather", seed: 1, autoPause: false });
     execute(session, "wait 2");
-    server = await startVizServer(session, { port: 0, deckDir: PAGE, liveHz: 10 });
+    server = await startVizServer(session, { port: 0, deckDir: PAGE, liveHz: 10, benchDir });
     const { chromium } = loadPlaywright();
     browser = await chromium.launch({ args: ["--use-gl=swiftshader", "--enable-unsafe-swiftshader"] });
     page = await browser.newPage({ viewport: { width: 1400, height: 860 }, deviceScaleFactor: 1 });
@@ -171,6 +174,24 @@ describe.skipIf(!RUN)("the captain's view in the browser", () => {
     await page.mouse.up({ button: "right" });
     expect(await page.evaluate(() => (document.querySelector("#wheel") as HTMLElement).hidden)).toBe(true);
     await page.waitForFunction(() => /> what are your intentions\?/.test(document.querySelector("#words")!.textContent ?? ""), undefined, { timeout: 5000 });
+    expect(errors).toEqual([]);
+  });
+
+  it("runs the graphics bench on the cases asked for, keeps the report where the game runs, and leaves the eye as it was (bench.ts)", async () => {
+    await deck(() => { const l = (window as unknown as { __deck: DeckHandle }).__deck.look; l.yaw = 33; l.pitch = 4; });
+    const names = ["abeam to starboard", "without the sea", "everything hidden (the page's ceiling)"];
+    const r = await deck((n: string[]) => (window as unknown as { __deck: DeckHandle }).__deck.bench({ names: n, settle: 0.2, measure: 1.2 }), names);
+    expect(r.complete).toBe(true);
+    expect(r.cases.map((c) => c.name)).toEqual(names);
+    for (const c of r.cases) { expect(c.frames).toBeGreaterThan(0); expect(c.fps).toBeGreaterThan(0); }
+    expect(r.cases[0]!.calls).toBeGreaterThan(r.cases[2]!.calls);
+    expect(r.cases[2]!.calls).toBe(0);
+    expect(r.saved!.startsWith(benchDir)).toBe(true);
+    expect(JSON.parse(readFileSync(r.saved!, "utf8")).cases).toHaveLength(3);
+    expect(await page.textContent("#bench-text")).toMatch(/Slowest five/);
+    const look = await deck(() => (window as unknown as { __deck: DeckHandle }).__deck.look);
+    expect(look).toMatchObject({ yaw: 33, pitch: 4, glass: false });
+    await page.click("#bench-close");
     expect(errors).toEqual([]);
   });
 

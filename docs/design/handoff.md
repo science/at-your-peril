@@ -707,6 +707,13 @@ frame's `own.nation` and `own.colours`. Golden lines all agree.
   `hitAt` (what of her own ship is at a pixel, in body axes, for finding what blocks the view).
   The browser test (`./scripts/test.sh deck`) checks a man in the way steps clear, a click names
   No. 1 in the order line, and her wake is laid.
+- The graphics bench (2026-12-11): `bench.ts` (pure: `benchCases`, `frameStats`, `layerCosts`,
+  `reportLines`, `compareLines`; tested) and `bench-run.ts` (`BenchRun`, the page's side: set up,
+  settle, time, GPU timer queries), wired in `main.ts` (`benchHost`, `runBench`, `?bench`), the
+  hook `__deck.bench(opts)`. The game keeps a report on `POST /deck/bench` (`keepBench` in
+  `src/cli/viz-server.ts`, `VizOptions.benchDir`, default `bench/`, gitignored).
+  `scripts/deck-bench.ts` prints or compares reports. The scene: `tools/deck/bench/sham-close.jsonl`,
+  guarded by `test/cli/deck-bench-scene.test.ts`. How to run it: the plan's last section.
 - **Found:** the play harness's pictures come from a game whose clock does not run, so a wake shows
   only after `wait` or `next` moves the game on. Headless Chromium draws the page at 2 or 3 frames a
   second under SwiftShader; a real graphics card is needed to judge its pace.

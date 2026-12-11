@@ -1,0 +1,14 @@
+{"type":"commands","v":3,"scenario":"sham-fight","seed":1,"autoPause":"normal"}
+{"t":0,"line":"orders"}
+{"t":0,"line":"status"}
+{"t":0,"line":"steer towards the circe"}
+{"t":0,"line":"next 3"}
+{"t":180,"line":"steer towards the circe"}
+{"t":180,"line":"next 1"}
+{"t":240,"line":"beat to quarters"}
+{"t":240,"line":"next 15"}
+{"t":1140,"line":"run out the guns"}
+{"t":1140,"line":"steer S"}
+{"t":1140,"line":"wait 2"}
+{"t":1260,"line":"where is the circe?"}
+{"type":"end","t":1260}

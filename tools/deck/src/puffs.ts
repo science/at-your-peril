@@ -101,6 +101,9 @@ export class Puffs {
 
   clear(): void { while (this.live.length) this.drop(0); }
 
+  /** The meshes now in the scene (the graphics bench hides them to see what they cost). */
+  meshes(): THREE.Object3D[] { return this.live.flatMap((p) => [p.sprite, p.flash]); }
+
   private drop(i: number): void {
     const p = this.live[i]!;
     this.scene.remove(p.sprite, p.flash);

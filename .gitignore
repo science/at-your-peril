@@ -26,3 +26,6 @@ env.production
 
 # Source texts still under copyright, kept locally only (docs/references/sources/README.md)
 docs/references/sources/local/
+
+# The deck page's graphics bench results (tools/deck/src/bench.ts): each machine's own
+/bench/

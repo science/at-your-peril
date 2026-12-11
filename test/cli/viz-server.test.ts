@@ -1,4 +1,4 @@
-import { mkdtempSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
@@ -315,5 +315,20 @@ describe("the captain's view's channel (the-captains-view.md, CV5)", () => {
     expect(deck.status).toBe(404);
     expect(await deck.text()).toMatch(/not built: run npm run deck:build/);
     expect(await (await fetch(server.url)).text()).toMatch(/not built: run npm run viz:build/);
+  });
+
+  it("keeps a deck page's graphics bench results as a file in the bench folder, and says where", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "bench-"));
+    const s = createSession(frigateAtSea({ heading: 90 }));
+    server = await startVizServer(s, { port: 0, benchDir: dir });
+    const body = { kind: "deck-bench", cases: [{ name: "ahead", fps: 58 }] };
+    const res = await fetch(`${server.url}deck/bench`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+    expect(res.status).toBe(200);
+    const { saved } = (await res.json()) as { saved: string };
+    expect(saved.startsWith(dir)).toBe(true);
+    expect(saved).toMatch(/deck-bench-.*\.json$/);
+    expect(JSON.parse(readFileSync(saved, "utf8"))).toEqual(body);
+    const bad = await fetch(`${server.url}deck/bench`, { method: "POST", body: "not json" });
+    expect(bad.status).toBe(400);
   });
 });
