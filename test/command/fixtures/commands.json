@@ -3644,6 +3644,70 @@
       "model": []
     },
     {
+      "id": "bend-one",
+      "section": "deck",
+      "status": "active",
+      "canonical": "bend a new fore topsail",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "bend",
+          "sails": "fore topsail"
+        }
+      },
+      "lexicon": [
+        "bend a new fore topsail",
+        "send up a new fore topsail",
+        "shift the fore topsail",
+        "get a new fore topsail bent",
+        "bend the spare fore topsail",
+        "replace the fore topsail"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "bend-jib",
+      "section": "deck",
+      "status": "active",
+      "canonical": "bend a new jib",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "bend",
+          "sails": "jib"
+        }
+      },
+      "lexicon": [
+        "bend a new jib",
+        "shift the jib for a new one",
+        "bend a fresh jib from the sail room"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "bend-all",
+      "section": "deck",
+      "status": "active",
+      "canonical": "bend new sails",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "bend"
+        }
+      },
+      "lexicon": [
+        "bend new sails",
+        "shift the split sails",
+        "bend new ones",
+        "replace the split sails",
+        "send up new sails"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
       "id": "prizes-port",
       "section": "deck",
       "status": "active",

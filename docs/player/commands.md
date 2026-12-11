@@ -174,8 +174,14 @@ topgallants, topsails, courses, headsails, staysails, everything). The rest stay
 Taking sail in, a sail stops drawing within 15 seconds (spilled) and is clewed up within a
 minute; furling aloft takes minutes more. A sail in its gear is ready at once but, like any canvas
 that flogs (shivering, let fly), may split in a strong wind. Overpressed, a sail usually splits
-before its spar carries away. A split sail is lost for the day. Studding sails draw only with the
-wind abaft the beam. The master watches the strain and will ask to shorten sail.
+before its spar carries away. Studding sails draw only with the wind abaft the beam. The master
+watches the strain and will ask to shorten sail.
+
+A split sail draws no more until a new one is bent: one spare of each but royals and studding sails.
+  bend a new fore topsail     about a quarter of an hour, quicker hove to ("shift the jib")
+  bend new sails              every split sail that has a spare
+With the sails his and not at quarters the master bends it himself; else he asks (at quarters
+the topmen come off the trimmers). Damaged aloft, he takes in sail to keep her in balance.
 
 To slow her without taking sail in, spill the wind: the yards braced to it, the sheets eased.
   shiver the main topsail     a topsail (with its mast's square sails), or the spanker; "shiver

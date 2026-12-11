@@ -186,9 +186,10 @@ A sail can be furled (stowed on its yard), set, or in its gear (clewed up but no
 she heaves to, the courses are spilled, then hauled up into their gear and left there while she
 lies to.
 
-A sail can also split: torn by the wind, it draws no more and cannot be set again that day. The
-officer of the watch reports it at once ("The main topsail has split, sir!"), the game stops, and
-the Port Admiral's letter notes it. The next sail order furls what is left of it.
+A sail can also split: torn by the wind or by shot, it draws no more until a new sail is bent in
+its place (below, "Spare sails"). The officer of the watch reports it at once ("The main topsail
+has split, sir!"), the game stops, and the Port Admiral's letter notes it. The next sail order
+furls what is left of it.
 
 Canvas splits in two ways:
 
@@ -217,6 +218,58 @@ Canvas splits in two ways:
 In their gear: fore course, main course.
 Split: main topgallant.
 ```
+
+## Spare sails
+
+A King's ship carried two suits of sails: one bent to the yards and stays, and one spare in the
+sail room on the orlop deck. So the sail room holds one spare of every sail, except the royals
+and studding sails, which have none. Storm canvas is not in the game yet.
+
+```
+bend a new fore topsail       the spare roused up and bent ("shift the fore topsail",
+                              "send up a new main topsail", "replace the jib")
+bend new sails                every split sail that has a spare
+```
+
+Bending a new sail takes three pieces of work. The watch on deck rouses the spare up from the
+sail room while the topmen of its mast unbend the split sail and send it down. Then the topmen
+sway up the new sail and bend it to the yard (or to its stay, gaff or boom). The topmen of one
+mast bend one sail at a time; the other masts' topmen work at the same time. For a well-drilled
+crew in a moderate breeze, a topsail takes about a quarter of an hour, a course about twenty
+minutes or more, a jib or staysail about ten, a topgallant sail about five. A strong wind slows the
+work. Hove to or lying still, the work aloft goes a fifth quicker, because the yard is steady.
+If the sail was drawing when it split, or the sail plan wants it, it is set once it is bent.
+
+Who decides:
+
+- With the sails the master's ("make all sail she can carry", keeping a speed or a station) and
+  the ship not at quarters, he has a split sail shifted himself and tells you.
+- With the sails yours, or at quarters, he asks first ("The main course's split, sir, and there's
+  a spare in the sail room. Shall I have it bent?"). At quarters the topmen and hands at the
+  tackle come off the sail trimmers: twelve men for a topsail, sixteen for a course, fewer for
+  the lighter sails. Fewer trimmers make all sail work slower until they go back.
+
+The sailmaker repairs the split sail once it is sent down, and it goes back in the sail room as
+the spare: some hours for a topsail, a day's work for a course. A sail carried away with its yard
+cannot be replaced at sea.
+
+## Balance when damaged aloft
+
+A ship's sails forward turn her head away from the wind, and her sails aft turn it towards it.
+Lose sails at one end, and the helm has to hold her against the others. With her boom mainsail
+or spanker gone she carries lee helm and falls off; with her head sails gone she gripes up into
+the wind. Too much helm and she will not keep her course at all.
+
+Damaged aloft, the master keeps her in balance with the sails, as the period's seamanship books
+direct: if she carries hard helm for a minute, or is flying up into the wind, he takes in sail on
+the side that overpowers her, one sail at a time, the farthest from her middle first. Forward that
+is the flying jib, then the jib, then the fore topmast staysail, then the fore royal and
+topgallant. Aft it is a reef in the spanker or boom mainsail, then the spanker itself; brailed up
+at once if she is flying up. Where he can he first sets a whole staysail or jib on the other side
+in place of the one lost. With the sails his he does it and tells you ("She's carrying a deal of
+lee helm with the main course and boom mainsail gone, sir, and will not keep her course: I'm
+hauling down the flying jib."). With the sails yours he asks. When the damage changes, for
+instance a new sail bent, he sets again what he took in.
 
 ## Shivering a sail
 

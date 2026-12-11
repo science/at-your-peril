@@ -173,6 +173,16 @@ read from the words by decide.ts with the lexicon's `readPrizeStep`. The model: 
 master to clear off two miles", "have the prizes shape a course for Plymouth". Listed in
 `WAITING_FOR_RERECORD` until the run.
 
+### Bending new sails (balance-and-spares.md, S4, 2026-12-11)
+
+Intent `{ kind: "bend"; sails?: string }`, an order on deck answered by the master (`src/cli/deck.ts`,
+`bendSails` in `src/orders/spares.ts`): split sails shifted for the spares in the sail room, the sails named
+by their canonical words, or every split sail. The lexicon reads the plain phrasings (fixture groups
+`bend-one`, `bend-jib`, `bend-all`). Jev: a verb `bend_sail` ("replace a split or torn sail with a new one
+from the sail room, one named or every split sail"), the sail read from the words by decide.ts as for
+`handle_sail`. The model: a kind `bend` with `sails`. Listed in `WAITING_FOR_RERECORD` in
+`test/command/coverage.test.ts` until the run.
+
 ## Done
 
 (none yet)

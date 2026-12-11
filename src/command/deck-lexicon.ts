@@ -18,6 +18,7 @@ import type { ShiverGroup } from "../orders/deck.ts";
 import { herVessel, type ParseContext } from "./context.ts";
 import { parseMark } from "./slots.ts";
 import { normalise } from "./normalise.ts";
+import { canonicalSails } from "../ship/groups.ts";
 
 const SHIVER_GROUPS: readonly ShiverGroup[] = ["fore", "main", "mizzen", "spanker"];
 
@@ -209,6 +210,32 @@ function readSignalVessel(said: string, ctx: ParseContext): DeckIntent | null {
     steps.push(s);
   }
   return { kind: "signal-vessel", to, steps };
+}
+
+/**
+ * New sails from the sail room (balance-and-spares.md, S4): "bend a new fore topsail", "shift the jib",
+ * "send up a new main topsail", "bend new sails". No sail named, or sails in general: every split sail.
+ */
+const BEND_FRAMES = [
+  /^(?:bend|send up|sway up|get up|rouse up) (?:a |an )?(?:new|fresh|spare|replacement) (.+?)(?: from sail ?room)?$/,
+  /^bend spare (.+?)(?: from sail ?room)?$/,
+  /^get (?:a |an )?(?:new|fresh|spare) (.+?) (?:bent|up|sent up)$/,
+  /^(?:shift|replace) (.+?)(?: for (?:a |an )?(?:new|fresh|spare) (?:one|1|ones|sail|sails))?$/,
+];
+const BEND_WORDS = ["bend", "new", "fresh", "spare", "replacement", "shift", "replace", "sway", "rouse", "sailroom", "room", "ones", "split", "bent"];
+const ANY_SAILS = /^(?:sails?|ones?|1|split (?:sails?|ones?)|sails? that (?:are|is) split|canvas)$/;
+
+function readBend(said: string): DeckIntent | null {
+  for (const f of BEND_FRAMES) {
+    const m = said.match(f);
+    if (!m) continue;
+    const what = m[1]!.replace(/^split /, "");
+    if (ANY_SAILS.test(m[1]!) || ANY_SAILS.test(what)) return { kind: "bend" };
+    const sails = canonicalSails(what);
+    if (sails === "everything") return { kind: "bend" };
+    if (sails) return { kind: "bend", sails };
+  }
+  return null;
 }
 
 /** "Spill the sails", and the other ways of saying it (the rest of the words after the verb). */
@@ -558,6 +585,8 @@ export function readDeck(text: string, ctx: ParseContext): DeckIntent | null {
   if (pumps) return pumps;
   const toPrizes = readSignalVessel(said, ctx);
   if (toPrizes) return toPrizes;
+  const bend = readBend(said);
+  if (bend) return bend;
   if (ANSWER_WORDS.includes(said)) return { kind: "signal", what: "answer" };
   if (REPEAT_WORDS.includes(said)) return { kind: "signal", what: "repeat" };
   const flag = readColours(said);
@@ -679,6 +708,6 @@ export function deckLexiconWords(): string[] {
       "fire", "broadside", "aim", "as", "they", "bear", "bears", "great", "fresh", "powder", "charges", "draw", "open", "commence", "firing"],
     // The possession and warning-shot frames are patterns, not lists: their words (UAT, 2026-12-11: "posession" was not mended).
     ["possession", "possess", "prize", "crew", "warning", "shot", "across", "bows", "ahead"], PUMP_WORDS,
-    ["signal", "prizes", "plymouth", "falmouth", "portsmouth", "port", "home", "follow", "wake", "company", "close", "hail", "rejoin", "annul", "miles", "distance", "clear", "away", "steer", "head", "course"]];
+    ["signal", "prizes", "plymouth", "falmouth", "portsmouth", "port", "home", "follow", "wake", "company", "close", "hail", "rejoin", "annul", "miles", "distance", "clear", "away", "steer", "head", "course"], BEND_WORDS];
   return lists.flat().flatMap((p) => p.split(" ")).filter((w) => /^[a-z]+$/.test(w));
 }

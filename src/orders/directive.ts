@@ -148,10 +148,15 @@ export type DeckIntent =
    * A flag signal to prizes of ours (signalling-prizes.md, PS6): to the vessels named (by id) or to all
    * prizes, the steps they know by heart. A `keep-from` vessel "us" is our own ship.
    */
-  | { kind: "signal-vessel"; to: string[] | "prizes"; steps: PrizeStep[] };
+  | { kind: "signal-vessel"; to: string[] | "prizes"; steps: PrizeStep[] }
+  /**
+   * Bend new sails from the sail room in place of split ones (balance-and-spares.md, S4): the sails named, by
+   * their canonical words (ship/groups.ts), or every split sail.
+   */
+  | { kind: "bend"; sails?: string };
 
 export type DeckKind = DeckIntent["kind"];
-export const DECK_KINDS: readonly DeckKind[] = ["quarters", "guns", "load", "fire", "aim", "cease-fire", "grapple", "cast-off", "boarders", "hoist", "boat", "signal", "make-of", "trim-sail", "colours", "pumps", "signal-vessel"];
+export const DECK_KINDS: readonly DeckKind[] = ["quarters", "guns", "load", "fire", "aim", "cease-fire", "grapple", "cast-off", "boarders", "hoist", "boat", "signal", "make-of", "trim-sail", "colours", "pumps", "signal-vessel", "bend"];
 export const isDeckIntent = (i: Intent): i is DeckIntent => (DECK_KINDS as readonly string[]).includes(i.kind);
 
 export type IntentKind = Intent["kind"];
