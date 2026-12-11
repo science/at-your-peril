@@ -360,12 +360,13 @@ function eventWords(e: GameEvent, world: World): string | null {
       ? `That's the last of the powder served out, sir: ${countWords(Number(d.inGuns))} guns have a round in them still.`
       : `The powder's all gone, sir: the gunner has no more ${d.blank ? "blank" : "filled"} cartridges.`;
     case "EscortAlerted": {
-      const why = d.why === "colours" ? "She has made out our colours." : d.why === "a gun" ? "She heard our guns." : d.why === "the alarm" ? "She has seen the convoy's alarm." : "She has seen what we are.";
+      const why = d.why === "colours" ? "She has made out our colours." : d.why === "a gun" ? "She heard our guns." : d.why === "the alarm" ? "She has seen the convoy's alarm."
+        : d.why === "a strike" ? `She has seen the ${d.struck ?? "merchant"} strike to us.` : "She has seen what we are.";
       return `${d.name} has hoisted her colours and is clearing for action, sir. ${why}`;
     }
     case "MerchantCloses": return `${d.name} has made sail and is standing towards us, sir. She takes us for a friend.`;
     case "MerchantsComeToUs": return "Look at 'em come about, sir, like ducklings to the old duck. They'll find they've mistook their mother, and the Pelicans will make 'em welcome.";
-    case "MerchantRuns": return `${d.name} has made all sail and is running, sir.${d.why === "seen through" ? " She has seen what we are." : d.why === "colours" ? " She has made out our colours." : d.why === "the alarm" ? " She has the alarm." : d.why === "cover lost" ? " She has given up the escort's protection." : ""}`;
+    case "MerchantRuns": return `${d.name} has made all sail and is running, sir.${d.why === "seen through" ? " She has seen what we are." : d.why === "colours" ? " She has made out our colours." : d.why === "the alarm" ? " She has the alarm." : d.why === "cover lost" ? " She has given up the escort's protection." : d.why === "a strike" ? " She has seen one of hers strike to us." : ""}`;
     case "MerchantTakesCover": return `${d.name} is making for the ${d.escort}, sir, to get under her guns.`;
     case "MerchantAlarmSeen": return `Deck there! ${d.name} has a flag at her masthead, and she's fired a musket!`;
     case "MerchantEscaped": return `We've lost ${d.name}, sir: she's away into the fog.`;

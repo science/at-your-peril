@@ -323,6 +323,23 @@ describe("the alarm heard and seen (MM5)", () => {
     expect(describeEvent(told, w)).toBe("Officer of the watch: Vigilante has hoisted her colours and is clearing for action, sir. She has seen the convoy's alarm.");
   });
 
+  it("a merchant's colours seen to come down as she strikes tell an escort within two miles, though she flew no alarm (the summons plan, section 6)", () => {
+    const w = alarmed();
+    near(w, "vigilante", "marie-jeanne", 60, 1.5 * NAUTICAL_MILE);
+    const mj = cvOf(w, "marie-jeanne");
+    mj.state = "struck"; // struck before her ensign could fly; the brig beyond the musket's mile
+    showColours(ship(w, "marie-jeanne"), "none");
+    const out = look(w);
+    expect(cvOf(w, "vigilante").believes).toBe("enemy");
+    const told = out.find((e) => e.type === "EscortAlerted")!;
+    expect(describeEvent(told, w)).toBe("Officer of the watch: Vigilante has hoisted her colours and is clearing for action, sir. She has seen the Marie-Jeanne strike to us.");
+    const far = alarmed();
+    near(far, "vigilante", "marie-jeanne", 60, COLOURS_READ + CABLE);
+    cvOf(far, "marie-jeanne").state = "struck";
+    look(far);
+    expect(cvOf(far, "vigilante").believes).toBe("friend");
+  });
+
   it("our masthead reports each merchant's alarm once", () => {
     const w = alarmed();
     const first = look(w);

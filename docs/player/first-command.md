@@ -51,6 +51,8 @@ fly decide most of it (the orders are in [Signals](signals.md#colours)):
   and a half), and inside half a mile he may come to doubt you, about one chance in fifty each
   minute. A stubborn master takes you for French whatever he sees, until your own colours go up.
 - **A gun fired** is heard five miles off, whatever colours fly.
+- **A merchant seen to strike to you,** her colours down and lying to under bare poles, tells
+  any French vessel within two miles (less in fog) what you are.
 
 An escort that knows you an enemy hoists her colours, clears for action and fights, commanded
 by the same coded captain as HMS *Circe* in the sham fight. A merchant's master who finds you

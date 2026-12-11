@@ -186,6 +186,19 @@ function alarmReaches(w: World, cv: ConvoyVessel, maker: Vessel, viewer: Vessel)
   return w.t + 1e-9 >= cv.alarmAt + ALARM_UP && free(cv) && clearEquivalent(w, viewer, vesselTarget(maker)) <= COLOURS_READ;
 }
 
+/**
+ * A merchant of the convoy struck to the sloop, seen by `viewer`: her colours down and lying to under
+ * bare poles, made out within COLOURS_READ through any fog (the summons plan, section 6). Her name.
+ */
+function strikeSeen(w: World, viewer: Vessel): string | undefined {
+  for (const x of w.convoy!.vessels) {
+    if (x.role !== "merchant" || (x.state !== "struck" && x.state !== "taken")) continue;
+    const v = vesselOf(w, x.id);
+    if (v && v !== viewer && clearEquivalent(w, viewer, vesselTarget(v)) <= COLOURS_READ) return v.ship.name;
+  }
+  return undefined;
+}
+
 /** The first alarm of the convoy's that reaches this vessel, if any. */
 function alarmFor(w: World, viewer: Vessel): ConvoyVessel | undefined {
   return w.convoy!.vessels.find((x) => {
@@ -205,7 +218,9 @@ function passTheAlarm(w: World, out: GameEvent[]): void {
   for (const cv of c.vessels) {
     const v = vesselOf(w, cv.id);
     if (!v || cv.believes !== "friend" || (cv.role === "merchant" && !free(cv)) || (cv.role === "escort" && v.rulings?.beaten)) continue;
-    if (alarmFor(w, v)) knowEnemy(w, cv, v, "the alarm", out);
+    if (alarmFor(w, v)) { knowEnemy(w, cv, v, "the alarm", out); continue; }
+    const seen = strikeSeen(w, v);
+    if (seen) knowEnemy(w, cv, v, "a strike", out, seen);
   }
   for (const cv of c.vessels) {
     const v = cv.alarmAt !== undefined ? vesselOf(w, cv.id) : undefined;
@@ -242,7 +257,7 @@ function weighStriking(w: World, cv: ConvoyVessel, v: Vessel, cause: StrikeCause
  * the alarm first, his ensign at the masthead and a musket fired (MM4; the user's direction); then,
  * overhauled under her guns, he strikes, and otherwise he runs.
  */
-function knowEnemy(w: World, cv: ConvoyVessel, v: Vessel, why: string, out: GameEvent[]): void {
+function knowEnemy(w: World, cv: ConvoyVessel, v: Vessel, why: string, out: GameEvent[], struck?: string): void {
   if (cv.believes === "enemy") return;
   cv.believes = "enemy";
   showColours(v, "own");
@@ -251,7 +266,7 @@ function knowEnemy(w: World, cv: ConvoyVessel, v: Vessel, why: string, out: Game
     issuePowder(w, 6, false, v);
     const c = captainOf(v);
     if (c) c.fighting = true;
-    out.push(ev(w, "EscortAlerted", 2, { vessel: v.id, name: v.ship.name, why }));
+    out.push(ev(w, "EscortAlerted", 2, { vessel: v.id, name: v.ship.name, why, ...(struck ? { struck } : {}) }));
   } else if (free(cv)) {
     cv.alarmAt = w.t;
     out.push(ev(w, "MerchantAlarm", 0, { vessel: v.id, name: v.ship.name }));
