@@ -22,10 +22,12 @@ import type { Env } from "../sailing/step.ts";
 import type { ShipClass, ShipState } from "../ship/types.ts";
 import { steerCourse } from "./alongside.ts";
 import type { CrewEvent } from "./events.ts";
-import { heaveToCarry } from "./manoeuvres.ts";
+import { goAbout, heaveToCarry } from "./manoeuvres.ts";
 import type { CrewState } from "./master.ts";
 import { createKeeper, keepSpeed, nearlyUp, release, type KeepLimits, type SpeedKeeper } from "./speed-keeper.ts";
 import { reckonedPlace, reckoningOf } from "./watch.ts";
+import { windward } from "./pilot.ts";
+import { bearingTo } from "../core/relative.ts";
 
 export type StationMode = "match" | "station" | "close" | "separate";
 /**
@@ -60,6 +62,8 @@ export interface StationTask extends StationOrder {
   keeper: SpeedKeeper;
   /** Conned by the master (all but matching her speed). */
   conned: boolean;
+  /** Beating up to a station far to windward (MM2). */
+  beating?: boolean;
   /** Closing or separating: the line from her to us in her frame (unit, ahead and to starboard), and the station's distance along it now (m). */
   line?: { ahead: number; starboard: number };
   range?: number;
@@ -208,6 +212,15 @@ export function stepStation(crew: CrewState, task: StationTask, ship: ShipState,
     }
   }
   const e = { x: point.x - ship.x, y: point.y - ship.y };
+  // His station well to windward: he beats up to it under all her sail, going about as a master does
+  // (the-merchant-masters.md, MM2), and keeps station by the helm once near it or once it is off the wind.
+  if (beatingUp(task, ship, env, crew.weatherliness.closeHauledTwa, point)) {
+    if (!task.beating) { task.beating = true; release(ship, task.keeper); }
+    windward(crew, ship, env, point, BEAT_LANE, cls);
+    task.view = { point: { ...point }, want: 0 };
+    return events;
+  }
+  if (task.beating) { task.beating = false; task.keeper.took = false; }
   // Closing on her he may carry sail to gain four knots on her. Nearly up with the station (by the rate he gains on it)
   // the sail is for her speed, taken in before he arrives. A station kept is never far enough off to want more than hers.
   const toGo = Math.hypot(e.x, e.y), gv = { x: ship.u * h.x + env.current.east, y: ship.u * h.y + env.current.north };
@@ -239,7 +252,7 @@ export function stepStation(crew: CrewState, task: StationTask, ship: ShipState,
   if (still) {
     if (lying) { want.x = corr.x; want.y = corr.y; }
     const heading = norm360(toDeg(Math.atan2(want.x, want.y)));
-    steerCourse(crew, heading, env);
+    if (steerStation(crew, ship, env, heading, cls)) return events;
     const off = Math.abs(norm180(heading - ship.heading));
     // Turning toward it, he keeps steerage way; on it, as slow as the sail allows.
     const u = off > 45 ? MIN_WAY_KN * KNOT : Math.max(0, (want.x * h.x + want.y * h.y) - (env.current.east * h.x + env.current.north * h.y));
@@ -263,7 +276,7 @@ export function stepStation(crew: CrewState, task: StationTask, ship: ShipState,
   across = Math.max(-most, Math.min(most, across));
   const go = { x: bu.x * along + bn.x * across, y: bu.y * along + bn.y * across };
   const heading = norm360(toDeg(Math.atan2(go.x, go.y)));
-  steerCourse(crew, heading, env);
+  if (steerStation(crew, ship, env, heading, cls)) return events;
   const speed = Math.hypot(go.x, go.y);
   const off = Math.abs(norm180(heading - ship.heading));
   const through = off > 45 ? speed : go.x * h.x + go.y * h.y;
@@ -275,6 +288,43 @@ export function stepStation(crew: CrewState, task: StationTask, ship: ShipState,
   }
   const rel = Math.hypot(ship.u * h.x - v.x + env.current.east, ship.u * h.y - v.y + env.current.north);
   return [...events, ...onStation(task, Math.hypot(e.x, e.y), distance, range, rel, false)];
+}
+
+/**
+ * Steer for the station's course, never through the wind by the helm (ticket T1, at the station): a
+ * course on the other tack that the helm would reach with her head through the wind is held off on her
+ * own tack while it lies in the wind's eye, and gone about for once it lies outside it. Returns true if
+ * he has begun to go about (the station waits for the manoeuvre).
+ */
+function steerStation(crew: CrewState, ship: ShipState, env: Env, heading: number, cls: ShipClass): boolean {
+  const close = crew.weatherliness.closeHauledTwa;
+  const now = norm180(env.wind.dir - ship.heading), want = norm180(env.wind.dir - heading);
+  // The helm steers for no closer than close-hauled (steerCourse): reached across her stern from there, it wears her as always.
+  if (Math.sign(now) === Math.sign(want) || Math.abs(now) + Math.max(close, Math.abs(want)) > 180) {
+    steerCourse(crew, heading, env);
+    return false;
+  }
+  if (Math.abs(want) < close) {
+    steerCourse(crew, norm360(env.wind.dir - Math.sign(now) * close), env);
+    return false;
+  }
+  crew.manoeuvre = goAbout(ship, crew.helm, cls, env, close, crew.boat);
+  return true;
+}
+
+/** Beating up to his station: begun this far from it, and kept on until this near (m). */
+const BEAT_FROM = 3 * CABLE, BEAT_UNTIL = 1.5 * CABLE;
+/** How far either side of the wind's line through the station he stands before going about (m). */
+const BEAT_LANE = 3 * CABLE;
+/** The station this near the wind's eye from her, or nearer (degrees beyond close-hauled), is to windward. */
+const TO_WINDWARD = 5;
+
+/** Whether his station lies far enough to windward that he must beat up to it (with hysteresis). */
+function beatingUp(task: StationTask, ship: ShipState, env: Env, close: number, point: { x: number; y: number }): boolean {
+  if (task.mode !== "station" && task.mode !== "close") return false;
+  const dist = Math.hypot(point.x - ship.x, point.y - ship.y);
+  if (dist < (task.beating ? BEAT_UNTIL : BEAT_FROM)) return false;
+  return Math.abs(norm180(env.wind.dir - bearingTo(ship, point))) < close + TO_WINDWARD;
 }
 
 /**

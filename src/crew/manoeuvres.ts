@@ -251,6 +251,8 @@ export function stepManoeuvre(m: ManoeuvreState, ship: ShipState, helm: HelmStat
   const events: CrewEvent[] = [];
   // Done, a manoeuvre is over; but hove to, the crew go on tending the head yards until she fills.
   if (m.done && m.phase !== "hove to") return events;
+  // A lug-rigged vessel has no yards to lay aback: she lies to by her fore lug backed (MM2).
+  if (m.kind === "heave-to" && !m.boat && cls && !cls.boat && !cls.sails.some((x) => x.kind === "square")) return lugHeaveTo(m, ship, helm, env, dt, events);
   // Heaving to: the sails hauled up for it are spilled, then clewed up into their gear, whatever else is doing.
   if (m.haul?.length && m.hauling !== undefined) {
     m.hauling += dt;
@@ -515,6 +517,50 @@ export function stepManoeuvre(m: ManoeuvreState, ship: ShipState, helm: HelmStat
     case "hove to":
       keepHerQuiet(ship, m, twa, awa, dt, cls, env);
       break;
+  }
+  return events;
+}
+
+/** The fore lug sheeted this far to windward of the centreline, hove to (degrees; the rig's limits clamp it). */
+const FORE_LUG_BACKED = 15;
+/** Off her mark by this much (degrees), hove to under lugs, the fore lug or the mizzen is spilled to bring her back. */
+const LUG_OFF = 10;
+/** Way (m/s, a quarter knot) either way at which the main lug is filled or let fly, hove to under lugs. */
+const LUG_STILL = 0.13;
+/** The sails of a lugger's stay group: her main lug and main topsail. */
+const STAY_LUGS = /^main-lug/;
+
+/**
+ * Hove to under lugs (the-merchant-masters.md, MM2): the fore lug sheeted to windward, the main lug let
+ * fly, the mizzen hauled flat and the helm a-lee. The backed fore lug pushes her head off the wind and
+ * the mizzen brings it up; between them she lies a few points off it, nearly still, and drifts to
+ * leeward. Falling off past her mark, the fore lug is spilled; coming up inside it, the mizzen is.
+ * Done once her way is off, and tended after as a square-rigger's head yards are.
+ */
+function lugHeaveTo(m: ManoeuvreState, ship: ShipState, helm: HelmState, env: Env, dt: number, events: CrewEvent[]): CrewEvent[] {
+  const s = m.side;
+  const twa = norm180(env.wind.dir - ship.heading);
+  m.phaseT += dt;
+  if (m.phase !== "hove to" && m.phase !== "back the fore lug") {
+    m.phase = "back the fore lug";
+    m.phaseT = 0;
+    events.push({ type: "ManoeuvrePhase", kind: m.kind, phase: m.phase });
+  }
+  // The main lug holds her still, as a square-rigger's main yard does: drawing as she gathers sternway, let fly as she forges ahead.
+  if (ship.u < -LUG_STILL) trim(ship, ["stay"], "auto");
+  else if (ship.u > LUG_STILL || m.phase === "back the fore lug" && ship.trim.stay.mode !== "auto") trim(ship, ["stay"], "luff");
+  const off = s * twa - Math.abs(m.targetTwa); // + when she lies further off the wind than her mark
+  // No main lug set (the lugger's mainmast sprung): the backed fore lug is all that drives her astern, and is spilled for it.
+  const noMain = !Object.entries(ship.sails).some(([id, x]) => x.stage === "set" && ship.trim.stay && STAY_LUGS.test(id));
+  if (off > LUG_OFF || noMain && ship.u < -LUG_STILL) trim(ship, ["head"], "luff");
+  else { ship.trim.head.mode = "hold"; ship.trim.head.brace = -s * FORE_LUG_BACKED; }
+  if (off < -LUG_OFF) trim(ship, ["spanker"], "luff");
+  else { ship.trim.spanker.mode = "hold"; ship.trim.spanker.brace = s * SPANKER_FLAT; }
+  if (helm.order.kind !== "rudder" || helm.order.angle !== s * HEAVE_TO_HELM) setHelmOrder(helm, { kind: "rudder", angle: s * HEAVE_TO_HELM });
+  if (m.phase === "back the fore lug" && Math.abs(ship.u) < HOVE_TO_SPEED && m.phaseT > 20) {
+    m.phase = "hove to";
+    m.done = true;
+    events.push({ type: "ManoeuvreCompleted", kind: m.kind });
   }
   return events;
 }

@@ -491,6 +491,15 @@ be quicker. Not tried.
 
 ## Log (newest first)
 
+- **Built 2026-12-10 (the merchant masters, MM1 and the first half of MM2):** the masters'
+  characters and belief (`src/orders/merchant-master.ts`); a station far to windward beaten up to,
+  the station's helm never through the wind, and lug-rigged decked vessels heaving to
+  (`src/crew/station.ts` `beatingUp`, `steerStation`; `src/crew/manoeuvres.ts` `lugHeaveTo`). See the
+  plan's "As built". Golden: `first-command` and `sham-fight` moved; the coded Apollo still wins
+  seeds 1 to 8 (`steerStation` first lost seed 6, by holding her on her tack sailing large when the
+  helm would have worn her: the turn is judged to close-hauled, as the helm steers). Tests:
+  `test/orders/station-windward.test.ts`, `test/crew/lugger-hove-to.test.ts`.
+
 - **Mended 2026-12-10 (ticket T1, taken from the captains-view session into the merchant
   masters' MM2):** an order on the other tack whose helm would turn her head up through the wind
   (full and by on the other tack, or a course across the wind on it) luffed her until she was taken

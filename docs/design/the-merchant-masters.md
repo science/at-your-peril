@@ -183,6 +183,27 @@ Each step is built test-first and lands on its own.
 - **MM7. The level again:** the demo script to par, the help and the player guide, and the
   overnight record's stand-ins retired.
 
+### As built
+
+- **MM1** (2026-12-10): `src/orders/merchant-master.ts` (`drawMaster`, `belief`), `ConvoyVessel.master`,
+  drawn by `seedFor(world.rng, "<id>:master")`; the god view's label names the master and how sure he
+  is. No change to play yet: the old rules still decide.
+- **MM2, first half** (2026-12-10): what gathering needs from the seamanship, for every ship.
+  - Ticket T1 (above).
+  - A station far to windward (more than 3 cables, inside the close-hauled angle plus 5°) is beaten
+    up to with the pilot's `windward` under all sail, until within a cable and a half
+    (`beatingUp`, `src/crew/station.ts`). In force 2 a chasse-marée needs about 75 minutes for a mile.
+  - The station's helm never turns her through the wind (`steerStation`): a course on the other tack
+    in the wind's eye is held off on her own tack; one outside it is gone about for.
+  - Lug-rigged decked vessels heave to (`lugHeaveTo`, `src/crew/manoeuvres.ts`): the fore lug sheeted
+    15° to windward, the main lug filled or let fly to hold her still, the mizzen flat, the helm
+    a-lee; with no main lug (the Furet's sprung mast), the fore lug is spilled in sternway. Before,
+    the chasse-marée and the lugger sailed on at two knots "hove to". Boats are untouched.
+  - Found, not mended: a station kept on a vessel with sternway takes her drift as a course to keep
+    way along, and overruns her downwind (seen on the Furet before her heave-to was mended); and a
+    ship hove to on station is not got under way again if she and her target drift apart.
+- **MM2, second half** (next): the merchants ordered to the gun-brig, the line growing astern of her.
+
 The escorts covering the convoy (the summons plan's step 1b) follows MM6, because covering means
 little until merchants come to the escorts for cover. Two things from the research go with it:
 - **The escort's signals to the convoy** (SOURCED, 1796: "follow me", "take refuge in the nearest

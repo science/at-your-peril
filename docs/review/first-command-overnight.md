@@ -192,6 +192,13 @@ Fixed and landed, each with a test that failed first:
   an hour. The master boxed a ship off only on a route or a beat; keeping a station he does now.
   The heave-to fix also stops them starting the fight from irons.
 
+Queued after the merchant masters (`docs/design/the-merchant-masters.md`, being built):
+- **Real damage, not the umpires'** (the user, 2026-12-10): a toggle from umpires' rulings to real
+  damage, which the first command uses. Real damage is not known at once: what is on deck and seen
+  from the quarterdeck is reported at once; guns dismounted, water in the hold, shot below the
+  waterline, men killed and wounded take time to be found and reported. A plan, with questions, when
+  it comes up.
+
 Queued, all in `docs/design/the-convoy-and-the-summons.md`:
 - "Beat to quarters, quietly" (section 3b): begun, not landed.
 - The warning shot (section 3).
