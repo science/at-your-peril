@@ -47,13 +47,16 @@ fly decide most of it (the orders are in [Signals](signals.md#colours)):
 - **Your own colours** are made out within two miles.
 - **No colours** draw a harder look: you are known for what you are within a mile.
 - **French colours** pass at a distance. An escort's officers see through your British build
-  and cut of sail within three cables; a merchant's master only within hail (a cable and a half).
+  and cut of sail within three cables. A merchant's master sees it plain within hail (a cable
+  and a half), and inside half a mile he may come to doubt you, about one chance in fifty each
+  minute. A stubborn master takes you for French whatever he sees, until your own colours go up.
 - **A gun fired** is heard five miles off, whatever colours fly.
 
 An escort that knows you an enemy hoists her colours, clears for action and fights, commanded
-by the same coded captain as HMS *Circe* in the sham fight. A merchant that knows you runs for
-the fog bank to the east-north-east under all she can carry, unless she is already within two
-cables of your guns, when she strikes.
+by the same coded captain as HMS *Circe* in the sham fight. A merchant's master who finds you
+out gives the alarm first: his ensign at the masthead and a musket fired. Then he runs for the
+fog bank to the east-north-east under all she can carry, unless she is already under your guns:
+within two cables, your guns run out and bearing on her. Then he strikes.
 
 Until something alarms them, the merchant masters are gathering the convoy: each makes for the
 gun-brig and takes his place in the line astern of her, beating up to her if he must (a French
@@ -79,9 +82,22 @@ supersedes you at the day's end, whatever else you did.
 
 ## Taking prizes
 
-A merchant strikes (hauls down her colours) when she knows you within two cables of her, when
-you overhaul her as she runs, or when a shot of yours falls close by her: a gun across her bows.
-The first lieutenant tells you so. Struck, she is yours once you lie by her, within a cable and
+A merchant strikes (hauls down her colours) when she is under your guns: within two cables of
+you, with your guns run out and bearing on her, whether she has just found you out or you have
+overhauled her as she runs. A shot of yours falling close by her may make her strike, as a
+master weighs it:
+
+- **A timid master** strikes at the first shot that falls near him.
+- **An ordinary master** strikes one time in two at the first shot near him, and about five
+  times in six at a second, or at a hit.
+- **A stubborn master** does not strike for a shot that misses, only for a hit.
+- **Any master** strikes when your broadside falls about him, or when he is hit within musket
+  shot.
+- **The odds shift.** Each master is likelier to strike, by about one chance in five, when you
+  are plainly faster and within a quarter of a mile. He is less likely by the same, when an
+  escort is fighting within a mile of him or the fog is within half a mile.
+
+The first lieutenant tells you when she strikes. Struck, she is yours once you lie by her, within a cable and
 with the way off the sloop, for a minute: the boat is sent and a prize crew put aboard her.
 (The boat itself is not yet drawn.) She struck to a King's ship, so she is taken only under
 your own colours. If she strikes while you show French colours, or none, the first lieutenant

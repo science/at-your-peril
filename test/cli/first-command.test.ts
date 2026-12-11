@@ -12,6 +12,7 @@ import { startLevel } from "../../src/cli/game.ts";
 import { careerStore } from "../../src/cli/saves.ts";
 import { execute, type Session } from "../../src/cli/session.ts";
 import { colours } from "../../src/orders/colours.ts";
+import { ensureGuns } from "../../src/orders/guns.ts";
 import { ours } from "../../src/orders/world.ts";
 import { snapshot } from "../../src/inspect/frame.ts";
 
@@ -29,18 +30,20 @@ describe("the first command, played", () => {
     expect(say(s, "what do you make of the Vigilante?")).toMatch(/Vigilante bears NE/);
   });
 
-  it("the ruse: under French colours Marie-Jeanne comes to the sloop, strikes at hail, and is taken", () => {
+  it("the ruse: under French colours Marie-Jeanne comes to the sloop; her master is stubborn and takes us for French until our colours go up, when, under our guns, she strikes and is taken", () => {
     const { s } = play();
     expect(say(s, "hoist French colours")).toContain("French colours, aye aye, sir.");
-    say(s, "close the Marie-Jeanne");
-    // She strikes to us under French colours: she is taken under ours (the user's UAT, 2026-12-10).
-    const struck = say(s, "next 75");
-    expect(struck).toContain("Marie-Jeanne has struck to us, sir. We must show our own colours before we take possession of her. Shall I hoist them?");
-    expect(say(s, "yes")).toContain("Hoist our colours! Aye aye, sir.");
-    expect(say(s, "status")).toMatch(/Orders: close Marie-Jeanne/); // the colours are hoisted alongside the order in force
-    const out = struck + say(s, "next 20");
+    say(s, "beat to quarters");
+    expect(say(s, "close the Marie-Jeanne")).toContain("Close Marie-Jeanne to a cable");
+    expect(say(s, "next 45")).toContain("Closed to a cable of Marie-Jeanne, sir.");
+    expect(s.clock.world.convoy!.vessels.find((x) => x.id === "marie-jeanne")!.believes).toBe("friend");
+    say(s, "run out the guns");
+    say(s, "next 1");
+    expect(say(s, "hoist our colours")).toContain("Our colours, aye aye, sir.");
+    const out = say(s, "next 5");
+    expect(out).toContain("Marie-Jeanne has struck, sir!");
     expect(out).toContain("Marie-Jeanne is ours, sir");
-    expect(say(s, "status")).toMatch(/The convoy: one prize taken(?:, one vessel struck, not yet boarded)?; 0 of 2 escorts struck; \d h \d+ min until the evening fog\./);
+    expect(say(s, "status")).toMatch(/The convoy: one prize taken; 0 of 2 escorts struck; \d h \d+ min until the evening fog\./);
   });
 
   it("the god view's frame carries each French vessel's belief and state, and nothing for our own", () => {
@@ -66,12 +69,15 @@ describe("the first command, played", () => {
   it("a merchant strikes to us under French colours: yes to the first lieutenant hoists our own", () => {
     const r = startLevel("first-command", { seed: 1, autoPause: "off", station: null, save: null, replay: null });
     if ("error" in r) throw new Error(r.error);
-    const s = r.session, w = s.clock.world, us = ours(w).ship, mj = w.ships.find((v) => v.id === "marie-jeanne")!.ship;
+    const s = r.session, w = s.clock.world, us = ours(w).ship, df = w.ships.find((v) => v.id === "deux-freres")!.ship;
     execute(s, "hoist French colours");
-    mj.x = us.x + 100;
-    mj.y = us.y + 100;
+    // Her master (ordinary at seed 1) sees through us within hail, abeam, our guns run out and bearing on her.
+    for (const g of Object.values(ensureGuns(ours(w)).state)) { g.stage = "run-out"; g.want = "run-out"; }
+    const r90 = ((us.heading + 90) * Math.PI) / 180;
+    df.x = us.x + Math.sin(r90) * 150;
+    df.y = us.y + Math.cos(r90) * 150;
     const said = execute(s, "wait 1").join("\n");
-    expect(said).toContain("Marie-Jeanne has struck to us, sir. We must show our own colours before we take possession of her. Shall I hoist them?");
+    expect(said).toContain("Deux Frères has struck to us, sir. We must show our own colours before we take possession of her. Shall I hoist them?");
     expect(execute(s, "yes").join("\n")).toContain("First lieutenant: Hoist our colours! Aye aye, sir.");
     expect(colours(ours(w))).toBe("british");
   });

@@ -907,16 +907,19 @@ and Deux Frères lying to where the gale left them; Jeune Adèle far off to the 
 What the French make of you (help colours for the orders):
   - Under your own colours they know you within two miles; under none, within a mile.
   - Under French colours they take you for a friend: an escort's officers see through you within
-    three cables, a merchant's master only within hail. A merchant nearer you than the gun-brig
-    comes to you, to sail astern of you; the rest gather on the gun-brig.
+    three cables, a merchant's master within hail, or he may doubt you inside half a mile; a
+    stubborn master never. A merchant nearer you than the gun-brig comes to you, to sail astern
+    of you; the rest gather on the gun-brig.
   - A gun fired is heard five miles off, under any colours.
-  - An escort that knows you clears for action and fights. A merchant runs for the fog to the
-    east-north-east, unless she is within two cables of your guns, when she strikes.
+  - An escort that knows you clears for action and fights. A merchant gives the alarm, then runs
+    for the fog to the east-north-east, unless she is under your guns (within two cables, run
+    out and bearing), when she strikes.
 
-Prizes: a merchant also strikes to a shot falling close by her. Struck, she is yours once you
-lie by her within a cable, the way off, for a minute (the boat is not yet drawn), under your
-own colours: she struck to a King's ship. Under French colours the first lieutenant says so and
-offers to hoist ours. An escort strikes when she is ruled beaten, as in the sham fight: your
+Prizes: a shot near a merchant may make her strike: a timid master at once, an ordinary one at
+one in two, a stubborn one only when hit; a broadside about her always. Struck, she is yours
+once you lie by her within a cable, the way off, for a minute (the boat is not yet drawn), under
+your own colours: she struck to a King's ship. Under French colours the first lieutenant says so
+and offers to hoist ours. An escort strikes when she is ruled beaten, as in the sham fight: your
 guns cease firing on her, she lies to, and she is taken as a merchant is.
 
   fire at the Vigilante as they bear      names the vessel the guns are laid on

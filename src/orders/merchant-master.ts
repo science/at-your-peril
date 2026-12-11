@@ -6,6 +6,7 @@
  * went up, is SOURCED.
  */
 import type { Rng } from "../core/rng.ts";
+import { CABLE, NAUTICAL_MILE } from "../core/units.ts";
 import { colours, nationOf } from "./colours.ts";
 import { ours, type World } from "./world.ts";
 
@@ -42,4 +43,52 @@ export function belief(w: World, m: Master): number {
   if (flying === nationOf(us)) return 0;
   const prior = flying === "french" ? SURE_FRENCH : SURE_NONE;
   return Math.max(0, prior - (m.kind === "timid" ? TIMID_LESS : 0)) * m.kept;
+}
+
+/** Within hail her English build and cut of sail are plain to any master but a stubborn one (the overnight stand-in's distance, kept). */
+export const PLAIN_RANGE = 1.5 * CABLE;
+/** Inside half a mile, in clear air, a master may come to doubt her (research, ESTIMATE: no source on range). */
+export const DOUBT_RANGE = 0.5 * NAUTICAL_MILE;
+/** His chance each minute of noticing her English build and doubting her there (research, ESTIMATE). */
+export const DOUBT_PER_MINUTE = 0.02;
+/** What a doubt leaves of his belief: from 90% or less, under a half, so he takes her for an enemy. */
+const DOUBT_LEAVES = 0.5;
+
+/**
+ * Whether, at a look `dt` seconds after the last, the master sees through the sloop's disguise at this
+ * range (MM4). A stubborn master believes her French until her colours change. Within hail the others
+ * see her English build plain; inside half a mile they may come to doubt her, by his own dice.
+ */
+export function seesThrough(w: World, m: Master, range: number, dice: Rng, dt: number): boolean {
+  if (m.kind === "stubborn" || range > DOUBT_RANGE) return false;
+  if (range <= PLAIN_RANGE) return true;
+  if (dice.next() < 1 - (1 - DOUBT_PER_MINUTE) ** (dt / 60)) m.kept *= DOUBT_LEAVES;
+  return belief(w, m) < 0.5;
+}
+
+/**
+ * What makes a master who knows her an enemy weigh striking (MM4):
+ * - "shot near": the first shot of hers to fall within hail of him;
+ * - "second shot": another, after the first;
+ * - "hit": a shot that strikes his vessel;
+ * - "point blank": her broadside falling about him, or a hit within musket shot;
+ * - "overhauled": within two cables, with her guns run out and bearing on him.
+ */
+export type StrikeCause = "shot near" | "second shot" | "hit" | "point blank" | "overhauled";
+
+/** The figures (research, ESTIMATE from the SOURCED record: coasters ran first, and struck at the second gun or when shot began to reach them). */
+const ORDINARY_STRIKES: Record<StrikeCause, number> = { "shot near": 0.5, "second shot": 0.85, hit: 0.85, "point blank": 1, overhauled: 1 };
+
+/**
+ * His chance of striking, 0 to 1, for what has just happened, with `modifier` added (twenty points
+ * for or against, `strikeModifier` in convoy.ts) to every figure that is not already certain one way
+ * or the other. A timid master strikes at the first shot near him; a stubborn one only when hit, or
+ * point blank, or overhauled.
+ */
+export function strikeChance(kind: MasterKind, cause: StrikeCause, modifier: number): number {
+  const base = kind === "timid" ? (cause === "shot near" || cause === "second shot" || cause === "hit" ? 1 : ORDINARY_STRIKES[cause])
+    : kind === "stubborn" && (cause === "shot near" || cause === "second shot") ? 0
+    : ORDINARY_STRIKES[cause];
+  if (base <= 0 || base >= 1) return base;
+  return Math.min(1, Math.max(0, base + modifier));
 }

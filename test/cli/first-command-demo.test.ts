@@ -1,7 +1,7 @@
 /**
  * The first command's demo script (a first playable form; docs/review/first-command-overnight.md),
- * played through the REPL as a player would type it, at seed 1: the ruse under French colours takes
- * Marie-Jeanne; our colours hoisted within a mile of the escorts, the sloop lays herself on the
+ * played through the REPL as a player would type it, at seed 1: the ruse under French colours draws
+ * Marie-Jeanne alongside, and our colours hoisted with the guns run out take her; our colours hoisted within a mile of the escorts, the sloop lays herself on the
  * gun-brig's beam half a cable off and beats her, then the lugger; the evening fog ends the day, and
  * the Admiral, par met, sends the letter to the Gazette. Typed into `npm start first-command` (with
  * --viz for the god view), the same lines play the same game at seed 1.
@@ -38,18 +38,18 @@ describe("the first command's demo script", () => {
     if ("error" in r) throw new Error(r.error);
     const s = r.session, log: string[] = [];
 
-    // The ruse: French colours, and down to the nearest merchant.
+    // The ruse: French colours, cleared for action, and down to the nearest merchant, who comes to us.
     expect(say(s, "hoist French colours", log)).toContain("French colours, aye aye, sir.");
-    say(s, "close the Marie-Jeanne", log);
-    const ruse = until(s, (w) => state(w, "marie-jeanne") === "struck", log, 90);
-    expect(ruse).toContain("Marie-Jeanne has struck to us, sir. We must show our own colours before we take possession of her. Shall I hoist them?");
-    // She is taken under our colours; then French colours again to close the escorts.
-    expect(say(s, "yes", log)).toContain("Hoist our colours! Aye aye, sir.");
-    expect(until(s, (w) => state(w, "marie-jeanne") === "taken", log, 15)).toContain("Marie-Jeanne is ours, sir");
-    say(s, "hoist French colours", log);
-
-    // The escorts: cleared for action, still under French colours, closing the gun-brig.
     say(s, "beat to quarters", log);
+    say(s, "close the Marie-Jeanne", log);
+    // Her master is stubborn, and takes us for French alongside. Our guns run out, our colours up: she strikes.
+    until(s, (w) => range(w, "marie-jeanne") < 1.5 * 185.2, log, 90);
+    say(s, "run out the guns", log);
+    say(s, "wait 1", log);
+    expect(say(s, "hoist our colours", log)).toContain("Our colours, aye aye, sir.");
+    expect(until(s, (w) => state(w, "marie-jeanne") === "taken", log, 15)).toContain("Marie-Jeanne is ours, sir");
+    // French colours again, to close the escorts, still at quarters.
+    say(s, "hoist French colours", log);
     say(s, "close the Vigilante", log);
     until(s, (w) => range(w, "vigilante") < 1852 / 2 || w.convoy!.vessels.find((x) => x.id === "vigilante")!.believes === "enemy", log, 60);
     say(s, "run out the starboard guns", log);
@@ -63,13 +63,15 @@ describe("the first command's demo script", () => {
 
     say(s, "fire at the Furet as they bear", log);
     say(s, "keep station on the Furet's larboard beam, half a cable off", log);
-    until(s, (w) => beaten(w, "furet"), log, 60);
+    // Close-hauled she out-sails us, and raking her takes two hours at seed 1 (MM4; MM7 sets the demo again).
+    const second = until(s, (w) => beaten(w, "furet"), log, 150);
     expect(beaten(s.clock.world, "furet")).toBe(true);
     expect(parMet(s.clock.world)).toBe(true);
     expect(say(s, "status", log)).toMatch(/2 of 2 escorts struck/);
 
     // The evening fog, and the letter.
-    const end = until(s, (w) => !!w.convoy!.ended, log, 360);
+    // The merchants not taken have reached the fog by now, so the Furet's colours coming down may end the day.
+    const end = second + until(s, (w) => !!w.convoy!.ended, log, 360);
     expect(end).toContain("After an action, Vigilante and Furet struck to the sloop.");
     expect(end).toMatch(/vessels? of the convoy, [^.]*Marie-Jeanne, (?:was|were) taken possession of/);
     expect(end).toContain("with great satisfaction");

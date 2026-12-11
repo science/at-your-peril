@@ -215,6 +215,23 @@ Each step is built test-first and lands on its own.
   near merchants now come and strike, where before only the Marie-Jeanne did. Not yet done: the
   belief deciding who comes (the old fixed distances still decide who sees through her), which is
   MM4.
+- **MM4** (2026-12-10): `seesThrough` and `strikeChance` in `src/orders/merchant-master.ts`;
+  `knowEnemy`, `weighStriking`, `strikeModifier` and `underOurGuns` in `src/orders/convoy.ts`.
+  - Seeing through: a stubborn master never does, until British colours. The others see her build
+    plain within hail (the overnight 1½ cables, kept), and inside half a mile doubt her at 2% a
+    minute, each master by his own dice (`Convoy.dice`, seeded like the umpires'). A doubt halves his
+    belief, which from 90% or less puts him under one half.
+  - The alarm: found out, by any means, a master gives it first (`MerchantAlarm`, `alarmAt`). It has
+    no words and no effect yet: MM5 gives it both.
+  - Strike or run: "under our guns" is within two cables with a gun run out and bearing on her. That
+    makes any master strike, at once or at any later look. Otherwise she runs. Each fall of our shot
+    about her is weighed: first shot near, second, hit, or point blank (three at once, or a hit within
+    a cable), by the research's figures and the ±20 modifiers. The old "found out within two cables,
+    she strikes" rule is gone, and with it a strike to a ship whose guns were housed.
+  - In the level at seed 1, the Marie-Jeanne's master is stubborn: she sails a cable from us under
+    French colours believing us French, and strikes when our colours go up with the guns run out. The
+    Deux Frères (ordinary) sees through us at about 08:30 and runs. The demo's Furet fight now starts
+    later and takes two hours, not one (MM7 sets the demo again).
 
 The escorts covering the convoy (the summons plan's step 1b) follows MM6, because covering means
 little until merchants come to the escorts for cover. Two things from the research go with it:

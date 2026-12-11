@@ -8,10 +8,15 @@
 import { describe, expect, it } from "vitest";
 import { Rng } from "../../src/core/rng.ts";
 import { createFirstCommand } from "../../src/exercise/first-command.ts";
-import { belief, drawMaster, MASTER_KINDS } from "../../src/orders/merchant-master.ts";
+import { belief, DOUBT_RANGE, drawMaster, MASTER_KINDS, PLAIN_RANGE, strikeChance, type MasterKind } from "../../src/orders/merchant-master.ts";
 import { snapshot } from "../../src/inspect/frame.ts";
-import { showColours } from "../../src/orders/colours.ts";
-import { ours, stepWorld } from "../../src/orders/world.ts";
+import { colours, showColours } from "../../src/orders/colours.ts";
+import { ACROSS_BOWS, LOOK_EVERY, STRIKE_RANGE, stepConvoy } from "../../src/orders/convoy.ts";
+import { ensureGuns } from "../../src/orders/guns.ts";
+import { captainOf } from "../../src/orders/captain.ts";
+import { CABLE, KNOT, NAUTICAL_MILE } from "../../src/core/units.ts";
+import type { GameEvent } from "../../src/orders/types.ts";
+import { ours, stepWorld, type World } from "../../src/orders/world.ts";
 
 describe("the merchant masters", () => {
   it("are drawn timid, ordinary or stubborn, about 3 : 5 : 2", () => {
@@ -87,4 +92,156 @@ describe("gathering at the gun-brig (MM2)", () => {
       }
     }
   }, 120_000);
+});
+
+describe("found out: the alarm, then strike or run (MM4)", () => {
+  const cvOf = (w: World, id: string) => w.convoy!.vessels.find((x) => x.id === id)!;
+  const ship = (w: World, id: string) => w.ships.find((x) => x.id === id)!;
+  const masterOf = (w: World, id: string, kind: MasterKind) => { cvOf(w, id).master = { kind, kept: 1 }; };
+  /** Put a vessel `m` metres off on our starboard beam (where the starboard guns bear), or right astern. */
+  const put = (w: World, id: string, m: number, where: "beam" | "astern" = "beam") => {
+    const us = ours(w).ship, v = ship(w, id).ship, r = ((us.heading + (where === "beam" ? 90 : 180)) * Math.PI) / 180;
+    v.x = us.x + Math.sin(r) * m;
+    v.y = us.y + Math.cos(r) * m;
+  };
+  const look = (w: World, events: GameEvent[] = []) => { w.convoy!.nextLook = w.t; return stepConvoy(w, events); };
+  const runOutAll = (w: World) => { const st = ensureGuns(ours(w)); for (const g of Object.values(st.state)) { g.stage = "run-out"; g.want = "run-out"; } };
+  const fell = (w: World, id: string, off = 50): GameEvent => {
+    const v = ship(w, id).ship;
+    return { t: w.t, type: "ShotFell", significance: 0, data: { by: ours(w).id, x: v.x + off, y: v.y } };
+  };
+
+  it("under French colours, within hail her English build is plain to a timid or ordinary master; a stubborn master believes her French until her colours change", () => {
+    for (const kind of ["timid", "ordinary", "stubborn"] as const) {
+      const w = createFirstCommand(1);
+      showColours(ours(w), "french");
+      masterOf(w, "marie-jeanne", kind);
+      put(w, "marie-jeanne", PLAIN_RANGE - 20, "astern");
+      look(w);
+      expect(cvOf(w, "marie-jeanne").believes, kind).toBe(kind === "stubborn" ? "friend" : "enemy");
+    }
+  });
+
+  it("inside half a mile, out of hail, an ordinary master comes to doubt her at about 2% a minute; beyond it, never", () => {
+    let doubted = 0, beyond = 0;
+    const trials = 200, minutes = 10;
+    for (let i = 0; i < trials; i++) {
+      for (const [range, near] of [[DOUBT_RANGE - CABLE, true], [DOUBT_RANGE + CABLE, false]] as const) {
+        const w = createFirstCommand(1);
+        showColours(ours(w), "french");
+        masterOf(w, "marie-jeanne", "ordinary");
+        w.convoy!.dice = { "marie-jeanne": new Rng(1000 + i) };
+        put(w, "marie-jeanne", range, "astern");
+        for (let k = 0; k < (minutes * 60) / LOOK_EVERY; k++) look(w);
+        if (cvOf(w, "marie-jeanne").believes === "enemy") near ? doubted++ : beyond++;
+      }
+    }
+    // 1 - 0.98^10 is 18%.
+    expect(doubted / trials).toBeGreaterThan(0.1);
+    expect(doubted / trials).toBeLessThan(0.27);
+    expect(beyond).toBe(0);
+  });
+
+  it("found out, she gives the alarm before anything else: her ensign at the masthead and a musket fired", () => {
+    const w = createFirstCommand(1);
+    showColours(ours(w), "own");
+    put(w, "marie-jeanne", 3 * CABLE);
+    const out = look(w);
+    const alarm = out.findIndex((e) => e.type === "MerchantAlarm" && e.data?.vessel === "marie-jeanne");
+    const runs = out.findIndex((e) => e.type === "MerchantRuns" && e.data?.vessel === "marie-jeanne");
+    expect(alarm).toBeGreaterThanOrEqual(0);
+    expect(runs).toBeGreaterThan(alarm);
+    expect(cvOf(w, "marie-jeanne").alarmAt).toBe(w.t);
+  });
+
+  it("found out within two cables she runs while our guns do not bear on her; under our guns, run out and bearing, she strikes, whatever her master", () => {
+    for (const kind of ["timid", "ordinary", "stubborn"] as const) {
+      const w = createFirstCommand(1);
+      showColours(ours(w), "own");
+      masterOf(w, "marie-jeanne", kind);
+      masterOf(w, "deux-freres", kind);
+      put(w, "marie-jeanne", STRIKE_RANGE - 50, "astern");
+      look(w);
+      expect(cvOf(w, "marie-jeanne").state, kind).toBe("running");
+      runOutAll(w);
+      put(w, "deux-freres", STRIKE_RANGE - 50, "beam");
+      look(w);
+      expect(cvOf(w, "deux-freres").state, kind).toBe("struck");
+    }
+  });
+
+  it("struck to a shot near her or a hit: a timid master at the first shot near him, an ordinary one at one in two, a stubborn one only when hit", () => {
+    expect(strikeChance("timid", "shot near", 0)).toBe(1);
+    expect(strikeChance("ordinary", "shot near", 0)).toBe(0.5);
+    expect(strikeChance("ordinary", "second shot", 0)).toBe(0.85);
+    expect(strikeChance("ordinary", "hit", 0)).toBe(0.85);
+    expect(strikeChance("stubborn", "shot near", 0)).toBe(0);
+    expect(strikeChance("stubborn", "second shot", 0)).toBe(0);
+    expect(strikeChance("stubborn", "hit", 0)).toBe(0.85);
+    for (const kind of MASTER_KINDS) {
+      expect(strikeChance(kind, "point blank", -0.2)).toBe(1);
+      expect(strikeChance(kind, "overhauled", -0.2)).toBe(1);
+    }
+    expect(strikeChance("ordinary", "shot near", 0.2)).toBeCloseTo(0.7);
+    expect(strikeChance("ordinary", "second shot", -0.2)).toBeCloseTo(0.65);
+    expect(strikeChance("ordinary", "second shot", 0.4)).toBe(1);
+  });
+
+  it("an ordinary master struck at by a shot falling near strikes about one time in two; a timid one always; a stubborn one never", () => {
+    const struck: Record<string, number> = { timid: 0, ordinary: 0, stubborn: 0 };
+    const trials = 100;
+    for (const kind of MASTER_KINDS) {
+      for (let i = 0; i < trials; i++) {
+        const w = createFirstCommand(1);
+        masterOf(w, "marie-jeanne", kind);
+        w.convoy!.dice = { "marie-jeanne": new Rng(i + 1) };
+        stepConvoy(w, [fell(w, "marie-jeanne", ACROSS_BOWS - 30)]);
+        if (cvOf(w, "marie-jeanne").state === "struck") struck[kind]!++;
+      }
+    }
+    expect(struck.timid).toBe(trials);
+    expect(struck.stubborn).toBe(0);
+    expect(struck.ordinary! / trials).toBeGreaterThan(0.35);
+    expect(struck.ordinary! / trials).toBeLessThan(0.65);
+  });
+
+  it("a shot near her that does not make her strike sets her running, and she counts it: the next is the second shot", () => {
+    const w = createFirstCommand(1);
+    masterOf(w, "marie-jeanne", "stubborn");
+    stepConvoy(w, [fell(w, "marie-jeanne")]);
+    expect(cvOf(w, "marie-jeanne").believes).toBe("enemy");
+    expect(cvOf(w, "marie-jeanne").state).toBe("running");
+    expect(cvOf(w, "marie-jeanne").shotsNear).toBe(1);
+    stepConvoy(w, [fell(w, "marie-jeanne"), fell(w, "marie-jeanne", -40), fell(w, "marie-jeanne", 60)]);
+    expect(cvOf(w, "marie-jeanne").state).toBe("struck"); // three in one fall: a broadside, point blank
+  });
+
+  it("the odds move: twenty more with the sloop plainly faster within a quarter mile; twenty less with an escort fighting within a mile, or the fog within half a mile", async () => {
+    const { strikeModifier } = await import("../../src/orders/convoy.ts");
+    const w = createFirstCommand(1);
+    const mj = ship(w, "marie-jeanne");
+    put(w, "marie-jeanne", 2 * CABLE); // inside a quarter mile (463 m)
+    mj.ship.u = 3 * KNOT;
+    ours(w).ship.u = 3 * KNOT;
+    expect(strikeModifier(w, mj)).toBe(0);
+    ours(w).ship.u = 5 * KNOT;
+    expect(strikeModifier(w, mj)).toBeCloseTo(0.2);
+    const brig = ship(w, "vigilante");
+    brig.ship.x = mj.ship.x + 0.5 * NAUTICAL_MILE;
+    brig.ship.y = mj.ship.y;
+    cvOf(w, "vigilante").believes = "enemy";
+    captainOf(brig)!.fighting = true;
+    expect(strikeModifier(w, mj)).toBeCloseTo(0);
+    w.convoy!.fog = { x: mj.ship.x, y: mj.ship.y + 0.4 * NAUTICAL_MILE };
+    expect(strikeModifier(w, mj)).toBeCloseTo(0); // one twenty less, for the escort or the fog
+  });
+
+  it("struck under French colours by a shot near her, a merchant leaves her colours down for ours", () => {
+    const w = createFirstCommand(1);
+    showColours(ours(w), "french");
+    masterOf(w, "marie-jeanne", "timid");
+    stepConvoy(w, [fell(w, "marie-jeanne")]);
+    expect(cvOf(w, "marie-jeanne").state).toBe("struck");
+    expect(colours(ship(w, "marie-jeanne"))).toBeNull();
+  });
 });

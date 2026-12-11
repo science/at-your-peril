@@ -8,6 +8,7 @@ import { describe, expect, it } from "vitest";
 import { CABLE, KNOT, NAUTICAL_MILE } from "../../src/core/units.ts";
 import { captainOf } from "../../src/orders/captain.ts";
 import { gunTarget, setGunTarget } from "../../src/orders/firing.ts";
+import { ensureGuns } from "../../src/orders/guns.ts";
 import { colours, showColours } from "../../src/orders/colours.ts";
 import {
   COLOURS_READ, convoyCount, LOOK_EVERY, parMet, POSSESSION, POSSESSION_TIME, SEEN_THROUGH, SEEN_THROUGH_MERCHANT, STRIKE_RANGE, stepConvoy,
@@ -32,6 +33,19 @@ function look(w: World, events: GameEvent[] = []): GameEvent[] {
   return stepConvoy(w, events);
 }
 const types = (es: GameEvent[]) => es.map((e) => e.type);
+/** Her master's character, set for the test. */
+const masterOf = (w: World, id: string, kind: "timid" | "ordinary" | "stubborn") => { cv(w, id).master = { kind, kept: 1 }; };
+/** Put a vessel `m` metres off on the sloop's starboard beam, where her starboard guns bear. */
+const abeam = (w: World, id: string, m: number) => place(w, id, ours(w).ship.heading + 90, m);
+/** Every gun of the sloop run out. */
+const runOutAll = (w: World) => { for (const g of Object.values(ensureGuns(ours(w)).state)) { g.stage = "run-out"; g.want = "run-out"; } };
+/** A merchant struck to the sloop under our colours: found out abeam within two cables, under our guns run out. */
+function struckToUs(w: World, id: string): void {
+  showColours(ours(w), "own");
+  runOutAll(w);
+  abeam(w, id, STRIKE_RANGE - 50);
+  look(w);
+}
 
 describe("the first command's world", () => {
   it("lays out six French vessels flying French colours: two escorts whose captains wait, and four merchants", () => {
@@ -79,6 +93,7 @@ describe("what the French believe of the sloop", () => {
   it("under French colours an escort's officers see through her only within three cables, a merchant's master within hail", () => {
     const w = createFirstCommand(1);
     showColours(ours(w), "french");
+    masterOf(w, "marie-jeanne", "ordinary"); // a stubborn master is not taken in by her build (merchant-masters.test.ts)
     place(w, "vigilante", 45, SEEN_THROUGH + 50);
     place(w, "marie-jeanne", 10, SEEN_THROUGH_MERCHANT + 50);
     look(w);
@@ -146,10 +161,11 @@ describe("the merchants", () => {
     expect(cv(w, "sainte-anne").state).toBe("gathering");
   });
 
-  it("found out within two cables a merchant strikes; further off she runs", () => {
+  it("found out within two cables under our guns, run out and bearing, a merchant strikes; further off she runs", () => {
     const w = createFirstCommand(1);
     showColours(ours(w), "own");
-    place(w, "marie-jeanne", 20, STRIKE_RANGE - 50);
+    runOutAll(w);
+    abeam(w, "marie-jeanne", STRIKE_RANGE - 50);
     place(w, "deux-freres", 70, STRIKE_RANGE + 3 * CABLE);
     const out = look(w);
     expect(cv(w, "marie-jeanne").state).toBe("struck");
@@ -158,19 +174,23 @@ describe("the merchants", () => {
     expect(types(out)).toEqual(expect.arrayContaining(["MerchantStruck", "MerchantRuns"]));
   });
 
-  it("a running merchant overhauled within two cables strikes", () => {
+  it("a running merchant overhauled within two cables, our guns bearing, strikes", () => {
     const w = createFirstCommand(1);
     showColours(ours(w), "own");
     place(w, "deux-freres", 70, STRIKE_RANGE + 3 * CABLE);
     look(w);
     expect(cv(w, "deux-freres").state).toBe("running");
-    place(w, "deux-freres", 70, STRIKE_RANGE - 50);
+    abeam(w, "deux-freres", STRIKE_RANGE - 50);
+    look(w);
+    expect(cv(w, "deux-freres").state).toBe("running"); // our guns housed
+    runOutAll(w);
     look(w);
     expect(cv(w, "deux-freres").state).toBe("struck");
   });
 
-  it("a shot of ours falling close by a merchant is a gun across her bows: she strikes", () => {
+  it("a shot of ours falling close by a merchant is a gun across her bows: a timid master strikes", () => {
     const w = createFirstCommand(1);
+    masterOf(w, "marie-jeanne", "timid");
     const v = vessel(w, "marie-jeanne").ship;
     const out = stepConvoy(w, [{ t: w.t, type: "ShotFell", significance: 0, data: { by: ours(w).id, x: v.x + 100, y: v.y } }]);
     expect(cv(w, "marie-jeanne").state).toBe("struck");
@@ -179,9 +199,7 @@ describe("the merchants", () => {
 
   it("struck, she is taken once the sloop has lain by her within a cable, the way off, for a minute", () => {
     const w = createFirstCommand(1);
-    showColours(ours(w), "own");
-    place(w, "marie-jeanne", 20, STRIKE_RANGE - 50);
-    look(w);
+    struckToUs(w, "marie-jeanne");
     place(w, "marie-jeanne", 20, POSSESSION - 20);
     ours(w).ship.u = 3 * KNOT; // too much way on to send a boat
     look(w);
@@ -199,9 +217,7 @@ describe("the merchants", () => {
 
   it("possession is taken only under our own colours (the user's UAT, 2026-12-10): she struck to a King's ship", () => {
     const w = createFirstCommand(1);
-    showColours(ours(w), "own");
-    place(w, "marie-jeanne", 20, STRIKE_RANGE - 50);
-    look(w);
+    struckToUs(w, "marie-jeanne");
     expect(cv(w, "marie-jeanne").state).toBe("struck");
     place(w, "marie-jeanne", 20, POSSESSION - 20);
     ours(w).ship.u = 0;
@@ -222,7 +238,9 @@ describe("the merchants", () => {
   it("a merchant striking to us under French colours: the first lieutenant asks to hoist our own before we take her", () => {
     const w = createFirstCommand(1);
     showColours(ours(w), "french");
-    place(w, "marie-jeanne", 20, SEEN_THROUGH_MERCHANT - 20);
+    masterOf(w, "marie-jeanne", "ordinary");
+    runOutAll(w);
+    abeam(w, "marie-jeanne", SEEN_THROUGH_MERCHANT - 20);
     const out = look(w);
     expect(cv(w, "marie-jeanne").state).toBe("struck");
     const asked = out.find((e) => e.type === "Inquiry");
@@ -234,8 +252,11 @@ describe("the merchants", () => {
   it("under our own colours, a merchant striking raises no question", () => {
     const w = createFirstCommand(1);
     showColours(ours(w), "own");
-    place(w, "marie-jeanne", 20, STRIKE_RANGE - 50);
-    expect(types(look(w))).not.toContain("Inquiry");
+    runOutAll(w);
+    abeam(w, "marie-jeanne", STRIKE_RANGE - 50);
+    const out = look(w);
+    expect(types(out)).toContain("MerchantStruck");
+    expect(types(out)).not.toContain("Inquiry");
   });
 });
 

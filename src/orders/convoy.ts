@@ -8,30 +8,33 @@
  * Belief, by coded rules: a French master takes the sloop for a friend until something shows her an
  * enemy. Her British colours read within COLOURS_READ; any gun she fires, heard within HEARD; or her
  * British build seen through at close range: SEEN_THROUGH under French colours, and further with none
- * shown. An escort that knows her an enemy beats to quarters and her captain fights (captain.ts). A
- * merchant that takes her for a friend and lies within COME_TO closes her; one that knows her an enemy
- * runs for the fog. Under her guns (within STRIKE_RANGE, or a shot falling within ACROSS_BOWS of her, or
- * struck) a merchant strikes. A struck merchant with the sloop within POSSESSION for POSSESSION_TIME is
- * taken: possession by boat is stood in by the sloop lying by her.
+ * shown. An escort that knows her an enemy beats to quarters and her captain fights (captain.ts).
+ *
+ * The merchants follow the-merchant-masters.md: each master gathers on the gun-brig, or comes to the
+ * sloop under French colours when she is nearer (MM2, MM3); sees through her by his character and his
+ * own dice (merchant-master.ts, MM4); gives the alarm, then strikes under her guns (within STRIKE_RANGE,
+ * run out and bearing) or runs for the fog, weighing each shot of hers that falls near him by the
+ * research's odds. A struck merchant with the sloop within POSSESSION for POSSESSION_TIME is taken:
+ * possession by boat is stood in by the sloop lying by her.
  */
 import { bearingTo, rangeTo } from "../core/relative.ts";
-import { norm180 } from "../core/angles.ts";
+import { Rng } from "../core/rng.ts";
 import { CABLE, KNOT, NAUTICAL_MILE } from "../core/units.ts";
 import { captainOf } from "./captain.ts";
 import { colours, falseColours, nationOf, showColours } from "./colours.ts";
 import { gunsOf, issuePowder } from "./guns.ts";
-import { ceaseFiring, setGunTarget } from "./firing.ts";
-import type { Master } from "./merchant-master.ts";
+import { bears, ceaseFiring, setGunTarget } from "./firing.ts";
+import { seesThrough, strikeChance, type Master, type StrikeCause } from "./merchant-master.ts";
 import { offerColoursToTakeHer } from "./officers.ts";
 import { issueOrder } from "./orders.ts";
 import { beatToQuarters } from "./quarters.ts";
 import type { GameEvent } from "./types.ts";
-import { ours, type Vessel, type World } from "./world.ts";
+import { ours, seedFor, type Vessel, type World } from "./world.ts";
 
 export const COLOURS_READ = 2 * NAUTICAL_MILE; // an ensign made out by glass in daylight (ESTIMATE)
 export const HEARD = 5 * NAUTICAL_MILE; // a gun heard over a quiet sea (ESTIMATE)
 export const SEEN_THROUGH = 3 * CABLE; // an escort's officers, under French colours: her British build and cut of sail (ESTIMATE)
-export const SEEN_THROUGH_MERCHANT = 1.5 * CABLE; // a merchant master sees it only within hail (ESTIMATE)
+export const SEEN_THROUGH_MERCHANT = 1.5 * CABLE; // a merchant master sees it only within hail (ESTIMATE): merchant-master.ts PLAIN_RANGE, for a master without one
 export const SEEN_THROUGH_NONE = 1 * NAUTICAL_MILE; // with no colours shown, a stranger is looked at harder (ESTIMATE)
 export const COME_TO = 2.5 * NAUTICAL_MILE; // a merchant taking her for a friend closes her for news and protection
 export const STRIKE_RANGE = 2 * CABLE;
@@ -42,8 +45,17 @@ export const POSSESSION_TIME = 60; // s lying by her: the boat away and five men
 export const POSSESSION_WAY = 2 * KNOT;
 export const ESCAPED = 9 * NAUTICAL_MILE; // beyond sight, among the fog banks
 export const LOOK_EVERY = 10; // s
-/** A friend lying within this of the wind's eye from her is to windward: she waits for him (deg). */
-export const UPWIND = 80;
+/** Musket shot: a hit inside it is point blank (about two hundred yards). */
+export const MUSKET_SHOT = 1 * CABLE;
+/** So many of her shot falling about a merchant at once is a broadside. */
+export const BROADSIDE_NEAR = 3;
+/** Plainly faster: the sloop's way more than hers by this, within a quarter mile (research: +20 to every figure). */
+export const PLAINLY_FASTER = 1 * KNOT;
+export const QUARTER_MILE = 0.25 * NAUTICAL_MILE;
+/** An escort fighting within a mile, or the fog within half a mile, gives him hope: twenty less to every figure. */
+export const ESCORT_HOPE = 1 * NAUTICAL_MILE;
+export const FOG_HOPE = 0.5 * NAUTICAL_MILE;
+const ODDS = 0.2;
 
 export type Belief = "friend" | "enemy";
 export type MerchantState = "lying-to" | "in-company" | "gathering" | "closing" | "running" | "struck" | "taken" | "escaped";
@@ -62,6 +74,10 @@ export interface ConvoyVessel {
   byUsSince?: number | null;
   /** Merchants: her master (the-merchant-masters.md, MM1). */
   master?: Master;
+  /** Merchants: when she gave the alarm, her ensign at the masthead and a musket fired (MM4). */
+  alarmAt?: number;
+  /** Merchants: how many of the sloop's shot have fallen about her or struck her (MM4). */
+  shotsNear?: number;
 }
 
 export interface Convoy {
@@ -77,6 +93,8 @@ export interface Convoy {
   ended: null | "all-done" | "fog";
   /** The master has remarked on the merchants coming to us (once a level; the-merchant-masters.md, MM3). */
   remarked?: boolean;
+  /** Each master's own dice, seeded from the world's state and her id, so his chances change nothing else (MM4). */
+  dice?: Record<string, Rng>;
 }
 
 export function createConvoy(vessels: ConvoyVessel[], fog: { x: number; y: number }, endsAt: number): Convoy {
@@ -109,7 +127,56 @@ function ev(w: World, type: string, significance: GameEvent["significance"], dat
   return { t: w.t, type, significance, data };
 }
 
-/** She learns the sloop is an enemy: an escort clears for action and fights; a merchant runs. */
+/** A master's own dice (as the umpires' are: rulings.ts). */
+function diceOf(w: World, cv: ConvoyVessel): Rng {
+  const c = w.convoy!;
+  c.dice ??= {};
+  return c.dice[cv.id] ??= new Rng(seedFor(w.rng, `${cv.id}:dice`));
+}
+
+/** A master with no character drawn (a convoy made by hand) is an ordinary one. */
+const masterOf = (cv: ConvoyVessel): Master => (cv.master ??= { kind: "ordinary", kept: 1 });
+
+/** Whether the sloop's guns are run out and bear on her, within two cables: she is overhauled (MM4). */
+function underOurGuns(w: World, v: Vessel): boolean {
+  const us = ours(w);
+  if (rangeTo(us.ship, v.ship) > STRIKE_RANGE) return false;
+  const st = gunsOf(us);
+  return (us.cls.armament ?? []).some((g) => st.state[g.id]?.stage === "run-out" && bears(us, g, v.ship));
+}
+
+/**
+ * Twenty points more to every figure of striking when the sloop is plainly faster and within a quarter
+ * mile; twenty less when an escort is fighting within a mile of her, or the fog is within half a mile
+ * (research, ESTIMATE).
+ */
+export function strikeModifier(w: World, v: Vessel): number {
+  const c = w.convoy!, us = ours(w);
+  let m = 0;
+  if (us.ship.u > v.ship.u + PLAINLY_FASTER && rangeTo(us.ship, v.ship) < QUARTER_MILE) m += ODDS;
+  const fighting = c.vessels.some((x) => {
+    const e = x.role === "escort" && x.believes === "enemy" ? vesselOf(w, x.id) : undefined;
+    return !!e && !e.rulings?.beaten && !!captainOf(e)?.fighting && rangeTo(e.ship, v.ship) <= ESCORT_HOPE;
+  });
+  if (fighting || rangeTo(v.ship, c.fog) <= FOG_HOPE) m -= ODDS;
+  return m;
+}
+
+/** Whether a merchant still has a choice to make: not struck, taken or escaped. */
+const free = (cv: ConvoyVessel) => cv.state !== "struck" && cv.state !== "taken" && cv.state !== "escaped";
+
+/** Her master weighs striking, for what has just happened: he strikes, or not, by his own dice. */
+function weighStriking(w: World, cv: ConvoyVessel, v: Vessel, cause: StrikeCause, why: string, out: GameEvent[]): boolean {
+  if (diceOf(w, cv).next() >= strikeChance(masterOf(cv).kind, cause, strikeModifier(w, v))) return false;
+  strike(w, cv, v, why, out);
+  return true;
+}
+
+/**
+ * She learns the sloop is an enemy: an escort clears for action and fights. A merchant's master gives
+ * the alarm first, his ensign at the masthead and a musket fired (MM4; the user's direction); then,
+ * overhauled under her guns, he strikes, and otherwise he runs.
+ */
 function knowEnemy(w: World, cv: ConvoyVessel, v: Vessel, why: string, out: GameEvent[]): void {
   if (cv.believes === "enemy") return;
   cv.believes = "enemy";
@@ -120,9 +187,10 @@ function knowEnemy(w: World, cv: ConvoyVessel, v: Vessel, why: string, out: Game
     const c = captainOf(v);
     if (c) c.fighting = true;
     out.push(ev(w, "EscortAlerted", 2, { vessel: v.id, name: v.ship.name, why }));
-  } else if (cv.state !== "struck" && cv.state !== "taken" && cv.state !== "escaped") {
-    // Found out under the sloop's guns, she strikes; further off, she runs.
-    if (rangeTo(ours(w).ship, v.ship) <= STRIKE_RANGE) return strike(w, cv, v, "under our guns", out);
+  } else if (free(cv)) {
+    cv.alarmAt = w.t;
+    out.push(ev(w, "MerchantAlarm", 0, { vessel: v.id, name: v.ship.name }));
+    if (underOurGuns(w, v)) return strike(w, cv, v, "under our guns", out);
     const was = cv.state;
     cv.state = "running";
     run(w, v);
@@ -196,18 +264,24 @@ export function stepConvoy(w: World, events: readonly GameEvent[]): GameEvent[] 
     c.firedUnderFalseColours = true;
     out.push(ev(w, "FiredUnderFalseColours", 3, {}));
   }
-  // Shot of ours that fell close by a merchant, or struck her: a gun across her bows.
-  const near = (v: Vessel) => events.some((e) => {
-    if (e.type === "ShotStruck") return e.data?.target === v.id && (e.data?.by ?? us.id) === us.id;
-    if (e.type !== "ShotFell" || (e.data?.by ?? us.id) !== us.id) return false;
-    return Math.hypot(Number(e.data!.x) - v.ship.x, Number(e.data!.y) - v.ship.y) <= ACROSS_BOWS;
-  });
+  // Shot of ours that fell close by a merchant, or struck her.
+  const ourShot = (e: GameEvent) => (e.data?.by ?? us.id) === us.id;
+  const hits = (v: Vessel) => events.filter((e) => e.type === "ShotStruck" && e.data?.target === v.id && ourShot(e)).length;
+  const misses = (v: Vessel) => events.filter((e) => e.type === "ShotFell" && ourShot(e) && Math.hypot(Number(e.data!.x) - v.ship.x, Number(e.data!.y) - v.ship.y) <= ACROSS_BOWS).length;
   for (const cv of c.vessels) {
     const v = vesselOf(w, cv.id);
     if (!v) continue;
     const range = rangeTo(us.ship, v.ship);
     if (fired && range <= HEARD) knowEnemy(w, cv, v, "a gun", out);
-    if (cv.role === "merchant" && cv.state !== "struck" && cv.state !== "taken" && cv.state !== "escaped" && near(v)) strike(w, cv, v, "fired on", out);
+    if (cv.role !== "merchant" || !free(cv)) continue;
+    const hit = hits(v), near = hit + misses(v);
+    if (!near) continue;
+    // Fired on, she knows the sloop an enemy; then her master weighs it (MM4).
+    knowEnemy(w, cv, v, "a gun", out);
+    if (!free(cv)) continue;
+    const cause: StrikeCause = near >= BROADSIDE_NEAR || (hit && range <= MUSKET_SHOT) ? "point blank" : hit ? "hit" : cv.shotsNear ? "second shot" : "shot near";
+    cv.shotsNear = (cv.shotsNear ?? 0) + near;
+    weighStriking(w, cv, v, cause, "fired on", out);
   }
   // An escort beaten: her colours come down, and our guns cease firing on her, at once (the umpires'
   // ruling stands in for real harm, G1). Firing on in a sham fight is stopped by the trial's end; here, by this.
@@ -232,7 +306,10 @@ export function stepConvoy(w: World, events: readonly GameEvent[]): GameEvent[] 
     const range = rangeTo(us.ship, v.ship);
     if (cv.believes === "friend") {
       if (british && range <= COLOURS_READ) knowEnemy(w, cv, v, "colours", out);
-      else if (range <= (flying === null ? SEEN_THROUGH_NONE : cv.role === "merchant" ? SEEN_THROUGH_MERCHANT : SEEN_THROUGH)) knowEnemy(w, cv, v, "seen through", out);
+      else if (cv.role === "merchant") {
+        // Her master, by his character and his own dice (MM4).
+        if (!british && seesThrough(w, masterOf(cv), range, diceOf(w, cv), LOOK_EVERY)) knowEnemy(w, cv, v, "seen through", out);
+      } else if (range <= (flying === null ? SEEN_THROUGH_NONE : SEEN_THROUGH)) knowEnemy(w, cv, v, "seen through", out);
     }
     if (cv.role === "escort" && cv.state !== "struck") continue;
     switch (cv.state) {
@@ -273,8 +350,8 @@ export function stepConvoy(w: World, events: readonly GameEvent[]): GameEvent[] 
       default:
         break;
     }
-    // Overhauled and under the sloop's guns, a merchant that knows her an enemy strikes.
-    if (cv.believes === "enemy" && (cv.state === "running" || cv.state === "closing" || cv.state === "lying-to" || cv.state === "in-company" || cv.state === "gathering") && range <= STRIKE_RANGE) strike(w, cv, v, "under our guns", out);
+    // Overhauled, under the sloop's guns run out and bearing, a merchant that knows her an enemy strikes.
+    if (cv.role === "merchant" && cv.believes === "enemy" && free(cv) && underOurGuns(w, v)) strike(w, cv, v, "under our guns", out);
   }
   const n = convoyCount(w);
   const merchantsDone = c.vessels.filter((x) => x.role === "merchant").every((x) => x.state === "taken" || x.state === "escaped");
