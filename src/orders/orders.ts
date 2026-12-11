@@ -38,6 +38,8 @@ import { runOut } from "./guns.ts";
 import { recallBoat } from "./boat-officer.ts";
 import { hookOnWhen } from "../crew/boats.ts";
 import type { Order, OrderSpec } from "./types.ts";
+import { manPumps, stopPumps } from "./water.ts";
+import { enforce } from "./rulings.ts";
 
 /**
  * Give an order to a ship: ours unless another is named. The captain's own sail orders and the
@@ -49,7 +51,7 @@ export function issueOrder(world: World, spec: OrderSpec, v: Vessel = ours(world
   const mine = isOurs(world, v);
   const env = envOf(world);
   // Getting her under way, any order of the captain's but the drum, the guns and the boat's falls takes the ship back from the master.
-  if (crew.underWay && spec.kind !== "quarters" && spec.kind !== "guns" && spec.kind !== "colours" && spec.kind !== "cease-fire" && spec.kind !== "hook-on" && spec.kind !== "recall-boat") crew.underWay = null;
+  if (crew.underWay && spec.kind !== "quarters" && spec.kind !== "guns" && spec.kind !== "colours" && spec.kind !== "cease-fire" && spec.kind !== "hook-on" && spec.kind !== "recall-boat" && spec.kind !== "pumps") crew.underWay = null;
   // One speed order after another (a speed of our own, or matching a vessel's): the master's sail work passes from the
   // one to the next, the sails as he has them spilled, and he judges the new speed at once (the-watch-on-vessels.md, V4).
   const carried = isSpeedOrder(spec) ? takeKeeper(world, v, spec) : null;
@@ -61,7 +63,7 @@ export function issueOrder(world: World, spec: OrderSpec, v: Vessel = ours(world
   // Any sail order ends a station (filling or shivering a sail by hand too): the sail is the captain's again. A helm
   // order ends one the master cons; laying aboard and heaving to end any, for they work the sails themselves. The
   // drum beating to quarters or the retreat leaves it be.
-  const endsStation = spec.kind !== "quarters" && spec.kind !== "guns" && spec.kind !== "colours" && spec.kind !== "cease-fire" && spec.kind !== "hook-on" && spec.kind !== "recall-boat" && spec.kind !== "back-sails" && (isSailOrder(spec) || crew.station?.conned || spec.kind === "lay-aboard" || spec.kind === "heave-to");
+  const endsStation = spec.kind !== "quarters" && spec.kind !== "guns" && spec.kind !== "colours" && spec.kind !== "cease-fire" && spec.kind !== "pumps" && spec.kind !== "hook-on" && spec.kind !== "recall-boat" && spec.kind !== "back-sails" && (isSailOrder(spec) || crew.station?.conned || spec.kind === "lay-aboard" || spec.kind === "heave-to");
   if (crew.station && endsStation) stopStation(world, v);
   // Laying her aboard, the sail is the master's: a sail order from the captain takes it back, and ends his work.
   if (crew.task?.kind === "alongside" && isSailOrder(spec)) stopAlongside(v);
@@ -116,6 +118,12 @@ export function issueOrder(world: World, spec: OrderSpec, v: Vessel = ours(world
   }
   if (spec.kind === "cease-fire") {
     ceaseFiring(world, v);
+    order.status = "completed";
+    return order;
+  }
+  if (spec.kind === "pumps") {
+    if (spec.stop) stopPumps(world, v); else manPumps(world, v, spec.men, spec.from);
+    enforce(world, v);
     order.status = "completed";
     return order;
   }
@@ -584,6 +592,7 @@ export function endsDefinitely(spec: OrderSpec): boolean {
     case "quarters":
     case "guns":
     case "cease-fire":
+    case "pumps":
     case "colours":
     case "hook-on":
     case "recall-boat":

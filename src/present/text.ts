@@ -601,7 +601,7 @@ export const FINDING_NAMES: Record<FindingKind, string> = {
   "board-done": "every exercise performed", "next-station": "the next station",
   "shaking-canvas": "canvas shaking itself to pieces", "flogging-in-gear": "canvas flogging in its gear",
   "coming-up-hard": "coming up on her too fast", "to-quarters": "beating to quarters", "stand-down": "beating the retreat",
-  "run-out": "running out the guns", "allowance-fired": "the shot allowed fired", "false-colours": "firing under false colours", "rake-coming": "being raked", "heel-against": "the heel against the guns",
+  "run-out": "running out the guns", "allowance-fired": "the shot allowed fired", "false-colours": "firing under false colours", "pumps-wanted": "men wanted at the pumps", "rake-coming": "being raked", "heel-against": "the heel against the guns",
   "signal-unread": "a signal he cannot read", "signals-blind": "lying where her signals cannot be read",
   "recall-unanswered": "the recall unanswered",
   "will-miss-stays": "a tack she will not stay through", "in-irons": "lying in irons",
@@ -684,6 +684,7 @@ function asks(p: OrderSpec | null | undefined, f: Record<string, string>, role: 
     case "quarters": return q(p.beat === "to" ? "Shall I beat to quarters" : "Shall I beat the retreat");
     case "guns": return [`Shall I run out the ${p.side} guns?`, `Shall I run out the ${p.side} guns?`];
     case "cease-fire": return ["Shall I cease firing?", "Shall I cease firing?"];
+    case "pumps": { const ask = f.whom === "the watch" ? "Shall I turn the watch to the pumps?" : `Shall I send him ${f.whom ?? "the after guns' crews"}?`; return [ask, ask]; }
     case "colours": return p.then ? ["Shall I hoist our own colours first?", "Shall I hoist our own colours first?"] : ["Shall I hoist them?", "Shall I hoist them?"];
     case "hook-on": return ["Shall I wait until the way is off her?", "Shall I wait until the way is off her?"];
     case "recall-boat": { const ask = f.hail === "yes" ? "Shall I hail her alongside?" : "Shall I make her recall?"; return [ask, ask]; }
@@ -799,6 +800,8 @@ export function inquiryWords(q: Pick<Inquiry, "kind" | "facts"> & { proposal?: O
       if (f.struck) return end(`${f.struck} has struck to us, sir. We must show our own colours before we take possession of her.`);
       if (f.alarm) return `That's the alarm given, sir: ${f.alarm} is telling the convoy what we are. Our French colours will deceive nobody now. Shall I hoist our own?`;
       return end(`We're under ${f.colours ?? "false"} colours, sir. To fire under them is a ruse no court will pardon.`);
+    case "pumps-wanted":
+      return end(`The carpenter's asking for men at the pumps${f.again ? " again" : ""}, sir: ${f.well} in the well and gaining.`);
     case "allowance-fired":
       return end(`That's the ${countWords(Number(f.shot))} shot allowed fired, sir: no more will be counted.`);
     case "stand-down":

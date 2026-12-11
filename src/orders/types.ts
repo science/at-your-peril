@@ -94,6 +94,11 @@ export type OrderSpec =
    */
   | { kind: "cease-fire" }
   /**
+   * Men to the pumps, or the pumps secured (orders/water.ts), done at once alongside the orders in force:
+   * the first lieutenant's offer when the carpenter asks for men (real-damage.md, step 4b).
+   */
+  | { kind: "pumps"; men?: number; from?: "guns" | "trimmers"; stop?: true }
+  /**
    * Show these colours, done at once (orders/colours.ts), and then fire as ordered: the first lieutenant's
    * offer when the captain orders fire under false colours (the-first-command.md, "False colours").
    */

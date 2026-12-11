@@ -147,6 +147,17 @@ reading in feet and inches, gaining, holding or falling since his last sounding.
 plain phrasings (fixture group `ask-well`). Jev: a verb `sound_well` ("have the well sounded, ask how much
 water is in our hold or whether she is making water"). The model: a kind `sound-well`.
 
+### The pumps (real damage, step 4b, 2026-12-11)
+
+Intent `{ kind: "pumps"; men?: number; from?: "guns" | "trimmers"; stop?: true }`, an order on deck answered
+by the first lieutenant (`src/cli/deck.ts`, `manPumps` in `src/orders/water.ts`): men to the pumps, so many
+or enough to work them all, from the after guns' crews or the sail trimmers (the watch when not at
+quarters); or the pumps secured. The lexicon reads the plain phrasings (fixture groups `pumps-man`,
+`pumps-men`, `pumps-trimmers`, `pumps-guns`, `pumps-stop`). Jev: a verb `man_pumps` ("send men to work the
+pumps, so many or from a station named, or secure them and send the men back"), the number and station
+read from the words by decide.ts. The model: a kind `pumps` with `men`, `from` and `stop`. Listed in
+`WAITING_FOR_RERECORD` in `test/command/coverage.test.ts` until the run.
+
 ## Done
 
 (none yet)

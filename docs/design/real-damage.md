@@ -1,7 +1,7 @@
 # Real damage
 
 **Status:** approved (2026-12-10): the user agreed every proposal in the questions, and directed the
-pumps (section 4, "The pumps"). Steps 0 to 4 are built (2026-12-11; "As built" at the end). It
+pumps (section 4, "The pumps"). Steps 0 to 4b are built (2026-12-11; "As built" at the end). It
 takes up the first command's G1 (real harm) and G3 (water in the hull) (`the-first-command.md`,
 section G), and adds what the user asked for: a toggle, and damage that takes time to be known.
 
@@ -322,6 +322,29 @@ with how long since the last report.
   every `SOUND_S` (600 s) from the first hole, the carpenter's report gaining, holding or falling; "sound the
   well" (`ask` about `well`, `wellAnswer`) at any time; `status` gives the last sounding.
 - Disabled at `DISABLED_FEET` (6 feet): `beatenWhy` "water", so an enemy strikes; our ship is never beaten.
-- Not yet: the pumps (step 4b), so what comes in stays in. The first lieutenant does not yet say further
-  firing is needless; the enemy strikes, and the guns cease as for any vessel struck.
+- The first lieutenant does not yet say further firing is needless; the enemy strikes, and the guns cease
+  as for any vessel struck.
+
+### Step 4b, the pumps (2026-12-11)
+
+- `src/orders/water.ts`. `pumpsOf(cls)` by her complement (ESTIMATE): 150 or more, two chain and two hand
+  pumps; 40 or more, two chain pumps; less, one hand pump. A chain pump needs 2 men, gives the *Seaford*
+  trial's rate with 4 (83 tons an hour) and takes at most 8 (100, ESTIMATE); a hand pump 1 to 2 men, 10 to 15
+  tons. All sustained at 0.65 of the trial rate (the men relieved). `share` mans each pump to its least in
+  turn, then adds men one by one.
+- The pumping station is `Rulings.pumps.from`: the men taken, by the quarter bill's group. `manPumps` takes
+  them from the gun crews aftmost first (gun numbers rise from the bow), or the sail trimmers; not at
+  quarters, from "watch", which thins nothing. `enforce()` (rulings.ts) subtracts them from the groups as it
+  does men out of action: a gun crew under half cannot work its gun (`crewPace`), fewer trimmers slow the
+  sail work (`crew.hands`). `stopPumps` sends them back.
+- `stepWater` subtracts the pumps' rate from the inflow, down to a dry well.
+- The carpenter presses: each sounding records its gain and how many soundings in a row have gained more
+  than `GAINING` (3 inches). The first lieutenant's finding `pumps-wanted` (lieutenant.ts, `pumpsChecks`)
+  is raised at such a sounding while the pumps are not fully manned; each sounding is its own matter, so he
+  asks again ("again") at the next. Its proposal is the order spec `pumps` (from the guns); yes answers with
+  the men sent and any guns left without a crew.
+- The order on deck `pumps` (`men`, `from`, `stop`), read by the lexicon ("man the pumps", "put ten men on
+  the pumps", "send the waisters to the pumps", "secure the pumps"); Jev's verb and the model's kind wait in
+  the re-record queue (`WAITING_FOR_RERECORD`).
+- Not yet: the enemy's pumps (step 6, with her captain's decisions); the men tiring; a pump wounded by shot.
 

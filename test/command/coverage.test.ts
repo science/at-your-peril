@@ -18,14 +18,14 @@ const NO_JEV_VERB = new Set<IntentKind>(["shift-sail" /* named make_sail: the st
  * paid re-record: a new verb or kind changes the key of every recorded answer, so they are added together
  * just before the run. Each must be in the queue; empty the set as the run is made.
  */
-const WAITING_FOR_RERECORD = new Set<IntentKind>(["colours"]);
+const WAITING_FOR_RERECORD = new Set<IntentKind>(["colours", "pumps"]);
 
 const KINDS: Record<IntentKind, true> = {
   steer: true, "full-and-by": true, tack: true, wear: true, "heave-to": true, "make-sail": true, "carry-sail": true, "shift-sail": true,
   "handle-sail": true, "beat-to": true, "sail-course": true, round: true, "make-for": true, "bring-to": true, "lay-aboard": true,
   "keep-station": true, "keep-speed": true, "match-course": true, belay: true, ask: true, "under-way": true,
   quarters: true, guns: true, load: true, fire: true, aim: true, "cease-fire": true, grapple: true, "cast-off": true, boarders: true,
-  hoist: true, boat: true, signal: true, "make-of": true, "trim-sail": true, colours: true,
+  hoist: true, boat: true, signal: true, "make-of": true, "trim-sail": true, colours: true, pumps: true,
 };
 
 const corpus = loadCorpus();

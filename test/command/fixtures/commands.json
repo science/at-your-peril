@@ -3543,6 +3543,107 @@
       "model": []
     },
     {
+      "id": "pumps-man",
+      "section": "deck",
+      "status": "active",
+      "canonical": "man the pumps",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "pumps"
+        }
+      },
+      "lexicon": [
+        "man the pumps",
+        "rig the pumps",
+        "hands to the pumps",
+        "set the pumps going",
+        "pump her out"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "pumps-men",
+      "section": "deck",
+      "status": "active",
+      "canonical": "put ten men on the pumps",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "pumps",
+          "men": 10
+        }
+      },
+      "lexicon": [
+        "put ten men on the pumps",
+        "send 10 men to the pumps",
+        "man the pumps with ten men",
+        "put ten hands on the pumps"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "pumps-trimmers",
+      "section": "deck",
+      "status": "active",
+      "canonical": "send the waisters to the pumps",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "pumps",
+          "from": "trimmers"
+        }
+      },
+      "lexicon": [
+        "send the waisters to the pumps",
+        "put the sail trimmers on the pumps"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "pumps-guns",
+      "section": "deck",
+      "status": "active",
+      "canonical": "send the after guns' crews to the pumps",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "pumps",
+          "from": "guns"
+        }
+      },
+      "lexicon": [
+        "send the after guns' crews to the pumps",
+        "put the gun crews on the pumps"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "pumps-stop",
+      "section": "deck",
+      "status": "active",
+      "canonical": "secure the pumps",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "pumps",
+          "stop": true
+        }
+      },
+      "lexicon": [
+        "secure the pumps",
+        "stop pumping",
+        "belay the pumps",
+        "send the pumpers back to their guns"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
       "id": "aim-hull",
       "section": "deck",
       "status": "active",

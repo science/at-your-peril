@@ -14,6 +14,7 @@
  * minute of game time, unless she is still where his last one put her (it is then kept up to three
  * minutes). All of this reads only the world, so it is the same at any rate of time and in a replay.
  */
+import { fullPumpCrew, menAtPumps, SOUND_S, wellDepth } from "./water.ts";
 import { compassName, norm180, norm360, POINT } from "../core/angles.ts";
 import { toKnots } from "../core/units.ts";
 import type { OrderSpec, GameEvent } from "./types.ts";
@@ -23,7 +24,7 @@ import type { Seen } from "./officers.ts";
 import { issueOrder } from "./orders.ts";
 import { reckon, type Forecast } from "./reckoning.ts";
 import { cloneWorld, meantVessels, type World, ours } from "./world.ts";
-import { clearedForAction, enemyInSight, engaged } from "./quarters.ts";
+import { atQuarters, clearedForAction, enemyInSight, engaged } from "./quarters.ts";
 import { enemyOf } from "./gun-reports.ts";
 import { gunsOf } from "./guns.ts";
 import { shotAllowed } from "./firing.ts";
@@ -109,7 +110,7 @@ export function lieutenantChecks(world: World, events: GameEvent[]): Seen[] {
   const out: Seen[] = [];
   const time = timeAtRisk(world);
   if (time) out.push(time);
-  out.push(...boardChecks(world), ...quartersChecks(world));
+  out.push(...boardChecks(world), ...quartersChecks(world), ...pumpsChecks(world));
   if (masterConning(world)) { l.reckoning = null; l.danger = null; l.progress = null; return out; }
   const next = nextWaypoint(world);
   // His reckoning, when there is something in the sea she could reach within it.
@@ -214,6 +215,23 @@ function quartersChecks(world: World): Seen[] {
   return [...fight, noticed("stand-down", { facts: quarry ? { taken: quarry.name } : {}, matter: String(q.since), proposal: { kind: "quarters", beat: "retreat" } })];
 }
 const TO_QUARTERS_GRACE = 60; // s
+
+/**
+ * The carpenter presses for men (real-damage.md, step 4b; the user, 2026-12-10): at a sounding that finds
+ * the well gaining by more than GAINING, with the pumps not fully manned, the first lieutenant puts it to
+ * the captain; again at each sounding while it keeps rising. The men stay where they are until he says yes.
+ */
+function pumpsChecks(world: World): Seen[] {
+  const me = ours(world), s = me.rulings?.sounded;
+  if (world.damage !== "real" || !s || !s.rising || world.t - s.t >= SOUND_S) return [];
+  if (menAtPumps(me) >= fullPumpCrew(me.cls)) return [];
+  return [noticed("pumps-wanted", {
+    due: world.t,
+    facts: { well: wellDepth(s.feet), whom: atQuarters(world) ? "the after guns' crews" : "the watch", ...(s.rising > 1 ? { again: "yes" } : {}) },
+    matter: String(s.t),
+    proposal: { kind: "pumps", from: "guns" },
+  })];
+}
 
 /**
  * At the mark, the last shot allowed fired (the user's UAT, 2026-12-10): no shot after it is counted. He

@@ -110,6 +110,30 @@ function readStall(said: string): DeckIntent | null {
   return null;
 }
 
+/**
+ * The pumps (real-damage.md, step 4b): "man the pumps", "put ten men on the pumps", "send the waisters to
+ * the pumps", "secure the pumps". The rest of the ways a captain may say it are Jev's and the model's.
+ */
+const PUMP_STOP = /^(?:secure|belay|stop|avast|ease) (?:pumps|pumping)$|^stop pumping$|^(?:send )?(?:pumpers|men at pumps|pump crews?|pumps crews?) back to (?:their )?(?:guns|quarters|stations)$|^(?:men|hands) (?:from|off) pumps$/;
+const PUMP_MAN = /^(?:man|rig|work|start|ply) pumps$|^(?:hands|men|all hands) to pumps$|^(?:set|get) pumps going$|^pump (?:her|ship) out$|^start pumping$|^keep pumps going$/;
+const PUMP_FROM = (w: string): "guns" | "trimmers" | null | undefined =>
+  !w ? undefined : /\b(?:waisters|trimmers|sail trimmers|afterguard|topmen)\b/.test(w) ? "trimmers" : /\bguns?'?\b|gun crews?|crews?/.test(w) ? "guns" : null;
+const PUMP_WORDS = ["pumps", "pumping", "pumpers", "pump", "waisters", "trimmers", "afterguard", "topmen", "crews", "rig", "ply", "man", "men", "hands", "secure", "avast"];
+
+function readPumps(said: string): DeckIntent | null {
+  if (!/\bpump/.test(said)) return null;
+  if (PUMP_STOP.test(said)) return { kind: "pumps", stop: true };
+  if (PUMP_MAN.test(said)) return { kind: "pumps" };
+  const m = said.match(/^(?:man pumps with|put|send|set|turn) (.+?) (?:on|to|at|into) pumps(?: from (.+))?$/) ?? said.match(/^man pumps with (.+?)(?: from (.+))?$/);
+  if (!m) return null;
+  const who = m[1]!, n = who.match(/^(\d+) (?:more )?(?:men|hands)(?: from (.+))?$/);
+  const from = PUMP_FROM(n?.[1] !== undefined ? (n[2] ?? m[2] ?? "") : m[2] ? m[2] : who);
+  if (from === null) return null;
+  if (n) return { kind: "pumps", men: Number(n[1]), ...(from ? { from } : {}) };
+  if (!from) return null;
+  return { kind: "pumps", from };
+}
+
 /** "Spill the sails", and the other ways of saying it (the rest of the words after the verb). */
 const EVERY_SAIL = ["sails", "everything", "all", "all sails", "every sail", "her"];
 
@@ -453,6 +477,8 @@ export function readDeck(text: string, ctx: ParseContext): DeckIntent | null {
   if (RETREAT_WORDS.includes(said)) return { kind: "quarters", beat: "retreat" };
   const stall = readStall(said);
   if (stall) return stall;
+  const pumps = readPumps(said);
+  if (pumps) return pumps;
   if (ANSWER_WORDS.includes(said)) return { kind: "signal", what: "answer" };
   if (REPEAT_WORDS.includes(said)) return { kind: "signal", what: "repeat" };
   const flag = readColours(said);
@@ -573,6 +599,6 @@ export function deckLexiconWords(): string[] {
     ["shiver", "spill", "fill", "back", "topsail", "yards", "sail", "cast", "loose", "run", "out", "secure", "house", "guns", "battery", "load", "reload",
       "fire", "broadside", "aim", "as", "they", "bear", "bears", "great", "fresh", "powder", "charges", "draw", "open", "commence", "firing"],
     // The possession and warning-shot frames are patterns, not lists: their words (UAT, 2026-12-11: "posession" was not mended).
-    ["possession", "possess", "prize", "crew", "warning", "shot", "across", "bows", "ahead"]];
+    ["possession", "possess", "prize", "crew", "warning", "shot", "across", "bows", "ahead"], PUMP_WORDS];
   return lists.flat().flatMap((p) => p.split(" ")).filter((w) => /^[a-z]+$/.test(w));
 }

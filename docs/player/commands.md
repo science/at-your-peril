@@ -987,8 +987,8 @@ only once the way is off you; she then lies by her prize until you signal her to
   fire at the Vigilante as they bear      names the vessel the guns are laid on
   status                                  the colours, the prizes, the daylight left
 Guns hold fire for a friend in the line (ours: our boats and prizes; theirs: any French vessel).
-Real damage: no umpires. Officers report harm when they would know it (deck at once, the carpenter
-in minutes); how many men have we lost? (rough in action, the surgeon after); sound the well.
+Real damage: officers report harm when they would know it. Ask how many men have we lost?, sound
+the well; man the pumps (or put ten men on the pumps, send the waisters to them); secure the pumps.
 
 Under French colours, ordered to fire, the first lieutenant asks to hoist your own first: yes
 hoists them and fires; no fires under the French colours. To fire under false colours is

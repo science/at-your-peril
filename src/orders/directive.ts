@@ -140,10 +140,12 @@ export type DeckIntent =
    * Hoist colours (the-first-command.md, F): a nation's, our own, or haul a nation's down ("none").
    * Hauling down our own colours is surrender, and is no order read here.
    */
-  | { kind: "colours"; show: ColoursOrder };
+  | { kind: "colours"; show: ColoursOrder }
+  /** Men to the pumps (real-damage.md, step 4b): so many, or enough to work them all; from the guns or the sail trimmers; or secure them. */
+  | { kind: "pumps"; men?: number; from?: "guns" | "trimmers"; stop?: true };
 
 export type DeckKind = DeckIntent["kind"];
-export const DECK_KINDS: readonly DeckKind[] = ["quarters", "guns", "load", "fire", "aim", "cease-fire", "grapple", "cast-off", "boarders", "hoist", "boat", "signal", "make-of", "trim-sail", "colours"];
+export const DECK_KINDS: readonly DeckKind[] = ["quarters", "guns", "load", "fire", "aim", "cease-fire", "grapple", "cast-off", "boarders", "hoist", "boat", "signal", "make-of", "trim-sail", "colours", "pumps"];
 export const isDeckIntent = (i: Intent): i is DeckIntent => (DECK_KINDS as readonly string[]).includes(i.kind);
 
 export type IntentKind = Intent["kind"];

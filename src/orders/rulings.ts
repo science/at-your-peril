@@ -191,7 +191,9 @@ export interface Rulings {
   told?: { t: number; items: Finding[] }[];
   /** Real damage: the holes she has taken (water.ts), and the well's last sounding. */
   holes?: Hole[];
-  sounded?: { t: number; feet: number };
+  sounded?: { t: number; feet: number; gain?: number; rising?: number };
+  /** The men at the pumps (water.ts, manPumps), by the quarter bill's group they were taken from ("watch": none). */
+  pumps?: { from: Record<string, number>; last?: import("./water.ts").ManPumps };
 }
 
 export function rulingsOf(v: Vessel): Rulings {
@@ -493,7 +495,7 @@ export function enforce(world: World, v: Vessel): void {
   if (v.cls.armament?.length) {
     const st = ensureGuns(v);
     for (const g of bill.groups) if (g.kind === "gun-crew") {
-      const out = r.out[g.id] ?? 0;
+      const out = (r.out[g.id] ?? 0) + (r.pumps?.from[g.id] ?? 0);
       if (out > 0) (st.men ??= {})[g.id] = Math.max(0, g.men - out);
       else if (st.men) delete st.men[g.id];
     }
@@ -502,7 +504,7 @@ export function enforce(world: World, v: Vessel): void {
       if (s) s.dismounted = true;
     }
   }
-  const trimmers = bill.groups.find((g) => g.id === "sail-trimmers")?.men ?? 0, outT = r.out["sail-trimmers"] ?? 0;
+  const trimmers = bill.groups.find((g) => g.id === "sail-trimmers")?.men ?? 0, outT = (r.out["sail-trimmers"] ?? 0) + (r.pumps?.from["sail-trimmers"] ?? 0);
   if (outT > 0 && trimmers > 0) v.ship.crew.hands = Math.max(0.1, (trimmers - outT) / trimmers);
   else delete v.ship.crew.hands;
   const fouled = Object.fromEntries(r.cut.map((c) => [c.group, true])) as Partial<Record<TrimGroupId, boolean>>;

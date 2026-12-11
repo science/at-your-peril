@@ -19,7 +19,9 @@ import { Rng } from "../core/rng.ts";
 import type { GunSide } from "../ship/guns.ts";
 import type { ShipClass } from "../ship/types.ts";
 import { seedFor, type GameEvent, type Vessel, type World } from "./world.ts";
-import type { Ruling, Rulings } from "./rulings.ts";
+import { rulingsOf, type Ruling, type Rulings } from "./rulings.ts";
+import { atQuarters } from "./quarters.ts";
+import { quarterBill } from "../crew/quarter-bill.ts";
 
 /** Found by the carpenter on his rounds of the wings: shot holes, a wounded mast (s; 2 to 5 minutes a hole, ESTIMATE: damage-reports.md, section 2). */
 export const CARPENTER_S = 180;
@@ -33,6 +35,8 @@ const PLUGGED = 0.1;
 const FIBRES = 0.5;
 /** The well sounded this often in action (s; 10 to 15 minutes, ESTIMATE). */
 export const SOUND_S = 600;
+/** Gaining by more than this between soundings (feet; three inches, ESTIMATE), the carpenter wants men at the pumps. */
+export const GAINING = 0.25;
 /** What the well reads dry (feet: fifteen inches, the routine limit; Masefield). */
 export const DRY_FEET = 1.25;
 /** With this much in the hold she is disabled (feet; the Peacock had six when she went down). */
@@ -76,10 +80,15 @@ export const wellFeet = (v: Vessel): number => DRY_FEET + (v.ship.water ?? 0) / 
 const WORDS = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"];
 const word = (n: number) => WORDS[n] ?? String(n);
 
+/** "three feet six inches": the well's depth in words. */
+export function wellDepth(feet: number): string {
+  const inches = Math.round(feet * 12), ft = Math.floor(inches / 12), inch = inches % 12;
+  return `${word(ft)} ${ft === 1 ? "foot" : "feet"}${inch ? ` ${word(inch)} ${inch === 1 ? "inch" : "inches"}` : ""}`;
+}
+
 /** The carpenter's report of the well: "Three feet six inches in the well, sir, and gaining." */
 export function wellWords(before: number, now: number): string {
-  const inches = Math.round(now * 12), ft = Math.floor(inches / 12), inch = inches % 12;
-  const depth = `${word(ft)} ${ft === 1 ? "foot" : "feet"}${inch ? ` ${word(inch)} ${inch === 1 ? "inch" : "inches"}` : ""}`;
+  const depth = wellDepth(now);
   const trend = now > before + 1 / 12 ? "gaining" : now < before - 1 / 12 ? "falling" : "holding steady";
   return `${depth.charAt(0).toUpperCase()}${depth.slice(1)} in the well, sir, and ${trend}.`;
 }
@@ -106,12 +115,15 @@ export function stepWater(world: World, v: Vessel, dt: number): GameEvent[] {
     if (h.plugged === undefined && !h.unreachable && world.t >= h.at + CARPENTER_S + PLUG_S - 1e-9) h.plugged = world.t;
     tph += inflowTph(h.d, holeDepth(h, v.ship.heel, v.cls.hull.beam)) * (h.plugged !== undefined ? PLUGGED : 1);
   }
-  v.ship.water = (v.ship.water ?? 0) + (tph * 1000 / 3600) * dt;
+  // The pumps take it out again, as far as a dry well.
+  tph -= pumpingTph(v.cls, menAtPumps(v));
+  v.ship.water = Math.max(0, (v.ship.water ?? 0) + (tph * 1000 / 3600) * dt);
   // The well, sounded every SOUND_S from the first hole.
   const due = (r.sounded?.t ?? r.holes[0]!.at) + SOUND_S;
   if (world.t + 1e-9 < due) return [];
   const before = r.sounded?.feet ?? DRY_FEET, now = wellFeet(v);
-  r.sounded = { t: world.t, feet: now };
+  const gain = now - before, rising = gain > GAINING ? (r.sounded?.rising ?? 0) + 1 : 0;
+  r.sounded = { t: world.t, feet: now, gain, rising };
   return [{ t: world.t, type: "DamageReported", significance: now > before + 1 / 12 ? 2 : 1, data: { on: v.id, name: v.ship.name, by: "carpenter", items: [{ what: "well", before, feet: now }] } }];
 }
 
@@ -126,5 +138,135 @@ export function wellAnswer(world: World, v: Vessel = world.ships[0]!): string[] 
   const before = r?.sounded?.feet ?? DRY_FEET;
   if (r) r.sounded = { t: world.t, feet: now };
   return [`Carpenter: ${wellWords(before, now)}`];
+}
+
+// ---- The pumps (real-damage.md, step 4b; damage-reports.md, section 3) ----
+
+/**
+ * A pump: a chain pump, "universally used in the navy", worked by winch handles; or a common hand pump.
+ * `least`: the men it needs to work at all; `full`: the men for the trial's output; `most`: as many as can
+ * get at its handles.
+ */
+export interface Pump { kind: "chain" | "hand"; least: number; full: number; most: number }
+
+const CHAIN: Pump = { kind: "chain", least: 2, full: 4, most: 8 };
+const HAND: Pump = { kind: "hand", least: 1, full: 2, most: 2 };
+/** Tons an hour by men at the pump: the Seaford trial's Cole pump, 65 with two men and 83 with four (Falconer); eight on two handles, 100 (ESTIMATE); a hand pump 10 and 15 (ESTIMATE). */
+const RATES: Record<Pump["kind"], [number, number][]> = {
+  chain: [[2, 65], [4, 83], [8, 100]],
+  hand: [[1, 10], [2, 15]],
+};
+/** Kept up for an hour, with the men relieved, a pump gives about two thirds of its trial rate (ESTIMATE). */
+const SUSTAINED = 0.65;
+
+/** Her pumps (ESTIMATE, weakly sourced): a frigate two chain and two hand pumps; a sloop or brig two chain pumps; a small craft one hand pump. */
+export function pumpsOf(cls: ShipClass): Pump[] {
+  if (cls.complement >= 150) return [CHAIN, CHAIN, HAND, HAND];
+  if (cls.complement >= 40) return [CHAIN, CHAIN];
+  return [HAND];
+}
+
+/** Tons an hour from one pump with this many men at it. */
+export function pumpTph(p: Pump, men: number): number {
+  const pts = RATES[p.kind], n = Math.min(men, p.most);
+  if (n < p.least) return 0;
+  for (let i = 1; i < pts.length; i++) {
+    const [m0, r0] = pts[i - 1]!, [m1, r1] = pts[i]!;
+    if (n <= m1) return (r0 + ((r1 - r0) * (Math.max(n, m0) - m0)) / (m1 - m0)) * SUSTAINED;
+  }
+  return pts[pts.length - 1]![1] * SUSTAINED;
+}
+
+/** The men at each of her pumps: each manned to its least in turn, then the rest shared out one by one up to each one's most. */
+function share(pumps: Pump[], men: number): number[] {
+  const at = pumps.map(() => 0);
+  let left = men;
+  for (let i = 0; i < pumps.length && left >= pumps[i]!.least; i++) { at[i] = pumps[i]!.least; left -= pumps[i]!.least; }
+  for (let more = true; left > 0 && more;) {
+    more = false;
+    for (let i = 0; i < pumps.length && left > 0; i++) {
+      if (at[i] === 0 || at[i]! >= pumps[i]!.most) continue;
+      at[i]! += 1;
+      left -= 1;
+      more = true;
+    }
+  }
+  return at;
+}
+
+/** Tons an hour her pumps take out with this many men at them. */
+export function pumpingTph(cls: ShipClass, men: number): number {
+  const pumps = pumpsOf(cls);
+  return share(pumps, men).reduce((t, m, i) => t + pumpTph(pumps[i]!, m), 0);
+}
+
+/** The men to work every pump at its trial rate ("man the pumps"), and as many as can work them. */
+export const fullPumpCrew = (cls: ShipClass) => pumpsOf(cls).reduce((n, p) => n + p.full, 0);
+const mostPumpCrew = (cls: ShipClass) => pumpsOf(cls).reduce((n, p) => n + p.most, 0);
+
+/** The men at her pumps now. */
+export const menAtPumps = (v: Vessel): number => Object.values(v.rulings?.pumps?.from ?? {}).reduce((n, x) => n + x, 0);
+
+export type PumpsFrom = "guns" | "trimmers" | "watch";
+export type ManPumps = { ok: true; men: number; from: PumpsFrom; silenced: number } | { ok: false; why: "manned" | "no men" };
+
+/**
+ * Men to the pumps by the captain's order (the user: the men stay at the guns until the captain orders
+ * otherwise): `men` of them, or enough to work every pump at its trial rate; at quarters from the gun
+ * crews, the aftmost first ("the after guns' crews"), or from the sail trimmers; not at quarters, the
+ * watch, and nothing else is changed. The quarter bill's groups are thinned by enforce() (rulings.ts).
+ */
+export function manPumps(world: World, v: Vessel, men?: number, from: "guns" | "trimmers" = "guns"): ManPumps {
+  const r = rulingsOf(v), have = menAtPumps(v);
+  const want = Math.min(men ?? fullPumpCrew(v.cls) - have, mostPumpCrew(v.cls) - have);
+  if (want <= 0) return r.pumps ? (r.pumps.last = { ok: false, why: "manned" }) : { ok: false, why: "manned" };
+  const p = (r.pumps ??= { from: {} });
+  if (!atQuarters(world, v)) {
+    p.from.watch = (p.from.watch ?? 0) + want;
+    return (p.last = { ok: true, men: want, from: "watch", silenced: 0 });
+  }
+  const bill = quarterBill(v.cls);
+  const left = (id: string, size: number) => size - (r.out[id] ?? 0) - (p.from[id] ?? 0);
+  const groups = from === "trimmers"
+    ? bill.groups.filter((g) => g.kind === "sail-trimmers")
+    : bill.groups.filter((g) => g.kind === "gun-crew").sort((a, b) => aftOf(v.cls, b) - aftOf(v.cls, a));
+  let need = want;
+  for (const g of groups) {
+    const take = Math.min(need, Math.max(0, left(g.id, g.men)));
+    if (take > 0) { p.from[g.id] = (p.from[g.id] ?? 0) + take; need -= take; }
+    if (need === 0) break;
+  }
+  const got = want - need;
+  if (!got) return (p.last = { ok: false, why: "no men" });
+  const silenced = from === "guns" ? groups.filter((g) => (p.from[g.id] ?? 0) > 0 && left(g.id, g.men) < Math.ceil(g.men / 2)).length : 0;
+  return (p.last = { ok: true, men: got, from, silenced });
+}
+
+/** A gun crew's place along her deck: its aftmost gun's number (they rise from the bow). */
+const aftOf = (cls: ShipClass, g: { guns?: string[] }) => Math.max(...(g.guns ?? []).map((id) => cls.armament?.find((x) => x.id === id)?.number ?? 0));
+
+/** "Secure the pumps": the men go back to their stations; how many there were. */
+export function stopPumps(_world: World, v: Vessel): number {
+  // (the men go back as enforce() next restores the groups)
+  const n = menAtPumps(v);
+  if (v.rulings?.pumps) delete v.rulings.pumps;
+  return n;
+}
+
+const cap = (x: string) => x.charAt(0).toUpperCase() + x.slice(1);
+const menWords = (n: number) => `${word(n)} ${n === 1 ? "man" : "men"}`;
+
+/** The first lieutenant's answer to men sent to the pumps. */
+export function pumpsWords(r: ManPumps): string {
+  if (!r.ok) return r.why === "manned" ? "The pumps are fully manned, sir: no more men can get at the handles." : "There's nobody left to take, sir.";
+  if (r.from === "watch") return `${cap(menWords(r.men))} of the watch to the pumps, aye aye, sir.`;
+  if (r.from === "trimmers") return `${cap(menWords(r.men))} to the pumps, aye aye, sir, from the sail trimmers. She'll be slower in stays and at the braces.`;
+  const left = r.silenced === 0 ? "" : r.silenced === 1 ? " That leaves the aftermost gun a side without a crew." : ` That leaves the ${word(r.silenced)} aftermost guns a side without crews.`;
+  return `${cap(menWords(r.men))} to the pumps, aye aye, sir, from the after guns' crews.${left}`;
+}
+
+/** "Secure the pumps": the answer, the men back at their stations. */
+export function stopPumpsWords(n: number): string {
+  return n ? "Secure the pumps, aye aye, sir: the men back to their quarters." : "There's nobody at the pumps, sir.";
 }
 

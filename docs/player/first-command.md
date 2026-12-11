@@ -162,7 +162,17 @@ officer whose matter it is, when he would know it:
   sounds the well every ten minutes in action: "Two feet three inches in the well, sir, and gaining."
   Fifteen inches is a dry ship. The water's weight makes her slower and slower on her helm. Ask
   "sound the well" (or "how much water is in the hold?") at any time. An enemy with six feet in her
-  hold is disabled, and strikes. The pumps are not yet built: what comes in stays in.
+  hold is disabled, and strikes.
+- **The pumps.** The sloop has two chain pumps. A chain pump needs two men to work at all; four
+  give its full rate, and up to eight can get at its handles. Kept going for an hour, two pumps with
+  four men each take out about 108 tons, enough for about three open shot holes a foot under. The men
+  stay at their quarters until you order otherwise. When a sounding finds the water gaining, the
+  carpenter asks for men, and the first lieutenant puts it to you: "The carpenter's asking for men at
+  the pumps, sir: two feet three inches in the well and gaining. Shall I send him the after guns'
+  crews?" He asks again at each sounding while it keeps rising. Yes sends eight men from the aftmost
+  guns' crews, and a gun whose crew falls below half cannot be worked. You may also say "man the
+  pumps", "put ten men on the pumps", "send the waisters to the pumps" (the sail trimmers: her sail
+  work is slower) or "secure the pumps". Not at quarters, the watch pumps and nothing else changes.
 - `status` lists the damage reported so far (never what nobody has told you) and how long since the
   last report.
 - Of the enemy you hear nothing of the kind. You see what you see of her.
@@ -229,6 +239,6 @@ with the Admiral's answer. Par is both escorts beaten and one merchant taken.
 - **Men away.** The ten men of the boat and her prize crews are not yet missed at the guns.
 - `status` ends with the count: prizes taken, vessels struck and not yet boarded, escorts
   struck, and the time until the evening fog.
-- **Damage** is being built (`docs/design/real-damage.md`): the pumps are not yet manned, and the
-  French do not yet strike by their own decision.
+- **Damage** is being built (`docs/design/real-damage.md`): the French do not yet man their pumps,
+  see our damage, or strike by their own decision.
 - The seed changes the wind and the escorts' characters, but not where the French lie.

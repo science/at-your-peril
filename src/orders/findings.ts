@@ -82,6 +82,9 @@ export const FINDINGS = {
   // The first lieutenant's, when the captain orders fire under false colours (the-first-command.md, "False
   // colours"): our own colours first? Told no, he fires as ordered.
   "false-colours": { role: "first-lieutenant", nature: "objective", about: "quarters", closedBy: "cause" },
+  // The first lieutenant's, for the carpenter (real-damage.md, step 4b): the well gaining at a sounding and
+  // the pumps not fully manned. Each sounding is a matter of its own, so he asks again at the next.
+  "pumps-wanted": { role: "first-lieutenant", nature: "harm", about: "quarters", closedBy: "cause" },
   // The master's, in a fight (gunnery.md, section 8; D10): the ship we fight will rake us, or rakes us
   // now; and her heel keeps the guns of the side engaged from reaching her.
   "rake-coming": { role: "master", nature: "danger", about: "quarters", closedBy: "cause" },

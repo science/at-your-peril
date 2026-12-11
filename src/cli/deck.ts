@@ -5,6 +5,8 @@
  * order in force. The order parser reads them (src/command/deck-lexicon.ts and the tiers above, as
  * every order is: every-order-understood.md, O3); this file carries them out and answers.
  */
+import { enforce } from "../orders/rulings.ts";
+import { manPumps, pumpsWords, stopPumps, stopPumpsWords } from "../orders/water.ts";
 import { reckonedOf } from "../orders/dead-reckoning.ts";
 import { colours, NATION_NAMES, nationOf, showColours, type ColoursOrder, type Nation } from "../orders/colours.ts";
 import { abackNeeds, back, fillAll, SHIVER_GROUPS, shiver, spill, stop, type BackGroup, type ShiverGroup } from "../orders/deck.ts";
@@ -442,6 +444,13 @@ function deckAnswer(world: World, order: DeckIntent): string[] {
     return answer(askRepeat(world), "Ask her to repeat it, aye aye, sir: the interrogative, at the mizzen.", REPEAT_SAYS);
   }
   if (order.kind === "colours") return [coloursAnswer(world, order.show)];
+  if (order.kind === "pumps") {
+    const me = ours(world);
+    if (order.stop) { const n = stopPumps(world, me); enforce(world, me); return [stopPumpsWords(n)]; }
+    const r = manPumps(world, me, order.men, order.from);
+    enforce(world, me);
+    return [pumpsWords(r)];
+  }
   return trimAnswer(world, order);
 }
 
