@@ -85,6 +85,7 @@ describe("what the French believe of the sloop", () => {
   it("British colours beyond two miles are not made out", () => {
     const w = createFirstCommand(1);
     showColours(ours(w), "own");
+    for (const id of ["marie-jeanne", "deux-freres"]) place(w, id, 270, 3 * NAUTICAL_MILE); // nor their alarm (MM5)
     place(w, "vigilante", 45, COLOURS_READ + CABLE);
     look(w);
     expect(cv(w, "vigilante").believes).toBe("friend");

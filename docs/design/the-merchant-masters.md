@@ -232,6 +232,22 @@ Each step is built test-first and lands on its own.
     French colours believing us French, and strikes when our colours go up with the guns run out. The
     Deux Frères (ordinary) sees through us at about 08:30 and runs. The demo's Furet fight now starts
     later and takes two hours, not one (MM7 sets the demo again).
+- **MM5** (2026-12-10): `passTheAlarm`, `alarmReaches` and `tellAlarm` in `src/orders/convoy.ts`;
+  `offerColoursOnAlarm` in `src/orders/officers.ts`.
+  - The musket is heard within a mile (`ALARM_HEARD`, an ESTIMATE) at the look it is fired; the
+    ensign flies from 30 s after (`ALARM_UP`) until she strikes, and is made out within the two miles
+    an ensign is (`COLOURS_READ`) through any fog between (`clearEquivalent`).
+  - Any French vessel that has an alarm knows the sloop for the enemy: an escort clears for action
+    ("She has seen the convoy's alarm"); a merchant gives the alarm herself, so it runs down the
+    convoy, one look (10 s) a step when heard and 30 s when seen. A stubborn master runs for it too:
+    he holds out against what he sees of her, not against his own convoy's alarm.
+  - Our masthead reports each alarm once ("Deck there! ..."), in its place among the reports. Under
+    French colours the first lieutenant offers our own, once a level; not if he is already asking
+    for them because a merchant has struck.
+  - In the level at seed 1, the Deux Frères sees through us at 08:35 and her alarm reaches the
+    escorts by 08:43. Laid on the Marie-Jeanne's beam with the guns run out, the sloop has her strike
+    when the alarm comes. The escorts are about two miles off then, and in this light air the gun-brig
+    is not beaten until 10:00; the demo allows each escort fight 150 minutes.
 
 The escorts covering the convoy (the summons plan's step 1b) follows MM6, because covering means
 little until merchants come to the escorts for cover. Two things from the research go with it:

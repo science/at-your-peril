@@ -360,12 +360,13 @@ function eventWords(e: GameEvent, world: World): string | null {
       ? `That's the last of the powder served out, sir: ${countWords(Number(d.inGuns))} guns have a round in them still.`
       : `The powder's all gone, sir: the gunner has no more ${d.blank ? "blank" : "filled"} cartridges.`;
     case "EscortAlerted": {
-      const why = d.why === "colours" ? "She has made out our colours." : d.why === "a gun" ? "She heard our guns." : "She has seen what we are.";
+      const why = d.why === "colours" ? "She has made out our colours." : d.why === "a gun" ? "She heard our guns." : d.why === "the alarm" ? "She has seen the convoy's alarm." : "She has seen what we are.";
       return `${d.name} has hoisted her colours and is clearing for action, sir. ${why}`;
     }
     case "MerchantCloses": return `${d.name} has made sail and is standing towards us, sir. She takes us for a friend.`;
     case "MerchantsComeToUs": return "Look at 'em come about, sir, like ducklings to the old duck. They'll find they've mistook their mother, and the Pelicans will make 'em welcome.";
-    case "MerchantRuns": return `${d.name} has made all sail and is running, sir.${d.why === "seen through" ? " She has seen what we are." : d.why === "colours" ? " She has made out our colours." : ""}`;
+    case "MerchantRuns": return `${d.name} has made all sail and is running, sir.${d.why === "seen through" ? " She has seen what we are." : d.why === "colours" ? " She has made out our colours." : d.why === "the alarm" ? " She has the alarm." : ""}`;
+    case "MerchantAlarmSeen": return `Deck there! ${d.name} has a flag at her masthead, and she's fired a musket!`;
     case "MerchantEscaped": return `We've lost ${d.name}, sir: she's away into the fog.`;
     case "MerchantStruck": return d.unowned ? null : `${d.name} has struck, sir! Lie by her, within a cable and the way off, and I'll send a boat to take possession.`;
     case "PrizeTaken": return `${d.name} is ours, sir: the prize crew is aboard her.`;
@@ -781,6 +782,7 @@ export function inquiryWords(q: Pick<Inquiry, "kind" | "facts"> & { proposal?: O
       return end("The guns are not run out, sir.");
     case "false-colours":
       if (f.struck) return end(`${f.struck} has struck to us, sir. We must show our own colours before we take possession of her.`);
+      if (f.alarm) return `That's the alarm given, sir: ${f.alarm} is telling the convoy what we are. Our French colours will deceive nobody now. Shall I hoist our own?`;
       return end(`We're under ${f.colours ?? "false"} colours, sir. To fire under them is a ruse no court will pardon.`);
     case "allowance-fired":
       return end(`That's the ${countWords(Number(f.shot))} shot allowed fired, sir: no more will be counted.`);

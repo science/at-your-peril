@@ -54,7 +54,13 @@ fly decide most of it (the orders are in [Signals](signals.md#colours)):
 
 An escort that knows you an enemy hoists her colours, clears for action and fights, commanded
 by the same coded captain as HMS *Circe* in the sham fight. A merchant's master who finds you
-out gives the alarm first: his ensign at the masthead and a musket fired. Then he runs for the
+out gives the alarm first: his ensign at the masthead and a musket fired. The musket is heard a
+mile off and the ensign made out at two, as any ensign is, less in fog. Every French vessel that
+has the alarm knows you for the enemy: an escort clears for action, and a merchant gives the
+alarm herself, so it runs down the convoy to the escorts. Your masthead reports each alarm it
+sees ("Deck there! Deux Frères has a flag at her masthead, and she's fired a musket!"), and under
+French colours the first lieutenant offers, once, to hoist your own, since the French ones will
+deceive nobody now. Then the master who found you out runs for the
 fog bank to the east-north-east under all she can carry, unless she is already under your guns:
 within two cables, your guns run out and bearing on her. Then he strikes.
 

@@ -25,7 +25,8 @@ import { colours, falseColours, nationOf, showColours } from "./colours.ts";
 import { gunsOf, issuePowder } from "./guns.ts";
 import { bears, ceaseFiring, setGunTarget } from "./firing.ts";
 import { seesThrough, strikeChance, type Master, type StrikeCause } from "./merchant-master.ts";
-import { offerColoursToTakeHer } from "./officers.ts";
+import { offerColoursOnAlarm, offerColoursToTakeHer } from "./officers.ts";
+import { clearEquivalent, vesselTarget } from "./clarity.ts";
 import { issueOrder } from "./orders.ts";
 import { beatToQuarters } from "./quarters.ts";
 import type { GameEvent } from "./types.ts";
@@ -56,6 +57,10 @@ export const QUARTER_MILE = 0.25 * NAUTICAL_MILE;
 export const ESCORT_HOPE = 1 * NAUTICAL_MILE;
 export const FOG_HOPE = 0.5 * NAUTICAL_MILE;
 const ODDS = 0.2;
+/** A musket or swivel fired as the alarm is heard this far over a quiet sea (ESTIMATE; a great gun is HEARD). */
+export const ALARM_HEARD = 1 * NAUTICAL_MILE;
+/** The ensign is bent on and run up to the masthead in this long, and flies from then until she strikes (s). */
+export const ALARM_UP = 30;
 
 export type Belief = "friend" | "enemy";
 export type MerchantState = "lying-to" | "in-company" | "gathering" | "closing" | "running" | "struck" | "taken" | "escaped";
@@ -78,6 +83,8 @@ export interface ConvoyVessel {
   alarmAt?: number;
   /** Merchants: how many of the sloop's shot have fallen about her or struck her (MM4). */
   shotsNear?: number;
+  /** Merchants: our masthead has reported her alarm (MM5). */
+  alarmTold?: boolean;
 }
 
 export interface Convoy {
@@ -95,6 +102,8 @@ export interface Convoy {
   remarked?: boolean;
   /** Each master's own dice, seeded from the world's state and her id, so his chances change nothing else (MM4). */
   dice?: Record<string, Rng>;
+  /** The first lieutenant has offered our colours on seeing the alarm (once a level; MM5). */
+  alarmOffered?: boolean;
 }
 
 export function createConvoy(vessels: ConvoyVessel[], fog: { x: number; y: number }, endsAt: number): Convoy {
@@ -162,6 +171,58 @@ export function strikeModifier(w: World, v: Vessel): number {
   return m;
 }
 
+/**
+ * Whether `viewer` has the alarm `cv` gave (MM5): the musket heard within ALARM_HEARD at the look it was
+ * fired, or the ensign at her masthead made out, as an ensign is, within COLOURS_READ through any fog
+ * between them, from ALARM_UP after it was made until she strikes.
+ */
+function alarmReaches(w: World, cv: ConvoyVessel, maker: Vessel, viewer: Vessel): boolean {
+  if (cv.alarmAt === undefined || maker === viewer) return false;
+  if (w.t - cv.alarmAt <= LOOK_EVERY + 1e-9 && rangeTo(maker.ship, viewer.ship) <= ALARM_HEARD) return true;
+  return w.t + 1e-9 >= cv.alarmAt + ALARM_UP && free(cv) && clearEquivalent(w, viewer, vesselTarget(maker)) <= COLOURS_READ;
+}
+
+/** The first alarm of the convoy's that reaches this vessel, if any. */
+function alarmFor(w: World, viewer: Vessel): ConvoyVessel | undefined {
+  return w.convoy!.vessels.find((x) => {
+    const maker = x.alarmAt !== undefined ? vesselOf(w, x.id) : undefined;
+    return !!maker && alarmReaches(w, x, maker, viewer);
+  });
+}
+
+/**
+ * The alarm passed on (MM5): a French vessel that has it knows the sloop for the enemy (she is the only
+ * stranger in sight), and a merchant gives the alarm herself, so that it runs down the convoy. Our
+ * masthead reports each alarm it has; under French colours the first lieutenant draws the conclusion
+ * once and offers to hoist our own.
+ */
+function passTheAlarm(w: World, out: GameEvent[]): void {
+  const c = w.convoy!, us = ours(w);
+  for (const cv of c.vessels) {
+    const v = vesselOf(w, cv.id);
+    if (!v || cv.believes !== "friend" || (cv.role === "merchant" && !free(cv)) || (cv.role === "escort" && v.rulings?.beaten)) continue;
+    if (alarmFor(w, v)) knowEnemy(w, cv, v, "the alarm", out);
+  }
+  for (const cv of c.vessels) {
+    const v = cv.alarmAt !== undefined ? vesselOf(w, cv.id) : undefined;
+    if (v) tellAlarm(w, cv, v, out);
+  }
+  const told = c.vessels.find((x) => x.alarmTold);
+  if (!told || c.alarmOffered || colours(us) !== "french") return;
+  c.alarmOffered = true;
+  // A merchant struck to us has the first lieutenant asking for our colours already: once is enough.
+  if (w.officers.inquiry?.kind === "false-colours") return;
+  const asked = offerColoursOnAlarm(w, vesselOf(w, told.id)!.ship.name);
+  if (asked) out.push(asked);
+}
+
+/** Our masthead reports her alarm, once, when it reaches us. */
+function tellAlarm(w: World, cv: ConvoyVessel, v: Vessel, out: GameEvent[]): void {
+  if (cv.alarmTold || !alarmReaches(w, cv, v, ours(w))) return;
+  cv.alarmTold = true;
+  out.push(ev(w, "MerchantAlarmSeen", 1, { vessel: v.id, name: v.ship.name }));
+}
+
 /** Whether a merchant still has a choice to make: not struck, taken or escaped. */
 const free = (cv: ConvoyVessel) => cv.state !== "struck" && cv.state !== "taken" && cv.state !== "escaped";
 
@@ -190,6 +251,7 @@ function knowEnemy(w: World, cv: ConvoyVessel, v: Vessel, why: string, out: Game
   } else if (free(cv)) {
     cv.alarmAt = w.t;
     out.push(ev(w, "MerchantAlarm", 0, { vessel: v.id, name: v.ship.name }));
+    tellAlarm(w, cv, v, out);
     if (underOurGuns(w, v)) return strike(w, cv, v, "under our guns", out);
     const was = cv.state;
     cv.state = "running";
@@ -353,6 +415,7 @@ export function stepConvoy(w: World, events: readonly GameEvent[]): GameEvent[] 
     // Overhauled, under the sloop's guns run out and bearing, a merchant that knows her an enemy strikes.
     if (cv.role === "merchant" && cv.believes === "enemy" && free(cv) && underOurGuns(w, v)) strike(w, cv, v, "under our guns", out);
   }
+  passTheAlarm(w, out);
   const n = convoyCount(w);
   const merchantsDone = c.vessels.filter((x) => x.role === "merchant").every((x) => x.state === "taken" || x.state === "escaped");
   if (n.escortsBeaten === n.escorts && merchantsDone) c.ended = "all-done";

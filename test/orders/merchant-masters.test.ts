@@ -11,7 +11,8 @@ import { createFirstCommand } from "../../src/exercise/first-command.ts";
 import { belief, DOUBT_RANGE, drawMaster, MASTER_KINDS, PLAIN_RANGE, strikeChance, type MasterKind } from "../../src/orders/merchant-master.ts";
 import { snapshot } from "../../src/inspect/frame.ts";
 import { colours, showColours } from "../../src/orders/colours.ts";
-import { ACROSS_BOWS, LOOK_EVERY, STRIKE_RANGE, stepConvoy } from "../../src/orders/convoy.ts";
+import { ACROSS_BOWS, ALARM_HEARD, ALARM_UP, COLOURS_READ, LOOK_EVERY, STRIKE_RANGE, stepConvoy } from "../../src/orders/convoy.ts";
+import { describeEvent } from "../../src/present/text.ts";
 import { ensureGuns } from "../../src/orders/guns.ts";
 import { captainOf } from "../../src/orders/captain.ts";
 import { CABLE, KNOT, NAUTICAL_MILE } from "../../src/core/units.ts";
@@ -243,5 +244,84 @@ describe("found out: the alarm, then strike or run (MM4)", () => {
     stepConvoy(w, [fell(w, "marie-jeanne")]);
     expect(cvOf(w, "marie-jeanne").state).toBe("struck");
     expect(colours(ship(w, "marie-jeanne"))).toBeNull();
+  });
+});
+
+describe("the alarm heard and seen (MM5)", () => {
+  const cvOf = (w: World, id: string) => w.convoy!.vessels.find((x) => x.id === id)!;
+  const ship = (w: World, id: string) => w.ships.find((x) => x.id === id)!;
+  /** Put vessel `id` `m` metres from vessel `from` on bearing `deg`. */
+  const near = (w: World, id: string, from: string, deg: number, m: number) => {
+    const a = ship(w, from).ship, v = ship(w, id).ship, r = (deg * Math.PI) / 180;
+    v.x = a.x + Math.sin(r) * m;
+    v.y = a.y + Math.cos(r) * m;
+  };
+  const look = (w: World) => { w.convoy!.nextLook = w.t; return stepConvoy(w, []); };
+  /**
+   * Marie-Jeanne finds us out under French colours, within hail of us, so that she alone does: she
+   * gives the alarm. The rest are taken far from us, where only her alarm can reach them.
+   */
+  function alarmed(): World {
+    const w = createFirstCommand(1);
+    showColours(ours(w), "french");
+    for (const v of w.ships.slice(1)) v.ship.x += 40 * 1852;
+    cvOf(w, "marie-jeanne").master = { kind: "ordinary", kept: 1 };
+    const mj = ship(w, "marie-jeanne").ship, us = ours(w).ship;
+    mj.x = us.x + CABLE;
+    mj.y = us.y;
+    return w;
+  }
+
+  it("a merchant within a mile hears the musket at once, knows us an enemy and gives the alarm herself; one further off sees the ensign only once it flies, within two miles", () => {
+    const w = alarmed();
+    // Each far enough from the others that only Marie-Jeanne's alarm reaches her.
+    near(w, "deux-freres", "marie-jeanne", 90, ALARM_HEARD - CABLE);
+    near(w, "sainte-anne", "marie-jeanne", 0, COLOURS_READ - CABLE);
+    near(w, "jeune-adele", "marie-jeanne", 180, COLOURS_READ + CABLE);
+    look(w);
+    expect(cvOf(w, "marie-jeanne").alarmAt).toBe(w.t);
+    look(w);
+    expect(cvOf(w, "deux-freres").believes).toBe("enemy");
+    expect(cvOf(w, "deux-freres").alarmAt).toBeDefined();
+    expect(cvOf(w, "sainte-anne").believes).toBe("friend");
+    w.t += ALARM_UP;
+    look(w);
+    expect(cvOf(w, "sainte-anne").believes).toBe("enemy");
+    expect(cvOf(w, "jeune-adele").believes).toBe("friend");
+  });
+
+  it("an escort that sees the alarm clears for action, and the officer of the watch says why", () => {
+    const w = alarmed();
+    near(w, "vigilante", "marie-jeanne", 60, 1.5 * NAUTICAL_MILE);
+    look(w);
+    w.t += ALARM_UP;
+    const out = look(w);
+    expect(cvOf(w, "vigilante").believes).toBe("enemy");
+    expect(captainOf(ship(w, "vigilante"))?.fighting).toBe(true);
+    const told = out.find((e) => e.type === "EscortAlerted")!;
+    expect(told.data?.why).toBe("the alarm");
+    expect(describeEvent(told, w)).toBe("Officer of the watch: Vigilante has hoisted her colours and is clearing for action, sir. She has seen the convoy's alarm.");
+  });
+
+  it("our masthead reports each merchant's alarm once", () => {
+    const w = alarmed();
+    const first = look(w);
+    const seen = first.filter((e) => e.type === "MerchantAlarmSeen");
+    expect(seen).toHaveLength(1);
+    expect(describeEvent(seen[0]!, w)).toBe("Lookout: Deck there! Marie-Jeanne has a flag at her masthead, and she's fired a musket!");
+    w.t += ALARM_UP;
+    expect(look(w).filter((e) => e.type === "MerchantAlarmSeen")).toHaveLength(0);
+  });
+
+  it("under French colours, the first lieutenant draws the conclusion and offers to hoist our own, once", () => {
+    const w = alarmed();
+    const out = look(w);
+    const asked = out.find((e) => e.type === "Inquiry");
+    expect(asked?.data).toMatchObject({ kind: "false-colours", facts: { alarm: "Marie-Jeanne" }, proposal: { kind: "colours", show: "own" } });
+    expect(describeEvent(asked!, w)).toBe("First lieutenant: That's the alarm given, sir: Marie-Jeanne is telling the convoy what we are. Our French colours will deceive nobody now. Shall I hoist our own?");
+    cvOf(w, "deux-freres").alarmAt = w.t;
+    near(w, "deux-freres", "marie-jeanne", 0, CABLE);
+    w.officers.inquiry = null;
+    expect(look(w).filter((e) => e.type === "Inquiry")).toHaveLength(0);
   });
 });

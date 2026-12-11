@@ -30,19 +30,20 @@ describe("the first command, played", () => {
     expect(say(s, "what do you make of the Vigilante?")).toMatch(/Vigilante bears NE/);
   });
 
-  it("the ruse: under French colours Marie-Jeanne comes to the sloop; her master is stubborn and takes us for French until our colours go up, when, under our guns, she strikes and is taken", () => {
+  it("the ruse: under French colours Marie-Jeanne comes to the sloop; laid on her beam with the guns run out, she strikes when the alarm is given, and is taken under our colours", () => {
     const { s } = play();
     expect(say(s, "hoist French colours")).toContain("French colours, aye aye, sir.");
     say(s, "beat to quarters");
     expect(say(s, "close the Marie-Jeanne")).toContain("Close Marie-Jeanne to a cable");
-    expect(say(s, "next 45")).toContain("Closed to a cable of Marie-Jeanne, sir.");
-    expect(s.clock.world.convoy!.vessels.find((x) => x.id === "marie-jeanne")!.believes).toBe("friend");
+    say(s, "next 20");
     say(s, "run out the guns");
-    say(s, "next 1");
-    expect(say(s, "hoist our colours")).toContain("Our colours, aye aye, sir.");
-    const out = say(s, "next 5");
-    expect(out).toContain("Marie-Jeanne has struck, sir!");
-    expect(out).toContain("Marie-Jeanne is ours, sir");
+    say(s, "keep station on the Marie-Jeanne's larboard beam, half a cable off");
+    // At seed 1 the Deux Frères comes within hail and sees through us: her alarm runs to the Marie-Jeanne, under our guns.
+    const out = say(s, "next 20");
+    expect(out).toContain("Lookout: Deck there! Deux Frères has a flag at her masthead, and she's fired a musket!");
+    expect(out).toContain("Marie-Jeanne has struck to us, sir. We must show our own colours before we take possession of her. Shall I hoist them?");
+    expect(say(s, "yes")).toContain("Hoist our colours! Aye aye, sir.");
+    expect(say(s, "next 20")).toContain("Marie-Jeanne is ours, sir");
     expect(say(s, "status")).toMatch(/The convoy: one prize taken; 0 of 2 escorts struck; \d h \d+ min until the evening fog\./);
   });
 
@@ -79,6 +80,20 @@ describe("the first command, played", () => {
     const said = execute(s, "wait 1").join("\n");
     expect(said).toContain("Deux Frères has struck to us, sir. We must show our own colours before we take possession of her. Shall I hoist them?");
     expect(execute(s, "yes").join("\n")).toContain("First lieutenant: Hoist our colours! Aye aye, sir.");
+    expect(colours(ours(w))).toBe("british");
+  });
+
+  it("a merchant gives the alarm under our French colours: the masthead reports it, and yes to the first lieutenant hoists our own", () => {
+    const r = startLevel("first-command", { seed: 1, autoPause: "off", station: null, save: null, replay: null });
+    if ("error" in r) throw new Error(r.error);
+    const s = r.session, w = s.clock.world, us = ours(w).ship, df = w.ships.find((v) => v.id === "deux-freres")!.ship;
+    execute(s, "hoist French colours");
+    df.x = us.x - 150; // within hail, astern of the beam: our guns housed, she runs (her master is ordinary at seed 1)
+    df.y = us.y - 150;
+    const said = execute(s, "wait 1").join("\n");
+    expect(said).toContain("Lookout: Deck there! Deux Frères has a flag at her masthead, and she's fired a musket!");
+    expect(said).toContain("First lieutenant: That's the alarm given, sir: Deux Frères is telling the convoy what we are. Our French colours will deceive nobody now. Shall I hoist our own?");
+    expect(execute(s, "yes").join("\n")).toContain("Hoist our colours! Aye aye, sir.");
     expect(colours(ours(w))).toBe("british");
   });
 

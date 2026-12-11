@@ -911,6 +911,8 @@ What the French make of you (help colours for the orders):
     stubborn master never. A merchant nearer you than the gun-brig comes to you, to sail astern
     of you; the rest gather on the gun-brig.
   - A gun fired is heard five miles off, under any colours.
+  - A merchant who finds you out gives the alarm (an ensign at her masthead, a musket): heard a
+    mile off, seen two. Whoever has it knows you, and a merchant passes it on.
   - An escort that knows you clears for action and fights. A merchant gives the alarm, then runs
     for the fog to the east-north-east, unless she is under your guns (within two cables, run
     out and bearing), when she strikes.

@@ -346,7 +346,7 @@ export function stepOfficers(world: World, events: GameEvent[], tel: Telemetry, 
   // A question whose cause has gone (the captain saw to it himself) is dropped unasked-for.
   if (o.inquiry && !o.inquiry.orders && !o.inquiry.offered && !o.findings.some((f) => f.kind === o.inquiry!.kind)) o.inquiry = null;
   if (o.inquiry?.offered && o.inquiry.kind === "to-quarters" && ours(world).quarters) o.inquiry = null; // the drum has beaten
-  if (o.inquiry?.offered && o.inquiry.kind === "false-colours" && o.inquiry.facts.struck && colours(ours(world)) === nationOf(ours(world))) o.inquiry = null; // ours hoisted by order
+  if (o.inquiry?.offered && o.inquiry.kind === "false-colours" && (o.inquiry.facts.struck || o.inquiry.facts.alarm) && colours(ours(world)) === nationOf(ours(world))) o.inquiry = null; // ours hoisted by order
   if (o.inquiry?.offered && o.inquiry.kind === "run-out" && o.inquiry.proposal.kind === "guns" && wantedOut(ours(world), o.inquiry.proposal.side)) o.inquiry = null; // run out by order
   if (o.inquiry?.kind === "way-on-for-boat" && wayNoMatter(world)) o.inquiry = null; // heaving to, the way off her, or the boat on her rope
   if (o.inquiry?.kind === "hook-on-with-way" && !waitingToHookOn(world)) o.inquiry = null; // hooked on, or the hoisting given up
@@ -574,6 +574,19 @@ export function offerColoursToTakeHer(world: World, name: string): GameEvent | n
   const o = world.officers;
   if (!o.enabled) return null;
   const his = ofKind("false-colours"), facts = { struck: name };
+  const proposal: OrderSpec = { kind: "colours", show: "own" };
+  o.inquiry = { ...his, facts, proposal, at: world.t, matter: matterOf({ kind: his.kind, facts }), offered: true };
+  return { t: world.t, type: "Inquiry", significance: 2, data: { ...his, facts, proposal } };
+}
+
+/**
+ * A merchant has given the alarm while we fly French colours (the-merchant-masters.md, MM5): the first
+ * lieutenant says the ruse is done, the convoy and its escorts told what we are, and offers to hoist our own.
+ */
+export function offerColoursOnAlarm(world: World, name: string): GameEvent | null {
+  const o = world.officers;
+  if (!o.enabled) return null;
+  const his = ofKind("false-colours"), facts = { alarm: name };
   const proposal: OrderSpec = { kind: "colours", show: "own" };
   o.inquiry = { ...his, facts, proposal, at: world.t, matter: matterOf({ kind: his.kind, facts }), offered: true };
   return { t: world.t, type: "Inquiry", significance: 2, data: { ...his, facts, proposal } };
