@@ -159,6 +159,7 @@ export function stepStation(crew: CrewState, task: StationTask, ship: ShipState,
   // The station point (in the world) and its own velocity over the ground.
   let point: { x: number; y: number }, base = { ...v };
   let distance = 0; // the station's distance from her, for the tolerance
+  let toEnd = 0; // closing: how far our ship is from the end of the close
   if (task.mode === "close" || task.mode === "separate") {
     // Her frame is her course under way and her heading while she lies still. When she gets under way (or stops) the two
     // differ, and a line fixed in the old frame would swing round her: he takes the line of bearing afresh, as she now goes.
@@ -182,9 +183,12 @@ export function stepStation(crew: CrewState, task: StationTask, ship: ShipState,
     const moving = left > 1e-6 && step > 0;
     task.range = moving ? task.range! + sign * Math.min(step, left) : task.range!;
     distance = task.range!;
+    toEnd = sign < 0 ? Math.max(0, range - until) : 0;
     const l = task.line;
     point = { x: her.x + (f.x * l.ahead + s.x * l.starboard) * task.range!, y: her.y + (f.y * l.ahead + s.y * l.starboard) * task.range! };
-    if (moving) { const w = sign * rateKn * KNOT; base = { x: v.x + (f.x * l.ahead + s.x * l.starboard) * w, y: v.y + (f.y * l.ahead + s.y * l.starboard) * w }; }
+    // The rate is asked while the station has further to go, also while it waits for a ship fallen behind it: she
+    // is then to make her best, not ease to the correction toward it (the-first-command.md, S6 step 2).
+    if (left > 1e-6) { const w = sign * rateKn * KNOT; base = { x: v.x + (f.x * l.ahead + s.x * l.starboard) * w, y: v.y + (f.y * l.ahead + s.y * l.starboard) * w }; }
   } else if (task.at && "astern" in task.at) {
     distance = task.at.astern;
     const p = astern(reck.track, her, f, task.at.astern);
@@ -225,7 +229,8 @@ export function stepStation(crew: CrewState, task: StationTask, ship: ShipState,
   // the sail is for her speed, taken in before he arrives. A station kept is never far enough off to want more than hers.
   const toGo = Math.hypot(e.x, e.y), gv = { x: ship.u * h.x + env.current.east, y: ship.u * h.y + env.current.north };
   const gaining = toGo > 1 ? ((gv.x - base.x) * e.x + (gv.y - base.y) * e.y) / toGo : 0;
-  const near = task.mode === "close" && nearlyUp(!!task.near, toGo, gaining);
+  // Nearly up with the end of the close, not with the station sliding just ahead of her (S6 step 2).
+  const near = task.mode === "close" && nearlyUp(!!task.near, Math.max(toGo, toEnd), gaining);
   if (near && !task.near) task.keeper.took = false; // he looks at the sail again, for the speed he will hold
   task.near = near;
   const holding = (through: number) => (near ? Math.min(through, est.speed!) : through);

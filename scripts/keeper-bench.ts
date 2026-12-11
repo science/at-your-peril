@@ -7,6 +7,8 @@
  *   ./scripts/test.sh keeper 300 --seeds 1,2    the courses named, at those seeds
  *   ./scripts/test.sh keeper --turns            with an alteration of course of 25 degrees two minutes after each speed is asked
  *   ./scripts/test.sh keeper -v                 what was said, and her speed, trim and rudder every 15 s
+ *   ./scripts/test.sh keeper --class albatross  another class, in a bare world with the hoy's wind (the-first-command.md, S6)
+ *   ./scripts/test.sh keeper --wind 7           that wind (kn) instead, in the bare world
  *
  * She starts in the hoy scenario under topsails. Five speeds are asked five minutes apart: four
  * knots, five, three and a half, four and a half, three. For each it prints when she first came
@@ -18,7 +20,10 @@
 import { SCENARIOS } from "../src/cli/scenarios.ts";
 import { createSession, execute, tick } from "../src/cli/session.ts";
 import { toKnots } from "../src/core/units.ts";
-import { ours } from "../src/orders/world.ts";
+import { estimateWeatherliness } from "../src/orders/orders.ts";
+import { createWorld, ours, type World } from "../src/orders/world.ts";
+import { SHIP_CLASSES } from "../src/ship/classes/index.ts";
+import { WIND_FROM, WIND_KN } from "../src/exercise/trials.ts";
 import { runTo } from "../src/time/controller.ts";
 
 const STEPS: [number, string, number][] = [[300, "make four knots", 4], [600, "make five knots", 5], [900, "make three and a half knots", 3.5], [1200, "make four and a half knots", 4.5], [1500, "make three knots", 3]];
@@ -27,9 +32,9 @@ const END = 1800;
 export interface KeeperTotals { steps: number; never: number; withinS: number; pastKn: number; rmsKn: number; changes: number; helm: number }
 
 /** One course at one seed; prints each step and returns the sums. */
-export function benchKeeper(course: number, seed: number, opts: { turns?: boolean; verbose?: boolean; log?: (s: string) => void } = {}): KeeperTotals {
+export function benchKeeper(course: number, seed: number, opts: { turns?: boolean; verbose?: boolean; log?: (s: string) => void; cls?: string; windKn?: number } = {}): KeeperTotals {
   const say = opts.log ?? console.log;
-  const s = createSession(SCENARIOS.hoy!.create(seed, { par: false }), { autoPause: "off" });
+  const s = createSession(opts.cls || opts.windKn ? bare(opts.cls ?? "apollo", opts.windKn ?? WIND_KN, course, seed) : SCENARIOS.hoy!.create(seed, { par: false }), { autoPause: "off" });
   const w = s.clock.world, me = ours(w);
   execute(s, "set topsails");
   execute(s, `set course ${course}`);
@@ -50,7 +55,7 @@ export function benchKeeper(course: number, seed: number, opts: { turns?: boolea
   }
   run(END);
   const tot: KeeperTotals = { steps: 0, never: 0, withinS: 0, pastKn: 0, rmsKn: 0, changes: 0, helm: 0 };
-  say(`seed ${seed}, course ${course}${opts.turns ? ", with turns" : ""}:`);
+  say(`${opts.cls ? `${opts.cls}, ` : ""}seed ${seed}, course ${course}${opts.windKn ? `, wind ${opts.windKn} kn` : ""}${opts.turns ? ", with turns" : ""}:`);
   STEPS.forEach(([t0, line, want], i) => {
     const t1 = STEPS[i + 1]?.[0] ?? END, from = log.find((x) => x.t >= t0)!.u, seg = log.filter((x) => x.t > t0 && x.t <= t1);
     const first = seg.find((x) => Math.abs(x.u - want) <= 0.25);
@@ -76,16 +81,26 @@ export function benchKeeper(course: number, seed: number, opts: { turns?: boolea
   return tot;
 }
 
+/** A class alone on the sea under topsails, in the trials' wind or the one named. */
+function bare(id: string, windKn: number, course: number, seed: number): World {
+  const cls = SHIP_CLASSES.find((c) => c.id === id);
+  if (!cls) throw new Error(`no class ${id}: ${SHIP_CLASSES.map((c) => c.id).join(", ")}`);
+  return createWorld({ cls, name: cls.name, preset: "topsails", heading: course, speedKn: 4, wind: { from: WIND_FROM, kn: windKn }, seed, weatherliness: estimateWeatherliness(cls, "plain sail", windKn) });
+}
+
 if (import.meta.url === `file://${process.argv[1]}`) {
   const args = process.argv.slice(2);
   const flag = (name: string) => args.includes(name);
+  const value = (name: string) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : undefined; };
   const at = args.indexOf("--seeds");
   const seeds = at >= 0 ? args[at + 1]!.split(",").map(Number) : [1, 2, 3, 4];
-  const named = args.filter((a, i) => /^\d+$/.test(a) && i !== at + 1).map(Number);
+  const cls = value("--class"), windKn = value("--wind") === undefined ? undefined : Number(value("--wind"));
+  const taken = new Set(["--seeds", "--class", "--wind"].map((n) => args.indexOf(n) + 1).filter((i) => i > 0));
+  const named = args.filter((a, i) => /^\d+$/.test(a) && !taken.has(i)).map(Number);
   const all: KeeperTotals = { steps: 0, never: 0, withinS: 0, pastKn: 0, rmsKn: 0, changes: 0, helm: 0 };
   for (const course of named.length ? named : [300, 250]) {
     for (const seed of seeds) {
-      const t = benchKeeper(course, seed, { turns: flag("--turns"), verbose: flag("-v") });
+      const t = benchKeeper(course, seed, { turns: flag("--turns"), verbose: flag("-v"), cls, windKn });
       all.steps += t.steps; all.never += t.never; all.withinS += t.withinS; all.pastKn += t.pastKn; all.rmsKn += t.rmsKn; all.changes += t.changes;
       all.helm = Math.max(all.helm, t.helm);
     }

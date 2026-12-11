@@ -21,7 +21,7 @@
 #   ./scripts/test.sh bench [case...]
 #                                what one step of the world costs, in microseconds, and how long
 #                                par takes (scripts/bench.ts: before and after a change to the engine)
-#   ./scripts/test.sh keeper [course...] [--seeds 1,2] [--turns] [-v]
+#   ./scripts/test.sh keeper [course...] [--seeds 1,2] [--turns] [--class id] [--wind kn] [-v]
 #                                how the master holds a speed asked in steps: time to it, how far
 #                                past, how well held, words to the braces, helm (scripts/keeper-bench.ts:
 #                                before and after a change to the speed keeper or his tables)

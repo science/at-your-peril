@@ -635,7 +635,30 @@ In order, test-first, each step landed green. **Phase 1 needs nothing from the u
 **Refined for this level by `the-convoy-and-the-summons.md`** (the user's UAT, 2026-12-10): steps
 13, 16 and 17 below, and the warning shot of 12, are planned there in detail.
 
-11. **S6:** the crew by role, from the audit's list.
+11. **S6:** the crew by role, from the audit's list. Begun 2026-12-11 on the user's direction (he is
+    playing the level in the brig). Measured first with a keeper bench for any class
+    (`./scripts/test.sh keeper --class albatross`). What it found changes the audit in two places: the
+    swap from "make sail to keep pace" to "shorten sail not to overrun her" (overnight question 7) is
+    the close's fault, not the keeper's; and the topsail's 280 s is the boom mainsail queued before it
+    on the main mast, not her complement. The steps, each test-first, the frigate levels' golden hashes
+    unchanged unless a step says why:
+    1. **The keeper bench for any class** (`--class`, `--wind`): the brig measured beside the frigate.
+    2. **Closing, she asks her best while she is behind** (question 7): with no rate given, the close's
+       station slides toward her at four knots and waits when our ship falls a cable behind it; while it
+       waited, the speed asked fell to the small correction toward it, so the master shortened sail
+       just when he wanted all he could carry. The speed asked stays the rate while the station waits.
+    3. **Rungs with no sails are not rungs:** the fixed ladder's mizzen rungs do nothing in a brig, so
+       he spent his patience on them and hunted (the audit's 2.9 kn swing). A rung whose group has no
+       sail in her class is skipped.
+    4. **His patience by her mass:** the keeper's feel for how long she takes to answer (`ANSWER`, 90 s)
+       and his look ahead are the frigate's; a brig a third of her mass answers sooner, and overshoots
+       a new speed by three times the frigate's. They scale with her own time to answer, the frigate's
+       left as they are.
+    5. **The boom mainsail by its own party:** in a brig it is loosed and furled from the deck and the
+       boom, not by the main topmen, so the main topsail no longer waits behind it (`ShipClass.lanes`,
+       left out of the sail table's fingerprint). The main topsail set from furled in 100 to 150 s.
+    6. **Her own sail's words:** where the code says "spanker" to the player, the brig's master says
+       her sail's name (the boom mainsail).
 12. **G1, G2's chasers, G3:** real fire, the bow chasers, water in the hull and foundering.
 13. **E:** the scattered convoy.
 14. **F, second part:** belief, the challenge, the hail, the officers' notices, dismissal.

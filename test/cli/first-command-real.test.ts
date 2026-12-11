@@ -46,7 +46,8 @@ describe("the first command's demo script in real damage", () => {
     expect(until(s, (w) => state(w, "marie-jeanne") === "taken", log, 30)).toContain("Marie-Jeanne is ours, sir");
 
     say(s, "close the Vigilante", log);
-    until(s, (w) => range(w, "vigilante") < 1852 / 2 || w.convoy!.vessels.find((x) => x.id === "vigilante")!.believes === "enemy", log, 60);
+    // Closed to three cables before taking her beam: from her bow at four kilometres the station on it lies astern of us (the-first-command.md, S6 step 2).
+    until(s, (w) => range(w, "vigilante") < 600, log, 90);
     say(s, "run out the starboard guns", log);
     say(s, "run out the larboard guns", log);
     say(s, "fire at the Vigilante as they bear", log);
