@@ -6,7 +6,8 @@
  *   and says so: the topmen and the watch on deck have nothing better to do.
  * - At quarters, or with the sails the captain's, he asks first (the finding `spare-wanted`), for
  *   the topmen of that mast come off the sails for a quarter of an hour.
- * - Other ships' crews shift what they can, at once, when not at quarters. A merchant carries no spares.
+ * - Other ships' crews shift what they can, at once, when not at quarters, and at quarters when no enemy
+ *   presses them (pressing.ts). A merchant carries no spares.
  *
  * A new sail is set when bent if it was drawing when it split, or if the plan in hand wants it.
  */
@@ -15,6 +16,7 @@ import { orderSailWork, presetTarget, sailsInHand } from "../crew/sail-handling.
 import { toKnots } from "../core/units.ts";
 import { conOf } from "./con.ts";
 import { atQuarters } from "./quarters.ts";
+import { pressing } from "./pressing.ts";
 import { drawParty, releaseParty } from "./parties.ts";
 import type { Env } from "../sailing/step.ts";
 import type { GameEvent, Vessel, World } from "./world.ts";
@@ -67,9 +69,10 @@ export function keepSpares(world: World, v: Vessel, env: Env, dt: number): GameE
   const mine = v === world.ships[0];
   const out: GameEvent[] = [];
   const free = shiftable(v);
-  // Not at quarters: at quarters our master asks first, and another ship's crew stays at its stations
-  // (balance-and-spares.md, question 10).
-  if (free.length && !atQuarters(world, v) && (!mine || conOf(world, v).sails === "master")) {
+  // Not at quarters: at quarters our master asks first. Another ship's crew bends at quarters only when no
+  // enemy presses her, by her captain's judgement (balance-and-spares.md, C4; the user's answer to Q10).
+  const may = mine ? !atQuarters(world, v) && conOf(world, v).sails === "master" : !atQuarters(world, v) || !pressing(world, v);
+  if (free.length && may) {
     for (const r of bendSails(world, v, free)) {
       if (mine && !r.refused) out.push({ t: world.t, type: "SailShifting", significance: 1, data: { role: "master", sail: r.sail, own: true } });
     }
