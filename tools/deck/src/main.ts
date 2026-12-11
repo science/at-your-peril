@@ -24,7 +24,7 @@ import { BowMesh, Track, WakeMesh, wakeMaterial } from "./wake.ts";
 import { DeckSound } from "./sound.ts";
 import { WHEEL, wheelChoice } from "./wheel.ts";
 import { muzzleOf, Puffs } from "./puffs.ts";
-import { bodyToScene } from "./geometry.ts";
+import { bodyToScene, sailLook } from "./geometry.ts";
 import { buildMarkModel, floatOn } from "./marks3d.ts";
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -88,6 +88,8 @@ let ownBow: BowMesh | null = null;
 const wakes = new Map<string, { track: Track; mesh: WakeMesh }>();
 const sound = new DeckSound();
 let lastShot: PovFrame["shot"] = [];
+/** Sails drawn split though the game has them whole: set only by the browser test's `tear`, to judge the look. */
+const torn = new Set<string>();
 /** The guns' smoke: decoration where each gun fires, kept in the water (puffs.ts). */
 const puffs = new Puffs(scene, camera);
 
@@ -290,10 +292,7 @@ function drawFrame(f: PovFrame, wall: number): void {
 
 function ownRig(f: PovFrame, wall: number): RigState {
   const sails: Record<string, SailLook> = {};
-  for (const s of f.own.sails) {
-    const shown = !s.lost && !s.split && (s.stage === "set" || s.stage === "flying");
-    sails[s.id] = { shown, reef: s.reef, gear: !s.lost && !s.split && s.stage === "gear", flogging: s.flogging };
-  }
+  for (const s of f.own.sails) sails[s.id] = sailLook(torn.has(s.id) ? { ...s, split: true } : s);
   return {
     braces: Object.fromEntries(Object.entries(f.own.trim).map(([g, t]) => [g, t.brace])), sails, lost: f.own.lost,
     windFrom: f.wind.apparentAngle, windSpeed: f.wind.apparentSpeed, time: wall,
@@ -751,6 +750,8 @@ feed.push = (frame, rate, paused) => { latestRate = rate; latestPaused = paused;
   },
   /** The name a click at a point of the picture would put in the order line. */
   pick: (x: number, y: number) => pick(x, y),
+  /** Draw one of our sails split (the page only; the game is not told), to judge the look. */
+  tear: (id: string) => { torn.add(id); },
   /** The puffs of smoke now. */
   puffs: () => puffs.seen(),
   /** Fire a puff of smoke at an offset from our ship (m east, m north), `age` s ago, to see how it looks. */

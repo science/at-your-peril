@@ -192,6 +192,9 @@ the plan above:
   first seen, a flash and a puff at the side of the ship within 80 m that fired it (else where the
   ball was seen), billowing, rising a little and drifting downwind for 14 s of game time, never
   more than half opaque. Decoration only, as "Out of scope" requires: it hides nothing.
+- **A split sail** hangs from its yard in rags, half its height, torn into strips and holes and
+  flogging (`sailLook` in `geometry.ts`, tested; the `rags` alpha texture). Before, it vanished.
+  A sail lost and a spar lost are still simply gone.
 - **The quick-order wheel** (`tools/deck/src/wheel.ts`, P9's second half): the right button held
   on the picture opens a ring of eight common orders; let go over one to send its words through the
   order line. Every one is in words the lexicon reads offline (`test/deck/wheel.test.ts`), so the

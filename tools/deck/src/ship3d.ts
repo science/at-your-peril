@@ -11,6 +11,7 @@
 import * as THREE from "three";
 import type { ShipShape, SailShape } from "../../../src/ship/shape.ts";
 import { halfBreadthAt } from "../../../src/core/shapes.ts";
+import { rags } from "./textures.ts";
 import { clipOutline, reefSail, smoothOutline, swingForeAft, swingSquare, type P3 } from "./geometry.ts";
 import { Kit, STUFF, binnacle, boatHull, box, capstan, gun, hatch, lantern, post, rod, wheel, type Stuff } from "./fittings.ts";
 import { levelsOf, mastAt, standingRigging, yardRigging } from "./rigging.ts";
@@ -24,6 +25,8 @@ export interface SailLook {
   /** Clewed up in its gear: a fold under its yard. */
   gear: boolean;
   flogging: boolean;
+  /** Split: hanging from its yard in rags (geometry.ts, `sailLook`). */
+  torn?: boolean;
 }
 
 export interface RigState {
@@ -178,6 +181,8 @@ export function buildShip(shape: ShipShape, o: BuildOptions = {}): ShipModel {
   // Sails: each a grid of points, so it can belly; cloth on it.
   const cloth = sailcloth();
   const sailMat = keep(new THREE.MeshLambertMaterial({ color: COLORS.sail, map: cloth, side: THREE.DoubleSide, fog: false, emissive: 0x3a362c }));
+  // A split sail: the same cloth torn into strips and holes.
+  const tornMat = keep(new THREE.MeshLambertMaterial({ color: COLORS.sail, map: cloth, alphaMap: rags(), alphaTest: 0.5, side: THREE.DoubleSide, fog: false, emissive: 0x3a362c }));
   const yardMat = lambert(COLORS.yard);
   const furlMat = lambert(COLORS.furl);
   const sails: SailMesh[] = shape.sails.map((s) => {
@@ -278,13 +283,15 @@ export function buildShip(shape: ShipShape, o: BuildOptions = {}): ShipModel {
             runningPts.push(...yardRigging(shape, s.mast, [piv, 0, s.yard.z], arms, [mast ? mastAt(shape, mast, liftZ) : piv, 0, liftZ]));
           }
         }
-        const show = (look.shown || look.gear) && !mastGone;
+        const show = (look.shown || look.gear || !!look.torn) && !mastGone;
         const parts = s.kind === "studding" ? [s.points.slice(0, 4), s.points.slice(4)] : [s.points];
         parts.forEach((pts, i) => {
           const mesh = sm.meshes[i]!;
           mesh.visible = show;
           if (!show) return;
-          let p: P3[] = reefSail(pts, look.gear ? 4.5 : look.reef);
+          mesh.material = look.torn ? tornMat : sailMat;
+          // Rags hang half the sail's height from the yard.
+          let p: P3[] = reefSail(pts, look.torn ? 3 : look.gear ? 4.5 : look.reef);
           p = s.kind === "fore-aft" ? swingForeAft(p, brace) : swingSquare(p, s.pivot ?? p[0]![0], brace);
           writeSail(mesh.geometry, p, state.windFrom, look.flogging ? state.time : null, s.id.length);
           // A course's sheets to the side abaft its mast, when it is set.

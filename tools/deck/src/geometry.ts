@@ -173,3 +173,18 @@ export function smoothOutline(outline: readonly (readonly [number, number])[], p
   // The larboard side from the transom's larboard corner round to the bow, the bow not repeated.
   return [...stbd, ...larb.slice(0, -1)];
 }
+
+/** A sail as the captain's frame gives it (`OwnSail`): what the page needs of it. */
+export interface SailSeen { stage: "furled" | "gear" | "set" | "flying"; reef: number; lost: boolean; split: boolean; flogging: boolean }
+
+/**
+ * How a sail looks: set (or flying) shows its cloth, in its gear a fold under its yard, furled
+ * nothing but the roll on the yard. A split sail hangs from its yard in rags, flogging, whatever
+ * its stage; a sail lost is gone.
+ */
+export function sailLook(s: SailSeen): { shown: boolean; reef: number; gear: boolean; flogging: boolean; torn: boolean } {
+  if (s.lost) return { shown: false, reef: 0, gear: false, flogging: false, torn: false };
+  if (s.split) return { shown: false, reef: 0, gear: false, flogging: true, torn: true };
+  return { shown: s.stage === "set" || s.stage === "flying", reef: s.reef, gear: s.stage === "gear", flogging: s.flogging, torn: false };
+}
+

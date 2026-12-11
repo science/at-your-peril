@@ -138,3 +138,31 @@ export function sidePlanks(): THREE.Texture {
     return texture(c);
   });
 }
+
+/** A torn sail's alpha: strips hanging from the head with gaps between, ragged ends and holes (white kept, black cut away). Tiled across the cloth. */
+export function rags(): THREE.Texture {
+  return once("rags", () => {
+    const c = document.createElement("canvas");
+    c.width = c.height = 128;
+    const g = c.getContext("2d")!;
+    const r = rng(97);
+    g.fillStyle = "#fff";
+    g.fillRect(0, 0, 128, 128);
+    g.fillStyle = "#000";
+    // Splits running down from the head, widening; ragged ends.
+    for (let x = r() * 20; x < 128; x += 14 + r() * 22) {
+      const w = 2 + r() * 7, top = r() * 50;
+      g.beginPath();
+      g.moveTo(x, top);
+      g.lineTo(x + w, 128);
+      g.lineTo(x - w * 0.6, 128);
+      g.closePath();
+      g.fill();
+    }
+    for (let i = 0; i < 9; i++) { g.beginPath(); g.ellipse(r() * 128, 40 + r() * 88, 2 + r() * 6, 2 + r() * 9, r() * 3, 0, Math.PI * 2); g.fill(); }
+    const t = new THREE.CanvasTexture(c);
+    t.wrapS = t.wrapT = THREE.RepeatWrapping;
+    return t;
+  });
+}
+

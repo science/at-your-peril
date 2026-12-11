@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { sailLook } from "../../tools/deck/src/geometry.ts";
 import { clipOutline, wallRadius, fogDensity, lerpAngle, offsetToScene, reefSail, relativeBearing, swingForeAft, swingSquare, yawOf, bodyToScene, horizonDip, raiseGlass, lowerGlass, steadyStep, swayFactor, STEADY, type Steadying } from "../../tools/deck/src/geometry.ts";
 import { curvatureDrop, horizonDistance } from "../../src/core/horizon.ts";
 
@@ -135,5 +136,20 @@ describe("the hull's plan made smooth", () => {
     for (const q of stbd) expect(larb.some((r) => Math.abs(r[0] - q[0]) < 1e-9 && Math.abs(r[1] + q[1]) < 1e-9)).toBe(true);
     // No point wider than her beam.
     expect(Math.max(...smooth.map((q) => Math.abs(q[1])))).toBeLessThanOrEqual(6 * 1.01);
+  });
+});
+
+describe("how a sail looks", () => {
+  const sail = { id: "main-course", stage: "set" as const, reef: 0, lost: false, split: false, flogging: false };
+  it("shows a sail set, folds one in its gear, and furls the rest", () => {
+    expect(sailLook(sail)).toEqual({ shown: true, reef: 0, gear: false, flogging: false, torn: false });
+    expect(sailLook({ ...sail, stage: "gear" })).toMatchObject({ shown: false, gear: true });
+    expect(sailLook({ ...sail, stage: "furled" })).toMatchObject({ shown: false, gear: false });
+  });
+
+  it("hangs a split sail from its yard in rags, flogging, whatever its stage; and shows nothing of one lost", () => {
+    expect(sailLook({ ...sail, split: true })).toEqual({ shown: false, reef: 0, gear: false, flogging: true, torn: true });
+    expect(sailLook({ ...sail, split: true, stage: "furled" }).torn).toBe(true);
+    expect(sailLook({ ...sail, lost: true, split: true })).toEqual({ shown: false, reef: 0, gear: false, flogging: false, torn: false });
   });
 });

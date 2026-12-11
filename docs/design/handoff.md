@@ -680,7 +680,7 @@ frame's `own.nation` and `own.colours`. Golden lines all agree.
   tested). Other ships' people within 450 m (`PEOPLE_RANGE` in `main.ts`).
 - The quick-order wheel: `wheel.ts` (`WHEEL`, `wheelChoice`; tested against the lexicon fixture).
 - Test hooks on `window.__deck`: `crew`, `dwell`, `inTheWay`, `screenOfThing`, `pick`, `wakes`,
-  `puffs`, `firePuff(dx, dy, age)` (a puff on demand, to judge its look: put it at a ship's near
+  `tear(sailId)` (draw one of our sails split, the page only), `puffs`, `firePuff(dx, dy, age)` (a puff on demand, to judge its look: put it at a ship's near
   side, or her hull and sails hide it),
   `hitAt` (what of her own ship is at a pixel, in body axes, for finding what blocks the view).
   The browser test (`./scripts/test.sh deck`) checks a man in the way steps clear, a click names

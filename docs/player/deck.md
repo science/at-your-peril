@@ -44,6 +44,8 @@ wheel turning as the helm goes over, the boats on the booms, the shrouds and rat
 with their braces. Nothing of it is decoration you must read past: it is where the officers and
 the hands stand and work.
 
+- **Damage aloft shows:** a sail split by shot or blown out hangs from its yard in rags, flogging;
+  a spar or sail carried away is gone.
 - **The masthead pennant** at the main truck streams to leeward with the wind over the deck, and
   droops in a light air. It is the period's own wind instrument: look up at it to read the wind.
   Your ensign flies from the staff at the taffrail when your colours are hoisted.
