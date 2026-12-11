@@ -17,7 +17,9 @@
 import { stayChecks } from "./wreck.ts";
 import { causeOf } from "./balance.ts";
 import { shiftable } from "./spares.ts";
-import { bendTimes, menToBend } from "../crew/bending.ts";
+import { bendTimes, menToBend, sparesBelow } from "../crew/bending.ts";
+import { foeOf } from "./pressing.ts";
+import { knownOf } from "./known.ts";
 import { damageAloft } from "../crew/balance.ts";
 import { boatOfficerOf, HAIL, TOO_MUCH_WAY } from "./boat-officer.ts";
 import { boatName } from "./boats.ts";
@@ -339,7 +341,7 @@ export function stepOfficers(world: World, events: GameEvent[], tel: Telemetry, 
   const stopped = !!ours(world).stopping || TRIM_GROUPS.every((g) => ours(world).ship.trim[g].mode === "luff");
   const boatsOut = !!ours(world).boats.work || !!ours(world).boatRope || world.ships.slice(1).some((v) => boatOfficerOf(v)?.duty === "returning");
   const seen = [...(m?.kind === "heave-to" ? [] : checks(world, twa)), ...canvasChecks(world, tel), ...lieutenantChecks(world, events), ...signalChecks(world), ...ironsChecks(world), ...boatChecks(world),
-    ...spareChecks(world), ...(stopped || boatsOut ? [] : handlingChecks(world)), ...stayChecks(world)]
+    ...spareChecks(world), ...sparesUpChecks(world), ...(stopped || boatsOut ? [] : handlingChecks(world)), ...stayChecks(world)]
     .filter((f) => !((inAction || boatsOut || stopped) && f.nature === "opportunity"));
   o.findings = seen.map(({ due, notBefore, grace: own, ...f }) => {
     const since = o.findings.find((x) => x.kind === f.kind)?.since ?? t;
@@ -851,6 +853,22 @@ function spareChecks(world: World): Seen[] {
   const facts: Record<string, string> = { sails: name, plural: plural ? "yes" : "no", seconds: String(Math.round(seconds)) };
   if (quarters) facts.men = String(men);
   return [noticed("spare-wanted", { grace: SPARE_GRACE, matter: ids.join(","), facts, proposal: { kind: "bend", sails: ids, name } })];
+}
+
+/** The first lieutenant offers to get the spare topsails up this long after the drum beats to quarters (s). */
+const SPARES_UP_GRACE = 20;
+
+/**
+ * The first lieutenant clearing for action with an enemy in sight (balance-and-spares.md, C5; the user's
+ * answer to Q13): the spare topsails are still in the sail room, and he offers to have them got up into the
+ * tops, ready to bend. Asked once each time she beats to quarters.
+ */
+function sparesUpChecks(world: World): Seen[] {
+  const v = ours(world);
+  if (!v.quarters || v.crew.bending?.rousing?.length || !sparesBelow(v.cls, v.ship, v.crew.bending).length) return [];
+  const seen = (id: string) => { const k = knownOf(v, id); return !!k && (k.deck || k.masthead); };
+  if (!world.ships.some((o) => foeOf(world, v, o) && seen(o.id))) return [];
+  return [noticed("spares-below", { grace: SPARES_UP_GRACE, matter: `quarters:${v.quarters.since}`, facts: {}, proposal: { kind: "bend", up: true } })];
 }
 
 /** Under this much wind (m/s, a knot) nothing will fill her: no use offering to get her under way. */

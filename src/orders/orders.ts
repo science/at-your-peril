@@ -43,7 +43,7 @@ import { recallBoat } from "./boat-officer.ts";
 import { hookOnWhen } from "../crew/boats.ts";
 import type { Order, OrderSpec } from "./types.ts";
 import { manPumps, stopPumps } from "./water.ts";
-import { bendSails } from "./spares.ts";
+import { bendSails, rouseSpares } from "./spares.ts";
 import { enforce } from "./rulings.ts";
 
 /**
@@ -131,7 +131,7 @@ export function issueOrder(world: World, spec: OrderSpec, v: Vessel = ours(world
     return order;
   }
   if (spec.kind === "bend") {
-    bendSails(world, v, spec.sails);
+    if (spec.up) rouseSpares(world, v); else bendSails(world, v, spec.sails);
     enforce(world, v);
     order.status = "completed";
     return order;

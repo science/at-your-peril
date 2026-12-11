@@ -166,9 +166,10 @@ export type DeckIntent =
   | { kind: "signal-vessel"; to: string[] | "prizes"; steps: PrizeStep[] }
   /**
    * Bend new sails from the sail room in place of split ones (balance-and-spares.md, S4): the sails named, by
-   * their canonical words (ship/groups.ts), or every split sail.
+   * their canonical words (ship/groups.ts), or every split sail. With `up`, get the spare topsails up into the
+   * tops before action (C5), answered by the first lieutenant.
    */
-  | { kind: "bend"; sails?: string };
+  | { kind: "bend"; sails?: string; up?: true };
 
 export type DeckKind = DeckIntent["kind"];
 // Every kind of DeckIntent, as a record so that a new one left out is a type error (the chase guns and the tow,

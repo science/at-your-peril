@@ -230,6 +230,11 @@ const BEND_FRAMES = [
 ];
 const BEND_WORDS = ["bend", "new", "fresh", "spare", "replacement", "shift", "replace", "sway", "rouse", "sailroom", "room", "ones", "split", "bent"];
 const ANY_SAILS = /^(?:sails?|ones?|1|split (?:sails?|ones?)|sails? that (?:are|is) split|canvas)$/;
+/** "Get the spare topsails up" (balance-and-spares.md, C5): roused up from the sail room into the tops before action. */
+const SPARES_UP_FRAMES = [
+  /^(?:get|have|rouse|send|sway|bring|pass)(?: up)? (?:the |our |all )?spare topsails(?: (?:up|got up|roused up|sent up|swayed up|brought up))?(?: from (?:the )?sail ?room)?(?: (?:into|to|in) (?:the )?tops)?(?:,? ready to bend)?$/,
+  /^spare topsails up(?: (?:into|to|in) (?:the )?tops)?$/,
+];
 
 // ---- Towing (towing.md) ----
 
@@ -273,6 +278,10 @@ function readChasers(said: string): DeckIntent | null {
     if (m) return { kind: "chasers", port: port(m) };
   }
   return null;
+}
+
+function readSparesUp(said: string): DeckIntent | null {
+  return SPARES_UP_FRAMES.some((f) => f.test(said)) ? { kind: "bend", up: true } : null;
 }
 
 function readBend(said: string): DeckIntent | null {
@@ -708,7 +717,7 @@ export function readDeck(text: string, ctx: ParseContext): DeckIntent | null {
   if (gun) return gun;
   const repair = readRepair(said);
   if (repair) return repair;
-  const bend = readBend(said);
+  const bend = readSparesUp(said) ?? readBend(said);
   if (bend) return bend;
   if (ANSWER_WORDS.includes(said)) return { kind: "signal", what: "answer" };
   if (REPEAT_WORDS.includes(said)) return { kind: "signal", what: "repeat" };
@@ -831,6 +840,6 @@ export function deckLexiconWords(): string[] {
       "fire", "broadside", "aim", "as", "they", "bear", "bears", "great", "fresh", "powder", "charges", "draw", "open", "commence", "firing"],
     // The possession and warning-shot frames are patterns, not lists: their words (UAT, 2026-12-11: "posession" was not mended).
     ["possession", "possess", "prize", "crew", "warning", "shot", "across", "bows", "ahead"], PUMP_WORDS,
-    ["signal", "prizes", "plymouth", "falmouth", "portsmouth", "port", "home", "follow", "wake", "company", "close", "hail", "rejoin", "annul", "miles", "distance", "clear", "away", "steer", "head", "course"], BEND_WORDS];
+    ["signal", "prizes", "plymouth", "falmouth", "portsmouth", "port", "home", "follow", "wake", "company", "close", "hail", "rejoin", "annul", "miles", "distance", "clear", "away", "steer", "head", "course"], BEND_WORDS, ["topsails", "tops", "got", "swayed", "roused"]];
   return lists.flat().flatMap((p) => p.split(" ")).filter((w) => /^[a-z]+$/.test(w));
 }

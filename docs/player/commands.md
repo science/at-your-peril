@@ -180,8 +180,8 @@ before its spar carries away. Studding sails draw only with the wind abaft the b
 watches the strain and will ask to shorten sail. A mast carried away drags alongside till cut away.
 
 A split sail draws no more until a new one is bent: one spare of each but royals and studding sails.
-  bend a new fore topsail     about a quarter of an hour, quicker hove to ("shift the jib")
-  bend new sails              every split sail that has a spare
+  bend a new fore topsail     a quarter of an hour, less hove to; "bend new sails" for every one
+  get the spare topsails up   into the tops before action, ready to bend (offered at quarters)
 With the sails his and not at quarters the master bends it himself; else he asks (at quarters
 the topmen come off the trimmers). Damaged aloft, he takes in sail to keep her in balance.
 

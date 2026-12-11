@@ -37,6 +37,10 @@ export interface Bending {
   sailmaker: { sail: string; left: number }[];
   /** What came of the last order to bend, sail by sail, for the master's answer. */
   last?: { sail: string; refused: BendRefusal | null }[];
+  /** Spare topsails being roused up from the sail room into the tops before action (C5): seconds still to go. Deck work, all together. */
+  rousing?: { sail: string; left: number }[];
+  /** The sails the last order to get the spares up sent for, for the first lieutenant's answer. */
+  roused?: string[];
 }
 
 /** Seconds of each step, by kind of sail (estimates from docs/references/spare-sails.md, section 2). */
@@ -115,12 +119,34 @@ export function orderBend(b: Bending, ship: ShipState, cls: ShipClass, id: strin
   if (b.jobs.some((j) => j.sail === id)) return "in-hand";
   if (sparesOf(cls, ship, id) < 1) return "no-spare";
   takeSpare(cls, ship, id);
-  b.jobs.push({ sail: id, lane: spec.mast, ...bendTimes(spec, cls, ship, windKn), set });
+  const times = bendTimes(spec, cls, ship, windKn);
+  // A spare already up in the top needs no rousing; one on its way up has only the rest of the way to come.
+  const coming = b.rousing?.find((r) => r.sail === id);
+  if (ship.roused?.[id]) { times.rouse = 0; delete ship.roused[id]; }
+  else if (coming) { times.rouse = coming.left; b.rousing!.splice(b.rousing!.indexOf(coming), 1); }
+  b.jobs.push({ sail: id, lane: spec.mast, ...times, set });
   return null;
 }
 
+/** The topsails whose spare is still in the sail room: not roused, not on its way up, and not being bent. */
+export function sparesBelow(cls: ShipClass, ship: ShipState, b: Bending | undefined): string[] {
+  return cls.sails.filter((s) => sailCategory(s, cls) === "topsail" && sparesOf(cls, ship, s.id) > 0 && !ship.roused?.[s.id]
+    && !b?.rousing?.some((r) => r.sail === s.id) && !b?.jobs.some((j) => j.sail === s.id)).map((s) => s.id);
+}
+
+/**
+ * "Get the spare topsails up" (C5; the user's answer to Q13): every topsail's spare still below is roused up
+ * from the sail room into its top, all together, in the time rousing it for a bend would take. A topsail
+ * shifted afterwards starts at unbending. Returns the sails sent for.
+ */
+export function orderRouse(b: Bending, ship: ShipState, cls: ShipClass, windKn: number): string[] {
+  const ids = sparesBelow(cls, ship, b);
+  for (const id of ids) (b.rousing ??= []).push({ sail: id, left: bendTimes(cls.sails.find((s) => s.id === id)!, cls, ship, windKn).rouse });
+  return ids;
+}
+
 export interface BendEvent {
-  type: "SailBent" | "SailRepaired";
+  type: "SailBent" | "SailRepaired" | "SpareRoused";
   sail: string;
   set?: boolean;
 }
@@ -157,6 +183,14 @@ export function stepBending(b: Bending, ship: ShipState, cls: ShipClass, dt: num
     b.jobs.splice(b.jobs.indexOf(j), 1);
     events.push({ type: "SailBent", sail: j.sail, set: j.set });
   }
+  for (const r of [...(b.rousing ?? [])]) {
+    r.left -= dt;
+    if (r.left > 0) continue;
+    b.rousing!.splice(b.rousing!.indexOf(r), 1);
+    (ship.roused ??= {})[r.sail] = true;
+    events.push({ type: "SpareRoused", sail: r.sail });
+  }
+  if (b.rousing && !b.rousing.length) delete b.rousing;
   const at = b.sailmaker[0];
   if (at) {
     at.left -= dt;

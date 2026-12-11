@@ -43,6 +43,8 @@ export interface FindingSpec {
 const BOAT_REASK = { after: 180, factor: 2, cap: 720 };
 /** Told no to turning from a rake, the master waits five minutes, then longer (playtest 2026-12-11: asked every minute). */
 const RAKE_REASK = { after: 300, factor: 2, cap: 900 };
+/** Told no, never raised again while the matter stands. */
+const ONCE = { after: Infinity, factor: 1, cap: Infinity };
 
 export const FINDINGS = {
   // The master's: how she is sailing, and his judgement of the sail she should carry (judgement.ts).
@@ -139,6 +141,8 @@ export const FINDINGS = {
   // The master's (balance-and-spares.md, S4): a sail split with a spare in the sail room, and the sails the
   // captain's or the ship at quarters, where the topmen would come off the sails: he asks to bend it.
   "spare-wanted": { role: "master", nature: "harm", about: "canvas", closedBy: "cause" },
+  // The first lieutenant clearing for action with an enemy in sight: the spare topsails got up (balance-and-spares.md, C5). Once a commission at quarters.
+  "spares-below": { role: "first-lieutenant", nature: "objective", about: "quarters", closedBy: "cause", reask: ONCE },
 } as const satisfies Record<string, FindingSpec>;
 
 export type FindingKind = keyof typeof FINDINGS;

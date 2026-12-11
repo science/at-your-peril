@@ -508,9 +508,10 @@ export interface ShipFrame {
     /**
      * Damaged aloft (balance-and-spares.md; absent otherwise): `balance`, the master holds it in (or set it)
      * to keep her in balance, and how; `bending`, a new sail is being bent in its place, seconds still to go;
-     * `spares`, how many are left in the sail room, once the sail room has been drawn on.
+     * `spares`, how many are left in the sail room, once the sail room has been drawn on; `roused`, its spare
+     * is up in the top ready to bend, or seconds until it is (C5).
      */
-    balance?: "hand" | "reef" | "brail" | "set"; bending?: number; spares?: number;
+    balance?: "hand" | "reef" | "brail" | "set"; bending?: number; spares?: number; roused?: number;
     /** Force in body axes (N), or null when not drawing. */
     force: { x: number; y: number } | null;
   }[];
@@ -948,13 +949,15 @@ function toldFrame(world: World, v: Vessel): NonNullable<DamageFrame["told"]> {
 }
 
 /** What the master is doing about a sail because she is damaged aloft: nothing in a frame of a sound ship. */
-function damagedAloft(v: Vessel, id: string): { balance?: "hand" | "reef" | "brail" | "set"; bending?: number; spares?: number } {
-  const out: { balance?: "hand" | "reef" | "brail" | "set"; bending?: number; spares?: number } = {};
+function damagedAloft(v: Vessel, id: string): { balance?: "hand" | "reef" | "brail" | "set"; bending?: number; spares?: number; roused?: number } {
+  const out: { balance?: "hand" | "reef" | "brail" | "set"; bending?: number; spares?: number; roused?: number } = {};
   const held = [...(v.crew.balance?.taken ?? [])].reverse().find((x) => x.sail === id);
   if (held) out.balance = held.kind;
   const job = v.crew.bending?.jobs.find((j) => j.sail === id);
   if (job) out.bending = Math.round(bendLeft(job));
   if (v.ship.locker && v.ship.locker[id] !== undefined) out.spares = v.ship.locker[id];
+  const rousing = v.crew.bending?.rousing?.find((r) => r.sail === id);
+  if (v.ship.roused?.[id]) out.roused = 0; else if (rousing) out.roused = Math.round(rousing.left);
   return out;
 }
 

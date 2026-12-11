@@ -14,6 +14,7 @@ import { outOfAction } from "../../src/trials/damaged.ts";
 import { snapshot } from "../../src/inspect/frame.ts";
 import { frigateAtSea, sail } from "./support.ts";
 import { createFirstCommand } from "../../src/exercise/first-command.ts";
+import { createTrial } from "../../src/exercise/trials.ts";
 
 const said = (events: GameEvent[], type: string, w: Parameters<typeof describeEvent>[1]) => events.filter((e) => e.type === type).map((e) => describeEvent(e, w));
 const asked = (events: GameEvent[], kind: string) => events.filter((e) => e.type === "Inquiry" && e.data?.kind === kind);
@@ -129,5 +130,51 @@ describe("the merchants carry no spares (C2, the user's answer to Q9)", () => {
     expect(merchant.crew.bending?.jobs ?? []).toEqual([]);
     expect(merchant.ship.locker?.[ms]).toBe(0);
     expect(brig.crew.bending?.jobs.map((j) => j.sail)).toEqual([bs]);
+  });
+});
+
+describe("the spare topsails got up before action (C5, the user's answer to Q13)", () => {
+  /** The sham fight at quarters, the Circe in sight. */
+  function atQuarters() {
+    const w = createTrial("sham-fight", 1, { par: false });
+    beatToQuarters(w);
+    return w;
+  }
+
+  it("the order rouses every topsail's spare into its top, by hands off the sail trimmers; the first lieutenant says when they are up", () => {
+    const w = atQuarters(), v = ours(w);
+    w.officers.silenced.push("spares-below");
+    issueOrder(w, { kind: "bend", up: true });
+    expect(v.crew.bending?.rousing?.map((r) => r.sail).sort()).toEqual(["fore-topsail", "main-topsail", "mizzen-topsail"]);
+    expect(partyOf(v, "rouse-spares")).toBeDefined();
+    expect(snapshot(w).ships[0]!.sails.find((x) => x.id === "fore-topsail")!.roused).toBeGreaterThan(60); // the god view: coming up
+    const events = sail(w, 15 * 60, (types) => types.includes("SparesRoused"));
+    expect(said(events, "SparesRoused", w)).toEqual(["First lieutenant: The spare topsails are up in the tops, sir, ready to bend."]);
+    expect(v.ship.roused).toEqual({ "fore-topsail": true, "main-topsail": true, "mizzen-topsail": true });
+    expect(snapshot(w).ships[0]!.sails.find((x) => x.id === "fore-topsail")!.roused).toBe(0); // in the top
+    sail(w, 2);
+    expect(partyOf(v, "rouse-spares")).toBeUndefined();
+  });
+
+  it("the first lieutenant offers it once on beating to quarters with an enemy in sight; yes is the order", () => {
+    const w = atQuarters();
+    const events = sail(w, 120, (types) => types.includes("Inquiry"));
+    const q = asked(events, "spares-below");
+    expect(q).toHaveLength(1);
+    expect(describeEvent(q[0]!, w)).toBe("First lieutenant: The spare topsails are below in the sail room, sir. Shall I have them got up into the tops, ready to bend?");
+    expect(answerInquiry(w, true)).toMatchObject({ kind: "bend", up: true });
+  });
+
+  it("told no, he does not ask again while she stays at quarters", () => {
+    const w = atQuarters();
+    sail(w, 120, (types) => types.includes("Inquiry"));
+    answerInquiry(w, false);
+    expect(asked(sail(w, 600), "spares-below")).toHaveLength(0);
+  });
+
+  it("not offered with no enemy in sight", () => {
+    const w = splitTopsail();
+    beatToQuarters(w);
+    expect(asked(sail(w, 180), "spares-below")).toHaveLength(0);
   });
 });

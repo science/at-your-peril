@@ -39,3 +39,14 @@ describe("the order to bend new sails", () => {
     expect(say(sailDrill(), "bend new sails")).toMatch(/There's no sail split, sir\./);
   });
 });
+
+describe("the order to get the spare topsails up (C5)", () => {
+  it("the first lieutenant answers with the topsails sent for and the time, says when they are up, and answers again that they are", () => {
+    const s = sailDrill();
+    expect(say(s, "get the spare topsails up")).toMatch(/First lieutenant: Aye aye, sir: the spare topsails up into the tops\. About (?:five|ten) minutes\./);
+    let out = "";
+    for (let i = 0; i < 20 && !/up in the tops/.test(out); i++) out = say(s, "wait 1");
+    expect(out).toMatch(/First lieutenant: The spare topsails are up in the tops, sir, ready to bend\./);
+    expect(say(s, "get the spare topsails up")).toMatch(/They're up already, sir\./);
+  });
+});

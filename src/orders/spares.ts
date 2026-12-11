@@ -11,7 +11,7 @@
  *
  * A new sail is set when bent if it was drawing when it split, or if the plan in hand wants it.
  */
-import { createBending, menToBend, orderBend, stepBending, sparesOf, type BendRefusal } from "../crew/bending.ts";
+import { createBending, menToBend, orderBend, orderRouse, stepBending, sparesOf, type BendRefusal } from "../crew/bending.ts";
 import { orderSailWork, presetTarget, sailsInHand } from "../crew/sail-handling.ts";
 import { toKnots } from "../core/units.ts";
 import { conOf } from "./con.ts";
@@ -61,6 +61,23 @@ export function bendSails(world: World, v: Vessel, ids?: string[]): BendResult[]
 
 const partyId = (sail: string) => `bend:${sail}`;
 
+/** Hands to rouse up one spare topsail from the sail room and sway it into the top (ESTIMATE). */
+export const MEN_TO_ROUSE = 6;
+const ROUSE_PARTY = "rouse-spares";
+
+/**
+ * "Get the spare topsails up" (C5; the user's answer to Q13): every topsail's spare still in the sail room
+ * roused up into its top, ready to bend. At quarters the hands come off the sail trimmers; not at quarters
+ * the watch does it. Returns the sails sent for.
+ */
+export function rouseSpares(world: World, v: Vessel): string[] {
+  const b = (v.crew.bending ??= createBending());
+  const ids = orderRouse(b, v.ship, v.cls, toKnots(world.wind.meanSpeed));
+  b.roused = ids;
+  if (ids.length) drawParty(world, v, ROUSE_PARTY, MEN_TO_ROUSE * ids.length, "trimmers");
+  return ids;
+}
+
 /** Step the work on spare sails for one ship; events only for ours. */
 export function keepSpares(world: World, v: Vessel, env: Env, dt: number): GameEvent[] {
   if (v.crew.boat) return [];
@@ -82,7 +99,13 @@ export function keepSpares(world: World, v: Vessel, env: Env, dt: number): GameE
   const events = stepBending(b, v.ship, v.cls, dt);
   // A party whose sail is bent, or carried away meanwhile, goes back to its stations.
   for (const p of [...(v.parties ?? [])]) if (p.id.startsWith("bend:") && !b.jobs.some((j) => partyId(j.sail) === p.id)) releaseParty(v, p.id);
+  // The spare topsails up: the hands go back, and the first lieutenant says so when the last is in its top.
+  if (!b.rousing?.length && v.parties?.some((p) => p.id === ROUSE_PARTY)) {
+    releaseParty(v, ROUSE_PARTY);
+    if (mine && events.some((e) => e.type === "SpareRoused")) out.push({ t: world.t, type: "SparesRoused", significance: 1, data: { role: "first-lieutenant" } });
+  }
   for (const e of events) {
+    if (e.type === "SpareRoused") continue;
     if (e.type === "SailBent" && e.set) {
       const target = sailsInHand(v.crew.sails, v.ship, v.cls);
       target[e.sail] = { stage: "set", reef: v.ship.sails[e.sail]!.reef };

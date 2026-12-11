@@ -288,6 +288,8 @@ export interface ShipState {
   sails: Record<string, SailState>;
   /** Spare sails in the sail room, by sail (crew/bending.ts); left out, the full locker: one spare of every sail but the light ones. */
   locker?: Record<string, number>;
+  /** Spares already roused up from the sail room into the tops, ready to bend (balance-and-spares.md, C5); one each, counted in `locker`. */
+  roused?: Record<string, true>;
   trim: Record<TrimGroupId, TrimState>;
   sectionsLost: Record<string, boolean>;
   /**

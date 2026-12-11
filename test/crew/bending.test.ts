@@ -9,7 +9,7 @@ import { LUGGER } from "../../src/ship/classes/lugger.ts";
 import { CHASSE_MAREE } from "../../src/ship/classes/chasse-maree.ts";
 import { createShip } from "../../src/ship/ship.ts";
 import { KNOT } from "../../src/core/units.ts";
-import { bendTimes, createBending, orderBend, sparesOf, stepBending, type BendEvent, type Bending } from "../../src/crew/bending.ts";
+import { bendTimes, createBending, orderBend, orderRouse, sparesBelow, sparesOf, stepBending, type BendEvent, type Bending } from "../../src/crew/bending.ts";
 import { outOfAction } from "../../src/trials/damaged.ts";
 import { AVERAGE_CREW, type ShipState } from "../../src/ship/types.ts";
 
@@ -79,6 +79,28 @@ describe("bending by the crew's training (C1, the user's answer to Q7)", () => {
     expect(shift(0.5)).toBeLessThan(18);
     expect(shift(0.15)).toBeGreaterThan(26);
     expect(shift(0.15)).toBeLessThan(32);
+  });
+});
+
+describe("the spare topsails got up before action (C5, the user's answer to Q13)", () => {
+  it("roused up from the sail room into the tops in the rouse time, together; then a topsail shifted starts at unbending", () => {
+    const ship = frigate(), b = createBending();
+    expect(sparesBelow(APOLLO, ship, b).sort()).toEqual(["fore-topsail", "main-topsail", "mizzen-topsail"]);
+    expect(orderRouse(b, ship, APOLLO, 9).sort()).toEqual(["fore-topsail", "main-topsail", "mizzen-topsail"]);
+    expect(sparesBelow(APOLLO, ship, b)).toEqual([]);
+    const { t, events } = work(b, ship, 3600, () => !b.rousing?.length);
+    expect(events.filter((e) => e.type === "SpareRoused").map((e) => e.sail).sort()).toEqual(["fore-topsail", "main-topsail", "mizzen-topsail"]);
+    const rouse = bendTimes(APOLLO.sails.find((s) => s.id === "fore-topsail")!, APOLLO, ship, 9).rouse;
+    expect(Math.abs(t - rouse)).toBeLessThan(2);
+    expect(ship.roused).toEqual({ "fore-topsail": true, "main-topsail": true, "mizzen-topsail": true });
+
+    // Split now: the spare is in the top, so only unbending and bending are left.
+    outOfAction(ship, ["fore-topsail"]);
+    orderBend(b, ship, APOLLO, "fore-topsail", 9, false);
+    const tt = bendTimes(APOLLO.sails.find((s) => s.id === "fore-topsail")!, APOLLO, ship, 9);
+    const shifted = work(b, ship, 3600, (e) => e.type === "SailBent").t;
+    expect(Math.abs(shifted - (tt.unbend + tt.bend))).toBeLessThan(2);
+    expect(ship.roused!["fore-topsail"]).toBeUndefined();
   });
 });
 

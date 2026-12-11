@@ -40,7 +40,7 @@ import { KNOT, NAUTICAL_MILE, toKnots } from "../core/units.ts";
 import { compassName, describeRelative, norm180 } from "../core/angles.ts";
 import { byEye, rangeWords } from "../core/distance.ts";
 import { knownOf, nameOf } from "../orders/known.ts";
-import { bendWords, figureWords, inquiryWords, knotsWords, NOTHING_ABACK, ROLE_NAMES } from "../present/text.ts";
+import { bendWords, sparesUpWords, figureWords, inquiryWords, knotsWords, NOTHING_ABACK, ROLE_NAMES } from "../present/text.ts";
 import { nameOfSails, sailsNamed } from "../ship/groups.ts";
 import { spokenAll, type Speaker } from "../present/speaker.ts";
 import { agoWords, minutesWords, perceive, secondsWords } from "../present/view.ts";
@@ -465,7 +465,7 @@ function fireAnswer(world: World, how: "as-they-bear" | "broadside" | "warning",
  * midshipman the flags, the first lieutenant quarters, the guns, the boats, the grapnels and the boarders.
  */
 function deckSpeaker(order: DeckIntent): Speaker {
-  if (order.kind === "make-of" || order.kind === "trim-sail" || order.kind === "bend") return "master";
+  if (order.kind === "make-of" || order.kind === "trim-sail" || (order.kind === "bend" && !order.up)) return "master";
   if (order.kind === "signal" || order.kind === "colours" || order.kind === "signal-vessel") return "signal-midshipman";
   return "first-lieutenant";
 }
@@ -517,6 +517,10 @@ function deckAnswer(world: World, order: DeckIntent): string[] {
   }
   if (order.kind === "colours") return [coloursAnswer(world, order.show, !!order.any)];
   if (order.kind === "signal-vessel") return [prizeSignalAnswer(world, order.to, order.steps)];
+  if (order.kind === "bend" && order.up) {
+    issueOrder(world, { kind: "bend", up: true });
+    return [sparesUpWords(world, ours(world).crew.bending?.roused ?? [])];
+  }
   if (order.kind === "bend") {
     const me = ours(world);
     const named = order.sails ? sailsNamed(me.cls, order.sails) : null;

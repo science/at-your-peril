@@ -3773,6 +3773,29 @@
       "model": []
     },
     {
+      "id": "spares-up",
+      "section": "deck",
+      "status": "active",
+      "canonical": "get the spare topsails up",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "bend",
+          "up": true
+        }
+      },
+      "lexicon": [
+        "get the spare topsails up",
+        "get the spare topsails up into the tops",
+        "rouse up the spare topsails",
+        "have the spare topsails got up",
+        "send up the spare topsails",
+        "spare topsails up"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
       "id": "bend-jib",
       "section": "deck",
       "status": "active",

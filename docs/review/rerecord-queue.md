@@ -183,6 +183,15 @@ from the sail room, one named or every split sail"), the sail read from the word
 `handle_sail`. The model: a kind `bend` with `sails`. Listed in `WAITING_FOR_RERECORD` in
 `test/command/coverage.test.ts` until the run.
 
+### The spare topsails got up (balance-and-spares.md, C5, 2026-12-11)
+
+Intent `{ kind: "bend"; up: true }`, an order on deck answered by the first lieutenant (`src/cli/deck.ts`,
+`rouseSpares` in `src/orders/spares.ts`): every topsail's spare still in the sail room roused up into its
+top before action, ready to bend. The lexicon reads the plain phrasings (fixture group `spares-up`). Jev: a
+verb `get_spares_up` ("have the spare topsails got up from the sail room into the tops, ready to bend,
+before an action"). The model: the kind `bend` gains `up: true` (no sails with it). `bend` is already in
+`WAITING_FOR_RERECORD`.
+
 ### Intercepting a vessel (make-for-and-intercept.md, 2026-12-11)
 
 Intent `{ kind: "intercept"; target: string }`: steer to meet a vessel under way where she will be,

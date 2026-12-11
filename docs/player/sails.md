@@ -229,7 +229,14 @@ and studding sails, which have none. Storm canvas is not in the game yet.
 bend a new fore topsail       the spare roused up and bent ("shift the fore topsail",
                               "send up a new main topsail", "replace the jib")
 bend new sails                every split sail that has a spare
+get the spare topsails up     the topsails' spares roused up into the tops before action
 ```
+
+Before an action a careful captain had the spare topsails got up from the sail room into the tops,
+ready to bend. `get the spare topsails up` ("rouse up the spare topsails") does it: hands off the
+sail trimmers at quarters (six for each topsail), or the watch, about seven minutes for an average
+crew. A topsail shot through afterwards is shifted without waiting for its spare to come up. When you
+beat to quarters with an enemy in sight, the first lieutenant offers it once.
 
 Bending a new sail takes three pieces of work. The watch on deck rouses the spare up from the
 sail room while the topmen of its mast unbend the split sail and send it down. Then the topmen
