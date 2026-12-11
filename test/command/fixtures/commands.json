@@ -3291,6 +3291,59 @@
       "model": []
     },
     {
+      "id": "warning-shot-hoy",
+      "section": "deck",
+      "status": "active",
+      "canonical": "fire a warning shot at the hoy",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "fire",
+          "how": "warning",
+          "target": "hoy"
+        }
+      },
+      "lexicon": [
+        "fire a warning shot at the hoy",
+        "a warning shot at the hoy",
+        "warning shot at the hoy",
+        "fire a shot across the hoy's bows",
+        "fire a gun across the hoy's bows",
+        "put a shot across the hoy's bows",
+        "fire across the bows of the hoy",
+        "fire a warning shot across the hoy's bows",
+        "a shot across the hoy's bows",
+        "fire a shot ahead of the hoy"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "warning-shot",
+      "section": "deck",
+      "status": "active",
+      "canonical": "fire a warning shot",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "fire",
+          "how": "warning"
+        }
+      },
+      "lexicon": [
+        "fire a warning shot",
+        "a warning shot",
+        "warning shot",
+        "fire a shot across her bows",
+        "put a shot across her bows",
+        "fire across her bows",
+        "a shot across her bows",
+        "fire a gun across her bows"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
       "id": "aim-hull",
       "section": "deck",
       "status": "active",

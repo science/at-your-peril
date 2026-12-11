@@ -76,3 +76,19 @@ fired of those allowed (`gunsInHand`, `src/present/guns-state.ts`). Intent `{ ki
 ## Done
 
 (none yet)
+
+### The warning shot: "fire a warning shot at the Deux Frères", "a shot across her bows" (the first command, 2026-12-10)
+
+The first lieutenant fires one gun a cable ahead of the vessel named (`fireWarningShot`,
+`src/orders/firing.ts`; answered by `warningAnswer`, `src/cli/deck.ts`). Intent `{ kind: "fire",
+how: "warning", target? }`: the fire intent with a third way of firing, so the intent kind and the
+coverage test are unchanged. The lexicon reads it (`readWarning`, `src/command/deck-lexicon.ts`;
+fixture groups `warning-shot` and `warning-shot-hoy`).
+- Jev: no new verb. Until the re-record, `decide.ts` turns either fire verb into the warning shot
+  when the clause has the words of one (`WARNING_WORDS`). At the re-record, add to `fire_as_they_bear`'s
+  description: "or one gun as a warning shot across a vessel's bows ('fire a warning shot at her', 'a
+  shot across her bows')", and lines to the fixture's `jev` lists.
+- The model: a kind `fire-warning` (`MODEL_INTENT_KINDS`, `src/command/model.ts`), "one gun fired a
+  cable ahead of a vessel to bring her to", read with its mark as the target; lines to the `model`
+  lists.
+

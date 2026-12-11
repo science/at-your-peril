@@ -133,6 +133,8 @@ export interface GunsState {
   ceased?: boolean;
   /** A broadside ordered, to be fired at the next moment in the roll. */
   broadside?: GunSide | null;
+  /** A warning shot ordered: the gun, the vessel it is fired ahead of, and when the gun is ready (firing.ts, `fireWarningShot`). */
+  warning?: { gun: string; target: string; at: number } | null;
   /** A broadside to be fired once every gun of this side wanted out is run out and ready. */
   broadsideWhenOut?: GunSide | null;
   /** Where they aim: her hull (the default) or her rigging. */

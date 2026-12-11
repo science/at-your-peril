@@ -18,8 +18,8 @@ import { OWN_BOAT } from "../orders/compile.ts";
 import { boatAlongside, boatInPlace, boatName, hoistIn, hoistOut, type HoistAnswer } from "../orders/boats.ts";
 import { awayBoat, officerOf, recallBoat } from "../orders/boat-officer.ts";
 import { answerOrder, askRepeat } from "../orders/signals.ts";
-import { castLoose, loadWith, reloadFresh, runOut, secureGuns, type GunsAnswer } from "../orders/guns.ts";
-import { aimAt, ceaseFiring, fireAsTheyBear, fireBroadside, gunTarget, setGunTarget, type FireAnswer } from "../orders/firing.ts";
+import { castLoose, gunsOf, loadWith, reloadFresh, runOut, secureGuns, type GunsAnswer } from "../orders/guns.ts";
+import { aimAt, ceaseFiring, fireAsTheyBear, fireBroadside, fireWarningShot, gunTarget, setGunTarget, type FireAnswer } from "../orders/firing.ts";
 import type { Aim } from "../crew/laying.ts";
 import { SHOT_NAMES, type GunSide, type ShotKind } from "../ship/guns.ts";
 import { countWords } from "../present/view.ts";
@@ -279,8 +279,34 @@ function freshAnswer(world: World, side?: GunSide): string[] {
   }
 }
 
+/**
+ * The answer to "fire a warning shot" (the-convoy-and-the-summons.md, 3): at the vessel named, or the
+ * one the guns are laid on. Under false colours the first lieutenant asks to hoist our own first.
+ */
+function warningAnswer(world: World, target?: string): string[] {
+  const id = target ?? gunsOf(ours(world)).target;
+  const her = id ? world.ships.find((x) => x.id === id) : undefined;
+  if (!her || her === ours(world)) return ["At which vessel, sir? Name her, and I'll put a shot across her bows."];
+  const us = ours(world), flying = colours(us);
+  if (flying !== null && flying !== nationOf(us) && offerOwnColours(world, flying, { how: "warning", target: her.id })) {
+    return [inquiryWords(world.officers.inquiry!, world)];
+  }
+  const r = fireWarningShot(world, her.id);
+  if (r.ok) {
+    const when = r.seconds >= 60 ? ` The long six will be cast loose and fired in ${minutesWords(Math.round(r.seconds / 60) * 60).replace(/^one minute$/, "a minute")}.` : "";
+    return [`A shot across her bows, aye aye, sir.${when}`];
+  }
+  switch (r.why) {
+    case "no target": return ["At which vessel, sir? Name her, and I'll put a shot across her bows."];
+    case "none bear": return ["No gun of ours will bear ahead of her, sir. Put her on our beam, and a gun will bear."];
+    case "long guns only": return ["Only the long sixes can be fired without beating to quarters, sir, and neither bears."];
+    case "none loaded": return ["No gun that bears is loaded, sir."];
+  }
+}
+
 /** The answer to "fire as they bear" or "fire a broadside"; with a target named, it must be the one the guns are laid on. */
-function fireAnswer(world: World, how: "as-they-bear" | "broadside", side?: GunSide, target?: string): string[] {
+function fireAnswer(world: World, how: "as-they-bear" | "broadside" | "warning", side?: GunSide, target?: string): string[] {
+  if (how === "warning") return warningAnswer(world, target);
   // Out of a trial (whose orders name the target), a vessel named is the one the guns are laid on (the-first-command.md).
   const named = target && !world.exercise ? trackedVessel(world, target) : null;
   if (named && target) setGunTarget(world, target);

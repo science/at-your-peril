@@ -367,6 +367,7 @@ function eventWords(e: GameEvent, world: World): string | null {
     case "MerchantCloses": return `${d.name} has made sail and is standing towards us, sir. She takes us for a friend.`;
     case "MerchantsComeToUs": return "Look at 'em come about, sir, like ducklings to the old duck. They'll find they've mistook their mother, and the Pelicans will make 'em welcome.";
     case "MerchantRuns": return `${d.name} has made all sail and is running, sir.${d.why === "seen through" ? " She has seen what we are." : d.why === "colours" ? " She has made out our colours." : d.why === "the alarm" ? " She has the alarm." : d.why === "cover lost" ? " She has given up the escort's protection." : d.why === "a strike" ? " She has seen one of hers strike to us." : ""}`;
+    case "MerchantStandsOn": return `${d.name} stands on, sir: the shot has not brought her to.`;
     case "MerchantTakesCover": return `${d.name} is making for the ${d.escort}, sir, to get under her guns.`;
     case "MerchantAlarmSeen": return `Deck there! ${d.name} has a flag at her masthead, and she's fired a musket!`;
     case "MerchantEscaped": return `We've lost ${d.name}, sir: she's away into the fog.`;

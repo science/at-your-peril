@@ -33,6 +33,7 @@ Type help <topic> for any of these:
   boats      hoist the cutter out and in, send her away under her officer and recall her
   signals    the cutter's flag signals, who reads them, and what happens when they cannot be read
   colours    the national flag she flies: French colours as a ruse, and your own before you fire
+  warning-shot one gun fired a cable ahead of a vessel, to bring her to
   follow     the exercise: hoist out the cutter, follow her and her signals, recall and hoist her in
   gunnery    cast loose, load, run out and secure the guns; shot, powder, ports awash
   firing     fire as they bear, a broadside, aim at hull or rigging; heel and roll
@@ -666,6 +667,34 @@ hoisted her own before she fired a gun. Firing under false colours was perfidy.
 
 Hauling down your own colours is to strike, to surrender: it is not an order the game reads.
 More: docs/player/signals.md
+```
+
+## help warning-shot: The warning shot
+
+Also found by: warning, bows, across, summons, bring-to-gun. The guide's page: [The warning shot](gunnery.md).
+
+```text
+THE WARNING SHOT
+
+One gun fired across a vessel's bows, laid a cable ahead of her where she will be as it lands,
+to tell her to heave to. The first lieutenant chooses the gun: a loaded one whose training
+covers the point, a long six before a carronade, the foremost first.
+
+  fire a warning shot at the Deux Frères     (or a shot across her bows, put a shot across
+                                             the Marie-Jeanne's bows, fire a shot ahead of her)
+  fire a warning shot                        at the vessel the guns are laid on
+
+  - Not at quarters, only the long sixes: one gun's crew casts it loose and fires it in about
+    two minutes.
+  - At quarters, any loaded gun on her side; run out, it fires at the next moment in the roll.
+  - No gun bears ahead of her (she is astern, or too far forward): he says so. Put her on the
+    beam.
+  - Under false colours he asks to hoist your own first, as for any gun.
+
+It is heard five miles off like any gun, so every escort within hearing knows you. It may hit her.
+A merchant's master weighs it as a shot fallen near him (help first-command); if it does not bring
+her to, the first lieutenant says she stands on.
+More: docs/player/gunnery.md
 ```
 
 ## help follow: Follow the cutter

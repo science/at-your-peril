@@ -226,6 +226,34 @@ function readTarget(name: string, ctx: ParseContext): string | "her" | null {
   return parseMark(name, ctx) ?? watchNames(ctx)[name] ?? null;
 }
 
+const WARN_VERBS = new Set(["fire", "put", "send"]);
+
+/**
+ * A warning shot (the-convoy-and-the-summons.md, 3): "fire a warning shot at the hoy", "a warning shot",
+ * "fire a shot across her bows", "put a shot across the hoy's bows", "fire across the bows of the hoy",
+ * "a shot ahead of the hoy". A shot "at" a vessel is a warning only when the word is said.
+ */
+function readWarning(words: string[], ctx: ParseContext): DeckIntent | null {
+  let w = words;
+  if (WARN_VERBS.has(w[0]!)) w = w.slice(1);
+  if (w[0] === "a" || w[0] === "one") w = w.slice(1);
+  const warned = w[0] === "warning";
+  if (warned) w = w.slice(1);
+  if (w[0] === "shot" || w[0] === "gun" || w[0] === "round") w = w.slice(1);
+  else if (warned || !WARN_VERBS.has(words[0]!)) return null;
+  const s = w.join(" ");
+  let name: string | null = null, across = false, m: RegExpExecArray | null;
+  if (s === "") name = null;
+  else if ((m = /^(?:at|on|to|towards) (.+)$/.exec(s))) name = m[1]!;
+  else if ((m = /^across bows of (.+)$/.exec(s)) || (m = /^ahead of (.+)$/.exec(s)) || (m = /^across (.+?)(?:'s)? bows$/.exec(s))) { name = m[1]!; across = true; }
+  else return null;
+  if (!warned && !across) return null;
+  if (name === null) return { kind: "fire", how: "warning" };
+  const target = readTarget(name, ctx);
+  if (target === null) return null;
+  return target === "her" ? { kind: "fire", how: "warning" } : { kind: "fire", how: "warning", target };
+}
+
 /**
  * "fire as they bear", "fire on the cask as they bear", "fire the great guns as they bear", "open fire",
  * "fire at her", "fire the starboard broadside", "fire a broadside at the hoy", "give her a broadside".
@@ -377,7 +405,7 @@ export function readDeck(text: string, ctx: ParseContext): DeckIntent | null {
   if (REPEAT_WORDS.includes(said)) return { kind: "signal", what: "repeat" };
   const flag = readColours(said);
   if (flag) return flag;
-  const guns = readGuns(words) ?? readLoad(words) ?? readFire(words, ctx);
+  const guns = readGuns(words) ?? readLoad(words) ?? readWarning(words, ctx) ?? readFire(words, ctx);
   if (guns) return guns;
   const out = boatIn(said, HOIST_OUT_FRAMES), inboard = out ? null : boatIn(said, HOIST_IN_FRAMES);
   if (out) return { kind: "hoist", way: "out", boat: out };

@@ -654,6 +654,33 @@ ${more("signals.md")}`,
     examples: { orders: ["hoist French colours", "hoist our colours", "haul down the French colours"], commands: ["status"] },
   },
   {
+    id: "warning-shot", title: "The warning shot", aliases: ["warning", "bows", "across", "summons", "bring-to-gun"],
+    summary: "one gun fired a cable ahead of a vessel, to bring her to",
+    guide: "gunnery.md",
+    body: `THE WARNING SHOT
+
+One gun fired across a vessel's bows, laid a cable ahead of her where she will be as it lands,
+to tell her to heave to. The first lieutenant chooses the gun: a loaded one whose training
+covers the point, a long six before a carronade, the foremost first.
+
+  fire a warning shot at the Deux Frères     (or a shot across her bows, put a shot across
+                                             the Marie-Jeanne's bows, fire a shot ahead of her)
+  fire a warning shot                        at the vessel the guns are laid on
+
+  - Not at quarters, only the long sixes: one gun's crew casts it loose and fires it in about
+    two minutes.
+  - At quarters, any loaded gun on her side; run out, it fires at the next moment in the roll.
+  - No gun bears ahead of her (she is astern, or too far forward): he says so. Put her on the
+    beam.
+  - Under false colours he asks to hoist your own first, as for any gun.
+
+It is heard five miles off like any gun, so every escort within hearing knows you. It may hit her.
+A merchant's master weighs it as a shot fallen near him (help first-command); if it does not bring
+her to, the first lieutenant says she stands on.
+${more("gunnery.md")}`,
+    examples: { orders: ["fire a warning shot", "fire a shot across her bows"], commands: [] },
+  },
+  {
     id: "follow", title: "Follow the cutter", aliases: ["boat-ahead", "ahead", "lead", "leading", "wake", "succession"],
     summary: "the exercise: hoist out the cutter, follow her and her signals, recall and hoist her in",
     guide: "boat-ahead.md",

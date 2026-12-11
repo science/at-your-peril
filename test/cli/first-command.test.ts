@@ -97,6 +97,23 @@ describe("the first command, played", () => {
     expect(colours(ours(w))).toBe("british");
   });
 
+  it("a warning shot under French colours: the first lieutenant asks first; yes hoists ours, and the long six is fired in two minutes and heard by the escorts", () => {
+    const r = startLevel("first-command", { seed: 1, autoPause: "off", station: null, save: null, replay: null });
+    if ("error" in r) throw new Error(r.error);
+    const s = r.session, w = s.clock.world, us = ours(w).ship, df = w.ships.find((v) => v.id === "deux-freres")!.ship;
+    const a = ((us.heading + 90) * Math.PI) / 180;
+    df.x = us.x + Math.sin(a) * 3 * 185.2;
+    df.y = us.y + Math.cos(a) * 3 * 185.2;
+    execute(s, "hoist French colours");
+    expect(execute(s, "fire a warning shot at the Deux Frères").join("\n")).toContain("Shall I hoist our own colours first?");
+    const yes = execute(s, "yes").join("\n");
+    expect(yes).toContain("Hoist our colours!");
+    expect(yes).toContain("A shot across her bows, aye aye, sir. The long six will be cast loose and fired in two minutes.");
+    expect(execute(s, "wait 3").join("\n")).toContain("Vigilante has hoisted her colours and is clearing for action, sir. She heard our guns.");
+    expect(w.convoy!.vessels.find((x) => x.id === "deux-freres")!.shotsNear).toBe(1);
+    expect(w.convoy!.firedUnderFalseColours).toBe(false);
+  });
+
   it("the status line counts the prizes and the daylight left", () => {
     const { s } = play();
     expect(say(s, "status")).toContain("The convoy: no prizes; 0 of 2 escorts struck; 6 h 0 min until the evening fog.");

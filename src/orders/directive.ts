@@ -114,7 +114,7 @@ export type DeckIntent =
   /** Load with a shot if named; one side if named. `fresh`: draw any stale charge and load fresh powder. */
   | { kind: "load"; shot?: ShotKind; side?: GunSide; fresh?: true }
   /** Fire as they bear, or a broadside; a side and the target if named ("fire on the cask as they bear"). */
-  | { kind: "fire"; how: "as-they-bear" | "broadside"; side?: GunSide; target?: string }
+  | { kind: "fire"; how: "as-they-bear" | "broadside" | "warning"; side?: GunSide; target?: string }
   | { kind: "aim"; aim: Aim }
   | { kind: "cease-fire" }
   | { kind: "grapple"; boat?: string } // `boat`: one of our own boats, named ("grapple the cutter"): not done, and the recall offered (recalling-the-boat.md, R7)

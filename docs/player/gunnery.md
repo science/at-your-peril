@@ -196,6 +196,29 @@ by it.
 On a target moored 900 metres off, a crack crew firing as they bear brings its estimates within
 about 2% of the range in six rounds; a raw crew takes longer.
 
+## The warning shot
+
+One gun fired across a vessel's bows tells her to heave to. "Fire a warning shot at the Deux
+Frères", "a shot across her bows", "put a shot across the Marie-Jeanne's bows" or "fire a shot
+ahead of her"; with no vessel named, at the one the guns are laid on.
+
+- **The gun.** The first lieutenant chooses a loaded gun whose training covers a point a cable
+  ahead of her, allowing for her way while the shot flies: a long six before a carronade, the
+  foremost first.
+- **Not at quarters,** only the long sixes can fire one. One gun's crew casts it loose and fires
+  it in about two minutes ("The long six will be cast loose and fired in two minutes.").
+- **At quarters,** any loaded gun on her side; run out already, it fires at the next moment in
+  the roll, otherwise within half a minute.
+- **When no gun bears** ahead of her (she lies astern, or too far forward for the guns' 25° of
+  training), he says so: "No gun of ours will bear ahead of her, sir. Put her on our beam, and a
+  gun will bear." A gun that stops bearing for two minutes while it waits is given up.
+- **Under false colours** he asks to hoist your own first, as for any gun ([False
+  colours](first-command.md#false-colours)).
+
+The gun is heard five miles off, like any other, and it can hit her. In the first command a
+merchant's master weighs it as a shot fallen near him; if he does not strike, the first
+lieutenant says so: "Deux Frères stands on, sir: the shot has not brought her to."
+
 ## Firing at a mark
 
 `npm start great-guns`, or "The great guns at a mark" in the level menu. Captain Broke of the

@@ -31,7 +31,7 @@ import { startCarrying } from "./officers.ts";
 import { beatRetreat, beatToQuarters } from "./quarters.ts";
 import { back, shiver, type BackGroup } from "./deck.ts";
 import { noTimeToShorten } from "./reckoning.ts";
-import { ceaseFiring, fireAsTheyBear, fireBroadside, runOutAndFire } from "./firing.ts";
+import { ceaseFiring, fireAsTheyBear, fireBroadside, fireWarningShot, runOutAndFire } from "./firing.ts";
 import { showColours } from "./colours.ts";
 import { runOut } from "./guns.ts";
 import { recallBoat } from "./boat-officer.ts";
@@ -121,6 +121,7 @@ export function issueOrder(world: World, spec: OrderSpec, v: Vessel = ours(world
   if (spec.kind === "colours") {
     showColours(v, spec.show);
     if (spec.then?.how === "broadside") fireBroadside(world, spec.then.side, v);
+    else if (spec.then?.how === "warning") { if (spec.then.target) fireWarningShot(world, spec.then.target, v); }
     else if (spec.then) fireAsTheyBear(world, v);
     order.status = "completed";
     return order;

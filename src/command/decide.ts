@@ -40,6 +40,8 @@ export const THRESHOLDS = {
 
 /** Words that make a clause a negation, found in code since Jev's own sense of it is noisy. */
 const NEGATION = /\b(?:don't|do not|not|never|nor|mustn't|shan't|won't)\b/;
+/** The words of a warning shot, read from the clause while it has no Jev verb of its own (the-convoy-and-the-summons.md, 3). */
+const WARNING_WORDS = /\bwarning (?:shot|gun)\b|\bacross (?:\S+ )*bows\b|\bshot ahead of\b/;
 
 export type JevOutcome =
   | { status: "exact"; intent: Intent }
@@ -333,10 +335,13 @@ function deckValues(verb: Verb, clause: string, ctx: ParseContext, ok: (i: Inten
     }
     case "fire_as_they_bear": {
       const target = vessel();
+      // A warning shot has no verb of its own until the re-record (rerecord-queue.md): named by the words, it is never fire at her.
+      if (WARNING_WORDS.test(clause)) return ok(target ? { kind: "fire", how: "warning", target } : { kind: "fire", how: "warning" });
       return ok(target ? { kind: "fire", how: "as-they-bear", target } : { kind: "fire", how: "as-they-bear" });
     }
     case "fire_broadside": {
       const target = vessel();
+      if (WARNING_WORDS.test(clause)) return ok(target ? { kind: "fire", how: "warning", target } : { kind: "fire", how: "warning" });
       return ok(sided(target ? { kind: "fire", how: "broadside", target } : { kind: "fire", how: "broadside" }));
     }
     case "aim_guns": {

@@ -407,7 +407,7 @@ export function stepConvoy(w: World, events: readonly GameEvent[]): GameEvent[] 
     if (!free(cv)) continue;
     const cause: StrikeCause = near >= BROADSIDE_NEAR || (hit && range <= MUSKET_SHOT) ? "point blank" : hit ? "hit" : cv.shotsNear ? "second shot" : "shot near";
     cv.shotsNear = (cv.shotsNear ?? 0) + near;
-    weighStriking(w, cv, v, cause, "fired on", out);
+    if (!weighStriking(w, cv, v, cause, "fired on", out) && !hit) out.push(ev(w, "MerchantStandsOn", 1, { vessel: v.id, name: v.ship.name }));
   }
   // An escort beaten: her colours come down, and our guns cease firing on her, at once (the umpires'
   // ruling stands in for real harm, G1). Firing on in a sham fight is stopped by the trial's end; here, by this.

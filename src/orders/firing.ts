@@ -36,6 +36,7 @@
  *   happens aboard another ship is told to her, not to our captain.
  */
 import { norm180 } from "../core/angles.ts";
+import { CABLE } from "../core/units.ts";
 import { bearingTo, rangeTo, relativeBearing, type Pt } from "../core/relative.ts";
 import { aimHeight, correctionShare, fallScatter, firingLag, judgedMiss, judgedRange, judgingSpread, lay, shotSpread, type Aim } from "../crew/laying.ts";
 import { rollAt } from "../sailing/roll.ts";
@@ -446,6 +447,69 @@ export function gunnerySeen(world: World, events: readonly GameEvent[], target: 
   };
 }
 
+/** A warning shot is laid this far ahead of her bow, along her course (the-convoy-and-the-summons.md, 3). */
+export const WARNING_AHEAD = CABLE;
+/** Not at quarters, one long gun's crew casts it loose, runs it out and lays it in this long (s; ESTIMATE). */
+export const WARNING_PREP = 120;
+/** At quarters, a loaded gun not run out is run out and laid in this long (s; ESTIMATE). */
+export const WARNING_AT_QUARTERS = 30;
+/** The shot's speed over the range, for the lead on her way (m/s; a round shot's mean over a few cables). */
+const LEAD_SPEED = 350;
+
+export type WarningAnswer = { ok: true; gun: string; seconds: number } | { ok: false; why: "no target" | "none bear" | "long guns only" | "none loaded" };
+
+/** The point a warning shot is laid on: a cable ahead of her, where she will be as it lands. */
+function warningPoint(her: Vessel, from: Pt): Pt {
+  const h = (her.ship.heading * Math.PI) / 180, flight = rangeTo(from, her.ship) / LEAD_SPEED, ahead = WARNING_AHEAD + her.ship.u * flight;
+  return { x: her.ship.x + Math.sin(h) * ahead, y: her.ship.y + Math.cos(h) * ahead };
+}
+
+/**
+ * Fire one gun a cable ahead of a vessel, to bring her to (the-convoy-and-the-summons.md, 3): the
+ * first lieutenant chooses a loaded gun whose training covers the point, a long gun before a carronade,
+ * the foremost first. Not at quarters, only a long gun, cast loose by its crew in WARNING_PREP. The gun
+ * fires at the next moment in the roll once ready (`stepFiring`).
+ */
+export function fireWarningShot(world: World, target: string, v: Vessel = ours(world)): WarningAnswer {
+  const her = world.ships.find((x) => x.id === target);
+  if (!her || her === v) return { ok: false, why: "no target" };
+  const st = ensureGuns(v), quarters = atQuarters(world, v);
+  const bearing = (v.cls.armament ?? []).filter((g) => bears(v, g, warningPoint(her, portAt(v, g))));
+  if (!bearing.length) return { ok: false, why: "none bear" };
+  const allowed = bearing.filter((g) => quarters || !GUN_KINDS[g.kind]!.carronade);
+  if (!allowed.length) return { ok: false, why: "long guns only" };
+  const loaded = allowed.filter((g) => !!st.state[g.id]?.loaded);
+  if (!loaded.length) return { ok: false, why: "none loaded" };
+  const g = [...loaded].sort((a, b) => Number(GUN_KINDS[a.kind]!.carronade) - Number(GUN_KINDS[b.kind]!.carronade) || b.x - a.x)[0]!;
+  const out = st.state[g.id]!.stage === "run-out";
+  const seconds = out ? 0 : quarters ? WARNING_AT_QUARTERS : WARNING_PREP;
+  st.warning = { gun: g.id, target: her.id, at: world.t + seconds };
+  return { ok: true, gun: g.id, seconds };
+}
+
+/** How long a warning shot ordered waits for its gun to bear before it is given up (s). */
+const WARNING_WAITS = 120;
+
+/** The warning shot ordered, fired once its gun is ready and bears, at the moment in the roll; given up if it will not bear. */
+function stepWarning(world: World, v: Vessel, st: GunsState, skill: number, record: (side: GunSide, shots: Shot[], broadside: boolean) => void, events: GameEvent[]): void {
+  const w = st.warning;
+  if (!w || world.t + 1e-9 < w.at) return;
+  const her = world.ships.find((x) => x.id === w.target), g = (v.cls.armament ?? []).find((x) => x.id === w.gun);
+  if (!her || !g || !st.state[g.id]?.loaded) { st.warning = null; return; }
+  const pt = warningPoint(her, portAt(v, g));
+  if (!bears(v, g, pt)) {
+    if (world.t - w.at > WARNING_WAITS) {
+      st.warning = null;
+      events.push({ t: world.t, type: "WarningNoLongerBears", significance: 1, data: { vessel: her.id, name: her.ship.name } });
+    }
+    return;
+  }
+  const window = windowIn(world, v, g.side, "hull");
+  if (window === null) return;
+  st.warning = null;
+  record(g.side, [fire(world, v, st, g, { ...pt, id: her.id }, window, firingLag(skill) * rngOf(world, v).normal())], false);
+}
+
 /** One step aboard a ship: each gun that should fire now, fires. */
 export function stepFiring(world: World, v: Vessel = ours(world)): GameEvent[] {
   const st = v.guns;
@@ -456,9 +520,7 @@ export function stepFiring(world: World, v: Vessel = ours(world)): GameEvent[] {
   const events: GameEvent[] = watchFalls(world, v, st, skill);
   if (!atQuarters(world, v)) { st.fire = null; st.broadside = null; st.broadsideWhenOut = null; }
   if (st.broadsideWhenOut && allOut(st, v, st.broadsideWhenOut, t)) { st.broadside = st.broadsideWhenOut; st.broadsideWhenOut = null; }
-  if (!st.fire && !st.broadside) return events;
-  const target = gunTarget(world, v);
-  if (!target) return events;
+  if (!st.fire && !st.broadside && !st.warning) return events;
   const aim = st.aim ?? "hull", arm = v.cls.armament ?? [];
   const record = (side: GunSide, shots: Shot[], broadside: boolean) => {
     if (!shots.length) return;
@@ -469,6 +531,10 @@ export function stepFiring(world: World, v: Vessel = ours(world)): GameEvent[] {
     const byHeel = (how: "short" | "over") => shots.filter((x) => x.laid === how && (how === "short" ? x.wanted <= x.carriage : x.wanted >= x.carriage)).length;
     events.push({ t, type: "ShotsFired", significance: 1, data: { side, broadside, guns: shots.length, short: byHeel("short"), over: byHeel("over"), shots } });
   };
+  stepWarning(world, v, st, skill, record, events);
+  if (!st.fire && !st.broadside) return events;
+  const target = gunTarget(world, v);
+  if (!target) return events;
   for (const side of ["starboard", "larboard"] as const) {
     if (st.broadside !== side && st.fire !== "as-they-bear") continue;
     const window = windowIn(world, v, side, aim);

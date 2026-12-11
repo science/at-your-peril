@@ -233,7 +233,9 @@ describe("found out: the alarm, then strike or run (MM4)", () => {
     expect(cvOf(w, "marie-jeanne").believes).toBe("enemy");
     expect(cvOf(w, "marie-jeanne").state).toMatch(/^(running|covering)$/); // fled: for the fog or the brig (MM6)
     expect(cvOf(w, "marie-jeanne").shotsNear).toBe(1);
-    stepConvoy(w, [fell(w, "marie-jeanne"), fell(w, "marie-jeanne", -40), fell(w, "marie-jeanne", 60)]);
+    expect(describeEvent(stepConvoy(w, [fell(w, "marie-jeanne", 30)]).find((e) => e.type === "MerchantStandsOn")!, w)).toBe("First lieutenant: Marie-Jeanne stands on, sir: the shot has not brought her to.");
+    expect(cvOf(w, "marie-jeanne").shotsNear).toBe(2);
+    stepConvoy(w, [fell(w, "marie-jeanne"), fell(w, "marie-jeanne", -40), fell(w, "marie-jeanne", 60)]); // two more after the two
     expect(cvOf(w, "marie-jeanne").state).toBe("struck"); // three in one fall: a broadside, point blank
   });
 

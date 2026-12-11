@@ -102,8 +102,8 @@ supersedes you at the day's end, whatever else you did.
 
 A merchant strikes (hauls down her colours) when she is under your guns: within two cables of
 you, with your guns run out and bearing on her, whether she has just found you out or you have
-overhauled her as she runs. A shot of yours falling close by her may make her strike, as a
-master weighs it:
+overhauled her as she runs. A shot of yours falling close by her may make her strike, a [warning
+shot](gunnery.md#the-warning-shot) across her bows above all, as a master weighs it:
 
 - **A timid master** strikes at the first shot that falls near him.
 - **An ordinary master** strikes one time in two at the first shot near him, and about five

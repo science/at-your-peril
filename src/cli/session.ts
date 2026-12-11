@@ -495,7 +495,7 @@ function answerOfficer(s: Session, answer: ReplyKind): string[] {
   if (hoist?.kind === "colours" && hoist.then) {
     showColours(ours(world), hoist.show);
     const said = hoist.show === "own" ? [spoken("first-lieutenant", "Hoist our colours!")] : [];
-    return drain(s, [...said, ...carryOutDeck(world, { kind: "fire", how: hoist.then.how, ...(hoist.then.side ? { side: hoist.then.side } : {}) })]);
+    return drain(s, [...said, ...carryOutDeck(world, { kind: "fire", how: hoist.then.how, ...(hoist.then.side ? { side: hoist.then.side } : {}), ...(hoist.then.target ? { target: hoist.then.target } : {}) })]);
   }
   if (specs.some((x) => WINDWARD_ORDERS.includes(x.kind))) refreshWeatherliness(world);
   // His question was about the captain's own orders: carried out regardless, he says so as he is told to.
