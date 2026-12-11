@@ -109,6 +109,23 @@ Left over from the repairs by order: the user asked that "the carpenter or an of
 notices and begs for more crew"; the carpenter and the boatswain do, the sailmaker does not yet. And
 a god-view list of the repairs in hand, with the men at each.
 
+### T8. "Separate" with no distance stops where signals can be read (first-command)
+
+The user (2026-12-11, keeping-station.md's defaults): "Separate should be separate to a distance where
+signals can still be read by glass." Today "separate from her" with no distance goes on until another
+order. With no distance it stops at the farthest range at which her flags can be read by glass in the
+weather of the moment (the rule of sight, `clarity()`, and the signal ranges in
+`docs/references/`), and keeps station there. Also, his words: "Helm order belays strategies like
+'make for' or 'separate' and other commands like that." Check that a helm order belays make for, the
+chase, intercept, separate, close and keep station alike, and make it so where it does not. Closing
+with no rate stays as built (easing from three cables, station kept at one).
+
+### T9. CLAUDE.md: the hoy's intercept is settled
+
+The user (2026-12-11): leave the hoy's close work as it is; the hoy is optional training and par is
+hidden. Remove the hoy's intercept from CLAUDE.md's "Waiting on the user" and say so in
+the-smart-way.md. A small docs change for whichever session lands next.
+
 ### Settled with no work (2026-12-11)
 
 - Overnight Q1, the prizes' ports: fixed bearings are good enough.
@@ -117,3 +134,4 @@ a god-view list of the repairs in hand, with the men at each.
 - Overnight "small things", seven of eight as built (the eighth is T6).
 - Evening towing Q2: the parting line as built.
 - Balance Q6: bending hove to stays 0.8 of the time. Balance Q11: the master asks at once in a fight.
+- The wreck's drag: as built. The chase guns' shifting time: 3½ minutes for a long 9, as built.
