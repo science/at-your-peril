@@ -196,7 +196,9 @@ entry there, and here change only the line it changes.
   chart frame sent on `/pov` when it changes (`src/present/chart-frame.ts`); CT7 and CT8, the chart
   drawn in the deck page below with its rule, eraser and orders panel (`tools/deck/src/chart-view.ts`,
   `chart.ts`).
-- **Proposed and not built** (no go-ahead): towing, of the cutter or of any vessel
+- **Proposed and not built** (no go-ahead): signalling the prizes (`signalling-prizes.md`, 2026-12-11:
+  the 1796 signal book's signals written into the prize master's orders, a course and distance, heave to,
+  keep in my wake, make for port; a general signal for more ships; six questions at its end); towing, of the cutter or of any vessel
   (`towing.md`, a sketch; on the roadmap); a second pass over the engine's speed, small savings
   in tests, and another look at the allowances made for a loaded machine (the entry "the test
   suite made quick").
