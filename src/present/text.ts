@@ -30,6 +30,7 @@ import { ours } from "../orders/world.ts";
 import { relativeBearing } from "../core/relative.ts";
 import { eventSpeaker, ROLE_NAMES, spoken } from "./speaker.ts";
 import { roughWords, surgeonWords } from "../orders/damage.ts";
+import { wellWords } from "../orders/water.ts";
 
 /** The master, when a yard is ordered aback with the wind abaft the beam: what will not serve, and what would. */
 export const NOTHING_ABACK = "Nothing will lie aback with the wind abaft the beam, sir: to check her way we must shorten sail, or come to the wind.";
@@ -964,6 +965,7 @@ export function damageStatus(world: World): string | null {
   if (wounded) parts.push(`${counted(wounded, "mast", "masts")} wounded`);
   if (n("wheel")) parts.push("the wheel shot away");
   if (holes) parts.push(`${counted(holes, "shot hole", "shot holes")} below the water (plugged)`);
+  if (r.sounded) parts.push(`${wellWords(r.sounded.feet, r.sounded.feet).replace(/ in the well, sir, and holding steady\.$/, "").toLowerCase()} in the well at the last sounding`);
   const men = (r.killed ?? 0) + (r.wounded ?? 0);
   if (r.counted) parts.push(`${countWords(r.killed ?? 0)} killed and ${countWords(r.wounded ?? 0)} wounded (the surgeon)`);
   else if (men && n("men")) parts.push("men down (not yet counted)");
@@ -974,8 +976,10 @@ export function damageStatus(world: World): string | null {
 
 /** Real damage, told by the officer whose matter it is (real-damage.md): each finding in his words. */
 function damageWords(d: Record<string, unknown>): string | null {
-  const items = (d.items as { what: string; sail?: string; away?: boolean; group?: string; mast?: string; gun?: string; men?: number; killed?: number; wounded?: number }[]) ?? [];
+  const items = (d.items as { what: string; sail?: string; away?: boolean; group?: string; mast?: string; gun?: string; men?: number; killed?: number; wounded?: number; unreachable?: boolean }[]) ?? [];
   const parts: string[] = [];
+  const well = items.find((f) => f.what === "well") as { before?: number; feet?: number } | undefined;
+  if (well) return wellWords(well.before ?? 1.25, well.feet ?? 1.25);
   const count = items.find((f) => f.what === "casualties");
   if (count) return surgeonWords(count.killed ?? 0, count.wounded ?? 0);
   const holed = items.filter((f) => f.what === "sail" && !f.away).length;
@@ -995,8 +999,9 @@ function damageWords(d: Record<string, unknown>): string | null {
     }
   }
   if (holed) parts.push(holed === 1 ? "Our canvas is holed, sir." : `Our canvas is holed in ${countWords(holed)} places, sir.`);
-  const leaks = items.filter((f) => f.what === "leak").length;
+  const leaks = items.filter((f) => f.what === "leak" && !f.unreachable).length, cannot = items.filter((f) => f.what === "leak" && f.unreachable).length;
   if (leaks) parts.push(leaks === 1 ? "A shot hole below the water, sir. I'm plugging it." : `${cap(countWords(leaks))} shot holes below the water, sir. I'm plugging them.`);
+  if (cannot) parts.push(cannot === 1 ? "A shot hole below the water that I can't come at, sir: it's behind the stores in the hold. She'll take water through it." : `${cap(countWords(cannot))} shot holes below the water that I can't come at, sir: they're behind the stores in the hold. She'll take water through them.`);
   return parts.length ? parts.join(" ") : null;
 }
 

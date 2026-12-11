@@ -140,6 +140,13 @@ the first lieutenant's rough word, after it the surgeon's count. The lexicon rea
 wounded: 'what's our loss?', 'how many men down?', 'the butcher's bill?'"; not the enemy's). The model:
 a kind `ask-losses`.
 
+### "Sound the well" (real damage, step 4, 2026-12-11)
+
+Intent `{ kind: "ask", about: "well" }`, answered by `wellAnswer` (`src/orders/water.ts`): the carpenter's
+reading in feet and inches, gaining, holding or falling since his last sounding. The lexicon reads the
+plain phrasings (fixture group `ask-well`). Jev: a verb `sound_well` ("have the well sounded, ask how much
+water is in our hold or whether she is making water"). The model: a kind `sound-well`.
+
 ## Done
 
 (none yet)

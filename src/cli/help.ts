@@ -965,7 +965,7 @@ only once the way is off you; she then lies by her prize until you signal her to
   status                                  the colours, the prizes, the daylight left
 Guns hold fire for a friend in the line (ours: our boats and prizes; theirs: any French vessel).
 Real damage: no umpires. Officers report harm when they would know it (deck at once, the carpenter
-in minutes); how many men have we lost? gets a rough word in action, the surgeon's count after.
+in minutes); how many men have we lost? (rough in action, the surgeon after); sound the well.
 
 Under French colours, ordered to fire, the first lieutenant asks to hoist your own first: yes
 hoists them and fires; no fires under the French colours. To fire under false colours is
@@ -974,7 +974,7 @@ perfidy: the Admiral will supersede you whatever else is done.
 The day ends when both escorts have struck and every merchant is taken or gone, or at the evening
 fog, six hours on; the Admiral reads your letter. Par: both escorts beaten and one merchant taken.
 ${more("first-command.md")}`,
-    examples: { orders: ["hoist French colours", "close the Marie-Jeanne", "fire at the Vigilante as they bear", "how many men have we lost?"], commands: ["status"] },
+    examples: { orders: ["hoist French colours", "close the Marie-Jeanne", "fire at the Vigilante as they bear", "how many men have we lost?", "sound the well"], commands: ["status"] },
   },
   {
     id: "working-up", title: "Working up", aliases: ["board", "begin", "abandon", "stations", "exercises", "work"],

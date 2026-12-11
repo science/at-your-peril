@@ -359,6 +359,14 @@ const FRAMES: Frame[] = [
     read: (rest) => readGunsQuestion(rest),
   },
   {
+    // The well sounded (real-damage.md, step 4): the carpenter says what water is in her.
+    verb: "ask",
+    phrases: ["sound the well", "sound the pump well", "sound the pumps", "how much water in the hold", "how much water is in the hold", "how much water in the well",
+      "how much water is in the well", "how much water has she", "how much water", "what water is in the hold", "what water in the well", "is she making water",
+      "is she taking water", "is she taking in water", "what's the carpenter's report", "what is the carpenter's report", "the carpenter's report", "carpenter's report"],
+    read: nothing({ kind: "ask", about: "well" }),
+  },
+  {
     // The men lost (real-damage.md, step 3): in action the first lieutenant's rough word, after it the surgeon's count.
     verb: "ask",
     phrases: ["how many men have we lost", "how many have we lost", "what have we lost", "what is our loss", "what are our losses", "our losses", "our loss",

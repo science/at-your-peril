@@ -57,6 +57,7 @@ import { conOf } from "../orders/con.ts";
 import { conLine, handsWords, intentions, replyWithHands, underWayAim, whoHasTheShip } from "../present/con.ts";
 import { gunsInHand } from "../present/guns-state.ts";
 import { lossesAnswer } from "../orders/damage.ts";
+import { wellAnswer } from "../orders/water.ts";
 
 const PROGRESS_EVERY = 15 * 60; // game seconds between progress reports while compressing
 const NEXT_LIMIT = 240 * 60; // game seconds a bare "next" may run
@@ -430,6 +431,7 @@ function run(s: Session, typed: string, given: Reply | undefined, escalate: bool
       if (compiled.ask === "signal") return [...deckSaid, lastSignalWords(lastSignal(world))];
       if (compiled.ask === "guns") return [...deckSaid, gunsInHand(world, compiled.side)];
       if (compiled.ask === "losses") return [...deckSaid, ...lossesAnswer(world)];
+      if (compiled.ask === "well") return [...deckSaid, ...wellAnswer(world)];
       return [...deckSaid, spoken("master", compiled.ask === "con" ? whoHasTheShip(world) : intentions(world))];
     }
     note(s, { kind: "order" });

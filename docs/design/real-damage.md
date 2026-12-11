@@ -1,7 +1,7 @@
 # Real damage
 
 **Status:** approved (2026-12-10): the user agreed every proposal in the questions, and directed the
-pumps (section 4, "The pumps"). Steps 0 to 3 are built (2026-12-11; "As built" at the end). It
+pumps (section 4, "The pumps"). Steps 0 to 4 are built (2026-12-11; "As built" at the end). It
 takes up the first command's G1 (real harm) and G3 (water in the hull) (`the-first-command.md`,
 section G), and adds what the user asked for: a toggle, and damage that takes time to be known.
 
@@ -305,4 +305,23 @@ The delayed reports came with step 1. `status` now lists what has been told (`da
 `src/present/text.ts`, from `Rulings.told`): guns dismounted, sails shot away, canvas holed, braces and
 stays cut, masts, the wheel, shot holes (plugged), and the men (not yet counted, or the surgeon's count),
 with how long since the last report.
+
+### Step 4, water in the hull (2026-12-11)
+
+- `src/orders/water.ts`. A ball through her below the waterline or within `NEAR_WATER` (0.5 m) above it
+  records a hole on its ruling (`Ruling.hole`: height, side, diameter; data only, so the umpires' game is
+  unchanged). In real mode each becomes a `Hole` on her rulings.
+- Inflow by the orifice formula, halved for the fibres (`inflowTph`): an 18-pounder hole a foot under, 35
+  tons an hour. Its depth with heel (`holeDepth`): heeled toward it, deeper by half her beam times the sine
+  of the heel.
+- The carpenter finds a hole at `CARPENTER_S` (moved here from damage.ts) and plugs it `PLUG_S` (120 s)
+  later, unless it is one of the quarter he cannot come at (his own dice); plugged, a tenth flows.
+- `ShipState.water` (kg) is read by the sailing step: her mass, and her resistance by her displacement's
+  two-thirds power. Absent, the step is as before (golden unchanged).
+- The well (`wellFeet`, `tonsPerFoot`: half her waterplane a foot deep, 28 tons in the *Pelican*): sounded
+  every `SOUND_S` (600 s) from the first hole, the carpenter's report gaining, holding or falling; "sound the
+  well" (`ask` about `well`, `wellAnswer`) at any time; `status` gives the last sounding.
+- Disabled at `DISABLED_FEET` (6 feet): `beatenWhy` "water", so an enemy strikes; our ship is never beaten.
+- Not yet: the pumps (step 4b), so what comes in stays in. The first lieutenant does not yet say further
+  firing is needless; the enemy strikes, and the guns cease as for any vessel struck.
 

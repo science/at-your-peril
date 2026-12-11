@@ -157,6 +157,12 @@ officer whose matter it is, when he would know it:
   action is over, and the surgeon gives his count: "Two killed, sir, and five wounded." Ask "how many
   men have we lost?" at any time: in action the first lieutenant gives his rough word, after it the
   surgeon his count. Your letter to the Admiral gives the loss.
+- **Water.** A shot below the water, or near it when she heels toward it, lets the sea in. The
+  carpenter plugs each hole he finds, but about one in four lies where he cannot come at it. His mate
+  sounds the well every ten minutes in action: "Two feet three inches in the well, sir, and gaining."
+  Fifteen inches is a dry ship. The water's weight makes her slower and slower on her helm. Ask
+  "sound the well" (or "how much water is in the hold?") at any time. An enemy with six feet in her
+  hold is disabled, and strikes. The pumps are not yet built: what comes in stays in.
 - `status` lists the damage reported so far (never what nobody has told you) and how long since the
   last report.
 - Of the enemy you hear nothing of the kind. You see what you see of her.
@@ -223,6 +229,6 @@ with the Admiral's answer. Par is both escorts beaten and one merchant taken.
 - **Men away.** The ten men of the boat and her prize crews are not yet missed at the guns.
 - `status` ends with the count: prizes taken, vessels struck and not yet boarded, escorts
   struck, and the time until the evening fog.
-- **Damage** is being built (`docs/design/real-damage.md`): water does not yet come in through the
-  holes, and the French do not yet strike by their own decision.
+- **Damage** is being built (`docs/design/real-damage.md`): the pumps are not yet manned, and the
+  French do not yet strike by their own decision.
 - The seed changes the wind and the escorts' characters, but not where the French lie.

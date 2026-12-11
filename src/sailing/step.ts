@@ -200,11 +200,14 @@ export function stepShip(ship: ShipState, cls: ShipClass, env: Env, dt: number, 
   const fn = Math.abs(u) / Math.sqrt(G * hull.lwl);
   const headSea = 0.3 + 0.7 * Math.max(0, Math.cos(toRad(ref.twa)));
   const heelRad = toRad(ship.heel);
-  const m = hull.displacement;
+  // Water in her hold (real damage) adds to her weight, and she floats deeper: more hull in the water.
+  const water = ship.water ?? 0;
+  const m = hull.displacement + water;
+  const deeper = water ? (m / hull.displacement) ** (2 / 3) : 1;
   const mx = m * (1 + hull.addedMassSurge);
   const my = m * (1 + hull.addedMassSway);
   const resistance = toRest(
-    hull.resistanceCoeff * u * u *
+    hull.resistanceCoeff * deeper * u * u *
     (1 + hull.waveCoeff * Math.max(0, fn - 0.25) ** 2) *
     (1 + (hull.foulFactor - 1) * ship.fouling) *
     addedResistanceFactor(env.waveHeight, hull.lwl, headSea, hull.seawayCoeff) *

@@ -27,10 +27,11 @@ import { GUN_KINDS, type GunSide, type GunSpec, type ShotKind } from "../ship/gu
 import type { MastId, ShipClass, TrimGroupId } from "../ship/types.ts";
 import { ensureGuns } from "./guns.ts";
 import { castles, noteFindings, tellFindings, type Finding } from "./damage.ts";
+import { DISABLED_FEET, NEAR_WATER, stepWater, wellFeet, type Hole } from "./water.ts";
 import type { EngageSeen } from "../exercise/exercise.ts";
 import type { GameEvent } from "./types.ts";
 // world.ts imports this module too; each uses the other only inside functions, so the cycle is safe.
-import { seedFor, type Vessel, type World } from "./world.ts";
+import { DT, seedFor, type Vessel, type World } from "./world.ts";
 
 // --- Whether it goes through -------------------------------------------------------------------
 
@@ -151,6 +152,8 @@ export interface Ruling {
   gun?: string;
   guns?: string[];
   leak?: boolean;
+  /** A hole at or near the waterline (water.ts): its height above the water (m), her side and its diameter (m). */
+  hole?: { z: number; side: GunSide; d: number };
   wheel?: boolean;
   sail?: string;
   away?: boolean;
@@ -170,7 +173,7 @@ export interface Rulings {
   wheel?: { tackles: number; repaired: number };
   leaks: number;
   log: Ruling[];
-  beaten?: { t: number; why: "men" | "guns" | "unmanageable" };
+  beaten?: { t: number; why: "men" | "guns" | "unmanageable" | "water" };
   /** The sails and spars a ruling has touched, as they were, for the retreat. */
   touched: { sails: string[]; sections: string[] };
   /** Rulings made and not yet reported: he reports a broadside's together (REPORT_S). */
@@ -186,6 +189,9 @@ export interface Rulings {
   harmed?: number;
   /** Real damage: what has been told the captain, and when (damage.ts), for `status`. */
   told?: { t: number; items: Finding[] }[];
+  /** Real damage: the holes she has taken (water.ts), and the well's last sounding. */
+  holes?: Hole[];
+  sounded?: { t: number; feet: number };
 }
 
 export function rulingsOf(v: Vessel): Rulings {
@@ -429,6 +435,7 @@ export function rule(world: World, v: Vessel, s: Struck): Ruling | null {
       }
     }
     if (z < 0) { r.leaks++; ruling.leak = true; }
+    if (z < NEAR_WATER) ruling.hole = { z, side, d };
     const aft = u < -cls.hull.lwl * 0.3;
     if (!r.wheel && !multi && (face === "stern" || (deck === "spar" && aft)) && rng.chance(WHEEL, "umpire.wheel")) {
       r.wheel = { tackles: world.t + TACKLES_S, repaired: world.t + WHEEL_S };
@@ -533,6 +540,8 @@ export const BRACED: ReadonlySet<TrimGroupId> = new Set(["fore", "main", "mizzen
 function beatenWhy(v: Vessel): NonNullable<Rulings["beaten"]>["why"] | null {
   const r = v.rulings!;
   if (totalOut(r) >= BEATEN_MEN * v.cls.complement) return "men";
+  // Disabled by the water in her (real damage only: nothing else fills her).
+  if (v.ship.water && wellFeet(v) >= DISABLED_FEET) return "water";
   const perSide = (v.cls.armament ?? []).filter((g) => g.side === "starboard").length;
   const bySide = (side: GunSide) => r.dismounted.filter((id) => v.cls.armament?.find((g) => g.id === id)?.side === side).length;
   if (perSide && Math.max(bySide("starboard"), bySide("larboard")) >= BEATEN_GUNS * perSide) return "guns";
@@ -566,6 +575,7 @@ export function stepRulings(world: World, struck: readonly GameEvent[]): { ours:
     if (world.damage === "real") {
       if (fresh.length) noteFindings(world, v, fresh);
       for (const e of tellFindings(world, v)) tell(v.id, e);
+      for (const e of stepWater(world, v, DT)) tell(v.id, e);
     }
     // The umpire gathers a broadside's rulings, whose balls strike over some seconds, and reports them together.
     else if (fresh.length) (r.unsaid ??= []).push(...fresh);

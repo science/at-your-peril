@@ -244,6 +244,8 @@ export interface ShipState {
   rudder: number; // deg actual (+ turns the ship to starboard)
   rudderCmd: number; // deg ordered
   heel: number; // deg (+ = heeled to starboard)
+  /** Water taken in through shot holes (kg; real damage, orders/water.ts): her weight and her resistance. Left out, none. */
+  water?: number;
   sails: Record<string, SailState>;
   trim: Record<TrimGroupId, TrimState>;
   sectionsLost: Record<string, boolean>;

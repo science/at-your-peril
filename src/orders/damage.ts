@@ -15,13 +15,14 @@ import type { ShipClass } from "../ship/types.ts";
 import { Rng } from "../core/rng.ts";
 import { seedFor, type GameEvent, type Vessel, type World } from "./world.ts";
 import type { Ruling, Rulings } from "./rulings.ts";
+import { CARPENTER_S, noteHoles } from "./water.ts";
 
 /** Seen from the quarterdeck: told within this (s), a broadside's harm together. */
 export const SEEN_S = 5;
 /** A gun out of the captain's sight: the deck's lieutenant sends a midshipman aft (s; 30 to 90 s, ESTIMATE: docs/references/damage-reports.md, section 1). */
 export const MESSENGER_S = 60;
-/** Found by the carpenter on his rounds of the wings: shot holes, a wounded mast (s; 2 to 5 minutes a hole, ESTIMATE: damage-reports.md, section 2). */
-export const CARPENTER_S = 180;
+/** Found by the carpenter on his rounds of the wings (water.ts): shot holes, a wounded mast. */
+export { CARPENTER_S };
 /** Findings for one officer coming due within this of the first are told with it (s). */
 const GATHER_S = 5;
 /** Of men struck, the share killed outright (Blane's 1 to 3, the fleet returns' 26 per cent: damage-reports.md, section 4). */
@@ -79,6 +80,8 @@ export interface Finding {
   gun?: string;
   /** Men down: the first lieutenant's rough word is by how many. */
   men?: number;
+  /** A shot hole the carpenter cannot come at. */
+  unreachable?: boolean;
 }
 
 /** The findings of these rulings on a ship of this class, in order. */
@@ -110,6 +113,11 @@ export function noteFindings(world: World, v: Vessel, rulings: readonly Ruling[]
     if (dice.next() < KILLED_SHARE) r.killed = (r.killed ?? 0) + 1;
     else r.wounded = (r.wounded ?? 0) + 1;
   }
+  // The holes she has taken, and whether the carpenter can come at each (water.ts): told with his finding.
+  const holes = noteHoles(world, v, r, rulings.filter((x) => x.leak));
+  const leaks = (r.found ?? []).filter((f) => f.what === "leak" && f.due === world.t + CARPENTER_S && f.unreachable === undefined);
+  holes.forEach((h, i) => { if (leaks[i]) leaks[i]!.unreachable = !!h.unreachable; });
+  noteHoles(world, v, r, rulings.filter((x) => !x.leak));
   if (rulings.length) r.harmed = world.t;
 }
 

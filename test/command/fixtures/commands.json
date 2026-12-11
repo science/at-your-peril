@@ -3521,6 +3521,28 @@
       "model": []
     },
     {
+      "id": "ask-well",
+      "section": "deck",
+      "status": "active",
+      "canonical": "sound the well",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "ask",
+          "about": "well"
+        }
+      },
+      "lexicon": [
+        "sound the well",
+        "how much water is in the hold?",
+        "is she making water?",
+        "what's the carpenter's report?",
+        "sound the pump well"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
       "id": "aim-hull",
       "section": "deck",
       "status": "active",
