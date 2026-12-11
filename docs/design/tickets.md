@@ -146,6 +146,26 @@ The user (2026-12-11): one paid session after the new orders land.
    the corpus through Jev both ways (634 requests, a few cents) and Claude where Jev is unsure (a few
    dollars), then the paid matches (a dollar or two a pairing).
 
+### T12. The master balances a sound ship, and lee helm sooner (balance, after the rudder's drag)
+
+The user (2026-12-11, balance Q1 and Q3). Once the rudder's drag has landed (first-command's task 7),
+the master's balance rule acts on a sound ship carrying much helm too, not only a damaged one, and is
+measured with the drag in place. He acts on lee helm sooner (about 8°) and lets a little weather helm
+stand (up to about 15°), as the period preferred. Every level moves a little; the golden hashes and
+par change.
+
+### T13. A holed sail shifted by order (balance)
+
+The user (2026-12-11, balance Q12): the captain may order a holed sail shifted for its spare ("shift
+the fore topsail"). The master never does it himself: holed sails stay bent until they split, as in
+the period. A new reading of the bend order; queued for the re-record if it needs a new intent.
+
+### T14. "Fire the bow chasers": the chase guns alone (convoy-orders or whoever has the chasers)
+
+The user (2026-12-11, chasers Q6): its own order. The chase guns fire as they bear while the broadside
+holds its fire, loaded, for when she yaws. Today it is read as fire as they bear with every gun. Its
+Jev verb and model kind are queued for the re-record (T11).
+
 ### Settled with no work (2026-12-11)
 
 - Overnight Q1, the prizes' ports: fixed bearings are good enough.
