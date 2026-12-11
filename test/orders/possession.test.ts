@@ -97,7 +97,7 @@ describe("taking possession by boat", () => {
     expect(o.duty).toBe("in-tow");
     expect(o.towedBy).toBe("marie-jeanne");
     expect(describeEvent(out.find((e) => e.type === "PrizeTaken")!, w)).toBe(
-      "First lieutenant: Marie-Jeanne is ours, sir. Mr Lisle has gone aboard her with the last five men, and taken the cutter in tow astern.");
+      "First lieutenant: Marie-Jeanne is ours, sir. Mr Lisle has gone aboard her with the last five men, and taken the cutter in tow astern. He has his orders: to keep two miles from the enemy.");
     const mj = ship(w, "marie-jeanne").ship;
     issueOrder(w, { kind: "make-sail", preset: ship(w, "marie-jeanne").cls.sailLadder[0]! }, ship(w, "marie-jeanne"));
     run(w, 300);

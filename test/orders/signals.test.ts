@@ -66,7 +66,9 @@ describe("the signal book", () => {
   });
 
   it("describes every flag for the god view: the ten 1799 numerals, the substitute, and the rest", () => {
-    expect(Object.keys(FLAGS).sort()).toEqual(["annul", "answering", "cutter-pendant", "interrogative", "n0", "n1", "n2", "n3", "n4", "n5", "n6", "n7", "n8", "n9", "preparative", "substitute", "weft"]);
+    expect(Object.keys(FLAGS).sort()).toEqual(["annul", "answering", "cutter-pendant", "interrogative", "n0", "n1", "n2", "n3", "n4", "n5", "n6", "n7", "n8", "n9", "preparative", "substitute", "weft",
+      // For the prizes (signalling-prizes.md).
+      "compass-e", "compass-n", "compass-s", "compass-w", "jack", "number-pendant", "pendant-1", "pendant-2", "pendant-3", "pendant-4", "pendant-5", "pendant-6", "rendezvous"].sort());
     expect(FLAGS.n1).toMatchObject({ name: "numeral 1", colors: ["red"] });
     expect(FLAGS.substitute).toMatchObject({ name: "the substitute", colors: ["white"] });
     expect(FLAGS.answering.pendant).toBe(true);
