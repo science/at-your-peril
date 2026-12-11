@@ -358,6 +358,8 @@ export function stepOfficers(world: World, events: GameEvent[], tel: Telemetry, 
   if (o.inquiry?.kind === "way-on-for-boat" && wayNoMatter(world)) o.inquiry = null; // heaving to, the way off her, or the boat on her rope
   if (o.inquiry?.kind === "hook-on-with-way" && !waitingToHookOn(world)) o.inquiry = null; // hooked on, or the hoisting given up
   if (o.inquiry?.kind === "aback-strain" && !ours(world).backing) o.inquiry = null; // the yards backed, or the order given up
+  // The spare topsails can wait (C5): left unanswered, the offer gives way to a matter of harm or danger come due.
+  if (o.inquiry?.kind === "spares-below" && o.findings.some((f) => f.proposal && world.t >= f.dueAt && PRIORITY[f.nature] <= PRIORITY.harm)) o.inquiry = null;
   if (o.inquiry?.kind === "nothing-aback" && (m !== null || Math.abs(norm180(envOf(world).wind.dir - ours(world).ship.heading)) <= ABACK_TWA)) o.inquiry = null; // rounding to, or the wind no longer aft
   if (o.inquiry) return said;
 
