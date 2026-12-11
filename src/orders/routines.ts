@@ -7,7 +7,7 @@
  */
 import { norm180, norm360 } from "../core/angles.ts";
 import { bearingTo, relativeBearing, windwardOf } from "../core/relative.ts";
-import { CABLE } from "../core/units.ts";
+import { CABLE, NAUTICAL_MILE } from "../core/units.ts";
 import type { Look, Plan } from "./captain.ts";
 import { bestRange } from "./captain-rules.ts";
 import { aimAt, ceaseFiring, fireAsTheyBear, setGunTarget, wantedOut, runOutAndFire } from "./firing.ts";
@@ -194,8 +194,50 @@ function held(l: Look, ok: boolean, s: number): boolean {
   return l.world.t - plan.holding >= s;
 }
 
+/** An escort keeps within this of the merchants in his care (the convoy-and-the-summons.md, 1b: ESTIMATE). */
+export const COVERING = 0.5 * NAUTICAL_MILE;
+/** Merchants within this of him, making for him or under his guns, are in his care. */
+export const IN_CARE = 1 * NAUTICAL_MILE;
+/** Gone too far, he steers back until within this share of COVERING, then fights again. */
+const BACK_WITHIN = 0.7;
+
+/** The middle of the merchants in his care, if he is an escort of a convoy and has any. */
+function chargesOf(l: Look): { x: number; y: number } | null {
+  const c = l.world.convoy;
+  if (!c?.vessels.some((x) => x.id === l.v.id && x.role === "escort")) return null;
+  const ps = c.vessels
+    .filter((x) => x.role === "merchant" && (x.state === "gathering" || x.state === "covering"))
+    .map((x) => l.world.ships.find((s) => s.id === x.id)?.ship)
+    .filter((p): p is NonNullable<typeof p> => !!p && Math.hypot(p.x - l.me.x, p.y - l.me.y) <= IN_CARE);
+  if (!ps.length) return null;
+  return { x: ps.reduce((s, p) => s + p.x, 0) / ps.length, y: ps.reduce((s, p) => s + p.y, 0) / ps.length };
+}
+
+/**
+ * The escort's duty to cover (the-convoy-and-the-summons.md, 1b): gone further than COVERING from the
+ * merchants in his care, the place to steer for, between them and the sloop; else null, and he fights
+ * as his plan would. With no convoy (the sham fight) it is always null.
+ */
+export function coverGuard(l: Look): { x: number; y: number } | null {
+  const plan = l.c.plan, m = chargesOf(l);
+  const d = m ? Math.hypot(l.me.x - m.x, l.me.y - m.y) : 0;
+  if (!m || (plan?.guarding ? d < BACK_WITHIN * COVERING : d <= COVERING)) {
+    if (plan) delete plan.guarding;
+    return null;
+  }
+  if (plan) plan.guarding = true;
+  const toHer = Math.hypot(l.her.x - m.x, l.her.y - m.y), k = toHer > 0 ? Math.min(0.5 * COVERING, toHer / 2) / toHer : 0;
+  return { x: m.x + (l.her.x - m.x) * k, y: m.y + (l.her.y - m.y) * k };
+}
+
 export function runRoutine(l: Look): RoutineStatus {
   const plan = l.c.plan!, f = l.f;
+  // Covering his convoy comes first: he gives up the range his guns favour rather than leave it.
+  const guard = coverGuard(l);
+  if (guard) {
+    steer(l, bearingTo(l.me, guard), sailFor(l, plan));
+    return "going";
+  }
   switch (plan.kind) {
     case "close":
     case "engage-abeam":

@@ -55,7 +55,10 @@ fly decide most of it (the orders are in [Signals](signals.md#colours)):
   any French vessel within two miles (less in fog) what you are.
 
 An escort that knows you an enemy hoists her colours, clears for action and fights, commanded
-by the same coded captain as HMS *Circe* in the sham fight. A merchant's master who finds you
+by the same coded captain as HMS *Circe* in the sham fight, with one duty more: he covers the
+merchants in his care (those making for him or sheltering under his guns, within a mile of him).
+He keeps within half a mile of them and fights from there, giving up the long range his guns
+favour rather than leave them. Go for the merchants, and the escorts must come to you. A merchant's master who finds you
 out gives the alarm first: his ensign at the masthead and a musket fired. The musket is heard a
 mile off and the ensign made out at two, as any ensign is, less in fog. Every French vessel that
 has the alarm knows you for the enemy: an escort clears for action, and a merchant gives the

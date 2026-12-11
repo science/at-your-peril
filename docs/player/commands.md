@@ -935,7 +935,8 @@ What the French make of you (help colours for the orders):
     tells any French vessel within two miles.
   - A merchant who finds you out gives the alarm (an ensign at her masthead, a musket): heard a
     mile off, seen two. Whoever has it knows you, and a merchant passes it on.
-  - An escort that knows you clears for action and fights. A merchant gives the alarm, then
+  - An escort that knows you clears for action and fights, keeping within half a mile of the
+    merchants in its care. A merchant gives the alarm, then
     strikes if she is under your guns (within two cables, run out and bearing). If not, she makes
     for the gun-brig's far side from you if her way is clear of you, or else the fog to the
     east-north-east; she leaves the brig for the fog when an escort strikes.

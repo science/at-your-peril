@@ -431,6 +431,21 @@ other.
 - the escort's private signal (the secret recognition signal of the day);
 - running ashore or taking to the boats.
 
+## As built
+
+- **Sections 1, 2, 4 and 6's merchants** are the merchant masters' (`the-merchant-masters.md`, MM1
+  to MM7, 2026-12-10). Section 3b (quietly) was built earlier the same day.
+- **Section 6, a strike seen** (2026-12-10): a merchant struck to the sloop, seen within two miles
+  through any fog, tells every French vessel that sees her (`strikeSeen`, `src/orders/convoy.ts`).
+- **Section 1b, the escorts cover** (2026-12-10): `coverGuard` in `src/orders/routines.ts`, run
+  before each routine. An escort of a convoy whose charges (merchants gathering on or covering under
+  the escorts, within a mile of him) lie more than half a mile (`COVERING`) from him steers back to a
+  point between them and the sloop, a quarter mile out from their middle, and fights again once
+  within 0.7 of `COVERING`. Without a convoy it never acts: the golden check shows the sham fight
+  unchanged. The lugger covers by the same rule, not on a flank of her own. Test:
+  `test/orders/escort-cover.test.ts` (held near, the brig stays within 1.3 × `COVERING` of two
+  merchants over forty minutes; with none in her care she goes out to the sloop).
+
 ## The user's answers (2026-12-10)
 
 1. **The ship** is the *Pelican*.

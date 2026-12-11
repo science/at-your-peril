@@ -91,6 +91,8 @@ export interface Plan {
   shortened?: boolean;
   /** The coded rules' choice when he took it or last kept it (V3): while they choose the same, he has no cause to change. */
   then?: string;
+  /** An escort gone too far from the merchants in his care, steering back to them (routines.ts, `coverGuard`). */
+  guarding?: boolean;
 }
 
 /** A probability for each option, and who gave them. */
