@@ -29,7 +29,7 @@ describe("the first command, played", () => {
     expect(say(s, "what do you make of the Vigilante?")).toMatch(/Vigilante bears NE/);
   });
 
-  it("the ruse: under French colours Marie-Jeanne lets the sloop come down to her, strikes at hail, and is taken", () => {
+  it("the ruse: under French colours Marie-Jeanne comes to the sloop, strikes at hail, and is taken", () => {
     const { s } = play();
     expect(say(s, "hoist French colours")).toContain("French colours, aye aye, sir.");
     say(s, "close the Marie-Jeanne");
@@ -40,7 +40,7 @@ describe("the first command, played", () => {
     expect(say(s, "status")).toMatch(/Orders: close Marie-Jeanne/); // the colours are hoisted alongside the order in force
     const out = struck + say(s, "next 20");
     expect(out).toContain("Marie-Jeanne is ours, sir");
-    expect(say(s, "status")).toMatch(/The convoy: one prize taken; 0 of 2 escorts struck; \d h \d+ min until the evening fog\./);
+    expect(say(s, "status")).toMatch(/The convoy: one prize taken(?:, one vessel struck, not yet boarded)?; 0 of 2 escorts struck; \d h \d+ min until the evening fog\./);
   });
 
   it("the god view's frame carries each French vessel's belief and state, and nothing for our own", () => {

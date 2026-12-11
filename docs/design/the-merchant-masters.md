@@ -202,7 +202,19 @@ Each step is built test-first and lands on its own.
   - Found, not mended: a station kept on a vessel with sternway takes her drift as a course to keep
     way along, and overruns her downwind (seen on the Furet before her heave-to was mended); and a
     ship hove to on station is not got under way again if she and her target drift apart.
-- **MM2, second half** (next): the merchants ordered to the gun-brig, the line growing astern of her.
+- **MM2, second half** (2026-12-10): a merchant with nothing to fear makes for the gun-brig
+  (`gather`, `GATHER_ON` in `src/orders/convoy.ts`, state `gathering`) and keeps station astern of
+  her, a cable behind each vessel already making for it. With our sloop out of the way, every
+  merchant lies within half a mile of the brig inside two hours (seeds 1 and 2). The old "in
+  company, following the escort" rule is gone.
+- **MM3** (2026-12-10): under French colours, a merchant who takes her for a friend, within 2½ miles
+  and nearer the sloop than the brig, makes for the sloop and keeps station a cable astern of her
+  (`joinsUs`), from leeward as well as from windward now that a station to windward is beaten up to.
+  The master's remark (`MerchantsComeToUs`, once a level) is significance 2, so the normal auto-pause
+  stops for it. French colours hauled down, she goes back to the brig. In the demo at seed 1 both
+  near merchants now come and strike, where before only the Marie-Jeanne did. Not yet done: the
+  belief deciding who comes (the old fixed distances still decide who sees through her), which is
+  MM4.
 
 The escorts covering the convoy (the summons plan's step 1b) follows MM6, because covering means
 little until merchants come to the escorts for cover. Two things from the research go with it:

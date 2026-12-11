@@ -11,7 +11,7 @@ import { createFirstCommand } from "../../src/exercise/first-command.ts";
 import { belief, drawMaster, MASTER_KINDS } from "../../src/orders/merchant-master.ts";
 import { snapshot } from "../../src/inspect/frame.ts";
 import { showColours } from "../../src/orders/colours.ts";
-import { ours } from "../../src/orders/world.ts";
+import { ours, stepWorld } from "../../src/orders/world.ts";
 
 describe("the merchant masters", () => {
   it("are drawn timid, ordinary or stubborn, about 3 : 5 : 2", () => {
@@ -52,4 +52,39 @@ describe("the merchant masters", () => {
     expect(f.convoy?.master).toMatch(/^(timid|ordinary|stubborn)$/);
     expect(f.convoy?.sure).toBeGreaterThan(0.5);
   });
+});
+
+describe("gathering at the gun-brig (MM2)", () => {
+  /** The level with our sloop taken far out of sight, so nothing alarms the convoy and nothing draws a merchant to her. */
+  const alone = (seed: number) => {
+    const w = createFirstCommand(seed);
+    ours(w).ship.x -= 30 * 1852;
+    return w;
+  };
+  const sail = (w: ReturnType<typeof createFirstCommand>, minutes: number) => { for (let i = 0; i < minutes * 120; i++) stepWorld(w); };
+  const merchants = (w: ReturnType<typeof createFirstCommand>) => w.convoy!.vessels.filter((x) => x.role === "merchant");
+
+  it("at his first look, every master with nothing to fear makes for the gun-brig, each to his own place in the line astern of her", () => {
+    const w = alone(1);
+    sail(w, 0.5);
+    for (const cv of merchants(w)) {
+      expect(cv.state, cv.id).toBe("gathering");
+      const v = w.ships.find((x) => x.id === cv.id)!;
+      expect(v.order?.spec, cv.id).toMatchObject({ kind: "keep-station", target: "vigilante" });
+    }
+    const places = merchants(w).map((cv) => (w.ships.find((x) => x.id === cv.id)!.order!.spec as { at: { range: number } }).at.range);
+    expect(new Set(places).size).toBe(places.length);
+  });
+
+  it("within two hours every merchant lies within half a mile of the gun-brig", () => {
+    for (const seed of [1, 2]) {
+      const w = alone(seed);
+      sail(w, 120);
+      const brig = w.ships.find((x) => x.id === "vigilante")!.ship;
+      for (const cv of merchants(w)) {
+        const m = w.ships.find((x) => x.id === cv.id)!.ship;
+        expect(Math.hypot(m.x - brig.x, m.y - brig.y), `seed ${seed}: ${cv.id}`).toBeLessThan(926);
+      }
+    }
+  }, 120_000);
 });

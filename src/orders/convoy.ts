@@ -46,7 +46,9 @@ export const LOOK_EVERY = 10; // s
 export const UPWIND = 80;
 
 export type Belief = "friend" | "enemy";
-export type MerchantState = "lying-to" | "in-company" | "closing" | "running" | "struck" | "taken" | "escaped";
+export type MerchantState = "lying-to" | "in-company" | "gathering" | "closing" | "running" | "struck" | "taken" | "escaped";
+/** The escort the scattered convoy gathers on: the gun-brig, the escort's commander (the-merchant-masters.md, MM2). */
+export const GATHER_ON = "vigilante";
 
 export interface ConvoyVessel {
   id: string;
@@ -73,6 +75,8 @@ export interface Convoy {
   firedUnderFalseColours: boolean;
   /** The end, once it has come: why. */
   ended: null | "all-done" | "fog";
+  /** The master has remarked on the merchants coming to us (once a level; the-merchant-masters.md, MM3). */
+  remarked?: boolean;
 }
 
 export function createConvoy(vessels: ConvoyVessel[], fog: { x: number; y: number }, endsAt: number): Convoy {
@@ -124,6 +128,31 @@ function knowEnemy(w: World, cv: ConvoyVessel, v: Vessel, why: string, out: Game
     run(w, v);
     if (was !== "running") out.push(ev(w, "MerchantRuns", 1, { vessel: v.id, name: v.ship.name, why }));
   }
+}
+
+/**
+ * A merchant who takes the sloop for French comes to her rather than the gun-brig (the-merchant-masters.md,
+ * MM3; the user, 2026-12-10): she flies French colours, she is within COME_TO, and nearer than the brig. A
+ * warship close at hand is protection; with no colours shown she is a stranger, and not trusted so far.
+ */
+function joinsUs(w: World, v: Vessel, range: number): boolean {
+  if (colours(ours(w)) !== "french" || range > COME_TO) return false;
+  const brig = vesselOf(w, GATHER_ON);
+  return !brig || !!brig.rulings?.beaten || range < rangeTo(v.ship, brig.ship);
+}
+
+/**
+ * A scattered merchant makes for the gun-brig and keeps station in the line astern of her, a cable
+ * behind the last vessel already making for it (the-merchant-masters.md, MM2; research: French law
+ * punished a master who left his convoy, so his first aim is to rejoin it).
+ */
+function gather(w: World, cv: ConvoyVessel, v: Vessel): void {
+  const brig = vesselOf(w, GATHER_ON);
+  if (!brig || brig.rulings?.beaten) return;
+  const place = 1 + w.convoy!.vessels.filter((x) => x.state === "gathering").length;
+  cv.state = "gathering";
+  issueOrder(w, { kind: "make-sail", preset: "lugs" in v.cls.presets ? "lugs" : v.cls.sailLadder[0]! }, v);
+  issueOrder(w, { kind: "keep-station", target: brig.id, name: brig.ship.name, mode: "station", at: { bearing: 180, range: place * CABLE } }, v);
 }
 
 /** A merchant runs for the fog under all she can carry. */
@@ -209,19 +238,22 @@ export function stepConvoy(w: World, events: readonly GameEvent[]): GameEvent[] 
     switch (cv.state) {
       case "lying-to":
       case "in-company":
-        // To windward of her, the sloop is left to come down: a merchant master does not beat up to a friend.
-        if (cv.believes === "friend" && range <= COME_TO && Math.abs(norm180(bearingTo(v.ship, us.ship) - w.wind.meanDir)) > UPWIND) {
+      case "gathering":
+        if (cv.believes === "friend" && joinsUs(w, v, range)) {
           cv.state = "closing";
           issueOrder(w, { kind: "make-sail", preset: "lugs" in v.cls.presets ? "lugs" : v.cls.sailLadder[0]! }, v);
-          // Her master works up to the sloop as a ship's master closes any vessel: beating if he must.
-          issueOrder(w, { kind: "keep-station", target: us.id, name: us.ship.name, mode: "close" }, v);
+          // Her master takes station astern of the sloop, in line, beating up to it if he must.
+          issueOrder(w, { kind: "keep-station", target: us.id, name: us.ship.name, mode: "station", at: { bearing: 180, range: CABLE } }, v);
           out.push(ev(w, "MerchantCloses", 1, { vessel: v.id, name: v.ship.name }));
-        } else if (cv.state === "in-company" && cv.follows) {
-          const lead = vesselOf(w, cv.follows);
-          if (lead && !lead.rulings?.beaten) issueOrder(w, { kind: "steer", heading: Math.round(bearingTo(v.ship, lead.ship)) }, v);
-        }
+          if (!c.remarked) {
+            c.remarked = true;
+            out.push(ev(w, "MerchantsComeToUs", 2, { vessel: v.id, name: v.ship.name }));
+          }
+        } else if (cv.state !== "gathering" && cv.believes === "friend") gather(w, cv, v);
         break;
       case "closing":
+        // Her French colours down (and not ours: those she would know at once), she is no protection: back to the brig.
+        if (cv.believes === "friend" && colours(us) !== "french") gather(w, cv, v);
         break;
       case "running":
         if (rangeTo(v.ship, c.fog) < CABLE * 3 || range >= ESCAPED) {
@@ -242,7 +274,7 @@ export function stepConvoy(w: World, events: readonly GameEvent[]): GameEvent[] 
         break;
     }
     // Overhauled and under the sloop's guns, a merchant that knows her an enemy strikes.
-    if (cv.believes === "enemy" && (cv.state === "running" || cv.state === "closing" || cv.state === "lying-to" || cv.state === "in-company") && range <= STRIKE_RANGE) strike(w, cv, v, "under our guns", out);
+    if (cv.believes === "enemy" && (cv.state === "running" || cv.state === "closing" || cv.state === "lying-to" || cv.state === "in-company" || cv.state === "gathering") && range <= STRIKE_RANGE) strike(w, cv, v, "under our guns", out);
   }
   const n = convoyCount(w);
   const merchantsDone = c.vessels.filter((x) => x.role === "merchant").every((x) => x.state === "taken" || x.state === "escaped");

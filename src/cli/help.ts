@@ -907,7 +907,8 @@ and Deux Frères lying to where the gale left them; Jeune Adèle far off to the 
 What the French make of you (help colours for the orders):
   - Under your own colours they know you within two miles; under none, within a mile.
   - Under French colours they take you for a friend: an escort's officers see through you within
-    three cables, a merchant's master only within hail. A merchant to windward runs down to you.
+    three cables, a merchant's master only within hail. A merchant nearer you than the gun-brig
+    comes to you, to sail astern of you; the rest gather on the gun-brig.
   - A gun fired is heard five miles off, under any colours.
   - An escort that knows you clears for action and fights. A merchant runs for the fog to the
     east-north-east, unless she is within two cables of your guns, when she strikes.

@@ -111,15 +111,39 @@ describe("what the French believe of the sloop", () => {
 });
 
 describe("the merchants", () => {
-  it("a merchant to leeward of the sloop that takes her for a friend lies to and waits; one to windward of her comes down to her", () => {
+  it("under French colours a merchant nearer the sloop than the gun-brig comes to her, to leeward or to windward, and takes station astern of her; the master remarks on it once", () => {
     const w = createFirstCommand(1); // the wind from the south-south-west
     showColours(ours(w), "french");
-    place(w, "marie-jeanne", 20, NAUTICAL_MILE); // to leeward of the sloop: she would have to beat up
+    place(w, "marie-jeanne", 20, NAUTICAL_MILE); // to leeward of the sloop: she beats up
     place(w, "deux-freres", 200, NAUTICAL_MILE); // to windward: she runs down
     const out = look(w);
-    expect(cv(w, "marie-jeanne").state).toBe("lying-to");
+    expect(cv(w, "marie-jeanne").state).toBe("closing");
     expect(cv(w, "deux-freres").state).toBe("closing");
-    expect(out.find((e) => e.type === "MerchantCloses")?.data?.vessel).toBe("deux-freres");
+    expect(vessel(w, "marie-jeanne").order?.spec).toMatchObject({ kind: "keep-station", target: ours(w).id, mode: "station", at: { bearing: 180 } });
+    expect(out.filter((e) => e.type === "MerchantsComeToUs")).toHaveLength(1);
+    expect(describeEvent(out.find((e) => e.type === "MerchantsComeToUs")!, w)).toMatch(/^Master: Look at 'em come about, sir, like ducklings to the old duck/);
+  });
+
+  it("with no colours shown, or once the French colours come down, a merchant makes for the gun-brig instead", () => {
+    const w = createFirstCommand(1);
+    showColours(ours(w), "none");
+    place(w, "marie-jeanne", 20, 1.5 * NAUTICAL_MILE); // beyond the mile at which a stranger with no colours is seen through
+    look(w);
+    expect(cv(w, "marie-jeanne").state).toBe("gathering");
+    showColours(ours(w), "french");
+    look(w);
+    expect(cv(w, "marie-jeanne").state).toBe("closing");
+    showColours(ours(w), "none");
+    look(w);
+    expect(cv(w, "marie-jeanne").state).toBe("gathering");
+    expect(vessel(w, "marie-jeanne").order?.spec).toMatchObject({ kind: "keep-station", target: "vigilante" });
+  });
+
+  it("a merchant nearer the gun-brig than the sloop goes on to the brig, French colours or not", () => {
+    const w = createFirstCommand(1);
+    showColours(ours(w), "french");
+    look(w);
+    expect(cv(w, "sainte-anne").state).toBe("gathering");
   });
 
   it("found out within two cables a merchant strikes; further off she runs", () => {

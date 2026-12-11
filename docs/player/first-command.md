@@ -53,9 +53,16 @@ fly decide most of it (the orders are in [Signals](signals.md#colours)):
 An escort that knows you an enemy hoists her colours, clears for action and fights, commanded
 by the same coded captain as HMS *Circe* in the sham fight. A merchant that knows you runs for
 the fog bank to the east-north-east under all she can carry, unless she is already within two
-cables of your guns, when she strikes. A merchant that takes you for a friend and lies to
-windward of you runs down to you for news and company; one to leeward waits for you to come to
-her.
+cables of your guns, when she strikes.
+
+Until something alarms them, the merchant masters are gathering the convoy: each makes for the
+gun-brig and takes his place in the line astern of her, beating up to her if he must (a French
+master who left his convoy could be sent to the galleys). Under French colours, a merchant nearer
+to you than to the gun-brig, and within two and a half miles, takes you for a French warship close
+at hand and comes to you instead, to sail in line astern of you. Your master will remark on it.
+Haul the French colours down, and she goes back to the brig. Each master has a character of his
+own, drawn for each game: some are timid, some stubborn. The god view shows each master's
+character and how sure he is that you are French.
 
 ## False colours
 
