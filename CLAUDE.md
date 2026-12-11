@@ -196,7 +196,9 @@ entry there, and here change only the line it changes.
   chart frame sent on `/pov` when it changes (`src/present/chart-frame.ts`); CT7 and CT8, the chart
   drawn in the deck page below with its rule, eraser and orders panel (`tools/deck/src/chart-view.ts`,
   `chart.ts`).
-- **Proposed and not built** (no go-ahead): towing, of the cutter or of any vessel
+- **Proposed and not built** (no go-ahead): real damage (`real-damage.md`, 2026-12-10: a toggle from
+  the umpires' rulings to real harm, damage known only when an officer finds and reports it, water in
+  the hull, striking by decision; seven questions for the user at its end); towing, of the cutter or of any vessel
   (`towing.md`, a sketch; on the roadmap); a second pass over the engine's speed, small savings
   in tests, and another look at the allowances made for a loaded machine (the entry "the test
   suite made quick").

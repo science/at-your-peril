@@ -208,8 +208,8 @@ Queued after the merchant masters (`docs/design/the-merchant-masters.md`, built 
 - **Real damage, not the umpires'** (the user, 2026-12-10): a toggle from umpires' rulings to real
   damage, which the first command uses. Real damage is not known at once: what is on deck and seen
   from the quarterdeck is reported at once; guns dismounted, water in the hold, shot below the
-  waterline, men killed and wounded take time to be found and reported. A plan, with questions, when
-  it comes up.
+  waterline, men killed and wounded take time to be found and reported. The plan is written,
+  with seven questions: `docs/design/real-damage.md`.
 
 Built since, from `docs/design/the-convoy-and-the-summons.md` (its "As built" says how each came out):
 - "Beat to quarters, quietly" (section 3b) and the warning shot (section 3).

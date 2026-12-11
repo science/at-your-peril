@@ -1,0 +1,235 @@
+# Real damage
+
+**Status:** a plan, for the user's go-ahead and answers (2026-12-10). Nothing in it is built. It
+takes up the first command's G1 (real harm) and G3 (water in the hull) (`the-first-command.md`,
+section G), and adds what the user asked for: a toggle, and damage that takes time to be known.
+
+## The user's direction (2026-12-10)
+
+> Current damage is from umpires not reality, but this level is reality, so we need a toggle to go
+> from umpire damage to real damage. And real damage is not apparently instantly like an umpire
+> ruling. We need to model the time it takes to report damage. Damage on the deck, visible from the
+> quarter deck should be reported instantly. But guns dismounted, water in the hold, shots below the
+> water line, sailors injured or killed all need to take time to report.
+
+## What the game does now
+
+**The umpires' rulings** (`src/orders/rulings.ts`, gunnery.md D8, raking-fire.md) decide what each
+ball that strikes a ship does. The umpire draws from a dice stream of his own, so his rulings move
+nothing else in the world. For each strike:
+- whether the ball goes through, from its speed and the thickness of oak along its path, or lodges,
+  or glances off;
+- men put out of action by splinters, by quarter-bill group (the gun crews, the sail trimmers, the
+  marines, the officers), more if the ball sweeps along her deck;
+- guns dismounted along its path;
+- a shot below the water: "a leak noted", and counted (`Rulings.leaks`), but nothing more happens;
+- the wheel shot away;
+- aloft: a sail holed or shot away, a brace or sheet cut, a stay cut, a mast wounded.
+
+**The rulings are enforced.** A gun crew short of men loads slower, a dismounted gun does not fire,
+too few sail trimmers work the sails slower, a cut brace leaves its yard where it was, a ship without
+her wheel steers by relieving tackles at less than half the rate. The boatswain's mates knot cut
+braces and stays, and the wheel is repaired, each in a set time.
+
+**Reported at once, by "the umpire".** Each broadside's rulings are gathered for ten seconds
+(`REPORT_S`, the time its balls take to arrive) and read out together, both for harm to us and for
+harm we did to her: "I make it three shot in at the Furet's stern, raking her fore and aft, sir. I
+rule thirteen of her people out of action."
+
+**Ruled beaten.** A ship is ruled beaten with a third of her company out of action, half a side's
+guns dismounted, or her wheel gone with two sets of braces cut. Then she hauls down her colours and
+her captain stands down.
+
+**The first command uses all of this on real shot.** The escorts strike when ruled beaten
+(`src/orders/convoy.ts`), and the umpire speaks in a level where no umpire is aboard.
+
+**The opposing captain reads the truth.** His alarms and plans weigh his own damage from the rulings
+as they stand (`harmOf`, `src/orders/captain.ts`), with no delay.
+
+**What does not exist:** water in the hull, the killed told from the wounded, and any time between
+harm done and harm known.
+
+## The model
+
+### 1. The toggle
+
+- **A setting of the world:** `damage: "umpires" | "real"`. Each level sets it. The sham fight and the
+  gunnery trials keep the umpires: they are drills, fought with blank charge. The first command is
+  real. A command-line flag (`--damage umpires|real`) overrides it, for UAT and for trying a drill
+  with real harm.
+- **The same dice either way.** What a ball does is decided exactly as now. Real damage changes who
+  learns of it, when, and what follows from it; it does not move the umpires' dice. So with the
+  setting at "umpires", every level plays exactly as today, and the golden check proves it.
+- **What "real" changes:**
+  - nobody rules: officers find the harm and report it, each when he would know (section 2);
+  - men are killed or wounded, not "out of action" (section 3);
+  - shot holes below the water let water in (section 4);
+  - nobody is "ruled beaten": a captain strikes when he decides to (section 6);
+  - nothing is lifted at the retreat (already true of harm by real shot).
+
+### 2. What is known, and when
+
+This is the heart of the plan. Each harm becomes a **finding**: what happened, when it happened, and
+when the captain is told and by whom. A ship keeps two records: the truth (the rulings, as now, read
+by the simulation) and what her captain has been told (read by the reports, by `status`, and by any
+captain's decisions). The simulation always runs on the truth: a dismounted gun stops firing at once,
+whether or not anyone has said so.
+
+**Seen from the quarterdeck: told at once** (within a few seconds, as the umpire is now):
+- sails holed or shot away, a yard or mast shot away and falling;
+- a brace or sheet cut: the yard swings, or the sail flaps;
+- the wheel shot away (the helmsman stands beside the captain);
+- men struck on the quarterdeck;
+- guns on the quarterdeck and forecastle, and, on a flush-decked vessel, every gun on her deck. The
+  *Pelican* is flush-decked: all her guns stand on the open upper deck in the captain's sight. The
+  frigates' main-deck guns under the gangways and the forecastle are out of his sight.
+- Which places on deck are in sight is worked out from each class's deck plan (the quarterdeck, the
+  forecastle, the gangways and the waist), not from the kind of harm.
+
+**Brought aft by a messenger: a minute or two** (ESTIMATE, research to confirm):
+- a gun dismounted out of sight from the quarterdeck: the lieutenant of that deck sends a midshipman;
+- a gun crew's losses, at the same time: "Number four gun has lost three men, sir; I've made it up
+  from number five."
+
+**Found by the carpenter: minutes** (ESTIMATE):
+- **Shot below the water.** The carpenter and his mates go round the wings, the passage along her side
+  below the waterline, with shot plugs. A hole is found some minutes after it is made, and plugged
+  some minutes after that. He reports each: "Two shot holes below the water forward, sir, both
+  plugged."
+- **Water in the hold.** Known only by sounding the well: an iron rod let down the pump well. The
+  carpenter sounds it at set times in action, and when ordered. The first figure comes at the first
+  sounding: "Two feet of water in the well, sir, and gaining." (Section 4 gives the water itself.)
+- **A mast wounded** below where the eye can judge it: found when the carpenter or the boatswain looks
+  it over. A mast shot through and falling is seen at once.
+
+**The killed and the wounded: rough during the action, counted after it** (ESTIMATE):
+- The wounded are carried below to the surgeon; the dead are put over the side or laid out of the way.
+  In action nobody counts.
+- During the action the first lieutenant knows roughly, from what he sees and hears: "A good many men
+  down at the forward guns, sir." He says so when asked, or when it is heavy.
+- The surgeon's count comes when the action is over, or when the captain sends to ask: "Four killed,
+  sir, and eleven wounded, two of them badly." The killed are known for certain only when the people
+  are mustered.
+
+**New orders, through the parser** (each in the re-record queue): "sound the well", "what is the
+carpenter's report?", "how many men have we lost?" (asks the first lieutenant in action, the surgeon
+after). They need an intent, a lexicon frame, fixture lines, a Jev verb and the model's kind, as every
+order does.
+
+**`status`** shows what the captain has been told, with how long ago: "Damage reported: two guns
+dismounted; two shot holes below the water, plugged; two feet in the well at 10:14."
+
+### 3. The killed and the wounded
+
+- Each man put out of action is drawn killed or wounded, by the shot that struck him (a round shot
+  kills more than a splinter): the share killed an ESTIMATE until the research gives one.
+- The simulation counts both alike, as men lost to their quarters, as now.
+- The career keeps the totals for the letter to the Admiral, which lists them as the Gazette did.
+
+### 4. Water in the hull (the first command's G3)
+
+The largest piece of engine work in the plan, so it is a step of its own.
+- **The holes.** A ball through her below or near the waterline makes a hole of about its own
+  diameter, at a height on her side. Its depth under the water changes as she heels and rolls: heeled
+  to that side it lies deeper and lets in more, heeled away it may come out of the water.
+- **The inflow** through each hole by its depth under the water (water through an orifice, the flow
+  growing with the square root of the depth).
+- **Plugging.** The carpenter plugs each hole he has found (section 2), stopping most of its flow.
+- **The pumps** take water out at a rate fixed by her pumps and the men on them (research: chain pumps,
+  tons an hour). The men at the pumps are taken from the guns.
+- **Its weight.** Water in her hold makes her heavier and lower: slower, and slower to answer her helm,
+  through her displacement in the hull model.
+- **Disabled.** Too much water, or too cut up aloft, to be sailed or fought, a vessel is disabled: the
+  user's answer that "disabled counts as beaten, and nothing need sink". The first lieutenant says so
+  of an enemy, and that further firing is needless. Nothing sinks in this plan.
+
+### 5. Her damage, as seen from our deck
+
+- **With the umpires,** we hear her umpire's rulings, as now.
+- **With real damage,** we know only what our officers can see of her, by the captain's view's rule
+  of sight (`clarity()`): sails holed and shot away, a mast or yard down, her fire slackening (the
+  officers at the guns already count her guns firing), her heel or her trim changing as she takes in
+  water, her colours coming down. Never her casualties, until she has struck and a prize crew is
+  aboard.
+- **The god view** keeps the truth, and shows beside it what each captain has been told.
+
+### 6. Striking by decision (the first command's G1)
+
+- With no umpire, nobody is ruled beaten. Each French captain decides to strike from what he has been
+  told of his own damage (the delays of section 2 apply to him too), from what he can see of ours,
+  from the odds and from his character. The umpires' thresholds (a third of his men, half a side's
+  guns, unmanageable) are the starting points of his rule, moved by his character.
+- A disabled vessel strikes, or is beaten whether she strikes or not.
+- The merchants already decide for themselves (the merchant masters).
+- Our ship never strikes by rule: that is the player's, and hauling down our colours is not an order
+  the game reads.
+
+### 7. Who speaks
+
+The umpire's lines go to the officers who would know:
+- the master: the sails, the masts and yards, the steering;
+- the boatswain: rigging cut, and knotted again;
+- the carpenter: shot holes, plugging, the well, a mast wounded;
+- the first lieutenant, or the lieutenant of the deck: guns dismounted, gun crews short, a rough count
+  of men down;
+- the surgeon: the killed and wounded.
+
+The *Pelican*'s boatswain and surgeon have names in the career (`PELICAN_PEOPLE`,
+`src/exercise/career.ts`); she needs a carpenter.
+
+## Work breakdown
+
+Each step is built test-first and lands on its own. With the toggle at "umpires" each must leave the
+golden check unchanged.
+
+0. **Research (no code)**, to `docs/references/damage-reports.md`:
+   - how damage became known in action: messengers from the gun decks, the carpenter's walk and shot
+     plugs, how often the well was sounded and how it was reported, the surgeon's count, when the
+     killed and wounded were known;
+   - the pumps' rate in a sloop and a frigate, and the men they took;
+   - the share of men struck who were killed, by round shot and by splinters;
+   - what the captain could see from the quarterdeck of a frigate and of a flush-decked brig-sloop.
+   Where no source gives a figure, it is marked ESTIMATE.
+1. **The toggle and the findings.** `World.damage`, set by each level and by the flag. The findings
+   kept beside the rulings, each with when it is told and by whom; in real mode, what is seen from the
+   quarterdeck reported at once by the officer whose matter it is, and nothing by an umpire.
+2. **The delayed reports:** guns and gun crews by messenger, holes and masts by the carpenter's rounds,
+   `status` showing what has been told.
+3. **The killed and the wounded:** the split, the first lieutenant's rough count, the surgeon's count,
+   the orders to ask, and the letter's list.
+4. **Water in the hull:** holes, inflow by heel, plugging, the pumps, the well and "sound the well", the
+   weight's effect on speed and helm, and disabled.
+5. **Her damage seen from our deck:** our officers' observations of the enemy in real mode, by sight.
+6. **Striking by decision:** the French captains strike from what they have been told; "further firing
+   is needless" for a disabled enemy.
+7. **The first command in real mode:** the demo script to par again, the help and the player guide,
+   the god view's truth and told side by side.
+
+## Not in this plan
+
+- sinking (the user: nothing need sink in this level), fire aboard, a magazine blowing up;
+- the surgeon's skill, and wounded men dying later;
+- repairs at sea beyond those built (knotting, plugging), such as fishing a wounded mast;
+- the enemy's casualties beyond the total the prize crew finds;
+- the crew by role (S6), beyond taking the pump crews from the guns.
+
+## Questions for the user
+
+1. **Where the toggle lives.** Proposed: each level sets it (the sham fight and trials umpires, the
+   first command real), and a command-line flag overrides it for any level. Is a typed command in the
+   game wanted as well, to switch in the middle of a level?
+2. **Seen from the quarterdeck.** Proposed: decided by where on the deck the harm is, from each class's
+   deck plan. On the *Pelican* every gun is in sight, so a dismounted gun there is reported at once; on
+   a frigate a main-deck gun under the gangways is reported by messenger. Is that the rule you want, or
+   should a dismounted gun always take time, as your message lists it?
+3. **Casualties during the action.** Proposed: a rough word from the first lieutenant when it is heavy
+   or when asked, and the surgeon's count after the action or when sent for. Or nothing at all until
+   the surgeon's count?
+4. **The well.** Proposed: the carpenter sounds it of his own accord every ten minutes in action
+   (ESTIMATE until the research), and whenever ordered. Is that the right rhythm to play with?
+5. **The enemy's harm.** Proposed: only what can be seen from our deck; no casualty figures until she
+   has struck and been boarded. The god view keeps the truth. Agreed?
+6. **The French captains' own knowledge.** Proposed: they too learn their damage with the same delays,
+   and strike by decision from what they have been told. Agreed?
+7. **The pumps.** Proposed: men at the pumps come from the guns, so a leaking ship fights fewer guns.
+   Wanted now, or later with the crew by role (S6)?
