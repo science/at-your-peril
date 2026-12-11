@@ -456,11 +456,11 @@ Distances: cables, yards, miles, half pistol shot (20 m), pistol shot (40 m), ha
 How it goes:
   - Each order stands until another ends it. A helm order ends the ones he cons and his steering
     of her course; a sail order the rest, but a close goes on under it (the sail is then yours).
-  - He never sets more sail than he judges she can carry, nor shivers canvas in a wind that would
-    split it. "The hoy has the heels of us, sir" or "We'll overrun the hoy, sir" if he cannot.
+  - He sets no more sail than she can carry: "The hoy has the heels of us, sir" if he cannot.
   - On station by a vessel lying still, he heaves to by her; and at once if the vessel you follow
     lowers her sails ahead of you. Given while hove to, an order he cons gets her under way.
-  - On station he is silent about sail, and no officer warns of her; the cry for touching stands.
+  - His station well astern of us and she coming on: with the weather gauge he lies slow for her,
+    else he stands toward her. On station he is silent about sail; the cry for touching stands.
 More: docs/player/station-keeping.md
 ```
 

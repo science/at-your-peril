@@ -608,6 +608,14 @@ golden check, `stages`, `ways` and `keeper`: all unchanged by Q8.
   handle-sail given while he cons a close keep it, set `StationTask.captains` and fill what he spilled; the
   station then never calls the keeper (`stepStation`). A helm order still ends it. The intercept chase was
   never ended by a sail order. `test/cli/sail-keeps-close.test.ts`.
+- **Q6, his station astern and she coming on** (`lettingHerCome` in `src/crew/station.ts`): with the station
+  three cables or more abaft our beam and her gaining on us by half a knot, `StationTask.letting`. The
+  weather gauge as it was when he began (`StationTask.gauge`): holding it, he keeps her course at steerage
+  way (a knot) and holds his place across her track by the error itself; without it he steers straight for
+  the station (wearing or tacking round). It ends within a cable and a half, or when she no longer gains.
+  From three kilometres ahead: to leeward on station in about 29 minutes, to windward she is up in about 35
+  (before: neither on station within the hour). **Open:** lying slow he sags to leeward of her line and
+  can lose the gauge; at three kilometres his reckoning of her place is too noisy to hold him up to it.
 - **Found:** on her lee quarter he keeps station about 130 degrees from her bow, not 160: working up would
   point his bow at her. Keeping station there he may luff and show her his bow a few seconds. A close at a
   rate from astern of her cuts the corner of the swing to her beam: the range falls at 1.6 knots for 1.

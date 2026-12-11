@@ -279,6 +279,18 @@ knots".
   you lie hove to trims the yards again and gets her under way. Matching her speed does not: that
   leaves the helm, and the heaving to, with you.
 
+## His station astern of us, and she coming on
+
+Ahead of her, with his station (or the end of a close) well astern of us, he lets her come up rather
+than creep back along her course:
+- **Holding the weather gauge of her,** he keeps her course with steerage way and no more, and she
+  comes up with us. Lying slow he sags to leeward, so by the time she is up the gauge may be lost.
+- **To leeward of her,** he wears or tacks and stands toward his station, then turns again as she
+  passes.
+
+He goes back to keeping station as usual once she is within a cable and a half of where he wants to
+be, or no longer gaining on us.
+
 ## What ends it
 
 Each order stands until another ends it. A helm order (a course, a turn, tack, wear) ends the

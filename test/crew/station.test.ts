@@ -249,3 +249,37 @@ describe("the close's end: her quarter for an armed enemy, her beam for any othe
     expect(Math.abs(Math.abs(bearingFromHer(r)) - 90)).toBeLessThan(25);
   });
 });
+
+describe("his station astern of us and she coming on (the user, 2026-12-11)", () => {
+  // Q6 of the overnight record: ahead of her, his station on her beam well astern of us, he kept a knot or two of way
+  // along her course and she came up at two knots: three kilometres took most of an hour. The user: "heave to or slow
+  // if he holds the weather gauge, turn toward her if not."
+  const HER = { x: 0, y: 0, heading: 90, kn: 4 };
+  const onAt = (r: Run) => said(r, "OnStation")[0]?.t ?? Infinity;
+
+  it("holding the weather gauge, he slows and lets her come, and never turns round", () => {
+    const r = setup(HER, { mode: "station", vessel: "hoy", at: { bearing: -90, range: 2 * CABLE } }, { x: 3000, y: 300, heading: 90 });
+    let most = 0, upAt = Infinity;
+    for (let i = 0; i < 2400 && upAt === Infinity; i += 10) {
+      run(r, 10);
+      most = Math.max(most, Math.abs(((r.ship.heading - 90 + 540) % 360) - 180));
+      if (r.ranges[r.ranges.length - 1]! < 3 * CABLE) upAt = i;
+    }
+    // She is up with us within three cables in about 35 minutes; keeping a knot or two along her course, 52.
+    // (Lying slow he sags to leeward of her line, and the gauge he held may be lost by the time she is up.)
+    expect(upAt).toBeLessThan(40 * 60);
+    expect(most).toBeLessThan(90);
+  });
+
+  it("to leeward of her, he turns toward her", () => {
+    const r = setup(HER, { mode: "station", vessel: "hoy", at: { bearing: 90, range: 2 * CABLE } }, { x: 3000, y: -300, heading: 90 });
+    let toward = false;
+    for (let i = 0; i < 600; i += 10) {
+      run(r, 10);
+      if (Math.abs(((r.ship.heading - 270 + 540) % 360) - 180) < 30) toward = true; // worn round, standing toward her
+    }
+    expect(toward).toBe(true);
+    run(r, 1500);
+    expect(onAt(r)).toBeLessThan(35 * 60); // before: not in the hour
+  });
+});
