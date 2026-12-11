@@ -1,0 +1,174 @@
+# The convoy orders: the first command's second batch
+
+**Status:** the user's direction and go-ahead (2026-12-11), given through the session that is
+interviewing him in place of the questions files. It settles questions 11 to 17, 19 and 21 of
+`docs/review/overnight-2026-12-11-questions.md`. Built step by step in the `convoy-orders` worktree.
+
+**What:** eight changes to the first command (`the-first-command.md`), each found by the automated
+playtest of 2026-12-11 or asked for by the user: firing with no colours, the second ruse against the
+private signal, the bell in the progress reports, boarding a struck merchant from the sloop, the jolly
+boat, a gun to leeward, repairs by order, and the escorts pressing a beaten sloop.
+
+**Why:** players tried each of these orders and were refused, or met a rule that read as wrong. The
+last makes the level losable: today a captain who steers away and never fires cannot be beaten.
+
+**No paid re-record.** Each new order gets an `Intent`, a lexicon frame and fixture lines, and is
+queued in `docs/review/rerecord-queue.md` with its Jev verb and model kind, and listed in
+`WAITING_FOR_RERECORD` (`test/command/coverage.test.ts`). One paid run will cover everything after
+this batch and the weather-gauge orders (the user, 2026-12-11).
+
+**Not touched:** the master's close work (`src/crew/alongside.ts`, the close, keep station, the speed
+keeper), which the first-command worktree is changing.
+
+## The steps
+
+### 1. Firing with no colours
+
+Today, with no colours hoisted, "fire at the Vigilante" fires without a word. The rule of war required
+a ship to show her true colours before she fired.
+
+- The first lieutenant asks before firing under no colours, as he does under French ones (`offerOwnColours`,
+  `src/orders/officers.ts`): "We're showing no colours, sir. We must show our own before we fire." Yes
+  hoists ours and fires; no fires as ordered.
+- It applies only with a vessel of another nation in sight (`enemyInSight`), so a sham fight between two
+  King's ships asks nothing.
+- `stepConvoy` treats a gun fired under no colours as it treats one fired under French colours: the
+  career's stain, and the Admiral's answer that supersedes him. The letter says "while no colours were
+  flying".
+- A gun to leeward or to windward (step 6) fires no shot and is not "firing" in this sense.
+- **Shows:** the god view's officers panel shows the question as it shows any; help `colours` and the
+  guide's "False colours".
+
+### 2. The second ruse
+
+Today "stall her" then "gain time" three minutes later can make the Vigilante give up sooner, with no
+word said: a ruse seen through sets her answer half a minute off, even if the first ruse had bought more.
+
+- A ruse that is seen through keeps the time already bought: her answer stays due when it was.
+- The challenge is marked seen through, and any later ruse is answered "She's seen through us, sir: she'll
+  not wait on our flags any longer."
+- The signal midshipman says so when it happens: "She's seen through it, sir: she's hauled down her
+  signal's repeat and is watching us. She'll not wait past the time she gave us." (`RuseSeenThrough`,
+  significance 2).
+- **Shows:** the god view's challenge label gains "seen through"; help `signals` and the guide's
+  "The private signal".
+
+### 3. The bell
+
+Progress reports today say "08:15, eight bells in the morning watch": the bell last struck, which reads
+as wrong.
+
+- Progress reports give the time alone ("08:15"). The bell is named only at the half hour, when it is
+  struck ("08:30, one bell in the forenoon watch").
+- **Shows:** nothing beyond the text; help `time` says so.
+
+### 4. Board a struck merchant from the sloop
+
+"Lay her aboard" works today for the hoy and is answered for our own boat. Players try it on a struck
+merchant, to take possession without the cutter.
+
+- "Lay the Marie-Jeanne aboard" of a struck convoy vessel is given to the master as the hoy's order is.
+  His alongside work (`src/crew/alongside.ts`) is not changed: its target is already a plain position,
+  heading, speed and half-beam. Only the world's lookup of that target learns to read a vessel as well as
+  an object (`followQuarry` in `world.ts`, the lay-aboard case in `orders.ts`, `compile.ts`).
+- Alongside her, the first lieutenant grapples without being asked (a new module,
+  `src/orders/board-prize.ts`, using the grapnels' figures): two lines across, then she is lashed and her
+  ship held to ours as a boat on her boat rope is held. A prize crew of the boat's size (five) goes
+  across, the struck vessel is taken under our colours (as `PrizeBoarded` takes her today), and the
+  lines are cast off.
+- The player's own "grapple her", "send a prize crew across" and "cast off" work at each stage. The
+  same order under false colours brings the colours question first, as the cutter's does.
+- An armed enemy not struck (an escort fighting): refused by the first lieutenant: "Board her, sir? She's
+  fighting yet. Strike her colours for her first: the boarders' work is for another day." (Boarding an
+  armed enemy belongs to milestone 2.)
+- A struck escort may be laid aboard like a merchant.
+- **Shows:** the god view draws the lines and the lashed prize as the hoy's; help `boarding` and the
+  guide's "Taking prizes".
+
+### 5. The jolly boat
+
+A brig-sloop carried a cutter and a jolly boat. Only the cutter can carry a prize crew today.
+
+- Every class whose boats include a jolly boat (the Albatross, the Apollo and the Thames) has her in use.
+  She sails as the cutter's class until a smaller boat is built (a stand-in, said so in the plan's "As
+  built"), but her crew is a coxswain and four oars, and she carries one prize crew of three.
+- `BoatSpec` gains her crew and prize crews (`crew`, `prizeCrews`, `prizeCrew`); the cutter's are the
+  present figures (ten, two crews of five).
+- "Send the jolly boat to the Marie-Jeanne", "hoist out the jolly boat", "recall the jolly boat": the
+  boat orders take her by name. A boat order with no boat named means the cutter, as now. The exercises
+  of working up use only the cutter.
+- The other classes' boats are checked against the research (`first-command-ships.md`, 1.6; the
+  Apollo's and Thames' notes), and each class's note says what is in use.
+- **Shows:** the god view draws her as it draws the cutter, named; help `boats` and the guide.
+
+### 6. A gun to leeward
+
+"Fire a gun to leeward" was the period's sign of friendship; "to windward", a challenge.
+
+- A new deck order: a gun fired with no shot, on the side named (leeward or windward), by the gunner: at
+  once at quarters, in a minute otherwise (ESTIMATE). One round of powder. It is an event of its own
+  (`GunToLeeward`/`GunToWindward`), not `ShotsFired`, so it is not "firing" for the colours.
+- To windward is heard as any gun: every French vessel within hearing knows the sloop an enemy, as now.
+- To leeward under French colours, while the private signal stands, it is a ruse: the fourth, "gun",
+  buying 60 s the first time, with the same rule of halves and the same chance of being seen through
+  as the others (`the-private-signal.md`, PS3). With no challenge it reassures: no French vessel learns
+  anything from it. Under our own colours, or none, it is heard as a gun.
+- **Shows:** the god view's smoke for the gun; help `signals` and the guide.
+
+### 7. Repairs by order
+
+"Plug the shot holes", "fother the leak", "repair the rigging", "fish the mainmast": the carpenter and
+the boatswain already plug and knot of themselves.
+
+- One deck order, `repair`, with what is to be repaired (holes, the leak, rigging, sails, a mast) or
+  nothing named. It is answered by whoever's work it is with what he is doing: the carpenter (holes,
+  fothering, masts), the boatswain (rigging), the sailmaker (sails). "I'm plugging them as I find them,
+  sir: three plugged, one I can't come at."
+- **Fothering:** a sail drawn under her bottom over the holes the carpenter cannot come at, by a party
+  of hands (ESTIMATE: twelve men, twenty minutes), after which those holes let in a quarter of the water.
+- **Fishing a mast:** a wounded mast section is fished with spars and woldings by the carpenter's crew and
+  a party (ESTIMATE: twelve men, forty minutes for a lower mast, half for a topmast). Fished, it has back
+  half of the strength it lost.
+- **The men** (the user's words: "Only by order, but the carpenter or an officer or sailmaker notices and
+  begs for more crew"): the carpenter's, boatswain's and sailmaker's crews work as now. When the work is
+  beyond his crew (holes waiting, a mast wounded), each asks through the first lieutenant for hands, as
+  the carpenter asks for the pumps. Men go to repairs only by the captain's order, through the work
+  parties (`src/orders/parties.ts`).
+- **Surplus first:** a ship has hands beyond what her guns and sails need (ESTIMATE: a third of her
+  sail trimmers at quarters). They go first, and nobody complains. Past them, men come off the guns
+  (the first lieutenant says when a gun is silenced) or off the sail trimmers (the master says her sail
+  handling will be slow). Not at quarters the watch does it.
+- **Shows:** the god view's damage panel lists the repairs in hand; `damage report` gives each officer's;
+  help `damage` and the guide.
+
+### 8. The escorts press a beaten sloop
+
+Today a captain who steers away and never fires ends the day with a disappointed letter, and nothing
+worse can happen.
+
+- An escort that knows the sloop an enemy presses her when she is beaten or slack: ruled beaten by the
+  umpires; in real damage, disabled (as `strikesWhy` judges any ship) or with three in five of her men
+  down; or her guns silent for five minutes while the escort is within her guns' reach (ESTIMATES). Her
+  captain then means to close (`rangeFor`'s close range), whatever his odds.
+- **Taken:** the sloop beaten, and an escort not beaten within a cable of her for a minute: the French
+  board, and she is taken. The day ends (`ConvoyEnded`, how "taken").
+- **The letter:** written from a French prison, then the court martial for the loss of his ship. A
+  sloop that fought (the enemy harmed, or our loss heavy) is honourably acquitted, and the career goes on
+  with a stain, "lost his ship"; one taken without a fight is dismissed the service, and the career ends.
+- Not in the sham fight or anywhere without a convoy: the coded captain's rules for the *Circe* do not
+  change.
+- **Shows:** the god view labels a pressing escort ("pressing"); the first lieutenant warns once when
+  an escort closes on a beaten sloop; the guide's "The end of the day".
+
+## Work breakdown
+
+Each step built test-first and landed on its own, with help, guide and handoff entry:
+
+1. Plan (this file).
+2. Steps 3, 2 and 1: the bell, the second ruse, firing with no colours.
+3. Step 6: the gun to leeward.
+4. Step 5: the jolly boat.
+5. Step 4: board a struck merchant (after agreeing the lookup with the first-command worktree).
+6. Step 7: repairs by order.
+7. Step 8: the escorts press a beaten sloop.
+8. The first command's demo and strategies tests gain the new orders where they belong.
