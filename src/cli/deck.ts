@@ -5,6 +5,7 @@
  * order in force. The order parser reads them (src/command/deck-lexicon.ts and the tiers above, as
  * every order is: every-order-understood.md, O3); this file carries them out and answers.
  */
+import { reckonedOf } from "../orders/dead-reckoning.ts";
 import { colours, NATION_NAMES, nationOf, showColours, type ColoursOrder, type Nation } from "../orders/colours.ts";
 import { abackNeeds, back, fillAll, SHIVER_GROUPS, shiver, spill, stop, type BackGroup, type ShiverGroup } from "../orders/deck.ts";
 import { noTimeToShorten } from "../orders/reckoning.ts";
@@ -95,11 +96,13 @@ function makeOf(world: World, id: string): string {
   }
   if (!k) return `${name} is not in sight, sir.`;
   const away = `${name} is out of sight, sir`;
-  if (fixed) return `${away}. By my reckoning it bears ${reckoned(k.last.x - ship.x, k.last.y - ship.y)}.`;
+  // From where he reckons she is (the-chart-table.md, decision 4).
+  const here = reckonedOf(world);
+  if (fixed) return `${away}. By my reckoning it bears ${reckoned(k.last.x - here.x, k.last.y - here.y)}.`;
   const last = `${away}: last seen bearing ${compassName(k.last.bearing)}, ${rangeWords(byEye(k.last.range / NAUTICAL_MILE))} off, ${agoWords(world.t - k.last.t)}.`;
   if (!k.figure || k.figure.speedKn < 0.75) return last;
   const run = k.figure.speedKn * KNOT * (world.t - k.figure.t), c = (k.figure.course * Math.PI) / 180;
-  return `${last} On the course and speed I had for her she would bear ${reckoned(k.last.x + Math.sin(c) * run - ship.x, k.last.y + Math.cos(c) * run - ship.y, "about ")} now.`;
+  return `${last} On the course and speed I had for her she would bear ${reckoned(k.last.x + Math.sin(c) * run - here.x, k.last.y + Math.cos(c) * run - here.y, "about ")} now.`;
 }
 
 export const list = (names: string[]) => (names.length > 1 ? `${names.slice(0, -1).join(", ")} and ${names.at(-1)}` : names[0]!);

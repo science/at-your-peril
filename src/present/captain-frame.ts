@@ -13,7 +13,7 @@
  *   class's shape, still with no name; her colours once they are read.
  * - **What the masthead reports** that the deck cannot see: a bearing.
  * - **What was seen and is not now** (ghosts): where it was last seen, as an offset from where the
- *   ship is now (her reckoning of her own run is perfect for now), how long ago, and the region she
+ *   master reckons the ship is now (the-chart-table.md, decision 4), how long ago, and the region she
  *   may now be in (first-person-view.md's σ formula).
  * - **Shot in flight and its fall,** where seen.
  * - **What the captain is told** (`perceive()`): the same beliefs the text game shows.
@@ -40,6 +40,7 @@ import type { ObjectKind } from "../objects/objects.ts";
 import type { SailStage, TrimGroupId, TrimMode } from "../ship/types.ts";
 import { perceive, type CaptainView } from "./view.ts";
 import { stationOf, type Where } from "../orders/cabin.ts";
+import { reckonedOf } from "../orders/dead-reckoning.ts";
 
 export const POV_VERSION = 1;
 
@@ -263,7 +264,9 @@ function sightOf(world: World, me: Vessel): Pick<PovFrame, "things" | "reported"
 
 function ghostOf(world: World, me: Vessel, k: Known): Ghost {
   const ago = world.t - k.last.t, s0 = Math.max(10, RANGE_PRECISION * k.last.range);
-  const dx = k.last.x - me.ship.x, dy = k.last.y - me.ship.y;
+  // From where the master reckons she is now: the same reckoning placed it when it was last seen.
+  const here = me === ours(world) ? reckonedOf(world) : { x: me.ship.x, y: me.ship.y };
+  const dx = k.last.x - here.x, dy = k.last.y - here.y;
   const v = world.ships.find((x) => x.id === k.id);
   const shape = k.kind === "mark" ? (world.objects.find((o) => o.id === k.id)?.kind ?? "can") : v && knownByName(world, me, k.id) ? v.cls.id : "sail";
   const base = { id: k.id, name: nameOf(world, k), kind: k.kind, shape, dx, dy, ago };

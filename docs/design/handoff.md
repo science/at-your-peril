@@ -34,6 +34,26 @@ it once after the rebase, because where both sides changed the same lines both v
   until CT7; the god view's officers panel says where he is (`officers.captain`, only once he has
   moved). Help topic `chart`, `docs/player/chart.md`. Tests: `test/orders/cabin.test.ts`,
   `test/cli/cabin.test.ts`, the frame tests, the deck browser test.
+  **CT1, the research note (built):** `docs/references/chart-work.md` (the glass, the log hove
+  hourly, leeway measured from the wake, fixes by compass cross bearings to the degree, the cabin
+  times from deck plans, pencil and India rubber in Moore 1800). It moved the cabin times to 9 s
+  (brig-sloop), 18 s (*Apollo*), 15 s (*Thames*), 7 s (gun-brig), 5 s (lugger, chasse-maree).
+  **CT3, the master's reckoning (built).** `src/orders/dead-reckoning.ts`: `World.reckoned`
+  (`Reckoned`: where he reckons she is, the log as last hove with the leeway, the last fix),
+  `beginReckoning` (at the top of the first step: he knows his departure), `keepReckoning(world,
+  events, dt)` (after the ship's book is kept: the run by log and compass; the log hove hourly,
+  after a tack or wear, or when her speed has changed by more than a knot, to a tenth, the leeway
+  from the wake to a quarter point; a fix at each turn of the glass), `takeFix` (charted marks,
+  objects with no motion, that the book has in sight from the deck; bearings to the degree; the
+  pair crossing most nearly square, 30° to 150°), `reckonedOf` (the truth before it begins; our
+  ship only). One belief: `lastSeen` in `known.ts` places a thing seen from the reckoned position
+  (a charted mark where it is charted); the captain's frame's ghosts and the master's "by my
+  reckoning" answers (`makeOf`, `src/cli/deck.ts`) measure from the reckoned position. The god
+  view's frame has `reckoned` (drawn as a pencil cross with the distance out, `drawReckoned` in
+  `tools/viz/src/render.ts`). Every frame gains the field, so every golden hash moves with CT3;
+  what the game prints moves only in the master's answers about a thing out of sight. Not yet
+  read by `perceive()`'s next mark of a trial, which is still given from her true position.
+  Tests: `test/orders/dead-reckoning.test.ts`, the frame tests.
 
 - **Being built 2026-12-09 (the captain's view, `the-captains-view.md`; worktree `captains-view`):**
   **CV2, one rule of sight (built).** `src/core/horizon.ts`: `horizonDistance(eye)` (2.08 √h

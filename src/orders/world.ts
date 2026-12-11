@@ -33,6 +33,7 @@ import { stepConvoy, type Convoy } from "./convoy.ts";
 import { stepMidshipman } from "./midshipman.ts";
 import { stationLimits } from "./judgement.ts";
 import { stepCabin, type CabinState } from "./cabin.ts";
+import { beginReckoning, keepReckoning, type Reckoned } from "./dead-reckoning.ts";
 import { norm180, norm360, POINT } from "../core/angles.ts";
 import type { LatLon } from "../core/geo.ts";
 import { Rng } from "../core/rng.ts";
@@ -117,6 +118,8 @@ export interface World {
   visibility?: Visibility;
   /** Where our captain is: on deck or below at the chart (cabin.ts). Absent, on deck. */
   cabin?: CabinState;
+  /** The master's reckoning of our ship's position (dead-reckoning.ts); begun at the first step. */
+  reckoned?: Reckoned;
 }
 
 /** A ship in the world, with her own people, her orders and what happened aboard her. */
@@ -354,6 +357,7 @@ export function envOf(world: World): Env {
 }
 
 export function stepWorld(world: World): GameEvent[] {
+  if (!world.forecast && !world.reckoned) beginReckoning(world);
   stepWind(world.wind, world.t, DT, world.rng);
   stepSea(world.sea, toKnots(world.wind.meanSpeed), DT);
   const env = envOf(world);
@@ -400,6 +404,8 @@ export function stepWorld(world: World): GameEvent[] {
     const said = keepKnown(world, v);
     if (v === me) events.push(...said);
   }
+  // The master's reckoning of her own position: the run by log and compass, and a fix at the turn of the glass.
+  if (!world.forecast) keepReckoning(world, events, DT);
   const started = events.filter((e) => e.type === "ContactStarted");
   const touched = started.map((e) => String(e.data!.object));
   // A vessel pressed by the hull gives way: she is pushed clear, never through.

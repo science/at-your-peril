@@ -1108,8 +1108,8 @@ BELOW AT THE CHART TABLE
 
   go below                    go down to the chart table in your cabin (also: below)
   go on deck                  come back up (also: on deck)
-The way takes your ship's time between the quarterdeck and the cabin, each way: about 8
-seconds in the brig-sloop, 15 in a frigate. You leave the deck as you start down, and are on
+The way takes your ship's time between the quarterdeck and the cabin, each way: about 9
+seconds in the brig-sloop, 18 in the Apollo. You leave the deck as you start down, and are on
 deck again only when you get there. Turned back on the ladder, you take the time you had spent.
 
 While you are below, the officer of the watch has the deck. He cons her under the orders in

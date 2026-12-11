@@ -10,9 +10,9 @@ table. Going below costs you your eyes: you see nothing of the sea while you are
 - `go below` (or `below`) takes you down to the chart table.
 - `go on deck` (or `on deck`) brings you back up.
 
-The way takes your ship's time between the quarterdeck and the cabin, each way: about 8 seconds
-in a brig-sloop, whose cabin is a few steps from the wheel, and 15 seconds in a frigate, down the
-companion ladder. You leave the deck the moment you start down, and are on deck again only when
+The way takes your ship's time between the quarterdeck and the cabin, each way: about 9 seconds
+in a brig-sloop, whose cabin is a few steps from the wheel, and 15 to 18 seconds in a frigate, down
+the companion ladder. You leave the deck the moment you start down, and are on deck again only when
 you get there. If you turn back on the ladder, you take the time you had already spent on it.
 
 ## While you are below
@@ -28,3 +28,16 @@ you get there. If you turn back on the ladder, you take the time you had already
   as you last had it on deck, and the orders you have given.
 
 The time is not stopped below. The auto-pause stops the clock for the same things as on deck.
+
+## The master's reckoning
+
+Nobody aboard knows exactly where the ship is. The master keeps her position by dead reckoning:
+her heading by the compass and her speed by the log, hove every hour and after each tack or wear,
+with her leeway measured from the angle of her wake. He does not know the current, so in a
+tideway his reckoning drifts from the truth until he can fix her. He fixes her at each turn of the
+half-hour glass, when two charted buoys are in sight from the deck at a good angle, by their
+compass bearings.
+
+Everything the ship remembers is placed by his reckoning. A vessel lost in fog is drawn on the
+deck where she was seen from where he reckons the ship was, and when you ask where a buoy out of
+sight lies, he answers from where he reckons the ship is. A reckoning that has drifted shows in both.

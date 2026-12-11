@@ -27,6 +27,7 @@ function shift(w: World, ex: number, ey: number) {
   for (const f of w.gunnery?.flights ?? []) { f.flight.x += ex; f.flight.y += ey; }
   for (const e of w.gunnery?.effects ?? []) { e.x += ex; e.y += ey; }
   for (const v of w.ships) for (const k of Object.values(v.known?.list ?? {})) { k.last.x += ex; k.last.y += ey; }
+  if (w.reckoned) { w.reckoned.x += ex; w.reckoned.y += ey; if (w.reckoned.fix) { w.reckoned.fix.x += ex; w.reckoned.fix.y += ey; } }
 }
 
 describe("the captain's frame (the-captains-view.md, model 5)", () => {

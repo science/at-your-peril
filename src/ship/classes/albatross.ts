@@ -94,8 +94,8 @@ const presets: Record<string, readonly PresetEntry[]> = Object.fromEntries(
 export const ALBATROSS: ShipClass = {
   id: "albatross",
   name: "Albatross class (18-gun brig-sloop)",
-  // Her cabin, aft under her flush deck, a few steps from the wheel: an ESTIMATE (the-chart-table.md, model 1).
-  cabin: { seconds: 8, withinHail: true },
+  // Her cabin, aft under her flush deck, a few steps from the wheel: an ESTIMATE from the deck plans (docs/references/chart-work.md).
+  cabin: { seconds: 9, withinHail: true },
   notes: "Sir William Rule, 1795; eight brigs built 1795–96, three of them of fir. A commander's sloop.",
   sources: [
     "https://threedecks.org/index.php?display_type=show_class&id=91",

@@ -169,6 +169,7 @@ export function draw(s: Scene, d: DrawInput): void {
   if (L.wind && frame.current && Math.hypot(frame.current.east, frame.current.north) > 0.05) currentGrid(s.bg, c, frame.current);
   if (L.fog !== false && frame.visibility) drawVisibility(s, c, frame.visibility, ship.pose);
   if (L.fog !== false && frame.belief) drawBelief(s, c, frame.belief, ship.pose);
+  if (L.fog !== false && frame.reckoned) drawReckoned(s, c, frame.reckoned, ship.pose);
   // Recordings made before trials were added have no exercise or objects.
   if (L.board !== false && frame.board) drawBoard(s, c, frame.board);
   if (L.course && frame.exercise) drawCourse(s, c, frame.exercise);
@@ -378,6 +379,19 @@ function drawBelief(s: Scene, c: Camera, belief: NonNullable<Frame["belief"]>, a
       label(s, `${b.name}: lost ${Math.round(b.ago / 60)} min`, p.x + 12, p.y - 10, COLORS.belief, 10);
     }
   }
+}
+
+/**
+ * The master's reckoning of her position (the-chart-table.md, CT3): a pencil cross where he reckons
+ * she is, a faint line to where she truly is, and the distance between when it is worth showing.
+ */
+function drawReckoned(s: Scene, c: Camera, r: NonNullable<Frame["reckoned"]>, at: Pt): void {
+  const p = worldToScreen(c, r), q = worldToScreen(c, at), k = 6;
+  s.world.moveTo(p.x - k, p.y - k).lineTo(p.x + k, p.y + k).moveTo(p.x - k, p.y + k).lineTo(p.x + k, p.y - k).stroke({ width: 1.5, color: COLORS.belief, alpha: 0.95 });
+  const off = Math.hypot(r.x - at.x, r.y - at.y);
+  if (off < 20) return;
+  dashed(s.world, p, q, COLORS.belief, 1, 0.5);
+  label(s, `reckoned, ${off < 1852 ? `${Math.round(off)} m` : `${(off / 1852).toFixed(1)} nmi`} out`, p.x + 10, p.y + 4, COLORS.belief, 10);
 }
 
 function drawObject(s: Scene, c: Camera, o: ObjectFrame): void {

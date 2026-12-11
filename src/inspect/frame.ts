@@ -114,6 +114,12 @@ export interface Frame {
    * when there is none, so the levels before it record as they did.
    */
   belief?: BeliefFrame[];
+  /**
+   * The master's reckoning of our ship's position (the-chart-table.md, CT3), to set against the
+   * truth: where he reckons she is (m), and his last fix by cross bearings. Absent before the world
+   * has stepped.
+   */
+  reckoned?: { x: number; y: number; fix: { t: number; x: number; y: number; marks: [string, string] } | null };
 }
 
 export interface BeliefFrame {
@@ -691,6 +697,7 @@ export function snapshot(world: World, events: GameEvent[] = []): Frame {
     effects: (world.gunnery?.effects ?? []).map((e): EffectFrame => ({ kind: e.kind, x: e.x, y: e.y, age: world.t - e.t, ...(e.part ? { part: e.part } : {}) })),
     ...(world.visibility ? { visibility: visibilityFrame(world, world.visibility) } : {}),
     ...beliefFrame(world),
+    ...(world.reckoned ? { reckoned: { x: world.reckoned.x, y: world.reckoned.y, fix: world.reckoned.fix } } : {}),
   };
 }
 

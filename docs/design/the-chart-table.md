@@ -145,10 +145,12 @@ These carry over from `captains-chart.md` unless marked new.
   parser and need no re-record (decision 2).
 - **Going either way takes the class's time between the quarterdeck and the cabin,** a new figure
   on every decked class in `SHIP_CLASSES` (`cabin.seconds`). ESTIMATES, for the research note to
-  check: 8 s in the brig-sloop *Albatross*, which is flush-decked with her cabin aft under the
-  deck; 15 s in the frigates *Apollo* and *Thames*, whose cabin is under the quarterdeck, reached by
-  the companion ladder; 8 s in the gun-brig, the lugger and the chasse-maree. A ship of the line,
-  when there is one, longer still (perhaps 25 s). Boats have no cabin. A test holds that every
+  check, then set from it (`docs/references/chart-work.md`, CT1): 9 s in the brig-sloop
+  *Albatross*, which is flush-decked with her cabin aft under the deck a few steps from the wheel;
+  18 s in the *Apollo* and 15 s in the *Thames*, whose cabin is under the quarterdeck, reached by
+  the companion ladder; 7 s in the gun-brig, 5 s in the lugger and the chasse-maree. A ship of the
+  line is quicker than a frigate (about 13 s: her captain's cabin is under the poop, level with the
+  quarterdeck, through a door by the wheel); an admiral's cabin, a deck below, about 20 s. Boats have no cabin. A test holds that every
   decked class has the figure.
 - **While he is below:**
   - The officer of the watch has the deck. He cons the ship under the orders in force, as he does
@@ -170,18 +172,24 @@ These carry over from `captains-chart.md` unless marked new.
 
 The master keeps her position as a master did:
 
-- **Dead reckoning,** each half-minute step: her heading by the compass and her speed through the
-  water by the log, with an allowance for leeway, summed into a run. He does not know the current.
-  Her true leeway he estimates from what she is doing: the sail she carries and her point of sail,
-  by the period's rule (the research note gives it). The difference between his estimate and the
-  true sway is his error.
-- **A fix** whenever two charted marks are in sight from the deck at a good angle: the cross
-  bearing puts her where the two bearing lines meet, to period precision (bearings to half a
-  degree). He takes one each glass and at the brief. The reckoning starts again from the fix.
-- **What the error looks like.** In still water the dead reckoning drifts only by the error in
-  the leeway, perhaps a cable in an hour (ESTIMATE). In `out-and-back-tide` the tide sets her off,
-  and he does not know it until a fix shows it. Out of sight of marks, in fog, the error grows
-  until the next fix. Nothing is random.
+- **Dead reckoning,** each half-minute step: her heading by the compass, her speed through the
+  water by the log as last hove, and her leeway as last measured, summed into a run. He does not
+  know the current.
+- **The log is hove** every hour (the practice in ships of war), after a tack or a wear, and when
+  her speed has plainly changed (by more than a knot, an ESTIMATE). It is read to a tenth of a
+  knot. **The leeway is measured at each heave** from the angle between her wake and her keel, to a
+  quarter point, as Hutchinson, Moore and Bowditch say a good officer did. The research note
+  (CT1) found that the period rule of thumb by sail carried would put her nearly a mile an hour off
+  her track on this game's hulls, which make much more leeway than the rule allows; Hutchinson
+  called such rules a school-boy's.
+- **A fix** whenever two charted marks are in sight from the deck: the cross bearing puts her where
+  the two bearing lines meet, the bearings read to the degree (a compass card could not be read
+  finer at sea), and only where the lines cross at 30° to 150°. He takes one at each turn of the
+  glass and at the brief. The reckoning starts again from the fix.
+- **What the error looks like.** In still water the dead reckoning drifts only by what the log's
+  tenth and the wake's quarter point miss: a cable or two in an hour. In `out-and-back-tide` the
+  tide sets her off, and he does not know it until a fix shows it. Out of sight of marks, in fog,
+  the error grows until the next fix. Nothing is random.
 - **Where it is read:**
   - the chart, for her plotted positions;
   - the ship's book (`known.ts`), to place a thing last seen: where she was by the reckoning, plus
@@ -312,7 +320,7 @@ The deck page gains a second view, shown while the captain is below.
 ## Demo script (the acceptance test)
 
 1. `npm start -- out-and-back-tide --viz`, and the deck page. The captain is on deck.
-2. `go below`. 15 s later (the frigate's cabin time) the view is the chart: the marks of the
+2. `go below`. 18 s later (the frigate's cabin time) the view is the chart: the marks of the
    course, her position at the start (fixed), the course drawn, and beside it the orders, the start
    not yet made.
 3. `sail the course`, typed below. It is shouted up, and the master answers at once.
@@ -320,7 +328,7 @@ The deck page gains a second view, shown while the captain is below.
    lying off her true track, up-tide of it: he does not know the tide.
 5. The master reports No. 1 rounded. The orders panel ticks No. 1 with the time and his words, and
    the chart marks it passed.
-6. `go on deck`, and 15 s later the 3D view; then straight away `go below`. The chart is fresh: a
+6. `go on deck`, and 18 s later the 3D view; then straight away `go below`. The chart is fresh: a
    fix on the buoys, and her track jumps from the reckoned point to the fixed one.
 7. The captain lays a leg with the rule from her position to No. 2. The readout gives its bearing
    and distance. Clicked, the command line holds "make for No. 2". He sends it.
@@ -329,7 +337,7 @@ The deck page gains a second view, shown while the captain is below.
    up and comes back down, and the brig is plotted as a point with her course and speed. Below for
    half an hour, the brig's region widens. Up and down again: a second point for the brig, the
    first still there. `erase older than 15 minutes` leaves only the newest.
-9. The same in `first-command`, in the brig-sloop: the trip to the cabin takes 8 s.
+9. The same in `first-command`, in the brig-sloop: the trip to the cabin takes 9 s.
 
 ## Work breakdown (test-first, in order)
 
@@ -423,8 +431,9 @@ None. The user answered them all on 2026-12-10, each as proposed:
 
 1. **The dwell:** none at the baseline (settled item 2).
 2. **Orders from below:** shouted up and heard at once (settled item 4).
-3. **The cabin times:** 8 s in the brig-sloop, 15 s in the frigates, as model 1 gives them; the
-   research note (CT1) may adjust them to period sources.
+3. **The cabin times:** 8 s in the brig-sloop, 15 s in the frigates, as model 1 gave them, for the
+   research note (CT1) to adjust; it set the brig-sloop at 9 s, the *Apollo* at 18 s and the
+   *Thames* at 15 s.
 4. **Who rubs out:** only the captain. The ship never takes a mark off the chart.
 5. **Bearings:** true, as everywhere in the game. Magnetic may come later as a realism option.
 6. **The first lieutenant's warnings:** shown on the orders panel against the part they concern,

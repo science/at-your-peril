@@ -707,3 +707,15 @@ describe("where the captain is, in the god view (the-chart-table.md, CT2)", () =
     expect(snapshot(w).officers!.captain).toEqual({ at: "deck", to: "below" });
   });
 });
+
+describe("the master's reckoning in the god view (the-chart-table.md, CT3)", () => {
+  it("is drawn against the truth once the world has stepped", () => {
+    const w = frigateAtSea({ seed: 1 });
+    expect(snapshot(w).reckoned).toBeUndefined();
+    w.current = { east: 1, north: 0 };
+    sail(w, 600);
+    const f = snapshot(w), me = ours(w).ship;
+    expect(f.reckoned!.x).toBeLessThan(me.x - 300); // ten minutes of a two-knot set he does not know
+    expect(f.reckoned!.fix).toBeNull();
+  });
+});

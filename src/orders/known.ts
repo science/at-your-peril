@@ -26,6 +26,7 @@ import { toKnots } from "../core/units.ts";
 import { norm180 } from "../core/angles.ts";
 import { isOurs, type GameEvent, type Vessel, type World } from "./world.ts";
 import { kindWord, readStages, rigWord, stageWords, type MadeOut } from "./stages.ts";
+import { reckonedOf } from "./dead-reckoning.ts";
 
 export interface Known {
   id: string;
@@ -33,9 +34,9 @@ export interface Known {
   kind: "vessel" | "mark";
   first: { t: number; by: Post };
   /**
-   * When she was last seen, by whom, and where she lay then: in the world's frame (m; the ship's
-   * reckoning of her own run is perfect for now), and as the bearing (deg true) and range (m) she
-   * lay at from the ship.
+   * When she was last seen, by whom, and where she lay then: in the world's frame (m) by the
+   * master's reckoning of where the ship was (a charted mark, where it is charted), and as the
+   * bearing (deg true) and range (m) she lay at from the ship.
    */
   last: { t: number; by: Post; x: number; y: number; bearing: number; range: number };
   /** The watch's last figure for her course (deg true) and speed (kn), and when it had it. */
@@ -165,9 +166,18 @@ function record(world: World, v: Vessel, target: Target, kind: Known["kind"], by
   return { id: target.id, kind, first: { t: world.t, by }, last: lastSeen(world, v, target, by), deck: false, masthead: false, named };
 }
 
+/**
+ * Where a thing was seen: its bearing and range from her, and where that puts it on the chart. A
+ * charted mark lies where it is charted. Anything else lies where she was by the master's reckoning,
+ * at the bearing and range it was seen at (the-chart-table.md, decision 4): so a thing remembered is
+ * placed by the same reckoning that places her, and the two cannot disagree.
+ */
 function lastSeen(world: World, v: Vessel, target: Target, by: Post): Known["last"] {
   const dx = target.x - v.ship.x, dy = target.y - v.ship.y;
-  return { t: world.t, by, x: target.x, y: target.y, bearing: (Math.atan2(dx, dy) * 180 / Math.PI + 360) % 360, range: Math.hypot(dx, dy) };
+  const charted = world.objects.some((o) => o.id === target.id && !o.motion);
+  const from = isOurs(world, v) ? reckonedOf(world) : { x: v.ship.x, y: v.ship.y };
+  const at = charted ? { x: target.x, y: target.y } : { x: from.x + dx, y: from.y + dy };
+  return { t: world.t, by, x: at.x, y: at.y, bearing: (Math.atan2(dx, dy) * 180 / Math.PI + 360) % 360, range: Math.hypot(dx, dy) };
 }
 
 /** Whether a lookout has had this new thing long enough to hail it, and which: the post that has. */
