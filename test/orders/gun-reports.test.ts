@@ -173,6 +173,15 @@ describe("the master in a fight: a rake coming, and the heel against the guns", 
     expect(asked(sail(w, 30), "rake-coming")).toEqual([]);
   });
 
+  it("says nothing of a rake by a ship hidden in thick fog (fog-for-every-ship.md, model 5)", () => {
+    const w = fresh({ east: -400, south: -120 });
+    const her = target(w).ship;
+    her.heading = 180;
+    her.u = 3;
+    w.visibility = { clear: 15_000, fog: { banks: [{ x: 0, y: 0, radius: 30_000 }], thick: 50, edge: 50, drift: { east: 0, north: 0 } } };
+    expect(asked(sail(w, 20), "rake-coming")).toEqual([]);
+  });
+
   it("says nothing of a rake while she lies on our beam, broadside to broadside", () => {
     const w = fresh({ south: 600 });
     expect(asked(sail(w, 20), "rake-coming")).toEqual([]);

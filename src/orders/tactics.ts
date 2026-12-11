@@ -20,6 +20,8 @@ export interface ShipSeen extends Pt {
   east: number;
   north: number;
   heel: number;
+  /** When his people lost sight of her (s): absent while she is in sight. Out of sight, the rest is as she was last seen. */
+  lost?: number;
 }
 
 export type RangeBand = "beyond" | "long" | "carronade" | "close" | "too-close";

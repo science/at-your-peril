@@ -715,7 +715,8 @@ function drawEstimate(s: Scene, c: Camera, name: string, est: NonNullable<NonNul
 /**
  * An opposing captain's mind (the-opposing-captain.md, P6): his dead reckoning of the ship he fights,
  * dashed, three minutes ahead; a ring round her at the range his plan keeps; and beside his own ship
- * his plan, how it goes, and the decision he is thinking over.
+ * his plan, how it goes, and the decision he is thinking over. With her lost in fog, a cross where he
+ * searches for her and his line to it.
  */
 function drawMind(s: Scene, c: Camera, v: ShipFrame, frame: Frame): void {
   const m = v.mind!;
@@ -728,7 +729,13 @@ function drawMind(s: Scene, c: Camera, v: ShipFrame, frame: Frame): void {
     if (r > 4) s.world.circle(at.x, at.y, r).stroke({ width: 1, color: COLORS.mind, alpha: 0.45 });
   }
   const me = worldToScreen(c, v.pose);
-  const plan = m.plan ? `${m.plan.kind}${m.plan.status ? ` (${m.plan.status})` : ""}` : m.fighting ? "no plan" : "not fighting";
+  if (m.search) {
+    // She is lost to sight: a cross where he guesses she will be, and his course for it.
+    const at = worldToScreen(c, m.search);
+    dashed(s.world, me, at, COLORS.mind, 1, 0.5);
+    s.world.moveTo(at.x - 6, at.y - 6).lineTo(at.x + 6, at.y + 6).moveTo(at.x - 6, at.y + 6).lineTo(at.x + 6, at.y - 6).stroke({ width: 1.5, color: COLORS.mind, alpha: 0.9 });
+  }
+  const plan = m.search ? `searching for her, ${Math.round((frame.t - m.search.since) / 60)} min` : m.plan ? `${m.plan.kind}${m.plan.status ? ` (${m.plan.status})` : ""}` : m.fighting ? "no plan" : "not fighting";
   const thinking = m.pending ? `; thinking: ${m.pending.why}, due in ${Math.max(0, Math.round(m.pending.due - frame.t))} s` : "";
   label(s, `${v.name}'s captain: ${plan}${thinking}`, me.x + 14, me.y + 14, COLORS.mind, 10);
 }

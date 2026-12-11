@@ -468,33 +468,6 @@ Bugs found in play, written up so a session can take one up without the conversa
 it. Each says what happens, how to see it, where the cause lies, and what "mended" means. When one
 is mended, move its summary to the handoff log and delete it here.
 
-### T2. Other ships' commanders see through fog
-
-**Found:** while building the captain's view (CV3, 2026-12-09); the user asked for a ticket on
-2026-12-10 (`docs/review/captains-view-questions.md`, item 5).
-
-**What happens.** Our ship now sees only what `clarity()` (`src/orders/clarity.ts`) allows: fog,
-the height of eye, the horizon. Every other ship's commander still sees the truth.
-`sightOf(world, observer, target)` in `src/orders/sight.ts` returns where the target is, her
-heading, speed and heel, in any weather. The opposing captain (`src/orders/captain.ts`), the
-commanders (`src/orders/commander.ts`) and the first lieutenant's facts about the enemy
-(`src/orders/lieutenant.ts`) all read it. In `thick-weather` or the first command's fog, the
-*Circe* or a French escort steers for the player's ship while she is hidden from them.
-
-**What "mended" means.**
-
-- `sightOf` asks `clarity()` from the observer's height of eye. When the target is out of sight it
-  returns nothing new. The commander falls back on what that ship last saw of her, as our ship's
-  contacts do (`src/orders/known.ts`, which keeps a record of what each ship knows).
-- The opposing captain's rules and plans work from that record. With no sight of her, he holds his
-  plan or searches; he does not steer for her true position.
-- The captain's labels (`labelled.jsonl`) and the coded matches are checked again. In clear
-  weather nothing should move, because every ship is in sight. Only fog levels change.
-- Tests: in thick weather the *Circe*, out of sight, does not turn toward the Apollo; she turns once
-  the Apollo is sighted. The golden hashes of the clear-weather levels do not move.
-- It touches the opposing captain and the first command's commanders. Agree it with the sessions
-  that own them before starting.
-
 ### T3. "Make for" a ship, and "intercept" a ship or object
 
 **Asked for:** the user, 2026-12-10 (`docs/review/captains-view-questions.md`, item 2).

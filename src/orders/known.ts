@@ -27,6 +27,7 @@ import { norm180 } from "../core/angles.ts";
 import { isOurs, type GameEvent, type Vessel, type World } from "./world.ts";
 import { kindWord, readStages, rigWord, stageWords, type MadeOut } from "./stages.ts";
 import { reckonedOf } from "./dead-reckoning.ts";
+import { groundVelocity } from "../sailing/apparent.ts";
 
 export interface Known {
   id: string;
@@ -39,6 +40,11 @@ export interface Known {
    * bearing (deg true) and range (m) she lay at from the ship.
    */
   last: { t: number; by: Post; x: number; y: number; bearing: number; range: number };
+  /**
+   * A ship's motion when she was last seen: her heading (deg), her way over the ground (m/s east and
+   * north) and her heel (deg). What a commander remembers of her once she is lost (fog-for-every-ship.md).
+   */
+  seen?: { heading: number; east: number; north: number; heel: number };
   /** The watch's last figure for her course (deg true) and speed (kn), and when it had it. */
   figure?: { course: number; speedKn: number; t: number };
   /** In sight now, from the deck and from the masthead. */
@@ -107,6 +113,8 @@ export function keepKnown(world: World, v: Vessel): GameEvent[] {
     if (by) {
       k.last = lastSeen(world, v, target, by);
       takeFigure(v, k, world.t);
+      const moving = world.ships.find((x) => x.id === k!.id);
+      if (moving) k.seen = motionOf(world, moving);
       const ship = !k.named ? world.ships.find((x) => x.id === k!.id) : undefined;
       if (ship) {
         const name = nameOf(world, k);
@@ -190,6 +198,12 @@ function notice(world: World, book: KnownBook, id: string, seen: Record<Post, nu
     if (world.t - since[p]! >= wait) { delete book.noticing[id]; return p; }
   }
   return null;
+}
+
+/** A ship's motion as seen now: her heading, her way over the ground and her heel. */
+function motionOf(world: World, s: Vessel): NonNullable<Known["seen"]> {
+  const g = groundVelocity(s.ship, world.current);
+  return { heading: s.ship.heading, east: g.east, north: g.north, heel: s.ship.heel };
 }
 
 /** The watch's figure for her, if it has one now. */

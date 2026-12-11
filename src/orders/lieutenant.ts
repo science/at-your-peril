@@ -263,7 +263,9 @@ function rakeComing(world: World): Seen | null {
   const her = enemyOf(world);
   if (!her) return null;
   const me = ours(world);
-  const f = factsOf(sightOf(world, me, me), sightOf(world, me, her), { from: world.wind.meanDir, kn: toKnots(world.wind.meanSpeed) }, world.t);
+  const seen = sightOf(world, me, her);
+  if (!seen || seen.lost !== undefined) return null; // he speaks only of a ship in sight
+  const f = factsOf(sightOf(world, me, me)!, seen, { from: world.wind.meanDir, kn: toKnots(world.wind.meanSpeed) }, world.t);
   const rake = f.sheRakes ?? f.sheWillRake;
   if (!rake) return null;
   const windDir = world.wind.meanDir + world.wind.veer, her_ = norm360(me.ship.heading + f.herBearing);

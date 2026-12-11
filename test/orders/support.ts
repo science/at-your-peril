@@ -83,6 +83,8 @@ export function engaged(opts: { south?: number; east?: number; gunnery?: number;
   sail(w, CLEAR_FOR_ACTION + 1);
   const me = ours(w).ship;
   addVessel(w, { id: "target", cls: APOLLO, name: "Target", preset: "bare poles", heading: 90, speedKn: 0, x: me.x + (opts.east ?? 0), y: me.y - (opts.south ?? 900), weatherliness: F5_WEATHERLINESS });
+  // She is there from the start, as in a level: each ship's book begins again at the next look, knowing what is in sight.
+  for (const v of w.ships) delete v.known;
   setGunTarget(w, "target");
   return w;
 }

@@ -22,7 +22,7 @@
  * a live provider (`awaitingAnswer`, read by src/time).
  */
 import { norm180 } from "../core/angles.ts";
-import { rangeTo, windwardOf } from "../core/relative.ts";
+import { bearingTo, rangeTo, windwardOf } from "../core/relative.ts";
 import { CABLE, toKnots } from "../core/units.ts";
 import type { Env } from "../sailing/step.ts";
 import type { GunSide } from "../ship/guns.ts";
@@ -32,10 +32,10 @@ import { DOCTRINE, planOn, rulesAnswer, ruleFactsOf, weighedAnswer, type Leaning
 import type { Rng } from "../core/rng.ts";
 import { ensureGuns } from "./guns.ts";
 import { ceaseFiring } from "./firing.ts";
-import { issueOrder } from "./orders.ts";
+import { issueOrder, issueOrders } from "./orders.ts";
 import { beatRetreat } from "./quarters.ts";
 import { BRACED, menOut } from "./rulings.ts";
-import { runRoutine, workGuns, type RoutineStatus } from "./routines.ts";
+import { runRoutine, sailable, workGuns, type RoutineStatus } from "./routines.ts";
 import { sightOf } from "./sight.ts";
 import { factsOf, FORESEE_S, TOO_CLOSE, type Facts, type ShipSeen } from "./tactics.ts";
 import { DT, rngOf, type Vessel, type World } from "./world.ts";
@@ -151,6 +151,11 @@ export interface Captain {
   lastRaised: Partial<Record<Why, number>>;
   /** What his routine reported at his last look. */
   status?: RoutineStatus;
+  /**
+   * Her lost to sight (fog-for-every-ship.md, model 4): since when he has searched, and where he
+   * stands for, where she would be by her last course and speed when he lost her. Absent while she is seen.
+   */
+  search?: { since: number; x: number; y: number };
   /** How many orders he has given, and how often he has been inside the half-cable limit (looks). */
   orders: number;
   fouls: number;
@@ -186,7 +191,8 @@ export interface Look {
 export function lookOf(world: World, v: Vessel, c: Captain): Look | null {
   const enemy = world.ships.find((s) => s.id === c.enemy);
   if (!enemy) return null;
-  const me = sightOf(world, v, v), her = sightOf(world, v, enemy);
+  const me = sightOf(world, v, v)!, her = sightOf(world, v, enemy);
+  if (!her) return null; // his people have never seen her
   const f = factsOf(me, her, { from: world.wind.meanDir, kn: toKnots(world.wind.meanSpeed) }, world.t, foreseeOf(c, world.t));
   return { world, v, c, enemy, me, her, f, skill: v.ship.crew };
 }
@@ -404,6 +410,13 @@ export function commandShip(world: World, v: Vessel, _env: Env): Said[] {
   const l = lookOf(world, v, c);
   if (!l) return [];
   c.nextLook = world.t + LOOK_EVERY - DT / 2;
+  if (l.her.lost !== undefined) { searchFor(l); return []; }
+  if (c.search) {
+    // Sighted again: he thinks again at once, the grounds of any plan gone.
+    delete c.search;
+    c.alarmed = {};
+    raise(l, "plan", "assumption", planOptions(l.f), THINK_ALARM);
+  }
   learn(l);
   if (l.f.range <= 0.5 * CABLE) c.fouls++;
   // Reflex: inside the limit, or about to be. He hauls off at once, and thinks again after.
@@ -434,6 +447,36 @@ export function commandShip(world: World, v: Vessel, _env: Env): Said[] {
   if (c.plan) c.status = runRoutine(l);
   workGuns(l);
   return [];
+}
+
+/**
+ * Her lost to sight (fog-for-every-ship.md, model 4): once, as she is lost, he puts away his plan and
+ * any question in hand, ceases firing, and stands for where she would be now by her course and speed
+ * when last seen, a guess of his own; then he holds that course until she is seen again.
+ */
+/** How far ahead he looks for where she would be, searching (s): as his station routine does. */
+export const SEARCH_AHEAD = 600;
+
+function searchFor(l: Look): void {
+  const { world, v, c, her } = l;
+  if (c.search) return;
+  // Where she would be by the time he could come up with her there, at his present speed: no more than ten minutes ahead.
+  const speed = Math.max(1, Math.hypot(l.me.east, l.me.north));
+  const lead = (s: number) => { const dt = Math.min(world.t - her.lost! + s, world.t - her.lost! + SEARCH_AHEAD); return { x: her.x + her.east * dt, y: her.y + her.north * dt }; };
+  const first = lead(0);
+  const at = lead(rangeTo(l.me, lead(rangeTo(l.me, first) / speed)) / speed);
+  c.search = { since: world.t, ...at };
+  c.plan = null;
+  c.pending = null;
+  delete c.status;
+  ceaseFiring(world, v);
+  if (v.crew.manoeuvre && !v.crew.manoeuvre.done) return;
+  const h = Math.round(sailable(l, bearingTo(l.me, at))) % 360;
+  const now = v.ship.heading, turn = norm180(h - now), eye = norm180(l.f.wind.from - now);
+  const throughWind = Math.sign(eye) === Math.sign(turn) && Math.abs(eye) < Math.abs(turn);
+  if (throughWind) issueOrders(world, [{ kind: "tack" }, { kind: "steer", heading: h }], v);
+  else issueOrder(world, { kind: "steer", heading: h }, v);
+  c.orders++;
 }
 
 /** A decision raised and not yet answered, falling due within the next step: the clock waits for it when a live provider answers. */

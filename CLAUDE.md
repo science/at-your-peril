@@ -146,8 +146,7 @@ entry there, and here change only the line it changes.
   `keeping-station.md`; `docs/review/lieutenant-labels.txt` (15 close calls) and
   `docs/review/alongside-wording.txt` (neither blocking); their UAT journals under `journal/`
   are read with `npx tsx src/cli/journal.ts` after a session of play.
-- **Found and not yet mended:** the tickets in `roadmap.md` ("Tickets": T2, other ships'
-  commanders see through fog; T3,
+- **Found and not yet mended:** the tickets in `roadmap.md` ("Tickets": T3,
   "make for" and "intercept" a ship, asked for by the user); par for following the cutter still varies widely (43 to 55
   minutes over eight seeds; the master's own run heaves to when she lies to and recalls her once
   hove to); hove to
@@ -196,6 +195,9 @@ entry there, and here change only the line it changes.
   chart frame sent on `/pov` when it changes (`src/present/chart-frame.ts`); CT7 and CT8, the chart
   drawn in the deck page below with its rule, eraser and orders panel (`tools/deck/src/chart-view.ts`,
   `chart.ts`).
+- **Built 2026-12-10, fog for every ship** (`fog-for-every-ship.md`, ticket T2): other ships'
+  commanders see only what their own book holds (`sightOf`); the opposing captain searches for a
+  ship lost in fog and thinks again when she is sighted.
 - **Proposed and not built** (no go-ahead): signalling the prizes (`signalling-prizes.md`, 2026-12-11:
   the 1796 signal book's signals written into the prize master's orders, a course and distance, heave to,
   keep in my wake, make for port; a general signal for more ships; six questions at its end); towing, of the cutter or of any vessel

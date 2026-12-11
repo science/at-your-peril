@@ -591,6 +591,30 @@ be quicker. Not tried.
 
 ## Log (newest first)
 
+### Fog for every ship, ticket T2 (2026-12-10, fog-sight worktree)
+
+Plan: `fog-for-every-ship.md`. Other ships' commanders no longer see through fog.
+- **`sightOf`** (`src/orders/sight.ts`) reads the observer's own book (`known.ts`; every ship keeps
+  one): the truth while her deck or masthead has the target in sight; out of sight, where she was
+  last seen with her heading, way and heel then (`Known.seen`, new) and `lost`, the time she was
+  lost; `null` for a ship never seen. A ship with no book yet (the first step) sees the truth. It now
+  returns `ShipSeen | null`.
+- **The opposing captain** (`captain.ts`, `searchFor`): with her lost he drops his plan and any
+  pending question, ceases firing, and steers once for where she would be by her last course and
+  speed, led to when he could come up with her (at most `SEARCH_AHEAD`, 600 s), then holds it.
+  `Captain.search` holds since when and the point. Sighted again, he raises a plan decision at once,
+  why "assumption". `lookOf` returns null for a ship never seen.
+- **The first lieutenant's rake warning** (`lieutenant.ts`, `rakeComing`) speaks only of a ship in sight.
+- **God view:** `MindFrame.search`; the page draws a cross at the point and his line to it, and his
+  label reads "searching for her".
+- **Tests:** `test/orders/sight.test.ts`, `test/orders/captain-fog.test.ts`, a fog case in
+  `gun-reports.test.ts`. The `engaged` fixture adds its target after the start, so it clears every
+  ship's book: a test fixture that adds a vessel mid-level and wants commanders to know her must do the same.
+- **Unchanged:** all 15 golden hashes; the labels' score (328 of 364).
+- **Not done:** the convoy's French commanders (`convoy.ts`) still read our range by the truth for
+  their belief and their station on the brig (keep-station reads her true place, for every ship,
+  ours too). Questions in `docs/review/evening-questions.md`.
+
 ### UAT, the parser: orders to other vessels and the player's phrasings (2026-12-11, first-command worktree)
 
 From the journal `journal/2026-12-11T03-56-55-first-command.jsonl` (read by a subagent; its findings,

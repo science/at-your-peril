@@ -586,6 +586,8 @@ export interface MindFrame {
   character?: { doctrine: number; range: number; alarm: number; think: number; hold: number };
   /** What he has learned of us this fight (V5): how often we stood to cross him, when we last raked his bow and stern, and how far ahead he now looks for it (s). */
   learnt?: { crossings: number; rakedBow: number | null; rakedStern: number | null; foresee: number };
+  /** She lost to sight (fog-for-every-ship.md): since when he has searched, and the point he stands for. Absent while she is seen. */
+  search?: { since: number; x: number; y: number };
 }
 
 /** The umpires' rulings on a ship (gunnery.md, D8). */
@@ -877,6 +879,7 @@ function mindAndDamage(world: World, v: Vessel): Pick<ShipFrame, "mind" | "damag
       pending: d ? { about: d.about, why: d.why, raised: d.raised, due: d.due, options: [...d.options], answered: d.answer?.by ?? null } : null,
       last: last ? { about: last.about, why: last.why, at: last.raised, chosen: last.chosen, by: last.by, probs: { ...(last.answer?.probs ?? {}) } } : null,
       reckoning, orders: c.orders, fouls: c.fouls,
+      ...(c.search ? { search: { ...c.search } } : {}),
       ...(c.character ? {
         character: { ...c.character },
         learnt: { crossings: c.learnt.crossings, rakedBow: Number.isFinite(c.learnt.raked.bow) ? c.learnt.raked.bow : null, rakedStern: Number.isFinite(c.learnt.raked.stern) ? c.learnt.raked.stern : null, foresee: foreseeOf(c, world.t) },
