@@ -89,6 +89,16 @@ export function eventSpeaker(e: GameEvent, world: World): Speaker {
   if (e.type === "Sighted" || e.type === "SightedAgain" || e.type === "MadeOut") return d.by === "masthead" ? "lookout" : "officer-of-the-watch";
   if (e.type === "LostToSight") return "officer-of-the-watch";
   // Real damage: the officer whose matter it is (real-damage.md).
-  if (e.type === "DamageReported" || e.type === "SeenOfHer") return d.by as Speaker;
-  return EVENT_SPEAKERS[e.type] ?? "master";
+  if (e.type === "DamageReported" || e.type === "SeenOfHer") return deckOfficer(d.by as Speaker, world);
+  return deckOfficer(EVENT_SPEAKERS[e.type] ?? "master", world);
+}
+
+/**
+ * A flush-decked vessel (a brig-sloop: every gun on the open deck, under the captain's eye) has no lieutenant
+ * of the main deck: what he would say, the first lieutenant says (playtest 2026-12-11).
+ */
+function deckOfficer(who: Speaker, world: World): Speaker {
+  if (who !== "deck-lieutenant") return who;
+  const arm = world.ships[0]?.cls.armament ?? [];
+  return arm.some((g) => g.deck !== "upper") ? who : "first-lieutenant";
 }

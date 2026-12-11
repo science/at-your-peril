@@ -800,6 +800,14 @@ Questions for the user: `docs/review/balance-and-spares-questions.md`.
     how she does; "what's our damage?" (`ask` subject `damage`); "engage", "fire at will", "another shot across her
     bows", "send a prize crew to", "pump ship", "chainshot"; "carry on", "very good" and "continue" resume the
     clock; "report" and "sitrep" give the status.
+  - second batch: the raking question is one matter per ship and level, re-asked after five minutes
+    (`RAKE_REASK`); struck by an enemy's shot and not at quarters, the first lieutenant asks to beat to
+    quarters (`to-quarters` with `facts.fire`, `UNDER_FIRE`); holed canvas told at most every five minutes
+    (`HOLES_EVERY`, `Rulings.holesToldAt`); a mast wounded again is "hit again" (`Rulings.mastShots`); a
+    steady well with every hole plugged told at the half hour; "stands on" once in 20 s; in a flush-decked
+    vessel the first lieutenant speaks for the deck (`deckOfficer` in speaker.ts); `DECK_KINDS` gains
+    "chasers" (fog-sight's order never reached the deck through the session); the warning shot refused
+    from the broadside names the bow chasers, and "shift the bow chasers forward" is read.
   - **Not mended** (the questions file has them): the master's close order against an enemy astern and its
     raking questions; a sail order ending his close; the powder allowance; firing under no colours; lay aboard a
     convoy vessel; the bell in the progress report; the second ruse's silent failure.

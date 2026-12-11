@@ -23,6 +23,8 @@ export const SEEN_S = 5;
 export const MESSENGER_S = 60;
 /** Found by the carpenter on his rounds of the wings (water.ts): shot holes, a wounded mast. */
 export { CARPENTER_S };
+/** Holed canvas (not shot away) is told at most this often, all of it together (s; playtest 2026-12-11: every minute). */
+export const HOLES_EVERY = 300;
 /** Findings for one officer coming due within this of the first are told with it (s). */
 const GATHER_S = 5;
 /** Of men struck, the share killed outright (Blane's 1 to 3, the fleet returns' 26 per cent: damage-reports.md, section 4). */
@@ -82,6 +84,8 @@ export interface Finding {
   men?: number;
   /** A shot hole the carpenter cannot come at. */
   unreachable?: boolean;
+  /** A wounded mast: the shots told in it, this one with them (2 and more: "hit again"). */
+  shots?: number;
 }
 
 /** The findings of these rulings on a ship of this class, in order. */
@@ -180,9 +184,18 @@ export function tellFindings(world: World, v: Vessel): GameEvent[] {
   for (const f of r.found) if (f.due! <= world.t + 1e-9 && !firstDue.has(f.by)) firstDue.set(f.by, f.due!);
   if (!firstDue.size) return count;
   const told: GameEvent[] = [...count];
+  const holed = (f: Finding) => f.what === "sail" && !f.away;
   for (const [by, due] of firstDue) {
-    const items: Finding[] = r.found.filter((f: Finding) => f.by === by && f.due! <= due + GATHER_S + 1e-9);
+    let items: Finding[] = r.found.filter((f: Finding) => f.by === by && f.due! <= due + GATHER_S + 1e-9);
+    // Holed canvas: not again within HOLES_EVERY of the last; when told, all of it there is.
+    if (items.some(holed)) {
+      const next = (r.holesToldAt ?? -Infinity) + HOLES_EVERY;
+      if (world.t + 1e-9 < next) { for (const f of items.filter(holed)) f.due = next; items = items.filter((f) => !holed(f)); }
+      else { items = [...items, ...r.found.filter((f) => f.by === by && holed(f) && !items.includes(f))]; r.holesToldAt = world.t; }
+    }
+    if (!items.length) continue;
     r.found = r.found.filter((f: Finding) => !items.includes(f));
+    for (const f of items) if (f.what === "mast" && !f.away && f.mast) { const m = (r.mastShots ??= {}); m[f.mast] = (m[f.mast] ?? 0) + 1; if (m[f.mast]! > 1) f.shots = m[f.mast]; }
     const heavy = items.some((f) => f.what === "wheel" || (f.what === "men" && (f.men ?? 0) >= MANY_MEN) || f.what === "gun" || (f.what === "mast" && f.away));
     (r.told ??= []).push({ t: world.t, items });
     told.push({ t: world.t, type: "DamageReported", significance: heavy ? 2 : 1, data: { on: v.id, name: v.ship.name, by, items: items.map(({ due: _d, after: _a, by: _b, ...rest }) => rest) } });

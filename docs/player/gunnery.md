@@ -241,7 +241,10 @@ ahead of her"; with no vessel named, at the one the guns are laid on.
   the roll, otherwise within half a minute.
 - **When no gun bears** ahead of her (she lies astern, or too far forward for the guns' 25° of
   training), he says so: "No gun of ours will bear ahead of her, sir. Put her on our beam, and a
-  gun will bear." A gun that stops bearing for two minutes while it waits is given up.
+  gun will bear." Chasing her from astern, the bow chasers would bear: he says "Beat to quarters and
+  shift the bow chasers forward, and they will". At quarters, "shift the bow chasers forward"
+  ([chasers](commands.md)) brings them to the bow ports, and the warning shot is then theirs. A gun
+  that stops bearing for two minutes while it waits is given up.
 - **Under false colours** he asks to hoist your own first, as for any gun ([False
   colours](first-command.md#false-colours)).
 

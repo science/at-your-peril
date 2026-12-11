@@ -199,7 +199,11 @@ export interface Rulings {
   told?: { t: number; items: Finding[] }[];
   /** Real damage: the holes she has taken (water.ts), and the well's last sounding. */
   holes?: Hole[];
-  sounded?: { t: number; feet: number; gain?: number; rising?: number };
+  sounded?: { t: number; feet: number; gain?: number; rising?: number; toldAt?: number };
+  /** Real damage: when the master last told holed canvas (damage.ts: at most every HOLES_EVERY). */
+  holesToldAt?: number;
+  /** Real damage: the shots told in each wounded mast (damage.ts), so a second is "hit again". */
+  mastShots?: Record<string, number>;
   /** Real damage: what our officers have remarked of her harm, seen from our deck (seen.ts). */
   seenFromUs?: SeenOfHer;
 }

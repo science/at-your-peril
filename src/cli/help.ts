@@ -716,8 +716,8 @@ covers the point, a long six before a carronade, the foremost first.
   - Not at quarters, only the long sixes: one gun's crew casts it loose and fires it in about
     two minutes.
   - At quarters, any loaded gun on her side; run out, it fires at the next moment in the roll.
-  - No gun bears ahead of her (she is astern, or too far forward): he says so. Put her on the
-    beam.
+  - No gun bears ahead of her: he says so. Put her on the beam, or, chasing her, beat to
+    quarters and "shift the bow chasers forward" (help chasers): the shot is then theirs.
   - Under false colours he asks to hoist your own first, as for any gun.
 
 It is heard five miles off like any gun, so every escort within hearing knows you. It may hit her.

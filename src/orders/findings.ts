@@ -41,6 +41,8 @@ export interface FindingSpec {
 
 /** Raised again 3, 6 and then every 12 minutes: a boat waiting on the ship (recalling-the-boat.md, R2 and R3). */
 const BOAT_REASK = { after: 180, factor: 2, cap: 720 };
+/** Told no to turning from a rake, the master waits five minutes, then longer (playtest 2026-12-11: asked every minute). */
+const RAKE_REASK = { after: 300, factor: 2, cap: 900 };
 
 export const FINDINGS = {
   // The master's: how she is sailing, and his judgement of the sail she should carry (judgement.ts).
@@ -87,7 +89,7 @@ export const FINDINGS = {
   "pumps-wanted": { role: "first-lieutenant", nature: "harm", about: "quarters", closedBy: "cause" },
   // The master's, in a fight (gunnery.md, section 8; D10): the ship we fight will rake us, or rakes us
   // now; and her heel keeps the guns of the side engaged from reaching her.
-  "rake-coming": { role: "master", nature: "danger", about: "quarters", closedBy: "cause" },
+  "rake-coming": { role: "master", nature: "danger", about: "quarters", closedBy: "cause", reask: RAKE_REASK },
   "heel-against": { role: "master", nature: "harm", about: "quarters", closedBy: "cause" },
   // The signal midshipman's (midshipman.ts): a hoist he cannot read, lying where he could not read
   // one, and our recall unanswered. A change of sail or course does not answer them.

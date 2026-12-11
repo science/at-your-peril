@@ -163,7 +163,7 @@ export type DeckIntent =
   | { kind: "bend"; sails?: string };
 
 export type DeckKind = DeckIntent["kind"];
-export const DECK_KINDS: readonly DeckKind[] = ["quarters", "guns", "load", "fire", "aim", "cease-fire", "grapple", "cast-off", "boarders", "hoist", "boat", "signal", "make-of", "trim-sail", "colours", "pumps", "signal-vessel", "bend"];
+export const DECK_KINDS: readonly DeckKind[] = ["quarters", "guns", "load", "fire", "aim", "cease-fire", "grapple", "cast-off", "boarders", "hoist", "boat", "signal", "make-of", "trim-sail", "colours", "pumps", "signal-vessel", "bend", "chasers"];
 export const isDeckIntent = (i: Intent): i is DeckIntent => (DECK_KINDS as readonly string[]).includes(i.kind);
 
 export type IntentKind = Intent["kind"];

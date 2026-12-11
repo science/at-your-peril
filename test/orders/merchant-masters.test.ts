@@ -226,6 +226,17 @@ describe("found out: the alarm, then strike or run (MM4)", () => {
     expect(struck.ordinary! / trials).toBeLessThan(0.65);
   });
 
+  it("two shots falling in successive steps are told once that she stands on (playtest 2026-12-11: said twice in a second)", () => {
+    const w = createFirstCommand(1);
+    masterOf(w, "marie-jeanne", "stubborn");
+    stepConvoy(w, [fell(w, "marie-jeanne")]);
+    w.t += 0.5;
+    const one = stepConvoy(w, [fell(w, "marie-jeanne", 200)]).filter((e) => e.type === "MerchantStandsOn");
+    w.t += 0.5;
+    const two = stepConvoy(w, [fell(w, "marie-jeanne", 200)]).filter((e) => e.type === "MerchantStandsOn");
+    expect(one.length + two.length).toBeLessThanOrEqual(1);
+  });
+
   it("a shot near her that does not make her strike sets her running, and she counts it: the next is the second shot", () => {
     const w = createFirstCommand(1);
     masterOf(w, "marie-jeanne", "stubborn");
@@ -233,6 +244,7 @@ describe("found out: the alarm, then strike or run (MM4)", () => {
     expect(cvOf(w, "marie-jeanne").believes).toBe("enemy");
     expect(cvOf(w, "marie-jeanne").state).toMatch(/^(running|covering)$/); // fled: for the fog or the brig (MM6)
     expect(cvOf(w, "marie-jeanne").shotsNear).toBe(1);
+    w.t += 30; // the next gun, half a minute on
     expect(describeEvent(stepConvoy(w, [fell(w, "marie-jeanne", 30)]).find((e) => e.type === "MerchantStandsOn")!, w)).toBe("First lieutenant: Marie-Jeanne stands on, sir: the shot has not brought her to.");
     expect(cvOf(w, "marie-jeanne").shotsNear).toBe(2);
     stepConvoy(w, [fell(w, "marie-jeanne"), fell(w, "marie-jeanne", -40), fell(w, "marie-jeanne", 60)]); // two more after the two

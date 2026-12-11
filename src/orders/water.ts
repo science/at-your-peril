@@ -34,6 +34,8 @@ const PLUGGED = 0.1;
 const FIBRES = 0.5;
 /** The well sounded this often in action (s; 10 to 15 minutes, ESTIMATE). */
 export const SOUND_S = 600;
+/** A steady well with every hole plugged is told only this often (s). */
+const STEADY_TOLD = 1800;
 /** Gaining by more than this between soundings (feet; three inches, ESTIMATE), the carpenter wants men at the pumps. */
 export const GAINING = 0.25;
 /** What the well reads dry (feet: fifteen inches, the routine limit; Masefield). */
@@ -122,7 +124,10 @@ export function stepWater(world: World, v: Vessel, dt: number): GameEvent[] {
   if (world.t + 1e-9 < due) return [];
   const before = r.sounded?.feet ?? DRY_FEET, now = wellFeet(v);
   const gain = now - before, rising = gain > GAINING ? (r.sounded?.rising ?? 0) + 1 : 0;
-  r.sounded = { t: world.t, feet: now, gain, rising };
+  // Steady, and every hole plugged: he keeps it to himself but at the half hour (playtest 2026-12-11).
+  const quiet = Math.abs(gain) <= 1 / 12 && r.holes.every((h) => h.plugged !== undefined) && world.t < (r.sounded?.toldAt ?? -Infinity) + STEADY_TOLD;
+  r.sounded = { t: world.t, feet: now, gain, rising, toldAt: quiet ? r.sounded?.toldAt : world.t };
+  if (quiet) return [];
   return [{ t: world.t, type: "DamageReported", significance: now > before + 1 / 12 ? 2 : 1, data: { on: v.id, name: v.ship.name, by: "carpenter", items: [{ what: "well", before, feet: now }] } }];
 }
 

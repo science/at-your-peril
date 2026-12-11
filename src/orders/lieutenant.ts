@@ -199,6 +199,16 @@ function standingIntoDanger(world: World, l: LieutenantState): Seen | null {
 function quartersChecks(world: World): Seen[] {
   const ex = trialInHand(world), q = ours(world).quarters;
   if (!q) {
+    // Struck by an enemy's shot, not at quarters (playtest 2026-12-11: twelve killed, and he never asked). Asked at
+    // once, once for the spell: the matter is the first shot of it, and a spell ends with two minutes unhit.
+    const me = ours(world), log = me.rulings?.log ?? [];
+    const recent = log.filter((r) => r.by !== me.id && r.t >= world.t - UNDER_FIRE);
+    if (recent.length) {
+      let first = recent[0]!.t;
+      for (let i = log.length - 1; i >= 0; i--) { const r = log[i]!; if (r.by === me.id || r.t > first) continue; if (first - r.t > UNDER_FIRE) break; first = r.t; }
+      const by = world.ships.find((v) => v.id === recent[recent.length - 1]!.by);
+      return [noticed("to-quarters", { grace: 0, facts: { fire: "yes", name: by?.ship.name ?? "the enemy" }, matter: `fire ${first}`, proposal: { kind: "quarters", beat: "to" } })];
+    }
     // A vessel to board, or a mark for the great guns (gunnery.md, D6).
     const id = ex?.kind === "board" && !ex.progress.taken ? ex.boarding.vessel : ex?.kind === "mark" && !ex.progress.finished ? ex.mark.target : null;
     if (!ex || !id) return [];
@@ -249,6 +259,9 @@ function allowanceFired(world: World): Seen | null {
   });
 }
 
+/** A spell under fire: an enemy's shot struck us within this (s). */
+const UNDER_FIRE = 120;
+
 /** He waits this long (s) to see the heel is steady before he speaks of it: a fight moves faster than the sail's usual matters. */
 const HEEL_GRACE = 20;
 
@@ -275,9 +288,10 @@ function rakeComing(world: World): Seen | null {
   const n = best ? Math.min(POINTS_WORDS.length - 1, Math.max(1, Math.round(Math.abs(best.turn) / POINT))) : 0;
   return noticed("rake-coming", {
     due: world.t, // within the minute: no time to wait and see
-    level: f.sheRakes ? 1 : 0,
+    // One matter for the one ship, whichever end and whether coming or now: told no, he does not ask again a
+    // minute later because she has come on to rake us (playtest 2026-12-11).
     facts: { name: her.ship.name, rake, now: f.sheRakes ? "yes" : "no", ...(best ? { alter: `${POINTS_WORDS[n]} to ${best.turn > 0 ? "starboard" : "larboard"}` } : {}) },
-    matter: `${her.id} ${rake}`,
+    matter: her.id,
     proposal: best ? { kind: "steer", heading: Math.round(best.h) } : null,
   });
 }

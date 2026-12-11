@@ -256,6 +256,8 @@ const CHASE_FRAMES: [RegExp, (m: RegExpMatchArray) => "bow" | "stern" | "back"][
   [new RegExp(`^(?:shift|move|bring|get) ${CHASE_GUNS}(?:in)?to (bow|stern) ports?(?: for chasing)?$`), (m) => m[1] as "bow" | "stern"],
   [/^(?:man|run out|rig|clear away|get up|ship|mount|shift|ready) (bow|stern) chasers?$/, (m) => m[1] as "bow" | "stern"],
   [/^(?:shift|move) (?:guns?|chasers|chase guns) (forward|aft)(?: for chasing)?$/, (m) => (m[1] === "forward" ? "bow" : "stern")],
+  // "Shift the bow chasers forward" (the first lieutenant's own words, offering a warning shot by them).
+  [/^(?:shift|move|bring|get) (bow|stern) chasers? (?:forward|aft|into place|up)(?: for chasing)?$/, (m) => m[1] as "bow" | "stern"],
   [new RegExp(`^(?:return|house|run in|unship) (?:chasers?|chase guns)${BROADSIDE}$`), () => "back"],
   [new RegExp(`^(?:shift|move|put) (?:chasers?|chase guns) back${BROADSIDE}$`), () => "back"],
 ];

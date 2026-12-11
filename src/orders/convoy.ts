@@ -42,6 +42,8 @@ export const SEEN_THROUGH_NONE = 1 * NAUTICAL_MILE; // with no colours shown, a 
 export const COME_TO = 2.5 * NAUTICAL_MILE; // a merchant taking her for a friend closes her for news and protection
 export const STRIKE_RANGE = 2 * CABLE;
 export const ACROSS_BOWS = 1.5 * CABLE;
+/** "She stands on" is not said again within this (s). */
+const STOOD_ON_S = 20;
 export const ESCAPED = 9 * NAUTICAL_MILE; // beyond sight, among the fog banks
 export const LOOK_EVERY = 10; // s
 /** Musket shot: a hit inside it is point blank (about two hundred yards). */
@@ -85,6 +87,8 @@ export interface ConvoyVessel {
   alarmAt?: number;
   /** Merchants: how many of the sloop's shot have fallen about her or struck her (MM4). */
   shotsNear?: number;
+  /** When the first lieutenant last said she stands on (s). */
+  stoodOnAt?: number;
   /** Merchants: our masthead has reported her alarm (MM5). */
   alarmTold?: boolean;
   /** Whether her master obeys each of the commodore's signals: drawn when he first sees it. */
@@ -515,7 +519,11 @@ export function stepConvoy(w: World, events: readonly GameEvent[]): GameEvent[] 
     if (!free(cv)) continue;
     const cause: StrikeCause = near >= BROADSIDE_NEAR || (hit && range <= MUSKET_SHOT) ? "point blank" : hit ? "hit" : cv.shotsNear ? "second shot" : "shot near";
     cv.shotsNear = (cv.shotsNear ?? 0) + near;
-    if (!weighStriking(w, cv, v, cause, "fired on", out) && !hit) out.push(ev(w, "MerchantStandsOn", 1, { vessel: v.id, name: v.ship.name }));
+    // Said once for shot falling together (playtest 2026-12-11: twice in a second).
+    if (!weighStriking(w, cv, v, cause, "fired on", out) && !hit && !(w.t < (cv.stoodOnAt ?? -Infinity) + STOOD_ON_S)) {
+      cv.stoodOnAt = w.t;
+      out.push(ev(w, "MerchantStandsOn", 1, { vessel: v.id, name: v.ship.name }));
+    }
   }
   // An escort beaten: her colours come down, and our guns cease firing on her, at once (the umpires'
   // ruling stands in for real harm, G1). Firing on in a sham fight is stopped by the trial's end; here, by this.

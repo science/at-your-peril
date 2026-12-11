@@ -852,6 +852,7 @@ export function inquiryWords(q: Pick<Inquiry, "kind" | "facts"> & { proposal?: O
     case "signals-blind":
       return `Should ${f.name ?? "she"} signal now, sir, I could not read it: ${unreadWords(f)}.${q.proposal ? remedyWords(f)[0] : ""}`;
     case "to-quarters":
+      if (f.fire) return end(`${/^the /i.test(f.name ?? "") ? cap(f.name!) : `The ${f.name}`}'s firing into us, sir, and we're not at quarters.`);
       return end(`We shall be closing ${f.name ?? "her"}, sir.`);
     case "run-out":
       return end("The guns are not run out, sir.");
@@ -1102,7 +1103,7 @@ export function damageAnswer(world: World): string {
 
 /** Real damage, told by the officer whose matter it is (real-damage.md): each finding in his words. */
 function damageWords(d: Record<string, unknown>): string | null {
-  const items = (d.items as { what: string; sail?: string; away?: boolean; group?: string; mast?: string; gun?: string; men?: number; killed?: number; wounded?: number; unreachable?: boolean }[]) ?? [];
+  const items = (d.items as { what: string; sail?: string; away?: boolean; group?: string; mast?: string; gun?: string; men?: number; killed?: number; wounded?: number; unreachable?: boolean; shots?: number }[]) ?? [];
   const parts: string[] = [];
   const well = items.find((f) => f.what === "well") as { before?: number; feet?: number } | undefined;
   if (well) return wellWords(well.before ?? 1.25, well.feet ?? 1.25);
@@ -1121,7 +1122,9 @@ function damageWords(d: Record<string, unknown>): string | null {
       case "wheel": parts.push("The wheel's shot away, sir! Rigging the relieving tackles."); break;
       case "gun": parts.push(`${cap(gunName(f.gun!))} is dismounted, sir.`); break;
       case "men": { const w = roughWords(f.men ?? 0); if (w) parts.push(w); break; }
-      case "mast": parts.push(f.away ? `The ${f.mast}mast's shot away, sir!` : `The ${f.mast}mast is wounded, sir: a shot in it. She'll stand if we spare her.`); break;
+      case "mast": parts.push(f.away ? `The ${f.mast}mast's shot away, sir!`
+        : f.shots ? `The ${f.mast}mast is hit again, sir: ${countWords(f.shots)} shots in it now. She wants fishing before she carries much sail.`
+        : `The ${f.mast}mast is wounded, sir: a shot in it. She'll stand if we spare her.`); break;
     }
   }
   if (holed) parts.push(holed === 1 ? "Our canvas is holed, sir." : `Our canvas is holed in ${countWords(holed)} places, sir.`);

@@ -5,6 +5,7 @@ import { issueOrder } from "../../src/orders/orders.ts";
 import { perceive } from "../../src/present/view.ts";
 import { describeEvent, progressReport, shipsTime, statusLine } from "../../src/present/text.ts";
 import { frigateAtSea, sail } from "../orders/support.ts";
+import { createFirstCommand } from "../../src/exercise/first-command.ts";
 
 describe("other ships in the captain's view", () => {
   /** A frigate lying to under bare poles with her cutter hoisted out and manned alongside. */
@@ -149,5 +150,13 @@ describe("the fall of a broadside, as the officer of the quarters reports it (fa
     expect(fell([{ deck: "upper", along: -80, across: 0, range: 900 }, { deck: "quarterdeck", along: 70, across: 0, range: 900 }])).toBe("Lieutenant of the main deck: The main deck's short and the quarterdeck's over, sir. I've told them.");
     expect(fell([{ deck: "upper", along: -80, across: 0, range: 900 }], true)).toBe("Lieutenant of the main deck: The umpire calls it short, sir. I've told them to give it more elevation.");
     expect(fell([{ deck: "upper", along: 0, across: 0, range: 900 }], true)).toBe("Lieutenant of the main deck: The umpire calls it fair on her, sir.");
+  });
+});
+
+describe("a flush-decked sloop has no lieutenant of the main deck (playtest 2026-12-11)", () => {
+  it("her guns' reports are the first lieutenant's: every gun is on the open deck under the captain's eye", () => {
+    const w = createFirstCommand(1);
+    const line = describeEvent({ t: 0, type: "GunsBear", significance: 1, data: { side: "larboard", name: "Vigilante" } }, w);
+    expect(line).toMatch(/^First lieutenant: /);
   });
 });

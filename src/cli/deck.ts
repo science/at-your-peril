@@ -29,7 +29,7 @@ import { aimAt, ceaseFiring, fireAsTheyBear, fireBroadside, fireWarningShot, gun
 import type { Aim } from "../crew/laying.ts";
 import { SHOT_NAMES, type GunSide, type ShotKind } from "../ship/guns.ts";
 import { countWords } from "../present/view.ts";
-import { shiftChasers } from "../orders/chasers.ts";
+import { chaseBears, chasersFor, shiftChasers } from "../orders/chasers.ts";
 import { castOffTow, passTow } from "../orders/tow.ts";
 import { GUN_KINDS } from "../ship/guns.ts";
 import { SAFE_WAY, stoveChance } from "../crew/boats.ts";
@@ -359,7 +359,12 @@ function warningAnswer(world: World, target?: string): string[] {
   }
   switch (r.why) {
     case "no target": return ["At which vessel, sir? Name her, and I'll put a shot across her bows."];
-    case "none bear": return ["No gun of ours will bear ahead of her, sir. Put her on our beam, and a gun will bear."];
+    case "none bear": {
+      // A chasing ship's warning shot is the bow chaser's (playtest 2026-12-11: closing from astern, refused).
+      const g = chasersFor(us, "bow").find((x) => !gunsOf(us).state[x.id]?.chase && chaseBears(us, x, "bow", her.ship));
+      return [g ? "No gun of ours bears ahead of her from the broadside, sir. Beat to quarters and shift the bow chasers forward, and they will; or put her on our beam."
+        : "No gun of ours will bear ahead of her, sir. Put her on our beam, and a gun will bear."];
+    }
     case "long guns only": return ["Only the long sixes can be fired without beating to quarters, sir, and neither bears."];
     case "none loaded": return ["No gun that bears is loaded, sir."];
   }
