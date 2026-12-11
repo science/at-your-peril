@@ -26,6 +26,18 @@ he learns.
 
 ## What the user settled (2026-12-05)
 
+**Revised by the user, 2026-12-10** (`the-chart-table.md`, "What the user settled"):
+- Marks do not fade. They are pencil, and stay until the captain rubs them out, one at a time or
+  all those older than a chosen time. This replaces the fading in item 1.
+- At the baseline there is no dwell. The chart is as fresh as what is known on deck at the moment
+  the captain leaves it, so going up and straight back down refreshes it. Rapport may add a wait
+  later. This replaces the 5-minute dwell in item 3.
+- The time between the quarterdeck and the cabin is a figure on each class: ten seconds at most in
+  a brig-sloop, longer in bigger ships. It replaces the flat 30 seconds under "Where the captain
+  is".
+- Orders given below are shouted up and heard at once, because the captain's cabin lies under the
+  quarterdeck. A midshipman carries them only where the cabin is out of hail.
+
 1. **The chart is paper, not a screen.**
    - It shows only what has been plotted on it. Each mark carries the time it was made and who
      made it.

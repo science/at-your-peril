@@ -1,7 +1,9 @@
 # The Chart Table: the First Build of the Captain's Chart
 
-Status: **proposed 2026-12-10; waiting on the user's go-ahead.** Nothing here is built. The
-decisions at the end are taken as recommended unless the user says otherwise.
+Status: **proposed 2026-12-10, revised the same day with the user's direction and answers;
+waiting on the user's go-ahead.** Nothing here is built. The user's direction is recorded under
+"What the user settled", and the answers under "Open questions". The decisions at the end are taken
+as recommended unless the user says otherwise.
 
 This is the milestone plan that `captains-chart.md` asks for in its step CH0. It is narrower than
 that design, as `the-captains-view.md` was narrower than `first-person-view.md`.
@@ -25,23 +27,41 @@ view was brought forward for the reason the chart now is: levels are being built
 will meet without the truth on the screen, and they cannot be judged from the god view. The
 captain's view is half a play surface without the chart.
 
+## What the user settled (2026-12-10)
+
+From the user's reading of the first draft:
+
+1. **Pencil and eraser, not fading.** Marks on the chart do not fade by themselves. Every mark is
+   pencil, and stays until it is rubbed out. The captain has an eraser for a single mark, and a
+   way to rub out every mark older than a given time: minutes, hours or days.
+2. **The chart is as fresh as what is known on deck.** There is no wait on deck before the chart
+   is brought up to date. A captain below who goes up and comes straight back down has a fresh
+   chart. This replaces the 5-minute dwell of `captains-chart.md` (settled item 3) at the
+   baseline. Rapport may add a wait later (CH1b).
+3. **The time between the quarterdeck and the cabin belongs to the class.** Ten seconds at the
+   most in a small ship like the brig-sloop *Albatross*; longer in a bigger ship. Each class
+   carries the figure. Bigger ships are then harder to command from below, as they were.
+4. **Orders are shouted up.** In the ships the game has, the captain's cabin lies directly under
+   the quarterdeck, so an order given below is heard on deck at once.
+
 ## What the first build is
 
 **In it:**
 
 - **The captain's station:** on deck, or below at the chart. Moving between them takes game time.
-  While he is below, the officer of the watch has the deck, and orders are carried up.
+  While he is below, the officer of the watch has the deck, and orders are shouted up to him.
 - **The master's reckoning of her own position:** dead reckoning from the compass and the log,
   fixed by bearings on charted marks when they are in sight. Today the game's reckoning of her own
   run is perfect.
 - **The chart as paper:** charted marks printed on it. Pencilled on it: her positions and track,
-  the marks and vessels as reported, each with its time.
-- **The three ways the chart is brought up to date:** the deck brief after a dwell on deck, the
-  master's glass each half hour, and reports sent below.
+  the marks and vessels as reported, each with its time. Nothing fades; the captain rubs out what
+  he no longer wants.
+- **The three ways the chart is brought up to date:** the deck brief each time the captain leaves
+  the deck, the master's glass each half hour, and reports sent below.
 - **The captain's orders and how they stand,** beside the chart: what he was ordered to do, and
   how each part stands as he has been told it.
-- **A rule with a readout and a pencil:** lay off a leg, read its bearing and distance, and turn it
-  into an order in the command line.
+- **A rule with a readout, a pencil and an eraser:** lay off a leg, read its bearing and distance,
+  and turn it into an order in the command line; rub out a mark, or every mark older than a time.
 - **The god view's comparison:** the master's reckoning and the chart's plot drawn over the truth.
 
 **Left for later,** as `captains-chart.md` designs them:
@@ -81,7 +101,9 @@ captain's view is half a play surface without the chart.
 These carry over from `captains-chart.md` unless marked new.
 
 - **The chart is paper.** Nothing on it moves by itself. Her own position is a pencilled point with
-  a time, not a moving symbol. Each mark carries its time and who gave it, and fades with age.
+  a time, not a moving symbol. Each mark carries the time written beside it and who gave it.
+  Nothing fades or vanishes by itself: a mark stays until the captain rubs it out (new: the user's
+  direction, replacing `captains-chart.md`'s fading).
 - **What is plotted is decided in the simulation.** When the brief is complete, when the glass
   turns and what a report says are simulation facts. They are kept in the world as a record of the
   chart, so that a replay plots the same marks at the same times. The page only draws the record.
@@ -104,6 +126,10 @@ These carry over from `captains-chart.md` unless marked new.
   and the command line stay where they are, so the game is still played in one window.
 - **Any rate of time below.** Stale information is what balances it (`captains-chart.md`, settled
   item 2). The auto-pause stops the clock below as it does on deck.
+- **What being below costs** (new). With no wait for the brief and orders shouted up, the cost is
+  this: below, the captain sees nothing. No sea, no sails, no glass, no sail on the horizon made out
+  by his own eye. The chart is only as fresh as his last trip on deck, the last glass and the last
+  report. Each trip costs the class's time there and back.
 - **Every order still goes through the parser.** A leg laid off on the chart becomes text in the
   command line, which the captain sends or changes.
 
@@ -116,21 +142,28 @@ These carry over from `captains-chart.md` unless marked new.
 - **The commands:** `go below` and `go on deck` (also `below` and `on deck`). They are the game's
   own controls, like `status`, not orders to the ship's company, so they do not go through the
   parser and need no re-record (decision 2).
-- **Going either way takes 30 s of game time** (ESTIMATE, the research note to check). Flicking
-  back and forth gains nothing.
+- **Going either way takes the class's time between the quarterdeck and the cabin,** a new figure
+  on every decked class in `SHIP_CLASSES` (`cabin.seconds`). ESTIMATES, for the research note to
+  check: 8 s in the brig-sloop *Albatross*, which is flush-decked with her cabin aft under the
+  deck; 15 s in the frigates *Apollo* and *Thames*, whose cabin is under the quarterdeck, reached by
+  the companion ladder; 8 s in the gun-brig, the lugger and the chasse-maree. A ship of the line,
+  when there is one, longer still (perhaps 25 s). Boats have no cabin. A test holds that every
+  decked class has the figure.
 - **While he is below:**
   - The officer of the watch has the deck. He cons the ship under the orders in force, as he does
     now.
   - The 3D view is gone. No looking round, no glass. The page shows the chart.
-  - An order given below is carried up by a midshipman. It takes effect 30 s later (ESTIMATE),
-    and the answer comes when it is given on deck. Questions answered below ("yes", "no") are
-    carried up the same way.
+  - An order given below is shouted up through the skylight, and is heard on deck at once: every
+    class the game has keeps the captain's cabin directly under the quarterdeck or the deck aft
+    (`cabin.withinHail`). Answers to questions ("yes", "no") go up the same way. A class whose
+    cabin is out of hail (none yet) sends its orders up by a midshipman, arriving after the
+    class's cabin time.
   - `status` below shows only what the cabin could know: the heading by the tell-tale compass (a
     compass hung face down from the deckhead, read from below), the last log reading, and the
     reports sent down.
   - The officers' words still reach him (decision 3).
-- **At the start of a level he is on deck,** and has had the brief: the chart is fresh at the
-  first moment (decision 8).
+- **At the start of a level he is on deck.** Going below at once gives a chart of everything known
+  then (decision 8).
 
 ### 2. The master's reckoning of her own position
 
@@ -164,19 +197,25 @@ time it was plotted and who gave it:
 
 - **Her positions:** each a point, marked "reckoned" or "fixed", with the time. Her track is the
   line through them.
-- **Marks:** a laid mark where it is charted, printed and so always there. Plotted with it: when
-  it was last reported seen, and, for a trial, whether it has been passed.
+- **Marks:** a laid mark where it is charted, printed in ink, and so always there and never rubbed
+  out. Pencilled beside it: for a trial, whether it has been passed, and when.
 - **Vessels:** where each was reported, with her course and speed if the watch had them, the time,
   and by whom. A vessel reported only by bearing (hull down, or from the masthead) is plotted as a
   bearing line from where the ship was, not as a point.
 
+**Nothing is taken off the chart by the ship.** A new report of a vessel adds a new mark; her
+earlier marks stay, so a vessel plotted at three briefs shows as three points, a track of where
+she was reported. Each mark is known by what it shows and the time it was seen. A brief adds a mark
+only when the ship knows something newer than the chart holds, so a mark the captain has rubbed out
+is not put back unless she has been seen since.
+
 Marks reach the record three ways:
 
-- **The deck brief.** When the captain comes on deck, a dwell begins: the time the reports take to
-  come in, 5 minutes at the baseline. If he goes below after the dwell, everything the ship knows
-  is plotted, stamped with that moment: her position (fixed if she can be), her track since the
-  last brief, every vessel and mark in the ship's book. If he goes below before the dwell is done,
-  only her heading and the log reading are added.
+- **The deck brief.** Each time the captain leaves the deck, everything the ship knows is plotted,
+  stamped with that moment: her position (fixed if she can be), every vessel in the ship's book
+  where she was last seen, and every mark passed. There is no wait on deck at the baseline (the
+  user's direction, settled item 2): a captain who goes up and straight back down has a fresh
+  chart, for twice the class's cabin time. Rapport may add a wait later (CH1b).
 - **The master's glass.** Every half hour the master plots her reckoned position, below or not,
   with a fix if he can take one. A captain who never leaves the cabin still has a chart, but a
   stale one.
@@ -185,7 +224,27 @@ Marks reach the record three ways:
   reported: a vessel at the bearing and range by eye the report gives, or a bearing line when the
   report gives no range.
 
-### 4. The captain's orders, and how they stand
+### 4. The pencil and the eraser
+
+The user's direction (settled item 1): marks do not fade; the captain rubs them out.
+
+- **Every pencil mark has the time written beside it** ("10:47"), as a master wrote it, and who
+  gave it. How long ago that was ("14 min ago") is shown when the pointer rests on the mark, as an
+  assist.
+- **The eraser:** click a mark to rub it out: a vessel's reported position, one of her own plotted
+  positions, a bearing line, a pencilled leg.
+- **Rub out the old:** every pencil mark older than a time the captain chooses: 15 minutes, half an
+  hour, an hour, 4 hours, a day, or a figure typed in. Days matter once passages last days
+  (milestone 5); a level lasts an hour or two.
+- **Ink is not rubbed out:** the printed marks, the grid, the rose and the scale.
+- **Rubbing out is the captain's act, kept in the world** (decision 7). The page sends it as a
+  command on the command channel, as it sends a typed order. It is in the command log, so a
+  replay and the play harness's pictures show the same chart. It changes nothing but the chart's
+  record: no officer knows or cares what the captain has rubbed out.
+- **In the text game** the same commands work without the page: `erase older than 30 minutes`,
+  `erase the brig`.
+
+### 5. The captain's orders, and how they stand
 
 A second record, beside the chart's: the captain's orders and his notes on them. It is the user's
 request of 2026-12-10, written up in `captains-chart.md`, "The captain's orders and how they stand".
@@ -210,7 +269,7 @@ request of 2026-12-10, written up in `captains-chart.md`, "The captain's orders 
 - The `orders` command prints the same, as text, on deck or below, so the text game and the chart
   agree.
 
-### 5. The chart frame
+### 6. The chart frame
 
 Built in `src/present/chart-frame.ts` from the chart's record, the orders record and the
 captain's station. It carries:
@@ -226,48 +285,50 @@ a brief, a glass or a report, not every step). It is tested as the captain's fra
 adding a thing the ship has not reported leaves it the same, and the record hashes are the same
 with the page attached.
 
-### 6. The page
+### 7. The page
 
 The deck page gains a second view, shown while the captain is below.
 
 - **The paper:** a chart in the palette of a period print, as the deck is. A latitude and
   longitude grid, a compass rose, a scale of miles at the edge.
-- **What is drawn:** the printed marks; her pencilled positions and track, each point with its
-  time; the marks and vessels as reported, with their ages ("seen 14 min ago"), faded by age; a
-  vessel's course as a short arrow; a bearing line for a vessel reported by bearing alone; the
-  trial's course with its sides and the marks passed.
+- **What is drawn:** the printed marks in ink; in pencil, her plotted positions and track and the
+  vessels as reported, each with the time written beside it; a vessel's course as a short arrow; a
+  bearing line for a vessel reported by bearing alone; the trial's course with its sides and the
+  marks passed.
 - **Regions of uncertainty** round a vessel not seen for a while, by the formula the deck's ghosts
   use (an assist, on by default).
-- **The orders panel** beside the chart: model 4's list.
+- **The orders panel** beside the chart: model 5's list.
+- **The eraser** and **rub out the old** (model 4), on a small bar of tools beside the rule.
 - **Moving about the sheet:** drag to pan, wheel to zoom.
 - **The rule and the pencil:** drag from one point to another to lay off a leg. The readout gives
   its bearing by the compass and its distance ("NE by E, 1.2 miles"), as an assist. A leg from her
   plotted position offers its order: clicked, the command line is filled with "steer NE by E for
   1.2 miles", or "make for No. 3" when the leg ends on a mark. The captain sends it or changes it.
-  Pencilled legs stay on the page, and are not in the world (decision 7).
-- **On deck** the chart is not shown. The words say when the brief is complete ("Officer of the
-  watch: the reports are all in, sir.", wording to be settled), so the captain knows the chart
-  will be fresh if he goes below.
+  Pencilled legs are the page's own scratch work, and not in the world (decision 7); the eraser
+  takes them too.
+- **On deck** the chart is not shown.
 
 ## Demo script (the acceptance test)
 
 1. `npm start -- out-and-back-tide --viz`, and the deck page. The captain is on deck.
-2. `go below`. 30 s later the view is the chart: the marks of the course, her position at the
-   start (fixed), the course drawn, and beside it the orders, the start not yet made.
-3. `sail the course`, typed below. The master answers 30 s later, when the order reaches the deck.
+2. `go below`. 15 s later (the frigate's cabin time) the view is the chart: the marks of the
+   course, her position at the start (fixed), the course drawn, and beside it the orders, the start
+   not yet made.
+3. `sail the course`, typed below. It is shouted up, and the master answers at once.
 4. ×20. At the half hour the master's glass plots her reckoned position. The god view shows it
    lying off her true track, up-tide of it: he does not know the tide.
 5. The master reports No. 1 rounded. The orders panel ticks No. 1 with the time and his words, and
    the chart marks it passed.
-6. `go on deck`. 30 s later, the 3D view. After 5 minutes the words say the reports are in.
-   `go below`. The chart is fresh: a fix on the buoys, and her track jumps from the reckoned point
-   to the fixed one.
+6. `go on deck`, and 15 s later the 3D view; then straight away `go below`. The chart is fresh: a
+   fix on the buoys, and her track jumps from the reckoned point to the fixed one.
 7. The captain lays a leg with the rule from her position to No. 2. The readout gives its bearing
    and distance. Clicked, the command line holds "make for No. 2". He sends it.
 8. `thick-weather`: below, the masthead's "Sail ho!" is sent down and plotted as a bearing line
-   from her position, with its time. Later, on deck and below again after the dwell, the brig is
-   plotted as a point with her course and speed. Below for half an hour, the brig's mark ages and
-   its region widens.
+   from her position, with its time. Later, once she is in sight from the deck, the captain goes
+   up and comes back down, and the brig is plotted as a point with her course and speed. Below for
+   half an hour, the brig's region widens. Up and down again: a second point for the brig, the
+   first still there. `erase older than 15 minutes` leaves only the newest.
+9. The same in `first-command`, in the brig-sloop: the trip to the cabin takes 8 s.
 
 ## Work breakdown (test-first, in order)
 
@@ -282,29 +343,35 @@ why.
   hourly log, dead reckoning and the traverse board, the period rule for leeway, fixes by cross
   bearings, the time from the quarterdeck to the cabin and back, the tell-tale compass, the date of
   the station pointer, and how a master kept his chart. It sets the constants marked ESTIMATE.
-- **CT2. The captain's station** (model 1). The state, the two commands, the 30 s each way, the
-  officer of the watch with the deck, orders and answers carried up, `status` below. The deck page
-  shows a plain "below" screen until CT7. Tests: a replay puts him in the same places; an order
-  below takes effect 30 s later; nothing in any level moves when he stays on deck (golden).
+- **CT2. The captain's station** (model 1). The state, the two commands, each class's cabin time
+  and whether its cabin is within hail, the officer of the watch with the deck, orders shouted up,
+  `status` below. The deck page shows a plain "below" screen until CT7. Tests: every decked class
+  has a cabin time; the brig-sloop's trip is shorter than the frigate's; a replay puts him in the
+  same places; an order given below takes effect at once; nothing in any level moves when he stays
+  on deck (golden).
 - **CT3. The master's reckoning** (model 2). Dead reckoning, the leeway estimate, fixes. The god
   view's layer. Then the ship's book and the captain's frame read it (decision 4). Tests: in still
   water with no leeway the reckoning is the truth; a known current sets the truth off the
   reckoning by the current times the time; a fix brings it back; no draw on the world's generator.
   The golden hashes move only where an order is about a thing out of sight (to be listed).
-- **CT4. The chart's record** (model 3). The brief and its dwell, the glass, reports sent below.
-  Tests: nothing is plotted that the ship has not reported; going below before the dwell adds only
-  her heading and the log; a replay plots the same marks at the same times.
-- **CT5. The orders and how they stand** (model 4), for every kind of level. The `orders` command
+- **CT4. The chart's record and the eraser** (models 3 and 4). The brief on leaving the deck, the
+  glass, reports sent below; rubbing out one mark, and every mark older than a time, as commands.
+  Tests: nothing is plotted that the ship has not reported; up and straight down gives a fresh
+  chart; a vessel's earlier marks stay when she is plotted again; a rubbed-out mark is not put back
+  unless she is seen since; ink cannot be rubbed out; a replay plots and rubs out the same marks.
+- **CT5. The orders and how they stand** (model 5), for every kind of level. The `orders` command
   reads the same record. Tests: a part changes only at a moment a line was said; a mark rounded
   and not yet reported is not ticked; each level kind has its parts.
-- **CT6. The chart frame** (model 5), sent on `/pov`. Tests: it holds no true position; it is
+- **CT6. The chart frame** (model 6), sent on `/pov`. Tests: it holds no true position; it is
   unchanged by anything unreported; the record hashes are the same with a page attached.
-- **CT7. The chart page** (model 6, without the rule): the paper, the grid, the rose, the marks,
-  the plot with its ages, the course, the regions, the orders panel, panning and zooming. Unit
+- **CT7. The chart page** (model 7, without the tools): the paper, the grid, the rose, the marks,
+  the plot with its times, the course, the regions, the orders panel, panning and zooming. Unit
   tests for the pure parts (`test/deck`); the browser test (`./scripts/test.sh deck`) goes below
   and reads the chart.
-- **CT8. The rule and the pencil.** The leg, the readout, the order put into the command line.
-  Browser test: a leg to a mark fills the command line with "make for" that mark.
+- **CT8. The rule, the pencil and the eraser on the page.** The leg, the readout, the order put
+  into the command line; the eraser and "rub out the old" sending their commands. Browser tests: a
+  leg to a mark fills the command line with "make for" that mark; a mark clicked with the eraser is
+  gone, and is still gone after the page is reloaded.
 - **CT9. Acceptance.** The demo script as a test and in the browser; the play harness
   (`src/cli/play.ts`) saving a picture of the chart when the captain is below; the help topic
   `chart` and `docs/player/chart.md`; `CLAUDE.md`; `captains-chart.md`'s status.
@@ -329,29 +396,35 @@ captain's view; CR5 stands as charted positions equal to laid ones; CR6 waits fo
 1. **The station is built now.** Without it the chart is a live map the captain can always open,
    which `captains-chart.md` rejected, and which would have to be taken away later.
 2. **`go below` and `go on deck` are typed commands,** like `status`, not orders through the
-   parser. They move the captain, not the ship's company, and need no re-record.
-3. **Below, the officers' words still reach the captain at once,** as through the skylight. Delay
-   and silence below come with rapport (CH1b). Only the chart waits for the brief, the glass and
-   the reports.
+   parser. They move the captain, not the ship's company, and need no re-record. So are the
+   eraser's commands (`erase the brig`, `erase older than 30 minutes`): the captain's own pencil.
+3. **Below, the officers' words still reach the captain at once,** through the same skylight his
+   orders go up by. Delay and silence below come with rapport (CH1b). Only the chart waits for the
+   brief, the glass and the reports.
 4. **The master's reckoning replaces the perfect one everywhere the ship's belief is read:** the
    chart, the ship's book and the deck's ghosts. One belief, not two.
 5. **The chart is a second view of the deck page,** not a page of its own.
 6. **The first build's rule has a direct readout** (the assist on). The period instruments worked
    by hand come later.
-7. **Pencilled legs are the page's own,** not world state, and not in a replay. Only what the ship
-   plots is in the simulation.
-8. **At the start of a level the captain has had his brief:** the chart is fresh at the first
-   moment, and the dwell is needed only after he has been below.
+7. **What is plotted, and what is rubbed out, is in the world; the captain's pencilled legs are
+   not.** The plot and the erasures are the chart's record, so a replay shows the same chart. The
+   legs are scratch work for measuring, kept by the page.
+8. **At the start of a level the captain is on deck,** and going below plots everything known
+   then.
 9. **The orders panel is on the chart.** On deck, the `orders` command gives the same in text.
+10. **Every order goes up at once** in every class the game has (the user's direction, settled item
+    4), not only urgent ones. A cabin out of hail is a figure on the class, ready for a ship that
+    needs it.
 
-## Open questions (none blocks the build)
+## Open questions
 
-1. **The dwell.** 5 minutes at the baseline, as `captains-chart.md` proposed. Shorter for a first
-   build, while there is no rapport to shorten it?
-2. **The delay for an order carried up.** 30 s is proposed, the same as the captain's own walk.
-   Should urgent orders ("hard a-starboard!") be shouted up through the skylight instead, at once?
-3. **Bearings true or magnetic.** The game uses true bearings throughout. Period courses were
-   steered by the magnetic compass (variation about 24° west in the Channel in 1805). Proposed:
-   true for now, as `captains-chart.md` leaves it open.
-4. **The first lieutenant's warnings on the panel.** Proposed: shown against the part they concern,
-   with their time. Or only in the words?
+None. The user answered them all on 2026-12-10, each as proposed:
+
+1. **The dwell:** none at the baseline (settled item 2).
+2. **Orders from below:** shouted up and heard at once (settled item 4).
+3. **The cabin times:** 8 s in the brig-sloop, 15 s in the frigates, as model 1 gives them; the
+   research note (CT1) may adjust them to period sources.
+4. **Who rubs out:** only the captain. The ship never takes a mark off the chart.
+5. **Bearings:** true, as everywhere in the game. Magnetic may come later as a realism option.
+6. **The first lieutenant's warnings:** shown on the orders panel against the part they concern,
+   with their time, as well as in the words.
