@@ -24,7 +24,7 @@ import { boatName } from "./boats.ts";
 import { GLASS, inSight, legible } from "./signals.ts";
 import { hookOnWhen, SAFE_WAY } from "../crew/boats.ts";
 import { norm180, norm360, POINT } from "../core/angles.ts";
-import { isSet, presetSet, sectionName } from "../ship/ship.ts";
+import { isSet, presetSet, sectionName, spankerName } from "../ship/ship.ts";
 import { abackStress } from "../sailing/rig-loads.ts";
 import { TRIM_GROUPS, type TrimGroupId } from "../ship/types.ts";
 import { envOf } from "./world.ts";
@@ -903,7 +903,7 @@ function handlingChecks(world: World): Seen[] {
   const spanker = v.cls.sails.find((s) => s.id === "spanker");
   const drawing = spanker && isSet(ship.sails.spanker!) && ship.trim.spanker.mode === "auto";
   if (con.sails === "captain" && drawing && Math.abs(twa) < close + POINT && (o.weatherHelm ?? 0) > MUCH_WEATHER_HELM) {
-    return [noticed("griping", { grace: GRIPING_GRACE, facts: { tack: twa >= 0 ? "starboard" : "larboard" }, proposal: { kind: "shiver", groups: ["spanker"], name: "the spanker" } })];
+    return [noticed("griping", { grace: GRIPING_GRACE, facts: { tack: twa >= 0 ? "starboard" : "larboard" }, proposal: { kind: "shiver", groups: ["spanker"], name: `the ${spankerName(v.cls)}` } })];
   }
   return [];
 }

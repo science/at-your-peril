@@ -649,16 +649,37 @@ In order, test-first, each step landed green. **Phase 1 needs nothing from the u
        just when he wanted all he could carry. The speed asked stays the rate while the station waits.
     3. **Rungs with no sails are not rungs:** the fixed ladder's mizzen rungs do nothing in a brig, so
        he spent his patience on them and hunted (the audit's 2.9 kn swing). A rung whose group has no
-       sail in her class is skipped.
+       sail in her class is skipped, and a class may give its own ladder (`ShipClass.spillLadder`).
+       *As built:* the brig's is staysails, main topsail, boom mainsail, fore topsail, headsails. It
+       spills from aft because, close-hauled, the fore topsail shivered with the boom mainsail drawing
+       sends her up into irons (measured: taken aback, sternway). The main topsail laid aback, the
+       brig's answer to the frigate's mizzen aback, stopped her dead close-hauled and was left out.
+       Close-hauled (where he works by eye in play) she is now held as the frigate is at half a knot,
+       one knot and two under her speed (`test/crew/brig-keeper.test.ts`). **Open:** a knot and a half
+       under, the boom mainsail's rung is given up for the helm it costs, and with no table his next
+       step down from "topsails" is close-reefed topsails ("topsails" is not on the ladder of plans).
+       With her table (as in play) she matches a vessel at 4 knots as the frigate does
+       (`test/orders/brig-match.test.ts`): the audit's "a knot off" was the fixed ladder's.
     4. **His patience by her mass:** the keeper's feel for how long she takes to answer (`ANSWER`, 90 s)
        and his look ahead are the frigate's; a brig a third of her mass answers sooner, and overshoots
        a new speed by three times the frigate's. They scale with her own time to answer, the frigate's
-       left as they are.
+       left as they are. *As built:* `ShipClass.answers` (the brig 60 s, an estimate by the cube root
+       of her displacement's share) shortens the fixed ladder's wait after a change and its look ahead.
+       Scaled in the table's ladder work too, it made her overshoot more (0.39 to 0.49 kn on the bench),
+       so there it is left as the frigate's. **Open:** on a beam reach by her table she overshoots a new
+       speed by 0.40 kn, the frigate 0.11 (`./scripts/test.sh keeper --class albatross`).
     5. **The boom mainsail by its own party:** in a brig it is loosed and furled from the deck and the
        boom, not by the main topmen, so the main topsail no longer waits behind it (`ShipClass.lanes`,
        left out of the sail table's fingerprint). The main topsail set from furled in 100 to 150 s.
+       *As built* (`test/crew/brig-sails.test.ts`): 130 s, against 280. Bending a spare is still the
+       mast's topmen's work.
     6. **Her own sail's words:** where the code says "spanker" to the player, the brig's master says
-       her sail's name (the boom mainsail).
+       her sail's name (the boom mainsail). *As built* (`spankerName`, `sailName` in `src/ship/ship.ts`;
+       `test/present/brig-words.test.ts`): shot away, its sheet cut, the box-off call, the griping
+       question, the deck's answers and the status's spilled sails. Not changed: the umpires' rulings
+       and the god view's words. The other frigate assumptions in the audit (heaving to's mizzen, "back
+       the topsails", the answering pendant at the mizzen topgallant, "mainsail" read as the main
+       course, the lugger's groups) are not touched here.
 12. **G1, G2's chasers, G3:** real fire, the bow chasers, water in the hull and foundering.
 13. **E:** the scattered convoy.
 14. **F, second part:** belief, the challenge, the hail, the officers' notices, dismissal.

@@ -5,7 +5,8 @@
  * - Deck steps (clew up, which begins with the spill; sheet home and hoist) are manned by each
  *   sail's own hands, so every deck step in hand goes on at once.
  * - Aloft steps (loose, furl, tie in or shake out a reef) are done by the topmen, one lane per
- *   mast, one sail at a time: shortening sail from the top down, making sail from the deck up.
+ *   mast, one sail at a time: shortening sail from the top down, making sail from the deck up. A
+ *   class may give a sail a lane of its own (`ShipClass.lanes`: a brig's boom mainsail).
  *
  * Taking in: clew up (spilled in its first 15 s, in its gear at the end), then furl aloft.
  * Setting from furled: loose aloft (it hangs in its gear), then sheet home and hoist. From its
@@ -157,8 +158,8 @@ export function sailsInHand(h: SailHandling, ship: ShipState, cls: ShipClass): S
   }));
 }
 
-function action(spec: SailSpec, op: SailOp, reef: number, steps: SailStep[]): SailAction {
-  return { sail: spec.id, lane: spec.mast, op, reef, steps, step: 0, stepElapsed: 0, duration: steps.reduce((t, x) => t + x.duration, 0), elapsed: 0 };
+function action(spec: SailSpec, op: SailOp, reef: number, steps: SailStep[], cls?: ShipClass): SailAction {
+  return { sail: spec.id, lane: cls?.lanes?.[spec.id] ?? spec.mast, op, reef, steps, step: 0, stepElapsed: 0, duration: steps.reduce((t, x) => t + x.duration, 0), elapsed: 0 };
 }
 
 /** The jobs needed to go from the present sails to a preset, in working order per lane. */
@@ -189,23 +190,23 @@ export function planSailWork(ship: ShipState, cls: ShipClass, plan: SailTarget, 
       const clew = want.letFly && now.stage === "set"
         ? { kind: "clew" as const, duration: b.clew * scale, spill: Math.min(LET_FLY, b.clew) * scale, letFly: true, ...inBoat }
         : st("clew", b.clew);
-      reduce.push({ a: action(spec, want.letFly ? "let-fly" : "clew", now.reef, [clew]), z: spec.ceZ });
+      reduce.push({ a: action(spec, want.letFly ? "let-fly" : "clew", now.reef, [clew], cls), z: spec.ceZ });
       continue;
     }
     const wanted = want.stage === "set" && !now.split; // a split sail is never set again: its rags are furled
     if (!wanted) {
       if (now.stage === "furled") { now.reef = want.reef; continue; } // tie or shake reefs in a furled sail: no time at sea
       const steps = now.stage === "gear" ? [st("furl", b.furl)] : [st("clew", b.clew), st("furl", b.furl)];
-      reduce.push({ a: action(spec, "furl", want.reef, steps), z: spec.ceZ });
+      reduce.push({ a: action(spec, "furl", want.reef, steps, cls), z: spec.ceZ });
     } else if (now.stage !== "set") {
       // Reefs are tied in or shaken out while she is loosed, before she is hoisted.
       const reefing = want.reef > now.reef ? b.reefBand * (want.reef - now.reef) : b.shakeBand * (now.reef - want.reef);
       const steps = now.stage === "furled" ? [st("loose", b.loose + reefing)] : reefing > 0 ? [st(want.reef > now.reef ? "reef" : "shake", reefing)] : [];
-      increase.push({ a: action(spec, "set", want.reef, [...steps, st("hoist", b.hoist)]), z: spec.ceZ });
+      increase.push({ a: action(spec, "set", want.reef, [...steps, st("hoist", b.hoist)], cls), z: spec.ceZ });
     } else if (want.reef > now.reef) {
-      reduce.push({ a: action(spec, "reef", want.reef, [st("clew", b.clew), st("reef", b.reefBand * (want.reef - now.reef)), st("hoist", b.hoist)]), z: spec.ceZ });
+      reduce.push({ a: action(spec, "reef", want.reef, [st("clew", b.clew), st("reef", b.reefBand * (want.reef - now.reef)), st("hoist", b.hoist)], cls), z: spec.ceZ });
     } else if (want.reef < now.reef) {
-      increase.push({ a: action(spec, "shake", want.reef, [st("clew", b.clew), st("shake", b.shakeBand * (now.reef - want.reef)), st("hoist", b.hoist)]), z: spec.ceZ });
+      increase.push({ a: action(spec, "shake", want.reef, [st("clew", b.clew), st("shake", b.shakeBand * (now.reef - want.reef)), st("hoist", b.hoist)], cls), z: spec.ceZ });
     }
   }
   reduce.sort((p, q) => q.z - p.z);

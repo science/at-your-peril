@@ -16,6 +16,7 @@ import { abackNeeds, back, fillAll, SHIVER_GROUPS, shiver, spill, stop, type Bac
 import { noTimeToShorten } from "../orders/reckoning.ts";
 import { boardersAway, castOff, grapple, type DeckAnswer } from "../orders/grapnels.ts";
 import type { World } from "../orders/world.ts";
+import { spankerName } from "../ship/ship.ts";
 import type { DeckIntent } from "../orders/directive.ts";
 import { atQuarters, beatRetreat, beatToQuarters, clearedForAction, clearingLeft, enemyInSight, type QuartersAnswer } from "../orders/quarters.ts";
 import { askAback, askHookOn, offerColoursToTakeHer, offerOwnColours, offerRecall, offerRoundTo, offerQuarters, offerQuartersToFire, offerRunOut, wayAtRecall } from "../orders/officers.ts";
@@ -47,6 +48,8 @@ import { issueOrder, stopAlongside, stopStation } from "../orders/orders.ts";
 import { isOurs, ours } from "../orders/world.ts";
 
 const SAIL_NAME: Record<ShiverGroup, string> = { fore: "the fore topsail", main: "the main topsail", mizzen: "the mizzen topsail", spanker: "the spanker" };
+/** A sail the captain may shiver, by her own name for it: a brig's boom mainsail for the spanker (S6 step 6). */
+const sailWord = (world: World, g: ShiverGroup) => (g === "spanker" ? `the ${spankerName(ours(world).cls)}` : SAIL_NAME[g]);
 const MANOEUVRE_WORDS: Record<string, string> = { tack: "going about", wear: "wearing", "heave-to": "heaving to" };
 
 /**
@@ -608,7 +611,7 @@ function trimAnswer(world: World, order: Extract<DeckIntent, { kind: "trim-sail"
   const verb = order.work;
   if (verb === "back") {
     const groups = order.groups as BackGroup[];
-    const name = groups.length > 1 ? `the ${list(groups)} topsails` : SAIL_NAME[groups[0]!];
+    const name = groups.length > 1 ? `the ${list(groups)} topsails` : sailWord(world, groups[0]!);
     const pressed = !order.atOnce && noTimeToShorten(world) && needsSailIn(world, groups);
     const r = back(world, groups, !!order.atOnce || pressed);
     if (!r.ok && r.why === "abaft") return nothingAback(world);
@@ -625,7 +628,7 @@ function trimAnswer(world: World, order: Extract<DeckIntent, { kind: "trim-sail"
     if (r.groups!.length === TRIM_GROUPS.length || (r.groups!.some((g) => !SHIVER_GROUPS.includes(g as ShiverGroup)) || r.set!.length)) {
       return [`Fill the sails, aye aye, sir.${r.set!.length ? " Sheet home and hoist away!" : ""}`];
     }
-    return [`Fill ${list(shivered.map((g) => SAIL_NAME[g]))}, aye aye, sir.`];
+    return [`Fill ${list(shivered.map((g) => sailWord(world, g)))}, aye aye, sir.`];
   }
   if (order.groups.length > 1) {
     // The topsails: each that is not so already. (Not `some`: every one must be tried.)
@@ -634,7 +637,7 @@ function trimAnswer(world: World, order: Extract<DeckIntent, { kind: "trim-sail"
     takeTheSail(world, order.groups);
     return [`${capital(verb)} the topsails, aye aye, sir.`];
   }
-  const g = order.groups[0]!, name = SAIL_NAME[g];
+  const g = order.groups[0]!, name = sailWord(world, g);
   const r = shiver(world, g, verb === "shiver");
   if (!r.ok) return [`${capital(name)} is ${verb === "shiver" ? "shivering" : "drawing"} already, sir.`];
   takeTheSail(world, [g]);

@@ -3,6 +3,20 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-11 (S6: the crew sized for a brig, on the user's direction)
+
+- **A class may carry its own crew figures where the frigate's do not fit:** `spillLadder` (the order the
+  master spills sails to keep a speed), `answers` (how long she takes to answer a change of sail) and
+  `lanes` (a sail worked by a party other than its mast's topmen). Left out, every class works as the
+  Apollo does, so no frigate changes. They are crew matters, not sailing ones: left out of the sail
+  table's fingerprint.
+- **The brig spills from aft** (staysails, main topsail, boom mainsail, fore topsail, headsails). The
+  frigate's ladder begins with the mizzen topsail aback; the brig's main topsail aback stopped her dead
+  close-hauled and was not kept.
+- **The close asks her best while she is behind her station:** without a rate, the station slides in at
+  four knots and the speed asked stays four knots while it waits for her (question 7 of the overnight
+  record).
+
 ## 2026-12-11 (powder: 80 rounds a gun, the user's rule)
 
 - **Every ship holds filled powder for 80 rounds of each gun aboard, and shot of every kind

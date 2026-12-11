@@ -12,12 +12,12 @@ import { CABLE, toKnots, NAUTICAL_MILE } from "../core/units.ts";
 import type { StationAt } from "../crew/station.ts";
 import { alongsideStage, type AlongsideTask } from "../crew/alongside.ts";
 import { spillOf, type SpeedKeeper } from "../crew/speed-keeper.ts";
-import type { ShipState } from "../ship/types.ts";
+import type { ShipClass, ShipState } from "../ship/types.ts";
 import { trackedVessel } from "../orders/tracked.ts";
 import { clarity, judgedRange, objectTarget, vesselTarget, type Target } from "../orders/clarity.ts";
 import { knownByName, knownOf, nameOf } from "../orders/known.ts";
 import { rigWord } from "../orders/stages.ts";
-import { isSet, presetSet, sectionName } from "../ship/ship.ts";
+import { isSet, presetSet, sectionName, spankerName } from "../ship/ship.ts";
 import { beaufortForce, beaufortName } from "../weather/beaufort.ts";
 import { seaDescription } from "../weather/sea-state.ts";
 import { envOf, type Vessel, type World, ours } from "../orders/world.ts";
@@ -180,13 +180,13 @@ function yardsWords(m: number): string {
 }
 
 /** The sails the master has spilled or backed to hold a speed: "the main and mizzen topsails shivered, the spanker spilled". */
-export function spilledWords(keeper: SpeedKeeper): string {
+export function spilledWords(keeper: SpeedKeeper, cls?: ShipClass): string {
   const mode = new Map<string, "luff" | "aback">(Object.entries(spillOf(keeper).trim));
   const parts: string[] = [];
   const shivered = (["fore", "main", "mizzen"] as const).filter((g) => mode.get(g) === "luff");
   if (shivered.length === 3) parts.push("all three topsails shivered");
   else if (shivered.length) parts.push(`the ${shivered.join(" and ")} topsail${shivered.length > 1 ? "s" : ""} shivered`);
-  if (mode.get("spanker") === "luff") parts.push("the spanker spilled");
+  if (mode.get("spanker") === "luff") parts.push(`the ${cls ? spankerName(cls) : "spanker"} spilled`);
   const sheets = [mode.get("stay") === "luff" ? "staysails'" : null, mode.get("head") === "luff" ? "headsails'" : null].filter(Boolean);
   if (sheets.length) parts.push(`the ${sheets.join(" and ")} sheets let fly`);
   for (const g of ["fore", "main", "mizzen"] as const) if (mode.get(g) === "aback") parts.push(`the ${g} topsail aback`);

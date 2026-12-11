@@ -591,6 +591,32 @@ be quicker. Not tried.
 
 ## Log (newest first)
 
+### S6: the crew sized for a brig (2026-12-11, first-command worktree)
+
+Plan: `the-first-command.md`, step 11, its six numbered steps with "As built" notes. Measured with the
+keeper bench for any class (`./scripts/test.sh keeper --class albatross [--wind kn]`).
+
+- **The close** (`src/crew/station.ts`): with no rate given, "nearly up" is measured to the close's end
+  (`toEnd`), not to the station sliding just ahead of her, and the rate is asked while the station waits
+  for a ship fallen a cable behind it. This was overnight question 7 ("make sail to keep pace", then
+  "shorten sail not to overrun her" a minute later, miles off). The frigate levels did not change.
+- **The fixed ladder** (`src/crew/speed-keeper.ts`): rungs of a group with no sail in the class are
+  dropped (`groupsOf`); `ShipClass.spillLadder` replaces `STATION_LADDER` for a class that has one;
+  `ShipClass.answers` sets `SpeedKeeper.pace`, which scales the fixed ladder's settle wait and
+  `headingFor` (not the table's ladder work: that made her worse).
+- **Sail work** (`src/crew/sail-handling.ts`): `ShipClass.lanes` gives a sail its own lane; the brig's
+  boom mainsail is `boom`. The audit's 280 s topsail was this queue, not her complement.
+- **Words** (`spankerName`, `sailName` in `src/ship/ship.ts`): the brig's officers say "boom mainsail".
+- `spillLadder`, `answers` and `lanes` are left out of `classFingerprint`, so the sail tables stand.
+- **Demos:** the first command's demo and real-damage demo close the Vigilante to 600 m before taking her
+  beam; the strategies test repeats the warning shot while the merchant will not strike, and reads the
+  officers' reports for a quarter hour after the strike. The fights end sooner than before.
+- **Open:** listed in the plan's step 11 (the reach overshoot, a knot and a half under close-hauled
+  with no table, the audit's other frigate assumptions). Q6 (the beam station that lies astern of us)
+  is task 3, below.
+- **Tests:** `test/cli/brig-close.test.ts`, `test/crew/brig-keeper.test.ts`, `test/orders/brig-match.test.ts`,
+  `test/crew/brig-sails.test.ts`, `test/present/brig-words.test.ts`.
+
 ### Powder: 80 rounds a gun (2026-12-11, first-command worktree)
 
 The user's rule (decisions.md, 2026-12-11): every armed ship's magazine holds filled powder for

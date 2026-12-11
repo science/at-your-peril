@@ -36,6 +36,16 @@ export function createShip(
 export const presetNames = (cls: ShipClass): string[] => Object.keys(cls.presets);
 
 /** The full sail state a preset describes; sails not named are furled. */
+/** A sail as her people name it: its name in her class, else its id in words. */
+export function sailName(cls: ShipClass, id: string): string {
+  return cls.sails.find((s) => s.id === id)?.name ?? id.replace(/-/g, " ");
+}
+
+/** The sail that plays the spanker's part, by her own name for it: a frigate's spanker, a brig's boom mainsail (the-first-command.md, S6 step 6). */
+export function spankerName(cls: ShipClass): string {
+  return cls.sails.find((s) => s.trim === "spanker")?.name ?? "spanker";
+}
+
 export function resolvePreset(cls: ShipClass, preset: string): Record<string, { set: boolean; reef: number }> {
   const entries = cls.presets[preset];
   if (!entries) throw new Error(`unknown sail plan "${preset}"`);

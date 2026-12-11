@@ -20,11 +20,12 @@ import { trackedVessel } from "../orders/tracked.ts";
 import type { StationAt } from "../crew/station.ts";
 import { CABLE, toKnots } from "../core/units.ts";
 import type { OrderSpec } from "../orders/types.ts";
+import type { ShipClass } from "../ship/types.ts";
 import type { Con } from "../orders/con.ts";
 import type { LastSignal } from "../orders/midshipman.ts";
 import { handsWords, underWayAim } from "./con.ts";
 import type { FindingKind, Inquiry, OfficerRole, PointOfSail } from "../orders/officers.ts";
-import { isSet, presetSet, resolvePreset } from "../ship/ship.ts";
+import { isSet, presetSet, resolvePreset, sailName as nameOfSail, spankerName } from "../ship/ship.ts";
 import { ROLE_OF } from "../orders/lieutenant.ts";
 import { ours } from "../orders/world.ts";
 import { relativeBearing } from "../core/relative.ts";
@@ -214,7 +215,7 @@ function eventWords(e: GameEvent, world: World): string | null {
   const d = e.data ?? {};
   switch (e.type) {
     case "ManoeuvrePhase": {
-      const call = CALLS[String(d.phase)];
+      const call = CALLS[String(d.phase)]?.replace("the spanker", `the ${spankerName(ours(world).cls)}`);
       return call ? `“${call}”` : null;
     }
     case "WearsInstead": return "She'll not stay in this, sir: I'll wear her round.";
@@ -361,7 +362,7 @@ function eventWords(e: GameEvent, world: World): string | null {
     case "ChasersRunOut": return `The ${d.port} chasers are run out, sir: ${countWords(Number(d.guns))} ${GUN_KINDS[String(d.kind)]?.name ?? "guns"}${Number(d.guns) === 1 ? "" : "s"}.`;
     case "ShotsFired": return d.broadside ? `${cap(String(d.side))} broadside fired, sir: ${countWords(Number(d.guns))} guns.` : null; // as they bear: the guns are heard, not reported
     case "Ruled": return rulingWords(d);
-    case "DamageReported": return damageWords(d);
+    case "DamageReported": return damageWords(d, ours(world).cls);
     case "SeenOfHer": return seenWords(d);
     case "RuledBeaten": return world.damage === "real" ? `${d.name} has struck her colours, sir! Cease firing!` : d.on === world.ships[0]?.id
       ? "The umpires rule us beaten, sir. We are to haul down our colours."
@@ -701,7 +702,7 @@ function asks(p: OrderSpec | null | undefined, f: Record<string, string>, role: 
     case "tack": return q("Shall we go about");
     case "heave-to": return f.roundTo ? ["Shall I round to?", "Shall I round to?"] : q("Shall we heave to");
     case "bend": return [`Shall I have ${f.plural === "yes" ? "them" : "it"} bent? About ${roughMinutes(Number(f.seconds))}${f.men ? `, with ${countWords(Number(f.men))} men off the sails` : ""}.`, `Shall I have ${f.plural === "yes" ? "them" : "it"} bent?`];
-    case "shiver": return p.groups.length === 1 && p.groups[0] === "spanker" ? q("Shall I brail up the spanker") : q(`Shall I shiver ${p.name}`);
+    case "shiver": return p.groups.length === 1 && p.groups[0] === "spanker" ? q(`Shall I brail up ${p.name}`) : q(`Shall I shiver ${p.name}`);
     case "handle-sail": if (f.balance) {
       const doing = doingWords(f.balance, f.name ?? "sail", f.foreAft === "yes"); // "hauling down the flying jib": asked as "Shall I haul down the flying jib"
       return q(`Shall I ${doing.replace(/^(\w+)ing /, (_m, v: string) => `${BASE_VERB[v] ?? v} `)}`);
@@ -1004,6 +1005,8 @@ const SAIL_NAME = (id: string) => id.replace(/-/g, " ");
 /** A mast's stay as the period named it: the forestay, the mainstay, the mizzen stay. */
 const STAY_NAME = (mast: string) => (mast === "mizzen" ? "mizzen stay" : `${mast}stay`);
 const GROUP_NAME: Record<string, string> = { fore: "fore braces", main: "main braces", mizzen: "mizzen braces", spanker: "spanker sheet", head: "jib sheets", stay: "staysail sheets" };
+/** A trim group's ropes, the spanker's sheet by her own name for that sail. */
+const groupName = (cls: ShipClass, group: string) => (group === "spanker" ? `${spankerName(cls)} sheet` : GROUP_NAME[group] ?? group);
 
 /**
  * An umpire's rulings of one moment (gunnery.md, D8): ours reports what he rules against us, and
@@ -1134,7 +1137,7 @@ export function damageReport(world: World, v: Vessel = world.ships[0]!): string[
   if (r) {
     const cut = r.cut.filter((c) => knows((f) => f.what === "braces" && f.group === c.group));
     cut.forEach((c, i) => {
-      const name = GROUP_NAME[c.group] ?? c.group, many = name.endsWith("s");
+      const name = groupName(v.cls, c.group), many = name.endsWith("s");
       bo.push(r.cut[0] === c ? `the ${name} ${many ? "are" : "is"} cut: my mates are knotting ${many ? "them" : "it"}, done in ${inTime(c.done - t)}`
         : `the ${name} ${many ? "are" : "is"} cut, and wait${many ? "" : "s"} ${many ? "their" : "its"} turn`);
       void i;
@@ -1206,7 +1209,7 @@ export function damageReport(world: World, v: Vessel = world.ships[0]!): string[
 }
 
 /** Real damage, told by the officer whose matter it is (real-damage.md): each finding in his words. */
-function damageWords(d: Record<string, unknown>): string | null {
+function damageWords(d: Record<string, unknown>, cls: ShipClass): string | null {
   const items = (d.items as { what: string; sail?: string; away?: boolean; group?: string; mast?: string; gun?: string; men?: number; killed?: number; wounded?: number; unreachable?: boolean; shots?: number; hits?: number }[]) ?? [];
   const parts: string[] = [];
   const well = items.find((f) => f.what === "well") as { before?: number; feet?: number } | undefined;
@@ -1216,9 +1219,9 @@ function damageWords(d: Record<string, unknown>): string | null {
   const holed = items.filter((f) => f.what === "sail" && !f.away).length;
   for (const f of items) {
     switch (f.what) {
-      case "sail": if (f.away) parts.push(`The ${SAIL_NAME(f.sail!)}'s shot away, sir: the hands are letting fly its sheets.`); break;
+      case "sail": if (f.away) parts.push(`The ${nameOfSail(cls, f.sail!)}'s shot away, sir: the hands are letting fly its sheets.`); break;
       case "braces": {
-        const name = GROUP_NAME[f.group!] ?? f.group!, many = name.endsWith("s");
+        const name = groupName(cls, f.group!), many = name.endsWith("s");
         parts.push(`The ${name} ${many ? "are" : "is"} cut, sir: my mates are knotting ${many ? "them" : "it"}.`);
         break;
       }

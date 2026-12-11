@@ -185,6 +185,12 @@ export interface ShipClass {
    * (crew/speed-keeper.ts, `ANSWER`): his waits after a change and his look ahead go by it.
    */
   answers?: number;
+  /**
+   * The party that does a sail's work aloft, where it is not its mast's topmen: by sail id, a lane of its own
+   * (crew/sail-handling.ts). A brig's boom mainsail stands on her mainmast but is loosed and furled from the
+   * deck and the boom, so the main topsail does not wait behind it (the-first-command.md, S6 step 5).
+   */
+  lanes?: Readonly<Record<string, string>>;
 }
 
 /**

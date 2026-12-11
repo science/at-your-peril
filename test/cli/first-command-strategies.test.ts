@@ -72,8 +72,9 @@ describe("the first command, played by other plans", () => {
     // What was told aboard us, each by the officer whose matter it is: the surgeon's count may come after she strikes.
     const after = until(g, () => false, 15);
     expect(`${fight}\n${after}`).toMatch(/Surgeon: [\w ]+ killed, sir, and [\w ]+ wounded\./);
-    expect(fight).toMatch(/Carpenter: The \w+mast is wounded, sir/);
-    expect(fight).toMatch(/Boatswain: The [\w ]+ (is|are) cut, sir/);
+    expect(`${fight}\n${after}`).toMatch(/Carpenter: The \w+mast is wounded, sir/);
+    // The rigging and the sails, by whichever was struck: the boatswain for a rope cut, the master for canvas.
+    expect(`${fight}\n${after}`).toMatch(/Boatswain: The [\w ]+ (is|are) cut, sir|Master: Our canvas is holed|Master: The [\w ]+ shot away, sir/);
     // Not said over and over: holed canvas at most every five minutes.
     const holed = fight.split("\n").filter((l) => /Our canvas is holed/.test(l)).map((l) => l.slice(1, 6));
     expect(new Set(holed).size).toBe(holed.length);

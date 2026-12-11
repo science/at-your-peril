@@ -172,6 +172,8 @@ export const ALBATROSS: ShipClass = {
   // A third of the frigate's mass, she answers a change of sail sooner: 90 s by the cube root of her displacement's
   // share of the Apollo's (ESTIMATE; S6 step 4).
   answers: 60,
+  // The boom mainsail is loosed and furled from the deck and the boom by the afterguard, not by the main topmen.
+  lanes: { spanker: "boom" },
   spillLadder: [
     { group: "stay", mode: "luff" }, { group: "main", mode: "luff" }, { group: "spanker", mode: "luff" }, { group: "fore", mode: "luff" },
     { group: "head", mode: "luff" },
