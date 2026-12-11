@@ -591,6 +591,35 @@ be quicker. Not tried.
 
 ## Log (newest first)
 
+### The convoy and the summons, steps 3, 5 and 7 (2026-12-10, first-command worktree)
+
+What was built (`docs/design/the-convoy-and-the-summons.md`, "As built" has the differences from the plan):
+- **The warning shot** (step 3). `fireWarningShot` in `src/orders/firing.ts` sets a pending shot
+  (`GunsState.warning`) that `stepFiring` fires once the gun is ready and bears: one loaded gun, a long
+  gun before a carronade, laid a cable ahead of her with a lead for her way. Not at quarters only the
+  long sixes, in two minutes (`WARNING_PREP`). The order is the fire intent with `how: "warning"`
+  (`readWarning` in `src/command/deck-lexicon.ts`; `warningAnswer` in `src/cli/deck.ts`). A merchant not
+  brought to by a shot near her: `MerchantStandsOn`.
+- **Possession by boat** (step 5). `possess` in `src/orders/boat-officer.ts`: the boat's officer gets
+  the duties "possessing" (beating or reaching to the prize's lee side with the pilot's `navigateTo`)
+  and "lying-by" (oars holding her beside the prize). Alongside, he reports `PrizeBoarded`, and
+  `stepConvoy` marks a struck vessel taken under our colours. A second prize is the ship's signal,
+  hoist kind `possess` (`Hoist.indicated`), read and answered as the recall is. Sent from the booms,
+  the cutter is hoisted out with `hookOn: "way-off"` so she is lowered only once the way is off, and
+  `BoatsState.sendTo` sends her when manned (`stepBoatWork`). The order is the boat intent with
+  `what: "possess"` (`readPossess`; `possessAnswer` in `src/cli/deck.ts`); under false colours the
+  first lieutenant's colours offer carries `then: { how: "possess" }`.
+- **Holding fire** (step 7). `fouledBy` in `src/orders/firing.ts`, checked for each gun of every ship
+  in `stepFiring`. `GunsState.holding`; ours reports `GunsHolding` and `GunsClear`; the god view
+  draws the fouled line (`ShipFrame.holding`).
+
+Found, not mended:
+- Hove to half a cable off a struck merchant, the sloop drifts onto her and the officer of the watch
+  reports "We've run down the Marie-Jeanne" over and over (the contact report repeats).
+- The boat lying by her prize drifts apart from her, about a cable in ten minutes.
+- The men away in the boat and the prize crews are not missed at the guns (until S6).
+- The orders need the paid re-record for Jev's and the model's own verbs (`docs/review/rerecord-queue.md`).
+
 - **Built 2026-12-10 (the merchant masters, MM2's second half to MM7):** every merchant of the first
   command's convoy now follows `docs/design/the-merchant-masters.md` (its "As built" has each step).
   Where it lives: `src/orders/convoy.ts` (`gather`, `joinsUs`, `knowEnemy`, `weighStriking`,

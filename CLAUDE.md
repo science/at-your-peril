@@ -175,7 +175,7 @@ entry there, and here change only the line it changes.
   `src/exercise/first-command.ts`), the day written into the career, and a demo script to par
   (`test/cli/first-command-demo.test.ts`); its stand-ins and eight questions are in the overnight record.
   The user's first UAT of it is planned for in `the-convoy-and-the-summons.md` (warning shots, the
-  surrender decision, the convoy gathering, possession by boat, holding fire): go-ahead 2026-12-10, being built; its merchants replaced by `the-merchant-masters.md` (a decision model for each master, the alarm signal, ticket T1): MM1 to MM7 built 2026-12-10.
+  surrender decision, the convoy gathering, possession by boat, holding fire): go-ahead 2026-12-10; its merchants replaced by `the-merchant-masters.md` (a decision model for each master, the alarm signal, ticket T1): MM1 to MM7 built 2026-12-10; the warning shot, possession by boat (the cutter to the struck vessel named, a second prize by signal) and holding fire for a friend in the line built 2026-12-10, as are the escorts covering the convoy. Waiting: the escort's signals to the convoy.
 - **Being built: the captain's view** (`the-captains-view.md`, CV0 to CV12; go-ahead 2026-12-09,
   in the `captains-view` worktree): one rule of sight (`clarity()`), fog
   (`src/weather/visibility.ts`, the `thick-weather` level), what each ship knows

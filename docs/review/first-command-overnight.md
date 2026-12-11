@@ -211,15 +211,13 @@ Queued after the merchant masters (`docs/design/the-merchant-masters.md`, built 
   waterline, men killed and wounded take time to be found and reported. A plan, with questions, when
   it comes up.
 
-Queued, all in `docs/design/the-convoy-and-the-summons.md`:
-- "Beat to quarters, quietly" (section 3b): begun, not landed.
-- The warning shot (section 3).
-- The cutter: she sailed past the *Deux Frères* on the follow-the-cutter exercise's course from
-  working up, the only task a boat has yet. Section 5: she goes to the vessel named, and waits for
-  the ship's signal before taking a second.
-- The escorts covering the convoy, and holding fire for a friend in the line (sections 1b and 7).
-  The convoy gathering, the surrender decision and the escorts turning hostile (sections 1, 4, 6)
-  are the merchant masters' now, built.
+Built since, from `docs/design/the-convoy-and-the-summons.md` (its "As built" says how each came out):
+- "Beat to quarters, quietly" (section 3b) and the warning shot (section 3).
+- The cutter (section 5): she goes to the struck vessel named, puts five men aboard, and waits by her
+  prize for the ship's signal before taking a second. The stand-in of lying by for a minute is gone.
+- The escorts covering the convoy (1b), a strike seen (6), and holding fire for a friend in the line
+  (7). The convoy gathering, the surrender decision and the escorts turning hostile (sections 1, 4, 6)
+  are the merchant masters'.
 
 ## Questions for the user
 
