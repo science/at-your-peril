@@ -251,6 +251,18 @@ the tow", "slip the tow", "cut her adrift" (fixture groups `tow-take`, `tow-cast
 "cast off"/"slip"/"cut" read by decide.ts. The model: a kind `tow` with `what` and `mark`. Listed in
 `WAITING_FOR_RERECORD` in `test/command/coverage.test.ts` until the run.
 
+### A gun to leeward or to windward (the-convoy-orders.md, 6, 2026-12-11)
+
+Intent `{ kind: "gun"; to: "leeward" | "windward" }`, an order on deck answered by the first lieutenant
+(`signalGunAnswer` in `src/cli/deck.ts`; `fireSignalGun` in `src/orders/signal-gun.ts`): a gun fired with
+no shot, the period's sign of friendship to leeward and a challenge to windward. The lexicon reads "fire a
+gun to leeward", "a lee gun", "fire a salute to leeward", "a gun to windward", "fire a weather gun"
+(`readGun`; fixture groups `gun-leeward`, `gun-windward`). Jev: a verb `signal_gun` ("fire a gun with no
+shot as a sign: to leeward in friendship, to windward as a challenge"), the side read by decide.ts from
+lee/leeward or weather/windward. The model: a kind `signal-gun` with a field `to` ("leeward",
+"windward"); never a warning shot, which is fired ahead of a vessel with shot. Listed in
+`WAITING_FOR_RERECORD` until the run.
+
 ## Done
 
 (none yet)

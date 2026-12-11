@@ -409,6 +409,12 @@ function eventWords(e: GameEvent, world: World): string | null {
     case "PrizeSignalUnread": return `The ${d.name} has not answered our signal, sir: ${unreadWords({ ours: "yes", why: String(d.why ?? "too-far") })}.`;
     case "PrizeHoveTo": return `The ${d.name} has run her distance and hove to, sir.`;
     case "PrizeSentIn": return `Deck there! The ${d.name}'s hull down to the ${compassWords(Number(d.bearing))}, bound for ${d.port}.`;
+    case "SignalGunFired": return `The gun to ${d.to === "windward" ? "windward" : "leeward"}, sir.`;
+    case "GunRuse":
+      if (d.why === "seen") return "She's seen through us already, sir: a gun won't mend it.";
+      if (d.why === "no more") return "She'll wait no longer for us, sir, gun or no gun.";
+      if (d.seen) return "She's seen through it, sir: her glasses are on us and she's not deceived. She'll not wait past the time she gave us.";
+      return `She's taken our gun for a friend's, sir: her glass is off us a while. That's another ${Number(d.seconds) >= 60 ? "minute" : "half minute"}.`;
     case "FiredUnderFalseColours": return e.data?.none ? "We have fired with no colours flying, sir. It will be known; there's no undoing it." : "We have fired under French colours, sir. It will be known; there's no undoing it.";
     case "ConvoyEnded": return null; // the session closes the day (cli/session.ts)
     case "GunsFiredOut": return `The ${d.side} guns are out of powder, sir: each has fired its last round.${Number(d.inOther) > 0 ? ` The ${d.other} guns have ${countWords(Number(d.inOther))} round${Number(d.inOther) === 1 ? "" : "s"} in them still.` : ""}`;

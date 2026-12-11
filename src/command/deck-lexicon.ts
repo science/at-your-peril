@@ -638,6 +638,23 @@ function readTrim(all: string[]): DeckIntent | null {
   return { kind: "trim-sail", work: verb, groups: SHIVER_GROUPS.filter((g) => named.includes(g)), ...hurry };
 }
 
+// ---- A gun to leeward or to windward (the-convoy-orders.md, 6) ----
+
+const GUN_SIDE: Record<string, "leeward" | "windward"> = { leeward: "leeward", lee: "leeward", windward: "windward", weather: "windward" };
+const GUN_FRAMES: RegExp[] = [
+  /^(?:fire |give (?:her|them) |let off )?(?:a |one )?(?:signal |saluting )?(?:gun|salute) (?:to |on the |from the )?(leeward|lee|windward|weather)(?: side)?(?: as a friend)?$/,
+  /^(?:fire |give (?:her|them) )?(?:a |one )?(lee|leeward|weather|windward) gun$/,
+];
+
+/** "Fire a gun to leeward", "a weather gun": a gun fired with no shot, as a sign. */
+function readGun(said: string): DeckIntent | null {
+  for (const f of GUN_FRAMES) {
+    const m = f.exec(said);
+    if (m) return { kind: "gun", to: GUN_SIDE[m[1]!]! };
+  }
+  return null;
+}
+
 /** An order on deck that accounts for every word of the clause, or null. */
 export function readDeck(text: string, ctx: ParseContext): DeckIntent | null {
   const asked = readMakeOf(text, ctx);
@@ -663,6 +680,8 @@ export function readDeck(text: string, ctx: ParseContext): DeckIntent | null {
   if (chase) return chase;
   const tow = readTow(said, ctx);
   if (tow) return tow;
+  const gun = readGun(said);
+  if (gun) return gun;
   const bend = readBend(said);
   if (bend) return bend;
   if (ANSWER_WORDS.includes(said)) return { kind: "signal", what: "answer" };

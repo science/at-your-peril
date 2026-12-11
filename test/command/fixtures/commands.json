@@ -5142,6 +5142,54 @@
       ],
       "jev": [],
       "model": []
+    },
+    {
+      "id": "gun-leeward",
+      "section": "deck",
+      "status": "active",
+      "canonical": "fire a gun to leeward",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "gun",
+          "to": "leeward"
+        }
+      },
+      "lexicon": [
+        "fire a gun to leeward",
+        "fire a gun to lee",
+        "a gun to leeward",
+        "fire a lee gun",
+        "fire a leeward gun",
+        "fire a gun to leeward as a friend",
+        "give her a gun to leeward",
+        "fire a salute to leeward"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "gun-windward",
+      "section": "deck",
+      "status": "active",
+      "canonical": "fire a gun to windward",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "gun",
+          "to": "windward"
+        }
+      },
+      "lexicon": [
+        "fire a gun to windward",
+        "a gun to windward",
+        "fire a weather gun",
+        "fire a windward gun",
+        "give her a gun to windward",
+        "fire a gun to weather"
+      ],
+      "jev": [],
+      "model": []
     }
   ]
 }

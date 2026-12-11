@@ -18,6 +18,13 @@ given through the interviewing session; the plan is `the-convoy-orders.md`.
   answer half a minute off, which could undo the earlier ruses' time, silently.
 - **Progress reports give the time alone; the bell only when it is struck, at the half hour**
   (question 21).
+- **A gun to leeward is a sign, not firing** (question 19). Fired with no shot, it is not firing under
+  false colours. Under French colours it tells the French nothing, and against the private signal it is a
+  fourth ruse (a minute, the same halves and chance of being seen through; the midshipman's "gain time"
+  never chooses it). To windward, or under our own colours or none, it is heard as any gun.
+- **The user added two steps** the same day: the convoy judges the sloop by what each vessel sees, in fog
+  too (as T2 did for other commanders), and escorts may retake prizes (moved forward from the roadmap's
+  later realism).
 
 ## 2026-12-11 (S6: the crew sized for a brig, on the user's direction)
 

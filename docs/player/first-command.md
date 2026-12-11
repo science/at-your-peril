@@ -237,6 +237,14 @@ it in your own words; the plain ones are:
 - **A fouled halyard** ("foul the signal halyards"): the hoist jams half-way; about two minutes.
 - **Up and down** ("hoist and lower some flags"): about a minute.
 - **"Gain time"** alone: the signal midshipman uses the next ruse he has not tried.
+- **A gun to leeward** ("fire a gun to leeward"): the period's sign of friendship, fired with no
+  shot by the gunner (in a minute, or at once at quarters). Under French colours it buys about a
+  minute, by the same rules as the flags, and raises no flags of ours.
+
+A gun to leeward under French colours with no challenge flying tells the French nothing. A gun to
+windward was a challenge: it is heard as any gun, and every French vessel within hearing knows you
+for an enemy. So is a gun to leeward under your own colours, or none. Neither is firing in the sense
+of the rule of colours: no shot is fired.
 
 A ruse used again buys half as much. The first cannot fail, but each after it may be seen through.
 Then it buys nothing, the signal midshipman says so, and no later ruse buys more: she keeps to the

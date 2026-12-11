@@ -4,10 +4,11 @@
 interviewing him in place of the questions files. It settles questions 11 to 17, 19 and 21 of
 `docs/review/overnight-2026-12-11-questions.md`. Built step by step in the `convoy-orders` worktree.
 
-**What:** eight changes to the first command (`the-first-command.md`), each found by the automated
+**What:** ten changes to the first command (`the-first-command.md`), each found by the automated
 playtest of 2026-12-11 or asked for by the user: firing with no colours, the second ruse against the
 private signal, the bell in the progress reports, boarding a struck merchant from the sloop, the jolly
-boat, a gun to leeward, repairs by order, and the escorts pressing a beaten sloop.
+boat, a gun to leeward, repairs by order, the escorts pressing a beaten sloop, the convoy judging by
+what it sees in fog, and the escorts retaking prizes (the last two added by the user the same day).
 
 **Why:** players tried each of these orders and were refused, or met a rule that read as wrong. The
 last makes the level losable: today a captain who steers away and never fires cannot be beaten.
@@ -160,6 +161,35 @@ worse can happen.
 - **Shows:** the god view labels a pressing escort ("pressing"); the first lieutenant warns once when
   an escort closes on a beaten sloop; the guide's "The end of the day".
 
+### 9. The convoy judges by what it sees, in fog too
+
+Added by the user (2026-12-11). The merchants and the escorts still judge the sloop by her true range
+for their belief and for their station on the brig, after the fog comes down. T2
+(`fog-for-every-ship.md`, `sightOf`) mended this for other ships' commanders, not for the convoy.
+
+- Each French vessel judges the sloop only from her own book of what her people have seen
+  (`sightOf`): her colours, her build, her range, whether she closes, whether her guns bear.
+- In fog a merchant can lose the sloop and stop fleeing: she goes back to the brig, or lies to, as a
+  master who has lost his pursuer would. An escort that loses her searches, as the opposing captain does.
+- **Shows:** the god view's `doing` words say "lost sight of the sloop"; the guide's "What the French
+  make of you".
+
+### 10. Escorts retake prizes
+
+Added by the user (2026-12-11), in place of leaving recapture for later realism. The prize master's
+standing order to keep two miles from the enemy (`src/orders/prizes.ts`) then matters.
+
+- An escort that is fighting, not beaten, and nearer a prize of ours than the sloop is, may chase the
+  prize and retake her: alongside her (within half a cable, with little way between them) she puts her
+  own men aboard, our prize crew become prisoners, and the vessel is French again, lost to us.
+- How an escort chooses (decided with step 8): pressing a beaten or slack sloop comes first; otherwise
+  she goes for a prize when the prize is much nearer her than the sloop is and the sloop is not within
+  her guns' reach. The coded captain's rules for the *Circe* do not change.
+- The letter tells it ("the Marie-Jeanne, taken possession of, was retaken by the Vigilante").
+  Recapture moves from the roadmap's later realism to the handoff log.
+- **Shows:** the god view labels the escort "retaking the Marie-Jeanne"; the lookout reports her
+  making for the prize; the guide's "Taking prizes".
+
 ## Work breakdown
 
 Each step built test-first and landed on its own, with help, guide and handoff entry:
@@ -170,5 +200,6 @@ Each step built test-first and landed on its own, with help, guide and handoff e
 4. Step 5: the jolly boat.
 5. Step 4: board a struck merchant (after agreeing the lookup with the first-command worktree).
 6. Step 7: repairs by order.
-7. Step 8: the escorts press a beaten sloop.
-8. The first command's demo and strategies tests gain the new orders where they belong.
+7. Step 9: the convoy judges by sight.
+8. Steps 8 and 10: the escorts press a beaten sloop, or retake a prize.
+9. The first command's demo and strategies tests gain the new orders where they belong.

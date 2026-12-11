@@ -172,6 +172,23 @@ describe("the first command, played", () => {
     expect(say(s, "fire a warning shot at the Vigilante")).not.toContain("showing no colours");
   });
 
+  it("a gun to leeward under French colours while the private signal stands buys a minute (the-convoy-orders.md, 6)", () => {
+    const { s } = play();
+    const w = s.clock.world, us = ours(w).ship, vig = w.ships.find((v) => v.id === "vigilante")!.ship;
+    const a = ((us.heading + 90) * Math.PI) / 180;
+    vig.x = us.x + Math.sin(a) * 0.8 * 1852;
+    vig.y = us.y + Math.cos(a) * 0.8 * 1852;
+    say(s, "hoist French colours");
+    say(s, "wait 1");
+    const due = w.convoy!.challenge!.due;
+    expect(say(s, "fire a gun to leeward")).toContain("First lieutenant: A gun to leeward, aye aye, sir: the gunner will have one primed with powder only and fired in a minute.");
+    expect(say(s, "fire a gun to windward")).toContain("There's a gun to be fired already, sir.");
+    const after = say(s, "wait 2");
+    expect(after).toContain("First lieutenant: The gun to leeward, sir.");
+    expect(after).toContain("Signal midshipman: She's taken our gun for a friend's, sir");
+    expect(w.convoy!.challenge!.due).toBe(due + 60);
+  });
+
   it("the status line counts the prizes and the daylight left", () => {
     const { s } = play();
     expect(say(s, "status")).toContain("The convoy: no prizes; 0 of 2 escorts struck; 6 h 0 min until the evening fog.");

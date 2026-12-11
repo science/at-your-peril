@@ -617,6 +617,19 @@ keeper bench for any class (`./scripts/test.sh keeper --class albatross [--wind 
 - **Tests:** `test/cli/brig-close.test.ts`, `test/crew/brig-keeper.test.ts`, `test/orders/brig-match.test.ts`,
   `test/crew/brig-sails.test.ts`, `test/present/brig-words.test.ts`.
 
+### The convoy orders, step 6: a gun to leeward (2026-12-11, convoy-orders worktree)
+
+- `src/orders/signal-gun.ts`: `fireSignalGun(world, to)` sets `GunsState.signalGun` (fired in
+  `SIGNAL_GUN_PREP`, 60 s, or `SIGNAL_GUN_QUARTERS`, 15 s at quarters; ESTIMATES); `stepSignalGun` (in
+  `stepWorld` after our `stepFiring`) fires it with one round of powder: `SignalGunFired` (`to`, `side`), never
+  `ShotsFired`, so it is no firing for the colours.
+- `stepConvoy`: to leeward under French colours is a friend's sign; with the private signal standing it is
+  the ruse `"gun"` (`gainTime`; 60 s, raises no hoist; `RUSES`, the midshipman's rotation, leaves it out),
+  told as `GunRuse` by the signal midshipman. Otherwise it is heard as any gun (`heard`).
+- The order: intent `{ kind: "gun", to }`, `readGun` in `src/command/deck-lexicon.ts`, fixture groups
+  `gun-leeward`, `gun-windward`; queued for the re-record and in `WAITING_FOR_RERECORD`.
+- Help `colours` (its examples), guide `first-command.md`, "The private signal". No god-view smoke for it yet.
+
 ### The convoy orders, steps 1 to 3 (2026-12-11, convoy-orders worktree)
 
 Plan: `the-convoy-orders.md` (the user's second batch for the first command).

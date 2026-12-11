@@ -35,6 +35,7 @@ import { endStation } from "../crew/station.ts";
 import { stepSignals, type Hoist } from "./signals.ts";
 import type { Nation } from "./colours.ts";
 import { stepConvoy, type Convoy } from "./convoy.ts";
+import { stepSignalGun } from "./signal-gun.ts";
 import { stepMidshipman } from "./midshipman.ts";
 import { stationLimits } from "./judgement.ts";
 import { stepCabin, type CabinState } from "./cabin.ts";
@@ -468,6 +469,7 @@ export function stepWorld(world: World): GameEvent[] {
   events.push(...stepQuarters(world, me));
   events.push(...stepGuns(world, me));
   events.push(...stepFiring(world, me));
+  events.push(...stepSignalGun(world));
   // Quarters and the guns aboard the others, by the same code, each told to her own (people-aboard.md, M2).
   const aboard = new Map(others.map(({ v }) => [v.id, [...stepQuarters(world, v), ...stepGuns(world, v), ...stepFiring(world, v)]]));
   // Each shot's fall and strikes are told to the ship that fired it.

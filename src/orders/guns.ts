@@ -147,6 +147,8 @@ export interface GunsState {
   broadside?: GunSide | null;
   /** The friend in the line of fire that the guns are holding for, once it has been said (firing.ts, `fouledBy`). */
   holding?: string | null;
+  /** A gun to leeward or to windward ordered, with no shot, and when it will be fired (signal-gun.ts). */
+  signalGun?: { to: "leeward" | "windward"; at: number };
   /** A warning shot ordered: the gun, the vessel it is fired ahead of, and when the gun is ready (firing.ts, `fireWarningShot`). */
   warning?: { gun: string; target: string; at: number } | null;
   /** A broadside to be fired once every gun of this side wanted out is run out and ready. */

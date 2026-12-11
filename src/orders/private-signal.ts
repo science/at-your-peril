@@ -11,7 +11,9 @@ import { Rng } from "../core/rng.ts";
 import { haulDown, hoistsOf, makeHoist } from "./signals.ts";
 import { ours, seedFor, type World } from "./world.ts";
 
-export type Ruse = "wrong" | "foul" | "muddle";
+/** The flag ruses, and a gun fired to leeward under French colours (the-convoy-orders.md, 6), which raises no hoist. */
+export type Ruse = "wrong" | "foul" | "muddle" | "gun";
+/** The ruses the signal midshipman tries in turn when none is named: his flags, not the gunner's gun. */
 export const RUSES: readonly Ruse[] = ["wrong", "foul", "muddle"];
 
 /** The brig challenges a stranger within this of her or of a merchant in her care (m; ESTIMATE). */
@@ -19,7 +21,7 @@ export const CHALLENGE_RANGE = NAUTICAL_MILE;
 /** With no answer seen within this of her hoist (s), she has her answer (ESTIMATE). */
 export const ANSWER_DUE = 180;
 /** What each ruse buys the first time (s; ESTIMATES): wrong flags slowly, a fouled halyard, flags up and down. */
-const RUSE_TIME: Record<Ruse, number> = { wrong: 90, foul: 120, muddle: 60 };
+const RUSE_TIME: Record<Ruse, number> = { wrong: 90, foul: 120, muddle: 60, gun: 60 };
 /** No more than this can be bought in all (s): "a couple of minutes", and a little more. */
 export const MOST_BOUGHT = 300;
 /** The chance a ruse is seen through grows by this with each ruse after the first. */
@@ -96,8 +98,10 @@ export function gainTime(w: World, ruse?: Ruse): GainAnswer {
   const seen = !c.never && c.ruses.length > 1 && (c.always || draw < seenThroughChance(c.ruses.length));
   if (seen) c.seen = true;
   else { c.bought += seconds; c.due += seconds; }
-  const h = makeHoist(w, ours(w), { kind: "muddle", number: 100 + Math.floor(diceOf(w, c).range(0, 900)), dice: w.ships.find((x) => x.id === c.by) });
-  if (r === "foul") h.fouled = true;
-  (c.ours ??= []).push(h.serial);
+  if (r !== "gun") {
+    const h = makeHoist(w, ours(w), { kind: "muddle", number: 100 + Math.floor(diceOf(w, c).range(0, 900)), dice: w.ships.find((x) => x.id === c.by) });
+    if (r === "foul") h.fouled = true;
+    (c.ours ??= []).push(h.serial);
+  }
   return seen ? { ok: true, ruse: r, seconds: 0, seen: true } : { ok: true, ruse: r, seconds };
 }

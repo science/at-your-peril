@@ -24,6 +24,7 @@ import { OWN_BOAT } from "../orders/compile.ts";
 import { boatAlongside, boatInPlace, boatName, hoistIn, hoistOut, type HoistAnswer } from "../orders/boats.ts";
 import { awayBoat, officerOf, possess, recallBoat } from "../orders/boat-officer.ts";
 import { gainTime, type Ruse } from "../orders/private-signal.ts";
+import { fireSignalGun, type GunTo } from "../orders/signal-gun.ts";
 import { answerOrder, askRepeat } from "../orders/signals.ts";
 import { castLoose, gunsOf, loadWith, reloadFresh, runOut, secureGuns, type GunsAnswer } from "../orders/guns.ts";
 import { aimAt, ceaseFiring, fireAsTheyBear, fireBroadside, fireWarningShot, gunTarget, setGunTarget, type FireAnswer } from "../orders/firing.ts";
@@ -519,6 +520,7 @@ function deckAnswer(world: World, order: DeckIntent): string[] {
     return [bendWords(world, me.crew.bending?.last ?? [])];
   }
   if (order.kind === "chasers") return [chasersAnswer(world, order.port)];
+  if (order.kind === "gun") return [signalGunAnswer(world, order.to)];
   if (order.kind === "tow") return [towAnswer(world, order.what === "take" ? order.vessel : null)];
   if (order.kind === "pumps") {
     const me = ours(world);
@@ -530,8 +532,19 @@ function deckAnswer(world: World, order: DeckIntent): string[] {
   return trimAnswer(world, order);
 }
 
+/** "Fire a gun to leeward" (the-convoy-orders.md, 6): the first lieutenant has the gunner see to it. */
+function signalGunAnswer(world: World, to: GunTo): string {
+  const r = fireSignalGun(world, to);
+  if (r.ok) return `A gun to ${to}, aye aye, sir: ${r.seconds >= 60 ? "the gunner will have one primed with powder only and fired in a minute" : "powder only, and fire"}.`;
+  switch (r.why) {
+    case "no guns": return "We've no gun to fire, sir.";
+    case "no powder": return "We've no powder left, sir.";
+    case "one already": return "There's a gun to be fired already, sir.";
+  }
+}
+
 /** The signal midshipman's lines for each ruse against the private signal (the-private-signal.md, PS3). */
-const RUSE_SAYS: Record<Ruse, string[]> = {
+const RUSE_SAYS: Record<Exclude<Ruse, "gun">, string[]> = {
   wrong: [
     "Aye aye, sir. Bend on anything, lads, and take your time about it. There: three flags, slow as a funeral, and none of them in her book. She'll be some while making that out.",
     "Wrong flags again, aye aye, sir, and slower this time. She'll think us the clumsiest signal party in the French navy.",
@@ -547,12 +560,12 @@ const RUSE_SAYS: Record<Ruse, string[]> = {
 };
 
 /** "Gain time": a ruse against the private signal, answered by the signal midshipman. */
-function stallAnswer(world: World, ruse?: Ruse): string[] {
+function stallAnswer(world: World, ruse?: Exclude<Ruse, "gun">): string[] {
   const before = world.convoy?.challenge?.ruses.length ?? 0;
   const r = gainTime(world, ruse);
   if (r.ok) {
     const used = world.convoy!.challenge!.ruses.filter((x) => x === r.ruse).length;
-    const line = RUSE_SAYS[r.ruse][Math.min(used, 2) - 1]!;
+    const line = RUSE_SAYS[r.ruse as Exclude<Ruse, "gun">][Math.min(used, 2) - 1]!;
     // Seen through: he says so (the-convoy-orders.md, 2), and the time bought already stands.
     return [r.seen ? `${line} But she's seen through it, sir: her glasses are on us and she's not deceived. She'll not wait past the time she gave us.` : line];
   }

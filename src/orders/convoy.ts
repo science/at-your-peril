@@ -29,7 +29,7 @@ import { seesThrough, strikeChance, type Master, type StrikeCause } from "./merc
 import { offerColoursOnAlarm, offerColoursToTakeHer } from "./officers.ts";
 import { clearEquivalent, vesselTarget } from "./clarity.ts";
 import { issueOrder } from "./orders.ts";
-import { CHALLENGE_RANGE, endChallenge, makeChallenge, type Challenge } from "./private-signal.ts";
+import { CHALLENGE_RANGE, endChallenge, gainTime, makeChallenge, type Challenge } from "./private-signal.ts";
 import { beatToQuarters } from "./quarters.ts";
 import type { GameEvent } from "./types.ts";
 import { ours, seedFor, type Vessel, type World } from "./world.ts";
@@ -507,6 +507,15 @@ export function stepConvoy(w: World, events: readonly GameEvent[]): GameEvent[] 
     takePrize(w, v);
     out.push(ev(w, "PrizeTaken", 2, { vessel: v.id, name: v.ship.name, boat: e.data?.boat, ...(e.data?.last ? { tow: true } : {}) }));
   }
+  // A gun of ours fired with no shot (the-convoy-orders.md, 6): to leeward under French colours a friend's sign,
+  // and while the private signal stands a ruse that buys time; otherwise heard as any gun.
+  const signalGun = events.find((e) => e.type === "SignalGunFired");
+  const friendly = signalGun?.data?.to === "leeward" && colours(us) === "french";
+  if (friendly && c.challenge && !c.challenge.ended) {
+    const r = gainTime(w, "gun");
+    out.push(ev(w, "GunRuse", 1, r.ok ? { seconds: r.seconds, ...(r.seen ? { seen: true } : {}) } : { why: r.why }));
+  }
+  const heard = fired || (!!signalGun && !friendly);
   // Shot of ours that fell close by a merchant, or struck her.
   const ourShot = (e: GameEvent) => (e.data?.by ?? us.id) === us.id;
   const hits = (v: Vessel) => events.filter((e) => e.type === "ShotStruck" && e.data?.target === v.id && ourShot(e)).length;
@@ -515,7 +524,7 @@ export function stepConvoy(w: World, events: readonly GameEvent[]): GameEvent[] 
     const v = vesselOf(w, cv.id);
     if (!v) continue;
     const range = rangeTo(us.ship, v.ship);
-    if (fired && range <= HEARD) knowEnemy(w, cv, v, "a gun", out);
+    if (heard && range <= HEARD) knowEnemy(w, cv, v, "a gun", out);
     if (cv.role !== "merchant" || !free(cv)) continue;
     const hit = hits(v), near = hit + misses(v);
     if (!near) continue;
