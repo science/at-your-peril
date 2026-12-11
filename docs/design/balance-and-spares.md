@@ -360,3 +360,127 @@ marks the sails being bent, the spares left and the sails held for balance. No s
 
 **Golden:** every scenario unchanged but the sham fight. At 09:16 the umpires rule the main course
 split, and the master, at quarters, asks to bend the spare. The fight ends at 4617 s, not 4633 s.
+
+## Part 3. The user's answers (2026-12-11)
+
+The user answered the questions file through the interviewing session (define-captain-chart-design) and
+gave the go-ahead to build them. The answers are in the questions file and in `decisions.md`. Kept as
+built: balance only with damage aloft (Q1), the thresholds (Q3), the overshoot lock (Q4), 0.8 of the
+time hove to (Q6), who decides (Q8), the master asking at once in a fight (Q11), only split sails
+shifted (Q12). The rudder's drag (Q2) is the first-command session's, after its close work, since it
+changes the speed keeper's tables; B4 waits on it.
+
+Agreed with the other sessions (2026-12-11): convoy-orders builds repairs by order, the men and the
+parties, and will pass a party factor into C3's function; this worktree builds the timing table and
+`pressing()`, which its escorts will use too. The coded captains' refit (C7) is convoy-orders' if it
+says it has started, otherwise this worktree's. Storm sails (C8) may land when ready; the first-command
+session regenerates every table after the rudder's drag anyway.
+
+### C1. Bending times by the crew (Q7)
+
+"Faster for good crews": a crack crew shifts a topsail in about 8 minutes, an average one in about 17.
+Bending gets its own scale for training, steeper than the ordinary sail work's (which makes a crack
+crew 1.4 times as quick): `2.125 ^ ((training − 0.5) / 0.5)`, so 17 minutes at 0.5, 8 at 1, about 29
+for a raw crew (0.15). The wind and the men lost (`crew.hands`) slow it as before.
+- **Test:** a topsail's whole shift for training 1, 0.5 and 0.15 in a moderate breeze, under way.
+
+### C2. Lockers by class and by trade (Q9)
+
+Fewer spares in the lugger and chasse-marée, none in the merchants.
+- `ShipClass.locker?: "few"` (left out of the sail-table fingerprint): a spare only of the sails no
+  larger than a third of her largest, so the lugger and chasse-marée have a spare jib, lug topsails and
+  mizzen lug, and none of the fore and main lugs (ESTIMATE: a privateer's or coaster's small locker).
+- A merchant (the convoy's role `merchant`) has an empty locker: `keepSpares` fills it with nothing the
+  first time it looks.
+- **Test:** `sparesOf` for each class; a merchant's split sail is not shifted.
+
+### C3. The rigging's times (Q15, S5)
+
+The research's times replace the flat ones in `rulings.ts`, in `src/orders/rig-work.ts`:
+`rigWorkSeconds(v, kind, windKn, factor = 1)`, kind `"brace"` (a brace or sheet rove anew, 5 to 10
+minutes), `"stay"` (a stay or shroud knotted to stand, 15 to 30, after its preventer) and
+`"preventer"` (a stopper or preventer clapped on, 2 to 5).
+- The crew's training places the time in its range: the low end at 1, the middle at 0.5, the high
+  end at 0. The wind slows it as all sail work. Hove to or under two knots it takes 0.8 of the time
+  (`STILL_FACTOR`). `factor` divides it (convoy-orders' parties).
+- The timer is fixed when the work starts, as now.
+- **Test:** each kind for each training; hove to; `repair()` uses it (a cut brace knotted in about
+  7½ minutes by an average crew).
+- **Risk:** braces stay fouled two and a half times as long, stays unknotted four times. The sham fight's
+  rulings and "unmanageable" can move; the golden change and any moved test are named on landing.
+
+### C4. Pressing, and the French bend in action by judgement (Q10)
+
+`src/orders/pressing.ts`, `pressing(world, v)`: some armed enemy (`armedEnemy`) is within her long
+guns' reach (`reachOf`) of `v` and either closing or within half that reach. Not pressing: out of
+gunshot, or opening the range and beyond half her reach.
+- Other ships at quarters bend a split sail when no enemy presses them (`keepSpares`); not at
+  quarters, at once as now.
+- **Test:** `pressing` across range and closing; the Circe bends out of gunshot at quarters and not
+  within it; the plan-review bound in the match seeds still holds.
+
+### C5. The spare topsails got up (Q13)
+
+"Get the spare topsails up": the spares of the topsails roused up from the sail room into the tops
+before action, so a topsail shifted later starts at unbending.
+- `ShipState.roused?: Record<string, true>`; bending skips the rouse step for a roused sail.
+- The order: OrderSpec `{kind: "spares-up"}`, DeckIntent `spares-up`, lexicon frame, fixtures, the
+  re-record queue (Jev verb `get_spares_up`, model kind `spares-up`), `WAITING_FOR_RERECORD`. Answered by
+  the first lieutenant. The work is a rouse for each topsail with a spare, by a party of hands off the
+  sail trimmers at quarters, otherwise the watch.
+- The first lieutenant offers it when the captain beats to quarters with an enemy in sight and a topsail
+  spare below (finding `spares-below`): "Shall I have the spare topsails got up, sir?"
+- **Test:** the order rouses them; a roused topsail is shifted the rouse time quicker; the offer on
+  beating to quarters, once.
+
+### C6. Hauling off to refit (Q14)
+
+The first lieutenant suggests it when the rig is badly cut and the enemy is not pressing.
+- `refitWanted(world, v)` in `pressing.ts`: the work to put her right (each mast's bends one after
+  another, the boatswain's knots one after another, the longest of them) is a quarter of an hour or more
+  under way. A split sail with no spare does not count.
+- Finding `refit-wanted` (the first lieutenant, harm, about the rigging): at quarters, an armed enemy in
+  sight, `refitWanted` and not `pressing`. "The rigging's badly cut, sir, and she isn't pressing us.
+  Shall we haul off and refit? About forty minutes hove to."
+- The order: OrderSpec `{kind: "refit"}`, Intent through the parser (DeckIntent `refit`, "haul off and
+  refit", "haul off to repair"; Jev verb `haul_off_refit`, model kind `refit`, queued). The master takes
+  the ship: he steers with the enemy astern, never closer to the wind than close-hauled, until out of
+  her long reach and a half, then heaves to; every split sail with a spare is bent at once (the hove-to
+  times apply when she lies to); when no work is left, "She's refitted, sir", and the order ends with her
+  hove to. Any helm, sail or course order ends it.
+- **Test:** the offer and its conditions; the order in a whole world: she opens the range, heaves to,
+  is refitted and says so.
+
+### C7. The coded captain refits (Q14)
+
+The opposing captain, with `refitWanted` and not `pressing`, hauls off out of gunshot and heaves to
+until the work is done, then resumes his plan. It sits in `captain-rules.ts` or `tactics.ts` (the
+convoy-orders session's area: built here only if it has not said it started).
+- **Test:** a Circe cut aloft with the Apollo far off refits and comes back; the match seeds' bounds.
+
+### C8. Storm sails (Q5)
+
+Storm staysails and a storm mizzen in the ships, a trysail and storm jib in the brig, each with sail
+plans for a gale.
+- New `SailSpec.storm?: true` sails, set on their own stays or gaff, never in a plan below force 8,
+  of heavy canvas (their rating stronger). Frigates: fore storm staysail, main storm staysail, storm
+  mizzen (on the mizzen in place of the spanker). The brig and gun-brig: storm jib (two thirds of the
+  jib), fore storm staysail, main trysail (in place of the boom mainsail).
+- Plans: "storm staysails" (close-reefed main topsail with the storm staysails and storm mizzen or
+  trysail), and "lying to" (the storm staysails and the storm mizzen or trysail alone). The master's
+  ladder for wind goes on to them in force 9 and above.
+- A storm sail and the sail it stands in for are not set together.
+- If they can be kept out of the sail-table fingerprint, as `chasers` and `lanes` are, no table
+  changes; otherwise the classes that get them are regenerated in one landing.
+- **Test:** the plans resolve; in force 10 the master sets them; she lies to under them with no spar
+  carried away where close-reefed topsails would.
+
+### C9. Docs
+
+Help (`sails`, and the new orders), the guide, the god view's notes (roused spares, the refit), the
+handoff entry, `decisions.md`, CLAUDE.md's line, and this plan's "As built".
+
+### Work order
+
+C1, C2, C3, C4 (land `pressing.ts` and tell convoy-orders), C5, C6, C7 (unless convoy-orders has
+started it), C8, C9. Land after each green step.

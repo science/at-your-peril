@@ -3,6 +3,29 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-11 (balance and spare sails: the user's answers)
+
+The user's answers to `docs/review/balance-and-spares-questions.md`, given through the interviewing
+session, with the go-ahead to build them (`balance-and-spares.md`, part 3).
+
+- **Kept as built:** balance only with damage aloft (Q1), the thresholds (Q3), the overshoot lock (Q4),
+  the master asking at once in a fight (Q11), only split sails shifted (Q12), who decides (Q8).
+- **The rudder is charged for the helm she carries** (Q2): drag growing with the angle and a stall. The
+  first-command session builds it after its close work, since every sail table is regenerated for it.
+- **Storm sails** (Q5): storm staysails and a storm mizzen in the ships, a trysail and storm jib in the
+  brig, with their own sail plans for a gale.
+- **Hove to stays 0.8 of the time** (Q6): the research's estimate, not twice as fast.
+- **Bending is faster for good crews** (Q7): a crack crew shifts a topsail in about 8 minutes, an average
+  one in about 17.
+- **French lockers** (Q9): fewer spares in the lugger and chasse-marée, none in the merchants.
+- **The French bend in action by their captain's judgement** (Q10): out of gunshot, or with the enemy not
+  pressing.
+- **"Get the spare topsails up"** (Q13), offered by the first lieutenant when clearing for action.
+- **Hauling off to refit** (Q14): the first lieutenant suggests it when the rig is badly cut and the enemy
+  is not pressing; the coded French captain does it too.
+- **The rigging's times from the research** (Q15): a stopper 2 to 5 minutes, a shroud or stay knotted 15
+  to 30, a brace rove anew 5 to 10, and the hove-to saving.
+
 ## 2026-12-11 (the convoy orders: the first command's second batch, the user's answers)
 
 The user's answers to questions 11 to 17, 19 and 21 of `docs/review/overnight-2026-12-11-questions.md`,
