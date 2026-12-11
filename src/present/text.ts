@@ -371,8 +371,8 @@ function eventWords(e: GameEvent, world: World): string | null {
     case "MerchantTakesCover": return `${d.name} is making for the ${d.escort}, sir, to get under her guns.`;
     case "MerchantAlarmSeen": return `Deck there! ${d.name} has a flag at her masthead, and she's fired a musket!`;
     case "MerchantEscaped": return `We've lost ${d.name}, sir: she's away into the fog.`;
-    case "MerchantStruck": return d.unowned ? null : `${d.name} has struck, sir! Lie by her, within a cable and the way off, and I'll send a boat to take possession.`;
-    case "PrizeTaken": return `${d.name} is ours, sir: the prize crew is aboard her.`;
+    case "MerchantStruck": return d.unowned ? null : `${d.name} has struck, sir! Send the cutter, and Mr Lisle will take possession of her.`;
+    case "PrizeTaken": return `${d.name} is ours, sir. Mr Lisle has put five men aboard her, and our colours fly over hers.`;
     case "FiredUnderFalseColours": return "We have fired under French colours, sir. It will be known; there's no undoing it.";
     case "ConvoyEnded": return null; // the session closes the day (cli/session.ts)
     case "GunsFiredOut": return `The ${d.side} guns are out of powder, sir: each has fired its last round.${Number(d.inOther) > 0 ? ` The ${d.other} guns have ${countWords(Number(d.inOther))} round${Number(d.inOther) === 1 ? "" : "s"} in them still.` : ""}`;
@@ -384,7 +384,7 @@ function eventWords(e: GameEvent, world: World): string | null {
       const g = d.groups as string[];
       return g.length > 1 ? `The ${g.slice(0, -1).join(", ")} and ${g[g.length - 1]} topsails are aback, sir.` : `The ${g[0]} topsail is aback, sir.`;
     }
-    case "BoatHeld": return `The tackles are overhauled, sir: we'll hook on the ${d.name} when the way is off her.`;
+    case "BoatHeld": return d.kind === "hoist-out" ? `The ${d.name} is swayed out ready, sir: we'll lower her when the way is off the ship.` : `The tackles are overhauled, sir: we'll hook on the ${d.name} when the way is off her.`;
     case "BoatAway": return `The ${d.name}'s away, sir.`;
     // What the ship sees (the-captains-view.md, model 3): a new sail hailed, a thing lost in fog and found again.
     case "Sighted": return d.by === "masthead" ? `Sail ho! ${cap(describeRelative(Number(d.rel)))}.` : `A sail, sir, ${describeRelative(Number(d.rel))}.`;

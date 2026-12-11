@@ -42,6 +42,8 @@ export const THRESHOLDS = {
 const NEGATION = /\b(?:don't|do not|not|never|nor|mustn't|shan't|won't)\b/;
 /** The words of a warning shot, read from the clause while it has no Jev verb of its own (the-convoy-and-the-summons.md, 3). */
 const WARNING_WORDS = /\bwarning (?:shot|gun)\b|\bacross (?:\S+ )*bows\b|\bshot ahead of\b/;
+/** The words of taking possession by boat, read while it has no Jev verb of its own (the-convoy-and-the-summons.md, 5). */
+const POSSESS_WORDS = /\bpossession\b|\bprize\b/;
 
 export type JevOutcome =
   | { status: "exact"; intent: Intent }
@@ -355,7 +357,12 @@ function deckValues(verb: Verb, clause: string, ctx: ParseContext, ok: (i: Inten
     case "muster_boarders": return ok({ kind: "boarders", what: "muster" });
     case "hoist_out_boat": return ok({ kind: "hoist", way: "out", boat });
     case "hoist_in_boat": return ok({ kind: "hoist", way: "in", boat });
-    case "send_boat_away": return ok({ kind: "boat", what: "away", boat });
+    case "send_boat_away": {
+      // Taking possession has no verb of its own until the re-record (rerecord-queue.md): named by the words, the vessel is kept.
+      if (!POSSESS_WORDS.test(clause)) return ok({ kind: "boat", what: "away", boat });
+      const target = vessel();
+      return ok(target ? { kind: "boat", what: "possess", boat, vessel: target } : { kind: "boat", what: "possess", boat });
+    }
     case "recall_boat": return ok({ kind: "boat", what: "recall", boat });
     case "answer_signal": return ok({ kind: "signal", what: "answer" });
     case "ask_repeat": return ok({ kind: "signal", what: "repeat" });

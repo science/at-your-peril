@@ -12,7 +12,7 @@
  * - Stove against the side, she is lost for the day: hoisting out, no vessel ever appears;
  *   hoisting in, the vessel is gone.
  */
-import { boatOfficerOf } from "./boat-officer.ts";
+import { boatOfficerOf, possess } from "./boat-officer.ts";
 import { norm180 } from "../core/angles.ts";
 import { toKnots } from "../core/units.ts";
 import { boatWorkInHand, startHoistIn, startHoistOut, stepBoats, type BoatAnswer, type BoatEvent, type BoatWorkKind } from "../crew/boats.ts";
@@ -147,7 +147,9 @@ export function stepBoatWork(world: World): GameEvent[] {
   if (!work) return [];
   const kind: BoatWorkKind = work.kind, t = world.t;
   const raw = stepBoats(me.boats, { windKn: windKn(world), wayKn: toKnots(me.ship.u), crew: me.ship.crew }, DT, world.rng);
-  return raw.map((e: BoatEvent): GameEvent => {
+  // Hoisted out to take possession of a struck vessel (the-convoy-and-the-summons.md, 5): manned, she goes to her.
+  const send = me.boats.sendTo;
+  const out = raw.map((e: BoatEvent): GameEvent => {
     const data = { boat: e.boat, name: boatName(me.cls, e.boat), kind };
     switch (e.type) {
       case "BoatStage": return { t, type: "BoatStage", significance: 0, data: { ...data, stage: e.stage } };
@@ -166,6 +168,12 @@ export function stepBoatWork(world: World): GameEvent[] {
       case "BoatHeld": return { t, type: "BoatHeld", significance: 2, data: { ...data, wayKn: Math.abs(toKnots(me.ship.u)) } };
     }
   });
+  if (send && raw.some((e) => e.type === "BoatStove" && e.boat === send.boat)) me.boats.sendTo = null;
+  if (send && raw.some((e) => e.type === "BoatManned" && e.boat === send.boat)) {
+    me.boats.sendTo = null;
+    possess(world, send.vessel, send.boat);
+  }
+  return out;
 }
 
 const STAGE_WORDS: Record<string, string> = {

@@ -13,10 +13,10 @@ import { boardersAway, castOff, grapple, type DeckAnswer } from "../orders/grapn
 import type { World } from "../orders/world.ts";
 import type { DeckIntent } from "../orders/directive.ts";
 import { atQuarters, beatRetreat, beatToQuarters, clearedForAction, clearingLeft, type QuartersAnswer } from "../orders/quarters.ts";
-import { askAback, askHookOn, offerOwnColours, offerRecall, offerRoundTo, offerQuarters, offerQuartersToFire, offerRunOut, wayAtRecall } from "../orders/officers.ts";
+import { askAback, askHookOn, offerColoursToTakeHer, offerOwnColours, offerRecall, offerRoundTo, offerQuarters, offerQuartersToFire, offerRunOut, wayAtRecall } from "../orders/officers.ts";
 import { OWN_BOAT } from "../orders/compile.ts";
 import { boatAlongside, boatInPlace, boatName, hoistIn, hoistOut, type HoistAnswer } from "../orders/boats.ts";
-import { awayBoat, officerOf, recallBoat } from "../orders/boat-officer.ts";
+import { awayBoat, officerOf, possess, recallBoat } from "../orders/boat-officer.ts";
 import { answerOrder, askRepeat } from "../orders/signals.ts";
 import { castLoose, gunsOf, loadWith, reloadFresh, runOut, secureGuns, type GunsAnswer } from "../orders/guns.ts";
 import { aimAt, ceaseFiring, fireAsTheyBear, fireBroadside, fireWarningShot, gunTarget, setGunTarget, type FireAnswer } from "../orders/firing.ts";
@@ -180,10 +180,56 @@ function hoistAnswer(world: World, way: "out" | "in", id: string): string[] {
   return [`${aye} ${danger}, sir: she may be stove against the side ${when}.`];
 }
 
+/** The struck vessels not yet taken: prizes for the boat. */
+const struckPrizes = (world: World) => (world.convoy?.vessels ?? []).filter((x) => x.state === "struck").map((x) => world.ships.find((v) => v.id === x.id)!).filter(Boolean);
+
+/**
+ * "Send the cutter to take possession of the Marie-Jeanne" (the-convoy-and-the-summons.md, 5). The first
+ * lieutenant sends the cutter as she lies: hoisted out first if she is on the booms, away from her boat
+ * rope, or by signal if she lies by a prize already. Only a struck vessel, and only under our own colours.
+ */
+function possessAnswer(world: World, id: string, vessel?: string): string[] {
+  const me = ours(world), name = boatName(me.cls, id), Name = capital(name);
+  const struck = struckPrizes(world);
+  const her = vessel ? world.ships.find((v) => v.id === vessel) : struck.length === 1 ? struck[0] : undefined;
+  if (!her) return [struck.length ? `Which of them, sir? Name her, and Mr Lisle will take the ${name} to her.` : "There's no vessel struck to us, sir."];
+  const cv = world.convoy?.vessels.find((x) => x.id === her.id), hers = her.ship.name;
+  if (cv?.state === "taken") return [`${hers} is ours already, sir.`];
+  if (!cv || cv.state !== "struck") return [`${hers} has not struck, sir. A boat cannot catch a vessel under sail.`];
+  // Our colours first: she struck to a King's ship, and is taken under the King's colours.
+  if (colours(me) !== nationOf(me) && offerColoursToTakeHer(world, hers, { how: "possess", target: her.id, boat: id })) return [inquiryWords(world.officers.inquiry!, world)];
+  const b = me.boats.boats[id];
+  if (b?.stage === "stowed" && !me.boats.work) {
+    // Sent for a prize she is lowered only when the way is off the ship, so that she is not stove (the plan, section 5).
+    const r = hoistOut(world, id);
+    if (!r.ok) return hoistAnswer(world, "out", id);
+    me.boats.work!.hookOn = "way-off";
+    me.boats.sendTo = { boat: id, vessel: her.id };
+    const wayKn = Math.abs(toKnots(me.ship.u)), wait = wayKn > SAFE_WAY ? ` We've ${knotsWords(wayKn)} of way on, sir: I'll lower her when it is off the ship.` : "";
+    return [`Hoist out the ${name}, aye aye, sir. She'll be in the water and manned in ${minutesWords(r.seconds)}, and Mr Lisle will take her to ${hers}.${wait}`];
+  }
+  const r = possess(world, her.id, id);
+  if (r.ok) return [r.how === "away" ? `Away the ${name}, aye aye, sir. Mr Lisle will take possession of ${hers}.` : `Signal the ${name} to take possession of ${hers}, aye aye, sir: her pendant over eight-nought, at the main.`];
+  const prize = officerOf(world, id)?.prize, going = prize ? world.ships.find((v) => v.id === prize)?.ship.name : undefined;
+  switch (r.why) {
+    case "not afloat": return [`The ${name}'s on the booms, sir.`];
+    case "in hand": return ["The hands are at the tackles, sir."];
+    case "stove": return [`The ${name}'s stove, sir: she'll not swim again today.`];
+    case "hauling in": return [`The ${name}'s not alongside yet, sir: they're hauling her in.`];
+    case "on her way": return [`${Name}'s on her way to ${going ?? "her"}, sir.`];
+    case "no men": return [`${Name} has put both her prize crews aboard, sir. Recall her, and she can take more men.`];
+    case "returning": return [`${Name}'s on her way back to us, sir.`];
+    case "hoisted": return [`The signal is flying, sir: the ${name} has not answered it yet.`];
+    case "away": return [`${Name}'s away on other work, sir.`];
+  }
+}
+
 /** The answer to "away the cutter" or "recall the cutter". */
-function boatAnswer(world: World, what: "away" | "recall", id: string): string[] {
+function boatAnswer(world: World, what: "away" | "recall" | "possess", id: string, vessel?: string): string[] {
   const name = boatName(ours(world).cls, id);
   const makingSail = officerOf(world, id)?.duty === "making-sail";
+  // In a level with prizes to take she goes only to a vessel named (the user's UAT, 2026-12-10).
+  if (what === "possess" || (what === "away" && world.convoy)) return possessAnswer(world, id, vessel);
   if (what === "away") {
     const r = awayBoat(world, id);
     if (r.ok) return [`Away the ${name}, aye aye, sir. She'll make sail and stand away on her course.`];
@@ -380,7 +426,7 @@ function deckAnswer(world: World, order: DeckIntent): string[] {
   if (order.kind === "quarters") return quartersAnswer(world, order.beat === "to" ? beatToQuarters(world) : beatRetreat(world), order.quietly);
   if (order.kind === "cast-off") return answer(castOff(world), "Cast off, aye aye, sir. Let go the grapnels.", CAST_OFF_SAYS);
   if (order.kind === "hoist") return hoistAnswer(world, order.way, order.boat);
-  if (order.kind === "boat") return boatAnswer(world, order.what, order.boat);
+  if (order.kind === "boat") return boatAnswer(world, order.what, order.boat, order.vessel);
   if (order.kind === "signal") {
     if (order.what === "answer") return answer(answerOrder(world), "Answer it, aye aye, sir: the answering pendant, at the mizzen.", ANSWER_SAYS);
     return answer(askRepeat(world), "Ask her to repeat it, aye aye, sir: the interrogative, at the mizzen.", REPEAT_SAYS);

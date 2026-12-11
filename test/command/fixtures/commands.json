@@ -3344,6 +3344,59 @@
       "model": []
     },
     {
+      "id": "possess-hoy",
+      "section": "deck",
+      "status": "active",
+      "canonical": "send the cutter to take possession of the hoy",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "boat",
+          "what": "possess",
+          "boat": "first-cutter",
+          "vessel": "hoy"
+        }
+      },
+      "lexicon": [
+        "send the cutter to take possession of the hoy",
+        "send a boat to take possession of the hoy",
+        "take possession of the hoy",
+        "send the boat to take the hoy",
+        "signal the cutter to take the hoy",
+        "signal the cutter to take possession of the hoy",
+        "put a prize crew aboard the hoy",
+        "away the cutter to take possession of the hoy",
+        "send the cutter away to board the hoy"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "possess",
+      "section": "deck",
+      "status": "active",
+      "canonical": "take possession of her",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "boat",
+          "what": "possess",
+          "boat": "first-cutter"
+        }
+      },
+      "lexicon": [
+        "take possession of her",
+        "take possession",
+        "send the cutter to take possession of her",
+        "send a boat to take possession",
+        "put a prize crew aboard her",
+        "send the cutter to take her",
+        "send a boat to take possession of her"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
       "id": "aim-hull",
       "section": "deck",
       "status": "active",

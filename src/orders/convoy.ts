@@ -14,8 +14,8 @@
  * sloop under French colours when she is nearer (MM2, MM3); sees through her by his character and his
  * own dice (merchant-master.ts, MM4); gives the alarm, then strikes under her guns (within STRIKE_RANGE,
  * run out and bearing) or runs for the fog, weighing each shot of hers that falls near him by the
- * research's odds. A struck merchant with the sloop within POSSESSION for POSSESSION_TIME is taken:
- * possession by boat is stood in by the sloop lying by her.
+ * research's odds. A struck vessel is taken when the sloop's boat comes alongside her and puts a prize
+ * crew aboard, under the sloop's own colours (the-convoy-and-the-summons.md, 5; boat-officer.ts, `possess`).
  */
 import { bearingTo, rangeTo } from "../core/relative.ts";
 import { Rng } from "../core/rng.ts";
@@ -40,10 +40,6 @@ export const SEEN_THROUGH_NONE = 1 * NAUTICAL_MILE; // with no colours shown, a 
 export const COME_TO = 2.5 * NAUTICAL_MILE; // a merchant taking her for a friend closes her for news and protection
 export const STRIKE_RANGE = 2 * CABLE;
 export const ACROSS_BOWS = 1.5 * CABLE;
-export const POSSESSION = 1 * CABLE;
-export const POSSESSION_TIME = 60; // s lying by her: the boat away and five men aboard (stood in)
-/** The boat is not lowered with more way on the sloop than this (m/s): the same allowance as hoisting out (crew/boats.ts, SAFE_WAY is the cutter's). */
-export const POSSESSION_WAY = 2 * KNOT;
 export const ESCAPED = 9 * NAUTICAL_MILE; // beyond sight, among the fog banks
 export const LOOK_EVERY = 10; // s
 /** Musket shot: a hit inside it is point blank (about two hundred yards). */
@@ -390,6 +386,15 @@ export function stepConvoy(w: World, events: readonly GameEvent[]): GameEvent[] 
     c.firedUnderFalseColours = true;
     out.push(ev(w, "FiredUnderFalseColours", 3, {}));
   }
+  // The boat alongside a struck vessel with a prize crew: she is ours, under our colours over hers.
+  for (const e of events) {
+    if (e.type !== "PrizeBoarded") continue;
+    const cv = c.vessels.find((x) => x.id === e.data?.vessel), v = cv && vesselOf(w, cv.id);
+    if (!cv || !v || cv.state !== "struck" || !underOurColours(w)) continue;
+    cv.state = "taken";
+    showColours(v, nationOf(us));
+    out.push(ev(w, "PrizeTaken", 2, { vessel: v.id, name: v.ship.name, boat: e.data?.boat }));
+  }
   // Shot of ours that fell close by a merchant, or struck her.
   const ourShot = (e: GameEvent) => (e.data?.by ?? us.id) === us.id;
   const hits = (v: Vessel) => events.filter((e) => e.type === "ShotStruck" && e.data?.target === v.id && ourShot(e)).length;
@@ -477,15 +482,6 @@ export function stepConvoy(w: World, events: readonly GameEvent[]): GameEvent[] 
           cv.state = "escaped";
           out.push(ev(w, "MerchantEscaped", 1, { vessel: v.id, name: v.ship.name }));
         } else issueOrder(w, { kind: "steer", heading: Math.round(bearingTo(v.ship, c.fog)) }, v);
-        break;
-      case "struck":
-        if (range <= POSSESSION && Math.abs(us.ship.u) <= POSSESSION_WAY && underOurColours(w)) {
-          cv.byUsSince ??= w.t;
-          if (w.t - cv.byUsSince >= POSSESSION_TIME) {
-            cv.state = "taken";
-            out.push(ev(w, "PrizeTaken", 2, { vessel: v.id, name: v.ship.name }));
-          }
-        } else cv.byUsSince = null;
         break;
       default:
         break;

@@ -51,7 +51,11 @@ export function boatOfficerOf(v: Vessel | undefined | null): BoatOfficer | null 
   return c?.kind === "boat" ? c : null;
 }
 
-export type BoatDuty = "making-sail" | "leading" | "lying-to" | "returning";
+/**
+ * "possessing": going to a struck vessel to take possession of her; "lying-by": lying to beside a prize,
+ * waiting for the ship's signal (the-convoy-and-the-summons.md, 5).
+ */
+export type BoatDuty = "making-sail" | "leading" | "lying-to" | "returning" | "possessing" | "lying-by";
 
 export interface BoatOfficer {
   /** His kind of commander (orders/commander.ts). */
@@ -98,9 +102,28 @@ export interface BoatOfficer {
   asked?: { serial: number; lookAt: number; done?: boolean };
   /** The leg whose signal he has made again at the ship's asking: once for each turn. */
   repeatedLeg?: number;
+  /** The vessel he is going to take possession of, or lies by having taken her. */
+  prize?: string;
+  /** Prize crews of five still in the boat (PRIZE_CREWS when she goes away to take one). */
+  crews?: number;
+  /** The ship's signal to take another vessel, as he has seen it flying: its serial, and when he will have read it (s). */
+  told?: { serial: number; lookAt: number };
   /** What he has to report at the next step. */
   say: Said[];
 }
+
+/** The boat's crew of ten makes two prize crews of five (the-first-command.md, "The boat"). */
+export const PRIZE_CREWS = 2;
+/** Prize crews go aboard within this of her side's point (m): the boat is alongside. */
+const ALONGSIDE_PRIZE = 15;
+/** Within this of that point he lets fly his sheets to come alongside slowly (m). */
+const SLOW_FOR_PRIZE = 60;
+/** Within SLOW_FOR_PRIZE he lets fly while his way is more than this (m/s). */
+const PRIZE_WAY = 1.2;
+/** He comes alongside her lee side this far out from it (m). */
+const PRIZE_GAP = 4;
+
+export type PossessAnswer = { ok: true; how: "away" | "signal" } | { ok: false; why: "not afloat" | "in hand" | "stove" | "away" | "hauling in" | "on her way" | "no men" | "returning" | "hoisted" };
 
 /** A report for the captain, to be stamped with the time of the step it is made in. */
 export type Said = Omit<GameEvent, "t">;
@@ -265,7 +288,12 @@ export function planFor(windKn: number, now?: string): string {
  * never tacks, for a boat that tacks on her course comes back across the bows of the ship following her.
  */
 function steerLeg(boat: Vessel, o: BoatOfficer, env: Env): void {
-  const to = bearingTo(boat.ship, o.course[o.leg]!);
+  steerFor(boat, o.course[o.leg]!, env);
+}
+
+/** Steer for a point: straight for it if she will lie it, else close-hauled on the tack she is on. */
+function steerFor(boat: Vessel, point: Pt, env: Env): void {
+  const to = bearingTo(boat.ship, point);
   const off = norm180(env.wind.dir - to), close = boat.crew.weatherliness.closeHauledTwa;
   const side = norm180(env.wind.dir - boat.ship.heading) >= 0 ? 1 : -1;
   boat.crew.route = null;
@@ -354,6 +382,63 @@ export function awayBoat(world: World, id: string = FIRST_CUTTER, course?: Pt[])
 }
 
 /**
+ * "Send the cutter to take possession of her" (the-convoy-and-the-summons.md, 5). On her boat rope she
+ * makes sail and goes to the vessel named, and nowhere else. Lying by a prize she has taken, the ship
+ * hoists "take possession of the vessel indicated" (her pendant over 80), and her officer goes when he
+ * has read it. Whether the vessel has struck is not his to know: alongside one that has not, nothing is taken.
+ */
+export function possess(world: World, prize: string, id: string = FIRST_CUTTER): PossessAnswer {
+  const boat = boatVessel(world, id), o = boatOfficerOf(boat);
+  if (o) {
+    if (o.duty === "returning") return { ok: false, why: "returning" };
+    if (o.prize !== undefined && (o.crews ?? 0) <= 0) return { ok: false, why: "no men" };
+    if (o.duty !== "lying-by") return { ok: false, why: o.duty === "possessing" || o.duty === "making-sail" ? "on her way" : "away" };
+    if (hoistsOf(ours(world)).some((h) => (h.kind === "possess" || h.kind === "recall") && h.down === undefined)) return { ok: false, why: "hoisted" };
+    makeHoist(world, ours(world), { kind: "possess", indicated: prize, dice: boat! });
+    return { ok: true, how: "signal" };
+  }
+  const r = awayBoat(world, id);
+  if (!r.ok) return r;
+  const n = boatVessel(world, id)!.officer as BoatOfficer;
+  n.prize = prize;
+  n.crews = PRIZE_CREWS;
+  return { ok: true, how: "away" };
+}
+
+/** The point beside her lee side that he comes alongside at. */
+function prizeSide(world: World, her: Vessel, boat: Vessel): Pt {
+  const lee = norm180(world.wind.meanDir - her.ship.heading) >= 0 ? -1 : 1; // the wind on her starboard side: her lee is to larboard
+  return bodyToWorld(her.ship, 0, lee * (her.cls.hull.beam / 2 + boat.cls.hull.beam / 2 + PRIZE_GAP));
+}
+
+/** Going to his prize: steer for her lee side, letting fly as he closes; alongside, five men go aboard her. */
+function goToPrize(world: World, boat: Vessel, o: BoatOfficer, env: Env, said: Said[]): void {
+  const her = world.ships.find((v) => v.id === o.prize);
+  if (!her) { lieBy(world, boat, o); return; }
+  const at = prizeSide(world, her, boat), off = Math.hypot(boat.ship.x - at.x, boat.ship.y - at.y);
+  if (off <= ALONGSIDE_PRIZE) {
+    o.crews = Math.max(0, (o.crews ?? PRIZE_CREWS) - 1);
+    said.push({ type: "PrizeBoarded", significance: 0, data: { ...named(world, boat.id), vessel: her.id } });
+    lieBy(world, boat, o);
+    return;
+  }
+  // The pilot beats up to her if she lies to windward (a boat's legs in working up are reaches, and never need it).
+  boat.crew.route = null;
+  if (!boat.crew.manoeuvre) navigateTo(boat.crew, boat.ship, env, at, LANE, boat.cls);
+  // Closing her he lets fly to check his way, and hauls aft again if she loses it (to windward of her she would stop short).
+  sheets(boat, off < SLOW_FOR_PRIZE && boat.ship.u > PRIZE_WAY);
+}
+
+/** He lowers his sails and lies by her, his crew holding the boat with the oars. */
+function lieBy(world: World, boat: Vessel, o: BoatOfficer): void {
+  o.duty = "lying-by";
+  o.since = world.t;
+  boat.crew.route = null;
+  for (const g of TRIM_GROUPS) boat.ship.trim[g].mode = "auto";
+  setSail(world, boat, "bare poles");
+}
+
+/**
  * "Recall the cutter". On her boat rope she is hailed: her sails come down and she lies as she lay. Away,
  * the recall is hoisted (the cutter's pendant over the weft), and she obeys it when her officer sees it.
  */
@@ -406,7 +491,7 @@ function obeyRecall(world: World, boat: Vessel, o: BoatOfficer, recall: Hoist | 
   delete o.reached;
   delete o.recall;
   if (inReachOfALine(world, boat)) { takeLine(world, boat); return; }
-  if (o.duty === "lying-to") setSail(world, boat, o.plan);
+  if (o.duty === "lying-to" || o.duty === "lying-by") setSail(world, boat, o.plan);
   o.duty = "returning";
   o.since = world.t;
   o.clear = true;
@@ -459,7 +544,7 @@ export function commandBoat(world: World, boat: Vessel, env: Env): Said[] {
   if (!o) return [];
   const said = o.say.splice(0);
   const me = ours(world);
-  if (o.duty !== "lying-to") {
+  if (o.duty !== "lying-to" && o.duty !== "lying-by") {
     const plan = planFor(windKn(world), o.plan);
     if (plan !== o.plan) {
       o.plan = plan;
@@ -472,11 +557,12 @@ export function commandBoat(world: World, boat: Vessel, env: Env): Said[] {
     else if (boat.cls.presets[o.plan]!.every((e) => isSet(boat.ship.sails[e.sail]!))) {
       const lee = Math.sign(rope.y) || 1; // the side of the ship she lies on; the wind is on the other
       me.boatRope = null;
-      o.duty = "leading";
+      o.duty = o.prize ? "possessing" : "leading";
       o.since = world.t;
       o.sheer = me.ship.heading + lee * SHEER;
       o.from = { x: boat.ship.x, y: boat.ship.y };
-      o.course = o.given ?? layCourse(rngOf(world, boat), o.from, world.wind.meanDir, lee > 0 ? -1 : 1);
+      // Sent to a prize she has no course of turning points: she goes to the vessel named (the user's UAT, 2026-12-10).
+      if (!o.prize) o.course = o.given ?? layCourse(rngOf(world, boat), o.from, world.wind.meanDir, lee > 0 ? -1 : 1);
       said.push({ type: "BoatAway", significance: 1, data: named(world, boat.id) });
     }
   }
@@ -486,6 +572,29 @@ export function commandBoat(world: World, boat: Vessel, env: Env): Said[] {
       else o.clear = true;
     } else lead(world, boat, o, env, said);
   }
+  if (o.duty === "possessing") {
+    if (!o.clear) {
+      if (Math.hypot(boat.ship.x - me.ship.x, boat.ship.y - me.ship.y) < CLEAR) keep(boat.crew, { kind: "course", heading: o.sheer });
+      else o.clear = true;
+    } else goToPrize(world, boat, o, env, said);
+  }
+  // Lying by a prize: the ship's signal to take another, seen and read as the recall is; he answers it and goes.
+  if (o.duty === "lying-by") {
+    const told = hoistsFlying(me, world.t).find((h) => h.kind === "possess");
+    if (!told) delete o.told;
+    else if (o.told?.serial !== told.serial) {
+      const dice = rngOf(world, boat);
+      if (inSight(world, me, boat)) o.told = { serial: told.serial, lookAt: world.t + Math.round(dice.range(NOTICE_TIME[0], NOTICE_TIME[1])) + Math.round(dice.range(READ_TIME[0], READ_TIME[1])) };
+    } else if (world.t >= o.told.lookAt && legible(world, me, boat, GLASS).ok) {
+      makeHoist(world, boat, { kind: "answer", answers: told });
+      o.prize = told.indicated;
+      o.duty = "possessing";
+      o.since = world.t;
+      delete o.told;
+      setSail(world, boat, o.plan);
+      said.push({ type: "BoatTakesSignal", significance: 1, data: { ...named(world, boat.id), vessel: told.indicated, prize: world.ships.find((v) => v.id === told.indicated)?.ship.name } });
+    }
+  }
   // A signal carried out comes down a little after its preparative. ("My course is completed" flies until answered.)
   for (const h of hoistsOf(boat)) {
     if (h.kind !== "signal" || h.down !== undefined || h.executed === undefined || world.t - h.executed < SIGNAL_DOWN_AFTER) continue;
@@ -493,7 +602,7 @@ export function commandBoat(world: World, boat: Vessel, env: Env): Said[] {
   }
   // The recall. He sees a hoist at the ship's masthead some seconds after it flies, if she is near enough for
   // her flags to be noticed by eye; then he puts his glass on it, and obeys it once he can read it from where he is.
-  if (o.duty === "leading" || o.duty === "lying-to") {
+  if (o.duty === "leading" || o.duty === "lying-to" || o.duty === "possessing" || o.duty === "lying-by") {
     const recall = hoistsFlying(me, world.t).find((h) => h.kind === "recall");
     if (!recall) delete o.recall;
     else if (o.recall?.serial !== recall.serial) {
@@ -521,7 +630,7 @@ export function commandBoat(world: World, boat: Vessel, env: Env): Said[] {
   // Lying to, her crew hold her with the oars: what way the wind gives her along her keel is taken off, and
   // she only drifts to leeward. (Under bare poles alone she drives astern at a knot, down her own wake and
   // onto a ship following her.) Boats are not yet rowed anywhere: this is all the oars do.
-  if (o.duty === "lying-to") boat.ship.u *= Math.exp(-DT / OARS_HOLD);
+  if (o.duty === "lying-to" || o.duty === "lying-by") boat.ship.u *= Math.exp(-DT / OARS_HOLD);
   if (o.duty === "returning") said.push(...comeAlongside(world, boat, o, env));
   return said;
 }

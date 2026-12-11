@@ -948,12 +948,12 @@ What the French make of you (help colours for the orders):
     east-north-east; she leaves the brig for the fog when an escort strikes.
 
 Prizes: a shot near a merchant may make her strike: a timid master at once, an ordinary one at
-one in two, a stubborn one only when hit; a broadside about her always. Struck, she is yours
-once you lie by her within a cable, the way off, for a minute (the boat is not yet drawn), under
-your own colours: she struck to a King's ship. Under French colours the first lieutenant says so
-and offers to hoist ours. An escort strikes when she is ruled beaten, as in the sham fight: your
-guns cease firing on her, she lies to, and she is taken as a merchant is.
+one in two, a stubborn one only when hit; a broadside about her always. An escort strikes when
+ruled beaten, as in the sham fight. Struck, she is yours when your cutter puts five men aboard
+her, under your own colours (under French ones he offers to hoist ours). The cutter is lowered
+only once the way is off you; she then lies by her prize until you signal her to the next.
 
+  send the cutter to take possession of the Marie-Jeanne   (or take possession of her)
   fire at the Vigilante as they bear      names the vessel the guns are laid on
   status                                  the colours, the prizes, the daylight left
 

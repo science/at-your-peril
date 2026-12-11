@@ -11,7 +11,7 @@ import { gunTarget, setGunTarget } from "../../src/orders/firing.ts";
 import { ensureGuns } from "../../src/orders/guns.ts";
 import { colours, showColours } from "../../src/orders/colours.ts";
 import {
-  COLOURS_READ, convoyCount, LOOK_EVERY, parMet, POSSESSION, POSSESSION_TIME, SEEN_THROUGH, SEEN_THROUGH_MERCHANT, STRIKE_RANGE, stepConvoy,
+  COLOURS_READ, convoyCount, LOOK_EVERY, parMet, SEEN_THROUGH, SEEN_THROUGH_MERCHANT, STRIKE_RANGE, stepConvoy,
 } from "../../src/orders/convoy.ts";
 import { ours, stepWorld, type Vessel, type World } from "../../src/orders/world.ts";
 import type { GameEvent } from "../../src/orders/types.ts";
@@ -40,6 +40,9 @@ const abeam = (w: World, id: string, m: number) => place(w, id, ours(w).ship.hea
 /** Every gun of the sloop run out. */
 const runOutAll = (w: World) => { for (const g of Object.values(ensureGuns(ours(w)).state)) { g.stage = "run-out"; g.want = "run-out"; } };
 /** A merchant struck to the sloop under our colours: found out abeam within two cables, under our guns run out. */
+/** Our boat's report that she has put a prize crew aboard the vessel (boat-officer.ts). */
+const boarded = (vessel: string): GameEvent => ({ t: 0, type: "PrizeBoarded", significance: 0, data: { boat: "first-cutter", vessel } });
+
 function struckToUs(w: World, id: string): void {
   showColours(ours(w), "own");
   runOutAll(w);
@@ -199,20 +202,12 @@ describe("the merchants", () => {
     expect(out.find((e) => e.type === "MerchantStruck")?.data?.why).toBe("fired on");
   });
 
-  it("struck, she is taken once the sloop has lain by her within a cable, the way off, for a minute", () => {
+  it("struck, she is taken when our boat comes alongside her with a prize crew (the-convoy-and-the-summons.md, 5), and our colours go up over hers", () => {
     const w = createFirstCommand(1);
     struckToUs(w, "marie-jeanne");
-    place(w, "marie-jeanne", 20, POSSESSION - 20);
-    ours(w).ship.u = 3 * KNOT; // too much way on to send a boat
-    look(w);
-    w.t += POSSESSION_TIME;
-    look(w);
-    expect(cv(w, "marie-jeanne").state).toBe("struck");
-    ours(w).ship.u = 0.5 * KNOT;
-    look(w);
-    w.t += POSSESSION_TIME;
-    const out = look(w);
+    const out = stepConvoy(w, [boarded("marie-jeanne")]);
     expect(cv(w, "marie-jeanne").state).toBe("taken");
+    expect(colours(vessel(w, "marie-jeanne"))).toBe("british");
     expect(types(out)).toContain("PrizeTaken");
     expect(convoyCount(w).taken).toBe(1);
   });
@@ -221,20 +216,21 @@ describe("the merchants", () => {
     const w = createFirstCommand(1);
     struckToUs(w, "marie-jeanne");
     expect(cv(w, "marie-jeanne").state).toBe("struck");
-    place(w, "marie-jeanne", 20, POSSESSION - 20);
-    ours(w).ship.u = 0;
     for (const flying of ["french", "none"] as const) {
       showColours(ours(w), flying);
-      look(w);
-      w.t += POSSESSION_TIME;
-      look(w);
+      stepConvoy(w, [boarded("marie-jeanne")]);
       expect(cv(w, "marie-jeanne").state, flying).toBe("struck");
     }
     showColours(ours(w), "own");
-    look(w);
-    w.t += POSSESSION_TIME;
-    look(w);
+    stepConvoy(w, [boarded("marie-jeanne")]);
     expect(cv(w, "marie-jeanne").state).toBe("taken");
+  });
+
+  it("a boat alongside a vessel that has not struck takes nothing", () => {
+    const w = createFirstCommand(1);
+    showColours(ours(w), "own");
+    stepConvoy(w, [boarded("deux-freres")]);
+    expect(cv(w, "deux-freres").state).not.toBe("taken");
   });
 
   it("a merchant striking to us under French colours: the first lieutenant asks to hoist our own before we take her", () => {
@@ -274,19 +270,15 @@ describe("an escort beaten", () => {
     expect(gunTarget(w)).toBeNull();
   });
 
-  it("struck, she lies to under bare poles, and is a prize once the sloop has lain by her for a minute", () => {
+  it("struck, she lies to under bare poles, and is a prize once our boat has put a prize crew aboard her", () => {
     const w = createFirstCommand(1);
     const v = vessel(w, "furet");
     v.rulings = { ...(v.rulings ?? {}), beaten: { t: 0, why: "men" } } as Vessel["rulings"];
     stepConvoy(w, []);
     expect(cv(w, "furet").state).toBe("struck");
     expect(v.sailOrder?.spec).toMatchObject({ kind: "make-sail", preset: "bare poles" });
-    place(w, "furet", 90, POSSESSION - 20);
-    ours(w).ship.u = 0;
     showColours(ours(w), "own");
-    look(w);
-    w.t += POSSESSION_TIME;
-    const out = look(w);
+    const out = stepConvoy(w, [boarded("furet")]);
     expect(cv(w, "furet").state).toBe("taken");
     expect(types(out)).toContain("PrizeTaken");
     expect(firstCommandReport(w).join("\n")).toContain("Furet, was taken possession of");

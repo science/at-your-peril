@@ -226,6 +226,27 @@ function readTarget(name: string, ctx: ParseContext): string | "her" | null {
   return parseMark(name, ctx) ?? watchNames(ctx)[name] ?? null;
 }
 
+/** The boat named in a possession order: her name, or "a boat", "the boat", "her" for the cutter. */
+const POSSESS_BOATS: Record<string, string> = { ...BOAT_WORDS, boat: "first-cutter", "a boat": "first-cutter", "your boat": "first-cutter", her: "first-cutter" };
+const POSSESS_BOAT = Object.keys(POSSESS_BOATS).sort((a, b) => b.length - a.length).join("|");
+const TAKE_HER = "(?:take possession of|go and take possession of|take|board|put (?:a )?prize crew (?:aboard|into|in|on board))";
+
+/**
+ * Taking possession by boat (the-convoy-and-the-summons.md, 5): "send the cutter to take possession of
+ * the hoy", "take possession of her", "put a prize crew aboard the hoy", "signal the cutter to take the
+ * hoy". Sent away or signalled, the order is the same: the first lieutenant knows where the boat is.
+ */
+function readPossess(said: string, ctx: ParseContext): DeckIntent | null {
+  let boat = "first-cutter", rest: string | null = null, m: RegExpExecArray | null;
+  if ((m = new RegExp(`^(?:send|away|signal|order|tell) (${POSSESS_BOAT})(?: away)? to ${TAKE_HER}(?: (.+))?$`).exec(said))) { boat = POSSESS_BOATS[m[1]!]!; rest = m[2] ?? ""; }
+  else if ((m = /^(?:take possession|go and take possession|put (?:a )?prize crew (?:aboard|into|in|on board))(?: of)?(?: (.+))?$/.exec(said))) rest = m[1] ?? "";
+  else return null;
+  if (rest === "" || rest === "possession") return { kind: "boat", what: "possess", boat };
+  const target = readTarget(rest.replace(/^of /, ""), ctx);
+  if (target === null) return null;
+  return target === "her" ? { kind: "boat", what: "possess", boat } : { kind: "boat", what: "possess", boat, vessel: target };
+}
+
 const WARN_VERBS = new Set(["fire", "put", "send"]);
 
 /**
@@ -407,6 +428,8 @@ export function readDeck(text: string, ctx: ParseContext): DeckIntent | null {
   if (flag) return flag;
   const guns = readGuns(words) ?? readLoad(words) ?? readWarning(words, ctx) ?? readFire(words, ctx);
   if (guns) return guns;
+  const prize = readPossess(said, ctx);
+  if (prize) return prize;
   const out = boatIn(said, HOIST_OUT_FRAMES), inboard = out ? null : boatIn(said, HOIST_IN_FRAMES);
   if (out) return { kind: "hoist", way: "out", boat: out };
   if (inboard) return { kind: "hoist", way: "in", boat: inboard };

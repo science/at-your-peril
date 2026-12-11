@@ -128,7 +128,7 @@ export function numberOf(flags: readonly FlagId[]): number | null {
 
 /** Where a hoist flies: a boat's one masthead; in a ship, signals at the main and the answer at the mizzen, never read as one. */
 export type HoistPlace = "masthead" | "main-topgallant" | "mizzen-topgallant";
-export type HoistKind = "signal" | "answer" | "recall" | "interrogative";
+export type HoistKind = "signal" | "answer" | "recall" | "interrogative" | "possess";
 
 export interface Hoist {
   /** Its number among this vessel's hoists, from 1. */
@@ -152,6 +152,8 @@ export interface Hoist {
   answers?: { vessel: string; serial: number };
   /** A signal made again because the other vessel asked for it with the interrogative. */
   repeat?: true;
+  /** "Take possession of the vessel indicated": the vessel (the-convoy-and-the-summons.md, 5). */
+  indicated?: string;
 }
 
 /** Seconds to bend on and send up: a signal in a ship and in a boat, and a pendant alone (signals.md, section 8). */
@@ -242,9 +244,10 @@ export function hoistsFlying(v: Vessel, t: number): Hoist[] {
  * `dice`'s: what our ship hoists on a boat's account (her recall, the answer to her signal) is drawn from the
  * boat's dice, so that sending a boat away leaves the ship's own chance, and the weather's, as it was.
  */
-export function makeHoist(world: World, v: Vessel, what: { kind: HoistKind; number?: number; preparative?: boolean; answers?: Hoist; dice?: Vessel; repeat?: boolean }): Hoist {
+export function makeHoist(world: World, v: Vessel, what: { kind: HoistKind; number?: number; preparative?: boolean; answers?: Hoist; dice?: Vessel; repeat?: boolean; indicated?: string }): Hoist {
   const flags: FlagId[] = what.kind === "answer" ? ["answering"]
     : what.kind === "recall" ? ["cutter-pendant", "weft"]
+    : what.kind === "possess" ? ["cutter-pendant", "n8", "n0"]
     : what.kind === "interrogative" ? ["interrogative"]
     : flagsFor(what.number!);
   const pendant = what.kind === "answer" || what.kind === "interrogative";
@@ -257,6 +260,7 @@ export function makeHoist(world: World, v: Vessel, what: { kind: HoistKind; numb
     ...(what.number !== undefined ? { number: what.number } : {}),
     ...(what.answers ? { answers: { vessel: what.answers.vessel, serial: what.answers.serial } } : {}),
     ...(what.repeat ? { repeat: true as const } : {}),
+    ...(what.indicated ? { indicated: what.indicated } : {}),
   };
   list.push(h);
   return h;
@@ -370,7 +374,7 @@ export function stepSignals(world: World): void {
     if (again || world.t - q.up >= INTERROGATIVE_UP) haulDown(world, q);
   }
   for (const r of hoistsOf(me)) {
-    if (r.kind !== "recall" || r.down !== undefined || r.up > world.t) continue;
+    if ((r.kind !== "recall" && r.kind !== "possess") || r.down !== undefined || r.up > world.t) continue;
     const a = answerTo(world, r);
     const boat = a && world.ships.find((v) => v.id === a.vessel);
     if (boat && inSight(world, boat, me, GLASS)) haulDown(world, r);

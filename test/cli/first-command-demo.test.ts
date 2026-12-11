@@ -50,7 +50,9 @@ describe("the first command's demo script", () => {
     const ruse = until(s, (w) => state(w, "marie-jeanne") === "struck", log, 60);
     expect(ruse).toContain("Marie-Jeanne has struck to us, sir. We must show our own colours before we take possession of her. Shall I hoist them?");
     expect(say(s, "yes", log)).toContain("Hoist our colours! Aye aye, sir.");
-    expect(until(s, (w) => state(w, "marie-jeanne") === "taken", log, 15)).toContain("Marie-Jeanne is ours, sir");
+    // The cutter hoisted out and sent to her: Mr Lisle puts a prize crew aboard, and lies by her.
+    expect(say(s, "send the cutter to take possession of the Marie-Jeanne", log)).toContain("and Mr Lisle will take her to Marie-Jeanne.");
+    expect(until(s, (w) => state(w, "marie-jeanne") === "taken", log, 30)).toContain("Marie-Jeanne is ours, sir");
     // The alarm is given: the escorts know us. Down on the gun-brig.
     say(s, "close the Vigilante", log);
     until(s, (w) => range(w, "vigilante") < 1852 / 2 || w.convoy!.vessels.find((x) => x.id === "vigilante")!.believes === "enemy", log, 60);

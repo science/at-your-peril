@@ -446,6 +446,39 @@ other.
   `test/orders/escort-cover.test.ts` (held near, the brig stays within 1.3 × `COVERING` of two
   merchants over forty minutes; with none in her care she goes out to the sloop).
 
+- **Section 3, the warning shot** (2026-12-10): `fireWarningShot` in `src/orders/firing.ts`, the
+  order read by `readWarning` (`src/command/deck-lexicon.ts`) as the fire intent with `how: "warning"`.
+  As planned, with these differences:
+  - The aim point allows for her way over the shot's flight at a mean 350 m/s, not by the watch on
+    vessels' estimate.
+  - On the Albatross every gun of a side trains alike from her middle, so a long six bears wherever
+    a carronade does, and "Only the long sixes can be fired without beating to quarters, sir, and
+    neither bears" is never heard on her. The answer when nothing bears is "Put her on our beam, and
+    a gun will bear", not "on our bow": with the guns' 25° of training forward, the beam is where they
+    bear.
+  - A gun that stops bearing while it is made ready waits two minutes, then is given up and the
+    captain told.
+  - A merchant not brought to by a shot near her is reported: "Deux Frères stands on, sir: the shot
+    has not brought her to."
+- **Section 5, possession by boat** (2026-12-10): the boat's officer has two new duties,
+  "possessing" and "lying-by" (`possess` and `goToPrize` in `src/orders/boat-officer.ts`). The
+  stand-in of lying by for a minute is gone; the convoy takes a struck vessel when the boat reports her
+  boarded (`PrizeBoarded`, read by `stepConvoy`). As planned, with these differences:
+  - Sent on the booms, the cutter is hoisted out and lowered only when the way is off the ship (the
+    hold the first lieutenant already used when hoisting in), instead of his asking to heave to. The
+    master heaves to of himself when keeping station on a vessel that lies to.
+  - Sent to a vessel that has not struck, the boat does not go: "A boat cannot catch a vessel under
+    sail." The plan had her lie off the vessel.
+  - One vessel to an order. The second is taken by the same order given again, which the first
+    lieutenant carries out by signal (the cutter's pendant over 80, hoist kind `possess`) while she
+    lies by her first prize; the plan's "of the Marie-Jeanne and the Deux Frères" in one order is not read.
+  - Lying by her prize the boat holds herself with her oars but drifts apart from the prize, about a
+    cable in ten minutes in force 3.
+  - Men away: the boat's ten and her prize crews are not yet missed at the guns (a stand-in until S6,
+    the crew by role).
+  - The cutter beats up to a prize to windward of her by the pilot's `navigateTo`; she lets fly her
+    sheets within 60 m of the prize only while she has more than 1.2 m/s of way.
+
 ## The user's answers (2026-12-10)
 
 1. **The ship** is the *Pelican*.

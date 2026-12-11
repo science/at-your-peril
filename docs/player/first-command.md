@@ -115,11 +115,28 @@ shot](gunnery.md#the-warning-shot) across her bows above all, as a master weighs
   are plainly faster and within a quarter of a mile. He is less likely by the same, when an
   escort is fighting within a mile of him or the fog is within half a mile.
 
-The first lieutenant tells you when she strikes. Struck, she is yours once you lie by her, within a cable and
-with the way off the sloop, for a minute: the boat is sent and a prize crew put aboard her.
-(The boat itself is not yet drawn.) She struck to a King's ship, so she is taken only under
-your own colours. If she strikes while you show French colours, or none, the first lieutenant
-says so and asks "Shall I hoist them?"; until ours fly, no prize crew goes.
+The first lieutenant tells you when she strikes. Struck, she is yours when your boat puts a prize
+crew aboard her: "send the cutter to take possession of the Marie-Jeanne", or "take possession of
+her" when only one vessel has struck.
+
+- **The boat.** On the booms, the cutter is hoisted out first. She is swayed out ready and lowered
+  only once the way is off the sloop, so that she is not stove against the side ("We've two and a
+  half knots of way on, sir: I'll lower her when it is off the ship."). Manned, she casts off and
+  goes to the vessel named, and to nothing else.
+- **Possession.** Mr Lisle, the second lieutenant, takes her alongside the prize's lee side and
+  puts five men aboard: "Marie-Jeanne is ours, sir. Mr Lisle has put five men aboard her, and our
+  colours fly over hers." The prize lies to under her prize crew.
+- **A second prize waits for your signal.** The cutter lies by her first prize. Give the same
+  order for another struck vessel, and the signal is made: the cutter's pendant over 80, "take
+  possession of the vessel indicated", at the main. Mr Lisle answers it when he has read it and
+  goes to her. The boat's ten men make two prize crews; after that, recall her to take more.
+- **Only a vessel that has struck.** "Deux Frères has not struck, sir. A boat cannot catch a
+  vessel under sail."
+- **Under your own colours.** She struck to a King's ship, so she is taken only under your own
+  colours. If she strikes while you show French colours, or none, the first lieutenant says so and
+  asks "Shall I hoist them?"; an order to take possession under them is answered the same way, and
+  a yes hoists ours and sends the boat.
+- "Away the cutter", in this level, asks which vessel she is to go to.
 
 An escort strikes when the umpires' rulings say she is beaten, as in the sham fight
 ([The great guns](gunnery.md)). Her colours come down, your guns cease firing on her, and she
@@ -143,7 +160,7 @@ with the Admiral's answer. Par is both escorts beaten and one merchant taken.
   pages.
 - **Belief** is a few coded rules by distance and colours, not yet what each master can see by
   the captain's view (fog, haze, the masthead).
-- **Possession** stands in for the boat: lying by her for a minute is enough.
+- **Men away.** The ten men of the boat and her prize crews are not yet missed at the guns.
 - `status` ends with the count: prizes taken, vessels struck and not yet boarded, escorts
   struck, and the time until the evening fog.
 - **Damage** is the sham fight's umpires' rulings, spoken by "the umpire", on real shot.

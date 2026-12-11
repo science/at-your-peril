@@ -92,3 +92,18 @@ fixture groups `warning-shot` and `warning-shot-hoy`).
   cable ahead of a vessel to bring her to", read with its mark as the target; lines to the `model`
   lists.
 
+### Taking possession by boat: "send the cutter to take possession of the Marie-Jeanne", "take possession of her" (the first command, 2026-12-10)
+
+The cutter goes to the struck vessel named and puts five men aboard (`possess`,
+`src/orders/boat-officer.ts`; answered by `possessAnswer`, `src/cli/deck.ts`). Intent `{ kind: "boat",
+what: "possess", boat, vessel? }`: the boat intent with a third thing to do, so the intent kind is
+unchanged. The lexicon reads it (`readPossess`, `src/command/deck-lexicon.ts`; fixture groups `possess`
+and `possess-hoy`). With the cutter lying by a prize, the same order is carried out by signal.
+- Jev: no new verb. Until the re-record, `decide.ts` turns `send_boat_away` into possession when the
+  clause says "possession" or "prize" (`POSSESS_WORDS`), keeping the vessel named. At the re-record,
+  add a verb `take_possession` ("send a boat to take possession of a struck vessel; put a prize crew
+  aboard her"), and lines to the fixture's `jev` lists.
+- The model: a kind `take-possession` (`MODEL_INTENT_KINDS`, `src/command/model.ts`), "send the boat
+  to put a prize crew aboard a struck vessel", read with its mark as the vessel; lines to the `model`
+  lists.
+

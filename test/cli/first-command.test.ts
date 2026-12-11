@@ -43,7 +43,9 @@ describe("the first command, played", () => {
     expect(out).toContain("Lookout: Deck there! Deux Frères has a flag at her masthead, and she's fired a musket!");
     expect(out).toContain("Marie-Jeanne has struck to us, sir. We must show our own colours before we take possession of her. Shall I hoist them?");
     expect(say(s, "yes")).toContain("Hoist our colours! Aye aye, sir.");
-    expect(say(s, "next 20")).toContain("Marie-Jeanne is ours, sir");
+    // Possession by boat (the-convoy-and-the-summons.md, 5): hoisted out, then away to her as soon as she is manned.
+    expect(say(s, "send the cutter to take possession of the Marie-Jeanne")).toContain("Hoist out the cutter, aye aye, sir. She'll be in the water and manned in eight minutes, and Mr Lisle will take her to Marie-Jeanne.");
+    expect(say(s, "next 20")).toContain("Marie-Jeanne is ours, sir. Mr Lisle has put five men aboard her, and our colours fly over hers.");
     expect(say(s, "status")).toMatch(/The convoy: one prize taken; 0 of 2 escorts struck; \d h \d+ min until the evening fog\./);
   });
 
@@ -112,6 +114,21 @@ describe("the first command, played", () => {
     expect(execute(s, "wait 3").join("\n")).toContain("Vigilante has hoisted her colours and is clearing for action, sir. She heard our guns.");
     expect(w.convoy!.vessels.find((x) => x.id === "deux-freres")!.shotsNear).toBe(1);
     expect(w.convoy!.firedUnderFalseColours).toBe(false);
+  });
+
+  it("possession by boat: a vessel not struck is refused; under French colours he asks to hoist ours first; away the cutter asks which", () => {
+    const { s } = play();
+    const w = s.clock.world;
+    expect(say(s, "send the cutter to take possession of the Deux Frères")).toContain("Deux Frères has not struck, sir. A boat cannot catch a vessel under sail.");
+    for (const id of ["deux-freres", "sainte-anne"]) w.convoy!.vessels.find((x) => x.id === id)!.state = "struck";
+    expect(say(s, "away the cutter")).toContain("Which of them, sir? Name her, and Mr Lisle will take the cutter to her.");
+    expect(say(s, "hoist French colours")).toContain("French colours, aye aye, sir.");
+    expect(say(s, "take possession of the Deux Frères")).toContain("Deux Frères has struck to us, sir. We must show our own colours before we take possession of her. Shall I hoist our own colours first?");
+    const yes = say(s, "yes");
+    expect(yes).toContain("Hoist our colours!");
+    expect(yes).toContain("Hoist out the cutter, aye aye, sir.");
+    expect(yes).toContain("Mr Lisle will take her to Deux Frères.");
+    expect(ours(w).boats.sendTo).toEqual({ boat: "first-cutter", vessel: "deux-freres" });
   });
 
   it("the status line counts the prizes and the daylight left", () => {

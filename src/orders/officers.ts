@@ -570,11 +570,11 @@ export function offerOwnColours(world: World, flying: string, then: { how: "as-t
  * surrendered to a King's ship, and is taken possession of under the King's colours. The first lieutenant
  * says so and offers to hoist ours. No answer but yes hoists them; until they fly she is not taken.
  */
-export function offerColoursToTakeHer(world: World, name: string): GameEvent | null {
+export function offerColoursToTakeHer(world: World, name: string, then?: { how: "possess"; target: string; boat: string }): GameEvent | null {
   const o = world.officers;
   if (!o.enabled) return null;
   const his = ofKind("false-colours"), facts = { struck: name };
-  const proposal: OrderSpec = { kind: "colours", show: "own" };
+  const proposal: OrderSpec = { kind: "colours", show: "own", ...(then ? { then } : {}) };
   o.inquiry = { ...his, facts, proposal, at: world.t, matter: matterOf({ kind: his.kind, facts }), offered: true };
   return { t: world.t, type: "Inquiry", significance: 2, data: { ...his, facts, proposal } };
 }
