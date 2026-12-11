@@ -163,3 +163,17 @@ describe("asking the losses at the REPL (step 3)", () => {
   });
 });
 
+describe("status: what has been reported (step 2)", () => {
+  it("lists what the officers have told, never what they have not, with how long since the last report", async () => {
+    const { damageStatus } = await import("../../src/present/text.ts");
+    const w = createFirstCommand(1);
+    expect(damageStatus(w)).toBeNull();
+    const gun = ours(w).cls.armament![0]!.id;
+    noteFindings(w, ours(w), [ruling({ kind: "sail", sail: "fore-topsail", away: true }), ruling({ kind: "through", guns: [gun], gun }), ruling({ kind: "through", leak: true }), ruling({ men: 4 })]);
+    tellOver(w, SEEN_S + 1);
+    expect(damageStatus(w)).toBe("Damage reported: one gun dismounted, one sail shot away, men down (not yet counted); the last report a few seconds ago.");
+    tellOver(w, QUIET_S + 120);
+    expect(damageStatus(w)).toMatch(/^Damage reported: one gun dismounted, one sail shot away, one shot hole below the water \(plugged\); \w+ killed and \w+ wounded \(the surgeon\); the last report \d+ min ago\.$/);
+  });
+});
+

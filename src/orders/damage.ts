@@ -166,7 +166,7 @@ export function tellFindings(world: World, v: Vessel): GameEvent[] {
   const count: GameEvent[] = men > (r.counted ?? 0) && actionOver(world, r)
     ? [{ t: world.t, type: "DamageReported", significance: 2, data: { on: v.id, name: v.ship.name, by: "surgeon", items: [{ what: "casualties", killed: r.killed, wounded: r.wounded }] } }]
     : [];
-  if (count.length) r.counted = men;
+  if (count.length) { r.counted = men; (r.told ??= []).push({ t: world.t, items: [] }); }
   if (!r.found?.length) return count;
   const firstDue = new Map<FindingBy, number>();
   for (const f of r.found) if (f.due! <= world.t + 1e-9 && !firstDue.has(f.by)) firstDue.set(f.by, f.due!);
@@ -176,6 +176,7 @@ export function tellFindings(world: World, v: Vessel): GameEvent[] {
     const items: Finding[] = r.found.filter((f: Finding) => f.by === by && f.due! <= due + GATHER_S + 1e-9);
     r.found = r.found.filter((f: Finding) => !items.includes(f));
     const heavy = items.some((f) => f.what === "wheel" || (f.what === "men" && (f.men ?? 0) >= MANY_MEN) || f.what === "gun" || (f.what === "mast" && f.away));
+    (r.told ??= []).push({ t: world.t, items });
     told.push({ t: world.t, type: "DamageReported", significance: heavy ? 2 : 1, data: { on: v.id, name: v.ship.name, by, items: items.map(({ due: _d, after: _a, by: _b, ...rest }) => rest) } });
   }
   return told;

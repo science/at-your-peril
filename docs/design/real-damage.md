@@ -1,7 +1,7 @@
 # Real damage
 
 **Status:** approved (2026-12-10): the user agreed every proposal in the questions, and directed the
-pumps (section 4, "The pumps"). Steps 0, 1 and 3 are built (2026-12-11; "As built" at the end). It
+pumps (section 4, "The pumps"). Steps 0 to 3 are built (2026-12-11; "As built" at the end). It
 takes up the first command's G1 (real harm) and G3 (water in the hull) (`the-first-command.md`,
 section G), and adds what the user asked for: a toggle, and damage that takes time to be known.
 
@@ -298,4 +298,11 @@ bill and a way to take men off other work (section 4, "The pumps").
 - The letter to the Admiral gives the loss ("Our loss is two killed and five wounded", or "no loss in
   men"). The career keeps no figure of its own yet.
 - Not done: wounded men dying later, the surgeon's skill, the enemy's loss as found by a prize crew.
+
+### Step 2, finished (2026-12-11)
+
+The delayed reports came with step 1. `status` now lists what has been told (`damageStatus`,
+`src/present/text.ts`, from `Rulings.told`): guns dismounted, sails shot away, canvas holed, braces and
+stays cut, masts, the wheel, shot holes (plugged), and the men (not yet counted, or the surgeon's count),
+with how long since the last report.
 

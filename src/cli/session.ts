@@ -23,7 +23,7 @@ import { compileDirective, OWN_BOAT } from "../orders/compile.ts";
 import type { GameEvent, World } from "../orders/world.ts";
 import type { OrderSpec } from "../orders/types.ts";
 import { orderSpeaker, SPEAKER_NAMES, spoken } from "../present/speaker.ts";
-import { clockTime, describeEvent, duration, figureWords, FINDING_NAMES, inquiryQuestion, inquiryWords, lastSignalWords, progressReport, ROLE_NAMES, shipsTime, statusLine, underWayReply } from "../present/text.ts";
+import { clockTime, damageStatus, describeEvent, duration, figureWords, FINDING_NAMES, inquiryQuestion, inquiryWords, lastSignalWords, progressReport, ROLE_NAMES, shipsTime, statusLine, underWayReply } from "../present/text.ts";
 import { figureWithOrder } from "../orders/tracked.ts";
 import { adviseCaptain, answerQuestion, closeInquiry, questionOrders, REPLY_KINDS, speakFreely, type ReplyKind } from "../orders/officers.ts";
 import { lastSignal } from "../orders/midshipman.ts";
@@ -754,6 +754,8 @@ function status(s: Session): string[] {
   if (v.boats) lines.push(`${v.boats}.`);
   if (v.colours) lines.push(`Colours: ${v.colours}.`);
   if (s.clock.world.convoy) lines.push(convoyStatus(s.clock.world));
+  const damage = damageStatus(s.clock.world);
+  if (damage) lines.push(damage);
   lines.push(`${s.clock.paused ? "Paused" : `Time ×${s.clock.rate}`}, auto-pause ${s.clock.autoPause}.`);
   const silenced = s.clock.world.officers.silenced;
   if (silenced.length) lines.push(`Silenced: ${silenced.map((k) => FINDING_NAMES[k]).join(", ")} (speak freely to lift)`);

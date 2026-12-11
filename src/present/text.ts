@@ -942,6 +942,36 @@ function rulingWords(d: Record<string, unknown>): string | null {
   return parts.length ? `Umpire: ${parts.join(" ")}` : null;
 }
 
+/**
+ * The status line of real damage (real-damage.md, step 2): what the officers have told the captain, never
+ * what they have not, and how long since the last report. Null with the umpires, or nothing told.
+ */
+export function damageStatus(world: World): string | null {
+  const r = world.ships[0]?.rulings;
+  if (world.damage !== "real" || !r?.told?.length) return null;
+  const items = r.told.flatMap((x) => x.items);
+  const n = (what: string, p: (f: (typeof items)[number]) => boolean = () => true) => items.filter((f) => f.what === what && p(f)).length;
+  const counted = (k: number, one: string, many: string) => `${countWords(k)} ${k === 1 ? one : many}`;
+  const parts: string[] = [];
+  const guns = n("gun"), away = n("sail", (f) => !!f.away), holed = n("sail", (f) => !f.away), cut = n("braces"), stays = n("stay");
+  const masts = n("mast", (f) => !!f.away), wounded = n("mast", (f) => !f.away), holes = n("leak");
+  if (guns) parts.push(`${counted(guns, "gun", "guns")} dismounted`);
+  if (away) parts.push(`${counted(away, "sail", "sails")} shot away`);
+  if (holed) parts.push(`canvas holed`);
+  if (cut) parts.push(`${counted(cut, "set", "sets")} of braces or sheets cut`);
+  if (stays) parts.push(`${counted(stays, "stay", "stays")} cut`);
+  if (masts) parts.push(`${counted(masts, "mast", "masts")} shot away`);
+  if (wounded) parts.push(`${counted(wounded, "mast", "masts")} wounded`);
+  if (n("wheel")) parts.push("the wheel shot away");
+  if (holes) parts.push(`${counted(holes, "shot hole", "shot holes")} below the water (plugged)`);
+  const men = (r.killed ?? 0) + (r.wounded ?? 0);
+  if (r.counted) parts.push(`${countWords(r.killed ?? 0)} killed and ${countWords(r.wounded ?? 0)} wounded (the surgeon)`);
+  else if (men && n("men")) parts.push("men down (not yet counted)");
+  if (!parts.length) return null;
+  const ago = world.t - r.told.at(-1)!.t;
+  return `Damage reported: ${parts.join(", ").replace(/, ([^,]*\(the surgeon\))$/, "; $1")}; the last report ${ago < 60 ? "a few seconds" : `${Math.floor(ago / 60)} min`} ago.`;
+}
+
 /** Real damage, told by the officer whose matter it is (real-damage.md): each finding in his words. */
 function damageWords(d: Record<string, unknown>): string | null {
   const items = (d.items as { what: string; sail?: string; away?: boolean; group?: string; mast?: string; gun?: string; men?: number; killed?: number; wounded?: number }[]) ?? [];

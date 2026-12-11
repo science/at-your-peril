@@ -157,6 +157,8 @@ officer whose matter it is, when he would know it:
   action is over, and the surgeon gives his count: "Two killed, sir, and five wounded." Ask "how many
   men have we lost?" at any time: in action the first lieutenant gives his rough word, after it the
   surgeon his count. Your letter to the Admiral gives the loss.
+- `status` lists the damage reported so far (never what nobody has told you) and how long since the
+  last report.
 - Of the enemy you hear nothing of the kind. You see what you see of her.
 
 An escort strikes when she is beaten (a third of her men down, half a side's guns dismounted, or

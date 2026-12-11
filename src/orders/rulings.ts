@@ -184,6 +184,8 @@ export interface Rulings {
   wounded?: number;
   counted?: number;
   harmed?: number;
+  /** Real damage: what has been told the captain, and when (damage.ts), for `status`. */
+  told?: { t: number; items: Finding[] }[];
 }
 
 export function rulingsOf(v: Vessel): Rulings {
