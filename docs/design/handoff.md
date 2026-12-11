@@ -230,7 +230,8 @@ it once after the rebase, because where both sides changed the same lines both v
   `curvatureDrop`, so the horizon and hulls going under it come from geometry; waves within
   1.5 km from the frame's sea; a sky dome), `fog.ts` (three walls where `seeTo` falls short of
   the clear distance), `things.ts` (buoys, mark boats, raft, cask, hoy, shot, splashes, ghosts),
-  `main.ts` (the `/pov` link, stations, looking, the glass at gain 8, labels, the ribbon with the
+  `main.ts` (the `/pov` link, stations (the keys that cross the deck are in `stations.ts`: Alt+W,
+  A, S, D and the number pad's 8, 4, 5, 6, the user's direction 2026-12-10), looking, the glass at gain 8, labels, the ribbon with the
   masthead's reports, the binnacle, the slate, the words, the order line; `window.__deck` for the
   test). Things fade toward the air's colour by √air, not air: at a few pixels a monitor cannot
   show the 7% contrast the rule leaves a thing at the edge of sight. The browser test

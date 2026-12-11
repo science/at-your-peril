@@ -41,8 +41,14 @@ You see only what you could see from the deck, and nothing more.
 - **Drag the picture**, or use the **arrow keys** while the order line is empty: look round, up
   and down.
 - **Home**: look ahead again.
-- **Page Up** and **Page Down**: cross the deck. You go from the weather side of the quarterdeck
-  to the lee side, the taffrail and the forecastle, and back.
+- **Alt+W, Alt+A, Alt+S, Alt+D**: cross the deck. W takes you forward to the forecastle, A to the
+  larboard side of the quarterdeck, D to the starboard side, and S aft to the taffrail. They work
+  even with an order half typed, since the plain letters begin orders ("wear", "steer").
+- **The number pad's 8, 4, 6 and 5** do the same (8 forward, 4 larboard, 6 starboard, 5 the
+  taffrail), while the order line is empty; once something is typed they are digits.
+- **Page Up** and **Page Down**: go round the same four places in turn.
+- You come on deck on the weather side of the quarterdeck, the side the wind is on, as a captain
+  does. The keys do nothing while you are below.
 - **Tab**: raise or lower the glass. It comes up level on the horizon, on the bearing you were
   looking, magnifies eight times and sways with the ship. Lowered, your eye looks where it did.
 - **Hold the left button** with the glass up to steady it. It settles over a couple of seconds and

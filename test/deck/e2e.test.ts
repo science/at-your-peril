@@ -27,7 +27,8 @@ interface Page {
   fill(sel: string, text: string): Promise<void>;
   press(sel: string, key: string): Promise<void>;
   screenshot(opts: { path: string }): Promise<unknown>;
-  keyboard: { press(key: string): Promise<void> };
+  keyboard: { press(key: string): Promise<void>; type(text: string): Promise<void> };
+  inputValue(sel: string): Promise<string>;
   mouse: { move(x: number, y: number): Promise<void>; down(): Promise<void>; up(): Promise<void> };
   click(sel: string): Promise<void>;
 }
@@ -142,12 +143,26 @@ describe.skipIf(!RUN)("the captain's view in the browser", () => {
     await page.keyboard.press("Tab");
     expect(await deck(() => (window as unknown as { __deck: DeckHandle }).__deck.look.pitch)).toBe(-30);
     await deck(() => { (window as unknown as { __deck: DeckHandle }).__deck.look.pitch = -2; });
-    await page.keyboard.press("PageDown");
-    await page.keyboard.press("PageDown");
-    expect(await deck(() => (window as unknown as { __deck: DeckHandle }).__deck.look.station)).toBe(2);
+    // Crossing the deck (stations.ts): Alt+S aft to the taffrail, the number pad's 8 forward, Alt+A and
+    // Alt+D the quarterdeck's sides, Page Down round in turn; Alt+W with an order half typed still moves him
+    // and types nothing.
+    const station = () => deck(() => (window as unknown as { __deck: DeckHandle }).__deck.look.station);
+    await page.keyboard.press("Alt+KeyS");
+    expect(await station()).toBe(2);
     await shot("6-taffrail");
+    await page.keyboard.press("Numpad8");
+    expect(await station()).toBe(3);
+    await page.keyboard.type("stee");
+    await page.keyboard.press("Alt+KeyA");
+    expect(await station()).toBe(0);
+    expect(await page.inputValue("#cmd-input")).toBe("stee");
+    await page.keyboard.press("Numpad6");
+    expect(await station()).toBe(0);
+    await page.fill("#cmd-input", "");
+    await page.keyboard.press("Alt+KeyD");
+    expect(await station()).toBe(1);
     await page.keyboard.press("PageDown");
-    await page.keyboard.press("PageDown");
+    expect(await station()).toBe(2);
     expect(errors).toEqual([]);
   });
 

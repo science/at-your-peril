@@ -1164,7 +1164,10 @@ them off, and a sail nobody has made out is a plain grey shape with no name.
 
   drag, or the arrow keys     look round, up and down (the arrows while the order line is empty)
   Home                        look ahead again
-  Page Up / Page Down         cross the deck: weather side, lee side, the taffrail, the forecastle
+  Alt+W, A, S, D              cross the deck: W the forecastle, A and D the larboard and starboard
+                              sides of the quarterdeck, S aft to the taffrail
+  number pad 8, 4, 6, 5       the same, while the order line is empty
+  Page Up / Page Down         go round the four places in turn
   Tab                         raise the glass, level on the horizon (eight times); lower it
   hold the left button        with the glass up: steady it for some seconds, until your arms tire
   F2, F3                      the ribbon of bearings; names on what the ship knows

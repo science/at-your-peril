@@ -17,6 +17,7 @@ import { compassPoint, slateLines, clockLine, shownIn, WORDS_FILTERS, type Words
 import { rangeWords } from "../../../src/core/distance.ts";
 import type { ChartFrame } from "../../../src/present/chart-frame.ts";
 import { ChartPage } from "./chart-view.ts";
+import { STATIONS, nextStation, stationForKey, weatherSide } from "./stations.ts";
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const RAD = Math.PI / 180;
@@ -62,19 +63,21 @@ let steady: Steadying = { heldFor: 0, effort: 0 };
 let steadyAt = 0;
 /** Set when the captain moves with the glass up, so the next picture levels it from the new height of eye. */
 let relevel = false;
-const STATIONS = ["the weather side of the quarterdeck", "the lee side of the quarterdeck", "the taffrail", "the forecastle"];
+/** Set when the first frame puts him on the weather side of the quarterdeck, or he has moved before it came. */
+let stationChosen = false;
 
 function stationPoint(shape: ShipShape, frame: PovFrame): THREE.Vector3 {
-  const L = shape.hull.lwl, B = shape.hull.beam, weather = frame.wind.apparentAngle >= 0 ? 1 : -1;
+  const L = shape.hull.lwl, B = shape.hull.beam;
   const qd = frame.own.eye;
   // The quarterdeck: abaft the aftmost mast, between it and the taffrail.
   const aftMast = Math.min(...shape.masts.map((m) => m.x));
   const quarterdeck = Math.max(-0.44 * L, Math.min(-0.36 * L, aftMast - 0.12 * L));
   switch (look.station) {
-    case 1: return new THREE.Vector3(quarterdeck, qd, -weather * 0.3 * B);
+    // Local z is to starboard (ship3d.ts).
+    case 0: return new THREE.Vector3(quarterdeck, qd, -0.3 * B);
     case 2: return new THREE.Vector3(-0.47 * L, qd, 0);
     case 3: return new THREE.Vector3(0.37 * L, (shape.hull.raised?.deck ?? shape.hull.deck) + 1.7, 0.15 * B);
-    default: return new THREE.Vector3(quarterdeck, qd, weather * 0.3 * B);
+    default: return new THREE.Vector3(quarterdeck, qd, 0.3 * B);
   }
 }
 
@@ -87,7 +90,13 @@ function connect(): void {
   ws.onmessage = (ev) => {
     const msg = JSON.parse(String(ev.data)) as { type: string; [k: string]: unknown };
     if (msg.type === "shapes") shapes = msg.shapes as Record<string, ShipShape>;
-    else if (msg.type === "pov") { framesIn++; feed.push(msg.frame as PovFrame, msg.rate as number, msg.paused as boolean); }
+    else if (msg.type === "pov") {
+      framesIn++;
+      const frame = msg.frame as PovFrame;
+      // He comes on deck on the weather side of the quarterdeck.
+      if (!stationChosen) { look.station = weatherSide(frame.wind.apparentAngle); stationChosen = true; }
+      feed.push(frame, msg.rate as number, msg.paused as boolean);
+    }
     else if (msg.type === "log") {
       // On connecting the server tells the page everything said so far: it replaces what the page had.
       if (msg.backlog) { words.length = 0; $("words").replaceChildren(); }
@@ -439,9 +448,16 @@ function wireInput(): void {
       setWordsFilter(WORDS_FILTERS[(i + 1) % WORDS_FILTERS.length]!.id);
       return;
     }
-    if (e.key === "PageUp" || e.key === "PageDown") {
+    // Crossing the deck: Alt with W, A, S, D; the number pad's 8, 4, 5, 6 with the order line empty;
+    // Page Up and Page Down in turn (stations.ts). Not while he is below.
+    const to = e.key === "PageUp" || e.key === "PageDown"
+      ? nextStation(look.station, e.key === "PageDown" ? 1 : -1)
+      : stationForKey(e, input.value.length === 0);
+    if (to !== null) {
       e.preventDefault();
-      look.station = (look.station + (e.key === "PageDown" ? 1 : STATIONS.length - 1)) % STATIONS.length;
+      if (!$("below").hidden || to === look.station) return;
+      look.station = to;
+      stationChosen = true;
       addWords([`(You go to ${STATIONS[look.station]}.)`]);
       relevel = look.glass;
       return;

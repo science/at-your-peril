@@ -118,6 +118,10 @@ These carry over from `first-person-view.md` unless marked new.
   from the quarterdeck. His own sails will hide things in the picture that the simulation counts
   as in sight; he steps across to look, as a captain did. The stations that do cost time (the
   tops, the forecastle) come with `first-person-view.md`'s P3.
+  As changed by the user (2026-12-10): the four places are the larboard and starboard sides of the
+  quarterdeck, the taffrail and the forecastle, reached by Alt+W, A, S, D (W forward, S aft to the
+  taffrail) or the number pad's 8, 4, 6, 5 with the order line empty, as well as Page Up and
+  Page Down in turn; he comes on deck on the weather side (`tools/deck/src/stations.ts`).
 - **The glass is a magnified picture, and no more** (new). What is known of a vessel is the ship's
   knowledge, worked out in the simulation, with the officers' glasses allowed for. Raising the
   glass magnifies what the frame already holds. Identifying a ship by the player's own eye is the
