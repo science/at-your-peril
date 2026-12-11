@@ -219,6 +219,16 @@ model should be asked them at the re-record, and their many cousins reach the pa
   (p 0.98), and "signal cutter to heave to" as our `heave_to`. The lexicon now reads the first as a signal to a
   prize; the guard refuses it for a vessel not ours. Jev should learn `signal_vessel` for both.
 
+### Towing (towing.md, 2026-12-11)
+
+Intent `{ kind: "tow"; what: "take"; vessel } | { kind: "tow"; what: "cast-off" }`, an order on deck
+answered by the first lieutenant (`src/cli/deck.ts`, `passTow` and `castOffTow` in `src/orders/tow.ts`).
+The lexicon reads "take the hoy in tow", "pass her a tow", "pass a hawser to ...", "tow ...", "cast off
+the tow", "slip the tow", "cut her adrift" (fixture groups `tow-take`, `tow-cast-off`). Jev: a verb
+`tow` ("take a vessel in tow with a hawser, or cast off the tow"), the vessel read as for `make_for` and
+"cast off"/"slip"/"cut" read by decide.ts. The model: a kind `tow` with `what` and `mark`. Listed in
+`WAITING_FOR_RERECORD` in `test/command/coverage.test.ts` until the run.
+
 ## Done
 
 (none yet)

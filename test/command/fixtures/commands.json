@@ -5017,6 +5017,51 @@
       ],
       "jev": [],
       "model": []
+    },
+    {
+      "id": "tow-take",
+      "section": "deck",
+      "status": "active",
+      "canonical": "take the hoy in tow",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "tow",
+          "what": "take",
+          "vessel": "hoy"
+        }
+      },
+      "lexicon": [
+        "take the hoy in tow",
+        "pass the hoy a tow",
+        "pass a hawser to the hoy",
+        "tow the hoy",
+        "send a hawser across to the hoy"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "tow-cast-off",
+      "section": "deck",
+      "status": "active",
+      "canonical": "cast off the tow",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "tow",
+          "what": "cast-off"
+        }
+      },
+      "lexicon": [
+        "cast off the tow",
+        "slip the tow",
+        "cut the tow",
+        "let go the hawser",
+        "cut her adrift"
+      ],
+      "jev": [],
+      "model": []
     }
   ]
 }

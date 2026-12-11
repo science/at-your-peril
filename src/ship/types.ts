@@ -272,6 +272,11 @@ export interface ShipState {
   unstayed?: Partial<Record<MastId, boolean>>;
   /** Masts held by a preventer set up in place of a stay shot away, until it is knotted (the-wreck.md). */
   preventer?: Partial<Record<MastId, boolean>>;
+  /**
+   * A pull from outside her, a tow line's (towing.md): a force in the world's frame (N east and north)
+   * at a point of her (m forward of midships, m to starboard). Set before each step by whoever pulls.
+   */
+  pulled?: { fx: number; fy: number; x: number; y: number };
   /** Trim groups whose braces or sheets are cut: the yards and sails hold as they are until knotted (D8). */
   fouled?: Partial<Record<TrimGroupId, boolean>>;
   /** The rudder's rate as a share of the class's: 0.4 steered by relieving tackles with the wheel shot away (D8). */

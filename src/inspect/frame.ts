@@ -6,6 +6,7 @@
  * The frame is a contract. Viewers and recordings depend on it, not on World, so it is versioned
  * and only grows by adding fields.
  */
+import { endOf } from "../orders/tow.ts";
 import { prizeWords } from "../orders/prizes.ts";
 import type { Nation } from "../orders/colours.ts";
 import { bankAt, type Visibility } from "../weather/visibility.ts";
@@ -98,6 +99,8 @@ export interface Frame {
   exercise: ExerciseFrame | null;
   /** Events raised by the step this frame follows, with the officers' words (null if unremarked). */
   events: FrameEvent[];
+  /** Tow lines between ships (towing.md): from the tower's stern to the tow's bow, the tension and strength (N). Absent with none. */
+  tows?: TowFrame[];
   /** What the officers have noticed, their clocks, and the master's judgement of sail (added 2026-12-03; absent in older recordings). */
   officers?: OfficersFrame;
   /** Working up: the stations, how each stands, and the Port Admiral's orders; null off the board (added 2026-12-04). */
@@ -381,6 +384,17 @@ export interface HoistFrame {
  * so with nothing of hers flying (the midshipman warns the captain at 60).
  */
 export interface SightFrame { angle: number; range: number; limit: number; why?: Unreadable; blindFor?: number }
+
+export interface TowFrame {
+  by: string;
+  towed: string;
+  from: { x: number; y: number };
+  to: { x: number; y: number };
+  tension: number;
+  strength: number;
+  /** The hawser is still being passed. */
+  passing?: true;
+}
 
 export interface GunFrame {
   id: string;
@@ -723,6 +737,7 @@ export function snapshot(world: World, events: GameEvent[] = []): Frame {
     })),
     effects: (world.gunnery?.effects ?? []).map((e): EffectFrame => ({ kind: e.kind, x: e.x, y: e.y, age: world.t - e.t, ...(e.part ? { part: e.part } : {}) })),
     ...(world.visibility ? { visibility: visibilityFrame(world, world.visibility) } : {}),
+    ...(world.tows?.length ? { tows: towFrames(world) } : {}),
     ...beliefFrame(world),
     ...(world.reckoned ? { reckoned: { x: world.reckoned.x, y: world.reckoned.y, fix: world.reckoned.fix } } : {}),
   };
@@ -1236,4 +1251,13 @@ function runSoFar(v: Vessel): string {
   if (spec?.kind !== "steer" || spec.distanceNm === undefined) return "";
   const run = v.run / NAUTICAL_MILE;
   return run === 0 ? " (0 run)" : ` (${distanceWords(run < 1 ? Math.round(run * 100) / 100 : run)} run)`;
+}
+
+/** The tow lines (towing.md): each from the tower's stern to the tow's bow. */
+function towFrames(world: World): TowFrame[] {
+  return (world.tows ?? []).flatMap((t) => {
+    const by = world.ships.find((v) => v.id === t.by), towed = world.ships.find((v) => v.id === t.towed);
+    if (!by || !towed) return [];
+    return [{ by: t.by, towed: t.towed, from: endOf(by, "stern"), to: endOf(towed, "bow"), tension: t.tension, strength: t.strength, ...(t.passing !== undefined ? { passing: true as const } : {}) }];
+  });
 }

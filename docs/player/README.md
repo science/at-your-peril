@@ -51,9 +51,11 @@ and `help <topic>` (for example `help officers`) for one subject. Each topic nam
 20. [Below at the chart table](chart.md): going below to your cabin and back on deck, and what you
    know below.
 21. [The god view](god-view.md): watching the whole truth in the browser while you play.
-22. [Dev mode](dev-mode.md): direct control of rudder, sails and wind, for testing.
-23. [Sea terms](glossary.md): larboard, points, cables, close-hauled and the rest.
-24. [Command reference](commands.md): the in-game help, every topic, word for word.
+22. [Towing](towing.md): taking a ship in tow, what she does for herself, and when the tow line
+   parts.
+23. [Dev mode](dev-mode.md): direct control of rudder, sails and wind, for testing.
+24. [Sea terms](glossary.md): larboard, points, cables, close-hauled and the rest.
+25. [Command reference](commands.md): the in-game help, every topic, word for word.
 
 ## The shortest possible start
 

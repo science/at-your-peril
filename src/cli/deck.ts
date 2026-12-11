@@ -30,6 +30,7 @@ import type { Aim } from "../crew/laying.ts";
 import { SHOT_NAMES, type GunSide, type ShotKind } from "../ship/guns.ts";
 import { countWords } from "../present/view.ts";
 import { shiftChasers } from "../orders/chasers.ts";
+import { castOffTow, passTow } from "../orders/tow.ts";
 import { GUN_KINDS } from "../ship/guns.ts";
 import { SAFE_WAY, stoveChance } from "../crew/boats.ts";
 import { KNOT, NAUTICAL_MILE, toKnots } from "../core/units.ts";
@@ -43,7 +44,7 @@ import { agoWords, minutesWords, perceive, secondsWords } from "../present/view.
 import { trackedVessel, vesselNames, watchFigure } from "../orders/tracked.ts";
 import { TRIM_GROUPS, type TrimGroupId } from "../ship/types.ts";
 import { issueOrder, stopAlongside, stopStation } from "../orders/orders.ts";
-import { ours } from "../orders/world.ts";
+import { isOurs, ours } from "../orders/world.ts";
 
 const SAIL_NAME: Record<ShiverGroup, string> = { fore: "the fore topsail", main: "the main topsail", mizzen: "the mizzen topsail", spanker: "the spanker" };
 const MANOEUVRE_WORDS: Record<string, string> = { tack: "going about", wear: "wearing", "heave-to": "heaving to" };
@@ -465,6 +466,7 @@ function deckAnswer(world: World, order: DeckIntent): string[] {
     return [bendWords(world, me.crew.bending?.last ?? [])];
   }
   if (order.kind === "chasers") return [chasersAnswer(world, order.port)];
+  if (order.kind === "tow") return [towAnswer(world, order.what === "take" ? order.vessel : null)];
   if (order.kind === "pumps") {
     const me = ours(world);
     if (order.stop) { const n = stopPumps(world, me); enforce(world, me); return [stopPumpsWords(n, atQuarters(world, me))]; }
@@ -659,4 +661,22 @@ function chasersAnswer(world: World, port: "bow" | "stern" | "back"): string {
   return port === "back"
     ? `Return ${where} to their broadside ports, aye aye, sir: ${time}.`
     : `Shift ${where}, aye aye, sir: the ${name}s to the ${port} ports, ${time}, then load and run out.`;
+}
+
+/** The first lieutenant's answer to taking a vessel in tow, or casting it off (towing.md, model 8). */
+function towAnswer(world: World, vessel: string | null): string {
+  if (vessel === null) {
+    const t = castOffTow(world);
+    return t ? `Cast off the tow, aye aye, sir. The ${world.ships.find((v) => v.id === t.towed)?.ship.name ?? "tow"} is adrift.` : "We have nothing in tow, sir.";
+  }
+  const her = world.ships.find((v) => v.id === vessel);
+  if (!her) return "That's no ship to take in tow, sir.";
+  if (her.cls.boat && isOurs(world, her)) return "Our boat comes to us on her painter, sir: recall her, or have her veered astern.";
+  const r = passTow(world, her);
+  const name = her.cls.boat ? `the ${her.ship.name}` : her.ship.name;
+  if (r.ok) return `Take ${name} in tow, aye aye, sir. We'll pass her the hawser: ten minutes, if the boats and the sea allow.`;
+  if (r.why === "already") return `${name.charAt(0).toUpperCase()}${name.slice(1)} is in tow already, sir.`;
+  if (r.why === "too far") return `We must be within a cable and a half of ${name} to pass a hawser, sir.`;
+  if (r.why === "too much way") return `There's too much way between us and ${name} to pass a hawser, sir: under a knot and a half.`;
+  return "We can't take ourselves in tow, sir.";
 }

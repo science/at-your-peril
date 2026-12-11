@@ -19,6 +19,7 @@ import { stepBacking, stepStopping, type Backing } from "./deck.ts";
 import { engageSeen, stepRulings, type Rulings } from "./rulings.ts";
 import { overTheSide, stepWrecks, type Wreck } from "./wreck.ts";
 import { followChase } from "./chase.ts";
+import { steerTow, stepTows, type Tow } from "./tow.ts";
 import { enemyOf, stepGunReports, stepMarkBearing } from "./gun-reports.ts";
 import { standDown } from "./captain.ts";
 import { holdInTow, meantClose, type Said } from "./boat-officer.ts";
@@ -112,6 +113,8 @@ export interface World {
   board?: Board;
   /** The first command's scattered convoy: what each French master believes and does (orders/convoy.ts). */
   convoy?: Convoy;
+  /** Ships towing ships (tow.ts, towing.md): absent until a tow is first passed. */
+  tows?: Tow[];
   /** Grappling and boarding a vessel alongside (orders/grapnels.ts). */
   grapple?: GrappleState | null;
   /** Shot in flight, and the falls and strikes of the last seconds (orders/shot.ts; absent until a gun is fired). */
@@ -181,6 +184,8 @@ export interface Vessel {
   parties?: Party[];
   /** Taken: her prize master, his orders and her pendant (prizes.ts). Absent unless she is a prize. */
   prize?: PrizeMaster;
+  /** Nobody aboard: no helm and no sail (towing.md); a hulk in tow sheers. */
+  hulk?: true;
   /** The wrecks of masts fallen over her side, not yet cut away (wreck.ts, the-wreck.md): absent when none. */
   wrecks?: Wreck[];
   /** At quarters: since the drum beat, and when she is cleared for action (orders/quarters.ts). */
@@ -400,6 +405,9 @@ export function stepWorld(world: World): GameEvent[] {
   // Holding a speed of our own: the sail he may carry for it, as the wind and the course stand now.
   if (me.crew.speed && Math.floor(world.t / STATION_LIMITS_EVERY) !== Math.floor((world.t - DT) / STATION_LIMITS_EVERY)) me.crew.speed.limits = stationLimits(world, me);
   const balanced = [...keepSpares(world, me, env, DT), ...keepBalance(world, me, env)];
+  // Tow lines: their pull on both ships, set before either is stepped; the tow's helm and sail (towing.md).
+  const towing = stepTows(world);
+  steerTow(world, me);
   const crewEvents = stepCrew(me.crew, me.ship, env, DT, world.rng, me.cls);
   const prev = { x: me.ship.x, y: me.ship.y, heading: me.ship.heading };
   const tel = stepShip(me.ship, me.cls, env, DT, world.rng);
@@ -414,6 +422,7 @@ export function stepWorld(world: World): GameEvent[] {
     hailed.push(...command(world, v, env));
     keepSpares(world, v, env, DT);
     keepBalance(world, v, env);
+    steerTow(world, v);
     const crew = stepCrew(v.crew, v.ship, env, DT, rngOf(world, v), v.cls);
     v.tel = stepShip(v.ship, v.cls, env, DT, rngOf(world, v));
     return { v, crew, tel: v.tel };
@@ -427,7 +436,7 @@ export function stepWorld(world: World): GameEvent[] {
   stepSignals(world);
   const signalled = stepMidshipman(world);
 
-  const events: GameEvent[] = [...balanced.map((e) => ({ ...e, t })), ...chased.map((e) => ({ ...e, t })), ...crewEvents.map((e) => stationNamed(me, fromCrew(t, e)))];
+  const events: GameEvent[] = [...balanced.map((e) => ({ ...e, t })), ...chased.map((e) => ({ ...e, t })), ...towing.map((e) => ({ ...e, t })), ...crewEvents.map((e) => stationNamed(me, fromCrew(t, e)))];
   if (world.cabin) events.push(...stepCabin(world));
   if (world.objects.length || others.length) events.push(...meantTouches(world, contactEvents(world, prev)));
   // What each ship knows of what she sees (known.ts), kept with the watch's sightings; our ship reports it.

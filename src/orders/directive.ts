@@ -146,6 +146,9 @@ export type DeckIntent =
   | { kind: "colours"; show: ColoursOrder }
   /** Men to the pumps (real-damage.md, step 4b): so many, or enough to work them all; from the guns or the sail trimmers; or secure them. */
   | { kind: "pumps"; men?: number; from?: "guns" | "trimmers"; stop?: true }
+  /** Take a vessel in tow, or cast off the tow (towing.md). */
+  | { kind: "tow"; what: "take"; vessel: string }
+  | { kind: "tow"; what: "cast-off" }
   /** Shift the chase guns to the bow or stern ports, or back to their broadside ports (chasers.md). */
   | { kind: "chasers"; port: "bow" | "stern" | "back" }
   /**

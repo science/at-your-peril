@@ -870,6 +870,30 @@ ${more("gunnery.md")}`,
     examples: { commands: ["fire as they bear", "fire a broadside", "aim at her rigging", "cease firing"] },
   },
   {
+    id: "towing", title: "Towing", aliases: ["tow", "hawser", "tow-line", "towline", "hulk"],
+    summary: "take a ship in tow, cast it off; when the tow line parts",
+    guide: "towing.md",
+    body: `TOWING
+
+  take the brig in tow        (or pass her a tow, pass a hawser to the brig, tow the brig): within
+                              a cable and a half, under a knot and a half between you; ten minutes
+  cast off the tow            (or slip the tow, cut her adrift): at once
+
+The hawser, 200 m, stretches like a spring and pulls when taut: it drags her after you, slows you,
+and draws your stern toward her. A frigate's breaks at about 30 tons, a sloop's at 15.
+
+What she does for herself: a hulk (nobody aboard) sheers with her rudder swinging free and jerks
+the rope; a ship with people aboard steers for your stern; one that can set sail sets close-reefed
+topsails besides, which steadies her: she is the easiest to tow.
+
+The sea surges the two against each other, in groups of higher waves. A hulk passes all of it to
+the rope, a steering ship less, a ship under sail least; a strong wind adds its weight. Past the
+rope's strength: "The tow has parted, sir!" A moderate breeze holds a ship under sail easily; a
+gale and a high sea part a hulk's tow in about twenty minutes.
+${more("towing.md")}`,
+    examples: { orders: ["take the hoy in tow", "cast off the tow"] },
+  },
+  {
     id: "chasers", title: "Bow and stern chasers", aliases: ["chaser", "chase-guns", "bow-chasers", "stern-chasers", "pitch"],
     summary: "shift guns to the bow or stern ports to fire ahead or astern",
     guide: "gunnery.md",

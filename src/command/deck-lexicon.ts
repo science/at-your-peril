@@ -227,6 +227,27 @@ const BEND_FRAMES = [
 const BEND_WORDS = ["bend", "new", "fresh", "spare", "replacement", "shift", "replace", "sway", "rouse", "sailroom", "room", "ones", "split", "bent"];
 const ANY_SAILS = /^(?:sails?|ones?|1|split (?:sails?|ones?)|sails? that (?:are|is) split|canvas)$/;
 
+// ---- Towing (towing.md) ----
+
+const TOW_TAKE = [
+  /^take (.+?) in tow$/, /^pass (.+?) (?:a )?(?:tow|hawser|tow line|towline)$/, /^pass (?:a )?(?:tow|hawser|tow line|towline) to (.+)$/,
+  /^tow (.+)$/, /^get (?:a )?(?:tow|hawser) (?:on|aboard|across to) (.+)$/, /^send (?:a )?hawser (?:across )?to (.+)$/,
+];
+const TOW_CAST_OFF = /^(?:cast off|slip|cut|let go|cast loose) (?:tow|hawser|tow line|towline)$|^cast (?:her|tow) off$|^cut (?:her|tow) adrift$/;
+
+/** "Take the brig in tow", "pass her a tow", "cast off the tow". */
+function readTow(said: string, ctx: ParseContext): DeckIntent | null {
+  if (TOW_CAST_OFF.test(said)) return { kind: "tow", what: "cast-off" };
+  for (const re of TOW_TAKE) {
+    const m = said.match(re);
+    if (!m) continue;
+    const name = m[1]!;
+    const id = HER.has(name) ? herVessel(ctx) ?? null : parseMark(name, ctx) ?? watchNames(ctx)[name] ?? null;
+    if (id) return { kind: "tow", what: "take", vessel: id };
+  }
+  return null;
+}
+
 // ---- The chase guns (chasers.md) ----
 
 const CHASE_GUNS = "(?:(?:two |2 |some |our |your |a pair of |pair of )?(?:long )?(?:guns?|nines|9s|nine pounders|9 pounders|long 9s|chase guns|chasers) )?";
@@ -623,6 +644,8 @@ export function readDeck(text: string, ctx: ParseContext): DeckIntent | null {
   if (toPrizes) return toPrizes;
   const chase = readChasers(said);
   if (chase) return chase;
+  const tow = readTow(said, ctx);
+  if (tow) return tow;
   const bend = readBend(said);
   if (bend) return bend;
   if (ANSWER_WORDS.includes(said)) return { kind: "signal", what: "answer" };

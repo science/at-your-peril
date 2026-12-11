@@ -62,7 +62,7 @@ describe("the help's examples work", () => {
     const hoy = createSession(SCENARIOS.hoy!.create(1, { par: false }), { scenario: "hoy", seed: 1 }).clock.world;
     const convoy = createSession(SCENARIOS["first-command"]!.create(1), { scenario: "first-command", seed: 1 }).clock.world;
     for (const t of HELP_TOPICS) for (const e of t.examples.orders ?? []) {
-      const it = interpretOffline(e, contextFor(t.id === "boarding" || t.id === "station" ? hoy : t.id === "first-command" ? convoy : world));
+      const it = interpretOffline(e, contextFor(t.id === "boarding" || t.id === "station" || t.id === "towing" ? hoy : t.id === "first-command" ? convoy : world));
       expect(it.unresolved, `${t.id}: "${e}"`).toBe(false);
       expect(it.reply.kind, `${t.id}: "${e}"`).toBe("directive");
     }

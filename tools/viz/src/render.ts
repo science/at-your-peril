@@ -223,6 +223,7 @@ export function draw(s: Scene, d: DrawInput): void {
   if (L.forces) drawForces(s.overlay, c, ship, P, view);
   if (L.shots !== false) drawShots(s, c, ship);
   if (L.flight !== false) drawFlight(s, c, frame);
+  drawTows(s, c, frame);
 
   // Every other vessel (a boat hoisted out): her hull and rig at our ship's scale, and her name.
   for (const other of frame.ships.slice(1)) {
@@ -753,6 +754,20 @@ function drawWrecks(s: Scene, c: Camera, v: ShipFrame, frame: Frame): void {
     const b = worldToScreen(c, bodyToWorld(v.pose, w.fore, beam + 2 * off));
     s.world.moveTo(a.x, a.y).lineTo(b.x, b.y).stroke({ width: 4, color: 0x8d6e4a, alpha: 0.9 });
     label(s, `wreck: the ${w.mast}, clear in ${Math.max(0, Math.round((w.clearAt - frame.t) / 60))} min`, b.x + 6, b.y + 6, 0xd9b26f, 9);
+  }
+}
+
+/**
+ * Tow lines (towing.md): from the tower's stern to the tow's bow, green while easy, amber past half
+ * its strength, red past four fifths; dashed while it is being passed. The tension in the label.
+ */
+function drawTows(s: Scene, c: Camera, frame: Frame): void {
+  for (const t of frame.tows ?? []) {
+    const a = worldToScreen(c, t.from), b = worldToScreen(c, t.to), share = t.tension / t.strength;
+    const color = t.passing ? 0xadb5bd : share > 0.8 ? 0xff6b6b : share > 0.5 ? 0xffa94d : 0x8ce99a;
+    s.world.moveTo(a.x, a.y).lineTo(b.x, b.y).stroke({ width: t.passing ? 1 : 2, color, alpha: 0.9 });
+    const m = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+    label(s, t.passing ? "tow: passing the hawser" : `tow: ${Math.round(t.tension / 1000)} of ${Math.round(t.strength / 1000)} kN`, m.x + 8, m.y + 8, color, 9);
   }
 }
 
