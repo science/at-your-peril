@@ -284,7 +284,14 @@ knots".
 Each order stands until another ends it. A helm order (a course, a turn, tack, wear) ends the
 ones he cons and leaves the helm to you; he fills every sail he spilled. It ends his steering of
 her course as well, and leaves his matching of her speed. Any sail order ends every station
-order, and leaves his steering of her course. Matching her speed leaves your helm orders alone.
+order but a close, and leaves his steering of her course. Matching her speed leaves your helm
+orders alone.
+
+A close goes on under a sail order (`close the Vigilante`, then `crack on`, `make all plain sail`,
+or `reduce to topsails`). The sail is then yours: he steers for her under it, and
+neither makes, shortens nor spills sail himself, so near the end he may overrun her unless you take
+some in. A helm order still ends the close. Chasing her by `intercept the brig` is not touched by a
+sail order either: he goes on steering for where you will meet.
 A speed of our own is a sail order as well: any other sail order ends it, and it ends his matching
 of a vessel's speed.
 "Lay her aboard" and "heave to" end a station too, his steering of her course, and a speed of

@@ -69,6 +69,11 @@ export interface StationTask extends StationOrder {
   keeper: SpeedKeeper;
   /** Conned by the master (all but matching her speed). */
   conned: boolean;
+  /**
+   * Closing, the captain has given a sail order: the sail is his, and the master steers for her under it, neither
+   * making, shortening nor spilling sail (overnight question 9; the user, 2026-12-11).
+   */
+  captains?: boolean;
   /** Beating up to a station far to windward (MM2). */
   beating?: boolean;
   /** Closing or separating: the line from her to us in her frame (unit, ahead and to starboard), and the station's distance along it now (m). */
@@ -315,7 +320,7 @@ export function stepStation(crew: CrewState, task: StationTask, ship: ShipState,
     // Turning toward it, he keeps steerage way; on it, as slow as the sail allows.
     const u = off > 45 ? MIN_WAY_KN * KNOT : Math.max(0, (want.x * h.x + want.y * h.y) - (env.current.east * h.x + env.current.north * h.y));
     task.view = { point: { ...point }, want: u };
-    events.push(...keepSpeed(task.keeper, crew, ship, cls, env, u, dt, task.limits, holding(u)).filter((x) => !(x.type === "SpeedBeyond" && (x.why === "overrun" || x.why === "handy"))));
+    if (!task.captains) events.push(...keepSpeed(task.keeper, crew, ship, cls, env, u, dt, task.limits, holding(u)).filter((x) => !(x.type === "SpeedBeyond" && (x.why === "overrun" || x.why === "handy"))));
     // There, he heaves to and lies by her: a ship cannot lie still under sail any other way.
     // Following a vessel that lowers her sails ahead of us, he heaves to at once, whatever way is on: it is
     // the quickest way to stop her, and the vessel lies in our path.
@@ -342,7 +347,7 @@ export function stepStation(crew: CrewState, task: StationTask, ship: ShipState,
   const through = off > 45 ? speed : go.x * h.x + go.y * h.y;
   const u = through - (env.current.east * h.x + env.current.north * h.y);
   task.view = { point: { ...point }, want: Math.max(0, u) };
-  for (const x of keepSpeed(task.keeper, crew, ship, cls, env, Math.max(0, u), dt, task.limits, holding(Math.max(0, u)))) {
+  for (const x of task.captains ? [] : keepSpeed(task.keeper, crew, ship, cls, env, Math.max(0, u), dt, task.limits, holding(Math.max(0, u)))) {
     if (x.type === "SpeedBeyond" && x.why === "heels" && task.rateKn === undefined && task.mode === "close") continue; // closing as best he can: no remark
     events.push(x);
   }

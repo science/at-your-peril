@@ -604,6 +604,10 @@ golden check, `stages`, `ways` and `keeper`: all unchanged by Q8.
   toward her. With `quarter` (her guns' reach), inside her broadside's arc (`HER_ARC` 45 off her beam) he
   does not go about or beat (`steerStation`'s `standOn`) and keeps her `OFF_BOW` (40) off his bow and stern
   (`offHerBow`). `closeQuarter` in `src/orders/enemies.ts` sets it in `keepStationOrder`.
+- **Q9, a sail order during a close** (`src/orders/orders.ts`, `issueOrder`): make-sail, carry-sail and
+  handle-sail given while he cons a close keep it, set `StationTask.captains` and fill what he spilled; the
+  station then never calls the keeper (`stepStation`). A helm order still ends it. The intercept chase was
+  never ended by a sail order. `test/cli/sail-keeps-close.test.ts`.
 - **Found:** on her lee quarter he keeps station about 130 degrees from her bow, not 160: working up would
   point his bow at her. Keeping station there he may luff and show her his bow a few seconds. A close at a
   rate from astern of her cuts the corner of the swing to her beam: the range falls at 1.6 knots for 1.

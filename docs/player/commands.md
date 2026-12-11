@@ -455,7 +455,7 @@ Distances: cables, yards, miles, half pistol shot (20 m), pistol shot (40 m), ha
 
 How it goes:
   - Each order stands until another ends it. A helm order ends the ones he cons and his steering
-    of her course; any sail order ends the rest. Matching her speed leaves your helm orders alone.
+    of her course; a sail order the rest, but a close goes on under it (the sail is then yours).
   - He never sets more sail than he judges she can carry, nor shivers canvas in a wind that would
     split it. "The hoy has the heels of us, sir" or "We'll overrun the hoy, sir" if he cannot.
   - On station by a vessel lying still, he heaves to by her; and at once if the vessel you follow

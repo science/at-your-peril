@@ -14,7 +14,7 @@ import { bestUpwind, measurePolar } from "../trials/sea-trials.ts";
 import { beatTo, endSpeed, HELM_AMIDSHIPS_KN, holdSpeed, makeSail, orderHelm, orderHelmRound, orderManoeuvre, type Weatherliness } from "../crew/master.ts";
 import { endStation, keepStation, type StationOrder } from "../crew/station.ts";
 import { closeQuarter } from "./enemies.ts";
-import { askAnew, type SpeedKeeper } from "../crew/speed-keeper.ts";
+import { askAnew, release, type SpeedKeeper } from "../crew/speed-keeper.ts";
 import { matchCourse } from "../crew/match-course.ts";
 import { trackedVessel, weatherSide } from "./tracked.ts";
 import { stationLimits } from "./judgement.ts";
@@ -67,7 +67,11 @@ export function issueOrder(world: World, spec: OrderSpec, v: Vessel = ours(world
   // order ends one the master cons; laying aboard and heaving to end any, for they work the sails themselves. The
   // drum beating to quarters or the retreat leaves it be.
   const endsStation = spec.kind !== "quarters" && spec.kind !== "guns" && spec.kind !== "colours" && spec.kind !== "cease-fire" && spec.kind !== "pumps" && spec.kind !== "bend" && spec.kind !== "hook-on" && spec.kind !== "recall-boat" && spec.kind !== "back-sails" && (isSailOrder(spec) || crew.station?.conned || spec.kind === "lay-aboard" || spec.kind === "heave-to");
-  if (crew.station && endsStation) stopStation(world, v);
+  // Closing on her, a sail order is the captain's sail and the close goes on under it (overnight question 9; the user,
+  // 2026-12-11: "a sail order keeps the close or chase and changes the sail"). The sails he spilled are filled.
+  const keepsClose = !!crew.station?.conned && crew.station.mode === "close" && (spec.kind === "make-sail" || spec.kind === "carry-sail" || spec.kind === "handle-sail");
+  if (keepsClose) { crew.station!.captains = true; release(ship, crew.station!.keeper); }
+  if (crew.station && endsStation && !keepsClose) stopStation(world, v);
   // Laying her aboard, the sail is the master's: a sail order from the captain takes it back, and ends his work.
   if (crew.task?.kind === "alongside" && isSailOrder(spec)) stopAlongside(v);
   if (spec.kind === "keep-speed") {
