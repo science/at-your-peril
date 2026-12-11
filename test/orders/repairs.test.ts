@@ -10,7 +10,7 @@ import { execute, type Session } from "../../src/cli/session.ts";
 import { createFirstCommand } from "../../src/exercise/first-command.ts";
 import { partyMen, partyOf, surplusLeft } from "../../src/orders/parties.ts";
 import { beatToQuarters } from "../../src/orders/quarters.ts";
-import { FISH_S, FOTHER_MEN, FOTHER_S, orderRepair, repairAnswer } from "../../src/orders/repairs.ts";
+import { FISH_S, FOTHER_MEN, FOTHER_S, orderRepair, repairAnswer, RIGGING_MEN } from "../../src/orders/repairs.ts";
 import { rulingsOf } from "../../src/orders/rulings.ts";
 import { inflowTph, holeDepth } from "../../src/orders/water.ts";
 import { ours, stepWorld, type World } from "../../src/orders/world.ts";
@@ -44,7 +44,6 @@ describe("the work answered by whose it is", () => {
     const w = quiet();
     const r = rulingsOf(ours(w));
     r.cut = [{ group: "fore", done: 0 }, { group: "main", done: 0 }];
-    expect(repairAnswer(w, { what: "rigging" })).toEqual(["Boatswain: Two braces and sheets cut, sir: my mates are knotting them one by one."]);
     expect(repairAnswer(quiet(), { what: "rigging" })).toEqual(["Boatswain: The rigging's all sound, sir."]);
     ours(w).ship.sails["fore-topsail"]!.holes = 0.2;
     expect(repairAnswer(w, { what: "sails" })).toEqual(["Sailmaker: The fore topsail is shot through, sir. I'll patch her when she's handed; to shift her, bend a new one from the sail room."]);
@@ -84,6 +83,26 @@ describe("fothering the leak", () => {
     const spare = surplusLeft(ours(w));
     ours(w).parties = [{ id: "other", from: { surplus: spare - 4 }, since: 0 }];
     expect(orderRepair(w, ours(w), { what: "leak" })).toMatchObject({ ok: true, men: 12, spare: 4, guns: 8 });
+  });
+});
+
+describe("hands for the boatswain", () => {
+  it("six men to the rigging knot each brace twice as fast; with the rigging sound they go back", () => {
+    const plain = quiet(), helped = quiet();
+    for (const w of [plain, helped]) rulingsOf(ours(w)).cut = [{ group: "fore", done: 0 }, { group: "main", done: 0 }];
+    expect(orderRepair(helped, ours(helped), { what: "rigging", men: RIGGING_MEN })).toMatchObject({ ok: true, men: RIGGING_MEN });
+    stepWorld(plain); stepWorld(helped);
+    const span = (w: World) => rulingsOf(ours(w)).cut[0]!.done - w.t;
+    expect(span(helped) / span(plain)).toBeCloseTo(0.5, 2);
+    run(helped, 3600);
+    expect(rulingsOf(ours(helped)).cut).toHaveLength(0);
+    expect(partyOf(ours(helped), "rigging")).toBeUndefined();
+  });
+
+  it("the boatswain asks for them in his answer, with two pieces or more waiting", () => {
+    const w = quiet();
+    rulingsOf(ours(w)).cut = [{ group: "fore", done: 0 }, { group: "main", done: 0 }];
+    expect(repairAnswer(w, { what: "rigging" })).toEqual(["Boatswain: Two braces and sheets cut, sir: my mates are knotting them one by one. Six more hands and it would go twice as fast."]);
   });
 });
 

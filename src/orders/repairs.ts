@@ -26,6 +26,12 @@ export interface RepairOrder { what?: RepairWhat; section?: string; men?: number
 
 export const FOTHER_MEN = 12, FOTHER_S = 1200;
 export const FISH_MEN = 12;
+/** Hands lent the boatswain: so many double his mates' pace at the rigging (ESTIMATE). */
+export const RIGGING_MEN = 6;
+
+/** The pace of the boatswain's work with the hands lent him (rig-work.ts's factor): 1, or more with a party. */
+export const rigFactor = (v: Vessel): number => 1 + partyMen(partyOf(v, "rigging")) / RIGGING_MEN;
+const rigWork = (v: Vessel) => (v.rulings?.cut.length ?? 0) + (v.rulings?.stays?.length ?? 0);
 export const FISH_S = { lower: 2400, top: 1200 } as const;
 
 export interface RepairWork {
@@ -73,6 +79,13 @@ function ordered(world: World, v: Vessel, o: RepairOrder): RepairResult {
     if (partyOf(v, "fother")) return { ok: false, why: "in hand" };
     return begin(world, v, "fother", FOTHER_S, o.men ?? FOTHER_MEN, o.from);
   }
+  if (o.what === "rigging") {
+    if (!rigWork(v)) return { ok: false, why: "nothing" };
+    if (partyOf(v, "rigging")) return { ok: false, why: "in hand" };
+    const got = drawWork(world, v, "rigging", o.men ?? RIGGING_MEN, o.from);
+    if (!got.men) { releaseParty(v, "rigging"); return { ok: false, why: "no men" }; }
+    return { ok: true, work: "rigging", ...got, seconds: 0 };
+  }
   if (o.what === "mast" && o.section) {
     if (!v.cls.sections.some((s) => s.id === o.section)) return { ok: false, why: "no such mast" };
     if (v.repairs?.fished?.includes(o.section)) return { ok: false, why: "fished" };
@@ -95,6 +108,8 @@ function begin(world: World, v: Vessel, id: string, base: number, men: number, f
 
 /** One step of the repairs in hand: each done in its time, its men sent back. */
 export function stepRepairs(world: World, v: Vessel): GameEvent[] {
+  // The rigging all knotted, the hands lent the boatswain go back.
+  if (partyOf(v, "rigging") && !rigWork(v)) releaseParty(v, "rigging");
   const r = v.repairs;
   if (!r?.work.length) return [];
   const out: GameEvent[] = [];
@@ -136,7 +151,8 @@ export function repairAnswer(world: World, o: RepairOrder, v: Vessel = world.shi
     const cut = v.rulings?.cut.length ?? 0, stays = v.rulings?.stays?.length ?? 0;
     if (!cut && !stays) return "Boatswain: The rigging's all sound, sir.";
     const what = [...(cut ? [`${cap(word(cut))} ${cut === 1 ? "brace or sheet" : "braces and sheets"}`] : []), ...(stays ? [`${cut ? word(stays) : cap(word(stays))} ${stays === 1 ? "stay" : "stays"}`] : [])];
-    return `Boatswain: ${what.join(" and ")} cut, sir: my mates are knotting them one by one.`;
+    const ask = cut + stays >= 2 && !partyOf(v, "rigging") ? ` ${cap(word(RIGGING_MEN))} more hands and it would go twice as fast.` : "";
+    return `Boatswain: ${what.join(" and ")} cut, sir: my mates are knotting them one by one.${ask}`;
   };
   const sailmaker = (): string => {
     const shot = Object.entries(v.ship.sails).filter(([, s]) => (s.holes ?? 0) > 0 || s.split).map(([id]) => id.replace(/-/g, " "));
@@ -161,10 +177,10 @@ export function repairAnswer(world: World, o: RepairOrder, v: Vessel = world.shi
 
 /** The first lieutenant's answer to men sent to a repair. */
 export function repairWords(r: RepairResult, o: RepairOrder): string {
-  const what = o.what === "leak" ? "fother the leak" : `fish the ${sectionName(o.section ?? "")}`;
+  const what = o.what === "leak" ? "fother the leak" : o.what === "rigging" ? "help the boatswain at the rigging" : `fish the ${sectionName(o.section ?? "")}`;
   if (!r.ok) {
     switch (r.why) {
-      case "nothing": return o.what === "leak" ? "The carpenter has come at every hole, sir: there's nothing to fother." : "Aye aye, sir.";
+      case "nothing": return o.what === "leak" ? "The carpenter has come at every hole, sir: there's nothing to fother." : o.what === "rigging" ? "The rigging's all sound, sir." : "Aye aye, sir.";
       case "in hand": return `They're at it already, sir.`;
       case "sound": return `The ${sectionName(o.section ?? "")} is sound, sir: there's nothing to fish.`;
       case "fished": return `The ${sectionName(o.section ?? "")} is fished already, sir.`;
@@ -172,13 +188,14 @@ export function repairWords(r: RepairResult, o: RepairOrder): string {
       case "no men": return "There's nobody left to take, sir.";
     }
   }
-  const mins = Math.round(r.seconds / 60), minutes = `${cap(MINUTES[mins] ?? String(mins))} minutes.`;
-  if (r.watch) return `${cap(what)}, aye aye, sir: ${word(r.men)} men of the watch to the carpenter. ${minutes}`;
+  const mins = Math.round(r.seconds / 60), minutes = r.seconds ? `${cap(MINUTES[mins] ?? String(mins))} minutes.` : "";
+  const to = o.what === "rigging" ? "the boatswain" : "the carpenter";
+  if (r.watch) return `${cap(o.what === "rigging" ? "repair the rigging" : what)}, aye aye, sir: ${word(r.men)} men of the watch to ${to}.${minutes ? ` ${minutes}` : ""}`;
   const off = r.guns ? ` and ${word(r.guns)} from the after guns' crews` : r.trimmers ? ` and ${word(r.trimmers)} from the sail trimmers` : "";
   const of = r.spare ? (off ? `, ${word(r.spare)} of the hands to spare${off}` : ", of the hands to spare") : r.guns ? ", from the after guns' crews" : ", from the sail trimmers";
   const left = r.silenced === 0 ? "" : r.silenced === 1 ? " That leaves the aftermost gun a side without a crew." : ` That leaves the ${word(r.silenced)} aftermost guns a side without crews.`;
   const slow = r.trimmers ? " She'll be slower in stays and at the braces." : "";
-  return `${cap(word(r.men))} men to ${what}, aye aye, sir${of}.${left}${slow} ${minutes}`;
+  return `${cap(word(r.men))} men to ${what}, aye aye, sir${of}.${left}${slow}${minutes ? ` ${minutes}` : ""}`;
 }
 
 /** The men at a repair now, for status. */

@@ -19,6 +19,7 @@ import { lookAtHer, type SeenOfHer } from "./seen.ts";
 import { strikesWhy } from "./strike.ts";
 import { menAway } from "./parties.ts";
 import { rigWorkSeconds } from "./rig-work.ts";
+import { rigFactor } from "./repairs.ts";
 import { toKnots } from "../core/units.ts";
 import { norm180 } from "../core/angles.ts";
 import { bearingTo } from "../core/relative.ts";
@@ -545,14 +546,14 @@ function repair(world: World, v: Vessel): boolean {
   const windKn = toKnots(world.wind.meanSpeed);
   const first = r.cut[0];
   if (first) {
-    if (!first.done) first.done = world.t + rigWorkSeconds(v, "brace", windKn);
+    if (!first.done) first.done = world.t + rigWorkSeconds(v, "brace", windKn, rigFactor(v));
     else if (world.t >= first.done) { r.cut.shift(); changed = true; }
   }
   // A preventer clapped on in place of each stay cut; then the stays knotted one by one, each after its preventer.
-  for (const x of r.stays ?? []) if (x.up === undefined && x.at !== undefined) x.up = x.at + rigWorkSeconds(v, "preventer", windKn);
+  for (const x of r.stays ?? []) if (x.up === undefined && x.at !== undefined) x.up = x.at + rigWorkSeconds(v, "preventer", windKn, rigFactor(v));
   const stay = r.stays?.[0];
   if (stay) {
-    if (!stay.done) stay.done = Math.max(world.t, stay.up ?? world.t) + rigWorkSeconds(v, "stay", windKn);
+    if (!stay.done) stay.done = Math.max(world.t, stay.up ?? world.t) + rigWorkSeconds(v, "stay", windKn, rigFactor(v));
     else if (world.t >= stay.done) { r.stays!.shift(); changed = true; }
   }
   if (r.wheel) {

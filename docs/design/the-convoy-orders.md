@@ -161,6 +161,22 @@ the boatswain already plug and knot of themselves.
 - **Shows:** the god view's damage panel lists the repairs in hand; `damage report` gives each officer's;
   help `damage` and the guide.
 
+**As built (2026-12-11).**
+- `src/orders/repairs.ts`: `orderRepair` (the leak fothered, a mast section fished, hands lent the
+  boatswain), `stepRepairs`, `repairAnswer` (each line in its speaker's name), `repairWords` (the first
+  lieutenant's). One intent, `repair`, with `what` and a mast's `section`; queued for the re-record.
+- The hands to spare are a third of the sail trimmers, recorded in a party as `surplus`, which no
+  quarter-bill group loses (`surplusLeft`, `drawSurplus` in `parties.ts`). Past them, the after guns'
+  crews, or the sail trimmers if named.
+- Fothered, a hole the carpenter cannot reach lets in a quarter (`Hole.fothered`, `FOTHERED` in
+  `water.ts`). Fished, a section has back half of what it lost, once (`Vessel.repairs.fished`).
+- The boatswain: six hands (`RIGGING_MEN`) double his mates' pace, through balance's `rigWorkSeconds`
+  factor (`rigFactor`, read in `rulings.ts`); they go back when the rigging is sound.
+- The first lieutenant's `hands-wanted`: the carpenter for a hole out of reach or a wounded mast, the
+  boatswain with two pieces of rigging or more waiting; real damage only, so the exercises are unchanged.
+- Not built: the sailmaker asking for hands (his mending is balance-and-spares'), the god view's list of
+  repairs in hand, and the repairs in `damage report` beyond what it said before.
+
 ### 8. The escorts press a beaten sloop
 
 Today a captain who steers away and never fires ends the day with a disappointed letter, and nothing

@@ -656,6 +656,17 @@ keeper bench for any class (`./scripts/test.sh keeper --class albatross [--wind 
 - **Tests:** `test/cli/brig-close.test.ts`, `test/crew/brig-keeper.test.ts`, `test/orders/brig-match.test.ts`,
   `test/crew/brig-sails.test.ts`, `test/present/brig-words.test.ts`.
 
+### The convoy orders, step 7: repairs by order (2026-12-11, convoy-orders worktree)
+
+- `src/orders/repairs.ts` (see the plan's "As built"); `Vessel.repairs` (`work`, `fished`, `last`);
+  `stepRepairs` called in `stepWorld` after the signal gun. Events `Fothered`, `MastFished` (carpenter).
+- `parties.ts`: `SURPLUS_SHARE`, `surplusLeft`, `drawSurplus` (party key `surplus`, no group thinned).
+- `water.ts`: `Hole.fothered`, `FOTHERED`. `rulings.ts`: `rigFactor(v)` passed to `rigWorkSeconds`.
+- Parser: intent `repair` (directive.ts, types.ts, reply.ts, compile.ts on deck), `readRepair` in the deck
+  lexicon, fixture groups `repair-*`, in `WAITING_FOR_RERECORD` and the re-record queue.
+- `hands-wanted` (findings.ts, lieutenant.ts `handsChecks`, words in text.ts).
+- Tests: `test/orders/repairs.test.ts`. Help `first-command`; guide `first-command.md` ("Repairs by order").
+
 ### The convoy orders, step 4: laying a struck vessel aboard (2026-12-11, convoy-orders worktree)
 
 - `src/orders/board-prize.ts`: `boardingQuarry` (a sea object, or a struck convoy vessel seen as one, lashed

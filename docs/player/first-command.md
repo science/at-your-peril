@@ -224,6 +224,9 @@ officer whose matter it is, when he would know it:
   - The men: at quarters the hands to spare come first, a third of the sail trimmers, and nobody is
     missed. Past them, men come off the after guns' crews, and the first lieutenant says when a gun
     is left without a crew. Not at quarters, the watch does it. Done, they go back.
+  - The boatswain's mates knot the cut braces, sheets and stays one at a time. With two or more
+    waiting he asks for six hands, and with them the work goes twice as fast. They go back when the
+    rigging is sound.
   - When a hole is out of his reach, or a mast is wounded, the carpenter begs for hands through the
     first lieutenant: "The carpenter begs for hands, sir: there's a shot hole below he can't come at.
     Shall I give him twelve of the hands to spare to fother it?" Yes sends them.

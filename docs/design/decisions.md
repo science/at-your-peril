@@ -66,6 +66,9 @@ given through the interviewing session; the plan is `the-convoy-orders.md`.
   false colours. Under French colours it tells the French nothing, and against the private signal it is a
   fourth ruse (a minute, the same halves and chance of being seen through; the midshipman's "gain time"
   never chooses it). To windward, or under our own colours or none, it is heard as any gun.
+- **Repairs by order, the hands to spare first** (step 7): a third of the sail trimmers at quarters are
+  surplus and thin nothing; fothering and fishing take twelve men, the boatswain six. The carpenter and
+  the boatswain ask through the first lieutenant; the men go only on the captain's yes.
 - **A struck vessel laid aboard is hailed to sail on first** (step 4): the master's close work, which
   this batch does not change, cannot range up on a vessel at bare poles with her head wandering, so she
   is hailed to put the wind on her quarter under her fore lug and mizzen. The first lieutenant then
