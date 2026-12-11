@@ -1059,7 +1059,7 @@ function convoyFrame(world: World, v: Vessel): { convoy?: NonNullable<ShipFrame[
   // The commodore's last signal to the convoy, in words.
   const made = world.convoy?.signals?.filter((s) => s.by === x.id).at(-1);
   const ch = world.convoy?.challenge;
-  const challenged = ch && ch.by === x.id && !ch.ended ? `private signal: no answer in ${Math.max(0, Math.round(ch.due - world.t))} s and she has us` : undefined;
+  const challenged = ch && ch.by === x.id && !ch.ended ? `private signal: no answer in ${Math.max(0, Math.round(ch.due - world.t))} s and she has us${ch.seen ? " (a ruse seen through)" : ""}` : undefined;
   const signal = made || challenged ? { signal: [challenged, made && SIGNAL_WORDS[made.kind]].filter(Boolean).join("; ") } : {};
   return { convoy: { believes: x.believes, ...(x.state ? { state: x.state } : {}), ...master, ...doing, ...signal } };
 }

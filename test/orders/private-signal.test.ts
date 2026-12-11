@@ -101,6 +101,24 @@ describe("the private signal", () => {
     expect(gainTime(w, "muddle")).toEqual({ ok: false, why: "no more" });
   });
 
+  it("a ruse seen through keeps the time already bought, and no later ruse buys more (the-convoy-orders.md, 2)", () => {
+    const w = scene();
+    look(w);
+    const c = w.convoy!.challenge!;
+    c.never = true;
+    gainTime(w, "foul");
+    const due = c.due;
+    delete c.never;
+    c.always = true; // a test's: every ruse seen through
+    expect(gainTime(w, "wrong")).toEqual({ ok: true, ruse: "wrong", seconds: 0, seen: true });
+    expect(c.due).toBe(due);
+    expect(c.seen).toBe(true);
+    expect(gainTime(w, "muddle")).toEqual({ ok: false, why: "seen" });
+    w.t = due - 1;
+    look(w);
+    expect(cv(w, "vigilante").believes).toBe("friend");
+  });
+
   it("with no ruse named the next untried one is used; with no challenge there is nothing to stall", () => {
     const w = scene();
     expect(gainTime(w)).toEqual({ ok: false, why: "no signal" });

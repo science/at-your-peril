@@ -543,11 +543,14 @@ function stallAnswer(world: World, ruse?: Ruse): string[] {
   const r = gainTime(world, ruse);
   if (r.ok) {
     const used = world.convoy!.challenge!.ruses.filter((x) => x === r.ruse).length;
-    return [RUSE_SAYS[r.ruse][Math.min(used, 2) - 1]!];
+    const line = RUSE_SAYS[r.ruse][Math.min(used, 2) - 1]!;
+    // Seen through: he says so (the-convoy-orders.md, 2), and the time bought already stands.
+    return [r.seen ? `${line} But she's seen through it, sir: her glasses are on us and she's not deceived. She'll not wait past the time she gave us.` : line];
   }
   switch (r.why) {
     case "no signal": return ["There's no signal to answer, sir."];
     case "known": return ["She has us already, sir: there's no more time to be had from her."];
+    case "seen": return ["She's seen through us, sir: more flags will only tell her what we are the sooner."];
     case "no more": return [before ? "I doubt she'll swallow any more of it, sir: she'll take any more flags as her answer." : "There's no more time to be had, sir."];
   }
 }

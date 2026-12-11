@@ -147,6 +147,22 @@ describe("the first command, played", () => {
     expect(say(s, "make a muddle of the flags")).toContain("up, down, and up again the wrong way about");
   });
 
+  it("a second ruse seen through: the signal midshipman says so, the time bought is kept, and he will try no more (the-convoy-orders.md, 2)", () => {
+    const { s } = play();
+    const w = s.clock.world, us = ours(w).ship, vig = w.ships.find((v) => v.id === "vigilante")!.ship;
+    const a = ((us.heading + 90) * Math.PI) / 180;
+    vig.x = us.x + Math.sin(a) * 0.8 * 1852;
+    vig.y = us.y + Math.cos(a) * 0.8 * 1852;
+    say(s, "hoist French colours");
+    say(s, "wait 1");
+    say(s, "foul the signal halyards");
+    const due = w.convoy!.challenge!.due;
+    w.convoy!.challenge!.always = true;
+    expect(say(s, "gain time")).toContain("But she's seen through it, sir: her glasses are on us and she's not deceived. She'll not wait past the time she gave us.");
+    expect(w.convoy!.challenge!.due).toBe(due);
+    expect(say(s, "stall her")).toContain("She's seen through us, sir: more flags will only tell her what we are the sooner.");
+  });
+
   it("the status line counts the prizes and the daylight left", () => {
     const { s } = play();
     expect(say(s, "status")).toContain("The convoy: no prizes; 0 of 2 escorts struck; 6 h 0 min until the evening fog.");

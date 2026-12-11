@@ -664,7 +664,8 @@ the day. You have no answer to it. Unanswered in three minutes, she knows you, a
 who sees her hoist doubts you. You can gain time with a ruse, said in your own words:
   gain time                   (or stall her): the signal midshipman picks a ruse
   run up a wrong signal slowly, foul the signal halyards, hoist and lower some flags
-Each buys a minute or two; a ruse used again buys less, and later ones may be seen through.
+Each buys a minute or two; a ruse used again buys less. A later one may be seen through: it buys
+nothing more, but she keeps to the time already bought.
 ${more("signals.md")}`,
     examples: { orders: ["hoist French colours", "hoist our colours", "haul down the French colours", "gain time", "foul the signal halyards", "run up a wrong signal slowly", "hoist and lower some flags"], commands: ["status"] },
   },

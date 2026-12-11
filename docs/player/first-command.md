@@ -234,8 +234,9 @@ it in your own words; the plain ones are:
 - **Up and down** ("hoist and lower some flags"): about a minute.
 - **"Gain time"** alone: the signal midshipman uses the next ruse he has not tried.
 
-A ruse used again buys half as much. The first cannot fail, but each after it may be seen through,
-and then she has her answer half a minute later. No more than five minutes can be had in all. The
+A ruse used again buys half as much. The first cannot fail, but each after it may be seen through.
+Then it buys nothing, the signal midshipman says so, and no later ruse buys more: she keeps to the
+time the earlier ruses bought. No more than five minutes can be had in all. The
 time bought is for closing her, or a merchant, before the convoy is warned.
 
 **Holding fire.** A gun does not fire while a vessel it must not hit lies in its line of fire:

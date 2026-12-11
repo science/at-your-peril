@@ -24,8 +24,6 @@ const RUSE_TIME: Record<Ruse, number> = { wrong: 90, foul: 120, muddle: 60 };
 export const MOST_BOUGHT = 300;
 /** The chance a ruse is seen through grows by this with each ruse after the first. */
 const SEEN_STEP = 0.2;
-/** Seen through, the brig has her answer this long after (s). */
-const SEEN_AFTER = 30;
 
 export interface Challenge {
   /** The vessel that made it, and when. */
@@ -41,8 +39,11 @@ export interface Challenge {
   ours?: number[];
   /** It is over: she knows us. */
   ended?: boolean;
-  /** A test's: no ruse is ever seen through. */
+  /** A ruse was seen through: the brig keeps to the time already bought, and no more can be had (the-convoy-orders.md, 2). */
+  seen?: boolean;
+  /** A test's: no ruse is ever seen through; or every one after the first is. */
   never?: boolean;
+  always?: boolean;
 }
 
 /** What a ruse buys, used `before` times already: half again each time. */
@@ -73,27 +74,30 @@ export function endChallenge(w: World, c: Challenge): void {
   for (const h of hoistsOf(ours(w))) if (h.kind === "muddle" && h.down === undefined) haulDown(w, h);
 }
 
-export type GainAnswer = { ok: true; ruse: Ruse; seconds: number } | { ok: false; why: "no signal" | "known" | "no more" };
+export type GainAnswer = { ok: true; ruse: Ruse; seconds: number; seen?: true } | { ok: false; why: "no signal" | "known" | "no more" | "seen" };
 
 /**
  * "Gain time": a ruse against the challenge. With none named, the next not yet tried (then the one that
- * buys most). It buys its time, less each time it is used again, up to MOST_BOUGHT in all; a ruse after
- * the first may be seen through, and then the brig has her answer SEEN_AFTER later.
+ * buys most). It buys its time, less each time it is used again, up to MOST_BOUGHT in all. A ruse after
+ * the first may be seen through: it buys nothing, the brig keeps to the time the earlier ruses bought
+ * (the user, 2026-12-11: a failed ruse no longer undoes them), and no later ruse buys more.
  */
 export function gainTime(w: World, ruse?: Ruse): GainAnswer {
   const c = w.convoy?.challenge;
   if (!c) return { ok: false, why: "no signal" };
   if (c.ended) return { ok: false, why: "known" };
+  if (c.seen) return { ok: false, why: "seen" };
   if (c.bought >= MOST_BOUGHT) return { ok: false, why: "no more" };
   const r = ruse ?? RUSES.find((x) => !c.ruses.includes(x)) ?? "foul";
   const before = c.ruses.filter((x) => x === r).length;
   const seconds = Math.min(ruseTime(r, before), MOST_BOUGHT - c.bought);
   c.ruses.push(r);
-  c.bought += seconds;
-  const seen = !c.never && diceOf(w, c).next() < seenThroughChance(c.ruses.length);
-  c.due = seen ? Math.min(c.due, w.t + SEEN_AFTER) : c.due + seconds;
+  const draw = diceOf(w, c).next();
+  const seen = !c.never && c.ruses.length > 1 && (c.always || draw < seenThroughChance(c.ruses.length));
+  if (seen) c.seen = true;
+  else { c.bought += seconds; c.due += seconds; }
   const h = makeHoist(w, ours(w), { kind: "muddle", number: 100 + Math.floor(diceOf(w, c).range(0, 900)), dice: w.ships.find((x) => x.id === c.by) });
   if (r === "foul") h.fouled = true;
   (c.ours ??= []).push(h.serial);
-  return { ok: true, ruse: r, seconds };
+  return seen ? { ok: true, ruse: r, seconds: 0, seen: true } : { ok: true, ruse: r, seconds };
 }
