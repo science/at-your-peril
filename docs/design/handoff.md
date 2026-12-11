@@ -816,6 +816,8 @@ Questions for the user: `docs/review/balance-and-spares-questions.md`.
   - **Real damage, step 7:** the demo's orders played in real damage to par (`first-command-real.test.ts`);
     a beaten escort named once in the letter; `DamageFrame.told` and the god view's panel show what each
     captain has been told beside the truth. Real damage is now built, steps 0 to 7.
+  - **What is in sight, and our prizes:** ask subjects `sight` and `prizes` (`sightAnswer`, `prizesAnswer` in
+    `src/cli/deck.ts`), lexicon only; `test/cli/sight-and-prizes.test.ts`.
   - **Colours:** an intent `{ kind: "colours", show: "none", any: true }` hauls down whatever flies ("show no
     colours", "haul down our colours"); without `any` only the French are hauled down, as before.
   - **Acceptance tests** (the user's "AAT"): `test/cli/first-command-strategies.test.ts` plays the warning

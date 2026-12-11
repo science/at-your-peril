@@ -1,0 +1,37 @@
+/**
+ * Playtest (2026-12-11): "what vessels are in sight?", "where are the merchants?" and "how many prizes have we?" had no
+ * answer. The master names every vessel the deck can see, how she bears, how far off and what she is to us; the
+ * first lieutenant names our prizes and what has struck and is not yet boarded.
+ */
+import { describe, expect, it } from "vitest";
+import { startLevel } from "../../src/cli/game.ts";
+import { execute, type Session } from "../../src/cli/session.ts";
+
+function play(): Session {
+  const r = startLevel("first-command", { seed: 1, autoPause: "off", station: null, save: null, replay: null });
+  if ("error" in r) throw new Error(r.error);
+  return r.session;
+}
+const say = (s: Session, l: string) => execute(s, l).join("\n");
+
+describe("what is in sight, and our prizes", () => {
+  it("the master names each vessel in sight with her bearing and distance", () => {
+    const s = play();
+    say(s, "wait 1");
+    const out = say(s, "what vessels are in sight?");
+    expect(out).toMatch(/^Master: In sight, sir: /m);
+    expect(out).toMatch(/Marie-Jeanne [NESW][^,;]*, [^;]*(?:cables|miles?)/);
+    expect(out).toContain("Vigilante");
+    expect(say(s, "where are the merchants?")).toMatch(/In sight, sir/);
+  });
+
+  it("a struck vessel is said to be struck, and a prize ours; the first lieutenant counts them", () => {
+    const s = play();
+    expect(say(s, "how many prizes have we?")).toContain("First lieutenant: No prizes yet, sir.");
+    const mj = s.clock.world.convoy!.vessels.find((x) => x.id === "marie-jeanne")!;
+    mj.state = "struck";
+    say(s, "wait 1");
+    expect(say(s, "how many prizes have we?")).toContain("No prizes yet, sir. The Marie-Jeanne has struck and is not yet boarded.");
+    expect(say(s, "what's in sight?")).toMatch(/Marie-Jeanne [^;]*, struck/);
+  });
+});

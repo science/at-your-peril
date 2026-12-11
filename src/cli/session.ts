@@ -4,7 +4,7 @@
  */
 import { createDesk, deskWaiting, poll, waitingAlert, type CaptainMind, type Desk } from "./captain-desk.ts";
 import { sailWorkWords } from "../ship/groups.ts";
-import { carryOutDeck, list } from "./deck.ts";
+import { carryOutDeck, list, prizesAnswer, sightAnswer } from "./deck.ts";
 import { showColours } from "../orders/colours.ts";
 import { isDeckIntent, type DeckIntent, type Directive } from "../orders/directive.ts";
 import { appendFileSync, writeFileSync } from "node:fs";
@@ -450,6 +450,8 @@ function run(s: Session, typed: string, given: Reply | undefined, escalate: bool
       if (compiled.ask === "losses") return [...deckSaid, ...lossesAnswer(world)];
       if (compiled.ask === "well") return [...deckSaid, ...wellAnswer(world)];
       if (compiled.ask === "damage") return [...deckSaid, spoken("first-lieutenant", damageAnswer(world))];
+      if (compiled.ask === "sight") return [...deckSaid, spoken("master", sightAnswer(world))];
+      if (compiled.ask === "prizes") return [...deckSaid, spoken("first-lieutenant", prizesAnswer(world))];
       return [...deckSaid, spoken("master", compiled.ask === "con" ? whoHasTheShip(world) : intentions(world))];
     }
     note(s, { kind: "order" });

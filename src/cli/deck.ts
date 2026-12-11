@@ -115,6 +115,42 @@ function makeOf(world: World, id: string): string {
   return `${last} On the course and speed I had for her she would bear ${reckoned(k.last.x + Math.sin(c) * run - here.x, k.last.y + Math.cos(c) * run - here.y, "about ")} now.`;
 }
 
+/**
+ * "What vessels are in sight?" (playtest 2026-12-11): the master names each vessel the deck can see, how she bears
+ * and how far off, and what she is to us (struck, our prize, our boat); then those lost to sight.
+ */
+export function sightAnswer(world: World): string {
+  const me = ours(world);
+  const seen = perceive(world).marks.filter((m) => trackedVessel(world, m.id));
+  const state = (id: string) => world.convoy?.vessels.find((x) => x.id === id)?.state;
+  const said = seen.map((m) => {
+    const v = world.ships.find((x) => x.id === m.id);
+    const what = v && v !== me && isOurs(world, v) ? (state(m.id) === "taken" ? ", our prize" : ", ours") : state(m.id) === "struck" || v?.rulings?.beaten ? ", struck" : "";
+    return `${capital(m.name)} ${m.bearingName}, ${m.rangeCables === null ? "hull down" : rangeWords(m.rangeCables / 10)}${what}`;
+  });
+  const lost = Object.values(me.known?.list ?? {}).filter((k) => k.lostAt !== undefined && !seen.some((m) => m.id === k.id) && state(k.id) !== "escaped")
+    .map((k) => capital(nameOf(world, k)));
+  const gone = world.convoy?.vessels.filter((x) => x.state === "escaped").map((x) => capital(world.ships.find((v) => v.id === x.id)?.ship.name ?? x.id)) ?? [];
+  const parts = [said.length ? `In sight, sir: ${said.join("; ")}.` : "Nothing in sight, sir."];
+  if (lost.length) parts.push(`Lost to sight: ${list(lost)}.`);
+  if (gone.length) parts.push(`Escaped: ${list(gone)}.`);
+  return parts.join(" ");
+}
+
+const COUNT_WORDS = ["No", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight"];
+/** "How many prizes have we?" (playtest 2026-12-11): the first lieutenant names our prizes, then what has struck and is not yet boarded. */
+export function prizesAnswer(world: World): string {
+  const c = world.convoy;
+  if (!c) return "We have no prizes, sir.";
+  const name = (vid: string) => world.ships.find((v) => v.id === vid)?.ship.name ?? vid;
+  const taken = c.vessels.filter((x) => x.state === "taken").map((x) => name(x.id));
+  const waiting = c.vessels.filter((x) => x.state !== "taken" && (x.state === "struck" || (x.role === "escort" && world.ships.find((v) => v.id === x.id)?.rulings?.beaten))).map((x) => name(x.id));
+  const n = taken.length;
+  const first = n ? `${COUNT_WORDS[n] ?? String(n)} ${n === 1 ? "prize" : "prizes"}, sir: the ${list(taken)}.` : "No prizes yet, sir.";
+  const rest = waiting.length ? ` ${waiting.length === 1 ? `The ${waiting[0]} has` : `The ${list(waiting)} have`} struck and ${waiting.length === 1 ? "is" : "are"} not yet boarded.` : "";
+  return first + rest;
+}
+
 export const list = (names: string[]) => (names.length > 1 ? `${names.slice(0, -1).join(", ")} and ${names.at(-1)}` : names[0]!);
 /** The first lieutenant's question, just put (world.officers.inquiry), with his name. */
 const lieutenantAsks = (world: World) => `${ROLE_NAMES["first-lieutenant"]}: ${inquiryWords(world.officers.inquiry!, world)}`;

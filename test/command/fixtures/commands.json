@@ -3600,6 +3600,49 @@
       "model": []
     },
     {
+      "id": "ask-sight",
+      "section": "deck",
+      "status": "active",
+      "canonical": "what vessels are in sight?",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "ask",
+          "about": "sight"
+        }
+      },
+      "lexicon": [
+        "what vessels are in sight?",
+        "where are the merchants?",
+        "what can you see?",
+        "where is the convoy?",
+        "anything in sight?"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "ask-prizes",
+      "section": "deck",
+      "status": "active",
+      "canonical": "how many prizes have we?",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "ask",
+          "about": "prizes"
+        }
+      },
+      "lexicon": [
+        "how many prizes have we?",
+        "what prizes have we?",
+        "list our prizes",
+        "what have we taken?"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
       "id": "pumps-man",
       "section": "deck",
       "status": "active",

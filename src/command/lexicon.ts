@@ -391,6 +391,24 @@ const FRAMES: Frame[] = [
     read: nothing({ kind: "ask", about: "damage" }),
   },
   {
+    // Every vessel in sight, and those lost to sight (playtest 2026-12-11): the master names each, with how she bears.
+    verb: "ask",
+    phrases: ["what vessels are in sight", "what ships are in sight", "what sails are in sight", "what sail is in sight", "what is in sight", "what's in sight",
+      "what do you see", "what can you see", "what can we see", "what ships can you see", "what vessels can you see", "where are the merchants",
+      "where is the convoy", "where are the french", "where is the enemy", "where are the enemy", "report the sails in sight", "sails in sight",
+      "how many sail in sight", "how many sail are in sight", "anything in sight", "is anything in sight", "who is in sight", "what's about",
+      "where are they all", "report all vessels in sight", "list the vessels in sight"],
+    read: nothing({ kind: "ask", about: "sight" }),
+  },
+  {
+    // Our prizes, and what has struck and is not yet boarded (playtest 2026-12-11): the first lieutenant's count.
+    verb: "ask",
+    phrases: ["how many prizes have we", "how many prizes do we have", "how many prizes", "what prizes have we", "what prizes do we have", "what prizes",
+      "our prizes", "prizes", "what have we taken", "how many have we taken", "what vessels have we taken", "list the prizes", "list our prizes",
+      "how many prizes have we taken"],
+    read: nothing({ kind: "ask", about: "prizes" }),
+  },
+  {
     // What the master means to do with what he holds (C4).
     verb: "ask",
     phrases: ["what are your intentions", "what is your intention", "your intentions", "what do you intend", "what do you intend to do", "what do you mean to do", "what are you about",

@@ -224,8 +224,11 @@ model should be asked them at the re-record, and their many cousins reach the pa
   colours", "haul down the colours" (colours none), "hoist false colours" (French); "man the cutter" (hoist out); "away
   the cutter to the Marie-Jeanne" (possess); "haul the cutter alongside" (recall); "go after", "pursue" (close; these
   were Jev lines in the fixture and are now the lexicon's); "send the Marie-Jeanne into Plymouth" (signal-vessel, port).
-- Still not read by anyone offline, for the paid tiers to try: "has the cutter answered?", "where are the merchants?",
-  "what vessels are in sight?", "what's our position?", "how many prizes have we?", "what boats have we?", "load round
+- Two new ask subjects (2026-12-11), lexicon only: `{ kind: "ask", about: "sight" }` ("what vessels are in sight?",
+  "where are the merchants?", "what can you see?"; fixture group `ask-sight`, answered by `sightAnswer` in
+  `src/cli/deck.ts`) and `{ kind: "ask", about: "prizes" }` ("how many prizes have we?", "what have we taken?";
+  `ask-prizes`, `prizesAnswer`). Jev: verbs `ask_sight` and `ask_prizes`; the model: kinds `ask-sight`, `ask-prizes`.
+- Still not read by anyone offline, for the paid tiers to try: "has the cutter answered?", "what's our position?", "what boats have we?", "load round
   and grape", "fire a gun to leeward", "keep her on our beam", "take the weather gauge", "board the Marie-Jeanne", "send
   boarders to the Marie-Jeanne", "lie by her", "close the st anne", "take the cutter in tow", "signal general chase", "put
   eight men on each pump", "plug the shot holes", "fother the leak", "repair the rigging", "fish the mainmast", "let her

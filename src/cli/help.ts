@@ -1038,10 +1038,9 @@ What the French make of you (help colours for the orders):
   - A merchant who finds you out gives the alarm (an ensign at her masthead, a musket): heard a
     mile off, seen two. Whoever has it knows you, and a merchant passes it on.
   - An escort that knows you clears for action and fights, keeping within half a mile of the
-    merchants in its care. A merchant gives the alarm, then
-    strikes if she is under your guns (within two cables, run out and bearing). If not, she makes
-    for the gun-brig's far side from you if her way is clear of you, or else the fog to the
-    east-north-east; she leaves the brig for the fog when an escort strikes.
+    merchants in its care. A merchant gives the alarm, then strikes if she is under your guns
+    (within two cables, run out and bearing). If not, she makes for the gun-brig's far side from
+    you if her way is clear, or else the fog to the ENE; she leaves the brig when an escort strikes.
 
 Prizes: a shot near a merchant may make her strike: a timid master at once, an ordinary one at
 one in two, a stubborn one only when hit; a broadside about her always. An escort strikes by
@@ -1052,9 +1051,10 @@ only once the way is off you; she then lies by her prize until you signal her to
   send the cutter to take possession of the Marie-Jeanne   (or take possession of her)
   fire at the Vigilante as they bear      names the vessel the guns are laid on
   status                                  the colours, the prizes, the daylight left
-Guns hold fire for a friend in the line (ours: our boats and prizes; theirs: any French vessel).
-Real damage: officers report harm when they would know it, and of the enemy only what they see.
-Ask how many men have we lost?, sound the well; man the pumps (or put ten men on them); secure them.
+Guns hold fire for a friend in the line (ours: boats and prizes; theirs: any French vessel). Real
+damage: officers report harm when they would know it, and of the enemy only what they see.
+Ask how many men have we lost?, what vessels are in sight?, how many prizes have we?
+Sound the well; man the pumps (or put ten men on them); secure them.
 
 Under French colours, ordered to fire, the first lieutenant asks to hoist your own first: yes
 hoists them and fires; no fires under the French colours. To fire under false colours is
@@ -1063,7 +1063,7 @@ perfidy: the Admiral will supersede you whatever else is done.
 The day ends when both escorts have struck and every merchant is taken or gone, or at the evening
 fog, six hours on; the Admiral reads your letter. Par: both escorts beaten and one merchant taken.
 ${more("first-command.md")}`,
-    examples: { orders: ["hoist French colours", "close the Marie-Jeanne", "fire at the Vigilante as they bear", "how many men have we lost?", "sound the well", "man the pumps"], commands: ["status"] },
+    examples: { orders: ["hoist French colours", "close the Marie-Jeanne", "fire at the Vigilante as they bear", "how many men have we lost?", "sound the well", "man the pumps", "what vessels are in sight?", "how many prizes have we?"], commands: ["status"] },
   },
   {
     id: "working-up", title: "Working up", aliases: ["board", "begin", "abandon", "stations", "exercises", "work"],

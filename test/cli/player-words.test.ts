@@ -13,7 +13,7 @@ const LINES = [
   "what do you make of her?", "what do you make of that sail?", "what ship is that?", "what is she?", "how far is the Marie-Jeanne?",
   "how far off is the Vigilante?", "range to the Vigilante?", "bearing of the Vigilante?", "how is the Vigilante?", "what of the Deux Frères?",
   "is the Vigilante damaged?", "what's our damage?", "damage report", "report damage", "what damage have we taken?", "state of the ship?",
-  "what's the water in the well?",
+  "what's the water in the well?", "what vessels are in sight?", "where are the merchants?", "how many prizes have we?",
   // The game's own words, as a captain says them.
   "status report", "report", "sitrep", "carry on", "very well, carry on", "continue", "very good", "make it so", "aye",
   // The guns.

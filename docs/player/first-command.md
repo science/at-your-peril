@@ -115,6 +115,11 @@ shot](gunnery.md#the-warning-shot) across her bows above all, as a master weighs
   are plainly faster and within a quarter of a mile. He is less likely by the same, when an
   escort is fighting within a mile of him or the fog is within half a mile.
 
+Ask "what vessels are in sight?" (or "where are the merchants?") and the master names each vessel the
+deck can see, how she bears and how far off, and whether she has struck or is ours; then those lost to
+sight and those that have escaped. Ask "how many prizes have we?" and the first lieutenant names your
+prizes and what has struck and is not yet boarded.
+
 The first lieutenant tells you when she strikes. Struck, she is yours when your boat puts a prize
 crew aboard her: "send the cutter to take possession of the Marie-Jeanne", or "take possession of
 her" when only one vessel has struck.

@@ -118,10 +118,10 @@ attempts have shown is easy to make worse. I left them for your choice of approa
     with milestone 2?
 19. **A gun to leeward.** "Fire a gun to leeward" (the period's sign of friendship) and "to windward"
     (a challenge). As a ruse with French colours it might buy time against the private signal. Wanted?
-20. **Questions about everything in sight.** "Where are the merchants?", "what vessels are in sight?",
-    "how many prizes have we?", "what's our position?" have no answer offline. My proposal: one line per
-    vessel known, by the master, and the reckoning from the chart ("what's our position?" when the
-    captain is on deck). Build it?
+20. **Questions about everything in sight.** Built (say if unwanted): "what vessels are in sight?" and
+    "where are the merchants?" are answered by the master, one clause per vessel (bearing, distance, struck
+    or ours), then those lost to sight and escaped; "how many prizes have we?" by the first lieutenant.
+    Not built: "what's our position?" (the chart's reckoning; it belongs with the captain's view).
 
 ## The bell
 
