@@ -234,7 +234,7 @@ function hoistAnswer(world: World, way: "out" | "in", id: string): string[] {
 /** The boats in use, in words: "the cutter and the jolly boat". */
 function inUse(cls: World["ships"][number]["cls"]): string {
   const names = (cls.boats ?? []).filter((b) => b.vessel).map((b) => boatName(cls, b.id));
-  return names.length > 1 ? `${names.slice(0, -1).join(", ")} and ${names.at(-1)}` : names[0] ?? "cutter";
+  return names.length > 1 ? `${names.slice(0, -1).join(", ")} and the ${names.at(-1)}` : names[0] ?? "cutter";
 }
 
 /** The struck vessels not yet taken: prizes for the boat. */

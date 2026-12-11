@@ -44,11 +44,11 @@ describe("the boats a frigate carries", () => {
     expect(boats.work).toBeNull();
   });
 
-  it("her first cutter is the 25 ft cutter, the one boat that can be sent away", () => {
+  it("her first cutter is the 25 ft cutter; she and the jolly boat (sailing as the cutter) are the boats that can be sent away", () => {
     const first = APOLLO.boats!.find((b) => b.id === "first-cutter")!;
     expect(first.lengthFt).toBe(25);
     expect(first.vessel).toBe(CUTTER.id);
-    expect(APOLLO.boats!.filter((b) => b.vessel)).toHaveLength(1);
+    expect(APOLLO.boats!.filter((b) => b.vessel).map((b) => b.id)).toEqual(["first-cutter", "jolly-boat"]);
   });
 
   it("a boat carries none", () => {
