@@ -64,3 +64,24 @@ export function windwardOf(a: Pt, b: Pt, windFrom: number): number {
   const w = (windFrom * Math.PI) / 180;
   return (a.x - b.x) * Math.sin(w) + (a.y - b.y) * Math.cos(w);
 }
+
+/**
+ * The least time (s) at which a ship making `speed` (m/s) through any heading can be where another
+ * will be, she lying at `rel` from her (m) and moving at `vel` (m/s) over the ground; null if she
+ * cannot be caught (make-for-and-intercept.md, model 7). Solves |rel + vel·t| = speed·t.
+ */
+export function interceptTime(rel: Pt, vel: { east: number; north: number }, speed: number): number | null {
+  const a = vel.east * vel.east + vel.north * vel.north - speed * speed;
+  const b = 2 * (rel.x * vel.east + rel.y * vel.north);
+  const c = rel.x * rel.x + rel.y * rel.y;
+  if (c === 0) return 0;
+  if (Math.abs(a) < 1e-12) {
+    // As fast as she is: only if she comes toward her.
+    return b < 0 ? -c / b : null;
+  }
+  const disc = b * b - 4 * a * c;
+  if (disc < 0) return null;
+  const r = Math.sqrt(disc);
+  const ts = [(-b - r) / (2 * a), (-b + r) / (2 * a)].filter((t) => t > 0);
+  return ts.length ? Math.min(...ts) : null;
+}

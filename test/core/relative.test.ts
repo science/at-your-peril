@@ -4,7 +4,7 @@
  * which of two lies to windward.
  */
 import { describe, expect, it } from "vitest";
-import { aspect, bearingTo, closestApproach, closingRate, rangeTo, relativeBearing, windwardOf } from "../../src/core/relative.ts";
+import { aspect, bearingTo, closestApproach, closingRate, interceptTime, rangeTo, relativeBearing, windwardOf } from "../../src/core/relative.ts";
 
 const close = (a: number, b: number, eps = 1e-9) => expect(Math.abs(a - b)).toBeLessThan(eps);
 
@@ -81,5 +81,25 @@ describe("the weather gauge", () => {
     // Wind from the west: abreast north and south, neither holds it.
     close(windwardOf({ x: 0, y: 500 }, { x: 0, y: 0 }, 270), 0);
     close(windwardOf({ x: -200, y: 0 }, { x: 0, y: 0 }, 270), 200);
+  });
+});
+
+describe("the time to intercept (make-for-and-intercept.md, model 7)", () => {
+  it("meets a ship lying still at range over speed", () => {
+    close(interceptTime({ x: 0, y: 1000 }, { east: 0, north: 0 }, 5)!, 200, 1e-6);
+  });
+  it("meets a ship crossing ahead where both arrive together", () => {
+    // She lies 1000 m north, sailing east at 3 m/s; we make 5 m/s. Meet where |(3t, 1000)| = 5t: t = 250 s.
+    close(interceptTime({ x: 0, y: 1000 }, { east: 3, north: 0 }, 5)!, 250, 1e-6);
+  });
+  it("cannot catch a faster ship running away, and meets one coming toward her sooner", () => {
+    expect(interceptTime({ x: 0, y: 1000 }, { east: 0, north: 6 }, 5)).toBeNull();
+    close(interceptTime({ x: 0, y: 1000 }, { east: 0, north: -5 }, 5)!, 100, 1e-6);
+  });
+  it("can catch a faster ship coming across, before she draws ahead", () => {
+    // Nearly head-on at 8.2 m/s: met at about 80 s. Crossing at 45° she passes 700 m off, too far to reach.
+    const t = interceptTime({ x: 0, y: 1000 }, { east: 2, north: -8 }, 5)!;
+    expect(Math.hypot(2 * t, 1000 - 8 * t)).toBeCloseTo(5 * t, 6);
+    expect(interceptTime({ x: 0, y: 1000 }, { east: 6, north: -6 }, 5)).toBeNull();
   });
 });
