@@ -33,12 +33,15 @@ export function sectionStrengths(cls: ShipClass): Record<string, number> {
 
 /** A mast with a stay cut keeps this share of its strength (raking-fire.md, R4; ESTIMATE). */
 export const UNSTAYED = 0.5;
+/** Held by a preventer in place of the stay, it has this share back (the-wreck.md, model 5; ESTIMATE). */
+export const PREVENTER = 0.8;
 
-/** Each section's share of its strength left: its wounds, and half for a mast with a stay cut; left out where whole. */
+/** Each section's share of its strength left: its wounds, half for a mast with a stay cut, and a fifth less held by a preventer; left out where whole. */
 export function strengthLeft(cls: ShipClass, ship: ShipState): Record<string, number> | undefined {
-  if (!ship.wounded && !ship.unstayed) return undefined;
+  if (!ship.wounded && !ship.unstayed && !ship.preventer) return undefined;
   const out: Record<string, number> = { ...(ship.wounded ?? {}) };
   for (const sec of cls.sections) if (ship.unstayed?.[sec.mast]) out[sec.id] = (out[sec.id] ?? 1) * UNSTAYED;
+  for (const sec of cls.sections) if (ship.preventer?.[sec.mast]) out[sec.id] = (out[sec.id] ?? 1) * PREVENTER;
   return out;
 }
 

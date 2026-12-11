@@ -14,6 +14,7 @@
  * and his judgement of sail is the master's (judgement.ts). Later, each officer's attributes will
  * lower this in specific places (the crew RPG, roadmap.md).
  */
+import { stayChecks } from "./wreck.ts";
 import { causeOf } from "./balance.ts";
 import { shiftable } from "./spares.ts";
 import { bendTimes, menToBend } from "../crew/bending.ts";
@@ -338,7 +339,7 @@ export function stepOfficers(world: World, events: GameEvent[], tel: Telemetry, 
   const stopped = !!ours(world).stopping || TRIM_GROUPS.every((g) => ours(world).ship.trim[g].mode === "luff");
   const boatsOut = !!ours(world).boats.work || !!ours(world).boatRope || world.ships.slice(1).some((v) => boatOfficerOf(v)?.duty === "returning");
   const seen = [...(m?.kind === "heave-to" ? [] : checks(world, twa)), ...canvasChecks(world, tel), ...lieutenantChecks(world, events), ...signalChecks(world), ...ironsChecks(world), ...boatChecks(world),
-    ...spareChecks(world), ...(stopped || boatsOut ? [] : handlingChecks(world))]
+    ...spareChecks(world), ...(stopped || boatsOut ? [] : handlingChecks(world)), ...stayChecks(world)]
     .filter((f) => !((inAction || boatsOut || stopped) && f.nature === "opportunity"));
   o.findings = seen.map(({ due, notBefore, grace: own, ...f }) => {
     const since = o.findings.find((x) => x.kind === f.kind)?.since ?? t;

@@ -160,7 +160,9 @@ Work breakdown, in build order:
    dragging alongside or ahead (drag, a turning moment, the ship slowed, the guns on that side
    masked, her way and the work on deck fouled, the danger of the wreck holing her), until the
    hands cut it away with axes at the shrouds, which takes time and men. Today a lost section
-   simply vanishes.
+   simply vanishes. *Built 2026-12-10 (`the-wreck.md`): the wreck over the side and cut away, the
+   guns it masks, a preventer set up in place of a stay, and the master asking to ease an unstayed
+   mast. Repairs to sails in action are the balance session's (`balance-and-spares.md`).*
 8. **The enemy captain, coded.** A simple intent machine (engage, shadow, flee, strike) driving
    the same order system the player uses. Striking depends on damage, casualties and odds. Her
    ship has hands and a commander, and no officers who notice (decisions.md, 2026-12-07;

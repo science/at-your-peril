@@ -128,6 +128,8 @@ export const FINDINGS = {
   // The master's (balance-and-spares.md, B3): damaged aloft, with the sails the captain's, she carries her
   // helm hard one way, and he asks to take in a sail on the side that overpowers her, one at a time.
   "out-of-balance": { role: "master", nature: "harm", about: "handling", closedBy: "cause" },
+  // The master's: a stay shot away, the mast standing on its shrouds alone until a preventer is set up (the-wreck.md, model 6).
+  "stay-gone": { role: "master", nature: "harm", about: "handling", closedBy: "cause" },
   "hook-on-with-way": { role: "first-lieutenant", nature: "harm", about: "boats", closedBy: "cause" },
   // The master's (balance-and-spares.md, S4): a sail split with a spare in the sail room, and the sails the
   // captain's or the ship at quarters, where the topmen would come off the sails: he asks to bend it.

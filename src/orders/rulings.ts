@@ -22,6 +22,7 @@ import { Rng } from "../core/rng.ts";
 import { mastSections, sweepLine } from "../ballistics/strike.ts";
 import { ballsInRound } from "../ballistics/flight.ts";
 import { mastStation } from "../ship/ship.ts";
+import { overTheSide } from "./wreck.ts";
 import { hullOutline } from "../ship/outline.ts";
 import { quarterBill } from "../crew/quarter-bill.ts";
 import { GUN_KINDS, type GunSide, type GunSpec, type ShotKind } from "../ship/guns.ts";
@@ -124,6 +125,8 @@ const MAST_WOUND = 0.5;
 const SHOT_AWAY = 0.35;
 /** Repairs (s): a brace or sheet knotted; a stay knotted; relieving tackles rigged; the wheel repaired (ESTIMATES). */
 export const KNOT_S = 180, STAY_S = 300, TACKLES_S = 120, WHEEL_S = 600;
+/** A preventer is set up in place of a stay shot away this long after it is cut (s), before the stay is knotted (the-wreck.md, model 5; ESTIMATE). */
+export const PREVENTER_S = 120;
 /** Of the cuts a shot through a mast's rigging makes, this share is a stay or shroud, the rest a brace or sheet of its sails (ESTIMATE). */
 const STAY_SHARE = 1 / 3;
 /** Steered by relieving tackles, the rudder moves at this share of its rate; with neither, at this. */
@@ -169,7 +172,7 @@ export interface Rulings {
   /** Cut braces and sheets waiting for the boatswain's mates, the first being knotted now, done at `done`. */
   cut: { group: TrimGroupId; done: number }[];
   /** Masts with a stay cut, waiting for the boatswain's mates, the first being knotted now (raking-fire.md, R4). */
-  stays?: { mast: MastId; done: number }[];
+  stays?: { mast: MastId; done: number; at?: number }[];
   /** The wheel shot away: when the relieving tackles are rigged, and when the wheel is repaired. */
   wheel?: { tackles: number; repaired: number };
   leaks: number;
@@ -352,14 +355,15 @@ function sectionAt(cls: ShipClass, mast: string, z: number): string | null {
 
 /**
  * Wound a section of a mast by `by` of its strength; shot away at nothing left, with every section and
- * sail above it, as a spar carried away (restored at the retreat). Whether it went.
+ * sail above it, as a spar carried away (restored at the retreat). The sections that went, or null.
+ * In real damage the wreck goes over the side (wreck.ts); the umpires' notional mast leaves none.
  */
-function woundSection(v: Vessel, r: Rulings, sec: string, by: number): boolean {
+function woundSection(world: World, v: Vessel, r: Rulings, sec: string, by: number): string[] | null {
   const cls = v.cls;
   if (!r.touched.sections.includes(sec)) r.touched.sections.push(sec);
   v.ship.wounded ??= {};
   const left = (v.ship.wounded[sec] ?? 1) - by;
-  if (left > 0) { v.ship.wounded[sec] = left; return false; }
+  if (left > 0) { v.ship.wounded[sec] = left; return null; }
   delete v.ship.wounded[sec];
   const mast = cls.sections.find((y) => y.id === sec)!;
   const lost = cls.sections.filter((x) => x.mast === mast.mast && x.level >= mast.level).map((x) => x.id);
@@ -368,7 +372,8 @@ function woundSection(v: Vessel, r: Rulings, sec: string, by: number): boolean {
     if (!r.touched.sails.includes(sail.id)) r.touched.sails.push(sail.id);
     v.ship.sails[sail.id] = { ...v.ship.sails[sail.id]!, stage: "furled", lost: true };
   }
-  return true;
+  overTheSide(world, v, lost, world.damage === "real");
+  return lost;
 }
 
 /** The share of a round's work that `pellets` of its balls carry: all of it for a single ball. */
@@ -425,7 +430,7 @@ export function rule(world: World, v: Vessel, s: Struck): Ruling | null {
           const sec = cls.sections.find((x) => x.mast === o.mast && x.level === 0);
           if (!sec || v.ship.sectionsLost[sec.id]) continue;
           ruling.mast = o.mast;
-          if (woundSection(v, r, sec.id, woundBy(cls, sec.id, s.shot, gunLb, pellets) * left)) ruling.away = true;
+          if (woundSection(world, v, r, sec.id, woundBy(cls, sec.id, s.shot, gunLb, pellets) * left)) ruling.away = true;
           break;
         }
         if (r.dismounted.includes(o.gun.id) || !rng.chance(DISMOUNT, "umpire.dismount")) continue;
@@ -464,7 +469,7 @@ export function rule(world: World, v: Vessel, s: Struck): Ruling | null {
     if (rng.chance(1 - Math.pow(1 - work.cut, roundShare(s.shot, gunLb, pellets)), "umpire.cut")) {
       if (rng.chance(STAY_SHARE, "umpire.stay")) {
         r.stays ??= [];
-        if (!r.stays.some((x) => x.mast === mast)) { r.stays.push({ mast, done: 0 }); ruling.stay = mast; }
+        if (!r.stays.some((x) => x.mast === mast)) { r.stays.push({ mast, done: 0, at: world.t }); ruling.stay = mast; }
       } else {
         const groups = [...new Set(cls.sails.filter((x) => x.mast === mast).map((x) => x.trim as TrimGroupId))].filter((g) => !r.cut.some((c) => c.group === g));
         if (groups.length) { const g = groups[Math.floor(rng.next() * groups.length)]!; r.cut.push({ group: g, done: 0 }); ruling.cut = g; }
@@ -479,7 +484,7 @@ export function rule(world: World, v: Vessel, s: Struck): Ruling | null {
     const sec = typeof s.section === "string" ? s.section : sectionAt(cls, String(s.mast), Number(s.z));
     if (!sec || v.ship.sectionsLost[sec]) return null;
     const ruling: Ruling = { ...base, kind: "mast", mast: String(s.mast) };
-    if (woundSection(v, r, sec, woundBy(cls, sec, s.shot, gunLb, pellets))) ruling.away = true;
+    if (woundSection(world, v, r, sec, woundBy(cls, sec, s.shot, gunLb, pellets))) ruling.away = true;
     r.log.push(ruling);
     return ruling;
   }
@@ -511,7 +516,11 @@ export function enforce(world: World, v: Vessel): void {
   if (!r) return;
   const fouled = Object.fromEntries(r.cut.map((c) => [c.group, true])) as Partial<Record<TrimGroupId, boolean>>;
   if (r.cut.length) v.ship.fouled = fouled; else delete v.ship.fouled;
-  if (r.stays?.length) v.ship.unstayed = Object.fromEntries(r.stays.map((x) => [x.mast, true])); else delete v.ship.unstayed;
+  // A stay cut: the mast unstayed until a preventer is set up in its place, then held by the preventer until the stay is knotted.
+  const unstayed = (r.stays ?? []).filter((x) => x.at === undefined || world.t + 1e-9 < x.at + PREVENTER_S);
+  const preventer = (r.stays ?? []).filter((x) => !unstayed.includes(x));
+  if (unstayed.length) v.ship.unstayed = Object.fromEntries(unstayed.map((x) => [x.mast, true])); else delete v.ship.unstayed;
+  if (preventer.length) v.ship.preventer = Object.fromEntries(preventer.map((x) => [x.mast, true])); else delete v.ship.preventer;
   if (r.wheel && world.t < r.wheel.repaired) v.ship.steering = world.t >= r.wheel.tackles ? TACKLES_RATE : NO_WHEEL_RATE;
   else delete v.ship.steering;
 }

@@ -43,6 +43,7 @@ import type { Fall } from "./shot.ts";
 import type { Shot } from "./firing.ts";
 import { quarterBill, type QuarterBill } from "../crew/quarter-bill.ts";
 import { rollAt } from "../sailing/roll.ts";
+import { maskedByWreck } from "./wreck.ts";
 import { GUN_KINDS, portSillAt, type GunSide, type GunSpec, type ShotKind } from "../ship/guns.ts";
 import type { ShipClass } from "../ship/types.ts";
 import { atQuarters, clearedForAction, clearingLeft } from "./quarters.ts";
@@ -453,7 +454,7 @@ export function stepGuns(world: World, v: Vessel = ours(world)): GameEvent[] {
       }
       s.busy = null;
     }
-    if (s.stage === "run-out" && portAwash(world, v, g)) { s.stage = "cast-loose"; s.portOpen = false; delete st.told?.[g.side]; } // run in, the port shut: told again when out
+    if (s.stage === "run-out" && (portAwash(world, v, g) || maskedByWreck(v, g.side, g.x))) { s.stage = "cast-loose"; s.portOpen = false; delete st.told?.[g.side]; } // run in, the port shut: told again when out
   }
   const loading = new Set(arm.filter((g) => st.state[g.id]!.busy?.load).map((g) => crewOf(v, g)));
   const toLoad = new Map<string, GunSpec[]>();
@@ -465,6 +466,7 @@ export function stepGuns(world: World, v: Vessel = ours(world)): GameEvent[] {
     const job = nextJob(s, hasPowder(st));
     if (!job) continue;
     if (job === "run-out" && portAwash(world, v, g)) { held[g.side]++; idle.add(g.id); continue; }
+    if (job === "run-out" && maskedByWreck(v, g.side, g.x)) { idle.add(g.id); continue; } // the wreck over the side lies across her port (the-wreck.md)
     if (job === "load") {
       const crew = crewOf(v, g);
       if (!loading.has(crew)) toLoad.set(crew, [...(toLoad.get(crew) ?? []), g]);

@@ -591,6 +591,30 @@ be quicker. Not tried.
 
 ## Log (newest first)
 
+### The wreck of a fallen mast, and emergency stays (2026-12-10, fog-sight worktree)
+
+Plan: `the-wreck.md` (milestone 2, step 7).
+- **A drag over the side** (`ShipState.dragging`, `Drag` in `src/ship/types.ts`): `stepShip` pulls
+  each against the water's flow past its point, ½ρ·CdA·|w|·w, with its moment, counted in the
+  `resistance` force (no new force source, so the frames' force lists are as they were). Meant for a
+  tow too.
+- **The wreck** (`src/orders/wreck.ts`): `overTheSide` from `wearAndTear` (the wind, always) and from
+  `woundSection` (shot, only when `world.damage === "real"`; it now returns the sections lost or null).
+  Lower masts, topmasts and the bowsprit only; to leeward by heel (by the wind's side upright); drag
+  area 1.2·(5% of the lost canvas + 2 m² a spar); a party of 12 (`wreck:<id>`, `parties.ts`) cuts it
+  away in 300 s (topmast) or 600 s (lower mast), longer with fewer men; `stepWrecks` tells
+  `WreckOverSide` and `WreckCutAway` (the first lieutenant's words) and releases the party.
+  `Vessel.wrecks`. `maskedByWreck`: guns of its side between its `aft` and `fore` are not run out
+  (`guns.ts`, beside the ports awash).
+- **The preventer** (`rulings.ts`): a stay entry has `at`; for `PREVENTER_S` (120 s) the mast is
+  `unstayed` (0.5), then `ShipState.preventer` (`PREVENTER`, 0.8 in `strengthLeft`) until knotted at
+  `STAY_S`. This changes the sham fight's frames (stress), not its printed lines.
+- **The master's finding `stay-gone`** (`stayChecks` in `wreck.ts`, gathered in `officers.ts`): a
+  mast unstayed with its topgallant-mast sails set, the proposal to clew them up.
+- **God view:** `ShipFrame.wrecks`; a brown line along her side and "clear in N min".
+- Help (`sails`, `sham-fight`) and `docs/player/gunnery.md` say so. Golden: only the sham fight's
+  frames changed. Questions in `docs/review/evening-questions.md`, "The wreck".
+
 ### Pitch in the sea state (2026-12-10, fog-sight worktree)
 
 Plan: `pitch.md` (the first command's G2, first part). `src/sailing/pitch.ts`, `pitchAt(t, cls,

@@ -556,6 +556,8 @@ export interface ShipFrame {
   speedKept?: SpeedKeptFrame;
   /** Her captain's mind, when an opposing captain commands her (the-opposing-captain.md, P6; absent otherwise). Not for the player. */
   mind?: MindFrame;
+  /** The wrecks of masts fallen over her side, not yet cut away (the-wreck.md): the side, its extent fore and aft (m forward of midships), its drag area (m²) and when it will be clear. Absent when none. */
+  wrecks?: { mast: string; side: string; aft: number; fore: number; cdA: number; since: number; clearAt: number }[];
   /** The umpires' rulings on her (gunnery.md, D8; absent when none). */
   damage?: DamageFrame;
   /** Her own nation, when set (added 2026-12-10, the-first-command.md, F; absent: British). */
@@ -1004,6 +1006,7 @@ function shipFrame(world: World, v: Vessel): ShipFrame {
     ...(isOurs(world, v) ? { con: { ...conOf(world, v), words: conLine(world) } } : {}),
     ...(crew.task?.kind === "alongside" ? { alongside: alongsideFrame(world, crew.task, ship) } : {}),
     ...mindAndDamage(world, v),
+    ...(v.wrecks?.length ? { wrecks: v.wrecks.map((w) => ({ mast: w.mast, side: w.side, aft: w.aft, fore: w.fore, cdA: v.ship.dragging?.find((d) => d.id === w.id)?.cdA ?? 0, since: w.since, clearAt: w.clearAt })) } : {}),
     ...(crew.speed ? { speedKept: { kn: crew.speed.kn, spill: spillFrame(crew.speed.keeper), cannot: crew.speed.keeper.cannot } } : {}),
     ...(v.nation ? { nation: v.nation } : {}),
     ...(v.colours !== undefined ? { colours: v.colours } : {}),

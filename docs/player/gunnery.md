@@ -344,8 +344,14 @@ and how fast it was going, so that what you do decides the result.
   - In the rigging a ball holes the canvas, and at last a sail is shot away and its sheets let fly.
     Through a mast's shrouds and stays it may cut a brace or sheet, which holds its yard until the
     boatswain's mates knot it, three minutes each in turn; or a stay, which leaves the mast at half
-    its strength until it is knotted, five minutes: under a press of sail in a fresh breeze such a
-    mast may carry away. A ball wounds a mast, and enough of them shoot it away.
+    its strength until a preventer is set up in its place, two minutes (four fifths of its strength
+    then), and the stay is knotted, five minutes: under a press of sail in a fresh breeze such a
+    mast may carry away, and while it stands unstayed the master asks to take in its topgallants. A
+    ball wounds a mast, and enough of them shoot it away. With real damage (the first command) a
+    topmast or lower mast shot away goes over the side, as one carried away by the wind does: the
+    wreck drags along her lee side, slows her, pulls her head toward it and masks the guns it lies
+    across, until the boatswain's party has cut it away, five minutes for a topmast and ten for a
+    lower mast. The umpires' notional mast leaves no wreck.
   - Each shot has its work. Round shot is the hull's. Chain and bar do a quarter as much to a mast
     and four times as much to rigging and sails. Grape and canister barely scratch a mast, cut
     rigging less often than chain, and hardly hole a sail; through her stern they sweep her deck.

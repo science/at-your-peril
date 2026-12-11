@@ -2,6 +2,7 @@
  * Draws a god-view frame with PixiJS. Everything is computed in screen space through the pure
  * geometry module, then drawn into one Graphics per layer group, cleared and redrawn each frame.
  */
+import { bodyToWorld } from "./geometry.ts";
 import { Container, Graphics, Text, type Application } from "pixi.js";
 import type { ExerciseFrame, Frame, ObjectFrame, ShipFrame } from "../../../src/inspect/frame.ts";
 import {
@@ -183,6 +184,7 @@ export function draw(s: Scene, d: DrawInput): void {
   if (L.ghost && d.ghost?.length) drawGhost(s, c, ship, d.ghost, view);
   if (L.reckoning !== false && frame.officers?.reckoning) drawReckoning(s, c, frame.officers.reckoning, frame.t);
   if (L.mind !== false) for (const v of frame.ships) if (v.mind) drawMind(s, c, v, frame);
+  for (const v of frame.ships) if (v.wrecks) drawWrecks(s, c, v, frame);
   if (L.station !== false && ship.station) drawStation(s, c, ship, ship.station, view);
   // Steering her course: his reckoning of her, unless the station kept on the same vessel has drawn it.
   if (L.station !== false && ship.herCourse?.estimate && ship.station?.vessel !== ship.herCourse.vessel) drawEstimate(s, c, ship.herCourse.name, ship.herCourse.estimate, view);
@@ -740,6 +742,18 @@ function drawMind(s: Scene, c: Camera, v: ShipFrame, frame: Frame): void {
   const plan = m.search ? `searching for her, ${Math.round((frame.t - m.search.since) / 60)} min` : m.plan ? `${m.plan.kind}${m.plan.status ? ` (${m.plan.status})` : ""}` : m.fighting ? "no plan" : "not fighting";
   const thinking = m.pending ? `; thinking: ${m.pending.why}, due in ${Math.max(0, Math.round(m.pending.due - frame.t))} s` : "";
   label(s, `${v.name}'s captain: ${plan}${thinking}`, me.x + 14, me.y + 14, COLORS.mind, 10);
+}
+
+/** The wreck of a fallen mast over her side (the-wreck.md): a heavy brown line in the water along her side, and how long until it is cut away. */
+function drawWrecks(s: Scene, c: Camera, v: ShipFrame, frame: Frame): void {
+  for (const w of v.wrecks!) {
+    const off = w.side === "starboard" ? 1 : w.side === "larboard" ? -1 : 0;
+    const beam = 6 * off;
+    const a = worldToScreen(c, bodyToWorld(v.pose, w.side === "ahead" ? w.aft : w.aft, beam + 2 * off));
+    const b = worldToScreen(c, bodyToWorld(v.pose, w.fore, beam + 2 * off));
+    s.world.moveTo(a.x, a.y).lineTo(b.x, b.y).stroke({ width: 4, color: 0x8d6e4a, alpha: 0.9 });
+    label(s, `wreck: the ${w.mast}, clear in ${Math.max(0, Math.round((w.clearAt - frame.t) / 60))} min`, b.x + 6, b.y + 6, 0xd9b26f, 9);
+  }
 }
 
 /** The master's reckoning: a dashed track (his guess at the gusts, not the truth), and a ring where it puts her very close aboard something. */

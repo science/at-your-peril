@@ -17,6 +17,7 @@ import { stepShot, type Gunnery } from "./shot.ts";
 import { holdBoat, stepBoatWork, type BoatRope } from "./boats.ts";
 import { stepBacking, stepStopping, type Backing } from "./deck.ts";
 import { engageSeen, stepRulings, type Rulings } from "./rulings.ts";
+import { overTheSide, stepWrecks, type Wreck } from "./wreck.ts";
 import { enemyOf, stepGunReports, stepMarkBearing } from "./gun-reports.ts";
 import { standDown } from "./captain.ts";
 import { holdInTow, meantClose, type Said } from "./boat-officer.ts";
@@ -179,6 +180,8 @@ export interface Vessel {
   parties?: Party[];
   /** Taken: her prize master, his orders and her pendant (prizes.ts). Absent unless she is a prize. */
   prize?: PrizeMaster;
+  /** The wrecks of masts fallen over her side, not yet cut away (wreck.ts, the-wreck.md): absent when none. */
+  wrecks?: Wreck[];
   /** At quarters: since the drum beat, and when she is cleared for action (orders/quarters.ts). */
   quarters?: Quarters | null;
   /** Her great guns: each secured, cast loose or run out (guns.ts); absent until she first works them. */
@@ -533,7 +536,9 @@ function wearAndTear(world: World, v: Vessel, tel: Telemetry): GameEvent[] {
   }
   for (const lost of rigCheck(v.ship, v.cls, tel.sectionStress, DT, rngOf(world, v))) {
     events.push({ t, type: "SparCarriedAway", significance: 3, data: { section: lost.section, sections: lost.sections, sails: lost.sails } });
+    overTheSide(world, v, lost.sections, true);
   }
+  events.push(...stepWrecks(world, v));
   return events;
 }
 

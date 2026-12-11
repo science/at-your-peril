@@ -4,7 +4,7 @@
  */
 import { norm360, toDeg, toRad } from "../core/angles.ts";
 import type { Rng } from "../core/rng.ts";
-import { G, knots, RHO_AIR, toKnots } from "../core/units.ts";
+import { G, knots, RHO_AIR, RHO_SEA, toKnots } from "../core/units.ts";
 import { addedResistanceFactor, seaYawSpectrum, type Current } from "../sea/effects.ts";
 import { effectiveSailArea, planSailArea } from "../ship/ship.ts";
 import type { SailKind, SailSpec, SailState, ShipClass, ShipState, TrimGroupId } from "../ship/types.ts";
@@ -231,6 +231,16 @@ export function stepShip(ship: ShipState, cls: ShipClass, env: Env, dt: number, 
   // That lift acts square to the flow, which meets the hull at the leeway angle: induced drag.
   const induced: Force = { x: -Math.sign(u) * hull.inducedDrag * Math.abs(yLift) * Math.sin(Math.min(Math.abs(beta), HULL_STALL)), y: 0, n: 0 };
   X += induced.x;
+  // Things dragging over the side (the wreck of a fallen mast): each against the water's flow past
+  // its point of her hull, and the moment that makes about her centre. Counted with her resistance.
+  for (const d of ship.dragging ?? []) {
+    const wx = u - ship.r * d.y, wy = v + ship.r * d.x, w = Math.hypot(wx, wy);
+    if (w < 1e-9) continue;
+    const f = toRest(0.5 * RHO_SEA * d.cdA * w * w, Math.min(mx, my), w, dt);
+    const fx = -f * wx / w, fy = -f * wy / w;
+    X += fx; Y += fy; N += d.x * fy - d.y * fx;
+    resist.x += fx; resist.y += fy; resist.n += d.x * fy - d.y * fx;
+  }
 
   // Rudder, yaw damping, sea disturbance.
   const iz = m * hull.yawGyration ** 2;

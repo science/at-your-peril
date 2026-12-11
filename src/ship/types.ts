@@ -251,6 +251,12 @@ export interface ShipState {
   locker?: Record<string, number>;
   trim: Record<TrimGroupId, TrimState>;
   sectionsLost: Record<string, boolean>;
+  /**
+   * Things in the water fast to her, each dragging against the flow past her hull at its point (the
+   * wreck of a fallen mast, the-wreck.md): where (body axes, m: x forward, y to starboard) and its drag
+   * area (Cd·A, m²). Absent when nothing drags.
+   */
+  dragging?: Drag[];
   /** Spars wounded by shot: each section's remaining share of its strength (gunnery.md, D8). Left out, whole. */
   wounded?: Record<string, number>;
   /**
@@ -262,6 +268,8 @@ export interface ShipState {
   inStays?: boolean;
   /** Masts whose stays are cut: each section at half its strength until knotted (raking-fire.md, R4). */
   unstayed?: Partial<Record<MastId, boolean>>;
+  /** Masts held by a preventer set up in place of a stay shot away, until it is knotted (the-wreck.md). */
+  preventer?: Partial<Record<MastId, boolean>>;
   /** Trim groups whose braces or sheets are cut: the yards and sails hold as they are until knotted (D8). */
   fouled?: Partial<Record<TrimGroupId, boolean>>;
   /** The rudder's rate as a share of the class's: 0.4 steered by relieving tackles with the wheel shot away (D8). */
@@ -274,4 +282,14 @@ export interface ShipState {
   seaYawPhase: number;
   /** Its current amplitude (yaw rate, rad/s), which wanders slowly. */
   seaYawAmp: number;
+}
+
+/** A thing dragging in the water fast to a ship (`ShipState.dragging`). */
+export interface Drag {
+  id: string;
+  /** Where it holds to her (body axes, m: x forward of midships, y to starboard). */
+  x: number;
+  y: number;
+  /** Its drag area: drag coefficient times area (m²). */
+  cdA: number;
 }

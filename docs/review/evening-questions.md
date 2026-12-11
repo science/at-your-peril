@@ -39,3 +39,21 @@ built; your answer can change it later.
 4. **Playwright is missing from the shared `node_modules`**, though `package.json` lists it, so the
    browser tests of the god view and the deck were not run tonight. `npm install` in the main
    checkout brings it.
+
+## The wreck (`docs/design/the-wreck.md`)
+
+1. **Cut away at once, unasked.** Built: the boatswain's party starts the moment the wreck is over
+   the side, as in action. Out of action a careful captain might save the spars and sails by getting
+   the wreck aboard, at the cost of an hour or more with it dragging. Want an order for that ("save
+   the wreck", "get the spars aboard"), and one to hasten the cutting ("cut away the wreck" with more
+   hands)? Each would be a new order, so a paid re-record.
+2. **How hard it drags.** Built: 5% of the lost canvas acts as a flat plate in the water, with 2 m²
+   for each spar (ESTIMATES). The tests show it slowing her and pulling her head toward its side;
+   how much, against a period account, is not measured. Period accounts speak of a wreck "acting
+   as a sea anchor"; is that the strength wanted?
+3. **Pounding.** In a seaway the butt of a spar alongside could stave in her planking. Not built.
+   With water in the hull now real (`water.ts`), a hole near the waterline every few minutes in a
+   sea of two metres or more would be easy to add. Wanted?
+4. **The preventer** is set up in two minutes and gives the mast four fifths of its strength
+   (ESTIMATES). The master asks to take in the topgallants of an unstayed mast only until then.
+5. **The umpires' notional mast** leaves no wreck: the sham fight is unchanged. Right?

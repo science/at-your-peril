@@ -297,6 +297,10 @@ function eventWords(e: GameEvent, world: World): string | null {
       return `I'm afraid of the ${listSections(ids)}, sir. She's over-pressed.`;
     }
     case "SparCarriedAway": return `The ${sectionName(String(d.section))} has carried away, sir!`;
+    case "WreckOverSide": return d.side === "ahead"
+      ? `The wreck of the ${sectionName(String(d.section))} is under her bows, sir. The boatswain's party is cutting it away.`
+      : `The wreck of the ${sectionName(String(d.section))} is over the ${d.side} side, sir, and the guns there are masked. The boatswain's party is cutting it away.`;
+    case "WreckCutAway": return "The wreck's cut away, sir. She's clear of it.";
     case "SailSplit": return `The ${ours(world).cls.sails.find((x) => x.id === d.sail)?.name ?? "sail"} has split, sir!`;
     case "TakenAback": return "She's taken aback, sir!";
     case "SailShifted": return `${ROLE_NAMES[d.role as OfficerRole]}: ${shiftWords(d, world)}`;
@@ -616,7 +620,7 @@ export const FINDING_NAMES: Record<FindingKind, string> = {
   "will-miss-stays": "a tack she will not stay through", "in-irons": "lying in irons",
   "way-on-for-boat": "too much way on for the boat", "hook-on-with-way": "hooking on with way on", "boat-waiting": "the boat waiting for our signal", "boat-coming-back": "the boat coming back, the ship not hove to",
   "aback-strain": "a mast that will not stand its sails aback", "nothing-aback": "nothing will lie aback with the wind aft",
-  stalled: "lying stalled", griping: "griping up", "out-of-balance": "out of balance, damaged aloft", "spare-wanted": "a split sail with a spare below", "cannot-lie": "a course she will not lie",
+  stalled: "lying stalled", griping: "griping up", "out-of-balance": "out of balance, damaged aloft", "spare-wanted": "a split sail with a spare below", "stay-gone": "a mast unstayed", "cannot-lie": "a course she will not lie",
 };
 
 export { ROLE_NAMES };
@@ -890,6 +894,8 @@ export function inquiryWords(q: Pick<Inquiry, "kind" | "facts"> & { proposal?: O
       return end(f.how === "irons" ? "She's in irons, sir, and won't answer her helm." : "She has no way on her, sir.");
     case "griping":
       return end("She's griping up, sir, and carries her helm hard a-weather.");
+    case "stay-gone":
+      return end(`The ${f.mast} stay's shot away, sir, and the mast stands on its shrouds alone till the preventer's set up.`);
     case "out-of-balance":
       return end(f.helm === "lee" ? `She's carrying her helm a-lee${balanceCause(f.cause ? f.cause.split("|") : [])}, sir, and paying off.` : `She's griping up${balanceCause(f.cause ? f.cause.split("|") : [])}, sir, with her helm hard a-weather.`);
     case "spare-wanted":
