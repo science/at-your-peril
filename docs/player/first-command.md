@@ -145,6 +145,19 @@ her" when only one vessel has struck.
   then "recall the cutter" (or "recover", "collect", "get the cutter back", "hoist in the
   cutter"): the prize crew veer her down on her painter, we take her line and haul her alongside,
   and she can be hoisted in. Farther off, the first lieutenant says what is wanted.
+- **Laying her aboard, with no boat.** "Lay the Marie-Jeanne aboard" (or "lay her aboard") takes a
+  struck vessel from the sloop herself. Under any colours but your own the first lieutenant first asks
+  to hoist them; yes hoists them and gives the order. The master has her hailed to put the wind on her
+  quarter under her fore lug and mizzen and steer the course nearer yours, so that she has way and a
+  steady head; at bare poles her head wanders and he could not range up on her. He lays the sloop on
+  her weather side as he would the hoy. Alongside, the first lieutenant has the grapnels away of
+  himself ("Alongside her, sir: grapnels away!"); hauled taut and lashed, Mr Lisle goes across with
+  five men, she is taken under your colours, and the lines are cast off. Her prize crew take in her
+  sail and lie to, and she goes on as any prize. If she draws out of reach before she is lashed, the
+  men leave off after two throws and begin again when the master has her alongside.
+- **An escort is not laid aboard** until she has struck: "Board her, sir? She's fighting yet, and the
+  boarders' work is for another day: make her strike first." A merchant who has not struck: "Bring
+  her to first, and we'll lay her aboard."
 - **The jolly boat.** Name her ("send the jolly boat to the Sainte-Anne") and she goes as the cutter
   does, under the master's mate. She is slower and carries one prize crew of three, so with it
   aboard her prize she is taken in tow at once.

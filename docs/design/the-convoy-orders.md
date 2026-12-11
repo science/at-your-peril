@@ -87,6 +87,23 @@ merchant, to take possession without the cutter.
 - **Shows:** the god view draws the lines and the lashed prize as the hoy's; help `boarding` and the
   guide's "Taking prizes".
 
+**As built (2026-12-11).**
+- The master's close work is unchanged, but it cannot range up on a struck vessel lying at bare poles:
+  her head wanders up to 50° and she has no way, and the brig-sloop overran her and dropped back two
+  cables. So the order hails her first (`hailToSteady`): she puts the wind on her quarter (150° off it)
+  under her fore lug and mizzen, on the side nearer our heading, about a knot and a half. Under way she
+  is his hoy: over two seeds and eight courses and sails he had her fast in 20 to 33 minutes. The
+  master's answer says she is hailed. Cast off, her prize crew take in her sail and lie to.
+- Her target for the master is `boardingQuarry` (a sea object, or the struck vessel as one), read by
+  `followQuarry`, the lay-aboard case in `orders.ts` and `compile.ts`. The order is done when the grapnels
+  go across. No chance is drawn: two throws' time, the haul, a minute to board (`GRAPPLE`).
+- The colours question comes when the order is given (`then: { how: "lay-aboard" }`), and again, once, if
+  French colours are hoisted while she lies lashed. The refusal of an escort is the first lieutenant's
+  (`FIRST_LIEUTENANT_REFUSALS`); a merchant not struck is the master's ("Bring her to first").
+- Not built: the player's own "grapple her", "send a prize crew across" and "cast off" at each stage (the
+  first lieutenant does each unasked), the god view's drawing of the lines, and a help topic of its own
+  (the first command's topic and the guide's "Taking prizes" say it).
+
 ### 5. The jolly boat
 
 A brig-sloop carried a cutter and a jolly boat. Only the cutter can carry a prize crew today.
@@ -176,6 +193,12 @@ for their belief and for their station on the brig, after the fog comes down. T2
 - **Shows:** the god view's `doing` words say "lost sight of the sloop"; the guide's "What the French
   make of you".
 
+- **Searching in fog, by character** (the user, 2026-12-11; evening questions T2, Q1 and Q2). Today a
+  captain who loses his enemy in fog holds the search course for ever. An eager captain searches longer
+  and wider; a careful one gives up sooner and goes back to his duty (the convoy for an escort, the
+  exercise's start in the sham fight). Having given up he heaves to and listens for guns or a bell, or
+  keeps station. This holds for the opposing captain and the escorts alike.
+
 ### 10. Escorts retake prizes
 
 Added by the user (2026-12-11), in place of leaving recapture for later realism. The prize master's
@@ -193,6 +216,10 @@ standing order to keep two miles from the enemy (`src/orders/prizes.ts`) then ma
   making for the prize; the guide's "Taking prizes".
 
 ### 11. Coded captains use the chase guns
+
+The user's answers (2026-12-11, chasers Q1 and Q7): the gun-brig gets a long gun forward that shifts
+to a bow port; the lugger and the chasse-marée get none. Beating the retreat sends the chase guns back
+to their broadside ports, taking the minutes a shift takes, in our ship and any coded captain's.
 
 Added by the user (2026-12-11, "yes, with this batch"; `chasers.md`, question 5). The escorts and the
 opposing captain shift guns to their chase ports and fire them when chasing or chased: a ship fleeing

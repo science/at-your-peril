@@ -19,7 +19,8 @@ import { orderHelm } from "../crew/master.ts";
 import { estimateWeatherliness, isSailOrder, issueOrders, objectiveInHand, stepsTogether } from "../orders/orders.ts";
 import { vesselWork, type Belayable, type VesselWork } from "../orders/belay.ts";
 import { carryOutBelay, readBelay, readBelayAnswer, type BelayAsk } from "./belay.ts";
-import { compileDirective, OWN_BOAT } from "../orders/compile.ts";
+import { compileDirective, FIRST_LIEUTENANT_REFUSALS, OWN_BOAT } from "../orders/compile.ts";
+import { STEADY_SAIL, steadyCourse, struckVessel } from "../orders/board-prize.ts";
 import type { GameEvent, World } from "../orders/world.ts";
 import type { OrderSpec } from "../orders/types.ts";
 import { orderSpeaker, SPEAKER_NAMES, spoken } from "../present/speaker.ts";
@@ -439,7 +440,7 @@ function run(s: Session, typed: string, given: Reply | undefined, escalate: bool
     }
     const directive = others ?? reply.directive;
     const compiled = compileDirective(world, directive);
-    if ("error" in compiled) { note(s, { kind: "refused" }); return [...deckSaid, spoken(compiled.error === OWN_BOAT ? "first-lieutenant" : "master", compiled.error)]; }
+    if ("error" in compiled) { note(s, { kind: "refused" }); return [...deckSaid, spoken(FIRST_LIEUTENANT_REFUSALS.has(compiled.error) ? "first-lieutenant" : "master", compiled.error)]; }
     if ("offered" in compiled) { note(s, { kind: "refused" }); return [...deckSaid, `${ROLE_NAMES[world.officers.inquiry!.role]}: ${inquiryWords(world.officers.inquiry!, world)}`]; }
     if ("belay" in compiled) { note(s, { kind: "belay" }); return [...deckSaid, ...belayLine(s, { what: "any" })]; }
     if ("ask" in compiled) {
@@ -520,6 +521,8 @@ function answerOfficer(s: Session, answer: ReplyKind): string[] {
     showColours(ours(world), hoist.show);
     const said = hoist.show === "own" ? [spoken("first-lieutenant", "Hoist our colours!")] : [];
     if (hoist.then.how === "possess") return drain(s, [...said, ...carryOutDeck(world, { kind: "boat", what: "possess", boat: hoist.then.boat, vessel: hoist.then.target })]);
+    // Then the lay-aboard as the captain ordered it, answered by the master (the-convoy-orders.md, 4).
+    if (hoist.then.how === "lay-aboard") return drain(s, [...said, spoken("master", issueAndAcknowledge(world, [{ kind: "lay-aboard", target: hoist.then.target, name: hoist.then.name }]))]);
     return drain(s, [...said, ...carryOutDeck(world, { kind: "fire", how: hoist.then.how, ...(hoist.then.side ? { side: hoist.then.side } : {}), ...(hoist.then.target ? { target: hoist.then.target } : {}) })]);
   }
   if (specs.some((x) => WINDWARD_ORDERS.includes(x.kind))) refreshWeatherliness(world);
@@ -1036,7 +1039,8 @@ function acknowledge(spec: OrderSpec, world: World, canvas: number): string {
     case "bring-to": return `Bring to by ${spec.name}, aye aye, sir.`;
     case "lay-aboard": {
       const task = ours(world).crew.task;
-      return `Lay ${spec.name} aboard, aye aye, sir.${task?.kind === "alongside" ? ` ${layAboardPlan(world, task, spec.side !== undefined)}` : ""}`;
+      const hail = struckVessel(world, spec.target) ? ` We'll hail her to put the wind on her quarter under her ${STEADY_SAIL} and steer ${compassName(steadyCourse(world))}, so she has way on her for us to range up.` : "";
+      return `Lay ${spec.name} aboard, aye aye, sir.${hail}${task?.kind === "alongside" ? ` ${layAboardPlan(world, task, spec.side !== undefined)}` : ""}`;
     }
     case "shiver": return `Shiver ${spec.name}, aye aye, sir.`;
     case "keep-station": case "match-course": case "keep-speed": { const words = describeOrder(spec); return `${words.charAt(0).toUpperCase()}${words.slice(1)}, aye aye, sir.`; }

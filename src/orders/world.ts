@@ -10,6 +10,7 @@ import { stepPrizes, type PrizeMaster } from "./prizes.ts";
 import type { Party } from "./parties.ts";
 import { slip, stepMotion } from "../objects/motion.ts";
 import { holdLashed, stepGrapple, type GrappleState } from "./grapnels.ts";
+import { boardingQuarry, holdPrize, stepBoardPrize, type PrizeBoarding } from "./board-prize.ts";
 import { engaged, stepQuarters, type Quarters } from "./quarters.ts";
 import { stepGuns, type GunsState } from "./guns.ts";
 import { ceaseFiring, gunnerySeen, stepFiring } from "./firing.ts";
@@ -118,6 +119,8 @@ export interface World {
   tows?: Tow[];
   /** Grappling and boarding a vessel alongside (orders/grapnels.ts). */
   grapple?: GrappleState | null;
+  /** Boarding a struck vessel from the ship (board-prize.ts, the-convoy-orders.md, 4): absent when none. */
+  boardPrize?: PrizeBoarding | null;
   /** Shot in flight, and the falls and strikes of the last seconds (orders/shot.ts; absent until a gun is fired). */
   gunnery?: Gunnery;
   /** Every ship in the world, ours first (`ours(world)`): each with her own crew and orders. */
@@ -226,6 +229,7 @@ export function meantVessels(world: World): Set<string> {
   const station = ours(world).crew.station;
   if (station) out.add(station.vessel);
   if (world.grapple) out.add(world.grapple.target);
+  if (world.boardPrize) out.add(world.boardPrize.target);
   const rope = ours(world).boatRope;
   if (rope) out.add(rope.vessel);
   for (const v of world.ships.slice(1)) if (meantClose(v)) out.add(v.id); // our boat shoving off, or coming back alongside
@@ -436,6 +440,7 @@ export function stepWorld(world: World): GameEvent[] {
   const t = world.t;
   for (const o of world.objects) if (o.motion) stepMotion(o, DT, world.current, world.wind.meanDir);
   holdLashed(world);
+  holdPrize(world);
   hailed.push(...holdBoat(world));
   holdInTow(world);
   stepSignals(world);
@@ -467,6 +472,7 @@ export function stepWorld(world: World): GameEvent[] {
     v.ship.y = b.y;
   }
   events.push(...stepGrapple(world));
+  if (world.convoy) events.push(...stepBoardPrize(world));
   // Made fast: the master's work on her (her speed, her course) ends now, in the step that says "Fast", so
   // that what he gives back is told with it and the game stops once, not again a step later (the-con.md, C1).
   if (events.some((e) => e.type === "Fast")) { followStation(world, me); followCourse(world, me); }
@@ -622,7 +628,7 @@ function stationNamed(v: Vessel, e: GameEvent): GameEvent {
 function followQuarry(world: World, v: Vessel, env: Env): void {
   const task = v.crew.task;
   if (task?.kind !== "alongside") return;
-  const o = world.objects.find((x) => x.id === task.vessel);
+  const o = boardingQuarry(world, task.vessel);
   if (o && o.motion?.state !== "lashed") {
     task.target = targetOf(o);
     // The sail he may carry for it, as the wind stands now, on her course: the one he will range up on.
@@ -872,7 +878,8 @@ function updateOrders(world: World, v: Vessel, crewEvents: CrewEvent[], tel: Tel
       done = crewEvents.some((e) => e.type === "RouteDone");
       break;
     case "lay-aboard":
-      done = crewEvents.some((e) => e.type === "Alongside");
+      // Or, a struck vessel, when the first lieutenant has the grapnels across (board-prize.ts).
+      done = crewEvents.some((e) => e.type === "Alongside") || (v === ours(world) && world.boardPrize?.target === spec.target);
       break;
     case "under-way":
       done = crewEvents.some((e) => e.type === "UnderCommand" || e.type === "UnderWayFailed");

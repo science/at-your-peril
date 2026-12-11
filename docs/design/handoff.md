@@ -640,6 +640,26 @@ keeper bench for any class (`./scripts/test.sh keeper --class albatross [--wind 
 - **Tests:** `test/cli/brig-close.test.ts`, `test/crew/brig-keeper.test.ts`, `test/orders/brig-match.test.ts`,
   `test/crew/brig-sails.test.ts`, `test/present/brig-words.test.ts`.
 
+### The convoy orders, step 4: laying a struck vessel aboard (2026-12-11, convoy-orders worktree)
+
+- `src/orders/board-prize.ts`: `boardingQuarry` (a sea object, or a struck convoy vessel seen as one, lashed
+  when made fast), `hailToSteady`/`steadyCourse` (the struck vessel told to keep the wind on her quarter
+  under her fore lug and mizzen, so the master's close work has a vessel with way and a steady head),
+  `stepBoardPrize` (grapnels when alongside by `GRAPPLE`, haul, lashed, five men across, `PrizeBoarded`
+  with `fromShip`, cast off, then a "clear" phase so no "close aboard" cry while she drops clear) and
+  `holdPrize` (her ship held to ours while lashed). `World.boardPrize`.
+- `followQuarry` (world.ts), the lay-aboard case in orders.ts and compile.ts read `boardingQuarry`. The
+  lay-aboard order is done when the grapnels go across. `src/crew/alongside.ts` and `grapnels.ts` unchanged.
+- compile.ts: an escort not struck is refused by the first lieutenant (`BOARD_ARMED`,
+  `FIRST_LIEUTENANT_REFUSALS`, read by session.ts); a merchant not struck by the master. Under other
+  colours the first lieutenant asks first (`offerColoursToTakeHer` with `then: { how: "lay-aboard" }`,
+  answered in session.ts `answerOfficer`).
+- Words: `PrizeGrapnels`, `PrizeFast`, `PrizeCastOff` (text.ts, first lieutenant). The master's answer
+  names the hail.
+- Not built: the player's own "grapple her", "send a prize crew across", "cast off"; the god view's lines.
+- Tests: `test/orders/board-prize.test.ts`; REPL in `test/cli/first-command.test.ts`. Guide
+  `first-command.md` ("Taking prizes"); help `first-command`.
+
 ### The convoy orders, step 5: the jolly boat (2026-12-11, convoy-orders worktree)
 
 - `BoatSpec` gains `crew`, `prizeCrews`, `prizeCrew`, `officer`, `drag`, `drawn` (`src/ship/types.ts`). The

@@ -45,6 +45,14 @@ given through the interviewing session; the plan is `the-convoy-orders.md`.
   false colours. Under French colours it tells the French nothing, and against the private signal it is a
   fourth ruse (a minute, the same halves and chance of being seen through; the midshipman's "gain time"
   never chooses it). To windward, or under our own colours or none, it is heard as any gun.
+- **A struck vessel laid aboard is hailed to sail on first** (step 4): the master's close work, which
+  this batch does not change, cannot range up on a vessel at bare poles with her head wandering, so she
+  is hailed to put the wind on her quarter under her fore lug and mizzen. The first lieutenant then
+  grapples, lashes her, sends five men across and casts off, each unasked.
+- **Three more answers** (the user, 2026-12-11): a captain who loses his enemy in fog searches by his
+  character, then goes back to his duty and heaves to and listens or keeps station (step 9); the
+  gun-brig has a chase gun forward, the lugger and chasse-marée none; the retreat returns the chase guns
+  to their broadside ports in the minutes a shift takes (step 11).
 - **The jolly boat sails as the cutter, slowed by a drag** (question 14 and the user's answer): her own
   class waits for the shipyard. She is drawn at her size (16 of 25 ft), carries five men and one prize
   crew of three, and the drag acts along her keel only, so she points as high (a drag against her leeway as

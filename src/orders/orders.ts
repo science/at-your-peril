@@ -20,6 +20,7 @@ import { trackedVessel, weatherSide } from "./tracked.ts";
 import { stationLimits } from "./judgement.ts";
 import { followRoute, type RouteLeg } from "../crew/pilot.ts";
 import { chaseLeg, quarryOf } from "./chase.ts";
+import { boardingQuarry, hailToSteady, struckVessel } from "./board-prize.ts";
 import { COURSES, makingSail, type ManoeuvreState } from "../crew/manoeuvres.ts";
 import { isSet } from "../ship/ship.ts";
 import { leaveSails, orderSailWork, sailsInHand } from "../crew/sail-handling.ts";
@@ -241,12 +242,16 @@ export function issueOrder(world: World, spec: OrderSpec, v: Vessel = ours(world
       break;
     }
     case "lay-aboard": {
-      const o = world.objects.find((x) => x.id === spec.target);
+      const o = boardingQuarry(world, spec.target); // a sea object, or a struck vessel (board-prize.ts)
       if (!o) throw new Error(`there is no ${spec.target} in sight`);
       crew.manoeuvre = null;
       // The sail is his from here: a sail order in force ends (the hands go on with what they are at until he orders otherwise).
       if (v.sailOrder) { v.sailOrder.status = "belayed"; v.sailOrder = null; }
-      layAboard(crew, o.id, targetOf(o), spec.side ?? sideToLay(o, env.wind.dir, ship).side, cls.hull.beam / 2, stationLimits(world, v, o.heading));
+      // A struck vessel is hailed to keep a course under a little sail first, so that she has one (board-prize.ts).
+      const struck = v === ours(world) ? struckVessel(world, o.id) : undefined;
+      if (struck && !world.boardPrize) hailToSteady(world, struck);
+      const q = struck ? boardingQuarry(world, o.id)! : o;
+      layAboard(crew, q.id, targetOf(q), spec.side ?? sideToLay(q, env.wind.dir, ship).side, cls.hull.beam / 2, stationLimits(world, v, q.heading));
       break;
     }
     case "match-course":

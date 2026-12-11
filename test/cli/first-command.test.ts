@@ -14,6 +14,8 @@ import { execute, type Session } from "../../src/cli/session.ts";
 import { colours } from "../../src/orders/colours.ts";
 import { ensureGuns } from "../../src/orders/guns.ts";
 import { ours } from "../../src/orders/world.ts";
+import { issueOrder } from "../../src/orders/orders.ts";
+import { bodyToWorld } from "../../src/ship/outline.ts";
 import { snapshot } from "../../src/inspect/frame.ts";
 
 function play(): { s: Session; opening: string } {
@@ -187,6 +189,28 @@ describe("the first command, played", () => {
     expect(after).toContain("First lieutenant: The gun to leeward, sir.");
     expect(after).toContain("Signal midshipman: She's taken our gun for a friend's, sir");
     expect(w.convoy!.challenge!.due).toBe(due + 60);
+  });
+
+  it("a struck merchant laid aboard from the sloop: colours asked first, hailed to keep a course, grappled, five men across, cast off; an escort refused (the-convoy-orders.md, 4)", () => {
+    const { s } = play();
+    const w = s.clock.world, mj = w.ships.find((v) => v.id === "marie-jeanne")!;
+    const at = bodyToWorld(ours(w).ship, 4 * 185.2, 185.2);
+    Object.assign(mj.ship, { x: at.x, y: at.y, u: 0 });
+    w.convoy!.vessels.find((x) => x.id === "marie-jeanne")!.state = "struck";
+    issueOrder(w, { kind: "make-sail", preset: "bare poles" }, mj);
+    expect(say(s, "lay the Vigilante aboard")).toBe("First lieutenant: Board her, sir? She's fighting yet, and the boarders' work is for another day: make her strike first.");
+    expect(say(s, "lay the Marie-Jeanne aboard")).toContain("Shall I hoist our own colours first?");
+    const yes = say(s, "yes");
+    expect(yes).toContain("First lieutenant: Hoist our colours!");
+    expect(yes).toContain("Master: Lay Marie-Jeanne aboard, aye aye, sir.");
+    expect(yes).toContain("We'll hail her to put the wind on her quarter under her fore lug and mizzen");
+    const later = say(s, "wait 40");
+    expect(later).toContain("First lieutenant: Alongside her, sir: grapnels away!");
+    expect(later).toContain("First lieutenant: Fast, sir: she's lashed alongside. Mr Lisle is going across with five men.");
+    expect(later).toContain("Marie-Jeanne is ours, sir. Mr Lisle has put five men aboard her");
+    expect(later).toContain("First lieutenant: Cast off, sir. She lies clear of us under her prize crew.");
+    expect(later).not.toContain("close aboard");
+    expect(w.convoy!.vessels.find((x) => x.id === "marie-jeanne")!.state).toBe("taken");
   });
 
   it("the status line counts the prizes and the daylight left", () => {

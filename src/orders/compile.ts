@@ -21,7 +21,9 @@ import { CABLE, NAUTICAL_MILE } from "../core/units.ts";
 import { bearingTo, rangeTo } from "../core/relative.ts";
 import { boatOfficerOf } from "./boat-officer.ts";
 import { meetingPoint, quarryOf } from "./chase.ts";
-import { offerRecall } from "./officers.ts";
+import { offerColoursToTakeHer, offerRecall } from "./officers.ts";
+import { colours, nationOf } from "./colours.ts";
+import { boardingQuarry } from "./board-prize.ts";
 import type { GunSide } from "../ship/guns.ts";
 
 /** `offered`: an officer has put a question to the captain in place of the order (world.officers.inquiry). */
@@ -43,6 +45,10 @@ export function compileDirective(world: World, d: Directive): Compiled {
 
 const BELAY_IN_SEQUENCE = "Belay what, sir? Give me the orders without it.";
 export const OWN_BOAT = "We don't lay our own boat aboard, sir: she comes to us.";
+/** An armed enemy laid aboard before she has struck: boarders' work, for milestone 2 (the-convoy-orders.md, 4). */
+export const BOARD_ARMED = "Board her, sir? She's fighting yet, and the boarders' work is for another day: make her strike first.";
+/** The refusals the first lieutenant gives, not the master. */
+export const FIRST_LIEUTENANT_REFUSALS: ReadonlySet<string> = new Set([OWN_BOAT, BOARD_ARMED]);
 const QUESTION_IN_SEQUENCE = "One thing at a time, sir: ask me, or give me the orders.";
 /** Intercepting a ship faster than ours, running from her: no meeting point (make-for-and-intercept.md, model 6). */
 export const CANNOT_INTERCEPT = "She's the faster ship on that course, sir: we'll not head her off so. I can make for her, and hope she alters.";
@@ -132,9 +138,19 @@ function compileIntent(world: World, i: Intent): OrderSpec | OrderSpec[] | strin
       return spec;
     }
     case "lay-aboard": {
-      const o = world.objects.find((x) => x.id === i.target);
+      // A sea object, or a struck vessel of the convoy, boarded from the ship (the-convoy-orders.md, 4).
+      const o = boardingQuarry(world, i.target);
       // Our own boat is not laid aboard: she comes to us, and the first lieutenant offers to recall her (recalling-the-boat.md, R7).
       if (!o && boatOfficerOf(world.ships.find((v) => v.id === i.target))) return offerRecall(world, i.target, "own-boat") ? { offered: true } : OWN_BOAT;
+      // A vessel of the convoy that has not struck: an armed one is for milestone 2's boarders; a merchant must be brought to.
+      const cv = !o ? world.convoy?.vessels.find((x) => x.id === i.target && x.state !== "taken") : undefined;
+      const hers = cv && world.ships.find((v) => v.id === cv.id);
+      if (hers && !hers.rulings?.beaten) {
+        return hers.cls.armament?.length ? BOARD_ARMED : `${hers.ship.name} has not struck, sir. Bring her to first, and we'll lay her aboard.`;
+      }
+      // Struck to a King's ship, she is taken under our own colours: the first lieutenant asks for them first.
+      const struck = !world.objects.some((x) => x.id === i.target) && o ? world.ships.find((v) => v.id === i.target) : undefined;
+      if (struck && colours(ours(world)) !== nationOf(ours(world)) && offerColoursToTakeHer(world, struck.ship.name, { how: "lay-aboard", target: struck.id, name: struck.ship.name })) return { offered: true };
       if (!o) return unseen(i.target);
       if (!o.motion) return `${o.name.charAt(0).toUpperCase()}${o.name.slice(1)} is no vessel to lay aboard, sir.`;
       // "On her weather side": hers by the wind as it blows now on the course she steers.

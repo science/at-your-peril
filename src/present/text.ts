@@ -412,6 +412,9 @@ function eventWords(e: GameEvent, world: World): string | null {
     case "PrizeSignalUnread": return `The ${d.name} has not answered our signal, sir: ${unreadWords({ ours: "yes", why: String(d.why ?? "too-far") })}.`;
     case "PrizeHoveTo": return `The ${d.name} has run her distance and hove to, sir.`;
     case "PrizeSentIn": return `Deck there! The ${d.name}'s hull down to the ${compassWords(Number(d.bearing))}, bound for ${d.port}.`;
+    case "PrizeGrapnels": return "Alongside her, sir: grapnels away!";
+    case "PrizeFast": return `Fast, sir: she's lashed alongside. ${d.officer ?? "Mr Lisle"} is going across with ${countWords(Number(d.men ?? 5))} men.`;
+    case "PrizeCastOff": return "Cast off, sir. She lies clear of us under her prize crew.";
     case "SignalGunFired": return `The gun to ${d.to === "windward" ? "windward" : "leeward"}, sir.`;
     case "GunRuse":
       if (d.why === "seen") return "She's seen through us already, sir: a gun won't mend it.";
