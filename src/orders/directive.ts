@@ -163,7 +163,14 @@ export type DeckIntent =
   | { kind: "bend"; sails?: string };
 
 export type DeckKind = DeckIntent["kind"];
-export const DECK_KINDS: readonly DeckKind[] = ["quarters", "guns", "load", "fire", "aim", "cease-fire", "grapple", "cast-off", "boarders", "hoist", "boat", "signal", "make-of", "trim-sail", "colours", "pumps", "signal-vessel", "bend", "chasers"];
+// Every kind of DeckIntent, as a record so that a new one left out is a type error (the chase guns and the tow,
+// 2026-12-11, were left out of a list and never reached the deck through the session).
+const DECK_SET: Record<DeckKind, true> = {
+  quarters: true, guns: true, load: true, fire: true, aim: true, "cease-fire": true, grapple: true, "cast-off": true, boarders: true,
+  hoist: true, boat: true, signal: true, "make-of": true, "trim-sail": true, colours: true, pumps: true, "signal-vessel": true,
+  bend: true, chasers: true, tow: true,
+};
+export const DECK_KINDS: readonly DeckKind[] = Object.keys(DECK_SET) as DeckKind[];
 export const isDeckIntent = (i: Intent): i is DeckIntent => (DECK_KINDS as readonly string[]).includes(i.kind);
 
 export type IntentKind = Intent["kind"];
