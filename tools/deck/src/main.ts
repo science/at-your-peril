@@ -12,8 +12,8 @@ import { fogDensity, horizonDip, lowerGlass, offsetToScene, raiseGlass, relative
 import { buildShip, type RigState, type SailLook, type ShipModel } from "./ship3d.ts";
 import { buildSea, SUN } from "./sea.ts";
 import { buildFogWall } from "./fog.ts";
-import { buildEnsign, buildGhost, buildMark, buildShot, buildSplash, splashAt, type Fadeable } from "./things.ts";
-import { compassPoint, slateLines, clockLine, shownIn, WORDS_FILTERS, type WordsFilter } from "./words.ts";
+import { buildGhost, buildMark, buildShot, buildSplash, splashAt, type Fadeable } from "./things.ts";
+import { compassPoint, slateLines, clockLine, shownIn, gunsOut, WORDS_FILTERS, type WordsFilter } from "./words.ts";
 import { rangeWords } from "../../../src/core/distance.ts";
 import type { ChartFrame } from "../../../src/present/chart-frame.ts";
 import { ChartPage } from "./chart-view.ts";
@@ -33,9 +33,18 @@ const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(FOV, 1, 0.3, 120_000);
 camera.rotation.order = "YXZ";
 const hemi = new THREE.HemisphereLight(0xdfe9f2, 0x2a3a44, 1.6);
-const sun = new THREE.DirectionalLight(0xfff3dc, 1.6);
-sun.position.copy(SUN);
-scene.add(hemi, sun);
+const sun = new THREE.DirectionalLight(0xfff3dc, 1.9);
+// The sun's shadows, of her own sails, spars and rigging on her deck: a box round her alone.
+sun.position.copy(SUN).multiplyScalar(120);
+sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+sun.shadow.camera.left = -36; sun.shadow.camera.right = 36; sun.shadow.camera.top = 36; sun.shadow.camera.bottom = -36;
+sun.shadow.camera.near = 20; sun.shadow.camera.far = 260;
+sun.shadow.bias = -0.0005;
+sun.shadow.normalBias = 0.04;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+scene.add(hemi, sun, sun.target);
 const sea = buildSea();
 scene.add(sea.sky, sea.mesh);
 const fogWall = buildFogWall();
@@ -47,7 +56,7 @@ const fogColour = new THREE.Color(0xbac8d1);
 const feed = createFeed();
 let shapes: Record<string, ShipShape> = {};
 let own: ShipModel | null = null;
-const vessels = new Map<string, { model: ShipModel; shape: string; scale: number; ensign?: THREE.Mesh }>();
+const vessels = new Map<string, { model: ShipModel; shape: string; scale: number }>();
 const marks = new Map<string, { model: Fadeable; shape: string }>();
 const ghosts = new Map<string, ReturnType<typeof buildGhost>>();
 const shots: THREE.Mesh[] = [], splashes: THREE.Mesh[] = [];
@@ -174,7 +183,7 @@ function drawFrame(f: PovFrame, wall: number): void {
   if (!shape) return;
   if (!own || own.shape.id !== shape.id) {
     if (own) { scene.remove(own.root); own.dispose(); }
-    own = buildShip(shape);
+    own = buildShip(shape, { own: true });
     scene.add(own.root);
   }
   // The air: clear haze or fog, from how far one can see round her.
@@ -228,7 +237,11 @@ function ownRig(f: PovFrame, wall: number): RigState {
     const shown = !s.lost && !s.split && (s.stage === "set" || s.stage === "flying");
     sails[s.id] = { shown, reef: s.reef, gear: !s.lost && !s.split && s.stage === "gear", flogging: s.flogging };
   }
-  return { braces: Object.fromEntries(Object.entries(f.own.trim).map(([g, t]) => [g, t.brace])), sails, lost: f.own.lost, windFrom: f.wind.apparentAngle, time: wall };
+  return {
+    braces: Object.fromEntries(Object.entries(f.own.trim).map(([g, t]) => [g, t.brace])), sails, lost: f.own.lost,
+    windFrom: f.wind.apparentAngle, windSpeed: f.wind.apparentSpeed, time: wall,
+    rudder: f.own.rudder, gunsOut: gunsOut(f.told.quarters), colours: f.own.colours ?? null, pennant: f.own.nation ?? "british",
+  };
 }
 
 function drawThings(f: PovFrame, wall: number): void {
@@ -264,19 +277,9 @@ function drawVessel(t: SeenThing, x: number, y: number, z: number, f: PovFrame, 
   for (const s of model.shape.sails) sails[s.id] = { shown: set.has(s.id), reef: 0, gear: false, flogging: false };
   const braces: Record<string, number> = {};
   if (t.trim) for (const [g, b] of Object.entries(t.trim)) if (b !== undefined) braces[g] = b;
-  model.update({ braces, sails, lost: [], windFrom: ((f.wind.from - t.heading + 540) % 360) - 180, time: wall });
+  model.update({ braces, sails, lost: [], windFrom: ((f.wind.from - t.heading + 540) % 360) - 180, windSpeed: f.wind.speed, time: wall, colours: t.colours ?? null, pennant: t.colours ?? null });
   model.fade(Math.sqrt(t.air), fogColour);
-  // Her colours, once read: an ensign at her stern, streaming to leeward.
-  if (v.ensign && v.ensign.userData.nation !== t.colours) { model.root.remove(v.ensign); v.ensign.geometry.dispose(); delete v.ensign; }
-  if (t.colours && !v.ensign) {
-    const sh = model.shape, truck = Math.max(...sh.masts.map((m) => m.tops.at(-1)!));
-    const hoist = truck >= 40 ? 2.9 : truck >= 30 ? 2 : 1.4;
-    v.ensign = buildEnsign(t.colours, hoist);
-    v.ensign.position.set(-sh.hull.lwl / 2, sh.hull.rail + 2.5 + hoist / 2, 0);
-    model.root.add(v.ensign);
-  }
-  // The fly (local −x) turned to leeward: downwind lies φ off her bow, and −x turned by π − φ points there.
-  if (v.ensign) v.ensign.rotation.y = Math.PI - ((f.wind.from - t.heading + 180) * Math.PI) / 180 + 0.15 * Math.sin(wall * 3);
+  model.detail(Math.hypot(t.dx, t.dy) / (look.glass ? GLASS_GAIN : 1));
 }
 
 function drawMark(t: SeenThing, x: number, y: number, z: number): void {

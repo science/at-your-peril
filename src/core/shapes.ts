@@ -82,3 +82,13 @@ export function polygonsOverlap(p: readonly Pt[], q: readonly Pt[]): boolean {
   for (const [a, b] of edges(p)) for (const [c, d] of edges(q)) if (segmentCrossing(a, b, c, d)) return true;
   return false;
 }
+
+/** The half-breadth of a plan outline (x, y pairs, y across) at `x`: its widest crossing there, 0 outside it. */
+export function halfBreadthAt(outline: readonly (readonly [number, number])[], x: number): number {
+  let best = 0;
+  outline.forEach((a, i) => {
+    const b = outline[(i + 1) % outline.length]!;
+    if ((a[0] - x) * (b[0] - x) <= 0 && a[0] !== b[0]) best = Math.max(best, Math.abs(a[1] + ((x - a[0]) / (b[0] - a[0])) * (b[1] - a[1])));
+  });
+  return best;
+}

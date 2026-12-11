@@ -44,3 +44,15 @@ describe("the filters on the officers' words", () => {
     expect(shownIn("ship", undefined)).toBe(false);
   });
 });
+
+describe("the guns run out, as the quarters line says", () => {
+  it("reads each side's guns from the line", async () => {
+    const { gunsOut } = await import("../../tools/deck/src/words.ts");
+    expect(gunsOut(null)).toEqual({ larboard: false, starboard: false });
+    expect(gunsOut("At quarters, clearing for action: six minutes more")).toEqual({ larboard: false, starboard: false });
+    expect(gunsOut("At quarters, cleared for action; guns run out, loaded with round")).toEqual({ larboard: true, starboard: true });
+    expect(gunsOut("At quarters, cleared for action; starboard guns run out, larboard cast loose")).toEqual({ larboard: false, starboard: true });
+    expect(gunsOut("At quarters, cleared for action; starboard guns cast loose, larboard run out")).toEqual({ larboard: true, starboard: false });
+    expect(gunsOut("At quarters, cleared for action; guns partly run out")).toEqual({ larboard: true, starboard: true });
+  });
+});

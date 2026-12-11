@@ -4,6 +4,8 @@ import { SHIP_CLASSES } from "../../src/ship/classes/index.ts";
 import { APOLLO } from "../../src/ship/classes/apollo.ts";
 import { ALBATROSS } from "../../src/ship/classes/albatross.ts";
 import { mastStation } from "../../src/ship/ship.ts";
+import { halfBreadthAt as halfBreadth } from "../../src/core/shapes.ts";
+
 
 describe("a ship's shape for the captain's view (the-captains-view.md, model 6)", () => {
   for (const cls of SHIP_CLASSES) {
@@ -26,6 +28,19 @@ describe("a ship's shape for the captain's view (the-captains-view.md, model 6)"
         }
       });
 
+      it("carries every gun of her armament at its port, inside her side, and every boat she has (the-deck-drawn.md, model 4)", () => {
+        expect(shape.guns).toHaveLength(cls.armament?.length ?? 0);
+        for (const g of shape.guns) {
+          const half = halfBreadth(shape.hull.outline, g.x);
+          expect(Math.abs(g.y), `${g.x}`).toBeLessThan(half);
+          expect(Math.abs(g.y)).toBeGreaterThan(half - 2.5);
+          expect(Math.sign(g.y)).toBe(g.side === "starboard" ? 1 : -1);
+          expect(g.z).toBeGreaterThan(g.deck);
+          expect(g.length).toBeGreaterThan(g.carronade ? 0.8 : 1.5);
+        }
+        expect(shape.boats.map((b) => b.length)).toEqual((cls.boats ?? []).map((b) => b.lengthFt * 0.3048));
+      });
+
       it("puts her rail above the water and her masts in order from forward", () => {
         expect(shape.hull.rail).toBeGreaterThan(0.3);
         const xs = shape.masts.map((m) => m.x);
@@ -33,6 +48,19 @@ describe("a ship's shape for the captain's view (the-captains-view.md, model 6)"
       });
     });
   }
+
+  it("arms the frigate with long guns in the waist and carronades on the quarterdeck, each standing on its own deck", () => {
+    const s = shapeOf(APOLLO);
+    const upper = s.guns.filter((g) => g.deckId === "upper"), qd = s.guns.filter((g) => g.deckId === "quarterdeck");
+    expect(upper).toHaveLength(26);
+    expect(upper.every((g) => !g.carronade && g.deck === s.hull.deck)).toBe(true);
+    expect(qd.filter((g) => g.carronade)).toHaveLength(10);
+    expect(qd.every((g) => g.deck === s.hull.raised!.deck)).toBe(true);
+    // A long 18-pounder is about nine feet; a 32-pounder carronade about four.
+    expect(upper[0]!.length).toBeGreaterThan(2.4);
+    expect(upper[0]!.length).toBeLessThan(3);
+    expect(qd.find((g) => g.carronade)!.length).toBeLessThan(1.6);
+  });
 
   it("rigs the frigate to Steel's proportions, within a sixth", () => {
     const s = shapeOf(APOLLO);

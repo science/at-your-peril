@@ -97,6 +97,9 @@ export interface OwnShip {
   lost: string[];
   /** Her own hoists flying: their place and flags. */
   hoists: HoistSeen[];
+  /** Her nation, whose pennant she wears at the masthead, and the colours she shows (none, or false ones). */
+  nation: Nation;
+  colours: Nation | null;
 }
 
 export interface OwnSail {
@@ -206,6 +209,8 @@ function ownShip(world: World, me: Vessel): OwnShip {
     }),
     lost: Object.entries(ship.sectionsLost).filter(([, l]) => l).map(([id]) => id),
     hoists: hoistsOf(world, me),
+    nation: me.nation ?? "british",
+    colours: colours(me),
   };
 }
 

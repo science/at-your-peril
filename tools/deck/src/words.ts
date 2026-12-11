@@ -71,3 +71,17 @@ export function shownIn(filter: WordsFilter, kind: string | undefined): boolean 
     case "ship": return kind === "ship" || kind === "ship-reply";
   }
 }
+
+/**
+ * Which sides' guns are run out, from the quarters line of the captain's view ("At quarters, cleared
+ * for action; starboard guns run out, larboard cast loose", "...; guns partly run out"): for the
+ * picture of the guns at their ports.
+ */
+export function gunsOut(quarters: string | null | undefined): { larboard: boolean; starboard: boolean } {
+  if (!quarters) return { larboard: false, starboard: false };
+  const both = /;\s*guns (partly )?run out/.test(quarters);
+  return {
+    starboard: both || /starboard guns (partly )?run out/.test(quarters),
+    larboard: both || /larboard (guns )?(partly )?run out/.test(quarters),
+  };
+}

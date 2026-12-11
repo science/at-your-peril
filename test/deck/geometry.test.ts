@@ -121,3 +121,19 @@ describe("the deck page's geometry (the-captains-view.md, the page)", () => {
     expect(wallRadius(seeTo, 90)).toBe(5000);
   });
 });
+
+describe("the hull's plan made smooth", () => {
+  it("passes through every point of the plan, keeps its transom straight, and is symmetrical", async () => {
+    const { smoothOutline } = await import("../../tools/deck/src/geometry.ts");
+    const { hullOutline } = await import("../../src/ship/outline.ts");
+    const plan = hullOutline(44, 12), smooth = smoothOutline(plan, 6);
+    for (const p of plan) expect(smooth.some((q) => Math.hypot(q[0] - p[0], q[1] - p[1]) < 1e-9)).toBe(true);
+    expect(smooth).toHaveLength(plan.length * 6 - 6 + 1 - 1 + 1);
+    // Half of it each side, the mirror of the other.
+    const stbd = smooth.filter((q) => q[1] > 1e-9), larb = smooth.filter((q) => q[1] < -1e-9);
+    expect(stbd.length).toBe(larb.length);
+    for (const q of stbd) expect(larb.some((r) => Math.abs(r[0] - q[0]) < 1e-9 && Math.abs(r[1] + q[1]) < 1e-9)).toBe(true);
+    // No point wider than her beam.
+    expect(Math.max(...smooth.map((q) => Math.abs(q[1])))).toBeLessThanOrEqual(6 * 1.01);
+  });
+});

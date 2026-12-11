@@ -26,6 +26,8 @@ import { mastStation } from "./ship.ts";
 import { heightsOf } from "./heights.ts";
 import { hullOutline, type BodyPt } from "./outline.ts";
 import type { MastId, SailSpec, ShipClass, TrimGroupId } from "./types.ts";
+import { GUN_KINDS, type GunDeck, type GunSide } from "./guns.ts";
+import { halfBreadthAt } from "../core/shapes.ts";
 
 export interface ShipShape {
   id: string;
@@ -34,6 +36,26 @@ export interface ShipShape {
   /** The bowsprit and jib-boom: from the stem to the jib-boom's end. Absent in a boat with none. */
   bowsprit?: { from: [number, number]; to: [number, number] };
   sails: SailShape[];
+  /** Every gun she carries, at its port (the-deck-drawn.md, model 4). */
+  guns: GunShape[];
+  /** The boats on her booms: their lengths (m). */
+  boats: { length: number }[];
+}
+
+/** A gun as the picture draws it: its port's place and the deck its carriage stands on. */
+export interface GunShape {
+  /** Body x forward of midships, y to starboard (the carriage's centre, inboard of the side), z the bore's axis above the water (m). */
+  x: number;
+  y: number;
+  z: number;
+  side: GunSide;
+  deckId: GunDeck;
+  /** The deck it stands on, above the water (m). */
+  deck: number;
+  carronade: boolean;
+  /** Its length and the ball's diameter (m). */
+  length: number;
+  bore: number;
 }
 
 export interface HullShape {
@@ -108,6 +130,8 @@ export const PLAIN_SAIL: ShipShape = {
   hull: { lwl: 30, beam: 8, draught: 3, outline: hullOutline(30, 8), deck: 1.5, rail: 2.5, open: false },
   masts: [{ id: "main", x: 0, rake: 0, tops: [12, 24, 30], radius: 0.3 }],
   sails: [{ id: "sail", mast: "main", group: "main", kind: "square", points: [[0, -9, 4], [0, 9, 4], [0, 7, 28], [0, -7, 28]], pivot: 0, area: 400 }],
+  guns: [],
+  boats: [],
 };
 
 function build(cls: ShipClass): ShipShape {
@@ -153,8 +177,28 @@ function build(cls: ShipClass): ShipShape {
     const sail = foreAftSail(s, cls, hull, masts, rig, bowsprit);
     if (sail) sails.push(sail);
   }
-  return { id: cls.id, hull, masts, ...(bowsprit ? { bowsprit } : {}), sails };
+  const boats = (cls.boats ?? []).map((b) => ({ length: b.lengthFt * FOOT }));
+  return { id: cls.id, hull, masts, ...(bowsprit ? { bowsprit } : {}), sails, guns: gunsOf(cls, hull), boats };
 }
+
+/**
+ * Each gun at its port: the carriage on its own deck, the bore at the port's sill or a little above
+ * its deck, whichever is higher, its breech inboard. Lengths: a long gun about 1.6 m and 6.5 cm a
+ * pound of ball (a long 18 nine feet), a carronade 0.75 m and 1.5 cm a pound (a 32 four feet).
+ */
+function gunsOf(cls: ShipClass, hull: HullShape): GunShape[] {
+  return (cls.armament ?? []).map((g) => {
+    const kind = GUN_KINDS[g.kind]!;
+    const deck = g.deck !== "upper" && hull.raised ? hull.raised.deck : hull.deck;
+    const length = kind.carronade ? 0.75 + 0.015 * kind.shotLb : 1.6 + 0.065 * kind.shotLb;
+    const bore = 0.0498 * Math.cbrt(kind.shotLb);
+    const half = halfBreadthAt(hull.outline, g.x);
+    const inboard = Math.min(0.55 * length + 0.25, 0.8 * half);
+    const y = (g.side === "starboard" ? 1 : -1) * (half - inboard);
+    return { x: g.x, y, z: Math.max(g.sill + 0.25, deck + 0.55), side: g.side, deckId: g.deck, deck, carronade: kind.carronade, length, bore };
+  });
+}
+
 
 function hullOf(cls: ShipClass): HullShape {
   const { lwl, beam, draught } = cls.hull, eye = heightsOf(cls).eye;

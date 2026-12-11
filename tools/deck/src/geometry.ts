@@ -146,3 +146,30 @@ export function swayFactor(s: Steadying): number {
   const tiring = STEADY.least + (1 - STEADY.least) * smooth((s.effort - STEADY.hold) / STEADY.tire);
   return Math.max(settling, tiring);
 }
+
+/**
+ * A ship's waterline plan made smooth (Catmull–Rom through its points), `per` points between each
+ * pair, its transom kept straight: the plan as `hullOutline` gives it, the bow first, the starboard
+ * side to the transom, then the larboard side back to the bow.
+ */
+export function smoothOutline(outline: readonly (readonly [number, number])[], per: number): [number, number][] {
+  const n = outline.length, half = Math.floor(n / 2);
+  // The starboard side runs from the bow (0) to the transom's starboard corner (half); the larboard from there round to the bow.
+  const side = (pts: readonly (readonly [number, number])[]): [number, number][] => {
+    const out: [number, number][] = [];
+    for (let i = 0; i < pts.length - 1; i++) {
+      const p0 = pts[Math.max(0, i - 1)]!, p1 = pts[i]!, p2 = pts[i + 1]!, p3 = pts[Math.min(pts.length - 1, i + 2)]!;
+      for (let k = 0; k < per; k++) {
+        const t = k / per, t2 = t * t, t3 = t2 * t;
+        const f = (a: number, b: number, c: number, d: number) => 0.5 * (2 * b + (-a + c) * t + (2 * a - 5 * b + 4 * c - d) * t2 + (-a + 3 * b - 3 * c + d) * t3);
+        out.push([f(p0[0], p1[0], p2[0], p3[0]), f(p0[1], p1[1], p2[1], p3[1])]);
+      }
+    }
+    out.push([pts.at(-1)![0], pts.at(-1)![1]]);
+    return out;
+  };
+  const stbd = side(outline.slice(0, half + 1));
+  const larb = side([...outline.slice(half + 1), outline[0]!].map((p) => p));
+  // The larboard side from the transom's larboard corner round to the bow, the bow not repeated.
+  return [...stbd, ...larb.slice(0, -1)];
+}
