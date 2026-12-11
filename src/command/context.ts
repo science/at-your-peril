@@ -7,7 +7,7 @@ import type { World } from "../orders/world.ts";
 import { perceive } from "../present/view.ts";
 import { exerciseObjects } from "../exercise/exercise.ts";
 import { nameKey } from "../objects/objects.ts";
-import { ours } from "../orders/world.ts";
+import { isOurs, ours } from "../orders/world.ts";
 import { trackedVessel, vesselNames } from "../orders/tracked.ts";
 import { gunTarget } from "../orders/firing.ts";
 
@@ -34,6 +34,8 @@ export interface ParseContext {
    * Absent: the vessels in sight.
    */
   watch?: { names: Record<string, string>; her?: string };
+  /** Our own boats away, and the prizes we have taken: an order addressed to one of them is answered as such (addressee.ts). */
+  ours?: { boats: string[]; prizes: string[] };
 }
 
 /**
@@ -88,6 +90,10 @@ export function contextFor(world: World): ParseContext {
   const names = vesselNames(world), ids = [...new Set(Object.values(names))], st = ours(world).crew;
   const her = st.station?.vessel ?? st.herCourse?.vessel ?? (st.task?.kind === "alongside" ? st.task.vessel : null) ?? (ids.length === 1 ? ids[0]! : null);
   if (ids.length) ctx.watch = her ? { names, her } : { names };
+  // Our boats and our prizes: an order addressed to one is answered as such (addressee.ts).
+  const boats = world.ships.filter((v) => v !== me && isOurs(world, v)).map((v) => v.id);
+  const prizes = world.convoy?.vessels.filter((x) => x.state === "taken").map((x) => x.id) ?? [];
+  if (boats.length || prizes.length) ctx.ours = { boats, prizes };
   return ctx;
 }
 

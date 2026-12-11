@@ -60,7 +60,8 @@ export function readBelay(line: string): BelayAsk | null {
 /** The answer to "Belay which, sir?": one of those named, "the last" (or "that"), or "all". Null if it is no answer. */
 export function readBelayAnswer(line: string, asked: readonly Belayable[]): BelayAsk | null {
   const words = wordsOf(line);
-  if (words.length === 0 || words.length > 5) return null;
+  // A figure names no order to belay: "course 270" is a new course (UAT, 2026-12-11), for the order parser.
+  if (words.length === 0 || words.length > 5 || /\d/.test(line)) return null;
   const verb = VERBS.find((v) => words.join(" ").startsWith(v));
   const ask = named(verb ? wordsOf(words.join(" ").slice(verb.length)) : words);
   if (!ask || ask.what === "any") return null;

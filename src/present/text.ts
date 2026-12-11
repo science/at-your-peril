@@ -379,6 +379,7 @@ function eventWords(e: GameEvent, world: World): string | null {
     case "MerchantAlarmSeen": return `Deck there! ${d.name} has a flag at her masthead, and she's fired a musket!`;
     case "MerchantEscaped": return `We've lost ${d.name}, sir: she's away into the fog.`;
     case "MerchantStruck": return d.unowned ? null : `${d.name} has struck, sir! Send the cutter, and Mr Lisle will take possession of her.`;
+    case "BoatTakesSignal": return `The ${d.name ?? "cutter"} answers our signal, sir: she's going to the ${d.prize ?? "vessel indicated"}.`;
     case "PrizeTaken": return d.tow
       ? `${d.name} is ours, sir. Mr Lisle has gone aboard her with the last five men, and taken the cutter in tow astern.`
       : `${d.name} is ours, sir. Mr Lisle has put five men aboard her, and our colours fly over hers.`;

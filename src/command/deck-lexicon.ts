@@ -268,6 +268,8 @@ function readPossess(said: string, ctx: ParseContext): DeckIntent | null {
 }
 
 const WARN_VERBS = new Set(["fire", "put", "send"]);
+/** "Give her a warning shot", "give the Deux Frères a shot across her bows" (UAT, 2026-12-11). */
+const GIVE_WARNING = /^give (.+?) (?:a |one )?(?:warning (?:shot|gun)|(?:shot|gun) (?:across|over) (?:her |the |his )?bows?)$/;
 
 /**
  * A warning shot (the-convoy-and-the-summons.md, 3): "fire a warning shot at the hoy", "a warning shot",
@@ -275,6 +277,12 @@ const WARN_VERBS = new Set(["fire", "put", "send"]);
  * "a shot ahead of the hoy". A shot "at" a vessel is a warning only when the word is said.
  */
 function readWarning(words: string[], ctx: ParseContext): DeckIntent | null {
+  const given = GIVE_WARNING.exec(words.join(" "));
+  if (given) {
+    const target = readTarget(given[1]!, ctx);
+    if (target === null) return null;
+    return target === "her" ? { kind: "fire", how: "warning" } : { kind: "fire", how: "warning", target };
+  }
   let w = words;
   if (WARN_VERBS.has(w[0]!)) w = w.slice(1);
   if (w[0] === "a" || w[0] === "one") w = w.slice(1);
@@ -286,7 +294,8 @@ function readWarning(words: string[], ctx: ParseContext): DeckIntent | null {
   let name: string | null = null, across = false, m: RegExpExecArray | null;
   if (s === "") name = null;
   else if ((m = /^(?:at|on|to|towards) (.+)$/.exec(s))) name = m[1]!;
-  else if ((m = /^across bows of (.+)$/.exec(s)) || (m = /^ahead of (.+)$/.exec(s)) || (m = /^across (.+?)(?:'s)? bows$/.exec(s))) { name = m[1]!; across = true; }
+  // Across or over her bows, or her bow (UAT, 2026-12-11: "put a shot over deux freres bow").
+  else if ((m = /^(?:across|over) bows? of (.+)$/.exec(s)) || (m = /^ahead of (.+)$/.exec(s)) || (m = /^(?:across|over) (.+?)(?:'s)? bows?$/.exec(s))) { name = m[1]!; across = true; }
   else return null;
   if (!warned && !across) return null;
   if (name === null) return { kind: "fire", how: "warning" };
@@ -562,6 +571,8 @@ export function deckLexiconWords(): string[] {
     AWAY_FRAMES, ANSWER_WORDS, REPEAT_WORDS, RECALL_FRAMES, EVERY_SAIL, CEASE_WORDS, Object.keys(BOAT_WORDS), SHIVER_GROUPS, Object.keys(SHOT_WORDS),
     STOP_WORDS, AFTER_WORDS, AT_ONCE, COLOURS_WORDS, QUIET_AFTER, ["mainsail", "yard", "and"], [...ASK_OPENERS, ...ASK_HOLD, ...ASK_GUNS, ...ASK_FILL, ...Object.keys(ASK_SIDES)],
     ["shiver", "spill", "fill", "back", "topsail", "yards", "sail", "cast", "loose", "run", "out", "secure", "house", "guns", "battery", "load", "reload",
-      "fire", "broadside", "aim", "as", "they", "bear", "bears", "great", "fresh", "powder", "charges", "draw", "open", "commence", "firing"]];
+      "fire", "broadside", "aim", "as", "they", "bear", "bears", "great", "fresh", "powder", "charges", "draw", "open", "commence", "firing"],
+    // The possession and warning-shot frames are patterns, not lists: their words (UAT, 2026-12-11: "posession" was not mended).
+    ["possession", "possess", "prize", "crew", "warning", "shot", "across", "bows", "ahead"]];
   return lists.flat().flatMap((p) => p.split(" ")).filter((w) => /^[a-z]+$/.test(w));
 }

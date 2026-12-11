@@ -73,10 +73,6 @@ fired of those allowed (`gunsInHand`, `src/present/guns-state.ts`). Intent `{ ki
   `case "ask-guns": return { kind: "ask", about: "guns", ...side }`.
 - `test/command/coverage.test.ts` needs nothing: `ask` has its verbs already.
 
-## Done
-
-(none yet)
-
 ### The warning shot: "fire a warning shot at the Deux Frères", "a shot across her bows" (the first command, 2026-12-10)
 
 The first lieutenant fires one gun a cable ahead of the vessel named (`fireWarningShot`,
@@ -126,3 +122,16 @@ reads the plain phrasings (`readStall`; fixture groups `stall`, `stall-wrong`, `
 - "Answer it" while a private signal flies keeps its intent; the signal midshipman's reply says there is
   no answer and offers the ruses.
 
+### Orders addressed to another vessel (the user's UAT, 2026-12-11)
+
+"Signal cutter to heave to" was read by Jev as `heave_to` (0.93) and carried out by our ship; "signal
+deux freres to take course 150" as `steer_course`. The guard in `src/command/addressee.ts` now answers
+such a line unless every order in it is for her (a boat sent or recalled, one of our signals). At the
+re-record: lines in the fixture whose words address another vessel ("signal the cutter to come back",
+"tell the cutter to lie by her") with their expected intents or answers, so that Jev's and the model's
+readings are checked against the guard. The model's kind for taking possession (`take-possession`) and
+for the warning shot (`fire-warning`) are still to be added to `src/command/model.ts`.
+
+## Done
+
+(none yet)

@@ -64,6 +64,13 @@ describe("belay, with several things in hand", () => {
     expect(ours(s.clock.world).sailOrder?.spec.kind).toBe("make-sail");
   });
 
+  it("a new order given as the answer ('course 270') is read as that order, not as 'belay the course' (UAT)", () => {
+    const s = busy();
+    execute(s, "belay");
+    execute(s, "course 270");
+    expect(ours(s.clock.world).order?.spec).toMatchObject({ kind: "steer", heading: 270 });
+  });
+
   it("the answer names one: that one is stopped, and the other stands", () => {
     const s = busy();
     execute(s, "belay");

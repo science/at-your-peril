@@ -41,7 +41,7 @@ export const THRESHOLDS = {
 /** Words that make a clause a negation, found in code since Jev's own sense of it is noisy. */
 const NEGATION = /\b(?:don't|do not|not|never|nor|mustn't|shan't|won't)\b/;
 /** The words of a warning shot, read from the clause while it has no Jev verb of its own (the-convoy-and-the-summons.md, 3). */
-const WARNING_WORDS = /\bwarning (?:shot|gun)\b|\bacross (?:\S+ )*bows\b|\bshot ahead of\b/;
+const WARNING_WORDS = /\bwarning (?:shot|gun)\b|\b(?:across|over) (?:\S+ )*bows?\b|\bshot ahead of\b/;
 /** The words of taking possession by boat, read while it has no Jev verb of its own (the-convoy-and-the-summons.md, 5). */
 const POSSESS_WORDS = /\bpossession\b|\bprize\b/;
 
@@ -360,7 +360,9 @@ function deckValues(verb: Verb, clause: string, ctx: ParseContext, ok: (i: Inten
     case "send_boat_away": {
       // Taking possession has no verb of its own until the re-record (rerecord-queue.md): named by the words, the vessel is kept.
       if (!POSSESS_WORDS.test(clause)) return ok({ kind: "boat", what: "away", boat });
-      const target = vessel();
+      // Never the boat sent, nor any boat of ours: a misspelt name must not fall back on "cutter" (UAT, 2026-12-11).
+      const named = vessel();
+      const target = named && named !== boat && !ctx.ours?.boats.includes(named) ? named : undefined;
       return ok(target ? { kind: "boat", what: "possess", boat, vessel: target } : { kind: "boat", what: "possess", boat });
     }
     case "recall_boat": return ok({ kind: "boat", what: "recall", boat });

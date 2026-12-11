@@ -591,6 +591,27 @@ be quicker. Not tried.
 
 ## Log (newest first)
 
+### UAT, the parser: orders to other vessels and the player's phrasings (2026-12-11, first-command worktree)
+
+From the journal `journal/2026-12-11T03-56-55-first-command.jsonl` (read by a subagent; its findings,
+with file and line, were in the session's transcript):
+- **Orders addressed to another vessel** (`src/command/addressee.ts`, applied in `interpret.ts`):
+  "signal/tell/order/hail/call [the] NAME ..." naming a vessel in sight is answered unless every order
+  in it is for her (intents `boat` and `signal`): our boat, "We've no signal to the cutter for that";
+  a prize (`ParseContext.ours.prizes`, the convoy's taken), "We've no signal the X's prize crew could
+  read"; any other, "The X is not ours to order". Offline, a line nothing placed stays unresolved, so
+  slips are mended and Jev and the model still read it; the guard answers once every tier has tried.
+- **"course 270" as the answer to "Belay which?"** is a new order: a figure in the line makes
+  `readBelayAnswer` pass it to the parser (`src/cli/belay.ts`).
+- **Possession never names our own boat** as the prize (a misspelt name fell back on "cutter";
+  `decide.ts`). "Possession", "warning" and their frames' words are in the slips vocabulary.
+- **The warning shot** reads "over her bow(s)", the singular "bow", and "give her a warning shot".
+- `BoatTakesSignal` has words (the signal midshipman's), so it no longer stops the game silently.
+- **Not mended:** prizes cannot be ordered at all (by design: the prize crew keeps her hove to until the
+  sloop comes back; the answer now says so); "fire at her hull" is read as aiming only; the journal
+  report does not count the model's refusals as not understood; "duex" (four letters) is too short for
+  the slips rule.
+
 ### Real damage, steps 0 and 1 (2026-12-11, first-command worktree)
 
 Plan: `real-damage.md` (its "As built" has the detail). `src/orders/damage.ts` holds the findings: who

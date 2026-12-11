@@ -16,6 +16,7 @@ import { parseClause, type ClauseParse } from "./lexicon.ts";
 import type { ModelInterpreter } from "./model.ts";
 import { normalise } from "./normalise.ts";
 import { isValidDirective, type Reply } from "./reply.ts";
+import { guardAddressee } from "./addressee.ts";
 
 export type Tier = "lexicon" | "jev" | "model";
 
@@ -69,6 +70,22 @@ function settle(outcomes: Outcome[], to: Directive["to"] | undefined): Reply | n
  * recognised in them (`verbs`), so the officer can say which part he did not follow.
  */
 export function interpretOffline(line: string, ctx: ParseContext): Interpretation {
+  return guarded(interpretLexicon(line, ctx), ctx, false);
+}
+
+/**
+ * An order addressed to another vessel is never one for our ship (addressee.ts): the reply kept if every
+ * order in it is for her, else the answer that says it cannot be given her. A line nothing has placed is
+ * left unresolved until every tier has tried it (`last`), so that slips are mended and Jev and the model
+ * still read it ("signal the cutter to take posession of her").
+ */
+function guarded(r: Interpretation, ctx: ParseContext, last: boolean): Interpretation {
+  if (r.unresolved && !last) return r;
+  const reply = guardAddressee(r.text, ctx, r.reply);
+  return reply ? { ...r, reply, unresolved: false } : r;
+}
+
+function interpretLexicon(line: string, ctx: ParseContext): Interpretation {
   const { text, to } = normalise(line);
   const clauses = splitClauses(text).flatMap((c) => ordersJoinedByAnd(c, ctx) ?? [c]);
   const base = { text, clauses };
@@ -92,7 +109,11 @@ function ordersJoinedByAnd(clause: string, ctx: ParseContext): string[] | null {
 }
 
 export async function interpret(line: string, ctx: ParseContext, providers: Providers = {}): Promise<Interpretation> {
-  const offline = interpretOffline(line, ctx);
+  return guarded(await interpretAll(line, ctx, providers), ctx, !!(providers.jev || providers.model));
+}
+
+async function interpretAll(line: string, ctx: ParseContext, providers: Providers): Promise<Interpretation> {
+  const offline = interpretLexicon(line, ctx);
   if (!offline.unresolved || (!providers.jev && !providers.model)) return offline;
   const { text, clauses } = offline;
   const { to } = normalise(line);

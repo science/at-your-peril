@@ -3313,7 +3313,10 @@
         "fire across the bows of the hoy",
         "fire a warning shot across the hoy's bows",
         "a shot across the hoy's bows",
-        "fire a shot ahead of the hoy"
+        "fire a shot ahead of the hoy",
+        "put a shot over the hoy bow",
+        "give the hoy a warning shot",
+        "give the hoy a shot across her bows"
       ],
       "jev": [],
       "model": []
@@ -3338,7 +3341,10 @@
         "put a shot across her bows",
         "fire across her bows",
         "a shot across her bows",
-        "fire a gun across her bows"
+        "fire a gun across her bows",
+        "put a shot over her bow",
+        "fire a shot across her bow",
+        "give her a warning shot"
       ],
       "jev": [],
       "model": []

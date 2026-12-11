@@ -65,7 +65,7 @@ const EVENT_SPEAKERS: Record<string, Speaker> = {
   MerchantEscaped: "officer-of-the-watch", MerchantStruck: "first-lieutenant", PrizeTaken: "first-lieutenant",
   FiredUnderFalseColours: "first-lieutenant",
   // The flags: the masthead sees a hoist, the signal midshipman reads it.
-  SignalSeen: "lookout", SignalRead: "signal-midshipman", RecallAnswered: "signal-midshipman", SignalExecuted: "signal-midshipman",
+  SignalSeen: "lookout", SignalRead: "signal-midshipman", RecallAnswered: "signal-midshipman", BoatTakesSignal: "signal-midshipman", SignalExecuted: "signal-midshipman",
 };
 
 /** Orders the first lieutenant answers: quarters, the guns and the boats. The master answers the rest, the ship's sailing. */
