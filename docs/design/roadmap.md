@@ -285,7 +285,12 @@ sight. Take the rest up in earnest after milestone 6. Its requirements R1 to
 R10 apply earlier: to milestone 2's detection (step 2.4) and smoke (step 2.9), to working up's
 lookout and signal midshipman (G2, G3), and to milestone 3's attributes.
 
-The captain's chart is built with the rest of it, after milestone 6: `captains-chart.md`
+**Proposed 2026-12-10: a first build of the chart,** [`the-chart-table.md`](the-chart-table.md),
+steps CT0 to CT9: the captain's station (on deck or below), the master's reckoning of her own
+position, the chart as paper brought up to date by the brief, the glass and reports sent below,
+and the captain's orders and how they stand beside it. It waits on the user's go-ahead.
+
+The rest of the captain's chart is built with the rest of it, after milestone 6: `captains-chart.md`
 (2026-12-05), steps CH1 to CH8. The
 chart is paper, not a live map. It shows only what has been plotted, each mark with its age, and
 it is refreshed after a dwell on deck, by the master's reckoning each glass, and by reports sent

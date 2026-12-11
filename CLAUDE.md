@@ -184,7 +184,9 @@ entry there, and here change only the line it changes.
   3D view from the quarterdeck (`tools/deck`, `npm run deck:build`, served at `/deck/` with
   `--viz`; `./scripts/test.sh deck`), sighting in stages (`src/orders/stages.ts`), and the
   acceptance test (`test/cli/thick-weather.test.ts`): CV0 to CV12 built, waiting on the user's
-  UAT. Questions for the user: `docs/review/captains-view-questions.md`.
+  UAT. Questions for the user: `docs/review/captains-view-questions.md`. Its next piece, the
+  chart (`the-chart-table.md`, CT0 to CT9: going below, the master's reckoning, the chart as
+  paper, the captain's orders and how they stand), is planned and waits on the user's go-ahead.
 - **Proposed and not built** (no go-ahead): towing, of the cutter or of any vessel
   (`towing.md`, a sketch; on the roadmap); a second pass over the engine's speed, small savings
   in tests, and another look at the allowances made for a loaded machine (the entry "the test
