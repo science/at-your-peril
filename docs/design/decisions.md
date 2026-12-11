@@ -3,6 +3,18 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-11 (towing: built on the user's direction)
+
+- **Ships towing ships with real forces** (the user, 2026-12-10). The hawser is a damped spring
+  applied to both ships in the sailing step; it parts when the tension passes its strength. No
+  rule says when it parts: the weather, the sea and the tow's state decide.
+- **What the tow does for herself decides how hard she is to tow:** a hulk passes the whole of the
+  sea's surge to the rope, a ship that steers 0.6 of it, one under a little sail 0.4 (ESTIMATES),
+  and a hulk sheers with her rudder free. A ship under sail is the easiest tow because of that.
+- **The sea's surge comes in groups of waves**, so that a hulk's rope parts in a gale and holds in
+  a strong breeze.
+- **The boat's tow is left as the first-command session built it** (held at a point astern).
+
 ## 2026-12-11 (bow and stern chasers: built on the user's direction)
 
 - **Chase guns are shifted, not mounted** (the user, 2026-12-10: "keep it simple but bow/stern chasers

@@ -591,6 +591,28 @@ be quicker. Not tried.
 
 ## Log (newest first)
 
+### Towing (2026-12-11, fog-sight worktree)
+
+Plan and "As built": `towing.md`. A hawser from the tower's stern to the tow's bow is a damped
+spring (`src/orders/tow.ts`): 200 m, stiffness its strength over a quarter of its length, the
+strength by the tower's size (300, 150 or 60 kN, a tenth either way). `stepTows`, called in
+`stepWorld` before the ships are stepped, sets `ShipState.pulled` on both ships, which the sailing
+step adds as a force at the bow or stern. The sea swings the stretch at its period, in groups of
+eight waves, by how much the tow follows it (`FOLLOWS_SEA`: hulk 1, steering 0.6, sailing 0.4);
+past its strength the rope parts.
+
+- **The tow's state** (`towState`): `Vessel.hulk`, else sailing if her class has a small plan whose
+  sails are whole, else steering. `steerTow` swings a hulk's rudder, steers the others for the
+  tower's stern and sets the sailing tow's plan; it runs after a commander's `command()`, so it wins.
+- **The order:** `DeckIntent` `tow` (`take` with a vessel, or `cast-off`), read by `readTow` in
+  `deck-lexicon.ts`, answered by `towAnswer` in `cli/deck.ts`; in `WAITING_FOR_RERECORD`.
+- **Events** `TowFast`, `TowParted` (first lieutenant). **The god view:** `Frame.tows`
+  (`TowFrame`), drawn by `drawTows` in `tools/viz/src/render.ts`.
+- **Tests:** `test/sailing/pulled.test.ts`, `test/orders/tow.test.ts` (about a minute: three
+  half-hour tows).
+- **Not done:** towing by signal, the game making hulks, the officers offering a tow, the master
+  allowing for the tow; questions in `docs/review/evening-questions.md`, "Towing".
+
 ### Bow and stern chasers (2026-12-11, fog-sight worktree)
 
 Plan, research and "As built": `chasers.md`, `docs/references/chase-guns.md`. Each class lists the

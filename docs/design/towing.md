@@ -5,6 +5,7 @@ ships controlled with some sails (to keep them upright if not powered) and rudde
 easier to tow than hulks/wrecks. And model tow lines parting as the consequence of high winds,
 rough seas and towing a hulk vs calm seas, moderate wind, and a ship with rudder control and basic
 sails for stability." Questions for the user: `docs/review/evening-questions.md`, "Towing".
+**Built** 2026-12-11, steps 1 to 5; "As built" at the end says what differs from the plan.
 
 The sketch this replaces (2026-12-08) recommended the boat first. The first-command session has
 since built a boat in tow behind a prize, held at a point astern (`holdInTow` in
@@ -63,3 +64,35 @@ forces, which the user asked for now. The boat's tow is left as it is.
    highest, the steering ship's lower, the sailing ship's lowest.
 5. Passing and casting off, the words, the god view, the help and the guide; the queue for the
    re-record.
+
+## As built (2026-12-11)
+
+- **Where it lives.** `src/orders/tow.ts`: `passTow`, `castOffTow`, `stepTows` (called in
+  `stepWorld` before either ship is stepped; it clears every `ShipState.pulled` and sets the pull
+  of each fast rope on both ships), `steerTow` (called just before a ship's crew is stepped, ours
+  and the others'), `towState`, `hawserStrength`. `World.tows` holds the ropes; `Vessel.hulk`
+  marks a ship with nobody aboard. The sailing step adds `ShipState.pulled` as a force at a body
+  point (`src/sailing/step.ts`).
+- **Groups of waves, not in the plan.** A steady swing at the sea's period did not part a hulk's
+  rope in a gale: the peak stayed near four fifths of its strength. The sea comes in groups, so the
+  swing now grows and dies away over eight waves, its highest 1.6 times the mean (ESTIMATE, from
+  the usual ratio of the highest waves in half an hour to the significant height). With that, a
+  hulk's rope parts in a gale and every other case measured holds.
+- **What was measured,** a frigate towing a Thames-class frigate 230 m astern, with one seed:
+  - force 4 (13 kn), sea 1 m, under topsails: the peak tension is 50 kN for a ship under sail,
+    65 kN for one that only steers, 90 kN for a hulk, of a rope of about 296 kN. All hold.
+  - force 6 (25 kn), sea 3 m, under reefed topsails: 162, 204 and 263 kN. All hold; the hulk is
+    near the limit.
+  - force 8 (38 kn), sea 6 m, under close-reefed topsails: 171 and 216 kN for the ship under
+    sail and the steering ship; the hulk's rope parts after 22 minutes.
+  The tests hold the first case under 30% of the rope's strength, the hulk parting in the third,
+  and the order hulk, steering, sailing in the second.
+- **The sailing tow is slow to make sail.** Her hands take over thirteen minutes to set three
+  reefs in each topsail, the same work as in any ship. Until then she is steering only.
+- **The order is a `DeckIntent`** (`tow`), answered by the first lieutenant in `cli/deck.ts`.
+  Our own boats are refused ("recall her"): the boat's tow behind a prize is still the boat
+  officer's, held at a point (`holdInTow`).
+- **Not built:** other ships towing by signal; a ship made a hulk by the game (nothing sets
+  `Vessel.hulk` yet but the tests); the officers offering a tow; the master allowing for the tow
+  when he keeps a speed or turns (he works as if she were not there, and the pull slows him).
+

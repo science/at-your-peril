@@ -97,3 +97,25 @@ built; your answer can change it later.
    as an order of its own (fire them alone, the broadside guns holding)?
 7. **The retreat** leaves the guns at their chase ports, secured. Should beating the retreat return
    them to their broadside ports?
+
+## Towing (`docs/design/towing.md`)
+
+1. **The figures.** The rope's length (200 m), its stretch at breaking (a quarter of its length),
+   its strength (30 tons a frigate's hawser) and the share of the sea's surge each kind of tow
+   passes to it (hulk 1, steering 0.6, under sail 0.4) are estimates, tuned so that your cases come
+   out as you described them. Do you have period figures for any of them?
+2. **Where the line falls.** As built, force 6 and a 3 m sea hold even a hulk, just; force 8 and a
+   6 m sea part a hulk's rope in about twenty minutes and hold the others. Is force 6 with a hulk
+   meant to part as well?
+3. **Who becomes a hulk.** Nothing in the game marks a ship as a hulk yet. Should a struck enemy
+   with her people taken out, or a ship dismasted with her rudder shot away, become one? And should
+   a prize with a prize crew count as able to set sail?
+4. **The master and the tow.** He keeps his speed and turns as if she were not there; the pull
+   slows him and makes her slow to turn. Should he allow for her (shorten sail in a seaway to ease
+   the rope, turn wider)?
+5. **Towing by signal.** Other ships cannot yet be told to take one in tow. Wanted with the prize
+   masters' signals?
+6. **The cutter.** Our own boat is refused ("recall her"). Should "take the cutter in tow" put her
+   astern on this rope instead, as the roadmap's sketch proposed?
+7. **The officers offering a tow,** for a dismasted consort or a prize that cannot make sail: not
+   built. Wanted?

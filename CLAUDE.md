@@ -222,8 +222,11 @@ entry there, and here change only the line it changes.
   a party off the sail trimmers at quarters, and the sailmaker (`src/crew/bending.ts`,
   `src/orders/spares.ts`; "bend a new fore topsail"). B4 and S5 are not built. Questions:
   `docs/review/balance-and-spares-questions.md`.
-- **Proposed and not built** (no go-ahead): towing, of the cutter or of any vessel
-  (`towing.md`, a sketch; on the roadmap); a second pass over the engine's speed, small savings
+- **Built 2026-12-11, towing** (`towing.md`): a hawser between two ships as a damped spring
+  (`src/orders/tow.ts`, `ShipState.pulled`), jerked by the sea, parting past its strength; a hulk
+  is the hardest tow, a ship under a little sail the easiest; "take the brig in tow", "cast off the
+  tow"; the `tow` intent waits for the paid re-record.
+- **Proposed and not built** (no go-ahead): a second pass over the engine's speed, small savings
   in tests, and another look at the allowances made for a loaded machine (the entry "the test
   suite made quick").
 - **After that:** milestone 2, "two ships and the gun" (`roadmap.md`): settle the enemy's class

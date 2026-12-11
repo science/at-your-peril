@@ -371,7 +371,9 @@ Options for later (not scheduled):
   tide used, a mark rounded tighter, sail carried longer. This is work on making the game
   rewarding to play, and it comes well after the milestones above.
 
-- **Towing (the user, 2026-12-08): [`towing.md`](towing.md), a sketch of its plan.** Taking the
+- **Towing (the user, 2026-12-08): [`towing.md`](towing.md); ships towing ships built
+  2026-12-11.** What is left is the cutter in tow by the same rope, towing by signal, and the
+  officers offering a tow. Taking the
   cutter, or any vessel, in tow. Boats were towed astern all the time, and ships towed ships
   after every action: a prize, a consort dismasted, a hulk. One model for both, with the
   difficulty coming from the sizes, the weather and what the vessel towed can still do for
