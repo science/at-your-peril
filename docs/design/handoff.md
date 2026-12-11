@@ -484,7 +484,13 @@ be quicker. Not tried.
   ship's orders, the French captains' included (not yet a station kept to windward: MM2). The
   master names it ("…sir: I'll wear her round.", "…sir: ready about!", `goingRound` in
   `src/cli/session.ts`). Golden: only `sail-drill` moved (its script steers a course on the other
-  tack: now a tack, and the words). Tests: `test/orders/other-tack.test.ts`.
+  tack: now a tack, and the words). Tests: `test/orders/other-tack.test.ts`. A course well off the
+  wind on the other tack (90° or more) is reached by a wear that comes to on that course's wind, not
+  close-hauled: tacking for it left her hanging in the tack and griping as she bore away. The first
+  lieutenant's finish-early test and its corpus scenario (`wl-finish-early`) turned back three
+  minutes after the start; a wear loses more ground than the old luff, so they now turn back later
+  and aim again once round. The stored corpus (`test/fixtures/lieutenant/situations.jsonl`) was not
+  regenerated: its changed situations would need Jev's paid run.
 
 - **Built 2026-12-10 (the first command, step 10: the career's opening shown):**
   `src/cli/intro-pager.ts` (`openPager`, `pagerLine`): the name asked when no career is saved

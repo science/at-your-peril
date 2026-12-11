@@ -44,9 +44,10 @@ export interface CorpusScenario {
 }
 
 const bearingOf = (w: World, p: { x: number; y: number }) => bearingTo(ours(w).ship, p);
-const midLine = (w: World, ids: [string, string]) => {
+/** The point `f` of the way along the line from the first object to the second (the middle by default). */
+const midLine = (w: World, ids: [string, string], f = 0.5) => {
   const [a, b] = ids.map((id) => w.objects.find((o) => o.id === id)!);
-  return { x: (a!.x + b!.x) / 2, y: (a!.y + b!.y) / 2 };
+  return { x: a!.x + f * (b!.x - a!.x), y: a!.y + f * (b!.y - a!.y) };
 };
 
 const sail = (preset: string): OrderSpec => ({ kind: "make-sail", preset });
@@ -62,8 +63,10 @@ export const SCENARIOS: CorpusScenario[] = [
   { id: "wl-master", describe: "the master sailing the course", trial: "windward-leeward", seed: 1, orders: [{ at: 0, spec: sail("plain sail") }, { at: 0, spec: { kind: "sail-course" } }], seconds: 3000 },
   { id: "triangle-master", describe: "the master sailing the triangle", trial: "triangle", seed: 2, orders: [{ at: 0, spec: sail("plain sail") }, { at: 0, spec: { kind: "sail-course" } }], seconds: 3000 },
   { id: "wl-finish-early", describe: "turning back across the finish line with the gate still to pass", trial: "windward-leeward", seed: 1,
-    orders: [{ at: 0, spec: sail("all plain sail") }, { at: 0, spec: (w) => ({ kind: "steer", heading: Math.round(ours(w).ship.heading) }) }, { at: 600, spec: (w) => ({ kind: "steer", heading: Math.round(bearingOf(w, midLine(w, ["boat", "pin"]))) }) }],
-    seconds: 1200 },
+    orders: [{ at: 0, spec: sail("all plain sail") }, { at: 0, spec: (w) => ({ kind: "steer", heading: Math.round(ours(w).ship.heading) }) }, { at: 780, spec: (w) => ({ kind: "steer", heading: Math.round(bearingOf(w, midLine(w, ["boat", "pin"], 0.7))) }) },
+      // Worn round (ticket T1), she lies further to leeward: aimed again across the line, clear of the mark boat.
+      { at: 1000, spec: (w) => ({ kind: "steer", heading: Math.round(bearingOf(w, midLine(w, ["boat", "pin"], 0.7))) }) }],
+    seconds: 1500 },
   { id: "bring-to-drift", describe: "hove to to leeward of the mark boat, drifting out of the station", trial: "bring-to", seed: 1,
     setup: (w) => {
       const boat = w.objects.find((o) => o.id === "boat")!;

@@ -247,11 +247,15 @@ describe("the course", () => {
     issueOrder(w, { kind: "make-sail", preset: "all plain sail" });
     issueOrder(w, { kind: "steer", heading: ours(w).ship.heading });
     until(w, "StartCrossed", 600);
-    sail(w, 180);
+    sail(w, 360); // room to wear round (ticket T1) and still be above the line
     // Back down across the middle of the line, before the gate.
     const [a, b] = ["boat", "pin"].map((id) => w.objects.find((o) => o.id === id)!);
     const mid = { x: (a!.x + b!.x) / 2, y: (a!.y + b!.y) / 2 };
-    issueOrder(w, { kind: "steer", heading: ((Math.atan2(mid.x - ours(w).ship.x, mid.y - ours(w).ship.y) * 180) / Math.PI + 360) % 360 });
+    const toMid = () => issueOrder(w, { kind: "steer", heading: ((Math.atan2(mid.x - ours(w).ship.x, mid.y - ours(w).ship.y) * 180) / Math.PI + 360) % 360 });
+    toMid();
+    // The course lies on the other tack: she is worn round (ticket T1), further to leeward, and aimed again.
+    while (ours(w).crew.manoeuvre) stepWorld(w);
+    toMid();
     const { hit } = until(w, "Inquiry", 600);
     expect(hit?.data).toMatchObject({ role: "master", kind: "finish-early" });
     expect(w.officers.inquiry?.proposal).toEqual({ kind: "sail-course" });

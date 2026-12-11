@@ -123,12 +123,17 @@ export function orderHelmRound(crew: CrewState, ship: ShipState, env: Env, order
   const now = norm180(env.wind.dir - ship.heading);
   const want = norm180(env.wind.dir - desiredHeading(order, env, ship.heading));
   if (Math.sign(now) === Math.sign(want) || Math.abs(want) < close - 1 || Math.abs(now) + Math.abs(want) > 180) return null;
-  crew.manoeuvre = Math.abs(now) >= LARGE ? startWear(ship, env, close, crew.boat) : goAbout(ship, crew.helm, cls, env, close, crew.boat);
+  // Sailing large, or bound to: wear her, and come to on the course's wind rather than close-hauled.
+  const m = Math.abs(now) >= LARGE || Math.abs(want) >= LARGE ? startWear(ship, env, close, crew.boat) : goAbout(ship, crew.helm, cls, env, close, crew.boat);
+  if (m.kind === "wear") m.targetTwa = Math.sign(want) * Math.min(COME_TO_MOST, Math.max(close, Math.abs(want)));
+  crew.manoeuvre = m;
   crew.then = order;
-  return crew.manoeuvre;
+  return m;
 }
 /** The wind this far aft (degrees off her head) or more, she is sailing large: wearing is the shorter turn. */
 const LARGE = 90;
+/** A wear comes to once the wind is forward of this (manoeuvres.ts, "gybe"): further off, the order's helm finishes it. */
+const COME_TO_MOST = 140;
 
 export function makeSail(crew: CrewState, ship: ShipState, cls: ShipClass, preset: string, windKn: number): void {
   orderSailPlan(crew.sails, ship, cls, preset, windKn);
