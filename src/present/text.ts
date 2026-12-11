@@ -115,6 +115,7 @@ function orderDone(e: GameEvent, world: World): string | null {
   if (kind === "tack" || kind === "wear") return `She's round, sir, on the ${tackOf(world)} tack.`;
   if (kind === "full-and-by") return `Full and by, sir: ${compassName(v.heading)}.`;
   if (kind === "beat-to") return "We've fetched the mark, sir.";
+  if (kind === "chase") return `We're up with ${String(d.name)}, sir: a cable off.`;
   if (kind === "lay-aboard") {
     // The frigate's side toward her is the other hand from the side of the vessel she lies on.
     const inHand = ours(world).crew.task;
@@ -297,6 +298,8 @@ function eventWords(e: GameEvent, world: World): string | null {
       return `I'm afraid of the ${listSections(ids)}, sir. She's over-pressed.`;
     }
     case "SparCarriedAway": return `The ${sectionName(String(d.section))} has carried away, sir!`;
+    case "ChaseLost": return `We've lost sight of ${String(d.name)}, sir. I'm standing on for where she'd be by her last course.`;
+    case "ChaseSighted": return `${capital(String(d.name))} in sight again, sir.`;
     case "WreckOverSide": return d.side === "ahead"
       ? `The wreck of the ${sectionName(String(d.section))} is under her bows, sir. The boatswain's party is cutting it away.`
       : `The wreck of the ${sectionName(String(d.section))} is over the ${d.side} side, sir, and the guns there are masked. The boatswain's party is cutting it away.`;

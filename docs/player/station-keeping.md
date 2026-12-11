@@ -151,6 +151,23 @@ she comes in sight again the watch on her begins again from nothing.
   judges safe allows, easing to half a knot over the last three cables. No distance given, he
   stops at a cable. "Make for the hoy" while she is under way means the same: steering for where
   she is now would never fetch her.
+- **Make for a ship.** `make for the brig`, `steer for the strange sail`, `head for her`.
+  A ship under way is chased, not kept station on. The master steers for her as she goes, beating
+  up to her if she is to windward, and makes the sail his orders allow. He says "We're up with the
+  brig, sir: a cable off" when he has closed to a cable, and gives you back the helm. Against a
+  ship crossing ahead this curves round astern of her and takes longer than it need.
+- **Intercept her.** `intercept the brig`, `cut her off`, `head off the strange sail`.
+  He steers instead for the point where the two of you would meet, worked from her course and
+  speed as the watch has them and the best speed he can make toward her. He works it again as she
+  alters. Inside three cables he steers for her, as in making for her. In a trial at sea it took
+  seventeen minutes against twenty-one for `make for` with a ship two miles off crossing at six
+  knots. If she is faster on her course than he can follow, he says so: "She's the faster ship on
+  that course, sir: we'll not head her off so. I can make for her, and hope she alters." A mark,
+  or a boat lying still, is simply made for.
+- **When she is lost in fog** during either chase, the master says once that he has lost sight of
+  her and stands on for where she would be by her last course and speed. Seen again, he says so
+  and works on her as before. Neither order is given about a ship out of sight (see
+  [Sight](sight.md)).
 - **Separate from her.** `separate from the hoy at 1 knot until 3 cables off`, `open the distance
   from the hoy`, `draw off from her`, `haul off from the hoy to 3 cables`, `stand off from the hoy`.
   The reverse of closing: "Three cables off the hoy, sir." No distance given, he goes on opening

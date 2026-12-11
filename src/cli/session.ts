@@ -488,7 +488,7 @@ function deckActs(d: Directive): { acts: DeckIntent[]; rest: Directive | null } 
 }
 
 /** Orders that need the master's figures for how close she lies under the sail set now. */
-const WINDWARD_ORDERS: string[] = ["beat-to", "full-and-by", "tack", "sail-course", "round", "make-for", "bring-to"];
+const WINDWARD_ORDERS: string[] = ["beat-to", "full-and-by", "tack", "sail-course", "round", "make-for", "bring-to", "chase"];
 
 /** What the officer says to each answer that is not a yes. */
 const ANSWERED: Record<Exclude<ReplyKind, "yes">, string> = {
@@ -1015,6 +1015,7 @@ function acknowledge(spec: OrderSpec, world: World, canvas: number): string {
     case "sail-course": return "Sail the course, aye aye, sir.";
     case "round": return `Round ${spec.name}${spec.side ? `, leaving it to ${spec.side}` : ""}. Aye aye, sir.`;
     case "make-for": return `Make for ${spec.name}, aye aye, sir.`;
+    case "chase": return spec.how === "intercept" ? `Aye aye, sir: I'll steer to head off ${spec.name}.` : `Make for ${spec.name}, aye aye, sir.`;
     case "bring-to": return `Bring to by ${spec.name}, aye aye, sir.`;
     case "lay-aboard": {
       const task = ours(world).crew.task;

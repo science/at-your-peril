@@ -183,6 +183,16 @@ from the sail room, one named or every split sail"), the sail read from the word
 `handle_sail`. The model: a kind `bend` with `sails`. Listed in `WAITING_FOR_RERECORD` in
 `test/command/coverage.test.ts` until the run.
 
+### Intercepting a vessel (make-for-and-intercept.md, 2026-12-11)
+
+Intent `{ kind: "intercept"; target: string }`: steer to meet a vessel under way where she will be,
+compiled to the `chase` order with `how: "intercept"` (`src/orders/chase.ts`). The lexicon reads
+"intercept", "cut off", "head off" with a vessel (fixture group `intercept-hoy`). Jev: a verb
+`intercept` ("steer to meet a moving vessel where she will be, cutting her off"), its target read by
+decide.ts as for `make_for`. The model: a kind `intercept` with `mark`. "Make for" a ship needs no new
+verb: the make-for intent is now compiled to a chase when its target is a ship. Listed in
+`WAITING_FOR_RERECORD` in `test/command/coverage.test.ts` until the run.
+
 ## Done
 
 (none yet)

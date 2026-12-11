@@ -2450,6 +2450,28 @@
       "model": []
     },
     {
+      "id": "intercept-hoy",
+      "section": "station",
+      "status": "active",
+      "canonical": "intercept the hoy",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "intercept",
+          "target": "hoy"
+        }
+      },
+      "lexicon": [
+        "intercept the hoy",
+        "cut off the hoy",
+        "head off the hoy",
+        "steer to intercept the hoy",
+        "shape a course to intercept the hoy"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
       "id": "which-vessel",
       "section": "station",
       "status": "active",

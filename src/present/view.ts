@@ -402,6 +402,7 @@ export function describeOrder(spec: OrderSpec): string {
     case "sail-course": return "sail the course";
     case "round": return `round ${spec.name}${spec.side ? ` to ${spec.side}` : ""}`;
     case "make-for": return `make for ${spec.name}`;
+    case "chase": return spec.how === "intercept" ? `intercept ${spec.name}` : `make for ${spec.name}`;
     case "bring-to": return `bring to by ${spec.name}`;
     case "lay-aboard": return `lay ${spec.name} aboard${spec.side ? `, on her ${spec.side} side` : ""}`;
     case "quarters": return spec.beat === "to" ? "beat to quarters" : "beat the retreat";

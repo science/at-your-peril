@@ -51,6 +51,8 @@ export type OrderSpec =
   | { kind: "round"; mark: string; name: string; side?: Hand }
   /** Make for an object (by id): beating up to it if it lies to windward. */
   | { kind: "make-for"; target: string; name: string }
+  /** Go after a vessel under way (by id): steer for her ("pursue") or for where the two would meet ("intercept"), until up with her (make-for-and-intercept.md). */
+  | { kind: "chase"; target: string; name: string; how: "pursue" | "intercept" }
   /** Work up to an object and heave to close to windward of it. */
   | { kind: "bring-to"; target: string; name: string }
   /** Lay her aboard a vessel under way (by id): chase her and come alongside at her speed, on the side given or her lee side. */
@@ -142,6 +144,8 @@ export interface Order {
   status: OrderStatus;
   /** Why an order was done as soon as given, with nothing to do: "under-command", "calm", "fast", "about-it" (get her under way). */
   why?: string;
+  /** A chase: the master has said she is out of sight (make-for-and-intercept.md). */
+  lostTold?: boolean;
 }
 
 /**

@@ -470,35 +470,7 @@ Bugs found in play, written up so a session can take one up without the conversa
 it. Each says what happens, how to see it, where the cause lies, and what "mended" means. When one
 is mended, move its summary to the handoff log and delete it here.
 
-### T3. "Make for" a ship, and "intercept" a ship or object
-
-**Asked for:** the user, 2026-12-10 (`docs/review/captains-view-questions.md`, item 2).
-
-**Today.** "Make for" works for marks and for an object lying still. For a ship under way the
-master refuses: "I make for a mark, sir, not a ship under way" (`MAKE_FOR_A_SHIP` in
-`src/orders/compile.ts`). There is no "intercept" order.
-
-**What the user asked for.**
-
-- **"Make for her":** head straight for the ship or object by its bearing, and keep turning onto
-  its bearing as it moves. This is a pursuit: simple, and slow against a ship crossing ahead.
-- **"Intercept her":** from her course and speed, as the watch has them, steer for the point where
-  the two ships would meet. The heading is recomputed as her course or speed changes.
-
-**What "mended" means.**
-
-- Both are read from what the ship knows of the target, never its true position. "Make for" uses
-  the target's bearing as last seen. "Intercept" uses the watch's course and speed
-  (`the-watch-on-vessels.md`). Out of sight, the master steers on the last figures and says so.
-- If she is too fast to be caught, or the meeting point lies dead to windward, the master says so
-  and offers the nearest he can do.
-- Each is a new order. Each needs an `Intent`, a lexicon frame, fixture lines in every tier, a Jev
-  verb, the model's kind, and the paid live re-record (`command-system.md`, "Every order goes
-  through the parser").
-- The help and the player guide gain both orders.
-- Tests: chasing a ship from astern, "make for" closes the range. With a ship crossing ahead,
-  "intercept" meets her sooner than "make for" does. Against a ship faster than ours, "intercept"
-  is answered that she cannot be caught.
+(None open: T3 was built 2026-12-11, `make-for-and-intercept.md`.)
 
 ## Decisions needed
 

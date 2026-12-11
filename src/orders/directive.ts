@@ -64,6 +64,8 @@ export type Intent =
   | { kind: "sail-course" }
   | { kind: "round"; mark: string; side?: Hand }
   | { kind: "make-for"; target: string }
+  /** Steer to meet a vessel under way where she will be (make-for-and-intercept.md). */
+  | { kind: "intercept"; target: string }
   | { kind: "bring-to"; target: string }
   /** Lay her aboard a vessel under way: "lay her aboard", "lay alongside the hoy, larboard side to". */
   /** `side` is the side of HER the ship is laid on; `of`, that side named by the wind ("on her weather side"), settled when compiled. */

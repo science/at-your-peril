@@ -48,8 +48,8 @@ describe("the captain's view, the demo script (thick weather)", () => {
     waitFor(s, /The strange sail is a brig, sir\./, log, 60);
     const brig = frame(s).things.find((t) => t.id === "sylphe");
     expect(brig).toMatchObject({ shape: "albatross", name: "the brig" });
-    // She answers to "the brig" now. The master does not make for a ship under way, and says so without her name.
-    expect(say(s, "make for the brig", log).join("\n")).toMatch(/I make for a mark, sir, not a ship under way/);
+    // She answers to "the brig" now, and is chased by that name, never her own (make-for-and-intercept.md).
+    expect(say(s, "make for the brig", log).join("\n")).toMatch(/Make for the brig, aye aye, sir\./);
     // She is to windward, standing towards us: heave to and let her close.
     expect(say(s, "heave to", log).join("\n")).toMatch(/aye aye, sir/i);
     waitFor(s, /The brig is showing French colours, sir\./, log, 40, 2);

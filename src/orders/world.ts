@@ -18,6 +18,7 @@ import { holdBoat, stepBoatWork, type BoatRope } from "./boats.ts";
 import { stepBacking, stepStopping, type Backing } from "./deck.ts";
 import { engageSeen, stepRulings, type Rulings } from "./rulings.ts";
 import { overTheSide, stepWrecks, type Wreck } from "./wreck.ts";
+import { followChase } from "./chase.ts";
 import { enemyOf, stepGunReports, stepMarkBearing } from "./gun-reports.ts";
 import { standDown } from "./captain.ts";
 import { holdInTow, meantClose, type Said } from "./boat-officer.ts";
@@ -390,6 +391,7 @@ export function stepWorld(world: World): GameEvent[] {
   const me = ours(world);
   const hands = conOf(world, me); // who has the helm and the sails as the step begins
   followQuarry(world, me, env);
+  const chased = followChase(world, me);
   followStation(world, me);
   followCourse(world, me);
   keepWatch(world, me);
@@ -425,7 +427,7 @@ export function stepWorld(world: World): GameEvent[] {
   stepSignals(world);
   const signalled = stepMidshipman(world);
 
-  const events: GameEvent[] = [...balanced.map((e) => ({ ...e, t })), ...crewEvents.map((e) => stationNamed(me, fromCrew(t, e)))];
+  const events: GameEvent[] = [...balanced.map((e) => ({ ...e, t })), ...chased.map((e) => ({ ...e, t })), ...crewEvents.map((e) => stationNamed(me, fromCrew(t, e)))];
   if (world.cabin) events.push(...stepCabin(world));
   if (world.objects.length || others.length) events.push(...meantTouches(world, contactEvents(world, prev)));
   // What each ship knows of what she sees (known.ts), kept with the watch's sightings; our ship reports it.
@@ -813,6 +815,7 @@ function updateOrders(world: World, v: Vessel, crewEvents: CrewEvent[], tel: Tel
     const data: Record<string, unknown> = { orderId: o.id, kind: o.spec.kind };
     if (o.spec.kind === "steer" && o.spec.distanceNm !== undefined) data.distanceNm = o.spec.distanceNm;
     if (o.spec.kind === "under-way" && crewEvents.some((e) => e.type === "UnderWayFailed")) data.failed = true;
+    if (o.spec.kind === "chase") data.name = o.spec.name;
     if (o.spec.kind === "handle-sail") { data.work = o.spec.work; data.name = o.spec.name; data.sails = o.spec.sails; }
     // In a sequence, the next order follows at once: a step, not a call for orders.
     if (v.queue?.after === o.id) {
@@ -850,6 +853,7 @@ function updateOrders(world: World, v: Vessel, crewEvents: CrewEvent[], tel: Tel
     case "round":
     case "make-for":
     case "bring-to":
+    case "chase":
       done = crewEvents.some((e) => e.type === "RouteDone");
       break;
     case "lay-aboard":

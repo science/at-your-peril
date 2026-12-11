@@ -51,7 +51,7 @@ const EVENT_SPEAKERS: Record<string, Speaker> = {
   ClearedForAction: "first-lieutenant", GunsCastLoose: "first-lieutenant", GunsRunOut: "first-lieutenant", GunsSecured: "first-lieutenant",
   ShotsFired: "first-lieutenant", WillBear: "first-lieutenant", MarkNoLongerBears: "first-lieutenant", RuledBeaten: "first-lieutenant",
   PowderLow: "first-lieutenant", PowderOut: "first-lieutenant", GunsFiredOut: "first-lieutenant", Fouled: "first-lieutenant",
-  FiringBegun: "first-lieutenant", WreckOverSide: "first-lieutenant", WreckCutAway: "first-lieutenant",
+  FiringBegun: "first-lieutenant", WreckOverSide: "first-lieutenant", ChaseLost: "master", ChaseSighted: "master", WreckCutAway: "first-lieutenant",
   BoatHoistedOut: "first-lieutenant", BoatStowed: "first-lieutenant", BoatHeld: "first-lieutenant", BoatAway: "first-lieutenant",
   BoatLyingTo: "first-lieutenant", BoatAlongside: "first-lieutenant", BoatStandingOff: "first-lieutenant", BoatStove: "first-lieutenant",
   GrapnelThrown: "first-lieutenant", GrapnelsGivenUp: "first-lieutenant", Fast: "first-lieutenant", GrapnelsParted: "first-lieutenant",

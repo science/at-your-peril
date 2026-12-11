@@ -18,6 +18,7 @@ import { matchCourse } from "../crew/match-course.ts";
 import { trackedVessel, weatherSide } from "./tracked.ts";
 import { stationLimits } from "./judgement.ts";
 import { followRoute, type RouteLeg } from "../crew/pilot.ts";
+import { chaseLeg, quarryOf } from "./chase.ts";
 import { COURSES, makingSail, type ManoeuvreState } from "../crew/manoeuvres.ts";
 import { isSet } from "../ship/ship.ts";
 import { leaveSails, orderSailWork, sailsInHand } from "../crew/sail-handling.ts";
@@ -226,6 +227,14 @@ export function issueOrder(world: World, spec: OrderSpec, v: Vessel = ours(world
       crew.manoeuvre = null;
       followRoute(crew, routeLegs(world, v, spec));
       break;
+    case "chase": {
+      // Steering for her, or for where they will meet: a route of one leg, moved as she moves (make-for-and-intercept.md).
+      const q = quarryOf(world, v, spec.target);
+      if (!q) throw new Error(`there is no ${spec.target} in sight`);
+      crew.manoeuvre = null;
+      followRoute(crew, [chaseLeg(world, v, spec, q)]);
+      break;
+    }
     case "lay-aboard": {
       const o = world.objects.find((x) => x.id === spec.target);
       if (!o) throw new Error(`there is no ${spec.target} in sight`);
@@ -611,6 +620,7 @@ export function endsDefinitely(spec: OrderSpec): boolean {
     case "round":
     case "make-for":
     case "bring-to":
+    case "chase": // when she is up with her
     case "lay-aboard": // when she lies alongside
     case "under-way": // when she is under command, or he gives up
       return true;

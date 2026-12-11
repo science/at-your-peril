@@ -420,7 +420,7 @@ else the only vessel in sight. If "her" could be more than one, or you name a ve
 see, he names those in sight: "Which vessel, sir, the hoy or the cutter?" The watch follows
 every vessel in sight (help watch), so as a rule he has her course and speed already and says
 them with the order ("I make her four knots, steering W"). He makes or shortens sail by his table
-to the plan for the speed (whole sails before reefs, and he says so), and spills the rest.
+to the plan for the speed, and spills the rest.
 
   match speed with the hoy    a sail order: her speed through the water, no more; the helm stays
                               yours. No distance is held ("half a knot over her" mends a slide)
@@ -434,10 +434,9 @@ to the plan for the speed (whole sails before reefs, and he says so), and spills
                               you turn where she turned ("follow the hoy" is this). Also ahead,
                               on her bow, beam or quarter, starboard, larboard, lee or weather
                               side: "on her lee beam, half a cable off". No distance named: a cable
-  follow her motions          astern in her wake, but the officer of the watch has the helm,
-                              thirty seconds late at each of her turns; the master holds her
-                              speed. "follow her motions, two cables astern"; no distance named:
-                              the master's if he keeps station astern of her, else as she is now
+  follow her motions          astern in her wake, the officer of the watch at the helm, thirty
+                              seconds late at each of her turns; the master holds her speed. No
+                              distance named: the master's if he keeps station astern, else as now
   close on the hoy at a knot until a cable off
                               he closes along the line of bearing at the rate, then holds the
                               station there: "Closed to a cable of the hoy, sir". No rate: the
@@ -445,6 +444,7 @@ to the plan for the speed (whole sails before reefs, and he says so), and spills
                               distance: a cable. "chase the hoy", "make for the hoy" are the same
   separate from the hoy at 1 knot until 3 cables off
                               the reverse: "draw off", "haul off". No distance: until you say
+  make for the brig           a ship: he steers for her to a cable off; "intercept": where you meet
 
 Distances: cables, yards, miles, half pistol shot (20 m), pistol shot (40 m), half musket shot
 (90 m), musket shot (180 m), hail (150 m), point blank (275 m), gunshot (750 m).

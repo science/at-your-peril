@@ -591,6 +591,29 @@ be quicker. Not tried.
 
 ## Log (newest first)
 
+### Make for and intercept a ship, ticket T3 (2026-12-11, fog-sight worktree)
+
+Plan and "As built": `make-for-and-intercept.md`. "Make for" a ship under way is now a chase
+(`OrderSpec` `chase`, `how: "pursue"`), no longer refused (`MAKE_FOR_A_SHIP` is gone). A new intent
+`intercept` (lexicon: "intercept", "cut off", "head off") compiles to `chase` with
+`how: "intercept"`, or to `CANNOT_INTERCEPT` when the watch's figure gives no meeting point.
+
+- **Where:** `src/orders/chase.ts` (`quarryOf`, `meetingPoint`, `chaseLeg`, `followChase`);
+  `interceptTime` in `src/core/relative.ts`. The chase is a route of one `reach` leg whose point
+  `followChase` moves each step (called in `stepWorld` before `followStation`); the route's
+  `RouteDone` completes the order. Intercepting far off, the leg's arrival is 0 so it is never
+  reached at the meeting point; inside three cables of her it is her place, arrival a cable.
+- **Events:** `ChaseLost` and `ChaseSighted` (the master's), told once each way;
+  `Order.lostTold` holds the flag. `OrderCompleted` for a chase carries `name`.
+- **Tests:** `test/orders/chase.test.ts`, `test/core/relative.test.ts` (intercept time);
+  `test/cli/thick-weather.test.ts` now expects the chase acknowledged by her book's name.
+- **Found:** a frigate under topsails in force 5 makes 8 to 9 knots, not 6: the test's quarry is
+  under close-reefed topsails. The intercept point wanders by a few hundred metres as the watch's
+  figure and our table speed change; it comes up with her all the same.
+- **Not done:** a meeting point to windward is beaten up to, not refused; other ships cannot yet
+  be given the order by signal (`meetingPoint` reads our ship's sail table). Questions:
+  `docs/review/evening-questions.md`, "Make for and intercept".
+
 ### The wreck of a fallen mast, and emergency stays (2026-12-10, fog-sight worktree)
 
 Plan: `the-wreck.md` (milestone 2, step 7).

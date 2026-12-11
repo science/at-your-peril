@@ -57,3 +57,24 @@ built; your answer can change it later.
 4. **The preventer** is set up in two minutes and gives the mast four fifths of its strength
    (ESTIMATES). The master asks to take in the topgallants of an unstayed mast only until then.
 5. **The umpires' notional mast** leaves no wreck: the sham fight is unchanged. Right?
+
+## Make for and intercept (`docs/design/make-for-and-intercept.md`, ticket T3)
+
+1. **A meeting point to windward.** Your ticket asked the master to say so when the meeting point
+   lies dead to windward. Built instead: he beats up to it, as to a mark, with the point moving as
+   she moves. A refusal, or a remark ("She's dead to windward of where we'd meet, sir: we'll beat
+   up to her, and she'll likely have gone about by then"), are both easy. Which?
+2. **Too fast to catch.** Refused only when the watch has a figure and no meeting point exists at
+   the best speed his table gives under plain sail. Should he also refuse once the chase is under
+   way and she draws ahead (a running "she's drawing ahead of us, sir"), or keep on until you
+   belay it?
+3. **Up with her at a cable.** The chase ends a cable off and gives you back the helm, on her
+   course. Would you rather he went on to keep station on her, or closed to a range you name
+   ("intercept the brig, then keep station on her lee quarter")? The second works today as two
+   orders joined by "then".
+4. **Signals to other ships.** The first-command session holds the signals to prizes. I sent it a
+   note that the executor exists; a prize master or escort steering to intercept needs
+   `meetingPoint` to read her own sail table (a small change), and a signal flag for it. Who
+   should build that?
+5. **Re-record.** `intercept` waits for the paid re-record with the colours, pumps, bend and the
+   prize signals (`docs/review/rerecord-queue.md`).

@@ -222,6 +222,12 @@ const FRAMES: Frame[] = [
     read: (rest, ctx) => target(rest, ctx, "Make for what, sir?", (t) => ({ kind: "make-for", target: t })),
   },
   {
+    // Steer to meet a vessel under way where she will be (make-for-and-intercept.md).
+    verb: "intercept",
+    phrases: ["intercept", "cut off", "head off", "steer to intercept", "shape a course to intercept", "set a course to intercept"],
+    read: (rest, ctx) => target(rest, ctx, "Intercept what, sir?", (t) => ({ kind: "intercept", target: t })),
+  },
+  {
     // "beat to no 1": only when a mark in sight is named, never asked about ("beat to quarters").
     verb: "make-for",
     phrases: ["beat to"],

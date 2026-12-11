@@ -34,6 +34,7 @@ function validIntent(i: Intent, ctx: ParseContext): boolean {
     case "beat-to": return i.bearing >= 0 && i.bearing < 360 && i.distanceNm > 0;
     case "round": return mark(i.mark) && (i.side === undefined || SIDES.has(i.side));
     case "make-for":
+    case "intercept":
     case "bring-to": return mark(i.target);
     case "lay-aboard": return mark(i.target) && (i.side === undefined || SIDES.has(i.side)) && (i.of === undefined || i.of === "lee" || i.of === "weather");
     case "match-course": return mark(i.target) && (i.speed === undefined || i.speed === true);

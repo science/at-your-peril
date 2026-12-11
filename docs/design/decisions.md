@@ -3,6 +3,17 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-11 (make for and intercept a ship, ticket T3: built on the user's direction)
+
+- **"Make for" a ship is a chase, and "intercept" is a new order** (the user, 2026-12-10: "a very
+  useful command that is needed both for the ship and to signal to other ships"). Both are one order
+  kind, `chase`, sailed as a route of one leg whose point moves each step, so the pilot's beating and
+  the god view's aim serve unchanged. Making for a mark is left exactly as it was.
+- **From what the ship knows:** where she is by her book, how she moves by the watch's figure; until
+  the watch has one, intercepting steers for her as she lies. Lost, he stands on for her reckoned
+  place and says so once.
+- **A meeting point to windward is beaten up to, not refused** (a question for the user).
+
 ## 2026-12-11 (balance and spare sails: built overnight on the user's direction)
 
 - **The master keeps a damaged ship balanced with the sails** (the user, 2026-12-10: "loss of sails in

@@ -146,8 +146,7 @@ entry there, and here change only the line it changes.
   `keeping-station.md`; `docs/review/lieutenant-labels.txt` (15 close calls) and
   `docs/review/alongside-wording.txt` (neither blocking); their UAT journals under `journal/`
   are read with `npx tsx src/cli/journal.ts` after a session of play.
-- **Found and not yet mended:** the tickets in `roadmap.md` ("Tickets": T3,
-  "make for" and "intercept" a ship, asked for by the user); par for following the cutter still varies widely (43 to 55
+- **Found and not yet mended:** par for following the cutter still varies widely (43 to 55
   minutes over eight seeds; the master's own run heaves to when she lies to and recalls her once
   hove to); hove to
   astern of the cutter the frigate can keep 1¼ knots of way, so the recalled cutter is slow to
@@ -200,6 +199,10 @@ entry there, and here change only the line it changes.
   rigging, flags), wakes (`wake.ts`), her people at their posts stepping out of the captain's line
   of sight (`crew.ts`, `figures.ts`), the marks (`marks3d.ts`), sound (`sound.ts`, F9), and a click
   naming a thing in the order line; its "As built" and the questions file say what was chosen.
+- **Built 2026-12-11, make for and intercept a ship** (`make-for-and-intercept.md`, ticket T3):
+  "make for the brig" chases her by her bearing; "intercept the brig" steers for where the two
+  would meet by the watch's figure (`src/orders/chase.ts`, `interceptTime` in `core/relative.ts`);
+  the `intercept` intent's Jev verb and model kind wait for the paid re-record.
 - **Built 2026-12-10, fog for every ship** (`fog-for-every-ship.md`, ticket T2): other ships'
   commanders see only what their own book holds (`sightOf`); the opposing captain searches for a
   ship lost in fog and thinks again when she is sighted.

@@ -20,6 +20,7 @@ import type { StationPart, StationPosition } from "./directive.ts";
 import { CABLE, NAUTICAL_MILE } from "../core/units.ts";
 import { bearingTo, rangeTo } from "../core/relative.ts";
 import { boatOfficerOf } from "./boat-officer.ts";
+import { meetingPoint, quarryOf } from "./chase.ts";
 import { offerRecall } from "./officers.ts";
 import type { GunSide } from "../ship/guns.ts";
 
@@ -43,20 +44,24 @@ export function compileDirective(world: World, d: Directive): Compiled {
 const BELAY_IN_SEQUENCE = "Belay what, sir? Give me the orders without it.";
 export const OWN_BOAT = "We don't lay our own boat aboard, sir: she comes to us.";
 const QUESTION_IN_SEQUENCE = "One thing at a time, sir: ask me, or give me the orders.";
-export const MAKE_FOR_A_SHIP = "I make for a mark, sir, not a ship under way. I can keep station on her, lay her aboard, or steer as you give me.";
+/** Intercepting a ship faster than ours, running from her: no meeting point (make-for-and-intercept.md, model 6). */
+export const CANNOT_INTERCEPT = "She's the faster ship on that course, sir: we'll not head her off so. I can make for her, and hope she alters.";
 
 /** One intent's order; or two given together (a sail order and the helm order it runs alongside); or the officer's refusal. */
 function compileIntent(world: World, i: Intent): OrderSpec | OrderSpec[] | string | { offered: true } {
   const named = (id: string) => world.objects.find((o) => o.id === id)?.name ?? trackedVessel(world, id)?.name ?? null;
+  // A ship is named as her book has her ("the brig"), never by a name her people have not learned (the-captains-view.md, CV12).
+  const called = (id: string) => { const k = ours(world).known ? knownOf(ours(world), id) : null; return k ? nameOf(world, k) : named(id); };
   const unseen = (id: string) => `I see no ${id.replace(/-/g, " ")} hereabouts, sir.`; // an id in words: "first-cutter" is the first cutter
   // An order about a vessel the ship knows and cannot see now: the master says what he has of her (the-captains-view.md, model 3).
   const target = "target" in i && typeof i.target === "string" ? i.target : null;
-  if (target && (i.kind === "make-for" || i.kind === "bring-to" || i.kind === "keep-station" || i.kind === "lay-aboard" || i.kind === "match-course")) {
+  if (target && (i.kind === "make-for" || i.kind === "intercept" || i.kind === "bring-to" || i.kind === "keep-station" || i.kind === "lay-aboard" || i.kind === "match-course")) {
     const lost = outOfSight(world, target);
     if (lost) return lost;
   }
-  // "Make for" is worked to a mark, not to a ship under way: said in his words, never with her name (the-captains-view.md, CV12).
-  if (target && i.kind === "make-for" && world.ships.some((v) => v.id === target && v !== ours(world))) return MAKE_FOR_A_SHIP;
+  // "Make for" a ship under way is a chase: steering for her as she moves (make-for-and-intercept.md).
+  const ship = target ? world.ships.find((v) => v.id === target && v !== ours(world)) : undefined;
+  if (ship && i.kind === "make-for") return { kind: "chase", target: ship.id, name: called(ship.id) ?? ship.ship.name, how: "pursue" };
   switch (i.kind) {
     case "steer": {
       const heading = resolveCourse(world, i.course);
@@ -93,6 +98,17 @@ function compileIntent(world: World, i: Intent): OrderSpec | OrderSpec[] | strin
       const o = world.objects.find((x) => x.id === i.target);
       if (i.kind === "make-for" && o?.motion?.state === "under way") return { kind: "keep-station", target: i.target, name, mode: "close" };
       return { kind: i.kind, target: i.target, name };
+    }
+    case "intercept": {
+      const name = called(i.target);
+      if (!name) return unseen(i.target);
+      const o = world.objects.find((x) => x.id === i.target);
+      // A mark, or a boat lying still, has no course to cut: he makes for it.
+      if (o && o.motion?.state !== "under way") return { kind: "make-for", target: i.target, name };
+      const q = quarryOf(world, ours(world), i.target);
+      if (!q) return unseen(i.target);
+      if (!meetingPoint(world, q)) return CANNOT_INTERCEPT;
+      return { kind: "chase", target: i.target, name, how: "intercept" };
     }
     case "keep-speed": return { kind: "keep-speed", kn: i.kn };
     case "keep-station": {
