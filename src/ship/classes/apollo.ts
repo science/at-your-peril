@@ -106,6 +106,11 @@ export const APOLLO: ShipClass = {
     { deck: "quarterdeck", kind: "carronade-32", each: 5, fore: -6, aft: -15, sill: 4.0 },
     { deck: "quarterdeck", kind: "long-9", each: 1, fore: -17.5, aft: -17.5, sill: 4.0 },
   ]),
+  // Her long 9s are her chase guns: the forecastle's to the bow ports, the quarterdeck's to the stern (chase-guns.md, INFERENCE).
+  chasers: [
+    { gun: "forecastle-larboard-1", port: "bow" }, { gun: "forecastle-starboard-1", port: "bow" },
+    { gun: "quarterdeck-larboard-6", port: "stern" }, { gun: "quarterdeck-starboard-6", port: "stern" },
+  ],
   // ESTIMATE (docs/references/ships-boats.md, section 1): no Admiralty list of a 36's boats for
   // these years could be read. The kinds are those Steel rigs for a 36 with the usual additions;
   // the lengths are sizes from his 1805 table of boats. Only the first cutter is in use so far.

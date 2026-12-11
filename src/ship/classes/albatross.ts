@@ -124,6 +124,8 @@ export const ALBATROSS: ShipClass = {
     { deck: "upper", kind: "long-6", each: 1, fore: 12.9, aft: 12.9, sill: feet(4.5) },
     { deck: "upper", kind: "carronade-32", each: 8, fore: 10.4, aft: -11.1, sill: feet(4.5) },
   ]),
+  // Her long 6s are her bow chasers, shifted from the foremost ports for a chase (first-command-ships.md, 6.1).
+  chasers: [{ gun: "upper-larboard-1", port: "bow" }, { gun: "upper-starboard-1", port: "bow" }],
   // ESTIMATE (first-command-ships.md, 1.6): a launch on the booms, two cutters at the quarter davits,
   // a jolly boat. The first cutter sails as the 25 ft cutter class until a smaller boat is built.
   boats: [

@@ -6,7 +6,7 @@
  */
 import { sailWorkWords, type SailWork } from "../ship/groups.ts";
 import type { SalvoFall } from "../orders/guns.ts";
-import { SHOT_NAMES, type ShotKind } from "../ship/guns.ts";
+import { GUN_KINDS, SHOT_NAMES, type ShotKind } from "../ship/guns.ts";
 import { distanceWords } from "../core/distance.ts";
 import { allowedWords } from "../exercise/orders.ts";
 import { stationOf, trialInHand } from "../exercise/board.ts";
@@ -354,6 +354,7 @@ function eventWords(e: GameEvent, world: World): string | null {
       return d.side === "both" ? `Guns loaded${shot}, sir.` : `${cap(String(d.side))} guns loaded${shot}, sir.`;
     }
     case "BroadsideFell": return broadsideFallWords(d as unknown as SalvoFall);
+    case "ChasersRunOut": return `The ${d.port} chasers are run out, sir: ${countWords(Number(d.guns))} ${GUN_KINDS[String(d.kind)]?.name ?? "guns"}${Number(d.guns) === 1 ? "" : "s"}.`;
     case "ShotsFired": return d.broadside ? `${cap(String(d.side))} broadside fired, sir: ${countWords(Number(d.guns))} guns.` : null; // as they bear: the guns are heard, not reported
     case "Ruled": return rulingWords(d);
     case "DamageReported": return damageWords(d);

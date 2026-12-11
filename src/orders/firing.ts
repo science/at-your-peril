@@ -41,6 +41,8 @@ import { nationOf } from "./colours.ts";
 import { bearingTo, rangeTo, relativeBearing, type Pt } from "../core/relative.ts";
 import { aimHeight, correctionShare, fallScatter, firingLag, judgedMiss, judgedRange, judgingSpread, lay, shotSpread, type Aim } from "../crew/laying.ts";
 import { rollAt } from "../sailing/roll.ts";
+import { pitchAt } from "../sailing/pitch.ts";
+import { chaseBears, chasePortAt, pitchRaised, type ChasePort } from "./chasers.ts";
 import { gunnersGraze } from "../ballistics/table.ts";
 import { CANVAS } from "../ballistics/strike.ts";
 import { GUN_KINDS, portSillAt, type GunSide, type GunSpec, type ShotKind } from "../ship/guns.ts";
@@ -147,6 +149,8 @@ export function gunTarget(world: World, v: Vessel = ours(world)): (Pt & { id: st
 
 /** Where a gun's port is (m, x east, y north), or its muzzle `out` m beyond it. */
 function portAt(v: Vessel, g: GunSpec, out = 0): Pt {
+  const chase = v.guns?.state[g.id]?.chase;
+  if (chase) return chasePortAt(v, g, chase, out);
   const h = (v.ship.heading * Math.PI) / 180, across = ((g.side === "starboard" ? 1 : -1) * (v.cls.hull.beam / 2 + out));
   return { x: v.ship.x + g.x * Math.sin(h) + across * Math.cos(h), y: v.ship.y + g.x * Math.cos(h) - across * Math.sin(h) };
 }
@@ -163,6 +167,8 @@ export const withinWill = (g: GunSpec, range: number) => range <= AT_WILL_REACH 
 
 /** Whether the target lies within the gun's arc. */
 export function bears(v: Vessel, g: GunSpec, target: Pt): boolean {
+  const chase = v.guns?.state[g.id]?.chase;
+  if (chase) return chaseBears(v, g, chase, target);
   const rel = relativeBearing(v.ship, target);
   return Math.abs(norm180(rel - (g.side === "starboard" ? 90 : -90))) <= GUN_KINDS[g.kind]!.train;
 }
@@ -170,12 +176,12 @@ export function bears(v: Vessel, g: GunSpec, target: Pt): boolean {
 /** Run out, loaded and pointed. */
 function ready(st: GunsState, g: GunSpec, t: number): boolean {
   const s = st.state[g.id]!;
-  return s.stage === "run-out" && !!s.loaded && !s.busy && (s.readyAt ?? 0) <= t + 1e-9;
+  return s.stage === "run-out" && !!s.loaded && !s.busy && !s.shifting && (s.readyAt ?? 0) <= t + 1e-9;
 }
 
 /** Every gun of a side wanted out is out and ready, none still at work, and one at least is ready. */
 function allOut(st: GunsState, v: Vessel, side: GunSide, t: number): boolean {
-  const guns = (v.cls.armament ?? []).filter((g) => g.side === side && st.state[g.id]!.want === "run-out");
+  const guns = (v.cls.armament ?? []).filter((g) => g.side === side && !st.state[g.id]!.chase && st.state[g.id]!.want === "run-out");
   return guns.some((g) => ready(st, g, t)) && guns.every((g) => !st.state[g.id]!.busy && (st.state[g.id]!.readyAt ?? 0) <= t + 1e-9);
 }
 
@@ -210,7 +216,7 @@ export function fireBroadside(world: World, side?: GunSide, v: Vessel = ours(wor
   const st = ensureGuns(v), target = gunTarget(world, v)!;
   const s = side ?? (relativeBearing(v.ship, target) >= 0 ? "starboard" : "larboard");
   if (!wantedOut(v, s)) return { ok: false, why: "none out", side: s };
-  const out = (v.cls.armament ?? []).filter((g) => g.side === s && ready(st, g, world.t));
+  const out = (v.cls.armament ?? []).filter((g) => g.side === s && !st.state[g.id]!.chase && ready(st, g, world.t));
   if (!out.length) return { ok: false, why: "none run out", side: s };
   const n = out.filter((g) => bears(v, g, target)).length;
   if (!n) return { ok: false, why: "none bear", side: s };
@@ -274,6 +280,26 @@ function windowIn(world: World, v: Vessel, side: GunSide, aim: Aim): number | nu
   const env = envOf(world), t = world.t;
   const at = (u: number) => raised(side, rollAt(u, v.cls, v.ship, env, v.id).angle);
   if (rollAt(t, v.cls, v.ship, env, v.id).amplitude < SMOOTH) return t;
+  let a = t - DT, b = t;
+  const ra = at(a), rb = at(b);
+  const crosses = aim === "rigging" ? ra < 0 && rb >= 0 : (ra < 0 && rb >= 0) || (ra > 0 && rb <= 0);
+  if (!crosses) return null;
+  for (let i = 0; i < 20; i++) {
+    const m = (a + b) / 2;
+    if (Math.sign(at(m)) === Math.sign(ra)) a = m;
+    else b = m;
+  }
+  return (a + b) / 2;
+}
+
+/**
+ * The moment in this step that suits a chase port's guns (chasers.md, model 4): as the bow (or stern)
+ * passes level, for her hull, or passes level rising, for her rigging. Now, in a smooth sea.
+ */
+function pitchWindowIn(world: World, v: Vessel, port: ChasePort, aim: Aim): number | null {
+  const env = envOf(world), t = world.t;
+  const at = (u: number) => pitchRaised(port, pitchAt(u, v.cls, v.ship, env, v.id).angle);
+  if (pitchAt(t, v.cls, v.ship, env, v.id).amplitude < SMOOTH) return t;
   let a = t - DT, b = t;
   const ra = at(a), rb = at(b);
   const crosses = aim === "rigging" ? ra < 0 && rb >= 0 : (ra < 0 && rb >= 0) || (ra > 0 && rb <= 0);
@@ -372,13 +398,17 @@ function fire(world: World, v: Vessel, st: GunsState, g: GunSpec, target: Pt & {
   const s = st.state[g.id]!, kind = GUN_KINDS[g.kind]!, charge = s.loaded!, skill = gunSkill(v, g), rng = rngOf(world, v);
   const env = envOf(world), port = portAt(v, g), aim = st.aim ?? "hull";
   const range = rangeTo(port, target);
-  const height = portSillAt(g, v.ship.heel, v.cls.hull.beam) + AXIS_ABOVE_SILL;
+  // A chase gun points along her: its sill is its deck's, the heel cants it sideways, and the pitch raises it (chasers.md).
+  const chase = s.chase;
+  const height = (chase ? g.sill : portSillAt(g, v.ship.heel, v.cls.hull.beam)) + AXIS_ABOVE_SILL;
   const est = estimateFor(world, v, s, target.id, range, skill);
   est.t = world.t;
   const judged = Math.max(10, range * (1 + est.error));
   const above = aimedAt(world, target.id, aim, charge.shot);
-  const l = lay(kind, charge.shot, judged, raised(g.side, v.ship.heel), height, aim, above);
-  const side = (u: number) => raised(g.side, rollAt(u, v.cls, v.ship, env, v.id).angle);
+  const l = lay(kind, charge.shot, judged, chase ? 0 : raised(g.side, v.ship.heel), height, aim, above);
+  const side = chase
+    ? (u: number) => pitchRaised(chase, pitchAt(u, v.cls, v.ship, env, v.id).angle)
+    : (u: number) => raised(g.side, rollAt(u, v.cls, v.ship, env, v.id).angle);
   const rollError = side(window + lag) - side(window);
   const spread = shotSpread(skill);
   const lineError = spread.line * rng.normal(), elevationError = spread.elevation * rng.normal();
@@ -577,7 +607,7 @@ export function stepFiring(world: World, v: Vessel = ours(world)): GameEvent[] {
     const window = windowIn(world, v, side, aim);
     if (window === null) continue;
     const range = rangeTo(v.ship, target);
-    const able = arm.filter((g) => g.side === side && ready(st, g, t) && bears(v, g, target) && (st.broadside === side || withinWill(g, range)));
+    const able = arm.filter((g) => g.side === side && !st.state[g.id]!.chase && ready(st, g, t) && bears(v, g, target) && (st.broadside === side || withinWill(g, range)));
     // A gun with a friend in its line holds its fire (the-convoy-and-the-summons.md, 7); ours, the first lieutenant says so once.
     const fouls = able.map((g) => fouledBy(world, v, g, target, skill));
     const guns = able.filter((_, i) => !fouls[i]);
@@ -601,6 +631,21 @@ export function stepFiring(world: World, v: Vessel = ours(world)): GameEvent[] {
       st.broadside = null;
     } else {
       record(side, guns.map((g) => fire(world, v, st, g, target, window, firingLag(skill) * rng.normal())), false);
+    }
+  }
+  // The chase guns fire at will only, each port at its moment in the pitch (chasers.md, model 5).
+  if (st.fire === "as-they-bear") {
+    const range = rangeTo(v.ship, target);
+    for (const port of ["bow", "stern"] as const) {
+      const able = arm.filter((g) => st.state[g.id]!.chase === port && ready(st, g, t) && bears(v, g, target) && withinWill(g, range));
+      if (!able.length) continue;
+      const window = pitchWindowIn(world, v, port, aim);
+      if (window === null) continue;
+      const guns = able.filter((g) => !fouledBy(world, v, g, target, skill));
+      for (const g of guns) {
+        const shot = fire(world, v, st, g, target, window, firingLag(skill) * rng.normal());
+        record(g.side, [shot], false);
+      }
     }
   }
   return events;

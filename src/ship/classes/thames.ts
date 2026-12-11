@@ -64,6 +64,11 @@ export const THAMES: ShipClass = {
     { deck: "forecastle", kind: "carronade-24", each: 2, fore: 15.5, aft: 13.5, sill: 3.6 },
     { deck: "quarterdeck", kind: "carronade-24", each: 4, fore: -5, aft: -13.5, sill: 3.7 },
   ]),
+  // Carronades above, so her chase guns are long 12s from the ends of the main battery (chase-guns.md, INFERENCE).
+  chasers: [
+    { gun: "upper-larboard-1", port: "bow" }, { gun: "upper-starboard-1", port: "bow" },
+    { gun: "upper-larboard-13", port: "stern" }, { gun: "upper-starboard-13", port: "stern" },
+  ],
   // ESTIMATE: the Apollo's boats, a size smaller. None is in use.
   boats: [
     { id: "launch", name: "launch", lengthFt: 26 },

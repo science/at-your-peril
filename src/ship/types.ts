@@ -147,6 +147,8 @@ export interface ShipClass {
   complement: number;
   /** Every gun she carries, by deck and side (ship/guns.ts). Left out, she carries none. */
   armament?: readonly GunSpec[];
+  /** The guns she may shift to a chase port, and which (docs/design/chasers.md). Left out, none. */
+  chasers?: readonly ChaseMount[];
   /**
    * An open boat under fore-and-aft sail, not a ship: her hands sit at their stations already,
    * and she has no yards to brace. She is tacked and worn as a boat is (crew/manoeuvres.ts).
@@ -293,3 +295,6 @@ export interface Drag {
   /** Its drag area: drag coefficient times area (m²). */
   cdA: number;
 }
+
+/** A gun she may shift to a chase port: its id in her armament, and the port, at the bow or the stern (docs/design/chasers.md). */
+export interface ChaseMount { gun: string; port: "bow" | "stern" }

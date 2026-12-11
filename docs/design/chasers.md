@@ -1,0 +1,61 @@
+# Bow and stern chasers, laid on the pitch
+
+**Status:** the user's go-ahead in the evening run of 2026-12-10 ("bow/stern chasers are important
+for the long term play so we need those to work eventually ... try to keep it simple"). The roadmap's
+entry "Bow and stern chasers, laid on the pitch" is the brief; the pitch is built (`pitch.md`).
+Questions for the user: `docs/review/evening-questions.md`, "Chasers".
+
+## Today
+
+Every gun is a broadside gun: it bears within 25° of its beam (`bears` in `src/orders/firing.ts`)
+and is laid on the roll (`windowIn`). No ship can fire ahead or astern. The brig-sloop's two long
+6-pounders, listed as "bow chasers", stand in the foremost broadside ports and fire on the beam.
+
+## The model (simple on purpose)
+
+1. **Which guns.** Each class lists the guns it may shift to a chase port and which port
+   (`ShipClass.chasers`): the gun's id and `"bow"` or `"stern"`. Long guns only: a carronade on its
+   slide was not shifted. The figures are in `docs/references/chase-guns.md` (period practice,
+   ESTIMATES where no source gives them):
+   - the Apollo: her two forecastle long 9s to the bow ports, her two quarterdeck long 9s to the stern;
+   - the Thames: her foremost pair of long 12s to the bow, her aftermost pair to the stern;
+   - the Albatross brig-sloop: her two long 6s to the bow;
+   - the lugger, the chasse-marée and the gun-brig: none (a question).
+2. **Shifting takes time.** "Shift the guns to the bow ports" moves the listed guns: each run in if
+   out, then hauled forward or aft by its crew with tackles, then loaded and run out at the chase
+   port. The time is the gun's weight at 8 s a hundredweight (ESTIMATE: about 3½ minutes for a long
+   9, 2¼ for a long 6), shortened by the gun crews' training like the rest of the drill. It needs
+   the ship cleared for action. "Return the chasers" takes them back the same way.
+3. **Where a chase gun stands and what it bears on.** A bow port is a metre abaft the stem at
+   waterline length, a little to its side of the stem; a stern port half a metre inside the stern,
+   at the counter. It bears within its carriage's training (25°) of right ahead or right astern.
+   Its sill is its deck's.
+4. **Laid on the pitch.** Pointing along the ship, it rises and falls with her pitch (`pitchAt`),
+   not her roll; the heel tilts it sideways and is left out. The gun captain fires as the bow (or
+   stern) passes level, for the hull, or as it passes level rising, for the rigging, the moment
+   found in the step the same way the roll's is. His error in the moment carries the pitch's rate
+   into the elevation, as the roll's does.
+5. **Fired at will only.** Under "fire as they bear" a chase gun fires when ready and bearing and
+   within reach, as a broadside gun at will does. A broadside never includes a chaser, nor does a
+   side's run-out or housing count it. The shot in flight, the rulings and the raking need nothing
+   new (`raking-fire.md`): a shot fired ahead enters the chase's stern and rakes her.
+6. **Not in the sham fight.** The Port Admiral's orders forbid chase guns (the guide says so
+   today): in an exercise the first lieutenant refuses, "The Port Admiral's orders are that we fight
+   with our broadsides, sir."
+7. **The order** is one order on deck, `chasers` (`DeckIntent`), with `port: "bow" | "stern" |
+   "back"`, read by the lexicon ("shift guns to the bow ports", "man the bow chasers", "run out the
+   stern chasers", "return the chasers"). Its Jev verb and model kind wait for the paid re-record.
+   The first lieutenant answers, and says when the guns are run out at their new ports.
+8. **Other ships** may shift theirs by the same function; the coded captain does not use them yet.
+
+## Steps, test-first
+
+1. The research note and the class lists (`test/ship/chasers.test.ts`: every listed gun exists, is
+   a long gun, and each port's guns pair across the deck).
+2. Shifting (`test/orders/chasers.test.ts`): the guns run in, shift, load and run out at the port
+   after their time; refused not cleared, in an exercise, or with none listed; returned.
+3. Where they stand and bear: a chase gun at the bow bears on a ship right ahead and not on the
+   beam; its broadside fellow does the reverse.
+4. Laid on the pitch and fired: under "fire as they bear", a ship right ahead is fired at by the bow
+   chasers only, at moments when the bow passes level; in a smooth sea at once; its shots fly ahead.
+5. The words, the help and the guide; the queue for the re-record.
