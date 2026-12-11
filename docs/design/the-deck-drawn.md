@@ -185,6 +185,13 @@ the plan above:
   working as she rolls, guns heard after the sound has crossed the water (at the clock's rate, so
   at ×20 a far gun comes twenty times sooner), and the bell each half hour of game time. It starts
   at the first key or click and F9 silences it.
+- **Other ships' people:** a ship within 450 m (or brought so near by the glass) has her people
+  drawn on deck by the same `crewPosts`, on her own weather side. Not her guns' crews: the frame
+  does not say whether another ship's guns are run out (a field for the captain's frame later).
+- **The guns' smoke** (`tools/deck/src/puffs.ts`; `puffAt` and `muzzleOf` tested): where a ball is
+  first seen, a flash and a puff at the side of the ship within 80 m that fired it (else where the
+  ball was seen), billowing, rising a little and drifting downwind for 14 s of game time, never
+  more than half opaque. Decoration only, as "Out of scope" requires: it hides nothing.
 - **The quick-order wheel** (`tools/deck/src/wheel.ts`, P9's second half): the right button held
   on the picture opens a ring of eight common orders; let go over one to send its words through the
   order line. Every one is in words the lexicon reads offline (`test/deck/wheel.test.ts`), so the

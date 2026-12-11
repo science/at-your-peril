@@ -23,6 +23,7 @@ import { asideOf, dwellStep } from "./crew.ts";
 import { BowMesh, Track, WakeMesh, wakeMaterial } from "./wake.ts";
 import { DeckSound } from "./sound.ts";
 import { WHEEL, wheelChoice } from "./wheel.ts";
+import { muzzleOf, Puffs } from "./puffs.ts";
 import { bodyToScene } from "./geometry.ts";
 import { buildMarkModel, floatOn } from "./marks3d.ts";
 
@@ -63,7 +64,9 @@ const fogColour = new THREE.Color(0xbac8d1);
 const feed = createFeed();
 let shapes: Record<string, ShipShape> = {};
 let own: ShipModel | null = null;
-const vessels = new Map<string, { model: ShipModel; shape: string; scale: number; bow: BowMesh }>();
+const vessels = new Map<string, { model: ShipModel; shape: string; scale: number; bow: BowMesh; crew?: Crew }>();
+/** Within this range (m) another ship's people are drawn on her deck. */
+const PEOPLE_RANGE = 450;
 const marks = new Map<string, { model: Fadeable; shape: string }>();
 const ghosts = new Map<string, ReturnType<typeof buildGhost>>();
 const shots: THREE.Mesh[] = [], splashes: THREE.Mesh[] = [];
@@ -85,6 +88,8 @@ let ownBow: BowMesh | null = null;
 const wakes = new Map<string, { track: Track; mesh: WakeMesh }>();
 const sound = new DeckSound();
 let lastShot: PovFrame["shot"] = [];
+/** The guns' smoke: decoration where each gun fires, kept in the water (puffs.ts). */
+const puffs = new Puffs(scene, camera);
 
 // --- Looking -----------------------------------------------------------------------------------
 const look = { yaw: 0, pitch: -2, glass: false, eyePitch: -2, station: 0, ribbon: true, names: true };
@@ -122,6 +127,10 @@ function connect(): void {
       for (const sh of frame.shot) {
         if (lastShot.some((p) => Math.hypot(p.dx - sh.dx, p.dy - sh.dy) < 600)) continue;
         sound.gun(`${Math.round(frame.t)}:${Math.round(sh.dx / 25)}:${Math.round(sh.dy / 25)}`, Math.hypot(sh.dx, sh.dy), (msg.rate as number) || 1);
+        // Its flash and smoke at the side of the ship that fired it, kept where it was in the water.
+        const near = [{ dx: 0, dy: 0, half: (shapes[frame.own.shape]?.hull.beam ?? 10) / 2 }, ...frame.things.filter((t) => t.kind === "vessel" && shapes[t.shape]).map((t) => ({ dx: t.dx, dy: t.dy, half: shapes[t.shape]!.hull.beam / 2 }))];
+        const m = muzzleOf(sh, near);
+        puffs.fire({ dx: m.dx + run.east, dy: m.dy + run.north, z: Math.min(sh.z, 4) }, frame.t);
       }
       lastShot = frame.shot;
     }
@@ -186,10 +195,11 @@ function buildWordsTabs(): void {
 }
 
 function clearWorld(): void {
-  for (const v of vessels.values()) { scene.remove(v.model.root); v.model.dispose(); v.bow.dispose(); }
+  for (const v of vessels.values()) { scene.remove(v.model.root); v.model.dispose(); v.bow.dispose(); v.crew?.dispose(); }
   for (const m of marks.values()) { scene.remove(m.model.root); m.model.dispose(); }
   for (const g of ghosts.values()) scene.remove(g.root);
   vessels.clear(); marks.clear(); ghosts.clear();
+  puffs.clear();
   if (own) { scene.remove(own.root); own.dispose(); own = null; ownBow?.dispose(); ownBow = null; }
   if (crew) { crew.dispose(); crew = null; }
   for (const w of [...wakes.values(), ...(ownWake ? [ownWake] : [])]) { scene.remove(w.mesh.mesh); w.mesh.dispose(); }
@@ -274,6 +284,8 @@ function drawFrame(f: PovFrame, wall: number): void {
   drawThings(f, wall);
   drawGhosts(f.ghosts);
   drawShot(f);
+  const toward = (f.wind.from + 180) * RAD, density = fogDensity(seen);
+  puffs.update(f.t, f.wind.speed, { x: Math.sin(toward), z: -Math.cos(toward) }, (dx, dy) => offsetToScene(dx - run.east, dy - run.north), (d) => Math.exp(-((density * d) ** 2)));
 }
 
 function ownRig(f: PovFrame, wall: number): RigState {
@@ -298,7 +310,7 @@ function drawThings(f: PovFrame, wall: number): void {
     if (t.kind === "vessel" && shapes[t.shape]) drawVessel(t, at[0], y, at[2], f, wall);
     else drawMark(t, at[0], y, at[2]);
   }
-  for (const [id, v] of vessels) if (!here.has(id)) { scene.remove(v.model.root); v.model.dispose(); v.bow.dispose(); vessels.delete(id); }
+  for (const [id, v] of vessels) if (!here.has(id)) { scene.remove(v.model.root); v.model.dispose(); v.bow.dispose(); v.crew?.dispose(); vessels.delete(id); }
   for (const [id, w] of wakes) if (!here.has(id)) { scene.remove(w.mesh.mesh); w.mesh.dispose(); wakes.delete(id); }
   for (const [id, m] of marks) if (!here.has(id)) { scene.remove(m.model.root); m.model.dispose(); marks.delete(id); }
 }
@@ -306,7 +318,7 @@ function drawThings(f: PovFrame, wall: number): void {
 function drawVessel(t: SeenThing, x: number, y: number, z: number, f: PovFrame, wall: number): void {
   let v = vessels.get(t.id);
   if (!v || v.shape !== t.shape) {
-    if (v) { scene.remove(v.model.root); v.model.dispose(); v.bow.dispose(); }
+    if (v) { scene.remove(v.model.root); v.model.dispose(); v.bow.dispose(); v.crew?.dispose(); }
     const shape = shapes[t.shape]!;
     // A sail not made out is drawn from the plain shape, as tall as what is seen of her.
     const scale = t.shape === "sail" ? t.height / Math.max(...shape.masts.map((m) => m.tops.at(-1)!)) : 1;
@@ -337,6 +349,20 @@ function drawVessel(t: SeenThing, x: number, y: number, z: number, f: PovFrame, 
   model.update({ braces, sails, lost: [], windFrom: ((f.wind.from - t.heading + 540) % 360) - 180, windSpeed: f.wind.speed, time: wall, colours: t.colours ?? null, pennant: t.colours ?? null });
   model.fade(Math.sqrt(t.air), fogColour);
   model.detail(Math.hypot(t.dx, t.dy) / (look.glass ? GLASS_GAIN : 1));
+  // Her people, when she is near enough to make them out (or the glass brings her so near).
+  const near = t.shape !== "sail" && Math.hypot(t.dx, t.dy) / (look.glass ? GLASS_GAIN : 1) < PEOPLE_RANGE;
+  if (near && !v.crew) { v.crew = buildCrew(model.shape); model.root.add(v.crew.root); }
+  if (!near && v.crew) { model.root.remove(v.crew.root); v.crew.dispose(); v.crew = undefined; }
+  if (v.crew) {
+    // Her weather side from the wind and her heading. Not her gun crews: the frame does not yet say
+    // whether her guns are run out.
+    const off = ((f.wind.from - t.heading + 540) % 360) - 180;
+    v.crew.update({
+      weather: off >= 0 ? 1 : -1, quarters: false, time: wall, dt: Math.max(0, Math.min(1, wall - lastWall)),
+      eye: { x: 0, y: 0 }, gaze: 0, held: 0, onDeck: false,
+    });
+    v.crew.fade(Math.sqrt(t.air), fogColour);
+  }
 }
 
 function drawMark(t: SeenThing, x: number, y: number, z: number): void {
@@ -725,6 +751,10 @@ feed.push = (frame, rate, paused) => { latestRate = rate; latestPaused = paused;
   },
   /** The name a click at a point of the picture would put in the order line. */
   pick: (x: number, y: number) => pick(x, y),
+  /** The puffs of smoke now. */
+  puffs: () => puffs.seen(),
+  /** Fire a puff of smoke at an offset from our ship (m east, m north), `age` s ago, to see how it looks. */
+  firePuff: (dx: number, dy: number, age = 0) => { const f = feed.latest(); if (f) puffs.fire({ dx: dx + run.east, dy: dy + run.north, z: 3 }, f.t - age); },
   /** How many points each wake has, ours first. */
   wakes: () => ({ own: ownWake?.track.points.length ?? 0, ...Object.fromEntries([...wakes].map(([id, w]) => [id, w.track.points.length])) }),
   /** What of her own ship is at a point of the picture: the point in her body axes (x forward, y starboard, z up) and the colour of its stuff. */

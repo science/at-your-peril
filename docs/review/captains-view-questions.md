@@ -304,6 +304,10 @@ said:
    ring of eight orders (tack, make more sail, bear away, shorten sail, heave to, beat to quarters,
    wear, "what are your intentions?"); let go over one to give it. The eight are my choice: which
    would you rather have on it?
-10. **Not done, for your choice:** the quarter wave; smoke from the guns (the plan leaves it out until
-   gunnery's smoke is a game matter, since smoke hides things and so belongs to the rule of sight);
-   night; damage drawn (shot holes, a mast gone by the board). Each is a few hours.
+10. **Smoke.** Each gun fired shows a flash and a thin puff at the side it fired from, drifting
+    downwind for about fourteen seconds. It is decoration and never thick enough to hide anything.
+    Smoke that hides things, as it did in a real action, would be a rule of sight and a game
+    change: say if you want it planned.
+11. **Other ships' people** are drawn when she is within about a quarter mile.
+12. **Not done, for your choice:** the quarter wave; smoke that hides (item 10); night; damage
+    drawn (shot holes, a mast gone by the board). Each is a few hours.

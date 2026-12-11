@@ -657,7 +657,12 @@ frame's `own.nation` and `own.colours`. Golden lines all agree.
 - The captain's places: `stationAt` in `stations.ts` (moved from `main.ts`), at least 1.8 m inboard.
 - Marks: `marks3d.ts` (`buildMarkModel`, `floatOn`); `things.ts`'s `buildMark` is no longer used.
 - Sound: `sound.ts` (`DeckSound`; the pure `windLevel`, `seaLevel`, `bellsAt`, `soundDelay` tested).
+- The guns' smoke: `puffs.ts` (`Puffs`, drawn as squares turned to the eye; `puffAt`, `muzzleOf`
+  tested). Other ships' people within 450 m (`PEOPLE_RANGE` in `main.ts`).
+- The quick-order wheel: `wheel.ts` (`WHEEL`, `wheelChoice`; tested against the lexicon fixture).
 - Test hooks on `window.__deck`: `crew`, `dwell`, `inTheWay`, `screenOfThing`, `pick`, `wakes`,
+  `puffs`, `firePuff(dx, dy, age)` (a puff on demand, to judge its look: put it at a ship's near
+  side, or her hull and sails hide it),
   `hitAt` (what of her own ship is at a pixel, in body axes, for finding what blocks the view).
   The browser test (`./scripts/test.sh deck`) checks a man in the way steps clear, a click names
   No. 1 in the order line, and her wake is laid.
