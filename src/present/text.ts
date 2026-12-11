@@ -385,8 +385,12 @@ function eventWords(e: GameEvent, world: World): string | null {
     case "MerchantStruck": return d.unowned ? null : `${d.name} has struck, sir! Send the cutter, and Mr Lisle will take possession of her.`;
     case "BoatTakesSignal": return `The ${d.name ?? "cutter"} answers our signal, sir: she's going to the ${d.prize ?? "vessel indicated"}.`;
     case "PrizeTaken": return d.tow
-      ? `${d.name} is ours, sir. Mr Lisle has gone aboard her with the last five men, and taken the cutter in tow astern.`
-      : `${d.name} is ours, sir. Mr Lisle has put five men aboard her, and our colours fly over hers.`;
+      ? `${d.name} is ours, sir. Mr Lisle has gone aboard her with the last five men, and taken the cutter in tow astern. He has his orders: to keep two miles from the enemy.`
+      : `${d.name} is ours, sir. Mr Lisle has put five men aboard her, and our colours fly over hers. Her prize master has his orders: to keep two miles from the enemy.`;
+    case "PrizeAnswers": return `The ${d.name} answers, sir: our jack at her main.`;
+    case "PrizeSignalUnread": return `The ${d.name} has not answered our signal, sir: ${unreadWords({ ours: "yes", why: String(d.why ?? "too-far") })}.`;
+    case "PrizeHoveTo": return `The ${d.name} has run her distance and hove to, sir.`;
+    case "PrizeSentIn": return `Deck there! The ${d.name}'s hull down to the ${compassWords(Number(d.bearing))}, bound for ${d.port}.`;
     case "FiredUnderFalseColours": return "We have fired under French colours, sir. It will be known; there's no undoing it.";
     case "ConvoyEnded": return null; // the session closes the day (cli/session.ts)
     case "GunsFiredOut": return `The ${d.side} guns are out of powder, sir: each has fired its last round.${Number(d.inOther) > 0 ? ` The ${d.other} guns have ${countWords(Number(d.inOther))} round${Number(d.inOther) === 1 ? "" : "s"} in them still.` : ""}`;
@@ -1061,3 +1065,12 @@ function madeOutWords(d: Record<string, unknown>): string {
   }
   return `${hail}${who} is ${d.words}, sir.`;
 }
+
+/** "north-north-west": a bearing as the lookout says it. */
+function compassWords(deg: number): string {
+  const name = compassName(deg);
+  const word: Record<string, string> = { N: "north", S: "south", E: "east", W: "west" };
+  if (name.includes(" by ")) { const [a, b] = name.split(" by "); return `${a!.split("").map((c) => word[c]).join("-")} by ${word[b!]}`; }
+  return name.length === 3 ? `${word[name[0]!]}-${word[name[1]!]}${word[name[2]!]}` : name.split("").map((c) => word[c]).join("");
+}
+

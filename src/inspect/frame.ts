@@ -6,6 +6,7 @@
  * The frame is a contract. Viewers and recordings depend on it, not on World, so it is versioned
  * and only grows by adding fields.
  */
+import { prizeWords } from "../orders/prizes.ts";
 import type { Nation } from "../orders/colours.ts";
 import { bankAt, type Visibility } from "../weather/visibility.ts";
 import { horizonDistance } from "../core/horizon.ts";
@@ -563,6 +564,8 @@ export interface ShipFrame {
   };
   /** Her guns are holding their fire for this friend in the line (the-convoy-and-the-summons.md, 7; added 2026-12-10). */
   holding?: { vessel: string; name: string };
+  /** A prize of ours: her pendant and what her prize master is doing, in words (signalling-prizes.md; added 2026-12-11, absent unless taken). */
+  prize?: { pendant: number; doing: string };
 }
 
 /** An opposing captain's mind, for the god view and review afterwards (the-opposing-captain.md, "The god view"). */
@@ -986,6 +989,7 @@ function shipFrame(world: World, v: Vessel): ShipFrame {
     ...(v.nation ? { nation: v.nation } : {}),
     ...(v.colours !== undefined ? { colours: v.colours } : {}),
     ...convoyFrame(world, v),
+    ...(v.prize ? { prize: { pendant: v.prize.pendant, doing: prizeWords(world, v)! } } : {}),
   };
 }
 

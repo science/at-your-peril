@@ -7,6 +7,7 @@
  * Each tier is optional. With no providers, the lexicon alone answers, and anything it cannot
  * place is reported as unresolved rather than guessed.
  */
+import { wholeSignalToVessel } from "./deck-lexicon.ts";
 import type { Directive, Intent, IntentKind } from "../orders/directive.ts";
 import { splitClauses } from "./clauses.ts";
 import type { ParseContext } from "./context.ts";
@@ -87,7 +88,8 @@ function guarded(r: Interpretation, ctx: ParseContext, last: boolean): Interpret
 
 function interpretLexicon(line: string, ctx: ParseContext): Interpretation {
   const { text, to } = normalise(line);
-  const clauses = splitClauses(text).flatMap((c) => ordersJoinedByAnd(c, ctx) ?? [c]);
+  // A signal to a vessel is one order, whatever joins its steps ("steer west for three miles, then heave to").
+  const clauses = wholeSignalToVessel(text, ctx) ? [text] : splitClauses(text).flatMap((c) => ordersJoinedByAnd(c, ctx) ?? [c]);
   const base = { text, clauses };
   if (clauses.length === 0) return { ...base, reply: { kind: "no-order", message: "Sir?" }, unresolved: false, tier: "lexicon" };
   const lexical = clauses.map((c) => parseClause(c, ctx));

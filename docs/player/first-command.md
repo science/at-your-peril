@@ -221,6 +221,37 @@ guns, and the escorts must work round for a clear line.
 To lay the guns on a vessel, name her: `fire at the Vigilante as they bear`. With none named and
 none laid on, the first lieutenant asks which.
 
+## Signalling the prizes
+
+A prize taken carries a prize master and five men, with written orders. His **standing orders** are
+to keep two miles from the enemy: nearer than that to an armed French vessel he bears away from her,
+and clear of her he lies to.
+
+Each prize is given a pendant of her own as she is taken. You name her by her name; the signal
+midshipman hoists her pendant above the signal, or the Rendezvous flag for all the prizes at once.
+The prize master knows these signals by heart, from his orders:
+- **Heave to** (92): "signal the Marie-Jeanne to heave to".
+- **Close** (102): she makes for the sloop and lies within hail.
+- **Follow me** (88, keep in my wake): two cables astern of the sloop.
+- **A course and distance** (87, the compass quarter flag, and the miles under the number pendant):
+  "signal the Deux Frères to steer west for three miles and heave to". The course goes to the nearest
+  of the 32 points, and the signal midshipman says so when that is not the course you gave. With no
+  distance, three miles. At the end she heaves to.
+- **Sail to port** (76 and the port's number): Plymouth, Falmouth or Portsmouth; Plymouth if you name
+  none. Once she is hull down, about six miles from the sloop, she is sent in. She arrives: recapture
+  is not modelled. A prize sent in still counts as taken.
+- **Keep distance from a vessel**, friend or enemy (a private signal in his orders, the vessel denoted
+  by her pendant if she is ours, or by the quarter flag of her bearing): "order the Marie-Jeanne to keep
+  two miles from the Vigilante". With no distance, one mile.
+- **Annul**: "signal the prizes to annul that signal". She goes back to what she did before it.
+
+Steps join with "and" or "then". A new signal to a prize replaces one still flying. The prize
+master notices the hoist and reads it with his glass, as the cutter's officer does, and answers with
+the British jack at the main: "The Marie-Jeanne answers, sir: our jack at her main." If she is too far
+off, or our flags blow end-on toward her, the signal midshipman says why after a minute and a half.
+A vessel that is not our prize is not ours to signal. The god view writes each prize's pendant and
+orders under her.
+
 ## The end of the day
 
 The day ends when both escorts have struck and every merchant is taken or gone, or when the

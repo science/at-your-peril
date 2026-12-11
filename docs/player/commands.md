@@ -33,6 +33,7 @@ Type help <topic> for any of these:
   boats      hoist the cutter out and in, send her away under her officer and recall her
   signals    the cutter's flag signals, who reads them, and what happens when they cannot be read
   colours    the national flag she flies: French colours as a ruse, and your own before you fire
+  prize-signals flag signals to prizes of ours: heave to, close, follow, a course and distance, port
   warning-shot one gun fired a cable ahead of a vessel, to bring her to
   follow     the exercise: hoist out the cutter, follow her and her signals, recall and hoist her in
   gunnery    cast loose, load, run out and secure the guns; shot, powder, ports awash
@@ -674,6 +675,37 @@ who sees her hoist doubts you. You can gain time with a ruse, said in your own w
   run up a wrong signal slowly, foul the signal halyards, hoist and lower some flags
 Each buys a minute or two; a ruse used again buys less, and later ones may be seen through.
 More: docs/player/signals.md
+```
+
+## help prize-signals: Signalling the prizes
+
+Also found by: prize-master, pendants, plymouth, sent-in. The guide's page: [Signalling the prizes](first-command.md).
+
+```text
+SIGNALLING THE PRIZES
+
+A prize taken carries a prize master with written orders. His standing orders: keep two miles
+from the enemy, bearing away from the nearest armed enemy when nearer, lying to when clear. Each
+prize has a pendant of her own; name her by her name and the signal midshipman hoists it.
+
+  signal the Marie-Jeanne to heave to          (or lie to)
+  signal the Marie-Jeanne to close             she makes for us and lies within hail
+  signal the prizes to follow me               all prizes: in our wake, two cables astern
+  signal the Deux Frères to steer west for three miles and heave to
+                                               a course to the nearest point; three miles
+                                               if no distance is given; she heaves to after
+  signal the prizes to make for Plymouth       or Falmouth, Portsmouth; Plymouth if no port
+                                               is named. Hull down, she is sent in
+  order the Marie-Jeanne to keep two miles from the Vigilante
+                                               friend or enemy; a mile if none is given
+  signal the prizes to annul that signal       back to what she did before it
+
+  - Steps join with "and" or "then". A new signal to a prize replaces one still flying.
+  - She notices the hoist and reads it with her master's glass, as the cutter does, then
+    answers with the jack at her main. Too far, or our flags end-on to her, the signal
+    midshipman says why after a minute and a half.
+  - Only these signals are in her orders. A prize sent in still counts as taken.
+More: docs/player/first-command.md
 ```
 
 ## help warning-shot: The warning shot

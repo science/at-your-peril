@@ -198,9 +198,12 @@ entry there, and here change only the line it changes.
 - **Built 2026-12-10, fog for every ship** (`fog-for-every-ship.md`, ticket T2): other ships'
   commanders see only what their own book holds (`sightOf`); the opposing captain searches for a
   ship lost in fog and thinks again when she is sighted.
-- **Proposed and not built** (no go-ahead): signalling the prizes (`signalling-prizes.md`, 2026-12-11:
-  the 1796 signal book's signals written into the prize master's orders, a course and distance, heave to,
-  keep in my wake, make for port; a general signal for more ships; six questions at its end); towing, of the cutter or of any vessel
+- **Built: signalling the prizes** (`signalling-prizes.md`, go-ahead 2026-12-11): a prize master in every
+  prize (`src/orders/prizes.ts`) with standing orders to keep two miles from the enemy and a pendant; flag
+  signals he knows by heart (heave to, close, follow, a course and distance, sail to port, keep distance,
+  annul), read and answered with the jack; the deck order `signal-vessel`. Work parties
+  (`src/orders/parties.ts`), shared with the balance worktree's sail bending, hold the pumps' men.
+- **Proposed and not built** (no go-ahead): towing, of the cutter or of any vessel
   (`towing.md`, a sketch; on the roadmap); a second pass over the engine's speed, small savings
   in tests, and another look at the allowances made for a loaded machine (the entry "the test
   suite made quick").

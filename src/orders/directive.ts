@@ -5,6 +5,7 @@
  *
  * Only things the captain perceives can be referred to: marks are named by their object id.
  */
+import type { PrizeStep } from "./prizes.ts";
 import type { ColoursOrder } from "./colours.ts";
 import type { Hand } from "../core/marks.ts";
 import type { SailChange } from "../ship/plans.ts";
@@ -142,10 +143,15 @@ export type DeckIntent =
    */
   | { kind: "colours"; show: ColoursOrder }
   /** Men to the pumps (real-damage.md, step 4b): so many, or enough to work them all; from the guns or the sail trimmers; or secure them. */
-  | { kind: "pumps"; men?: number; from?: "guns" | "trimmers"; stop?: true };
+  | { kind: "pumps"; men?: number; from?: "guns" | "trimmers"; stop?: true }
+  /**
+   * A flag signal to prizes of ours (signalling-prizes.md, PS6): to the vessels named (by id) or to all
+   * prizes, the steps they know by heart. A `keep-from` vessel "us" is our own ship.
+   */
+  | { kind: "signal-vessel"; to: string[] | "prizes"; steps: PrizeStep[] };
 
 export type DeckKind = DeckIntent["kind"];
-export const DECK_KINDS: readonly DeckKind[] = ["quarters", "guns", "load", "fire", "aim", "cease-fire", "grapple", "cast-off", "boarders", "hoist", "boat", "signal", "make-of", "trim-sail", "colours", "pumps"];
+export const DECK_KINDS: readonly DeckKind[] = ["quarters", "guns", "load", "fire", "aim", "cease-fire", "grapple", "cast-off", "boarders", "hoist", "boat", "signal", "make-of", "trim-sail", "colours", "pumps", "signal-vessel"];
 export const isDeckIntent = (i: Intent): i is DeckIntent => (DECK_KINDS as readonly string[]).includes(i.kind);
 
 export type IntentKind = Intent["kind"];

@@ -56,6 +56,11 @@ function validIntent(i: Intent, ctx: ParseContext): boolean {
     case "fire": return (i.how === "as-they-bear" || i.how === "broadside" || i.how === "warning") && side(i.side) && (i.target === undefined || mark(i.target) || known(i.target));
     case "aim": return i.aim === "hull" || i.aim === "rigging";
     case "cease-fire": case "grapple": case "cast-off": return true;
+    case "signal-vessel": return (i.to === "prizes" || (Array.isArray(i.to) && i.to.length > 0 && i.to.every((id) => known(id) || mark(id)))) && Array.isArray(i.steps) && i.steps.length > 0
+      && i.steps.every((s) => ["heave-to", "close", "follow", "annul"].includes(s.kind)
+        || (s.kind === "course" && Number.isFinite(s.heading) && s.heading >= 0 && s.heading < 360 && (s.miles === undefined || (s.miles > 0 && s.miles <= 60)))
+        || (s.kind === "port" && (s.port === undefined || ["Plymouth", "Falmouth", "Portsmouth"].includes(s.port)))
+        || (s.kind === "keep-from" && (s.vessel === "us" || known(s.vessel) || mark(s.vessel)) && (s.miles === undefined || (s.miles > 0 && s.miles <= 20))));
     case "pumps": return (i.men === undefined || (Number.isInteger(i.men) && i.men > 0 && i.men <= 40)) && (i.from === undefined || i.from === "guns" || i.from === "trimmers") && (i.stop === undefined || (i.stop === true && i.men === undefined));
     case "boarders": return i.what === "away" || i.what === "muster";
     case "hoist": return (i.way === "out" || i.way === "in") && BOAT_IDS.has(i.boat);

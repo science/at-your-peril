@@ -17,6 +17,7 @@
  * research's odds. A struck vessel is taken when the sloop's boat comes alongside her and puts a prize
  * crew aboard, under the sloop's own colours (the-convoy-and-the-summons.md, 5; boat-officer.ts, `possess`).
  */
+import { takePrize } from "./prizes.ts";
 import { bearingTo, rangeTo } from "../core/relative.ts";
 import { Rng } from "../core/rng.ts";
 import { CABLE, KNOT, NAUTICAL_MILE } from "../core/units.ts";
@@ -494,6 +495,7 @@ export function stepConvoy(w: World, events: readonly GameEvent[]): GameEvent[] 
     if (!cv || !v || cv.state !== "struck" || !underOurColours(w)) continue;
     cv.state = "taken";
     showColours(v, nationOf(us));
+    takePrize(w, v);
     out.push(ev(w, "PrizeTaken", 2, { vessel: v.id, name: v.ship.name, boat: e.data?.boat, ...(e.data?.last ? { tow: true } : {}) }));
   }
   // Shot of ours that fell close by a merchant, or struck her.

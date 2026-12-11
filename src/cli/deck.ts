@@ -5,6 +5,9 @@
  * order in force. The order parser reads them (src/command/deck-lexicon.ts and the tiers above, as
  * every order is: every-order-understood.md, O3); this file carries them out and answers.
  */
+import { bearingTo } from "../core/relative.ts";
+import { POINT, norm360 } from "../core/angles.ts";
+import { COURSE_MILES, DEFAULT_PORT, KEEP_MILES, signalPrizes, type PrizeStep } from "../orders/prizes.ts";
 import { enforce } from "../orders/rulings.ts";
 import { manPumps, pumpsWords, stopPumps, stopPumpsWords } from "../orders/water.ts";
 import { reckonedOf } from "../orders/dead-reckoning.ts";
@@ -396,7 +399,7 @@ function fireAnswer(world: World, how: "as-they-bear" | "broadside" | "warning",
  */
 function deckSpeaker(order: DeckIntent): Speaker {
   if (order.kind === "make-of" || order.kind === "trim-sail") return "master";
-  if (order.kind === "signal" || order.kind === "colours") return "signal-midshipman";
+  if (order.kind === "signal" || order.kind === "colours" || order.kind === "signal-vessel") return "signal-midshipman";
   return "first-lieutenant";
 }
 
@@ -444,6 +447,7 @@ function deckAnswer(world: World, order: DeckIntent): string[] {
     return answer(askRepeat(world), "Ask her to repeat it, aye aye, sir: the interrogative, at the mizzen.", REPEAT_SAYS);
   }
   if (order.kind === "colours") return [coloursAnswer(world, order.show)];
+  if (order.kind === "signal-vessel") return [prizeSignalAnswer(world, order.to, order.steps)];
   if (order.kind === "pumps") {
     const me = ours(world);
     if (order.stop) { const n = stopPumps(world, me); enforce(world, me); return [stopPumpsWords(n)]; }
@@ -569,3 +573,53 @@ function trimAnswer(world: World, order: Extract<DeckIntent, { kind: "trim-sail"
   takeTheSail(world, [g]);
   return [`${capital(verb)} ${name}, aye aye, sir.`];
 }
+
+// ---- Signals to the prizes (signalling-prizes.md, PS3 and PS6) ----
+
+const SIGNAL_NUMBER_WORDS: Record<string, string> = { "heave-to": "ninety-two", close: "one hundred and two", follow: "eighty-eight", course: "eighty-seven", port: "seventy-six", "keep-from": "our private signal to keep her distance" };
+const QUARTER_WORDS = ["north", "east", "south", "west"];
+const quarterWords = (deg: number) => QUARTER_WORDS[Math.round(norm360(deg) / 90) % 4]!;
+const milesWords = (n: number) => (Number.isInteger(n) ? countWords(n) : String(n));
+
+/**
+ * The signal midshipman makes a signal to prizes of ours, and says what he hoists: her pendant (the captain
+ * never needs its number) or the Rendezvous flag for all, then each step's flags. A course goes to the
+ * nearest of the 32 points, and he says so when it is not the course given.
+ */
+function prizeSignalAnswer(world: World, to: string[] | "prizes", given: PrizeStep[]): string {
+  const us = ours(world);
+  let note = "";
+  const steps = given.map((s): PrizeStep => {
+    if (s.kind === "keep-from" && s.vessel === "us") return { ...s, vessel: us.id };
+    if (s.kind !== "course") return s;
+    const point = norm360(Math.round(s.heading / POINT) * POINT);
+    if (Math.abs(norm180(point - s.heading)) > 0.5) note = `${compassName(point)} is the nearest point, sir. `;
+    return { ...s, heading: point };
+  });
+  const r = signalPrizes(world, to === "prizes" ? "all" : to, steps);
+  if (!r.ok) {
+    if (r.why === "no prizes") return "We have no prizes to signal, sir.";
+    if (r.why === "sent in") return `The ${r.name ?? "prize"} is gone, sir: she's bound in for port.`;
+    return `The ${r.name ?? "vessel"} is not one of our prizes, sir: she has no orders of ours to read a signal by.`;
+  }
+  const whom = to === "prizes" ? "the Rendezvous flag, for all our prizes" : r.to.length === 1 ? `the ${r.to[0]!.ship.name}'s pendant` : "their pendants";
+  const words = steps.map((s) => {
+    switch (s.kind) {
+      case "annul": return "the annul";
+      case "heave-to": return "ninety-two, heave to";
+      case "close": return "one hundred and two, close";
+      case "follow": return "eighty-eight, keep in my wake";
+      case "course": return `eighty-seven with the ${quarterWords(s.heading)} quarter flag, the course ${compassName(s.heading)}, and ${milesWords(s.miles ?? COURSE_MILES)} under the number pendant for the miles`;
+      case "port": return `seventy-six with the number for ${s.port ?? DEFAULT_PORT}`;
+      case "keep-from": {
+        const o = world.ships.find((x) => x.id === s.vessel);
+        const denote = !o ? "the vessel" : o === us ? "our answering pendant for ourselves" : o.prize ? `the ${o.ship.name}'s pendant` : `the ${quarterWords(bearingTo(us.ship, o.ship))} quarter flag for the ${o.ship.name}, as she bears from us`;
+        return `${SIGNAL_NUMBER_WORDS["keep-from"]}, ${denote}, and ${milesWords(s.miles ?? KEEP_MILES)} under the number pendant`;
+      }
+    }
+  }).join("; then ");
+  const last = steps.at(-1);
+  const end = last?.kind === "course" ? " She'll heave to at the end of it by her orders." : "";
+  return `${note}Aye aye, sir: ${whom}, and ${words}.${end}`;
+}
+

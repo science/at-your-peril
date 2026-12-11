@@ -40,7 +40,7 @@ describe("an order addressed to another vessel", () => {
   it("'signal the Deux Frères to take course 150' is not a course for our ship: the prize crew keep her hove to", async () => {
     const r = await interpret("signal deux freres to take course 150", ctx, { jev: sure("steer_course") });
     expect(r.reply.kind).toBe("no-order");
-    expect(message(r)).toBe("We've no signal the Deux Frères's prize crew could read for that, sir: they'll keep her hove to until we come back to her.");
+    expect(message(r)).toBe("We've no signal the Deux Frères's prize crew could read for that, sir: her orders have signals to heave to, close, follow, steer a course, make for port and keep her distance.");
   });
 
   it("an enemy vessel is not ours to order", async () => {

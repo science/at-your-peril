@@ -9,6 +9,8 @@
  * order, as it was before (`parseClause` in lexicon.ts). Like every lexicon frame, a reader takes
  * the clause only if it accounts for every word in it; anything else goes to the tiers above.
  */
+import type { PrizeStep } from "../orders/prizes.ts";
+import { parseCourse } from "./compass.ts";
 import type { DeckIntent } from "../orders/directive.ts";
 import type { GunSide, ShotKind } from "../ship/guns.ts";
 import type { Aim } from "../crew/laying.ts";
@@ -132,6 +134,81 @@ function readPumps(said: string): DeckIntent | null {
   if (n) return { kind: "pumps", men: Number(n[1]), ...(from ? { from } : {}) };
   if (!from) return null;
   return { kind: "pumps", from };
+}
+
+/**
+ * Signals to the prizes (signalling-prizes.md, PS6): "signal the Marie-Jeanne to steer west for three miles
+ * and heave to", "signal the prizes to make for Plymouth", "order the Deux Frères to keep two miles from the
+ * Vigilante". The vessel is named after the verb; the steps follow, joined by "and", "then" or commas.
+ */
+const SIGNAL_VERB = /^(?:signal|signal to|make (?:a )?signal to|make (?:the )?signal to|order|tell|hoist (?:a )?signal (?:to|for)|signal for)\s+/;
+const ALL_PRIZES = /^(?:all (?:our |the )?prizes|our prizes|prizes|all of prizes|every prize|both prizes|prize crews|all prize crews)\b/;
+const PORT_NAMES: Record<string, string> = { plymouth: "Plymouth", falmouth: "Falmouth", portsmouth: "Portsmouth" };
+const STEP_SPLIT = /\s*(?:,\s*(?:and\s+)?(?:then\s+)?|\s+and\s+then\s+|\s+then\s+|\s+and\s+)/;
+
+function readPrizeStep(clause: string, ctx: ParseContext): PrizeStep | null {
+  const c = clause.replace(/^(?:to|please)\s+/, "").replace(/\s+(?:at once|immediately|now)$/, "").trim();
+  if (/^(?:heave to|heave-to|lie to|bring to|lay to|stop|heave her to|lie by)$/.test(c)) return { kind: "heave-to" };
+  if (/^(?:close|close me|close us|close with (?:me|us)|close on (?:me|us)|close the sloop|come within hail|come to (?:me|us)|come down to (?:me|us)|join (?:me|us)|rejoin|rejoin (?:me|us)|close up)$/.test(c)) return { kind: "close" };
+  if (/^(?:follow|follow me|follow us|follow (?:in )?(?:my|our) wake|keep (?:in )?(?:my|our) wake|keep company|keep company with (?:me|us)|stay with (?:me|us)|follow the sloop|come after (?:me|us)|follow astern)$/.test(c)) return { kind: "follow" };
+  if (/^(?:annul|annul (?:that|the|last|my) signal|annul it|belay that signal|cancel (?:that|the|last) signal|disregard (?:that|the|last) signal)$/.test(c)) return { kind: "annul" };
+  const port = c.match(/^(?:make|sail|head|steer|stand|proceed|bear up|go|run|carry her|take her)(?: away)?(?: for| to| into)? (?:(?:the )?nearest port|port|home|england|harbour|(plymouth|falmouth|portsmouth))$/);
+  if (port) return port[1] ? { kind: "port", port: PORT_NAMES[port[1]]! } : { kind: "port" };
+  const keep = c.match(/^(?:keep|stay|stand|hold|keep her distance|keep (?:her )?station)(?: (?:at least|no less than))?(?: (\d+(?:\.\d+)?|a|one) (miles?|nm|cables?|leagues?))?(?: (?:away|clear|off|distant|out))?(?: (?:from|of)) (.+)$/)
+    ?? c.match(/^(?:keep (?:well )?clear of|keep away from|keep off|stay away from|stay clear of|keep (?:her )?distance from|avoid)(?:)(?: (\d+(?:\.\d+)?|a|one) (miles?|nm|cables?|leagues?))? (.+)$/);
+  if (keep) {
+    const [, n, unit, who] = keep;
+    const miles = n === undefined ? undefined : (n === "a" || n === "one" ? 1 : Number(n)) * (unit?.startsWith("cable") ? 0.1 : unit?.startsWith("league") ? 3 : 1);
+    const name = who!.replace(/^the\s+/, "").trim();
+    const vessel = /^(?:me|us|the sloop|sloop|ourselves|our ship)$/.test(name) ? "us" : readTarget(name, ctx);
+    if (!vessel || vessel === "her") return null;
+    return miles === undefined ? { kind: "keep-from", vessel } : { kind: "keep-from", vessel, miles };
+  }
+  const course = c.match(/^(?:steer|head|sail|stand|run|bear|lay|shape (?:a )?course|make)(?: away)?(?: (?:on|to|towards|toward))?(?: a)?(?: course(?: of)?)? (.+?)(?:,)?(?: (?:for|a distance of|distance) (\d+(?:\.\d+)?|a|one) (miles?|nm|leagues?))?$/)
+    ?? c.match(/^course (.+?)(?: (?:for) (\d+(?:\.\d+)?|a|one) (miles?|nm|leagues?))?$/);
+  if (course) {
+    const heading = parseCourse(course[1]!.replace(/\s+degrees?$/, ""));
+    if (heading === null) return null;
+    const n = course[2];
+    if (n === undefined) return { kind: "course", heading };
+    const miles = (n === "a" || n === "one" ? 1 : Number(n)) * (course[3]?.startsWith("league") ? 3 : 1);
+    return { kind: "course", heading, miles };
+  }
+  return null;
+}
+
+/** A whole line that is one signal to a vessel, its steps joined by "then" as well as "and": kept whole by the clause splitter. */
+export function wholeSignalToVessel(text: string, ctx: ParseContext): boolean {
+  return readSignalVessel(wordsOf(text).join(" "), ctx) !== null;
+}
+
+function readSignalVessel(said: string, ctx: ParseContext): DeckIntent | null {
+  const verb = SIGNAL_VERB.exec(said);
+  if (!verb) return null;
+  const rest = said.slice(verb[0].length);
+  let to: string[] | "prizes" | null = null, after = "";
+  const all = ALL_PRIZES.exec(rest);
+  if (all) { to = "prizes"; after = rest.slice(all[0].length); }
+  else {
+    // The names as the line was normalised ("marie-jeanne" is "marie jeanne").
+    const known = Object.entries(watchNames(ctx)).map(([n, id]) => [normalise(n).text.replace(/^the /, ""), id] as const);
+    const found = known.sort((a, b) => b[0].length - a[0].length).find(([n]) => rest === n || rest.startsWith(`${n} `));
+    if (!found) return null;
+    const [name, id] = found;
+    // Our own boat is not signalled so: her signals are the boat's (the-boat-ahead.md).
+    if (ctx.ours?.boats.includes(id)) return null;
+    to = [id];
+    after = rest.slice(name.length);
+  }
+  const clauses = after.trim().replace(/^to\s+/, "").split(STEP_SPLIT).filter(Boolean);
+  if (!clauses.length) return null;
+  const steps: PrizeStep[] = [];
+  for (const cl of clauses) {
+    const s = readPrizeStep(cl, ctx);
+    if (!s) return null;
+    steps.push(s);
+  }
+  return { kind: "signal-vessel", to, steps };
 }
 
 /** "Spill the sails", and the other ways of saying it (the rest of the words after the verb). */
@@ -479,6 +556,8 @@ export function readDeck(text: string, ctx: ParseContext): DeckIntent | null {
   if (stall) return stall;
   const pumps = readPumps(said);
   if (pumps) return pumps;
+  const toPrizes = readSignalVessel(said, ctx);
+  if (toPrizes) return toPrizes;
   if (ANSWER_WORDS.includes(said)) return { kind: "signal", what: "answer" };
   if (REPEAT_WORDS.includes(said)) return { kind: "signal", what: "repeat" };
   const flag = readColours(said);
@@ -599,6 +678,7 @@ export function deckLexiconWords(): string[] {
     ["shiver", "spill", "fill", "back", "topsail", "yards", "sail", "cast", "loose", "run", "out", "secure", "house", "guns", "battery", "load", "reload",
       "fire", "broadside", "aim", "as", "they", "bear", "bears", "great", "fresh", "powder", "charges", "draw", "open", "commence", "firing"],
     // The possession and warning-shot frames are patterns, not lists: their words (UAT, 2026-12-11: "posession" was not mended).
-    ["possession", "possess", "prize", "crew", "warning", "shot", "across", "bows", "ahead"], PUMP_WORDS];
+    ["possession", "possess", "prize", "crew", "warning", "shot", "across", "bows", "ahead"], PUMP_WORDS,
+    ["signal", "prizes", "plymouth", "falmouth", "portsmouth", "port", "home", "follow", "wake", "company", "close", "hail", "rejoin", "annul", "miles", "distance", "clear", "away", "steer", "head", "course"]];
   return lists.flat().flatMap((p) => p.split(" ")).filter((w) => /^[a-z]+$/.test(w));
 }

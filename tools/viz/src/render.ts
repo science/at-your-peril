@@ -246,6 +246,8 @@ export function draw(s: Scene, d: DrawInput): void {
       const mind = `takes us for ${c.believes === "friend" ? "a friend" : "an enemy"}${sure}${doing ? `; ${doing}` : ""}`;
       label(s, mind, left ? at.x - off - mind.length * 5.5 : at.x + off, at.y + 20, other.convoy.believes === "enemy" ? 0xe07a5f : 0x9ec5a8, 10);
     }
+    // A prize of ours: her pendant and her prize master's orders (signalling-prizes.md).
+    if (other.prize) label(s, other.prize.doing, left ? at.x - off - other.prize.doing.length * 5.5 : at.x + off, at.y + 33, 0x9ec5a8, 10);
     // Her guns holding for a friend in the line (the-convoy-and-the-summons.md, 7): the fouled line drawn to him.
     if (other.holding) {
       const f = frame.ships.find((x) => x.id === other.holding!.vessel);

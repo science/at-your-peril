@@ -106,7 +106,8 @@ export function convoyStatus(w: World): string {
   const c = w.convoy!, n = convoyCount(w);
   const left = Math.max(0, c.endsAt - w.t), h = Math.floor(left / 3600), m = Math.floor((left % 3600) / 60);
   const taken = c.vessels.filter((x) => x.state === "taken").length, struck = c.vessels.filter((x) => x.state === "struck").length;
-  const prizes = [taken ? `${count(taken, "prize")} taken` : "", struck ? `${count(struck, "vessel")} struck, not yet boarded` : ""].filter(Boolean).join(", ") || "no prizes";
+  const sent = w.ships.filter((v) => v.prize?.sentIn !== undefined).length;
+  const prizes = [taken ? `${count(taken, "prize")} taken${sent ? ` (${sent === taken ? (taken === 1 ? "sent in" : "all sent in") : `${NUMBER_WORDS[sent] ?? sent} sent in`})` : ""}` : "", struck ? `${count(struck, "vessel")} struck, not yet boarded` : ""].filter(Boolean).join(", ") || "no prizes";
   const day = c.ended ? "the day is done" : `${h ? `${h} h ` : ""}${m} min until the evening fog`;
   return `The convoy: ${prizes}; ${n.escortsBeaten} of ${n.escorts} escorts struck; ${day}.`;
 }

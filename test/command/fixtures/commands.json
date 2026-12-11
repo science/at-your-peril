@@ -3644,6 +3644,271 @@
       "model": []
     },
     {
+      "id": "prizes-port",
+      "section": "deck",
+      "status": "active",
+      "canonical": "signal the prizes to make for Plymouth",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "signal-vessel",
+          "to": "prizes",
+          "steps": [
+            {
+              "kind": "port",
+              "port": "Plymouth"
+            }
+          ]
+        }
+      },
+      "lexicon": [
+        "signal the prizes to make for Plymouth",
+        "signal all prizes to sail for plymouth",
+        "make a signal to our prizes to proceed to Plymouth"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "prizes-home",
+      "section": "deck",
+      "status": "active",
+      "canonical": "signal the prizes to make for port",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "signal-vessel",
+          "to": "prizes",
+          "steps": [
+            {
+              "kind": "port"
+            }
+          ]
+        }
+      },
+      "lexicon": [
+        "signal the prizes to make for port",
+        "signal all our prizes to head home"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "prize-heave-to",
+      "section": "deck",
+      "status": "active",
+      "canonical": "signal the hoy to heave to",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "signal-vessel",
+          "to": [
+            "hoy"
+          ],
+          "steps": [
+            {
+              "kind": "heave-to"
+            }
+          ]
+        }
+      },
+      "lexicon": [
+        "signal the hoy to heave to",
+        "order the hoy to lie to",
+        "signal hoy heave to"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "prize-course",
+      "section": "deck",
+      "status": "active",
+      "canonical": "signal the hoy to steer west for three miles and heave to",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "signal-vessel",
+          "to": [
+            "hoy"
+          ],
+          "steps": [
+            {
+              "kind": "course",
+              "heading": 270,
+              "miles": 3
+            },
+            {
+              "kind": "heave-to"
+            }
+          ]
+        }
+      },
+      "lexicon": [
+        "signal the hoy to steer west for three miles and heave to",
+        "signal the hoy to head 270 for 3 miles then heave to",
+        "order the hoy to sail west for 3 miles, then heave to"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "prize-course-only",
+      "section": "deck",
+      "status": "active",
+      "canonical": "signal the hoy to steer north-east",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "signal-vessel",
+          "to": [
+            "hoy"
+          ],
+          "steps": [
+            {
+              "kind": "course",
+              "heading": 45
+            }
+          ]
+        }
+      },
+      "lexicon": [
+        "signal the hoy to steer north-east",
+        "signal the hoy to stand to the NE"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "prizes-follow",
+      "section": "deck",
+      "status": "active",
+      "canonical": "signal the prizes to follow me",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "signal-vessel",
+          "to": "prizes",
+          "steps": [
+            {
+              "kind": "follow"
+            }
+          ]
+        }
+      },
+      "lexicon": [
+        "signal the prizes to follow me",
+        "signal all prizes to keep in my wake",
+        "signal the prizes to keep company"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "prize-close",
+      "section": "deck",
+      "status": "active",
+      "canonical": "signal the hoy to close",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "signal-vessel",
+          "to": [
+            "hoy"
+          ],
+          "steps": [
+            {
+              "kind": "close"
+            }
+          ]
+        }
+      },
+      "lexicon": [
+        "signal the hoy to close",
+        "signal the hoy to close with us",
+        "order the hoy to come within hail"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "prize-keep-from-us",
+      "section": "deck",
+      "status": "active",
+      "canonical": "signal the hoy to keep two miles from us",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "signal-vessel",
+          "to": [
+            "hoy"
+          ],
+          "steps": [
+            {
+              "kind": "keep-from",
+              "vessel": "us",
+              "miles": 2
+            }
+          ]
+        }
+      },
+      "lexicon": [
+        "signal the hoy to keep two miles from us",
+        "order the hoy to stay 2 miles away from us"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "prizes-keep-clear",
+      "section": "deck",
+      "status": "active",
+      "canonical": "signal the prizes to keep clear of the hoy",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "signal-vessel",
+          "to": "prizes",
+          "steps": [
+            {
+              "kind": "keep-from",
+              "vessel": "hoy"
+            }
+          ]
+        }
+      },
+      "lexicon": [
+        "signal the prizes to keep clear of the hoy",
+        "signal all prizes to keep away from the hoy"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "prizes-annul",
+      "section": "deck",
+      "status": "active",
+      "canonical": "signal the prizes annul",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "signal-vessel",
+          "to": "prizes",
+          "steps": [
+            {
+              "kind": "annul"
+            }
+          ]
+        }
+      },
+      "lexicon": [
+        "signal the prizes annul",
+        "signal all prizes to annul that signal"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
       "id": "aim-hull",
       "section": "deck",
       "status": "active",

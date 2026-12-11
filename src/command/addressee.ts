@@ -5,6 +5,7 @@
  * Only an order meant for her passes: a boat sent or recalled, or one of our own signals. Otherwise the
  * answer says what can be done. Crew roles ("tell the master to ...") are the normaliser's, not this.
  */
+import type { Intent } from "../orders/directive.ts";
 import type { ParseContext } from "./context.ts";
 import { normalise } from "./normalise.ts";
 import type { Reply } from "./reply.ts";
@@ -12,7 +13,7 @@ import type { Reply } from "./reply.ts";
 /** The words that address another vessel, then her name. */
 const ADDRESS = /^(?:make (?:a )?signal to|make the signal to|signal to|signal|tell|order|hail|call)\s+(?:the\s+)?/;
 /** The intents that are orders for another vessel, or our signals to her. */
-const FOR_HER = new Set(["boat", "signal"]);
+const FOR_HER = new Set(["boat", "signal", "signal-vessel"]);
 
 export interface Addressee {
   id: string;
@@ -40,7 +41,7 @@ export function addressee(text: string, ctx: ParseContext): Addressee | null {
 function answerFor(a: Addressee): string {
   const name = `the ${a.name}`;
   if (a.kind === "boat") return `We've no signal to ${name} for that, sir. She can be sent to take possession of a struck vessel, or recalled.`;
-  if (a.kind === "prize") return `We've no signal ${name}'s prize crew could read for that, sir: they'll keep her hove to until we come back to her.`;
+  if (a.kind === "prize") return `We've no signal ${name}'s prize crew could read for that, sir: her orders have signals to heave to, close, follow, steer a course, make for port and keep her distance.`;
   return `${name.charAt(0).toUpperCase()}${name.slice(1)} is not ours to order, sir.`;
 }
 
@@ -52,9 +53,12 @@ export function guardAddressee(text: string, ctx: ParseContext, reply: Reply): R
   const a = addressee(text, ctx);
   if (!a) return null;
   if (reply.kind === "directive") {
-    const intents = [];
+    const intents: Intent[] = [];
     for (let d: typeof reply.directive | undefined = reply.directive; d; d = d.then) intents.push(d.intent);
-    if (intents.every((i) => FOR_HER.has(i.kind))) return null;
+    // A signal to prizes passes only when it is made to ours: an enemy or a stranger is not ours to signal.
+    // With nothing known of what is ours (no game), the signal midshipman's answer decides.
+    const ourSignal = (i: Intent) => i.kind !== "signal-vessel" || i.to === "prizes" || !ctx.ours || i.to.every((id) => ctx.ours!.prizes.includes(id));
+    if (intents.every((i) => FOR_HER.has(i.kind) && ourSignal(i))) return null;
   }
   return { kind: "no-order", message: answerFor(a) };
 }

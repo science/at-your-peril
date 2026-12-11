@@ -6,6 +6,7 @@
  * Event detectors (after each step) and order completion live here; issuing orders lives in
  * orders.ts.
  */
+import { stepPrizes, type PrizeMaster } from "./prizes.ts";
 import type { Party } from "./parties.ts";
 import { slip, stepMotion } from "../objects/motion.ts";
 import { holdLashed, stepGrapple, type GrappleState } from "./grapnels.ts";
@@ -175,6 +176,8 @@ export interface Vessel {
   rulings?: Rulings;
   /** Work parties drawn off their stations (parties.ts): absent until the first is drawn. */
   parties?: Party[];
+  /** Taken: her prize master, his orders and her pendant (prizes.ts). Absent unless she is a prize. */
+  prize?: PrizeMaster;
   /** At quarters: since the drum beat, and when she is cleared for action (orders/quarters.ts). */
   quarters?: Quarters | null;
   /** Her great guns: each secured, cast loose or run out (guns.ts); absent until she first works them. */
@@ -505,6 +508,7 @@ export function stepWorld(world: World): GameEvent[] {
     }
   }
   if (world.convoy) events.push(...stepConvoy(world, events));
+  if (world.ships.some((v) => v.prize)) events.push(...stepPrizes(world));
   events.push(...wearAndTear(world, me, tel));
   events.push(...watchFor(world, tel));
   events.push(...updateOrders(world, me, crewEvents, tel));

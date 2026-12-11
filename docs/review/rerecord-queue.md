@@ -158,6 +158,21 @@ pumps, so many or from a station named, or secure them and send the men back"), 
 read from the words by decide.ts. The model: a kind `pumps` with `men`, `from` and `stop`. Listed in
 `WAITING_FOR_RERECORD` in `test/command/coverage.test.ts` until the run.
 
+### Signals to the prizes (signalling-prizes.md, PS6, 2026-12-11)
+
+Intent `{ kind: "signal-vessel"; to: string[] | "prizes"; steps: PrizeStep[] }`, an order on deck answered by
+the signal midshipman (`prizeSignalAnswer` in `src/cli/deck.ts`, `signalPrizes` in `src/orders/prizes.ts`).
+`PrizeStep` is one of `heave-to`, `close`, `follow`, `course` (heading, miles; three if left out), `port`
+(Plymouth, Falmouth, Portsmouth; Plymouth if left out), `keep-from` (a vessel or "us"; miles, one if left
+out) and `annul`. The lexicon reads the plain phrasings (fixture groups `prizes-port` to `prizes-annul`;
+the fixture's context has only the hoy, so it stands for a prize). Jev: a verb `signal_prizes` ("make a
+flag signal to one of our prizes, or to all of them: heave to, close, follow, steer a course for so many
+miles, make for a port, keep a distance from a vessel, or annul the last signal"), its addressee and steps
+read from the words by decide.ts with the lexicon's `readPrizeStep`. The model: a kind `signal-prizes` with
+`to` and `steps`. Many phrasings will reach the paid tiers: "send the Marie-Jeanne home", "tell the prize
+master to clear off two miles", "have the prizes shape a course for Plymouth". Listed in
+`WAITING_FOR_RERECORD` until the run.
+
 ## Done
 
 (none yet)

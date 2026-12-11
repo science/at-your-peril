@@ -1,7 +1,7 @@
 # Signalling the prizes, and signals to more ships
 
-**Status:** a plan, revised with the user's answers (2026-12-11, "The user's answers" below); for the
-user's go-ahead. Nothing in it is built. The research is `docs/references/prize-signals.md`.
+**Status:** approved (the user's go-ahead, 2026-12-11, overnight), with every question answered (below).
+Built 2026-12-11 (PS1 to PS7): "As built" at the end says what differs. The research is `docs/references/prize-signals.md`.
 
 ## The user's direction (2026-12-11)
 
@@ -51,8 +51,9 @@ user's go-ahead. Nothing in it is built. The research is `docs/references/prize-
 ### PS1. The prize master's orders
 
 - When a prize crew goes aboard, the prize master carries the **standing orders for a prize**, the same in
-  every prize unless the captain changes them: lie to by the captor; the list of signals (PS2) and what
-  each means; the port to make for if sent in; his answer, the British jack at the main.
+  every prize: **keep two miles from the enemy** (the user, 2026-12-11), bearing away from the nearest
+  armed enemy when nearer and lying to when clear; the list of signals (PS2) and what each means; the port
+  to make for if sent in; his answer, the British jack at the main.
 - **The captain may give orders to the prize master** as he goes ("tell Mr Lisle to make for Plymouth
   when he has her", "orders for the prize: keep company"), heard while the boat is alongside the ship or
   by hail. Otherwise the standing orders hold.
@@ -160,29 +161,54 @@ signals topic and the player guide's first-command page tell the player what the
 - Popham's code (from 1803: words and free text), for later levels.
 - Prizes signalling first ("I want a boat", distress) beyond the answer.
 
-## Questions for the user
-
-Two are still open (the user's answers to the rest are below):
-1. **Orders to the prize master.** Proposed: standing orders by default, and the captain may change them
-   while the boat is alongside or within hail ("tell Mr Lisle to make for Plymouth"). Wanted now, or the
-   standing orders alone at first?
-2. **More ships.** Proposed: build the general signal now, with the cutter's and the prizes' lists, and
-   the full 1796 book for consorts when a level has a King's ship in company. Agreed?
-
 ## The user's answers (2026-12-11)
 
 1. **Distance:** yes, the number after a course is agreed in her orders to mean miles; with none given,
    three miles.
 2. **Ports:** as proposed; the prizes make port without recapture for the game's purposes. Recapture goes on
    the roadmap as later realism, far down the road.
-3. **Orders to the prize master:** not answered; the proposal stands (standing orders by default, changed
-   while the boat is alongside or within hail).
+3. **Orders to the prize master:** the standing orders are to keep two miles from the enemy once she is
+   taken (the user, 2026-12-11). Changing them by hail is not asked for; the signals change them.
 4. **Pendants:** yes; the name becomes the agreed pendant automatically, out of the captain's sight.
-5. **More ships:** not answered; the proposal stands (the general signal now, the cutter's and the prizes'
-   lists; consorts with the full book later).
+5. **More ships:** agreed: the general signal now, the cutter's and the prizes' lists; consorts with the full
+   book when a level has a King's ship in company.
 6. **Five men:** too harsh. The merchants of this era were rigged to need few hands, and these have a crew
    of about five themselves; a prize crew sails her as her own crew did.
 7. **The signals** (the user's list): close me, heave to, follow me, sail course and distance (three miles
    if not given), sail to port (a default port), keep distance from a vessel, friend or enemy (one mile if
    not given). Written into PS2.
+
+## As built (2026-12-11)
+
+- **The prize master** is `Vessel.prize` (`PrizeMaster`, `src/orders/prizes.ts`), given by `takePrize` when the
+  convoy's `PrizeBoarded` makes a vessel taken: the next pendant, standing orders, an empty queue. Absent on
+  every other vessel, so games with no prize are unchanged (golden).
+- **Duties** (`PrizeDuty`): `standing` (keep `STANDING_MILES`, 2, from the nearest armed enemy: not ours, not a
+  prize, not a boat, armed, not beaten, not struck or taken), `heave-to` (bare poles, as the convoy's merchants
+  lie to), `close` (the master's keep-station "close" to 1½ cables), `follow` (keep-station astern, 2 cables),
+  `course` (her sail plan and the heading, the miles measured from where she began; then the queue, or heave
+  to), `port` (the heading in `PORTS`, from the western Channel: Plymouth 355°, Falmouth 330°, Portsmouth 045°,
+  ESTIMATES; sent in at `SENT_IN`, 6 miles from the sloop, `PrizeSentIn`), `keep-from` (bear away by the
+  master's keep-station "separate" to the miles and a tenth, lie to when clear). Each is carried out by
+  `issueOrder`, as the convoy orders its merchants; the master looks every 10 s.
+- **The signal** is a hoist of kind `prize` on our ship (`signalPrizes`), its `to` (vessel ids) and `steps`
+  kept on the hoist. The flags (`prizeFlags`): `pendant-1` to `pendant-6`, or `rendezvous` for all; numerals
+  for 92, 102, 88, 87, 76 and 120 (the private "keep distance"); `compass-n/e/s/w` quarter flags; the miles
+  and `number-pendant`; `annul`. The quarter flag stands for the 32 points' pendants, which are not drawn.
+  A new signal to a prize hauls down one still flying to her.
+- **Read** by each prize master as the cutter reads hers: noticed within reach of his glass (`inSight`), read
+  5 to 20 and 10 to 30 s later by her own dice if `legible`; answered by a hoist of the `jack`
+  (`PrizeAnswers`) and obeyed. Unread (or unseen, too far) after `UNANSWERED`, 90 s, the signal midshipman
+  says why once (`PrizeSignalUnread`). Our hoist comes down 20 s after the last answer, the answers with it.
+- **The order** is the deck intent `signal-vessel` (`to`: ids or "prizes"; `steps`), read by the lexicon
+  (`readSignalVessel`, `readPrizeStep` in `src/command/deck-lexicon.ts`); a whole line that is one such signal
+  is not split at "then" (`wholeSignalToVessel`). The addressee guard passes it only to our prizes. Answered by
+  the signal midshipman (`prizeSignalAnswer`, `src/cli/deck.ts`), who names what he hoists and the nearest
+  point. Jev's verb and the model's kind are queued (`WAITING_FOR_RERECORD`).
+- **Shown:** the frame's `prize` (pendant and orders in words, `prizeWords`), drawn under her in the god view;
+  `status` counts prizes sent in; the help topic `prize-signals`; the guide's "Signalling the prizes".
+- **Differs from the plan:** PS5's general signal is the hoist's `to` and `steps` fields with a kind for the
+  prizes, not yet a list of what each vessel can read; the cutter keeps its own hoist kinds. Folding the
+  cutter's signals onto it is left for the first consort. Orders to the prize master by hail are not built
+  (the user's answer: the standing orders and the signals).
 

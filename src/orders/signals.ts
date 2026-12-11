@@ -14,6 +14,7 @@
  *
  * Who looks, and when, is the lookout's and the signal midshipman's affair (midshipman.ts).
  */
+import type { PrizeStep } from "./prizes.ts";
 import { clearEquivalent, vesselTarget } from "./clarity.ts";
 import { boatOfficerOf } from "./boat-officer.ts";
 import { norm180 } from "../core/angles.ts";
@@ -24,7 +25,11 @@ import { rngOf, type Vessel, type World } from "./world.ts";
 
 export type FlagId =
   | "n0" | "n1" | "n2" | "n3" | "n4" | "n5" | "n6" | "n7" | "n8" | "n9"
-  | "substitute" | "preparative" | "answering" | "interrogative" | "annul" | "cutter-pendant" | "weft";
+  | "substitute" | "preparative" | "answering" | "interrogative" | "annul" | "cutter-pendant" | "weft"
+  // For the prizes (signalling-prizes.md, PS2): their pendants, the Rendezvous flag (all prizes), the compass
+  // quarter flags, the "number only" pendant, and the British jack a prize answers with.
+  | "pendant-1" | "pendant-2" | "pendant-3" | "pendant-4" | "pendant-5" | "pendant-6"
+  | "rendezvous" | "compass-n" | "compass-e" | "compass-s" | "compass-w" | "number-pendant" | "jack";
 
 /** A flag as the god view draws it: its colours, and how they are laid out. */
 export interface FlagDesign {
@@ -55,6 +60,19 @@ export const FLAGS: Record<FlagId, FlagDesign> = {
   annul: { name: "the annul", colors: ["white", "red"], pattern: "border" },
   "cutter-pendant": { name: "the cutter's pendant", colors: ["red"], pattern: "plain", pendant: true },
   weft: { name: "the weft", colors: ["red", "white", "blue"], pattern: "stopped" },
+  "pendant-1": { name: "pendant one", colors: ["red"], pattern: "plain", pendant: true },
+  "pendant-2": { name: "pendant two", colors: ["white", "blue"], pattern: "cross", pendant: true },
+  "pendant-3": { name: "pendant three", colors: ["blue", "white"], pattern: "vertical-stripe", pendant: true },
+  "pendant-4": { name: "pendant four", colors: ["yellow", "black"], pattern: "border", pendant: true },
+  "pendant-5": { name: "pendant five", colors: ["red", "white"], pattern: "quartered", pendant: true },
+  "pendant-6": { name: "pendant six", colors: ["white", "blue"], pattern: "diagonal", pendant: true },
+  rendezvous: { name: "the Rendezvous flag", colors: ["yellow", "red"], pattern: "diagonal" },
+  "compass-n": { name: "the north quarter flag", colors: ["blue", "white"], pattern: "quartered" },
+  "compass-e": { name: "the east quarter flag", colors: ["red", "yellow"], pattern: "quartered" },
+  "compass-s": { name: "the south quarter flag", colors: ["white", "red"], pattern: "quartered" },
+  "compass-w": { name: "the west quarter flag", colors: ["yellow", "blue"], pattern: "quartered" },
+  "number-pendant": { name: "the number pendant", colors: ["white", "red"], pattern: "horizontal-stripes", pendant: true },
+  jack: { name: "the jack", colors: ["blue", "red", "white"], pattern: "saltire" },
 };
 
 /** What a numbered signal means. */
@@ -129,7 +147,7 @@ export function numberOf(flags: readonly FlagId[]): number | null {
 /** Where a hoist flies: a boat's one masthead; in a ship, signals at the main and the answer at the mizzen, never read as one. */
 export type HoistPlace = "masthead" | "main-topgallant" | "mizzen-topgallant";
 /** "private": an escort's private signal, the secret recognition signal of the day; "muddle": our flags run up to gain time against it (the-private-signal.md). */
-export type HoistKind = "signal" | "answer" | "recall" | "interrogative" | "possess" | "private" | "muddle";
+export type HoistKind = "signal" | "answer" | "recall" | "interrogative" | "possess" | "private" | "muddle" | "prize";
 
 export interface Hoist {
   /** Its number among this vessel's hoists, from 1. */
@@ -157,6 +175,9 @@ export interface Hoist {
   indicated?: string;
   /** A ruse: the halyard fouled, the hoist jammed half-way (the-private-signal.md). */
   fouled?: boolean;
+  /** A signal to prizes (signalling-prizes.md): the vessels addressed, and what it tells them. */
+  to?: string[];
+  steps?: PrizeStep[];
 }
 
 /** Seconds to bend on and send up: a signal in a ship and in a boat, and a pendant alone (signals.md, section 8). */
@@ -247,8 +268,9 @@ export function hoistsFlying(v: Vessel, t: number): Hoist[] {
  * `dice`'s: what our ship hoists on a boat's account (her recall, the answer to her signal) is drawn from the
  * boat's dice, so that sending a boat away leaves the ship's own chance, and the weather's, as it was.
  */
-export function makeHoist(world: World, v: Vessel, what: { kind: HoistKind; number?: number; preparative?: boolean; answers?: Hoist; dice?: Vessel; repeat?: boolean; indicated?: string }): Hoist {
-  const flags: FlagId[] = what.kind === "answer" ? ["answering"]
+export function makeHoist(world: World, v: Vessel, what: { kind: HoistKind; number?: number; preparative?: boolean; answers?: Hoist; dice?: Vessel; repeat?: boolean; indicated?: string; flags?: FlagId[]; to?: string[]; steps?: PrizeStep[] }): Hoist {
+  const flags: FlagId[] = what.flags ? what.flags
+    : what.kind === "answer" ? ["answering"]
     : what.kind === "recall" ? ["cutter-pendant", "weft"]
     : what.kind === "possess" ? ["cutter-pendant", "n8", "n0"]
     : what.kind === "interrogative" ? ["interrogative"]
@@ -262,6 +284,8 @@ export function makeHoist(world: World, v: Vessel, what: { kind: HoistKind; numb
     ordered: world.t, up: world.t + Math.round(rngOf(world, what.dice ?? v).range(least, most)),
     ...(what.number !== undefined ? { number: what.number } : {}),
     ...(what.answers ? { answers: { vessel: what.answers.vessel, serial: what.answers.serial } } : {}),
+    ...(what.to ? { to: what.to } : {}),
+    ...(what.steps ? { steps: what.steps } : {}),
     ...(what.repeat ? { repeat: true as const } : {}),
     ...(what.indicated ? { indicated: what.indicated } : {}),
   };
