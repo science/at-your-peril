@@ -64,6 +64,7 @@ import type { GameEvent, Order, OrderSpec } from "./types.ts";
 import { issueSteps } from "./orders.ts";
 import { conOf, handsChanged } from "./con.ts";
 import { createOfficers, stepOfficers, type Officers } from "./officers.ts";
+import { keepBalance } from "./balance.ts";
 import { closestApproaches, type Approach } from "./reckoning.ts";
 
 export type { GameEvent, Order } from "./types.ts";
@@ -386,6 +387,7 @@ export function stepWorld(world: World): GameEvent[] {
   if (me.officer?.kind === "captain") command(world, me, env);
   // Holding a speed of our own: the sail he may carry for it, as the wind and the course stand now.
   if (me.crew.speed && Math.floor(world.t / STATION_LIMITS_EVERY) !== Math.floor((world.t - DT) / STATION_LIMITS_EVERY)) me.crew.speed.limits = stationLimits(world, me);
+  const balanced = keepBalance(world, me, env);
   const crewEvents = stepCrew(me.crew, me.ship, env, DT, world.rng, me.cls);
   const prev = { x: me.ship.x, y: me.ship.y, heading: me.ship.heading };
   const tel = stepShip(me.ship, me.cls, env, DT, world.rng);
@@ -398,6 +400,7 @@ export function stepWorld(world: World): GameEvent[] {
     followCourse(world, v);
     if (v.officer?.kind === "captain") keepWatch(world, v);
     hailed.push(...command(world, v, env));
+    keepBalance(world, v, env);
     const crew = stepCrew(v.crew, v.ship, env, DT, rngOf(world, v), v.cls);
     v.tel = stepShip(v.ship, v.cls, env, DT, rngOf(world, v));
     return { v, crew, tel: v.tel };
@@ -411,7 +414,7 @@ export function stepWorld(world: World): GameEvent[] {
   stepSignals(world);
   const signalled = stepMidshipman(world);
 
-  const events: GameEvent[] = crewEvents.map((e) => stationNamed(me, fromCrew(t, e)));
+  const events: GameEvent[] = [...balanced.map((e) => ({ ...e, t })), ...crewEvents.map((e) => stationNamed(me, fromCrew(t, e)))];
   if (world.cabin) events.push(...stepCabin(world));
   if (world.objects.length || others.length) events.push(...meantTouches(world, contactEvents(world, prev)));
   // What each ship knows of what she sees (known.ts), kept with the watch's sightings; our ship reports it.
@@ -757,7 +760,7 @@ const SQUARE_GROUPS = ["fore", "main", "mizzen"] as const;
  * under the master's pilotage, the start crossed, the station taken. Normal auto-pause lets these
  * pass; aggressive auto-pause stops for them as for anything else.
  */
-const ROUTINE_EVENTS = new Set(["SailPlanSet", "ManoeuvreCompleted", "MarkRounded", "GatePassed", "StartCrossed", "StationTaken", "SailShifted", "ClearedForAction", "GunsCastLoose", "GunsRunOut", "GunsSecured", "GunsLoaded", "ShotsFired", "ShotStruck", "BroadsideFell", "CourseMatched", "VesselJudged", "GrapnelThrown", "AlongsidePhase", "SailForSpeed", "SignalSeen", "RecallAnswered"]);
+const ROUTINE_EVENTS = new Set(["SailPlanSet", "ManoeuvreCompleted", "MarkRounded", "GatePassed", "StartCrossed", "StationTaken", "SailShifted", "ClearedForAction", "GunsCastLoose", "GunsRunOut", "GunsSecured", "GunsLoaded", "ShotsFired", "ShotStruck", "BroadsideFell", "CourseMatched", "VesselJudged", "GrapnelThrown", "AlongsidePhase", "SailForSpeed", "SignalSeen", "RecallAnswered", "SailBalanced", "BalanceRestored"]);
 /**
  * Orders that end in a settled state the ship simply keeps: sail set, a course steadied on, a tack
  * or wear done, hove to. Orders with an objective (a mark, a distance, the course) end in a decision,

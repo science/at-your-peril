@@ -22,7 +22,8 @@ import { createHelm, desiredHeading, setHelmOrder, steer, type HelmOrder, type H
 import { stepUnderWay, type UnderWayTask } from "./under-way.ts";
 import { goAbout, startBoxOff, startHeaveTo, startTack, startWear, stepManoeuvre, type ManoeuvreState } from "./manoeuvres.ts";
 import { stepRoute, windward, type RouteTask } from "./pilot.ts";
-import { createSailHandling, orderSailPlan, stepSailHandling, type SailHandling } from "./sail-handling.ts";
+import { createSailHandling, orderSailPlan, orderSailWork, presetTarget, stepSailHandling, type SailHandling } from "./sail-handling.ts";
+import { heldIn, type BalanceState } from "./balance.ts";
 
 /** What the master knows of his ship's sailing to windward (from her polar). */
 export interface Weatherliness {
@@ -65,6 +66,8 @@ export interface CrewState {
   underWay: UnderWayTask | null;
   /** The helm order to take up once the manoeuvre in hand is done: an order on the other tack, gone about for (ticket T1). */
   then?: HelmOrder;
+  /** His watch on her balance once she is damaged aloft (crew/balance.ts); made the first time it is needed. */
+  balance?: BalanceState;
 }
 
 /**
@@ -135,8 +138,17 @@ const LARGE = 90;
 /** A wear comes to once the wind is forward of this (manoeuvres.ts, "gybe"): further off, the order's helm finishes it. */
 const COME_TO_MOST = 140;
 
+/** Make a named plan; a sail he holds in for balance (crew/balance.ts) is left as he has it. */
 export function makeSail(crew: CrewState, ship: ShipState, cls: ShipClass, preset: string, windKn: number): void {
-  orderSailPlan(crew.sails, ship, cls, preset, windKn);
+  const held = heldIn(crew.balance);
+  if (!held.size) return orderSailPlan(crew.sails, ship, cls, preset, windKn);
+  const target = presetTarget(cls, preset);
+  for (const [id, step] of held) {
+    const aim = target[id];
+    if (aim?.stage !== "set") continue;
+    target[id] = step.kind === "hand" ? { stage: "furled", reef: aim.reef } : step.kind === "brail" ? { stage: "gear", reef: aim.reef } : { stage: "set", reef: Math.max(aim.reef, step.reef!) };
+  }
+  orderSailWork(crew.sails, ship, cls, target, windKn, preset);
 }
 
 export function orderManoeuvre(crew: CrewState, ship: ShipState, env: Env, kind: ManoeuvreKind, atOnce = false): void {

@@ -300,6 +300,8 @@ function eventWords(e: GameEvent, world: World): string | null {
     case "SailSplit": return `The ${ours(world).cls.sails.find((x) => x.id === d.sail)?.name ?? "sail"} has split, sir!`;
     case "TakenAback": return "She's taken aback, sir!";
     case "SailShifted": return `${ROLE_NAMES[d.role as OfficerRole]}: ${shiftWords(d, world)}`;
+    case "SailBalanced": return balanceWords(d, world);
+    case "BalanceRestored": return `Setting the ${nameList(d.names as string[])} again, sir: she'll bear ${(d.names as string[]).length > 1 ? "them" : "it"} now.`;
     case "Inquiry": return `${ROLE_NAMES[d.role as OfficerRole]}: ${inquiryWords(d as unknown as Inquiry, world)}`;
     case "Remark": return `${ROLE_NAMES[d.role as OfficerRole]}: ${inquiryWords({ kind: d.kind as Inquiry["kind"], facts: d.facts as Record<string, string>, proposal: null }, world)}`;
     case "CloseQuarters": return `${cap(objectName(world, d.object))} close aboard, ${bearingWords(world, d.object)}, sir! Her course will touch it.`;
@@ -607,7 +609,7 @@ export const FINDING_NAMES: Record<FindingKind, string> = {
   "will-miss-stays": "a tack she will not stay through", "in-irons": "lying in irons",
   "way-on-for-boat": "too much way on for the boat", "hook-on-with-way": "hooking on with way on", "boat-waiting": "the boat waiting for our signal", "boat-coming-back": "the boat coming back, the ship not hove to",
   "aback-strain": "a mast that will not stand its sails aback", "nothing-aback": "nothing will lie aback with the wind aft",
-  stalled: "lying stalled", griping: "griping up", "cannot-lie": "a course she will not lie",
+  stalled: "lying stalled", griping: "griping up", "out-of-balance": "out of balance, damaged aloft", "cannot-lie": "a course she will not lie",
 };
 
 export { ROLE_NAMES };
@@ -677,6 +679,11 @@ function asks(p: OrderSpec | null | undefined, f: Record<string, string>, role: 
     case "tack": return q("Shall we go about");
     case "heave-to": return f.roundTo ? ["Shall I round to?", "Shall I round to?"] : q("Shall we heave to");
     case "shiver": return p.groups.length === 1 && p.groups[0] === "spanker" ? q("Shall I brail up the spanker") : q(`Shall I shiver ${p.name}`);
+    case "handle-sail": if (f.balance) {
+      const doing = doingWords(f.balance, f.name ?? "sail", f.foreAft === "yes"); // "hauling down the flying jib": asked as "Shall I haul down the flying jib"
+      return q(`Shall I ${doing.replace(/^(\w+)ing /, (_m, v: string) => `${BASE_VERB[v] ?? v} `)}`);
+    }
+      return q(`Shall we ${describeOrder(p)}`);
     case "under-way": {
       const tack = p.tack ?? f.tack;
       return q(f.how === "irons" && tack ? `Shall I box her off onto the ${tack} tack and get her under way` : "Shall I get her under way");
@@ -696,6 +703,9 @@ function asks(p: OrderSpec | null | undefined, f: Record<string, string>, role: 
     default: return q(`Shall we ${describeOrder(p)}`);
   }
 }
+
+/** "hauling" → "haul": the verbs of balanceDoing. */
+const BASE_VERB: Record<string, string> = { haul: "haul", hand: "hand", brail: "brail", tak: "take" };
 
 /** Who speaks of a finding: the course and objectives by ROLE_OF, the sail by the master. */
 const roleOf = (kind: string): OfficerRole => ROLE_OF[kind] ?? "master";
@@ -843,6 +853,8 @@ export function inquiryWords(q: Pick<Inquiry, "kind" | "facts"> & { proposal?: O
       return end(f.how === "irons" ? "She's in irons, sir, and won't answer her helm." : "She has no way on her, sir.");
     case "griping":
       return end("She's griping up, sir, and carries her helm hard a-weather.");
+    case "out-of-balance":
+      return end(f.helm === "lee" ? `She's carrying her helm a-lee${balanceCause(f.cause ? f.cause.split("|") : [])}, sir, and paying off.` : `She's griping up${balanceCause(f.cause ? f.cause.split("|") : [])}, sir, with her helm hard a-weather.`);
     case "cannot-lie":
       return `She'll not lie ${compassName(Number(f.course))}, sir: ${f.ahead === "yes" ? "the wind's dead ahead" : "that's inside the wind"}. Full and by on the ${f.tack} tack, ${compassName(Number(f.nearest))}, is as near as she'll go. Shall I keep her so, sir?`;
     case "aback-strain":
@@ -884,6 +896,37 @@ export function inquiryQuestion(q: Pick<Inquiry, "kind" | "facts" | "role"> & { 
 }
 
 /** The master reports a shift of sail made under the standing order. */
+/** "the boom mainsail", "the jib and flying jib", "the fore course, main course and boom mainsail". */
+function nameList(names: string[]): string {
+  return names.length <= 1 ? (names[0] ?? "sail") : `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`;
+}
+
+/** ", with the boom mainsail gone": what put her out of balance, if any sail is gone. */
+function balanceCause(cause: unknown): string {
+  const names = (cause as string[] | undefined) ?? [];
+  return names.length ? ` with the ${nameList(names)} gone` : "";
+}
+
+/** What he does to a sail for her balance, as he says it: a head sail hauled down, a square sail handed. */
+export function balanceDoing(kind: string, sailId: string, name: string, world: World, v = ours(world)): string {
+  return doingWords(kind, name, v.cls.sails.find((x) => x.id === sailId)?.kind === "fore-aft");
+}
+
+/** The same, from the step's kind and the sail's name and rig: "hauling down the jib", "brailing up the boom mainsail". */
+function doingWords(kind: string, name: string, foreAft: boolean): string {
+  if (kind === "brail") return `brailing up the ${name}`;
+  if (kind === "reef") return `taking a reef in the ${name}`;
+  return foreAft ? `hauling down the ${name}` : `handing the ${name}`;
+}
+
+/** The master balancing her (balance-and-spares.md, B3): what she was doing, and what he has done for it. */
+function balanceWords(d: Record<string, unknown>, world: World): string {
+  const why = balanceCause(d.cause);
+  const doing = balanceDoing(String(d.kind), String(d.sail), String(d.name), world);
+  if (d.side === "fore") return `She's carrying a deal of lee helm${why}, sir, and will not keep her course: I'm ${doing}.`;
+  return d.kind === "brail" ? `She's griping up${why}, sir: I'm ${doing}.` : `She carries a deal of weather helm${why}, sir: I'm ${doing}.`;
+}
+
 function shiftWords(d: Record<string, unknown>, world: World): string {
   const from = d.from as string | null, to = String(d.to), pos = d.pointOfSail as PointOfSail;
   const had = from !== null && studdingIn(world, from), will = studdingIn(world, to);

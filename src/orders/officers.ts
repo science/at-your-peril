@@ -14,6 +14,8 @@
  * and his judgement of sail is the master's (judgement.ts). Later, each officer's attributes will
  * lower this in specific places (the crew RPG, roadmap.md).
  */
+import { causeOf } from "./balance.ts";
+import { damageAloft } from "../crew/balance.ts";
 import { boatOfficerOf, HAIL, TOO_MUCH_WAY } from "./boat-officer.ts";
 import { boatName } from "./boats.ts";
 import { inSight } from "./signals.ts";
@@ -855,6 +857,15 @@ function handlingChecks(world: World): Seen[] {
     const how = irons ? "irons" : "still";
     return [noticed("stalled", { grace: STALLED_GRACE, facts: { how, tack }, proposal: { kind: "under-way", tack } })];
   }
+  // Damaged aloft, the master's watch on her balance has a step he would take (balance-and-spares.md, B3).
+  const step = con.sails === "captain" ? crew.balance?.pending : null;
+  if (step) {
+    const spec = v.cls.sails.find((x) => x.id === step.sail);
+    const facts = { helm: step.side === "fore" ? "lee" : "weather", cause: causeOf(v.cls, ship, step.side).join("|"), balance: step.kind, name: step.label, foreAft: spec?.kind === "fore-aft" ? "yes" : "no" };
+    const work = step.kind === "hand" ? "furl" : step.kind === "reef" ? "reef" : "clew-up";
+    return [noticed("out-of-balance", { grace: GRIPING_GRACE, facts, proposal: { kind: "handle-sail", work, sails: [step.sail], name: `the ${step.label}` } })];
+  }
+  if (crew.balance && damageAloft(ship)) return []; // damaged, his watch on her balance speaks for her helm
   // Griping: close-hauled with the sails the captain's, the spanker drawing, and her helm hard a-weather.
   const spanker = v.cls.sails.find((s) => s.id === "spanker");
   const drawing = spanker && isSet(ship.sails.spanker!) && ship.trim.spanker.mode === "auto";

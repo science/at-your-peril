@@ -125,6 +125,9 @@ export const FINDINGS = {
   // The master's (U4): a course the captain orders inside the closest she will lie, asked when it is given.
   "cannot-lie": { role: "master", nature: "harm", about: "handling", closedBy: "cause" },
   griping: { role: "master", nature: "harm", about: "handling", closedBy: "cause" },
+  // The master's (balance-and-spares.md, B3): damaged aloft, with the sails the captain's, she carries her
+  // helm hard one way, and he asks to take in a sail on the side that overpowers her, one at a time.
+  "out-of-balance": { role: "master", nature: "harm", about: "handling", closedBy: "cause" },
   "hook-on-with-way": { role: "first-lieutenant", nature: "harm", about: "boats", closedBy: "cause" },
 } as const satisfies Record<string, FindingSpec>;
 
