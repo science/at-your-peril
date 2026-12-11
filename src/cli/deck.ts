@@ -7,6 +7,7 @@
  */
 import { bearingTo } from "../core/relative.ts";
 import { orderRepair, repairAnswer, repairWords } from "../orders/repairs.ts";
+import { orderWreck } from "../orders/wreck.ts";
 import { POINT, norm360 } from "../core/angles.ts";
 import { COURSE_MILES, DEFAULT_PORT, KEEP_MILES, signalPrizes, type PrizeStep } from "../orders/prizes.ts";
 import { enforce } from "../orders/rulings.ts";
@@ -534,6 +535,7 @@ function deckAnswer(world: World, order: DeckIntent): string[] {
   if (order.kind === "chasers") return [chasersAnswer(world, order.port)];
   if (order.kind === "gun") return [signalGunAnswer(world, order.to)];
   if (order.kind === "repair") return repairDeckAnswer(world, order);
+  if (order.kind === "wreck") return [wreckAnswer(world, order.how)];
   if (order.kind === "tow") return [towAnswer(world, order.what === "take" ? order.vessel : null)];
   if (order.kind === "pumps") {
     const me = ours(world);
@@ -558,6 +560,16 @@ function repairDeckAnswer(world: World, order: Extract<DeckIntent, { kind: "repa
   // Nothing to fother: the carpenter says how the holes stand.
   if (!r.ok && r.why === "nothing") return repairAnswer(world, { what: "holes" });
   return [repairWords(r, order)];
+}
+
+/** "Save the wreck", "cut away the wreck" (the-convoy-orders.md, 12): the first lieutenant, for the boatswain. */
+function wreckAnswer(world: World, how: "save" | "cut"): string {
+  const r = orderWreck(world, ours(world), how);
+  enforce(world, ours(world));
+  if (!r.ok) return r.why === "no wreck" ? "There's no wreck over the side, sir." : "There's nobody left to take, sir.";
+  const mins = Math.max(1, Math.round(r.seconds / 60));
+  if (r.how === "save") return `Save the wreck, aye aye, sir: the boatswain will get the spars and sails aboard. It'll be ${mins >= 60 ? `${mins === 60 ? "an hour" : "an hour and a half"}` : `${mins} minutes`}, and it drags alongside the while.`;
+  return `${countWords(r.men).charAt(0).toUpperCase()}${countWords(r.men).slice(1)} more hands to the wreck, aye aye, sir: it'll be cut away in ${mins === 1 ? "a minute" : `${mins} minutes`}.`;
 }
 
 /** "Fire a gun to leeward" (the-convoy-orders.md, 6): the first lieutenant has the gunner see to it. */

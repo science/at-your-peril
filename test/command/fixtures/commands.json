@@ -5376,6 +5376,50 @@
       ],
       "jev": [],
       "model": []
+    },
+    {
+      "id": "wreck-save",
+      "section": "deck",
+      "status": "active",
+      "canonical": "save the wreck",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "wreck",
+          "how": "save"
+        }
+      },
+      "lexicon": [
+        "save the wreck",
+        "get the spars aboard",
+        "get the wreck aboard",
+        "save the spars and sails",
+        "save what we can from the wreck"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "wreck-cut",
+      "section": "deck",
+      "status": "active",
+      "canonical": "cut away the wreck",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "wreck",
+          "how": "cut"
+        }
+      },
+      "lexicon": [
+        "cut away the wreck",
+        "cut the wreck away",
+        "clear away the wreck",
+        "cut the wreck adrift",
+        "more hands to the wreck"
+      ],
+      "jev": [],
+      "model": []
     }
   ]
 }

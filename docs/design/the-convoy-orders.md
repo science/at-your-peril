@@ -252,6 +252,15 @@ Added by the user (2026-12-11; `the-wreck.md`), with the repairs:
 - The default stays: cut away at once, unasked, in action and out of it. Both orders are queued for the
   paid re-record.
 
+**Step 12, as built (2026-12-11).** `orderWreck` in `src/orders/wreck.ts`, intent `wreck` (`how`: save or
+cut), queued for the re-record. Saving: an hour for a topmast's wreck, an hour and a half for a lower mast's
+or the bowsprit's (`SAVE_S`, ESTIMATES), dragging the while; then its sails go to the sail room as spares
+(`ShipState.locker`) and its sections to `Vessel.spars` (for a jury rig to come). Cutting away with more
+hands: as many again (twelve), the time left shortened in proportion; it ends a saving. Pounding (12b): in a
+sea of two metres or more, a wreck alongside stoves a plank by the waterline every four minutes (`POUND_S`;
+a hole of 0.2 m at 0.3 m below, which the carpenter can reach), told by the carpenter. The default, cut away
+at once unasked, is unchanged.
+
 ## Work breakdown
 
 Each step built test-first and landed on its own, with help, guide and handoff entry:

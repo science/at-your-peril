@@ -661,6 +661,13 @@ keeper bench for any class (`./scripts/test.sh keeper --class albatross [--wind 
 - **Tests:** `test/cli/brig-close.test.ts`, `test/crew/brig-keeper.test.ts`, `test/orders/brig-match.test.ts`,
   `test/crew/brig-sails.test.ts`, `test/present/brig-words.test.ts`.
 
+### The convoy orders, step 12: the wreck saved or cut away (2026-12-11, convoy-orders worktree)
+
+- `src/orders/wreck.ts`: `orderWreck`, `SAVE_S`, `POUND_SEA`, `POUND_S`; `Wreck.saving`, `Wreck.pounded`;
+  `stepWrecks` pounds (a hole in `rulings.holes`, event `WreckPounding`) and saves (`WreckSaved`, sails to the
+  locker via `sparesOf`, sections to `Vessel.spars`). Intent `wreck` (`readWreck`; fixtures `wreck-save`,
+  `wreck-cut`; `wreckAnswer` in deck.ts). Tests: `test/orders/wreck-orders.test.ts`. Guide `gunnery.md`.
+
 ### The convoy orders, step 7: repairs by order (2026-12-11, convoy-orders worktree)
 
 - `src/orders/repairs.ts` (see the plan's "As built"); `Vessel.repairs` (`work`, `fished`, `last`);

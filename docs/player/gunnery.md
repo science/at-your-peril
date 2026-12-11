@@ -385,7 +385,13 @@ and how fast it was going, so that what you do decides the result.
     topmast or lower mast shot away goes over the side, as one carried away by the wind does: the
     wreck drags along her lee side, slows her, pulls her head toward it and masks the guns it lies
     across, until the boatswain's party has cut it away, five minutes for a topmast and ten for a
-    lower mast. The umpires' notional mast leaves no wreck.
+    lower mast. The umpires' notional mast leaves no wreck. "Cut away the wreck" sends as many hands
+    again, and it is clear in half the time left. "Save the wreck" (or "get the spars aboard") has the
+    boatswain's party get it alongside and aboard in place of cutting it away: an hour for a topmast,
+    an hour and a half for a lower mast or the bowsprit, the wreck dragging the while; then its spars
+    are on the booms and its sails in the sail room as spares. In a sea of two metres or more a wreck
+    left alongside pounds her side and stoves a plank by the waterline every four minutes, which the
+    carpenter plugs as he plugs a shot hole.
   - Each shot has its work. Round shot is the hull's. Chain and bar do a quarter as much to a mast
     and four times as much to rigging and sails. Grape and canister barely scratch a mast, cut
     rigging less often than chain, and hardly hole a sail; through her stern they sweep her deck.

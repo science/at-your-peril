@@ -155,6 +155,8 @@ export type DeckIntent =
    * mast section fished by a party of men. Nothing named: every repair.
    */
   | { kind: "repair"; what?: "holes" | "leak" | "rigging" | "sails" | "mast"; section?: string; men?: number; from?: "guns" | "trimmers" }
+  /** The wreck of a fallen mast (the-convoy-orders.md, 12): got aboard, or cut away with more hands. */
+  | { kind: "wreck"; how: "save" | "cut" }
   /** A gun fired with no shot to leeward (friendship) or to windward (a challenge) (the-convoy-orders.md, 6). */
   | { kind: "gun"; to: "leeward" | "windward" }
   /** Shift the chase guns to the bow or stern ports, or back to their broadside ports (chasers.md). */
@@ -177,7 +179,7 @@ export type DeckKind = DeckIntent["kind"];
 const DECK_SET: Record<DeckKind, true> = {
   quarters: true, guns: true, load: true, fire: true, aim: true, "cease-fire": true, grapple: true, "cast-off": true, boarders: true,
   hoist: true, boat: true, signal: true, "make-of": true, "trim-sail": true, colours: true, pumps: true, "signal-vessel": true,
-  bend: true, chasers: true, tow: true, gun: true, repair: true,
+  bend: true, chasers: true, tow: true, gun: true, repair: true, wreck: true,
 };
 export const DECK_KINDS: readonly DeckKind[] = Object.keys(DECK_SET) as DeckKind[];
 export const isDeckIntent = (i: Intent): i is DeckIntent => (DECK_KINDS as readonly string[]).includes(i.kind);

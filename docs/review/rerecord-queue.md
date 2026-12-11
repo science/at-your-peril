@@ -285,6 +285,16 @@ decide.ts from the noun (holes, leak, rigging, sails, a mast's name to `section`
 "fore-top") and a number of men to `men`. The model: a kind `repair` with the same fields. Listed in
 `WAITING_FOR_RERECORD` until the run.
 
+### The wreck saved or cut away (the-convoy-orders.md, 12, 2026-12-11)
+
+Intent `{ kind: "wreck"; how: "save" | "cut" }`, an order on deck answered by the first lieutenant
+(`wreckAnswer` in `src/cli/deck.ts`; `orderWreck` in `src/orders/wreck.ts`). The lexicon reads "save the
+wreck", "get the spars aboard", "save the spars and sails", "cut away the wreck", "cut the wreck adrift",
+"more hands to the wreck" (`readWreck`; fixture groups `wreck-save`, `wreck-cut`). Jev: a verb `wreck`
+("get the wreck of a fallen mast aboard, or cut it away"), `how` read by decide.ts from save/aboard/recover
+or cut/clear. The model: a kind `wreck` with a field `how` ("save", "cut"). Listed in
+`WAITING_FOR_RERECORD` until the run.
+
 ## Done
 
 (none yet)

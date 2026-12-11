@@ -1060,7 +1060,7 @@ her aboard": hailed to sail on, she is grappled and five men go across.
 Guns hold fire for a friend in the line (ours: boats, prizes; theirs: any French vessel). Officers
 report harm when they would know it, and of the enemy only what they see. Ask: damage
 report, how many men have we lost?, how many prizes? Sound the well; man the pumps; secure them.
-Repairs: fother the leak, fish the mainmast (twelve men, the hands to spare first), repair her.
+Repairs: fother the leak, fish the mainmast, repair her; save the wreck, or cut away the wreck.
 
 Under French colours, ordered to fire, the first lieutenant asks to hoist your own first: yes
 hoists them and fires; no fires under them, which is perfidy: the Admiral will supersede you.

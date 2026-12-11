@@ -23,7 +23,10 @@ import { mastStation } from "../ship/ship.ts";
 import type { MastId } from "../ship/types.ts";
 import { noticed } from "./findings.ts";
 import type { Seen } from "./officers.ts";
-import { drawParty, releaseParty } from "./parties.ts";
+import { drawParty, drawSurplus, partyMen, partyOf, releaseParty } from "./parties.ts";
+import { atQuarters } from "./quarters.ts";
+import { rulingsOf } from "./rulings.ts";
+import { sparesOf } from "../crew/bending.ts";
 import { isSet } from "../ship/ship.ts";
 import { ours, type GameEvent, type Vessel, type World } from "./world.ts";
 
@@ -42,6 +45,10 @@ export interface Wreck {
   clearAt: number;
   /** Whether her people have been told it is over the side. */
   told?: boolean;
+  /** Being got aboard by order, in place of cut away (the-convoy-orders.md, 12): `clearAt` is when it is aboard. */
+  saving?: true;
+  /** When it last stove a plank in a seaway (12b). */
+  pounded?: number;
 }
 
 /** The share of the lost canvas that drags as a plate in the water (ESTIMATE). */
@@ -53,6 +60,13 @@ const SPAR_AREA = 2;
 /** The men of the boatswain's party, and how long they take to cut away a topmast's wreck and a lower mast's (s): ESTIMATES. */
 export const CUT_MEN = 12;
 export const CUT_AWAY_S = { top: 300, lower: 600 } as const;
+/** Getting a topmast's wreck aboard, and a lower mast's or the bowsprit's (s; "an hour or more": ESTIMATES). */
+export const SAVE_S = { top: 3600, lower: 5400 } as const;
+/** In a seaway of this (m) or more, a wreck alongside stoves a plank near her waterline every POUND_S (s; ESTIMATES). */
+export const POUND_SEA = 2, POUND_S = 240;
+/** The hole it stoves: its height above the water (m) and its breadth (m; ESTIMATES). */
+const POUND_HOLE = { z: -0.3, d: 0.2 };
+
 /** How far forward of its mast a wreck lies across the ports (m): its tops and yards (ESTIMATE). */
 const FORE_OF_MAST = 3;
 /** Heel this far either way (deg) decides her lee side; nearer upright, the wind's side does. */
@@ -97,7 +111,7 @@ export function overTheSide(world: World, v: Vessel, sections: string[], real: b
   return wreck;
 }
 
-/** Each step: a wreck newly over the side is told; one whose time has come is cut away, and its party goes back. */
+/** Each step: a wreck newly over the side is told; one whose time has come is cut away (or got aboard), and its party goes back. */
 export function stepWrecks(world: World, v: Vessel): GameEvent[] {
   if (!v.wrecks?.length) return [];
   const out: GameEvent[] = [];
@@ -106,15 +120,69 @@ export function stepWrecks(world: World, v: Vessel): GameEvent[] {
       w.told = true;
       out.push({ t: world.t, type: "WreckOverSide", significance: 3, data: { vessel: v.id, mast: w.mast, section: w.sections[0], side: w.side } });
     }
+    // In a seaway the butt of the spar pounds her side (the-wreck.md; the-convoy-orders.md, 12b).
+    if (world.sea.waveHeight >= POUND_SEA && w.side !== "ahead" && world.t + 1e-9 >= (w.pounded ?? w.since) + POUND_S) {
+      w.pounded = world.t;
+      const r = rulingsOf(v);
+      r.real = true;
+      (r.holes ??= []).push({ z: POUND_HOLE.z, side: w.side, d: POUND_HOLE.d, at: world.t });
+      out.push({ t: world.t, type: "WreckPounding", significance: 2, data: { vessel: v.id, mast: w.mast, side: w.side } });
+    }
     if (world.t + 1e-9 < w.clearAt) continue;
     v.wrecks.splice(v.wrecks.indexOf(w), 1);
     v.ship.dragging = (v.ship.dragging ?? []).filter((d) => d.id !== w.id);
     if (!v.ship.dragging.length) delete v.ship.dragging;
     releaseParty(v, `wreck:${w.id}`);
+    if (w.saving) {
+      // Aboard: the spars on the booms, the sails that came with them in the sail room.
+      const sails = v.cls.sails.filter((s) => w.sections.includes(s.section));
+      for (const s of sails) (v.ship.locker ??= {})[s.id] = sparesOf(v.cls, v.ship, s.id) + 1;
+      (v.spars ??= []).push(...w.sections);
+      out.push({ t: world.t, type: "WreckSaved", significance: 1, data: { vessel: v.id, mast: w.mast, section: w.sections[0], sails: sails.map((s) => s.name) } });
+      continue;
+    }
     out.push({ t: world.t, type: "WreckCutAway", significance: 1, data: { vessel: v.id, mast: w.mast, side: w.side } });
   }
   if (!v.wrecks.length) delete v.wrecks;
   return out;
+}
+
+export type WreckOrder = { ok: true; how: "save" | "cut"; men: number; seconds: number } | { ok: false; why: "no wreck" | "no men" };
+
+/** A wreck's own time to cut away, or to get aboard. */
+function wreckSeconds(v: Vessel, w: Wreck, save: boolean): number {
+  const lower = w.mast !== "bowsprit" && (v.cls.sections.find((s) => s.id === w.sections[0])?.level ?? 1) === 0;
+  return save ? (lower || w.mast === "bowsprit" ? SAVE_S.lower : SAVE_S.top) : lower ? CUT_AWAY_S.lower : CUT_AWAY_S.top;
+}
+
+/**
+ * The captain's orders for the wreck (the-convoy-orders.md, 12): "save the wreck" has the boatswain's party
+ * get its spars and sails aboard in place of cutting it away (it drags the while); "cut away the wreck"
+ * sends as many hands again to cut it away the sooner, and ends any saving. The hands to spare first at
+ * quarters, then the sail trimmers; not at quarters, the watch.
+ */
+export function orderWreck(world: World, v: Vessel, how: "save" | "cut"): WreckOrder {
+  const wrecks = wrecksOf(v);
+  if (!wrecks.length) return { ok: false, why: "no wreck" };
+  let men = 0, seconds = 0;
+  for (const w of wrecks) {
+    const id = `wreck:${w.id}`;
+    if (how === "save") {
+      w.saving = true;
+      w.clearAt = world.t + wreckSeconds(v, w, true);
+    } else {
+      if (w.saving) { delete w.saving; w.clearAt = world.t + wreckSeconds(v, w, false); }
+      const had = Math.max(1, partyMen(partyOf(v, id)));
+      const spare = atQuarters(world, v) ? drawSurplus(world, v, id, CUT_MEN) : 0;
+      const rest = CUT_MEN - spare, more = rest > 0 ? drawParty(world, v, id, rest, atQuarters(world, v) ? "trimmers" : "watch") : null;
+      const got = spare + (more?.ok ? more.men : 0);
+      men += got;
+      w.clearAt = world.t + (w.clearAt - world.t) * had / (had + got);
+    }
+    seconds = Math.max(seconds, w.clearAt - world.t);
+  }
+  if (how === "cut" && !men) return { ok: false, why: "no men" };
+  return { ok: true, how, men, seconds };
 }
 
 /** Whether a wreck lies across the port of a gun of this side at this station (m forward of midships). */

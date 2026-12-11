@@ -415,6 +415,12 @@ function eventWords(e: GameEvent, world: World): string | null {
     case "PrizeSignalUnread": return `The ${d.name} has not answered our signal, sir: ${unreadWords({ ours: "yes", why: String(d.why ?? "too-far") })}.`;
     case "PrizeHoveTo": return `The ${d.name} has run her distance and hove to, sir.`;
     case "PrizeSentIn": return `Deck there! The ${d.name}'s hull down to the ${compassWords(Number(d.bearing))}, bound for ${d.port}.`;
+    case "WreckSaved": {
+      const sails = (d.sails as string[] | undefined) ?? [];
+      const kept = sails.length ? `, and the ${sails.length === 1 ? sails[0] : `${sails.slice(0, -1).join(", ")} and ${sails.at(-1)}`} in the sail room` : "";
+      return `The wreck's aboard, sir: the ${sectionName(String(d.section))} and its yards on the booms${kept}.`;
+    }
+    case "WreckPounding": return `The wreck's pounding her side, sir: it's stove a plank by the waterline. Cut it away, or it'll do it again.`;
     case "Fothered": return `The sail's fothered over the leak, sir: she's taking in a quarter of what she was. The men are back at their ${d.quarters ? "quarters" : "work"}.`;
     case "MastFished": return `The ${d.mast}'s fished, sir: she'll bear more than she did, though not what she was.`;
     case "PrizeGrapnels": return "Alongside her, sir: grapnels away!";

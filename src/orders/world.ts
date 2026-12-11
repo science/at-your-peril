@@ -214,6 +214,8 @@ export interface Vessel {
   events: GameEvent[];
   /** Repairs by order in hand, and the masts fished (repairs.ts, the-convoy-orders.md, 7): absent until the first. */
   repairs?: { work: RepairWork[]; fished?: string[]; last?: RepairResult };
+  /** Spars got aboard from a wreck (wreck.ts, the-convoy-orders.md, 12): the sections, for a jury rig to come. */
+  spars?: string[];
 }
 
 /** Our ship: the one the player commands, always the first in the world. */

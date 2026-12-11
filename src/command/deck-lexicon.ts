@@ -680,6 +680,16 @@ const MAST_OF: Record<string, string> = {
   "fore topmast": "fore-top", "main topmast": "main-top", "mizzen topmast": "mizzen-top", bowsprit: "bowsprit",
 };
 
+/** The wreck of a fallen mast (the-convoy-orders.md, 12): "save the wreck", "cut away the wreck". */
+const WRECK_SAVE = /^(?:save|recover|get in|haul in|get aboard|bring aboard|hoist in) (?:wreck|wreckage|spars|spars and sails|mast|topmast)(?: aboard| in)?$|^get (?:wreck|wreckage|spars|spars and sails) (?:aboard|in|on board)$|^save (?:what we can|spars and sails) from (?:wreck|wreckage)$/;
+const WRECK_CUT = /^(?:cut away|cut|clear away|clear) (?:wreck|wreckage)(?: away)?$|^cut (?:wreck|wreckage) (?:away|adrift|loose|free)$|^cut away$|^(?:more )?(?:hands|men) to (?:wreck|wreckage)$|^cut away (?:that|wreck) (?:wreck|at once)$/;
+
+function readWreck(said: string): DeckIntent | null {
+  if (WRECK_SAVE.test(said)) return { kind: "wreck", how: "save" };
+  if (WRECK_CUT.test(said)) return { kind: "wreck", how: "cut" };
+  return null;
+}
+
 function readRepair(said: string): DeckIntent | null {
   const fish = said.match(/^(?:fish|repair|secure|strengthen) (.+)$/);
   const section = fish ? MAST_OF[fish[1]!] : undefined;
@@ -715,6 +725,8 @@ export function readDeck(text: string, ctx: ParseContext): DeckIntent | null {
   if (tow) return tow;
   const gun = readGun(said);
   if (gun) return gun;
+  const wreck = readWreck(said);
+  if (wreck) return wreck;
   const repair = readRepair(said);
   if (repair) return repair;
   const bend = readSparesUp(said) ?? readBend(said);
