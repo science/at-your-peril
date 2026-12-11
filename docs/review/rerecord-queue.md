@@ -132,6 +132,14 @@ re-record: lines in the fixture whose words address another vessel ("signal the 
 readings are checked against the guard. The model's kind for taking possession (`take-possession`) and
 for the warning shot (`fire-warning`) are still to be added to `src/command/model.ts`.
 
+### "How many men have we lost?" (real damage, step 3, 2026-12-11)
+
+Intent `{ kind: "ask", about: "losses" }`, answered by `lossesAnswer` (`src/orders/damage.ts`): in action
+the first lieutenant's rough word, after it the surgeon's count. The lexicon reads the plain phrasings
+(fixture group `ask-losses`). Jev: a verb `ask_losses` ("ask how many of our own men are killed and
+wounded: 'what's our loss?', 'how many men down?', 'the butcher's bill?'"; not the enemy's). The model:
+a kind `ask-losses`.
+
 ## Done
 
 (none yet)

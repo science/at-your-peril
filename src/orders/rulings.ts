@@ -179,6 +179,11 @@ export interface Rulings {
   real?: boolean;
   /** Real damage: findings noted and not yet told (damage.ts). */
   found?: Finding[];
+  /** Real damage: the men struck killed and wounded (damage.ts), how many the surgeon has counted, and when harm last came. */
+  killed?: number;
+  wounded?: number;
+  counted?: number;
+  harmed?: number;
 }
 
 export function rulingsOf(v: Vessel): Rulings {

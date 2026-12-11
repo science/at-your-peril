@@ -8,7 +8,7 @@ import { describe, expect, it } from "vitest";
 import { createFirstCommand } from "../../src/exercise/first-command.ts";
 import { ALBATROSS } from "../../src/ship/classes/albatross.ts";
 import { APOLLO } from "../../src/ship/classes/apollo.ts";
-import { CARPENTER_S, findingsOf, gunInSight, MESSENGER_S, noteFindings, SEEN_S } from "../../src/orders/damage.ts";
+import { CARPENTER_S, casualtiesOf, findingsOf, gunInSight, KILLED_SHARE, lossesAnswer, MESSENGER_S, noteFindings, QUIET_S, roughWords, SEEN_S } from "../../src/orders/damage.ts";
 import { rulingsOf, stepRulings, type Ruling } from "../../src/orders/rulings.ts";
 import { ours, type World } from "../../src/orders/world.ts";
 import { describeEvent } from "../../src/present/text.ts";
@@ -62,7 +62,7 @@ describe("real damage: what is known, and when", () => {
     expect(of("gun")).toEqual([{ by: "first-lieutenant", after: SEEN_S }, { by: "deck-lieutenant", after: MESSENGER_S }]);
     expect(of("leak")).toEqual([{ by: "carpenter", after: CARPENTER_S }]);
     expect(of("mast")).toEqual([{ by: "carpenter", after: CARPENTER_S }, { by: "master", after: SEEN_S }]);
-    expect(of("men")).toEqual([]); // the surgeon's count, and the first lieutenant's word: step 3
+    expect(of("men")).toEqual([{ by: "first-lieutenant", after: SEEN_S }]); // his rough word (step 3)
   });
 
   it("real: told by the officers, each when due, and nothing by an umpire; the harm acts at once", () => {
@@ -103,3 +103,63 @@ describe("real damage: what is known, and when", () => {
     expect(tellOver(w, 11)).toEqual(["Umpire: Our fore topsail ruled shot away: the hands are letting fly its sheets."]);
   });
 });
+
+describe("real damage: the killed and the wounded (step 3)", () => {
+  it("each man struck is killed or wounded by her own dice, about a quarter killed (Blane's 1 to 3; the fleet returns' 26 per cent)", () => {
+    expect(KILLED_SHARE).toBeCloseTo(0.27);
+    const w = createFirstCommand(1);
+    for (let i = 0; i < 40; i++) noteFindings(w, ours(w), [ruling({ men: 5 })]);
+    const c = casualtiesOf(ours(w));
+    expect(c.killed + c.wounded).toBe(200);
+    expect(c.killed).toBeGreaterThan(35);
+    expect(c.killed).toBeLessThan(75);
+  });
+
+  it("the first lieutenant's rough word: a man or two is not told; several and a good many are", () => {
+    expect(roughWords(2)).toBeNull();
+    expect(roughWords(4)).toBe("Several men down at the guns, sir: the wounded are being carried below.");
+    expect(roughWords(9)).toBe("A good many men down, sir! The guns are short-handed: I'm making up the crews from the others.");
+    const w = createFirstCommand(1);
+    noteFindings(w, ours(w), [ruling({ men: 4 })]);
+    expect(tellOver(w, SEEN_S + 1)).toEqual(["First lieutenant: Several men down at the guns, sir: the wounded are being carried below."]);
+  });
+
+  it("the surgeon's count when the action is over: no harm for QUIET_S; once, and again only after more", () => {
+    const w = createFirstCommand(1);
+    noteFindings(w, ours(w), [ruling({ men: 2 })]);
+    const said = tellOver(w, QUIET_S + 1);
+    expect(said).toHaveLength(1);
+    expect(said[0]).toMatch(/^Surgeon: (?:\w+ killed, sir, and \w+ wounded|No man killed, sir, and \w+ wounded|\w+ killed, sir, and none wounded)\. The wounded are in the cockpit, and I am doing what I can for them\.$/);
+    expect(tellOver(w, QUIET_S)).toEqual([]);
+  });
+
+  it("asked how many men we have lost: in action, the first lieutenant's rough word; after it, the surgeon's count", () => {
+    const w = createFirstCommand(1);
+    expect(lossesAnswer(w)).toEqual(["First lieutenant: We've lost no men, sir."]);
+    noteFindings(w, ours(w), [ruling({ men: 5 })]);
+    expect(lossesAnswer(w)).toEqual(["First lieutenant: I can't give you a count in the thick of it, sir: several men down, by what I've seen. The surgeon will know when it's over."]);
+    w.t += QUIET_S;
+    const c = casualtiesOf(ours(w));
+    expect(lossesAnswer(w)[0]).toContain(`Surgeon: `);
+    expect(lossesAnswer(w)[0]).toContain(c.wounded === 0 ? "none wounded" : "wounded");
+  });
+
+  it("the letter to the admiral gives the sloop's loss", async () => {
+    const { firstCommandReport } = await import("../../src/exercise/first-command.ts");
+    const w = createFirstCommand(1);
+    w.convoy!.ended = "fog";
+    expect(firstCommandReport(w).join(" ")).toContain("I am happy to say the sloop sustained no loss in men.");
+    const r = casualtiesOf(ours(w));
+    r.killed = 2; r.wounded = 5;
+    expect(firstCommandReport(w).join(" ")).toContain("Our loss is two killed and five wounded.");
+  });
+});
+
+describe("asking the losses at the REPL (step 3)", () => {
+  it("'how many men have we lost?' is read by the lexicon and answered by the first lieutenant", async () => {
+    const { createSession, execute } = await import("../../src/cli/session.ts");
+    const s = createSession(createFirstCommand(1));
+    expect(execute(s, "how many men have we lost?")).toEqual(["First lieutenant: We've lost no men, sir."]);
+  });
+});
+

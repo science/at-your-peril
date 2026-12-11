@@ -3498,6 +3498,29 @@
       "model": []
     },
     {
+      "id": "ask-losses",
+      "section": "deck",
+      "status": "active",
+      "canonical": "how many men have we lost?",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "ask",
+          "about": "losses"
+        }
+      },
+      "lexicon": [
+        "how many men have we lost?",
+        "what is our loss?",
+        "what are the casualties?",
+        "how many killed and wounded?",
+        "what's the butcher's bill?",
+        "how many men down?"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
       "id": "aim-hull",
       "section": "deck",
       "status": "active",

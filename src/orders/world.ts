@@ -82,6 +82,8 @@ export interface World {
    * when an officer finds and reports it (docs/design/real-damage.md). Each level sets it.
    */
   damage?: "umpires" | "real";
+  /** Real damage: each ship's own dice for who of her men struck are killed (damage.ts), so the umpires' are not moved. */
+  casualtyDice?: Record<string, Rng>;
   /** A copy of the world sailed ahead for a forecast (reckoning.ts): other ships' commanders give no new orders in it. */
   forecast?: boolean;
   /** Each ship's umpire's own chance, by her id (orders/rulings.ts): seeded the first time he rules. */

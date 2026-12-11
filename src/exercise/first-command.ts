@@ -159,6 +159,10 @@ export function firstCommandReport(w: World): string[] {
   if (struck.length) p.push(`${listed(struck)} struck, but made off in the fog before ${struck.length === 1 ? "she" : "they"} could be taken possession of.`);
   if (escaped.length) p.push(`${listed(escaped)} escaped into the fog.`);
   if (!beaten.length && !taken.length) p.push("I regret that I was unable to bring any of them to action, or to take possession of any.");
+  // The sloop's loss, as the Gazette letters gave it (real-damage.md, step 3).
+  const us = ours(w).rulings, killed = us?.killed ?? 0, wounded = us?.wounded ?? 0;
+  const num = (n: number) => (n ? (NUMBER_WORDS[n] ?? String(n)) : "none");
+  p.push(killed + wounded ? `Our loss is ${num(killed)} killed and ${num(wounded)} wounded.` : "I am happy to say the sloop sustained no loss in men.");
   if (c.firedUnderFalseColours) p.push("I must also acquaint you that the sloop's guns were fired while French colours were flying.");
   p.push("I have the honour to be, Sir, your most obedient humble servant.");
   for (const x of p) lines.push(`  ${x}`);

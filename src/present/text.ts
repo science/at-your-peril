@@ -29,6 +29,7 @@ import { ROLE_OF } from "../orders/lieutenant.ts";
 import { ours } from "../orders/world.ts";
 import { relativeBearing } from "../core/relative.ts";
 import { eventSpeaker, ROLE_NAMES, spoken } from "./speaker.ts";
+import { roughWords, surgeonWords } from "../orders/damage.ts";
 
 /** The master, when a yard is ordered aback with the wind abaft the beam: what will not serve, and what would. */
 export const NOTHING_ABACK = "Nothing will lie aback with the wind abaft the beam, sir: to check her way we must shorten sail, or come to the wind.";
@@ -943,8 +944,10 @@ function rulingWords(d: Record<string, unknown>): string | null {
 
 /** Real damage, told by the officer whose matter it is (real-damage.md): each finding in his words. */
 function damageWords(d: Record<string, unknown>): string | null {
-  const items = (d.items as { what: string; sail?: string; away?: boolean; group?: string; mast?: string; gun?: string }[]) ?? [];
+  const items = (d.items as { what: string; sail?: string; away?: boolean; group?: string; mast?: string; gun?: string; men?: number; killed?: number; wounded?: number }[]) ?? [];
   const parts: string[] = [];
+  const count = items.find((f) => f.what === "casualties");
+  if (count) return surgeonWords(count.killed ?? 0, count.wounded ?? 0);
   const holed = items.filter((f) => f.what === "sail" && !f.away).length;
   for (const f of items) {
     switch (f.what) {
@@ -957,6 +960,7 @@ function damageWords(d: Record<string, unknown>): string | null {
       case "stay": parts.push(`The ${STAY_NAME(f.mast!)}'s cut, sir: my mates are knotting it.`); break;
       case "wheel": parts.push("The wheel's shot away, sir! Rigging the relieving tackles."); break;
       case "gun": parts.push(`${cap(gunName(f.gun!))} is dismounted, sir.`); break;
+      case "men": { const w = roughWords(f.men ?? 0); if (w) parts.push(w); break; }
       case "mast": parts.push(f.away ? `The ${f.mast}mast's shot away, sir!` : `The ${f.mast}mast is wounded, sir: a shot in it. She'll stand if we spare her.`); break;
     }
   }

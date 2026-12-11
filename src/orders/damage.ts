@@ -7,11 +7,13 @@
  *   captain's sight (the first lieutenant);
  * - a gun dismounted out of his sight: the lieutenant of that deck sends a messenger (MESSENGER_S);
  * - shot below the water and a mast wounded but standing: the carpenter, on his rounds (CARPENTER_S).
- * Men put out of action are the surgeon's count and the first lieutenant's word (step 3), not told here.
+ * Men put out of action (step 3) are each killed or wounded, by the ship's own dice; the first lieutenant
+ * gives a rough word when several go down, and the surgeon his count when the action is over.
  * The harm itself acts at once, whatever is known of it (rulings.ts `enforce`).
  */
 import type { ShipClass } from "../ship/types.ts";
-import type { GameEvent, Vessel, World } from "./world.ts";
+import { Rng } from "../core/rng.ts";
+import { seedFor, type GameEvent, type Vessel, type World } from "./world.ts";
 import type { Ruling, Rulings } from "./rulings.ts";
 
 /** Seen from the quarterdeck: told within this (s), a broadside's harm together. */
@@ -22,6 +24,14 @@ export const MESSENGER_S = 60;
 export const CARPENTER_S = 180;
 /** Findings for one officer coming due within this of the first are told with it (s). */
 const GATHER_S = 5;
+/** Of men struck, the share killed outright (Blane's 1 to 3, the fleet returns' 26 per cent: damage-reports.md, section 4). */
+export const KILLED_SHARE = 0.27;
+/** The action is over when no harm has come to her for this long (s; ESTIMATE): then the surgeon gives his count. */
+export const QUIET_S = 300;
+/** Men down in one broadside before the first lieutenant speaks of it (fewer go below unremarked; ESTIMATE). */
+const ROUGH_MEN = 3;
+/** "A good many" from this many (ESTIMATE). */
+const MANY_MEN = 8;
 
 /** The quarterdeck and forecastle reach this far (m) beyond their foremost and aftmost guns (ESTIMATE). */
 const CASTLE_PAD = 2;
@@ -56,7 +66,7 @@ export function gunInSight(cls: ShipClass, id: string): boolean {
 export type FindingBy = "master" | "boatswain" | "first-lieutenant" | "deck-lieutenant" | "carpenter";
 
 export interface Finding {
-  what: "sail" | "braces" | "stay" | "wheel" | "gun" | "leak" | "mast";
+  what: "sail" | "braces" | "stay" | "wheel" | "gun" | "leak" | "mast" | "men";
   by: FindingBy;
   /** How long after the harm it is told (s). */
   after: number;
@@ -67,11 +77,15 @@ export interface Finding {
   group?: string;
   mast?: string;
   gun?: string;
+  /** Men down: the first lieutenant's rough word is by how many. */
+  men?: number;
 }
 
 /** The findings of these rulings on a ship of this class, in order. */
 export function findingsOf(cls: ShipClass, rulings: readonly Ruling[]): Finding[] {
   const out: Finding[] = [];
+  const men = rulings.reduce((n, r) => n + r.men, 0);
+  if (men >= ROUGH_MEN) out.push({ what: "men", by: "first-lieutenant", after: SEEN_S, men });
   for (const r of rulings) {
     if (r.kind === "sail" && r.sail) out.push({ what: "sail", by: "master", after: SEEN_S, sail: r.sail, away: !!r.away });
     if (r.cut) out.push({ what: "braces", by: "boatswain", after: SEEN_S, group: r.cut });
@@ -88,8 +102,56 @@ export function findingsOf(cls: ShipClass, rulings: readonly Ruling[]): Finding[
 
 /** The rulings just made on her, noted as findings to be told. */
 export function noteFindings(world: World, v: Vessel, rulings: readonly Ruling[]): void {
-  const r = (v.rulings ??= { out: {}, dismounted: [], cut: [], leaks: 0, log: [], touched: { sails: [], sections: [] } }) as Rulings;
+  const r = casualtiesOf(v);
   for (const f of findingsOf(v.cls, rulings)) (r.found ??= []).push({ ...f, due: world.t + f.after });
+  // Each man struck killed or wounded, by her own dice, so that the umpires' are not moved.
+  const dice = ((world.casualtyDice ??= {})[v.id] ??= new Rng(seedFor(world.rng, `${v.id}:casualties`)));
+  for (const x of rulings) for (let i = 0; i < x.men; i++) {
+    if (dice.next() < KILLED_SHARE) r.killed = (r.killed ?? 0) + 1;
+    else r.wounded = (r.wounded ?? 0) + 1;
+  }
+  if (rulings.length) r.harmed = world.t;
+}
+
+/** Her rulings, begun if she has none: the killed and the wounded are kept there (`killed`, `wounded`, `counted`). */
+export function casualtiesOf(v: Vessel): Rulings & { killed: number; wounded: number } {
+  const r = (v.rulings ??= { out: {}, dismounted: [], cut: [], leaks: 0, log: [], touched: { sails: [], sections: [] } }) as Rulings;
+  r.killed ??= 0;
+  r.wounded ??= 0;
+  return r as Rulings & { killed: number; wounded: number };
+}
+
+/** The first lieutenant's rough word on men down in one broadside, or null for a man or two. */
+export function roughWords(men: number): string | null {
+  if (men < ROUGH_MEN) return null;
+  return men < MANY_MEN ? "Several men down at the guns, sir: the wounded are being carried below."
+    : "A good many men down, sir! The guns are short-handed: I'm making up the crews from the others.";
+}
+
+const NUMBERS = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"];
+const said = (n: number) => NUMBERS[n] ?? String(n);
+
+/** The surgeon's count: "Four killed, sir, and eleven wounded." */
+export function surgeonWords(killed: number, wounded: number): string {
+  const k = killed ? `${said(killed).charAt(0).toUpperCase()}${said(killed).slice(1)} killed, sir,` : "No man killed, sir,";
+  return `${k} and ${wounded ? `${said(wounded)} wounded` : "none wounded"}. The wounded are in the cockpit, and I am doing what I can for them.`;
+}
+
+/** Whether the action is over for her: harm came, and none for QUIET_S since. */
+const actionOver = (world: World, r: Rulings) => r.harmed !== undefined && world.t - r.harmed >= QUIET_S - 1e-9;
+
+/**
+ * "How many men have we lost?" In action, the first lieutenant's rough word (nobody counts the dead, who
+ * go over the side); after it, the surgeon's count. Speaker first, as the session prints it.
+ */
+export function lossesAnswer(world: World, v: Vessel = world.ships[0]!): string[] {
+  const r = casualtiesOf(v), men = r.killed + r.wounded;
+  if (!men) return ["First lieutenant: We've lost no men, sir."];
+  if (!actionOver(world, r)) {
+    const how = men < ROUGH_MEN ? "a man or two" : men < MANY_MEN ? "several men" : "a good many men";
+    return [`First lieutenant: I can't give you a count in the thick of it, sir: ${how} down, by what I've seen. The surgeon will know when it's over.`];
+  }
+  return [`Surgeon: ${surgeonWords(r.killed, r.wounded)}`];
 }
 
 /**
@@ -98,15 +160,22 @@ export function noteFindings(world: World, v: Vessel, rulings: readonly Ruling[]
  */
 export function tellFindings(world: World, v: Vessel): GameEvent[] {
   const r = v.rulings;
-  if (!r?.found?.length) return [];
+  if (!r) return [];
+  // The action over, the surgeon's count of the men struck since he last gave one.
+  const men = (r.killed ?? 0) + (r.wounded ?? 0);
+  const count: GameEvent[] = men > (r.counted ?? 0) && actionOver(world, r)
+    ? [{ t: world.t, type: "DamageReported", significance: 2, data: { on: v.id, name: v.ship.name, by: "surgeon", items: [{ what: "casualties", killed: r.killed, wounded: r.wounded }] } }]
+    : [];
+  if (count.length) r.counted = men;
+  if (!r.found?.length) return count;
   const firstDue = new Map<FindingBy, number>();
   for (const f of r.found) if (f.due! <= world.t + 1e-9 && !firstDue.has(f.by)) firstDue.set(f.by, f.due!);
-  if (!firstDue.size) return [];
-  const told: GameEvent[] = [];
+  if (!firstDue.size) return count;
+  const told: GameEvent[] = [...count];
   for (const [by, due] of firstDue) {
     const items: Finding[] = r.found.filter((f: Finding) => f.by === by && f.due! <= due + GATHER_S + 1e-9);
     r.found = r.found.filter((f: Finding) => !items.includes(f));
-    const heavy = items.some((f) => f.what === "wheel" || f.what === "gun" || (f.what === "mast" && f.away));
+    const heavy = items.some((f) => f.what === "wheel" || (f.what === "men" && (f.men ?? 0) >= MANY_MEN) || f.what === "gun" || (f.what === "mast" && f.away));
     told.push({ t: world.t, type: "DamageReported", significance: heavy ? 2 : 1, data: { on: v.id, name: v.ship.name, by, items: items.map(({ due: _d, after: _a, by: _b, ...rest }) => rest) } });
   }
   return told;

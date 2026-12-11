@@ -987,15 +987,15 @@ only once the way is off you; she then lies by her prize until you signal her to
   fire at the Vigilante as they bear      names the vessel the guns are laid on
   status                                  the colours, the prizes, the daylight left
 Guns hold fire for a friend in the line (ours: our boats and prizes; theirs: any French vessel).
-The brig signals her convoy; each master obeys three times in four.
+Real damage: no umpires. Officers report harm when they would know it (deck at once, the carpenter
+in minutes); how many men have we lost? gets a rough word in action, the surgeon's count after.
 
 Under French colours, ordered to fire, the first lieutenant asks to hoist your own first: yes
 hoists them and fires; no fires under the French colours. To fire under false colours is
 perfidy: the Admiral will supersede you whatever else is done.
 
-The day ends when both escorts have struck and every merchant is taken or gone, or when the
-evening fog comes down six hours on. Your clerk's letter to the Admiral is read, with his answer.
-Par is both escorts beaten and one merchant taken.
+The day ends when both escorts have struck and every merchant is taken or gone, or at the evening
+fog, six hours on; the Admiral reads your letter. Par: both escorts beaten and one merchant taken.
 More: docs/player/first-command.md
 ```
 

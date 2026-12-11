@@ -151,6 +151,12 @@ officer whose matter it is, when he would know it:
   or so.)
 - **In some minutes,** what the carpenter finds on his rounds of the wings: shot holes below the
   water, which he plugs, and a mast wounded but standing.
+- **Men struck** are killed or wounded, about one in four killed. Nobody counts them in action: the
+  dead go over the side and the wounded are carried below. When several go down together the first
+  lieutenant says so ("Several men down at the guns, sir"). When no harm has come for five minutes the
+  action is over, and the surgeon gives his count: "Two killed, sir, and five wounded." Ask "how many
+  men have we lost?" at any time: in action the first lieutenant gives his rough word, after it the
+  surgeon his count. Your letter to the Admiral gives the loss.
 - Of the enemy you hear nothing of the kind. You see what you see of her.
 
 An escort strikes when she is beaten (a third of her men down, half a side's guns dismounted, or
@@ -215,7 +221,6 @@ with the Admiral's answer. Par is both escorts beaten and one merchant taken.
 - **Men away.** The ten men of the boat and her prize crews are not yet missed at the guns.
 - `status` ends with the count: prizes taken, vessels struck and not yet boarded, escorts
   struck, and the time until the evening fog.
-- **Damage** is being built (`docs/design/real-damage.md`): men killed and wounded are not yet
-  reported (the first lieutenant's word and the surgeon's count), water does not yet come in through
-  the holes, and the French do not yet strike by their own decision.
+- **Damage** is being built (`docs/design/real-damage.md`): water does not yet come in through the
+  holes, and the French do not yet strike by their own decision.
 - The seed changes the wind and the escorts' characters, but not where the French lie.

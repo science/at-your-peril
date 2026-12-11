@@ -1,7 +1,7 @@
 # Real damage
 
 **Status:** approved (2026-12-10): the user agreed every proposal in the questions, and directed the
-pumps (section 4, "The pumps"). Steps 0 and 1 are built (2026-12-11; "As built" at the end). It
+pumps (section 4, "The pumps"). Steps 0, 1 and 3 are built (2026-12-11; "As built" at the end). It
 takes up the first command's G1 (real harm) and G3 (water in the hull) (`the-first-command.md`,
 section G), and adds what the user asked for: a toggle, and damage that takes time to be known.
 
@@ -283,4 +283,19 @@ bill and a way to take men off other work (section 4, "The pumps").
   "Vigilante has struck her colours, sir! Cease firing!"; our own ship is never ruled beaten in real mode.
 - **Not yet:** men put out of action are not told at all until step 3 (the first lieutenant's word, the
   surgeon's count). The well and "sound the well" are step 4.
+
+### Step 3, the killed and the wounded (2026-12-11)
+
+- Each man struck is killed (`KILLED_SHARE`, 0.27) or wounded, drawn by the ship's own dice
+  (`world.casualtyDice`, keyed `<id>:casualties`), so the umpires' dice move nothing. Kept on her
+  rulings: `killed`, `wounded`, `counted`, and `harmed` (when harm last came).
+- The first lieutenant's rough word (`roughWords`), as a finding told at once: three or more men down in
+  a broadside, "several", eight or more, "a good many". A man or two goes below unremarked.
+- The surgeon's count when the action is over (no harm for `QUIET_S`, 300 s; ESTIMATE): told once, and
+  again only after more men are struck.
+- "How many men have we lost?" (intent `ask` about `losses`, `lossesAnswer`): in action the first
+  lieutenant's rough word, after it the surgeon's count. Jev's verb and the model's kind are queued.
+- The letter to the Admiral gives the loss ("Our loss is two killed and five wounded", or "no loss in
+  men"). The career keeps no figure of its own yet.
+- Not done: wounded men dying later, the surgeon's skill, the enemy's loss as found by a prize crew.
 

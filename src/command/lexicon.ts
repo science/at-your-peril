@@ -359,6 +359,15 @@ const FRAMES: Frame[] = [
     read: (rest) => readGunsQuestion(rest),
   },
   {
+    // The men lost (real-damage.md, step 3): in action the first lieutenant's rough word, after it the surgeon's count.
+    verb: "ask",
+    phrases: ["how many men have we lost", "how many have we lost", "what have we lost", "what is our loss", "what are our losses", "our losses", "our loss",
+      "how many killed", "how many wounded", "how many killed and wounded", "how many dead", "how many dead and wounded", "what are the casualties", "casualties",
+      "what is the butcher's bill", "the butcher's bill", "butcher's bill", "what's the butcher's bill", "how many men down", "how many men are down", "the surgeon's report",
+      "what is the surgeon's report", "send to the surgeon"],
+    read: nothing({ kind: "ask", about: "losses" }),
+  },
+  {
     // What the master means to do with what he holds (C4).
     verb: "ask",
     phrases: ["what are your intentions", "what is your intention", "your intentions", "what do you intend", "what do you intend to do", "what do you mean to do", "what are you about",
