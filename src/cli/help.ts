@@ -425,10 +425,10 @@ to the plan for the speed, and spills the rest.
                               seconds late at each of her turns; the master holds her speed. No
                               distance named: the master's if he keeps station astern, else as now
   close on the hoy at a knot until a cable off
-                              he closes along the line of bearing at the rate, then holds the
-                              station there: "Closed to a cable of the hoy, sir". No rate: the
-                              best he can, easing to half a knot over the last cables. No
-                              distance: a cable. "chase the hoy", "make for the hoy" are the same
+                              he closes at the rate and holds the station: "Closed to a cable of
+                              the hoy, sir". He ends with her on his beam; an armed enemy on her
+                              quarter, keeping out of her broadside's way. No rate: his best,
+                              easing to half a knot at the end. No distance: a cable
   separate from the hoy at 1 knot until 3 cables off
                               the reverse: "draw off", "haul off". No distance: until you say
   make for the brig           a ship: he steers for her to a cable off; "intercept": where you meet

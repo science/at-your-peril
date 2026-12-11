@@ -111,7 +111,7 @@ she comes in sight again the watch on her begins again from nothing.
   you are where you want to be, `match her speed` takes the amount off. Give it a little before
   you are there: the knot takes a minute or more to come off.
   It differs from `close on the hoy at a knot`. Closing is an order he cons: he takes the helm,
-  steers along the line of bearing and stops at a distance. A knot on her leaves the helm with
+  steers for her and stops at a distance. A knot on her leaves the helm with
   you and stops nowhere.
 - **A speed of our own.** `make four knots`, `give me five knots`, `hold six knots`, `keep her at
   four knots`, `slow to three knots`, `reduce speed to four knots`.
@@ -146,8 +146,18 @@ she comes in sight again the watch on her begins again from nothing.
   The words must include "motions": "follow the hoy two cables astern" is the master's station.
 - **Close on her.** `close on the hoy at a knot until a cable off`, `close her to half musket
   shot`, `chase the hoy`, `give chase`, `close up on her to 200 yards`.
-  He closes along the line of bearing at the rate you give, then holds the station he has reached
-  and says so: "Closed to a cable of the hoy, sir." No rate given, he goes as fast as the sail he
+  He closes at the rate you give, then holds the station he has reached and says so: "Closed to a
+  cable of the hoy, sir." Over the last ten cables he works round her to where he will end:
+  - **Any vessel but an armed enemy** (the hoy, our cutter, a merchant, a prize, a struck ship):
+    with her on his beam, alongside her as she goes.
+  - **An armed enemy** (another nation's ship with guns, or the ship our guns are fighting): on her
+    quarter, abaft the arc her broadside bears in (from four points before her beam to four points
+    abaft it). If he is already abaft that arc he closes from there. Inside her arc and her guns'
+    reach he does not go about, and he keeps her at least four points off his bow and stern, so she
+    cannot rake him. On her lee quarter he lies a little nearer her beam than he means to, because
+    working up to windward would point his bow at her.
+
+  No rate given, he goes as fast as the sail he
   judges safe allows, easing to half a knot over the last three cables. No distance given, he
   stops at a cable. "Make for the hoy" while she is under way means the same: steering for where
   she is now would never fetch her.

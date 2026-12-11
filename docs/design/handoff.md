@@ -591,6 +591,25 @@ be quicker. Not tried.
 
 ## Log (newest first)
 
+### The master's close work (2026-12-11, first-command worktree)
+
+The user's answers to overnight questions 6, 8 and 9 (decisions.md). Measured before and after with the
+golden check, `stages`, `ways` and `keeper`: all unchanged by Q8.
+
+- **Q8, the close's end** (`src/crew/station.ts`): `StationTask.swing` turns the close's line from where she
+  bore at the order to its end (`BEAM_END` 90, `QUARTER_END` 160 for `StationOrder.quarter`) over the last
+  `SWING_OVER` (ten cables); the station's swing is at most `SWING_KN` (3 kn) across the line, the close
+  slowed to keep it so, and its velocity is in the station's base. The "never turn round" rule is measured
+  without the swing. Waiting for a ship fallen behind a swung station, the rate is asked from where she is
+  toward her. With `quarter` (her guns' reach), inside her broadside's arc (`HER_ARC` 45 off her beam) he
+  does not go about or beat (`steerStation`'s `standOn`) and keeps her `OFF_BOW` (40) off his bow and stern
+  (`offHerBow`). `closeQuarter` in `src/orders/enemies.ts` sets it in `keepStationOrder`.
+- **Found:** on her lee quarter he keeps station about 130 degrees from her bow, not 160: working up would
+  point his bow at her. Keeping station there he may luff and show her his bow a few seconds. A close at a
+  rate from astern of her cuts the corner of the swing to her beam: the range falls at 1.6 knots for 1.
+- **Tests:** `test/crew/station.test.ts` ("the close's end"); the first command's real-damage demo reads the
+  letter from the whole log (the day ends sooner).
+
 ### S6: the crew sized for a brig (2026-12-11, first-command worktree)
 
 Plan: `the-first-command.md`, step 11, its six numbered steps with "As built" notes. Measured with the

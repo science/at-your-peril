@@ -46,6 +46,13 @@ export interface StationOrder {
   /** Matching her speed with so much over (kn; under, less than 0): he holds no distance, and the frigate gains on her or drops back at that rate. */
   gainKn?: number;
   /**
+   * Closing on an armed enemy: he ends on her quarter, out of her broadside's arc, and not on her beam (the
+   * user, 2026-12-11: "When in combat, he should steer to the quarter if possible, and avoid getting raked").
+   * `reach`: how far her guns carry (m). Within it, and in her broadside's arc, he does not go about: his bow
+   * would point at her through the turn, and she would rake him.
+   */
+  quarter?: { reach: number };
+  /**
    * A station astern conned by the officer of the watch, who follows her motions: he is this late (s) with
    * the helm. He steers for where the station would be had it gone on as it went that long ago, so on a
    * straight course he is where the master would be, and at her turning point he stands on past it.
@@ -67,6 +74,12 @@ export interface StationTask extends StationOrder {
   /** Closing or separating: the line from her to us in her frame (unit, ahead and to starboard), and the station's distance along it now (m). */
   line?: { ahead: number; starboard: number };
   range?: number;
+  /**
+   * Closing: the line swings as the range closes, from the bearing she had of us (`from`, degrees from her bow, +
+   * to starboard) to the close's end (`to`: her beam, or her quarter for an armed enemy), over the distance from
+   * `range0` to the end.
+   */
+  swing?: { from: number; to: number; range0: number };
   /** Which of her frames the line was taken in: her course (under way) or her heading (lying still). */
   frame?: "course" | "heading";
   /** For a late hand: where the station astern was and how it moved, moment by moment, as far back as he is late. */
@@ -91,6 +104,11 @@ const MIN_WAY_KN = 1; // along her course, the least way he keeps when dropping 
 const MOST_OFF = 60; // deg: the most he turns off her course to reach the station
 const BEST_KN = 4, EASE_KN = 0.5, EASE_OVER = 3 * CABLE; // closing with no rate: up to 4 knots, easing to half a knot at the end
 const CROSS_ASTERN = 60; // m: passing from one side of her to the other, he goes this far under her stern
+/** The close's end, degrees from her bow: abeam of a friend or a mark boat; on an enemy's quarter, abaft her broadside's arc (BEAM_ARC 45 off the beam) with a margin. */
+const BEAM_END = 90, QUARTER_END = 160;
+const SWING_OVER = 10 * CABLE; // the swing to the close's end is made over its last ten cables
+const SWING_KN = 3; // the most the close's station goes round her, across the line (kn)
+const HER_ARC = 45; // deg either side of her beam that her broadside bears (BEAM_ARC in orders/tactics.ts, a layer above)
 const LIE_TO_KN = 2; // the most way on her when she heaves to by a vessel lying still
 
 /** How long the figure he gave the captain for a vessel stands (s), unless it has changed: a new order within it does not have him say it again. */
@@ -158,6 +176,7 @@ export function stepStation(crew: CrewState, task: StationTask, ship: ShipState,
 
   // The station point (in the world) and its own velocity over the ground.
   let point: { x: number; y: number }, base = { ...v };
+  let swung = { x: 0, y: 0 }; // the part of the station's velocity that is its swing round her
   let distance = 0; // the station's distance from her, for the tolerance
   let toEnd = 0; // closing: how far our ship is from the end of the close
   if (task.mode === "close" || task.mode === "separate") {
@@ -165,17 +184,40 @@ export function stepStation(crew: CrewState, task: StationTask, ship: ShipState,
     // differ, and a line fixed in the old frame would swing round her: he takes the line of bearing afresh, as she now goes.
     const frame = est.speed! > 0.5 * KNOT ? "course" : "heading";
     // (Only the line: the station's distance along it goes on from where it was.)
-    if (task.frame !== undefined && task.frame !== frame && task.line && range > 1) task.line = { ahead: offset.ahead / range, starboard: offset.starboard / range };
+    if (task.frame !== undefined && task.frame !== frame && task.line && range > 1) {
+      task.line = { ahead: offset.ahead / range, starboard: offset.starboard / range };
+      if (task.swing) task.swing = { ...task.swing, from: toDeg(Math.atan2(task.line.starboard, task.line.ahead)), range0: task.range! };
+    }
     task.frame = frame;
     if (!task.line) {
       task.line = range > 1 ? { ahead: offset.ahead / range, starboard: offset.starboard / range } : { ahead: -1, starboard: 0 };
       task.range = range;
+      if (task.mode === "close") {
+        // The close's end (the user, 2026-12-11): an armed enemy's quarter on the side we are, unless we are abaft it
+        // already; any other vessel's beam.
+        const from = toDeg(Math.atan2(task.line.starboard, task.line.ahead)), side = from >= 0 ? 1 : -1;
+        const to = task.quarter ? (Math.abs(from) >= QUARTER_END ? from : side * QUARTER_END) : side * BEAM_END;
+        task.swing = { from, to, range0: range };
+      }
     }
     const until = task.until ?? (task.mode === "close" ? CABLE : Infinity);
+    // The line swung by how far the close has come, and how fast it swings for each metre closed (rad/m).
+    let swingRate = 0;
+    if (task.swing) {
+      // The swing is made over the last SWING_OVER of the close: far off, he closes her straight.
+      const { from, to, range0 } = task.swing, start = Math.min(range0, until + SWING_OVER), span = start - until;
+      const done = span > 1 ? Math.max(0, Math.min(1, (start - task.range!) / span)) : 1;
+      const b = ((from + (to - from) * done) * Math.PI) / 180;
+      task.line = { ahead: Math.cos(b), starboard: Math.sin(b) };
+      swingRate = span > 1 && done < 1 && task.range! <= start ? (((to - from) * Math.PI) / 180) / span : 0;
+    }
     const sign = task.mode === "close" ? -1 : 1;
     // No rate given: the best he can, easing to half a knot over the last cables.
     const rateKn = task.rateKn ?? EASE_KN + (BEST_KN - EASE_KN) * Math.min(1, Math.abs(range - until) / EASE_OVER);
-    let step = rateKn * KNOT * dt;
+    // The line swinging round her carries the station across it as it closes: it closes no faster than lets it go round her at SWING_KN.
+    const across = Math.abs(task.range! * swingRate) * rateKn;
+    const closeKn = across > SWING_KN ? rateKn * (SWING_KN / across) : rateKn;
+    let step = closeKn * KNOT * dt;
     // The frigate further along than her station (already closer, or already further off): it comes to her, no further than the end.
     if (sign * (range - task.range!) > 0) task.range = sign < 0 ? Math.max(range, until) : Math.min(range, until);
     else if (Math.abs(task.range! - range) > LEAD) step = 0; // fallen behind her station: wait for her
@@ -188,7 +230,16 @@ export function stepStation(crew: CrewState, task: StationTask, ship: ShipState,
     point = { x: her.x + (f.x * l.ahead + s.x * l.starboard) * task.range!, y: her.y + (f.y * l.ahead + s.y * l.starboard) * task.range! };
     // The rate is asked while the station has further to go, also while it waits for a ship fallen behind it: she
     // is then to make her best, not ease to the correction toward it (the-first-command.md, S6 step 2).
-    if (left > 1e-6) { const w = sign * rateKn * KNOT; base = { x: v.x + (f.x * l.ahead + s.x * l.starboard) * w, y: v.y + (f.y * l.ahead + s.y * l.starboard) * w }; }
+    if (left > 1e-6) {
+      const w = sign * closeKn * KNOT;
+      // The line swinging carries the station round her too: across the line, at the range times its turn for the distance closed.
+      const t = moving ? closeKn * KNOT * task.range! * swingRate : 0, n = { ahead: -l.starboard, starboard: l.ahead };
+      swung = { x: (f.x * n.ahead + s.x * n.starboard) * t, y: (f.y * n.ahead + s.y * n.starboard) * t };
+      // Waiting for a ship fallen behind her station, the rate is asked from where she is toward her: on a swung line
+      // that may be another way altogether (from her quarter, forward along her course; and our ship on her bow).
+      const r = moving || range < 1 || !task.swing ? l : { ahead: offset.ahead / range, starboard: offset.starboard / range };
+      base = { x: v.x + (f.x * r.ahead + s.x * r.starboard) * w + swung.x, y: v.y + (f.y * r.ahead + s.y * r.starboard) * w + swung.y };
+    }
   } else if (task.at && "astern" in task.at) {
     distance = task.at.astern;
     const p = astern(reck.track, her, f, task.at.astern);
@@ -218,7 +269,9 @@ export function stepStation(crew: CrewState, task: StationTask, ship: ShipState,
   const e = { x: point.x - ship.x, y: point.y - ship.y };
   // His station well to windward: he beats up to it under all her sail, going about as a master does
   // (the-merchant-masters.md, MM2), and keeps station by the helm once near it or once it is off the wind.
-  if (beatingUp(task, ship, env, crew.weatherliness.closeHauledTwa, point)) {
+  // Closing an enemy, inside her guns' reach and her broadside's arc: no going about, which would show her our bow.
+  const inArc = !!task.quarter && range < task.quarter.reach && Math.abs(Math.abs(toDeg(Math.atan2(offset.starboard, offset.ahead))) - 90) <= HER_ARC;
+  if (!inArc && beatingUp(task, ship, env, crew.weatherliness.closeHauledTwa, point)) {
     if (!task.beating) { task.beating = true; release(ship, task.keeper); }
     windward(crew, ship, env, point, BEAT_LANE, cls);
     task.view = { point: { ...point }, want: 0 };
@@ -256,8 +309,8 @@ export function stepStation(crew: CrewState, task: StationTask, ship: ShipState,
   const still = lying || (Math.hypot(base.x, base.y) <= 0.3 * KNOT && est.speed! <= 0.3 * KNOT);
   if (still) {
     if (lying) { want.x = corr.x; want.y = corr.y; }
-    const heading = norm360(toDeg(Math.atan2(want.x, want.y)));
-    if (steerStation(crew, ship, env, heading, cls)) return events;
+    const heading = offHerBow(inArc, norm360(toDeg(Math.atan2(want.x, want.y))), ship, her, env, crew.weatherliness.closeHauledTwa);
+    if (steerStation(crew, ship, env, heading, cls, inArc)) return events;
     const off = Math.abs(norm180(heading - ship.heading));
     // Turning toward it, he keeps steerage way; on it, as slow as the sail allows.
     const u = off > 45 ? MIN_WAY_KN * KNOT : Math.max(0, (want.x * h.x + want.y * h.y) - (env.current.east * h.x + env.current.north * h.y));
@@ -273,15 +326,17 @@ export function stepStation(crew: CrewState, task: StationTask, ship: ShipState,
     return [...events, ...on.map((x) => (lying && x.type === "OnStation" ? { ...x, lying: true } : x))];
   }
   // Never turn round to drop back: some way along her course, and no more than MOST_OFF off it.
-  const bm = Math.hypot(base.x, base.y), bu = bm > 0.3 * KNOT ? { x: base.x / bm, y: base.y / bm } : f;
+  // (Measured from the station's way less its swing round her: going round her is never a reason to turn round.)
+  const way = { x: base.x - swung.x, y: base.y - swung.y };
+  const bm = Math.hypot(way.x, way.y), bu = bm > 0.3 * KNOT ? { x: way.x / bm, y: way.y / bm } : f;
   const bn = { x: bu.y, y: -bu.x };
   let along = want.x * bu.x + want.y * bu.y, across = want.x * bn.x + want.y * bn.y;
   along = Math.max(along, MIN_WAY_KN * KNOT);
   const most = Math.tan((MOST_OFF * Math.PI) / 180) * along;
   across = Math.max(-most, Math.min(most, across));
   const go = { x: bu.x * along + bn.x * across, y: bu.y * along + bn.y * across };
-  const heading = norm360(toDeg(Math.atan2(go.x, go.y)));
-  if (steerStation(crew, ship, env, heading, cls)) return events;
+  const heading = offHerBow(inArc, norm360(toDeg(Math.atan2(go.x, go.y))), ship, her, env, crew.weatherliness.closeHauledTwa);
+  if (steerStation(crew, ship, env, heading, cls, inArc)) return events;
   const speed = Math.hypot(go.x, go.y);
   const off = Math.abs(norm180(heading - ship.heading));
   const through = off > 45 ? speed : go.x * h.x + go.y * h.y;
@@ -301,7 +356,7 @@ export function stepStation(crew: CrewState, task: StationTask, ship: ShipState,
  * own tack while it lies in the wind's eye, and gone about for once it lies outside it. Returns true if
  * he has begun to go about (the station waits for the manoeuvre).
  */
-function steerStation(crew: CrewState, ship: ShipState, env: Env, heading: number, cls: ShipClass): boolean {
+function steerStation(crew: CrewState, ship: ShipState, env: Env, heading: number, cls: ShipClass, standOn = false): boolean {
   const close = crew.weatherliness.closeHauledTwa;
   const now = norm180(env.wind.dir - ship.heading), want = norm180(env.wind.dir - heading);
   // The helm steers for no closer than close-hauled (steerCourse): reached across her stern from there, it wears her as always.
@@ -309,12 +364,33 @@ function steerStation(crew: CrewState, ship: ShipState, env: Env, heading: numbe
     steerCourse(crew, heading, env);
     return false;
   }
-  if (Math.abs(want) < close) {
+  // In the wind's eye, or (`standOn`) where going about would show an enemy our bow: close-hauled on her own tack.
+  if (Math.abs(want) < close || standOn) {
     steerCourse(crew, norm360(env.wind.dir - Math.sign(now) * close), env);
     return false;
   }
   crew.manoeuvre = goAbout(ship, crew.helm, cls, env, close, crew.boat);
   return true;
+}
+
+/** In an enemy's broadside arc he keeps her at least this far off his bow and stern (deg): beyond her raking arc (RAKE_ARC 30, orders/tactics.ts). */
+const OFF_BOW = 40;
+
+/**
+ * Closing an enemy, in her broadside's arc (`inArc`): a heading that would point his bow or stern within OFF_BOW of
+ * her is borne away from her to OFF_BOW, on whichever side lies nearer and does not take him into the wind's eye.
+ */
+function offHerBow(inArc: boolean, heading: number, ship: ShipState, her: { x: number; y: number }, env: Env, close: number): number {
+  if (!inArc) return heading;
+  const toHer = bearingTo(ship, her);
+  for (const end of [toHer, norm360(toHer + 180)]) {
+    const off = norm180(heading - end);
+    if (Math.abs(off) >= OFF_BOW) continue;
+    const sides = [end + OFF_BOW, end - OFF_BOW].map(norm360).filter((h) => Math.abs(norm180(env.wind.dir - h)) >= close);
+    sides.sort((a, b) => Math.abs(norm180(a - heading)) - Math.abs(norm180(b - heading)));
+    return sides[0] ?? heading;
+  }
+  return heading;
 }
 
 /** Beating up to his station: begun this far from it, and kept on until this near (m). */

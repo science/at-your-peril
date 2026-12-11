@@ -25,6 +25,19 @@ given through the interviewing session; the plan is `the-convoy-orders.md`.
 - **The user added two steps** the same day: the convoy judges the sloop by what each vessel sees, in fog
   too (as T2 did for other commanders), and escorts may retake prizes (moved forward from the roadmap's
   later realism).
+## 2026-12-11 (the master's close work: the user's answers to overnight questions 6, 8 and 9)
+
+- **Q8, where the close ends.** The user: "When in combat, he should steer to the quarter if possible, and
+  avoid getting raked. When steering to a buoy or cutter or non-enemy he should steer beam-on." Built: the
+  close's line swings round her over its last ten cables, to 160 degrees from her bow (her quarter, abaft
+  her broadside's arc of 45 to 135 degrees) for an armed enemy, to her beam for anything else. Inside her
+  arc and her guns' reach he does not go about and keeps her four points off his bow and stern. An armed
+  enemy is another nation's armed ship, or the ship our guns fight; a prize is on our side
+  (`src/orders/enemies.ts`). Kept: the hoy's laying aboard and the cutter's following are other orders,
+  and do not change.
+- **Q6, she is astern and coming on.** The master's choice: he heaves to (or slows) and lets her come when
+  he holds the weather gauge, and turns toward her when he does not.
+- **Q9, a sail order during a close or chase.** It keeps his close or chase and changes the sail he carries.
 
 ## 2026-12-11 (S6: the crew sized for a brig, on the user's direction)
 

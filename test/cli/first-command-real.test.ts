@@ -61,7 +61,8 @@ describe("the first command's demo script in real damage", () => {
     expect(beaten(s.clock.world, "furet")?.why).toBeDefined();
     expect(parMet(s.clock.world)).toBe(true);
 
-    const end = until(s, (w) => !!w.convoy!.ended, log, 360);
+    until(s, (w) => !!w.convoy!.ended, log, 360);
+    const end = log.join("\n"); // the letter, whenever the day ended
     expect(end).toContain("After an action, Vigilante and Furet struck to the sloop");
     expect(end).not.toMatch(/Vigilante[^.]*could not be boarded/);
     expect(end).toMatch(/Our loss is [\w ]+ killed and [\w ]+ wounded\./);

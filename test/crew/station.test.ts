@@ -10,6 +10,7 @@ import { CABLE, KNOT, knots, toKnots } from "../../src/core/units.ts";
 import type { CrewEvent } from "../../src/crew/events.ts";
 import { createCrew, stepCrew, type CrewState } from "../../src/crew/master.ts";
 import { keepStation, type StationOrder } from "../../src/crew/station.ts";
+import { rakeOf } from "../../src/orders/tactics.ts";
 import { stepShip, type Env } from "../../src/sailing/step.ts";
 import { APOLLO } from "../../src/ship/classes/apollo.ts";
 import { createShip } from "../../src/ship/ship.ts";
@@ -169,7 +170,8 @@ describe("close on her, and separate from her", () => {
     expect(i1).toBeGreaterThan(i0);
     const kn = toKnots((r.ranges[i0]! - r.ranges[i1]!) / ((i1 - i0) * DT));
     expect(kn).toBeGreaterThan(0.7);
-    expect(kn).toBeLessThan(1.4);
+    // Swinging round from astern of her to her beam (the user, 2026-12-11), he cuts the corner: the range falls faster than the station does.
+    expect(kn).toBeLessThan(1.8);
     expect(Math.abs(r.ranges[r.ranges.length - 1]! - CABLE)).toBeLessThan(35);
     expect(said(r, "OnStation").length).toBe(1);
   });
@@ -201,5 +203,49 @@ describe("close on her, and separate from her", () => {
     expect(r.crew.manoeuvre?.kind).toBe("heave-to");
     // Hove to, she drifts, but never down onto her.
     expect(Math.min(...r.ranges.slice(Math.round(on[0]!.t / DT)))).toBeGreaterThan(1.5 * CABLE);
+  });
+});
+
+describe("the close's end: her quarter for an armed enemy, her beam for any other (the user, 2026-12-11)", () => {
+  // Q8 of the overnight record: "When in combat, he should steer to the quarter if possible, and avoid getting
+  // raked. When steering to a buoy or cutter or non-enemy he should steer beam-on."
+  const bearingFromHer = (r: Run) => { const o = fromHer(r); return (Math.atan2(o.starboard, o.ahead) * 180) / Math.PI; };
+  const raked = (r: Run) => rakeOf({ ...r.her }, { x: r.ship.x, y: r.ship.y, heading: r.ship.heading });
+  const HER = { x: 0, y: 0, heading: 90, kn: 4 };
+
+  it.each([
+    ["her starboard bow", { x: 2000, y: -900, heading: 90 }],
+    ["her starboard beam", { x: 0, y: -1500, heading: 90 }],
+    ["her larboard quarter", { x: -1200, y: 900, heading: 90 }],
+  ])("an armed enemy, from %s: he ends on her quarter, on the same side, raked at most a minute within her guns' reach", (_, us) => {
+    const side = Math.sign(fromHer(setup(HER, null, us)).starboard);
+    const r = setup(HER, { mode: "close", vessel: "hoy", quarter: { reach: 1200 } }, us);
+    const last: number[] = []; // where he lies from her over the last ten minutes
+    let rakedFor = 0, arrived = false; // raked on the way in, before he first comes within a cable and a half
+    // From her lee bow it is a beat up to her quarter: allowed an hour and a half.
+    for (let i = 0; i < 5400; i += 10) {
+      run(r, 10);
+      const now = r.ranges[r.ranges.length - 1]!;
+      if (now < 1.5 * CABLE) arrived = true;
+      if (!arrived && now < 1200 && raked(r)) rakedFor += 10;
+      if (i >= 4800) last.push(Math.abs(bearingFromHer(r)));
+    }
+    expect(Math.abs(r.ranges[r.ranges.length - 1]! - CABLE)).toBeLessThan(60);
+    // Well abaft her beam on the whole. On her lee quarter he sags toward her broadside (about 130 degrees, aiming at 160):
+    // correcting up to windward would point his bow at her, which he will not do inside her arc.
+    expect(last.reduce((a, b) => a + b, 0) / last.length).toBeGreaterThan(125);
+    expect(Math.sign(bearingFromHer(r))).toBe(side);
+    // Working up her lee quarter slowly he may luff past his heading and show her his bow a few seconds: at most a minute in all.
+    expect(rakedFor).toBeLessThanOrEqual(60);
+  });
+
+  it.each([
+    ["astern of her", { x: -800, y: 0, heading: 90 }],
+    ["on her bow", { x: 1500, y: -600, heading: 90 }],
+  ])("any other vessel, from %s: he ends with her on the beam", (_, us) => {
+    const r = setup(HER, { mode: "close", vessel: "hoy" }, us);
+    run(r, 3600);
+    expect(Math.abs(r.ranges[r.ranges.length - 1]! - CABLE)).toBeLessThan(60);
+    expect(Math.abs(Math.abs(bearingFromHer(r)) - 90)).toBeLessThan(25);
   });
 });

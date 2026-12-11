@@ -13,6 +13,7 @@ import type { ShipClass } from "../ship/types.ts";
 import { bestUpwind, measurePolar } from "../trials/sea-trials.ts";
 import { beatTo, endSpeed, HELM_AMIDSHIPS_KN, holdSpeed, makeSail, orderHelm, orderHelmRound, orderManoeuvre, type Weatherliness } from "../crew/master.ts";
 import { endStation, keepStation, type StationOrder } from "../crew/station.ts";
+import { closeQuarter } from "./enemies.ts";
 import { askAnew, type SpeedKeeper } from "../crew/speed-keeper.ts";
 import { matchCourse } from "../crew/match-course.ts";
 import { trackedVessel, weatherSide } from "./tracked.ts";
@@ -363,6 +364,10 @@ function keepStationOrder(world: World, v: Vessel, order: Order, spec: Extract<O
   if (spec.rateKn !== undefined) s.rateKn = spec.rateKn;
   if (spec.until !== undefined) s.until = spec.until;
   if (spec.gainKn !== undefined && spec.mode === "match") s.gainKn = spec.gainKn;
+  // Closing an armed enemy he ends on her quarter, out of her broadside; any other vessel on her beam (the user, 2026-12-11).
+  const herVessel = spec.mode === "close" ? world.ships.find((x) => x.id === spec.target) : undefined;
+  const quarter = herVessel ? closeQuarter(world, v, herVessel) : undefined;
+  if (quarter) s.quarter = quarter;
   keepStation(crew, s, target, stationLimits(world, v), carried);
   return order;
 }
