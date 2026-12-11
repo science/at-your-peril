@@ -369,7 +369,7 @@ const FRAMES: Frame[] = [
     verb: "ask",
     phrases: ["sound the well", "sound the pump well", "sound the pumps", "how much water in the hold", "how much water is in the hold", "how much water in the well",
       "how much water is in the well", "how much water has she", "how much water", "what water is in the hold", "what water in the well", "is she making water",
-      "is she taking water", "is she taking in water", "what's the carpenter's report", "what is the carpenter's report", "the carpenter's report", "carpenter's report"],
+      "is she taking water", "is she taking in water", "what is the water in the well", "what's the water in the well", "what is the water in the hold", "what's the water in the hold", "water in the well", "what's the carpenter's report", "what is the carpenter's report", "the carpenter's report", "carpenter's report"],
     read: nothing({ kind: "ask", about: "well" }),
   },
   {
@@ -380,6 +380,14 @@ const FRAMES: Frame[] = [
       "what is the butcher's bill", "the butcher's bill", "butcher's bill", "what's the butcher's bill", "how many men down", "how many men are down", "the surgeon's report",
       "what is the surgeon's report", "send to the surgeon"],
     read: nothing({ kind: "ask", about: "losses" }),
+  },
+  {
+    // Our damage, as it has been reported (playtest 2026-12-11): the first lieutenant says what has been told.
+    verb: "ask",
+    phrases: ["what is our damage", "what's our damage", "our damage", "damage report", "report damage", "report the damage", "what damage have we taken",
+      "what damage have we", "what damage", "how badly are we hurt", "how badly are we damaged", "how is the ship", "are we damaged",
+      "what is the damage", "the damage", "give me a damage report", "what is the state of the ship"],
+    read: nothing({ kind: "ask", about: "damage" }),
   },
   {
     // What the master means to do with what he holds (C4).

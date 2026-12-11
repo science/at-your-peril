@@ -136,7 +136,7 @@ describe("the carpenter presses for men", () => {
     expect(menAtPumps(ours(w))).toBe(0);
     execute(s, "beat to quarters");
     expect(execute(s, "put ten men on the pumps").join("\n")).toContain("Ten men to the pumps, aye aye, sir, from the after guns' crews.");
-    expect(execute(s, "send the waisters to the pumps").join("\n")).toContain("The pumps are fully manned, sir");
+    expect(execute(s, "send the waisters to the pumps").join("\n")).toContain("The pumps have their full crews, sir"); // ten there, full crews eight
     execute(s, "secure the pumps");
     expect(execute(s, "send the waisters to the pumps").join("\n")).toContain("Eight men to the pumps, aye aye, sir, from the sail trimmers.");
   });

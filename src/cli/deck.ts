@@ -385,8 +385,8 @@ function fireAnswer(world: World, how: "as-they-bear" | "broadside" | "warning",
   }
   switch (r.why) {
     case "not at quarters":
-      offerQuartersToFire(world);
-      return ["We're not at quarters, sir. Shall I beat to quarters?"];
+      offerQuartersToFire(world, how === "broadside" ? { how, ...(side ? { side } : {}) } : { how: "as-they-bear" });
+      return ["We're not at quarters, sir. Shall I beat to quarters? Then I'll run out and fire as you order."];
     case "none out":
       offerRunOut(world, r.side, how);
       return [`The guns are not run out, sir. Shall I run out the ${r.side} guns?`];
@@ -467,7 +467,7 @@ function deckAnswer(world: World, order: DeckIntent): string[] {
   if (order.kind === "chasers") return [chasersAnswer(world, order.port)];
   if (order.kind === "pumps") {
     const me = ours(world);
-    if (order.stop) { const n = stopPumps(world, me); enforce(world, me); return [stopPumpsWords(n)]; }
+    if (order.stop) { const n = stopPumps(world, me); enforce(world, me); return [stopPumpsWords(n, atQuarters(world, me))]; }
     const r = manPumps(world, me, order.men, order.from);
     enforce(world, me);
     return [pumpsWords(r)];

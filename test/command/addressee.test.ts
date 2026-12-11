@@ -37,8 +37,15 @@ describe("an order addressed to another vessel", () => {
     expect(message(r)).toBe("We've no signal to the cutter for that, sir. She can be sent to take possession of a struck vessel, or recalled.");
   });
 
-  it("'signal the Deux Frères to take course 150' is not a course for our ship: the prize crew keep her hove to", async () => {
+  it("'signal the Deux Frères to take course 150' is not a course for our ship: it is a signal to her prize master", async () => {
     const r = await interpret("signal deux freres to take course 150", ctx, { jev: sure("steer_course") });
+    expect(r.reply.kind).toBe("directive");
+    expect(JSON.stringify(r.reply)).toContain("signal-vessel");
+    expect(JSON.stringify(r.reply)).toMatch(/"intent":\{"kind":"signal-vessel"/);
+  });
+
+  it("a prize asked for what she has no signal for: the answer lists her signals", async () => {
+    const r = await interpret("signal deux freres to make more sail", ctx, { jev: sure("handle_sail") });
     expect(r.reply.kind).toBe("no-order");
     expect(message(r)).toBe("We've no signal the Deux Frères's prize crew could read for that, sir: her orders have signals to heave to, close, follow, steer a course, make for port and keep her distance.");
   });

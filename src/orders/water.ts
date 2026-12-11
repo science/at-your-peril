@@ -201,12 +201,12 @@ export function pumpingTph(cls: ShipClass, men: number): number {
 
 /** The men to work every pump at its trial rate ("man the pumps"), and as many as can work them. */
 export const fullPumpCrew = (cls: ShipClass) => pumpsOf(cls).reduce((n, p) => n + p.full, 0);
-const mostPumpCrew = (cls: ShipClass) => pumpsOf(cls).reduce((n, p) => n + p.most, 0);
+export const mostPumpCrew = (cls: ShipClass) => pumpsOf(cls).reduce((n, p) => n + p.most, 0);
 
 /** The men at her pumps now: the party "pumps" (parties.ts). */
 export const menAtPumps = (v: Vessel): number => partyMen(partyOf(v, "pumps"));
 
-export type ManPumps = Drawn | { ok: false; why: "manned" };
+export type ManPumps = Drawn | { ok: false; why: "manned" | "full" | "there"; have: number };
 
 /**
  * Men to the pumps by the captain's order (the user: the men stay at the guns until the captain orders
@@ -215,9 +215,15 @@ export type ManPumps = Drawn | { ok: false; why: "manned" };
  * not at quarters, the watch, and nothing else is changed.
  */
 export function manPumps(world: World, v: Vessel, men?: number, from: "guns" | "trimmers" = "guns"): ManPumps {
-  const have = menAtPumps(v);
-  const want = Math.min(men ?? fullPumpCrew(v.cls) - have, mostPumpCrew(v.cls) - have);
-  if (want <= 0) { const p = partyOf(v, "pumps"); const r: ManPumps = { ok: false, why: "manned" }; if (p) p.last = r; return r; }
+  // A number of men is the number at the pumps in all (playtest 2026-12-11), never more than can get at the handles.
+  const have = menAtPumps(v), most = mostPumpCrew(v.cls);
+  const want = Math.min(men ?? fullPumpCrew(v.cls), most) - have;
+  if (want <= 0) {
+    const why = have >= most ? "manned" : men === undefined ? "full" : "there";
+    const p = partyOf(v, "pumps"), r: ManPumps = { ok: false, why, have };
+    if (p) p.last = r;
+    return r;
+  }
   return drawParty(world, v, "pumps", want, from);
 }
 
@@ -234,7 +240,12 @@ const menWords = (n: number) => `${word(n)} ${n === 1 ? "man" : "men"}`;
 
 /** The first lieutenant's answer to men sent to the pumps. */
 export function pumpsWords(r: ManPumps): string {
-  if (!r.ok) return r.why === "manned" ? "The pumps are fully manned, sir: no more men can get at the handles." : "There's nobody left to take, sir.";
+  if (!r.ok) {
+    if (r.why === "manned") return "The pumps are fully manned, sir: no more men can get at the handles.";
+    if (r.why === "full") return `The pumps have their full crews, sir: ${menWords(r.have)}. More can get at the handles, if you name how many.`;
+    if (r.why === "there") return `There are ${menWords(r.have)} at the pumps already, sir.`;
+    return "There's nobody left to take, sir.";
+  }
   if (r.from === "watch") return `${cap(menWords(r.men))} of the watch to the pumps, aye aye, sir.`;
   if (r.from === "trimmers") return `${cap(menWords(r.men))} to the pumps, aye aye, sir, from the sail trimmers. She'll be slower in stays and at the braces.`;
   const left = r.silenced === 0 ? "" : r.silenced === 1 ? " That leaves the aftermost gun a side without a crew." : ` That leaves the ${word(r.silenced)} aftermost guns a side without crews.`;
@@ -242,7 +253,7 @@ export function pumpsWords(r: ManPumps): string {
 }
 
 /** "Secure the pumps": the answer, the men back at their stations. */
-export function stopPumpsWords(n: number): string {
-  return n ? "Secure the pumps, aye aye, sir: the men back to their quarters." : "There's nobody at the pumps, sir.";
+export function stopPumpsWords(n: number, quarters = true): string {
+  return n ? `Secure the pumps, aye aye, sir: the men back to their ${quarters ? "quarters" : "work"}.` : "There's nobody at the pumps, sir.";
 }
 

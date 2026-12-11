@@ -3187,7 +3187,9 @@
         "fire at her",
         "Mr Hale, fire as they bear",
         "tell the gunner to fire as they bear",
-        "fire the starboard guns as they bear"
+        "fire the starboard guns as they bear",
+        "fire at will",
+        "fire when ready"
       ],
       "jev": [
         "let them have it as the guns come to bear",
@@ -3213,7 +3215,9 @@
         "fire greatguns on the hoy as they bear",
         "fire at the hoy",
         "fire as they bear on the hoy",
-        "tell the gunnery officer to fire on the hoy as the guns bear"
+        "tell the gunnery officer to fire on the hoy as the guns bear",
+        "engage the hoy",
+        "attack the hoy"
       ],
       "jev": [
         "engage the hoy with the guns as they bear"
@@ -3338,7 +3342,8 @@
         "fire a shot ahead of the hoy",
         "put a shot over the hoy bow",
         "give the hoy a warning shot",
-        "give the hoy a shot across her bows"
+        "give the hoy a shot across her bows",
+        "fire another warning shot at the hoy"
       ],
       "jev": [],
       "model": []
@@ -3366,7 +3371,9 @@
         "fire a gun across her bows",
         "put a shot over her bow",
         "fire a shot across her bow",
-        "give her a warning shot"
+        "give her a warning shot",
+        "another shot across her bows",
+        "fire another warning shot"
       ],
       "jev": [],
       "model": []
@@ -3394,7 +3401,8 @@
         "signal the cutter to take possession of the hoy",
         "put a prize crew aboard the hoy",
         "away the cutter to take possession of the hoy",
-        "send the cutter away to board the hoy"
+        "send the cutter away to board the hoy",
+        "send a prize crew to the hoy"
       ],
       "jev": [],
       "model": []
@@ -3565,6 +3573,28 @@
       "model": []
     },
     {
+      "id": "ask-damage",
+      "section": "deck",
+      "status": "active",
+      "canonical": "what's our damage?",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "ask",
+          "about": "damage"
+        }
+      },
+      "lexicon": [
+        "what's our damage?",
+        "damage report",
+        "report damage",
+        "what damage have we taken?",
+        "how badly are we hurt?"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
       "id": "pumps-man",
       "section": "deck",
       "status": "active",
@@ -3580,7 +3610,9 @@
         "rig the pumps",
         "hands to the pumps",
         "set the pumps going",
-        "pump her out"
+        "pump her out",
+        "pump ship",
+        "man both pumps"
       ],
       "jev": [],
       "model": []
@@ -4396,7 +4428,13 @@
         "where is the hoy?",
         "what is the hoy's course and speed?",
         "what's the hoy making?",
-        "what do you make of her?"
+        "what do you make of her?",
+        "how far is the hoy?",
+        "how far off is the hoy?",
+        "range to the hoy",
+        "bearing of the hoy",
+        "how is the hoy?",
+        "what of the hoy?"
       ],
       "jev": [
         "how is the hoy getting on?"

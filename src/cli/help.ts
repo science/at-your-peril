@@ -226,7 +226,8 @@ ${more("sails.md")}`,
     guide: "time.md",
     body: `TIME
 
-  pause | resume | go         stop or restart the clock (any order also restarts it)
+  pause | resume | go         stop or restart the clock (any order also restarts it); carry on,
+                              very good or continue, to a report, restart it too
   x1 x5 x7 x20 x100           the rate: game seconds per real second, any whole number from
                               x1 to x100
   next                        run on quickly until the order in hand is done (a course of set
@@ -1092,7 +1093,7 @@ ${more("working-up.md")}`,
     guide: "status.md",
     body: `STATUS
 
-  status | s                  her state now. For example:
+  status | s | sitrep        her state now (also "report", "status report"). For example:
 
 08:00 | NNW (343°) | 4.0 kn | leeway 0° | wind NE force 4, two points before the starboard beam
   | close-hauled on the starboard tack | topsails | heel 0° | sea slight | next: the start line

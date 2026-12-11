@@ -152,16 +152,21 @@ export function firstCommandReport(w: World): string[] {
     c.vessels.filter(pred).map((x) => w.ships.find((v) => v.id === x.id)?.ship.name ?? x.id);
   const beaten = named((x) => x.role === "escort" && !!w.ships.find((v) => v.id === x.id)?.rulings?.beaten);
   const taken = named((x) => x.state === "taken"), struck = named((x) => x.state === "struck"), escaped = named((x) => x.state === "escaped");
+  // An escort neither beaten nor struck is named too (playtest 2026-12-11: the Furet was left out).
+  const unbeaten = named((x) => x.role === "escort" && x.state === undefined && !w.ships.find((v) => v.id === x.id)?.rulings?.beaten);
+  const us = ours(w).rulings, killed = us?.killed ?? 0, wounded = us?.wounded ?? 0;
+  const fought = killed + wounded > 0 || (ours(w).guns?.powder ? ours(w).guns!.powder!.left < ours(w).guns!.powder!.issued : false) || !!us?.log.length;
   const lines: string[] = [c.ended === "fog" ? "The evening fog comes down over the sea, and the day is done." : "The work of the day is done."];
   lines.push("", "Your letter to Admiral Sir Edmund Carrow, as your clerk wrote it from the log:", "");
   const p: string[] = ["Sir, I have the honour to acquaint you that His Majesty's sloop under my command, at daybreak this morning, the fog breaking, fell in with a French convoy scattered by the late gale."];
   if (beaten.length) p.push(`After an action, ${listed(beaten)} struck to the sloop.`);
   if (taken.length) p.push(`${capital(count(taken.length, "vessel"))} of the convoy, ${listed(taken)}, ${taken.length === 1 ? "was" : "were"} taken possession of and sent in under a prize crew.`);
-  if (struck.length) p.push(`${listed(struck)} struck, but made off in the fog before ${struck.length === 1 ? "she" : "they"} could be taken possession of.`);
+  if (struck.length) p.push(`${listed(struck)} struck, but could not be boarded before the fog came down.`);
+  if (unbeaten.length) p.push(`${listed(unbeaten)} did not strike, and ${unbeaten.length === 1 ? "was" : "were"} lost to sight in the fog.`);
   if (escaped.length) p.push(`${listed(escaped)} escaped into the fog.`);
-  if (!beaten.length && !taken.length) p.push("I regret that I was unable to bring any of them to action, or to take possession of any.");
+  if (!beaten.length && !taken.length) p.push(fought ? "We exchanged fire with the escort, but I was unable to make any of them strike, or to take possession of any."
+    : "I regret that I was unable to bring any of them to action, or to take possession of any.");
   // The sloop's loss, as the Gazette letters gave it (real-damage.md, step 3).
-  const us = ours(w).rulings, killed = us?.killed ?? 0, wounded = us?.wounded ?? 0;
   const num = (n: number) => (n ? (NUMBER_WORDS[n] ?? String(n)) : "none");
   p.push(killed + wounded ? `Our loss is ${num(killed)} killed and ${num(wounded)} wounded.` : "I am happy to say the sloop sustained no loss in men.");
   if (c.firedUnderFalseColours) p.push("I must also acquaint you that the sloop's guns were fired while French colours were flying.");
@@ -176,7 +181,8 @@ export function firstCommandReport(w: World): string[] {
       lines.push("The Admiral's answer: he has read your letter with great satisfaction, and sends it to the Admiralty for the Gazette. A creditable first command.");
       break;
     case "some":
-      lines.push("The Admiral's answer: he notes your letter. Something has been done; but a convoy scattered and its escort crippled offered more.");
+      lines.push(beaten.length ? "The Admiral's answer: he notes your letter. Something has been done; but a convoy scattered and its escort crippled offered more."
+        : "The Admiral's answer: he notes your letter. Something has been done; but a convoy scattered before you offered more.");
       break;
     case "nothing":
       lines.push("The Admiral's answer: he has read your letter, and is disappointed. A French convoy lay scattered before you in daylight.");

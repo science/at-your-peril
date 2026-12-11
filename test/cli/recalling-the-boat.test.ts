@@ -93,10 +93,16 @@ describe("R3: the master asks again while she stands by for our way", () => {
 });
 
 describe("R8: the first lieutenant asks to heave to for her, naming the side she will come to", () => {
+  // Asked again: by the first lieutenant while she comes, or by the master once she stands off for our way.
+  const again = /(First lieutenant: The cutter's coming back to us|Master: The cutter's still standing by under our lee).*Shall we heave to, sir\?/;
   const ask = /First lieutenant: The cutter's coming back to us, sir, and we're not hove to\. Hove to on the larboard tack she'll come to our starboard side, and I'll have the boat rope ready there\. Shall we heave to, sir\?/;
-  /** Under topsails, making a knot or so to the east with the wind from the north, the cutter 800 m off. */
+  /**
+   * Under topsails, making a knot or so to the east with the wind from the north, the cutter 800 m off on the
+   * larboard bow, where our flags show broadside to her (dead to leeward she cannot read them, and he asks only
+   * once she is coming back: playtest 2026-12-11).
+   */
   const underWay = () => {
-    const s = createSession(cutterLyingBy(0, 800));
+    const s = createSession(cutterLyingBy(566, -566));
     say(s, "set topsails");
     say(s, "steer east");
     expect(say(s, "wait 10")).toMatch(/Shall I make her recall\?/); // R2, left unanswered: the recall is the answer
@@ -120,8 +126,8 @@ describe("R8: the first lieutenant asks to heave to for her, naming the side she
     say(s, "recall the cutter");
     expect(until(s, ask, 3)).toMatch(ask);
     say(s, "no");
-    expect(until(s, ask, 2)).not.toMatch(ask);
-    expect(until(s, ask, 2)).toMatch(ask);
+    expect(until(s, again, 2)).not.toMatch(again);
+    expect(until(s, again, 2)).toMatch(again);
   });
 
   it("the master asked at the recall and was told no: the first lieutenant waits three minutes", () => {
@@ -130,8 +136,8 @@ describe("R8: the first lieutenant asks to heave to for her, naming the side she
     expect(toKnots(ours(s.clock.world).ship.u)).toBeGreaterThan(2);
     expect(say(s, "recall the cutter")).toMatch(/Master: .*Shall we heave to, sir\?/);
     say(s, "no");
-    expect(until(s, ask, 2)).not.toMatch(ask);
-    expect(until(s, ask, 2)).toMatch(ask);
+    expect(until(s, again, 2)).not.toMatch(again);
+    expect(until(s, again, 3)).toMatch(again); // the master, three minutes after she began to stand off
   });
 
   it("nothing asked when she is hove to", () => {

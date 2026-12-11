@@ -82,7 +82,7 @@ export type OrderSpec =
    */
   | { kind: "match-course"; target: string; name: string }
   /** Beat to quarters, or beat the retreat (orders/quarters.ts): done at once, alongside the orders in force. */
-  | { kind: "quarters"; beat: "to" | "retreat" }
+  | { kind: "quarters"; beat: "to" | "retreat"; then?: { how: "as-they-bear" | "broadside"; side?: GunSide } }
   /**
    * Work a side's guns (orders/guns.ts), done at once alongside the orders in force: for now, run them
    * out and then fire as they bear or a broadside, the first lieutenant's offer accepted

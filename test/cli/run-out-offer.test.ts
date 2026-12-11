@@ -65,7 +65,7 @@ describe("the first lieutenant offers to run out the guns", () => {
 
   it("not at quarters: he offers to beat to quarters, and yes beats to quarters", () => {
     const s = createSession(SCENARIOS["great-guns"]!.create(1)), w = s.clock.world;
-    expect(say(s, "fire as they bear")).toBe("First lieutenant: We're not at quarters, sir. Shall I beat to quarters?");
+    expect(say(s, "fire as they bear")).toBe("First lieutenant: We're not at quarters, sir. Shall I beat to quarters? Then I'll run out and fire as you order.");
     expect(w.officers.inquiry?.kind).toBe("to-quarters");
     expect(say(s, "yes")).toMatch(/^First lieutenant: Beat to quarters, aye aye, sir/);
   });

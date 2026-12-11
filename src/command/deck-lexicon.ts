@@ -75,7 +75,7 @@ const RECALL_FRAMES = ["recall *", "call * back", "call back *", "bring * back",
   "collect *", "get * back", "get back *", "retrieve *", "take back *", "take * back", "pick up *", "fetch *", "fetch * back", "bring * alongside"];
 // The captain's own signals to a boat away (the-boat-ahead.md, G4).
 const ANSWER_WORDS = ["answer it", "answer her", "answer her signal", "answer signal", "answer that signal", "answer cutter", "answer cutter's signal", "answer cutters signal",
-  "make answering pendant", "hoist answering pendant", "answering pendant"];
+  "make answering pendant", "hoist answering pendant", "answering pendant", "make the reply", "make reply", "make our reply", "give the reply", "reply to her"];
 const REPEAT_WORDS = ["repeat", "repeat it", "repeat signal", "ask her to repeat", "ask her to repeat it", "ask cutter to repeat", "ask cutter to repeat it", "make her repeat it",
   "have her repeat it", "ask for signal again", "ask her for signal again", "signal not understood", "make interrogative", "hoist interrogative"];
 
@@ -120,7 +120,7 @@ function readStall(said: string): DeckIntent | null {
  * the pumps", "secure the pumps". The rest of the ways a captain may say it are Jev's and the model's.
  */
 const PUMP_STOP = /^(?:secure|belay|stop|avast|ease) (?:pumps|pumping)$|^stop pumping$|^(?:send )?(?:pumpers|men at pumps|pump crews?|pumps crews?) back to (?:their )?(?:guns|quarters|stations)$|^(?:men|hands) (?:from|off) pumps$/;
-const PUMP_MAN = /^(?:man|rig|work|start|ply) pumps$|^(?:hands|men|all hands) to pumps$|^(?:set|get) pumps going$|^pump (?:her|ship) out$|^start pumping$|^keep pumps going$/;
+const PUMP_MAN = /^(?:man|rig|work|start|ply) pumps$|^(?:hands|men|all hands) to pumps$|^(?:set|get) pumps going$|^pump (?:her|ship) out$|^start pumping$|^keep pumps going$|^pump ship$|^man (?:both|all) (?:the )?pumps$|^pump her$/;
 const PUMP_FROM = (w: string): "guns" | "trimmers" | null | undefined =>
   !w ? undefined : /\b(?:waisters|trimmers|sail trimmers|afterguard|topmen)\b/.test(w) ? "trimmers" : /\bguns?'?\b|gun crews?|crews?/.test(w) ? "guns" : null;
 const PUMP_WORDS = ["pumps", "pumping", "pumpers", "pump", "waisters", "trimmers", "afterguard", "topmen", "crews", "rig", "ply", "man", "men", "hands", "secure", "avast"];
@@ -167,7 +167,7 @@ function readPrizeStep(clause: string, ctx: ParseContext): PrizeStep | null {
     if (!vessel || vessel === "her") return null;
     return miles === undefined ? { kind: "keep-from", vessel } : { kind: "keep-from", vessel, miles };
   }
-  const course = c.match(/^(?:steer|head|sail|stand|run|bear|lay|shape (?:a )?course|make)(?: away)?(?: (?:on|to|towards|toward))?(?: a)?(?: course(?: of)?)? (.+?)(?:,)?(?: (?:for|a distance of|distance) (\d+(?:\.\d+)?|a|one) (miles?|nm|leagues?))?$/)
+  const course = c.match(/^(?:steer|head|sail|stand|run|bear|lay|shape (?:a )?course|make|take|keep|hold|set)(?: away)?(?: (?:on|to|towards|toward))?(?: a)?(?: course(?: of)?)? (.+?)(?:,)?(?: (?:for|a distance of|distance) (\d+(?:\.\d+)?|a|one) (miles?|nm|leagues?))?$/)
     ?? c.match(/^course (.+?)(?: (?:for) (\d+(?:\.\d+)?|a|one) (miles?|nm|leagues?))?$/);
   if (course) {
     const heading = parseCourse(course[1]!.replace(/\s+degrees?$/, ""));
@@ -304,7 +304,7 @@ function readGuns(words: string[]): DeckIntent | null {
 const SHOT_WORDS: Record<string, ShotKind> = {
   round: "round", "round shot": "round", roundshot: "round", ball: "round",
   double: "double", "double shot": "double",
-  bar: "bar", "bar shot": "bar", chain: "chain", "chain shot": "chain",
+  bar: "bar", "bar shot": "bar", barshot: "bar", chain: "chain", "chain shot": "chain", chainshot: "chain", doubleshot: "double", canistershot: "canister",
   grape: "grape", "grape shot": "grape", grapeshot: "grape",
   canister: "canister", "canister shot": "canister", case: "canister", "case shot": "canister",
 };
@@ -346,7 +346,7 @@ function drawWords(words: string[]): DeckIntent | null {
 }
 
 /** "as they bear", and the other ways of saying it, after the order to fire. */
-const AS_THEY_BEAR = /^as (?:they|you|we|guns|your guns|our guns|she|it|each gun|they come to|you come to) (?:bear|bears)$/;
+const AS_THEY_BEAR = /^as (?:they|you|we|guns|your guns|our guns|she|it|each gun|they come to|you come to) (?:bear|bears)$|^(?:at will|when ready|when you are ready|when they bear|when guns bear)$/;
 const CEASE_WORDS = ["cease firing", "cease fire", "hold your fire", "hold fire", "stop firing", "check your fire"];
 
 /*
@@ -411,6 +411,7 @@ function readPossess(said: string, ctx: ParseContext): DeckIntent | null {
   let boat = "first-cutter", rest: string | null = null, m: RegExpExecArray | null;
   if ((m = new RegExp(`^(?:send|away|signal|order|tell) (${POSSESS_BOAT})(?: away)? to ${TAKE_HER}(?: (.+))?$`).exec(said))) { boat = POSSESS_BOATS[m[1]!]!; rest = m[2] ?? ""; }
   else if ((m = /^(?:take possession|go and take possession|put (?:a )?prize crew (?:aboard|into|in|on board))(?: of)?(?: (.+))?$/.exec(said))) rest = m[1] ?? "";
+  else if ((m = /^send (?:a )?prize crew (?:to|aboard|into|across to|over to) (.+)$/.exec(said))) rest = m[1]!;
   else return null;
   if (rest === "" || rest === "possession") return { kind: "boat", what: "possess", boat };
   const target = readTarget(rest.replace(/^of /, ""), ctx);
@@ -428,6 +429,10 @@ const GIVE_WARNING = /^give (.+?) (?:a |one )?(?:warning (?:shot|gun)|(?:shot|gu
  * "a shot ahead of the hoy". A shot "at" a vessel is a warning only when the word is said.
  */
 function readWarning(words: string[], ctx: ParseContext): DeckIntent | null {
+  // "Another shot across her bows", "fire another warning shot", "... again" (playtest 2026-12-11).
+  words = words.map((x) => (x === "another" ? "a" : x));
+  if (words.length > 1 && words[words.length - 1] === "again") words = words.slice(0, -1);
+  if (words[0] === "a" && (words[1] === "shot" || words[1] === "warning")) words = ["fire", ...words];
   const given = GIVE_WARNING.exec(words.join(" "));
   if (given) {
     const target = readTarget(given[1]!, ctx);
@@ -469,6 +474,8 @@ function readFire(words: string[], ctx: ParseContext): DeckIntent | null {
   let rest: string[];
   let given: string | null = null; // the target, after "give"
   if (words[0] === "fire") rest = words.slice(1);
+  // "Engage the Vigilante", "attack her" (playtest 2026-12-11): fire as they bear on her.
+  else if ((words[0] === "engage" || words[0] === "attack") && words.length > 1 && !HER_WORDS.includes(words.slice(1).join(" "))) rest = ["on", ...words.slice(1)];
   else if (words[0] === "open" && words[1] === "fire") rest = words.slice(2);
   else if (words[0] === "commence" && words[1] === "firing") rest = words.slice(2);
   else if (words[0] === "give") {
@@ -479,6 +486,8 @@ function readFire(words: string[], ctx: ParseContext): DeckIntent | null {
     rest = words.slice(at);
     if (!rest.includes("broadside")) return null;
   } else return null;
+  // "Fire at will", "fire when ready": as they bear (playtest 2026-12-11).
+  if (/^(?:at will|when ready|when you are ready)$/.test(rest.join(" ")) && given === null) return { kind: "fire", how: "as-they-bear" };
   // The target: after "on", "at", "upon" or "into", up to "as" or the end.
   let target: string | "her" | null = given === null ? null : readTarget(given, ctx);
   if (given !== null && target === null) return null;
@@ -515,7 +524,11 @@ function readFire(words: string[], ctx: ParseContext): DeckIntent | null {
 const MAKE_OF_FRAMES = ["what do you make of *", "what do you make *", "what make you of *", "how does * bear", "how bears *", "where is *", "where away is *",
   "where away *", "what is * doing", "what is * about", "how does * head", "how is * heading", "what is * steering", "what course is * steering", "how fast is *",
   "how fast is * going", "what speed is * making", "what is * making", "what is *'s course", "what is *'s speed", "what is *'s course and speed", "*'s course and speed",
-  "* course and speed", "course and speed of *"];
+  "* course and speed", "course and speed of *",
+  // Playtest 2026-12-11: her range and bearing, and how she does.
+  "how far is *", "how far off is *", "how far away is *", "how far is * off", "how far is * from us", "range to *", "range of *", "what is range to *",
+  "what is range of *", "bearing of *", "what is bearing of *", "bearing and range of *", "range and bearing of *", "how is *", "what of *", "is * damaged",
+  "how does * look", "what ship is *"];
 /** "Her", when one vessel is the matter in hand. */
 const HER_WORDS = ["her", "she", "that vessel", "vessel"];
 

@@ -107,7 +107,25 @@ function interpretLexicon(line: string, ctx: ParseContext): Interpretation {
 function ordersJoinedByAnd(clause: string, ctx: ParseContext): string[] | null {
   if (!/\band\b/.test(clause) || parseClause(clause, ctx).status === "exact") return null;
   const parts = clause.split(/\s+\band\b\s+/).map((p) => p.trim()).filter(Boolean);
-  return parts.length > 1 && parts.every((p) => parseClause(p, ctx).status === "exact") ? parts : null;
+  if (parts.length < 2) return null;
+  // "Hoist our colours, beat to quarters and close the Vigilante": the commas are gone, so a part that does not
+  // read whole is split again where every piece does (playtest 2026-12-11).
+  const pieces = parts.map((p) => ordersInRow(p.split(" "), ctx));
+  return pieces.every((x) => x !== null) ? pieces.flat() as string[] : null;
+}
+
+/** Words that are one order read whole, or several in a row each read whole (the first found); else null. */
+function ordersInRow(words: string[], ctx: ParseContext, depth = 0): string[] | null {
+  const all = words.join(" ");
+  if (parseClause(all, ctx).status === "exact") return [all];
+  if (depth >= 3 || words.length > 16) return null;
+  for (let i = 1; i < words.length; i++) {
+    const head = words.slice(0, i).join(" ");
+    if (parseClause(head, ctx).status !== "exact") continue;
+    const tail = ordersInRow(words.slice(i), ctx, depth + 1);
+    if (tail) return [head, ...tail];
+  }
+  return null;
 }
 
 export async function interpret(line: string, ctx: ParseContext, providers: Providers = {}): Promise<Interpretation> {

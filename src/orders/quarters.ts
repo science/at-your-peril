@@ -12,6 +12,8 @@
  * commands her.
  */
 // world.ts imports this module too; each uses the other only inside functions, so the cycle is safe.
+import { runOutAndFire, sideToFight } from "./firing.ts";
+import type { GunSide } from "../ship/guns.ts";
 import { isOurs, ours, type GameEvent, type Vessel, type World } from "./world.ts";
 // guns.ts imports this module too; each uses the other only inside functions, so the cycle is safe.
 import { clearGuns } from "./guns.ts";
@@ -32,6 +34,8 @@ export interface Quarters {
   readyAt: number;
   /** Whether the clearing has been reported. */
   reported?: boolean;
+  /** Fire ordered before the drum beat: once cleared, run out and fire so (playtest 2026-12-11). */
+  then?: { how: "as-they-bear" | "broadside"; side?: GunSide };
 }
 
 export type QuartersAnswer = { ok: true; seconds?: number } | { ok: false; why: "at quarters" | "not at quarters" | "boarders across" };
@@ -129,6 +133,7 @@ export function stepQuarters(world: World, v: Vessel = ours(world)): GameEvent[]
   if (!q || q.reported || !clearedForAction(world, v)) return [];
   q.reported = true;
   const drawn = clearGuns(v);
+  if (q.then) runOutAndFire(world, q.then.side ?? sideToFight(world, v), q.then.how, v);
   const mark = isOurs(world, v) && world.exercise?.kind === "mark" && !world.exercise.progress.finished && drawn > 0;
   return [{ t: world.t, type: "ClearedForAction", significance: 1, ...(mark ? { data: { drawn, mark: true } } : {}) }];
 }

@@ -192,6 +192,8 @@ export interface Rulings {
   killed?: number;
   wounded?: number;
   counted?: number;
+  /** The surgeon's figures as he gave them, at his last count (status shows these, not men struck since). */
+  countedAs?: { killed: number; wounded: number };
   harmed?: number;
   /** Real damage: what has been told the captain, and when (damage.ts), for `status`. */
   told?: { t: number; items: Finding[] }[];

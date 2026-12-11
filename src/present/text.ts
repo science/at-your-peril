@@ -435,7 +435,8 @@ function eventWords(e: GameEvent, world: World): string | null {
         ? `${ROLE_NAMES["signal-midshipman"]}: ${cap(String(d.name))}'s preparative is down, sir: she alters course.`
         : `${ROLE_NAMES["signal-midshipman"]}: ${cap(String(d.name))} has hauled down her preparative, sir: she carries out a signal I never made out.`;
     case "BoatAlongside": return `The ${d.name}'s alongside, sir, on her boat rope.`;
-    case "BoatStandingOff": return `The ${d.name}'s standing by under our lee, sir: she'll not come alongside while we have this way on.`;
+    case "BoatStandingOff": return d.far ? `The ${d.name}'s coming back, sir, but she'll not come up with us while we have this way on.`
+      : `The ${d.name}'s standing by under our lee, sir: she'll not come alongside while we have this way on.`;
     case "BoatStove": {
       const when = d.kind === "hoist-in" ? "as we hooked on" : "as she took the water";
       return d.cause === "sea" ? `The ${d.name}'s stove, sir! The sea threw her against the side ${when}.`
@@ -845,7 +846,7 @@ export function inquiryWords(q: Pick<Inquiry, "kind" | "facts"> & { proposal?: O
     case "signal-unread":
       return `${cap(f.name ?? "she")} has made a signal, sir, but I cannot make it out: ${unreadWords(f)}.${q.proposal ? remedyWords(f)[0] : ""}`;
     case "recall-unanswered":
-      return `${cap(f.name ?? "she")} has not answered our recall, sir: ${unreadWords(f)}.`;
+      return `${cap(f.name ?? "she")} has not answered our ${f.prize ? `signal to take possession of ${/^the /i.test(f.prize) ? f.prize : `the ${f.prize}`}` : "recall"}, sir: ${unreadWords(f)}.`;
     case "signals-blind":
       return `Should ${f.name ?? "she"} signal now, sir, I could not read it: ${unreadWords(f)}.${q.proposal ? remedyWords(f)[0] : ""}`;
     case "to-quarters":
@@ -1052,7 +1053,10 @@ export function damageStatus(world: World): string | null {
   const counted = (k: number, one: string, many: string) => `${countWords(k)} ${k === 1 ? one : many}`;
   const parts: string[] = [];
   const guns = n("gun"), away = n("sail", (f) => !!f.away), holed = n("sail", (f) => !f.away), cut = n("braces"), stays = n("stay");
-  const masts = n("mast", (f) => !!f.away), wounded = n("mast", (f) => !f.away), holes = n("leak");
+  const masts = n("mast", (f) => !!f.away), holes = n("leak");
+  // Each mast once: a second shot in a wounded mast is not a second mast, and one shot away is no longer wounded.
+  const gone = new Set(items.filter((f) => f.what === "mast" && f.away).map((f) => f.mast));
+  const wounded = new Set(items.filter((f) => f.what === "mast" && !f.away && !gone.has(f.mast)).map((f) => f.mast)).size;
   if (guns) parts.push(`${counted(guns, "gun", "guns")} dismounted`);
   if (away) parts.push(`${counted(away, "sail", "sails")} shot away`);
   if (holed) parts.push(`canvas holed`);
@@ -1064,7 +1068,7 @@ export function damageStatus(world: World): string | null {
   if (holes) parts.push(`${counted(holes, "shot hole", "shot holes")} below the water (plugged)`);
   if (r.sounded) parts.push(`${wellWords(r.sounded.feet, r.sounded.feet).replace(/ in the well, sir, and holding steady\.$/, "").toLowerCase()} in the well at the last sounding`);
   const men = (r.killed ?? 0) + (r.wounded ?? 0);
-  if (r.counted) parts.push(`${countWords(r.killed ?? 0)} killed and ${countWords(r.wounded ?? 0)} wounded (the surgeon)`);
+  if (r.countedAs) parts.push(`${countWords(r.countedAs.killed)} killed and ${countWords(r.countedAs.wounded)} wounded (the surgeon)${men > (r.counted ?? 0) && n("men") ? ", more men down since" : ""}`);
   else if (men && n("men")) parts.push("men down (not yet counted)");
   if (!parts.length) return null;
   const ago = world.t - r.told.at(-1)!.t;
@@ -1084,6 +1088,14 @@ function seenWords(d: Record<string, unknown>): string {
       default: return f.stage === 2 ? `${who}'s fire is half what it was, sir: there's little left of her broadside.` : `${who}'s fire is slackening, sir: she has guns dismounted.`;
     }
   }).join(" ");
+}
+
+/** "What's our damage?" (playtest 2026-12-11): the first lieutenant gives what has been reported to him, no more. */
+export function damageAnswer(world: World): string {
+  if (world.damage !== "real") return world.ships[0]?.rulings?.log.length ? "The umpires' rulings stand as they reported them, sir." : "No damage, sir.";
+  const s = damageStatus(world);
+  if (!s) return "Nothing has been reported to me, sir.";
+  return `${s.replace(/^Damage reported: /, "Reported to me so far, sir: ").replace(/; the last report .*$/, "")}.`;
 }
 
 /** Real damage, told by the officer whose matter it is (real-damage.md): each finding in his words. */

@@ -203,6 +203,22 @@ guns to the bow or stern ports to fire ahead or astern, or back to the broadside
 the words by decide.ts ("bow"/"forward", "stern"/"aft", "back"/"return"/"house"). The model: a kind
 `chasers` with `port`. Listed in `WAITING_FOR_RERECORD` in `test/command/coverage.test.ts` until the run.
 
+### The playtest's phrasings (2026-12-11, first-command worktree)
+
+From the automated playtest of the first command (ten games, offline). The lexicon now reads them; Jev and the
+model should be asked them at the re-record, and their many cousins reach the paid tiers:
+- `ask` with the new subject `damage` ("what's our damage?", "damage report", "how badly are we hurt?"): the
+  first lieutenant gives what has been reported. Jev's `ask` verb and the model's `ask` kind need the subject.
+- "engage the Vigilante", "attack the Vigilante": fire as they bear on her. "fire at will", "fire when ready".
+- "another shot across her bows", "fire another warning shot at the Deux Frères".
+- "how far is the Vigilante?", "range to the Vigilante", "bearing of the Vigilante", "how is the Vigilante?",
+  "what of the Vigilante?": the watch's answer on her (make-of).
+- "send a prize crew to the Marie-Jeanne"; "pump ship", "man both pumps"; "load chainshot" (one word: Jev read it
+  as a plain load and dropped the shot).
+- In the user's journal Jev read "signal marie-jeanne to take course 150" as `steer_course` for our own ship
+  (p 0.98), and "signal cutter to heave to" as our `heave_to`. The lexicon now reads the first as a signal to a
+  prize; the guard refuses it for a vessel not ours. Jev should learn `signal_vessel` for both.
+
 ## Done
 
 (none yet)

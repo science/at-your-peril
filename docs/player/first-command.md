@@ -158,8 +158,8 @@ officer whose matter it is, when he would know it:
 - **Men struck** are killed or wounded, about one in four killed. Nobody counts them in action: the
   dead go over the side and the wounded are carried below. When several go down together the first
   lieutenant says so ("Several men down at the guns, sir"). When no harm has come for five minutes the
-  action is over, and the surgeon gives his count: "Two killed, sir, and five wounded." Ask "how many
-  men have we lost?" at any time: in action the first lieutenant gives his rough word, after it the
+  action is over, and the surgeon gives his count: "Two killed, sir, and five wounded." Ask "what's
+  our damage?" for everything reported to the first lieutenant so far, or "how many men have we lost?" at any time: in action the first lieutenant gives his rough word, after it the
   surgeon his count. Your letter to the Admiral gives the loss.
 - **Water.** A shot below the water, or near it when she heels toward it, lets the sea in. The
   carpenter plugs each hole he finds, but about one in four lies where he cannot come at it. His mate

@@ -23,7 +23,7 @@ import { compileDirective, OWN_BOAT } from "../orders/compile.ts";
 import type { GameEvent, World } from "../orders/world.ts";
 import type { OrderSpec } from "../orders/types.ts";
 import { orderSpeaker, SPEAKER_NAMES, spoken } from "../present/speaker.ts";
-import { clockTime, damageStatus, describeEvent, duration, figureWords, FINDING_NAMES, inquiryQuestion, inquiryWords, lastSignalWords, progressReport, ROLE_NAMES, shipsTime, statusLine, underWayReply } from "../present/text.ts";
+import { clockTime, damageAnswer, damageStatus, describeEvent, duration, figureWords, FINDING_NAMES, inquiryQuestion, inquiryWords, lastSignalWords, progressReport, ROLE_NAMES, shipsTime, statusLine, underWayReply } from "../present/text.ts";
 import { figureWithOrder } from "../orders/tracked.ts";
 import { adviseCaptain, answerQuestion, closeInquiry, questionOrders, REPLY_KINDS, speakFreely, type ReplyKind } from "../orders/officers.ts";
 import { lastSignal } from "../orders/midshipman.ts";
@@ -214,7 +214,7 @@ export const interruptPrompt = (s: Session) => {
  * The session's own command words (time, reports, the log), as opposed to orders to the ship.
  * The help documents every one (test/cli/help.test.ts); rates (x5) and dev mode's are apart.
  */
-export const SESSION_COMMANDS = ["help", "?", "below", "chart", "erase", "status", "s", "sails", "marks", "orders", "course", "board", "begin", "abandon", "letters", "shiver", "spill", "fill", "back", "grapple", "boarders", "cast", "beat", "clear", "secure", "pause", "resume", "go", "belay",
+export const SESSION_COMMANDS = ["help", "?", "below", "chart", "erase", "status", "s", "sails", "marks", "orders", "course", "board", "begin", "abandon", "letters", "shiver", "spill", "fill", "back", "grapple", "boarders", "cast", "beat", "clear", "secure", "pause", "resume", "go", "carry", "continue", "sitrep", "belay",
   "next", "wait", "autopause", "record", "dev", "quit", "exit"];
 
 /**
@@ -449,6 +449,7 @@ function run(s: Session, typed: string, given: Reply | undefined, escalate: bool
       if (compiled.ask === "guns") return [...deckSaid, gunsInHand(world, compiled.side)];
       if (compiled.ask === "losses") return [...deckSaid, ...lossesAnswer(world)];
       if (compiled.ask === "well") return [...deckSaid, ...wellAnswer(world)];
+      if (compiled.ask === "damage") return [...deckSaid, spoken("first-lieutenant", damageAnswer(world))];
       return [...deckSaid, spoken("master", compiled.ask === "con" ? whoHasTheShip(world) : intentions(world))];
     }
     note(s, { kind: "order" });
@@ -546,11 +547,19 @@ function belayLine(s: Session, ask: BelayAsk): string[] {
   return drain(s, [spoken(who, `${r.done}${hands ? ` ${hands.lead ?? hands.tail}` : ""}`)]);
 }
 
+/** A line that begins as a helm order, and one that speaks of the sails. */
+const STEER_LEAD = /^(?:steer|set|course|head|come|bear|keep|lay|helm|bring)\b/;
+const SAIL_WORD = /\b(?:sail|sails|canvas|topsails?|courses|reef(?:ed|s)?|plain|poles|staysails?|topgallants?|royals?|jibs?|spanker)\b/;
+/** The captain's word to carry on, as a report is made: the clock runs again (playtest 2026-12-11). */
+const CARRY_ON = new Set(["carry on", "very good", "very well", "very well carry on", "very good carry on", "continue", "make it so", "very good mr bowles", "thank you carry on"]);
+
 /** What the officer says to a line he could not place, naming the order he did recognise. */
 function notUnderstood(s: Session, text: string, verbs?: string[]): string {
   const presets = Object.keys(ours(s.clock.world).cls.presets);
-  if (verbs?.length === 1 && verbs[0] === "steer") return `Steer what course, sir? (${text.replace(/^\S+\s*/, "")})`;
-  if (verbs?.length === 1 && verbs[0] === "make-sail") return `No such sail plan, sir. Try: ${presets.join("; ")}`;
+  // Only a line that is plainly about the helm or the sails is answered so (playtest 2026-12-11: "what do you
+  // make of her?" and "signal the Marie-Jeanne to take course 150" were not).
+  if (verbs?.length === 1 && verbs[0] === "steer" && STEER_LEAD.test(text)) return `Steer what course, sir? (${text.replace(/^\S+\s*/, "")})`;
+  if (verbs?.length === 1 && verbs[0] === "make-sail" && SAIL_WORD.test(text)) return `No such sail plan, sir. Try: ${presets.join("; ")}`;
   return "I don't understand, sir. (help lists the orders)";
 }
 
@@ -561,6 +570,8 @@ function isCommand(s: Session, cmd: string, rest: string[], arg: string, asked: 
   const count = rest.length <= 1 && (alone || /^\d+(?:\.\d+)?$/.test(rest[0]!));
   if (cmd === "help" || cmd === "?") return true;
   if (alone && ["status", "s", "sails", "marks", "orders", "course", "chart", "pause", "resume", "go"].includes(cmd)) return true;
+  if (!asked && CARRY_ON.has([cmd, ...rest].join(" "))) return true;
+  if (["status report", "report", "sitrep", "ship's state", "state of the ship"].includes([cmd, ...rest].join(" "))) return true;
   if (stationWord(cmd, rest)) return true;
   if (eraseWords(cmd, rest)) return true;
   if (readBelay([cmd, ...rest].join(" ")) && !readsAsDeck(s, arg ? `${cmd} ${arg}` : cmd)) return true;
@@ -583,7 +594,8 @@ function sessionCommand(s: Session, cmd: string, rest: string[], arg: string, as
   const rub = eraseWords(cmd, rest);
   if (rub) return erase(s, rub);
   if (cmd === "chart") return chartWords(s);
-  if (cmd === "status" || cmd === "s") return status(s);
+  if (cmd === "status" || cmd === "s" || ["status report", "report", "sitrep", "ship's state", "state of the ship"].includes([cmd, ...rest].join(" "))) return status(s);
+  if (CARRY_ON.has([cmd, ...rest].join(" "))) { resume(s.clock); return [`Carry on (×${s.clock.rate}).`]; }
   if (cmd === "sails") return [Object.keys(ours(world).cls.presets).join("; "), ...canvasOut(world)];
   if (cmd === "marks") return marks(s);
   if (cmd === "orders") {

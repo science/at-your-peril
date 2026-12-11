@@ -38,6 +38,8 @@ export function toldOf(r: Rulings): { men: number; gunIds: string[] } {
 export function strikesWhy(world: World, v: Vessel): NonNullable<Rulings["beaten"]>["why"] | null {
   const r = v.rulings;
   if (!r) return null;
+  // A merchant's master decides for himself, by the shot about him (the-merchant-masters.md).
+  if (world.convoy?.vessels.some((x) => x.id === v.id && x.role === "merchant")) return null;
   // Disabled: he knows it, and strikes whatever his resolve.
   if (v.ship.water && wellFeet(v) >= DISABLED_FEET) return "water";
   if (r.wheel && new Set(r.cut.map((c) => c.group).filter((g) => BRACED.has(g))).size >= 2) return "unmanageable";

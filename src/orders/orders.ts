@@ -90,7 +90,7 @@ export function issueOrder(world: World, spec: OrderSpec, v: Vessel = ours(world
   }
   if (spec.kind === "quarters") {
     // The drum beats, at once: the helm and sail orders go on as they were.
-    if (spec.beat === "to") beatToQuarters(world);
+    if (spec.beat === "to") { beatToQuarters(world); if (spec.then && v.quarters) v.quarters.then = spec.then; }
     else beatRetreat(world);
     order.status = "completed";
     return order;

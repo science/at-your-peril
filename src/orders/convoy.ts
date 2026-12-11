@@ -531,6 +531,10 @@ export function stepConvoy(w: World, events: readonly GameEvent[]): GameEvent[] 
     }
     if (gunsOf(us).target === v.id) { ceaseFiring(w, us); setGunTarget(w, null, us); }
   }
+  // Any vessel struck or taken, merchant or escort, is not fired on (playtest 2026-12-11: the guns fired on at
+  // a merchant that had struck until the magazine was empty).
+  const target = gunsOf(us).target;
+  if (target && c.vessels.some((x) => x.id === target && (x.state === "struck" || x.state === "taken"))) { ceaseFiring(w, us); setGunTarget(w, null, us); }
   if (w.t + 1e-9 < c.nextLook) return out;
   c.nextLook = w.t + LOOK_EVERY;
   commodore(w, out);

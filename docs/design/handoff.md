@@ -750,6 +750,38 @@ Questions for the user: `docs/review/balance-and-spares-questions.md`.
 - **Not built:** B4 (the damaged weatherliness), S5 (rigging times), the question "what spare sails have
   we?", storm canvas, a demo script of its own.
 
+### The overnight of 2026-12-11: prizes signalled, the journal, damage steps 5 and 6, the playtest's faults (first-command worktree)
+
+- **Signalling the prizes** (`signalling-prizes.md`, "As built"): `src/orders/prizes.ts`, the deck intent
+  `signal-vessel`. **The cutter recovered from tow:** laid within a cable of her prize with the way off both,
+  the recall (or hoist in) has the prize crew veer her down (`recallBoat`, `RecallAnswer.veered`).
+- **The journal records the game** (`src/cli/journal-record.ts`): a start row, every event with its words, and
+  each game minute every vessel's state; `readRecords`, and the report's "Major events" and "At the end".
+  `readJournal` returns only the lines typed.
+- **Real damage, step 5** (`src/orders/seen.ts`): the enemy's harm as our officers see it within two miles.
+  **Step 6** (`src/orders/strike.ts`): the French captains strike from what they have been told, by temperament;
+  merchants by their masters only; disabled ships whatever.
+- **The automated playtest** (a subagent, ten offline games; its report and command logs were in the session's
+  scratchpad, its findings summarised in `docs/review/overnight-2026-12-11-questions.md`). Mended from it:
+  - our guns cease on any convoy vessel struck or taken (`stepConvoy`);
+  - `status` gives the surgeon's figures as he gave them (`Rulings.countedAs`) and each wounded mast once;
+  - the first lieutenant asks to heave to for the cutter only once she is returning, and the signal midshipman
+    reports a possession signal she has not answered (`recall-unanswered` with `facts.prize`);
+  - yes to "Shall I beat to quarters?" after an order to fire runs out and fires once cleared (`Quarters.then`);
+  - a number of men to the pumps is the number in all; full crews is not most; secured not at quarters the men
+    go back to their work;
+  - the letter: struck vessels "could not be boarded before the fog came down", an unbeaten escort is named,
+    "we exchanged fire" when the sloop was in action, and the Admiral speaks of the escort crippled only when one
+    struck;
+  - the parser: lines beginning "make" or about "course" are answered "I don't understand" unless they speak of
+    sails or the helm; "X, Y and Z" split into orders read whole (`ordersInRow`); questions of range, bearing and
+    how she does; "what's our damage?" (`ask` subject `damage`); "engage", "fire at will", "another shot across her
+    bows", "send a prize crew to", "pump ship", "chainshot"; "carry on", "very good" and "continue" resume the
+    clock; "report" and "sitrep" give the status.
+  - **Not mended** (the questions file has them): the master's close order against an enemy astern and its
+    raking questions; a sail order ending his close; the powder allowance; firing under no colours; lay aboard a
+    convoy vessel; the bell in the progress report; the second ruse's silent failure.
+
 ### UAT, the parser: orders to other vessels and the player's phrasings (2026-12-11, first-command worktree)
 
 From the journal `journal/2026-12-11T03-56-55-first-command.jsonl` (read by a subagent; its findings,

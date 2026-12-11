@@ -473,6 +473,9 @@ export function holdInTow(world: World): void {
   }
 }
 
+/** Within this of the ship a boat standing off for our way lies under our lee; farther, she is still coming (m; ESTIMATE). */
+const STAND_OFF_RANGE = 1852;
+
 /** Within this of the prize that tows her (m; hail), and with this little way between the two (m/s), her painter can be veered down to us. */
 export const VEER_RANGE = CABLE;
 const VEER_SPEED = 0.8;
@@ -772,7 +775,8 @@ function comeAlongside(world: World, boat: Vessel, o: BoatOfficer, env: Env): Sa
   if (!o.standingOff && way > TOO_MUCH_WAY) {
     o.standingOff = true;
     o.standingSince = world.t;
-    said.push({ type: "BoatStandingOff", significance: 2, data: { ...named(world, boat.id), wayKn: way } });
+    // Far off, she is not "under our lee": she cannot come up with us (playtest 2026-12-11, twelve cables off).
+    said.push({ type: "BoatStandingOff", significance: 2, data: { ...named(world, boat.id), wayKn: way, ...(Math.hypot(b.x, b.y) > STAND_OFF_RANGE ? { far: true } : {}) } });
   } else if (o.standingOff && way < WAY_OFF) o.standingOff = false;
 
   const out = b.y * lee; // how far to leeward of the ship's centre line he is

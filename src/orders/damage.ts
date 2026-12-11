@@ -174,7 +174,7 @@ export function tellFindings(world: World, v: Vessel): GameEvent[] {
   const count: GameEvent[] = men > (r.counted ?? 0) && actionOver(world, r)
     ? [{ t: world.t, type: "DamageReported", significance: 2, data: { on: v.id, name: v.ship.name, by: "surgeon", items: [{ what: "casualties", killed: r.killed, wounded: r.wounded }] } }]
     : [];
-  if (count.length) { r.counted = men; (r.told ??= []).push({ t: world.t, items: [] }); }
+  if (count.length) { r.counted = men; r.countedAs = { killed: r.killed ?? 0, wounded: r.wounded ?? 0 }; (r.told ??= []).push({ t: world.t, items: [] }); }
   if (!r.found?.length) return count;
   const firstDue = new Map<FindingBy, number>();
   for (const f of r.found) if (f.due! <= world.t + 1e-9 && !firstDue.has(f.by)) firstDue.set(f.by, f.due!);

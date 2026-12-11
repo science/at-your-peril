@@ -21,7 +21,7 @@ import { bendTimes, menToBend } from "../crew/bending.ts";
 import { damageAloft } from "../crew/balance.ts";
 import { boatOfficerOf, HAIL, TOO_MUCH_WAY } from "./boat-officer.ts";
 import { boatName } from "./boats.ts";
-import { inSight } from "./signals.ts";
+import { GLASS, inSight, legible } from "./signals.ts";
 import { hookOnWhen, SAFE_WAY } from "../crew/boats.ts";
 import { norm180, norm360, POINT } from "../core/angles.ts";
 import { isSet, presetSet, sectionName } from "../ship/ship.ts";
@@ -598,9 +598,9 @@ export function offerColoursOnAlarm(world: World, name: string): GameEvent | nul
 }
 
 /** The captain ordered fire before beating to quarters: the first lieutenant offers to beat to quarters. */
-export function offerQuartersToFire(world: World): void {
+export function offerQuartersToFire(world: World, then?: { how: "as-they-bear" | "broadside"; side?: GunSide }): void {
   world.officers.inquiry = {
-    ...ofKind("to-quarters"), facts: {}, proposal: { kind: "quarters", beat: "to" },
+    ...ofKind("to-quarters"), facts: {}, proposal: { kind: "quarters", beat: "to", ...(then ? { then } : {}) },
     at: world.t, matter: "fire before quarters", offered: true,
   };
 }
@@ -680,8 +680,11 @@ function boatChecks(world: World): Seen[] {
       const hail = Math.hypot(boat.ship.x - me.ship.x, boat.ship.y - me.ship.y) <= HAIL ? "yes" : "no";
       out.push(noticed("boat-waiting", { matter: `waiting ${boat.id}`, due: bo.since + BOAT_WAITING, facts: { name, hail }, proposal: { kind: "recall-boat", boat: boat.id } }));
     }
-    if (bo.recalled !== undefined && !bo.standingOff && !lyingToForHer(world)) {
-      out.push(noticed("boat-coming-back", { matter: `coming ${boat.id}`, due: bo.recalled + COMING_BACK, facts: { name, ...heaveToSide(world) }, proposal: { kind: "heave-to" } }));
+    // Coming back, or recalled where she can read the recall: one she cannot read brings her nowhere (playtest
+    // 2026-12-11: four miles off, he asked six times).
+    const reads = bo.recalled !== undefined && inSight(world, me, boat) && legible(world, me, boat, GLASS).ok;
+    if ((bo.duty === "returning" || reads) && !bo.standingOff && !lyingToForHer(world)) {
+      out.push(noticed("boat-coming-back", { matter: `coming ${boat.id}`, due: (bo.recalled ?? bo.since) + COMING_BACK, facts: { name, ...heaveToSide(world) }, proposal: { kind: "heave-to" } }));
     }
     if (bo.duty === "returning" && bo.standingOff && bo.standingSince !== undefined && !wayNoMatter(world)) {
       const way = Math.abs(toKnots(me.ship.u));
