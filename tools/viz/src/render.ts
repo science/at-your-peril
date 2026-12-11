@@ -246,6 +246,16 @@ export function draw(s: Scene, d: DrawInput): void {
       const mind = `takes us for ${c.believes === "friend" ? "a friend" : "an enemy"}${sure}${doing ? `; ${doing}` : ""}`;
       label(s, mind, left ? at.x - off - mind.length * 5.5 : at.x + off, at.y + 20, other.convoy.believes === "enemy" ? 0xe07a5f : 0x9ec5a8, 10);
     }
+    // Her guns holding for a friend in the line (the-convoy-and-the-summons.md, 7): the fouled line drawn to him.
+    if (other.holding) {
+      const f = frame.ships.find((x) => x.id === other.holding!.vessel);
+      if (f) {
+        const to = worldToScreen(c, f.pose);
+        s.overlay.moveTo(at.x, at.y).lineTo(to.x, to.y).stroke({ width: 1, color: 0xe0b04f, alpha: 0.7 });
+      }
+      const hold = `guns holding: ${other.holding.name} in the line`;
+      label(s, hold, left ? at.x - off - hold.length * 5.5 : at.x + off, at.y + 33, 0xe0b04f, 10);
+    }
     if (L.nav && other.officer) drawBoatOfficer(s, c, other, other.officer);
     if (L.signals !== false && other.sight) drawSight(s, worldToScreen(c, ship.pose), worldToScreen(c, pose), other.sight);
     if (L.signals !== false && other.hoists) drawHoists(s, worldToScreen(c, pose), (other.dims.lwl / 2) * dso, other.hoists);

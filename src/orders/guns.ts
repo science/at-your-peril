@@ -133,6 +133,8 @@ export interface GunsState {
   ceased?: boolean;
   /** A broadside ordered, to be fired at the next moment in the roll. */
   broadside?: GunSide | null;
+  /** The friend in the line of fire that the guns are holding for, once it has been said (firing.ts, `fouledBy`). */
+  holding?: string | null;
   /** A warning shot ordered: the gun, the vessel it is fired ahead of, and when the gun is ready (firing.ts, `fireWarningShot`). */
   warning?: { gun: string; target: string; at: number } | null;
   /** A broadside to be fired once every gun of this side wanted out is run out and ready. */

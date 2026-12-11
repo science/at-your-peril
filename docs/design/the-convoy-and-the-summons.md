@@ -479,6 +479,15 @@ other.
   - The cutter beats up to a prize to windward of her by the pilot's `navigateTo`; she lets fly her
     sheets within 60 m of the prize only while she has more than 1.2 m/s of way.
 
+- **Section 7, holding fire** (2026-12-10): `fouledBy` in `src/orders/firing.ts`, checked for each
+  gun in `stepFiring`, for every ship. A friend fouls the line when her hull, taken across the line
+  by her length and beam at her heading, comes within two of the shot's standard spreads at her range
+  plus `FRIEND_MARGIN` (15 m) of the line, between the port and two cables beyond the target. Friends
+  are, for our guns, our boats and the prizes taken; for any other ship, every vessel of her nation.
+  The ship keeps whom she holds for (`GunsState.holding`); ours reports it (`GunsHolding`,
+  `GunsClear`), the god view draws the fouled line to the friend and labels it. The warning shot is
+  not checked. Test: `test/orders/hold-fire.test.ts`.
+
 ## The user's answers (2026-12-10)
 
 1. **The ship** is the *Pelican*.

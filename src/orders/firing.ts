@@ -37,6 +37,7 @@
  */
 import { norm180 } from "../core/angles.ts";
 import { CABLE } from "../core/units.ts";
+import { nationOf } from "./colours.ts";
 import { bearingTo, rangeTo, relativeBearing, type Pt } from "../core/relative.ts";
 import { aimHeight, correctionShare, fallScatter, firingLag, judgedMiss, judgedRange, judgingSpread, lay, shotSpread, type Aim } from "../crew/laying.ts";
 import { rollAt } from "../sailing/roll.ts";
@@ -447,6 +448,42 @@ export function gunnerySeen(world: World, events: readonly GameEvent[], target: 
   };
 }
 
+/** A shot that misses carries on beyond its target: a friend this far beyond it is still in the line (m; the plan, section 7). */
+const CARRIES_ON = 2 * CABLE;
+/** The margin about a friend's hull beyond the shot's spread (m): the user's "moderate chance", the same for every captain (ESTIMATE). */
+export const FRIEND_MARGIN = 15;
+/** The shot's spread across the line taken for the check: this many of its standard spreads. */
+const SPREADS = 2;
+
+/**
+ * Who a ship's guns must not hit (the-convoy-and-the-summons.md, 7): ours, our own boats and our prizes;
+ * any other ship, every vessel of her nation, struck or taken (a prize has her own people still aboard).
+ */
+function friendsOf(world: World, v: Vessel, target: string): Vessel[] {
+  const taken = (x: Vessel) => world.convoy?.vessels.find((c) => c.id === x.id)?.state === "taken";
+  const mine = v === ours(world);
+  return world.ships.filter((x) => x !== v && x.id !== target && (mine ? !!v.boats.boats[x.id] || taken(x) : nationOf(x) === nationOf(v)));
+}
+
+/**
+ * The friend that lies in a gun's line of fire, or null: her hull, widened by the shot's spread at her
+ * range and FRIEND_MARGIN, covers the line from the gun's port to the target, between the gun and
+ * CARRIES_ON beyond the target.
+ */
+export function fouledBy(world: World, v: Vessel, g: GunSpec, target: Pt & { id: string }, skill: number = gunSkill(v)): Vessel | null {
+  const from = portAt(v, g), dx = target.x - from.x, dy = target.y - from.y, length = Math.hypot(dx, dy);
+  if (length <= 0) return null;
+  const ux = dx / length, uy = dy / length, spread = Math.tan((shotSpread(skill).line * SPREADS * Math.PI) / 180);
+  for (const f of friendsOf(world, v, target.id)) {
+    const rx = f.ship.x - from.x, ry = f.ship.y - from.y, along = rx * ux + ry * uy;
+    if (along <= 0 || along > length + CARRIES_ON) continue;
+    const h = (f.ship.heading * Math.PI) / 180, sin = Math.abs(Math.sin(h) * uy - Math.cos(h) * ux);
+    const half = (f.cls.hull.lwl / 2) * sin + (f.cls.hull.beam / 2) * Math.sqrt(1 - sin * sin);
+    if (Math.abs(rx * uy - ry * ux) - half < along * spread + FRIEND_MARGIN) return f;
+  }
+  return null;
+}
+
 /** A warning shot is laid this far ahead of her bow, along her course (the-convoy-and-the-summons.md, 3). */
 export const WARNING_AHEAD = CABLE;
 /** Not at quarters, one long gun's crew casts it loose, runs it out and lays it in this long (s; ESTIMATE). */
@@ -540,7 +577,18 @@ export function stepFiring(world: World, v: Vessel = ours(world)): GameEvent[] {
     const window = windowIn(world, v, side, aim);
     if (window === null) continue;
     const range = rangeTo(v.ship, target);
-    const guns = arm.filter((g) => g.side === side && ready(st, g, t) && bears(v, g, target) && (st.broadside === side || withinWill(g, range)));
+    const able = arm.filter((g) => g.side === side && ready(st, g, t) && bears(v, g, target) && (st.broadside === side || withinWill(g, range)));
+    // A gun with a friend in its line holds its fire (the-convoy-and-the-summons.md, 7); ours, the first lieutenant says so once.
+    const fouls = able.map((g) => fouledBy(world, v, g, target, skill));
+    const guns = able.filter((_, i) => !fouls[i]);
+    const friend = fouls.find((f) => f);
+    if (friend && !guns.length && st.holding !== friend.id) {
+      st.holding = friend.id;
+      events.push({ t, type: "GunsHolding", significance: 2, data: { vessel: friend.id, name: friend.ship.name } });
+    } else if (guns.length && st.holding) {
+      st.holding = null;
+      events.push({ t, type: "GunsClear", significance: 1, data: {} });
+    }
     if (!guns.length) continue;
     if (st.broadside === side) {
       const lag = firingLag(skill) * rng.normal(); // one moment for them all

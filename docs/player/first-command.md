@@ -142,6 +142,14 @@ An escort strikes when the umpires' rulings say she is beaten, as in the sham fi
 ([The great guns](gunnery.md)). Her colours come down, your guns cease firing on her, and she
 lies to under bare poles: she is a prize, taken in the same way as a merchant.
 
+**Holding fire.** A gun does not fire while a vessel it must not hit lies in its line of fire:
+nearer than the target, or no more than two cables beyond her, close enough to the line that a shot
+might strike her. Your guns hold for your own boats and your prizes; a French gun holds for any
+French vessel, struck or taken or not. The first lieutenant says so once ("The guns are holding,
+sir: Marie-Jeanne is in the line of fire.") and again when the line clears ("The line is clear,
+sir: the guns are firing."). So a merchant between you and the gun-brig shelters you from her
+guns, and the escorts must work round for a clear line.
+
 To lay the guns on a vessel, name her: `fire at the Vigilante as they bear`. With none named and
 none laid on, the first lieutenant asks which.
 

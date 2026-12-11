@@ -559,6 +559,8 @@ export interface ShipFrame {
     /** A merchant's master: his character, and how sure he is that we are French (0 to 1; the-merchant-masters.md). */ master?: string; sure?: number;
     /** A merchant: what she is doing, in words ("alarm given; running for the fog"). */ doing?: string;
   };
+  /** Her guns are holding their fire for this friend in the line (the-convoy-and-the-summons.md, 7; added 2026-12-10). */
+  holding?: { vessel: string; name: string };
 }
 
 /** An opposing captain's mind, for the god view and review afterwards (the-opposing-captain.md, "The god view"). */
@@ -919,6 +921,7 @@ function shipFrame(world: World, v: Vessel): ShipFrame {
     ...(guns ? { guns } : {}),
     ...(v.guns?.shots?.length ? { shots: v.guns.shots.map((x) => ({ gun: x.gun, side: x.side, x: x.x, y: x.y, azimuth: x.azimuth, elevation: x.elevation, reach: x.reach, range: x.range, aim: x.aim, laid: x.laid, blank: x.blank, age: world.t - x.t, ...(x.fell ? { fell: { ...x.fell } } : {}) })) } : {}),
     ...(v.guns?.fell ? { fell: structuredClone(v.guns.fell) } : {}),
+    ...(v.guns?.holding ? { holding: { vessel: v.guns.holding, name: world.ships.find((x) => x.id === v.guns!.holding)?.ship.name ?? v.guns.holding } } : {}),
     ...(v.guns?.powder ? { powder: { left: v.guns.powder.left, issued: v.guns.powder.issued, blank: v.guns.powder.blank } } : {}),
     pose: { x: ship.x, y: ship.y, heading: ship.heading, heel: ship.heel, ...(roll.amplitude ? { roll: roll.angle } : {}) },
     motion: {
