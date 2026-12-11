@@ -171,8 +171,9 @@ describe("the merchants", () => {
     const out = look(w);
     expect(cv(w, "marie-jeanne").state).toBe("struck");
     expect(colours(vessel(w, "marie-jeanne"))).toBeNull();
-    expect(cv(w, "deux-freres").state).toBe("running");
-    expect(types(out)).toEqual(expect.arrayContaining(["MerchantStruck", "MerchantRuns"]));
+    expect(cv(w, "deux-freres").state).toMatch(/^(running|covering)$/); // fled: for the fog or the brig (MM6)
+    expect(types(out)).toContain("MerchantStruck");
+    expect(types(out).some((t) => t === "MerchantRuns" || t === "MerchantTakesCover")).toBe(true);
   });
 
   it("a running merchant overhauled within two cables, our guns bearing, strikes", () => {
@@ -180,10 +181,10 @@ describe("the merchants", () => {
     showColours(ours(w), "own");
     place(w, "deux-freres", 70, STRIKE_RANGE + 3 * CABLE);
     look(w);
-    expect(cv(w, "deux-freres").state).toBe("running");
+    expect(cv(w, "deux-freres").state).toMatch(/^(running|covering)$/); // fled: for the fog or the brig (MM6)
     abeam(w, "deux-freres", STRIKE_RANGE - 50);
     look(w);
-    expect(cv(w, "deux-freres").state).toBe("running"); // our guns housed
+    expect(cv(w, "deux-freres").state).toMatch(/^(running|covering)$/); // fled: for the fog or the brig (MM6) // our guns housed
     runOutAll(w);
     look(w);
     expect(cv(w, "deux-freres").state).toBe("struck");

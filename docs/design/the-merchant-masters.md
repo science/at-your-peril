@@ -248,6 +248,23 @@ Each step is built test-first and lands on its own.
     escorts by 08:43. Laid on the Marie-Jeanne's beam with the guns run out, the sloop has her strike
     when the alarm comes. The escorts are about two miles off then, and in this light air the gun-brig
     is not beaten until 10:00; the demo allows each escort fight 150 minutes.
+- **MM6** (2026-12-10): `flee`, `coverOpen`, `coverAt` and the state `covering` in
+  `src/orders/convoy.ts`.
+  - A merchant who runs makes for the gun-brig if the brig is not beaten and no escort has struck,
+    she is nearer the brig than the sloop is, her straight way there passes no nearer the sloop than
+    four cables (`SHUN`), and the brig is nearer her than the fog is. She keeps station a cable and a
+    half beyond the brig (`COVER`), on the bearing from the sloop through the brig, moved at each
+    look. Otherwise she runs for the fog, as before.
+  - She gives up the cover for the fog when an escort strikes, or, before she has arrived (within
+    two `COVER`s of the brig), when the sloop comes across her way.
+  - She goes to the brig even before the brig has the alarm: a master runs to his escort, and
+    brings the alarm with him.
+  - Not built: the chasse-marée hauling her wind when running, rather than running before it. The
+    physics already gives her her real speed on each point of sailing; choosing the heading that
+    makes best way to the fog is left for a later pass.
+  - In the demo at seed 1 the Sainte-Anne takes cover under the brig at 08:43 and strikes at 09:58
+    when the sloop comes alongside the brig, her guns run out: two of the four merchants are ours
+    and two reach the fog, the research's outcome for a sloop played well.
 
 The escorts covering the convoy (the summons plan's step 1b) follows MM6, because covering means
 little until merchants come to the escorts for cover. Two things from the research go with it:

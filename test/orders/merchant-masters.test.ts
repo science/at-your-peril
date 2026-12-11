@@ -11,7 +11,8 @@ import { createFirstCommand } from "../../src/exercise/first-command.ts";
 import { belief, DOUBT_RANGE, drawMaster, MASTER_KINDS, PLAIN_RANGE, strikeChance, type MasterKind } from "../../src/orders/merchant-master.ts";
 import { snapshot } from "../../src/inspect/frame.ts";
 import { colours, showColours } from "../../src/orders/colours.ts";
-import { ACROSS_BOWS, ALARM_HEARD, ALARM_UP, COLOURS_READ, LOOK_EVERY, STRIKE_RANGE, stepConvoy } from "../../src/orders/convoy.ts";
+import { ACROSS_BOWS, ALARM_HEARD, ALARM_UP, COLOURS_READ, COVER, LOOK_EVERY, STRIKE_RANGE, stepConvoy } from "../../src/orders/convoy.ts";
+import { norm180 } from "../../src/core/angles.ts";
 import { describeEvent } from "../../src/present/text.ts";
 import { ensureGuns } from "../../src/orders/guns.ts";
 import { captainOf } from "../../src/orders/captain.ts";
@@ -163,7 +164,7 @@ describe("found out: the alarm, then strike or run (MM4)", () => {
       masterOf(w, "deux-freres", kind);
       put(w, "marie-jeanne", STRIKE_RANGE - 50, "astern");
       look(w);
-      expect(cvOf(w, "marie-jeanne").state, kind).toBe("running");
+      expect(cvOf(w, "marie-jeanne").state, kind).toMatch(/^(running|covering)$/);
       runOutAll(w);
       put(w, "deux-freres", STRIKE_RANGE - 50, "beam");
       look(w);
@@ -211,7 +212,7 @@ describe("found out: the alarm, then strike or run (MM4)", () => {
     masterOf(w, "marie-jeanne", "stubborn");
     stepConvoy(w, [fell(w, "marie-jeanne")]);
     expect(cvOf(w, "marie-jeanne").believes).toBe("enemy");
-    expect(cvOf(w, "marie-jeanne").state).toBe("running");
+    expect(cvOf(w, "marie-jeanne").state).toMatch(/^(running|covering)$/); // fled: for the fog or the brig (MM6)
     expect(cvOf(w, "marie-jeanne").shotsNear).toBe(1);
     stepConvoy(w, [fell(w, "marie-jeanne"), fell(w, "marie-jeanne", -40), fell(w, "marie-jeanne", 60)]);
     expect(cvOf(w, "marie-jeanne").state).toBe("struck"); // three in one fall: a broadside, point blank
@@ -323,5 +324,100 @@ describe("the alarm heard and seen (MM5)", () => {
     near(w, "deux-freres", "marie-jeanne", 0, CABLE);
     w.officers.inquiry = null;
     expect(look(w).filter((e) => e.type === "Inquiry")).toHaveLength(0);
+  });
+});
+
+describe("where a runner goes (MM6)", () => {
+  const cvOf = (w: World, id: string) => w.convoy!.vessels.find((x) => x.id === id)!;
+  const ship = (w: World, id: string) => w.ships.find((x) => x.id === id)!;
+  const at = (w: World, id: string, x: number, y: number) => { const v = ship(w, id).ship; v.x = x; v.y = y; };
+  const look = (w: World) => { w.convoy!.nextLook = w.t; return stepConvoy(w, []); };
+  /**
+   * Our colours up, the gun-brig at the origin and fighting; the sloop two miles south of her; the fog
+   * far to the east. Every merchant but the Sainte-Anne is taken far off; she is put where the test says.
+   */
+  function scene(): World {
+    const w = createFirstCommand(1);
+    showColours(ours(w), "own");
+    for (const v of w.ships.slice(1)) v.ship.x += 60 * 1852;
+    at(w, "vigilante", 0, 0);
+    at(w, "pelican", 0, -2 * NAUTICAL_MILE);
+    w.convoy!.fog = { x: 20 * NAUTICAL_MILE, y: 0 };
+    cvOf(w, "vigilante").believes = "enemy";
+    captainOf(ship(w, "vigilante"))!.fighting = true;
+    return w;
+  }
+  /** The true bearing from the brig of the merchant's station on her. */
+  const coverBearing = (w: World) => {
+    const brig = ship(w, "vigilante").ship, task = ship(w, "sainte-anne").crew.station!;
+    const b = ("bearing" in task.at! ? task.at.bearing : 0) + brig.heading;
+    return ((b % 360) + 360) % 360;
+  };
+
+  it("a merchant nearer the gun-brig than we are, her way to it clear of us, makes for the brig's far side from us, under her guns", () => {
+    const w = scene();
+    at(w, "sainte-anne", 0.5 * NAUTICAL_MILE, -1.2 * NAUTICAL_MILE); // found out by our colours, a mile off
+    const out = look(w);
+    expect(cvOf(w, "sainte-anne").state).toBe("covering");
+    expect(ship(w, "sainte-anne").order?.spec).toMatchObject({ kind: "keep-station", target: "vigilante", mode: "station", at: { range: COVER } });
+    // The sloop is to the south of the brig, so the far side is the north.
+    expect(Math.abs(norm180(coverBearing(w) - 0))).toBeLessThan(10);
+    const told = out.find((e) => e.type === "MerchantTakesCover")!;
+    expect(describeEvent(told, w)).toBe("Officer of the watch: Sainte-Anne is making for the Vigilante, sir, to get under her guns.");
+  });
+
+  it("as the sloop moves round the brig, the place she makes for moves to keep the brig between them", () => {
+    const w = scene();
+    at(w, "sainte-anne", 0.5 * NAUTICAL_MILE, -1.2 * NAUTICAL_MILE);
+    look(w);
+    at(w, "pelican", -2 * NAUTICAL_MILE, 0); // now to the west of the brig
+    look(w);
+    expect(Math.abs(norm180(coverBearing(w) - 90))).toBeLessThan(10);
+  });
+
+  it("one whose way to the brig passes near the sloop, or who is nearer the fog, runs for the fog", () => {
+    const w = scene();
+    at(w, "sainte-anne", 0, -2.6 * NAUTICAL_MILE); // beyond the sloop from the brig
+    look(w);
+    expect(cvOf(w, "sainte-anne").state).toBe("running");
+    const v = scene();
+    v.convoy!.fog = { x: 0.5 * NAUTICAL_MILE, y: -0.6 * NAUTICAL_MILE };
+    at(v, "sainte-anne", 0.5 * NAUTICAL_MILE, -1.2 * NAUTICAL_MILE);
+    look(v);
+    expect(cvOf(v, "sainte-anne").state).toBe("running");
+  });
+
+  it("with the gun-brig beaten, or an escort struck, a merchant under cover gives it up and runs for the fog", () => {
+    const w = scene();
+    at(w, "sainte-anne", 0.5 * NAUTICAL_MILE, -1.2 * NAUTICAL_MILE);
+    look(w);
+    expect(cvOf(w, "sainte-anne").state).toBe("covering");
+    const furet = ship(w, "furet");
+    furet.rulings = { ...(furet.rulings ?? {}), beaten: { t: 0, why: "men" } } as typeof furet.rulings;
+    const out = look(w);
+    expect(cvOf(w, "sainte-anne").state).toBe("running");
+    expect(describeEvent(out.find((e) => e.type === "MerchantRuns")!, w)).toBe("Officer of the watch: Sainte-Anne has made all sail and is running, sir. She has given up the escort's protection.");
+  });
+
+  it("on her way to the brig, with the sloop come between, she gives it up and runs for the fog", () => {
+    const w = scene();
+    at(w, "sainte-anne", 0.5 * NAUTICAL_MILE, -1.2 * NAUTICAL_MILE);
+    look(w);
+    at(w, "pelican", 0.3 * NAUTICAL_MILE, -0.7 * NAUTICAL_MILE); // across her way, nearer the brig than she is
+    look(w);
+    expect(cvOf(w, "sainte-anne").state).toBe("running");
+  });
+
+  it("under cover she still strikes when overhauled under our guns", () => {
+    const w = scene();
+    at(w, "sainte-anne", 0.5 * NAUTICAL_MILE, -1.2 * NAUTICAL_MILE);
+    look(w);
+    const st = ensureGuns(ours(w));
+    for (const g of Object.values(st.state)) { g.stage = "run-out"; g.want = "run-out"; }
+    const us = ours(w).ship, sa = ship(w, "sainte-anne").ship, r = ((us.heading + 90) * Math.PI) / 180;
+    sa.x = us.x + Math.sin(r) * CABLE;
+    sa.y = us.y + Math.cos(r) * CABLE;
+    look(w);
+    expect(cvOf(w, "sainte-anne").state).toBe("struck");
   });
 });

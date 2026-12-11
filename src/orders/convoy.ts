@@ -61,9 +61,13 @@ const ODDS = 0.2;
 export const ALARM_HEARD = 1 * NAUTICAL_MILE;
 /** The ensign is bent on and run up to the masthead in this long, and flies from then until she strikes (s). */
 export const ALARM_UP = 30;
+/** A merchant taking cover keeps this far beyond the gun-brig, on her far side from the sloop (MM6). */
+export const COVER = 1.5 * CABLE;
+/** She makes for cover only if her way there passes no nearer the sloop than this: beyond her carronades' reach. */
+export const SHUN = 4 * CABLE;
 
 export type Belief = "friend" | "enemy";
-export type MerchantState = "lying-to" | "in-company" | "gathering" | "closing" | "running" | "struck" | "taken" | "escaped";
+export type MerchantState = "lying-to" | "in-company" | "gathering" | "closing" | "running" | "covering" | "struck" | "taken" | "escaped";
 /** The escort the scattered convoy gathers on: the gun-brig, the escort's commander (the-merchant-masters.md, MM2). */
 export const GATHER_ON = "vigilante";
 
@@ -253,11 +257,56 @@ function knowEnemy(w: World, cv: ConvoyVessel, v: Vessel, why: string, out: Game
     out.push(ev(w, "MerchantAlarm", 0, { vessel: v.id, name: v.ship.name }));
     tellAlarm(w, cv, v, out);
     if (underOurGuns(w, v)) return strike(w, cv, v, "under our guns", out);
-    const was = cv.state;
-    cv.state = "running";
-    run(w, v);
-    if (was !== "running") out.push(ev(w, "MerchantRuns", 1, { vessel: v.id, name: v.ship.name, why }));
+    flee(w, cv, v, why, out);
   }
+}
+
+/**
+ * Where the sloop's enemy runs (MM6): under the gun-brig's guns on her far side from the sloop, if
+ * she can get there, or else for the fog.
+ */
+function flee(w: World, cv: ConvoyVessel, v: Vessel, why: string, out: GameEvent[]): void {
+  const brig = vesselOf(w, GATHER_ON);
+  if (brig && coverOpen(w, v, brig)) {
+    if (cv.state === "covering") return;
+    cv.state = "covering";
+    issueOrder(w, { kind: "make-sail", preset: v.cls.sailLadder[0]! }, v);
+    issueOrder(w, { kind: "keep-station", target: brig.id, name: brig.ship.name, mode: "station", at: coverAt(w, brig) }, v);
+    out.push(ev(w, "MerchantTakesCover", 1, { vessel: v.id, name: v.ship.name, escort: brig.ship.name, why }));
+    return;
+  }
+  const was = cv.state;
+  cv.state = "running";
+  run(w, v);
+  if (was !== "running") out.push(ev(w, "MerchantRuns", 1, { vessel: v.id, name: v.ship.name, why }));
+}
+
+/** The place under the brig's guns, on her far side from the sloop, as a station on her (bearing from her head, deg). */
+function coverAt(w: World, brig: Vessel): { bearing: number; range: number } {
+  const away = bearingTo(ours(w).ship, brig.ship);
+  return { bearing: Math.round(((away - brig.ship.heading) % 360 + 360) % 360), range: COVER };
+}
+
+/** The nearest the sloop comes to the straight way from `a` to `b` (m). */
+function nearestToWay(w: World, a: { x: number; y: number }, b: { x: number; y: number }): number {
+  const p = ours(w).ship, dx = b.x - a.x, dy = b.y - a.y, len2 = dx * dx + dy * dy;
+  const k = len2 > 0 ? Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / len2)) : 0;
+  return Math.hypot(p.x - (a.x + k * dx), p.y - (a.y + k * dy));
+}
+
+/**
+ * Whether a merchant can take cover under the gun-brig (MM6): the brig fights on and no escort has
+ * struck; she is nearer the brig than the sloop is; her way there passes no nearer the sloop than
+ * SHUN; and the brig is nearer her than the fog is. Once arrived, only an escort struck ends it.
+ */
+function coverOpen(w: World, v: Vessel, brig: Vessel): boolean {
+  const c = w.convoy!, us = ours(w);
+  if (c.vessels.some((x) => x.role === "escort" && vesselOf(w, x.id)?.rulings?.beaten)) return false;
+  const there = rangeTo(v.ship, brig.ship) <= 2 * COVER;
+  if (there) return true;
+  return rangeTo(v.ship, brig.ship) < rangeTo(us.ship, brig.ship)
+    && nearestToWay(w, v.ship, brig.ship) > SHUN
+    && rangeTo(v.ship, brig.ship) < rangeTo(v.ship, c.fog);
 }
 
 /**
@@ -394,6 +443,20 @@ export function stepConvoy(w: World, events: readonly GameEvent[]): GameEvent[] 
         // Her French colours down (and not ours: those she would know at once), she is no protection: back to the brig.
         if (cv.believes === "friend" && colours(us) !== "french") gather(w, cv, v);
         break;
+      case "covering": {
+        const brig = vesselOf(w, GATHER_ON);
+        if (!brig || !coverOpen(w, v, brig)) {
+          cv.state = "running";
+          run(w, v);
+          out.push(ev(w, "MerchantRuns", 1, { vessel: v.id, name: v.ship.name, why: "cover lost" }));
+          break;
+        }
+        // The brig kept between her and the sloop as they move.
+        const next = coverAt(w, brig);
+        if (v.order?.spec.kind === "keep-station") v.order.spec.at = next;
+        if (v.crew.station) v.crew.station.at = next;
+        break;
+      }
       case "running":
         if (rangeTo(v.ship, c.fog) < CABLE * 3 || range >= ESCAPED) {
           cv.state = "escaped";

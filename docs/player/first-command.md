@@ -60,9 +60,16 @@ has the alarm knows you for the enemy: an escort clears for action, and a mercha
 alarm herself, so it runs down the convoy to the escorts. Your masthead reports each alarm it
 sees ("Deck there! Deux Frères has a flag at her masthead, and she's fired a musket!"), and under
 French colours the first lieutenant offers, once, to hoist your own, since the French ones will
-deceive nobody now. Then the master who found you out runs for the
-fog bank to the east-north-east under all she can carry, unless she is already under your guns:
-within two cables, your guns run out and bearing on her. Then he strikes.
+deceive nobody now. Then the master who found you out flees under all she can carry, unless she
+is already under your guns: within two cables, your guns run out and bearing on her. Then he
+strikes. Where she flees:
+
+- **Under the gun-brig's guns,** a cable and a half beyond her on her far side from you, moving
+  round her as you move. She goes there if the brig is nearer to her than to you, nearer to her
+  than the fog is, and her way there passes no nearer than four cables to you.
+- **Otherwise the fog bank** to the east-north-east.
+- **She gives up the brig's protection** for the fog when an escort strikes, or when you come
+  across her way before she gets there.
 
 Until something alarms them, the merchant masters are gathering the convoy: each makes for the
 gun-brig and takes his place in the line astern of her, beating up to her if he must (a French
