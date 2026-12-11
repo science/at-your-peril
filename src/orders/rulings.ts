@@ -26,6 +26,7 @@ import { quarterBill } from "../crew/quarter-bill.ts";
 import { GUN_KINDS, type GunSide, type GunSpec, type ShotKind } from "../ship/guns.ts";
 import type { MastId, ShipClass, TrimGroupId } from "../ship/types.ts";
 import { ensureGuns } from "./guns.ts";
+import { castles, noteFindings, tellFindings, type Finding } from "./damage.ts";
 import type { EngageSeen } from "../exercise/exercise.ts";
 import type { GameEvent } from "./types.ts";
 // world.ts imports this module too; each uses the other only inside functions, so the cycle is safe.
@@ -176,6 +177,8 @@ export interface Rulings {
   unsaid?: Ruling[];
   /** Struck by real shot as well as notional: such harm is not lifted at the retreat. */
   real?: boolean;
+  /** Real damage: findings noted and not yet told (damage.ts). */
+  found?: Finding[];
 }
 
 export function rulingsOf(v: Vessel): Rulings {
@@ -238,8 +241,6 @@ type Deck = "upper" | "spar" | "low";
 const BAND = 2.0, LOWER_DECK = 2.1;
 /** A ball's harm is the side shot's times its sweep over her beam, held within these. */
 const SWEEP_MIN = 1, SWEEP_MAX = 3;
-/** The quarterdeck and forecastle reach this far (m) beyond their foremost and aftmost guns (ESTIMATE). */
-const CASTLE_PAD = 2;
 
 /** The deck whose men a ball at height z (m above the water) is among, and their band of heights. */
 function deckAt(cls: ShipClass, z: number): { deck: Deck; lo: number; hi: number } {
@@ -249,17 +250,6 @@ function deckAt(cls: ShipClass, z: number): { deck: Deck; lo: number; hi: number
   return { deck, lo, hi: lo + BAND };
 }
 
-/** The stretches of her length (m forward of midships) that the quarterdeck and forecastle cover; all of her if she has neither. */
-function castles(cls: ShipClass): [number, number][] {
-  const half = cls.hull.lwl / 2, arm = cls.armament ?? [];
-  const xs = (d: string) => arm.filter((g) => g.deck === d).map((g) => g.x);
-  const qd = xs("quarterdeck"), fc = xs("forecastle");
-  if (!qd.length && !fc.length) return [[-half, half]];
-  const out: [number, number][] = [];
-  if (qd.length) out.push([-half, Math.max(...qd) + CASTLE_PAD]);
-  if (fc.length) out.push([Math.min(...fc) - CASTLE_PAD, half]);
-  return out;
-}
 
 /** The share of the stretch from u0 to u1 that lies within the given stretches of her length. */
 function shareWithin(u0: number, u1: number, within: [number, number][]): number {
@@ -565,9 +555,15 @@ export function stepRulings(world: World, struck: readonly GameEvent[]): { ours:
     const fresh = byShip.get(v) ?? [];
     repair(world, v);
     enforce(world, v);
+    // Real damage: no umpire; each harm is told by the officer whose matter it is, when he would know it (damage.ts).
+    if (world.damage === "real") {
+      if (fresh.length) noteFindings(world, v, fresh);
+      for (const e of tellFindings(world, v)) tell(v.id, e);
+    }
     // The umpire gathers a broadside's rulings, whose balls strike over some seconds, and reports them together.
-    if (fresh.length) (r.unsaid ??= []).push(...fresh);
-    const why = r.beaten ? null : beatenWhy(v);
+    else if (fresh.length) (r.unsaid ??= []).push(...fresh);
+    // Real damage: our ship is never ruled beaten; striking is the captain's, and not an order the game reads.
+    const why = r.beaten || (world.damage === "real" && v === world.ships[0]) ? null : beatenWhy(v);
     if (r.unsaid?.length && (world.t - r.unsaid[0]!.t >= REPORT_S - 1e-9 || why)) {
       const e = rulingsEvent(world, v, r.unsaid);
       const firers = new Set(r.unsaid.map((x) => x.by));

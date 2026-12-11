@@ -10,12 +10,12 @@ import type { OfficerRole } from "../orders/findings.ts";
 import type { GameEvent, World } from "../orders/world.ts";
 import type { OrderSpec } from "../orders/types.ts";
 
-export type Speaker = OfficerRole | "deck-lieutenant" | "umpire";
+export type Speaker = OfficerRole | "deck-lieutenant" | "umpire" | "boatswain" | "carpenter" | "surgeon";
 
 export const SPEAKER_NAMES: Record<Speaker, string> = {
   master: "Master", "officer-of-the-watch": "Officer of the watch", "first-lieutenant": "First lieutenant",
   "signal-midshipman": "Signal midshipman", lookout: "Lookout",
-  "deck-lieutenant": "Lieutenant of the main deck", umpire: "Umpire",
+  "deck-lieutenant": "Lieutenant of the main deck", umpire: "Umpire", boatswain: "Boatswain", carpenter: "Carpenter", surgeon: "Surgeon",
 };
 
 /** The officers' names, by role, as printed before what they say. */
@@ -86,5 +86,7 @@ export function eventSpeaker(e: GameEvent, world: World): Speaker {
   // What the ship sees: the masthead hails it, or the officer of the watch reports it from the deck.
   if (e.type === "Sighted" || e.type === "SightedAgain" || e.type === "MadeOut") return d.by === "masthead" ? "lookout" : "officer-of-the-watch";
   if (e.type === "LostToSight") return "officer-of-the-watch";
+  // Real damage: the officer whose matter it is (real-damage.md).
+  if (e.type === "DamageReported") return d.by as Speaker;
   return EVENT_SPEAKERS[e.type] ?? "master";
 }

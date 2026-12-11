@@ -3,12 +3,12 @@ import { drawSeed, gameSeed, npmKept, parseArgs, seedLine, SEED_MAX } from "../.
 
 describe("command-line arguments", () => {
   it("with no level named, none (the level menu), no seed (each game draws one), auto-pause on, no viewer", () => {
-    expect(parseArgs([])).toEqual({ scenario: null, seed: null, autoPause: "normal", dev: false, viz: null, replay: null, offline: false, journal: true, station: null, save: "captain", liveCaptain: false });
+    expect(parseArgs([])).toEqual({ scenario: null, seed: null, autoPause: "normal", dev: false, viz: null, replay: null, offline: false, journal: true, station: null, save: "captain", liveCaptain: false, damage: null });
   });
 
   it("reads the scenario, seed and flags in any order", () => {
     expect(parseArgs(["--seed", "7", "demo", "--no-autopause", "--dev"]))
-      .toEqual({ scenario: "demo", seed: 7, autoPause: "off", dev: true, viz: null, replay: null, offline: false, journal: true, station: null, save: "captain", liveCaptain: false });
+      .toEqual({ scenario: "demo", seed: 7, autoPause: "off", dev: true, viz: null, replay: null, offline: false, journal: true, station: null, save: "captain", liveCaptain: false, damage: null });
   });
 
   it("starts the visualizer on the default port, or the one given", () => {
@@ -22,6 +22,13 @@ describe("command-line arguments", () => {
 
   it("--offline keeps the order parser to what it knows without keys or network", () => {
     expect(parseArgs(["--offline"]).offline).toBe(true);
+  });
+
+  it("--damage umpires|real overrides the level's damage (real-damage.md, step 1); left out, the level's own", () => {
+    expect(parseArgs(["sham-fight", "--damage", "real"]).damage).toBe("real");
+    expect(parseArgs(["first-command", "--damage", "umpires"]).damage).toBe("umpires");
+    expect(parseArgs(["first-command"]).damage).toBeNull();
+    expect(() => parseArgs(["--damage", "fierce"])).toThrow("--damage takes umpires or real");
   });
 
   it("--live-captain has Jev and Claude command the other ship in the sham fight (off by default: paid, and gated on the corpus)", () => {

@@ -77,6 +77,11 @@ export const DT = 0.5; // s, the fixed simulation step
 export const DEFAULT_ORIGIN: LatLon = { lat: 50, lon: -(4 + 20 / 60) };
 
 export interface World {
+  /**
+   * Whose damage: the umpires' rulings, reported at once (drills, the default), or real harm, known only
+   * when an officer finds and reports it (docs/design/real-damage.md). Each level sets it.
+   */
+  damage?: "umpires" | "real";
   /** A copy of the world sailed ahead for a forecast (reckoning.ts): other ships' commanders give no new orders in it. */
   forecast?: boolean;
   /** Each ship's umpire's own chance, by her id (orders/rulings.ts): seeded the first time he rules. */

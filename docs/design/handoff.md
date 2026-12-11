@@ -591,6 +591,14 @@ be quicker. Not tried.
 
 ## Log (newest first)
 
+### Real damage, steps 0 and 1 (2026-12-11, first-command worktree)
+
+Plan: `real-damage.md` (its "As built" has the detail). `src/orders/damage.ts` holds the findings: who
+tells each harm and when (`findingsOf`, `noteFindings`, `tellFindings`, `gunInSight`, `castles`);
+`stepRulings` branches on `world.damage === "real"`. Speakers gain boatswain, carpenter and surgeon
+(`src/present/speaker.ts`); `DamageReported` is spoken by `data.by`. `--damage` in `src/cli/args.ts`,
+applied in `main.ts` after the level starts (a command log does not record it).
+
 ### UAT fixes: the retreat, merchants closing, the empty cutter (2026-12-11, first-command worktree)
 
 - The first lieutenant no longer offers the retreat while a vessel of another nation, not beaten,

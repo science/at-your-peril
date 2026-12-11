@@ -342,7 +342,8 @@ function eventWords(e: GameEvent, world: World): string | null {
     case "BroadsideFell": return broadsideFallWords(d as unknown as SalvoFall);
     case "ShotsFired": return d.broadside ? `${cap(String(d.side))} broadside fired, sir: ${countWords(Number(d.guns))} guns.` : null; // as they bear: the guns are heard, not reported
     case "Ruled": return rulingWords(d);
-    case "RuledBeaten": return d.on === world.ships[0]?.id
+    case "DamageReported": return damageWords(d);
+    case "RuledBeaten": return world.damage === "real" ? `${d.name} has struck her colours, sir! Cease firing!` : d.on === world.ships[0]?.id
       ? "The umpires rule us beaten, sir. We are to haul down our colours."
       : `The umpires rule the ${d.name} beaten, sir. She has hauled down her colours: cease firing!`;
     case "GunsBear": return d.ready === "out" ? `${cap(String(d.side))} guns bear, sir.`
@@ -937,6 +938,31 @@ function rulingWords(d: Record<string, unknown>): string | null {
   if (d.wheel) parts.push("Her wheel ruled shot away.");
   if (!parts.length && d.holed) parts.push(`${cap(name)}'s canvas holed, sir.`);
   return parts.length ? `Umpire: ${parts.join(" ")}` : null;
+}
+
+/** Real damage, told by the officer whose matter it is (real-damage.md): each finding in his words. */
+function damageWords(d: Record<string, unknown>): string | null {
+  const items = (d.items as { what: string; sail?: string; away?: boolean; group?: string; mast?: string; gun?: string }[]) ?? [];
+  const parts: string[] = [];
+  const holed = items.filter((f) => f.what === "sail" && !f.away).length;
+  for (const f of items) {
+    switch (f.what) {
+      case "sail": if (f.away) parts.push(`The ${SAIL_NAME(f.sail!)}'s shot away, sir: the hands are letting fly its sheets.`); break;
+      case "braces": {
+        const name = GROUP_NAME[f.group!] ?? f.group!, many = name.endsWith("s");
+        parts.push(`The ${name} ${many ? "are" : "is"} cut, sir: my mates are knotting ${many ? "them" : "it"}.`);
+        break;
+      }
+      case "stay": parts.push(`The ${STAY_NAME(f.mast!)}'s cut, sir: my mates are knotting it.`); break;
+      case "wheel": parts.push("The wheel's shot away, sir! Rigging the relieving tackles."); break;
+      case "gun": parts.push(`${cap(gunName(f.gun!))} is dismounted, sir.`); break;
+      case "mast": parts.push(f.away ? `The ${f.mast}mast's shot away, sir!` : `The ${f.mast}mast is wounded, sir: a shot in it. She'll stand if we spare her.`); break;
+    }
+  }
+  if (holed) parts.push(holed === 1 ? "Our canvas is holed, sir." : `Our canvas is holed in ${countWords(holed)} places, sir.`);
+  const leaks = items.filter((f) => f.what === "leak").length;
+  if (leaks) parts.push(leaks === 1 ? "A shot hole below the water, sir. I'm plugging it." : `${cap(countWords(leaks))} shot holes below the water, sir. I'm plugging them.`);
+  return parts.length ? parts.join(" ") : null;
 }
 
 /** A stage of a strange sail made out (the-captains-view.md, model 4): her rig, her colours, her force. */

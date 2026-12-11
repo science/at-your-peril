@@ -1,0 +1,105 @@
+/**
+ * Real damage (docs/design/real-damage.md, steps 1 and 2): with the world's damage "real", no umpire
+ * speaks. Each ruling becomes findings, each told by the officer whose matter it is when he would know
+ * it: what the quarterdeck sees at once, a gun out of sight by messenger, shot below the water and a
+ * wounded mast at the carpenter's rounds. The harm itself acts at once, as with the umpires.
+ */
+import { describe, expect, it } from "vitest";
+import { createFirstCommand } from "../../src/exercise/first-command.ts";
+import { ALBATROSS } from "../../src/ship/classes/albatross.ts";
+import { APOLLO } from "../../src/ship/classes/apollo.ts";
+import { CARPENTER_S, findingsOf, gunInSight, MESSENGER_S, noteFindings, SEEN_S } from "../../src/orders/damage.ts";
+import { rulingsOf, stepRulings, type Ruling } from "../../src/orders/rulings.ts";
+import { ours, type World } from "../../src/orders/world.ts";
+import { describeEvent } from "../../src/present/text.ts";
+
+const ruling = (r: Partial<Ruling>): Ruling => ({ t: 0, by: "vigilante", kind: "through", men: 0, ...r });
+/** Step the rulings alone `s` seconds (no shot): what is told to our ship. */
+function tellOver(w: World, s: number): string[] {
+  const out: string[] = [];
+  for (let i = 0; i < s * 2; i++) {
+    w.t += 0.5;
+    for (const e of stepRulings(w, []).ours) { const said = describeEvent(e, w); if (said) out.push(said); }
+  }
+  return out;
+}
+
+describe("real damage: what is known, and when", () => {
+  it("the first command is fought with real damage; the sham fight keeps the umpires", async () => {
+    expect(createFirstCommand(1).damage).toBe("real");
+    const { createTrial } = await import("../../src/exercise/trials.ts");
+    expect(createTrial("sham-fight", 1, { par: false }).damage ?? "umpires").toBe("umpires");
+  });
+
+  it("from the quarterdeck the captain sees every gun of a flush-decked sloop, and a frigate's upper-deck guns only in her open waist", () => {
+    for (const g of ALBATROSS.armament!) expect(gunInSight(ALBATROSS, g.id)).toBe(true);
+    const upper = APOLLO.armament!.filter((g) => g.deck === "upper");
+    const seen = upper.filter((g) => gunInSight(APOLLO, g.id));
+    expect(seen.length).toBeGreaterThan(0);
+    expect(seen.length).toBeLessThan(upper.length);
+    for (const g of APOLLO.armament!.filter((x) => x.deck !== "upper")) expect(gunInSight(APOLLO, g.id)).toBe(true);
+  });
+
+  it("each harm is a finding: who tells it, and when", () => {
+    const hidden = APOLLO.armament!.find((g) => g.deck === "upper" && !gunInSight(APOLLO, g.id))!.id;
+    const seen = APOLLO.armament!.find((g) => g.deck === "quarterdeck")!.id;
+    const f = findingsOf(APOLLO, [
+      ruling({ kind: "sail", sail: "fore-topsail", away: true }),
+      ruling({ kind: "rigging", cut: "main" }),
+      ruling({ kind: "rigging", stay: "fore" }),
+      ruling({ kind: "through", wheel: true }),
+      ruling({ kind: "through", guns: [seen, hidden], gun: seen }),
+      ruling({ kind: "through", leak: true }),
+      ruling({ kind: "mast", mast: "main", away: false }),
+      ruling({ kind: "mast", mast: "fore", away: true }),
+      ruling({ kind: "through", men: 3 }),
+    ]);
+    const of = (what: string) => f.filter((x) => x.what === what).map((x) => ({ by: x.by, after: x.after }));
+    expect(of("sail")).toEqual([{ by: "master", after: SEEN_S }]);
+    expect(of("braces")).toEqual([{ by: "boatswain", after: SEEN_S }]);
+    expect(of("stay")).toEqual([{ by: "boatswain", after: SEEN_S }]);
+    expect(of("wheel")).toEqual([{ by: "master", after: SEEN_S }]);
+    expect(of("gun")).toEqual([{ by: "first-lieutenant", after: SEEN_S }, { by: "deck-lieutenant", after: MESSENGER_S }]);
+    expect(of("leak")).toEqual([{ by: "carpenter", after: CARPENTER_S }]);
+    expect(of("mast")).toEqual([{ by: "carpenter", after: CARPENTER_S }, { by: "master", after: SEEN_S }]);
+    expect(of("men")).toEqual([]); // the surgeon's count, and the first lieutenant's word: step 3
+  });
+
+  it("real: told by the officers, each when due, and nothing by an umpire; the harm acts at once", () => {
+    const w = createFirstCommand(1);
+    const us = ours(w);
+    const gun = us.cls.armament![0]!.id;
+    noteFindings(w, us, [ruling({ kind: "sail", sail: "fore-topsail", away: true }), ruling({ kind: "through", leak: true }), ruling({ kind: "rigging", cut: "fore" }),
+      ruling({ kind: "through", guns: [gun], gun })]);
+    const atOnce = tellOver(w, SEEN_S + 1);
+    expect(atOnce).toEqual([
+      "Master: The fore topsail's shot away, sir: the hands are letting fly its sheets.",
+      "Boatswain: The fore braces are cut, sir: my mates are knotting them.",
+      "First lieutenant: The number one gun of the larboard battery is dismounted, sir.",
+    ]);
+    const later = tellOver(w, CARPENTER_S);
+    expect(later).toEqual(["Carpenter: A shot hole below the water, sir. I'm plugging it."]);
+    expect(tellOver(w, 600)).toEqual([]);
+    expect(atOnce.concat(later).some((s) => s.startsWith("Umpire"))).toBe(false);
+  });
+
+  it("real: an enemy beaten strikes, told without an umpire; our own ship is never ruled beaten", () => {
+    const w = createFirstCommand(1);
+    const brig = w.ships.find((v) => v.id === "vigilante")!;
+    rulingsOf(brig).out = { "gun-crews": brig.cls.complement };
+    const told = stepRulings(w, []);
+    const e = told.ours.find((x) => x.type === "RuledBeaten")!;
+    expect(describeEvent(e, w)).toBe("First lieutenant: Vigilante has struck her colours, sir! Cease firing!");
+    rulingsOf(ours(w)).out = { "gun-crews": ours(w).cls.complement };
+    stepRulings(w, []);
+    expect(ours(w).rulings!.beaten).toBeUndefined();
+  });
+
+  it("with the umpires, as before: the umpire reports the broadside", () => {
+    const w = createFirstCommand(1);
+    w.damage = "umpires";
+    const r = rulingsOf(ours(w));
+    r.unsaid = [ruling({ kind: "sail", sail: "fore-topsail", away: true })];
+    expect(tellOver(w, 11)).toEqual(["Umpire: Our fore topsail ruled shot away: the hands are letting fly its sheets."]);
+  });
+});

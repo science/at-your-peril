@@ -110,6 +110,7 @@ async function main(argv: string[]): Promise<void> {
       return false;
     }
     const { session } = started;
+    if (args.damage) session.clock.world.damage = args.damage; // --damage overrides the level's (real-damage.md)
     if (args.viz && !viz) {
       if (!existsSync(join(PAGE_DIR, "index.html"))) console.log("(The visualizer page is not built yet: npm run viz:build)");
       if (!existsSync(join(DECK_DIR, "index.html"))) console.log("(The captain's view is not built yet: npm run deck:build)");

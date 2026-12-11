@@ -69,6 +69,7 @@ export function createFirstCommand(seed = 1): World {
     weatherliness: estimateWeatherliness(ALBATROSS, "plain sail", wind.kn),
   });
   issueOrder(world, { kind: "steer", heading: 0 });
+  world.damage = "real"; // no umpires aboard: a King's ship against the enemy (real-damage.md)
   scheduleWindChange(world.wind, { at: 1800, over: 7200, toSpeed: knots(RISES_TO_KN) });
   issuePowder(world, 8, false); // shot and powder for eight rounds a gun: a cruising sloop's ready issue (ESTIMATE)
   const vessels: ConvoyVessel[] = [];

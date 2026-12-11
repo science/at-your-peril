@@ -140,9 +140,24 @@ her" when only one vessel has struck.
   a yes hoists ours and sends the boat.
 - "Away the cutter", in this level, asks which vessel she is to go to.
 
-An escort strikes when the umpires' rulings say she is beaten, as in the sham fight
-([The great guns](gunnery.md)). Her colours come down, your guns cease firing on her, and she
-lies to under bare poles: she is a prize, taken in the same way as a merchant.
+**Real damage.** There are no umpires aboard: this is a King's ship against the enemy. A ball does
+what it does in the sham fight (men struck, guns dismounted, sails and rigging cut, shot below the
+water), and the harm acts at once. But nobody rules on it. You hear of your own damage from the
+officer whose matter it is, when he would know it:
+- **At once,** what you can see from the quarterdeck: the master tells you of sails holed or shot
+  away, a mast shot away, the wheel; the boatswain of braces, sheets and stays cut; the first
+  lieutenant of a gun dismounted. The *Pelican* is flush-decked, so every gun is in your sight.
+  (In a frigate, a main-deck gun under the quarterdeck or forecastle comes by messenger, in a minute
+  or so.)
+- **In some minutes,** what the carpenter finds on his rounds of the wings: shot holes below the
+  water, which he plugs, and a mast wounded but standing.
+- Of the enemy you hear nothing of the kind. You see what you see of her.
+
+An escort strikes when she is beaten (a third of her men down, half a side's guns dismounted, or
+unmanageable), for now; she will come to decide it for herself. "Vigilante has struck her colours,
+sir! Cease firing!" Her colours come down, your guns cease firing on her, and she lies to under bare
+poles: she is a prize, taken in the same way as a merchant. Your own ship is never ruled beaten:
+striking is yours, and not an order the game reads.
 
 **The brig's signals to her convoy.** The gun-brig is the convoy's commodore. Once she knows you
 for an enemy she signals "close on me"; when the lugger is beaten, "make for the fog"; as she
@@ -200,5 +215,7 @@ with the Admiral's answer. Par is both escorts beaten and one merchant taken.
 - **Men away.** The ten men of the boat and her prize crews are not yet missed at the guns.
 - `status` ends with the count: prizes taken, vessels struck and not yet boarded, escorts
   struck, and the time until the evening fog.
-- **Damage** is the sham fight's umpires' rulings, spoken by "the umpire", on real shot.
+- **Damage** is being built (`docs/design/real-damage.md`): men killed and wounded are not yet
+  reported (the first lieutenant's word and the surgeon's count), water does not yet come in through
+  the holes, and the French do not yet strike by their own decision.
 - The seed changes the wind and the escorts' characters, but not where the French lie.

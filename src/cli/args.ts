@@ -1,7 +1,7 @@
 import { randomInt } from "node:crypto";
 import { AUTO_PAUSE_MODES, type AutoPause } from "../time/controller.ts";
 
-/** `npm run game [level] [--seed N] [--autopause normal|aggressive|off] [--no-autopause] [--dev] [--viz [port]] [--replay file] [--offline] [--no-journal] [--station exercise] [--save name] [--no-save] [--live-captain]` (npm start takes the same). With no level, the level menu. */
+/** `npm run game [level] [--seed N] [--autopause normal|aggressive|off] [--no-autopause] [--dev] [--viz [port]] [--replay file] [--offline] [--no-journal] [--station exercise] [--save name] [--no-save] [--live-captain] [--damage umpires|real]` (npm start takes the same). With no level, the level menu. */
 export interface Args {
   /** The level to start at once; null shows the level menu (docs/design/level-menu.md). */
   scenario: string | null;
@@ -25,12 +25,14 @@ export interface Args {
    * has been labelled and Jev found to agree (P7's gate).
    */
   liveCaptain: boolean;
+  /** Whose damage, overriding the level's: the umpires' rulings or real harm (real-damage.md); null, the level's own. */
+  damage: "umpires" | "real" | null;
 }
 
 export const DEFAULT_VIZ_PORT = 5174;
 
 export function parseArgs(argv: string[]): Args {
-  const args: Args = { scenario: null, seed: null, autoPause: "normal", dev: false, viz: null, replay: null, offline: false, journal: true, station: null, save: "captain", liveCaptain: false };
+  const args: Args = { scenario: null, seed: null, autoPause: "normal", dev: false, viz: null, replay: null, offline: false, journal: true, station: null, save: "captain", liveCaptain: false, damage: null };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i]!;
     if (a === "--seed") {
@@ -46,6 +48,11 @@ export function parseArgs(argv: string[]): Args {
     } else if (a === "--dev") args.dev = true;
     else if (a === "--offline") args.offline = true;
     else if (a === "--live-captain") args.liveCaptain = true;
+    else if (a === "--damage") {
+      const d = argv[++i];
+      if (d !== "umpires" && d !== "real") throw new Error("--damage takes umpires or real");
+      args.damage = d;
+    }
     else if (a === "--no-journal") args.journal = false;
     else if (a === "--replay") args.replay = argv[++i] ?? null;
     else if (a === "--station") args.station = argv[++i] ?? null;
@@ -66,7 +73,7 @@ export function parseArgs(argv: string[]): Args {
  * looked for, so a setting in the user's .npmrc (offline, save) is not mistaken for one.
  */
 export function npmKept(env: Record<string, string | undefined>, scenario: string | null): string | null {
-  const kept = ["viz", "seed", "autopause", "station", "replay", "live_captain", "journal"]
+  const kept = ["viz", "seed", "autopause", "station", "replay", "live_captain", "journal", "damage"]
     .filter((k) => env[`npm_config_${k}`] !== undefined)
     .map((k) => (k === "journal" ? "--no-journal" : `--${k.replace("_", "-")}`));
   if (kept.length === 0) return null;

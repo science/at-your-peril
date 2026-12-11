@@ -1,7 +1,7 @@
 # Real damage
 
 **Status:** approved (2026-12-10): the user agreed every proposal in the questions, and directed the
-pumps (section 4, "The pumps"). Nothing in it is built yet. It
+pumps (section 4, "The pumps"). Steps 0 and 1 are built (2026-12-11; "As built" at the end). It
 takes up the first command's G1 (real harm) and G3 (water in the hull) (`the-first-command.md`,
 section G), and adds what the user asked for: a toggle, and damage that takes time to be known.
 
@@ -257,3 +257,30 @@ All seven proposals are agreed. On the pumps (7): now, but the men stay at the g
 orders otherwise, the carpenter pressing the first lieutenant for men again and again while the water
 rises; each pump has a least crew and a most, more men pumping more; a pumping station in the quarter
 bill and a way to take men off other work (section 4, "The pumps").
+
+## As built
+
+### Steps 0 and 1 (2026-12-11)
+
+- **Step 0:** the research note is `docs/references/damage-reports.md`. Its figures: a messenger from a
+  frigate's gun deck 30 to 90 s; a reachable hole found and plugged in 2 to 5 minutes; the well sounded
+  every 10 to 15 minutes in action, reported in feet and inches; a chain pump 83 tons an hour with four
+  men and 65 with two (the *Seaford* trial, Falconer 1780); a brig-sloop two chain pumps, a frigate two
+  and two hand pumps (ESTIMATE); of men struck, 25 to 30 per cent killed (Blane's 1 to 3; the fleet
+  returns' 26 per cent); the exact count only at the muster after the action.
+- **Step 1, the toggle:** `World.damage` ("umpires", the default, or "real"); the first command sets
+  "real"; `--damage umpires|real` overrides any level. With the umpires every level plays as before
+  (golden: sham fight, boat, hoy unchanged).
+- **Step 1, the findings** (`src/orders/damage.ts`): in real mode `stepRulings` notes each ruling as
+  findings (`findingsOf`) and tells them when due (`tellFindings`, event `DamageReported`, its speaker the
+  officer): at once (`SEEN_S`, 5 s) the master's sails, masts shot away and the wheel, the boatswain's
+  braces, sheets and stays, the first lieutenant's guns in sight (`gunInSight`: every gun of a
+  flush-decked vessel; a frigate's upper-deck guns only in the open waist); by messenger (`MESSENGER_S`,
+  60 s) the lieutenant of the main deck's guns out of sight; at the carpenter's rounds (`CARPENTER_S`,
+  180 s) shot holes below the water and masts wounded. Each officer's findings due within 5 s of his
+  first are one line. The firing ship is told nothing. `castles()` moved from rulings.ts to damage.ts.
+- **Beaten, for now:** an escort is still beaten by the umpires' thresholds until step 6, told as
+  "Vigilante has struck her colours, sir! Cease firing!"; our own ship is never ruled beaten in real mode.
+- **Not yet:** men put out of action are not told at all until step 3 (the first lieutenant's word, the
+  surgeon's count). The well and "sound the well" are step 4.
+
