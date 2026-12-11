@@ -72,18 +72,27 @@ describe("stalled under the captain's orders (U3)", () => {
   });
 });
 
-describe("griping up with her jib gone, the sails the captain's (U5)", () => {
-  it("he asks to brail up the spanker; yes shivers it", () => {
+describe("griping up with her jib gone, the sails the captain's (U5; balance-and-spares.md, B3)", () => {
+  it("damaged aloft, his watch on her balance asks to brail up the spanker; yes clews it up", () => {
     const w = frigateAtSea({ preset: "topsails", heading: 62, windKn: 19, speedKn: 4, seed: 1 });
     const me = ours(w);
     me.ship.sails.jib!.split = true;
     me.ship.sails.jib!.stage = "furled";
     issueOrder(w, { kind: "full-and-by" });
     const events = sail(w, 300, (types) => types.includes("Inquiry"));
-    const q = asked(events, "griping");
+    expect(asked(events, "griping")).toEqual([]);
+    const q = asked(events, "out-of-balance");
     expect(q).toHaveLength(1);
-    expect(describeEvent(q[0]!, w)).toMatch(/^Master: She's griping up, sir.* Shall I brail up the spanker, sir\?$/);
-    expect(answerInquiry(w, true)).toMatchObject({ kind: "shiver", groups: ["spanker"] });
+    expect(describeEvent(q[0]!, w)).toBe("Master: She's griping up with the jib gone, sir, with her helm hard a-weather. Shall I brail up the spanker, sir?");
+    expect(answerInquiry(w, true)).toMatchObject({ kind: "handle-sail", work: "clew-up", sails: ["spanker"] });
+  });
+
+  it("a sound ship griping up is asked about as before", () => {
+    const w = frigateAtSea({ preset: "topsails", heading: 62, windKn: 19, speedKn: 4, seed: 1 });
+    ours(w).ship.trim.fore.mode = "luff"; // her fore yards shivered: she gripes with nothing damaged
+    issueOrder(w, { kind: "full-and-by" });
+    const events = sail(w, 300, (types) => types.includes("Inquiry"));
+    expect(asked(events, "out-of-balance")).toEqual([]);
   });
 });
 

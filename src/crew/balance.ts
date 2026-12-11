@@ -39,6 +39,8 @@ export const SETTLE_S = 60;
 const SMOOTHING_S = 20;
 /** Running, the helm's side tells nothing of her balance (deg off the wind). */
 const RUNNING = 150;
+/** In this much wind (kn, force 7) or more he sets nothing more for balance: he only takes in. */
+const SET_BELOW_KN = 28;
 /** A fore-and-aft sail within this share of her length of her pivot is not taken in for balance. */
 const NEAR_PIVOT = 0.1;
 /** A change of her course to the wind by this much (deg) is a new point of sail: he works it out afresh. */
@@ -46,9 +48,12 @@ const NEW_POINT = 22.5;
 
 export type BalanceSide = "fore" | "aft";
 
-/** One step: a sail handed, reefed a band, or brailed up (clewed up into its gear, the quick way with a fore-and-aft sail). */
+/**
+ * One step: a sail handed, reefed a band, brailed up (clewed up into its gear, the quick way with a
+ * fore-and-aft sail), or a fore-and-aft sail set on the other side in place of the one lost.
+ */
 export interface BalanceStep {
-  kind: "hand" | "reef" | "brail";
+  kind: "hand" | "reef" | "brail" | "set";
   sail: string;
   /** The side it is taken from: forward of her pivot (for lee helm) or abaft it (for weather helm). */
   side: BalanceSide;
@@ -121,12 +126,23 @@ function lastMast(cls: ShipClass): string {
  * The next step he would take on this side, from the sails as they stand now, or null if there is none
  * left to take. A sail being taken in already counts as gone.
  */
-export function nextStep(cls: ShipClass, ship: ShipState, side: BalanceSide, sails?: SailHandling, hard = false): BalanceStep | null {
+export function nextStep(cls: ShipClass, ship: ShipState, side: BalanceSide, sails?: SailHandling, hard = false, windKn = 0): BalanceStep | null {
   const masts = squareMasts(cls), pivot = cls.hull.clrX;
   const going = (id: string) => { const aim = sails?.plan?.[id]; return !!aim && aim.stage !== "set"; };
+  const coming = (id: string) => sails?.plan?.[id]?.stage === "set";
   const live = cls.sails.filter((s) => drawing(ship, s.id) && !going(s.id) && !isDrive(cls, s, masts));
   // A sail standing near her pivot turns her little for the drive it gives: it is left (a brig's main staysails).
   const near = NEAR_PIVOT * cls.hull.lwl;
+  // First, a fore-and-aft sail on the other side, whole and not set, is set in place of the one lost
+  // (Luce: the jib split, "set the fore topmast staysail"; Lever: the mizen staysail hoisted before the
+  // split sail comes in). Not in a gale, nor flying up: there is no time.
+  if (!hard && windKn < SET_BELOW_KN) {
+    const spare = cls.sails.filter((s) => {
+      const st = ship.sails[s.id]!;
+      return s.kind === "fore-aft" && !s.studding && !st.split && !st.lost && st.stage !== "set" && !coming(s.id) && (side === "fore" ? s.ceX < pivot - near : s.ceX > pivot + near);
+    }).sort((a, b) => (side === "fore" ? a.ceX - b.ceX : b.ceX - a.ceX))[0];
+    if (spare) return { kind: "set", sail: spare.id, side, label: spare.name };
+  }
   const foreAft = live.filter((s) => s.kind === "fore-aft" && (side === "fore" ? s.ceX > pivot + near : s.ceX < pivot - near))
     .sort((a, b) => (side === "fore" ? b.ceX - a.ceX : a.ceX - b.ceX));
   const first = foreAft[0];
@@ -150,7 +166,8 @@ export function nextStep(cls: ShipClass, ship: ShipState, side: BalanceSide, sai
 export function takeStep(state: BalanceState, step: BalanceStep, ship: ShipState, cls: ShipClass, sails: SailHandling, windKn: number): void {
   const target = sailsInHand(sails, ship, cls);
   const now = target[step.sail]!;
-  target[step.sail] = step.kind === "hand" ? { stage: "furled", reef: now.reef } : step.kind === "brail" ? { stage: "gear", reef: now.reef } : { stage: "set", reef: step.reef! };
+  target[step.sail] = step.kind === "hand" ? { stage: "furled", reef: now.reef } : step.kind === "brail" ? { stage: "gear", reef: now.reef }
+    : step.kind === "set" ? { stage: "set", reef: now.reef } : { stage: "set", reef: step.reef! };
   orderSailWork(sails, ship, cls, target, windKn);
   state.taken.push(step);
   state.pending = null;
@@ -163,7 +180,7 @@ export function undoBalance(state: BalanceState, ship: ShipState, cls: ShipClass
   for (const step of [...state.taken].reverse()) {
     const s = ship.sails[step.sail];
     if (!s || s.split || s.lost) continue;
-    target[step.sail] = step.kind === "reef" ? { stage: "set", reef: Math.max(0, step.reef! - 1) } : { stage: "set", reef: target[step.sail]!.reef };
+    target[step.sail] = step.kind === "reef" ? { stage: "set", reef: Math.max(0, step.reef! - 1) } : step.kind === "set" ? { stage: "furled", reef: target[step.sail]!.reef } : { stage: "set", reef: target[step.sail]!.reef };
   }
   orderSailWork(sails, ship, cls, target, windKn);
   state.taken = [];
@@ -203,7 +220,7 @@ function undoStep(step: BalanceStep, ship: ShipState, cls: ShipClass, sails: Sai
   const target = sailsInHand(sails, ship, cls);
   const s = ship.sails[step.sail];
   if (!s || s.split || s.lost) return;
-  target[step.sail] = step.kind === "reef" ? { stage: "set", reef: Math.max(0, step.reef! - 1) } : { stage: "set", reef: target[step.sail]!.reef };
+  target[step.sail] = step.kind === "reef" ? { stage: "set", reef: Math.max(0, step.reef! - 1) } : step.kind === "set" ? { stage: "furled", reef: target[step.sail]!.reef } : { stage: "set", reef: target[step.sail]!.reef };
   orderSailWork(sails, ship, cls, target, windKn);
 }
 
@@ -239,7 +256,7 @@ export function stepBalance(state: BalanceState, c: BalanceContext): BalanceStep
     state.overFor = 0;
     state.hardFor = 0;
     if (sails.plan !== null) state.waitUntil = Math.max(state.waitUntil, t + (state.lastHard ? HARD_SETTLE_S : SETTLE_S));
-    if (!c.steady || !damage) state.pending = null;
+    state.pending = null;
     return null;
   }
   const h = state.helm;
@@ -259,7 +276,7 @@ export function stepBalance(state: BalanceState, c: BalanceContext): BalanceStep
     state.locked = true;
     return null;
   }
-  const step = nextStep(cls, ship, want, sails, hard);
+  const step = nextStep(cls, ship, want, sails, hard, windKn);
   if (!step) { state.pending = null; return null; }
   if (c.ask) { state.pending = step; return null; }
   takeStep(state, step, ship, cls, sails, windKn);

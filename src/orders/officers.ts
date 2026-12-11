@@ -862,7 +862,7 @@ function handlingChecks(world: World): Seen[] {
   if (step) {
     const spec = v.cls.sails.find((x) => x.id === step.sail);
     const facts = { helm: step.side === "fore" ? "lee" : "weather", cause: causeOf(v.cls, ship, step.side).join("|"), balance: step.kind, name: step.label, foreAft: spec?.kind === "fore-aft" ? "yes" : "no" };
-    const work = step.kind === "hand" ? "furl" : step.kind === "reef" ? "reef" : "clew-up";
+    const work = step.kind === "hand" ? "furl" : step.kind === "reef" ? "reef" : step.kind === "set" ? "set" : "clew-up";
     return [noticed("out-of-balance", { grace: GRIPING_GRACE, facts, proposal: { kind: "handle-sail", work, sails: [step.sail], name: `the ${step.label}` } })];
   }
   if (crew.balance && damageAloft(ship)) return []; // damaged, his watch on her balance speaks for her helm

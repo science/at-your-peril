@@ -145,7 +145,9 @@ export function makeSail(crew: CrewState, ship: ShipState, cls: ShipClass, prese
   const target = presetTarget(cls, preset);
   for (const [id, step] of held) {
     const aim = target[id];
-    if (aim?.stage !== "set") continue;
+    if (!aim) continue;
+    if (step.kind === "set") { target[id] = { stage: "set", reef: aim.reef }; continue; }
+    if (aim.stage !== "set") continue;
     target[id] = step.kind === "hand" ? { stage: "furled", reef: aim.reef } : step.kind === "brail" ? { stage: "gear", reef: aim.reef } : { stage: "set", reef: Math.max(aim.reef, step.reef!) };
   }
   orderSailWork(crew.sails, ship, cls, target, windKn, preset);

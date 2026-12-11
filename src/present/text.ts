@@ -705,7 +705,7 @@ function asks(p: OrderSpec | null | undefined, f: Record<string, string>, role: 
 }
 
 /** "hauling" → "haul": the verbs of balanceDoing. */
-const BASE_VERB: Record<string, string> = { haul: "haul", hand: "hand", brail: "brail", tak: "take" };
+const BASE_VERB: Record<string, string> = { haul: "haul", hand: "hand", brail: "brail", tak: "take", sett: "set" };
 
 /** Who speaks of a finding: the course and objectives by ROLE_OF, the sail by the master. */
 const roleOf = (kind: string): OfficerRole => ROLE_OF[kind] ?? "master";
@@ -916,6 +916,7 @@ export function balanceDoing(kind: string, sailId: string, name: string, world: 
 function doingWords(kind: string, name: string, foreAft: boolean): string {
   if (kind === "brail") return `brailing up the ${name}`;
   if (kind === "reef") return `taking a reef in the ${name}`;
+  if (kind === "set") return `setting the ${name}`;
   return foreAft ? `hauling down the ${name}` : `handing the ${name}`;
 }
 
