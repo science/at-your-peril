@@ -101,3 +101,10 @@ curl -sfL "https://cnrs-scrn.org/northern_mariner/vol14/tnm_14_3_57-68.pdf" -o l
 curl -sfL "https://www.friendsofhmstrincomalee.org.uk/Quarterdeck%20Offprints/QD050%20Sheet%20Anchor.pdf" -o local/trincomalee-qd050-sheet-anchor.pdf
 curl -sfL "https://en.wikipedia.org/w/index.php?title=Clewlines_and_buntlines&action=raw" -o local/wikipedia-clewlines-and-buntlines.wikitext
 ```
+
+Added 2026-12-11 for `docs/references/spare-sails.md`:
+
+- `steel-1794-rigging-and-seamanship-vol1.txt`: David Steel, *The Elements and Practice of Rigging
+  and Seamanship*, vol. 1 (1794). "The Practice of Sail-making": the canvas number of every sail,
+  storm sails, a brig's boom mainsail. Long-s OCR.
+  [archive.org](https://archive.org/details/bim_eighteenth-century_the-elements-and-practic_steel-david_1794_1)
