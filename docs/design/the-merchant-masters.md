@@ -2,7 +2,8 @@
 
 A plan for how the master of each French merchantman in the first command decides what to do, from
 the user's direction after playing the level (2026-12-10) and research into what such masters
-actually did (`docs/references/merchant-masters.md`, being written). It replaces sections 1, 2 and 4
+actually did (`docs/references/merchant-masters.md`, 2026-12-10: SOURCED rules and ESTIMATE
+figures, cited below as "research"). It replaces sections 1, 2 and 4
 of `the-convoy-and-the-summons.md` (the convoy gathering, two merchants joining the sloop, the
 surrender decision) and adds to its section 6 (the escorts turning hostile). The rest of that plan
 stands: the warning shot, the cutter, the escorts covering the convoy, and holding fire.
@@ -43,18 +44,26 @@ From `src/orders/convoy.ts` (built overnight, a stand-in):
 
 Each master is a small coded commander, like the escorts' captains (`src/orders/captain.ts`), with
 a character drawn from the level's seed. He looks every ten seconds, as now, and does one of the
-things below. The figures are ESTIMATES until the research gives better ones.
+things below. What he wants, in order (research, SOURCED): to rejoin the escort (French law sent a
+master who left his convoy to the galleys for three years); to keep his vessel, freight and his men's
+wages, all lost on capture; to keep his men out of an English prison. The figures below are the
+research's ESTIMATES: no period figures exist for them.
 
 ### The master's character
 
-Drawn by the seed for each master, from three kinds:
-- **Timid:** strikes when a warship's guns come near, and at the first gun fired at him.
-- **Ordinary:** runs while he can get away, and strikes when he plainly cannot.
-- **Stubborn:** runs until he is hit, or until the sloop is alongside.
+Drawn by the seed for each master (research, ESTIMATE; that masters differed is SOURCED: some
+followed the escort, others sheltered where they chose):
+- **Timid** (3 in 10): trusts a stranger less, runs at the first doubt, strikes at the first shot
+  that falls near him.
+- **Ordinary** (5 in 10): the figures below.
+- **Stubborn** (2 in 10): believes her French until her colours change, runs longest, strikes only
+  when hit or under her broadside.
 
-The character also sets how sharp his eye is: how near the sloop must come before he sees
-through French colours (a cable and a half for the ordinary, more for a sharp-eyed master, less for
-a trusting one).
+**Belief** is a number, how sure he is that the sloop is French (research): about 70% for a brig
+showing no colours, 90% under French colours, less by 15 points for a timid master. British colours
+end it at once. Inside half a mile in clear air he has a small chance each minute (about 2%) of
+noticing her English build and doubting her. He takes her for French while belief is above one half;
+under it, she is an enemy.
 
 ### 1. Gathering at the escorts
 
@@ -90,15 +99,24 @@ The gale scattered the convoy, and every merchant is trying to get back under th
 - **Seeing through.** As a merchant comes near, her master sees through the French colours at his
   character's distance (section "The master's character"). Her station a cable astern lies inside
   it, so in practice he sees through them as he arrives.
-- **The alarm comes first.** A master who finds an enemy makes the convoy's signal for one: a flag
-  at the masthead and, if she carries a gun, a gun fired (the research will say which flags, and
-  whether chasse-marées carried guns). It takes moments, and he makes it before he runs or strikes.
+- **The alarm comes first.** A master who finds an enemy hoists his ensign at the masthead and
+  fires a musket or a swivel if he has one (research: no French merchant's signal was found; the
+  British one was the ensign at the masthead, so this is an ESTIMATE). It takes moments, and he
+  makes it before he runs or strikes, as the user directed. The research thinks a master in gunshot
+  with the escort far off would simply run; see "Decided here".
 - **Then he decides,** each look, from:
   - whether he can get away: his speed against the sloop's, the distance to safety (the escorts and
     the fog bank), and the time until the evening fog;
   - how near her guns are: the range, her guns run out on the side facing him (seen within about
     4 cables), whether he lies where they bear, and any shot fallen near him or hit him;
   - his character.
+- **When he strikes** (research: SOURCED that coasters ran first and struck at the second gun or
+  when shot began to reach them; the chances are ESTIMATES): a gun fired with no shot near him does
+  not stop him while he hopes to escape; a shot falling near him, one in two strike; a second shot
+  near, or a hit, 85 in 100; a broadside, or any hit inside musket shot, he strikes. Twenty points
+  more if the sloop is plainly faster and within a quarter mile; twenty less if the escort is within
+  a mile and fighting, or the fog within half a mile. A timid master strikes at the first shot near
+  him; a stubborn one only when hit.
 - **Strike:** haul down his colours and heave to. Struck under false colours, the first
   lieutenant asks to hoist ours before she is taken (built).
 - **Run:** make all sail for safety (section 5), and weigh it all again at each look. Overhauled,
@@ -120,6 +138,8 @@ The gale scattered the convoy, and every merchant is trying to get back under th
 
 ### 5. Where a running merchant goes
 
+- **A chasse-marée sails best close-hauled** (research, SOURCED for luggers): running, she hauls
+  her wind if that takes her away, rather than running before it.
 - **Under the escorts' guns,** on their far side from the sloop, a cable or two beyond them, keeping
   her distance from the sloop as the escorts move. She goes there only if she can get there without
   passing near the sloop, and while the escorts are still fighting.
@@ -142,8 +162,7 @@ The gale scattered the convoy, and every merchant is trying to get back under th
 
 Each step is built test-first and lands on its own.
 
-- **MM0. Research** (`docs/references/merchant-masters.md`): being written. Its figures replace
-  the ESTIMATES above as they come.
+- **MM0. Research** (`docs/references/merchant-masters.md`): done, 2026-12-10.
 - **MM1. The master and his character:** the state and the drawn character for each merchant, kept
   in the convoy; the god view's line.
 - **MM2. Gathering at the gun-brig:** station astern of her, the line growing, and working to
@@ -165,12 +184,28 @@ Each step is built test-first and lands on its own.
   overnight record's stand-ins retired.
 
 The escorts covering the convoy (the summons plan's step 1b) follows MM6, because covering means
-little until merchants come to the escorts for cover.
+little until merchants come to the escorts for cover. Two things from the research go with it:
+- **The escort's signals to the convoy** (SOURCED, 1796: "follow me", "take refuge in the nearest
+  port", "every man for himself"; here "close on me", "make for the fog", "every man for himself"),
+  obeyed by each master three times in four (SOURCED that not all obeyed; the figure an ESTIMATE).
+- **The escort's recognition signal** (SOURCED: a French escort tested a stranger with a pendant
+  and a gun, and fired when it was not answered; a British disguise failed to a private signal). The
+  gun-brig, seeing a stranger close her convoy, makes the private signal; the sloop cannot answer it,
+  and every master who sees it unanswered loses half his belief. This is a new way for the ruse to
+  fail and the player to be told of it ("The brig's made a signal to us, sir: the private signal, I
+  think. We've no answer to give her."). Proposed, for the user's word.
 
 ## Decided here, for the user to overrule
 
-- **Every master signals the alarm,** whether he then strikes or runs. Hoisting a flag takes
-  moments; a master surprised alongside still has them.
+- **Outcome to aim for** (research, ESTIMATE from the SOURCED record that a third to two thirds of
+  a coastal convoy was taken and the escorts usually got clear): with no coast to run to, a sloop
+  played well takes two or three of the four, one or two escaping into the fog while she deals with
+  the escorts. The demo script and par are set by that.
+
+- **Every master signals the alarm,** whether he then strikes or runs, as the user directed.
+  Hoisting a flag takes moments; a master surprised alongside still has them. The research would
+  have him signal only with the escort within two miles and himself out of gunshot; the user's rule
+  is kept, and the research's is the alternative if play shows the alarm too certain.
 - **The remark is the master's,** Mr Penhallow, once a level. Other officers' remarks for other
   matters come later.
 - **The convoy's signal is read by the escorts as "enemy in sight"** wherever they can make out a
